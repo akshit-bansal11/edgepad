@@ -6,7 +6,8 @@ namespace Edgepad.Platform;
 
 /// <summary>
 /// The apps for TEXT OPEN_APPS. On X11, the WM_CLASS class of every client window, newest first, as the foreground reporter
-/// names it; on Wayland no other window can be seen, so only the macro apps are sent. Then the macros' programs, named by the
+/// names it; on Wayland no other window can be seen, so only the macro apps would come back, but the feature is named only on
+/// X11 (with the app in front), so a Wayland phone never asks. Then the macros' programs, named by the
 /// file name WM_CLASS is matched against.
 /// </summary>
 internal static class LinuxOpenApps

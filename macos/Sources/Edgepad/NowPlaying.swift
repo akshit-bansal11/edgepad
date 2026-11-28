@@ -90,7 +90,8 @@ final class NowPlayingHub {
         guard let tab, tab.bundleId == bundleId else { return nil }
         return MediaInfo(
             title: tab.service, artist: "", app: tab.service, identity: "\(bundleId)|\(tab.service)",
-            playing: true, positionSeconds: 0, durationSeconds: 0)
+            // Apple Events cannot see whether the tab plays, so the card never claims it does.
+            playing: false, positionSeconds: 0, durationSeconds: 0)
     }
 
     private func askTab(_ bundleId: String, at now: TimeInterval) {

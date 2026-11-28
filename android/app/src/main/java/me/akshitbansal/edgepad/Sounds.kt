@@ -53,7 +53,8 @@ object Sounds {
     /** The platform's click for a tap or a button. */
     fun click(context: Context) {
         val audio = audio(context) ?: return
-        if (SoundRules.allowed(on, audio.ringerMode)) audio.playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD)
+        // Given a volume, the click ignores the system Touch sounds setting: the app's own switch decides.
+        if (SoundRules.allowed(on, audio.ringerMode)) audio.playSoundEffect(AudioManager.FX_KEYPRESS_STANDARD, -1f)
     }
 
     /** One tick for a dial step, thinned to [SoundRules.MIN_TICK_GAP_MS]. */
