@@ -79,7 +79,7 @@ jobs:
           fi
           if [ -n "$issue" ]; then
             state=$(gh issue view "$issue" --repo "$GITHUB_REPOSITORY" --json body --jq .body \
-              | sed -n 's/^<!-- audit-state \(.*\) -->$/\1/p' | head -n1)
+              | tr -d '\r' | sed -n 's/^<!-- audit-state \(.*\) -->$/\1/p' | head -n1)
             echo "$state" | jq -e 'type == "object"' > /dev/null 2>&1 || state='{}'
           fi
           last=$(echo "$state" | jq -r '.sha // ""')
