@@ -18,3 +18,14 @@ fun parseOpenApps(text: String): List<ForegroundApp> {
     }
     return out
 }
+
+/**
+ * One TEXT OPEN_APPS frame of the answer, which can come in several: its lines are appended to [current] (null before
+ * the first frame, which then counts as answered even when empty), a token already there keeps its place, and at
+ * most 40 are kept.
+ */
+fun mergeOpenApps(current: List<ForegroundApp>?, text: String): List<ForegroundApp> {
+    val have = current.orEmpty()
+    val tokens = have.mapTo(HashSet()) { it.token }
+    return (have + parseOpenApps(text).filter { tokens.add(it.token) }).take(OPEN_APPS_MAX)
+}

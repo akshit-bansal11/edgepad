@@ -731,7 +731,9 @@ public final class Session {
     private func sendOpenApps() -> Bool {
         guard !isEnded, let source = dispatcher.foreground else { return false }
         let targets = (dispatcher.macros?.macros ?? []).map(\.target)
-        send(.text(kind: TextKind.openApps.rawValue, value: OpenApps.body(source.openApps(macroTargets: targets))))
+        for chunk in OpenApps.chunks(OpenApps.body(source.openApps(macroTargets: targets))) {
+            send(.text(kind: TextKind.openApps.rawValue, value: chunk))
+        }
         return true
     }
 

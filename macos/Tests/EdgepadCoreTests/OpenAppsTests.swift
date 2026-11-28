@@ -24,6 +24,38 @@ final class OpenAppsTests: XCTestCase {
         XCTAssertEqual(OpenApps.body(many).split(separator: "\n").count, OpenApps.maxLines)
     }
 
+    func testALongListSplitsIntoWholeLineChunksThatFitAndJoinBackToTheBody() {
+        let body = OpenApps.body((0..<40).map { "application\($0).app/Application \($0)" })
+
+        let chunks = OpenApps.chunks(body)
+
+        XCTAssertGreaterThan(chunks.count, 1)
+        for chunk in chunks {
+            XCTAssertLessThanOrEqual(chunk.utf8.count, FrameCodec.maxTextBytes)
+            XCTAssertFalse(chunk.isEmpty)
+            for line in chunk.split(separator: "\n") {
+                XCTAssertTrue(line.contains("\t"))
+            }
+        }
+        XCTAssertEqual(chunks.joined(separator: "\n"), body)
+    }
+
+    func testALineTooLongForOneFrameLosesTheEndOfItsNameAndKeepsItsToken() {
+        let name = String(repeating: "Caf\u{E9} \u{65E5}\u{672C}\u{8A9E} ", count: 40)
+
+        let chunks = OpenApps.chunks("long.app\t" + name)
+
+        XCTAssertEqual(chunks.count, 1)
+        XCTAssertTrue(chunks[0].hasPrefix("long.app\t"))
+        XCTAssertTrue(name.hasPrefix(chunks[0].dropFirst("long.app\t".count)))
+        XCTAssertGreaterThan(chunks[0].utf8.count, 200)
+        XCTAssertLessThanOrEqual(chunks[0].utf8.count, FrameCodec.maxTextBytes)
+    }
+
+    func testNothingIsOneEmptyChunk() {
+        XCTAssertEqual(OpenApps.chunks(""), [""])
+    }
+
     func testTheOpenAppsAskIsDroppedWithoutAnAnswererAndAnsweredWithOne() {
         let dispatcher = Dispatcher(
             input: FakeInput(),

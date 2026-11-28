@@ -102,7 +102,7 @@ internal enum ActionId : byte
     AppsList = 56,
     AppsCancel = 57,
 
-    /// <summary>Adding an app profile: asks this laptop for the apps open on it, answered by one <see cref="TextKind.OpenApps"/>. Only for a laptop that sent <see cref="Feature.OpenApps"/>.</summary>
+    /// <summary>Adding an app profile: asks this laptop for the apps open on it, answered by one or more <see cref="TextKind.OpenApps"/> frames. Only for a laptop that sent <see cref="Feature.OpenApps"/>.</summary>
     OpenAppsList = 63,
 
     /// <summary>
@@ -316,7 +316,7 @@ internal enum TextKind : byte
     /// </summary>
     ForegroundKind = 40,
 
-    /// <summary>Laptop to phone, the answer to <see cref="ActionId.OpenAppsList"/>: lines "token TAB name", the token what <see cref="ForegroundApp"/> reports, at most 40.</summary>
+    /// <summary>Laptop to phone, the answer to <see cref="ActionId.OpenAppsList"/>: whole lines "token TAB name", the token what <see cref="ForegroundApp"/> reports, at most 40 in all, spread over as many frames as the TEXT limit needs.</summary>
     OpenApps = 41,
 }
 

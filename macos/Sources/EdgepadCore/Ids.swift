@@ -63,7 +63,7 @@ public enum ActionId: UInt8, CaseIterable {
     /// blob and then a `BlobKind.appIcon` blob each, and `appsCancel` stops that list and its icons.
     case appsList = 56
     case appsCancel = 57
-    /// Adding an app profile: asks this computer for the apps open on it, answered by one `TextKind.openApps`.
+    /// Adding an app profile: asks this computer for the apps open on it, answered by one or more `TextKind.openApps` frames.
     case openAppsList = 63
     /// The macro grid is open and wants to know which macro apps are running: `macrosWatch` starts this computer's survey,
     /// which reports `TextKind.macroOpen` on change only, and `macrosUnwatch` stops it. Forgotten when the session ends.
@@ -207,7 +207,7 @@ public enum TextKind: UInt8, CaseIterable {
     /// Computer to phone: what kind of app is in front, one `AppKindToken`, or empty for none. Sent on change, only while
     /// `ControlId.foregroundWatch` is 1. Never a title.
     case foregroundKind = 40
-    /// Computer to phone, the answer to `ActionId.openAppsList`: lines "token TAB name", the token what `foregroundApp` reports, at most 40.
+    /// Computer to phone, the answer to `ActionId.openAppsList`: whole lines "token TAB name", the token what `foregroundApp` reports, at most 40 in all, spread over as many frames as the TEXT limit needs.
     case openApps = 41
 }
 

@@ -232,7 +232,7 @@ class LaptopState(
     var foregroundKind: AppKindToken? = null
         private set
 
-    /** TEXT 41: the apps open on the laptop, the answer to OPEN_APPS_LIST; null until one is heard this time. */
+    /** TEXT 41: the apps open on the laptop, the frames of the answer to OPEN_APPS_LIST appended; null until one is heard. */
     var openApps: List<ForegroundApp>? = null
         private set
 
@@ -372,7 +372,7 @@ class LaptopState(
                     TextKind.NOW_PLAYING_FULL -> nowPlayingFull = frame.text
                     TextKind.FOREGROUND_APP -> foreground = ForegroundApp.parse(frame.text)
                     TextKind.FOREGROUND_KIND -> foregroundKind = AppKindToken.of(frame.text)
-                    TextKind.OPEN_APPS -> openApps = parseOpenApps(frame.text)
+                    TextKind.OPEN_APPS -> openApps = mergeOpenApps(openApps, frame.text)
                     TextKind.STATS -> stats.push(DashWire.stats(frame.text) ?: return false)
                     TextKind.STATS_INFO -> statsInfo = DashWire.statsInfo(frame.text) ?: return false
                     TextKind.DISKS -> disks = DashWire.disks(frame.text)

@@ -107,7 +107,7 @@ enum class ActionId(
 
     // 60 to 62 retired in 5.2.0, never reuse: a 5.1 phone would shut a laptop down at once.
 
-    /** Adding an app profile: asks the laptop for the apps open on it, answered by one [TextKind.OPEN_APPS]. Only for a laptop that sent [Feature.OPEN_APPS]. */
+    /** Adding an app profile: asks the laptop for the apps open on it, answered by one or more [TextKind.OPEN_APPS] frames. Only for a laptop that sent [Feature.OPEN_APPS]. */
     OPEN_APPS_LIST(63),
 
     /**
@@ -354,7 +354,7 @@ enum class TextKind(
     /** Laptop to phone: what kind of app is in front, one [AppKindToken], or empty for none. Sent on change, only while [ControlId.FOREGROUND_WATCH] is 1. Never a title. */
     FOREGROUND_KIND(40),
 
-    /** Laptop to phone, the answer to [ActionId.OPEN_APPS_LIST]: lines "token TAB name", the token what [FOREGROUND_APP] reports, at most 40. */
+    /** Laptop to phone, the answer to [ActionId.OPEN_APPS_LIST]: whole lines "token TAB name", the token what [FOREGROUND_APP] reports, at most 40 in all, spread over as many frames as the TEXT limit needs. */
     OPEN_APPS(41),
     ;
 

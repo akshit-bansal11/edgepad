@@ -309,7 +309,12 @@ internal sealed class LinuxSession : IDisposable
             dispatcher.AppAddReply = status => frames.Send(new Text((byte)TextKind.AppAddStatus, status));
             dispatcher.OpenApps = () =>
             {
-                frames.Send(new Text((byte)TextKind.OpenApps, LinuxOpenApps.Body(macros().Macros)));
+                // One TEXT per chunk of whole lines: a TEXT is cut at 255 bytes.
+                foreach (var chunk in OpenApps.Chunks(LinuxOpenApps.Body(macros().Macros)))
+                {
+                    frames.Send(new Text((byte)TextKind.OpenApps, chunk));
+                }
+
                 return true;
             };
 

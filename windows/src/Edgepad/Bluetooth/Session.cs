@@ -378,7 +378,12 @@ internal sealed class Session(
         dispatcher.Apps = new AppPicker(new StartMenuCatalog(), macros, blobs, ended.Token);
         dispatcher.OpenApps = () =>
         {
-            Guarded(() => Send(new Text((byte)TextKind.OpenApps, WindowsOpenApps.Body(macros.Macros))));
+            // One TEXT per chunk of whole lines: a TEXT is cut at 255 bytes.
+            foreach (var chunk in OpenApps.Chunks(WindowsOpenApps.Body(macros.Macros)))
+            {
+                Guarded(() => Send(new Text((byte)TextKind.OpenApps, chunk)));
+            }
+
             return true;
         };
         dispatcher.AppAddReply = status =>
