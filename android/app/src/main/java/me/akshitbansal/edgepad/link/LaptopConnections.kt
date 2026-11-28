@@ -415,11 +415,12 @@ class LaptopConnections(
                 attemptIn(laptop, QUICK_RETRY_MS)
             }
         }
-        // A switch that failed gives back the record it was to replace, if that one dropped meanwhile.
+        // A switch that never connected gives back the record it was to replace, if that one dropped meanwhile:
+        // however the attempt ended, even cancelled (ENDED), since handedTo is cleared once a successor connects.
+        // Disconnect all stops every record's retries after closing them, so it still leaves nothing retrying.
         for (id in handed) {
             val old = find(id)?.takeIf { it.handedTo == laptop.id && it.link == null } ?: continue
             old.handedTo = null
-            if (quiet) continue
             old.failed = true
             old.lastCause = LaptopLink.Cause.LOST
             reconnectAfterLoss(old)

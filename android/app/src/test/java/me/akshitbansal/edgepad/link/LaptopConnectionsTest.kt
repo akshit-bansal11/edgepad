@@ -711,6 +711,18 @@ class LaptopConnectionsTest {
     }
 
     @Test
+    fun anOldLinkThatDroppedDuringASwitchThatIsCancelledReconnectsAndIsSelected() {
+        val old = up(1)
+        val attempt = switchTo2()
+        old.drop()
+        attempt.drop(LaptopLink.Cause.ENDED)
+        assertTrue(laptop(1).reconnecting)
+        assertSame(laptop(1), manager.selected)
+        scheduler.advance(LaptopConnections.RETRY_DELAY_MS)
+        assertEquals(2, linksTo(1))
+    }
+
+    @Test
     fun aSwitchThatFailsWhileTheOldLinkIsUpLeavesItUntouched() {
         val old = up(1)
         switchTo2().drop(LaptopLink.Cause.UNREACHABLE)
