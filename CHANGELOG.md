@@ -20,7 +20,7 @@ No wire-protocol break: the protocol stays at version 6. The one new id pair (th
 
 - **Controls popup never scrolls.** Tiles grow or shrink to fit the controls per page, and the icon size is a slider from 30% to 80% of the tile (Small, Medium and Large carry over as 40%, 50% and 65%). The 13 icons are redrawn on one grid: white outlines with one blue detail.
 - **Settings no longer lists the screens.** Each screen's settings open from its own gear; Capture gained one.
-- **Surface settings: the inner "Surface" section is now "Display".**
+- **Surface settings: the inner "Surface" section is now "Display"** (#110, contributed by @ZiadtahaM in #123).
 - **Corners: each row shows a small phone with the dial's spot in blue**, for 4 dials and all 8 split positions.
 - **App profiles need 4 dials.** With 8 dials they are off and a small notice says so. The 4-dial and 8-dial layouts are kept apart; the first switch to 8 fills the new dials with the first unused ones.
 - **Dial feel: per-dial speeds sit behind an "Each dial" switch**, on if any dial already had its own speed.
