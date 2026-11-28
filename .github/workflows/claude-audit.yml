@@ -85,6 +85,7 @@ jobs:
           last=$(echo "$state" | jq -r '.sha // ""')
           cursor=$(echo "$state" | jq -r '.cursor // ""')
           fails=$(echo "$state" | jq -r '.fails // 0 | floor? // 0')
+          failed_plan=$(echo "$state" | jq -r '.plan // ""')
           if [ "$DRY" = true ]; then
             last=$(g rev-parse HEAD~5)
           elif [ -z "$last" ] || ! g cat-file -e "$last^{commit}" 2>/dev/null; then
@@ -145,7 +146,7 @@ jobs:
           {
             echo "issue=$issue"; echo "mode=$mode"; echo "run=$run"; echo "head=$head"
             echo "cursor=$next_cursor"; echo "range=${range:-}"; echo "count=$count"
-            echo "prev_sha=$last"; echo "prev_cursor=$cursor"; echo "fails=$fails"
+            echo "prev_sha=$last"; echo "prev_cursor=$cursor"; echo "fails=$fails"; echo "failed_plan=$failed_plan"
           } >> "$GITHUB_OUTPUT"
 
       - name: Claude reviews the files
@@ -326,19 +327,27 @@ jobs:
           PREV_SHA: ${{ steps.plan.outputs.prev_sha }}
           PREV_CURSOR: ${{ steps.plan.outputs.prev_cursor }}
           FAILS: ${{ steps.plan.outputs.fails }}
+          FAILED_PLAN: ${{ steps.plan.outputs.failed_plan }}
           FAILED: ${{ steps.plan.outputs.run == 'true' && steps.claude.outputs.structured_output == '' }}
         run: |
           # A failed run keeps the state, so the next run retries the same files (an outage, a usage limit). A
           # second failure in a row on the same files moves past them, so one bad slice cannot block every run.
+          # The count is for this exact set of files: a different plan after a failure starts again at one.
           fails=0
+          plan=""
           if [ "$FAILED" = true ]; then
-            fails=$((${FAILS:-0} + 1))
+            plan=$(sha1sum .audit/files.txt | cut -c1-12)
+            if [ "$plan" = "$FAILED_PLAN" ]; then fails=$((${FAILS:-0} + 1)); else fails=1; fi
             if [ "$fails" -lt 2 ]; then
               HEAD_SHA=$PREV_SHA; CURSOR=$PREV_CURSOR
             else
-              fails=0
+              fails=0; plan=""
               { echo "**Claude gave no result twice in a row on these files, so this run moved past them:**"; echo
-                sed 's/.*/- `&`/' .audit/files.txt; echo; echo "<!-- skipped -->"; } > .audit/comment.md
+                sed 's/.*/- `&`/' .audit/files.txt; echo
+                if [ -s .audit/skipped.txt ]; then
+                  echo "Also not reviewed (over the size cap):"; echo; sed 's/.*/- `&`/' .audit/skipped.txt; echo
+                fi
+                echo "<!-- skipped -->"; } > .audit/comment.md
             fi
           fi
           # Nothing leaves this job holding a secret. A match drops the report but still saves the state, so a file
@@ -356,8 +365,8 @@ jobs:
               : > .audit/comment.md
             fi
           fi
-          state=$(jq -cn --arg sha "$HEAD_SHA" --arg cursor "$CURSOR" --argjson fails "$fails" \
-            '{sha: $sha, cursor: $cursor, fails: $fails}')
+          state=$(jq -cn --arg sha "$HEAD_SHA" --arg cursor "$CURSOR" --argjson fails "$fails" --arg plan "$plan" \
+            '{sha: $sha, cursor: $cursor, fails: $fails, plan: $plan}')
           {
             echo "<!-- audit-state $state -->"
             echo "Twice a day Claude (Haiku) reviews what changed on \`main\`, or the next slice of the codebase when"
