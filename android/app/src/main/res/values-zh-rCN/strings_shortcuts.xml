@@ -26,8 +26,6 @@
   <string name="presenter_size_small">小</string>
   <string name="presenter_size_medium">中</string>
   <string name="presenter_size_large">大</string>
-  <string name="presenter_laser_zoomed">预览(已放大)</string>
-  <string name="presenter_preview_sample">季度业绩</string>
   <string name="presenter_laser_trail">显示拖尾</string>
   <string name="presenter_point_here">在此指向</string>
   <string name="tool_laser">激光</string>

@@ -32,7 +32,6 @@ class GalleryActivity : Activity() {
         val view: View = samples.build(screen) ?: samples.blank()
         setContentView(view)
         if (screen.startsWith("controls")) view.post { samples.showControls(view) }
-        if (screen == "presenter-sheet") view.post { samples.showLaserSheet(view) }
         if (screen == "profiles-4") view.post { samples.tapText(view, "Chrome") }
         if (screen == "media-layout" ||
             screen == "widget-layout" ||

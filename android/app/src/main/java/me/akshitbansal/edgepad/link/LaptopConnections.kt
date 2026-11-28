@@ -400,7 +400,9 @@ class LaptopConnections(
             }
 
             // It was working and dropped on its own: try to get it back.
-            link.wasConnected -> reconnectAfterLoss(laptop)
+            link.wasConnected -> {
+                reconnectAfterLoss(laptop)
+            }
 
             laptop.reconnecting -> {
                 laptop.attempts++

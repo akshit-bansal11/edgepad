@@ -12,6 +12,7 @@ import android.view.View
 import android.widget.TextView
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
+import me.akshitbansal.edgepad.Space
 
 /**
  * The app's settings, one page in four groups: Connection (the laptops and how Edgepad stays connected to them),

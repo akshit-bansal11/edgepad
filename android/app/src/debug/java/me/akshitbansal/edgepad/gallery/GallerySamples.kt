@@ -45,10 +45,10 @@ import me.akshitbansal.edgepad.screens.GamepadLayoutScreen
 import me.akshitbansal.edgepad.screens.GitScreen
 import me.akshitbansal.edgepad.screens.KeyboardScreen
 import me.akshitbansal.edgepad.screens.KeyboardSize
-import me.akshitbansal.edgepad.screens.LaserSheet
 import me.akshitbansal.edgepad.screens.MediaLayoutScreen
 import me.akshitbansal.edgepad.screens.NetworkScreen
 import me.akshitbansal.edgepad.screens.PhoneScreen
+import me.akshitbansal.edgepad.screens.PresenterSettingsScreen
 import me.akshitbansal.edgepad.screens.ProfilesScreen
 import me.akshitbansal.edgepad.screens.RingGauge
 import me.akshitbansal.edgepad.screens.SettingsScreen
@@ -231,9 +231,10 @@ class GallerySamples(
                 MediaLayoutScreen.build(ui, settings, MediaLayoutScreen.Scope.WIDGETS) {}
             }
 
-            // The laser sheet opens over an empty page (see showLaserSheet).
-            "presenter-sheet" -> {
-                blank()
+            // The Presenter's settings page, opened by the gear on its bar, with Medium chosen.
+            "presenter-settings" -> {
+                settings.laserSize = LaserSizes.MEDIUM
+                PresenterSettingsScreen.build(ui, settings) {}
             }
 
             // The Controls popup opens over the surface it grows from (see showControls): 4 or 12 to a page.
@@ -507,12 +508,6 @@ class GallerySamples(
         var at: View? = found.firstOrNull()
         while (at != null && !at.isClickable) at = at.parent as? View
         at?.performClick()
-    }
-
-    /** Opens the Presenter's laser sheet over [owner] with Medium chosen and a 16:9 laptop. */
-    fun showLaserSheet(owner: View) {
-        settings.laserSize = LaserSizes.MEDIUM
-        LaserSheet(ui, settings, { Pair(16, 9) }) {}.show(owner)
     }
 
     /** Opens the Controls popup over [owner], every tile available. */
