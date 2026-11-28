@@ -16,7 +16,7 @@ name: Claude Audit
 # or whose file was not part of this run. A finding already posted on the issue is not posted again.
 #
 # State (last reviewed commit, sweep cursor) lives in a hidden line in the issue's body. A run that fails does not
-# move it, so the next run retries the same range. Close the issue to start fresh: the next run opens a new one
+# move it, so the next run retries the same range; a second failure in a row moves past it and says so on the issue. Close the issue to start fresh: the next run opens a new one
 # and starts from main's head.
 #
 # Schedule: cron is UTC. 06:30 and 18:30 UTC are 12:00 and 00:00 IST. GitHub may start a scheduled run late.
@@ -84,6 +84,7 @@ jobs:
           fi
           last=$(echo "$state" | jq -r '.sha // ""')
           cursor=$(echo "$state" | jq -r '.cursor // ""')
+          fails=$(echo "$state" | jq -r '.fails // 0 | floor? // 0')
           if [ "$DRY" = true ]; then
             last=$(g rev-parse HEAD~5)
           elif [ -z "$last" ] || ! g cat-file -e "$last^{commit}" 2>/dev/null; then
@@ -144,6 +145,7 @@ jobs:
           {
             echo "issue=$issue"; echo "mode=$mode"; echo "run=$run"; echo "head=$head"
             echo "cursor=$next_cursor"; echo "range=${range:-}"; echo "count=$count"
+            echo "prev_sha=$last"; echo "prev_cursor=$cursor"; echo "fails=$fails"
           } >> "$GITHUB_OUTPUT"
 
       - name: Claude reviews the files
@@ -314,14 +316,31 @@ jobs:
           cat .audit/comment.md
 
       - name: Post to the rolling issue and save the state (no AI in this step)
-        if: steps.plan.outputs.mode != '' && github.event_name != 'pull_request' && (steps.plan.outputs.run != 'true' || steps.claude.outputs.structured_output != '')
+        if: ${{ !cancelled() && steps.plan.outputs.mode != '' && github.event_name != 'pull_request' }}
         env:
           GH_TOKEN: ${{ github.token }}
           OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           ISSUE: ${{ steps.plan.outputs.issue }}
           HEAD_SHA: ${{ steps.plan.outputs.head }}
           CURSOR: ${{ steps.plan.outputs.cursor }}
+          PREV_SHA: ${{ steps.plan.outputs.prev_sha }}
+          PREV_CURSOR: ${{ steps.plan.outputs.prev_cursor }}
+          FAILS: ${{ steps.plan.outputs.fails }}
+          FAILED: ${{ steps.plan.outputs.run == 'true' && steps.claude.outputs.structured_output == '' }}
         run: |
+          # A failed run keeps the state, so the next run retries the same files (an outage, a usage limit). A
+          # second failure in a row on the same files moves past them, so one bad slice cannot block every run.
+          fails=0
+          if [ "$FAILED" = true ]; then
+            fails=$((${FAILS:-0} + 1))
+            if [ "$fails" -lt 2 ]; then
+              HEAD_SHA=$PREV_SHA; CURSOR=$PREV_CURSOR
+            else
+              fails=0
+              { echo "**Claude gave no result twice in a row on these files, so this run moved past them:**"; echo
+                sed 's/.*/- `&`/' .audit/files.txt; echo; echo "<!-- skipped -->"; } > .audit/comment.md
+            fi
+          fi
           # Nothing leaves this job holding a secret.
           if [ -s .audit/comment.md ]; then
             for s in "$OAUTH" "$GH_TOKEN"; do
@@ -333,7 +352,8 @@ jobs:
               echo "::error::The report looks like it holds a token; nothing posted."; exit 1
             fi
           fi
-          state=$(jq -cn --arg sha "$HEAD_SHA" --arg cursor "$CURSOR" '{sha: $sha, cursor: $cursor}')
+          state=$(jq -cn --arg sha "$HEAD_SHA" --arg cursor "$CURSOR" --argjson fails "$fails" \
+            '{sha: $sha, cursor: $cursor, fails: $fails}')
           {
             echo "<!-- audit-state $state -->"
             echo "Twice a day Claude (Haiku) reviews what changed on \`main\`, or the next slice of the codebase when"
@@ -351,22 +371,24 @@ jobs:
           else
             gh issue edit "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file .audit/body.md > /dev/null
           fi
-          if grep -q '<!-- f:' .audit/comment.md 2>/dev/null; then
+          if grep -q -e '<!-- f:' -e '<details>' -e '<!-- skipped -->' .audit/comment.md 2>/dev/null; then
             gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file .audit/comment.md
           fi
 
       - name: Dry run summary
         if: github.event_name == 'pull_request' && always()
+        env:
+          RANGE: ${{ steps.plan.outputs.range }}
         run: |
           {
             echo "## Claude audit dry run"
-            echo "Reviewed: ${{ steps.plan.outputs.range }}"
+            echo "Reviewed: $RANGE"
             echo
-            cat .audit/files.txt 2>/dev/null | sed 's/.*/- `&`/'
+            sed 's/.*/- `&`/' .audit/files.txt 2>/dev/null || true
             echo
-            cat .audit/comment.md 2>/dev/null || echo "No findings."
+            if [ -s .audit/comment.md ]; then cat .audit/comment.md; else echo "No findings."; fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Fail when Claude gave no result
-        if: steps.plan.outputs.run == 'true' && steps.claude.outputs.structured_output == ''
+        if: ${{ !cancelled() && steps.plan.outputs.run == 'true' && steps.claude.outputs.structured_output == '' }}
         run: echo "::error::Claude gave no result (usage limit or outage). State not moved; the next run retries." && exit 1
