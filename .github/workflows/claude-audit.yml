@@ -341,15 +341,19 @@ jobs:
                 sed 's/.*/- `&`/' .audit/files.txt; echo; echo "<!-- skipped -->"; } > .audit/comment.md
             fi
           fi
-          # Nothing leaves this job holding a secret.
+          # Nothing leaves this job holding a secret. A match drops the report but still saves the state, so a file
+          # with a fake token in it (test fixtures have them) cannot block every later run.
           if [ -s .audit/comment.md ]; then
+            leak=false
             for s in "$OAUTH" "$GH_TOKEN"; do
               [ -n "$s" ] || continue
               b=$(printf '%s' "$s" | base64 -w0)
-              if grep -qF -e "$s" -e "${b%%=*}" .audit/comment.md; then echo "::error::The report holds a secret; nothing posted."; exit 1; fi
+              if grep -qF -e "$s" -e "${b%%=*}" .audit/comment.md; then leak=true; fi
             done
-            if grep -Eq 'sk-ant-[A-Za-z0-9_-]{10,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|eyJ[A-Za-z0-9_-]{20,}\.' .audit/comment.md; then
-              echo "::error::The report looks like it holds a token; nothing posted."; exit 1
+            if grep -Eq 'sk-ant-[A-Za-z0-9_-]{10,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|eyJ[A-Za-z0-9_-]{20,}\.' .audit/comment.md; then leak=true; fi
+            if [ "$leak" = true ]; then
+              echo "::error::The report looks like it holds a token; nothing posted for this run."
+              : > .audit/comment.md
             fi
           fi
           state=$(jq -cn --arg sha "$HEAD_SHA" --arg cursor "$CURSOR" --argjson fails "$fails" \
@@ -391,4 +395,4 @@ jobs:
 
       - name: Fail when Claude gave no result
         if: ${{ !cancelled() && steps.plan.outputs.run == 'true' && steps.claude.outputs.structured_output == '' }}
-        run: echo "::error::Claude gave no result (usage limit or outage). State not moved; the next run retries." && exit 1
+        run: echo "::error::Claude gave no result (usage limit or outage). After a first failure the next run retries; after a second in a row it moves on, as the issue says." && exit 1
