@@ -12,6 +12,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -150,9 +151,21 @@ object OpeningScreen {
             name.translationY = ui.dp(RISE_DP).toFloat()
             // Invisible, not just clear: a button that cannot be seen must not be tappable.
             rest.forEach { it.visibility = View.INVISIBLE }
-            root.addOnAttachStateChangeListener(
-                object : View.OnAttachStateChangeListener {
-                    override fun onViewAttachedToWindow(v: View) {
+            // Timed from the first real draw, as LogoView's pop is, never from attach: a held launch screen lets the
+            // view attach but holds every draw, and animators started at attach would run on unseen.
+            val firstDraw =
+                object : ViewTreeObserver.OnDrawListener {
+                    var started = false
+
+                    override fun onDraw() {
+                        if (started) return
+                        started = true
+                        reveal()
+                        // A listener cannot remove itself while the tree is drawing.
+                        root.post { root.viewTreeObserver.removeOnDrawListener(this) }
+                    }
+
+                    fun reveal() {
                         name
                             .animate()
                             .alpha(1f)
@@ -171,8 +184,15 @@ object OpeningScreen {
                                 .start()
                         }
                     }
+                }
+            root.addOnAttachStateChangeListener(
+                object : View.OnAttachStateChangeListener {
+                    override fun onViewAttachedToWindow(v: View) {
+                        v.viewTreeObserver.addOnDrawListener(firstDraw)
+                    }
 
                     override fun onViewDetachedFromWindow(v: View) {
+                        v.viewTreeObserver.removeOnDrawListener(firstDraw)
                         name.animate().cancel()
                         rest.forEach { it.animate().cancel() }
                     }
