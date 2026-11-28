@@ -392,8 +392,12 @@ class Settings(
      */
     fun seedSlotsOnce() {
         if (prefs.all.keys.any { it.startsWith("slot.") }) return
-        val seeded = CornerSlots.seed((0 until Perimeter.CORNERS).map { corner(it) }, DialKind.entries)
-        seeded.forEachIndexed { slot, kind -> setSlot(slot, kind) }
+        // The stored corners, never an app profile's: one may be in force while the Corners page is open.
+        val held = activeProfile
+        activeProfile = null
+        val stored = (0 until Perimeter.CORNERS).map { corner(it) }
+        activeProfile = held
+        CornerSlots.seed(stored, DialKind.entries).forEachIndexed { slot, kind -> setSlot(slot, kind) }
     }
 
     /**
@@ -483,12 +487,13 @@ class Settings(
     /**
      * How fast [kind]'s ruler moves, as a multiple of the base rate. Volume wants a slower ruler than the
      * app switcher does, so each kind may override [sensitivity]; none does until the user sets one, and
-     * clearing an override puts the kind back on the shared value rather than on a second default.
+     * clearing an override puts the kind back on the shared value rather than on a second default. With
+     * [eachDialSpeed] off every dial turns at the shared value; the overrides stay stored for when it is on again.
      */
-    fun sensitivityOf(kind: DialKind): Float =
-        prefs
-            .getFloat(sensitivityKey(kind), sensitivity)
-            .coerceIn(MIN_SENSITIVITY, MAX_SENSITIVITY)
+    fun sensitivityOf(kind: DialKind): Float {
+        val speed = if (eachDialSpeed) prefs.getFloat(sensitivityKey(kind), sensitivity) else sensitivity
+        return speed.coerceIn(MIN_SENSITIVITY, MAX_SENSITIVITY)
+    }
 
     fun setSensitivityOf(
         kind: DialKind,
