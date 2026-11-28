@@ -23,6 +23,7 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.widget.CheckBox
+import android.widget.CompoundButton
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -447,6 +448,7 @@ class Ui(
                 dress(on)
                 onChange(this, on)
             }
+            quietPlatformClick(this)
         }
 
     /**
@@ -559,7 +561,17 @@ class Ui(
             trackTintList = null
             minHeight = dp(Space.ROW)
             setOnCheckedChangeListener { _, on -> onChange(on) }
+            quietPlatformClick(this)
         }
+
+    /**
+     * A platform switch or check box plays its own click whenever the phone's Touch sounds are on; here the Sounds
+     * switch decides instead, as it does for [tappable]. The box has already toggled when its click listener runs.
+     */
+    private fun quietPlatformClick(box: CompoundButton) {
+        box.isSoundEffectsEnabled = false
+        box.setOnClickListener { Sounds.click(box.context) }
+    }
 
     /**
      * An iOS segmented control: options side by side on a tinted track, the selected one on a raised thumb
