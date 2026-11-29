@@ -3,7 +3,6 @@ package me.akshitbansal.edgepad.screens
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowInsets
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import me.akshitbansal.edgepad.R
@@ -49,9 +48,8 @@ class PowerBanner(
             addView(cancel, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ui.dp(Space.TOUCH)))
             // Below the status bar and any cutout, whatever the screen under it does.
             setOnApplyWindowInsetsListener { v, insets ->
-                val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
                 val params = v.layoutParams as FrameLayout.LayoutParams
-                val top = bars.top + ui.dp(Space.S)
+                val top = barsTop(v, insets) + ui.dp(Space.S)
                 if (params.topMargin != top) {
                     params.topMargin = top
                     v.layoutParams = params
