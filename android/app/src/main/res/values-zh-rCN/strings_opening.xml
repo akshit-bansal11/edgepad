@@ -3,7 +3,9 @@
   <!-- The opening screen (OpeningScreen): first launch and once after each update. -->
   <string name="opening_version">版本 %1$s</string>
   <string name="opening_github">GitHub</string>
+  <string name="opening_discord">Discord</string>
   <string name="opening_continue">点按任意位置继续</string>
   <string name="opening_screen_cd">Edgepad，版本 %1$s</string>
   <string name="opening_github_cd">GitHub 上的 Edgepad，在浏览器中打开</string>
+  <string name="opening_discord_cd">Discord 上的 Edgepad，在浏览器中打开</string>
 </resources>

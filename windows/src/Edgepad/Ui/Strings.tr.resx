@@ -63,6 +63,9 @@
   <data name="Menu_Documentation" xml:space="preserve">
     <value>B&amp;elgeler</value>
   </data>
+  <data name="Menu_Discord" xml:space="preserve">
+    <value>Disc&amp;ord</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad’den &amp;çık</value>
   </data>

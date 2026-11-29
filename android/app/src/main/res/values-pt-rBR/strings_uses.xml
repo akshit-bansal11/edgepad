@@ -86,7 +86,7 @@
     <item>speed.cloudflare.com, a partir do notebook, somente quando você tocar em Testar velocidade. Movimenta dados de teste e não envia nada sobre você.</item>
     <item>api.open-meteo.com e geocoding-api.open-meteo.com, a partir do notebook, somente se o widget de clima estiver ativo. O local escolhido é enviado para descobrir suas coordenadas, e depois a previsão é solicitada.</item>
     <item>A partir do notebook, somente depois que você fizer login lá, e somente para leitura: github.com e api.github.com, gitlab.com ou o servidor GitLab que você informar, codeberg.org ou o servidor Gitea ou Forgejo que você informar, api.bitbucket.org e gitee.com. O Edgepad nunca escreve: um bloqueio embutido recusa toda requisição que não seja de leitura. O login no GitHub usa um app do GitHub somente leitura, o Edgepad Dashboard, que vê apenas os repositórios em que você o instalar.</item>
-    <item>getedgepad.com para a documentação, e a página de download do ViGEmBus no github.com. Seu navegador os abre somente quando você toca em um link.</item>
+    <item>getedgepad.com para a documentação, discord.gg para o convite do Discord do Edgepad, e a página de download do ViGEmBus no github.com. Seu navegador os abre somente quando você toca em um link.</item>
     <item>Uma busca nos apps do celular, Windows, Mac e Linux por endereços web não encontrou outros hosts. Não há conta, análise de uso, relatório de falhas nem publicidade.</item>
   </string-array>
 

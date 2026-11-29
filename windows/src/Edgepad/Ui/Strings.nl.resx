@@ -64,6 +64,9 @@
   <data name="Menu_Documentation" xml:space="preserve">
     <value>&amp;Documentatie</value>
   </data>
+  <data name="Menu_Discord" xml:space="preserve">
+    <value>Disc&amp;ord</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad &amp;afsluiten</value>
   </data>

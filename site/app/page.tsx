@@ -36,6 +36,7 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DemoVideo } from "@/components/demo-video";
+import { DiscordMark } from "@/components/icons/discord";
 import { GithubMark } from "@/components/icons/github";
 import { LegacyHashRedirect } from "@/components/legacy-hash-redirect";
 import { LinkBeam } from "@/components/link-beam";
@@ -49,7 +50,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GridPattern } from "@/components/ui/grid-pattern";
 import { Reveal } from "@/components/ui/reveal";
-import { LATEST_RELEASE, REPO } from "@/lib/nav";
+import { DISCORD, LATEST_RELEASE, REPO } from "@/lib/nav";
 import { loadProtocol } from "@/lib/protocol";
 import { DOWNLOADS, RELEASE_VERSION } from "@/lib/release";
 import { cn } from "@/lib/utils";
@@ -402,6 +403,12 @@ export default function Page() {
                   <a href={REPO} target="_blank" rel="noreferrer noopener">
                     <GithubMark className="size-4" />
                     Source
+                  </a>
+                </Button>
+                <Button asChild variant="ghost">
+                  <a href={DISCORD} target="_blank" rel="noreferrer noopener">
+                    <DiscordMark className="size-4" />
+                    Discord
                   </a>
                 </Button>
               </div>

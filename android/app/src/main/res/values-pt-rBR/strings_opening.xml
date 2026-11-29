@@ -3,7 +3,9 @@
   <!-- The opening screen (OpeningScreen): first launch and once after each update. -->
   <string name="opening_version">Versão %1$s</string>
   <string name="opening_github">GitHub</string>
+  <string name="opening_discord">Discord</string>
   <string name="opening_continue">Toque em qualquer lugar para continuar</string>
   <string name="opening_screen_cd">Edgepad, versão %1$s</string>
   <string name="opening_github_cd">Edgepad no GitHub, abre no navegador</string>
+  <string name="opening_discord_cd">Edgepad no Discord, abre no navegador</string>
 </resources>
