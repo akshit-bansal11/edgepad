@@ -9,7 +9,6 @@
   <string name="controls_presenter">프레젠터</string>
   <string name="clip_history_title">클립보드</string>
   <string name="clip_history_empty">아직 복사한 것이 없습니다</string>
-  <string name="clip_history_empty_hint">클립보드 공유가 켜져 있으면 노트북과 이 휴대전화에서 복사한 내용이 여기에 표시됩니다.</string>
   <string name="clip_history_from_laptop">노트북에서</string>
   <string name="clip_history_from_phone">이 휴대전화에서</string>
   <string name="clip_history_just_now">방금</string>
@@ -27,8 +26,6 @@
   <string name="presenter_size_small">작게</string>
   <string name="presenter_size_medium">보통</string>
   <string name="presenter_size_large">크게</string>
-  <string name="presenter_laser_zoomed">미리보기(확대)</string>
-  <string name="presenter_preview_sample">분기 실적</string>
   <string name="presenter_laser_trail">궤적 표시</string>
   <string name="presenter_point_here">여기를 가리키세요</string>
   <string name="tool_laser">레이저</string>
