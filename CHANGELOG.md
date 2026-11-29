@@ -8,6 +8,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 No wire-protocol change: the protocol stays at version 6, and a 5.2.4 half works with a 5.2.3 half.
 
+### Added
+
+- **Discord links.** The README, the website (header, footer and home page), the phone's opening screen and the laptop's tray menu under Settings now link to the Edgepad Discord server. What Edgepad uses lists discord.gg, which your browser opens only when you tap a link.
+
 ### Fixed
 
 - **Phone: page titles stay clear of the camera notch on Android 14 and older**, upright. 5.2.3's fix only reached Android 15 and newer.

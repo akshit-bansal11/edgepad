@@ -31,7 +31,7 @@ fun openingDue(
 
 /**
  * The opening screen, shown on the first launch and once after each update: the logo playing its pop over the
- * trackpad's thin grid, the name, the version, a link to the project and a line saying a tap goes on. It never
+ * trackpad's thin grid, the name, the version, links to the project on GitHub and to Discord, and a line saying a tap goes on. It never
  * dismisses itself. Always dark, whatever the theme: it is the logo's own stage. The name rises in at 600 ms and the
  * rest fades in at 800 ms, each over [Motion.REVEAL]; with the system's animations off everything is already there.
  */
@@ -45,7 +45,7 @@ object OpeningScreen {
     private const val REST_AT = 800L
     private const val RISE_DP = 8f
     private const val BUTTON_RADIUS_DP = 24f
-    private const val GITHUB_ICON_DP = 20f
+    private const val LINK_ICON_DP = 20f
     private const val HINT_BOTTOM_DP = 32f
     private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 
@@ -113,6 +113,7 @@ object OpeningScreen {
         ui: Ui,
         version: String,
         onGithub: () -> Unit,
+        onDiscord: () -> Unit,
         onContinue: () -> Unit,
     ): View {
         val context = ui.context
@@ -124,7 +125,15 @@ object OpeningScreen {
         val name = label(context, ui.string(R.string.app_name), NAME_SP, ink, bold = true)
         val versionLine = label(context, ui.string(R.string.opening_version, version), SMALL_SP, grey)
         versionLine.fontFeatureSettings = "tnum"
-        val github = githubButton(ui, onGithub)
+        val github = linkButton(ui, R.drawable.ic_github, R.string.opening_github, R.string.opening_github_cd, onGithub)
+        val discord =
+            linkButton(
+                ui,
+                R.drawable.ic_discord,
+                R.string.opening_discord,
+                R.string.opening_discord_cd,
+                onDiscord,
+            )
         val hint = label(context, ui.string(R.string.opening_continue), SMALL_SP, grey, announced = true)
 
         val column =
@@ -135,6 +144,7 @@ object OpeningScreen {
                 addView(name, spaced(ui.dp(Space.XL)))
                 addView(versionLine, spaced(ui.dp(Space.XS)))
                 addView(github, spaced(ui.dp(Space.XL + Space.S)))
+                addView(discord, spaced(ui.dp(Space.S)))
             }
         root.addView(column, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER))
         root.addView(
@@ -144,7 +154,7 @@ object OpeningScreen {
             },
         )
 
-        val rest = listOf(versionLine, github, hint)
+        val rest = listOf(versionLine, github, discord, hint)
         val still = Global.getFloat(context.contentResolver, Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
         if (!still) {
             name.alpha = 0f
@@ -221,9 +231,12 @@ object OpeningScreen {
         if (!announced) importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
-    private fun githubButton(
+    private fun linkButton(
         ui: Ui,
-        onGithub: () -> Unit,
+        icon: Int,
+        text: Int,
+        description: Int,
+        onClick: () -> Unit,
     ): View {
         val context = ui.context
         val shape =
@@ -234,21 +247,21 @@ object OpeningScreen {
             }
         val mark =
             ImageView(context).apply {
-                setImageResource(R.drawable.ic_github)
+                setImageResource(icon)
                 imageTintList = ColorStateList.valueOf(ink)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
-        val word = label(context, ui.string(R.string.opening_github), SMALL_SP + 1f, ink, bold = true)
+        val word = label(context, ui.string(text), SMALL_SP + 1f, ink, bold = true)
         return LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = ui.dp(Space.TOUCH)
             setPadding(ui.dp(Space.L), 0, ui.dp(Space.XL), 0)
             background = RippleDrawable(ColorStateList.valueOf(pressed), shape, null)
-            contentDescription = ui.string(R.string.opening_github_cd)
-            addView(mark, LinearLayout.LayoutParams(ui.dp(GITHUB_ICON_DP), ui.dp(GITHUB_ICON_DP)))
+            contentDescription = ui.string(description)
+            addView(mark, LinearLayout.LayoutParams(ui.dp(LINK_ICON_DP), ui.dp(LINK_ICON_DP)))
             addView(word, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginStart = ui.dp(Space.S) })
-            setOnClickListener { onGithub() }
+            setOnClickListener { onClick() }
         }
     }
 }

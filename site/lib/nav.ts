@@ -71,6 +71,8 @@ export const DEV_NAV_IDS: string[] = ids(DEV_NAV);
 
 /** The repository, and the page of its newest release. */
 export const REPO = "https://github.com/akshit-bansal11/edgepad";
+/** The Edgepad Discord server, a permanent invite. */
+export const DISCORD = "https://discord.gg/SntKahXAFP";
 export const LATEST_RELEASE = `${REPO}/releases/latest`;
 
 /** The site's one origin. Canonical links, the sitemap and robots.txt all resolve against it. */
