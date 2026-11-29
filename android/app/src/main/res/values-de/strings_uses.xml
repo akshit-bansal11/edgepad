@@ -35,6 +35,8 @@
   <string name="uses_perm_notify_body">Zeigt den Verbindungshinweis, Dateiübertragungen, Berechtigungsanfragen von KI-Werkzeugen und, wenn du es einschaltest, Benachrichtigungen deines Laptops. Android 13 und neuer fragt einmal nach der Einführung.</string>
   <string name="uses_perm_overlay_title">Anzeige über anderen Apps</string>
   <string name="uses_perm_overlay_body">Nur für die schwebenden Regler, die du selbst einschaltest. Android schickt dich zu seiner eigenen Einstellungsseite; Edgepad fragt sonst nie danach.</string>
+  <string name="uses_perm_vibrate_title">Vibration steuern</string>
+  <string name="uses_perm_vibrate_body">Nur für haptisches Feedback, das du auf der Seite Bedienungshilfen ausschalten kannst. Android erteilt sie mit der App und fragt nie.</string>
 
   <string-array name="uses_out_keys">
     <item>Deine Eingaben</item>

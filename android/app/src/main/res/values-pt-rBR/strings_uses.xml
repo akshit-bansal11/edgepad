@@ -35,6 +35,8 @@
   <string name="uses_perm_notify_body">Mostra o aviso de conexão, transferências de arquivos, pedidos de permissão de IA e, se você ativar, as notificações do seu notebook. O Android 13 e posteriores pergunta uma vez, depois da introdução.</string>
   <string name="uses_perm_overlay_title">Exibir sobre outros apps</string>
   <string name="uses_perm_overlay_body">Só para as réguas flutuantes que você mesmo ativa. O Android leva você à página de configurações dele; o Edgepad nunca pergunta de outra forma.</string>
+  <string name="uses_perm_vibrate_title">Controlar a vibração</string>
+  <string name="uses_perm_vibrate_body">Só para a resposta tátil, que você desativa na página Acessibilidade. O Android concede com o app e nunca pergunta.</string>
 
   <string-array name="uses_out_keys">
     <item>Sua entrada</item>

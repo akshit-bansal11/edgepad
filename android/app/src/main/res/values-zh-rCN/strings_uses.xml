@@ -35,6 +35,8 @@
   <string name="uses_perm_notify_body">显示连接提示、文件传输、AI 权限请求，以及你开启后的电脑通知。Android 13 及更高版本会在介绍之后询问一次。</string>
   <string name="uses_perm_overlay_title">显示在其他应用上层</string>
   <string name="uses_perm_overlay_body">仅用于你自行开启的浮动拨盘。Android 会引导你进入它自己的设置页面；其他情况下 Edgepad 从不询问。</string>
+  <string name="uses_perm_vibrate_title">控制振动</string>
+  <string name="uses_perm_vibrate_body">仅用于触感反馈，你可以在“无障碍”页面关闭。Android 随应用一并授予，从不询问。</string>
 
   <string-array name="uses_out_keys">
     <item>你的输入</item>

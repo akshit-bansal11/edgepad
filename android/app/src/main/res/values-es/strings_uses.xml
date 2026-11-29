@@ -35,6 +35,8 @@
   <string name="uses_perm_notify_body">Muestra el aviso de conexión, las transferencias de archivos, las solicitudes de permiso de IA y, si lo activas, las notificaciones de tu laptop. Android 13 y posteriores lo pregunta una vez, después de la introducción.</string>
   <string name="uses_perm_overlay_title">Mostrar sobre otras apps</string>
   <string name="uses_perm_overlay_body">Solo para los diales flotantes que activas tú mismo. Android te lleva a su propia página de configuración; Edgepad nunca lo pide de otra forma.</string>
+  <string name="uses_perm_vibrate_title">Controlar la vibración</string>
+  <string name="uses_perm_vibrate_body">Solo para la respuesta háptica, que puedes desactivar en la página Accesibilidad. Android la concede con la app y nunca pregunta.</string>
 
   <string-array name="uses_out_keys">
     <item>Tu entrada</item>
