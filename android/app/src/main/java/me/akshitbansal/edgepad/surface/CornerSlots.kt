@@ -52,7 +52,7 @@ object CornerSlots {
 
 /**
  * Where the label and number of one half of a split corner sit. Pure, so the promise that none of the eight
- * draws over another or the top buttons is tested on the JVM.
+ * draws over another, the top buttons or the middle of the bottom edge is tested on the JVM.
  *
  * Each half's unit, a small label over a smaller number, sits at the far end of its own ruler, the end away
  * from the bend, [anchor]'s depth in from that ruler's edge, so it is clear of the longest mark the height
@@ -66,7 +66,8 @@ object CornerSlots {
  *   nothing, and kept on its own corner's half of the edge, which only bites when two rulers cross.
  * - Where a short ruler would bring a side unit over the top or bottom edge's band, the side unit moves out
  *   along its edge until it clears that band by a gap; the top or bottom unit stays put.
- * - A top edge's unit moves toward its corner until it clears the buttons' keep-out.
+ * - A top or bottom edge's unit moves toward its corner until it clears the buttons' keep-out. The bottom edge
+ *   takes the top's span as its own, so its text stays off the media controls in the middle (owner, 2026-11-29).
  *
  *     +--[ruler]----   ( buttons )
  *     |       APPS      the top edge's unit, at its ruler's far end
@@ -128,7 +129,8 @@ object SplitLabel {
                     minOf(maxOf(pt[1], h / 2 + gap / 2), h - clear - block)
                 }
         } else {
-            val buttons = top && keepOut[1] > keepOut[0]
+            // The bottom edge mirrors the top, so its text stays clear of the media controls under the same span.
+            val buttons = keepOut[1] > keepOut[0]
             out[0] =
                 if (left) {
                     val x = minOf(pt[0], w / 2 - gap / 2)

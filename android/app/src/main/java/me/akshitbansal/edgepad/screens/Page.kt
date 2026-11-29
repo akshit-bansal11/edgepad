@@ -1238,6 +1238,10 @@ fun Window.hideBars() {
  * the control surface draws under it. Activities only; a dialog stays inside the safe area.
  */
 fun Window.fillCutout() {
+    // Edge-to-edge is only automatic on Android 15 and newer. Before that the decor fits the window to the bars
+    // itself and hands the views insets with the cutout consumed, so pages read 0 and their titles sat under a
+    // Galaxy M42's notch on Android 13.
+    setDecorFitsSystemWindows(false)
     attributes =
         attributes.apply {
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
