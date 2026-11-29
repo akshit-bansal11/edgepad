@@ -664,33 +664,27 @@ internal sealed class TrayContext : ApplicationContext
     }
 
     /// <summary>
-    /// Whether the app may go on quitting. With no install running, always. During one, asks first; Quit anyway stops the
-    /// install, whose cleanup removes the partial download, and the install then ends the app (see <see cref="QuitWhenIdle"/>).
+    /// Whether the app may go on quitting. With no install running, always. During one, asks first. Only asks: nothing
+    /// is stopped until the quit really happens (<see cref="QuitWhenIdle"/>), so a quit that fails after this, such as a
+    /// declined UAC prompt, leaves the install running.
     /// </summary>
-    private bool ConfirmQuit()
-    {
-        if (!installing)
-        {
-            return true;
-        }
+    private bool ConfirmQuit() =>
+        !installing
+        || Ask.Confirm(null, Strings.Update_QuitWhileDownloading, "Edgepad", MessageBoxIcon.Question, Strings.Update_QuitAnyway, Strings.Update_KeepDownloading);
 
-        if (!Ask.Confirm(null, Strings.Update_QuitWhileDownloading, "Edgepad", MessageBoxIcon.Question, Strings.Update_QuitAnyway, Strings.Update_KeepDownloading))
-        {
-            return false;
-        }
-
-        quitting = true;
-        installDeadline?.Cancel();
-        return true;
-    }
-
-    /// <summary>Exits now, unless an install is still cleaning up after being cancelled: it exits when it is done.</summary>
+    /// <summary>
+    /// Exits now. With an install running, stops it instead: its cleanup removes the partial download and then ends the app.
+    /// </summary>
     private void QuitWhenIdle()
     {
         if (!installing)
         {
             ExitThread();
+            return;
         }
+
+        quitting = true;
+        installDeadline?.Cancel();
     }
 
     private void QuitFromMenu()

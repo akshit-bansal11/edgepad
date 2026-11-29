@@ -6,6 +6,7 @@ import me.akshitbansal.edgepad.protocol.Pin
 import me.akshitbansal.edgepad.protocol.TextKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -720,6 +721,33 @@ class LaptopConnectionsTest {
         assertEquals(1, made.size)
         assertTrue(laptop(1).reconnecting)
         assertSame(laptop(1), manager.selected)
+    }
+
+    @Test
+    fun aSwitchClosesTheNewRecordsOwnAttemptAlreadyUnderWay() {
+        val old = up(1)
+        old.holdClose = true
+        val early = connect(2)
+        manager.connect(net(2), "Laptop 2", Transport.WIFI, tapped = true, replacing = listOf(id(1)))
+        assertEquals(LaptopLink.Cause.ENDED, early.closedWith)
+        old.events.onClosed(LaptopLink.Closure(LaptopLink.Cause.ENDED))
+        assertNotSame(early, made.last())
+        made.last().accept()
+        assertTrue(laptop(2).connected)
+        assertFalse(laptop(1).reconnecting)
+    }
+
+    @Test
+    fun disconnectAllDuringASwitchLeavesNothingToComeBack() {
+        val old = up(1)
+        old.holdClose = true
+        manager.connect(net(2), "Laptop 2", Transport.WIFI, tapped = true, replacing = listOf(id(1)))
+        manager.disconnectAll()
+        old.events.onClosed(LaptopLink.Closure(LaptopLink.Cause.ENDED))
+        assertFalse(laptop(1).reconnecting)
+        scheduler.advance(LaptopConnections.RETRY_DELAY_MS)
+        assertEquals(1, linksTo(1))
+        assertEquals(0, linksTo(2))
     }
 
     @Test

@@ -211,6 +211,11 @@ class LaptopConnections(
             open(laptop, target)
         } else {
             stopRetry(laptop)
+            // An attempt of this record's own already in flight would reach the laptop while the old link is up.
+            // Cleared first, as in [open], so its close is an event for a closed link.
+            val stale = laptop.link
+            laptop.link = null
+            stale?.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
             laptop.awaitingClose = working.map { it.id }
             laptop.switchTarget = target
             for (old in working) {
@@ -289,6 +294,8 @@ class LaptopConnections(
      * by itself. [closeAll] alone leaves a lost laptop to its retries, which is what the linger wants.
      */
     fun disconnectAll() {
+        // A switch under way is called off with the rest: no record it closed gets itself back when its close arrives.
+        for (laptop in all) laptop.handedTo = null
         closeAll(LaptopLink.Cause.ENDED)
         for (laptop in all.toList()) stopRetrying(laptop.id)
     }
