@@ -726,7 +726,8 @@ class LaptopConnectionsTest {
     fun aRealDropOfANormalLinkStillReconnects() {
         up(1).drop()
         assertTrue(laptop(1).reconnecting)
-        assertFalse(laptop(1).failed)
+        scheduler.advance(LaptopConnections.RETRY_DELAY_MS)
+        assertEquals(2, linksTo(1))
     }
 
     @Test
