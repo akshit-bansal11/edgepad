@@ -4,7 +4,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
-## [5.2.2] - 2026-11-28
+## [5.2.2] - 2026-11-29
 
 No wire-protocol break: the protocol stays at version 6. The one new id pair (the open-apps list for app profiles) is additive, so a 5.2.2 half works with a 5.2.1 half; the phone then keeps "Add the app in front".
 
