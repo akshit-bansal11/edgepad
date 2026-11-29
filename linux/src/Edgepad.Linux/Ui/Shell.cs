@@ -749,8 +749,8 @@ internal sealed class Shell : IDisposable
         try
         {
             Log.Write($"Installing Edgepad {number}");
-            tray?.SetInstallProgress(number, 0, busy: true);
-            fallback?.SetInstallProgress(number, 0, busy: true);
+            tray?.SetInstallProgress(number, UpdateDownload.Checking, busy: true);
+            fallback?.SetInstallProgress(number, UpdateDownload.Checking, busy: true);
 
             // Created here, on the UI thread, so each report is posted back to it.
             var progress = new Progress<int>(percent =>

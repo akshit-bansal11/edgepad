@@ -51,6 +51,12 @@
   <data name="Menu_UpdateDownloading" xml:space="preserve">
     <value>{0} 다운로드 중… {1}%</value>
   </data>
+  <data name="Menu_UpdateChecking" xml:space="preserve">
+    <value>Edgepad {0} 확인 중…</value>
+  </data>
+  <data name="Menu_UpdateDownloadingMb" xml:space="preserve">
+    <value>{0} 다운로드 중… {1} MB</value>
+  </data>
   <data name="Menu_UpdateOpenPage" xml:space="preserve">
     <value>릴리스 페이지 열기</value>
   </data>

@@ -615,7 +615,7 @@ internal sealed class TrayContext : ApplicationContext
             // Started after the major-version question, so time spent reading it never counts against the install.
             deadline.CancelAfter(UpdateDownload.AssetTimeout);
             Log.Write($"Installing Edgepad {version}");
-            SetInstallProgress(version, 0, busy: true);
+            SetInstallProgress(version, UpdateDownload.Checking, busy: true);
 
             // Created here, on the UI thread, so each report is posted back to it.
             var progress = new Progress<int>(percent => SetInstallProgress(version, percent, busy: true));
@@ -656,11 +656,30 @@ internal sealed class TrayContext : ApplicationContext
             ToolTipIcon.Warning,
             () => Open(UpdateCheck.LatestUrl, "the release page"));
 
-    /// <summary>While an install runs the update row names the download and its percent and the rows under it are off; after, they come back. UI thread.</summary>
+    /// <summary>
+    /// While an install runs the update row names the phase (checking the signed list, then the download with its percent or,
+    /// when the size is unknown, its megabytes) and the rows under it are off; after, they come back. UI thread.
+    /// </summary>
     private void SetInstallProgress(Version version, int percent, bool busy)
     {
         var text = version.ToString();
-        update.Text = busy ? Strings.Menu_UpdateDownloading.Fill(text, percent) : Strings.Menu_UpdateVersion.Fill(text);
+        if (!busy)
+        {
+            update.Text = Strings.Menu_UpdateVersion.Fill(text);
+        }
+        else if (percent == UpdateDownload.Checking)
+        {
+            update.Text = Strings.Menu_UpdateChecking.Fill(text);
+        }
+        else if (UpdateDownload.IsMegabytes(percent))
+        {
+            update.Text = Strings.Menu_UpdateDownloadingMb.Fill(text, UpdateDownload.MegabytesOf(percent));
+        }
+        else
+        {
+            update.Text = Strings.Menu_UpdateDownloading.Fill(text, percent);
+        }
+
         installRow.Enabled = !busy;
         laterRow.Enabled = !busy;
         skipRow.Enabled = !busy;

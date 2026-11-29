@@ -17,10 +17,24 @@ internal static class UpdateDownload
     private const int MaxRedirects = 5;
     private const int BufferBytes = 81920;
     private const int Percent = 100;
+    private const int Megabyte = 1024 * 1024;
     private static readonly TimeSpan SmallTimeout = TimeSpan.FromSeconds(30);
 
     /// <summary>The longest a whole install may take, and the client's timeout for the asset.</summary>
     public static readonly TimeSpan AssetTimeout = TimeSpan.FromMinutes(20);
+
+    /// <summary>
+    /// What a progress display shows before the asset's download has started: the signed list is still being fetched.
+    /// Otherwise a report is a percent (0 to 100), or, when the server announced no length, <c>-1 - megabytes</c>, so a
+    /// frozen 0% never stands in for a download that is moving.
+    /// </summary>
+    public const int Checking = int.MinValue;
+
+    /// <summary>Whether a progress value counts megabytes rather than percent.</summary>
+    public static bool IsMegabytes(int reported) => reported is < 0 and > Checking;
+
+    /// <summary>The megabytes a megabyte-style progress value stands for.</summary>
+    public static int MegabytesOf(int reported) => -1 - reported;
 
     /// <summary>The body of <paramref name="uri"/>, at most <paramref name="maxBytes"/> long; null on any failure.</summary>
     public static async Task<byte[]?> GetBytesAsync(
@@ -67,6 +81,10 @@ internal static class UpdateDownload
             using var client = NewClient(handler, AssetTimeout);
             using var response = await OpenAsync(client, uri, maxBytes, ct).ConfigureAwait(false);
             var announced = response.Content.Headers.ContentLength;
+            var name = Path.GetFileName(uri.AbsolutePath);
+            var announcedText = announced is null ? "size not announced" : announced.Value + " bytes";
+            Log.Write($"Downloading {name}: {announcedText}");
+            progress?.Report(announced is > 0 ? 0 : -1);
             using var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             await using (var body = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false))
             await using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None, BufferBytes, useAsync: true))
@@ -74,6 +92,7 @@ internal static class UpdateDownload
                 var buffer = new byte[BufferBytes];
                 long total = 0;
                 var last = -1;
+                var lastMegabytes = 0;
                 int read;
                 while ((read = await body.ReadAsync(buffer, ct).ConfigureAwait(false)) > 0)
                 {
@@ -94,7 +113,14 @@ internal static class UpdateDownload
                             progress?.Report(Math.Min(percent, Percent));
                         }
                     }
+                    else if (total / Megabyte != lastMegabytes)
+                    {
+                        lastMegabytes = (int)(total / Megabyte);
+                        progress?.Report(-1 - lastMegabytes);
+                    }
                 }
+
+                Log.Write($"Downloaded {name}: {total} bytes");
             }
 
             return hasher.GetHashAndReset();

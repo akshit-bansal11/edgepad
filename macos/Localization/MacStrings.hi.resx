@@ -105,6 +105,12 @@
   <data name="Menu_Downloading" xml:space="preserve">
     <value>{0} डाउनलोड हो रहा है… {1}%</value>
   </data>
+  <data name="Menu_Checking" xml:space="preserve">
+    <value>Edgepad {0} जाँचा जा रहा है…</value>
+  </data>
+  <data name="Menu_DownloadingMb" xml:space="preserve">
+    <value>{0} डाउनलोड हो रहा है… {1} MB</value>
+  </data>
   <data name="Menu_Install" xml:space="preserve">
     <value>Edgepad {0} इंस्टॉल करें</value>
   </data>

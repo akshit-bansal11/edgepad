@@ -500,7 +500,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func downloadingTitle(_ version: Version) -> String {
-        tr("Menu_Downloading", "Downloading %1$@… %2$@%%", "\(version)", "\(updatePercent)")
+        if updatePercent == UpdateDownload.checking {
+            return tr("Menu_Checking", "Checking Edgepad %1$@…", "\(version)")
+        }
+        if updatePercent < 0 {
+            return tr("Menu_DownloadingMb", "Downloading %1$@… %2$@ MB", "\(version)", "\(-1 - updatePercent)")
+        }
+        return tr("Menu_Downloading", "Downloading %1$@… %2$@%%", "\(version)", "\(updatePercent)")
     }
 
     /// The status in full-strength text: a disabled row is dimmed, and this is the line the owner came to read.
@@ -603,7 +609,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             openRelease()
             return
         }
-        updatePercent = 0
+        updatePercent = UpdateDownload.checking
         updater.install(
             version,
             progress: { [weak self] value in

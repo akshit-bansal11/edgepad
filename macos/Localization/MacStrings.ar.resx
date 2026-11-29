@@ -105,6 +105,12 @@
   <data name="Menu_Downloading" xml:space="preserve">
     <value>جارٍ تنزيل {0}… {1}%</value>
   </data>
+  <data name="Menu_Checking" xml:space="preserve">
+    <value>جارٍ فحص Edgepad {0}…</value>
+  </data>
+  <data name="Menu_DownloadingMb" xml:space="preserve">
+    <value>جارٍ تنزيل {0}… {1} ميغابايت</value>
+  </data>
   <data name="Menu_Install" xml:space="preserve">
     <value>تثبيت Edgepad {0}</value>
   </data>

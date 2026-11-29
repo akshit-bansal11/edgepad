@@ -51,6 +51,12 @@
   <data name="Menu_UpdateDownloading" xml:space="preserve">
     <value>Téléchargement de {0}… {1}%</value>
   </data>
+  <data name="Menu_UpdateChecking" xml:space="preserve">
+    <value>Vérification d’Edgepad {0}…</value>
+  </data>
+  <data name="Menu_UpdateDownloadingMb" xml:space="preserve">
+    <value>Téléchargement de {0}… {1} Mo</value>
+  </data>
   <data name="Menu_UpdateOpenPage" xml:space="preserve">
     <value>Ouvrir la page de la version</value>
   </data>
