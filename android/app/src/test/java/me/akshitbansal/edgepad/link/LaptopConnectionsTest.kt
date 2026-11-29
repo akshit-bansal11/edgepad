@@ -724,6 +724,18 @@ class LaptopConnectionsTest {
     }
 
     @Test
+    fun aSwitchThatFailsGivesTheOldRecordBackEvenWithReconnectOff() {
+        manager.reconnect = false
+        up(1)
+        switchTo2().drop(LaptopLink.Cause.UNREACHABLE)
+        scheduler.advance(LaptopConnections.RETRY_DELAY_MS)
+        assertEquals(2, linksTo(1))
+        made.last { it.target.key == id(1) }.accept()
+        assertTrue(laptop(1).connected)
+        assertSame(laptop(1), manager.selected)
+    }
+
+    @Test
     fun aSwitchClosesTheNewRecordsOwnAttemptAlreadyUnderWay() {
         val old = up(1)
         old.holdClose = true

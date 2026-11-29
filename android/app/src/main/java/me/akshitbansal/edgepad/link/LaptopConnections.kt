@@ -459,6 +459,8 @@ class LaptopConnections(
         old.failed = true
         old.lastCause = LaptopLink.Cause.LOST
         reconnectAfterLoss(old)
+        // This phone ended it for the switch, it was not lost: it comes back even with Reconnect automatically off.
+        if (old.retryTimer == null && retrying) attemptIn(old, RETRY_DELAY_MS)
     }
 
     /** [old] has closed for a switch: once every record the new one replaces has, the new one connects. */
