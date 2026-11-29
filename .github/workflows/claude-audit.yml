@@ -120,7 +120,7 @@ jobs:
             next_cursor=$cursor
           elif [ "$SWEEP_WHEN_IDLE" = true ]; then
             mode=sweep
-            g ls-files | src | grep -viE '(^|/)(tests?|[^/]*tests)/|test\.(kt|cs|swift|ts|tsx|js)$|tests?\.(kt|cs|swift)$' \
+            g ls-files | src | grep -vE '(^|/)([Tt]ests?|[^/]*Tests)/|[a-z0-9]Tests?\.(kt|cs|swift)$|\.(test|spec)\.(ts|tsx|js|mjs)$' \
               | LC_ALL=C sort > .audit/all.txt
             # The files after the cursor, wrapping round to the start.
             { awk -v c="$cursor" 'c == "" || $0 > c' .audit/all.txt; awk -v c="$cursor" 'c != "" && $0 <= c' .audit/all.txt; } \
