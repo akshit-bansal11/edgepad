@@ -58,7 +58,7 @@ A search of the phone, Windows, Mac and Linux source for web addresses found the
 | `codeberg.org`, or the Gitea or Forgejo server you enter | laptop | Only after you paste a token | Read-only requests |
 | `api.bitbucket.org` | laptop | Only after you paste a token | Read-only requests |
 | `gitee.com` | laptop | Only after you paste a token | Read-only requests |
-| `getedgepad.com`, and the ViGEmBus page on `github.com` | your browser | Only when you tap a link | Nothing from Edgepad |
+| `getedgepad.com`, `discord.gg` (the Edgepad Discord invite), and the ViGEmBus page on `github.com` | your browser | Only when you tap a link | Nothing from Edgepad |
 
 Edgepad never writes to a Git host: a built-in gate refuses every request that is not a read. There is no account, no analytics, no crash reporting and no advertising.
 
