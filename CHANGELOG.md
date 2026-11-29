@@ -4,6 +4,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [5.2.4] - 2026-11-29
+
+No wire-protocol change: the protocol stays at version 6, and a 5.2.4 half works with a 5.2.3 half.
+
 ### Fixed
 
 - **Phone: page titles stay clear of the camera notch on Android 14 and older**, upright. 5.2.3's fix only reached Android 15 and newer.
