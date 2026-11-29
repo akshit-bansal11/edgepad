@@ -10,8 +10,8 @@ import org.junit.Test
  * sideways, at the normal and the held size; at the default length and height each sits at its own ruler's far
  * end. Dimensions are dp and the painter's own constants: a 5 dp inset past the marks, an 8 dp gap, a 10 sp label,
  * 2 dp, an 18 sp number held at 22, each 3.2 em wide at worst. The rulers are trimmed as ControlSurface trims
- * them, and the buttons are laid out as it lays them out. The media is not held to: the labels sit where the
- * owner's sketch puts them, and both media pieces can be moved in Media layout.
+ * them, and the buttons are laid out as it lays them out. The bottom edge's units keep out of the same span as the
+ * top's, which keeps them off the media controls at their default place (both pieces can be moved in Media layout).
  */
 class SplitLabelTest {
     private class Box(
@@ -114,13 +114,13 @@ class SplitLabelTest {
     }
 
     @Test
-    fun topEdgeUnitsStayOutOfTheButtonsKeepOut() {
-        for ((w, h) in listOf(360f to 640f, 640f to 360f)) {
+    fun topAndBottomEdgeUnitsStayOutOfTheButtonsKeepOut() {
+        for ((w, h) in screens) {
             val zone = zone(w, h)
             for (half in lengths) {
                 for (dialHeight in heights) {
                     val all = units(w, h, dialHeight, HELD, half)
-                    for (slot in listOf(1, 2)) {
+                    for (slot in listOf(1, 2, 5, 6)) {
                         val box = all[slot].box
                         val clear = box.right <= w / 2 - zone || box.left >= w / 2 + zone
                         assertTrue("slot $slot at $w x $h, length $half, height $dialHeight", clear)
@@ -156,8 +156,11 @@ class SplitLabelTest {
                     assertEquals(where, if (top) pt[1] - BLOCK else pt[1], unit.top, EPS)
                     assertEquals(where, if (left) 1f else -1f, unit.align)
                 } else {
-                    // A top or bottom edge: depth in from that edge, aligned on the end toward the corner.
-                    assertEquals(where, pt[0], unit.x, EPS)
+                    // A top or bottom edge: depth in from that edge, aligned on the end toward the corner, or on the
+                    // keep-out's edge where the end lies inside it (the bottom rulers run under the media).
+                    val zone = zone(w, h)
+                    val x = if (left) minOf(pt[0], w / 2 - zone) else maxOf(pt[0], w / 2 + zone)
+                    assertEquals(where, x, unit.x, EPS)
                     assertEquals(where, if (top) depth else h - depth - BLOCK, unit.top, EPS)
                     assertEquals(where, if (left) -1f else 1f, unit.align)
                 }
