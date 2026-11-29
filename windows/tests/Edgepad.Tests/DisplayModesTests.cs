@@ -57,6 +57,18 @@ public sealed class DisplayModesTests
         Assert.False(display.Set(display.Rates.Count));
     }
 
+    /// <summary>Shutdown disposes the tray twice; the second pass once threw ObjectDisposedException on the wake handle.</summary>
+    [Fact]
+    public void DisposingTwiceDoesNotThrow()
+    {
+        var display = new DisplayModes();
+        display.Dispose();
+
+        var second = Record.Exception(display.Dispose);
+
+        Assert.Null(second);
+    }
+
     /// <summary>
     /// The resolution changed on the laptop, and the session refreshed on DisplaySettingsChanged: the dial's next switch
     /// replays a mode at the new resolution, never the old one, which would have switched the desktop back.

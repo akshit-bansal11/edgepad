@@ -104,6 +104,7 @@ internal sealed class TrayContext : ApplicationContext
     // drop, which reports a stalled file first. The timer runs only while a batch is open. UI thread only.
     private readonly System.Windows.Forms.Timer receiveEnd = new() { Interval = ReceiveLingerMs };
     private bool receiving;
+    private bool disposed;
     private string? receivingName;
 
     // Receive progress from the session thread: the update not yet shown, which a newer one for the same file overwrites, so
@@ -1959,6 +1960,13 @@ internal sealed class TrayContext : ApplicationContext
 
     protected override void Dispose(bool disposing)
     {
+        // WinForms disposes when the message loop ends and Program.Main disposes again; the second pass must not run.
+        if (disposed)
+        {
+            return;
+        }
+
+        disposed = true;
         if (disposing)
         {
             SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
