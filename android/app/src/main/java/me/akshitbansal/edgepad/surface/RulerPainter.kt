@@ -184,8 +184,8 @@ class RulerPainter(
     }
 
     /**
-     * The left and right of the buttons' keep-out along the top edge in pixels, which a top edge's split text
-     * stays out of ([SplitLabel]). The control surface sets it with the dials' own keep-out; the Settings
+     * The left and right of the buttons' keep-out along the top edge in pixels, which a top or bottom edge's split
+     * text stays out of ([SplitLabel]). The control surface sets it with the dials' own keep-out; the Settings
      * preview has no buttons.
      */
     fun clearOf(

@@ -12,6 +12,7 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.StateListDrawable
+import android.os.Build
 import android.text.TextPaint
 import android.text.TextUtils
 import android.util.TypedValue
@@ -1238,6 +1239,14 @@ fun Window.hideBars() {
  * the control surface draws under it. Activities only; a dialog stays inside the safe area.
  */
 fun Window.fillCutout() {
+    // Edge-to-edge is only automatic on Android 15 and newer. Before that the decor fits the window to the bars
+    // itself and hands the views insets with the cutout consumed, so pages read 0 and their titles sat under a
+    // Galaxy M42's notch on Android 13.
+    // NOTE: deprecated only because Android 15 ignores it; there is no platform replacement for 12 to 14.
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+        @Suppress("DEPRECATION")
+        setDecorFitsSystemWindows(false)
+    }
     attributes =
         attributes.apply {
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
