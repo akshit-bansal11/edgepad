@@ -63,6 +63,9 @@
   <data name="Menu_Documentation" xml:space="preserve">
     <value>الوثائق (&amp;D)</value>
   </data>
+  <data name="Menu_Discord" xml:space="preserve">
+    <value>Discord (&amp;O)</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>إنهاء Edgepad (&amp;Q)</value>
   </data>

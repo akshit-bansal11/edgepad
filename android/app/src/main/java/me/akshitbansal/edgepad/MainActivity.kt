@@ -1325,6 +1325,7 @@ class MainActivity :
                         ui,
                         getString(R.string.app_version),
                         onGithub = { open(GITHUB_URL) },
+                        onDiscord = { open(DISCORD_URL) },
                         onContinue = { finishOpening() },
                     )
                 }
@@ -3590,6 +3591,7 @@ class MainActivity :
 
     private companion object {
         const val GITHUB_URL = "https://github.com/akshit-bansal11/edgepad"
+        const val DISCORD_URL = "https://discord.gg/SntKahXAFP"
 
         /** The launch screen's pop, android:windowSplashScreenAnimationDuration in themes.xml. */
         const val SPLASH_MS = 760L

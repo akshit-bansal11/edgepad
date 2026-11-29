@@ -2,10 +2,11 @@ import Link from "next/link";
 import { DocsSearch } from "@/components/docs-search";
 import { HeaderMenu } from "@/components/header-menu";
 import { EdgepadLogo } from "@/components/icons/edgepad-logo";
+import { DiscordMark } from "@/components/icons/discord";
 import { GithubMark } from "@/components/icons/github";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { type NavGroup, REPO } from "@/lib/nav";
+import { DISCORD, type NavGroup, REPO } from "@/lib/nav";
 
 /** The landing page's own anchors. The docs page uses NAV instead. */
 const LANDING_LINKS: { href: string; label: string }[] = [
@@ -113,6 +114,13 @@ export function SiteHeader({
             </a>
           </Button>
 
+          <Button asChild size="sm" variant="ghost" className="hidden lg:inline-flex">
+            <a href={DISCORD} target="_blank" rel="noreferrer noopener">
+              <DiscordMark className="size-4" />
+              Discord
+            </a>
+          </Button>
+
           <ThemeToggle />
 
           <Button asChild size="sm" className="px-3 sm:px-4">
@@ -156,6 +164,9 @@ export function SiteHeader({
                 </li>
                 <MenuLink href={REPO} external>
                   GitHub
+                </MenuLink>
+                <MenuLink href={DISCORD} external>
+                  Discord
                 </MenuLink>
                 <MenuLink href="/#get">Download</MenuLink>
               </ul>
