@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { DocsSearch } from "@/components/docs-search";
 import { HeaderMenu } from "@/components/header-menu";
-import { EdgepadLogo } from "@/components/icons/edgepad-logo";
 import { DiscordMark } from "@/components/icons/discord";
+import { EdgepadLogo } from "@/components/icons/edgepad-logo";
 import { GithubMark } from "@/components/icons/github";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
