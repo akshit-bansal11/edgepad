@@ -174,6 +174,15 @@
   <data name="Menu_Quit" xml:space="preserve">
     <value>إنهاء Edgepad </value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>يجري تنزيل تحديث. هل تريد الإنهاء على أي حال؟</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>إنهاء</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>متابعة التنزيل</value>
+  </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>المنفذ مستخدم، يُستخدم {0}</value>
   </data>

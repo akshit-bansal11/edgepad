@@ -76,6 +76,8 @@ internal sealed class Shell : IDisposable
     private volatile bool offeredInstallable;
     private volatile bool offeredNeedsConfirm;
     private bool installing;
+    private bool quittingDuringInstall;
+    private CancellationTokenSource? installDeadline;
 
     // The tray menu stays clickable under a dialog, and a second one would lift the hold while the first was still
     // open. All of this runs on the UI thread, so plain bools are enough.
@@ -327,7 +329,7 @@ internal sealed class Shell : IDisposable
             LaterUpdate,
             SkipUpdate,
             () => card?.ShowAgain(),
-            RequestQuit);
+            () => _ = Guard(QuitFromMenuAsync));
         if (LinuxDashboard.Shared is { } shared)
         {
             shared.DeveloperChanged += () => Dispatcher.UIThread.Post(OnDeveloperChanged);
@@ -745,6 +747,7 @@ internal sealed class Shell : IDisposable
 
         installing = true;
         using var deadline = new CancellationTokenSource(UpdateDownload.AssetTimeout);
+        installDeadline = deadline;
         var number = target.ToString(3);
         try
         {
@@ -775,6 +778,11 @@ internal sealed class Shell : IDisposable
                     break;
             }
         }
+        catch (OperationCanceledException) when (quittingDuringInstall)
+        {
+            // The download's own cleanup has already removed the partial file by the time this runs.
+            Log.Write($"Update to {number} cancelled: Edgepad is quitting");
+        }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested)
         {
             Log.Write($"Edgepad {number}: the install took longer than {UpdateDownload.AssetTimeout.TotalMinutes:0} minutes and was stopped");
@@ -789,8 +797,42 @@ internal sealed class Shell : IDisposable
         finally
         {
             installing = false;
+            installDeadline = null;
             tray?.SetInstallProgress(number, 0, busy: false);
             fallback?.SetInstallProgress(number, 0, busy: false);
+            if (quittingDuringInstall)
+            {
+                RequestQuit();
+            }
+        }
+    }
+
+    /// <summary>
+    /// The Quit row. While an install runs it asks first; Quit anyway stops the install, whose cleanup removes the partial
+    /// download, and the install then ends the app. A signal still quits at once through <see cref="RequestQuit"/>.
+    /// </summary>
+    private async Task QuitFromMenuAsync()
+    {
+        if (!installing)
+        {
+            RequestQuit();
+            return;
+        }
+
+        if (!await Dialogs.Confirm(null, LinuxStrings.Update_QuitWhileDownloading, LinuxStrings.Update_QuitAnyway, LinuxStrings.Update_KeepDownloading))
+        {
+            return;
+        }
+
+        // The install may have ended while the question was open.
+        if (installing)
+        {
+            quittingDuringInstall = true;
+            installDeadline?.Cancel();
+        }
+        else
+        {
+            RequestQuit();
         }
     }
 

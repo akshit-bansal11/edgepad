@@ -189,6 +189,15 @@
   <data name="Update_InstallFailed" xml:space="preserve">
     <value>अपडेट इंस्टॉल नहीं हो सका और कुछ नहीं बदला। वजह लॉग में है।</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>एक अपडेट डाउनलोड हो रहा है। फिर भी बाहर निकलें?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>बाहर निकलें</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>डाउनलोड जारी रखें</value>
+  </data>
   <data name="Error_NotSavedAfterRestart" xml:space="preserve">
     <value>यह अभी लागू है, लेकिन सेव नहीं हो सका, इसलिए रीस्टार्ट के बाद पहले जैसा हो जाएगा। वजह लॉग में है।</value>
   </data>

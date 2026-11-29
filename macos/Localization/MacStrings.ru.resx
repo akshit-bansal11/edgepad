@@ -174,6 +174,15 @@
   <data name="Menu_Quit" xml:space="preserve">
     <value>Выйти из Edgepad</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Идёт загрузка обновления. Всё равно выйти?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Выйти</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Продолжить загрузку</value>
+  </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>Порт занят, используется {0}</value>
   </data>

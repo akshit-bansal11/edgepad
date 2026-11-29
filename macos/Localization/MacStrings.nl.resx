@@ -174,6 +174,15 @@
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad afsluiten</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Er wordt een update gedownload. Toch afsluiten?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Afsluiten</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Blijven downloaden</value>
+  </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>Poort in gebruik, {0} wordt gebruikt</value>
   </data>

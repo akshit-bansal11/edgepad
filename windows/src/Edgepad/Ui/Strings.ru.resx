@@ -554,6 +554,15 @@
   <data name="Update_NotNow" xml:space="preserve">
     <value>Не сейчас</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Идёт загрузка обновления. Всё равно выйти?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Выйти</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Продолжить загрузку</value>
+  </data>
   <data name="Menu_ClipboardHistory" xml:space="preserve">
     <value>&amp;История буфера обмена</value>
   </data>

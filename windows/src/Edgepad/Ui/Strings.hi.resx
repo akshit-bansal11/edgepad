@@ -554,6 +554,15 @@
   <data name="Update_NotNow" xml:space="preserve">
     <value>अभी नहीं</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>एक अपडेट डाउनलोड हो रहा है। फिर भी बाहर निकलें?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>बाहर निकलें</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>डाउनलोड जारी रखें</value>
+  </data>
   <data name="Menu_ClipboardHistory" xml:space="preserve">
     <value>क्लिपबोर्ड इतिहास (&amp;H)</value>
   </data>

@@ -189,6 +189,15 @@
   <data name="Update_InstallFailed" xml:space="preserve">
     <value>Не удалось установить обновление, ничего не изменено. Причина указана в журнале.</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Идёт загрузка обновления. Всё равно выйти?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Выйти</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Продолжить загрузку</value>
+  </data>
   <data name="Error_NotSavedAfterRestart" xml:space="preserve">
     <value>Это действует сейчас, но сохранить не удалось, поэтому после перезапуска всё вернётся. Причина указана в журнале.</value>
   </data>

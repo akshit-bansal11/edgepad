@@ -189,6 +189,15 @@
   <data name="Update_InstallFailed" xml:space="preserve">
     <value>De update kon niet worden geïnstalleerd en er is niets gewijzigd. In het logboek staat de reden.</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Er wordt een update gedownload. Toch afsluiten?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Afsluiten</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Blijven downloaden</value>
+  </data>
   <data name="Error_NotSavedAfterRestart" xml:space="preserve">
     <value>Dit geldt nu, maar kon niet worden opgeslagen en is na een herstart weer weg. In het logboek staat de reden.</value>
   </data>

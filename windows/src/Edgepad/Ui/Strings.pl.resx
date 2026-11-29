@@ -554,6 +554,15 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Update_NotNow" xml:space="preserve">
     <value>Nie teraz</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Trwa pobieranie aktualizacji. Zamknąć mimo to?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Zamknij</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Pobieraj dalej</value>
+  </data>
   <data name="Menu_ClipboardHistory" xml:space="preserve">
     <value>&amp;Historia schowka</value>
   </data>

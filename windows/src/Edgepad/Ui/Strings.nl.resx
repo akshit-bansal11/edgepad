@@ -535,6 +535,15 @@
   <data name="Update_NotNow" xml:space="preserve">
     <value>Niet nu</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Er wordt een update gedownload. Toch afsluiten?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Afsluiten</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Blijven downloaden</value>
+  </data>
   <data name="Menu_ClipboardHistory" xml:space="preserve">
     <value>Klembord&amp;historie</value>
   </data>

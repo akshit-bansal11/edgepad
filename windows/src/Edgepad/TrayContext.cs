@@ -167,6 +167,8 @@ internal sealed class TrayContext : ApplicationContext
     private Version? offered;
     private bool updateReady;
     private bool installing;
+    private bool quitting;
+    private CancellationTokenSource? installDeadline;
     private readonly WindowsClipboard clipboard;
 
     // What is wrong with the Wi-Fi and USB listener, if anything (NetworkStatus). Only the UI thread touches it.
@@ -299,7 +301,7 @@ internal sealed class TrayContext : ApplicationContext
         menu.Items.Add(integrationsGroup);
         menu.Items.Add(settingsRow);
         menu.Items.Add(new MenuSeparator());
-        menu.Items.Add(Row(Strings.Menu_Quit, Icons.Close, ExitThread));
+        menu.Items.Add(Row(Strings.Menu_Quit, Icons.Close, QuitFromMenu));
 
         // Read the settings each time the menu opens, so it never shows a stale state.
         menu.Opening += (_, _) =>
@@ -597,6 +599,7 @@ internal sealed class TrayContext : ApplicationContext
 
         installing = true;
         using var deadline = new CancellationTokenSource();
+        installDeadline = deadline;
         try
         {
             var decision = UpdatePolicy.Decide(version, Program.Version, null, UpdateKey.IsSet);
@@ -632,6 +635,11 @@ internal sealed class TrayContext : ApplicationContext
                     () => Open(UpdateCheck.LatestUrl, "the release page"));
             }
         }
+        catch (OperationCanceledException) when (quitting)
+        {
+            // The download's own cleanup has already removed the partial file by the time this runs.
+            Log.Write($"Update to {version} cancelled: Edgepad is quitting");
+        }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested)
         {
             Log.Write($"Edgepad {version}: the install took longer than {UpdateDownload.AssetTimeout.TotalMinutes:0} minutes and was stopped");
@@ -646,7 +654,50 @@ internal sealed class TrayContext : ApplicationContext
         finally
         {
             installing = false;
+            installDeadline = null;
             SetInstallProgress(version, 0, busy: false);
+            if (quitting)
+            {
+                ExitThread();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Whether the app may go on quitting. With no install running, always. During one, asks first; Quit anyway stops the
+    /// install, whose cleanup removes the partial download, and the install then ends the app (see <see cref="QuitWhenIdle"/>).
+    /// </summary>
+    private bool ConfirmQuit()
+    {
+        if (!installing)
+        {
+            return true;
+        }
+
+        if (!Ask.Confirm(null, Strings.Update_QuitWhileDownloading, "Edgepad", MessageBoxIcon.Question, Strings.Update_QuitAnyway, Strings.Update_KeepDownloading))
+        {
+            return false;
+        }
+
+        quitting = true;
+        installDeadline?.Cancel();
+        return true;
+    }
+
+    /// <summary>Exits now, unless an install is still cleaning up after being cancelled: it exits when it is done.</summary>
+    private void QuitWhenIdle()
+    {
+        if (!installing)
+        {
+            ExitThread();
+        }
+    }
+
+    private void QuitFromMenu()
+    {
+        if (ConfirmQuit())
+        {
+            QuitWhenIdle();
         }
     }
 
@@ -1464,6 +1515,12 @@ internal sealed class TrayContext : ApplicationContext
             return;
         }
 
+        // Asked before the new copy starts, so declining leaves exactly one running.
+        if (!ConfirmQuit())
+        {
+            return;
+        }
+
         try
         {
             using var started = Process.Start(new ProcessStartInfo(path, SingleInstance.RestartArguments(sid))
@@ -1482,7 +1539,7 @@ internal sealed class TrayContext : ApplicationContext
             return;
         }
 
-        ExitThread();
+        QuitWhenIdle();
     }
 
     private static MenuRow Row(string text, string glyph, Action run, string? hint = null)

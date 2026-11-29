@@ -196,6 +196,15 @@
   <data name="Update_InstallFailed" xml:space="preserve">
     <value>The update could not be installed and nothing was changed. The log has the reason.</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>An update is downloading. Quit anyway?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Quit</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Keep downloading</value>
+  </data>
   <data name="Error_NotSavedAfterRestart" xml:space="preserve">
     <value>This applies now, but it could not be saved, so it will go back after a restart. The log has the reason.</value>
   </data>

@@ -174,6 +174,15 @@
   <data name="Menu_Quit" xml:space="preserve">
     <value>退出 Edgepad</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>正在下载更新。仍要退出吗？</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>退出</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>继续下载</value>
+  </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>端口已占用，改用 {0}</value>
   </data>

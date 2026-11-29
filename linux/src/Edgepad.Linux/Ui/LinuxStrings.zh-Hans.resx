@@ -189,6 +189,15 @@
   <data name="Update_InstallFailed" xml:space="preserve">
     <value>无法安装更新，也没有做任何更改。原因见日志。</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>正在下载更新。仍要退出吗？</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>退出</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>继续下载</value>
+  </data>
   <data name="Error_NotSavedAfterRestart" xml:space="preserve">
     <value>此设置现已生效，但无法保存，所以重启后会恢复原样。原因见日志。</value>
   </data>

@@ -1064,8 +1064,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         network.start(port: config.port) { [weak self] hint in self?.networkHint = hint }
     }
 
+    /// While an install runs, asks first. Quit anyway stops the install, whose cleanup removes the partial download,
+    /// and the app ends once that is done.
     @objc private func quit() {
-        NSApp.terminate(nil)
+        guard updater.installing else {
+            NSApp.terminate(nil)
+            return
+        }
+        let alert = NSAlert()
+        alert.messageText = tr("Update_QuitWhileDownloading", "An update is downloading. Quit anyway?")
+        alert.addButton(withTitle: tr("Update_QuitAnyway", "Quit"))
+        alert.addButton(withTitle: tr("Update_KeepDownloading", "Keep downloading"))
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        updater.cancelForQuit { NSApp.terminate(nil) }
     }
 
     /// Asks whether to trust `phone`, and waits. Called by the session while it holds the phone's HELLO_ACK. A

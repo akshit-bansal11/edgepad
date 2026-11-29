@@ -174,6 +174,15 @@
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad बंद करें </value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>एक अपडेट डाउनलोड हो रहा है। फिर भी बाहर निकलें?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>बाहर निकलें</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>डाउनलोड जारी रखें</value>
+  </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>पोर्ट व्यस्त है, {0} इस्तेमाल हो रहा है</value>
   </data>

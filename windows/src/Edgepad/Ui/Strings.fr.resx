@@ -554,6 +554,15 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Update_NotNow" xml:space="preserve">
     <value>Pas maintenant</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Une mise à jour est en cours de téléchargement. Quitter quand même ?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Quitter</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Continuer le téléchargement</value>
+  </data>
   <data name="Menu_ClipboardHistory" xml:space="preserve">
     <value>&amp;Historique du presse-papiers</value>
   </data>

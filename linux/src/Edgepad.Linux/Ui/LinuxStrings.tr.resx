@@ -189,6 +189,15 @@
   <data name="Update_InstallFailed" xml:space="preserve">
     <value>Güncelleme yüklenemedi ve hiçbir şey değişmedi. Nedeni günlükte yazıyor.</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Bir güncelleme indiriliyor. Yine de çıkılsın mı?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Çık</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>İndirmeye devam et</value>
+  </data>
   <data name="Error_NotSavedAfterRestart" xml:space="preserve">
     <value>Bu şimdi geçerli, ancak kaydedilemedi; bu yüzden yeniden başlatınca eski haline dönecek. Nedeni günlükte yazıyor.</value>
   </data>

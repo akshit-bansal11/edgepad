@@ -180,6 +180,15 @@
   <data name="Menu_Quit" xml:space="preserve">
     <value>Quit Edgepad</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>An update is downloading. Quit anyway?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Quit</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Keep downloading</value>
+  </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>Port in use, using {0}</value>
   </data>

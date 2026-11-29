@@ -189,6 +189,15 @@
   <data name="Update_InstallFailed" xml:space="preserve">
     <value>Nie udało się zainstalować aktualizacji i nic nie zmieniono. Przyczyna jest w dzienniku.</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Trwa pobieranie aktualizacji. Zamknąć mimo to?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Zamknij</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Pobieraj dalej</value>
+  </data>
   <data name="Error_NotSavedAfterRestart" xml:space="preserve">
     <value>To działa teraz, ale nie udało się tego zapisać, więc po ponownym uruchomieniu wróci poprzedni stan. Przyczyna jest w dzienniku.</value>
   </data>

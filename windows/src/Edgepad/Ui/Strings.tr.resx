@@ -544,6 +544,15 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Update_NotNow" xml:space="preserve">
     <value>Şimdi değil</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Bir güncelleme indiriliyor. Yine de çıkılsın mı?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Çık</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>İndirmeye devam et</value>
+  </data>
   <data name="Menu_ClipboardHistory" xml:space="preserve">
     <value>Pano &amp;tarihçesi</value>
   </data>

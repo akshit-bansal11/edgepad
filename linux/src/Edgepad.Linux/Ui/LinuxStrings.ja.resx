@@ -189,6 +189,15 @@
   <data name="Update_InstallFailed" xml:space="preserve">
     <value>アップデートをインストールできず、何も変更されていません。理由はログに記録されています。</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>アップデートをダウンロード中です。終了しますか？</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>終了</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>ダウンロードを続ける</value>
+  </data>
   <data name="Error_NotSavedAfterRestart" xml:space="preserve">
     <value>今は反映されていますが、保存できなかったため、再起動すると元に戻ります。理由はログに記録されています。</value>
   </data>

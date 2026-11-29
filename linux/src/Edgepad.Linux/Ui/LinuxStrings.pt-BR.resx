@@ -189,6 +189,15 @@
   <data name="Update_InstallFailed" xml:space="preserve">
     <value>Não foi possível instalar a atualização, e nada foi alterado. O registro tem o motivo.</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Uma atualização está sendo baixada. Sair mesmo assim?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Sair</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Continuar baixando</value>
+  </data>
   <data name="Error_NotSavedAfterRestart" xml:space="preserve">
     <value>Isso vale agora, mas não foi possível salvar, então voltará ao que era depois de reiniciar. O registro tem o motivo.</value>
   </data>

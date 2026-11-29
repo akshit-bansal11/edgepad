@@ -554,6 +554,15 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Update_NotNow" xml:space="preserve">
     <value>Ahora no</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Se está descargando una actualización. ¿Salir de todos modos?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Salir</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Seguir descargando</value>
+  </data>
   <data name="Menu_ClipboardHistory" xml:space="preserve">
     <value>&amp;Historial del portapapeles</value>
   </data>

@@ -189,6 +189,15 @@
   <data name="Update_InstallFailed" xml:space="preserve">
     <value>업데이트를 설치하지 못했고 아무것도 바뀌지 않았어요. 자세한 이유는 로그에 있어요.</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>업데이트를 다운로드하는 중입니다. 그래도 종료할까요?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>종료</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>계속 다운로드</value>
+  </data>
   <data name="Error_NotSavedAfterRestart" xml:space="preserve">
     <value>지금은 적용되지만 저장하지 못해서 다시 시작하면 원래대로 돌아가요. 자세한 이유는 로그에 있어요.</value>
   </data>

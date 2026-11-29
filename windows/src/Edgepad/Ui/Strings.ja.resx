@@ -554,6 +554,15 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Update_NotNow" xml:space="preserve">
     <value>今はしない</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>アップデートをダウンロード中です。終了しますか？</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>終了</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>ダウンロードを続ける</value>
+  </data>
   <data name="Menu_ClipboardHistory" xml:space="preserve">
     <value>クリップボード履歴(&amp;H)</value>
   </data>

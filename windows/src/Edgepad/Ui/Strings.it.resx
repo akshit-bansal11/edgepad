@@ -554,6 +554,15 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
   <data name="Update_NotNow" xml:space="preserve">
     <value>Non ora</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Un aggiornamento è in download. Uscire comunque?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Esci</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Continua il download</value>
+  </data>
   <data name="Menu_ClipboardHistory" xml:space="preserve">
     <value>Cronologia appun&amp;ti</value>
   </data>

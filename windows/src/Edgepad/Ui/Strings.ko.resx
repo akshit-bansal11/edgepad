@@ -554,6 +554,15 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Update_NotNow" xml:space="preserve">
     <value>나중에</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>업데이트를 다운로드하는 중입니다. 그래도 종료할까요?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>종료</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>계속 다운로드</value>
+  </data>
   <data name="Menu_ClipboardHistory" xml:space="preserve">
     <value>클립보드 기록(&amp;H)</value>
   </data>

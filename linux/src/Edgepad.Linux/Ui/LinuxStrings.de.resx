@@ -189,6 +189,15 @@
   <data name="Update_InstallFailed" xml:space="preserve">
     <value>Das Update konnte nicht installiert werden, und nichts wurde geändert. Den Grund nennt das Protokoll.</value>
   </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Ein Update wird heruntergeladen. Trotzdem beenden?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Beenden</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Weiter herunterladen</value>
+  </data>
   <data name="Error_NotSavedAfterRestart" xml:space="preserve">
     <value>Das gilt jetzt, konnte aber nicht gespeichert werden und ist nach einem Neustart wieder weg. Den Grund nennt das Protokoll.</value>
   </data>
