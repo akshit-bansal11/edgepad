@@ -63,7 +63,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           DRY: ${{ github.event_name == 'pull_request' }}
         run: |
-          g() { git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c core.pager=cat "$@"; }
+          g() { git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c core.pager=cat -c core.quotePath=false "$@"; }
           mkdir -p .audit
           printf '.audit/\n' >> .git/info/exclude
           head=$(g rev-parse HEAD)
@@ -126,7 +126,9 @@ jobs:
             { awk -v c="$cursor" 'c == "" || $0 > c' .audit/all.txt; awk -v c="$cursor" 'c != "" && $0 <= c' .audit/all.txt; } \
               > .audit/order.txt
             : > .audit/files.txt; : > .audit/skipped.txt; total=0
-            while read -r path; do
+            while IFS= read -r path; do
+              # A name git still quotes (a tab or newline in it) is not a file here: skip it, never stop on it.
+              [ -f "$path" ] || continue
               n=$(wc -l < "$path")
               [ "$total" -gt 0 ] && [ $((total + n)) -gt "$MAX_LINES" ] && break
               printf '%s\n' "$path" >> .audit/files.txt; total=$((total + n))
