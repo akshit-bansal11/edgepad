@@ -35,6 +35,8 @@
   <string name="uses_perm_notify_body">يعرض إشعار الاتصال ونقل الملفات وطلبات أذونات أدوات الذكاء الاصطناعي، وإشعارات لابتوبك إن فعّلتها. يسأل Android 13 والإصدارات الأحدث مرة واحدة، بعد التعريف.</string>
   <string name="uses_perm_overlay_title">العرض فوق التطبيقات الأخرى</string>
   <string name="uses_perm_overlay_body">فقط للمقابض العائمة التي تشغّلها بنفسك. يرسلك Android إلى صفحته الخاصة بالإعدادات، ولا يطلب Edgepad ذلك بغير ذلك أبدًا.</string>
+  <string name="uses_perm_vibrate_title">التحكم في الاهتزاز</string>
+  <string name="uses_perm_vibrate_body">فقط للاستجابة اللمسية، ويمكنك إيقافها من صفحة إمكانية الوصول. يمنحه Android مع التطبيق ولا يسأل أبدًا.</string>
 
   <string-array name="uses_out_keys">
     <item>إدخالك</item>

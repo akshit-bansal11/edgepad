@@ -105,6 +105,12 @@
   <data name="Menu_Downloading" xml:space="preserve">
     <value>{0} wordt gedownload… {1}%</value>
   </data>
+  <data name="Menu_Checking" xml:space="preserve">
+    <value>Edgepad {0} controleren…</value>
+  </data>
+  <data name="Menu_DownloadingMb" xml:space="preserve">
+    <value>{0} downloaden… {1} MB</value>
+  </data>
   <data name="Menu_Install" xml:space="preserve">
     <value>Edgepad {0} installeren</value>
   </data>
@@ -167,6 +173,15 @@
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad afsluiten</value>
+  </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Er wordt een update gedownload. Toch afsluiten?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Afsluiten</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Blijven downloaden</value>
   </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>Poort in gebruik, {0} wordt gebruikt</value>

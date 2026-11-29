@@ -105,6 +105,12 @@
   <data name="Menu_Downloading" xml:space="preserve">
     <value>Pobieranie {0}… {1}%</value>
   </data>
+  <data name="Menu_Checking" xml:space="preserve">
+    <value>Sprawdzanie Edgepad {0}…</value>
+  </data>
+  <data name="Menu_DownloadingMb" xml:space="preserve">
+    <value>Pobieranie {0}… {1} MB</value>
+  </data>
   <data name="Menu_Install" xml:space="preserve">
     <value>Zainstaluj Edgepad {0}</value>
   </data>
@@ -167,6 +173,15 @@
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Zakończ Edgepad</value>
+  </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Trwa pobieranie aktualizacji. Zamknąć mimo to?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Zamknij</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Pobieraj dalej</value>
   </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>Port zajęty, używam {0}</value>

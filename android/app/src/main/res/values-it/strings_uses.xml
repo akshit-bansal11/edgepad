@@ -35,6 +35,8 @@
   <string name="uses_perm_notify_body">Mostra l’avviso di connessione, i trasferimenti di file, le richieste di autorizzazione AI e, se lo attivi, le notifiche del tuo portatile. Android 13 e successive lo chiedono una volta, dopo l’introduzione.</string>
   <string name="uses_perm_overlay_title">Visualizza sopra altre app</string>
   <string name="uses_perm_overlay_body">Solo per i comandi fluttuanti che attivi tu. Android ti porta alla sua pagina delle impostazioni; Edgepad non lo chiede mai altrimenti.</string>
+  <string name="uses_perm_vibrate_title">Controllo vibrazione</string>
+  <string name="uses_perm_vibrate_body">Solo per il feedback aptico, che puoi disattivare nella pagina Accessibilità. Android lo concede con l’app e non lo chiede mai.</string>
 
   <string-array name="uses_out_keys">
     <item>Il tuo input</item>

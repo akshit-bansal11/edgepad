@@ -170,7 +170,7 @@ class Ui(
             // An open keyboard covers the bottom of the page unless the page makes room for it, as the bars' own
             // inset is already inside the keyboard's. Only a page with a text field ever sees one.
             val bottom = maxOf(bars.bottom, insets.getInsets(WindowInsets.Type.ime()).bottom)
-            page.setPadding(bars.left, bars.top, bars.right, 0)
+            page.setPadding(bars.left, barsTop(page, insets), bars.right, 0)
             if (pinned == null) {
                 column.setPadding(side, top, side, end + bottom)
             } else {
@@ -211,7 +211,7 @@ class Ui(
     fun padToBars(view: View) {
         view.setOnApplyWindowInsetsListener { v, insets ->
             val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            v.setPadding(bars.left, barsTop(v, insets), bars.right, bars.bottom)
             insets
         }
         // A screen rebuilt in place (Capture, on the laptop's features) joins a window whose insets were already
@@ -1202,6 +1202,20 @@ private class NavBar(
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
+}
+
+/**
+ * The top clearance [view] needs for the bars and the cutout. Every screen hides the bars, so upright the status bar
+ * reports 0 and a waterdrop notch is not always reported as a cutout either: the bar's own height, hidden or not, is
+ * kept. Sideways the cutout is a side inset and the bars are not under the content, so it is left as reported.
+ */
+internal fun barsTop(
+    view: View,
+    insets: WindowInsets,
+): Int {
+    val reported = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()).top
+    if (view.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) return reported
+    return maxOf(reported, insets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top)
 }
 
 /**

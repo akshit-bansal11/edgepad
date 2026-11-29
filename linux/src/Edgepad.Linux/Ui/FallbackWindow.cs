@@ -153,9 +153,7 @@ internal sealed class FallbackWindow
     /// <summary>Install in progress: the text carries the percent and the buttons are dimmed so a second click is not offered.</summary>
     public void SetInstallProgress(string version, int percent, bool busy)
     {
-        update.Text = busy
-            ? Say.Format(LinuxStrings.Menu_UpdateDownloading, version, percent)
-            : Say.Format(LinuxStrings.Menu_UpdateVersion, version);
+        update.Text = Tray.InstallText(version, percent, busy);
         updateButtons.IsEnabled = !busy;
     }
 

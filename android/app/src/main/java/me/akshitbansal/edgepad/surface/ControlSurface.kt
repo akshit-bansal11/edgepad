@@ -32,6 +32,7 @@ import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Sounds
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.drawFitted
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.link.Output
@@ -510,6 +511,9 @@ class ControlSurface(
     }
 
     init {
+        // The platform's own click would play whenever the phone's touch sounds are on; the Sounds switch decides.
+        isSoundEffectsEnabled = false
+        trackpad.onClicked = { Sounds.click(context) }
         trackpad.onSelected = {
             removeCallbacks(selectExpired)
             rebuildCaption()
@@ -1237,6 +1241,7 @@ class ControlSurface(
 
     override fun performClick(): Boolean {
         super.performClick()
+        Sounds.click(context)
         return true
     }
 
@@ -1360,6 +1365,7 @@ class ControlSurface(
             button != null -> {
                 buttonDown = button
                 haptic()
+                Sounds.click(context)
                 send(button.frame())
             }
 
@@ -1846,7 +1852,7 @@ class ControlSurface(
     private fun typeText() = askText(context, this, send)
 
     private fun haptic() {
-        if (hapticsOn) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        if (hapticsOn) buzz(HapticFeedbackConstants.CLOCK_TICK)
     }
 
     /** A dial step: the haptic tick, and the sound tick when sounds are on. */

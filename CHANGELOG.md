@@ -4,6 +4,21 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [5.2.3] - 2026-11-29
+
+No wire-protocol change: the protocol stays at version 6, and a 5.2.3 half works with a 5.2.2 half.
+
+### Fixed
+
+- **Phone: Haptic feedback buzzes again, even with the phone's own touch vibration off.** Edgepad's switch now decides, and it covers every buzz: trackpad holds, dials, keys, the gamepad, the deck and the PIN. Phones with a plain vibration motor get a pulse long enough to feel.
+- **Phone: Sounds play at the Media volume.** They used to follow the System volume, which many phones keep at 0. Taps, buttons and dial steps now share one small tick. Silent and vibrate modes still mute them.
+- **Phone: trackpad taps and the surface buttons click** with Sounds on.
+- **Phone: switching a laptop between Bluetooth and Wi-Fi works without disconnecting first.** The old link closes before the new one opens, and if the new one fails the phone goes back to the old one.
+- **Phone: page titles stay clear of the camera notch** when the phone is upright.
+- **Laptop: quitting no longer crashes** on Windows.
+- **Laptop: updates show "Checking…" until the download starts**, then a real percentage, or megabytes when the size is unknown, instead of sitting at 0%.
+- **Laptop: quitting during an update download asks first.** Quit anyway cancels the download and removes the half-downloaded file.
+
 ## [5.2.2] - 2026-11-29
 
 No wire-protocol break: the protocol stays at version 6. The one new id pair (the open-apps list for app profiles) is additive, so a 5.2.2 half works with a 5.2.1 half; the phone then keeps "Add the app in front".

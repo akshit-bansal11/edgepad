@@ -494,6 +494,12 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Menu_UpdateDownloading" xml:space="preserve">
     <value>Baixando {0}… {1}%</value>
   </data>
+  <data name="Menu_UpdateChecking" xml:space="preserve">
+    <value>Verificando o Edgepad {0}…</value>
+  </data>
+  <data name="Menu_UpdateDownloadingMb" xml:space="preserve">
+    <value>Baixando {0}… {1} MB</value>
+  </data>
   <data name="Menu_UpdateOpenPage" xml:space="preserve">
     <value>Abrir a página da versão</value>
   </data>
@@ -547,6 +553,15 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   </data>
   <data name="Update_NotNow" xml:space="preserve">
     <value>Agora não</value>
+  </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Uma atualização está sendo baixada. Sair mesmo assim?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Sair</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Continuar baixando</value>
   </data>
   <data name="Menu_ClipboardHistory" xml:space="preserve">
     <value>&amp;Histórico da área de transferência</value>

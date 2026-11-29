@@ -35,6 +35,8 @@
   <string name="uses_perm_notify_body">接続の通知、ファイル転送、AIの許可リクエスト、そしてオンにした場合はノートPCの通知を表示します。Android 13以降では、紹介の後に一度確認されます。</string>
   <string name="uses_perm_overlay_title">他のアプリの上に表示</string>
   <string name="uses_perm_overlay_body">ご自身でオンにするフローティングダイヤルにだけ使われます。Androidが専用の設定ページを開きます。それ以外でEdgepadが確認することはありません。</string>
+  <string name="uses_perm_vibrate_title">バイブレーションの制御</string>
+  <string name="uses_perm_vibrate_body">触覚フィードバックにだけ使われます。アクセシビリティのページでオフにできます。Androidはアプリと一緒に許可し、確認は求めません。</string>
 
   <string-array name="uses_out_keys">
     <item>あなたの入力</item>

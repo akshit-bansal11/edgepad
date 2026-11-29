@@ -500,7 +500,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func downloadingTitle(_ version: Version) -> String {
-        tr("Menu_Downloading", "Downloading %1$@… %2$@%%", "\(version)", "\(updatePercent)")
+        if updatePercent == UpdateDownload.checking {
+            return tr("Menu_Checking", "Checking Edgepad %1$@…", "\(version)")
+        }
+        if updatePercent < 0 {
+            return tr("Menu_DownloadingMb", "Downloading %1$@… %2$@ MB", "\(version)", "\(-1 - updatePercent)")
+        }
+        return tr("Menu_Downloading", "Downloading %1$@… %2$@%%", "\(version)", "\(updatePercent)")
     }
 
     /// The status in full-strength text: a disabled row is dimmed, and this is the line the owner came to read.
@@ -603,7 +609,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             openRelease()
             return
         }
-        updatePercent = 0
+        updatePercent = UpdateDownload.checking
         updater.install(
             version,
             progress: { [weak self] value in
@@ -1058,8 +1064,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         network.start(port: config.port) { [weak self] hint in self?.networkHint = hint }
     }
 
+    /// While an install runs, asks first. Quit anyway stops the install, whose cleanup removes the partial download,
+    /// and the app ends once that is done.
     @objc private func quit() {
-        NSApp.terminate(nil)
+        guard updater.installing else {
+            NSApp.terminate(nil)
+            return
+        }
+        let alert = NSAlert()
+        alert.messageText = tr("Update_QuitWhileDownloading", "An update is downloading. Quit anyway?")
+        alert.addButton(withTitle: tr("Update_QuitAnyway", "Quit"))
+        alert.addButton(withTitle: tr("Update_KeepDownloading", "Keep downloading"))
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        updater.cancelForQuit { NSApp.terminate(nil) }
     }
 
     /// Asks whether to trust `phone`, and waits. Called by the session while it holds the phone's HELLO_ACK. A

@@ -14,6 +14,7 @@ import android.view.accessibility.AccessibilityNodeProvider
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
+import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.link.blob.MediaIconStore
 import me.akshitbansal.edgepad.surface.BatteryStrip
 import me.akshitbansal.edgepad.surface.Clock
@@ -124,7 +125,7 @@ object MediaLayoutScreen {
         private var dragging: LayoutItem? = null
         private var downX = 0f
         private var downY = 0f
-        private val holdTick = Runnable { performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) }
+        private val holdTick = Runnable { buzz(HapticFeedbackConstants.LONG_PRESS) }
         private val corner = CORNER_DP * density
         private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
 

@@ -204,7 +204,25 @@ class LaptopConnections(
         laptop.handedTo = null
         if (tapped) laptop.attempts = 0
         if (selected == null || (select && laptop !== selected)) change(laptop)
-        open(laptop, target)
+        // A switch to another transport of the same laptop: the working link ends first and on purpose, so the laptop
+        // sees one phone let go and not a second address take over. The new one connects once that close is done.
+        val working = replacing.mapNotNull(::find).filter { it !== laptop && it.link?.connected == true }
+        if (working.isEmpty()) {
+            open(laptop, target)
+        } else {
+            stopRetry(laptop)
+            // An attempt of this record's own already in flight would reach the laptop while the old link is up.
+            // Cleared first, as in [open], so its close is an event for a closed link.
+            val stale = laptop.link
+            laptop.link = null
+            stale?.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
+            laptop.awaitingClose = working.map { it.id }
+            laptop.switchTarget = target
+            for (old in working) {
+                old.handedTo = laptop.id
+                end(old)
+            }
+        }
         laptop.quickRetryLeft = tapped
     }
 
@@ -253,6 +271,7 @@ class LaptopConnections(
     fun stopRetrying(id: String) {
         val laptop = find(id) ?: return
         stopRetry(laptop)
+        cancelSwitch(laptop)
         laptop.reconnecting = false
         val attempt = laptop.link
         if (attempt != null && !attempt.connected) {
@@ -275,6 +294,8 @@ class LaptopConnections(
      * by itself. [closeAll] alone leaves a lost laptop to its retries, which is what the linger wants.
      */
     fun disconnectAll() {
+        // A switch under way is called off with the rest: no record it closed gets itself back when its close arrives.
+        for (laptop in all) laptop.handedTo = null
         closeAll(LaptopLink.Cause.ENDED)
         for (laptop in all.toList()) stopRetrying(laptop.id)
     }
@@ -318,6 +339,7 @@ class LaptopConnections(
 
     private fun end(laptop: Laptop) {
         stopRetry(laptop)
+        cancelSwitch(laptop)
         laptop.reconnecting = false
         laptop.ending = true
         laptop.link?.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
@@ -376,7 +398,9 @@ class LaptopConnections(
                 CloseReaction.QUIET
         if (successor != null && quiet && laptop === selected) change(successor)
         // Let go with no one's say-so: the switch may still fail, and then this record must get itself back.
-        laptop.handedTo = successor?.id.takeIf { quiet && closure.cause != LaptopLink.Cause.ENDED }
+        val handedOn = successor?.id.takeIf { quiet && closure.cause != LaptopLink.Cause.ENDED }
+        // A record this phone ended for a switch keeps the name of the one it handed to, until that one connects.
+        laptop.handedTo = handedOn ?: laptop.handedTo.takeIf { laptop.ending }
         laptop.link = null
         // A switch that failed must not end the old record's link at some later connect.
         val handed = laptop.replacing
@@ -420,15 +444,46 @@ class LaptopConnections(
         // Disconnect all stops every record's retries after closing them, so it still leaves nothing retrying.
         for (id in handed) {
             val old = find(id)?.takeIf { it.handedTo == laptop.id && it.link == null } ?: continue
-            old.handedTo = null
-            old.failed = true
-            old.lastCause = LaptopLink.Cause.LOST
-            reconnectAfterLoss(old)
+            giveBack(old)
             if (laptop === selected) change(old)
         }
         // Before the event, so a laptop that failed for good is reported as one no longer on screen.
         if (laptop.failed && laptop.idle) moveOn(laptop)
         events.onClosed(laptop, closure)
+        resumeSwitch(laptop)
+    }
+
+    /** The old record of a switch that did not happen gets itself back, as after any loss. */
+    private fun giveBack(old: Laptop) {
+        old.handedTo = null
+        old.failed = true
+        old.lastCause = LaptopLink.Cause.LOST
+        reconnectAfterLoss(old)
+        // This phone ended it for the switch, it was not lost: it comes back even with Reconnect automatically off.
+        if (old.retryTimer == null && retrying) attemptIn(old, RETRY_DELAY_MS)
+    }
+
+    /** [old] has closed for a switch: once every record the new one replaces has, the new one connects. */
+    private fun resumeSwitch(old: Laptop) {
+        val next = old.handedTo?.let(::find) ?: return
+        if (old.id !in next.awaitingClose) {
+            // The switch was called off while this close was on its way.
+            if (next.link == null) giveBack(old)
+            return
+        }
+        next.awaitingClose -= old.id
+        val target = next.switchTarget
+        if (next.awaitingClose.isEmpty() && target != null) open(next, target)
+    }
+
+    /** A switch that has not started its connect is called off: the records it closed get themselves back. */
+    private fun cancelSwitch(laptop: Laptop) {
+        if (laptop.awaitingClose.isEmpty()) return
+        laptop.awaitingClose = emptyList()
+        val handed = laptop.replacing
+        laptop.replacing = emptyList()
+        // A record still closing is given back by [resumeSwitch], when its close arrives.
+        for (id in handed) find(id)?.takeIf { it.handedTo == laptop.id && it.link == null }?.let(::giveBack)
     }
 
     /** A working link dropped on its own: try to get it back. */

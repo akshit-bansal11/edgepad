@@ -180,12 +180,31 @@ internal sealed class Tray : IDisposable
     /// <summary>While an install runs the update row names the download and its percent and the rows under it are off; after, they come back.</summary>
     public void SetInstallProgress(string version, int percent, bool busy)
     {
-        updateRow.Header = busy
-            ? Say.Format(LinuxStrings.Menu_UpdateDownloading, version, percent)
-            : Say.Format(LinuxStrings.Menu_UpdateVersion, version);
+        updateRow.Header = InstallText(version, percent, busy);
         installRow.IsEnabled = !busy;
         laterRow.IsEnabled = !busy;
         skipRow.IsEnabled = !busy;
+    }
+
+    /// <summary>
+    /// The update row's text: the version when idle; while installing, "Checking" until the asset's download starts,
+    /// then its percent or, when the size is unknown, its megabytes.
+    /// </summary>
+    internal static string InstallText(string version, int percent, bool busy)
+    {
+        if (!busy)
+        {
+            return Say.Format(LinuxStrings.Menu_UpdateVersion, version);
+        }
+
+        if (percent == UpdateDownload.Checking)
+        {
+            return Say.Format(LinuxStrings.Menu_UpdateChecking, version);
+        }
+
+        return UpdateDownload.IsMegabytes(percent)
+            ? Say.Format(LinuxStrings.Menu_UpdateDownloadingMb, version, UpdateDownload.MegabytesOf(percent))
+            : Say.Format(LinuxStrings.Menu_UpdateDownloading, version, percent);
     }
 
     /// <summary>Hides the update rows: the owner chose Later or Skip, or the install began.</summary>

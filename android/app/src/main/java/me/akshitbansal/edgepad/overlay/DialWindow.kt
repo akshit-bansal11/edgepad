@@ -7,6 +7,7 @@ import android.graphics.Rect
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
+import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.surface.Dial
 import me.akshitbansal.edgepad.surface.DialSlide
 import me.akshitbansal.edgepad.surface.Perimeter
@@ -160,7 +161,7 @@ class DialWindow(
                         density,
                         TrackpadRecognizer.SLOP_DP,
                     )
-                if (dial.armed && !was) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                if (dial.armed && !was) buzz(HapticFeedbackConstants.CLOCK_TICK)
             }
 
             MotionEvent.ACTION_UP -> {

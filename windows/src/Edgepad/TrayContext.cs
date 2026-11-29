@@ -104,6 +104,7 @@ internal sealed class TrayContext : ApplicationContext
     // drop, which reports a stalled file first. The timer runs only while a batch is open. UI thread only.
     private readonly System.Windows.Forms.Timer receiveEnd = new() { Interval = ReceiveLingerMs };
     private bool receiving;
+    private bool disposed;
     private string? receivingName;
 
     // Receive progress from the session thread: the update not yet shown, which a newer one for the same file overwrites, so
@@ -166,6 +167,8 @@ internal sealed class TrayContext : ApplicationContext
     private Version? offered;
     private bool updateReady;
     private bool installing;
+    private bool quitting;
+    private CancellationTokenSource? installDeadline;
     private readonly WindowsClipboard clipboard;
 
     // What is wrong with the Wi-Fi and USB listener, if anything (NetworkStatus). Only the UI thread touches it.
@@ -298,7 +301,7 @@ internal sealed class TrayContext : ApplicationContext
         menu.Items.Add(integrationsGroup);
         menu.Items.Add(settingsRow);
         menu.Items.Add(new MenuSeparator());
-        menu.Items.Add(Row(Strings.Menu_Quit, Icons.Close, ExitThread));
+        menu.Items.Add(Row(Strings.Menu_Quit, Icons.Close, QuitFromMenu));
 
         // Read the settings each time the menu opens, so it never shows a stale state.
         menu.Opening += (_, _) =>
@@ -596,6 +599,7 @@ internal sealed class TrayContext : ApplicationContext
 
         installing = true;
         using var deadline = new CancellationTokenSource();
+        installDeadline = deadline;
         try
         {
             var decision = UpdatePolicy.Decide(version, Program.Version, null, UpdateKey.IsSet);
@@ -614,7 +618,7 @@ internal sealed class TrayContext : ApplicationContext
             // Started after the major-version question, so time spent reading it never counts against the install.
             deadline.CancelAfter(UpdateDownload.AssetTimeout);
             Log.Write($"Installing Edgepad {version}");
-            SetInstallProgress(version, 0, busy: true);
+            SetInstallProgress(version, UpdateDownload.Checking, busy: true);
 
             // Created here, on the UI thread, so each report is posted back to it.
             var progress = new Progress<int>(percent => SetInstallProgress(version, percent, busy: true));
@@ -631,6 +635,11 @@ internal sealed class TrayContext : ApplicationContext
                     () => Open(UpdateCheck.LatestUrl, "the release page"));
             }
         }
+        catch (OperationCanceledException) when (quitting)
+        {
+            // The download's own cleanup has already removed the partial file by the time this runs.
+            Log.Write($"Update to {version} cancelled: Edgepad is quitting");
+        }
         catch (OperationCanceledException) when (deadline.IsCancellationRequested)
         {
             Log.Write($"Edgepad {version}: the install took longer than {UpdateDownload.AssetTimeout.TotalMinutes:0} minutes and was stopped");
@@ -645,7 +654,44 @@ internal sealed class TrayContext : ApplicationContext
         finally
         {
             installing = false;
+            installDeadline = null;
             SetInstallProgress(version, 0, busy: false);
+            if (quitting)
+            {
+                ExitThread();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Whether the app may go on quitting. With no install running, always. During one, asks first. Only asks: nothing
+    /// is stopped until the quit really happens (<see cref="QuitWhenIdle"/>), so a quit that fails after this, such as a
+    /// declined UAC prompt, leaves the install running.
+    /// </summary>
+    private bool ConfirmQuit() =>
+        !installing
+        || Ask.Confirm(null, Strings.Update_QuitWhileDownloading, "Edgepad", MessageBoxIcon.Question, Strings.Update_QuitAnyway, Strings.Update_KeepDownloading);
+
+    /// <summary>
+    /// Exits now. With an install running, stops it instead: its cleanup removes the partial download and then ends the app.
+    /// </summary>
+    private void QuitWhenIdle()
+    {
+        if (!installing)
+        {
+            ExitThread();
+            return;
+        }
+
+        quitting = true;
+        installDeadline?.Cancel();
+    }
+
+    private void QuitFromMenu()
+    {
+        if (ConfirmQuit())
+        {
+            QuitWhenIdle();
         }
     }
 
@@ -655,11 +701,30 @@ internal sealed class TrayContext : ApplicationContext
             ToolTipIcon.Warning,
             () => Open(UpdateCheck.LatestUrl, "the release page"));
 
-    /// <summary>While an install runs the update row names the download and its percent and the rows under it are off; after, they come back. UI thread.</summary>
+    /// <summary>
+    /// While an install runs the update row names the phase (checking the signed list, then the download with its percent or,
+    /// when the size is unknown, its megabytes) and the rows under it are off; after, they come back. UI thread.
+    /// </summary>
     private void SetInstallProgress(Version version, int percent, bool busy)
     {
         var text = version.ToString();
-        update.Text = busy ? Strings.Menu_UpdateDownloading.Fill(text, percent) : Strings.Menu_UpdateVersion.Fill(text);
+        if (!busy)
+        {
+            update.Text = Strings.Menu_UpdateVersion.Fill(text);
+        }
+        else if (percent == UpdateDownload.Checking)
+        {
+            update.Text = Strings.Menu_UpdateChecking.Fill(text);
+        }
+        else if (UpdateDownload.IsMegabytes(percent))
+        {
+            update.Text = Strings.Menu_UpdateDownloadingMb.Fill(text, UpdateDownload.MegabytesOf(percent));
+        }
+        else
+        {
+            update.Text = Strings.Menu_UpdateDownloading.Fill(text, percent);
+        }
+
         installRow.Enabled = !busy;
         laterRow.Enabled = !busy;
         skipRow.Enabled = !busy;
@@ -1444,6 +1509,12 @@ internal sealed class TrayContext : ApplicationContext
             return;
         }
 
+        // Asked before the new copy starts, so declining leaves exactly one running.
+        if (!ConfirmQuit())
+        {
+            return;
+        }
+
         try
         {
             using var started = Process.Start(new ProcessStartInfo(path, SingleInstance.RestartArguments(sid))
@@ -1462,7 +1533,7 @@ internal sealed class TrayContext : ApplicationContext
             return;
         }
 
-        ExitThread();
+        QuitWhenIdle();
     }
 
     private static MenuRow Row(string text, string glyph, Action run, string? hint = null)
@@ -1959,6 +2030,13 @@ internal sealed class TrayContext : ApplicationContext
 
     protected override void Dispose(bool disposing)
     {
+        // WinForms disposes when the message loop ends and Program.Main disposes again; the second pass must not run.
+        if (disposed)
+        {
+            return;
+        }
+
+        disposed = true;
         if (disposing)
         {
             SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;

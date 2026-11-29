@@ -35,6 +35,8 @@
   <string name="uses_perm_notify_body">Bağlantı bildirimini, dosya aktarımlarını, yapay zeka izin isteklerini ve açarsanız bilgisayarınızın bildirimlerini gösterir. Android 13 ve sonrası, tanıtımdan sonra bir kez sorar.</string>
   <string name="uses_perm_overlay_title">Diğer uygulamaların üzerinde göster</string>
   <string name="uses_perm_overlay_body">Yalnızca kendiniz açtığınız yüzen kadranlar için. Android sizi kendi ayarlar sayfasına yönlendirir; Edgepad bunu başka bir durumda hiçbir zaman sormaz.</string>
+  <string name="uses_perm_vibrate_title">Titreşimi kontrol etme</string>
+  <string name="uses_perm_vibrate_body">Yalnızca Erişilebilirlik sayfasında kapatabileceğiniz dokunsal geri bildirim için. Android bunu uygulamayla birlikte verir ve hiç sormaz.</string>
 
   <string-array name="uses_out_keys">
     <item>Girişleriniz</item>

@@ -21,6 +21,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.DeviceOs
 import me.akshitbansal.edgepad.protocol.Frame
@@ -355,7 +356,7 @@ object KeyboardScreen {
                     val out = resolve(cap, modifiers.isActive(FN_CODE), mode)
                     val wire = wireOf(cap, out) ?: return true
                     val sticky = cap.role != KeyRole.NORMAL
-                    performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    buzz(HapticFeedbackConstants.KEYBOARD_TAP)
                     pointerKeys[event.getPointerId(index)] = Press(key, wire, sticky)
                     pressCount[key]++
                     if (sticky) {

@@ -35,6 +35,8 @@
   <string name="uses_perm_notify_body">Pokazuje informację o połączeniu, przesyłanie plików, prośby o uprawnienia AI i, jeśli to włączysz, powiadomienia z laptopa. Android 13 i nowsze pyta raz, po wprowadzeniu.</string>
   <string name="uses_perm_overlay_title">Wyświetlanie nad innymi aplikacjami</string>
   <string name="uses_perm_overlay_body">Tylko dla pływających pokręteł, które włącza się samodzielnie. Android przenosi do własnej strony ustawień; Edgepad inaczej nigdy nie pyta.</string>
+  <string name="uses_perm_vibrate_title">Sterowanie wibracjami</string>
+  <string name="uses_perm_vibrate_body">Tylko dla reakcji haptycznej, którą można wyłączyć na stronie Dostępność. Android przyznaje to razem z aplikacją i nigdy nie pyta.</string>
 
   <string-array name="uses_out_keys">
     <item>Twoje wejście</item>

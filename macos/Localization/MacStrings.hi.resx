@@ -105,6 +105,12 @@
   <data name="Menu_Downloading" xml:space="preserve">
     <value>{0} डाउनलोड हो रहा है… {1}%</value>
   </data>
+  <data name="Menu_Checking" xml:space="preserve">
+    <value>Edgepad {0} जाँचा जा रहा है…</value>
+  </data>
+  <data name="Menu_DownloadingMb" xml:space="preserve">
+    <value>{0} डाउनलोड हो रहा है… {1} MB</value>
+  </data>
   <data name="Menu_Install" xml:space="preserve">
     <value>Edgepad {0} इंस्टॉल करें</value>
   </data>
@@ -167,6 +173,15 @@
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad बंद करें </value>
+  </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>एक अपडेट डाउनलोड हो रहा है। फिर भी बाहर निकलें?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>बाहर निकलें</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>डाउनलोड जारी रखें</value>
   </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>पोर्ट व्यस्त है, {0} इस्तेमाल हो रहा है</value>

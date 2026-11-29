@@ -105,6 +105,12 @@
   <data name="Menu_Downloading" xml:space="preserve">
     <value>正在下载 {0}… {1}%</value>
   </data>
+  <data name="Menu_Checking" xml:space="preserve">
+    <value>正在检查 Edgepad {0}…</value>
+  </data>
+  <data name="Menu_DownloadingMb" xml:space="preserve">
+    <value>正在下载 {0}… {1} MB</value>
+  </data>
   <data name="Menu_Install" xml:space="preserve">
     <value>安装 Edgepad {0}</value>
   </data>
@@ -167,6 +173,15 @@
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>退出 Edgepad</value>
+  </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>正在下载更新。仍要退出吗？</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>退出</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>继续下载</value>
   </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>端口已占用，改用 {0}</value>

@@ -51,6 +51,7 @@ internal sealed partial class DisplayModes : IDisposable
     private readonly Thread worker;
     private int pending = None;
     private volatile bool disposed;
+    private int disposeCount;
 
     public DisplayModes()
         : this(null, null)
@@ -161,6 +162,12 @@ internal sealed partial class DisplayModes : IDisposable
 
     public void Dispose()
     {
+        // Shutdown reaches this twice (message loop end, then Program.Main); wake would be set after it was disposed.
+        if (Interlocked.Exchange(ref disposeCount, 1) != 0)
+        {
+            return;
+        }
+
         disposed = true;
         wake.Set();
         // The worker only ever waits on the handle, so it leaves promptly; a switch already in flight is

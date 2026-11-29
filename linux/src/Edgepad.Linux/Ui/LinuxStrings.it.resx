@@ -51,6 +51,12 @@
   <data name="Menu_UpdateDownloading" xml:space="preserve">
     <value>Download di {0}… {1}%</value>
   </data>
+  <data name="Menu_UpdateChecking" xml:space="preserve">
+    <value>Controllo di Edgepad {0}…</value>
+  </data>
+  <data name="Menu_UpdateDownloadingMb" xml:space="preserve">
+    <value>Download di {0}… {1} MB</value>
+  </data>
   <data name="Menu_UpdateOpenPage" xml:space="preserve">
     <value>Apri la pagina della versione</value>
   </data>
@@ -182,6 +188,15 @@
   </data>
   <data name="Update_InstallFailed" xml:space="preserve">
     <value>Impossibile installare l’aggiornamento, quindi non è stato modificato nulla. Il motivo è nel log.</value>
+  </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Un aggiornamento è in download. Uscire comunque?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Esci</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Continua il download</value>
   </data>
   <data name="Error_NotSavedAfterRestart" xml:space="preserve">
     <value>Questo vale ora, ma non è stato possibile salvarlo, quindi tornerà com’era dopo un riavvio. Il motivo è nel log.</value>

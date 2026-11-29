@@ -35,6 +35,8 @@
   <string name="uses_perm_notify_body">Показывает уведомление о подключении, передачу файлов, запросы разрешений ИИ и, если вы включите, уведомления ноутбука. Android 13 и новее спрашивает один раз, после знакомства с приложением.</string>
   <string name="uses_perm_overlay_title">Показ поверх других приложений</string>
   <string name="uses_perm_overlay_body">Только для плавающих регуляторов, которые вы включаете сами. Android открывает свою страницу настроек; Edgepad иначе никогда не спрашивает.</string>
+  <string name="uses_perm_vibrate_title">Управление вибрацией</string>
+  <string name="uses_perm_vibrate_body">Только для виброотклика, который можно выключить на странице «Специальные возможности». Android выдаёт его вместе с приложением и никогда не спрашивает.</string>
 
   <string-array name="uses_out_keys">
     <item>Ваш ввод</item>

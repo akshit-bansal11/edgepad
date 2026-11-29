@@ -105,6 +105,12 @@
   <data name="Menu_Downloading" xml:space="preserve">
     <value>Download di {0}… {1}%</value>
   </data>
+  <data name="Menu_Checking" xml:space="preserve">
+    <value>Controllo di Edgepad {0}…</value>
+  </data>
+  <data name="Menu_DownloadingMb" xml:space="preserve">
+    <value>Download di {0}… {1} MB</value>
+  </data>
   <data name="Menu_Install" xml:space="preserve">
     <value>Installa Edgepad {0}</value>
   </data>
@@ -167,6 +173,15 @@
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Esci da Edgepad</value>
+  </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Un aggiornamento è in download. Uscire comunque?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Esci</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Continua il download</value>
   </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>Porta in uso, uso {0}</value>

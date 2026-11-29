@@ -35,6 +35,8 @@
   <string name="uses_perm_notify_body">कनेक्शन की सूचना, फ़ाइल ट्रांसफ़र, AI अनुमति अनुरोध और, अगर आप चालू करें, तो आपके लैपटॉप के नोटिफ़िकेशन दिखाता है। Android 13 और उसके बाद परिचय के बाद एक बार पूछता है।</string>
   <string name="uses_perm_overlay_title">दूसरे ऐप्स के ऊपर दिखाना</string>
   <string name="uses_perm_overlay_body">सिर्फ़ उन फ़्लोटिंग डायल के लिए जिन्हें आप खुद चालू करते हैं। Android आपको उसके अपने सेटिंग्स पेज पर भेजता है; Edgepad और कभी नहीं पूछता।</string>
+  <string name="uses_perm_vibrate_title">कंपन नियंत्रित करना</string>
+  <string name="uses_perm_vibrate_body">सिर्फ़ हैप्टिक फ़ीडबैक के लिए, जिसे आप सुलभता पेज पर बंद कर सकते हैं। Android इसे ऐप के साथ ही देता है और कभी नहीं पूछता।</string>
 
   <string-array name="uses_out_keys">
     <item>आपका इनपुट</item>

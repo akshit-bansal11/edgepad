@@ -15,6 +15,7 @@ import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.protocol.Pin
 
 /**
@@ -108,7 +109,7 @@ class PinScreen(
 
     /** A wrong answer: the system's reject buzz, and the dots shake sideways once (not at all with animations off). */
     private fun reject() {
-        view.performHapticFeedback(HapticFeedbackConstants.REJECT)
+        view.buzz(HapticFeedbackConstants.REJECT)
         if (!ValueAnimator.areAnimatorsEnabled()) return
         val reach = ui.dp(SHAKE_DP).toFloat()
         ObjectAnimator

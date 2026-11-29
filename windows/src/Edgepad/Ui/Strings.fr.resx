@@ -494,6 +494,12 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Menu_UpdateDownloading" xml:space="preserve">
     <value>Téléchargement de {0}… {1}%</value>
   </data>
+  <data name="Menu_UpdateChecking" xml:space="preserve">
+    <value>Vérification d’Edgepad {0}…</value>
+  </data>
+  <data name="Menu_UpdateDownloadingMb" xml:space="preserve">
+    <value>Téléchargement de {0}… {1} Mo</value>
+  </data>
   <data name="Menu_UpdateOpenPage" xml:space="preserve">
     <value>Ouvrir la page de la version</value>
   </data>
@@ -547,6 +553,15 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   </data>
   <data name="Update_NotNow" xml:space="preserve">
     <value>Pas maintenant</value>
+  </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Une mise à jour est en cours de téléchargement. Quitter quand même ?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Quitter</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Continuer le téléchargement</value>
   </data>
   <data name="Menu_ClipboardHistory" xml:space="preserve">
     <value>&amp;Historique du presse-papiers</value>

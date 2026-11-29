@@ -35,6 +35,8 @@
   <string name="uses_perm_notify_body">Toont de verbindingsmelding, bestandsoverdrachten, verzoeken om AI-rechten en, als je dat aanzet, de meldingen van je laptop. Android 13 en later vraagt het één keer, na de introductie.</string>
   <string name="uses_perm_overlay_title">Weergeven over andere apps</string>
   <string name="uses_perm_overlay_body">Alleen voor de zwevende regelaars die je zelf aanzet. Android stuurt je naar de eigen instellingenpagina; Edgepad vraagt het anders nooit.</string>
+  <string name="uses_perm_vibrate_title">Trilling bedienen</string>
+  <string name="uses_perm_vibrate_body">Alleen voor haptische feedback, die je uitzet op de pagina Toegankelijkheid. Android geeft dit mee met de app en vraagt er nooit om.</string>
 
   <string-array name="uses_out_keys">
     <item>Jouw invoer</item>

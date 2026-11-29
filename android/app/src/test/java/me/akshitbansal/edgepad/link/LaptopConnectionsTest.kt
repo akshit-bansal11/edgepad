@@ -6,6 +6,7 @@ import me.akshitbansal.edgepad.protocol.Pin
 import me.akshitbansal.edgepad.protocol.TextKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -669,67 +670,104 @@ class LaptopConnectionsTest {
     }
 
     @Test
-    fun aSwitchThatFailsLeavesTheOldLinkUp() {
+    fun aSwitchClosesTheOldLinkBeforeTheNewOneConnects() {
         val old = up(1)
-        val attempt = switchTo2()
-        attempt.drop(LaptopLink.Cause.UNREACHABLE)
-        assertNull(old.closedWith)
-        assertTrue(laptop(1).connected)
-        assertSame(laptop(1), manager.selected)
-        // The quick retry that then works was not part of the switch.
-        scheduler.advance(LaptopConnections.QUICK_RETRY_MS)
-        made.last().accept()
-        assertTrue(laptop(2).connected)
-        assertNull(old.closedWith)
-    }
-
-    @Test
-    fun anOldLinkThatLetGoDuringTheSwitchEndsQuietlyOnceTheNewOneIsUp() {
-        val old = up(1)
-        val attempt = switchTo2()
-        old.drop()
+        old.holdClose = true
+        manager.connect(net(2), "Laptop 2", Transport.WIFI, tapped = true, replacing = listOf(id(1)))
+        assertEquals(LaptopLink.Cause.ENDED, old.closedWith)
+        assertEquals(id(2), laptop(1).handedTo)
+        // The new link waits for the old one's close to complete.
+        assertEquals(1, made.size)
+        old.events.onClosed(LaptopLink.Closure(LaptopLink.Cause.ENDED))
+        assertEquals(2, made.size)
         assertFalse(laptop(1).reconnecting)
-        assertFalse(laptop(1).failed)
-        attempt.accept()
+        made.last().accept()
         assertSame(laptop(2), manager.selected)
+        assertNull(laptop(1).handedTo)
         scheduler.advance(LaptopConnections.RETRY_DELAY_MS * 5)
         assertEquals(1, linksTo(1))
         assertFalse(laptop(1).reconnecting)
     }
 
     @Test
-    fun anOldLinkThatDroppedDuringASwitchThatFailsReconnectsAndIsSelected() {
-        val old = up(1)
-        val attempt = switchTo2()
-        old.drop()
-        assertSame(laptop(2), manager.selected)
-        attempt.drop(LaptopLink.Cause.UNREACHABLE)
-        assertTrue(laptop(1).reconnecting)
-        assertSame(laptop(1), manager.selected)
-        scheduler.advance(LaptopConnections.RETRY_DELAY_MS)
-        assertEquals(2, linksTo(1))
-    }
-
-    @Test
-    fun anOldLinkThatDroppedDuringASwitchThatIsCancelledReconnectsAndIsSelected() {
-        val old = up(1)
-        val attempt = switchTo2()
-        old.drop()
-        attempt.drop(LaptopLink.Cause.ENDED)
-        assertTrue(laptop(1).reconnecting)
-        assertSame(laptop(1), manager.selected)
-        scheduler.advance(LaptopConnections.RETRY_DELAY_MS)
-        assertEquals(2, linksTo(1))
-    }
-
-    @Test
-    fun aSwitchThatFailsWhileTheOldLinkIsUpLeavesItUntouched() {
+    fun aSwitchThatFailsGivesTheOldRecordBackAndSelected() {
         val old = up(1)
         switchTo2().drop(LaptopLink.Cause.UNREACHABLE)
-        assertNull(old.closedWith)
+        assertEquals(LaptopLink.Cause.ENDED, old.closedWith)
+        assertTrue(laptop(1).reconnecting)
         assertNull(laptop(1).handedTo)
-        assertFalse(laptop(1).reconnecting)
         assertSame(laptop(1), manager.selected)
+        scheduler.advance(LaptopConnections.RETRY_DELAY_MS)
+        assertEquals(2, linksTo(1))
+    }
+
+    @Test
+    fun aSwitchThatIsCancelledGivesTheOldRecordBackAndSelected() {
+        up(1)
+        switchTo2().drop(LaptopLink.Cause.ENDED)
+        assertTrue(laptop(1).reconnecting)
+        assertSame(laptop(1), manager.selected)
+        scheduler.advance(LaptopConnections.RETRY_DELAY_MS)
+        assertEquals(2, linksTo(1))
+    }
+
+    @Test
+    fun aSwitchCancelledBeforeTheOldCloseCompletesGivesTheOldRecordBack() {
+        val old = up(1)
+        old.holdClose = true
+        manager.connect(net(2), "Laptop 2", Transport.WIFI, tapped = true, replacing = listOf(id(1)))
+        manager.disconnect(id(2))
+        old.events.onClosed(LaptopLink.Closure(LaptopLink.Cause.ENDED))
+        assertEquals(1, made.size)
+        assertTrue(laptop(1).reconnecting)
+        assertSame(laptop(1), manager.selected)
+    }
+
+    @Test
+    fun aSwitchThatFailsGivesTheOldRecordBackEvenWithReconnectOff() {
+        manager.reconnect = false
+        up(1)
+        switchTo2().drop(LaptopLink.Cause.UNREACHABLE)
+        scheduler.advance(LaptopConnections.RETRY_DELAY_MS)
+        assertEquals(2, linksTo(1))
+        made.last { it.target.key == id(1) }.accept()
+        assertTrue(laptop(1).connected)
+        assertSame(laptop(1), manager.selected)
+    }
+
+    @Test
+    fun aSwitchClosesTheNewRecordsOwnAttemptAlreadyUnderWay() {
+        val old = up(1)
+        old.holdClose = true
+        val early = connect(2)
+        manager.connect(net(2), "Laptop 2", Transport.WIFI, tapped = true, replacing = listOf(id(1)))
+        assertEquals(LaptopLink.Cause.ENDED, early.closedWith)
+        old.events.onClosed(LaptopLink.Closure(LaptopLink.Cause.ENDED))
+        assertNotSame(early, made.last())
+        made.last().accept()
+        assertTrue(laptop(2).connected)
+        assertFalse(laptop(1).reconnecting)
+    }
+
+    @Test
+    fun disconnectAllDuringASwitchLeavesNothingToComeBack() {
+        val old = up(1)
+        old.holdClose = true
+        manager.connect(net(2), "Laptop 2", Transport.WIFI, tapped = true, replacing = listOf(id(1)))
+        manager.disconnectAll()
+        old.events.onClosed(LaptopLink.Closure(LaptopLink.Cause.ENDED))
+        assertFalse(laptop(1).reconnecting)
+        scheduler.advance(LaptopConnections.RETRY_DELAY_MS)
+        assertEquals(1, linksTo(1))
+        assertEquals(0, linksTo(2))
+    }
+
+    @Test
+    fun aRealDropOfANormalLinkStillReconnects() {
+        up(1).drop()
+        assertTrue(laptop(1).reconnecting)
+        scheduler.advance(LaptopConnections.RETRY_DELAY_MS)
+        assertEquals(2, linksTo(1))
     }
 
     @Test

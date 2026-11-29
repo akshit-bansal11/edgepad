@@ -35,6 +35,8 @@
   <string name="uses_perm_notify_body">Affiche l’avis de connexion, les transferts de fichiers, les demandes d’autorisation des outils d’IA et, si vous l’activez, les notifications de votre ordinateur. Android 13 et versions ultérieures le demande une fois, après la présentation.</string>
   <string name="uses_perm_overlay_title">Affichage par-dessus d’autres applications</string>
   <string name="uses_perm_overlay_body">Seulement pour les cadrans flottants que vous activez vous-même. Android vous envoie vers sa propre page de paramètres ; Edgepad ne le demande jamais autrement.</string>
+  <string name="uses_perm_vibrate_title">Contrôler le vibreur</string>
+  <string name="uses_perm_vibrate_body">Seulement pour le retour haptique, que vous pouvez désactiver sur la page Accessibilité. Android l’accorde avec l’application et ne demande jamais.</string>
 
   <string-array name="uses_out_keys">
     <item>Votre saisie</item>

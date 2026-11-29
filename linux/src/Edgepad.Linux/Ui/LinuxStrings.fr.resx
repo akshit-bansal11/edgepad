@@ -51,6 +51,12 @@
   <data name="Menu_UpdateDownloading" xml:space="preserve">
     <value>Téléchargement de {0}… {1}%</value>
   </data>
+  <data name="Menu_UpdateChecking" xml:space="preserve">
+    <value>Vérification d’Edgepad {0}…</value>
+  </data>
+  <data name="Menu_UpdateDownloadingMb" xml:space="preserve">
+    <value>Téléchargement de {0}… {1} Mo</value>
+  </data>
   <data name="Menu_UpdateOpenPage" xml:space="preserve">
     <value>Ouvrir la page de la version</value>
   </data>
@@ -182,6 +188,15 @@
   </data>
   <data name="Update_InstallFailed" xml:space="preserve">
     <value>La mise à jour n’a pas pu être installée et rien n’a été modifié. Le journal en donne la raison.</value>
+  </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Une mise à jour est en cours de téléchargement. Quitter quand même ?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Quitter</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Continuer le téléchargement</value>
   </data>
   <data name="Error_NotSavedAfterRestart" xml:space="preserve">
     <value>Cela s’applique maintenant, mais n’a pas pu être enregistré : tout reviendra en arrière après un redémarrage. Le journal en donne la raison.</value>

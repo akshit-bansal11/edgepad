@@ -494,6 +494,12 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Menu_UpdateDownloading" xml:space="preserve">
     <value>正在下载 {0}… {1}%</value>
   </data>
+  <data name="Menu_UpdateChecking" xml:space="preserve">
+    <value>正在检查 Edgepad {0}…</value>
+  </data>
+  <data name="Menu_UpdateDownloadingMb" xml:space="preserve">
+    <value>正在下载 {0}… {1} MB</value>
+  </data>
   <data name="Menu_UpdateOpenPage" xml:space="preserve">
     <value>打开发布页面</value>
   </data>
@@ -547,6 +553,15 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   </data>
   <data name="Update_NotNow" xml:space="preserve">
     <value>暂不</value>
+  </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>正在下载更新。仍要退出吗？</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>退出</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>继续下载</value>
   </data>
   <data name="Menu_ClipboardHistory" xml:space="preserve">
     <value>剪贴板历史记录(&amp;H)</value>

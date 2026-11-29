@@ -35,6 +35,8 @@
   <string name="uses_perm_notify_body">연결 알림, 파일 전송, AI 권한 요청과, 켜 두었다면 노트북의 알림을 보여 줘요. Android 13 이상에서는 소개 후 한 번 물어요.</string>
   <string name="uses_perm_overlay_title">다른 앱 위에 표시</string>
   <string name="uses_perm_overlay_body">내가 직접 켠 플로팅 다이얼에만 사용해요. Android가 자체 설정 페이지로 보내요. Edgepad는 그 밖에는 묻지 않아요.</string>
+  <string name="uses_perm_vibrate_title">진동 제어</string>
+  <string name="uses_perm_vibrate_body">햅틱 피드백에만 사용해요. 접근성 페이지에서 끌 수 있어요. Android가 앱과 함께 허용하며 따로 묻지 않아요.</string>
 
   <string-array name="uses_out_keys">
     <item>내 입력</item>

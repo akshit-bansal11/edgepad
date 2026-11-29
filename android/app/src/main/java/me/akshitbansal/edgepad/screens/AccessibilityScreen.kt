@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad.screens
 
 import android.view.View
+import me.akshitbansal.edgepad.Haptics
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Sounds
@@ -26,7 +27,12 @@ object AccessibilityScreen {
                     },
                 )
                 hairline()
-                add(ui.toggle(ui.string(R.string.haptic_ticks), settings.haptics) { settings.haptics = it })
+                add(
+                    ui.toggle(ui.string(R.string.haptic_ticks), settings.haptics) {
+                        settings.haptics = it
+                        Haptics.on = it
+                    },
+                )
                 hairline()
                 add(
                     ui.toggle(ui.string(R.string.gesture_hints), settings.hints) {

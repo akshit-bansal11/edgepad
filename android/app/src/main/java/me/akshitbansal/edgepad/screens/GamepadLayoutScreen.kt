@@ -16,6 +16,7 @@ import android.widget.ScrollView
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.gamepad.Binding
 import me.akshitbansal.edgepad.gamepad.Control
 import me.akshitbansal.edgepad.gamepad.ControlGeometry
@@ -689,7 +690,7 @@ object GamepadLayoutScreen {
         }
 
         /** AND-A-23: a tick when a hold reaches the long press, so it no longer looks like a tap until release. */
-        private val holdTick = Runnable { performHapticFeedback(HapticFeedbackConstants.LONG_PRESS) }
+        private val holdTick = Runnable { buzz(HapticFeedbackConstants.LONG_PRESS) }
 
         private companion object {
             const val LONG_PRESS_MS = 500L

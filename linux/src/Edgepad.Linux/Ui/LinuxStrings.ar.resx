@@ -51,6 +51,12 @@
   <data name="Menu_UpdateDownloading" xml:space="preserve">
     <value>جارٍ تنزيل {0}… {1}%</value>
   </data>
+  <data name="Menu_UpdateChecking" xml:space="preserve">
+    <value>جارٍ فحص Edgepad {0}…</value>
+  </data>
+  <data name="Menu_UpdateDownloadingMb" xml:space="preserve">
+    <value>جارٍ تنزيل {0}… {1} ميغابايت</value>
+  </data>
   <data name="Menu_UpdateOpenPage" xml:space="preserve">
     <value>فتح صفحة الإصدار</value>
   </data>
@@ -182,6 +188,15 @@
   </data>
   <data name="Update_InstallFailed" xml:space="preserve">
     <value>تعذّر تثبيت التحديث ولم يتغير شيء. السبب في السجل.</value>
+  </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>يجري تنزيل تحديث. هل تريد الإنهاء على أي حال؟</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>إنهاء</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>متابعة التنزيل</value>
   </data>
   <data name="Error_NotSavedAfterRestart" xml:space="preserve">
     <value>يسري هذا الآن، لكن تعذّر حفظه، لذا سيعود بعد إعادة التشغيل. السبب في السجل.</value>

@@ -11,8 +11,14 @@ public enum UpdateDownload {
     /// The longest the whole install, download included, may take.
     public static let assetTimeout: TimeInterval = 20 * 60
 
+    /// What a progress display shows before the asset's download has started: the signed list is still being
+    /// fetched. Otherwise a report is a percent (0 to 100) or, when the server announced no length, `-1 - megabytes`,
+    /// so a frozen 0% never stands in for a download that is moving.
+    public static let checking = Int.min
+
     private static let maxRedirects = 5
     private static let chunkBytes = 81920
+    private static let megabyte = 1024 * 1024
 
     /// The body of `url`, at most `maxBytes` long; nil on any failure.
     public static func getBytes(_ url: URL, maxBytes: Int, session: URLSession = .shared) async -> Data? {
@@ -50,6 +56,10 @@ public enum UpdateDownload {
             var buffer = Data()
             var total = 0
             var last = -1
+            var lastMegabytes = 0
+            let name = url.lastPathComponent
+            Log.write("Downloading \(name): \(announced > 0 ? "\(announced) bytes" : "size not announced")")
+            progress?(announced > 0 ? 0 : -1)
             for try await byte in bytes {
                 buffer.append(byte)
                 total += 1
@@ -66,11 +76,15 @@ public enum UpdateDownload {
                             last = percent
                             progress?(percent)
                         }
+                    } else if total / megabyte != lastMegabytes {
+                        lastMegabytes = total / megabyte
+                        progress?(-1 - lastMegabytes)
                     }
                 }
             }
             try file.write(contentsOf: buffer)
             hasher.update(data: buffer)
+            Log.write("Downloaded \(name): \(total) bytes")
             return Data(hasher.finalize())
         } catch {
             Log.write("A release file could not be downloaded: \(error.localizedDescription)")

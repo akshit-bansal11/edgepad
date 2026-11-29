@@ -9,6 +9,19 @@ final class MacUpdater {
     private static let bundleId = "me.akshitbansal.edgepad"
 
     private(set) var installing = false
+    private var task: Task<Void, Never>?
+    private var quitAfter: (() -> Void)?
+
+    /// Stops the running install, whose cleanup removes the partial download, then calls `then` on the main queue.
+    /// With no install running it calls `then` at once. Only for Quit: the cancelled install reports no failure.
+    func cancelForQuit(then: @escaping () -> Void) {
+        guard installing else {
+            then()
+            return
+        }
+        quitAfter = then
+        task?.cancel()
+    }
 
     /// True when this copy can replace itself where it sits.
     static func canReplaceSelf() -> Bool {
@@ -24,12 +37,19 @@ final class MacUpdater {
     func install(_ version: Version, progress: @escaping (Int) -> Void, done: @escaping (String?) -> Void) {
         guard !installing else { return }
         installing = true
-        Task.detached {
+        task = Task.detached {
             let failure = await Self.runGuarded(version) { value in
                 DispatchQueue.main.async { progress(value) }
             }
             await MainActor.run {
                 self.installing = false
+                self.task = nil
+                if let then = self.quitAfter {
+                    self.quitAfter = nil
+                    Log.write("Update to \(version) cancelled: Edgepad is quitting")
+                    then()
+                    return
+                }
                 done(failure)
             }
         }
@@ -47,6 +67,8 @@ final class MacUpdater {
             }
         }
         guard let outcome else {
+            // Cancelled by Quit, not expired: the caller logs that.
+            if Task.isCancelled { return nil }
             Log.write("Edgepad \(version): the install took longer than 20 minutes and was stopped")
             return "The update took longer than 20 minutes and was stopped."
         }

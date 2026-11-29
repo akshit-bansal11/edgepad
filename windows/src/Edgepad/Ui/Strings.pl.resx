@@ -494,6 +494,12 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Menu_UpdateDownloading" xml:space="preserve">
     <value>Pobieranie {0}… {1}%</value>
   </data>
+  <data name="Menu_UpdateChecking" xml:space="preserve">
+    <value>Sprawdzanie Edgepad {0}…</value>
+  </data>
+  <data name="Menu_UpdateDownloadingMb" xml:space="preserve">
+    <value>Pobieranie {0}… {1} MB</value>
+  </data>
   <data name="Menu_UpdateOpenPage" xml:space="preserve">
     <value>Otwórz stronę wydania</value>
   </data>
@@ -547,6 +553,15 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   </data>
   <data name="Update_NotNow" xml:space="preserve">
     <value>Nie teraz</value>
+  </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>Trwa pobieranie aktualizacji. Zamknąć mimo to?</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>Zamknij</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>Pobieraj dalej</value>
   </data>
   <data name="Menu_ClipboardHistory" xml:space="preserve">
     <value>&amp;Historia schowka</value>

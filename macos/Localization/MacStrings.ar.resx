@@ -105,6 +105,12 @@
   <data name="Menu_Downloading" xml:space="preserve">
     <value>جارٍ تنزيل {0}… {1}%</value>
   </data>
+  <data name="Menu_Checking" xml:space="preserve">
+    <value>جارٍ فحص Edgepad {0}…</value>
+  </data>
+  <data name="Menu_DownloadingMb" xml:space="preserve">
+    <value>جارٍ تنزيل {0}… {1} ميغابايت</value>
+  </data>
   <data name="Menu_Install" xml:space="preserve">
     <value>تثبيت Edgepad {0}</value>
   </data>
@@ -167,6 +173,15 @@
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>إنهاء Edgepad </value>
+  </data>
+  <data name="Update_QuitWhileDownloading" xml:space="preserve">
+    <value>يجري تنزيل تحديث. هل تريد الإنهاء على أي حال؟</value>
+  </data>
+  <data name="Update_QuitAnyway" xml:space="preserve">
+    <value>إنهاء</value>
+  </data>
+  <data name="Update_KeepDownloading" xml:space="preserve">
+    <value>متابعة التنزيل</value>
   </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>المنفذ مستخدم، يُستخدم {0}</value>
