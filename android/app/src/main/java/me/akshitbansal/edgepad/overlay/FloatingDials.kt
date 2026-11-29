@@ -11,6 +11,7 @@ import me.akshitbansal.edgepad.Palette
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Sounds
+import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.surface.CornerSlots
@@ -185,7 +186,7 @@ class FloatingDials(
         )
 
     private fun haptic() {
-        if (settings.haptics) windows.firstOrNull()?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        if (settings.haptics) windows.firstOrNull()?.buzz(HapticFeedbackConstants.CLOCK_TICK)
     }
 
     /** A dial step: the haptic tick, and the sound tick when sounds are on. */

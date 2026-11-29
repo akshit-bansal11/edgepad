@@ -136,13 +136,15 @@ class Settings(
      */
     var stayConnected by flag("stayConnected", false)
 
+    /** Every buzz in the app (the Accessibility page); [Haptics.on] mirrors it. */
     var haptics by flag("haptics", true)
 
-    /** A system click on taps and a tick on dial steps (the Accessibility page); [Sounds.on] mirrors it. */
+    /** A tick on taps, buttons and dial steps at the Media volume (the Accessibility page); [Sounds.on] mirrors it. */
     var sounds by flag("sounds", false)
 
     init {
         Sounds.on = sounds
+        Haptics.on = haptics
     }
 
     /** Share the clipboard with the selected laptop, when it offers to. Each laptop's own switch must be on too. */

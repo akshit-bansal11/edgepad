@@ -32,6 +32,7 @@ import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Sounds
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.drawFitted
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.link.Output
@@ -1851,7 +1852,7 @@ class ControlSurface(
     private fun typeText() = askText(context, this, send)
 
     private fun haptic() {
-        if (hapticsOn) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        if (hapticsOn) buzz(HapticFeedbackConstants.CLOCK_TICK)
     }
 
     /** A dial step: the haptic tick, and the sound tick when sounds are on. */

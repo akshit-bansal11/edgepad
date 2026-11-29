@@ -22,6 +22,8 @@
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <!-- Floating dials over other apps (overlay/FloatingDials.kt). Granted by the user in system settings, from a tap, never by default. -->
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+  <!-- Edgepad's own buzzes (Haptics.kt), so its Haptics switch works with the phone's touch vibration off. -->
+  <uses-permission android:name="android.permission.VIBRATE" />
 
   <application
     android:allowBackup="false"

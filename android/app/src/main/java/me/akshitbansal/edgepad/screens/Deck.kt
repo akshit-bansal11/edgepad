@@ -21,6 +21,7 @@ import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.fitText
 
 /** The smallest side a picture is drawn at: under this a cell is too small to be showing a picture at all. */
@@ -446,12 +447,12 @@ class Deck(
         view: View,
     ) {
         if (!opens) {
-            view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+            view.buzz(HapticFeedbackConstants.CONFIRM)
             onTap(tile)
             return
         }
         if (!launching.add(tile.tag)) return
-        view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+        view.buzz(HapticFeedbackConstants.CONFIRM)
         view.alpha = LAUNCH_ALPHA
         view.stateDescription = ui.string(R.string.macro_opening)
         onTap(tile)
@@ -701,7 +702,7 @@ class Deck(
             }
         if (target == held.target) return
         held.target = target
-        held.view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        held.view.buzz(HapticFeedbackConstants.CLOCK_TICK)
         reflow(held)
     }
 

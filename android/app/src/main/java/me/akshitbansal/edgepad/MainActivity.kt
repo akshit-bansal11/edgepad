@@ -3169,7 +3169,7 @@ class MainActivity :
         // The trust hint, if it was showing, has been answered.
         picker.setMessage("")
         if (first) {
-            window.decorView.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+            window.decorView.buzz(HapticFeedbackConstants.CONFIRM)
             Toast.makeText(this, getString(R.string.connected_to, laptop.name), Toast.LENGTH_SHORT).show()
         }
         when (screen) {
@@ -3352,7 +3352,7 @@ class MainActivity :
         syncService()
         refreshBatteries()
         if (laptop === selected && closure.cause == LaptopLink.Cause.REFUSED) {
-            window.decorView.performHapticFeedback(HapticFeedbackConstants.REJECT)
+            window.decorView.buzz(HapticFeedbackConstants.REJECT)
         }
         if (laptop !== selected) {
             refreshDevices()

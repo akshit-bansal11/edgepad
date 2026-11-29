@@ -16,6 +16,7 @@ import me.akshitbansal.edgepad.Palette
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.drawFitted
 import me.akshitbansal.edgepad.fitText
 import me.akshitbansal.edgepad.gamepad.Binding
@@ -474,7 +475,7 @@ class GamepadScreen(
                     pressed[i] = true
                     pull[i] = PadAxis.trigger(y - centerY[i], halfH[i])
                     keys(i)?.let { onKey(it[0], true) }
-                    if (sends(i)) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    if (sends(i)) buzz(HapticFeedbackConstants.KEYBOARD_TAP)
                 }
 
                 ControlKind.DPAD -> {
@@ -691,7 +692,7 @@ class GamepadScreen(
                 }
             }
             dirBits[i] = newBits
-            if (sends(i)) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            if (sends(i)) buzz(HapticFeedbackConstants.KEYBOARD_TAP)
         }
 
         private companion object {
