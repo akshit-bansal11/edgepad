@@ -9,7 +9,6 @@
   <string name="controls_presenter">プレゼンター</string>
   <string name="clip_history_title">クリップボード</string>
   <string name="clip_history_empty">まだ何もコピーされていません</string>
-  <string name="clip_history_empty_hint">クリップボードを共有がオンの間、ノートPCとこのスマートフォンでのコピーがここに表示されます。</string>
   <string name="clip_history_from_laptop">ノートPCから</string>
   <string name="clip_history_from_phone">このスマートフォンから</string>
   <string name="clip_history_just_now">たった今</string>
@@ -27,8 +26,6 @@
   <string name="presenter_size_small">小</string>
   <string name="presenter_size_medium">中</string>
   <string name="presenter_size_large">大</string>
-  <string name="presenter_laser_zoomed">プレビュー(拡大)</string>
-  <string name="presenter_preview_sample">四半期の業績</string>
   <string name="presenter_laser_trail">軌跡を表示</string>
   <string name="presenter_point_here">ここでポイント</string>
   <string name="tool_laser">レーザー</string>

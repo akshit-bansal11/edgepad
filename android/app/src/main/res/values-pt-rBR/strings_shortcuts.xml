@@ -9,7 +9,6 @@
   <string name="controls_presenter">Apresentador</string>
   <string name="clip_history_title">Área de transferência</string>
   <string name="clip_history_empty">Nada copiado ainda</string>
-  <string name="clip_history_empty_hint">As cópias do notebook e deste celular aparecem aqui enquanto Compartilhar área de transferência estiver ativado.</string>
   <string name="clip_history_from_laptop">Do notebook</string>
   <string name="clip_history_from_phone">Deste celular</string>
   <string name="clip_history_just_now">Agora mesmo</string>
@@ -27,8 +26,6 @@
   <string name="presenter_size_small">Pequeno</string>
   <string name="presenter_size_medium">Médio</string>
   <string name="presenter_size_large">Grande</string>
-  <string name="presenter_laser_zoomed">Prévia ampliada</string>
-  <string name="presenter_preview_sample">Resultados trimestrais</string>
   <string name="presenter_laser_trail">Mostrar rastro</string>
   <string name="presenter_point_here">Aponte aqui</string>
   <string name="tool_laser">Laser</string>

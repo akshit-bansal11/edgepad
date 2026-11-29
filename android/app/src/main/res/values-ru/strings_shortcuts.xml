@@ -9,7 +9,6 @@
   <string name="controls_presenter">Презентация</string>
   <string name="clip_history_title">Буфер обмена</string>
   <string name="clip_history_empty">Пока ничего не скопировано</string>
-  <string name="clip_history_empty_hint">Копии с ноутбука и с этого телефона появятся здесь, пока включён общий буфер обмена.</string>
   <string name="clip_history_from_laptop">С ноутбука</string>
   <string name="clip_history_from_phone">С этого телефона</string>
   <string name="clip_history_just_now">Только что</string>
@@ -27,8 +26,6 @@
   <string name="presenter_size_small">Малый</string>
   <string name="presenter_size_medium">Средний</string>
   <string name="presenter_size_large">Большой</string>
-  <string name="presenter_laser_zoomed">Предпросмотр, увеличено</string>
-  <string name="presenter_preview_sample">Квартальные результаты</string>
   <string name="presenter_laser_trail">Показывать след</string>
   <string name="presenter_point_here">Указывайте здесь</string>
   <string name="tool_laser">Лазер</string>
