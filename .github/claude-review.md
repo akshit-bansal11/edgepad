@@ -1,6 +1,6 @@
 # How Claude reviews an Edgepad pull request
 
-Read by `.github/workflows/claude-review.yml`, `claude-issue.yml` and `claude-tldr.yml`. Edgepad has real daily
+Read by `.github/workflows/claude-review.yml`, `claude-issue.yml`, `claude-tldr.yml` and `claude-audit.yml`. Edgepad has real daily
 users: a bug that reaches a release reaches them. Nothing compiles in this job; CI builds and tests every half.
 Your job is to catch what CI cannot, and what would make CI fail, before a human has to.
 
