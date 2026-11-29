@@ -126,7 +126,14 @@ object OpeningScreen {
         val versionLine = label(context, ui.string(R.string.opening_version, version), SMALL_SP, grey)
         versionLine.fontFeatureSettings = "tnum"
         val github = linkButton(ui, R.drawable.ic_github, R.string.opening_github, R.string.opening_github_cd, onGithub)
-        val discord = linkButton(ui, R.drawable.ic_discord, R.string.opening_discord, R.string.opening_discord_cd, onDiscord)
+        val discord =
+            linkButton(
+                ui,
+                R.drawable.ic_discord,
+                R.string.opening_discord,
+                R.string.opening_discord_cd,
+                onDiscord,
+            )
         val hint = label(context, ui.string(R.string.opening_continue), SMALL_SP, grey, announced = true)
 
         val column =
