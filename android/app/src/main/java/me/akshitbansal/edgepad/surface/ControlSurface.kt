@@ -510,6 +510,9 @@ class ControlSurface(
     }
 
     init {
+        // The platform's own click would play whenever the phone's touch sounds are on; the Sounds switch decides.
+        isSoundEffectsEnabled = false
+        trackpad.onClicked = { Sounds.click(context) }
         trackpad.onSelected = {
             removeCallbacks(selectExpired)
             rebuildCaption()
@@ -1237,6 +1240,7 @@ class ControlSurface(
 
     override fun performClick(): Boolean {
         super.performClick()
+        Sounds.click(context)
         return true
     }
 
@@ -1360,6 +1364,7 @@ class ControlSurface(
             button != null -> {
                 buttonDown = button
                 haptic()
+                Sounds.click(context)
                 send(button.frame())
             }
 

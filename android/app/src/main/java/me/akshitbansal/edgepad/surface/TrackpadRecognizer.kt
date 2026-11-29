@@ -89,6 +89,9 @@ class TrackpadRecognizer(
     var swallowTaps = false
     var onSelected: (() -> Unit)? = null
 
+    /** A tap just clicked: the surface plays its click sound. A held drag, a scroll or a shape never calls it. */
+    var onClicked: (() -> Unit)? = null
+
     /**
      * Laptop pixels per phone pixel for a selecting drag, set by the surface so the pad's width or height spans
      * the laptop's (owner, 2026-11-18: the normal gain could not cross a large monitor in one drag). 0 = normal.
@@ -577,6 +580,7 @@ class TrackpadRecognizer(
     }
 
     private fun click(button: Int) {
+        onClicked?.invoke()
         sink(Frame.PointerButton(button, true))
         sink(Frame.PointerButton(button, false))
     }
