@@ -78,8 +78,9 @@ jobs:
               --json number --jq 'sort_by(.number) | .[0].number // empty')
           fi
           if [ -n "$issue" ]; then
-            state=$(gh issue view "$issue" --repo "$GITHUB_REPOSITORY" --json body --jq .body \
-              | tr -d '\r' | sed -n 's/^<!-- audit-state \(.*\) -->$/\1/p' | head -n1)
+            # On its own line, so a failed gh fails the step (run: has no pipefail) instead of resetting the state.
+            body=$(gh issue view "$issue" --repo "$GITHUB_REPOSITORY" --json body --jq .body)
+            state=$(printf '%s\n' "$body" | tr -d '\r' | sed -n 's/^<!-- audit-state \(.*\) -->$/\1/p' | head -n1)
             echo "$state" | jq -e 'type == "object"' > /dev/null 2>&1 || state='{}'
           fi
           last=$(echo "$state" | jq -r '.sha // ""')
@@ -110,7 +111,7 @@ jobs:
             done < .audit/numstat.tsv
             if [ -s .audit/files.txt ]; then
               mapfile -t files < .audit/files.txt
-              # Through a file, not a pipe: head closing early would fail the step under pipefail.
+              # Through a file, not a pipe, so a large diff is cut cleanly by size.
               g diff --no-renames -U5 "$last" "$head" -- "${files[@]}" > .audit/full.patch
               head -c 200000 .audit/full.patch > .audit/diff.patch
             fi
@@ -152,6 +153,8 @@ jobs:
       - name: Claude reviews the files
         if: steps.plan.outputs.run == 'true'
         id: claude
+        # Under the job's 45: a hang becomes an ordinary failure, which the post step counts.
+        timeout-minutes: 30
         uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 # v1.0.286
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
