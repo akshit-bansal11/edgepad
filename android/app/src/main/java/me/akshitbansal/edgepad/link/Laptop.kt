@@ -30,6 +30,12 @@ class Laptop(
     /** The records this one takes over from once it connects: the same laptop over another transport. */
     var replacing: List<String> = emptyList()
 
+    /** The records of [replacing] whose deliberate close is still to complete; this one connects once all have. */
+    var awaitingClose: List<String> = emptyList()
+
+    /** What [LaptopConnections.connect] was asked to reach while [awaitingClose] is not empty. */
+    var switchTarget: Target? = null
+
     /** The record whose connecting this one let go for, until that one connects or fails; null when none. */
     var handedTo: String? = null
 
