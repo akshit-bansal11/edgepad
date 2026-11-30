@@ -336,7 +336,7 @@ class LaptopState(
                 if (frame.kind == TextKind.INPUT_STATE.id) return inputState(frame.text)
                 when (TextKind.of(frame.kind)) {
                     TextKind.NOW_PLAYING -> heardTitle(frame.text)
-                    TextKind.APP -> app = frame.text
+                    TextKind.APP -> heardApp(frame.text)
                     TextKind.TIMELINE -> timeline(frame.text)
                     TextKind.REFRESH_RATES -> refreshRates = rates(frame.text)
                     TextKind.MACROS -> heardMacros(frame.text)
@@ -432,6 +432,12 @@ class LaptopState(
     private fun heardTitle(text: String) {
         nowPlaying = text
         nowPlayingFull = ""
+    }
+
+    /** A new player is on the card: the old one's icon and artwork go, and the laptop sends the new ones. */
+    private fun heardApp(text: String) {
+        if (text != app) mediaIcons.appChanged()
+        app = text
     }
 
     private fun unavailable(text: String): Map<String, UnavailableReason> =

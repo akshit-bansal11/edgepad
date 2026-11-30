@@ -31,6 +31,7 @@ public sealed class MediaIconTests
         Assert.NotEqual(MediaIcon.Key(browser), MediaIcon.Key(browser with { NowPlayingFull = "C - D" }));
         var player = new MediaState("a", "Spotify", true, 0, 0, 0, "A - B", "Spotify.exe");
         Assert.Equal(MediaIcon.Key(player), MediaIcon.Key(player with { NowPlayingFull = "C - D" }));
+        Assert.NotEqual(MediaIcon.Key(player), MediaIcon.Key(player with { App = "Spotify Premium" }));
         Assert.Equal("", MediaIcon.Key(MediaSessions.Nothing));
     }
 }

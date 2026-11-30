@@ -150,7 +150,7 @@ class SurfacePainter(
             val corner = size * LOGO_ROUNDING
             canvas.drawRoundRect(cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2, corner, corner, stroke)
         } else {
-            logo.draw(canvas, app, cx, cy, size, ink, icons.get(app), icons.get(MediaIconStore.ARTWORK))
+            logo.draw(canvas, app, cx, cy, size, ink, icons.forApp(app), icons.get(MediaIconStore.ARTWORK))
         }
         val textX = box.left + size + dp(Space.M)
         canvas.drawText(titleLine, textX, cy - dp(Space.XS), titlePaint)

@@ -53,7 +53,9 @@ internal static class MediaIcon
             return "";
         }
 
-        return BrowserTitle.IsBrowser(MediaSessions.Executable(state.Aumid)) ? state.Aumid + "|" + state.NowPlayingFull : state.Aumid;
+        // The app text is in it too: the phone drops its icons when that changes, so a new one must follow.
+        var key = state.Aumid + "|" + state.App;
+        return BrowserTitle.IsBrowser(MediaSessions.Executable(state.Aumid)) ? key + "|" + state.NowPlayingFull : key;
     }
 
     /// <summary>Finds the picture and sends it as BLOB 4. Nothing is sent when none is found or <paramref name="abandoned"/> says so.</summary>

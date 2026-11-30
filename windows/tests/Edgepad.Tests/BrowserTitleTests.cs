@@ -8,6 +8,9 @@ public sealed class BrowserTitleTests
     [Theory]
     [InlineData("chrome", true)]
     [InlineData("MSEdge", true)]
+    [InlineData("Arc", true)]
+    [InlineData("zen", true)]
+    [InlineData("vlc", false)]
     [InlineData("Spotify", false)]
     public void OnlyBrowsersAreLookedUpByWindowTitle(string executable, bool browser) =>
         Assert.Equal(browser, BrowserTitle.IsBrowser(executable));

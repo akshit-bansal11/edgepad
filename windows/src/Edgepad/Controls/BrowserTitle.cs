@@ -16,7 +16,10 @@ internal static partial class BrowserTitle
     // The title length comes from another process, so the stack buffer is capped; a service name sits well inside it.
     private const int MaxTitleLength = 1024;
 
-    private static readonly string[] Browsers = ["chrome", "msedge", "firefox", "brave", "opera", "vivaldi"];
+    private static readonly string[] Browsers =
+    [
+        "chrome", "msedge", "firefox", "brave", "opera", "vivaldi", "arc", "zen", "chromium", "librewolf", "waterfox", "thorium", "yandex",
+    ];
 
     [ThreadStatic]
     private static HashSet<int>? processIds;
