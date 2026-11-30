@@ -16,10 +16,12 @@ public sealed class MediaIconTests
         Assert.Equal((MediaIcon.Pick)expected, MediaIcon.Choose(browser, thumbnail, exe));
 
     [Fact]
-    public void ArtworkIsLabelledArtworkAndAnAppByItsName()
+    public void ArtworkIsLabelledArtworkAndAnAppByTheTextTheCardShows()
     {
-        Assert.Equal("artwork", MediaIcon.Label(MediaIcon.Pick.Thumbnail, "chrome.exe"));
-        Assert.Equal("Spotify", MediaIcon.Label(MediaIcon.Pick.AppIcon, "Spotify.exe"));
+        Assert.Equal("artwork", MediaIcon.Label(MediaIcon.Pick.Thumbnail, "Chrome"));
+        Assert.Equal("Spotify", MediaIcon.Label(MediaIcon.Pick.AppIcon, "Spotify"));
+        // The app text the phone shows for VLC read from its window title, not the process name "VLC".
+        Assert.Equal("VLC media player", MediaIcon.Label(MediaIcon.Pick.AppIcon, "VLC media player"));
     }
 
     [Fact]

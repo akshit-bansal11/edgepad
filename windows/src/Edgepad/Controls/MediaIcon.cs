@@ -41,8 +41,9 @@ internal static class MediaIcon
     internal static Pick Choose(bool isBrowser, bool hasThumbnail, bool hasExe) =>
         isBrowser ? (hasThumbnail ? Pick.Thumbnail : Pick.None) : hasExe ? Pick.AppIcon : Pick.None;
 
-    internal static string Label(Pick pick, string appUserModelId) =>
-        pick == Pick.Thumbnail ? ArtworkLabel : MediaSessions.AppName(appUserModelId);
+    /// <summary>The name the phone files the picture under: the app text it shows beside it, because that is what it looks the picture up by.</summary>
+    internal static string Label(Pick pick, string app) =>
+        pick == Pick.Thumbnail ? ArtworkLabel : app;
 
     /// <summary>Changes when the picture should: the track for a browser (its artwork is per track), the app otherwise. Empty with nothing playing.</summary>
     internal static string Key(MediaState state)
@@ -80,7 +81,7 @@ internal static class MediaIcon
 
         if (!abandoned())
         {
-            blobs.Send(BlobKind.MediaIcon, Label(found.Pick, state.Aumid), found.Png, abandoned);
+            blobs.Send(BlobKind.MediaIcon, Label(found.Pick, state.App), found.Png, abandoned);
         }
     }
 

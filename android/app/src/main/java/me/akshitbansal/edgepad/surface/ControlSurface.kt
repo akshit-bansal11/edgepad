@@ -875,7 +875,8 @@ class ControlSurface(
                 state.app,
                 titleLine,
                 subLine,
-                scrubOnADial,
+                // No progress line without a timeline (VLC 3, a stream): nothing to show, and no thumb to grab.
+                scrubOnADial || state.duration <= 0,
                 scrubbing,
                 if (scrubbing) scrubFraction else playedFraction(),
                 state.mediaIcons,
@@ -1373,7 +1374,7 @@ class ControlSurface(
                 send(button.frame())
             }
 
-            media && !scrubOnADial && progressHit.contains(x, y) -> {
+            media && !scrubOnADial && state.duration > 0 && progressHit.contains(x, y) -> {
                 scrubbing = true
                 scrubTo(x)
             }
