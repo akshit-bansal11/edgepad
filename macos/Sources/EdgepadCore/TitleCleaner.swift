@@ -1,7 +1,8 @@
 import Foundation
 
-/// The track title as the phone shows it: brackets, a file extension, "feat." tails and a repeated artist are cut. Pure, and called once
-/// per track change. The twin of the shared core's `TitleCleaner`; both read protocol/titles.txt, so they cannot drift.
+/// The track title as the phone shows it: brackets, a file extension, "feat." tails and a repeated artist are cut.
+/// Pure, and called once per track change. The twin of the shared core's `TitleCleaner`; both read
+/// protocol/titles.txt, so they cannot drift.
 public enum TitleCleaner {
     private static let separators = CharacterSet(charactersIn: " -\u{2013}\u{2014}|:")
     private static let dashes: Set<Character> = ["-", "\u{2013}", "\u{2014}"]
