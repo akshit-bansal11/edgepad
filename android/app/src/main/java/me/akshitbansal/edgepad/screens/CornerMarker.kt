@@ -7,10 +7,10 @@ import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
 
 /**
- * A tiny phone outline, drawn as the screen is turned now, with the short stretch of edge where one dial sits drawn in the accent, so the Corners page
- * shows where each row's dial is. [slot] is one of the eight places a dial can sit, clockwise from the left edge of
- * the top left corner ([me.akshitbansal.edgepad.surface.CornerSlots]); a plain corner's dial sits in the slot it
- * inherits, so the four plain corners are four of the eight.
+ * A tiny phone outline, drawn as the screen is turned now, with the short stretch of edge where one dial sits drawn
+ * in the accent, so the Corners page shows where each row's dial is. [slot] is one of the eight places a dial can sit,
+ * clockwise from the left edge of the top left corner ([me.akshitbansal.edgepad.surface.CornerSlots]); a plain corner's
+ * dial sits in the slot it inherits, so the four plain corners are four of the eight.
  *
  * One stroke width for the outline and the stretch, both with round caps. The paints are built once, because lint
  * rejects allocating while drawing.

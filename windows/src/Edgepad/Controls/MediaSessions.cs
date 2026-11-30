@@ -28,6 +28,11 @@ internal sealed class MediaSessions : IDisposable
 {
     private const int TickMs = 1000;
 
+    /// <summary>VLC is playing when it used more than this share of a core since the last look, which is at least a second ago.</summary>
+    private const double VlcBusyShare = 0.005;
+
+    private const int VlcLookMs = 900;
+
     private readonly Lock gate = new();
     private readonly List<Action<MediaState>> watchers = [];
 
@@ -44,6 +49,13 @@ internal sealed class MediaSessions : IDisposable
 
     /// <summary>The last card was VLC read from its window title, not a system session.</summary>
     private volatile bool vlcShown;
+
+    // VLC's processor time at the last look, to tell a playing VLC from a paused one; read only inside SnapshotAsync, which runs one at
+    // a time under publishing.
+    private int vlcPid;
+    private TimeSpan vlcCpu;
+    private long vlcAt;
+    private bool vlcBusy;
 
     // Read only inside SnapshotAsync, which runs one at a time under publishing.
     private readonly BrowserTitle.Cache browserService = new();
@@ -205,7 +217,7 @@ internal sealed class MediaSessions : IDisposable
         var current = session;
         if (current is null)
         {
-            return Shown(Vlc());
+            return Shown(Vlc(requireActivity: false));
         }
 
         var properties = await current.TryGetMediaPropertiesAsync();
@@ -213,14 +225,14 @@ internal sealed class MediaSessions : IDisposable
         var timeline = current.GetTimelineProperties();
         if (properties is null || playback is null || timeline is null)
         {
-            return Shown(Vlc());
+            return Shown(Vlc(requireActivity: false));
         }
 
         var playing = playback.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
 
         // A paused or idle system session (Spotify left open) must not hide VLC 3, which never reports to Windows: the
         // media keys go to the player that is playing, so the card follows it too.
-        if (!playing && Vlc() is { Playing: true } vlc)
+        if (!playing && Vlc(requireActivity: true) is { Playing: true } vlc)
         {
             return Shown(vlc);
         }
@@ -261,7 +273,12 @@ internal sealed class MediaSessions : IDisposable
     /// reached only while a phone watches. The title cannot tell paused from playing, so it reads as playing; there
     /// is no timeline, so seek and end-of-media stay unavailable. Titles are never logged.
     /// </summary>
-    private static MediaState Vlc()
+    /// <remarks>
+    /// With <paramref name="requireActivity"/> (a system session exists but is not playing) VLC counts only while it spends
+    /// processor time, so a paused VLC does not take the card from a paused player; an audio-only track that costs under
+    /// <see cref="VlcBusyShare"/> of a core reads as paused, and the system session stays on the card.
+    /// </remarks>
+    private MediaState Vlc(bool requireActivity)
     {
         var processes = Process.GetProcessesByName("vlc");
         try
@@ -270,6 +287,13 @@ internal sealed class MediaSessions : IDisposable
             {
                 if (VlcTitle.Parse(process.MainWindowTitle) is { } media)
                 {
+                    // Against a paused system session the title is not enough, for it reads the same paused: VLC must also be
+                    // working, or a paused VLC would take the card from a paused Spotify.
+                    if (requireActivity && !Busy(process))
+                    {
+                        return Nothing;
+                    }
+
                     var (cleaned, full) = Compose(media, "");
                     return new MediaState(cleaned, "VLC media player", true, 0, 0, 0, full, "vlc.exe");
                 }
@@ -288,6 +312,32 @@ internal sealed class MediaSessions : IDisposable
                 process.Dispose();
             }
         }
+    }
+
+    // ponytail: a processor-time share stands in for VLC's audio session; a quiet audio-only track falls under it.
+    private bool Busy(Process process)
+    {
+        var now = Environment.TickCount64;
+        var cpu = process.TotalProcessorTime;
+        if (vlcPid != process.Id)
+        {
+            vlcPid = process.Id;
+            vlcCpu = cpu;
+            vlcAt = now;
+            vlcBusy = false;
+            return false;
+        }
+
+        var elapsed = now - vlcAt;
+        if (elapsed < VlcLookMs)
+        {
+            return vlcBusy;
+        }
+
+        vlcBusy = (cpu - vlcCpu).TotalMilliseconds > elapsed * VlcBusyShare;
+        vlcCpu = cpu;
+        vlcAt = now;
+        return vlcBusy;
     }
 
     /// <summary>The title line as the phone shows it (cleaned) and as the player wrote it (full, which the service lookup and TalkBack use).</summary>
