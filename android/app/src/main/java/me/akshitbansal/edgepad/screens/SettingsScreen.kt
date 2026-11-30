@@ -220,7 +220,8 @@ object SettingsScreen {
                             } else {
                                 LocaleList.forLanguageTags(AppLanguages.all[i - 1].tag)
                             }
-                    }.showOver(row)
+                    }.setNegativeButton(android.R.string.cancel, null)
+                    .showOver(row)
             })
         add(row)
     }
