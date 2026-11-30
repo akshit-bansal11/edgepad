@@ -94,6 +94,13 @@ class WidgetPainter(
     private val lineInk = accent and RGB_MASK or (STRONG_ALPHA shl ALPHA_SHIFT)
     private val trackInk = ink and RGB_MASK or (TRACK_ALPHA shl ALPHA_SHIFT)
 
+    /**
+     * The stat cards' strength. At half strength their coloured text reads about 2.2:1 on the light ground, so on a
+     * light theme (dark ink) they are drawn stronger; the dark theme keeps its half-strength look.
+     */
+    private val cardAlpha =
+        if (android.graphics.Color.luminance(ink) < LIGHT_GROUND_INK) LIGHT_CARD_ALPHA else STRONG_ALPHA
+
     private val bigPaint = text(Type.black, Type.LARGE_TITLE, primaryInk)
     private val titlePaint = text(Type.black, Type.TITLE, primaryInk)
     private val valuePaint = text(Type.bold, Type.VALUE, primaryInk)
@@ -513,7 +520,7 @@ class WidgetPainter(
             val at = metric.ordinal
             if (!slot.reported[at]) continue
             cell.set(x, top, x + side, top + side)
-            cards.card(canvas, cell, metric, metricNames[at], slot.percents[at], stats, STRONG_ALPHA)
+            cards.card(canvas, cell, metric, metricNames[at], slot.percents[at], stats, cardAlpha)
             x += side + cardGap
         }
     }
@@ -528,8 +535,8 @@ class WidgetPainter(
         val first = cards.rateWidth(slot.primary)
         val total = first + gap + cards.rateWidth(slot.secondary)
         val left = box.centerX() - total / 2
-        cards.rate(canvas, left, box.centerY(), false, slot.primary, STRONG_ALPHA)
-        cards.rate(canvas, left + first + gap, box.centerY(), true, slot.secondary, STRONG_ALPHA)
+        cards.rate(canvas, left, box.centerY(), false, slot.primary, cardAlpha)
+        cards.rate(canvas, left + first + gap, box.centerY(), true, slot.secondary, cardAlpha)
     }
 
     /** A ring with the percent beside it and the agent and window under that, the pair centred in the box. */
@@ -582,6 +589,8 @@ class WidgetPainter(
         private const val ALPHA_SHIFT = 24
         private const val STRONG_ALPHA = 0x8C
         private const val SOFT_ALPHA = 0x66
+        private const val LIGHT_CARD_ALPHA = 0xE6
+        private const val LIGHT_GROUND_INK = 0.5f
         private const val TRACK_ALPHA = 0x30
         private const val FULL = 100
         private const val LINE_DP = 2f

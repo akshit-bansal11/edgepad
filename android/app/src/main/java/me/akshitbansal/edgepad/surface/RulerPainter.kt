@@ -138,7 +138,8 @@ class RulerPainter(
         }
         // The label and the number sit inside the corner, on its normal, clear of the longest mark the
         // height allows, so they do not move when the dial arms and its marks grow.
-        val labelSize = sp(LABEL_SP)
+        // A dial with no number (Scroll, Tabs, Apps) has nothing else to read, so its name is larger and heavier.
+        val labelSize = sp(if (number.isEmpty()) LABEL_ALONE_SP else LABEL_SP)
         val valueSize = sp(if (armed) ARMED_VALUE_SP else VALUE_SP)
         val subSize = sp(SUB_SP)
         val hasSub = !sub.isNullOrEmpty()
@@ -151,6 +152,7 @@ class RulerPainter(
         valuePaint.textAlign = Paint.Align.CENTER
         val top = ay - block / 2
         labelPaint.textSize = labelSize
+        labelPaint.typeface = if (number.isEmpty()) Type.black else Type.bold
         labelPaint.color = dim
         labelPaint.drawFitted(canvas, label, ax, top + labelSize * BASELINE, 2 * minOf(ax, perimeter.width - ax))
         if (number.isNotEmpty()) {
@@ -214,7 +216,7 @@ class RulerPainter(
         number: String,
         pt: FloatArray,
     ) {
-        val labelSize = sp(SPLIT_LABEL_SP)
+        val labelSize = sp(if (number.isEmpty()) SPLIT_LABEL_ALONE_SP else SPLIT_LABEL_SP)
         val held = sp(SPLIT_ARMED_VALUE_SP)
         val gap = dp(SPLIT_GAP_DP)
         SplitLabel.anchor(
@@ -233,6 +235,7 @@ class RulerPainter(
         val top = split[1]
         labelPaint.textAlign = align
         labelPaint.textSize = labelSize
+        labelPaint.typeface = if (number.isEmpty()) Type.black else Type.bold
         labelPaint.color = dim
         labelPaint.drawFitted(canvas, label, split[0], top + labelSize * BASELINE, held * SPLIT_WIDE_EMS)
         if (number.isNotEmpty()) {
@@ -310,6 +313,7 @@ class RulerPainter(
          * the held size, "240 Hz" in Lato Black (3.17 em) rounded up. See [SplitLabel].
          */
         const val SPLIT_LABEL_SP = 10f
+        const val SPLIT_LABEL_ALONE_SP = 13f
         const val SPLIT_VALUE_SP = 18f
         const val SPLIT_ARMED_VALUE_SP = 22f
         const val SPLIT_GAP_DP = 2f
@@ -317,6 +321,7 @@ class RulerPainter(
         const val SPLIT_WIDE_EMS = 3.2f
         const val SPLIT_MATCH_PX = 0.5f
         const val LABEL_SP = 11f
+        const val LABEL_ALONE_SP = 15f
 
         /** The one place 2.0 spaces letters: a three-letter abbreviation in capitals reads better opened up. */
         const val LABEL_TRACKING = 0.06f

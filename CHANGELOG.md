@@ -6,6 +6,8 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **Phone: a dial with no number shows a larger, bolder label.** Scroll, Tabs, Apps and the others that show only a name were hard to read at the size made for a name over a number; Volume, Zoom and the rest are unchanged.
+- **Phone, light theme: the Hub's stat widgets are stronger.** Their coloured numbers read at about 2:1 against the light ground; they are drawn at near-full strength now. The dark theme is unchanged.
 - **Phone: Back from the Laptops list returns to System settings** when you opened it from there. It left the app.
 - **GitHub: the @claude workflow runs only for the owner, members and collaborators.** A comment from anyone else no longer starts a job that holds the Claude token.
 - **Docs: CONTRIBUTING lists where releases deliberately differ from the team specs** (hand-written changelog, no staging step, one maintainer).
