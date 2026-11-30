@@ -6,6 +6,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **Website: HTTPS is pinned.** The site now sends a Strict-Transport-Security header (two years, subdomains included), so browsers stop trying plain HTTP after the first visit.
 - **Phone: typed text no longer reaches the system log.** A frame the codec refused was logged whole, which printed what you typed. It now logs the frame's type only, and text and key frames hide their content.
 
 ## [5.2.5] - 2026-11-30
