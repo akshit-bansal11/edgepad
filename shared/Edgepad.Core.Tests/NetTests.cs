@@ -300,7 +300,7 @@ public sealed class NetTests : IDisposable
 
         var blobs = new BlobSender(Record, LinkKind.Bluetooth, () => 0, Ct, () => long.MaxValue, _ => true);
         return new IntegrationHost(
-            Record, blobs, settings, new DashboardParts(), new FakeStats(), null, (_, _) => new Stopper(), work => work(), null, net, speed);
+            Record, blobs, settings, new DashboardParts(), new FakeStats(), (_, _) => new Stopper(), work => work(), net, speed);
     }
 
     private sealed class Stopper : IDisposable

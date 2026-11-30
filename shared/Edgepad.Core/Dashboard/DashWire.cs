@@ -22,12 +22,6 @@ internal sealed record LimitEntry(string Agent, string Window, double Pct, long 
 /// <summary>One agent of TEXT SPEND. Cents are estimates at API list prices; <paramref name="Unpriced"/> marks them a lower bound (some tokens had no price).</summary>
 internal sealed record SpendEntry(string Agent, long MeasuredAtMin, long TokToday, long CentsToday, long TokWeek, long CentsWeek, long TokMonth, long CentsMonth, bool Unpriced = false);
 
-/// <summary>TEXT WEATHER.</summary>
-internal sealed record WeatherInfo(int TempTenthsC, int WmoCode, string City);
-
-/// <summary>One line of BLOB GITHUB. <paramref name="Section"/> is R, M or N; <paramref name="Ci"/> is a <see cref="CiToken"/>.</summary>
-internal sealed record GitHubLine(string Section, string Repo, long Number, string Title, bool Draft, string Ci);
-
 /// <summary>The body of a BLOB PERM_ASK once read: who asks, with which tool, and the cleaned text.</summary>
 internal sealed record PermAsk(string Agent, string Tool, string Text);
 
@@ -392,27 +386,6 @@ internal static class DashWire
             return new SpendEntry(p[0], n[0], n[1], n[2], n[3], n[4], n[5], n[6], p[8] == "1");
         });
 
-    // ---- WEATHER
-
-    /// <summary>"tempTenthsC/wmoCode/city"; null is the empty payload, meaning no weather.</summary>
-    public static string EncodeWeather(WeatherInfo? weather) =>
-        weather is null
-            ? string.Empty
-            : $"{Math.Clamp(weather.TempTenthsC, -999, 999).ToString(CultureInfo.InvariantCulture)}/{(weather.WmoCode is >= 0 and <= 99 ? weather.WmoCode : -1).ToString(CultureInfo.InvariantCulture)}/{Clean(weather.City, 24)}";
-
-    public static bool TryParseWeather(string? wire, out WeatherInfo weather)
-    {
-        weather = new WeatherInfo(0, -1, string.Empty);
-        var p = (wire ?? string.Empty).Split('/', 3);
-        if (p.Length != 3 || !TryInt(p[0], out var temp) || !TryInt(p[1], out var wmo))
-        {
-            return false;
-        }
-
-        weather = new WeatherInfo(Math.Clamp(temp, -999, 999), wmo is >= 0 and <= 99 ? wmo : -1, Clean(p[2], 24));
-        return true;
-    }
-
     // ---- private helpers
 
     private static string Pct(int v) => v < 0 ? "-1" : Math.Min(v, 100).ToString(CultureInfo.InvariantCulture);
@@ -557,87 +530,5 @@ internal static class PermAskBody
         }
 
         return clean.Length == 0 ? "unknown" : clean.ToString();
-    }
-}
-
-/// <summary>
-/// The body of the older BLOB 7 (GITHUB): lines of <c>section TAB repo TAB number TAB title TAB flags TAB ci</c> joined by line feeds, at most 8 KiB.
-/// Nothing sends it any more (<see cref="GitBlob"/> replaced it); it stays only for protocol/dashboard-vectors.txt, which the Swift and
-/// Kotlin ports still read until their git steps (C24, C25) retire the vectors with it.
-/// </summary>
-internal static class GitHubBlob
-{
-    public const int MaxBytes = 8192;
-    public const int MaxPerSection = 10;
-    private const int MaxRepoPart = 100;
-
-    /// <summary>
-    /// Lines in the order given, an invalid one dropped, at most 10 per section, the last lines dropped until it fits 8 KiB.
-    /// An N line always reads <c>N TAB TAB count TAB TAB TAB none</c>.
-    /// </summary>
-    public static string Encode(IReadOnlyList<GitHubLine> lines)
-    {
-        var perSection = new Dictionary<string, int>();
-        var rows = new List<string>();
-        foreach (var raw in lines)
-        {
-            if (Normalise(raw) is not { } line)
-            {
-                continue;
-            }
-
-            perSection[line.Section] = perSection.GetValueOrDefault(line.Section) + 1;
-            if (perSection[line.Section] > MaxPerSection)
-            {
-                continue;
-            }
-
-            rows.Add(string.Join('\t', line.Section, line.Repo, line.Number.ToString(CultureInfo.InvariantCulture), line.Title, line.Draft ? "d" : string.Empty, line.Ci));
-        }
-
-        return DashWire.Fit(rows, '\n', MaxBytes);
-    }
-
-    /// <summary>Lines that do not read, or are blank, are skipped.</summary>
-    public static IReadOnlyList<GitHubLine> Parse(string? body)
-    {
-        var list = new List<GitHubLine>();
-        foreach (var row in (body ?? string.Empty).Split('\n'))
-        {
-            var f = row.Split('\t');
-            if (f.Length == 6 && DashWire.TryLong(f[2], out var number) && Normalise(new GitHubLine(f[0], f[1], number, f[3], f[4] == "d", f[5])) is { } line)
-            {
-                list.Add(line);
-            }
-        }
-
-        return list;
-    }
-
-    private static GitHubLine? Normalise(GitHubLine line)
-    {
-        if (line.Number < 0)
-        {
-            return null;
-        }
-
-        if (line.Section == "N")
-        {
-            return new GitHubLine("N", string.Empty, line.Number, string.Empty, false, CiToken.None);
-        }
-
-        if (line.Section is not ("R" or "M") || !IsRepo(line.Repo))
-        {
-            return null;
-        }
-
-        var ci = line.Ci is CiToken.Ok or CiToken.Fail or CiToken.Pending ? line.Ci : CiToken.None;
-        return new GitHubLine(line.Section, line.Repo, line.Number, DashWire.Clean(line.Title, 80), line.Draft, ci);
-    }
-
-    private static bool IsRepo(string repo)
-    {
-        var parts = repo.Split('/');
-        return parts.Length == 2 && parts.All(part => part.Length is >= 1 and <= MaxRepoPart && part.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '.' or '-'));
     }
 }

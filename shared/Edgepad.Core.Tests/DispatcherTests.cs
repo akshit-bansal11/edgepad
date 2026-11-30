@@ -47,6 +47,17 @@ public sealed class DispatcherTests : IDisposable
         Assert.Empty(platform.Calls);
     }
 
+    [Theory]
+    [InlineData(38, "github/1/0")]
+    [InlineData(35, "x")]
+    public void AReservedTextKindFromAnOlderPhoneIsDroppedAndCounted(byte kind, string value)
+    {
+        // 35 was WEATHER and 38 GIT_OPEN until 5.2.5; an older phone may still send them.
+        dispatcher.Handle(new Text(kind, value));
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Empty(platform.Calls);
+    }
+
     [Fact]
     public void BlobFramesAndSetClipboardWithNoClipboardSetAreDroppedAndCounted()
     {

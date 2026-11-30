@@ -1,4 +1,3 @@
-using System.Net;
 using System.Text;
 using Edgepad.Blob;
 using Edgepad.Dashboard;
@@ -11,8 +10,6 @@ namespace Edgepad.Tests;
 
 public sealed class IntegrationHostTests : IDisposable
 {
-    private const string GitHubToken = "ghu_SecretTokenValue1234567890abcdef";
-
     private readonly DirectoryInfo dir = Directory.CreateTempSubdirectory("edgepad-host");
     private readonly FakeClock clock = new();
     private readonly List<Frame> frames = [];
@@ -21,22 +18,13 @@ public sealed class IntegrationHostTests : IDisposable
     private readonly SessionBoard sessions;
     private readonly UsageStore usage;
     private readonly PermissionBroker broker;
-    private readonly List<FakeTimer> onces = [];
-    private readonly FakeHttp github;
-    private readonly FakeHttp weather = new(_ => FakeHttp.Status(HttpStatusCode.InternalServerError));
-    private readonly Secrets secrets = new();
-    private readonly List<Uri> opened = [];
-    private Func<SeenRequest, HttpResponseMessage> githubReply = _ => FakeHttp.Status(HttpStatusCode.InternalServerError);
 
     public IntegrationHostTests()
     {
-        github = new FakeHttp(seen => githubReply(seen));
         settings = new IntegrationSettings(Path.Combine(dir.FullName, IntegrationSettings.FileName));
         sessions = new SessionBoard(() => clock.Now);
         usage = new UsageStore(Path.Combine(dir.FullName, UsageStore.FileName), clock.Now);
         broker = new PermissionBroker(sessions, () => true, () => clock.Now, TimeSpan.FromSeconds(10));
-        secrets.Set(GitHubApp.TokenName, GitHubToken);
-        secrets.Set(GitHubApp.ClientName, GitHubApp.ClientId);
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -45,21 +33,19 @@ public sealed class IntegrationHostTests : IDisposable
 
     private void AllOn()
     {
-        foreach (var key in new[] { IntegrationSettings.Stats, IntegrationSettings.Weather, IntegrationSettings.Claude, IntegrationSettings.Codex, IntegrationSettings.GitHub, IntegrationSettings.Developer })
+        foreach (var key in new[] { IntegrationSettings.Stats, IntegrationSettings.Claude, IntegrationSettings.Codex, IntegrationSettings.Developer })
         {
             settings.SetFlag(key, true);
         }
 
         settings.SetFlag(IntegrationSettings.CodexTrusted, true);
-        settings.Set(IntegrationSettings.City, "Delhi");
     }
 
-    private IntegrationHost New(bool withParts = true, bool withStats = true, DashboardParts? shared = null, Action<Frame>? to = null)
+    private IntegrationHost New(bool withParts = true, bool withStats = true, DashboardParts? shared = null)
     {
         var parts = shared ?? (withParts ? NewParts() : new DashboardParts());
-        var sink = to ?? Record;
-        var blobs = new BlobSender(sink, LinkKind.Bluetooth, () => 0, Ct, () => long.MaxValue, _ => true);
-        return new IntegrationHost(sink, blobs, settings, parts, withStats ? new Source() : null, () => clock.Now, StartTimer, work => work(), StartOnce);
+        var blobs = new BlobSender(Record, LinkKind.Bluetooth, () => 0, Ct, () => long.MaxValue, _ => true);
+        return new IntegrationHost(Record, blobs, settings, parts, withStats ? new Source() : null, StartTimer, work => work());
     }
 
     private DashboardParts NewParts() => new()
@@ -68,30 +54,7 @@ public sealed class IntegrationHostTests : IDisposable
         Limits = new LimitsBoard(usage),
         Spend = new SpendBoard(usage),
         Broker = broker,
-        Weather = new WeatherClient(weather, () => clock.Now),
-        GitHub = new GitHubApi(secrets, github, () => clock.Now),
-        GitHubSignedIn = () => GitHubApp.IsToken(secrets.Get(GitHubApp.TokenName)),
-        UrlOpener = new Opener(opened),
     };
-
-    private sealed class Opener(List<Uri> opened) : IUrlOpener
-    {
-        public bool Open(Uri url)
-        {
-            opened.Add(url);
-            return true;
-        }
-    }
-
-    private FakeTimer StartOnce(Action action, TimeSpan due)
-    {
-        var timer = new FakeTimer(action, due);
-        onces.Add(timer);
-        return timer;
-    }
-
-    private static HttpResponseMessage GitHubOk(SeenRequest seen) =>
-        FakeHttp.Json(seen.Method == HttpMethod.Post ? GitHubParseTests.Normal : "{}");
 
     private void Record(Frame frame)
     {
@@ -124,8 +87,6 @@ public sealed class IntegrationHostTests : IDisposable
 
         Assert.Empty(timers);
         Assert.Empty(frames);
-        Assert.Empty(github.Seen);
-        Assert.Empty(weather.Seen);
     }
 
     [Fact]
@@ -133,13 +94,26 @@ public sealed class IntegrationHostTests : IDisposable
     {
         AllOn();
         using var host = New();
-        Assert.Equal([Feature.Developer, Feature.Stats, Feature.Weather, Feature.Claude, Feature.Codex, Feature.GitHub], host.Features());
+        Assert.Equal([Feature.Developer, Feature.Stats, Feature.Claude, Feature.Codex], host.Features());
 
-        secrets.Delete(GitHubApp.TokenName);
         using var noStats = New(withStats: false);
-        Assert.DoesNotContain(Feature.GitHub, noStats.Features());
         Assert.DoesNotContain(Feature.Stats, noStats.Features());
-        Assert.Equal([$"{Feature.Stats}:{UnavailableReason.Unsupported}", $"{Feature.GitHub}:{UnavailableReason.NoPermission}"], noStats.Unavailable());
+        Assert.Equal([$"{Feature.Stats}:{UnavailableReason.Unsupported}"], noStats.Unavailable());
+    }
+
+    [Fact]
+    public void TheRemovedSwitchesAreNeverNamedEvenWhenAnOlderVersionLeftThemOn()
+    {
+        AllOn();
+        foreach (var key in new[] { "weather", "github", "gitlab", "gitea", "bitbucket", "gitee" })
+        {
+            settings.SetFlag(key, true);
+        }
+
+        using var host = New();
+
+        Assert.Equal([Feature.Developer, Feature.Stats, Feature.Claude, Feature.Codex], host.Features());
+        Assert.Empty(host.Unavailable());
     }
 
     [Fact]
@@ -171,10 +145,10 @@ public sealed class IntegrationHostTests : IDisposable
         AllOn();
         settings.SetFlag(IntegrationSettings.Developer, false);
         using var host = New();
-        Assert.Equal([Feature.Stats, Feature.Weather], host.Features());
+        Assert.Equal([Feature.Stats], host.Features());
 
         settings.SetFlag(IntegrationSettings.Developer, true);
-        Assert.Equal([Feature.Developer, Feature.Stats, Feature.Weather, Feature.Claude, Feature.Codex, Feature.GitHub], host.Features());
+        Assert.Equal([Feature.Developer, Feature.Stats, Feature.Claude, Feature.Codex], host.Features());
     }
 
     [Fact]
@@ -188,42 +162,23 @@ public sealed class IntegrationHostTests : IDisposable
         Assert.Single(timers, t => t.Every == TimeSpan.FromSeconds(1));
 
         host.OnWatch(31);
-        Assert.Contains(timers, t => t.Every == IntegrationHost.WeatherEvery);
-        Assert.Contains(timers, t => t.Every == GitHubRefresh.Every);
+        Assert.Single(timers);
 
         host.OnWatch(0);
         Assert.All(timers, t => Assert.True(t.Disposed));
     }
 
     [Fact]
-    public async Task GitHubRefreshesOnBit4AndNotAgainWithinAMinute()
+    public void TheReservedBitsStartNothingAndSendNothing()
     {
+        // Bit 2 (4) was the weather widget and bit 4 (16) the GitHub screen until 5.2.5; an older phone may still set them.
         AllOn();
         using var host = New();
 
-        host.OnWatch(IntegrationHost.GitHubBit);
-        var tick = Assert.Single(timers, t => t.Every == GitHubRefresh.Every);
-        await Task.Run(tick.Fire, Ct);
-        var asked = github.Seen.Count;
-        Assert.True(asked > 0);
+        host.OnWatch(4 | 16);
 
-        await Task.Run(tick.Fire, Ct);
-        host.OnWatch(0);
-        host.OnWatch(IntegrationHost.GitHubBit);
-        await Task.Run(timers[^1].Fire, Ct);
-        Assert.Equal(asked, github.Seen.Count);
-    }
-
-    [Fact]
-    public void WeatherIsAskedOnlyForBit2()
-    {
-        AllOn();
-        using var host = New();
-        host.OnWatch(IntegrationHost.WidgetsBit | IntegrationHost.AiBit | IntegrationHost.GitHubBit);
-        Assert.DoesNotContain(timers, t => t.Every == IntegrationHost.WeatherEvery);
-
-        host.OnWatch(IntegrationHost.WeatherBit);
-        Assert.Single(timers, t => t.Every == IntegrationHost.WeatherEvery && !t.Disposed);
+        Assert.Empty(timers);
+        Assert.Empty(frames);
     }
 
     [Fact]
@@ -294,7 +249,7 @@ public sealed class IntegrationHostTests : IDisposable
         var linked = true;
         var lone = new PermissionBroker(sessions, () => linked, () => clock.Now, TimeSpan.FromSeconds(10));
         var blobs = new BlobSender(Record, LinkKind.Bluetooth, () => 0, Ct, () => long.MaxValue, _ => true);
-        var host = new IntegrationHost(Record, blobs, settings, new DashboardParts { Sessions = sessions, Broker = lone }, null, () => clock.Now, StartTimer, work => work());
+        var host = new IntegrationHost(Record, blobs, settings, new DashboardParts { Sessions = sessions, Broker = lone }, null, StartTimer, work => work());
 
         var request = lone.RequestAsync(new PermRequest("T", AgentToken.Claude, "s1", "/w", "Bash", new ToolInput("ls", null, null)), Ct);
         linked = false;
@@ -311,7 +266,7 @@ public sealed class IntegrationHostTests : IDisposable
         var id = string.Empty;
         broker.Asked += p => id = p.Id;
         var blobs = new BlobSender(Record, LinkKind.Bluetooth, () => 0, Ct, () => long.MaxValue, _ => true);
-        using var host = new IntegrationHost(Record, blobs, settings, new DashboardParts { Sessions = sessions, Broker = broker }, null, () => clock.Now, StartTimer, queued.Add);
+        using var host = new IntegrationHost(Record, blobs, settings, new DashboardParts { Sessions = sessions, Broker = broker }, null, StartTimer, queued.Add);
 
         var request = broker.RequestAsync(new PermRequest("T", AgentToken.Claude, "s1", "/w", "Bash", new ToolInput("ls", null, null)), Ct);
         Assert.Single(queued);
@@ -321,238 +276,6 @@ public sealed class IntegrationHostTests : IDisposable
         queued[0]();
         Assert.Empty(Blobs(BlobKind.PermAsk));
         Assert.Equal(id, Assert.Single(Texts(TextKind.PermGone)).Value);
-    }
-
-    [Fact]
-    public async Task AFailedWeatherFetchIsAskedOnceMoreAfterTwoMinutes()
-    {
-        AllOn();
-        using var host = New();
-        host.OnWatch(IntegrationHost.WeatherBit);
-        await Task.Run(Assert.Single(timers, t => t.Every == IntegrationHost.WeatherEvery).Fire, Ct);
-        var asked = weather.Seen.Count;
-
-        var retry = Assert.Single(onces);
-        Assert.Equal(WeatherClient.RetryAfter, retry.Every);
-
-        clock.Advance(WeatherClient.RetryAfter);
-        await Task.Run(retry.Fire, Ct);
-        Assert.True(weather.Seen.Count > asked);
-        Assert.True(retry.Disposed);
-        Assert.Equal(2, onces.Count);
-
-        host.OnWatch(0);
-        Assert.All(onces, t => Assert.True(t.Disposed));
-    }
-
-    [Fact]
-    public async Task ARevokedTokenSaysNoPermissionAtOnceAndASignInTakesItBack()
-    {
-        AllOn();
-        using var host = New();
-        githubReply = _ => FakeHttp.Status(HttpStatusCode.Unauthorized);
-        host.OnWatch(IntegrationHost.GitHubBit);
-        var tick = Assert.Single(timers, t => t.Every == GitHubRefresh.Every);
-        await Task.Run(tick.Fire, Ct);
-
-        Assert.Equal($"{Feature.GitHub}:{UnavailableReason.NoPermission}", Assert.Single(Texts(TextKind.Unavailable)).Value);
-
-        clock.Advance(GitHubRefresh.Every);
-        await Task.Run(tick.Fire, Ct);
-        Assert.Single(Texts(TextKind.Unavailable));
-
-        secrets.Set(GitHubApp.TokenName, GitHubToken);
-        secrets.Set(GitHubApp.ClientName, GitHubApp.ClientId);
-        githubReply = GitHubOk;
-        clock.Advance(GitHubRefresh.Every);
-        await Task.Run(tick.Fire, Ct);
-        Assert.Equal(string.Empty, Texts(TextKind.Unavailable)[^1].Value);
-        Assert.Equal(2, Texts(TextKind.Unavailable).Count);
-        Assert.Single(Blobs(BlobKind.Git));
-    }
-
-    [Fact]
-    public async Task OpenGitOpensOnlyWhatThisLaptopFetchedForTheCurrentRevisionAndIndex()
-    {
-        AllOn();
-        githubReply = GitHubOk;
-        using var host = New();
-        Assert.False(host.OpenGit("github/1/0"));
-
-        host.OnWatch(IntegrationHost.GitHubBit);
-        await Task.Run(Assert.Single(timers, t => t.Every == GitHubRefresh.Every).Fire, Ct);
-
-        // Index 0 and 1 are the repositories, 2 the first item of "mine".
-        Assert.True(host.OpenGit("github/1/2"));
-        Assert.Equal(new Uri("https://github.com/me/my_repo-2/pull/3"), Assert.Single(opened));
-
-        Assert.False(host.OpenGit("github/2/0"));
-        // Index 6 is a line without an address; 7 is the one allow-listed install address; 8 is past the end.
-        Assert.False(host.OpenGit("github/1/6"));
-        Assert.False(host.OpenGit("github/1/8"));
-        Assert.False(host.OpenGit("gitlab/1/0"));
-        Assert.False(host.OpenGit("https://evil.example/"));
-        Assert.Single(opened);
-
-        Assert.True(host.OpenGit("github/1/7"));
-        Assert.Equal(GitHubApp.InstallUri, opened[^1]);
-        Assert.Equal(2, opened.Count);
-    }
-
-    [Fact]
-    public async Task OpenGitAllowsAFewOpensASecondAndRefusesTheRestUntilTheWindowPasses()
-    {
-        AllOn();
-        githubReply = GitHubOk;
-        using var host = New();
-        host.OnWatch(IntegrationHost.GitHubBit);
-        await Task.Run(Assert.Single(timers, t => t.Every == GitHubRefresh.Every).Fire, Ct);
-
-        Assert.True(host.OpenGit("github/1/2"));
-        Assert.True(host.OpenGit("github/1/2"));
-        Assert.True(host.OpenGit("github/1/2"));
-        Assert.False(host.OpenGit("github/1/2"));
-        Assert.Equal(3, opened.Count);
-
-        clock.Advance(TimeSpan.FromSeconds(10));
-        Assert.True(host.OpenGit("github/1/2"));
-        Assert.Equal(4, opened.Count);
-    }
-
-    [Fact]
-    public async Task ARebuiltHostKeepsTheOpenLimitAndTheGitHubRefreshTime()
-    {
-        AllOn();
-        githubReply = GitHubOk;
-        var parts = NewParts();
-        using (var first = New(shared: parts))
-        {
-            first.OnWatch(IntegrationHost.GitHubBit);
-            await Task.Run(Assert.Single(timers, t => t.Every == GitHubRefresh.Every).Fire, Ct);
-            Assert.True(first.OpenGit("github/1/2"));
-            Assert.True(first.OpenGit("github/1/2"));
-            Assert.True(first.OpenGit("github/1/2"));
-        }
-
-        var asked = github.Seen.Count;
-        using var second = New(shared: parts);
-        Assert.False(second.OpenGit("github/1/2"));
-        second.OnWatch(IntegrationHost.GitHubBit);
-        await Task.Run(timers.Last(t => t.Every == GitHubRefresh.Every).Fire, Ct);
-
-        Assert.Equal(3, opened.Count);
-        Assert.Equal(asked, github.Seen.Count);
-    }
-
-    [Fact]
-    public async Task OpenGitDoesNothingWhileGitHubIsOffOrThereIsNoOpener()
-    {
-        AllOn();
-        githubReply = GitHubOk;
-        using var host = New();
-        host.OnWatch(IntegrationHost.GitHubBit);
-        await Task.Run(Assert.Single(timers, t => t.Every == GitHubRefresh.Every).Fire, Ct);
-
-        settings.SetFlag(IntegrationSettings.GitHub, false);
-        Assert.False(host.OpenGit("github/1/0"));
-
-        settings.SetFlag(IntegrationSettings.GitHub, true);
-        using var bare = New(shared: new DashboardParts { GitHub = new GitHubApi(secrets, github, () => clock.Now) });
-        Assert.False(bare.OpenGit("github/1/0"));
-        Assert.Empty(opened);
-    }
-
-    [Fact]
-    public async Task ASecondPhoneGetsWhatAnotherPhonesRefreshFetched()
-    {
-        AllOn();
-        githubReply = GitHubOk;
-        var parts = NewParts();
-        var second = new List<Frame>();
-        using var first = New(shared: parts);
-        using var other = New(shared: parts, to: f =>
-        {
-            lock (second)
-            {
-                second.Add(f);
-            }
-        });
-
-        // Both watch before either refreshes: the second refresh finds nothing new in the shared client.
-        first.OnWatch(IntegrationHost.GitHubBit);
-        other.OnWatch(IntegrationHost.GitHubBit);
-        await Task.Run(timers[^2].Fire, Ct);
-        await Task.Run(timers[^1].Fire, Ct);
-
-        Assert.Single(Blobs(BlobKind.Git));
-        Assert.Single(second.OfType<BlobBegin>(), b => b.Kind == (byte)BlobKind.Git);
-    }
-
-    [Fact]
-    public void ASignInOnTheGitHubPageRefreshesOnceAndNotAgainWithinAFewSeconds()
-    {
-        AllOn();
-        githubReply = GitHubOk;
-        using var host = New();
-        host.OnWatch(IntegrationHost.GitHubBit);
-        Assert.Empty(github.Seen);
-
-        host.SignedInChanged();
-        var asked = github.Seen.Count;
-        Assert.True(asked > 0);
-        Assert.Single(Blobs(BlobKind.Git));
-
-        host.SignedInChanged();
-        Assert.Equal(asked, github.Seen.Count);
-        Assert.Single(Blobs(BlobKind.Git));
-    }
-
-    [Fact]
-    public void ASignInWhileTheGitHubPageIsNotWatchedAsksNothingAndStartsNoTimer()
-    {
-        AllOn();
-        githubReply = GitHubOk;
-        using var host = New();
-        host.OnWatch(IntegrationHost.WidgetsBit);
-        var started = timers.Count;
-
-        host.SignedInChanged();
-
-        Assert.Empty(github.Seen);
-        Assert.Equal(started, timers.Count);
-        Assert.Empty(Blobs(BlobKind.Git));
-        Assert.Empty(Texts(TextKind.Unavailable));
-    }
-
-    [Fact]
-    public void ASignOutWhileWatchingSaysNoPermissionOnceAndAsksNothing()
-    {
-        AllOn();
-        githubReply = GitHubOk;
-        using var host = New();
-        host.OnWatch(IntegrationHost.GitHubBit);
-        secrets.Delete(GitHubApp.TokenName);
-
-        host.SignedInChanged();
-        host.SignedInChanged();
-
-        Assert.Equal($"{Feature.GitHub}:{UnavailableReason.NoPermission}", Assert.Single(Texts(TextKind.Unavailable)).Value);
-        Assert.Empty(github.Seen);
-    }
-
-    [Fact]
-    public void ASignInThatTurnsGitHubOnWhileWatchingStartsTheRefreshTimer()
-    {
-        AllOn();
-        settings.SetFlag(IntegrationSettings.GitHub, false);
-        using var host = New();
-        host.OnWatch(IntegrationHost.GitHubBit);
-        Assert.DoesNotContain(timers, t => t.Every == GitHubRefresh.Every);
-
-        settings.SetFlag(IntegrationSettings.GitHub, true);
-        host.SignedInChanged();
-
-        Assert.Single(timers, t => t.Every == GitHubRefresh.Every && !t.Disposed);
     }
 
     private sealed class FakeTimer(Action action, TimeSpan every) : IDisposable
@@ -575,20 +298,5 @@ public sealed class IntegrationHostTests : IDisposable
         public IReadOnlyList<DiskEntry> ReadDisks() => [];
 
         public ValueTask<int> PingAsync(CancellationToken cancel) => ValueTask.FromResult(1);
-    }
-
-    private sealed class Secrets : ISecretStore
-    {
-        private readonly Dictionary<string, string> values = [];
-
-        public string? Get(string name) => values.GetValueOrDefault(name);
-
-        public bool Set(string name, string value)
-        {
-            values[name] = value;
-            return true;
-        }
-
-        public void Delete(string name) => values.Remove(name);
     }
 }

@@ -8,13 +8,14 @@ public sealed class IntegrationSettingsTests : IDisposable
     private static readonly string[] Flags =
     [
         IntegrationSettings.Stats,
-        IntegrationSettings.Weather,
         IntegrationSettings.Claude,
         IntegrationSettings.Codex,
-        IntegrationSettings.GitHub,
         IntegrationSettings.CodexTrusted,
         IntegrationSettings.Developer,
     ];
+
+    // A text key nothing in this build owns: the generic behaviours do not depend on what a key means.
+    private const string Note = "note";
 
     private readonly DirectoryInfo dir = Directory.CreateTempSubdirectory("edgepad-integrations");
 
@@ -25,8 +26,7 @@ public sealed class IntegrationSettingsTests : IDisposable
     private static void AssertAllOff(IntegrationSettings settings)
     {
         Assert.All(Flags, key => Assert.False(settings.Flag(key), key));
-        Assert.Equal(string.Empty, settings.Text(IntegrationSettings.City));
-        Assert.Equal(string.Empty, settings.Text(IntegrationSettings.GitHubLogin));
+        Assert.Equal(string.Empty, settings.Text(Note));
     }
 
     [Fact]
@@ -71,7 +71,7 @@ public sealed class IntegrationSettingsTests : IDisposable
         var settings = new IntegrationSettings(FilePath);
 
         Assert.True(settings.Flag(IntegrationSettings.Stats));
-        Assert.False(settings.Flag(IntegrationSettings.Weather));
+        Assert.False(settings.Flag("weather"));
         Assert.False(settings.Flag(IntegrationSettings.Claude));
         Assert.True(settings.Flag(IntegrationSettings.Codex));
     }
@@ -98,29 +98,21 @@ public sealed class IntegrationSettingsTests : IDisposable
         var settings = new IntegrationSettings(FilePath);
 
         Assert.True(settings.SetFlag(IntegrationSettings.Stats, true));
-        Assert.True(settings.SetFlag(IntegrationSettings.GitHub, true));
+        Assert.True(settings.SetFlag(IntegrationSettings.Developer, true));
         Assert.True(settings.SetFlag(IntegrationSettings.CodexTrusted, true));
-        Assert.True(settings.SetFlag(IntegrationSettings.Weather, false));
-        Assert.True(settings.Set(IntegrationSettings.City, "Lisbon"));
-        Assert.True(settings.Set(IntegrationSettings.Lat, "38.72"));
-        Assert.True(settings.Set(IntegrationSettings.Lon, "-9.14"));
-        Assert.True(settings.Set(IntegrationSettings.Place, "Lisbon, Portugal"));
-        Assert.True(settings.Set(IntegrationSettings.GitHubLogin, "octo-cat"));
+        Assert.True(settings.SetFlag(IntegrationSettings.Codex, false));
+        Assert.True(settings.Set(Note, "Lisbon, Portugal"));
         Assert.True(settings.Set(IntegrationSettings.PluginVersionKey("claude"), "5.0.0"));
         Assert.True(settings.Set(IntegrationSettings.PluginAppKey("codex"), "C:/Program Files/Edgepad/Edgepad.exe"));
 
         var again = new IntegrationSettings(FilePath);
 
         Assert.True(again.Flag(IntegrationSettings.Stats));
-        Assert.True(again.Flag(IntegrationSettings.GitHub));
+        Assert.True(again.Flag(IntegrationSettings.Developer));
         Assert.True(again.Flag(IntegrationSettings.CodexTrusted));
-        Assert.False(again.Flag(IntegrationSettings.Weather));
+        Assert.False(again.Flag(IntegrationSettings.Codex));
         Assert.False(again.Flag(IntegrationSettings.Claude));
-        Assert.Equal("Lisbon", again.Text(IntegrationSettings.City));
-        Assert.Equal("38.72", again.Text(IntegrationSettings.Lat));
-        Assert.Equal("-9.14", again.Text(IntegrationSettings.Lon));
-        Assert.Equal("Lisbon, Portugal", again.Text(IntegrationSettings.Place));
-        Assert.Equal("octo-cat", again.Text(IntegrationSettings.GitHubLogin));
+        Assert.Equal("Lisbon, Portugal", again.Text(Note));
         Assert.Equal("5.0.0", again.Text(IntegrationSettings.PluginVersionKey("claude")));
         Assert.Equal("C:/Program Files/Edgepad/Edgepad.exe", again.Text(IntegrationSettings.PluginAppKey("codex")));
     }
@@ -130,11 +122,11 @@ public sealed class IntegrationSettingsTests : IDisposable
     [InlineData("São Paulo")]
     [InlineData("東京")]
     [InlineData("Zürich 🌧")]
-    public void AnEqualsSignAndUnicodeSurviveInTheCity(string city)
+    public void AnEqualsSignAndUnicodeSurviveInAValue(string value)
     {
-        new IntegrationSettings(FilePath).Set(IntegrationSettings.City, city);
+        new IntegrationSettings(FilePath).Set(Note, value);
 
-        Assert.Equal(city, new IntegrationSettings(FilePath).Text(IntegrationSettings.City));
+        Assert.Equal(value, new IntegrationSettings(FilePath).Text(Note));
     }
 
     [Fact]
@@ -142,34 +134,34 @@ public sealed class IntegrationSettingsTests : IDisposable
     {
         var settings = new IntegrationSettings(FilePath);
 
-        settings.Set(IntegrationSettings.City, "  Paris\nstats=1\r\n\tFrance\0  ");
+        settings.Set(Note, "  Paris\nstats=1\r\n\tFrance\0  ");
 
-        Assert.Equal("Paris stats=1   France", settings.Text(IntegrationSettings.City));
+        Assert.Equal("Paris stats=1   France", settings.Text(Note));
         Assert.False(new IntegrationSettings(FilePath).Flag(IntegrationSettings.Stats));
         Assert.Single(File.ReadAllLines(FilePath));
     }
 
     [Fact]
-    public void TheCityIsCutAtSixtyCharactersNeverInsideASurrogatePair()
+    public void AValueIsCutAtThreeHundredCharactersNeverInsideASurrogatePair()
     {
         var settings = new IntegrationSettings(FilePath);
 
-        settings.Set(IntegrationSettings.City, new string('a', 59) + "😀😀");
+        settings.Set(Note, new string('a', 299) + "😀😀");
 
-        Assert.Equal(new string('a', 59) + "😀", settings.Text(IntegrationSettings.City));
-        Assert.Equal(60, settings.Text(IntegrationSettings.City).EnumerateRunes().Count());
+        Assert.Equal(new string('a', 299) + "😀", settings.Text(Note));
+        Assert.Equal(300, settings.Text(Note).EnumerateRunes().Count());
     }
 
     [Fact]
     public void AnEmptyValueRemovesTheKey()
     {
         var settings = new IntegrationSettings(FilePath);
-        settings.Set(IntegrationSettings.City, "Rome");
+        settings.Set(Note, "Rome");
 
-        settings.Set(IntegrationSettings.City, "   ");
+        settings.Set(Note, "   ");
 
-        Assert.Equal(string.Empty, new IntegrationSettings(FilePath).Text(IntegrationSettings.City));
-        Assert.DoesNotContain("city", File.ReadAllText(FilePath), StringComparison.Ordinal);
+        Assert.Equal(string.Empty, new IntegrationSettings(FilePath).Text(Note));
+        Assert.DoesNotContain(Note, File.ReadAllText(FilePath), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -178,7 +170,7 @@ public sealed class IntegrationSettingsTests : IDisposable
         File.WriteAllText(FilePath, "future.thing=hello wörld\nstats=1\n");
         var settings = new IntegrationSettings(FilePath);
 
-        settings.Set(IntegrationSettings.City, "Oslo");
+        settings.Set(Note, "Oslo");
 
         var text = File.ReadAllText(FilePath);
         Assert.Contains("future.thing=hello wörld\n", text, StringComparison.Ordinal);

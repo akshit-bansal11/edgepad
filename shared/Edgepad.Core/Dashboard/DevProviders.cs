@@ -6,19 +6,16 @@ namespace Edgepad.Dashboard;
 internal enum DevKind
 {
     Ai,
-    Git,
 }
 
-/// <summary>How the laptop gets access to a provider: a device-code sign-in, a pasted read-only token, or a hook plugin.</summary>
+/// <summary>How the laptop gets access to a provider: a hook plugin.</summary>
 internal enum SignIn
 {
-    Device,
-    Token,
     Hook,
 }
 
 /// <summary>
-/// One AI tool or git host. <see cref="Id"/> is the <see cref="AgentToken"/> of an AI tool and the settings key of both kinds,
+/// One AI tool. <see cref="Id"/> is its <see cref="AgentToken"/> and its settings key,
 /// <see cref="FeatureToken"/> the <see cref="Feature"/> named while it is connected, <see cref="LogoId"/> the logo's resource id.
 /// </summary>
 internal sealed record DevProvider(string Id, DevKind Kind, string Name, string FeatureToken, bool HasLimits, SignIn Flow, string LogoId);
@@ -35,11 +32,6 @@ internal static class DevProviders
         new("codex", DevKind.Ai, "Codex", Feature.Codex, true, SignIn.Hook, "openai"),
         new("gemini", DevKind.Ai, "Gemini CLI", Feature.Gemini, false, SignIn.Hook, "gemini"),
         new("opencode", DevKind.Ai, "OpenCode", Feature.OpenCode, false, SignIn.Hook, "opencode"),
-        new("github", DevKind.Git, "GitHub", Feature.GitHub, false, SignIn.Device, "github"),
-        new("gitlab", DevKind.Git, "GitLab", Feature.GitLab, false, SignIn.Device, "gitlab"),
-        new("gitea", DevKind.Git, "Gitea", Feature.Gitea, false, SignIn.Token, "gitea"),
-        new("bitbucket", DevKind.Git, "Bitbucket", Feature.Bitbucket, false, SignIn.Token, "bitbucket"),
-        new("gitee", DevKind.Git, "Gitee", Feature.Gitee, false, SignIn.Token, "gitee"),
     ];
 
     /// <summary>The provider with this id, or null for one this build does not know.</summary>

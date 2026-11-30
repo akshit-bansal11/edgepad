@@ -67,18 +67,12 @@ public sealed partial class IdsFixtureTests
             ["NOTIFY"] = Feature.Notify,
             ["FOREGROUND"] = Feature.Foreground,
             ["STATS"] = Feature.Stats,
-            ["WEATHER"] = Feature.Weather,
             ["CLAUDE"] = Feature.Claude,
             ["CODEX"] = Feature.Codex,
-            ["GITHUB"] = Feature.GitHub,
             ["DEVELOPER"] = Feature.Developer,
             ["NETINFO"] = Feature.NetInfo,
             ["GEMINI"] = Feature.Gemini,
             ["OPENCODE"] = Feature.OpenCode,
-            ["GITLAB"] = Feature.GitLab,
-            ["GITEA"] = Feature.Gitea,
-            ["BITBUCKET"] = Feature.Bitbucket,
-            ["GITEE"] = Feature.Gitee,
             ["SLEEP"] = Feature.Sleep,
             ["HIBERNATE"] = Feature.Hibernate,
             ["RESTART"] = Feature.Restart,
@@ -151,15 +145,6 @@ public sealed partial class IdsFixtureTests
                 ["IDLE"] = SessionStateToken.Idle,
             },
             Tokens("SESSION_STATE"));
-        Assert.Equal(
-            new SortedDictionary<string, string>(StringComparer.Ordinal)
-            {
-                ["OK"] = CiToken.Ok,
-                ["FAIL"] = CiToken.Fail,
-                ["PENDING"] = CiToken.Pending,
-                ["NONE"] = CiToken.None,
-            },
-            Tokens("CI"));
         Assert.Equal(
             new SortedDictionary<string, string>(StringComparer.Ordinal)
             {

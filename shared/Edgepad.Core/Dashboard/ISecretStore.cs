@@ -1,7 +1,8 @@
 namespace Edgepad.Dashboard;
 
 /// <summary>
-/// The operating system's store for a secret such as the GitHub token: DPAPI on Windows, the Secret Service on Linux, the
+/// The operating system's store for a secret such as a sign-in token an older version stored (kept so the first start of 5.2.5
+/// can delete them, see <see cref="LegacyCleanup"/>): DPAPI on Windows, the Secret Service on Linux, the
 /// Keychain on a Mac. None of the three throws into its caller: a failure reads as "no secret" or "not saved".
 /// </summary>
 internal interface ISecretStore
