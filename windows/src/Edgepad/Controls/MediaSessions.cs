@@ -240,19 +240,22 @@ internal sealed class MediaSessions : IDisposable
         shown = choice;
         if (choice == MediaSource.Vlc)
         {
-            return Shown(vlcState);
+            vlcShown = true;
+            return vlcState;
         }
 
         if (choice == MediaSource.None || current is null)
         {
-            return Shown(Nothing);
+            vlcShown = false;
+            return Nothing;
         }
 
         var properties = await current.TryGetMediaPropertiesAsync();
         var timeline = current.GetTimelineProperties();
         if (properties is null || playback is null || timeline is null)
         {
-            return Shown(Nothing);
+            vlcShown = false;
+            return Nothing;
         }
 
         var playing = systemPlaying;
@@ -279,13 +282,6 @@ internal sealed class MediaSessions : IDisposable
             : MediaServices.FromApp(aumid) ?? AppName(aumid);
         vlcShown = false;
         return new MediaState(cleaned, app, playing, percent, seconds, (int)span.TotalSeconds, nowPlaying, aumid, properties.Thumbnail);
-    }
-
-    /// <summary>Notes whether the card now shows VLC, whose window title is all there is: it has no timeline to seek.</summary>
-    private MediaState Shown(MediaState state)
-    {
-        vlcShown = state.Playing;
-        return state;
     }
 
     /// <summary>
@@ -355,6 +351,8 @@ internal sealed class MediaSessions : IDisposable
             vlcCpu = cpu;
             vlcAt = now;
             vlcBusy = false;
+            vlcReading = false;
+            vlcSame = 0;
             return false;
         }
 

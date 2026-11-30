@@ -294,6 +294,7 @@ class MainActivity :
         val settingsReturn: Screen,
         val resumeScreen: Screen?,
         val childFrom: Screen?,
+        val devicesFromSettings: Boolean,
     )
 
     private val handler = Handler(Looper.getMainLooper())
@@ -658,6 +659,8 @@ class MainActivity :
             settingsReturn = retained.settingsReturn
             // Or a rotation on a page opened from Settings sends back to the feature screen, which needs the link.
             childFrom = retained.childFrom
+            // And a rotation on Devices opened from Settings keeps Back going to Settings.
+            devicesFromSettings = retained.devicesFromSettings
             // Or a rotation on Reconnecting forgets the screen to go back to, and returns to the surface instead.
             resumeScreen = retained.resumeScreen
             // Carried over, or the readout would stand blank after a rotation and then restart from one sample.
@@ -692,7 +695,7 @@ class MainActivity :
     }
 
     override fun onRetainNonConfigurationInstance(): Any =
-        Retained(manager, clipboard, apps, screen, settingsReturn, resumeScreen, childFrom)
+        Retained(manager, clipboard, apps, screen, settingsReturn, resumeScreen, childFrom, devicesFromSettings)
 
     override fun onStart() {
         super.onStart()
@@ -1913,7 +1916,7 @@ class MainActivity :
             backCallback as? OnBackInvokedCallback
                 ?: OnBackInvokedCallback { navigateBack() }.also { backCallback = it }
         onBackInvokedDispatcher.unregisterOnBackInvokedCallback(callback)
-        if (screen != Screen.PAIRING && screen != Screen.ONBOARDING) {
+        if ((screen != Screen.PAIRING || devicesFromSettings) && screen != Screen.ONBOARDING) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
         }
     }
