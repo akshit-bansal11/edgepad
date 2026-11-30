@@ -424,7 +424,7 @@ class LaptopLink(
         try {
             FrameCodec.encode(frame, buffer, offset)
         } catch (e: IllegalArgumentException) {
-            Log.e(TAG, "Dropped a frame the codec refused: $frame", e)
+            Log.e(TAG, "Dropped a frame the codec refused: ${frame::class.simpleName}", e)
             0
         }
 
