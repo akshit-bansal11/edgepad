@@ -68,8 +68,14 @@ class TrackpadRecognizer(
     var dragging = false
         private set
 
-    /** A hold has turned into something, a drag or a shape: the surface ticks once when this changes. */
-    val held: Boolean get() = dragging || shaping
+    /**
+     * Region select only: one finger has been still for [HOLD_MS], so the next move draws the selection. Without the
+     * hold a stray touch or a swipe started a selection, as it never does anywhere else, where a drag needs the hold.
+     */
+    private var selectArmed = false
+
+    /** A hold has turned into something, a drag, a shape or a region select that is ready: the surface ticks once. */
+    val held: Boolean get() = dragging || shaping || selectArmed
 
     /**
      * True once one of two fingers holding an armed stroke has lifted and the other draws it alone. Read by
@@ -231,14 +237,15 @@ class TrackpadRecognizer(
         if (!moved && hypot(fromStartX, fromStartY) > dp(SLOP_DP)) {
             moved = true
             // Nothing has moved the pointer yet, so the press lands where the touch began.
-            if (selecting && maxFingers == 1 && !dragging) {
+            if (selecting && maxFingers == 1 && !dragging && selectArmed) {
                 dragging = true
                 sink(Frame.PointerButton(LEFT, true))
             }
         }
 
         when (maxFingers) {
-            1 -> if (moved) pointer(dx, dy)
+            // Selecting before the hold: a move is a stray touch, and the laptop's pointer stays where it is.
+            1 -> if (moved && (!selecting || dragging)) pointer(dx, dy)
             2 -> if (!shaping) twoFingers(xs, ys, dx, dy, fromStartX, fromStartY)
             else -> swipe(cx, cy, fromStartX, fromStartY)
         }
@@ -255,9 +262,13 @@ class TrackpadRecognizer(
     fun tick(time: Long) {
         if (fingers == 0 || held || moved || time < holdStart + HOLD_MS) return
         if (maxFingers == 1) {
-            // Selecting presses on the first move instead: a hold gripping here and then lifting unmoved would
-            // be the very click that ends a Snipping Tool selection as a few pixels.
-            if (selecting || !holdGrips) return
+            // Selecting presses on the first move after the hold instead: a hold gripping here and then lifting
+            // unmoved would be the very click that ends a Snipping Tool selection as a few pixels.
+            if (selecting) {
+                selectArmed = true
+                return
+            }
+            if (!holdGrips) return
             // Hold-still wins over a pending tap-drag. The press is then at least HOLD_MS after the touch,
             // so it can still land inside the laptop's double-click time only after a very quick tap; accepted.
             pendingPress = false
@@ -275,7 +286,7 @@ class TrackpadRecognizer(
      * region selection as a few pixels.
      */
     fun holdProgress(time: Long): Float? =
-        if (fingers != 1 || maxFingers != 1 || held || moved || selecting || !holdGrips) {
+        if (fingers != 1 || maxFingers != 1 || held || moved || !(selecting || holdGrips)) {
             null
         } else {
             ((time - holdStart).toFloat() / HOLD_MS).coerceIn(0f, 1f)
@@ -590,6 +601,7 @@ class TrackpadRecognizer(
         maxFingers = 0
         moved = false
         dragging = false
+        selectArmed = false
         swipeFired = false
         running = null
         twoFinger = TwoFingerMode.UNDECIDED

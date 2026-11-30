@@ -6,6 +6,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **Phone: region select waits for the same hold as a drag.** A stray touch or a swipe used to start drawing the selection box on the laptop; now you hold one finger still until the tick, as for every other drag.
 - **Phone: a dial with no number shows a larger, bolder label.** Scroll, Tabs, Apps and the others that show only a name were hard to read at the size made for a name over a number; Volume, Zoom and the rest are unchanged.
 - **Phone, light theme: the Hub's stat widgets are stronger.** Their coloured numbers read at about 2:1 against the light ground; they are drawn at near-full strength now. The dark theme is unchanged.
 - **Phone: Back from the Laptops list returns to System settings** when you opened it from there. It left the app.
