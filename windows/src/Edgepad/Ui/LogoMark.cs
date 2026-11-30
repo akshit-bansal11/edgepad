@@ -55,7 +55,15 @@ internal sealed class LogoMark : Control
         var g = e.Graphics;
         g.Clear(BackColor);
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        var side = Math.Min(Width, Height);
+        Draw(g, palette, Math.Min(Width, Height), ms);
+    }
+
+    /// <summary>
+    /// The logo <paramref name="side"/> pixels square with its top left at the origin (translate the graphics to place it),
+    /// <paramref name="ms"/> into the pop; <see cref="LogoMotion.TotalMs"/> is the finished logo. Anti-aliasing is the caller's.
+    /// </summary>
+    public static void Draw(Graphics g, Palette palette, float side, double ms)
+    {
         var unit = (float)(side / LogoMotion.Canvas);
 
         using (var tile = Tile(unit))

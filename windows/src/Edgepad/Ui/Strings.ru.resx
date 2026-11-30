@@ -51,6 +51,15 @@
   <data name="Menu_CheckUpdates" xml:space="preserve">
     <value>Проверять &amp;обновления ежедневно</value>
   </data>
+  <data name="Menu_CheckUpdatesNow" xml:space="preserve">
+    <value>Проверить обновления сейчас</value>
+  </data>
+  <data name="Balloon_UpToDate" xml:space="preserve">
+    <value>Edgepad {0} — последняя версия.</value>
+  </data>
+  <data name="Balloon_UpdateCheckFailed" xml:space="preserve">
+    <value>Не удалось проверить обновления. Проверьте подключение и повторите попытку.</value>
+  </data>
   <data name="Menu_Settings" xml:space="preserve">
     <value>На&amp;стройки</value>
   </data>
