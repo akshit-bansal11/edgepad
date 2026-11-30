@@ -4,6 +4,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [5.2.5] - 2026-11-30
+
+No wire-protocol change: the protocol stays at version 6, and a 5.2.5 half works with a 5.2.4 half.
+
 ### Removed
 
 - **The Git screen is removed.** The phone no longer lists repositories, issues and pull requests from GitHub, GitLab, Gitea/Forgejo/Codeberg, Bitbucket and Gitee, and the laptop apps no longer sign in to any of them. The For developers window lists only the AI tools, and the Developer tile on the phone opens the AI screen.
