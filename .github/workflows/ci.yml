@@ -632,8 +632,6 @@ jobs:
           path: ${{ runner.temp }}/sheets/
           if-no-files-found: error
 
-  # The one check branch protection waits for, so adding or renaming a job above never needs a settings change.
-  # It fails if any job failed or was cancelled; a job skipped on purpose passes.
   # A token or private key committed by mistake: patterns for the formats services issue, over every tracked file.
   secrets:
     runs-on: ubuntu-latest
@@ -648,6 +646,8 @@ jobs:
       - name: Scan tracked files
         run: node scripts/scan-secrets.mjs
 
+  # The one check branch protection waits for, so adding or renaming a job above never needs a settings change.
+  # It fails if any job failed or was cancelled; a job skipped on purpose passes.
   ci-ok:
     if: always()
     needs: [android, core, linux, linux-arm64, windows, lockfiles, android-gallery, macos, plugin, design-doc, icons, secrets, video-sound, video-render, video]
