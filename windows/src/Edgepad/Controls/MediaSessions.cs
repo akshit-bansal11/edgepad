@@ -184,8 +184,11 @@ internal sealed class MediaSessions : IDisposable
         await publishing.WaitAsync();
         try
         {
+            var wasVlc = vlcShown;
             var state = await SnapshotAsync();
-            if (onlyIfPlaying && !state.Playing)
+
+            // Leaving VLC (paused or closed) raises no system event, so the tick that sees it must tell the phone.
+            if (onlyIfPlaying && !state.Playing && !wasVlc)
             {
                 return;
             }
