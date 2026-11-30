@@ -8,6 +8,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 - **Phone: the battery row and the button row stay below a camera notch** upright, on phones whose window does not report it.
 - **Phone: the Discord icon shows on the opening screen** on Android 13 and older.
+- **Phone: sideways, "Tap anywhere to continue" no longer sits on the Discord button** on the opening screen.
 
 ## [5.2.4] - 2026-11-29
 
