@@ -634,9 +634,23 @@ jobs:
 
   # The one check branch protection waits for, so adding or renaming a job above never needs a settings change.
   # It fails if any job failed or was cancelled; a job skipped on purpose passes.
+  # A token or private key committed by mistake: patterns for the formats services issue, over every tracked file.
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - name: Scan tracked files
+        run: node scripts/scan-secrets.mjs
+
   ci-ok:
     if: always()
-    needs: [android, core, linux, linux-arm64, windows, lockfiles, android-gallery, macos, plugin, design-doc, icons, video-sound, video-render, video]
+    needs: [android, core, linux, linux-arm64, windows, lockfiles, android-gallery, macos, plugin, design-doc, icons, secrets, video-sound, video-render, video]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed
