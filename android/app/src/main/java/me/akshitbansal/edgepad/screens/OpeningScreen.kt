@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.screens
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -135,6 +136,7 @@ object OpeningScreen {
                 onDiscord,
             )
         val hint = label(context, ui.string(R.string.opening_continue), SMALL_SP, grey, announced = true)
+        val sideways = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
         val column =
             LinearLayout(context).apply {
@@ -145,14 +147,19 @@ object OpeningScreen {
                 addView(versionLine, spaced(ui.dp(Space.XS)))
                 addView(github, spaced(ui.dp(Space.XL + Space.S)))
                 addView(discord, spaced(ui.dp(Space.S)))
+                // Sideways the screen is too short for the hint to sit at the bottom clear of the buttons, so it
+                // joins the column under them.
+                if (sideways) addView(hint, spaced(ui.dp(Space.L)))
             }
         root.addView(column, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER))
-        root.addView(
-            hint,
-            FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
-                bottomMargin = ui.dp(HINT_BOTTOM_DP)
-            },
-        )
+        if (!sideways) {
+            root.addView(
+                hint,
+                FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
+                    bottomMargin = ui.dp(HINT_BOTTOM_DP)
+                },
+            )
+        }
 
         val rest = listOf(versionLine, github, discord, hint)
         val still = Global.getFloat(context.contentResolver, Global.ANIMATOR_DURATION_SCALE, 1f) == 0f

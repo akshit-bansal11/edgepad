@@ -420,8 +420,8 @@ internal sealed class MenuRow(string text, string glyph) : ToolStripMenuItem(tex
 }
 
 /// <summary>
-/// The header: a phone tile, a headline with a Trusted or Waiting badge, and the status line under it. While
-/// the laptop waits for a phone, rings ripple out from the tile — the design's one decorative animation, run
+/// The header: the Edgepad logo, a headline with a Trusted or Waiting badge, and the status line under it. While
+/// the laptop waits for a phone, rings ripple out from the logo — the design's one decorative animation, run
 /// only while the menu is open and only when Windows' animations are on.
 /// </summary>
 internal sealed class HeaderRow : ToolStripMenuItem
@@ -501,18 +501,12 @@ internal sealed class HeaderRow : ToolStripMenuItem
         }
 
         var waiting = !Status.Connected;
-        using (var fill = new SolidBrush(waiting ? palette.AccentSoft : palette.Accent))
-        using (var shape = Theme.Rounded(tile, Theme.Scale(10f, dpi)))
-        {
-            graphics.FillPath(fill, shape);
-        }
 
-        var icon = Theme.Scale(20f, dpi);
-        Icons.Draw(
-            graphics,
-            Icons.Smartphone,
-            new RectangleF(tile.X + ((size - icon) / 2), tile.Y + ((size - icon) / 2), icon, icon),
-            waiting ? palette.Accent : palette.OnAccent);
+        // The Edgepad logo stands in the tile, finished (no pop), so the menu says whose it is before it says anything else.
+        var placed = graphics.Save();
+        graphics.TranslateTransform(tile.X, tile.Y);
+        LogoMark.Draw(graphics, palette, size, LogoMotion.TotalMs);
+        graphics.Restore(placed);
 
         // Worked out left to right from the tile's unmirrored place, and flipped where each piece is drawn.
         var left = (int)(Theme.Scale(8f, dpi) + size + Theme.Scale(12f, dpi));

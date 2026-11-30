@@ -606,7 +606,11 @@ class ControlSurface(
         val topReach = (topButtons.maxOfOrNull { abs(it.side) } ?: 0f) * topButtonOffsetDp(w.toFloat(), h.toFloat())
         // The battery strip is never wider than the button row, so the row's keep-out zone covers it too.
         val stripRoom = BatteryStrip.roomDp(topReach)
-        topShift = strip.cutoutShift(w, insets?.displayCutout?.boundingRects.orEmpty(), dp(Space.XS), dp(stripRoom))
+        // The window's insets can come without the cutout, as they did on a Galaxy M42 on Android 13 (5.2.3's pages
+        // read 0 too), so the display's own cutout stands in; it is the physical one and rotates with the screen.
+        var cutouts = insets?.displayCutout?.boundingRects.orEmpty()
+        if (cutouts.isEmpty()) cutouts = display?.cutout?.boundingRects.orEmpty()
+        topShift = strip.cutoutShift(w, cutouts, dp(Space.XS), dp(stripRoom))
         layoutPieces(w.toFloat(), h.toFloat())
         widgets.layout(w.toFloat(), h.toFloat())
         strip.layout(w, topShift, dp(stripRoom))

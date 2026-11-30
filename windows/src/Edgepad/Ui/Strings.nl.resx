@@ -52,6 +52,15 @@
   <data name="Menu_CheckUpdates" xml:space="preserve">
     <value>Dagelijks op &amp;updates controleren</value>
   </data>
+  <data name="Menu_CheckUpdatesNow" xml:space="preserve">
+    <value>Nu controleren op updates</value>
+  </data>
+  <data name="Balloon_UpToDate" xml:space="preserve">
+    <value>Edgepad {0} is up-to-date.</value>
+  </data>
+  <data name="Balloon_UpdateCheckFailed" xml:space="preserve">
+    <value>Controleren op updates is mislukt. Controleer je verbinding en probeer het opnieuw.</value>
+  </data>
   <data name="Menu_Settings" xml:space="preserve">
     <value>&amp;Instellingen</value>
   </data>

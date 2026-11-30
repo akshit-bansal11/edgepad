@@ -51,6 +51,15 @@
   <data name="Menu_CheckUpdates" xml:space="preserve">
     <value>Buscar actualizaciones a &amp;diario</value>
   </data>
+  <data name="Menu_CheckUpdatesNow" xml:space="preserve">
+    <value>Buscar actualizaciones ahora</value>
+  </data>
+  <data name="Balloon_UpToDate" xml:space="preserve">
+    <value>Edgepad {0} está actualizado.</value>
+  </data>
+  <data name="Balloon_UpdateCheckFailed" xml:space="preserve">
+    <value>No se pudo buscar actualizaciones. Revisa tu conexión e inténtalo de nuevo.</value>
+  </data>
   <data name="Menu_Settings" xml:space="preserve">
     <value>&amp;Configuración</value>
   </data>
