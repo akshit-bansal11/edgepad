@@ -4,6 +4,8 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [5.2.6] - 2026-11-30
+
 ### Added
 
 - **Phone: dial direction.** Dial feel has a Simple direction switch (right or up raises, on every edge) and a Reverse switch for each dial in a corner. Off, dials turn clockwise as before.
