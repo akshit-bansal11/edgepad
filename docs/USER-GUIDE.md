@@ -106,7 +106,7 @@ The phone asks on its own keypad, so no keyboard app sees the digits; it never s
 
 ### Controls, annotate, sign and capture
 
-**Controls** on the surface opens a popup with the heading **Controls** and, beside it, the edit pencil. Its top row is Controls, Type, Lock, Settings. The tiles are Keyboard, Gamepad, Macros, Annotate, Capture, Clipboard, Presenter, Send a file, Power, Stats and, with Developer mode on (Settings › Developer) and a tool connected on the laptop, Developer, which holds the AI and Git pages. Under them are chips: Edit, Hide dials and media, Black out when idle, Air mouse and Floating dials. A laptop shows only what it can do, so a phone shows no Annotate tile when the laptop does not offer it, and no Power option the laptop cannot run. Each one is described below.
+**Controls** on the surface opens a popup with the heading **Controls** and, beside it, the edit pencil. Its top row is Controls, Type, Lock, Settings. The tiles are Keyboard, Gamepad, Macros, Annotate, Capture, Clipboard, Presenter, Send a file, Power, Stats and, with Developer mode on (Settings › Developer) and a tool connected on the laptop, Developer, which opens the AI page. Under them are chips: Edit, Hide dials and media, Black out when idle, Air mouse and Floating dials. A laptop shows only what it can do, so a phone shows no Annotate tile when the laptop does not offer it, and no Power option the laptop cannot run. Each one is described below.
 
 The popup is larger than before. Its **gear** opens **Controls settings**, with three settings: **Icon size** (Small, Medium or Large), **Show labels** (on or off) and **Controls per page** (2 to 12, 9 by default). More tiles than fit on one page are split across pages, with dots under the grid.
 
@@ -164,7 +164,7 @@ The phone shows a card with the file name, "2 of 5", a progress bar with percent
 
 #### Trackpad widgets
 
-**Surface settings › Widgets** puts a clock, weather, system and network (and AI usage, once connected) behind the trackpad. They never take a touch. Weather uses Open-Meteo with a city you type on the laptop, and nothing else.
+**Surface settings › Widgets** puts a clock, system and network (and AI usage, once connected) behind the trackpad. They never take a touch.
 
 #### App profiles
 
@@ -186,9 +186,9 @@ Add **Edgepad** from your phone's Quick Settings edit screen. The stay-connected
 
 Tap **Edit**, the first chip under the tiles in the Controls popup. Tap a tile to hide it or show it again; hidden tiles are dimmed and say **Hidden**. Hold and drag a tile to move it. Tap **Done** when finished. If every tile is hidden, the popup says so and **Edit** brings them back.
 
-#### For developers: AI screen and Git screen
+#### For developers: AI screen
 
-Optional, off until you connect something in the laptop's **Integrations…** window (tray, or the menu-bar icon on a Mac). Their tiles appear in Controls only after that. Claude Code, Codex, Gemini CLI and OpenCode sessions are supported; usage limits are shown for Claude Code and Codex. Approval requests can be answered from a sheet over any screen, with the full command and Deny and Allow; no answer in 30 seconds, or any failure, leaves the question in the terminal. The Git page is read-only and lists repositories, issues and pull requests from GitHub, GitLab, Gitea, Forgejo, Codeberg, Bitbucket and Gitee. The sign-in is stored encrypted on the laptop and never sent to the phone. The step-by-step connect instructions for each tool and host are in the [README](../README.md#optional-extras).
+Optional, off until you connect something in the laptop's **Integrations…** window (tray, or the menu-bar icon on a Mac). Its tile appears in Controls only after that. Claude Code, Codex, Gemini CLI and OpenCode sessions are supported; usage limits are shown for Claude Code and Codex. Approval requests can be answered from a sheet over any screen, with the full command and Deny and Allow; no answer in 30 seconds, or any failure, leaves the question in the terminal. The step-by-step connect instructions for each tool are in the [README](../README.md#optional-extras).
 
 #### What Edgepad uses
 

@@ -103,7 +103,7 @@ const FEATURES: { title: string; Icon: LucideIcon; body: string }[] = [
   {
     title: "Trackpad widgets",
     Icon: AppWindow,
-    body: "Clock, weather, system and network can sit behind the trackpad and never take a touch. Surface settings › Widgets.",
+    body: "Clock, system and network can sit behind the trackpad and never take a touch. Surface settings › Widgets.",
   },
   {
     title: "App profiles",
@@ -141,9 +141,9 @@ const FEATURES: { title: string; Icon: LucideIcon; body: string }[] = [
     body: "Show the laptop’s notifications on the phone. Off by default, and Linux only for now.",
   },
   {
-    title: "For developers: AI screen and Git screen",
+    title: "For developers: AI screen",
     Icon: Terminal,
-    body: "Optional, off until connected in the laptop’s Integrations window. See limits and spend for Claude Code, Codex, Gemini CLI and OpenCode sessions, and browse repositories, issues and pull requests read-only on GitHub, GitLab, Gitea, Forgejo, Codeberg, Bitbucket and Gitee.",
+    body: "Optional, off until connected in the laptop’s Integrations window. See limits and spend for Claude Code, Codex, Gemini CLI and OpenCode sessions and approve their requests from the phone.",
   },
   {
     title: "What Edgepad uses",

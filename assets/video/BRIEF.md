@@ -21,7 +21,7 @@ It keeps the 4.0 machinery (voice.py, music.py, ui/film.js as the director, ui/b
 ported canvas renderers) and the 4.0 dark look, and adds three things the 4.0 film never had:
 
 1. A laptop with a live screen, drawn in the room, so the phone's input lands somewhere visible: an original racing
-   game (GAME.md), slides with the laser dot, a file arriving, a pull request opening, a shape firing a macro.
+   game (GAME.md), slides with the laser dot, a file arriving, a shape firing a macro.
 2. The animated Edgepad mark from assets/brand/edgepad/motion/ as the ident: the dial animation opens the meet line and
    closes the film. Its ruler hands off into the phone's real corner dial.
 3. Sound design: earshot effects on every tap, slide, landing and whoosh, plus the racing game's engine (SOUND.md).

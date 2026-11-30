@@ -212,9 +212,8 @@ and the phone stands right. In the tall cuts the laptop sits above and the phone
   Working, then "Waiting for you".
 - laptop: a code editor in dark colours with neutral code, and a terminal pane with a generic prompt.
 - sfx: `switch-on`, `ring-fill` (a soft rising tick).
-- → next: a swipe left (the DeveloperHub pager) to Git.
 
-**17.** "Pull requests and issues from GitHub, GitLab and more. Tap one, and it opens on the laptop."
+**(Removed in 5.2.5: the Git screen no longer exists. The rendered film still shows this scene; a re-render drops it.)** **17.** "Pull requests and issues from GitHub, GitLab and more. Tap one, and it opens on the laptop."
 - h: `Your *pull requests.*`
 - s: `GitHub · GitLab · *and more*@more`, `Tap, and it *opens*@opens`
 - phone: the Git screen (GitScreen port, new) with the Mine, Review and Assigned switch, host chips, and neutral repos
@@ -309,7 +308,7 @@ between them (DESIGN.md, tall layout). Each line reuses a demo5 act, shortened.
 8. "Air mouse: tilt to aim, hold a button to drag."
    - Demo 18.
    - h: `*Air* mouse.`
-9. "And for developers: your AI limits, sessions and pull requests, at a glance."
+9. "And for developers: your AI limits and sessions, at a glance."
    - Demo 16 + 17.
    - h: `For *developers.*`
 10. "Windows, Mac and Linux. Bluetooth, Wi-Fi or USB. No account, no server."
