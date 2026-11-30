@@ -4,6 +4,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Fixed
+
+- **Phone: typed text no longer reaches the system log.** A frame the codec refused was logged whole, which printed what you typed. It now logs the frame's type only, and text and key frames hide their content.
+
 ## [5.2.5] - 2026-11-30
 
 No wire-protocol change: the protocol stays at version 6, and a 5.2.5 half works with a 5.2.4 half.
