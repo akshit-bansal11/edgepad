@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.screens
 
+import android.content.res.Configuration
 import android.graphics.drawable.Drawable
 import android.view.Gravity
 import android.view.View
@@ -185,6 +186,7 @@ object CornersScreen {
             ui.palette.accent,
             if (split) corner else CornerSlots.inheritedSlot(corner),
             ICON_STROKE_DP * ui.context.resources.displayMetrics.density,
+            ui.context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE,
         )
 
     /** The dial in row [index]: a corner's, or a slot's while the corners are split. */

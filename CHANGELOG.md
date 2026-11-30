@@ -4,6 +4,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Fixed
+
+- **Phone: sideways, the Corners page draws a sideways phone**, so the lit edge shows the corner the dial is on.
+
 ## [5.2.4] - 2026-11-29
 
 No wire-protocol change: the protocol stays at version 6, and a 5.2.4 half works with a 5.2.3 half.

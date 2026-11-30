@@ -7,7 +7,7 @@ import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
 
 /**
- * A tiny phone outline with the short stretch of edge where one dial sits drawn in the accent, so the Corners page
+ * A tiny phone outline, drawn as the screen is turned now, with the short stretch of edge where one dial sits drawn in the accent, so the Corners page
  * shows where each row's dial is. [slot] is one of the eight places a dial can sit, clockwise from the left edge of
  * the top left corner ([me.akshitbansal.edgepad.surface.CornerSlots]); a plain corner's dial sits in the slot it
  * inherits, so the four plain corners are four of the eight.
@@ -20,6 +20,7 @@ class CornerMarker(
     accent: Int,
     private val slot: Int,
     stroke: Float,
+    private val landscape: Boolean = false,
 ) : Drawable() {
     private val outlinePaint = strokePaint(outline, stroke)
     private val accentPaint = strokePaint(accent, stroke)
@@ -27,13 +28,16 @@ class CornerMarker(
 
     override fun draw(canvas: Canvas) {
         val b = bounds
-        val height = b.height() - 2f * half
-        val width = height * WIDTH_RATIO
+        // The phone as the screen shows it now: a tall outline upright, a wide one sideways, so the stretch lit is on the
+        // corner the dial really is on.
+        val long = minOf(b.width(), b.height()) - 2f * half
+        val height = if (landscape) long * WIDTH_RATIO else long
+        val width = if (landscape) long else long * WIDTH_RATIO
         val left = b.exactCenterX() - width / 2f
-        val top = b.top + half
+        val top = b.exactCenterY() - height / 2f
         val right = left + width
         val bottom = top + height
-        val radius = width * RADIUS_RATIO
+        val radius = minOf(width, height) * RADIUS_RATIO
         canvas.drawRoundRect(left, top, right, bottom, radius, radius, outlinePaint)
         // A side stretch starts a corner's radius in from the corner and runs a part of the straight edge.
         val side = (height - 2f * radius) * RUN_RATIO
