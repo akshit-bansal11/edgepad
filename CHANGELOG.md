@@ -6,6 +6,8 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **GitHub: the @claude workflow runs only for the owner, members and collaborators.** A comment from anyone else no longer starts a job that holds the Claude token.
+- **Docs: CONTRIBUTING lists where releases deliberately differ from the team specs** (hand-written changelog, no staging step, one maintainer).
 - **Laptop: the now-playing title drops a file extension.** A video playing in VLC showed "…mkv" at the end of its title; ".mkv", ".mp4", ".mp3" and the other common media extensions are cut, on Windows, Linux and macOS alike.
 - **Phone: the floating-dials note sits under the Floating dials switch.** It stood under Hide dials and media, which it does not describe.
 - **Website: HTTPS is pinned.** The site now sends a Strict-Transport-Security header (two years, subdomains included), so browsers stop trying plain HTTP after the first visit.

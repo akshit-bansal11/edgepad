@@ -86,3 +86,11 @@ If the first run goes red on the restore before `lockfiles` finishes, that is ex
 ## Releases
 
 The maintainer builds and publishes releases. A pull request does not bump the app version, tag, or build a release; a merged change ships in the next one.
+
+## Deliberate deviations from the team specs
+
+Where Edgepad does something other than the spec files in the project, it is on purpose:
+
+- **The changelog is written by hand** (CD-11 asks for one generated from commits). Each release pull request carries a dated section that says what changed for someone using Edgepad, which commit messages do not.
+- **No staging or promotion step** (CD-04, CD-05). A signed installer has no environment to promote through; the `release` environment's approval is the gate.
+- **The release approver is also the author** (CD-02). There is one maintainer, so no second reviewer exists. The `release` environment still requires that maintainer to approve before the signing and update keys can be read.
