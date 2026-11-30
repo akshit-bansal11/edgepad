@@ -246,7 +246,9 @@ class TrackpadRecognizer(
         when (maxFingers) {
             // Selecting before the hold: a move is a stray touch, and the laptop's pointer stays where it is.
             1 -> if (moved && (!selecting || dragging)) pointer(dx, dy)
+
             2 -> if (!shaping) twoFingers(xs, ys, dx, dy, fromStartX, fromStartY)
+
             else -> swipe(cx, cy, fromStartX, fromStartY)
         }
     }
