@@ -64,9 +64,10 @@ object SurfaceSettingsScreen {
                 val feel = ui.string(R.string.feel_summary, settings.sensitivity, settings.dialLength.roundToInt())
                 add(ui.link(ui.string(R.string.dial_feel_title), feel, rows.dialFeel))
                 hairline()
-                add(DialFeelScreen.floatingToggle(ui, settings, routes.laptopConnected, routes.onFloatingChanged))
-                hairline()
                 add(ui.toggle(ui.string(R.string.controls_hide_dials), routes.dialsHidden) { routes.onHideDials(it) })
+                hairline()
+                // Last in the card, so the note under it reads as this row's.
+                add(DialFeelScreen.floatingToggle(ui, settings, routes.laptopConnected, routes.onFloatingChanged))
             }
             footnote(ui.string(R.string.floating_caption))
 

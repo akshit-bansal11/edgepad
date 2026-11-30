@@ -1,6 +1,6 @@
 import Foundation
 
-/// The track title as the phone shows it: brackets, "feat." tails and a repeated artist are cut. Pure, and called once
+/// The track title as the phone shows it: brackets, a file extension, "feat." tails and a repeated artist are cut. Pure, and called once
 /// per track change. The twin of the shared core's `TitleCleaner`; both read protocol/titles.txt, so they cannot drift.
 public enum TitleCleaner {
     private static let separators = CharacterSet(charactersIn: " -\u{2013}\u{2014}|:")
@@ -10,6 +10,7 @@ public enum TitleCleaner {
     private static let joiner = regex(#"(?<![\p{L}\p{N}])(?:with|and|x)(?![\p{L}\p{N}])|[&,]"#)
     private static let nameSplit = regex(#"\s*[,&]\s*|(?<![\p{L}\p{N}])(?:and|x|with)(?![\p{L}\p{N}])"#)
     private static let whitespace = regex(#"\s+"#)
+    private static let fileExtension = regex(#"\.(?:mkv|mp4|m4v|avi|mov|wmv|flv|webm|mp3|m4a|flac|wav|ogg|opus|aac)\s*$"#)
 
     private static func regex(_ pattern: String) -> NSRegularExpression {
         // A literal pattern above, so this cannot fail at run time.
@@ -29,6 +30,8 @@ public enum TitleCleaner {
     /// "A, B". An empty result returns the original title.
     public static func clean(title: String, artist: String) -> String {
         var text = stripBrackets(title)
+        text = fileExtension.stringByReplacingMatches(
+            in: text, range: NSRange(location: 0, length: text.utf16.count), withTemplate: "")
 
         if let feat = featured.firstMatch(in: text, range: NSRange(location: 0, length: text.utf16.count)) {
             text = (text as NSString).substring(to: feat.range.location)

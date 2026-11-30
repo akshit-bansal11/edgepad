@@ -6,6 +6,8 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **Laptop: the now-playing title drops a file extension.** A video playing in VLC showed "…mkv" at the end of its title; ".mkv", ".mp4", ".mp3" and the other common media extensions are cut, on Windows, Linux and macOS alike.
+- **Phone: the floating-dials note sits under the Floating dials switch.** It stood under Hide dials and media, which it does not describe.
 - **Website: HTTPS is pinned.** The site now sends a Strict-Transport-Security header (two years, subdomains included), so browsers stop trying plain HTTP after the first visit.
 - **Phone: the Language list has a Cancel button.** It could only be left by picking a language or going back.
 - **Phone: typed text no longer reaches the system log.** A frame the codec refused was logged whole, which printed what you typed. It now logs the frame's type only, and text and key frames hide their content.

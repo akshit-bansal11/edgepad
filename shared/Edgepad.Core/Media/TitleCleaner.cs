@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace Edgepad.Media;
 
 /// <summary>
-/// The track title as the phone shows it: brackets, "feat." tails and a repeated artist are cut. Pure, and called
+/// The track title as the phone shows it: brackets, a file extension, "feat." tails and a repeated artist are cut. Pure, and called
 /// once per track change. The Swift port reads the same fixture, protocol/titles.txt, so the two cannot drift.
 /// </summary>
 internal static partial class TitleCleaner
@@ -22,7 +22,7 @@ internal static partial class TitleCleaner
     /// </summary>
     public static string Clean(string title, string artist)
     {
-        var text = StripBrackets(title);
+        var text = FileExtension().Replace(StripBrackets(title), string.Empty);
 
         var feat = Featured().Match(text);
         if (feat.Success)
@@ -146,6 +146,9 @@ internal static partial class TitleCleaner
 
         return clean;
     }
+
+    [GeneratedRegex(@"\.(?:mkv|mp4|m4v|avi|mov|wmv|flv|webm|mp3|m4a|flac|wav|ogg|opus|aac)\s*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex FileExtension();
 
     [GeneratedRegex(@"(?<![\p{L}\p{N}])(?:featuring|feat|ft|prod)(?![\p{L}\p{N}])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex Featured();
