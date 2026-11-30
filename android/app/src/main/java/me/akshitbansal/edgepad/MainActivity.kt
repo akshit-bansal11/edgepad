@@ -419,6 +419,9 @@ class MainActivity :
     /** Set to Settings while a page reached from its rows is open, so back returns there; null otherwise. */
     private var childFrom: Screen? = null
 
+    /** True while the Devices list was opened from Settings' Laptops row, so back returns there instead of leaving the app. */
+    private var devicesFromSettings = false
+
     /** The floating transfer card; rebuilt from [Transfers.progress] on every start, never retained. */
     private var xferCard: XferCard? = null
 
@@ -1275,6 +1278,8 @@ class MainActivity :
         // change, because setting it starts a lost laptop's retry over.
         if (manager.reconnect != settings.reconnect) manager.reconnect = settings.reconnect
         val previous = screen
+        // Any way onto a screen other than Devices, or onto Devices from somewhere that is not Settings' Laptops row, ends the trip.
+        if (next != Screen.PAIRING) devicesFromSettings = false
         // A page opened from Settings goes back there; clearing it at the pages that start a trip of their own.
         if (next in tripStarts) childFrom = null
         screen = next
@@ -1383,7 +1388,10 @@ class MainActivity :
                             updateSummaryView = view
                         },
                         SettingsScreen.Routes(
-                            devices = { goTo(Screen.PAIRING) },
+                            devices = {
+                                devicesFromSettings = true
+                                goTo(Screen.PAIRING)
+                            },
                             guide = { goTo(Screen.GUIDE) },
                             uses = { goTo(Screen.USES) },
                             documentation = { open(getString(R.string.documentation_url)) },
@@ -1930,6 +1938,12 @@ class MainActivity :
 
             Screen.OPENING -> {
                 finishOpening()
+            }
+
+            // Opened from Settings' Laptops row: back goes there. Anywhere else Devices is the home screen and back leaves.
+            Screen.PAIRING -> {
+                if (!devicesFromSettings) return false
+                goTo(Screen.SETTINGS)
             }
 
             Screen.SETTINGS -> {
