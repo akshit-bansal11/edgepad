@@ -1,3 +1,4 @@
+# Reserved, never reuse (removed in 5.2.5, no protocol change): TEXT 35 (was WEATHER), TEXT 38 (was GIT_OPEN), BLOB_KIND 7 (was GIT), FEATURE tokens weather github gitlab gitea bitbucket gitee, DASH_WATCH bits 2 and 4. An older laptop or phone may still send them; a newer one counts and drops them.
 # Action and control ids for Edgepad protocol v1.
 #
 # RUN_ACTION carries an ACTION id; SET_VALUE and STATE carry a CONTROL id; TEXT carries a TEXT kind. The laptop owns what each
@@ -134,8 +135,8 @@ CONTROL 10 NOTIFY
 # Any other value is dropped and counted. The phone offers it only for a laptop that sent FEATURES "foreground".
 CONTROL 11 FOREGROUND_WATCH
 # A bitmask of what the phone draws right now, phone to laptop: bit0 (1) widgets needing system numbers (CPU, RAM, GPU,
-# network), bit1 (2) the System screen, bit2 (4) the weather widget, bit3 (8) an AI widget or the AI screen, bit4 (16) the GitHub
-# screen, bit5 (32) the Network page. Values 0..63; larger is dropped and counted. Forgotten when the session ends. It is the ONLY thing that makes the
+# network), bit1 (2) the System screen, bit2 (4) reserved (was the weather widget), bit3 (8) an AI widget or the AI screen, bit4 (16) reserved (was the GitHub
+# screen), bit5 (32) the Network page. Values 0..63; larger is dropped and counted. Forgotten when the session ends. It is the ONLY thing that makes the
 # laptop sample, read usage files or poll.
 CONTROL 12 DASH_WATCH
 # Developer mode: 1 on, 0 off, phone to laptop. Any other value is dropped and counted. The laptop keeps it across sessions,
@@ -256,8 +257,6 @@ TEXT 33 LIMITS
 # days. Tokens are uncached input plus output; cents are estimates at API list prices; unpriced is 1 when some tokens had no price
 # (cents are a lower bound), else 0. On change; snapshot on DASH_WATCH bit3.
 TEXT 34 SPEND
-# Laptop to phone: "tempTenthsC/wmoCode/city", city Clean(24). Empty means none.
-TEXT 35 WEATHER
 # Laptop to phone: "kind|band|linkMbps|signalPct|localIp|gateway". kind one of wifi, ethernet, cellular, other, none; band one of 2.4, 5, 6, ?;
 # linkMbps and signalPct (0..100) -1 when unknown (Windows never knows the signal); localIp and gateway IPv4 text, empty when none,
 # Clean(15). There is NO field for a network name or a hardware address, and none may be added. Sent while DASH_WATCH has bit5,
@@ -268,13 +267,6 @@ TEXT 36 NET_INFO
 # bytes the test actually moved, download plus upload (0 while it starts); the phone shows it as the data used. Sent when a test starts, when it ends, and again to a phone
 # that starts watching bit5 while a result is held.
 TEXT 37 SPEED_RESULT
-# Phone to laptop: exactly "host/listRevision/index". host is a git PROVIDER id (1 to 16 characters), listRevision the revision in the first line
-# of the BLOB 7 the phone is showing, index the zero-based position among that blob's P, M, R and A lines (H and N lines are not counted). The
-# phone never sends an address. The laptop opens only an https address it fetched itself for that host, that exact revision and that index,
-# on the host's own domain, in the default browser. GitHub's page holds one more address after its list lines (index = the number of P, M, R and A
-# lines): where the read-only GitHub App is installed, a constant of the laptop. A stale revision, an index out of range, a host that is not connected, an address that
-# is not https, or any other shape is dropped and counted.
-TEXT 38 GIT_OPEN
 # Laptop to phone: the power countdown, as one POWER_STATE_TOKEN and the seconds left ("restart/60", "shutdown/45"), or empty for none.
 # Sent on arm, on cancel and on expiry only, never per second: the phone counts down locally. The countdown keeps running if the
 # phone disconnects, and a reconnecting phone is told once with the seconds left.
@@ -332,23 +324,16 @@ FEATURE running RUNNING
 FEATURE notify NOTIFY
 # The laptop can say which app is in front, in TEXT 21, once CONTROL 11 is 1.
 FEATURE foreground FOREGROUND
-# The dashboard features. Each is named only while its Integrations switch on the laptop is on and usable (github: signed in).
+# The dashboard features. Each is named only while its Integrations switch on the laptop is on and usable.
 FEATURE stats STATS
-FEATURE weather WEATHER
 FEATURE claude CLAUDE
 FEATURE codex CODEX
-FEATURE github GITHUB
 # The laptop can send TEXT 36 and run CONTROL 14. Named only while its stats switch is on and it can read the network.
 FEATURE netinfo NETINFO
-# More dashboard features, named like claude and github: the AI tools gemini and opencode, the git hosts gitlab, gitea
-# (Gitea, Forgejo and Codeberg), bitbucket and gitee.
+# More dashboard features, named like claude: the AI tools gemini and opencode.
 FEATURE gemini GEMINI
 FEATURE opencode OPENCODE
-FEATURE gitlab GITLAB
-FEATURE gitea GITEA
-FEATURE bitbucket BITBUCKET
-FEATURE gitee GITEE
-# Developer mode is on. Every AI tool and git host above is named only while it is.
+# Developer mode is on. Every AI tool above is named only while it is.
 FEATURE developer DEVELOPER
 # Power. Each is named only when this laptop can really do it: SLEEP, HIBERNATE, RESTART (with POWER_CANCEL) and SHUT_DOWN.
 FEATURE sleep SLEEP
@@ -405,16 +390,6 @@ BLOB_KIND 5 NOTIFICATION
 # kept, other control characters removed and bidi or zero-width characters shown as <U+XXXX>; body at most 4096 bytes, over it the
 # laptop sends f=0 and an empty text. Sent urgently. Answered with TEXT 31.
 BLOB_KIND 6 PERM_ASK
-# GIT (was GITHUB): laptop to phone, label "git", one git host's page: UTF-8 lines joined by line feeds, fields by tabs, at most 16 KiB (the last
-# lines are dropped until it fits). Line 1 is "H host login name repos followers rev": host a git PROVIDER id, login at most 39 characters, name
-# Clean(40), repos and followers counts, rev the list revision (a number that only goes up, and only when the page changed), all free text
-# cleaned. The older optional "N, empty, count, empty, empty, none" line (an unread count) is no longer sent; a phone still reads one. Then at most 30 lines
-# "P repo private language stars issues pulls" (repo owner/name, private "p" or empty, language Clean(30), the three numbers open counts), recent
-# first, then at most 20 lines each of "M repo number title flags ci state updatedMin" for items that are mine, "R ..." review requested and "A ..."
-# assigned: title Clean(80), flags d for draft and i for an issue (empty for a pull request), ci a CI token, state open, closed or merged,
-# updatedMin UTC minutes since the Unix epoch (0 unknown). No address is ever in the body; TEXT 38 names a line by its index among the P, M, R and
-# A lines. Sent while DASH_WATCH has bit4 and after each refresh that changed the page.
-BLOB_KIND 7 GIT
 
 # The whole vocabulary of TEXT kind 24's reason, as "<token on the wire> <the name both apps call it>". Tokens for the reason
 # PAD_STATUS is. An unknown token reads as UNSUPPORTED.
@@ -424,29 +399,20 @@ UNAVAILABLE_REASON no-tool NO_TOOL
 UNAVAILABLE_REASON no-permission NO_PERMISSION
 
 # The dashboard token classes, "<token on the wire> <the name both apps call it>". AGENT names whose entry it is, SESSION_STATE
-# a session's state, CI a pull request's check result. An unknown token is dropped by the reader.
+# a session's state. An unknown token is dropped by the reader.
 AGENT claude CLAUDE
 AGENT codex CODEX
 AGENT gemini GEMINI
 AGENT opencode OPENCODE
-# The developer providers in display order, "PROVIDER <id> <ai|git> <feature token> <1 if it has limits> <device|token|hook>".
+# The developer providers in display order, "PROVIDER <id> <ai> <feature token> <1 if it has limits> <device|token|hook>".
 # An ai id is an AGENT token, and every feature token is a FEATURE token. Each laptop's DevProviders.All is held to these rows.
 PROVIDER claude ai claude 1 hook
 PROVIDER codex ai codex 1 hook
 PROVIDER gemini ai gemini 0 hook
 PROVIDER opencode ai opencode 0 hook
-PROVIDER github git github 0 device
-PROVIDER gitlab git gitlab 0 device
-PROVIDER gitea git gitea 0 token
-PROVIDER bitbucket git bitbucket 0 token
-PROVIDER gitee git gitee 0 token
 SESSION_STATE busy BUSY
 SESSION_STATE wait WAIT
 SESSION_STATE idle IDLE
-CI ok OK
-CI fail FAIL
-CI pending PENDING
-CI none NONE
 # The two non-minute forms of a LIMITS window: the context window, and the prefix of a name for a limit with no duration.
 LIMIT_WINDOW ctx CONTEXT
 LIMIT_WINDOW ~ NAMED_PREFIX

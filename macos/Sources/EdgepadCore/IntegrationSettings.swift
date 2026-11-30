@@ -2,24 +2,16 @@ import Foundation
 
 /// `integrations.txt`: which dashboard integrations are on and what Edgepad remembers about them, one `key=value` per
 /// line. Everything is off until the owner turns it on: a file that is missing, unreadable, too large or not written by
-/// Edgepad reads as all off, and only the value `1` is "on". No secret is ever stored here (the GitHub token lives in
-/// the Keychain). A change takes effect at once whatever the disk says; the return value says only whether it will
-/// survive a restart. Keys this version does not know are kept when the file is written, so a newer build's settings
-/// are not lost. The twin of the laptop core's IntegrationSettings.
+/// Edgepad reads as all off, and only the value `1` is "on". No secret is ever stored here. A change takes effect at
+/// once whatever the disk says; the return value says only whether it will survive a restart. Keys this version does
+/// not know are kept when the file is written, so a newer build's settings are not lost. The twin of the laptop core's
+/// IntegrationSettings.
 public final class IntegrationSettings {
     public static let fileName = "integrations.txt"
-    public static let maxCityLength = 60
 
     public static let stats = "stats"
-    public static let weather = "weather"
     public static let claude = "claude"
     public static let codex = "codex"
-    public static let gitHub = "github"
-    public static let city = "city"
-    public static let lat = "lat"
-    public static let lon = "lon"
-    public static let place = "place"
-    public static let gitHubLogin = "githubLogin"
     public static let codexTrusted = "codexTrusted"
     public static let developer = "developer"
 
@@ -57,7 +49,7 @@ public final class IntegrationSettings {
         return values[key] == "1"
     }
 
-    /// The keys that need developer mode: every AI tool and git host of `DevProviders`.
+    /// The keys that need developer mode: every AI tool of `DevProviders`.
     public static let developerKeys: Set<String> = Set(DevProviders.all.map(\.id))
 
     /// Whether `key` is on and in force: every developer key (`developerKeys`) also needs developer mode; every other
@@ -78,13 +70,13 @@ public final class IntegrationSettings {
         set(key, on ? "1" : "0")
     }
 
-    /// Stores `value` with control characters turned to spaces, trimmed and cut (the city to 60 code points, anything
-    /// else to 300). An empty value removes the key. A key that is not letters, digits, dot, dash or underscore is
+    /// Stores `value` with control characters turned to spaces, trimmed and cut to 300 code points. An empty value
+    /// removes the key. A key that is not letters, digits, dot, dash or underscore is
     /// refused.
     @discardableResult
     public func set(_ key: String, _ value: String) -> Bool {
         guard Self.validKey(key) else { return false }
-        let clean = Self.cut(Self.flatten(value), key == Self.city ? Self.maxCityLength : Self.maxValueLength)
+        let clean = Self.cut(Self.flatten(value), Self.maxValueLength)
         gate.lock()
         defer { gate.unlock() }
         if clean.isEmpty {

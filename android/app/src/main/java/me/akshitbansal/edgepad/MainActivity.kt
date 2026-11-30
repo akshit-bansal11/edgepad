@@ -51,7 +51,6 @@ import me.akshitbansal.edgepad.link.DashMask
 import me.akshitbansal.edgepad.link.Discovery
 import me.akshitbansal.edgepad.link.ForegroundWatchPolicy
 import me.akshitbansal.edgepad.link.Found
-import me.akshitbansal.edgepad.link.GitHost
 import me.akshitbansal.edgepad.link.HostPort
 import me.akshitbansal.edgepad.link.HubPages
 import me.akshitbansal.edgepad.link.KeptEvents
@@ -141,7 +140,6 @@ import me.akshitbansal.edgepad.screens.GamepadLayoutScreen
 import me.akshitbansal.edgepad.screens.GamepadScreen
 import me.akshitbansal.edgepad.screens.GamepadSettingsScreen
 import me.akshitbansal.edgepad.screens.GestureScreen
-import me.akshitbansal.edgepad.screens.GitScreen
 import me.akshitbansal.edgepad.screens.GuideScreen
 import me.akshitbansal.edgepad.screens.KeyboardScreen
 import me.akshitbansal.edgepad.screens.KeyboardSettingsScreen
@@ -362,7 +360,6 @@ class MainActivity :
     private var systemScreen: SystemScreen? = null
     private var networkScreen: NetworkScreen? = null
     private var aiScreen: AiScreen? = null
-    private var gitScreen: GitScreen? = null
 
     /** Redraws the Power page; set while that page shows. */
     private var powerRedraw: (() -> Unit)? = null
@@ -370,7 +367,7 @@ class MainActivity :
     /** The surface's Hide dials switch, kept here because the surface is rebuilt and the switch is on Dials. */
     private var dialsHidden = false
 
-    /** The page of the System or Developer hub that shows. The laptop watches only that page's data. */
+    /** The page of the System hub that shows. The laptop watches only that page's data. */
     private var statsPage = 0
 
     /** Whether Stats looks at this phone, which needs nothing from the laptop. */
@@ -627,7 +624,6 @@ class MainActivity :
         }
         // A laptop's media icon arrived: the surface redraws its Now playing. Cleared in onDestroy with the events.
         apps.onMediaIcon = { laptop -> if (laptop === selected) surface?.stateChanged() }
-        apps.onGit = { laptop -> if (laptop === selected) gitScreen?.refresh() }
         apps.onPermAsk = { laptop -> if (laptop === selected) syncPerm() }
         // As above, over the retained pieces alone: what another app shares goes to the selected, connected laptop.
         val shares = clipboard.links
@@ -906,7 +902,6 @@ class MainActivity :
         handler.removeCallbacksAndMessages(null)
         apps.events = null
         apps.onMediaIcon = null
-        apps.onGit = null
         apps.onPermAsk = null
         permSheet.dismiss()
         floating?.hide()
@@ -981,7 +976,7 @@ class MainActivity :
 
     /**
      * Tells the laptop what the phone draws, as [DashMask] works it out, and only when that changed: the widgets that
-     * are on while the surface shows, and the System, AI or GitHub screen. 0 while the app is away or the link is down.
+     * are on while the surface shows, and the System, Network or AI screen. 0 while the app is away or the link is down.
      */
     private fun syncDashWatch() {
         val dash =
@@ -991,7 +986,7 @@ class MainActivity :
                 }
 
                 Screen.DEVELOPER -> {
-                    HubPages.developer(statsPage)
+                    DashMask.Screen.AI
                 }
 
                 else -> {
@@ -1003,7 +998,6 @@ class MainActivity :
                 active = connected && started && state.features.any { it in DASH_FEATURES },
                 onSurface = screen == Screen.SURFACE,
                 statsWidget = settings.widgetOn(SurfaceWidget.SYSTEM) || settings.widgetOn(SurfaceWidget.NETWORK),
-                weatherWidget = settings.widgetOn(SurfaceWidget.WEATHER),
                 aiWidget = settings.widgetOn(SurfaceWidget.AI) && developerOn(),
                 screen = dash,
             )
@@ -1081,7 +1075,6 @@ class MainActivity :
             systemScreen?.refresh()
             networkScreen?.refresh()
             aiScreen?.refresh()
-            gitScreen?.refresh()
             return
         }
         when (kind) {
@@ -1311,7 +1304,6 @@ class MainActivity :
         systemScreen = null
         networkScreen = null
         aiScreen = null
-        gitScreen = null
         powerRedraw = null
         controls = null
         handler.removeCallbacks(ticker)
@@ -1736,11 +1728,8 @@ class MainActivity :
                             { state },
                             laptopName = ::hubLaptopName,
                             devices = hubDevices,
-                            onPage = ::hubPage,
-                            onGitOpen = { text -> manager.send(TextKind.GIT_OPEN.frame(text)) },
                         ) { navigateBack() }
                     aiScreen = hub.ai
-                    gitScreen = hub.git
                     hub.view
                 }
 
@@ -3679,9 +3668,7 @@ class MainActivity :
             )
 
         /** What a laptop names when it can answer DASH_WATCH: one of these, or the phone never sends it. */
-        val DASH_FEATURES =
-            setOf(Feature.STATS, Feature.NETINFO, Feature.WEATHER, Feature.CLAUDE, Feature.CODEX) +
-                GitHost.entries.map { it.feature }
+        val DASH_FEATURES = setOf(Feature.STATS, Feature.NETINFO, Feature.CLAUDE, Feature.CODEX)
 
         const val REQUEST_BLUETOOTH = 1
         const val REQUEST_IMAGE = 2

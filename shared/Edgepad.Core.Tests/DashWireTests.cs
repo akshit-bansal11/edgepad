@@ -110,7 +110,6 @@ public sealed class DashWireTests
             DashWire.EncodeSessions([.. Enumerable.Repeat(new SessionEntry("codex", "wait", wide, 100), 20)]),
             DashWire.EncodeLimits([.. Enumerable.Repeat(new LimitEntry("codex", "~" + wide, 100, long.MaxValue, long.MaxValue), 20)]),
             DashWire.EncodeSpend([.. Enumerable.Repeat(new SpendEntry("codex", long.MaxValue, long.MaxValue, long.MaxValue, long.MaxValue, long.MaxValue, long.MaxValue, long.MaxValue), 5)]),
-            DashWire.EncodeWeather(new WeatherInfo(int.MaxValue, int.MaxValue, wide)),
         };
 
         foreach (var payload in payloads)
@@ -120,36 +119,10 @@ public sealed class DashWireTests
     }
 
     [Fact]
-    public void TheGitHubBlobKeepsWholeLinesWithinEightKiB()
-    {
-        var repo = new string('r', 100) + "/" + new string('r', 100);
-        var title = string.Concat(Enumerable.Repeat("😀", 80));
-        var lines = new List<GitHubLine>();
-        for (var i = 0; i < 12; i++)
-        {
-            lines.Add(new GitHubLine("R", repo, 12, title, false, "ok"));
-        }
-
-        for (var i = 0; i < 12; i++)
-        {
-            lines.Add(new GitHubLine("M", repo, 12, title, false, "ok"));
-        }
-
-        var blob = GitHubBlob.Encode(lines);
-
-        var rows = blob.Split('\n');
-        Assert.InRange(Encoding.UTF8.GetByteCount(blob), 1, GitHubBlob.MaxBytes);
-        Assert.Equal(15, rows.Length);
-        Assert.All(rows, row => Assert.Equal(531, Encoding.UTF8.GetByteCount(row)));
-        Assert.Equal(10, rows.Count(row => row.StartsWith("R\t", StringComparison.Ordinal)));
-    }
-
-    [Fact]
     public void TheSeparatorsAreTheRealCharacters()
     {
         Assert.Equal("claude\nBash\nx", PermAskBody.Encode("claude", "Bash", "x", out var complete));
         Assert.True(complete);
-        Assert.Equal("R\ta/b\t1\tt\t\tok", GitHubBlob.Encode([new GitHubLine("R", "a/b", 1, "t", false, "ok")]));
     }
 
     private static string? Run(string codec, string args)
@@ -215,23 +188,6 @@ public sealed class DashWireTests
                 return DashWire.EncodeSpend([.. Entries(args).Select(e => Fields(e, 9)).Select(f => new SpendEntry(Field(f[0]), Long(f[1]), Long(f[2]), Long(f[3]), Long(f[4]), Long(f[5]), Long(f[6]), Long(f[7]), Field(f[8]) == "1"))]);
             case "SPENDPARSE":
                 return DashWire.EncodeSpend([.. DashWire.ParseSpend(Field(args))]);
-            case "WEATHER":
-                {
-                    if (args == "none")
-                    {
-                        return DashWire.EncodeWeather(null);
-                    }
-
-                    var f = Fields(args, 3);
-                    return DashWire.EncodeWeather(new WeatherInfo(Int(f[0]), Int(f[1]), Field(f[2])));
-                }
-
-            case "WEATHERPARSE":
-                return DashWire.TryParseWeather(Field(args), out var weather) ? DashWire.EncodeWeather(weather) : null;
-            case "GITHUB":
-                return GitHubBlob.Encode([.. Entries(args).Select(e => Fields(e, 6)).Select(f => new GitHubLine(Field(f[0]), Field(f[1]), Long(f[2]), Field(f[3]), Field(f[4]) == "d", Field(f[5])))]);
-            case "GITHUBPARSE":
-                return GitHubBlob.Encode([.. GitHubBlob.Parse(Field(args))]);
             default:
                 throw new InvalidOperationException($"unknown codec {codec} in protocol/dashboard-vectors.txt");
         }
@@ -267,15 +223,6 @@ public sealed class DashWireTests
             case "SPEND":
                 Assert.Equal(wire, DashWire.EncodeSpend([.. DashWire.ParseSpend(wire)]));
                 Assert.InRange(Encoding.UTF8.GetByteCount(wire), 0, 255);
-                break;
-            case "WEATHER" when wire.Length > 0:
-                Assert.True(DashWire.TryParseWeather(wire, out var weather));
-                Assert.Equal(wire, DashWire.EncodeWeather(weather));
-                Assert.InRange(Encoding.UTF8.GetByteCount(wire), 1, 255);
-                break;
-            case "GITHUB":
-                Assert.Equal(wire, GitHubBlob.Encode([.. GitHubBlob.Parse(wire)]));
-                Assert.InRange(Encoding.UTF8.GetByteCount(wire), 0, GitHubBlob.MaxBytes);
                 break;
             case "PERMASK" when wire.StartsWith("1 ", StringComparison.Ordinal):
                 Assert.True(PermAskBody.TryParse(wire[2..], out _));

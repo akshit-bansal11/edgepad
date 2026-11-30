@@ -10,7 +10,6 @@ namespace Edgepad.Tests;
 public sealed class DevelopersWindowTests : IDisposable
 {
     private static readonly string[] AiIds = ["claude", "codex", "gemini", "opencode"];
-    private static readonly string[] GitIds = ["github", "gitlab", "gitea", "bitbucket", "gitee"];
 
     private readonly DirectoryInfo dir = Directory.CreateTempSubdirectory("edgepad-dev-window-");
 
@@ -30,31 +29,11 @@ public sealed class DevelopersWindowTests : IDisposable
     private static IntegrationHost Host(IntegrationSettings settings, DashboardParts parts) =>
         new(_ => { }, new BlobSender(_ => { }, LinkKind.Bluetooth, () => 0, CancellationToken.None, () => long.MaxValue, _ => true), settings, parts);
 
-    private sealed class MemorySecrets : ISecretStore
-    {
-        private readonly Dictionary<string, string> values = [];
-
-        public string? Get(string name) => values.GetValueOrDefault(name);
-
-        public bool Set(string name, string value)
-        {
-            values[name] = value;
-            return true;
-        }
-
-        public void Delete(string name) => values.Remove(name);
-    }
-
     [Theory]
     [InlineData("claude")]
     [InlineData("codex")]
     [InlineData("gemini")]
     [InlineData("opencode")]
-    [InlineData("github")]
-    [InlineData("gitlab")]
-    [InlineData("gitea")]
-    [InlineData("bitbucket")]
-    [InlineData("gitee")]
     public void EveryDeveloperKeyNeedsDeveloperMode(string key)
     {
         var settings = Settings(key);
@@ -78,47 +57,10 @@ public sealed class DevelopersWindowTests : IDisposable
     }
 
     [Fact]
-    public void ASavedTokenHostNamesItselfOnlyWhileItsSwitchAndDeveloperModeAreOn()
-    {
-        var settings = Settings("gitea");
-        var secrets = new MemorySecrets();
-        Assert.True(secrets.Set(GitTokens.TokenName("gitea"), "abcdefgh12345678"));
-        var parts = new DashboardParts { GitHosts = [new GiteaHost(secrets, settings)] };
-        using var host = Host(settings, parts);
-        Assert.DoesNotContain(Feature.Gitea, host.Features());
-
-        Assert.True(settings.SetFlag(IntegrationSettings.Developer, true));
-        Assert.Contains(Feature.Gitea, host.Features());
-
-        Assert.True(settings.SetFlag(IntegrationSettings.Developer, false));
-        Assert.DoesNotContain(Feature.Gitea, host.Features());
-    }
+    public void EveryProviderHasSetupSteps() =>
+        Assert.All(DevProviders.All, provider => Assert.True(DevelopersWindow.StepsFor(provider.Id).Length > 0));
 
     [Fact]
-    public void EveryFailedSaveHasASentenceAndOnlySavedHasNone()
-    {
-        foreach (var status in Enum.GetValues<GitSaveStatus>())
-        {
-            var message = DevelopersWindow.SaveMessage(status);
-            if (status == GitSaveStatus.Saved)
-            {
-                Assert.Null(message);
-            }
-            else
-            {
-                Assert.False(string.IsNullOrWhiteSpace(message), status.ToString());
-            }
-        }
-    }
-
-    [Fact]
-    public void EveryProviderHasSetupStepsExceptGitLabUntilItsSignInShips() =>
-        Assert.All(DevProviders.All, provider => Assert.Equal(provider.Id != "gitlab", DevelopersWindow.StepsFor(provider.Id).Length > 0));
-
-    [Fact]
-    public void TheRegistryListsFourAiToolsAndFiveGitHosts()
-    {
+    public void TheRegistryListsFourAiTools() =>
         Assert.Equal(AiIds, DevProviders.Of(DevKind.Ai).Select(p => p.Id));
-        Assert.Equal(GitIds, DevProviders.Of(DevKind.Git).Select(p => p.Id));
-    }
 }

@@ -127,7 +127,7 @@ final class SessionHost {
     /// Told whenever the owner holds phones off or forgets them, so whatever is still pairing ends with it.
     var onHold: (() -> Void)?
 
-    /// The integrations (stats, weather, Claude Code, Codex, GitHub); each live phone gets its own side of them. Nil
+    /// The integrations (stats, Claude Code, Codex, Gemini CLI, OpenCode); each live phone gets its own side of them. Nil
     /// leaves sessions exactly as they were before the dashboard.
     var dashboard: MacDashboard?
 

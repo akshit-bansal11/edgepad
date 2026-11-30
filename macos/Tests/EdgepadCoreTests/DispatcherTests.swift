@@ -30,6 +30,16 @@ final class DispatcherTests: XCTestCase {
         XCTAssertEqual(input.calls, [])
     }
 
+    // TEXT 35 (was WEATHER) and 38 (was GIT_OPEN) are reserved: an older phone may still send them, and both are
+    // dropped and counted, never typed.
+    func testTheReservedTextKindsAreDroppedAndCounted() {
+        dispatcher.handle(.text(kind: 38, value: "github/1/0"))
+        dispatcher.handle(.text(kind: 35, value: "x"))
+
+        XCTAssertEqual(dispatcher.dropped, 2)
+        XCTAssertEqual(input.calls, [])
+    }
+
     func testBlobFramesAndSetClipboardWithNoClipboardSetAreDroppedAndCounted() {
         dispatcher.handle(.setValue(control: ControlId.clipboard.rawValue, value: 1))
         dispatcher.handle(.blobBegin(kind: BlobKind.clipText.rawValue, size: 1, label: ""))

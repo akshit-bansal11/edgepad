@@ -32,9 +32,8 @@ public sealed class DesignGallery
             ("toast", () => Shoot(folder)),
             ("laser", () => SaveLaser(folder, "laser-medium", 15)),
             ("tray", () => SaveTray(folder)),
-            ("dev-window", () => SaveDevWindow(folder, "dev-window", codeOpen: false, Palette.Light)),
-            ("dev-window-dark", () => SaveDevWindow(folder, "dev-window-dark", codeOpen: false, Palette.Dark)),
-            ("dev-window-code", () => SaveDevWindow(folder, "dev-window-code", codeOpen: true, Palette.Light)),
+            ("dev-window", () => SaveDevWindow(folder, "dev-window", Palette.Light)),
+            ("dev-window-dark", () => SaveDevWindow(folder, "dev-window-dark", Palette.Dark)),
         };
         foreach (var (name, draw) in cases)
         {
@@ -93,67 +92,33 @@ public sealed class DesignGallery
         Save(folder, "toast-finished", toast, finished);
     }
 
-    // The For developers window with stub actions: Claude Code, OpenCode and GitHub connected, the rest not. With
-    // codeOpen, GitHub is signed out and its sign-in panel is open, so both states of the row show. It is sized to all
+    // The For developers window with stub actions: Claude Code and OpenCode connected, the rest not. It is sized to all
     // its content, whatever the runner's screen, then drawn into a bitmap without being shown.
-    private static void SaveDevWindow(string folder, string name, bool codeOpen, Palette palette)
+    private static void SaveDevWindow(string folder, string name, Palette palette)
     {
         using var dir = new TempFolder();
         var settings = new IntegrationSettings(Path.Combine(dir.Path, IntegrationSettings.FileName));
-        var secrets = new MemorySecrets();
         _ = settings.SetFlag(IntegrationSettings.Developer, true);
         _ = settings.SetFlag(IntegrationSettings.Claude, true);
         _ = settings.SetFlag("opencode", true);
-        if (!codeOpen)
-        {
-            _ = settings.SetFlag(IntegrationSettings.GitHub, true);
-            _ = settings.Set(IntegrationSettings.GitHubLogin, "akshit-bansal11");
-            _ = secrets.Set(GitHubApp.TokenName, "ghu_abcdefghijklmnop123456");
-            _ = secrets.Set(GitHubApp.ClientName, GitHubApp.ClientId);
-        }
 
         var heard = new DateTimeOffset(DateTime.Today.AddHours(9).AddMinutes(56)).ToUnixTimeSeconds() / 60;
         var actions = new IntegrationActions(
             settings,
-            new GitHubSignIn(secrets),
             id => new AgentStatus(settings.Flag(id) ? AgentState.Connected : AgentState.NotConnected),
             _ => Task.FromResult(new AgentStatus(AgentState.Connected)),
             _ => Task.FromResult(new AgentStatus(AgentState.NotConnected)),
             () => { },
             _ => heard,
-            _ => Task.FromResult<string?>("akshit-bansal11"),
-            _ => { },
-            (_, _) => { },
             _ => { },
             _ => { },
-            _ => false,
-            (_, _, _, _, _) => Task.FromResult(new GitSaveResult(GitSaveStatus.Saved, "akshit")),
             _ => { });
         using var window = new DevelopersWindow(actions, palette);
         window.ShowInFull();
-        if (codeOpen)
-        {
-            window.PreviewCode("WDJB-MJHT");
-        }
-
         using var bitmap = window.Render();
         bitmap.Save(System.IO.Path.Combine(folder, name + ".png"), ImageFormat.Png);
     }
 
-    private sealed class MemorySecrets : ISecretStore
-    {
-        private readonly Dictionary<string, string> values = [];
-
-        public string? Get(string name) => values.GetValueOrDefault(name);
-
-        public bool Set(string name, string value)
-        {
-            values[name] = value;
-            return true;
-        }
-
-        public void Delete(string name) => values.Remove(name);
-    }
 
     private sealed class TempFolder : IDisposable
     {
@@ -183,7 +148,7 @@ public sealed class DesignGallery
         connectionsMenu.Items.Add(new MenuRow(Strings.Menu_Network, Icons.Wifi) { Switch = true, Checked = true });
         connectionsMenu.Items.Add(new MenuRow(Strings.Menu_Security, Icons.Smartphone) { Hint = "PIN" });
         var integrationsGroup = new MenuRow(Strings.Menu_Group_Integrations, Icons.Sliders) { DropDown = integrationsMenu };
-        integrationsMenu.Items.Add(new MenuRow(Strings.Menu_StatsWeather, Icons.Sliders));
+        integrationsMenu.Items.Add(new MenuRow(Strings.Menu_Stats, Icons.Sliders));
         integrationsMenu.Items.Add(new MenuRow(Strings.Menu_DeveloperMode, Icons.Sliders) { Switch = true, Checked = true });
         integrationsMenu.Items.Add(new MenuRow(Strings.Menu_ForDevelopers, Icons.Sliders));
         var settingsRow = new MenuRow(Strings.Menu_Settings, Icons.Sliders) { DropDown = settingsMenu };

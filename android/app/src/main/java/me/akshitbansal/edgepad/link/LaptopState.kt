@@ -157,20 +157,12 @@ class LaptopState(
     var spend: List<SpendEntry> = emptyList()
         private set
 
-    /** TEXT 35: null when the laptop has no weather. */
-    var weather: WeatherInfo? = null
-        private set
-
     /** TEXT 36: null until the laptop sends one. */
     var netInfo: NetInfo? = null
         private set
 
     /** TEXT 37: the last speed test, null until the laptop sends one. */
     var speed: SpeedResult? = null
-        private set
-
-    /** BLOB 7: the last page of each git host, by provider id; set by the blob reader through [setGit]. */
-    var git: Map<String, GitData> = emptyMap()
         private set
 
     /** BLOB 6: approvals waiting for an answer, oldest first, at most [MAX_ASKS]. */
@@ -197,11 +189,6 @@ class LaptopState(
         }
     }
 
-    /** Keeps [page] as its host's page, replacing the one before. */
-    fun setGit(page: GitData) {
-        git = git + (page.host to page)
-    }
-
     private fun forgetDashboard() {
         stats.clear()
         statsInfo = null
@@ -209,10 +196,8 @@ class LaptopState(
         sessions = emptyList()
         limits = emptyList()
         spend = emptyList()
-        weather = null
         netInfo = null
         speed = null
-        git = emptyMap()
         permAsks = emptyList()
     }
 
@@ -379,7 +364,6 @@ class LaptopState(
                     TextKind.SESSIONS -> sessions = DashWire.sessions(frame.text)
                     TextKind.LIMITS -> limits = DashWire.limits(frame.text)
                     TextKind.SPEND -> spend = DashWire.spend(frame.text)
-                    TextKind.WEATHER -> weather = DashWire.weather(frame.text)
                     TextKind.NET_INFO -> netInfo = DashWire.netInfo(frame.text)
                     TextKind.SPEED_RESULT -> speed = DashWire.speedResult(frame.text) ?: return false
                     TextKind.PERM_GONE -> permGone(frame.text)

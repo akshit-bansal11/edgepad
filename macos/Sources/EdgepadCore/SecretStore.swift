@@ -1,8 +1,9 @@
 import Foundation
 
-/// The operating system's store for a secret such as the GitHub token: the Keychain on a Mac (`KeychainSecretStore` in
-/// the app). Nothing here throws into its caller: a failure reads as "no secret" or "not saved". The twin of the laptop
-/// core's ISecretStore.
+/// The operating system's store for a secret, such as a sign-in token an older version stored (kept so the first start
+/// of 5.2.5 can delete them, see `LegacyCleanup`): the Keychain on a Mac (`KeychainSecretStore` in the app). Nothing
+/// here throws into its caller: a failure reads as "no secret" or "not saved". The twin of the laptop core's
+/// ISecretStore.
 public protocol SecretStore: AnyObject {
     /// The secret saved under `name`; nil when there is none or it cannot be read.
     func get(_ name: String) -> String?

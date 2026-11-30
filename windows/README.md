@@ -14,7 +14,7 @@ The Windows tray app: C# on .NET 10, WinForms for the tray and its windows, WinR
 | `Macros/` | Launching macros, their icons, the Start menu app list and the macro editor. |
 | `Annotation/` | The drawing overlay and the signature export. |
 | `Clipboard/`, `Transfer/` | Clipboard sync, and file transfers including Explorer's Send to. |
-| `Dashboard/` | System stats (PDH, NVML), the agent hook listener and the saved Git sign-ins. |
+| `Dashboard/` | System stats (PDH, NVML) and the agent hook listener. |
 | `Trust/`, `Ui/` | The Security window, and every other window, prompt and toast. |
 | `Updates/`, `Startup/`, `Notifications/` | The updater and its setting, run at login and the single instance, and the notification access probe. |
 

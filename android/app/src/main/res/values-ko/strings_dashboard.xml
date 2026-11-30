@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <!-- Dashboard screens (Controls, Widgets, System, Weather, AI, GitHub, approvals). Counts go through %1$d, except the Git page (plurals). -->
+  <!-- Dashboard screens (Controls, Widgets, System, AI, approvals). Counts go through %1$d. -->
   <string name="controls_dash_off">노트북의 Edgepad 메뉴에서 켜 주세요.</string>
   <string name="widgets_title">위젯</string>
   <string name="developer_mode_title">개발자 모드</string>
@@ -8,7 +8,6 @@
   <string name="widgets_layout_title">위젯 배치</string>
   <string name="widgets_layout_hint">위젯을 드래그해 옮기세요. 길게 눌러 크기를 바꾸세요.</string>
   <string name="widget_clock">시계</string>
-  <string name="widget_weather">날씨</string>
   <string name="widget_system">시스템</string>
   <string name="widget_network">네트워크</string>
   <string name="widget_ai">AI 사용량</string>
@@ -23,15 +22,6 @@
   <string name="sys_free">%1$s 사용 가능</string>
   <string name="sys_off">노트북의 Edgepad 메뉴에서 시스템 통계를 켜 주세요.</string>
   <!-- Not translated: a dash in every locale. -->
-  <string name="wx_clear">맑음</string>
-  <string name="wx_cloudy">흐림</string>
-  <string name="wx_fog">안개</string>
-  <string name="wx_drizzle">이슬비</string>
-  <string name="wx_rain">비</string>
-  <string name="wx_snow">눈</string>
-  <string name="wx_showers">소나기</string>
-  <string name="wx_storm">뇌우</string>
-  <string name="wx_credit">날씨 데이터: Open-Meteo.com</string>
   <string name="ai_win_week">주</string>
   <string name="ai_win_month">월</string>
   <string name="ai_ctx">컨텍스트</string>
@@ -53,41 +43,6 @@
   <string name="dur_hr">%1$d시간</string>
   <string name="dur_day">%1$d일</string>
   <!-- Not translated: product names. -->
-  <!-- Developer, Git page. Product names (GitHub, GitLab, Gitea, Bitbucket, Gitee) are not translated. -->
-  <string name="git_repos_label">저장소</string>
-  <plurals name="git_repos_n">
-    <item quantity="other">저장소 %1$d개</item>
-  </plurals>
-  <plurals name="git_followers_n">
-    <item quantity="other">팔로워 %1$d명</item>
-  </plurals>
-  <plurals name="git_issues_n">
-    <item quantity="other">이슈 %1$d개</item>
-  </plurals>
-  <plurals name="git_prs_n">
-    <item quantity="other">PR %1$d개</item>
-  </plurals>
-  <string name="git_lists_title">풀 리퀘스트와 이슈</string>
-  <string name="git_mine">내 것</string>
-  <string name="git_review">검토</string>
-  <string name="git_assigned">할당됨</string>
-  <string name="git_empty_mine">열려 있는 내 풀 리퀘스트나 이슈가 없습니다.</string>
-  <string name="git_empty_review">검토를 기다리는 항목이 없습니다.</string>
-  <string name="git_empty_assigned">할당된 항목이 없습니다.</string>
-  <string name="git_empty_repos">표시할 저장소가 없습니다.</string>
-  <string name="git_loading">노트북에서 불러오는 중입니다.</string>
-  <string name="git_signin">노트북의 Edgepad 메뉴에서 Git 호스트에 로그인해 주세요.</string>
-  <string name="unavailable_gitlab_expired">GitLab 로그인이 만료되었습니다. 노트북에서 다시 로그인하세요.</string>
-  <string name="git_install_row">비공개 저장소가 보이지 않나요? 계정에 Edgepad Dashboard를 설치하세요</string>
-  <string name="git_opening">노트북에서 여는 중입니다</string>
-  <string name="git_item_meta">#%1$s · %2$s 업데이트</string>
-  <string name="git_ci_ok">검사 통과</string>
-  <string name="git_ci_fail">검사 실패</string>
-  <string name="git_ci_pending">검사 진행 중</string>
-  <string name="git_draft">초안</string>
-  <string name="git_state_open">열림</string>
-  <string name="git_state_closed">닫힘</string>
-  <string name="git_state_merged">병합됨</string>
   <string name="perm_title">%1$s 요청</string>
   <string name="perm_allow">허용</string>
   <string name="perm_deny">거부</string>
@@ -98,7 +53,6 @@
   <!-- System and Developer hubs: the Phone and Network pages. No plurals: nothing here is a count. -->
   <string name="dev_title">개발자</string>
   <string name="dev_ai">AI</string>
-  <string name="dev_git">Git</string>
   <string name="hub_switch_laptop">%1$s, 기기 전환</string>
   <string name="phone_battery">배터리</string>
   <string name="phone_charging">충전 중</string>

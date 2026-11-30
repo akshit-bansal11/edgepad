@@ -9,7 +9,7 @@
   <string name="uses_flow_out">このスマホからノートPCへ</string>
   <string name="uses_flow_in">ノートPCからこのスマホへ</string>
   <string name="uses_flow_local">このスマホにとどまるもの</string>
-  <string name="uses_laptop_ai">AIツールとGit（どのノートPCでも）</string>
+  <string name="uses_laptop_ai">AIツール（どのノートPCでも）</string>
 
   <string name="uses_perm_bluetooth_title">付近のデバイス（Bluetooth）</string>
   <string name="uses_perm_bluetooth_body">AndroidのBluetooth設定で一度ペアリングしたノートPCに、Edgepadが接続できるようにします。他のBluetoothデバイスを検索したり読み取ったりすることはありません。デバイスを初めて開くとき、Androidが確認します。</string>
@@ -50,7 +50,7 @@
     <item>タッチ、キー、入力した文字、ゲームパッドとペンのストローク、音量や明るさなどのボタン。ノートPCが接続されている間だけ。</item>
     <item>コピーしたテキストや画像。クリップボードを共有をオンにしている場合のみ、かつAndroidが許す範囲で、Edgepadが画面に表示されているときだけ。</item>
     <item>あなたが意図して送るファイル、テキスト、画像、またはEdgepadに共有したもの。送信をタップした後に送られます。</item>
-    <item>スマホが表示しているダッシュボードのページ。ページが画面にあるときだけ、ノートPCがCPU、天気、AI、Gitのデータを読み取ります。</item>
+    <item>スマホが表示しているダッシュボードのページ。ページが画面にあるときだけ、ノートPCがCPUやAIのデータを読み取ります。</item>
     <item>入力したPIN、およびAIツールの許可リクエストに対する「承認」または「拒否」。</item>
     <item>通知、開発者モード、キャプチャの保存先、ペンのサイズと色、そして前面のアプリを報告するかどうか。</item>
   </string-array>
@@ -67,7 +67,7 @@
     <item>マクロの名前とアイコン、そしてマクロに追加できるアプリの一覧。そのパスやコマンドは含みません。</item>
     <item>「スマホに保存」を選んだ場合のみのスクリーンショットや録画、およびノートPCから送ったファイル。</item>
     <item>クリップボード共有がオンならコピーしたテキストや画像。両方の通知スイッチがオンなら、ノートPCの通知（アプリ、タイトル、短いテキスト）。ログには残しません。</item>
-    <item>ダッシュボードのページが開いている間: コンピューターの負荷とディスク使用量、天気、AIセッションの名前と状態、AIの使用量と上限、そしてGitのプルリクエストとイシューのタイトル。</item>
+    <item>ダッシュボードのページが開いている間: コンピューターの負荷とディスク使用量、AIセッションの名前と状態、そしてAIの使用量と上限。</item>
     <item>ノートPCの接続の種類、帯域、リンク速度、信号、ローカルアドレスとゲートウェイ、そして速度テストの結果。Wi-Fi名は含みません。</item>
   </string-array>
   <string name="uses_local_key">このスマホ自身の数値</string>
@@ -76,16 +76,12 @@
   <string-array name="uses_net_keys">
     <item>アップデートの確認</item>
     <item>速度テスト</item>
-    <item>天気</item>
-    <item>Gitとサインイン</item>
     <item>開いたリンク</item>
     <item>それ以外は何もなし</item>
   </string-array>
   <string-array name="uses_net_values">
     <item>github.com。このスマホと、ノートPCのアプリから: 最新バージョンを問い合わせる1回のリクエストで、お使いの端末に関する情報は送りません。ダウンロードを選んだアップデートも、github.comから届きます。</item>
     <item>speed.cloudflare.com。ノートPCから、「速度をテスト」をタップしたときだけ。テストデータを送受信し、あなたに関する情報は送りません。</item>
-    <item>api.open-meteo.comとgeocoding-api.open-meteo.com。ノートPCから、天気ウィジェットがオンのときだけ。選んだ場所は座標を調べるために送られ、その後に予報が要求されます。</item>
-    <item>ノートPCでサインインした後にだけ、読み取り専用で: github.comとapi.github.com、gitlab.comまたはご自身で入力したGitLabサーバー、codeberg.orgまたはご自身で入力したGiteaまたはForgejoサーバー、api.bitbucket.org、gitee.com。Edgepadが書き込むことは決してありません。組み込みのゲートが、読み取り以外のリクエストをすべて拒否します。GitHubへのサインインには、読み取り専用のGitHub App「Edgepad Dashboard」を使います。インストールしたリポジトリだけが見えます。</item>
     <item>ドキュメント用のgetedgepad.com、EdgepadのDiscord招待用のdiscord.gg、そしてgithub.com上のViGEmBusダウンロードページ。ブラウザが開くのは、リンクをタップしたときだけです。</item>
     <item>スマホ、Windows、Mac、Linuxの各アプリでWebアドレスを検索したところ、他のホストは見つかりませんでした。アカウント、アクセス解析、クラッシュレポート、広告はありません。</item>
   </string-array>
@@ -121,7 +117,7 @@
     <item>Wi-Fi接続をオンにしたときに、スマホがWi-Fi上でこのMacを見つけられるようにするためです。</item>
     <item>Music、またはSpotifyに再生中の内容を尋ねて操作するため。また、スマートフォンから指示したときに、このMacをスリープ、再起動、またはシャットダウンするためにも使います。また、サービスのロゴを選ぶために、最前面のブラウザのタブのアドレスとタイトルも読み取ります。スマホに送るのはサービス名だけです。</item>
     <item>デスクトップ、書類、ダウンロードのフォルダ。スマホで受信するよう依頼したスクリーンショットや録画を見つけるためです。</item>
-    <item>スマホからのペアリング要求と新しいバージョンの通知。ログイン時に開始は通常のログイン項目です。サインイン用のトークンはKeychainに保存されます。</item>
+    <item>スマホからのペアリング要求と新しいバージョンの通知。ログイン時に開始は通常のログイン項目です。</item>
     <item>入力監視と画面収録。キャプチャはmacOSの標準のショートカットを使います。</item>
   </string-array>
   <string-array name="uses_linux_keys">
@@ -133,15 +129,13 @@
   <string-array name="uses_linux_values">
     <item>/dev/uinput。キーボードを使っている人のために開かれます。udevルールと、インストーラーが管理者として一度追加するモジュール設定を通じて開かれます。</item>
     <item>BlueZ。システムバス上で、ペアリングしたスマホの接続を待ち受けます。</item>
-    <item>セッションバス上で: 通知、メディアプレーヤー（MPRIS）、電源（UPower）、スリープとロック（systemd-logind）、ネットワークページ用のNetworkManager、デスクトップのダークモード設定、ディスプレイのリフレッシュレート、トレイ、そしてサインイン用トークンのためのSecret Service。</item>
+    <item>セッションバス上で: 通知、メディアプレーヤー（MPRIS）、電源（UPower）、スリープとロック（systemd-logind）、ネットワークページ用のNetworkManager、デスクトップのダークモード設定、ディスプレイのリフレッシュレート、そしてトレイ。</item>
     <item>オンにしたときに、ご自身の設定フォルダーに作られる自動起動の項目。</item>
   </string-array>
   <string-array name="uses_ai_keys">
     <item>AIツール</item>
-    <item>サインイン用トークン</item>
   </string-array>
   <string-array name="uses_ai_values">
     <item>開発者モードがオンのときだけ。Edgepadは Claude Code、Codex、Gemini CLI、OpenCode のローカルのセッションと使用状況のファイルを読みます。どれかを接続すると、そのツールの設定に小さなフックまたはプラグインが追加されます。</item>
-    <item>GitトークンはノートPC上で、その資格情報ストアに暗号化して保存され、スマホに送られることは決してありません。</item>
   </string-array>
 </resources>

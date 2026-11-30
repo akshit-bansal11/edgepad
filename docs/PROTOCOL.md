@@ -157,7 +157,7 @@ The laptop deletes its copy only after a FILE_RESULT of 0 that arrives after its
 | PEN_OPACITY | 9 | the opacity of new strokes in percent, 10 to 100; anything else is dropped and counted; forgotten when the session ends | not reported |
 | NOTIFY | 10 | whether this link forwards the laptop's notifications: 1 yes, 0 no; forgotten when the session ends; anything else is dropped and counted; see [Notifications](#notifications) | not reported |
 | FOREGROUND_WATCH | 11 | whether this link hears which app is in front (TEXT 21): 1 yes, 0 no; forgotten when the session ends; anything else is dropped and counted | not reported |
-| DASH_WATCH | 12 | the bitmask of what the phone draws now, 0 to 63 (bit 0 system numbers, bit 1 System screen, bit 2 weather, bit 3 AI, bit 4 GitHub, bit 5 Network page); larger is dropped and counted; forgotten when the session ends; the only thing that makes the laptop sample or poll; see [Dashboard widgets and screens](#dashboard-widgets-and-screens) | not reported |
+| DASH_WATCH | 12 | the bitmask of what the phone draws now, 0 to 63 (bit 0 system numbers, bit 1 System screen, bit 2 reserved, bit 3 AI, bit 4 reserved, bit 5 Network page); larger is dropped and counted; forgotten when the session ends; the only thing that makes the laptop sample or poll; see [Dashboard widgets and screens](#dashboard-widgets-and-screens) | not reported |
 | DEVELOPER | 13 | developer mode: 1 on, 0 off; anything else is dropped and counted; the laptop keeps it across sessions and the phone shows it from FEATURES `developer`; see [Dashboard widgets and screens](#dashboard-widgets-and-screens) | not reported |
 | SPEED_TEST | 14 | 1 starts one speed test against Cloudflare (ignored while one runs), 0 cancels the running one; anything else is dropped and counted; the phone offers it only for a laptop that sent FEATURES `netinfo`; the answer is TEXT 37; see [Dashboard widgets and screens](#dashboard-widgets-and-screens) | not reported |
 
@@ -189,7 +189,7 @@ The kind is data, not a codec error:
 | 4 | MEDIA_ICON | laptop to phone: a 64 px PNG; the label is the app's name, or `artwork` for a browser's media artwork; see [Media icons](#media-icons) |
 | 5 | NOTIFICATION | laptop to phone: `app`, `title` and `body` joined by line feeds, in UTF-8, the label being the notification's id; see [Notifications](#notifications) |
 | 6 | PERM_ASK | laptop to phone: an approval the phone can answer with TEXT 31; label `id/f`, `f` 1 when complete and 0 when over the cap; see [Dashboard widgets and screens](#dashboard-widgets-and-screens) |
-| 7 | GIT | laptop to phone: one git host's account, repositories, pull requests and issues, tab-separated lines; label `git`; see [Dashboard widgets and screens](#dashboard-widgets-and-screens) |
+| 7 | (reserved) | was GIT, removed in 5.2.5; never reused. A build that receives it drops and counts it |
 
 A receiver reads a kind it does not know to its BLOB_END and drops it, counting it. Which side sends which kind, the size caps and the pacing belong to the feature that uses each kind; this section fixes only the frames.
 ## Annotate and sign
@@ -527,7 +527,7 @@ After a pairing the laptop calls `TrustStore.Grant("link:<phoneIdHex>")`, where 
 
 ## Dashboard widgets and screens
 
-The trackpad widgets and the System, AI and GitHub screens show data from the laptop. None of it is a new frame type. It uses CONTROL 12 (what the phone draws), TEXT 27 to 38 (the data, and the phone's request to open a git link), BLOB kinds 6 and 7 (approvals and the git pages) and FEATURE tokens. A build that does not know an id drops and counts it.
+The trackpad widgets and the System and AI screens show data from the laptop. None of it is a new frame type. It uses CONTROL 12 (what the phone draws), TEXT 27 to 37 (the data), BLOB kind 6 (approvals) and FEATURE tokens. A build that does not know an id drops and counts it.
 
 **The watch.** The phone sends DASH_WATCH (CONTROL 12), a bitmask of what it draws now:
 
@@ -535,12 +535,12 @@ The trackpad widgets and the System, AI and GitHub screens show data from the la
 | --- | --- | --- |
 | 0 | 1 | widgets that need system numbers: CPU, RAM, GPU, network |
 | 1 | 2 | the System screen |
-| 2 | 4 | the weather widget |
+| 2 | 4 | reserved (was the weather widget, removed in 5.2.5) |
 | 3 | 8 | an AI widget or the AI screen |
-| 4 | 16 | the GitHub screen |
+| 4 | 16 | reserved (was the GitHub screen, removed in 5.2.5) |
 | 5 | 32 | the Network page: NET_INFO, and STATS carrying only the gateway ping and loss (every other field -1) unless bit 0 or 1 is also set |
 
-Values are 0 to 63; larger values are dropped and counted. The mask is forgotten when the session ends. With no bit set the laptop sends no dashboard data, and it never samples, reads usage files or polls GitHub on its own.
+Values are 0 to 63; larger values are dropped and counted. The mask is forgotten when the session ends. With no bit set the laptop sends no dashboard data, and it never samples, reads usage files or polls on its own.
 
 **The data.** Each kind is UTF-8, at most 255 bytes, never split inside a character.
 
@@ -552,10 +552,10 @@ Values are 0 to 63; larger values are dropped and counted. The mask is forgotten
 - TEXT 32 PERM_GONE, laptop to phone: `id` of an approval answered elsewhere, timed out, or whose request died. The phone dismisses that sheet.
 - TEXT 33 LIMITS, laptop to phone: `agent:window:pct:resetAtMin:measuredAtMin` entries joined by `|`. Sent on change, and as a snapshot when bit 3 is set. Absent windows are simply absent.
 - TEXT 34 SPEND, laptop to phone: `agent/measuredAtMin/tokToday/centsToday/tok7d/cents7d/tok30d/cents30d/unpriced` entries joined by `|`, integers, nine fields. Today is the local day; 7d and 30d are the last 7 and 30 local days with today counted. Nothing longer is sent, because Claude Code deletes its own history after about 30 days, so a longer total would count only what survives. Tokens are uncached input plus output. Cents are estimates at API list prices; `unpriced` is 1 when some tokens had no price, so the cents are a lower bound. Sent on change, and as a snapshot when bit 3 is set. An entry with another number of fields is dropped.
-- TEXT 35 WEATHER, laptop to phone: `tempTenthsC/wmoCode/city`, city Clean(24). Empty means none.
+- TEXT 35 is reserved (was WEATHER, removed in 5.2.5). A build that receives it drops and counts it.
 - TEXT 36 NET_INFO, laptop to phone: `kind|band|linkMbps|signalPct|localIp|gateway`. `kind` is `wifi`, `ethernet`, `cellular`, `other` or `none`; `band` is `2.4`, `5`, `6` or `?`; `linkMbps` and `signalPct` (0 to 100) are -1 when unknown (Windows never reports a signal); the two addresses are IPv4 text, Clean(15), empty when none. There is no field for a network name or a hardware address. Sent while bit 5 is set, at most once a second, and only when the text changed.
 - TEXT 37 SPEED_RESULT, laptop to phone: `state|downKbps|upKbps|latencyMs|jitterMs|atUnixMin|bytes`. `state` is `running`, `done`, `failed`, `cancelled` or `capped` (a byte cap ended it); the speeds are in Kbit/s and the times in ms, -1 unknown; `atUnixMin` is when the test began, in UTC minutes since the Unix epoch; `bytes` is what the test actually moved, download plus upload (0 while it starts), which the phone shows as the data used; one test moves at most 35000000. The laptop sends it when a test starts, when it ends, and again to a phone that starts watching bit 5 while it holds a result. The test runs only after CONTROL 14 SPEED_TEST is 1, one at a time, against `speed.cloudflare.com` over HTTPS and nowhere else, and stops at about 10 seconds per direction or 25 MB down and 10 MB up, whichever comes first. Latency is the median of ten empty downloads, jitter the mean absolute difference of consecutive ones.
-- TEXT 38 GIT_OPEN, phone to laptop: exactly `host/listRevision/index`. `host` is a git provider id, `listRevision` the revision in the first line of the BLOB 7 the phone shows, `index` the zero-based position among that blob's `P`, `M`, `R` and `A` lines. The phone never sends an address. The laptop opens, in the default browser, only an https address it fetched itself for that host, that exact revision and that index, on the host's own domain; a stale revision, an index out of range, a host that is not connected, a non-https address or any other shape is dropped and counted.
+- TEXT 38 is reserved (was GIT_OPEN, removed in 5.2.5). A build that receives it drops and counts it.
 
 **Tokens.** AGENT is `claude`, `codex`, `gemini` or `opencode`. SESSION_STATE is `busy`, `wait` or `idle`. CI is `ok`, `fail`, `pending` or `none`. An unknown token drops its entry.
 
@@ -571,15 +571,11 @@ Any other window drops that entry. pct is 0 to 100, floats rounded and clamped. 
 
 **Developer mode.** CONTROL 13 (DEVELOPER) is 1 or 0, phone to laptop; anything else is dropped and counted. The laptop keeps the value across sessions (unlike NOTIFY) and can change it from its own tray too; either way it re-sends TEXT 9 so the phone follows. The phone never sends it on connect: the laptop is the truth, shown as FEATURE `developer`. Off hides and stops advertising `claude`, `codex` and `github`, and closes the hook channel, so approvals go back to the agent's own prompt. It never deletes a connection, plugin or sign-in.
 
-**Providers.** The AI tools (`claude`, `codex`, `gemini`, `opencode`) and git hosts (`github`, `gitlab`, `gitea`, `bitbucket`, `gitee`) are listed once, in display order, as the PROVIDER rows of protocol/actions.txt; each laptop's DevProviders holds the same list and no screen hard-codes it. A tool is named in TEXT 9 by the FEATURE token of the same name; `gitea` covers Gitea, Forgejo and Codeberg. Only `claude` and `codex` have readable local limits. Approvals stay Claude and Codex only. A phone drops an agent or feature token it does not know.
+**Providers.** The AI tools (`claude`, `codex`, `gemini`, `opencode`) are listed once, in display order, as the PROVIDER rows of protocol/actions.txt; each laptop's DevProviders holds the same list and no screen hard-codes it. A tool is named in TEXT 9 by the FEATURE token of the same name. Only `claude` and `codex` have readable local limits. Approvals stay Claude and Codex only. A phone drops an agent or feature token it does not know.
 
-**Features.** TEXT 9 also names `gemini`, `opencode`, `gitlab`, `gitea`, `bitbucket` and `gitee` on the same terms as `claude` and `github`: only while that provider is connected on the laptop and developer mode is on. TEXT 9 names `stats`, `netinfo` (while the laptop can read its network too), `weather`, `claude`, `codex` and `github` only while that Integrations switch on the laptop is on and usable. `claude`, `codex` and `github` also need developer mode (`developer` is named while it is on). `github` also needs a signed-in account. Empty states use TEXT 24 with these reasons: `stats:unsupported`, `claude:no-tool`, `codex:no-tool`, `codex:unsupported` (Codex too old), and `github:no-permission` (not signed in).
+**Features.** TEXT 9 also names `gemini` and `opencode` on the same terms as `claude`: only while that provider is connected on the laptop and developer mode is on. TEXT 9 names `stats`, `netinfo` (while the laptop can read its network too), `claude` and `codex` only while that Integrations switch on the laptop is on and usable. `claude` and `codex` also need developer mode (`developer` is named while it is on). Empty states use TEXT 24 with these reasons: `stats:unsupported`, `claude:no-tool`, `codex:no-tool` and `codex:unsupported` (Codex too old). The tokens `weather`, `github`, `gitlab`, `gitea`, `bitbucket` and `gitee` are reserved, removed in 5.2.5; a build that reads one ignores it.
 
 **Approvals.** BLOB 6 carries the ask to every linked phone with the feature. Its body is the agent, the tool name (1 to 24 of `A-Za-z0-9_.-`) and the text, joined by line feeds, at most 4096 bytes. Over that cap the laptop sends `f` 0 and an empty text. The first valid TEXT 31 answer wins. TEXT 32 tells the other phones it was answered elsewhere. Nothing from the phone changes the approval except its `id/a` or `id/d`.
-
-**Git.** BLOB 7 (label `git`, formerly GITHUB) is one host's page: UTF-8 lines joined by line feeds, fields by tabs, at most 16 KiB, the last lines dropped until it fits. Line 1 is `H`, `host`, `login`, `name`, `repos`, `followers`, `rev`: `host` a git provider id, `name` Clean(40), `repos` and `followers` counts, `rev` a number that only goes up and only when the page changed. The older optional `N` line (an unread count, six fields) is no longer sent: GitHub gives notifications only to a classic personal access token, and the read-only GitHub App cannot use them; a phone still reads one from an older laptop. Then at most 30 `P` lines (`repo`, `private` as `p` or empty, `language` Clean(30), `stars`, open `issues`, open `pulls`), most recently pushed first; then at most 20 lines each of `M` (mine), `R` (review requested) and `A` (assigned): `repo`, `number`, `title` Clean(80), `flags`, `ci`, `state`, `updatedMin`. Flags: `d` a draft, `i` an issue (a pull request has neither). CI is a CI token, `state` is `open`, `closed` or `merged`, `updatedMin` is UTC minutes since the Unix epoch (0 unknown). No address is in the body: TEXT 38 names a `P`, `M`, `R` or `A` line by its index. GitHub's page has one more openable index, equal to the number of those lines: the address where the user installs the read-only GitHub App (`https://github.com/apps/edgepad-dashboard/installations/new`), a constant of the laptop that is checked like any other address; the phone shows it as "Private repos missing?". Sent while bit 4 is set and after each refresh that changed the page. A phone that predates this shape reads only the `N` line and shows no list until updated.
-
-**Read only.** The laptop never changes anything on a git host. Every request of every host client passes a gate that refuses anything but GET and HEAD, and allows exactly two other things: a POST to `https://api.github.com/graphql` whose query contains no `mutation`, and the device-flow calls to a host's own sign-in endpoints (GitHub, a read-only GitHub App with no client secret: `/login/device/code` and `/login/oauth/access_token`, the latter also taking the token refresh; GitLab `/oauth/authorize_device` and `/oauth/token`). A refused request throws; a test asserts it.
 
 ## Local hook channel
 

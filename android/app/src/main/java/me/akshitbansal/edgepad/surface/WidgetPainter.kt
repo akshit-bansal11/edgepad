@@ -23,7 +23,6 @@ import me.akshitbansal.edgepad.link.LimitEntry
 import me.akshitbansal.edgepad.link.StatsFormat
 import me.akshitbansal.edgepad.link.StatsRing
 import me.akshitbansal.edgepad.link.StatsSample
-import me.akshitbansal.edgepad.link.WeatherInfo
 import me.akshitbansal.edgepad.protocol.AgentToken
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.screens.LimitWindowLabel
@@ -122,13 +121,11 @@ class WidgetPainter(
 
     // What [update] last read, so a call with nothing new returns before building any string.
     private var seenFeatures: Set<Feature>? = null
-    private var seenWeather: WeatherInfo? = null
     private var seenLimits: List<LimitEntry>? = null
     private var seenStats = -1
     private var seenMinute = -1L
 
     private val fmt = StatsFormat(context.getString(R.string.sys_none))
-    private val fahrenheit = Locale.getDefault().country in FAHRENHEIT
     private var stats: StatsRing? = null
 
     private var host: View? = null
@@ -191,7 +188,6 @@ class WidgetPainter(
         val minute = System.currentTimeMillis() / MS_PER_MIN
         if (slots.isEmpty() || unchanged(state, minute)) return false
         seenFeatures = state.features
-        seenWeather = state.weather
         seenLimits = state.limits
         seenStats = state.stats.version
         seenMinute = minute
@@ -201,7 +197,6 @@ class WidgetPainter(
             changed = changed or
                 when (slot.widget) {
                     SurfaceWidget.CLOCK -> false
-                    SurfaceWidget.WEATHER -> weather(slot, state)
                     SurfaceWidget.SYSTEM -> system(slot, state)
                     SurfaceWidget.NETWORK -> network(slot, state)
                     SurfaceWidget.AI -> ai(slot, state, minute)
@@ -216,26 +211,9 @@ class WidgetPainter(
         minute: Long,
     ): Boolean =
         state.features === seenFeatures &&
-            state.weather === seenWeather &&
             state.limits === seenLimits &&
             state.stats.version == seenStats &&
             minute == seenMinute
-
-    private fun weather(
-        slot: Slot,
-        state: LaptopState,
-    ): Boolean {
-        val weather = state.weather ?: return hide(slot)
-        val temp = temperature(weather.tempTenthsC)
-        val sky = condition(weather.wmoCode)?.let { context.getString(it) }.orEmpty()
-        val detail = listOf(sky, weather.city).filter { it.isNotEmpty() }.joinToString(" · ")
-        return set(slot, temp, detail, if (detail.isEmpty()) temp else "$temp · $detail")
-    }
-
-    private fun temperature(tenths: Int): String {
-        val degrees = if (fahrenheit) Math.round(tenths * 9 / 50f + 32) else Math.round(tenths / 10f)
-        return "$degrees°${if (fahrenheit) "F" else "C"}"
-    }
 
     private fun system(
         slot: Slot,
@@ -361,7 +339,7 @@ class WidgetPainter(
     private fun primaryPaint(widget: SurfaceWidget): TextPaint =
         when (widget) {
             SurfaceWidget.CLOCK -> bigPaint
-            SurfaceWidget.WEATHER, SurfaceWidget.AI -> titlePaint
+            SurfaceWidget.AI -> titlePaint
             SurfaceWidget.SYSTEM, SurfaceWidget.NETWORK -> valuePaint
         }
 
@@ -468,11 +446,6 @@ class WidgetPainter(
         for (slot in slots) {
             when (slot.widget) {
                 SurfaceWidget.CLOCK -> {}
-
-                SurfaceWidget.WEATHER -> {
-                    val sky = context.getString(R.string.wx_clear)
-                    set(slot, temperature(SAMPLE_TENTHS_C), sky, "${temperature(SAMPLE_TENTHS_C)} · $sky")
-                }
 
                 SurfaceWidget.SYSTEM -> {
                     cardsOf(slot, ring)
@@ -603,20 +576,6 @@ class WidgetPainter(
 
     private fun dp(value: Float): Float = value * density
 
-    /** The words for a WMO weather code, or null for one with none. */
-    private fun condition(code: Int): Int? =
-        when (code) {
-            0, 1 -> R.string.wx_clear
-            2, 3 -> R.string.wx_cloudy
-            45, 48 -> R.string.wx_fog
-            in 51..57 -> R.string.wx_drizzle
-            in 61..67 -> R.string.wx_rain
-            in 71..77, 85, 86 -> R.string.wx_snow
-            in 80..82 -> R.string.wx_showers
-            95, 96, 99 -> R.string.wx_storm
-            else -> null
-        }
-
     companion object {
         private const val RGB_MASK = 0x00FFFFFF
         private const val MS_PER_MIN = 60_000L
@@ -633,8 +592,6 @@ class WidgetPainter(
         private const val COMPACT_BELOW_DP = 56f
         private const val DATE_SKELETON = "EEEMMMd"
 
-        /** Where the temperature is in Fahrenheit: the United States and the few places that follow it. */
-        private val FAHRENHEIT = setOf("US", "LR", "MM", "BS", "BZ", "KY", "PW", "FM", "MH")
         private val AGENTS = listOf(AgentToken.CLAUDE to Feature.CLAUDE, AgentToken.CODEX to Feature.CODEX)
 
         private const val PORTRAIT_WIDTH_DP = 260f
@@ -705,7 +662,6 @@ class WidgetPainter(
         private const val SAMPLE_BASE = 50
         private const val SAMPLE_SWING = 30
         private const val SAMPLE_STEP = 0.5
-        private const val SAMPLE_TENTHS_C = 210
         private const val SAMPLE_PCT = 42
     }
 }

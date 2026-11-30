@@ -18,7 +18,6 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
-import me.akshitbansal.edgepad.link.GitHost
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.UnavailableReason
 
@@ -172,7 +171,7 @@ class ControlsPopup(
         /** Stats: the System and Network pages. Its key stays "system", so a stored place is kept. */
         SYSTEM(R.string.sys_title, StencilIcon.Kind.SYSTEM),
 
-        /** Developer: the AI and Git pages. Drawn only with Developer mode on. */
+        /** Developer: the AI page. Drawn only with Developer mode on. */
         DEVELOPER(R.string.dev_title, StencilIcon.Kind.DEVELOPER),
 
         /** Power: lock, sleep, hibernate, restart and shut down. Always drawn, for the page names what it can do. */
@@ -570,18 +569,10 @@ class ControlsPopup(
         return when (target) {
             Target.CAPTURE -> reasonText(reason[Feature.CAPTURE.token])
             Target.ANNOTATE -> reasonText(reason[Feature.ANNOTATE.token])
-            Target.DEVELOPER -> githubNote(reason) ?: dashNote(reason[Feature.CLAUDE.token])
+            Target.DEVELOPER -> dashNote(reason[Feature.CLAUDE.token])
             else -> reasonText(null)
         }
     }
-
-    // GitHub refused (a sign-in from before the read-only App, or one that could not be renewed): say what to do.
-    private fun githubNote(reason: Map<String, UnavailableReason>): Int? =
-        if (reason[Feature.GITHUB.token] == UnavailableReason.NO_PERMISSION) {
-            R.string.unavailable_github_resign
-        } else {
-            null
-        }
 
     private fun dashNote(reason: UnavailableReason?): Int =
         if (reason == null) R.string.controls_dash_off else reasonText(reason)
@@ -594,4 +585,4 @@ internal fun tileDrawn(
 ): Boolean = target != ControlsPopup.Target.DEVELOPER || developerMode
 
 /** What the Developer tile needs one of: a developer integration that is on and usable. */
-private val DEVELOPER_PAGES = setOf(Feature.CLAUDE, Feature.CODEX) + GitHost.entries.map { it.feature }
+private val DEVELOPER_PAGES = setOf(Feature.CLAUDE, Feature.CODEX)

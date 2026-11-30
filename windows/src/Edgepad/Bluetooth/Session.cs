@@ -428,7 +428,7 @@ internal sealed class Session(
             features.Add(Feature.Clipboard);
         }
 
-        // The dashboard (stats, weather, Claude Code, Codex, GitHub) only while the owner has turned one of them on in the
+        // The dashboard (stats, Claude Code, Codex, Gemini, OpenCode) only while the owner has turned one of them on in the
         // Integrations window: with every switch off nothing is made here and the phone hears what it always heard. A switch
         // changed while connected reaches FEATURES at the next connection, as the clipboard's does.
         var dash = integrations?.Attach(frame => Guarded(() => Send(frame)), blobs);
@@ -440,7 +440,6 @@ internal sealed class Session(
             dispatcher.DashWatch = dash.OnWatch;
             dispatcher.SpeedTest = dash.OnSpeedTest;
             dispatcher.PermAnswer = dash.Answer;
-            dispatcher.GitOpen = dash.OpenGit;
             dispatcher.Developer = on => integrations?.SetDeveloper(on);
 
             // An agent that starts working with Edgepad while linked (first hook heard, Codex trusted) is named at once.
@@ -477,7 +476,7 @@ internal sealed class Session(
         Send(new Text((byte)TextKind.MacroCap, IMacroRunner.MaxMacros.ToString(CultureInfo.InvariantCulture)));
 
         // Whether a capture is recording: idle first, then every toggle. A feature Windows cannot do is left out of FEATURES;
-        // TEXT 24 is sent above only for a dashboard switch that is on but cannot work (GitHub not signed in).
+        // TEXT 24 is sent above only for a dashboard switch that is on but cannot work.
         dispatcher.CaptureStateReply = state => Guarded(() => Send(new Text((byte)TextKind.CaptureState, state)));
         Send(new Text((byte)TextKind.CaptureState, CaptureStateToken.Idle));
 

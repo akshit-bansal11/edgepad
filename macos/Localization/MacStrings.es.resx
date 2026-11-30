@@ -586,8 +586,8 @@
   <data name="Menu_Group_Settings" xml:space="preserve">
     <value>Configuración</value>
   </data>
-  <data name="Menu_StatsWeather" xml:space="preserve">
-    <value>Estadísticas y clima…</value>
+  <data name="Menu_Stats" xml:space="preserve">
+    <value>Estadísticas…</value>
   </data>
   <data name="Menu_ForDevelopers" xml:space="preserve">
     <value>Para desarrolladores…</value>
@@ -600,15 +600,6 @@
   </data>
   <data name="Integrations_Stats" xml:space="preserve">
     <value>Mostrar datos del sistema en el teléfono</value>
-  </data>
-  <data name="Integrations_Weather" xml:space="preserve">
-    <value>Mostrar el tiempo en el teléfono</value>
-  </data>
-  <data name="Integrations_City" xml:space="preserve">
-    <value>Ciudad</value>
-  </data>
-  <data name="Integrations_WeatherNote" xml:space="preserve">
-    <value>Solo envía el nombre de la ciudad a open-meteo.com.</value>
   </data>
   <data name="Integrations_Connect" xml:space="preserve">
     <value>Conectar</value>
@@ -649,35 +640,8 @@
   <data name="Integrations_ForDevelopers" xml:space="preserve">
     <value>Para desarrolladores</value>
   </data>
-  <data name="Integrations_SignOut" xml:space="preserve">
-    <value>Cerrar sesión</value>
-  </data>
-  <data name="Integrations_Code" xml:space="preserve">
-    <value>Tu código: {0}</value>
-  </data>
-  <data name="Integrations_OpenPage" xml:space="preserve">
-    <value>Abrir github.com/login/device</value>
-  </data>
-  <data name="Integrations_Waiting" xml:space="preserve">
-    <value>Esperando a que lo apruebes en el navegador…</value>
-  </data>
-  <data name="Integrations_ChooseRepos" xml:space="preserve">
-    <value>Elegir repos en GitHub</value>
-  </data>
-  <data name="Integrations_ReSignIn" xml:space="preserve">
-    <value>Inicia sesión de nuevo. Edgepad ahora usa acceso de solo lectura a GitHub. Revoca el Edgepad anterior en https://github.com/settings/applications.</value>
-  </data>
-  <data name="Integrations_SignedIn" xml:space="preserve">
-    <value>Sesión iniciada como {0}</value>
-  </data>
-  <data name="Integrations_NoClientId" xml:space="preserve">
-    <value>El inicio de sesión no está configurado en esta versión.</value>
-  </data>
   <data name="Integrations_Never" xml:space="preserve">
     <value>nunca</value>
-  </data>
-  <data name="Integrations_SignInFailed" xml:space="preserve">
-    <value>El inicio de sesión no terminó. Inténtalo de nuevo.</value>
   </data>
   <data name="Integrations_Working" xml:space="preserve">
     <value>Trabajando…</value>
@@ -694,76 +658,14 @@
 3. En Codex, escribe /hooks y confía en Edgepad. En la app de Codex: Settings > Hooks > Review hooks.
 4. En tu teléfono, abre Controls > AI. Aparece en cuanto Codex envía su primer evento.</value>
   </data>
-  <data name="Integrations_GitHubSteps" xml:space="preserve">
-    <value>1. Haz clic en Iniciar sesión. Se abre una página de github.com.
-2. Introduce el código que se muestra aquí y haz clic en Authorize.
-3. En tu teléfono, abre Controls > GitHub.</value>
-  </data>
   <data name="Dev_Subtitle" xml:space="preserve">
-    <value>Conecta tus herramientas de IA y tus hosts de Git para verlos en el móvil.</value>
+    <value>Conecta tus herramientas de IA para verlas en el móvil.</value>
   </data>
   <data name="Dev_SectionAi" xml:space="preserve">
     <value>Herramientas de IA</value>
   </data>
-  <data name="Dev_SectionGit" xml:space="preserve">
-    <value>Hosts de Git</value>
-  </data>
   <data name="Dev_HowTo" xml:space="preserve">
     <value>Cómo conectar</value>
-  </data>
-  <data name="Dev_SignIn" xml:space="preserve">
-    <value>Iniciar sesión</value>
-  </data>
-  <data name="Dev_Add" xml:space="preserve">
-    <value>Añadir…</value>
-  </data>
-  <data name="Dev_ComingSoon" xml:space="preserve">
-    <value>Próximamente</value>
-  </data>
-  <data name="Dev_FieldUrl" xml:space="preserve">
-    <value>Dirección del servidor</value>
-  </data>
-  <data name="Dev_GitLabServer" xml:space="preserve">
-    <value>Añadir un servidor autoalojado…</value>
-  </data>
-  <data name="Dev_GitLabOpenPage" xml:space="preserve">
-    <value>Abrir gitlab.com/oauth/device</value>
-  </data>
-  <data name="Dev_GitLabTokenHint" xml:space="preserve">
-    <value>En tu servidor, crea un token de acceso personal solo con el alcance read_api y pégalo abajo.</value>
-  </data>
-  <data name="Dev_GitLabExpired" xml:space="preserve">
-    <value>El inicio de sesión de GitLab caducó — vuelve a iniciar sesión</value>
-  </data>
-  <data name="Dev_GitLabUseToken" xml:space="preserve">
-    <value>Usar un token en su lugar</value>
-  </data>
-  <data name="Dev_GitLabComTokenHint" xml:space="preserve">
-    <value>En gitlab.com, crea un token de acceso personal solo con el alcance read_api y pégalo abajo. A diferencia del inicio de sesión, no caduca a las 2 horas.</value>
-  </data>
-  <data name="Dev_FieldUser" xml:space="preserve">
-    <value>Usuario o correo</value>
-  </data>
-  <data name="Dev_FieldToken" xml:space="preserve">
-    <value>Token de acceso</value>
-  </data>
-  <data name="Dev_SaveInvalid" xml:space="preserve">
-    <value>Revisa la dirección del servidor, el nombre y el token, e inténtalo de nuevo.</value>
-  </data>
-  <data name="Dev_SaveUnauthorized" xml:space="preserve">
-    <value>El servidor no aceptó este token.</value>
-  </data>
-  <data name="Dev_SaveForbidden" xml:space="preserve">
-    <value>Este token no tiene permiso de lectura. Crea uno con acceso de lectura.</value>
-  </data>
-  <data name="Dev_SaveNotFound" xml:space="preserve">
-    <value>No se encontró ningún servidor en esa dirección.</value>
-  </data>
-  <data name="Dev_SaveNetwork" xml:space="preserve">
-    <value>No se pudo llegar al servidor. Revisa tu conexión.</value>
-  </data>
-  <data name="Dev_SaveFailed" xml:space="preserve">
-    <value>No se pudo guardar el token. Inténtalo de nuevo.</value>
   </data>
   <data name="Dev_GeminiSteps" xml:space="preserve">
     <value>1. Instala Gemini CLI en este equipo si aún no lo has hecho.
@@ -774,18 +676,6 @@
     <value>1. Instala OpenCode en este equipo si aún no lo has hecho.
 2. Haz clic en Conectar. Edgepad añade su plugin a la carpeta de plugins de OpenCode.
 3. Reinicia las sesiones abiertas de OpenCode.</value>
-  </data>
-  <data name="Dev_GiteaSteps" xml:space="preserve">
-    <value>1. En tu servidor, abre Ajustes &gt; Aplicaciones y crea un token de acceso con permiso de lectura.
-2. Haz clic en Añadir, revisa la dirección del servidor (por defecto, Codeberg) y pega el token.</value>
-  </data>
-  <data name="Dev_BitbucketSteps" xml:space="preserve">
-    <value>1. En tu cuenta de Atlassian, crea un token de API con acceso de lectura a Bitbucket.
-2. Haz clic en Añadir, escribe tu correo de Bitbucket y pega el token.</value>
-  </data>
-  <data name="Dev_GiteeSteps" xml:space="preserve">
-    <value>1. En gitee.com, abre Configuración &gt; Tokens de acceso personal y crea un token con permiso de lectura.
-2. Haz clic en Añadir y pega el token.</value>
   </data>
   <data name="Dev_NeedDeveloper" xml:space="preserve">
     <value>Activa el modo desarrollador para usarlas.</value>

@@ -61,43 +61,6 @@ final class DashboardHostTests: XCTestCase {
         PermRequest(token: "T", agent: "claude", session: "s", cwd: "", tool: "Bash", input: ToolInput(command: "ls"))
     }
 
-    func testAFailedWeatherFetchIsAskedAgainOnceAfterTheBackOff() throws {
-        let clock = TestClock()
-        let http = FakeHttp { _ in nil }
-        let parts = DashboardParts(weather: WeatherClient(http: http, clock: { clock.now }))
-        XCTAssertTrue(settings.setFlag(IntegrationSettings.weather, true))
-        XCTAssertTrue(settings.set(IntegrationSettings.city, "Berlin"))
-        var actions: [() -> Void] = []
-        let host = IntegrationHost(
-            send: { _ in }, blobs: nil, settings: settings, parts: parts, onMain: { $0() },
-            startTimer: { action, _ in
-                actions.append(action)
-                return Stoppable {}
-            }, weatherRetryAfter: 0.3)
-
-        host.onWatch(IntegrationHost.weatherBit)
-        let first = try XCTUnwrap(actions.first)
-        first()
-        XCTAssertTrue(wait { http.seen.count >= 1 })
-        Thread.sleep(forTimeInterval: 0.1)
-        clock.advance(WeatherClient.retryAfter + 1)
-
-        XCTAssertTrue(wait { http.seen.count >= 2 })
-        clock.advance(WeatherClient.retryAfter + 1)
-        Thread.sleep(forTimeInterval: 0.8)
-        XCTAssertEqual(http.seen.count, 2)
-        host.dispose()
-    }
-
-    private func wait(_ condition: () -> Bool) -> Bool {
-        let deadline = Date().addingTimeInterval(5)
-        while Date() < deadline {
-            if condition() { return true }
-            Thread.sleep(forTimeInterval: 0.01)
-        }
-        return false
-    }
-
     func testWithEverySwitchOffNothingIsNamedOrStarted() {
         let host = newHost(DashboardParts(), stats: FixedStats())
 
@@ -122,218 +85,21 @@ final class DashboardHostTests: XCTestCase {
         host.dispose()
     }
 
-    private func gitHubParts(_ http: FakeHttp, signedIn: @escaping () -> Bool) -> DashboardParts {
-        let secrets = MemorySecrets()
-        _ = secrets.set(GitHubApp.tokenName, "ghu_SecretTokenValue1234567890abcdef")
-        _ = secrets.set(GitHubApp.clientName, GitHubApp.clientId)
-        let clock = TestClock()
-        XCTAssertTrue(settings.setFlag(IntegrationSettings.developer, true))
-        XCTAssertTrue(settings.setFlag(IntegrationSettings.gitHub, true))
-        return DashboardParts(
-            gitHub: GitHubApi(store: secrets, http: http, clock: { clock.now }), gitHubSignedIn: signedIn)
-    }
-
-    private func gitHubReplies() -> FakeHttp {
-        FakeHttp { request in
-            FakeHttp.json200(request.url?.path == "/graphql" ? GitHubParseTests.normal : #"[{"id":"1"}]"#)
+    // Bits 2 and 4 were the weather widget and the GitHub screen: an older phone may still set them, and nothing
+    // starts. A switch an older version saved names nothing either.
+    func testTheReservedWatchBitsAndSwitchesDoNothing() {
+        settings.setFlag(IntegrationSettings.developer, true)
+        for key in ["weather", "github", "gitlab", "gitea", "bitbucket", "gitee"] {
+            settings.setFlag(key, true)
         }
-    }
+        let host = newHost(DashboardParts(), stats: FixedStats())
 
-    func testASignInOnTheGitHubPageRefreshesOnceAndNotAgainWithinAFewSeconds() {
-        let http = gitHubReplies()
-        let host = newHost(gitHubParts(http, signedIn: { true }))
-        host.onWatch(IntegrationHost.gitHubBit)
-        XCTAssertEqual(timers, 1)
-
-        host.signedInChanged()
-        XCTAssertTrue(wait { http.seen.count >= 1 })
-        Thread.sleep(forTimeInterval: 0.1)
-        host.signedInChanged()
-        Thread.sleep(forTimeInterval: 0.1)
-
-        XCTAssertEqual(http.seen.count, 1)
-        XCTAssertEqual(timers, 1)
-        host.dispose()
-    }
-
-    func testASignInWhileTheGitHubPageIsNotWatchedAsksNothingAndStartsNoTimer() {
-        let http = gitHubReplies()
-        let host = newHost(gitHubParts(http, signedIn: { true }))
-        host.onWatch(IntegrationHost.widgetsBit)
-
-        host.signedInChanged()
-        Thread.sleep(forTimeInterval: 0.1)
-
-        XCTAssertEqual(http.seen.count, 0)
+        XCTAssertEqual(host.features(), ["developer"])
+        XCTAssertEqual(host.unavailable(), [])
+        host.onWatch(4 | 16)
         XCTAssertEqual(timers, 0)
         XCTAssertTrue(sent.isEmpty)
         host.dispose()
-    }
-
-    func testASignOutWhileWatchingSaysNoPermissionAndAsksNothing() throws {
-        let http = gitHubReplies()
-        let host = newHost(gitHubParts(http, signedIn: { false }))
-        host.onWatch(IntegrationHost.gitHubBit)
-
-        host.signedInChanged()
-        Thread.sleep(forTimeInterval: 0.1)
-
-        XCTAssertEqual(http.seen.count, 0)
-        XCTAssertEqual(sent.count, 1)
-        guard case .text(let kind, let value) = try XCTUnwrap(sent.first) else {
-            return XCTFail("not a text frame")
-        }
-        XCTAssertEqual(kind, TextKind.unavailable.rawValue)
-        XCTAssertEqual(value, Feature.github.rawValue + ":" + UnavailableReason.noPermission.rawValue)
-        host.dispose()
-    }
-
-    private final class RecordingOpener: UrlOpening {
-        private let lock = NSLock()
-        private var urls: [URL] = []
-
-        var opened: [String] { lock.withLock { urls.map { $0.absoluteString } } }
-
-        func open(_ url: URL) -> Bool {
-            lock.withLock { urls.append(url) }
-            return true
-        }
-    }
-
-    func testOpenGitOpensOnlyWhatThisMacFetchedForTheCurrentRevisionAndIndex() async {
-        let secrets = MemorySecrets()
-        _ = secrets.set(GitHubApp.tokenName, "ghu_SecretTokenValue1234567890abcdef")
-        _ = secrets.set(GitHubApp.clientName, GitHubApp.clientId)
-        let clock = TestClock()
-        let api = GitHubApi(store: secrets, http: gitHubReplies(), clock: { clock.now })
-        XCTAssertTrue(settings.setFlag(IntegrationSettings.developer, true))
-        XCTAssertTrue(settings.setFlag(IntegrationSettings.gitHub, true))
-        let opener = RecordingOpener()
-        let host = newHost(DashboardParts(gitHub: api, gitHubSignedIn: { true }, urlOpener: opener))
-        XCTAssertFalse(host.openGit("github/1/0"))
-
-        _ = await api.refresh()
-
-        // Index 0 and 1 are the repositories, 2 the first item of "mine".
-        XCTAssertTrue(host.openGit("github/1/2"))
-        XCTAssertTrue(wait { opener.opened.count == 1 })
-        XCTAssertEqual(opener.opened, ["https://github.com/me/my_repo-2/pull/3"])
-
-        // Index 6 is a line without an address, 7 is the one allow-listed install address, 8 is past the end.
-        for wire in ["github/2/0", "github/1/6", "github/1/8", "gitlab/1/0", "https://evil.example/"] {
-            XCTAssertFalse(host.openGit(wire), wire)
-        }
-        try? await Task.sleep(nanoseconds: 100_000_000)
-        XCTAssertEqual(opener.opened.count, 1)
-
-        XCTAssertTrue(host.openGit("github/1/7"))
-        XCTAssertTrue(wait { opener.opened.count == 2 })
-        XCTAssertEqual(opener.opened.last, GitHubApp.installUrl)
-        host.dispose()
-    }
-
-    func testOpenGitAllowsAFewOpensASecondAndRefusesTheRestUntilTheWindowPasses() async {
-        let secrets = MemorySecrets()
-        _ = secrets.set(GitHubApp.tokenName, "ghu_SecretTokenValue1234567890abcdef")
-        _ = secrets.set(GitHubApp.clientName, GitHubApp.clientId)
-        let clock = TestClock()
-        let api = GitHubApi(store: secrets, http: gitHubReplies(), clock: { clock.now })
-        _ = await api.refresh()
-        XCTAssertTrue(settings.setFlag(IntegrationSettings.developer, true))
-        XCTAssertTrue(settings.setFlag(IntegrationSettings.gitHub, true))
-        let opener = RecordingOpener()
-        let host = newHost(DashboardParts(gitHub: api, gitHubSignedIn: { true }, urlOpener: opener))
-
-        XCTAssertTrue(host.openGit("github/1/2"))
-        XCTAssertTrue(host.openGit("github/1/2"))
-        XCTAssertTrue(host.openGit("github/1/2"))
-        XCTAssertFalse(host.openGit("github/1/2"))
-        XCTAssertTrue(wait { opener.opened.count == 3 })
-        host.dispose()
-    }
-
-    func testAHostMadeAgainOnTheSamePartsKeepsTheOpenLimit() async {
-        let secrets = MemorySecrets()
-        _ = secrets.set(GitHubApp.tokenName, "ghu_SecretTokenValue1234567890abcdef")
-        _ = secrets.set(GitHubApp.clientName, GitHubApp.clientId)
-        let clock = TestClock()
-        let api = GitHubApi(store: secrets, http: gitHubReplies(), clock: { clock.now })
-        _ = await api.refresh()
-        XCTAssertTrue(settings.setFlag(IntegrationSettings.developer, true))
-        XCTAssertTrue(settings.setFlag(IntegrationSettings.gitHub, true))
-        let opener = RecordingOpener()
-        let parts = DashboardParts(gitHub: api, gitHubSignedIn: { true }, urlOpener: opener)
-
-        let first = newHost(parts)
-        for _ in 0..<3 {
-            XCTAssertTrue(first.openGit("github/1/2"))
-        }
-        first.dispose()
-        let second = newHost(parts)
-
-        XCTAssertFalse(second.openGit("github/1/2"))
-        XCTAssertTrue(wait { opener.opened.count == 3 })
-        second.dispose()
-    }
-
-    func testTheThrottleCountsOpensPerWindowAndRemembersRefreshTimes() {
-        let throttle = DashboardThrottle()
-        let start = Date(timeIntervalSince1970: 1_795_089_600)
-        for _ in 0..<3 {
-            XCTAssertTrue(throttle.allowOpen(start))
-        }
-        XCTAssertFalse(throttle.allowOpen(start.addingTimeInterval(9)))
-        XCTAssertTrue(throttle.allowOpen(start.addingTimeInterval(10)))
-
-        XCTAssertNil(throttle.lastRefresh("github"))
-        throttle.refreshed("github", at: start)
-        XCTAssertEqual(throttle.lastRefresh("github"), start)
-        throttle.forgetRefresh("github")
-        XCTAssertNil(throttle.lastRefresh("github"))
-    }
-
-    func testOpenGitDoesNothingWhileGitHubIsOffOrThereIsNoOpener() async {
-        let secrets = MemorySecrets()
-        _ = secrets.set(GitHubApp.tokenName, "ghu_SecretTokenValue1234567890abcdef")
-        _ = secrets.set(GitHubApp.clientName, GitHubApp.clientId)
-        let clock = TestClock()
-        let api = GitHubApi(store: secrets, http: gitHubReplies(), clock: { clock.now })
-        _ = await api.refresh()
-        XCTAssertTrue(settings.setFlag(IntegrationSettings.developer, true))
-        XCTAssertTrue(settings.setFlag(IntegrationSettings.gitHub, true))
-        let opener = RecordingOpener()
-        let host = newHost(DashboardParts(gitHub: api, gitHubSignedIn: { true }, urlOpener: opener))
-
-        XCTAssertTrue(settings.setFlag(IntegrationSettings.gitHub, false))
-        XCTAssertFalse(host.openGit("github/1/0"))
-
-        XCTAssertTrue(settings.setFlag(IntegrationSettings.gitHub, true))
-        let bare = newHost(DashboardParts(gitHub: api, gitHubSignedIn: { true }))
-        XCTAssertFalse(bare.openGit("github/1/0"))
-        try? await Task.sleep(nanoseconds: 100_000_000)
-        XCTAssertTrue(opener.opened.isEmpty)
-        host.dispose()
-        bare.dispose()
-    }
-
-    func testTheDispatcherHandsAGitOpenTextToTheSessionAndDropsItWithoutOne() {
-        let dispatcher = Dispatcher(
-            input: FakeInput(), speakers: FakeLevel(level: Level(percent: 50, muted: false)),
-            microphone: FakeLevel(level: Level(percent: 50, muted: false)), brightness: FakeBrightness(level: 50),
-            display: FakeDisplay(rates: [60], current: 0))
-        let frame = Frame.text(kind: TextKind.gitOpen.rawValue, value: "github/1/0")
-        dispatcher.handle(frame)
-        XCTAssertEqual(dispatcher.dropped, 1)
-
-        var heard: [String] = []
-        dispatcher.gitOpen = { wire in
-            heard.append(wire)
-            return wire.hasSuffix("/0")
-        }
-        dispatcher.handle(frame)
-        dispatcher.handle(.text(kind: TextKind.gitOpen.rawValue, value: "github/1/1"))
-        XCTAssertEqual(heard, ["github/1/0", "github/1/1"])
-        XCTAssertEqual(dispatcher.dropped, 2)
     }
 
     func testAgentsAreNamedAndTheirSessionsSentOnStartAndOnChange() {

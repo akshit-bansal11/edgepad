@@ -27,7 +27,7 @@ From this phone to the laptop:
 - **Your input.** Touches, keys, text you type, gamepad and pen strokes, and buttons such as volume and brightness. Only while a laptop is connected.
 - **Clipboard.** Text or an image you copy, only if you turn on Share clipboard, and only when Edgepad is on screen, as Android allows.
 - **Files and shares.** A file, text or image you send on purpose, or share to Edgepad. Sent after you tap Send.
-- **Which pages are open.** Which dashboard pages the phone shows, so the laptop reads CPU, weather, AI or Git data only while one is on screen.
+- **Which pages are open.** Which dashboard pages the phone shows, so the laptop reads CPU or AI data only while one is on screen.
 - **Your answers.** The PIN you type, and Approve or Deny for an AI tool's permission request.
 - **Your switches.** Notifications, Developer mode, where captures are saved, pen size and colour, and whether to report the app in front.
 
@@ -37,7 +37,7 @@ From the laptop to this phone:
 - **Macros and apps.** Macro names and icons, and a list of apps you can add as a macro. Never the paths or commands behind them.
 - **Captures and files.** A screenshot or recording only if you chose Save to Phone, and files you send from the laptop.
 - **Clipboard and notifications.** Copied text or an image if clipboard sharing is on, and the laptop's notifications (app, title, short text) if both notification switches are on. Never logged.
-- **Dashboards.** While a dashboard page is open: computer load and disk use, weather, AI session names and states, AI usage and limits, and the titles of Git pull requests and issues.
+- **Dashboards.** While a dashboard page is open: computer load and disk use, AI session names and states, and AI usage and limits.
 - **Network page.** The laptop's connection type, band, link speed, signal, local address and gateway, and the result of a speed test. Never a Wi-Fi name.
 
 Stays on this phone: the battery, memory, storage and connection figures on the System page are read on the phone, only while that page is open, and are never sent anywhere.
@@ -52,15 +52,9 @@ A search of the phone, Windows, Mac and Linux source for web addresses found the
 |---|---|---|---|
 | `github.com` | phone and laptop apps | The update check (once a day unless you turn it off) and an update you choose to download | One request for the newest version; nothing about your device |
 | `speed.cloudflare.com` | laptop | Only when you tap Test speed | Test data; nothing about you |
-| `api.open-meteo.com`, `geocoding-api.open-meteo.com` | laptop | Only if the weather widget is on | The place you chose, to find its coordinates, then the forecast request |
-| `github.com`, `api.github.com` | laptop | Only after you sign in to GitHub there | Sign-in and renewing the sign-in (the read-only GitHub App "Edgepad Dashboard"; no client secret, no notifications), then read-only requests. It sees only the repositories you install it on; **Choose repos on GitHub** opens that page in your browser |
-| `gitlab.com`, or the GitLab server you enter | laptop | Only after you sign in to GitLab there | On gitlab.com: the device sign-in and renewing it (the "Edgepad" application, scopes `read_api` and `read_user` only, no client secret), then read-only requests. On a server you enter: a `read_api` token you paste, and read-only requests only; Edgepad never sends a sign-in request to your server. It never writes. |
-| `codeberg.org`, or the Gitea or Forgejo server you enter | laptop | Only after you paste a token | Read-only requests |
-| `api.bitbucket.org` | laptop | Only after you paste a token | Read-only requests |
-| `gitee.com` | laptop | Only after you paste a token | Read-only requests |
 | `getedgepad.com`, `discord.gg` (the Edgepad Discord invite), and the ViGEmBus page on `github.com` | your browser | Only when you tap a link | Nothing from Edgepad |
 
-Edgepad never writes to a Git host: a built-in gate refuses every request that is not a read. There is no account, no analytics, no crash reporting and no advertising.
+There is no account, no analytics, no crash reporting and no advertising.
 
 ## On your laptop
 
@@ -72,7 +66,6 @@ Edgepad never writes to a Git host: a built-in gate refuses every request that i
 - *Send to*: a shortcut in your own Send to folder.
 - *Notification access*: only if you forward notifications; Windows asks.
 - *Virtual controller*: the gamepad needs the ViGEmBus driver, which you install yourself. Edgepad only opens its download page.
-- Sign-in tokens are kept encrypted for your Windows account.
 
 **Mac**
 
@@ -81,14 +74,14 @@ Edgepad never writes to a Git host: a built-in gate refuses every request that i
 - *Local Network*: so the phone can find the Mac over Wi-Fi, when you turn on Wi-Fi connections.
 - *Automation*: to ask Music or Spotify what is playing and to move it, to read the front tab’s title and address in Chrome, Safari and similar browsers so the phone can show the service’s logo (only the service’s name is sent to the phone, never the title or address), and to sleep, restart or shut down the Mac from the phone's Power page.
 - *Files and folders*: Desktop, Documents and Downloads, to find a screenshot or recording you asked to receive on the phone.
-- *Notifications and login item*: alerts for a phone asking to pair and for a new version; Start at login is a normal login item. Sign-in tokens go in your Keychain.
+- *Notifications and login item*: alerts for a phone asking to pair and for a new version; Start at login is a normal login item.
 - Not requested: Input Monitoring and Screen Recording. Captures use macOS's own shortcuts.
 
 **Linux**
 
 - *Typing device*: `/dev/uinput`, opened for the person at the keyboard through a udev rule and a module setting that the installer adds once, as administrator.
 - *Bluetooth*: BlueZ, on the system bus, to listen for the phone you paired.
-- *Desktop services* on the session bus: notifications, media players (MPRIS), power (UPower), sleep and lock (login1), NetworkManager for the Network page, the desktop's dark-mode setting, display refresh rates, the tray, and the Secret Service for sign-in tokens.
+- *Desktop services* on the session bus: notifications, media players (MPRIS), power (UPower), sleep and lock (login1), NetworkManager for the Network page, the desktop's dark-mode setting, display refresh rates and the tray.
 - *Start at login*: an autostart entry in your own config folder, when you turn it on.
 
-**AI tools, on any laptop.** Only with Developer mode on. Edgepad reads the local session and usage files of Claude Code, Codex, Gemini CLI and OpenCode, and connecting one adds a small hook or plug-in to that tool's own settings. Git tokens are kept encrypted on the laptop, in its own credential store, and are never sent to the phone.
+**AI tools, on any laptop.** Only with Developer mode on. Edgepad reads the local session and usage files of Claude Code, Codex, Gemini CLI and OpenCode, and connecting one adds a small hook or plug-in to that tool's own settings. Earlier versions could also sign in to Git hosts; from 5.2.5 the apps no longer do, and delete any such sign-in or token, and the saved weather city, once on first start. A locked Linux keyring may keep an old item, which is never read again.

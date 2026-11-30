@@ -9,39 +9,18 @@ namespace Edgepad.Tests;
 public sealed class DevRowsTests : IDisposable
 {
     private static readonly string[] AiIds = ["claude", "codex", "gemini", "opencode"];
-    private static readonly string[] GitIds = ["github", "gitlab", "gitea", "bitbucket", "gitee"];
 
     private readonly DirectoryInfo dir = Directory.CreateTempSubdirectory("edgepad-devrows");
 
     public void Dispose() => dir.Delete(recursive: true);
 
     [Fact]
-    public void EveryFailedSaveHasASentenceAndOnlySavedHasNone()
-    {
-        foreach (var status in Enum.GetValues<GitSaveStatus>())
-        {
-            var message = DevRows.SaveMessage(status);
-            if (status == GitSaveStatus.Saved)
-            {
-                Assert.Null(message);
-            }
-            else
-            {
-                Assert.False(string.IsNullOrWhiteSpace(message), status.ToString());
-            }
-        }
-    }
+    public void EveryProviderHasSetupSteps() =>
+        Assert.All(DevProviders.All, provider => Assert.True(DevRows.StepsFor(provider.Id).Length > 0));
 
     [Fact]
-    public void EveryProviderHasSetupStepsExceptGitLabUntilItsSignInShips() =>
-        Assert.All(DevProviders.All, provider => Assert.Equal(provider.Id != "gitlab", DevRows.StepsFor(provider.Id).Length > 0));
-
-    [Fact]
-    public void TheRegistryListsFourAiToolsAndFiveGitHosts()
-    {
+    public void TheRegistryListsFourAiTools() =>
         Assert.Equal(AiIds, DevProviders.Of(DevKind.Ai).Select(p => p.Id));
-        Assert.Equal(GitIds, DevProviders.Of(DevKind.Git).Select(p => p.Id));
-    }
 
     [Fact]
     public void AnAiRowOffersConnectUntilConnectedThenDisconnect()
@@ -70,69 +49,6 @@ public sealed class DevRowsTests : IDisposable
         var busy = DevRows.Ai("OpenCode", new AgentState(AgentStatus.NotConnected), busy: true, DateTimeOffset.Now);
         Assert.False(busy.GoEnabled);
         Assert.False(busy.CanHowTo);
-    }
-
-    [Fact]
-    public void AnExpiredGitLabSignInSaysSoAndStillOffersSignIn()
-    {
-        var plain = DevRows.GitLab("GitLab", false, false, false, string.Empty, false);
-        var expired = DevRows.GitLab("GitLab", false, false, false, string.Empty, false, expired: true);
-        Assert.NotEqual(plain.Status, expired.Status);
-        Assert.True(plain.Calm);
-        Assert.False(expired.Calm);
-        Assert.NotNull(expired.Go);
-        Assert.True(expired.GoEnabled);
-
-        // Signed in again, or signing in, the notice is gone.
-        Assert.Equal(DevRows.GitLab("GitLab", true, false, false, "ana", false).Status, DevRows.GitLab("GitLab", true, false, false, "ana", false, expired: true).Status);
-        Assert.Equal(DevRows.GitLab("GitLab", false, true, true, string.Empty, false).Status, DevRows.GitLab("GitLab", false, true, true, string.Empty, false, expired: true).Status);
-    }
-
-    [Fact]
-    public void GitLabRowFollowsItsSignIn()
-    {
-        var idle = DevRows.GitLab("GitLab", false, false, false, string.Empty, false);
-        Assert.NotNull(idle.Go);
-        Assert.True(idle.GoEnabled);
-        Assert.Null(idle.Undo);
-        Assert.False(idle.CanHowTo);
-
-        var signing = DevRows.GitLab("GitLab", false, true, true, string.Empty, false);
-        Assert.Null(signing.Go);
-        Assert.NotNull(signing.Undo);
-
-        var done = DevRows.GitLab("GitLab", true, false, false, "ana", false);
-        Assert.True(done.Dot);
-        Assert.Null(done.Go);
-        Assert.Contains("ana", done.Status, StringComparison.Ordinal);
-        Assert.NotNull(done.Undo);
-    }
-
-    [Fact]
-    public void GitHubRowFollowsItsSignIn()
-    {
-        Assert.False(DevRows.GitHub("GitHub", configured: false, false, false, false, string.Empty).GoEnabled);
-
-        var signing = DevRows.GitHub("GitHub", true, false, signingIn: true, codeShown: true, string.Empty);
-        Assert.Null(signing.Go);
-        Assert.NotNull(signing.Undo);
-
-        var done = DevRows.GitHub("GitHub", true, signedIn: true, false, false, "octo");
-        Assert.True(done.Dot);
-        Assert.Contains("octo", done.Status, StringComparison.Ordinal);
-
-        var again = DevRows.GitHub("GitHub", true, false, false, false, string.Empty, reSignIn: true);
-        Assert.Equal(LinuxStrings.Integrations_ReSignIn, again.Status);
-        Assert.NotNull(again.Go);
-    }
-
-    [Fact]
-    public void ATokenRowOffersAddUntilSignedIn()
-    {
-        Assert.NotNull(DevRows.Token("Gitea", false, string.Empty, saving: false).Go);
-        var done = DevRows.Token("Gitea", true, "me", saving: false);
-        Assert.Null(done.Go);
-        Assert.NotNull(done.Undo);
     }
 
     [Fact]

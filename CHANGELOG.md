@@ -4,14 +4,24 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Removed
+
+- **The Git screen is removed.** The phone no longer lists repositories, issues and pull requests from GitHub, GitLab, Gitea/Forgejo/Codeberg, Bitbucket and Gitee, and the laptop apps no longer sign in to any of them. The For developers window lists only the AI tools, and the Developer tile on the phone opens the AI screen.
+- **The weather widget is removed.** The trackpad no longer draws weather, and the laptop apps no longer contact open-meteo.com. The city setting is gone from the Integrations window.
+- **Old sign-ins are deleted, once.** On first start, each laptop app deletes the Git sign-ins and tokens an earlier version stored, and the saved weather city and Git settings. A locked Linux keyring may keep an old item; it is never read again.
+- **No wire-protocol change.** The protocol stays at version 6, and older and newer halves keep working together. The removed ids stay reserved and are never reused: TEXT 35 and 38, BLOB kind 7, the weather and Git FEATURE tokens, and DASH_WATCH bits 2 and 4. A half that receives one ignores it.
+- **The phone's saved widgets and Controls order carry over.** A saved weather widget is ignored.
+
 ### Fixed
 
+- **Laptop (Windows): the now-playing card follows VLC when it plays and another player (Spotify) is open but paused.**
 - **Phone: the battery row and the button row stay below a camera notch** upright, on phones whose window does not report it.
 - **Phone: the Discord icon shows on the opening screen** on Android 13 and older.
 - **Phone: sideways, "Tap anywhere to continue" no longer sits on the Discord button** on the opening screen.
 - **Linux: the tests pass on a desktop in another language** (they ran in the desktop's language and looked for English words). Reported by a French user, #126.
 - **Laptop: a Check for updates now row** in the tray menu under Settings, beside the daily switch. It always answers: the update, "up to date", or that the check could not be made. It also offers an update you skipped or put off.
 - **Laptop: the tray menu header shows the Edgepad logo** where a generic phone shape stood.
+- **Phone: sideways, the Corners page draws a sideways phone**, so the lit edge shows the corner the dial is on.
 
 ## [5.2.4] - 2026-11-29
 

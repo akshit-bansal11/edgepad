@@ -39,23 +39,9 @@ public final class DashboardParts {
     public let codex: CodexWatcher?
     /// Claude Code on.
     public let claude: ClaudeSpend?
-    /// Weather on.
-    public let weather: WeatherClient?
-    /// GitHub on.
-    public let gitHub: GitHubApi?
-    /// Whether a GitHub token is saved (`GitHubSignIn.isSignedIn`).
-    public let gitHubSignedIn: (() -> Bool)?
-    /// The token-pasting git hosts that are set up (Gitea, Bitbucket, Gitee); each one is used only while its settings
-    /// switch is on.
-    public let gitHosts: [GitHost]?
-    /// Opens an address a git host's page named, in the default browser. Without one, GIT_OPEN is dropped and counted.
-    public let urlOpener: UrlOpening?
     /// Whether the agent's hook was heard since it was connected (`UsageStore.lastHeard` at least 0). Nil counts every
     /// agent as heard.
     public let agentHeard: ((String) -> Bool)?
-    /// The link-open limit and the per-host refresh times; the app passes the one it holds so a host made again does
-    /// not reset them.
-    public let throttle: DashboardThrottle
 
     private let gate = NSLock()
     private var hosts: [WeakHost] = []
@@ -67,26 +53,14 @@ public final class DashboardParts {
         broker: PermissionBroker? = nil,
         codex: CodexWatcher? = nil,
         claude: ClaudeSpend? = nil,
-        weather: WeatherClient? = nil,
-        gitHub: GitHubApi? = nil,
-        gitHubSignedIn: (() -> Bool)? = nil,
-        gitHosts: [GitHost]? = nil,
-        urlOpener: UrlOpening? = nil,
-        agentHeard: ((String) -> Bool)? = nil,
-        throttle: DashboardThrottle = DashboardThrottle()
+        agentHeard: ((String) -> Bool)? = nil
     ) {
-        self.throttle = throttle
         self.sessions = sessions
         self.limits = limits
         self.spend = spend
         self.broker = broker
         self.codex = codex
         self.claude = claude
-        self.weather = weather
-        self.gitHub = gitHub
-        self.gitHubSignedIn = gitHubSignedIn
-        self.gitHosts = gitHosts
-        self.urlOpener = urlOpener
         self.agentHeard = agentHeard
         sessions?.changed = { [weak self] in self?.each { $0.sessionsChanged() } }
         limits?.changed = { [weak self] in self?.each { $0.limitsChanged() } }
@@ -122,20 +96,16 @@ public final class DashboardParts {
 }
 
 /// One phone link's side of the dashboard, made on one `DashboardParts`; `DashboardLink` makes it again whenever a
-/// switch moves. Nothing runs until the phone asks: `onWatch` (DASH_WATCH) starts the stats reporter for bits 0 and 1,
-/// the weather for bit 2 (asked again every 30 min while it stays set; the client caches), sends limit and spend
-/// snapshots for bit 3 and then their changes, and refreshes GitHub for bit 4 (at most once a minute) and sends BLOB
-/// GIT after each refresh that changed it, and opens the address a TEXT GIT_OPEN names (`openGit`). Sessions are sent on every change whatever the mask. Approvals go out as
-/// BLOB PERM_ASK, their end as TEXT PERM_GONE. Every frame and blob is handed to the session on the main queue, which
+/// switch moves. Nothing runs until the phone asks: `onWatch` (DASH_WATCH) starts the stats reporter for bits 0, 1 and
+/// 5, and sends limit and spend snapshots for bit 3 and then their changes; bits 2 and 4 are reserved (they were the
+/// weather and the GitHub page) and do nothing. Sessions are sent on every change whatever the mask. Approvals go out
+/// as BLOB PERM_ASK, their end as TEXT PERM_GONE. Every frame and blob is handed to the session on the main queue, which
 /// is the only one a `Session` may be called on. The twin of the laptop core's IntegrationHost.
 public final class IntegrationHost {
     public static let widgetsBit = StatsReporter.widgetsBit
     public static let screenBit = StatsReporter.screenBit
     public static let netBit = StatsReporter.netBit
-    public static let weatherBit = 4
     public static let aiBit = CodexWatcher.aiBit
-    public static let gitHubBit = 16
-    public static let weatherEvery = WeatherClient.forecastFor
 
     private let send: (Frame) -> Void
     private let blobs: BlobSender?
@@ -144,41 +114,24 @@ public final class IntegrationHost {
     private let stats: StatsSource?
     private let net: NetInfoSource?
     private let speed: SpeedTest
-    private let clock: () -> Date
     private let onMain: (@escaping () -> Void) -> Void
-    private let startTimer: (@escaping () -> Void, TimeInterval) -> Stoppable
     private let reporterTimer: ((@escaping () -> Void) -> Stoppable)?
     private let gate = NSLock()
     private var reporter: StatsReporter?
-    private var weatherTimer: Stoppable?
-    private var gitHubTimer: Stoppable?
-    private var weatherSent: String?
-    private var weatherRetrying = false
-    // What a phone that has been sent no git page holds is the empty body.
-    private var gitHubSent = ""
-    // What this phone was last sent for each token host (by id), so an unchanged page is not sent again.
-    private var gitSent: [String: String] = [:]
-    // Whether the phone was last told GitLab's sign-in expired, so it is told again only when that moves.
-    private var gitLabWasExpired = false
-    // The key of GitHub's last refresh in the process-wide throttle.
-    private static let gitHubKey = "github"
-    private let weatherRetryAfter: TimeInterval
     private var watch = 0
     private var disposed = false
     // The last `maxEnded` ask ids that ended, newest last, so a PERM_ASK blob still queued for one is never sent.
     private static let maxEnded = 64
-    // A refresh this recent already answers a sign-in, so `signedInChanged` does not ask GitHub twice.
-    private static let justRefreshed: TimeInterval = 5
     private var ended: Set<String> = []
     private var endedOrder: [String] = []
 
     /// - Parameters:
     ///   - send: Writes one frame to this phone; only ever called on `onMain`.
-    ///   - blobs: This session's blob sender; only ever called on `onMain`. Nil sends no approval or GitHub blob.
+    ///   - blobs: This session's blob sender; only ever called on `onMain`. Nil sends no approval blob.
     ///   - stats: The Mac's numbers, when this build has a source.
     ///   - onMain: Runs work on the session's queue, the main one. Tests run it inline.
-    ///   - startTimer: Runs the action now and then every interval on another queue until stopped. Tests pass their own,
-    ///     which the stats reporter then uses too.
+    ///   - startTimer: Runs the action now and then every interval until stopped. Tests pass their own for the stats
+    ///     reporter; without one the reporter uses its own.
     ///   - net: The Mac's connection facts, when this build has them; with it the phone gets NET_INFO and may run a
     ///     speed test.
     ///   - speedTest: The speed test runner; tests pass one with a fake transport.
@@ -188,14 +141,11 @@ public final class IntegrationHost {
         settings: IntegrationSettings,
         parts: DashboardParts,
         stats: StatsSource? = nil,
-        clock: @escaping () -> Date = Date.init,
         onMain: @escaping (@escaping () -> Void) -> Void = { DispatchQueue.main.async(execute: $0) },
         startTimer: ((@escaping () -> Void, TimeInterval) -> Stoppable)? = nil,
-        weatherRetryAfter: TimeInterval = WeatherClient.retryAfter,
         net: NetInfoSource? = nil,
         speedTest: SpeedTest? = nil
     ) {
-        self.weatherRetryAfter = weatherRetryAfter
         self.net = net
         speed = speedTest ?? SpeedTest()
         self.send = send
@@ -203,14 +153,10 @@ public final class IntegrationHost {
         self.settings = settings
         self.parts = parts
         self.stats = stats
-        self.clock = clock
         self.onMain = onMain
         if let startTimer {
-            self.startTimer = startTimer
             reporterTimer = { startTimer($0, 1) }
         } else {
-            let queue = DispatchQueue(label: "edgepad.dashboard", qos: .utility)
-            self.startTimer = { action, every in Stoppable.repeating(every: every, on: queue, action) }
             reporterTimer = nil
         }
         parts.attach(self)
@@ -227,19 +173,6 @@ public final class IntegrationHost {
 
     private var agentsOn: Bool {
         Self.agentKeys.contains(where: settings.active)
-    }
-
-    // Whether any token-pasting git host (Gitea, Bitbucket, Gitee) is on and was handed to this host.
-    private var tokenHostsOn: Bool {
-        parts.gitHosts?.contains { settings.active($0.id) } ?? false
-    }
-
-    private var weatherOn: Bool {
-        settings.flag(IntegrationSettings.weather) && parts.weather != nil
-    }
-
-    private var gitHubOn: Bool {
-        settings.active(IntegrationSettings.gitHub) && parts.gitHub != nil
     }
 
     /// Call once the session has sent FEATURES: sends the current sessions and lets the agent readers see the phone.
@@ -264,9 +197,6 @@ public final class IntegrationHost {
                 features.append(Feature.netinfo.rawValue)
             }
         }
-        if weatherOn && WeatherClient.cityFrom(settings.text(IntegrationSettings.city)) != nil {
-            features.append(Feature.weather.rawValue)
-        }
         // An agent counts once it actually works with Edgepad (heard from, Codex trusted), not as soon as its switch is on.
         if settings.active(IntegrationSettings.claude) && parts.sessions != nil && heard(AgentToken.claude) {
             features.append(Feature.claude.rawValue)
@@ -282,15 +212,6 @@ public final class IntegrationHost {
         if settings.active(AgentToken.opencode.rawValue) && parts.sessions != nil && heard(AgentToken.opencode) {
             features.append(Feature.opencode.rawValue)
         }
-        if gitHubOn && parts.gitHubSignedIn?() == true {
-            features.append(Feature.github.rawValue)
-        }
-        // A token host counts once its token is saved and its switch is on.
-        for host in parts.gitHosts ?? [] where settings.active(host.id) {
-            if (host as? TokenGitHost)?.isSignedIn == true, let provider = DevProviders.find(host.id) {
-                features.append(provider.featureToken)
-            }
-        }
         if settings.flag(IntegrationSettings.developer) {
             features.append(Feature.developer.rawValue)
         }
@@ -303,18 +224,7 @@ public final class IntegrationHost {
         if settings.flag(IntegrationSettings.stats) && stats == nil {
             reasons.append(Feature.stats.rawValue + ":" + UnavailableReason.unsupported.rawValue)
         }
-        if settings.active(IntegrationSettings.gitHub) && parts.gitHubSignedIn?() != true {
-            reasons.append(Feature.github.rawValue + ":" + UnavailableReason.noPermission.rawValue)
-        }
-        // A gitlab.com sign-in that GitLab stopped renewing: the phone says so instead of dropping the host.
-        if gitLabExpired() {
-            reasons.append(Feature.gitlab.rawValue + ":" + UnavailableReason.noPermission.rawValue)
-        }
         return reasons
-    }
-
-    private func gitLabExpired() -> Bool {
-        settings.active("gitlab") && (parts.gitHosts ?? []).contains { ($0 as? GitLabHost)?.signInExpired == true }
     }
 
     /// The phone's PERM_ANSWER. False (counted as dropped) when no ask waits for it.
@@ -339,7 +249,7 @@ public final class IntegrationHost {
         }
     }
 
-    /// The phone's DASH_WATCH, 0..63 (the Dispatcher drops anything larger).
+    /// The phone's DASH_WATCH, 0..63 (the Dispatcher drops anything larger). Bits 2 and 4 are reserved and ignored.
     public func onWatch(_ mask: Int) {
         gate.lock()
         guard !disposed else {
@@ -349,7 +259,6 @@ public final class IntegrationHost {
         let before = watch
         watch = mask
         let aiGained = before & Self.aiBit == 0 && mask & Self.aiBit != 0
-        let gitHubGained = before & Self.gitHubBit == 0 && mask & Self.gitHubBit != 0
         let netGained = before & Self.netBit == 0 && mask & Self.netBit != 0
         if mask & (Self.widgetsBit | Self.screenBit | Self.netBit) != 0, reporter == nil, let stats,
             settings.flag(IntegrationSettings.stats)
@@ -358,20 +267,6 @@ public final class IntegrationHost {
                 source: stats, send: { [weak self] frame in self?.push(frame) }, startTimer: reporterTimer, net: net)
         }
         let statsReporter = reporter
-        if mask & Self.weatherBit == 0 {
-            weatherTimer?.stop()
-            weatherTimer = nil
-            weatherSent = nil
-        } else if weatherTimer == nil && weatherOn {
-            weatherTimer = startTimer({ [weak self] in self?.refreshWeather() }, Self.weatherEvery)
-        }
-        if mask & Self.gitHubBit == 0 {
-            gitHubTimer?.stop()
-            gitHubTimer = nil
-            gitSent = [:]
-        } else if gitHubTimer == nil && (gitHubOn || tokenHostsOn) {
-            gitHubTimer = startTimer({ [weak self] in self?.refreshGit() }, GitHubRefresh.every)
-        }
         gate.unlock()
 
         statsReporter?.setWatch(mask)
@@ -381,45 +276,8 @@ public final class IntegrationHost {
             sendLimits()
             sendSpend()
         }
-        if gitHubGained && gitHubOn && parts.gitHub?.page != nil {
-            sendGitHub(force: true)
-        }
-        if gitHubGained && tokenHostsOn {
-            sendGitHosts()
-        }
         if netGained, let last = speed.last {
             push(.text(kind: TextKind.speedResult.rawValue, value: SpeedWire.encode(last)))
-        }
-    }
-
-    /// The app's GitHub sign-in finished or its token went (call it after FEATURES has been sent again). While the phone
-    /// watches bit 4 and GitHub is on: signed in refreshes at once, bypassing the 60 s interval one time (the timer is
-    /// started when the host has none), then sends the blob; signed out says UNAVAILABLE no-permission. Does nothing when
-    /// the phone is not watching, and never starts a timer then.
-    public func signedInChanged() {
-        gate.lock()
-        guard !disposed, watch & Self.gitHubBit != 0, gitHubOn else {
-            gate.unlock()
-            return
-        }
-        if parts.gitHubSignedIn?() != true {
-            gate.unlock()
-            push(.text(kind: TextKind.unavailable.rawValue, value: unavailable().joined(separator: "/")))
-            return
-        }
-        var refresh = false
-        if gitHubTimer == nil {
-            // The new timer runs the first refresh now.
-            gitHubTimer = startTimer({ [weak self] in self?.refreshGit() }, GitHubRefresh.every)
-        } else if parts.throttle.lastRefresh(Self.gitHubKey)
-            .map({ clock().timeIntervalSince($0) >= Self.justRefreshed }) ?? true
-        {
-            parts.throttle.forgetRefresh(Self.gitHubKey)
-            refresh = true
-        }
-        gate.unlock()
-        if refresh {
-            refreshGitHub()
         }
     }
 
@@ -435,10 +293,6 @@ public final class IntegrationHost {
         let statsReporter = reporter
         reporter = nil
         speed.dispose()
-        weatherTimer?.stop()
-        weatherTimer = nil
-        gitHubTimer?.stop()
-        gitHubTimer = nil
         gate.unlock()
 
         statsReporter?.dispose()
@@ -526,173 +380,6 @@ public final class IntegrationHost {
         }
     }
 
-    private func refreshWeather(isRetry: Bool = false) {
-        guard let weather = parts.weather, watching(Self.weatherBit) else { return }
-        let city = settings.text(IntegrationSettings.city)
-        Task { [weak self] in
-            let info = await weather.get(city)
-            self?.weatherArrived(DashWire.encodeWeather(info))
-            if info == nil && !isRetry {
-                self?.retryWeatherOnce()
-            }
-        }
-    }
-
-    // A failed fetch is asked again once after the client's own back-off, not left for the 30 min timer.
-    private func retryWeatherOnce() {
-        gate.lock()
-        guard !disposed, !weatherRetrying else {
-            gate.unlock()
-            return
-        }
-        weatherRetrying = true
-        gate.unlock()
-        let delay = weatherRetryAfter
-        Task { [weak self] in
-            try? await Task.sleep(nanoseconds: UInt64(max(0, delay) * 1_000_000_000))
-            guard let self else { return }
-            self.gate.withLock { self.weatherRetrying = false }
-            self.refreshWeather(isRetry: true)
-        }
-    }
-
-    private func weatherArrived(_ text: String) {
-        gate.lock()
-        guard !disposed, watch & Self.weatherBit != 0, text != weatherSent else {
-            gate.unlock()
-            return
-        }
-        weatherSent = text
-        gate.unlock()
-        push(.text(kind: TextKind.weather.rawValue, value: text))
-    }
-
-    // One tick of the git timer: GitHub, then every token host that is on.
-    private func refreshGit() {
-        refreshGitHub()
-        refreshGitHosts()
-    }
-
-    private func refreshGitHosts() {
-        let hosts = (parts.gitHosts ?? []).filter { settings.active($0.id) }
-        guard !hosts.isEmpty else { return }
-        Task { [weak self] in
-            for host in hosts {
-                _ = await host.refresh()
-            }
-            guard let self else { return }
-            self.tellGitLabExpiry()
-            guard self.watching(Self.gitHubBit) else { return }
-            self.sendGitHosts()
-        }
-    }
-
-    // GitLab's renewal was refused (or a sign-in since fixed it): tell the phone now, as GitHub's revoked token is.
-    private func tellGitLabExpiry() {
-        let expired = gitLabExpired()
-        gate.lock()
-        let moved = !disposed && expired != gitLabWasExpired
-        gitLabWasExpired = expired
-        gate.unlock()
-        if moved {
-            push(.text(kind: TextKind.unavailable.rawValue, value: unavailable().joined(separator: "/")))
-        }
-    }
-
-    // Each token host that is on gets its page sent when it differs from what this phone holds; a host that went off or
-    // signed out sends nothing.
-    private func sendGitHosts() {
-        for host in (parts.gitHosts ?? []) where settings.active(host.id) {
-            let text = host.page?.body ?? ""
-            gate.lock()
-            let skip = disposed || text == (gitSent[host.id] ?? "")
-            if !skip {
-                gitSent[host.id] = text
-            }
-            gate.unlock()
-            if skip { continue }
-            let body = Array(text.utf8)
-            onMain { [weak self] in
-                guard let self, !self.isDisposed else { return }
-                self.blobs?.send(.git, label: "git", data: body)
-            }
-        }
-    }
-
-    private func refreshGitHub() {
-        guard let gitHub = parts.gitHub else { return }
-        gate.lock()
-        let now = clock()
-        guard
-            GitHubRefresh.shouldRun(
-                last: parts.throttle.lastRefresh(Self.gitHubKey), now: now,
-                watchBit4: !disposed && watch & Self.gitHubBit != 0)
-        else {
-            gate.unlock()
-            return
-        }
-        parts.throttle.refreshed(Self.gitHubKey, at: now)
-        gate.unlock()
-        Task { [weak self] in
-            let result = await gitHub.refresh()
-            guard let self, self.watching(Self.gitHubBit) else { return }
-            if result.result == .noPermission {
-                // The token was refused and deleted: tell the phone now, not at the next connect.
-                self.push(
-                    .text(
-                        kind: TextKind.unavailable.rawValue,
-                        value: Feature.github.rawValue + ":" + UnavailableReason.noPermission.rawValue))
-                return
-            }
-            self.sendGitHub()
-        }
-    }
-
-    // What this host last sent is remembered, so a second phone still gets data the first already has, and an
-    // unchanged list is not sent twice. `force` resends when the phone opens the screen again.
-    private func sendGitHub(force: Bool = false) {
-        guard let gitHub = parts.gitHub else { return }
-        let text = gitHub.page?.body ?? ""
-        gate.lock()
-        let same = gitHubSent == text
-        gitHubSent = text
-        gate.unlock()
-        if same && !force { return }
-        let body = Array(text.utf8)
-        onMain { [weak self] in
-            guard let self, !self.isDisposed else { return }
-            self.blobs?.send(.git, label: "git", data: body)
-        }
-    }
-
-    /// The phone's TEXT GIT_OPEN (`host/listRevision/index`). Opens the address this laptop fetched for that revision
-    /// and index in the default browser, and says whether it was accepted; anything else is refused and the caller
-    /// drops and counts it (see `GitOpenGate`).
-    public func openGit(_ wire: String) -> Bool {
-        guard !isDisposed, let opener = parts.urlOpener, let url = GitOpenGate.resolve(wire, hosts: git),
-            openAllowed()
-        else {
-            return false
-        }
-        DispatchQueue.global(qos: .utility).async { _ = opener.open(url) }
-        return true
-    }
-
-    // At most `DashboardThrottle.maxOpens` opens per window for the whole process, however often a phone makes its link
-    // again.
-    private func openAllowed() -> Bool {
-        parts.throttle.allowOpen(clock())
-    }
-
-    // A token host counts only while its own switch (the settings key named by its id) is on.
-    private func git(_ id: String) -> GitHost? {
-        if let gitHub = parts.gitHub, gitHubOn, gitHub.id == id {
-            return gitHub
-        }
-        guard settings.active(id) else { return nil }
-        return parts.gitHosts?.first(where: { $0.id == id })
-    }
-
     // Only queued here; the dead-link check and the write happen on the session's queue.
     private func push(_ frame: Frame) {
         onMain { [weak self] in
@@ -756,11 +443,6 @@ public final class DashboardLink {
         host.answer(wire)
     }
 
-    /// The phone's GIT_OPEN.
-    public func openGit(_ wire: String) -> Bool {
-        host.openGit(wire)
-    }
-
     /// A switch moved: the host is made again on the newest parts and given the phone's watch.
     public func rebuild() {
         guard !disposed else { return }
@@ -769,8 +451,6 @@ public final class DashboardLink {
         old.dispose()
         host.start()
         host.onWatch(watch)
-        // A GitHub sign-in or sign-out reaches a phone on its GitHub page now; any other switch finds a refresh just made.
-        host.signedInChanged()
     }
 
     /// The session ended. The phone stops being counted first, so the host's dispose sees it gone. Runs once, here or

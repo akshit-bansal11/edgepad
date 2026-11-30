@@ -57,9 +57,6 @@ public sealed class DashboardWiringTests : IDisposable
         Assert.Null(parts.Sessions);
         Assert.Null(parts.Broker);
         Assert.Null(parts.Codex);
-        Assert.Null(parts.Weather);
-        Assert.Null(parts.GitHub);
-        Assert.False(File.Exists(Path.Combine(dir.FullName, IntegrationSettings.FileName)));
 
         using var link = new DashboardLink(dashboard, _ => { }, Blobs());
         var features = new Text((byte)TextKind.Features, "annotate/capture");
@@ -108,7 +105,7 @@ public sealed class DashboardWiringTests : IDisposable
     [InlineData("", "", "")]
     [InlineData("capture", "", "capture")]
     [InlineData("", "stats", "stats")]
-    [InlineData("capture", "stats/github", "capture/stats/github")]
+    [InlineData("capture", "stats/claude", "capture/stats/claude")]
     public void EntriesJoinWithOneSlash(string text, string more, string expected) =>
         Assert.Equal(expected, DashboardLink.Join(text, more.Split('/', StringSplitOptions.RemoveEmptyEntries)));
 

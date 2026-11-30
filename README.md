@@ -76,14 +76,14 @@ It is for the times the laptop is across the room rather than under your hands: 
 **On the phone**
 
 - **Stats.** Controls > Stats shows System and Network pages for each laptop and for the phone.
-- **Trackpad widgets.** Clock, weather, system and network drawn behind the trackpad.
+- **Trackpad widgets.** Clock, system and network drawn behind the trackpad.
 - **Power.** Lock, sleep, hibernate, restart or shut down the laptop from the Controls popup. Restart and shut down wait 60 seconds, cancellable on the phone or the laptop. Each laptop shows only what it can do.
 - **Quick Settings tile** and play/pause and volume buttons in the stay-connected notification.
 - **Laptop notifications.** Off by default; Linux only for now.
 
 **For developers (optional, off until connected)**
 
-- **AI screen and Git screen.** Limits, spend and sessions for Claude Code, Codex, Gemini CLI and OpenCode, with approvals answered from the phone; and a read-only list of repositories, issues and pull requests from GitHub, GitLab, Gitea, Forgejo, Codeberg, Bitbucket and Gitee. See [Optional extras](#optional-extras).
+- **AI screen.** Limits, spend and sessions for Claude Code, Codex, Gemini CLI and OpenCode, with approvals answered from the phone. See [Optional extras](#optional-extras).
 
 **And**
 
@@ -186,18 +186,15 @@ Read more: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the apps, their thre
 
 Edgepad does everything above without these. They are here if you want them, and each one is off until you turn it on. In the laptop app, open the menu and choose **Integrations…**. Nothing is assumed to be installed.
 
-- **Trackpad widgets.** Clock, weather, system numbers and network (and AI usage, once Claude Code or Codex is connected), drawn behind the trackpad. Move them in the layout editor.
+- **Trackpad widgets.** Clock, system numbers and network (and AI usage, once Claude Code or Codex is connected), drawn behind the trackpad. Move them in the layout editor.
 - **Stats.** The laptop's processor, memory, disks and network, from Controls > Stats on the phone. Turn on System stats in the Integrations window.
 
-For developers, there are also an AI screen and a Git screen. They never appear in the phone's Controls until you connect them on the laptop, and you can hide any Controls tile with **Edit**.
+For developers, there is also an AI screen. It never appears in the phone's Controls until you connect an AI tool on the laptop, and you can hide any Controls tile with **Edit**.
 
 - **AI tools.** Claude Code, Codex, Gemini CLI and OpenCode. Approve their requests from the phone and see their sessions. Usage limits are shown for Claude Code and Codex only. Needs Claude Code, Codex 0.159 or newer, Gemini CLI or OpenCode. Nothing else to install: the hooks run the Edgepad app itself, and the app reads Claude spend from Claude Code's own transcripts.
-- **Git hosts.** A read-only list of repositories, issues and pull requests from GitHub, GitLab, Gitea, Forgejo, Codeberg, Bitbucket and Gitee. Edgepad calls no write endpoint of any host. GitHub signs in through a read-only GitHub App, "Edgepad Dashboard", which can read but never change anything and sees only the repositories you install it on. Private repositories show up once you choose them: click **Choose repos on GitHub** in the laptop window, or tap "Private repos missing?" on the phone. If you signed in before 5.0.0, sign in again.
 
 What leaves the laptop:
 
-- The city name, sent to open-meteo.com for the weather widget. Weather data by Open-Meteo.com.
-- Calls to the Git host you connect, made with your own sign-in or token, while it is connected.
 - The speed test, only when you tap it on the phone's Network page.
 - Nothing else. There is no server and no telemetry. Every destination is listed in [docs/DATA-AND-PERMISSIONS.md](docs/DATA-AND-PERMISSIONS.md).
 
@@ -210,7 +207,7 @@ Dollar amounts are estimates at API list prices, and the screens say so. A model
 
 Codex must trust the Edgepad plugin before its approvals work. This is a step inside Codex, not in Edgepad. In the Codex CLI, type `/hooks` and trust Edgepad. In the Codex desktop app, go to Settings > Hooks > Review hooks. The Integrations window waits until the first event arrives.
 
-Open the Integrations window from the tray icon > **Integrations…** on Windows and Linux, or the menu-bar icon > **Integrations…** on macOS. The AI and Git tiles appear in the phone's Controls only after you connect something here.
+Open the Integrations window from the tray icon > **Integrations…** on Windows and Linux, or the menu-bar icon > **Integrations…** on macOS. The AI tile appears in the phone's Controls only after you connect something here.
 
 Connect Claude Code:
 
@@ -240,21 +237,7 @@ Connect OpenCode:
 2. Click **Connect**. Edgepad adds its plugin to the OpenCode plugins folder.
 3. Restart open OpenCode sessions.
 
-Connect GitHub:
-
-1. Click **Sign in with GitHub**. A github.com page opens.
-2. Enter the code shown in the Integrations window and click **Authorize**.
-3. On your phone, turn on Settings › Developer › Developer mode, then open Controls › Developer › Git.
-
-Connect GitLab: click **Sign in** and enter the code on the page that opens. For a self-hosted server, click **Add a self-hosted server…**, and paste a personal access token with only the `read_api` scope. On gitlab.com, **Use a token instead** takes the same kind of token, and unlike the sign-in it does not run out after 2 hours.
-
-Connect Gitea, Forgejo or Codeberg: on your server, open Settings > Applications and create an access token with read access. Click **Add**, check the server address (Codeberg is the default) and paste the token.
-
-Connect Bitbucket: in your Atlassian account, create an API token with read access to Bitbucket. Click **Add**, enter your Bitbucket email and paste the token.
-
-Connect Gitee: on gitee.com, open Settings > Personal access tokens and create a token with read access. Click **Add** and paste the token.
-
-Before you uninstall Edgepad, press **Disconnect** for each AI tool in the Integrations window. Otherwise a leftover entry stays in each tool. To revoke GitHub access, open https://github.com/settings/apps/authorizations, find Edgepad Dashboard, and choose **Revoke**.
+Before you uninstall Edgepad, press **Disconnect** for each AI tool in the Integrations window. Otherwise a leftover entry stays in each tool.
 
 ## Languages
 

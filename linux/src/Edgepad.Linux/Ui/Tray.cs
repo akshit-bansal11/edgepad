@@ -69,7 +69,7 @@ internal sealed class Tray : IDisposable
     private readonly NativeMenuItem sendRow = new(LinuxStrings.Menu_SendFile);
     private readonly NativeMenuItem macrosRow = new(LinuxStrings.Menu_Macros);
     private readonly NativeMenuItem transfersRow = new(LinuxStrings.Menu_Transfers) { IsVisible = false };
-    private readonly NativeMenuItem integrationsRow = new(LinuxStrings.Menu_StatsWeather) { IsVisible = LinuxDashboard.Shared is not null };
+    private readonly NativeMenuItem integrationsRow = new(LinuxStrings.Menu_Stats) { IsVisible = LinuxDashboard.Shared is not null };
     private readonly NativeMenuItem developerRow = Toggle(LinuxStrings.Menu_DeveloperMode);
     private readonly NativeMenuItem developerIntegrationsRow = new(LinuxStrings.Menu_ForDevelopers);
     private readonly NativeMenuItem securityRow = new(LinuxStrings.Menu_Security);

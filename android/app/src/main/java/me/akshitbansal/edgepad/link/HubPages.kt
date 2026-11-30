@@ -1,10 +1,9 @@
 package me.akshitbansal.edgepad.link
 
-/** Which dashboard screen's DASH_WATCH bit each page of the Stats and Developer hubs sets. Pure, for a JVM test. */
+/** Which dashboard screen's DASH_WATCH bit each page of the Stats hub sets. Pure, for a JVM test. */
 object HubPages {
     const val SYSTEM = 0
     const val NETWORK = 1
-    const val GIT = 1
 
     /** This phone as the device needs nothing from the laptop, so it sets no bit on either page. */
     fun system(
@@ -16,8 +15,6 @@ object HubPages {
             page == NETWORK -> DashMask.Screen.NETWORK
             else -> DashMask.Screen.SYSTEM
         }
-
-    fun developer(page: Int): DashMask.Screen = if (page == GIT) DashMask.Screen.GITHUB else DashMask.Screen.AI
 }
 
 /** What the speed strip of the Network page shows for the laptop's last [SpeedResult]. */

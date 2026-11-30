@@ -125,38 +125,6 @@ public struct SpendEntry: Equatable {
     }
 }
 
-/// TEXT WEATHER.
-public struct WeatherInfo: Equatable {
-    public let tempTenthsC: Int
-    public let wmoCode: Int
-    public let city: String
-
-    public init(tempTenthsC: Int, wmoCode: Int, city: String) {
-        self.tempTenthsC = tempTenthsC
-        self.wmoCode = wmoCode
-        self.city = city
-    }
-}
-
-/// One line of BLOB GITHUB. `section` is R, M or N; `ci` is a `CiToken` raw value.
-public struct GitHubLine: Equatable {
-    public let section: String
-    public let repo: String
-    public let number: Int64
-    public let title: String
-    public let draft: Bool
-    public let ci: String
-
-    public init(section: String, repo: String, number: Int64, title: String, draft: Bool, ci: String) {
-        self.section = section
-        self.repo = repo
-        self.number = number
-        self.title = title
-        self.draft = draft
-        self.ci = ci
-    }
-}
-
 /// The body of a BLOB PERM_ASK once read: who asks, with which tool, and the cleaned text.
 public struct PermAsk: Equatable {
     public let agent: String
@@ -430,22 +398,6 @@ public enum DashWire {
         }
     }
 
-    // ---- WEATHER
-
-    /// "tempTenthsC/wmoCode/city"; nil is the empty payload, meaning no weather.
-    public static func encodeWeather(_ weather: WeatherInfo?) -> String {
-        guard let weather else { return "" }
-        let wmo = (0...99).contains(weather.wmoCode) ? weather.wmoCode : -1
-        return "\(min(max(weather.tempTenthsC, -999), 999))/\(wmo)/\(clean(weather.city, 24))"
-    }
-
-    public static func parseWeather(_ wire: String) -> WeatherInfo? {
-        let p = split(wire, "/", limit: 3)
-        guard p.count == 3, let temp = int(p[0]), let wmo = int(p[1]) else { return nil }
-        let code = (0...99).contains(wmo) ? wmo : -1
-        return WeatherInfo(tempTenthsC: min(max(temp, -999), 999), wmoCode: code, city: clean(p[2], 24))
-    }
-
     // ---- helpers
 
     /// Invisible and direction-changing code points, Unicode categories Cf, Zl and Zp: bidi controls and isolates,
@@ -568,62 +520,6 @@ public enum PermAskBody {
     private static func toolName(_ tool: String) -> String {
         let clean = tool.unicodeScalars.prefix(maxToolLength).map { isToolChar($0) ? $0 : "_" }
         return clean.isEmpty ? "unknown" : String(String.UnicodeScalarView(clean))
-    }
-}
-
-/// The body of a BLOB GITHUB: lines of `section TAB repo TAB number TAB title TAB flags TAB ci` joined by line feeds,
-/// at most 8 KiB.
-public enum GitHubBlob {
-    public static let maxBytes = 8192
-    public static let maxPerSection = 10
-    static let maxRepoPart = 100
-
-    /// Lines in the order given, an invalid one dropped, at most 10 per section, the last lines dropped until it fits
-    /// 8 KiB. An N line always reads `N TAB TAB count TAB TAB TAB none`.
-    public static func encode(_ lines: [GitHubLine]) -> String {
-        var perSection: [String: Int] = [:]
-        var rows: [String] = []
-        for raw in lines {
-            guard let line = normalise(raw) else { continue }
-            perSection[line.section, default: 0] += 1
-            guard perSection[line.section, default: 0] <= maxPerSection else { continue }
-            let fields = [line.section, line.repo, String(line.number), line.title, line.draft ? "d" : "", line.ci]
-            rows.append(fields.joined(separator: "\t"))
-        }
-        return DashWire.fit(rows, "\n", maxBytes)
-    }
-
-    /// Lines that do not read, or are blank, are skipped.
-    public static func parse(_ body: String) -> [GitHubLine] {
-        DashWire.split(body, "\n").compactMap { row in
-            let f = DashWire.split(row, "\t")
-            guard f.count == 6, let number = DashWire.long(f[2]) else { return nil }
-            let line = GitHubLine(section: f[0], repo: f[1], number: number, title: f[3], draft: f[4] == "d", ci: f[5])
-            return normalise(line)
-        }
-    }
-
-    private static func normalise(_ line: GitHubLine) -> GitHubLine? {
-        guard line.number >= 0 else { return nil }
-        let none = CiToken.none.rawValue
-        if line.section == "N" {
-            return GitHubLine(section: "N", repo: "", number: line.number, title: "", draft: false, ci: none)
-        }
-        guard line.section == "R" || line.section == "M", isRepo(line.repo) else { return nil }
-        let ci = CiToken(rawValue: line.ci).map(\.rawValue) ?? none
-        let title = DashWire.clean(line.title, 80)
-        return GitHubLine(
-            section: line.section, repo: line.repo, number: line.number, title: title, draft: line.draft, ci: ci)
-    }
-
-    private static func isRepo(_ repo: String) -> Bool {
-        let parts = DashWire.split(repo, "/")
-        return parts.count == 2 && parts.allSatisfy(isRepoPart)
-    }
-
-    private static func isRepoPart(_ part: String) -> Bool {
-        let scalars = part.unicodeScalars
-        return (1...maxRepoPart).contains(scalars.count) && scalars.allSatisfy(PermAskBody.isToolChar)
     }
 }
 

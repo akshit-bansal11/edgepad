@@ -58,7 +58,7 @@ internal sealed class TrayContext : ApplicationContext
     private readonly MenuRow startWithWindows = new(Strings.Menu_StartWithWindows, Icons.Power) { CheckOnClick = true, Switch = true };
     private readonly MenuRow macrosRow = new(Strings.Menu_Macros, Icons.Macro);
     private readonly MenuRow securityRow = new(Strings.Menu_Security, Icons.Smartphone);
-    private readonly MenuRow integrationsRow = new(Strings.Menu_StatsWeather, Icons.Sliders);
+    private readonly MenuRow integrationsRow = new(Strings.Menu_Stats, Icons.Sliders);
     private readonly MenuRow developerRow = new(Strings.Menu_DeveloperMode, Icons.Sliders) { CheckOnClick = true, Switch = true };
     private readonly MenuRow developerIntegrationsRow = new(Strings.Menu_ForDevelopers, Icons.Sliders);
     private readonly MenuRow networkRow = new(Strings.Menu_Network, Icons.Wifi) { CheckOnClick = true, Switch = true };
@@ -376,13 +376,6 @@ internal sealed class TrayContext : ApplicationContext
         // that an update or a moved Node.js left behind is re-stamped off this thread (no program runs while both agents are off).
         integrations.Trusted += () => ui.Post(_ => ReloadIntegrations(), null);
         integrations.DeveloperChanged += () => ui.Post(_ => OnDeveloperChanged(), null);
-        integrations.GitLabExpired += () => ui.Post(
-            _ =>
-            {
-                Balloon(Strings.Dev_GitLabExpired, ToolTipIcon.Warning, ShowDevelopers);
-                ReloadIntegrations();
-            },
-            null);
         integrations.Start();
         if (integrations.Settings.Flag(IntegrationSettings.Claude) || integrations.Settings.Flag(IntegrationSettings.Codex))
         {
@@ -1750,7 +1743,7 @@ internal sealed class TrayContext : ApplicationContext
     }
 
     /// <summary>
-    /// The Integrations window (stats, weather and city), not modal: a second click brings the open one to the front.
+    /// The Integrations window (stats), not modal: a second click brings the open one to the front.
     /// </summary>
     private void ShowIntegrations()
     {
@@ -1783,23 +1776,14 @@ internal sealed class TrayContext : ApplicationContext
 
     private IntegrationActions IntegrationActionsForWindow() => new(
         integrations.Settings,
-        integrations.SignIn,
         integrations.Status,
         integrations.ConnectAsync,
         integrations.DisconnectAsync,
         EnsureIntegrationsCurrent,
         integrations.LastHeard,
-        integrations.LoginAsync,
         text => _ = clipboard.SetTextQuietly(text),
-        Open,
         integrations.Changed,
-        integrations.SetDeveloper,
-        integrations.GitSignedIn,
-        integrations.SaveGitTokenAsync,
-        integrations.SignOutGit,
-        integrations.GitLab,
-        integrations.GitLabLoginAsync,
-        () => integrations.GitLabSignInExpired);
+        integrations.SetDeveloper);
 
     // Developer mode moved (the window, the tray or the phone). UI thread. The developer window stays open: its switch is how it is turned back on.
     private void OnDeveloperChanged() => ReloadIntegrations();

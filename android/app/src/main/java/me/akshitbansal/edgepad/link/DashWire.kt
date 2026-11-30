@@ -1,7 +1,6 @@
 package me.akshitbansal.edgepad.link
 
 import me.akshitbansal.edgepad.protocol.AgentToken
-import me.akshitbansal.edgepad.protocol.CiToken
 import me.akshitbansal.edgepad.protocol.SessionStateToken
 import me.akshitbansal.edgepad.protocol.LimitWindow as WireWindow
 
@@ -96,13 +95,6 @@ data class SpendEntry(
     val unpriced: Boolean = false,
 )
 
-/** TEXT WEATHER. [wmoCode] -1 is unknown. */
-data class WeatherInfo(
-    val tempTenthsC: Int,
-    val wmoCode: Int,
-    val city: String,
-)
-
 /** The kind token of TEXT NET_INFO. A token this build does not know reads as [OTHER]. */
 enum class NetKind(
     val token: String,
@@ -181,35 +173,7 @@ data class PermAsk(
 )
 
 /**
- * Which list of the GitHub page a BLOB GITHUB line belongs to, by its one-letter [char] on the wire: R is pull
- * requests waiting on the user's review, M the user's own, N the notification count.
- */
-enum class GithubSection(
-    val char: Char,
-) {
-    REVIEW('R'),
-    MINE('M'),
-    NOTIFICATIONS('N'),
-    ;
-
-    companion object {
-        fun of(token: String): GithubSection? =
-            if (token.length == 1) entries.firstOrNull { it.char == token[0] } else null
-    }
-}
-
-/** One BLOB GITHUB line. For [GithubSection.NOTIFICATIONS], [number] is the count and the rest is empty. */
-data class GithubRow(
-    val section: GithubSection,
-    val repo: String,
-    val number: Int,
-    val title: String,
-    val draft: Boolean,
-    val ci: CiToken,
-)
-
-/**
- * The decoders of the dashboard wire (TEXT 27..30 and 33..35, BLOB PERM_ASK and GITHUB), held to
+ * The decoders of the dashboard wire (TEXT 27..30, 33, 34, 36 and 37, and BLOB PERM_ASK), held to
  * protocol/dashboard-vectors.txt. Pure and never throwing: a hostile or short payload yields an empty list or null,
  * an entry that does not parse is dropped and the rest still count.
  */
@@ -221,7 +185,6 @@ object DashWire {
     private const val SPEND_FIELDS = 9
     private const val SESSION_FIELDS = 4
     private val UNPRICED_FLAGS = setOf("0", "1")
-    private const val WEATHER_FIELDS = 3
     private const val NET_FIELDS = 6
     private const val SPEED_FIELDS = 7
     private const val MAX_LINK_MBPS = 100_000
@@ -229,17 +192,13 @@ object DashWire {
     private const val MAX_MS = 3_600_000
     private const val MAX_UNIX_MIN = 100_000_000L
     private const val MAX_TEST_BYTES = 35_000_000L
-    private const val GITHUB_FIELDS = 6
     private const val PERM_PARTS = 3
     private const val PERCENT_MAX = 100
     private const val MAX_DISKS = 6
     private const val MAX_SESSIONS = 8
-    private const val MAX_PER_SECTION = 10
     private const val MAX_ASK_BYTES = 4096
     private const val MAX_TOOL = 24
     private const val MAX_MINUTES = 525_600
-    private const val TEMP_MAX = 999
-    private const val WMO_MAX = 99
     private const val ID_LENGTH = 12
 
     /** Indexes of the percent fields of STATS: cpu, ram, gpu, vram and packet loss. */
@@ -356,19 +315,6 @@ object DashWire {
             }
         }
 
-    /** Null for the empty payload (no weather) and for anything that is not `temp/wmo/city`. */
-    fun weather(text: String): WeatherInfo? {
-        val p = text.split('/', limit = WEATHER_FIELDS)
-        val temp = p.getOrNull(0)?.toIntOrNull()
-        val wmo = p.getOrNull(1)?.toIntOrNull()
-        if (p.size != WEATHER_FIELDS || temp == null || wmo == null) return null
-        return WeatherInfo(
-            temp.coerceIn(-TEMP_MAX, TEMP_MAX),
-            if (wmo in 0..WMO_MAX) wmo else -1,
-            p[2].replace('/', ' ').trim(),
-        )
-    }
-
     /** Null unless six `|` fields with numbers where numbers go. An unknown kind or band degrades, it does not drop. */
     fun netInfo(text: String): NetInfo? {
         val p = text.split('|')
@@ -434,28 +380,6 @@ object DashWire {
         if (p.size != PERM_PARTS || agent == null || !toolPattern.matches(p[1])) return null
         // Cleaned again here (idempotent): a laptop that skipped it cannot put a live control or bidi character on the sheet.
         return PermAsk(id, complete, agent, p[1], cleanText(p[2]))
-    }
-
-    fun github(body: ByteArray): List<GithubRow> {
-        val counts = HashMap<GithubSection, Int>()
-        return String(body, Charsets.UTF_8)
-            .split('\n')
-            .mapNotNull { line ->
-                val p = line.split('\t')
-                val section = GithubSection.of(p[0])
-                val number = p.getOrNull(2)?.toIntOrNull()
-                if (p.size != GITHUB_FIELDS || section == null || number == null || number < 0) {
-                    null
-                } else {
-                    val seen = counts.getOrDefault(section, 0)
-                    counts[section] = seen + 1
-                    if (seen >= MAX_PER_SECTION) {
-                        null
-                    } else {
-                        GithubRow(section, p[1], number, p[3], p[4] == "d", CiToken.of(p[5]))
-                    }
-                }
-            }
     }
 
     /** Every code point of Unicode category Cf, Zl or Zp: invisible, so never rendered raw (Trojan Source). */

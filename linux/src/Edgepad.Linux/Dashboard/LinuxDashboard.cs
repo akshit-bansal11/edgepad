@@ -10,7 +10,7 @@ namespace Edgepad.Dashboard;
 /// <summary>
 /// The Linux app's process-wide dashboard: the integration switches, the plugin installer, and the pieces each integration needs,
 /// made only while it is on and let go when it goes off (the boards, the approval broker, hook.json and the hook socket for Claude
-/// Code and Codex; the Codex reader; the weather and GitHub clients). One <see cref="DashboardLink"/> per phone session draws on
+/// Code and Codex; the Codex reader). One <see cref="DashboardLink"/> per phone session draws on
 /// them. With every integration off nothing is made: no socket, no hook.json, no timer, no thread, and FEATURES is unchanged.
 /// </summary>
 internal sealed class LinuxDashboard : IDisposable
@@ -18,9 +18,6 @@ internal sealed class LinuxDashboard : IDisposable
     // Long enough for the clipboard poll (one tick a second) to see the copy while it is quiet, so it is never sent to the phone.
     private static readonly TimeSpan QuietCopy = TimeSpan.FromMilliseconds(1500);
     private static readonly string[] AgentKeys = [AgentToken.Claude, AgentToken.Codex, AgentToken.Gemini, AgentToken.OpenCode];
-
-    // The git hosts besides GitHub: GitLab signs in by device flow (or takes a pasted token for a self-hosted server), the rest take a pasted token.
-    private static readonly string[] TokenKeys = ["gitlab", "gitea", "bitbucket", "gitee"];
 
     private readonly Lock gate = new();
     private readonly Lock applyGate = new();
@@ -30,10 +27,12 @@ internal sealed class LinuxDashboard : IDisposable
 
     // Gemini CLI and OpenCode have no plugin CLI: Edgepad writes its own entry into their config instead.
     private readonly HookConfigInstaller hookConfig;
+    private static readonly TimeSpan CleanupWait = TimeSpan.FromSeconds(5);
+
     private readonly Lazy<LinuxSecretStore> secrets = new(() => new LinuxSecretStore());
-    private readonly Lazy<Dictionary<string, TokenGitHost>> tokenHosts;
-    private readonly Lazy<GitHubSignIn> signIn;
-    private readonly Lazy<GitLabSignIn> gitlabSignIn;
+
+    // The first start's removal of the removed features' saved data (see the constructor); Dispose waits for it.
+    private readonly Task cleanup;
     private readonly Lazy<UsageStore> usage;
 
     // What EnsureCurrent last said about each agent (re-stamped, Node gone), until the next Connect or Disconnect. Under gate.
@@ -43,14 +42,8 @@ internal sealed class LinuxDashboard : IDisposable
     private Agents? agents;
     private CodexWatcher? codex;
     private ClaudeSpendWatcher? claude;
-    private WeatherClient? weather;
-    private GitHubApi? github;
     private LinuxStats? stats;
     private LinuxNetInfo? netInfo;
-    private static readonly ProcessUrlOpener BrowserOpener = new(ProcessUrlOpener.Linux);
-
-    // One for the process: a phone's links are rebuilt on every switch, and must not reset the open limit or the refresh times.
-    private readonly DashboardThrottle throttle = new();
     private DashboardParts parts;
     private bool disposed;
 
@@ -65,29 +58,13 @@ internal sealed class LinuxDashboard : IDisposable
     public LinuxDashboard(string folder, string version)
     {
         this.folder = folder;
-        parts = new DashboardParts { Throttle = throttle };
+        parts = new DashboardParts();
         Settings = new IntegrationSettings(Path.Combine(folder, IntegrationSettings.FileName));
         var bundle = new ResourcePluginSource(typeof(LinuxDashboard).Assembly);
         installer = new PluginInstaller(bundle, Settings, PluginInstaller.DefaultRoot(), version);
         hookConfig = new HookConfigInstaller(bundle, Settings, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), version, Environment.ProcessPath ?? string.Empty);
-        signIn = new(() => new GitHubSignIn(secrets.Value));
-        gitlabSignIn = new(() => new GitLabSignIn(secrets.Value, Settings));
-        // The old OAuth app's token goes at start, off the constructor's thread (the secret store may reach for the keyring).
-        _ = Task.Run(() => signIn.Value.Migrate());
-        tokenHosts = new(() =>
-        {
-            var hosts = new Dictionary<string, TokenGitHost>
-            {
-                ["gitlab"] = new GitLabHost(secrets.Value, Settings),
-                ["gitea"] = new GiteaHost(secrets.Value, Settings),
-                ["bitbucket"] = new BitbucketHost(secrets.Value, Settings),
-                ["gitee"] = new GiteeHost(secrets.Value, Settings),
-            };
-
-            // A refused renewal reaches the open window at once; Linux has no tray balloon, so the row's own notice is the message.
-            ((GitLabHost)hosts["gitlab"]).Expired += () => OnUi(() => developers?.Refresh());
-            return hosts;
-        });
+        // Once, at the first start: the saved tokens and settings of the removed features go (the secret store may reach for the keyring, so off the constructor's thread).
+        cleanup = Task.Run(() => LegacyCleanup.Run(secrets.Value, Settings));
         usage = new(() => new UsageStore(Path.Combine(folder, UsageStore.FileName), DateTimeOffset.UtcNow));
     }
 
@@ -183,9 +160,6 @@ internal sealed class LinuxDashboard : IDisposable
                     claude = null;
                 }
 
-                weather = Settings.Flag(IntegrationSettings.Weather) ? weather ?? new WeatherClient() : null;
-                github = Settings.Active(IntegrationSettings.GitHub) ? github ?? new GitHubApi(secrets.Value) : null;
-
                 // Kept until exit once made: a reporter of a host being replaced may still be reading it.
                 if (Settings.Flag(IntegrationSettings.Stats))
                 {
@@ -193,27 +167,14 @@ internal sealed class LinuxDashboard : IDisposable
                     netInfo ??= new LinuxNetInfo();
                 }
 
-                // Token hosts are made only once one is on, so with every integration off the secret store is not touched.
-                IReadOnlyList<IGitHost>? gitHosts = null;
-                if (TokenKeys.Any(Settings.Active))
-                {
-                    gitHosts = [.. tokenHosts.Value.Values];
-                }
-
                 parts = new DashboardParts
                 {
-                    Throttle = throttle,
-                    GitHosts = gitHosts,
                     Sessions = agents?.Sessions,
                     Limits = agents?.Limits,
                     Spend = agents?.Spend,
                     Broker = agents?.Broker,
                     Codex = codex,
                     Claude = claude,
-                    Weather = weather,
-                    GitHub = github,
-                    GitHubSignedIn = github is null ? null : () => signIn.Value.IsSignedIn,
-                    UrlOpener = BrowserOpener,
                     AgentHeard = agent => usage.Value.LastHeard(agent) >= 0,
                 };
             }
@@ -291,7 +252,7 @@ internal sealed class LinuxDashboard : IDisposable
             return;
         }
 
-        var made = new DevelopersWindow(Settings, signIn.Value, secrets.Value, new DevelopersHooks
+        var made = new DevelopersWindow(Settings, new DevelopersHooks
         {
             Agent = AgentStateOf,
             Connect = ConnectAsync,
@@ -299,59 +260,14 @@ internal sealed class LinuxDashboard : IDisposable
             Copy = CopyQuietly,
             Opened = EnsureCurrent,
             SetDeveloper = on => _ = Task.Run(() => SetDeveloper(on)),
-            GitSignedIn = id => tokenHosts.Value.TryGetValue(id, out var host) && host.IsSignedIn,
-            GitSave = SaveGitTokenAsync,
-            GitSignOut = SignOutGit,
-            Login = ct => new GitHubApi(secrets.Value).LoginAsync(ct),
-            GitLabSignIn = gitlabSignIn.Value,
-            GitLabLogin = ct => tokenHosts.Value["gitlab"].LoginAsync(ct),
-            GitLabExpired = () => tokenHosts.Value["gitlab"] is GitLabHost { SignInExpired: true },
         });
         developers = made;
-        _ = made.Closed.ContinueWith(_ => OnUi(() =>
-        {
-            developers = ReferenceEquals(developers, made) ? null : developers;
-            made.Dispose();
-        }), TaskScheduler.Default);
+        _ = made.Closed.ContinueWith(_ => OnUi(() => developers = ReferenceEquals(developers, made) ? null : developers), TaskScheduler.Default);
         made.Show();
     }
 
     /// <summary>Developer mode moved (the window, the tray or the phone): an open developer window reads its rows again. UI thread.</summary>
     public void RefreshDeveloperWindow() => developers?.Refresh();
-
-    /// <summary>
-    /// Checks and saves a pasted read-only token for a git host (see <see cref="TokenGitHost.SaveAsync"/>); on success turns the host's
-    /// switch on and keeps the login for the window. The window then calls <see cref="OnSwitched"/>.
-    /// </summary>
-    private async Task<GitSaveResult> SaveGitTokenAsync(string id, string token, string url, string user, CancellationToken cancellationToken)
-    {
-        if (!tokenHosts.Value.TryGetValue(id, out var host))
-        {
-            return new GitSaveResult(GitSaveStatus.Failed, string.Empty);
-        }
-
-        // GitLab's form is for a self-hosted server only: gitlab.com signs in by the device flow.
-        var result = await (host is GitLabHost gitlab ? gitlab.SaveServerAsync(token, url, cancellationToken) : host.SaveAsync(token, url, user, cancellationToken));
-        if (result.Status == GitSaveStatus.Saved)
-        {
-            _ = Settings.SetFlag(id, true);
-            _ = Settings.Set(id + "Login", result.Login);
-        }
-
-        return result;
-    }
-
-    /// <summary>Forgets a git host's token and turns its switch off.</summary>
-    private void SignOutGit(string id)
-    {
-        if (tokenHosts.Value.TryGetValue(id, out var host))
-        {
-            host.SignOut();
-        }
-
-        _ = Settings.SetFlag(id, false);
-        _ = Settings.Set(id + "Login", string.Empty);
-    }
 
     public void Dispose()
     {
@@ -371,6 +287,16 @@ internal sealed class LinuxDashboard : IDisposable
             codex = null;
             claude = null;
             agents = null;
+        }
+
+        // The first-start cleanup writes integrations.txt and reaches for the keyring: it ends before the folder or the store goes.
+        try
+        {
+            _ = cleanup.Wait(CleanupWait);
+        }
+        catch (AggregateException e)
+        {
+            Log.Write($"The first-start cleanup failed: {e.InnerException?.Message}");
         }
 
         if (secrets.IsValueCreated)
@@ -602,7 +528,7 @@ internal sealed class DashboardLink : IDisposable
     private IntegrationHost host;
     private int watch;
 
-    // The session's own UNAVAILABLE entries as last annotated, so one the host sends again (GitHub refused or accepted a token) keeps them.
+    // The session's own UNAVAILABLE entries as last annotated, so one the host sends again keeps them.
     private string unavailableBase = string.Empty;
     private bool disposed;
 
@@ -669,9 +595,6 @@ internal sealed class DashboardLink : IDisposable
     /// <summary>The phone's PERM_ANSWER.</summary>
     public bool Answer(string wire) => dashboard.Answer(wire);
 
-    /// <summary>The phone's GIT_OPEN, to whichever host this link has now. False when refused.</summary>
-    public bool OpenGit(string wire) => Host.OpenGit(wire);
-
     public void Dispose()
     {
         IntegrationHost current;
@@ -733,8 +656,5 @@ internal sealed class DashboardLink : IDisposable
         old.Dispose();
         next.Start();
         next.OnWatch(mask);
-
-        // A GitHub sign-in or sign-out reaches a phone on its GitHub page now; any other switch finds a refresh just made.
-        next.SignedInChanged();
     }
 }

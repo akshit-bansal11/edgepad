@@ -107,9 +107,9 @@ public enum ControlId: UInt8, CaseIterable {
     /// dropped and counted. Forgotten when the session ends.
     case foregroundWatch = 11
     /// Phone to computer: a bitmask of what the phone draws right now: bit 0 (1) system-number widgets, bit 1 (2) the System
-    /// screen, bit 2 (4) the weather widget, bit 3 (8) an AI widget or screen, bit 4 (16) the GitHub screen, bit 5 (32) the
-    /// Network page. 0 to 63; more is
-    /// dropped and counted. Forgotten when the session ends.
+    /// screen, bit 3 (8) an AI widget or screen, bit 5 (32) the Network page. Bits 2 (4) and 4 (16) are reserved (they
+    /// were the weather widget and the GitHub screen, removed in 5.2.5) and ignored. 0 to 63; more is dropped and counted.
+    /// Forgotten when the session ends.
     case dashWatch = 12
     /// Whether developer mode is on, 1 or 0, phone to computer. Anything above 1 is dropped and counted. Unlike `notify`,
     /// the computer keeps it across sessions.
@@ -193,14 +193,12 @@ public enum TextKind: UInt8, CaseIterable {
     case limits = 33
     /// Computer to phone: "agent/measuredAtMin/tokToday/centsToday/tokWeek/centsWeek/tokMonth/centsMonth" entries joined by "|".
     case spend = 34
-    /// Computer to phone: "tempTenthsC/wmoCode/city". Empty means none.
-    case weather = 35
+    // 35 is reserved, never reuse (was WEATHER, removed in 5.2.5).
     /// Computer to phone: "kind|band|linkMbps|signalPct|localIp|gateway", -1 unknown, no network name.
     case netInfo = 36
     /// Computer to phone: "state|downKbps|upKbps|latencyMs|jitterMs|atUnixMin|bytes", -1 unknown.
     case speedResult = 37
-    /// Phone to computer: exactly "host/listRevision/index", a place in the `BlobKind.git` page the phone shows. Never an address.
-    case gitOpen = 38
+    // 38 is reserved, never reuse (was GIT_OPEN, removed in 5.2.5).
     /// Computer to phone: the power countdown, a `PowerStateToken` and the seconds left ("restart/60"), or empty for none.
     /// Sent on arm, cancel and expiry only; the phone counts down locally.
     case powerState = 39
@@ -222,18 +220,13 @@ public enum Feature: String, CaseIterable {
     case notify = "notify"
     case foreground = "foreground"
     case stats = "stats"
-    case weather = "weather"
     case claude = "claude"
     case codex = "codex"
-    case github = "github"
     case developer = "developer"
     case netinfo = "netinfo"
     case gemini = "gemini"
     case opencode = "opencode"
-    case gitlab = "gitlab"
-    case gitea = "gitea"
-    case bitbucket = "bitbucket"
-    case gitee = "gitee"
+    // Reserved, never reuse (removed in 5.2.5): weather, github, gitlab, gitea, bitbucket, gitee.
     case sleep = "sleep"
     case hibernate = "hibernate"
     case restart = "restart"
@@ -420,8 +413,7 @@ public enum BlobKind: UInt8, CaseIterable {
     case notification = 5
     /// Computer to phone: an approval request. The label is "id/f"; the body is UTF-8 agent, tool and text joined by line feeds.
     case permAsk = 6
-    /// Computer to phone: one git host's account, repositories, pull requests and issues. The label is "git"; the body is tab-separated lines.
-    case git = 7
+    // 7 is reserved, never reuse (was GIT, removed in 5.2.5).
 }
 
 /// The reason token of `TextKind.unavailable`: a token the phone matches on, never prose. The raw value is literally
@@ -464,14 +456,6 @@ public enum SessionStateToken: String, CaseIterable {
     case busy = "busy"
     case wait = "wait"
     case idle = "idle"
-}
-
-/// The CI field of a `BlobKind.git` item line. The raw value is literally the bytes that cross the wire.
-public enum CiToken: String, CaseIterable {
-    case ok = "ok"
-    case fail = "fail"
-    case pending = "pending"
-    case none = "none"
 }
 
 /// The non-minute forms of a `TextKind.limits` window. Mirrors the LIMIT_WINDOW rows of `protocol/actions.txt`.

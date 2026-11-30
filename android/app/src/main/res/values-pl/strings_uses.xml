@@ -9,7 +9,7 @@
   <string name="uses_flow_out">Z tego telefonu do laptopa</string>
   <string name="uses_flow_in">Z laptopa do tego telefonu</string>
   <string name="uses_flow_local">Zostaje w tym telefonie</string>
-  <string name="uses_laptop_ai">Narzędzia AI i Git, na każdym laptopie</string>
+  <string name="uses_laptop_ai">Narzędzia AI, na każdym laptopie</string>
 
   <string name="uses_perm_bluetooth_title">Urządzenia w pobliżu (Bluetooth)</string>
   <string name="uses_perm_bluetooth_body">Pozwala Edgepad połączyć się z laptopem, który już sparowano w ustawieniach Bluetooth Androida. Nigdy nie szuka ani nie odczytuje innych urządzeń Bluetooth. Android pyta za pierwszym razem, gdy otworzysz Urządzenia.</string>
@@ -50,7 +50,7 @@
     <item>Dotknięcia, klawisze, wpisywany tekst, gesty gamepada i pisaka oraz przyciski, takie jak głośność i jasność. Tylko gdy laptop jest połączony.</item>
     <item>Tekst lub obraz, który kopiujesz, tylko gdy włączysz Udostępnij schowek, i tylko gdy Edgepad jest na ekranie, zgodnie z zasadami Androida.</item>
     <item>Plik, tekst lub obraz wysłany celowo albo udostępniony Edgepad. Wysyłany po stuknięciu Wyślij.</item>
-    <item>Które strony dashboardu są pokazywane na telefonie, aby laptop odczytywał dane o CPU, pogodzie, AI lub Git tylko wtedy, gdy któraś jest na ekranie.</item>
+    <item>Które strony dashboardu są pokazywane na telefonie, aby laptop odczytywał dane o CPU lub AI tylko wtedy, gdy któraś jest na ekranie.</item>
     <item>PIN, który wpisujesz, oraz Zatwierdź lub Odmów dla prośby o uprawnienia narzędzia AI.</item>
     <item>Powiadomienia, Tryb programisty, miejsce zapisu nagrań, rozmiar i kolor pisaka oraz to, czy aplikacja ma być zgłaszana jako otwarta.</item>
   </string-array>
@@ -67,7 +67,7 @@
     <item>Nazwy i ikony makr oraz lista aplikacji, które można dodać jako makro. Nigdy ścieżki ani polecenia, które za nimi stoją.</item>
     <item>Zrzut ekranu lub nagranie tylko wtedy, gdy wybrano Zapisz na telefonie, oraz pliki wysłane z laptopa.</item>
     <item>Skopiowany tekst lub obraz, gdy udostępnianie schowka jest włączone, oraz powiadomienia laptopa (aplikacja, tytuł, krótki tekst), gdy włączone są oba przełączniki powiadomień. Nigdy nie są zapisywane w dzienniku.</item>
-    <item>Gdy otwarta jest strona dashboardu: obciążenie komputera i użycie dysku, pogoda, nazwy i stany sesji AI, użycie i limity AI oraz tytuły pull requestów i issues w Git.</item>
+    <item>Gdy otwarta jest strona dashboardu: obciążenie komputera i użycie dysku, nazwy i stany sesji AI oraz użycie i limity AI.</item>
     <item>Typ połączenia laptopa, pasmo, prędkość łącza, sygnał, lokalny adres i bramę oraz wynik testu prędkości. Nigdy nazwy Wi-Fi.</item>
   </string-array>
   <string name="uses_local_key">Dane tego telefonu</string>
@@ -76,16 +76,12 @@
   <string-array name="uses_net_keys">
     <item>Sprawdzanie aktualizacji</item>
     <item>Test prędkości</item>
-    <item>Pogoda</item>
-    <item>Git i logowanie</item>
     <item>Otwierane linki</item>
     <item>Nic więcej</item>
   </string-array>
   <string-array name="uses_net_values">
     <item>github.com, z tego telefonu i z aplikacji na laptopie: jedno żądanie o najnowszą wersję, bez wysyłania czegokolwiek o urządzeniu. Aktualizacja, którą wybierzesz do pobrania, też pochodzi z github.com.</item>
     <item>speed.cloudflare.com, z laptopa, tylko gdy stukniesz Testuj prędkość. Przesyła dane testowe i nie wysyła nic o Tobie.</item>
-    <item>api.open-meteo.com i geocoding-api.open-meteo.com, z laptopa, tylko gdy widżet pogody jest włączony. Wybrane miejsce jest wysyłane, by znaleźć jego współrzędne, a potem pobierana jest prognoza.</item>
-    <item>Z laptopa, tylko po zalogowaniu tam i tylko do odczytu: github.com i api.github.com, gitlab.com lub wpisany przez Ciebie serwer GitLab, codeberg.org lub wpisany przez Ciebie serwer Gitea albo Forgejo, api.bitbucket.org oraz gitee.com. Edgepad nigdy nie zapisuje: wbudowana bramka odrzuca każde żądanie, które nie jest odczytem. Logowanie do GitHuba używa aplikacji GitHub tylko do odczytu, Edgepad Dashboard, która widzi tylko te repozytoria, na których ją zainstalujesz.</item>
     <item>getedgepad.com dla dokumentacji, discord.gg dla zaproszenia na Discorda Edgepada oraz strona pobierania ViGEmBus na github.com. Przeglądarka otwiera je tylko wtedy, gdy stukniesz link.</item>
     <item>Przeszukanie aplikacji na telefon, Windows, Mac i Linux pod kątem adresów internetowych nie znalazło innych hostów. Nie ma konta, analityki, raportowania awarii ani reklam.</item>
   </string-array>
@@ -121,7 +117,7 @@
     <item>Aby telefon mógł znaleźć ten Mac przez Wi-Fi, gdy włączysz połączenia Wi-Fi.</item>
     <item>Aby zapytać Muzykę lub Spotify, co jest odtwarzane, i nimi sterować, oraz by uśpić, ponownie uruchomić lub wyłączyć ten Mac, gdy poprosisz o to z telefonu. Odczytuje też adres i tytuł przedniej karty przeglądarki, aby wybrać logo usługi; do telefonu trafia tylko nazwa usługi.</item>
     <item>Pulpit, Dokumenty i Pobrane, aby znaleźć zrzut ekranu lub nagranie, które poprosiłeś o odebranie na telefonie.</item>
-    <item>Alerty o telefonie prośbącym o parowanie i o nowej wersji; Uruchamiaj przy logowaniu to zwykły element logowania. Tokeny logowania są w Twoim Keychain.</item>
+    <item>Alerty o telefonie prośbącym o parowanie i o nowej wersji; Uruchamiaj przy logowaniu to zwykły element logowania.</item>
     <item>Monitorowanie wejścia i Nagrywanie ekranu. Przechwytywanie używa skrótów systemowych macOS.</item>
   </string-array>
   <string-array name="uses_linux_keys">
@@ -133,15 +129,13 @@
   <string-array name="uses_linux_values">
     <item>/dev/uinput, otwierane dla osoby przy klawiaturze przez regułę udev i ustawienie modułu, które instalator dodaje raz, jako administrator.</item>
     <item>BlueZ, na szynie systemowej, aby nasłuchiwać telefonu, który sparowano.</item>
-    <item>Na szynie sesji: powiadomienia, odtwarzacze multimediów (MPRIS), zasilanie (UPower), uśpienie i blokada (systemd-logind), NetworkManager dla strony Sieć, ustawienie trybu ciemnego pulpitu, częstotliwości odświeżania ekranu, obszar powiadomień oraz Secret Service dla tokenów logowania.</item>
+    <item>Na szynie sesji: powiadomienia, odtwarzacze multimediów (MPRIS), zasilanie (UPower), uśpienie i blokada (systemd-logind), NetworkManager dla strony Sieć, ustawienie trybu ciemnego pulpitu, częstotliwości odświeżania ekranu oraz obszar powiadomień.</item>
     <item>Wpis autostartu w Twoim folderze konfiguracji, gdy go włączysz.</item>
   </string-array>
   <string-array name="uses_ai_keys">
     <item>Narzędzia AI</item>
-    <item>Tokeny logowania</item>
   </string-array>
   <string-array name="uses_ai_values">
     <item>Tylko przy włączonym Trybie programisty. Edgepad odczytuje lokalne pliki sesji i użycia Claude Code, Codex, Gemini CLI i OpenCode, a podłączenie narzędzia dodaje do jego własnych ustawień mały hook lub wtyczkę.</item>
-    <item>Tokeny Git są przechowywane zaszyfrowane na laptopie, w jego własnym magazynie poświadczeń, i nigdy nie są wysyłane na telefon.</item>
   </string-array>
 </resources>

@@ -202,7 +202,7 @@ export function ProductSections() {
             },
             {
               title: "Controls",
-              body: "One button on the surface opens a popup of tiles: the keyboard, the gamepad, macros, annotate, capture, clipboard, Presenter, Send a file and Stats, and Developer (AI and Git) once Developer mode is on and a tool is connected. The top row is Controls, Type, Lock and Settings. A laptop shows only what it can do, and Edit under the tiles hides, shows and drags them.",
+              body: "One button on the surface opens a popup of tiles: the keyboard, the gamepad, macros, annotate, capture, clipboard, Presenter, Send a file and Stats, and Developer (AI) once Developer mode is on and a tool is connected. The top row is Controls, Type, Lock and Settings. A laptop shows only what it can do, and Edit under the tiles hides, shows and drags them.",
             },
             {
               title: "Share clipboard",
@@ -250,7 +250,7 @@ export function ProductSections() {
             },
             {
               title: "Trackpad widgets",
-              body: "Clock, weather, system and network can sit on the trackpad as a background that never takes a touch. Turn them on under Surface settings > Widgets. Weather uses Open-Meteo with a city you type on the laptop.",
+              body: "Clock, system and network can sit on the trackpad as a background that never takes a touch. Turn them on under Surface settings > Widgets.",
             },
             {
               title: "App profiles",
@@ -277,8 +277,8 @@ export function ProductSections() {
               body: "Show laptop notifications on the phone. Off by default on both sides, and Linux only.",
             },
             {
-              title: "For developers: AI screen and Git screen",
-              body: "Optional, and off until connected in the laptop’s Integrations window. The AI screen shows usage limits (Claude Code and Codex), spend, and open sessions from Claude Code, Codex, Gemini CLI and OpenCode, and lets you answer an approval request from the phone. The Git screen is read-only: repositories, issues and pull requests from GitHub, GitLab, Gitea, Forgejo, Codeberg, Bitbucket and Gitee.",
+              title: "For developers: AI screen",
+              body: "Optional, and off until connected in the laptop’s Integrations window. The AI screen shows usage limits (Claude Code and Codex), spend, and open sessions from Claude Code, Codex, Gemini CLI and OpenCode, and lets you answer an approval request from the phone.",
             },
             {
               title: "What Edgepad uses",
@@ -880,15 +880,14 @@ sudo ./install.sh`}
           <strong>Controls</strong> on the surface opens a popup headed Controls, with
           the edit pencil beside it. Its top row is Controls, Type, Lock and Settings.
           The tiles fill the popup: Keyboard, Gamepad, Macros, Annotate, Capture,
-          Clipboard, Presenter, Send a file and Stats, and Developer (the AI and Git
-          pages) once Developer mode is on and a tool is connected. A laptop shows only
-          what it can do, so a phone shows no Annotate tile when the laptop does not
-          offer it, and no Capture tile when it cannot capture. Under the tiles, one row
-          of chips holds Hide dials and media, Black out when idle, Air mouse and
-          Floating dials. A Power tile holds Lock, Sleep, Hibernate, Restart and Shut
-          down. The Edit chip shows every tile; tap one to hide or show it, and hold and
-          drag it to move it. Back from the keyboard, the gamepad and Capture returns to
-          Controls.
+          Clipboard, Presenter, Send a file and Stats, and Developer (the AI page) once
+          Developer mode is on and a tool is connected. A laptop shows only what it can
+          do, so a phone shows no Annotate tile when the laptop does not offer it, and
+          no Capture tile when it cannot capture. Under the tiles, one row of chips
+          holds Hide dials and media, Black out when idle, Air mouse and Floating dials.
+          A Power tile holds Lock, Sleep, Hibernate, Restart and Shut down. The Edit
+          chip shows every tile; tap one to hide or show it, and hold and drag it to
+          move it. Back from the keyboard, the gamepad and Capture returns to Controls.
         </P>
         <P>
           Annotate draws on the laptop&apos;s primary display, with the phone as an
@@ -983,37 +982,33 @@ sudo ./install.sh`}
 
         <Sub>Trackpad widgets, air mouse and more</Sub>
         <P>
-          <strong>Trackpad widgets</strong> (clock, weather, system, network, and AI
-          usage once connected) sit behind the trackpad and never take a touch: Surface
-          settings &gt; Widgets. <strong>Air mouse</strong> moves the pointer as you
-          tilt the phone while a finger rests on the trackpad, in any grip, and stops
-          when the finger lifts. <strong>Floating dials</strong> draws the dials over
-          other apps and needs Android&apos;s draw-over-apps permission and Stay
-          connected. <strong>App profiles</strong> switch dials and gestures with the
-          app in front on the laptop; they are on by default and work on Windows, Mac
-          and Linux on X11. <strong>Automatic</strong> profiles follow the kind of app
-          in front (media, timeline or browser), and your own profiles win. The laptop
-          sends only the kind, never a window title. Controls has its own settings for
-          icon size, labels and controls per page. The{" "}
-          <strong>Quick Settings tile</strong> and the Stay connected
-          notification&apos;s play/pause and volume buttons are on the phone.{" "}
-          <strong>Laptop notifications</strong> are off until both sides turn them on,
-          and work on Linux only.
+          <strong>Trackpad widgets</strong> (clock, system, network, and AI usage once
+          connected) sit behind the trackpad and never take a touch: Surface settings
+          &gt; Widgets. <strong>Air mouse</strong> moves the pointer as you tilt the
+          phone while a finger rests on the trackpad, in any grip, and stops when the
+          finger lifts. <strong>Floating dials</strong> draws the dials over other apps
+          and needs Android&apos;s draw-over-apps permission and Stay connected.{" "}
+          <strong>App profiles</strong> switch dials and gestures with the app in front
+          on the laptop; they are on by default and work on Windows, Mac and Linux on
+          X11. <strong>Automatic</strong> profiles follow the kind of app in front
+          (media, timeline or browser), and your own profiles win. The laptop sends only
+          the kind, never a window title. Controls has its own settings for icon size,
+          labels and controls per page. The <strong>Quick Settings tile</strong> and the
+          Stay connected notification&apos;s play/pause and volume buttons are on the
+          phone. <strong>Laptop notifications</strong> are off until both sides turn
+          them on, and work on Linux only.
         </P>
 
-        <Sub>For developers: AI screen and Git screen</Sub>
+        <Sub>For developers: AI screen</Sub>
         <P>
-          Both are off until you connect them in the laptop&apos;s{" "}
+          It is off until you connect an AI tool in the laptop&apos;s{" "}
           <strong>Integrations…</strong> window (tray, or the Mac menu-bar item), which
-          has numbered steps for Claude Code, Codex and GitHub. Their tiles then appear
-          in Controls. The AI screen lists usage limits (Claude Code and Codex), spend
-          for today, 7 days and 30 days, and the context use of each open Claude Code,
-          Codex, Gemini CLI or OpenCode session. Approval requests can be answered from
-          a sheet over any screen; with no answer in 30 seconds, or on any failure, the
-          question stays in the terminal. The Git screen is read-only and lists
-          repositories, issues and pull requests from GitHub, GitLab, Gitea, Forgejo,
-          Codeberg, Bitbucket and Gitee. The sign-in is stored encrypted on the laptop
-          and never sent to the phone.
+          has numbered steps for Claude Code, Codex, Gemini CLI and OpenCode. Its tile
+          then appears in Controls. The AI screen lists usage limits (Claude Code and
+          Codex), spend for today, 7 days and 30 days, and the context use of each open
+          Claude Code, Codex, Gemini CLI or OpenCode session. Approval requests can be
+          answered from a sheet over any screen; with no answer in 30 seconds, or on any
+          failure, the question stays in the terminal.
         </P>
 
         <Sub>What Edgepad uses</Sub>

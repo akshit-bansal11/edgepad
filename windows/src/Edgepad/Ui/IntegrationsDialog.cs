@@ -27,7 +27,7 @@ internal sealed record AgentStatus(AgentState State, string Commands = "", bool 
 
 /// <summary>
 /// What the Integrations and For developers windows need from the tray, which owns every service they describe. They write the
-/// switches and the city to <see cref="Settings"/> themselves and call <see cref="Changed"/> with the key, so the tray can start or
+/// switches to <see cref="Settings"/> themselves and call <see cref="Changed"/> with the key, so the tray can start or
 /// stop what that key governs. Connect and Disconnect own an AI tool's switch (set on success, cleared on disconnect); the window only reads it.
 /// </summary>
 /// <param name="Status">The agent's state now (a <see cref="DevProvider.Id"/> of the AI kind).</param>
@@ -35,40 +35,23 @@ internal sealed record AgentStatus(AgentState State, string Commands = "", bool 
 /// <param name="Disconnect">Removes it and clears the switch.</param>
 /// <param name="EnsureCurrent">Re-stamps a connected plugin whose app version or Node path moved; called when the window opens.</param>
 /// <param name="LastHeard">UTC minutes of the agent's last hook message, or -1.</param>
-/// <param name="Login">The signed-in GitHub account's login, for display only; null when it cannot be read.</param>
 /// <param name="Copy">Puts text on the laptop's clipboard without sharing it to the phone.</param>
-/// <param name="Open">Opens a URL in the browser; the second argument names it for the log.</param>
 /// <param name="SetDeveloper">Turns developer mode on or off (the one place it is kept is the settings; the tray reads it from there).</param>
-/// <param name="GitSignedIn">Whether a token is saved for a token-pasting git host (by provider id).</param>
-/// <param name="GitSave">Checks and saves a pasted token: provider id, token, server address, user name.</param>
-/// <param name="GitSignOut">Forgets a git host's token (and, for GitLab, its refresh token).</param>
-/// <param name="GitLab">The gitlab.com device sign-in; null where there is none (the design gallery).</param>
-/// <param name="GitLabLogin">The signed-in GitLab account's login, for display only.</param>
-/// <param name="GitLabExpired">Whether GitLab refused to renew the gitlab.com sign-in, so the person is asked to sign in again.</param>
 internal sealed record IntegrationActions(
     IntegrationSettings Settings,
-    GitHubSignIn SignIn,
     Func<string, AgentStatus> Status,
     Func<string, Task<AgentStatus>> Connect,
     Func<string, Task<AgentStatus>> Disconnect,
     Action EnsureCurrent,
     Func<string, long> LastHeard,
-    Func<CancellationToken, Task<string?>> Login,
     Action<string> Copy,
-    Action<string, string> Open,
     Action<string> Changed,
-    Action<bool> SetDeveloper,
-    Func<string, bool> GitSignedIn,
-    Func<string, string, string, string, CancellationToken, Task<GitSaveResult>> GitSave,
-    Action<string> GitSignOut,
-    GitLabSignIn? GitLab = null,
-    Func<CancellationToken, Task<string?>>? GitLabLogin = null,
-    Func<bool>? GitLabExpired = null);
+    Action<bool> SetDeveloper);
 
 /// <summary>
-/// The place the dashboard's stats, weather and city are turned on. Everything is off until the owner turns it on here. Not
-/// modal, in the tray's own look (SecurityWindow's layout, FlatButton, Framed), laid out right to left in Arabic. It makes no
-/// network call of its own. The AI tools and git hosts live in <see cref="DevelopersWindow"/>.
+/// The place the dashboard's stats are turned on. Everything is off until the owner turns it on here. Not
+/// modal, in the tray's own look (SecurityWindow's layout, FlatButton), laid out right to left in Arabic. It makes no
+/// network call of its own. The AI tools live in <see cref="DevelopersWindow"/>.
 /// </summary>
 internal sealed class IntegrationsWindow : Form
 {
@@ -83,11 +66,6 @@ internal sealed class IntegrationsWindow : Form
     private readonly Label heading = new() { AutoSize = false, Text = Strings.Integrations_Title };
     private readonly Label intro = new() { AutoSize = false, Text = Strings.Integrations_Intro };
     private readonly CheckBox stats = Switch(Strings.Integrations_Stats);
-    private readonly CheckBox weather = Switch(Strings.Integrations_Weather);
-    private readonly Label cityLabel = new() { AutoSize = false, Text = Strings.Integrations_City };
-    private readonly TextBox city = new() { BorderStyle = BorderStyle.None, MaxLength = IntegrationSettings.MaxCityLength, AccessibleName = Strings.Integrations_City };
-    private readonly Framed cityFrame;
-    private readonly Label weatherNote = new() { AutoSize = false, Text = Strings.Integrations_WeatherNote };
     private readonly FlatButton close;
 
     // Set while the window writes its own controls, so their Changed events do not echo into the settings.
@@ -112,26 +90,15 @@ internal sealed class IntegrationsWindow : Form
         AutoScroll = true;
         BackColor = palette.Card;
 
-        cityFrame = new Framed(city, palette, radius: 8, inset: 12);
         close = new FlatButton(Strings.Common_Close, ButtonKind.Outline, palette);
 
         stats.CheckedChanged += (_, _) => Flip(IntegrationSettings.Stats, stats.Checked);
-        weather.CheckedChanged += (_, _) => Flip(IntegrationSettings.Weather, weather.Checked);
-        city.Leave += (_, _) => SaveCity();
-        city.KeyDown += (_, e) =>
-        {
-            if (e.KeyCode == Keys.Enter)
-            {
-                e.SuppressKeyPress = true;
-                SaveCity();
-            }
-        };
         close.Click += (_, _) => Close();
         CancelButton = close;
 
         Controls.Add(heading);
         Controls.Add(close);
-        Controls.AddRange([intro, stats, weather, cityLabel, cityFrame, weatherNote]);
+        Controls.AddRange([intro, stats]);
 
         Reload();
     }
@@ -167,12 +134,6 @@ internal sealed class IntegrationsWindow : Form
     {
         filling = true;
         stats.Checked = actions.Settings.Flag(IntegrationSettings.Stats);
-        weather.Checked = actions.Settings.Flag(IntegrationSettings.Weather);
-        if (!city.Focused)
-        {
-            city.Text = actions.Settings.Text(IntegrationSettings.City);
-        }
-
         filling = false;
         Relayout();
     }
@@ -198,12 +159,6 @@ internal sealed class IntegrationsWindow : Form
         Relayout();
     }
 
-    protected override void OnFormClosed(FormClosedEventArgs e)
-    {
-        SaveCity();
-        base.OnFormClosed(e);
-    }
-
     private static CheckBox Switch(string text) => new() { AutoSize = false, Text = Mnemonic.Escape(text), AccessibleName = text, UseVisualStyleBackColor = false };
 
     private void Flip(string key, bool on)
@@ -215,18 +170,6 @@ internal sealed class IntegrationsWindow : Form
 
         _ = actions.Settings.SetFlag(key, on);
         actions.Changed(key);
-    }
-
-    private void SaveCity()
-    {
-        var text = city.Text.Trim();
-        if (text == actions.Settings.Text(IntegrationSettings.City))
-        {
-            return;
-        }
-
-        _ = actions.Settings.Set(IntegrationSettings.City, text);
-        actions.Changed(IntegrationSettings.City);
     }
 
     private void Relayout()
@@ -262,13 +205,6 @@ internal sealed class IntegrationsWindow : Form
         Put(intro, 14f, Weight.Regular, palette.Dim, S(16));
 
         Check(stats);
-        y += S(8);
-        Check(weather);
-        Put(cityLabel, 13f, Weight.Regular, palette.Dim, S(6));
-        cityFrame.Place(new Rectangle(left, y, width, S(Box)), DeviceDpi);
-        order.Add(cityFrame);
-        y += S(Box + 6);
-        Put(weatherNote, 13f, Weight.Regular, palette.Dim, S(20));
 
         y += S(18);
         close.SetBounds(left + width - close.FitWidth(DeviceDpi), y, close.FitWidth(DeviceDpi), S(Box));

@@ -280,8 +280,7 @@ internal enum TextKind : byte
     /// <summary>Laptop to phone: "agent/measuredAtMin/tokToday/centsToday/tokWeek/centsWeek/tokMonth/centsMonth" entries joined by "|". Cents are estimates at API list prices.</summary>
     Spend = 34,
 
-    /// <summary>Laptop to phone: "tempTenthsC/wmoCode/city", city cleaned to 24 code points. Empty means none.</summary>
-    Weather = 35,
+    // 35 reserved, never reuse (was Weather, removed in 5.2.5). An older laptop may still send it; the phone drops it.
 
     /// <summary>
     /// Laptop to phone: "kind|band|linkMbps|signalPct|localIp|gateway". Kind is <see cref="NetKind"/>, band <c>2.4</c>, <c>5</c>, <c>6</c> or
@@ -296,12 +295,7 @@ internal enum TextKind : byte
     /// </summary>
     SpeedResult = 37,
 
-    /// <summary>
-    /// Phone to laptop: exactly "host/listRevision/index": the host a git provider id, the revision from the first line of
-    /// the <see cref="BlobKind.Git"/> blob, and the zero-based position among that blob's repository and item lines. The laptop opens only the
-    /// https address it fetched itself for that revision and index, in the default browser; anything else is dropped and counted.
-    /// </summary>
-    GitOpen = 38,
+    // 38 reserved, never reuse (was GitOpen, removed in 5.2.5). An older phone may still send it; the laptop drops and counts it.
 
     /// <summary>
     /// Laptop to phone: the power countdown, one <see cref="PowerStateToken"/> and the seconds left ("restart/60"), or empty for none.
@@ -406,19 +400,13 @@ internal static class Feature
     /// <summary>This laptop can send <see cref="TextKind.Stats"/>, <see cref="TextKind.StatsInfo"/> and <see cref="TextKind.Disks"/>; named only while its stats switch is on and usable.</summary>
     public const string Stats = "stats";
 
-    /// <summary>This laptop can send <see cref="TextKind.Weather"/>; named only while its weather switch is on.</summary>
-    public const string Weather = "weather";
-
     /// <summary>This laptop's Claude Code integration is on and usable: <see cref="TextKind.Limits"/>, <see cref="TextKind.Spend"/>, <see cref="TextKind.Sessions"/> and approvals.</summary>
     public const string Claude = "claude";
 
     /// <summary>This laptop's Codex integration is on and usable, as <see cref="Claude"/> is for Claude Code.</summary>
     public const string Codex = "codex";
 
-    /// <summary>This laptop is signed in to GitHub and can send <see cref="BlobKind.Git"/>.</summary>
-    public const string GitHub = "github";
-
-    /// <summary>Developer mode is on; <see cref="Claude"/>, <see cref="Codex"/> and <see cref="GitHub"/> are named only while it is.</summary>
+    /// <summary>Developer mode is on; <see cref="Claude"/>, <see cref="Codex"/>, <see cref="Gemini"/> and <see cref="OpenCode"/> are named only while it is.</summary>
     public const string Developer = "developer";
 
     /// <summary>This laptop can send <see cref="TextKind.NetInfo"/> and run a <see cref="ControlId.SpeedTest"/>; named only while its stats switch is on and it can read the network.</summary>
@@ -430,17 +418,7 @@ internal static class Feature
     /// <summary>This laptop's OpenCode integration is on and usable, as <see cref="Claude"/> is for Claude Code.</summary>
     public const string OpenCode = "opencode";
 
-    /// <summary>This laptop is signed in to GitLab, as <see cref="GitHub"/> is for GitHub.</summary>
-    public const string GitLab = "gitlab";
-
-    /// <summary>This laptop has a Gitea, Forgejo or Codeberg token, as <see cref="GitHub"/> is for GitHub.</summary>
-    public const string Gitea = "gitea";
-
-    /// <summary>This laptop has a Bitbucket token, as <see cref="GitHub"/> is for GitHub.</summary>
-    public const string Bitbucket = "bitbucket";
-
-    /// <summary>This laptop has a Gitee token, as <see cref="GitHub"/> is for GitHub.</summary>
-    public const string Gitee = "gitee";
+    // Reserved, never reuse (removed in 5.2.5): weather, github, gitlab, gitea, bitbucket, gitee. An older laptop may still name them; the phone ignores them.
 
     /// <summary>This laptop can sleep on request, <see cref="ActionId.Sleep"/>.</summary>
     public const string Sleep = "sleep";
@@ -501,15 +479,6 @@ internal static class SessionStateToken
 
     /// <summary>The agent is idle.</summary>
     public const string Idle = "idle";
-}
-
-/// <summary>The CI field of a <see cref="BlobKind.Git"/> item line. Mirrors protocol/actions.txt.</summary>
-internal static class CiToken
-{
-    public const string Ok = "ok";
-    public const string Fail = "fail";
-    public const string Pending = "pending";
-    public const string None = "none";
 }
 
 /// <summary>
@@ -575,8 +544,8 @@ internal enum ControlId : byte
 
     /// <summary>
     /// Phone to laptop: a bitmask of what the phone draws right now: bit 0 (1) widgets needing system numbers, bit 1 (2) the System
-    /// screen, bit 2 (4) the weather widget, bit 3 (8) an AI widget or the AI screen, bit 4 (16) the GitHub screen, bit 5 (32) the Network page. 0..63; larger is
-    /// dropped and counted. Forgotten when the session ends. The only thing that makes the laptop sample, read usage files or poll.
+    /// screen, bit 3 (8) an AI widget or the AI screen, bit 5 (32) the Network page. Bit 2 (4) and bit 4 (16) are reserved (were the
+    /// weather widget and the GitHub screen, removed in 5.2.5) and ignored. 0..63; larger is dropped and counted. Forgotten when the session ends. The only thing that makes the laptop sample, read usage files or poll.
     /// </summary>
     DashWatch = 12,
 
@@ -805,11 +774,7 @@ internal enum BlobKind : byte
     /// </summary>
     PermAsk = 6,
 
-    /// <summary>
-    /// Laptop to phone: one git host's account, repositories, pull requests and issues. The label is "git"; the body is tab-separated lines whose
-    /// first line names the host and the list revision, see protocol/actions.txt. Answered, for a link, by <see cref="TextKind.GitOpen"/>.
-    /// </summary>
-    Git = 7,
+    // 7 reserved, never reuse (was Git, removed in 5.2.5). An older laptop may still send it; the phone drops it.
 }
 
 /// <summary>

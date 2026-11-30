@@ -75,25 +75,10 @@ final class DashWireTests: XCTestCase {
             DashWire.encodeSessions(Array(repeating: session, count: 20)),
             DashWire.encodeLimits(Array(repeating: limit, count: 20)),
             DashWire.encodeSpend(Array(repeating: spend, count: 5)),
-            DashWire.encodeWeather(WeatherInfo(tempTenthsC: most, wmoCode: most, city: wide)),
         ]
         for payload in payloads {
             XCTAssertTrue((1...255).contains(payload.utf8.count), payload)
         }
-    }
-
-    func testTheGitHubBlobKeepsWholeLinesWithinEightKiB() {
-        let repo = String(repeating: "r", count: 100) + "/" + String(repeating: "r", count: 100)
-        let title = String(repeating: "😀", count: 80)
-        let mine = GitHubLine(section: "M", repo: repo, number: 12, title: title, draft: false, ci: "ok")
-        let review = GitHubLine(section: "R", repo: repo, number: 12, title: title, draft: false, ci: "ok")
-        let blob = GitHubBlob.encode(Array(repeating: review, count: 12) + Array(repeating: mine, count: 12))
-
-        let rows = blob.components(separatedBy: "\n")
-        XCTAssertTrue((1...GitHubBlob.maxBytes).contains(blob.utf8.count))
-        XCTAssertEqual(rows.count, 15)
-        XCTAssertTrue(rows.allSatisfy { $0.utf8.count == 531 })
-        XCTAssertEqual(rows.filter { $0.hasPrefix("R\t") }.count, 10)
     }
 
     func testTheSeparatorsAreTheRealCharacters() {
@@ -101,10 +86,6 @@ final class DashWireTests: XCTestCase {
         XCTAssertEqual(ask.body.utf8.filter { $0 == 0x0A }.count, 2)
         XCTAssertEqual(ask.body.replacingOccurrences(of: "\n", with: "|"), "claude|Bash|x")
         XCTAssertTrue(ask.complete)
-        let line = GitHubLine(section: "R", repo: "a/b", number: 1, title: "t", draft: false, ci: "ok")
-        let blob = GitHubBlob.encode([line])
-        XCTAssertEqual(blob.utf8.filter { $0 == 0x09 }.count, 5)
-        XCTAssertEqual(blob.replacingOccurrences(of: "\t", with: "|"), "R|a/b|1|t||ok")
     }
 
     // ---- the codecs the vector file names
@@ -187,21 +168,6 @@ final class DashWireTests: XCTestCase {
             return DashWire.encodeSpend(spend)
         case "SPENDPARSE":
             return DashWire.encodeSpend(DashWire.parseSpend(field(args)))
-        case "WEATHER":
-            if args == "none" { return DashWire.encodeWeather(nil) }
-            let f = fields(args, 3)
-            return DashWire.encodeWeather(WeatherInfo(tempTenthsC: int(f[0]), wmoCode: int(f[1]), city: field(f[2])))
-        case "WEATHERPARSE":
-            return DashWire.parseWeather(field(args)).map { DashWire.encodeWeather($0) }
-        case "GITHUB":
-            let lines = entries(args).map { fields($0, 6) }.map { f in
-                GitHubLine(
-                    section: field(f[0]), repo: field(f[1]), number: long(f[2]), title: field(f[3]),
-                    draft: field(f[4]) == "d", ci: field(f[5]))
-            }
-            return GitHubBlob.encode(lines)
-        case "GITHUBPARSE":
-            return GitHubBlob.encode(GitHubBlob.parse(field(args)))
         default:
             XCTFail("unknown codec \(codec) in protocol/dashboard-vectors.txt")
             return nil
@@ -230,12 +196,6 @@ final class DashWireTests: XCTestCase {
         case "SPEND":
             XCTAssertEqual(DashWire.encodeSpend(DashWire.parseSpend(wire)), wire, line)
             XCTAssertTrue(bytes <= 255, line)
-        case "WEATHER" where !wire.isEmpty:
-            XCTAssertEqual(DashWire.parseWeather(wire).map { DashWire.encodeWeather($0) }, wire, line)
-            XCTAssertTrue((1...255).contains(bytes), line)
-        case "GITHUB":
-            XCTAssertEqual(GitHubBlob.encode(GitHubBlob.parse(wire)), wire, line)
-            XCTAssertTrue(bytes <= GitHubBlob.maxBytes, line)
         case "PERMASK" where wire.hasPrefix("1 "):
             XCTAssertNotNil(PermAskBody.parse(String(wire.dropFirst(2))), line)
         default:

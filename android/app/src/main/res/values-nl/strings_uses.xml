@@ -9,7 +9,7 @@
   <string name="uses_flow_out">Van deze telefoon naar de laptop</string>
   <string name="uses_flow_in">Van de laptop naar deze telefoon</string>
   <string name="uses_flow_local">Blijft op deze telefoon</string>
-  <string name="uses_laptop_ai">AI-tools en Git, op elke laptop</string>
+  <string name="uses_laptop_ai">AI-tools, op elke laptop</string>
 
   <string name="uses_perm_bluetooth_title">Apparaten in de buurt (Bluetooth)</string>
   <string name="uses_perm_bluetooth_body">Laat Edgepad verbinding maken met een laptop die je al hebt gekoppeld in de Bluetooth-instellingen van Android. Het zoekt nooit naar andere Bluetooth-apparaten en leest die ook niet uit. Android vraagt het de eerste keer dat je Apparaten opent.</string>
@@ -50,7 +50,7 @@
     <item>Aanrakingen, toetsen, getypte tekst, gamepad- en penstreken, en knoppen zoals volume en helderheid. Alleen als er een laptop is verbonden.</item>
     <item>Tekst of een afbeelding die je kopieert, alleen als je Klembord delen aanzet, en alleen als Edgepad in beeld is, zoals Android toestaat.</item>
     <item>Een bestand, tekst of afbeelding die je bewust verstuurt of naar Edgepad deelt. Wordt verzonden nadat je op Verzenden tikt.</item>
-    <item>Welke dashboardpagina’s de telefoon toont, zodat de laptop cpu-, weer-, AI- of Git-gegevens alleen leest zolang een daarvan in beeld is.</item>
+    <item>Welke dashboardpagina’s de telefoon toont, zodat de laptop cpu- of AI-gegevens alleen leest zolang een daarvan in beeld is.</item>
     <item>De pincode die je typt, en Goedkeuren of Weigeren voor het verzoek om rechten van een AI-tool.</item>
     <item>Meldingen, Ontwikkelaarsmodus, waar opnames worden opgeslagen, penformaat en -kleur, en of de app op de voorgrond wordt gemeld.</item>
   </string-array>
@@ -67,7 +67,7 @@
     <item>Macronamen en -pictogrammen, en een lijst met apps die je als macro kunt toevoegen. Nooit de paden of opdrachten erachter.</item>
     <item>Een schermafbeelding of opname alleen als je Opslaan op telefoon hebt gekozen, en bestanden die je vanaf de laptop stuurt.</item>
     <item>Gekopieerde tekst of een afbeelding als Klembord delen aanstaat, en de meldingen van de laptop (app, titel, korte tekst) als beide meldingsschakelaars aanstaan. Nooit gelogd.</item>
-    <item>Zolang een dashboardpagina openstaat: rekenbelasting en schijfgebruik, weer, namen en statussen van AI-sessies, AI-gebruik en -limieten, en de titels van Git-pulverzoeken en -issues.</item>
+    <item>Zolang een dashboardpagina openstaat: rekenbelasting en schijfgebruik, namen en statussen van AI-sessies, en AI-gebruik en -limieten.</item>
     <item>Het verbindingstype, de band, linksnelheid, signaal, lokaal adres en gateway van de laptop, en het resultaat van een snelheidstest. Nooit een Wi-Fi-naam.</item>
   </string-array>
   <string name="uses_local_key">Eigen gegevens van deze telefoon</string>
@@ -76,16 +76,12 @@
   <string-array name="uses_net_keys">
     <item>Updatecontrole</item>
     <item>Snelheidstest</item>
-    <item>Weer</item>
-    <item>Git en inloggen</item>
     <item>Links die je opent</item>
     <item>Niets anders</item>
   </string-array>
   <string-array name="uses_net_values">
     <item>github.com, vanaf deze telefoon en vanuit de laptop-apps: één verzoek om de nieuwste versie, zonder iets over je apparaat te sturen. Een update die je kiest te downloaden komt ook van github.com.</item>
     <item>speed.cloudflare.com, vanaf de laptop, alleen als je op Snelheid testen tikt. Het verplaatst testdata en stuurt niets over jou.</item>
-    <item>api.open-meteo.com en geocoding-api.open-meteo.com, vanaf de laptop, alleen als de weerwidget aanstaat. De plaats die je kiest wordt gestuurd om de coördinaten te vinden, daarna wordt de verwachting opgevraagd.</item>
-    <item>Vanaf de laptop, alleen nadat je daar bent ingelogd, en alleen om te lezen: github.com en api.github.com, gitlab.com of de GitLab-server die je invoert, codeberg.org of de Gitea- of Forgejo-server die je invoert, api.bitbucket.org en gitee.com. Edgepad schrijft nooit: een ingebouwde blokkade weigert elk verzoek dat niet alleen leest. De GitHub-aanmelding gebruikt een alleen-lezen GitHub-app, Edgepad Dashboard, die alleen de repository’s ziet waarop je hem installeert.</item>
     <item>getedgepad.com voor de documentatie, discord.gg voor de uitnodiging voor de Edgepad-Discord, en de downloadpagina van ViGEmBus op github.com. Je browser opent ze alleen als je op een link tikt.</item>
     <item>Een zoektocht naar webadressen in de apps voor telefoon, Windows, Mac en Linux vond geen andere host. Er is geen account, geen analyse, geen crashrapportage en geen advertenties.</item>
   </string-array>
@@ -121,7 +117,7 @@
     <item>Zodat de telefoon deze Mac via Wi-Fi kan vinden, als je Wi-Fi-verbindingen aanzet.</item>
     <item>Om Muziek of Spotify te vragen wat er speelt en om het te bedienen, en om deze Mac te laten slapen, opnieuw op te starten of uit te schakelen als je dat vanaf de telefoon vraagt. Het leest ook het adres en de titel van het voorste browsertabblad om het logo van de dienst te kiezen; alleen de naam van de dienst gaat naar de telefoon.</item>
     <item>Bureaublad, Documenten en Downloads, om een schermafbeelding of opname te vinden die je op de telefoon wilde ontvangen.</item>
-    <item>Meldingen voor een telefoon die om koppelen vraagt en voor een nieuwe versie; Starten bij inloggen is een gewoon inlogitem. Aanmeldtokens staan in je Keychain.</item>
+    <item>Meldingen voor een telefoon die om koppelen vraagt en voor een nieuwe versie; Starten bij inloggen is een gewoon inlogitem.</item>
     <item>Invoerbewaking en Schermopname. Opnames gebruiken de eigen sneltoetsen van macOS.</item>
   </string-array>
   <string-array name="uses_linux_keys">
@@ -133,15 +129,13 @@
   <string-array name="uses_linux_values">
     <item>/dev/uinput, geopend voor de persoon achter het toetsenbord via een udev-regel en een moduleinstelling die het installatieprogramma één keer toevoegt, als beheerder.</item>
     <item>BlueZ, op de systeembus, om te luisteren naar de telefoon die je hebt gekoppeld.</item>
-    <item>Op de sessiebus: meldingen, mediaspelers (MPRIS), energie (UPower), slapen en vergrendelen (systemd-logind), NetworkManager voor de pagina Netwerk, de donkere-modusinstelling van het bureaublad, schermverversingsfrequenties, het systeemvak en de Secret Service voor aanmeldtokens.</item>
+    <item>Op de sessiebus: meldingen, mediaspelers (MPRIS), energie (UPower), slapen en vergrendelen (systemd-logind), NetworkManager voor de pagina Netwerk, de donkere-modusinstelling van het bureaublad, schermverversingsfrequenties en het systeemvak.</item>
     <item>Een autostartinvoer in je eigen configuratiemap, als je dat aanzet.</item>
   </string-array>
   <string-array name="uses_ai_keys">
     <item>AI-tools</item>
-    <item>Aanmeldtokens</item>
   </string-array>
   <string-array name="uses_ai_values">
     <item>Alleen met Ontwikkelaarsmodus aan. Edgepad leest de lokale sessie- en gebruiksbestanden van Claude Code, Codex, Gemini CLI en OpenCode, en het koppelen van een tool voegt een kleine hook of plug-in toe aan de eigen instellingen van die tool.</item>
-    <item>Git-tokens worden versleuteld op de laptop bewaard, in zijn eigen opslag voor inloggegevens, en nooit naar de telefoon gestuurd.</item>
   </string-array>
 </resources>

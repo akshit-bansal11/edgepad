@@ -3,7 +3,6 @@ package me.akshitbansal.edgepad.link
 import android.os.Handler
 import android.os.Looper
 import me.akshitbansal.edgepad.link.blob.AppBlobSink
-import me.akshitbansal.edgepad.link.blob.GitSink
 import me.akshitbansal.edgepad.link.blob.MediaIconSink
 import me.akshitbansal.edgepad.link.blob.PermSink
 import me.akshitbansal.edgepad.link.notify.NotificationSink
@@ -58,13 +57,9 @@ class AppLinks(
     /** Told, on the main thread, that a laptop's [LaptopState.mediaIcons] got a new icon. */
     var onMediaIcon: ((Laptop) -> Unit)? = null
 
-    /** Told, on the main thread, that a laptop's [LaptopState.git] got a new page. */
-    var onGit: ((Laptop) -> Unit)? = null
-
     /** Told, on the main thread, that a laptop's [LaptopState.permAsks] got a new approval. */
     var onPermAsk: ((Laptop) -> Unit)? = null
 
-    private val githubLinks = ArrayList<ManagedLink>()
     private val permLinks = ArrayList<ManagedLink>()
     private val mediaLinks = ArrayList<ManagedLink>()
     private val notifyLinks = ArrayList<ManagedLink>()
@@ -97,19 +92,6 @@ class AppLinks(
                 MediaIconSink { label, data ->
                     laptop.state.mediaIcons.put(label, data)
                     post { if (mediaLinks.any { it === link }) onMediaIcon?.invoke(laptop) }
-                }
-            sink::take
-        }
-        val git = laptops.filter { it.connected && GitHost.entries.any { host -> host.feature in it.state.features } }
-        sync(BlobRoutes.Lane.GITHUB, githubLinks, git) { laptop, link ->
-            val sink =
-                GitSink { page ->
-                    post {
-                        if (githubLinks.any { it === link }) {
-                            laptop.state.setGit(page)
-                            onGit?.invoke(laptop)
-                        }
-                    }
                 }
             sink::take
         }

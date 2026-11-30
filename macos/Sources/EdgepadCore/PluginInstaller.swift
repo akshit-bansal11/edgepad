@@ -318,12 +318,16 @@ public final class PluginInstaller {
         if let cut = rest.firstIndex(where: { $0 == "-" || $0 == "+" }) {
             let suffix = rest[rest.index(after: cut)...]
             let allowed = suffix.unicodeScalars.allSatisfy {
-                GitHubApp.isAsciiLetterOrDigit($0) || $0 == "." || $0 == "-"
+                Self.isAsciiLetterOrDigit($0) || $0 == "." || $0 == "-"
             }
             guard allowed else { return nil }
             rest = String(rest[..<cut])
         }
         return parse(rest)
+    }
+
+    private static func isAsciiLetterOrDigit(_ scalar: Unicode.Scalar) -> Bool {
+        ("a"..."z").contains(scalar) || ("A"..."Z").contains(scalar) || ("0"..."9").contains(scalar)
     }
 
     /// Letters, digits, space and `_ . : \ / -`, plus `~` as the core allows it (for Windows short names): nothing a

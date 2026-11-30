@@ -324,7 +324,7 @@ const CONTROL_DOCS: Record<string, string> = {
   PEN_OPACITY:
     "SET sets the opacity of new strokes in percent, 10 to 100. The highlighter multiplies its own 35% by it. Anything else is dropped and counted. Forgotten when the session ends.",
   DASH_WATCH:
-    "SET is a bitmask of what the phone draws right now: 1 widgets that need system numbers, 2 the System screen, 4 the weather widget, 8 an AI widget or screen, 16 the GitHub screen. 0 to 31; more is dropped and counted. Forgotten when the session ends. It is the only thing that makes the laptop sample, read usage files or poll.",
+    "SET is a bitmask of what the phone draws right now: 1 widgets that need system numbers, 2 the System screen, 8 an AI widget or screen, 32 the Network page (bits 2 and 4 are reserved). 0 to 63; more is dropped and counted. Forgotten when the session ends. It is the only thing that makes the laptop sample, read usage files or poll.",
 };
 
 const TEXT_DOCS: Record<string, string> = {
@@ -378,8 +378,6 @@ const TEXT_DOCS: Record<string, string> = {
     "Usage limits as agent:window:pct:resetAtMin:measuredAtMin joined by a bar. The window is minutes (300 is five hours, 10080 a week), ctx for the context window, or a tilde and a name for a limit with no duration. Times are UTC minutes since the Unix epoch, -1 unknown. Laptop to phone.",
   SPEND:
     "Estimated spend at API list prices as agent/measuredAtMin/tokToday/centsToday/tok7d/cents7d/tok30d/cents30d/unpriced joined by a bar. Today, the last 7 days and the last 30 days. Tokens are uncached input plus output. Laptop to phone.",
-  WEATHER:
-    "The weather as tempTenthsC/wmoCode/city. Empty means none. Laptop to phone.",
   POWER_STATE:
     "The power countdown as restart or shutdown and the seconds left, such as restart/60, or empty for none. Sent on arm, cancel and expiry only, never per second: the phone counts down locally. It keeps running if the phone disconnects, and a reconnecting phone is told once. Laptop to phone.",
   FOREGROUND_KIND:
@@ -420,14 +418,10 @@ const FEATURE_DOCS: Record<string, string> = {
     "The laptop can say which app is in front, in TEXT 21, once CONTROL 11 is 1. A Linux Wayland session cannot.",
   STATS:
     "The laptop sends system numbers (TEXT 27 to 29). Named only while its stats switch is on and usable.",
-  WEATHER:
-    "The laptop sends the weather (TEXT 35). Named only while its weather switch is on.",
   CLAUDE:
     "The laptop’s Claude Code integration is on and usable: sessions, limits, spend and approvals.",
   CODEX:
     "The laptop’s Codex integration is on and usable: sessions, limits, spend and approvals.",
-  GITHUB:
-    "The laptop is signed in to GitHub and sends pull requests and notifications (BLOB 7).",
   ANNOTATE:
     "The laptop can show the annotation overlay and a signing surface. The phone shows an Annotate tile only for a laptop that names this.",
   CAPTURE:

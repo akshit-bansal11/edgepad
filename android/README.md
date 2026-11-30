@@ -8,7 +8,7 @@ The phone app: Kotlin on Android platform views, with no UI framework. The contr
 | `protocol/` | Frames, the codec and the id enums, checked against `protocol/frames.txt` and `actions.txt`. |
 | `link/` | Finding laptops, saved laptops, the connection to each (Bluetooth and TCP) and `LaptopState`, the laptop's last report. |
 | `link/net/` | The encrypted network link: key exchange, the pairing code and the secure channel. |
-| `link/blob/`, `link/xfer/` | Blobs (clipboard, icons, Git, approvals) and file transfers over the second socket. |
+| `link/blob/`, `link/xfer/` | Blobs (clipboard, icons, approvals) and file transfers over the second socket. |
 | `link/notify/` | Laptop notifications shown on the phone, and agent approvals. |
 | `surface/` | The control surface: the trackpad recogniser, dials, shapes, media, widgets, batteries and the air mouse. |
 | `screens/` | Every other screen and sheet: keyboard, gamepad, presenter, annotate, capture, settings pages, layout editors and the hub pages. |

@@ -49,13 +49,6 @@
 #                             sent. measuredAtMin negative is -1, the rest negative is 0. unpriced is 1 (some tokens had no
 #                             price: the cents are a lower bound) or 0; SPENDPARSE drops an entry whose flag is anything else or
 #                             that has not exactly 9 fields. Trailing entries dropped to 255.
-#   WEATHER tempTenthsC @ wmoCode @ city   temp clamps -999..999, a wmo outside 0..99 is -1, city Clean(24). "WEATHER none" is
-#                             the empty payload.
-#   GITHUB section @ repo @ number @ title @ flags @ ci ;; ...   section R|M|N (else dropped). For R and M the repo must be
-#                             owner/name (each 1..100 of A-Za-z0-9_.-), number >= 0, title Clean(80), flags "d" or nothing,
-#                             ci ok|fail|pending|none (anything else is none). An N line is always "N", empty, the count,
-#                             empty, empty, "none". At most 10 lines per section; trailing lines dropped until 8192 bytes.
-#                             Lines are joined by line feeds, fields by tabs.
 
 # ---- CLEAN
 CLEAN 11 hello world => hello world
@@ -259,55 +252,3 @@ SPENDPARSE claude/1/2/3/4/5/6/7 => <empty>
 SPENDPARSE claude/1/2/3/4/5/6/7/2 => <empty>
 SPENDPARSE claude/1/2/3/4/5/6/7/1/0 => <empty>
 SPENDPARSE claude/1/2/3/4/5/6/7/x|codex/1/2/3/4/5/6/7/1 => codex/1/2/3/4/5/6/7/1
-
-# ---- WEATHER
-WEATHER 185 @ 3 @ Oslo => 185/3/Oslo
-WEATHER -52 @ 71 @ Troms\u{F8} => -52/71/Tromsø
-WEATHER 0 @ 0 @ St/Louis: MO => 0/0/St Louis MO
-WEATHER 100 @ 120 @ X => 100/-1/X
-WEATHER 100 @ -4 @ X => 100/-1/X
-WEATHER 100 @ 99 @ X => 100/99/X
-WEATHER 5000 @ 1 @ X => 999/1/X
-WEATHER -5000 @ 1 @ X => -999/1/X
-WEATHER 1 @ 1 @ \{30*c} => 1/1/\{24*c}
-WEATHER 1 @ 1 @ <empty> => 1/1/
-WEATHER none => <empty>
-WEATHERPARSE 185/3/Oslo => 185/3/Oslo
-WEATHERPARSE 1/1/a/b => 1/1/a b
-WEATHERPARSE 1/1/ => 1/1/
-WEATHERPARSE 5000/120/X => 999/-1/X
-WEATHERPARSE 185/3 => <none>
-WEATHERPARSE x/3/Oslo => <none>
-WEATHERPARSE 1/x/Oslo => <none>
-WEATHERPARSE <empty> => <none>
-
-# ---- GITHUB
-GITHUB R @ octo/cat @ 12 @ Fix the thing @ <empty> @ ok => R\tocto/cat\t12\tFix the thing\t\tok
-GITHUB M @ octo/cat @ 7 @ WIP @ d @ pending => M\tocto/cat\t7\tWIP\td\tpending
-GITHUB N @ <empty> @ 5 @ <empty> @ <empty> @ <empty> => N\t\t5\t\t\tnone
-GITHUB N @ a/b @ 3 @ ignored @ d @ ok => N\t\t3\t\t\tnone
-GITHUB R @ a/b @ 1 @ t @ <empty> @ weird => R\ta/b\t1\tt\t\tnone
-GITHUB R @ a/b @ 1 @ t @ x @ ok => R\ta/b\t1\tt\t\tok
-GITHUB R @ a/b @ 1 @ t @ xd @ fail => R\ta/b\t1\tt\t\tfail
-GITHUB R @ a/b @ 1 @ fix: a|b/c\there @ <empty> @ ok => R\ta/b\t1\tfix a b c here\t\tok
-GITHUB R @ a/b @ 1 @ \{100*t} @ <empty> @ ok => R\ta/b\t1\t\{80*t}\t\tok
-GITHUB R @ a/b @ 1 @ <empty> @ <empty> @ none => R\ta/b\t1\t\t\tnone
-GITHUB R @ my.org-x/re_po.js @ 0 @ t @ <empty> @ ok => R\tmy.org-x/re_po.js\t0\tt\t\tok
-GITHUB R @ no slash @ 1 @ t @ <empty> @ ok => <empty>
-GITHUB R @ a/b/c @ 1 @ t @ <empty> @ ok => <empty>
-GITHUB R @ a/b\tc @ 1 @ t @ <empty> @ ok => <empty>
-GITHUB R @ a/ @ 1 @ t @ <empty> @ ok => <empty>
-GITHUB R @ <empty> @ 1 @ t @ <empty> @ ok => <empty>
-GITHUB R @ \{101*a}/b @ 1 @ t @ <empty> @ ok => <empty>
-GITHUB X @ a/b @ 1 @ t @ <empty> @ ok => <empty>
-GITHUB R @ a/b @ -1 @ t @ <empty> @ ok => <empty>
-GITHUB <empty> => <empty>
-GITHUB R @ a/b @ 1 @ one @ <empty> @ ok ;; R @ a/b @ 2 @ two @ d @ fail ;; N @ <empty> @ 4 @ <empty> @ <empty> @ <empty> => R\ta/b\t1\tone\t\tok\nR\ta/b\t2\ttwo\td\tfail\nN\t\t4\t\t\tnone
-GITHUB R @ a/b @ 1 @ t @ <empty> @ ok ;; R @ a/b @ 2 @ t @ <empty> @ ok ;; R @ a/b @ 3 @ t @ <empty> @ ok ;; R @ a/b @ 4 @ t @ <empty> @ ok ;; R @ a/b @ 5 @ t @ <empty> @ ok ;; R @ a/b @ 6 @ t @ <empty> @ ok ;; R @ a/b @ 7 @ t @ <empty> @ ok ;; R @ a/b @ 8 @ t @ <empty> @ ok ;; R @ a/b @ 9 @ t @ <empty> @ ok ;; R @ a/b @ 10 @ t @ <empty> @ ok ;; R @ a/b @ 11 @ t @ <empty> @ ok ;; M @ a/b @ 12 @ t @ <empty> @ ok => R\ta/b\t1\tt\t\tok\nR\ta/b\t2\tt\t\tok\nR\ta/b\t3\tt\t\tok\nR\ta/b\t4\tt\t\tok\nR\ta/b\t5\tt\t\tok\nR\ta/b\t6\tt\t\tok\nR\ta/b\t7\tt\t\tok\nR\ta/b\t8\tt\t\tok\nR\ta/b\t9\tt\t\tok\nR\ta/b\t10\tt\t\tok\nM\ta/b\t12\tt\t\tok
-GITHUBPARSE R\tocto/cat\t12\tFix the thing\t\tok => R\tocto/cat\t12\tFix the thing\t\tok
-GITHUBPARSE N\t\t5\t\t\tnone\nR\ta/b\t2\tx\td\tfail => N\t\t5\t\t\tnone\nR\ta/b\t2\tx\td\tfail
-GITHUBPARSE R\ta/b\t1\tt\t => <empty>
-GITHUBPARSE R\ta/b\t1\tt\t\tok\tx => <empty>
-GITHUBPARSE X\ta/b\t1\tt\t\tok\nM\ta/b\t2\tt\t\tok => M\ta/b\t2\tt\t\tok
-GITHUBPARSE R\ta/b\t1\tt\t\tok\n\nM\ta/b\t2\tt\t\tok => R\ta/b\t1\tt\t\tok\nM\ta/b\t2\tt\t\tok
-GITHUBPARSE <empty> => <empty>

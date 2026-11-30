@@ -111,7 +111,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         notifier = Notifier(onClick: { [weak self] id in
             if id == "update" { self?.openRelease() }
-            if id == "gitlab-expired" { self?.dashboard?.showDevelopers() }
         })
         let firstRun = !networkSettings.hasChoice && !UserDefaults.standard.bool(forKey: Self.welcomedKey)
         if firstRun {
@@ -171,11 +170,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                     "Note_CodexTrustBody",
                     "Edgepad was updated. In Codex, type /hooks and trust Edgepad, or phone approvals stay in the "
                         + "terminal."))
-        }
-        dashboard.gitLabExpired = { [weak self] in
-            self?.notifier?.post(
-                id: "gitlab-expired", title: "GitLab",
-                body: tr("Dev_GitLabExpired", "GitLab sign-in expired — sign in again"))
         }
         host.dashboard = dashboard
         dashboard.start()
@@ -448,7 +442,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         connectionsMenu.addItem(item(tr("Menu_Security", "Security… (%1$@)", level), #selector(showSecurity)))
         menu.addItem(group(tr("Menu_Group_Connections", "Connections"), connectionsMenu))
         let integrationsMenu = NSMenu()
-        integrationsMenu.addItem(item(tr("Menu_StatsWeather", "Stats and weather…"), #selector(showIntegrations)))
+        integrationsMenu.addItem(item(tr("Menu_Stats", "Stats…"), #selector(showIntegrations)))
         let developer = item(tr("Menu_DeveloperMode", "Developer mode"), #selector(toggleDeveloper))
         let developerOn = dashboard?.settings.flag(IntegrationSettings.developer) == true
         developer.state = developerOn ? .on : .off

@@ -46,8 +46,7 @@ follows; keep doing that. K = android/app/src/main/java/me/akshitbansal/edgepad/
 | N4 | Windows transfer toast | windows/src/Edgepad/Ui/TransferToast.cs:134, 253 | Near the tray, mirroring N3 |
 | N5 | Clipboard sheet | K screens/ClipboardSheet.kt | Cards with a trimmed preview, source and age; tap resends |
 | N6 | AI screen | K screens/AiScreen.kt, AiLayout.kt, RingGauge.kt | One card per tool, usage rings (green, yellow from 50%, orange from 75%, red from 90%), spend, sessions with context bars |
-| N7 | Git screen | K screens/GitScreen.kt | Repos column, then PRs and issues under Mine / Review / Assigned, with host chips. Neutral repos only |
-| N8 | Developer hub pager | K screens/DeveloperHub.kt | AI and Git pages with dots |
+| N8 | Developer hub pager | K screens/DeveloperHub.kt | AI page only |
 | N9 | Gamepad layout editor | K screens/GamepadLayoutScreen.kt | Sideways, a snapping grid, centre lines lighting, the layout options list with the five presets |
 | N10 | Air mouse surface | K surface/ControlSurface.kt:144–212, 631, 917–931 | Only the pad, the "Air mouse · Off" pill, and Left and Right (a bottom row upright) |
 | N11 | Settings › Developer switch | K screens/SettingsScreen.kt:135 | One section with the Developer mode switch |
