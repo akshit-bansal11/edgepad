@@ -10,7 +10,8 @@ public enum TitleCleaner {
     private static let joiner = regex(#"(?<![\p{L}\p{N}])(?:with|and|x)(?![\p{L}\p{N}])|[&,]"#)
     private static let nameSplit = regex(#"\s*[,&]\s*|(?<![\p{L}\p{N}])(?:and|x|with)(?![\p{L}\p{N}])"#)
     private static let whitespace = regex(#"\s+"#)
-    private static let fileExtension = regex(#"\.(?:mkv|mp4|m4v|avi|mov|wmv|flv|webm|mp3|m4a|flac|wav|ogg|opus|aac)\s*$"#)
+    private static let fileExtension = regex(
+        #"\.(?:mkv|mp4|m4v|avi|mov|wmv|flv|webm|mp3|m4a|flac|wav|ogg|opus|aac)\s*$"#)
 
     private static func regex(_ pattern: String) -> NSRegularExpression {
         // A literal pattern above, so this cannot fail at run time.
