@@ -366,6 +366,7 @@ class MainActivity :
 
     /** The surface's Hide dials switch, kept here because the surface is rebuilt and the switch is on Dials. */
     private var dialsHidden = false
+    private var mediaHidden = false
 
     /** The page of the System hub that shows. The laptop watches only that page's data. */
     private var statsPage = 0
@@ -1431,6 +1432,11 @@ class MainActivity :
                                 dialsHidden = on
                                 surface?.setDialsHidden(on)
                             },
+                            mediaHidden = mediaHidden,
+                            onHideMedia = { on ->
+                                mediaHidden = on
+                                surface?.setMediaHidden(on)
+                            },
                             laptopConnected = { connected },
                             onFloatingChanged = ::syncFloating,
                         ),
@@ -1812,6 +1818,7 @@ class MainActivity :
                     ).also {
                         surface = it
                         if (dialsHidden) it.setDialsHidden(true)
+                        if (mediaHidden) it.setMediaHidden(true)
                     }
                 }
             }

@@ -413,7 +413,8 @@
   <string name="controls_hidden">Ukryty</string>
   <string name="controls_all_hidden">Wszystkie kafelki są ukryte. Dotknij Edytuj, aby znów je pokazać.</string>
   <string name="controls_toggle_tile">Ukryj lub pokaż: %1$s</string>
-  <string name="controls_hide_dials">Ukryj suwaki i multimedia</string>
+  <string name="controls_hide_dials">Ukryj suwaki</string>
+  <string name="controls_hide_media">Ukryj multimedia</string>
   <string name="controls_blackout">Wygaszaj ekran w bezczynności</string>
   <string name="controls_open">Otwórz: %1$s</string>
   <string name="controls_needs_newer">Ten laptop tego nie oferuje. Jeśli ma starszy Edgepad, zaktualizuj go i połącz ponownie.</string>

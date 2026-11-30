@@ -39,6 +39,8 @@ object SurfaceSettingsScreen {
         val back: () -> Unit,
         val dialsHidden: Boolean,
         val onHideDials: (Boolean) -> Unit,
+        val mediaHidden: Boolean,
+        val onHideMedia: (Boolean) -> Unit,
         val laptopConnected: () -> Boolean,
         val onFloatingChanged: () -> Unit,
     )
@@ -65,6 +67,8 @@ object SurfaceSettingsScreen {
                 add(ui.link(ui.string(R.string.dial_feel_title), feel, rows.dialFeel))
                 hairline()
                 add(ui.toggle(ui.string(R.string.controls_hide_dials), routes.dialsHidden) { routes.onHideDials(it) })
+                hairline()
+                add(ui.toggle(ui.string(R.string.controls_hide_media), routes.mediaHidden) { routes.onHideMedia(it) })
                 hairline()
                 // Last in the card, so the note under it reads as this row's.
                 add(DialFeelScreen.floatingToggle(ui, settings, routes.laptopConnected, routes.onFloatingChanged))

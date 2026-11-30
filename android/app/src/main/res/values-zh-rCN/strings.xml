@@ -394,7 +394,8 @@
   <string name="controls_hidden">已隐藏</string>
   <string name="controls_all_hidden">所有图块都已隐藏。点按“编辑”可重新显示。</string>
   <string name="controls_toggle_tile">隐藏或显示%1$s</string>
-  <string name="controls_hide_dials">隐藏标尺和媒体</string>
+  <string name="controls_hide_dials">隐藏标尺</string>
+  <string name="controls_hide_media">隐藏媒体</string>
   <string name="controls_blackout">闲置时熄屏</string>
   <string name="controls_open">打开%1$s</string>
   <string name="controls_needs_newer">这台电脑不支持此功能。如果它运行的是旧版 Edgepad，请更新后重新连接。</string>

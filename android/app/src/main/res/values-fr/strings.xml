@@ -406,7 +406,8 @@
   <string name="controls_hidden">Masquée</string>
   <string name="controls_all_hidden">Toutes les tuiles sont masquées. Touchez Modifier pour les afficher à nouveau.</string>
   <string name="controls_toggle_tile">Masquer ou afficher %1$s</string>
-  <string name="controls_hide_dials">Masquer les règles et le média</string>
+  <string name="controls_hide_dials">Masquer les règles</string>
+  <string name="controls_hide_media">Masquer le média</string>
   <string name="controls_blackout">Éteindre l’écran au repos</string>
   <string name="controls_open">Ouvrir %1$s</string>
   <string name="controls_needs_newer">Cet ordinateur ne propose pas cela. S’il utilise une ancienne version d’Edgepad, mettez-la à jour, puis reconnectez-vous.</string>

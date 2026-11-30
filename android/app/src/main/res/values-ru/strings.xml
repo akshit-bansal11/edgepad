@@ -412,7 +412,8 @@
   <string name="controls_hidden">Скрыто</string>
   <string name="controls_all_hidden">Все плитки скрыты. Нажмите «Изменить», чтобы снова их показать.</string>
   <string name="controls_toggle_tile">Скрыть или показать: %1$s</string>
-  <string name="controls_hide_dials">Скрыть шкалы и медиа</string>
+  <string name="controls_hide_dials">Скрыть шкалы</string>
+  <string name="controls_hide_media">Скрыть медиа</string>
   <string name="controls_blackout">Гасить экран при простое</string>
   <string name="controls_open">Открыть: %1$s</string>
   <string name="controls_needs_newer">Ноутбук этого не поддерживает. Если на нём старая версия Edgepad, обновите её и подключитесь снова.</string>

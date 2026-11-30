@@ -392,6 +392,9 @@ class ControlSurface(
     /** AND-A-16: the dials and media are hidden. Set from the Controls popup, or by a shape bound to it. */
     private var dialsHidden = false
 
+    /** The user's own Hide media switch: the now-playing pill and its scrub bar, apart from the dials. */
+    private var mediaHidden = false
+
     // The touch in progress.
     private var activeDial = -1
     private var lastS = 0f
@@ -898,15 +901,9 @@ class ControlSurface(
             }
             surfacePainter.drawBatteryStrip(canvas, strip, pressedStrip)
         }
-        // AND-A-16: the eye-off mark sits under the lock button for as long as the dials are hidden.
-        if (dialsHidden && !trackpadOnly && !airMode) {
-            surfacePainter.drawIcon(
-                canvas,
-                focusIconOn,
-                lockButton.hit.centerX(),
-                lockButton.hit.bottom + dp(Space.M),
-                dp(EYE_DP),
-            )
+        // AND-A-16: the eye-off mark sits in the middle of the surface while the dials or the media are hidden.
+        if ((dialsHidden || mediaHidden) && !trackpadOnly && !airMode) {
+            surfacePainter.drawIcon(canvas, focusIconOn, width / 2f, height / 2f, dp(EYE_DP))
         }
         if (fading) canvas.restore()
         if (airMode) drawAirControls(canvas)
@@ -1043,7 +1040,7 @@ class ControlSurface(
      * answering the finger at the same moment they stop being drawn.
      */
     private fun mediaShown(): Boolean =
-        !trackpadOnly && !dialsHidden && (state.app.isNotEmpty() || state.nowPlaying.isNotEmpty())
+        !trackpadOnly && !mediaHidden && !airMode && (state.app.isNotEmpty() || state.nowPlaying.isNotEmpty())
 
     private fun playedFraction(): Float =
         if (state.duration > 0) {
@@ -1602,6 +1599,14 @@ class ControlSurface(
         enterMode()
         cancelTouches(SystemClock.uptimeMillis())
         haptic()
+        invalidate()
+    }
+
+    /** The Hide media switch: the now-playing pill goes, the dials stay. */
+    fun setMediaHidden(hidden: Boolean) {
+        if (mediaHidden == hidden) return
+        mediaHidden = hidden
+        cancelTouches(SystemClock.uptimeMillis())
         invalidate()
     }
 

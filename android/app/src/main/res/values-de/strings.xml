@@ -398,7 +398,8 @@
   <string name="controls_hidden">Ausgeblendet</string>
   <string name="controls_all_hidden">Alle Kacheln sind ausgeblendet. Tippe auf Bearbeiten, um sie wieder anzuzeigen.</string>
   <string name="controls_toggle_tile">%1$s aus- oder einblenden</string>
-  <string name="controls_hide_dials">Regler und Medien ausblenden</string>
+  <string name="controls_hide_dials">Regler ausblenden</string>
+  <string name="controls_hide_media">Medien ausblenden</string>
   <string name="controls_blackout">Bei Inaktivität abdunkeln</string>
   <string name="controls_open">%1$s öffnen</string>
   <string name="controls_needs_newer">Dieser Laptop bietet das nicht an. Läuft darauf ein älteres Edgepad, aktualisiere es und verbinde dich erneut.</string>

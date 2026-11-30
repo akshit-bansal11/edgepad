@@ -394,7 +394,8 @@
   <string name="controls_hidden">Gizli</string>
   <string name="controls_all_hidden">Tüm kutucuklar gizli. Yeniden göstermek için Düzenle\'ye dokunun.</string>
   <string name="controls_toggle_tile">%1$s gizle veya göster</string>
-  <string name="controls_hide_dials">Kadranları ve medyayı gizle</string>
+  <string name="controls_hide_dials">Kadranları gizle</string>
+  <string name="controls_hide_media">Medyayı gizle</string>
   <string name="controls_blackout">Boştayken ekranı karart</string>
   <string name="controls_open">Aç: %1$s</string>
   <string name="controls_needs_newer">Bu bilgisayar bunu sunmuyor. Eski bir Edgepad çalıştırıyorsa güncelleyin, sonra yeniden bağlanın.</string>

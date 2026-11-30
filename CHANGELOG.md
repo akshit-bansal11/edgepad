@@ -6,6 +6,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **Phone: Hide dials and Hide media are two switches.** The now-playing pill can go without the dials, and the crossed-out eye that marks a hidden surface sits in the middle of the screen instead of under the lock button.
 - **Laptop (Windows): the now-playing card no longer flips between two idle players.** Whatever is playing wins; a lone open player stays on the card; with several open and none playing, the one in front shows, otherwise nothing. VLC's playing reading now needs two agreeing looks.
 - **Phone: a dial with no number shows a larger, bolder label.** Scroll, Tabs, Apps and the others that show only a name were hard to read at the size made for a name over a number; Volume, Zoom and the rest are unchanged.
 - **Phone, light theme: the Hub's stat widgets are stronger.** Their coloured numbers read at about 2:1 against the light ground; they are drawn at near-full strength now. The dark theme is unchanged.

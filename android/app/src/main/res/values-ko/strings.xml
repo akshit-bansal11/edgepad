@@ -381,7 +381,8 @@
   <string name="controls_hidden">숨김</string>
   <string name="controls_all_hidden">모든 항목이 숨겨져 있습니다. 편집을 탭하면 다시 표시할 수 있습니다.</string>
   <string name="controls_toggle_tile">%1$s 숨기기 또는 표시</string>
-  <string name="controls_hide_dials">다이얼과 미디어 숨기기</string>
+  <string name="controls_hide_dials">다이얼 숨기기</string>
+  <string name="controls_hide_media">미디어 숨기기</string>
   <string name="controls_blackout">대기 중 화면 끄기</string>
   <string name="controls_open">%1$s 열기</string>
   <string name="controls_needs_newer">이 노트북은 이 기능을 지원하지 않아요. 노트북의 Edgepad가 오래된 버전이면 업데이트한 뒤 다시 연결하세요.</string>

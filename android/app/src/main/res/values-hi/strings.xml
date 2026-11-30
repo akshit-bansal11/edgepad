@@ -399,7 +399,8 @@
   <string name="controls_hidden">छिपी हुई</string>
   <string name="controls_all_hidden">सभी टाइलें छिपी हैं। उन्हें फिर से दिखाने के लिए संपादित करें पर टैप करें।</string>
   <string name="controls_toggle_tile">%1$s को छिपाएँ या दिखाएँ</string>
-  <string name="controls_hide_dials">डायल और मीडिया छिपाएं</string>
+  <string name="controls_hide_dials">डायल छिपाएं</string>
+  <string name="controls_hide_media">मीडिया छिपाएं</string>
   <string name="controls_blackout">इस्तेमाल न होने पर स्क्रीन काली करें</string>
   <string name="controls_open">%1$s खोलें</string>
   <string name="controls_needs_newer">यह लैपटॉप यह सुविधा नहीं देता। अगर उस पर Edgepad का पुराना वर्शन है, तो उसे अपडेट करें, फिर दोबारा कनेक्ट करें।</string>

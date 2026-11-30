@@ -408,7 +408,8 @@
   <string name="controls_hidden">Oculto</string>
   <string name="controls_all_hidden">Todos los mosaicos están ocultos. Toca Editar para volver a mostrarlos.</string>
   <string name="controls_toggle_tile">Ocultar o mostrar %1$s</string>
-  <string name="controls_hide_dials">Ocultar reglas y multimedia</string>
+  <string name="controls_hide_dials">Ocultar reglas</string>
+  <string name="controls_hide_media">Ocultar multimedia</string>
   <string name="controls_blackout">Oscurecer la pantalla si no se usa</string>
   <string name="controls_open">Abrir %1$s</string>
   <string name="controls_needs_newer">Esta laptop no ofrece esto. Si tiene un Edgepad más antiguo, actualízalo y vuelve a conectar.</string>

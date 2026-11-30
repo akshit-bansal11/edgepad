@@ -399,7 +399,8 @@
   <string name="controls_hidden">Verborgen</string>
   <string name="controls_all_hidden">Alle tegels zijn verborgen. Tik op Bewerken om ze weer te tonen.</string>
   <string name="controls_toggle_tile">%1$s verbergen of tonen</string>
-  <string name="controls_hide_dials">Regelaars en media verbergen</string>
+  <string name="controls_hide_dials">Regelaars verbergen</string>
+  <string name="controls_hide_media">Media verbergen</string>
   <string name="controls_blackout">Scherm zwart bij inactiviteit</string>
   <string name="controls_open">%1$s openen</string>
   <string name="controls_needs_newer">Deze laptop biedt dit niet. Draait er een oudere Edgepad op, werk die dan bij en verbind opnieuw.</string>

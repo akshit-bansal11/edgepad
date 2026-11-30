@@ -406,7 +406,8 @@
   <string name="controls_hidden">Oculto</string>
   <string name="controls_all_hidden">Todos os blocos estão ocultos. Toque em Editar para mostrá-los de novo.</string>
   <string name="controls_toggle_tile">Ocultar ou mostrar %1$s</string>
-  <string name="controls_hide_dials">Ocultar réguas e mídia</string>
+  <string name="controls_hide_dials">Ocultar réguas</string>
+  <string name="controls_hide_media">Ocultar mídia</string>
   <string name="controls_blackout">Apagar a tela quando ociosa</string>
   <string name="controls_open">Abrir %1$s</string>
   <string name="controls_needs_newer">Este notebook não oferece isso. Se ele tiver um Edgepad mais antigo, atualize-o e reconecte.</string>
