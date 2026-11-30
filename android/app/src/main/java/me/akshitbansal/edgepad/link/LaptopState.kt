@@ -66,6 +66,9 @@ class LaptopState(
     var app = ""
         private set
 
+    // The last player that was named: what the icons held belong to, kept across the empty text of a pause.
+    private var player = ""
+
     /** Seconds into the track, or -1 when the player reports no timeline. */
     var position = -1
         private set
@@ -128,6 +131,7 @@ class LaptopState(
         power = null
         nowPlayingFull = ""
         mediaIcons.clear()
+        player = ""
         foreground = null
         foregroundKind = null
         openApps = null
@@ -436,8 +440,11 @@ class LaptopState(
 
     /** A new player is on the card: the old one's icon and artwork go, and the laptop sends the new ones. */
     private fun heardApp(text: String) {
-        // Empty means nothing is playing; the same player coming back is not sent its icon again.
-        if (text.isNotEmpty() && text != app) mediaIcons.appChanged()
+        // Empty means nothing is playing, and the same player coming back is not sent its icon again.
+        if (text.isNotEmpty()) {
+            if (text != player) mediaIcons.appChanged()
+            player = text
+        }
         app = text
     }
 
