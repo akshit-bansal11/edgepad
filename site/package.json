@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/search-index.mjs",
+    "build": "next build && node scripts/search-index.mjs && node scripts/csp-hashes.mjs",
     "format": "biome format --write .",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

@@ -54,6 +54,11 @@ jobs:
         working-directory: site
         run: npm run build
 
+      # The build rewrites vercel.json's script hashes; a difference from the committed file means a page changed
+      # without the regenerated file, and the live site's scripts would be blocked.
+      - name: Script hashes are committed
+        run: git diff --exit-code vercel.json
+
       - name: Search index exists
         working-directory: site
         run: test -s out/search-index.json

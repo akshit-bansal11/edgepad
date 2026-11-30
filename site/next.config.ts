@@ -7,6 +7,10 @@ const config: NextConfig = {
   // hosted anywhere that serves a directory.
   output: "export",
 
+  // A fixed build id, so the inline scripts are the same on every build and their hashes in vercel.json (see
+  // scripts/csp-hashes.mjs) stay put until the content they carry changes.
+  generateBuildId: () => "edgepad",
+
   // This app lives inside the edgepad monorepo and reads ../protocol/*.txt during the
   // build. Naming the repository root stops Next inferring a different workspace root
   // and warning about it.

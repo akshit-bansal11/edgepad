@@ -8,13 +8,23 @@
   "redirects": [
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "edgepad-docs.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "edgepad-docs.vercel.app"
+        }
+      ],
       "destination": "https://getedgepad.com/:path*",
       "permanent": true
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "edgepad.akshitbansal.dev" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "edgepad.akshitbansal.dev"
+        }
+      ],
       "destination": "https://getedgepad.com/:path*",
       "permanent": true
     }
@@ -25,11 +35,20 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-5ER+/O86v6ASF8hb9A96i2x+rZzfM4tjrvH2WKKPyRE=' 'sha256-EvC4yDsY3O2mVyilIkhCtzwjsgY387urGvYp0jVlnHA=' 'sha256-GEd0lDVRS5mzJOdym0+J6WTBudJ251qgDg3QO3s9gGQ=' 'sha256-JXOr6BZIdelaZAD4cS2Wb1bjN/dIloFJTPuViB75x6U=' 'sha256-JXbtmUWU4Hn9yUIWo8bfHUl06Eh8TXYm+R5IUEzX0Ik=' 'sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=' 'sha256-R1doZA4Sj+dnj4NpFwEZ8cgdf3nmw1czxZU7WSxpxSI=' 'sha256-RO236FkoDwYnLCRF4pgHDeXt+KqFjXkg8Yp+hnhn9nw=' 'sha256-WXz6FmLAMbrOIZBR7FMnWu3UShERtl2h8pVfAyLNSuY=' 'sha256-azO3oHKtNNrGeGHhLHER4y+vc77ma6hRQFCj9OO/ikk=' 'sha256-j3lXVDPqQqgubq+/0FJ5NqTCDiA4XRarVVc+yJ+2EE0=' 'sha256-kMKCF10ODwuDQYOIeQxtLabRAkudbvdDAkK/uAVj5W0=' 'sha256-n46vPwSWuMC0W703pBofImv82Z26xo4LXymv0E9caPk=' 'sha256-wSvyHauDkGvZMyfXfB29PD+0mS/pVvrpWyOlN+ACri4='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
         },
-        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
         {
           "key": "Permissions-Policy",
           "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=()"
@@ -37,5 +56,7 @@
       ]
     }
   ],
-  "github": { "silent": true }
+  "github": {
+    "silent": true
+  }
 }
