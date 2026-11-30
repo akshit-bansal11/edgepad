@@ -33,6 +33,9 @@ internal sealed class MediaSessions : IDisposable
 
     private const int VlcLookMs = 900;
 
+    /// <summary>How many looks in a row must agree before VLC's playing state changes.</summary>
+    private const int VlcAgree = 2;
+
     private readonly Lock gate = new();
     private readonly List<Action<MediaState>> watchers = [];
 
@@ -56,6 +59,11 @@ internal sealed class MediaSessions : IDisposable
     private TimeSpan vlcCpu;
     private long vlcAt;
     private bool vlcBusy;
+    private bool vlcReading;
+    private int vlcSame;
+
+    // The source the card read from at the last snapshot, which settles a tie between two players that both play.
+    private MediaSource shown = MediaSource.None;
 
     // Read only inside SnapshotAsync, which runs one at a time under publishing.
     private readonly BrowserTitle.Cache browserService = new();
@@ -218,27 +226,36 @@ internal sealed class MediaSessions : IDisposable
     private async Task<MediaState> SnapshotAsync()
     {
         var current = session;
-        if (current is null)
+        var sessions = current is null ? 0 : Math.Max(1, manager?.GetSessions().Count ?? 1);
+        var playback = current?.GetPlaybackInfo();
+        var systemPlaying = playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+        var (vlcState, vlcOpen, vlcPlaying) = Vlc();
+        var front = FrontProcess();
+        var systemInFront = current is not null &&
+            string.Equals(Executable(current.SourceAppUserModelId ?? ""), front, StringComparison.OrdinalIgnoreCase);
+        var vlcInFront = string.Equals(front, "vlc", StringComparison.OrdinalIgnoreCase);
+
+        // One rule, in MediaChoice, so two idle players cannot take the card from each other once a second.
+        var choice = MediaChoice.Choose(sessions, systemPlaying, vlcOpen, vlcPlaying, systemInFront, vlcInFront, shown);
+        shown = choice;
+        if (choice == MediaSource.Vlc)
         {
-            return Shown(Vlc(requireActivity: false));
+            return Shown(vlcState);
+        }
+
+        if (choice == MediaSource.None || current is null)
+        {
+            return Shown(Nothing);
         }
 
         var properties = await current.TryGetMediaPropertiesAsync();
-        var playback = current.GetPlaybackInfo();
         var timeline = current.GetTimelineProperties();
         if (properties is null || playback is null || timeline is null)
         {
-            return Shown(Vlc(requireActivity: false));
+            return Shown(Nothing);
         }
 
-        var playing = playback.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
-
-        // A paused or idle system session (Spotify left open) must not hide VLC 3, which never reports to Windows: the
-        // media keys go to the player that is playing, so the card follows it too.
-        if (!playing && Vlc(requireActivity: true) is { Playing: true } vlc)
-        {
-            return Shown(vlc);
-        }
+        var playing = systemPlaying;
 
         var position = timeline.Position;
         if (playing)
@@ -272,16 +289,12 @@ internal sealed class MediaSessions : IDisposable
     }
 
     /// <summary>
-    /// VLC 3 never reports to Windows, so with no system session its window title stands in: one process lookup,
-    /// reached only while a phone watches. The title cannot tell paused from playing, so it reads as playing; there
-    /// is no timeline, so seek and end-of-media stay unavailable. Titles are never logged.
+    /// VLC 3 never reports to Windows, so its window title stands in: one process lookup, reached only while a phone
+    /// watches. The title cannot tell paused from playing, so playing is read from whether VLC spends processor time, and
+    /// only a steady reading counts (see <see cref="Busy"/>). There is no timeline, so seek and end-of-media stay
+    /// unavailable. Titles are never logged.
     /// </summary>
-    /// <remarks>
-    /// With <paramref name="requireActivity"/> (a system session exists but is not playing) VLC counts only while it spends
-    /// processor time, so a paused VLC does not take the card from a paused player; an audio-only track that costs under
-    /// <see cref="VlcBusyShare"/> of a core reads as paused, and the system session stays on the card.
-    /// </remarks>
-    private MediaState Vlc(bool requireActivity)
+    private (MediaState State, bool Open, bool Playing) Vlc()
     {
         var processes = Process.GetProcessesByName("vlc");
         try
@@ -290,23 +303,17 @@ internal sealed class MediaSessions : IDisposable
             {
                 if (VlcTitle.Parse(process.MainWindowTitle) is { } media)
                 {
-                    // Against a paused system session the title is not enough, for it reads the same paused: VLC must also be
-                    // working, or a paused VLC would take the card from a paused Spotify.
-                    if (requireActivity && !Busy(process))
-                    {
-                        return Nothing;
-                    }
-
+                    var playing = Busy(process);
                     var (cleaned, full) = Compose(media, "");
-                    return new MediaState(cleaned, "VLC media player", true, 0, 0, 0, full, "vlc.exe");
+                    return (new MediaState(cleaned, "VLC media player", playing, 0, 0, 0, full, "vlc.exe"), true, playing);
                 }
             }
 
-            return Nothing;
+            return (Nothing, false, false);
         }
         catch (Exception e) when (e is InvalidOperationException or Win32Exception)
         {
-            return Nothing;
+            return (Nothing, false, false);
         }
         finally
         {
@@ -314,6 +321,26 @@ internal sealed class MediaSessions : IDisposable
             {
                 process.Dispose();
             }
+        }
+    }
+
+    /// <summary>The name of the program whose window is in front, or empty when it cannot be read (an elevated process).</summary>
+    private static string FrontProcess()
+    {
+        try
+        {
+            var window = Injection.NativeMethods.GetForegroundWindow();
+            if (window == 0 || Injection.NativeMethods.GetWindowThreadProcessId(window, out var pid) == 0)
+            {
+                return "";
+            }
+
+            using var process = Process.GetProcessById((int)pid);
+            return process.ProcessName;
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or Win32Exception)
+        {
+            return "";
         }
     }
 
@@ -337,7 +364,15 @@ internal sealed class MediaSessions : IDisposable
             return vlcBusy;
         }
 
-        vlcBusy = (cpu - vlcCpu).TotalMilliseconds > elapsed * VlcBusyShare;
+        var reading = (cpu - vlcCpu).TotalMilliseconds > elapsed * VlcBusyShare;
+        // The answer changes only after two looks agree, so one noisy second cannot flip the card.
+        vlcSame = reading == vlcReading ? vlcSame + 1 : 1;
+        vlcReading = reading;
+        if (vlcSame >= VlcAgree)
+        {
+            vlcBusy = reading;
+        }
+
         vlcCpu = cpu;
         vlcAt = now;
         return vlcBusy;
