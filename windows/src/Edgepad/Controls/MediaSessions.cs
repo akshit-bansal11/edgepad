@@ -232,6 +232,12 @@ internal sealed class MediaSessions : IDisposable
         var playback = current?.GetPlaybackInfo();
         var systemPlaying = playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
         var (vlcState, vlcOpen, vlcPlaying) = Vlc();
+        // A lone VLC has no other player to be told apart from, so it reads as playing at once, as it always did; the
+        // processor reading only matters when something else could take the card.
+        if (vlcOpen && current is null)
+        {
+            vlcState = vlcState with { Playing = true };
+        }
         var front = FrontProcess();
         var systemInFront = current is not null &&
             string.Equals(Executable(current.SourceAppUserModelId ?? ""), front, StringComparison.OrdinalIgnoreCase);

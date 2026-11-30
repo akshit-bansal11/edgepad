@@ -902,7 +902,8 @@ class ControlSurface(
             surfacePainter.drawBatteryStrip(canvas, strip, pressedStrip)
         }
         // AND-A-16: the eye-off mark sits in the middle of the surface while the dials or the media are hidden.
-        if ((dialsHidden || mediaHidden) && !trackpadOnly && !airMode) {
+        // Not while the hint lines show: they are drawn about the middle of the surface, where this mark would land on them.
+        if ((dialsHidden || mediaHidden) && !trackpadOnly && !airMode && !showHints) {
             surfacePainter.drawIcon(canvas, focusIconOn, width / 2f, height / 2f, dp(EYE_DP))
         }
         if (fading) canvas.restore()
@@ -1504,6 +1505,7 @@ class ControlSurface(
                 when (target.mode) {
                     PadMode.FOCUS -> {
                         dialsHidden = true
+                        mediaHidden = true
                         userHidden = true
                     }
 
