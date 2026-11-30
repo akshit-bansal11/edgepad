@@ -1,15 +1,13 @@
-using System.Globalization;
 using System.Runtime.InteropServices;
 using Edgepad.Blob;
 using Edgepad.Hooks;
 using Edgepad.Protocol;
-using Edgepad.Ui;
 
 namespace Edgepad.Dashboard;
 
 /// <summary>
-/// The tray's process-wide side of the dashboard: the settings, the secret store and GitHub sign-in, the plugin installer, and the
-/// pieces the integrations need while they are on. With every switch off (the default) nothing is made but those first four, which
+/// The tray's process-wide side of the dashboard: the settings, the plugin installer, and the
+/// pieces the integrations need while they are on. With every switch off (the default) nothing is made but the first two, which
 /// hold no thread, handle or timer, and <see cref="Attach"/> gives a phone a link that holds nothing, so it still hears the
 /// FEATURES a later switch adds.
 /// <para>
@@ -24,8 +22,7 @@ internal sealed partial class WindowsIntegrations : IDisposable
 {
     private static readonly string[] FlagKeys =
     [
-        IntegrationSettings.Stats, IntegrationSettings.Weather, IntegrationSettings.Claude, IntegrationSettings.Codex, IntegrationSettings.GitHub,
-        AgentToken.Gemini, AgentToken.OpenCode, "gitlab", "gitea", "bitbucket", "gitee",
+        IntegrationSettings.Stats, IntegrationSettings.Claude, IntegrationSettings.Codex, AgentToken.Gemini, AgentToken.OpenCode,
     ];
 
     private readonly string folder;
@@ -34,8 +31,6 @@ internal sealed partial class WindowsIntegrations : IDisposable
     // Gemini CLI and OpenCode have no plugin CLI: Edgepad writes its own entry into their config instead.
     private readonly HookConfigInstaller hookConfig;
 
-    // The git hosts besides GitHub, by provider id: GitLab signs in by device flow (or takes a pasted token for a self-hosted server), the rest take a pasted token.
-    private readonly Dictionary<string, TokenGitHost> gitHosts;
     private readonly Lock gate = new();
     private readonly WindowsNetInfo netInfo = new();
 
@@ -53,15 +48,10 @@ internal sealed partial class WindowsIntegrations : IDisposable
     private PermissionBroker? broker;
     private CodexWatcher? codex;
     private ClaudeSpendWatcher? claude;
-    private WeatherClient? weather;
-    private GitHubApi? github;
 
     // Under gate. Open only while Claude or Codex is on.
     private HookEndpoint? endpoint;
     private HookServer? server;
-
-    // One for the process: a phone's links are rebuilt on every switch, and must not reset the open limit or the refresh times.
-    private readonly DashboardThrottle throttle = new();
 
     private int phones;
     private bool disposed;
@@ -72,39 +62,16 @@ internal sealed partial class WindowsIntegrations : IDisposable
     {
         this.folder = folder;
         Settings = new IntegrationSettings(Path.Combine(folder, IntegrationSettings.FileName));
-        Secrets = new WindowsSecretStore();
-        SignIn = new GitHubSignIn(Secrets);
-        GitLab = new GitLabSignIn(Secrets, Settings);
-        SignIn.Migrate();
+        LegacyCleanup.Run(new WindowsSecretStore(), Settings);
         var bundle = new ResourcePluginSource(typeof(WindowsIntegrations).Assembly);
         installer = new PluginInstaller(bundle, Settings, PluginInstaller.DefaultRoot(), version, shortPath: ShortPath);
         hookConfig = new HookConfigInstaller(bundle, Settings, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), version, Environment.ProcessPath ?? string.Empty);
-        gitHosts = new Dictionary<string, TokenGitHost>
-        {
-            ["gitlab"] = new GitLabHost(Secrets, Settings),
-            ["gitea"] = new GiteaHost(Secrets, Settings),
-            ["bitbucket"] = new BitbucketHost(Secrets, Settings),
-            ["gitee"] = new GiteeHost(Secrets, Settings),
-        };
-        ((GitLabHost)gitHosts["gitlab"]).Expired += () => GitLabExpired?.Invoke();
     }
-
-    /// <summary>GitLab refused to renew the gitlab.com sign-in. Raised on a refresh thread; the tray shows the notice.</summary>
-    public event Action? GitLabExpired;
-
-    /// <summary>Whether the gitlab.com sign-in expired and none has been made since, for the window's notice.</summary>
-    public bool GitLabSignInExpired => gitHosts["gitlab"] is GitLabHost { SignInExpired: true };
 
     /// <summary>An agent started working with Edgepad (its first hook since Connect, or Codex trusted). Raised on a hook thread.</summary>
     public event Action? Trusted;
 
     public IntegrationSettings Settings { get; }
-
-    public WindowsSecretStore Secrets { get; }
-
-    public GitHubSignIn SignIn { get; }
-
-    public GitLabSignIn GitLab { get; }
 
     private bool AgentsOn => AgentTokens.Any(Settings.Active);
 
@@ -150,22 +117,12 @@ internal sealed partial class WindowsIntegrations : IDisposable
                 return;
             }
 
-            if (key == IntegrationSettings.City)
-            {
-                // The saved place was the old city's; a fresh client looks the new one up.
-                _ = Settings.Set(IntegrationSettings.Lat, string.Empty);
-                _ = Settings.Set(IntegrationSettings.Lon, string.Empty);
-                _ = Settings.Set(IntegrationSettings.Place, string.Empty);
-                weather = null;
-            }
-
             Apply(rotate: FlagKeys.Contains(key) && Settings.Flag(key));
             watcher = codex;
             live = [.. links];
         }
 
-        // GitHub too: a host built before the sign-in holds no client, so it could not refresh for the phone.
-        var rebuild = key is IntegrationSettings.Developer or IntegrationSettings.GitHub or "gitlab" or "gitea" or "bitbucket" or "gitee" || AgentTokens.Contains(key);
+        var rebuild = key == IntegrationSettings.Developer || AgentTokens.Contains(key);
         foreach (var link in live)
         {
             if (rebuild)
@@ -173,12 +130,8 @@ internal sealed partial class WindowsIntegrations : IDisposable
                 Rebuild(link);
             }
 
-            // A switch or a GitHub sign-in reaches a linked phone now, not at its next connection.
+            // A switch reaches a linked phone now, not at its next connection.
             link.FeaturesChanged?.Invoke();
-            if (key == IntegrationSettings.GitHub)
-            {
-                link.Host.SignedInChanged();
-            }
         }
 
         watcher?.Evaluate();
@@ -307,49 +260,6 @@ internal sealed partial class WindowsIntegrations : IDisposable
 
     private static bool IsHookConfig(string agent) => agent is AgentToken.Gemini or AgentToken.OpenCode;
 
-    /// <summary>Whether a pasted token is saved for the git host with this provider id (gitea, bitbucket or gitee).</summary>
-    public bool GitSignedIn(string id) => gitHosts.TryGetValue(id, out var host) && host.IsSignedIn;
-
-    /// <summary>
-    /// Checks and saves a pasted read-only token for a git host (see <see cref="TokenGitHost.SaveAsync"/>); on success turns the host's
-    /// switch on and keeps the login for the window. The caller then calls <see cref="Changed"/> on the UI thread.
-    /// </summary>
-    public async Task<GitSaveResult> SaveGitTokenAsync(string id, string token, string url, string user, CancellationToken cancellationToken)
-    {
-        if (!gitHosts.TryGetValue(id, out var host))
-        {
-            return new GitSaveResult(GitSaveStatus.Failed, string.Empty);
-        }
-
-        // GitLab's form is for a self-hosted server only: gitlab.com signs in by the device flow.
-        var result = await (host is GitLabHost gitlab ? gitlab.SaveServerAsync(token, url, cancellationToken) : host.SaveAsync(token, url, user, cancellationToken)).ConfigureAwait(false);
-        if (result.Status == GitSaveStatus.Saved)
-        {
-            _ = Settings.SetFlag(id, true);
-            _ = Settings.Set(id + "Login", result.Login);
-        }
-
-        return result;
-    }
-
-    /// <summary>Forgets a git host's token and turns its switch off.</summary>
-    public void SignOutGit(string id)
-    {
-        if (gitHosts.TryGetValue(id, out var host))
-        {
-            host.SignOut();
-        }
-
-        _ = Settings.SetFlag(id, false);
-        _ = Settings.Set(id + "Login", string.Empty);
-    }
-
-    /// <summary>The signed-in GitLab login (gitlab.com or the self-hosted server), for the window only.</summary>
-    public Task<string?> GitLabLoginAsync(CancellationToken cancellationToken) => gitHosts["gitlab"].LoginAsync(cancellationToken);
-
-    /// <summary>The signed-in GitHub login, for the window only.</summary>
-    public Task<string?> LoginAsync(CancellationToken cancellationToken) => new GitHubApi(Secrets).LoginAsync(cancellationToken);
-
     public void Dispose()
     {
         lock (gate)
@@ -364,8 +274,6 @@ internal sealed partial class WindowsIntegrations : IDisposable
             codex?.Dispose();
             claude?.Dispose();
         }
-
-        SavePlace();
     }
 
     internal static AgentStatus Map(PluginResult result) => result.State switch
@@ -460,17 +368,6 @@ internal sealed partial class WindowsIntegrations : IDisposable
                 Path.Combine(folder, ClaudeSpendWatcher.CacheName));
         }
 
-        if (Settings.Flag(IntegrationSettings.Weather))
-        {
-            weather ??= SavedWeather();
-        }
-
-        // Dropped when off, so a sign-in to another account starts from empty lists.
-        github = Settings.Active(IntegrationSettings.GitHub) ? github ?? new GitHubApi(Secrets) : null;
-    }
-
-    private static readonly ProcessUrlOpener BrowserOpener = new(ProcessUrlOpener.Windows);
-
     // Under gate. The pieces a host gets now; the broker only while an agent is on and its channel is open.
     private DashboardParts Parts()
     {
@@ -478,18 +375,12 @@ internal sealed partial class WindowsIntegrations : IDisposable
         var store = usage;
         return new DashboardParts
         {
-            Throttle = throttle,
             Sessions = agents ? sessions : null,
             Limits = agents ? limits : null,
             Spend = agents ? spend : null,
             Broker = agents ? broker : null,
             Codex = codex,
             Claude = claude,
-            Weather = Settings.Flag(IntegrationSettings.Weather) ? weather : null,
-            GitHub = Settings.Active(IntegrationSettings.GitHub) ? github : null,
-            GitHubSignedIn = () => SignIn.IsSignedIn,
-            GitHosts = [.. gitHosts.Values],
-            UrlOpener = BrowserOpener,
             AgentHeard = agent => store?.LastHeard(agent) >= 0,
         };
     }
@@ -582,38 +473,6 @@ internal sealed partial class WindowsIntegrations : IDisposable
         endpoint = null;
     }
 
-    // A client that already knows where the saved city is, so only the forecast is asked.
-    private WeatherClient SavedWeather()
-    {
-        var client = new WeatherClient();
-        if (double.TryParse(Settings.Text(IntegrationSettings.Lat), NumberStyles.Float, CultureInfo.InvariantCulture, out var lat)
-            && double.TryParse(Settings.Text(IntegrationSettings.Lon), NumberStyles.Float, CultureInfo.InvariantCulture, out var lon))
-        {
-            client.Remember(Settings.Text(IntegrationSettings.City), new WeatherPlace(lat, lon, Settings.Text(IntegrationSettings.Place)));
-        }
-
-        return client;
-    }
-
-    // Saves the place the last lookup found, once, so the next start skips the city lookup. ponytail: written when a phone
-    // leaves or the app quits, not after each lookup; a crash only costs one more lookup.
-    private void SavePlace()
-    {
-        WeatherPlace? place;
-        lock (gate)
-        {
-            place = weather?.Place;
-            if (place is null || Settings.Text(IntegrationSettings.Lat).Length > 0)
-            {
-                return;
-            }
-        }
-
-        _ = Settings.Set(IntegrationSettings.Lat, place.Lat.ToString("R", CultureInfo.InvariantCulture));
-        _ = Settings.Set(IntegrationSettings.Lon, place.Lon.ToString("R", CultureInfo.InvariantCulture));
-        _ = Settings.Set(IntegrationSettings.Place, place.Name);
-    }
-
     private void Detach(DashboardLink link)
     {
         IntegrationHost host;
@@ -637,7 +496,6 @@ internal sealed partial class WindowsIntegrations : IDisposable
         finally
         {
             link.Stats?.Dispose();
-            SavePlace();
         }
     }
 
@@ -675,9 +533,6 @@ internal sealed partial class WindowsIntegrations : IDisposable
 
         /// <summary>The phone's PERM_ANSWER, to whichever broker this link has now. False when none.</summary>
         public bool Answer(string wire) => Broker?.Answer(wire) ?? false;
-
-        /// <summary>The phone's GIT_OPEN, to whichever host this link has now. False when refused.</summary>
-        public bool OpenGit(string wire) => Host.OpenGit(wire);
 
         public void Dispose()
         {
