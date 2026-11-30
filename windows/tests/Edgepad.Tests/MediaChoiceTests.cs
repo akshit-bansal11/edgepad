@@ -37,6 +37,12 @@ public sealed class MediaChoiceTests
     }
 
     [Fact]
+    public void SeveralSystemSessionsCountAsOnePlayer()
+    {
+        Assert.Equal(MediaSource.System, Pick(sessions: 2));
+    }
+
+    [Fact]
     public void TwoIdlePlayersNeverFlip()
     {
         // The reported case: Spotify and VLC both open, neither playing. Whatever the tick order, the answer is the one in front.

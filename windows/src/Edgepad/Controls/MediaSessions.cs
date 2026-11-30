@@ -193,10 +193,12 @@ internal sealed class MediaSessions : IDisposable
         try
         {
             var wasVlc = vlcShown;
+            var wasShown = shown;
             var state = await SnapshotAsync();
 
-            // Leaving VLC (paused or closed) raises no system event, so the tick that sees it must tell the phone.
-            if (onlyIfPlaying && !state.Playing && !wasVlc)
+            // Leaving VLC (paused or closed) and a change of the window in front raise no system event, so the tick that sees
+            // either must tell the phone.
+            if (onlyIfPlaying && !state.Playing && !wasVlc && shown == wasShown)
             {
                 return;
             }
@@ -226,7 +228,7 @@ internal sealed class MediaSessions : IDisposable
     private async Task<MediaState> SnapshotAsync()
     {
         var current = session;
-        var sessions = current is null ? 0 : Math.Max(1, manager?.GetSessions().Count ?? 1);
+        var sessions = current is null ? 0 : 1;
         var playback = current?.GetPlaybackInfo();
         var systemPlaying = playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
         var (vlcState, vlcOpen, vlcPlaying) = Vlc();

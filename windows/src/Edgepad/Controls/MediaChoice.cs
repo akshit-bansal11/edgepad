@@ -47,7 +47,8 @@ internal static class MediaChoice
             return MediaSource.Vlc;
         }
 
-        var open = systemSessions + (vlcOpen ? 1 : 0);
+        // Windows already picks one current session, so the system side is one player however many it holds.
+        var open = (system ? 1 : 0) + (vlcOpen ? 1 : 0);
         if (open == 0)
         {
             return MediaSource.None;
