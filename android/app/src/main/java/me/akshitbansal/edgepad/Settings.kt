@@ -515,6 +515,26 @@ class Settings(
 
     private fun sensitivityKey(kind: DialKind): String = "sensitivity.${kind.name}"
 
+    /**
+     * Whether a slide raises a dial by the same plain rule on every edge (right or up raises) rather than by following
+     * the edge clockwise, as a knob turns. Off is the way dials have always worked.
+     */
+    var simpleDials by flag("simpleDials", false)
+
+    /** Whether [kind] runs against the direction [simpleDials] gives it. */
+    fun reversedDial(kind: DialKind): Boolean = prefs.getBoolean(reverseKey(kind), false)
+
+    fun setReversedDial(
+        kind: DialKind,
+        reversed: Boolean,
+    ) {
+        val edit = prefs.edit()
+        if (reversed) edit.putBoolean(reverseKey(kind), true) else edit.remove(reverseKey(kind))
+        edit.apply()
+    }
+
+    private fun reverseKey(kind: DialKind): String = "reverse.${kind.name}"
+
     fun gesture(gesture: Gesture): GestureAction {
         val name = prefs.getString("gesture.${gesture.name}", null)
         val stored = GestureAction.entries.firstOrNull { it.name == name } ?: gesture.default

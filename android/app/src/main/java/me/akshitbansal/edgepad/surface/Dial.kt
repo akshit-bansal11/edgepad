@@ -72,6 +72,9 @@ class Dial(
     var known: Boolean = false
         private set
 
+    /** +1 raises the dial when the finger goes clockwise, -1 when it goes the other way. Set per touch by the surface. */
+    var sign: Int = 1
+
     private var travel = 0f
     private var moved = 0f
     private var stepRemainder = 0f
@@ -116,7 +119,8 @@ class Dial(
             return
         }
         val notch = floor(rulerDp / NOTCH_DP)
-        if (control != null) turnLevel(dp * unitsPerDp) else turnStepper(dp)
+        val turn = dp * sign
+        if (control != null) turnLevel(turn * unitsPerDp) else turnStepper(turn)
         if (floor(rulerDp / NOTCH_DP) != notch) haptic()
     }
 

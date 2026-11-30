@@ -211,6 +211,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">Retour haptique</string>
   <string name="snap_round">Arrondir les valeurs</string>
+  <string name="dial_simple">Sens simple : droite ou haut augmente</string>
+  <string name="dial_reverse">Inverser %1$s</string>
   <string name="natural_scrolling">Défilement naturel</string>
   <string name="gesture_hints">Afficher les indications de gestes</string>
   <string name="settings_appearance">Apparence</string>

@@ -6,6 +6,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
+- **Phone: dial direction.** Dial feel has a Simple direction switch (right or up raises, on every edge) and a Reverse switch for each dial in a corner. Off, dials turn clockwise as before.
 - **Phone: Shapes can start from a one-finger hold.** A switch under Shapes, off by default, makes one finger held still arm a stroke instead of gripping the button. Capture's region select is not affected.
 
 ### Fixed

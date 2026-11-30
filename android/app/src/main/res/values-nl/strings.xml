@@ -206,6 +206,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">Haptische feedback</string>
   <string name="snap_round">Vastklikken op ronde getallen</string>
+  <string name="dial_simple">Eenvoudige richting: rechts of omhoog verhoogt</string>
+  <string name="dial_reverse">%1$s omkeren</string>
   <string name="natural_scrolling">Natuurlijk scrollen</string>
   <string name="gesture_hints">Gebaartips tonen</string>
   <string name="settings_appearance">Weergave</string>

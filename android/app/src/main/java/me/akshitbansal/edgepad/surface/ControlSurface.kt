@@ -1382,6 +1382,7 @@ class ControlSurface(
                 when {
                     activeDial >= 0 -> {
                         dials[activeDial].down()
+                        dials[activeDial].sign = dialSign(dials[activeDial].kind, hit[0])
                         hintIfUnreported(dials[activeDial])
                         lastS = hit[0]
                     }
@@ -1522,6 +1523,22 @@ class ControlSurface(
 
     private fun scrubTo(x: Float) {
         scrubFraction = ((x - nowPlayingBox.left) / nowPlayingBox.width()).coerceIn(0f, 1f)
+    }
+
+    /**
+     * Which way the finger has to go to raise a dial: clockwise (the default, as a knob turns), or by the plain rule
+     * where right on the top or bottom and up on the left or right raise it, and flipped again when the dial is reversed.
+     */
+    private fun dialSign(
+        kind: DialKind,
+        position: Float,
+    ): Int {
+        var sign = 1
+        if (settings.simpleDials) {
+            // Clockwise is rightwards on top, downwards on the right, leftwards at the bottom, upwards on the left.
+            sign = if (perimeter.edgeAt(position) == 1 || perimeter.edgeAt(position) == 2) -1 else 1
+        }
+        return if (settings.reversedDial(kind)) -sign else sign
     }
 
     private fun slideTo(

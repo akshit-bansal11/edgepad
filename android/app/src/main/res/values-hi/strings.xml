@@ -205,6 +205,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">हैप्टिक फ़ीडबैक</string>
   <string name="snap_round">गोल संख्याओं पर रुकें</string>
+  <string name="dial_simple">सरल दिशा: दाएं या ऊपर से बढ़ता है</string>
+  <string name="dial_reverse">%1$s उलटें</string>
   <string name="natural_scrolling">नैचुरल स्क्रोलिंग</string>
   <string name="gesture_hints">जेस्चर के संकेत दिखाएं</string>
   <string name="settings_appearance">दिखावट</string>

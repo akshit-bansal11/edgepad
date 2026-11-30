@@ -202,6 +202,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">触覚フィードバック</string>
   <string name="snap_round">切りのよい数値に合わせる</string>
+  <string name="dial_simple">シンプルな向き:右または上で上がる</string>
+  <string name="dial_reverse">%1$sを逆にする</string>
   <string name="natural_scrolling">ナチュラルスクロール</string>
   <string name="gesture_hints">ジェスチャーのヒントを表示</string>
   <string name="settings_appearance">外観</string>

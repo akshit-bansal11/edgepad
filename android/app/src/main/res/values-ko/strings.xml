@@ -195,6 +195,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">햅틱 피드백</string>
   <string name="snap_round">딱 떨어지는 값에 맞추기</string>
+  <string name="dial_simple">단순 방향: 오른쪽 또는 위로 올리기</string>
+  <string name="dial_reverse">%1$s 반대로</string>
   <string name="natural_scrolling">자연스러운 스크롤</string>
   <string name="gesture_hints">제스처 힌트 표시</string>
   <string name="settings_appearance">모양</string>

@@ -62,6 +62,16 @@ class DialTest {
     }
 
     @Test
+    fun aReversedDialRaisesTheLevelWhenTheFingerGoesTheOtherWay() {
+        val volume = dial(DialKind.VOLUME)
+        volume.sign = -1
+        volume.fromLaptop(50, flag = false)
+        volume.down()
+        volume.slideBy(-40f)
+        assertEquals(60, volume.value)
+    }
+
+    @Test
     fun slidingClockwiseRaisesTheLevelAndSendsIt() {
         val volume = dial(DialKind.VOLUME)
         volume.fromLaptop(50, flag = false)

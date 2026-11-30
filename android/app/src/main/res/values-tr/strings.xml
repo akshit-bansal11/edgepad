@@ -203,6 +203,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">Dokunsal geri bildirim</string>
   <string name="snap_round">Yuvarlak sayılara oturt</string>
+  <string name="dial_simple">Basit yön: sağ veya yukarı artırır</string>
+  <string name="dial_reverse">%1$s yönünü ters çevir</string>
   <string name="natural_scrolling">Doğal kaydırma</string>
   <string name="gesture_hints">Hareket ipuçlarını göster</string>
   <string name="settings_appearance">Görünüm</string>

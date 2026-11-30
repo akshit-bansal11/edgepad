@@ -201,6 +201,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">触感反馈</string>
   <string name="snap_round">吸附到整数</string>
+  <string name="dial_simple">简单方向:向右或向上增加</string>
+  <string name="dial_reverse">反转%1$s</string>
   <string name="natural_scrolling">自然滚动</string>
   <string name="gesture_hints">显示手势提示</string>
   <string name="settings_appearance">外观</string>

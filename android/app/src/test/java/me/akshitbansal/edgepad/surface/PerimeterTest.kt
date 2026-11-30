@@ -25,6 +25,14 @@ class PerimeterTest {
     }
 
     @Test
+    fun eachPositionBelongsToOneEdge() {
+        assertEquals(0, path.edgeAt(40f))
+        assertEquals(1, path.edgeAt(80f + arc + 90f))
+        assertEquals(2, path.edgeAt(80f + arc + 180f + arc + 40f))
+        assertEquals(3, path.edgeAt(path.length - arc - 90f))
+    }
+
+    @Test
     fun theLengthIsTheRoundedRectangle() {
         assertEquals(2 * 80f + 2 * 180f + 4 * arc, path.length, 1e-3f)
     }

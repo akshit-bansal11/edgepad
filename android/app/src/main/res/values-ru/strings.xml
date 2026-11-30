@@ -216,6 +216,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">Виброотклик</string>
   <string name="snap_round">Округлять значения</string>
+  <string name="dial_simple">Простое направление: вправо или вверх увеличивает</string>
+  <string name="dial_reverse">Обратить: %1$s</string>
   <string name="natural_scrolling">Естественная прокрутка</string>
   <string name="gesture_hints">Показывать подсказки жестов</string>
   <string name="settings_appearance">Внешний вид</string>

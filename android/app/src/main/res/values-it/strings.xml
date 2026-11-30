@@ -211,6 +211,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">Feedback aptico</string>
   <string name="snap_round">Arrotonda ai numeri tondi</string>
+  <string name="dial_simple">Direzione semplice: destra o su aumenta</string>
+  <string name="dial_reverse">Inverti %1$s</string>
   <string name="natural_scrolling">Scorrimento naturale</string>
   <string name="gesture_hints">Mostra suggerimenti per i gesti</string>
   <string name="settings_appearance">Aspetto</string>
