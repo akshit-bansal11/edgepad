@@ -77,10 +77,6 @@ class IdsFixtureTest {
             SessionStateToken.entries.associate { it.name to it.token },
         )
         assertEquals(
-            rows("CI").associate { it[2] to it[1] },
-            CiToken.entries.associate { it.name to it.token },
-        )
-        assertEquals(
             rows("LIMIT_WINDOW").associate { it[2] to it[1] },
             mapOf("CONTEXT" to LimitWindow.CONTEXT, "NAMED_PREFIX" to LimitWindow.NAMED_PREFIX),
         )

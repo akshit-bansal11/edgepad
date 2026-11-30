@@ -16,7 +16,6 @@ import me.akshitbansal.edgepad.gamepad.GamepadStore
 import me.akshitbansal.edgepad.link.BatteryHealth
 import me.akshitbansal.edgepad.link.ByteRatio
 import me.akshitbansal.edgepad.link.ForegroundApp
-import me.akshitbansal.edgepad.link.GitWire
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.link.NetBand
 import me.akshitbansal.edgepad.link.NetKind
@@ -42,7 +41,6 @@ import me.akshitbansal.edgepad.screens.DeviceChip
 import me.akshitbansal.edgepad.screens.DialFeelScreen
 import me.akshitbansal.edgepad.screens.FnMode
 import me.akshitbansal.edgepad.screens.GamepadLayoutScreen
-import me.akshitbansal.edgepad.screens.GitScreen
 import me.akshitbansal.edgepad.screens.KeyboardScreen
 import me.akshitbansal.edgepad.screens.KeyboardSize
 import me.akshitbansal.edgepad.screens.MediaLayoutScreen
@@ -112,10 +110,6 @@ class GallerySamples(
             "ai-two", "ai-four" -> {
                 val laptop = aiLaptop(four = name == "ai-four")
                 AiScreen(ui, { laptop }, devBar(R.string.dev_ai)).view
-            }
-
-            "git" -> {
-                GitScreen(ui, { gitLaptop }, devBar(R.string.dev_git)) {}.view
             }
 
             // The app's Settings, top to bottom.
@@ -225,7 +219,7 @@ class GallerySamples(
 
             "widget-layout" -> {
                 // The editor offers only the widgets that are switched on.
-                for (widget in listOf(SurfaceWidget.CLOCK, SurfaceWidget.WEATHER, SurfaceWidget.SYSTEM)) {
+                for (widget in listOf(SurfaceWidget.CLOCK, SurfaceWidget.SYSTEM)) {
                     settings.setWidgetOn(widget, true)
                 }
                 MediaLayoutScreen.build(ui, settings, MediaLayoutScreen.Scope.WIDGETS) {}
@@ -244,7 +238,7 @@ class GallerySamples(
                 settings.controlsPerPage = perPage ?: ControlsPlan.DEFAULT_PER_PAGE
                 settings.controlsIconPercent = ControlsPlan.DEFAULT_ICON_PERCENT
                 settings.splitCorners = false
-                for (widget in listOf(SurfaceWidget.CLOCK, SurfaceWidget.WEATHER, SurfaceWidget.SYSTEM)) {
+                for (widget in listOf(SurfaceWidget.CLOCK, SurfaceWidget.SYSTEM)) {
                     settings.setWidgetOn(widget, false)
                 }
                 ControlSurface(context, settings, LaptopState(), {}, {}, {}, batteries = chargingLaptopAndPhone)
@@ -285,28 +279,6 @@ class GallerySamples(
             )
             take(TextKind.NET_INFO.frame("wifi|5|1200|85|192.168.1.23|192.168.1.1"))
             take(TextKind.SPEED_RESULT.frame("done|94200|38100|9|2|$SAMPLE_TEST_MINUTE|96000000"))
-        }
-    }
-
-    /** A laptop signed in to GitHub and GitLab, with GitHub's page: three repositories and a few items. */
-    private val gitLaptop: LaptopState by lazy {
-        val now = System.currentTimeMillis() / MS_PER_MIN
-        val rows =
-            listOf(
-                "H\tgithub\takshit-bansal11\tAkshit Bansal\t24\t12\t1",
-                "P\takshit-bansal11/edgepad\t\tKotlin\t31\t3\t1",
-                "P\takshit-bansal11/plimsoll\tp\tTypeScript\t4\t0\t0",
-                "P\takshit-bansal11/spotatui\t\tRust\t12\t2\t12",
-                "M\takshit-bansal11/edgepad\t128\tFix the Git page badge\td\tfail\topen\t${now - 12}",
-                "M\takshit-bansal11/edgepad\t131\tDashboard sessions pill\t\tok\topen\t${now - 190}",
-                "M\takshit-bansal11/plimsoll\t7\tRelease notes for 2.1\t\tnone\topen\t${now - 2_900}",
-                "R\takshit-bansal11/spotatui\t88\tQueue view keeps its place\t\tpending\topen\t${now - 45}",
-                "A\takshit-bansal11/edgepad\t120\tTray menu crashes on Wayland\ti\tnone\topen\t${now - 700}",
-            )
-        LaptopState().apply {
-            take(TextKind.DEVICE.frame("0123456789abcdef0123456789abcdef/windows/$SAMPLE_LAPTOP"))
-            take(TextKind.FEATURES.frame("github/gitlab"))
-            setGit(GitWire.parse(rows.joinToString("\n").toByteArray()))
         }
     }
 

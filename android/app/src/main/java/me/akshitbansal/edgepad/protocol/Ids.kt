@@ -178,8 +178,9 @@ enum class ControlId(
     FOREGROUND_WATCH(11),
 
     /**
-     * A bitmask of what this phone draws right now: bit 0 (1) system-number widgets, bit 1 (2) the System screen, bit 2 (4) the weather
-     * widget, bit 3 (8) an AI widget or screen, bit 4 (16) the GitHub screen, bit 5 (32) the Network page. 0 to 63; the laptop drops more and forgets it at session end.
+     * A bitmask of what this phone draws right now: bit 0 (1) system-number widgets, bit 1 (2) the System screen,
+     * bit 3 (8) an AI widget or screen, bit 5 (32) the Network page. Bits 2 and 4 are reserved (were weather and
+     * GitHub), never reuse. 0 to 63; the laptop drops more and forgets it at session end.
      */
     DASH_WATCH(12),
 
@@ -336,8 +337,7 @@ enum class TextKind(
     /** Laptop to phone: "agent/measuredAtMin/tokToday/centsToday/tokWeek/centsWeek/tokMonth/centsMonth" entries joined by "|". */
     SPEND(34),
 
-    /** Laptop to phone: "tempTenthsC/wmoCode/city". Empty means none. */
-    WEATHER(35),
+    // 35 is reserved (was WEATHER, removed in 5.2.5), never reuse.
 
     /** Laptop to phone: "kind|band|linkMbps|signalPct|localIp|gateway"; kind wifi, ethernet, cellular, other or none, band 2.4, 5, 6 or ?, -1 unknown. No network name. */
     NET_INFO(36),
@@ -345,8 +345,7 @@ enum class TextKind(
     /** Laptop to phone: "state|downKbps|upKbps|latencyMs|jitterMs|atUnixMin|bytes"; state running, done, failed, cancelled or capped, -1 unknown. */
     SPEED_RESULT(37),
 
-    /** Phone to laptop: exactly "host/listRevision/index", a place in the [BlobKind.GIT] page the phone shows. Never an address. */
-    GIT_OPEN(38),
+    // 38 is reserved (was GIT_OPEN, removed in 5.2.5), never reuse.
 
     /** Laptop to phone: the power countdown, a [PowerStateToken] and the seconds left ("restart/60"), or empty for none. Sent on arm, cancel and expiry only; the phone counts down locally. */
     POWER_STATE(39),
@@ -452,8 +451,7 @@ enum class Feature(
     /** The laptop sends [TextKind.STATS], [TextKind.STATS_INFO] and [TextKind.DISKS]. */
     STATS("stats"),
 
-    /** The laptop sends [TextKind.WEATHER]. */
-    WEATHER("weather"),
+    // weather, github, gitlab, gitea, bitbucket and gitee are reserved (removed in 5.2.5), never reuse.
 
     /** The laptop's Claude Code integration is on and usable. */
     CLAUDE("claude"),
@@ -461,10 +459,7 @@ enum class Feature(
     /** The laptop's Codex integration is on and usable. */
     CODEX("codex"),
 
-    /** The laptop is signed in to GitHub and sends [BlobKind.GIT]. */
-    GITHUB("github"),
-
-    /** Developer mode is on on the laptop: it names claude, codex and github only while this is here. */
+    /** Developer mode is on on the laptop: it names claude and codex only while this is here. */
     DEVELOPER("developer"),
 
     /** The laptop sends [TextKind.NET_INFO] and answers [ControlId.SPEED_TEST]. */
@@ -475,18 +470,6 @@ enum class Feature(
 
     /** The laptop's OpenCode integration is on and usable. */
     OPENCODE("opencode"),
-
-    /** The laptop is signed in to GitLab. */
-    GITLAB("gitlab"),
-
-    /** The laptop has a Gitea, Forgejo or Codeberg token. */
-    GITEA("gitea"),
-
-    /** The laptop has a Bitbucket token. */
-    BITBUCKET("bitbucket"),
-
-    /** The laptop has a Gitee token. */
-    GITEE("gitee"),
 
     /** The laptop can sleep on request, [ActionId.SLEEP]. */
     SLEEP("sleep"),
@@ -541,22 +524,6 @@ enum class SessionStateToken(
     companion object {
         /** Null for a token this build does not know: the entry is dropped. */
         fun of(token: String): SessionStateToken? = entries.firstOrNull { it.token == token }
-    }
-}
-
-/** The CI field of a [BlobKind.GIT] item line. Mirrors the CI rows of protocol/actions.txt. */
-enum class CiToken(
-    val token: String,
-) {
-    OK("ok"),
-    FAIL("fail"),
-    PENDING("pending"),
-    NONE("none"),
-    ;
-
-    companion object {
-        /** An unknown token reads as [NONE]. */
-        fun of(token: String): CiToken = entries.firstOrNull { it.token == token } ?: NONE
     }
 }
 
@@ -774,7 +741,8 @@ enum class AppAddStatus(
 
 /**
  * What a [Frame.BlobBegin] carries, by [id]. The frame holds the raw id, since one this build does not know is read to
- * its end and dropped. Mirrors the BLOB_KIND rows of protocol/actions.txt.
+ * its end and dropped. Mirrors the BLOB_KIND rows of protocol/actions.txt. Id 7 is reserved (was GIT, removed in
+ * 5.2.5), never reuse.
  */
 enum class BlobKind(
     val id: Int,
@@ -788,9 +756,6 @@ enum class BlobKind(
 
     /** Laptop to phone: an approval request. The label is "id/f"; the body is UTF-8 agent, tool and text joined by line feeds. */
     PERM_ASK(6),
-
-    /** Laptop to phone: one git host's account, repositories, pull requests and issues. The label is "git"; the body is tab-separated lines. */
-    GIT(7),
     ;
 
     companion object {

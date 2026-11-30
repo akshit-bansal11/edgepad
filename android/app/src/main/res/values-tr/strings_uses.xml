@@ -9,7 +9,7 @@
   <string name="uses_flow_out">Bu telefondan bilgisayara</string>
   <string name="uses_flow_in">Bilgisayardan bu telefona</string>
   <string name="uses_flow_local">Bu telefonda kalır</string>
-  <string name="uses_laptop_ai">Herhangi bir bilgisayardaki yapay zeka araçları ve Git</string>
+  <string name="uses_laptop_ai">Herhangi bir bilgisayardaki yapay zeka araçları</string>
 
   <string name="uses_perm_bluetooth_title">Yakındaki cihazlar (Bluetooth)</string>
   <string name="uses_perm_bluetooth_body">Edgepad’in, Android’in Bluetooth ayarlarında daha önce eşleştirdiğiniz bir bilgisayara bağlanmasını sağlar. Başka Bluetooth cihazlarını hiçbir zaman aramaz ve okumaz. Cihazlar’ı ilk açtığınızda Android sorar.</string>
@@ -50,7 +50,7 @@
     <item>Dokunuşlar, tuşlar, yazdığınız metin, oyun kumandası ve kalem hareketleri ile ses ve parlaklık gibi düğmeler. Yalnızca bir bilgisayar bağlıyken.</item>
     <item>Kopyaladığınız metin ya da resim, yalnızca Panoyu paylaş açıksa ve Edgepad ekranda göründüğünde, Android’in izin verdiği biçimde.</item>
     <item>Kendi isteğinizle gönderdiğiniz ya da Edgepad’le paylaştığınız bir dosya, metin ya da resim. Gönder’e dokunduktan sonra gönderilir.</item>
-    <item>Telefonun hangi kontrol paneli sayfalarını gösterdiği; bilgisayar, biri ekranda olduğunda yalnızca CPU, hava durumu, yapay zeka ya da Git verilerini okur.</item>
+    <item>Telefonun hangi kontrol paneli sayfalarını gösterdiği; bilgisayar, biri ekranda olduğunda yalnızca CPU ya da yapay zeka verilerini okur.</item>
     <item>Yazdığınız PIN ve bir yapay zeka aracının izin isteği için İzin ver ya da Reddet.</item>
     <item>Bildirimler, Geliştirici modu, yakalamaların kaydedildiği yer, kalem boyutu ve rengi ve ön plandaki uygulamanın bildirilip bildirilmeyeceği.</item>
   </string-array>
@@ -67,7 +67,7 @@
     <item>Makro adları ve simgeleri ile makro olarak eklenebilecek uygulamaların listesi. Arkasındaki yollar ya da komutlar hiçbir zaman gösterilmez.</item>
     <item>Yalnızca Telefona kaydet’i seçtiyseniz bir ekran görüntüsü ya da kayıt ve bilgisayardan gönderdiğiniz dosyalar.</item>
     <item>Pano paylaşımı açıksa kopyalanan metin ya da resim; iki bildirim anahtarı da açıksa bilgisayarın bildirimleri (uygulama, başlık, kısa metin). Hiçbir zaman kaydedilmez.</item>
-    <item>Bir kontrol paneli sayfası açıkken: bilgisayarın yük ve disk kullanımı, hava durumu, yapay zeka oturum adları ve durumları, yapay zeka kullanımı ve sınırları ile Git çekme isteklerinin ve sorunlarının başlıkları.</item>
+    <item>Bir kontrol paneli sayfası açıkken: bilgisayarın yük ve disk kullanımı, yapay zeka oturum adları ve durumları ile yapay zeka kullanımı ve sınırları.</item>
     <item>Bilgisayarın bağlantı türü, bandı, bağlantı hızı, sinyali, yerel adresi ve ağ geçidi ile bir hız testinin sonucu. Hiçbir zaman Wi-Fi adı.</item>
   </string-array>
   <string name="uses_local_key">Bu telefonun kendi verileri</string>
@@ -76,16 +76,12 @@
   <string-array name="uses_net_keys">
     <item>Güncelleme denetimi</item>
     <item>Hız testi</item>
-    <item>Hava durumu</item>
-    <item>Git ve oturum açma</item>
     <item>Açtığınız bağlantılar</item>
     <item>Başka hiçbir şey</item>
   </string-array>
   <string-array name="uses_net_values">
     <item>github.com, bu telefondan ve bilgisayar uygulamalarından: en yeni sürümü soran ve cihazınız hakkında hiçbir şey göndermeyen tek bir istek. Seçtiğiniz bir güncelleme indirilirse o da github.com’dan gelir.</item>
     <item>speed.cloudflare.com, bilgisayardan, yalnızca Hızı test et’e dokunduğunuzda. Test verisi taşır, sizinle ilgili hiçbir şey göndermez.</item>
-    <item>api.open-meteo.com ve geocoding-api.open-meteo.com, bilgisayardan, yalnızca hava durumu bileşeni açıksa. Seçtiğiniz yer koordinatlarını bulmak için gönderilir, ardından tahmin istenir.</item>
-    <item>Yalnızca bilgisayarda oturum açtıktan sonra ve yalnızca okumak için bilgisayardan: github.com ve api.github.com, gitlab.com ya da girdiğiniz GitLab sunucusu, codeberg.org ya da girdiğiniz Gitea ya da Forgejo sunucusu, api.bitbucket.org ve gitee.com. Edgepad hiçbir zaman yazmaz: yerleşik bir kapı okuma olmayan her isteği reddeder. GitHub girişi salt okunur bir GitHub uygulaması olan Edgepad Dashboard’u kullanır; yalnızca onu yüklediğiniz depoları görür.</item>
     <item>Belgeler için getedgepad.com, Edgepad Discord daveti için discord.gg ve github.com üzerindeki ViGEmBus indirme sayfası. Tarayıcınız bunları yalnızca bir bağlantıya dokunduğunuzda açar.</item>
     <item>Telefon, Windows, Mac ve Linux uygulamalarında yapılan web adresi aramasında başka hiçbir sunucu bulunmadı. Hesap, analiz, çökme raporu ve reklam yok.</item>
   </string-array>
@@ -121,7 +117,7 @@
     <item>Wi-Fi bağlantılarını açtığınızda telefonun bu Mac’i Wi-Fi üzerinden bulabilmesi için.</item>
     <item>Müzik ya da Spotify’a neyin çaldığını sormak ve değiştirmek için; telefondan istediğinizde bu Mac’i uykuya almak, yeniden başlatmak ya da kapatmak için. Ayrıca hizmetin logosunu seçmek için öndeki tarayıcı sekmesinin adresini ve başlığını da okur; telefona yalnızca hizmetin adı gönderilir.</item>
     <item>Telefonda almak istediğiniz bir ekran görüntüsünü ya da kaydı bulmak için Masaüstü, Belgeler ve İndirilenler.</item>
-    <item>Telefon eşleşme istediğinde ve yeni bir sürüm çıktığında uyarılar; Oturum açılınca başlat normal bir oturum açma öğesidir. Oturum açma belirteçleri Anahtar Zinciri’nde (Keychain) tutulur.</item>
+    <item>Telefon eşleşme istediğinde ve yeni bir sürüm çıktığında uyarılar; Oturum açılınca başlat normal bir oturum açma öğesidir.</item>
     <item>Giriş İzleme ve Ekran Kaydı. Yakalamalar macOS’un kendi kısayollarını kullanır.</item>
   </string-array>
   <string-array name="uses_linux_keys">
@@ -133,15 +129,13 @@
   <string-array name="uses_linux_values">
     <item>/dev/uinput, klavyenin başındaki kişi için, yükleyicinin bir kez ve yönetici olarak eklediği bir udev kuralı ve modül ayarı üzerinden açılır.</item>
     <item>Eşleştirdiğiniz telefonu dinlemek için sistem veri yolunda BlueZ.</item>
-    <item>Oturum veri yolunda: bildirimler, medya oynatıcıları (MPRIS), güç (UPower), uyku ve kilit (systemd-logind), Ağ sayfası için NetworkManager, masaüstünün koyu mod ayarı, ekran yenileme hızları, tepsi ve oturum belirteçleri için Secret Service.</item>
+    <item>Oturum veri yolunda: bildirimler, medya oynatıcıları (MPRIS), güç (UPower), uyku ve kilit (systemd-logind), Ağ sayfası için NetworkManager, masaüstünün koyu mod ayarı, ekran yenileme hızları ve tepsi.</item>
     <item>Açtığınızda, kendi yapılandırma klasörünüzde bir otomatik başlatma girdisi.</item>
   </string-array>
   <string-array name="uses_ai_keys">
     <item>Yapay zeka araçları</item>
-    <item>Oturum açma belirteçleri</item>
   </string-array>
   <string-array name="uses_ai_values">
     <item>Yalnızca Geliştirici modu açıkken. Edgepad, Claude Code, Codex, Gemini CLI ve OpenCode’un yerel oturum ve kullanım dosyalarını okur; birini bağlamak, o aracın kendi ayarlarına küçük bir kanca ya da eklenti ekler.</item>
-    <item>Git belirteçleri bilgisayarda kendi kimlik bilgisi deposunda şifreli tutulur ve hiçbir zaman telefona gönderilmez.</item>
   </string-array>
 </resources>

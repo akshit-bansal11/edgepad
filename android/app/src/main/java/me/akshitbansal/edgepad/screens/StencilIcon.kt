@@ -32,7 +32,6 @@ class StencilIcon(
         PRESENTER,
         SYSTEM,
         AI,
-        GITHUB,
         SEND,
         DEVELOPER,
         POWER,
@@ -193,16 +192,6 @@ class StencilIcon(
                 dot.addCircle(24f, 24f, 3.5f, Path.Direction.CW)
             }
 
-            Kind.GITHUB -> {
-                // A branch: two nodes joined by a line, and the accent node that leaves it.
-                outline.addCircle(12f, 10f, NODE, Path.Direction.CW)
-                outline.addCircle(12f, 38f, NODE, Path.Direction.CW)
-                outline.line(12f, 14.5f, 12f, 33.5f)
-                outline.moveTo(36f, 20.5f)
-                outline.cubicTo(36f, 26f, 28f, 26f, 12f, 26f)
-                detail.addCircle(36f, 16f, NODE, Path.Direction.CW)
-            }
-
             Kind.POWER -> {
                 // The power ring, open at the top, with the accent bar through the gap.
                 outline.arcTo(RectF(10f, 12f, 38f, 40f), 300f, 300f, true)
@@ -274,8 +263,7 @@ class StencilIcon(
         /** The one line weight, in grid units, of every icon. */
         const val STROKE = 3f
 
-        /** The radius of an accent dot, and of a node in the branch. */
+        /** The radius of an accent dot. */
         const val DOT = 2.25f
-        const val NODE = 4.5f
     }
 }

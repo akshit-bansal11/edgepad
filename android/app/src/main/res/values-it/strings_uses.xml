@@ -9,7 +9,7 @@
   <string name="uses_flow_out">Da questo telefono al portatile</string>
   <string name="uses_flow_in">Dal portatile a questo telefono</string>
   <string name="uses_flow_local">Resta su questo telefono</string>
-  <string name="uses_laptop_ai">Strumenti AI e Git, su qualsiasi portatile</string>
+  <string name="uses_laptop_ai">Strumenti AI, su qualsiasi portatile</string>
 
   <string name="uses_perm_bluetooth_title">Dispositivi nelle vicinanze (Bluetooth)</string>
   <string name="uses_perm_bluetooth_body">Consente a Edgepad di connettersi a un portatile che hai già associato nelle impostazioni Bluetooth di Android. Non cerca mai altri dispositivi Bluetooth né li legge. Android lo chiede la prima volta che apri Dispositivi.</string>
@@ -50,7 +50,7 @@
     <item>Tocchi, tasti, testo che scrivi, tratti di gamepad e penna, e pulsanti come volume e luminosità. Solo mentre un portatile è collegato.</item>
     <item>Testo o immagine che copi, solo se attivi Condividi appunti, e solo quando Edgepad è sullo schermo, come consente Android.</item>
     <item>Un file, testo o immagine che invii di proposito, o condividi con Edgepad. Inviato dopo che tocchi Invia.</item>
-    <item>Quali pagine della dashboard sono mostrate dal telefono, così il portatile legge i dati di CPU, meteo, AI o Git solo mentre una è sullo schermo.</item>
+    <item>Quali pagine della dashboard sono mostrate dal telefono, così il portatile legge i dati di CPU o AI solo mentre una è sullo schermo.</item>
     <item>Il PIN che digiti, e Approva o Nega per una richiesta di autorizzazione di uno strumento AI.</item>
     <item>Notifiche, Modalità sviluppatore, dove vengono salvate le catture, dimensione e colore della penna, e se segnalare l’app in primo piano.</item>
   </string-array>
@@ -67,7 +67,7 @@
     <item>Nomi e icone delle macro, e un elenco di app che puoi aggiungere come macro. Mai i percorsi né i comandi dietro di esse.</item>
     <item>Uno screenshot o una registrazione solo se hai scelto Salva sul telefono, e i file che invii dal portatile.</item>
     <item>Testo o immagine copiati se la condivisione appunti è attiva, e le notifiche del portatile (app, titolo, testo breve) se entrambi gli interruttori delle notifiche sono attivi. Mai registrate.</item>
-    <item>Mentre una pagina della dashboard è aperta: carico della CPU e uso del disco, meteo, nomi e stati delle sessioni AI, uso e limiti AI, e i titoli di pull request e issue Git.</item>
+    <item>Mentre una pagina della dashboard è aperta: carico della CPU e uso del disco, nomi e stati delle sessioni AI, e uso e limiti AI.</item>
     <item>Tipo di connessione del portatile, banda, velocità di collegamento, segnale, indirizzo locale e gateway, e il risultato di un test di velocità. Mai un nome di rete Wi-Fi.</item>
   </string-array>
   <string name="uses_local_key">Dati di questo telefono</string>
@@ -76,16 +76,12 @@
   <string-array name="uses_net_keys">
     <item>Controllo aggiornamenti</item>
     <item>Test di velocità</item>
-    <item>Meteo</item>
-    <item>Git e accesso</item>
     <item>Link che apri</item>
     <item>Nient’altro</item>
   </string-array>
   <string-array name="uses_net_values">
     <item>github.com, da questo telefono e dalle app del portatile: una richiesta che chiede la versione più recente e non invia nulla sul tuo dispositivo. Anche un aggiornamento che scegli di scaricare arriva da github.com.</item>
     <item>speed.cloudflare.com, dal portatile, solo quando tocchi Prova la velocità. Sposta dati di prova e non invia nulla su di te.</item>
-    <item>api.open-meteo.com e geocoding-api.open-meteo.com, dal portatile, solo se il widget meteo è attivo. La località scelta viene inviata per trovarne le coordinate, poi viene richiesta la previsione.</item>
-    <item>Dal portatile, solo dopo che accedi lì, e solo per leggere: github.com e api.github.com, gitlab.com o il server GitLab che inserisci, codeberg.org o il server Gitea o Forgejo che inserisci, api.bitbucket.org e gitee.com. Edgepad non scrive mai: un filtro integrato rifiuta ogni richiesta che non sia una lettura. L’accesso a GitHub usa una app GitHub di sola lettura, Edgepad Dashboard, che vede solo i repository su cui la installi.</item>
     <item>getedgepad.com per la documentazione, discord.gg per l’invito al Discord di Edgepad, e la pagina di download di ViGEmBus su github.com. Il tuo browser le apre solo quando tocchi un link.</item>
     <item>Una ricerca nelle app Android, Windows, Mac e Linux di Edgepad per indirizzi web non ha trovato altri host. Non ci sono account, analisi, segnalazioni di arresti anomali né pubblicità.</item>
   </string-array>
@@ -121,7 +117,7 @@
     <item>Per far trovare questo Mac al telefono sul Wi-Fi, quando attivi le connessioni Wi-Fi.</item>
     <item>Per chiedere a Music o Spotify cosa è in riproduzione e per spostarla, e per sospendere, riavviare o spegnere questo Mac quando lo chiedi dal telefono. Legge anche l’indirizzo e il titolo della scheda in primo piano del browser per scegliere il logo del servizio; al telefono viene inviato solo il nome del servizio.</item>
     <item>Scrivania, Documenti e Download, per trovare uno screenshot o una registrazione che hai chiesto di ricevere sul telefono.</item>
-    <item>Avvisi per un telefono che chiede di associarsi e per una nuova versione; Apri all’accesso è un normale elemento di login. I token di accesso vanno nel tuo Keychain.</item>
+    <item>Avvisi per un telefono che chiede di associarsi e per una nuova versione; Apri all’accesso è un normale elemento di login.</item>
     <item>Monitoraggio dell’input e Registrazione dello schermo. Le catture usano le scorciatoie di macOS.</item>
   </string-array>
   <string-array name="uses_linux_keys">
@@ -133,15 +129,13 @@
   <string-array name="uses_linux_values">
     <item>/dev/uinput, aperto per la persona alla tastiera tramite una regola udev e un’impostazione del modulo che l’installer aggiunge una volta, come amministratore.</item>
     <item>BlueZ, sul bus di sistema, per ascoltare il telefono che hai associato.</item>
-    <item>Sul bus di sessione: notifiche, lettori multimediali (MPRIS), alimentazione (UPower), sospensione e blocco (systemd-logind), NetworkManager per la pagina Rete, l’impostazione della modalità scura del desktop, frequenze di aggiornamento del display, l’area di notifica, e il Secret Service per i token di accesso.</item>
+    <item>Sul bus di sessione: notifiche, lettori multimediali (MPRIS), alimentazione (UPower), sospensione e blocco (systemd-logind), NetworkManager per la pagina Rete, l’impostazione della modalità scura del desktop, frequenze di aggiornamento del display e l’area di notifica.</item>
     <item>Una voce di avvio automatico nella tua cartella di configurazione, quando la attivi.</item>
   </string-array>
   <string-array name="uses_ai_keys">
     <item>Strumenti AI</item>
-    <item>Token di accesso</item>
   </string-array>
   <string-array name="uses_ai_values">
     <item>Solo con la Modalità sviluppatore attiva. Edgepad legge i file locali di sessione e di utilizzo di Claude Code, Codex, Gemini CLI e OpenCode, e collegarne uno aggiunge un piccolo hook o plug-in alle impostazioni di quello strumento.</item>
-    <item>I token Git sono conservati cifrati sul portatile, nel suo archivio di credenziali, e non vengono mai inviati al telefono.</item>
   </string-array>
 </resources>

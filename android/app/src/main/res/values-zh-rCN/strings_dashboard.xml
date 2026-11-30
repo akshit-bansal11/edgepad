@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <!-- Dashboard screens (Controls, Widgets, System, Weather, AI, GitHub, approvals). Counts go through %1$d, except the Git page (plurals). -->
+  <!-- Dashboard screens (Controls, Widgets, System, AI, approvals). Counts go through %1$d. -->
   <string name="controls_dash_off">在笔记本电脑的 Edgepad 菜单中开启。</string>
   <string name="widgets_title">小组件</string>
   <string name="developer_mode_title">开发者模式</string>
@@ -8,7 +8,6 @@
   <string name="widgets_layout_title">小组件布局</string>
   <string name="widgets_layout_hint">拖动小组件即可移动。长按可更改大小。</string>
   <string name="widget_clock">时钟</string>
-  <string name="widget_weather">天气</string>
   <string name="widget_system">系统</string>
   <string name="widget_network">网络</string>
   <string name="widget_ai">AI 用量</string>
@@ -23,15 +22,6 @@
   <string name="sys_free">剩余 %1$s</string>
   <string name="sys_off">在笔记本电脑的 Edgepad 菜单中开启系统统计。</string>
   <!-- Not translated: a dash in every locale. -->
-  <string name="wx_clear">晴</string>
-  <string name="wx_cloudy">多云</string>
-  <string name="wx_fog">雾</string>
-  <string name="wx_drizzle">毛毛雨</string>
-  <string name="wx_rain">雨</string>
-  <string name="wx_snow">雪</string>
-  <string name="wx_showers">阵雨</string>
-  <string name="wx_storm">雷暴</string>
-  <string name="wx_credit">天气数据来自 Open-Meteo.com</string>
   <string name="ai_win_week">周</string>
   <string name="ai_win_month">月</string>
   <string name="ai_ctx">上下文</string>
@@ -53,41 +43,6 @@
   <string name="dur_hr">%1$d 小时</string>
   <string name="dur_day">%1$d 天</string>
   <!-- Not translated: product names. -->
-  <!-- Developer, Git page. Product names (GitHub, GitLab, Gitea, Bitbucket, Gitee) are not translated. -->
-  <string name="git_repos_label">仓库</string>
-  <plurals name="git_repos_n">
-    <item quantity="other">%1$d 个仓库</item>
-  </plurals>
-  <plurals name="git_followers_n">
-    <item quantity="other">%1$d 位关注者</item>
-  </plurals>
-  <plurals name="git_issues_n">
-    <item quantity="other">%1$d 个议题</item>
-  </plurals>
-  <plurals name="git_prs_n">
-    <item quantity="other">%1$d 个 PR</item>
-  </plurals>
-  <string name="git_lists_title">拉取请求和议题</string>
-  <string name="git_mine">我的</string>
-  <string name="git_review">待审查</string>
-  <string name="git_assigned">已指派</string>
-  <string name="git_empty_mine">你没有未关闭的拉取请求或议题。</string>
-  <string name="git_empty_review">没有等待你审查的内容。</string>
-  <string name="git_empty_assigned">没有指派给你的内容。</string>
-  <string name="git_empty_repos">没有可显示的仓库。</string>
-  <string name="git_loading">正在从笔记本电脑加载。</string>
-  <string name="git_signin">在笔记本电脑的 Edgepad 菜单中登录 Git 主机。</string>
-  <string name="unavailable_gitlab_expired">GitLab 登录已过期。请在电脑上重新登录。</string>
-  <string name="git_install_row">看不到私有仓库？请在你的账户上安装 Edgepad Dashboard</string>
-  <string name="git_opening">正在笔记本电脑上打开</string>
-  <string name="git_item_meta">#%1$s · 更新于 %2$s</string>
-  <string name="git_ci_ok">检查已通过</string>
-  <string name="git_ci_fail">检查失败</string>
-  <string name="git_ci_pending">检查进行中</string>
-  <string name="git_draft">草稿</string>
-  <string name="git_state_open">打开</string>
-  <string name="git_state_closed">已关闭</string>
-  <string name="git_state_merged">已合并</string>
   <string name="perm_title">%1$s 请求确认</string>
   <string name="perm_allow">允许</string>
   <string name="perm_deny">拒绝</string>
@@ -98,7 +53,6 @@
   <!-- System and Developer hubs: the Phone and Network pages. No plurals: nothing here is a count. -->
   <string name="dev_title">开发者</string>
   <string name="dev_ai">AI</string>
-  <string name="dev_git">Git</string>
   <string name="hub_switch_laptop">%1$s，切换设备</string>
   <string name="phone_battery">电池</string>
   <string name="phone_charging">充电中</string>

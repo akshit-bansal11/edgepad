@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <!-- Dashboard screens (Controls, Widgets, System, Weather, AI, GitHub, approvals). Counts go through %1$d, except the Git page (plurals). -->
+  <!-- Dashboard screens (Controls, Widgets, System, AI, approvals). Counts go through %1$d. -->
   <string name="controls_dash_off">Dizüstü bilgisayarınızdaki Edgepad menüsünden açın.</string>
   <string name="widgets_title">Widget’lar</string>
   <string name="developer_mode_title">Geliştirici modu</string>
@@ -8,7 +8,6 @@
   <string name="widgets_layout_title">Widget düzeni</string>
   <string name="widgets_layout_hint">Taşımak için bir widget’ı sürükleyin. Boyutunu değiştirmek için basılı tutun.</string>
   <string name="widget_clock">Saat</string>
-  <string name="widget_weather">Hava durumu</string>
   <string name="widget_system">Sistem</string>
   <string name="widget_network">Ağ</string>
   <string name="widget_ai">Yapay zeka kullanımı</string>
@@ -23,15 +22,6 @@
   <string name="sys_free">%1$s boş</string>
   <string name="sys_off">Dizüstü bilgisayarınızdaki Edgepad menüsünden sistem istatistiklerini açın.</string>
   <!-- Not translated: a dash in every locale. -->
-  <string name="wx_clear">Açık</string>
-  <string name="wx_cloudy">Bulutlu</string>
-  <string name="wx_fog">Sis</string>
-  <string name="wx_drizzle">Çiseleme</string>
-  <string name="wx_rain">Yağmur</string>
-  <string name="wx_snow">Kar</string>
-  <string name="wx_showers">Sağanak</string>
-  <string name="wx_storm">Gök gürültülü fırtına</string>
-  <string name="wx_credit">Hava durumu verileri: Open-Meteo.com</string>
   <string name="ai_win_week">Hafta</string>
   <string name="ai_win_month">Ay</string>
   <string name="ai_ctx">Bağlam</string>
@@ -53,45 +43,6 @@
   <string name="dur_hr">%1$d sa</string>
   <string name="dur_day">%1$d g</string>
   <!-- Not translated: product names. -->
-  <!-- Developer, Git page. Product names (GitHub, GitLab, Gitea, Bitbucket, Gitee) are not translated. -->
-  <string name="git_repos_label">Depolar</string>
-  <plurals name="git_repos_n">
-    <item quantity="one">%1$d depo</item>
-    <item quantity="other">%1$d depo</item>
-  </plurals>
-  <plurals name="git_followers_n">
-    <item quantity="one">%1$d takipçi</item>
-    <item quantity="other">%1$d takipçi</item>
-  </plurals>
-  <plurals name="git_issues_n">
-    <item quantity="one">%1$d issue</item>
-    <item quantity="other">%1$d issue</item>
-  </plurals>
-  <plurals name="git_prs_n">
-    <item quantity="one">%1$d PR</item>
-    <item quantity="other">%1$d PR</item>
-  </plurals>
-  <string name="git_lists_title">Pull request’ler ve issue’lar</string>
-  <string name="git_mine">Benim</string>
-  <string name="git_review">İnceleme</string>
-  <string name="git_assigned">Atanan</string>
-  <string name="git_empty_mine">Açık pull request’iniz ya da issue’nuz yok.</string>
-  <string name="git_empty_review">İncelemenizi bekleyen bir şey yok.</string>
-  <string name="git_empty_assigned">Size atanmış bir şey yok.</string>
-  <string name="git_empty_repos">Gösterilecek depo yok.</string>
-  <string name="git_loading">Dizüstü bilgisayarınızdan yükleniyor.</string>
-  <string name="git_signin">Dizüstü bilgisayarınızdaki Edgepad menüsünden bir git hizmetinde oturum açın.</string>
-  <string name="unavailable_gitlab_expired">GitLab oturumunun süresi doldu. Bilgisayarınızda yeniden oturum açın.</string>
-  <string name="git_install_row">Özel depolar görünmüyor mu? Edgepad Dashboard’u hesabınıza yükleyin</string>
-  <string name="git_opening">Dizüstü bilgisayarınızda açılıyor</string>
-  <string name="git_item_meta">#%1$s · güncellendi: %2$s</string>
-  <string name="git_ci_ok">Kontroller geçti</string>
-  <string name="git_ci_fail">Kontroller başarısız</string>
-  <string name="git_ci_pending">Kontroller çalışıyor</string>
-  <string name="git_draft">Taslak</string>
-  <string name="git_state_open">Açık</string>
-  <string name="git_state_closed">Kapalı</string>
-  <string name="git_state_merged">Birleştirildi</string>
   <string name="perm_title">%1$s soruyor</string>
   <string name="perm_allow">İzin ver</string>
   <string name="perm_deny">Reddet</string>
@@ -102,7 +53,6 @@
   <!-- System and Developer hubs: the Phone and Network pages. No plurals: nothing here is a count. -->
   <string name="dev_title">Geliştirici</string>
   <string name="dev_ai">YZ</string>
-  <string name="dev_git">Git</string>
   <string name="hub_switch_laptop">%1$s, cihaz değiştir</string>
   <string name="phone_battery">Pil</string>
   <string name="phone_charging">Şarj oluyor</string>

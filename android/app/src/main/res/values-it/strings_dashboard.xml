@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <!-- Dashboard screens (Controls, Widgets, System, Weather, AI, GitHub, approvals). Counts go through %1$d, except the Git page (plurals). -->
+  <!-- Dashboard screens (Controls, Widgets, System, AI, approvals). Counts go through %1$d. -->
   <string name="controls_dash_off">Attivalo nel menu Edgepad sul tuo laptop.</string>
   <string name="widgets_title">Widget</string>
   <string name="developer_mode_title">Modalità sviluppatore</string>
@@ -8,7 +8,6 @@
   <string name="widgets_layout_title">Disposizione widget</string>
   <string name="widgets_layout_hint">Trascina un widget per spostarlo. Tienilo premuto per cambiarne la dimensione.</string>
   <string name="widget_clock">Orologio</string>
-  <string name="widget_weather">Meteo</string>
   <string name="widget_system">Sistema</string>
   <string name="widget_network">Rete</string>
   <string name="widget_ai">Utilizzo IA</string>
@@ -23,15 +22,6 @@
   <string name="sys_free">%1$s liberi</string>
   <string name="sys_off">Attiva le statistiche di sistema nel menu Edgepad sul tuo laptop.</string>
   <!-- Not translated: a dash in every locale. -->
-  <string name="wx_clear">Sereno</string>
-  <string name="wx_cloudy">Nuvoloso</string>
-  <string name="wx_fog">Nebbia</string>
-  <string name="wx_drizzle">Pioviggine</string>
-  <string name="wx_rain">Pioggia</string>
-  <string name="wx_snow">Neve</string>
-  <string name="wx_showers">Rovesci</string>
-  <string name="wx_storm">Temporale</string>
-  <string name="wx_credit">Dati meteo di Open-Meteo.com</string>
   <string name="ai_win_week">Settimana</string>
   <string name="ai_win_month">Mese</string>
   <string name="ai_ctx">Contesto</string>
@@ -53,49 +43,6 @@
   <string name="dur_hr">%1$d h</string>
   <string name="dur_day">%1$d g</string>
   <!-- Not translated: product names. -->
-  <!-- Developer, Git page. Product names (GitHub, GitLab, Gitea, Bitbucket, Gitee) are not translated. -->
-  <string name="git_repos_label">Repository</string>
-  <plurals name="git_repos_n">
-    <item quantity="one">%1$d repo</item>
-    <item quantity="many">%1$d di repo</item>
-    <item quantity="other">%1$d repo</item>
-  </plurals>
-  <plurals name="git_followers_n">
-    <item quantity="one">%1$d follower</item>
-    <item quantity="many">%1$d di follower</item>
-    <item quantity="other">%1$d follower</item>
-  </plurals>
-  <plurals name="git_issues_n">
-    <item quantity="one">%1$d issue</item>
-    <item quantity="many">%1$d di issue</item>
-    <item quantity="other">%1$d issue</item>
-  </plurals>
-  <plurals name="git_prs_n">
-    <item quantity="one">%1$d PR</item>
-    <item quantity="many">%1$d di PR</item>
-    <item quantity="other">%1$d PR</item>
-  </plurals>
-  <string name="git_lists_title">Pull request e issue</string>
-  <string name="git_mine">Miei</string>
-  <string name="git_review">Revisione</string>
-  <string name="git_assigned">Assegnati</string>
-  <string name="git_empty_mine">Nessuna delle tue pull request o issue è aperta.</string>
-  <string name="git_empty_review">Niente attende la tua revisione.</string>
-  <string name="git_empty_assigned">Non hai nulla di assegnato.</string>
-  <string name="git_empty_repos">Nessun repository da mostrare.</string>
-  <string name="git_loading">Caricamento dal tuo laptop.</string>
-  <string name="git_signin">Accedi a un host git nel menu Edgepad sul tuo laptop.</string>
-  <string name="unavailable_gitlab_expired">Accesso a GitLab scaduto. Accedi di nuovo dal tuo laptop.</string>
-  <string name="git_install_row">Mancano repository privati? Installa Edgepad Dashboard sul tuo account</string>
-  <string name="git_opening">Apertura sul tuo laptop</string>
-  <string name="git_item_meta">#%1$s · aggiornato %2$s</string>
-  <string name="git_ci_ok">Controlli superati</string>
-  <string name="git_ci_fail">Controlli falliti</string>
-  <string name="git_ci_pending">Controlli in corso</string>
-  <string name="git_draft">Bozza</string>
-  <string name="git_state_open">Aperto</string>
-  <string name="git_state_closed">Chiuso</string>
-  <string name="git_state_merged">Unito</string>
   <string name="perm_title">%1$s chiede</string>
   <string name="perm_allow">Consenti</string>
   <string name="perm_deny">Nega</string>
@@ -106,7 +53,6 @@
   <!-- System and Developer hubs: the Phone and Network pages. No plurals: nothing here is a count. -->
   <string name="dev_title">Sviluppatore</string>
   <string name="dev_ai">IA</string>
-  <string name="dev_git">Git</string>
   <string name="hub_switch_laptop">%1$s, cambia dispositivo</string>
   <string name="phone_battery">Batteria</string>
   <string name="phone_charging">In carica</string>

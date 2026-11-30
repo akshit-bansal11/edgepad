@@ -9,7 +9,7 @@
   <string name="uses_flow_out">From this phone to the laptop</string>
   <string name="uses_flow_in">From the laptop to this phone</string>
   <string name="uses_flow_local">Stays on this phone</string>
-  <string name="uses_laptop_ai">AI tools and Git, on any laptop</string>
+  <string name="uses_laptop_ai">AI tools, on any laptop</string>
   <string name="uses_windows" translatable="false">Windows</string>
   <string name="uses_mac" translatable="false">Mac</string>
   <string name="uses_linux" translatable="false">Linux</string>
@@ -53,7 +53,7 @@
     <item>Touches, keys, text you type, gamepad and pen strokes, and buttons such as volume and brightness. Only while a laptop is connected.</item>
     <item>Text or an image you copy, only if you turn on Share clipboard, and only when Edgepad is on screen, as Android allows.</item>
     <item>A file, text or image you send on purpose, or share to Edgepad. Sent after you tap Send.</item>
-    <item>Which dashboard pages the phone is showing, so the laptop reads CPU, weather, AI or Git data only while one is on screen.</item>
+    <item>Which dashboard pages the phone is showing, so the laptop reads CPU or AI data only while one is on screen.</item>
     <item>The PIN you type, and Approve or Deny for an AI tool’s permission request.</item>
     <item>Notifications, Developer mode, where captures are saved, pen size and colour, and whether to report the app in front.</item>
   </string-array>
@@ -70,7 +70,7 @@
     <item>Macro names and icons, and a list of apps you can add as a macro. Never the paths or commands behind them.</item>
     <item>A screenshot or recording only if you chose Save to Phone, and files you send from the laptop.</item>
     <item>Copied text or an image if clipboard sharing is on, and the laptop’s notifications (app, title, short text) if both notification switches are on. Never logged.</item>
-    <item>While a dashboard page is open: computer load and disk use, weather, AI session names and states, AI usage and limits, and the titles of Git pull requests and issues.</item>
+    <item>While a dashboard page is open: computer load and disk use, AI session names and states, and AI usage and limits.</item>
     <item>The laptop’s connection type, band, link speed, signal, local address and gateway, and the result of a speed test. Never a Wi-Fi name.</item>
   </string-array>
   <string name="uses_local_key">This phone’s own figures</string>
@@ -79,16 +79,12 @@
   <string-array name="uses_net_keys">
     <item>Update check</item>
     <item>Speed test</item>
-    <item>Weather</item>
-    <item>Git and sign-in</item>
     <item>Links you open</item>
     <item>Nothing else</item>
   </string-array>
   <string-array name="uses_net_values">
     <item>github.com, from this phone and from the laptop apps: one request that asks for the newest version and sends nothing about your device. An update you choose to download comes from github.com too.</item>
     <item>speed.cloudflare.com, from the laptop, only when you tap Test speed. It moves test data and sends nothing about you.</item>
-    <item>api.open-meteo.com and geocoding-api.open-meteo.com, from the laptop, only if the weather widget is on. The place you chose is sent to find its coordinates, then the forecast is asked for.</item>
-    <item>From the laptop, only after you sign in there, and only to read: github.com and api.github.com, gitlab.com or the GitLab server you enter, codeberg.org or the Gitea or Forgejo server you enter, api.bitbucket.org, and gitee.com. Edgepad never writes: a built-in gate refuses every request that is not a read. GitHub sign-in uses a read-only GitHub App, Edgepad Dashboard, which sees only the repositories you install it on.</item>
     <item>getedgepad.com for the documentation, discord.gg for the Edgepad Discord invite, and the ViGEmBus download page on github.com. Your browser opens them only when you tap a link.</item>
     <item>A search of the phone, Windows, Mac and Linux apps for web addresses found no other host. There is no account, no analytics, no crash reporting and no advertising.</item>
   </string-array>
@@ -124,7 +120,7 @@
     <item>To let the phone find this Mac over Wi-Fi, when you turn on Wi-Fi connections.</item>
     <item>To ask Music or Spotify what is playing and to move it, and to sleep, restart or shut down this Mac when you ask from the phone. It also reads the front browser tab’s address and title to pick the service’s logo; only the service’s name is sent to the phone.</item>
     <item>Desktop, Documents and Downloads, to find a screenshot or recording you asked to receive on the phone.</item>
-    <item>Alerts for a phone asking to pair and for a new version; Start at login is a normal login item. Sign-in tokens go in your Keychain.</item>
+    <item>Alerts for a phone asking to pair and for a new version; Start at login is a normal login item.</item>
     <item>Input Monitoring and Screen Recording. Captures use macOS’s own shortcuts.</item>
   </string-array>
   <string-array name="uses_linux_keys">
@@ -136,15 +132,13 @@
   <string-array name="uses_linux_values">
     <item>/dev/uinput, opened for the person at the keyboard through a udev rule and a module setting that the installer adds once, as administrator.</item>
     <item>BlueZ, on the system bus, to listen for the phone you paired.</item>
-    <item>On the session bus: notifications, media players (MPRIS), power (UPower), sleep and lock (systemd-logind), NetworkManager for the Network page, the desktop’s dark-mode setting, display refresh rates, the tray, and the Secret Service for sign-in tokens.</item>
+    <item>On the session bus: notifications, media players (MPRIS), power (UPower), sleep and lock (systemd-logind), NetworkManager for the Network page, the desktop’s dark-mode setting, display refresh rates and the tray.</item>
     <item>An autostart entry in your own config folder, when you turn it on.</item>
   </string-array>
   <string-array name="uses_ai_keys">
     <item>AI tools</item>
-    <item>Sign-in tokens</item>
   </string-array>
   <string-array name="uses_ai_values">
     <item>Only with Developer mode on. Edgepad reads the local session and usage files of Claude Code, Codex, Gemini CLI and OpenCode, and connecting one adds a small hook or plug-in to that tool’s own settings.</item>
-    <item>Git tokens are kept encrypted on the laptop, in its own credential store, and are never sent to the phone.</item>
   </string-array>
 </resources>

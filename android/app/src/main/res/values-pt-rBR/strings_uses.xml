@@ -9,7 +9,7 @@
   <string name="uses_flow_out">Deste celular para o notebook</string>
   <string name="uses_flow_in">Do notebook para este celular</string>
   <string name="uses_flow_local">Fica neste celular</string>
-  <string name="uses_laptop_ai">Ferramentas de IA e Git, em qualquer notebook</string>
+  <string name="uses_laptop_ai">Ferramentas de IA, em qualquer notebook</string>
 
   <string name="uses_perm_bluetooth_title">Dispositivos por perto (Bluetooth)</string>
   <string name="uses_perm_bluetooth_body">Permite que o Edgepad se conecte a um notebook que você já pareou nas configurações de Bluetooth do Android. Nunca procura nem lê outros dispositivos Bluetooth. O Android pergunta na primeira vez que você abre Dispositivos.</string>
@@ -50,7 +50,7 @@
     <item>Toques, teclas, texto que você digita, traços do gamepad e da caneta, e botões como volume e brilho. Somente enquanto um notebook estiver conectado.</item>
     <item>Texto ou imagem que você copia, somente se ativar Compartilhar área de transferência, e somente quando o Edgepad estiver na tela, como o Android permite.</item>
     <item>Um arquivo, texto ou imagem que você envia de propósito, ou compartilha com o Edgepad. Enviado depois que você toca em Enviar.</item>
-    <item>Quais páginas do painel o celular está mostrando, para que o notebook leia dados de CPU, clima, IA ou Git somente enquanto uma delas estiver na tela.</item>
+    <item>Quais páginas do painel o celular está mostrando, para que o notebook leia dados de CPU ou IA somente enquanto uma delas estiver na tela.</item>
     <item>O PIN que você digita, e Aprovar ou Negar para um pedido de permissão de uma ferramenta de IA.</item>
     <item>Notificações, Modo desenvolvedor, onde as capturas são salvas, tamanho e cor da caneta, e se o app em primeiro plano deve ser informado.</item>
   </string-array>
@@ -67,7 +67,7 @@
     <item>Nomes e ícones de macros, e uma lista de apps que você pode adicionar como macro. Nunca os caminhos nem os comandos por trás deles.</item>
     <item>Uma captura de tela ou gravação somente se você escolheu Salvar no celular, e arquivos que você envia do notebook.</item>
     <item>Texto ou imagem copiados, se o compartilhamento da área de transferência estiver ativo, e as notificações do notebook (app, título, texto curto) se as duas chaves de notificação estiverem ativas. Nunca registrado.</item>
-    <item>Enquanto uma página do painel está aberta: carga do computador e uso do disco, clima, nomes e estados de sessões de IA, uso e limites de IA, e os títulos de pull requests e issues do Git.</item>
+    <item>Enquanto uma página do painel está aberta: carga do computador e uso do disco, nomes e estados de sessões de IA, e uso e limites de IA.</item>
     <item>O tipo de conexão do notebook, a banda, a velocidade do link, o sinal, o endereço local e o gateway, e o resultado de um teste de velocidade. Nunca um nome de Wi-Fi.</item>
   </string-array>
   <string name="uses_local_key">Dados deste próprio celular</string>
@@ -76,16 +76,12 @@
   <string-array name="uses_net_keys">
     <item>Verificação de atualização</item>
     <item>Teste de velocidade</item>
-    <item>Clima</item>
-    <item>Git e login</item>
     <item>Links que você abre</item>
     <item>Nada além disso</item>
   </string-array>
   <string-array name="uses_net_values">
     <item>github.com, deste celular e dos apps do notebook: uma requisição que pede a versão mais nova e não envia nada sobre o seu aparelho. Uma atualização que você escolhe baixar também vem do github.com.</item>
     <item>speed.cloudflare.com, a partir do notebook, somente quando você tocar em Testar velocidade. Movimenta dados de teste e não envia nada sobre você.</item>
-    <item>api.open-meteo.com e geocoding-api.open-meteo.com, a partir do notebook, somente se o widget de clima estiver ativo. O local escolhido é enviado para descobrir suas coordenadas, e depois a previsão é solicitada.</item>
-    <item>A partir do notebook, somente depois que você fizer login lá, e somente para leitura: github.com e api.github.com, gitlab.com ou o servidor GitLab que você informar, codeberg.org ou o servidor Gitea ou Forgejo que você informar, api.bitbucket.org e gitee.com. O Edgepad nunca escreve: um bloqueio embutido recusa toda requisição que não seja de leitura. O login no GitHub usa um app do GitHub somente leitura, o Edgepad Dashboard, que vê apenas os repositórios em que você o instalar.</item>
     <item>getedgepad.com para a documentação, discord.gg para o convite do Discord do Edgepad, e a página de download do ViGEmBus no github.com. Seu navegador os abre somente quando você toca em um link.</item>
     <item>Uma busca nos apps do celular, Windows, Mac e Linux por endereços web não encontrou outros hosts. Não há conta, análise de uso, relatório de falhas nem publicidade.</item>
   </string-array>
@@ -121,7 +117,7 @@
     <item>Para o celular encontrar este Mac pelo Wi-Fi, quando você ativar as conexões Wi-Fi.</item>
     <item>Para perguntar ao Música ou ao Spotify o que está tocando e controlar a reprodução, e para suspender, reiniciar ou desligar este Mac quando você pedir pelo celular. Também lê o endereço e o título da aba da frente do navegador para escolher o logotipo do serviço; só o nome do serviço é enviado ao celular.</item>
     <item>Mesa, Documentos e Downloads, para encontrar uma captura de tela ou gravação que você pediu para receber no celular.</item>
-    <item>Alertas para um celular que pede para parear e para uma nova versão; Iniciar no login é um item de login comum. Os tokens de login ficam no seu Keychain.</item>
+    <item>Alertas para um celular que pede para parear e para uma nova versão; Iniciar no login é um item de login comum.</item>
     <item>Monitoramento de Entrada e Gravação de Tela. As capturas usam os atalhos do próprio macOS.</item>
   </string-array>
   <string-array name="uses_linux_keys">
@@ -133,15 +129,13 @@
   <string-array name="uses_linux_values">
     <item>/dev/uinput, aberto para a pessoa que está no teclado por meio de uma regra udev e de uma configuração de módulo que o instalador adiciona uma vez, como administrador.</item>
     <item>BlueZ, no barramento do sistema, para escutar o celular que você pareou.</item>
-    <item>No barramento da sessão: notificações, players de mídia (MPRIS), energia (UPower), suspensão e bloqueio (systemd-logind), NetworkManager para a página Rede, a configuração de modo escuro da área de trabalho, taxas de atualização da tela, a bandeja e o Secret Service para os tokens de login.</item>
+    <item>No barramento da sessão: notificações, players de mídia (MPRIS), energia (UPower), suspensão e bloqueio (systemd-logind), NetworkManager para a página Rede, a configuração de modo escuro da área de trabalho, taxas de atualização da tela e a bandeja.</item>
     <item>Uma entrada de inicialização automática na sua própria pasta de configuração, quando você ativar.</item>
   </string-array>
   <string-array name="uses_ai_keys">
     <item>Ferramentas de IA</item>
-    <item>Tokens de login</item>
   </string-array>
   <string-array name="uses_ai_values">
     <item>Somente com o Modo desenvolvedor ativado. O Edgepad lê os arquivos locais de sessão e de uso do Claude Code, Codex, Gemini CLI e OpenCode, e conectar uma delas adiciona um pequeno hook ou plug-in às configurações dessa própria ferramenta.</item>
-    <item>Os tokens do Git são guardados criptografados no notebook, no próprio armazenamento de credenciais dele, e nunca são enviados ao celular.</item>
   </string-array>
 </resources>

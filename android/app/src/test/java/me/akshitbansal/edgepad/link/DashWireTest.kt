@@ -1,7 +1,6 @@
 package me.akshitbansal.edgepad.link
 
 import me.akshitbansal.edgepad.protocol.AgentToken
-import me.akshitbansal.edgepad.protocol.CiToken
 import me.akshitbansal.edgepad.protocol.SessionStateToken
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -102,10 +101,6 @@ class DashWireTest {
                 DashWire.spend(input).joinToString("|") { it.wire() }.marked()
             }
 
-            "WEATHERPARSE" -> {
-                DashWire.weather(input)?.let { "${it.tempTenthsC}/${it.wmoCode}/${it.city}" } ?: NONE
-            }
-
             "PERMLABELPARSE" -> {
                 DashWire.permLabel(input)?.let { "${it.first} ${if (it.second) 1 else 0}" } ?: NONE
             }
@@ -113,10 +108,6 @@ class DashWireTest {
             "PERMASKPARSE" -> {
                 val ask = DashWire.permAsk("0123456789ab", true, input.toByteArray(Charsets.UTF_8))
                 ask?.let { "${it.agent.token} @ ${it.tool} @ ${it.text.ifEmpty { EMPTY }}" } ?: NONE
-            }
-
-            "GITHUBPARSE" -> {
-                DashWire.github(input.toByteArray(Charsets.UTF_8)).joinToString("\n") { it.wire() }.marked()
             }
 
             "PERMANSWER" -> {
@@ -158,12 +149,6 @@ class DashWireTest {
             if (unpriced) 1 else 0,
         ).joinToString("/", prefix = agent.token + "/")
 
-    private fun GithubRow.wire(): String {
-        if (section == GithubSection.NOTIFICATIONS) return "N\t\t$number\t\t\tnone"
-        val flags = if (draft) "d" else ""
-        return "${section.char}\t$repo\t$number\t$title\t$flags\t${ci.token}"
-    }
-
     private fun String.marked() = ifEmpty { EMPTY }
 
     @Test
@@ -203,10 +188,8 @@ class DashWireTest {
         assertEquals(emptyList<SessionEntry>(), DashWire.sessions("||::|"))
         assertEquals(emptyList<LimitEntry>(), DashWire.limits(":::::|x"))
         assertEquals(emptyList<SpendEntry>(), DashWire.spend("claude/1"))
-        assertNull(DashWire.weather(""))
         assertNull(DashWire.permLabel("nope"))
         assertNull(DashWire.permAsk("0123456789ab", true, ByteArray(5000)))
-        assertEquals(emptyList<GithubRow>(), DashWire.github(ByteArray(0)))
     }
 
     @Test
@@ -249,7 +232,6 @@ class DashWireTest {
         assertEquals(emptyList<SessionEntry>(), DashWire.sessions("codex:wait:x"))
         assertEquals(7L, DashWire.spend("claude/1/2/3/4/5/6/7/0").single().centsMonth)
         assertEquals(emptyList<SpendEntry>(), DashWire.spend("claude/1/2/3/4/5/6/7/8/9/0"))
-        assertEquals(CiToken.FAIL, DashWire.github("R\ta/b\t1\tt\t\tfail".toByteArray()).single().ci)
     }
 
     private fun sample(v: Int) = StatsSample(v, v, v, v, v, v, v, v, v, v, v)

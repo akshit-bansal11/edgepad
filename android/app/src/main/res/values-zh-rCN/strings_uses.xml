@@ -9,7 +9,7 @@
   <string name="uses_flow_out">从此手机到电脑</string>
   <string name="uses_flow_in">从电脑到此手机</string>
   <string name="uses_flow_local">保留在此手机上</string>
-  <string name="uses_laptop_ai">任何电脑上的 AI 工具与 Git</string>
+  <string name="uses_laptop_ai">任何电脑上的 AI 工具</string>
 
   <string name="uses_perm_bluetooth_title">附近的设备（蓝牙）</string>
   <string name="uses_perm_bluetooth_body">让 Edgepad 连接到你已在 Android 蓝牙设置中配对的电脑。它从不扫描或读取其他蓝牙设备。首次打开“设备”时，Android 会询问。</string>
@@ -50,7 +50,7 @@
     <item>触摸、按键、你输入的文字、游戏手柄和手写笔操作，以及音量和亮度等按钮。仅在连接了电脑时。</item>
     <item>你复制的文字或图片，仅当你开启“共享剪贴板”且 Edgepad 在屏幕上时（Android 允许的范围内）发送。</item>
     <item>你主动发送或分享到 Edgepad 的文件、文字或图片。点击“发送”后才会发送。</item>
-    <item>手机正在显示哪些仪表盘页面。电脑只在某页面打开时读取 CPU、天气、AI 或 Git 数据。</item>
+    <item>手机正在显示哪些仪表盘页面。电脑只在某页面打开时读取 CPU 或 AI 数据。</item>
     <item>你输入的 PIN，以及对 AI 工具权限请求的“允许”或“拒绝”。</item>
     <item>通知、开发者模式、截图保存位置、画笔大小和颜色，以及是否报告前台应用。</item>
   </string-array>
@@ -67,7 +67,7 @@
     <item>宏名称和图标，以及可添加为宏的应用列表。从不包括背后的路径或命令。</item>
     <item>仅当你选择“发送到手机”时的截图或录屏，以及你从电脑发送的文件。</item>
     <item>若开启剪贴板共享，则为复制的文字或图片；若两个通知开关都开启，则为电脑的通知（应用、标题、简短文字）。从不记录。</item>
-    <item>仪表盘页面打开时：电脑负载和磁盘使用、天气、AI 会话名称和状态、AI 用量和限额，以及 Git 拉取请求和议题的标题。</item>
+    <item>仪表盘页面打开时：电脑负载和磁盘使用、AI 会话名称和状态，以及 AI 用量和限额。</item>
     <item>电脑的连接类型、频段、链路速度、信号、本地地址和网关，以及测速结果。从不包括 Wi-Fi 名称。</item>
   </string-array>
   <string name="uses_local_key">此手机自身的数据</string>
@@ -76,16 +76,12 @@
   <string-array name="uses_net_keys">
     <item>检查更新</item>
     <item>测速</item>
-    <item>天气</item>
-    <item>Git 与登录</item>
     <item>你打开的链接</item>
     <item>其他一概没有</item>
   </string-array>
   <string-array name="uses_net_values">
     <item>github.com，来自此手机及电脑应用：一次请求，用于查询最新版本，不发送你设备的任何信息。你选择下载的更新同样来自 github.com。</item>
     <item>speed.cloudflare.com，仅在你点击“测速”时由电脑发起。它传输测试数据，不发送任何与你相关的信息。</item>
-    <item>api.open-meteo.com 和 geocoding-api.open-meteo.com，仅在天气小组件开启时由电脑发起。你选择的地点会被发送以查找坐标，然后再请求天气预报。</item>
-    <item>仅在你于电脑上登录后，且仅用于读取：github.com 和 api.github.com、gitlab.com 或你输入的 GitLab 服务器、codeberg.org 或你输入的 Gitea 或 Forgejo 服务器、api.bitbucket.org，以及 gitee.com。Edgepad 从不写入：内置的门控会拒绝所有非读取请求。GitHub 登录使用只读的 GitHub 应用 Edgepad Dashboard，它只能看到你安装它的仓库。</item>
     <item>文档所在的 getedgepad.com、Edgepad Discord 邀请所在的 discord.gg，以及 github.com 上的 ViGEmBus 下载页面。只有在你点击链接时，浏览器才会打开它们。</item>
     <item>对手机、Windows、Mac 和 Linux 应用中的网址搜索未发现其他主机。没有账户、没有分析、没有崩溃报告，也没有广告。</item>
   </string-array>
@@ -121,7 +117,7 @@
     <item>当你开启 Wi-Fi 连接时，让手机能通过 Wi-Fi 找到此 Mac。</item>
     <item>用于询问“音乐”或 Spotify 正在播放什么并进行控制，以及在你通过手机提出要求时让此 Mac 睡眠、重新启动或关机。还会读取最前面浏览器标签页的地址和标题，以选择服务的标志；发送到手机的只有服务名称。</item>
     <item>桌面、文稿和下载，用于查找你要求发送到手机的截图或录屏。</item>
-    <item>手机请求配对及有新版本时的提醒；“登录时启动”是普通的登录项。登录令牌保存在 Keychain 中。</item>
+    <item>手机请求配对及有新版本时的提醒；“登录时启动”是普通的登录项。</item>
     <item>输入监控和屏幕录制。截取使用 macOS 自带的快捷键。</item>
   </string-array>
   <string-array name="uses_linux_keys">
@@ -133,15 +129,13 @@
   <string-array name="uses_linux_values">
     <item>/dev/uinput，为键盘前的用户打开，通过 udev 规则和安装程序一次性以管理员身份添加的模块设置。</item>
     <item>BlueZ，位于系统总线上，用于监听你配对的手机。</item>
-    <item>会话总线上：通知、媒体播放器（MPRIS）、电源（UPower）、睡眠与锁定（systemd-logind）、“网络”页面所用的 NetworkManager、桌面的深色模式设置、显示刷新率、托盘，以及用于登录令牌的 Secret Service。</item>
+    <item>会话总线上：通知、媒体播放器（MPRIS）、电源（UPower）、睡眠与锁定（systemd-logind）、“网络”页面所用的 NetworkManager、桌面的深色模式设置、显示刷新率，以及托盘。</item>
     <item>开启时，在你自己的配置文件夹中添加一个自动启动项。</item>
   </string-array>
   <string-array name="uses_ai_keys">
     <item>AI 工具</item>
-    <item>登录令牌</item>
   </string-array>
   <string-array name="uses_ai_values">
     <item>仅在开启开发者模式时。Edgepad 读取 Claude Code、Codex、Gemini CLI 和 OpenCode 的本地会话与用量文件；连接其中任一工具，会向该工具自己的设置中添加一个小型钩子或插件。</item>
-    <item>Git 令牌加密保存在电脑上自身的凭据存储中，从不发送到手机。</item>
   </string-array>
 </resources>

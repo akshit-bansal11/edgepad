@@ -9,7 +9,7 @@
   <string name="uses_flow_out">이 휴대전화에서 노트북으로</string>
   <string name="uses_flow_in">노트북에서 이 휴대전화로</string>
   <string name="uses_flow_local">이 휴대전화에만 남아요</string>
-  <string name="uses_laptop_ai">AI 도구와 Git, 어떤 노트북에서든</string>
+  <string name="uses_laptop_ai">AI 도구, 어떤 노트북에서든</string>
 
   <string name="uses_perm_bluetooth_title">근처 기기 (블루투스)</string>
   <string name="uses_perm_bluetooth_body">Android 블루투스 설정에서 이미 페어링한 노트북에 Edgepad가 연결하도록 허용해요. 다른 블루투스 기기를 검색하거나 읽지 않아요. 기기를 처음 열 때 Android가 물어요.</string>
@@ -50,7 +50,7 @@
     <item>터치, 키, 입력한 텍스트, 게임패드와 펜 스트로크, 그리고 볼륨이나 밝기 같은 버튼. 노트북이 연결된 동안에만.</item>
     <item>복사한 텍스트나 이미지. 클립보드 공유를 켜 둔 경우에만, 그리고 Android가 허용하는 대로 Edgepad가 화면에 있을 때만.</item>
     <item>내가 의도적으로 보내는 파일, 텍스트 또는 이미지, 또는 Edgepad로 공유한 것. 보내기를 누른 뒤에 전송돼요.</item>
-    <item>휴대전화가 보여 주고 있는 대시보드 페이지. 노트북이 페이지가 화면에 있을 때만 CPU, 날씨, AI 또는 Git 데이터를 읽도록요.</item>
+    <item>휴대전화가 보여 주고 있는 대시보드 페이지. 노트북이 페이지가 화면에 있을 때만 CPU 또는 AI 데이터를 읽도록요.</item>
     <item>내가 입력한 PIN, 그리고 AI 도구의 권한 요청에 대한 승인 또는 거부.</item>
     <item>알림, 개발자 모드, 캡처가 저장되는 위치, 펜 크기와 색상, 그리고 앞에 있는 앱을 보고할지 여부.</item>
   </string-array>
@@ -67,7 +67,7 @@
     <item>매크로 이름과 아이콘, 그리고 매크로로 추가할 수 있는 앱 목록. 그 뒤의 경로나 명령은 절대 아니에요.</item>
     <item>휴대전화에 저장을 선택한 경우에만 스크린샷이나 녹화, 그리고 노트북에서 보낸 파일.</item>
     <item>클립보드 공유가 켜져 있으면 복사한 텍스트나 이미지, 두 알림 스위치가 모두 켜져 있으면 노트북의 알림(앱, 제목, 짧은 텍스트). 절대 기록하지 않아요.</item>
-    <item>대시보드 페이지가 열려 있는 동안: 컴퓨터 부하와 디스크 사용량, 날씨, AI 세션 이름과 상태, AI 사용량과 한도, 그리고 Git 풀 리퀘스트와 이슈의 제목.</item>
+    <item>대시보드 페이지가 열려 있는 동안: 컴퓨터 부하와 디스크 사용량, AI 세션 이름과 상태, 그리고 AI 사용량과 한도.</item>
     <item>노트북의 연결 유형, 대역, 링크 속도, 신호, 로컬 주소와 게이트웨이, 그리고 속도 테스트 결과. Wi-Fi 이름은 절대 아니에요.</item>
   </string-array>
   <string name="uses_local_key">이 휴대전화의 수치</string>
@@ -76,16 +76,12 @@
   <string-array name="uses_net_keys">
     <item>업데이트 확인</item>
     <item>속도 테스트</item>
-    <item>날씨</item>
-    <item>Git과 로그인</item>
     <item>내가 연 링크</item>
     <item>그 밖에는 없음</item>
   </string-array>
   <string-array name="uses_net_values">
     <item>github.com. 이 휴대전화와 노트북 앱에서: 최신 버전을 요청하는 요청 한 번이며, 내 기기에 대한 정보는 보내지 않아요. 내려받기로 선택한 업데이트도 github.com에서 와요.</item>
     <item>speed.cloudflare.com. 노트북에서, ‘속도 테스트’를 눌렀을 때만. 테스트 데이터를 주고받으며 나에 대한 정보는 보내지 않아요.</item>
-    <item>api.open-meteo.com과 geocoding-api.open-meteo.com. 노트북에서, 날씨 위젯을 켰을 때만. 선택한 위치는 좌표를 찾기 위해 보내고, 그다음 예보를 요청해요.</item>
-    <item>노트북에서 로그인한 후에만, 그리고 읽기만: github.com과 api.github.com, gitlab.com 또는 내가 입력한 GitLab 서버, codeberg.org 또는 내가 입력한 Gitea나 Forgejo 서버, api.bitbucket.org, gitee.com. Edgepad는 절대 쓰지 않아요. 내장된 게이트가 읽기가 아닌 모든 요청을 막아요. GitHub 로그인은 읽기 전용 GitHub 앱인 Edgepad Dashboard를 사용해요. 이 앱은 설치한 저장소만 볼 수 있어요.</item>
     <item>문서용 getedgepad.com, Edgepad Discord 초대용 discord.gg, 그리고 github.com의 ViGEmBus 다운로드 페이지. 링크를 눌렀을 때만 브라우저가 열어 줘요.</item>
     <item>휴대전화, Windows, Mac, Linux 앱에서 웹 주소를 검색한 결과 다른 호스트는 없었어요. 계정, 분석, 충돌 보고, 광고가 없어요.</item>
   </string-array>
@@ -121,7 +117,7 @@
     <item>Wi-Fi 연결을 켰을 때, 휴대전화가 Wi-Fi에서 이 Mac을 찾을 수 있도록 해요.</item>
     <item>Music이나 Spotify에 지금 재생 중인 것을 묻고 조작하기 위해서이며, 휴대폰에서 요청했을 때 이 Mac을 절전, 다시 시작 또는 종료하는 데도 사용해요. 서비스 로고를 고르기 위해 맨 앞 브라우저 탭의 주소와 제목도 읽어요. 휴대전화로는 서비스 이름만 보내요.</item>
     <item>데스크탑, 문서, 다운로드. 휴대전화에서 받도록 요청한 스크린샷이나 녹화를 찾기 위해서예요.</item>
-    <item>휴대전화의 페어링 요청과 새 버전에 대한 알림. 로그인 시 시작은 일반 로그인 항목이에요. 로그인 토큰은 Keychain에 저장돼요.</item>
+    <item>휴대전화의 페어링 요청과 새 버전에 대한 알림. 로그인 시 시작은 일반 로그인 항목이에요.</item>
     <item>입력 모니터링과 화면 기록. 캡처는 macOS의 기본 단축키를 사용해요.</item>
   </string-array>
   <string-array name="uses_linux_keys">
@@ -133,15 +129,13 @@
   <string-array name="uses_linux_values">
     <item>/dev/uinput. 설치 프로그램이 관리자 권한으로 한 번 추가하는 udev 규칙과 모듈 설정을 통해, 키보드 앞의 사용자를 위해 열려요.</item>
     <item>BlueZ. 시스템 버스에서, 내가 페어링한 휴대전화의 연결을 기다려요.</item>
-    <item>세션 버스에서: 알림, 미디어 플레이어(MPRIS), 전원(UPower), 절전과 잠금(systemd-logind), 네트워크 페이지용 NetworkManager, 데스크톱의 다크 모드 설정, 디스플레이 주사율, 트레이, 그리고 로그인 토큰용 Secret Service.</item>
+    <item>세션 버스에서: 알림, 미디어 플레이어(MPRIS), 전원(UPower), 절전과 잠금(systemd-logind), 네트워크 페이지용 NetworkManager, 데스크톱의 다크 모드 설정, 디스플레이 주사율, 그리고 트레이.</item>
     <item>내가 켰을 때, 내 설정 폴더에 있는 자동 시작 항목.</item>
   </string-array>
   <string-array name="uses_ai_keys">
     <item>AI 도구</item>
-    <item>로그인 토큰</item>
   </string-array>
   <string-array name="uses_ai_values">
     <item>개발자 모드를 켰을 때만. Edgepad는 Claude Code, Codex, Gemini CLI, OpenCode의 로컬 세션과 사용 파일을 읽어요. 하나를 연결하면 그 도구의 설정에 작은 훅이나 플러그인이 추가돼요.</item>
-    <item>Git 토큰은 노트북의 자체 자격 증명 저장소에 암호화되어 보관되며, 휴대전화로 절대 보내지 않아요.</item>
   </string-array>
 </resources>
