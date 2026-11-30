@@ -27,7 +27,12 @@ internal sealed class LinuxDashboard : IDisposable
 
     // Gemini CLI and OpenCode have no plugin CLI: Edgepad writes its own entry into their config instead.
     private readonly HookConfigInstaller hookConfig;
+    private static readonly TimeSpan CleanupWait = TimeSpan.FromSeconds(5);
+
     private readonly Lazy<LinuxSecretStore> secrets = new(() => new LinuxSecretStore());
+
+    // The first start's removal of the removed features' saved data (see the constructor); Dispose waits for it.
+    private readonly Task cleanup;
     private readonly Lazy<UsageStore> usage;
 
     // What EnsureCurrent last said about each agent (re-stamped, Node gone), until the next Connect or Disconnect. Under gate.
@@ -59,7 +64,7 @@ internal sealed class LinuxDashboard : IDisposable
         installer = new PluginInstaller(bundle, Settings, PluginInstaller.DefaultRoot(), version);
         hookConfig = new HookConfigInstaller(bundle, Settings, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), version, Environment.ProcessPath ?? string.Empty);
         // Once, at the first start: the saved tokens and settings of the removed features go (the secret store may reach for the keyring, so off the constructor's thread).
-        _ = Task.Run(() => LegacyCleanup.Run(secrets.Value, Settings));
+        cleanup = Task.Run(() => LegacyCleanup.Run(secrets.Value, Settings));
         usage = new(() => new UsageStore(Path.Combine(folder, UsageStore.FileName), DateTimeOffset.UtcNow));
     }
 
@@ -282,6 +287,16 @@ internal sealed class LinuxDashboard : IDisposable
             codex = null;
             claude = null;
             agents = null;
+        }
+
+        // The first-start cleanup writes integrations.txt and reaches for the keyring: it ends before the folder or the store goes.
+        try
+        {
+            _ = cleanup.Wait(CleanupWait);
+        }
+        catch (AggregateException e)
+        {
+            Log.Write($"The first-start cleanup failed: {e.InnerException?.Message}");
         }
 
         if (secrets.IsValueCreated)
