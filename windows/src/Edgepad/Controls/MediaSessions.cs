@@ -42,6 +42,9 @@ internal sealed class MediaSessions : IDisposable
     // session subscribed that was no longer the current one, or the current one unsubscribed.
     private readonly Lock swap = new();
 
+    /// <summary>The last card was VLC read from its window title, not a system session.</summary>
+    private volatile bool vlcShown;
+
     // Read only inside SnapshotAsync, which runs one at a time under publishing.
     private readonly BrowserTitle.Cache browserService = new();
     private GlobalSystemMediaTransportControlsSessionManager? manager;
@@ -89,7 +92,7 @@ internal sealed class MediaSessions : IDisposable
     public bool Seek(int percent)
     {
         var current = session;
-        if (current is null)
+        if (current is null || vlcShown)
         {
             return false;
         }
@@ -202,7 +205,7 @@ internal sealed class MediaSessions : IDisposable
         var current = session;
         if (current is null)
         {
-            return Vlc();
+            return Shown(Vlc());
         }
 
         var properties = await current.TryGetMediaPropertiesAsync();
@@ -210,10 +213,17 @@ internal sealed class MediaSessions : IDisposable
         var timeline = current.GetTimelineProperties();
         if (properties is null || playback is null || timeline is null)
         {
-            return Vlc();
+            return Shown(Vlc());
         }
 
         var playing = playback.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+
+        // A paused or idle system session (Spotify left open) must not hide VLC 3, which never reports to Windows: the
+        // media keys go to the player that is playing, so the card follows it too.
+        if (!playing && Vlc() is { Playing: true } vlc)
+        {
+            return Shown(vlc);
+        }
 
         var position = timeline.Position;
         if (playing)
@@ -235,7 +245,15 @@ internal sealed class MediaSessions : IDisposable
         var app = BrowserTitle.IsBrowser(executable)
             ? browserService.Service(executable, aumid, nowPlaying, title) ?? AppName(aumid)
             : MediaServices.FromApp(aumid) ?? AppName(aumid);
+        vlcShown = false;
         return new MediaState(cleaned, app, playing, percent, seconds, (int)span.TotalSeconds, nowPlaying, aumid, properties.Thumbnail);
+    }
+
+    /// <summary>Notes whether the card now shows VLC, whose window title is all there is: it has no timeline to seek.</summary>
+    private MediaState Shown(MediaState state)
+    {
+        vlcShown = state.Playing;
+        return state;
     }
 
     /// <summary>
