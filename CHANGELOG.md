@@ -21,6 +21,7 @@ No wire-protocol change: the protocol stays at version 6, and a 5.2.5 half works
 - **Laptop (Windows): the now-playing card follows VLC when it plays and another player (Spotify) is open but paused.**
 - **Laptop (Windows): the media card shows the player's own icon** instead of a stale browser picture. VLC's icon was filed under another name than the card looks it up by.
 - **Phone: no progress line on a card without a timeline** (VLC, a stream); it had a thumb that did nothing.
+- **Phone: the media card shows the icon of the app playing, whatever name the laptop filed it under**, and drops it when another app takes over. Arc, Zen, Chromium, LibreWolf, Waterfox, Thorium and Yandex count as browsers (a browser shows the media artwork or the site's logo, never its own icon).
 - **Phone: the battery row and the button row stay below a camera notch** upright, on phones whose window does not report it.
 - **Phone: the Discord icon shows on the opening screen** on Android 13 and older.
 - **Phone: sideways, "Tap anywhere to continue" no longer sits on the Discord button** on the opening screen.
