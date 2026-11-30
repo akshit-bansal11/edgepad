@@ -1,5 +1,4 @@
 using System.Globalization;
-using Edgepad.Dashboard;
 
 namespace Edgepad.Ui;
 
@@ -31,30 +30,14 @@ internal sealed record RowView(string Status, bool Dot, bool Calm, string? Go, b
 /// <summary>The For developers window's row rules, with no control in them so they can be tested.</summary>
 internal static class DevRows
 {
-    /// <summary>The setup steps a provider's "How to connect" opens; empty for a provider with none (GitLab until its sign-in ships).</summary>
+    /// <summary>The setup steps a provider's "How to connect" opens; empty for a provider with none.</summary>
     internal static string StepsFor(string id) => id switch
     {
         "claude" => LinuxStrings.Integrations_ClaudeSteps,
         "codex" => LinuxStrings.Integrations_CodexSteps,
         "gemini" => LinuxStrings.Dev_GeminiSteps,
         "opencode" => LinuxStrings.Dev_OpenCodeSteps,
-        "github" => LinuxStrings.Integrations_GitHubSteps,
-        "gitea" => LinuxStrings.Dev_GiteaSteps,
-        "bitbucket" => LinuxStrings.Dev_BitbucketSteps,
-        "gitee" => LinuxStrings.Dev_GiteeSteps,
         _ => string.Empty,
-    };
-
-    /// <summary>The sentence for a failed token save; null for <see cref="GitSaveStatus.Saved"/>.</summary>
-    internal static string? SaveMessage(GitSaveStatus status) => status switch
-    {
-        GitSaveStatus.Saved => null,
-        GitSaveStatus.BadToken or GitSaveStatus.BadUrl or GitSaveStatus.BadUser => LinuxStrings.Dev_SaveInvalid,
-        GitSaveStatus.Unauthorized => LinuxStrings.Dev_SaveUnauthorized,
-        GitSaveStatus.Forbidden => LinuxStrings.Dev_SaveForbidden,
-        GitSaveStatus.NotFound => LinuxStrings.Dev_SaveNotFound,
-        GitSaveStatus.Network => LinuxStrings.Dev_SaveNetwork,
-        _ => LinuxStrings.Dev_SaveFailed,
     };
 
     /// <summary>"14:05" today, "8 Nov" before, "never" when nothing was heard.</summary>
@@ -95,43 +78,4 @@ internal static class DevRows
             UndoEnabled: ready,
             CanHowTo: ready && !connected);
     }
-
-    internal static RowView GitHub(string name, bool configured, bool signedIn, bool signingIn, bool codeShown, string login, bool reSignIn = false) => new(
-        !configured ? LinuxStrings.Integrations_NoClientId
-            : signedIn ? Say.Format(LinuxStrings.Integrations_SignedIn, login.Length > 0 ? login : name)
-            : signingIn && !codeShown ? LinuxStrings.Integrations_Working
-            : reSignIn ? LinuxStrings.Integrations_ReSignIn
-            : LinuxStrings.Integrations_NotConnected,
-        Dot: signedIn,
-        Calm: !signedIn,
-        Go: signedIn || signingIn ? null : LinuxStrings.Dev_SignIn,
-        GoEnabled: configured,
-        Undo: signedIn ? LinuxStrings.Integrations_SignOut : signingIn ? LinuxStrings.Common_Cancel : null,
-        UndoEnabled: true,
-        CanHowTo: configured && !signedIn && !signingIn);
-
-    /// <summary>GitLab: signed in (gitlab.com by device flow, or a self-hosted server by a pasted token), signing in, or not connected.</summary>
-    internal static RowView GitLab(string name, bool signedIn, bool signingIn, bool codeShown, string login, bool saving, bool expired = false) => new(
-        signedIn ? Say.Format(LinuxStrings.Integrations_SignedIn, login.Length > 0 ? login : name)
-            : signingIn && !codeShown ? LinuxStrings.Integrations_Working
-            : expired && !signingIn ? LinuxStrings.Dev_GitLabExpired
-            : LinuxStrings.Integrations_NotConnected,
-        Dot: signedIn,
-        Calm: !signedIn && !(expired && !signingIn),
-        Go: signedIn || signingIn ? null : LinuxStrings.Dev_SignIn,
-        GoEnabled: !saving,
-        Undo: signedIn ? LinuxStrings.Integrations_SignOut : signingIn ? LinuxStrings.Common_Cancel : null,
-        UndoEnabled: true,
-        CanHowTo: false);
-
-    /// <summary>A token host (Gitea, Bitbucket, Gitee).</summary>
-    internal static RowView Token(string name, bool signedIn, string login, bool saving) => new(
-        signedIn ? Say.Format(LinuxStrings.Integrations_SignedIn, login.Length > 0 ? login : name) : LinuxStrings.Integrations_NotConnected,
-        Dot: signedIn,
-        Calm: !signedIn,
-        Go: signedIn ? null : LinuxStrings.Dev_Add,
-        GoEnabled: !saving,
-        Undo: signedIn ? LinuxStrings.Integrations_SignOut : null,
-        UndoEnabled: true,
-        CanHowTo: !signedIn);
 }

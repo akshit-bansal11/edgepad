@@ -443,8 +443,8 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Menu_Group_Settings" xml:space="preserve">
     <value>Paramètres</value>
   </data>
-  <data name="Menu_StatsWeather" xml:space="preserve">
-    <value>Statistiques et météo…</value>
+  <data name="Menu_Stats" xml:space="preserve">
+    <value>Statistiques…</value>
   </data>
   <data name="Menu_ForDevelopers" xml:space="preserve">
     <value>Pour les développeurs…</value>
@@ -457,15 +457,6 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   </data>
   <data name="Integrations_Stats" xml:space="preserve">
     <value>Afficher les statistiques système sur le téléphone</value>
-  </data>
-  <data name="Integrations_Weather" xml:space="preserve">
-    <value>Afficher la météo sur le téléphone</value>
-  </data>
-  <data name="Integrations_City" xml:space="preserve">
-    <value>Ville</value>
-  </data>
-  <data name="Integrations_WeatherNote" xml:space="preserve">
-    <value>N’envoie que le nom de la ville à open-meteo.com.</value>
   </data>
   <data name="Integrations_Connect" xml:space="preserve">
     <value>Connecter</value>
@@ -503,38 +494,8 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Integrations_ForDevelopers" xml:space="preserve">
     <value>Pour les développeurs</value>
   </data>
-  <data name="Integrations_SignOut" xml:space="preserve">
-    <value>Se déconnecter</value>
-  </data>
-  <data name="Integrations_Code" xml:space="preserve">
-    <value>Votre code : {0}</value>
-  </data>
-  <data name="Integrations_OpenPage" xml:space="preserve">
-    <value>Ouvrir github.com/login/device</value>
-  </data>
-  <data name="Integrations_Waiting" xml:space="preserve">
-    <value>En attente de votre accord dans le navigateur…</value>
-  </data>
-  <data name="Integrations_ChooseRepos" xml:space="preserve">
-    <value>Choisir les dépôts sur GitHub</value>
-  </data>
-  <data name="Integrations_ReSignIn" xml:space="preserve">
-    <value>Reconnectez-vous. Edgepad utilise désormais un accès GitHub en lecture seule. Révoquez l’ancien Edgepad sur https://github.com/settings/applications.</value>
-  </data>
-  <data name="Integrations_SignedIn" xml:space="preserve">
-    <value>Connecté en tant que {0}</value>
-  </data>
-  <data name="Integrations_NoClientId" xml:space="preserve">
-    <value>La connexion n’est pas configurée dans cette version.</value>
-  </data>
   <data name="Integrations_Never" xml:space="preserve">
     <value>jamais</value>
-  </data>
-  <data name="Integrations_SignInFailed" xml:space="preserve">
-    <value>La connexion n’a pas abouti. Réessayez.</value>
-  </data>
-  <data name="Integrations_NotEncrypted" xml:space="preserve">
-    <value>Aucun trousseau n’était disponible : votre connexion GitHub est donc gardée dans un fichier privé qui n’est pas chiffré.</value>
   </data>
   <data name="Integrations_ClaudeSteps" xml:space="preserve">
     <value>1. Installez Claude Code sur cet ordinateur si ce n’est pas déjà fait : claude.com/claude-code
@@ -551,76 +512,14 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Integrations_Working" xml:space="preserve">
     <value>En cours…</value>
   </data>
-  <data name="Integrations_GitHubSteps" xml:space="preserve">
-    <value>1. Cliquez sur Se connecter. Une page github.com s’ouvre.
-2. Saisissez le code affiché ici et cliquez sur Authorize.
-3. Sur votre téléphone, ouvrez Controls > GitHub.</value>
-  </data>
   <data name="Dev_Subtitle" xml:space="preserve">
-    <value>Connectez vos outils d’IA et vos hébergeurs Git pour les voir sur votre téléphone.</value>
+    <value>Connectez vos outils d’IA pour les voir sur votre téléphone.</value>
   </data>
   <data name="Dev_SectionAi" xml:space="preserve">
     <value>Outils d’IA</value>
   </data>
-  <data name="Dev_SectionGit" xml:space="preserve">
-    <value>Hébergeurs Git</value>
-  </data>
   <data name="Dev_HowTo" xml:space="preserve">
     <value>Comment connecter</value>
-  </data>
-  <data name="Dev_SignIn" xml:space="preserve">
-    <value>Se connecter</value>
-  </data>
-  <data name="Dev_Add" xml:space="preserve">
-    <value>Ajouter…</value>
-  </data>
-  <data name="Dev_ComingSoon" xml:space="preserve">
-    <value>Bientôt disponible</value>
-  </data>
-  <data name="Dev_FieldUrl" xml:space="preserve">
-    <value>Adresse du serveur</value>
-  </data>
-  <data name="Dev_GitLabServer" xml:space="preserve">
-    <value>Ajouter un serveur auto-hébergé…</value>
-  </data>
-  <data name="Dev_GitLabOpenPage" xml:space="preserve">
-    <value>Ouvrir gitlab.com/oauth/device</value>
-  </data>
-  <data name="Dev_GitLabTokenHint" xml:space="preserve">
-    <value>Sur votre serveur, créez un jeton d’accès personnel avec le seul périmètre read_api, puis collez-le ci-dessous.</value>
-  </data>
-  <data name="Dev_GitLabExpired" xml:space="preserve">
-    <value>La connexion à GitLab a expiré — reconnectez-vous</value>
-  </data>
-  <data name="Dev_GitLabUseToken" xml:space="preserve">
-    <value>Utiliser plutôt un jeton</value>
-  </data>
-  <data name="Dev_GitLabComTokenHint" xml:space="preserve">
-    <value>Sur gitlab.com, créez un jeton d’accès personnel avec le seul périmètre read_api, puis collez-le ci-dessous. Contrairement à la connexion, il n’expire pas au bout de 2 heures.</value>
-  </data>
-  <data name="Dev_FieldUser" xml:space="preserve">
-    <value>Nom d’utilisateur ou e-mail</value>
-  </data>
-  <data name="Dev_FieldToken" xml:space="preserve">
-    <value>Jeton d’accès</value>
-  </data>
-  <data name="Dev_SaveInvalid" xml:space="preserve">
-    <value>Vérifiez l’adresse du serveur, le nom et le jeton, puis réessayez.</value>
-  </data>
-  <data name="Dev_SaveUnauthorized" xml:space="preserve">
-    <value>Le serveur n’a pas accepté ce jeton.</value>
-  </data>
-  <data name="Dev_SaveForbidden" xml:space="preserve">
-    <value>Ce jeton n’a pas le droit de lecture. Créez-en un avec un accès en lecture.</value>
-  </data>
-  <data name="Dev_SaveNotFound" xml:space="preserve">
-    <value>Aucun serveur à cette adresse.</value>
-  </data>
-  <data name="Dev_SaveNetwork" xml:space="preserve">
-    <value>Impossible de joindre le serveur. Vérifiez votre connexion.</value>
-  </data>
-  <data name="Dev_SaveFailed" xml:space="preserve">
-    <value>Impossible d’enregistrer le jeton. Réessayez.</value>
   </data>
   <data name="Dev_GeminiSteps" xml:space="preserve">
     <value>1. Installez Gemini CLI sur cet ordinateur si ce n’est pas fait.
@@ -631,18 +530,6 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
     <value>1. Installez OpenCode sur cet ordinateur si ce n’est pas fait.
 2. Cliquez sur Connecter. Edgepad ajoute son plugin au dossier des plugins d’OpenCode.
 3. Redémarrez les sessions OpenCode ouvertes.</value>
-  </data>
-  <data name="Dev_GiteaSteps" xml:space="preserve">
-    <value>1. Sur votre serveur, ouvrez Paramètres &gt; Applications et créez un jeton d’accès en lecture.
-2. Cliquez sur Ajouter, vérifiez l’adresse du serveur (Codeberg par défaut) et collez le jeton.</value>
-  </data>
-  <data name="Dev_BitbucketSteps" xml:space="preserve">
-    <value>1. Dans votre compte Atlassian, créez un jeton d’API avec accès en lecture à Bitbucket.
-2. Cliquez sur Ajouter, saisissez votre e-mail Bitbucket et collez le jeton.</value>
-  </data>
-  <data name="Dev_GiteeSteps" xml:space="preserve">
-    <value>1. Sur gitee.com, ouvrez Paramètres &gt; Jetons d’accès personnels et créez un jeton en lecture.
-2. Cliquez sur Ajouter et collez le jeton.</value>
   </data>
   <data name="Dev_NeedDeveloper" xml:space="preserve">
     <value>Activez le mode développeur pour les utiliser.</value>
