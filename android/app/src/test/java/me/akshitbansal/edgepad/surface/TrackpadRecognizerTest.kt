@@ -89,30 +89,18 @@ class TrackpadRecognizerTest {
     }
 
     @Test
-    fun selectingPressesOnTheFirstMoveAfterTheHoldAndEndsOnLift() {
+    fun selectingPressesOnTheFirstMoveAndEndsOnLift() {
         var ended = false
         pad.selecting = true
         pad.onSelected = { ended = true }
         touch(Action.DOWN, 0, 100f to 100f)
-        pad.tick(TrackpadRecognizer.HOLD_MS)
-        assertTrue("the hold alone presses nothing", out.isEmpty())
-        touch(Action.MOVE, TrackpadRecognizer.HOLD_MS + 20, 150f to 100f)
+        touch(Action.MOVE, 20, 150f to 100f)
         assertEquals("pressed where the touch began, then moved", Frame.PointerButton(0, true), out.first())
         assertTrue(out[1] is Frame.Move)
-        touch(Action.UP, TrackpadRecognizer.HOLD_MS + 100)
+        touch(Action.UP, 100)
         assertEquals(Frame.PointerButton(0, false), out.last())
         assertTrue(ended)
         assertFalse(pad.selecting)
-    }
-
-    @Test
-    fun aMoveBeforeTheHoldDoesNotStartASelection() {
-        pad.selecting = true
-        touch(Action.DOWN, 0, 100f to 100f)
-        touch(Action.MOVE, 20, 150f to 100f)
-        touch(Action.UP, 100)
-        assertTrue("a stray swipe sends nothing, as a drag never starts without the hold", out.isEmpty())
-        assertTrue(pad.selecting)
     }
 
     @Test
@@ -120,9 +108,8 @@ class TrackpadRecognizerTest {
         pad.selecting = true
         pad.selectGain = 10f
         touch(Action.DOWN, 0, 100f to 100f)
-        pad.tick(TrackpadRecognizer.HOLD_MS)
-        touch(Action.MOVE, TrackpadRecognizer.HOLD_MS + 20, 120f to 100f)
-        touch(Action.MOVE, TrackpadRecognizer.HOLD_MS + 30, 130f to 100f)
+        touch(Action.MOVE, 20, 120f to 100f)
+        touch(Action.MOVE, 30, 130f to 100f)
         assertEquals("10 px of finger at gain 10", 100, (out.last() as Frame.Move).dx)
     }
 
