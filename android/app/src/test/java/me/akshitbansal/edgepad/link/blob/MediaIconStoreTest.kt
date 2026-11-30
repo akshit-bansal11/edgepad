@@ -27,6 +27,25 @@ class MediaIconStoreTest {
     }
 
     @Test
+    fun theLastAppIconServesWhateverNameTheLaptopFiledItUnderUntilTheAppChanges() {
+        store.put("VLC", png)
+        assertNotNull(store.forApp("VLC media player"))
+        assertNotNull(store.forApp("VLC"))
+        store.appChanged()
+        assertNull(store.forApp("VLC media player"))
+        assertNotNull(store.forApp("VLC"))
+    }
+
+    @Test
+    fun aChangeOfAppDropsTheArtworkAndLeavesTheOtherNamedIconsAlone() {
+        store.put("Spotify", png)
+        store.put(MediaIconStore.ARTWORK, png)
+        store.appChanged()
+        assertNull(store.get(MediaIconStore.ARTWORK))
+        assertNotNull(store.get("Spotify"))
+    }
+
+    @Test
     fun nonPngAndUndecodableAreDroppedAndCounted() {
         store.put("a", byteArrayOf(1, 2, 3, 4, 5, 6))
         store.put("b", byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0))

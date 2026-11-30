@@ -66,6 +66,9 @@ class LaptopState(
     var app = ""
         private set
 
+    // The last player that was named: what the icons held belong to, kept across the empty text of a pause.
+    private var player = ""
+
     /** Seconds into the track, or -1 when the player reports no timeline. */
     var position = -1
         private set
@@ -128,6 +131,7 @@ class LaptopState(
         power = null
         nowPlayingFull = ""
         mediaIcons.clear()
+        player = ""
         foreground = null
         foregroundKind = null
         openApps = null
@@ -336,7 +340,7 @@ class LaptopState(
                 if (frame.kind == TextKind.INPUT_STATE.id) return inputState(frame.text)
                 when (TextKind.of(frame.kind)) {
                     TextKind.NOW_PLAYING -> heardTitle(frame.text)
-                    TextKind.APP -> app = frame.text
+                    TextKind.APP -> heardApp(frame.text)
                     TextKind.TIMELINE -> timeline(frame.text)
                     TextKind.REFRESH_RATES -> refreshRates = rates(frame.text)
                     TextKind.MACROS -> heardMacros(frame.text)
@@ -432,6 +436,16 @@ class LaptopState(
     private fun heardTitle(text: String) {
         nowPlaying = text
         nowPlayingFull = ""
+    }
+
+    /** A new player is on the card: the old one's icon and artwork go, and the laptop sends the new ones. */
+    private fun heardApp(text: String) {
+        // Empty means nothing is playing, and the same player coming back is not sent its icon again.
+        if (text.isNotEmpty()) {
+            if (text != player) mediaIcons.appChanged()
+            player = text
+        }
+        app = text
     }
 
     private fun unavailable(text: String): Map<String, UnavailableReason> =

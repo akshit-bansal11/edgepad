@@ -20,6 +20,10 @@ class MediaIconStore<T : Any>(
         }
     private var artwork: T? = null
 
+    // The last app icon to arrive, bound to the app playing now rather than to a name: a laptop files an icon under its
+    // own spelling of the player, which the phone must not have to guess ("VLC" against "VLC media player").
+    private var current: T? = null
+
     /** How many blobs were dropped for not being a PNG icon of a sane size. */
     @get:Synchronized
     var dropped = 0
@@ -38,6 +42,7 @@ class MediaIconStore<T : Any>(
                 artwork = picture
             } else {
                 icons[label] = picture
+                current = picture
             }
         }
     }
@@ -46,11 +51,23 @@ class MediaIconStore<T : Any>(
     @Synchronized
     fun get(label: String): T? = if (label == ARTWORK) artwork else icons[label]
 
+    /** The icon filed under [label], else the one that arrived for the app playing now, or null. */
+    @Synchronized
+    fun forApp(label: String): T? = icons[label] ?: current
+
+    /** The app playing changed: the last app icon and the artwork were the old one's. The laptop sends the new ones. */
+    @Synchronized
+    fun appChanged() {
+        current = null
+        artwork = null
+    }
+
     /** Forgets every icon: the laptop is gone. */
     @Synchronized
     fun clear() {
         icons.clear()
         artwork = null
+        current = null
     }
 
     companion object {
