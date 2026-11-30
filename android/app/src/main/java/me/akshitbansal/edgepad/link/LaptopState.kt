@@ -436,7 +436,8 @@ class LaptopState(
 
     /** A new player is on the card: the old one's icon and artwork go, and the laptop sends the new ones. */
     private fun heardApp(text: String) {
-        if (text != app) mediaIcons.appChanged()
+        // Empty means nothing is playing; the same player coming back is not sent its icon again.
+        if (text.isNotEmpty() && text != app) mediaIcons.appChanged()
         app = text
     }
 
