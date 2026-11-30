@@ -81,6 +81,8 @@ object SurfaceSettingsScreen {
                 add(ui.link(ui.string(R.string.gestures_title), pointer, rows.gestures))
                 hairline()
                 add(ui.link(ui.string(R.string.shapes_title), shapesSummary(ui, settings), rows.shapes))
+                hairline()
+                add(ui.toggle(ui.string(R.string.shapes_hold), settings.shapeHold) { settings.shapeHold = it })
             }
 
             section(ui.string(R.string.settings_display))

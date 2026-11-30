@@ -265,6 +265,7 @@
   <string name="color_pink">Rosa</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Forme</string>
+  <string name="shapes_hold">Disegna una forma tenendo un dito</string>
   <plurals name="shapes_summary">
     <item quantity="one">%1$d disegnata</item>
     <item quantity="many">%1$d disegnate</item>

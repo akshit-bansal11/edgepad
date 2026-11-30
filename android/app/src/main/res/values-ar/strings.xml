@@ -280,6 +280,7 @@
   <string name="color_pink">وردي</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">الأشكال</string>
+  <string name="shapes_hold">ارسم شكلًا بالضغط بإصبع واحد</string>
   <plurals name="shapes_summary">
     <item quantity="zero">%1$d أشكال مرسومة</item>
     <item quantity="one">شكل واحد مرسوم</item>

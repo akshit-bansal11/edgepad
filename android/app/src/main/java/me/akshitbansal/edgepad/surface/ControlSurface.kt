@@ -1255,6 +1255,7 @@ class ControlSurface(
                 requestUnbufferedDispatch(event)
                 // With the air mouse on, a resting finger is its clutch and must not also grip the button.
                 trackpad.holdGrips = air()?.works != true
+                trackpad.shapeHold = settings.shapeHold
                 down(event)
                 if (onTrackpad()) air()?.clutchDown()
             }

@@ -247,6 +247,7 @@
   <string name="color_purple">보라색</string>
   <string name="color_pink">분홍색</string>
   <string name="shapes_title">도형</string>
+  <string name="shapes_hold">한 손가락 길게 눌러 도형 그리기</string>
   <plurals name="shapes_summary">
     <item quantity="other">도형 %1$d개</item>
   </plurals>

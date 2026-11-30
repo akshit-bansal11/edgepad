@@ -270,6 +270,7 @@
   <string name="color_pink">Розовый</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Фигуры</string>
+  <string name="shapes_hold">Рисовать фигуру при удержании одним пальцем</string>
   <plurals name="shapes_summary">
     <item quantity="one">Нарисовано: %1$d</item>
     <item quantity="few">Нарисовано: %1$d</item>

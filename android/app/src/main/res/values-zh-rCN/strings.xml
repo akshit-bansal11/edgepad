@@ -255,6 +255,7 @@
   <string name="color_pink">粉色</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">图形</string>
+  <string name="shapes_hold">单指按住绘制形状</string>
   <plurals name="shapes_summary">
     <item quantity="other">已绘制 %1$d 个</item>
   </plurals>

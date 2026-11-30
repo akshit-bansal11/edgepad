@@ -257,6 +257,7 @@
   <string name="color_pink">Pembe</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Şekiller</string>
+  <string name="shapes_hold">Tek parmakla basılı tutarak şekil çiz</string>
   <plurals name="shapes_summary">
     <item quantity="one">%1$d çizildi</item>
     <item quantity="other">%1$d çizildi</item>

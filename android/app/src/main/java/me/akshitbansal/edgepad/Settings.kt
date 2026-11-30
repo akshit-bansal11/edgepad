@@ -159,6 +159,9 @@ class Settings(
     /** Content follows the fingers, as on Windows' own touchpads; off scrolls the other way. */
     var naturalScroll by flag("naturalScroll", true)
 
+    /** One finger held still draws a shape instead of dragging (the Shapes switch). */
+    var shapeHold by flag("shapeHold", false)
+
     /** Gesture hints on the trackpad. Off by default (owner, 2026-11-18); Settings turns them on. */
     var hints by flag("hints", false)
 

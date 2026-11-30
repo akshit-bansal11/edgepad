@@ -270,6 +270,7 @@
   <string name="color_pink">Różowy</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Kształty</string>
+  <string name="shapes_hold">Rysuj kształt, przytrzymując jeden palec</string>
   <plurals name="shapes_summary">
     <item quantity="one">Narysowano: %1$d</item>
     <item quantity="few">Narysowano: %1$d</item>

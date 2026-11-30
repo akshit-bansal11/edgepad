@@ -259,6 +259,7 @@
   <string name="color_pink">गुलाबी</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">आकृतियां</string>
+  <string name="shapes_hold">एक उंगली दबाकर आकृति बनाएं</string>
   <plurals name="shapes_summary">
     <item quantity="one">%1$d बनी</item>
     <item quantity="other">%1$d बनीं</item>
