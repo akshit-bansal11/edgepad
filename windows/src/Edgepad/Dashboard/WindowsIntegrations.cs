@@ -368,6 +368,7 @@ internal sealed partial class WindowsIntegrations : IDisposable
                 ClaudeSpendWatcher.DefaultRoot(),
                 Path.Combine(folder, ClaudeSpendWatcher.CacheName));
         }
+    }
 
     // Under gate. The pieces a host gets now; the broker only while an agent is on and its channel is open.
     private DashboardParts Parts()
