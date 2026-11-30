@@ -51,6 +51,15 @@
   <data name="Menu_CheckUpdates" xml:space="preserve">
     <value>Verificar atuali&amp;zações diariamente</value>
   </data>
+  <data name="Menu_CheckUpdatesNow" xml:space="preserve">
+    <value>Verificar atualizações agora</value>
+  </data>
+  <data name="Balloon_UpToDate" xml:space="preserve">
+    <value>O Edgepad {0} está atualizado.</value>
+  </data>
+  <data name="Balloon_UpdateCheckFailed" xml:space="preserve">
+    <value>Não foi possível verificar as atualizações. Verifique sua conexão e tente novamente.</value>
+  </data>
   <data name="Menu_Settings" xml:space="preserve">
     <value>&amp;Configurações</value>
   </data>

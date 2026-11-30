@@ -9,6 +9,8 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Phone: the battery row and the button row stay below a camera notch** upright, on phones whose window does not report it.
 - **Phone: the Discord icon shows on the opening screen** on Android 13 and older.
 - **Phone: sideways, "Tap anywhere to continue" no longer sits on the Discord button** on the opening screen.
+- **Laptop: a Check for updates now row** in the tray menu under Settings, beside the daily switch. It always answers: the update, "up to date", or that the check could not be made. It also offers an update you skipped or put off.
+- **Laptop: the tray menu header shows the Edgepad logo** where a generic phone shape stood.
 
 ## [5.2.4] - 2026-11-29
 

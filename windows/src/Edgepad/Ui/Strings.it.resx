@@ -51,6 +51,15 @@
   <data name="Menu_CheckUpdates" xml:space="preserve">
     <value>Controlla gli aggiornamenti ogni &amp;giorno</value>
   </data>
+  <data name="Menu_CheckUpdatesNow" xml:space="preserve">
+    <value>Controlla aggiornamenti ora</value>
+  </data>
+  <data name="Balloon_UpToDate" xml:space="preserve">
+    <value>Edgepad {0} è aggiornato.</value>
+  </data>
+  <data name="Balloon_UpdateCheckFailed" xml:space="preserve">
+    <value>Impossibile controllare gli aggiornamenti. Controlla la connessione e riprova.</value>
+  </data>
   <data name="Menu_Settings" xml:space="preserve">
     <value>Im&amp;postazioni</value>
   </data>

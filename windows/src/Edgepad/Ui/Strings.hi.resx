@@ -51,6 +51,15 @@
   <data name="Menu_CheckUpdates" xml:space="preserve">
     <value>रोज़ अपडेट जांचें (&amp;C)</value>
   </data>
+  <data name="Menu_CheckUpdatesNow" xml:space="preserve">
+    <value>अभी अपडेट जाँचें</value>
+  </data>
+  <data name="Balloon_UpToDate" xml:space="preserve">
+    <value>Edgepad {0} अप-टू-डेट है।</value>
+  </data>
+  <data name="Balloon_UpdateCheckFailed" xml:space="preserve">
+    <value>अपडेट की जाँच नहीं हो सकी। अपना कनेक्शन देखें और फिर कोशिश करें।</value>
+  </data>
   <data name="Menu_Settings" xml:space="preserve">
     <value>सेटिंग्स (&amp;N)</value>
   </data>

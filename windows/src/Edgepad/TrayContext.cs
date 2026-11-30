@@ -261,6 +261,7 @@ internal sealed class TrayContext : ApplicationContext
         // The rows set once and left alone live one level down, so the menu itself is the things used every day.
         settingsMenu.Items.Add(startWithWindows);
         settingsMenu.Items.Add(checkUpdates);
+        settingsMenu.Items.Add(Row(Strings.Menu_CheckUpdatesNow, Icons.Refresh, () => _ = CheckNowAsync()));
         settingsMenu.Items.Add(openLog);
         settingsMenu.Items.Add(documentationRow);
         settingsMenu.Items.Add(discordRow);
@@ -535,8 +536,48 @@ internal sealed class TrayContext : ApplicationContext
         }
     }
 
+    /// <summary>
+    /// The Check for updates now row: asks GitHub and always answers, with the update rows when there is one (even one put
+    /// off or skipped, which the owner asked for by clicking), a balloon saying this copy is current, or one saying the
+    /// question could not be asked.
+    /// </summary>
+    private async Task CheckNowAsync()
+    {
+        try
+        {
+            var latest = await UpdateCheck.LatestAsync();
+            ui.Post(_ => ShowCheckResult(latest), null);
+        }
+        catch (Exception e)
+        {
+            // Top-level boundary of a fire-and-forget task: an escaped exception here would be lost silently.
+            Log.Write($"The update check failed: {e}");
+        }
+    }
+
+    private void ShowCheckResult(Version? latest)
+    {
+        if (installing)
+        {
+            return;
+        }
+
+        if (latest is null)
+        {
+            Balloon(Strings.Balloon_UpdateCheckFailed, ToolTipIcon.Warning);
+        }
+        else if (!UpdateCheck.IsNewer(latest, Program.Version))
+        {
+            Balloon(Strings.Balloon_UpToDate.Fill(Program.Version.ToString()), ToolTipIcon.Info);
+        }
+        else
+        {
+            ShowUpdate(latest, manual: true);
+        }
+    }
+
     /// <summary>Shows the rows for <paramref name="version"/> and the tray dot, and says so once per version. UI thread.</summary>
-    private void ShowUpdate(Version version)
+    private void ShowUpdate(Version version, bool manual = false)
     {
         // The rows say how the download goes; the daily check must not overwrite that.
         if (installing)
@@ -545,7 +586,7 @@ internal sealed class TrayContext : ApplicationContext
         }
 
         var decision = UpdatePolicy.Decide(version, Program.Version, null, UpdateKey.IsSet);
-        if (decision == UpdateDecision.NotNewer || !updateChoice.ShouldShow(version, DateTimeOffset.UtcNow))
+        if (decision == UpdateDecision.NotNewer || (!manual && !updateChoice.ShouldShow(version, DateTimeOffset.UtcNow)))
         {
             HideUpdateRows();
             return;
@@ -569,7 +610,7 @@ internal sealed class TrayContext : ApplicationContext
             ApplyTrayIcon();
         }
 
-        if (!updateChoice.WasNotified(version))
+        if (manual || !updateChoice.WasNotified(version))
         {
             updateChoice.MarkNotified(version);
             Log.Write($"Edgepad {text} is available");
