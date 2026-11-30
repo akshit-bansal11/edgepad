@@ -4,10 +4,6 @@ import EdgepadCore
 /// What the For developers window needs from the rest of the app, filled by `MacDashboard`.
 struct DevelopersHooks {
     let settings: IntegrationSettings
-    let signIn: GitHubSignIn
-    let gitlabSignIn: GitLabSignIn
-    /// The signed-in GitHub login, for display only; nil when it cannot be read.
-    let login: () async -> String?
     /// An AI tool's state from the saved switch.
     let status: (String) -> PluginState
     /// UTC minutes of the last hook message from the tool, -1 for never.
@@ -18,35 +14,28 @@ struct DevelopersHooks {
     let ensureCurrent: () async -> [(agent: String, state: PluginState)]
     /// Developer mode on or off.
     let setDeveloper: (Bool) -> Void
-    /// An AI tool or GitHub was switched on or off (an `IntegrationSettings` key).
+    /// An AI tool was switched on or off (an `IntegrationSettings` key).
     let switched: (String, Bool) -> Void
-    /// A token host was saved or signed out.
-    let gitChanged: () -> Void
-    let hosts: DevTokenHosts
 }
 
-/// The For developers window: the Developer mode switch, then AI tools and git hosts, one row each, built from
-/// `DevProviders` (no screen keeps a tool list of its own). A row is a logo, a name, one status line and one button;
-/// "How to connect" opens that row's steps under it, GitHub's sign-in code opens in its own row, and the token hosts
-/// open a small form in their row. The twin of the Windows window. Non-modal; closing it stops a sign-in in progress
-/// and clears the token field. Main thread only.
+/// The For developers window: the Developer mode switch, then the AI tools, one row each, built from `DevProviders`
+/// (no screen keeps a tool list of its own). A row is a logo, a name, one status line and one button; "How to connect"
+/// opens that row's steps under it. The twin of the Windows window. Non-modal. Main thread only.
 final class DevelopersWindow: NSObject, NSWindowDelegate {
     private static let width: CGFloat = 480
     private static let pad: CGFloat = 24
-    private static let indent: CGFloat = 44
 
     private let hooks: DevelopersHooks
     private var window: NSWindow?
     private var rows: [DevRowControl] = []
     private let heading = NSTextField(labelWithString: tr("Integrations_ForDevelopers", "For developers"))
     private let subtitle = NSTextField(
-        wrappingLabelWithString: tr("Dev_Subtitle", "Connect your AI tools and git hosts to see them on your phone."))
+        wrappingLabelWithString: tr("Dev_Subtitle", "Connect your AI tools to see them on your phone."))
     private let hint = NSTextField(
         wrappingLabelWithString: tr("Dev_NeedDeveloper", "Turn on Developer mode to use these."))
     private let developerSwitch = NSButton(
         checkboxWithTitle: tr("Menu_DeveloperMode", "Developer mode"), target: nil, action: nil)
     private let aiHeading = NSTextField(labelWithString: "")
-    private let gitHeading = NSTextField(labelWithString: "")
     private let closeButton = NSButton(title: tr("Common_Close", "Close"), target: nil, action: nil)
     private var stack = NSStackView()
 
@@ -56,21 +45,6 @@ final class DevelopersWindow: NSObject, NSWindowDelegate {
     private var restart: Set<String> = []
     private var busy: Set<String> = []
     private var expanded: Set<String> = []
-    private var editing: String?
-    private var saving = false
-    private var saveNote: DevSaveNote?
-
-    // GitHub sign-in: the code while one is shown, and a count that tells a stale flow's continuation it was replaced.
-    private var userCode = ""
-    private var signingIn = false
-    private var signInRun = 0
-    private var gitHubProblem: String?
-
-    // GitLab sign-in, the same way.
-    private var gitlabCode = ""
-    private var gitlabIn = false
-    private var gitlabRun = 0
-    private var gitlabProblem: String?
 
     init(hooks: DevelopersHooks) {
         self.hooks = hooks
@@ -108,27 +82,13 @@ final class DevelopersWindow: NSObject, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
-        if signingIn {
-            hooks.signIn.cancel()
-        }
-        signInRun += 1
-        signingIn = false
-        if gitlabIn {
-            hooks.gitlabSignIn.cancel()
-        }
-        gitlabRun += 1
-        gitlabIn = false
-        for row in rows {
-            row.clearToken()
-        }
         window = nil
     }
 
     // ---- building
 
     private func makeWindow() -> NSWindow {
-        let providers = DevProviders.of(.ai) + DevProviders.of(.git)
-        rows = providers.map { DevRowControl(provider: $0, owner: self) }
+        rows = DevProviders.of(.ai).map { DevRowControl(provider: $0, owner: self) }
         heading.font = .boldSystemFont(ofSize: 18)
         developerSwitch.target = self
         developerSwitch.action = #selector(developerChanged)
@@ -138,15 +98,12 @@ final class DevelopersWindow: NSObject, NSWindowDelegate {
         for label in [subtitle, hint] {
             label.preferredMaxLayoutWidth = Self.width - Self.pad * 2
         }
-        for label in [aiHeading, gitHeading] {
-            label.font = .boldSystemFont(ofSize: NSFont.smallSystemFontSize)
-            label.textColor = .secondaryLabelColor
-        }
+        aiHeading.font = .boldSystemFont(ofSize: NSFont.smallSystemFontSize)
+        aiHeading.textColor = .secondaryLabelColor
         aiHeading.stringValue = tr("Dev_SectionAi", "AI tools").uppercased()
-        gitHeading.stringValue = tr("Dev_SectionGit", "Git hosts").uppercased()
         closeButton.target = self
         closeButton.action = #selector(closePressed)
-        // Escape closes the form first and the window second.
+        // Escape closes the window.
         closeButton.keyEquivalent = "\u{1b}"
 
         let top = NSStackView(views: [heading, developerSwitch])
@@ -154,11 +111,7 @@ final class DevelopersWindow: NSObject, NSWindowDelegate {
         top.distribution = .fill
         heading.setContentHuggingPriority(.defaultLow, for: .horizontal)
         var views: [NSView] = [top, subtitle, hint, aiHeading]
-        for row in rows where row.provider.kind == .ai {
-            views.append(row.view)
-        }
-        views.append(gitHeading)
-        for row in rows where row.provider.kind == .git {
+        for row in rows {
             views.append(row.view)
         }
         views.append(closeButton)
@@ -208,8 +161,8 @@ final class DevelopersWindow: NSObject, NSWindowDelegate {
 
     // ---- showing
 
-    /// Reads every row again: the settings, the tools' states and the sign-in. Called after any change, and by the
-    /// dashboard when a hook was heard or developer mode moved.
+    /// Reads every row again: the settings and the tools' states. Called after any change, and by the dashboard when a
+    /// hook was heard or developer mode moved.
     func refresh() {
         guard window != nil else { return }
         let settings = hooks.settings
@@ -229,22 +182,7 @@ final class DevelopersWindow: NSObject, NSWindowDelegate {
         input.developerOn = developerOn
         input.connected = hooks.settings.flag(id)
         input.busy = busy.contains(id)
-        if provider.kind == .ai {
-            input.agent = problem[id] ?? hooks.status(id)
-        }
-        input.configured = GitHubApp.isConfigured(GitHubApp.clientId)
-        let isGitLab = id == "gitlab"
-        input.signingIn = isGitLab ? gitlabIn : signingIn
-        input.codeShown = !(isGitLab ? gitlabCode : userCode).isEmpty
-        input.saving = saving
-        input.expired = isGitLab && hooks.hosts.gitLabExpired
-        if id == IntegrationSettings.gitHub {
-            input.signedIn = hooks.signIn.isSignedIn && hooks.settings.flag(id)
-            input.account = hooks.settings.text(IntegrationSettings.gitHubLogin)
-        } else {
-            input.signedIn = hooks.hosts.isSignedIn(id)
-            input.account = hooks.hosts.login(id)
-        }
+        input.agent = problem[id] ?? hooks.status(id)
         let model = DevRowModel.view(provider, input)
         row.steps.stringValue = model.canHowTo && expanded.contains(id) ? Self.steps(id) : ""
         row.extra.stringValue = notes(id, busy: input.busy).joined(separator: "\n")
@@ -253,21 +191,6 @@ final class DevelopersWindow: NSObject, NSWindowDelegate {
             howTo: tr("Dev_HowTo", "How to connect"), open: expanded.contains(id), developerOn: developerOn)
         let commands = input.busy ? [] : manual[id] ?? []
         row.setCommands(commands, enabled: developerOn)
-        if id == IntegrationSettings.gitHub {
-            row.showCode(
-                signingIn && !userCode.isEmpty ? tr("Integrations_Code", "Your code: %1$@", userCode) : nil,
-                enabled: developerOn)
-            row.chooseRepos.isHidden = !(input.signedIn && !signingIn)
-            row.chooseRepos.isEnabled = developerOn
-        }
-        if isGitLab {
-            row.showCode(
-                gitlabIn && !gitlabCode.isEmpty ? tr("Integrations_Code", "Your code: %1$@", gitlabCode) : nil,
-                enabled: developerOn)
-            row.showSelfHost(!input.signedIn && !gitlabIn && editing != id, enabled: developerOn)
-        }
-        row.showForm(
-            editing == id, error: saveNote.map(Self.saveText), saving: saving, enabled: developerOn)
     }
 
     // Sizes the window to its rows, up to the screen's height; past that it scrolls.
@@ -281,23 +204,7 @@ final class DevelopersWindow: NSObject, NSWindowDelegate {
 
     private func lineText(_ line: DevLine, _ provider: DevProvider) -> String {
         switch line {
-        case .working, .waiting: return tr("Integrations_Working", "Working…")
-        case .notConfigured: return tr("Integrations_NoClientId", "Sign-in is not set up in this build.")
-        case .expired: return tr("Dev_GitLabExpired", "GitLab sign-in expired — sign in again")
-        case .notConnected:
-            if provider.id == "gitlab", let gitlabProblem { return gitlabProblem }
-            if provider.id == IntegrationSettings.gitHub {
-                if let gitHubProblem { return gitHubProblem }
-                if hooks.signIn.needsReSignIn {
-                    return tr(
-                        "Integrations_ReSignIn",
-                        "Sign in again. Edgepad now uses read-only GitHub access. "
-                            + "Revoke the old Edgepad at https://github.com/settings/applications.")
-                }
-            }
-            return tr("Integrations_NotConnected", "Not connected")
-        case .signedIn(let name):
-            return tr("Integrations_SignedIn", "Signed in as %1$@", name.isEmpty ? provider.name : name)
+        case .working: return tr("Integrations_Working", "Working…")
         case .agent(let state): return agentText(state, provider)
         }
     }
@@ -338,28 +245,10 @@ final class DevelopersWindow: NSObject, NSWindowDelegate {
         switch action {
         case .connect: return tr("Integrations_Connect", "Connect")
         case .disconnect: return tr("Integrations_Disconnect", "Disconnect")
-        case .signIn: return tr("Dev_SignIn", "Sign in")
-        case .signOut: return tr("Integrations_SignOut", "Sign out")
-        case .cancel: return tr("Common_Cancel", "Cancel")
-        case .add: return tr("Dev_Add", "Add…")
         }
     }
 
-    /// The sentence for a failed token save.
-    static func saveText(_ note: DevSaveNote) -> String {
-        switch note {
-        case .invalid:
-            return tr("Dev_SaveInvalid", "Check the server address, the name and the token, then try again.")
-        case .unauthorized: return tr("Dev_SaveUnauthorized", "The server did not accept this token.")
-        case .forbidden:
-            return tr("Dev_SaveForbidden", "This token has no permission to read. Create one with read access.")
-        case .notFound: return tr("Dev_SaveNotFound", "No server found at that address.")
-        case .network: return tr("Dev_SaveNetwork", "Could not reach the server. Check your connection.")
-        case .failed: return tr("Dev_SaveFailed", "Could not save the token. Try again.")
-        }
-    }
-
-    /// The setup steps a provider's "How to connect" opens; empty for GitLab, which has none.
+    /// The setup steps a provider's "How to connect" opens.
     static func steps(_ id: String) -> String {
         switch id {
         case "claude":
@@ -388,27 +277,6 @@ final class DevelopersWindow: NSObject, NSWindowDelegate {
                 "1. Install OpenCode on this computer if you have not.\n"
                     + "2. Click Connect. Edgepad adds its plugin to the OpenCode plugins folder.\n"
                     + "3. Restart open OpenCode sessions.")
-        case "github":
-            return tr(
-                "Integrations_GitHubSteps",
-                "1. Click Sign in. A github.com page opens.\n"
-                    + "2. Enter the code shown here and click Authorize.\n"
-                    + "3. On your phone, open Controls > GitHub.")
-        case "gitea":
-            return tr(
-                "Dev_GiteaSteps",
-                "1. On your server, open Settings > Applications and create an access token with read access.\n"
-                    + "2. Click Add, check the server address (Codeberg is the default) and paste the token.")
-        case "bitbucket":
-            return tr(
-                "Dev_BitbucketSteps",
-                "1. In your Atlassian account, create an API token with read access to Bitbucket.\n"
-                    + "2. Click Add, enter your Bitbucket email and paste the token.")
-        case "gitee":
-            return tr(
-                "Dev_GiteeSteps",
-                "1. On gitee.com, open Settings > Personal access tokens and create a token with read access.\n"
-                    + "2. Click Add and paste the token.")
         default: return ""
         }
     }
@@ -435,11 +303,7 @@ final class DevelopersWindow: NSObject, NSWindowDelegate {
     }
 
     @objc private func closePressed() {
-        if editing != nil {
-            closeForm()
-        } else {
-            window?.performClose(nil)
-        }
+        window?.performClose(nil)
     }
 
     func toggleSteps(_ id: String) {
@@ -452,62 +316,12 @@ final class DevelopersWindow: NSObject, NSWindowDelegate {
     }
 
     func pressed(_ provider: DevProvider) {
-        let id = provider.id
-        switch id {
-        case IntegrationSettings.gitHub:
-            if signingIn {
-                hooks.signIn.cancel()
-            } else if hooks.signIn.isSignedIn && hooks.settings.flag(id) {
-                signOutGitHub()
-            } else {
-                startSignIn()
-            }
-        case "gitlab":
-            if gitlabIn {
-                hooks.gitlabSignIn.cancel()
-            } else if hooks.hosts.isSignedIn(id) && hooks.settings.flag(id) {
-                hooks.hosts.signOut(id)
-                hooks.gitChanged()
-                refresh()
-            } else {
-                startGitLabSignIn()
-            }
-        case "gitea", "bitbucket", "gitee":
-            if hooks.hosts.isSignedIn(id) {
-                hooks.hosts.signOut(id)
-                hooks.gitChanged()
-                refresh()
-            } else {
-                openForm(id)
-            }
-        default:
-            if provider.kind == .ai {
-                run(id)
-            }
-        }
+        run(provider.id)
     }
 
     func copy(_ text: String) {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
-    }
-
-    func copyCode(for id: String) {
-        copy(id == "gitlab" ? gitlabCode : userCode)
-    }
-
-    /// Opens the page the code is typed on: GitHub's or GitLab's, each a constant.
-    func openDevicePage(for id: String) {
-        if let url = URL(string: id == "gitlab" ? GitLabApp.devicePage : GitHubApp.devicePage) {
-            NSWorkspace.shared.open(url)
-        }
-    }
-
-    /// Opens the page where the user chooses which repositories the read-only GitHub App may read.
-    func openInstallPage() {
-        if let url = URL(string: GitHubApp.installUrl) {
-            NSWorkspace.shared.open(url)
-        }
     }
 
     // ---- AI tools
@@ -542,180 +356,15 @@ final class DevelopersWindow: NSObject, NSWindowDelegate {
             self.refresh()
         }
     }
-
-    // ---- GitHub
-
-    private func signOutGitHub() {
-        signInRun += 1
-        hooks.signIn.signOut()
-        hooks.settings.setFlag(IntegrationSettings.gitHub, false)
-        hooks.settings.set(IntegrationSettings.gitHubLogin, "")
-        hooks.switched(IntegrationSettings.gitHub, false)
-        refresh()
-    }
-
-    /// The device flow: ask for a code, show it with Copy and the page to type it on, and wait. A newer flow replaces
-    /// an older one, whose continuation then does nothing.
-    private func startSignIn() {
-        if gitlabIn {
-            gitlabRun += 1
-            hooks.gitlabSignIn.cancel()
-            gitlabIn = false
-            gitlabCode = ""
-        }
-        signInRun += 1
-        let run = signInRun
-        gitHubProblem = nil
-        signingIn = true
-        userCode = ""
-        refresh()
-        let hooks = hooks
-        Task { @MainActor [weak self] in
-            let code = await hooks.signIn.start()
-            guard let self, self.signInRun == run else { return }
-            guard code.state == .started else {
-                self.endSignIn(code.state)
-                return
-            }
-            self.userCode = code.userCode
-            self.refresh()
-            let end = await hooks.signIn.wait()
-            guard self.signInRun == run else { return }
-            if end == .signedIn {
-                let login = await hooks.login()
-                hooks.settings.set(IntegrationSettings.gitHubLogin, login ?? "")
-                hooks.settings.setFlag(IntegrationSettings.gitHub, true)
-                hooks.switched(IntegrationSettings.gitHub, true)
-            }
-            guard self.signInRun == run else { return }
-            self.endSignIn(end)
-        }
-    }
-
-    private func endSignIn(_ state: SignInState) {
-        signingIn = false
-        userCode = ""
-        switch state {
-        case .signedIn, .cancelled: gitHubProblem = nil
-        case .notConfigured: gitHubProblem = tr("Integrations_NoClientId", "Sign-in is not set up in this build.")
-        default: gitHubProblem = tr("Integrations_SignInFailed", "Sign-in did not finish. Try again.")
-        }
-        refresh()
-    }
-
-    // ---- GitLab
-
-    /// GitLab's device flow, the same way as GitHub's: ask for a code, show it with Copy and the page to type it on,
-    /// and wait. A newer flow (or a sign-out) replaces an older one, whose continuation then does nothing. The flow
-    /// clears a saved server address.
-    private func startGitLabSignIn() {
-        if signingIn {
-            signInRun += 1
-            hooks.signIn.cancel()
-            signingIn = false
-            userCode = ""
-        }
-        gitlabRun += 1
-        let run = gitlabRun
-        gitlabProblem = nil
-        gitlabIn = true
-        gitlabCode = ""
-        refresh()
-        let hooks = hooks
-        Task { @MainActor [weak self] in
-            let code = await hooks.gitlabSignIn.start()
-            guard let self, self.gitlabRun == run else { return }
-            guard code.state == .started else {
-                self.endGitLabSignIn(code.state)
-                return
-            }
-            self.gitlabCode = code.userCode
-            self.refresh()
-            let end = await hooks.gitlabSignIn.wait()
-            guard self.gitlabRun == run else { return }
-            if end == .signedIn {
-                await hooks.hosts.finishDeviceSignIn("gitlab")
-                hooks.gitChanged()
-            }
-            guard self.gitlabRun == run else { return }
-            self.endGitLabSignIn(end)
-        }
-    }
-
-    private func endGitLabSignIn(_ state: SignInState) {
-        gitlabIn = false
-        gitlabCode = ""
-        switch state {
-        case .signedIn, .cancelled: gitlabProblem = nil
-        default: gitlabProblem = tr("Integrations_SignInFailed", "Sign-in did not finish. Try again.")
-        }
-        refresh()
-    }
-
-    // ---- token hosts
-
-    func openForm(_ id: String, com: Bool = false) {
-        editing = id
-        saveNote = nil
-        let url = hooks.hosts.url(id)
-        rows.first { $0.provider.id == id }?.prepareForm(
-            url: url.isEmpty && id == "gitea" ? GiteaHost.defaultUrl : url, user: hooks.hosts.user(id), com: com)
-        expanded.remove(id)
-        refresh()
-        rows.first { $0.provider.id == id }?.focusForm()
-    }
-
-    private func closeForm() {
-        rows.first { $0.provider.id == editing }?.clearToken()
-        editing = nil
-        saveNote = nil
-        refresh()
-    }
-
-    /// Checks the pasted token with its host and saves it; the field is emptied whatever the answer.
-    func save() {
-        guard let id = editing, !saving, let row = rows.first(where: { $0.provider.id == id }) else { return }
-        let (token, url, user) = row.formValues()
-        saving = true
-        saveNote = nil
-        refresh()
-        let hooks = hooks
-        Task { @MainActor [weak self] in
-            let result = await hooks.hosts.save(id, token: token, url: url, user: user)
-            guard let self else { return }
-            self.saving = false
-            row.clearToken()
-            if let note = DevRowModel.note(result.status) {
-                self.saveNote = note
-            } else {
-                self.editing = nil
-                hooks.gitChanged()
-            }
-            self.refresh()
-        }
-    }
-
-    func cancelForm() {
-        closeForm()
-    }
 }
 
 /// One provider's controls: logo, name, status line with its dot, the How to connect link, one button, then (under it,
-/// indented) the steps, notes, Copy, GitHub's code panel and a token host's form.
-final class DevRowControl: NSObject, NSTextFieldDelegate {
+/// indented) the steps, notes and Copy.
+final class DevRowControl: NSObject {
     let provider: DevProvider
     let view = NSStackView()
     let steps = NSTextField(wrappingLabelWithString: "")
     let extra = NSTextField(wrappingLabelWithString: "")
-    let chooseRepos = NSButton(
-        title: tr("Integrations_ChooseRepos", "Choose repos on GitHub"), target: nil, action: nil)
-    let selfHost = NSButton(
-        title: tr("Dev_GitLabServer", "Add a self-hosted server…"), target: nil, action: nil)
-    let useToken = NSButton(
-        title: tr("Dev_GitLabUseToken", "Use a token instead"), target: nil, action: nil)
-
-    // The form is GitLab's "Use a token instead": gitlab.com, so no address field; the address is GitLabApp.comUrl.
-    private var comToken = false
 
     private weak var owner: DevelopersWindow?
     private let dot = DotView()
@@ -726,31 +375,6 @@ final class DevRowControl: NSObject, NSTextFieldDelegate {
     private let copyCommands = NSButton(title: tr("Integrations_Copy", "Copy"), target: nil, action: nil)
     private var commands: [String] = []
     private let detail = NSStackView()
-
-    // GitHub's code panel.
-    private let codePanel = NSStackView()
-    private let codeLabel = NSTextField(labelWithString: "")
-    private let waiting = NSTextField(
-        wrappingLabelWithString: tr("Integrations_Waiting", "Waiting for you to approve in the browser…"))
-    private let openPage = NSButton(
-        title: tr("Integrations_OpenPage", "Open github.com/login/device"), target: nil, action: nil)
-    private let copyCode = NSButton(title: tr("Integrations_Copy", "Copy"), target: nil, action: nil)
-
-    // A token host's form.
-    private let form = NSStackView()
-    private let urlLabel = NSTextField(labelWithString: tr("Dev_FieldUrl", "Server address"))
-    private let urlField = NSTextField()
-    private let userLabel = NSTextField(labelWithString: tr("Dev_FieldUser", "Username or email"))
-    private let userField = NSTextField()
-    private let tokenLabel = NSTextField(labelWithString: tr("Dev_FieldToken", "Access token"))
-    private let tokenField = NSSecureTextField()
-    private let error = NSTextField(wrappingLabelWithString: "")
-    private let hint = NSTextField(
-        wrappingLabelWithString: tr(
-            "Dev_GitLabTokenHint",
-            "On your server, create a personal access token with only the read_api scope, then paste it below."))
-    private let saveButton = NSButton(title: tr("Common_Save", "Save"), target: nil, action: nil)
-    private let cancelButton = NSButton(title: tr("Common_Cancel", "Cancel"), target: nil, action: nil)
 
     init(provider: DevProvider, owner: DevelopersWindow) {
         self.provider = provider
@@ -798,38 +422,13 @@ final class DevRowControl: NSObject, NSTextFieldDelegate {
 
         let detailWidth = wide - 44
         steps.textColor = .secondaryLabelColor
-        hint.textColor = .secondaryLabelColor
-        hint.font = .systemFont(ofSize: 12)
-        hint.preferredMaxLayoutWidth = 300
-        for label in [steps, extra, waiting, error] {
+        for label in [steps, extra] {
             label.preferredMaxLayoutWidth = detailWidth
         }
         steps.stringValue = ""
-        error.textColor = .systemRed
-        error.font = .systemFont(ofSize: 12)
         copyCommands.target = self
         copyCommands.action = #selector(copyPressed)
-        chooseRepos.isBordered = false
-        chooseRepos.font = .systemFont(ofSize: 12)
-        chooseRepos.contentTintColor = .linkColor
-        chooseRepos.target = self
-        chooseRepos.action = #selector(chooseReposPressed)
-        selfHost.isBordered = false
-        selfHost.font = .systemFont(ofSize: 12)
-        selfHost.contentTintColor = .linkColor
-        selfHost.target = self
-        selfHost.action = #selector(selfHostPressed)
-        useToken.isBordered = false
-        useToken.font = .systemFont(ofSize: 12)
-        useToken.contentTintColor = .linkColor
-        useToken.target = self
-        useToken.action = #selector(useTokenPressed)
-        if provider.id == "gitlab" {
-            openPage.title = tr("Dev_GitLabOpenPage", "Open gitlab.com/oauth/device")
-        }
-        buildCodePanel()
-        buildForm()
-        detail.setViews([steps, extra, copyCommands, codePanel, chooseRepos, useToken, selfHost, form], in: .top)
+        detail.setViews([steps, extra, copyCommands], in: .top)
         detail.orientation = .vertical
         detail.alignment = .leading
         detail.spacing = 8
@@ -844,53 +443,6 @@ final class DevRowControl: NSObject, NSTextFieldDelegate {
         steps.isHidden = true
         extra.isHidden = true
         copyCommands.isHidden = true
-        codePanel.isHidden = true
-        chooseRepos.isHidden = true
-        selfHost.isHidden = true
-        useToken.isHidden = true
-        form.isHidden = true
-    }
-
-    private func buildCodePanel() {
-        codeLabel.font = .monospacedSystemFont(ofSize: 22, weight: .semibold)
-        codeLabel.isSelectable = true
-        openPage.target = self
-        openPage.action = #selector(openPagePressed)
-        copyCode.target = self
-        copyCode.action = #selector(copyCodePressed)
-        let buttons = NSStackView(views: [openPage, copyCode])
-        buttons.spacing = 8
-        codePanel.setViews([codeLabel, waiting, buttons], in: .top)
-        codePanel.orientation = .vertical
-        codePanel.alignment = .leading
-        codePanel.spacing = 6
-    }
-
-    private func buildForm() {
-        for field in [urlField, userField, tokenField] {
-            field.delegate = self
-            field.translatesAutoresizingMaskIntoConstraints = false
-            field.widthAnchor.constraint(equalToConstant: 300).isActive = true
-        }
-        urlField.setAccessibilityLabel(urlLabel.stringValue)
-        userField.setAccessibilityLabel(userLabel.stringValue)
-        tokenField.setAccessibilityLabel(tokenLabel.stringValue)
-        saveButton.bezelStyle = .rounded
-        saveButton.target = self
-        saveButton.action = #selector(savePressed)
-        cancelButton.target = self
-        cancelButton.action = #selector(cancelPressed)
-        let buttons = NSStackView(views: [saveButton, cancelButton])
-        buttons.spacing = 8
-        var views: [NSView] = []
-        if provider.id == "gitea" || provider.id == "gitlab" { views += [urlLabel, urlField] }
-        if provider.id == "gitlab" { views.append(hint) }
-        if provider.id == "bitbucket" { views += [userLabel, userField] }
-        views += [tokenLabel, tokenField, error, buttons]
-        form.setViews(views, in: .top)
-        form.orientation = .vertical
-        form.alignment = .leading
-        form.spacing = 4
     }
 
     // ---- updating
@@ -923,86 +475,11 @@ final class DevRowControl: NSObject, NSTextFieldDelegate {
         copyCommands.isEnabled = enabled
     }
 
-    func showCode(_ text: String?, enabled: Bool) {
-        codePanel.isHidden = text == nil
-        codeLabel.stringValue = text ?? ""
-        codeLabel.setAccessibilityLabel(text)
-        openPage.isEnabled = enabled
-        copyCode.isEnabled = enabled
-    }
-
-    func showSelfHost(_ visible: Bool, enabled: Bool) {
-        selfHost.isHidden = !visible
-        selfHost.isEnabled = enabled
-        useToken.isHidden = !visible
-        useToken.isEnabled = enabled
-    }
-
-    func showForm(_ open: Bool, error message: String?, saving: Bool, enabled: Bool) {
-        form.isHidden = !open
-        error.stringValue = message ?? ""
-        error.isHidden = message == nil
-        saveButton.isEnabled = enabled && !saving
-        for field in [urlField, userField, tokenField] {
-            field.isEnabled = !saving
-        }
-    }
-
-    func prepareForm(url: String, user: String, com: Bool = false) {
-        comToken = com && provider.id == "gitlab"
-        urlField.stringValue = url
-        userField.stringValue = user
-        tokenField.stringValue = ""
-        urlLabel.isHidden = comToken
-        urlField.isHidden = comToken
-        hint.stringValue =
-            comToken
-            ? tr(
-                "Dev_GitLabComTokenHint",
-                "On gitlab.com, create a personal access token with only the read_api scope, then paste it below. "
-                    + "Unlike the sign-in, it does not run out after 2 hours.")
-            : tr(
-                "Dev_GitLabTokenHint",
-                "On your server, create a personal access token with only the read_api scope, then paste it below.")
-    }
-
-    func focusForm() {
-        let first: NSTextField
-        switch provider.id {
-        case "gitlab" where comToken: first = tokenField
-        case "gitea", "gitlab": first = urlField
-        case "bitbucket": first = userField
-        default: first = tokenField
-        }
-        first.window?.makeFirstResponder(first)
-    }
-
-    func formValues() -> (token: String, url: String, user: String) {
-        (tokenField.stringValue, comToken ? GitLabApp.comUrl : urlField.stringValue, userField.stringValue)
-    }
-
-    func clearToken() {
-        tokenField.stringValue = ""
-    }
-
     // ---- events
-
-    func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
-        guard selector == #selector(NSResponder.insertNewline(_:)) else { return false }
-        owner?.save()
-        return true
-    }
 
     @objc private func buttonPressed() { owner?.pressed(provider) }
     @objc private func howToPressed() { owner?.toggleSteps(provider.id) }
     @objc private func copyPressed() { owner?.copy(commands.joined(separator: "\n")) }
-    @objc private func openPagePressed() { owner?.openDevicePage(for: provider.id) }
-    @objc private func copyCodePressed() { owner?.copyCode(for: provider.id) }
-    @objc private func selfHostPressed() { owner?.openForm(provider.id) }
-    @objc private func useTokenPressed() { owner?.openForm(provider.id, com: true) }
-    @objc private func chooseReposPressed() { owner?.openInstallPage() }
-    @objc private func savePressed() { owner?.save() }
-    @objc private func cancelPressed() { owner?.cancelForm() }
 }
 
 /// The green dot before a connected status line.
@@ -1015,8 +492,7 @@ private final class DotView: NSView {
     }
 }
 
-/// A provider's logo in a 32 pt rounded tile: GitHub's mark drawn from its path, otherwise a tile in the provider's
-/// brand colour with its first letter.
+/// A provider's logo in a 32 pt rounded tile: a tile in the provider's brand colour with its first letter.
 private final class LogoTile: NSView {
     private let provider: DevProvider
 
@@ -1025,12 +501,6 @@ private final class LogoTile: NSView {
         super.init(frame: NSRect(x: 0, y: 0, width: 32, height: 32))
         setAccessibilityLabel(provider.name)
         setAccessibilityRole(.image)
-        if provider.logoId == "github" {
-            let mark = NSImageView(image: BrandMarks.image(path: BrandMarks.gitHub, grid: 16, size: 20))
-            mark.contentTintColor = .labelColor
-            mark.frame = NSRect(x: 6, y: 6, width: 20, height: 20)
-            addSubview(mark)
-        }
     }
 
     required init?(coder: NSCoder) {
@@ -1041,11 +511,6 @@ private final class LogoTile: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         let tile = NSBezierPath(roundedRect: bounds, xRadius: 8, yRadius: 8)
-        if provider.logoId == "github" {
-            NSColor.quaternaryLabelColor.setFill()
-            tile.fill()
-            return
-        }
         Self.brand(provider.logoId).setFill()
         tile.fill()
         let letter = NSAttributedString(
@@ -1064,10 +529,6 @@ private final class LogoTile: NSView {
         case "openai": return rgb(0x10, 0xA3, 0x7F)
         case "gemini": return rgb(0x42, 0x85, 0xF4)
         case "opencode": return rgb(0x4B, 0x4B, 0x4B)
-        case "gitlab": return rgb(0xFC, 0x6D, 0x26)
-        case "gitea": return rgb(0x60, 0x99, 0x26)
-        case "bitbucket": return rgb(0x26, 0x84, 0xFF)
-        case "gitee": return rgb(0xC7, 0x1D, 0x23)
         default: return .controlAccentColor
         }
     }

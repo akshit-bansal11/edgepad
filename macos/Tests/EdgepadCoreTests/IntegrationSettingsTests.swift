@@ -4,9 +4,11 @@ import XCTest
 
 final class IntegrationSettingsTests: XCTestCase {
     private static let flags = [
-        IntegrationSettings.stats, IntegrationSettings.weather, IntegrationSettings.claude, IntegrationSettings.codex,
-        IntegrationSettings.gitHub, IntegrationSettings.codexTrusted,
+        IntegrationSettings.stats, IntegrationSettings.claude, IntegrationSettings.codex,
+        IntegrationSettings.codexTrusted, IntegrationSettings.developer,
     ]
+    // A text key no switch reads, standing for any stored text.
+    private static let textKey = "futureKey"
 
     private var dir = ""
 
@@ -25,8 +27,7 @@ final class IntegrationSettingsTests: XCTestCase {
         for key in Self.flags {
             XCTAssertFalse(settings.flag(key), "\(key) \(note)")
         }
-        XCTAssertEqual(settings.text(IntegrationSettings.city), "", note)
-        XCTAssertEqual(settings.text(IntegrationSettings.gitHubLogin), "", note)
+        XCTAssertEqual(settings.text(Self.textKey), "", note)
     }
 
     func testANewInstallHasEverythingOff() {
@@ -61,7 +62,7 @@ final class IntegrationSettingsTests: XCTestCase {
         let settings = IntegrationSettings(path: filePath)
 
         XCTAssertTrue(settings.flag(IntegrationSettings.stats))
-        XCTAssertFalse(settings.flag(IntegrationSettings.weather))
+        XCTAssertFalse(settings.flag("weather"))
         XCTAssertFalse(settings.flag(IntegrationSettings.claude))
         XCTAssertTrue(settings.flag(IntegrationSettings.codex))
     }
@@ -69,13 +70,11 @@ final class IntegrationSettingsTests: XCTestCase {
     func testEverythingRoundTrips() {
         let settings = IntegrationSettings(path: filePath)
         XCTAssertTrue(settings.setFlag(IntegrationSettings.stats, true))
-        XCTAssertTrue(settings.setFlag(IntegrationSettings.gitHub, true))
+        XCTAssertTrue(settings.setFlag(IntegrationSettings.developer, true))
         XCTAssertTrue(settings.setFlag(IntegrationSettings.codexTrusted, true))
-        XCTAssertTrue(settings.setFlag(IntegrationSettings.weather, false))
+        XCTAssertTrue(settings.setFlag(IntegrationSettings.claude, false))
         let texts = [
-            (IntegrationSettings.city, "Lisbon"), (IntegrationSettings.lat, "38.72"),
-            (IntegrationSettings.lon, "-9.14"),
-            (IntegrationSettings.place, "Lisbon, Portugal"), (IntegrationSettings.gitHubLogin, "octo-cat"),
+            (Self.textKey, "Lisbon, Portugal"),
             (IntegrationSettings.pluginVersionKey("claude"), "5.0.0"),
             (IntegrationSettings.pluginNodeKey("codex"), "/opt/homebrew/bin/node"),
         ]
@@ -86,57 +85,57 @@ final class IntegrationSettingsTests: XCTestCase {
         let again = IntegrationSettings(path: filePath)
 
         XCTAssertTrue(again.flag(IntegrationSettings.stats))
-        XCTAssertTrue(again.flag(IntegrationSettings.gitHub))
+        XCTAssertTrue(again.flag(IntegrationSettings.developer))
         XCTAssertTrue(again.flag(IntegrationSettings.codexTrusted))
-        XCTAssertFalse(again.flag(IntegrationSettings.weather))
         XCTAssertFalse(again.flag(IntegrationSettings.claude))
+        XCTAssertFalse(again.flag(IntegrationSettings.codex))
         for (key, value) in texts {
             XCTAssertEqual(again.text(key), value, key)
         }
     }
 
-    func testAnEqualsSignAndUnicodeSurviveInTheCity() {
-        for city in ["A=B=C", "São Paulo", "東京", "Zürich 🌧"] {
-            IntegrationSettings(path: filePath).set(IntegrationSettings.city, city)
-            XCTAssertEqual(IntegrationSettings(path: filePath).text(IntegrationSettings.city), city)
+    func testAnEqualsSignAndUnicodeSurviveInAValue() {
+        for value in ["A=B=C", "São Paulo", "東京", "Zürich 🌧"] {
+            IntegrationSettings(path: filePath).set(Self.textKey, value)
+            XCTAssertEqual(IntegrationSettings(path: filePath).text(Self.textKey), value)
         }
     }
 
     func testAValueIsOneLineWithoutControlCharacters() throws {
         let settings = IntegrationSettings(path: filePath)
 
-        settings.set(IntegrationSettings.city, "  Paris\nstats=1\r\n\tFrance\0  ")
+        settings.set(Self.textKey, "  Paris\nstats=1\r\n\tFrance\0  ")
 
-        XCTAssertEqual(settings.text(IntegrationSettings.city), "Paris stats=1   France")
+        XCTAssertEqual(settings.text(Self.textKey), "Paris stats=1   France")
         XCTAssertFalse(IntegrationSettings(path: filePath).flag(IntegrationSettings.stats))
         let text = try String(contentsOfFile: filePath, encoding: .utf8)
         XCTAssertEqual(text.unicodeScalars.filter { $0 == "\n" }.count, 1)
     }
 
-    func testTheCityIsCutAtSixtyCodePoints() {
+    func testAValueIsCutAtThreeHundredCodePoints() {
         let settings = IntegrationSettings(path: filePath)
 
-        settings.set(IntegrationSettings.city, String(repeating: "a", count: 59) + "😀😀")
+        settings.set(Self.textKey, String(repeating: "a", count: 299) + "😀😀")
 
-        XCTAssertEqual(settings.text(IntegrationSettings.city), String(repeating: "a", count: 59) + "😀")
-        XCTAssertEqual(settings.text(IntegrationSettings.city).unicodeScalars.count, 60)
+        XCTAssertEqual(settings.text(Self.textKey), String(repeating: "a", count: 299) + "😀")
+        XCTAssertEqual(settings.text(Self.textKey).unicodeScalars.count, 300)
     }
 
     func testAnEmptyValueRemovesTheKey() throws {
         let settings = IntegrationSettings(path: filePath)
-        settings.set(IntegrationSettings.city, "Rome")
+        settings.set(Self.textKey, "Rome")
 
-        settings.set(IntegrationSettings.city, "   ")
+        settings.set(Self.textKey, "   ")
 
-        XCTAssertEqual(IntegrationSettings(path: filePath).text(IntegrationSettings.city), "")
-        XCTAssertFalse(try String(contentsOfFile: filePath, encoding: .utf8).contains("city"))
+        XCTAssertEqual(IntegrationSettings(path: filePath).text(Self.textKey), "")
+        XCTAssertFalse(try String(contentsOfFile: filePath, encoding: .utf8).contains(Self.textKey))
     }
 
     func testKeysFromANewerBuildAreKept() throws {
         try "future.thing=hello wörld\nstats=1\n".write(toFile: filePath, atomically: true, encoding: .utf8)
         let settings = IntegrationSettings(path: filePath)
 
-        settings.set(IntegrationSettings.city, "Oslo")
+        settings.setFlag(IntegrationSettings.claude, true)
 
         let text = try String(contentsOfFile: filePath, encoding: .utf8)
         XCTAssertTrue(text.contains("future.thing=hello wörld\n"))
@@ -175,21 +174,18 @@ final class IntegrationSettingsTests: XCTestCase {
         }
     }
 
-    func testAgentsAndGitHubNeedDeveloperModeToBeActive() {
+    func testAgentsNeedDeveloperModeToBeActive() {
         let settings = IntegrationSettings(path: filePath)
         settings.setFlag(IntegrationSettings.claude, true)
         settings.setFlag(IntegrationSettings.codex, true)
-        settings.setFlag(IntegrationSettings.gitHub, true)
         settings.setFlag(IntegrationSettings.stats, true)
         XCTAssertFalse(settings.active(IntegrationSettings.claude))
         XCTAssertFalse(settings.active(IntegrationSettings.codex))
-        XCTAssertFalse(settings.active(IntegrationSettings.gitHub))
         XCTAssertTrue(settings.active(IntegrationSettings.stats))
 
         settings.setFlag(IntegrationSettings.developer, true)
         XCTAssertTrue(settings.active(IntegrationSettings.claude))
         XCTAssertTrue(settings.active(IntegrationSettings.codex))
-        XCTAssertTrue(settings.active(IntegrationSettings.gitHub))
 
         settings.setFlag(IntegrationSettings.developer, false)
         XCTAssertTrue(settings.flag(IntegrationSettings.claude))

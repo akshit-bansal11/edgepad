@@ -3,9 +3,9 @@ import Foundation
 
 /// The Mac app's process-wide dashboard: the integration switches, the plugin installer, and the pieces each
 /// integration needs, made only while it is on and let go when it goes off (for Claude Code and Codex: the boards, the
-/// approval broker, hook.json and the hook socket, and the Codex and Claude readers; the weather and GitHub clients; the
-/// stats source). One `DashboardLink` per live phone session draws on them. With every integration off nothing is made:
-/// no socket, no hook.json, no timer, and FEATURES is what it always was. Main queue only.
+/// approval broker, hook.json and the hook socket, and the Codex and Claude readers; the stats source). One
+/// `DashboardLink` per live phone session draws on them. With every integration off nothing is made: no socket, no
+/// hook.json, no timer, and FEATURES is what it always was. Main queue only.
 final class MacDashboard {
     // The four AI tools: Claude Code and Codex install a plugin, Gemini CLI and OpenCode get an entry in their config.
     private static let agentKeys = DevProviders.of(.ai).map(\.id)
@@ -17,45 +17,17 @@ final class MacDashboard {
     var changed: (() -> Void)?
     /// Told when a re-stamp changed Codex's hooks file, which Codex then skips until the owner trusts it again.
     var codexRetrust: (() -> Void)?
-    /// GitLab refused to renew the gitlab.com sign-in; the app posts a notification.
-    var gitLabExpired: (() -> Void)?
 
     private let folder: String
     private let installer: PluginInstaller
     private let hookConfig: HookConfigInstaller
-    private let secrets = KeychainSecretStore()
-    private lazy var signIn = GitHubSignIn(store: secrets)
-    private lazy var gitlabSignIn = GitLabSignIn(store: secrets, settings: settings)
     private lazy var usage = UsageStore(path: folder + "/" + UsageStore.fileName, now: Date())
     private var agents: Agents?
     private var codex: CodexWatcher?
     private var claude: ClaudeSpend?
-    private var weather: WeatherClient?
-    private var gitHub: GitHubApi?
-    // GitLab, Gitea (Forgejo, Codeberg), Bitbucket and Gitee: idle until their switch is on and a token is saved.
-    // Tokens live in the Keychain.
-    private lazy var tokenHosts: DevTokenHosts = {
-        let gitlab = GitLabHost(store: secrets, settings: settings)
-        // A refused renewal reaches an open window and the notification centre at once, on the main queue.
-        gitlab.onExpired = { [weak self] in
-            DispatchQueue.main.async {
-                self?.developersWindow?.refresh()
-                self?.gitLabExpired?()
-            }
-        }
-        return DevTokenHosts(
-            hosts: [
-                gitlab, GiteaHost(store: secrets, settings: settings),
-                BitbucketHost(store: secrets, settings: settings), GiteeHost(store: secrets, settings: settings),
-            ], settings: settings)
-    }()
-    private let urlOpener = MacUrlOpener()
     private var stats: MacStats?
     private lazy var net = MacNetInfo()
-    // One for the process: a phone's links are made again on every switch, and must not reset the open limit or the
-    // refresh times.
-    private let throttle = DashboardThrottle()
-    private lazy var parts = DashboardParts(throttle: throttle)
+    private lazy var parts = DashboardParts()
     private var window: IntegrationsWindow?
     private var developersWindow: DevelopersWindow?
 
@@ -79,7 +51,8 @@ final class MacDashboard {
     /// At launch: makes what the saved switches ask for, and re-stamps a connected agent's copy when the app moved or
     /// was updated (the Integrations window says so when it opens).
     func start() {
-        signIn.migrate()
+        // Once: deletes the git hosts' tokens and the weather and git settings older versions kept.
+        LegacyCleanup.run(store: KeychainSecretStore(), settings: settings)
         apply()
         guard Self.agentKeys.contains(where: settings.active) else { return }
         Task { @MainActor [weak self] in _ = await self?.ensureCurrent() }
@@ -140,7 +113,7 @@ final class MacDashboard {
             unsupported: { [weak self] in self?.unsupported() ?? [] })
     }
 
-    /// Developer mode on or off, from the window, the menu or the phone. Off stops every AI tool and git host (no
+    /// Developer mode on or off, from the window, the menu or the phone. Off stops every AI tool (no
     /// developer data reaches the phone) and closes the hook channel but keeps every connection. The For developers
     /// window stays open: its switch is how it is turned back on. Main queue only.
     func setDeveloper(_ on: Bool) {
@@ -151,7 +124,7 @@ final class MacDashboard {
         developersWindow?.refresh()
     }
 
-    /// Opens the Integrations window (stats and weather), or brings it to the front.
+    /// Opens the Integrations window (stats), or brings it to the front.
     func showWindow() {
         if window == nil {
             window = IntegrationsWindow(
@@ -164,20 +137,17 @@ final class MacDashboard {
     /// Opens the For developers window, or brings it to the front.
     func showDevelopers() {
         if developersWindow == nil {
-            let secrets = secrets
             let usage = usage
             developersWindow = DevelopersWindow(
                 hooks: DevelopersHooks(
-                    settings: settings, signIn: signIn, gitlabSignIn: gitlabSignIn,
-                    login: { await GitHubApi(store: secrets).login() },
+                    settings: settings,
                     status: { [weak self] in self?.status($0) ?? .notConnected },
                     lastHeard: { usage.lastHeard($0) },
                     connect: { [weak self] in await self?.connect($0) ?? PluginResult(.failed) },
                     disconnect: { [weak self] in await self?.disconnect($0) ?? PluginResult(.failed) },
                     ensureCurrent: { [weak self] in await self?.ensureCurrent() ?? [] },
                     setDeveloper: { [weak self] in self?.setDeveloper($0) },
-                    switched: { [weak self] key, on in self?.switched(key, on) },
-                    gitChanged: { [weak self] in self?.apply() }, hosts: tokenHosts))
+                    switched: { [weak self] key, on in self?.switched(key, on) }))
         }
         developersWindow?.show()
     }
@@ -218,20 +188,14 @@ final class MacDashboard {
             oldClaude = claude
             claude = nil
         }
-        weather = settings.flag(IntegrationSettings.weather) ? weather ?? WeatherClient() : nil
-        gitHub = settings.active(IntegrationSettings.gitHub) ? gitHub ?? GitHubApi(store: secrets) : nil
         // Kept until quit once made: a reporter of a host being replaced may still be reading it.
         if settings.flag(IntegrationSettings.stats) && stats == nil {
             stats = MacStats()
         }
-        let signIn = signIn
         let usage = usage
-        let tokenHostsOn = DevTokenHosts.ids.contains(where: settings.active)
         parts = DashboardParts(
             sessions: agents?.sessions, limits: agents?.limits, spend: agents?.spend, broker: agents?.broker,
-            codex: codex, claude: claude, weather: weather, gitHub: gitHub,
-            gitHubSignedIn: gitHub == nil ? nil : { signIn.isSignedIn }, gitHosts: tokenHostsOn ? tokenHosts.all : nil,
-            urlOpener: urlOpener, agentHeard: { usage.lastHeard($0) >= 0 }, throttle: throttle)
+            codex: codex, claude: claude, agentHeard: { usage.lastHeard($0) >= 0 })
 
         // The phone moves to the new pieces before the old ones close under it.
         changed?()

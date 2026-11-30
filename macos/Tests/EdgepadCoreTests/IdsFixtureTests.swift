@@ -142,7 +142,6 @@ final class IdsFixtureTests: XCTestCase {
 
         XCTAssertEqual(try table("AGENT"), names(AgentToken.self))
         XCTAssertEqual(try table("SESSION_STATE"), names(SessionStateToken.self))
-        XCTAssertEqual(try table("CI"), names(CiToken.self))
         XCTAssertEqual(
             try table("LIMIT_WINDOW"),
             [LimitWindow.context: "context", LimitWindow.namedPrefix: "namedprefix"])

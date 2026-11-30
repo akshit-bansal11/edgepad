@@ -1,19 +1,17 @@
 import Foundation
 
-/// Which developer page a provider belongs to.
+/// Which developer page a provider belongs to. Only AI tools are left (git hosts were removed in 5.2.5); the kind stays
+/// so the PROVIDER rows of protocol/actions.txt keep their shape.
 public enum DevKind: String {
     case ai
-    case git
 }
 
-/// How the laptop gets access to a provider: a device-code sign-in, a pasted read-only token, or a hook plugin.
+/// How the laptop gets access to a provider: a hook plugin.
 public enum SignIn: String {
-    case device
-    case token
     case hook
 }
 
-/// One AI tool or git host. `id` is the `AgentToken` raw value of an AI tool and the settings key of both kinds,
+/// One AI tool. `id` is its `AgentToken` raw value and its settings key,
 /// `featureToken` the `Feature` raw value named while it is connected, `logoId` the logo's resource id.
 public struct DevProvider: Equatable {
     public let id: String
@@ -41,21 +39,6 @@ public enum DevProviders {
         DevProvider(
             id: "opencode", kind: .ai, name: "OpenCode", featureToken: Feature.opencode.rawValue,
             hasLimits: false, flow: .hook, logoId: "opencode"),
-        DevProvider(
-            id: "github", kind: .git, name: "GitHub", featureToken: Feature.github.rawValue, hasLimits: false,
-            flow: .device, logoId: "github"),
-        DevProvider(
-            id: "gitlab", kind: .git, name: "GitLab", featureToken: Feature.gitlab.rawValue, hasLimits: false,
-            flow: .device, logoId: "gitlab"),
-        DevProvider(
-            id: "gitea", kind: .git, name: "Gitea", featureToken: Feature.gitea.rawValue, hasLimits: false,
-            flow: .token, logoId: "gitea"),
-        DevProvider(
-            id: "bitbucket", kind: .git, name: "Bitbucket", featureToken: Feature.bitbucket.rawValue,
-            hasLimits: false, flow: .token, logoId: "bitbucket"),
-        DevProvider(
-            id: "gitee", kind: .git, name: "Gitee", featureToken: Feature.gitee.rawValue, hasLimits: false,
-            flow: .token, logoId: "gitee"),
     ]
 
     /// The provider with this id, or nil for one this build does not know.

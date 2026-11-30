@@ -109,3 +109,17 @@ public enum UpdateCheck {
         task.resume()
     }
 }
+
+/// A task delegate that refuses every redirect, so a reply comes from the host asked or not at all. The speed test's
+/// upload and the update check and download use it.
+final class NoRedirects: NSObject, URLSessionTaskDelegate {
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest,
+        completionHandler: @escaping (URLRequest?) -> Void
+    ) {
+        completionHandler(nil)
+    }
+}
