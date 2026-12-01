@@ -161,7 +161,7 @@ object SettingsScreen {
                                 ui.string(R.string.updates_title),
                                 update.summary,
                                 routes.update,
-                                update.onSummary,
+                                onSummary = update.onSummary,
                             ),
                         )
                         hairline()

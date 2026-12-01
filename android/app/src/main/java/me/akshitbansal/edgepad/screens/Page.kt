@@ -1103,7 +1103,6 @@ class Ui(
     }
 }
 
-
 /**
  * The top clearance [view] needs for the bars and the cutout. Every screen hides the bars, so upright the status bar
  * reports 0 and a waterdrop notch is not always reported as a cutout either: the bar's own height, hidden or not, is
