@@ -687,8 +687,12 @@ final class PairingLimiterTests: XCTestCase {
         limiter.end(.cancelled, host: "a")
         XCTAssertTrue(limiter.tryBegin(host: "b"))
         limiter.end(.failed, host: "b")
+        // A cancel is not a failure, so a's count is still four and one more wrong code from a locks a alone.
+        XCTAssertTrue(limiter.tryBegin(host: "a2"))
+        limiter.end(.abandoned, host: "a2")
 
-        XCTAssertFalse(limiter.tryBegin(host: "c"))
+        XCTAssertTrue(limiter.tryBegin(host: "c"))
+        limiter.end(.abandoned, host: "c")
     }
 
     func testTheHourlyCapRefusesEveryoneUntilTheOldestFallsOut() {
