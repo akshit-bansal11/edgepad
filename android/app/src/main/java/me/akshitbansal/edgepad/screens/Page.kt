@@ -898,8 +898,8 @@ class Ui(
         label: CharSequence,
         summary: CharSequence?,
         onOpen: () -> Unit,
-        onSummary: (TextView) -> Unit = {},
         summaryLines: Int = 1,
+        onSummary: (TextView) -> Unit = {},
     ): LinearLayout =
         LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
