@@ -1386,7 +1386,7 @@ class ControlSurface(
                 when {
                     activeDial >= 0 -> {
                         dials[activeDial].down()
-                        dials[activeDial].sign = dialSign(dials[activeDial].kind, hit[0])
+                        dials[activeDial].sign = dialSign(dials[activeDial].kind, centres[activeDial])
                         hintIfUnreported(dials[activeDial])
                         lastS = hit[0]
                     }
