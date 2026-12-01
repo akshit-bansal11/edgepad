@@ -374,6 +374,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      # Starts site-release.yml after the release is out: a release made with this workflow's own token does not
+      # trigger it, and workflow_dispatch is the one start GitHub allows from that token.
+      actions: write
       # Both for the provenance attestation: a token to prove which workflow ran, and the right to store it.
       id-token: write
       attestations: write
@@ -426,6 +429,11 @@ jobs:
         run: >
           gh release create "$GITHUB_REF_NAME" dist/Edgepad-*.apk dist/Edgepad-*.exe dist/Edgepad-*-mac.zip dist/Edgepad-*-linux-x64.tar.gz dist/Edgepad-*-linux-arm64.tar.gz dist/SHA256SUMS.txt dist/SHA256SUMS.txt.sig
           --repo "$GITHUB_REPOSITORY" --title "Edgepad $GITHUB_REF_NAME" --notes-file notes.md --verify-tag
+      - name: Rebuild the site against the new release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run site-release.yml --ref main --repo "$GITHUB_REPOSITORY"
       # --draft is what keeps this private, and the run number is what keeps two test builds from
       # colliding on a name: deleting a release is an owner action, so a job must never need one deleted
       # to succeed. --target pins the draft to this commit; the tag is only cut if it is ever published.

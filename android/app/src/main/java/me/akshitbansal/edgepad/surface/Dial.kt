@@ -225,7 +225,9 @@ fun dialSign(
     var sign = 1
     if (settings.simpleDials) {
         // Clockwise is rightwards on top, downwards on the right, leftwards at the bottom, upwards on the left.
-        val edge = perimeter.edgeAt(centre)
+        // A whole-corner dial is centred exactly on the split between two edges, where float rounding in wrap() would
+        // pick either; a pixel clockwise settles it on the edge the path leaves on.
+        val edge = perimeter.edgeAt(perimeter.wrap(centre + 1f))
         sign = if (edge == 1 || edge == 2) -1 else 1
     }
     return if (settings.reversedDial(kind)) -sign else sign

@@ -192,20 +192,22 @@ internal static class Program
     /// </summary>
     private static bool NewerVersionRunning()
     {
-        if (!System.Version.TryParse(Version, out var own))
+        if (!System.Version.TryParse(Version.Split('-')[0], out var own))
         {
             return false;
         }
 
         using var self = System.Diagnostics.Process.GetCurrentProcess();
-        foreach (var other in System.Diagnostics.Process.GetProcessesByName(self.ProcessName))
+        // Each release is its own file, Edgepad-<version>.exe, so another version runs under another process name.
+        foreach (var other in System.Diagnostics.Process.GetProcesses())
         {
             using (other)
             {
                 try
                 {
                     if (other.Id != self.Id
-                        && System.Version.TryParse(other.MainModule?.FileVersionInfo.ProductVersion?.Split('+')[0], out var theirs)
+                        && other.ProcessName.StartsWith("Edgepad", StringComparison.OrdinalIgnoreCase)
+                        && System.Version.TryParse(other.MainModule?.FileVersionInfo.ProductVersion?.Split('+')[0].Split('-')[0], out var theirs)
                         && theirs > own)
                     {
                         return true;
