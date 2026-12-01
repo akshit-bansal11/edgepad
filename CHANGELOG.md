@@ -15,6 +15,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **Phone: Controls tiles stay centred.** A page with fewer tiles than the others groups them in the middle, up and down as well as across.
 - **Phone: settings opened from the surface start at the top,** and the Corners summary may wrap to two lines instead of being cut short.
 - **Code: Page.kt and the Windows tray are split into smaller files,** with no change in behaviour.
 - **The Discord invite link is the new one** in the README, the website, the phone app and the laptop tray menu.

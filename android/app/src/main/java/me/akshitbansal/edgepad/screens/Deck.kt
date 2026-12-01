@@ -218,6 +218,8 @@ class Deck(
         this.onTap = onTap
         this.onClose = onClose
         clear()
+        // Controls tiles keep one size on every page, so a page with fewer of them sits in the middle of the page.
+        holder.gravity = if (fixed != null) Gravity.CENTER_VERTICAL else Gravity.NO_GRAVITY
         if (tiles.isEmpty()) return
         val planned = plan(bare())
         grid = planned
