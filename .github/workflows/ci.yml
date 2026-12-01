@@ -64,6 +64,13 @@ jobs:
           global-json-file: global.json
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only core
+      # The tests pin their culture, so a desktop in another language must not change a result (issue #126). Running them
+      # once in a French locale is what keeps that true.
+      - name: Tests in a French locale
+        env:
+          LANG: fr_FR.UTF-8
+          LC_ALL: fr_FR.UTF-8
+        run: dotnet test --project shared/Edgepad.Core.Tests -c Release --no-build
       # The vectors the Kotlin and Swift ports check themselves against, written by the same code the laptop runs.
       # The main session downloads this artifact and commits it as protocol/link-vectors.txt.
       - name: Link vectors
