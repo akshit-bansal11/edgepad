@@ -8,12 +8,15 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
+- **Phone: What's new.** After an update, the first time the surface opens, a small sheet lists what the new version brings. A fresh install does not show it.
 - **Website and README: Featured on the WINchester Channel.** A link to the video "I turned my phone into a full-function mouse!" joins the Featured on lines.
 - **Phone: dial direction.** Dial feel has a Simple direction switch (right or up raises, on every edge) and a Reverse switch for each dial in a corner. Off, dials turn clockwise as before.
 - **Phone: Shapes can start from a one-finger hold.** A switch under Shapes, off by default, makes one finger held still arm a stroke instead of gripping the button. Capture's region select is not affected.
 
 ### Fixed
 
+- **Phone: settings opened from the surface start at the top,** and the Corners summary may wrap to two lines instead of being cut short.
+- **Code: Page.kt and the Windows tray are split into smaller files,** with no change in behaviour.
 - **The Discord invite link is the new one** in the README, the website, the phone app and the laptop tray menu.
 - **Tests: the shared and Windows tests no longer depend on the desktop's language.** They run in the invariant culture, as the Linux tests already did, so a French desktop sees no failures (issue #126).
 - **Phone: Hide dials and Hide media are two switches.** The now-playing pill can go without the dials, and the crossed-out eye that marks a hidden surface sits in the middle of the screen instead of under the lock button.
