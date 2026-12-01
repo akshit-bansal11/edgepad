@@ -41,6 +41,9 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Phone: Clear in the clipboard history asks first.** It removes every saved copy at once and could not be undone.
 - **Phone: the two-tap reset says what the second tap does** to a screen reader, and the meters on Hub and System read their percentage in the phone's language.
 - **Code: one shared RGB mask** instead of seven copies, and three functions only tests used are gone (the single-file send and its code table, and the carry check).
+- **Laptop (Windows): an older Edgepad started by mistake no longer quits a newer one** and takes its place. The failed-send card also stays while the keyboard's focus is in it.
+- **Phone: a frame that makes a handler throw ends that socket, not the process,** on the second socket and when a received capture is saved; and right-to-left languages get their padding on the correct side on five more screens, and the device menu says which device is chosen and closes with its page.
+- **Code: shared pieces instead of copies.** One receiver for the laptop's labelled blobs (four sinks), one pacing rule for both senders, one size list for both layout editors, one foreground-window call on Windows, one culture pin for the tests, and one plugin test step for CI and the release.
 - **Docs: SECURITY.md says the laptop apps download an update themselves** when you choose Update, and the bug template names the Mac and Linux logs.
 - **Phone, light theme: the Hub's stat widgets are stronger.** Their coloured numbers read at about 2:1 against the light ground; they are drawn at near-full strength now. The dark theme is unchanged.
 - **Phone: Back from the Laptops list returns to System settings** when you opened it from there. It left the app.

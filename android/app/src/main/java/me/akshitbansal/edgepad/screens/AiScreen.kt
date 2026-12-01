@@ -126,7 +126,7 @@ class AiScreen(
         val label = ui.secondary(ui.string(R.string.ai_sessions).uppercase(locale), SUB_SP)
         label.typeface = Type.bold
         label.isAccessibilityHeading = true
-        label.setPadding(ui.dp(Space.XS), 0, 0, 0)
+        label.setPaddingRelative(ui.dp(Space.XS), 0, 0, 0)
         column.addView(label, spaced(Space.M))
         val rows = s.sessions.filter { it.agent == tool.agent }
         if (rows.isEmpty()) column.addView(ui.secondary(ui.string(R.string.ai_none), SUB_SP), spaced(Space.S))

@@ -63,19 +63,9 @@ class BlobSender(
     }
 
     // One tick, and more while the writer is behind. An abandoned transfer stops waiting and its next chunk stops it.
-    private fun tick(abandoned: () -> Boolean): Boolean {
-        do {
-            if (!pause(TICK_MS)) return false
-        } while (backlog() >= MAX_BACKLOG && !abandoned())
-        return true
-    }
+    private fun tick(abandoned: () -> Boolean): Boolean = tick(pause, backlog, abandoned)
 
-    private fun budget(): Int =
-        when {
-            clock() - lastInputMs() < INPUT_QUIET_MS -> BUSY_CHUNKS_PER_TICK
-            transport == Transport.BLUETOOTH -> BLUETOOTH_CHUNKS_PER_TICK
-            else -> NETWORK_CHUNKS_PER_TICK
-        }
+    private fun budget(): Int = budget(transport, clock() - lastInputMs())
 
     companion object {
         const val TICK_MS = 20
@@ -86,6 +76,32 @@ class BlobSender(
 
         /** One Bluetooth tick's worth: a key press queued behind this goes out soon after a working link catches up. */
         const val MAX_BACKLOG = BLUETOOTH_CHUNKS_PER_TICK
+
+        /** How many chunks one tick may send: few while the phone is sending input, then by what carries the link. */
+        fun budget(
+            transport: Transport,
+            sinceInputMs: Long,
+        ): Int =
+            when {
+                sinceInputMs < INPUT_QUIET_MS -> BUSY_CHUNKS_PER_TICK
+                transport == Transport.BLUETOOTH -> BLUETOOTH_CHUNKS_PER_TICK
+                else -> NETWORK_CHUNKS_PER_TICK
+            }
+
+        /**
+         * Waits one tick, and on while [backlog] holds a full tick's worth of frames and [abandoned] is false. False
+         * when [pause] says the link ended, which ends the send.
+         */
+        fun tick(
+            pause: (Int) -> Boolean,
+            backlog: () -> Int,
+            abandoned: () -> Boolean,
+        ): Boolean {
+            do {
+                if (!pause(TICK_MS)) return false
+            } while (backlog() >= MAX_BACKLOG && !abandoned())
+            return true
+        }
 
         private const val NANOS_PER_MS = 1_000_000L
         private const val SEQ_MASK = 0xFF

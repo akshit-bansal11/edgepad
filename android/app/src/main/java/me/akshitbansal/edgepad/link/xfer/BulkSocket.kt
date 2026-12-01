@@ -159,6 +159,10 @@ class BulkSocket(
         } catch (e: IOException) {
             // The transfer's end, or a socket that broke: the next write falls back to the control link.
             close()
+        } catch (e: RuntimeException) {
+            // A frame the handler could not take: this socket ends, and the control link carries on, rather than the
+            // process dying on a thread nothing watches.
+            close()
         }
     }
 

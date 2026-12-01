@@ -40,7 +40,7 @@ class PowerBanner(
             visibility = View.GONE
             background = ui.rounded(ui.palette.popover, Space.CARD_RADIUS)
             elevation = ui.dp(ELEVATION_DP).toFloat()
-            setPadding(ui.dp(Space.L), 0, ui.dp(Space.XS), 0)
+            setPaddingRelative(ui.dp(Space.L), 0, ui.dp(Space.XS), 0)
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_NONE
             addView(line, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             val cancel = ui.button(ui.string(R.string.power_cancel), Ui.Style.QUIET, onCancel)

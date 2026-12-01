@@ -263,7 +263,7 @@ object OpeningScreen {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = ui.dp(Space.TOUCH)
-            setPadding(ui.dp(Space.L), 0, ui.dp(Space.XL), 0)
+            setPaddingRelative(ui.dp(Space.L), 0, ui.dp(Space.XL), 0)
             background = RippleDrawable(ColorStateList.valueOf(pressed), shape, null)
             contentDescription = ui.string(description)
             addView(mark, LinearLayout.LayoutParams(ui.dp(LINK_ICON_DP), ui.dp(LINK_ICON_DP)))

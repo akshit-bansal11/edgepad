@@ -14,16 +14,16 @@ import me.akshitbansal.edgepad.protocol.Frame
 class MediaIconSink(
     private val completed: (String, ByteArray) -> Unit,
 ) {
-    private var label = ""
     private val receiver =
-        BlobReceiver({ kind -> if (kind == BlobKind.MEDIA_ICON.id) MAX_BYTES.toLong() else null }) { _, data, _ ->
+        LabelledBlobReceiver(
+            { kind -> if (kind == BlobKind.MEDIA_ICON.id) MAX_BYTES.toLong() else null },
+        ) { _, label, data ->
             completed(label, data)
             true
         }
 
     /** One blob frame from this link's laptop. */
     fun take(frame: Frame) {
-        if (frame is Frame.BlobBegin) label = frame.label
         receiver.take(frame)
     }
 

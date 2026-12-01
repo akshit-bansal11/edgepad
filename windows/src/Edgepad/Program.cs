@@ -90,11 +90,11 @@ internal static class Program
 
         using var owned = single;
         var lockFree = Acquire(single);
-        var choice = SingleInstance.Decide(lockFree, !lockFree && SameVersionRunning(), restart: launch.RestartSid is not null);
+        var choice = SingleInstance.Decide(lockFree, !lockFree && (SameVersionRunning() || NewerVersionRunning()), restart: launch.RestartSid is not null);
         if (choice == LaunchChoice.Notify)
         {
             // Double-clicking the exe again to "open" it must not quit the copy that is serving a phone.
-            Log.Write($"Edgepad {Version} not started: this version is already running");
+            Log.Write($"Edgepad {Version} not started: this version or a newer one is already running");
             Ask.Message(
                 null,
                 Strings.App_AlreadyRunning,
@@ -180,6 +180,42 @@ internal static class Program
             // The previous owner exited without releasing it; the wait still acquired it.
             return true;
         }
+    }
+
+    /// <summary>
+    /// True when another Edgepad process is a newer version than this one. An older exe started by mistake (a stale
+    /// shortcut, an old download) must not quit the newer copy and take its place, which would also point the Run key
+    /// back at it. A process whose version cannot be read, an elevated one for instance, counts as not newer.
+    /// </summary>
+    private static bool NewerVersionRunning()
+    {
+        if (!System.Version.TryParse(Version, out var own))
+        {
+            return false;
+        }
+
+        using var self = System.Diagnostics.Process.GetCurrentProcess();
+        foreach (var other in System.Diagnostics.Process.GetProcessesByName(self.ProcessName))
+        {
+            using (other)
+            {
+                try
+                {
+                    if (other.Id != self.Id
+                        && System.Version.TryParse(other.MainModule?.FileVersionInfo.ProductVersion?.Split('+')[0], out var theirs)
+                        && theirs > own)
+                    {
+                        return true;
+                    }
+                }
+                catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or NotSupportedException)
+                {
+                    // Not ours to read: not counted.
+                }
+            }
+        }
+
+        return false;
     }
 
     private static bool SameVersionRunning()

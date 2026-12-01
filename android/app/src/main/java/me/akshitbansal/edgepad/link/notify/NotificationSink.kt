@@ -1,6 +1,6 @@
 package me.akshitbansal.edgepad.link.notify
 
-import me.akshitbansal.edgepad.link.blob.BlobReceiver
+import me.akshitbansal.edgepad.link.blob.LabelledBlobReceiver
 import me.akshitbansal.edgepad.protocol.BlobKind
 import me.akshitbansal.edgepad.protocol.Frame
 
@@ -18,16 +18,16 @@ class NotificationSink(
     private val limiter: NotifyLimiter,
     private val post: (String, String, String, String) -> Unit,
 ) {
-    private var label = ""
     private val receiver =
-        BlobReceiver({ kind -> if (kind == BlobKind.NOTIFICATION.id) MAX_BYTES.toLong() else null }) { _, data, _ ->
+        LabelledBlobReceiver(
+            { kind -> if (kind == BlobKind.NOTIFICATION.id) MAX_BYTES.toLong() else null },
+        ) { _, label, data ->
             accept(label, data)
             true
         }
 
     /** One blob frame from this link's laptop. */
     fun take(frame: Frame) {
-        if (frame is Frame.BlobBegin) label = frame.label
         receiver.take(frame)
     }
 

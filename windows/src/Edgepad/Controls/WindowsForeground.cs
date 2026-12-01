@@ -116,7 +116,7 @@ internal sealed partial class WindowsForeground(SynchronizationContext ui) : IFo
 
     private ForegroundApp Current()
     {
-        var window = GetForegroundWindow();
+        var window = Injection.NativeMethods.GetForegroundWindow();
         return window == 0 ? ForegroundApp.None : Of(window);
     }
 
@@ -163,9 +163,6 @@ internal sealed partial class WindowsForeground(SynchronizationContext ui) : IFo
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool UnhookWinEvent(nint hook);
-
-    [LibraryImport("user32.dll")]
-    private static partial nint GetForegroundWindow();
 
     [LibraryImport("user32.dll")]
     private static partial uint GetWindowThreadProcessId(nint window, out uint processId);

@@ -382,10 +382,7 @@ class XferSender(
     // One tick, and more while the writer is behind. A cancelled transfer stops waiting and its next wait ends it.
     private fun tick(cancelled: () -> Boolean): Boolean {
         flush()
-        do {
-            if (!pause(BlobSender.TICK_MS)) return false
-        } while (backlog() >= BlobSender.MAX_BACKLOG && !cancelled())
-        return true
+        return BlobSender.tick(pause, backlog, cancelled)
     }
 
     /**
@@ -422,12 +419,7 @@ class XferSender(
         return if (late) XferCode.TIMED_OUT else XferCode.CANCELLED
     }
 
-    private fun budget(): Int =
-        when {
-            clock() - lastInputMs() < BlobSender.INPUT_QUIET_MS -> BlobSender.BUSY_CHUNKS_PER_TICK
-            transport == Transport.BLUETOOTH -> BlobSender.BLUETOOTH_CHUNKS_PER_TICK
-            else -> BlobSender.NETWORK_CHUNKS_PER_TICK
-        }
+    private fun budget(): Int = BlobSender.budget(transport, clock() - lastInputMs())
 
     // The file as the sender reads it. Going back reopens it and rehashes from the start.
     private class Reader(

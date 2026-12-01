@@ -324,9 +324,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ matrix.node }}
-      - name: Test the plugin
-        shell: bash
-        run: node --test plugins/test/*.test.mjs
+      - uses: ./.github/actions/test-plugin
 
   # Prints docs/design/design-spec.html to the PDF (Chrome) and the Word file (LibreOffice). Like the icons, nothing
   # is committed from here: download the artifact and commit the two files beside the HTML.

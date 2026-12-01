@@ -529,8 +529,8 @@ internal sealed class TransferToast : IDisposable
         {
             var hold = mode == Mode.Failed ? HideAfterFailureMs : HideAfterMs;
 
-            // Resting the pointer on the card holds it open.
-            if (Bounds.Contains(Cursor.Position))
+            // Resting the pointer on the card, or the keyboard's focus in it, holds it open.
+            if (Bounds.Contains(Cursor.Position) || focused >= 0)
             {
                 hideAt = Environment.TickCount64 + hold;
                 Opacity = 1;

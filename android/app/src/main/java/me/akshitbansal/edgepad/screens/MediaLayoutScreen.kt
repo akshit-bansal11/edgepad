@@ -1,6 +1,5 @@
 package me.akshitbansal.edgepad.screens
 
-import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
@@ -421,15 +420,11 @@ object MediaLayoutScreen {
             val current = scales.indexOfFirst { it == item.scale }.coerceAtLeast(0)
             val labels =
                 Array(scales.size) { context.getString(R.string.percent_value, (scales[it] * PERCENT).roundToInt()) }
-            AlertDialog
-                .Builder(context)
-                .setTitle(R.string.gamepad_size)
-                .setSingleChoiceItems(labels, current) { dialog, which ->
-                    dialog.dismiss()
-                    settings.setWidgetScale(item.widget, scales[which])
-                    item.scale = settings.widgetScale(item.widget)
-                    invalidate()
-                }.showOver(this)
+            showSizePicker(this, labels, current) { which ->
+                settings.setWidgetScale(item.widget, scales[which])
+                item.scale = settings.widgetScale(item.widget)
+                invalidate()
+            }
         }
 
         private fun bounds(

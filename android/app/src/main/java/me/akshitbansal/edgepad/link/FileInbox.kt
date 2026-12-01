@@ -193,6 +193,9 @@ class FileInbox(
                 transfer.pending.publish()
             } catch (e: IOException) {
                 return refuse(FileStatus.WRITE_FAILED)
+            } catch (e: SecurityException) {
+                // The storage permission went away mid-transfer: the same refusal, not a dead link.
+                return refuse(FileStatus.WRITE_FAILED)
             }
         current = null
         report(Progress.Saved(folder))

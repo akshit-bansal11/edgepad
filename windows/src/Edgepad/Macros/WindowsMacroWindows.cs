@@ -110,7 +110,7 @@ internal sealed partial class WindowsMacroWindows : IMacroWindows
     }
 
     /// <summary>The app window behind the foreground window: a save prompt is owned by it, and has no place in the list.</summary>
-    private static nint ForegroundRoot() => GetAncestor(GetForegroundWindow(), RootOwner);
+    private static nint ForegroundRoot() => GetAncestor(Injection.NativeMethods.GetForegroundWindow(), RootOwner);
 
     /// <summary>The image paths of the app windows on this desktop, topmost first, each once. An elevated process, whose image cannot be read, is left out.</summary>
     internal static List<string> OpenImages() =>
@@ -197,9 +197,6 @@ internal sealed partial class WindowsMacroWindows : IMacroWindows
 
     [LibraryImport("user32.dll")]
     private static partial uint GetWindowThreadProcessId(nint window, out uint processId);
-
-    [LibraryImport("user32.dll")]
-    private static partial nint GetForegroundWindow();
 
     [LibraryImport("user32.dll")]
     private static partial nint GetAncestor(nint window, uint flags);

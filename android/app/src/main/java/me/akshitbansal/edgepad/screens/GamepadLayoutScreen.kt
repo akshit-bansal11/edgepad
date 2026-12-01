@@ -478,13 +478,9 @@ object GamepadLayoutScreen {
         private fun showSizePicker(control: Control) {
             val current = SIZES_DP.indexOf(control.size.roundToInt()).coerceAtLeast(0)
             val labels = SIZES_DP.map { context.getString(R.string.dp_value, it) }.toTypedArray()
-            AlertDialog
-                .Builder(context)
-                .setTitle(R.string.gamepad_size)
-                .setSingleChoiceItems(labels, current) { dialog, which ->
-                    dialog.dismiss()
-                    commit(control, control.copy(size = SIZES_DP[which].toFloat()))
-                }.showOver(this)
+            showSizePicker(this, labels, current) { which ->
+                commit(control, control.copy(size = SIZES_DP[which].toFloat()))
+            }
         }
 
         /**
