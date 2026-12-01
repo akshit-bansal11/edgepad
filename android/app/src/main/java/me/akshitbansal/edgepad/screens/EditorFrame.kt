@@ -10,6 +10,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.ScrollView
+import android.widget.TextView
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
@@ -379,7 +380,7 @@ object EditorFrame {
      */
     private fun resetIcon(
         ui: Ui,
-        hint: View,
+        hint: TextView,
         label: String,
         onReset: () -> Unit,
     ): View {

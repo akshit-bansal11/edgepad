@@ -184,7 +184,6 @@ class Strokes(
         /** The laptop caps a stroke so a held finger cannot grow it forever; the preview matches. */
         const val MAX_POINTS = 20_000
 
-
         const val DEFAULT_RGB = 0x000000
 
         /** 20 steps is 0.4% of the screen's height, the pen's width before it could be chosen. */
