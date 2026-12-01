@@ -258,6 +258,7 @@ class SurfacePainter(
             scratch,
             if (dial.kind == DialKind.VOLUME) outputName else null,
             outputIcon,
+            dial.sign < 0,
         )
     }
 

@@ -57,8 +57,8 @@ class RulerPainter(
     /**
      * Draws a ruler centred at path length [centre], reaching [after] pixels clockwise and [before]
      * anticlockwise. [rulerDp] is how far the ruler has slid clockwise; [rulerLengthDp] bounds a level's
-     * ruler (null for a stepper, whose ruler has no ends). Notches are [ink], the indicator and the lit
-     * notches [accent], the label [dim].
+     * ruler (null for a stepper, whose ruler has no ends). [mirror] flips the ruler end for end, for a dial that
+     * raises the other way. Notches are [ink], the indicator and the lit notches [accent], the label [dim].
      */
     fun draw(
         canvas: Canvas,
@@ -77,11 +77,14 @@ class RulerPainter(
         pt: FloatArray,
         sub: String? = null,
         subIcon: Drawable? = null,
+        mirror: Boolean = false,
     ) {
         val notch = dp(Dial.NOTCH_DP)
         val ruler = dp(rulerDp)
-        var first = ceil((-before - ruler) / notch).toInt()
-        var last = floor((after - ruler) / notch).toInt()
+        // A dial that raises the other way draws its ruler flipped, so the marks still move with the finger.
+        val way = if (mirror) -1f else 1f
+        var first = ceil((-(if (mirror) after else before) - ruler) / notch).toInt()
+        var last = floor(((if (mirror) before else after) - ruler) / notch).toInt()
         if (rulerLengthDp != null) {
             first = maxOf(first, -floor(rulerLengthDp / Dial.NOTCH_DP).toInt())
             last = minOf(last, 0)
@@ -92,18 +95,19 @@ class RulerPainter(
         val feather = dp(FEATHER_DP)
         for (n in first..last) {
             val s = ruler + n * notch
-            val room = if (s >= 0) after - s else before + s
+            val at = s * way
+            val room = if (at >= 0) after - at else before + at
             // Feathered at both ends, and ducked as it slides under the indicator so the two never read
             // as one doubled stroke.
             val duck = DUCK_FLOOR + (1 - DUCK_FLOOR) * smooth((abs(s) / metrics.density - DUCK_START_DP) / DUCK_SPAN_DP)
             val fade = smooth(room / feather) * duck
             if (fade <= MIN_FADE) continue
             val lit = rulerLengthDp != null && s > dp(LIT_FROM_DP)
-            perimeter.point(centre + s, pt)
+            perimeter.point(centre + at, pt)
             if (n % Dial.MAJOR_EVERY == 0) {
                 tint(if (lit) accent else ink, (if (lit) 1f else MAJOR_OPACITY) * fade)
                 mark.strokeWidth = dp(if (armed) ARMED_MAJOR_WIDTH_DP else MAJOR_WIDTH_DP)
-                val limit = RulerGeometry.limit(perimeter.radius, perimeter.fromBend(centre + s))
+                val limit = RulerGeometry.limit(perimeter.radius, perimeter.fromBend(centre + at))
                 line(canvas, inset, minOf(majorEnd, limit), pt)
             } else {
                 val opacity =

@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.surface
 
+import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Frame
@@ -208,4 +209,24 @@ class Dial(
         /** Every this many notches is a long one. */
         const val MAJOR_EVERY = 5
     }
+}
+
+/**
+ * Which way the finger has to go to raise a dial of [kind] centred at path length [centre]: clockwise (the default, as
+ * a knob turns), or by the plain rule where right on the top or bottom and up on the left or right raise it, and
+ * flipped again when the dial is reversed. Taken from the dial's own centre, so every touch on it agrees.
+ */
+fun dialSign(
+    settings: Settings,
+    perimeter: Perimeter,
+    kind: DialKind,
+    centre: Float,
+): Int {
+    var sign = 1
+    if (settings.simpleDials) {
+        // Clockwise is rightwards on top, downwards on the right, leftwards at the bottom, upwards on the left.
+        val edge = perimeter.edgeAt(centre)
+        sign = if (edge == 1 || edge == 2) -1 else 1
+    }
+    return if (settings.reversedDial(kind)) -sign else sign
 }

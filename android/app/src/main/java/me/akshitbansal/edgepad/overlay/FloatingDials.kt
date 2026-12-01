@@ -22,6 +22,7 @@ import me.akshitbansal.edgepad.surface.DialSpan
 import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.RulerGeometry
 import me.akshitbansal.edgepad.surface.RulerPainter
+import me.akshitbansal.edgepad.surface.dialSign
 import kotlin.math.roundToInt
 import android.provider.Settings as SystemSettings
 
@@ -99,6 +100,7 @@ class FloatingDials(
         val colors = colors()
         for (i in dials.indices) {
             val bounds = DialBounds.of(perimeter, centres[i], before[i], after[i], depth)
+            dials[i].sign = dialSign(settings, perimeter, dials[i].kind, centres[i])
             val window = DialWindow(app)
             window.onTurned = rebuild
             window.bind(dials[i], perimeter, painter, centres[i], before[i], after[i], bounds, colors, ::valueText)
