@@ -10,11 +10,13 @@ on:
     paths:
       - 'site/**'
       - 'protocol/**'
+      - 'vercel.json'
       - '.github/workflows/site.yml'
   pull_request:
     paths:
       - 'site/**'
       - 'protocol/**'
+      - 'vercel.json'
       - '.github/workflows/site.yml'
   workflow_dispatch:
 

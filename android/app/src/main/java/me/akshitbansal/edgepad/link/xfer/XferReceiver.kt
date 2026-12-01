@@ -105,14 +105,17 @@ class XferReceiver(
             true
         }
 
-    /** The session is over: the part stays, for the next BEGIN of the same name and size. */
-    fun close() {
+    /**
+     * The session is over: the part stays, for the next BEGIN of the same name and size. True when a file was closed;
+     * false when none is arriving, or it is already being saved and will finish on its own.
+     */
+    fun close(): Boolean =
         synchronized(lock) {
-            val a = active?.takeUnless { it.saving } ?: return
+            val a = active?.takeUnless { it.saving } ?: return false
             finish(deletePart = false)
             failed(a.name, XferCode.SESSION_ENDED)
+            true
         }
-    }
 
     private fun begin(frame: Frame.XferBegin): Boolean {
         // Asked outside the lock: the sender has its own, and the two are never taken together.

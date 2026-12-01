@@ -315,8 +315,8 @@ object Transfers {
         internal fun end() {
             if (receiverOnce.isInitialized() && receiver.busy) {
                 batcher.cancel()
-                receiver.close()
-                closeReceive(XferFailure.LINK_LOST)
+                // A file already being saved finishes on its own and is reported as arrived: no failure for it.
+                if (receiver.close()) closeReceive(XferFailure.LINK_LOST)
             } else {
                 cancel()
             }
