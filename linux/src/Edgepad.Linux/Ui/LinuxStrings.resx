@@ -613,4 +613,34 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
   <data name="Xfer_ReasonNotSent" xml:space="preserve">
     <value>it was not sent</value>
   </data>
+  <data name="Phone_Unnamed" xml:space="preserve">
+    <value>A phone</value>
+  </data>
+  <data name="Cli_NotRunning" xml:space="preserve">
+    <value>Edgepad is not running. Start it, then send the file again.</value>
+  </data>
+  <data name="Cli_NoDisplay" xml:space="preserve">
+    <value>Edgepad could not open a display; running without a tray.</value>
+  </data>
+  <data name="Notice_StartFailedTitle" xml:space="preserve">
+    <value>Edgepad could not start</value>
+  </data>
+  <data name="Notice_StillRunning" xml:space="preserve">
+    <value>Edgepad {0} is still running. Quit it from the tray, then start this one.</value>
+  </data>
+  <data name="Notice_RunningTitle" xml:space="preserve">
+    <value>Edgepad is already running</value>
+  </data>
+  <data name="Notice_RunningBody" xml:space="preserve">
+    <value>Find it in the tray.</value>
+  </data>
+  <data name="Cli_OwnedByOther" xml:space="preserve">
+    <value>Edgepad could not start: {0} is owned by another user. Remove it, then start Edgepad again.</value>
+  </data>
+  <data name="Uinput_Blocked" xml:space="preserve">
+    <value>Cannot create input devices: log out and back in once</value>
+  </data>
+  <data name="Uinput_BlockedDetail" xml:space="preserve">
+    <value>Edgepad cannot open /dev/uinput, so the phone cannot move the pointer or type. Log out and back in once after installing, so your session gets access. More: https://getedgepad.com/docs</value>
+  </data>
 </root>

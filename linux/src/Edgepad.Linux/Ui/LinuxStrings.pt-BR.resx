@@ -606,4 +606,34 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Xfer_ReasonNotSent" xml:space="preserve">
     <value>não foi enviado</value>
   </data>
+  <data name="Phone_Unnamed" xml:space="preserve">
+    <value>Um celular</value>
+  </data>
+  <data name="Cli_NotRunning" xml:space="preserve">
+    <value>O Edgepad não está em execução. Abra-o e envie o arquivo novamente.</value>
+  </data>
+  <data name="Cli_NoDisplay" xml:space="preserve">
+    <value>O Edgepad não conseguiu abrir uma tela e está rodando sem ícone na bandeja.</value>
+  </data>
+  <data name="Notice_StartFailedTitle" xml:space="preserve">
+    <value>O Edgepad não conseguiu iniciar</value>
+  </data>
+  <data name="Notice_StillRunning" xml:space="preserve">
+    <value>O Edgepad {0} ainda está em execução. Feche-o pela bandeja e abra esta versão.</value>
+  </data>
+  <data name="Notice_RunningTitle" xml:space="preserve">
+    <value>O Edgepad já está em execução</value>
+  </data>
+  <data name="Notice_RunningBody" xml:space="preserve">
+    <value>Procure na bandeja.</value>
+  </data>
+  <data name="Cli_OwnedByOther" xml:space="preserve">
+    <value>O Edgepad não conseguiu iniciar: {0} pertence a outro usuário. Remova-o e abra o Edgepad novamente.</value>
+  </data>
+  <data name="Uinput_Blocked" xml:space="preserve">
+    <value>Não é possível criar dispositivos de entrada: saia e entre novamente uma vez</value>
+  </data>
+  <data name="Uinput_BlockedDetail" xml:space="preserve">
+    <value>O Edgepad não consegue abrir /dev/uinput, então o celular não pode mover o ponteiro nem digitar. Saia e entre novamente uma vez após a instalação, para que sua sessão tenha acesso. Mais: https://getedgepad.com/docs</value>
+  </data>
 </root>

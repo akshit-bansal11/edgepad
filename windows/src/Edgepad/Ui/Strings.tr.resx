@@ -836,4 +836,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Xfer_NotSent" xml:space="preserve">
     <value>Gönderilemedi: {0}</value>
   </data>
+  <data name="Phone_Unnamed" xml:space="preserve">
+    <value>Bir telefon</value>
+  </data>
 </root>

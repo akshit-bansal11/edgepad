@@ -846,4 +846,7 @@
   <data name="Xfer_NotSent" xml:space="preserve">
     <value>لم يُرسل: {0}</value>
   </data>
+  <data name="Phone_Unnamed" xml:space="preserve">
+    <value>هاتف</value>
+  </data>
 </root>

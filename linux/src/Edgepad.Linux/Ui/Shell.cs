@@ -220,7 +220,7 @@ internal sealed class Shell : IDisposable
             CheckInput();
             if (InputBlocked)
             {
-                text = UinputAccess.Blocked;
+                text = LinuxStrings.Uinput_Blocked;
             }
         }
 
@@ -252,14 +252,14 @@ internal sealed class Shell : IDisposable
         if (problem is not null && !was)
         {
             Log.Write($"Input is blocked: {problem}");
-            Notifier.Send(LinuxStrings.Notice_CannotControl, UinputAccess.BlockedDetail);
+            Notifier.Send(LinuxStrings.Notice_CannotControl, LinuxStrings.Uinput_BlockedDetail);
         }
     }
 
     /// <summary>The problem row, on the UI thread: input blocked first, then a Wi-Fi listener that would not start.</summary>
     private void ShowProblem()
     {
-        var text = InputBlocked ? UinputAccess.Blocked : networkFailed ? LinuxStrings.Network_CouldNotListen : null;
+        var text = InputBlocked ? LinuxStrings.Uinput_Blocked : networkFailed ? LinuxStrings.Network_CouldNotListen : null;
         tray?.SetProblem(text);
         fallback?.SetProblem(text);
     }

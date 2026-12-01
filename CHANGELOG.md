@@ -14,6 +14,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Phone: Shapes can start from a one-finger hold.** A switch under Shapes, off by default, makes one finger held still arm a stroke instead of gripping the button. Capture's region select is not affected.
 
 ### Fixed
+- The laptop apps now say "a phone" in your language when a phone has no name, and the Linux app shows its start-up and permission messages in your language too.
 
 - **Phone: Controls tiles stay centred.** A page with fewer tiles than the others groups them in the middle, up and down as well as across.
 - **Phone: settings opened from the surface start at the top,** and the Corners summary may wrap to two lines instead of being cut short.

@@ -606,4 +606,34 @@
   <data name="Xfer_ReasonNotSent" xml:space="preserve">
     <value>не был отправлен</value>
   </data>
+  <data name="Phone_Unnamed" xml:space="preserve">
+    <value>Телефон</value>
+  </data>
+  <data name="Cli_NotRunning" xml:space="preserve">
+    <value>Edgepad не запущен. Запустите его и отправьте файл ещё раз.</value>
+  </data>
+  <data name="Cli_NoDisplay" xml:space="preserve">
+    <value>Edgepad не смог открыть экран и работает без значка в трее.</value>
+  </data>
+  <data name="Notice_StartFailedTitle" xml:space="preserve">
+    <value>Не удалось запустить Edgepad</value>
+  </data>
+  <data name="Notice_StillRunning" xml:space="preserve">
+    <value>Edgepad {0} всё ещё работает. Закройте его из трея и запустите эту версию.</value>
+  </data>
+  <data name="Notice_RunningTitle" xml:space="preserve">
+    <value>Edgepad уже запущен</value>
+  </data>
+  <data name="Notice_RunningBody" xml:space="preserve">
+    <value>Он в трее.</value>
+  </data>
+  <data name="Cli_OwnedByOther" xml:space="preserve">
+    <value>Не удалось запустить Edgepad: {0} принадлежит другому пользователю. Удалите его и запустите Edgepad снова.</value>
+  </data>
+  <data name="Uinput_Blocked" xml:space="preserve">
+    <value>Не удаётся создать устройства ввода: один раз выйдите из системы и войдите снова</value>
+  </data>
+  <data name="Uinput_BlockedDetail" xml:space="preserve">
+    <value>Edgepad не может открыть /dev/uinput, поэтому телефон не может двигать указатель и вводить текст. После установки один раз выйдите из системы и войдите снова, чтобы сеанс получил доступ. Подробнее: https://getedgepad.com/docs</value>
+  </data>
 </root>

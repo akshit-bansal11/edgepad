@@ -606,4 +606,34 @@
   <data name="Xfer_ReasonNotSent" xml:space="preserve">
     <value>送信されませんでした</value>
   </data>
+  <data name="Phone_Unnamed" xml:space="preserve">
+    <value>スマートフォン</value>
+  </data>
+  <data name="Cli_NotRunning" xml:space="preserve">
+    <value>Edgepad が起動していません。起動してから、もう一度ファイルを送ってください。</value>
+  </data>
+  <data name="Cli_NoDisplay" xml:space="preserve">
+    <value>Edgepad はディスプレイを開けなかったため、トレイなしで動作しています。</value>
+  </data>
+  <data name="Notice_StartFailedTitle" xml:space="preserve">
+    <value>Edgepad を起動できませんでした</value>
+  </data>
+  <data name="Notice_StillRunning" xml:space="preserve">
+    <value>Edgepad {0} がまだ動作中です。トレイから終了してから、こちらを起動してください。</value>
+  </data>
+  <data name="Notice_RunningTitle" xml:space="preserve">
+    <value>Edgepad はすでに起動しています</value>
+  </data>
+  <data name="Notice_RunningBody" xml:space="preserve">
+    <value>トレイを確認してください。</value>
+  </data>
+  <data name="Cli_OwnedByOther" xml:space="preserve">
+    <value>Edgepad を起動できませんでした: {0} は別のユーザーのものです。削除してから、もう一度 Edgepad を起動してください。</value>
+  </data>
+  <data name="Uinput_Blocked" xml:space="preserve">
+    <value>入力デバイスを作成できません: 一度ログアウトして、ログインし直してください</value>
+  </data>
+  <data name="Uinput_BlockedDetail" xml:space="preserve">
+    <value>Edgepad が /dev/uinput を開けないため、スマートフォンからポインターの操作や入力ができません。インストール後に一度ログアウトしてログインし直すと、セッションにアクセス権が付きます。詳細: https://getedgepad.com/docs</value>
+  </data>
 </root>

@@ -1,4 +1,5 @@
 using Edgepad.Hooks;
+using Edgepad.Net;
 using Edgepad.Notifications;
 using Edgepad.Startup;
 using Edgepad.Transfer;
@@ -37,6 +38,8 @@ internal static class Program
         }
 
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Write($"Unhandled: {e.ExceptionObject}");
+
+        PhoneLabel.Unnamed = Strings.Phone_Unnamed;
 
         var launch = SingleInstance.Parse(args);
         if (launch.ProbeNotifications)

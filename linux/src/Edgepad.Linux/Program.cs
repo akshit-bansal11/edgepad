@@ -33,6 +33,14 @@ internal static class Program
             return HookClient.RunConsole(args);
         }
 
+        // Before any message or UI, and any thread, so every thread shows the shared strings in the desktop's language.
+        if (Language.FromEnvironment(Environment.GetEnvironmentVariable) is { } language)
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo(language);
+        }
+
+        PhoneLabel.Unnamed = LinuxStrings.Phone_Unnamed;
+
         // "edgepad --send FILE...", from the Send to phone desktop entry: hand the files to the running copy and leave.
         if (args is ["--send", .. { Length: > 0 } files])
         {
@@ -41,17 +49,11 @@ internal static class Program
                 return 0;
             }
 
-            Console.Error.WriteLine("Edgepad is not running. Start it, then send the file again.");
+            Console.Error.WriteLine(LinuxStrings.Cli_NotRunning);
             return 1;
         }
 
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Write($"Unhandled: {e.ExceptionObject}");
-
-        // Before any UI or thread starts, so every thread shows the shared strings in the desktop's language.
-        if (Language.FromEnvironment(Environment.GetEnvironmentVariable) is { } language)
-        {
-            CultureInfo.CurrentUICulture = CultureInfo.DefaultThreadCurrentUICulture = new CultureInfo(language);
-        }
 
         // One instance per user: a second copy would register a second profile for the same service id.
         PrivateStorage.CreateDirectory(Xdg.CacheFolder);
@@ -109,7 +111,7 @@ internal static class Program
                 // No display (a session over ssh, no X11 or Wayland), or Avalonia could not start. Still serve:
                 // phones already trusted connect, and any other is refused because there is nobody to ask.
                 Log.Write($"The tray could not start, so Edgepad runs without one until it is stopped: {e}");
-                Console.Error.WriteLine("Edgepad could not open a display; running without a tray.");
+                Console.Error.WriteLine(LinuxStrings.Cli_NoDisplay);
                 quit.Wait();
             }
 
@@ -175,13 +177,13 @@ internal static class Program
             }
 
             Log.Write($"Edgepad {Version} not started: {old.Version} did not quit");
-            Notifier.SendNow("Edgepad could not start", $"Edgepad {old.Version} is still running. Quit it from the tray, then start this one.");
+            Notifier.SendNow(LinuxStrings.Notice_StartFailedTitle, string.Format(CultureInfo.CurrentCulture, LinuxStrings.Notice_StillRunning, old.Version));
             return null;
         }
 
         Log.Write($"Edgepad {Version} not started: another copy is running");
-        Console.Error.WriteLine("Edgepad is already running. Find it in the tray.");
-        Notifier.SendNow("Edgepad is already running", "Find it in the tray.");
+        Console.Error.WriteLine($"{LinuxStrings.Notice_RunningTitle}. {LinuxStrings.Notice_RunningBody}");
+        Notifier.SendNow(LinuxStrings.Notice_RunningTitle, LinuxStrings.Notice_RunningBody);
         return null;
     }
 
@@ -217,7 +219,7 @@ internal static class Program
         {
             // Not another copy: the file belongs to someone else (an earlier run under sudo). The log is not
             // writable yet, so the reason goes to stderr.
-            Console.Error.WriteLine($"Edgepad could not start: {path} is owned by another user. Remove it, then start Edgepad again.");
+            Console.Error.WriteLine(string.Format(CultureInfo.CurrentCulture, LinuxStrings.Cli_OwnedByOther, path));
             Environment.Exit(1);
             return null;
         }

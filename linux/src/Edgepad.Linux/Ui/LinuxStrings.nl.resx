@@ -598,4 +598,34 @@
   <data name="Xfer_ReasonNotSent" xml:space="preserve">
     <value>het is niet verzonden</value>
   </data>
+  <data name="Phone_Unnamed" xml:space="preserve">
+    <value>Een telefoon</value>
+  </data>
+  <data name="Cli_NotRunning" xml:space="preserve">
+    <value>Edgepad draait niet. Start het en verstuur het bestand daarna opnieuw.</value>
+  </data>
+  <data name="Cli_NoDisplay" xml:space="preserve">
+    <value>Edgepad kon geen scherm openen en draait zonder systeemvakpictogram.</value>
+  </data>
+  <data name="Notice_StartFailedTitle" xml:space="preserve">
+    <value>Edgepad kon niet starten</value>
+  </data>
+  <data name="Notice_StillRunning" xml:space="preserve">
+    <value>Edgepad {0} draait nog. Sluit het af via het systeemvak en start dan deze versie.</value>
+  </data>
+  <data name="Notice_RunningTitle" xml:space="preserve">
+    <value>Edgepad draait al</value>
+  </data>
+  <data name="Notice_RunningBody" xml:space="preserve">
+    <value>Je vindt het in het systeemvak.</value>
+  </data>
+  <data name="Cli_OwnedByOther" xml:space="preserve">
+    <value>Edgepad kon niet starten: {0} is van een andere gebruiker. Verwijder het bestand en start Edgepad opnieuw.</value>
+  </data>
+  <data name="Uinput_Blocked" xml:space="preserve">
+    <value>Invoerapparaten kunnen niet worden aangemaakt: meld je één keer af en weer aan</value>
+  </data>
+  <data name="Uinput_BlockedDetail" xml:space="preserve">
+    <value>Edgepad kan /dev/uinput niet openen, dus de telefoon kan de aanwijzer niet bewegen of typen. Meld je na het installeren één keer af en weer aan, zodat je sessie toegang krijgt. Meer: https://getedgepad.com/docs</value>
+  </data>
 </root>
