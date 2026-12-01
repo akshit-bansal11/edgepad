@@ -182,6 +182,11 @@ class Ui(
         return root
     }
 
+    /** Drops the remembered scroll of the page named [key], so it opens at the top next time. */
+    fun forgetScroll(key: String) {
+        scrolled.remove(key)
+    }
+
     /** Records [scroll]'s offset under [pageKey] and, once the page has laid out, puts it back where it was. */
     private fun remember(scroll: ScrollView) {
         val key = pageKey ?: return
@@ -894,6 +899,7 @@ class Ui(
         summary: CharSequence?,
         onOpen: () -> Unit,
         onSummary: (TextView) -> Unit = {},
+        summaryLines: Int = 1,
     ): LinearLayout =
         LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
@@ -904,7 +910,7 @@ class Ui(
             addView(
                 secondary(summary ?: "", Type.VALUE, palette.dim).apply {
                     gravity = Gravity.END
-                    maxLines = 1
+                    maxLines = summaryLines
                     ellipsize = TextUtils.TruncateAt.END
                     setPaddingRelative(dp(Space.M), 0, 0, 0)
                     onSummary(this)

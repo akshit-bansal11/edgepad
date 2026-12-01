@@ -59,7 +59,14 @@ object SurfaceSettingsScreen {
             val rows = routes.rows
             section(ui.string(R.string.settings_dials))
             card {
-                add(ui.link(ui.string(R.string.corners_title), cornersSummary(ui, settings), rows.corners))
+                add(
+                    ui.link(
+                        ui.string(R.string.corners_title),
+                        cornersSummary(ui, settings),
+                        rows.corners,
+                        summaryLines = 2,
+                    ),
+                )
                 hairline()
                 add(ui.link(ui.string(R.string.settings_profiles), profilesSummary(ui, settings), rows.profiles))
                 hairline()

@@ -1299,6 +1299,8 @@ class MainActivity :
         val fromSettings = childFrom == Screen.SETTINGS && next in settingsPages
         ui.backOverride = if (fromSettings) getString(R.string.settings_system) else null
         // Each screen's list keeps its scroll position, so a trip into a sub-page and back lands where it left.
+        // A page opened from the surface starts at the top; only a trip into a sub-page and back keeps its place.
+        if (screen == Screen.SURFACE) ui.forgetScroll(next.name)
         ui.pageKey = next.name
         statsPage = 0
         statsPhone = false
