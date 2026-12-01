@@ -63,14 +63,14 @@ final class MacUpdater {
                 return try await run(version, progress: progress)
             } catch {
                 Log.write("Edgepad \(version) could not be installed: \(error.localizedDescription)")
-                return "The update could not be installed."
+                return tr("Update_FailInstall", "The update could not be installed.")
             }
         }
         guard let outcome else {
             // Cancelled by Quit, not expired: the caller logs that.
             if Task.isCancelled { return nil }
             Log.write("Edgepad \(version): the install took longer than 20 minutes and was stopped")
-            return "The update took longer than 20 minutes and was stopped."
+            return tr("Update_FailTimeout", "The update took longer than 20 minutes and was stopped.")
         }
         return outcome
     }
@@ -79,21 +79,21 @@ final class MacUpdater {
         guard UpdateKey.isSet, let sumsUrl = UpdateCheck.sumsUrl(version), let sigUrl = UpdateCheck.sigUrl(version),
             let assetUrl = UpdateCheck.assetUrl(version, UpdateCheck.macName(version))
         else {
-            return "Updates are not signed yet."
+            return tr("Update_FailUnsigned", "Updates are not signed yet.")
         }
         guard canReplaceSelf() else {
-            return "Edgepad cannot replace itself here. Move it to Applications first."
+            return tr("Update_FailLocation", "Edgepad cannot replace itself here. Move it to Applications first.")
         }
         guard let sums = await UpdateDownload.getBytes(sumsUrl, maxBytes: UpdateDownload.maxSumsBytes),
             let signature = await UpdateDownload.getBytes(sigUrl, maxBytes: UpdateDownload.maxSignatureBytes)
         else {
-            return "The update could not be downloaded."
+            return tr("Update_FailDownload", "The update could not be downloaded.")
         }
         guard UpdateVerifier.verifySums(sums, derSignature: signature, spki: UpdateKey.spki()),
             let text = String(data: sums, encoding: .utf8),
             let expected = UpdateVerifier.hashFor(sums: text, fileName: UpdateCheck.macName(version))
         else {
-            return "The update's signature did not check out."
+            return tr("Update_FailSignature", "The update's signature did not check out.")
         }
         let fm = FileManager.default
         let bundle = Bundle.main.bundleURL
@@ -106,7 +106,7 @@ final class MacUpdater {
                 assetUrl, to: zip.path, maxBytes: UpdateDownload.maxAssetBytes, progress: progress),
             UpdateVerifier.hashesMatch(actual, expected)
         else {
-            return "The update did not match its signed hash."
+            return tr("Update_FailHash", "The update did not match its signed hash.")
         }
         let unpacked = work.appendingPathComponent("unpacked")
         guard
@@ -119,13 +119,13 @@ final class MacUpdater {
             info["CFBundleShortVersionString"] as? String == "\(version)",
             exec("/usr/bin/codesign", ["--verify", "--strict", new.path])
         else {
-            return "The update was not the expected Edgepad."
+            return tr("Update_FailNotEdgepad", "The update was not the expected Edgepad.")
         }
         do {
             _ = try fm.replaceItemAt(bundle, withItemAt: new)
         } catch {
             Log.write("The update could not be put in place: \(error.localizedDescription)")
-            return "The update could not be put in place."
+            return tr("Update_FailPlace", "The update could not be put in place.")
         }
         // The new copy sees a different version running and takes over from this one.
         let configuration = NSWorkspace.OpenConfiguration()

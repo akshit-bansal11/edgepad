@@ -183,6 +183,33 @@
   <data name="Update_KeepDownloading" xml:space="preserve">
     <value>Blijven downloaden</value>
   </data>
+  <data name="Update_FailInstall" xml:space="preserve">
+    <value>De update kon niet worden geïnstalleerd.</value>
+  </data>
+  <data name="Update_FailTimeout" xml:space="preserve">
+    <value>De update duurde langer dan 20 minuten en is gestopt.</value>
+  </data>
+  <data name="Update_FailUnsigned" xml:space="preserve">
+    <value>Updates zijn nog niet ondertekend.</value>
+  </data>
+  <data name="Update_FailLocation" xml:space="preserve">
+    <value>Edgepad kan zichzelf hier niet vervangen. Verplaats het eerst naar Programma's.</value>
+  </data>
+  <data name="Update_FailDownload" xml:space="preserve">
+    <value>De update kon niet worden gedownload.</value>
+  </data>
+  <data name="Update_FailSignature" xml:space="preserve">
+    <value>De handtekening van de update klopte niet.</value>
+  </data>
+  <data name="Update_FailHash" xml:space="preserve">
+    <value>De update kwam niet overeen met de ondertekende hash.</value>
+  </data>
+  <data name="Update_FailNotEdgepad" xml:space="preserve">
+    <value>De update was niet de verwachte Edgepad.</value>
+  </data>
+  <data name="Update_FailPlace" xml:space="preserve">
+    <value>De update kon niet op zijn plaats worden gezet.</value>
+  </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>Poort in gebruik, {0} wordt gebruikt</value>
   </data>

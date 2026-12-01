@@ -183,6 +183,33 @@
   <data name="Update_KeepDownloading" xml:space="preserve">
     <value>متابعة التنزيل</value>
   </data>
+  <data name="Update_FailInstall" xml:space="preserve">
+    <value>تعذّر تثبيت التحديث.</value>
+  </data>
+  <data name="Update_FailTimeout" xml:space="preserve">
+    <value>استغرق التحديث أكثر من 20 دقيقة فتوقّف.</value>
+  </data>
+  <data name="Update_FailUnsigned" xml:space="preserve">
+    <value>التحديثات غير موقّعة بعد.</value>
+  </data>
+  <data name="Update_FailLocation" xml:space="preserve">
+    <value>لا يستطيع Edgepad استبدال نفسه هنا. انقله أولًا إلى مجلد التطبيقات.</value>
+  </data>
+  <data name="Update_FailDownload" xml:space="preserve">
+    <value>تعذّر تنزيل التحديث.</value>
+  </data>
+  <data name="Update_FailSignature" xml:space="preserve">
+    <value>توقيع التحديث غير صالح.</value>
+  </data>
+  <data name="Update_FailHash" xml:space="preserve">
+    <value>لم يطابق التحديث تجزئته الموقّعة.</value>
+  </data>
+  <data name="Update_FailNotEdgepad" xml:space="preserve">
+    <value>لم يكن التحديث هو Edgepad المتوقع.</value>
+  </data>
+  <data name="Update_FailPlace" xml:space="preserve">
+    <value>تعذّر وضع التحديث في مكانه.</value>
+  </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>المنفذ مستخدم، يُستخدم {0}</value>
   </data>

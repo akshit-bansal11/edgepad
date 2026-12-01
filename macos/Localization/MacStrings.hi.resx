@@ -183,6 +183,33 @@
   <data name="Update_KeepDownloading" xml:space="preserve">
     <value>डाउनलोड जारी रखें</value>
   </data>
+  <data name="Update_FailInstall" xml:space="preserve">
+    <value>अपडेट इंस्टॉल नहीं हो सका।</value>
+  </data>
+  <data name="Update_FailTimeout" xml:space="preserve">
+    <value>अपडेट में 20 मिनट से ज़्यादा लगे, इसलिए उसे रोक दिया गया।</value>
+  </data>
+  <data name="Update_FailUnsigned" xml:space="preserve">
+    <value>अपडेट पर अभी हस्ताक्षर नहीं हुए हैं।</value>
+  </data>
+  <data name="Update_FailLocation" xml:space="preserve">
+    <value>Edgepad यहाँ खुद को बदल नहीं सकता। पहले इसे Applications में ले जाएँ।</value>
+  </data>
+  <data name="Update_FailDownload" xml:space="preserve">
+    <value>अपडेट डाउनलोड नहीं हो सका।</value>
+  </data>
+  <data name="Update_FailSignature" xml:space="preserve">
+    <value>अपडेट का हस्ताक्षर जाँच में खरा नहीं उतरा।</value>
+  </data>
+  <data name="Update_FailHash" xml:space="preserve">
+    <value>अपडेट अपने हस्ताक्षरित हैश से मेल नहीं खाया।</value>
+  </data>
+  <data name="Update_FailNotEdgepad" xml:space="preserve">
+    <value>यह अपडेट अपेक्षित Edgepad नहीं था।</value>
+  </data>
+  <data name="Update_FailPlace" xml:space="preserve">
+    <value>अपडेट को उसकी जगह पर नहीं रखा जा सका।</value>
+  </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>पोर्ट व्यस्त है, {0} इस्तेमाल हो रहा है</value>
   </data>

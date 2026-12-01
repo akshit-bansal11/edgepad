@@ -183,6 +183,33 @@
   <data name="Update_KeepDownloading" xml:space="preserve">
     <value>Continuer le téléchargement</value>
   </data>
+  <data name="Update_FailInstall" xml:space="preserve">
+    <value>La mise à jour n'a pas pu être installée.</value>
+  </data>
+  <data name="Update_FailTimeout" xml:space="preserve">
+    <value>La mise à jour a duré plus de 20 minutes et a été arrêtée.</value>
+  </data>
+  <data name="Update_FailUnsigned" xml:space="preserve">
+    <value>Les mises à jour ne sont pas encore signées.</value>
+  </data>
+  <data name="Update_FailLocation" xml:space="preserve">
+    <value>Edgepad ne peut pas se remplacer ici. Déplacez-le d'abord dans Applications.</value>
+  </data>
+  <data name="Update_FailDownload" xml:space="preserve">
+    <value>La mise à jour n'a pas pu être téléchargée.</value>
+  </data>
+  <data name="Update_FailSignature" xml:space="preserve">
+    <value>La signature de la mise à jour n'est pas valide.</value>
+  </data>
+  <data name="Update_FailHash" xml:space="preserve">
+    <value>La mise à jour ne correspondait pas à son empreinte signée.</value>
+  </data>
+  <data name="Update_FailNotEdgepad" xml:space="preserve">
+    <value>La mise à jour n'était pas l'Edgepad attendu.</value>
+  </data>
+  <data name="Update_FailPlace" xml:space="preserve">
+    <value>La mise à jour n'a pas pu être mise en place.</value>
+  </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>Port occupé, utilisation de {0}</value>
   </data>
