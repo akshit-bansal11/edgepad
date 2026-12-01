@@ -248,8 +248,10 @@ class Settings(
     /** The version this phone last showed the "Updated to" note for; empty on a first install. */
     var seenVersion by pref({ prefs.getString(KEY_SEEN_VERSION, "").orEmpty() }) { putString(KEY_SEEN_VERSION, it) }
 
-    /** The version the opening screen was last shown for; empty before the first launch. */
+    /** The version the What's new sheet was last opened for; set at once on a first install, which has nothing new. */
     var whatsNewVersion by pref({ prefs.getString(KEY_WHATS_NEW, "").orEmpty() }) { putString(KEY_WHATS_NEW, it) }
+
+    /** The version the opening screen was last shown for; empty before the first launch. */
     var openingVersion by pref({ prefs.getString(KEY_OPENING, "").orEmpty() }) { putString(KEY_OPENING, it) }
 
     /** The newest release the last answer named, such as "3.2.1"; empty before any answer. */

@@ -395,6 +395,9 @@ class ControlSurface(
     /** The user's own Hide media switch: the now-playing pill and its scrub bar, apart from the dials. */
     private var mediaHidden = false
 
+    /** The Focus shape hid the now-playing pill, so showing the dials again shows it too. */
+    private var mediaFromFocus = false
+
     // The touch in progress.
     private var activeDial = -1
     private var lastS = 0f
@@ -1505,6 +1508,8 @@ class ControlSurface(
                 when (target.mode) {
                     PadMode.FOCUS -> {
                         dialsHidden = true
+                        // Focus hides the pill too, and gives it back with the dials unless Hide media had it already.
+                        mediaFromFocus = !mediaHidden
                         mediaHidden = true
                         userHidden = true
                     }
@@ -1624,6 +1629,7 @@ class ControlSurface(
 
     /** The Hide media switch: the now-playing pill goes, the dials stay. */
     fun setMediaHidden(hidden: Boolean) {
+        mediaFromFocus = false
         if (mediaHidden == hidden) return
         mediaHidden = hidden
         cancelTouches(SystemClock.uptimeMillis())
@@ -1633,6 +1639,10 @@ class ControlSurface(
     /** AND-A-16: the Controls popup's Hide dials switch. */
     fun setDialsHidden(hidden: Boolean) {
         userHidden = hidden
+        if (!hidden && mediaFromFocus) {
+            mediaFromFocus = false
+            mediaHidden = false
+        }
         // Air mouse keeps them hidden whatever this says; [airOff] brings back what the user chose.
         val shown = hidden || airMode
         if (dialsHidden == shown) return
