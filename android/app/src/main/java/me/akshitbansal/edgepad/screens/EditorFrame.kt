@@ -10,6 +10,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.ScrollView
+import android.widget.TextView
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
@@ -379,7 +380,7 @@ object EditorFrame {
      */
     private fun resetIcon(
         ui: Ui,
-        hint: View,
+        hint: TextView,
         label: String,
         onReset: () -> Unit,
     ): View {
@@ -393,6 +394,7 @@ object EditorFrame {
                 idle.visibility = View.VISIBLE
                 armed.visibility = View.GONE
                 hint.visibility = View.INVISIBLE
+                button.contentDescription = label
             }
         val icon = ui.dp(RESET_ICON_DP)
         val centre = FrameLayout.LayoutParams(icon, icon, Gravity.CENTER)
@@ -400,6 +402,9 @@ object EditorFrame {
             val gap = (ui.dp(Space.TOUCH) - ui.dp(RESET_DP)) / 2
             background = InsetDrawable(ui.rounded(ui.palette.accentSoft, RESET_DP / 2), gap, gap, gap, gap)
             contentDescription = label
+            // The second tap is the one that resets, and the hint says so only on screen: a change of description
+            // is what a screen reader reads out.
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             tooltipText = label
             addView(idle, centre)
             addView(armed, FrameLayout.LayoutParams(icon, icon, Gravity.CENTER))
@@ -412,6 +417,7 @@ object EditorFrame {
                     idle.visibility = View.GONE
                     armed.visibility = View.VISIBLE
                     hint.visibility = View.VISIBLE
+                    contentDescription = "$label. ${hint.text}"
                     postDelayed(revert, CONFIRM_MS)
                 }
             }

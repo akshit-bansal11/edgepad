@@ -159,6 +159,9 @@ class Settings(
     /** Content follows the fingers, as on Windows' own touchpads; off scrolls the other way. */
     var naturalScroll by flag("naturalScroll", true)
 
+    /** One finger held still draws a shape instead of dragging (the Shapes switch). */
+    var shapeHold by flag("shapeHold", false)
+
     /** Gesture hints on the trackpad. Off by default (owner, 2026-11-18); Settings turns them on. */
     var hints by flag("hints", false)
 
@@ -244,6 +247,9 @@ class Settings(
 
     /** The version this phone last showed the "Updated to" note for; empty on a first install. */
     var seenVersion by pref({ prefs.getString(KEY_SEEN_VERSION, "").orEmpty() }) { putString(KEY_SEEN_VERSION, it) }
+
+    /** The version the What's new sheet was last opened for; set at once on a first install, which has nothing new. */
+    var whatsNewVersion by pref({ prefs.getString(KEY_WHATS_NEW, "").orEmpty() }) { putString(KEY_WHATS_NEW, it) }
 
     /** The version the opening screen was last shown for; empty before the first launch. */
     var openingVersion by pref({ prefs.getString(KEY_OPENING, "").orEmpty() }) { putString(KEY_OPENING, it) }
@@ -512,6 +518,26 @@ class Settings(
 
     private fun sensitivityKey(kind: DialKind): String = "sensitivity.${kind.name}"
 
+    /**
+     * Whether a slide raises a dial by the same plain rule on every edge (right or up raises) rather than by following
+     * the edge clockwise, as a knob turns. Off is the way dials have always worked.
+     */
+    var simpleDials by flag("simpleDials", false)
+
+    /** Whether [kind] runs against the direction [simpleDials] gives it. */
+    fun reversedDial(kind: DialKind): Boolean = prefs.getBoolean(reverseKey(kind), false)
+
+    fun setReversedDial(
+        kind: DialKind,
+        reversed: Boolean,
+    ) {
+        val edit = prefs.edit()
+        if (reversed) edit.putBoolean(reverseKey(kind), true) else edit.remove(reverseKey(kind))
+        edit.apply()
+    }
+
+    private fun reverseKey(kind: DialKind): String = "reverse.${kind.name}"
+
     fun gesture(gesture: Gesture): GestureAction {
         val name = prefs.getString("gesture.${gesture.name}", null)
         val stored = GestureAction.entries.firstOrNull { it.name == name } ?: gesture.default
@@ -749,6 +775,7 @@ class Settings(
         private const val KEY_LATEST_VERSION = "latestVersion"
         private const val KEY_SEEN_VERSION = "seenVersion"
         private const val KEY_OPENING = "openingVersion"
+        private const val KEY_WHATS_NEW = "whatsNewVersion"
         private const val KEY_SENSITIVITY = "sensitivity"
         private const val KEY_AIR_SENSITIVITY = "airSensitivity"
         private const val KEY_AIR_DEAD_ZONE = "airDeadZone"

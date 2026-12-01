@@ -201,6 +201,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">触感反馈</string>
   <string name="snap_round">吸附到整数</string>
+  <string name="dial_simple">简单方向:向右或向上增加</string>
+  <string name="dial_reverse">反转%1$s</string>
   <string name="natural_scrolling">自然滚动</string>
   <string name="gesture_hints">显示手势提示</string>
   <string name="settings_appearance">外观</string>
@@ -255,6 +257,7 @@
   <string name="color_pink">粉色</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">图形</string>
+  <string name="shapes_hold">单指按住绘制形状</string>
   <plurals name="shapes_summary">
     <item quantity="other">已绘制 %1$d 个</item>
   </plurals>
@@ -394,7 +397,8 @@
   <string name="controls_hidden">已隐藏</string>
   <string name="controls_all_hidden">所有图块都已隐藏。点按“编辑”可重新显示。</string>
   <string name="controls_toggle_tile">隐藏或显示%1$s</string>
-  <string name="controls_hide_dials">隐藏标尺和媒体</string>
+  <string name="controls_hide_dials">隐藏标尺</string>
+  <string name="controls_hide_media">隐藏媒体</string>
   <string name="controls_blackout">闲置时熄屏</string>
   <string name="controls_open">打开%1$s</string>
   <string name="controls_needs_newer">这台电脑不支持此功能。如果它运行的是旧版 Edgepad，请更新后重新连接。</string>
@@ -466,6 +470,8 @@
   <string name="annotate_clear">清除</string>
   <string name="annotate_clear_title">清除绘制内容？</string>
   <string name="annotate_clear_body">电脑屏幕上的所有笔迹都会消失，且无法撤销。</string>
+  <string name="clip_clear_title">要清除剪贴板历史记录吗？</string>
+  <string name="clip_clear_body">所有已保存的复制内容都会从这部手机中删除，且无法撤销。</string>
   <string name="annotate_to_sign_title">切换到签名？</string>
   <string name="annotate_to_sign_body">当前的绘制内容将被丢弃，电脑会另起一页。</string>
   <string name="annotate_from_sign_title">离开签名？</string>
@@ -577,4 +583,6 @@
   <string name="notify_channel">笔记本通知</string>
   <string name="notify_setting">显示笔记本通知</string>
   <string name="notify_setting_hint">笔记本通知需要在笔记本的 Edgepad 菜单中打开同一开关。</string>
+  <string name="whats_new_title">新功能</string>
+  <string name="whats_new_done">知道了</string>
 </resources>

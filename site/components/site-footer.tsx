@@ -10,6 +10,10 @@ const FEATURED = [
     name: "ScrollLaunch",
     href: "https://www.scrolllaunch.com/products/edgepad?ref=badge",
   },
+  {
+    name: "WINchester Channel (YouTube)",
+    href: "https://www.youtube.com/watch?v=WMgWtFNndXM",
+  },
 ];
 
 /** Shared by the landing page and the documentation page. */

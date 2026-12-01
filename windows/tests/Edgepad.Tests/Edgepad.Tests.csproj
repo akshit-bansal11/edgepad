@@ -17,4 +17,9 @@
     <ProjectReference Include="..\..\src\Edgepad\Edgepad.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- One copy of the culture pin, shared with the other test projects: it is the same fixture in each. -->
+    <Compile Include="..\..\..\shared\Edgepad.Core.Tests\TestCulture.cs" Link="TestCulture.cs" />
+  </ItemGroup>
+
 </Project>

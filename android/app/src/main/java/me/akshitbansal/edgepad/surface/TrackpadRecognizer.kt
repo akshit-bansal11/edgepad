@@ -104,6 +104,12 @@ class TrackpadRecognizer(
      */
     var holdGrips = true
 
+    /**
+     * Set from the Shapes switch: one finger held still arms a stroke instead of gripping the button, and what is
+     * drawn from there goes to [onShape]. Region selection ignores it, so Capture's drag stays instant.
+     */
+    var shapeHold = false
+
     private var fingers = 0
     private var maxFingers = 0
     private var startTime = 0L
@@ -238,7 +244,7 @@ class TrackpadRecognizer(
         }
 
         when (maxFingers) {
-            1 -> if (moved) pointer(dx, dy)
+            1 -> if (moved && !shaping) pointer(dx, dy)
             2 -> if (!shaping) twoFingers(xs, ys, dx, dy, fromStartX, fromStartY)
             else -> swipe(cx, cy, fromStartX, fromStartY)
         }
@@ -258,6 +264,11 @@ class TrackpadRecognizer(
             // Selecting presses on the first move instead: a hold gripping here and then lifting unmoved would
             // be the very click that ends a Snipping Tool selection as a few pixels.
             if (selecting || !holdGrips) return
+            if (shapeHold && onShape != null) {
+                pendingPress = false
+                shaping = true
+                return
+            }
             // Hold-still wins over a pending tap-drag. The press is then at least HOLD_MS after the touch,
             // so it can still land inside the laptop's double-click time only after a very quick tap; accepted.
             pendingPress = false
@@ -282,7 +293,9 @@ class TrackpadRecognizer(
         }
 
     /** Exactly two fingers and never more, or the one left drawing alone: the only touches a stroke takes. */
-    private fun strokeFingers(): Boolean = maxFingers == 2 && (fingers == 2 || (drawingAlone && fingers == 1))
+    private fun strokeFingers(): Boolean =
+        (maxFingers == 2 && (fingers == 2 || (drawingAlone && fingers == 1))) ||
+            (shapeHold && onShape != null && !selecting && holdGrips && maxFingers == 1 && fingers == 1)
 
     /**
      * Keeps one more sample of the stroke. A full buffer stops taking them rather than growing or dropping

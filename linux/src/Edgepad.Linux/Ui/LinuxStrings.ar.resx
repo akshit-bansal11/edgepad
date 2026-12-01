@@ -606,4 +606,34 @@
   <data name="Xfer_ReasonNotSent" xml:space="preserve">
     <value>لم يُرسل</value>
   </data>
+  <data name="Phone_Unnamed" xml:space="preserve">
+    <value>هاتف</value>
+  </data>
+  <data name="Cli_NotRunning" xml:space="preserve">
+    <value>Edgepad غير قيد التشغيل. شغّله ثم أرسل الملف مرة أخرى.</value>
+  </data>
+  <data name="Cli_NoDisplay" xml:space="preserve">
+    <value>تعذّر على Edgepad فتح شاشة؛ يعمل بدون أيقونة في شريط النظام.</value>
+  </data>
+  <data name="Notice_StartFailedTitle" xml:space="preserve">
+    <value>تعذّر تشغيل Edgepad</value>
+  </data>
+  <data name="Notice_StillRunning" xml:space="preserve">
+    <value>Edgepad {0} لا يزال قيد التشغيل. أغلقه من شريط النظام ثم شغّل هذا الإصدار.</value>
+  </data>
+  <data name="Notice_RunningTitle" xml:space="preserve">
+    <value>Edgepad قيد التشغيل بالفعل</value>
+  </data>
+  <data name="Notice_RunningBody" xml:space="preserve">
+    <value>ستجده في شريط النظام.</value>
+  </data>
+  <data name="Cli_OwnedByOther" xml:space="preserve">
+    <value>تعذّر تشغيل Edgepad: الملف {0} يخص مستخدمًا آخر. احذفه ثم شغّل Edgepad مرة أخرى.</value>
+  </data>
+  <data name="Uinput_Blocked" xml:space="preserve">
+    <value>تعذّر إنشاء أجهزة الإدخال: سجّل الخروج ثم الدخول مرة واحدة</value>
+  </data>
+  <data name="Uinput_BlockedDetail" xml:space="preserve">
+    <value>لا يستطيع Edgepad فتح /dev/uinput، لذا لا يمكن للهاتف تحريك المؤشر أو الكتابة. سجّل الخروج ثم الدخول مرة واحدة بعد التثبيت ليحصل حسابك على الإذن. المزيد: https://getedgepad.com/docs</value>
+  </data>
 </root>

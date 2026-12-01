@@ -15,8 +15,11 @@ internal static class PhoneLabel
     /// <summary>A name cannot legitimately be longer than its field on the wire, so nothing past this is looked at.</summary>
     public const int MaxInputRunes = 256;
 
-    /// <summary>What a phone is called when nothing usable is left of its name.</summary>
-    public const string Unnamed = "A phone";
+    /// <summary>
+    /// What a phone is called when nothing usable is left of its name. English until the app sets its own translation
+    /// at start, before any session runs.
+    /// </summary>
+    public static string Unnamed { get; set; } = "A phone";
 
     private const string AllowedPunctuation = "'-_.()";
 

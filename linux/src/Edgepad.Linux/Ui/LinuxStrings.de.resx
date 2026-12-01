@@ -606,4 +606,34 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Xfer_ReasonNotSent" xml:space="preserve">
     <value>sie wurde nicht gesendet</value>
   </data>
+  <data name="Phone_Unnamed" xml:space="preserve">
+    <value>Ein Telefon</value>
+  </data>
+  <data name="Cli_NotRunning" xml:space="preserve">
+    <value>Edgepad läuft nicht. Starte es und sende die Datei dann erneut.</value>
+  </data>
+  <data name="Cli_NoDisplay" xml:space="preserve">
+    <value>Edgepad konnte keine Anzeige öffnen und läuft ohne Tray-Symbol.</value>
+  </data>
+  <data name="Notice_StartFailedTitle" xml:space="preserve">
+    <value>Edgepad konnte nicht starten</value>
+  </data>
+  <data name="Notice_StillRunning" xml:space="preserve">
+    <value>Edgepad {0} läuft noch. Beende es über das Tray-Symbol und starte dann diese Version.</value>
+  </data>
+  <data name="Notice_RunningTitle" xml:space="preserve">
+    <value>Edgepad läuft bereits</value>
+  </data>
+  <data name="Notice_RunningBody" xml:space="preserve">
+    <value>Du findest es im Tray.</value>
+  </data>
+  <data name="Cli_OwnedByOther" xml:space="preserve">
+    <value>Edgepad konnte nicht starten: {0} gehört einem anderen Benutzer. Entferne die Datei und starte Edgepad erneut.</value>
+  </data>
+  <data name="Uinput_Blocked" xml:space="preserve">
+    <value>Eingabegeräte können nicht erstellt werden: einmal ab- und wieder anmelden</value>
+  </data>
+  <data name="Uinput_BlockedDetail" xml:space="preserve">
+    <value>Edgepad kann /dev/uinput nicht öffnen, daher kann das Telefon den Zeiger nicht bewegen oder tippen. Melde dich nach der Installation einmal ab und wieder an, damit deine Sitzung Zugriff bekommt. Mehr: https://getedgepad.com/docs</value>
+  </data>
 </root>

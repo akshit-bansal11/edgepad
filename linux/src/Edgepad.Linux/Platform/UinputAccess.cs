@@ -8,14 +8,6 @@ namespace Edgepad.Platform;
 /// </summary>
 internal static class UinputAccess
 {
-    /// <summary>What the status line says in place of "Connected to".</summary>
-    public const string Blocked = "Cannot create input devices: log out and back in once";
-
-    /// <summary>The notification's body, which can carry what the status line cannot.</summary>
-    public const string BlockedDetail =
-        "Edgepad cannot open /dev/uinput, so the phone cannot move the pointer or type. Log out and back in once "
-            + "after installing, so your session gets access. More: https://getedgepad.com/docs";
-
     // 1 when blocked. An int so a flip is one atomic exchange: two threads probing at once raise Changed once.
     private static int blocked;
 

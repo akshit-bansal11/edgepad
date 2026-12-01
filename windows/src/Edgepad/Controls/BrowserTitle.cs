@@ -144,7 +144,7 @@ internal static partial class BrowserTitle
     /// <summary>The window in front and its title: one cheap call, and different whenever the front window or its tab changes.</summary>
     private static unsafe string ForegroundKey()
     {
-        var window = GetForegroundWindow();
+        var window = Injection.NativeMethods.GetForegroundWindow();
         var length = Math.Min(GetWindowTextLengthW(window), MaxTitleLength);
         if (length <= 0)
         {
@@ -155,9 +155,6 @@ internal static partial class BrowserTitle
         var copied = GetWindowTextW(window, text, length + 1);
         return window.ToString(CultureInfo.InvariantCulture) + "|" + new string(text, 0, copied);
     }
-
-    [LibraryImport("user32.dll")]
-    private static partial nint GetForegroundWindow();
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

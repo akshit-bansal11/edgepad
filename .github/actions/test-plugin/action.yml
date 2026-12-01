@@ -1,0 +1,12 @@
+name: Test the plugin
+description: >-
+  The Claude Code / Codex plugin's Node scripts and templates, as plain node:test. Needs the repository checked out and
+  Node set up. The one copy of the step CI and the release both run, so the two cannot drift apart.
+runs:
+  using: composite
+  steps:
+    - name: Test the plugin
+      shell: bash
+      run: |
+        test -f plugins/edgepad/hooks/hooks.claude.json || { echo "::error::plugins/edgepad/hooks/hooks.claude.json is missing."; exit 1; }
+        node --test plugins/test/*.test.mjs

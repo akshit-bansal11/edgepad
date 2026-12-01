@@ -206,6 +206,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">Haptische feedback</string>
   <string name="snap_round">Vastklikken op ronde getallen</string>
+  <string name="dial_simple">Eenvoudige richting: rechts of omhoog verhoogt</string>
+  <string name="dial_reverse">%1$s omkeren</string>
   <string name="natural_scrolling">Natuurlijk scrollen</string>
   <string name="gesture_hints">Gebaartips tonen</string>
   <string name="settings_appearance">Weergave</string>
@@ -260,6 +262,7 @@
   <string name="color_pink">Roze</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Vormen</string>
+  <string name="shapes_hold">Vorm tekenen met één vinger vast</string>
   <plurals name="shapes_summary">
     <item quantity="one">%1$d getekend</item>
     <item quantity="other">%1$d getekend</item>
@@ -399,7 +402,8 @@
   <string name="controls_hidden">Verborgen</string>
   <string name="controls_all_hidden">Alle tegels zijn verborgen. Tik op Bewerken om ze weer te tonen.</string>
   <string name="controls_toggle_tile">%1$s verbergen of tonen</string>
-  <string name="controls_hide_dials">Regelaars en media verbergen</string>
+  <string name="controls_hide_dials">Regelaars verbergen</string>
+  <string name="controls_hide_media">Media verbergen</string>
   <string name="controls_blackout">Scherm zwart bij inactiviteit</string>
   <string name="controls_open">%1$s openen</string>
   <string name="controls_needs_newer">Deze laptop biedt dit niet. Draait er een oudere Edgepad op, werk die dan bij en verbind opnieuw.</string>
@@ -471,6 +475,8 @@
   <string name="annotate_clear">Wissen</string>
   <string name="annotate_clear_title">Tekening wissen?</string>
   <string name="annotate_clear_body">Alle lijnen verdwijnen van het laptopscherm. Dit kan niet ongedaan worden gemaakt.</string>
+  <string name="clip_clear_title">Klembordgeschiedenis wissen?</string>
+  <string name="clip_clear_body">Alle bewaarde kopieën worden van deze telefoon verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
   <string name="annotate_to_sign_title">Overschakelen naar Ondertekenen?</string>
   <string name="annotate_to_sign_body">De tekening tot nu toe wordt weggegooid en de laptop begint met een nieuwe pagina.</string>
   <string name="annotate_from_sign_title">Ondertekenen verlaten?</string>
@@ -589,4 +595,6 @@
   <string name="notify_channel">Laptopmeldingen</string>
   <string name="notify_setting">Laptopmeldingen tonen</string>
   <string name="notify_setting_hint">Laptopmeldingen hebben dezelfde schakelaar nodig in het Edgepad-menu van de laptop.</string>
+  <string name="whats_new_title">Nieuw</string>
+  <string name="whats_new_done">Begrepen</string>
 </resources>

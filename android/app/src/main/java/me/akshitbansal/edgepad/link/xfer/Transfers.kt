@@ -234,6 +234,9 @@ object Transfers {
     ) {
         @Volatile private var bulk: ((Frame) -> Unit)? = null
 
+        // Pushes out what the second socket has gathered; nothing while there is no second socket.
+        @Volatile private var flushBulk: () -> Unit = {}
+
         // The receiver's idle check: one delayed post while a file is arriving, none otherwise.
         private val idle = Handler(Looper.getMainLooper())
 
@@ -261,6 +264,7 @@ object Transfers {
                     progress.setPaused(held)
                     notice.held(held)
                 },
+                flush = { flushBulk() },
             )
 
         // Built on the first XFER frame: its start purges old parts, which is file work the main thread must not do.
@@ -291,12 +295,10 @@ object Transfers {
                         receiveHeld(held)
                         notice.held(held)
                     },
+                    sendingId = { sender.sendingId },
                 )
             }
         private val receiver by receiverOnce
-
-        /** Whether files are going out now. */
-        val sending: Boolean get() = batcher.busy
 
         internal val connected: Boolean get() = link.connected
 
@@ -308,12 +310,13 @@ object Transfers {
             routeXfer(frame, sender) { receiver }
         }
 
-        // The link is gone. A file held by either end keeps its part (the next BEGIN of it resumes); any other is dropped.
+        // The link is gone. A file arriving keeps its part, held or not (the next BEGIN of it resumes, and an old part is
+        // purged after XferLimits.PARTIAL_KEPT_MS), so a Wi-Fi blip does not throw away what already came.
         internal fun end() {
-            if (receiverOnce.isInitialized() && receiver.held) {
+            if (receiverOnce.isInitialized() && receiver.busy) {
                 batcher.cancel()
-                receiver.close()
-                closeReceive(XferFailure.LINK_LOST)
+                // A file already being saved finishes on its own and is reported as arrived: no failure for it.
+                if (receiver.close()) closeReceive(XferFailure.LINK_LOST)
             } else {
                 cancel()
             }
@@ -361,12 +364,6 @@ object Transfers {
             enqueue(failedUris)
         }
 
-        /** Sends the one document [uri], blocking; the code of how it ended. */
-        fun send(uri: Uri): XferCode {
-            val result = sendAll(listOf(uri))
-            return result.failed.firstOrNull()?.let { codeOf(it.why) } ?: XferCode.SAVED
-        }
-
         private fun labelOf(uri: Uri) = uri.lastPathSegment ?: uri.toString()
 
         private fun sendOne(
@@ -380,6 +377,7 @@ object Transfers {
                 return socket?.background { sendOn(uri, name, size) } ?: sendOn(uri, name, size)
             } finally {
                 bulk = null
+                flushBulk = {}
                 socket?.close()
             }
         }
@@ -390,6 +388,8 @@ object Transfers {
             size: Long,
         ): XferCode {
             nextId = nextId % MAX_ID + 1
+            // Not the id of the file arriving the other way: a status names only an id.
+            if (receiverOnce.isInitialized() && receiver.arrivingId == nextId) nextId = nextId % MAX_ID + 1
             val at = progress.snapshot
             return sender.send(
                 open = { app.contentResolver.openInputStream(uri) ?: throw IOException("No stream for $uri") },
@@ -429,6 +429,7 @@ object Transfers {
                 )
             if (!socket.open()) return null
             bulk = socket.writer(link::send)
+            flushBulk = socket::flush
             return socket
         }
     }
@@ -455,18 +456,6 @@ internal fun receiveMayOpen(
     sendsRunning: Int,
     card: XferProgress,
 ): Boolean = sendsRunning == 0 && !card.holdsFailedSend()
-
-/** The wire code a single-file caller gets for [failure]: local failures read as a refusal, as they always did. */
-internal fun codeOf(failure: XferFailure): XferCode =
-    when (failure) {
-        XferFailure.DAMAGED -> XferCode.BAD_HASH
-        XferFailure.WRITE_FAILED -> XferCode.WRITE_FAILED
-        XferFailure.BUSY -> XferCode.BUSY
-        XferFailure.TIMED_OUT -> XferCode.TIMED_OUT
-        XferFailure.LINK_LOST -> XferCode.SESSION_ENDED
-        XferFailure.CANCELLED -> XferCode.CANCELLED
-        XferFailure.REFUSED, XferFailure.UNREADABLE, XferFailure.TOO_BIG, XferFailure.NOT_SENT -> XferCode.REJECTED
-    }
 
 /**
  * The queue of one link's outgoing files: one batch at a time, files one after another, more appended while it runs.

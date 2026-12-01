@@ -183,6 +183,33 @@
   <data name="Update_KeepDownloading" xml:space="preserve">
     <value>ダウンロードを続ける</value>
   </data>
+  <data name="Update_FailInstall" xml:space="preserve">
+    <value>アップデートをインストールできませんでした。</value>
+  </data>
+  <data name="Update_FailTimeout" xml:space="preserve">
+    <value>アップデートに20分以上かかったため、停止しました。</value>
+  </data>
+  <data name="Update_FailUnsigned" xml:space="preserve">
+    <value>アップデートにはまだ署名がありません。</value>
+  </data>
+  <data name="Update_FailLocation" xml:space="preserve">
+    <value>Edgepad はここでは自分自身を置き換えられません。先に「アプリケーション」へ移動してください。</value>
+  </data>
+  <data name="Update_FailDownload" xml:space="preserve">
+    <value>アップデートをダウンロードできませんでした。</value>
+  </data>
+  <data name="Update_FailSignature" xml:space="preserve">
+    <value>アップデートの署名を確認できませんでした。</value>
+  </data>
+  <data name="Update_FailHash" xml:space="preserve">
+    <value>アップデートが署名済みハッシュと一致しませんでした。</value>
+  </data>
+  <data name="Update_FailNotEdgepad" xml:space="preserve">
+    <value>アップデートが想定された Edgepad ではありませんでした。</value>
+  </data>
+  <data name="Update_FailPlace" xml:space="preserve">
+    <value>アップデートを所定の場所に置けませんでした。</value>
+  </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>ポートが使用中のため {0} を使用</value>
   </data>

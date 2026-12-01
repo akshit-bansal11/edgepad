@@ -65,7 +65,7 @@ object TipCard {
                 this.gravity = Gravity.CENTER_VERTICAL
                 background = ui.rounded(p.popover, Space.CARD_RADIUS)
                 elevation = ui.dp(ELEVATION_DP).toFloat()
-                setPadding(ui.dp(Space.M), 0, 0, 0)
+                setPaddingRelative(ui.dp(Space.M), 0, 0, 0)
                 alpha = 0f
                 translationY = ui.dp(SLIDE_DP).toFloat()
             }

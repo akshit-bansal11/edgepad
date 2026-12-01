@@ -183,6 +183,33 @@
   <data name="Update_KeepDownloading" xml:space="preserve">
     <value>Weiter herunterladen</value>
   </data>
+  <data name="Update_FailInstall" xml:space="preserve">
+    <value>Das Update konnte nicht installiert werden.</value>
+  </data>
+  <data name="Update_FailTimeout" xml:space="preserve">
+    <value>Das Update dauerte länger als 20 Minuten und wurde gestoppt.</value>
+  </data>
+  <data name="Update_FailUnsigned" xml:space="preserve">
+    <value>Updates sind noch nicht signiert.</value>
+  </data>
+  <data name="Update_FailLocation" xml:space="preserve">
+    <value>Edgepad kann sich hier nicht selbst ersetzen. Verschiebe es zuerst in den Ordner „Programme“.</value>
+  </data>
+  <data name="Update_FailDownload" xml:space="preserve">
+    <value>Das Update konnte nicht heruntergeladen werden.</value>
+  </data>
+  <data name="Update_FailSignature" xml:space="preserve">
+    <value>Die Signatur des Updates war nicht gültig.</value>
+  </data>
+  <data name="Update_FailHash" xml:space="preserve">
+    <value>Das Update stimmte nicht mit seinem signierten Hash überein.</value>
+  </data>
+  <data name="Update_FailNotEdgepad" xml:space="preserve">
+    <value>Das Update war nicht das erwartete Edgepad.</value>
+  </data>
+  <data name="Update_FailPlace" xml:space="preserve">
+    <value>Das Update konnte nicht eingesetzt werden.</value>
+  </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>Port belegt, verwende {0}</value>
   </data>

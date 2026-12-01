@@ -93,7 +93,8 @@ internal fun probeAddress(
                 s.soTimeout = REPLY_MS
                 val reply = initiator.info(s.getInputStream(), s.getOutputStream())
                 if (reply.status != LinkWire.STATUS_OK || reply.laptopId.size != LinkWire.ID_LENGTH) return@use
-                val name = reply.name.ifBlank { address.host }
+                // Typed by hand, so the laptop is not one this phone has met: its name is cut to what a list can show.
+                val name = reply.name.ifBlank { address.host }.take(MAX_LAPTOP_NAME)
                 return Found(reply.laptopId, name, hosts, address.port, Transport.WIFI, reply.protocolVersion)
             }
         } catch (e: IOException) {

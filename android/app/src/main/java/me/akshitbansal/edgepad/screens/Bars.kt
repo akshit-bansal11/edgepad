@@ -1,0 +1,117 @@
+package me.akshitbansal.edgepad.screens
+
+import android.content.Context
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import me.akshitbansal.edgepad.Space
+
+/**
+ * A label and a control side by side, or stacked (label above, control under it, both at the start) when
+ * together with [gap] they are wider than the row. The orientation is settled in [onMeasure], and only
+ * written when it changes.
+ */
+internal class StackingRow(
+    context: Context,
+    private val label: View,
+    private val control: View,
+    private val gap: Int,
+) : LinearLayout(context) {
+    /** For layout tools only (lint ViewConstructor); the app always passes its label and control. */
+    constructor(context: Context) : this(context, View(context), View(context), 0)
+
+    private var stacked = false
+
+    init {
+        gravity = Gravity.CENTER_VERTICAL
+        addView(label)
+        addView(control)
+        arrange()
+    }
+
+    private fun arrange() {
+        val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
+        if (stacked) {
+            orientation = VERTICAL
+            label.layoutParams = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, wrap)
+            control.layoutParams = LayoutParams(wrap, wrap).apply { gravity = Gravity.START }
+        } else {
+            orientation = HORIZONTAL
+            label.layoutParams = LayoutParams(0, wrap, 1f)
+            control.layoutParams = LayoutParams(wrap, wrap)
+        }
+    }
+
+    override fun onMeasure(
+        widthMeasureSpec: Int,
+        heightMeasureSpec: Int,
+    ) {
+        val free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        label.measure(free, free)
+        control.measure(free, free)
+        val fits =
+            label.measuredWidth + control.measuredWidth + gap <=
+                MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+        if (stacked == fits) {
+            stacked = !fits
+            arrange()
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+}
+
+/**
+ * The nav bar's frame. Its centred title is kept clear of whatever sits at either end by measuring both ends
+ * first, rather than by a fixed margin: at a large font size the back link alone outgrows any margin chosen
+ * for the default size, and the title then ran under it.
+ */
+internal class NavBar(
+    context: Context,
+) : FrameLayout(context) {
+    /** What sits at either end: the back link or the mark, and the actions. */
+    var ends: List<View> = emptyList()
+
+    /** The title, when it is centred over the whole bar rather than set beside the mark. */
+    var centred: View? = null
+
+    /** The back link's written name, hidden when it will not fit beside the title. */
+    var label: View? = null
+
+    override fun onMeasure(
+        widthMeasureSpec: Int,
+        heightMeasureSpec: Int,
+    ) {
+        centred?.let { title ->
+            val room = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+            val gap = (resources.displayMetrics.density * Space.S).toInt()
+            val atMost = MeasureSpec.makeMeasureSpec(room, MeasureSpec.AT_MOST)
+
+            // The ends are measured at their natural width and pinned, so the measure below keeps it.
+            fun clear(): Int {
+                ends.forEach {
+                    it.layoutParams.width = ViewGroup.LayoutParams.WRAP_CONTENT
+                    it.measure(atMost, heightMeasureSpec)
+                    it.layoutParams.width = it.measuredWidth
+                }
+                // The same room on both sides, so the title stays centred on the bar and not between its ends.
+                return (ends.maxOfOrNull { it.measuredWidth } ?: 0) + gap
+            }
+            title.measure(atMost, MeasureSpec.UNSPECIFIED)
+            label?.visibility = View.VISIBLE
+            var side = clear()
+            // When the back label and the title cannot both fit, the label gives way to the chevron alone. The
+            // back link keeps its full name for TalkBack.
+            if (label != null && title.measuredWidth + 2 * side > room) {
+                label?.visibility = View.GONE
+                side = clear()
+            }
+            (title.layoutParams as ViewGroup.MarginLayoutParams).apply {
+                marginStart = side
+                marginEnd = side
+            }
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+}

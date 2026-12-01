@@ -39,6 +39,8 @@ object SurfaceSettingsScreen {
         val back: () -> Unit,
         val dialsHidden: Boolean,
         val onHideDials: (Boolean) -> Unit,
+        val mediaHidden: Boolean,
+        val onHideMedia: (Boolean) -> Unit,
         val laptopConnected: () -> Boolean,
         val onFloatingChanged: () -> Unit,
     )
@@ -57,16 +59,26 @@ object SurfaceSettingsScreen {
             val rows = routes.rows
             section(ui.string(R.string.settings_dials))
             card {
-                add(ui.link(ui.string(R.string.corners_title), cornersSummary(ui, settings), rows.corners))
+                add(
+                    ui.link(
+                        ui.string(R.string.corners_title),
+                        cornersSummary(ui, settings),
+                        rows.corners,
+                        summaryLines = 2,
+                    ),
+                )
                 hairline()
                 add(ui.link(ui.string(R.string.settings_profiles), profilesSummary(ui, settings), rows.profiles))
                 hairline()
                 val feel = ui.string(R.string.feel_summary, settings.sensitivity, settings.dialLength.roundToInt())
                 add(ui.link(ui.string(R.string.dial_feel_title), feel, rows.dialFeel))
                 hairline()
-                add(DialFeelScreen.floatingToggle(ui, settings, routes.laptopConnected, routes.onFloatingChanged))
-                hairline()
                 add(ui.toggle(ui.string(R.string.controls_hide_dials), routes.dialsHidden) { routes.onHideDials(it) })
+                hairline()
+                add(ui.toggle(ui.string(R.string.controls_hide_media), routes.mediaHidden) { routes.onHideMedia(it) })
+                hairline()
+                // Last in the card, so the note under it reads as this row's.
+                add(DialFeelScreen.floatingToggle(ui, settings, routes.laptopConnected, routes.onFloatingChanged))
             }
             footnote(ui.string(R.string.floating_caption))
 
@@ -76,6 +88,8 @@ object SurfaceSettingsScreen {
                 add(ui.link(ui.string(R.string.gestures_title), pointer, rows.gestures))
                 hairline()
                 add(ui.link(ui.string(R.string.shapes_title), shapesSummary(ui, settings), rows.shapes))
+                hairline()
+                add(ui.toggle(ui.string(R.string.shapes_hold), settings.shapeHold) { settings.shapeHold = it })
             }
 
             section(ui.string(R.string.settings_display))

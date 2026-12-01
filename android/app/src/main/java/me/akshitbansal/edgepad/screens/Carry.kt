@@ -95,12 +95,6 @@ object CarryMath {
         markedAtMs: Long,
         nowMs: Long,
     ) = nowMs - markedAtMs <= FRESH_MS
-
-    /** A change to the same screen is a rebuild, not a change of place, and is instant. */
-    fun shouldCarry(
-        from: Int?,
-        to: Int,
-    ) = from != null && from != to
 }
 
 /**

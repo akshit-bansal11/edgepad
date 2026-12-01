@@ -470,7 +470,10 @@ internal sealed class TransferReceiver : IDisposable
             beforeSave?.Invoke(a.PartPath);
             while (finalPath is null)
             {
-                var candidate = Path.Combine(destination, SafeFileName.Unique(a.Name, n => File.Exists(Path.Combine(destination, n))));
+                // A folder of that name is as much in the way as a file: the move would fail, and keep failing.
+                var candidate = Path.Combine(
+                    destination,
+                    SafeFileName.Unique(a.Name, n => Taken(Path.Combine(destination, n))));
 
                 // Move without overwrite: a file that appeared since the check makes this throw, and the loop names around it.
                 try
@@ -478,7 +481,7 @@ internal sealed class TransferReceiver : IDisposable
                     File.Move(a.PartPath, candidate, overwrite: false);
                     finalPath = candidate;
                 }
-                catch (IOException) when (File.Exists(candidate))
+                catch (IOException) when (Taken(candidate))
                 {
                     // Taken in the meantime: the next pass names around it.
                 }
@@ -495,6 +498,8 @@ internal sealed class TransferReceiver : IDisposable
         Reply(id, XferCode.Saved, size);
         arrived?.Invoke(finalPath);
     }
+
+    private static bool Taken(string path) => File.Exists(path) || Directory.Exists(path);
 
     private void Finish(bool deletePart)
     {

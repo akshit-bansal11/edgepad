@@ -64,6 +64,13 @@ jobs:
           global-json-file: global.json
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only core
+      # The tests pin their culture, so a desktop in another language must not change a result (issue #126). Running them
+      # once in a French locale is what keeps that true.
+      - name: Tests in a French locale
+        env:
+          LANG: fr_FR.UTF-8
+          LC_ALL: fr_FR.UTF-8
+        run: dotnet test --project shared/Edgepad.Core.Tests -c Release --no-build
       # The vectors the Kotlin and Swift ports check themselves against, written by the same code the laptop runs.
       # The main session downloads this artifact and commits it as protocol/link-vectors.txt.
       - name: Link vectors
@@ -317,9 +324,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ matrix.node }}
-      - name: Test the plugin
-        shell: bash
-        run: node --test plugins/test/*.test.mjs
+      - uses: ./.github/actions/test-plugin
 
   # Prints docs/design/design-spec.html to the PDF (Chrome) and the Word file (LibreOffice). Like the icons, nothing
   # is committed from here: download the artifact and commit the two files beside the HTML.
@@ -632,11 +637,25 @@ jobs:
           path: ${{ runner.temp }}/sheets/
           if-no-files-found: error
 
+  # A token or private key committed by mistake: patterns for the formats services issue, over every tracked file.
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - name: Scan tracked files
+        run: node scripts/scan-secrets.mjs
+
   # The one check branch protection waits for, so adding or renaming a job above never needs a settings change.
   # It fails if any job failed or was cancelled; a job skipped on purpose passes.
   ci-ok:
     if: always()
-    needs: [android, core, linux, linux-arm64, windows, lockfiles, android-gallery, macos, plugin, design-doc, icons, video-sound, video-render, video]
+    needs: [android, core, linux, linux-arm64, windows, lockfiles, android-gallery, macos, plugin, design-doc, icons, secrets, video-sound, video-render, video]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed

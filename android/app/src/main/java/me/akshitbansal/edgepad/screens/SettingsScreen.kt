@@ -161,7 +161,7 @@ object SettingsScreen {
                                 ui.string(R.string.updates_title),
                                 update.summary,
                                 routes.update,
-                                update.onSummary,
+                                onSummary = update.onSummary,
                             ),
                         )
                         hairline()
@@ -220,7 +220,8 @@ object SettingsScreen {
                             } else {
                                 LocaleList.forLanguageTags(AppLanguages.all[i - 1].tag)
                             }
-                    }.showOver(row)
+                    }.setNegativeButton(android.R.string.cancel, null)
+                    .showOver(row)
             })
         add(row)
     }

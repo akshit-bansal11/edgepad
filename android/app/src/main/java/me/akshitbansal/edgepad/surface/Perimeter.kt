@@ -40,6 +40,18 @@ class Perimeter(
             length - arc / 2,
         )
 
+    /**
+     * Which edge a position on the path is on: 0 top, 1 right, 2 bottom, 3 left. A corner's arc belongs to the edge
+     * its first half runs into, split at the arc's middle, so a dial in a corner has one edge to follow.
+     */
+    fun edgeAt(position: Float): Int =
+        when {
+            position >= cornerMid[4] || position < cornerMid[1] -> 0
+            position < cornerMid[2] -> 1
+            position < cornerMid[3] -> 2
+            else -> 3
+        }
+
     // The eight pieces of the path, clockwise from the left end of the top edge.
     private val pieces: Array<Piece>
 

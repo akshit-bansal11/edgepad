@@ -65,6 +65,38 @@ class XferTest {
     }
 
     @Test
+    fun aBeginWithTheIdOfTheFileBeingSentIsBusy() {
+        val receiver = XferReceiver(store, { replies += it }, runner = { it() }, sendingId = { 4 })
+        receiver.take(Frame.XferBegin(4, 10uL, "s.bin"))
+        assertEquals(XferCode.BUSY.value, replies.single().status)
+        assertEquals(-1, receiver.arrivingId)
+    }
+
+    @Test
+    fun aHoldDuringTheRehashKeepsReadyBackUntilItIsLetGo() {
+        val data = bytes(2000)
+        val first = XferReceiver(store, { replies += it }, runner = { it() })
+        first.take(Frame.XferBegin(1, 2000uL, "p.bin"))
+        first.take(Frame.XferChunk(1, 0uL, data.copyOfRange(0, 700)))
+        first.close()
+        replies.clear()
+
+        val deferred = ArrayList<() -> Unit>()
+        val receiver = XferReceiver(store, { replies += it }, runner = { deferred += it })
+        receiver.take(Frame.XferBegin(1, 2000uL, "p.bin"))
+        assertTrue(replies.none { it.status == XferCode.READY.value })
+
+        // A chunk while the part is read is not taken, and a hold that comes now stays after the read.
+        receiver.take(Frame.XferChunk(1, 700uL, data.copyOfRange(700, 800)))
+        assertTrue(receiver.pause())
+        deferred.single()()
+        assertTrue(replies.none { it.status == XferCode.READY.value })
+
+        assertTrue(receiver.resume())
+        assertEquals(700uL, replies.last { it.status == XferCode.READY.value }.offset)
+    }
+
+    @Test
     fun aWrongHashDeletesThePartAndSaysSo() {
         val receiver = receiver()
         receiver.take(Frame.XferBegin(1, 5uL, "h.bin"))

@@ -183,6 +183,33 @@
   <data name="Update_KeepDownloading" xml:space="preserve">
     <value>İndirmeye devam et</value>
   </data>
+  <data name="Update_FailInstall" xml:space="preserve">
+    <value>Güncelleme yüklenemedi.</value>
+  </data>
+  <data name="Update_FailTimeout" xml:space="preserve">
+    <value>Güncelleme 20 dakikadan uzun sürdü ve durduruldu.</value>
+  </data>
+  <data name="Update_FailUnsigned" xml:space="preserve">
+    <value>Güncellemeler henüz imzalanmadı.</value>
+  </data>
+  <data name="Update_FailLocation" xml:space="preserve">
+    <value>Edgepad burada kendini değiştiremez. Önce Uygulamalar klasörüne taşıyın.</value>
+  </data>
+  <data name="Update_FailDownload" xml:space="preserve">
+    <value>Güncelleme indirilemedi.</value>
+  </data>
+  <data name="Update_FailSignature" xml:space="preserve">
+    <value>Güncellemenin imzası doğrulanamadı.</value>
+  </data>
+  <data name="Update_FailHash" xml:space="preserve">
+    <value>Güncelleme imzalı özetiyle eşleşmedi.</value>
+  </data>
+  <data name="Update_FailNotEdgepad" xml:space="preserve">
+    <value>Güncelleme beklenen Edgepad değildi.</value>
+  </data>
+  <data name="Update_FailPlace" xml:space="preserve">
+    <value>Güncelleme yerine konamadı.</value>
+  </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>Bağlantı noktası kullanımda, {0} kullanılıyor</value>
   </data>

@@ -9,6 +9,7 @@ import android.view.RoundedCorner
 import android.view.WindowManager
 import me.akshitbansal.edgepad.Palette
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Sounds
 import me.akshitbansal.edgepad.buzz
@@ -22,6 +23,7 @@ import me.akshitbansal.edgepad.surface.DialSpan
 import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.RulerGeometry
 import me.akshitbansal.edgepad.surface.RulerPainter
+import me.akshitbansal.edgepad.surface.dialSign
 import kotlin.math.roundToInt
 import android.provider.Settings as SystemSettings
 
@@ -99,6 +101,7 @@ class FloatingDials(
         val colors = colors()
         for (i in dials.indices) {
             val bounds = DialBounds.of(perimeter, centres[i], before[i], after[i], depth)
+            dials[i].sign = dialSign(settings, perimeter, dials[i].kind, centres[i])
             val window = DialWindow(app)
             window.onTurned = rebuild
             window.bind(dials[i], perimeter, painter, centres[i], before[i], after[i], bounds, colors, ::valueText)
@@ -249,7 +252,6 @@ class FloatingDials(
         const val DIAL_GAP_DP = 16f
         const val PERCENT = 100
 
-        const val RGB_MASK = 0x00FFFFFF
         const val DIM_ALPHA = 0x8C000000.toInt()
         val CORNER_POSITIONS =
             intArrayOf(

@@ -183,6 +183,33 @@
   <data name="Update_KeepDownloading" xml:space="preserve">
     <value>계속 다운로드</value>
   </data>
+  <data name="Update_FailInstall" xml:space="preserve">
+    <value>업데이트를 설치할 수 없습니다.</value>
+  </data>
+  <data name="Update_FailTimeout" xml:space="preserve">
+    <value>업데이트가 20분 넘게 걸려 중단되었습니다.</value>
+  </data>
+  <data name="Update_FailUnsigned" xml:space="preserve">
+    <value>업데이트에 아직 서명이 없습니다.</value>
+  </data>
+  <data name="Update_FailLocation" xml:space="preserve">
+    <value>Edgepad는 여기서 스스로를 교체할 수 없습니다. 먼저 응용 프로그램 폴더로 옮기세요.</value>
+  </data>
+  <data name="Update_FailDownload" xml:space="preserve">
+    <value>업데이트를 다운로드할 수 없습니다.</value>
+  </data>
+  <data name="Update_FailSignature" xml:space="preserve">
+    <value>업데이트의 서명을 확인할 수 없습니다.</value>
+  </data>
+  <data name="Update_FailHash" xml:space="preserve">
+    <value>업데이트가 서명된 해시와 일치하지 않았습니다.</value>
+  </data>
+  <data name="Update_FailNotEdgepad" xml:space="preserve">
+    <value>업데이트가 예상한 Edgepad가 아니었습니다.</value>
+  </data>
+  <data name="Update_FailPlace" xml:space="preserve">
+    <value>업데이트를 제자리에 놓을 수 없습니다.</value>
+  </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>포트가 사용 중이라 {0} 사용</value>
   </data>

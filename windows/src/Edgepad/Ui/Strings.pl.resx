@@ -846,4 +846,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Xfer_NotSent" xml:space="preserve">
     <value>Nie wysłano: {0}</value>
   </data>
+  <data name="Phone_Unnamed" xml:space="preserve">
+    <value>Telefon</value>
+  </data>
 </root>

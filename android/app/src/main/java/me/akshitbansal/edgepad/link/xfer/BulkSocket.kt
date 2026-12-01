@@ -9,6 +9,7 @@ import me.akshitbansal.edgepad.link.net.SecureChannel
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.FrameCodec
 import me.akshitbansal.edgepad.protocol.ProtocolConstants
+import java.io.BufferedOutputStream
 import java.io.Closeable
 import java.io.DataInputStream
 import java.io.IOException
@@ -45,6 +46,11 @@ class BulkSocket(
 
     @Volatile private var channel: SecureChannel? = null
 
+    // What [writer] writes through: chunks gather here and go out in one record of up to [WRITE_BUFFER_BYTES], not one
+    // record and one system call each. Anything else flushes it, and so does [flush], which the sender calls before it
+    // waits, so nothing sits here while the laptop is waiting for it.
+    @Volatile private var buffered: BufferedOutputStream? = null
+
     /** Opens the socket and waits up to [ACK_TIMEOUT_MS] for HELLO_ACK. Blocks: never on the main thread. */
     fun open(): Boolean {
         if (transport == Transport.BLUETOOTH) return false
@@ -72,6 +78,7 @@ class BulkSocket(
             if (readFrame(reader) !is Frame.HelloAck) return fail()
             s.soTimeout = 0
             channel = opened
+            buffered = BufferedOutputStream(opened.output, WRITE_BUFFER_BYTES)
             thread(name = "edgepad-bulk", priority = Thread.MIN_PRIORITY) { readLoop(reader) }
             return true
         } catch (e: IOException) {
@@ -87,13 +94,14 @@ class BulkSocket(
      */
     fun writer(fallback: (Frame) -> Unit): (Frame) -> Unit =
         { frame ->
-            val out = synchronized(lock) { channel?.output }
+            val out = synchronized(lock) { buffered }
             val sent =
                 out != null &&
                     try {
                         synchronized(lock) {
                             out.write(FrameCodec.encode(frame))
-                            out.flush()
+                            // A chunk waits for the next one; every other frame, and every wait, pushes the lot out.
+                            if (frame !is Frame.XferChunk) out.flush()
                         }
                         true
                     } catch (e: IOException) {
@@ -102,6 +110,16 @@ class BulkSocket(
                     }
             if (!sent) fallback(frame)
         }
+
+    /** Sends what [writer] has gathered. Safe when nothing is open or nothing waits. */
+    fun flush() {
+        val out = synchronized(lock) { buffered } ?: return
+        try {
+            synchronized(lock) { out.flush() }
+        } catch (e: IOException) {
+            close()
+        }
+    }
 
     /** Runs [block] at background priority on the calling thread, which gets its own priority back after. */
     fun <T> background(block: () -> T): T {
@@ -116,7 +134,10 @@ class BulkSocket(
     }
 
     override fun close() {
-        synchronized(lock) { channel = null }
+        synchronized(lock) {
+            channel = null
+            buffered = null
+        }
         socket?.let {
             try {
                 it.close()
@@ -138,6 +159,10 @@ class BulkSocket(
         } catch (e: IOException) {
             // The transfer's end, or a socket that broke: the next write falls back to the control link.
             close()
+        } catch (e: RuntimeException) {
+            // A frame the handler could not take: this socket ends, and the control link carries on, rather than the
+            // process dying on a thread nothing watches.
+            close()
         }
     }
 
@@ -147,5 +172,6 @@ class BulkSocket(
     private companion object {
         const val CONNECT_TIMEOUT_MS = 3_000
         const val ACK_TIMEOUT_MS = 10_000
+        const val WRITE_BUFFER_BYTES = 16 * 1024
     }
 }

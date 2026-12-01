@@ -602,4 +602,34 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Xfer_ReasonNotSent" xml:space="preserve">
     <value>gönderilmedi</value>
   </data>
+  <data name="Phone_Unnamed" xml:space="preserve">
+    <value>Bir telefon</value>
+  </data>
+  <data name="Cli_NotRunning" xml:space="preserve">
+    <value>Edgepad çalışmıyor. Başlatın, sonra dosyayı yeniden gönderin.</value>
+  </data>
+  <data name="Cli_NoDisplay" xml:space="preserve">
+    <value>Edgepad bir ekran açamadı; tepsi simgesi olmadan çalışıyor.</value>
+  </data>
+  <data name="Notice_StartFailedTitle" xml:space="preserve">
+    <value>Edgepad başlatılamadı</value>
+  </data>
+  <data name="Notice_StillRunning" xml:space="preserve">
+    <value>Edgepad {0} hâlâ çalışıyor. Tepsiden kapatın, sonra bu sürümü başlatın.</value>
+  </data>
+  <data name="Notice_RunningTitle" xml:space="preserve">
+    <value>Edgepad zaten çalışıyor</value>
+  </data>
+  <data name="Notice_RunningBody" xml:space="preserve">
+    <value>Tepside bulabilirsiniz.</value>
+  </data>
+  <data name="Cli_OwnedByOther" xml:space="preserve">
+    <value>Edgepad başlatılamadı: {0} başka bir kullanıcıya ait. Silin, sonra Edgepad’i yeniden başlatın.</value>
+  </data>
+  <data name="Uinput_Blocked" xml:space="preserve">
+    <value>Giriş aygıtları oluşturulamıyor: bir kez oturumu kapatıp yeniden açın</value>
+  </data>
+  <data name="Uinput_BlockedDetail" xml:space="preserve">
+    <value>Edgepad /dev/uinput’u açamıyor, bu yüzden telefon imleci hareket ettiremez veya yazı yazamaz. Kurulumdan sonra oturumunuza erişim verilmesi için bir kez oturumu kapatıp yeniden açın. Daha fazlası: https://getedgepad.com/docs</value>
+  </data>
 </root>

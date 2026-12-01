@@ -226,6 +226,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">الاستجابة اللمسية</string>
   <string name="snap_round">التقريب إلى أرقام مستديرة</string>
+  <string name="dial_simple">اتجاه بسيط: اليمين أو الأعلى يزيد</string>
+  <string name="dial_reverse">عكس %1$s</string>
   <string name="natural_scrolling">التمرير الطبيعي</string>
   <string name="gesture_hints">إظهار تلميحات الإيماءات</string>
   <string name="settings_appearance">المظهر</string>
@@ -280,6 +282,7 @@
   <string name="color_pink">وردي</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">الأشكال</string>
+  <string name="shapes_hold">ارسم شكلًا بالضغط بإصبع واحد</string>
   <plurals name="shapes_summary">
     <item quantity="zero">%1$d أشكال مرسومة</item>
     <item quantity="one">شكل واحد مرسوم</item>
@@ -425,7 +428,8 @@
   <string name="controls_hidden">مخفي</string>
   <string name="controls_all_hidden">كل العناصر مخفية. انقر على تعديل لإظهارها من جديد.</string>
   <string name="controls_toggle_tile">إخفاء %1$s أو إظهاره</string>
-  <string name="controls_hide_dials">إخفاء المقاييس والوسائط</string>
+  <string name="controls_hide_dials">إخفاء المقاييس</string>
+  <string name="controls_hide_media">إخفاء الوسائط</string>
   <string name="controls_blackout">إظلام الشاشة عند الخمول</string>
   <string name="controls_open">فتح %1$s</string>
   <string name="controls_needs_newer">هذا اللابتوب لا يوفّر هذه الميزة. إذا كان يعمل بإصدار أقدم من Edgepad، فحدّثه ثم أعد الاتصال.</string>
@@ -497,6 +501,8 @@
   <string name="annotate_clear">مسح</string>
   <string name="annotate_clear_title">مسح الرسم؟</string>
   <string name="annotate_clear_body">تختفي كل الخطوط من شاشة اللابتوب. لا يمكن التراجع عن ذلك.</string>
+  <string name="clip_clear_title">هل تريد مسح سجلّ الحافظة؟</string>
+  <string name="clip_clear_body">ستُزال كل النسخ المحفوظة من هذا الهاتف. لا يمكن التراجع عن ذلك.</string>
   <string name="annotate_to_sign_title">التبديل إلى التوقيع؟</string>
   <string name="annotate_to_sign_body">يُهمَل الرسم الحالي ويبدأ اللابتوب صفحة جديدة.</string>
   <string name="annotate_from_sign_title">مغادرة التوقيع؟</string>
@@ -643,4 +649,6 @@
   <string name="notify_channel">إشعارات اللابتوب</string>
   <string name="notify_setting">عرض إشعارات اللابتوب</string>
   <string name="notify_setting_hint">تتطلب إشعارات اللابتوب تشغيل المفتاح نفسه في قائمة Edgepad على اللابتوب.</string>
+  <string name="whats_new_title">ما الجديد</string>
+  <string name="whats_new_done">حسنًا</string>
 </resources>

@@ -1,15 +1,13 @@
 package me.akshitbansal.edgepad.link.notify
 
-import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import me.akshitbansal.edgepad.MainActivity
+import me.akshitbansal.edgepad.Notifications
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.link.PermAsk
 
@@ -44,14 +42,7 @@ class PermNotifier(
         }
     }
 
-    private fun allowed(notifications: NotificationManager): Boolean {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            return false
-        }
-        return notifications.areNotificationsEnabled()
-    }
+    private fun allowed(notifications: NotificationManager): Boolean = Notifications.canPost(context, notifications)
 
     private fun build(): Notification {
         val notifications = context.getSystemService(NotificationManager::class.java)

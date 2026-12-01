@@ -205,6 +205,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">हैप्टिक फ़ीडबैक</string>
   <string name="snap_round">गोल संख्याओं पर रुकें</string>
+  <string name="dial_simple">सरल दिशा: दाएं या ऊपर से बढ़ता है</string>
+  <string name="dial_reverse">%1$s उलटें</string>
   <string name="natural_scrolling">नैचुरल स्क्रोलिंग</string>
   <string name="gesture_hints">जेस्चर के संकेत दिखाएं</string>
   <string name="settings_appearance">दिखावट</string>
@@ -259,6 +261,7 @@
   <string name="color_pink">गुलाबी</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">आकृतियां</string>
+  <string name="shapes_hold">एक उंगली दबाकर आकृति बनाएं</string>
   <plurals name="shapes_summary">
     <item quantity="one">%1$d बनी</item>
     <item quantity="other">%1$d बनीं</item>
@@ -399,7 +402,8 @@
   <string name="controls_hidden">छिपी हुई</string>
   <string name="controls_all_hidden">सभी टाइलें छिपी हैं। उन्हें फिर से दिखाने के लिए संपादित करें पर टैप करें।</string>
   <string name="controls_toggle_tile">%1$s को छिपाएँ या दिखाएँ</string>
-  <string name="controls_hide_dials">डायल और मीडिया छिपाएं</string>
+  <string name="controls_hide_dials">डायल छिपाएं</string>
+  <string name="controls_hide_media">मीडिया छिपाएं</string>
   <string name="controls_blackout">इस्तेमाल न होने पर स्क्रीन काली करें</string>
   <string name="controls_open">%1$s खोलें</string>
   <string name="controls_needs_newer">यह लैपटॉप यह सुविधा नहीं देता। अगर उस पर Edgepad का पुराना वर्शन है, तो उसे अपडेट करें, फिर दोबारा कनेक्ट करें।</string>
@@ -471,6 +475,8 @@
   <string name="annotate_clear">मिटाएं</string>
   <string name="annotate_clear_title">ड्रॉइंग मिटाएं?</string>
   <string name="annotate_clear_body">लैपटॉप की स्क्रीन से हर लकीर मिट जाएगी। इसे वापस नहीं लाया जा सकता।</string>
+  <string name="clip_clear_title">क्लिपबोर्ड इतिहास साफ़ करें?</string>
+  <string name="clip_clear_body">सहेजी गई सभी कॉपी इस फ़ोन से हट जाएँगी। इसे वापस नहीं किया जा सकता।</string>
   <string name="annotate_to_sign_title">“हस्ताक्षर” पर जाएं?</string>
   <string name="annotate_to_sign_body">अब तक की ड्रॉइंग हट जाएगी और लैपटॉप पर नया पेज शुरू होगा।</string>
   <string name="annotate_from_sign_title">“हस्ताक्षर” से बाहर जाएं?</string>
@@ -589,4 +595,6 @@
   <string name="notify_channel">लैपटॉप सूचनाएँ</string>
   <string name="notify_setting">लैपटॉप सूचनाएँ दिखाएँ</string>
   <string name="notify_setting_hint">लैपटॉप की सूचनाओं के लिए लैपटॉप के Edgepad मेनू में यही स्विच चालू होना चाहिए।</string>
+  <string name="whats_new_title">नया क्या है</string>
+  <string name="whats_new_done">ठीक है</string>
 </resources>

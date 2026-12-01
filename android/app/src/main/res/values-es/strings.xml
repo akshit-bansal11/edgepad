@@ -211,6 +211,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">Respuesta háptica</string>
   <string name="snap_round">Ajustar a números redondos</string>
+  <string name="dial_simple">Dirección simple: derecha o arriba sube</string>
+  <string name="dial_reverse">Invertir %1$s</string>
   <string name="natural_scrolling">Desplazamiento natural</string>
   <string name="gesture_hints">Mostrar sugerencias de gestos</string>
   <string name="settings_appearance">Apariencia</string>
@@ -265,6 +267,7 @@
   <string name="color_pink">Rosa</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Formas</string>
+  <string name="shapes_hold">Dibujar una forma al mantener un dedo</string>
   <plurals name="shapes_summary">
     <item quantity="one">%1$d dibujada</item>
     <item quantity="many">%1$d de dibujadas</item>
@@ -408,7 +411,8 @@
   <string name="controls_hidden">Oculto</string>
   <string name="controls_all_hidden">Todos los mosaicos están ocultos. Toca Editar para volver a mostrarlos.</string>
   <string name="controls_toggle_tile">Ocultar o mostrar %1$s</string>
-  <string name="controls_hide_dials">Ocultar reglas y multimedia</string>
+  <string name="controls_hide_dials">Ocultar reglas</string>
+  <string name="controls_hide_media">Ocultar multimedia</string>
   <string name="controls_blackout">Oscurecer la pantalla si no se usa</string>
   <string name="controls_open">Abrir %1$s</string>
   <string name="controls_needs_newer">Esta laptop no ofrece esto. Si tiene un Edgepad más antiguo, actualízalo y vuelve a conectar.</string>
@@ -480,6 +484,8 @@
   <string name="annotate_clear">Borrar todo</string>
   <string name="annotate_clear_title">¿Borrar el dibujo?</string>
   <string name="annotate_clear_body">Todos los trazos desaparecen de la pantalla de la laptop. No se puede deshacer.</string>
+  <string name="clip_clear_title">¿Borrar el historial del portapapeles?</string>
+  <string name="clip_clear_body">Se quitan del teléfono todas las copias guardadas. No se puede deshacer.</string>
   <string name="annotate_to_sign_title">¿Cambiar a Firmar?</string>
   <string name="annotate_to_sign_body">Se descarta el dibujo actual y la laptop empieza una página nueva.</string>
   <string name="annotate_from_sign_title">¿Salir de Firmar?</string>
@@ -605,4 +611,6 @@
   <string name="notify_channel">Notificaciones del portátil</string>
   <string name="notify_setting">Mostrar notificaciones del portátil</string>
   <string name="notify_setting_hint">Las notificaciones del portátil necesitan el mismo interruptor activado en el menú de Edgepad del portátil.</string>
+  <string name="whats_new_title">Novedades</string>
+  <string name="whats_new_done">Entendido</string>
 </resources>

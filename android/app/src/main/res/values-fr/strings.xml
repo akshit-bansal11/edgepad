@@ -211,6 +211,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">Retour haptique</string>
   <string name="snap_round">Arrondir les valeurs</string>
+  <string name="dial_simple">Sens simple : droite ou haut augmente</string>
+  <string name="dial_reverse">Inverser %1$s</string>
   <string name="natural_scrolling">Défilement naturel</string>
   <string name="gesture_hints">Afficher les indications de gestes</string>
   <string name="settings_appearance">Apparence</string>
@@ -265,6 +267,7 @@
   <string name="color_pink">Rose</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Formes</string>
+  <string name="shapes_hold">Dessiner une forme en maintenant un doigt</string>
   <plurals name="shapes_summary">
     <item quantity="one">%1$d dessinée</item>
     <item quantity="many">%1$d de dessinées</item>
@@ -406,7 +409,8 @@
   <string name="controls_hidden">Masquée</string>
   <string name="controls_all_hidden">Toutes les tuiles sont masquées. Touchez Modifier pour les afficher à nouveau.</string>
   <string name="controls_toggle_tile">Masquer ou afficher %1$s</string>
-  <string name="controls_hide_dials">Masquer les règles et le média</string>
+  <string name="controls_hide_dials">Masquer les règles</string>
+  <string name="controls_hide_media">Masquer le média</string>
   <string name="controls_blackout">Éteindre l’écran au repos</string>
   <string name="controls_open">Ouvrir %1$s</string>
   <string name="controls_needs_newer">Cet ordinateur ne propose pas cela. S’il utilise une ancienne version d’Edgepad, mettez-la à jour, puis reconnectez-vous.</string>
@@ -478,6 +482,8 @@
   <string name="annotate_clear">Effacer</string>
   <string name="annotate_clear_title">Effacer le dessin ?</string>
   <string name="annotate_clear_body">Tous les traits disparaissent de l’écran de l’ordinateur. Cette action est irréversible.</string>
+  <string name="clip_clear_title">Vider l’historique du presse-papiers ?</string>
+  <string name="clip_clear_body">Toutes les copies enregistrées sont supprimées du téléphone. Cette action est irréversible.</string>
   <string name="annotate_to_sign_title">Passer à Signer ?</string>
   <string name="annotate_to_sign_body">Le dessin en cours est abandonné et l’ordinateur repart d’une page vierge.</string>
   <string name="annotate_from_sign_title">Quitter Signer ?</string>
@@ -603,4 +609,6 @@
   <string name="notify_channel">Notifications de l’ordinateur</string>
   <string name="notify_setting">Afficher les notifications de l’ordinateur</string>
   <string name="notify_setting_hint">Les notifications de l’ordinateur nécessitent le même réglage activé dans le menu Edgepad de l’ordinateur.</string>
+  <string name="whats_new_title">Nouveautés</string>
+  <string name="whats_new_done">Compris</string>
 </resources>

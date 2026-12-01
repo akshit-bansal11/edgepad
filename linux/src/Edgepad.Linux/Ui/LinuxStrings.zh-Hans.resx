@@ -606,4 +606,34 @@
   <data name="Xfer_ReasonNotSent" xml:space="preserve">
     <value>未发送</value>
   </data>
+  <data name="Phone_Unnamed" xml:space="preserve">
+    <value>一部手机</value>
+  </data>
+  <data name="Cli_NotRunning" xml:space="preserve">
+    <value>Edgepad 未运行。请先启动它，然后再次发送文件。</value>
+  </data>
+  <data name="Cli_NoDisplay" xml:space="preserve">
+    <value>Edgepad 无法打开显示，将在没有托盘图标的情况下运行。</value>
+  </data>
+  <data name="Notice_StartFailedTitle" xml:space="preserve">
+    <value>Edgepad 无法启动</value>
+  </data>
+  <data name="Notice_StillRunning" xml:space="preserve">
+    <value>Edgepad {0} 仍在运行。请从托盘退出它，然后启动此版本。</value>
+  </data>
+  <data name="Notice_RunningTitle" xml:space="preserve">
+    <value>Edgepad 已在运行</value>
+  </data>
+  <data name="Notice_RunningBody" xml:space="preserve">
+    <value>请在托盘中查找。</value>
+  </data>
+  <data name="Cli_OwnedByOther" xml:space="preserve">
+    <value>Edgepad 无法启动：{0} 属于其他用户。请删除它，然后重新启动 Edgepad。</value>
+  </data>
+  <data name="Uinput_Blocked" xml:space="preserve">
+    <value>无法创建输入设备：请注销并重新登录一次</value>
+  </data>
+  <data name="Uinput_BlockedDetail" xml:space="preserve">
+    <value>Edgepad 无法打开 /dev/uinput，因此手机无法移动指针或输入文字。安装后请注销并重新登录一次，让会话获得权限。更多信息：https://getedgepad.com/docs</value>
+  </data>
 </root>

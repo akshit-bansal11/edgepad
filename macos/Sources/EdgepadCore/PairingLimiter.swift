@@ -17,8 +17,11 @@ public enum PairingOutcome {
 
 /// Keeps network pairing to one at a time, and stops anyone on the network from wearing the owner down with requests,
 /// the twin of the C# `PairingLimiter`. Five pairings in a row that fail (a wrong code typed, a commitment that does
-/// not open, a confirmation that does not match) lock pairing for 5 minutes, doubling with every further five, never
-/// more than an hour. A prompt the owner cancels or nobody answers in time is not a guess and does not count toward
+/// not open, a confirmation that does not match) from one host lock that host for 5 minutes, doubling with every
+/// further five, never more than an hour, so a device on the network that sends garbage cannot lock the owner out of
+/// pairing their own phone. Twenty failures from any hosts together lock pairing for everyone on the same ladder,
+/// which keeps guessing the code bounded however many addresses a guesser uses. An attempt whose host is not known
+/// counts four at a time toward that global lock. A prompt the owner cancels or nobody answers in time is not a guess and does not count toward
 /// that lock, but it must not be free either, or a host could raise the prompt forever: the host that raised it is
 /// refused for a minute, doubling with each further one in a row, never more than an hour, and ten of them in any
 /// hour refuse everyone until the oldest is an hour old. A pairing that succeeds clears the count and that host's
@@ -26,6 +29,7 @@ public enum PairingOutcome {
 /// only.
 public final class PairingLimiter {
     private static let failuresPerLock = 5
+    private static let globalFailuresPerLock = 20
     private static let firstLockSeconds: TimeInterval = 300
     private static let maxLockSeconds: TimeInterval = 3600
     private static let hostLockSeconds: TimeInterval = 60
@@ -39,6 +43,12 @@ public final class PairingLimiter {
         var refusedUntil: TimeInterval
     }
 
+    private struct HostFailures {
+        var failures = 0
+        var locks = 0
+        var lockedUntil: TimeInterval = 0
+    }
+
     /// Uptime, not the wall clock, so a clock stepped backwards cannot stretch or shorten a lock. A test hands in its
     /// own.
     private let now: () -> TimeInterval
@@ -50,6 +60,8 @@ public final class PairingLimiter {
     private var prompts: [TimeInterval] = []
     /// Hosts with a streak of cancelled or unanswered prompts. A host is forgotten an hour after its refusal ends.
     private var hosts: [String: HostStreak] = [:]
+    /// Failures by host, each with its own lock ladder. Bounded like `hosts`.
+    private var failedHosts: [String: HostFailures] = [:]
 
     public init(now: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }) {
         self.now = now
@@ -65,6 +77,7 @@ public final class PairingLimiter {
         expire(t)
         guard !busy, t >= lockedUntil, prompts.count < Self.maxPromptsPerHour else { return false }
         if let host, let streak = hosts[host], t < streak.refusedUntil { return false }
+        if let host, let bad = failedHosts[host], t < bad.lockedUntil { return false }
         busy = true
         return true
     }
@@ -79,15 +92,17 @@ public final class PairingLimiter {
         case .paired:
             failures = 0
             locks = 0
-            if let host { hosts[host] = nil }
+            if let host {
+                hosts[host] = nil
+                failedHosts[host] = nil
+            }
         case .failed:
-            failures += 1
-            if failures >= Self.failuresPerLock {
+            if let host { failFrom(host, t) }
+            failures += host == nil ? Self.globalFailuresPerLock / Self.failuresPerLock : 1
+            if failures >= Self.globalFailuresPerLock {
                 failures = 0
                 locks += 1
-                // The shift is capped: 300 s doubled four times is already past the hour, and a large one overflows.
-                let doubled = Self.firstLockSeconds * Double(1 << min(locks - 1, 4))
-                lockedUntil = t + min(doubled, Self.maxLockSeconds)
+                lockedUntil = t + Self.lockSeconds(locks)
             }
         case .cancelled, .timedOut:
             if asked { prompts.append(t) }
@@ -98,6 +113,31 @@ public final class PairingLimiter {
         case .abandoned:
             break
         }
+    }
+
+    /// The shift is capped: 300 s doubled four times is already past the hour, and a large one overflows.
+    private static func lockSeconds(_ locks: Int) -> TimeInterval {
+        min(firstLockSeconds * Double(1 << min(locks - 1, 4)), maxLockSeconds)
+    }
+
+    /// Five failures from one host lock that host, on the same ladder as the global lock but its own count.
+    private func failFrom(_ host: String, _ t: TimeInterval) {
+        if failedHosts[host] == nil, failedHosts.count >= Self.maxTrackedHosts,
+            let oldest = failedHosts.min(by: { $0.value.lockedUntil < $1.value.lockedUntil })?.key
+        {
+            failedHosts[oldest] = nil
+        }
+        var bad = failedHosts[host] ?? HostFailures()
+        bad.failures += 1
+        if bad.failures >= Self.failuresPerLock {
+            bad.failures = 0
+            bad.locks += 1
+            bad.lockedUntil = t + Self.lockSeconds(bad.locks)
+        } else {
+            // The time of the last failure, so the count is kept for an hour after it and not wiped at once.
+            bad.lockedUntil = max(bad.lockedUntil, t)
+        }
+        failedHosts[host] = bad
     }
 
     private func refuse(_ host: String, _ t: TimeInterval) {
@@ -115,5 +155,6 @@ public final class PairingLimiter {
     private func expire(_ t: TimeInterval) {
         prompts.removeAll { t >= $0 + Self.hour }
         hosts = hosts.filter { t < $0.value.refusedUntil + Self.maxHostLockSeconds }
+        failedHosts = failedHosts.filter { t < $0.value.lockedUntil + Self.maxLockSeconds }
     }
 }

@@ -481,11 +481,6 @@ internal sealed class TransferToast : IDisposable
                 x += box + gap;
             }
 
-            if (focused >= buttons.Count)
-            {
-                focused = buttons.Count - 1;
-            }
-
             textWidth = Math.Max(0, first - Theme.Scale(8, dpi) - Theme.Scale(TextLeft, dpi));
 
             retryArea = Rectangle.Empty;
@@ -495,6 +490,11 @@ internal sealed class TransferToast : IDisposable
                 var wide = TextRenderer.MeasureText(Strings.Xfer_Retry, font, Size.Empty, Line | TextFormatFlags.NoClipping).Width;
                 retryArea = Theme.Flip(
                     new Rectangle(Theme.Scale(TextLeft, dpi), height - Theme.Scale(28, dpi), wide, Theme.Scale(20, dpi)), all);
+            }
+
+            if (focused >= FocusSlots)
+            {
+                focused = FocusSlots - 1;
             }
 
             if (Bounds != where)
@@ -529,8 +529,8 @@ internal sealed class TransferToast : IDisposable
         {
             var hold = mode == Mode.Failed ? HideAfterFailureMs : HideAfterMs;
 
-            // Resting the pointer on the card holds it open.
-            if (Bounds.Contains(Cursor.Position))
+            // Resting the pointer on the card, or the keyboard's focus in it, holds it open.
+            if (Bounds.Contains(Cursor.Position) || focused >= 0)
             {
                 hideAt = Environment.TickCount64 + hold;
                 Opacity = 1;
@@ -605,9 +605,19 @@ internal sealed class TransferToast : IDisposable
             }
         }
 
+        // Where the keyboard can stop: each button, then the Retry link when the card has one, so Retry is no
+        // mouse-only control.
+        private int FocusSlots => buttons.Count + (retryArea.IsEmpty ? 0 : 1);
+
         /// <summary>What a button does. Pause toggles, Stop works for sends and receives, Close only hides a running card.</summary>
         private void Press(int index)
         {
+            if (index == buttons.Count && !retryArea.IsEmpty)
+            {
+                owner.OnRetry?.Invoke();
+                return;
+            }
+
             if (index < 0 || index >= buttons.Count)
             {
                 return;
@@ -652,7 +662,7 @@ internal sealed class TransferToast : IDisposable
         // Keys only reach the card while it is the active window, which the tray's Transfers row asks for.
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
-            if (buttons.Count == 0)
+            if (FocusSlots == 0)
             {
                 return base.ProcessCmdKey(ref msg, keyData);
             }
@@ -660,11 +670,11 @@ internal sealed class TransferToast : IDisposable
             switch (keyData)
             {
                 case Keys.Tab:
-                    focused = (focused + 1) % buttons.Count;
+                    focused = (focused + 1) % FocusSlots;
                     Invalidate();
                     return true;
                 case Keys.Tab | Keys.Shift:
-                    focused = focused <= 0 ? buttons.Count - 1 : focused - 1;
+                    focused = focused <= 0 ? FocusSlots - 1 : focused - 1;
                     Invalidate();
                     return true;
                 case Keys.Enter or Keys.Space when focused >= 0:
@@ -763,6 +773,11 @@ internal sealed class TransferToast : IDisposable
                     {
                         using var bold = Theme.Font(S(12), Weight.Bold);
                         TextRenderer.DrawText(g, Strings.Xfer_Retry, bold, retryArea, palette.Accent, Line | TextFormatFlags.NoClipping | Theme.Start);
+                        if (focused == buttons.Count)
+                        {
+                            using var ring = new Pen(palette.Accent, Math.Max(1, S(2)));
+                            g.DrawRectangle(ring, Rectangle.Inflate(retryArea, S(2), S(1)));
+                        }
                     }
 
                     break;

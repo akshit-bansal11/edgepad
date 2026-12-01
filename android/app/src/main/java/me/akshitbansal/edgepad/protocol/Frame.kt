@@ -56,13 +56,19 @@ sealed interface Frame {
     data class Text(
         val kind: Int,
         val text: String,
-    ) : Frame
+    ) : Frame {
+        /** Frames get logged, and `TYPE` carries what the user typed, so the characters never leave here. */
+        override fun toString(): String = "Text(kind=$kind, length=${text.length})"
+    }
 
     /** One keyboard key, by Windows virtual-key code (e.g. 0x41 = A, 0x10 = SHIFT). */
     data class Key(
         val code: Int,
         val down: Boolean,
-    ) : Frame
+    ) : Frame {
+        /** A run of these spells what was typed, so a logged one names the direction only, as [Text] hides its text. */
+        override fun toString(): String = "Key(down=$down)"
+    }
 
     /**
      * The whole controller in one frame: every button, both triggers and both sticks together, sent when any

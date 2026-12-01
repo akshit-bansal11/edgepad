@@ -92,6 +92,21 @@ object DialFeelScreen {
                         )
                         hairline()
                         add(ui.toggle(ui.string(R.string.snap_round), settings.snap) { settings.snap = it })
+                        hairline()
+                        add(
+                            ui.toggle(ui.string(R.string.dial_simple), settings.simpleDials) {
+                                settings.simpleDials = it
+                            },
+                        )
+                        placed.forEach { kind ->
+                            hairline()
+                            add(
+                                ui.toggle(
+                                    ui.string(R.string.dial_reverse, ui.string(kind.nameRes)),
+                                    settings.reversedDial(kind),
+                                ) { settings.setReversedDial(kind, it) },
+                            )
+                        }
                     }
                 },
                 {

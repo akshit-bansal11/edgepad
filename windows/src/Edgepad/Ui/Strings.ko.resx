@@ -846,4 +846,7 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Xfer_NotSent" xml:space="preserve">
     <value>보내지 못함: {0}</value>
   </data>
+  <data name="Phone_Unnamed" xml:space="preserve">
+    <value>휴대폰</value>
+  </data>
 </root>

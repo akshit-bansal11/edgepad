@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.surface
 
+import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Frame
@@ -182,8 +183,6 @@ class Strokes(
 
         /** The laptop caps a stroke so a held finger cannot grow it forever; the preview matches. */
         const val MAX_POINTS = 20_000
-
-        private const val RGB_MASK = 0xFFFFFF
 
         const val DEFAULT_RGB = 0x000000
 

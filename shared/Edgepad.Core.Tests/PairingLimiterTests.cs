@@ -31,6 +31,55 @@ public sealed class PairingLimiterTests
     }
 
     [Fact]
+    public void FiveFailuresFromOneHostLockOnlyThatHost()
+    {
+        var limiter = NewLimiter();
+        for (var i = 0; i < 5; i++)
+        {
+            Assert.True(limiter.TryBegin("10.0.0.9"));
+            limiter.End(PairingOutcome.Failed, "10.0.0.9");
+        }
+
+        Assert.False(limiter.TryBegin("10.0.0.9"));
+        Assert.True(limiter.TryBegin("10.0.0.5"));
+        limiter.End(PairingOutcome.Abandoned, "10.0.0.5");
+
+        time += 300_000;
+        Assert.True(limiter.TryBegin("10.0.0.9"));
+    }
+
+    [Fact]
+    public void FailuresFromOneHostAddUpAfterLongUptime()
+    {
+        time = 10_000_000;
+        var limiter = NewLimiter();
+        for (var i = 0; i < 5; i++)
+        {
+            time += 1_000;
+            Assert.True(limiter.TryBegin("10.0.0.9"));
+            limiter.End(PairingOutcome.Failed, "10.0.0.9");
+        }
+
+        Assert.False(limiter.TryBegin("10.0.0.9"));
+    }
+
+    [Fact]
+    public void TwentyFailuresFromManyHostsLockEveryone()
+    {
+        var limiter = NewLimiter();
+        for (var i = 0; i < 20; i++)
+        {
+            var host = $"10.0.1.{i}";
+            Assert.True(limiter.TryBegin(host));
+            limiter.End(PairingOutcome.Failed, host);
+        }
+
+        Assert.False(limiter.TryBegin("10.0.2.1"));
+        time += 300_000;
+        Assert.True(limiter.TryBegin("10.0.2.1"));
+    }
+
+    [Fact]
     public void FiveFailuresLockForFiveMinutesThenTenAfterFiveMore()
     {
         var limiter = NewLimiter();

@@ -143,7 +143,7 @@ class XferCardView(
         gravity = Gravity.CENTER_VERTICAL
         background = ui.rounded(p.popover, Space.CARD_RADIUS)
         elevation = ui.dp(ELEVATION_DP).toFloat()
-        setPadding(ui.dp(PAD_START_DP), ui.dp(Space.M), ui.dp(Space.XS), ui.dp(Space.M))
+        setPaddingRelative(ui.dp(PAD_START_DP), ui.dp(Space.M), ui.dp(Space.XS), ui.dp(Space.M))
         accessibilityPaneTitle = ui.string(R.string.xfer_card_a11y)
         addView(icon, LayoutParams(ui.dp(ICON_DP), ui.dp(ICON_DP)))
         val words =

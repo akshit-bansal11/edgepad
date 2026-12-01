@@ -44,6 +44,26 @@ class TrackpadRecognizerTest {
     }
 
     @Test
+    fun aOneFingerHoldDrawsAShapeWhenTheSwitchIsOn() {
+        shaped.shapeHold = true
+        shaped.send(Action.DOWN, 0, 100f to 100f)
+        shaped.tick(TrackpadRecognizer.HOLD_MS)
+        assertTrue(shaped.shaping)
+        shaped.send(Action.MOVE, TrackpadRecognizer.HOLD_MS + 10, 160f to 100f)
+        shaped.send(Action.UP, TrackpadRecognizer.HOLD_MS + 20)
+        assertTrue("the stroke was handed over", path != null)
+        assertTrue("no button was pressed", out.none { it is Frame.PointerButton })
+    }
+
+    @Test
+    fun aOneFingerHoldStillDragsWhenTheSwitchIsOff() {
+        shaped.send(Action.DOWN, 0, 100f to 100f)
+        shaped.tick(TrackpadRecognizer.HOLD_MS)
+        assertFalse(shaped.shaping)
+        assertTrue(out.contains(Frame.PointerButton(0, true)))
+    }
+
+    @Test
     fun aQuickTapIsALeftClick() {
         touch(Action.DOWN, 0, 100f to 100f)
         touch(Action.UP, 100)

@@ -25,6 +25,7 @@ import kotlin.concurrent.withLock
  * @param write Takes one frame; a throw ends the transfer and reaches the caller.
  * @param ended True once the link is gone.
  * @param pause Waits that long, and answers false when the link ended. For tests.
+ * @param flush Pushes out chunks the writer has gathered; called before every wait, so none sits unsent.
  */
 class XferSender(
     private val write: (Frame) -> Unit,
@@ -36,6 +37,7 @@ class XferSender(
     private val pause: (Int) -> Boolean = { ms -> !ended() && sleep(ms) },
     private val backlog: () -> Int = { 0 },
     private val pausedChanged: (Boolean) -> Unit = {},
+    private val flush: () -> Unit = {},
 ) {
     private val lane = Any()
     private val guard = ReentrantLock()
@@ -43,6 +45,9 @@ class XferSender(
 
     private var sending = false
     private var activeId = 0
+
+    /** The id of the file going out now, or -1 when none is: the receiving end must not answer to it. */
+    val sendingId: Int get() = guard.withLock { if (sending) activeId else -1 }
     private var readyAt = -1L
     private var final: XferCode? = null
     private var rewindTo = -1L
@@ -332,6 +337,7 @@ class XferSender(
             if (!paused && !peerPaused && !resumeOwed) return null
             readyAt = -1
         }
+        flush()
         var cancel = false
         var release = false
         while (!cancel && !release) {
@@ -375,10 +381,8 @@ class XferSender(
 
     // One tick, and more while the writer is behind. A cancelled transfer stops waiting and its next wait ends it.
     private fun tick(cancelled: () -> Boolean): Boolean {
-        do {
-            if (!pause(BlobSender.TICK_MS)) return false
-        } while (backlog() >= BlobSender.MAX_BACKLOG && !cancelled())
-        return true
+        flush()
+        return BlobSender.tick(pause, backlog, cancelled)
     }
 
     /**
@@ -415,12 +419,7 @@ class XferSender(
         return if (late) XferCode.TIMED_OUT else XferCode.CANCELLED
     }
 
-    private fun budget(): Int =
-        when {
-            clock() - lastInputMs() < BlobSender.INPUT_QUIET_MS -> BlobSender.BUSY_CHUNKS_PER_TICK
-            transport == Transport.BLUETOOTH -> BlobSender.BLUETOOTH_CHUNKS_PER_TICK
-            else -> BlobSender.NETWORK_CHUNKS_PER_TICK
-        }
+    private fun budget(): Int = BlobSender.budget(transport, clock() - lastInputMs())
 
     // The file as the sender reads it. Going back reopens it and rehashes from the start.
     private class Reader(

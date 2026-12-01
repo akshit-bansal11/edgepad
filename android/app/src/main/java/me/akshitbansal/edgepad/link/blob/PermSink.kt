@@ -15,18 +15,18 @@ import me.akshitbansal.edgepad.protocol.Frame
 class PermSink(
     private val completed: (PermAsk) -> Unit,
 ) {
-    private var label = ""
     private val receiver =
-        BlobReceiver({ kind -> if (kind == BlobKind.PERM_ASK.id) MAX_BYTES.toLong() else null }) { _, data, _ ->
-            val (id, complete) = DashWire.permLabel(label) ?: return@BlobReceiver false
-            val ask = DashWire.permAsk(id, complete, data) ?: return@BlobReceiver false
+        LabelledBlobReceiver(
+            { kind -> if (kind == BlobKind.PERM_ASK.id) MAX_BYTES.toLong() else null },
+        ) { _, label, data ->
+            val (id, complete) = DashWire.permLabel(label) ?: return@LabelledBlobReceiver false
+            val ask = DashWire.permAsk(id, complete, data) ?: return@LabelledBlobReceiver false
             completed(ask)
             true
         }
 
     /** One blob frame from this link's laptop. */
     fun take(frame: Frame) {
-        if (frame is Frame.BlobBegin) label = frame.label
         receiver.take(frame)
     }
 

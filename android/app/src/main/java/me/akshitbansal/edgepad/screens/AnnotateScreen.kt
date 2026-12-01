@@ -13,6 +13,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.link.LaptopState
@@ -448,7 +449,6 @@ class AnnotateScreen(
         const val HAIR_DP = 1f
         const val SWATCHES_PER_ROW = 5
         const val OPAQUE = 0xFF000000.toInt()
-        const val RGB_MASK = 0xFFFFFF
 
         /** The menu may take this much of the screen's height before it scrolls. */
         const val MENU_SCREEN_SHARE = 0.65f

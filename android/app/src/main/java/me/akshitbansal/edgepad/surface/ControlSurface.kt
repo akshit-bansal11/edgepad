@@ -28,6 +28,7 @@ import android.widget.Toast
 import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.Palette
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Sounds
 import me.akshitbansal.edgepad.Space
@@ -392,6 +393,12 @@ class ControlSurface(
     /** AND-A-16: the dials and media are hidden. Set from the Controls popup, or by a shape bound to it. */
     private var dialsHidden = false
 
+    /** The user's own Hide media switch: the now-playing pill and its scrub bar, apart from the dials. */
+    private var mediaHidden = false
+
+    /** The Focus shape hid the now-playing pill, so showing the dials again shows it too. */
+    private var mediaFromFocus = false
+
     // The touch in progress.
     private var activeDial = -1
     private var lastS = 0f
@@ -594,6 +601,8 @@ class ControlSurface(
                 } else {
                     perimeter.lengthAtSlot(dial.slot, dp(painter.halfLengthDp) / 2f)
                 }
+            // Set here as well as on a touch, so a ruler at rest is drawn the way its dial turns.
+            dial.sign = dialSign(settings, perimeter, dial.kind, centres[i])
             // Upright, only the top corners have the screen to themselves and keep the deep zone: the
             // bottom ones sit near the media pieces, an edge midpoint sits where the thumb swipes, and
             // sideways every slot is near the middle. The rest grab less of the trackpad.
@@ -898,15 +907,10 @@ class ControlSurface(
             }
             surfacePainter.drawBatteryStrip(canvas, strip, pressedStrip)
         }
-        // AND-A-16: the eye-off mark sits under the lock button for as long as the dials are hidden.
-        if (dialsHidden && !trackpadOnly && !airMode) {
-            surfacePainter.drawIcon(
-                canvas,
-                focusIconOn,
-                lockButton.hit.centerX(),
-                lockButton.hit.bottom + dp(Space.M),
-                dp(EYE_DP),
-            )
+        // AND-A-16: the eye-off mark sits in the middle of the surface while the dials or the media are hidden.
+        // Not while the hint lines show: they are drawn about the middle of the surface, where this mark would land on them.
+        if ((dialsHidden || mediaHidden) && !trackpadOnly && !airMode && !showHints) {
+            surfacePainter.drawIcon(canvas, focusIconOn, width / 2f, height / 2f, dp(EYE_DP))
         }
         if (fading) canvas.restore()
         if (airMode) drawAirControls(canvas)
@@ -1043,7 +1047,7 @@ class ControlSurface(
      * answering the finger at the same moment they stop being drawn.
      */
     private fun mediaShown(): Boolean =
-        !trackpadOnly && !dialsHidden && (state.app.isNotEmpty() || state.nowPlaying.isNotEmpty())
+        !trackpadOnly && !mediaHidden && !airMode && (state.app.isNotEmpty() || state.nowPlaying.isNotEmpty())
 
     private fun playedFraction(): Float =
         if (state.duration > 0) {
@@ -1258,6 +1262,7 @@ class ControlSurface(
                 requestUnbufferedDispatch(event)
                 // With the air mouse on, a resting finger is its clutch and must not also grip the button.
                 trackpad.holdGrips = air()?.works != true
+                trackpad.shapeHold = settings.shapeHold && !trackpadOnly
                 down(event)
                 if (onTrackpad()) air()?.clutchDown()
             }
@@ -1384,6 +1389,8 @@ class ControlSurface(
                 when {
                     activeDial >= 0 -> {
                         dials[activeDial].down()
+                        dials[activeDial].sign =
+                            dialSign(settings, perimeter, dials[activeDial].kind, centres[activeDial])
                         hintIfUnreported(dials[activeDial])
                         lastS = hit[0]
                     }
@@ -1505,6 +1512,9 @@ class ControlSurface(
                 when (target.mode) {
                     PadMode.FOCUS -> {
                         dialsHidden = true
+                        // Focus hides the pill too, and gives it back with the dials unless Hide media had it already.
+                        mediaFromFocus = mediaFromFocus || !mediaHidden
+                        mediaHidden = true
                         userHidden = true
                     }
 
@@ -1605,9 +1615,22 @@ class ControlSurface(
         invalidate()
     }
 
+    /** The Hide media switch: the now-playing pill goes, the dials stay. */
+    fun setMediaHidden(hidden: Boolean) {
+        mediaFromFocus = false
+        if (mediaHidden == hidden) return
+        mediaHidden = hidden
+        cancelTouches(SystemClock.uptimeMillis())
+        invalidate()
+    }
+
     /** AND-A-16: the Controls popup's Hide dials switch. */
     fun setDialsHidden(hidden: Boolean) {
         userHidden = hidden
+        if (!hidden && mediaFromFocus) {
+            mediaFromFocus = false
+            mediaHidden = false
+        }
         // Air mouse keeps them hidden whatever this says; [airOff] brings back what the user chose.
         val shown = hidden || airMode
         if (dialsHidden == shown) return
@@ -1899,7 +1922,6 @@ class ControlSurface(
                 RoundedCorner.POSITION_BOTTOM_RIGHT,
                 RoundedCorner.POSITION_BOTTOM_LEFT,
             )
-        private const val RGB_MASK = 0x00FFFFFF
 
         /**
          * The dark and light themes' accents, and the dark one's colour on it. The palette holds only the theme

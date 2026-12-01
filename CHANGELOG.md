@@ -4,6 +4,58 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [5.2.6] - 2026-11-30
+
+### Added
+
+- **Phone: What's new.** After an update, the first time the surface opens, a small sheet lists what the new version brings. A fresh install does not show it.
+- **Website and README: Featured on the WINchester Channel.** A link to the video "I turned my phone into a full-function mouse!" joins the Featured on lines.
+- **Phone: dial direction.** Dial feel has a Simple direction switch (right or up raises, on every edge) and a Reverse switch for each dial in a corner. Off, dials turn clockwise as before.
+- **Phone: Shapes can start from a one-finger hold.** A switch under Shapes, off by default, makes one finger held still arm a stroke instead of gripping the button. Capture's region select is not affected.
+
+### Fixed
+
+- **Laptop: unnamed phone and Linux messages in your language.** A phone with no name shows as "a phone" in your language, and the Linux app's start-up and permission messages are translated too.
+- **Phone: Controls tiles stay centred.** A page with fewer tiles than the others groups them in the middle, up and down as well as across.
+- **Phone: settings opened from the surface start at the top,** and the Corners summary may wrap to two lines instead of being cut short.
+- **Code: Page.kt and the Windows tray are split into smaller files,** with no change in behaviour.
+- **The Discord invite link is the new one** in the README, the website, the phone app and the laptop tray menu.
+- **Tests: the shared and Windows tests no longer depend on the desktop's language.** They run in the invariant culture, as the Linux tests already did, so a French desktop sees no failures (issue #126).
+- **Phone: Hide dials and Hide media are two switches.** The now-playing pill can go without the dials, and the crossed-out eye that marks a hidden surface sits in the middle of the screen instead of under the lock button.
+- **Laptop (Windows): the now-playing card no longer flips between two idle players.** Whatever is playing wins; a lone open player stays on the card; with several open and none playing, the one in front shows, otherwise nothing. VLC's playing reading now needs two agreeing looks.
+- **Phone: a dial with no number shows a larger, bolder label.** Scroll, Tabs, Apps and the others that show only a name were hard to read at the size made for a name over a number; Volume, Zoom and the rest are unchanged.
+- **Website: it follows every release by itself.** A published release now rebuilds the site, refreshes the script hashes in `vercel.json` and deploys it, and opens a PR that commits the refreshed hashes. Until now the download links named the previous version until someone rebuilt the site by hand.
+- **Website: images, the demo video and the scripts are cached by the browser** instead of being fetched again on every visit.
+- **Phone: TalkBack reads rows, chips and buttons as buttons.**
+- **Phone: transfer notifications show on Android 12 and older,** where the notification permission does not exist and was treated as refused. One check now serves all four notifiers.
+- **Phone and laptop: a file going out and a file coming in no longer share an id,** so a cancel or a pause cannot land on the wrong one. A begin with the id of a file already going the other way is answered BUSY.
+- **Phone: resuming a part held no longer freezes the link.** The held bytes are read again off the link's reading thread, and the sender is told READY when that is done.
+- **Phone: a Wi-Fi blip keeps the part of a file that was arriving,** instead of deleting it; the next send of the same file resumes from it.
+- **Phone: Annotate keeps up with long drawings.** Strokes are cached up to a size, not a count of 200, so a long session no longer rebuilds every stroke on every frame.
+- **Phone: Capture names lose invisible direction marks,** and the name of a laptop added by address is cut to 64 characters.
+- **Laptop (Windows): Send to works for a second signed-in user,** and a Send to pipe that cannot be made no longer spins the processor. The Retry button on a failed transfer can be reached and pressed from the keyboard, and the result of a pairing is announced to a screen reader.
+- **CI: the release checks the changelog before it asks for approval,** not after both approvals. The `@claude` workflow has a time limit and runs one at a time per issue, and an outsider's issue can no longer change build or release files.
+- **Laptop: a stranger on the network can no longer lock you out of pairing.** Five failed pairings from one address lock that address, on the same 5-minute ladder as before; twenty failures from any addresses together still lock pairing for everyone, so guessing the code stays bounded however many addresses are used.
+- **Phone: files go out in larger records.** Chunks sent on the second socket are gathered and written together instead of one record and one system call each, which is lighter on the phone's battery and processor. Nothing waits unsent: every pause and every wait pushes them out first.
+- **Laptop: a received file named like a folder in the destination is saved under another name** instead of failing.
+- **Mac: the update failure messages are translated** in all 14 languages.
+- **Phone: Clear in the clipboard history asks first.** It removes every saved copy at once and could not be undone.
+- **Phone: the two-tap reset says what the second tap does** to a screen reader, and the meters on Hub and System read their percentage in the phone's language.
+- **Code: one shared RGB mask** instead of seven copies, and three functions only tests used are gone (the single-file send and its code table, and the carry check).
+- **Laptop (Windows): an older Edgepad started by mistake no longer quits a newer one** and takes its place. The failed-send card also stays while the keyboard's focus is in it.
+- **Phone: a frame that makes a handler throw ends that socket, not the process,** on the second socket and when a received capture is saved; and right-to-left languages get their padding on the correct side on five more screens, and the device menu says which device is chosen and closes with its page.
+- **Code: shared pieces instead of copies.** One receiver for the laptop's labelled blobs (four sinks), one pacing rule for both senders, one size list for both layout editors, one foreground-window call on Windows, one culture pin for the tests, and one plugin test step for CI and the release.
+- **Docs: SECURITY.md says the laptop apps download an update themselves** when you choose Update, and the bug template names the Mac and Linux logs.
+- **Phone, light theme: the Hub's stat widgets are stronger.** Their coloured numbers read at about 2:1 against the light ground; they are drawn at near-full strength now. The dark theme is unchanged.
+- **Phone: Back from the Laptops list returns to System settings** when you opened it from there. It left the app.
+- **GitHub: the @claude workflow runs only for the owner, members and collaborators.** A comment from anyone else no longer starts a job that holds the Claude token.
+- **Docs: CONTRIBUTING lists where releases deliberately differ from the team specs** (hand-written changelog, no staging step, one maintainer).
+- **Laptop: the now-playing title drops a file extension.** A video playing in VLC showed "…mkv" at the end of its title; ".mkv", ".mp4", ".mp3" and the other common media extensions are cut, on Windows, Linux and macOS alike.
+- **Phone: the floating-dials note sits under the Floating dials switch.** It stood under Hide dials and media, which it does not describe.
+- **Website: HTTPS is pinned.** The site now sends a Strict-Transport-Security header (two years, subdomains included), so browsers stop trying plain HTTP after the first visit.
+- **Phone: the Language list has a Cancel button.** It could only be left by picking a language or going back.
+- **Phone: typed text no longer reaches the system log.** A frame the codec refused was logged whole, which printed what you typed. It now logs the frame's type only, and text and key frames hide their content.
+
 ## [5.2.5] - 2026-11-30
 
 No wire-protocol change: the protocol stays at version 6, and a 5.2.5 half works with a 5.2.4 half.

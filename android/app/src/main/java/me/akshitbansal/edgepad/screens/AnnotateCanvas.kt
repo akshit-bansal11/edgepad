@@ -47,6 +47,9 @@ class AnnotateCanvas(
     // one letterbox only: a new box (layout, laptop display) empties it. Undo and clear prune it in [refresh].
     // ponytail: 200 cached strokes, older ones are rebuilt each draw; raise if a drawing needs more.
     private val finished = LinkedHashMap<Stroke, Path>()
+
+    // The samples held by the paths in [finished], so the cache is bounded by what it costs, not by a stroke count.
+    private var cachedPoints = 0
     private var boxLeft = Float.NaN
     private var boxTop = Float.NaN
     private var boxWidth = Float.NaN
@@ -137,7 +140,10 @@ class AnnotateCanvas(
     /** Redraws after the strokes changed from outside the canvas (undo, clear, a new colour). */
     fun refresh() {
         // Undo and clear only shrink the list, so a cache larger than it holds a stroke that is gone.
-        if (finished.size > strokes.strokes.size) finished.keys.retainAll(strokes.strokes.toSet())
+        if (finished.size > strokes.strokes.size) {
+            finished.keys.retainAll(strokes.strokes.toSet())
+            cachedPoints = finished.keys.sumOf { it.points.size }
+        }
         invalidate()
     }
 
@@ -224,6 +230,7 @@ class AnnotateCanvas(
         boxWidth = box.width
         boxHeight = box.height
         finished.clear()
+        cachedPoints = 0
         activeStroke = null
     }
 
@@ -237,17 +244,28 @@ class AnnotateCanvas(
         if (stroke === activeStroke) {
             // It just finished: the path grown under the finger becomes its cached one, not a copy.
             val grown = grow(box, stroke)
-            if (finished.size < MAX_CACHED) {
-                finished[stroke] = grown
+            if (canCache(stroke)) {
+                keep(stroke, grown)
                 activePath = Path()
                 activeStroke = null
             }
             return grown
         }
-        val built = if (finished.size < MAX_CACHED) Path().also { finished[stroke] = it } else path
+        val built = if (canCache(stroke)) Path().also { keep(stroke, it) } else path
         built.rewind()
         extend(built, box, stroke, 0)
         return built
+    }
+
+    private fun canCache(stroke: Stroke) =
+        finished.size < MAX_CACHED && cachedPoints + stroke.points.size <= MAX_CACHED_POINTS
+
+    private fun keep(
+        stroke: Stroke,
+        built: Path,
+    ) {
+        finished[stroke] = built
+        cachedPoints += stroke.points.size
     }
 
     private fun grow(
@@ -411,6 +429,7 @@ class AnnotateCanvas(
         const val HINT_SP = 16f
         const val TRAIL_POINTS = 24
         const val TRAIL_WIDTH = 1.2f
-        const val MAX_CACHED = 200
+        const val MAX_CACHED = 2_000
+        const val MAX_CACHED_POINTS = 200_000
     }
 }

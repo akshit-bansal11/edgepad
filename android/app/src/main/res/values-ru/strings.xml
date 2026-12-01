@@ -216,6 +216,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">Виброотклик</string>
   <string name="snap_round">Округлять значения</string>
+  <string name="dial_simple">Простое направление: вправо или вверх увеличивает</string>
+  <string name="dial_reverse">Обратить: %1$s</string>
   <string name="natural_scrolling">Естественная прокрутка</string>
   <string name="gesture_hints">Показывать подсказки жестов</string>
   <string name="settings_appearance">Внешний вид</string>
@@ -270,6 +272,7 @@
   <string name="color_pink">Розовый</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Фигуры</string>
+  <string name="shapes_hold">Рисовать фигуру при удержании одним пальцем</string>
   <plurals name="shapes_summary">
     <item quantity="one">Нарисовано: %1$d</item>
     <item quantity="few">Нарисовано: %1$d</item>
@@ -412,7 +415,8 @@
   <string name="controls_hidden">Скрыто</string>
   <string name="controls_all_hidden">Все плитки скрыты. Нажмите «Изменить», чтобы снова их показать.</string>
   <string name="controls_toggle_tile">Скрыть или показать: %1$s</string>
-  <string name="controls_hide_dials">Скрыть шкалы и медиа</string>
+  <string name="controls_hide_dials">Скрыть шкалы</string>
+  <string name="controls_hide_media">Скрыть медиа</string>
   <string name="controls_blackout">Гасить экран при простое</string>
   <string name="controls_open">Открыть: %1$s</string>
   <string name="controls_needs_newer">Ноутбук этого не поддерживает. Если на нём старая версия Edgepad, обновите её и подключитесь снова.</string>
@@ -484,6 +488,8 @@
   <string name="annotate_clear">Очистить</string>
   <string name="annotate_clear_title">Очистить рисунок?</string>
   <string name="annotate_clear_body">Все штрихи исчезнут с экрана ноутбука. Это нельзя отменить.</string>
+  <string name="clip_clear_title">Очистить историю буфера обмена?</string>
+  <string name="clip_clear_body">Все сохранённые копии будут удалены с телефона. Это нельзя отменить.</string>
   <string name="annotate_to_sign_title">Перейти в режим подписи?</string>
   <string name="annotate_to_sign_body">Текущий рисунок будет удалён, а на ноутбуке начнётся чистая страница.</string>
   <string name="annotate_from_sign_title">Выйти из режима подписи?</string>
@@ -616,4 +622,6 @@
   <string name="notify_channel">Уведомления ноутбука</string>
   <string name="notify_setting">Показывать уведомления ноутбука</string>
   <string name="notify_setting_hint">Уведомления ноутбука требуют, чтобы тот же переключатель был включён в меню Edgepad на ноутбуке.</string>
+  <string name="whats_new_title">Что нового</string>
+  <string name="whats_new_done">Понятно</string>
 </resources>

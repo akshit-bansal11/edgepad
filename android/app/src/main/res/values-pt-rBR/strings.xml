@@ -211,6 +211,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">Resposta tátil</string>
   <string name="snap_round">Ajustar a números redondos</string>
+  <string name="dial_simple">Direção simples: direita ou cima aumenta</string>
+  <string name="dial_reverse">Inverter %1$s</string>
   <string name="natural_scrolling">Rolagem natural</string>
   <string name="gesture_hints">Mostrar dicas de gestos</string>
   <string name="settings_appearance">Aparência</string>
@@ -265,6 +267,7 @@
   <string name="color_pink">Rosa</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Formas</string>
+  <string name="shapes_hold">Desenhar uma forma segurando um dedo</string>
   <plurals name="shapes_summary">
     <item quantity="one">%1$d forma</item>
     <item quantity="many">%1$d de formas</item>
@@ -406,7 +409,8 @@
   <string name="controls_hidden">Oculto</string>
   <string name="controls_all_hidden">Todos os blocos estão ocultos. Toque em Editar para mostrá-los de novo.</string>
   <string name="controls_toggle_tile">Ocultar ou mostrar %1$s</string>
-  <string name="controls_hide_dials">Ocultar réguas e mídia</string>
+  <string name="controls_hide_dials">Ocultar réguas</string>
+  <string name="controls_hide_media">Ocultar mídia</string>
   <string name="controls_blackout">Apagar a tela quando ociosa</string>
   <string name="controls_open">Abrir %1$s</string>
   <string name="controls_needs_newer">Este notebook não oferece isso. Se ele tiver um Edgepad mais antigo, atualize-o e reconecte.</string>
@@ -478,6 +482,8 @@
   <string name="annotate_clear">Limpar</string>
   <string name="annotate_clear_title">Limpar o desenho?</string>
   <string name="annotate_clear_body">Todos os traços somem da tela do notebook. Não é possível desfazer.</string>
+  <string name="clip_clear_title">Limpar o histórico da área de transferência?</string>
+  <string name="clip_clear_body">Todas as cópias salvas são removidas do telefone. Isso não pode ser desfeito.</string>
   <string name="annotate_to_sign_title">Mudar para Assinar?</string>
   <string name="annotate_to_sign_body">O desenho até agora é descartado e o notebook começa uma página nova.</string>
   <string name="annotate_from_sign_title">Sair de Assinar?</string>
@@ -603,4 +609,6 @@
   <string name="notify_channel">Notificações do notebook</string>
   <string name="notify_setting">Mostrar notificações do notebook</string>
   <string name="notify_setting_hint">As notificações do notebook exigem a mesma chave ativada no menu do Edgepad no notebook.</string>
+  <string name="whats_new_title">Novidades</string>
+  <string name="whats_new_done">Entendi</string>
 </resources>

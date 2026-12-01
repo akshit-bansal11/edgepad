@@ -27,7 +27,7 @@ internal static partial class QtTyping
     public static unsafe nint Target()
     {
         var info = new GuiThreadInfo { Size = (uint)sizeof(GuiThreadInfo) };
-        var window = GetGUIThreadInfo(0, ref info) && info.Focus != 0 ? info.Focus : GetForegroundWindow();
+        var window = GetGUIThreadInfo(0, ref info) && info.Focus != 0 ? info.Focus : NativeMethods.GetForegroundWindow();
         if (window == 0)
         {
             return 0;
@@ -94,9 +94,6 @@ internal static partial class QtTyping
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool GetGUIThreadInfo(uint threadId, ref GuiThreadInfo info);
-
-    [LibraryImport("user32.dll")]
-    private static partial nint GetForegroundWindow();
 
     [LibraryImport("user32.dll")]
     private static unsafe partial int GetClassNameW(nint window, char* name, int capacity);

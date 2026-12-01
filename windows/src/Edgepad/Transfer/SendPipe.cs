@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO.Pipes;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Security.Principal;
 using System.Text;
 using Edgepad.Startup;
 
@@ -14,16 +15,22 @@ namespace Edgepad.Transfer;
 /// </summary>
 internal sealed class SendPipe : IDisposable
 {
-    internal const string PipeName = "Edgepad.Send";
     private const string ShortcutName = "Edgepad.lnk";
     private const int MaxLine = 32 * 1024;
     private const int MaxTotal = 256 * 1024;
     internal const int MaxFiles = 100;
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan RetryAfter = TimeSpan.FromSeconds(5);
 
     private readonly Action<IReadOnlyList<string>, int> onPaths;
     private readonly CancellationTokenSource stop = new();
     private int disposed;
+
+    /// <summary>
+    /// One pipe for each user, named after the account's SID: a name shared by everyone is held by the first user's copy,
+    /// and a second user's copy could then never receive a Send to.
+    /// </summary>
+    internal static string PipeName { get; } = "Edgepad.Send." + (WindowsIdentity.GetCurrent().User?.Value ?? "user");
 
     public SendPipe(Action<IReadOnlyList<string>, int> onPaths)
     {
@@ -199,9 +206,19 @@ internal sealed class SendPipe : IDisposable
             {
                 // Stopping, or a client that connected and said nothing: either way the next one is waited for.
             }
-            catch (IOException e)
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
                 Log.Write($"Send to pipe: {e.Message}");
+
+                // Without a pause a pipe that cannot be made would be tried again as fast as the loop turns.
+                try
+                {
+                    await Task.Delay(RetryAfter, cancel);
+                }
+                catch (OperationCanceledException)
+                {
+                    // Stopping.
+                }
             }
         }
     }

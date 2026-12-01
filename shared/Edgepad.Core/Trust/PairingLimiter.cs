@@ -3,7 +3,10 @@ namespace Edgepad.Trust;
 /// <summary>
 /// Keeps network pairing to one at a time, and stops anyone on the network from wearing the owner down with requests.
 /// Five pairings in a row that fail (a wrong code typed, a commitment that does not open, a confirmation that does not
-/// match) lock pairing for 5 minutes, doubling with every further five, never more than an hour. A prompt the owner
+/// match) from one host lock that host for 5 minutes, doubling with every further five, never more than an hour, so a
+/// device on the network that sends garbage cannot lock the owner out of pairing their own phone. Twenty failures from
+/// any hosts together lock pairing for everyone on the same ladder, which keeps guessing the code bounded however many
+/// addresses a guesser uses. An attempt whose host is not known counts four at a time toward that global lock. A prompt the owner
 /// cancels or nobody answers in time is not a guess and does not count toward that lock, but it must not be free
 /// either, or a host could raise the prompt forever: the host that raised it is refused for a minute, doubling with
 /// each further one in a row, never more than an hour, and ten of them in any hour refuse everyone until the oldest
@@ -13,6 +16,7 @@ namespace Edgepad.Trust;
 internal sealed class PairingLimiter(Func<long>? clock = null)
 {
     private const int FailuresPerLock = 5;
+    private const int GlobalFailuresPerLock = 20;
     private const int FirstLockSeconds = 300;
     private const int MaxLockSeconds = 3600;
     private const int HostLockSeconds = 60;
@@ -31,6 +35,9 @@ internal sealed class PairingLimiter(Func<long>? clock = null)
 
     // Hosts with a streak of cancelled or unanswered prompts. A host is forgotten an hour after its refusal ends.
     private readonly Dictionary<string, HostStreak> hosts = [];
+
+    // Failures by host, each with its own lock ladder. Bounded like <see cref="hosts"/>.
+    private readonly Dictionary<string, HostFailures> failed = [];
 
     private bool busy;
     private int failures;
@@ -61,7 +68,8 @@ internal sealed class PairingLimiter(Func<long>? clock = null)
             var t = now();
             Expire(t);
             if (busy || t < lockedUntil || prompts.Count >= MaxPromptsPerHour
-                || (host is not null && hosts.TryGetValue(host, out var streak) && t < streak.RefusedUntil))
+                || (host is not null && hosts.TryGetValue(host, out var streak) && t < streak.RefusedUntil)
+                || (host is not null && failed.TryGetValue(host, out var bad) && t < bad.LockedUntil))
             {
                 return false;
             }
@@ -88,12 +96,18 @@ internal sealed class PairingLimiter(Func<long>? clock = null)
                     if (host is not null)
                     {
                         hosts.Remove(host);
+                        failed.Remove(host);
                     }
 
                     break;
                 case PairingOutcome.Failed:
-                    failures++;
-                    if (failures >= FailuresPerLock)
+                    if (host is not null)
+                    {
+                        FailFrom(host, t);
+                    }
+
+                    failures += host is null ? GlobalFailuresPerLock / FailuresPerLock : 1;
+                    if (failures >= GlobalFailuresPerLock)
                     {
                         failures = 0;
                         locks++;
@@ -130,6 +144,31 @@ internal sealed class PairingLimiter(Func<long>? clock = null)
         }
     }
 
+    // Five failures from one host lock that host, on the same ladder as the global lock but its own count.
+    private void FailFrom(string host, long t)
+    {
+        if (!failed.TryGetValue(host, out var bad))
+        {
+            if (failed.Count >= MaxTrackedHosts)
+            {
+                failed.Remove(failed.MinBy(h => h.Value.LockedUntil).Key);
+            }
+
+            bad = new HostFailures();
+        }
+
+        var count = bad.Failures + 1;
+        if (count >= FailuresPerLock)
+        {
+            var hostLocks = bad.Locks + 1;
+            failed[host] = new HostFailures(0, hostLocks, t + (LockSeconds(hostLocks) * 1000L));
+        }
+        else
+        {
+            failed[host] = bad with { Failures = count, LockedUntil = Math.Max(bad.LockedUntil, t) };
+        }
+    }
+
     private void Refuse(string host, long t)
     {
         if (!hosts.TryGetValue(host, out var streak))
@@ -160,6 +199,14 @@ internal sealed class PairingLimiter(Func<long>? clock = null)
                 hosts.Remove(host);
             }
         }
+
+        foreach (var (host, bad) in failed)
+        {
+            if (t >= bad.LockedUntil + (MaxLockSeconds * 1000L))
+            {
+                failed.Remove(host);
+            }
+        }
     }
 
     // Capped before shifting: 300 << 4 is already past the hour, and a large shift would overflow.
@@ -171,6 +218,8 @@ internal sealed class PairingLimiter(Func<long>? clock = null)
         count > 6 ? MaxHostLockSeconds : Math.Min(HostLockSeconds << (count - 1), MaxHostLockSeconds);
 
     private readonly record struct HostStreak(int Count, long RefusedUntil);
+
+    private readonly record struct HostFailures(int Failures, int Locks, long LockedUntil);
 }
 
 /// <summary>How one pairing attempt ended, which decides whether it counts toward the lock.</summary>

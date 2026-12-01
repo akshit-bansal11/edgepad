@@ -151,7 +151,7 @@ internal fun Column.meter(
         LinearLayout(ui.context).apply {
             weightSum = WHOLE.toFloat()
             background = ui.rounded(ui.palette.track, Space.CARD_RADIUS)
-            contentDescription = "$name, $share%"
+            contentDescription = "$name, ${ui.string(R.string.percent_value, share)}"
             addView(fill, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, share.toFloat()))
             addView(
                 View(ui.context),

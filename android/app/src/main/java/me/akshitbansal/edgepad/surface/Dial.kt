@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.surface
 
+import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Frame
@@ -72,6 +73,9 @@ class Dial(
     var known: Boolean = false
         private set
 
+    /** +1 raises the dial when the finger goes clockwise, -1 when it goes the other way. Set per touch by the surface. */
+    var sign: Int = 1
+
     private var travel = 0f
     private var moved = 0f
     private var stepRemainder = 0f
@@ -116,7 +120,8 @@ class Dial(
             return
         }
         val notch = floor(rulerDp / NOTCH_DP)
-        if (control != null) turnLevel(dp * unitsPerDp) else turnStepper(dp)
+        val turn = dp * sign
+        if (control != null) turnLevel(turn * unitsPerDp) else turnStepper(turn)
         if (floor(rulerDp / NOTCH_DP) != notch) haptic()
     }
 
@@ -204,4 +209,26 @@ class Dial(
         /** Every this many notches is a long one. */
         const val MAJOR_EVERY = 5
     }
+}
+
+/**
+ * Which way the finger has to go to raise a dial of [kind] centred at path length [centre]: clockwise (the default, as
+ * a knob turns), or by the plain rule where right on the top or bottom and up on the left or right raise it, and
+ * flipped again when the dial is reversed. Taken from the dial's own centre, so every touch on it agrees.
+ */
+fun dialSign(
+    settings: Settings,
+    perimeter: Perimeter,
+    kind: DialKind,
+    centre: Float,
+): Int {
+    var sign = 1
+    if (settings.simpleDials) {
+        // Clockwise is rightwards on top, downwards on the right, leftwards at the bottom, upwards on the left.
+        // A whole-corner dial is centred exactly on the split between two edges, where float rounding in wrap() would
+        // pick either; a pixel clockwise settles it on the edge the path leaves on.
+        val edge = perimeter.edgeAt(perimeter.wrap(centre + 1f))
+        sign = if (edge == 1 || edge == 2) -1 else 1
+    }
+    return if (settings.reversedDial(kind)) -sign else sign
 }

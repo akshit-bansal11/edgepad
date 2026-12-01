@@ -8,13 +8,23 @@
   "redirects": [
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "edgepad-docs.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "edgepad-docs.vercel.app"
+        }
+      ],
       "destination": "https://getedgepad.com/:path*",
       "permanent": true
     },
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "edgepad.akshitbansal.dev" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "edgepad.akshitbansal.dev"
+        }
+      ],
       "destination": "https://getedgepad.com/:path*",
       "permanent": true
     }
@@ -25,16 +35,91 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-GEd0lDVRS5mzJOdym0+J6WTBudJ251qgDg3QO3s9gGQ=' 'sha256-JXOr6BZIdelaZAD4cS2Wb1bjN/dIloFJTPuViB75x6U=' 'sha256-JXbtmUWU4Hn9yUIWo8bfHUl06Eh8TXYm+R5IUEzX0Ik=' 'sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=' 'sha256-PEZM3w8utsVdzjvJtE+IqEcV0W8/kvaGHuYQnrgVNLc=' 'sha256-R1doZA4Sj+dnj4NpFwEZ8cgdf3nmw1czxZU7WSxpxSI=' 'sha256-RaJsGVRPhsRBcqAMZe17TdcMFixTfXMW4x/W2CGYhPk=' 'sha256-jt2WHQnHeEQpRYVUQLPJlIt4sEBfHzE7YeIiwt1p88E=' 'sha256-k2lkNSL/YatX6ZgMRdJdx/LLyLYhw9hlqD+LUkVsmWQ=' 'sha256-kMKCF10ODwuDQYOIeQxtLabRAkudbvdDAkK/uAVj5W0=' 'sha256-n46vPwSWuMC0W703pBofImv82Z26xo4LXymv0E9caPk=' 'sha256-nMQHRVml5mL7/CPjta+DST1ODZ6HY8y75WvRcQWLHmk=' 'sha256-wSvyHauDkGvZMyfXfB29PD+0mS/pVvrpWyOlN+ACri4=' 'sha256-wsdvz6ZDJn8sHi6NhuRWzyq3lTkRAiaNb/6ym5cXpTk='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
         },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
         {
           "key": "Permissions-Policy",
           "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=()"
         }
       ]
+    },
+    {
+      "source": "/_next/static/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/edgepad-demo.mp4",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/edgepad-demo-poster.jpg",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/edgepad-demo.en.vtt",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/edgepad-logo.svg",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/github.svg",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/social-preview.png",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
     }
   ],
-  "github": { "silent": true }
+  "github": {
+    "silent": true
+  }
 }

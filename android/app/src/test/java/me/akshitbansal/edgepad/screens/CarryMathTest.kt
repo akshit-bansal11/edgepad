@@ -49,11 +49,4 @@ class CarryMathTest {
         assertTrue(CarryMath.fresh(1000L, 1600L))
         assertFalse(CarryMath.fresh(1000L, 1601L))
     }
-
-    @Test
-    fun onlyAChangeBetweenTwoScreensCarries() {
-        assertFalse(CarryMath.shouldCarry(null, 1))
-        assertFalse(CarryMath.shouldCarry(2, 2))
-        assertTrue(CarryMath.shouldCarry(1, 2))
-    }
 }

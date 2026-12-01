@@ -606,4 +606,34 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Xfer_ReasonNotSent" xml:space="preserve">
     <value>no se envió</value>
   </data>
+  <data name="Phone_Unnamed" xml:space="preserve">
+    <value>Un teléfono</value>
+  </data>
+  <data name="Cli_NotRunning" xml:space="preserve">
+    <value>Edgepad no se está ejecutando. Ábrelo y vuelve a enviar el archivo.</value>
+  </data>
+  <data name="Cli_NoDisplay" xml:space="preserve">
+    <value>Edgepad no pudo abrir una pantalla; se ejecuta sin icono de bandeja.</value>
+  </data>
+  <data name="Notice_StartFailedTitle" xml:space="preserve">
+    <value>Edgepad no pudo iniciarse</value>
+  </data>
+  <data name="Notice_StillRunning" xml:space="preserve">
+    <value>Edgepad {0} sigue en ejecución. Ciérralo desde la bandeja y abre esta versión.</value>
+  </data>
+  <data name="Notice_RunningTitle" xml:space="preserve">
+    <value>Edgepad ya se está ejecutando</value>
+  </data>
+  <data name="Notice_RunningBody" xml:space="preserve">
+    <value>Búscalo en la bandeja.</value>
+  </data>
+  <data name="Cli_OwnedByOther" xml:space="preserve">
+    <value>Edgepad no pudo iniciarse: {0} pertenece a otro usuario. Elimínalo y vuelve a abrir Edgepad.</value>
+  </data>
+  <data name="Uinput_Blocked" xml:space="preserve">
+    <value>No se pueden crear dispositivos de entrada: cierra sesión y vuelve a entrar una vez</value>
+  </data>
+  <data name="Uinput_BlockedDetail" xml:space="preserve">
+    <value>Edgepad no puede abrir /dev/uinput, así que el teléfono no puede mover el puntero ni escribir. Cierra sesión y vuelve a entrar una vez tras instalar, para que tu sesión tenga acceso. Más: https://getedgepad.com/docs</value>
+  </data>
 </root>

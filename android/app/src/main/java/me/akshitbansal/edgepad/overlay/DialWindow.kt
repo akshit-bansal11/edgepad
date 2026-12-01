@@ -129,6 +129,7 @@ class DialWindow(
             dial.label,
             number,
             pt,
+            mirror = dial.sign < 0,
         )
         canvas.restore()
     }

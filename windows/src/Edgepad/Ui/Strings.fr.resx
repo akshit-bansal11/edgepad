@@ -846,4 +846,7 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Xfer_NotSent" xml:space="preserve">
     <value>Non envoyé : {0}</value>
   </data>
+  <data name="Phone_Unnamed" xml:space="preserve">
+    <value>Un téléphone</value>
+  </data>
 </root>

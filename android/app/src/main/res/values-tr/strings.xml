@@ -203,6 +203,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">Dokunsal geri bildirim</string>
   <string name="snap_round">Yuvarlak sayılara oturt</string>
+  <string name="dial_simple">Basit yön: sağ veya yukarı artırır</string>
+  <string name="dial_reverse">%1$s yönünü ters çevir</string>
   <string name="natural_scrolling">Doğal kaydırma</string>
   <string name="gesture_hints">Hareket ipuçlarını göster</string>
   <string name="settings_appearance">Görünüm</string>
@@ -257,6 +259,7 @@
   <string name="color_pink">Pembe</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Şekiller</string>
+  <string name="shapes_hold">Tek parmakla basılı tutarak şekil çiz</string>
   <plurals name="shapes_summary">
     <item quantity="one">%1$d çizildi</item>
     <item quantity="other">%1$d çizildi</item>
@@ -394,7 +397,8 @@
   <string name="controls_hidden">Gizli</string>
   <string name="controls_all_hidden">Tüm kutucuklar gizli. Yeniden göstermek için Düzenle\'ye dokunun.</string>
   <string name="controls_toggle_tile">%1$s gizle veya göster</string>
-  <string name="controls_hide_dials">Kadranları ve medyayı gizle</string>
+  <string name="controls_hide_dials">Kadranları gizle</string>
+  <string name="controls_hide_media">Medyayı gizle</string>
   <string name="controls_blackout">Boştayken ekranı karart</string>
   <string name="controls_open">Aç: %1$s</string>
   <string name="controls_needs_newer">Bu bilgisayar bunu sunmuyor. Eski bir Edgepad çalıştırıyorsa güncelleyin, sonra yeniden bağlanın.</string>
@@ -466,6 +470,8 @@
   <string name="annotate_clear">Temizle</string>
   <string name="annotate_clear_title">Çizim temizlensin mi?</string>
   <string name="annotate_clear_body">Tüm çizgiler bilgisayar ekranından silinir. Bu geri alınamaz.</string>
+  <string name="clip_clear_title">Pano geçmişi temizlensin mi?</string>
+  <string name="clip_clear_body">Kaydedilen tüm kopyalar telefondan silinir. Bu geri alınamaz.</string>
   <string name="annotate_to_sign_title">İmzaya geçilsin mi?</string>
   <string name="annotate_to_sign_body">Şimdiye kadarki çizim atılır ve bilgisayar yeni bir sayfa açar.</string>
   <string name="annotate_from_sign_title">İmzadan çıkılsın mı?</string>
@@ -584,4 +590,6 @@
   <string name="notify_channel">Dizüstü bildirimleri</string>
   <string name="notify_setting">Dizüstü bildirimlerini göster</string>
   <string name="notify_setting_hint">Dizüstü bildirimleri için dizüstündeki Edgepad menüsünde de aynı anahtarın açık olması gerekir.</string>
+  <string name="whats_new_title">Yenilikler</string>
+  <string name="whats_new_done">Anladım</string>
 </resources>

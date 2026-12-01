@@ -11,7 +11,7 @@
 <a href="https://github.com/akshit-bansal11/edgepad/commits/main"><img src="https://img.shields.io/github/last-commit/akshit-bansal11/edgepad" alt="Last commit"></a>
 <img src="https://img.shields.io/badge/platforms-Android%20%C2%B7%20Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-informational" alt="Platforms: Android, Windows, macOS, Linux">
 <a href="https://getedgepad.com/docs"><img src="https://img.shields.io/badge/docs-getedgepad.com-black" alt="Documentation"></a>
-<a href="https://discord.gg/SntKahXAFP"><img src="https://img.shields.io/badge/Discord-Join%20our%20server-5865F2?logo=discord&logoColor=white" alt="Join our Discord"></a>
+<a href="https://discord.gg/3TmAEYzX5"><img src="https://img.shields.io/badge/Discord-Join%20our%20server-5865F2?logo=discord&logoColor=white" alt="Join our Discord"></a>
 </p>
 
 <p align="center"><a href="https://getedgepad.com/#demo"><img src="assets/demo-poster.jpg" width="880" alt="The Edgepad demo: a phone as a trackpad, dials and controls for a laptop. Watch it on the website."></a></p>
@@ -275,11 +275,11 @@ Edgepad is free and stays free. If it is useful to you and you would like to say
 - **[PayPal](https://paypal.me/AkshitBansal141)**, from anywhere.
 - **UPI**, from any UPI app in India: `artistbansal2004@okaxis`
 
-A star, a bug report or telling someone about it helps as much. Questions, ideas and setups are welcome on the [Discord server](https://discord.gg/SntKahXAFP).
+A star, a bug report or telling someone about it helps as much. Questions, ideas and setups are welcome on the [Discord server](https://discord.gg/3TmAEYzX5).
 
 ## Featured on
 
-[Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
+[Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge) · [WINchester Channel on YouTube: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)
 
 ## License
 

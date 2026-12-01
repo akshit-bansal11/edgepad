@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.PopupWindow
+import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 
@@ -81,6 +82,15 @@ internal fun Ui.showDeviceMenu(
     window.setBackgroundDrawable(rounded(palette.card, Space.PANEL_RADIUS))
     window.elevation = dp(ELEVATION_DP).toFloat()
     window.showAsDropDown(anchor, 0, dp(Space.XS), Gravity.END)
+    // A rotation or a theme change rebuilds the page under the popup, which would be left holding a dead anchor.
+    val closer =
+        object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) = Unit
+
+            override fun onViewDetachedFromWindow(v: View) = window.dismiss()
+        }
+    anchor.addOnAttachStateChangeListener(closer)
+    window.setOnDismissListener { anchor.removeOnAttachStateChangeListener(closer) }
 }
 
 /** 48 dp high: the device's icon, its name, and a check when it is the one being looked at. */
@@ -105,6 +115,7 @@ private fun Ui.deviceRow(
         setPaddingRelative(dp(Space.M), 0, dp(Space.M), 0)
         contentDescription = choice.name
         isSelected = choice.current
+        stateDescription = if (choice.current) string(R.string.chosen) else null
         addView(Glyph(context, shape, palette.dim), LinearLayout.LayoutParams(slot, slot))
         addView(name, nameParams)
         addView(

@@ -205,6 +205,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">Haptisches Feedback</string>
   <string name="snap_round">Auf runde Werte einrasten</string>
+  <string name="dial_simple">Einfache Richtung: rechts oder hoch erhöht</string>
+  <string name="dial_reverse">%1$s umkehren</string>
   <string name="natural_scrolling">Natürliches Scrollen</string>
   <string name="gesture_hints">Gestenhinweise zeigen</string>
   <string name="settings_appearance">Darstellung</string>
@@ -259,6 +261,7 @@
   <string name="color_pink">Pink</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Formen</string>
+  <string name="shapes_hold">Form mit einem gehaltenen Finger zeichnen</string>
   <plurals name="shapes_summary">
     <item quantity="one">%1$d gezeichnet</item>
     <item quantity="other">%1$d gezeichnet</item>
@@ -398,7 +401,8 @@
   <string name="controls_hidden">Ausgeblendet</string>
   <string name="controls_all_hidden">Alle Kacheln sind ausgeblendet. Tippe auf Bearbeiten, um sie wieder anzuzeigen.</string>
   <string name="controls_toggle_tile">%1$s aus- oder einblenden</string>
-  <string name="controls_hide_dials">Regler und Medien ausblenden</string>
+  <string name="controls_hide_dials">Regler ausblenden</string>
+  <string name="controls_hide_media">Medien ausblenden</string>
   <string name="controls_blackout">Bei Inaktivität abdunkeln</string>
   <string name="controls_open">%1$s öffnen</string>
   <string name="controls_needs_newer">Dieser Laptop bietet das nicht an. Läuft darauf ein älteres Edgepad, aktualisiere es und verbinde dich erneut.</string>
@@ -470,6 +474,8 @@
   <string name="annotate_clear">Leeren</string>
   <string name="annotate_clear_title">Zeichnung leeren?</string>
   <string name="annotate_clear_body">Alle Striche verschwinden vom Laptop-Bildschirm. Das lässt sich nicht rückgängig machen.</string>
+  <string name="clip_clear_title">Zwischenablage-Verlauf leeren?</string>
+  <string name="clip_clear_body">Alle gespeicherten Kopien werden vom Handy entfernt. Das lässt sich nicht rückgängig machen.</string>
   <string name="annotate_to_sign_title">Zu „Unterschreiben“ wechseln?</string>
   <string name="annotate_to_sign_body">Die bisherige Zeichnung wird verworfen, und der Laptop beginnt eine neue Seite.</string>
   <string name="annotate_from_sign_title">„Unterschreiben“ verlassen?</string>
@@ -588,4 +594,6 @@
   <string name="notify_channel">Laptop-Benachrichtigungen</string>
   <string name="notify_setting">Laptop-Benachrichtigungen anzeigen</string>
   <string name="notify_setting_hint">Laptop-Benachrichtigungen brauchen denselben Schalter im Edgepad-Menü des Laptops.</string>
+  <string name="whats_new_title">Neuigkeiten</string>
+  <string name="whats_new_done">Verstanden</string>
 </resources>

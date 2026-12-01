@@ -606,4 +606,34 @@
   <data name="Xfer_ReasonNotSent" xml:space="preserve">
     <value>वह भेजा नहीं गया</value>
   </data>
+  <data name="Phone_Unnamed" xml:space="preserve">
+    <value>एक फ़ोन</value>
+  </data>
+  <data name="Cli_NotRunning" xml:space="preserve">
+    <value>Edgepad चालू नहीं है। इसे शुरू करें, फिर फ़ाइल दोबारा भेजें।</value>
+  </data>
+  <data name="Cli_NoDisplay" xml:space="preserve">
+    <value>Edgepad डिस्प्ले नहीं खोल सका; ट्रे के बिना चल रहा है।</value>
+  </data>
+  <data name="Notice_StartFailedTitle" xml:space="preserve">
+    <value>Edgepad शुरू नहीं हो सका</value>
+  </data>
+  <data name="Notice_StillRunning" xml:space="preserve">
+    <value>Edgepad {0} अभी चल रहा है। इसे ट्रे से बंद करें, फिर यह वाला शुरू करें।</value>
+  </data>
+  <data name="Notice_RunningTitle" xml:space="preserve">
+    <value>Edgepad पहले से चल रहा है</value>
+  </data>
+  <data name="Notice_RunningBody" xml:space="preserve">
+    <value>इसे ट्रे में देखें।</value>
+  </data>
+  <data name="Cli_OwnedByOther" xml:space="preserve">
+    <value>Edgepad शुरू नहीं हो सका: {0} किसी दूसरे उपयोगकर्ता का है। इसे हटाएँ, फिर Edgepad दोबारा शुरू करें।</value>
+  </data>
+  <data name="Uinput_Blocked" xml:space="preserve">
+    <value>इनपुट डिवाइस नहीं बनाए जा सकते: एक बार लॉग आउट करके दोबारा लॉग इन करें</value>
+  </data>
+  <data name="Uinput_BlockedDetail" xml:space="preserve">
+    <value>Edgepad /dev/uinput नहीं खोल सकता, इसलिए फ़ोन पॉइंटर नहीं हिला सकता या टाइप नहीं कर सकता। इंस्टॉल करने के बाद एक बार लॉग आउट करके दोबारा लॉग इन करें, ताकि आपके सेशन को अनुमति मिले। और जानकारी: https://getedgepad.com/docs</value>
+  </data>
 </root>

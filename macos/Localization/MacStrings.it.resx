@@ -183,6 +183,33 @@
   <data name="Update_KeepDownloading" xml:space="preserve">
     <value>Continua il download</value>
   </data>
+  <data name="Update_FailInstall" xml:space="preserve">
+    <value>Impossibile installare l'aggiornamento.</value>
+  </data>
+  <data name="Update_FailTimeout" xml:space="preserve">
+    <value>L'aggiornamento ha impiegato più di 20 minuti ed è stato interrotto.</value>
+  </data>
+  <data name="Update_FailUnsigned" xml:space="preserve">
+    <value>Gli aggiornamenti non sono ancora firmati.</value>
+  </data>
+  <data name="Update_FailLocation" xml:space="preserve">
+    <value>Edgepad non può sostituirsi qui. Spostalo prima in Applicazioni.</value>
+  </data>
+  <data name="Update_FailDownload" xml:space="preserve">
+    <value>Impossibile scaricare l'aggiornamento.</value>
+  </data>
+  <data name="Update_FailSignature" xml:space="preserve">
+    <value>La firma dell'aggiornamento non è valida.</value>
+  </data>
+  <data name="Update_FailHash" xml:space="preserve">
+    <value>L'aggiornamento non corrispondeva al suo hash firmato.</value>
+  </data>
+  <data name="Update_FailNotEdgepad" xml:space="preserve">
+    <value>L'aggiornamento non era l'Edgepad previsto.</value>
+  </data>
+  <data name="Update_FailPlace" xml:space="preserve">
+    <value>Impossibile mettere a posto l'aggiornamento.</value>
+  </data>
   <data name="Net_PortInUse" xml:space="preserve">
     <value>Porta in uso, uso {0}</value>
   </data>

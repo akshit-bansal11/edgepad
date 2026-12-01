@@ -846,4 +846,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Xfer_NotSent" xml:space="preserve">
     <value>Não enviado: {0}</value>
   </data>
+  <data name="Phone_Unnamed" xml:space="preserve">
+    <value>Um celular</value>
+  </data>
 </root>

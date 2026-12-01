@@ -211,6 +211,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">Feedback aptico</string>
   <string name="snap_round">Arrotonda ai numeri tondi</string>
+  <string name="dial_simple">Direzione semplice: destra o su aumenta</string>
+  <string name="dial_reverse">Inverti %1$s</string>
   <string name="natural_scrolling">Scorrimento naturale</string>
   <string name="gesture_hints">Mostra suggerimenti per i gesti</string>
   <string name="settings_appearance">Aspetto</string>
@@ -265,6 +267,7 @@
   <string name="color_pink">Rosa</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Forme</string>
+  <string name="shapes_hold">Disegna una forma tenendo un dito</string>
   <plurals name="shapes_summary">
     <item quantity="one">%1$d disegnata</item>
     <item quantity="many">%1$d disegnate</item>
@@ -407,7 +410,8 @@
   <string name="controls_hidden">Nascosto</string>
   <string name="controls_all_hidden">Tutti i riquadri sono nascosti. Tocca Modifica per mostrarli di nuovo.</string>
   <string name="controls_toggle_tile">Nascondi o mostra %1$s</string>
-  <string name="controls_hide_dials">Nascondi righelli e media</string>
+  <string name="controls_hide_dials">Nascondi righelli</string>
+  <string name="controls_hide_media">Nascondi media</string>
   <string name="controls_blackout">Schermo nero se inattivo</string>
   <string name="controls_open">Apri %1$s</string>
   <string name="controls_needs_newer">Questo portatile non lo offre. Se usa un Edgepad più vecchio, aggiornalo, poi riconnetti.</string>
@@ -479,6 +483,8 @@
   <string name="annotate_clear">Cancella</string>
   <string name="annotate_clear_title">Cancellare il disegno?</string>
   <string name="annotate_clear_body">Ogni tratto scompare dallo schermo del portatile. Non si può annullare.</string>
+  <string name="clip_clear_title">Cancellare la cronologia degli appunti?</string>
+  <string name="clip_clear_body">Tutte le copie salvate vengono rimosse dal telefono. Non si può annullare.</string>
   <string name="annotate_to_sign_title">Passare a Firma?</string>
   <string name="annotate_to_sign_body">Il disegno fatto finora viene scartato e il portatile inizia una pagina nuova.</string>
   <string name="annotate_from_sign_title">Uscire da Firma?</string>
@@ -604,4 +610,6 @@
   <string name="notify_channel">Notifiche del portatile</string>
   <string name="notify_setting">Mostra le notifiche del portatile</string>
   <string name="notify_setting_hint">Le notifiche del portatile richiedono lo stesso interruttore attivo nel menu Edgepad del portatile.</string>
+  <string name="whats_new_title">Novità</string>
+  <string name="whats_new_done">Ho capito</string>
 </resources>

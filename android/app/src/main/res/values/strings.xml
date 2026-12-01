@@ -212,6 +212,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">Haptic feedback</string>
   <string name="snap_round">Snap to round numbers</string>
+  <string name="dial_simple">Simple direction: right or up raises</string>
+  <string name="dial_reverse">Reverse %1$s</string>
   <string name="natural_scrolling">Natural scrolling</string>
   <string name="gesture_hints">Show gesture hints</string>
   <string name="settings_appearance">Appearance</string>
@@ -266,6 +268,7 @@
   <string name="color_pink">Pink</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Shapes</string>
+  <string name="shapes_hold">Draw a shape on a one-finger hold</string>
   <plurals name="shapes_summary">
     <item quantity="one">%1$d drawn</item>
     <item quantity="other">%1$d drawn</item>
@@ -412,7 +415,8 @@
   <string name="controls_all_hidden">Every tile is hidden. Tap Edit to show them again.</string>
   <string name="controls_toggle_tile">Hide or show %1$s</string>
   <string name="chip_on" translatable="false">✓ %1$s</string>
-  <string name="controls_hide_dials">Hide dials and media</string>
+  <string name="controls_hide_dials">Hide dials</string>
+  <string name="controls_hide_media">Hide media</string>
   <string name="controls_blackout">Black out when idle</string>
   <string name="controls_open">Open %1$s</string>
   <string name="controls_needs_newer">This laptop does not offer this. If it runs an older Edgepad, update it, then reconnect.</string>
@@ -485,6 +489,8 @@
   <string name="annotate_clear">Clear</string>
   <string name="annotate_clear_title">Clear the drawing?</string>
   <string name="annotate_clear_body">Every stroke disappears from the laptop screen. This cannot be undone.</string>
+  <string name="clip_clear_title">Clear the clipboard history?</string>
+  <string name="clip_clear_body">Every saved copy is removed from this phone. This cannot be undone.</string>
   <string name="annotate_to_sign_title">Switch to Sign?</string>
   <string name="annotate_to_sign_body">The drawing so far is discarded and the laptop starts a fresh page.</string>
   <string name="annotate_from_sign_title">Leave Sign?</string>
@@ -603,4 +609,6 @@
   <string name="notify_channel">Laptop notifications</string>
   <string name="notify_setting">Show laptop notifications</string>
   <string name="notify_setting_hint">Laptop notifications need the same switch turned on in the laptop’s Edgepad menu.</string>
+  <string name="whats_new_title">What\'s new</string>
+  <string name="whats_new_done">Got it</string>
 </resources>

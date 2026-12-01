@@ -216,6 +216,8 @@
   <string name="multiplier_value">×%1$.1f</string>
   <string name="haptic_ticks">Reakcja haptyczna</string>
   <string name="snap_round">Przyciągaj do okrągłych liczb</string>
+  <string name="dial_simple">Prosty kierunek: w prawo lub w górę zwiększa</string>
+  <string name="dial_reverse">Odwróć: %1$s</string>
   <string name="natural_scrolling">Przewijanie naturalne</string>
   <string name="gesture_hints">Pokazuj podpowiedzi gestów</string>
   <string name="settings_appearance">Wygląd</string>
@@ -270,6 +272,7 @@
   <string name="color_pink">Różowy</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Kształty</string>
+  <string name="shapes_hold">Rysuj kształt, przytrzymując jeden palec</string>
   <plurals name="shapes_summary">
     <item quantity="one">Narysowano: %1$d</item>
     <item quantity="few">Narysowano: %1$d</item>
@@ -413,7 +416,8 @@
   <string name="controls_hidden">Ukryty</string>
   <string name="controls_all_hidden">Wszystkie kafelki są ukryte. Dotknij Edytuj, aby znów je pokazać.</string>
   <string name="controls_toggle_tile">Ukryj lub pokaż: %1$s</string>
-  <string name="controls_hide_dials">Ukryj suwaki i multimedia</string>
+  <string name="controls_hide_dials">Ukryj suwaki</string>
+  <string name="controls_hide_media">Ukryj multimedia</string>
   <string name="controls_blackout">Wygaszaj ekran w bezczynności</string>
   <string name="controls_open">Otwórz: %1$s</string>
   <string name="controls_needs_newer">Ten laptop tego nie oferuje. Jeśli ma starszy Edgepad, zaktualizuj go i połącz ponownie.</string>
@@ -485,6 +489,8 @@
   <string name="annotate_clear">Wyczyść</string>
   <string name="annotate_clear_title">Wyczyścić rysunek?</string>
   <string name="annotate_clear_body">Wszystkie kreski znikną z ekranu laptopa. Tej operacji nie można cofnąć.</string>
+  <string name="clip_clear_title">Wyczyścić historię schowka?</string>
+  <string name="clip_clear_body">Wszystkie zapisane kopie znikną z tego telefonu. Tego nie można cofnąć.</string>
   <string name="annotate_to_sign_title">Przełączyć na Podpis?</string>
   <string name="annotate_to_sign_body">Dotychczasowy rysunek zostanie odrzucony, a laptop zacznie od nowej strony.</string>
   <string name="annotate_from_sign_title">Opuścić Podpis?</string>
@@ -617,4 +623,6 @@
   <string name="notify_channel">Powiadomienia z laptopa</string>
   <string name="notify_setting">Pokazuj powiadomienia z laptopa</string>
   <string name="notify_setting_hint">Powiadomienia z laptopa wymagają włączenia tego samego przełącznika w menu Edgepad na laptopie.</string>
+  <string name="whats_new_title">Co nowego</string>
+  <string name="whats_new_done">Jasne</string>
 </resources>

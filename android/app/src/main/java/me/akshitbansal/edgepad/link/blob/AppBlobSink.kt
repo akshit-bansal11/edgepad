@@ -15,9 +15,8 @@ import me.akshitbansal.edgepad.protocol.Frame
 class AppBlobSink(
     private val completed: (BlobKind, String, ByteArray) -> Unit,
 ) {
-    private var label = ""
     private val receiver =
-        BlobReceiver({ cap(it) }) { kind, data, _ ->
+        LabelledBlobReceiver({ cap(it) }) { kind, label, data ->
             val blob = BlobKind.of(kind)
             if (blob != null) completed(blob, label, data)
             blob != null
@@ -25,7 +24,6 @@ class AppBlobSink(
 
     /** One blob frame from this link's laptop. */
     fun take(frame: Frame) {
-        if (frame is Frame.BlobBegin) label = frame.label
         receiver.take(frame)
     }
 

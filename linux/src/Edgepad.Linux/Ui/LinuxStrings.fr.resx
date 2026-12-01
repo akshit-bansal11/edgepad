@@ -606,4 +606,34 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Xfer_ReasonNotSent" xml:space="preserve">
     <value>il n’a pas été envoyé</value>
   </data>
+  <data name="Phone_Unnamed" xml:space="preserve">
+    <value>Un téléphone</value>
+  </data>
+  <data name="Cli_NotRunning" xml:space="preserve">
+    <value>Edgepad n’est pas lancé. Lancez-le, puis renvoyez le fichier.</value>
+  </data>
+  <data name="Cli_NoDisplay" xml:space="preserve">
+    <value>Edgepad n’a pas pu ouvrir d’affichage ; il tourne sans icône de zone de notification.</value>
+  </data>
+  <data name="Notice_StartFailedTitle" xml:space="preserve">
+    <value>Edgepad n’a pas pu démarrer</value>
+  </data>
+  <data name="Notice_StillRunning" xml:space="preserve">
+    <value>Edgepad {0} est toujours en cours. Quittez-le depuis la zone de notification, puis lancez celui-ci.</value>
+  </data>
+  <data name="Notice_RunningTitle" xml:space="preserve">
+    <value>Edgepad est déjà lancé</value>
+  </data>
+  <data name="Notice_RunningBody" xml:space="preserve">
+    <value>Cherchez-le dans la zone de notification.</value>
+  </data>
+  <data name="Cli_OwnedByOther" xml:space="preserve">
+    <value>Edgepad n’a pas pu démarrer : {0} appartient à un autre utilisateur. Supprimez-le, puis relancez Edgepad.</value>
+  </data>
+  <data name="Uinput_Blocked" xml:space="preserve">
+    <value>Impossible de créer des périphériques d’entrée : fermez la session puis rouvrez-la une fois</value>
+  </data>
+  <data name="Uinput_BlockedDetail" xml:space="preserve">
+    <value>Edgepad ne peut pas ouvrir /dev/uinput, le téléphone ne peut donc ni déplacer le pointeur ni saisir du texte. Fermez la session puis rouvrez-la une fois après l’installation pour que votre session ait accès. Plus : https://getedgepad.com/docs</value>
+  </data>
 </root>
