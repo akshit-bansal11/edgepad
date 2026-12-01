@@ -177,7 +177,7 @@ internal static class Program
             }
 
             Log.Write($"Edgepad {Version} not started: {old.Version} did not quit");
-            Notifier.SendNow(LinuxStrings.Notice_StartFailedTitle, string.Format(CultureInfo.CurrentCulture, LinuxStrings.Notice_StillRunning, old.Version));
+            Notifier.SendNow(LinuxStrings.Notice_StartFailedTitle, Say.Format(LinuxStrings.Notice_StillRunning, old.Version));
             return null;
         }
 
@@ -219,7 +219,7 @@ internal static class Program
         {
             // Not another copy: the file belongs to someone else (an earlier run under sudo). The log is not
             // writable yet, so the reason goes to stderr.
-            Console.Error.WriteLine(string.Format(CultureInfo.CurrentCulture, LinuxStrings.Cli_OwnedByOther, path));
+            Console.Error.WriteLine(Say.Format(LinuxStrings.Cli_OwnedByOther, path));
             Environment.Exit(1);
             return null;
         }
