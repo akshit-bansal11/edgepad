@@ -20,7 +20,6 @@
   <string name="not_now">Не сейчас</string>
   <string name="device_connect">Подключить</string>
   <string name="connect_via">%2$s: подключить через %1$s</string>
-  <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Добавить по адресу</string>
   <string name="address_connect">Подключить</string>
   <string name="address_looking">Поиск ноутбука по адресу %1$s…</string>

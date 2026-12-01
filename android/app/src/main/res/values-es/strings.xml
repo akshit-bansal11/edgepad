@@ -20,7 +20,6 @@
   <string name="not_now">Ahora no</string>
   <string name="device_connect">Conectar</string>
   <string name="connect_via">Conectar %2$s por %1$s</string>
-  <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Añadir por dirección</string>
   <string name="address_connect">Conectar</string>
   <string name="address_looking">Buscando una laptop en %1$s…</string>

@@ -21,7 +21,6 @@
   <string name="not_now">あとで</string>
   <string name="device_connect">接続</string>
   <string name="connect_via">%2$sに%1$sで接続</string>
-  <string name="device_rtt">%1$.0fms</string>
   <string name="add_by_address">アドレスで追加</string>
   <string name="address_connect">接続</string>
   <string name="address_looking">%1$sのノートPCを探しています…</string>

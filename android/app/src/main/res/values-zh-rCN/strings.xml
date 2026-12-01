@@ -20,7 +20,6 @@
   <string name="not_now">暂不</string>
   <string name="device_connect">连接</string>
   <string name="connect_via">通过%1$s连接%2$s</string>
-  <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">按地址添加</string>
   <string name="address_connect">连接</string>
   <string name="address_looking">正在 %1$s 查找电脑…</string>

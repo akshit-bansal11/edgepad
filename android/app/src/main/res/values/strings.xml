@@ -22,7 +22,6 @@
   <string name="not_now">Not now</string>
   <string name="device_connect">Connect</string>
   <string name="connect_via">Connect %2$s over %1$s</string>
-  <string name="device_rtt">%1$.0f ms</string>
   <string name="transport_bluetooth" translatable="false">Bluetooth</string>
   <string name="transport_wifi" translatable="false">Wi-Fi</string>
   <string name="transport_usb" translatable="false">USB</string>

@@ -669,8 +669,6 @@ class MainActivity :
             devicesFromSettings = retained.devicesFromSettings
             // Or a rotation on Reconnecting forgets the screen to go back to, and returns to the surface instead.
             resumeScreen = retained.resumeScreen
-            // Carried over, or the readout would stand blank after a rotation and then restart from one sample.
-            picker.setRtt(selected?.rtt?.median() ?: Double.NaN)
         }
         val opening = openingDue(retained != null, settings.openingVersion, getString(R.string.app_version))
         if (opening) holdSplash()
@@ -3182,7 +3180,6 @@ class MainActivity :
             watchingForeground = false
             dashMask = 0
             listingApps = false
-            picker.setRtt(Double.NaN)
             picker.setMessage("")
             updateReconnecting()
         }
@@ -3267,7 +3264,7 @@ class MainActivity :
         laptop: Laptop,
         ms: Double,
     ) {
-        if (laptop === selected) picker.setRtt(laptop.rtt.median())
+        // Stats' Network page reads the median itself when it refreshes; nothing else shows the round trip.
     }
 
     override fun onFrame(
@@ -3492,7 +3489,6 @@ class MainActivity :
         syncService()
         CaptureInbox.owner = laptop?.link?.id
         refreshBatteries()
-        picker.setRtt(laptop?.rtt?.median() ?: Double.NaN)
         laptop?.let { saved = promoted(saved, setOf(it.id)) }
         val needsLink = screen in laptopScreens || screen in settingsOfControls || screen == Screen.RECONNECTING
         when {
@@ -3724,10 +3720,10 @@ class MainActivity :
         const val SCAN_EVERY_MS = 10_000L
 
         /**
-         * The screens that show the round trip: Devices, beside the connected laptop, live. Everywhere else a ping
+         * The screens that show the round trip: Stats, on its Network page, live. Everywhere else a ping
          * only has to prove the link is still there.
          */
-        val showsRtt = setOf(Screen.PAIRING)
+        val showsRtt = setOf(Screen.SYSTEM)
 
         /** How long a link outlives the app leaving the screen: a trip to the picker, a glance at the lock screen. */
         const val LINGER_MS = 30_000L

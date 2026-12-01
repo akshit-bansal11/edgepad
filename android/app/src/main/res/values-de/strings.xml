@@ -20,7 +20,6 @@
   <string name="not_now">Nicht jetzt</string>
   <string name="device_connect">Verbinden</string>
   <string name="connect_via">%2$s über %1$s verbinden</string>
-  <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Per Adresse hinzufügen</string>
   <string name="address_connect">Verbinden</string>
   <string name="address_looking">Suche Laptop unter %1$s…</string>
