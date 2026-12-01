@@ -169,6 +169,7 @@ import me.akshitbansal.edgepad.screens.SystemHub
 import me.akshitbansal.edgepad.screens.SystemScreen
 import me.akshitbansal.edgepad.screens.TipCard
 import me.akshitbansal.edgepad.screens.Ui
+import me.akshitbansal.edgepad.screens.WhatsNewSheet
 import me.akshitbansal.edgepad.screens.WidgetsScreen
 import me.akshitbansal.edgepad.screens.XferCard
 import me.akshitbansal.edgepad.screens.fillCutout
@@ -410,6 +411,7 @@ class MainActivity :
     private val phoneBattery by lazy { PhoneBattery(this) }
     private val liveBatteries by lazy { LiveBatteries(manager, phoneBattery, getString(R.string.battery_this_phone)) }
     private var batterySheet: BatterySheet? = null
+    private var whatsNewSheet: WhatsNewSheet? = null
     private var clipboardSheet: ClipboardSheet? = null
 
     /** Everything open that is bound to the selected laptop; a switch of laptop closes all of it. */
@@ -546,6 +548,10 @@ class MainActivity :
         super.onCreate(savedInstanceState)
         settings = Settings(this)
         if (settings.seenVersion.isEmpty()) settings.seenVersion = getString(R.string.app_version)
+        // A fresh install has nothing new to say; an update does, once.
+        if (settings.whatsNewVersion.isEmpty() && !settings.onboarded) {
+            settings.whatsNewVersion = getString(R.string.app_version)
+        }
         gamepads = GamepadStore(this)
         Type.load(this)
         ui = Ui(this)
@@ -771,6 +777,7 @@ class MainActivity :
         phoneWatch = null
         batterySheet?.dismiss()
         clipboardSheet?.dismiss()
+        whatsNewSheet?.dismiss()
         handler.removeCallbacks(ticker)
         stopScan()
         // The service keeps the links outright, a detour for a while and a rebuild too; see the class comment.
@@ -1820,6 +1827,7 @@ class MainActivity :
                         onOpenBatteries = ::openBatteries,
                     ).also {
                         surface = it
+                        handler.postDelayed({ showWhatsNew() }, WHATS_NEW_DELAY_MS)
                         if (dialsHidden) it.setDialsHidden(true)
                         if (mediaHidden) it.setMediaHidden(true)
                     }
@@ -2378,6 +2386,15 @@ class MainActivity :
                 Toast.makeText(this, line, Toast.LENGTH_SHORT).show()
             }
         }
+    }
+
+    /** After an update, the first time the surface is up, says what is new once and notes the version as seen. */
+    private fun showWhatsNew() {
+        val owner = surface?.takeIf { screen == Screen.SURFACE } ?: return
+        val version = getString(R.string.app_version)
+        if (settings.whatsNewVersion == version || !settings.onboarded) return
+        whatsNewSheet?.dismiss()
+        whatsNewSheet = WhatsNewSheet(ui, WhatsNewSheet.CURRENT) { settings.whatsNewVersion = version }.also { it.show(owner) }
     }
 
     private fun openBatteries() {
@@ -3723,6 +3740,9 @@ class MainActivity :
 
         /** AND-A-18: the window in which a second back on the surface leaves it for Devices. */
         const val BACK_AGAIN_MS = 2_000L
+
+        /** The surface settles on screen before the what's-new sheet opens over it. */
+        const val WHATS_NEW_DELAY_MS = 600L
 
         const val SECONDS_PER_MINUTE = 60
 

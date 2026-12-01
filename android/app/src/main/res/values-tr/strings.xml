@@ -588,4 +588,6 @@
   <string name="notify_channel">Dizüstü bildirimleri</string>
   <string name="notify_setting">Dizüstü bildirimlerini göster</string>
   <string name="notify_setting_hint">Dizüstü bildirimleri için dizüstündeki Edgepad menüsünde de aynı anahtarın açık olması gerekir.</string>
+  <string name="whats_new_title">Yenilikler</string>
+  <string name="whats_new_done">Anladım</string>
 </resources>

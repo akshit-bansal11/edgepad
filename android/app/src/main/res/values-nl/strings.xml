@@ -593,4 +593,6 @@
   <string name="notify_channel">Laptopmeldingen</string>
   <string name="notify_setting">Laptopmeldingen tonen</string>
   <string name="notify_setting_hint">Laptopmeldingen hebben dezelfde schakelaar nodig in het Edgepad-menu van de laptop.</string>
+  <string name="whats_new_title">Nieuw</string>
+  <string name="whats_new_done">Begrepen</string>
 </resources>

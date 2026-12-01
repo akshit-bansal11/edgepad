@@ -609,4 +609,6 @@
   <string name="notify_channel">Notificaciones del portátil</string>
   <string name="notify_setting">Mostrar notificaciones del portátil</string>
   <string name="notify_setting_hint">Las notificaciones del portátil necesitan el mismo interruptor activado en el menú de Edgepad del portátil.</string>
+  <string name="whats_new_title">Novedades</string>
+  <string name="whats_new_done">Entendido</string>
 </resources>

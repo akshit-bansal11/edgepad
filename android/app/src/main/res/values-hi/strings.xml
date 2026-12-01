@@ -593,4 +593,6 @@
   <string name="notify_channel">लैपटॉप सूचनाएँ</string>
   <string name="notify_setting">लैपटॉप सूचनाएँ दिखाएँ</string>
   <string name="notify_setting_hint">लैपटॉप की सूचनाओं के लिए लैपटॉप के Edgepad मेनू में यही स्विच चालू होना चाहिए।</string>
+  <string name="whats_new_title">नया क्या है</string>
+  <string name="whats_new_done">ठीक है</string>
 </resources>

@@ -584,4 +584,6 @@
   <string name="notify_channel">ノートPCの通知</string>
   <string name="notify_setting">ノートPCの通知を表示</string>
   <string name="notify_setting_hint">ノートPCの通知には、ノートPCのEdgepadメニューでも同じスイッチをオンにする必要があります。</string>
+  <string name="whats_new_title">新機能</string>
+  <string name="whats_new_done">了解</string>
 </resources>

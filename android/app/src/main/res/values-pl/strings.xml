@@ -621,4 +621,6 @@
   <string name="notify_channel">Powiadomienia z laptopa</string>
   <string name="notify_setting">Pokazuj powiadomienia z laptopa</string>
   <string name="notify_setting_hint">Powiadomienia z laptopa wymagają włączenia tego samego przełącznika w menu Edgepad na laptopie.</string>
+  <string name="whats_new_title">Co nowego</string>
+  <string name="whats_new_done">Jasne</string>
 </resources>

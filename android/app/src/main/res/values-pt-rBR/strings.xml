@@ -607,4 +607,6 @@
   <string name="notify_channel">Notificações do notebook</string>
   <string name="notify_setting">Mostrar notificações do notebook</string>
   <string name="notify_setting_hint">As notificações do notebook exigem a mesma chave ativada no menu do Edgepad no notebook.</string>
+  <string name="whats_new_title">Novidades</string>
+  <string name="whats_new_done">Entendi</string>
 </resources>

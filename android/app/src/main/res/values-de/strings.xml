@@ -592,4 +592,6 @@
   <string name="notify_channel">Laptop-Benachrichtigungen</string>
   <string name="notify_setting">Laptop-Benachrichtigungen anzeigen</string>
   <string name="notify_setting_hint">Laptop-Benachrichtigungen brauchen denselben Schalter im Edgepad-Menü des Laptops.</string>
+  <string name="whats_new_title">Neuigkeiten</string>
+  <string name="whats_new_done">Verstanden</string>
 </resources>

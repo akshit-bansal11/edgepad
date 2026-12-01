@@ -249,6 +249,7 @@ class Settings(
     var seenVersion by pref({ prefs.getString(KEY_SEEN_VERSION, "").orEmpty() }) { putString(KEY_SEEN_VERSION, it) }
 
     /** The version the opening screen was last shown for; empty before the first launch. */
+    var whatsNewVersion by pref({ prefs.getString(KEY_WHATS_NEW, "").orEmpty() }) { putString(KEY_WHATS_NEW, it) }
     var openingVersion by pref({ prefs.getString(KEY_OPENING, "").orEmpty() }) { putString(KEY_OPENING, it) }
 
     /** The newest release the last answer named, such as "3.2.1"; empty before any answer. */
@@ -772,6 +773,7 @@ class Settings(
         private const val KEY_LATEST_VERSION = "latestVersion"
         private const val KEY_SEEN_VERSION = "seenVersion"
         private const val KEY_OPENING = "openingVersion"
+        private const val KEY_WHATS_NEW = "whatsNewVersion"
         private const val KEY_SENSITIVITY = "sensitivity"
         private const val KEY_AIR_SENSITIVITY = "airSensitivity"
         private const val KEY_AIR_DEAD_ZONE = "airDeadZone"

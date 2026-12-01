@@ -607,4 +607,6 @@
   <string name="notify_channel">Laptop notifications</string>
   <string name="notify_setting">Show laptop notifications</string>
   <string name="notify_setting_hint">Laptop notifications need the same switch turned on in the laptop’s Edgepad menu.</string>
+  <string name="whats_new_title">What\'s new</string>
+  <string name="whats_new_done">Got it</string>
 </resources>
