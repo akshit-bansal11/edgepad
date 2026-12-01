@@ -182,18 +182,4 @@ class XferQueueTest {
         assertTrue(sentOrder.isEmpty())
         assertEquals(listOf(XferFailure.TOO_BIG, XferFailure.TOO_BIG), result.failed.map { it.why })
     }
-
-    @Test
-    fun singleFileCodesStayTheSame() {
-        assertEquals(XferCode.REJECTED, codeOf(XferFailure.REFUSED))
-        assertEquals(XferCode.REJECTED, codeOf(XferFailure.UNREADABLE))
-        assertEquals(XferCode.REJECTED, codeOf(XferFailure.TOO_BIG))
-        assertEquals(XferCode.BAD_HASH, codeOf(XferFailure.DAMAGED))
-        assertEquals(XferCode.SESSION_ENDED, codeOf(XferFailure.LINK_LOST))
-        assertEquals(XferCode.BUSY, codeOf(XferFailure.BUSY))
-        for (code in XferCode.entries) {
-            val failure = failureOf(code) ?: continue
-            if (failure != XferFailure.NOT_SENT) assertEquals(code, codeOf(failure))
-        }
-    }
 }

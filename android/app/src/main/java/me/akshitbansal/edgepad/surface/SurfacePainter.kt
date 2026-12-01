@@ -9,6 +9,7 @@ import android.graphics.drawable.Drawable
 import android.text.TextPaint
 import android.util.TypedValue
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.blob.MediaIconStore
@@ -293,7 +294,6 @@ class SurfacePainter(
     private fun sp(value: Float): Float = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, metrics)
 
     companion object {
-        private const val RGB_MASK = 0x00FFFFFF
         private const val MAX_ALPHA = 255
         private const val ALPHA_SHIFT = 24
 

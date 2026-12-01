@@ -12,6 +12,7 @@ import android.view.RoundedCorner
 import android.view.View
 import android.view.accessibility.AccessibilityNodeProvider
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.buzz
@@ -650,7 +651,6 @@ object MediaLayoutScreen {
             const val DASH_DP = 6f
             const val DASH_GAP_DP = 4f
             const val DIM = 0.38f
-            const val RGB_MASK = 0x00FFFFFF
             const val ALPHA_SHIFT = 24
             const val DIAL_GAP_DP = 16f
             const val TOP_CENTRE = 0.5f

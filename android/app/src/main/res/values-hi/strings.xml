@@ -475,6 +475,8 @@
   <string name="annotate_clear">मिटाएं</string>
   <string name="annotate_clear_title">ड्रॉइंग मिटाएं?</string>
   <string name="annotate_clear_body">लैपटॉप की स्क्रीन से हर लकीर मिट जाएगी। इसे वापस नहीं लाया जा सकता।</string>
+  <string name="clip_clear_title">क्लिपबोर्ड इतिहास साफ़ करें?</string>
+  <string name="clip_clear_body">सहेजी गई सभी कॉपी इस फ़ोन से हट जाएँगी। इसे वापस नहीं किया जा सकता।</string>
   <string name="annotate_to_sign_title">“हस्ताक्षर” पर जाएं?</string>
   <string name="annotate_to_sign_body">अब तक की ड्रॉइंग हट जाएगी और लैपटॉप पर नया पेज शुरू होगा।</string>
   <string name="annotate_from_sign_title">“हस्ताक्षर” से बाहर जाएं?</string>

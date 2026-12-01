@@ -28,6 +28,7 @@ import android.widget.Toast
 import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.Palette
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Sounds
 import me.akshitbansal.edgepad.Space
@@ -1921,7 +1922,6 @@ class ControlSurface(
                 RoundedCorner.POSITION_BOTTOM_RIGHT,
                 RoundedCorner.POSITION_BOTTOM_LEFT,
             )
-        private const val RGB_MASK = 0x00FFFFFF
 
         /**
          * The dark and light themes' accents, and the dark one's colour on it. The palette holds only the theme

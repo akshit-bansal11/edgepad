@@ -300,9 +300,6 @@ object Transfers {
             }
         private val receiver by receiverOnce
 
-        /** Whether files are going out now. */
-        val sending: Boolean get() = batcher.busy
-
         internal val connected: Boolean get() = link.connected
 
         /** The files of the last batch that did not arrive, failed or not sent, for Try again. */
@@ -365,12 +362,6 @@ object Transfers {
         /** Sends again the files of the last batch that did not arrive. */
         fun retryFailed() {
             enqueue(failedUris)
-        }
-
-        /** Sends the one document [uri], blocking; the code of how it ended. */
-        fun send(uri: Uri): XferCode {
-            val result = sendAll(listOf(uri))
-            return result.failed.firstOrNull()?.let { codeOf(it.why) } ?: XferCode.SAVED
         }
 
         private fun labelOf(uri: Uri) = uri.lastPathSegment ?: uri.toString()
@@ -465,18 +456,6 @@ internal fun receiveMayOpen(
     sendsRunning: Int,
     card: XferProgress,
 ): Boolean = sendsRunning == 0 && !card.holdsFailedSend()
-
-/** The wire code a single-file caller gets for [failure]: local failures read as a refusal, as they always did. */
-internal fun codeOf(failure: XferFailure): XferCode =
-    when (failure) {
-        XferFailure.DAMAGED -> XferCode.BAD_HASH
-        XferFailure.WRITE_FAILED -> XferCode.WRITE_FAILED
-        XferFailure.BUSY -> XferCode.BUSY
-        XferFailure.TIMED_OUT -> XferCode.TIMED_OUT
-        XferFailure.LINK_LOST -> XferCode.SESSION_ENDED
-        XferFailure.CANCELLED -> XferCode.CANCELLED
-        XferFailure.REFUSED, XferFailure.UNREADABLE, XferFailure.TOO_BIG, XferFailure.NOT_SENT -> XferCode.REJECTED
-    }
 
 /**
  * The queue of one link's outgoing files: one batch at a time, files one after another, more appended while it runs.

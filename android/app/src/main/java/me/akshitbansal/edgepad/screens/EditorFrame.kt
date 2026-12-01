@@ -393,6 +393,7 @@ object EditorFrame {
                 idle.visibility = View.VISIBLE
                 armed.visibility = View.GONE
                 hint.visibility = View.INVISIBLE
+                button.contentDescription = label
             }
         val icon = ui.dp(RESET_ICON_DP)
         val centre = FrameLayout.LayoutParams(icon, icon, Gravity.CENTER)
@@ -400,6 +401,9 @@ object EditorFrame {
             val gap = (ui.dp(Space.TOUCH) - ui.dp(RESET_DP)) / 2
             background = InsetDrawable(ui.rounded(ui.palette.accentSoft, RESET_DP / 2), gap, gap, gap, gap)
             contentDescription = label
+            // The second tap is the one that resets, and the hint says so only on screen: a change of description
+            // is what a screen reader reads out.
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             tooltipText = label
             addView(idle, centre)
             addView(armed, FrameLayout.LayoutParams(icon, icon, Gravity.CENTER))
@@ -412,6 +416,7 @@ object EditorFrame {
                     idle.visibility = View.GONE
                     armed.visibility = View.VISIBLE
                     hint.visibility = View.VISIBLE
+                    contentDescription = "$label. ${hint.text}"
                     postDelayed(revert, CONFIRM_MS)
                 }
             }

@@ -470,6 +470,8 @@
   <string name="annotate_clear">清除</string>
   <string name="annotate_clear_title">清除绘制内容？</string>
   <string name="annotate_clear_body">电脑屏幕上的所有笔迹都会消失，且无法撤销。</string>
+  <string name="clip_clear_title">要清除剪贴板历史记录吗？</string>
+  <string name="clip_clear_body">所有已保存的复制内容都会从这部手机中删除，且无法撤销。</string>
   <string name="annotate_to_sign_title">切换到签名？</string>
   <string name="annotate_to_sign_body">当前的绘制内容将被丢弃，电脑会另起一页。</string>
   <string name="annotate_from_sign_title">离开签名？</string>

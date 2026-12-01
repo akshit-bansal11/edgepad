@@ -15,6 +15,7 @@ import android.text.format.DateFormat
 import android.util.TypedValue
 import android.view.View
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
@@ -584,7 +585,6 @@ class WidgetPainter(
     private fun dp(value: Float): Float = value * density
 
     companion object {
-        private const val RGB_MASK = 0x00FFFFFF
         private const val MS_PER_MIN = 60_000L
         private const val ALPHA_SHIFT = 24
         private const val STRONG_ALPHA = 0x8C

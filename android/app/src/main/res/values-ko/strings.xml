@@ -457,6 +457,8 @@
   <string name="annotate_clear">지우기</string>
   <string name="annotate_clear_title">그림을 모두 지울까요?</string>
   <string name="annotate_clear_body">노트북 화면에서 모든 선이 사라져요. 되돌릴 수 없어요.</string>
+  <string name="clip_clear_title">클립보드 기록을 지울까요?</string>
+  <string name="clip_clear_body">저장된 복사 항목이 모두 이 휴대폰에서 삭제됩니다. 되돌릴 수 없습니다.</string>
   <string name="annotate_to_sign_title">서명으로 전환할까요?</string>
   <string name="annotate_to_sign_body">지금까지 그린 그림은 삭제되고, 노트북에서 새 페이지가 시작돼요.</string>
   <string name="annotate_from_sign_title">서명을 나갈까요?</string>

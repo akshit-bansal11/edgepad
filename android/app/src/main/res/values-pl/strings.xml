@@ -489,6 +489,8 @@
   <string name="annotate_clear">Wyczyść</string>
   <string name="annotate_clear_title">Wyczyścić rysunek?</string>
   <string name="annotate_clear_body">Wszystkie kreski znikną z ekranu laptopa. Tej operacji nie można cofnąć.</string>
+  <string name="clip_clear_title">Wyczyścić historię schowka?</string>
+  <string name="clip_clear_body">Wszystkie zapisane kopie znikną z tego telefonu. Tego nie można cofnąć.</string>
   <string name="annotate_to_sign_title">Przełączyć na Podpis?</string>
   <string name="annotate_to_sign_body">Dotychczasowy rysunek zostanie odrzucony, a laptop zacznie od nowej strony.</string>
   <string name="annotate_from_sign_title">Opuścić Podpis?</string>

@@ -57,8 +57,16 @@ class ClipboardSheet(
                 null
             } else {
                 ui.button(ui.string(R.string.annotate_clear), Ui.Style.QUIET) {
-                    history.clear()
-                    fill()
+                    // Every copy at once, and not to be had back: one tap is not enough.
+                    ui.confirm(
+                        list,
+                        ui.string(R.string.clip_clear_title),
+                        ui.string(R.string.clip_clear_body),
+                        ui.string(R.string.annotate_clear),
+                    ) {
+                        history.clear()
+                        fill()
+                    }
                 }
             }
         list.addView(ui.row(title, clear))

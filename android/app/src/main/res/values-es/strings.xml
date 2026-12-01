@@ -484,6 +484,8 @@
   <string name="annotate_clear">Borrar todo</string>
   <string name="annotate_clear_title">¿Borrar el dibujo?</string>
   <string name="annotate_clear_body">Todos los trazos desaparecen de la pantalla de la laptop. No se puede deshacer.</string>
+  <string name="clip_clear_title">¿Borrar el historial del portapapeles?</string>
+  <string name="clip_clear_body">Se quitan del teléfono todas las copias guardadas. No se puede deshacer.</string>
   <string name="annotate_to_sign_title">¿Cambiar a Firmar?</string>
   <string name="annotate_to_sign_body">Se descarta el dibujo actual y la laptop empieza una página nueva.</string>
   <string name="annotate_from_sign_title">¿Salir de Firmar?</string>

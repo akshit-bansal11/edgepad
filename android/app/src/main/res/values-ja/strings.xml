@@ -473,6 +473,8 @@
   <string name="annotate_clear">消去</string>
   <string name="annotate_clear_title">描画を消去しますか？</string>
   <string name="annotate_clear_body">すべての線がノートPCの画面から消えます。この操作は取り消せません。</string>
+  <string name="clip_clear_title">クリップボードの履歴を消去しますか？</string>
+  <string name="clip_clear_body">保存されたコピーはすべてこのスマートフォンから削除されます。元に戻せません。</string>
   <string name="annotate_to_sign_title">「署名」に切り替えますか？</string>
   <string name="annotate_to_sign_body">ここまでの描画は破棄され、ノートPCでは新しいページから始まります。</string>
   <string name="annotate_from_sign_title">「署名」を終了しますか？</string>

@@ -37,7 +37,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Laptop: a stranger on the network can no longer lock you out of pairing.** Five failed pairings from one address lock that address, on the same 5-minute ladder as before; twenty failures from any addresses together still lock pairing for everyone, so guessing the code stays bounded however many addresses are used.
 - **Phone: files go out in larger records.** Chunks sent on the second socket are gathered and written together instead of one record and one system call each, which is lighter on the phone's battery and processor. Nothing waits unsent: every pause and every wait pushes them out first.
 - **Laptop: a received file named like a folder in the destination is saved under another name** instead of failing.
-- **Phone and Mac: the Mac's update failure messages are translated** in all 14 languages.
+- **Mac: the update failure messages are translated** in all 14 languages.
+- **Phone: Clear in the clipboard history asks first.** It removes every saved copy at once and could not be undone.
+- **Phone: the two-tap reset says what the second tap does** to a screen reader, and the meters on Hub and System read their percentage in the phone's language.
+- **Code: one shared RGB mask** instead of seven copies, and three functions only tests used are gone (the single-file send and its code table, and the carry check).
 - **Docs: SECURITY.md says the laptop apps download an update themselves** when you choose Update, and the bug template names the Mac and Linux logs.
 - **Phone, light theme: the Hub's stat widgets are stronger.** Their coloured numbers read at about 2:1 against the light ground; they are drawn at near-full strength now. The dark theme is unchanged.
 - **Phone: Back from the Laptops list returns to System settings** when you opened it from there. It left the app.

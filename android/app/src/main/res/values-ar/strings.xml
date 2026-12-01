@@ -501,6 +501,8 @@
   <string name="annotate_clear">مسح</string>
   <string name="annotate_clear_title">مسح الرسم؟</string>
   <string name="annotate_clear_body">تختفي كل الخطوط من شاشة اللابتوب. لا يمكن التراجع عن ذلك.</string>
+  <string name="clip_clear_title">هل تريد مسح سجلّ الحافظة؟</string>
+  <string name="clip_clear_body">ستُزال كل النسخ المحفوظة من هذا الهاتف. لا يمكن التراجع عن ذلك.</string>
   <string name="annotate_to_sign_title">التبديل إلى التوقيع؟</string>
   <string name="annotate_to_sign_body">يُهمَل الرسم الحالي ويبدأ اللابتوب صفحة جديدة.</string>
   <string name="annotate_from_sign_title">مغادرة التوقيع؟</string>

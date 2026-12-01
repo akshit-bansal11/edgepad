@@ -489,6 +489,8 @@
   <string name="annotate_clear">Clear</string>
   <string name="annotate_clear_title">Clear the drawing?</string>
   <string name="annotate_clear_body">Every stroke disappears from the laptop screen. This cannot be undone.</string>
+  <string name="clip_clear_title">Clear the clipboard history?</string>
+  <string name="clip_clear_body">Every saved copy is removed from this phone. This cannot be undone.</string>
   <string name="annotate_to_sign_title">Switch to Sign?</string>
   <string name="annotate_to_sign_body">The drawing so far is discarded and the laptop starts a fresh page.</string>
   <string name="annotate_from_sign_title">Leave Sign?</string>

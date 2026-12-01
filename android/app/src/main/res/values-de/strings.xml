@@ -474,6 +474,8 @@
   <string name="annotate_clear">Leeren</string>
   <string name="annotate_clear_title">Zeichnung leeren?</string>
   <string name="annotate_clear_body">Alle Striche verschwinden vom Laptop-Bildschirm. Das lässt sich nicht rückgängig machen.</string>
+  <string name="clip_clear_title">Zwischenablage-Verlauf leeren?</string>
+  <string name="clip_clear_body">Alle gespeicherten Kopien werden vom Handy entfernt. Das lässt sich nicht rückgängig machen.</string>
   <string name="annotate_to_sign_title">Zu „Unterschreiben“ wechseln?</string>
   <string name="annotate_to_sign_body">Die bisherige Zeichnung wird verworfen, und der Laptop beginnt eine neue Seite.</string>
   <string name="annotate_from_sign_title">„Unterschreiben“ verlassen?</string>

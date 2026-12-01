@@ -249,7 +249,7 @@ class SystemScreen(
             name.text = disk.label
             free.text = diskText(disk)
             val pct = disk.usedPct.coerceIn(0, FULL)
-            track.contentDescription = "${disk.label}, $pct%"
+            track.contentDescription = "${disk.label}, ${ui.string(R.string.percent_value, pct)}"
             // The bar is laid out again only when its share moved, not on every DISKS frame.
             if (pct == shown) return@add
             shown = pct

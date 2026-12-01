@@ -9,6 +9,7 @@ import android.view.RoundedCorner
 import android.view.WindowManager
 import me.akshitbansal.edgepad.Palette
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Sounds
 import me.akshitbansal.edgepad.buzz
@@ -251,7 +252,6 @@ class FloatingDials(
         const val DIAL_GAP_DP = 16f
         const val PERCENT = 100
 
-        const val RGB_MASK = 0x00FFFFFF
         const val DIM_ALPHA = 0x8C000000.toInt()
         val CORNER_POSITIONS =
             intArrayOf(
