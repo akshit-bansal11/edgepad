@@ -25,6 +25,7 @@ import kotlin.concurrent.withLock
  * @param write Takes one frame; a throw ends the transfer and reaches the caller.
  * @param ended True once the link is gone.
  * @param pause Waits that long, and answers false when the link ended. For tests.
+ * @param flush Pushes out chunks the writer has gathered; called before every wait, so none sits unsent.
  */
 class XferSender(
     private val write: (Frame) -> Unit,
@@ -36,6 +37,7 @@ class XferSender(
     private val pause: (Int) -> Boolean = { ms -> !ended() && sleep(ms) },
     private val backlog: () -> Int = { 0 },
     private val pausedChanged: (Boolean) -> Unit = {},
+    private val flush: () -> Unit = {},
 ) {
     private val lane = Any()
     private val guard = ReentrantLock()
@@ -335,6 +337,7 @@ class XferSender(
             if (!paused && !peerPaused && !resumeOwed) return null
             readyAt = -1
         }
+        flush()
         var cancel = false
         var release = false
         while (!cancel && !release) {
@@ -378,6 +381,7 @@ class XferSender(
 
     // One tick, and more while the writer is behind. A cancelled transfer stops waiting and its next wait ends it.
     private fun tick(cancelled: () -> Boolean): Boolean {
+        flush()
         do {
             if (!pause(BlobSender.TICK_MS)) return false
         } while (backlog() >= BlobSender.MAX_BACKLOG && !cancelled())

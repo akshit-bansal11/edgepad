@@ -234,6 +234,9 @@ object Transfers {
     ) {
         @Volatile private var bulk: ((Frame) -> Unit)? = null
 
+        // Pushes out what the second socket has gathered; nothing while there is no second socket.
+        @Volatile private var flushBulk: () -> Unit = {}
+
         // The receiver's idle check: one delayed post while a file is arriving, none otherwise.
         private val idle = Handler(Looper.getMainLooper())
 
@@ -261,6 +264,7 @@ object Transfers {
                     progress.setPaused(held)
                     notice.held(held)
                 },
+                flush = { flushBulk() },
             )
 
         // Built on the first XFER frame: its start purges old parts, which is file work the main thread must not do.
@@ -382,6 +386,7 @@ object Transfers {
                 return socket?.background { sendOn(uri, name, size) } ?: sendOn(uri, name, size)
             } finally {
                 bulk = null
+                flushBulk = {}
                 socket?.close()
             }
         }
@@ -433,6 +438,7 @@ object Transfers {
                 )
             if (!socket.open()) return null
             bulk = socket.writer(link::send)
+            flushBulk = socket::flush
             return socket
         }
     }
