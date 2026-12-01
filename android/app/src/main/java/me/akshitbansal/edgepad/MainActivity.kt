@@ -2395,6 +2395,8 @@ class MainActivity :
         val owner = surface?.takeIf { screen == Screen.SURFACE && it.isAttachedToWindow } ?: return
         val version = getString(R.string.app_version)
         if (settings.whatsNewVersion == version || !settings.onboarded) return
+        // The lines name one release's features; a later version that has not replaced them says nothing.
+        if (version.substringBefore('-') != WhatsNewSheet.FOR_VERSION) return
         // Noted as seen when it opens, so Back or a tap outside does not bring it up again at the next start.
         settings.whatsNewVersion = version
         whatsNewSheet?.dismiss()

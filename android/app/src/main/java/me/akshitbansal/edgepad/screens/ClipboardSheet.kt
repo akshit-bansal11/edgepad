@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import me.akshitbansal.edgepad.R
@@ -145,6 +146,7 @@ class ClipboardSheet(
                         info: AccessibilityNodeInfo,
                     ) {
                         super.onInitializeAccessibilityNodeInfo(host, info)
+                        info.className = Button::class.java.name
                         info.addAction(AccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, label))
                     }
                 }

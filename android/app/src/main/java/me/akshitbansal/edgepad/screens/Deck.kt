@@ -14,6 +14,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.animation.DecelerateInterpolator
+import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -532,6 +533,7 @@ class Deck(
                     info: AccessibilityNodeInfo,
                 ) {
                     super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.className = Button::class.java.name
                     if (position > 0) info.addAction(earlier)
                     if (position < tiles.size - 1) info.addAction(later)
                     if (isClosable(tile.tag)) info.addAction(dismiss)
