@@ -1,17 +1,18 @@
 package me.akshitbansal.edgepad.screens
 
+import android.view.ViewGroup
+import android.widget.LinearLayout
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 
 /**
  * What the update brought, as a modal over the surface, shown once after an update. The lines are string resources
- * the release names in [entries]; [onDone] runs when the button is pressed, so the version is noted as seen.
+ * the release names in [entries]; the owner notes the version as seen when it opens the sheet.
  */
 class WhatsNewSheet(
     ui: Ui,
     private val entries: List<Int>,
-    private val onDone: () -> Unit,
 ) : ListSheet(ui, R.string.whats_new_title, reveal = false) {
     override fun fill() {
         list.removeAllViews()
@@ -24,9 +25,9 @@ class WhatsNewSheet(
             )
         }
         list.addView(
-            ui.button(ui.string(R.string.whats_new_done), Ui.Style.FILLED) {
-                onDone()
-                dismiss()
+            ui.button(ui.string(R.string.whats_new_done), Ui.Style.FILLED) { dismiss() },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = ui.dp(Space.L)
             },
         )
     }

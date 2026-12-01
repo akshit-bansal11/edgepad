@@ -2392,11 +2392,13 @@ class MainActivity :
 
     /** After an update, the first time the surface is up, says what is new once and notes the version as seen. */
     private fun showWhatsNew() {
-        val owner = surface?.takeIf { screen == Screen.SURFACE } ?: return
+        val owner = surface?.takeIf { screen == Screen.SURFACE && it.isAttachedToWindow } ?: return
         val version = getString(R.string.app_version)
         if (settings.whatsNewVersion == version || !settings.onboarded) return
+        // Noted as seen when it opens, so Back or a tap outside does not bring it up again at the next start.
+        settings.whatsNewVersion = version
         whatsNewSheet?.dismiss()
-        whatsNewSheet = WhatsNewSheet(ui, WhatsNewSheet.CURRENT) { settings.whatsNewVersion = version }.also { it.show(owner) }
+        whatsNewSheet = WhatsNewSheet(ui, WhatsNewSheet.CURRENT).also { it.show(owner) }
     }
 
     private fun openBatteries() {
