@@ -262,8 +262,9 @@ internal sealed class MediaSessions : IDisposable
         var timeline = current.GetTimelineProperties();
         if (properties is null || playback is null || timeline is null)
         {
-            vlcShown = false;
-            return Nothing;
+            // A reading that did not come this second is no reason to blank the card while VLC has something to show.
+            vlcShown = vlcOpen;
+            return vlcOpen ? vlcState : Nothing;
         }
 
         var playing = systemPlaying;
