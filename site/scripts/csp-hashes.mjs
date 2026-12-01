@@ -26,7 +26,7 @@ export function hashes(files) {
   for (const file of files) {
     const html = readFileSync(file, "utf8");
     for (const [, attributes, body] of html.matchAll(
-      /<script([^>]*)>([\s\S]*?)<\/script>/g,
+      /<script([^>]*)>([\s\S]*?)<\/script\s*>/gi,
     )) {
       if (/\bsrc=/.test(attributes) || body.length === 0) continue;
       found.add(`'sha256-${createHash("sha256").update(body).digest("base64")}'`);
