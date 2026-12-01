@@ -72,9 +72,6 @@ private fun portOf(text: String): Int? {
 
 private const val MAX_PORT = 65535
 
-/** The longest laptop name kept from an address typed by hand. */
-private const val MAX_LAPTOP_NAME = 64
-
 /**
  * Connects to [address] and asks INFO, which is what tells the phone the laptop's id and name; null when nothing
  * there speaks Edgepad's link. Blocking: run it off the main thread.
