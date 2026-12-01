@@ -30,7 +30,7 @@ internal sealed class TrayContext : ApplicationContext
     // The documentation site. The phone's Settings › Help offers the same link, so the
     // two halves point at one page rather than each explaining itself.
     private const string DocumentationUrl = "https://getedgepad.com/docs";
-    private const string DiscordUrl = "https://discord.gg/SntKahXAFP";
+    private const string DiscordUrl = "https://discord.gg/3TmAEYzX5";
 
     // ViGEmBus is a separate install the owner makes; this is where it is downloaded from.
     private const string DriverUrl = "https://github.com/nefarius/ViGEmBus/releases/latest";

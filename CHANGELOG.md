@@ -14,6 +14,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **The Discord invite link is the new one** in the README, the website, the phone app and the laptop tray menu.
 - **Tests: the shared and Windows tests no longer depend on the desktop's language.** They run in the invariant culture, as the Linux tests already did, so a French desktop sees no failures (issue #126).
 - **Phone: Hide dials and Hide media are two switches.** The now-playing pill can go without the dials, and the crossed-out eye that marks a hidden surface sits in the middle of the screen instead of under the lock button.
 - **Laptop (Windows): the now-playing card no longer flips between two idle players.** Whatever is playing wins; a lone open player stays on the card; with several open and none playing, the one in front shows, otherwise nothing. VLC's playing reading now needs two agreeing looks.

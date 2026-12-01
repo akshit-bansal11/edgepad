@@ -3604,7 +3604,7 @@ class MainActivity :
 
     private companion object {
         const val GITHUB_URL = "https://github.com/akshit-bansal11/edgepad"
-        const val DISCORD_URL = "https://discord.gg/SntKahXAFP"
+        const val DISCORD_URL = "https://discord.gg/3TmAEYzX5"
 
         /** The launch screen's pop, android:windowSplashScreenAnimationDuration in themes.xml. */
         const val SPLASH_MS = 760L
