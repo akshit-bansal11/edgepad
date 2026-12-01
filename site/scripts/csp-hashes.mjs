@@ -20,15 +20,30 @@ function pages(dir) {
   });
 }
 
+/** Bodies of the inline (no src) scripts in [html], found by scanning rather than by regexp. */
+function inlineScripts(html) {
+  const lower = html.toLowerCase();
+  const bodies = [];
+  let at = lower.indexOf("<script");
+  while (at !== -1) {
+    const open = lower.indexOf(">", at);
+    if (open === -1) break;
+    const close = lower.indexOf("</script", open);
+    if (close === -1) break;
+    const attributes = lower.slice(at + 7, open);
+    const body = html.slice(open + 1, close);
+    if (!/\bsrc=/.test(attributes) && body.length > 0) bodies.push(body);
+    at = lower.indexOf("<script", close);
+  }
+  return bodies;
+}
+
 /** The sorted, unique 'sha256-...' sources of every inline script in the built pages. */
 export function hashes(files) {
   const found = new Set();
   for (const file of files) {
     const html = readFileSync(file, "utf8");
-    for (const [, attributes, body] of html.matchAll(
-      /<script([^>]*)>([\s\S]*?)<\/script\s*>/gi,
-    )) {
-      if (/\bsrc=/.test(attributes) || body.length === 0) continue;
+    for (const body of inlineScripts(html)) {
       found.add(`'sha256-${createHash("sha256").update(body).digest("base64")}'`);
     }
   }
