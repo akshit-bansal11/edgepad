@@ -101,7 +101,7 @@ class XferReceiver(
             a.lastChunkAt = now()
             setHold(a, own = false)
             say(a.id, XferCode.RESUME, a.held)
-            if (!a.peerPaused) say(a.id, XferCode.READY, a.held)
+            if (!a.peerPaused && !a.hashing) say(a.id, XferCode.READY, a.held)
             true
         }
 
@@ -204,7 +204,8 @@ class XferReceiver(
             if (active !== a) return
             a.hashing = false
             a.lastChunkAt = now()
-            say(a.id, XferCode.READY, a.held)
+            // A hold that came in while the part was being read stays: the RESUME that ends it answers READY.
+            if (!a.paused && !a.peerPaused) say(a.id, XferCode.READY, a.held)
         }
     }
 
@@ -282,7 +283,7 @@ class XferReceiver(
                 XferCode.RESUME.value -> {
                     a.lastChunkAt = now()
                     setHold(a, peer = false)
-                    if (!a.paused) say(a.id, XferCode.READY, a.held)
+                    if (!a.paused && !a.hashing) say(a.id, XferCode.READY, a.held)
                     true
                 }
 

@@ -49,6 +49,21 @@ public sealed class PairingLimiterTests
     }
 
     [Fact]
+    public void FailuresFromOneHostAddUpAfterLongUptime()
+    {
+        time = 10_000_000;
+        var limiter = NewLimiter();
+        for (var i = 0; i < 5; i++)
+        {
+            time += 1_000;
+            Assert.True(limiter.TryBegin("10.0.0.9"));
+            limiter.End(PairingOutcome.Failed, "10.0.0.9");
+        }
+
+        Assert.False(limiter.TryBegin("10.0.0.9"));
+    }
+
+    [Fact]
     public void TwentyFailuresFromManyHostsLockEveryone()
     {
         var limiter = NewLimiter();

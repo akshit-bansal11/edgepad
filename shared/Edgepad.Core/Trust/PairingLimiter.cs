@@ -165,7 +165,7 @@ internal sealed class PairingLimiter(Func<long>? clock = null)
         }
         else
         {
-            failed[host] = bad with { Failures = count };
+            failed[host] = bad with { Failures = count, LockedUntil = Math.Max(bad.LockedUntil, t) };
         }
     }
 
