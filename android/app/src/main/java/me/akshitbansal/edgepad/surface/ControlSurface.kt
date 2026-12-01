@@ -600,6 +600,8 @@ class ControlSurface(
                 } else {
                     perimeter.lengthAtSlot(dial.slot, dp(painter.halfLengthDp) / 2f)
                 }
+            // Set here as well as on a touch, so a ruler at rest is drawn the way its dial turns.
+            dial.sign = dialSign(settings, perimeter, dial.kind, centres[i])
             // Upright, only the top corners have the screen to themselves and keep the deep zone: the
             // bottom ones sit near the media pieces, an edge midpoint sits where the thumb swipes, and
             // sideways every slot is near the middle. The rest grab less of the trackpad.
