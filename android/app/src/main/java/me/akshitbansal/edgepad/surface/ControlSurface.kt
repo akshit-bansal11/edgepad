@@ -1513,7 +1513,7 @@ class ControlSurface(
                     PadMode.FOCUS -> {
                         dialsHidden = true
                         // Focus hides the pill too, and gives it back with the dials unless Hide media had it already.
-                        mediaFromFocus = !mediaHidden
+                        mediaFromFocus = mediaFromFocus || !mediaHidden
                         mediaHidden = true
                         userHidden = true
                     }
