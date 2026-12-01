@@ -23,6 +23,18 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Phone: Hide dials and Hide media are two switches.** The now-playing pill can go without the dials, and the crossed-out eye that marks a hidden surface sits in the middle of the screen instead of under the lock button.
 - **Laptop (Windows): the now-playing card no longer flips between two idle players.** Whatever is playing wins; a lone open player stays on the card; with several open and none playing, the one in front shows, otherwise nothing. VLC's playing reading now needs two agreeing looks.
 - **Phone: a dial with no number shows a larger, bolder label.** Scroll, Tabs, Apps and the others that show only a name were hard to read at the size made for a name over a number; Volume, Zoom and the rest are unchanged.
+- **Website: it follows every release by itself.** A published release now rebuilds the site, refreshes the script hashes in `vercel.json` and deploys it, and opens a PR that commits the refreshed hashes. Until now the download links named the previous version until someone rebuilt the site by hand.
+- **Website: images, the demo video and the scripts are cached by the browser** instead of being fetched again on every visit.
+- **Phone: TalkBack reads rows, chips and buttons as buttons.**
+- **Phone: transfer notifications show on Android 12 and older,** where the notification permission does not exist and was treated as refused. One check now serves all four notifiers.
+- **Phone and laptop: a file going out and a file coming in no longer share an id,** so a cancel or a pause cannot land on the wrong one. A begin with the id of a file already going the other way is answered BUSY.
+- **Phone: resuming a part held no longer freezes the link.** The held bytes are read again off the link's reading thread, and the sender is told READY when that is done.
+- **Phone: a Wi-Fi blip keeps the part of a file that was arriving,** instead of deleting it; the next send of the same file resumes from it.
+- **Phone: Annotate keeps up with long drawings.** Strokes are cached up to a size, not a count of 200, so a long session no longer rebuilds every stroke on every frame.
+- **Phone: Capture names lose invisible direction marks,** and the name of a laptop added by address is cut to 64 characters.
+- **Laptop (Windows): Send to works for a second signed-in user,** and a Send to pipe that cannot be made no longer spins the processor. The Retry button on a failed transfer can be reached and pressed from the keyboard, and the result of a pairing is announced to a screen reader.
+- **CI: the release checks the changelog before it asks for approval,** not after both approvals. The `@claude` workflow has a time limit and runs one at a time per issue, and an outsider's issue can no longer change build or release files.
+- **Docs: SECURITY.md says the laptop apps download an update themselves** when you choose Update, and the bug template names the Mac and Linux logs.
 - **Phone, light theme: the Hub's stat widgets are stronger.** Their coloured numbers read at about 2:1 against the light ground; they are drawn at near-full strength now. The dark theme is unchanged.
 - **Phone: Back from the Laptops list returns to System settings** when you opened it from there. It left the app.
 - **GitHub: the @claude workflow runs only for the owner, members and collaborators.** A comment from anyone else no longer starts a job that holds the Claude token.

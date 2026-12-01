@@ -23,6 +23,8 @@ import android.view.Window
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.Button
 import android.widget.CheckBox
 import android.widget.CompoundButton
 import android.widget.FrameLayout
@@ -539,6 +541,17 @@ class Ui(
             }
         // The platform's own click would play whenever the phone's touch sounds are on; the Sounds switch decides.
         view.isSoundEffectsEnabled = false
+        // A custom-drawn row or chip is plain text to TalkBack unless it says it is a button.
+        view.accessibilityDelegate =
+            object : View.AccessibilityDelegate() {
+                override fun onInitializeAccessibilityNodeInfo(
+                    host: View,
+                    info: AccessibilityNodeInfo,
+                ) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.className = Button::class.java.name
+                }
+            }
         view.setOnClickListener {
             Carry.mark(view)
             Sounds.click(view.context)

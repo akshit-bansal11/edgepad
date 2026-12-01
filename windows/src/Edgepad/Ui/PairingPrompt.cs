@@ -1,3 +1,4 @@
+using System.Windows.Forms.Automation;
 using Edgepad.Net;
 
 namespace Edgepad.Ui;
@@ -214,6 +215,10 @@ internal sealed class PairingWindow : Form
         tick.Stop();
         countdown.Text = message;
         countdown.AccessibleName = message;
+
+        // A screen reader is told the result as it lands: a label changing its text says nothing on its own.
+        _ = countdown.AccessibilityObject.RaiseAutomationNotification(
+            AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.ImportantMostRecent, message);
         code.Enabled = false;
         pair.Enabled = false;
         cancel.Text = Strings.Common_Close;

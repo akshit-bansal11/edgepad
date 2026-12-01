@@ -27,6 +27,8 @@ import kotlin.concurrent.thread
  * is the only one pending, set for [XferLimits.PAUSE_CAP_MS]: a held file is never idle-dropped, and a hold that runs
  * out ends CANCELLED with the part kept.
  * @param pausedChanged Told, in order and under the receiver's lock, when the file starts or stops being held.
+ * @param sendingId The id of the file this end is sending, or -1. Both ends number their files from 1, and a status
+ * names only an id, so a BEGIN with the id of a file going the other way is answered BUSY rather than mixed up.
  */
 class XferReceiver(
     private val store: XferStore,
@@ -38,6 +40,7 @@ class XferReceiver(
     private val now: () -> Long = System::currentTimeMillis,
     private val after: (Long, () -> Unit) -> (() -> Unit) = { _, _ -> {} },
     private val pausedChanged: (Boolean) -> Unit = {},
+    private val sendingId: () -> Int = { -1 },
 ) {
     private val lock = Any()
     private var active: Active? = null
@@ -45,6 +48,9 @@ class XferReceiver(
     init {
         store.purge(now() - XferLimits.PARTIAL_KEPT_MS)
     }
+
+    /** The id of the file arriving, or -1 when none is. */
+    val arrivingId: Int get() = synchronized(lock) { active?.id ?: -1 }
 
     /** Whether a file is arriving. */
     val busy: Boolean get() = synchronized(lock) { active != null }
@@ -108,7 +114,16 @@ class XferReceiver(
         }
     }
 
-    private fun begin(frame: Frame.XferBegin): Boolean =
+    private fun begin(frame: Frame.XferBegin): Boolean {
+        // Asked outside the lock: the sender has its own, and the two are never taken together.
+        if (frame.id == sendingId()) {
+            say(frame.id, XferCode.BUSY, 0)
+            return true
+        }
+        return beginFile(frame)
+    }
+
+    private fun beginFile(frame: Frame.XferBegin): Boolean =
         synchronized(lock) {
             val name = SafeName.clean(frame.name)
             active?.let { current ->
@@ -151,28 +166,51 @@ class XferReceiver(
         val file = RandomAccessFile(part, "rw")
         try {
             if (file.length() > size) file.setLength(0)
-            // What is held is hashed again from disk: the digest at the far end is of the whole file, not of this run.
-            val buffer = ByteArray(XferLimits.BUFFER_BYTES)
-            var read = file.read(buffer)
-            while (read > 0) {
-                digest.update(buffer, 0, read)
-                read = file.read(buffer)
-            }
             val held = file.length()
             val a = Active(id, size, name, part, file, digest, held)
             a.lastChunkAt = now()
+            // What is held is hashed again from disk, as the digest at the far end is of the whole file, not of this
+            // run. That can be gigabytes, so it runs off the link's reading thread; READY waits for it.
+            a.hashing = held > 0
             active = a
             arm(a, XferLimits.IDLE_MS)
-            say(id, XferCode.READY, held)
+            if (a.hashing) runner { rehash(a) } else say(id, XferCode.READY, held)
         } catch (e: IOException) {
             file.close()
             throw e
         }
     }
 
+    // Reads the part held into the digest, then answers READY. The file may be closed under it by a cancel: the
+    // read fails or the file is no longer the active one, and either way there is nothing left to answer.
+    private fun rehash(a: Active) {
+        try {
+            val buffer = ByteArray(XferLimits.BUFFER_BYTES)
+            var read = a.file.read(buffer)
+            while (read > 0) {
+                a.digest.update(buffer, 0, read)
+                read = a.file.read(buffer)
+            }
+        } catch (e: IOException) {
+            synchronized(lock) {
+                if (active !== a) return
+                finish(deletePart = false)
+                say(a.id, XferCode.WRITE_FAILED, 0)
+                failed(a.name, XferCode.WRITE_FAILED)
+            }
+            return
+        }
+        synchronized(lock) {
+            if (active !== a) return
+            a.hashing = false
+            a.lastChunkAt = now()
+            say(a.id, XferCode.READY, a.held)
+        }
+    }
+
     private fun chunk(frame: Frame.XferChunk): Boolean =
         synchronized(lock) {
-            val a = active?.takeIf { it.id == frame.id && !it.saving } ?: return false
+            val a = active?.takeIf { it.id == frame.id && !it.saving && !it.hashing } ?: return false
             a.lastChunkAt = now()
             if (frame.offset != a.held.toULong()) {
                 say(a.id, XferCode.PROGRESS, a.held)
@@ -315,6 +353,11 @@ class XferReceiver(
     private fun idle(a: Active) {
         synchronized(lock) {
             if (active !== a || a.saving) return
+            if (a.hashing) {
+                // Still reading the part held: not idle, the sender is waiting for READY.
+                arm(a, XferLimits.IDLE_MS)
+                return
+            }
             if (a.heldSince >= 0) {
                 // Held: no idle drop, only the cap, and that ends it as CANCELLED with the part kept.
                 val over = XferLimits.PAUSE_CAP_MS - (now() - a.heldSince)
@@ -368,6 +411,9 @@ class XferReceiver(
     ) {
         var reported = held
         var saving = false
+
+        // The part held is still being read into the digest: no chunk is taken, and READY has not gone.
+        var hashing = false
         var lastChunkAt = 0L
 
         // This end holds the file, the laptop does, and since when either began (-1 when none does).

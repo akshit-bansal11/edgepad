@@ -1,12 +1,10 @@
 package me.akshitbansal.edgepad.link.notify
 
-import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
-import android.content.pm.PackageManager
-import android.os.Build
+import me.akshitbansal.edgepad.Notifications
 import me.akshitbansal.edgepad.R
 
 /** Posts one system notification for each laptop notification: never without permission, replacing by id. */
@@ -20,13 +18,8 @@ class PhoneNotifier(
         title: String,
         body: String,
     ) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            return
-        }
         val notifications = context.getSystemService(NotificationManager::class.java) ?: return
-        if (!notifications.areNotificationsEnabled()) return
+        if (!Notifications.canPost(context, notifications)) return
         val name = context.getString(R.string.notify_channel)
         notifications.createNotificationChannel(
             NotificationChannel(CHANNEL, name, NotificationManager.IMPORTANCE_DEFAULT),

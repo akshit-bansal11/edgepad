@@ -10,8 +10,14 @@ on:
   pull_request_review:
     types: [submitted]
 
+# One run at a time per issue or PR, and a bounded one: a stuck run must not hold the OAuth token for hours.
+concurrency:
+  group: claude-${{ github.event.issue.number || github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: false
+
 jobs:
   claude:
+    timeout-minutes: 60
     # Only the owner, a member or a collaborator can start a run that holds the OAuth token, whatever the action itself checks.
     if: |
       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude') &&

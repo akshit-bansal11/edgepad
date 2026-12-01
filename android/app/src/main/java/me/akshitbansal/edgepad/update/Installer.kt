@@ -11,6 +11,7 @@ import android.content.pm.PackageInstaller
 import android.os.Build
 import android.util.Log
 import android.widget.Toast
+import me.akshitbansal.edgepad.Notifications
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import java.io.IOException
@@ -190,7 +191,7 @@ object Installer {
             confirm: Intent,
         ) {
             val notifications = context.getSystemService(NotificationManager::class.java) ?: return
-            if (!notifications.areNotificationsEnabled()) return
+            if (!Notifications.canPost(context, notifications)) return
             val name = context.getString(R.string.updates_title)
             notifications.createNotificationChannel(
                 NotificationChannel(CHANNEL, name, NotificationManager.IMPORTANCE_DEFAULT),

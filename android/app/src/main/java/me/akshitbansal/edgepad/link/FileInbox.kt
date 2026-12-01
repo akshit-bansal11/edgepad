@@ -248,7 +248,14 @@ internal fun safeName(
     type: FileType,
 ): String? {
     if (name.isEmpty() || name.startsWith('.') || name.any { it == '/' || it == '\\' || it == '\u0000' }) return null
-    val cleaned = buildString { name.forEach { append(if (it.isISOControl() || it in RESERVED) '_' else it) } }
+    // Invisible format characters (Unicode Cf, which holds the bidi overrides) would let one name read as another.
+    val cleaned =
+        buildString {
+            name.forEach {
+                val format = Character.getType(it) == Character.FORMAT.toInt()
+                append(if (it.isISOControl() || it in RESERVED || format) '_' else it)
+            }
+        }
     var stem = cleaned.substringBeforeLast('.').take(MAX_NAME_LENGTH - 1 - type.extension.length)
     // A cut between the halves of a surrogate pair would leave half a character.
     if (stem.lastOrNull()?.isHighSurrogate() == true) stem = stem.dropLast(1)

@@ -1,15 +1,13 @@
 package me.akshitbansal.edgepad.update
 
-import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import me.akshitbansal.edgepad.MainActivity
+import me.akshitbansal.edgepad.Notifications
 import me.akshitbansal.edgepad.R
 
 /** The system notification for an available update: at most one per version, and never without permission. */
@@ -27,12 +25,7 @@ object UpdateNotice {
         val choice = UpdateChoice(context)
         if (choice.wasNotified(version)) return false
         val notifications = context.getSystemService(NotificationManager::class.java) ?: return false
-        if (!notifications.areNotificationsEnabled()) return false
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            return false
-        }
+        if (!Notifications.canPost(context, notifications)) return false
         val name = context.getString(R.string.updates_title)
         notifications.createNotificationChannel(
             NotificationChannel(CHANNEL, name, NotificationManager.IMPORTANCE_DEFAULT),

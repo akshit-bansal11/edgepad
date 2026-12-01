@@ -15,7 +15,7 @@ labels: bug
 **Versions**
 - Edgepad release (both apps from the same one?):
 - Phone and Android version:
-- Windows version:
+- Laptop and its system (Windows, Mac or Linux) and version:
 
 **Laptop log**
-The last lines of `%LOCALAPPDATA%\Edgepad\edgepad.log` (Open log in the tray menu), if the laptop side is involved.
+The last lines of the laptop's `edgepad.log` (Open log in the tray menu), if the laptop side is involved: `%LOCALAPPDATA%\Edgepad\edgepad.log` on Windows, `~/Library/Logs/Edgepad/edgepad.log` on a Mac, `~/.local/share/Edgepad/edgepad.log` on Linux.

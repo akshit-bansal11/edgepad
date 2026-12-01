@@ -43,6 +43,9 @@ class XferSender(
 
     private var sending = false
     private var activeId = 0
+
+    /** The id of the file going out now, or -1 when none is: the receiving end must not answer to it. */
+    val sendingId: Int get() = guard.withLock { if (sending) activeId else -1 }
     private var readyAt = -1L
     private var final: XferCode? = null
     private var rewindTo = -1L

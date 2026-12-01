@@ -117,6 +117,13 @@ jobs:
           if ! g diff --cached --quiet -- .github .git; then
             echo "::error::The change touches .github/; not opened."; exit 1
           fi
+          # An outsider's issue steers the change, so the build, packaging and release machinery is as off limits
+          # as CI: those files run with more trust than the app's own code does.
+          if [ "$OURS" != true ] && ! g diff --cached --quiet -- scripts packaging android/gradle android/gradlew android/gradlew.bat \
+              android/build.gradle.kts android/settings.gradle.kts android/gradle.properties android/app/build.gradle.kts \
+              Directory.Build.props global.json vercel.json site/package.json site/package-lock.json; then
+            echo "::error::The change touches build or release files; not opened."; exit 1
+          fi
           if g diff --cached --summary | grep -q ' mode 120000 '; then
             echo "::error::The change adds a symlink; not opened."; exit 1
           fi

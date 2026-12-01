@@ -72,6 +72,9 @@ private fun portOf(text: String): Int? {
 
 private const val MAX_PORT = 65535
 
+/** The longest laptop name kept from an address typed by hand. */
+private const val MAX_LAPTOP_NAME = 64
+
 /**
  * Connects to [address] and asks INFO, which is what tells the phone the laptop's id and name; null when nothing
  * there speaks Edgepad's link. Blocking: run it off the main thread.
@@ -93,7 +96,8 @@ internal fun probeAddress(
                 s.soTimeout = REPLY_MS
                 val reply = initiator.info(s.getInputStream(), s.getOutputStream())
                 if (reply.status != LinkWire.STATUS_OK || reply.laptopId.size != LinkWire.ID_LENGTH) return@use
-                val name = reply.name.ifBlank { address.host }
+                // Typed by hand, so the laptop is not one this phone has met: its name is cut to what a list can show.
+                val name = reply.name.ifBlank { address.host }.take(MAX_LAPTOP_NAME)
                 return Found(reply.laptopId, name, hosts, address.port, Transport.WIFI, reply.protocolVersion)
             }
         } catch (e: IOException) {

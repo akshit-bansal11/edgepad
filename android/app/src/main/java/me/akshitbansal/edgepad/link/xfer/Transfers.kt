@@ -291,6 +291,7 @@ object Transfers {
                         receiveHeld(held)
                         notice.held(held)
                     },
+                    sendingId = { sender.sendingId },
                 )
             }
         private val receiver by receiverOnce
@@ -308,9 +309,10 @@ object Transfers {
             routeXfer(frame, sender) { receiver }
         }
 
-        // The link is gone. A file held by either end keeps its part (the next BEGIN of it resumes); any other is dropped.
+        // The link is gone. A file arriving keeps its part, held or not (the next BEGIN of it resumes, and an old part is
+        // purged after XferLimits.PARTIAL_KEPT_MS), so a Wi-Fi blip does not throw away what already came.
         internal fun end() {
-            if (receiverOnce.isInitialized() && receiver.held) {
+            if (receiverOnce.isInitialized() && receiver.busy) {
                 batcher.cancel()
                 receiver.close()
                 closeReceive(XferFailure.LINK_LOST)
@@ -390,6 +392,8 @@ object Transfers {
             size: Long,
         ): XferCode {
             nextId = nextId % MAX_ID + 1
+            // Not the id of the file arriving the other way: a status names only an id.
+            if (receiverOnce.isInitialized() && receiver.arrivingId == nextId) nextId = nextId % MAX_ID + 1
             val at = progress.snapshot
             return sender.send(
                 open = { app.contentResolver.openInputStream(uri) ?: throw IOException("No stream for $uri") },

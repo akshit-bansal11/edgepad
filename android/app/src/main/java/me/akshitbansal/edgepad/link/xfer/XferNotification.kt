@@ -1,14 +1,13 @@
 package me.akshitbansal.edgepad.link.xfer
 
-import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
-import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
 import android.text.format.Formatter
+import me.akshitbansal.edgepad.Notifications
 import me.akshitbansal.edgepad.R
 
 /** Lets a progress through at most once per percent: a notification is rebuilt 100 times a file, not per chunk. */
@@ -145,11 +144,8 @@ class XferNotification(
     ) {
         // The end of a batch lets go of any hold.
         if (!ongoing) paused = false
-        if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            return
-        }
         val notifications = context.getSystemService(NotificationManager::class.java) ?: return
-        if (!notifications.areNotificationsEnabled()) return
+        if (!Notifications.canPost(context, notifications)) return
         notifications.createNotificationChannel(
             NotificationChannel(CHANNEL, context.getString(R.string.xfer_channel), NotificationManager.IMPORTANCE_LOW),
         )
