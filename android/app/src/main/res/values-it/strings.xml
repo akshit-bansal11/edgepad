@@ -20,6 +20,7 @@
   <string name="not_now">Non ora</string>
   <string name="device_connect">Connetti</string>
   <string name="connect_via">Connetti %2$s tramite %1$s</string>
+  <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Aggiungi tramite indirizzo</string>
   <string name="address_connect">Connetti</string>
   <string name="address_looking">Ricerca di un portatile all’indirizzo %1$s…</string>

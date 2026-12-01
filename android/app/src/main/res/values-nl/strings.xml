@@ -20,6 +20,7 @@
   <string name="not_now">Niet nu</string>
   <string name="device_connect">Verbinden</string>
   <string name="connect_via">%2$s verbinden via %1$s</string>
+  <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Toevoegen via adres</string>
   <string name="address_connect">Verbinden</string>
   <string name="address_looking">Zoeken naar een laptop op %1$s…</string>

@@ -19,6 +19,7 @@
   <string name="not_now">나중에</string>
   <string name="device_connect">연결</string>
   <string name="connect_via">%1$s로 %2$s 연결</string>
+  <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">주소로 추가</string>
   <string name="address_connect">연결</string>
   <string name="address_looking">노트북 찾는 중 (%1$s)…</string>

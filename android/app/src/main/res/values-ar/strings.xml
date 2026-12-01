@@ -20,6 +20,7 @@
   <string name="not_now">ليس الآن</string>
   <string name="device_connect">اتصال</string>
   <string name="connect_via">الاتصال بـ %2$s عبر %1$s</string>
+  <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">إضافة بالعنوان</string>
   <string name="address_connect">اتصال</string>
   <string name="address_looking">جارٍ البحث عن لابتوب على %1$s…</string>

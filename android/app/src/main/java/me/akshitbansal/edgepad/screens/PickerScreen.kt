@@ -62,6 +62,8 @@ class PickerScreen(
     private var showingAll = false
     private var messageAction: (() -> Unit)? = null
     private var messageDismiss: (() -> Unit)? = null
+    private var rtt = Double.NaN
+    private var rttTag: TextView? = null
     private var scanning = false
 
     /** What the rows on screen were built from, and the status each showed, so a change can be told from a repeat. */
@@ -210,6 +212,12 @@ class PickerScreen(
         sweepLine.visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
     }
 
+    /** The active laptop's median round trip in milliseconds; NaN before the first answer. */
+    fun setRtt(ms: Double) {
+        rtt = ms
+        rttTag?.text = rttText()
+    }
+
     /** The large title with the mark beside it, as the top of the app's first screen. */
     private fun title(): View =
         LinearLayout(ui.context).apply {
@@ -237,6 +245,7 @@ class PickerScreen(
             built = signature
             val before = statuses
             list.removeAllViews()
+            rttTag = null
             devices.forEachIndexed { i, device ->
                 if (i > 0) list.addView(ui.hairline(), ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(Space.HAIR))
                 list.addView(row(device, before))
@@ -304,10 +313,15 @@ class PickerScreen(
                         },
                 )
             }
+        val timed = isConnected && device.active
+        val tag = ui.secondary(if (timed) rttText() else "", Type.SMALL, ui.palette.dim)
+        if (timed) rttTag = tag
         val end =
             LinearLayout(ui.context).apply {
                 gravity = Gravity.CENTER_VERTICAL
                 device.row.via?.let { addView(transportChip(it)) }
+                val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
+                addView(tag, LinearLayout.LayoutParams(wrap, wrap).apply { marginStart = ui.dp(Space.S) })
             }
         val line =
             ui.laptop(device.row.name, sub, isConnected, end).apply { ui.tappable(this) { onTap(fresh(device)) } }
@@ -434,6 +448,8 @@ class PickerScreen(
         }
 
     private fun transportName(transport: Transport): String = ui.string(transport.label)
+
+    private fun rttText(): String = if (rtt.isNaN()) "" else ui.string(R.string.device_rtt, rtt)
 
     /** A short turn of the arrow, so a list that did not change still shows it was read again. */
     private fun spinAndRefresh() {

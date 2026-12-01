@@ -20,6 +20,7 @@
   <string name="not_now">अभी नहीं</string>
   <string name="device_connect">कनेक्ट करें</string>
   <string name="connect_via">%1$s से %2$s कनेक्ट करें</string>
+  <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">पता डालकर जोड़ें</string>
   <string name="address_connect">कनेक्ट करें</string>
   <string name="address_looking">%1$s पर लैपटॉप ढूंढा जा रहा है…</string>

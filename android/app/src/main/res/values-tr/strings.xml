@@ -20,6 +20,7 @@
   <string name="not_now">Şimdi değil</string>
   <string name="device_connect">Bağlan</string>
   <string name="connect_via">%2$s: %1$s ile bağlan</string>
+  <string name="device_rtt">%1$.0f ms</string>
   <string name="add_by_address">Adresle ekle</string>
   <string name="address_connect">Bağlan</string>
   <string name="address_looking">%1$s adresinde bilgisayar aranıyor…</string>
