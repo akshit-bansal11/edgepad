@@ -580,6 +580,31 @@ final class PairingLimiterTests: XCTestCase {
         limiter.end(.paired)
     }
 
+    func testFiveFailuresFromOneHostLockOnlyThatHost() {
+        var now: TimeInterval = 10_000_000
+        let limiter = PairingLimiter(now: { now })
+        for _ in 0..<5 {
+            now += 1
+            XCTAssertTrue(limiter.tryBegin(host: "a"))
+            limiter.end(.failed, host: "a")
+        }
+        XCTAssertFalse(limiter.tryBegin(host: "a"))
+        XCTAssertTrue(limiter.tryBegin(host: "b"))
+        limiter.end(.abandoned, host: "b")
+        now += 300
+        XCTAssertTrue(limiter.tryBegin(host: "a"))
+        limiter.end(.abandoned, host: "a")
+    }
+
+    func testTwentyFailuresFromManyHostsLockEveryone() {
+        let limiter = PairingLimiter(now: { 0 })
+        for i in 0..<20 {
+            XCTAssertTrue(limiter.tryBegin(host: "h\(i / 2)"))
+            limiter.end(.failed, host: "h\(i / 2)")
+        }
+        XCTAssertFalse(limiter.tryBegin(host: "fresh"))
+    }
+
     func testAPairingClearsTheCount() {
         let limiter = PairingLimiter(now: { 0 })
         for _ in 0..<4 {

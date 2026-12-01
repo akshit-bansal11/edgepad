@@ -6,7 +6,7 @@ namespace Edgepad.Trust;
 /// match) from one host lock that host for 5 minutes, doubling with every further five, never more than an hour, so a
 /// device on the network that sends garbage cannot lock the owner out of pairing their own phone. Twenty failures from
 /// any hosts together lock pairing for everyone on the same ladder, which keeps guessing the code bounded however many
-/// addresses a guesser uses. An attempt whose host is not known counts five at a time toward that global lock. A prompt the owner
+/// addresses a guesser uses. An attempt whose host is not known counts four at a time toward that global lock. A prompt the owner
 /// cancels or nobody answers in time is not a guess and does not count toward that lock, but it must not be free
 /// either, or a host could raise the prompt forever: the host that raised it is refused for a minute, doubling with
 /// each further one in a row, never more than an hour, and ten of them in any hour refuse everyone until the oldest
