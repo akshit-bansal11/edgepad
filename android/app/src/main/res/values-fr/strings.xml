@@ -294,7 +294,6 @@
   <string name="settings_surface">Écran principal</string>
   <string name="settings_display">Affichage</string>
   <string name="settings_controls">Couleur des règles</string>
-  <string name="settings_surface_title">Paramètres de l’écran principal</string>
   <string name="settings_system">Paramètres</string>
   <string name="keyboard_settings_title">Paramètres du clavier</string>
   <string name="gamepad_settings_title">Paramètres de la manette</string>
@@ -437,7 +436,6 @@
   <string name="capture_send_failed">L’ordinateur n’a pas pu envoyer la capture. Elle est toujours sur l’ordinateur.</string>
   <string name="controls_annotate">Annoter</string>
   <string name="controls_power">Alimentation</string>
-  <string name="controls_settings_title">Réglages des commandes</string>
   <string name="controls_icon_size">Taille des icônes</string>
   <string name="controls_icon_size_value">%1$d%%</string>
   <string name="controls_show_labels">Afficher les libellés</string>

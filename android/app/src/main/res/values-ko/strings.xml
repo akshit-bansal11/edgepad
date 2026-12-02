@@ -273,7 +273,6 @@
   <string name="settings_surface">조작 화면</string>
   <string name="settings_display">디스플레이</string>
   <string name="settings_controls">컨트롤 색상</string>
-  <string name="settings_surface_title">조작 화면 설정</string>
   <string name="settings_system">설정</string>
   <string name="keyboard_settings_title">키보드 설정</string>
   <string name="gamepad_settings_title">게임패드 설정</string>
@@ -412,7 +411,6 @@
   <string name="capture_send_failed">노트북에서 캡처를 보내지 못했어요. 원본은 노트북에 남아 있어요.</string>
   <string name="controls_annotate">필기</string>
   <string name="controls_power">전원</string>
-  <string name="controls_settings_title">컨트롤 설정</string>
   <string name="controls_icon_size">아이콘 크기</string>
   <string name="controls_icon_size_value">%1$d%%</string>
   <string name="controls_show_labels">라벨 표시</string>

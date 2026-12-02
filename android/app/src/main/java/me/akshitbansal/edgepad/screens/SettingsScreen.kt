@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad.screens
 
 import android.view.View
+import android.widget.TextView
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
@@ -16,6 +17,7 @@ import me.akshitbansal.edgepad.link.Transport
 object SettingsScreen {
     /** A connected laptop, as the status card lists it. [rttMs] is NaN until the app has measured one. */
     class Linked(
+        val id: String,
         val name: String,
         val via: Transport,
         val rttMs: Double,
@@ -37,12 +39,15 @@ object SettingsScreen {
     /**
      * [backLabel] names the screen the back link returns to: Devices, the surface or the surface's settings.
      * [linked] are the connected laptops; [known] is how many laptops the phone knows, connected or not.
+     * [tags] is filled with each connected laptop's detail line, so a measured round trip can be written into it as it
+     * arrives, with no polling of its own.
      */
     fun build(
         ui: Ui,
         backLabel: String,
         linked: List<Linked>,
         known: Int,
+        tags: MutableMap<String, TextView>,
         routes: Routes,
     ): View =
         // The nav bar draws no title: the large title under it is the screen's name, and says so to a screen reader.
@@ -50,7 +55,7 @@ object SettingsScreen {
             largeTitle(ui.string(R.string.settings_system))
             columns(
                 {
-                    statusCard(linked, routes.devices)
+                    statusCard(linked, tags, routes.devices)
                     card(Space.XL) {
                         val count = SettingsStatus.count(known)
                         val plural = ui.context.resources
@@ -79,6 +84,20 @@ object SettingsScreen {
             )
         }
 
+    /**
+     * How a laptop is reached, then the round trip the app measured when there is one: written when the page is built
+     * and again each time the link reports a new round trip.
+     */
+    fun detail(
+        ui: Ui,
+        via: Transport,
+        rttMs: Double,
+    ): String {
+        val name = ui.string(via.label)
+        val rtt = SettingsStatus.measured(rttMs) { ui.string(R.string.device_rtt, it) } ?: return name
+        return ui.string(R.string.settings_status_join, name, rtt)
+    }
+
     /** A top-level row: its name, its own tile and a chevron, with no value because it states nothing. */
     private fun Column.row(
         label: Int,
@@ -92,6 +111,7 @@ object SettingsScreen {
      */
     private fun Column.statusCard(
         linked: List<Linked>,
+        tags: MutableMap<String, TextView>,
         onDevices: () -> Unit,
     ) {
         card {
@@ -102,10 +122,9 @@ object SettingsScreen {
             }
             linked.forEachIndexed { i, laptop ->
                 if (i > 0) hairline()
-                val rtt = SettingsStatus.measured(laptop.rttMs) { ui.string(R.string.device_rtt, it) }
-                val via = ui.string(laptop.via.label)
-                val detail = if (rtt == null) via else ui.string(R.string.settings_status_join, via, rtt)
-                val line = ui.laptop(laptop.name, ui.secondary(detail, Type.SMALL, ui.palette.dim), true, null)
+                val sub = ui.secondary(detail(ui, laptop.via, laptop.rttMs), Type.SMALL, ui.palette.dim)
+                tags[laptop.id] = sub
+                val line = ui.laptop(laptop.name, sub, true, null)
                 ui.tappable(line, onDevices)
                 add(line)
             }

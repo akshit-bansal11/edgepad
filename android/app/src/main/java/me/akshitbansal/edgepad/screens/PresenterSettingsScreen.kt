@@ -15,7 +15,7 @@ object PresenterSettingsScreen {
         onBack: () -> Unit,
     ): View =
         ui.page(ui.bar("", onBack, backLabel = ui.string(R.string.presenter_title))) {
-            largeTitle(ui.string(R.string.presenter_settings))
+            largeTitle(ui.string(R.string.presenter_title))
             section(ui.string(R.string.presenter_laser_title))
             card {
                 val sizes =
@@ -27,6 +27,7 @@ object PresenterSettingsScreen {
                 add(
                     ui.segmentedField(
                         ui.string(R.string.presenter_size_label),
+                        Tiles.LASER_SIZE,
                         ui.segmented(sizes, LaserSizes.ALL.indexOf(settings.laserSize)) { i ->
                             settings.laserSize = LaserSizes.ALL[i]
                         },

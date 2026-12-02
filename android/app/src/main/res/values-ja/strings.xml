@@ -283,7 +283,6 @@
   <string name="settings_surface">操作画面</string>
   <string name="settings_display">表示</string>
   <string name="settings_controls">操作部の色</string>
-  <string name="settings_surface_title">操作画面の設定</string>
   <string name="settings_system">設定</string>
   <string name="keyboard_settings_title">キーボードの設定</string>
   <string name="gamepad_settings_title">ゲームパッドの設定</string>
@@ -428,7 +427,6 @@
   <string name="capture_send_failed">ノートPCがキャプチャを送信できませんでした。ノートPCにはそのまま残っています。</string>
   <string name="controls_annotate">書き込み</string>
   <string name="controls_power">電源</string>
-  <string name="controls_settings_title">コントロールの設定</string>
   <string name="controls_icon_size">アイコンのサイズ</string>
   <string name="controls_icon_size_value">%1$d%%</string>
   <string name="controls_show_labels">ラベルを表示</string>

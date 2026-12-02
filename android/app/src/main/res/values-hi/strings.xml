@@ -287,7 +287,6 @@
   <string name="settings_surface">कंट्रोल स्क्रीन</string>
   <string name="settings_display">डिस्प्ले</string>
   <string name="settings_controls">कंट्रोल का रंग</string>
-  <string name="settings_surface_title">कंट्रोल स्क्रीन सेटिंग्स</string>
   <string name="settings_system">सेटिंग्स</string>
   <string name="keyboard_settings_title">कीबोर्ड सेटिंग्स</string>
   <string name="gamepad_settings_title">गेमपैड सेटिंग्स</string>
@@ -430,7 +429,6 @@
   <string name="capture_send_failed">लैपटॉप कैप्चर नहीं भेज सका। वह अब भी लैपटॉप पर है।</string>
   <string name="controls_annotate">एनोटेट</string>
   <string name="controls_power">पावर</string>
-  <string name="controls_settings_title">नियंत्रण सेटिंग</string>
   <string name="controls_icon_size">आइकन का आकार</string>
   <string name="controls_icon_size_value">%1$d%%</string>
   <string name="controls_show_labels">लेबल दिखाएँ</string>

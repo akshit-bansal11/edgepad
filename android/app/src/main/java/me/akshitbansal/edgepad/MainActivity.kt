@@ -257,6 +257,8 @@ class MainActivity :
         SETTINGS_ADVANCED,
         SETTINGS_ABOUT,
         SURFACE_SETTINGS,
+        SURFACE_DIALS,
+        SURFACE_DISPLAY,
         CORNERS,
         GESTURES,
         SHAPES,
@@ -492,6 +494,9 @@ class MainActivity :
 
     /** The Updates row's summary while the About page is showing, rewritten in place as a check finishes. */
     private var updateSummaryView: TextView? = null
+
+    /** The Settings page's connected laptops' detail lines, by laptop, so a new round trip is written into its line. */
+    private val settingsRtt = HashMap<String, TextView>()
 
     /** The system's permission prompt is up, so the Devices list offers no way round it underneath. */
     private var permissionPending = false
@@ -1337,6 +1342,7 @@ class MainActivity :
         // Nothing of the phone's own is read once the page is left.
         systemHub?.setActive(false)
         systemHub = null
+        settingsRtt.clear()
         systemScreen = null
         networkScreen = null
         aiScreen = null
@@ -1402,21 +1408,22 @@ class MainActivity :
                     val backLabel =
                         when (settingsBack()) {
                             Screen.SURFACE -> R.string.settings_surface
-                            Screen.SURFACE_SETTINGS -> R.string.settings_surface_title
-                            Screen.KEYBOARD_SETTINGS -> R.string.keyboard_settings_title
-                            Screen.GAMEPAD_SETTINGS -> R.string.gamepad_settings_title
-                            Screen.MACRO_SETTINGS -> R.string.macros_settings
+                            Screen.SURFACE_SETTINGS -> R.string.gestures_title
+                            Screen.KEYBOARD_SETTINGS -> R.string.keyboard_title
+                            Screen.GAMEPAD_SETTINGS -> R.string.controls_gamepad
+                            Screen.MACRO_SETTINGS -> R.string.macros_title
                             else -> R.string.pairing_title
                         }
                     val linked =
                         manager.laptops.filter { it.connected }.map {
-                            SettingsScreen.Linked(it.name, it.kind, it.rtt.median())
+                            SettingsScreen.Linked(it.id, it.name, it.kind, it.rtt.median())
                         }
                     SettingsScreen.build(
                         ui,
                         getString(backLabel),
                         linked,
                         manager.laptops.size,
+                        settingsRtt,
                         SettingsScreen.Routes(
                             devices = {
                                 devicesFromSettings = true
@@ -1501,28 +1508,15 @@ class MainActivity :
                 }
 
                 Screen.SURFACE_SETTINGS -> {
-                    SurfaceSettingsScreen.build(
-                        ui,
-                        settings,
-                        getString(R.string.settings_surface),
-                        SurfaceSettingsScreen.Routes(
-                            rows = surfaceRows(),
-                            system = settingsRoute(),
-                            back = { navigateBack() },
-                            dialsHidden = dialsHidden,
-                            onHideDials = { on ->
-                                dialsHidden = on
-                                surface?.setDialsHidden(on)
-                            },
-                            mediaHidden = mediaHidden,
-                            onHideMedia = { on ->
-                                mediaHidden = on
-                                surface?.setMediaHidden(on)
-                            },
-                            laptopConnected = { connected },
-                            onFloatingChanged = ::syncFloating,
-                        ),
-                    )
+                    SurfaceSettingsScreen.build(ui, settings, getString(R.string.settings_surface), surfaceRoutes())
+                }
+
+                Screen.SURFACE_DIALS -> {
+                    SurfaceSettingsScreen.dials(ui, settings, surfaceRoutes())
+                }
+
+                Screen.SURFACE_DISPLAY -> {
+                    SurfaceSettingsScreen.display(ui, settings, surfaceRoutes())
                 }
 
                 Screen.WIDGETS -> {
@@ -2060,10 +2054,16 @@ class MainActivity :
             }
 
             // The surface's own pages go back to the surface's settings, which they are reached from.
-            Screen.CORNERS, Screen.GESTURES, Screen.DIAL_FEEL, Screen.APPEARANCE, Screen.MEDIA_LAYOUT,
-            Screen.SHAPES, Screen.PROFILES, Screen.WIDGETS,
-            -> {
+            Screen.GESTURES, Screen.SHAPES, Screen.SURFACE_DIALS, Screen.SURFACE_DISPLAY -> {
                 goTo(Screen.SURFACE_SETTINGS)
+            }
+
+            Screen.CORNERS, Screen.DIAL_FEEL, Screen.PROFILES -> {
+                goTo(Screen.SURFACE_DIALS)
+            }
+
+            Screen.APPEARANCE, Screen.MEDIA_LAYOUT, Screen.WIDGETS -> {
+                goTo(Screen.SURFACE_DISPLAY)
             }
 
             Screen.WIDGET_LAYOUT -> {
@@ -2522,6 +2522,26 @@ class MainActivity :
     private fun versionLine(): String =
         getString(R.string.settings_version, getString(R.string.app_version), ProtocolConstants.VERSION)
 
+    /** What the surface's settings pages share: where their rows lead, and the two switches the surface keeps. */
+    private fun surfaceRoutes() =
+        SurfaceSettingsScreen.Routes(
+            rows = surfaceRows(),
+            system = settingsRoute(),
+            back = { navigateBack() },
+            dialsHidden = dialsHidden,
+            onHideDials = { on ->
+                dialsHidden = on
+                surface?.setDialsHidden(on)
+            },
+            mediaHidden = mediaHidden,
+            onHideMedia = { on ->
+                mediaHidden = on
+                surface?.setMediaHidden(on)
+            },
+            laptopConnected = { connected },
+            onFloatingChanged = ::syncFloating,
+        )
+
     /** The surface's pages: back from any of them returns to the surface's settings, which they are opened from. */
     private fun surfaceRows() =
         SurfaceSettingsScreen.Rows(
@@ -2533,6 +2553,8 @@ class MainActivity :
             appearance = { goTo(Screen.APPEARANCE) },
             profiles = { goTo(Screen.PROFILES) },
             widgets = { goTo(Screen.WIDGETS) },
+            dials = { goTo(Screen.SURFACE_DIALS) },
+            display = { goTo(Screen.SURFACE_DISPLAY) },
         )
 
     private fun openFrom(
@@ -3407,6 +3429,7 @@ class MainActivity :
         ms: Double,
     ) {
         if (laptop === selected) picker.setRtt(laptop.rtt.median())
+        settingsRtt[laptop.id]?.text = SettingsScreen.detail(ui, laptop.kind, laptop.rtt.median())
     }
 
     override fun onFrame(

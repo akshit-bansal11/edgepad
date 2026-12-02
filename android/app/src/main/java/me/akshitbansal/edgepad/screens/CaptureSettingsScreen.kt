@@ -21,8 +21,7 @@ object CaptureSettingsScreen {
         onBack: () -> Unit,
     ): View =
         ui.page(ui.bar("", onBack, backLabel = ui.string(backLabel))) {
-            largeTitle(ui.string(R.string.settings_capture))
-            section(ui.string(R.string.controls_capture))
+            largeTitle(ui.string(R.string.controls_capture))
             card {
                 add(
                     ui.toggle(ui.string(R.string.capture_to_phone), settings.captureToPhone, Tiles.PHONE) {
@@ -48,6 +47,7 @@ object CaptureSettingsScreen {
                         Strokes.WIDTH_STEPS,
                         Strokes.widthStep(settings.penWidth),
                         { step -> ui.string(R.string.annotate_width_value, step + 1) },
+                        Tiles.PEN_WIDTH,
                     ) { step -> settings.penWidth = Strokes.widthAt(step) },
                 )
                 hairline()
@@ -57,6 +57,7 @@ object CaptureSettingsScreen {
                         Strokes.OPACITY_STEPS,
                         Strokes.opacityStep(settings.penOpacity),
                         { step -> ui.string(R.string.percent_value, Strokes.opacityAt(step)) },
+                        Tiles.PEN_OPACITY,
                     ) { step -> settings.penOpacity = Strokes.opacityAt(step) },
                 )
             }

@@ -16,7 +16,7 @@ object ControlsSettingsScreen {
             val min = ControlsPlan.PER_PAGE.first
             val first = ControlsPlan.ICON_PERCENT.first
             val step = ControlsPlan.ICON_PERCENT_STEP
-            largeTitle(ui.string(R.string.controls_settings_title))
+            largeTitle(ui.string(R.string.controls_title))
             section(ui.string(R.string.controls_section_icons))
             card {
                 add(
@@ -25,6 +25,7 @@ object ControlsSettingsScreen {
                         (ControlsPlan.ICON_PERCENT.last - first) / step,
                         (settings.controlsIconPercent - first) / step,
                         { at -> ui.string(R.string.controls_icon_size_value, first + at * step) },
+                        Tiles.ICON_SIZE,
                     ) { at -> settings.controlsIconPercent = first + at * step },
                 )
                 hairline()
@@ -42,6 +43,7 @@ object ControlsSettingsScreen {
                         ControlsPlan.PER_PAGE.last - min,
                         settings.controlsPerPage - min,
                         { at -> ui.string(R.string.controls_per_page_value, at + min) },
+                        Tiles.PER_PAGE,
                     ) { at -> settings.controlsPerPage = at + min },
                 )
                 hairline()
@@ -57,6 +59,7 @@ object ControlsSettingsScreen {
                                 ui.string(R.string.controls_per_page_value, at)
                             }
                         },
+                        Tiles.ROWS,
                     ) { at -> settings.controlsRows = at },
                 )
             }

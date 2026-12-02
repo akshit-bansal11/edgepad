@@ -69,7 +69,7 @@ object AppearanceScreen {
         onBack: () -> Unit,
     ): View {
         val preview = Preview(ui.context, settings)
-        val bar = ui.bar("", onBack, backLabel = ui.string(R.string.settings_surface_title))
+        val bar = ui.bar("", onBack, backLabel = ui.string(R.string.settings_display))
         val sections: Column.() -> Unit = {
             add(panel(ui, ui.string(R.string.settings_controls), controlColor(ui, settings)), Space.M)
             add(panel(ui, ui.string(R.string.background), background(ui, settings, preview, onPickImage)), Space.L)

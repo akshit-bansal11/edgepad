@@ -340,7 +340,7 @@ object ProfilesScreen {
         }
         render()
         return ui.page(
-            ui.bar(ui.string(R.string.profiles_title), onBack, backLabel = ui.string(R.string.settings_surface_title)),
+            ui.bar(ui.string(R.string.profiles_title), onBack, backLabel = ui.string(R.string.settings_dials)),
         ) {
             card {
                 val toggle =

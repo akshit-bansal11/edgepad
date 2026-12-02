@@ -975,14 +975,19 @@ class Ui(
         tile: Tile,
         control: View,
     ): LinearLayout {
-        val named =
-            LinearLayout(context).apply {
-                gravity = Gravity.CENTER_VERTICAL
-                addTile(tile)
-                addView(text(label, Type.BODY, palette.ink))
-            }
-        return segmentedField(named, control)
+        return segmentedField(tiledLabel(label, tile), control)
     }
+
+    /** A row's name with its own icon before it. */
+    private fun tiledLabel(
+        label: CharSequence,
+        tile: Tile,
+    ): LinearLayout =
+        LinearLayout(context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addTile(tile)
+            addView(text(label, Type.BODY, palette.ink))
+        }
 
     /**
      * A settings row's icon: a white glyph on a rounded square of the row's colour, [TILE_DP] across, with its bounds
@@ -1077,14 +1082,16 @@ class Ui(
         steps: Int,
         progress: Int,
         valueOf: (Int) -> CharSequence,
+        tile: Tile? = null,
         onChange: (Int) -> Unit,
     ): LinearLayout =
         LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             val shown = valueOf(progress)
             val value = secondary(shown, Type.VALUE, palette.dim)
+            val named = if (tile == null) text(label, Type.BODY, palette.ink) else tiledLabel(label, tile)
             addView(
-                field(label, value).apply {
+                row(named, value).apply {
                     minimumHeight = 0
                     setPadding(0, dp(Space.M), 0, 0)
                 },

@@ -300,7 +300,6 @@
   <string name="settings_surface">Powierzchnia sterowania</string>
   <string name="settings_display">Wyświetlanie</string>
   <string name="settings_controls">Kolor elementów sterujących</string>
-  <string name="settings_surface_title">Ustawienia powierzchni sterowania</string>
   <string name="settings_system">Ustawienia</string>
   <string name="keyboard_settings_title">Ustawienia klawiatury</string>
   <string name="gamepad_settings_title">Ustawienia gamepada</string>
@@ -444,7 +443,6 @@
   <string name="capture_send_failed">Laptop nie mógł wysłać pliku. Nadal jest na laptopie.</string>
   <string name="controls_annotate">Adnotacje</string>
   <string name="controls_power">Zasilanie</string>
-  <string name="controls_settings_title">Ustawienia sterowania</string>
   <string name="controls_icon_size">Rozmiar ikon</string>
   <string name="controls_icon_size_value">%1$d%%</string>
   <string name="controls_show_labels">Pokaż etykiety</string>

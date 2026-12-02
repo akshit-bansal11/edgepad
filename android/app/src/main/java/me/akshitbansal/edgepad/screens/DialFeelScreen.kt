@@ -51,7 +51,7 @@ object DialFeelScreen {
                 clipToOutline = true
                 addView(preview)
             }
-        return ui.page(ui.bar("", onBack, backLabel = ui.string(R.string.settings_surface_title))) {
+        return ui.page(ui.bar("", onBack, backLabel = ui.string(R.string.settings_dials))) {
             largeTitle(ui.string(R.string.dial_feel_title))
             columns(
                 {

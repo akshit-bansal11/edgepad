@@ -28,7 +28,7 @@ object WidgetsScreen {
         routes: Routes,
     ): View =
         // The nav bar draws no title: the large title under it is the screen's name, and says so to a screen reader.
-        ui.page(ui.bar("", routes.back, backLabel = ui.string(R.string.settings_surface_title))) {
+        ui.page(ui.bar("", routes.back, backLabel = ui.string(R.string.settings_display))) {
             largeTitle(ui.string(R.string.widgets_title))
             card {
                 shown(developer).forEachIndexed { index, widget ->

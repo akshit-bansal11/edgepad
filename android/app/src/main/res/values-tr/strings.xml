@@ -284,7 +284,6 @@
   <string name="settings_surface">Kumanda alanı</string>
   <string name="settings_display">Görüntü</string>
   <string name="settings_controls">Kontrol rengi</string>
-  <string name="settings_surface_title">Kumanda alanı ayarları</string>
   <string name="settings_system">Ayarlar</string>
   <string name="keyboard_settings_title">Klavye ayarları</string>
   <string name="gamepad_settings_title">Oyun kumandası ayarları</string>
@@ -425,7 +424,6 @@
   <string name="capture_send_failed">Bilgisayar yakalamayı gönderemedi. Hâlâ bilgisayarda duruyor.</string>
   <string name="controls_annotate">Çizim</string>
   <string name="controls_power">Güç</string>
-  <string name="controls_settings_title">Denetim ayarları</string>
   <string name="controls_icon_size">Simge boyutu</string>
   <string name="controls_icon_size_value">%1$d%%</string>
   <string name="controls_show_labels">Etiketleri göster</string>

@@ -287,7 +287,6 @@
   <string name="settings_surface">Steuerfläche</string>
   <string name="settings_display">Anzeige</string>
   <string name="settings_controls">Reglerfarbe</string>
-  <string name="settings_surface_title">Einstellungen der Steuerfläche</string>
   <string name="settings_system">Einstellungen</string>
   <string name="keyboard_settings_title">Tastatureinstellungen</string>
   <string name="gamepad_settings_title">Gamepad-Einstellungen</string>
@@ -429,7 +428,6 @@
   <string name="capture_send_failed">Der Laptop konnte die Aufnahme nicht senden. Sie liegt weiterhin auf dem Laptop.</string>
   <string name="controls_annotate">Zeichnen</string>
   <string name="controls_power">Ein/Aus</string>
-  <string name="controls_settings_title">Steuerungseinstellungen</string>
   <string name="controls_icon_size">Symbolgröße</string>
   <string name="controls_icon_size_value">%1$d%%</string>
   <string name="controls_show_labels">Beschriftungen anzeigen</string>

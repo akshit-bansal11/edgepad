@@ -3,17 +3,17 @@ package me.akshitbansal.edgepad.screens
 import android.view.View
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
+import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.Profiles
 import me.akshitbansal.edgepad.surface.Shapes
 import me.akshitbansal.edgepad.surface.SurfaceWidget
 
 /**
- * The surface's own settings, behind its gear and, as its row under Screens, from the app's Settings page. Three
- * groups: Dials (corners, app profiles, dial feel, floating, hide dials), Trackpad (the trackpad and its shapes) and
- * Display (widgets, media layout, background and colours, hide media, blackout). The last row leads on to the app's
- * settings, unless this page was opened from there. The other screens keep theirs behind their own gear and a row of
- * Settings.
+ * The surface's own settings, behind its gear and, as its Trackpad row, from the app's Settings page. The trackpad
+ * comes first: pointer speed, shapes and what a hold does. The dials and the display, each a longer group, are pages of
+ * their own under it. The last row leads on to the app's settings, unless this page was opened from there. The other
+ * screens keep theirs behind their own gear and a row of Settings.
  */
 object SurfaceSettingsScreen {
     /** Where the rows lead. */
@@ -26,6 +26,8 @@ object SurfaceSettingsScreen {
         val appearance: () -> Unit,
         val profiles: () -> Unit,
         val widgets: () -> Unit,
+        val dials: () -> Unit,
+        val display: () -> Unit,
     )
 
     /**
@@ -55,9 +57,50 @@ object SurfaceSettingsScreen {
     ): View =
         // The nav bar draws no title: the large title under it is the screen's name, and says so to a screen reader.
         ui.page(ui.bar("", routes.back, backLabel = backLabel)) {
-            largeTitle(ui.string(R.string.settings_surface_title))
+            largeTitle(ui.string(R.string.gestures_title))
             val rows = routes.rows
-            section(ui.string(R.string.settings_dials))
+            // The trackpad itself first, as the most used; the dials and the display are pages of their own.
+            card {
+                val pointer = ui.string(R.string.multiplier_value, settings.pointerSpeed)
+                add(ui.link(ui.string(R.string.pointer_speed_row), pointer, rows.gestures, tile = Tiles.POINTER))
+                hairline()
+                add(
+                    ui.link(
+                        ui.string(R.string.shapes_title),
+                        shapesSummary(ui, settings),
+                        rows.shapes,
+                        tile = Tiles.SHAPES,
+                    ),
+                )
+                hairline()
+                add(
+                    ui.segmentedField(
+                        ui.string(R.string.hold_title),
+                        Tiles.HOLD,
+                        ui.segmented(
+                            listOf(ui.string(R.string.hold_drag), ui.string(R.string.hold_shape)),
+                            if (settings.shapeHold) 1 else 0,
+                        ) { settings.shapeHold = it == 1 },
+                    ),
+                )
+            }
+            card(Space.XL) {
+                add(ui.link(ui.string(R.string.settings_dials), null, rows.dials, tile = Tiles.DIALS))
+                hairline()
+                add(ui.link(ui.string(R.string.settings_display), null, rows.display, tile = Tiles.DISPLAY))
+            }
+            routes.system?.let { systemSettings(it) }
+        }
+
+    /** The dials: corners, app profiles, dial feel, hide dials and floating dials. */
+    fun dials(
+        ui: Ui,
+        settings: Settings,
+        routes: Routes,
+    ): View =
+        ui.page(ui.bar("", routes.back, backLabel = ui.string(R.string.gestures_title))) {
+            largeTitle(ui.string(R.string.settings_dials))
+            val rows = routes.rows
             card {
                 add(
                     ui.link(
@@ -91,34 +134,17 @@ object SurfaceSettingsScreen {
                 add(DialFeelScreen.floatingToggle(ui, settings, routes.laptopConnected, routes.onFloatingChanged))
             }
             footnote(ui.string(R.string.floating_caption))
+        }
 
-            section(ui.string(R.string.gestures_title))
-            card {
-                val pointer = ui.string(R.string.multiplier_value, settings.pointerSpeed)
-                add(ui.link(ui.string(R.string.pointer_speed_row), pointer, rows.gestures, tile = Tiles.POINTER))
-                hairline()
-                add(
-                    ui.link(
-                        ui.string(R.string.shapes_title),
-                        shapesSummary(ui, settings),
-                        rows.shapes,
-                        tile = Tiles.SHAPES,
-                    ),
-                )
-                hairline()
-                add(
-                    ui.segmentedField(
-                        ui.string(R.string.hold_title),
-                        Tiles.HOLD,
-                        ui.segmented(
-                            listOf(ui.string(R.string.hold_drag), ui.string(R.string.hold_shape)),
-                            if (settings.shapeHold) 1 else 0,
-                        ) { settings.shapeHold = it == 1 },
-                    ),
-                )
-            }
-
-            section(ui.string(R.string.settings_display))
+    /** The display: widgets, media layout, background and colours, hide media and blackout. */
+    fun display(
+        ui: Ui,
+        settings: Settings,
+        routes: Routes,
+    ): View =
+        ui.page(ui.bar("", routes.back, backLabel = ui.string(R.string.gestures_title))) {
+            largeTitle(ui.string(R.string.settings_display))
+            val rows = routes.rows
             card {
                 add(
                     ui.link(
@@ -153,7 +179,6 @@ object SurfaceSettingsScreen {
                     },
                 )
             }
-            routes.system?.let { systemSettings(it) }
         }
 
     /** Off, the number of apps with a profile of their own, or Automatic when only the kinds of app are followed. */

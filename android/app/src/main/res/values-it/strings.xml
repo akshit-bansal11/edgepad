@@ -294,7 +294,6 @@
   <string name="settings_surface">Area di controllo</string>
   <string name="settings_display">Schermo</string>
   <string name="settings_controls">Colore dei controlli</string>
-  <string name="settings_surface_title">Impostazioni dell’area di controllo</string>
   <string name="settings_system">Impostazioni</string>
   <string name="keyboard_settings_title">Impostazioni della tastiera</string>
   <string name="gamepad_settings_title">Impostazioni del gamepad</string>
@@ -438,7 +437,6 @@
   <string name="capture_send_failed">Il portatile non è riuscito a inviare la cattura. È ancora sul portatile.</string>
   <string name="controls_annotate">Annota</string>
   <string name="controls_power">Alimentazione</string>
-  <string name="controls_settings_title">Impostazioni dei controlli</string>
   <string name="controls_icon_size">Dimensione delle icone</string>
   <string name="controls_icon_size_value">%1$d%%</string>
   <string name="controls_show_labels">Mostra le etichette</string>

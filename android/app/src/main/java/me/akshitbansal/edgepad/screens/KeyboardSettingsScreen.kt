@@ -18,12 +18,13 @@ object KeyboardSettingsScreen {
         ui.page(ui.bar("", onBack, backLabel = ui.string(R.string.keyboard_title))) {
             val sizes = KeyboardSize.entries
             val modes = FnMode.entries
-            largeTitle(ui.string(R.string.keyboard_settings_title))
+            largeTitle(ui.string(R.string.keyboard_title))
             // First, where a user hunting for a plain F5 looks (UX-27).
             card {
                 add(
                     ui.segmentedField(
                         ui.string(R.string.keyboard_function_keys),
+                        Tiles.FN_KEYS,
                         ui.segmented(
                             listOf(ui.string(R.string.keyboard_with_fn), ui.string(R.string.keyboard_direct)),
                             modes.indexOf(settings.functionKeys),
@@ -48,6 +49,7 @@ object KeyboardSettingsScreen {
                         textRange.steps,
                         textRange.stepOf(settings.keyTextScale),
                         { step -> ui.string(R.string.multiplier_value, textRange.valueAt(step)) },
+                        Tiles.TEXT_SIZE,
                     ) { step -> settings.keyTextScale = textRange.valueAt(step) },
                 )
             }

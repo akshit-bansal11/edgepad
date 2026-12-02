@@ -282,7 +282,6 @@
   <string name="settings_surface">操控区</string>
   <string name="settings_display">显示</string>
   <string name="settings_controls">控件颜色</string>
-  <string name="settings_surface_title">操控区设置</string>
   <string name="settings_system">设置</string>
   <string name="keyboard_settings_title">键盘设置</string>
   <string name="gamepad_settings_title">手柄设置</string>
@@ -425,7 +424,6 @@
   <string name="capture_send_failed">电脑无法发送截取内容。它仍保存在电脑上。</string>
   <string name="controls_annotate">标注</string>
   <string name="controls_power">电源</string>
-  <string name="controls_settings_title">控制设置</string>
   <string name="controls_icon_size">图标大小</string>
   <string name="controls_icon_size_value">%1$d%%</string>
   <string name="controls_show_labels">显示标签</string>

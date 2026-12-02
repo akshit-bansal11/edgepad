@@ -300,7 +300,6 @@
   <string name="settings_surface">Пульт</string>
   <string name="settings_display">Отображение</string>
   <string name="settings_controls">Цвет элементов</string>
-  <string name="settings_surface_title">Настройки пульта</string>
   <string name="settings_system">Настройки</string>
   <string name="keyboard_settings_title">Настройки клавиатуры</string>
   <string name="gamepad_settings_title">Настройки геймпада</string>
@@ -443,7 +442,6 @@
   <string name="capture_send_failed">Ноутбуку не удалось отправить файл. Он остался на ноутбуке.</string>
   <string name="controls_annotate">Пометки</string>
   <string name="controls_power">Питание</string>
-  <string name="controls_settings_title">Настройки управления</string>
   <string name="controls_icon_size">Размер значков</string>
   <string name="controls_icon_size_value">%1$d%%</string>
   <string name="controls_show_labels">Показывать подписи</string>

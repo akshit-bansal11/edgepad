@@ -30,7 +30,7 @@ object MacroSettingsScreen {
         val layout = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
         fillLayout(ui, settings, layout)
         return ui.page(ui.bar("", onBack, backLabel = ui.string(R.string.macros_title))) {
-            largeTitle(ui.string(R.string.macros_settings))
+            largeTitle(ui.string(R.string.macros_title))
             // Only for a laptop that lists its apps: a macro from its own list, with nothing typed on either side.
             onAddFromLaptop?.let { open ->
                 section(ui.string(R.string.apps_title))
@@ -46,6 +46,7 @@ object MacroSettingsScreen {
                         Settings.MAX_MACROS_PER_PAGE - min,
                         settings.macrosPerPage - min,
                         { step -> (step + min).toString() },
+                        Tiles.PER_PAGE,
                     ) { step ->
                         settings.macrosPerPage = step + min
                         fillLayout(ui, settings, layout)
@@ -66,6 +67,7 @@ object MacroSettingsScreen {
                         zoomRange.steps,
                         zoomRange.stepOf(settings.macroIconZoom),
                         { step -> ui.string(R.string.percent_value, (zoomRange.valueAt(step) * PERCENT).roundToInt()) },
+                        Tiles.ICON_SIZE,
                     ) { step -> settings.macroIconZoom = zoomRange.valueAt(step) },
                 )
             }
