@@ -12,7 +12,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
-- **Phone: tiles per row on the Controls page.** A slider under Controls settings holds each row to 1, 2, 3 or 4 tiles (Auto lets the page choose, as before), so the grid no longer depends on the count alone (issue #104).
+- **Phone: rows on the Controls page.** A Rows slider beside Controls per page holds a page to 1 to 6 rows (Auto lets the page choose, as before): 9 tiles on 3 rows make a 3 by 3 grid, on 1 row they sit side by side. A row too crowded to tap takes another row (issue #104).
 
 ### Fixed
 

@@ -434,8 +434,8 @@
   <string name="controls_show_labels">Etiketleri göster</string>
   <string name="controls_per_page">Sayfa başına denetim</string>
   <string name="controls_per_page_value">%1$d</string>
-  <string name="controls_columns">Satır başına kutucuk</string>
-  <string name="controls_columns_auto">Otomatik</string>
+  <string name="controls_rows">Satırlar</string>
+  <string name="controls_rows_auto">Otomatik</string>
   <string name="controls_settings_open">Denetim ayarları</string>
   <string name="power_lock">Kilitle</string>
   <string name="power_sleep">Uyut</string>

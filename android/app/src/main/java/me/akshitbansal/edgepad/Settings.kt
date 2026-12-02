@@ -474,11 +474,11 @@ class Settings(
             prefs.edit().putInt(KEY_CONTROLS_PER_PAGE, value.coerceIn(ControlsPlan.PER_PAGE)).apply()
         }
 
-    /** How many tiles sit in a row of the Controls popup: 0 lets the popup choose, 1 to 4 holds it. */
-    var controlsColumns: Int
-        get() = prefs.getInt(KEY_CONTROLS_COLUMNS, 0).coerceIn(ControlsPlan.COLUMNS)
+    /** How many rows a page of the Controls popup has: 0 lets the popup choose, 1 to 6 holds it. */
+    var controlsRows: Int
+        get() = prefs.getInt(KEY_CONTROLS_ROWS, 0).coerceIn(ControlsPlan.ROWS)
         set(value) {
-            prefs.edit().putInt(KEY_CONTROLS_COLUMNS, value.coerceIn(ControlsPlan.COLUMNS)).apply()
+            prefs.edit().putInt(KEY_CONTROLS_ROWS, value.coerceIn(ControlsPlan.ROWS)).apply()
         }
 
     /** How many macros one page of the macro screen shows; the rest of the laptop's continue on the next page. */
@@ -795,7 +795,7 @@ class Settings(
         private const val LEGACY_SMALL_PERCENT = 40
         private const val LEGACY_LARGE_PERCENT = 65
         private const val KEY_CONTROLS_PER_PAGE = "controlsPerPage"
-        private const val KEY_CONTROLS_COLUMNS = "controlsColumns"
+        private const val KEY_CONTROLS_ROWS = "controlsRows"
         private const val KEY_MACRO_ROWS = "macroRows"
         private const val KEY_MACRO_ICON_ZOOM = "macroIconZoom"
         private const val KEY_DIAL_LENGTH = "dialLength"

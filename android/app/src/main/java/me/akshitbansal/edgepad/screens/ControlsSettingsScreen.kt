@@ -45,17 +45,17 @@ object ControlsSettingsScreen {
                 hairline()
                 add(
                     ui.slider(
-                        ui.string(R.string.controls_columns),
-                        ControlsPlan.COLUMNS.last,
-                        settings.controlsColumns,
+                        ui.string(R.string.controls_rows),
+                        ControlsPlan.ROWS.last,
+                        settings.controlsRows,
                         { at ->
                             if (at == 0) {
-                                ui.string(R.string.controls_columns_auto)
+                                ui.string(R.string.controls_rows_auto)
                             } else {
                                 ui.string(R.string.controls_per_page_value, at)
                             }
                         },
-                    ) { at -> settings.controlsColumns = at },
+                    ) { at -> settings.controlsRows = at },
                 )
             }
         }

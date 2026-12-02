@@ -447,8 +447,8 @@
   <string name="controls_show_labels">Mostra le etichette</string>
   <string name="controls_per_page">Controlli per pagina</string>
   <string name="controls_per_page_value">%1$d</string>
-  <string name="controls_columns">Riquadri per riga</string>
-  <string name="controls_columns_auto">Auto</string>
+  <string name="controls_rows">Righe</string>
+  <string name="controls_rows_auto">Auto</string>
   <string name="controls_settings_open">Impostazioni dei controlli</string>
   <string name="power_lock">Blocca</string>
   <string name="power_sleep">Sospendi</string>

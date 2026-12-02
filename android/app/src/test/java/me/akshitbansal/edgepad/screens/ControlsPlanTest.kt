@@ -88,20 +88,35 @@ class ControlsPlanTest {
     }
 
     @Test
-    fun aChosenRowHoldsThatManyTilesAcrossAndNeverScrolls() {
-        for (screen in screens) {
-            val across = ControlsPlan.width(screen.first) - 2 * padSide
-            val room = ControlsPlan.maxHeight(screen.second) - header - padBottom - dots
-            for (perRow in 1..4) {
-                val plan = ControlsPlan.fit(9, across, room, gap, perRow)
-                assertEquals(perRow, plan.columns)
-                assertTrue(plan.rows * plan.tileHeight + (plan.rows - 1) * gap <= room)
-            }
-        }
+    fun nineTilesOnThreeRowsMakeThreeByThree() {
+        val plan = ControlsPlan.fit(9, 360, 600, gap, 3, 56)
+        assertEquals(3, plan.columns)
+        assertEquals(3, plan.rows)
     }
 
     @Test
-    fun aRowWiderThanTheTilesIsHeldToTheTiles() {
-        assertEquals(2, ControlsPlan.fit(2, 600, 600, gap, 4).columns)
+    fun oneRowKeepsEveryTileAcrossWhileTheyStayWideEnough() {
+        val plan = ControlsPlan.fit(4, 360, 600, gap, 1, 56)
+        assertEquals(4, plan.columns)
+        assertEquals(1, plan.rows)
+    }
+
+    @Test
+    fun aRowTooCrowdedForTappingTakesAnotherRow() {
+        val plan = ControlsPlan.fit(12, 360, 600, gap, 1, 56)
+        assertTrue(plan.rows > 1)
+        assertTrue(plan.tileWidth >= 56)
+    }
+
+    @Test
+    fun heldRowsNeverScroll() {
+        for (screen in screens) {
+            val across = ControlsPlan.width(screen.first) - 2 * padSide
+            val room = ControlsPlan.maxHeight(screen.second) - header - padBottom - dots
+            for (rows in 1..ControlsPlan.ROWS.last) {
+                val plan = ControlsPlan.fit(9, across, room, gap, rows, 56)
+                assertTrue(plan.rows * plan.tileHeight + (plan.rows - 1) * gap <= room)
+            }
+        }
     }
 }
