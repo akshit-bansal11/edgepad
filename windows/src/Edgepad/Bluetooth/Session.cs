@@ -417,7 +417,7 @@ internal sealed class Session(
         var powerControl = new PowerControl(power, WindowsPower.Report);
         dispatcher.Power = powerControl;
 
-        List<string> features = [Feature.Annotate, Feature.Capture, Feature.Apps, Feature.Foreground, Feature.AppKind, Feature.OpenApps, PowerControl.Features(power.Caps)];
+        List<string> features = [Feature.Annotate, Feature.Capture, Feature.Apps, Feature.Foreground, Feature.AppKind, Feature.OpenApps, PowerControl.Features(power.Caps), Feature.NavKeys, Feature.Seek];
         if (open is not null)
         {
             features.Add(Feature.Running);

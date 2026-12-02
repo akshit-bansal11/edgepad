@@ -56,6 +56,8 @@ internal sealed class InputInjector : IDisposable
         Send([InputBuilder.Mouse(down ? downFlag : upFlag)]);
     }
 
+    public void SideClick(bool back) => Send(InputBuilder.SideClick(back));
+
     public void Scroll(int dx, int dy) => Send(InputBuilder.Scroll(dx, dy));
 
     public void Zoom(int delta) => Send(InputBuilder.Zoom(delta));

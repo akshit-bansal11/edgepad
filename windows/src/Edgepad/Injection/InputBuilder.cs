@@ -83,6 +83,10 @@ internal static class InputBuilder
     public static NativeInput[] Zoom(int delta) =>
         [Key(Keys.ControlKey, up: false), Mouse(MouseWheel, data: delta), Key(Keys.ControlKey, up: true)];
 
+    /// <summary>A click of the mouse's side button: XBUTTON1 is Back, XBUTTON2 is Forward, which browsers and Explorer read as navigation.</summary>
+    public static NativeInput[] SideClick(bool back) =>
+        [Mouse(MouseXDown, data: back ? 1 : 2), Mouse(MouseXUp, data: back ? 1 : 2)];
+
     /// <summary>Down and up flags for a protocol button id: 0 left, 1 right, 2 middle.</summary>
     public static (uint Down, uint Up) ButtonFlags(byte id) => id switch
     {

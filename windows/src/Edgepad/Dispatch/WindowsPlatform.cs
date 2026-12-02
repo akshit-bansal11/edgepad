@@ -66,6 +66,10 @@ internal sealed class WindowsPlatform(
             case ActionId.PreviousTrack:
                 input.Chord(Keys.MediaPreviousTrack);
                 return true;
+            case ActionId.NavBack:
+            case ActionId.NavForward:
+                input.SideClick(id == ActionId.NavBack);
+                return true;
             case ActionId.MicMuteToggle:
                 return microphone.ToggleMute();
             case ActionId.Lock:
