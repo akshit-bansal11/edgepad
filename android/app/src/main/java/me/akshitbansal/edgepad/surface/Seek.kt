@@ -21,11 +21,15 @@ object Seek {
 
     fun frame(seconds: Int): Frame = TextKind.MEDIA_SEEK.frame(text(seconds))
 
-    /** Whether the skip buttons jump by seconds: the user turned it on and the laptop sent Feature.SEEK. */
+    /**
+     * Whether the skip buttons jump by seconds: the user turned it on, the laptop sent Feature.SEEK, and what plays
+     * has a [timeline] (TEXT 2) to move in. VLC 3 sends none, so its skip buttons stay previous and next.
+     */
     fun active(
         enabled: Boolean,
         laptopSeeks: Boolean,
-    ): Boolean = enabled && laptopSeeks
+        timeline: Boolean,
+    ): Boolean = enabled && laptopSeeks && timeline
 
     /** What a skip button sends: a seek by seconds when [active], else its own previous or next track action. */
     fun route(

@@ -1792,8 +1792,9 @@ class ControlSurface(
         trailLength = minOf(trailLength + 1, TRAIL)
     }
 
-    /** Whether the skip buttons jump by seconds: switched on in Media layout and the laptop can seek. */
-    private fun seeking(): Boolean = Seek.active(settings.seekBySeconds, Feature.SEEK in state.features)
+    /** Whether the skip buttons jump by seconds: on in Media layout, the laptop seeks, and the track has a timeline. */
+    private fun seeking(): Boolean =
+        Seek.active(settings.seekBySeconds, Feature.SEEK in state.features, state.duration > 0)
 
     /** Skip buttons seek by seconds when [seeking]; otherwise they are the previous and next track. */
     private fun transportFrame(action: ActionId): Frame =
