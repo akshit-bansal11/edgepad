@@ -96,6 +96,7 @@ final class NetworkServer {
     /// first. `report` is told, once listening is settled, what the menu's hint should say.
     func start(port: Int, report: @escaping (NetworkHint) -> Void) {
         stop()
+        sweep()
         listen(on: NWEndpoint.Port(rawValue: UInt16(clamping: port)), preferred: port, report: report)
     }
 
@@ -218,6 +219,23 @@ final class NetworkServer {
         }
     }
 
+    /// Removes pairings with no device id that have not connected for 30 days, and their trust entries. Runs when
+    /// listening starts and, at most once a day, as connections come in.
+    private func sweep() {
+        for id in paired.sweepIfDue(lastConnected: { [trust] in trust.lastConnected($0) }) {
+            _ = trust.forgetOne(PairedLinks.addressOf(id))
+        }
+    }
+
+    /// TEXT 43 on the live link of `address`: kept beside its pairing, and an older pairing of the same phone goes, out
+    /// of the trust file too, so the Security panel does not list it twice.
+    private func keepDeviceId(_ deviceId: String, address: String) {
+        guard let id = PairedLinks.idOf(address) else { return }
+        for older in paired.setDeviceId(id, deviceId) {
+            _ = trust.forgetOne(PairedLinks.addressOf(older))
+        }
+    }
+
     private func accept(_ connection: NWConnection) {
         // A connection the listener handed over just before it was stopped.
         guard listener != nil else {
@@ -238,6 +256,8 @@ final class NetworkServer {
             refuse(connection, from: address, because: "it is not on this Mac's networks")
             return
         }
+        // At most once a day, a clock check otherwise.
+        sweep()
         guard unproved.count + awaiting.count < Self.maxUnproved else {
             refuse(connection, from: address, because: "\(Self.maxUnproved) others are still proving themselves")
             return
@@ -381,6 +401,8 @@ final class NetworkServer {
             }
         }
         link.onClosed = { [weak session] in session?.end() }
+        // TEXT 43: only here is the pairing this link proved known.
+        session.onDeviceId = { [weak self] deviceId in self?.keepDeviceId(deviceId, address: address) }
         session.receive(first)
     }
 

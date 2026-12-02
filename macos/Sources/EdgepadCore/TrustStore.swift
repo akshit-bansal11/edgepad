@@ -254,6 +254,11 @@ public final class TrustStore {
         }
     }
 
+    /// When `address` last connected, from the last-connected file; nil when not known or there is none.
+    public func lastConnected(_ address: String) -> Date? {
+        connections?.date(for: address)
+    }
+
     /// Forgets one phone and keeps the others, for a Forget chosen from the list. True when `address` is no longer
     /// trusted: removed, or never there. False when the file could not be read or rewritten; the phone is then still
     /// trusted on disk, and refused for this run until a later forget of it succeeds. Like `forget()` it moves the

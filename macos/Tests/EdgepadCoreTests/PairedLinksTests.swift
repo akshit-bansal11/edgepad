@@ -1,0 +1,125 @@
+import XCTest
+
+@testable import EdgepadCore
+
+/// A Keychain in memory, which can be told to refuse saving.
+private final class PairingSecrets: SecretStore {
+    var items: [String: String] = [:]
+    var refuses = false
+
+    func get(_ name: String) -> String? { items[name] }
+
+    func set(_ name: String, _ value: String) -> Bool {
+        guard !refuses else { return false }
+        items[name] = value
+        return true
+    }
+
+    func delete(_ name: String) { items[name] = nil }
+}
+
+final class PairedLinksTests: XCTestCase {
+    private let directory = URL(fileURLWithPath: NSTemporaryDirectory())
+        .appendingPathComponent("edgepad-pairings-" + UUID().uuidString)
+    private let phone = String(repeating: "ab", count: 16)
+    private let other = String(repeating: "cd", count: 16)
+    private let key = [UInt8](repeating: 7, count: 32)
+    private let device = "0123456789abcdef0123456789abcdef"
+
+    private var legacyPath: String { directory.appendingPathComponent("paired-links.txt").path }
+    private var filePath: String { directory.appendingPathComponent(PairedLinks.fileName).path }
+
+    override func tearDown() {
+        try? FileManager.default.removeItem(at: directory)
+        super.tearDown()
+    }
+
+    private func writeLegacy(_ lines: [String]) throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try lines.map { $0 + "\n" }.joined().write(toFile: legacyPath, atomically: true, encoding: .utf8)
+    }
+
+    private func legacyLine(_ id: String, _ key: [UInt8], _ name: String) -> String {
+        "\(id)\t\(Data(key).base64EncodedString())\t\(name)"
+    }
+
+    func testThe529PairingsMoveIntoTheKeychainWithNothingLost() throws {
+        try writeLegacy([legacyLine(phone, key, "Pixel")])
+        let secrets = PairingSecrets()
+
+        let found = PairedLinks(path: legacyPath, store: secrets).find(phone)
+
+        XCTAssertEqual(found?.key, key)
+        XCTAssertEqual(found?.name, "Pixel")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: legacyPath))
+        let text = try String(contentsOfFile: filePath, encoding: .utf8)
+        XCTAssertTrue(text.contains("\tkeychain\t"))
+        XCTAssertFalse(text.contains(Data(key).base64EncodedString()))
+        XCTAssertEqual(PairedLinks(path: legacyPath, store: secrets).find(phone)?.key, key)
+    }
+
+    func testWhenTheKeychainRefusesThe529FileKeepsWorkingAndIsKept() throws {
+        try writeLegacy([legacyLine(phone, key, "Pixel")])
+        let secrets = PairingSecrets()
+        secrets.refuses = true
+
+        XCTAssertEqual(PairedLinks(path: legacyPath, store: secrets).find(phone)?.key, key)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: legacyPath))
+    }
+
+    func testAKeyGoneFromTheKeychainIsReportedOnceAndThePhonePairsAgain() {
+        let secrets = PairingSecrets()
+        let links = PairedLinks(path: legacyPath, store: secrets)
+        XCTAssertTrue(links.add(phone, key: key, name: "Pixel", since: links.generation))
+        secrets.items = [:]
+        let later = PairedLinks(path: legacyPath, store: secrets)
+        var told: [String] = []
+        later.keyUnreadable = { told.append($0) }
+
+        XCTAssertNil(later.find(phone))
+        XCTAssertNil(later.find(phone))
+        XCTAssertEqual(told, ["Pixel"])
+        XCTAssertTrue(later.add(phone, key: key, name: "Pixel", since: later.generation))
+        XCTAssertEqual(PairedLinks(path: legacyPath, store: secrets).find(phone)?.key, key)
+    }
+
+    func testADeviceIdIsKeptAndTheSamePhonesOlderPairingGoes() {
+        let links = PairedLinks(path: legacyPath)
+        XCTAssertTrue(links.add(phone, key: key, name: "Pixel", since: links.generation))
+        XCTAssertTrue(links.add(other, key: key, name: "Pixel (new)", since: links.generation))
+        let generation = links.generation
+
+        XCTAssertEqual(links.setDeviceId(phone, device), [])
+        XCTAssertEqual(links.setDeviceId(other, device), [phone])
+        XCTAssertEqual(links.setDeviceId(other, "NOT-A-DEVICE-ID"), [])
+
+        XCTAssertEqual(PairedLinks(path: legacyPath).list().map(\.id), [other])
+        XCTAssertEqual(links.generation, generation)
+    }
+
+    func testAPairingWithNoDeviceIdUnusedFor30DaysGoes() {
+        var clock = Date(timeIntervalSince1970: 1_800_000_000)
+        let links = PairedLinks(path: legacyPath, now: { clock })
+        XCTAssertTrue(links.add(phone, key: key, name: "Old", since: links.generation))
+        XCTAssertTrue(links.add(other, key: key, name: "Has id", since: links.generation))
+        _ = links.setDeviceId(other, device)
+
+        clock += 29 * 24 * 3600
+        XCTAssertEqual(links.sweepIfDue(lastConnected: { _ in nil }), [])
+        clock += 2 * 24 * 3600
+        XCTAssertEqual(links.sweepIfDue(lastConnected: { _ in nil }), [phone])
+        XCTAssertEqual(PairedLinks(path: legacyPath).list().map(\.id), [other])
+    }
+
+    func testForgetTakesThe529FileAndTheKeychainItemToo() throws {
+        try writeLegacy([legacyLine(phone, key, "Pixel")])
+        let secrets = PairingSecrets()
+        let links = PairedLinks(path: legacyPath, store: secrets)
+        XCTAssertNotNil(links.find(phone))
+
+        XCTAssertTrue(links.forget())
+
+        XCTAssertTrue(secrets.items.isEmpty)
+        XCTAssertTrue(PairedLinks(path: legacyPath, store: secrets).list().isEmpty)
+    }
+}

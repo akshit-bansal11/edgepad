@@ -271,6 +271,75 @@ public sealed class PairedLinksTests : IDisposable
         Assert.Equal([(Other, "New phone"), (Third, "Seen lately")], NewLinks().List());
     }
 
+    /// <summary>Flips every bit: not secret, but a key it protected is not the key, and it can be told to fail.</summary>
+    private sealed class FlipProtector(bool protects = true, bool opens = true) : IKeyProtector
+    {
+        public string Scheme => "flip";
+
+        public byte[]? Protect(byte[] key) => protects ? [.. key.Select(b => (byte)~b)] : null;
+
+        public byte[]? Unprotect(byte[] stored) => opens ? [.. stored.Select(b => (byte)~b)] : null;
+    }
+
+    private PairedLinks Protected(bool protects = true, bool opens = true) =>
+        new(LegacyPath, protector: new FlipProtector(protects, opens));
+
+    [Fact]
+    public void The529KeysAreProtectedWhenTheyMoveAndStillOpen()
+    {
+        WriteLegacy(LegacyLine(Phone, Key, "Pixel"));
+
+        Assert.True(Protected().TryGet(Phone, out var key, out _));
+
+        Assert.Equal(Key, key);
+        Assert.False(File.Exists(LegacyPath));
+        var text = File.ReadAllText(FilePath);
+        Assert.Contains("\tflip\t", text, StringComparison.Ordinal);
+        Assert.DoesNotContain(Convert.ToBase64String(Key), text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ANewPairingIsStoredProtected()
+    {
+        Assert.True(Protected().Add(Phone, Key, "Pixel"));
+
+        Assert.DoesNotContain(Convert.ToBase64String(Key), File.ReadAllText(FilePath), StringComparison.Ordinal);
+        Assert.True(Protected().TryGet(Phone, out var key, out _));
+        Assert.Equal(Key, key);
+    }
+
+    [Fact]
+    public void WhenKeysCannotBeProtectedThe529FileKeepsWorkingAndIsKept()
+    {
+        WriteLegacy(LegacyLine(Phone, Key, "Pixel"));
+
+        Assert.True(Protected(protects: false).TryGet(Phone, out var key, out _));
+
+        Assert.Equal(Key, key);
+        Assert.True(File.Exists(LegacyPath));
+        Assert.True(Protected().TryGet(Phone, out _, out _));
+        Assert.False(File.Exists(LegacyPath));
+    }
+
+    [Fact]
+    public void AKeyThatCannotBeOpenedIsReportedOnceAndThePhonePairsAgain()
+    {
+        Protected().Add(Phone, Key, "Pixel");
+        var told = new List<string>();
+        var links = Protected(opens: false);
+        links.KeyUnreadable = told.Add;
+
+        Assert.False(links.TryGet(Phone, out _, out _));
+        Assert.False(links.TryGet(Phone, out _, out _));
+        Assert.Equal(["Pixel"], told);
+        Assert.Equal([(Phone, "Pixel")], links.List());
+
+        // Pairing again replaces it, and a build that can open it reads the new key.
+        Assert.True(links.Add(Phone, NewerKey, "Pixel"));
+        Assert.True(Protected().TryGet(Phone, out var key, out _));
+        Assert.Equal(NewerKey, key);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("0123456789ABCDEF0123456789ABCDEF")]

@@ -26,7 +26,7 @@ internal sealed class PairedLinks
 
     private const string LinkPrefix = "link:";
 
-    // How the key is stored. Plain is base64 of the key itself.
+    // How the key is stored: plain is the key itself; otherwise the IKeyProtector.Scheme that sealed it (dpapi).
     private const string Plain = "plain";
 
     private static readonly char[] LineBreaks = ['\r', '\n'];
@@ -39,6 +39,12 @@ internal sealed class PairedLinks
     private readonly string legacyPath;
 
     private readonly Func<DateTimeOffset> now;
+
+    private readonly IKeyProtector? protector;
+
+    // Phones already reported through KeyUnreadable, and whether a key that could not be protected was logged.
+    private readonly HashSet<string> unreadableTold = new(StringComparer.OrdinalIgnoreCase);
+    private bool protectFailedLogged;
 
     // Set when Forget could not delete or empty the file: every phone is refused until it can, as TrustStore does.
     private bool forgetFailed;
@@ -66,12 +72,21 @@ internal sealed class PairedLinks
     /// Where 5.2.9 kept the pairings (<c>paired-links.txt</c>); <see cref="FileName"/> is kept in the same folder.
     /// </param>
     /// <param name="now">The clock pairings are stamped with; the system's by default.</param>
-    public PairedLinks(string legacyPath, Func<DateTimeOffset>? now = null)
+    /// <param name="protector">How keys are kept at rest; null keeps them as they are (Linux: a private file is all).</param>
+    public PairedLinks(string legacyPath, Func<DateTimeOffset>? now = null, IKeyProtector? protector = null)
     {
         this.legacyPath = legacyPath;
         path = Path.Combine(Path.GetDirectoryName(legacyPath) ?? ".", FileName);
         this.now = now ?? (() => DateTimeOffset.UtcNow);
+        this.protector = protector;
     }
+
+    /// <summary>
+    /// Told the name of a paired phone whose key cannot be opened on this account any more (DPAPI keys reset, the file
+    /// copied from elsewhere), once per phone per run, when it tries to resume. That phone has to pair again; the tray
+    /// says so. Called under this class's lock: it must not call back in.
+    /// </summary>
+    public Action<string>? KeyUnreadable { get; set; }
 
     /// <summary>Moved on by every <see cref="Forget"/>; read by a pairing as it starts, for <see cref="Add"/>.</summary>
     public int Generation
@@ -85,7 +100,8 @@ internal sealed class PairedLinks
         }
     }
 
-    public static PairedLinks ForCurrentUser() => new(UserFolder.PathFor("paired-links.txt"));
+    public static PairedLinks ForCurrentUser(IKeyProtector? protector = null) =>
+        new(UserFolder.PathFor("paired-links.txt"), protector: protector);
 
     /// <summary>
     /// The pairing id inside a trust-file address (<c>link:&lt;hex&gt;</c>, as LinkResponder.AddressOf writes it), or
@@ -115,6 +131,14 @@ internal sealed class PairedLinks
 
             if (Open(found) is not { } opened)
             {
+                // Kept on disk, never guessed at or crashed on: the phone is told it is not paired, pairs again, and
+                // that pairing replaces this line.
+                if (unreadableTold.Add(found.Id))
+                {
+                    Log.Write($"The pairing key of {found.Name} cannot be opened on this account, so it has to pair again");
+                    KeyUnreadable?.Invoke(found.Name);
+                }
+
                 return false;
             }
 
@@ -377,8 +401,34 @@ internal sealed class PairedLinks
     private static Link? Find(List<Link> links, string idHex) =>
         links.Find(link => string.Equals(link.Id, idHex, StringComparison.OrdinalIgnoreCase));
 
-    // The key itself, or null when it is stored in a way this build cannot open.
-    private static byte[]? Open(Link link) => link.Scheme == Plain ? [.. link.Data] : null;
+    // The key itself, or null when it is stored in a way this build cannot open, or the protector cannot open it.
+    private byte[]? Open(Link link) =>
+        link.Scheme == Plain ? [.. link.Data]
+        : protector is not null && link.Scheme == protector.Scheme ? protector.Unprotect(link.Data)
+        : null;
+
+    // A plain key protected, when there is a protector; unchanged when there is none, or it is already protected.
+    // A key the protector refuses stays plain, as it was before this build, and that is logged once.
+    private Link Seal(Link link)
+    {
+        if (protector is null || link.Scheme != Plain)
+        {
+            return link;
+        }
+
+        if (protector.Protect(link.Data) is { } data)
+        {
+            return link with { Scheme = protector.Scheme, Data = data };
+        }
+
+        if (!protectFailedLogged)
+        {
+            protectFailedLogged = true;
+            Log.Write($"A pairing key could not be protected with {protector.Scheme}, so the keys stay unprotected for now");
+        }
+
+        return link;
+    }
 
     /// <summary>Deletes <paramref name="file"/> or, failing that, empties it; false, logged, when neither worked.</summary>
     private static bool Clear(string file)
@@ -420,7 +470,8 @@ internal sealed class PairedLinks
             return;
         }
 
-        PrivateStorage.Replace(path, temp => File.WriteAllLines(temp, links.Select(Format)));
+        var sealedLinks = links.ConvertAll(Seal);
+        PrivateStorage.Replace(path, temp => File.WriteAllLines(temp, sealedLinks.Select(Format)));
     }
 
     private static string Format(Link link) =>
@@ -459,7 +510,14 @@ internal sealed class PairedLinks
         }
 
         var stamp = now().ToUnixTimeSeconds();
-        var moved = old.ConvertAll(link => new Link(link.Id, Plain, [.. link.Data], "", stamp, link.Name));
+        var moved = old.ConvertAll(link => Seal(new Link(link.Id, Plain, [.. link.Data], "", stamp, link.Name)));
+        if (protector is not null && moved.Exists(link => link.Scheme == Plain))
+        {
+            // Seal logged it; the keys stay in the old file, as they are, until a start where they can be protected.
+            legacy = true;
+            return;
+        }
+
         try
         {
             PrivateStorage.Replace(path, temp => File.WriteAllLines(temp, moved.Select(Format)));
@@ -483,7 +541,7 @@ internal sealed class PairedLinks
     }
 
     // Every old pairing, read back from the new file, opens to the same key under the same name.
-    private static bool SameKeys(List<Link> old, List<Link> back) =>
+    private bool SameKeys(List<Link> old, List<Link> back) =>
         old.Count == back.Count
         && old.TrueForAll(before => Find(back, before.Id) is { } after
             && after.Name == before.Name
