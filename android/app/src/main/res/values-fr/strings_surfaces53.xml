@@ -9,4 +9,6 @@
   <string name="power_confirm">Cela s\'appliquera à %1$s. Continuer ?</string>
   <string name="presenter_volume_keys">Les touches de volume changent de diapositive</string>
   <string name="stats_unavailable">Indisponible sur cet ordinateur</string>
+  <string name="action_nav_back">Précédent</string>
+  <string name="action_nav_forward">Suivant</string>
 </resources>

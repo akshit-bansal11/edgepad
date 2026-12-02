@@ -9,4 +9,6 @@
   <string name="power_confirm">Bu, %1$s cihazını etkiler. Devam edilsin mi?</string>
   <string name="presenter_volume_keys">Ses tuşları slaytları değiştirir</string>
   <string name="stats_unavailable">Bu dizüstünde kullanılamıyor</string>
+  <string name="action_nav_back">Geri</string>
+  <string name="action_nav_forward">İleri</string>
 </resources>

@@ -83,7 +83,12 @@ enum class GestureAction(
     SEARCH(R.string.action_search),
     NOTIFICATIONS(R.string.action_notifications),
     LOCK(R.string.action_lock),
+    NAV_BACK(R.string.action_nav_back),
+    NAV_FORWARD(R.string.action_nav_forward),
     ;
+
+    /** True for the actions only a laptop that sent Feature.NAV_KEYS can run. */
+    val needsNavKeys: Boolean get() = this == NAV_BACK || this == NAV_FORWARD
 
     /** The laptop action for a one-shot, or null for the few that are not one. */
     val actionId: ActionId?
@@ -102,6 +107,8 @@ enum class GestureAction(
                 SEARCH -> ActionId.SEARCH
                 NOTIFICATIONS -> ActionId.NOTIFICATIONS
                 LOCK -> ActionId.LOCK
+                NAV_BACK -> ActionId.NAV_BACK
+                NAV_FORWARD -> ActionId.NAV_FORWARD
                 else -> null
             }
 }

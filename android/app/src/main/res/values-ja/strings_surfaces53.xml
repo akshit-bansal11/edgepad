@@ -9,4 +9,6 @@
   <string name="power_confirm">%1$s に反映されます。続けますか?</string>
   <string name="presenter_volume_keys">音量キーでスライドを送る</string>
   <string name="stats_unavailable">このノートパソコンでは利用できません</string>
+  <string name="action_nav_back">戻る</string>
+  <string name="action_nav_forward">進む</string>
 </resources>

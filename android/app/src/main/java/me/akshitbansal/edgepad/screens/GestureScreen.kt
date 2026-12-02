@@ -30,6 +30,7 @@ object GestureScreen {
     fun build(
         ui: Ui,
         settings: Settings,
+        navKeys: Boolean = false,
         onBack: () -> Unit,
     ): View {
         val groups = Gesture.entries.groupBy { it.fingers }
@@ -39,7 +40,7 @@ object GestureScreen {
                     ui.context,
                 ).apply { orientation = LinearLayout.VERTICAL }
             }
-        val actions = GestureAction.entries
+        val actions = GestureAction.entries.filter { navKeys || !it.needsNavKeys }
         var open: Gesture? = null
 
         fun render() {

@@ -9,4 +9,6 @@
   <string name="power_confirm">Dit geldt voor %1$s. Doorgaan?</string>
   <string name="presenter_volume_keys">Volumetoetsen wisselen dia's</string>
   <string name="stats_unavailable">Niet beschikbaar op deze laptop</string>
+  <string name="action_nav_back">Terug</string>
+  <string name="action_nav_forward">Vooruit</string>
 </resources>

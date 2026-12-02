@@ -9,4 +9,6 @@
   <string name="power_confirm">سيتم تنفيذ ذلك على %1$s. هل تتابع؟</string>
   <string name="presenter_volume_keys">مفاتيح الصوت تقلب الشرائح</string>
   <string name="stats_unavailable">غير متاح على هذا الكمبيوتر</string>
+  <string name="action_nav_back">رجوع</string>
+  <string name="action_nav_forward">تقدم</string>
 </resources>

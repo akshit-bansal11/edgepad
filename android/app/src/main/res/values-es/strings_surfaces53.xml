@@ -9,4 +9,6 @@
   <string name="power_confirm">Esto afectará a %1$s. ¿Continuar?</string>
   <string name="presenter_volume_keys">Las teclas de volumen pasan diapositivas</string>
   <string name="stats_unavailable">No disponible en este portátil</string>
+  <string name="action_nav_back">Atrás</string>
+  <string name="action_nav_forward">Adelante</string>
 </resources>

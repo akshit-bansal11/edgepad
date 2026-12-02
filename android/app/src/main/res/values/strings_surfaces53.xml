@@ -9,4 +9,6 @@
   <string name="power_confirm">This affects %1$s. Continue?</string>
   <string name="presenter_volume_keys">Volume keys turn slides</string>
   <string name="stats_unavailable">Not available on this laptop</string>
+  <string name="action_nav_back">Back</string>
+  <string name="action_nav_forward">Forward</string>
 </resources>

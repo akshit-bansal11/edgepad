@@ -9,4 +9,6 @@
   <string name="power_confirm">%1$s에 적용됩니다. 계속할까요?</string>
   <string name="presenter_volume_keys">볼륨 키로 슬라이드 넘기기</string>
   <string name="stats_unavailable">이 노트북에서는 사용할 수 없음</string>
+  <string name="action_nav_back">뒤로</string>
+  <string name="action_nav_forward">앞으로</string>
 </resources>

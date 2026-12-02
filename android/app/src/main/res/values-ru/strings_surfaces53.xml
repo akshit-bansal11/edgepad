@@ -9,4 +9,6 @@
   <string name="power_confirm">Это затронет %1$s. Продолжить?</string>
   <string name="presenter_volume_keys">Клавиши громкости листают слайды</string>
   <string name="stats_unavailable">Недоступно на этом ноутбуке</string>
+  <string name="action_nav_back">Назад</string>
+  <string name="action_nav_forward">Вперёд</string>
 </resources>

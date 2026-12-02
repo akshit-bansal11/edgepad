@@ -9,4 +9,6 @@
   <string name="power_confirm">这会影响 %1$s。要继续吗?</string>
   <string name="presenter_volume_keys">音量键翻页幻灯片</string>
   <string name="stats_unavailable">此笔记本电脑不可用</string>
+  <string name="action_nav_back">后退</string>
+  <string name="action_nav_forward">前进</string>
 </resources>

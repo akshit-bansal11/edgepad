@@ -9,4 +9,6 @@
   <string name="power_confirm">%1$s wird beeinflusst. Fortfahren?</string>
   <string name="presenter_volume_keys">Lautstärketasten blättern Folien</string>
   <string name="stats_unavailable">Auf diesem Laptop nicht verfügbar</string>
+  <string name="action_nav_back">Zurück</string>
+  <string name="action_nav_forward">Vorwärts</string>
 </resources>

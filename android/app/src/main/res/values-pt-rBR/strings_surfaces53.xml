@@ -9,4 +9,6 @@
   <string name="power_confirm">Isso afetará %1$s. Continuar?</string>
   <string name="presenter_volume_keys">Teclas de volume passam os slides</string>
   <string name="stats_unavailable">Indisponível neste notebook</string>
+  <string name="action_nav_back">Voltar</string>
+  <string name="action_nav_forward">Avançar</string>
 </resources>

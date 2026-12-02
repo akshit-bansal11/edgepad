@@ -9,4 +9,6 @@
   <string name="power_confirm">यह %1$s पर लागू होगा। जारी रखें?</string>
   <string name="presenter_volume_keys">वॉल्यूम कुंजियाँ स्लाइड बदलती हैं</string>
   <string name="stats_unavailable">इस लैपटॉप पर उपलब्ध नहीं</string>
+  <string name="action_nav_back">पीछे</string>
+  <string name="action_nav_forward">आगे</string>
 </resources>

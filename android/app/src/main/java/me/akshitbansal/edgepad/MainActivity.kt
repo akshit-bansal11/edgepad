@@ -1540,7 +1540,7 @@ class MainActivity :
                 }
 
                 Screen.GESTURES -> {
-                    GestureScreen.build(ui, settings) { navigateBack() }
+                    GestureScreen.build(ui, settings, Feature.NAV_KEYS in state.features) { navigateBack() }
                 }
 
                 Screen.SHAPES -> {

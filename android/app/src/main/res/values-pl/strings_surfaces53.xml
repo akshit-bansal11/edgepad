@@ -9,4 +9,6 @@
   <string name="power_confirm">Dotyczy to: %1$s. Kontynuować?</string>
   <string name="presenter_volume_keys">Klawisze głośności zmieniają slajdy</string>
   <string name="stats_unavailable">Niedostępne na tym laptopie</string>
+  <string name="action_nav_back">Wstecz</string>
+  <string name="action_nav_forward">Dalej</string>
 </resources>
