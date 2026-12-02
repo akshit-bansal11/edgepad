@@ -151,6 +151,17 @@ public sealed class PairedLinksTests : IDisposable
         Assert.Equal(NewerKey, key);
     }
 
+    [Fact]
+    public void ATrustAddressLeadsToItsPairingAndBack()
+    {
+        // The trust file keeps a network phone as link:<id>; Forget in the Security window must reach the bare id.
+        Assert.Equal(Phone, PairedLinks.IdOf("link:" + Phone));
+        Assert.Equal(Phone.ToUpperInvariant(), PairedLinks.IdOf("LINK:" + Phone.ToUpperInvariant()));
+        Assert.Null(PairedLinks.IdOf("AA:BB:CC:DD:EE:FF"));
+        Assert.Null(PairedLinks.IdOf(Phone));
+        Assert.Equal("link:" + Phone, PairedLinks.AddressOf(Phone.ToUpperInvariant()));
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(dir))

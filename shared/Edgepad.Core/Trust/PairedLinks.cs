@@ -13,6 +13,8 @@ internal sealed class PairedLinks(string path)
 {
     private const int KeyLength = 32;
 
+    private const string LinkPrefix = "link:";
+
     private static readonly char[] LineBreaks = ['\r', '\n'];
 
     private readonly Lock gate = new();
@@ -41,6 +43,17 @@ internal sealed class PairedLinks(string path)
     }
 
     public static PairedLinks ForCurrentUser() => new(UserFolder.PathFor("paired-links.txt"));
+
+    /// <summary>
+    /// The pairing id inside a trust-file address (<c>link:&lt;hex&gt;</c>, as LinkResponder.AddressOf writes it), or
+    /// null for a Bluetooth address. Forget needs it: a forgotten network phone whose pairing stayed would resume and
+    /// meet only the trust question.
+    /// </summary>
+    public static string? IdOf(string address) =>
+        address.StartsWith(LinkPrefix, StringComparison.OrdinalIgnoreCase) ? address[LinkPrefix.Length..] : null;
+
+    /// <summary>The trust-file address of the pairing <paramref name="idHex"/>.</summary>
+    public static string AddressOf(string idHex) => LinkPrefix + idHex.ToLowerInvariant();
 
     /// <summary>The key and name a phone was paired with; false for a phone not paired, and for every phone while the file cannot be read.</summary>
     public bool TryGet(string idHex, out byte[] key, out string name)

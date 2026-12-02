@@ -203,23 +203,37 @@ internal sealed class SecurityWindow
         phoneRows.Children.Clear();
         var any = false;
         var last = trust.Connections.Snapshot();
-        foreach (var address in trust.TrustedPhones)
+        var pairings = paired.List();
+        var trusted = trust.TrustedPhones;
+        foreach (var address in trusted)
         {
             any = true;
+
+            // A Wi-Fi or USB phone is trusted as link:<id>; its Forget must take the pairing too, or it would resume.
+            if (PairedLinks.IdOf(address) is { } linkId)
+            {
+                var linkName = pairings.FirstOrDefault(link => string.Equals(link.Id, linkId, StringComparison.OrdinalIgnoreCase)).Name;
+                var shown = linkName is { Length: > 0 } ? linkName : address;
+                AddPhone(
+                    Row($"{shown} ({CoreStrings.Way_WifiOrUsb})", last(address)),
+                    () => ForgetOneAsync(shown, CoreStrings.Way_WifiOrUsb, () => trust.ForgetOne(address) & paired.ForgetOne(linkId)));
+                continue;
+            }
+
             var name = PhoneName.Cached(address) is { } known ? $"{known} ({address})" : address;
-            AddPhone(Row(name, last(address)), () => ForgetOneAsync(name, CoreStrings.Way_Bluetooth, () => trust.ForgetOne(address) & (!Paired(address) || paired.ForgetOne(address))));
+            AddPhone(Row(name, last(address)), () => ForgetOneAsync(name, CoreStrings.Way_Bluetooth, () => trust.ForgetOne(address)));
         }
 
-        foreach (var (id, linkName) in paired.List())
+        foreach (var (id, linkName) in pairings)
         {
-            // Already listed above: a network phone is trusted under its link id, and its Forget removes both.
-            if (trust.TrustedPhones.Contains(id, StringComparer.OrdinalIgnoreCase))
+            // Already listed above: a network phone is trusted under link:<id>, and its Forget removes both.
+            if (trusted.Contains(PairedLinks.AddressOf(id), StringComparer.OrdinalIgnoreCase))
             {
                 continue;
             }
 
             any = true;
-            AddPhone(Row($"{linkName} ({CoreStrings.Way_WifiOrUsb})", last(id)), () => ForgetOneAsync(linkName, CoreStrings.Way_WifiOrUsb, () => paired.ForgetOne(id)));
+            AddPhone(Row($"{linkName} ({CoreStrings.Way_WifiOrUsb})", last(PairedLinks.AddressOf(id))), () => ForgetOneAsync(linkName, CoreStrings.Way_WifiOrUsb, () => paired.ForgetOne(id)));
         }
 
         if (!any)
@@ -230,8 +244,6 @@ internal sealed class SecurityWindow
 
     // "NAME · last connected 8 Nov", or that it is not known since this update (shared wording).
     private static string Row(string name, DateTimeOffset? last) => LastConnected.RowText(name, last, DateTimeOffset.UtcNow);
-
-    private bool Paired(string id) => paired.List().Any(link => string.Equals(link.Id, id, StringComparison.OrdinalIgnoreCase));
 
     private void AddPhone(string label, Func<Task> forget)
     {
