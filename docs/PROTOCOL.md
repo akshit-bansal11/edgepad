@@ -1,5 +1,3 @@
-| NAV_BACK | 60 | the mouse's Back side button: XBUTTON1 on Windows, BTN_SIDE on Linux, Command+[ on a Mac; one click, never held; only for a laptop that named `navkeys` in TEXT 9 |
-| NAV_FORWARD | 61 | the mouse's Forward side button: XBUTTON2 on Windows, BTN_EXTRA on Linux, Command+] on a Mac; only for a laptop that named `navkeys` in TEXT 9 |
 # Wire protocol
 
 Version 6. The laptop apps (Windows, Mac and Linux) and the phone app refuse any other version at the handshake, so a version 6 phone and a version 5 laptop, or the other way round, do not connect until both are updated.
@@ -109,6 +107,8 @@ The laptop deletes its copy only after a FILE_RESULT of 0 that arrives after its
 | RESTART | 9 | starts a 60 second cancellable restart countdown |
 | SHUT_DOWN | 10 | starts a 60 second cancellable shutdown countdown |
 | POWER_CANCEL | 11 | cancels a running restart or shutdown countdown |
+| NAV_BACK | 12 | the mouse's Back side button: XBUTTON1 on Windows, BTN_SIDE on Linux, Command+[ on a Mac; one click, never held; only for a laptop that named `navkeys` in TEXT 9 |
+| NAV_FORWARD | 13 | the mouse's Forward side button: XBUTTON2 on Windows, BTN_EXTRA on Linux, Command+] on a Mac; only for a laptop that named `navkeys` in TEXT 9 |
 | TASK_VIEW | 20 | Win+Tab |
 | SHOW_DESKTOP | 21 | Win+D |
 | SEARCH | 22 | Win+S |
@@ -283,7 +283,7 @@ In TEXT 1, a browser source is named after the service playing in it, from the t
 
 ## Retired ids
 
-ACTION 62, TEXT 25 and the TEXT 9 feature token that named them were retired in 5.2.0 (the sleep-when-the-media-ends feature). Never reuse them. ACTION 60 and 61 were retired with them and are reused in 5.3.0 as NAV_BACK and NAV_FORWARD, which is safe only because the meaning they now have is a click of Back or Forward: a 5.1 phone that still sends them to a 5.3 laptop navigates back or forward and does nothing worse, where on a laptop that gave them a power meaning it would have shut it down.
+ACTION 60 to 62, TEXT 25 and the TEXT 9 feature token that named them were retired in 5.2.0 (the sleep-when-the-media-ends feature). Never reuse them: a 5.1 phone would send 60 or 61 to a laptop that gave them another meaning and shut it down at once.
 
 ## Power
 
@@ -299,7 +299,7 @@ TEXT 41 OPEN_APPS, laptop to phone, answers ACTION 63 OPEN_APPS_LIST: lines `tok
 
 TEXT 42 MEDIA_SEEK, phone to laptop, moves the media the laptop already reports in TEXT 1 and 2 by seconds from where it is now: the sign is always written, then 1 to 600 plain digits, `+10` or `-15`. The laptop clamps the result to 0 and the track length, so a skip past the end never starts the next track. Anything else (no sign, `+0`, `+601`, a space, a non-ASCII digit) is dropped and counted, as is a seek when nothing plays, the player has no timeline or it refuses seeking (VLC on Windows reports none). A laptop names `seek` in TEXT 9 only when it can: Windows through the system media session, Linux through MPRIS `Seek`, a Mac for Music and Spotify; on a Mac a browser's service card has no timeline, so the seek is ignored and logged once. The phone offers the buttons only for a laptop that named `seek`. The wire protocol version stays 6.
 
-ACTION 60 NAV_BACK and 61 NAV_FORWARD, phone to laptop, click the mouse's Back and Forward side buttons, which browsers, file managers and most apps read as navigation. A laptop names `navkeys` in TEXT 9 when it handles them, and the phone shows the keys only for one that did. Linux registers BTN_SIDE and BTN_EXTRA on its uinput device, so the buttons are there from the first session. The wire protocol version stays 6.
+ACTION 12 NAV_BACK and 13 NAV_FORWARD, phone to laptop, click the mouse's Back and Forward side buttons, which browsers, file managers and most apps read as navigation. A laptop names `navkeys` in TEXT 9 when it handles them, and the phone shows the keys only for one that did. Linux registers BTN_SIDE and BTN_EXTRA on its uinput device, so the buttons are there from the first session. The wire protocol version stays 6.
 
 The laptop decides in this order: the table in `protocol/app-kinds.txt` (rows of kind, OS and the token that OS's reporter emits, matched case-insensitively), then a playing media session, which makes the app `media`, then a browser. A Mac follows Music and Spotify, and reads the front tab of Chrome, Safari and a few other browsers to name a streaming service for the phone's logo, but it never reports a browser as `media` here, so a browser in front is `browser`. The token each OS matches is the one it already reports in TEXT 21: on Windows the lower-cased exe file name with `.exe`, on Linux the lower-cased WM_CLASS class (X11 only), on a Mac the bundle id with its case kept. A token has only `A-Z a-z 0-9 . _ -`, so a Windows exe with a space in its name can never match and is not in the table.
 

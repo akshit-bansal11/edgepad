@@ -93,8 +93,8 @@ ACTION 63 OPEN_APPS_LIST
 # Back and forward, phone to laptop, as a mouse's side buttons (XBUTTON1/2 on Windows, BTN_SIDE/BTN_EXTRA on Linux, Cmd+[ and
 # Cmd+] on a Mac). Sent from an assignable trackpad gesture. The phone offers them only for a laptop that sent FEATURES "navkeys";
 # an older laptop drops and counts them. Added in 5.3.0, no protocol change.
-ACTION 60 NAV_BACK
-ACTION 61 NAV_FORWARD
+ACTION 12 NAV_BACK
+ACTION 13 NAV_FORWARD
 # The first of the 32 macro slots; slot n is MACRO_BASE + n. A laptop older than the macros feature drops an
 # unknown action id rather than erroring, which is why the block needs no new frame type and no version bump.
 ACTION 64 MACRO_BASE
@@ -359,7 +359,7 @@ FEATURE appkind APP_KIND
 FEATURE openapps OPEN_APPS
 # The laptop seeks the playing media by seconds from TEXT 42.
 FEATURE seek SEEK
-# The laptop handles ACTION 60 and 61.
+# The laptop handles ACTION 12 and 13.
 FEATURE navkeys NAV_KEYS
 
 # The whole vocabulary of TEXT kind 13's second field, as "<token on the wire> <the name both apps call it>". The phone

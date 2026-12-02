@@ -111,10 +111,10 @@ enum class ActionId(
     OPEN_APPS_LIST(63),
 
     /** Back, as a mouse's side button. Only for a laptop that sent [Feature.NAV_KEYS]. */
-    NAV_BACK(60),
+    NAV_BACK(12),
 
     /** Forward, as a mouse's side button. Only for a laptop that sent [Feature.NAV_KEYS]. */
-    NAV_FORWARD(61),
+    NAV_FORWARD(13),
 
     /**
      * The first of 32 macro slots, 64..95; slot n is `MACRO_BASE + n`. The phone sends the index and never

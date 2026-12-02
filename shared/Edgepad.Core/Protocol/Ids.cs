@@ -106,10 +106,10 @@ internal enum ActionId : byte
     OpenAppsList = 63,
 
     /// <summary>Back, as a mouse's side button. Sent only to a laptop that announced <see cref="Feature.NavKeys"/>.</summary>
-    NavBack = 60,
+    NavBack = 12,
 
     /// <summary>Forward, as a mouse's side button. Sent only to a laptop that announced <see cref="Feature.NavKeys"/>.</summary>
-    NavForward = 61,
+    NavForward = 13,
 
     /// <summary>
     /// The macro grid is open and wants to know which macro apps are running: MacrosWatch starts this laptop's survey, which

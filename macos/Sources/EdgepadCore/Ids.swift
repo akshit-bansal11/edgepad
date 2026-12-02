@@ -66,9 +66,9 @@ public enum ActionId: UInt8, CaseIterable {
     /// Adding an app profile: asks this computer for the apps open on it, answered by one or more `TextKind.openApps` frames.
     case openAppsList = 63
     /// Back, as a mouse's side button: Cmd+[ on a Mac. Sent only to a computer that announced `Feature.navKeys`.
-    case navBack = 60
+    case navBack = 12
     /// Forward, as a mouse's side button: Cmd+] on a Mac. Sent only to a computer that announced `Feature.navKeys`.
-    case navForward = 61
+    case navForward = 13
     /// The macro grid is open and wants to know which macro apps are running: `macrosWatch` starts this computer's survey,
     /// which reports `TextKind.macroOpen` on change only, and `macrosUnwatch` stops it. Forgotten when the session ends.
     case macrosWatch = 58
