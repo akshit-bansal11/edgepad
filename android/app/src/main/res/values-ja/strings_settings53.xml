@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_status_none">ノートPCが接続されていません</string>
+  <string name="settings_status_connect">接続</string>
+  <string name="settings_guide_help">ガイドとヘルプ</string>
+  <string name="settings_about">Edgepadについて</string>
+  <string name="settings_version_label">バージョン</string>
+  <string name="settings_source">ソースコード</string>
+  <plurals name="settings_laptops_count">
+    <item quantity="other">%1$d台のノートPC</item>
+  </plurals>
+</resources>

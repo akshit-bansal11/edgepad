@@ -613,6 +613,6 @@
   <string name="whats_new_done">Entendido</string>
   <string name="whats_new_530_seek">Retroceder y avanzar pueden saltar por segundos. Actívalo en el diseño multimedia.</string>
   <string name="whats_new_530_nav">Los gestos pueden ejecutar Atrás y Adelante en el portátil.</string>
-  <string name="whats_new_530_screens">Los ajustes tienen una tarjeta de pantallas y un interruptor para reducir el movimiento.</string>
+  <string name="whats_new_530_screens">Los ajustes tienen una página de pantallas y un interruptor para reducir el movimiento.</string>
   <string name="whats_new_530_hold">Mantener un dedo sigue arrastrando. Puedes cambiarlo para dibujar una forma en los ajustes del trackpad.</string>
 </resources>

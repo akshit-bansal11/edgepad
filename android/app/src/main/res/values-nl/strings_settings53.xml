@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_status_none">Geen laptop verbonden</string>
+  <string name="settings_status_connect">Verbinden</string>
+  <string name="settings_guide_help">Gids en help</string>
+  <string name="settings_about">Over Edgepad</string>
+  <string name="settings_version_label">Versie</string>
+  <string name="settings_source">Broncode</string>
+  <plurals name="settings_laptops_count">
+    <item quantity="one">%1$d laptop</item>
+    <item quantity="other">%1$d laptops</item>
+  </plurals>
+</resources>

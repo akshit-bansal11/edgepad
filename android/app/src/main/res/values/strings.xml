@@ -611,6 +611,6 @@
   <string name="whats_new_done">Got it</string>
   <string name="whats_new_530_seek">Skip back and forward can jump by seconds. Switch it on in Media layout.</string>
   <string name="whats_new_530_nav">Gestures can run Back and Forward on the laptop.</string>
-  <string name="whats_new_530_screens">Settings has a Screens card and a Reduce motion switch.</string>
+  <string name="whats_new_530_screens">Settings has a Screens page and a Reduce motion switch.</string>
   <string name="whats_new_530_hold">A one-finger hold still drags. Change it to draw a shape in the Trackpad settings.</string>
 </resources>

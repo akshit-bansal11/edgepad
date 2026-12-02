@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_status_none">Bağlı dizüstü yok</string>
+  <string name="settings_status_connect">Bağlan</string>
+  <string name="settings_guide_help">Rehber ve yardım</string>
+  <string name="settings_about">Edgepad hakkında</string>
+  <string name="settings_version_label">Sürüm</string>
+  <string name="settings_source">Kaynak kodu</string>
+  <plurals name="settings_laptops_count">
+    <item quantity="one">%1$d dizüstü</item>
+    <item quantity="other">%1$d dizüstü</item>
+  </plurals>
+</resources>

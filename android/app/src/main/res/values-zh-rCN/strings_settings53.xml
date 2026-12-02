@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_status_none">未连接笔记本电脑</string>
+  <string name="settings_status_connect">连接</string>
+  <string name="settings_guide_help">指南与帮助</string>
+  <string name="settings_about">关于 Edgepad</string>
+  <string name="settings_version_label">版本</string>
+  <string name="settings_source">源代码</string>
+  <plurals name="settings_laptops_count">
+    <item quantity="other">%1$d 台笔记本电脑</item>
+  </plurals>
+</resources>

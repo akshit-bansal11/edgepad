@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_status_none">Ноутбук не подключён</string>
+  <string name="settings_status_connect">Подключить</string>
+  <string name="settings_guide_help">Руководство и справка</string>
+  <string name="settings_about">Об Edgepad</string>
+  <string name="settings_version_label">Версия</string>
+  <string name="settings_source">Исходный код</string>
+  <plurals name="settings_laptops_count">
+    <item quantity="one">%1$d ноутбук</item>
+    <item quantity="few">%1$d ноутбука</item>
+    <item quantity="many">%1$d ноутбуков</item>
+    <item quantity="other">%1$d ноутбука</item>
+  </plurals>
+</resources>
