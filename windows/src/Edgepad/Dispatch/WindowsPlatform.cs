@@ -60,14 +60,11 @@ internal sealed class WindowsPlatform(
                 input.Chord(Keys.VolumeMute);
                 return true;
             case ActionId.PlayPause:
-                input.Chord(Keys.MediaPlayPause);
-                return true;
+                return Media(MediaCommand.PlayPause, Keys.MediaPlayPause);
             case ActionId.NextTrack:
-                input.Chord(Keys.MediaNextTrack);
-                return true;
+                return Media(MediaCommand.Next, Keys.MediaNextTrack);
             case ActionId.PreviousTrack:
-                input.Chord(Keys.MediaPreviousTrack);
-                return true;
+                return Media(MediaCommand.Previous, Keys.MediaPreviousTrack);
             case ActionId.NavBack:
             case ActionId.NavForward:
                 input.SideClick(id == ActionId.NavBack);
@@ -234,6 +231,20 @@ internal sealed class WindowsPlatform(
         }
 
         return changed;
+    }
+
+    /// <summary>
+    /// To the player the phone's card shows, so a second player that Windows happens to call current is left alone; the
+    /// media key only when the card shows none, for Windows to pick.
+    /// </summary>
+    private bool Media(MediaCommand command, Keys key)
+    {
+        if (!media.Send(command))
+        {
+            input.Chord(key);
+        }
+
+        return true;
     }
 
     private static bool Do(Action action)
