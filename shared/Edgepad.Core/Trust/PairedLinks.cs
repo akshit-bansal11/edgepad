@@ -1,23 +1,44 @@
+using System.Globalization;
+
 namespace Edgepad.Trust;
 
 /// <summary>
-/// The phones paired over the network link, each with the 32-byte key its pairing left both ends, one per line:
-/// <c>idHex&lt;TAB&gt;base64(key)&lt;TAB&gt;name</c>. A phone that resumes proves it holds its key; one not listed
-/// has to pair again, which needs the owner at the laptop.
+/// The phones paired over the network link, each with the 32-byte key its pairing left both ends. A phone that resumes
+/// proves it holds its key; one not listed has to pair again, which needs the owner at the laptop.
+///
+/// They are kept in <see cref="FileName"/>, one per line:
+/// <c>idHex&lt;TAB&gt;scheme&lt;TAB&gt;base64(stored key)&lt;TAB&gt;deviceId&lt;TAB&gt;added&lt;TAB&gt;name</c>. The scheme
+/// says how the key is stored, the device id is the phone's own (TEXT 43 DEVICE_ID) or empty until it sends one, and
+/// added is the Unix time in seconds the pairing was made or moved into this file. Up to 5.2.9 they were in
+/// <c>paired-links.txt</c> as <c>idHex&lt;TAB&gt;base64(key)&lt;TAB&gt;name</c>; that file is moved over once, without
+/// losing a pairing (<see cref="Migrate"/>). A 5.2.9 started afterwards finds no pairings, so its phones pair again.
 ///
 /// The file is read the way <see cref="TrustStore"/> reads its own, for the same reason: a file that is there and
 /// cannot be read, or holds a line this class would not have written, refuses every phone rather than being taken
 /// for an empty list. Forget in the tray clears it with the trusted phones.
 /// </summary>
-internal sealed class PairedLinks(string path)
+internal sealed class PairedLinks
 {
+    /// <summary>The file the pairings are kept in, beside the trust file.</summary>
+    public const string FileName = "pairings.txt";
+
     private const int KeyLength = 32;
 
     private const string LinkPrefix = "link:";
 
+    // How the key is stored. Plain is base64 of the key itself.
+    private const string Plain = "plain";
+
     private static readonly char[] LineBreaks = ['\r', '\n'];
 
     private readonly Lock gate = new();
+
+    private readonly string path;
+
+    // The 5.2.9 file, moved into `path` on the first read.
+    private readonly string legacyPath;
+
+    private readonly Func<DateTimeOffset> now;
 
     // Set when Forget could not delete or empty the file: every phone is refused until it can, as TrustStore does.
     private bool forgetFailed;
@@ -29,6 +50,22 @@ internal sealed class PairedLinks(string path)
     // Moved on by every Forget. A pairing reads it when it starts and hands it to Add, so a Forget chosen while the
     // phone was pairing is the later word.
     private int generation;
+
+    // The 5.2.9 file has been looked at this run. When moving it over failed, `legacy` keeps this run on it, in its
+    // own form: device ids and pairing times are then not kept, and the next start tries the move again.
+    private bool migrated;
+    private bool legacy;
+
+    /// <param name="legacyPath">
+    /// Where 5.2.9 kept the pairings (<c>paired-links.txt</c>); <see cref="FileName"/> is kept in the same folder.
+    /// </param>
+    /// <param name="now">The clock pairings are stamped with; the system's by default.</param>
+    public PairedLinks(string legacyPath, Func<DateTimeOffset>? now = null)
+    {
+        this.legacyPath = legacyPath;
+        path = Path.Combine(Path.GetDirectoryName(legacyPath) ?? ".", FileName);
+        this.now = now ?? (() => DateTimeOffset.UtcNow);
+    }
 
     /// <summary>Moved on by every <see cref="Forget"/>; read by a pairing as it starts, for <see cref="Add"/>.</summary>
     public int Generation
@@ -55,6 +92,9 @@ internal sealed class PairedLinks(string path)
     /// <summary>The trust-file address of the pairing <paramref name="idHex"/>.</summary>
     public static string AddressOf(string idHex) => LinkPrefix + idHex.ToLowerInvariant();
 
+    /// <summary>True for a device id as TEXT 43 carries it: exactly 32 lowercase hex characters.</summary>
+    public static bool IsDeviceId(string text) => text.Length == 32 && text.All(c => char.IsAsciiDigit(c) || c is >= 'a' and <= 'f');
+
     /// <summary>The key and name a phone was paired with; false for a phone not paired, and for every phone while the file cannot be read.</summary>
     public bool TryGet(string idHex, out byte[] key, out string name)
     {
@@ -62,18 +102,17 @@ internal sealed class PairedLinks(string path)
         {
             key = [];
             name = "";
-            if (denied.Contains(idHex) || !TryRead(out var links))
+            if (denied.Contains(idHex) || !TryRead(out var links) || Find(links, idHex) is not { } found)
             {
                 return false;
             }
 
-            var found = links.Find(link => string.Equals(link.Id, idHex, StringComparison.OrdinalIgnoreCase));
-            if (found is null)
+            if (Open(found) is not { } opened)
             {
                 return false;
             }
 
-            key = [.. found.Key];
+            key = opened;
             name = found.Name;
             return true;
         }
@@ -99,22 +138,22 @@ internal sealed class PairedLinks(string path)
                 return false;
             }
 
+            // The same id is the same install of the app, so its device id still holds.
+            var deviceId = Find(links, idHex)?.DeviceId ?? "";
             links.RemoveAll(link => string.Equals(link.Id, idHex, StringComparison.OrdinalIgnoreCase));
 
             // The name is the phone's own say, shown only; a tab or line break in it would end its line early.
             var clean = string.Concat(name.Select(c => char.IsControl(c) ? ' ' : c));
-            links.Add(new Link(idHex, key, clean));
+            links.Add(new Link(idHex, Plain, [.. key], deviceId, now().ToUnixTimeSeconds(), clean));
             try
             {
-                PrivateStorage.Replace(path, temp => File.WriteAllLines(
-                    temp,
-                    links.Select(link => $"{link.Id}\t{Convert.ToBase64String(link.Key)}\t{link.Name}")));
+                Write(links);
                 denied.Remove(idHex);
                 return true;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
-                Log.Write($"A paired phone could not be saved to {path}: {e.Message}");
+                Log.Write($"A paired phone could not be saved to {CurrentPath}: {e.Message}");
                 return false;
             }
         }
@@ -126,6 +165,57 @@ internal sealed class PairedLinks(string path)
         lock (gate)
         {
             return TryRead(out var links) ? [.. links.Select(link => (link.Id, link.Name))] : [];
+        }
+    }
+
+    /// <summary>
+    /// Keeps <paramref name="deviceId"/> (TEXT 43, sent over the link <paramref name="idHex"/> just proved) beside that
+    /// pairing, and removes every other pairing that carries the same device id: the same phone paired again, and the
+    /// newest pairing wins. Returns the pairings removed, for the caller to take out of the trust file too; empty when
+    /// nothing was removed, the id is not well formed, the pairing is gone, or the file cannot be read or written.
+    /// Never moves <see cref="Generation"/>: a pairing under way with another phone is not this one's to stop.
+    /// </summary>
+    public IReadOnlyList<(string Id, string Name)> SetDeviceId(string idHex, string deviceId)
+    {
+        if (!IsDeviceId(deviceId))
+        {
+            return [];
+        }
+
+        lock (gate)
+        {
+            // In the 5.2.9 form there is nowhere to keep it; the next start tries the move again.
+            if (!TryRead(out var links) || legacy || Find(links, idHex) is not { } own)
+            {
+                return [];
+            }
+
+            var older = links.FindAll(link => !ReferenceEquals(link, own) && link.DeviceId == deviceId);
+            if (own.DeviceId == deviceId && older.Count == 0)
+            {
+                return [];
+            }
+
+            var rest = links
+                .Where(link => !older.Contains(link))
+                .Select(link => ReferenceEquals(link, own) ? link with { DeviceId = deviceId } : link)
+                .ToList();
+            try
+            {
+                Write(rest);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Log.Write($"A phone's device id could not be saved to {path}: {e.Message}");
+                return [];
+            }
+
+            foreach (var gone in older)
+            {
+                Log.Write($"Removed an older pairing of {gone.Name}: the same phone paired again");
+            }
+
+            return [.. older.Select(link => (link.Id, link.Name))];
         }
     }
 
@@ -155,13 +245,11 @@ internal sealed class PairedLinks(string path)
             {
                 if (rest.Count == 0)
                 {
-                    File.Delete(path);
+                    File.Delete(CurrentPath);
                 }
                 else
                 {
-                    PrivateStorage.Replace(path, temp => File.WriteAllLines(
-                        temp,
-                        rest.Select(link => $"{link.Id}\t{Convert.ToBase64String(link.Key)}\t{link.Name}")));
+                    Write(rest);
                 }
 
                 denied.Remove(idHex);
@@ -169,7 +257,7 @@ internal sealed class PairedLinks(string path)
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
-                Log.Write($"A paired phone could not be forgotten at {path}: {e.Message}");
+                Log.Write($"A paired phone could not be forgotten at {CurrentPath}: {e.Message}");
                 denied.Add(idHex);
                 return false;
             }
@@ -189,8 +277,8 @@ internal sealed class PairedLinks(string path)
     }
 
     /// <summary>
-    /// True when every pairing is gone: the file deleted or, failing that, emptied. False when neither worked; every
-    /// phone is then refused for this run, as for an unreadable file.
+    /// True when every pairing is gone: both files (this one and 5.2.9's) deleted or, failing that, emptied. False when
+    /// neither worked for one of them; every phone is then refused for this run, as for an unreadable file.
     /// </summary>
     public bool Forget()
     {
@@ -198,33 +286,141 @@ internal sealed class PairedLinks(string path)
         {
             generation++;
             denied.Clear();
-            try
+
+            // The old file too, or the next start would move its phones back in.
+            var oldCleared = Clear(legacyPath);
+            var cleared = Clear(path);
+            if (!oldCleared || !cleared)
             {
-                File.Delete(path);
-            }
-            catch (DirectoryNotFoundException)
-            {
-                // Nothing was ever paired.
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                try
-                {
-                    File.WriteAllText(path, "");
-                    Log.Write($"The paired phones' file could not be deleted at {path} and was emptied instead: {e.Message}");
-                }
-                catch (Exception emptyError) when (emptyError is IOException or UnauthorizedAccessException)
-                {
-                    Log.Write($"The paired phones could not be forgotten at {path}: {e.Message}");
-                    forgetFailed = true;
-                    return false;
-                }
+                forgetFailed = true;
+                return false;
             }
 
             forgetFailed = false;
+            migrated = true;
+            legacy = false;
             return true;
         }
     }
+
+    // The file this run reads and writes.
+    private string CurrentPath => legacy ? legacyPath : path;
+
+    private static Link? Find(List<Link> links, string idHex) =>
+        links.Find(link => string.Equals(link.Id, idHex, StringComparison.OrdinalIgnoreCase));
+
+    // The key itself, or null when it is stored in a way this build cannot open.
+    private static byte[]? Open(Link link) => link.Scheme == Plain ? [.. link.Data] : null;
+
+    /// <summary>Deletes <paramref name="file"/> or, failing that, empties it; false, logged, when neither worked.</summary>
+    private static bool Clear(string file)
+    {
+        try
+        {
+            File.Delete(file);
+            return true;
+        }
+        catch (DirectoryNotFoundException)
+        {
+            // Nothing was ever paired.
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            try
+            {
+                File.WriteAllText(file, "");
+                Log.Write($"The paired phones' file could not be deleted at {file} and was emptied instead: {e.Message}");
+                return true;
+            }
+            catch (Exception emptyError) when (emptyError is IOException or UnauthorizedAccessException)
+            {
+                Log.Write($"The paired phones could not be forgotten at {file}: {e.Message}");
+                return false;
+            }
+        }
+    }
+
+    /// <summary>Writes <paramref name="links"/> over the file this run uses, whole. Throws what the write threw. Called under the lock.</summary>
+    private void Write(List<Link> links)
+    {
+        if (legacy)
+        {
+            PrivateStorage.Replace(legacyPath, temp => File.WriteAllLines(
+                temp,
+                links.Select(link => $"{link.Id}\t{Convert.ToBase64String(link.Data)}\t{link.Name}")));
+            return;
+        }
+
+        PrivateStorage.Replace(path, temp => File.WriteAllLines(temp, links.Select(Format)));
+    }
+
+    private static string Format(Link link) =>
+        string.Join('\t', link.Id, link.Scheme, Convert.ToBase64String(link.Data), link.DeviceId, link.Added.ToString(CultureInfo.InvariantCulture), link.Name);
+
+    /// <summary>
+    /// Moves 5.2.9's <c>paired-links.txt</c> into <see cref="FileName"/>, once per run, losing nothing: the old file
+    /// is read, the new one written and read back, and only when every pairing reads back the same is the old file
+    /// removed. Any failure leaves this run on the old file (<c>legacy</c>), logged once, and the next start tries again.
+    /// An old file that cannot be read, or holds a line 5.2.9 would not have written, is left for <c>legacy</c> to
+    /// refuse every phone as 5.2.9 did. Called under the lock.
+    /// </summary>
+    private void Migrate()
+    {
+        migrated = true;
+        string text;
+        try
+        {
+            text = File.ReadAllText(legacyPath);
+        }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Write($"The paired phones at {legacyPath} could not be read to move them: {e.Message}");
+            legacy = true;
+            return;
+        }
+
+        if (!TryParseAll(text, ParseLegacy, out var old))
+        {
+            legacy = true;
+            return;
+        }
+
+        var stamp = now().ToUnixTimeSeconds();
+        var moved = old.ConvertAll(link => new Link(link.Id, Plain, [.. link.Data], "", stamp, link.Name));
+        try
+        {
+            PrivateStorage.Replace(path, temp => File.WriteAllLines(temp, moved.Select(Format)));
+            if (!TryParseAll(File.ReadAllText(path), Parse, out var back) || !SameKeys(old, back))
+            {
+                Log.Write($"The paired phones did not read back the same from {path}, so they stay in {legacyPath} for now");
+                legacy = true;
+                return;
+            }
+
+            File.Delete(legacyPath);
+            Log.Write($"Moved {old.Count} paired phone(s) from {legacyPath} to {path}");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Not deleted means it is still the truth: Forget must reach it, or the next start would move a forgotten
+            // phone back in.
+            Log.Write($"The paired phones could not be moved from {legacyPath} to {path}, so they stay there for now: {e.Message}");
+            legacy = true;
+        }
+    }
+
+    // Every old pairing, read back from the new file, opens to the same key under the same name.
+    private static bool SameKeys(List<Link> old, List<Link> back) =>
+        old.Count == back.Count
+        && old.TrueForAll(before => Find(back, before.Id) is { } after
+            && after.Name == before.Name
+            && Open(after) is { } key
+            && key.AsSpan().SequenceEqual(before.Data));
 
     /// <summary>
     /// False when the file is there and cannot be read, holds a line this class would not have written, or a Forget
@@ -238,10 +434,16 @@ internal sealed class PairedLinks(string path)
             return false;
         }
 
+        if (!migrated)
+        {
+            Migrate();
+        }
+
+        var file = CurrentPath;
         string text;
         try
         {
-            text = File.ReadAllText(path);
+            text = File.ReadAllText(file);
         }
         catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
         {
@@ -249,16 +451,27 @@ internal sealed class PairedLinks(string path)
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Log.Write($"The paired phones could not be read from {path}, so every network phone is refused: {e.Message}");
+            Log.Write($"The paired phones could not be read from {file}, so every network phone is refused: {e.Message}");
             return false;
         }
 
+        if (!TryParseAll(text, legacy ? ParseLegacy : Parse, out links))
+        {
+            // The line itself is never logged: it holds a key.
+            Log.Write($"The paired phones in {file} are not in a form Edgepad writes, so every network phone is refused until they are forgotten");
+            return false;
+        }
+
+        return true;
+    }
+
+    private static bool TryParseAll(string text, Func<string, Link?> parse, out List<Link> links)
+    {
+        links = [];
         foreach (var line in text.Split(LineBreaks, StringSplitOptions.RemoveEmptyEntries))
         {
-            if (!TryParse(line, out var link))
+            if (parse(line) is not { } link)
             {
-                // The line itself is never logged: it holds a key.
-                Log.Write($"The paired phones in {path} are not in a form Edgepad writes, so every network phone is refused until they are forgotten");
                 links = [];
                 return false;
             }
@@ -269,28 +482,49 @@ internal sealed class PairedLinks(string path)
         return true;
     }
 
-    private static bool TryParse(string line, out Link link)
-    {
-        link = new Link("", [], "");
-        var parts = line.Split('\t', 3);
-        if (parts.Length != 3 || parts[0].Length != 32 || !parts[0].All(char.IsAsciiHexDigit))
-        {
-            return false;
-        }
+    private static bool IsId(string text) => text.Length == 32 && text.All(char.IsAsciiHexDigit);
 
-        byte[] key;
+    private static byte[]? Base64(string text)
+    {
         try
         {
-            key = Convert.FromBase64String(parts[1]);
+            return Convert.FromBase64String(text);
         }
         catch (FormatException)
         {
-            return false;
+            return null;
         }
-
-        link = new Link(parts[0], key, parts[2]);
-        return key.Length == KeyLength;
     }
 
-    private sealed record Link(string Id, byte[] Key, string Name);
+    // idHex TAB scheme TAB base64 TAB deviceId TAB added TAB name. A scheme this build does not know is kept, so a
+    // newer build's pairings survive a rewrite here; its key just does not open.
+    private static Link? Parse(string line)
+    {
+        var parts = line.Split('\t', 6);
+        if (parts.Length != 6
+            || !IsId(parts[0])
+            || parts[1].Length == 0
+            || !parts[1].All(char.IsAsciiLetterOrDigit)
+            || Base64(parts[2]) is not { } data
+            || (parts[3].Length > 0 && !IsDeviceId(parts[3]))
+            || !long.TryParse(parts[4], NumberStyles.None, CultureInfo.InvariantCulture, out var added)
+            || (parts[1] == Plain && data.Length != KeyLength))
+        {
+            return null;
+        }
+
+        return new Link(parts[0], parts[1], data, parts[3], added, parts[5]);
+    }
+
+    // 5.2.9's idHex TAB base64(key) TAB name.
+    private static Link? ParseLegacy(string line)
+    {
+        var parts = line.Split('\t', 3);
+        return parts.Length == 3 && IsId(parts[0]) && Base64(parts[1]) is { Length: KeyLength } key
+            ? new Link(parts[0], Plain, key, "", 0, parts[2])
+            : null;
+    }
+
+    /// <summary>One pairing as stored: <see cref="Data"/> is the key in <see cref="Scheme"/>'s form; <see cref="Added"/> 0 is not known.</summary>
+    private sealed record Link(string Id, string Scheme, byte[] Data, string DeviceId, long Added, string Name);
 }

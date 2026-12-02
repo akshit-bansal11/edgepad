@@ -53,6 +53,24 @@ class LinkKeysTest {
         assertNull(LinkKeys.idOf(null))
     }
 
+    @Test
+    fun aSavedDeviceIdIsReadBackOnlyWhenItIs32LowercaseHex() {
+        val id = "0123456789abcdef0123456789abcdef"
+        assertEquals(id, LinkKeys.deviceIdOf(id))
+        assertNull(LinkKeys.deviceIdOf(id.uppercase()))
+        assertNull(LinkKeys.deviceIdOf(id.drop(1)))
+        assertNull(LinkKeys.deviceIdOf(id + "0"))
+        assertNull(LinkKeys.deviceIdOf(null))
+    }
+
+    @Test
+    fun sixteenRandomBytesMakeADeviceIdTheLaptopAccepts() {
+        val bytes = ByteArray(16) { (it * 17 - 128).toByte() }
+        val id = LinkKeys.hex(bytes)
+        assertEquals("8091a2b3c4d5e6f708192a3b4c5d6e7f", id)
+        assertEquals(id, LinkKeys.deviceIdOf(id))
+    }
+
     /** Prefixes the binding and flips every bit: not secret, but it refuses a value bound to another id. */
     private class FakeWrapper : Wrapper {
         override fun wrap(

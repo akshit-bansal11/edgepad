@@ -99,6 +99,12 @@ interface PairingKeys {
     )
 
     fun forget(laptopId: ByteArray)
+
+    /**
+     * This install's device id, 32 lowercase hex characters, sent as TEXT 43 once per network link. Null where there is
+     * none to send. Never logged.
+     */
+    val deviceId: String? get() = null
 }
 
 /**
@@ -124,9 +130,21 @@ class LinkKeys(
 
     override fun forget(laptopId: ByteArray) = commit(prefs.edit().remove(entry(laptopId)))
 
+    /**
+     * 128 random bits made once per install, the first time a network link asks, and kept beside the phone id in
+     * these preferences, which backups and device transfer leave out (data_extraction_rules.xml, allowBackup off).
+     */
+    override val deviceId: String by lazy { deviceIdOf(prefs.getString(KEY_DEVICE_ID, null)) ?: newDeviceId() }
+
     private fun newPhoneId(): ByteArray {
         val id = LinkCrypto.randomBytes(LinkWire.ID_LENGTH)
         commit(prefs.edit().putString(KEY_PHONE_ID, encode(id)))
+        return id
+    }
+
+    private fun newDeviceId(): String {
+        val id = hex(LinkCrypto.randomBytes(DEVICE_ID_BYTES))
+        commit(prefs.edit().putString(KEY_DEVICE_ID, id))
         return id
     }
 
@@ -139,6 +157,16 @@ class LinkKeys(
     companion object {
         private const val NAME = "link-keys"
         private const val KEY_PHONE_ID = "phoneId"
+        private const val KEY_DEVICE_ID = "deviceId"
+        private const val DEVICE_ID_BYTES = 16
+        private val deviceIdShape = Regex("[0-9a-f]{32}")
+
+        /** A saved device id, or null when there is none or it is not 32 lowercase hex characters. */
+        internal fun deviceIdOf(stored: String?): String? = stored?.takeIf { deviceIdShape.matches(it) }
+
+        /** [bytes] as lowercase hex, two characters each. */
+        internal fun hex(bytes: ByteArray): String =
+            bytes.joinToString("") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') }
 
         /** The phone's store, its keys sealed by the Android Keystore. */
         fun open(context: Context): LinkKeys =

@@ -13,9 +13,12 @@ public sealed class PairedLinksTests : IDisposable
 
     private readonly string dir = Path.Combine(Path.GetTempPath(), "edgepad-tests-" + Guid.NewGuid().ToString("N"));
 
-    private string FilePath => Path.Combine(dir, "paired-links.txt");
+    // The file the pairings are kept in, and the one 5.2.9 kept them in.
+    private string FilePath => Path.Combine(dir, PairedLinks.FileName);
 
-    private PairedLinks NewLinks() => new(FilePath);
+    private string LegacyPath => Path.Combine(dir, "paired-links.txt");
+
+    private PairedLinks NewLinks() => new(LegacyPath);
 
     [Fact]
     public void APairingIsKeptAcrossRestarts()
@@ -149,6 +152,114 @@ public sealed class PairedLinksTests : IDisposable
         Assert.True(links.Add(Phone, NewerKey, "Pixel"));
         Assert.True(links.TryGet(Phone, out var key, out _));
         Assert.Equal(NewerKey, key);
+    }
+
+    private void WriteLegacy(params string[] lines)
+    {
+        Directory.CreateDirectory(dir);
+        File.WriteAllLines(LegacyPath, lines);
+    }
+
+    private static string LegacyLine(string id, byte[] key, string name) => $"{id}\t{Convert.ToBase64String(key)}\t{name}";
+
+    [Fact]
+    public void The529PairingsMoveOverWithNothingLost()
+    {
+        WriteLegacy(LegacyLine(Phone, Key, "Pixel"), LegacyLine(Other, NewerKey, "Tablet"));
+
+        var links = NewLinks();
+
+        Assert.True(links.TryGet(Phone, out var key, out var name));
+        Assert.Equal(Key, key);
+        Assert.Equal("Pixel", name);
+        Assert.True(links.TryGet(Other, out key, out _));
+        Assert.Equal(NewerKey, key);
+        Assert.False(File.Exists(LegacyPath));
+        Assert.Equal([(Phone, "Pixel"), (Other, "Tablet")], NewLinks().List());
+    }
+
+    [Fact]
+    public void WhenTheMoveCannotBeWrittenThe529FileKeepsWorkingAndIsKept()
+    {
+        WriteLegacy(LegacyLine(Phone, Key, "Pixel"));
+
+        // A folder where the new file would go: the write fails the same way on Windows and Linux.
+        Directory.CreateDirectory(FilePath);
+        var links = NewLinks();
+
+        Assert.True(links.TryGet(Phone, out var key, out _));
+        Assert.Equal(Key, key);
+        Assert.True(File.Exists(LegacyPath));
+
+        // A Forget made meanwhile reaches the old file, so the next start cannot move that phone back in.
+        Assert.True(links.ForgetOne(Phone));
+        Directory.Delete(FilePath);
+        Assert.False(NewLinks().TryGet(Phone, out _, out _));
+    }
+
+    [Fact]
+    public void A529FileEdgepadWouldNotWriteStillRefusesEveryPhoneAndIsKept()
+    {
+        WriteLegacy(LegacyLine(Phone, Key, "Pixel"), "not a pairing");
+
+        Assert.False(NewLinks().TryGet(Phone, out _, out _));
+        Assert.True(File.Exists(LegacyPath));
+        Assert.True(NewLinks().Forget());
+        Assert.False(File.Exists(LegacyPath));
+    }
+
+    [Fact]
+    public void ForgetTakesThe529FileToo()
+    {
+        WriteLegacy(LegacyLine(Phone, Key, "Pixel"));
+        Directory.CreateDirectory(FilePath);
+        var links = NewLinks();
+        Assert.True(links.TryGet(Phone, out _, out _));
+        Directory.Delete(FilePath);
+
+        Assert.True(links.Forget());
+
+        Assert.False(File.Exists(LegacyPath));
+        Assert.Empty(NewLinks().List());
+    }
+
+    [Fact]
+    public void ADeviceIdIsKeptAndTheSamePhonesOlderPairingGoes()
+    {
+        const string Device = "0123456789abcdef0123456789abcdef";
+        var links = NewLinks();
+        links.Add(Phone, Key, "Pixel");
+        links.Add(Other, NewerKey, "Pixel (new)");
+        var generation = links.Generation;
+
+        Assert.Empty(links.SetDeviceId(Phone, Device));
+        Assert.Equal([(Phone, "Pixel")], links.SetDeviceId(Other, Device));
+
+        Assert.False(NewLinks().TryGet(Phone, out _, out _));
+        Assert.True(NewLinks().TryGet(Other, out _, out _));
+        Assert.Equal(generation, links.Generation);
+
+        // Pairing the same id again keeps its device id: a later pairing with it still replaces this one.
+        links.Add(Other, Key, "Pixel (new)");
+        links.Add(Phone, Key, "Pixel");
+        Assert.Equal([(Other, "Pixel (new)")], links.SetDeviceId(Phone, Device));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("0123456789ABCDEF0123456789ABCDEF")]
+    [InlineData("0123456789abcdef0123456789abcde")]
+    [InlineData("0123456789abcdef0123456789abcdeg")]
+    [InlineData("0123456789abcdef0123456789abcdef0")]
+    public void AMalformedDeviceIdChangesNothing(string deviceId)
+    {
+        var links = NewLinks();
+        links.Add(Phone, Key, "Pixel");
+        var before = File.ReadAllText(FilePath);
+
+        Assert.False(PairedLinks.IsDeviceId(deviceId));
+        Assert.Empty(links.SetDeviceId(Phone, deviceId));
+        Assert.Equal(before, File.ReadAllText(FilePath));
     }
 
     [Fact]

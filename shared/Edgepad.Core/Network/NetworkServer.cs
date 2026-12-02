@@ -201,7 +201,10 @@ internal sealed class NetworkServer(
 
         // Proved: the listener's read and write deadlines no longer apply; the session keeps its own.
         done();
-        var link = new NetworkLink(socket, result);
+
+        // The phone's TEXT 43 device id is the link's business, not the session's: only here is its pairing known.
+        var address = result.Address;
+        var link = new NetworkLink(socket, result with { Secure = new DeviceIdTap(result.Secure, deviceId => OnDeviceId(address, deviceId)) });
         lock (gate)
         {
             if (stopping.IsCancellationRequested)
@@ -231,6 +234,23 @@ internal sealed class NetworkServer(
         {
             Log.Write($"A Wi-Fi or USB phone could not be served: {e.Message}");
             link.Release();
+        }
+    }
+
+    /// <summary>
+    /// TEXT 43 on the live link of <paramref name="address"/>: the device id is kept beside its pairing, and an older
+    /// pairing of the same phone goes, out of the trust file too, so the Security window does not list it twice.
+    /// </summary>
+    private void OnDeviceId(string address, string deviceId)
+    {
+        if (PairedLinks.IdOf(address) is not { } id)
+        {
+            return;
+        }
+
+        foreach (var (older, _) in paired.SetDeviceId(id, deviceId))
+        {
+            _ = trust.ForgetOne(PairedLinks.AddressOf(older));
         }
     }
 }

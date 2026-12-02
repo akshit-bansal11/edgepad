@@ -276,6 +276,9 @@ class LaptopLink(
             deliver { it.onConnected(this) }
             // The laptop forgets where captures go when a session ends, so every new one is told again.
             CaptureInbox.target?.let { send(it.frame()) }
+            // TEXT 43, once per network link: only now, past the key proof and HELLO_ACK, so an older laptop that
+            // does not know it drops it rather than refusing the HELLO.
+            transport.deviceId?.let { send(TextKind.DEVICE_ID.frame(it)) }
             val w = thread(name = "edgepad-writer", priority = Thread.MAX_PRIORITY) { writeLoop(output) }
             writer = w
             // A close() that raced the line above found no writer to interrupt.
