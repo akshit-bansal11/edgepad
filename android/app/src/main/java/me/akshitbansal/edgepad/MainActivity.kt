@@ -596,8 +596,10 @@ class MainActivity :
         discovery =
             Discovery(this) { list ->
                 handler.post {
+                    // A pass posted just before stopScan() must not refill what it cleared.
+                    if (!started || screen != Screen.PAIRING) return@post
                     wifiFound = list
-                    if (screen == Screen.PAIRING) refreshPicker()
+                    refreshPicker()
                 }
             }
         val retained = lastNonConfigurationInstance as? Retained
@@ -2167,7 +2169,11 @@ class MainActivity :
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
         // A cancelled picker is the user changing their mind, and needs no answer.
-        if (resultCode != RESULT_OK) return
+        if (resultCode != RESULT_OK) {
+            // Back from the file picker returns to the Controls popup it was opened from, as Capture and Keyboard do.
+            if (requestCode == REQUEST_FILE && screen == Screen.SURFACE) handler.post { openControls() }
+            return
+        }
         if (requestCode == REQUEST_FILE) {
             pickedFiles(data)?.let(::sendPicked)
             return
@@ -2228,6 +2234,10 @@ class MainActivity :
             } catch (e: SecurityException) {
                 // The provider took back its grant between the pick and the copy.
                 Log.w("Edgepad", "Could not read the picked image", e)
+                R.string.image_unreadable
+            } catch (e: RuntimeException) {
+                // A provider may throw anything mid-copy; on this worker thread an escape would end the process.
+                Log.w("Edgepad", "The image provider failed", e)
                 R.string.image_unreadable
             }
         if (refusal == 0) {
@@ -3409,10 +3419,8 @@ class MainActivity :
         if (screen == Screen.PIN || screen == Screen.PAIR_CODE) goTo(Screen.PAIRING)
         when {
             closure.cause == LaptopLink.Cause.ENDED -> {
-                if (screen == Screen.SURFACE || screen == Screen.RECONNECTING || screen == Screen.SHARING ||
-                    screen == Screen.CAPTURE || screen == Screen.ANNOTATE || screen == Screen.KEYBOARD ||
-                    screen == Screen.GAMEPAD || screen == Screen.MACROS || screen == Screen.APPS ||
-                    screen == Screen.PRESENTER || screen in settingsOfControls
+                if (screen in laptopScreens || screen == Screen.RECONNECTING || screen == Screen.SHARING ||
+                    screen == Screen.APPS || screen in settingsOfControls
                 ) {
                     goTo(Screen.PAIRING)
                 }
@@ -3697,7 +3705,16 @@ class MainActivity :
             )
 
         /** The control screens a dropped link returns to; Annotate is not here because the laptop ends that session. */
-        val RESUMABLE = setOf(Screen.KEYBOARD, Screen.GAMEPAD, Screen.MACROS, Screen.CAPTURE)
+        val RESUMABLE =
+            setOf(
+                Screen.KEYBOARD,
+                Screen.GAMEPAD,
+                Screen.MACROS,
+                Screen.CAPTURE,
+                Screen.SYSTEM,
+                Screen.DEVELOPER,
+                Screen.POWER,
+            )
 
         /** The screens built on one laptop's state and sending to it: a change of selection rebuilds them. */
         val laptopScreens =

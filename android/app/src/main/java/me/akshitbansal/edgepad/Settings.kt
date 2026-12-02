@@ -3,6 +3,7 @@ package me.akshitbansal.edgepad
 import android.content.Context
 import android.content.SharedPreferences
 import me.akshitbansal.edgepad.link.migrateSaved
+import me.akshitbansal.edgepad.screens.Carry
 import me.akshitbansal.edgepad.screens.ControlsPlan
 import me.akshitbansal.edgepad.screens.FnMode
 import me.akshitbansal.edgepad.screens.KeyboardSize
@@ -142,9 +143,13 @@ class Settings(
     /** A tick on taps, buttons and dial steps at the Media volume (the Accessibility page); [Sounds.on] mirrors it. */
     var sounds by flag("sounds", false)
 
+    /** Screen changes cross-fade and nothing grows or slides; [Carry.reduceMotion] mirrors it. */
+    var reduceMotion by flag("reduceMotion", false)
+
     init {
         Sounds.on = sounds
         Haptics.on = haptics
+        Carry.reduceMotion = reduceMotion
     }
 
     /** Share the clipboard with the selected laptop, when it offers to. Each laptop's own switch must be on too. */

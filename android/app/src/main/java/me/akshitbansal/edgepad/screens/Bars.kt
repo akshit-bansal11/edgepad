@@ -79,6 +79,22 @@ internal class NavBar(
     /** The back link's written name, hidden when it will not fit beside the title. */
     var label: View? = null
 
+    // DEV-13 (unproven cause): the last action's box was seen 45 px past the window edge, so half its glyph could
+    // not be tapped. Whatever overhangs the right edge is pulled back inside, so the box stays whole and centred.
+    override fun onLayout(
+        changed: Boolean,
+        left: Int,
+        top: Int,
+        right: Int,
+        bottom: Int,
+    ) {
+        super.onLayout(changed, left, top, right, bottom)
+        ends.lastOrNull()?.let { end ->
+            val over = end.right - (width - paddingRight)
+            if (over > 0 && end.left - over >= paddingLeft) end.offsetLeftAndRight(-over)
+        }
+    }
+
     override fun onMeasure(
         widthMeasureSpec: Int,
         heightMeasureSpec: Int,
