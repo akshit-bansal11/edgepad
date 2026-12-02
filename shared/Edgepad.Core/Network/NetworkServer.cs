@@ -104,6 +104,7 @@ internal sealed class NetworkServer(
             listener = opened;
             advertiser = announcing;
             running = stopping;
+            Sweep();
             return true;
         }
     }
@@ -173,6 +174,8 @@ internal sealed class NetworkServer(
     /// </summary>
     private void Serve(Socket socket, Action done, CancellationToken stopping)
     {
+        // Once a day at most: a clock check, nothing more, on every other connection.
+        Sweep();
         CancellationToken dropped;
         lock (gate)
         {
@@ -234,6 +237,18 @@ internal sealed class NetworkServer(
         {
             Log.Write($"A Wi-Fi or USB phone could not be served: {e.Message}");
             link.Release();
+        }
+    }
+
+    /// <summary>
+    /// Removes pairings with no device id that have not connected for 30 days (<see cref="PairedLinks.SweepIfDue"/>),
+    /// and their trust entries. Runs when listening starts and, at most once a day, as connections come in.
+    /// </summary>
+    private void Sweep()
+    {
+        foreach (var (id, _) in paired.SweepIfDue(trust.Connections.Get))
+        {
+            _ = trust.ForgetOne(PairedLinks.AddressOf(id));
         }
     }
 

@@ -245,6 +245,32 @@ public sealed class PairedLinksTests : IDisposable
         Assert.Equal([(Other, "Pixel (new)")], links.SetDeviceId(Phone, Device));
     }
 
+    [Fact]
+    public void APairingWithNoDeviceIdUnusedFor30DaysGoesAndOneWithADeviceIdStays()
+    {
+        var clock = DateTimeOffset.Parse("2026-12-01T00:00:00Z", System.Globalization.CultureInfo.InvariantCulture);
+        var links = new PairedLinks(LegacyPath, () => clock);
+        links.Add(Phone, Key, "Old phone");
+        links.Add(Other, Key, "New phone");
+        Assert.Empty(links.SetDeviceId(Other, "0123456789abcdef0123456789abcdef"));
+        const string Third = "00000000000000000000000000000003";
+        links.Add(Third, Key, "Seen lately");
+        var seen = clock.AddDays(20);
+        DateTimeOffset? LastConnected(string address) => address == PairedLinks.AddressOf(Third) ? seen : null;
+
+        // Not yet 30 days: nothing goes.
+        clock = clock.AddHours((29 * 24) + 12);
+        Assert.Empty(links.SweepIfDue(LastConnected));
+
+        // Past 30 days, but the sweep already ran less than a day ago.
+        clock = clock.AddHours(18);
+        Assert.Empty(links.SweepIfDue(LastConnected));
+
+        clock = clock.AddHours(8);
+        Assert.Equal([(Phone, "Old phone")], links.SweepIfDue(LastConnected));
+        Assert.Equal([(Other, "New phone"), (Third, "Seen lately")], NewLinks().List());
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("0123456789ABCDEF0123456789ABCDEF")]

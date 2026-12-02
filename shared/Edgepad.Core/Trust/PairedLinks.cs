@@ -56,6 +56,12 @@ internal sealed class PairedLinks
     private bool migrated;
     private bool legacy;
 
+    // When SweepIfDue last ran, this run.
+    private DateTimeOffset? lastSweep;
+
+    /// <summary>How long a pairing with no device id may go unused before <see cref="SweepIfDue"/> removes it.</summary>
+    public static readonly TimeSpan MaxIdle = TimeSpan.FromDays(30);
+
     /// <param name="legacyPath">
     /// Where 5.2.9 kept the pairings (<c>paired-links.txt</c>); <see cref="FileName"/> is kept in the same folder.
     /// </param>
@@ -220,6 +226,62 @@ internal sealed class PairedLinks
     }
 
     /// <summary>
+    /// Removes every pairing that has no device id and has not connected for <see cref="MaxIdle"/>: by
+    /// <paramref name="lastConnected"/> (the trust file's last-connected time for its <c>link:</c> address), or by when
+    /// it was paired or moved into this file, whichever is later. A phone that ever sent its device id is never removed
+    /// this way. Runs at most once a day; returns the pairings removed, for the caller to take out of the trust file
+    /// too. Each removal is logged by name only. Never moves <see cref="Generation"/>.
+    /// </summary>
+    public IReadOnlyList<(string Id, string Name)> SweepIfDue(Func<string, DateTimeOffset?> lastConnected)
+    {
+        lock (gate)
+        {
+            var at = now();
+            if (lastSweep is { } last && at - last < TimeSpan.FromDays(1))
+            {
+                return [];
+            }
+
+            lastSweep = at;
+            if (!TryRead(out var links) || legacy)
+            {
+                return [];
+            }
+
+            var stale = links.FindAll(link => link.DeviceId.Length == 0 && link.Added > 0 && at - LastUsed(link, lastConnected) > MaxIdle);
+            if (stale.Count == 0)
+            {
+                return [];
+            }
+
+            var rest = links.FindAll(link => !stale.Contains(link));
+            try
+            {
+                if (rest.Count == 0)
+                {
+                    File.Delete(path);
+                }
+                else
+                {
+                    Write(rest);
+                }
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Log.Write($"Unused paired phones could not be removed from {path}: {e.Message}");
+                return [];
+            }
+
+            foreach (var gone in stale)
+            {
+                Log.Write($"Removed the pairing of {gone.Name}: not connected for {(int)MaxIdle.TotalDays} days");
+            }
+
+            return [.. stale.Select(link => (link.Id, link.Name))];
+        }
+    }
+
+    /// <summary>
     /// Forgets one phone's pairing and keeps the others. True when it is gone or was never there; false when the file
     /// could not be read or rewritten. Moves <see cref="Generation"/> on, as <see cref="Forget"/> does.
     /// </summary>
@@ -305,6 +367,12 @@ internal sealed class PairedLinks
 
     // The file this run reads and writes.
     private string CurrentPath => legacy ? legacyPath : path;
+
+    private static DateTimeOffset LastUsed(Link link, Func<string, DateTimeOffset?> lastConnected)
+    {
+        var added = DateTimeOffset.FromUnixTimeSeconds(link.Added);
+        return lastConnected(AddressOf(link.Id)) is { } seen && seen > added ? seen : added;
+    }
 
     private static Link? Find(List<Link> links, string idHex) =>
         links.Find(link => string.Equals(link.Id, idHex, StringComparison.OrdinalIgnoreCase));
