@@ -164,11 +164,11 @@ class Settings(
     var naturalScroll by flag("naturalScroll", true)
 
     /**
-     * One finger held still draws a shape instead of dragging (the Shapes switch). On unless the user ever turned it
-     * off: the key is only written by that switch, so a phone that never touched it gets the new default, and the drag
-     * moves to tap, then press and hold (#12). It does nothing until a shape is drawn.
+     * One finger held still draws a shape instead of dragging (Settings > Trackpad > One-finger hold). Off by default,
+     * for everyone: a hold drags (owner, 2026-12-02). Stored values are kept as they are, so a user who turned it on
+     * keeps it on. Tap, then press and hold drags in both modes. It does nothing until a shape is drawn.
      */
-    var shapeHold by flag("shapeHold", true)
+    var shapeHold by flag("shapeHold", false)
 
     /** The Presenter screen turns slides with the volume keys; off leaves them to the system there too. */
     var presenterVolumeKeys by flag("presenterVolumeKeys", true)

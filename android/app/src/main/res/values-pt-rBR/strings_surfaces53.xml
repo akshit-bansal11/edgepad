@@ -18,4 +18,7 @@
   <string name="surface_seek_back">Voltar %1$d segundos</string>
   <string name="surface_seek_forward">Avançar %1$d segundos</string>
   <string name="air_mouse_hint">Incline o celular para mover o ponteiro. Apoie um dedo no pad para pausar.</string>
+  <string name="hold_title">Segurar com um dedo</string>
+  <string name="hold_drag">Arrastar</string>
+  <string name="hold_shape">Desenhar uma forma</string>
 </resources>

@@ -18,4 +18,7 @@
   <string name="surface_seek_back">%1$d초 뒤로</string>
   <string name="surface_seek_forward">%1$d초 앞으로</string>
   <string name="air_mouse_hint">휴대폰을 기울여 포인터를 움직입니다. 패드에 손가락을 올리면 일시정지합니다.</string>
+  <string name="hold_title">한 손가락 길게 누르기</string>
+  <string name="hold_drag">드래그</string>
+  <string name="hold_shape">도형 그리기</string>
 </resources>

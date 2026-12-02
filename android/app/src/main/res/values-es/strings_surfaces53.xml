@@ -18,4 +18,7 @@
   <string name="surface_seek_back">Retroceder %1$d segundos</string>
   <string name="surface_seek_forward">Avanzar %1$d segundos</string>
   <string name="air_mouse_hint">Inclina el teléfono para mover el puntero. Apoya un dedo en el panel para pausar.</string>
+  <string name="hold_title">Mantener un dedo</string>
+  <string name="hold_drag">Arrastrar</string>
+  <string name="hold_shape">Dibujar una forma</string>
 </resources>

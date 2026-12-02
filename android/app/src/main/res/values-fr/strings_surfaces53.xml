@@ -18,4 +18,7 @@
   <string name="surface_seek_back">Reculer de %1$d secondes</string>
   <string name="surface_seek_forward">Avancer de %1$d secondes</string>
   <string name="air_mouse_hint">Inclinez le téléphone pour déplacer le pointeur. Posez un doigt sur le pavé pour faire pause.</string>
+  <string name="hold_title">Maintien d\'un doigt</string>
+  <string name="hold_drag">Glisser</string>
+  <string name="hold_shape">Dessiner une forme</string>
 </resources>

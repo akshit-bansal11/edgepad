@@ -87,7 +87,15 @@ object SurfaceSettingsScreen {
                 hairline()
                 add(ui.link(ui.string(R.string.shapes_title), shapesSummary(ui, settings), rows.shapes))
                 hairline()
-                add(ui.toggle(ui.string(R.string.shapes_hold), settings.shapeHold) { settings.shapeHold = it })
+                add(
+                    ui.segmentedField(
+                        ui.string(R.string.hold_title),
+                        ui.segmented(
+                            listOf(ui.string(R.string.hold_drag), ui.string(R.string.hold_shape)),
+                            if (settings.shapeHold) 1 else 0,
+                        ) { settings.shapeHold = it == 1 },
+                    ),
+                )
             }
 
             section(ui.string(R.string.settings_display))

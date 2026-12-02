@@ -18,4 +18,7 @@
   <string name="surface_seek_back">%1$d saniye geri</string>
   <string name="surface_seek_forward">%1$d saniye ileri</string>
   <string name="air_mouse_hint">İşaretçiyi hareket ettirmek için telefonu eğin. Duraklatmak için pede bir parmak koyun.</string>
+  <string name="hold_title">Tek parmakla basılı tutma</string>
+  <string name="hold_drag">Sürükle</string>
+  <string name="hold_shape">Şekil çiz</string>
 </resources>

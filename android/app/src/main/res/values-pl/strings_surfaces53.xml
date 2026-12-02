@@ -18,4 +18,7 @@
   <string name="surface_seek_back">Wstecz o %1$d s</string>
   <string name="surface_seek_forward">Do przodu o %1$d s</string>
   <string name="air_mouse_hint">Przechyl telefon, aby przesunąć wskaźnik. Połóż palec na panelu, aby wstrzymać.</string>
+  <string name="hold_title">Przytrzymanie jednym palcem</string>
+  <string name="hold_drag">Przeciągnij</string>
+  <string name="hold_shape">Rysuj kształt</string>
 </resources>

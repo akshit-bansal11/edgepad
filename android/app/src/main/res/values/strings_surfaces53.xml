@@ -18,4 +18,7 @@
   <string name="surface_seek_back">Back %1$d seconds</string>
   <string name="surface_seek_forward">Forward %1$d seconds</string>
   <string name="air_mouse_hint">Tilt the phone to move the pointer. Rest a finger on the pad to pause it.</string>
+  <string name="hold_title">One-finger hold</string>
+  <string name="hold_drag">Drag</string>
+  <string name="hold_shape">Draw a shape</string>
 </resources>
