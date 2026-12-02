@@ -24,6 +24,7 @@ import me.akshitbansal.edgepad.link.PhoneNet
 import me.akshitbansal.edgepad.link.PhoneSnapshot
 import me.akshitbansal.edgepad.link.SignalLevel
 import me.akshitbansal.edgepad.link.ThermalLevel
+import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.xfer.XferPhase
 import me.akshitbansal.edgepad.link.xfer.XferSnapshot
 import me.akshitbansal.edgepad.protocol.BatteryKind
@@ -34,6 +35,7 @@ import me.akshitbansal.edgepad.screens.AiScreen
 import me.akshitbansal.edgepad.screens.AppearanceScreen
 import me.akshitbansal.edgepad.screens.CaptureSettingsScreen
 import me.akshitbansal.edgepad.screens.ControlsPlan
+import me.akshitbansal.edgepad.screens.ControlsSettingsScreen
 import me.akshitbansal.edgepad.screens.ControlsPopup
 import me.akshitbansal.edgepad.screens.CornersScreen
 import me.akshitbansal.edgepad.screens.DataUsesScreen
@@ -41,18 +43,24 @@ import me.akshitbansal.edgepad.screens.DeviceChip
 import me.akshitbansal.edgepad.screens.DialFeelScreen
 import me.akshitbansal.edgepad.screens.FnMode
 import me.akshitbansal.edgepad.screens.GamepadLayoutScreen
+import me.akshitbansal.edgepad.screens.GamepadSettingsScreen
 import me.akshitbansal.edgepad.screens.KeyboardScreen
+import me.akshitbansal.edgepad.screens.KeyboardSettingsScreen
 import me.akshitbansal.edgepad.screens.KeyboardSize
+import me.akshitbansal.edgepad.screens.MacroSettingsScreen
 import me.akshitbansal.edgepad.screens.MediaLayoutScreen
 import me.akshitbansal.edgepad.screens.NetworkScreen
 import me.akshitbansal.edgepad.screens.PhoneScreen
 import me.akshitbansal.edgepad.screens.PresenterSettingsScreen
 import me.akshitbansal.edgepad.screens.ProfilesScreen
 import me.akshitbansal.edgepad.screens.RingGauge
+import me.akshitbansal.edgepad.screens.SettingsPages
 import me.akshitbansal.edgepad.screens.SettingsScreen
 import me.akshitbansal.edgepad.screens.ShapeDrawScreen
+import me.akshitbansal.edgepad.screens.SurfaceSettingsScreen
 import me.akshitbansal.edgepad.screens.StencilIcon
 import me.akshitbansal.edgepad.screens.SystemScreen
+import me.akshitbansal.edgepad.screens.Tiles
 import me.akshitbansal.edgepad.screens.TipCard
 import me.akshitbansal.edgepad.screens.Ui
 import me.akshitbansal.edgepad.screens.XferCardView
@@ -114,25 +122,89 @@ class GallerySamples(
 
             // The app's Settings, top to bottom.
             "settings" -> {
-                SettingsScreen.build(
-                    ui,
-                    settings,
-                    "Edgepad 5.0.0 · protocol 6",
-                    ui.string(R.string.pairing_title),
-                    SettingsScreen.Update(ui.string(R.string.updates_title)) {},
+                val laptop = SettingsScreen.Linked("sample", "Sample laptop", Transport.WIFI, SAMPLE_RTT_MS.toDouble())
+                val routes =
                     SettingsScreen.Routes(
                         devices = {},
+                        connection = {},
+                        screens = {},
+                        appearance = {},
+                        accessibility = {},
                         guide = {},
-                        documentation = {},
-                        update = {},
-                        licences = {},
-                        uses = {},
-                        sideways = {},
-                        clipboard = {},
-                        stayConnected = {},
+                        advanced = {},
+                        about = {},
                         back = {},
-                    ),
-                )
+                    )
+                SettingsScreen.build(ui, ui.string(R.string.pairing_title), listOf(laptop), 2, HashMap(), routes)
+            }
+
+            "settings-offline" -> {
+                val routes =
+                    SettingsScreen.Routes({}, {}, {}, {}, {}, {}, {}, {}, {})
+                SettingsScreen.build(ui, ui.string(R.string.pairing_title), emptyList(), 0, HashMap(), routes)
+            }
+
+            "settings-connection" -> {
+                SettingsPages.connection(ui, settings, {}, {}, {}) {}
+            }
+
+            "settings-screens" -> {
+                val rows =
+                    listOf(
+                        SettingsPages.ScreenRow(R.string.gestures_title, Tiles.TRACKPAD, false) {},
+                        SettingsPages.ScreenRow(R.string.controls_title, Tiles.CONTROLS, true) {},
+                        SettingsPages.ScreenRow(R.string.keyboard_title, Tiles.KEYBOARD, true) {},
+                        SettingsPages.ScreenRow(R.string.controls_gamepad, Tiles.GAMEPAD, true) {},
+                        SettingsPages.ScreenRow(R.string.macros_title, Tiles.MACROS, true) {},
+                        SettingsPages.ScreenRow(R.string.controls_capture, Tiles.CAPTURE, true) {},
+                        SettingsPages.ScreenRow(R.string.presenter_title, Tiles.PRESENTER, true) {},
+                    )
+                SettingsPages.screens(ui, rows, true) {}
+            }
+
+            "settings-appearance" -> {
+                SettingsPages.appearance(ui, settings, {}) {}
+            }
+
+            "settings-guide" -> {
+                SettingsPages.guide(ui, {}, {}, {}) {}
+            }
+
+            "settings-advanced" -> {
+                SettingsPages.advanced(ui, developer = false, editable = true, onDeveloper = {}) {}
+            }
+
+            "settings-about" -> {
+                val routes = SettingsPages.AboutRoutes({}, {}, {}, {}, {})
+                val update = SettingsPages.Update(ui.string(R.string.updates_current)) {}
+                SettingsPages.about(ui, settings, "Edgepad 5.3.0 · protocol 6", update, routes) {}
+            }
+
+            "keyboard-settings" -> {
+                KeyboardSettingsScreen.build(ui, settings, {}) {}
+            }
+
+            "gamepad-settings" -> {
+                GamepadSettingsScreen.build(ui, "Xbox", {}, {}) {}
+            }
+
+            "controls-settings" -> {
+                ControlsSettingsScreen.build(ui, settings, {}) {}
+            }
+
+            "macro-settings" -> {
+                MacroSettingsScreen.build(ui, settings, null, {}) {}
+            }
+
+            "trackpad-settings", "trackpad-dials", "trackpad-display" -> {
+                val rows = SurfaceSettingsScreen.Rows({}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+                val routes =
+                    SurfaceSettingsScreen.Routes(rows, {}, {}, false, {}, false, {}, { true }, {})
+                when (name) {
+                    "trackpad-dials" -> SurfaceSettingsScreen.dials(ui, settings, routes)
+                    "trackpad-display" -> SurfaceSettingsScreen.display(ui, settings, routes)
+                    else -> SurfaceSettingsScreen.build(ui, settings, ui.string(R.string.settings_surface), routes)
+                }
             }
 
             "data-uses" -> {
