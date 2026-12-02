@@ -41,6 +41,8 @@ public enum LocalNetwork {
         defer { freeifaddrs(head) }
         var subnets: [Subnet] = []
         for entry in sequence(first: first, next: { $0.pointee.ifa_next }) {
+            // A switched-off interface's old subnet is not this Mac's network; a tunnel (utun) that is up counts.
+            guard entry.pointee.ifa_flags & UInt32(IFF_UP) != 0 else { continue }
             guard let address = entry.pointee.ifa_addr, let mask = entry.pointee.ifa_netmask else { continue }
             switch Int32(address.pointee.sa_family) {
             case AF_INET:

@@ -18,6 +18,7 @@ internal static class LocalNetwork
     /// True for <paramref name="remote"/> on this laptop's networks. Reads the adapter list on every call: a tether
     /// plugged in a moment ago counts at once. When the list cannot be read the connection is let through, logged
     /// once, as before this check existed: refusing every phone would be worse than the pairing spam it guards against.
+    /// Any failure, not only the documented ones: this runs on the accept loop, which must never die of it.
     /// </summary>
     public static bool IsLocal(IPAddress remote)
     {
@@ -26,13 +27,20 @@ internal static class LocalNetwork
         {
             foreach (var nic in NetworkInterface.GetAllNetworkInterfaces())
             {
+                // A switched-off adapter's old subnet is not this laptop's network. Unknown stays: Linux reports a tunnel
+                // (Tailscale) and the loopback that way, and a tunnel's peers count as local.
+                if (nic.OperationalStatus is not (OperationalStatus.Up or OperationalStatus.Unknown))
+                {
+                    continue;
+                }
+
                 foreach (var unicast in nic.GetIPProperties().UnicastAddresses)
                 {
                     local.Add((unicast.Address, unicast.PrefixLength));
                 }
             }
         }
-        catch (Exception e) when (e is NetworkInformationException or PlatformNotSupportedException)
+        catch (Exception e)
         {
             if (Interlocked.Exchange(ref unreadableLogged, 1) == 0)
             {
