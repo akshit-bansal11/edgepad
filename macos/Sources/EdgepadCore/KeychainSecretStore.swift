@@ -19,20 +19,22 @@ public final class KeychainSecretStore: SecretStore {
     }
 
     public func get(_ name: String) -> String? {
-        guard Self.valid(name) else { return nil }
+        (try? lookup(name).get()) ?? nil
+    }
+
+    public func lookup(_ name: String) -> Result<String?, SecretReadError> {
+        guard Self.valid(name) else { return .success(nil) }
         var query = base(name)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
         var found: CFTypeRef?
         let status = SecItemCopyMatching(query as CFDictionary, &found)
-        guard status == errSecSuccess else {
-            if status != errSecItemNotFound {
-                Log.write("The Keychain could not be read: \(status)")
-            }
-            return nil
+        if status == errSecItemNotFound { return .success(nil) }
+        guard status == errSecSuccess, let data = found as? Data, let text = String(data: data, encoding: .utf8) else {
+            Log.write("The Keychain could not be read: \(status)")
+            return .failure(SecretReadError())
         }
-        guard let data = found as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+        return .success(text)
     }
 
     public func set(_ name: String, _ value: String) -> Bool {

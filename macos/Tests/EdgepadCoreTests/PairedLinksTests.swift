@@ -6,8 +6,13 @@ import XCTest
 private final class PairingSecrets: SecretStore {
     var items: [String: String] = [:]
     var refuses = false
+    var readFails = false
 
-    func get(_ name: String) -> String? { items[name] }
+    func get(_ name: String) -> String? { readFails ? nil : items[name] }
+
+    func lookup(_ name: String) -> Result<String?, SecretReadError> {
+        readFails ? .failure(SecretReadError()) : .success(items[name])
+    }
 
     func set(_ name: String, _ value: String) -> Bool {
         guard !refuses else { return false }
@@ -87,6 +92,27 @@ final class PairedLinksTests: XCTestCase {
 
         XCTAssertEqual(PairedLinks(path: legacyPath, store: PairingSecrets()).find(phone)?.key, key)
         XCTAssertTrue(FileManager.default.fileExists(atPath: legacyPath))
+    }
+
+    func testPairingWhileTheKeychainWillNotBeReadKeepsEveryOtherKey() {
+        let secrets = PairingSecrets()
+        let first = PairedLinks(path: legacyPath, store: secrets)
+        XCTAssertTrue(first.add(phone, key: key, name: "Pixel", since: first.generation))
+
+        // After an update the owner denies the Keychain: pairing another phone must not write over the item.
+        secrets.readFails = true
+        let denied = PairedLinks(path: legacyPath, store: secrets)
+        let otherKey = [UInt8](repeating: 9, count: 32)
+        XCTAssertNil(denied.find(phone))
+        XCTAssertTrue(denied.add(other, key: otherKey, name: "Tablet", since: denied.generation))
+        XCTAssertEqual(denied.find(other)?.key, otherKey)
+
+        // Allowed again, in the same run and the next: both phones' keys are there.
+        secrets.readFails = false
+        XCTAssertEqual(denied.find(phone)?.key, key)
+        let next = PairedLinks(path: legacyPath, store: secrets)
+        XCTAssertEqual(next.find(phone)?.key, key)
+        XCTAssertEqual(next.find(other)?.key, otherKey)
     }
 
     func testAKeyGoneFromTheKeychainIsReportedOnceAndThePhonePairsAgain() {

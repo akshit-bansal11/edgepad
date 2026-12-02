@@ -255,16 +255,20 @@ public final class PairedLinks {
     private func open(_ link: Link) -> [UInt8]? {
         switch link.scheme {
         case Self.plain: return link.data
-        case Self.keychain: return keychainKeys()[link.id.lowercased()]
+        case Self.keychain: return keychainKeys()?[link.id.lowercased()]
         default: return nil
         }
     }
 
-    /// The Keychain item's keys, read once per run; empty when there is no store, no item, or it cannot be read.
-    private func keychainKeys() -> [String: [UInt8]] {
+    /// The Keychain item's keys, read once per run; empty when there is no store or no item. Nil when the Keychain
+    /// would not give the item back (the owner denied it after an update, say): never cached, so the next use asks
+    /// again, and never taken for "no keys", which would let `seal` write over every other phone's key.
+    private func keychainKeys() -> [String: [UInt8]]? {
         if let keys { return keys }
+        guard let store else { return [:] }
+        guard case .success(let text) = store.lookup(Self.keychainItem) else { return nil }
         var read: [String: [UInt8]] = [:]
-        for line in (store?.get(Self.keychainItem) ?? "").split(separator: "\n") {
+        for line in (text ?? "").split(separator: "\n") {
             let parts = line.split(separator: "\t")
             if parts.count == 2, let key = Data(base64Encoded: String(parts[1])), key.count == Self.keyLength {
                 read[String(parts[0]).lowercased()] = Array(key)
@@ -275,31 +279,38 @@ public final class PairedLinks {
     }
 
     /// `links` with every plain key moved into the Keychain item, when there is a store and it takes them; the item
-    /// keeps exactly the keys of `links`. When the Keychain refuses, the keys stay plain in the file, as before this
-    /// build, and that is logged once.
+    /// keeps exactly the keys of `links`. When the Keychain refuses, or its item cannot be read (writing it then would
+    /// lose the keys already in it), the keys stay plain in the file, as before this build, and that is logged once.
     private func seal(_ links: [Link]) -> [Link] {
         guard let store else { return links }
+        guard let held = keychainKeys() else {
+            logKeychainFailed()
+            return links
+        }
         var wanted: [String: [UInt8]] = [:]
         for link in links {
             if link.scheme == Self.plain {
                 wanted[link.id.lowercased()] = link.data
-            } else if link.scheme == Self.keychain, let key = keychainKeys()[link.id.lowercased()] {
+            } else if link.scheme == Self.keychain, let key = held[link.id.lowercased()] {
                 wanted[link.id.lowercased()] = key
             }
         }
         let text = wanted.sorted { $0.key < $1.key }.map { "\($0.key)\t\(Data($0.value).base64EncodedString())\n" }
             .joined()
-        if wanted != keychainKeys() {
+        if wanted != held {
             if !(wanted.isEmpty ? deleteItem(store) : store.set(Self.keychainItem, text)) {
-                if !keychainFailedLogged {
-                    keychainFailedLogged = true
-                    Log.write("The pairing keys could not be saved in the Keychain, so they stay in \(path) for now")
-                }
+                logKeychainFailed()
                 return links
             }
             keys = wanted
         }
         return links.map { $0.scheme == Self.plain ? $0.with(scheme: Self.keychain, data: []) : $0 }
+    }
+
+    private func logKeychainFailed() {
+        guard !keychainFailedLogged else { return }
+        keychainFailedLogged = true
+        Log.write("The pairing keys could not be saved in the Keychain, so they stay in \(path) for now")
     }
 
     private func deleteItem(_ store: SecretStore) -> Bool {
