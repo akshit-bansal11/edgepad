@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.surface
 
+import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.TextKind
 import kotlin.math.abs
@@ -19,4 +20,24 @@ object Seek {
     fun text(seconds: Int): String = (if (seconds < 0) "-" else "+") + abs(seconds).coerceIn(1, WIRE_MAX)
 
     fun frame(seconds: Int): Frame = TextKind.MEDIA_SEEK.frame(text(seconds))
+
+    /** Whether the skip buttons jump by seconds: the user turned it on and the laptop sent Feature.SEEK. */
+    fun active(
+        enabled: Boolean,
+        laptopSeeks: Boolean,
+    ): Boolean = enabled && laptopSeeks
+
+    /** What a skip button sends: a seek by seconds when [active], else its own previous or next track action. */
+    fun route(
+        action: ActionId,
+        active: Boolean,
+        back: Int,
+        forward: Int,
+    ): Frame =
+        when {
+            !active -> action.frame()
+            action == ActionId.PREVIOUS_TRACK -> frame(-back)
+            action == ActionId.NEXT_TRACK -> frame(forward)
+            else -> action.frame()
+        }
 }

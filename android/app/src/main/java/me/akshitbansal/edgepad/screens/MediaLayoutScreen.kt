@@ -47,6 +47,8 @@ object MediaLayoutScreen {
     /** What the editor moves: the two media pieces, or the widgets. */
     enum class Scope { MEDIA, WIDGETS }
 
+    private const val DIM_SWITCH = 0.38f
+
     private val scaleRange = StepRange(Settings.MIN_MEDIA_SCALE, Settings.MAX_MEDIA_SCALE, 0.1f)
 
     /** [developer]: whether the AI widget is offered, as the Widgets page offers it. */
@@ -96,7 +98,7 @@ object MediaLayoutScreen {
                         },
                         close,
                     )
-                if (seek && !widgets) (panel as? LinearLayout)?.addView(seekRows(ui, settings), 1)
+                if (!widgets) (panel as? LinearLayout)?.addView(seekRows(ui, settings, seek), 1)
                 panel
             }
         TipCard.show(
@@ -109,11 +111,37 @@ object MediaLayoutScreen {
         return root
     }
 
-    /** The skip buttons' seconds, one slider each, for a laptop that can seek. */
+    /**
+     * The switch that makes the skip buttons jump by seconds, and while it is on, one slider each for the seconds.
+     * A laptop that cannot seek leaves the switch dimmed, off and saying why; the stored choice is kept.
+     */
     private fun seekRows(
         ui: Ui,
         settings: Settings,
+        laptopSeeks: Boolean,
     ): View =
+        LinearLayout(ui.context).apply {
+            orientation = LinearLayout.VERTICAL
+            val sliders = seekSliders(ui, settings)
+            val on = laptopSeeks && settings.seekBySeconds
+            sliders.visibility = if (on) View.VISIBLE else View.GONE
+            val switch =
+                ui.toggle(ui.string(R.string.media_seek_by_seconds), on) { checked ->
+                    settings.seekBySeconds = checked
+                    sliders.visibility = if (checked) View.VISIBLE else View.GONE
+                }
+            switch.isEnabled = laptopSeeks
+            switch.alpha = if (laptopSeeks) 1f else DIM_SWITCH
+            addView(switch)
+            if (!laptopSeeks) addView(ui.text(ui.string(R.string.stats_unavailable), Type.SMALL, ui.palette.dim))
+            addView(sliders)
+        }
+
+    /** The skip buttons' seconds, one slider each. */
+    private fun seekSliders(
+        ui: Ui,
+        settings: Settings,
+    ): LinearLayout =
         LinearLayout(ui.context).apply {
             orientation = LinearLayout.VERTICAL
             val rows =

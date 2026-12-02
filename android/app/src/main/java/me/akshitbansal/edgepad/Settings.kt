@@ -361,6 +361,11 @@ class Settings(
             prefs.edit().putFloat(layoutKey(KEY_MEDIA_SCALE), scale).apply()
         }
 
+    /** Whether the skip buttons jump by seconds, with a laptop that can seek; off, they change track. */
+    var seekBySeconds: Boolean
+        get() = prefs.getBoolean("seekBySeconds", false)
+        set(value) = prefs.edit().putBoolean("seekBySeconds", value).apply()
+
     /** Seconds the skip-back button jumps, with a laptop that can seek. */
     var seekBack: Int
         get() = prefs.getInt("seekBack", Seek.DEFAULT_BACK).coerceIn(Seek.MIN_SECONDS, Seek.MAX_SECONDS)

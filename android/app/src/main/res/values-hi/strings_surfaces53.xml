@@ -14,5 +14,8 @@
   <string name="media_seek_back">पीछे जाएँ</string>
   <string name="media_seek_forward">आगे जाएँ</string>
   <string name="seconds_value">%1$d से.</string>
+  <string name="media_seek_by_seconds">स्किप बटन सेकंड के हिसाब से कूदें</string>
+  <string name="surface_seek_back">%1$d सेकंड पीछे</string>
+  <string name="surface_seek_forward">%1$d सेकंड आगे</string>
   <string name="air_mouse_hint">पॉइंटर हिलाने के लिए फ़ोन झुकाएँ। रोकने के लिए पैड पर एक उँगली रखें।</string>
 </resources>

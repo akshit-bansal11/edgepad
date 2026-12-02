@@ -14,5 +14,8 @@
   <string name="media_seek_back">Назад</string>
   <string name="media_seek_forward">Вперёд</string>
   <string name="seconds_value">%1$d с</string>
+  <string name="media_seek_by_seconds">Кнопки пропуска перематывают на секунды</string>
+  <string name="surface_seek_back">Назад на %1$d с</string>
+  <string name="surface_seek_forward">Вперёд на %1$d с</string>
   <string name="air_mouse_hint">Наклоняйте телефон, чтобы двигать указатель. Приложите палец к панели, чтобы приостановить.</string>
 </resources>

@@ -14,5 +14,8 @@
   <string name="media_seek_back">Retroceder</string>
   <string name="media_seek_forward">Avanzar</string>
   <string name="seconds_value">%1$d s</string>
+  <string name="media_seek_by_seconds">Los botones de salto avanzan por segundos</string>
+  <string name="surface_seek_back">Retroceder %1$d segundos</string>
+  <string name="surface_seek_forward">Avanzar %1$d segundos</string>
   <string name="air_mouse_hint">Inclina el teléfono para mover el puntero. Apoya un dedo en el panel para pausar.</string>
 </resources>

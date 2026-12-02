@@ -14,5 +14,8 @@
   <string name="media_seek_back">Reculer</string>
   <string name="media_seek_forward">Avancer</string>
   <string name="seconds_value">%1$d s</string>
+  <string name="media_seek_by_seconds">Les boutons de saut avancent en secondes</string>
+  <string name="surface_seek_back">Reculer de %1$d secondes</string>
+  <string name="surface_seek_forward">Avancer de %1$d secondes</string>
   <string name="air_mouse_hint">Inclinez le téléphone pour déplacer le pointeur. Posez un doigt sur le pavé pour faire pause.</string>
 </resources>

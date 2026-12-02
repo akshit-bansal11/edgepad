@@ -14,5 +14,8 @@
   <string name="media_seek_back">Geri atla</string>
   <string name="media_seek_forward">İleri atla</string>
   <string name="seconds_value">%1$d sn</string>
+  <string name="media_seek_by_seconds">Atlama düğmeleri saniye kadar atlasın</string>
+  <string name="surface_seek_back">%1$d saniye geri</string>
+  <string name="surface_seek_forward">%1$d saniye ileri</string>
   <string name="air_mouse_hint">İşaretçiyi hareket ettirmek için telefonu eğin. Duraklatmak için pede bir parmak koyun.</string>
 </resources>

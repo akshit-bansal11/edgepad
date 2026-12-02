@@ -14,5 +14,8 @@
   <string name="media_seek_back">Terugspoelen</string>
   <string name="media_seek_forward">Vooruitspoelen</string>
   <string name="seconds_value">%1$d s</string>
+  <string name="media_seek_by_seconds">Springknoppen springen in seconden</string>
+  <string name="surface_seek_back">%1$d seconden terug</string>
+  <string name="surface_seek_forward">%1$d seconden vooruit</string>
   <string name="air_mouse_hint">Kantel de telefoon om de aanwijzer te bewegen. Leg een vinger op het pad om te pauzeren.</string>
 </resources>

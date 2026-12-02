@@ -14,5 +14,8 @@
   <string name="media_seek_back">تخطي للخلف</string>
   <string name="media_seek_forward">تخطي للأمام</string>
   <string name="seconds_value">%1$d ث</string>
+  <string name="media_seek_by_seconds">أزرار التخطي تقفز بالثواني</string>
+  <string name="surface_seek_back">رجوع %1$d ثانية</string>
+  <string name="surface_seek_forward">تقدم %1$d ثانية</string>
   <string name="air_mouse_hint">أمل الهاتف لتحريك المؤشر. ضع إصبعا على اللوحة للإيقاف المؤقت.</string>
 </resources>

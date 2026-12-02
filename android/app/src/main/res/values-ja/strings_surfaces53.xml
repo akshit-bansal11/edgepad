@@ -14,5 +14,8 @@
   <string name="media_seek_back">戻る</string>
   <string name="media_seek_forward">進む</string>
   <string name="seconds_value">%1$d 秒</string>
+  <string name="media_seek_by_seconds">スキップボタンで秒数ジャンプ</string>
+  <string name="surface_seek_back">%1$d 秒戻る</string>
+  <string name="surface_seek_forward">%1$d 秒進む</string>
   <string name="air_mouse_hint">スマホを傾けるとポインターが動きます。パッドに指を置くと一時停止します。</string>
 </resources>

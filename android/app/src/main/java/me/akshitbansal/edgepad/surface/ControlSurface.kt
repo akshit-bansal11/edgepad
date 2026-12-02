@@ -1792,14 +1792,12 @@ class ControlSurface(
         trailLength = minOf(trailLength + 1, TRAIL)
     }
 
-    /** Skip buttons seek by seconds when the laptop can; otherwise they are the previous and next track. */
+    /** Whether the skip buttons jump by seconds: switched on in Media layout and the laptop can seek. */
+    private fun seeking(): Boolean = Seek.active(settings.seekBySeconds, Feature.SEEK in state.features)
+
+    /** Skip buttons seek by seconds when [seeking]; otherwise they are the previous and next track. */
     private fun transportFrame(action: ActionId): Frame =
-        when {
-            Feature.SEEK !in state.features -> action.frame()
-            action == ActionId.PREVIOUS_TRACK -> Seek.frame(-settings.seekBack)
-            action == ActionId.NEXT_TRACK -> Seek.frame(settings.seekForward)
-            else -> action.frame()
-        }
+        Seek.route(action, seeking(), settings.seekBack, settings.seekForward)
 
     private fun transportAt(
         x: Float,
@@ -1872,7 +1870,19 @@ class ControlSurface(
             info.contentDescription = "${info.contentDescription}. $leftDescription. $rightDescription"
             info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_air_off, pillLine))
         }
-        for (action in accessibilityActions.keys) info.addAction(action)
+        val seconds = seeking()
+        for (action in accessibilityActions.keys) {
+            // Jumping by seconds, the skip actions say so, with the seconds set in Media layout.
+            if (!seconds || (action.id != R.id.action_next_track && action.id != R.id.action_previous_track)) {
+                info.addAction(action)
+            }
+        }
+        if (seconds) {
+            val back = context.getString(R.string.surface_seek_back, settings.seekBack)
+            val forward = context.getString(R.string.surface_seek_forward, settings.seekForward)
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_previous_track, back))
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_next_track, forward))
+        }
         // Labelled with what the strip shows, so the levels are read when the user looks, never announced.
         if (!trackpadOnly) {
             val label = strip.summary.ifEmpty { context.getString(R.string.battery_title) }

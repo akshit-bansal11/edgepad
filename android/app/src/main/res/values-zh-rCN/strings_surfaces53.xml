@@ -14,5 +14,8 @@
   <string name="media_seek_back">后退</string>
   <string name="media_seek_forward">快进</string>
   <string name="seconds_value">%1$d 秒</string>
+  <string name="media_seek_by_seconds">跳转按钮按秒数跳转</string>
+  <string name="surface_seek_back">后退 %1$d 秒</string>
+  <string name="surface_seek_forward">快进 %1$d 秒</string>
   <string name="air_mouse_hint">倾斜手机即可移动指针。将手指放在触控板上可暂停。</string>
 </resources>
