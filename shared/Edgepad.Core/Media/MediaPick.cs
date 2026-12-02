@@ -1,0 +1,86 @@
+namespace Edgepad.Media;
+
+/// <summary>
+/// One media player as a laptop sees it at one moment. <paramref name="Id"/> stays the same while the player runs (an app
+/// id, a bus name) and is never a title. <paramref name="InFront"/>: one of its windows is the topmost app window on some
+/// display (not minimized, not hidden).
+/// </summary>
+internal readonly record struct MediaPlayer(string Id, bool Playing, bool InFront);
+
+/// <summary>
+/// Which player the phone's media card shows, and so which one every media control goes to. The same rules on Windows,
+/// Linux and (in Swift, MediaPick.swift) the Mac:
+/// 1. exactly one player playing: that one;
+/// 2. several playing: the playing one in front; with none of them in front, the one that started playing last; a tie
+///    keeps the previous choice;
+/// 3. nothing playing: the one player in front; with none, or two or more, in front: nothing.
+/// Not thread-safe: each laptop calls it from one place at a time.
+/// </summary>
+internal sealed class MediaPick
+{
+    // When each playing player started playing, on the caller's clock; a player leaves when it stops.
+    private readonly Dictionary<string, long> since = new(StringComparer.Ordinal);
+
+    /// <summary>The id of the player the last <see cref="Choose"/> picked; null for nothing.</summary>
+    public string? Chosen { get; private set; }
+
+    /// <summary>
+    /// Picks from <paramref name="players"/> at <paramref name="now"/>, any clock that only goes forward, and remembers the
+    /// answer. Logs one line when the answer changes: counts and the player's id, never a title.
+    /// </summary>
+    public string? Choose(IReadOnlyList<MediaPlayer> players, long now)
+    {
+        foreach (var id in since.Keys.Where(id => !players.Any(p => p.Playing && p.Id == id)).ToList())
+        {
+            since.Remove(id);
+        }
+
+        foreach (var player in players)
+        {
+            if (player.Playing)
+            {
+                since.TryAdd(player.Id, now);
+            }
+        }
+
+        var next = Rule(players, since, Chosen);
+        if (next != Chosen)
+        {
+            Log.Write(
+                $"Media card: {next ?? "nothing"} ({players.Count} players, {players.Count(p => p.Playing)} playing, " +
+                $"{players.Count(p => p.InFront)} in front)");
+        }
+
+        Chosen = next;
+        return next;
+    }
+
+    /// <summary>The rules themselves, from the players, when each playing one started, and the previous choice.</summary>
+    internal static string? Rule(IReadOnlyList<MediaPlayer> players, IReadOnlyDictionary<string, long> since, string? previous)
+    {
+        var playing = players.Where(p => p.Playing).ToList();
+        if (playing.Count == 0)
+        {
+            var front = players.Where(p => p.InFront).ToList();
+            return front.Count == 1 ? front[0].Id : null;
+        }
+
+        if (playing.Count == 1)
+        {
+            return playing[0].Id;
+        }
+
+        var inFront = playing.Where(p => p.InFront).ToList();
+        var pool = inFront.Count > 0 ? inFront : playing;
+        var latest = pool.Max(Since);
+        var tied = pool.Where(p => Since(p) == latest).ToList();
+        if (tied.Count > 1 && previous is not null && tied.Any(p => p.Id == previous))
+        {
+            return previous;
+        }
+
+        return tied[0].Id;
+
+        long Since(MediaPlayer player) => since.TryGetValue(player.Id, out var at) ? at : 0;
+    }
+}

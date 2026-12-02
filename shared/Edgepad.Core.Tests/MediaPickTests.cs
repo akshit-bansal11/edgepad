@@ -1,0 +1,96 @@
+using Edgepad.Media;
+using Xunit;
+
+namespace Edgepad.Tests;
+
+public sealed class MediaPickTests
+{
+    private static MediaPlayer Playing(string id, bool inFront = false) => new(id, true, inFront);
+
+    private static MediaPlayer Paused(string id, bool inFront = false) => new(id, false, inFront);
+
+    private static string? Rule(MediaPlayer[] players, string? previous = null, Dictionary<string, long>? since = null) =>
+        MediaPick.Rule(players, since ?? new Dictionary<string, long>(), previous);
+
+    [Fact]
+    public void TheOnePlayerPlayingIsShownWhereverItIs()
+    {
+        Assert.Equal("vlc", Rule([Playing("vlc"), Paused("spotify", inFront: true)]));
+        Assert.Equal("vlc", Rule([Paused("spotify"), Playing("vlc")], previous: "spotify"));
+    }
+
+    [Fact]
+    public void OfSeveralPlayingTheOneInFrontIsShown()
+    {
+        Assert.Equal("spotify", Rule([Playing("vlc"), Playing("spotify", inFront: true)], previous: "vlc"));
+    }
+
+    [Fact]
+    public void OfSeveralPlayingWithNoneInFrontTheLastToStartIsShown()
+    {
+        var since = new Dictionary<string, long> { ["vlc"] = 100, ["spotify"] = 200 };
+        Assert.Equal("spotify", Rule([Playing("vlc"), Playing("spotify")], previous: "vlc", since: since));
+    }
+
+    [Fact]
+    public void SeveralPlayingInFrontOnTwoDisplaysGoByWhichStartedLast()
+    {
+        var since = new Dictionary<string, long> { ["vlc"] = 300, ["spotify"] = 200, ["chrome"] = 400 };
+        var players = new[] { Playing("vlc", inFront: true), Playing("spotify", inFront: true), Playing("chrome") };
+        Assert.Equal("vlc", Rule(players, since: since));
+    }
+
+    [Fact]
+    public void ATieKeepsThePreviousChoice()
+    {
+        var since = new Dictionary<string, long> { ["vlc"] = 100, ["spotify"] = 100 };
+        Assert.Equal("vlc", Rule([Playing("spotify"), Playing("vlc")], previous: "vlc", since: since));
+        Assert.Equal("spotify", Rule([Playing("vlc"), Playing("spotify")], previous: "spotify", since: since));
+    }
+
+    [Fact]
+    public void WithNothingPlayingTheOnePlayerInFrontIsShown()
+    {
+        // Spotify topmost on the laptop's screen, VLC behind another window on the monitor.
+        Assert.Equal("spotify", Rule([Paused("spotify", inFront: true), Paused("vlc")]));
+    }
+
+    [Fact]
+    public void WithNothingPlayingAndNoPlayerInFrontNothingIsShown()
+    {
+        Assert.Null(Rule([Paused("spotify"), Paused("vlc")], previous: "vlc"));
+        Assert.Null(Rule([Paused("spotify")], previous: "spotify"));
+        Assert.Null(Rule([]));
+    }
+
+    [Fact]
+    public void WithNothingPlayingAndTwoPlayersInFrontNothingIsShown()
+    {
+        Assert.Null(Rule([Paused("spotify", inFront: true), Paused("vlc", inFront: true)], previous: "spotify"));
+    }
+
+    [Fact]
+    public void APausedPlayerThatFlickersDoesNotTakeTheCardFromOneThatPlays()
+    {
+        // The 5.2.9 bug: VLC paused behind the terminal, Spotify playing. The card stays on Spotify every second.
+        var pick = new MediaPick();
+        for (var second = 0; second < 5; second++)
+        {
+            Assert.Equal("spotify", pick.Choose([Paused("vlc"), Playing("spotify")], second));
+        }
+    }
+
+    [Fact]
+    public void ThePlayerThatStartsLaterTakesTheCard()
+    {
+        var pick = new MediaPick();
+        Assert.Equal("vlc", pick.Choose([Playing("vlc"), Paused("spotify")], 1));
+        Assert.Equal("spotify", pick.Choose([Playing("vlc"), Playing("spotify")], 2));
+        Assert.Equal("spotify", pick.Choose([Playing("vlc"), Playing("spotify")], 3));
+
+        // VLC stops and starts again: now it is the later one.
+        Assert.Equal("spotify", pick.Choose([Paused("vlc"), Playing("spotify")], 4));
+        Assert.Equal("vlc", pick.Choose([Playing("vlc"), Playing("spotify")], 5));
+        Assert.Equal("vlc", pick.Chosen);
+    }
+}
