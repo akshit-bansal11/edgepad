@@ -15,8 +15,18 @@
   <string name="media_seek_forward">Przewiń do przodu</string>
   <string name="seconds_value">%1$d s</string>
   <string name="media_seek_by_seconds">Przyciski pomijania przeskakują o sekundy</string>
-  <string name="surface_seek_back">Wstecz o %1$d s</string>
-  <string name="surface_seek_forward">Do przodu o %1$d s</string>
+  <plurals name="surface_seek_back">
+    <item quantity="one">Wstecz o %1$d s</item>
+    <item quantity="few">Wstecz o %1$d s</item>
+    <item quantity="many">Wstecz o %1$d s</item>
+    <item quantity="other">Wstecz o %1$d s</item>
+  </plurals>
+  <plurals name="surface_seek_forward">
+    <item quantity="one">Do przodu o %1$d s</item>
+    <item quantity="few">Do przodu o %1$d s</item>
+    <item quantity="many">Do przodu o %1$d s</item>
+    <item quantity="other">Do przodu o %1$d s</item>
+  </plurals>
   <string name="air_mouse_hint">Przechyl telefon, aby przesunąć wskaźnik. Połóż palec na panelu, aby wstrzymać.</string>
   <string name="hold_title">Przytrzymanie jednym palcem</string>
   <string name="hold_drag">Przeciągnij</string>

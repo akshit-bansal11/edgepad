@@ -15,8 +15,16 @@
   <string name="media_seek_forward">Avançar</string>
   <string name="seconds_value">%1$d s</string>
   <string name="media_seek_by_seconds">Botões de pular avançam em segundos</string>
-  <string name="surface_seek_back">Voltar %1$d segundos</string>
-  <string name="surface_seek_forward">Avançar %1$d segundos</string>
+  <plurals name="surface_seek_back">
+    <item quantity="one">Voltar %1$d segundo</item>
+    <item quantity="many">Voltar %1$d segundos</item>
+    <item quantity="other">Voltar %1$d segundos</item>
+  </plurals>
+  <plurals name="surface_seek_forward">
+    <item quantity="one">Avançar %1$d segundo</item>
+    <item quantity="many">Avançar %1$d segundos</item>
+    <item quantity="other">Avançar %1$d segundos</item>
+  </plurals>
   <string name="air_mouse_hint">Incline o celular para mover o ponteiro. Apoie um dedo no pad para pausar.</string>
   <string name="hold_title">Segurar com um dedo</string>
   <string name="hold_drag">Arrastar</string>

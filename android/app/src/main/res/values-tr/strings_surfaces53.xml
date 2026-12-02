@@ -15,8 +15,14 @@
   <string name="media_seek_forward">İleri atla</string>
   <string name="seconds_value">%1$d sn</string>
   <string name="media_seek_by_seconds">Atlama düğmeleri saniye kadar atlasın</string>
-  <string name="surface_seek_back">%1$d saniye geri</string>
-  <string name="surface_seek_forward">%1$d saniye ileri</string>
+  <plurals name="surface_seek_back">
+    <item quantity="one">%1$d saniye geri</item>
+    <item quantity="other">%1$d saniye geri</item>
+  </plurals>
+  <plurals name="surface_seek_forward">
+    <item quantity="one">%1$d saniye ileri</item>
+    <item quantity="other">%1$d saniye ileri</item>
+  </plurals>
   <string name="air_mouse_hint">İşaretçiyi hareket ettirmek için telefonu eğin. Duraklatmak için pede bir parmak koyun.</string>
   <string name="hold_title">Tek parmakla basılı tutma</string>
   <string name="hold_drag">Sürükle</string>

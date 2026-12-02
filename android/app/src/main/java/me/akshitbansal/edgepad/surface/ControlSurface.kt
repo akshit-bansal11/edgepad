@@ -1799,6 +1799,11 @@ class ControlSurface(
     private fun transportFrame(action: ActionId): Frame =
         Seek.route(action, seeking(), settings.seekBack, settings.seekForward)
 
+    private fun seekName(
+        plural: Int,
+        seconds: Int,
+    ): String = context.resources.getQuantityString(plural, seconds, seconds)
+
     private fun transportAt(
         x: Float,
         y: Float,
@@ -1878,8 +1883,8 @@ class ControlSurface(
             }
         }
         if (seconds) {
-            val back = context.getString(R.string.surface_seek_back, settings.seekBack)
-            val forward = context.getString(R.string.surface_seek_forward, settings.seekForward)
+            val back = seekName(R.plurals.surface_seek_back, settings.seekBack)
+            val forward = seekName(R.plurals.surface_seek_forward, settings.seekForward)
             info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_previous_track, back))
             info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_next_track, forward))
         }

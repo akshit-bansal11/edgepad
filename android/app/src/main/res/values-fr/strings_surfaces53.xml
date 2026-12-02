@@ -15,8 +15,16 @@
   <string name="media_seek_forward">Avancer</string>
   <string name="seconds_value">%1$d s</string>
   <string name="media_seek_by_seconds">Les boutons de saut avancent en secondes</string>
-  <string name="surface_seek_back">Reculer de %1$d secondes</string>
-  <string name="surface_seek_forward">Avancer de %1$d secondes</string>
+  <plurals name="surface_seek_back">
+    <item quantity="one">Reculer de %1$d seconde</item>
+    <item quantity="many">Reculer de %1$d secondes</item>
+    <item quantity="other">Reculer de %1$d secondes</item>
+  </plurals>
+  <plurals name="surface_seek_forward">
+    <item quantity="one">Avancer de %1$d seconde</item>
+    <item quantity="many">Avancer de %1$d secondes</item>
+    <item quantity="other">Avancer de %1$d secondes</item>
+  </plurals>
   <string name="air_mouse_hint">Inclinez le téléphone pour déplacer le pointeur. Posez un doigt sur le pavé pour faire pause.</string>
   <string name="hold_title">Maintien d\'un doigt</string>
   <string name="hold_drag">Glisser</string>

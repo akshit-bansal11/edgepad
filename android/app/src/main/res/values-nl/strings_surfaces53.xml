@@ -15,8 +15,14 @@
   <string name="media_seek_forward">Vooruitspoelen</string>
   <string name="seconds_value">%1$d s</string>
   <string name="media_seek_by_seconds">Springknoppen springen in seconden</string>
-  <string name="surface_seek_back">%1$d seconden terug</string>
-  <string name="surface_seek_forward">%1$d seconden vooruit</string>
+  <plurals name="surface_seek_back">
+    <item quantity="one">%1$d seconde terug</item>
+    <item quantity="other">%1$d seconden terug</item>
+  </plurals>
+  <plurals name="surface_seek_forward">
+    <item quantity="one">%1$d seconde vooruit</item>
+    <item quantity="other">%1$d seconden vooruit</item>
+  </plurals>
   <string name="air_mouse_hint">Kantel de telefoon om de aanwijzer te bewegen. Leg een vinger op het pad om te pauzeren.</string>
   <string name="hold_title">Eén vinger vasthouden</string>
   <string name="hold_drag">Slepen</string>

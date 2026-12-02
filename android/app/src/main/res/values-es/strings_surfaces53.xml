@@ -15,8 +15,16 @@
   <string name="media_seek_forward">Avanzar</string>
   <string name="seconds_value">%1$d s</string>
   <string name="media_seek_by_seconds">Los botones de salto avanzan por segundos</string>
-  <string name="surface_seek_back">Retroceder %1$d segundos</string>
-  <string name="surface_seek_forward">Avanzar %1$d segundos</string>
+  <plurals name="surface_seek_back">
+    <item quantity="one">Retroceder %1$d segundo</item>
+    <item quantity="many">Retroceder %1$d segundos</item>
+    <item quantity="other">Retroceder %1$d segundos</item>
+  </plurals>
+  <plurals name="surface_seek_forward">
+    <item quantity="one">Avanzar %1$d segundo</item>
+    <item quantity="many">Avanzar %1$d segundos</item>
+    <item quantity="other">Avanzar %1$d segundos</item>
+  </plurals>
   <string name="air_mouse_hint">Inclina el teléfono para mover el puntero. Apoya un dedo en el panel para pausar.</string>
   <string name="hold_title">Mantener un dedo</string>
   <string name="hold_drag">Arrastrar</string>

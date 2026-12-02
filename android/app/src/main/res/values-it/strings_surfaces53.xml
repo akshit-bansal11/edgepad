@@ -15,8 +15,16 @@
   <string name="media_seek_forward">Avanti</string>
   <string name="seconds_value">%1$d s</string>
   <string name="media_seek_by_seconds">I pulsanti di salto vanno a secondi</string>
-  <string name="surface_seek_back">Indietro di %1$d secondi</string>
-  <string name="surface_seek_forward">Avanti di %1$d secondi</string>
+  <plurals name="surface_seek_back">
+    <item quantity="one">Indietro di %1$d secondo</item>
+    <item quantity="many">Indietro di %1$d secondi</item>
+    <item quantity="other">Indietro di %1$d secondi</item>
+  </plurals>
+  <plurals name="surface_seek_forward">
+    <item quantity="one">Avanti di %1$d secondo</item>
+    <item quantity="many">Avanti di %1$d secondi</item>
+    <item quantity="other">Avanti di %1$d secondi</item>
+  </plurals>
   <string name="air_mouse_hint">Inclina il telefono per muovere il puntatore. Appoggia un dito sul pad per mettere in pausa.</string>
   <string name="hold_title">Pressione con un dito</string>
   <string name="hold_drag">Trascina</string>

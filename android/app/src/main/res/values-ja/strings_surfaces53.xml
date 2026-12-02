@@ -15,8 +15,12 @@
   <string name="media_seek_forward">進む</string>
   <string name="seconds_value">%1$d 秒</string>
   <string name="media_seek_by_seconds">スキップボタンで秒数ジャンプ</string>
-  <string name="surface_seek_back">%1$d 秒戻る</string>
-  <string name="surface_seek_forward">%1$d 秒進む</string>
+  <plurals name="surface_seek_back">
+    <item quantity="other">%1$d 秒戻る</item>
+  </plurals>
+  <plurals name="surface_seek_forward">
+    <item quantity="other">%1$d 秒進む</item>
+  </plurals>
   <string name="air_mouse_hint">スマホを傾けるとポインターが動きます。パッドに指を置くと一時停止します。</string>
   <string name="hold_title">指1本の長押し</string>
   <string name="hold_drag">ドラッグ</string>
