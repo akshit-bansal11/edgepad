@@ -36,15 +36,17 @@ private val USB_PREFIXES = listOf("rndis", "usb", "ncm", "eth")
 private val WIFI_PREFIXES = listOf("wlan", "wifi", "ap", "swlan")
 
 /**
- * Whether a subnet of [transport] is swept. USB always is. Wi-Fi only while mDNS has found nothing: multicast is
- * unreliable on many routers, which is what the sweep is for, and a repeated sweep of a /24 is not free.
- *
- * ponytail: a /24 every rescan while mDNS is empty; back off or probe only the router's neighbours if it costs.
+ * Whether a subnet of [transport] is swept. Wi-Fi only while [mdnsFound] is false: the caller passes true once mDNS
+ * has found a laptop or the Wi-Fi was already swept this visit to the Devices list, since multicast is unreliable on
+ * many routers, which is what the sweep is for, and a sweep knocks on every neighbour. USB only while [usbDue]: once
+ * per visit and on Refresh, not every rescan, as up to 253 connects every ten seconds would be the phone's only
+ * periodic network work.
  */
 internal fun shouldSweep(
     transport: Transport,
     mdnsFound: Boolean,
-): Boolean = transport == Transport.USB || !mdnsFound
+    usbDue: Boolean = true,
+): Boolean = if (transport == Transport.USB) usbDue else !mdnsFound
 
 /** What one pass saw: the laptops found, and the address of the Wi-Fi and USB interface seen (null when none). */
 class Sweep(
@@ -96,17 +98,18 @@ class TetherProbe(
         open.forEach { socket -> runCatching { socket.close() } }
     }
 
-    /** [mdnsFound] is whether mDNS has already found a laptop, which spares the Wi-Fi sweep; see [shouldSweep]. */
+    /** [mdnsFound] spares the Wi-Fi sweep and [usbDue] false spares the USB one; see [shouldSweep]. */
     fun run(
         port: Int = LINK_PORT,
         mdnsFound: Boolean = false,
+        usbDue: Boolean = true,
     ): Sweep {
         val nets = interfaces()
         val wifi = nets.firstOrNull { it.transport == Transport.WIFI }?.address?.hostAddress
         val usb = nets.firstOrNull { it.transport == Transport.USB }?.address?.hostAddress
         val targets =
             nets
-                .filter { shouldSweep(it.transport, mdnsFound) }
+                .filter { shouldSweep(it.transport, mdnsFound, usbDue) }
                 .flatMap { net -> hostsOf(net.address, net.prefix).map { it to net.transport } }
                 .distinctBy { it.first }
         return Sweep(askAll(targets, port), wifi, usb)
