@@ -516,7 +516,9 @@ class Deck(
                     setStroke(ui.dp(EDIT_STROKE_DP), ui.palette.accent, dash, dash / 2)
                 }
 
-                !ui.palette.dark -> setStroke(ui.dp(Space.HAIR), ui.palette.line)
+                !ui.palette.dark -> {
+                    setStroke(ui.dp(Space.HAIR), ui.palette.line)
+                }
             }
         }
 

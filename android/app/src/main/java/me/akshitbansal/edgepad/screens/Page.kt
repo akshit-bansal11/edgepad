@@ -425,7 +425,12 @@ class Ui(
         accent: Boolean,
         onClick: () -> Unit,
     ): TextView {
-        val ink = if (accent) palette.onAccent else if (danger) palette.danger else palette.ink
+        val ink =
+            when {
+                accent -> palette.onAccent
+                danger -> palette.danger
+                else -> palette.ink
+            }
         val fill = if (accent) palette.accent else palette.faint
         return text(label, Type.VALUE, ink, face = Type.bold).apply {
             gravity = Gravity.CENTER

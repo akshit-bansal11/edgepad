@@ -79,6 +79,8 @@ public sealed partial class IdsFixtureTests
             ["SHUT_DOWN"] = Feature.ShutDown,
             ["APP_KIND"] = Feature.AppKind,
             ["OPEN_APPS"] = Feature.OpenApps,
+            ["SEEK"] = Feature.Seek,
+            ["NAV_KEYS"] = Feature.NavKeys,
         };
 
         Assert.Equal(expected, actual);

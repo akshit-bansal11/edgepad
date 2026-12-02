@@ -151,11 +151,12 @@ object CornersScreen {
                 )
                 addView(words)
             }
-        val end = ui.secondary(value, Type.VALUE).apply {
-            gravity = Gravity.END
-            // Wraps within two fifths of the screen rather than being cut where the row runs out.
-            maxWidth = ui.context.resources.displayMetrics.widthPixels * 2 / 5
-        }
+        val end =
+            ui.secondary(value, Type.VALUE).apply {
+                gravity = Gravity.END
+                // Wraps within two fifths of the screen rather than being cut where the row runs out.
+                maxWidth = ui.context.resources.displayMetrics.widthPixels * 2 / 5
+            }
         val view = ui.row(start, end).apply { ui.tappable(this, onPick) }
         return Row(view, icon, name, end)
     }

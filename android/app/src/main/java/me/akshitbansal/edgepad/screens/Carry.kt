@@ -224,10 +224,20 @@ object Carry {
         this.outgoing = outgoing
         toOrigin = !forward
         start = box?.let { CarryMath.start(it, host.width.toFloat(), host.height.toFloat()) }
-        alphaSpan = if (start != null && !forward) Motion.SCENE else if (reduceMotion) CALM_MS else Motion.REVEAL
+        alphaSpan =
+            when {
+                start != null && !forward -> Motion.SCENE
+                reduceMotion -> CALM_MS
+                else -> Motion.REVEAL
+            }
         if (forward) host.addView(incoming) else host.addView(incoming, 0)
         outgoing?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-        animator.duration = if (start != null) Motion.SCENE else if (reduceMotion) CALM_MS else Motion.REVEAL
+        animator.duration =
+            when {
+                start != null -> Motion.SCENE
+                reduceMotion -> CALM_MS
+                else -> Motion.REVEAL
+            }
         animator.interpolator = decelerate
         frameAt(0f, 0L)
         animator.start()

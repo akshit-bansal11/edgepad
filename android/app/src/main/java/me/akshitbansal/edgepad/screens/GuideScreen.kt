@@ -400,7 +400,11 @@ object GuideScreen {
     ) {
         content.alpha = 0f
         if (Carry.reduceMotion) {
-            content.animate().alpha(1f).setDuration(REDUCED_MS).start()
+            content
+                .animate()
+                .alpha(1f)
+                .setDuration(REDUCED_MS)
+                .start()
             return
         }
         // "Next" comes from the end side: the right in English, the left in Arabic.

@@ -344,10 +344,11 @@ class PickerScreen(
             RowStatus.ASKING -> ui.string(R.string.device_asking)
             RowStatus.RECONNECTING -> ui.string(R.string.device_reconnecting)
             RowStatus.CONNECTED -> ui.string(R.string.device_connected_via, row.via?.let(::transportName).orEmpty())
-            RowStatus.FAILED -> {
-                ui.string(if (unreachable(row)) R.string.device_failed_unreachable else R.string.device_failed)
-            }
+            RowStatus.FAILED -> ui.string(failedText(row))
         }
+
+    private fun failedText(row: LaptopRow): Int =
+        if (unreachable(row)) R.string.device_failed_unreachable else R.string.device_failed
 
     /** The laptop never answered: asleep, off this network, or Edgepad not running. */
     private fun unreachable(row: LaptopRow): Boolean =
