@@ -29,11 +29,11 @@
       },
       "Avalonia.Themes.Fluent": {
         "type": "Direct",
-        "requested": "[12.1.4, )",
-        "resolved": "12.1.4",
-        "contentHash": "vx7P4as07WLQqA2mhMy4iBsqhkWEGwZI7g9Rd2DlJgz3uKS2tSvY6nZqHq3sWMFDBYBT65jkTsetPrgV8oprsQ==",
+        "requested": "[12.2.1, )",
+        "resolved": "12.2.1",
+        "contentHash": "Da+juhSGx7lg/X/JPaT/FNr+w2oGdgl+Ezc3nGn/pKBBCvl8cWFNApBbhXLVarMeKpqZQ826Bb9EF3cNc3GWMw==",
         "dependencies": {
-          "Avalonia": "12.1.4"
+          "Avalonia": "12.2.1"
         }
       },
       "Microsoft.NET.ILLink.Tasks": {
