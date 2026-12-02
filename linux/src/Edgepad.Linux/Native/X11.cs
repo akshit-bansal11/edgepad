@@ -4,7 +4,7 @@ namespace Edgepad.Native;
 
 /// <summary>
 /// Makes an X11 window click-through: an empty input shape, so the server hands every click on it to whatever is
-/// underneath. Avalonia 12.1.4 does this for its popups (X11Window.SetHitTestVisible) but offers no way to ask for
+/// underneath. Avalonia 12.2.1 does this for its popups (X11Window.SetHitTestVisible) but offers no way to ask for
 /// it on a Window, so it is done here, on a display connection of this app's own: an X window id means the same
 /// window on every connection to one server. libX11 and libXext by their versioned names, as libc is.
 /// </summary>

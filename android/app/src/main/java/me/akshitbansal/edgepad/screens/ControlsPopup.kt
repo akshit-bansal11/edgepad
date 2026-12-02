@@ -37,7 +37,7 @@ object ControlsPlan {
     const val DEFAULT_PER_PAGE = 9
     val PER_PAGE = 2..12
 
-    /** Rows on a page: 0 lets the fit choose, 1 to 6 holds the page to that many (fewer when tiles would shrink). */
+    /** Rows on a page: 0 lets the fit choose, 1 to 6 holds the page to that many (more when tiles would be too narrow). */
     val ROWS = 0..6
 
     /** The narrowest a tile may be, in dp, when the owner holds the rows: one wide row is made taller instead. */
@@ -67,9 +67,10 @@ object ControlsPlan {
     fun maxHeight(screenHeight: Int): Int = screenHeight * HEIGHT_PERCENT / 100
 
     /**
-     * The grid for [cells] tiles in [width] by [height] with [gap] between them. Every column count is tried and the
-     * one that leaves the tiles tallest wins, so 4 tiles are big and 12 small; a tile is never taller than wide. The
-     * rows always stand inside [height], so nothing scrolls, and the pager is given a page of exactly this size.
+     * The grid for [cells] tiles in [width] by [height] with [gap] between them. Unless [rows] holds the rows, every
+     * column count is tried and the one that leaves the tiles tallest wins, so 4 tiles are big and 12 small; a tile
+     * is never taller than wide. The rows always stand inside [height], so nothing scrolls, and the pager is given
+     * a page of exactly this size.
      */
     fun fit(
         cells: Int,

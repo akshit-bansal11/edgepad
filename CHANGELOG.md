@@ -4,6 +4,17 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [5.2.8] - 2026-12-02
+
+### Changed
+
+- **Dependencies.** The .NET SDK moves to 11.0.100 and Avalonia to 12.2.1 (Avalonia.Desktop and Avalonia.Themes.Fluent with it); Avalonia 12.2.1 still ships SkiaSharp 3.119.4, so Svg.Skia stays at 5.1.1. The lock files are regenerated for both.
+
+### Fixed
+
+- **Laptop (Windows): the two custom controls in the For developers window share one focus redraw** instead of two identical copies of it.
+- **Phone: the Rows setting's doc comments say what the code does** (a crowded row takes more rows, not fewer).
+
 ## [5.2.7] - 2026-12-02
 
 ### Changed

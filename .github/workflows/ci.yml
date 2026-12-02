@@ -203,6 +203,10 @@ jobs:
             dotnet restore $project --force-evaluate -p:RestoreLockedMode=false
             if ($LASTEXITCODE -ne 0) { throw "restore of $project failed" }
           }
+      - name: TEMP print diff
+        if: always()
+        shell: pwsh
+        run: git diff --no-color -- '*packages.lock.json' | ForEach-Object { "DIFFLINE $_" }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
