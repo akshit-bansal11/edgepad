@@ -338,7 +338,7 @@
     <value>Wi-Fi のペアリングを解除できませんでした</value>
   </data>
   <data name="Alert_PairingsFailedBody" xml:space="preserve">
-    <value>ファイルを削除または空にできませんでした。Edgepad の実行中はペアリング済みのスマホは Wi-Fi で再接続できませんが、次回起動すると再接続できるようになります。「信頼済みのスマホをすべて登録解除」をもう一度選ぶか、paired-links.txt を次の場所から自分で削除してください:
+    <value>ファイルを削除または空にできませんでした。Edgepad の実行中はペアリング済みのスマホは Wi-Fi で再接続できませんが、次回起動すると再接続できるようになります。「信頼済みのスマホをすべて登録解除」をもう一度選ぶか、pairings.txt を次の場所から自分で削除してください:
 
 {0}</value>
   </data>

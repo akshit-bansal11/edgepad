@@ -180,7 +180,7 @@
 PIN을 입력했던 휴대전화를 등록 해제하지 못했어요. 목록을 삭제할 수 없었어요. Edgepad가 실행 중인 동안에는 모든 휴대전화가 연결할 때마다 PIN을 물어보지만, Edgepad를 다시 시작하면 그 휴대전화들은 수준 2에서 PIN 입력을 다시 건너뛰어요.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>모두 등록 해제를 다시 선택하거나, 다음 위치에서 paired-links.txt를 직접 삭제하세요.
+    <value>모두 등록 해제를 다시 선택하거나, 다음 위치에서 pairings.txt를 직접 삭제하세요.
 
 {0}
 

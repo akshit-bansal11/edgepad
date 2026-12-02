@@ -338,7 +338,7 @@
     <value>Wi-Fi eşleştirmeleri unutulamadı</value>
   </data>
   <data name="Alert_PairingsFailedBody" xml:space="preserve">
-    <value>Dosyaları kaldırılamadı veya boşaltılamadı. Edgepad çalıştığı sürece eşleşmiş telefonlar Wi-Fi ile yeniden bağlanamaz, ancak sonraki başlatmada bağlanabilir. “Güvenilen tüm telefonları unut” seçeneğini yeniden seçin veya paired-links.txt dosyasını şuradan kendiniz silin:
+    <value>Dosyaları kaldırılamadı veya boşaltılamadı. Edgepad çalıştığı sürece eşleşmiş telefonlar Wi-Fi ile yeniden bağlanamaz, ancak sonraki başlatmada bağlanabilir. “Güvenilen tüm telefonları unut” seçeneğini yeniden seçin veya pairings.txt dosyasını şuradan kendiniz silin:
 
 {0}</value>
   </data>

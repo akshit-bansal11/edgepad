@@ -180,7 +180,7 @@ Die vertrauten Handys konnten nicht vergessen werden: Ihre Datei konnte nicht en
 Die Handys, die die PIN eingegeben haben, konnten nicht vergessen werden: Ihre Liste konnte nicht entfernt werden. Solange Edgepad läuft, wird jedes Handy bei jeder Verbindung nach der PIN gefragt, aber beim nächsten Start von Edgepad überspringen diese Handys sie bei Stufe 2 wieder.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>Wähle erneut „Alle vergessen“, oder lösche paired-links.txt selbst aus:
+    <value>Wähle erneut „Alle vergessen“, oder lösche pairings.txt selbst aus:
 
 {0}
 

@@ -180,7 +180,7 @@ Les téléphones approuvés n’ont pas pu être oubliés : leur fichier n’a 
 Les téléphones qui ont saisi le code PIN n’ont pas pu être oubliés : leur liste n’a pas pu être supprimée. Tant qu’Edgepad reste ouvert, chaque téléphone doit saisir le code PIN à chaque connexion, mais ces téléphones en seront de nouveau dispensés au niveau 2 au prochain démarrage d’Edgepad.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>Choisissez à nouveau Oublier tout, ou supprimez vous-même paired-links.txt dans :
+    <value>Choisissez à nouveau Oublier tout, ou supprimez vous-même pairings.txt dans :
 
 {0}
 

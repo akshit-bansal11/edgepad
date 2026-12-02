@@ -180,7 +180,7 @@ Não foi possível esquecer os celulares confiáveis: o arquivo deles não pôde
 Não foi possível esquecer os celulares que digitaram o PIN: a lista deles não pôde ser removida. Enquanto o Edgepad continuar em execução, todo celular terá que digitar o PIN a cada conexão, mas esses celulares voltarão a dispensá-lo no nível 2 na próxima vez que o Edgepad iniciar.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>Escolha Esquecer tudo de novo, ou exclua paired-links.txt você mesmo em:
+    <value>Escolha Esquecer tudo de novo, ou exclua pairings.txt você mesmo em:
 
 {0}
 

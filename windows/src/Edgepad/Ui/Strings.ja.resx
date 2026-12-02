@@ -180,7 +180,7 @@
 PINを入力したスマホの登録を解除できませんでした。リストを削除できなかったためです。Edgepadが動作している間は、すべてのスマホが接続のたびにPINを求められますが、Edgepadを次に起動すると、それらのスマホはレベル2で再びPINなしで接続できます。</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>もう一度「すべて登録解除」を選ぶか、paired-links.txtを次の場所から自分で削除してください。
+    <value>もう一度「すべて登録解除」を選ぶか、pairings.txtを次の場所から自分で削除してください。
 
 {0}
 

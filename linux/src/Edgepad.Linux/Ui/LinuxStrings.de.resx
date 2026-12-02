@@ -211,7 +211,7 @@
     <value>Die vertrauten Handys vergessen? Jedes Handy, auch dieses, muss hier erneut als vertraut bestätigt werden, bevor es diesen Laptop nutzen kann.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>Die WLAN- und USB-Kopplungen konnten nicht vergessen werden: ihre Datei konnte nicht entfernt oder geleert werden. Gekoppelte Handys können sich über WLAN oder USB nicht neu verbinden, solange Edgepad läuft, beim nächsten Start aber wieder. Wähle unter „Sicherheit…“ erneut „Alle vergessen…“ oder lösche paired-links.txt selbst aus:</value>
+    <value>Die WLAN- und USB-Kopplungen konnten nicht vergessen werden: ihre Datei konnte nicht entfernt oder geleert werden. Gekoppelte Handys können sich über WLAN oder USB nicht neu verbinden, solange Edgepad läuft, beim nächsten Start aber wieder. Wähle unter „Sicherheit…“ erneut „Alle vergessen…“ oder lösche pairings.txt selbst aus:</value>
   </data>
   <data name="Error_ForgetTrust" xml:space="preserve">
     <value>Die vertrauten Handys konnten nicht vergessen werden: ihre Datei konnte nicht entfernt oder geleert werden. Solange Edgepad läuft, kann sich kein Handy verbinden, aber diese Handys sind beim nächsten Start von Edgepad wieder vertraut. Schließe, was die Datei festhält, und wähle unter „Sicherheit…“ erneut „Alle vergessen…“ oder lösche sie selbst:</value>

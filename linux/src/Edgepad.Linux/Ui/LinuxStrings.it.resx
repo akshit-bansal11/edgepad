@@ -211,7 +211,7 @@
     <value>Dimenticare i telefoni attendibili? Ogni telefono, anche questo, dovrà essere di nuovo reso attendibile qui prima di poter usare questo portatile.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>Impossibile dimenticare le associazioni Wi-Fi e USB: il loro file non è stato rimosso né svuotato. Finché Edgepad resta in esecuzione, i telefoni associati non possono riconnettersi via Wi-Fi o USB, ma potranno farlo al prossimo avvio. Scegli di nuovo «Dimentica tutti…» in «Sicurezza…», oppure elimina tu stesso paired-links.txt da:</value>
+    <value>Impossibile dimenticare le associazioni Wi-Fi e USB: il loro file non è stato rimosso né svuotato. Finché Edgepad resta in esecuzione, i telefoni associati non possono riconnettersi via Wi-Fi o USB, ma potranno farlo al prossimo avvio. Scegli di nuovo «Dimentica tutti…» in «Sicurezza…», oppure elimina tu stesso pairings.txt da:</value>
   </data>
   <data name="Error_ForgetTrust" xml:space="preserve">
     <value>Impossibile dimenticare i telefoni attendibili: il loro file non è stato rimosso né svuotato. Finché Edgepad resta in esecuzione nessun telefono può connettersi, ma quei telefoni saranno di nuovo attendibili al prossimo avvio di Edgepad. Chiudi ciò che tiene aperto il file e scegli di nuovo «Dimentica tutti…» in «Sicurezza…», oppure eliminalo tu stesso:</value>

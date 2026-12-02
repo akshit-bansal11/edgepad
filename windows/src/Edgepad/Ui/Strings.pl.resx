@@ -180,7 +180,7 @@ Nie udało się zapomnieć zaufanych telefonów: nie można było usunąć ani o
 Nie udało się zapomnieć telefonów, które wpisały PIN: nie można było usunąć ich listy. Dopóki Edgepad działa, każdy telefon jest pytany o PIN przy każdym połączeniu, ale przy następnym uruchomieniu Edgepad te telefony znów pominą go na poziomie 2.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>Ponownie wybierz „Zapomnij wszystkie” albo samodzielnie usuń plik paired-links.txt z:
+    <value>Ponownie wybierz „Zapomnij wszystkie” albo samodzielnie usuń plik pairings.txt z:
 
 {0}
 

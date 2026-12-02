@@ -180,7 +180,7 @@ No se pudieron olvidar los teléfonos de confianza: no se pudo eliminar ni vacia
 No se pudieron olvidar los teléfonos que escribieron el PIN: no se pudo eliminar su lista. Mientras Edgepad siga abierto, a cada teléfono se le pide el PIN en cada conexión, pero esos teléfonos volverán a omitirlo en el nivel 2 la próxima vez que se inicie Edgepad.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>Elige Olvidar todos de nuevo, o elimina tú mismo paired-links.txt de:
+    <value>Elige Olvidar todos de nuevo, o elimina tú mismo pairings.txt de:
 
 {0}
 

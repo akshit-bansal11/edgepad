@@ -211,7 +211,7 @@
     <value>¿Olvidar los teléfonos de confianza? Cada teléfono, incluido este, tendrá que ser de confianza aquí otra vez antes de poder usar esta laptop.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>No se pudieron olvidar las vinculaciones por Wi-Fi y USB: su archivo no se pudo eliminar ni vaciar. Los teléfonos vinculados no podrán volver a conectarse por Wi-Fi o USB mientras Edgepad siga abierto, pero podrán hacerlo la próxima vez que se inicie. Elige otra vez «Olvidar todos…» en «Seguridad…», o elimina paired-links.txt tú mismo desde:</value>
+    <value>No se pudieron olvidar las vinculaciones por Wi-Fi y USB: su archivo no se pudo eliminar ni vaciar. Los teléfonos vinculados no podrán volver a conectarse por Wi-Fi o USB mientras Edgepad siga abierto, pero podrán hacerlo la próxima vez que se inicie. Elige otra vez «Olvidar todos…» en «Seguridad…», o elimina pairings.txt tú mismo desde:</value>
   </data>
   <data name="Error_ForgetTrust" xml:space="preserve">
     <value>No se pudieron olvidar los teléfonos de confianza: su archivo no se pudo eliminar ni vaciar. Ningún teléfono podrá conectarse mientras Edgepad siga abierto, pero esos teléfonos volverán a ser de confianza la próxima vez que Edgepad se inicie. Cierra lo que esté usando el archivo y elige otra vez «Olvidar todos…» en «Seguridad…», o elimínalo tú mismo:</value>

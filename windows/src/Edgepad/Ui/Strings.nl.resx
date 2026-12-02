@@ -173,7 +173,7 @@
     <value>Kies opnieuw Alles vergeten, of verwijder pin-verified.txt zelf uit:  {0}  De telefoons die de pincode hebben ingevoerd konden niet worden vergeten: hun lijst kon niet worden verwijderd. Zolang Edgepad draait, wordt aan elke telefoon bij elke verbinding om de pincode gevraagd, maar bij de volgende start van Edgepad slaan die telefoons dit op niveau 2 weer over.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>Kies opnieuw Alles vergeten, of verwijder paired-links.txt zelf uit:  {0}  De Wi-Fi- en USB-koppelingen konden niet worden vergeten: hun bestand kon niet worden verwijderd of leeggemaakt. Gekoppelde telefoons kunnen niet opnieuw verbinden via Wi-Fi of USB zolang Edgepad draait, maar bij de volgende start van Edgepad weer wel.</value>
+    <value>Kies opnieuw Alles vergeten, of verwijder pairings.txt zelf uit:  {0}  De Wi-Fi- en USB-koppelingen konden niet worden vergeten: hun bestand kon niet worden verwijderd of leeggemaakt. Gekoppelde telefoons kunnen niet opnieuw verbinden via Wi-Fi of USB zolang Edgepad draait, maar bij de volgende start van Edgepad weer wel.</value>
   </data>
   <data name="Dialog_Trust" xml:space="preserve">
     <value>Vertrouwen</value>

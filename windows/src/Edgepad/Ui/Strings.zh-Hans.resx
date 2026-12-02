@@ -180,7 +180,7 @@
 输入过 PIN 的手机未能忘记：它们的列表无法删除。Edgepad 保持运行期间，每部手机每次连接都会被要求输入 PIN，但下次 Edgepad 启动时，这些手机在级别 2 下又会免于输入。</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>请再次选择“全部忘记”，或自行从下列位置删除 paired-links.txt：
+    <value>请再次选择“全部忘记”，或自行从下列位置删除 pairings.txt：
 
 {0}
 

@@ -180,7 +180,7 @@ Non è stato possibile dimenticare i telefoni autorizzati: il loro file non ha p
 Non è stato possibile dimenticare i telefoni che hanno inserito il PIN: il loro elenco non ha potuto essere rimosso. Finché Edgepad resta in esecuzione, a tutti i telefoni viene chiesto il PIN a ogni connessione, ma al prossimo avvio di Edgepad quei telefoni lo salteranno di nuovo al livello 2.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>Scegli di nuovo Dimentica tutti, oppure elimina tu stesso paired-links.txt da:
+    <value>Scegli di nuovo Dimentica tutti, oppure elimina tu stesso pairings.txt da:
 
 {0}
 

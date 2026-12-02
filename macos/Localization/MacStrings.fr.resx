@@ -338,7 +338,7 @@
     <value>Impossible d’oublier les appairages Wi-Fi</value>
   </data>
   <data name="Alert_PairingsFailedBody" xml:space="preserve">
-    <value>Son fichier n’a pas pu être supprimé ou vidé. Les téléphones appairés ne peuvent pas se reconnecter en Wi-Fi tant qu’Edgepad reste ouvert, mais le pourront à son prochain démarrage. Choisissez de nouveau « Oublier tous les téléphones approuvés » ou supprimez paired-links.txt vous-même depuis :
+    <value>Son fichier n’a pas pu être supprimé ou vidé. Les téléphones appairés ne peuvent pas se reconnecter en Wi-Fi tant qu’Edgepad reste ouvert, mais le pourront à son prochain démarrage. Choisissez de nouveau « Oublier tous les téléphones approuvés » ou supprimez pairings.txt vous-même depuis :
 
 {0}</value>
   </data>

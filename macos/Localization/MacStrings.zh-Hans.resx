@@ -338,7 +338,7 @@
     <value>无法忘记 Wi-Fi 配对</value>
   </data>
   <data name="Alert_PairingsFailedBody" xml:space="preserve">
-    <value>无法删除或清空其文件。Edgepad 运行期间已配对的手机无法通过 Wi-Fi 重新连接，但下次启动后即可连接。请再次选择“忘记所有受信任的手机”，或自行从以下位置删除 paired-links.txt：
+    <value>无法删除或清空其文件。Edgepad 运行期间已配对的手机无法通过 Wi-Fi 重新连接，但下次启动后即可连接。请再次选择“忘记所有受信任的手机”，或自行从以下位置删除 pairings.txt：
 
 {0}</value>
   </data>

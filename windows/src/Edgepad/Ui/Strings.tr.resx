@@ -176,7 +176,7 @@ Güvenilen telefonlar unutulamadı: dosyaları kaldırılamadı veya boşaltıla
 PIN’i giren telefonlar unutulamadı: listeleri kaldırılamadı. Edgepad çalıştığı sürece her telefondan her bağlantıda PIN istenir, ancak bu telefonlar Edgepad’in bir sonraki başlayışında 2. düzeyde yine PIN girmeden bağlanır.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>“Tümünü unut” seçeneğini yeniden seçin ya da paired-links.txt dosyasını şu klasörden kendiniz silin:
+    <value>“Tümünü unut” seçeneğini yeniden seçin ya da pairings.txt dosyasını şu klasörden kendiniz silin:
 {0}
 Wi-Fi ve USB eşleşmeleri unutulamadı: dosyaları kaldırılamadı veya boşaltılamadı. Eşleşmiş telefonlar Edgepad çalıştığı sürece Wi-Fi veya USB üzerinden yeniden bağlanamaz, ancak bir sonraki başlayışında yine bağlanabilir.</value>
   </data>

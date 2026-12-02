@@ -338,7 +338,7 @@
     <value>Wifi-koppelingen konden niet worden vergeten</value>
   </data>
   <data name="Alert_PairingsFailedBody" xml:space="preserve">
-    <value>Hun bestand kon niet worden verwijderd of geleegd. Gekoppelde telefoons kunnen niet opnieuw via wifi verbinden zolang Edgepad draait, maar bij de volgende start wel weer. Kies opnieuw “Alle vertrouwde telefoons vergeten” of verwijder paired-links.txt zelf uit:
+    <value>Hun bestand kon niet worden verwijderd of geleegd. Gekoppelde telefoons kunnen niet opnieuw via wifi verbinden zolang Edgepad draait, maar bij de volgende start wel weer. Kies opnieuw “Alle vertrouwde telefoons vergeten” of verwijder pairings.txt zelf uit:
 
 {0}</value>
   </data>

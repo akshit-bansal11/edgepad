@@ -218,7 +218,7 @@
     <value>Forget the trusted phones? Each phone, this one included, will have to be trusted here again before it can use this laptop.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>The Wi-Fi and USB pairings could not be forgotten: their file could not be removed or emptied. Paired phones cannot reconnect over Wi-Fi or USB while Edgepad stays running, but they will be able to again the next time it starts. Choose Forget all… in Security… again, or delete paired-links.txt yourself from:</value>
+    <value>The Wi-Fi and USB pairings could not be forgotten: their file could not be removed or emptied. Paired phones cannot reconnect over Wi-Fi or USB while Edgepad stays running, but they will be able to again the next time it starts. Choose Forget all… in Security… again, or delete pairings.txt yourself from:</value>
   </data>
   <data name="Error_ForgetTrust" xml:space="preserve">
     <value>The trusted phones could not be forgotten: their file could not be removed or emptied. No phone can connect while Edgepad stays running, but those phones will be trusted again the next time Edgepad starts. Close whatever is holding the file and choose Forget all… in Security… again, or delete it yourself:</value>
