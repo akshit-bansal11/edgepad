@@ -149,7 +149,10 @@ class RulerPainter(
         val hasSub = !sub.isNullOrEmpty()
         val base = if (number.isEmpty()) labelSize else labelSize + dp(GAP_DP) + valueSize
         val block = if (hasSub) base + dp(SUB_GAP_DP) + subSize else base
-        val depth = dp(RulerGeometry.reach(height) + LABEL_GAP_DP)
+        // The block is centred on the normal, so a "Muted" line under the number grows it toward the corner's
+        // longest mark as much as away from it: the block is pushed out by what the line adds, half each way.
+        val subGrowth = if (hasSub) block - base else 0f
+        val depth = dp(RulerGeometry.reach(height) + LABEL_GAP_DP) + subGrowth / 2
         val ax = pt[0] + pt[2] * depth
         val ay = pt[1] + pt[3] * depth
         labelPaint.textAlign = Paint.Align.CENTER

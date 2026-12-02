@@ -179,7 +179,8 @@ class BatteryStrip(
                     chip.icon == null -> dim
                     else -> ink
                 }
-            text.drawFitted(canvas, chip.label, chip.textX, baseline, chip.textWidth + HAIR_PX, 1f)
+            // The default floor shrinks the label a little in its room rather than cutting "100%" down to "10…".
+            text.drawFitted(canvas, chip.label, chip.textX, baseline, chip.textWidth + HAIR_PX)
         }
     }
 
@@ -226,7 +227,7 @@ class BatteryStrip(
             fixed += fixedOf(chips[i])
             labels += text.measureText(chips[i].label) / density
         }
-        return BatteryShape.neededScale(fixed, labels, roomPx / density)
+        return BatteryShape.neededScale(fixed, labels, roomPx / density - SLACK_DP)
     }
 
     private fun place() {
@@ -328,6 +329,9 @@ class BatteryStrip(
         const val HIT_TOP_DP = 0f
         const val HIT_BOTTOM_DP = 48f
         private const val HAIR_PX = 0.5f
+
+        /** Left over when the text is sized to the room, so a rounding step never costs a character. */
+        private const val SLACK_DP = 2f
         private const val TEXT_SP = 13f
 
         /** The smallest the text is drawn at, however large the system font. */

@@ -438,8 +438,16 @@ object MediaLayoutScreen {
                     val (fx, fy) = at
                     val cx = fx * width
                     val cy = fy * height
+                    val fontScale = context.resources.configuration.fontScale
                     val (bw, bh) =
-                        WidgetPainter.boxSize(item.widget, width.toFloat(), height.toFloat(), density, item.scale)
+                        WidgetPainter.boxSize(
+                            item.widget,
+                            width.toFloat(),
+                            height.toFloat(),
+                            density,
+                            item.scale,
+                            fontScale,
+                        )
                     out.set(cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)
                 }
 

@@ -22,6 +22,7 @@ import android.view.MotionEvent
 import android.view.RoundedCorner
 import android.view.Surface
 import android.view.View
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Toast
@@ -35,6 +36,7 @@ import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.drawFitted
+import me.akshitbansal.edgepad.fitText
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.link.Output
 import me.akshitbansal.edgepad.link.OutputName
@@ -289,7 +291,7 @@ class ControlSurface(
 
     // AND-A-16: hiding the dials wears its own icon, so the one lock button no longer looks the same in both modes.
     private val focusIconOn = icon(R.drawable.ic_eye_off, accent)
-    private val lockButton = TopButton(icon(R.drawable.ic_lock, dim), side = 0.5f, open = { tapLock() })
+    private val lockButton = TopButton(icon(R.drawable.ic_lock, dim), side = 1.5f, open = { tapLock() })
     private val topButtons =
         if (trackpadOnly) {
             emptyList()
@@ -297,8 +299,9 @@ class ControlSurface(
             listOf(
                 TopButton(icon(R.drawable.ic_controls, dim), side = -1.5f, open = onOpenControls),
                 TopButton(icon(R.drawable.ic_battery_keyboard, dim), side = -0.5f, open = ::typeText),
+                // The gear next to the keyboard and the lock last, away from it: a reach for Settings no longer locks.
+                TopButton(icon(R.drawable.ic_settings, dim), side = 0.5f, open = onOpenSettings),
                 lockButton,
-                TopButton(icon(R.drawable.ic_settings, dim), side = 1.5f, open = onOpenSettings),
             )
         }
     private val speakerIcon = icon(R.drawable.ic_battery_speaker, accent)
@@ -367,6 +370,7 @@ class ControlSurface(
     private val nextHit = RectF()
     private val transportRects = FloatArray(PieceGeometry.TRANSPORT_RECTS)
     private var titleLine = ""
+    private var titleSize = 0f
     private var subLine = ""
 
     /**
@@ -621,7 +625,9 @@ class ControlSurface(
         if (cutouts.isEmpty()) cutouts = display?.cutout?.boundingRects.orEmpty()
         topShift = strip.cutoutShift(w, cutouts, dp(Space.XS), dp(stripRoom))
         layoutPieces(w.toFloat(), h.toFloat())
-        widgets.layout(w.toFloat(), h.toFloat())
+        // The widgets keep off the bottom edge by the gesture bar and a margin, so no corner clips a card.
+        val navigation = insets?.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())?.bottom ?: 0
+        widgets.layout(w.toFloat(), h.toFloat(), navigation + dp(Space.M))
         strip.layout(w, topShift, dp(stripRoom))
         // No ruler runs under the buttons at the top, and neighbours stop short of each other — which is
         // what keeps two dials on the same edge clear of each other.
@@ -799,14 +805,16 @@ class ControlSurface(
                 width - 2 * dp(painter.halfLengthDp + Space.L) - media(LOGO_DP) - dp(Space.M),
                 media(NOW_PLAYING_MIN_TEXT_DP),
             )
-        titleLine =
-            TextUtils
-                .ellipsize(
-                    playing.ifEmpty { nothingPlaying },
-                    titlePaint,
-                    room,
-                    TextUtils.TruncateAt.END,
-                ).toString()
+        // A long title shrinks a step first, so a large system font still shows the whole of a short one (#17).
+        val titleBase = titlePaint.textSize
+        val fitted =
+            fitText(playing.ifEmpty { nothingPlaying }, room, titleBase, TITLE_FLOOR) { s, size ->
+                titlePaint.textSize = size
+                titlePaint.measureText(s)
+            }
+        titlePaint.textSize = titleBase
+        titleLine = fitted.text
+        titleSize = fitted.size
         // The app's name as the laptop spells it: sentence case, never shouted.
         val app = state.app
         val sub =
@@ -889,6 +897,7 @@ class ControlSurface(
                 scrubbing,
                 if (scrubbing) scrubFraction else playedFraction(),
                 state.mediaIcons,
+                titleSize,
             )
             surfacePainter.drawTransport(
                 canvas,
@@ -1914,6 +1923,9 @@ class ControlSurface(
         const val NOW_PLAYING_HEIGHT_DP = 52f
         const val LOGO_DP = 40f
         private const val NOW_PLAYING_MIN_TEXT_DP = 120f
+
+        /** How far a long now-playing title shrinks, as a share of its size, before it is cut short. */
+        private const val TITLE_FLOOR = 0.8f
 
         private val CORNER_POSITIONS =
             intArrayOf(

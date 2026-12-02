@@ -92,16 +92,16 @@ class StatCards(
         canvas.drawRoundRect(box, radius - half, radius - half, stroke)
 
         val pad = (short * PAD_SHARE).coerceIn(dp(MIN_PAD_DP), dp(Space.M))
-        var size = (short * TEXT_SHARE).coerceIn(dp(MIN_TEXT_DP), sp(Type.SMALL))
+        var size = (short * TEXT_SHARE).coerceIn(sp(MIN_TEXT_SP), sp(Type.SMALL))
         val left = at.left + pad
         val right = at.right - pad
         nameInk.textSize = size
         valueInk.textSize = size
         // A long label (VRAM, or a translation) shrinks a step at a time to stay on one line with its value.
-        while (size > dp(MIN_TEXT_DP) &&
+        while (size > sp(MIN_TEXT_SP) &&
             nameInk.measureText(label) + dp(Space.XS) + valueInk.measureText(value) > right - left
         ) {
-            size = maxOf(size * SHRINK, dp(MIN_TEXT_DP))
+            size = maxOf(size * SHRINK, sp(MIN_TEXT_SP))
             nameInk.textSize = size
             valueInk.textSize = size
         }
@@ -234,7 +234,7 @@ class StatCards(
         const val MIN_PAD_DP = 5f
         const val TEXT_SHARE = 0.2f
         const val SHRINK = 0.92f
-        const val MIN_TEXT_DP = 10f
+        const val MIN_TEXT_SP = 12f
         const val MIN_GRAPH_DP = 8f
         const val ARROW_BOX_DP = 28f
         const val ARROW_SHARE = 0.22f
