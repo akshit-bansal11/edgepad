@@ -539,6 +539,8 @@ internal sealed class DevelopersWindow : Form
         public LinkButton(Palette palette)
         {
             this.palette = palette;
+            GotFocus += (_, _) => Invalidate();
+            LostFocus += (_, _) => Invalidate();
             Cursor = Cursors.Hand;
             BackColor = palette.Card;
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
@@ -566,18 +568,6 @@ internal sealed class DevelopersWindow : Form
             base.OnMouseLeave(e);
             Invalidate();
         }
-
-        protected override void OnGotFocus(EventArgs e)
-        {
-            base.OnGotFocus(e);
-            Invalidate();
-        }
-
-        protected override void OnLostFocus(EventArgs e)
-        {
-            base.OnLostFocus(e);
-            Invalidate();
-        }
     }
 
     /// <summary>
@@ -591,6 +581,8 @@ internal sealed class DevelopersWindow : Form
         public SwitchBox(Palette palette)
         {
             this.palette = palette;
+            GotFocus += (_, _) => Invalidate();
+            LostFocus += (_, _) => Invalidate();
             AutoSize = false;
             UseMnemonic = false;
             Cursor = Cursors.Hand;
@@ -631,18 +623,6 @@ internal sealed class DevelopersWindow : Form
             var words = new Rectangle(0, 0, Width - (int)Math.Ceiling(trackWidth) - Theme.Scale(12, dpi), Height);
             TextRenderer.DrawText(
                 g, Text, Font, Theme.Flip(words, ClientRectangle), ForeColor, TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | Theme.Start);
-        }
-
-        protected override void OnGotFocus(EventArgs e)
-        {
-            base.OnGotFocus(e);
-            Invalidate();
-        }
-
-        protected override void OnLostFocus(EventArgs e)
-        {
-            base.OnLostFocus(e);
-            Invalidate();
         }
     }
 

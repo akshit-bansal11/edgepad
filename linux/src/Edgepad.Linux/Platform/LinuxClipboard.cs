@@ -13,7 +13,7 @@ internal readonly record struct ClipboardPick(bool Sensitive, BlobKind? Kind, st
 
 /// <summary>
 /// This desktop's clipboard through wl-clipboard (Wayland) or xclip (X11), the tools typing already depends on, since
-/// Avalonia 12.1.4's clipboard needs a window and offers no change event. Nothing is read in a shell; the tools get
+/// Avalonia 12.2.1's clipboard needs a window and offers no change event. Nothing is read in a shell; the tools get
 /// their arguments as they are. Best effort and UNVERIFIED on hardware (docs/LINUX.md). Without the tool, or when it
 /// fails, there is simply nothing to share.
 /// </summary>

@@ -455,8 +455,8 @@ export function ReferenceSections() {
           <li>
             The Linux app depends on{" "}
             <ExternalLink href="https://avaloniaui.net">Avalonia</ExternalLink>,
-            Avalonia.Desktop and Avalonia.Themes.Fluent (all 12.1.4, for the tray and
-            the windows, MIT) and Tmds.DBus.Protocol (0.94.1, for D-Bus, which BlueZ
+            Avalonia.Desktop and Avalonia.Themes.Fluent (all 12.2.1, for the tray and
+            the windows, MIT) and Tmds.DBus.Protocol (0.95.2, for D-Bus, which BlueZ
             speaks, MIT). Avalonia in turn brings SkiaSharp (3.119.4) and HarfBuzzSharp
             (8.3.1.3) with their Linux native libraries, all MIT, which are bundled into
             the app; those packages&apos; own THIRD-PARTY-NOTICES.txt lists the code

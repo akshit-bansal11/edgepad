@@ -17,7 +17,7 @@ namespace Edgepad.Ui;
 /// There is one overlay for the app, built hidden when the tray starts (<see cref="StartUi"/>), because the screen
 /// size the phone needs is read through a window and the session may start before any stroke. Whether annotate is
 /// offered (TEXT 9) is decided then, before a phone could ask: the window must be an X11 one (always so with Avalonia
-/// 12.1.4 on Linux, which only has an X11 backend, so Wayland means XWayland), the X server must take an empty input
+/// 12.2.1 on Linux, which only has an X11 backend, so Wayland means XWayland), the X server must take an empty input
 /// shape, and a compositor must make it see-through. If showing it fails later, annotate is turned off and the phone
 /// told again. Best effort: whether a Wayland compositor keeps an XWayland window above its own, and passes clicks
 /// through it, is UNKNOWN (docs/LINUX.md).
