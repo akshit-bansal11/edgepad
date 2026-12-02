@@ -168,7 +168,7 @@ internal sealed partial class TrayContext : ApplicationContext
     private IntegrationsWindow? integrationsWindow;
     private DevelopersWindow? developersWindow;
     private readonly RfcommServer server;
-    private readonly PairedLinks pairedLinks = PairedLinks.ForCurrentUser();
+    private readonly PairedLinks pairedLinks = PairedLinks.ForCurrentUser(new DpapiKeyProtector());
     private readonly NetworkSettings networkSettings;
     private readonly FirewallMemory firewallMemory;
     private readonly NetworkServer network;
