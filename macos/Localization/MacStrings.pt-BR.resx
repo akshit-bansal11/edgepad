@@ -776,4 +776,7 @@
   <data name="Power_ShutDownBody" xml:space="preserve">
     <value>Você pediu ao celular para desligar este Mac. Toque em Cancelar para interromper.</value>
   </data>
+  <data name="Note_PairAgain" xml:space="preserve">
+    <value>{0} precisa parear de novo. Pareie pelo celular.</value>
+  </data>
 </root>

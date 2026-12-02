@@ -840,4 +840,7 @@
   <data name="Dialog_PinIcon" xml:space="preserve">
     <value>В Windows 11 значок Edgepad может прятаться за стрелкой ^ рядом с часами. Перетащите его на панель задач, чтобы он всегда был на виду.</value>
   </data>
+  <data name="Balloon_PairAgain" xml:space="preserve">
+    <value>{0} нужно снова сопрячь. Выполните сопряжение с телефона.</value>
+  </data>
 </root>

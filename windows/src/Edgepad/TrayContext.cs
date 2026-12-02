@@ -366,6 +366,10 @@ internal sealed partial class TrayContext : ApplicationContext
         // Creating the menu installed the WinForms context on this thread; status updates arrive from
         // Bluetooth threads and are marshalled back here.
         ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
+
+        // A pairing key this account cannot open: that phone pairs again, and the owner is told once.
+        pairedLinks.KeyUnreadable = name =>
+            ui.Post(_ => Balloon(Strings.Balloon_PairAgain.Fill(name), ToolTipIcon.Warning), null);
         SetHotkey(clipboardSetting.Enabled);
 
         // The taskbar's tile, light or dark, now and whenever Windows' theme changes (that arrives as General).

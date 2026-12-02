@@ -776,4 +776,7 @@
   <data name="Power_ShutDownBody" xml:space="preserve">
     <value>Je hebt je telefoon gevraagd deze Mac uit te zetten. Druk op Annuleer om het te stoppen.</value>
   </data>
+  <data name="Note_PairAgain" xml:space="preserve">
+    <value>{0} moet opnieuw koppelen. Koppel vanaf de telefoon.</value>
+  </data>
 </root>

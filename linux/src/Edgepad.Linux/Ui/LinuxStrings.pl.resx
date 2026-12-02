@@ -636,4 +636,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Uinput_BlockedDetail" xml:space="preserve">
     <value>Edgepad nie może otworzyć /dev/uinput, więc telefon nie może przesuwać wskaźnika ani pisać. Po instalacji wyloguj się i zaloguj ponownie, aby sesja uzyskała dostęp. Więcej: https://getedgepad.com/docs</value>
   </data>
+  <data name="Notice_PairAgain" xml:space="preserve">
+    <value>{0} musi zostać ponownie sparowany. Sparuj go z telefonu.</value>
+  </data>
 </root>

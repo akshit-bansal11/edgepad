@@ -776,4 +776,7 @@
   <data name="Power_ShutDownBody" xml:space="preserve">
     <value>Poprosiłeś telefon o wyłączenie tego Maca. Naciśnij Anuluj, aby to zatrzymać.</value>
   </data>
+  <data name="Note_PairAgain" xml:space="preserve">
+    <value>{0} musi zostać ponownie sparowany. Sparuj go z telefonu.</value>
+  </data>
 </root>

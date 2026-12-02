@@ -840,4 +840,7 @@
   <data name="Dialog_PinIcon" xml:space="preserve">
     <value>Windows 11 में Edgepad आइकन घड़ी के पास ^ तीर के पीछे हो सकता है। इसे दिखाई देता रखने के लिए टास्कबार पर खींचकर रखें।</value>
   </data>
+  <data name="Balloon_PairAgain" xml:space="preserve">
+    <value>{0} को फिर से पेयर करना होगा। फ़ोन से पेयर करें।</value>
+  </data>
 </root>

@@ -840,4 +840,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Dialog_PinIcon" xml:space="preserve">
     <value>No Windows 11, o ícone do Edgepad pode ficar atrás da seta ^ ao lado do relógio. Arraste-o para a barra de tarefas para mantê-lo à vista.</value>
   </data>
+  <data name="Balloon_PairAgain" xml:space="preserve">
+    <value>{0} precisa parear de novo. Pareie pelo celular.</value>
+  </data>
 </root>

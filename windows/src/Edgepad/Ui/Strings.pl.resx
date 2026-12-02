@@ -840,4 +840,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Dialog_PinIcon" xml:space="preserve">
     <value>W systemie Windows 11 ikona Edgepad może być ukryta za strzałką ^ obok zegara. Przeciągnij ją na pasek zadań, aby była zawsze widoczna.</value>
   </data>
+  <data name="Balloon_PairAgain" xml:space="preserve">
+    <value>{0} musi zostać ponownie sparowany. Sparuj go z telefonu.</value>
+  </data>
 </root>

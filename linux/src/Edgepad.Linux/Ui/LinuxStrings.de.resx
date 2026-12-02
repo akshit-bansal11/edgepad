@@ -636,4 +636,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Uinput_BlockedDetail" xml:space="preserve">
     <value>Edgepad kann /dev/uinput nicht öffnen, daher kann das Telefon den Zeiger nicht bewegen oder tippen. Melde dich nach der Installation einmal ab und wieder an, damit deine Sitzung Zugriff bekommt. Mehr: https://getedgepad.com/docs</value>
   </data>
+  <data name="Notice_PairAgain" xml:space="preserve">
+    <value>{0} muss neu gekoppelt werden. Starte die Kopplung auf dem Telefon.</value>
+  </data>
 </root>

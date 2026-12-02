@@ -776,4 +776,7 @@
   <data name="Power_ShutDownBody" xml:space="preserve">
     <value>आपने फ़ोन से इस Mac को बंद करने को कहा था। रोकने के लिए रद्द करें दबाएँ।</value>
   </data>
+  <data name="Note_PairAgain" xml:space="preserve">
+    <value>{0} को फिर से पेयर करना होगा। फ़ोन से पेयर करें।</value>
+  </data>
 </root>

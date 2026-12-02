@@ -74,7 +74,12 @@ internal static class Program
 
         // Wi-Fi and USB: off until the owner says yes (network.txt); the pairings and this laptop's id live beside it.
         var networkSettings = NetworkSettings.ForCurrentUser(config);
-        var paired = new PairedLinks(Path.Combine(config, "paired-links.txt"));
+        var paired = new PairedLinks(Path.Combine(config, "paired-links.txt"))
+        {
+            // A pairing key that cannot be opened: that phone pairs again, and the owner is told once.
+            KeyUnreadable = name =>
+                Notifier.Send(LinuxStrings.App_Name, Say.Format(LinuxStrings.Notice_PairAgain, name)),
+        };
         var identity = LinkIdentity.ForCurrentUser(config);
 
         // SIGTERM (a logout, systemd, kill) and Ctrl+C end the UI loop, or the wait below when there is no UI,

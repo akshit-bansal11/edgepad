@@ -636,4 +636,7 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Uinput_BlockedDetail" xml:space="preserve">
     <value>Edgepad ne peut pas ouvrir /dev/uinput, le téléphone ne peut donc ni déplacer le pointeur ni saisir du texte. Fermez la session puis rouvrez-la une fois après l’installation pour que votre session ait accès. Plus : https://getedgepad.com/docs</value>
   </data>
+  <data name="Notice_PairAgain" xml:space="preserve">
+    <value>{0} doit être associé à nouveau. Associez-le depuis le téléphone.</value>
+  </data>
 </root>

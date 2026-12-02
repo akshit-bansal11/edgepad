@@ -840,4 +840,7 @@
   <data name="Dialog_PinIcon" xml:space="preserve">
     <value>في Windows 11 قد تظهر أيقونة Edgepad خلف السهم ^ بجوار الساعة. اسحبها إلى شريط المهام لتبقى ظاهرة.</value>
   </data>
+  <data name="Balloon_PairAgain" xml:space="preserve">
+    <value>يجب إقران {0} مرة أخرى. ابدأ الإقران من الهاتف.</value>
+  </data>
 </root>

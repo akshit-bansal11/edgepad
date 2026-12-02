@@ -830,4 +830,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Dialog_PinIcon" xml:space="preserve">
     <value>Windows 11’de Edgepad simgesi saatin yanındaki ^ okunun arkasında olabilir. Görünür kalması için simgeyi görev çubuğuna sürükleyin.</value>
   </data>
+  <data name="Balloon_PairAgain" xml:space="preserve">
+    <value>{0} yeniden eşleştirilmeli. Telefondan eşleştirin.</value>
+  </data>
 </root>

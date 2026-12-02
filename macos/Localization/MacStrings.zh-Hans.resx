@@ -776,4 +776,7 @@
   <data name="Power_ShutDownBody" xml:space="preserve">
     <value>你已通过手机要求关闭此 Mac。按“取消”可停止。</value>
   </data>
+  <data name="Note_PairAgain" xml:space="preserve">
+    <value>{0} 需要重新配对。请在手机上配对。</value>
+  </data>
 </root>

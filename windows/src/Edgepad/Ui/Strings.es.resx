@@ -840,4 +840,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Dialog_PinIcon" xml:space="preserve">
     <value>En Windows 11, el icono de Edgepad puede estar tras la flecha ^ junto al reloj. Arrástralo a la barra de tareas para tenerlo siempre a la vista.</value>
   </data>
+  <data name="Balloon_PairAgain" xml:space="preserve">
+    <value>{0} tiene que vincularse de nuevo. Vincúlalo desde el teléfono.</value>
+  </data>
 </root>

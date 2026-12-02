@@ -840,4 +840,7 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Dialog_PinIcon" xml:space="preserve">
     <value>Windows 11에서는 Edgepad 아이콘이 시계 옆 ^ 화살표 뒤에 있을 수 있습니다. 작업 표시줄로 끌어다 놓으면 계속 보입니다.</value>
   </data>
+  <data name="Balloon_PairAgain" xml:space="preserve">
+    <value>{0}을(를) 다시 페어링해야 해요. 휴대전화에서 페어링하세요.</value>
+  </data>
 </root>

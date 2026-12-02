@@ -112,6 +112,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         notifier = Notifier(onClick: { [weak self] id in
             if id == "update" { self?.openRelease() }
         })
+        // A pairing key the Keychain cannot give back: that phone pairs again, and the owner is told once.
+        paired.keyUnreadable = { [weak self] name in
+            DispatchQueue.main.async {
+                self?.notifier?.post(
+                    id: "pair-again", title: "Edgepad",
+                    body: tr("Note_PairAgain", "%1$@ has to pair again. Pair it from the phone.", name))
+            }
+        }
         let firstRun = !networkSettings.hasChoice && !UserDefaults.standard.bool(forKey: Self.welcomedKey)
         if firstRun {
             welcome()

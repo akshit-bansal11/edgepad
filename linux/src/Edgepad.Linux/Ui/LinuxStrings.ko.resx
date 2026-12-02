@@ -636,4 +636,7 @@
   <data name="Uinput_BlockedDetail" xml:space="preserve">
     <value>Edgepad가 /dev/uinput을 열 수 없어 휴대폰으로 포인터를 움직이거나 입력할 수 없습니다. 설치 후 한 번 로그아웃했다가 다시 로그인하면 세션에 권한이 생깁니다. 자세히: https://getedgepad.com/docs</value>
   </data>
+  <data name="Notice_PairAgain" xml:space="preserve">
+    <value>{0}을(를) 다시 페어링해야 해요. 휴대전화에서 페어링하세요.</value>
+  </data>
 </root>

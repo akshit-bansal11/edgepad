@@ -840,4 +840,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Dialog_PinIcon" xml:space="preserve">
     <value>Windows 11 では、Edgepad のアイコンが時計の横の ^ 矢印の中に隠れることがあります。タスクバーにドラッグすると常に表示されます。</value>
   </data>
+  <data name="Balloon_PairAgain" xml:space="preserve">
+    <value>{0}をもう一度ペアリングする必要があります。スマートフォンからペアリングしてください。</value>
+  </data>
 </root>

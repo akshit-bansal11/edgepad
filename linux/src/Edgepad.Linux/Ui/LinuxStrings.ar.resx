@@ -636,4 +636,7 @@
   <data name="Uinput_BlockedDetail" xml:space="preserve">
     <value>لا يستطيع Edgepad فتح /dev/uinput، لذا لا يمكن للهاتف تحريك المؤشر أو الكتابة. سجّل الخروج ثم الدخول مرة واحدة بعد التثبيت ليحصل حسابك على الإذن. المزيد: https://getedgepad.com/docs</value>
   </data>
+  <data name="Notice_PairAgain" xml:space="preserve">
+    <value>يجب إقران {0} مرة أخرى. ابدأ الإقران من الهاتف.</value>
+  </data>
 </root>

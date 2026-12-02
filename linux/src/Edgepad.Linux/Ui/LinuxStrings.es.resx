@@ -636,4 +636,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Uinput_BlockedDetail" xml:space="preserve">
     <value>Edgepad no puede abrir /dev/uinput, así que el teléfono no puede mover el puntero ni escribir. Cierra sesión y vuelve a entrar una vez tras instalar, para que tu sesión tenga acceso. Más: https://getedgepad.com/docs</value>
   </data>
+  <data name="Notice_PairAgain" xml:space="preserve">
+    <value>{0} tiene que vincularse de nuevo. Vincúlalo desde el teléfono.</value>
+  </data>
 </root>

@@ -840,4 +840,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Dialog_PinIcon" xml:space="preserve">
     <value>Unter Windows 11 kann das Edgepad-Symbol hinter dem Pfeil ^ neben der Uhr liegen. Ziehen Sie es auf die Taskleiste, damit es sichtbar bleibt.</value>
   </data>
+  <data name="Balloon_PairAgain" xml:space="preserve">
+    <value>{0} muss neu gekoppelt werden. Starte die Kopplung auf dem Telefon.</value>
+  </data>
 </root>

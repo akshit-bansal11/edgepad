@@ -636,4 +636,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Uinput_BlockedDetail" xml:space="preserve">
     <value>O Edgepad não consegue abrir /dev/uinput, então o celular não pode mover o ponteiro nem digitar. Saia e entre novamente uma vez após a instalação, para que sua sessão tenha acesso. Mais: https://getedgepad.com/docs</value>
   </data>
+  <data name="Notice_PairAgain" xml:space="preserve">
+    <value>{0} precisa parear de novo. Pareie pelo celular.</value>
+  </data>
 </root>

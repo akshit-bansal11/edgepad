@@ -636,4 +636,7 @@
   <data name="Uinput_BlockedDetail" xml:space="preserve">
     <value>Edgepad 无法打开 /dev/uinput，因此手机无法移动指针或输入文字。安装后请注销并重新登录一次，让会话获得权限。更多信息：https://getedgepad.com/docs</value>
   </data>
+  <data name="Notice_PairAgain" xml:space="preserve">
+    <value>{0} 需要重新配对。请在手机上配对。</value>
+  </data>
 </root>

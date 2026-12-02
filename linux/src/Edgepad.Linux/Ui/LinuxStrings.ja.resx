@@ -636,4 +636,7 @@
   <data name="Uinput_BlockedDetail" xml:space="preserve">
     <value>Edgepad が /dev/uinput を開けないため、スマートフォンからポインターの操作や入力ができません。インストール後に一度ログアウトしてログインし直すと、セッションにアクセス権が付きます。詳細: https://getedgepad.com/docs</value>
   </data>
+  <data name="Notice_PairAgain" xml:space="preserve">
+    <value>{0}をもう一度ペアリングする必要があります。スマートフォンからペアリングしてください。</value>
+  </data>
 </root>

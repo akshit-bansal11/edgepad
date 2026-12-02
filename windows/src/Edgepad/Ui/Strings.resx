@@ -846,4 +846,7 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
   <data name="Dialog_PinIcon" xml:space="preserve">
     <value>On Windows 11 the Edgepad icon may sit behind the ^ arrow next to the clock. Drag it onto the taskbar to keep it in view.</value>
   </data>
+  <data name="Balloon_PairAgain" xml:space="preserve">
+    <value>{0} has to pair again. Pair it from the phone.</value>
+  </data>
 </root>

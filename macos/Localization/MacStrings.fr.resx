@@ -776,4 +776,7 @@
   <data name="Power_ShutDownBody" xml:space="preserve">
     <value>Vous avez demandé à votre téléphone d’éteindre ce Mac. Appuyez sur Annuler pour l’arrêter.</value>
   </data>
+  <data name="Note_PairAgain" xml:space="preserve">
+    <value>{0} doit être associé à nouveau. Associez-le depuis le téléphone.</value>
+  </data>
 </root>

@@ -821,4 +821,7 @@
   <data name="Dialog_PinIcon" xml:space="preserve">
     <value>In Windows 11 kan het Edgepad-pictogram achter de pijl ^ naast de klok zitten. Sleep het naar de taakbalk om het in beeld te houden.</value>
   </data>
+  <data name="Balloon_PairAgain" xml:space="preserve">
+    <value>{0} moet opnieuw koppelen. Koppel vanaf de telefoon.</value>
+  </data>
 </root>

@@ -636,4 +636,7 @@
   <data name="Uinput_BlockedDetail" xml:space="preserve">
     <value>Edgepad /dev/uinput नहीं खोल सकता, इसलिए फ़ोन पॉइंटर नहीं हिला सकता या टाइप नहीं कर सकता। इंस्टॉल करने के बाद एक बार लॉग आउट करके दोबारा लॉग इन करें, ताकि आपके सेशन को अनुमति मिले। और जानकारी: https://getedgepad.com/docs</value>
   </data>
+  <data name="Notice_PairAgain" xml:space="preserve">
+    <value>{0} को फिर से पेयर करना होगा। फ़ोन से पेयर करें।</value>
+  </data>
 </root>

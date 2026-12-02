@@ -776,4 +776,7 @@
   <data name="Power_ShutDownBody" xml:space="preserve">
     <value>スマートフォンからこの Mac のシャットダウンを依頼しました。止めるには「キャンセル」を押してください。</value>
   </data>
+  <data name="Note_PairAgain" xml:space="preserve">
+    <value>{0}をもう一度ペアリングする必要があります。スマートフォンからペアリングしてください。</value>
+  </data>
 </root>

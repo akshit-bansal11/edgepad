@@ -840,4 +840,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Dialog_PinIcon" xml:space="preserve">
     <value>在 Windows 11 中，Edgepad 图标可能藏在时钟旁的 ^ 箭头后面。将它拖到任务栏上即可一直显示。</value>
   </data>
+  <data name="Balloon_PairAgain" xml:space="preserve">
+    <value>{0} 需要重新配对。请在手机上配对。</value>
+  </data>
 </root>

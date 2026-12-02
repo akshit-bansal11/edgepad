@@ -636,4 +636,7 @@
   <data name="Uinput_BlockedDetail" xml:space="preserve">
     <value>Edgepad не может открыть /dev/uinput, поэтому телефон не может двигать указатель и вводить текст. После установки один раз выйдите из системы и войдите снова, чтобы сеанс получил доступ. Подробнее: https://getedgepad.com/docs</value>
   </data>
+  <data name="Notice_PairAgain" xml:space="preserve">
+    <value>{0} нужно снова сопрячь. Выполните сопряжение с телефона.</value>
+  </data>
 </root>

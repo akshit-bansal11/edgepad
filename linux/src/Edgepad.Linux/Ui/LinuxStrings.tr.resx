@@ -632,4 +632,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Uinput_BlockedDetail" xml:space="preserve">
     <value>Edgepad /dev/uinput’u açamıyor, bu yüzden telefon imleci hareket ettiremez veya yazı yazamaz. Kurulumdan sonra oturumunuza erişim verilmesi için bir kez oturumu kapatıp yeniden açın. Daha fazlası: https://getedgepad.com/docs</value>
   </data>
+  <data name="Notice_PairAgain" xml:space="preserve">
+    <value>{0} yeniden eşleştirilmeli. Telefondan eşleştirin.</value>
+  </data>
 </root>

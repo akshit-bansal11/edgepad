@@ -782,4 +782,7 @@
   <data name="Power_ShutDownBody" xml:space="preserve">
     <value>You asked your phone to shut down this Mac. Press Cancel to stop it.</value>
   </data>
+  <data name="Note_PairAgain" xml:space="preserve">
+    <value>{0} has to pair again. Pair it from the phone.</value>
+  </data>
 </root>

@@ -840,4 +840,7 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Dialog_PinIcon" xml:space="preserve">
     <value>Sous Windows 11, l’icône d’Edgepad peut se cacher derrière la flèche ^ près de l’horloge. Faites-la glisser sur la barre des tâches pour la garder visible.</value>
   </data>
+  <data name="Balloon_PairAgain" xml:space="preserve">
+    <value>{0} doit être associé à nouveau. Associez-le depuis le téléphone.</value>
+  </data>
 </root>

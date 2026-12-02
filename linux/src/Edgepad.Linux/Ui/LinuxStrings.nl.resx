@@ -628,4 +628,7 @@
   <data name="Uinput_BlockedDetail" xml:space="preserve">
     <value>Edgepad kan /dev/uinput niet openen, dus de telefoon kan de aanwijzer niet bewegen of typen. Meld je na het installeren één keer af en weer aan, zodat je sessie toegang krijgt. Meer: https://getedgepad.com/docs</value>
   </data>
+  <data name="Notice_PairAgain" xml:space="preserve">
+    <value>{0} moet opnieuw koppelen. Koppel vanaf de telefoon.</value>
+  </data>
 </root>

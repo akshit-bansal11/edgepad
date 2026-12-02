@@ -776,4 +776,7 @@
   <data name="Power_ShutDownBody" xml:space="preserve">
     <value>Pediste desde el móvil que este Mac se apague. Pulsa Cancelar para detenerlo.</value>
   </data>
+  <data name="Note_PairAgain" xml:space="preserve">
+    <value>{0} tiene que vincularse de nuevo. Vincúlalo desde el teléfono.</value>
+  </data>
 </root>
