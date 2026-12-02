@@ -264,10 +264,11 @@ public final class TrustStore {
     /// Forgets one phone and keeps the others, for a Forget chosen from the list. True when `address` is no longer
     /// trusted: removed, or never there. False when the file could not be read or rewritten; the phone is then still
     /// trusted on disk, and refused for this run until a later forget of it succeeds. Like `forget()` it moves the
-    /// generation on, so a question open across it saves nothing.
-    public func forgetOne(_ address: String) -> Bool {
+    /// generation on, so a question open across it saves nothing; with `closeQuestions` false (a pairing removed on its
+    /// own: the sweep, a newer pairing of the same phone) every open question stays to be answered.
+    public func forgetOne(_ address: String, closeQuestions: Bool = true) -> Bool {
         locked {
-            generation += 1
+            if closeQuestions { generation += 1 }
             connections?.forget(address)
             unsaved.removeAll { $0.caseInsensitiveCompare(address) == .orderedSame }
             if let declined, declined.address.caseInsensitiveCompare(address) == .orderedSame {

@@ -254,7 +254,7 @@ internal sealed class NetworkServer(
 
         foreach (var (id, _) in paired.SweepIfDue(lastConnected))
         {
-            _ = trust.ForgetOne(PairedLinks.AddressOf(id));
+            _ = trust.ForgetOne(PairedLinks.AddressOf(id), closeQuestions: false);
         }
     }
 
@@ -271,7 +271,7 @@ internal sealed class NetworkServer(
 
         foreach (var (older, _) in paired.SetDeviceId(id, deviceId))
         {
-            _ = trust.ForgetOne(PairedLinks.AddressOf(older));
+            _ = trust.ForgetOne(PairedLinks.AddressOf(older), closeQuestions: false);
         }
     }
 }

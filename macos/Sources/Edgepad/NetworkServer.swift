@@ -225,7 +225,7 @@ final class NetworkServer {
         // Times that cannot be read would make every phone look unused: no sweep until they can.
         guard let lastConnected = trust.lastConnectedTimes() else { return }
         for id in paired.sweepIfDue(lastConnected: lastConnected) {
-            _ = trust.forgetOne(PairedLinks.addressOf(id))
+            _ = trust.forgetOne(PairedLinks.addressOf(id), closeQuestions: false)
         }
     }
 
@@ -234,7 +234,7 @@ final class NetworkServer {
     private func keepDeviceId(_ deviceId: String, address: String) {
         guard let id = PairedLinks.idOf(address) else { return }
         for older in paired.setDeviceId(id, deviceId) {
-            _ = trust.forgetOne(PairedLinks.addressOf(older))
+            _ = trust.forgetOne(PairedLinks.addressOf(older), closeQuestions: false)
         }
     }
 

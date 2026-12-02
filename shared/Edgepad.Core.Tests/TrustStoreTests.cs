@@ -407,6 +407,21 @@ public sealed class TrustStoreTests : IDisposable
     }
 
     [Fact]
+    public void APairingRemovedOnItsOwnLeavesAnotherPhonesPairingToBeTrusted()
+    {
+        var store = NewStore();
+        store.Admit("link:ffeeddccbbaa99887766554433221100", Yes);
+        var since = store.Generation;
+
+        // The sweep, or a newer pairing of the same phone, while another phone is pairing.
+        Assert.True(store.ForgetOne("link:ffeeddccbbaa99887766554433221100", closeQuestions: false));
+
+        Assert.True(store.Grant("link:00112233445566778899aabbccddeeff", since));
+        Assert.True(store.ForgetOne("link:00112233445566778899aabbccddeeff"));
+        Assert.False(store.Grant("link:00112233445566778899aabbccddeeff", since));
+    }
+
+    [Fact]
     public void AForgetOneThatCannotBeWrittenRefusesThatPhoneForTheRestOfTheRun()
     {
         var store = NewStore();
