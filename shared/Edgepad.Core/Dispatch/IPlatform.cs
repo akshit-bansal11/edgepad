@@ -27,6 +27,12 @@ internal interface IPlatform
     /// <summary>One action from the table, never a macro slot and never PAD_ATTACH or PAD_DETACH.</summary>
     bool Run(ActionId id);
 
+    /// <summary>
+    /// Moves the media this laptop reports by <paramref name="seconds"/> (-600..600, never 0), kept inside the track. False when
+    /// nothing plays or the player cannot seek. A laptop that does not seek keeps the default and does not announce the feature.
+    /// </summary>
+    bool Seek(int seconds) => false;
+
     /// <summary>A control set to a value of 0..100: a percentage, or an index for the controls that take one.</summary>
     bool Set(ControlId control, byte percent);
 
