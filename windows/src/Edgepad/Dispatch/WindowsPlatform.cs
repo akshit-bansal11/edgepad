@@ -39,6 +39,8 @@ internal sealed class WindowsPlatform(
 
     public void Key(ushort code, bool down) => input.Key(code, down);
 
+    public bool Seek(int seconds) => media.SeekBy(seconds);
+
     public bool Pad(PadState state) => pad.Update(state);
 
     public bool Pen(Pen pen) => annotator.Handle(pen);

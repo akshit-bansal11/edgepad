@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using Edgepad.Dispatch;
 using Edgepad.Media;
 using Windows.Media.Control;
 using Windows.Storage.Streams;
@@ -33,6 +34,9 @@ internal sealed class MediaSessions : IDisposable
 
     private const int VlcLookMs = 900;
 
+    /// <summary>How often VLC and the front window are looked for while VLC was not seen at the last look.</summary>
+    private const int IdleLookMs = 5000;
+
     /// <summary>How many looks in a row must agree before VLC's playing state changes.</summary>
     private const int VlcAgree = 2;
 
@@ -61,6 +65,11 @@ internal sealed class MediaSessions : IDisposable
     private bool vlcBusy;
     private bool vlcReading;
     private int vlcSame;
+
+    // The last look at VLC and the front window; read and written only inside SnapshotAsync, under publishing.
+    private (MediaState State, bool Open, bool Playing) vlcLook = (Nothing, false, false);
+    private string frontLook = "";
+    private long lookedAt;
 
     // The source the card read from at the last snapshot, which settles a tie between two players that both play.
     private MediaSource shown = MediaSource.None;
@@ -139,6 +148,53 @@ internal sealed class MediaSessions : IDisposable
         catch (COMException e)
         {
             Log.Write($"Seek failed: {e.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Moves the current track by <paramref name="seconds"/> from where it is now (the last report plus the time since, as the
+    /// card shows it), kept inside the track. False when nothing plays, VLC is the card (it reports no position), or the player
+    /// refuses seeking.
+    /// </summary>
+    public bool SeekBy(int seconds)
+    {
+        var current = session;
+        if (current is null || vlcShown)
+        {
+            return false;
+        }
+
+        try
+        {
+            var info = current.GetPlaybackInfo();
+            var controls = info?.Controls;
+            var timeline = current.GetTimelineProperties();
+            if (controls is null || !controls.IsPlaybackPositionEnabled || timeline is null)
+            {
+                return false;
+            }
+
+            var position = timeline.Position;
+            if (info?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing)
+            {
+                position += DateTimeOffset.Now - timeline.LastUpdatedTime;
+            }
+
+            // The shared clamp works from the start of the track, as the card's seconds do.
+            var span = timeline.EndTime - timeline.StartTime;
+            var at = MediaSeek.Target((position - timeline.StartTime).Ticks, span.Ticks, TimeSpan.FromSeconds(seconds).Ticks);
+            if (at is not { } target)
+            {
+                return false;
+            }
+
+            _ = current.TryChangePlaybackPositionAsync(timeline.StartTime.Ticks + target);
+            return true;
+        }
+        catch (COMException e)
+        {
+            Log.Write($"Seek by seconds failed: {e.Message}");
             return false;
         }
     }
@@ -231,14 +287,14 @@ internal sealed class MediaSessions : IDisposable
         var sessions = current is null ? 0 : 1;
         var playback = current?.GetPlaybackInfo();
         var systemPlaying = playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
-        var (vlcState, vlcOpen, vlcPlaying) = Vlc();
+        var (vlcState, vlcOpen, vlcPlaying) = LookAround();
         // A lone VLC has no other player to be told apart from, so it reads as playing at once, as it always did; the
         // processor reading only matters when something else could take the card.
         if (vlcOpen && current is null)
         {
             vlcState = vlcState with { Playing = true };
         }
-        var front = FrontProcess();
+        var front = frontLook;
         var systemInFront = current is not null &&
             string.Equals(Executable(current.SourceAppUserModelId ?? ""), front, StringComparison.OrdinalIgnoreCase);
         var vlcInFront = string.Equals(front, "vlc", StringComparison.OrdinalIgnoreCase);
@@ -291,6 +347,25 @@ internal sealed class MediaSessions : IDisposable
             : MediaServices.FromApp(aumid) ?? AppName(aumid);
         vlcShown = false;
         return new MediaState(cleaned, app, playing, percent, seconds, (int)span.TotalSeconds, nowPlaying, aumid, properties.Thumbnail);
+    }
+
+    /// <summary>
+    /// VLC and the window in front, from a look taken every second while VLC was last seen and otherwise every
+    /// <see cref="IdleLookMs"/>: two process lookups a second for as long as a phone stayed connected with nothing playing were
+    /// the app's steady cost. A VLC that starts is noticed within that many seconds.
+    /// </summary>
+    private (MediaState State, bool Open, bool Playing) LookAround()
+    {
+        var now = Environment.TickCount64;
+        if (!vlcLook.Open && now - lookedAt < IdleLookMs)
+        {
+            return vlcLook;
+        }
+
+        lookedAt = now;
+        vlcLook = Vlc();
+        frontLook = FrontProcess();
+        return vlcLook;
     }
 
     /// <summary>
