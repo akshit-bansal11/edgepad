@@ -638,6 +638,12 @@ public final class Session {
         if dispatcher.clipboard?.isAllowed == true {
             features.append(Feature.clipboard.rawValue)
         }
+        if dispatcher.navKeys {
+            features.append(Feature.navKeys.rawValue)
+        }
+        if dispatcher.media?.seeksBySeconds == true {
+            features.append(Feature.seek.rawValue)
+        }
         if let control = dispatcher.power {
             features += PowerControl.features(control.caps)
             control.stateChanged = { [weak self] state in

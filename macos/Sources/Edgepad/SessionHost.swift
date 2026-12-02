@@ -222,6 +222,7 @@ final class SessionHost {
         // On the same sender, so a list and a clipboard copy queue behind one another: the phone holds one transfer.
         dispatcher.apps = AppPicker(catalog: appCatalog, store: macros, sender: sender)
         dispatcher.media = MacMediaSource(hub: nowPlaying)
+        dispatcher.navKeys = true
         dispatcher.mediaBlobs = sender
         // Per connection too: files come in and go out on whichever socket the phone has open.
         let fileReceiver = TransferReceiver(

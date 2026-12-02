@@ -22,6 +22,8 @@ extension MacKey {
     public static let five = MacKey(0x17)
     public static let equal = MacKey(0x18)
     public static let minus = MacKey(0x1B)
+    public static let leftBracket = MacKey(0x21)
+    public static let rightBracket = MacKey(0x1E)
     public static let upArrow = MacKey(0x7E)
     public static let leftArrow = MacKey(0x7B)
     public static let rightArrow = MacKey(0x7C)

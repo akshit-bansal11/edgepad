@@ -68,6 +68,10 @@ public final class Dispatcher {
     /// like `padStatusReply`.
     public var appAddReply: ((String) -> Void)?
 
+    /// Whether this Mac answers NAV_BACK and NAV_FORWARD, by Command+[ and Command+]. Set by the app, like `macros`;
+    /// the session lists `Feature.navKeys` for it, and a Dispatcher with none set (a test) lists nothing.
+    public var navKeys = false
+
     /// What is playing, for MEDIA_POSITION. Set by the app per connection, like `capture`; without one, MEDIA_POSITION and
     /// it is dropped and counted.
     public var media: MediaSource?
@@ -165,6 +169,11 @@ public final class Dispatcher {
             if kind == TextKind.permAnswer.rawValue {
                 // Exactly `id/a` or `id/d` for an approval still waiting; the broker refuses anything else.
                 return permAnswer?(value) ?? false
+            }
+            if kind == TextKind.mediaSeek.rawValue {
+                // Signed whole seconds, 1 to 600, and nothing else; the source moves what it already reports.
+                guard let seconds = MediaSeek.parse(value) else { return false }
+                return media?.seek(bySeconds: seconds) ?? false
             }
             guard kind == TextKind.type.rawValue else { return false }
             input.type(value)
@@ -294,6 +303,11 @@ public final class Dispatcher {
             .toolArrow, .toolRectangle, .toolEllipse, .toolLaser, .toolLaserTrail, .signBegin, .signSave:
             // With no overlay behind them these are dropped, which is the honest answer.
             return annotation?.run(action) ?? false
+        case .navBack:
+            // The mouse's Back button: browsers, Finder and most apps read Command+[ as Back.
+            input.chord([.command, .leftBracket])
+        case .navForward:
+            input.chord([.command, .rightBracket])
         case .desktopLeft:
             input.chord([.control, .leftArrow])
         case .desktopRight:
@@ -424,5 +438,31 @@ public final class Dispatcher {
             speedTest(value == 1)
             return true
         }
+    }
+}
+
+/// The phone's TEXT MEDIA_SEEK: a signed number of whole seconds, "+10" or "-15", and where that lands in a track.
+public enum MediaSeek {
+    public static let maxSeconds = 600
+
+    /// Reads "+10" or "-15": the sign always written, then 1 to 600 plain ASCII digits. Anything else (no sign, "+0",
+    /// "+1e2", a space, "+601") is nil, and the frame is dropped and counted.
+    public static func parse(_ text: String) -> Int? {
+        let bytes = Array(text.utf8)
+        guard (2...4).contains(bytes.count), bytes[0] == UInt8(ascii: "+") || bytes[0] == UInt8(ascii: "-") else {
+            return nil
+        }
+        var magnitude = 0
+        for byte in bytes.dropFirst() {
+            guard (UInt8(ascii: "0")...UInt8(ascii: "9")).contains(byte) else { return nil }
+            magnitude = magnitude * 10 + Int(byte - UInt8(ascii: "0"))
+        }
+        guard (1...maxSeconds).contains(magnitude) else { return nil }
+        return bytes[0] == UInt8(ascii: "-") ? -magnitude : magnitude
+    }
+
+    /// Where a move of `delta` seconds from `position` lands, kept inside 0 to `duration`; nil with no track length.
+    public static func target(position: Int, duration: Int, delta: Int) -> Int? {
+        duration > 0 ? min(max(position + delta, 0), duration) : nil
     }
 }

@@ -288,6 +288,11 @@ public protocol MediaSource: AnyObject {
     var changed: (() -> Void)? { get set }
     /// Seeks the current track to `percent`, 0 to 100. False when it would not act.
     func seek(percent: Int) -> Bool
+    /// Moves the track by whole seconds, signed, from where it is, kept inside it. False when it would not act.
+    /// Only a source that says `seeksBySeconds` is asked.
+    func seek(bySeconds seconds: Int) -> Bool
+    /// Whether `seek(bySeconds:)` can do anything here, which is what the phone is told in `Feature.seek`.
+    var seeksBySeconds: Bool { get }
     /// The picture of the app named `app`, as PNG bytes about 64 px square, or nil for none.
     func icon(forApp app: String) -> [UInt8]?
 }
@@ -346,4 +351,9 @@ public enum ForegroundApp {
         let clean = String(cleaned).trimmingCharacters(in: .whitespaces)
         return token + "/" + clean
     }
+}
+
+extension MediaSource {
+    public func seek(bySeconds seconds: Int) -> Bool { false }
+    public var seeksBySeconds: Bool { false }
 }
