@@ -114,9 +114,6 @@ internal sealed class DevelopersWindow
     /// <summary>Reads every row again (a hook event, a changed switch, coming back to the window). Call on the UI thread.</summary>
     public void Refresh() => _ = Guard(() => LoadAsync(opened: false));
 
-    /// <summary>Closes the window. Call on the UI thread.</summary>
-    public void Close() => window.Close();
-
     private static async Task Guard(Func<Task> work)
     {
         try

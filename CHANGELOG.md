@@ -4,6 +4,20 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [5.2.7] - 2026-12-02
+
+### Changed
+
+- **Dependencies.** Avalonia 12.2.1, xunit.v3 4.0.3, NAudio.Wasapi 3.3.0, System.Management 11.0.0, the .NET SDK 11.0.100, Gradle 9.9.3, the Android Gradle plugin 9.5.3, and the website's lucide-react, motion, @radix-ui/react-tabs, postcss and cross-spawn. The GitHub Actions in the workflows move to their latest releases.
+
+### Fixed
+
+- **Website: the release script hashes in `vercel.json` are refreshed.**
+
+### Removed
+
+- **Laptop: two unused `Close` methods on the Developers window (Linux and macOS), and a redundant check on Windows.**
+
 ## [5.2.6] - 2026-11-30
 
 ### Added

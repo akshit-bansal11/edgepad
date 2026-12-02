@@ -76,11 +76,6 @@ final class DevelopersWindow: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Closes the window if it is open.
-    func close() {
-        window?.close()
-    }
-
     func windowWillClose(_ notification: Notification) {
         window = nil
     }
@@ -228,14 +223,15 @@ final class DevelopersWindow: NSObject, NSWindowDelegate {
     private func notes(_ id: String, busy: Bool) -> [String] {
         guard !busy else { return [] }
         var notes: [String] = []
-        if (problem[id] ?? hooks.status(id)) == .awaitingTrust {
+        let agent = problem[id] ?? hooks.status(id)
+        if agent == .awaitingTrust {
             notes.append(tr("Integrations_TrustCodex", "In Codex, open /hooks and trust Edgepad."))
         }
         if restart.contains(id) && hooks.settings.flag(id) {
             notes.append(
                 tr("Integrations_Restart", "Restart open sessions, or run /reload-plugins in Claude Code."))
         }
-        if (problem[id] ?? hooks.status(id)) == .manualSteps, let commands = manual[id], !commands.isEmpty {
+        if agent == .manualSteps, let commands = manual[id], !commands.isEmpty {
             notes.append(commands.joined(separator: "\n"))
         }
         return notes
