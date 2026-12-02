@@ -52,7 +52,7 @@
     <value>Buscar actualizaciones a &amp;diario</value>
   </data>
   <data name="Menu_CheckUpdatesNow" xml:space="preserve">
-    <value>Buscar actualizaciones ahora</value>
+    <value>&amp;Buscar actualizaciones ahora</value>
   </data>
   <data name="Balloon_UpToDate" xml:space="preserve">
     <value>Edgepad {0} está actualizado.</value>
@@ -467,14 +467,8 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Phone_NoneConnected" xml:space="preserve">
     <value>Ningún teléfono conectado</value>
   </data>
-  <data name="Badge_Connected" xml:space="preserve">
-    <value>Conectado</value>
-  </data>
   <data name="Badge_Problem" xml:space="preserve">
     <value>Problema</value>
-  </data>
-  <data name="Badge_Waiting" xml:space="preserve">
-    <value>En espera</value>
   </data>
   <data name="Level_Microphone" xml:space="preserve">
     <value>Micrófono</value>
@@ -495,13 +489,13 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
     <value>Wi-Fi y USB: puede que los teléfonos no encuentren esta laptop.</value>
   </data>
   <data name="Menu_RestartAdmin" xml:space="preserve">
-    <value>Reiniciar como administrador</value>
+    <value>Reiniciar como admini&amp;strador</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
     <value>Permite que Edgepad escriba en ventanas con permisos elevados, como el Administrador de tareas. La pantalla de bloqueo y los avisos de UAC siguen fuera de alcance.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
-    <value>Instalar Edgepad {0}</value>
+    <value>&amp;Instalar Edgepad {0}</value>
   </data>
   <data name="Menu_UpdateDownloading" xml:space="preserve">
     <value>Descargando {0}… {1}%</value>
@@ -513,13 +507,13 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
     <value>Descargando {0}… {1} MB</value>
   </data>
   <data name="Menu_UpdateOpenPage" xml:space="preserve">
-    <value>Abrir la página de la versión</value>
+    <value>&amp;Abrir la página de la versión</value>
   </data>
   <data name="Menu_UpdateLater" xml:space="preserve">
-    <value>Más tarde</value>
+    <value>&amp;Más tarde</value>
   </data>
   <data name="Menu_UpdateSkip" xml:space="preserve">
-    <value>Omitir esta versión</value>
+    <value>&amp;Omitir esta versión</value>
   </data>
   <data name="Balloon_UpdateReady" xml:space="preserve">
     <value>Edgepad {0} está disponible. Haz clic para instalarlo.</value>
@@ -549,16 +543,10 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
     <value>Cancelar</value>
   </data>
   <data name="Menu_SendFile" xml:space="preserve">
-    <value>Enviar un archivo al teléfono…</value>
+    <value>&amp;Enviar un archivo al teléfono…</value>
   </data>
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} llegó desde el teléfono.</value>
-  </data>
-  <data name="Balloon_FileFailed" xml:space="preserve">
-    <value>No se pudo recibir {0}.</value>
-  </data>
-  <data name="Menu_Notifications" xml:space="preserve">
-    <value>Mostrar notificaciones en el teléfono</value>
   </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Instalar</value>
@@ -619,9 +607,6 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   </data>
   <data name="Clip_SendToPhone" xml:space="preserve">
     <value>Enviar al teléfono</value>
-  </data>
-  <data name="Clip_Remove" xml:space="preserve">
-    <value>Quitar</value>
   </data>
   <data name="Clip_Sent" xml:space="preserve">
     <value>Enviado al teléfono</value>
@@ -705,7 +690,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
     <value>&amp;Estadísticas…</value>
   </data>
   <data name="Menu_DeveloperMode" xml:space="preserve">
-    <value>Modo desarrollador</value>
+    <value>&amp;Modo desarrollador</value>
   </data>
   <data name="Menu_ForDevelopers" xml:space="preserve">
     <value>Para &amp;desarrolladores…</value>
@@ -720,7 +705,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
     <value>&amp;Integraciones</value>
   </data>
   <data name="Integrations_Title" xml:space="preserve">
-    <value>Integraciones</value>
+    <value>Estadísticas</value>
   </data>
   <data name="Integrations_Intro" xml:space="preserve">
     <value>Todo aquí está desactivado hasta que lo actives.</value>
@@ -851,5 +836,8 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   </data>
   <data name="App_StartFailed" xml:space="preserve">
     <value>Los detalles están en este archivo de registro:</value>
+  </data>
+  <data name="Dialog_PinIcon" xml:space="preserve">
+    <value>En Windows 11, el icono de Edgepad puede estar tras la flecha ^ junto al reloj. Arrástralo a la barra de tareas para tenerlo siempre a la vista.</value>
   </data>
 </root>

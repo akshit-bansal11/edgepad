@@ -58,17 +58,28 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly MenuRow startWithWindows = new(Strings.Menu_StartWithWindows, Icons.Power) { CheckOnClick = true, Switch = true };
     private readonly MenuRow macrosRow = new(Strings.Menu_Macros, Icons.Macro);
     private readonly MenuRow securityRow = new(Strings.Menu_Security, Icons.Smartphone);
-    private readonly MenuRow integrationsRow = new(Strings.Menu_Stats, Icons.Sliders);
-    private readonly MenuRow developerRow = new(Strings.Menu_DeveloperMode, Icons.Sliders) { CheckOnClick = true, Switch = true };
-    private readonly MenuRow developerIntegrationsRow = new(Strings.Menu_ForDevelopers, Icons.Sliders);
+    private readonly MenuRow integrationsRow = new(Strings.Menu_Stats, Icons.ChartColumn);
+    private readonly MenuRow developerRow = new(Strings.Menu_DeveloperMode, Icons.Terminal) { CheckOnClick = true, Switch = true };
+    private readonly MenuRow developerIntegrationsRow = new(Strings.Menu_ForDevelopers, Icons.Code);
     private readonly MenuRow networkRow = new(Strings.Menu_Network, Icons.Wifi) { CheckOnClick = true, Switch = true };
     private readonly MenuRow networkProblem = new(Strings.Network_Title, Icons.Wifi) { Danger = true, Available = false };
     private readonly MenuRow firewallRow = new(Strings.Menu_Firewall, Icons.Shield) { Available = false };
+
+    // Up in the menu only while input was refused (a window that outranks this copy); the rest of the time it is in Settings.
     private readonly MenuRow restartAdminRow = new(Strings.Menu_RestartAdmin, Icons.Shield)
+    {
+        Available = false,
+        ToolTipText = Strings.Menu_RestartAdminTip,
+    };
+
+    private readonly MenuRow restartAdminSettingsRow = new(Strings.Menu_RestartAdmin, Icons.Shield)
     {
         Available = !Environment.IsPrivilegedProcess,
         ToolTipText = Strings.Menu_RestartAdminTip,
     };
+
+    private readonly MenuSeparator restartSeparator = new() { Available = !Environment.IsPrivilegedProcess };
+    private bool inputBlocked;
 
     private readonly MenuRow bluetoothRow = new(Strings.Menu_BluetoothSettings, Icons.Smartphone) { Available = false };
     private readonly MenuRow clipboardRow = new(Strings.Menu_ShareClipboard, Icons.Clipboard)
@@ -122,7 +133,7 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly TrayMenu integrationsMenu = new(withHeader: false);
     private readonly MenuRow clipboardGroup = new(Strings.Menu_Group_Clipboard, Icons.Clipboard);
     private readonly MenuRow connectionsGroup = new(Strings.Menu_Group_Connections, Icons.Wifi);
-    private readonly MenuRow integrationsGroup = new(Strings.Menu_Group_Integrations, Icons.Sliders);
+    private readonly MenuRow integrationsGroup = new(Strings.Menu_Group_Integrations, Icons.Plug);
     private readonly MenuRow documentationRow = new(Strings.Menu_Documentation, Icons.BookOpen) { Hint = new Uri(DocumentationUrl).Host };
     private readonly MenuRow discordRow = new(Strings.Menu_Discord, Icons.MessageCircle) { Hint = new Uri(DiscordUrl).Host };
     private readonly MenuRow settingsRow = new(Strings.Menu_Settings, Icons.Sliders);
@@ -233,6 +244,7 @@ internal sealed partial class TrayContext : ApplicationContext
         networkRow.Click += (_, _) => ToggleNetwork(networkRow.Checked);
         firewallRow.Click += (_, _) => AllowFirewall(ReportFirewall);
         restartAdminRow.Click += (_, _) => RestartAsAdministrator();
+        restartAdminSettingsRow.Click += (_, _) => RestartAsAdministrator();
         clipboardRow.Click += (_, _) => SaveClipboard(clipboardRow.Checked);
         clipHistoryRow.Click += (_, _) => ShowClipboardPanel(paste: false);
         checkUpdates.Click += (_, _) => SaveCheckUpdates(checkUpdates.Checked);
@@ -257,14 +269,20 @@ internal sealed partial class TrayContext : ApplicationContext
         networkProblem.Click += (_, _) => OpenLog();
         openLog.Click += (_, _) => OpenLog();
         VirtualPad.DriverMissing += OnDriverMissing;
+        Session.InputBlocked += OnInputBlocked;
 
         // The rows set once and left alone live one level down, so the menu itself is the things used every day.
+        // Three groups: the switches, the update rows, the links; then, only when it can be used, the elevation row.
         settingsMenu.Items.Add(startWithWindows);
+        settingsMenu.Items.Add(new MenuSeparator());
         settingsMenu.Items.Add(checkUpdates);
         settingsMenu.Items.Add(Row(Strings.Menu_CheckUpdatesNow, Icons.Refresh, () => _ = CheckNowAsync()));
+        settingsMenu.Items.Add(new MenuSeparator());
         settingsMenu.Items.Add(openLog);
         settingsMenu.Items.Add(documentationRow);
         settingsMenu.Items.Add(discordRow);
+        settingsMenu.Items.Add(restartSeparator);
+        settingsMenu.Items.Add(restartAdminSettingsRow);
         settingsRow.DropDown = settingsMenu;
         settingsMenu.Opening += (_, _) => settingsMenu.Restyle();
 
@@ -315,6 +333,7 @@ internal sealed partial class TrayContext : ApplicationContext
             transfersRow.Available = feed.View.Phase == TransferPhase.Running;
             developerRow.Checked = integrations.Settings.Flag(IntegrationSettings.Developer);
             securityRow.Hint = SecurityWindow.LevelName(pin.Level);
+            RefreshAdminRows();
             RefreshNetworkRows();
             bluetoothRow.Available = trust.TrustedPhones.Count == 0;
             RefreshClipboardRows();
@@ -653,6 +672,9 @@ internal sealed partial class TrayContext : ApplicationContext
             Buttons = { allow, notNow },
             DefaultButton = notNow,
             Verification = share,
+
+            // Windows 11 (build 22000) parks a new tray icon behind the ^ arrow, and the first right-click then needs two.
+            Footnote = firstRun && Environment.OSVersion.Version.Build >= 22000 ? new TaskDialogFootnote(Strings.Dialog_PinIcon) : null,
         };
 
         try
@@ -771,6 +793,28 @@ internal sealed partial class TrayContext : ApplicationContext
         clipHistoryRow.Hint = keyed ? ClipboardHotkey.Display : null;
         clipHistoryRow.ToolTipText = keyed || !clipboardSetting.Enabled ? Strings.Menu_ClipboardHistoryTip : Strings.Clip_HotkeyTaken;
     }
+
+    /// <summary>
+    /// Restart as administrator: in the menu only while input is being refused, since that is when it is the answer; in
+    /// Settings the rest of the time. Never offered to a copy that already has the rights.
+    /// </summary>
+    private void RefreshAdminRows()
+    {
+        var offer = !Environment.IsPrivilegedProcess;
+        restartAdminRow.Available = offer && inputBlocked;
+        restartAdminSettingsRow.Available = offer && !inputBlocked;
+        restartSeparator.Available = restartAdminSettingsRow.Available;
+        RestyleIfOpen();
+    }
+
+    /// <summary>From a session's thread: the injector started or stopped being refused.</summary>
+    private void OnInputBlocked(bool blocked) => ui.Post(
+        _ =>
+        {
+            inputBlocked = blocked;
+            RefreshAdminRows();
+        },
+        null);
 
     /// <summary>A row shown or hidden while the menu is open changes its height, so it is measured again.</summary>
     private void RestyleIfOpen()
@@ -1089,6 +1133,13 @@ internal sealed partial class TrayContext : ApplicationContext
         }
 
         wasConnected = connected;
+        if (!connected && inputBlocked)
+        {
+            // The refusal belonged to the session that just ended.
+            inputBlocked = false;
+            RefreshAdminRows();
+        }
+
         ApplyTrayIcon();
         if (now - startedAt < SettleMs)
         {
@@ -1314,6 +1365,7 @@ internal sealed partial class TrayContext : ApplicationContext
             SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
             SystemEvents.PowerModeChanged -= OnPowerModeChanged;
             VirtualPad.DriverMissing -= OnDriverMissing;
+            Session.InputBlocked -= OnInputBlocked;
             hotkey?.Dispose();
             clipPanel?.Dispose();
             history.Clear();
@@ -1342,6 +1394,8 @@ internal sealed partial class TrayContext : ApplicationContext
             networkProblem.Dispose();
             firewallRow.Dispose();
             restartAdminRow.Dispose();
+            restartAdminSettingsRow.Dispose();
+            restartSeparator.Dispose();
             bluetoothRow.Dispose();
             clipboardRow.Dispose();
             checkUpdates.Dispose();

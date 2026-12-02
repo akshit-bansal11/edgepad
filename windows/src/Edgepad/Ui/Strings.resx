@@ -58,7 +58,7 @@
     <value>&amp;Check for updates daily</value>
   </data>
   <data name="Menu_CheckUpdatesNow" xml:space="preserve">
-    <value>Check for updates now</value>
+    <value>Check for &amp;updates now</value>
   </data>
   <data name="Balloon_UpToDate" xml:space="preserve">
     <value>Edgepad {0} is up to date.</value>
@@ -473,14 +473,8 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
   <data name="Phone_NoneConnected" xml:space="preserve">
     <value>No phone connected</value>
   </data>
-  <data name="Badge_Connected" xml:space="preserve">
-    <value>Connected</value>
-  </data>
   <data name="Badge_Problem" xml:space="preserve">
     <value>Problem</value>
-  </data>
-  <data name="Badge_Waiting" xml:space="preserve">
-    <value>Waiting</value>
   </data>
   <data name="Level_Microphone" xml:space="preserve">
     <value>Microphone</value>
@@ -501,13 +495,13 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
     <value>Wi-Fi and USB: phones may not find this laptop.</value>
   </data>
   <data name="Menu_RestartAdmin" xml:space="preserve">
-    <value>Restart as administrator</value>
+    <value>Restart as &amp;administrator</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
     <value>Lets Edgepad type into elevated windows such as Task Manager. The lock screen and UAC prompts stay out of reach.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
-    <value>Install Edgepad {0}</value>
+    <value>&amp;Install Edgepad {0}</value>
   </data>
   <data name="Menu_UpdateDownloading" xml:space="preserve">
     <value>Downloading {0}… {1}%</value>
@@ -519,13 +513,13 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
     <value>Downloading {0}… {1} MB</value>
   </data>
   <data name="Menu_UpdateOpenPage" xml:space="preserve">
-    <value>Open the release page</value>
+    <value>&amp;Open the release page</value>
   </data>
   <data name="Menu_UpdateLater" xml:space="preserve">
-    <value>Later</value>
+    <value>&amp;Later</value>
   </data>
   <data name="Menu_UpdateSkip" xml:space="preserve">
-    <value>Skip this version</value>
+    <value>&amp;Skip this version</value>
   </data>
   <data name="Balloon_UpdateReady" xml:space="preserve">
     <value>Edgepad {0} is available. Click to install.</value>
@@ -555,16 +549,10 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
     <value>Cancel</value>
   </data>
   <data name="Menu_SendFile" xml:space="preserve">
-    <value>Send a file to the phone…</value>
+    <value>&amp;Send a file to the phone…</value>
   </data>
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} arrived from the phone.</value>
-  </data>
-  <data name="Balloon_FileFailed" xml:space="preserve">
-    <value>{0} could not be received.</value>
-  </data>
-  <data name="Menu_Notifications" xml:space="preserve">
-    <value>Show notifications on the phone</value>
   </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Install</value>
@@ -625,9 +613,6 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
   </data>
   <data name="Clip_SendToPhone" xml:space="preserve">
     <value>Send to phone</value>
-  </data>
-  <data name="Clip_Remove" xml:space="preserve">
-    <value>Remove</value>
   </data>
   <data name="Clip_Sent" xml:space="preserve">
     <value>Sent to phone</value>
@@ -711,7 +696,7 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
     <value>&amp;Stats…</value>
   </data>
   <data name="Menu_DeveloperMode" xml:space="preserve">
-    <value>Developer mode</value>
+    <value>&amp;Developer mode</value>
   </data>
   <data name="Menu_ForDevelopers" xml:space="preserve">
     <value>&amp;For developers…</value>
@@ -726,7 +711,7 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
     <value>&amp;Integrations</value>
   </data>
   <data name="Integrations_Title" xml:space="preserve">
-    <value>Integrations</value>
+    <value>Stats</value>
   </data>
   <data name="Integrations_Intro" xml:space="preserve">
     <value>Everything here is off until you turn it on.</value>
@@ -857,5 +842,8 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
   </data>
   <data name="App_StartFailed" xml:space="preserve">
     <value>Details are in this log file:</value>
+  </data>
+  <data name="Dialog_PinIcon" xml:space="preserve">
+    <value>On Windows 11 the Edgepad icon may sit behind the ^ arrow next to the clock. Drag it onto the taskbar to keep it in view.</value>
   </data>
 </root>

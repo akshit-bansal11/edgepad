@@ -53,7 +53,7 @@
     <value>Dagelijks op &amp;updates controleren</value>
   </data>
   <data name="Menu_CheckUpdatesNow" xml:space="preserve">
-    <value>Nu controleren op updates</value>
+    <value>&amp;Nu controleren op updates</value>
   </data>
   <data name="Balloon_UpToDate" xml:space="preserve">
     <value>Edgepad {0} is up-to-date.</value>
@@ -448,14 +448,8 @@
   <data name="Phone_NoneConnected" xml:space="preserve">
     <value>Geen telefoon verbonden</value>
   </data>
-  <data name="Badge_Connected" xml:space="preserve">
-    <value>Verbonden</value>
-  </data>
   <data name="Badge_Problem" xml:space="preserve">
     <value>Probleem</value>
-  </data>
-  <data name="Badge_Waiting" xml:space="preserve">
-    <value>Wachten</value>
   </data>
   <data name="Level_Microphone" xml:space="preserve">
     <value>Microfoon</value>
@@ -476,13 +470,13 @@
     <value>Wi-Fi en USB: telefoons vinden deze laptop mogelijk niet.</value>
   </data>
   <data name="Menu_RestartAdmin" xml:space="preserve">
-    <value>Opnieuw starten als administrator</value>
+    <value>O&amp;pnieuw starten als administrator</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
     <value>Laat Edgepad typen in vensters met verhoogde rechten, zoals Taakbeheer. Het vergrendelscherm en UAC-meldingen blijven buiten bereik.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
-    <value>Edgepad {0} installeren</value>
+    <value>Edgepad {0} &amp;installeren</value>
   </data>
   <data name="Menu_UpdateDownloading" xml:space="preserve">
     <value>{0} downloaden… {1}%</value>
@@ -494,13 +488,13 @@
     <value>{0} downloaden… {1} MB</value>
   </data>
   <data name="Menu_UpdateOpenPage" xml:space="preserve">
-    <value>Open de releasepagina</value>
+    <value>&amp;Open de releasepagina</value>
   </data>
   <data name="Menu_UpdateLater" xml:space="preserve">
-    <value>Later</value>
+    <value>&amp;Later</value>
   </data>
   <data name="Menu_UpdateSkip" xml:space="preserve">
-    <value>Deze versie overslaan</value>
+    <value>Deze versie o&amp;verslaan</value>
   </data>
   <data name="Balloon_UpdateReady" xml:space="preserve">
     <value>Edgepad {0} is beschikbaar. Klik om te installeren.</value>
@@ -530,16 +524,10 @@
     <value>Annuleren</value>
   </data>
   <data name="Menu_SendFile" xml:space="preserve">
-    <value>Een bestand naar de telefoon sturen…</value>
+    <value>Een bestand naar de telefoon &amp;sturen…</value>
   </data>
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} is van de telefoon aangekomen.</value>
-  </data>
-  <data name="Balloon_FileFailed" xml:space="preserve">
-    <value>{0} kon niet worden ontvangen.</value>
-  </data>
-  <data name="Menu_Notifications" xml:space="preserve">
-    <value>Meldingen op de telefoon tonen</value>
   </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Installeren</value>
@@ -600,9 +588,6 @@
   </data>
   <data name="Clip_SendToPhone" xml:space="preserve">
     <value>Naar telefoon sturen</value>
-  </data>
-  <data name="Clip_Remove" xml:space="preserve">
-    <value>Verwijderen</value>
   </data>
   <data name="Clip_Sent" xml:space="preserve">
     <value>Naar telefoon gestuurd</value>
@@ -686,7 +671,7 @@
     <value>&amp;Statistieken…</value>
   </data>
   <data name="Menu_DeveloperMode" xml:space="preserve">
-    <value>Ontwikkelaarsmodus</value>
+    <value>&amp;Ontwikkelaarsmodus</value>
   </data>
   <data name="Menu_ForDevelopers" xml:space="preserve">
     <value>&amp;Voor ontwikkelaars…</value>
@@ -701,7 +686,7 @@
     <value>In&amp;tegraties</value>
   </data>
   <data name="Integrations_Title" xml:space="preserve">
-    <value>Integraties</value>
+    <value>Statistieken</value>
   </data>
   <data name="Integrations_Intro" xml:space="preserve">
     <value>Alles hier staat uit tot je het aanzet.</value>
@@ -832,5 +817,8 @@
   </data>
   <data name="App_StartFailed" xml:space="preserve">
     <value>De details staan in dit logbestand:</value>
+  </data>
+  <data name="Dialog_PinIcon" xml:space="preserve">
+    <value>In Windows 11 kan het Edgepad-pictogram achter de pijl ^ naast de klok zitten. Sleep het naar de taakbalk om het in beeld te houden.</value>
   </data>
 </root>

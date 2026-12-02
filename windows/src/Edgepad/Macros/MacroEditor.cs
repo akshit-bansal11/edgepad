@@ -33,9 +33,9 @@ internal static class MacroEditor
 internal sealed class MacroWindow : Form
 {
     // The design's measurements at 96 dpi.
-    private const int DialogWidth = 680;
+    private const int DialogWidth = 760;
     private const int Pad = 24;
-    private const int ListWidth = 220;
+    private const int ListWidth = 300;
     private const int ColumnGap = 20;
     private const int BodyHeight = 300;
     private const int Box = 36;

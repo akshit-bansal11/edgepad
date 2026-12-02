@@ -57,7 +57,7 @@ internal sealed class DevelopersWindow : Form
     {
         this.actions = actions;
         this.palette = colours ?? Palette.Current;
-        developerSwitch = new SwitchBox(this.palette) { Text = Strings.Menu_DeveloperMode, AccessibleName = Strings.Menu_DeveloperMode };
+        developerSwitch = new SwitchBox(this.palette) { Text = Mnemonic.Plain(Strings.Menu_DeveloperMode), AccessibleName = Mnemonic.Plain(Strings.Menu_DeveloperMode) };
 
         Text = Strings.Integrations_ForDevelopers;
         RightToLeft = Theme.Direction;

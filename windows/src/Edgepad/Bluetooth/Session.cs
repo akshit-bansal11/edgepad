@@ -99,6 +99,12 @@ internal sealed class Session(
     /// <summary>The phone's address, as the log and the status line name it.</summary>
     public string Address => address;
 
+    /// <summary>
+    /// Raised on a session's thread when its injector starts or stops being refused by a window that outranks this copy. The
+    /// tray offers Restart as administrator while it holds.
+    /// </summary>
+    public static event Action<bool>? InputBlocked;
+
     public void Run()
     {
         Session? live = null;
@@ -138,7 +144,11 @@ internal sealed class Session(
 
             // The injector runs on this read thread, the one that sends PONG, so the frames stay in order. No first
             // message: a phone that never hears INPUT_STATE reads "ok".
-            injector.BlockedChanged = blocked => Guarded(() => Send(new Text((byte)TextKind.InputState, blocked ? "blocked" : "ok")));
+            injector.BlockedChanged = blocked =>
+            {
+                InputBlocked?.Invoke(blocked);
+                Guarded(() => Send(new Text((byte)TextKind.InputState, blocked ? "blocked" : "ok")));
+            };
 
             ReportState();
 
