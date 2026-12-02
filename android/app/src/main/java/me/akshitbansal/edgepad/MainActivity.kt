@@ -547,6 +547,7 @@ class MainActivity :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         settings = Settings(this)
+        Carry.reduceMotion = settings.reduceMotion
         if (settings.seenVersion.isEmpty()) settings.seenVersion = getString(R.string.app_version)
         // A fresh install has nothing new to say; an update does, once.
         if (settings.whatsNewVersion.isEmpty() && !settings.onboarded) {

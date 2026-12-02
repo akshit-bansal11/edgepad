@@ -3,7 +3,6 @@ package me.akshitbansal.edgepad
 import android.content.Context
 import android.content.SharedPreferences
 import me.akshitbansal.edgepad.link.migrateSaved
-import me.akshitbansal.edgepad.screens.Carry
 import me.akshitbansal.edgepad.screens.ControlsPlan
 import me.akshitbansal.edgepad.screens.FnMode
 import me.akshitbansal.edgepad.screens.KeyboardSize
@@ -143,13 +142,12 @@ class Settings(
     /** A tick on taps, buttons and dial steps at the Media volume (the Accessibility page); [Sounds.on] mirrors it. */
     var sounds by flag("sounds", false)
 
-    /** Screen changes cross-fade and nothing grows or slides; [Carry.reduceMotion] mirrors it. */
+    /** Screen changes cross-fade and nothing grows or slides; MainActivity mirrors it into the screens' Carry. */
     var reduceMotion by flag("reduceMotion", false)
 
     init {
         Sounds.on = sounds
         Haptics.on = haptics
-        Carry.reduceMotion = reduceMotion
     }
 
     /** Share the clipboard with the selected laptop, when it offers to. Each laptop's own switch must be on too. */
@@ -164,8 +162,15 @@ class Settings(
     /** Content follows the fingers, as on Windows' own touchpads; off scrolls the other way. */
     var naturalScroll by flag("naturalScroll", true)
 
-    /** One finger held still draws a shape instead of dragging (the Shapes switch). */
-    var shapeHold by flag("shapeHold", false)
+    /**
+     * One finger held still draws a shape instead of dragging (the Shapes switch). On unless the user ever turned it
+     * off: the key is only written by that switch, so a phone that never touched it gets the new default, and the drag
+     * moves to tap, then press and hold (#12). It does nothing until a shape is drawn.
+     */
+    var shapeHold by flag("shapeHold", true)
+
+    /** The Presenter screen turns slides with the volume keys; off leaves them to the system there too. */
+    var presenterVolumeKeys by flag("presenterVolumeKeys", true)
 
     /** Gesture hints on the trackpad. Off by default (owner, 2026-11-18); Settings turns them on. */
     var hints by flag("hints", false)
