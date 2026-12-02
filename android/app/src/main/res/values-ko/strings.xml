@@ -479,7 +479,6 @@
   <string name="macros_move_earlier">앞으로 이동</string>
   <string name="macros_move_later">뒤로 이동</string>
   <string name="macros_moved">%2$d개 중 %1$d번째로 이동했어요</string>
-  <string name="macros_pages_title">페이지</string>
   <string name="macros_layout">레이아웃</string>
   <string name="macros_layout_auto">자동</string>
   <string name="macros_layout_grid">%1$d × %2$d</string>

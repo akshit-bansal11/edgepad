@@ -506,7 +506,6 @@
   <string name="macros_move_earlier">Mover antes</string>
   <string name="macros_move_later">Mover después</string>
   <string name="macros_moved">Movida al lugar %1$d de %2$d</string>
-  <string name="macros_pages_title">Páginas</string>
   <string name="macros_layout">Distribución</string>
   <string name="macros_layout_auto">Automática</string>
   <string name="macros_layout_grid">%1$d × %2$d</string>

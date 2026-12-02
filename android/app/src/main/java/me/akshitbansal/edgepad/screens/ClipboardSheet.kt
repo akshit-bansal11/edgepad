@@ -68,13 +68,15 @@ class ClipboardSheet(
                         history.clear()
                         fill()
                     }
-                }
+                }.apply { setTextColor(ui.palette.danger) }
             }
         list.addView(ui.row(title, clear))
         if (items.isEmpty()) {
             list.addView(empty())
             return
         }
+        // What a tap does, said once above the cards instead of left to be guessed.
+        list.addView(ui.secondary(ui.string(R.string.clip_tap_hint)).apply { setPadding(0, 0, 0, ui.dp(Space.S)) })
         val now = System.currentTimeMillis()
         items.forEach { item ->
             val params =

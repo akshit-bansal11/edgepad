@@ -8,9 +8,9 @@
   <string name="macros_title">Macro</string>
   <string name="keyboard_key_on">Attivo</string>
   <string name="keyboard_description">Tastiera su schermo per il portatile</string>
-  <string name="keyboard_size">Dimensione</string>
+  <string name="keyboard_size">Layout</string>
   <string name="keyboard_function_keys">Tasti funzione</string>
-  <string name="keyboard_with_fn">Con Fn</string>
-  <string name="keyboard_direct">Diretti</string>
+  <string name="keyboard_with_fn">Prima i tasti multimediali</string>
+  <string name="keyboard_direct">Prima i tasti F</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
 </resources>

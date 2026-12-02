@@ -510,7 +510,6 @@
   <string name="macros_move_earlier">Переместить ближе к началу</string>
   <string name="macros_move_later">Переместить ближе к концу</string>
   <string name="macros_moved">Позиция: %1$d из %2$d</string>
-  <string name="macros_pages_title">Страницы</string>
   <string name="macros_layout">Раскладка</string>
   <string name="macros_layout_auto">Авто</string>
   <string name="macros_layout_grid">%1$d × %2$d</string>

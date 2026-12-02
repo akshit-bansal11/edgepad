@@ -495,7 +495,6 @@
   <string name="macros_move_earlier">前へ移動</string>
   <string name="macros_move_later">後ろへ移動</string>
   <string name="macros_moved">%2$d個中%1$d番目に移動しました</string>
-  <string name="macros_pages_title">ページ</string>
   <string name="macros_layout">レイアウト</string>
   <string name="macros_layout_auto">自動</string>
   <string name="macros_layout_grid">%1$d × %2$d</string>

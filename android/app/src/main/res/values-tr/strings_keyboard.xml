@@ -7,8 +7,8 @@
   <string name="macros_title">Makrolar</string>
   <string name="keyboard_key_on">Basılı</string>
   <string name="keyboard_description">Bilgisayar için ekran klavyesi</string>
-  <string name="keyboard_size">Boyut</string>
+  <string name="keyboard_size">Düzen</string>
   <string name="keyboard_function_keys">İşlev tuşları</string>
-  <string name="keyboard_with_fn">Fn ile</string>
-  <string name="keyboard_direct">Doğrudan</string>
+  <string name="keyboard_with_fn">Önce medya tuşları</string>
+  <string name="keyboard_direct">Önce F tuşları</string>
 </resources>

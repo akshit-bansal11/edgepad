@@ -511,7 +511,6 @@
   <string name="macros_move_earlier">Move earlier</string>
   <string name="macros_move_later">Move later</string>
   <string name="macros_moved">Moved to place %1$d of %2$d</string>
-  <string name="macros_pages_title">Pages</string>
   <string name="macros_layout">Layout</string>
   <string name="macros_layout_auto">Auto</string>
   <string name="macros_layout_grid">%1$d × %2$d</string>

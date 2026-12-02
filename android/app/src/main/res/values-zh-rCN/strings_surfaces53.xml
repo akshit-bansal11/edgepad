@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="annotate_pen_settings">画笔默认值</string>
+  <string name="clip_tap_hint">点按一份复制内容即可再次发送。</string>
+  <string name="controls_edit_hint">拖动可排序。点按眼睛图标可隐藏或显示。</string>
+  <string name="corner_kind_name">%1$s · %2$s</string>
+  <string name="keyboard_key_unavailable">此按键需要 Fn 层。</string>
+  <string name="keyboard_layout_choice">%1$d%%</string>
+  <string name="power_confirm">这会影响 %1$s。要继续吗?</string>
+  <string name="presenter_volume_keys">音量键翻页幻灯片</string>
+  <string name="stats_unavailable">此笔记本电脑不可用</string>
+</resources>

@@ -492,7 +492,6 @@
   <string name="macros_move_earlier">前移</string>
   <string name="macros_move_later">后移</string>
   <string name="macros_moved">已移到第 %1$d 位，共 %2$d 位</string>
-  <string name="macros_pages_title">分页</string>
   <string name="macros_layout">布局</string>
   <string name="macros_layout_auto">自动</string>
   <string name="macros_layout_grid">%1$d × %2$d</string>

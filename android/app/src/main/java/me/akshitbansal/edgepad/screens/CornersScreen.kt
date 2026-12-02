@@ -211,5 +211,11 @@ object CornersScreen {
     private fun kindName(
         ui: Ui,
         kind: DialKind?,
-    ): String = if (kind == null) ui.string(R.string.corner_off) else ui.string(kind.nameRes)
+    ): String =
+        if (kind == null) {
+            ui.string(R.string.corner_off)
+        } else {
+            // The hub's own word first, so the list matches what is drawn in the corner (UX-41).
+            ui.string(R.string.corner_kind_name, ui.string(kind.shortRes), ui.string(kind.nameRes))
+        }
 }

@@ -7,8 +7,8 @@
   <string name="macros_title">매크로</string>
   <string name="keyboard_key_on">눌림</string>
   <string name="keyboard_description">노트북용 화상 키보드</string>
-  <string name="keyboard_size">크기</string>
+  <string name="keyboard_size">레이아웃</string>
   <string name="keyboard_function_keys">기능 키</string>
-  <string name="keyboard_with_fn">Fn과 함께</string>
-  <string name="keyboard_direct">바로 입력</string>
+  <string name="keyboard_with_fn">미디어 키 우선</string>
+  <string name="keyboard_direct">F 키 우선</string>
 </resources>

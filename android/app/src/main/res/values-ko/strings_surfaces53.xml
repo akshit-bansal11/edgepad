@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="annotate_pen_settings">펜 기본값</string>
+  <string name="clip_tap_hint">복사본을 탭하면 다시 보냅니다.</string>
+  <string name="controls_edit_hint">끌어서 순서를 바꿉니다. 눈 아이콘을 탭하면 숨기거나 표시합니다.</string>
+  <string name="corner_kind_name">%1$s · %2$s</string>
+  <string name="keyboard_key_unavailable">이 키는 Fn 레이어가 필요합니다.</string>
+  <string name="keyboard_layout_choice">%1$d%%</string>
+  <string name="power_confirm">%1$s에 적용됩니다. 계속할까요?</string>
+  <string name="presenter_volume_keys">볼륨 키로 슬라이드 넘기기</string>
+  <string name="stats_unavailable">이 노트북에서는 사용할 수 없음</string>
+</resources>

@@ -496,7 +496,6 @@
   <string name="macros_move_earlier">Nach vorn</string>
   <string name="macros_move_later">Nach hinten</string>
   <string name="macros_moved">Verschoben an Position %1$d von %2$d</string>
-  <string name="macros_pages_title">Seiten</string>
   <string name="macros_layout">Anordnung</string>
   <string name="macros_layout_auto">Auto</string>
   <string name="macros_layout_grid">%1$d × %2$d</string>

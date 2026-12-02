@@ -8,9 +8,9 @@
   <string name="macros_title">マクロ</string>
   <string name="keyboard_key_on">押下中</string>
   <string name="keyboard_description">ノートPC用のオンスクリーンキーボード</string>
-  <string name="keyboard_size">サイズ</string>
+  <string name="keyboard_size">レイアウト</string>
   <string name="keyboard_function_keys">ファンクションキー</string>
-  <string name="keyboard_with_fn">Fnと併用</string>
-  <string name="keyboard_direct">直接</string>
+  <string name="keyboard_with_fn">メディアキー優先</string>
+  <string name="keyboard_direct">F キー優先</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
 </resources>

@@ -178,6 +178,13 @@ class ControlSurface(
     private var dragSide = -1
     private var pressedPill = false
 
+    /** The "hidden" or "locked" pill as a tap target, and a finger down on it: a tap puts the pad back (#23). */
+    private val captionHit = RectF()
+    private var pressedCaption = false
+
+    /** Told when a tap on the pill brought the dials back, so the Controls switch that hid them reads off. */
+    var onDialsRestored: (() -> Unit)? = null
+
     /** How much of the dials, top row and media shows: easing from 0 to 1 when Air mouse ends. */
     private var chromeAlpha = 1f
     private val chromeFade =
@@ -1119,7 +1126,13 @@ class ControlSurface(
             fill,
         )
         canvas.drawText(captionLine, centre, baseline, captionPaint)
+        val reachX = maxOf(captionHalfWidth, dp(Space.TOUCH) / 2)
+        val reachY = maxOf(halfHeight, dp(Space.TOUCH) / 2)
+        captionHit.set(centre - reachX, middle - reachY, centre + reachX, middle + reachY)
     }
+
+    /** Whether the pill drawn now says "hidden" or "locked", which a tap on it undoes. */
+    private fun captionUndoable(): Boolean = captionLine.isNotEmpty() && !airMode && (locked || dialsHidden)
 
     /** The touch ended on the trackpad: the gestures it used no longer need their hint. */
     private fun learnHints(event: MotionEvent) {
@@ -1304,7 +1317,16 @@ class ControlSurface(
                 pressedStrip = false
                 val onPill = pressedPill
                 pressedPill = false
+                val onCaption = pressedCaption
+                pressedCaption = false
                 when {
+                    onCaption -> {
+                        if (captionHit.contains(event.x, event.y)) {
+                            performClick()
+                            undoCaption()
+                        }
+                    }
+
                     onPill -> {
                         if (pillHit.contains(event.x, event.y)) {
                             performClick()
@@ -1365,6 +1387,10 @@ class ControlSurface(
 
             airMode && pillHit.contains(x, y) -> {
                 pressedPill = true
+            }
+
+            captionUndoable() && captionHit.contains(x, y) -> {
+                pressedCaption = true
             }
 
             // Only a finger on a button holds it, and only on an unlocked pad: a resting finger elsewhere just aims.
@@ -1601,6 +1627,7 @@ class ControlSurface(
         pressedTop = null
         pressedStrip = false
         pressedPill = false
+        pressedCaption = false
         scrubbing = false
         fingerCount = 0
         trailLength = 0
@@ -1613,7 +1640,18 @@ class ControlSurface(
 
     private fun onTrackpad(): Boolean =
         !locked && activeDial < 0 && buttonDown == null && pressedTop == null && !pressedStrip && !scrubbing &&
-            dragSide < 0 && !pressedPill
+            dragSide < 0 && !pressedPill &&
+            !pressedCaption
+
+    /** A tap on the pill: a locked pad unlocks, and hidden dials come back. */
+    private fun undoCaption() {
+        if (locked) {
+            tapLock()
+        } else {
+            setDialsHidden(false)
+            onDialsRestored?.invoke()
+        }
+    }
 
     /** A tap on the lock button, by finger or accessibility action: it locks the trackpad and nothing else. */
     private fun tapLock() {

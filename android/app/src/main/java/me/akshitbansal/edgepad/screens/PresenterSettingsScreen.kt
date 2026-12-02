@@ -4,6 +4,7 @@ import android.view.View
 import me.akshitbansal.edgepad.LaserSizes
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
+import me.akshitbansal.edgepad.Space
 
 /** What is set for the Presenter's laser: size and trail, the same two stored values its own sheet edits. */
 object PresenterSettingsScreen {
@@ -34,6 +35,13 @@ object PresenterSettingsScreen {
                 add(
                     ui.toggle(ui.string(R.string.presenter_laser_trail), settings.laserTrail) {
                         settings.laserTrail = it
+                    },
+                )
+            }
+            card(Space.XL) {
+                add(
+                    ui.toggle(ui.string(R.string.presenter_volume_keys), settings.presenterVolumeKeys) {
+                        settings.presenterVolumeKeys = it
                     },
                 )
             }

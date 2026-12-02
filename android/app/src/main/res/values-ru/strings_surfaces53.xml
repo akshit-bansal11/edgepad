@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="annotate_pen_settings">Настройки пера</string>
+  <string name="clip_tap_hint">Коснитесь копии, чтобы отправить её снова.</string>
+  <string name="controls_edit_hint">Перетащите, чтобы изменить порядок. Коснитесь глаза, чтобы скрыть или показать.</string>
+  <string name="corner_kind_name">%1$s · %2$s</string>
+  <string name="keyboard_key_unavailable">Этой клавише нужен слой Fn.</string>
+  <string name="keyboard_layout_choice">%1$d%%</string>
+  <string name="power_confirm">Это затронет %1$s. Продолжить?</string>
+  <string name="presenter_volume_keys">Клавиши громкости листают слайды</string>
+  <string name="stats_unavailable">Недоступно на этом ноутбуке</string>
+</resources>

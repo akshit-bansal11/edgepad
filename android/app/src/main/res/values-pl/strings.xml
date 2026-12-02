@@ -511,7 +511,6 @@
   <string name="macros_move_earlier">Przenieś wcześniej</string>
   <string name="macros_move_later">Przenieś później</string>
   <string name="macros_moved">Przeniesiono na pozycję %1$d z %2$d</string>
-  <string name="macros_pages_title">Strony</string>
   <string name="macros_layout">Układ</string>
   <string name="macros_layout_auto">Automatyczny</string>
   <string name="macros_layout_grid">%1$d × %2$d</string>

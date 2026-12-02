@@ -36,7 +36,8 @@ object MacroSettingsScreen {
                 add(ui.button(ui.string(R.string.apps_add_from_laptop), Ui.Style.OUTLINED, open))
                 footnote(ui.string(R.string.apps_add_caption))
             }
-            section(ui.string(R.string.macros_pages_title))
+            // One grid: how many macros, and how they are arranged, in one card (UX-29).
+            section(ui.string(R.string.macros_layout))
             card {
                 add(
                     ui.slider(
@@ -49,14 +50,11 @@ object MacroSettingsScreen {
                         fillLayout(ui, settings, layout)
                     },
                 )
-            }
-            section(ui.string(R.string.macros_layout))
-            card { add(layout) }
-            card {
-                add(ui.toggle(ui.string(R.string.macros_labels), settings.macroLabels) { settings.macroLabels = it })
+                add(layout)
             }
             section(ui.string(R.string.macros_icons_title))
             card {
+                add(ui.toggle(ui.string(R.string.macros_labels), settings.macroLabels) { settings.macroLabels = it })
                 add(
                     ui.slider(
                         ui.string(R.string.macros_icon_size),

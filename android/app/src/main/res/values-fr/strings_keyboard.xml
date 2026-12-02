@@ -8,9 +8,9 @@
   <string name="macros_title">Macros</string>
   <string name="keyboard_key_on">Enfoncée</string>
   <string name="keyboard_description">Clavier à l’écran pour l’ordinateur</string>
-  <string name="keyboard_size">Taille</string>
+  <string name="keyboard_size">Disposition</string>
   <string name="keyboard_function_keys">Touches de fonction</string>
-  <string name="keyboard_with_fn">Avec Fn</string>
-  <string name="keyboard_direct">Direct</string>
+  <string name="keyboard_with_fn">Touches multimédia d\'abord</string>
+  <string name="keyboard_direct">Touches F d\'abord</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
 </resources>

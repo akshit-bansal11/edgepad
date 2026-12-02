@@ -156,7 +156,11 @@ class CaptureScreen(
             ).forEachIndexed { at, (label, action) ->
                 var self: TextView? = null
                 val button =
-                    ui.button(ui.string(shown(action, label)), Ui.Style.OUTLINED) {
+                    ui.button(
+                        ui.string(shown(action, label)),
+                        // Record is the one that goes on running: filled, apart from the two single shots.
+                        if (action == ActionId.CAPTURE_RECORD) Ui.Style.FILLED else Ui.Style.OUTLINED,
+                    ) {
                         // Before the send, so the file this action may bring back always finds its permit.
                         CaptureInbox.permit(action)
                         val startsRecording = action == ActionId.CAPTURE_RECORD && recordDrags && !running

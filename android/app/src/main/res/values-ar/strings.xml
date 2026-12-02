@@ -523,7 +523,6 @@
   <string name="macros_move_earlier">نقل إلى الأمام</string>
   <string name="macros_move_later">نقل إلى الخلف</string>
   <string name="macros_moved">نُقل إلى الموضع %1$d من %2$d</string>
-  <string name="macros_pages_title">الصفحات</string>
   <string name="macros_layout">التخطيط</string>
   <string name="macros_layout_auto">تلقائي</string>
   <string name="macros_layout_grid">%1$d × %2$d</string>

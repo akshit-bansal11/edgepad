@@ -497,7 +497,6 @@
   <string name="macros_move_earlier">पहले ले जाएं</string>
   <string name="macros_move_later">बाद में ले जाएं</string>
   <string name="macros_moved">%2$d में से जगह %1$d पर ले जाया गया</string>
-  <string name="macros_pages_title">पेज</string>
   <string name="macros_layout">लेआउट</string>
   <string name="macros_layout_auto">ऑटो</string>
   <string name="macros_layout_grid">%1$d × %2$d</string>

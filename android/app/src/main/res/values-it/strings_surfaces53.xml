@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="annotate_pen_settings">Predefiniti penna</string>
+  <string name="clip_tap_hint">Tocca una copia per inviarla di nuovo.</string>
+  <string name="controls_edit_hint">Trascina per riordinare. Tocca l\'occhio per nascondere o mostrare.</string>
+  <string name="corner_kind_name">%1$s · %2$s</string>
+  <string name="keyboard_key_unavailable">Questo tasto richiede il livello Fn.</string>
+  <string name="keyboard_layout_choice">%1$d%%</string>
+  <string name="power_confirm">Questo riguarda %1$s. Continuare?</string>
+  <string name="presenter_volume_keys">I tasti volume cambiano diapositiva</string>
+  <string name="stats_unavailable">Non disponibile su questo portatile</string>
+</resources>

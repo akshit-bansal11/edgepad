@@ -16,6 +16,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeProvider
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.Toast
 import me.akshitbansal.edgepad.Palette
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
@@ -354,7 +355,14 @@ object KeyboardScreen {
                     val key = keyAt(event.getX(index), event.getY(index)) ?: return true
                     val cap = caps[key]
                     val out = resolve(cap, modifiers.isActive(FN_CODE), mode)
-                    val wire = wireOf(cap, out) ?: return true
+                    val wire =
+                        wireOf(cap, out) ?: run {
+                            // A dim key says why it does nothing, instead of leaving the finger to wonder (UX-24).
+                            if (out === KeyOut.None && cap.role == KeyRole.NORMAL) {
+                                Toast.makeText(context, R.string.keyboard_key_unavailable, Toast.LENGTH_SHORT).show()
+                            }
+                            return true
+                        }
                     val sticky = cap.role != KeyRole.NORMAL
                     buzz(HapticFeedbackConstants.KEYBOARD_TAP)
                     pointerKeys[event.getPointerId(index)] = Press(key, wire, sticky)

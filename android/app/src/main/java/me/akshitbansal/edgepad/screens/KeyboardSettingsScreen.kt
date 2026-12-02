@@ -5,7 +5,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 
-/** What is set for the keyboard and nowhere else: which board, what its top row does, how large its labels are. */
+/** What is set for the keyboard and nowhere else: what its top row does first, then which board, then its labels. */
 object KeyboardSettingsScreen {
     private val textRange = StepRange(Settings.MIN_KEY_TEXT_SCALE, Settings.MAX_KEY_TEXT_SCALE, 0.1f)
 
@@ -18,16 +18,8 @@ object KeyboardSettingsScreen {
             val sizes = KeyboardSize.entries
             val modes = FnMode.entries
             largeTitle(ui.string(R.string.keyboard_settings_title))
-            section(ui.string(R.string.keyboard_size))
+            // First, where a user hunting for a plain F5 looks (UX-27).
             card {
-                add(
-                    ui.choices(
-                        sizes.map { ui.string(R.string.percent_value, it.percent) },
-                        sizes.indexOf(settings.keyboardSize),
-                    ) { i -> settings.keyboardSize = sizes[i] },
-                )
-            }
-            card(Space.XL) {
                 add(
                     ui.segmentedField(
                         ui.string(R.string.keyboard_function_keys),
@@ -36,6 +28,15 @@ object KeyboardSettingsScreen {
                             modes.indexOf(settings.functionKeys),
                         ) { i -> settings.functionKeys = modes[i] },
                     ),
+                )
+            }
+            section(ui.string(R.string.keyboard_size))
+            card {
+                add(
+                    ui.choices(
+                        sizes.map { ui.string(R.string.keyboard_layout_choice, it.percent) },
+                        sizes.indexOf(settings.keyboardSize),
+                    ) { i -> settings.keyboardSize = sizes[i] },
                 )
             }
             card(Space.XL) {

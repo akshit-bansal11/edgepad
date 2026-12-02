@@ -63,6 +63,7 @@ object MediaLayoutScreen {
                 canvas,
                 onBack,
                 backLabel = ui.string(if (widgets) R.string.widgets_title else R.string.settings_surface_title),
+                done = onBack,
             ) { close ->
                 EditorFrame.sizePanel(
                     ui,

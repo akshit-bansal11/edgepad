@@ -525,6 +525,31 @@ class TrackpadRecognizerTest {
     }
 
     @Test
+    fun tapThenHoldStillGripsTheButtonEvenWhenAHoldDrawsShapes() {
+        val pad =
+            TrackpadRecognizer(density = 1f, tapDrag = true, onShape = { _, _, _ -> }) { out.add(it) }
+        pad.shapeHold = true
+        pad.send(Action.DOWN, 0, 100f to 100f)
+        pad.send(Action.UP, 80)
+        pad.send(Action.DOWN, 200, 100f to 100f)
+        pad.tick(200 + TrackpadRecognizer.HOLD_MS)
+        assertTrue("gripped", pad.dragging)
+        assertFalse("not a shape", pad.shaping)
+        assertEquals(Frame.PointerButton(0, true), out.last())
+    }
+
+    @Test
+    fun aHoldWithoutATapBeforeItDrawsAShapeWhenHoldDrawsShapes() {
+        val pad =
+            TrackpadRecognizer(density = 1f, tapDrag = true, onShape = { _, _, _ -> }) { out.add(it) }
+        pad.shapeHold = true
+        pad.send(Action.DOWN, 0, 100f to 100f)
+        pad.tick(TrackpadRecognizer.HOLD_MS)
+        assertTrue(pad.shaping)
+        assertFalse(pad.dragging)
+    }
+
+    @Test
     fun aSecondTapIsADoubleClick() {
         val pad = tappedOnce()
         pad.send(Action.DOWN, 200, 100f to 100f)

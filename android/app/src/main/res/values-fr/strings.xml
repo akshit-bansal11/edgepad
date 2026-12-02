@@ -504,7 +504,6 @@
   <string name="macros_move_earlier">Déplacer avant</string>
   <string name="macros_move_later">Déplacer après</string>
   <string name="macros_moved">Déplacée en position %1$d sur %2$d</string>
-  <string name="macros_pages_title">Pages</string>
   <string name="macros_layout">Disposition</string>
   <string name="macros_layout_auto">Auto</string>
   <string name="macros_layout_grid">%1$d × %2$d</string>

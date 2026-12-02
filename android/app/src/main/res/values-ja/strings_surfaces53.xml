@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="annotate_pen_settings">ペンの既定値</string>
+  <string name="clip_tap_hint">コピーをタップすると再送信します。</string>
+  <string name="controls_edit_hint">ドラッグで並べ替え。目のアイコンをタップで表示/非表示。</string>
+  <string name="corner_kind_name">%1$s · %2$s</string>
+  <string name="keyboard_key_unavailable">このキーには Fn レイヤーが必要です。</string>
+  <string name="keyboard_layout_choice">%1$d%%</string>
+  <string name="power_confirm">%1$s に反映されます。続けますか?</string>
+  <string name="presenter_volume_keys">音量キーでスライドを送る</string>
+  <string name="stats_unavailable">このノートパソコンでは利用できません</string>
+</resources>

@@ -492,7 +492,6 @@
   <string name="macros_move_earlier">Daha öne taşı</string>
   <string name="macros_move_later">Daha sona taşı</string>
   <string name="macros_moved">Konum %1$d / %2$d</string>
-  <string name="macros_pages_title">Sayfalar</string>
   <string name="macros_layout">Düzen</string>
   <string name="macros_layout_auto">Otomatik</string>
   <string name="macros_layout_grid">%1$d × %2$d</string>

@@ -497,7 +497,6 @@
   <string name="macros_move_earlier">Eerder zetten</string>
   <string name="macros_move_later">Later zetten</string>
   <string name="macros_moved">Verplaatst naar plek %1$d van %2$d</string>
-  <string name="macros_pages_title">Pagina’s</string>
   <string name="macros_layout">Indeling</string>
   <string name="macros_layout_auto">Automatisch</string>
   <string name="macros_layout_grid">%1$d × %2$d</string>

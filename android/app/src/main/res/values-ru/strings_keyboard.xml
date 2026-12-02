@@ -8,9 +8,9 @@
   <string name="macros_title">Макросы</string>
   <string name="keyboard_key_on">Нажата</string>
   <string name="keyboard_description">Экранная клавиатура для ноутбука</string>
-  <string name="keyboard_size">Размер</string>
+  <string name="keyboard_size">Раскладка</string>
   <string name="keyboard_function_keys">Функциональные клавиши</string>
-  <string name="keyboard_with_fn">С Fn</string>
-  <string name="keyboard_direct">Напрямую</string>
+  <string name="keyboard_with_fn">Сначала медиаклавиши</string>
+  <string name="keyboard_direct">Сначала клавиши F</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
 </resources>

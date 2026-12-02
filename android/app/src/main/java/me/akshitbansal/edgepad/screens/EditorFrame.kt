@@ -39,6 +39,10 @@ object EditorFrame {
     private const val POPUP_GAP_DP = 8f
     private const val POPUP_ELEVATION_DP = 16f
 
+    /** A nav bar over an editor canvas: the theme's background at about 90% strength. */
+    private const val OPAQUE_MASK = 0x00FFFFFF
+    private const val BAR_ALPHA = 0xE6000000.toInt()
+
     /** The round buttons' soft shadow on the light theme; on the dark one a shadow would not show. */
     private const val ROUND_ELEVATION_DP = 1f
 
@@ -56,6 +60,8 @@ object EditorFrame {
         onOpener: ((open: () -> Unit) -> Unit)? = null,
         /** Handed a function that changes the title drawn between the round buttons, for a title that follows what is edited. */
         onRetitle: (((CharSequence) -> Unit) -> Unit)? = null,
+        /** Shows a Done beside the options button that leaves the editor; every change is saved as it is made. */
+        done: (() -> Unit)? = null,
         options: (close: () -> Unit) -> View,
     ): FrameLayout {
         val root = FrameLayout(ui.context).apply { setBackgroundColor(ui.palette.background) }
@@ -121,7 +127,10 @@ object EditorFrame {
         )
 
         if (backLabel != null) {
-            val bar = ui.bar(title, onBack, open.view, backLabel = backLabel)
+            val actions = listOfNotNull(done?.let { doneLink(ui, it) }, open.view).toTypedArray()
+            val bar = ui.bar(title, onBack, *actions, backLabel = backLabel)
+            // A solid bar, so the back link and options never sit on the corner bars drawn under them (UX-43).
+            bar.setBackgroundColor(ui.palette.background and OPAQUE_MASK or BAR_ALPHA)
             open.holder = bar
             root.addView(
                 bar,
@@ -150,12 +159,33 @@ object EditorFrame {
                     },
             )
             root.addView(open.view, corner(ui, Gravity.TOP or Gravity.END))
+            done?.let { finish ->
+                root.addView(
+                    doneLink(ui, finish),
+                    corner(ui, Gravity.TOP or Gravity.END).apply {
+                        width = ViewGroup.LayoutParams.WRAP_CONTENT
+                        marginEnd += ui.dp(Space.TOUCH)
+                    },
+                )
+            }
         }
 
         // Keep the floating buttons clear of a cutout or any system bar that is showing.
         ui.padToBars(root)
         return root
     }
+
+    /** Done as a word in the accent on a touch target, which leaves the editor. */
+    private fun doneLink(
+        ui: Ui,
+        onDone: () -> Unit,
+    ): View =
+        ui.text(ui.string(R.string.editor_done), Type.VALUE, ui.palette.accent, face = Type.bold).apply {
+            gravity = Gravity.CENTER
+            minHeight = ui.dp(Space.TOUCH)
+            setPaddingRelative(ui.dp(Space.M), 0, ui.dp(Space.M), 0)
+            ui.tappable(this, Space.TOUCH / 2, onDone)
+        }
 
     /** The round back button in a frame's top-left corner, the same on every full-screen surface. */
     fun addBack(
