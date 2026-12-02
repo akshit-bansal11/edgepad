@@ -31,7 +31,7 @@ Each app, the shared core and `protocol/` has a README of its own with a map of 
 Either half can be worked on alone, so install only what the part you are changing needs.
 
 - **Android:** JDK 17 and the Android SDK with platform 37 and build tools 37.0.0. The Gradle wrapper fetches Gradle itself.
-- **Windows:** the .NET 10 SDK (`global.json` pins 10.0.401 and rolls forward to the latest feature band). Windows 10 version 2004 or later, because the app builds against the Windows SDK projection for Bluetooth.
+- **Windows:** the .NET SDK 11.0.100 (`global.json` pins exactly that version and roll-forward is off, so an older or newer SDK fails with "SDK not found"). Windows 10 version 2004 or later, because the app builds against the Windows SDK projection for Bluetooth.
 - **Linux:** the .NET SDK, as for Windows. The Linux app and the shared core build and test on Linux.
 - **Mac:** a Mac with Xcode (Swift 5.9 or later). The gate for this half runs only on a Mac.
 - **Site:** Node 24 or later.

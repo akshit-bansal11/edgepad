@@ -256,7 +256,7 @@ const STEPS: { step: string; title: string; body: string }[] = [
 
 const LIMITS: string[] = [
   "The default link is Bluetooth, so both ends need it, and it does not reach another room or the internet. Wi-Fi and USB connections are optional, and the phone’s half of them has not been tried on real devices yet.",
-  "Mac and Linux are still in testing. Please use them at your own risk. 5.0.0 was tried on an Android phone and a Windows laptop; the Mac and Linux apps passed automated checks only and have not been tried on a device, and the Linux arm64 build has never been run on one.",
+  "Mac and Linux are still in testing. Please use them at your own risk. Releases through 5.x were tried on an Android phone and a Windows laptop; the Mac and Linux apps are checked by automated tests in CI and are not confirmed on a device, and the Linux arm64 build has never been run on one.",
   "Phone and laptop must come from the same release. A 5.x half refuses a 4.x half and says which side to update.",
   "Some features depend on the system: laptop notifications work on Linux only, app profiles on Windows, Mac and Linux on X11, and the Win+Alt+V clipboard panel on Windows.",
   "The laptop half needs Windows 10 version 2004 or later (64-bit), macOS 13 or later, or a 64-bit Linux laptop with BlueZ. The phone half needs Android 12 or later.",

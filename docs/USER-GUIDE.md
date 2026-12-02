@@ -90,6 +90,12 @@ Bluetooth stays the default. On Windows and Linux the tray **Wi-Fi and USB conne
 
 Out of the box, three fingers left and right switch desktops, three up opens task view, three down shows the desktop, four fingers left and right walk the app switcher (Alt stays held while the fingers are down), and tapping searches or opens notifications. Every one of those is changed under **Surface settings › Trackpad**.
 
+**One-finger hold.** A one-finger hold drags by default. **Settings › Trackpad › One-finger hold** switches it to **Draw a shape**; a tap followed by a press and hold always drags, whichever you choose.
+
+**Back and Forward.** A gesture can be set to Back or Forward, which the laptop treats as the mouse's side buttons. It works on Windows, Mac and Linux laptops running 5.3.0 or later; an older laptop does nothing with it.
+
+**Skip by seconds.** Under **Surface settings › Media layout**, the switch **Skip buttons jump by seconds** makes the skip back and skip forward buttons jump 10 and 30 seconds by default (5 to 120 when you change it) in what the laptop is playing: on Windows and Linux, and in Music or Spotify on a Mac. It needs a laptop on 5.3.0 or later.
+
 The lock in the middle of that row is the one button that changes the surface instead of opening a screen. One tap hides the dials and the media and leaves the trackpad; a second tap straight after locks the trackpad instead and puts the dials and the media back, so the phone can sit in a pocket or under a palm and answer only its rulers. Any later tap returns the whole surface. The mode is not stored: a phone that came back up silently locked would read as broken.
 
 ### Security levels and the PIN
@@ -106,9 +112,9 @@ The phone asks on its own keypad, so no keyboard app sees the digits; it never s
 
 ### Controls, annotate, sign and capture
 
-**Controls** on the surface opens a popup with the heading **Controls** and, beside it, the edit pencil. Its top row is Controls, Type, Lock, Settings. The tiles are Keyboard, Gamepad, Macros, Annotate, Capture, Clipboard, Presenter, Send a file, Power, Stats and, with Developer mode on (Settings › Developer) and a tool connected on the laptop, Developer, which opens the AI page. Under them are chips: Edit, Hide dials and media, Black out when idle, Air mouse and Floating dials. A laptop shows only what it can do, so a phone shows no Annotate tile when the laptop does not offer it, and no Power option the laptop cannot run. Each one is described below.
+**Controls** on the surface opens a popup with the heading **Controls** and, beside it, the edit pencil. Its top row is Controls, Type, Lock, Settings. The tiles are Keyboard, Gamepad, Macros, Annotate, Capture, Clipboard, Presenter, Send a file, Power, Stats and, with Developer mode on (Settings › Developer) and a tool connected on the laptop, Developer, which opens the AI page. Under them are chips: Edit, Hide dials, Hide media, Black out when idle, Air mouse and Floating dials. A laptop shows only what it can do, so a phone shows no Annotate tile when the laptop does not offer it, and no Power option the laptop cannot run. Each one is described below.
 
-The popup is larger than before. Its **gear** opens **Controls settings**, with three settings: **Icon size** (Small, Medium or Large), **Show labels** (on or off) and **Controls per page** (2 to 12, 9 by default). More tiles than fit on one page are split across pages, with dots under the grid.
+The popup is larger than before. Its **gear** opens **Controls settings**, with four settings: **Icon size** (Small, Medium or Large), **Show labels** (on or off), **Controls per page** (2 to 12, 9 by default) and **Rows** (Auto, or 1 to 6). More tiles than fit on one page are split across pages, with dots under the grid.
 
 #### Annotate and sign
 
@@ -196,7 +202,7 @@ The phone links this page on first open and from **Settings › About and update
 
 #### Update in place
 
-The phone's **Settings › About and updates** offers **Later** and **Skip this version**, and posts a notice when a newer release exists. Windows, Mac and Linux check the signed list of file hashes before replacing themselves; with no signing key in the build they open the release page instead. Details: [UPDATES.md](UPDATES.md). Phone and laptop must both be 5.0.0: a 5.0 phone and a 4.x laptop refuse each other at the handshake. On Windows the tray also has **Restart as administrator**, so input reaches elevated windows such as Task Manager.
+The phone's **Settings › About and updates** offers **Later** and **Skip this version**, and posts a notice when a newer release exists. Windows, Mac and Linux check the signed list of file hashes before replacing themselves; with no signing key in the build they open the release page instead. Details: [UPDATES.md](UPDATES.md). Phone and laptop must both be 5.x: a 5.x phone and a 4.x laptop refuse each other at the handshake. On Windows the tray also has **Restart as administrator**, so input reaches elevated windows such as Task Manager.
 
 ### On a Mac
 
@@ -248,10 +254,12 @@ Settings holds only app-wide settings, in five groups. Each screen's own setting
    - **Gamepad**: the same kind of canvas.
    - **Presenter**: Laser size and Show trail.
    - **Capture & annotate**: To phone, and the pen colour, width and opacity (also on the toolbar).
-   - **Controls**: Icon size, Show labels and Controls per page.
+   - **Controls**: Icon size, Show labels, Controls per page and Rows.
 3. **Appearance**: Theme, Orientation and Language. Language is the app's 15 languages on Android 13 and later; older phones follow the system language.
 4. **Help & about**: Guide, Documentation, Updates, Check for updates daily and What Edgepad uses, with licences and the version. Updates shows what the phone sends (only the update check and an update you choose).
 5. **Advanced**: Developer mode.
+
+The **Screens** card at the top of Settings lists every screen so each one's settings can be reached without opening the screen. **Reduce motion**, under **Feedback & input**, turns every page change into a short fade.
 
 ## How it works, in more words
 
