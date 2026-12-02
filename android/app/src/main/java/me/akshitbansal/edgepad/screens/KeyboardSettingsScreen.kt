@@ -12,6 +12,7 @@ object KeyboardSettingsScreen {
     fun build(
         ui: Ui,
         settings: Settings,
+        system: (() -> Unit)? = null,
         onBack: () -> Unit,
     ): View =
         ui.page(ui.bar("", onBack, backLabel = ui.string(R.string.keyboard_title))) {
@@ -50,5 +51,6 @@ object KeyboardSettingsScreen {
                     ) { step -> settings.keyTextScale = textRange.valueAt(step) },
                 )
             }
+            system?.let { systemSettings(it) }
         }
 }

@@ -25,7 +25,7 @@ object SharingScreen {
             body(ui.string(R.string.sharing_body), Space.XS)
             card(Space.XL) {
                 add(
-                    ui.toggle(ui.string(R.string.clipboard_share), settings.clipboardSync) {
+                    ui.toggle(ui.string(R.string.clipboard_share), settings.clipboardSync, Tiles.CLIPBOARD) {
                         settings.clipboardSync = it
                         onChanged()
                     },
@@ -34,7 +34,7 @@ object SharingScreen {
             footnote(ui.string(R.string.clipboard_share_caption))
             card(Space.XL) {
                 add(
-                    ui.toggle(ui.string(R.string.stay_connected), settings.stayConnected) {
+                    ui.toggle(ui.string(R.string.stay_connected), settings.stayConnected, Tiles.STAY) {
                         settings.stayConnected = it
                         onChanged()
                     },

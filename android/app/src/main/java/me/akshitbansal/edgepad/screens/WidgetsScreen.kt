@@ -34,9 +34,12 @@ object WidgetsScreen {
                 shown(developer).forEachIndexed { index, widget ->
                     if (index > 0) hairline()
                     val label = ui.string(widget.nameRes)
-                    add(ui.toggle(label, settings.widgetOn(widget)) { on -> settings.setWidgetOn(widget, on) })
+                    val on = settings.widgetOn(widget)
+                    add(ui.toggle(label, on, Tiles.WIDGET) { checked -> settings.setWidgetOn(widget, checked) })
                 }
             }
-            card(Space.XL) { add(ui.link(ui.string(R.string.widgets_layout_title), null, routes.layout)) }
+            card(Space.XL) {
+                add(ui.link(ui.string(R.string.widgets_layout_title), null, routes.layout, tile = Tiles.LAYOUT))
+            }
         }
 }

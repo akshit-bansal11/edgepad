@@ -159,6 +159,7 @@ import me.akshitbansal.edgepad.screens.PresenterScreen
 import me.akshitbansal.edgepad.screens.PresenterSettingsScreen
 import me.akshitbansal.edgepad.screens.ProfilesScreen
 import me.akshitbansal.edgepad.screens.ReconnectingScreen
+import me.akshitbansal.edgepad.screens.SettingsPages
 import me.akshitbansal.edgepad.screens.SettingsScreen
 import me.akshitbansal.edgepad.screens.ShapeDrawScreen
 import me.akshitbansal.edgepad.screens.ShapesScreen
@@ -167,6 +168,7 @@ import me.akshitbansal.edgepad.screens.SheetRegistry
 import me.akshitbansal.edgepad.screens.SurfaceSettingsScreen
 import me.akshitbansal.edgepad.screens.SystemHub
 import me.akshitbansal.edgepad.screens.SystemScreen
+import me.akshitbansal.edgepad.screens.Tiles
 import me.akshitbansal.edgepad.screens.TipCard
 import me.akshitbansal.edgepad.screens.Ui
 import me.akshitbansal.edgepad.screens.WhatsNewSheet
@@ -248,6 +250,12 @@ class MainActivity :
         PAIRING,
         SHARING,
         SETTINGS,
+        SETTINGS_CONNECTION,
+        SETTINGS_SCREENS,
+        SETTINGS_APPEARANCE,
+        SETTINGS_HELP,
+        SETTINGS_ADVANCED,
+        SETTINGS_ABOUT,
         SURFACE_SETTINGS,
         CORNERS,
         GESTURES,
@@ -482,7 +490,7 @@ class MainActivity :
     private val updateChoice by lazy { UpdateChoice(applicationContext) }
     private var updateCheckFailed = false
 
-    /** The Updates row's summary while Settings is showing, rewritten in place as a check finishes. */
+    /** The Updates row's summary while the About page is showing, rewritten in place as a check finishes. */
     private var updateSummaryView: TextView? = null
 
     /** The system's permission prompt is up, so the Devices list offers no way round it underneath. */
@@ -876,7 +884,7 @@ class MainActivity :
         val on = Feature.DEVELOPER in state.features
         if (on == settings.developerMode) return
         settings.developerMode = on
-        if (screen == Screen.SETTINGS || screen == Screen.WIDGETS) goTo(screen)
+        if (screen == Screen.SETTINGS_ADVANCED || screen == Screen.WIDGETS) goTo(screen)
     }
 
     // [forced] is the user's own tap, which asks again even when the service already did once.
@@ -1286,7 +1294,7 @@ class MainActivity :
         }
         // Onto a screen that shows the round trip, the pings speed up now rather than at the next slow tick.
         manager.fastPing = started && next in showsRtt
-        if (screen == Screen.SETTINGS && next != Screen.SETTINGS && justUpdated()) {
+        if (screen == Screen.SETTINGS_ABOUT && next != Screen.SETTINGS_ABOUT && justUpdated()) {
             settings.seenVersion = getString(R.string.app_version)
         }
         // Settings writes the setting with nothing listening, and every way out of it comes through here. Only on a
@@ -1302,11 +1310,11 @@ class MainActivity :
         if ((previous == Screen.PROFILES) != (next == Screen.PROFILES)) syncForegroundWatch()
         if (previous != Screen.PROFILES) pickingProfileApp = false
         // The bars on a page opened from a row of Settings say so; deeper pages keep their own labels.
-        val fromSettings = childFrom == Screen.SETTINGS && next in settingsPages
+        val fromHub = if (next in settingsPages) hubName(childFrom) else null
         val fromDevices = childFrom == Screen.PAIRING && next == Screen.GUIDE
         ui.backOverride =
             when {
-                fromSettings -> getString(R.string.settings_system)
+                fromHub != null -> getString(fromHub)
                 fromDevices -> getString(R.string.pairing_title)
                 else -> null
             }
@@ -1400,46 +1408,96 @@ class MainActivity :
                             Screen.MACRO_SETTINGS -> R.string.macros_settings
                             else -> R.string.pairing_title
                         }
+                    val linked =
+                        manager.laptops.filter { it.connected }.map {
+                            SettingsScreen.Linked(it.name, it.kind, it.rtt.median())
+                        }
                     SettingsScreen.build(
                         ui,
-                        settings,
-                        versionLine(),
                         getString(backLabel),
-                        SettingsScreen.Update(updateSummary()) { view ->
-                            // The summary changes with nobody touching it, so a screen reader is told when it does.
-                            view.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-                            updateSummaryView = view
-                        },
+                        linked,
+                        manager.laptops.size,
                         SettingsScreen.Routes(
                             devices = {
                                 devicesFromSettings = true
                                 goTo(Screen.PAIRING)
                             },
-                            guide = { goTo(Screen.GUIDE) },
-                            uses = { goTo(Screen.USES) },
-                            documentation = { open(getString(R.string.documentation_url)) },
-                            update = ::openUpdate,
-                            licences = ::showLicences,
-                            clipboard = {
-                                shareClipboard()
-                                syncService()
-                            },
-                            stayConnected = ::syncService,
-                            notify = ::notifyChanged,
-                            developer = ::developerChanged,
+                            connection = { goTo(Screen.SETTINGS_CONNECTION) },
+                            screens = { goTo(Screen.SETTINGS_SCREENS) },
+                            appearance = { goTo(Screen.SETTINGS_APPEARANCE) },
                             accessibility = { openFrom(Screen.SETTINGS, Screen.ACCESSIBILITY) },
-                            screens = settingsScreens(),
-                            sideways = { on ->
-                                settings.landscape = on
-                                applyOrientation()
-                            },
+                            guide = { goTo(Screen.SETTINGS_HELP) },
+                            advanced = { goTo(Screen.SETTINGS_ADVANCED) },
+                            about = { goTo(Screen.SETTINGS_ABOUT) },
                             back = { navigateBack() },
                         ),
-                        laptops = laptopsSummary(),
-                        developer = developerOn(),
-                        developerEditable = connected,
-                        laptopConnected = connected,
                     )
+                }
+
+                Screen.SETTINGS_CONNECTION -> {
+                    SettingsPages.connection(
+                        ui,
+                        settings,
+                        onClipboard = {
+                            shareClipboard()
+                            syncService()
+                        },
+                        onStayConnected = ::syncService,
+                        onNotify = ::notifyChanged,
+                    ) { navigateBack() }
+                }
+
+                Screen.SETTINGS_SCREENS -> {
+                    SettingsPages.screens(ui, settingsScreens(), connected) { navigateBack() }
+                }
+
+                Screen.SETTINGS_APPEARANCE -> {
+                    SettingsPages.appearance(
+                        ui,
+                        settings,
+                        onSideways = { on ->
+                            settings.landscape = on
+                            applyOrientation()
+                        },
+                    ) { navigateBack() }
+                }
+
+                Screen.SETTINGS_HELP -> {
+                    SettingsPages.guide(
+                        ui,
+                        onGuide = { openFrom(Screen.SETTINGS_HELP, Screen.GUIDE) },
+                        onDocumentation = { open(getString(R.string.documentation_url)) },
+                        onDiscord = { open(DISCORD_URL) },
+                    ) { navigateBack() }
+                }
+
+                Screen.SETTINGS_ADVANCED -> {
+                    SettingsPages.advanced(
+                        ui,
+                        developer = developerOn(),
+                        editable = connected,
+                        onDeveloper = ::developerChanged,
+                    ) { navigateBack() }
+                }
+
+                Screen.SETTINGS_ABOUT -> {
+                    SettingsPages.about(
+                        ui,
+                        settings,
+                        versionLine(),
+                        SettingsPages.Update(updateSummary()) { view ->
+                            // The summary changes with nobody touching it, so a screen reader is told when it does.
+                            view.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+                            updateSummaryView = view
+                        },
+                        SettingsPages.AboutRoutes(
+                            update = ::openUpdate,
+                            whatsNew = ::showWhatsNewFrom,
+                            uses = { openFrom(Screen.SETTINGS_ABOUT, Screen.USES) },
+                            licences = ::showLicences,
+                            source = { open(GITHUB_URL) },
+                        ),
+                    ) { navigateBack() }
                 }
 
                 Screen.SURFACE_SETTINGS -> {
@@ -1449,7 +1507,7 @@ class MainActivity :
                         getString(R.string.settings_surface),
                         SurfaceSettingsScreen.Routes(
                             rows = surfaceRows(),
-                            system = if (childFrom == Screen.SETTINGS) null else ::openSettings,
+                            system = settingsRoute(),
                             back = { navigateBack() },
                             dialsHidden = dialsHidden,
                             onHideDials = { on ->
@@ -1635,7 +1693,7 @@ class MainActivity :
                 }
 
                 Screen.KEYBOARD_SETTINGS -> {
-                    KeyboardSettingsScreen.build(ui, settings) { navigateBack() }
+                    KeyboardSettingsScreen.build(ui, settings, settingsRoute()) { navigateBack() }
                 }
 
                 Screen.GAMEPAD -> {
@@ -1664,6 +1722,7 @@ class MainActivity :
                         ui,
                         gamepads.current.name,
                         onEdit = { goTo(Screen.GAMEPAD_LAYOUT) },
+                        system = settingsRoute(),
                     ) { navigateBack() }
                 }
 
@@ -1685,7 +1744,7 @@ class MainActivity :
                 }
 
                 Screen.CONTROLS_SETTINGS -> {
-                    ControlsSettingsScreen.build(ui, settings) { navigateBack() }
+                    ControlsSettingsScreen.build(ui, settings, settingsRoute()) { navigateBack() }
                 }
 
                 Screen.ACCESSIBILITY -> {
@@ -1703,15 +1762,16 @@ class MainActivity :
                         },
                         backLabel =
                             if (childFrom == Screen.ANNOTATE) R.string.controls_annotate else R.string.controls_capture,
+                        system = settingsRoute(),
                     ) { navigateBack() }
                 }
 
                 Screen.PRESENTER_SETTINGS -> {
-                    PresenterSettingsScreen.build(ui, settings) { navigateBack() }
+                    PresenterSettingsScreen.build(ui, settings, settingsRoute()) { navigateBack() }
                 }
 
                 Screen.MACRO_SETTINGS -> {
-                    MacroSettingsScreen.build(ui, settings, onAddFromLaptop = addFromLaptop()) { navigateBack() }
+                    MacroSettingsScreen.build(ui, settings, addFromLaptop(), settingsRoute()) { navigateBack() }
                 }
 
                 Screen.APPS -> {
@@ -1916,7 +1976,7 @@ class MainActivity :
      * link survives it.
      */
     private fun applyOrientation() {
-        val sideways = screen in alwaysSideways || (screen == Screen.SETTINGS && settingsReturn in alwaysSideways)
+        val sideways = screen in alwaysSideways || (screen in settingsHub && settingsReturn in alwaysSideways)
         requestedOrientation =
             when {
                 sideways || (settings.landscape && screen !in followsPhone) -> {
@@ -1987,6 +2047,13 @@ class MainActivity :
                 goTo(settingsBack())
             }
 
+            // The pages under Settings go back to it.
+            Screen.SETTINGS_CONNECTION, Screen.SETTINGS_SCREENS, Screen.SETTINGS_APPEARANCE, Screen.SETTINGS_HELP,
+            Screen.SETTINGS_ADVANCED, Screen.SETTINGS_ABOUT,
+            -> {
+                goTo(Screen.SETTINGS)
+            }
+
             Screen.RECONNECTING -> {
                 stopRetrying()
                 goTo(Screen.PAIRING)
@@ -2009,7 +2076,7 @@ class MainActivity :
 
             // Reached from the first run's guide, or from Settings once that is over.
             Screen.USES -> {
-                goTo(if (settings.onboarded) Screen.SETTINGS else Screen.ONBOARDING)
+                goTo(if (settings.onboarded) childFrom ?: Screen.SETTINGS else Screen.ONBOARDING)
             }
 
             Screen.SHAPE_DRAW -> {
@@ -2428,6 +2495,12 @@ class MainActivity :
         whatsNewSheet = WhatsNewSheet(ui, WhatsNewSheet.CURRENT).also { it.show(owner) }
     }
 
+    /** What's new, opened again from About: the same sheet the update shows, over the row that was tapped. */
+    private fun showWhatsNewFrom(owner: View) {
+        whatsNewSheet?.dismiss()
+        whatsNewSheet = WhatsNewSheet(ui, WhatsNewSheet.CURRENT).also { it.show(owner) }
+    }
+
     private fun openBatteries() {
         val owner = surface ?: return
         batterySheet?.dismiss()
@@ -2448,16 +2521,6 @@ class MainActivity :
 
     private fun versionLine(): String =
         getString(R.string.settings_version, getString(R.string.app_version), ProtocolConstants.VERSION)
-
-    /** The Laptops row's summary: the one laptop that is connected, by name, how many when more, or that none is. */
-    private fun laptopsSummary(): String {
-        val up = manager.laptops.filter { it.connected }
-        return when (up.size) {
-            0 -> getString(R.string.settings_laptops_none)
-            1 -> up[0].name
-            else -> resources.getQuantityString(R.plurals.settings_laptops_summary, up.size, up.size)
-        }
-    }
 
     /** The surface's pages: back from any of them returns to the surface's settings, which they are opened from. */
     private fun surfaceRows() =
@@ -2480,31 +2543,44 @@ class MainActivity :
         goTo(page)
     }
 
-    /** The Screens card of Settings: each screen's own settings, which go back to Settings when opened from it. */
+    /** The Screens page of Settings: each screen's own settings, which go back to it when opened from it. */
     private fun settingsScreens() =
         listOf(
-            SettingsScreen.ScreenRow(R.string.settings_surface_title, false) {
-                openFrom(Screen.SETTINGS, Screen.SURFACE_SETTINGS)
+            SettingsPages.ScreenRow(R.string.gestures_title, Tiles.TRACKPAD, false) {
+                openFrom(Screen.SETTINGS_SCREENS, Screen.SURFACE_SETTINGS)
             },
-            SettingsScreen.ScreenRow(R.string.keyboard_settings_title, true) {
-                openFrom(Screen.SETTINGS, Screen.KEYBOARD_SETTINGS)
+            SettingsPages.ScreenRow(R.string.controls_title, Tiles.CONTROLS, true) {
+                openFrom(Screen.SETTINGS_SCREENS, Screen.CONTROLS_SETTINGS)
             },
-            SettingsScreen.ScreenRow(R.string.gamepad_settings_title, true) {
-                openFrom(Screen.SETTINGS, Screen.GAMEPAD_SETTINGS)
+            SettingsPages.ScreenRow(R.string.keyboard_title, Tiles.KEYBOARD, true) {
+                openFrom(Screen.SETTINGS_SCREENS, Screen.KEYBOARD_SETTINGS)
             },
-            SettingsScreen.ScreenRow(R.string.macros_settings, true) {
-                openFrom(Screen.SETTINGS, Screen.MACRO_SETTINGS)
+            SettingsPages.ScreenRow(R.string.controls_gamepad, Tiles.GAMEPAD, true) {
+                openFrom(Screen.SETTINGS_SCREENS, Screen.GAMEPAD_SETTINGS)
             },
-            SettingsScreen.ScreenRow(R.string.settings_capture, true) {
-                openFrom(Screen.SETTINGS, Screen.CAPTURE_SETTINGS)
+            SettingsPages.ScreenRow(R.string.macros_title, Tiles.MACROS, true) {
+                openFrom(Screen.SETTINGS_SCREENS, Screen.MACRO_SETTINGS)
             },
-            SettingsScreen.ScreenRow(R.string.presenter_settings, true) {
-                openFrom(Screen.SETTINGS, Screen.PRESENTER_SETTINGS)
+            SettingsPages.ScreenRow(R.string.controls_capture, Tiles.CAPTURE, true) {
+                openFrom(Screen.SETTINGS_SCREENS, Screen.CAPTURE_SETTINGS)
             },
-            SettingsScreen.ScreenRow(R.string.controls_settings_title, true) {
-                openFrom(Screen.SETTINGS, Screen.CONTROLS_SETTINGS)
+            SettingsPages.ScreenRow(R.string.presenter_title, Tiles.PRESENTER, true) {
+                openFrom(Screen.SETTINGS_SCREENS, Screen.PRESENTER_SETTINGS)
             },
         )
+
+    /** The name of a page of Settings, for the back link of the page opened from it; null for any other screen. */
+    private fun hubName(page: Screen?): Int? =
+        when (page) {
+            Screen.SETTINGS -> R.string.settings_system
+            Screen.SETTINGS_SCREENS -> R.string.settings_screens
+            Screen.SETTINGS_HELP -> R.string.settings_guide_help
+            Screen.SETTINGS_ABOUT -> R.string.settings_about
+            else -> null
+        }
+
+    /** The per-screen settings pages' way on to Settings, which is not offered on a page opened from Settings. */
+    private fun settingsRoute(): (() -> Unit)? = if (hubName(childFrom) != null) null else ::openSettings
 
     private fun openSettings() {
         if (screen != Screen.SETTINGS) settingsReturn = screen
@@ -3275,6 +3351,11 @@ class MainActivity :
                 refreshDevices()
             }
 
+            // What is connected, and which pages are dimmed, changed under the page.
+            Screen.SETTINGS_SCREENS, Screen.SETTINGS_ADVANCED -> {
+                goTo(screen)
+            }
+
             else -> {}
         }
     }
@@ -3472,6 +3553,7 @@ class MainActivity :
                     }
                     goTo(Screen.SETTINGS)
                 }
+                if (screen == Screen.SETTINGS_SCREENS || screen == Screen.SETTINGS_ADVANCED) goTo(screen)
                 refreshPicker()
                 // Cancelled by the user; the row is the way back in, and the screen they left says so.
                 when (answering) {
@@ -3725,6 +3807,18 @@ class MainActivity :
                 Screen.PAIR_CODE,
             )
 
+        /** Settings and the pages under it. */
+        val settingsHub =
+            setOf(
+                Screen.SETTINGS,
+                Screen.SETTINGS_CONNECTION,
+                Screen.SETTINGS_SCREENS,
+                Screen.SETTINGS_APPEARANCE,
+                Screen.SETTINGS_HELP,
+                Screen.SETTINGS_ADVANCED,
+                Screen.SETTINGS_ABOUT,
+            )
+
         /** The pages that need the link: with it gone they go back to Devices, as the screens they belong to do. */
         val settingsOfControls = setOf(Screen.KEYBOARD_SETTINGS, Screen.GAMEPAD_SETTINGS, Screen.MACRO_SETTINGS)
 
@@ -3732,6 +3826,8 @@ class MainActivity :
         val settingsPages =
             setOf(
                 Screen.ACCESSIBILITY,
+                Screen.GUIDE,
+                Screen.USES,
                 Screen.SURFACE_SETTINGS,
                 Screen.KEYBOARD_SETTINGS,
                 Screen.GAMEPAD_SETTINGS,
@@ -3749,6 +3845,12 @@ class MainActivity :
         val tripStarts =
             setOf(
                 Screen.SETTINGS,
+                Screen.SETTINGS_CONNECTION,
+                Screen.SETTINGS_SCREENS,
+                Screen.SETTINGS_APPEARANCE,
+                Screen.SETTINGS_HELP,
+                Screen.SETTINGS_ADVANCED,
+                Screen.SETTINGS_ABOUT,
                 Screen.SURFACE,
                 Screen.KEYBOARD,
                 Screen.GAMEPAD,

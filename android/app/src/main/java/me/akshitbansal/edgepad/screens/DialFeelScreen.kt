@@ -91,10 +91,10 @@ object DialFeelScreen {
                             },
                         )
                         hairline()
-                        add(ui.toggle(ui.string(R.string.snap_round), settings.snap) { settings.snap = it })
+                        add(ui.toggle(ui.string(R.string.snap_round), settings.snap, Tiles.SNAP) { settings.snap = it })
                         hairline()
                         add(
-                            ui.toggle(ui.string(R.string.dial_simple), settings.simpleDials) {
+                            ui.toggle(ui.string(R.string.dial_simple), settings.simpleDials, Tiles.SIMPLE_DIALS) {
                                 settings.simpleDials = it
                             },
                         )
@@ -104,6 +104,7 @@ object DialFeelScreen {
                                 ui.toggle(
                                     ui.string(R.string.dial_reverse, ui.string(kind.nameRes)),
                                     settings.reversedDial(kind),
+                                    Tiles.DIAL_FEEL,
                                 ) { settings.setReversedDial(kind, it) },
                             )
                         }
@@ -126,7 +127,11 @@ object DialFeelScreen {
                         }
                         card(Space.L) {
                             add(
-                                ui.toggle(ui.string(R.string.dial_feel_each), settings.eachDialSpeed) { on ->
+                                ui.toggle(
+                                    ui.string(R.string.dial_feel_each),
+                                    settings.eachDialSpeed,
+                                    Tiles.DIAL_FEEL,
+                                ) { on ->
                                     settings.eachDialSpeed = on
                                     each.visibility = if (on) View.VISIBLE else View.GONE
                                 },
@@ -152,7 +157,7 @@ object DialFeelScreen {
     ): View {
         lateinit var box: Switch
         box =
-            ui.toggle(ui.string(R.string.controls_floating), settings.floatingDials) { on ->
+            ui.toggle(ui.string(R.string.controls_floating), settings.floatingDials, Tiles.FLOATING) { on ->
                 val refusal =
                     when {
                         !on -> null

@@ -13,12 +13,15 @@ object GamepadSettingsScreen {
         ui: Ui,
         current: String,
         onEdit: () -> Unit,
+        system: (() -> Unit)? = null,
         onBack: () -> Unit,
     ): View =
         ui.page(ui.bar("", onBack, backLabel = ui.string(R.string.controls_gamepad))) {
             largeTitle(ui.string(R.string.gamepad_settings_title))
             card {
-                add(ui.link(ui.string(R.string.gamepad_edit), layoutLabel(ui.context, current), onEdit))
+                val layout = layoutLabel(ui.context, current)
+                add(ui.link(ui.string(R.string.gamepad_edit), layout, onEdit, tile = Tiles.LAYOUT))
             }
+            system?.let { systemSettings(it) }
         }
 }

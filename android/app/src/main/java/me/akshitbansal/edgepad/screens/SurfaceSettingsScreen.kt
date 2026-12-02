@@ -65,15 +65,27 @@ object SurfaceSettingsScreen {
                         cornersSummary(ui, settings),
                         rows.corners,
                         summaryLines = 2,
+                        tile = Tiles.CORNERS,
                     ),
                 )
                 hairline()
-                add(ui.link(ui.string(R.string.settings_profiles), profilesSummary(ui, settings), rows.profiles))
+                add(
+                    ui.link(
+                        ui.string(R.string.settings_profiles),
+                        profilesSummary(ui, settings),
+                        rows.profiles,
+                        tile = Tiles.PROFILES,
+                    ),
+                )
                 hairline()
                 val feel = ui.string(R.string.multiplier_value, settings.sensitivity)
-                add(ui.link(ui.string(R.string.dial_feel_title), feel, rows.dialFeel))
+                add(ui.link(ui.string(R.string.dial_feel_title), feel, rows.dialFeel, tile = Tiles.DIAL_FEEL))
                 hairline()
-                add(ui.toggle(ui.string(R.string.controls_hide_dials), routes.dialsHidden) { routes.onHideDials(it) })
+                add(
+                    ui.toggle(ui.string(R.string.controls_hide_dials), routes.dialsHidden, Tiles.HIDE) {
+                        routes.onHideDials(it)
+                    },
+                )
                 hairline()
                 // Last in the card, so the note under it reads as this row's.
                 add(DialFeelScreen.floatingToggle(ui, settings, routes.laptopConnected, routes.onFloatingChanged))
@@ -83,13 +95,21 @@ object SurfaceSettingsScreen {
             section(ui.string(R.string.gestures_title))
             card {
                 val pointer = ui.string(R.string.multiplier_value, settings.pointerSpeed)
-                add(ui.link(ui.string(R.string.pointer_speed_row), pointer, rows.gestures))
+                add(ui.link(ui.string(R.string.pointer_speed_row), pointer, rows.gestures, tile = Tiles.POINTER))
                 hairline()
-                add(ui.link(ui.string(R.string.shapes_title), shapesSummary(ui, settings), rows.shapes))
+                add(
+                    ui.link(
+                        ui.string(R.string.shapes_title),
+                        shapesSummary(ui, settings),
+                        rows.shapes,
+                        tile = Tiles.SHAPES,
+                    ),
+                )
                 hairline()
                 add(
                     ui.segmentedField(
                         ui.string(R.string.hold_title),
+                        Tiles.HOLD,
                         ui.segmented(
                             listOf(ui.string(R.string.hold_drag), ui.string(R.string.hold_shape)),
                             if (settings.shapeHold) 1 else 0,
@@ -100,23 +120,35 @@ object SurfaceSettingsScreen {
 
             section(ui.string(R.string.settings_display))
             card {
-                add(ui.link(ui.string(R.string.widgets_title), widgetsSummary(ui, settings), rows.widgets))
+                add(
+                    ui.link(
+                        ui.string(R.string.widgets_title),
+                        widgetsSummary(ui, settings),
+                        rows.widgets,
+                        tile = Tiles.WIDGETS,
+                    ),
+                )
                 hairline()
-                add(ui.link(ui.string(R.string.media_layout_title), null, rows.mediaLayout))
+                add(ui.link(ui.string(R.string.media_layout_title), null, rows.mediaLayout, tile = Tiles.MEDIA_LAYOUT))
                 hairline()
                 add(
                     ui.link(
                         ui.string(R.string.appearance_title),
                         AppearanceScreen.summary(ui, settings),
                         rows.appearance,
+                        tile = Tiles.BACKGROUND,
                     ),
                 )
                 hairline()
-                add(ui.toggle(ui.string(R.string.controls_hide_media), routes.mediaHidden) { routes.onHideMedia(it) })
+                add(
+                    ui.toggle(ui.string(R.string.controls_hide_media), routes.mediaHidden, Tiles.HIDE) {
+                        routes.onHideMedia(it)
+                    },
+                )
                 hairline()
                 // Issue #56. The surface reads the setting again when it takes the focus back.
                 add(
-                    ui.toggle(ui.string(R.string.controls_blackout), settings.blackout) {
+                    ui.toggle(ui.string(R.string.controls_blackout), settings.blackout, Tiles.BLACKOUT) {
                         settings.blackout = it
                     },
                 )

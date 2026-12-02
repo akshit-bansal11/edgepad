@@ -107,7 +107,7 @@ object CornersScreen {
         ) {
             card {
                 add(
-                    ui.toggle(ui.string(R.string.corner_split), split) {
+                    ui.toggle(ui.string(R.string.corner_split), split, Tiles.SPLIT) {
                         if (it) settings.seedSlotsOnce()
                         settings.splitCorners = it
                         onChanged()

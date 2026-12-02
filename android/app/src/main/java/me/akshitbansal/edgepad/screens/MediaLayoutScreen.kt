@@ -126,7 +126,7 @@ object MediaLayoutScreen {
             val on = laptopSeeks && settings.seekBySeconds
             sliders.visibility = if (on) View.VISIBLE else View.GONE
             val switch =
-                ui.toggle(ui.string(R.string.media_seek_by_seconds), on) { checked ->
+                ui.toggle(ui.string(R.string.media_seek_by_seconds), on, Tiles.MEDIA_LAYOUT) { checked ->
                     settings.seekBySeconds = checked
                     sliders.visibility = if (checked) View.VISIBLE else View.GONE
                 }

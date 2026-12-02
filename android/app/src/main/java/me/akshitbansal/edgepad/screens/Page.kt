@@ -73,6 +73,10 @@ private const val BACK_ICON_DP = 26f
 private const val CHECK_DP = 20f
 private const val LEAD_DP = 24f
 
+// A settings row's icon: a rounded square, and the white glyph inside it.
+private const val TILE_DP = 36f
+private const val TILE_GLYPH_DP = 20f
+
 // A laptop's row: the Devices list's, and the larger one that heads the Settings hub.
 private const val EMPTY_TILE_DP = 56f
 private const val LAPTOP_ROW_DP = 64f
@@ -586,10 +590,15 @@ class Ui(
     fun toggle(
         label: CharSequence,
         checked: Boolean,
+        tile: Tile? = null,
         onChange: (Boolean) -> Unit,
     ): Switch =
         Switch(context).apply {
             text = label
+            if (tile != null) {
+                setCompoundDrawablesRelative(tileIcon(tile), null, null, null)
+                compoundDrawablePadding = dp(Space.M)
+            }
             setTextSize(TypedValue.COMPLEX_UNIT_SP, Type.BODY)
             setTextColor(palette.ink)
             typeface = Type.face
@@ -960,20 +969,88 @@ class Ui(
         control: View,
     ): LinearLayout = segmentedField(text(label, Type.BODY, palette.ink), control)
 
+    /** A [segmentedField] whose label carries the row's own icon, as the rows around it do. */
+    fun segmentedField(
+        label: CharSequence,
+        tile: Tile,
+        control: View,
+    ): LinearLayout {
+        val named =
+            LinearLayout(context).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                addTile(tile)
+                addView(text(label, Type.BODY, palette.ink))
+            }
+        return segmentedField(named, control)
+    }
+
+    /**
+     * A settings row's icon: a white glyph on a rounded square of the row's colour, [TILE_DP] across, with its bounds
+     * set so it can also be a switch's start drawable.
+     */
+    fun tileIcon(tile: Tile): Drawable {
+        val side = dp(TILE_DP)
+        val glyph = checkNotNull(context.getDrawable(tile.icon)).mutate().apply { setTint(Color.WHITE) }
+        return LayerDrawable(arrayOf(rounded(context.getColor(tile.tone.colour), Space.TILE_RADIUS), glyph)).apply {
+            setLayerSize(1, dp(TILE_GLYPH_DP), dp(TILE_GLYPH_DP))
+            setLayerGravity(1, Gravity.CENTER)
+            setBounds(0, 0, side, side)
+        }
+    }
+
+    /** Puts the row's own icon at the start of this row. */
+    private fun LinearLayout.addTile(tile: Tile) {
+        addView(
+            View(context).apply {
+                background = tileIcon(tile)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            },
+            LinearLayout.LayoutParams(dp(TILE_DP), dp(TILE_DP)).apply { marginEnd = dp(Space.M) },
+        )
+    }
+
+    /**
+     * A row that only states something: its icon, its name and the [value] beside it, with no chevron because it
+     * opens nothing.
+     */
+    fun info(
+        label: CharSequence,
+        value: CharSequence,
+        tile: Tile,
+    ): LinearLayout =
+        LinearLayout(context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(Space.ROW)
+            addTile(tile)
+            addView(text(label, Type.BODY, palette.ink))
+            addView(
+                secondary(value, Type.VALUE, palette.dim).apply {
+                    gravity = Gravity.END
+                    maxLines = 2
+                    ellipsize = TextUtils.TruncateAt.END
+                    setPaddingRelative(dp(Space.M), 0, 0, 0)
+                },
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+            )
+        }
+
     /**
      * A row that opens another screen: its name, a short summary of what is set there, and a chevron.
-     * [onSummary] is handed the summary's view, for a row whose summary changes while the page is open.
+     * [onSummary] is handed the summary's view, for a row whose summary changes while the page is open. A [tile] puts
+     * the row's own icon before its name.
      */
     fun link(
         label: CharSequence,
         summary: CharSequence?,
         onOpen: () -> Unit,
         summaryLines: Int = 1,
+        tile: Tile? = null,
         onSummary: (TextView) -> Unit = {},
     ): LinearLayout =
         LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(Space.ROW)
+            if (tile != null) addTile(tile)
             // The name keeps its own width and the summary takes what is left, cut short with an ellipsis.
             // The other way round, a long summary squeezed the name until it wrapped mid-word.
             addView(text(label, Type.BODY, palette.ink))

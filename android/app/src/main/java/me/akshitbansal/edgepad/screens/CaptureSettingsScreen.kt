@@ -17,6 +17,7 @@ object CaptureSettingsScreen {
         settings: Settings,
         onToPhone: (Boolean) -> Unit,
         backLabel: Int = R.string.controls_capture,
+        system: (() -> Unit)? = null,
         onBack: () -> Unit,
     ): View =
         ui.page(ui.bar("", onBack, backLabel = ui.string(backLabel))) {
@@ -24,7 +25,7 @@ object CaptureSettingsScreen {
             section(ui.string(R.string.controls_capture))
             card {
                 add(
-                    ui.toggle(ui.string(R.string.capture_to_phone), settings.captureToPhone) {
+                    ui.toggle(ui.string(R.string.capture_to_phone), settings.captureToPhone, Tiles.PHONE) {
                         settings.captureToPhone = it
                         onToPhone(it)
                     },
@@ -59,5 +60,6 @@ object CaptureSettingsScreen {
                     ) { step -> settings.penOpacity = Strokes.opacityAt(step) },
                 )
             }
+            system?.let { systemSettings(it) }
         }
 }

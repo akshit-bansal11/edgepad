@@ -9,6 +9,7 @@ object ControlsSettingsScreen {
     fun build(
         ui: Ui,
         settings: Settings,
+        system: (() -> Unit)? = null,
         onBack: () -> Unit,
     ): View =
         ui.page(ui.bar("", onBack, backLabel = ui.string(R.string.controls_title))) {
@@ -28,7 +29,7 @@ object ControlsSettingsScreen {
                 )
                 hairline()
                 add(
-                    ui.toggle(ui.string(R.string.controls_show_labels), settings.controlsLabels) {
+                    ui.toggle(ui.string(R.string.controls_show_labels), settings.controlsLabels, Tiles.LABELS) {
                         settings.controlsLabels = it
                     },
                 )
@@ -59,5 +60,6 @@ object ControlsSettingsScreen {
                     ) { at -> settings.controlsRows = at },
                 )
             }
+            system?.let { systemSettings(it) }
         }
 }

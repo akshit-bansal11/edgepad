@@ -11,6 +11,7 @@ object PresenterSettingsScreen {
     fun build(
         ui: Ui,
         settings: Settings,
+        system: (() -> Unit)? = null,
         onBack: () -> Unit,
     ): View =
         ui.page(ui.bar("", onBack, backLabel = ui.string(R.string.presenter_title))) {
@@ -33,17 +34,22 @@ object PresenterSettingsScreen {
                 )
                 hairline()
                 add(
-                    ui.toggle(ui.string(R.string.presenter_laser_trail), settings.laserTrail) {
+                    ui.toggle(ui.string(R.string.presenter_laser_trail), settings.laserTrail, Tiles.LASER) {
                         settings.laserTrail = it
                     },
                 )
             }
             card(Space.XL) {
                 add(
-                    ui.toggle(ui.string(R.string.presenter_volume_keys), settings.presenterVolumeKeys) {
+                    ui.toggle(
+                        ui.string(R.string.presenter_volume_keys),
+                        settings.presenterVolumeKeys,
+                        Tiles.VOLUME_KEYS,
+                    ) {
                         settings.presenterVolumeKeys = it
                     },
                 )
             }
+            system?.let { systemSettings(it) }
         }
 }

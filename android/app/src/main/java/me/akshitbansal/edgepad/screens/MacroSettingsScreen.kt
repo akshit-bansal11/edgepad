@@ -23,6 +23,7 @@ object MacroSettingsScreen {
         ui: Ui,
         settings: Settings,
         onAddFromLaptop: (() -> Unit)? = null,
+        system: (() -> Unit)? = null,
         onBack: () -> Unit,
     ): View {
         val min = Settings.MIN_MACROS_PER_PAGE
@@ -54,7 +55,11 @@ object MacroSettingsScreen {
             }
             section(ui.string(R.string.macros_icons_title))
             card {
-                add(ui.toggle(ui.string(R.string.macros_labels), settings.macroLabels) { settings.macroLabels = it })
+                add(
+                    ui.toggle(ui.string(R.string.macros_labels), settings.macroLabels, Tiles.LABELS) {
+                        settings.macroLabels = it
+                    },
+                )
                 add(
                     ui.slider(
                         ui.string(R.string.macros_icon_size),
@@ -64,6 +69,7 @@ object MacroSettingsScreen {
                     ) { step -> settings.macroIconZoom = zoomRange.valueAt(step) },
                 )
             }
+            system?.let { systemSettings(it) }
         }
     }
 

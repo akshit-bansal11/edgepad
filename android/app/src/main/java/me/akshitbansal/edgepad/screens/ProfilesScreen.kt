@@ -169,7 +169,7 @@ object ProfilesScreen {
             Column(ui, shownKinds).apply {
                 card {
                     val toggle =
-                        ui.toggle(ui.string(R.string.auto_profiles_toggle), autoOn && live) {
+                        ui.toggle(ui.string(R.string.auto_profiles_toggle), autoOn && live, Tiles.AUTO_PROFILES) {
                             setAutoOn(it)
                         }
                     toggle.isEnabled = live
@@ -344,7 +344,7 @@ object ProfilesScreen {
         ) {
             card {
                 val toggle =
-                    ui.toggle(ui.string(R.string.profiles_toggle), on && supported && !split) {
+                    ui.toggle(ui.string(R.string.profiles_toggle), on && supported && !split, Tiles.PROFILES) {
                         masterOn = it
                         setOn(it)
                         render()
