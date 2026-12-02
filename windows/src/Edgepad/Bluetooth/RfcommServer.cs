@@ -134,7 +134,11 @@ internal sealed class RfcommServer(Action<LaptopStatus> onStatus, SessionHost ho
                         }
                     }
 
-                    await Task.WhenAny(woken, Task.Delay(RetryStartEvery));
+                    using (var wait = new CancellationTokenSource())
+                    {
+                        await Task.WhenAny(woken, Task.Delay(RetryStartEvery, wait.Token));
+                        await wait.CancelAsync();
+                    }
 
                     // Nothing is running to be replaced: the next round is a plain start.
                     restart = null;

@@ -34,7 +34,7 @@ public sealed class PluginStampTests : IDisposable
     private string Folder(string agent) => Path.Combine(dir.FullName, "plug ins é", agent);
 
     private static JsonElement Hooks(string folder) =>
-        JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, PluginStamp.PluginFolder, "hooks", "hooks.json"))).RootElement;
+        JsonElement.Parse(File.ReadAllText(Path.Combine(folder, PluginStamp.PluginFolder, "hooks", "hooks.json")));
 
     [Fact]
     public void ClaudeHooksRunTheAppWithItsPathWhole()
