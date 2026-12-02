@@ -222,7 +222,9 @@ final class NetworkServer {
     /// Removes pairings with no device id that have not connected for 30 days, and their trust entries. Runs when
     /// listening starts and, at most once a day, as connections come in.
     private func sweep() {
-        for id in paired.sweepIfDue(lastConnected: { [trust] in trust.lastConnected($0) }) {
+        // Times that cannot be read would make every phone look unused: no sweep until they can.
+        guard let lastConnected = trust.lastConnectedTimes() else { return }
+        for id in paired.sweepIfDue(lastConnected: lastConnected) {
             _ = trust.forgetOne(PairedLinks.addressOf(id))
         }
     }

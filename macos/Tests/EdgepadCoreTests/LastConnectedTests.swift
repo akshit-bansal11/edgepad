@@ -34,6 +34,14 @@ final class LastConnectedTests: XCTestCase {
         XCTAssertNil(LastConnected(path: directory.appendingPathComponent("none.txt").path).date(for: "x"))
     }
 
+    func testAFileThatCannotBeReadIsNotTakenForNoPhoneEverConnecting() throws {
+        // A folder where the file would be: there, and not readable as a file.
+        try FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
+
+        XCTAssertNil(LastConnected(path: path).trySnapshot())
+        XCTAssertNotNil(LastConnected(path: directory.appendingPathComponent("none.txt").path).trySnapshot())
+    }
+
     func testForgettingOneKeepsTheOthersAndForgettingAllClearsThem() {
         let store = LastConnected(path: path)
         store.record("AA")

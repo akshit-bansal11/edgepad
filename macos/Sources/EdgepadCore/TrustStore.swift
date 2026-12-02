@@ -254,9 +254,11 @@ public final class TrustStore {
         }
     }
 
-    /// When `address` last connected, from the last-connected file; nil when not known or there is none.
-    public func lastConnected(_ address: String) -> Date? {
-        connections?.date(for: address)
+    /// Every last-connected time, read once; nil when the file is there and cannot be read, so a caller never takes
+    /// that for "never connected".
+    public func lastConnectedTimes() -> ((String) -> Date?)? {
+        guard let connections else { return { _ in nil } }
+        return connections.trySnapshot()
     }
 
     /// Forgets one phone and keeps the others, for a Forget chosen from the list. True when `address` is no longer

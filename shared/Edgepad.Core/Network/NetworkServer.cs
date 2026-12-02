@@ -246,7 +246,13 @@ internal sealed class NetworkServer(
     /// </summary>
     private void Sweep()
     {
-        foreach (var (id, _) in paired.SweepIfDue(trust.Connections.Get))
+        // Times that cannot be read would make every phone look unused: no sweep until they can (Read logs why).
+        if (trust.Connections.TrySnapshot() is not { } lastConnected)
+        {
+            return;
+        }
+
+        foreach (var (id, _) in paired.SweepIfDue(lastConnected))
         {
             _ = trust.ForgetOne(PairedLinks.AddressOf(id));
         }

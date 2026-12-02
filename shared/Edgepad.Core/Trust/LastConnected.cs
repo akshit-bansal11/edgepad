@@ -35,12 +35,23 @@ internal sealed class LastConnected(string path)
     public DateTimeOffset? Get(string address) => Snapshot()(address);
 
     /// <summary>Every time, read once, for a list that shows many phones: one file read per list, not per row.</summary>
-    public Func<string, DateTimeOffset?> Snapshot()
+    public Func<string, DateTimeOffset?> Snapshot() => TrySnapshot() ?? (_ => null);
+
+    /// <summary>
+    /// As <see cref="Snapshot"/>, but null when the file is there and cannot be read, for a caller that must not take
+    /// "unreadable" for "never connected": the 30-day sweep would remove every phone that has connected.
+    /// </summary>
+    public Func<string, DateTimeOffset?>? TrySnapshot()
     {
-        Dictionary<string, DateTimeOffset> all;
+        Dictionary<string, DateTimeOffset>? read;
         lock (gate)
         {
-            all = Read() ?? [];
+            read = Read();
+        }
+
+        if (read is not { } all)
+        {
+            return null;
         }
 
         return address => all.TryGetValue(address.ToLowerInvariant(), out var at) ? at : null;

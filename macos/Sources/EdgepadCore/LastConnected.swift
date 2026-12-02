@@ -44,7 +44,13 @@ public final class LastConnected: @unchecked Sendable {
 
     /// Every time, read once, for a list that shows many phones: one file read per list, not per row.
     public func snapshot() -> (String) -> Date? {
-        let all = locked { read() ?? [:] }
+        trySnapshot() ?? { _ in nil }
+    }
+
+    /// As `snapshot`, but nil when the file is there and cannot be read, for a caller that must not take "unreadable"
+    /// for "never connected": the 30-day sweep would remove every phone that has connected.
+    public func trySnapshot() -> ((String) -> Date?)? {
+        guard let all = locked({ read() }) else { return nil }
         return { all[$0.lowercased()] }
     }
 
