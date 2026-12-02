@@ -84,7 +84,7 @@ internal sealed class PairedLinks
     /// <summary>
     /// Told the name of a paired phone whose key cannot be opened on this account any more (DPAPI keys reset, the file
     /// copied from elsewhere), once per phone per run, when it tries to resume. That phone has to pair again; the tray
-    /// says so. Called under this class's lock: it must not call back in.
+    /// says so. Called outside this class's lock, on the thread that looked the phone up.
     /// </summary>
     public Action<string>? KeyUnreadable { get; set; }
 
@@ -120,6 +120,7 @@ internal sealed class PairedLinks
     /// <summary>The key and name a phone was paired with; false for a phone not paired, and for every phone while the file cannot be read.</summary>
     public bool TryGet(string idHex, out byte[] key, out string name)
     {
+        string? unreadable = null;
         lock (gate)
         {
             key = [];
@@ -129,23 +130,29 @@ internal sealed class PairedLinks
                 return false;
             }
 
-            if (Open(found) is not { } opened)
+            if (Open(found) is { } opened)
             {
-                // Kept on disk, never guessed at or crashed on: the phone is told it is not paired, pairs again, and
-                // that pairing replaces this line.
-                if (unreadableTold.Add(found.Id))
-                {
-                    Log.Write($"The pairing key of {found.Name} cannot be opened on this account, so it has to pair again");
-                    KeyUnreadable?.Invoke(found.Name);
-                }
-
-                return false;
+                key = opened;
+                name = found.Name;
+                return true;
             }
 
-            key = opened;
-            name = found.Name;
-            return true;
+            // Kept on disk, never guessed at or crashed on: the phone is told it is not paired, pairs again, and that
+            // pairing replaces this line.
+            if (unreadableTold.Add(found.Id))
+            {
+                Log.Write($"The pairing key of {found.Name} cannot be opened on this account, so it has to pair again");
+                unreadable = found.Name;
+            }
         }
+
+        // Outside the lock: the owner's notice may block, and must never hold up every other phone's lookup.
+        if (unreadable is not null)
+        {
+            KeyUnreadable?.Invoke(unreadable);
+        }
+
+        return false;
     }
 
     /// <summary>
