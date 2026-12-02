@@ -17,6 +17,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 ### Fixed
 
 - **Website: the release script hashes in `vercel.json` are refreshed.**
+- **Laptop (Linux): a slow read no longer undoes a Connect or Disconnect** in the For developers window; the row keeps the state the switch just set.
 
 ### Removed
 
