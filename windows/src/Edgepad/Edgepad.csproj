@@ -70,9 +70,9 @@
 
   <ItemGroup>
     <!-- Core Audio: speaker and microphone level and mute. -->
-    <PackageReference Include="NAudio.Wasapi" Version="3.1.0" />
+    <PackageReference Include="NAudio.Wasapi" Version="3.3.0" />
     <!-- WMI: the built-in panel's brightness. -->
-    <PackageReference Include="System.Management" Version="10.0.12" />
+    <PackageReference Include="System.Management" Version="11.0.0" />
     <!-- ViGEmBus: the virtual Xbox controller the phone's gamepad drives. -->
     <PackageReference Include="Nefarius.ViGEm.Client" Version="1.21.256" />
   </ItemGroup>

@@ -42,6 +42,21 @@ object ControlsSettingsScreen {
                         { at -> ui.string(R.string.controls_per_page_value, at + min) },
                     ) { at -> settings.controlsPerPage = at + min },
                 )
+                hairline()
+                add(
+                    ui.slider(
+                        ui.string(R.string.controls_rows),
+                        ControlsPlan.ROWS.last,
+                        settings.controlsRows,
+                        { at ->
+                            if (at == 0) {
+                                ui.string(R.string.controls_rows_auto)
+                            } else {
+                                ui.string(R.string.controls_per_page_value, at)
+                            }
+                        },
+                    ) { at -> settings.controlsRows = at },
+                )
             }
         }
 }

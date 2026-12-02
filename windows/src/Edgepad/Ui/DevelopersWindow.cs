@@ -157,7 +157,7 @@ internal sealed class DevelopersWindow : Form
 
         foreach (var row in rows)
         {
-            if (row.Provider.Kind == DevKind.Ai && !row.Busy)
+            if (!row.Busy)
             {
                 row.Status = actions.Status(row.Provider.Id);
             }

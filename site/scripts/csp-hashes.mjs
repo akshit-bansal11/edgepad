@@ -69,7 +69,8 @@ function main() {
     .flatMap((rule) => rule.headers)
     .find((each) => each.key === "Content-Security-Policy");
   if (!header) throw new Error("vercel.json has no Content-Security-Policy header");
-  const next = withHashes(header.value, hashes(pages(OUT)));
+  const sources = hashes(pages(OUT));
+  const next = withHashes(header.value, sources);
   if (next === header.value) return;
   if (process.argv.includes("--check")) {
     console.error(
@@ -79,9 +80,7 @@ function main() {
   }
   header.value = next;
   writeFileSync(CONFIG, `${JSON.stringify(config, null, 2)}\n`);
-  process.stdout.write(
-    `vercel.json: script-src now holds ${hashes(pages(OUT)).length} hashes\n`,
-  );
+  process.stdout.write(`vercel.json: script-src now holds ${sources.length} hashes\n`);
 }
 
 if (process.argv[1]?.endsWith("csp-hashes.mjs")) main();

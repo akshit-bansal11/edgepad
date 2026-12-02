@@ -37,6 +37,12 @@ object ControlsPlan {
     const val DEFAULT_PER_PAGE = 9
     val PER_PAGE = 2..12
 
+    /** Rows on a page: 0 lets the fit choose, 1 to 6 holds the page to that many (fewer when tiles would shrink). */
+    val ROWS = 0..6
+
+    /** The narrowest a tile may be, in dp, when the owner holds the rows: one wide row is made taller instead. */
+    const val MIN_TILE_DP = 56f
+
     /** How much of its tile a picture fills: 30 to 80 percent in steps of 5, 50 until the owner moves it. */
     val ICON_PERCENT = 30..80
     const val ICON_PERCENT_STEP = 5
@@ -70,15 +76,26 @@ object ControlsPlan {
         width: Int,
         height: Int,
         gap: Int,
+        rows: Int = 0,
+        minTile: Int = 0,
     ): Fit {
         if (cells <= 0) return Fit(1, 0, width.coerceAtLeast(1), 0)
         var best = Fit(1, cells, 1, 1)
-        for (columns in 1..cells) {
-            val rows = (cells + columns - 1) / columns
+        // Held rows: the columns follow from them. A row that would leave tiles under minTile gets another row.
+        val tries =
+            if (rows > 0) {
+                val held = (minOf(rows, cells)..cells).map { (cells + it - 1) / it }.distinct()
+                val roomy = held.filter { (width - (it - 1) * gap) / it >= minTile }
+                listOf(roomy.firstOrNull() ?: held.last())
+            } else {
+                (1..cells).toList()
+            }
+        for (columns in tries) {
+            val rowCount = (cells + columns - 1) / columns
             val tileWidth = ((width - (columns - 1) * gap) / columns).coerceAtLeast(1)
-            val room = ((height - (rows - 1) * gap) / rows).coerceAtLeast(1)
+            val room = ((height - (rowCount - 1) * gap) / rowCount).coerceAtLeast(1)
             val tileHeight = minOf(room, tileWidth)
-            if (tileHeight > best.tileHeight) best = Fit(columns, rows, tileWidth, tileHeight)
+            if (tileHeight > best.tileHeight) best = Fit(columns, rowCount, tileWidth, tileHeight)
         }
         return best
     }
@@ -333,7 +350,14 @@ class ControlsPopup(
                 tileNote.measuredHeight
             }
         val room = ControlsPlan.maxHeight(screenHeight) - ui.dp(HEADER_DP) - ui.dp(Space.L) - taken - dots
-        return ControlsPlan.fit(cells, across, room, ui.dp(Space.S))
+        return ControlsPlan.fit(
+            cells,
+            across,
+            room,
+            ui.dp(Space.S),
+            settings.controlsRows,
+            ui.dp(ControlsPlan.MIN_TILE_DP),
+        )
     }
 
     /** The laptop named its features after the popup opened: the tiles are drawn again from them. */

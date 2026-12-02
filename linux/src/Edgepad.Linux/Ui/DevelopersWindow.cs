@@ -53,6 +53,8 @@ internal sealed class DevelopersWindow
     private readonly TextBlock hint;
     private readonly Dictionary<string, AgentState> states = [];
     private readonly HashSet<string> busy = [];
+    // Counts each Connect or Disconnect that starts or ends on a row, so a read begun before one cannot overwrite it.
+    private readonly Dictionary<string, int> epochs = [];
     private readonly HashSet<string> expanded = [];
     private readonly Dictionary<string, Control> tagged = [];
 
@@ -114,9 +116,6 @@ internal sealed class DevelopersWindow
     /// <summary>Reads every row again (a hook event, a changed switch, coming back to the window). Call on the UI thread.</summary>
     public void Refresh() => _ = Guard(() => LoadAsync(opened: false));
 
-    /// <summary>Closes the window. Call on the UI thread.</summary>
-    public void Close() => window.Close();
-
     private static async Task Guard(Func<Task> work)
     {
         try
@@ -143,6 +142,7 @@ internal sealed class DevelopersWindow
 
     private async Task LoadAsync(bool opened)
     {
+        var before = new Dictionary<string, int>(epochs);
         var read = await Task.Run(() =>
         {
             if (opened)
@@ -154,7 +154,7 @@ internal sealed class DevelopersWindow
         });
         foreach (var (id, state) in read)
         {
-            if (!busy.Contains(id))
+            if (!busy.Contains(id) && epochs.GetValueOrDefault(id) == before.GetValueOrDefault(id))
             {
                 states[id] = state;
             }
@@ -341,6 +341,7 @@ internal sealed class DevelopersWindow
             return;
         }
 
+        epochs[id] = epochs.GetValueOrDefault(id) + 1;
         var connect = !DevRows.IsConnected(states.GetValueOrDefault(id));
         Render();
         try
@@ -354,6 +355,7 @@ internal sealed class DevelopersWindow
         finally
         {
             busy.Remove(id);
+            epochs[id] = epochs.GetValueOrDefault(id) + 1;
             Render();
         }
     }

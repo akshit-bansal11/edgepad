@@ -453,6 +453,8 @@
   <string name="controls_show_labels">Pokaż etykiety</string>
   <string name="controls_per_page">Kafelki na stronę</string>
   <string name="controls_per_page_value">%1$d</string>
+  <string name="controls_rows">Wiersze</string>
+  <string name="controls_rows_auto">Auto</string>
   <string name="controls_settings_open">Ustawienia sterowania</string>
   <string name="power_lock">Zablokuj</string>
   <string name="power_sleep">Uśpij</string>
