@@ -516,6 +516,32 @@ internal sealed class PairedLinks
             return;
         }
 
+        // A new file already there means 5.2.9 ran after this build (a downgrade and back): the pairings made here are
+        // kept, and for a phone in both the old file's line wins, as it is the newer.
+        List<Link> kept = [];
+        if (File.Exists(path))
+        {
+            string current;
+            try
+            {
+                current = File.ReadAllText(path);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                Log.Write($"The paired phones at {path} could not be read to add {legacyPath} to them: {e.Message}");
+                legacy = true;
+                return;
+            }
+
+            if (!TryParseAll(current, Parse, out kept))
+            {
+                legacy = true;
+                return;
+            }
+
+            kept.RemoveAll(link => Find(old, link.Id) is not null);
+        }
+
         var stamp = now().ToUnixTimeSeconds();
         var moved = old.ConvertAll(link => Seal(new Link(link.Id, Plain, [.. link.Data], "", stamp, link.Name)));
         if (protector is not null && moved.Exists(link => link.Scheme == Plain))
@@ -527,8 +553,9 @@ internal sealed class PairedLinks
 
         try
         {
-            PrivateStorage.Replace(path, temp => File.WriteAllLines(temp, moved.Select(Format)));
-            if (!TryParseAll(File.ReadAllText(path), Parse, out var back) || !SameKeys(old, back))
+            var all = kept.Concat(moved).ToList();
+            PrivateStorage.Replace(path, temp => File.WriteAllLines(temp, all.Select(Format)));
+            if (!TryParseAll(File.ReadAllText(path), Parse, out var back) || back.Count != all.Count || !SameKeys(old, back))
             {
                 Log.Write($"The paired phones did not read back the same from {path}, so they stay in {legacyPath} for now");
                 legacy = true;
@@ -547,10 +574,9 @@ internal sealed class PairedLinks
         }
     }
 
-    // Every old pairing, read back from the new file, opens to the same key under the same name.
+    // Every old pairing, read back from the new file, is there and opens to the same key under the same name.
     private bool SameKeys(List<Link> old, List<Link> back) =>
-        old.Count == back.Count
-        && old.TrueForAll(before => Find(back, before.Id) is { } after
+        old.TrueForAll(before => Find(back, before.Id) is { } after
             && after.Name == before.Name
             && Open(after) is { } key
             && key.AsSpan().SequenceEqual(before.Data));

@@ -383,9 +383,23 @@ public final class PairedLinks {
             legacy = true
             return
         }
+        // A new file already there means 5.2.9 ran after this build (a downgrade and back): the pairings made here are
+        // kept, and for a phone in both the old file's line wins, as it is the newer. Sealed together, as the Keychain
+        // item keeps exactly the keys of what is sealed.
+        var kept: [Link] = []
+        if FileManager.default.fileExists(atPath: path) {
+            guard let current = try? String(contentsOfFile: path, encoding: .utf8),
+                let parsed = Self.parseAll(current, Link.init(line:))
+            else {
+                Log.write("The paired phones at \(path) could not be read to add \(legacyPath) to them")
+                legacy = true
+                return
+            }
+            kept = parsed.filter { Self.find(old, $0.id) == nil }
+        }
         let stamp = Int64(now().timeIntervalSince1970)
         let moved = old.map { $0.with(added: stamp) }
-        let sealed = seal(moved)
+        let sealed = seal(kept + moved)
         if store != nil && sealed.contains(where: { $0.scheme == Self.plain }) {
             legacy = true
             return
@@ -399,7 +413,7 @@ public final class PairedLinks {
         keys = nil
         let written = try? String(contentsOfFile: path, encoding: .utf8)
         guard let back = written.flatMap({ Self.parseAll($0, Link.init(line:)) }),
-            back.count == old.count,
+            back.count == kept.count + old.count,
             old.allSatisfy({ before in
                 Self.find(back, before.id).map { $0.name == before.name && open($0) == before.data } ?? false
             })

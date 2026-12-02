@@ -85,6 +85,25 @@ final class PairedLinksTests: XCTestCase {
         XCTAssertEqual(links.find(phone)?.key, key)
     }
 
+    func testAfterADowngradeAndBackThePairingsMadeSinceStayAndThe529LineWinsForTheSamePhone() throws {
+        let secrets = PairingSecrets()
+        let third = String(repeating: "ef", count: 16)
+        let newer = [UInt8](repeating: 9, count: 32)
+        let links = PairedLinks(path: legacyPath, store: secrets)
+        XCTAssertTrue(links.add(phone, key: key, name: "Pixel", since: links.generation))
+        XCTAssertTrue(links.add(third, key: key, name: "Made in 5.3", since: links.generation))
+
+        // 5.2.9 ran meanwhile and paired Pixel again, and a new phone: its file is back beside ours.
+        try writeLegacy([legacyLine(phone, newer, "Pixel"), legacyLine(other, key, "Tablet")])
+        let again = PairedLinks(path: legacyPath, store: secrets)
+
+        XCTAssertEqual(again.find(phone)?.key, newer)
+        XCTAssertEqual(again.find(third)?.key, key)
+        XCTAssertEqual(again.find(other)?.key, key)
+        XCTAssertEqual(again.list().count, 3)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: legacyPath))
+    }
+
     func testWhenTheMoveCannotBeWrittenThe529FileKeepsWorkingAndIsKept() throws {
         try writeLegacy([legacyLine(phone, key, "Pixel")])
         // A folder where the new file would go, so writing it fails.

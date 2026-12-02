@@ -272,6 +272,27 @@ public sealed class PairedLinksTests : IDisposable
     }
 
     [Fact]
+    public void AfterADowngradeAndBackThePairingsMadeSinceStayAndThe529LineWinsForTheSamePhone()
+    {
+        const string Third = "00000000000000000000000000000003";
+        var links = NewLinks();
+        links.Add(Phone, Key, "Pixel");
+        links.Add(Third, Key, "Made in 5.3");
+
+        // 5.2.9 ran meanwhile and paired Pixel again, and a new phone: its file is back beside ours.
+        WriteLegacy(LegacyLine(Phone, NewerKey, "Pixel"), LegacyLine(Other, Key, "Tablet"));
+        var again = NewLinks();
+
+        Assert.Equal(3, again.List().Count);
+        Assert.True(again.TryGet(Phone, out var key, out _));
+        Assert.Equal(NewerKey, key);
+        Assert.True(again.TryGet(Third, out key, out _));
+        Assert.Equal(Key, key);
+        Assert.True(again.TryGet(Other, out _, out _));
+        Assert.False(File.Exists(LegacyPath));
+    }
+
+    [Fact]
     public void The529PairingsSurviveTheSweepOnTheFirstStartHoweverLongAgoTheyWereUsed()
     {
         // The update's first start: the move runs on the server's first read, which is the startup sweep.
