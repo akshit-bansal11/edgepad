@@ -37,7 +37,10 @@ object ControlsPlan {
     const val DEFAULT_PER_PAGE = 9
     val PER_PAGE = 2..12
 
-    /** Rows on a page: 0 lets the fit choose, 1 to 6 holds the page to that many (more when tiles would be too narrow). */
+    /**
+     * Rows on a page: 0 lets the fit choose, 1 to 6 holds the page to at most that many
+     * (more when tiles would be too narrow).
+     */
     val ROWS = 0..6
 
     /** The narrowest a tile may be, in dp, when the owner holds the rows: one wide row is made taller instead. */
