@@ -110,6 +110,12 @@ enum class ActionId(
     /** Adding an app profile: asks the laptop for the apps open on it, answered by one or more [TextKind.OPEN_APPS] frames. Only for a laptop that sent [Feature.OPEN_APPS]. */
     OPEN_APPS_LIST(63),
 
+    /** Back, as a mouse's side button. Only for a laptop that sent [Feature.NAV_KEYS]. */
+    NAV_BACK(60),
+
+    /** Forward, as a mouse's side button. Only for a laptop that sent [Feature.NAV_KEYS]. */
+    NAV_FORWARD(61),
+
     /**
      * The first of 32 macro slots, 64..95; slot n is `MACRO_BASE + n`. The phone sends the index and never
      * what it launches — the laptop's own list decides that, which is the whole security model here.
@@ -355,6 +361,12 @@ enum class TextKind(
 
     /** Laptop to phone, the answer to [ActionId.OPEN_APPS_LIST]: whole lines "token TAB name", the token what [FOREGROUND_APP] reports, at most 40 in all, spread over as many frames as the TEXT limit needs. */
     OPEN_APPS(41),
+
+    /** Phone to laptop: move the playing media by seconds, "+10" or "-15" (sign always written, 1..600). Only for a laptop that sent [Feature.SEEK]. */
+    MEDIA_SEEK(42),
+
+    /** Phone to laptop: this install's device id, 32 lowercase hex, sent once over the encrypted link after the key is proved. */
+    DEVICE_ID(43),
     ;
 
     fun frame(text: String): Frame = Frame.Text(id, text)
@@ -488,6 +500,12 @@ enum class Feature(
 
     /** The laptop answers [ActionId.OPEN_APPS_LIST] with [TextKind.OPEN_APPS]. */
     OPEN_APPS("openapps"),
+
+    /** The laptop seeks the playing media by seconds from [TextKind.MEDIA_SEEK]. */
+    SEEK("seek"),
+
+    /** The laptop handles [ActionId.NAV_BACK] and [ActionId.NAV_FORWARD]. */
+    NAV_KEYS("navkeys"),
     ;
 
     companion object {
