@@ -624,4 +624,8 @@
   <string name="notify_setting_hint">Powiadomienia z laptopa wymagają włączenia tego samego przełącznika w menu Edgepad na laptopie.</string>
   <string name="whats_new_title">Co nowego</string>
   <string name="whats_new_done">Jasne</string>
+  <string name="whats_new_530_seek">Przeskok wstecz i do przodu może przeskakiwać o sekundy. Włącz to w układzie multimediów.</string>
+  <string name="whats_new_530_nav">Gesty mogą uruchamiać Wstecz i Dalej na laptopie.</string>
+  <string name="whats_new_530_screens">Ustawienia mają kartę Ekrany i przełącznik ograniczania ruchu.</string>
+  <string name="whats_new_530_hold">Przytrzymanie jednego palca nadal przeciąga. W ustawieniach gładzika możesz zmienić to na rysowanie kształtu.</string>
 </resources>

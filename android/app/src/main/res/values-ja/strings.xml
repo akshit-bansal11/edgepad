@@ -587,4 +587,8 @@
   <string name="notify_setting_hint">ノートPCの通知には、ノートPCのEdgepadメニューでも同じスイッチをオンにする必要があります。</string>
   <string name="whats_new_title">新機能</string>
   <string name="whats_new_done">了解</string>
+  <string name="whats_new_530_seek">戻る・進むボタンで秒単位のスキップができます。メディアレイアウトでオンにしてください。</string>
+  <string name="whats_new_530_nav">ジェスチャーでパソコンの「戻る」と「進む」を実行できます。</string>
+  <string name="whats_new_530_screens">設定に「画面」カードと「動きを減らす」スイッチが加わりました。</string>
+  <string name="whats_new_530_hold">指1本の長押しはこれまでどおりドラッグです。トラックパッド設定で図形の描画に変更できます。</string>
 </resources>

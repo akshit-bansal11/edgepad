@@ -611,4 +611,8 @@
   <string name="notify_setting_hint">Le notifiche del portatile richiedono lo stesso interruttore attivo nel menu Edgepad del portatile.</string>
   <string name="whats_new_title">Novità</string>
   <string name="whats_new_done">Ho capito</string>
+  <string name="whats_new_530_seek">Indietro e avanti possono saltare di alcuni secondi. Attivalo nel layout multimediale.</string>
+  <string name="whats_new_530_nav">I gesti possono eseguire Indietro e Avanti sul computer.</string>
+  <string name="whats_new_530_screens">Le impostazioni hanno una scheda Schermi e un interruttore per ridurre il movimento.</string>
+  <string name="whats_new_530_hold">Tenere premuto un dito continua a trascinare. Puoi cambiarlo per disegnare una forma nelle impostazioni del trackpad.</string>
 </resources>

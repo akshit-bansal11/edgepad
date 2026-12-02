@@ -596,4 +596,8 @@
   <string name="notify_setting_hint">Laptopmeldingen hebben dezelfde schakelaar nodig in het Edgepad-menu van de laptop.</string>
   <string name="whats_new_title">Nieuw</string>
   <string name="whats_new_done">Begrepen</string>
+  <string name="whats_new_530_seek">Terug- en vooruitspringen kan per seconden springen. Zet het aan in de media-indeling.</string>
+  <string name="whats_new_530_nav">Gebaren kunnen op de laptop Terug en Vooruit uitvoeren.</string>
+  <string name="whats_new_530_screens">Instellingen heeft een kaart Schermen en een schakelaar om beweging te verminderen.</string>
+  <string name="whats_new_530_hold">Eén vinger vasthouden sleept nog steeds. In de trackpadinstellingen kun je kiezen om een vorm te tekenen.</string>
 </resources>

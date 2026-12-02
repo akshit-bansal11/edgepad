@@ -610,4 +610,8 @@
   <string name="notify_setting_hint">Les notifications de l’ordinateur nécessitent le même réglage activé dans le menu Edgepad de l’ordinateur.</string>
   <string name="whats_new_title">Nouveautés</string>
   <string name="whats_new_done">Compris</string>
+  <string name="whats_new_530_seek">Reculer et avancer peuvent sauter de quelques secondes. Activez-le dans la disposition média.</string>
+  <string name="whats_new_530_nav">Les gestes peuvent lancer Précédent et Suivant sur l’ordinateur.</string>
+  <string name="whats_new_530_screens">Les réglages ont une carte Écrans et un interrupteur pour réduire les animations.</string>
+  <string name="whats_new_530_hold">Un doigt maintenu fait toujours glisser. Vous pouvez choisir de dessiner une forme dans les réglages du pavé tactile.</string>
 </resources>

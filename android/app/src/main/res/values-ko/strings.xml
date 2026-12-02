@@ -570,4 +570,8 @@
   <string name="notify_setting_hint">노트북 알림은 노트북의 Edgepad 메뉴에서도 같은 스위치를 켜야 합니다.</string>
   <string name="whats_new_title">새로운 기능</string>
   <string name="whats_new_done">확인</string>
+  <string name="whats_new_530_seek">뒤로·앞으로 건너뛰기가 초 단위로 이동할 수 있습니다. 미디어 레이아웃에서 켜세요.</string>
+  <string name="whats_new_530_nav">제스처로 노트북에서 뒤로 가기와 앞으로 가기를 실행할 수 있습니다.</string>
+  <string name="whats_new_530_screens">설정에 화면 카드와 모션 줄이기 스위치가 생겼습니다.</string>
+  <string name="whats_new_530_hold">한 손가락 길게 누르기는 계속 끌기로 동작합니다. 트랙패드 설정에서 도형 그리기로 바꿀 수 있습니다.</string>
 </resources>

@@ -610,4 +610,8 @@
   <string name="notify_setting_hint">As notificações do notebook exigem a mesma chave ativada no menu do Edgepad no notebook.</string>
   <string name="whats_new_title">Novidades</string>
   <string name="whats_new_done">Entendi</string>
+  <string name="whats_new_530_seek">Voltar e avançar podem pular por segundos. Ative no layout de mídia.</string>
+  <string name="whats_new_530_nav">Os gestos podem executar Voltar e Avançar no notebook.</string>
+  <string name="whats_new_530_screens">Os ajustes têm um cartão Telas e uma chave para reduzir o movimento.</string>
+  <string name="whats_new_530_hold">Segurar com um dedo continua arrastando. Você pode mudar para desenhar uma forma nos ajustes do trackpad.</string>
 </resources>

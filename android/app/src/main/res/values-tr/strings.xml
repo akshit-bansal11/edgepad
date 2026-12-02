@@ -591,4 +591,8 @@
   <string name="notify_setting_hint">Dizüstü bildirimleri için dizüstündeki Edgepad menüsünde de aynı anahtarın açık olması gerekir.</string>
   <string name="whats_new_title">Yenilikler</string>
   <string name="whats_new_done">Anladım</string>
+  <string name="whats_new_530_seek">Geri ve ileri atlama saniye cinsinden atlayabilir. Medya düzeninde açın.</string>
+  <string name="whats_new_530_nav">Hareketler dizüstü bilgisayarda Geri ve İleri işlemlerini çalıştırabilir.</string>
+  <string name="whats_new_530_screens">Ayarlarda bir Ekranlar kartı ve hareketi azaltma anahtarı var.</string>
+  <string name="whats_new_530_hold">Tek parmakla basılı tutma yine sürükler. İzleme dörtgeni ayarlarından şekil çizmeyi seçebilirsiniz.</string>
 </resources>

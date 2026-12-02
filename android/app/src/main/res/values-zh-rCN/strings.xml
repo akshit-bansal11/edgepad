@@ -584,4 +584,8 @@
   <string name="notify_setting_hint">笔记本通知需要在笔记本的 Edgepad 菜单中打开同一开关。</string>
   <string name="whats_new_title">新功能</string>
   <string name="whats_new_done">知道了</string>
+  <string name="whats_new_530_seek">后退和前进现在可以按秒跳转。请在媒体布局中开启。</string>
+  <string name="whats_new_530_nav">手势可以在笔记本电脑上执行后退和前进。</string>
+  <string name="whats_new_530_screens">设置新增了屏幕卡片和减少动态效果开关。</string>
+  <string name="whats_new_530_hold">单指按住仍然是拖动。可在触控板设置中改为绘制形状。</string>
 </resources>

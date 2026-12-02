@@ -595,4 +595,8 @@
   <string name="notify_setting_hint">Laptop-Benachrichtigungen brauchen denselben Schalter im Edgepad-Menü des Laptops.</string>
   <string name="whats_new_title">Neuigkeiten</string>
   <string name="whats_new_done">Verstanden</string>
+  <string name="whats_new_530_seek">Zurück- und Vorspringen kann um Sekunden springen. Aktiviere es im Medienlayout.</string>
+  <string name="whats_new_530_nav">Gesten können auf dem Laptop Zurück und Vor ausführen.</string>
+  <string name="whats_new_530_screens">Die Einstellungen haben eine Karte „Bildschirme“ und einen Schalter „Bewegung reduzieren“.</string>
+  <string name="whats_new_530_hold">Ein Halten mit einem Finger zieht weiterhin. In den Trackpad-Einstellungen kannst du stattdessen das Zeichnen einer Form wählen.</string>
 </resources>

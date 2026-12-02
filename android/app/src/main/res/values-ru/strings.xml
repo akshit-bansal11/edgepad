@@ -623,4 +623,8 @@
   <string name="notify_setting_hint">Уведомления ноутбука требуют, чтобы тот же переключатель был включён в меню Edgepad на ноутбуке.</string>
   <string name="whats_new_title">Что нового</string>
   <string name="whats_new_done">Понятно</string>
+  <string name="whats_new_530_seek">Перемотка назад и вперёд может прыгать на секунды. Включите это в раскладке медиа.</string>
+  <string name="whats_new_530_nav">Жесты могут выполнять «Назад» и «Вперёд» на ноутбуке.</string>
+  <string name="whats_new_530_screens">В настройках есть карточка «Экраны» и переключатель «Уменьшить анимацию».</string>
+  <string name="whats_new_530_hold">Удержание одним пальцем по-прежнему перетаскивает. В настройках трекпада можно выбрать рисование фигуры.</string>
 </resources>
