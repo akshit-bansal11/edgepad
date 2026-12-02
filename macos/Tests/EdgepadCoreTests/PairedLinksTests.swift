@@ -67,6 +67,28 @@ final class PairedLinksTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: legacyPath))
     }
 
+    func testThe529PairingsSurviveTheSweepOnTheFirstStartHoweverLongAgoTheyWereUsed() throws {
+        // The update's first start: the move runs on the server's first read, which is the startup sweep.
+        try writeLegacy([legacyLine(phone, key, "Pixel"), legacyLine(other, key, "Tablet")])
+        let clock = Date(timeIntervalSince1970: 1_800_000_000)
+        let links = PairedLinks(path: legacyPath, store: PairingSecrets(), now: { clock })
+        let longAgo = clock - 90 * 24 * 3600
+
+        XCTAssertEqual(links.sweepIfDue(lastConnected: { _ in longAgo }), [])
+        XCTAssertEqual(links.list().map(\.id), [phone, other])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: legacyPath))
+        XCTAssertEqual(links.find(phone)?.key, key)
+    }
+
+    func testWhenTheMoveCannotBeWrittenThe529FileKeepsWorkingAndIsKept() throws {
+        try writeLegacy([legacyLine(phone, key, "Pixel")])
+        // A folder where the new file would go, so writing it fails.
+        try FileManager.default.createDirectory(atPath: filePath, withIntermediateDirectories: true)
+
+        XCTAssertEqual(PairedLinks(path: legacyPath, store: PairingSecrets()).find(phone)?.key, key)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: legacyPath))
+    }
+
     func testAKeyGoneFromTheKeychainIsReportedOnceAndThePhonePairsAgain() {
         let secrets = PairingSecrets()
         let links = PairedLinks(path: legacyPath, store: secrets)

@@ -271,6 +271,22 @@ public sealed class PairedLinksTests : IDisposable
         Assert.Equal([(Other, "New phone"), (Third, "Seen lately")], NewLinks().List());
     }
 
+    [Fact]
+    public void The529PairingsSurviveTheSweepOnTheFirstStartHoweverLongAgoTheyWereUsed()
+    {
+        // The update's first start: the move runs on the server's first read, which is the startup sweep.
+        WriteLegacy(LegacyLine(Phone, Key, "Pixel"), LegacyLine(Other, NewerKey, "Tablet"));
+        var clock = DateTimeOffset.Parse("2026-12-01T00:00:00Z", System.Globalization.CultureInfo.InvariantCulture);
+        var links = new PairedLinks(LegacyPath, () => clock);
+        var longAgo = clock.AddDays(-90);
+
+        Assert.Empty(links.SweepIfDue(_ => longAgo));
+        Assert.Equal([(Phone, "Pixel"), (Other, "Tablet")], NewLinks().List());
+        Assert.False(File.Exists(LegacyPath));
+        Assert.True(links.TryGet(Phone, out var key, out _));
+        Assert.Equal(Key, key);
+    }
+
     /// <summary>Flips every bit: not secret, but a key it protected is not the key, and it can be told to fail.</summary>
     private sealed class FlipProtector(bool protects = true, bool opens = true) : IKeyProtector
     {
