@@ -23,7 +23,7 @@ internal sealed class WindowsStats : IStatsSource, IDisposable
     private static readonly TimeSpan PingTimeout = TimeSpan.FromMilliseconds(1000);
 
     // Words in a virtual adapter's name or description (see Counts).
-    private static readonly string[] VirtualAdapters = ["Hyper-V", "WSL", "TAP-", "Wintun", "WireGuard", "Tailscale", "Docker", "VirtualBox", "VMware"];
+    private static readonly string[] VirtualAdapters = ["Hyper-V", "WSL", "TAP-", "Wintun", "WireGuard", "Tailscale", "Docker", "VirtualBox", "VMware", "Wi-Fi Direct", "Bluetooth"];
 
     private readonly Lock gate = new();
     private long prevIdle;
