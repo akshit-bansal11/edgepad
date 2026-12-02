@@ -1245,17 +1245,18 @@ class MainActivity :
         val pass = TetherProbe()
         probe = pass
         // The Wi-Fi is swept address by address once a visit, not every ten seconds: on a shared network that is a
-        // knock on every neighbour. USB is always swept, as its subnet is only the laptop's. Refresh sweeps again.
+        // knock on every neighbour. USB too is swept once a visit; its results stand after. Refresh sweeps again.
         val spared = wifiFound.isNotEmpty() || swept
-        val earlier = usbFound.filter { it.transport == Transport.WIFI }
+        val usbDue = !swept
+        val earlier = usbFound.filter { if (it.transport == Transport.USB) !usbDue else spared }
         thread(name = "edgepad-probe") {
-            val result = pass.run(mdnsFound = spared)
+            val result = pass.run(mdnsFound = spared, usbDue = usbDue)
             handler.post {
                 if (probe === pass) {
                     probe = null
                     if (started && screen == Screen.PAIRING) {
                         swept = true
-                        usbFound = mergeFound((if (spared) earlier else emptyList()) + result.found)
+                        usbFound = mergeFound(earlier + result.found)
                         sweep = result
                         refreshPicker()
                     }
