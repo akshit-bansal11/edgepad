@@ -157,11 +157,35 @@ internal sealed class Tray : IDisposable
     /// <summary>Puts the icon on the application's tray. Call on the UI thread once the app is initialised.</summary>
     public void Attach(Application app) => TrayIcon.SetIcons(app, new TrayIcons { icon });
 
+    /// <summary>The tooltip cut to at most <paramref name="max"/> UTF-16 units, always between text elements, so an emoji
+    /// in a phone's name is dropped whole rather than split into a lone surrogate.</summary>
+    internal static string Clip(string text, int max)
+    {
+        if (text.Length <= max)
+        {
+            return text;
+        }
+
+        var end = 0;
+        while (end < text.Length)
+        {
+            var next = end + System.Globalization.StringInfo.GetNextTextElementLength(text, end);
+            if (next > max)
+            {
+                break;
+            }
+
+            end = next;
+        }
+
+        return text[..end];
+    }
+
     public void SetStatus(string text)
     {
         statusRow.Header = text;
         var tooltip = $"{LinuxStrings.App_Name}: {text}";
-        icon.ToolTipText = tooltip.Length > MaxTooltipLength ? tooltip[..MaxTooltipLength] : tooltip;
+        icon.ToolTipText = Clip(tooltip, MaxTooltipLength);
         Refresh();
     }
 
