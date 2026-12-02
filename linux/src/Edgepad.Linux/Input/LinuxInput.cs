@@ -50,6 +50,11 @@ internal sealed class LinuxInput : IDisposable
     /// <summary>BTN_LEFT; BTN_RIGHT and BTN_MIDDLE follow it, in the protocol's own button order.</summary>
     private const ushort ButtonLeft = 0x110;
 
+    /// <summary>BTN_SIDE and BTN_EXTRA, the mouse's Back and Forward buttons (libinput and X11 read them as buttons 8 and 9).</summary>
+    private const ushort ButtonSide = 0x113;
+
+    private const ushort ButtonExtra = 0x114;
+
     private static readonly ushort[] RelativeAxes = [RelX, RelY, RelHorizontalWheel, RelWheel, RelWheelHiRes, RelHorizontalWheelHiRes];
 
     /// <summary>Read the first time text is typed, then kept for the run.</summary>
@@ -102,6 +107,12 @@ internal sealed class LinuxInput : IDisposable
             Press((ushort)(ButtonLeft + id), down);
         }
     }
+
+    /// <summary>Back or Forward as one click of the side button; released at once, so it is never left held.</summary>
+    public void SideClick(bool back) => Chord(SideButton(back));
+
+    /// <summary>The evdev code of Back (BTN_SIDE) or Forward (BTN_EXTRA).</summary>
+    internal static ushort SideButton(bool back) => back ? ButtonSide : ButtonExtra;
 
     /// <summary>Both axes in one report; positive dy is the wheel forward, positive dx is right, as on evdev.</summary>
     public void Scroll(int dx, int dy)
@@ -272,7 +283,7 @@ internal sealed class LinuxInput : IDisposable
             ok = ok && device.Enable(Uinput.SetKeyBit, key);
         }
 
-        for (var button = ButtonLeft; button <= ButtonLeft + 2; button++)
+        for (var button = ButtonLeft; button <= ButtonExtra; button++)
         {
             ok = ok && device.Enable(Uinput.SetKeyBit, button);
         }

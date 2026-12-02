@@ -87,6 +87,13 @@ internal sealed class LinuxPlatform : IPlatform, IMacroRunner, IDisposable
     /// <summary>In order like a key: a click overtaking queued text would move the focus the text is meant for.</summary>
     public void Button(byte id, bool down) => InOrder(() => Device.Button(id, down));
 
+    /// <summary>On the worker: the bus call waits on the player.</summary>
+    public bool Seek(int seconds)
+    {
+        worker.Post(() => mpris.SeekBy(seconds));
+        return true;
+    }
+
     public void Scroll(int dx, int dy) => Device.Scroll(dx, dy);
 
     public void Zoom(int delta) => Device.Zoom(delta);
@@ -113,6 +120,10 @@ internal sealed class LinuxPlatform : IPlatform, IMacroRunner, IDisposable
                 return Player("Next", VkNext);
             case ActionId.PreviousTrack:
                 return Player("Previous", VkPrevious);
+            case ActionId.NavBack:
+            case ActionId.NavForward:
+                InOrder(() => Device.SideClick(id == ActionId.NavBack));
+                return true;
             case ActionId.MicMuteToggle:
                 worker.Post(() => microphone.ToggleMute());
                 return true;

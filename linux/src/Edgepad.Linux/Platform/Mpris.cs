@@ -1,4 +1,5 @@
 using System.Globalization;
+using Edgepad.Dispatch;
 using Edgepad.Media;
 using Edgepad.Protocol;
 using Tmds.DBus.Protocol;
@@ -165,6 +166,17 @@ internal static class MprisMap
             ? Math.Max(0, Convert.ToInt64(raw, CultureInfo.InvariantCulture))
             : 0;
 
+    /// <summary>
+    /// The MPRIS <c>Seek</c> offset in microseconds that moves the player <paramref name="seconds"/> from where it is, kept
+    /// inside the track (so a skip past the end never jumps to the next one). Null when the track has no length to seek in.
+    /// </summary>
+    public static long? SeekOffset(PlayerSnapshot player, int seconds)
+    {
+        var length = Length(player.Metadata);
+        var position = Math.Clamp(player.PositionMicroseconds, 0, length > 0 ? length : long.MaxValue);
+        return MediaSeek.Target(position, length, seconds * 1_000_000L) is { } target ? target - position : null;
+    }
+
     /// <summary>The microsecond position for <paramref name="percent"/> of the track.</summary>
     public static long PositionFor(int percent, long length) => length * Math.Clamp(percent, 0, 100) / 100;
 
@@ -268,6 +280,32 @@ internal sealed class Mpris : IDisposable
                 signature: "ox");
             writer.WriteObjectPath(track);
             writer.WriteInt64(micros);
+            return writer.CreateMessage();
+        });
+    }
+
+    /// <summary>
+    /// Moves the followed player <paramref name="seconds"/> from where it is now, read afresh because the last poll's position is
+    /// old by up to a poll. False when there is no player or it reports no track length.
+    /// </summary>
+    public bool SeekBy(int seconds)
+    {
+        var name = (Followed() ?? Choose())?.BusName;
+        if (name is null || Snapshot(name) is not { } player || MprisMap.SeekOffset(player, seconds) is not { } offset)
+        {
+            return false;
+        }
+
+        return bus.Call(c =>
+        {
+            using var writer = c.GetMessageWriter();
+            writer.WriteMethodCallHeader(
+                destination: name,
+                path: PlayerPath,
+                @interface: PlayerInterface,
+                member: "Seek",
+                signature: "x");
+            writer.WriteInt64(offset);
             return writer.CreateMessage();
         });
     }
