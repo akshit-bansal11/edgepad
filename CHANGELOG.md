@@ -4,6 +4,12 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [5.2.9] - 2026-12-02
+
+### Changed
+
+- **Website dependencies.** React 19.3.1 (with @types/react 19.3.3), Tailwind CSS PostCSS 4.3.5, tailwind-merge 3.7.1, Biome 2.6.9 and @types/node 26.6.11, in one update. The site's script hashes in `vercel.json` are regenerated for the new build. No change to the apps.
+
 ## [5.2.8] - 2026-12-02
 
 ### Changed
