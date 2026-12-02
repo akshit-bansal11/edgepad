@@ -1,3 +1,4 @@
+using Edgepad.Media;
 using Edgepad.Platform;
 using Xunit;
 
@@ -115,33 +116,24 @@ public sealed class MprisTests
         Assert.Equal(expected, MprisMap.AppName(busName));
 
     [Fact]
-    public void APlayingPlayerBeatsAPausedOneWhateverTheOrder()
+    public void EachPlayerIsPlayingOnlyWhenItSaysSoAndInFrontOnlyWhenItsWindowIsActive()
     {
-        var paused = Player(Spotify, "Paused", 0, Track("A", [], 1));
-        var playing = Player(Vlc, "Playing", 0, Track("B", [], 1));
-        Assert.Equal(Vlc, MprisMap.Choose([paused, playing], null)?.BusName);
-        Assert.Equal(Vlc, MprisMap.Choose([playing, paused], null)?.BusName);
+        var spotify = Player(Spotify, "Playing", 0, Track("A", [], 1));
+        var vlc = Player(Vlc, "Paused", 0, Track("B", [], 1));
+        var firefox = Player(Firefox, "Stopped", 0, Track("C", [], 1));
+        Assert.Equal(
+            new[] { new MediaPlayer(Spotify, true, false), new MediaPlayer(Vlc, false, true), new MediaPlayer(Firefox, false, false) },
+            MprisMap.Players([spotify, vlc, firefox], "vlc"));
     }
 
     [Fact]
-    public void PausedBeatsStopped()
+    public void WithNoActiveWindowKnownNoPlayerIsInFront()
     {
-        var stopped = Player(Spotify, "Stopped", 0, Track("A", [], 1));
-        var paused = Player(Vlc, "Paused", 0, Track("B", [], 1));
-        Assert.Equal(Vlc, MprisMap.Choose([stopped, paused], null)?.BusName);
+        // Wayland: the front is unknown, so a paused player alone is not shown.
+        var players = MprisMap.Players([Player(Spotify, "Paused", 0, Track("A", [], 1))], "");
+        Assert.False(players[0].InFront);
+        Assert.Null(new MediaPick().Choose(players, 0));
     }
-
-    [Fact]
-    public void TwoPlayingPlayersKeepTheOneAlreadyFollowed()
-    {
-        var first = Player(Spotify, "Playing", 0, Track("A", [], 1));
-        var second = Player(Vlc, "Playing", 0, Track("B", [], 1));
-        Assert.Equal(Spotify, MprisMap.Choose([first, second], null)?.BusName);
-        Assert.Equal(Vlc, MprisMap.Choose([first, second], Vlc)?.BusName);
-    }
-
-    [Fact]
-    public void NoPlayersChoosesNothing() => Assert.Null(MprisMap.Choose([], null));
 
     [Fact]
     public void TheTrackIdIsOnlyUsableWhenThereIsATrack()

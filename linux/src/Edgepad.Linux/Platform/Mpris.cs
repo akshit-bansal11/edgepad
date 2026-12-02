@@ -1,6 +1,7 @@
 using System.Globalization;
 using Edgepad.Dispatch;
 using Edgepad.Media;
+using Edgepad.Native;
 using Edgepad.Protocol;
 using Tmds.DBus.Protocol;
 
@@ -42,26 +43,11 @@ internal static class MprisMap
     private const int MaxTextBytes = 200;
 
     /// <summary>
-    /// The player the phone's corner follows: one that is playing, else one that is paused, else the first. Among
-    /// equals the one followed last time stays, so two players playing at once do not take turns, and otherwise the
-    /// first on the bus (the longest-running) wins. Null with no players.
+    /// The players as <see cref="MediaPick"/> sees them, by bus name. <paramref name="front"/> is the active window's lower-cased
+    /// WM_CLASS class, or "" when it is not known (Wayland), which puts no player in front.
     /// </summary>
-    public static PlayerSnapshot? Choose(IReadOnlyList<PlayerSnapshot> players, string? previous)
-    {
-        PlayerSnapshot? best = null;
-        var bestRank = int.MaxValue;
-        foreach (var player in players)
-        {
-            var rank = Rank(player);
-            if (rank < bestRank || (rank == bestRank && player.BusName == previous))
-            {
-                best = player;
-                bestRank = rank;
-            }
-        }
-
-        return best;
-    }
+    public static List<MediaPlayer> Players(IReadOnlyList<PlayerSnapshot> players, string front) =>
+        [.. players.Select(p => new MediaPlayer(p.BusName, p.PlaybackStatus == "Playing", SameLinux(front, AppName(p.BusName))))];
 
     public static MediaState ToState(PlayerSnapshot player)
     {
@@ -180,13 +166,6 @@ internal static class MprisMap
     /// <summary>The microsecond position for <paramref name="percent"/> of the track.</summary>
     public static long PositionFor(int percent, long length) => length * Math.Clamp(percent, 0, 100) / 100;
 
-    private static int Rank(PlayerSnapshot player) => player.PlaybackStatus switch
-    {
-        "Playing" => 0,
-        "Paused" => 1,
-        _ => 2,
-    };
-
     private static string Text(IReadOnlyDictionary<string, object?> metadata, string key) =>
         metadata.TryGetValue(key, out var value) && value is string text ? text : "";
 }
@@ -194,7 +173,7 @@ internal static class MprisMap
 /// <summary>
 /// Media over MPRIS, the D-Bus interface every Linux player of consequence (Spotify, Firefox, Chromium, VLC, mpv
 /// with a plugin) exports on the session bus as <c>org.mpris.MediaPlayer2.NAME</c>. <see cref="Poll"/> reads every
-/// player and follows the best one (<see cref="MprisMap.Choose"/>); play/pause, next, previous and seeking go to that
+/// player and follows the one <see cref="MediaPick"/> chooses; play/pause, next, previous and seeking go to that
 /// player. All calls block on the bus, so they run on the poll and worker threads, never the session's reader.
 /// </summary>
 internal sealed class Mpris : IDisposable
@@ -208,6 +187,7 @@ internal sealed class Mpris : IDisposable
     private readonly Bus bus = Bus.OnSession();
     private readonly Lock gate = new();
     private readonly Dictionary<string, string> entries = [];
+    private readonly MediaPick pick = new();
     private PlayerSnapshot? followed;
 
     /// <summary>
@@ -381,12 +361,25 @@ internal sealed class Mpris : IDisposable
             }
         }
 
+        // The window in front only matters when it can decide: with nothing playing, or several.
+        var playing = players.Count(p => p.PlaybackStatus == "Playing");
+        var front = players.Count == 0 || playing == 1 ? "" : FrontToken();
         lock (gate)
         {
-            followed = MprisMap.Choose(players, followed?.BusName);
+            var id = pick.Choose(MprisMap.Players(players, front), Environment.TickCount64);
+            followed = players.Find(p => p.BusName == id);
             return followed;
         }
     }
+
+    /// <summary>
+    /// The active window's lower-cased WM_CLASS class on X11; "" on Wayland, where another app's focus cannot be seen, so no
+    /// player counts as in front there.
+    /// </summary>
+    // ponytail: the active window only, not the top window on each display, which would take _NET_CLIENT_LIST_STACKING,
+    // window geometry and the XRandR monitors.
+    private static string FrontToken() =>
+        LinuxForeground.Offered ? LinuxForeground.ParseWmClass(X11Windows.ActiveClass()).Token : "";
 
     private List<string> ListPlayers()
     {

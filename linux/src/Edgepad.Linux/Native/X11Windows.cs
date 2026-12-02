@@ -111,6 +111,25 @@ internal static partial class X11Windows
             : "";
     }
 
+    /// <summary>The active window's WM_CLASS, as <see cref="ActiveClass(nint)"/>, on a connection opened for this call; empty with no display.</summary>
+    public static string ActiveClass()
+    {
+        var display = Open();
+        if (display == 0)
+        {
+            return "";
+        }
+
+        try
+        {
+            return ActiveClass(display);
+        }
+        finally
+        {
+            _ = XCloseDisplay(display);
+        }
+    }
+
     /// <summary>Activates the window, which also brings a minimized one back. False when nothing could be sent.</summary>
     public static bool Raise(nuint window) => Send("_NET_ACTIVE_WINDOW", [window], RaiseMessage);
 
