@@ -8,7 +8,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Changed
 
-- **Website dependencies.** React and React DOM 19.3.1 (with @types/react 19.3.3), Tailwind CSS PostCSS 4.3.5, tailwind-merge 3.7.1, Biome 2.6.9 and @types/node 26.6.11, in one update. minimatch moves to 11.0.10, which closes two security alerts in the lint tooling (a slow-pattern regression and an `escape()` flaw); neither is shipped to users. The site's script hashes in `vercel.json` are regenerated for the new build. No change to the apps.
+- **Website dependencies.** React and React DOM 19.3.1 (with @types/react 19.3.3), Tailwind CSS and its PostCSS plugin 4.3.5, tailwind-merge 3.7.1, Biome 2.6.9 and @types/node 26.6.11, in one update. minimatch moves to 11.0.10, which closes two security alerts in the lint tooling (a slow-pattern regression and an `escape()` flaw); neither is shipped to users. The site's script hashes in `vercel.json` are regenerated for the new build. No change to the apps.
 
 ## [5.2.8] - 2026-12-02
 
