@@ -80,9 +80,7 @@ function main() {
   }
   header.value = next;
   writeFileSync(CONFIG, `${JSON.stringify(config, null, 2)}\n`);
-  process.stdout.write(
-    `vercel.json: script-src now holds ${sources.length} hashes\n`,
-  );
+  process.stdout.write(`vercel.json: script-src now holds ${sources.length} hashes\n`);
 }
 
 if (process.argv[1]?.endsWith("csp-hashes.mjs")) main();
