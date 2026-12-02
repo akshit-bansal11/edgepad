@@ -651,11 +651,38 @@ jobs:
       - name: Scan tracked files
         run: node scripts/scan-secrets.mjs
 
+  # Did this pull request touch what the site is built from? The site gate (site.yml) runs only when it did; a push
+  # to main or a hand-run has no base and always runs it. Same paths as site.yml's own push trigger.
+  site-changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -z "$BASE" ] || git diff --name-only "$BASE" HEAD | grep -qE '^(site/|protocol/|vercel\.json$|\.github/workflows/site\.yml$)'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  site:
+    needs: site-changes
+    if: needs.site-changes.outputs.changed == 'true'
+    uses: ./.github/workflows/site.yml
+
   # The one check branch protection waits for, so adding or renaming a job above never needs a settings change.
   # It fails if any job failed or was cancelled; a job skipped on purpose passes.
   ci-ok:
     if: always()
-    needs: [android, core, linux, linux-arm64, windows, lockfiles, android-gallery, macos, plugin, design-doc, icons, secrets, video-sound, video-render, video]
+    needs: [android, core, linux, linux-arm64, windows, lockfiles, android-gallery, macos, plugin, design-doc, icons, secrets, video-sound, video-render, video, site-changes, site]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed
