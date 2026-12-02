@@ -25,7 +25,9 @@ internal sealed class TcpLinkListener(
     TimeSpan? deadline = null,
     Func<IPAddress, bool>? isLocal = null) : IDisposable
 {
-    public const int MaxUnauthenticated = 4;
+    // ponytail: per-address cap plus a global one; a host with many addresses (IPv6 privacy addresses) can still fill
+    // the global cap, but needs 16 of them at once. Evicting the oldest silent socket is the upgrade if that is seen.
+    public const int MaxUnauthenticated = 32;
 
     public const int MaxUnauthenticatedPerHost = 2;
 

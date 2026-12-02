@@ -35,7 +35,7 @@ enum NetworkHint: Equatable {
 final class NetworkServer {
     static let serviceType = "_edgepad._tcp"
     /// Connections still proving themselves, at most, as on Windows and Linux: past this a new one is closed at once.
-    private static let maxUnproved = 4
+    private static let maxUnproved = 32
     /// Of those, at most this many from one address, so one machine cannot take every slot.
     private static let maxUnprovedPerHost = 2
 
