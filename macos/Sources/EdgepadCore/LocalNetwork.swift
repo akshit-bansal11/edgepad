@@ -1,0 +1,85 @@
+import Darwin
+import Foundation
+
+/// Whether a connection comes from one of this Mac's own networks: the subnet of any local interface, a link-local
+/// address, or the loopback. The same rule as the Windows firewall's `localsubnet` and the Linux listener, so a Mac
+/// with a routable address does not expose the pairing port beyond its own networks.
+public enum LocalNetwork {
+    /// One of this Mac's addresses and its netmask, as raw bytes of the same length (4 or 16).
+    public struct Subnet: Equatable {
+        public let address: [UInt8]
+        public let mask: [UInt8]
+
+        public init(address: [UInt8], mask: [UInt8]) {
+            self.address = address
+            self.mask = mask
+        }
+    }
+
+    /// True for `remote` (an IPv4 or IPv6 address as text, without a `%scope`) on one of `own`'s subnets, link-local,
+    /// or the loopback. `own` nil means the interface list could not be read: the connection is let through, as
+    /// before this check existed, since refusing every phone would be worse than the pairing spam it guards against.
+    public static func isLocal(_ remote: String, among own: [Subnet]?) -> Bool {
+        guard let own else { return true }
+        guard let ip = bytes(remote) else { return false }
+        if ip.count == 4 {
+            if ip[0] == 127 || (ip[0] == 169 && ip[1] == 254) { return true }
+        } else if ip == loopback6 || (ip[0] == 0xFE && ip[1] & 0xC0 == 0x80) {
+            return true
+        }
+        return own.contains { subnet in
+            subnet.address.count == ip.count && subnet.mask.contains { $0 != 0 }
+                && (0..<ip.count).allSatisfy { subnet.address[$0] & subnet.mask[$0] == ip[$0] & subnet.mask[$0] }
+        }
+    }
+
+    /// This Mac's addresses and netmasks now, or nil when they cannot be read. Read per connection, so a network
+    /// joined a moment ago counts at once.
+    public static func current() -> [Subnet]? {
+        var head: UnsafeMutablePointer<ifaddrs>?
+        guard getifaddrs(&head) == 0, let first = head else { return nil }
+        defer { freeifaddrs(head) }
+        var subnets: [Subnet] = []
+        for entry in sequence(first: first, next: { $0.pointee.ifa_next }) {
+            guard let address = entry.pointee.ifa_addr, let mask = entry.pointee.ifa_netmask else { continue }
+            switch Int32(address.pointee.sa_family) {
+            case AF_INET:
+                // sin_addr sits 4 bytes into a sockaddr_in, sin6_addr 8 bytes into a sockaddr_in6.
+                subnets.append(Subnet(address: field(address, at: 4, count: 4), mask: field(mask, at: 4, count: 4)))
+            case AF_INET6:
+                subnets.append(
+                    Subnet(address: field(address, at: 8, count: 16), mask: field(mask, at: 8, count: 16)))
+            default:
+                continue
+            }
+        }
+        return subnets
+    }
+
+    private static let loopback6: [UInt8] = Array(repeating: 0, count: 15) + [1]
+
+    /// The address bytes of `text`, an IPv4-mapped IPv6 address as its IPv4 four; nil when it is neither.
+    static func bytes(_ text: String) -> [UInt8]? {
+        var v4 = in_addr()
+        if inet_pton(AF_INET, text, &v4) == 1 {
+            return withUnsafeBytes(of: &v4) { Array($0) }
+        }
+        var v6 = in6_addr()
+        guard inet_pton(AF_INET6, text, &v6) == 1 else { return nil }
+        let all = withUnsafeBytes(of: &v6) { Array($0) }
+        if all[0..<10].allSatisfy({ $0 == 0 }) && all[10] == 0xFF && all[11] == 0xFF {
+            return Array(all[12..<16])
+        }
+        return all
+    }
+
+    /// `count` bytes from `offset` into a sockaddr. A netmask's sockaddr may be cut short after its last non-zero byte
+    /// (its `sa_len` says how long it is), so bytes past that read as zero rather than past its end.
+    private static func field(_ socketAddress: UnsafeMutablePointer<sockaddr>, at offset: Int, count: Int) -> [UInt8] {
+        let length = Int(socketAddress.pointee.sa_len)
+        let raw = UnsafeRawPointer(socketAddress)
+        return (0..<count).map { index in
+            offset + index < length ? raw.load(fromByteOffset: offset + index, as: UInt8.self) : 0
+        }
+    }
+}

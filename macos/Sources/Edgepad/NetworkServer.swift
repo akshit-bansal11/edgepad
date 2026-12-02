@@ -69,6 +69,8 @@ final class NetworkServer {
     private var awaiting: [ObjectIdentifier: (link: NetworkTransport, host: String)] = [:]
     /// A flood of refused connections logs one line per address per minute, not one per connection.
     private var refusals = RefusalThrottle()
+    /// The interface list could not be read once already; said in the log once, not per connection.
+    private var interfacesUnreadableLogged = false
     /// Links handed on, so stopping closes them too: the owner turning Wi-Fi and USB off means those phones as well.
     private var live: [NetworkTransport] = []
 
@@ -223,6 +225,19 @@ final class NetworkServer {
             return
         }
         let address = Self.address(connection.endpoint)
+        // Only this Mac's own networks, as the Windows firewall rule allows: a routable address on an unfiltered
+        // network must not let any internet host raise pairing prompts or trip the pairing lock.
+        let own = LocalNetwork.current()
+        if own == nil && !interfacesUnreadableLogged {
+            interfacesUnreadableLogged = true
+            Log.write(
+                "The network interfaces could not be read, so connections are not checked for coming from this "
+                    + "Mac's networks")
+        }
+        guard LocalNetwork.isLocal(address, among: own) else {
+            refuse(connection, from: address, because: "it is not on this Mac's networks")
+            return
+        }
         guard unproved.count + awaiting.count < Self.maxUnproved else {
             refuse(connection, from: address, because: "\(Self.maxUnproved) others are still proving themselves")
             return

@@ -8,7 +8,8 @@ namespace Edgepad.Net;
 /// connections may be in the unauthenticated phase at once (anyone on the network can open sockets), no more
 /// than <see cref="MaxUnauthenticatedPerHost"/> of them from one address, so one host cannot take every place and keep
 /// paired phones from resuming. Each has a read and write deadline until its owner calls the <c>done</c> it was given, which is when the link layer has
-/// finished with it. A connection over the cap is closed at once. Nothing here lets an exception end a thread.
+/// finished with it. A connection over the cap, or from beyond this laptop's own networks (<see cref="LocalNetwork"/>), is
+/// closed at once. Nothing here lets an exception end a thread.
 /// </summary>
 /// <param name="requestedPort">The port to listen on; 0 for any free one.</param>
 /// <param name="accepted">
@@ -17,7 +18,12 @@ namespace Edgepad.Net;
 /// connection does; when it returns, <c>done</c> is called for it.
 /// </param>
 /// <param name="deadline">How long a read or write may take before <c>done</c>; ten seconds by default.</param>
-internal sealed class TcpLinkListener(int requestedPort, Action<Socket, Action> accepted, TimeSpan? deadline = null) : IDisposable
+/// <param name="isLocal">Whether an address is on this laptop's own networks; <see cref="LocalNetwork.IsLocal(IPAddress)"/> by default.</param>
+internal sealed class TcpLinkListener(
+    int requestedPort,
+    Action<Socket, Action> accepted,
+    TimeSpan? deadline = null,
+    Func<IPAddress, bool>? isLocal = null) : IDisposable
 {
     public const int MaxUnauthenticated = 4;
 
@@ -40,6 +46,7 @@ internal sealed class TcpLinkListener(int requestedPort, Action<Socket, Action> 
     public const int SessionSendTimeoutMs = 30_000;
 
     private readonly Lock gate = new();
+    private readonly Func<IPAddress, bool> local = isLocal ?? LocalNetwork.IsLocal;
     private readonly int deadlineMs = (int)(deadline ?? TimeSpan.FromSeconds(10)).TotalMilliseconds;
 
     // Unauthenticated connections from each address. Both counts are under the gate.
@@ -182,6 +189,15 @@ internal sealed class TcpLinkListener(int requestedPort, Action<Socket, Action> 
     private void Admit(Socket client)
     {
         var host = HostOf(client);
+
+        // Only this laptop's own networks, as the Windows firewall rule allows: a routable address on an unfiltered
+        // network must not let any internet host raise pairing prompts or trip the pairing lock.
+        if (!local(host))
+        {
+            client.Dispose();
+            return;
+        }
+
         bool admitted;
         lock (gate)
         {

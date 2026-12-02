@@ -182,6 +182,17 @@ public sealed class TcpLinkListenerTests : IDisposable
     }
 
     [Fact]
+    public async Task AConnectionFromBeyondTheLaptopsNetworksIsClosedAtOnce()
+    {
+        using var listener = new TcpLinkListener(0, (socket, done) => accepted.Enqueue((socket, done)), isLocal: _ => false);
+        Assert.True(listener.Start());
+        using var client = await ConnectAsync(listener);
+
+        Assert.Equal(0, await ReadUntilClosedAsync(client));
+        Assert.Empty(accepted);
+    }
+
+    [Fact]
     public async Task ASilentConnectionTimesOutOnItsRead()
     {
         using var listener = Listen(TimeSpan.FromMilliseconds(200));
