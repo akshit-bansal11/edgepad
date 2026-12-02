@@ -34,15 +34,14 @@
   <string name="open_bluetooth_settings">Bluetooth ayarları</string>
   <string name="bluetooth_tap_off">Bluetooth kapalı. Bu bilgisayara bağlanmak için açın.</string>
   <string name="refresh">Listeyi yenile</string>
-  <string name="bluetooth_off">Bilgisayar bulunamadı. Bluetooth’u açıp bilgisayarınızı eşleştirin. Wi-Fi veya USB için bilgisayarda Edgepad’i açın ve menüsünden Wi-Fi ve USB bağlantılarını etkinleştirin; USB için ayrıca buradan USB ile internet paylaşımını açın.</string>
-  <string name="usb_cable_tether_off">Kablo bağlı. Burada USB ile internet paylaşımını, bilgisayarda da Edgepad menüsündeki Wi-Fi ve USB bağlantılarını açın.</string>
+  <string name="bluetooth_off">Bluetooth kapalı. Aç, sonra bilgisayarını eşle.</string>
+  <string name="usb_cable_tether_off">Kablo bağlı. USB ile internet paylaşımını aç.</string>
   <string name="status_no_wifi">Wi-Fi’ye bağlı değil.</string>
   <string name="status_searched_wifi">Wi-Fi ağınız tarandı; hiçbir bilgisayar yanıt vermedi.</string>
   <string name="status_searched_usb">USB ile internet paylaşımı tarandı; hiçbir bilgisayar yanıt vermedi.</string>
   <string name="permission_needed">Edgepad’in bilgisayarınıza ulaşabilmesi için Yakındaki cihazlar iznine ihtiyacı var.</string>
-  <string name="permission_reason">Bilgisayarınızı bulmak için Edgepad, Yakındaki cihazlar iznini ister.</string>
   <string name="local_network_reason">Wi-Fi ağınızdaki ve USB üzerindeki bilgisayarları bulmak için Edgepad, Yakındaki cihazlar iznini ister ve ağınızdaki adresleri tarar. Adresle ekleme bu taramayı gerektirmez.</string>
-  <string name="no_paired">Bilgisayar bulunamadı. Bilgisayarınızda Edgepad’i açıp Bluetooth ayarlarından eşleştirin. Wi-Fi veya USB için bilgisayarda Edgepad menüsünden Wi-Fi ve USB bağlantılarını açın; USB için ayrıca buradan USB ile internet paylaşımını açın.</string>
+  <string name="no_paired">Henüz bilgisayar yok. Önce bilgisayarında Edgepad’i aç.</string>
   <string name="no_laptop_paired">Bu telefonla eşleşmiş hiçbir cihaz kendini bilgisayar olarak tanıtmıyor. Bilgisayarınız eşleşmişse tüm cihazları gösterin.</string>
   <string name="show_all_paired">Tümünü göster</string>
   <string name="show_laptops_only">Yalnızca bilgisayarları göster</string>
@@ -108,7 +107,7 @@
   <string name="lost_stopped">Yeniden deneme durduruldu. Bilgisayar uyanık ve Edgepad çalışıyor mu?</string>
   <string name="lost_off">Otomatik yeniden bağlanma kapalı</string>
   <string name="lost_last_seen">Son görülme: %1$s · %2$s</string>
-  <string name="retry_now">Şimdi dene</string>
+  <string name="retry_now">Tekrar dene</string>
   <string name="lost_stop">Denemeyi bırak</string>
   <string name="lost_devices">Cihazlar ekranına git</string>
 
@@ -287,7 +286,7 @@
   <string name="settings_display">Görüntü</string>
   <string name="settings_controls">Kontrol rengi</string>
   <string name="settings_surface_title">Kumanda alanı ayarları</string>
-  <string name="settings_system">Sistem ayarları</string>
+  <string name="settings_system">Ayarlar</string>
   <string name="keyboard_settings_title">Klavye ayarları</string>
   <string name="gamepad_settings_title">Oyun kumandası ayarları</string>
   <string name="updates_title">Güncellemeler</string>
@@ -324,10 +323,9 @@
   <string name="chosen">Seçili</string>
   <string name="color_hex">Hex renk kodu</string>
   <string name="dial_feel_title">Kadran hissi</string>
-  <string name="feel_summary">×%1$.1f · %2$d dp</string>
   <string name="dial_feel_each">Her kadran</string>
   <string name="dial_feel_shared">Ortak</string>
-  <string name="appearance_title">Görünüm</string>
+  <string name="appearance_title">Arka plan ve renkler</string>
   <string name="appearance_preview">Önizleme</string>
   <string name="background_preview_description">Kumanda alanı arka planının önizlemesi</string>
   <string name="guide_title">Kılavuz</string>

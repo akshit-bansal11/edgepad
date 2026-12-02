@@ -7,13 +7,13 @@ import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.Profiles
 import me.akshitbansal.edgepad.surface.Shapes
 import me.akshitbansal.edgepad.surface.SurfaceWidget
-import kotlin.math.roundToInt
 
 /**
  * The surface's own settings, behind its gear and, as its row under Screens, from the app's Settings page. Three
- * groups: Dials (corners, app profiles, dial feel, floating and hiding), Trackpad (the trackpad and its shapes) and
- * Surface (widgets, media layout, look, blackout). The last row leads on to the app's settings, unless this page was
- * opened from there. The keyboard, the gamepad and the macros each keep theirs behind their own gear.
+ * groups: Dials (corners, app profiles, dial feel, floating, hide dials), Trackpad (the trackpad and its shapes) and
+ * Display (widgets, media layout, background and colours, hide media, blackout). The last row leads on to the app's
+ * settings, unless this page was opened from there. The other screens keep theirs behind their own gear and a row of
+ * Settings.
  */
 object SurfaceSettingsScreen {
     /** Where the rows lead. */
@@ -70,12 +70,10 @@ object SurfaceSettingsScreen {
                 hairline()
                 add(ui.link(ui.string(R.string.settings_profiles), profilesSummary(ui, settings), rows.profiles))
                 hairline()
-                val feel = ui.string(R.string.feel_summary, settings.sensitivity, settings.dialLength.roundToInt())
+                val feel = ui.string(R.string.multiplier_value, settings.sensitivity)
                 add(ui.link(ui.string(R.string.dial_feel_title), feel, rows.dialFeel))
                 hairline()
                 add(ui.toggle(ui.string(R.string.controls_hide_dials), routes.dialsHidden) { routes.onHideDials(it) })
-                hairline()
-                add(ui.toggle(ui.string(R.string.controls_hide_media), routes.mediaHidden) { routes.onHideMedia(it) })
                 hairline()
                 // Last in the card, so the note under it reads as this row's.
                 add(DialFeelScreen.floatingToggle(ui, settings, routes.laptopConnected, routes.onFloatingChanged))
@@ -105,6 +103,8 @@ object SurfaceSettingsScreen {
                         rows.appearance,
                     ),
                 )
+                hairline()
+                add(ui.toggle(ui.string(R.string.controls_hide_media), routes.mediaHidden) { routes.onHideMedia(it) })
                 hairline()
                 // Issue #56. The surface reads the setting again when it takes the focus back.
                 add(

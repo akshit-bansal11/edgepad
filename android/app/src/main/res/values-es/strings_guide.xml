@@ -10,7 +10,7 @@
   <string name="guide_find_laptop">Buscar mi laptop</string>
   <string name="guide_step_description">Página %1$d de %2$d</string>
 
-  <string name="guide_features_kicker">1 · Por qué Edgepad</string>
+  <string name="guide_features_kicker">2 · Por qué Edgepad</string>
   <string name="guide_features_title">Tu laptop, desde el otro lado de la sala.</string>
   <string-array name="guide_features_keys">
     <item>Tiempo real</item>
@@ -27,7 +27,7 @@
     <item>Respuesta háptica, modo claro y oscuro, vertical u horizontal (el teclado y el gamepad siempre van en horizontal) y tus propios diseños de multimedia y gamepad.</item>
   </string-array>
 
-  <string name="guide_anatomy_kicker">2 · Las partes</string>
+  <string name="guide_anatomy_kicker">3 · Las partes</string>
   <string name="guide_anatomy_title">Ocho partes, una pantalla.</string>
   <string-array name="guide_anatomy_keys">
     <item>Panel táctil</item>
@@ -50,7 +50,7 @@
     <item>Una cuadrícula de botones que abren un programa, un archivo o una dirección web en la laptop, detrás de Controles. Mantén pulsado uno para arrastrarlo al lugar que quieras o para cerrarlo si está abierto; si hay más de diez, siguen en páginas a las que llegas deslizando.</item>
   </string-array>
 
-  <string name="guide_surface_kicker">3 · La superficie</string>
+  <string name="guide_surface_kicker">4 · La superficie</string>
   <string name="guide_surface_title">Los dedos hablan por ti.</string>
   <string-array name="guide_surface_keys">
     <item>Un dedo</item>
@@ -67,7 +67,7 @@
     <item>Configuración de la superficie › Esquinas elige cada regla y puede dividir cada esquina en dos, una por borde. Tacto de las reglas ajusta la sensibilidad, el tamaño y la respuesta háptica. Panel táctil reasigna el resto.</item>
   </string-array>
 
-  <string name="guide_keyboard_kicker">4 · Teclado</string>
+  <string name="guide_keyboard_kicker">5 · Teclado</string>
   <string name="guide_keyboard_title">Escribe desde el sofá.</string>
   <string-array name="guide_keyboard_keys">
     <item>Abrir</item>
@@ -82,7 +82,7 @@
     <item>La flecha de retroceso, arriba, o el gesto de retroceso del sistema.</item>
   </string-array>
 
-  <string name="guide_gamepad_kicker">5 · Gamepad</string>
+  <string name="guide_gamepad_kicker">6 · Gamepad</string>
   <string name="guide_gamepad_title">Un gamepad en tu bolsillo.</string>
   <string-array name="guide_gamepad_keys">
     <item>Abrir</item>
@@ -97,7 +97,7 @@
     <item>Configuración del gamepad › Editar diseño. Arrastra los controles adonde lleguen tus pulgares; mantén pulsado uno para cambiar su tamaño.</item>
   </string-array>
 
-  <string name="guide_connect_kicker">6 · Conectar</string>
+  <string name="guide_connect_kicker">1 · Conectar</string>
   <string name="guide_connect_title">Conecta tu laptop.</string>
   <string-array name="guide_connect_keys">
     <item>En la laptop</item>

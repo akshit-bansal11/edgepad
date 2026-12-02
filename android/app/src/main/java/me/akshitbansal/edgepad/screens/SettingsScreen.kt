@@ -12,14 +12,13 @@ import android.view.View
 import android.widget.TextView
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
-import me.akshitbansal.edgepad.Space
 
 /**
- * The app's settings, one page in four groups: Connection (the laptops and how Edgepad stays connected to them),
- * Appearance (with the Accessibility row), Help and about, and Advanced. Each screen's own settings are opened from
- * that screen. A setting here and the same setting on
- * a feature's own screen or sheet edit the same stored value. Opened from the Devices list's gear and from the last row
- * of the surface's settings. Every change is saved as it is made. Sideways, the groups sit in two columns.
+ * The app's settings, one page in five groups: Connection (the laptops, how Edgepad stays connected to them, the
+ * clipboard and notifications), Screens (a row to each screen's own settings, so every one can be found without the
+ * laptop's controls), Appearance (with the Feedback & input row), Help and about, and Advanced. A setting here and the
+ * same setting on a feature's own screen or sheet edit the same stored value. Opened from the Devices list's gear and
+ * from the surface's settings. Every change is saved as it is made. Sideways, the groups sit in two columns.
  */
 object SettingsScreen {
     /** Where the rows lead. */
@@ -38,8 +37,17 @@ object SettingsScreen {
         val notify: (Boolean) -> Unit = {},
         /** The Developer mode switch moved: DEVELOPER is sent to the laptop, whose FEATURES then confirm it. */
         val developer: (Boolean) -> Unit = {},
-        /** The Accessibility page, opened from its row. */
+        /** The Feedback & input page, opened from its row. */
         val accessibility: () -> Unit = {},
+        /** The rows of the Screens card, in the order they are listed. */
+        val screens: List<ScreenRow> = emptyList(),
+    )
+
+    /** One row of the Screens card. [needsLaptop] rows are dimmed, and do not open, while no laptop is connected. */
+    class ScreenRow(
+        val label: Int,
+        val needsLaptop: Boolean,
+        val open: () -> Unit,
     )
 
     /**
@@ -68,6 +76,7 @@ object SettingsScreen {
         laptops: String? = null,
         developer: Boolean = false,
         developerEditable: Boolean = false,
+        laptopConnected: Boolean = developerEditable,
     ): View =
         // The nav bar draws no title: the large title under it is the screen's name, and says so to a screen reader.
         ui.page(ui.bar("", routes.back, backLabel = backLabel)) {
@@ -76,7 +85,7 @@ object SettingsScreen {
                 {
                     section(ui.string(R.string.settings_connection))
                     card {
-                        add(ui.link(ui.string(R.string.paired_laptops), laptops, routes.devices))
+                        add(ui.link(ui.string(R.string.pairing_title), laptops, routes.devices))
                         hairline()
                         add(
                             ui.toggle(ui.string(R.string.reconnect_automatically), settings.reconnect) {
@@ -97,9 +106,7 @@ object SettingsScreen {
                                 routes.clipboard()
                             },
                         )
-                    }
-                    footnote(ui.string(R.string.clipboard_share_caption))
-                    card(Space.L) {
+                        hairline()
                         add(
                             ui.toggle(ui.string(R.string.notify_setting), settings.notifyForward) {
                                 settings.notifyForward = it
@@ -107,7 +114,10 @@ object SettingsScreen {
                             },
                         )
                     }
+                    footnote(ui.string(R.string.clipboard_share_caption))
                     footnote(ui.string(R.string.notify_setting_hint))
+
+                    if (routes.screens.isNotEmpty()) screensCard(routes.screens, laptopConnected)
                 },
                 {
                     section(ui.string(R.string.settings_appearance))
@@ -189,6 +199,26 @@ object SettingsScreen {
                 },
             )
         }
+
+    /**
+     * The Screens card: a row to each screen's own settings. A row that needs a laptop is dimmed and does not open
+     * without one, and a single line under the card says why.
+     */
+    private fun Column.screensCard(
+        rows: List<ScreenRow>,
+        laptopConnected: Boolean,
+    ) {
+        section(ui.string(R.string.settings_screens))
+        card {
+            rows.forEachIndexed { i, row ->
+                if (i > 0) hairline()
+                val link = ui.link(ui.string(row.label), null, row.open)
+                if (row.needsLaptop) ui.enable(link, laptopConnected)
+                add(link)
+            }
+        }
+        if (!laptopConnected) footnote(ui.string(R.string.settings_screens_offline))
+    }
 
     /**
      * The app's language: one row, in the Appearance card, naming the current one in its own words, opening a list of

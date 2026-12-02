@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="settings_dials">Suwaki</string>
-  <string name="settings_capture">Przechwytywanie i adnotacje</string>
+  <string name="settings_capture">Ustawienia przechwytywania</string>
   <string name="settings_language">Język</string>
   <string name="language_system">Domyślny systemu</string>
   <string name="language_follows_phone">Edgepad używa języka telefonu. Zmienisz go w ustawieniach telefonu.</string>

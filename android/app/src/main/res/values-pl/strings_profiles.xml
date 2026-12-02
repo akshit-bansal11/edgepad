@@ -4,7 +4,7 @@
   <string name="profiles_title">Profile aplikacji</string>
   <string name="profiles_toggle">Przełączaj pokrętła i gesty zależnie od aplikacji</string>
   <string name="profiles_caption">Laptop podaje temu telefonowi, która aplikacja jest na wierzchu, tylko gdy to jest włączone. Na laptopie nic się nie zapisuje.</string>
-  <string name="profiles_empty">Brak profili. Wyświetl aplikację na laptopie i dodaj ją tutaj.</string>
+  <string name="profiles_empty">Wyciągnij aplikację na wierzch na laptopie, a potem dodaj ją tutaj.</string>
   <string name="profiles_add_current">Dodaj aplikację na wierzchu</string>
   <string name="profiles_add_open">Dodaj aplikację</string>
   <string name="profiles_pick_loading">Szukanie otwartych aplikacji…</string>

@@ -14,6 +14,6 @@
   <string name="controls_floating">Плавающие диски</string>
   <string name="floating_caption">Показывает диски поверх других приложений. Нужно разрешение отображаться поверх других приложений.</string>
   <string name="floating_permission">Разрешить в настройках</string>
-  <string name="floating_needs_link">Сначала подключитесь к ноутбуку.</string>
+  <string name="floating_needs_link">Сначала подключитесь к ноутбуку</string>
   <string name="floating_needs_stay">Включите «Не отключаться», чтобы диски оставались поверх других приложений.</string>
 </resources>

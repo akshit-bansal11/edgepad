@@ -10,7 +10,7 @@
   <string name="guide_find_laptop">Trova il mio portatile</string>
   <string name="guide_step_description">Pagina %1$d di %2$d</string>
 
-  <string name="guide_features_kicker">1 · Perché Edgepad</string>
+  <string name="guide_features_kicker">2 · Perché Edgepad</string>
   <string name="guide_features_title">Il tuo portatile, anche da lontano.</string>
   <string-array name="guide_features_keys">
     <item>In tempo reale</item>
@@ -27,7 +27,7 @@
     <item>Feedback aptico a scatti, tema chiaro e scuro, verticale o orizzontale (tastiera e gamepad restano orizzontali), layout dei media e del gamepad a tuo piacere.</item>
   </string-array>
 
-  <string name="guide_anatomy_kicker">2 · Anatomia</string>
+  <string name="guide_anatomy_kicker">3 · Anatomia</string>
   <string name="guide_anatomy_title">Otto parti, una schermata.</string>
   <string-array name="guide_anatomy_keys">
     <item>Touchpad</item>
@@ -50,7 +50,7 @@
     <item>Una griglia di pulsanti che aprono un programma, un file o un indirizzo web sul portatile, dietro Controlli. Tieni premuto un pulsante per trascinarlo nel tuo ordine o per chiuderlo quando è aperto; oltre dieci proseguono in pagine da far scorrere.</item>
   </string-array>
 
-  <string name="guide_surface_kicker">3 · L’area di controllo</string>
+  <string name="guide_surface_kicker">4 · L’area di controllo</string>
   <string name="guide_surface_title">Parlano le dita.</string>
   <string-array name="guide_surface_keys">
     <item>Un dito</item>
@@ -67,7 +67,7 @@
     <item>Impostazioni dell’area di controllo › Angoli sceglie ogni righello e può dividere ogni angolo in due, uno per lato. Comportamento dei righelli regola sensibilità, dimensione e feedback aptico. Touchpad riassegna il resto.</item>
   </string-array>
 
-  <string name="guide_keyboard_kicker">4 · Tastiera</string>
+  <string name="guide_keyboard_kicker">5 · Tastiera</string>
   <string name="guide_keyboard_title">Scrivi dal divano.</string>
   <string-array name="guide_keyboard_keys">
     <item>Apri</item>
@@ -82,7 +82,7 @@
     <item>La freccia indietro in alto, oppure il gesto Indietro del sistema.</item>
   </string-array>
 
-  <string name="guide_gamepad_kicker">5 · Gamepad</string>
+  <string name="guide_gamepad_kicker">6 · Gamepad</string>
   <string name="guide_gamepad_title">Un controller in tasca.</string>
   <string-array name="guide_gamepad_keys">
     <item>Apri</item>
@@ -97,7 +97,7 @@
     <item>Impostazioni del gamepad › Modifica layout. Trascina i controlli dove arrivano i pollici; tieni premuto un controllo per ridimensionarlo.</item>
   </string-array>
 
-  <string name="guide_connect_kicker">6 · Connessione</string>
+  <string name="guide_connect_kicker">1 · Connessione</string>
   <string name="guide_connect_title">Connetti il tuo portatile.</string>
   <string-array name="guide_connect_keys">
     <item>Sul portatile</item>

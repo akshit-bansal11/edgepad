@@ -14,6 +14,6 @@
   <string name="controls_floating">Zwevende draaiknoppen</string>
   <string name="floating_caption">Toont de draaiknoppen boven andere apps. Vereist toestemming om over andere apps te tekenen.</string>
   <string name="floating_permission">Toestaan in Instellingen</string>
-  <string name="floating_needs_link">Verbind eerst met een laptop.</string>
+  <string name="floating_needs_link">Verbind eerst met een laptop</string>
   <string name="floating_needs_stay">Zet Verbonden blijven aan om de draaiknoppen boven andere apps te houden.</string>
 </resources>

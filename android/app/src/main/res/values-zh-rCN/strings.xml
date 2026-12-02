@@ -34,15 +34,14 @@
   <string name="open_bluetooth_settings">蓝牙设置</string>
   <string name="bluetooth_tap_off">蓝牙已关闭。请打开蓝牙以连接这台电脑。</string>
   <string name="refresh">刷新列表</string>
-  <string name="bluetooth_off">未找到电脑。请打开蓝牙并与电脑配对。若使用 Wi-Fi 或 USB，请先在电脑上打开 Edgepad，并在其菜单中开启“Wi-Fi 和 USB 连接”；使用 USB 时还需在手机上开启 USB 网络共享。</string>
-  <string name="usb_cable_tether_off">数据线已连接。请在手机上开启 USB 网络共享，并在电脑的 Edgepad 菜单中开启“Wi-Fi 和 USB 连接”。</string>
+  <string name="bluetooth_off">蓝牙已关闭。请打开蓝牙，然后配对笔记本电脑。</string>
+  <string name="usb_cable_tether_off">已连接数据线。请打开 USB 网络共享。</string>
   <string name="status_no_wifi">未连接 Wi-Fi。</string>
   <string name="status_searched_wifi">已扫描 Wi-Fi 网络，没有电脑回应。</string>
   <string name="status_searched_usb">已扫描 USB 网络共享，没有电脑回应。</string>
   <string name="permission_needed">Edgepad 需要“附近的设备”权限，才能连接电脑。</string>
-  <string name="permission_reason">为了找到你的电脑，Edgepad 需要“附近的设备”权限。</string>
   <string name="local_network_reason">为了在 Wi-Fi 和 USB 上找到电脑，Edgepad 需要“附近的设备”权限，并会扫描所在网段的地址。按地址添加则不需要搜索。</string>
-  <string name="no_paired">未找到电脑。请在电脑上打开 Edgepad，并在蓝牙设置中配对。若使用 Wi-Fi 或 USB，请先在电脑的 Edgepad 菜单中开启“Wi-Fi 和 USB 连接”；使用 USB 时还需在手机上开启 USB 网络共享。</string>
+  <string name="no_paired">还没有笔记本电脑。请先在笔记本电脑上打开 Edgepad。</string>
   <string name="no_laptop_paired">已配对的设备里，没有一台标明自己是电脑。如果电脑已经配对，请选择显示全部设备。</string>
   <string name="show_all_paired">显示全部</string>
   <string name="show_laptops_only">仅显示电脑</string>
@@ -108,7 +107,7 @@
   <string name="lost_stopped">已停止重试。电脑是否已唤醒？Edgepad 是否在运行？</string>
   <string name="lost_off">自动重新连接已关闭</string>
   <string name="lost_last_seen">上次在线：%1$s · %2$s</string>
-  <string name="retry_now">立即重试</string>
+  <string name="retry_now">重试</string>
   <string name="lost_stop">停止重试</string>
   <string name="lost_devices">前往设备</string>
 
@@ -285,7 +284,7 @@
   <string name="settings_display">显示</string>
   <string name="settings_controls">控件颜色</string>
   <string name="settings_surface_title">操控区设置</string>
-  <string name="settings_system">系统设置</string>
+  <string name="settings_system">设置</string>
   <string name="keyboard_settings_title">键盘设置</string>
   <string name="gamepad_settings_title">手柄设置</string>
   <string name="updates_title">更新</string>
@@ -322,10 +321,9 @@
   <string name="chosen">已选</string>
   <string name="color_hex">十六进制颜色</string>
   <string name="dial_feel_title">标尺手感</string>
-  <string name="feel_summary">×%1$.1f · %2$d dp</string>
   <string name="dial_feel_each">逐个设置</string>
   <string name="dial_feel_shared">统一</string>
-  <string name="appearance_title">外观</string>
+  <string name="appearance_title">背景和颜色</string>
   <string name="appearance_preview">预览</string>
   <string name="background_preview_description">操控区背景预览</string>
   <string name="guide_title">使用指南</string>

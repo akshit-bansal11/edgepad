@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_screens">Ekrany</string>
+  <string name="settings_screens_offline">Wyszarzone strony otworzą się po połączeniu z laptopem.</string>
+  <string name="reduce_motion">Ogranicz animacje</string>
+  <string name="controls_section_icons">Ikony</string>
+  <string name="controls_section_pages">Strony</string>
+  <string name="device_failed_unreachable">Niedostępny: laptop śpi, nie jest w tej sieci albo Edgepad nie działa</string>
+  <string name="how_to_connect">Jak się połączyć</string>
+  <string name="more_ways_address_hint">Wpisz adres laptopa</string>
+  <string name="more_ways_usb_hint">Otwiera ustawienia Androida</string>
+  <string name="more_ways_bluetooth_hint">Sparuj laptopa w ustawieniach Androida</string>
+  <string name="profile_no_changes">Bez zmian</string>
+  <string name="profiles_empty_title">Brak profili</string>
+  <string name="profiles_needs_master">Wymaga przełącznika powyżej</string>
+</resources>

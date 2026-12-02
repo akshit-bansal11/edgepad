@@ -4,7 +4,7 @@
   <string name="profiles_title">Perfiles de apps</string>
   <string name="profiles_toggle">Cambia diales y gestos según la app</string>
   <string name="profiles_caption">El portátil le dice a este teléfono qué app está al frente, solo mientras esto esté activado. No se guarda nada en el portátil.</string>
-  <string name="profiles_empty">Aún no hay perfiles. Trae una app al frente en el portátil y añádela aquí.</string>
+  <string name="profiles_empty">Pon una aplicación al frente en el portátil y añádela aquí.</string>
   <string name="profiles_add_current">Añadir la app al frente</string>
   <string name="profiles_add_open">Añadir una app</string>
   <string name="profiles_pick_loading">Buscando apps abiertas…</string>

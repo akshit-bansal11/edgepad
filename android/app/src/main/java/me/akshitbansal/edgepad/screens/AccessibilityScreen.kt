@@ -7,8 +7,9 @@ import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Sounds
 
 /**
- * The single-switch features, together: Sounds, Haptic feedback, Air mouse (with its tuning, which shows while it is
- * on) and Show gesture hints. Each switch edits the value its old page did, under the same stored key.
+ * The single-switch features, together, as the Feedback & input page: Sounds, Haptic feedback, Show gesture hints and
+ * Reduce motion, then Air mouse (with its tuning, which shows while it is on). Each switch edits the value its old
+ * page did, under the same stored key.
  */
 object AccessibilityScreen {
     fun build(
@@ -38,6 +39,13 @@ object AccessibilityScreen {
                     ui.toggle(ui.string(R.string.gesture_hints), settings.hints) {
                         settings.hints = it
                         if (it) settings.hintsSeen = 0
+                    },
+                )
+                hairline()
+                add(
+                    ui.toggle(ui.string(R.string.reduce_motion), settings.reduceMotion) {
+                        settings.reduceMotion = it
+                        Carry.reduceMotion = it
                     },
                 )
             }

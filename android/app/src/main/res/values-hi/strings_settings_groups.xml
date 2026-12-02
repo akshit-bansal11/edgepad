@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="settings_dials">डायल</string>
-  <string name="settings_capture">कैप्चर और एनोटेट</string>
+  <string name="settings_capture">कैप्चर सेटिंग्स</string>
   <string name="settings_language">भाषा</string>
   <string name="language_system">सिस्टम डिफ़ॉल्ट</string>
   <string name="language_follows_phone">Edgepad आपके फ़ोन की भाषा का उपयोग करता है। इसे फ़ोन की सेटिंग में बदलें।</string>

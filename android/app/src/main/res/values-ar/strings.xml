@@ -34,15 +34,14 @@
   <string name="open_bluetooth_settings">إعدادات بلوتوث</string>
   <string name="bluetooth_tap_off">البلوتوث متوقف. شغّله للاتصال بهذا اللابتوب.</string>
   <string name="refresh">تحديث القائمة</string>
-  <string name="bluetooth_off">لم يتم العثور على أي لابتوب. شغّل بلوتوث واقرن اللابتوب. للاتصال عبر Wi-Fi أو USB، افتح Edgepad على اللابتوب وفعّل اتصالات Wi-Fi وUSB من قائمته؛ وللاتصال عبر USB فعّل أيضًا التوصيل عبر USB هنا.</string>
-  <string name="usb_cable_tether_off">الكابل متصل. فعّل التوصيل عبر USB هنا، وفعّل اتصالات Wi-Fi وUSB من قائمة Edgepad على اللابتوب.</string>
+  <string name="bluetooth_off">البلوتوث متوقف. شغّله ثم اقرن اللابتوب.</string>
+  <string name="usb_cable_tether_off">الكبل متصل. شغّل التوصيل عبر USB.</string>
   <string name="status_no_wifi">غير متصل بشبكة Wi-Fi.</string>
   <string name="status_searched_wifi">تم البحث في شبكة Wi-Fi ولم يردّ أي لابتوب.</string>
   <string name="status_searched_usb">تم البحث في التوصيل عبر USB ولم يردّ أي لابتوب.</string>
   <string name="permission_needed">يحتاج Edgepad إلى إذن «الأجهزة المجاورة» للوصول إلى اللابتوب.</string>
-  <string name="permission_reason">للعثور على اللابتوب، يطلب Edgepad إذن «الأجهزة المجاورة».</string>
   <string name="local_network_reason">للعثور على أجهزة اللابتوب على شبكة Wi-Fi وعبر USB، يطلب Edgepad إذن «الأجهزة المجاورة» ويفحص العناوين على شبكتك. تتيح لك «إضافة بالعنوان» تجنّب هذا البحث.</string>
-  <string name="no_paired">لم يتم العثور على أي لابتوب. افتح Edgepad على اللابتوب واقرنه من إعدادات بلوتوث. للاتصال عبر Wi-Fi أو USB، فعّل اتصالات Wi-Fi وUSB من قائمة Edgepad على اللابتوب؛ وللاتصال عبر USB فعّل أيضًا التوصيل عبر USB هنا.</string>
+  <string name="no_paired">لا توجد لابتوبات بعد. افتح Edgepad على اللابتوب أولًا.</string>
   <string name="no_laptop_paired">لا يُعرّف أي جهاز مقترن بهذا الهاتف نفسه على أنه كمبيوتر. إذا كان اللابتوب مقترنًا، فاعرض كل الأجهزة.</string>
   <string name="show_all_paired">عرض الكل</string>
   <string name="show_laptops_only">عرض أجهزة الكمبيوتر فقط</string>
@@ -121,9 +120,9 @@
   <string name="lost_body">توقف %1$s عن الاستجابة. جميع عناصر التحكم متوقفة مؤقتًا، ولا يُحفظ في قائمة الانتظار أي شيء تضغط عليه.</string>
   <string name="lost_attempt">إعادة الاتصال · المحاولة %1$d من %2$d</string>
   <string name="lost_stopped">توقفت المحاولات. هل اللابتوب قيد التشغيل وEdgepad مفتوح عليه؟</string>
-  <string name="lost_off">إعادة الاتصال التلقائي متوقفة</string>
+  <string name="lost_off">إعادة الاتصال تلقائيًا متوقفة</string>
   <string name="lost_last_seen">آخر ظهور %1$s · %2$s</string>
-  <string name="retry_now">إعادة المحاولة الآن</string>
+  <string name="retry_now">إعادة المحاولة</string>
   <string name="lost_stop">إيقاف المحاولة</string>
   <string name="lost_devices">الانتقال إلى الأجهزة</string>
 
@@ -315,7 +314,7 @@
   <string name="settings_display">العرض</string>
   <string name="settings_controls">لون عناصر التحكم</string>
   <string name="settings_surface_title">إعدادات سطح التحكم</string>
-  <string name="settings_system">إعدادات النظام</string>
+  <string name="settings_system">الإعدادات</string>
   <string name="keyboard_settings_title">إعدادات لوحة المفاتيح</string>
   <string name="gamepad_settings_title">إعدادات ذراع الألعاب</string>
   <string name="updates_title">التحديثات</string>
@@ -352,10 +351,9 @@
   <string name="chosen">محدد</string>
   <string name="color_hex">لون Hex</string>
   <string name="dial_feel_title">إحساس المقياس</string>
-  <string name="feel_summary">×%1$.1f · %2$d dp</string>
   <string name="dial_feel_each">كل مقياس</string>
   <string name="dial_feel_shared">مشترك</string>
-  <string name="appearance_title">المظهر</string>
+  <string name="appearance_title">الخلفية والألوان</string>
   <string name="appearance_preview">معاينة</string>
   <string name="background_preview_description">معاينة خلفية سطح التحكم</string>
   <string name="guide_title">الدليل</string>

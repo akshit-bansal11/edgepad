@@ -10,7 +10,7 @@
   <string name="guide_find_laptop">Encontrar meu notebook</string>
   <string name="guide_step_description">Página %1$d de %2$d</string>
 
-  <string name="guide_features_kicker">1 · Por que o Edgepad</string>
+  <string name="guide_features_kicker">2 · Por que o Edgepad</string>
   <string name="guide_features_title">Seu notebook, do outro lado da sala.</string>
   <string-array name="guide_features_keys">
     <item>Tempo real</item>
@@ -27,7 +27,7 @@
     <item>Resposta tátil, tema claro e escuro, retrato ou paisagem (o teclado e o gamepad ficam em paisagem), layouts de mídia e de gamepad só seus.</item>
   </string-array>
 
-  <string name="guide_anatomy_kicker">2 · Anatomia</string>
+  <string name="guide_anatomy_kicker">3 · Anatomia</string>
   <string name="guide_anatomy_title">Oito partes, uma tela.</string>
   <string-array name="guide_anatomy_keys">
     <item>Touchpad</item>
@@ -50,7 +50,7 @@
     <item>Uma grade de botões que abrem um programa, arquivo ou endereço da web no notebook, atrás de Controles. Mantenha um pressionado para arrastá-lo para a sua ordem ou para fechá-lo quando estiver aberto; mais de dez continuam em páginas que você acessa deslizando.</item>
   </string-array>
 
-  <string name="guide_surface_kicker">3 · A superfície</string>
+  <string name="guide_surface_kicker">4 · A superfície</string>
   <string name="guide_surface_title">Os dedos falam por você.</string>
   <string-array name="guide_surface_keys">
     <item>Um dedo</item>
@@ -67,7 +67,7 @@
     <item>Configurações da superfície › Cantos escolhe cada régua e pode dividir cada canto em duas, uma em cada borda. Ajuste das réguas define sensibilidade, tamanho e resposta tátil. Touchpad reatribui o restante.</item>
   </string-array>
 
-  <string name="guide_keyboard_kicker">4 · Teclado</string>
+  <string name="guide_keyboard_kicker">5 · Teclado</string>
   <string name="guide_keyboard_title">Digite do sofá.</string>
   <string-array name="guide_keyboard_keys">
     <item>Abrir</item>
@@ -82,7 +82,7 @@
     <item>A seta de voltar no alto, ou o gesto de voltar do sistema.</item>
   </string-array>
 
-  <string name="guide_gamepad_kicker">5 · Gamepad</string>
+  <string name="guide_gamepad_kicker">6 · Gamepad</string>
   <string name="guide_gamepad_title">Um gamepad no seu bolso.</string>
   <string-array name="guide_gamepad_keys">
     <item>Abrir</item>
@@ -97,7 +97,7 @@
     <item>Configurações do gamepad › Editar layout. Arraste os controles para onde seus polegares alcançam; mantenha um pressionado para redimensioná-lo.</item>
   </string-array>
 
-  <string name="guide_connect_kicker">6 · Conectar</string>
+  <string name="guide_connect_kicker">1 · Conectar</string>
   <string name="guide_connect_title">Conecte seu notebook.</string>
   <string-array name="guide_connect_keys">
     <item>No notebook</item>

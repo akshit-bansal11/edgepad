@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_screens">स्क्रीन</string>
+  <string name="settings_screens_offline">लैपटॉप कनेक्ट होने पर धूसर पेज खुल जाते हैं।</string>
+  <string name="reduce_motion">एनिमेशन कम करें</string>
+  <string name="controls_section_icons">आइकन</string>
+  <string name="controls_section_pages">पेज</string>
+  <string name="device_failed_unreachable">पहुँच नहीं हो पाई: लैपटॉप स्लीप में है, इस नेटवर्क पर नहीं है, या Edgepad नहीं चल रहा</string>
+  <string name="how_to_connect">कैसे कनेक्ट करें</string>
+  <string name="more_ways_address_hint">लैपटॉप का पता लिखें</string>
+  <string name="more_ways_usb_hint">Android की सेटिंग्स खोलता है</string>
+  <string name="more_ways_bluetooth_hint">Android सेटिंग्स में लैपटॉप जोड़ें</string>
+  <string name="profile_no_changes">कोई बदलाव नहीं</string>
+  <string name="profiles_empty_title">अभी कोई प्रोफ़ाइल नहीं</string>
+  <string name="profiles_needs_master">ऊपर वाला स्विच ज़रूरी है</string>
+</resources>

@@ -10,7 +10,7 @@
   <string name="guide_find_laptop">Trouver mon ordinateur</string>
   <string name="guide_step_description">Page %1$d sur %2$d</string>
 
-  <string name="guide_features_kicker">1 · Pourquoi Edgepad</string>
+  <string name="guide_features_kicker">2 · Pourquoi Edgepad</string>
   <string name="guide_features_title">Votre ordinateur, depuis l’autre bout de la pièce.</string>
   <string-array name="guide_features_keys">
     <item>Temps réel</item>
@@ -27,7 +27,7 @@
     <item>Retour haptique, thème clair et sombre, portrait ou paysage (le clavier et la manette restent en paysage), vos propres dispositions pour le média et la manette.</item>
   </string-array>
 
-  <string name="guide_anatomy_kicker">2 · Anatomie</string>
+  <string name="guide_anatomy_kicker">3 · Anatomie</string>
   <string name="guide_anatomy_title">Huit éléments, un seul écran.</string>
   <string-array name="guide_anatomy_keys">
     <item>Pavé tactile</item>
@@ -50,7 +50,7 @@
     <item>Une grille de boutons qui ouvrent un programme, un fichier ou une adresse web sur l’ordinateur, derrière Commandes. Maintenez-en un pour le glisser à sa place ou le fermer quand il est ouvert ; au-delà de dix, les suivants sont sur des pages que l’on fait défiler.</item>
   </string-array>
 
-  <string name="guide_surface_kicker">3 · L’écran principal</string>
+  <string name="guide_surface_kicker">4 · L’écran principal</string>
   <string name="guide_surface_title">Les doigts font le travail.</string>
   <string-array name="guide_surface_keys">
     <item>Un doigt</item>
@@ -67,7 +67,7 @@
     <item>Paramètres de l’écran principal › Coins permet de choisir chaque règle et de séparer chaque coin en deux, une sur chaque bord. Comportement des règles règle la sensibilité, la taille et le retour haptique. Pavé tactile réaffecte le reste.</item>
   </string-array>
 
-  <string name="guide_keyboard_kicker">4 · Clavier</string>
+  <string name="guide_keyboard_kicker">5 · Clavier</string>
   <string name="guide_keyboard_title">Écrivez depuis le canapé.</string>
   <string-array name="guide_keyboard_keys">
     <item>Ouvrir</item>
@@ -82,7 +82,7 @@
     <item>La flèche de retour en haut, ou le geste Retour du système.</item>
   </string-array>
 
-  <string name="guide_gamepad_kicker">5 · Manette</string>
+  <string name="guide_gamepad_kicker">6 · Manette</string>
   <string name="guide_gamepad_title">Une manette dans la poche.</string>
   <string-array name="guide_gamepad_keys">
     <item>Ouvrir</item>
@@ -97,7 +97,7 @@
     <item>Paramètres de la manette › Modifier la disposition. Placez les commandes là où tombent vos pouces ; appuyez longuement sur l’une d’elles pour la redimensionner.</item>
   </string-array>
 
-  <string name="guide_connect_kicker">6 · Connexion</string>
+  <string name="guide_connect_kicker">1 · Connexion</string>
   <string name="guide_connect_title">Connectez votre ordinateur.</string>
   <string-array name="guide_connect_keys">
     <item>Sur l’ordinateur</item>

@@ -34,15 +34,14 @@
   <string name="open_bluetooth_settings">Configuración de Bluetooth</string>
   <string name="bluetooth_tap_off">El Bluetooth está desactivado. Actívalo para conectarte a esta laptop.</string>
   <string name="refresh">Actualizar la lista</string>
-  <string name="bluetooth_off">No se encontró ninguna laptop. Activa el Bluetooth y vincula tu laptop. Para usar Wi-Fi o USB, abre Edgepad en la laptop y activa «Conexiones Wi-Fi y USB» en su menú; con USB, activa también «Compartir conexión por USB» aquí.</string>
-  <string name="usb_cable_tether_off">Cable conectado. Activa «Compartir conexión por USB» aquí y «Conexiones Wi-Fi y USB» en el menú de Edgepad de la laptop.</string>
+  <string name="bluetooth_off">El Bluetooth está desactivado. Actívalo y vincula tu portátil.</string>
+  <string name="usb_cable_tether_off">Cable conectado. Activa la conexión USB compartida.</string>
   <string name="status_no_wifi">Sin conexión a una red Wi-Fi.</string>
   <string name="status_searched_wifi">Se buscó en tu red Wi-Fi y ninguna laptop respondió.</string>
   <string name="status_searched_usb">Se buscó por USB y ninguna laptop respondió.</string>
   <string name="permission_needed">Edgepad necesita el permiso de Dispositivos cercanos para llegar a tu laptop.</string>
-  <string name="permission_reason">Para encontrar tu laptop, Edgepad pide el permiso de Dispositivos cercanos.</string>
   <string name="local_network_reason">Para encontrar laptops en tu red Wi-Fi y por USB, Edgepad pide el permiso de Dispositivos cercanos y revisa las direcciones de tu red. «Añadir por dirección» evita esa búsqueda.</string>
-  <string name="no_paired">No se encontró ninguna laptop. Abre Edgepad en tu laptop y vincúlala en la configuración de Bluetooth. Para usar Wi-Fi o USB, activa «Conexiones Wi-Fi y USB» en el menú de Edgepad de la laptop; con USB, activa también «Compartir conexión por USB» aquí.</string>
+  <string name="no_paired">Aún no hay portátiles. Abre primero Edgepad en tu portátil.</string>
   <string name="no_laptop_paired">Ninguno de los dispositivos vinculados a este teléfono indica ser un equipo. Si tu laptop está vinculada, muestra todos.</string>
   <string name="show_all_paired">Mostrar todo</string>
   <string name="show_laptops_only">Mostrar solo equipos</string>
@@ -112,9 +111,9 @@
   <string name="lost_body">%1$s dejó de responder. Todos los controles están en pausa y lo que toques no se guarda en cola.</string>
   <string name="lost_attempt">Reconectando · intento %1$d de %2$d</string>
   <string name="lost_stopped">Se dejó de reintentar. ¿La laptop está encendida y con Edgepad abierto?</string>
-  <string name="lost_off">La reconexión automática está desactivada</string>
+  <string name="lost_off">Reconectar automáticamente está desactivado</string>
   <string name="lost_last_seen">Vista por última vez %1$s · %2$s</string>
-  <string name="retry_now">Reintentar ahora</string>
+  <string name="retry_now">Reintentar</string>
   <string name="lost_stop">Dejar de intentar</string>
   <string name="lost_devices">Ir a Dispositivos</string>
 
@@ -297,7 +296,7 @@
   <string name="settings_display">Pantalla</string>
   <string name="settings_controls">Color de los controles</string>
   <string name="settings_surface_title">Configuración de la superficie</string>
-  <string name="settings_system">Configuración del sistema</string>
+  <string name="settings_system">Configuración</string>
   <string name="keyboard_settings_title">Configuración del teclado</string>
   <string name="gamepad_settings_title">Configuración del gamepad</string>
   <string name="updates_title">Actualizaciones</string>
@@ -334,10 +333,9 @@
   <string name="chosen">Elegido</string>
   <string name="color_hex">Color hexadecimal</string>
   <string name="dial_feel_title">Tacto de las reglas</string>
-  <string name="feel_summary">×%1$.1f · %2$d dp</string>
   <string name="dial_feel_each">Cada regla</string>
   <string name="dial_feel_shared">Compartido</string>
-  <string name="appearance_title">Aspecto</string>
+  <string name="appearance_title">Fondo y colores</string>
   <string name="appearance_preview">Vista previa</string>
   <string name="background_preview_description">Vista previa del fondo de la superficie de control</string>
   <string name="guide_title">Guía</string>

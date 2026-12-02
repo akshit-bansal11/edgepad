@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="accessibility_title">Accessibility</string>
+  <string name="accessibility_title">Feedback &amp; input</string>
   <string name="accessibility_sounds">Sounds</string>
 </resources>

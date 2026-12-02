@@ -35,15 +35,14 @@
   <string name="open_bluetooth_settings">Bluetooth設定</string>
   <string name="bluetooth_tap_off">Bluetoothがオフです。このノートPCに接続するには、オンにしてください。</string>
   <string name="refresh">リストを更新</string>
-  <string name="bluetooth_off">ノートPCが見つかりません。Bluetoothをオンにして、ノートPCをペアリングしてください。Wi-FiやUSBで接続するには、ノートPCでEdgepadを開き、そのメニューで「Wi-FiおよびUSB接続」をオンにします。USBの場合は、このスマホでUSBテザリングもオンにしてください。</string>
-  <string name="usb_cable_tether_off">ケーブルが接続されています。このスマホでUSBテザリングをオンにし、ノートPCのEdgepadメニューで「Wi-FiおよびUSB接続」をオンにしてください。</string>
+  <string name="bluetooth_off">Bluetooth がオフです。オンにしてからノートPCをペア設定してください。</string>
+  <string name="usb_cable_tether_off">ケーブルを接続しました。USBテザリングをオンにしてください。</string>
   <string name="status_no_wifi">Wi-Fiに接続されていません。</string>
   <string name="status_searched_wifi">Wi-Fiネットワークを検索しましたが、応答したノートPCはありませんでした。</string>
   <string name="status_searched_usb">USBテザリングを検索しましたが、応答したノートPCはありませんでした。</string>
   <string name="permission_needed">ノートPCに接続するには、Edgepadに「付近のデバイス」の許可が必要です。</string>
-  <string name="permission_reason">ノートPCを見つけるため、Edgepadが「付近のデバイス」の許可を求めます。</string>
   <string name="local_network_reason">Wi-FiやUSBでノートPCを見つけるため、Edgepadは「付近のデバイス」の許可を求め、ネットワーク上のアドレスを確認します。「アドレスで追加」なら、この検索は不要です。</string>
-  <string name="no_paired">ノートPCが見つかりません。ノートPCでEdgepadを開き、Bluetooth設定でペアリングしてください。Wi-FiやUSBで接続するには、ノートPCのEdgepadメニューで「Wi-FiおよびUSB接続」をオンにします。USBの場合は、このスマホでUSBテザリングもオンにしてください。</string>
+  <string name="no_paired">ノートPCはまだありません。先にノートPCで Edgepad を開いてください。</string>
   <string name="no_laptop_paired">このスマホとペアリング済みのデバイスに、パソコンと名乗るものはありません。ノートPCをペアリング済みの場合は、すべて表示してください。</string>
   <string name="show_all_paired">すべて表示</string>
   <string name="show_laptops_only">パソコンのみ表示</string>
@@ -107,9 +106,9 @@
   <string name="lost_body">%1$sからの応答がなくなりました。すべてのコントロールは一時停止中で、押した操作は保留されません。</string>
   <string name="lost_attempt">再接続中 · %2$d回中%1$d回目</string>
   <string name="lost_stopped">再試行を停止しました。ノートPCはスリープしておらず、Edgepadは動作していますか？</string>
-  <string name="lost_off">自動再接続はオフです</string>
+  <string name="lost_off">自動で再接続はオフです</string>
   <string name="lost_last_seen">最後に確認：%1$s · %2$s</string>
-  <string name="retry_now">今すぐ再試行</string>
+  <string name="retry_now">もう一度試す</string>
   <string name="lost_stop">再試行をやめる</string>
   <string name="lost_devices">デバイスへ</string>
 
@@ -286,7 +285,7 @@
   <string name="settings_display">表示</string>
   <string name="settings_controls">操作部の色</string>
   <string name="settings_surface_title">操作画面の設定</string>
-  <string name="settings_system">システム設定</string>
+  <string name="settings_system">設定</string>
   <string name="keyboard_settings_title">キーボードの設定</string>
   <string name="gamepad_settings_title">ゲームパッドの設定</string>
   <string name="updates_title">アップデート</string>
@@ -323,10 +322,9 @@
   <string name="chosen">選択中</string>
   <string name="color_hex">16進カラー</string>
   <string name="dial_feel_title">ダイヤルの操作感</string>
-  <string name="feel_summary">×%1$.1f · %2$ddp</string>
   <string name="dial_feel_each">個別</string>
   <string name="dial_feel_shared">共通</string>
-  <string name="appearance_title">外観</string>
+  <string name="appearance_title">背景と色</string>
   <string name="appearance_preview">プレビュー</string>
   <string name="background_preview_description">操作画面の背景のプレビュー</string>
   <string name="guide_title">ガイド</string>
@@ -581,7 +579,7 @@
     <item quantity="other">%1$d 個のファイル</item>
   </plurals>
   <string name="xfer_card_cancelling">キャンセル中…</string>
-  <string name="xfer_retry">再試行</string>
+  <string name="xfer_retry">もう一度試す</string>
   <string name="xfer_card_a11y">ファイル転送</string>
   <string name="xfer_no_laptop">先にノートPCに接続してください</string>
   <string name="xfer_channel">ファイル転送</string>

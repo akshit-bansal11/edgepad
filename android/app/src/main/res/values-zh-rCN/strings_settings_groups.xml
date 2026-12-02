@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="settings_dials">标尺</string>
-  <string name="settings_capture">截取与标注</string>
+  <string name="settings_capture">截取设置</string>
   <string name="settings_language">语言</string>
   <string name="language_system">系统默认</string>
   <string name="language_follows_phone">Edgepad 使用手机的语言。可在手机设置中更改。</string>

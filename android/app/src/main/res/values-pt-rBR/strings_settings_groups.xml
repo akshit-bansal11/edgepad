@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="settings_dials">Réguas</string>
-  <string name="settings_capture">Captura e anotação</string>
+  <string name="settings_capture">Configurações de captura</string>
   <string name="settings_language">Idioma</string>
   <string name="language_system">Padrão do sistema</string>
   <string name="language_follows_phone">O Edgepad usa o idioma do celular. Altere-o nas configurações do celular.</string>

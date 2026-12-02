@@ -3,7 +3,6 @@ package me.akshitbansal.edgepad.screens
 import android.view.View
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
-import me.akshitbansal.edgepad.Space
 
 /** What is set for the Controls popup and nowhere else: how much of a tile its picture fills, names, tiles a page. */
 object ControlsSettingsScreen {
@@ -17,6 +16,7 @@ object ControlsSettingsScreen {
             val first = ControlsPlan.ICON_PERCENT.first
             val step = ControlsPlan.ICON_PERCENT_STEP
             largeTitle(ui.string(R.string.controls_settings_title))
+            section(ui.string(R.string.controls_section_icons))
             card {
                 add(
                     ui.slider(
@@ -33,7 +33,8 @@ object ControlsSettingsScreen {
                     },
                 )
             }
-            card(Space.XL) {
+            section(ui.string(R.string.controls_section_pages))
+            card {
                 add(
                     ui.slider(
                         ui.string(R.string.controls_per_page),

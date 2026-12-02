@@ -34,15 +34,14 @@
   <string name="open_bluetooth_settings">Ustawienia Bluetooth</string>
   <string name="bluetooth_tap_off">Bluetooth jest wyłączony. Włącz go, aby połączyć się z tym laptopem.</string>
   <string name="refresh">Odśwież listę</string>
-  <string name="bluetooth_off">Nie znaleziono laptopów. Włącz Bluetooth i sparuj laptop. Aby użyć Wi-Fi lub USB, otwórz Edgepad na laptopie i włącz w jego menu „Połączenia Wi-Fi i USB”; dla USB włącz też tutaj tethering USB.</string>
-  <string name="usb_cable_tether_off">Kabel jest podłączony. Włącz tutaj tethering USB, a w menu Edgepad na laptopie „Połączenia Wi-Fi i USB”.</string>
+  <string name="bluetooth_off">Bluetooth jest wyłączony. Włącz go i sparuj laptopa.</string>
+  <string name="usb_cable_tether_off">Kabel podłączony. Włącz tethering USB.</string>
   <string name="status_no_wifi">Brak połączenia z Wi-Fi.</string>
   <string name="status_searched_wifi">Przeszukano Twoją sieć Wi-Fi; żaden laptop nie odpowiedział.</string>
   <string name="status_searched_usb">Przeszukano tethering USB; żaden laptop nie odpowiedział.</string>
   <string name="permission_needed">Edgepad potrzebuje uprawnienia „Urządzenia w pobliżu”, aby połączyć się z laptopem.</string>
-  <string name="permission_reason">Aby znaleźć laptop, Edgepad prosi o uprawnienie „Urządzenia w pobliżu”.</string>
   <string name="local_network_reason">Aby znaleźć laptopy w sieci Wi-Fi i przez USB, Edgepad prosi o uprawnienie „Urządzenia w pobliżu” i sprawdza adresy w Twojej sieci. „Dodaj według adresu” pomija to wyszukiwanie.</string>
-  <string name="no_paired">Nie znaleziono laptopów. Otwórz Edgepad na laptopie i sparuj go w ustawieniach Bluetooth. Aby użyć Wi-Fi lub USB, włącz w menu Edgepad na laptopie „Połączenia Wi-Fi i USB”; dla USB włącz też tutaj tethering USB.</string>
+  <string name="no_paired">Brak laptopów. Najpierw uruchom Edgepad na laptopie.</string>
   <string name="no_laptop_paired">Żadne urządzenie sparowane z tym telefonem nie zgłasza się jako komputer. Jeśli Twój laptop jest sparowany, pokaż wszystkie.</string>
   <string name="show_all_paired">Pokaż wszystkie</string>
   <string name="show_laptops_only">Pokaż tylko komputery</string>
@@ -115,9 +114,9 @@
   <string name="lost_body">Brak odpowiedzi od: %1$s. Wszystkie elementy sterujące są wstrzymane, a to, co naciśniesz, nie trafia do kolejki.</string>
   <string name="lost_attempt">Ponowne łączenie · próba %1$d z %2$d</string>
   <string name="lost_stopped">Przestano próbować. Czy laptop jest włączony i czy działa na nim Edgepad?</string>
-  <string name="lost_off">Automatyczne łączenie jest wyłączone</string>
+  <string name="lost_off">Łączenie automatyczne jest wyłączone</string>
   <string name="lost_last_seen">Ostatnio widziany: %1$s · %2$s</string>
-  <string name="retry_now">Spróbuj teraz</string>
+  <string name="retry_now">Spróbuj ponownie</string>
   <string name="lost_stop">Przestań próbować</string>
   <string name="lost_devices">Przejdź do urządzeń</string>
 
@@ -303,7 +302,7 @@
   <string name="settings_display">Wyświetlanie</string>
   <string name="settings_controls">Kolor elementów sterujących</string>
   <string name="settings_surface_title">Ustawienia powierzchni sterowania</string>
-  <string name="settings_system">Ustawienia systemu</string>
+  <string name="settings_system">Ustawienia</string>
   <string name="keyboard_settings_title">Ustawienia klawiatury</string>
   <string name="gamepad_settings_title">Ustawienia gamepada</string>
   <string name="updates_title">Aktualizacje</string>
@@ -340,10 +339,9 @@
   <string name="chosen">Wybrano</string>
   <string name="color_hex">Kolor szesnastkowy</string>
   <string name="dial_feel_title">Działanie suwaków</string>
-  <string name="feel_summary">×%1$.1f · %2$d dp</string>
   <string name="dial_feel_each">Każdy suwak</string>
   <string name="dial_feel_shared">Wspólne</string>
-  <string name="appearance_title">Wygląd</string>
+  <string name="appearance_title">Tło i kolory</string>
   <string name="appearance_preview">Podgląd</string>
   <string name="background_preview_description">Podgląd tła powierzchni sterowania</string>
   <string name="guide_title">Przewodnik</string>

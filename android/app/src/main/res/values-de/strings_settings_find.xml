@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_screens">Bildschirme</string>
+  <string name="settings_screens_offline">Ausgegraute Seiten lassen sich öffnen, sobald ein Laptop verbunden ist.</string>
+  <string name="reduce_motion">Bewegung reduzieren</string>
+  <string name="controls_section_icons">Symbole</string>
+  <string name="controls_section_pages">Seiten</string>
+  <string name="device_failed_unreachable">Nicht erreichbar: Laptop im Ruhezustand, nicht in diesem Netzwerk oder Edgepad läuft nicht</string>
+  <string name="how_to_connect">So verbindest du</string>
+  <string name="more_ways_address_hint">Adresse des Laptops eingeben</string>
+  <string name="more_ways_usb_hint">Öffnet die Android-Einstellungen</string>
+  <string name="more_ways_bluetooth_hint">Laptop in den Android-Einstellungen koppeln</string>
+  <string name="profile_no_changes">Keine Änderungen</string>
+  <string name="profiles_empty_title">Noch keine Profile</string>
+  <string name="profiles_needs_master">Braucht den Schalter darüber</string>
+</resources>

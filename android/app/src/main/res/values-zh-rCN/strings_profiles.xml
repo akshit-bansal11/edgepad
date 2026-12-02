@@ -4,7 +4,7 @@
   <string name="profiles_title">应用配置</string>
   <string name="profiles_toggle">按应用切换转盘和手势</string>
   <string name="profiles_caption">仅在开启时,笔记本才会告诉这部手机哪个应用在最前面。笔记本上不会保存任何内容。</string>
-  <string name="profiles_empty">还没有配置。先在笔记本上把应用切到前台,再添加到这里。</string>
+  <string name="profiles_empty">在笔记本电脑上把应用切到前台，然后在此添加。</string>
   <string name="profiles_add_current">添加最前面的应用</string>
   <string name="profiles_add_open">添加应用</string>
   <string name="profiles_pick_loading">正在查找打开的应用…</string>

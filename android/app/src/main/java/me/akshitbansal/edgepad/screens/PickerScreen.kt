@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
@@ -21,7 +22,7 @@ import me.akshitbansal.edgepad.link.Transport
  * The laptops: paired over Bluetooth, found on the Wi-Fi, found over USB tethering, or added by address, one row each
  * however many ways a laptop was seen. Tapping one connects to it, opens the controls when it is connected, or raises
  * the prompt it is waiting on; under each is the rest of what can be done to it. The active one shows its live round
- * trip. Refresh, Bluetooth settings and Settings sit in the nav bar, and the mark stands beside the large title.
+ * trip. Refresh and Settings sit in the nav bar, and the mark stands beside the large title.
  *
  * The list is filtered to computers, because headsets, watches and mice are paired too and none of them runs
  * the laptop app. Bluetooth's idea of a device's class is the device's own claim, though, and a laptop that
@@ -39,7 +40,7 @@ class PickerScreen(
     private val onForget: (Device) -> Unit,
     private val onPairAgain: (Device) -> Unit,
     onOpenControls: () -> Unit,
-    onBluetoothSettings: () -> Unit,
+    private val onBluetoothSettings: () -> Unit,
     onSettings: () -> Unit,
     private val onRefresh: () -> Unit,
     private val onShowAll: (Boolean) -> Unit,
@@ -89,11 +90,11 @@ class PickerScreen(
                 ui.string(R.string.pairing_title),
                 null,
                 refresh,
-                ui.icon(Glyph.Shape.BLUETOOTH, ui.string(R.string.open_bluetooth_settings), onBluetoothSettings),
                 ui.icon(Glyph.Shape.GEAR, ui.string(R.string.settings_title), onSettings),
             ),
         ) {
             add(title())
+            action = ui.button(ui.string(R.string.open_controls), Ui.Style.FILLED, onOpenControls)
             // A newer release is worth one line here, where every launch passes, and not only deep in Settings.
             updateCard =
                 card {
@@ -115,6 +116,9 @@ class PickerScreen(
                         }.apply { visibility = View.GONE }
                     list = card {}
                     sweepLine = footnote("")
+                    // Sideways the button has a column of its own; upright it comes straight after the list, above
+                    // everything that is only an alternative.
+                    if (!ui.landscape) add(action, Space.XL)
                     val all = ui.button(ui.string(R.string.device_disconnect_all), Ui.Style.QUIET, onDisconnectAll)
                     disconnectAll = add(all, Space.S)
                     filter = add(ui.button("", Ui.Style.QUIET) { onShowAll(!showingAll) }, Space.S)
@@ -138,9 +142,8 @@ class PickerScreen(
                     // card's section header, held in place but not drawn, so it is exactly as tall at any size.
                     if (ui.landscape) {
                         add(ui.section(ui.string(R.string.paired_laptops))).visibility = View.INVISIBLE
+                        add(action)
                     }
-                    val top = if (ui.landscape) 0f else Space.XL
-                    action = add(ui.button(ui.string(R.string.open_controls), Ui.Style.FILLED, onOpenControls), top)
                 },
             )
         }
@@ -341,7 +344,15 @@ class PickerScreen(
             RowStatus.ASKING -> ui.string(R.string.device_asking)
             RowStatus.RECONNECTING -> ui.string(R.string.device_reconnecting)
             RowStatus.CONNECTED -> ui.string(R.string.device_connected_via, row.via?.let(::transportName).orEmpty())
-            RowStatus.FAILED -> ui.string(R.string.device_failed)
+            RowStatus.FAILED -> {
+                ui.string(if (unreachable(row)) R.string.device_failed_unreachable else R.string.device_failed)
+            }
+        }
+
+    /** The laptop never answered: asleep, off this network, or Edgepad not running. */
+    private fun unreachable(row: LaptopRow): Boolean =
+        row.laptops.any {
+            it.lastCause == LaptopLink.Cause.UNREACHABLE || it.lastCause == LaptopLink.Cause.NO_ANSWER
         }
 
     /** How a resting row is reached, in words: Bluetooth, Wi-Fi, both. The raw address only when nothing is known. */
@@ -367,21 +378,25 @@ class PickerScreen(
         fun chip(
             label: Int,
             spoken: Int,
-            danger: Boolean = false,
+            accent: Boolean = false,
             onClick: () -> Unit,
-        ) = ui.chip(ui.string(label), danger, onClick).apply { contentDescription = ui.string(spoken, row.name) }
+        ) = ui.chip(ui.string(label), false, accent, onClick).apply { contentDescription = ui.string(spoken, row.name) }
 
         // The one way to connect that says so; a tap on the row does the same. Not while something is going on already.
         if (row.status in setOf(RowStatus.NONE, RowStatus.REMEMBERED, RowStatus.FAILED)) {
             row.via?.let { via ->
-                add(chip(R.string.device_connect, R.string.device_connect_named) { onVia(fresh(device), via) })
+                // After a failure Connect is the way forward, so it wears the accent.
+                val failed = row.status == RowStatus.FAILED
+                add(
+                    chip(R.string.device_connect, R.string.device_connect_named, failed) { onVia(fresh(device), via) },
+                )
             }
         }
         if (row.laptops.any { it.lastCause == LaptopLink.Cause.NOT_PAIRED } && row.status == RowStatus.FAILED) {
             add(chip(R.string.pair_again, R.string.pair_again_named) { onPairAgain(fresh(device)) })
         }
         if (laptop?.connected == true && device.active) {
-            add(ui.secondary(ui.string(R.string.device_active), Type.SMALL, ui.palette.accent))
+            add(activeStatus())
         } else if (laptop?.connected == true) {
             add(chip(R.string.device_make_active, R.string.device_make_active_named) { onMakeActive(fresh(device)) })
         }
@@ -394,13 +409,14 @@ class PickerScreen(
             )
         }
         // AND-B-29: Disconnect and Forget sit behind one More chip, so the visible line holds the primary action.
-        val more = mutableListOf<Pair<String, () -> Unit>>()
+        val more = mutableListOf<Choice>()
         if (row.laptops.any { !it.idle }) {
-            more += ui.string(R.string.device_disconnect) to { onDisconnect(fresh(device)) }
+            more += Choice(ui.string(R.string.device_disconnect)) { onDisconnect(fresh(device)) }
         }
         if (row.laptops.isNotEmpty() || row.saved != null) {
+            // Red and set apart: it removes the pairing, where Disconnect only ends this session.
             more +=
-                ui.string(R.string.forget) to {
+                Choice(ui.string(R.string.forget), danger = true) {
                     // Over the list and not this chip: a rescan rebuilds the rows, and the question would go with it.
                     ui.confirm(
                         list,
@@ -411,15 +427,7 @@ class PickerScreen(
                 }
         }
         if (more.isNotEmpty()) {
-            add(
-                chip(R.string.device_more, R.string.device_more_named) {
-                    AlertDialog
-                        .Builder(ui.context)
-                        .setTitle(row.name)
-                        .setItems(more.map { it.first }.toTypedArray()) { _, which -> more[which].second() }
-                        .showOver(list)
-                },
-            )
+            add(chip(R.string.device_more, R.string.device_more_named) { showChoices(row.name, list, more) })
         }
         if (line.childCount == 0) return null
         return HorizontalScrollView(ui.context).apply {
@@ -429,20 +437,108 @@ class PickerScreen(
         }
     }
 
-    /** Add by address and USB tethering, which most people never need, behind one button. */
+    /** Add by address, USB tethering and Bluetooth settings, which most people never need, behind one button. */
     private fun showMoreWays() {
-        AlertDialog
-            .Builder(ui.context)
-            .setTitle(R.string.more_ways)
-            .setItems(arrayOf(ui.string(R.string.add_by_address), ui.string(R.string.usb_tethering))) { _, which ->
-                if (which == 0) onAddAddress() else onUsbHelp()
-            }.showOver(view)
+        showChoices(
+            ui.string(R.string.more_ways),
+            view,
+            listOf(
+                Choice(
+                    ui.string(R.string.add_by_address),
+                    ui.string(R.string.more_ways_address_hint),
+                    Glyph.Shape.LAPTOP,
+                ) { onAddAddress() },
+                Choice(
+                    ui.string(R.string.usb_tethering),
+                    ui.string(R.string.more_ways_usb_hint),
+                    Glyph.Shape.PHONE,
+                ) { onUsbHelp() },
+                Choice(
+                    ui.string(R.string.open_bluetooth_settings),
+                    ui.string(R.string.more_ways_bluetooth_hint),
+                    Glyph.Shape.BLUETOOTH,
+                ) { onBluetoothSettings() },
+            ),
+        )
     }
+
+    /** One line of a [showChoices] dialog: its name, an optional line under it and an optional icon. */
+    private class Choice(
+        val label: String,
+        val hint: String? = null,
+        val icon: Glyph.Shape? = null,
+        val danger: Boolean = false,
+        val pick: () -> Unit,
+    )
+
+    /** The choices as rows in a dialog with a Cancel; a [Choice.danger] one is red and set apart from the rest. */
+    private fun showChoices(
+        title: CharSequence,
+        owner: View,
+        choices: List<Choice>,
+    ) {
+        val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
+        val match = ViewGroup.LayoutParams.MATCH_PARENT
+        lateinit var dialog: AlertDialog
+        val body =
+            LinearLayout(ui.context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPaddingRelative(ui.dp(Space.L), 0, ui.dp(Space.L), 0)
+            }
+        choices.forEachIndexed { i, choice ->
+            if (choice.danger && i > 0) body.addView(View(ui.context), match, ui.dp(Space.L))
+            if (i > 0) body.addView(ui.hairline(), match, ui.dp(Space.HAIR))
+            val tint = if (choice.danger) ui.palette.danger else ui.palette.ink
+            val row =
+                LinearLayout(ui.context).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    minimumHeight = ui.dp(Space.ROW)
+                    choice.icon?.let { icon ->
+                        val side = ui.dp(Space.XL)
+                        addView(
+                            Glyph(ui.context, icon, ui.palette.accent),
+                            LinearLayout.LayoutParams(side, side).apply { marginEnd = ui.dp(Space.M) },
+                        )
+                    }
+                    val lines = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
+                    lines.addView(ui.text(choice.label, Type.BODY, tint))
+                    choice.hint?.let { lines.addView(ui.secondary(it, Type.SMALL, ui.palette.dim)) }
+                    addView(lines, LinearLayout.LayoutParams(0, wrap, 1f))
+                    setPadding(0, ui.dp(Space.XS), 0, ui.dp(Space.XS))
+                }
+            ui.tappable(row) {
+                dialog.dismiss()
+                choice.pick()
+            }
+            body.addView(row, match, wrap)
+        }
+        dialog =
+            AlertDialog
+                .Builder(ui.context)
+                .setTitle(title)
+                .setView(ScrollView(ui.context).apply { addView(body) })
+                .setNegativeButton(android.R.string.cancel, null)
+                .openOver(owner)
+    }
+
+    /** Active: the laptop every screen and frame goes to. A status, not a button, so it has no pill and no press. */
+    private fun activeStatus(): View =
+        LinearLayout(ui.context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = ui.dp(Space.TOUCH)
+            val side = ui.dp(Space.L)
+            addView(
+                Glyph(ui.context, Glyph.Shape.CHECK, ui.palette.accent),
+                LinearLayout.LayoutParams(side, side).apply { marginEnd = ui.dp(Space.XS) },
+            )
+            addView(ui.text(ui.string(R.string.device_active), Type.SMALL, ui.palette.accent, face = Type.bold))
+            setPaddingRelative(ui.dp(Space.XS), 0, ui.dp(Space.S), 0)
+        }
 
     /** The small label naming how a row is reached. */
     private fun transportChip(transport: Transport): View =
         ui.secondary(transportName(transport), Type.SMALL, ui.palette.ink).apply {
-            background = ui.rounded(ui.palette.faint, CHIP_RADIUS_DP)
+            background = ui.rounded(ui.palette.faint, Space.TILE_RADIUS)
             val across = ui.dp(Space.S)
             setPadding(across, ui.dp(Space.XS), across, ui.dp(Space.XS))
         }
@@ -469,7 +565,6 @@ class PickerScreen(
         /** The height and tile of a laptop row, as [Ui.laptop] draws it. */
         const val ROW_DP = 64f
         const val TILE_DP = 36f
-        const val CHIP_RADIUS_DP = 8f
 
         /** The dot is drawn 6 dp across; the rest of its box is room for the ring it sends out while connecting. */
         const val PULSE_DP = 14f

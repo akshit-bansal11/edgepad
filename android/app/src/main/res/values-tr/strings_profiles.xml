@@ -4,7 +4,7 @@
   <string name="profiles_title">Uygulama profilleri</string>
   <string name="profiles_toggle">Kadranları ve hareketleri uygulamaya göre değiştir</string>
   <string name="profiles_caption">Dizüstü, yalnızca bu açıkken önde hangi uygulamanın olduğunu bu telefona bildirir. Dizüstünde hiçbir şey saklanmaz.</string>
-  <string name="profiles_empty">Henüz profil yok. Dizüstünde bir uygulamayı öne getirin, sonra buraya ekleyin.</string>
+  <string name="profiles_empty">Bilgisayarda bir uygulamayı öne getir, sonra buraya ekle.</string>
   <string name="profiles_add_current">Öndeki uygulamayı ekle</string>
   <string name="profiles_add_open">Uygulama ekle</string>
   <string name="profiles_pick_loading">Açık uygulamalar aranıyor…</string>

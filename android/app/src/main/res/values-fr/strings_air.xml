@@ -14,6 +14,6 @@
   <string name="controls_floating">Molettes flottantes</string>
   <string name="floating_caption">Affiche les molettes par-dessus les autres apps. Nécessite l’autorisation d’afficher par-dessus les autres apps.</string>
   <string name="floating_permission">Autoriser dans les réglages</string>
-  <string name="floating_needs_link">Connectez d’abord un ordinateur.</string>
+  <string name="floating_needs_link">Connectez-vous d’abord à un ordinateur</string>
   <string name="floating_needs_stay">Activez Rester connecté pour garder les molettes par-dessus les autres apps.</string>
 </resources>

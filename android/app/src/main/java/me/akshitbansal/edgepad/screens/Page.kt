@@ -74,6 +74,7 @@ private const val CHECK_DP = 20f
 private const val LEAD_DP = 24f
 
 // A laptop's row: the Devices list's, and the larger one that heads the Settings hub.
+private const val EMPTY_TILE_DP = 56f
 private const val LAPTOP_ROW_DP = 64f
 private const val LAPTOP_ROW_LARGE_DP = 72f
 private const val LAPTOP_TILE_DP = 36f
@@ -412,16 +413,27 @@ class Ui(
         label: CharSequence,
         danger: Boolean,
         onClick: () -> Unit,
-    ): TextView =
-        text(label, Type.VALUE, if (danger) palette.danger else palette.ink, face = Type.bold).apply {
+    ): TextView = chip(label, danger, false, onClick)
+
+    /** A chip filled with the accent when [accent] is set: the one way on from where the user is. */
+    fun chip(
+        label: CharSequence,
+        danger: Boolean,
+        accent: Boolean,
+        onClick: () -> Unit,
+    ): TextView {
+        val ink = if (accent) palette.onAccent else if (danger) palette.danger else palette.ink
+        val fill = if (accent) palette.accent else palette.faint
+        return text(label, Type.VALUE, ink, face = Type.bold).apply {
             gravity = Gravity.CENTER
             minHeight = dp(Space.TOUCH)
             val inset = (dp(Space.TOUCH) - dp(CHIP_DP)) / 2
-            background = InsetDrawable(rounded(palette.faint, CHIP_DP / 2), 0, inset, 0, inset)
+            background = InsetDrawable(rounded(fill, CHIP_DP / 2), 0, inset, 0, inset)
             // After the background: a drawable with insets resets the view's padding to those insets.
             setPadding(dp(Space.L), 0, dp(Space.L), 0)
             tappable(this, CHIP_DP / 2, onClick)
         }
+    }
 
     /**
      * An on/off [chip]: a CheckBox, so a screen reader says whether it is on, drawn as a pill that fills with the
@@ -579,6 +591,8 @@ class Ui(
             thumbTintList = null
             trackTintList = null
             minHeight = dp(Space.ROW)
+            // A label that wraps keeps clear of the dividers: the height is a minimum, the padding is what it grows by.
+            setPaddingRelative(0, dp(Space.S), 0, dp(Space.S))
             setOnCheckedChangeListener { _, on -> onChange(on) }
             quietPlatformClick(this)
         }
@@ -849,6 +863,41 @@ class Ui(
     /** True when the screen is wider than tall; pages then split into two columns. */
     val landscape: Boolean
         get() = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    /**
+     * The one empty state: a tile with [icon], a heavy [title] and at most one line of [hint] that says what to do.
+     * Every screen with nothing to show draws this, so none is bare text and none explains more than another.
+     */
+    fun emptyState(
+        icon: Glyph.Shape,
+        title: CharSequence,
+        hint: CharSequence? = null,
+    ): LinearLayout =
+        LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(Space.L), dp(Space.XL), dp(Space.L), dp(Space.XL))
+            val tile =
+                FrameLayout(context).apply {
+                    background = rounded(palette.faint, Space.TILE_RADIUS)
+                    addView(
+                        Glyph(context, icon, palette.dim),
+                        FrameLayout.LayoutParams(dp(EMPTY_TILE_DP), dp(EMPTY_TILE_DP)),
+                    )
+                }
+            addView(tile, LinearLayout.LayoutParams(dp(EMPTY_TILE_DP), dp(EMPTY_TILE_DP)))
+            val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
+            addView(
+                text(title, Type.LABEL, palette.ink, face = Type.bold).apply { gravity = Gravity.CENTER },
+                LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(Space.M) },
+            )
+            if (!hint.isNullOrEmpty()) {
+                addView(
+                    text(hint, Type.SMALL, palette.dim).apply { gravity = Gravity.CENTER },
+                    LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(Space.XS) },
+                )
+            }
+        }
 
     /** A small bold header over a card, in sentence case, lined up with the card's text. */
     fun section(value: CharSequence): TextView =
@@ -1164,6 +1213,9 @@ fun Window.fillCutout() {
         }
 }
 
+/** The share of the screen's height left clear above and below a dialog sideways. */
+private const val DIALOG_MARGIN = 0.06f
+
 /**
  * Shows the dialog, and closes it if [owner] leaves the window first. Left to itself a dialog outlives the
  * page that opened it: a rotation or a theme change rebuilds the activity underneath, and the window the
@@ -1180,7 +1232,17 @@ fun AlertDialog.Builder.openOver(owner: View): AlertDialog {
     dialog.window?.setWindowAnimations(0)
     dialog.window?.hideBars()
     dialog.show()
-    dialog.window?.let { Carry.reveal(it, owner) }
+    dialog.window?.let { window ->
+        // Sideways a tall dialog (the language list) ran edge to edge, its title and Cancel against the screen's edges:
+        // an inset in its background leaves a margin above and below that the content is padded by.
+        val metrics = owner.resources.displayMetrics
+        val frame = window.decorView.background
+        if (frame != null && metrics.widthPixels > metrics.heightPixels) {
+            val margin = (metrics.heightPixels * DIALOG_MARGIN).toInt()
+            window.setBackgroundDrawable(InsetDrawable(frame, 0, margin, 0, margin))
+        }
+        Carry.reveal(window, owner)
+    }
     val closer =
         object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) = Unit

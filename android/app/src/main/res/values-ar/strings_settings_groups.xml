@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="settings_dials">المقاييس</string>
-  <string name="settings_capture">الالتقاط والرسم</string>
+  <string name="settings_capture">إعدادات الالتقاط</string>
   <string name="settings_language">اللغة</string>
   <string name="language_system">افتراضي النظام</string>
   <string name="language_follows_phone">يستخدم Edgepad لغة هاتفك. غيّرها من إعدادات الهاتف.</string>

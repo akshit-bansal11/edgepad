@@ -34,15 +34,14 @@
   <string name="open_bluetooth_settings">Configurações de Bluetooth</string>
   <string name="bluetooth_tap_off">O Bluetooth está desativado. Ative-o para se conectar a este notebook.</string>
   <string name="refresh">Atualizar a lista</string>
-  <string name="bluetooth_off">Nenhum notebook encontrado. Ative o Bluetooth e pareie seu notebook. Para Wi-Fi ou USB, abra o Edgepad no notebook e ative “Conexões Wi-Fi e USB” no menu dele; para USB, ative também “Tethering USB” aqui.</string>
-  <string name="usb_cable_tether_off">Cabo conectado. Ative “Tethering USB” aqui e “Conexões Wi-Fi e USB” no menu do Edgepad no notebook.</string>
+  <string name="bluetooth_off">O Bluetooth está desativado. Ative-o e pareie o notebook.</string>
+  <string name="usb_cable_tether_off">Cabo conectado. Ative o tethering USB.</string>
   <string name="status_no_wifi">Sem conexão com o Wi-Fi.</string>
   <string name="status_searched_wifi">Busca feita na sua rede Wi-Fi; nenhum notebook respondeu.</string>
   <string name="status_searched_usb">Busca feita via “Tethering USB”; nenhum notebook respondeu.</string>
   <string name="permission_needed">O Edgepad precisa da permissão Dispositivos por perto para alcançar seu notebook.</string>
-  <string name="permission_reason">Para encontrar seu notebook, o Edgepad pede a permissão Dispositivos por perto.</string>
   <string name="local_network_reason">Para encontrar notebooks no seu Wi-Fi e por USB, o Edgepad pede Dispositivos por perto e verifica os endereços da sua rede. Adicionar por endereço evita essa busca.</string>
-  <string name="no_paired">Nenhum notebook encontrado. Abra o Edgepad no notebook e pareie-o nas configurações de Bluetooth. Para Wi-Fi ou USB, ative “Conexões Wi-Fi e USB” no menu do Edgepad no notebook; para USB, ative também “Tethering USB” aqui.</string>
+  <string name="no_paired">Nenhum notebook ainda. Abra primeiro o Edgepad no notebook.</string>
   <string name="no_laptop_paired">Nenhum dos dispositivos pareados com este celular se identifica como computador. Se o seu notebook está pareado, mostre todos.</string>
   <string name="show_all_paired">Mostrar tudo</string>
   <string name="show_laptops_only">Mostrar só computadores</string>
@@ -112,9 +111,9 @@
   <string name="lost_body">%1$s parou de responder. Todos os controles estão em pausa e nada do que você tocar fica na fila.</string>
   <string name="lost_attempt">Reconectando · tentativa %1$d de %2$d</string>
   <string name="lost_stopped">Tentativas interrompidas. O notebook está ligado, com o Edgepad em execução?</string>
-  <string name="lost_off">A reconexão automática está desativada</string>
+  <string name="lost_off">Reconectar automaticamente está desativado</string>
   <string name="lost_last_seen">Visto por último %1$s · %2$s</string>
-  <string name="retry_now">Tentar agora</string>
+  <string name="retry_now">Tentar de novo</string>
   <string name="lost_stop">Parar de tentar</string>
   <string name="lost_devices">Ir para Dispositivos</string>
 
@@ -297,7 +296,7 @@
   <string name="settings_display">Exibição</string>
   <string name="settings_controls">Cor dos controles</string>
   <string name="settings_surface_title">Configurações da superfície</string>
-  <string name="settings_system">Configurações do sistema</string>
+  <string name="settings_system">Configurações</string>
   <string name="keyboard_settings_title">Configurações do teclado</string>
   <string name="gamepad_settings_title">Configurações do gamepad</string>
   <string name="updates_title">Atualizações</string>
@@ -334,10 +333,9 @@
   <string name="chosen">Escolhido</string>
   <string name="color_hex">Cor hexadecimal</string>
   <string name="dial_feel_title">Ajuste das réguas</string>
-  <string name="feel_summary">×%1$.1f · %2$d dp</string>
   <string name="dial_feel_each">Cada régua</string>
   <string name="dial_feel_shared">Compartilhada</string>
-  <string name="appearance_title">Visual</string>
+  <string name="appearance_title">Fundo e cores</string>
   <string name="appearance_preview">Prévia</string>
   <string name="background_preview_description">Prévia do plano de fundo da superfície de controle</string>
   <string name="guide_title">Guia</string>

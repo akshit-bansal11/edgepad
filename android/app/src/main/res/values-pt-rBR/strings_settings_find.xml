@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_screens">Telas</string>
+  <string name="settings_screens_offline">As páginas em cinza abrem quando um notebook estiver conectado.</string>
+  <string name="reduce_motion">Reduzir movimento</string>
+  <string name="controls_section_icons">Ícones</string>
+  <string name="controls_section_pages">Páginas</string>
+  <string name="device_failed_unreachable">Inacessível: notebook em repouso, fora desta rede ou Edgepad não está em execução</string>
+  <string name="how_to_connect">Como conectar</string>
+  <string name="more_ways_address_hint">Digite o endereço do notebook</string>
+  <string name="more_ways_usb_hint">Abre as configurações do Android</string>
+  <string name="more_ways_bluetooth_hint">Pareie um notebook nas configurações do Android</string>
+  <string name="profile_no_changes">Sem alterações</string>
+  <string name="profiles_empty_title">Nenhum perfil ainda</string>
+  <string name="profiles_needs_master">Precisa da chave acima</string>
+</resources>

@@ -14,6 +14,6 @@
   <string name="controls_floating">Diales flotantes</string>
   <string name="floating_caption">Muestra los diales sobre otras apps. Requiere permiso para mostrarse sobre otras apps.</string>
   <string name="floating_permission">Permitir en Ajustes</string>
-  <string name="floating_needs_link">Conecta primero un portátil.</string>
+  <string name="floating_needs_link">Conéctate primero a un portátil</string>
   <string name="floating_needs_stay">Activa Mantener conexión para dejar los diales sobre otras apps.</string>
 </resources>

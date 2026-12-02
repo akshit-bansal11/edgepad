@@ -14,6 +14,6 @@
   <string name="controls_floating">مقابض عائمة</string>
   <string name="floating_caption">تعرض المقابض فوق التطبيقات الأخرى. يتطلب إذن الرسم فوق التطبيقات الأخرى.</string>
   <string name="floating_permission">اسمح في الإعدادات</string>
-  <string name="floating_needs_link">اتصل بحاسوب أولًا.</string>
+  <string name="floating_needs_link">اتصل بلابتوب أولًا</string>
   <string name="floating_needs_stay">فعّل البقاء متصلًا لإبقاء المقابض فوق التطبيقات الأخرى.</string>
 </resources>

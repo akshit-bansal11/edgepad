@@ -33,6 +33,14 @@ object GuideScreen {
 
     private val pages =
         listOf(
+            // First, because a first run needs it before anything else. It shares the picture of the page after it.
+            Page(
+                R.string.guide_connect_kicker,
+                R.string.guide_connect_title,
+                R.array.guide_connect_keys,
+                R.array.guide_connect_values,
+                GuideArt.Kind.FEATURES,
+            ),
             Page(
                 R.string.guide_features_kicker,
                 R.string.guide_features_title,
@@ -67,14 +75,6 @@ object GuideScreen {
                 R.array.guide_gamepad_keys,
                 R.array.guide_gamepad_values,
                 GuideArt.Kind.GAMEPAD,
-            ),
-            // Drawn with the phone-and-laptop picture of the first page, which is the link this page is about.
-            Page(
-                R.string.guide_connect_kicker,
-                R.string.guide_connect_title,
-                R.array.guide_connect_keys,
-                R.array.guide_connect_values,
-                GuideArt.Kind.FEATURES,
             ),
         )
 
@@ -185,6 +185,10 @@ object GuideScreen {
                                 }
                             }
                         }
+                    // Next and Done are one width, so the button does not jump on the last step.
+                    val labels = listOf(R.string.guide_next, R.string.guide_done)
+                    val widest = labels.maxOf { next.paint.measureText(ui.string(it)) }
+                    next.minWidth = (widest + 2 * ui.dp(Space.L)).toInt()
                     // Sideways there is no height to spare: the dots sit between the buttons in one row.
                     val pinned: Column.() -> Unit = {
                         if (!ui.landscape) add(dots, Space.S)
@@ -221,7 +225,7 @@ object GuideScreen {
                     }
                     ui.page(bar, footer = pinned) {
                         one(ui, pages[step])
-                        if (step == 0) uses()
+                        if (pages[step].kicker == R.string.guide_features_kicker) uses()
                     }
                 }
             root.addView(page)

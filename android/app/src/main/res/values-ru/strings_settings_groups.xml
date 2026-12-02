@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="settings_dials">Шкалы</string>
-  <string name="settings_capture">Захват и пометки</string>
+  <string name="settings_capture">Настройки захвата</string>
   <string name="settings_language">Язык</string>
   <string name="language_system">Как в системе</string>
   <string name="language_follows_phone">Edgepad использует язык телефона. Изменить его можно в настройках телефона.</string>

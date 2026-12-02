@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="settings_dials">Righelli</string>
-  <string name="settings_capture">Cattura e annotazione</string>
+  <string name="settings_capture">Impostazioni di cattura</string>
   <string name="settings_language">Lingua</string>
   <string name="language_system">Predefinita di sistema</string>
   <string name="language_follows_phone">Edgepad usa la lingua del telefono. Si cambia nelle impostazioni del telefono.</string>

@@ -33,15 +33,14 @@
   <string name="open_bluetooth_settings">블루투스 설정</string>
   <string name="bluetooth_tap_off">블루투스가 꺼져 있어요. 켜서 이 노트북에 연결하세요.</string>
   <string name="refresh">목록 새로고침</string>
-  <string name="bluetooth_off">노트북을 찾을 수 없어요. 블루투스를 켜고 노트북을 페어링하세요. Wi-Fi나 USB로 연결하려면 노트북에서 Edgepad를 열고 메뉴에서 Wi-Fi 및 USB 연결을 켜세요. USB는 이 휴대전화에서 USB 테더링도 켜야 해요.</string>
-  <string name="usb_cable_tether_off">케이블이 연결되었어요. 이 휴대전화에서 USB 테더링을 켜고, 노트북의 Edgepad 메뉴에서 Wi-Fi 및 USB 연결을 켜세요.</string>
+  <string name="bluetooth_off">블루투스가 꺼져 있어요. 켠 뒤 노트북을 페어링하세요.</string>
+  <string name="usb_cable_tether_off">케이블이 연결됐어요. USB 테더링을 켜세요.</string>
   <string name="status_no_wifi">Wi-Fi에 연결되어 있지 않아요.</string>
   <string name="status_searched_wifi">Wi-Fi 네트워크를 검색했지만 응답한 노트북이 없어요.</string>
   <string name="status_searched_usb">USB 테더링을 검색했지만 응답한 노트북이 없어요.</string>
   <string name="permission_needed">노트북에 연결하려면 Edgepad에 근처 기기 권한이 필요해요.</string>
-  <string name="permission_reason">노트북을 찾기 위해 Edgepad가 근처 기기 권한을 요청해요.</string>
   <string name="local_network_reason">Wi-Fi와 USB로 노트북을 찾기 위해 Edgepad가 근처 기기 권한을 요청하고 네트워크의 주소를 확인해요. 주소로 추가하면 이 검색을 거치지 않아도 돼요.</string>
-  <string name="no_paired">노트북을 찾을 수 없어요. 노트북에서 Edgepad를 열고 블루투스 설정에서 페어링하세요. Wi-Fi나 USB로 연결하려면 노트북의 Edgepad 메뉴에서 Wi-Fi 및 USB 연결을 켜세요. USB는 이 휴대전화에서 USB 테더링도 켜야 해요.</string>
+  <string name="no_paired">아직 노트북이 없어요. 먼저 노트북에서 Edgepad를 여세요.</string>
   <string name="no_laptop_paired">이 휴대전화와 페어링된 기기 중 컴퓨터로 표시된 기기가 없어요. 노트북이 페어링되어 있다면 모든 기기를 표시하세요.</string>
   <string name="show_all_paired">모두 보기</string>
   <string name="show_laptops_only">컴퓨터만 표시</string>
@@ -101,9 +100,9 @@
   <string name="lost_body">%1$s에서 응답이 없어요. 모든 컨트롤이 일시 중지되었고, 누른 입력은 대기열에 쌓이지 않아요.</string>
   <string name="lost_attempt">다시 연결 중 · %1$d/%2$d번째 시도</string>
   <string name="lost_stopped">재시도를 멈췄어요. 노트북이 켜져 있고 Edgepad가 실행 중인가요?</string>
-  <string name="lost_off">자동 재연결이 꺼져 있어요</string>
+  <string name="lost_off">자동으로 다시 연결이 꺼져 있어요</string>
   <string name="lost_last_seen">마지막 확인: %1$s · %2$s</string>
-  <string name="retry_now">지금 다시 시도</string>
+  <string name="retry_now">다시 시도</string>
   <string name="lost_stop">그만하기</string>
   <string name="lost_devices">기기로 이동</string>
 
@@ -276,7 +275,7 @@
   <string name="settings_display">디스플레이</string>
   <string name="settings_controls">컨트롤 색상</string>
   <string name="settings_surface_title">조작 화면 설정</string>
-  <string name="settings_system">시스템 설정</string>
+  <string name="settings_system">설정</string>
   <string name="keyboard_settings_title">키보드 설정</string>
   <string name="gamepad_settings_title">게임패드 설정</string>
   <string name="updates_title">업데이트</string>
@@ -313,10 +312,9 @@
   <string name="chosen">선택됨</string>
   <string name="color_hex">16진수 색상</string>
   <string name="dial_feel_title">다이얼 조작감</string>
-  <string name="feel_summary">×%1$.1f · %2$d dp</string>
   <string name="dial_feel_each">다이얼별</string>
   <string name="dial_feel_shared">공통</string>
-  <string name="appearance_title">모양</string>
+  <string name="appearance_title">배경 및 색상</string>
   <string name="appearance_preview">미리보기</string>
   <string name="background_preview_description">조작 화면 배경 미리보기</string>
   <string name="guide_title">가이드</string>

@@ -17,7 +17,8 @@ import me.akshitbansal.edgepad.surface.Profiles
 
 /**
  * App profiles: a switch, the profiles, and a button that adds the app in front. Each profile opens in place into its
- * four corner dials and its gestures, every one "Same as default" or a choice. Stored as one string by `setRaw`.
+ * four corner dials and its gestures, every one "Same as default" or a choice; a profile with no choice made reads
+ * "No changes". Stored as one string by `setRaw`.
  */
 object ProfilesScreen {
     private val cornerNames =
@@ -212,6 +213,7 @@ object ProfilesScreen {
                 }
             }
             add(shownKinds)
+            if (!masterOn && supported && !split) footnote(ui.string(R.string.profiles_needs_master))
         }
 
         fun addProfile(app: ForegroundApp) {
@@ -261,13 +263,19 @@ object ProfilesScreen {
             Column(ui, list).apply {
                 section(ui.string(R.string.profiles_title))
                 if (profiles.all.isEmpty()) {
-                    footnote(ui.string(R.string.profiles_empty))
+                    add(
+                        ui.emptyState(
+                            Glyph.Shape.OPTIONS,
+                            ui.string(R.string.profiles_empty_title),
+                            ui.string(R.string.profiles_empty),
+                        ),
+                    )
                 } else {
                     card {
                         profiles.all.forEachIndexed { i, (app, profile) ->
                             if (i > 0) hairline()
                             val opened = app.token == openProfile
-                            val state = if (profile.isDefault) R.string.profile_default else R.string.profile_custom
+                            val state = if (profile.isDefault) R.string.profile_no_changes else R.string.profile_custom
                             val tint = if (opened) ui.palette.accent else ui.palette.dim
                             val end = ui.secondary(ui.string(state), Type.VALUE, tint)
                             add(

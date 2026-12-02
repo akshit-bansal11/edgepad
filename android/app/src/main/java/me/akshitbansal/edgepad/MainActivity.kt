@@ -489,7 +489,7 @@ class MainActivity :
     private var permissionPending = false
 
     /** Why the prompt that is up was asked, said on the list behind it. */
-    private var permissionReason = R.string.permission_reason
+    private var permissionReason = R.string.permission_needed
 
     /** The local-network permission has been asked for once, so the list offers the way back and does not nag. */
     private var askedLocalNetwork = false
@@ -1187,7 +1187,7 @@ class MainActivity :
         if (keyCode == KeyEvent.KEYCODE_BACK && navigateBack()) return true
         // The volume keys turn slides on the Presenter screen alone; everywhere else they keep the system's job.
         val volume = keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
-        if (screen == Screen.PRESENTER && volume) {
+        if (screen == Screen.PRESENTER && volume && settings.presenterVolumeKeys) {
             if (event?.repeatCount == 0) presenter?.step(if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) 1 else -1)
             return true
         }
@@ -1199,7 +1199,7 @@ class MainActivity :
         event: KeyEvent?,
     ): Boolean {
         val volume = keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
-        return (screen == Screen.PRESENTER && volume) || super.onKeyUp(keyCode, event)
+        return (screen == Screen.PRESENTER && volume && settings.presenterVolumeKeys) || super.onKeyUp(keyCode, event)
     }
 
     override fun onRequestPermissionsResult(
@@ -1301,7 +1301,13 @@ class MainActivity :
         if (previous != Screen.PROFILES) pickingProfileApp = false
         // The bars on a page opened from a row of Settings say so; deeper pages keep their own labels.
         val fromSettings = childFrom == Screen.SETTINGS && next in settingsPages
-        ui.backOverride = if (fromSettings) getString(R.string.settings_system) else null
+        val fromDevices = childFrom == Screen.PAIRING && next == Screen.GUIDE
+        ui.backOverride =
+            when {
+                fromSettings -> getString(R.string.settings_system)
+                fromDevices -> getString(R.string.pairing_title)
+                else -> null
+            }
         // Each screen's list keeps its scroll position, so a trip into a sub-page and back lands where it left.
         // A page opened from the surface starts at the top; only a trip into a sub-page and back keeps its place.
         if (previous == Screen.SURFACE) ui.forgetScroll(next.name)
@@ -1420,6 +1426,7 @@ class MainActivity :
                             notify = ::notifyChanged,
                             developer = ::developerChanged,
                             accessibility = { openFrom(Screen.SETTINGS, Screen.ACCESSIBILITY) },
+                            screens = settingsScreens(),
                             sideways = { on ->
                                 settings.landscape = on
                                 applyOrientation()
@@ -1429,6 +1436,7 @@ class MainActivity :
                         laptops = laptopsSummary(),
                         developer = developerOn(),
                         developerEditable = connected,
+                        laptopConnected = connected,
                     )
                 }
 
@@ -1558,7 +1566,7 @@ class MainActivity :
                 }
 
                 Screen.DIAL_FEEL -> {
-                    DialFeelScreen.build(ui, settings) { navigateBack() }
+                    DialFeelScreen.build(ui, settings, state.level(ControlId.VOLUME)) { navigateBack() }
                 }
 
                 Screen.APPEARANCE -> {
@@ -1584,7 +1592,13 @@ class MainActivity :
                 }
 
                 Screen.ANNOTATE -> {
-                    AnnotateScreen(ui, settings, state, send) { navigateBack() }
+                    AnnotateScreen(
+                        ui,
+                        settings,
+                        state,
+                        send,
+                        onSettings = { openFrom(Screen.ANNOTATE, Screen.CAPTURE_SETTINGS) },
+                    ) { navigateBack() }
                         .also { annotate = it }
                         .view
                 }
@@ -1645,12 +1659,7 @@ class MainActivity :
                 Screen.GAMEPAD_SETTINGS -> {
                     GamepadSettingsScreen.build(
                         ui,
-                        gamepads.all.map { it.name },
                         gamepads.current.name,
-                        onPick = { name ->
-                            gamepads.choose(name)
-                            goTo(Screen.GAMEPAD_SETTINGS)
-                        },
                         onEdit = { goTo(Screen.GAMEPAD_LAYOUT) },
                     ) { navigateBack() }
                 }
@@ -1689,6 +1698,8 @@ class MainActivity :
                             CaptureInbox.install(contentResolver, target)
                             if (connected) manager.send(target.frame())
                         },
+                        backLabel =
+                            if (childFrom == Screen.ANNOTATE) R.string.controls_annotate else R.string.controls_capture,
                     ) { navigateBack() }
                 }
 
@@ -1833,6 +1844,7 @@ class MainActivity :
                         surface = it
                         handler.postDelayed({ showWhatsNew() }, WHATS_NEW_DELAY_MS)
                         if (dialsHidden) it.setDialsHidden(true)
+                        it.onDialsRestored = { dialsHidden = false }
                         if (mediaHidden) it.setMediaHidden(true)
                     }
                 }
@@ -1989,7 +2001,7 @@ class MainActivity :
             }
 
             Screen.GUIDE -> {
-                goTo(Screen.SETTINGS)
+                goTo(childFrom ?: Screen.SETTINGS)
             }
 
             // Reached from the first run's guide, or from Settings once that is over.
@@ -2018,7 +2030,7 @@ class MainActivity :
             }
 
             Screen.PRESENTER_SETTINGS -> {
-                goTo(Screen.PRESENTER)
+                goTo(childFrom ?: Screen.PRESENTER)
             }
 
             // Accessibility opens from Settings, Capture's settings from the Capture screen's gear.
@@ -2465,6 +2477,32 @@ class MainActivity :
         goTo(page)
     }
 
+    /** The Screens card of Settings: each screen's own settings, which go back to Settings when opened from it. */
+    private fun settingsScreens() =
+        listOf(
+            SettingsScreen.ScreenRow(R.string.settings_surface_title, false) {
+                openFrom(Screen.SETTINGS, Screen.SURFACE_SETTINGS)
+            },
+            SettingsScreen.ScreenRow(R.string.keyboard_settings_title, true) {
+                openFrom(Screen.SETTINGS, Screen.KEYBOARD_SETTINGS)
+            },
+            SettingsScreen.ScreenRow(R.string.gamepad_settings_title, true) {
+                openFrom(Screen.SETTINGS, Screen.GAMEPAD_SETTINGS)
+            },
+            SettingsScreen.ScreenRow(R.string.macros_settings, true) {
+                openFrom(Screen.SETTINGS, Screen.MACRO_SETTINGS)
+            },
+            SettingsScreen.ScreenRow(R.string.settings_capture, true) {
+                openFrom(Screen.SETTINGS, Screen.CAPTURE_SETTINGS)
+            },
+            SettingsScreen.ScreenRow(R.string.presenter_settings, true) {
+                openFrom(Screen.SETTINGS, Screen.PRESENTER_SETTINGS)
+            },
+            SettingsScreen.ScreenRow(R.string.controls_settings_title, true) {
+                openFrom(Screen.SETTINGS, Screen.CONTROLS_SETTINGS)
+            },
+        )
+
     private fun openSettings() {
         if (screen != Screen.SETTINGS) settingsReturn = screen
         goTo(Screen.SETTINGS)
@@ -2760,8 +2798,9 @@ class MainActivity :
 
             PickerHint.NOTHING_FOUND -> {
                 if (paired.isEmpty()) {
-                    picker.setMessage(getString(R.string.no_paired), getString(R.string.open_bluetooth_settings)) {
-                        openBluetoothSettings()
+                    // The short answer, and the way to the long one: the Guide's Connect step.
+                    picker.setMessage(getString(R.string.no_paired), getString(R.string.how_to_connect)) {
+                        openFrom(Screen.PAIRING, Screen.GUIDE)
                     }
                 } else {
                     // Paired devices, none of them claiming to be a computer: the list's own button shows them all.
@@ -2820,7 +2859,7 @@ class MainActivity :
         askedPermission = true
         permissionPending = true
         // The reason stays on the list behind the system's question, and goes when the answer refreshes it.
-        permissionReason = R.string.permission_reason
+        permissionReason = R.string.permission_needed
         picker.setMessage(getString(permissionReason))
         requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQUEST_BLUETOOTH)
     }
@@ -3687,7 +3726,17 @@ class MainActivity :
         val settingsOfControls = setOf(Screen.KEYBOARD_SETTINGS, Screen.GAMEPAD_SETTINGS, Screen.MACRO_SETTINGS)
 
         /** The pages a row of Settings opens; the pages they open in turn are not here. */
-        val settingsPages = setOf(Screen.ACCESSIBILITY)
+        val settingsPages =
+            setOf(
+                Screen.ACCESSIBILITY,
+                Screen.SURFACE_SETTINGS,
+                Screen.KEYBOARD_SETTINGS,
+                Screen.GAMEPAD_SETTINGS,
+                Screen.MACRO_SETTINGS,
+                Screen.CAPTURE_SETTINGS,
+                Screen.PRESENTER_SETTINGS,
+                Screen.CONTROLS_SETTINGS,
+            )
 
         /**
          * Where a trip out of Settings ends: arriving at any of these forgets which page it began from. The surface's

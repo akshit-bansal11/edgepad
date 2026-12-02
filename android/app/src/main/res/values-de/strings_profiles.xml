@@ -4,7 +4,7 @@
   <string name="profiles_title">App-Profile</string>
   <string name="profiles_toggle">Regler und Gesten je nach App wechseln</string>
   <string name="profiles_caption">Der Laptop meldet diesem Handy die vorderste App, nur solange dies an ist. Auf dem Laptop wird nichts gespeichert.</string>
-  <string name="profiles_empty">Noch keine Profile. Hole auf dem Laptop eine App nach vorn und füge sie hier hinzu.</string>
+  <string name="profiles_empty">Hol auf dem Laptop eine App nach vorn und füge sie dann hier hinzu.</string>
   <string name="profiles_add_current">Vorderste App hinzufügen</string>
   <string name="profiles_add_open">App hinzufügen</string>
   <string name="profiles_pick_loading">Suche nach geöffneten Apps…</string>

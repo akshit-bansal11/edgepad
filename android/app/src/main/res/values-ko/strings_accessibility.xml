@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="accessibility_title">접근성</string>
+  <string name="accessibility_title">피드백 및 입력</string>
   <string name="accessibility_sounds">소리</string>
 </resources>
