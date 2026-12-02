@@ -69,7 +69,7 @@ public sealed class DispatcherTests : IDisposable
     [InlineData(" +10")]
     [InlineData("+1e2")]
     [InlineData("+1.5")]
-    [InlineData("+١٠")]
+    [InlineData("+06610660")]
     public void ASeekThatIsNotASignedNumberOfSecondsIsDroppedAndCounted(string value)
     {
         dispatcher.Handle(new Text((byte)TextKind.MediaSeek, value));
