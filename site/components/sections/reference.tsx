@@ -415,8 +415,8 @@ export function ReferenceSections() {
           differ, and say so. 1.0.0 through 2.3.0 all speak version 3, so any two of
           them interoperate, and only the matching pair knows about the newer controls.
           3.0.0 through 3.5.0 speak version 4, 4.0.0 through 4.2.1 speak version 5 and
-          every 5.x release speaks version 6; each refuses the others outright, which is what a new
-          frame type costs.
+          every 5.x release speaks version 6; each refuses the others outright, which is
+          what a new frame type costs.
         </Note>
       </Section>
 

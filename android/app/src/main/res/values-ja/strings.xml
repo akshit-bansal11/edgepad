@@ -257,7 +257,6 @@
   <string name="color_pink">ピンク</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">図形</string>
-  <string name="shapes_hold">指1本の長押しで図形を描く</string>
   <plurals name="shapes_summary">
     <item quantity="other">%1$d件</item>
   </plurals>

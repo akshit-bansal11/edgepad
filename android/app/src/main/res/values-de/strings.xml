@@ -260,7 +260,6 @@
   <string name="color_pink">Pink</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Formen</string>
-  <string name="shapes_hold">Form mit einem gehaltenen Finger zeichnen</string>
   <plurals name="shapes_summary">
     <item quantity="one">%1$d gezeichnet</item>
     <item quantity="other">%1$d gezeichnet</item>
