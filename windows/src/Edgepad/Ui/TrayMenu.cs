@@ -459,6 +459,12 @@ internal sealed class HeaderRow : ToolStripMenuItem
             Animate(true);
         }
 
+        // A longer line while the menu is open (a phone connecting, a refusal) needs its extra rows now, not at the next open.
+        if (Owner is TrayMenu { Visible: true } open)
+        {
+            open.Restyle();
+        }
+
         Invalidate();
     }
 

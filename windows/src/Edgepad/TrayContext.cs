@@ -315,18 +315,9 @@ internal sealed partial class TrayContext : ApplicationContext
             transfersRow.Available = feed.View.Phase == TransferPhase.Running;
             developerRow.Checked = integrations.Settings.Flag(IntegrationSettings.Developer);
             securityRow.Hint = SecurityWindow.LevelName(pin.Level);
-            networkRow.Checked = networkSettings.Load().Enabled;
-            networkRow.Enabled = !allowingNetwork;
-            networkProblem.Text = Mnemonic.Escape(networkTrouble ?? string.Empty);
-            networkProblem.Available = networkRow.Checked && networkTrouble is not null;
-            firewallRow.Available = networkRow.Checked && firewallRefused && !allowingNetwork;
+            RefreshNetworkRows();
             bluetoothRow.Available = trust.TrustedPhones.Count == 0;
-            clipboardRow.Checked = clipboardSetting.Enabled;
-            // The panel only lists what sharing recorded, so it is off with sharing (owner, 2026-11-18).
-            clipHistoryRow.Enabled = clipboardSetting.Enabled;
-            var keyed = hotkey?.Registered == true;
-            clipHistoryRow.Hint = keyed ? ClipboardHotkey.Display : null;
-            clipHistoryRow.ToolTipText = keyed || !clipboardSetting.Enabled ? Strings.Menu_ClipboardHistoryTip : Strings.Clip_HotkeyTaken;
+            RefreshClipboardRows();
             checkUpdates.Checked = updateSetting.Enabled;
             openLog.Enabled = File.Exists(Log.FilePath);
             macrosRow.Hint = Strings.Menu_MacrosCount.Fill(macros.Macros.Count, MacroStore.MaxMacros);
@@ -746,11 +737,47 @@ internal sealed partial class TrayContext : ApplicationContext
     private void ReportFirewall(bool allowed)
     {
         firewallRefused = !allowed;
+        RefreshNetworkRows();
         if (!allowed)
         {
             Balloon(
                 Strings.Balloon_FirewallNotChanged,
                 ToolTipIcon.Warning);
+        }
+    }
+
+    /// <summary>
+    /// The network switch and the rows that hang off it. Run as the menu opens and again whenever the switch, the firewall
+    /// step or the listener changes, so an open menu never shows the old answer.
+    /// </summary>
+    private void RefreshNetworkRows()
+    {
+        networkRow.Checked = networkSettings.Load().Enabled;
+        networkRow.Enabled = !allowingNetwork;
+        networkProblem.Text = Mnemonic.Escape(networkTrouble ?? string.Empty);
+        networkProblem.Available = networkRow.Checked && networkTrouble is not null;
+        firewallRow.Available = networkRow.Checked && firewallRefused && !allowingNetwork;
+        RestyleIfOpen();
+    }
+
+    /// <summary>The Share clipboard switch and the history row that is off with it. Same two moments as the network rows.</summary>
+    private void RefreshClipboardRows()
+    {
+        clipboardRow.Checked = clipboardSetting.Enabled;
+
+        // The panel only lists what sharing recorded, so it is off with sharing (owner, 2026-11-18).
+        clipHistoryRow.Enabled = clipboardSetting.Enabled;
+        var keyed = hotkey?.Registered == true;
+        clipHistoryRow.Hint = keyed ? ClipboardHotkey.Display : null;
+        clipHistoryRow.ToolTipText = keyed || !clipboardSetting.Enabled ? Strings.Menu_ClipboardHistoryTip : Strings.Clip_HotkeyTaken;
+    }
+
+    /// <summary>A row shown or hidden while the menu is open changes its height, so it is measured again.</summary>
+    private void RestyleIfOpen()
+    {
+        if (menu.Visible)
+        {
+            menu.Restyle();
         }
     }
 
@@ -773,6 +800,8 @@ internal sealed partial class TrayContext : ApplicationContext
             history.Clear();
             clipPanel?.Close();
         }
+
+        RefreshClipboardRows();
     }
 
     /// <summary>Win+Alt+V exists only while sharing is on; off, the key goes back to Windows and any other app.</summary>
@@ -1000,10 +1029,13 @@ internal sealed partial class TrayContext : ApplicationContext
         {
             network.Stop();
             networkTrouble = null;
-            return;
+        }
+        else
+        {
+            networkTrouble = NetworkStatus.Problem(network.Start(config.Port), network.IsAnnounced);
         }
 
-        networkTrouble = NetworkStatus.Problem(network.Start(config.Port), network.IsAnnounced);
+        RefreshNetworkRows();
     }
 
     // Sockets opened before sleep may not survive it. Raised on SystemEvents' thread; the listener is the UI thread's.
