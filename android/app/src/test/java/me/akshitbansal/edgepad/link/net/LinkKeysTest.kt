@@ -71,6 +71,20 @@ class LinkKeysTest {
         assertEquals(id, LinkKeys.deviceIdOf(id))
     }
 
+    @Test
+    fun eachLaptopIsToldItsOwnDeviceIdAndAlwaysTheSameOne() {
+        val secret = "0123456789abcdef0123456789abcdef"
+        val one = ByteArray(16) { 1 }
+        val two = ByteArray(16) { 2 }
+        val toOne = LinkKeys.deviceIdFor(secret, one)
+
+        assertEquals(toOne, LinkKeys.deviceIdFor(secret, one.copyOf()))
+        assertNotEquals(toOne, LinkKeys.deviceIdFor(secret, two))
+        assertNotEquals(secret, toOne)
+        assertNotEquals(toOne, LinkKeys.deviceIdFor("fedcba9876543210fedcba9876543210", one))
+        assertEquals(toOne, LinkKeys.deviceIdOf(toOne))
+    }
+
     /** Prefixes the binding and flips every bit: not secret, but it refuses a value bound to another id. */
     private class FakeWrapper : Wrapper {
         override fun wrap(

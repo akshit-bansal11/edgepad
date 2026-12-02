@@ -101,10 +101,11 @@ interface PairingKeys {
     fun forget(laptopId: ByteArray)
 
     /**
-     * This install's device id, 32 lowercase hex characters, sent as TEXT 43 once per network link. Null where there is
-     * none to send. Never logged.
+     * This install's device id as [laptopId] is told it, 32 lowercase hex characters, sent as TEXT 43 once per network
+     * link: the same every time to that laptop, a different one to every other, so no laptop can replay or track
+     * another's. Null where there is none to send. Never logged.
      */
-    val deviceId: String? get() = null
+    fun deviceIdFor(laptopId: ByteArray): String? = null
 }
 
 /**
@@ -133,8 +134,11 @@ class LinkKeys(
     /**
      * 128 random bits made once per install, the first time a network link asks, and kept beside the phone id in
      * these preferences, which backups and device transfer leave out (data_extraction_rules.xml, allowBackup off).
+     * Never sent: each laptop gets [deviceIdFor] of it.
      */
-    override val deviceId: String by lazy { deviceIdOf(prefs.getString(KEY_DEVICE_ID, null)) ?: newDeviceId() }
+    private val deviceSecret: String by lazy { deviceIdOf(prefs.getString(KEY_DEVICE_ID, null)) ?: newDeviceId() }
+
+    override fun deviceIdFor(laptopId: ByteArray): String = deviceIdFor(deviceSecret, laptopId)
 
     private fun newPhoneId(): ByteArray {
         val id = LinkCrypto.randomBytes(LinkWire.ID_LENGTH)
@@ -163,6 +167,12 @@ class LinkKeys(
 
         /** A saved device id, or null when there is none or it is not 32 lowercase hex characters. */
         internal fun deviceIdOf(stored: String?): String? = stored?.takeIf { deviceIdShape.matches(it) }
+
+        /** HMAC-SHA256([secret], [laptopId]) cut to 32 lowercase hex: what [laptopId] is told the device id is. */
+        internal fun deviceIdFor(
+            secret: String,
+            laptopId: ByteArray,
+        ): String = hex(LinkCrypto.hmac(secret.toByteArray(Charsets.US_ASCII), laptopId).copyOf(DEVICE_ID_BYTES))
 
         /** [bytes] as lowercase hex, two characters each. */
         internal fun hex(bytes: ByteArray): String =

@@ -170,7 +170,7 @@ class TcpTransport(
         // id that cannot be saved costs only this link's TEXT 43, never the link.
         deviceId =
             try {
-                stored.deviceId
+                stored.deviceIdFor(laptopId)
             } catch (e: IOException) {
                 null
             }
