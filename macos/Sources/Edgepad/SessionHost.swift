@@ -129,7 +129,13 @@ final class SessionHost {
 
     /// The integrations (stats, Claude Code, Codex, Gemini CLI, OpenCode); each live phone gets its own side of them. Nil
     /// leaves sessions exactly as they were before the dashboard.
-    var dashboard: MacDashboard?
+    var dashboard: MacDashboard? {
+        didSet {
+            // A refused Automation prompt is told to the phone through the same TEXT 24 the integrations use.
+            dashboard?.extraUnavailable = { [macPower] in macPower.unavailable }
+            macPower.onDenied = { [weak self] in self?.dashboardChanged() }
+        }
+    }
 
     /// An Integrations switch moved: the phone in use is told what it can show now.
     func dashboardChanged() {

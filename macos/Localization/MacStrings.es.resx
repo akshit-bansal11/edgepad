@@ -764,4 +764,16 @@
   <data name="Xfer_Stop" xml:space="preserve">
     <value>Detener</value>
   </data>
+  <data name="Power_RestartTitle" xml:space="preserve">
+    <value>Este Mac se reiniciará en {0} s.</value>
+  </data>
+  <data name="Power_RestartBody" xml:space="preserve">
+    <value>Pediste desde el móvil que este Mac se reinicie. Pulsa Cancelar para detenerlo.</value>
+  </data>
+  <data name="Power_ShutDownTitle" xml:space="preserve">
+    <value>Este Mac se apagará en {0} s.</value>
+  </data>
+  <data name="Power_ShutDownBody" xml:space="preserve">
+    <value>Pediste desde el móvil que este Mac se apague. Pulsa Cancelar para detenerlo.</value>
+  </data>
 </root>

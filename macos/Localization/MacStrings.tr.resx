@@ -764,4 +764,16 @@
   <data name="Xfer_Stop" xml:space="preserve">
     <value>Durdur</value>
   </data>
+  <data name="Power_RestartTitle" xml:space="preserve">
+    <value>Bu Mac {0} sn içinde yeniden başlatılacak.</value>
+  </data>
+  <data name="Power_RestartBody" xml:space="preserve">
+    <value>Telefonundan bu Mac’i yeniden başlatmasını istedin. Durdurmak için İptal’e bas.</value>
+  </data>
+  <data name="Power_ShutDownTitle" xml:space="preserve">
+    <value>Bu Mac {0} sn içinde kapatılacak.</value>
+  </data>
+  <data name="Power_ShutDownBody" xml:space="preserve">
+    <value>Telefonundan bu Mac’i kapatmasını istedin. Durdurmak için İptal’e bas.</value>
+  </data>
 </root>

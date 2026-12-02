@@ -764,4 +764,16 @@
   <data name="Xfer_Stop" xml:space="preserve">
     <value>Stoppen</value>
   </data>
+  <data name="Power_RestartTitle" xml:space="preserve">
+    <value>Deze Mac start over {0} s opnieuw op.</value>
+  </data>
+  <data name="Power_RestartBody" xml:space="preserve">
+    <value>Je hebt je telefoon gevraagd deze Mac opnieuw op te starten. Druk op Annuleer om het te stoppen.</value>
+  </data>
+  <data name="Power_ShutDownTitle" xml:space="preserve">
+    <value>Deze Mac wordt over {0} s uitgezet.</value>
+  </data>
+  <data name="Power_ShutDownBody" xml:space="preserve">
+    <value>Je hebt je telefoon gevraagd deze Mac uit te zetten. Druk op Annuleer om het te stoppen.</value>
+  </data>
 </root>

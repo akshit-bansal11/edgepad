@@ -764,4 +764,16 @@
   <data name="Xfer_Stop" xml:space="preserve">
     <value>停止</value>
   </data>
+  <data name="Power_RestartTitle" xml:space="preserve">
+    <value>この Mac は {0} 秒後に再起動します。</value>
+  </data>
+  <data name="Power_RestartBody" xml:space="preserve">
+    <value>スマートフォンからこの Mac の再起動を依頼しました。止めるには「キャンセル」を押してください。</value>
+  </data>
+  <data name="Power_ShutDownTitle" xml:space="preserve">
+    <value>この Mac は {0} 秒後にシャットダウンします。</value>
+  </data>
+  <data name="Power_ShutDownBody" xml:space="preserve">
+    <value>スマートフォンからこの Mac のシャットダウンを依頼しました。止めるには「キャンセル」を押してください。</value>
+  </data>
 </root>

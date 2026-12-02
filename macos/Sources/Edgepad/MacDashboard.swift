@@ -17,6 +17,8 @@ final class MacDashboard {
     var changed: (() -> Void)?
     /// Told when a re-stamp changed Codex's hooks file, which Codex then skips until the owner trusts it again.
     var codexRetrust: (() -> Void)?
+    /// More TEXT 24 entries, from outside the integrations (the power features the owner refused on this Mac).
+    var extraUnavailable: () -> [String] = { [] }
 
     private let folder: String
     private let installer: PluginInstaller
@@ -110,7 +112,7 @@ final class MacDashboard {
                     send: send, blobs: blobs, settings: self.settings, parts: self.parts, stats: self.stats,
                     net: self.stats == nil ? nil : self.net)
             },
-            unsupported: { [weak self] in self?.unsupported() ?? [] })
+            unsupported: { [weak self] in (self?.unsupported() ?? []) + (self?.extraUnavailable() ?? []) })
     }
 
     /// Developer mode on or off, from the window, the menu or the phone. Off stops every AI tool (no

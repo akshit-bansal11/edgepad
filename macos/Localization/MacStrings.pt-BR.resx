@@ -764,4 +764,16 @@
   <data name="Xfer_Stop" xml:space="preserve">
     <value>Parar</value>
   </data>
+  <data name="Power_RestartTitle" xml:space="preserve">
+    <value>Este Mac será reiniciado em {0} s.</value>
+  </data>
+  <data name="Power_RestartBody" xml:space="preserve">
+    <value>Você pediu ao celular para reiniciar este Mac. Toque em Cancelar para interromper.</value>
+  </data>
+  <data name="Power_ShutDownTitle" xml:space="preserve">
+    <value>Este Mac será desligado em {0} s.</value>
+  </data>
+  <data name="Power_ShutDownBody" xml:space="preserve">
+    <value>Você pediu ao celular para desligar este Mac. Toque em Cancelar para interromper.</value>
+  </data>
 </root>
