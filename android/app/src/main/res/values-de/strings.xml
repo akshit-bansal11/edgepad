@@ -222,7 +222,7 @@
   <string name="control_color_auto">Auto</string>
   <string name="control_color_custom">Eigene</string>
   <string name="background">Hintergrund</string>
-  <string name="background_theme">Design</string>
+  <string name="background_theme">Standard</string>
   <string name="background_color">Farbe</string>
   <string name="background_gradient">Verlauf</string>
   <string name="background_image">Bild</string>
@@ -401,7 +401,7 @@
   <string name="controls_toggle_tile">%1$s aus- oder einblenden</string>
   <string name="controls_hide_dials">Regler ausblenden</string>
   <string name="controls_hide_media">Medien ausblenden</string>
-  <string name="controls_blackout">Bei Inaktivität abdunkeln</string>
+  <string name="controls_blackout">Nach 10 s Ruhe abdunkeln</string>
   <string name="controls_open">%1$s öffnen</string>
   <string name="controls_needs_newer">Dieser Laptop bietet das nicht an. Läuft darauf ein älteres Edgepad, aktualisiere es und verbinde dich erneut.</string>
   <string name="node_move_left">Nach links verschieben</string>

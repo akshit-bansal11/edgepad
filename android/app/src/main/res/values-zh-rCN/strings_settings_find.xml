@@ -13,4 +13,5 @@
   <string name="profile_no_changes">无更改</string>
   <string name="profiles_empty_title">还没有配置文件</string>
   <string name="profiles_needs_master">需要打开上方的开关</string>
+  <string name="pointer_speed_row">指针速度</string>
 </resources>

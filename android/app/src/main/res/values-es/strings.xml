@@ -228,7 +228,7 @@
   <string name="control_color_auto">Automático</string>
   <string name="control_color_custom">Personalizado</string>
   <string name="background">Fondo</string>
-  <string name="background_theme">Tema</string>
+  <string name="background_theme">Predeterminado</string>
   <string name="background_color">Color</string>
   <string name="background_gradient">Degradado</string>
   <string name="background_image">Imagen</string>
@@ -411,7 +411,7 @@
   <string name="controls_toggle_tile">Ocultar o mostrar %1$s</string>
   <string name="controls_hide_dials">Ocultar reglas</string>
   <string name="controls_hide_media">Ocultar multimedia</string>
-  <string name="controls_blackout">Oscurecer la pantalla si no se usa</string>
+  <string name="controls_blackout">Oscurecer tras 10 s de inactividad</string>
   <string name="controls_open">Abrir %1$s</string>
   <string name="controls_needs_newer">Esta laptop no ofrece esto. Si tiene un Edgepad más antiguo, actualízalo y vuelve a conectar.</string>
   <string name="node_move_left">Mover a la izquierda</string>

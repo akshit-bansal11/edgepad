@@ -132,6 +132,14 @@ object EditorFrame {
             // A solid bar, so the back link and options never sit on the corner bars drawn under them (UX-43).
             bar.setBackgroundColor(ui.palette.background and OPAQUE_MASK or BAR_ALPHA)
             open.holder = bar
+            // The canvas starts under the bar, not behind it, so the bar never covers part of what is edited.
+            bar.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
+                val params = canvas.layoutParams as FrameLayout.LayoutParams
+                if (params.topMargin != bottom - top) {
+                    params.topMargin = bottom - top
+                    canvas.layoutParams = params
+                }
+            }
             root.addView(
                 bar,
                 FrameLayout.LayoutParams(

@@ -243,7 +243,7 @@
   <string name="control_color_auto">تلقائي</string>
   <string name="control_color_custom">مخصص</string>
   <string name="background">الخلفية</string>
-  <string name="background_theme">السمة</string>
+  <string name="background_theme">الافتراضية</string>
   <string name="background_color">اللون</string>
   <string name="background_gradient">تدرّج</string>
   <string name="background_image">صورة</string>
@@ -428,7 +428,7 @@
   <string name="controls_toggle_tile">إخفاء %1$s أو إظهاره</string>
   <string name="controls_hide_dials">إخفاء المقاييس</string>
   <string name="controls_hide_media">إخفاء الوسائط</string>
-  <string name="controls_blackout">إظلام الشاشة عند الخمول</string>
+  <string name="controls_blackout">تعتيم الشاشة بعد 10 ثوانٍ من الخمول</string>
   <string name="controls_open">فتح %1$s</string>
   <string name="controls_needs_newer">هذا اللابتوب لا يوفّر هذه الميزة. إذا كان يعمل بإصدار أقدم من Edgepad، فحدّثه ثم أعد الاتصال.</string>
   <string name="node_move_left">تحريك لليسار</string>

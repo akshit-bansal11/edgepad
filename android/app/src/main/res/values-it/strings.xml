@@ -228,7 +228,7 @@
   <string name="control_color_auto">Auto</string>
   <string name="control_color_custom">Personalizzato</string>
   <string name="background">Sfondo</string>
-  <string name="background_theme">Tema</string>
+  <string name="background_theme">Predefinito</string>
   <string name="background_color">Colore</string>
   <string name="background_gradient">Sfumatura</string>
   <string name="background_image">Immagine</string>
@@ -410,7 +410,7 @@
   <string name="controls_toggle_tile">Nascondi o mostra %1$s</string>
   <string name="controls_hide_dials">Nascondi righelli</string>
   <string name="controls_hide_media">Nascondi media</string>
-  <string name="controls_blackout">Schermo nero se inattivo</string>
+  <string name="controls_blackout">Oscura dopo 10 s di inattività</string>
   <string name="controls_open">Apri %1$s</string>
   <string name="controls_needs_newer">Questo portatile non lo offre. Se usa un Edgepad più vecchio, aggiornalo, poi riconnetti.</string>
   <string name="node_move_left">Sposta a sinistra</string>

@@ -233,7 +233,7 @@
   <string name="control_color_auto">Авто</string>
   <string name="control_color_custom">Свой</string>
   <string name="background">Фон</string>
-  <string name="background_theme">Тема</string>
+  <string name="background_theme">По умолчанию</string>
   <string name="background_color">Цвет</string>
   <string name="background_gradient">Градиент</string>
   <string name="background_image">Картинка</string>
@@ -415,7 +415,7 @@
   <string name="controls_toggle_tile">Скрыть или показать: %1$s</string>
   <string name="controls_hide_dials">Скрыть шкалы</string>
   <string name="controls_hide_media">Скрыть медиа</string>
-  <string name="controls_blackout">Гасить экран при простое</string>
+  <string name="controls_blackout">Гасить экран через 10 с простоя</string>
   <string name="controls_open">Открыть: %1$s</string>
   <string name="controls_needs_newer">Ноутбук этого не поддерживает. Если на нём старая версия Edgepad, обновите её и подключитесь снова.</string>
   <string name="node_move_left">Сдвинуть влево</string>

@@ -13,4 +13,5 @@
   <string name="profile_no_changes">Keine Änderungen</string>
   <string name="profiles_empty_title">Noch keine Profile</string>
   <string name="profiles_needs_master">Braucht den Schalter darüber</string>
+  <string name="pointer_speed_row">Zeigergeschwindigkeit</string>
 </resources>

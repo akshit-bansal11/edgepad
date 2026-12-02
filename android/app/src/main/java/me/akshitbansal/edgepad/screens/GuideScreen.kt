@@ -89,7 +89,10 @@ object GuideScreen {
     // middle of a full-size touch target.
     private const val DOT_DP = 8f
     private const val DOT_CURRENT_DP = 22f
-    private const val ENTER_DP = 18f
+    private const val ENTER_DP = 10f
+
+    /** The fade a page change takes with Reduce motion on. */
+    private const val REDUCED_MS = 160L
     private const val EASE_X1 = 0.2f
     private const val EASE_Y1 = 0.7f
     private const val EASE_X2 = 0.2f
@@ -145,7 +148,7 @@ object GuideScreen {
                         } else {
                             null
                         }
-                    ui.page(bar, footer = find) {
+                    ui.page(bar, footer = find, scrollBar = true) {
                         everything(ui)
                         uses()
                     }
@@ -223,7 +226,7 @@ object GuideScreen {
                             if (ui.landscape) 0f else Space.M,
                         )
                     }
-                    ui.page(bar, footer = pinned) {
+                    ui.page(bar, footer = pinned, scrollBar = true) {
                         one(ui, pages[step])
                         if (pages[step].kicker == R.string.guide_features_kicker) uses()
                     }
@@ -396,6 +399,10 @@ object GuideScreen {
         direction: Int,
     ) {
         content.alpha = 0f
+        if (Carry.reduceMotion) {
+            content.animate().alpha(1f).setDuration(REDUCED_MS).start()
+            return
+        }
         // "Next" comes from the end side: the right in English, the left in Arabic.
         val side = if (content.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1 else 1
         content.translationX = side * direction * ui.dp(ENTER_DP).toFloat()

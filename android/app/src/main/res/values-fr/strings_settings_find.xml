@@ -13,4 +13,5 @@
   <string name="profile_no_changes">Aucun changement</string>
   <string name="profiles_empty_title">Aucun profil pour l’instant</string>
   <string name="profiles_needs_master">Nécessite l’interrupteur ci-dessus</string>
+  <string name="pointer_speed_row">Vitesse du pointeur</string>
 </resources>

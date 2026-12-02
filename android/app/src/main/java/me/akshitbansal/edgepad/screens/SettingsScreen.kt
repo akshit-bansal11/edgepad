@@ -251,7 +251,10 @@ object SettingsScreen {
                                 LocaleList.forLanguageTags(AppLanguages.all[i - 1].tag)
                             }
                     }.setNegativeButton(android.R.string.cancel, null)
-                    .showOver(row)
+                    .openOver(row)
+                    // A long list says it scrolls: its bar stays drawn instead of fading out.
+                    .listView
+                    .isScrollbarFadingEnabled = false
             })
         add(row)
     }

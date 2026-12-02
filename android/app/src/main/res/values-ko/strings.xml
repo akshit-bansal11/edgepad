@@ -212,7 +212,7 @@
   <string name="control_color_auto">자동</string>
   <string name="control_color_custom">직접 지정</string>
   <string name="background">배경</string>
-  <string name="background_theme">테마</string>
+  <string name="background_theme">기본값</string>
   <string name="background_color">색상</string>
   <string name="background_gradient">그라데이션</string>
   <string name="background_image">이미지</string>
@@ -384,7 +384,7 @@
   <string name="controls_toggle_tile">%1$s 숨기기 또는 표시</string>
   <string name="controls_hide_dials">다이얼 숨기기</string>
   <string name="controls_hide_media">미디어 숨기기</string>
-  <string name="controls_blackout">대기 중 화면 끄기</string>
+  <string name="controls_blackout">10초 동안 사용하지 않으면 화면 끄기</string>
   <string name="controls_open">%1$s 열기</string>
   <string name="controls_needs_newer">이 노트북은 이 기능을 지원하지 않아요. 노트북의 Edgepad가 오래된 버전이면 업데이트한 뒤 다시 연결하세요.</string>
   <string name="node_move_left">왼쪽으로 이동</string>

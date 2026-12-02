@@ -222,7 +222,7 @@
   <string name="control_color_auto">ऑटो</string>
   <string name="control_color_custom">अपनी पसंद</string>
   <string name="background">बैकग्राउंड</string>
-  <string name="background_theme">थीम</string>
+  <string name="background_theme">डिफ़ॉल्ट</string>
   <string name="background_color">रंग</string>
   <string name="background_gradient">ग्रेडिएंट</string>
   <string name="background_image">इमेज</string>
@@ -402,7 +402,7 @@
   <string name="controls_toggle_tile">%1$s को छिपाएँ या दिखाएँ</string>
   <string name="controls_hide_dials">डायल छिपाएं</string>
   <string name="controls_hide_media">मीडिया छिपाएं</string>
-  <string name="controls_blackout">इस्तेमाल न होने पर स्क्रीन काली करें</string>
+  <string name="controls_blackout">10 सेकंड निष्क्रिय रहने पर स्क्रीन काली करें</string>
   <string name="controls_open">%1$s खोलें</string>
   <string name="controls_needs_newer">यह लैपटॉप यह सुविधा नहीं देता। अगर उस पर Edgepad का पुराना वर्शन है, तो उसे अपडेट करें, फिर दोबारा कनेक्ट करें।</string>
   <string name="node_move_left">बाएं ले जाएं</string>

@@ -220,7 +220,7 @@
   <string name="control_color_auto">Otomatik</string>
   <string name="control_color_custom">Özel</string>
   <string name="background">Arka plan</string>
-  <string name="background_theme">Tema</string>
+  <string name="background_theme">Varsayılan</string>
   <string name="background_color">Renk</string>
   <string name="background_gradient">Degrade</string>
   <string name="background_image">Resim</string>
@@ -397,7 +397,7 @@
   <string name="controls_toggle_tile">%1$s gizle veya göster</string>
   <string name="controls_hide_dials">Kadranları gizle</string>
   <string name="controls_hide_media">Medyayı gizle</string>
-  <string name="controls_blackout">Boştayken ekranı karart</string>
+  <string name="controls_blackout">10 sn boşta kalınca karart</string>
   <string name="controls_open">Aç: %1$s</string>
   <string name="controls_needs_newer">Bu bilgisayar bunu sunmuyor. Eski bir Edgepad çalıştırıyorsa güncelleyin, sonra yeniden bağlanın.</string>
   <string name="node_move_left">Sola taşı</string>

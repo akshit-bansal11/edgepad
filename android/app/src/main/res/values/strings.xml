@@ -229,7 +229,7 @@
   <string name="control_color_auto">Auto</string>
   <string name="control_color_custom">Custom</string>
   <string name="background">Background</string>
-  <string name="background_theme">Theme</string>
+  <string name="background_theme">Default</string>
   <string name="background_color">Colour</string>
   <string name="background_gradient">Gradient</string>
   <string name="background_image">Image</string>
@@ -415,7 +415,7 @@
   <string name="chip_on" translatable="false">✓ %1$s</string>
   <string name="controls_hide_dials">Hide dials</string>
   <string name="controls_hide_media">Hide media</string>
-  <string name="controls_blackout">Black out when idle</string>
+  <string name="controls_blackout">Black out after 10 seconds idle</string>
   <string name="controls_open">Open %1$s</string>
   <string name="controls_needs_newer">This laptop does not offer this. If it runs an older Edgepad, update it, then reconnect.</string>
   <string name="node_move_left">Move left</string>

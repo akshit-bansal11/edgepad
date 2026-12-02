@@ -223,7 +223,7 @@
   <string name="control_color_auto">Automatisch</string>
   <string name="control_color_custom">Eigen kleur</string>
   <string name="background">Achtergrond</string>
-  <string name="background_theme">Thema</string>
+  <string name="background_theme">Standaard</string>
   <string name="background_color">Kleur</string>
   <string name="background_gradient">Kleurverloop</string>
   <string name="background_image">Afbeelding</string>
@@ -402,7 +402,7 @@
   <string name="controls_toggle_tile">%1$s verbergen of tonen</string>
   <string name="controls_hide_dials">Regelaars verbergen</string>
   <string name="controls_hide_media">Media verbergen</string>
-  <string name="controls_blackout">Scherm zwart bij inactiviteit</string>
+  <string name="controls_blackout">Zwart na 10 s inactiviteit</string>
   <string name="controls_open">%1$s openen</string>
   <string name="controls_needs_newer">Deze laptop biedt dit niet. Draait er een oudere Edgepad op, werk die dan bij en verbind opnieuw.</string>
   <string name="node_move_left">Naar links verplaatsen</string>

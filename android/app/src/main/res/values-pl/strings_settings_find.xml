@@ -13,4 +13,5 @@
   <string name="profile_no_changes">Bez zmian</string>
   <string name="profiles_empty_title">Brak profili</string>
   <string name="profiles_needs_master">Wymaga przełącznika powyżej</string>
+  <string name="pointer_speed_row">Szybkość wskaźnika</string>
 </resources>

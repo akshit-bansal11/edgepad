@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad.screens
 
 import android.content.Context
+import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -91,7 +92,10 @@ internal class NavBar(
         super.onLayout(changed, left, top, right, bottom)
         ends.lastOrNull()?.let { end ->
             val over = end.right - (width - paddingRight)
-            if (over > 0 && end.left - over >= paddingLeft) end.offsetLeftAndRight(-over)
+            if (over > 0 && end.left - over >= paddingLeft) {
+                Log.w("Edgepad", "Nav bar end pulled in by $over px (bar $width, end ${end.left}..${end.right})")
+                end.offsetLeftAndRight(-over)
+            }
         }
     }
 

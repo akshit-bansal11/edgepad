@@ -13,4 +13,5 @@
   <string name="profile_no_changes">Без изменений</string>
   <string name="profiles_empty_title">Профилей пока нет</string>
   <string name="profiles_needs_master">Нужен переключатель выше</string>
+  <string name="pointer_speed_row">Скорость указателя</string>
 </resources>

@@ -18,19 +18,17 @@ import me.akshitbansal.edgepad.Type
 import java.util.Locale
 
 /**
- * A colour picked from a strip of round swatches, under a row with the hex of what is chosen and a swatch of
- * it. The chosen swatch wears an accent ring a little way out from its edge. Each swatch is drawn small in the
+ * A colour picked from a strip of round swatches, under a row with the hex of what is chosen, shown once. The
+ * chosen swatch wears an accent ring a little way out from its edge. Each swatch is drawn small in the
  * middle of a full-size touch target, and is named for a screen reader by its colour rather than its hex.
  * With `editable` the hex is a field too, so a colour that is not on the strip can be typed in.
  */
 object ColorPicker {
-    private const val SWATCH_DP = 28f
     private const val CHOICE_DP = 30f
     private const val RING_DP = 2f
 
     /** The ring's gap plus its own width: how far it stands out from the swatch on every side. */
     private const val RING_OUT_DP = 4f
-    private const val HEX_GAP_DP = 10f
     private const val HEX_FIELD_DP = 84f
     private const val HEX_DIGITS = 6
     private const val SHORT_HEX_DIGITS = 3
@@ -64,11 +62,6 @@ object ColorPicker {
         editable: Boolean = false,
         onChange: (Int) -> Unit,
     ): View {
-        val swatch =
-            View(ui.context).apply {
-                background = circle(ui, initial)
-                contentDescription = label
-            }
         var current = initial
         val hex: TextView =
             if (editable) hexField(ui, initial) else ui.secondary(hexOf(initial), Type.VALUE, ui.palette.dim)
@@ -85,7 +78,6 @@ object ColorPicker {
 
         fun choose(color: Int) {
             current = color
-            (swatch.background as GradientDrawable).setColor(color)
             hex.text = hexOf(color)
             mark(color)
             onChange(color)
@@ -142,22 +134,12 @@ object ColorPicker {
                         ui.text(label, Type.BODY, ui.palette.ink),
                         LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f),
                     )
-                    addView(
-                        hex,
-                        LinearLayout
-                            .LayoutParams(
-                                LinearLayout.LayoutParams.WRAP_CONTENT,
-                                LinearLayout.LayoutParams.WRAP_CONTENT,
-                            ).apply { marginEnd = ui.dp(HEX_GAP_DP) },
-                    )
-                    addView(swatch, LinearLayout.LayoutParams(ui.dp(SWATCH_DP), ui.dp(SWATCH_DP)))
+                    addView(hex)
                 }
             addView(head)
             addView(
                 HorizontalScrollView(ui.context).apply {
                     isHorizontalScrollBarEnabled = false
-                    isHorizontalFadingEdgeEnabled = true
-                    setFadingEdgeLength(ui.dp(Space.XL))
                     setPadding(0, 0, 0, ui.dp(Space.M))
                     addView(strip)
                 },

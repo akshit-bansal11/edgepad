@@ -228,7 +228,7 @@
   <string name="control_color_auto">Auto</string>
   <string name="control_color_custom">Personnalisée</string>
   <string name="background">Arrière-plan</string>
-  <string name="background_theme">Thème</string>
+  <string name="background_theme">Par défaut</string>
   <string name="background_color">Couleur</string>
   <string name="background_gradient">Dégradé</string>
   <string name="background_image">Image</string>
@@ -409,7 +409,7 @@
   <string name="controls_toggle_tile">Masquer ou afficher %1$s</string>
   <string name="controls_hide_dials">Masquer les règles</string>
   <string name="controls_hide_media">Masquer le média</string>
-  <string name="controls_blackout">Éteindre l’écran au repos</string>
+  <string name="controls_blackout">Noircir après 10 s d’inactivité</string>
   <string name="controls_open">Ouvrir %1$s</string>
   <string name="controls_needs_newer">Cet ordinateur ne propose pas cela. S’il utilise une ancienne version d’Edgepad, mettez-la à jour, puis reconnectez-vous.</string>
   <string name="node_move_left">Déplacer à gauche</string>

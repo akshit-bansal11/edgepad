@@ -119,12 +119,14 @@ class Ui(
 
     /**
      * A page that scrolls when it must and otherwise fills the screen, so [Column.grow] can push content
-     * down. A [bar] stays put above the scrolling part and a [footer] below it.
+     * down. A [bar] stays put above the scrolling part and a [footer] below it. [scrollBar] keeps a scroll
+     * bar drawn, for a page whose text runs past the screen without saying so.
      */
     fun page(
         bar: View? = null,
         centred: Boolean = false,
         footer: (Column.() -> Unit)? = null,
+        scrollBar: Boolean = false,
         fill: Column.() -> Unit,
     ): LinearLayout {
         val column =
@@ -150,7 +152,8 @@ class Ui(
         val scroll =
             ScrollView(context).apply {
                 isFillViewport = true
-                isVerticalScrollBarEnabled = false
+                isVerticalScrollBarEnabled = scrollBar
+                isScrollbarFadingEnabled = !scrollBar
                 // DES-D26: content fades at an edge it scrolls under; the platform draws nothing when it fits.
                 isVerticalFadingEdgeEnabled = true
                 setFadingEdgeLength(dp(FADE_EDGE_DP))

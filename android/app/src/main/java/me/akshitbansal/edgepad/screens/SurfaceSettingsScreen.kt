@@ -83,7 +83,7 @@ object SurfaceSettingsScreen {
             section(ui.string(R.string.gestures_title))
             card {
                 val pointer = ui.string(R.string.multiplier_value, settings.pointerSpeed)
-                add(ui.link(ui.string(R.string.gestures_title), pointer, rows.gestures))
+                add(ui.link(ui.string(R.string.pointer_speed_row), pointer, rows.gestures))
                 hairline()
                 add(ui.link(ui.string(R.string.shapes_title), shapesSummary(ui, settings), rows.shapes))
                 hairline()

@@ -218,7 +218,7 @@
   <string name="control_color_auto">自动</string>
   <string name="control_color_custom">自定义</string>
   <string name="background">背景</string>
-  <string name="background_theme">主题</string>
+  <string name="background_theme">默认</string>
   <string name="background_color">颜色</string>
   <string name="background_gradient">渐变</string>
   <string name="background_image">图片</string>
@@ -397,7 +397,7 @@
   <string name="controls_toggle_tile">隐藏或显示%1$s</string>
   <string name="controls_hide_dials">隐藏标尺</string>
   <string name="controls_hide_media">隐藏媒体</string>
-  <string name="controls_blackout">闲置时熄屏</string>
+  <string name="controls_blackout">闲置 10 秒后变黑</string>
   <string name="controls_open">打开%1$s</string>
   <string name="controls_needs_newer">这台电脑不支持此功能。如果它运行的是旧版 Edgepad，请更新后重新连接。</string>
   <string name="node_move_left">向左移动</string>

@@ -13,4 +13,5 @@
   <string name="profile_no_changes">Geen wijzigingen</string>
   <string name="profiles_empty_title">Nog geen profielen</string>
   <string name="profiles_needs_master">Heeft de schakelaar hierboven nodig</string>
+  <string name="pointer_speed_row">Aanwijzersnelheid</string>
 </resources>
