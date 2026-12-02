@@ -849,4 +849,7 @@
   <data name="Phone_Unnamed" xml:space="preserve">
     <value>هاتف</value>
   </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>التفاصيل في ملف السجل هذا:</value>
+  </data>
 </root>

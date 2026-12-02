@@ -839,4 +839,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Phone_Unnamed" xml:space="preserve">
     <value>Bir telefon</value>
   </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>Ayrıntılar bu günlük dosyasındadır:</value>
+  </data>
 </root>

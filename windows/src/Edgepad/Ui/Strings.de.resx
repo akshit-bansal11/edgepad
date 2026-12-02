@@ -849,4 +849,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Phone_Unnamed" xml:space="preserve">
     <value>Ein Telefon</value>
   </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>Einzelheiten stehen in dieser Protokolldatei:</value>
+  </data>
 </root>

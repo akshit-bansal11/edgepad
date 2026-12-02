@@ -849,4 +849,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Phone_Unnamed" xml:space="preserve">
     <value>スマートフォン</value>
   </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>詳細はこのログファイルにあります:</value>
+  </data>
 </root>

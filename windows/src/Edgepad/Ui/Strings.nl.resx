@@ -830,4 +830,7 @@
   <data name="Phone_Unnamed" xml:space="preserve">
     <value>Een telefoon</value>
   </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>De details staan in dit logbestand:</value>
+  </data>
 </root>

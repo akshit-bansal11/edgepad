@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Runtime.InteropServices;
 using Edgepad.Hooks;
 using Edgepad.Net;
 using Edgepad.Notifications;
@@ -17,7 +19,7 @@ namespace Edgepad;
 /// The entry point. An agent's hook command and Explorer's Send to are answered and leave at once; otherwise it settles
 /// which copy runs (a second launch, an update taking over, a restart as administrator) before the tray starts.
 /// </summary>
-internal static class Program
+internal static partial class Program
 {
     /// <summary>A newer copy sets this to ask the running one to quit.</summary>
     private const string QuitEventName = @"Local\Edgepad.Quit";
@@ -37,6 +39,45 @@ internal static class Program
             return HookClient.RunConsole(args);
         }
 
+        // First thing logged, so a start that dies later still leaves the facts a bug report needs (issue #158).
+        Log.Write($"Edgepad {Version} launched: {Environment.OSVersion.VersionString}, UI culture {CultureInfo.CurrentUICulture.Name}, {Environment.ProcessPath}");
+        try
+        {
+            return Run(args);
+        }
+        catch (Exception e)
+        {
+            Log.Write($"Startup failed: {e}");
+            ShowStartFailure();
+            return 1;
+        }
+    }
+
+    /// <summary>
+    /// One plain MessageBoxW, not <see cref="Ask"/> or TaskDialog: whatever failed to start may be what they need. The
+    /// English line always shows; the translated one only when the resources load.
+    /// </summary>
+    private static void ShowStartFailure()
+    {
+        var localized = string.Empty;
+        try
+        {
+            localized = Strings.App_StartFailed;
+        }
+        catch (Exception e)
+        {
+            Log.Write($"Start-failure text not localized: {e.Message}");
+        }
+
+        const uint okWithErrorIcon = 0x10;
+        _ = MessageBoxW(0, $"Edgepad could not start.\n\n{localized}\n\n{Log.FilePath}", "Edgepad", okWithErrorIcon);
+    }
+
+    [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial int MessageBoxW(nint window, string text, string caption, uint type);
+
+    private static int Run(string[] args)
+    {
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Write($"Unhandled: {e.ExceptionObject}");
 
         PhoneLabel.Unnamed = Strings.Phone_Unnamed;

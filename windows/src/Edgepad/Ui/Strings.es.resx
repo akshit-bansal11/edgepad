@@ -849,4 +849,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Phone_Unnamed" xml:space="preserve">
     <value>Un teléfono</value>
   </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>Los detalles están en este archivo de registro:</value>
+  </data>
 </root>

@@ -849,4 +849,7 @@
   <data name="Phone_Unnamed" xml:space="preserve">
     <value>एक फ़ोन</value>
   </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>विवरण इस लॉग फ़ाइल में हैं:</value>
+  </data>
 </root>

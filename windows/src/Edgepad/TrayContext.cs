@@ -334,7 +334,7 @@ internal sealed partial class TrayContext : ApplicationContext
         };
 
         // The exe's own icon (ApplicationIcon in the project), so the tray shows the Edgepad mark.
-        var mark = Environment.ProcessPath is { } exe ? Icon.ExtractAssociatedIcon(exe) : null;
+        var mark = ExeIcon();
         icon = new NotifyIcon { Icon = mark ?? SystemIcons.Application, Text = "Edgepad", ContextMenuStrip = menu, Visible = true };
         icon.BalloonTipClicked += (_, _) =>
         {
@@ -1179,6 +1179,7 @@ internal sealed partial class TrayContext : ApplicationContext
     /// </summary>
     private void ApplyTrayIcon()
     {
+        Icon? next = null;
         try
         {
             var name = Palette.TaskbarIsDark ? "Edgepad.Assets.tray-dark.ico" : "Edgepad.Assets.tray-light.ico";
@@ -1188,11 +1189,11 @@ internal sealed partial class TrayContext : ApplicationContext
                 return;
             }
 
-            var next = new Icon(stream);
-            var oldDot = dotted;
-            var oldHandle = dottedHandle;
-            dotted = null;
-            dottedHandle = 0;
+            // The size the tray draws at, so the shell does not scale a large icon down and soften the dot.
+            next = new Icon(stream, SystemInformation.SmallIconSize);
+            Icon shown = next;
+            Icon? dot = null;
+            nint handle = 0;
             if (wasConnected || updateReady)
             {
                 using var bitmap = next.ToBitmap();
@@ -1203,42 +1204,61 @@ internal sealed partial class TrayContext : ApplicationContext
                     using var ring = new SolidBrush(Palette.TaskbarIsDark ? Color.Black : Color.White);
                     if (wasConnected)
                     {
-                        var dot = new RectangleF(bitmap.Width - size, bitmap.Height - size, size - 1, size - 1);
+                        var spot = new RectangleF(bitmap.Width - size, bitmap.Height - size, size - 1, size - 1);
                         using var fill = new SolidBrush(Theme.Connected);
-                        graphics.FillEllipse(ring, RectangleF.Inflate(dot, 1.2f, 1.2f));
-                        graphics.FillEllipse(fill, dot);
+                        graphics.FillEllipse(ring, RectangleF.Inflate(spot, 1.2f, 1.2f));
+                        graphics.FillEllipse(fill, spot);
                     }
 
                     if (updateReady)
                     {
                         // Top right, opposite the connected dot, so both can show at once.
-                        var dot = new RectangleF(bitmap.Width - size, 0, size - 1, size - 1);
+                        var spot = new RectangleF(bitmap.Width - size, 0, size - 1, size - 1);
                         using var fill = new SolidBrush(Palette.Current.Accent);
-                        graphics.FillEllipse(ring, RectangleF.Inflate(dot, 1.2f, 1.2f));
-                        graphics.FillEllipse(fill, dot);
+                        graphics.FillEllipse(ring, RectangleF.Inflate(spot, 1.2f, 1.2f));
+                        graphics.FillEllipse(fill, spot);
                     }
                 }
 
-                dottedHandle = bitmap.GetHicon();
-                dotted = Icon.FromHandle(dottedHandle);
-                icon.Icon = dotted;
-            }
-            else
-            {
-                icon.Icon = next;
+                handle = bitmap.GetHicon();
+                dot = Icon.FromHandle(handle);
+                shown = dot;
             }
 
+            // Only now are the previous icons let go: a failure above leaves them in place and in use.
+            icon.Icon = shown;
+            var oldDot = dotted;
+            var oldHandle = dottedHandle;
+            dotted = dot;
+            dottedHandle = handle;
             themed?.Dispose();
             themed = next;
+            next = null;
             oldDot?.Dispose();
             if (oldHandle != 0)
             {
                 Theme.DestroyIcon(oldHandle);
             }
         }
-        catch (Exception e) when (e is ArgumentException or IOException or Win32Exception)
+        catch (Exception e) when (e is ArgumentException or IOException or Win32Exception or ExternalException)
         {
+            // GetHicon reports a GDI+ failure as a plain ExternalException.
+            next?.Dispose();
             Log.Write($"The tray icon could not follow the taskbar theme: {e.Message}");
+        }
+    }
+
+    /// <summary>The exe's own icon (ApplicationIcon in the project), or the stock one when it cannot be read.</summary>
+    private static Icon? ExeIcon()
+    {
+        try
+        {
+            return Environment.ProcessPath is { } exe ? Icon.ExtractAssociatedIcon(exe) : null;
+        }
+        catch (Exception e) when (e is ArgumentException or IOException or Win32Exception or UnauthorizedAccessException)
+        {
+            Log.Write($"The exe icon could not be read: {e.Message}");
+            return null;
         }
     }
 

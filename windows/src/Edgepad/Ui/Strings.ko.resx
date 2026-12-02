@@ -849,4 +849,7 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Phone_Unnamed" xml:space="preserve">
     <value>휴대폰</value>
   </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>자세한 내용은 이 로그 파일에 있습니다:</value>
+  </data>
 </root>

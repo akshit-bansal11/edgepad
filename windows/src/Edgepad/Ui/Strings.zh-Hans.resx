@@ -849,4 +849,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Phone_Unnamed" xml:space="preserve">
     <value>一部手机</value>
   </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>详细信息在此日志文件中:</value>
+  </data>
 </root>

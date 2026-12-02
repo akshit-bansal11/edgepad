@@ -849,4 +849,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Phone_Unnamed" xml:space="preserve">
     <value>Um celular</value>
   </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>Os detalhes estão neste arquivo de log:</value>
+  </data>
 </root>

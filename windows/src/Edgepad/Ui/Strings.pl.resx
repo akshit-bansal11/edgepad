@@ -849,4 +849,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Phone_Unnamed" xml:space="preserve">
     <value>Telefon</value>
   </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>Szczegóły są w tym pliku dziennika:</value>
+  </data>
 </root>

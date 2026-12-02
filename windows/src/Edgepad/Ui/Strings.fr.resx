@@ -849,4 +849,7 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Phone_Unnamed" xml:space="preserve">
     <value>Un téléphone</value>
   </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>Les détails se trouvent dans ce fichier journal :</value>
+  </data>
 </root>
