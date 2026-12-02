@@ -41,14 +41,17 @@ extension MacKey {
     public static let pageDown = MacKey(0x79)
     public static let forwardDelete = MacKey(0x75)
     public static let help = MacKey(0x72)
+    public static let fn = MacKey(0x3F)
+    public static let n = MacKey(0x2D)
 }
 
-/// The four modifier families; the left and right keys of each count the same.
+/// The modifier families; the left and right keys of each count the same.
 public enum Modifier {
     case command
     case shift
     case control
     case option
+    case fn
 }
 
 extension MacKey {
@@ -59,6 +62,7 @@ extension MacKey {
         case .shift, .rightShift: return .shift
         case .control, .rightControl: return .control
         case .option, .rightOption: return .option
+        case .fn: return .fn
         default: return nil
         }
     }

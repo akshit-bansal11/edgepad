@@ -534,10 +534,11 @@ final class DispatcherTests: XCTestCase {
         XCTAssertEqual(input.calls.count, 1)
     }
 
-    func testNotificationsAreDropped() {
+    func testNotificationsPressFnN() {
         dispatcher.handle(.runAction(id: ActionId.notifications.rawValue))
 
-        XCTAssertEqual(dispatcher.dropped, 1)
+        XCTAssertEqual(dispatcher.dropped, 0)
+        XCTAssertEqual(input.calls, ["chord 63,45"])
     }
 
     func testMutingTheMicrophoneTogglesIt() {

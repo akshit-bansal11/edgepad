@@ -284,9 +284,12 @@ public final class Dispatcher {
         case .search:
             // Spotlight.
             input.chord([.command, .space])
-        case .notifications, .macroBase, .macroCloseBase:
-            // Notifications: macOS has no default shortcut for it. The macro blocks are handled before this
-            // switch; their cases are here only so the switch stays exhaustive.
+        case .notifications:
+            // Notification Center: Fn+N, the default since macOS 12. HW: verify; a Mac with the shortcut off or
+            // older than 12 does nothing, and no TEXT 24 feature token names this control.
+            input.chord([.fn, .n])
+        case .macroBase, .macroCloseBase:
+            // The macro blocks are handled before this switch; their cases are here only so it stays exhaustive.
             return false
         case .sleep, .hibernate, .restart, .shutDown, .powerCancel:
             return power?.run(action) ?? false
