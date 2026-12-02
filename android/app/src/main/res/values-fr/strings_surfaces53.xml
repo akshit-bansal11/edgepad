@@ -11,4 +11,8 @@
   <string name="stats_unavailable">Indisponible sur cet ordinateur</string>
   <string name="action_nav_back">Précédent</string>
   <string name="action_nav_forward">Suivant</string>
+  <string name="media_seek_back">Reculer</string>
+  <string name="media_seek_forward">Avancer</string>
+  <string name="seconds_value">%1$d s</string>
+  <string name="air_mouse_hint">Inclinez le téléphone pour déplacer le pointeur. Posez un doigt sur le pavé pour faire pause.</string>
 </resources>

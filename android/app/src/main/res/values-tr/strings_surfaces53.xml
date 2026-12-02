@@ -11,4 +11,8 @@
   <string name="stats_unavailable">Bu dizüstünde kullanılamıyor</string>
   <string name="action_nav_back">Geri</string>
   <string name="action_nav_forward">İleri</string>
+  <string name="media_seek_back">Geri atla</string>
+  <string name="media_seek_forward">İleri atla</string>
+  <string name="seconds_value">%1$d sn</string>
+  <string name="air_mouse_hint">İşaretçiyi hareket ettirmek için telefonu eğin. Duraklatmak için pede bir parmak koyun.</string>
 </resources>

@@ -8,8 +8,8 @@
   <string name="widgets_layout_title">विजेट लेआउट</string>
   <string name="widgets_layout_hint">विजेट को खिसकाने के लिए खींचें। आकार बदलने के लिए उसे दबाकर रखें।</string>
   <string name="widget_clock">घड़ी</string>
-  <string name="widget_system">सिस्टम</string>
-  <string name="widget_network">नेटवर्क</string>
+  <string name="widget_system">CPU, GPU, RAM</string>
+  <string name="widget_network">नेटवर्क गति</string>
   <string name="widget_ai">AI उपयोग</string>
   <string name="sys_title">आँकड़े</string>
   <string name="sys_cpu">CPU</string>
@@ -51,7 +51,6 @@
   <string name="perm_channel">स्वीकृतियां</string>
   <string name="perm_notif">एक AI एजेंट को स्वीकृति चाहिए।</string>
   <!-- System and Developer hubs: the Phone and Network pages. No plurals: nothing here is a count. -->
-  <string name="dev_title">डेवलपर</string>
   <string name="dev_ai">AI</string>
   <string name="hub_switch_laptop">%1$s, डिवाइस बदलें</string>
   <string name="phone_battery">बैटरी</string>

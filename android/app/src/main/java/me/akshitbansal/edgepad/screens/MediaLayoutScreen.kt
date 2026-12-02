@@ -10,10 +10,12 @@ import android.view.MotionEvent
 import android.view.RoundedCorner
 import android.view.View
 import android.view.accessibility.AccessibilityNodeProvider
+import android.widget.LinearLayout
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
+import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.link.blob.MediaIconStore
 import me.akshitbansal.edgepad.surface.BatteryStrip
@@ -28,6 +30,7 @@ import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.PieceGeometry
 import me.akshitbansal.edgepad.surface.RulerGeometry
 import me.akshitbansal.edgepad.surface.RulerPainter
+import me.akshitbansal.edgepad.surface.Seek
 import me.akshitbansal.edgepad.surface.SurfacePainter
 import me.akshitbansal.edgepad.surface.SurfaceWidget
 import me.akshitbansal.edgepad.surface.WidgetPainter
@@ -52,6 +55,8 @@ object MediaLayoutScreen {
         settings: Settings,
         scope: Scope = Scope.MEDIA,
         developer: Boolean = false,
+        /** Whether the laptop can seek, which puts the two skip buttons' seconds in the panel. */
+        seek: Boolean = false,
         onBack: () -> Unit,
     ): View {
         val canvas = Editor(ui.context, settings, scope, developer)
@@ -65,31 +70,34 @@ object MediaLayoutScreen {
                 backLabel = ui.string(if (widgets) R.string.widgets_title else R.string.settings_surface_title),
                 done = onBack,
             ) { close ->
-                EditorFrame.sizePanel(
-                    ui,
-                    if (widgets) null else ui.string(R.string.media_scale),
-                    if (widgets) {
-                        null
-                    } else {
-                        EditorFrame.Slider(
-                            scaleRange.steps,
-                            scaleRange.stepOf(settings.mediaScale),
-                            { step -> ui.string(R.string.multiplier_value, scaleRange.valueAt(step)) },
-                        ) { step ->
-                            settings.mediaScale = scaleRange.valueAt(step)
-                            canvas.rescale()
-                        }
-                    },
-                    {
-                        canvas.reset()
-                        if (!widgets) {
-                            settings.mediaScale = Settings.DEFAULT_MEDIA_SCALE
-                            canvas.rescale()
-                        }
-                        close()
-                    },
-                    close,
-                )
+                val panel =
+                    EditorFrame.sizePanel(
+                        ui,
+                        if (widgets) null else ui.string(R.string.media_scale),
+                        if (widgets) {
+                            null
+                        } else {
+                            EditorFrame.Slider(
+                                scaleRange.steps,
+                                scaleRange.stepOf(settings.mediaScale),
+                                { step -> ui.string(R.string.multiplier_value, scaleRange.valueAt(step)) },
+                            ) { step ->
+                                settings.mediaScale = scaleRange.valueAt(step)
+                                canvas.rescale()
+                            }
+                        },
+                        {
+                            canvas.reset()
+                            if (!widgets) {
+                                settings.mediaScale = Settings.DEFAULT_MEDIA_SCALE
+                                canvas.rescale()
+                            }
+                            close()
+                        },
+                        close,
+                    )
+                if (seek && !widgets) (panel as? LinearLayout)?.addView(seekRows(ui, settings), 1)
+                panel
             }
         TipCard.show(
             root,
@@ -100,6 +108,37 @@ object MediaLayoutScreen {
         )
         return root
     }
+
+    /** The skip buttons' seconds, one slider each, for a laptop that can seek. */
+    private fun seekRows(
+        ui: Ui,
+        settings: Settings,
+    ): View =
+        LinearLayout(ui.context).apply {
+            orientation = LinearLayout.VERTICAL
+            val rows =
+                listOf(
+                    Triple(R.string.media_seek_back, { settings.seekBack }, { v: Int -> settings.seekBack = v }),
+                    Triple(
+                        R.string.media_seek_forward,
+                        { settings.seekForward },
+                        { v: Int -> settings.seekForward = v },
+                    ),
+                )
+            for ((label, read, write) in rows) {
+                val value = ui.text(ui.string(R.string.seconds_value, read()), Type.SMALL, ui.palette.dim)
+                val head = LinearLayout(ui.context)
+                head.addView(ui.text(ui.string(label), Type.VALUE, ui.palette.ink, face = Type.bold))
+                head.addView(value, LinearLayout.LayoutParams(-2, -2).apply { marginStart = ui.dp(Space.S) })
+                addView(head)
+                addView(
+                    ui.ruler(Seek.MAX_SECONDS - Seek.MIN_SECONDS, read() - Seek.MIN_SECONDS) { step ->
+                        write(step + Seek.MIN_SECONDS)
+                        value.text = ui.string(R.string.seconds_value, step + Seek.MIN_SECONDS)
+                    },
+                )
+            }
+        }
 
     /** The surface's own proportions: a piece is dragged by its centre and stored as fractions of the size. */
     private class Editor(

@@ -11,4 +11,8 @@
   <string name="stats_unavailable">Indisponível neste notebook</string>
   <string name="action_nav_back">Voltar</string>
   <string name="action_nav_forward">Avançar</string>
+  <string name="media_seek_back">Voltar</string>
+  <string name="media_seek_forward">Avançar</string>
+  <string name="seconds_value">%1$d s</string>
+  <string name="air_mouse_hint">Incline o celular para mover o ponteiro. Apoie um dedo no pad para pausar.</string>
 </resources>

@@ -11,4 +11,8 @@
   <string name="stats_unavailable">غير متاح على هذا الكمبيوتر</string>
   <string name="action_nav_back">رجوع</string>
   <string name="action_nav_forward">تقدم</string>
+  <string name="media_seek_back">تخطي للخلف</string>
+  <string name="media_seek_forward">تخطي للأمام</string>
+  <string name="seconds_value">%1$d ث</string>
+  <string name="air_mouse_hint">أمل الهاتف لتحريك المؤشر. ضع إصبعا على اللوحة للإيقاف المؤقت.</string>
 </resources>

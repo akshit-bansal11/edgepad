@@ -42,6 +42,7 @@ import me.akshitbansal.edgepad.link.Output
 import me.akshitbansal.edgepad.link.OutputName
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.ControlId
+import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.OutputKind
 import me.akshitbansal.edgepad.screens.Carry
@@ -335,9 +336,9 @@ class ControlSurface(
         } else {
             mapOf(
                 action(R.id.action_play_pause, R.string.surface_play_pause) to { send(ActionId.PLAY_PAUSE.frame()) },
-                action(R.id.action_next_track, R.string.surface_next) to { send(ActionId.NEXT_TRACK.frame()) },
+                action(R.id.action_next_track, R.string.surface_next) to { send(transportFrame(ActionId.NEXT_TRACK)) },
                 action(R.id.action_previous_track, R.string.surface_previous) to {
-                    send(ActionId.PREVIOUS_TRACK.frame())
+                    send(transportFrame(ActionId.PREVIOUS_TRACK))
                 },
                 action(R.id.action_controls, R.string.surface_controls) to onOpenControls,
                 action(R.id.action_type_text, R.string.keyboard_type_text) to ::typeText,
@@ -1411,7 +1412,7 @@ class ControlSurface(
                 buttonDown = button
                 haptic()
                 Sounds.click(context)
-                send(button.frame())
+                send(transportFrame(button))
             }
 
             media && !scrubOnADial && state.duration > 0 && progressHit.contains(x, y) -> {
@@ -1790,6 +1791,15 @@ class ControlSurface(
         trail[trailHead * 2 + 1] = if (midpoint) (fingerYs[0] + fingerYs[1]) / 2 else fingerYs[0]
         trailLength = minOf(trailLength + 1, TRAIL)
     }
+
+    /** Skip buttons seek by seconds when the laptop can; otherwise they are the previous and next track. */
+    private fun transportFrame(action: ActionId): Frame =
+        when {
+            Feature.SEEK !in state.features -> action.frame()
+            action == ActionId.PREVIOUS_TRACK -> Seek.frame(-settings.seekBack)
+            action == ActionId.NEXT_TRACK -> Seek.frame(settings.seekForward)
+            else -> action.frame()
+        }
 
     private fun transportAt(
         x: Float,

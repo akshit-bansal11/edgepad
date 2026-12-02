@@ -11,4 +11,8 @@
   <string name="stats_unavailable">इस लैपटॉप पर उपलब्ध नहीं</string>
   <string name="action_nav_back">पीछे</string>
   <string name="action_nav_forward">आगे</string>
+  <string name="media_seek_back">पीछे जाएँ</string>
+  <string name="media_seek_forward">आगे जाएँ</string>
+  <string name="seconds_value">%1$d से.</string>
+  <string name="air_mouse_hint">पॉइंटर हिलाने के लिए फ़ोन झुकाएँ। रोकने के लिए पैड पर एक उँगली रखें।</string>
 </resources>

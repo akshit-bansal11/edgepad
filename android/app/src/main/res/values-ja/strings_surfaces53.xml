@@ -11,4 +11,8 @@
   <string name="stats_unavailable">このノートパソコンでは利用できません</string>
   <string name="action_nav_back">戻る</string>
   <string name="action_nav_forward">進む</string>
+  <string name="media_seek_back">戻る</string>
+  <string name="media_seek_forward">進む</string>
+  <string name="seconds_value">%1$d 秒</string>
+  <string name="air_mouse_hint">スマホを傾けるとポインターが動きます。パッドに指を置くと一時停止します。</string>
 </resources>

@@ -7,6 +7,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.text.TextPaint
+import android.util.Log
 import android.util.TypedValue
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
@@ -244,6 +245,10 @@ class BatteryStrip(
             labels += chips[i].textWidth
         }
         val squeeze = if (labels > 0f) ((roomPx - fixed) / labels).coerceIn(0f, 1f) else 1f
+        // The only way a label is cut: even at the floor size the strip has less room than its text needs.
+        if (squeeze < 1f) {
+            Log.w("BatteryStrip", "labels cut: room=$roomPx fixed=$fixed labels=$labels size=${text.textSize}")
+        }
         for (i in 0 until count) {
             val chip = chips[i]
             chip.textWidth *= squeeze

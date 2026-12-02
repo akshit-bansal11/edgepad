@@ -1562,6 +1562,7 @@ class MainActivity :
                         settings,
                         state.macros,
                         onSaved = { goTo(Screen.SHAPES) },
+                        navKeys = Feature.NAV_KEYS in state.features,
                         onBack = { navigateBack() },
                     )
                 }
@@ -1575,7 +1576,7 @@ class MainActivity :
                 }
 
                 Screen.MEDIA_LAYOUT -> {
-                    MediaLayoutScreen.build(ui, settings) { navigateBack() }
+                    MediaLayoutScreen.build(ui, settings, seek = Feature.SEEK in state.features) { navigateBack() }
                 }
 
                 Screen.GAMEPAD_LAYOUT -> {

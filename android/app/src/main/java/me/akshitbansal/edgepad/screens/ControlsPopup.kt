@@ -196,7 +196,7 @@ class ControlsPopup(
         SYSTEM(R.string.sys_title, StencilIcon.Kind.SYSTEM),
 
         /** Developer: the AI page. Drawn only with Developer mode on. */
-        DEVELOPER(R.string.dev_title, StencilIcon.Kind.DEVELOPER),
+        DEVELOPER(R.string.dev_ai, StencilIcon.Kind.DEVELOPER),
 
         /** Power: lock, sleep, hibernate, restart and shut down. Always drawn, for the page names what it can do. */
         POWER(R.string.controls_power, StencilIcon.Kind.POWER),

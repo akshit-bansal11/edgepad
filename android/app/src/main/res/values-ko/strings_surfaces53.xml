@@ -11,4 +11,8 @@
   <string name="stats_unavailable">이 노트북에서는 사용할 수 없음</string>
   <string name="action_nav_back">뒤로</string>
   <string name="action_nav_forward">앞으로</string>
+  <string name="media_seek_back">뒤로 건너뛰기</string>
+  <string name="media_seek_forward">앞으로 건너뛰기</string>
+  <string name="seconds_value">%1$d 초</string>
+  <string name="air_mouse_hint">휴대폰을 기울여 포인터를 움직입니다. 패드에 손가락을 올리면 일시정지합니다.</string>
 </resources>

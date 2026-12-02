@@ -8,8 +8,8 @@
   <string name="widgets_layout_title">Widget layout</string>
   <string name="widgets_layout_hint">Drag a widget to move it. Hold it to change its size.</string>
   <string name="widget_clock">Clock</string>
-  <string name="widget_system">System</string>
-  <string name="widget_network">Network</string>
+  <string name="widget_system">CPU, GPU, RAM</string>
+  <string name="widget_network">Network speed</string>
   <string name="widget_ai">AI usage</string>
   <string name="sys_title">Stats</string>
   <string name="sys_cpu">CPU</string>
@@ -56,7 +56,6 @@
   <string name="perm_channel">Approvals</string>
   <string name="perm_notif">An AI agent needs approval.</string>
   <!-- System and Developer hubs: the Phone and Network pages. No plurals: nothing here is a count. -->
-  <string name="dev_title">Developer</string>
   <string name="dev_ai">AI</string>
   <string name="hub_switch_laptop">%1$s, switch device</string>
   <string name="phone_battery">Battery</string>

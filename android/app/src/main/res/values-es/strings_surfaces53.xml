@@ -11,4 +11,8 @@
   <string name="stats_unavailable">No disponible en este portátil</string>
   <string name="action_nav_back">Atrás</string>
   <string name="action_nav_forward">Adelante</string>
+  <string name="media_seek_back">Retroceder</string>
+  <string name="media_seek_forward">Avanzar</string>
+  <string name="seconds_value">%1$d s</string>
+  <string name="air_mouse_hint">Inclina el teléfono para mover el puntero. Apoya un dedo en el panel para pausar.</string>
 </resources>

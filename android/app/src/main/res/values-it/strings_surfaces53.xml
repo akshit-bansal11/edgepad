@@ -11,4 +11,8 @@
   <string name="stats_unavailable">Non disponibile su questo portatile</string>
   <string name="action_nav_back">Indietro</string>
   <string name="action_nav_forward">Avanti</string>
+  <string name="media_seek_back">Indietro</string>
+  <string name="media_seek_forward">Avanti</string>
+  <string name="seconds_value">%1$d s</string>
+  <string name="air_mouse_hint">Inclina il telefono per muovere il puntatore. Appoggia un dito sul pad per mettere in pausa.</string>
 </resources>

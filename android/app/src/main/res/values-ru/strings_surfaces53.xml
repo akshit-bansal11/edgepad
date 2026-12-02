@@ -11,4 +11,8 @@
   <string name="stats_unavailable">Недоступно на этом ноутбуке</string>
   <string name="action_nav_back">Назад</string>
   <string name="action_nav_forward">Вперёд</string>
+  <string name="media_seek_back">Назад</string>
+  <string name="media_seek_forward">Вперёд</string>
+  <string name="seconds_value">%1$d с</string>
+  <string name="air_mouse_hint">Наклоняйте телефон, чтобы двигать указатель. Приложите палец к панели, чтобы приостановить.</string>
 </resources>

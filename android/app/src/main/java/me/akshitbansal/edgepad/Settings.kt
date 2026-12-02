@@ -14,6 +14,7 @@ import me.akshitbansal.edgepad.surface.MediaPiece
 import me.akshitbansal.edgepad.surface.NO_DIAL
 import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.Profile
+import me.akshitbansal.edgepad.surface.Seek
 import me.akshitbansal.edgepad.surface.Strokes
 import me.akshitbansal.edgepad.surface.SurfaceWidget
 import me.akshitbansal.edgepad.surface.resolveStoredDial
@@ -359,6 +360,16 @@ class Settings(
             val scale = value.coerceIn(MIN_MEDIA_SCALE, MAX_MEDIA_SCALE)
             prefs.edit().putFloat(layoutKey(KEY_MEDIA_SCALE), scale).apply()
         }
+
+    /** Seconds the skip-back button jumps, with a laptop that can seek. */
+    var seekBack: Int
+        get() = prefs.getInt("seekBack", Seek.DEFAULT_BACK).coerceIn(Seek.MIN_SECONDS, Seek.MAX_SECONDS)
+        set(value) = prefs.edit().putInt("seekBack", value.coerceIn(Seek.MIN_SECONDS, Seek.MAX_SECONDS)).apply()
+
+    /** Seconds the skip-forward button jumps, with a laptop that can seek. */
+    var seekForward: Int
+        get() = prefs.getInt("seekForward", Seek.DEFAULT_FORWARD).coerceIn(Seek.MIN_SECONDS, Seek.MAX_SECONDS)
+        set(value) = prefs.edit().putInt("seekForward", value.coerceIn(Seek.MIN_SECONDS, Seek.MAX_SECONDS)).apply()
 
     /** The pattern's cell size, in dp. */
     var patternSize by bounded(KEY_PATTERN_SIZE, DEFAULT_PATTERN_SIZE, MIN_PATTERN_SIZE, MAX_PATTERN_SIZE)

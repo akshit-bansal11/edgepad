@@ -8,8 +8,8 @@
   <string name="widgets_layout_title">Widget-Anordnung</string>
   <string name="widgets_layout_hint">Zieh ein Widget, um es zu verschieben. Halte es gedrückt, um seine Größe zu ändern.</string>
   <string name="widget_clock">Uhr</string>
-  <string name="widget_system">System</string>
-  <string name="widget_network">Netzwerk</string>
+  <string name="widget_system">CPU, GPU, RAM</string>
+  <string name="widget_network">Netzwerktempo</string>
   <string name="widget_ai">KI-Nutzung</string>
   <string name="sys_title">Statistiken</string>
   <string name="sys_cpu">CPU</string>
@@ -51,7 +51,6 @@
   <string name="perm_channel">Genehmigungen</string>
   <string name="perm_notif">Ein KI-Agent braucht eine Genehmigung.</string>
   <!-- System and Developer hubs: the Phone and Network pages. No plurals: nothing here is a count. -->
-  <string name="dev_title">Entwickler</string>
   <string name="dev_ai">KI</string>
   <string name="hub_switch_laptop">%1$s, Gerät wechseln</string>
   <string name="phone_battery">Akku</string>

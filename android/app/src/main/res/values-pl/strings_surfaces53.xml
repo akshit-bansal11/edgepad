@@ -11,4 +11,8 @@
   <string name="stats_unavailable">Niedostępne na tym laptopie</string>
   <string name="action_nav_back">Wstecz</string>
   <string name="action_nav_forward">Dalej</string>
+  <string name="media_seek_back">Przewiń wstecz</string>
+  <string name="media_seek_forward">Przewiń do przodu</string>
+  <string name="seconds_value">%1$d s</string>
+  <string name="air_mouse_hint">Przechyl telefon, aby przesunąć wskaźnik. Połóż palec na panelu, aby wstrzymać.</string>
 </resources>

@@ -127,7 +127,10 @@ object GestureScreen {
         val sensors = ui.context.getSystemService(SensorManager::class.java)
         val gyroscope = sensors?.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
         val air = ui.toggle(ui.string(R.string.controls_air_mouse), settings.airMouse && gyroscope != null) { }
-        card(Space.XL) { add(air) }
+        card(Space.S) { add(air) }
+        // One line on how it is held, so the switch is not a guess (UX-21).
+        val hint = ui.secondary(ui.string(R.string.air_mouse_hint), Type.SMALL)
+        add(hint.apply { setPadding(ui.dp(Space.L), 0, ui.dp(Space.L), ui.dp(Space.XL)) })
         val tuning =
             card(Space.L) {
                 add(

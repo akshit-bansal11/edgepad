@@ -8,8 +8,8 @@
   <string name="widgets_layout_title">Disposition des widgets</string>
   <string name="widgets_layout_hint">Faites glisser un widget pour le déplacer. Maintenez-le appuyé pour changer sa taille.</string>
   <string name="widget_clock">Horloge</string>
-  <string name="widget_system">Système</string>
-  <string name="widget_network">Réseau</string>
+  <string name="widget_system">CPU, GPU, RAM</string>
+  <string name="widget_network">Débit réseau</string>
   <string name="widget_ai">Utilisation de l’IA</string>
   <string name="sys_title">Statistiques</string>
   <string name="sys_cpu">CPU</string>
@@ -51,7 +51,6 @@
   <string name="perm_channel">Approbations</string>
   <string name="perm_notif">Un agent IA a besoin d’une approbation.</string>
   <!-- System and Developer hubs: the Phone and Network pages. No plurals: nothing here is a count. -->
-  <string name="dev_title">Développeur</string>
   <string name="dev_ai">IA</string>
   <string name="hub_switch_laptop">%1$s, changer d’appareil</string>
   <string name="phone_battery">Batterie</string>
