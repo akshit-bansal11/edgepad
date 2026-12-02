@@ -48,9 +48,9 @@
          version Avalonia.FreeDesktop 12.1.4 asks for, so only one copy is ever restored. -->
     <PackageReference Include="Tmds.DBus.Protocol" Version="0.95.2" />
     <!-- The tray, the trust prompt and the Security window (Ui/). -->
-    <PackageReference Include="Avalonia" Version="12.2.1" />
-    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="Avalonia" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.4" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.4" />
     <!-- Rasterises an SVG icon for a macro button (Platform/LinuxMacroIcons.cs). SkiaSharp itself is not referenced
          directly: it arrives through Avalonia, at 3.119.4. 5.1.1 is the last Svg.Skia whose SkiaSharp floor
          (>= 3.119.2) and HarfBuzzSharp (8.3.1.3) match Avalonia 12.1.4's; 5.2.0 and later need SkiaSharp 4.148, which

@@ -29,6 +29,9 @@ jobs:
         run: >
           ./gradlew --no-daemon --continue --write-verification-metadata sha256
           ktlintCheck lint testDebugUnitTest assembleDebug
+      - name: TEMP print diff
+        if: always()
+        run: git diff --no-color -- android/gradle/verification-metadata.xml | sed 's/^/DIFFLINE /'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: verification-metadata
