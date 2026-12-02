@@ -8,7 +8,11 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Changed
 
-- **Dependencies.** Avalonia 12.2.1, xunit.v3 4.0.3, NAudio.Wasapi 3.3.0, System.Management 11.0.0, the .NET SDK 11.0.100, Gradle 9.9.3, the Android Gradle plugin 9.5.3, and the website's lucide-react, motion, @radix-ui/react-tabs, postcss and cross-spawn. The GitHub Actions in the workflows move to their latest releases.
+- **Dependencies.** xunit.v3 4.0.3, NAudio.Wasapi 3.3.0, System.Management 11.0.0, the .NET SDK 11.0.100, Gradle 9.9.3, the Android Gradle plugin 9.5.3, and the website's lucide-react, motion, @radix-ui/react-tabs, postcss and cross-spawn. The GitHub Actions in the workflows move to their latest releases.
+
+### Added
+
+- **Phone: tiles per row on the Controls page.** A slider under Controls settings holds each row to 1, 2, 3 or 4 tiles (Auto lets the page choose, as before), so the grid no longer depends on the count alone (issue #104).
 
 ### Fixed
 

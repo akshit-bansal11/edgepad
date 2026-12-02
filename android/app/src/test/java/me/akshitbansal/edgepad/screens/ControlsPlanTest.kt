@@ -86,4 +86,22 @@ class ControlsPlanTest {
         assertEquals(0..8, pages[0])
         assertEquals(9..13, pages[1])
     }
+
+    @Test
+    fun aChosenRowHoldsThatManyTilesAcrossAndNeverScrolls() {
+        for (screen in screens) {
+            val across = ControlsPlan.width(screen.first) - 2 * padSide
+            val room = ControlsPlan.maxHeight(screen.second) - header - padBottom - dots
+            for (perRow in 1..4) {
+                val plan = ControlsPlan.fit(9, across, room, gap, perRow)
+                assertEquals(perRow, plan.columns)
+                assertTrue(plan.rows * plan.tileHeight + (plan.rows - 1) * gap <= room)
+            }
+        }
+    }
+
+    @Test
+    fun aRowWiderThanTheTilesIsHeldToTheTiles() {
+        assertEquals(2, ControlsPlan.fit(2, 600, 600, gap, 4).columns)
+    }
 }

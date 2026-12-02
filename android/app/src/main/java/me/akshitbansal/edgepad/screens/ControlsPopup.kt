@@ -37,6 +37,9 @@ object ControlsPlan {
     const val DEFAULT_PER_PAGE = 9
     val PER_PAGE = 2..12
 
+    /** Tiles in a row: 0 lets the fit choose, 1 to 4 holds the row to that many. */
+    val COLUMNS = 0..4
+
     /** How much of its tile a picture fills: 30 to 80 percent in steps of 5, 50 until the owner moves it. */
     val ICON_PERCENT = 30..80
     const val ICON_PERCENT_STEP = 5
@@ -70,10 +73,12 @@ object ControlsPlan {
         width: Int,
         height: Int,
         gap: Int,
+        perRow: Int = 0,
     ): Fit {
         if (cells <= 0) return Fit(1, 0, width.coerceAtLeast(1), 0)
         var best = Fit(1, cells, 1, 1)
-        for (columns in 1..cells) {
+        val tries = if (perRow > 0) minOf(perRow, cells)..minOf(perRow, cells) else 1..cells
+        for (columns in tries) {
             val rows = (cells + columns - 1) / columns
             val tileWidth = ((width - (columns - 1) * gap) / columns).coerceAtLeast(1)
             val room = ((height - (rows - 1) * gap) / rows).coerceAtLeast(1)
@@ -333,7 +338,7 @@ class ControlsPopup(
                 tileNote.measuredHeight
             }
         val room = ControlsPlan.maxHeight(screenHeight) - ui.dp(HEADER_DP) - ui.dp(Space.L) - taken - dots
-        return ControlsPlan.fit(cells, across, room, ui.dp(Space.S))
+        return ControlsPlan.fit(cells, across, room, ui.dp(Space.S), settings.controlsColumns)
     }
 
     /** The laptop named its features after the popup opened: the tiles are drawn again from them. */
