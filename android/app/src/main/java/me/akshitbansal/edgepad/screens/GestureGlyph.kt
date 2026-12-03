@@ -30,6 +30,9 @@ class GestureGlyph(
     ink: Int,
     dim: Int,
 ) : View(host) {
+    /** For layout tools only (lint ViewConstructor); the app always passes its gesture and colours. */
+    constructor(host: Context) : this(host, 1, Gesture.Kind.TAP, 0, 0)
+
     private val dots = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ink }
     private val strokes =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {

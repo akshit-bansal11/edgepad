@@ -32,6 +32,7 @@ object EditorFrame {
     private const val EDGE_DP = 8f
     private const val TOP_DP = 6f
     private const val TITLE_TOP_DP = 15f
+
     // The options sheet: half the width and all the height below its button sideways; upright, three quarters of
     // the width and half the height. Its options scroll inside it.
     private const val POPUP_WIDE_SIDEWAYS = 0.5f
