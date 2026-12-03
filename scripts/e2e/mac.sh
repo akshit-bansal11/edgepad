@@ -75,9 +75,9 @@ redacted_copy() {
   for f in "$support"/*; do
     [ -f "$f" ] || continue
     case "$(basename "$f")" in
-      paired-links.txt) cut -f2 "$f" >> "$keys" || true
+      paired-links.txt) { cut -f2 "$f" | grep -v "^$" >> "$keys"; } || true
         awk -F'\t' -v OFS='\t' '{ $2 = "<redacted>"; print }' "$f" > "$dest/paired-links.txt" ;;
-      pairings.txt) cut -f3 "$f" >> "$keys" || true
+      pairings.txt) { cut -f3 "$f" | grep -v "^$" >> "$keys"; } || true
         awk -F'\t' -v OFS='\t' '{ $3 = "<redacted>"; print }' "$f" > "$dest/pairings.txt" ;;
       *) cp "$f" "$dest/" ;;
     esac
@@ -506,6 +506,7 @@ fi
 cp "$HOME"/Library/Logs/Edgepad/edgepad.log* "$out/logs/" 2>/dev/null || true
 pkill -x Edgepad >/dev/null 2>&1 || true
 # Nothing secret may leave: pairing keys seen while redacting, and the token.
+# Empty lines are left out above: an empty pattern would match every file (a Keychain row's key column is empty).
 leaked=""
 if [ -s "$keys" ]; then
   leaked="$(grep -rlF -f "$keys" "$out" 2>/dev/null || true)"

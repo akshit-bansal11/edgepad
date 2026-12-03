@@ -129,10 +129,10 @@ public sealed class MprisTests
     [Fact]
     public void WithNoActiveWindowKnownNoPlayerIsInFront()
     {
-        // Wayland: the front is unknown, so a paused player alone is not shown.
+        // Wayland: the front is unknown, so nothing is in front, and a paused player alone is still shown.
         var players = MprisMap.Players([Player(Spotify, "Paused", 0, Track("A", [], 1))], "");
         Assert.False(players[0].InFront);
-        Assert.Null(new MediaPick().Choose(players, 0));
+        Assert.Equal(players[0].Id, new MediaPick().Choose(players, 0));
     }
 
     [Fact]
