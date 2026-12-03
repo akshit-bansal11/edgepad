@@ -546,6 +546,7 @@ internal sealed class PairedLinks
         // A new file already there means 5.2.9 ran after this build (a downgrade and back): the pairings made here are
         // kept, and for a phone in both the old file's line wins, as it is the newer.
         List<Link> kept = [];
+        string? before = null;
         if (File.Exists(path))
         {
             string current;
@@ -566,6 +567,7 @@ internal sealed class PairedLinks
                 return;
             }
 
+            before = current;
             kept.RemoveAll(link => Find(old, link.Id) is not null);
         }
 
@@ -574,13 +576,16 @@ internal sealed class PairedLinks
         // Write protects it the next time the file is written and the protector works.
         var moved = old.ConvertAll(link => Seal(new Link(link.Id, Plain, [.. link.Data], "", stamp, link.Name)));
 
+        var written = false;
         try
         {
             var all = kept.Concat(moved).ToList();
             PrivateStorage.Replace(path, temp => File.WriteAllLines(temp, all.Select(Format)));
+            written = true;
             if (!TryParseAll(File.ReadAllText(path), Parse, out var back) || back.Count != all.Count || !SameKeys(old, back))
             {
                 Log.Write($"The paired phones did not read back the same from {path}, so they stay in {legacyPath} for now");
+                Undo(before);
                 legacy = true;
                 return;
             }
@@ -593,7 +598,33 @@ internal sealed class PairedLinks
             // Not deleted means it is still the truth: Forget must reach it, or the next start would move a forgotten
             // phone back in.
             Log.Write($"The paired phones could not be moved from {legacyPath} to {path}, so they stay there for now: {e.Message}");
+            if (written)
+            {
+                Undo(before);
+            }
+
             legacy = true;
+        }
+    }
+
+    // Puts the new file back as it was before a move that did not finish: legacy mode only keeps the old file current, so
+    // a half-moved new file would bring a phone forgotten meanwhile back at the next start.
+    private void Undo(string? before)
+    {
+        try
+        {
+            if (before is null)
+            {
+                File.Delete(path);
+            }
+            else
+            {
+                PrivateStorage.Replace(path, temp => File.WriteAllText(temp, before));
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Write($"The paired phones at {path} could not be put back after a move that did not finish: {e.Message}");
         }
     }
 
