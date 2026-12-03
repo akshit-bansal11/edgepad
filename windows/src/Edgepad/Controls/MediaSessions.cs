@@ -133,7 +133,7 @@ internal sealed partial class MediaSessions : IDisposable
 
     /// <summary>
     /// Sends <paramref name="command"/> to the player the card shows, never to whichever session Windows calls current.
-    /// False when the card shows nothing or the player could not be asked; the caller then presses the media key.
+    /// False when the card shows nothing or the player could not be asked. The caller presses the media key only when the card shows no player.
     /// </summary>
     public bool Send(MediaCommand command)
     {
@@ -174,7 +174,7 @@ internal sealed partial class MediaSessions : IDisposable
         }
     }
 
-    /// <summary>Jumps to a point in the shown track. False when no system player is shown or it refuses seeking.</summary>
+    /// <summary>Jumps to a point in the shown track. False when no system player with a timeline is shown; true once the seek is asked of it, whether or not it obeys.</summary>
     /// <remarks>
     /// Guarded like <see cref="SnapshotAsync"/>: a player can answer null for either property, or vanish between
     /// the check and the call, and this runs on the session thread, where a player closing is not a reason to
@@ -216,8 +216,8 @@ internal sealed partial class MediaSessions : IDisposable
 
     /// <summary>
     /// Moves the shown track by <paramref name="seconds"/> from where it is now (the last report plus the time since, as the
-    /// card shows it), kept inside the track. False when no system player is shown (VLC reports no position), or the player
-    /// refuses seeking.
+    /// card shows it), kept inside the track. False when no system player with a timeline is shown (VLC reports no position);
+    /// true once the seek is asked of it, whether or not it obeys.
     /// </summary>
     public bool SeekBy(int seconds)
     {
@@ -381,7 +381,7 @@ internal sealed partial class MediaSessions : IDisposable
         var all = sessions;
         var now = Environment.TickCount64;
         var vlc = LookAtVlc(now);
-        var front = LookAtFront(now, all.Length > 0 || vlc.Open);
+        var front = LookAtFront(now, all.Length + (vlc.Open ? 1 : 0) >= 2);
 
         var players = new List<MediaPlayer>(all.Length + 1);
         var ids = new string?[all.Length];
@@ -534,7 +534,7 @@ internal sealed partial class MediaSessions : IDisposable
     }
 
     /// <summary>
-    /// The programs whose window is topmost on some display, read only while there is a player for it to matter to, and no
+    /// The programs whose window is topmost on some display, read only while two or more players compete for the card (a lone player is shown without it), and no
     /// more than once every <see cref="LookMs"/>.
     /// </summary>
     private HashSet<string> LookAtFront(long now, bool players)

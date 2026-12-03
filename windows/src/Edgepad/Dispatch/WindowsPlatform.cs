@@ -241,13 +241,16 @@ internal sealed class WindowsPlatform(
     /// </summary>
     private bool Media(MediaCommand command, Keys key)
     {
-        if (!media.Send(command) && !media.HasPlayer)
+        if (PressesMediaKey(media.Send(command), media.HasPlayer))
         {
             input.Chord(key);
         }
 
         return true;
     }
+
+    /// <summary>The media key stands in only when nothing was sent and the card shows no player.</summary>
+    internal static bool PressesMediaKey(bool sent, bool hasPlayer) => !sent && !hasPlayer;
 
     private static bool Do(Action action)
     {

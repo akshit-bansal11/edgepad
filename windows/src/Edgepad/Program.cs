@@ -30,6 +30,9 @@ internal static partial class Program
     /// <summary>This build's version, without the commit hash a release build appends.</summary>
     public static string Version => Application.ProductVersion.Split('+')[0];
 
+    /// <summary>True once the tray's message loop runs; an exception after that is not a failed start and goes unhandled.</summary>
+    private static bool running;
+
     [STAThread]
     private static int Main(string[] args)
     {
@@ -45,7 +48,7 @@ internal static partial class Program
         {
             return Run(args);
         }
-        catch (Exception e)
+        catch (Exception e) when (!running)
         {
             Log.Write($"Startup failed: {e}");
             ShowStartFailure();
@@ -189,6 +192,7 @@ internal static partial class Program
             var tray = new TrayContext(quit);
             try
             {
+                running = true;
                 Application.Run(tray);
             }
             finally
