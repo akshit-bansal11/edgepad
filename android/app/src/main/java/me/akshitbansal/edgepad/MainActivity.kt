@@ -368,6 +368,11 @@ class MainActivity :
     /** The pad's strokes while the session is open, so the gear's trip to the pen defaults keeps the undo history. */
     private var annotateStrokes: Strokes? = null
 
+    /** What Settings' status card was drawn from: the connected laptops' ids, then how many the phone knows. */
+    private var settingsDrawn: Pair<List<String>, Int>? = null
+
+    private fun settingsKey() = manager.laptops.filter { it.connected }.map { it.id } to manager.laptops.size
+
     /** The Presenter screen while it is the screen: the volume keys step its slides, and only while it is. */
     private var presenter: PresenterScreen? = null
 
@@ -1423,6 +1428,7 @@ class MainActivity :
                             Screen.MACRO_SETTINGS -> R.string.macros_title
                             else -> R.string.pairing_title
                         }
+                    settingsDrawn = settingsKey()
                     val linked =
                         manager.laptops.filter { it.connected }.map {
                             SettingsScreen.Linked(it.id, it.name, it.kind, it.rtt.median())
@@ -3326,8 +3332,9 @@ class MainActivity :
     /** Devices follows every laptop's state, the selected one's or not. */
     private fun refreshDevices() {
         if (screen == Screen.PAIRING) refreshPicker()
-        // Settings opens with the connected laptops: it is drawn again, like the pages that dim with them.
-        if (screen == Screen.SETTINGS) goTo(Screen.SETTINGS)
+        // Settings opens with the connected laptops: drawn again only when they change, so reading it does not jump to
+        // the top on every input-state frame.
+        if (screen == Screen.SETTINGS && settingsKey() != settingsDrawn) goTo(Screen.SETTINGS)
     }
 
     /**
