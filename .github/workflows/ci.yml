@@ -26,6 +26,8 @@ concurrency:
 
 jobs:
   android:
+    needs: changes
+    if: needs.changes.outputs.apps == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -53,6 +55,8 @@ jobs:
   # The shared core on Linux, where the Linux app will run it: catches anything that only passed because
   # Windows was forgiving (path case, file locks, line endings).
   core:
+    needs: changes
+    if: needs.changes.outputs.apps == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -62,6 +66,9 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
+          # NuGet packages from the last run, keyed on the lock files; locked restore still checks every hash.
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only core
       # The tests pin their culture, so a desktop in another language must not change a result (issue #126). Running them
@@ -85,6 +92,8 @@ jobs:
 
   # The Linux laptop app, on the OS it runs on. Built and tested only; nothing here can reach BlueZ.
   linux:
+    needs: changes
+    if: needs.changes.outputs.apps == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -94,6 +103,9 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
+          # NuGet packages from the last run, keyed on the lock files; locked restore still checks every hash.
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only linux
       # Self-contained single file: runs on a laptop with no .NET installed. The native libraries (SkiaSharp,
@@ -125,6 +137,8 @@ jobs:
   # The same quality gate on an arm64 machine. If the runner label is unavailable to this repo, delete this job: the
   # arm64 archive is still published by the linux job above (OD18).
   linux-arm64:
+    needs: changes
+    if: needs.changes.outputs.apps == 'true'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 25
     steps:
@@ -134,10 +148,15 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
+          # NuGet packages from the last run, keyed on the lock files; locked restore still checks every hash.
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only linux
 
   windows:
+    needs: changes
+    if: needs.changes.outputs.apps == 'true'
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -147,6 +166,9 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
+          # NuGet packages from the last run, keyed on the lock files; locked restore still checks every hash.
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only windows
       # PNGs of the Windows surfaces (windows/tests/Edgepad.Tests/DesignGallery.cs), for comparing with the design spec.
@@ -216,7 +238,10 @@ jobs:
   # Screenshots of the design gallery (android/app/src/debug/.../gallery), for comparing a screen with the design
   # spec. Never gates a pull request: a runner without KVM fails here with a readable reason and nothing else.
   android-gallery:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
+    needs: changes
+    if: >-
+      needs.changes.outputs.apps == 'true'
+      && (github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     continue-on-error: true
@@ -277,6 +302,8 @@ jobs:
           if-no-files-found: error
 
   macos:
+    needs: changes
+    if: needs.changes.outputs.apps == 'true'
     runs-on: macos-latest
     timeout-minutes: 25
     steps:
@@ -656,13 +683,16 @@ jobs:
       - name: Scan tracked files
         run: node scripts/scan-secrets.mjs
 
-  # Did this pull request touch what the site is built from? The site gate (site.yml) runs only when it did; a push
-  # to main or a hand-run has no base and always runs it. Same paths as site.yml's own push trigger.
-  site-changes:
+  # What did this pull request touch? A push to main or a hand-run has no base and runs everything.
+  # site: what the site is built from; the site gate (site.yml) runs only then. Same paths as site.yml's push trigger.
+  # apps: anything but Markdown and docs/. A change to only those skips the app builds and the gallery: no build,
+  # test or lint reads them (the design-doc job, which prints docs/, still runs). Skipped jobs pass ci-ok.
+  changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      changed: ${{ steps.diff.outputs.changed }}
+      site: ${{ steps.diff.outputs.site }}
+      apps: ${{ steps.diff.outputs.apps }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -672,22 +702,33 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [ -z "$BASE" ] || git diff --name-only "$BASE" HEAD | grep -qE '^(site/|protocol/|vercel\.json$|\.github/workflows/site\.yml$)'; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
+          if [ -z "$BASE" ]; then
+            printf 'site=true\napps=true\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files=$(git diff --name-only "$BASE" HEAD)
+          # A here-string, not a pipe: with pipefail, grep -q quitting early can fail the writer and flip the answer.
+          if grep -qE '^(site/|protocol/|vercel\.json$|\.github/workflows/site\.yml$)' <<< "$files"; then
+            echo "site=true" >> "$GITHUB_OUTPUT"
           else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "site=false" >> "$GITHUB_OUTPUT"
+          fi
+          if grep -qvE '(\.md$|^docs/)' <<< "$files"; then
+            echo "apps=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "apps=false" >> "$GITHUB_OUTPUT"
           fi
 
   site:
-    needs: site-changes
-    if: needs.site-changes.outputs.changed == 'true'
+    needs: changes
+    if: needs.changes.outputs.site == 'true'
     uses: ./.github/workflows/site.yml
 
   # The one check branch protection waits for, so adding or renaming a job above never needs a settings change.
   # It fails if any job failed or was cancelled; a job skipped on purpose passes.
   ci-ok:
     if: always()
-    needs: [android, core, linux, linux-arm64, windows, lockfiles, android-gallery, macos, plugin, design-doc, icons, secrets, video-sound, video-render, video, site-changes, site]
+    needs: [android, core, linux, linux-arm64, windows, lockfiles, android-gallery, macos, plugin, design-doc, icons, secrets, video-sound, video-render, video, changes, site]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed
