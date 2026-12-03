@@ -187,10 +187,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             hold: { [weak self] in self?.host?.holdOff() }, resume: { [weak self] in self?.host?.resume() })
         watch.start()
         sessionWatch = watch
-        server = RfcommServer(host: host, onStatus: { [weak self] in self?.setStatus($0) })
-        startServer()
-        // After the start, whose failure would otherwise overwrite the hint at once.
-        noteUpdatedVersion()
 
         // Off until the owner says yes (network.txt); only a phone that proves itself is handed to the host.
         network = NetworkServer(
@@ -212,6 +208,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         } else {
             firstRunQuestionDue = true
         }
+        // Bluetooth after Wi-Fi: publishing the RFCOMM record waits on the main thread while macOS asks for the
+        // Bluetooth permission, and a Wi-Fi phone must not wait on that answer too. applyNetwork() sets only the
+        // Wi-Fi hint, so the status line still ends with Bluetooth's own and the update notice.
+        server = RfcommServer(host: host, onStatus: { [weak self] in self?.setStatus($0) })
+        startServer()
+        // After the start, whose failure would otherwise overwrite the hint at once.
+        noteUpdatedVersion()
         watchInputPermission()
 
         // A sleeping Mac may come back without its Bluetooth record or its listener.

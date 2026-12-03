@@ -219,6 +219,36 @@ mkdir -p "$support"
 chmod 700 "$support"
 printf 'enabled=1\nport=%s\n' "$port" > "$support/network.txt"
 chmod 600 "$support/network.txt"
+
+# 4b. First launch, before any permission is granted: macOS puts up its Bluetooth (and Accessibility) prompts and
+# nobody answers them. 5.3.0 must listen for Wi-Fi phones all the same; 5.2.9, which published its Bluetooth record
+# first, is run too, to show the cause the 5.3.0 change removes.
+first_launch() {
+  local tag="$1" app="$2" r
+  open -n "$app"
+  if wait_for 20 "the $tag app to listen with its prompts unanswered" listening; then r=0; else r=1; fi
+  shot "first-launch-$tag"
+  quit_app
+  return "$r"
+}
+if [ -d "$old/Edgepad.app" ]; then
+  if first_launch "$old_version" "$old/Edgepad.app"; then
+    skip "cause-$old_version" "5.2.9 listened with its prompts up, so the prompt did not hold it on this runner"
+  else
+    pass "cause-$old_version: no listener while the Bluetooth prompt was unanswered (first-launch-$old_version.png)"
+  fi
+fi
+if [ -d "$tmp/new/Edgepad.app" ]; then
+  if first_launch new "$tmp/new/Edgepad.app"; then
+    pass "first-launch-listens: Wi-Fi up with the prompts unanswered (first-launch-new.png)"
+  else
+    fail "first-launch-listens" "no listener in 20 s while the prompts were unanswered (first-launch-new.png)"
+  fi
+fi
+# Back to what phase A expects: only network.txt, and no Keychain item from the runs above.
+find "$support" -mindepth 1 ! -name network.txt -exec rm -rf {} + 2>/dev/null || true
+security delete-generic-password -s me.akshitbansal.edgepad -a pairing-keys >/dev/null 2>&1 || true
+
 tcc_grant
 : > "$out/prompt-clicks.txt"
 prompt_clicker &
