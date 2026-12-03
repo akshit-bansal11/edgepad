@@ -100,3 +100,27 @@ code_from_dump() {
 phone_screen_size() {
   adb shell wm size | tr -d '\r' | sed -nE 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/p' | tail -1
 }
+
+# pass_first_run <label>: get from a fresh launch to the connection picker. Handles the opening splash
+# ("Tap anywhere to continue"), the intro guide (Skip / Next / Done) and the notification permission dialog.
+# Dump + screenshot after every step so a stuck screen is visible in the artifact. Bounded: 25 steps.
+pass_first_run() {
+  local label="$1" n b t
+  for n in $(seq 1 25); do
+    b="$(node_bounds "More ways to connect")"
+    if [ -n "$b" ]; then return 0; fi
+    # The splash has GitHub and Discord buttons: tap only the hint text's own bounds.
+    for t in "Tap anywhere to continue" Skip Done Next "While using the app" Allow; do
+      b="$(node_bounds "$t")"
+      if [ -n "$b" ]; then
+        diag "$label-step$n"
+        echo "[e2e] first-run step $n: tapping '$t'" >&2
+        tap_bounds "$b"
+        break
+      fi
+    done
+    sleep 2
+  done
+  diag "$label-first-run"
+  return 1
+}

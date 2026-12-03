@@ -142,6 +142,8 @@ pair_flow() {
   phone_launch
   sleep 3
   diag "$ph-launch" # first-run screens, if any, show up here
+  pass_first_run "$ph" ||
+    { rec FAIL "$ph-add-by-address" "stuck before the picker (see ui-$ph-first-run.xml)"; return 1; }
   tap_text "More ways to connect" "$ph-more-ways" ||
     { rec FAIL "$ph-add-by-address" "More ways to connect not found"; return 1; }
   tap_text "Add by address" "$ph-add-by-address" ||
