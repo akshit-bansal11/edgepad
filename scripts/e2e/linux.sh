@@ -289,6 +289,14 @@ else
   rec FAIL download-old "$ASSET not usable, asset names are in old-assets.txt"
 fi
 
+# /dev/uinput, as docs/LINUX.md's udev rule gives an owner: without it the app refuses input and the phone says
+# "cannot take input yet". Recorded, never fatal: the pairing and upgrade checks do not need it.
+if sudo modprobe uinput && sudo chmod 0666 /dev/uinput; then
+  rec PASS uinput
+else
+  rec SKIP uinput "could not open /dev/uinput to the runner user"
+fi
+
 # ---- 6. emulator ----
 if [ -f "$APK" ]; then
   if [ ! -e /dev/kvm ]; then

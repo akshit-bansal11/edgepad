@@ -35,11 +35,18 @@ public sealed class E2ePhone
 
         var state = Env("STATE") ?? throw new InvalidOperationException("EDGEPAD_E2E_STATE is not set");
         var hostPort = (Env("HOST") ?? "127.0.0.1:47321").Split(':');
-        using var client = new TcpClient { ReceiveTimeout = (int)Patience.TotalMilliseconds };
-        client.Connect(hostPort[0], int.Parse(hostPort[1], CultureInfo.InvariantCulture));
-        using var link = client.GetStream();
+        var host = hostPort[0];
+        var port = int.Parse(hostPort[1], CultureInfo.InvariantCulture);
 
-        var laptopId = LinkInitiator.Info(link).LaptopId;
+        // One mode per connection: each opens with its own "EDGL" header, so INFO gets a connection of its own.
+        byte[] laptopId;
+        using (var info = Connect(host, port))
+        {
+            laptopId = LinkInitiator.Info(info.GetStream()).LaptopId;
+        }
+
+        using var client = Connect(host, port);
+        using var link = client.GetStream();
         string deviceId;
         Initiated phone;
         if (mode == "pair")
@@ -75,6 +82,21 @@ public sealed class E2ePhone
     }
 
     private static string? Env(string name) => Environment.GetEnvironmentVariable(Prefix + name);
+
+    private static TcpClient Connect(string host, int port)
+    {
+        var client = new TcpClient { ReceiveTimeout = (int)Patience.TotalMilliseconds };
+        try
+        {
+            client.Connect(host, port);
+            return client;
+        }
+        catch
+        {
+            client.Dispose();
+            throw;
+        }
+    }
 
     private static bool Acknowledged(FrameStream frames)
     {

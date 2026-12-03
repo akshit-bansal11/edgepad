@@ -128,8 +128,13 @@ pass_first_run() {
 # surface_bounds: "x1 y1 x2 y2" of the laptop control surface (its content-desc starts "Laptop control
 # surface", with an optional sound-output suffix), or nothing while another screen is up.
 surface_bounds() {
-  dump | sed 's/<node /\n<node /g' | awk 'index($0, "content-desc=\"Laptop control surface") { print; exit }' |
-    sed -nE 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/p' || true
+  local nodes
+  nodes="$(dump | sed 's/<node /\n<node /g')"
+  # The CI dump showed the surface as a bare android.view.View with no content-desc. So when no node on screen
+  # has any text, the last plain View is the surface.
+  { awk 'index($0, "content-desc=\"Laptop control surface") { print; exit }' <<< "$nodes"
+    if ! grep -qE 'text="[^"]+"' <<< "$nodes"; then grep 'class="android.view.View"' <<< "$nodes" | tail -n 1; fi
+  } | head -n 1 | sed -nE 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/p' || true
 }
 
 # pass_post_pair <label>: after "Codes match" the phone shows "Before you start" (switches, then Continue).
