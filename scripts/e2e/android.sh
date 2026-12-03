@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# Phone-side helpers for the end-to-end scripts. Sourced, never run. Drives the emulator through adb and
+# uiautomator only: the app is not modified for tests.
+# shellcheck shell=bash
+
+OUT="${OUT:-e2e-out}"
+PKG=me.akshitbansal.edgepad
+SUMMARY="$OUT/summary.txt"
+
+# rec PASS|FAIL|SKIP <check> [reason]: one line per check, so nothing is omitted silently.
+rec() {
+  local verdict="$1" check="$2" reason="${3:-}"
+  if [ -n "$reason" ]; then
+    echo "$verdict $check: $reason" >>"$SUMMARY"
+  else
+    echo "$verdict $check" >>"$SUMMARY"
+  fi
+  echo "[e2e] $verdict $check${reason:+: $reason}" >&2
+}
+
+# The raw accessibility tree. Bounded: a hung adb must not eat the job's timeout.
+dump() {
+  timeout 30 adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 || true
+  timeout 30 adb exec-out cat /sdcard/u.xml 2>/dev/null | tr -d '\r' || true
+}
+
+shot() {
+  timeout 30 adb exec-out screencap -p >"$OUT/$1.png" 2>/dev/null || true
+}
+
+# diag <label>: what a person would want to see after a timeout. Callers add their own log tail.
+diag() {
+  dump >"$OUT/ui-$1.xml"
+  shot "ui-$1"
+}
+
+# node_bounds <needle> [class]: "x1 y1 x2 y2" of the first node whose text or content-desc equals the needle,
+# or (with a class and an empty needle) the first node of that class.
+node_bounds() {
+  local needle="$1" class="${2:-}"
+  dump | sed 's/<node /\n<node /g' | awk -v t="$needle" -v c="$class" '
+    c != "" && index($0, "class=\"" c "\"") { print; exit }
+    c == "" && (index($0, "text=\"" t "\"") || index($0, "content-desc=\"" t "\"")) { print; exit }' |
+    sed -nE 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/p' || true
+}
+
+# tap_bounds "x1 y1 x2 y2": tap the middle.
+tap_bounds() {
+  local x1 y1 x2 y2
+  read -r x1 y1 x2 y2 <<<"$1"
+  adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
+}
+
+# tap_text <text> <label>: up to 20 tries, 1 s apart. On failure: dump + screenshot, return 1.
+tap_text() {
+  local text="$1" label="$2" b i
+  for i in $(seq 1 20); do
+    b="$(node_bounds "$text")"
+    if [ -n "$b" ]; then
+      tap_bounds "$b"
+      return 0
+    fi
+    sleep 1
+  done
+  diag "$label"
+  return 1
+}
+
+# tap_edit <label>: tap the first EditText (the address dialog has one).
+tap_edit() {
+  local b i
+  for i in $(seq 1 20); do
+    b="$(node_bounds "" android.widget.EditText)"
+    if [ -n "$b" ]; then
+      tap_bounds "$b"
+      return 0
+    fi
+    sleep 1
+  done
+  diag "$1"
+  return 1
+}
+
+# type_address <host>: adb input text takes dots; spaces would need %s, so none are used.
+type_address() {
+  adb shell input text "$1"
+}
+
+# code_from_dump: the six digits from the content-desc "Pairing code: 1 2 3 4 5 6", or nothing.
+# The screen is FLAG_SECURE, so a screenshot is black; the accessibility tree is the only source.
+code_from_dump() {
+  local c
+  c="$(dump | grep -oE 'content-desc="Pairing code: [0-9 ]+"' | head -1 | sed -E 's/.*: //; s/"//; s/ //g' || true)"
+  if printf '%s' "$c" | grep -qE '^[0-9]{6}$'; then
+    printf '%s\n' "$c"
+  fi
+}
+
+# phone_screen_size: "W H", portrait-or-landscape as the device reports it now.
+phone_screen_size() {
+  adb shell wm size | tr -d '\r' | sed -nE 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/p' | tail -1
+}

@@ -1,0 +1,468 @@
+#!/usr/bin/env bash
+# Linux end to end: Android emulator phone + the Linux laptop app under Xvfb.
+#   A  pair with the released OLD_VERSION   B  upgrade to this branch, pairing survives
+#   C  fresh pairing on this branch         D  media card: phone tap flips the player's own PlaybackStatus
+# Run from the repo root. Needs env GH_TOKEN and OLD_VERSION. Every check writes one line to e2e-out/summary.txt.
+# A failed check never stops a later phase that can still run; the exit status is non-zero if any check is FAIL.
+set -euo pipefail
+
+OUT="$PWD/e2e-out"
+export OUT
+mkdir -p "$OUT"
+: >"$OUT/summary.txt"
+REPO_ROOT="$PWD"
+# shellcheck source=scripts/e2e/android.sh
+. "$REPO_ROOT/scripts/e2e/android.sh"
+
+OLD_VERSION="${OLD_VERSION:?OLD_VERSION is required}"
+RT="${RUNNER_TEMP:-$(mktemp -d)}"
+LINK_PORT=47321
+
+# The app gets its own home so it starts as a first run. Only the app runs with it: gradle, dotnet and the
+# emulator keep the real HOME for their caches.
+E2E_HOME="$RT/home"
+E2E_CONFIG="$E2E_HOME/.config"
+E2E_CACHE="$E2E_HOME/.cache"
+E2E_DATA="$E2E_HOME/.local/share"
+CFG="$E2E_CONFIG/edgepad"
+LOG="$E2E_DATA/Edgepad/edgepad.log"
+KEYS="$RT/keys.txt" # pairing keys seen while redacting; outside e2e-out, only used to prove none leaked
+
+APP_PID=""
+XVFB_PID=""
+WM_PID=""
+MPV_PID=""
+HAVE_NEW=0
+HAVE_OLD=0
+HAVE_PHONE=0
+PAIRING_BLOCKED=0
+FINISHED=0
+
+app() {
+  env HOME="$E2E_HOME" XDG_CONFIG_HOME="$E2E_CONFIG" XDG_CACHE_HOME="$E2E_CACHE" XDG_DATA_HOME="$E2E_DATA" "$@"
+}
+
+start_app() { # <binary> <out file>
+  app "$1" >"$2" 2>&1 &
+  APP_PID=$!
+}
+
+stop_app() {
+  [ -n "$APP_PID" ] || return 0
+  kill -TERM "$APP_PID" 2>/dev/null || true
+  local i
+  for i in $(seq 1 10); do
+    kill -0 "$APP_PID" 2>/dev/null || break
+    sleep 1
+  done
+  kill -KILL "$APP_PID" 2>/dev/null || true
+  wait "$APP_PID" 2>/dev/null || true
+  APP_PID=""
+}
+
+log_size() {
+  if [ -f "$LOG" ]; then wc -c <"$LOG"; else echo 0; fi
+}
+
+log_since() { # <offset>: the log from a recorded byte offset, so phases never read each other's lines
+  [ -f "$LOG" ] || return 0
+  tail -c +$(($1 + 1)) "$LOG" 2>/dev/null || true
+}
+
+# wait_log <offset> <ERE> <timeout s> <label>: bounded; on timeout keep the log tail and the phone's screen.
+wait_log() {
+  local off="$1" pat="$2" secs="$3" label="$4" i
+  for i in $(seq 1 "$secs"); do
+    if log_since "$off" | grep -qE "$pat"; then return 0; fi
+    sleep 1
+  done
+  log_since "$off" | tail -n 60 >"$OUT/logtail-$label.txt" || true
+  diag "$label"
+  return 1
+}
+
+wait_until() { # <timeout s> <command...>
+  local secs="$1" i
+  shift
+  for i in $(seq 1 "$secs"); do
+    if "$@" >/dev/null 2>&1; then return 0; fi
+    sleep 1
+  done
+  return 1
+}
+
+listening() { ss -ltn | grep -q ":$LINK_PORT "; }
+
+# copy_config_redacted <dest>: only known files; the key column of both pairing formats is never copied.
+copy_config_redacted() {
+  mkdir -p "$1"
+  local f
+  for f in network.txt clipboard.txt updates.txt; do
+    if [ -f "$CFG/$f" ]; then cp "$CFG/$f" "$1/$f"; fi
+  done
+  if [ -f "$CFG/paired-links.txt" ]; then # idHex TAB base64(key) TAB name
+    cut -f2 "$CFG/paired-links.txt" >>"$KEYS" || true
+    awk -F'\t' -v OFS='\t' '{ $2 = "<redacted>"; print }' "$CFG/paired-links.txt" >"$1/paired-links.txt"
+  fi
+  if [ -f "$CFG/pairings.txt" ]; then # idHex scheme base64 deviceId added name
+    cut -f3 "$CFG/pairings.txt" >>"$KEYS" || true
+    awk -F'\t' -v OFS='\t' '{ $3 = "<redacted>"; print }' "$CFG/pairings.txt" >"$1/pairings.txt"
+  fi
+}
+
+seed_config() {
+  rm -rf "$CFG"
+  mkdir -p -m 0700 "$CFG"
+  printf 'enabled=1\nport=%s\n' "$LINK_PORT" >"$CFG/network.txt"
+  printf 'off\n' >"$CFG/clipboard.txt"
+  printf 'enabled=0\n' >"$CFG/updates.txt"
+}
+
+# wait_laptop_up: tray or fallback window, then the listener (no log line exists for the listener).
+wait_laptop_up() { # <label>
+  if ! wait_until 60 listening; then
+    tail -n 60 "$LOG" >"$OUT/logtail-$1.txt" 2>/dev/null || true
+    ss -ltn >"$OUT/ss-$1.txt" 2>&1 || true
+    return 1
+  fi
+}
+
+phone_grant() {
+  adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
+}
+
+phone_launch() {
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null
+}
+
+# pair_flow <phase> <log offset>: add by address on the phone, type the phone's code on the laptop, confirm.
+# Records <phase>-pair-code, <phase>-paired, <phase>-connected. Returns 1 when the phase cannot go on.
+pair_flow() {
+  local ph="$1" off="$2" code win
+  phone_launch
+  sleep 3
+  diag "$ph-launch" # first-run screens, if any, show up here
+  tap_text "More ways to connect" "$ph-more-ways" ||
+    { rec FAIL "$ph-add-by-address" "More ways to connect not found"; return 1; }
+  tap_text "Add by address" "$ph-add-by-address" ||
+    { rec FAIL "$ph-add-by-address" "Add by address not found"; return 1; }
+  tap_edit "$ph-address-field" || { rec FAIL "$ph-add-by-address" "address field not found"; return 1; }
+  type_address 10.0.2.2
+  tap_text "Connect" "$ph-connect" || { rec FAIL "$ph-add-by-address" "Connect button not found"; return 1; }
+  rec PASS "$ph-add-by-address"
+
+  code=""
+  for _ in $(seq 1 30); do
+    code="$(code_from_dump)"
+    [ -n "$code" ] && break
+    sleep 1
+  done
+  if [ -z "$code" ]; then
+    diag "$ph-pairing-code"
+    rec FAIL pairing-code "uiautomator returned no content-desc on the FLAG_SECURE screen (see ui-$ph-pairing-code.xml)"
+    PAIRING_BLOCKED=1
+    return 1
+  fi
+  rec PASS "$ph-pair-code"
+
+  win="$(timeout 30 xdotool search --sync --name "Pair a phone" 2>/dev/null | head -1 || true)"
+  if [ -z "$win" ]; then
+    xwd -root -silent 2>/dev/null | convert xwd:- "$OUT/ui-$ph-no-window.png" 2>/dev/null || true
+    rec FAIL "$ph-paired" "laptop window 'Pair a phone' did not appear"
+    return 1
+  fi
+  xdotool windowfocus "$win" 2>/dev/null || true
+  sleep 1
+  xdotool type --delay 80 "$code"
+  xdotool key Return
+  tap_text "Codes match" "$ph-codes-match" || { rec FAIL "$ph-paired" "Codes match button not found"; return 1; }
+
+  if wait_log "$off" 'Paired link:' 30 "$ph-paired"; then rec PASS "$ph-paired"; else
+    rec FAIL "$ph-paired" "no 'Paired link:' in the laptop log in 30 s"
+    return 1
+  fi
+  if wait_log "$off" 'Connected link:' 30 "$ph-connected"; then rec PASS "$ph-connected"; else
+    rec FAIL "$ph-connected" "no 'Connected link:' in the laptop log in 30 s"
+    return 1
+  fi
+}
+
+skip_phases() { # <reason> <checks...>
+  local reason="$1" c
+  shift
+  for c in "$@"; do rec SKIP "$c" "$reason"; done
+}
+
+finish() {
+  local rc=$?
+  [ "$FINISHED" = 1 ] && return 0
+  FINISHED=1
+  set +e
+  if [ "$rc" != 0 ] && ! grep -q '^FAIL' "$OUT/summary.txt"; then
+    rec FAIL script "aborted with status $rc"
+  fi
+  stop_app
+  [ -n "$MPV_PID" ] && kill "$MPV_PID" 2>/dev/null
+  [ -n "$WM_PID" ] && kill "$WM_PID" 2>/dev/null
+  [ -n "$XVFB_PID" ] && kill "$XVFB_PID" 2>/dev/null
+  [ -n "${DBUS_SESSION_BUS_PID:-}" ] && kill "$DBUS_SESSION_BUS_PID" 2>/dev/null
+  cp "$E2E_DATA"/Edgepad/edgepad.log* "$OUT/" 2>/dev/null
+  if command -v adb >/dev/null 2>&1; then
+    adb logcat -d -b crash >"$OUT/logcat-crash.txt" 2>&1
+    adb logcat -d '*:E' >"$OUT/logcat-errors.txt" 2>&1
+    adb emu kill >/dev/null 2>&1
+  fi
+  [ -f "$REPO_ROOT/emulator.log" ] && cp "$REPO_ROOT/emulator.log" "$OUT/emulator.log"
+  loginctl show-session auto >"$OUT/loginctl-session.txt" 2>&1
+  # Nothing secret may leave: pairing keys seen while redacting, and the token.
+  local leaked
+  if [ -s "$KEYS" ]; then
+    leaked="$(grep -rlF -f "$KEYS" "$OUT" 2>/dev/null)"
+    if [ -n "$leaked" ]; then
+      echo "$leaked" | xargs rm -f
+      rec FAIL secrets-in-output "a pairing key was found in e2e-out and the file was deleted"
+    fi
+  fi
+  if [ -n "${GH_TOKEN:-}" ]; then
+    leaked="$(grep -rlF "$GH_TOKEN" "$OUT" 2>/dev/null)"
+    if [ -n "$leaked" ]; then
+      echo "$leaked" | xargs rm -f
+      rec FAIL secrets-in-output "GH_TOKEN was found in e2e-out and the file was deleted"
+    fi
+  fi
+  if grep -q '^FAIL' "$OUT/summary.txt"; then exit 1; fi
+  exit "$rc"
+}
+trap finish EXIT
+
+# ---- 1. setup -----------------------------------------------------------------------------------------------
+sudo apt-get update -y >/dev/null
+sudo apt-get install -y --no-install-recommends xvfb xdotool openbox imagemagick x11-apps dbus-x11 mpv mpv-mpris \
+  ffmpeg playerctl libfontconfig1 libice6 libsm6 >/dev/null
+MPRIS_SO="$(dpkg -L mpv-mpris 2>/dev/null | grep -E 'mpris\.so$' | head -1 || true)"
+echo "mpv-mpris plugin: ${MPRIS_SO:-not found}" >"$OUT/mpris-plugin.txt"
+
+# ---- 4. build this branch ----
+if dotnet publish linux/src/Edgepad.Linux/Edgepad.Linux.csproj -c Release -r linux-x64 --self-contained \
+  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true \
+  -o "$RT/new" >"$OUT/build-linux.txt" 2>&1; then
+  HAVE_NEW=1
+  rec PASS build-linux
+else
+  tail -n 40 "$OUT/build-linux.txt" >&2 || true
+  rec FAIL build-linux "dotnet publish failed, see build-linux.txt"
+fi
+APK="$REPO_ROOT/android/app/build/outputs/apk/debug/app-debug.apk"
+if (cd android && ./gradlew --no-daemon assembleDebug) >"$OUT/build-apk.txt" 2>&1 && [ -f "$APK" ]; then
+  rec PASS build-apk
+else
+  tail -n 40 "$OUT/build-apk.txt" >&2 || true
+  rec FAIL build-apk "gradle assembleDebug failed, see build-apk.txt"
+fi
+
+# ---- 5. old build ----
+OLD_BIN=""
+ASSET="Edgepad-$OLD_VERSION-linux-x64.tar.gz"
+mkdir -p "$RT/old"
+if gh release download "v$OLD_VERSION" -R akshit-bansal11/edgepad -p "$ASSET" -D "$RT/old" >/dev/null 2>&1 &&
+  tar -xzf "$RT/old/$ASSET" -C "$RT/old" && [ -x "$RT/old/edgepad-$OLD_VERSION/edgepad" ]; then
+  OLD_BIN="$RT/old/edgepad-$OLD_VERSION/edgepad"
+  HAVE_OLD=1
+  rec PASS download-old
+else
+  gh release view "v$OLD_VERSION" -R akshit-bansal11/edgepad --json assets -q ".assets[].name" \
+    >"$OUT/old-assets.txt" 2>&1 || true
+  rec FAIL download-old "$ASSET not usable, asset names are in old-assets.txt"
+fi
+
+# ---- 6. emulator ----
+if [ -f "$APK" ]; then
+  if [ ! -e /dev/kvm ]; then
+    rec FAIL emulator "no /dev/kvm on this runner"
+  else
+    echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
+      sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+    sudo udevadm control --reload-rules
+    sudo udevadm trigger --name-match=kvm
+    sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+    # avdmanager and the emulator disagree on the default AVD folder (XDG vs ~/.android): pin it for both.
+    export ANDROID_AVD_HOME="$HOME/.android/avd"
+    mkdir -p "$ANDROID_AVD_HOME"
+    export PATH="$ANDROID_HOME/platform-tools:$PATH"
+    yes | "$sdk/sdkmanager" --licenses >/dev/null 2>&1 || true
+    "$sdk/sdkmanager" --install "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" >/dev/null
+    echo no | "$sdk/avdmanager" create avd -n e2e -k "system-images;android-34;google_apis;x86_64" -d pixel_5 >/dev/null
+    nohup "$ANDROID_HOME/emulator/emulator" -avd e2e -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect \
+      -no-snapshot >"$REPO_ROOT/emulator.log" 2>&1 &
+    booted=0
+    if timeout 120 adb wait-for-device; then
+      for _ in $(seq 1 120); do
+        if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then booted=1; break; fi
+        sleep 3
+      done
+    fi
+    if [ "$booted" = 1 ]; then
+      adb install -r "$APK" >/dev/null
+      phone_grant
+      adb shell settings put secure immersive_mode_confirmations confirmed || true
+      HAVE_PHONE=1
+      rec PASS emulator
+    else
+      tail -n 60 "$REPO_ROOT/emulator.log" >"$OUT/emulator-tail.txt" || true
+      rec FAIL emulator "did not boot in time, see emulator-tail.txt"
+    fi
+  fi
+else
+  rec SKIP emulator "no APK was built"
+fi
+
+# ---- 2/3. fresh state, display, bus ----
+mkdir -p "$E2E_HOME" "$E2E_CACHE" "$E2E_DATA/Edgepad"
+seed_config
+Xvfb :99 -screen 0 1280x800x24 >"$OUT/xvfb.txt" 2>&1 &
+XVFB_PID=$!
+export DISPLAY=:99
+wait_until 30 xdotool getdisplaygeometry || rec FAIL display "Xvfb did not come up"
+eval "$(dbus-launch --sh-syntax)"
+openbox >"$OUT/openbox.txt" 2>&1 &
+WM_PID=$!
+sleep 2
+
+# ---- 7. phase A: pair with the old release ----
+A_ID=""
+if [ "$HAVE_OLD" = 1 ] && [ "$HAVE_PHONE" = 1 ]; then
+  off=$(log_size)
+  start_app "$OLD_BIN" "$OUT/app-old.out"
+  if wait_laptop_up a-old-listen; then
+    rec PASS a-listener
+    if pair_flow a "$off"; then
+      A_ID="$(log_since "$off" | sed -nE 's/.*Paired link:([0-9a-f]{32}).*/\1/p' | head -1 || true)"
+      if [ -f "$CFG/paired-links.txt" ] && [ "$(wc -l <"$CFG/paired-links.txt")" = 1 ] &&
+        [ ! -e "$CFG/pairings.txt" ]; then
+        rec PASS a-old-store
+      else
+        ls -la "$CFG" >"$OUT/a-config-listing.txt" 2>&1 || true
+        rec FAIL a-old-store "expected paired-links.txt with 1 line and no pairings.txt"
+      fi
+      shot a-paired
+    fi
+  else
+    rec FAIL a-listener "nothing listened on port $LINK_PORT within 60 s"
+  fi
+  copy_config_redacted "$OUT/config-before"
+  stop_app
+else
+  skip_phases "needs the old release and the emulator" a-listener a-add-by-address a-pair-code a-paired a-connected \
+    a-old-store
+fi
+
+# ---- 8. phase B: upgrade, pairing survives ----
+if [ "$PAIRING_BLOCKED" = 1 ]; then
+  skip_phases "pairing code unreadable, see pairing-code" b-migrated b-connected b-no-refusal b-store b-device-id
+elif [ -n "$A_ID" ] && [ "$HAVE_NEW" = 1 ]; then
+  off=$(log_size)
+  start_app "$RT/new/Edgepad.Linux" "$OUT/app-new.out"
+  if wait_laptop_up b-listen; then
+    adb shell am force-stop "$PKG" || true
+    phone_launch
+    if wait_log "$off" "Connected link:$A_ID" 60 b-connected; then rec PASS b-connected; else
+      rec FAIL b-connected "phone did not reconnect to the migrated pairing in 60 s (see ui-b-connected.xml)"
+    fi
+    if log_since "$off" | grep -qE 'Moved 1 paired phone\(s\) from'; then rec PASS b-migrated; else
+      rec FAIL b-migrated "no 'Moved 1 paired phone(s) from' in the log"
+    fi
+    if log_since "$off" | grep -qE 'Refused link:|Paired link:'; then
+      rec FAIL b-no-refusal "the upgraded laptop refused or re-paired the phone"
+    else rec PASS b-no-refusal; fi
+    if [ -f "$CFG/pairings.txt" ] && [ ! -e "$CFG/paired-links.txt" ] && [ "$(wc -l <"$CFG/pairings.txt")" = 1 ] &&
+      [ "$(cut -f2 "$CFG/pairings.txt")" = plain ] && cut -f5 "$CFG/pairings.txt" | grep -qE '^[0-9]+$'; then
+      rec PASS b-store
+    else
+      rec FAIL b-store "expected pairings.txt, 1 line, scheme plain, numeric added time, and no paired-links.txt"
+    fi
+    # The phone sends its device id (TEXT 43) right after the handshake.
+    got=0
+    for _ in $(seq 1 10); do
+      if [ -f "$CFG/pairings.txt" ] && cut -f4 "$CFG/pairings.txt" | grep -qE '^[0-9a-f]{32}$'; then got=1; break; fi
+      sleep 1
+    done
+    if [ "$got" = 1 ]; then rec PASS b-device-id; else
+      rec FAIL b-device-id "column 4 is not a 32-hex device id in 10 s"
+    fi
+    shot b-resumed
+  else
+    rec FAIL b-listen "nothing listened on port $LINK_PORT within 60 s"
+  fi
+  copy_config_redacted "$OUT/config-after"
+  stop_app
+else
+  skip_phases "phase A did not pair, or the new build is missing" \
+    b-migrated b-connected b-no-refusal b-store b-device-id
+fi
+
+# ---- 9. phase C: fresh pairing on this branch ----
+C_OK=0
+if [ "$PAIRING_BLOCKED" = 1 ]; then
+  skip_phases "pairing code unreadable, see pairing-code" c-add-by-address c-pair-code c-paired c-connected
+elif [ "$HAVE_NEW" = 1 ] && [ "$HAVE_PHONE" = 1 ]; then
+  rm -f "$CFG/pairings.txt" "$CFG/trusted-phone.txt" "$CFG/paired-links.txt"
+  adb shell pm clear "$PKG" >/dev/null || true
+  phone_grant
+  off=$(log_size)
+  start_app "$RT/new/Edgepad.Linux" "$OUT/app-new-c.out"
+  if wait_laptop_up c-listen; then
+    if pair_flow c "$off"; then
+      C_OK=1
+      sleep 2
+      shot c-paired # only after "Codes match": the code screen itself is black (FLAG_SECURE)
+    fi
+  else
+    rec FAIL c-listen "nothing listened on port $LINK_PORT within 60 s"
+  fi
+else
+  skip_phases "needs the new build and the emulator" c-add-by-address c-pair-code c-paired c-connected
+fi
+
+# ---- 10. media ----
+if [ "$C_OK" = 1 ]; then
+  ffmpeg -loglevel error -f lavfi -i "sine=frequency=440:duration=600" -metadata title="Edgepad E2E Song" \
+    -metadata artist="Edgepad" "$RT/e2e.ogg" || true
+  start_mpv() { # [extra mpv args]
+    mpv --no-video --ao=null --force-window=no --idle=no "$@" "$RT/e2e.ogg" >"$OUT/mpv.out" 2>&1 &
+    MPV_PID=$!
+  }
+  playing() { [ "$(playerctl -p mpv status 2>/dev/null)" = Playing ]; }
+  paused() { [ "$(playerctl -p mpv status 2>/dev/null)" = Paused ]; }
+  start_mpv
+  if ! wait_until 15 playing && [ -n "$MPRIS_SO" ]; then # the plugin may not autoload on this image
+    kill "$MPV_PID" 2>/dev/null || true
+    start_mpv "--script=$MPRIS_SO"
+  fi
+  if wait_until 15 playing; then
+    rec PASS media-player-playing
+    sleep 5
+    shot d-media-card
+    diag d-media-card
+    read -r W H <<<"$(phone_screen_size)"
+    adb shell input tap $((W / 2)) $((H * 9 / 10))
+    if wait_until 5 paused; then rec PASS media-tap-pause; else
+      rec FAIL media-tap-pause "playerctl status did not become Paused after the tap at ${W}x${H} (0.5, 0.9)"
+    fi
+    adb shell input tap $((W / 2)) $((H * 9 / 10))
+    if wait_until 5 playing; then rec PASS media-tap-play; else
+      rec FAIL media-tap-play "playerctl status did not become Playing after the second tap"
+    fi
+  else
+    playerctl -l >"$OUT/playerctl-list.txt" 2>&1 || true
+    rec FAIL media-player-playing "mpv is not Playing on the session bus within 15 s (see playerctl-list.txt)"
+    rec SKIP media-tap-pause "no player"
+    rec SKIP media-tap-play "no player"
+  fi
+else
+  skip_phases "phase C did not pair" media-player-playing media-tap-pause media-tap-play
+fi
+rec SKIP media-next-prev "the test file is a single track"
+rec SKIP media-seek "setting off by default, path not mapped"
+rec SKIP back-forward "not feasible, Xvfb does not read uinput"
+
+# ---- 11. finish: the EXIT trap collects logs and sets the exit status ----
