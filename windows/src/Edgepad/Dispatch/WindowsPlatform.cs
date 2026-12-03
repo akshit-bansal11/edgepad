@@ -235,11 +235,11 @@ internal sealed class WindowsPlatform(
 
     /// <summary>
     /// To the player the phone's card shows, so a second player that Windows happens to call current is left alone; the
-    /// media key only when the card shows none, for Windows to pick.
+    /// media key only when the card shows none, for Windows to pick. A failed send to a shown player does nothing.
     /// </summary>
     private bool Media(MediaCommand command, Keys key)
     {
-        if (!media.Send(command))
+        if (!media.Send(command) && !media.HasPlayer)
         {
             input.Chord(key);
         }

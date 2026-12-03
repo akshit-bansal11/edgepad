@@ -97,6 +97,9 @@ internal sealed partial class MediaSessions : IDisposable
 
     public static MediaState Nothing { get; } = new("", "", false, 0, 0, 0);
 
+    /// <summary>True while the card shows a player, whether or not a command to it succeeds.</summary>
+    public bool HasPlayer => vlcShown || shownSession is not null;
+
     public async Task StartAsync()
     {
         var found = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();

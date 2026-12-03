@@ -253,13 +253,13 @@ internal sealed class SecurityWindow : Form
             Put(noPhones, 14f, Weight.Regular, palette.Dim, S(12));
         }
 
-        // The list takes what the screen leaves after the footer, and scrolls past that; at least two rows stay in view.
+        // The list takes what the screen leaves after the footer, and scrolls past that, down to one row so Save and Cancel stay on screen.
         var rowStep = S(Box + 4);
         var footer = S(8) + S(Box) + S(18) + S(Box) + S(Pad);
         var frame = Height - ClientSize.Height;
         var room = Screen.FromControl(this).WorkingArea.Height - frame - y - footer;
         var wanted = phoneRows.Count * rowStep;
-        var listHeight = Math.Min(wanted, Math.Max(room, Math.Min(wanted, rowStep * 2)));
+        var listHeight = Math.Min(wanted, Math.Max(room, Math.Min(wanted, rowStep)));
         phoneList.Visible = phoneRows.Count > 0;
         phoneList.BackColor = palette.Card;
         phoneList.SetBounds(left, y, width, listHeight);
