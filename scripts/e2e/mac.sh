@@ -291,7 +291,16 @@ else
     cap_stop a
     shot mac-a-paired
     if [ "$phone_rc" -ne 0 ]; then
-      if grep -q EndOfStream "$out/phone-pair.txt" && grep -q "Refused link:" "$log"; then
+      if grep -q EndOfStream "$out/phone-pair.txt" && grep -q "Refused link:" "$log" \
+        && grep -q 'Paired link:' "$log" && [ -s "$state" ] \
+        && [ "$(wc -l < "$support/paired-links.txt" 2>/dev/null || echo 0)" -eq 1 ]; then
+        # 5.2.9 freed the link's decryption before the phone's HELLO came (fixed in 5.3.0, NetworkServer.swift
+        # awaitFirstFrame), so its session never starts. The pairing is stored all the same, and that is what the
+        # upgrade needs.
+        pass "pair-$old_version: stored in paired-links.txt"
+        skip "session-$old_version" "5.2.9 drops a phone's HELLO after pairing, the bug 5.3.0 fixes"
+        paired=1
+      elif grep -q EndOfStream "$out/phone-pair.txt" && grep -q "Refused link:" "$log"; then
         fail "pair-$old_version" "laptop got no HELLO after the handshake (see lo0-a.txt, prompt-clicks.txt)"
       else
         fail "pair-$old_version" "fake phone exited $phone_rc, phone-pair.txt ends: $(tail1 "$out/phone-pair.txt" 5)"
