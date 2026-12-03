@@ -169,7 +169,9 @@ public final class PairedLinks {
     /// only. Never moves `generation`.
     public var sweepDue: Bool {
         guard let last = lastSweep else { return true }
-        return now().timeIntervalSince(last) >= 24 * 3600
+        // A last sweep ahead of the clock (the clock was set back) counts as due, or the sweep would wait for it.
+        let gap = now().timeIntervalSince(last)
+        return gap >= 24 * 3600 || gap < 0
     }
 
     /// Records a sweep that could not run (the last-connected times were unreadable), so `sweepDue` is false for a day.
@@ -179,7 +181,7 @@ public final class PairedLinks {
 
     public func sweepIfDue(lastConnected: (String) -> Date?) -> [String] {
         let at = now()
-        if let last = lastSweep, at.timeIntervalSince(last) < 24 * 3600 { return [] }
+        if let last = lastSweep, (0..<24 * 3600).contains(at.timeIntervalSince(last)) { return [] }
         lastSweep = at
         guard let links = tryRead(), !legacy else { return [] }
         let stale = links.filter { link in
@@ -221,13 +223,14 @@ public final class PairedLinks {
     private func removeOne(_ idHex: String) -> Bool {
         guard let links = tryRead() else { return false }
         let rest = links.filter { $0.id.caseInsensitiveCompare(idHex) != .orderedSame }
-        if rest.count == links.count {
-            return true
-        }
         // This run is on the 5.2.9 file, but the new file may still name the phone, and the next start's move would
-        // keep it from there: it goes first, so a failure leaves both files as they were.
+        // keep it from there. A phone only the new file names is not in this file at all, so this comes before the
+        // check below. It goes first, so a failure leaves both files as they were.
         if legacy && !removeFromNewFile(idHex) {
             return false
+        }
+        if rest.count == links.count {
+            return true
         }
         if let failure = rest.isEmpty ? removeFile(currentPath) : write(rest) {
             Log.write("A paired phone could not be forgotten at \(currentPath): \(failure)")

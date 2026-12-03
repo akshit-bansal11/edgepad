@@ -200,7 +200,7 @@ old="$tmp/old"
 mkdir -p "$old"
 if gh release download "v$old_version" -R akshit-bansal11/edgepad -p "Edgepad-*mac*.zip" -D "$old" >"$tmp/gh.txt" 2>&1 \
   && ditto -x -k "$old"/Edgepad-*mac*.zip "$old" && [ -d "$old/Edgepad.app" ]; then
-  if xattr -r "$old/Edgepad.app" 2>/dev/null | grep -q 'com.apple.quarantine'; then
+  if [ -n "$(xattr -r "$old/Edgepad.app" 2>/dev/null | grep 'com.apple.quarantine' || true)" ]; then
     fail "old-app-$old_version" "download carries a quarantine attribute"
   else
     pass "old-app-$old_version"

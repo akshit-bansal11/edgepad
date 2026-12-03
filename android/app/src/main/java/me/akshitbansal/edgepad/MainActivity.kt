@@ -2692,7 +2692,7 @@ class MainActivity :
         checkForUpdateIfDue()
     }
 
-    /** The app is a different version from the one last noted; cleared on leaving Settings, see [goTo]. */
+    /** The app is a different version from the one last noted; cleared on leaving About, see [goTo]. */
     private fun justUpdated(): Boolean = settings.seenVersion != getString(R.string.app_version)
 
     /** What the Updates row says. Empty until GitHub has answered once, because nothing is known before that. */
@@ -3955,10 +3955,10 @@ class MainActivity :
         const val SCAN_EVERY_MS = 10_000L
 
         /**
-         * The screens that show the round trip: Devices, beside the connected laptop, live. Everywhere else a ping
-         * only has to prove the link is still there.
+         * The screens that show the round trip live: Devices, beside the connected laptop, and Settings, in its
+         * status card. Everywhere else a ping only has to prove the link is still there.
          */
-        val showsRtt = setOf(Screen.PAIRING)
+        val showsRtt = setOf(Screen.PAIRING, Screen.SETTINGS)
 
         /** How long a link outlives the app leaving the screen: a trip to the picker, a glance at the lock screen. */
         const val LINGER_MS = 30_000L

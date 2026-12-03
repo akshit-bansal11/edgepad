@@ -421,7 +421,7 @@ jobs:
           verdict=$(jq -r '.verdict' .review/output.json)
           jq -r '.summary | ltrimstr("\n\n")' .review/output.json | head -c 20000 > .review/summary.md
           # Each finding as a review comment; a suggestion becomes a one-click ```suggestion block.
-          jq '[(.findings // [])[:90][] | select((.path | type) == "string" and (.line | type) == "number")
+          jq '[(.findings // [])[:105][] | select((.path | type) == "string" and (.line | type) == "number")
                 | {path, line, side: "RIGHT", body: (.body + (if (.suggestion // "") != ""
                     then "\n\n```suggestion\n" + .suggestion + "\n```" else "" end))}
                   + (if (.start_line // 0) > 0 and .start_line < .line

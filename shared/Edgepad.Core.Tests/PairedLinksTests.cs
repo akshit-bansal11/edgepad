@@ -423,6 +423,25 @@ public sealed class PairedLinksTests : IDisposable
     }
 
     [Fact]
+    public void AFailingProtectorIsAskedToResealAtMostEveryTenSeconds()
+    {
+        var clock = DateTimeOffset.FromUnixTimeSeconds(1_800_000_000);
+        var protector = new SwitchProtector();
+        var links = new PairedLinks(LegacyPath, () => clock, protector);
+        Assert.True(links.Add(Phone, Key, "Pixel"));
+
+        // The lookup asks and fails; one straight after does not ask, so the row stays plain though it would work now.
+        Assert.True(links.TryGet(Phone, out _, out _));
+        protector.Works = true;
+        Assert.True(links.TryGet(Phone, out _, out _));
+        Assert.Contains("\tplain\t", File.ReadAllText(FilePath), StringComparison.Ordinal);
+
+        clock += TimeSpan.FromSeconds(10);
+        Assert.True(links.TryGet(Phone, out _, out _));
+        Assert.DoesNotContain("\tplain\t", File.ReadAllText(FilePath), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void AKeyThatCannotBeOpenedIsReportedOnceAndThePhonePairsAgain()
     {
         Protected().Add(Phone, Key, "Pixel");

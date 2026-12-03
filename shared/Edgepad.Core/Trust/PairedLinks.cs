@@ -69,6 +69,10 @@ internal sealed class PairedLinks
     // Plain rows were re-sealed once this run, after the protector started working.
     private bool resealed;
 
+    // When ResealPlain last asked the protector, so a failing one (a locked keyring) is asked at most every ten seconds,
+    // not on every connection.
+    private DateTimeOffset? resealAsked;
+
     // When SweepIfDue last ran, this run.
     private DateTimeOffset? lastSweep;
 
@@ -285,7 +289,8 @@ internal sealed class PairedLinks
         {
             lock (gate)
             {
-                return lastSweep is not { } last || now() - last >= TimeSpan.FromDays(1);
+                // A last sweep ahead of the clock (the clock was set back) counts as due, or the sweep would wait for it.
+                return lastSweep is not { } last || now() - last is var gap && (gap >= TimeSpan.FromDays(1) || gap < TimeSpan.Zero);
             }
         }
     }
@@ -315,7 +320,7 @@ internal sealed class PairedLinks
         lock (gate)
         {
             var at = now();
-            if (lastSweep is { } last && at - last < TimeSpan.FromDays(1))
+            if (lastSweep is { } last && at - last is var gap && gap < TimeSpan.FromDays(1) && gap >= TimeSpan.Zero)
             {
                 return [];
             }
@@ -466,7 +471,19 @@ internal sealed class PairedLinks
     // run, tried when a lookup finds such a row. Write seals every plain row. Called under the lock.
     private void ResealPlain(List<Link> links, Link found)
     {
-        if (resealed || legacy || protector is null || found.Scheme != Plain || protector.Protect(found.Data) is null)
+        if (resealed || legacy || protector is null || found.Scheme != Plain)
+        {
+            return;
+        }
+
+        var at = now();
+        if (resealAsked is { } asked && at - asked is var since && since >= TimeSpan.Zero && since < TimeSpan.FromSeconds(10))
+        {
+            return;
+        }
+
+        resealAsked = at;
+        if (protector.Protect(found.Data) is null)
         {
             return;
         }
