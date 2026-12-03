@@ -134,6 +134,21 @@ pass_first_run() {
   return 1
 }
 
+# pass_opening: the opening screen shows once per version (an update shows it again, and so does a launch after one that
+# skipped it). Tap past it if it is up within 5 s; otherwise go on.
+pass_opening() {
+  local b i
+  for i in 1 2 3 4 5; do
+    b="$(node_bounds "Tap anywhere to continue")"
+    if [ -n "$b" ]; then
+      echo "[e2e] tapping past the opening screen" >&2
+      tap_bounds "$b"
+      return 0
+    fi
+    sleep 1
+  done
+}
+
 # surface_bounds: "x1 y1 x2 y2" of the laptop control surface (its content-desc starts "Laptop control
 # surface", with an optional sound-output suffix), or nothing while another screen is up.
 surface_bounds() {

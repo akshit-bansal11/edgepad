@@ -438,6 +438,7 @@ elif [ -n "$A_ID" ] && [ "$HAVE_NEW" = 1 ]; then
     off2=$(log_size)
     adb shell am force-stop "$PKG" || true
     phone_launch
+    pass_opening
     if wait_log "$off2" "Connected link:$A_ID" 60 b-connected; then rec PASS b-connected; else
       rec FAIL b-connected "phone did not reconnect to the migrated pairing in 60 s (see ui-b-connected.xml)"
     fi
@@ -447,14 +448,6 @@ elif [ -n "$A_ID" ] && [ "$HAVE_NEW" = 1 ]; then
     if log_since "$off" | grep -qE 'Refused link:|Paired link:'; then
       rec FAIL b-no-refusal "the upgraded laptop refused or re-paired the phone"
     else rec PASS b-no-refusal; fi
-    # secretservice: the run starts an unlocked GNOME Keyring, so the moved key must come out sealed. plain only when it did not start.
-    scheme=$(cut -f2 "$CFG/pairings.txt" 2>/dev/null || true)
-    if [ -f "$CFG/pairings.txt" ] && [ ! -e "$CFG/paired-links.txt" ] && [ "$(wc -l <"$CFG/pairings.txt")" = 1 ] &&
-      { [ "$scheme" = secretservice ] || { [ "$KEYRING" = 0 ] && [ "$scheme" = plain ]; }; } && cut -f5 "$CFG/pairings.txt" | grep -qE '^[0-9]+$'; then
-      rec PASS b-store "scheme $scheme"
-    else
-      rec FAIL b-store "expected pairings.txt, 1 line, scheme secretservice, or plain with no keyring (got '$scheme', keyring $KEYRING), numeric added time, and no paired-links.txt"
-    fi
     # The phone sends its device id (TEXT 43) right after the handshake.
     got=0
     for _ in $(seq 1 10); do
@@ -463,6 +456,16 @@ elif [ -n "$A_ID" ] && [ "$HAVE_NEW" = 1 ]; then
     done
     if [ "$got" = 1 ]; then rec PASS b-device-id; else
       rec FAIL b-device-id "column 4 is not a 32-hex device id in 10 s"
+    fi
+    # secretservice: the run starts an unlocked GNOME Keyring, so the key must end up sealed. Checked after the device id
+    # is written: when the keyring was too slow to answer during the move, the key stays plain and that write seals it.
+    # plain only when the keyring did not start.
+    scheme=$(cut -f2 "$CFG/pairings.txt" 2>/dev/null || true)
+    if [ -f "$CFG/pairings.txt" ] && [ ! -e "$CFG/paired-links.txt" ] && [ "$(wc -l <"$CFG/pairings.txt")" = 1 ] &&
+      { [ "$scheme" = secretservice ] || { [ "$KEYRING" = 0 ] && [ "$scheme" = plain ]; }; } && cut -f5 "$CFG/pairings.txt" | grep -qE '^[0-9]+$'; then
+      rec PASS b-store "scheme $scheme"
+    else
+      rec FAIL b-store "expected pairings.txt, 1 line, scheme secretservice, or plain with no keyring (got '$scheme', keyring $KEYRING), numeric added time, and no paired-links.txt"
     fi
     shot b-resumed
   else
