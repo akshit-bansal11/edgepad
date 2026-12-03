@@ -32,7 +32,11 @@ object EditorFrame {
     private const val EDGE_DP = 8f
     private const val TOP_DP = 6f
     private const val TITLE_TOP_DP = 15f
-    private const val POPUP_WIDTH_DP = 220f
+    // The options sheet: half the width and all the height below its button sideways; upright, three quarters of
+    // the width and half the height. Its options scroll inside it.
+    private const val POPUP_WIDE_SIDEWAYS = 0.5f
+    private const val POPUP_WIDE_UPRIGHT = 0.75f
+    private const val POPUP_TALL_UPRIGHT = 0.5f
     private const val POPUP_LEFT_DP = 14f
     private const val POPUP_TOP_PAD_DP = 10f
     private const val POPUP_RIGHT_DP = 12f
@@ -87,15 +91,15 @@ object EditorFrame {
                             addView(content)
                         }
                     window.contentView = ScrollView(ui.context).apply { addView(panel) }
-                    window.width = ui.dp(POPUP_WIDTH_DP)
-                    // Sideways the room under the button can be shorter than the options; the sheet then stops
-                    // at the screen's edge and scrolls, so Reset and Done are never cut off.
+                    val screen = root.resources.displayMetrics
+                    val sideways = screen.widthPixels > screen.heightPixels
+                    window.width =
+                        (screen.widthPixels * (if (sideways) POPUP_WIDE_SIDEWAYS else POPUP_WIDE_UPRIGHT)).toInt()
+                    // The sheet stops at the screen's edge and scrolls, so Reset and Done are never cut off.
                     val offset = ui.dp(POPUP_GAP_DP) - slack(ui)
-                    panel.measure(
-                        View.MeasureSpec.makeMeasureSpec(window.width, View.MeasureSpec.EXACTLY),
-                        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-                    )
-                    window.height = minOf(panel.measuredHeight, window.getMaxAvailableHeight(open.view, offset))
+                    val room = window.getMaxAvailableHeight(open.view, offset)
+                    val tall = (screen.heightPixels * POPUP_TALL_UPRIGHT).toInt()
+                    window.height = if (sideways) room else minOf(room, tall)
                     window.isFocusable = true
                     window.isOutsideTouchable = true
                     window.setBackgroundDrawable(ui.rounded(ui.palette.card, Space.PANEL_RADIUS))
