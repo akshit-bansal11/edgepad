@@ -378,9 +378,10 @@ internal sealed class Mpris : IDisposable
             }
         }
 
-        // The window in front only matters when it can decide: with nothing playing, or several.
+        // The window in front only matters when it can decide: two or more players, and not exactly one playing (a lone
+        // player is shown without it).
         var playing = players.Count(p => p.PlaybackStatus == "Playing");
-        var front = players.Count == 0 || playing == 1 ? "" : FrontToken();
+        var front = players.Count < 2 || playing == 1 ? "" : FrontToken();
         lock (gate)
         {
             var id = pick.Choose(MprisMap.Players(players, front), Environment.TickCount64);

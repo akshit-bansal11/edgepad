@@ -104,9 +104,12 @@ internal sealed class NetworkServer(
             listener = opened;
             advertiser = announcing;
             running = stopping;
-            Sweep();
-            return true;
         }
+
+        // Outside the lock: a first sweep may move pairings.txt and ask the keyring, which can hang a while, and Port,
+        // IsAnnounced and every connection take that lock.
+        Sweep();
+        return true;
     }
 
     /// <summary>Stops listening and announcing, and closes the links it handed on.</summary>

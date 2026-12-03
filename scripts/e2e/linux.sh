@@ -114,11 +114,11 @@ copy_config_redacted() {
     if [ -f "$CFG/$f" ]; then cp "$CFG/$f" "$1/$f"; fi
   done
   if [ -f "$CFG/paired-links.txt" ]; then # idHex TAB base64(key) TAB name
-    cut -f2 "$CFG/paired-links.txt" >>"$KEYS" || true
+    { cut -f2 "$CFG/paired-links.txt" | grep -v "^$" >>"$KEYS"; } || true
     awk -F'\t' -v OFS='\t' '{ $2 = "<redacted>"; print }' "$CFG/paired-links.txt" >"$1/paired-links.txt"
   fi
   if [ -f "$CFG/pairings.txt" ]; then # idHex scheme base64 deviceId added name
-    cut -f3 "$CFG/pairings.txt" >>"$KEYS" || true
+    { cut -f3 "$CFG/pairings.txt" | grep -v "^$" >>"$KEYS"; } || true
     awk -F'\t' -v OFS='\t' '{ $3 = "<redacted>"; print }' "$CFG/pairings.txt" >"$1/pairings.txt"
   fi
 }

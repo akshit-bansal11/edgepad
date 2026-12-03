@@ -379,6 +379,14 @@ internal sealed class PairedLinks
                 return false;
             }
 
+            // On the old file, a move that did not finish may have left this phone in pairings.txt too, and the next
+            // start would keep it from there. It goes first, and before the check below, as the Mac's does.
+            if (legacy && !RemoveFromNewFile(idHex))
+            {
+                denied.Add(idHex);
+                return false;
+            }
+
             var rest = links.Where(link => !string.Equals(link.Id, idHex, StringComparison.OrdinalIgnoreCase)).ToList();
             if (rest.Count == links.Count)
             {
@@ -663,6 +671,47 @@ internal sealed class PairedLinks
             }
 
             legacy = true;
+        }
+    }
+
+    // Takes idHex out of pairings.txt while this run is on the old file. True when it is gone from there or the file is
+    // absent; false, logged, when the file could not be read or rewritten. Called under the lock.
+    private bool RemoveFromNewFile(string idHex)
+    {
+        try
+        {
+            if (!File.Exists(path))
+            {
+                return true;
+            }
+
+            if (!TryParseAll(File.ReadAllText(path), Parse, out var links))
+            {
+                Log.Write($"The paired phones at {path} could not be read to forget one");
+                return false;
+            }
+
+            var rest = links.Where(link => !string.Equals(link.Id, idHex, StringComparison.OrdinalIgnoreCase)).ToList();
+            if (rest.Count == links.Count)
+            {
+                return true;
+            }
+
+            if (rest.Count == 0)
+            {
+                File.Delete(path);
+            }
+            else
+            {
+                PrivateStorage.Replace(path, temp => File.WriteAllLines(temp, rest.ConvertAll(Seal).Select(Format)));
+            }
+
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Write($"A paired phone could not be forgotten at {path}: {e.Message}");
+            return false;
         }
     }
 

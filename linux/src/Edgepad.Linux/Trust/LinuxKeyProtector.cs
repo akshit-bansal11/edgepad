@@ -199,8 +199,9 @@ internal sealed class KeyringWrappingKey(ISecretService service, Func<long>? clo
             return fresh;
         }
 
-        // A locked collection answers with an unlock prompt: "not now", so Get waits RetryMs before asking again, and
-        // no second key is made while that prompt is up.
+        // A locked collection answers with an unlock prompt, which is never run, so the owner sees nothing: "not now". Get
+        // waits RetryMs and asks again, which also covers a keyring too slow to answer the first time; an unrun prompt
+        // makes no item, so a retry never leaves two keys.
         locked = true;
         return null;
     }
