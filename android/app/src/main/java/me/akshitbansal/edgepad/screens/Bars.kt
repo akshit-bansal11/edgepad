@@ -36,10 +36,14 @@ internal class StackingRow(
         val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
         if (stacked) {
             orientation = VERTICAL
+            // Room above the label and below the control: the side-by-side row gets it from its minimum height, and
+            // without it a label's icon sat flush on the card's top edge.
+            setPadding(paddingLeft, gap, paddingRight, gap)
             label.layoutParams = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, wrap)
             control.layoutParams = LayoutParams(wrap, wrap).apply { gravity = Gravity.START }
         } else {
             orientation = HORIZONTAL
+            setPadding(paddingLeft, 0, paddingRight, 0)
             label.layoutParams = LayoutParams(0, wrap, 1f)
             control.layoutParams = LayoutParams(wrap, wrap)
         }

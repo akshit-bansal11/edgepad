@@ -75,7 +75,7 @@ object Tiles {
     val HIDE = Tile(R.drawable.ic_eye_off, Tone.GREY)
     val FLOATING = Tile(R.drawable.ic_set_cube, Tone.TEAL)
     val POINTER = Tile(R.drawable.ic_set_pointer, Tone.GREEN)
-    val HOLD = Tile(R.drawable.ic_set_shapes, Tone.ORANGE)
+    val HOLD = Tile(R.drawable.ic_set_tap, Tone.ORANGE)
     val SHAPES = Tile(R.drawable.ic_set_shapes, Tone.AMBER)
     val WIDGETS = Tile(R.drawable.ic_set_widgets, Tone.PURPLE)
     val MEDIA_LAYOUT = Tile(R.drawable.ic_set_media, Tone.ORANGE)
