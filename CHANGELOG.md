@@ -4,7 +4,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
-## [5.3.0] - 2026-12-02
+## [5.3.0] - 2026-12-03
 
 No wire-protocol change: the protocol stays at version 6, so a 5.3.0 half still connects to a 5.2.x half. The new features below need both halves on 5.3.0.
 
