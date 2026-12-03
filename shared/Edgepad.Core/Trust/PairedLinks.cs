@@ -437,6 +437,7 @@ internal sealed class PairedLinks
             }
 
             forgetFailed = false;
+            newFileBroken = false;
             migrated = true;
             legacy = false;
             return true;

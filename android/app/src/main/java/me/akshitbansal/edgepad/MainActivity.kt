@@ -1667,7 +1667,13 @@ class MainActivity :
                         settings,
                         state,
                         send,
-                        strokes = annotateStrokes ?: padStrokes().also { annotateStrokes = it },
+                        strokes =
+                            (annotateStrokes ?: padStrokes().also { annotateStrokes = it }).also { pen ->
+                                // The gear edits the stored pen while the session is kept; the stored values win.
+                                pen.selectRgb(settings.penRgb)
+                                pen.selectWidth(settings.penWidth)
+                                pen.selectOpacity(settings.penOpacity)
+                            },
                         onSettings = { openFrom(Screen.ANNOTATE, Screen.CAPTURE_SETTINGS) },
                     ) { navigateBack() }
                         .also { annotate = it }
