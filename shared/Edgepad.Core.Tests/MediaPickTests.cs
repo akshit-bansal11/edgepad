@@ -56,10 +56,13 @@ public sealed class MediaPickTests
     }
 
     [Fact]
-    public void WithNothingPlayingAndNoPlayerInFrontNothingIsShown()
+    public void WithNothingPlayingAndNoPlayerInFrontThePreviousStaysWhileItIsOpen()
     {
-        Assert.Null(Rule([Paused("spotify"), Paused("vlc")], previous: "vlc"));
-        Assert.Null(Rule([Paused("spotify")], previous: "spotify"));
+        // Paused from the phone, behind another window (or on Wayland, where nothing is ever in front): Play still reaches it.
+        Assert.Equal("vlc", Rule([Paused("spotify"), Paused("vlc")], previous: "vlc"));
+        Assert.Equal("spotify", Rule([Paused("spotify")], previous: "spotify"));
+        Assert.Null(Rule([Paused("spotify")], previous: "vlc"));
+        Assert.Null(Rule([Paused("spotify"), Paused("vlc")]));
         Assert.Null(Rule([]));
     }
 

@@ -13,7 +13,8 @@ internal readonly record struct MediaPlayer(string Id, bool Playing, bool InFron
 /// 1. exactly one player playing: that one;
 /// 2. several playing: the playing one in front; with none of them in front, the one that started playing last; a tie
 ///    keeps the previous choice;
-/// 3. nothing playing: the one player in front; with none, or two or more, in front: nothing.
+/// 3. nothing playing: the one player in front; with none in front, the previous choice while it is still open, so a
+///    player paused from the phone stays on the card and Play reaches it; with two or more in front, or none open: nothing.
 /// Not thread-safe: each laptop calls it from one place at a time.
 /// </summary>
 internal sealed class MediaPick
@@ -62,7 +63,9 @@ internal sealed class MediaPick
         if (playing.Count == 0)
         {
             var front = players.Where(p => p.InFront).ToList();
-            return front.Count == 1 ? front[0].Id : null;
+            return front.Count == 1 ? front[0].Id
+                : front.Count == 0 && previous is not null && players.Any(p => p.Id == previous) ? previous
+                : null;
         }
 
         if (playing.Count == 1)
