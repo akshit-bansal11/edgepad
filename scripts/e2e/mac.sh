@@ -85,7 +85,8 @@ tcc_insert() {
   local db="$1" service="$2" cols have names="" values="" c v
   have="$(sudo sqlite3 "$db" "select name from pragma_table_info('access')" 2>/dev/null)" || return 1
   [ -n "$have" ] || return 1
-  for c in service client client_type auth_value auth_reason auth_version indirect_object_identifier flags \n    last_modified; do
+  for c in service client client_type auth_value auth_reason auth_version indirect_object_identifier flags \
+    last_modified; do
     case "$c" in
       service) v="'$service'" ;;
       client) v="'$bundle_id'" ;;
