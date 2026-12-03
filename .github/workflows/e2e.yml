@@ -1,0 +1,82 @@
+name: E2E
+
+# Runs the previous release and this build side by side, on a real Linux and Mac runner. No job is in ci-ok
+# yet: the scripts are new and their first runs are still being proven, so a red run must not block merges.
+# Once both jobs are green on main, add them to ci-ok's `needs:` in ci.yml.
+#
+# Every `uses:` is copied from ci.yml and pinned to a commit SHA with its tag in a trailing comment. Dependabot
+# moves the SHA in ci.yml, so re-copy it here when that happens.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ['linux/**', 'macos/**', 'shared/**', 'android/**', 'protocol/**', 'scripts/e2e/**', '.github/workflows/e2e.yml']
+
+permissions:
+  contents: read
+
+# Avalonia's build tasks report usage to its makers unless told not to. Nothing about this repo's builds
+# is theirs to collect.
+env:
+  AVALONIA_TELEMETRY_OPTOUT: "1"
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # Never gates: a runner without KVM fails with a readable reason in the E2E step instead of a silent hang.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: E2E
+        run: bash scripts/e2e/linux.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OLD_VERSION: "5.2.9"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: edgepad-e2e-linux
+          path: e2e-out/
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    # Never gates, for the same reason as the linux job.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      # bundle.sh needs the lproj folders, which are generated, not committed (as in ci.yml).
+      - name: Generate the Mac strings
+        run: pwsh scripts/resx-to-lproj.ps1
+      - name: E2E
+        run: bash scripts/e2e/mac.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OLD_VERSION: "5.2.9"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: edgepad-e2e-macos
+          path: e2e-out/
