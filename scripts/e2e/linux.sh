@@ -43,21 +43,30 @@ app() {
 }
 
 start_app() { # <binary> <out file>
-  app "$1" >"$2" 2>&1 &
+  # exec: a backgrounded shell function is a subshell, and killing that would leave the app (and its
+  # single-instance lock) alive, so the next build would exit with "another copy is running".
+  (exec env HOME="$E2E_HOME" XDG_CONFIG_HOME="$E2E_CONFIG" XDG_CACHE_HOME="$E2E_CACHE" \
+    XDG_DATA_HOME="$E2E_DATA" "$1") >"$2" 2>&1 &
   APP_PID=$!
 }
 
+# stop_app: SIGTERM, up to 15 s for exit, then SIGKILL. The lock is a file held open by the process, so
+# the process being gone is the lock being free.
 stop_app() {
   [ -n "$APP_PID" ] || return 0
   kill -TERM "$APP_PID" 2>/dev/null || true
   local i
-  for i in $(seq 1 10); do
+  for i in $(seq 1 15); do
     kill -0 "$APP_PID" 2>/dev/null || break
     sleep 1
   done
   kill -KILL "$APP_PID" 2>/dev/null || true
   wait "$APP_PID" 2>/dev/null || true
   APP_PID=""
+  for i in $(seq 1 15); do
+    pgrep -x -f "$RT/(old|new)/.*" >/dev/null 2>&1 || break
+    sleep 1
+  done
 }
 
 log_size() {
@@ -186,6 +195,9 @@ pair_flow() {
   if wait_log "$off" 'Connected link:' 30 "$ph-connected"; then rec PASS "$ph-connected"; else
     rec FAIL "$ph-connected" "no 'Connected link:' in the laptop log in 30 s"
     return 1
+  fi
+  if pass_post_pair "$ph"; then rec PASS "$ph-surface"; else
+    rec FAIL "$ph-surface" "the control surface did not come up after pairing (see ui-$ph-post-pair.xml)"
   fi
 }
 
@@ -365,9 +377,22 @@ elif [ -n "$A_ID" ] && [ "$HAVE_NEW" = 1 ]; then
   off=$(log_size)
   start_app "$RT/new/Edgepad.Linux" "$OUT/app-new.out"
   if wait_laptop_up b-listen; then
+    # The log must show this branch's build starting, not the old one still holding the lock.
+    if wait_log "$off" 'Edgepad [^ ]+ starting' 30 b-new-build-started &&
+      ! log_since "$off" | grep -q 'not started: another copy'; then
+      if log_since "$off" | grep -E 'Edgepad [^ ]+ starting' | grep -qv "Edgepad $OLD_VERSION starting"; then
+        rec PASS b-new-build-started
+      else
+        rec FAIL b-new-build-started "the log shows only the old version $OLD_VERSION starting"
+      fi
+    else
+      rec FAIL b-new-build-started "no start line, or 'another copy is running' (see app-new.out)"
+    fi
+    # Only lines written after the start count for the reconnect.
+    off2=$(log_size)
     adb shell am force-stop "$PKG" || true
     phone_launch
-    if wait_log "$off" "Connected link:$A_ID" 60 b-connected; then rec PASS b-connected; else
+    if wait_log "$off2" "Connected link:$A_ID" 60 b-connected; then rec PASS b-connected; else
       rec FAIL b-connected "phone did not reconnect to the migrated pairing in 60 s (see ui-b-connected.xml)"
     fi
     if log_since "$off" | grep -qE 'Moved 1 paired phone\(s\) from'; then rec PASS b-migrated; else
@@ -445,14 +470,25 @@ if [ "$C_OK" = 1 ]; then
     sleep 5
     shot d-media-card
     diag d-media-card
-    read -r W H <<<"$(phone_screen_size)"
-    adb shell input tap $((W / 2)) $((H * 9 / 10))
-    if wait_until 5 paused; then rec PASS media-tap-pause; else
-      rec FAIL media-tap-pause "playerctl status did not become Paused after the tap at ${W}x${H} (0.5, 0.9)"
-    fi
-    adb shell input tap $((W / 2)) $((H * 9 / 10))
-    if wait_until 5 playing; then rec PASS media-tap-play; else
-      rec FAIL media-tap-play "playerctl status did not become Playing after the second tap"
+    # The transport row sits at (0.5, 0.9) of the control surface (MediaPiece.kt TRANSPORT). Use the surface's
+    # own bounds from the dump rather than the screen size, and refuse a blind tap when it is not up.
+    read -r X1 Y1 X2 Y2 <<<"$(surface_bounds)"
+    if [ -z "${X1:-}" ]; then
+      rec FAIL media-card-visible "the control surface is not on screen (see ui-d-media-card.xml, d-media-card.png)"
+      rec SKIP media-tap-pause "no surface"
+      rec SKIP media-tap-play "no surface"
+    else
+      rec PASS media-card-visible
+      TX=$(((X1 + X2) / 2))
+      TY=$((Y1 + (Y2 - Y1) * 9 / 10))
+      adb shell input tap "$TX" "$TY"
+      if wait_until 5 paused; then rec PASS media-tap-pause; else
+        rec FAIL media-tap-pause "status not Paused after the tap at $TX,$TY (surface $X1,$Y1-$X2,$Y2)"
+      fi
+      adb shell input tap "$TX" "$TY"
+      if wait_until 5 playing; then rec PASS media-tap-play; else
+        rec FAIL media-tap-play "status did not become Playing after the second tap"
+      fi
     fi
   else
     playerctl -l >"$OUT/playerctl-list.txt" 2>&1 || true

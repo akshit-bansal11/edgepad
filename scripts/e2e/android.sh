@@ -124,3 +124,28 @@ pass_first_run() {
   diag "$label-first-run"
   return 1
 }
+
+# surface_bounds: "x1 y1 x2 y2" of the laptop control surface (its content-desc starts "Laptop control
+# surface", with an optional sound-output suffix), or nothing while another screen is up.
+surface_bounds() {
+  dump | sed 's/<node /\n<node /g' | awk 'index($0, "content-desc=\"Laptop control surface") { print; exit }' |
+    sed -nE 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/p' || true
+}
+
+# pass_post_pair <label>: after "Codes match" the phone shows "Before you start" (switches, then Continue).
+# Tap Continue until the control surface is up. Dump + screenshot per step. Bounded: 15 steps.
+pass_post_pair() {
+  local label="$1" n b
+  for n in $(seq 1 15); do
+    if [ -n "$(surface_bounds)" ]; then return 0; fi
+    b="$(node_bounds Continue)"
+    if [ -n "$b" ]; then
+      diag "$label-post-step$n"
+      echo "[e2e] post-pair step $n: tapping Continue" >&2
+      tap_bounds "$b"
+    fi
+    sleep 2
+  done
+  diag "$label-post-pair"
+  return 1
+}
