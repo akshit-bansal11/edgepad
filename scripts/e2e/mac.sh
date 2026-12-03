@@ -225,25 +225,11 @@ prompt_clicker &
 clicker_pid=$!
 trap 'kill "$clicker_pid" 2>/dev/null || true' EXIT
 
-# 5. Phase A: pair with 5.2.9.
-paired=0
-if [ ! -d "$old/Edgepad.app" ]; then
-  skip "pair-$old_version" "no old app (see old-app-$old_version)"
-elif [ "$ax" -eq 0 ]; then
-  skip "pair-$old_version" "no Accessibility on this runner (AX_OK=0)"
-else
-  open -n "$old/Edgepad.app"
-  wait_for 15 "the old app to listen on $port" listening >/dev/null || click_allow
-  if wait_for 60 "the old app to listen on $port" listening || { diagnose old; false; }; then
-    shot mac-a-start
-    settle_prompts a
-    phone pair EDGEPAD_E2E_CODE_OUT="$code_file" >"$out/phone-pair.txt" 2>&1 &
-    phone_pid=$!
-    if wait_for 90 "the pairing code file" test -s "$code_file"; then
-      code="$(tr -dc '0-9' < "$code_file")"
-      typed=0
-      for _ in 1 2 3 4 5 6 7 8 9 10; do
-        if osascript >/dev/null 2>&1 <<OSA
+# Types the code the fake phone wrote into the Pair a phone window, as an owner would. True once it went in.
+type_code() {
+  local code="$1" _
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    if osascript >/dev/null 2>&1 <<OSA
 tell application "System Events"
   tell process "Edgepad"
     set frontmost to true
@@ -256,19 +242,57 @@ tell application "System Events"
   end tell
 end tell
 OSA
-        then typed=1; break; fi
-        sleep 2
-      done
+    then return 0; fi
+    sleep 2
+  done
+  return 1
+}
+
+# Loopback capture around a pairing: lo0-<tag>.pcap and a one-line-per-segment lo0-<tag>.txt (sizes show whether the
+# phone's confirmation and its HELLO shared a segment). The pcap holds ciphertext and public values only.
+cap_start() {
+  sudo tcpdump -i lo0 -n -U -w "$out/lo0-$1.pcap" "tcp port $port" >/dev/null 2>&1 &
+  cap_pid=$!
+  sleep 1
+}
+cap_stop() {
+  sleep 1
+  sudo pkill -x tcpdump >/dev/null 2>&1 || true
+  wait "$cap_pid" 2>/dev/null || true
+  sudo chmod a+r "$out/lo0-$1.pcap" 2>/dev/null || true
+  tcpdump -r "$out/lo0-$1.pcap" -nn -q > "$out/lo0-$1.txt" 2>&1 || true
+}
+
+# 5. Phase A: pair with 5.2.9.
+paired=0
+if [ ! -d "$old/Edgepad.app" ]; then
+  skip "pair-$old_version" "no old app (see old-app-$old_version)"
+elif [ "$ax" -eq 0 ]; then
+  skip "pair-$old_version" "no Accessibility on this runner (AX_OK=0)"
+else
+  open -n "$old/Edgepad.app"
+  wait_for 15 "the old app to listen on $port" listening >/dev/null || click_allow
+  if wait_for 60 "the old app to listen on $port" listening || { diagnose old; false; }; then
+    shot mac-a-start
+    settle_prompts a
+    cap_start a
+    phone pair EDGEPAD_E2E_CODE_OUT="$code_file" >"$out/phone-pair.txt" 2>&1 &
+    phone_pid=$!
+    if wait_for 90 "the pairing code file" test -s "$code_file"; then
+      code="$(tr -dc '0-9' < "$code_file")"
+      typed=1
+      type_code "$code" || typed=0
       shot mac-a-pairing
       if [ "$typed" -eq 0 ]; then fail "pair-$old_version" "could not type into the Pair a phone window"; fi
     else
       fail "pair-$old_version" "the fake phone never produced a code"
     fi
     if wait "$phone_pid"; then phone_rc=0; else phone_rc=$?; fi
+    cap_stop a
     shot mac-a-paired
     if [ "$phone_rc" -ne 0 ]; then
       if grep -q EndOfStream "$out/phone-pair.txt" && grep -q "Refused link:" "$log"; then
-        fail "pair-$old_version" "laptop got no HELLO after the handshake (see prompt-clicks.txt)"
+        fail "pair-$old_version" "laptop got no HELLO after the handshake (see lo0-a.txt, prompt-clicks.txt)"
       else
         fail "pair-$old_version" "fake phone exited $phone_rc, phone-pair.txt ends: $(tail1 "$out/phone-pair.txt" 5)"
       fi
@@ -350,6 +374,85 @@ else
     redacted_copy "$out/support-after"
   else
     for c in upgrade-resume upgrade-moved keychain-item fn+N; do fail "$c" "the new app never listened on $port"; done
+  fi
+  quit_app
+fi
+
+# 7b. Phase new: 5.3.0 on its own, fresh Support folder (the Keychain item is left alone), so the Mac is tested
+# whether or not the 5.2.9 leg passed.
+new_checks="new-pair new-resume new-keychain new-device-id new-fnN"
+if [ ! -d "$tmp/new/Edgepad.app" ]; then
+  for c in $new_checks; do skip "$c" "no new app (see build-new-app)"; done
+elif [ "$ax" -eq 0 ]; then
+  for c in $new_checks; do skip "$c" "no Accessibility on this runner (AX_OK=0)"; done
+else
+  aside="$tmp/support-aside"
+  rm -rf "$aside"
+  [ ! -d "$support" ] || mv "$support" "$aside"
+  mkdir -p "$support"
+  chmod 700 "$support"
+  printf 'enabled=1\nport=%s\n' "$port" > "$support/network.txt"
+  chmod 600 "$support/network.txt"
+  rm -f "$code_file"
+  rm -rf "$tmp/new-app/Edgepad.app"
+  mkdir -p "$tmp/new-app"
+  cp -R "$tmp/new/Edgepad.app" "$tmp/new-app/Edgepad.app"
+  start_mark="$(wc -l < "$log" 2>/dev/null || echo 0)"
+  before="$start_mark"
+  open -n "$tmp/new-app/Edgepad.app"
+  if wait_for 60 "the new app to listen on $port" listening || { diagnose new2; false; }; then
+    settle_prompts new
+    cap_start new
+    phone pair EDGEPAD_E2E_CODE_OUT="$code_file" >"$out/phone-new-pair.txt" 2>&1 &
+    phone_pid=$!
+    if wait_for 90 "the pairing code file" test -s "$code_file"; then
+      type_code "$(tr -dc '0-9' < "$code_file")" || fail "new-pair" "could not type into the Pair a phone window"
+    fi
+    if wait "$phone_pid"; then phone_rc=0; else phone_rc=$?; fi
+    cap_stop new
+    shot mac-new-paired
+    slice="$(tail -n +"$((before + 1))" "$log")"
+    if [ "$phone_rc" -eq 0 ] && grep -q 'Paired link:' <<<"$slice" && grep -q 'Connected link:' <<<"$slice"; then
+      pass "new-pair"
+    elif grep -q EndOfStream "$out/phone-new-pair.txt" && grep -q 'Refused link:' <<<"$slice"; then
+      fail "new-pair" "laptop got no HELLO after the handshake (see lo0-new.txt)"
+    else
+      fail "new-pair" "phone exit $phone_rc; $(tail1 "$out/phone-new-pair.txt" 5)"
+    fi
+    before="$(wc -l < "$log")"
+    if phone resume EDGEPAD_E2E_ACTION=23 >"$out/phone-new-resume.txt" 2>&1; then phone_rc=0; else phone_rc=$?; fi
+    shot mac-new-after
+    slice="$(tail -n +"$((before + 1))" "$log")"
+    if [ "$phone_rc" -eq 0 ] && grep -q 'Connected link:' <<<"$slice" && ! grep -q 'Refused' <<<"$slice"; then
+      pass "new-resume"
+    else
+      fail "new-resume" "phone exit $phone_rc, or no Connected, or a Refused; $(tail1 "$out/phone-new-resume.txt" 5)"
+    fi
+    sleep 3
+    kc=(security find-generic-password -s me.akshitbansal.edgepad -a pairing-keys)
+    if "${kc[@]}" >/dev/null 2>&1; then rc=0; else rc=$?; fi
+    scheme="$(awk -F'\t' 'NR==1{print $2}' "$support/pairings.txt" 2>/dev/null || true)"
+    if [ "$rc" -ne 0 ]; then
+      fail "new-keychain" "security exit $rc"
+    elif [ "$scheme" != "keychain" ]; then
+      fail "new-keychain" "pairings.txt scheme is '$scheme', not keychain"
+    else
+      pass "new-keychain: security exit 0, scheme keychain"
+    fi
+    if [ "$(awk -F'\t' 'NR==1{print $4}' "$support/pairings.txt" 2>/dev/null)" = "$(sed -n 4p "$state")" ]; then
+      pass "new-device-id"
+    else
+      fail "new-device-id" "pairings.txt column 4 is not the fake phone's device id"
+    fi
+    if tail -n +"$((start_mark + 1))" "$log" | grep -q 'accessibility=false'; then
+      skip "new-fnN" "app not Accessibility-trusted on this runner"
+    else
+      shot mac-new-notifications
+      skip "new-fnN" "trusted, but a runner cannot assert the notification panel; see mac-new-notifications.png"
+    fi
+    redacted_copy "$out/support-new"
+  else
+    for c in $new_checks; do fail "$c" "the new app never listened on $port"; done
   fi
   quit_app
 fi
