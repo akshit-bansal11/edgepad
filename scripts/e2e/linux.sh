@@ -363,18 +363,25 @@ export DISPLAY=:99
 wait_until 30 xdotool getdisplaygeometry || rec FAIL display "Xvfb did not come up"
 eval "$(dbus-launch --sh-syntax)"
 # A real Secret Service, unlocked as a desktop login leaves it, so 5.3.0 seals the pairing keys (scheme secretservice).
-# The password is empty: it only unlocks this run's throwaway login keyring.
+# The password only unlocks this run's throwaway login keyring; an empty one makes the daemon create no keyring.
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-$RT/run}"; mkdir -p -m 700 "$XDG_RUNTIME_DIR"
 # Its output goes to a file, not $(...): the daemon it leaves running holds that stdout open, so a capture never ends.
 # Every keyring call is bounded, so a keyring that does not answer fails keyring-up instead of hanging the job.
-printf %s "" | timeout 20 gnome-keyring-daemon --daemonize --unlock --components=secrets \
-  >"$OUT/keyring-env.txt" 2>"$OUT/keyring.txt" || true
+# Each step's exit status goes to keyring.txt, so a failure says which step it was.
+rc=0
+printf %s e2e-throwaway | timeout 20 gnome-keyring-daemon --replace --daemonize --unlock --components=secrets \
+  >"$OUT/keyring-env.txt" 2>"$OUT/keyring.txt" || rc=$?
+echo "daemon exit $rc; bus ${DBUS_SESSION_BUS_ADDRESS:-none}" >>"$OUT/keyring.txt"
 while IFS='=' read -r name value; do
   case "$name" in GNOME_KEYRING_CONTROL | GNOME_KEYRING_PID) export "$name=$value" ;; esac
 done <"$OUT/keyring-env.txt"
 KEYRING_PID="${GNOME_KEYRING_PID:-$(pgrep -n -u "$(id -u)" gnome-keyring-d || true)}"
-if printf %s probe | timeout 10 secret-tool store --label=e2e-probe app edgepad-e2e 2>>"$OUT/keyring.txt" &&
-  [ "$(timeout 10 secret-tool lookup app edgepad-e2e 2>>"$OUT/keyring.txt")" = probe ]; then KEYRING=1; else KEYRING=0; fi
+echo "daemon pid ${KEYRING_PID:-none}" >>"$OUT/keyring.txt"
+rc=0
+printf %s probe | timeout 10 secret-tool store --label=e2e-probe app edgepad-e2e 2>>"$OUT/keyring.txt" || rc=$?
+probe=$(timeout 10 secret-tool lookup app edgepad-e2e 2>>"$OUT/keyring.txt" || true)
+echo "store exit $rc; lookup gave '${probe}'" >>"$OUT/keyring.txt"
+if [ "$rc" = 0 ] && [ "$probe" = probe ]; then KEYRING=1; else KEYRING=0; fi
 echo "keyring up: $KEYRING" >>"$OUT/keyring.txt"
 if [ "$KEYRING" = 1 ]; then rec PASS keyring-up; else rec FAIL keyring-up "gnome-keyring did not store and read back a secret (see keyring.txt)"; fi
 openbox >"$OUT/openbox.txt" 2>&1 &
