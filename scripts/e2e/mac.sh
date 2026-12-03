@@ -41,7 +41,20 @@ wait_for() {
   return 1
 }
 
-listening() { lsof -nP -iTCP:"$port" -sTCP:LISTEN; }
+# lsof can miss a listener it may not inspect; a connect to the port cannot.
+listening() { nc -z 127.0.0.1 "$port" || lsof -nP -iTCP:"$port" -sTCP:LISTEN; }
+
+# What the machine says when an app is up but silent: nothing in here holds a key.
+diagnose() {
+  local tag="$1" d="$out/diag-$1"
+  mkdir -p "$d"
+  shot "diag-$tag"
+  ls -la "$support" > "$d/support-ls.txt" 2>&1 || true
+  ps -ax -o pid,etime,stat,command | grep -i "[E]dgepad" > "$d/ps.txt" 2>&1 || true
+  netstat -an | grep -E "LISTEN|$port" > "$d/netstat.txt" 2>&1 || true
+  defaults read me.akshitbansal.edgepad > "$d/defaults.txt" 2>&1 || true
+  log show --last 2m --predicate 'process == "Edgepad"' > "$d/os-log.txt" 2>&1 || true
+}
 shot() { screencapture -x "$out/$1.png" 2>/dev/null && [ -s "$out/$1.png" ] || rm -f "$out/$1.png"; }
 
 quit_app() {
@@ -115,7 +128,7 @@ elif [ "$ax" -eq 0 ]; then
   skip "pair-$old_version" "no Accessibility on this runner (AX_OK=0)"
 else
   open -n "$old/Edgepad.app"
-  if wait_for 60 "the old app to listen on $port" listening; then
+  if wait_for 60 "the old app to listen on $port" listening || { diagnose old; false; }; then
     shot mac-a-start
     phone pair EDGEPAD_E2E_CODE_OUT="$code_file" >"$out/phone-pair.txt" 2>&1 &
     phone_pid=$!
@@ -184,7 +197,7 @@ else
   cp -R "$tmp/new/Edgepad.app" "$tmp/new-app/Edgepad.app"
   open -n "$tmp/new-app/Edgepad.app"
   shot mac-b-start
-  if wait_for 60 "the new app to listen on $port" listening; then
+  if wait_for 60 "the new app to listen on $port" listening || { diagnose new; false; }; then
     # Action 23 is NOTIFICATIONS, which the Mac answers with fn+N.
     if phone resume EDGEPAD_E2E_ACTION=23 >"$out/phone-resume.txt" 2>&1; then phone_rc=0; else phone_rc=$?; fi
     shot mac-b-after
