@@ -72,6 +72,8 @@ internal sealed partial class MediaSessions : IDisposable
 
     // Read and written only inside SnapshotAsync and PublishAsync, which run one at a time under publishing.
     private readonly MediaPick pick = new();
+    private readonly Dictionary<GlobalSystemMediaTransportControlsSession, string> sessionIds = new(ReferenceEqualityComparer.Instance);
+    private int sessionCounter;
     private readonly BrowserTitle.Cache browserService = new();
     private MediaState? lastSent;
     private (MediaState State, bool Open, nint Window) vlcLook = (Nothing, false, 0);
@@ -368,14 +370,22 @@ internal sealed partial class MediaSessions : IDisposable
 
         var players = new List<MediaPlayer>(all.Length + 1);
         var ids = new string?[all.Length];
+        var executables = new string[all.Length];
+        var playingNow = new bool[all.Length];
+
+        // A session keeps the id it was first given while it stays in the list, so another one closing never renames it.
+        foreach (var gone in sessionIds.Keys.Where(k => !all.Contains(k)).ToList())
+        {
+            sessionIds.Remove(gone);
+        }
+
         for (var i = 0; i < all.Length; i++)
         {
             string aumid;
-            bool playing;
             try
             {
                 aumid = all[i].SourceAppUserModelId ?? "";
-                playing = all[i].GetPlaybackInfo()?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+                playingNow[i] = all[i].GetPlaybackInfo()?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
             }
             catch (COMException)
             {
@@ -383,15 +393,56 @@ internal sealed partial class MediaSessions : IDisposable
                 continue;
             }
 
-            // Two sessions of one app (two Edge windows) stay apart.
-            var id = aumid;
-            for (var n = 2; Array.IndexOf(ids, id, 0, i) >= 0; n++)
+            // Two sessions of one app (two Edge windows) stay apart; a number is never used twice.
+            if (!sessionIds.TryGetValue(all[i], out var id))
             {
-                id = aumid + "#" + n.ToString(CultureInfo.InvariantCulture);
+                id = aumid;
+                if (sessionIds.ContainsValue(id))
+                {
+                    id = aumid + "#" + (++sessionCounter).ToString(CultureInfo.InvariantCulture);
+                }
+
+                sessionIds[all[i]] = id;
             }
 
             ids[i] = id;
-            players.Add(new MediaPlayer(id, playing, front.Contains(Executable(aumid))));
+            executables[i] = Executable(aumid);
+        }
+
+        // At most one session of an app is in front: the one already chosen, else the one Windows calls current, else the first.
+        string? currentId = null;
+        try
+        {
+            var windowsCurrent = manager?.GetCurrentSession();
+            if (windowsCurrent is not null && sessionIds.TryGetValue(windowsCurrent, out var found))
+            {
+                currentId = found;
+            }
+        }
+        catch (COMException)
+        {
+            // No current session this moment; the first one in front stands in.
+        }
+
+        var inFront = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var executable in executables.Where(front.Contains).Distinct())
+        {
+            var mine = Enumerable.Range(0, all.Length).Where(i => ids[i] is not null && executables[i] == executable).ToList();
+            var pickIndex = mine.FirstOrDefault(i => ids[i] == pick.Chosen, -1);
+            pickIndex = pickIndex >= 0 ? pickIndex : mine.FirstOrDefault(i => ids[i] == currentId, -1);
+            pickIndex = pickIndex >= 0 ? pickIndex : mine.FirstOrDefault(-1);
+            if (pickIndex >= 0 && ids[pickIndex] is { } picked)
+            {
+                inFront.Add(picked);
+            }
+        }
+
+        for (var i = 0; i < all.Length; i++)
+        {
+            if (ids[i] is { } id)
+            {
+                players.Add(new MediaPlayer(id, playingNow[i], inFront.Contains(id)));
+            }
         }
 
         if (vlc.Open)
