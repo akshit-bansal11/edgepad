@@ -1432,6 +1432,7 @@ class MainActivity :
                             Screen.KEYBOARD_SETTINGS -> R.string.keyboard_title
                             Screen.GAMEPAD_SETTINGS -> R.string.controls_gamepad
                             Screen.MACRO_SETTINGS -> R.string.macros_title
+                            Screen.CONTROLS_SETTINGS -> R.string.controls_title
                             else -> R.string.pairing_title
                         }
                     settingsDrawn = settingsKey()

@@ -2,7 +2,7 @@
 <resources>
   <string name="annotate_pen_settings">Réglages du stylo</string>
   <string name="clip_tap_hint">Touchez une copie pour la renvoyer.</string>
-  <string name="controls_edit_hint">Faites glisser pour réordonner. Touchez l\'œil pour masquer ou afficher.</string>
+  <string name="controls_edit_hint">Faites glisser pour réordonner. Touchez-en un pour le masquer ou l\'afficher.</string>
   <string name="corner_kind_name">%1$s · %2$s</string>
   <string name="keyboard_key_unavailable">Cette touche demande la couche Fn.</string>
   <string name="keyboard_layout_choice">%1$d%%</string>

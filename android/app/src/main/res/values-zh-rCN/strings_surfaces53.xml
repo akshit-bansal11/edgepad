@@ -2,7 +2,7 @@
 <resources>
   <string name="annotate_pen_settings">画笔默认值</string>
   <string name="clip_tap_hint">点按一份复制内容即可再次发送。</string>
-  <string name="controls_edit_hint">拖动可排序。点按眼睛图标可隐藏或显示。</string>
+  <string name="controls_edit_hint">拖动可排序。点按可隐藏或显示。</string>
   <string name="corner_kind_name">%1$s · %2$s</string>
   <string name="keyboard_key_unavailable">此按键需要 Fn 层。</string>
   <string name="keyboard_layout_choice">%1$d%%</string>

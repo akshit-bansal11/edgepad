@@ -2,7 +2,7 @@
 <resources>
   <string name="annotate_pen_settings">Ustawienia pióra</string>
   <string name="clip_tap_hint">Dotknij kopii, aby wysłać ją ponownie.</string>
-  <string name="controls_edit_hint">Przeciągnij, aby zmienić kolejność. Dotknij oka, aby ukryć lub pokazać.</string>
+  <string name="controls_edit_hint">Przeciągnij, aby zmienić kolejność. Dotknij, aby ukryć lub pokazać.</string>
   <string name="corner_kind_name">%1$s · %2$s</string>
   <string name="keyboard_key_unavailable">Ten klawisz wymaga warstwy Fn.</string>
   <string name="keyboard_layout_choice">%1$d%%</string>
