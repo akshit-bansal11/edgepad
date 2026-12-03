@@ -141,7 +141,12 @@ class ControlSurface(
             if (shapes.isEmpty()) null else ::runShape,
             // Capture keeps hold-still as its only drag.
             tapDrag = !trackpadOnly,
-            sink = send,
+            // Back and Forward bound on a laptop that had NAV_KEYS go nowhere on one that does not.
+            sink = { frame ->
+                val navKey =
+                    frame is Frame.RunAction && (frame.id == ActionId.NAV_BACK.id || frame.id == ActionId.NAV_FORWARD.id)
+                if (!navKey || Feature.NAV_KEYS in state.features) send(frame)
+            },
         )
     private val hapticsOn = settings.haptics
 
