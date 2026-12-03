@@ -60,6 +60,8 @@ class LinkKeysTest {
         assertEquals(saved, LinkKeys.deviceSecretOf(null, saved))
         assertEquals(saved, LinkKeys.deviceSecretOf("0000000000000000", saved))
         assertEquals(saved, LinkKeys.deviceSecretOf("short", saved))
+        // The ANDROID_ID some builds gave every app: shared, so not a secret.
+        assertEquals(saved, LinkKeys.deviceSecretOf("9774d56d682e549c", saved))
         assertNull(LinkKeys.deviceSecretOf(null, null))
     }
 

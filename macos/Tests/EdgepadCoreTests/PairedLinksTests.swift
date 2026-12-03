@@ -202,4 +202,15 @@ final class PairedLinksTests: XCTestCase {
         XCTAssertTrue(secrets.items.isEmpty)
         XCTAssertTrue(PairedLinks(path: legacyPath, store: secrets).list().isEmpty)
     }
+
+    func testForgettingTheLastPhoneTakesItsKeyOutOfTheKeychain() {
+        let secrets = PairingSecrets()
+        let links = PairedLinks(path: legacyPath, store: secrets)
+        XCTAssertTrue(links.add(phone, key: key, name: "Pixel", since: links.generation))
+        XCTAssertFalse(secrets.items.isEmpty)
+
+        XCTAssertTrue(links.forgetOne(phone))
+
+        XCTAssertTrue(secrets.items.isEmpty)
+    }
 }

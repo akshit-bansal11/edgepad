@@ -280,9 +280,16 @@ internal sealed partial class MediaSessions : IDisposable
             sessions = [.. next];
             foreach (var session in sessions)
             {
-                session.MediaPropertiesChanged += OnChanged;
-                session.PlaybackInfoChanged += OnChanged;
-                session.TimelinePropertiesChanged += OnChanged;
+                try
+                {
+                    session.MediaPropertiesChanged += OnChanged;
+                    session.PlaybackInfoChanged += OnChanged;
+                    session.TimelinePropertiesChanged += OnChanged;
+                }
+                catch (COMException)
+                {
+                    // A player that closed since the list was read has no events to give.
+                }
             }
         }
 

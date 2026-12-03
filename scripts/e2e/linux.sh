@@ -340,11 +340,14 @@ if [ -f "$APK" ]; then
       done
     fi
     if [ "$booted" = 1 ]; then
-      adb install -r "$APK" >/dev/null
-      phone_grant
-      adb shell settings put secure immersive_mode_confirmations confirmed || true
-      HAVE_PHONE=1
-      rec PASS emulator
+      if adb install -r "$APK" >/dev/null; then
+        phone_grant
+        adb shell settings put secure immersive_mode_confirmations confirmed || true
+        HAVE_PHONE=1
+        rec PASS emulator
+      else
+        rec FAIL emulator "adb install of the debug APK failed"
+      fi
     else
       tail -n 60 "$REPO_ROOT/emulator.log" >"$OUT/emulator-tail.txt" || true
       rec FAIL emulator "did not boot in time, see emulator-tail.txt"

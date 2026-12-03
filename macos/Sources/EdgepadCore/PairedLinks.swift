@@ -194,6 +194,11 @@ public final class PairedLinks {
             Log.write("Unused paired phones could not be removed from \(path): \(failure)")
             return []
         }
+        if rest.isEmpty {
+            // As in removeOne: the file is gone, so the Keychain item goes too.
+            store?.delete(Self.keychainItem)
+            keys = [:]
+        }
         for gone in stale {
             Log.write("Removed the pairing of \(gone.name): not connected for 30 days")
         }
@@ -222,6 +227,11 @@ public final class PairedLinks {
         if let failure = rest.isEmpty ? removeFile(currentPath) : write(rest) {
             Log.write("A paired phone could not be forgotten at \(currentPath): \(failure)")
             return false
+        }
+        if rest.isEmpty && !legacy {
+            // Nothing is left to hold a key, so the Keychain item goes too: it keeps exactly the keys of the file.
+            store?.delete(Self.keychainItem)
+            keys = [:]
         }
         return true
     }

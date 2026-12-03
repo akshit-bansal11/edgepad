@@ -653,7 +653,8 @@ jobs:
             printf 'site=true\napps=true\n' >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          files=$(git diff --name-only "$BASE" HEAD)
+          # --no-renames: a renamed file is listed at both paths, so moving code to a .md name cannot skip the app jobs.
+          files=$(git diff --no-renames --name-only "$BASE" HEAD)
           # A here-string, not a pipe: with pipefail, grep -q quitting early can fail the writer and flip the answer.
           if grep -qE '^(site/|protocol/|vercel\.json$|\.github/workflows/site\.yml$)' <<< "$files"; then
             echo "site=true" >> "$GITHUB_OUTPUT"

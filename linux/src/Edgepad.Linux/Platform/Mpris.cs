@@ -172,7 +172,8 @@ internal static class MprisMap
             return delta;
         }
 
-        // Stops a second short of the end: a Seek that lands exactly on the length is the end of the track to many players.
+        // Stops a second short of the end, by the position the player reports: a Seek that lands exactly on the length is
+        // the end of the track to many players. A player that reports no position (read as 0) can still be moved past it.
         var position = Math.Clamp(player.PositionMicroseconds, 0, length);
         var end = Math.Max(position, length - 1_000_000);
         return Math.Min(position + delta, end) - position;

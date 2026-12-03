@@ -173,12 +173,18 @@ class LinkKeys(
         private val deviceIdShape = Regex("[0-9a-f]{32}")
         private val androidIdShape = Regex("[0-9a-f]{16,64}")
 
+        // Some Android builds gave every app this same ANDROID_ID; two such phones would share a device id.
+        private const val SHARED_ANDROID_ID = "9774d56d682e549c"
+
         /** The device secret: [androidId] when it is a real one (16 to 64 hex), else the saved random one. */
         internal fun deviceSecretOf(
             androidId: String?,
             stored: String?,
         ): String? {
-            val real = androidId?.lowercase()?.takeIf { androidIdShape.matches(it) && it.any { c -> c != '0' } }
+            val real =
+                androidId?.lowercase()?.takeIf {
+                    androidIdShape.matches(it) && it != SHARED_ANDROID_ID && it.any { c -> c != '0' }
+                }
             return real ?: deviceIdOf(stored)
         }
 
