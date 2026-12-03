@@ -150,6 +150,9 @@ final class MacPower: PowerPlatform {
     /// (Cancel, a cancel from the phone, the window closed) is a cancel. The deadline is the one in `counting`, which a
     /// sleep moves back to the full time, because the wall clock kept counting while the Mac slept.
     private func show(_ kind: PowerKind, seconds: Int, ended: (Bool) -> Void) {
+        // The Automation prompt may have waited for the owner: the full time starts now, not when it was asked for.
+        gate.withLock { counting?.deadline = Date().addingTimeInterval(TimeInterval(seconds)) }
+        PowerControl.countdownRestarted()
         let alert = NSAlert()
         alert.messageText = Self.message(kind, seconds)
         alert.informativeText =

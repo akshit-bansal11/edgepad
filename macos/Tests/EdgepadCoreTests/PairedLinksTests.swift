@@ -181,6 +181,16 @@ final class PairedLinksTests: XCTestCase {
         XCTAssertEqual(PairedLinks(path: legacyPath).list().map(\.id), [other])
     }
 
+    func testASkippedSweepWaitsADayBeforeTheNextTry() {
+        var clock = Date(timeIntervalSince1970: 1_800_000_000)
+        let links = PairedLinks(path: legacyPath, now: { clock })
+        XCTAssertTrue(links.sweepDue)
+        links.sweepSkipped()
+        XCTAssertFalse(links.sweepDue)
+        clock += 25 * 3600
+        XCTAssertTrue(links.sweepDue)
+    }
+
     func testForgetTakesThe529FileAndTheKeychainItemToo() throws {
         try writeLegacy([legacyLine(phone, key, "Pixel")])
         let secrets = PairingSecrets()

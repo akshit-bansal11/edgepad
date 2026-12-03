@@ -226,7 +226,11 @@ final class NetworkServer {
         // any device on the network can open a connection.
         guard paired.sweepDue else { return }
         // Times that cannot be read would make every phone look unused: no sweep until they can.
-        guard let lastConnected = trust.lastConnectedTimes() else { return }
+        // The attempt is recorded, so the next try waits a day instead of reading the file on every connection.
+        guard let lastConnected = trust.lastConnectedTimes() else {
+            paired.sweepSkipped()
+            return
+        }
         for id in paired.sweepIfDue(lastConnected: lastConnected) {
             _ = trust.forgetOne(PairedLinks.addressOf(id), closeQuestions: false)
         }

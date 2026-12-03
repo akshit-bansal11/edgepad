@@ -172,6 +172,11 @@ public final class PairedLinks {
         return now().timeIntervalSince(last) >= 24 * 3600
     }
 
+    /// Records a sweep that could not run (the last-connected times were unreadable), so `sweepDue` is false for a day.
+    public func sweepSkipped() {
+        lastSweep = now()
+    }
+
     public func sweepIfDue(lastConnected: (String) -> Date?) -> [String] {
         let at = now()
         if let last = lastSweep, at.timeIntervalSince(last) < 24 * 3600 { return [] }
