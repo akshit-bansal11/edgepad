@@ -637,7 +637,8 @@ internal sealed class PairedLinks
         var written = false;
         try
         {
-            var all = kept.Concat(moved).ToList();
+            // Rows kept from the new file are sealed too: one written plain while the keyring was down is not left so.
+            var all = kept.ConvertAll(Seal).Concat(moved).ToList();
             PrivateStorage.Replace(path, temp => File.WriteAllLines(temp, all.Select(Format)));
             written = true;
             if (!TryParseAll(File.ReadAllText(path), Parse, out var back) || back.Count != all.Count || !SameKeys(old, back))
