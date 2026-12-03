@@ -283,6 +283,18 @@ internal sealed class PairedLinks
     }
 
     /// <summary>
+    /// Notes a sweep that could not run (the last-connected times were unreadable), so the next try waits a day instead of
+    /// re-reading that file on every connection.
+    /// </summary>
+    public void SweepSkipped()
+    {
+        lock (gate)
+        {
+            lastSweep = now();
+        }
+    }
+
+    /// <summary>
     /// Removes every pairing that has no device id and has not connected for <see cref="MaxIdle"/>: by
     /// <paramref name="lastConnected"/> (the trust file's last-connected time for its <c>link:</c> address), or by when
     /// it was paired or moved into this file, whichever is later. A phone that sent its device id is never removed this way:

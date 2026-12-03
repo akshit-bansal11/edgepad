@@ -276,6 +276,22 @@ public sealed class PairedLinksTests : IDisposable
     }
 
     [Fact]
+    public void ASkippedSweepWaitsADayBeforeTheNextTry()
+    {
+        var clock = DateTimeOffset.Parse("2026-12-01T00:00:00Z", System.Globalization.CultureInfo.InvariantCulture);
+        var links = new PairedLinks(LegacyPath, () => clock);
+        Assert.True(links.SweepDue);
+
+        links.SweepSkipped();
+        Assert.False(links.SweepDue);
+
+        clock = clock.AddHours(23);
+        Assert.False(links.SweepDue);
+        clock = clock.AddHours(1);
+        Assert.True(links.SweepDue);
+    }
+
+    [Fact]
     public void AfterADowngradeAndBackThePairingsMadeSinceStayAndThe529LineWinsForTheSamePhone()
     {
         const string Third = "00000000000000000000000000000003";

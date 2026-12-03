@@ -252,9 +252,11 @@ internal sealed class NetworkServer(
             return;
         }
 
-        // Times that cannot be read would make every phone look unused: no sweep until they can (Read logs why).
+        // Times that cannot be read would make every phone look unused: no sweep until they can (Read logs why), and no
+        // new try for a day, or every connection would read the file again.
         if (trust.Connections.TrySnapshot() is not { } lastConnected)
         {
+            paired.SweepSkipped();
             return;
         }
 
