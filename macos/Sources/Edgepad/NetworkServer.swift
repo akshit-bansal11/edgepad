@@ -231,7 +231,11 @@ final class NetworkServer {
             paired.sweepSkipped()
             return
         }
-        for id in paired.sweepIfDue(lastConnected: lastConnected) {
+        // A phone connected now is in use, however old its handshake record: a pre-5.3 phone has no device id to
+        // spare it.
+        let liveNow = host.connectedAddresses()
+        let times: (String) -> Date? = { liveNow.contains($0.lowercased()) ? Date() : lastConnected($0) }
+        for id in paired.sweepIfDue(lastConnected: times) {
             _ = trust.forgetOne(PairedLinks.addressOf(id), closeQuestions: false)
         }
     }

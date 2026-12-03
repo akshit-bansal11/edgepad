@@ -224,6 +224,11 @@ public final class PairedLinks {
         if rest.count == links.count {
             return true
         }
+        // This run is on the 5.2.9 file, but the new file may still name the phone, and the next start's move would
+        // keep it from there: it goes first, so a failure leaves both files as they were.
+        if legacy && !removeFromNewFile(idHex) {
+            return false
+        }
         if let failure = rest.isEmpty ? removeFile(currentPath) : write(rest) {
             Log.write("A paired phone could not be forgotten at \(currentPath): \(failure)")
             return false
@@ -232,6 +237,25 @@ public final class PairedLinks {
             // Nothing is left to hold a key, so the Keychain item goes too: it keeps exactly the keys of the file.
             store?.delete(Self.keychainItem)
             keys = [:]
+        }
+        return true
+    }
+
+    /// Takes `idHex` out of `pairings.txt` while this run is on the old file. True when it is gone from there or the
+    /// file is absent; false when the file could not be read or rewritten.
+    private func removeFromNewFile(_ idHex: String) -> Bool {
+        guard FileManager.default.fileExists(atPath: path) else { return true }
+        guard let text = try? String(contentsOfFile: path, encoding: .utf8),
+            let links = Self.parseAll(text, Link.init(line:))
+        else {
+            Log.write("The paired phones at \(path) could not be read to forget one")
+            return false
+        }
+        let rest = links.filter { $0.id.caseInsensitiveCompare(idHex) != .orderedSame }
+        if rest.count == links.count { return true }
+        if let failure = rest.isEmpty ? removeFile(path) : writePrivately(seal(rest).map(\.line).joined(), to: path) {
+            Log.write("A paired phone could not be forgotten at \(path): \(failure)")
+            return false
         }
         return true
     }

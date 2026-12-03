@@ -178,6 +178,13 @@ final class SessionHost {
         names[address] ?? address
     }
 
+    /// The addresses, lowercased, of the phone in use and of any still being asked about, for the 30-day sweep.
+    func connectedAddresses() -> Set<String> {
+        var addresses = Set(candidates.filter { !$0.session.isEnded }.map { $0.session.address.lowercased() })
+        if let current, !current.isEnded { addresses.insert(current.address.lowercased()) }
+        return addresses
+    }
+
     /// True, and logged, when a new connection from `address` is to be turned away before its handshake: a hold or a
     /// quiet period, a phone just taken over from, or one trust would refuse anyway. The phone in use is not touched.
     func refuses(_ address: String) -> Bool {

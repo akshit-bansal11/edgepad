@@ -715,7 +715,12 @@ public final class Session {
     public func dashboardChanged() {
         guard isLive, !isEnded, let link = dashboard else { return }
         link.rebuild()
-        send(.text(kind: TextKind.features.rawValue, value: (baseFeatures + link.features()).joined(separator: "/")))
+        // The power tokens follow what is allowed now (a denied restart or shutdown goes), not what HELLO said.
+        let power = Set(PowerControl.features([.sleep, .hibernate, .restart, .shutDown]))
+        let features =
+            baseFeatures.filter { !power.contains($0) } + PowerControl.features(dispatcher.power?.caps ?? [])
+            + link.features()
+        send(.text(kind: TextKind.features.rawValue, value: features.joined(separator: "/")))
         guard !isEnded else { return }
         send(.text(kind: TextKind.unavailable.rawValue, value: link.unavailable().joined(separator: "/")))
     }
