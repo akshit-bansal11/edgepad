@@ -98,7 +98,8 @@ object EditorFrame {
                         (screen.widthPixels * (if (sideways) POPUP_WIDE_SIDEWAYS else POPUP_WIDE_UPRIGHT)).toInt()
                     // The sheet stops at the screen's edge and scrolls, so Reset and Done are never cut off.
                     val offset = ui.dp(POPUP_GAP_DP) - slack(ui)
-                    val room = window.getMaxAvailableHeight(open.view, offset)
+                    // Less a gap: in immersive mode the available height runs under the gesture bar to the glass's edge.
+                    val room = window.getMaxAvailableHeight(open.view, offset) - ui.dp(Space.L)
                     val tall = (screen.heightPixels * POPUP_TALL_UPRIGHT).toInt()
                     window.height = if (sideways) room else minOf(room, tall)
                     window.isFocusable = true
