@@ -192,6 +192,7 @@ pair_flow() {
   xdotool key Return
   tap_text "Codes match" "$ph-codes-match" || { rec FAIL "$ph-paired" "Codes match button not found"; return 1; }
 
+  # A phone's address is link:<id>, so the app's "Paired <address>" and "Connected <address>" lines read "Paired link:…".
   if wait_log "$off" 'Paired link:' 30 "$ph-paired"; then rec PASS "$ph-paired"; else
     rec FAIL "$ph-paired" "no 'Paired link:' in the laptop log in 30 s"
     return 1

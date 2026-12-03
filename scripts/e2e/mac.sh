@@ -322,6 +322,7 @@ else
     if wait "$phone_pid"; then phone_rc=0; else phone_rc=$?; fi
     cap_stop a
     shot mac-a-paired
+    # A phone's address is link:<id>, so the app's "Paired <address>" and "Connected <address>" lines read "Paired link:…".
     if [ "$phone_rc" -ne 0 ]; then
       if grep -q EndOfStream "$out/phone-pair.txt" && grep -q "Refused link:" "$log" \
         && grep -q 'Paired link:' "$log" && [ -s "$state" ] \

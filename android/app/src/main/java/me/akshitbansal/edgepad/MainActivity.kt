@@ -971,6 +971,9 @@ class MainActivity :
 
     private fun padStrokes() = Strokes(settings.penRgb, settings.penWidth, settings.penOpacity)
 
+    // On the pen settings with an Annotate session kept open: a link that ends or changes ends that session too.
+    private fun annotateTrip() = screen == Screen.CAPTURE_SETTINGS && annotating
+
     /** Tells the laptop to take its overlay down, once per session, and not at all when there is no link to tell. */
     private fun endAnnotate() {
         annotateStrokes = null
@@ -3591,7 +3594,7 @@ class MainActivity :
         when {
             closure.cause == LaptopLink.Cause.ENDED -> {
                 if (screen in laptopScreens || screen == Screen.RECONNECTING || screen == Screen.SHARING ||
-                    screen == Screen.APPS || screen in settingsOfControls
+                    screen == Screen.APPS || screen in settingsOfControls || annotateTrip()
                 ) {
                     goTo(Screen.PAIRING)
                 }
@@ -3682,7 +3685,7 @@ class MainActivity :
         laptop?.let { saved = promoted(saved, setOf(it.id)) }
         val needsLink = screen in laptopScreens || screen in settingsOfControls || screen == Screen.RECONNECTING
         when {
-            screen == Screen.PIN || screen == Screen.PAIR_CODE || (needsLink && !connected) -> {
+            screen == Screen.PIN || screen == Screen.PAIR_CODE || (needsLink && !connected) || annotateTrip() -> {
                 goTo(Screen.PAIRING)
             }
 
