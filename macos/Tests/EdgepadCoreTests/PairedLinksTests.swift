@@ -164,7 +164,7 @@ final class PairedLinksTests: XCTestCase {
         XCTAssertEqual(links.generation, generation)
     }
 
-    func testAPairingUnusedFor30DaysGoesWithOrWithoutADeviceId() {
+    func testAPairingWithNoDeviceIdUnusedFor30DaysGoes() {
         var clock = Date(timeIntervalSince1970: 1_800_000_000)
         let links = PairedLinks(path: legacyPath, now: { clock })
         XCTAssertTrue(links.add(phone, key: key, name: "Old", since: links.generation))
@@ -177,8 +177,8 @@ final class PairedLinksTests: XCTestCase {
         XCTAssertFalse(links.sweepDue)
         clock += 2 * 24 * 3600
         XCTAssertTrue(links.sweepDue)
-        XCTAssertEqual(links.sweepIfDue(lastConnected: { _ in nil }), [phone, other])
-        XCTAssertEqual(PairedLinks(path: legacyPath).list().map(\.id), [])
+        XCTAssertEqual(links.sweepIfDue(lastConnected: { _ in nil }), [phone])
+        XCTAssertEqual(PairedLinks(path: legacyPath).list().map(\.id), [other])
     }
 
     func testForgetTakesThe529FileAndTheKeychainItemToo() throws {

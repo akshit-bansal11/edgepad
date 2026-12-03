@@ -246,7 +246,7 @@ public sealed class PairedLinksTests : IDisposable
     }
 
     [Fact]
-    public void APairingUnusedFor30DaysGoesWithOrWithoutADeviceId()
+    public void APairingWithNoDeviceIdUnusedFor30DaysGoesAndOneWithADeviceIdStays()
     {
         var clock = DateTimeOffset.Parse("2026-12-01T00:00:00Z", System.Globalization.CultureInfo.InvariantCulture);
         var links = new PairedLinks(LegacyPath, () => clock);
@@ -271,8 +271,8 @@ public sealed class PairedLinksTests : IDisposable
 
         clock = clock.AddHours(8);
         Assert.True(links.SweepDue);
-        Assert.Equal([(Phone, "Old phone"), (Other, "New phone")], links.SweepIfDue(LastConnected));
-        Assert.Equal([(Third, "Seen lately")], NewLinks().List());
+        Assert.Equal([(Phone, "Old phone")], links.SweepIfDue(LastConnected));
+        Assert.Equal([(Other, "New phone"), (Third, "Seen lately")], NewLinks().List());
     }
 
     [Fact]

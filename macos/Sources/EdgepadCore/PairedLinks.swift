@@ -162,9 +162,9 @@ public final class PairedLinks {
         return older.map(\.id)
     }
 
-    /// Removes every pairing that has not connected for `maxIdle`: by `lastConnected` (the trust file's time for its
-    /// `link:` address) or when it was paired or moved here, whichever is later. A device id does not exempt it: a phone
-    /// never seen again, or one with no ANDROID_ID that was reinstalled, would otherwise stay forever. At most once a
+    /// Removes every pairing with no device id that has not connected for `maxIdle`: by `lastConnected` (the trust
+    /// file's time for its `link:` address) or when it was paired or moved here, whichever is later. A phone that sent
+    /// its device id is never removed this way: the id outlives a reinstall, so pairing again replaces it. At most once a
     /// day; returns the ids removed, for the caller to take out of the trust file too. Each removal is logged by name
     /// only. Never moves `generation`.
     public var sweepDue: Bool {
@@ -178,7 +178,7 @@ public final class PairedLinks {
         lastSweep = at
         guard let links = tryRead(), !legacy else { return [] }
         let stale = links.filter { link in
-            guard link.added > 0 else { return false }
+            guard link.deviceId.isEmpty, link.added > 0 else { return false }
             var used = Date(timeIntervalSince1970: TimeInterval(link.added))
             if let seen = lastConnected(Self.addressOf(link.id)), seen > used { used = seen }
             return at.timeIntervalSince(used) > Self.maxIdle

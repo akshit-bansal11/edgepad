@@ -65,7 +65,7 @@ internal sealed class PairedLinks
     // When SweepIfDue last ran, this run.
     private DateTimeOffset? lastSweep;
 
-    /// <summary>How long a pairing may go unused before <see cref="SweepIfDue"/> removes it.</summary>
+    /// <summary>How long a pairing with no device id may go unused before <see cref="SweepIfDue"/> removes it.</summary>
     public static readonly TimeSpan MaxIdle = TimeSpan.FromDays(30);
 
     /// <param name="legacyPath">
@@ -283,10 +283,10 @@ internal sealed class PairedLinks
     }
 
     /// <summary>
-    /// Removes every pairing that has not connected for <see cref="MaxIdle"/>: by
+    /// Removes every pairing that has no device id and has not connected for <see cref="MaxIdle"/>: by
     /// <paramref name="lastConnected"/> (the trust file's last-connected time for its <c>link:</c> address), or by when
-    /// it was paired or moved into this file, whichever is later. A device id does not exempt it: a phone that is never
-    /// seen again, or one with no ANDROID_ID that was reinstalled (a new device id), would otherwise stay forever.
+    /// it was paired or moved into this file, whichever is later. A phone that sent its device id is never removed this way:
+    /// the id outlives a reinstall (ANDROID_ID), so pairing again replaces its old pairing instead.
     /// Runs at most once a day; returns the pairings removed, for the caller to take out of the trust file
     /// too. Each removal is logged by name only. Never moves <see cref="Generation"/>.
     /// </summary>
@@ -306,7 +306,7 @@ internal sealed class PairedLinks
                 return [];
             }
 
-            var stale = links.FindAll(link => link.Added > 0 && at - LastUsed(link, lastConnected) > MaxIdle);
+            var stale = links.FindAll(link => link.DeviceId.Length == 0 && link.Added > 0 && at - LastUsed(link, lastConnected) > MaxIdle);
             if (stale.Count == 0)
             {
                 return [];
