@@ -195,9 +195,10 @@ class LinkKeys(
         internal fun hex(bytes: ByteArray): String =
             bytes.joinToString("") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') }
 
-        /** The phone's store, its keys sealed by the Android Keystore. */
         // NOTE: HardwareIds flags ANDROID_ID as an ad identifier. Here it never leaves the phone: each laptop gets
         // only an HMAC of it keyed by its own id, so a reinstalled phone is known again and laptops cannot match it.
+
+        /** The phone's store, its keys sealed by the Android Keystore. */
         @SuppressLint("HardwareIds")
         fun open(context: Context): LinkKeys =
             LinkKeys(
