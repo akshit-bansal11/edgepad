@@ -109,6 +109,15 @@ pass_first_run() {
   for n in $(seq 1 25); do
     b="$(node_bounds "More ways to connect")"
     if [ -n "$b" ]; then return 0; fi
+    # An emulator that booted under load can put up "System UI isn't responding" over the app: Android's own shell, not
+    # Edgepad, so wait it out. "Edgepad isn't responding" is never tapped away: that is a real failure.
+    if node_bounds "System UI isn't responding" | grep -q . && b="$(node_bounds Wait)" && [ -n "$b" ]; then
+      diag "$label-step$n"
+      echo "[e2e] first-run step $n: System UI was not responding, tapping 'Wait'" >&2
+      tap_bounds "$b"
+      sleep 2
+      continue
+    fi
     # The splash has GitHub and Discord buttons: tap only the hint text's own bounds.
     for t in "Tap anywhere to continue" Skip Done Next "While using the app" Allow; do
       b="$(node_bounds "$t")"

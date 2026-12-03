@@ -172,6 +172,12 @@ public sealed class LinuxKeyProtectorTests : IDisposable
         keyring.Item = null;
         Assert.Null(wrap.Get(false));
         Assert.False(wrap.Locked);
+
+        // No Secret Service on the bus at all: gone, so the phone pairs again rather than waiting forever.
+        keyring.Answers = false;
+        keyring.Absent = true;
+        Assert.Null(wrap.Get(false));
+        Assert.False(wrap.Locked);
     }
 
     // Just enough of a Secret Service: one item, which can be locked, and a bus that can stop answering.
@@ -183,7 +189,9 @@ public sealed class LinuxKeyProtectorTests : IDisposable
 
         public bool ItemLocked { get; set; }
 
-        public bool IsAbsent => false;
+        public bool Absent { get; set; }
+
+        public bool IsAbsent => Absent;
 
         public string? OpenSession() => Answers ? "/session/1" : null;
 

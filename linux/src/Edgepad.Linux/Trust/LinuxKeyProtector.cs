@@ -138,8 +138,16 @@ internal sealed class KeyringWrappingKey(ISecretService service)
     {
         // Not now, until the keyring says otherwise: no answer (it may still be starting after login), a locked item, or a
         // failed read all leave the key to open later. Only no item at all, or one that is not a key, is a key gone.
+        // A bus with no Secret Service at all (nothing installed or activatable) is gone, not slow: those phones are told
+        // to pair again and the owner is told why, rather than hearing "try again" forever.
         locked = true;
-        if (service.OpenSession() is not { } session || service.Search(Attributes) is not { } found)
+        if (service.OpenSession() is not { } session)
+        {
+            locked = !service.IsAbsent;
+            return null;
+        }
+
+        if (service.Search(Attributes) is not { } found)
         {
             return null;
         }
