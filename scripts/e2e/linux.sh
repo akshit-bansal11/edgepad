@@ -461,10 +461,21 @@ elif [ -n "$A_ID" ] && [ "$HAVE_NEW" = 1 ]; then
     if [ "$got" = 1 ]; then rec PASS b-device-id; else
       rec FAIL b-device-id "column 4 is not a 32-hex device id in 10 s"
     fi
-    # secretservice: the run starts an unlocked GNOME Keyring, so the key must end up sealed. Checked after the device id
-    # is written: when the keyring was too slow to answer during the move, the key stays plain and that write seals it.
+    # secretservice: the run starts an unlocked GNOME Keyring, so the key must end up sealed. A keyring too slow to answer
+    # at start (seen on a loaded runner) leaves the moved key plain, and the laptop waits 10 s before asking it again; the
+    # next lookup after that seals it. So a plain key here gets one reconnect past that wait, as a real phone would.
     # plain only when the keyring did not start.
     scheme=$(cut -f2 "$CFG/pairings.txt" 2>/dev/null || true)
+    if [ "$scheme" = plain ] && [ "$KEYRING" = 1 ]; then
+      echo "[e2e] key still plain after a slow keyring; reconnecting once past the 10 s wait" >&2
+      sleep 11
+      off3=$(log_size)
+      adb shell am force-stop "$PKG" || true
+      phone_launch
+      pass_opening
+      wait_log "$off3" "Connected link:$A_ID" 60 b-reseal || true
+      scheme=$(cut -f2 "$CFG/pairings.txt" 2>/dev/null || true)
+    fi
     if [ -f "$CFG/pairings.txt" ] && [ ! -e "$CFG/paired-links.txt" ] && [ "$(wc -l <"$CFG/pairings.txt")" = 1 ] &&
       { [ "$scheme" = secretservice ] || { [ "$KEYRING" = 0 ] && [ "$scheme" = plain ]; }; } && cut -f5 "$CFG/pairings.txt" | grep -qE '^[0-9]+$'; then
       rec PASS b-store "scheme $scheme"
