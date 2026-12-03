@@ -260,7 +260,14 @@ internal sealed class NetworkServer(
             return;
         }
 
-        foreach (var (id, _) in paired.SweepIfDue(lastConnected))
+        // A phone connected now is in use, however old its handshake record: a pre-5.3 phone has no device id to spare it.
+        HashSet<string> liveNow;
+        lock (gate)
+        {
+            liveNow = new HashSet<string>(live.Where(link => !link.Closed).Select(link => link.Address), StringComparer.OrdinalIgnoreCase);
+        }
+
+        foreach (var (id, _) in paired.SweepIfDue(address => liveNow.Contains(address) ? DateTimeOffset.UtcNow : lastConnected(address)))
         {
             _ = trust.ForgetOne(PairedLinks.AddressOf(id), closeQuestions: false);
         }
