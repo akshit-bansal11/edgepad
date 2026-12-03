@@ -187,6 +187,7 @@ import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.Profile
 import me.akshitbansal.edgepad.surface.Profiles
+import me.akshitbansal.edgepad.surface.Strokes
 import me.akshitbansal.edgepad.surface.SurfaceWidget
 import me.akshitbansal.edgepad.update.Installer
 import me.akshitbansal.edgepad.update.UpdateChoice
@@ -363,6 +364,9 @@ class MainActivity :
 
     /** True from ANNOTATE_BEGIN until the one ANNOTATE_END that answers it, however the screen is left. */
     private var annotating = false
+
+    /** The pad's strokes while the session is open, so the gear's trip to the pen defaults keeps the undo history. */
+    private var annotateStrokes: Strokes? = null
 
     /** The Presenter screen while it is the screen: the volume keys step its slides, and only while it is. */
     private var presenter: PresenterScreen? = null
@@ -960,8 +964,11 @@ class MainActivity :
         }
     }
 
+    private fun padStrokes() = Strokes(settings.penRgb, settings.penWidth, settings.penOpacity)
+
     /** Tells the laptop to take its overlay down, once per session, and not at all when there is no link to tell. */
     private fun endAnnotate() {
+        annotateStrokes = null
         if (!annotating) return
         annotating = false
         manager.send(ActionId.ANNOTATE_END.frame())
@@ -1285,7 +1292,9 @@ class MainActivity :
         if (screen == Screen.GAMEPAD && next != Screen.GAMEPAD) manager.send(ActionId.PAD_DETACH.frame())
         if (next == Screen.GAMEPAD && screen != Screen.GAMEPAD) manager.send(ActionId.PAD_ATTACH.frame())
         // Annotating is a session on the laptop: begun on the way in, ended on the way out by any route.
-        if (screen == Screen.ANNOTATE && next != Screen.ANNOTATE) endAnnotate()
+        // The gear's trip to the pen defaults and back keeps the session; leaving them for anything else ends it.
+        if (screen == Screen.ANNOTATE && next != Screen.ANNOTATE && next != Screen.CAPTURE_SETTINGS) endAnnotate()
+        if (screen == Screen.CAPTURE_SETTINGS && next != Screen.ANNOTATE) endAnnotate()
         // The Presenter's laser is the same session, begun by its switch and ended here by any route out.
         if (screen == Screen.PRESENTER && next != Screen.PRESENTER) endAnnotate()
         if (screen == Screen.MACROS && next != Screen.MACROS) unwatchMacros()
@@ -1652,6 +1661,7 @@ class MainActivity :
                         settings,
                         state,
                         send,
+                        strokes = annotateStrokes ?: padStrokes().also { annotateStrokes = it },
                         onSettings = { openFrom(Screen.ANNOTATE, Screen.CAPTURE_SETTINGS) },
                     ) { navigateBack() }
                         .also { annotate = it }
@@ -3316,6 +3326,8 @@ class MainActivity :
     /** Devices follows every laptop's state, the selected one's or not. */
     private fun refreshDevices() {
         if (screen == Screen.PAIRING) refreshPicker()
+        // Settings opens with the connected laptops: it is drawn again, like the pages that dim with them.
+        if (screen == Screen.SETTINGS) goTo(Screen.SETTINGS)
     }
 
     /**

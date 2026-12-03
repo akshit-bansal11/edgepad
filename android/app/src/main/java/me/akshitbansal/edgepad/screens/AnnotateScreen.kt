@@ -46,12 +46,12 @@ class AnnotateScreen(
     private val settings: Settings,
     state: LaptopState,
     private val send: (Frame) -> Unit,
+    /** Kept by the activity across the gear's trip to the pen defaults, so the undo history survives it. */
+    private val strokes: Strokes = Strokes(settings.penRgb, settings.penWidth, settings.penOpacity),
     /** The gear: opens the pen defaults (colour, width, opacity) and comes back here. */
     private val onSettings: () -> Unit,
     private val onBack: () -> Unit,
 ) {
-    private val strokes = Strokes(settings.penRgb, settings.penWidth, settings.penOpacity)
-
     private val canvas = AnnotateCanvas(ui.context, strokes, { state.screenSize }, send)
     private val tools = ArrayList<Pair<PenTool, ImageView>>()
     private val swatches = ArrayList<View>()
