@@ -435,7 +435,8 @@ internal sealed partial class MediaSessions : IDisposable
         }
 
         var inFront = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var executable in executables.Where(front.Contains).Distinct())
+        // A session that closed while being read left no name, and the front set cannot look a null up.
+        foreach (var executable in executables.Where(name => name is not null && front.Contains(name)).Distinct())
         {
             var mine = Enumerable.Range(0, all.Length).Where(i => ids[i] is not null && executables[i] == executable).ToList();
             var pickIndex = mine.FirstOrDefault(i => ids[i] == pick.Chosen, -1);

@@ -194,9 +194,15 @@ internal sealed class KeyringWrappingKey(ISecretService service, Func<long>? clo
         }
 
         var fresh = RandomNumberGenerator.GetBytes(KeySize);
-        return service.Create(collection, session, "Edgepad pairing keys", Attributes, Encoding.ASCII.GetBytes(Convert.ToBase64String(fresh)))
-            ? fresh
-            : null;
+        if (service.Create(collection, session, "Edgepad pairing keys", Attributes, Encoding.ASCII.GetBytes(Convert.ToBase64String(fresh))))
+        {
+            return fresh;
+        }
+
+        // A locked collection answers with an unlock prompt: "not now", so Get waits RetryMs before asking again, and
+        // no second key is made while that prompt is up.
+        locked = true;
+        return null;
     }
 
     private static byte[]? Decode(byte[] secret)

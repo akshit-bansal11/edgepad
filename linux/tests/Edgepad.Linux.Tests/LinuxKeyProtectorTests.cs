@@ -79,7 +79,7 @@ public sealed class LinuxKeyProtectorTests : IDisposable
     }
 
     [Fact]
-    public void WithNoKeyringThe529FileStillMovesOver()
+    public void WithNoKeyringTheLegacyFileStillMovesOverPlain()
     {
         Directory.CreateDirectory(dir);
         File.WriteAllText(Legacy, $"{Phone}\t{Convert.ToBase64String(Key)}\tPixel\n");
@@ -92,7 +92,7 @@ public sealed class LinuxKeyProtectorTests : IDisposable
     }
 
     [Fact]
-    public void The529KeysMoveOverEncrypted()
+    public void TheLegacyKeysMoveOverEncrypted()
     {
         Directory.CreateDirectory(dir);
         File.WriteAllText(Legacy, $"{Phone}\t{Convert.ToBase64String(Key)}\tPixel\n");

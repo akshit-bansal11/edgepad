@@ -1284,7 +1284,10 @@ class MainActivity :
                     probe = null
                     if (started && screen == Screen.PAIRING) {
                         swept = true
-                        usbFound = mergeFound(earlier + result.found)
+                        // A USB laptop stands only while this pass still sees the USB link: unplugged, it goes.
+                        val seen =
+                            (earlier + result.found).filter { it.transport != Transport.USB || result.usb != null }
+                        usbFound = mergeFound(seen)
                         sweep = result
                         refreshPicker()
                     }

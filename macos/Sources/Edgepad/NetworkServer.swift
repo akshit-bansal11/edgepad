@@ -269,8 +269,6 @@ final class NetworkServer {
             refuse(connection, from: address, because: "it is not on this Mac's networks")
             return
         }
-        // At most once a day, a clock check otherwise.
-        sweep()
         guard unproved.count + awaiting.count < Self.maxUnproved else {
             refuse(connection, from: address, because: "\(Self.maxUnproved) others are still proving themselves")
             return
@@ -420,6 +418,9 @@ final class NetworkServer {
         link.onClosed = { [weak session] in session?.end() }
         // TEXT 43: only here is the pairing this link proved known.
         session.onDeviceId = { [weak self] deviceId in self?.keepDeviceId(deviceId, address: address) }
+        // At most once a day, a clock check otherwise. After the handshake, so the phone resuming now counts as live
+        // and a sweep cannot take the pairing it has just proved.
+        sweep()
         session.receive(first)
     }
 

@@ -174,8 +174,6 @@ internal sealed class NetworkServer(
     /// </summary>
     private void Serve(Socket socket, Action done, CancellationToken stopping)
     {
-        // Once a day at most: a clock check, nothing more, on every other connection.
-        Sweep();
         CancellationToken dropped;
         lock (gate)
         {
@@ -220,6 +218,10 @@ internal sealed class NetworkServer(
             _ = live.RemoveAll(ended => ended.Closed);
             live.Add(link);
         }
+
+        // Once a day at most, a clock check otherwise. After the handshake, with this link live, so a sweep cannot take
+        // the pairing the phone has just proved.
+        Sweep();
 
         if (result.JustPaired)
         {

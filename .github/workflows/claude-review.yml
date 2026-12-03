@@ -185,7 +185,7 @@ jobs:
           # queued yet (just after a push, or when claude-issue.yml dispatches both on a new branch).
           checks() {
             gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?per_page=100" --paginate \
-              | jq -s '[.[].check_runs[] | select(.name | startswith("claude-review") | not)] | group_by(.name) | map(max_by(.id))'
+              | jq -s '[.[].check_runs[] | select(.name | (startswith("claude-review") or startswith("e2e-")) | not)] | group_by(.name) | map(max_by(.id))'
           }
           deadline=$((SECONDS + 3000))
           waited=true
@@ -388,7 +388,7 @@ jobs:
           path: out
 
       - name: Check and post the review (no AI in this step)
-        if: needs.prepare.outputs.mode == 'review'
+        if: needs.prepare.outputs.mode == 'review' && !cancelled()
         id: post
         env:
           GH_TOKEN: ${{ github.token }}
