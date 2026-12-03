@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-  xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
   <!-- Not required: a phone without Bluetooth can still reach a laptop over Wi-Fi or USB tethering. -->
   <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
@@ -102,13 +101,6 @@
       android:authorities="${applicationId}.clip"
       android:exported="false"
       android:grantUriPermissions="true" />
-
-    <!-- AndroidX Transition (the page slide) brings androidx.startup, whose provider runs the profile installer at every
-         launch. The app ships no baseline profile, so that is start-up work for nothing on a low-tier phone: removed. -->
-    <provider
-      android:name="androidx.startup.InitializationProvider"
-      android:authorities="${applicationId}.androidx-startup"
-      tools:node="remove" />
 
   </application>
 
