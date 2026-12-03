@@ -220,6 +220,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     continue-on-error: true
+    # 204 shots one after another took 19 minutes, the longest job by far: four emulators take a quarter each.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -262,12 +267,12 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$PATH"
           adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-          scripts/gallery.sh .
+          SHARD=${{ matrix.shard }} SHARDS=4 scripts/gallery.sh .
           adb emu kill
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: edgepad-gallery
+          name: edgepad-gallery-${{ matrix.shard }}
           path: shots/
           if-no-files-found: error
 

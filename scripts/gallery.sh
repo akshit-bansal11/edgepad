@@ -1,12 +1,21 @@
 #!/bin/sh
 # Screenshots every gallery screen in day and night, landscape and portrait, from a running emulator or phone
-# that has the debug APK installed. Usage: scripts/gallery.sh [out-dir]; PNGs land in <out-dir>/shots (default ./shots).
+# that has the debug APK installed. Usage: [SHARD=n SHARDS=m] scripts/gallery.sh [out-dir]; PNGs land in <out-dir>/shots (default ./shots).
 # Fails if a landscape shot is not 2100x945, the size the design review compares against (800x360 dp).
 set -eu
 
 out="${1:-.}/shots"
 mkdir -p "$out"
 screens="surface controls controls-4 controls-12 stencil-icons keyboard media-layout widget-layout gamepad-layout rings presenter-settings xfer-run xfer-paused stats-system stats-system-phone stats-network stats-network-phone ai-two ai-four data-uses look corners-4 corners-8 shape-pick settings settings-offline settings-connection settings-screens settings-appearance settings-guide settings-advanced settings-about keyboard-settings gamepad-settings controls-settings macro-settings trackpad-settings trackpad-dials trackpad-display capture-settings accessibility dial-feel-off dial-feel-on profiles-4 profiles-8 profiles-picker corners-notice"
+
+# SHARD of SHARDS (both 1 by default): CI splits the screens across parallel jobs, every SHARDS-th screen to one job.
+picked=""
+i=0
+for screen in $screens; do
+  if [ $((i % ${SHARDS:-1} + 1)) = "${SHARD:-1}" ]; then picked="$picked $screen"; fi
+  i=$((i + 1))
+done
+screens=$picked
 
 adb shell wm size 945x2100
 adb shell wm density 420
