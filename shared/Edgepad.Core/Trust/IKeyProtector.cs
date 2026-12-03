@@ -18,8 +18,8 @@ internal interface IKeyProtector
     byte[]? Unprotect(byte[] stored);
 
     /// <summary>
-    /// True when the last <see cref="Unprotect"/> failed only for now: the keyring holding the wrapping key is there but
-    /// locked, as GNOME Keyring often is after an autologin. Such a key is not lost, so the phone is not told to pair again.
+    /// True when the last <see cref="Unprotect"/> failed only for now: the keyring holding the wrapping key is locked, as
+    /// GNOME Keyring often is after an autologin, or not answering yet. Such a key is not lost, so the phone is not told to pair again.
     /// </summary>
     bool Locked => false;
 }

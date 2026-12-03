@@ -1,3 +1,4 @@
+using Edgepad.Dashboard;
 using Edgepad.Trust;
 using Xunit;
 
@@ -150,5 +151,54 @@ public sealed class LinuxKeyProtectorTests : IDisposable
         Assert.True(links.TryGet(Phone, out var key, out _, out later));
         Assert.False(later);
         Assert.Equal(Key, key);
+    }
+
+    [Fact]
+    public void AKeyringThatDoesNotAnswerOrIsLockedIsNotNowButOneWithNoItemIsAKeyGone()
+    {
+        var keyring = new Keyring();
+        var wrap = new KeyringWrappingKey(keyring);
+
+        keyring.Answers = false;
+        Assert.Null(wrap.Get(false));
+        Assert.True(wrap.Locked);
+
+        keyring.Answers = true;
+        keyring.Item = "/item/1";
+        keyring.ItemLocked = true;
+        Assert.Null(wrap.Get(false));
+        Assert.True(wrap.Locked);
+
+        keyring.Item = null;
+        Assert.Null(wrap.Get(false));
+        Assert.False(wrap.Locked);
+    }
+
+    // Just enough of a Secret Service: one item, which can be locked, and a bus that can stop answering.
+    private sealed class Keyring : ISecretService
+    {
+        public bool Answers { get; set; } = true;
+
+        public string? Item { get; set; }
+
+        public bool ItemLocked { get; set; }
+
+        public bool IsAbsent => false;
+
+        public string? OpenSession() => Answers ? "/session/1" : null;
+
+        public string? DefaultCollection() => null;
+
+        public (string[] Unlocked, string[] Locked)? Search(IReadOnlyDictionary<string, string> attributes) =>
+            !Answers ? null
+            : Item is null ? ([], [])
+            : ItemLocked ? ([], [Item])
+            : ([Item], []);
+
+        public byte[]? GetSecret(string item, string session) => null;
+
+        public bool Create(string collection, string session, string label, IReadOnlyDictionary<string, string> attributes, byte[] secret) => false;
+
+        public bool Delete(string item) => false;
     }
 }

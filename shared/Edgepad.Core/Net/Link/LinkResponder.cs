@@ -467,7 +467,7 @@ internal static class LinkResponder
             if (later)
             {
                 LinkWire.Write(raw, LinkWire.Status(LinkWire.StatusBusy));
-                log($"Refused {address} for now: its pairing key is in the keyring, which is locked");
+                log($"Refused {address} for now: its pairing key is in the keyring, which is locked or not answering");
                 return null;
             }
 

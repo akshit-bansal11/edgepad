@@ -109,7 +109,10 @@ internal sealed class KeyringWrappingKey(ISecretService service)
     private byte[]? key;
     private bool locked;
 
-    /// <summary>True when the last read found the item but locked: the key is there, and opens once the keyring is unlocked.</summary>
+    /// <summary>
+    /// True when the last read could not get the key for now: no answer from the keyring, a locked item, or a failed read.
+    /// The key is not lost, and opens once the keyring answers. False once the keyring answered with the key, or with none.
+    /// </summary>
     public bool Locked
     {
         get
@@ -133,20 +136,32 @@ internal sealed class KeyringWrappingKey(ISecretService service)
 
     private byte[]? Read(bool create)
     {
-        locked = false;
+        // Not now, until the keyring says otherwise: no answer (it may still be starting after login), a locked item, or a
+        // failed read all leave the key to open later. Only no item at all, or one that is not a key, is a key gone.
+        locked = true;
         if (service.OpenSession() is not { } session || service.Search(Attributes) is not { } found)
         {
             return null;
         }
 
-        locked = found.Unlocked.Length == 0 && found.Locked.Length > 0;
-
         if (found.Unlocked.Length > 0)
         {
-            return service.GetSecret(found.Unlocked[0], session) is { } secret ? Decode(secret) : null;
+            if (service.GetSecret(found.Unlocked[0], session) is not { } secret)
+            {
+                return null;
+            }
+
+            locked = false;
+            return Decode(secret);
         }
 
-        if (found.Locked.Length > 0 || !create || service.DefaultCollection() is not { } collection || collection == "/")
+        if (found.Locked.Length > 0)
+        {
+            return null;
+        }
+
+        locked = false;
+        if (!create || service.DefaultCollection() is not { } collection || collection == "/")
         {
             return null;
         }
