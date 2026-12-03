@@ -14,7 +14,7 @@
   <string name="media_seek_back">Retroceder</string>
   <string name="media_seek_forward">Avanzar</string>
   <string name="seconds_value">%1$d s</string>
-  <string name="media_seek_by_seconds">Los botones de salto avanzan por segundos</string>
+  <string name="media_seek_by_seconds">Botones de adelantar y retroceder</string>
   <plurals name="surface_seek_back">
     <item quantity="one">Retroceder %1$d segundo</item>
     <item quantity="many">Retroceder %1$d segundos</item>

@@ -14,7 +14,7 @@
   <string name="media_seek_back">Terugspoelen</string>
   <string name="media_seek_forward">Vooruitspoelen</string>
   <string name="seconds_value">%1$d s</string>
-  <string name="media_seek_by_seconds">Springknoppen springen in seconden</string>
+  <string name="media_seek_by_seconds">Zoekknoppen</string>
   <plurals name="surface_seek_back">
     <item quantity="one">%1$d seconde terug</item>
     <item quantity="other">%1$d seconden terug</item>

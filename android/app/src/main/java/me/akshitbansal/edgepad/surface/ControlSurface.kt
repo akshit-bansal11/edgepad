@@ -342,9 +342,9 @@ class ControlSurface(
         } else {
             mapOf(
                 action(R.id.action_play_pause, R.string.surface_play_pause) to { send(ActionId.PLAY_PAUSE.frame()) },
-                action(R.id.action_next_track, R.string.surface_next) to { send(transportFrame(ActionId.NEXT_TRACK)) },
+                action(R.id.action_next_track, R.string.surface_next) to { send(ActionId.NEXT_TRACK.frame()) },
                 action(R.id.action_previous_track, R.string.surface_previous) to {
-                    send(transportFrame(ActionId.PREVIOUS_TRACK))
+                    send(ActionId.PREVIOUS_TRACK.frame())
                 },
                 action(R.id.action_controls, R.string.surface_controls) to onOpenControls,
                 action(R.id.action_type_text, R.string.keyboard_type_text) to ::typeText,
@@ -382,6 +382,8 @@ class ControlSurface(
     private val prevHit = RectF()
     private val playHit = RectF()
     private val nextHit = RectF()
+    private val seekBackHit = RectF()
+    private val seekForwardHit = RectF()
     private val transportRects = FloatArray(PieceGeometry.TRANSPORT_RECTS)
     private var titleLine = ""
     private var titleSize = 0f
@@ -421,6 +423,9 @@ class ControlSurface(
     private var activeDial = -1
     private var lastS = 0f
     private var buttonDown: ActionId? = null
+
+    /** The held seek button: -1 back, 1 forward, 0 none. */
+    private var seekDown = 0
 
     /** The top button the finger went down on, until it lifts or the touch is cancelled. */
     private var pressedTop: TopButton? = null
@@ -724,10 +729,12 @@ class ControlSurface(
     ) {
         val touch = dp(Space.TOUCH) / 2
         val (tx, ty) = pieces.getValue(MediaPiece.TRANSPORT)
-        PieceGeometry.transport(w, h, tx, ty, density, mediaScale, Space.TOUCH, transportRects)
+        PieceGeometry.transport(w, h, tx, ty, density, mediaScale, Space.TOUCH, transportRects, seek = true)
         playHit.set(transportRects[0], transportRects[1], transportRects[2], transportRects[3])
         prevHit.set(transportRects[4], transportRects[5], transportRects[6], transportRects[7])
         nextHit.set(transportRects[8], transportRects[9], transportRects[10], transportRects[11])
+        seekBackHit.set(transportRects[12], transportRects[13], transportRects[14], transportRects[15])
+        seekForwardHit.set(transportRects[16], transportRects[17], transportRects[18], transportRects[19])
         layoutNowPlaying(w, h)
         val offset = dp(topButtonOffsetDp(w, h))
         val top = dp(TOP_DP) + topShift
@@ -913,6 +920,8 @@ class ControlSurface(
                 state.mediaIcons,
                 titleSize,
             )
+            val seek = seeking()
+            if (seek) surfacePainter.setSeekSeconds(settings.seekBack, settings.seekForward)
             surfacePainter.drawTransport(
                 canvas,
                 prevHit,
@@ -920,6 +929,9 @@ class ControlSurface(
                 nextHit,
                 state.flag(ControlId.MEDIA_POSITION),
                 buttonDown,
+                if (seek) seekBackHit else null,
+                if (seek) seekForwardHit else null,
+                seekDown,
             )
         }
         if (!airMode) {
@@ -1385,6 +1397,7 @@ class ControlSurface(
         val y = event.y
         val media = mediaShown()
         val button = if (media) transportAt(x, y) else null
+        val seek = if (media) seekAt(x, y) else 0
         // Air mouse hides the top row and the strip, so they take no touch either.
         val top = if (airMode) null else topButtons.firstOrNull { it.hit.contains(x, y) }
         when {
@@ -1418,7 +1431,14 @@ class ControlSurface(
                 buttonDown = button
                 haptic()
                 Sounds.click(context)
-                send(transportFrame(button))
+                send(button.frame())
+            }
+
+            seek != 0 -> {
+                seekDown = seek
+                haptic()
+                Sounds.click(context)
+                send(Seek.frame(if (seek < 0) -settings.seekBack else settings.seekForward))
             }
 
             media && !scrubOnADial && state.duration > 0 && progressHit.contains(x, y) -> {
@@ -1596,6 +1616,10 @@ class ControlSurface(
                 buttonDown = null
             }
 
+            seekDown != 0 -> {
+                seekDown = 0
+            }
+
             scrubbing -> {
                 scrubbing = false
                 send(ControlId.MEDIA_POSITION.set((scrubFraction * Dial.MAX_LEVEL).roundToInt()))
@@ -1631,6 +1655,7 @@ class ControlSurface(
         if (activeDial >= 0) dials[activeDial].cancel()
         activeDial = -1
         buttonDown = null
+        seekDown = 0
         pressedTop = null
         pressedStrip = false
         pressedPill = false
@@ -1646,8 +1671,8 @@ class ControlSurface(
     }
 
     private fun onTrackpad(): Boolean =
-        !locked && activeDial < 0 && buttonDown == null && pressedTop == null && !pressedStrip && !scrubbing &&
-            dragSide < 0 && !pressedPill &&
+        !locked && activeDial < 0 && buttonDown == null && seekDown == 0 && pressedTop == null && !pressedStrip &&
+            !scrubbing && dragSide < 0 && !pressedPill &&
             !pressedCaption
 
     /** A tap on the pill: a locked pad unlocks, and hidden dials come back. */
@@ -1798,13 +1823,21 @@ class ControlSurface(
         trailLength = minOf(trailLength + 1, TRAIL)
     }
 
-    /** Whether the skip buttons jump by seconds: on in Media layout, the laptop seeks, and the track has a timeline. */
+    /** Whether the two seek buttons show: on in Media layout, the laptop seeks, and the track has a timeline. */
     private fun seeking(): Boolean =
         Seek.active(settings.seekBySeconds, Feature.SEEK in state.features, state.duration > 0)
 
-    /** Skip buttons seek by seconds when [seeking]; otherwise they are the previous and next track. */
-    private fun transportFrame(action: ActionId): Frame =
-        Seek.route(action, seeking(), settings.seekBack, settings.seekForward)
+    /** The seek button under ([x], [y]): -1 back, 1 forward, 0 none, and 0 while they are not shown. */
+    private fun seekAt(
+        x: Float,
+        y: Float,
+    ): Int =
+        when {
+            !seeking() -> 0
+            seekBackHit.contains(x, y) -> -1
+            seekForwardHit.contains(x, y) -> 1
+            else -> 0
+        }
 
     private fun seekName(
         plural: Int,
@@ -1882,18 +1915,13 @@ class ControlSurface(
             info.contentDescription = "${info.contentDescription}. $leftDescription. $rightDescription"
             info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_air_off, pillLine))
         }
-        val seconds = seeking()
-        for (action in accessibilityActions.keys) {
-            // Jumping by seconds, the skip actions say so, with the seconds set in Media layout.
-            if (!seconds || (action.id != R.id.action_next_track && action.id != R.id.action_previous_track)) {
-                info.addAction(action)
-            }
-        }
-        if (seconds) {
+        for (action in accessibilityActions.keys) info.addAction(action)
+        if (seeking()) {
+            // The seek buttons say their seconds, as set in Media layout.
             val back = seekName(R.plurals.surface_seek_back, settings.seekBack)
             val forward = seekName(R.plurals.surface_seek_forward, settings.seekForward)
-            info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_previous_track, back))
-            info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_next_track, forward))
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_seek_back, back))
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_seek_forward, forward))
         }
         // Labelled with what the strip shows, so the levels are read when the user looks, never announced.
         if (!trackpadOnly) {
@@ -1912,6 +1940,12 @@ class ControlSurface(
         }
         if (action == R.id.action_air_off && airMode) {
             airOff()
+            return true
+        }
+        if (action == R.id.action_seek_back || action == R.id.action_seek_forward) {
+            if (!seeking()) return false
+            val back = action == R.id.action_seek_back
+            send(Seek.frame(if (back) -settings.seekBack else settings.seekForward))
             return true
         }
         val run = accessibilityActions.entries.firstOrNull { it.key.id == action }?.value

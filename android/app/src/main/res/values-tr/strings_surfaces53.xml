@@ -14,7 +14,7 @@
   <string name="media_seek_back">Geri atla</string>
   <string name="media_seek_forward">İleri atla</string>
   <string name="seconds_value">%1$d sn</string>
-  <string name="media_seek_by_seconds">Atlama düğmeleri saniye kadar atlasın</string>
+  <string name="media_seek_by_seconds">Sarma düğmeleri</string>
   <plurals name="surface_seek_back">
     <item quantity="one">%1$d saniye geri</item>
     <item quantity="other">%1$d saniye geri</item>

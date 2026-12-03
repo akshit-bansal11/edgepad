@@ -14,7 +14,7 @@
   <string name="media_seek_back">Przewiń wstecz</string>
   <string name="media_seek_forward">Przewiń do przodu</string>
   <string name="seconds_value">%1$d s</string>
-  <string name="media_seek_by_seconds">Przyciski pomijania przeskakują o sekundy</string>
+  <string name="media_seek_by_seconds">Przyciski przewijania</string>
   <plurals name="surface_seek_back">
     <item quantity="one">Wstecz o %1$d s</item>
     <item quantity="few">Wstecz o %1$d s</item>

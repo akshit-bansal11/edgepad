@@ -14,7 +14,7 @@
   <string name="media_seek_back">后退</string>
   <string name="media_seek_forward">快进</string>
   <string name="seconds_value">%1$d 秒</string>
-  <string name="media_seek_by_seconds">跳转按钮按秒数跳转</string>
+  <string name="media_seek_by_seconds">快进快退按钮</string>
   <plurals name="surface_seek_back">
     <item quantity="other">后退 %1$d 秒</item>
   </plurals>

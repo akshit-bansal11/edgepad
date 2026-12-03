@@ -17,11 +17,12 @@ import me.akshitbansal.edgepad.protocol.ActionId
 import kotlin.math.roundToInt
 
 /**
- * Where the transport's three hit rects fall, as pure arithmetic so a layout editor can place the same pieces the
- * surface does and a test can pin them. [out] takes play, previous and next, each as left, top, right, bottom.
+ * Where the transport's hit rects fall, as pure arithmetic so a layout editor can place the same pieces the
+ * surface does and a test can pin them. [out] takes play, previous and next, then with [transport]'s seek the seek
+ * back and seek forward buttons, each as left, top, right, bottom.
  */
 object PieceGeometry {
-    const val TRANSPORT_RECTS = 12
+    const val TRANSPORT_RECTS = 20
 
     fun transport(
         w: Float,
@@ -32,6 +33,7 @@ object PieceGeometry {
         mediaScale: Float,
         touchDp: Float,
         out: FloatArray,
+        seek: Boolean = false,
     ) {
         val touch = touchDp * density / 2
         val play = maxOf(ControlSurface.PLAY_DP * density * mediaScale / 2, touch)
@@ -41,6 +43,11 @@ object PieceGeometry {
         rect(out, 0, cx - play, cy - play, cx + play, cy + play)
         rect(out, 4, cx - gap - touch, cy - touch, cx - gap + touch, cy + touch)
         rect(out, 8, cx + gap - touch, cy - touch, cx + gap + touch, cy + touch)
+        if (seek) {
+            val far = gap + touch * 2
+            rect(out, 12, cx - far - touch, cy - touch, cx - far + touch, cy + touch)
+            rect(out, 16, cx + far - touch, cy - touch, cx + far + touch, cy + touch)
+        }
     }
 
     /** The now-playing piece's nominal box centred at fractions [nx], [ny], as left, top, right, bottom in [out]. */
@@ -128,6 +135,17 @@ class SurfacePainter(
     private val lockIconOn = icon(context, R.drawable.ic_lock, accent)
     private val skipBackIcon = icon(context, R.drawable.ic_skip_back, ink)
     private val skipForwardIcon = icon(context, R.drawable.ic_skip_forward, ink)
+    private val seekIcon = icon(context, R.drawable.ic_refresh_cw, ink)
+    private val seekPaint =
+        TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = Type.bold
+            color = ink
+            textAlign = Paint.Align.CENTER
+        }
+    private var seekBack = Seek.DEFAULT_BACK
+    private var seekBackText = seekBack.toString()
+    private var seekForward = Seek.DEFAULT_FORWARD
+    private var seekForwardText = seekForward.toString()
     private val playIcon = icon(context, R.drawable.ic_play, onAccent)
     private val pauseIcon = icon(context, R.drawable.ic_pause, onAccent)
 
@@ -182,7 +200,25 @@ class SurfacePainter(
         )
     }
 
-    /** Previous, play or pause, next; [pressed] is the one whose button is held, if any. */
+    /** Seek back and forward's seconds, as the numbers drawn in their arrows; cut once, here, not while drawing. */
+    fun setSeekSeconds(
+        back: Int,
+        forward: Int,
+    ) {
+        if (back != seekBack) {
+            seekBack = back
+            seekBackText = back.toString()
+        }
+        if (forward != seekForward) {
+            seekForward = forward
+            seekForwardText = forward.toString()
+        }
+    }
+
+    /**
+     * Seek back, previous, play or pause, next, seek forward; [pressed] is the one whose button is held, if any.
+     * The seek buttons draw only when their rects are given; [seekPressed] is -1 for back, 1 for forward, else 0.
+     */
     fun drawTransport(
         canvas: Canvas,
         prevHit: RectF,
@@ -190,7 +226,12 @@ class SurfacePainter(
         nextHit: RectF,
         playing: Boolean,
         pressed: ActionId?,
+        seekBackHit: RectF? = null,
+        seekForwardHit: RectF? = null,
+        seekPressed: Int = 0,
     ) {
+        if (seekBackHit != null) drawSeek(canvas, seekBackHit, true, seekPressed < 0)
+        if (seekForwardHit != null) drawSeek(canvas, seekForwardHit, false, seekPressed > 0)
         val skipRadius = dp(Space.TOUCH) / 2
         if (pressed == ActionId.PREVIOUS_TRACK) pressDisc(canvas, prevHit.centerX(), prevHit.centerY(), skipRadius)
         if (pressed == ActionId.NEXT_TRACK) pressDisc(canvas, nextHit.centerX(), nextHit.centerY(), skipRadius)
@@ -202,6 +243,30 @@ class SurfacePainter(
         if (pressed == ActionId.PLAY_PAUSE) pressDisc(canvas, cx, cy, media(ControlSurface.PLAY_DP) / 2)
         // On the accent disc in its own on-accent colour: a pause while playing, else a play.
         drawIcon(canvas, if (playing) pauseIcon else playIcon, cx, cy, media(PLAY_ICON_DP))
+    }
+
+    /** One seek button: the refresh arrow (turned anticlockwise when [back]) with its seconds inside the circle. */
+    private fun drawSeek(
+        canvas: Canvas,
+        hit: RectF,
+        back: Boolean,
+        pressed: Boolean,
+    ) {
+        val cx = hit.centerX()
+        val cy = hit.centerY()
+        if (pressed) pressDisc(canvas, cx, cy, dp(Space.TOUCH) / 2)
+        val text = if (back) seekBackText else seekForwardText
+        if (back) {
+            canvas.save()
+            canvas.scale(-1f, 1f, cx, cy)
+            drawIcon(canvas, seekIcon, cx, cy, media(SEEK_DP))
+            canvas.restore()
+        } else {
+            drawIcon(canvas, seekIcon, cx, cy, media(SEEK_DP))
+        }
+        // Three digits take a smaller size, so the number stays inside the circle.
+        seekPaint.textSize = media(if (text.length > 2) SEEK_TEXT3_DP else SEEK_TEXT_DP)
+        canvas.drawText(text, cx, cy - (seekPaint.ascent() + seekPaint.descent()) / 2, seekPaint)
     }
 
     /** One top button: its press disc, the lit lock's tint with the accent copy of the lock icon, or [icon]. */
@@ -315,6 +380,11 @@ class SurfacePainter(
         private const val PLAY_GLOW_ALPHA = 0.35f
         private const val ICON_DP = 24f
         private const val SKIP_DP = 24f
+
+        /** A seek button's arrow, and its number's size inside it for two digits and for three. */
+        private const val SEEK_DP = 34f
+        private const val SEEK_TEXT_DP = 10f
+        private const val SEEK_TEXT3_DP = 7.5f
         private const val PLAY_ICON_DP = 24f
         private const val TITLE_SP = 15f
 

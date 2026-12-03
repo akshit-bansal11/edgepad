@@ -14,7 +14,7 @@
   <string name="media_seek_back">戻る</string>
   <string name="media_seek_forward">進む</string>
   <string name="seconds_value">%1$d 秒</string>
-  <string name="media_seek_by_seconds">スキップボタンで秒数ジャンプ</string>
+  <string name="media_seek_by_seconds">シークボタン</string>
   <plurals name="surface_seek_back">
     <item quantity="other">%1$d 秒戻る</item>
   </plurals>

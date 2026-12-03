@@ -14,7 +14,7 @@
   <string name="media_seek_back">뒤로 건너뛰기</string>
   <string name="media_seek_forward">앞으로 건너뛰기</string>
   <string name="seconds_value">%1$d 초</string>
-  <string name="media_seek_by_seconds">건너뛰기 버튼을 초 단위로</string>
+  <string name="media_seek_by_seconds">탐색 버튼</string>
   <plurals name="surface_seek_back">
     <item quantity="other">%1$d초 뒤로</item>
   </plurals>

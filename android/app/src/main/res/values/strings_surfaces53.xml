@@ -14,7 +14,7 @@
   <string name="media_seek_back">Skip back</string>
   <string name="media_seek_forward">Skip forward</string>
   <string name="seconds_value">%1$d s</string>
-  <string name="media_seek_by_seconds">Skip buttons jump by seconds</string>
+  <string name="media_seek_by_seconds">Seek buttons</string>
   <plurals name="surface_seek_back">
     <item quantity="one">Back %1$d second</item>
     <item quantity="other">Back %1$d seconds</item>

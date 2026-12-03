@@ -14,7 +14,7 @@
   <string name="media_seek_back">Voltar</string>
   <string name="media_seek_forward">Avançar</string>
   <string name="seconds_value">%1$d s</string>
-  <string name="media_seek_by_seconds">Botões de pular avançam em segundos</string>
+  <string name="media_seek_by_seconds">Botões de avançar e voltar</string>
   <plurals name="surface_seek_back">
     <item quantity="one">Voltar %1$d segundo</item>
     <item quantity="many">Voltar %1$d segundos</item>

@@ -61,7 +61,7 @@ object MediaLayoutScreen {
         seek: Boolean = false,
         onBack: () -> Unit,
     ): View {
-        val canvas = Editor(ui.context, settings, scope, developer)
+        val canvas = Editor(ui.context, settings, scope, developer, seek)
         val widgets = scope == Scope.WIDGETS
         val root =
             EditorFrame.build(
@@ -98,7 +98,7 @@ object MediaLayoutScreen {
                         },
                         close,
                     )
-                if (!widgets) (panel as? LinearLayout)?.addView(seekRows(ui, settings, seek), 1)
+                if (!widgets) (panel as? LinearLayout)?.addView(seekRows(ui, settings, seek, canvas::showSeek), 1)
                 panel
             }
         TipCard.show(
@@ -112,13 +112,15 @@ object MediaLayoutScreen {
     }
 
     /**
-     * The switch that makes the skip buttons jump by seconds, and while it is on, one slider each for the seconds.
+     * The switch that shows the two seek buttons, and while it is on, one slider each for their seconds. [onShown]
+     * hears the switch so the preview shows or hides them.
      * A laptop that cannot seek leaves the switch dimmed, off and saying why; the stored choice is kept.
      */
     private fun seekRows(
         ui: Ui,
         settings: Settings,
         laptopSeeks: Boolean,
+        onShown: (Boolean) -> Unit,
     ): View =
         LinearLayout(ui.context).apply {
             orientation = LinearLayout.VERTICAL
@@ -128,6 +130,7 @@ object MediaLayoutScreen {
             val switch =
                 ui.toggle(ui.string(R.string.media_seek_by_seconds), on, Tiles.MEDIA_LAYOUT) { checked ->
                     settings.seekBySeconds = checked
+                    onShown(checked)
                     sliders.visibility = if (checked) View.VISIBLE else View.GONE
                 }
             switch.isEnabled = laptopSeeks
@@ -137,7 +140,7 @@ object MediaLayoutScreen {
             addView(sliders)
         }
 
-    /** The skip buttons' seconds, one slider each. */
+    /** The seek buttons' seconds, one slider each, in steps of [Seek.STEP_SECONDS]; an odd stored value rounds. */
     private fun seekSliders(
         ui: Ui,
         settings: Settings,
@@ -160,9 +163,13 @@ object MediaLayoutScreen {
                 head.addView(value, LinearLayout.LayoutParams(-2, -2).apply { marginStart = ui.dp(Space.S) })
                 addView(head)
                 addView(
-                    ui.ruler(Seek.MAX_SECONDS - Seek.MIN_SECONDS, read() - Seek.MIN_SECONDS) { step ->
-                        write(step + Seek.MIN_SECONDS)
-                        value.text = ui.string(R.string.seconds_value, step + Seek.MIN_SECONDS)
+                    ui.ruler(
+                        (Seek.MAX_SECONDS - Seek.MIN_SECONDS) / Seek.STEP_SECONDS,
+                        (read() - Seek.MIN_SECONDS + Seek.STEP_SECONDS / 2) / Seek.STEP_SECONDS,
+                    ) { step ->
+                        val seconds = step * Seek.STEP_SECONDS + Seek.MIN_SECONDS
+                        write(seconds)
+                        value.text = ui.string(R.string.seconds_value, seconds)
                     },
                 )
             }
@@ -174,7 +181,11 @@ object MediaLayoutScreen {
         private val settings: Settings,
         private val scope: Scope,
         developer: Boolean,
+        seek: Boolean,
     ) : LayoutCanvas(context) {
+        // Whether the preview draws the two seek buttons: the switch is on and the laptop seeks.
+        private var seekShown = seek && settings.seekBySeconds
+
         // The media pieces, or the widgets that are switched on (AI only in developer mode): all are dragged and
         // nudged the same way.
         private val items: List<LayoutItem> =
@@ -258,6 +269,8 @@ object MediaLayoutScreen {
         private val playHit = RectF()
         private val prevHit = RectF()
         private val nextHit = RectF()
+        private val seekBackHit = RectF()
+        private val seekForwardHit = RectF()
         private val sampleTitle = context.getString(R.string.piece_now_playing)
         private val sampleSub =
             context.getString(R.string.surface_time, Clock.format(SAMPLE_POSITION), Clock.format(SAMPLE_DURATION))
@@ -465,6 +478,11 @@ object MediaLayoutScreen {
 
         private var scale = settings.mediaScale
 
+        fun showSeek(shown: Boolean) {
+            seekShown = shown
+            invalidate()
+        }
+
         fun rescale() {
             scale = settings.mediaScale
             surfacePainter = newPainter(false)
@@ -540,8 +558,9 @@ object MediaLayoutScreen {
                 }
 
                 MediaPiece.TRANSPORT -> {
-                    PieceGeometry.transport(w, h, fx, fy, density, scale, Space.TOUCH, rects)
-                    out.set(rects[4], rects[1], rects[10], rects[3])
+                    PieceGeometry.transport(w, h, fx, fy, density, scale, Space.TOUCH, rects, seekShown)
+                    val left = if (seekShown) rects[12] else rects[4]
+                    out.set(left, rects[1], if (seekShown) rects[18] else rects[10], rects[3])
                 }
             }
         }
@@ -632,11 +651,26 @@ object MediaLayoutScreen {
                         scale,
                         Space.TOUCH,
                         rects,
+                        seekShown,
                     )
                     playHit.set(rects[0], rects[1], rects[2], rects[3])
                     prevHit.set(rects[4], rects[5], rects[6], rects[7])
                     nextHit.set(rects[8], rects[9], rects[10], rects[11])
-                    painter.drawTransport(canvas, prevHit, playHit, nextHit, false, null)
+                    if (seekShown) {
+                        seekBackHit.set(rects[12], rects[13], rects[14], rects[15])
+                        seekForwardHit.set(rects[16], rects[17], rects[18], rects[19])
+                        painter.setSeekSeconds(settings.seekBack, settings.seekForward)
+                    }
+                    painter.drawTransport(
+                        canvas,
+                        prevHit,
+                        playHit,
+                        nextHit,
+                        false,
+                        null,
+                        if (seekShown) seekBackHit else null,
+                        if (seekShown) seekForwardHit else null,
+                    )
                 }
             }
         }

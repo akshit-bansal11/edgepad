@@ -14,7 +14,7 @@
   <string name="media_seek_back">Indietro</string>
   <string name="media_seek_forward">Avanti</string>
   <string name="seconds_value">%1$d s</string>
-  <string name="media_seek_by_seconds">I pulsanti di salto vanno a secondi</string>
+  <string name="media_seek_by_seconds">Pulsanti per avanzare e tornare indietro</string>
   <plurals name="surface_seek_back">
     <item quantity="one">Indietro di %1$d secondo</item>
     <item quantity="many">Indietro di %1$d secondi</item>
