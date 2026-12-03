@@ -219,6 +219,9 @@ internal sealed class NetworkServer(
             live.Add(link);
         }
 
+        // When it last connected, which the 30-day sweep and the Security window go by: a resume counts, not only a pairing.
+        trust.Connections.Record(result.Address, DateTimeOffset.UtcNow);
+
         // Once a day at most, a clock check otherwise. After the handshake, with this link live, so a sweep cannot take
         // the pairing the phone has just proved.
         Sweep();

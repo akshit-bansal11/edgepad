@@ -2,13 +2,18 @@ import Foundation
 import Security
 
 /// The Mac's `SecretStore`: one generic-password item per name in the user's Keychain, service
-/// `me.akshitbansal.edgepad`, account = the name, readable only while the Mac is unlocked and never synced to another
-/// device. Nothing here throws or logs the value: a failure reads as "no secret" (`get` is nil) or "not saved" (`set` is
-/// false), and only the OSStatus is logged.
+/// `me.akshitbansal.edgepad`, account = the name, readable once the Mac has been unlocked since it started (so a phone
+/// can resume under a locked screen) and never synced to another device. Nothing here throws or logs the value: a
+/// failure reads as "no secret" (`get` is nil) or "not saved" (`set` is false), and only the OSStatus is logged.
 public final class KeychainSecretStore: SecretStore {
     public static let defaultService = "me.akshitbansal.edgepad"
 
     private static let maxName = 100
+
+    // After the first unlock since the Mac started, not only while unlocked: a phone resuming under a locked screen
+    // must not read as a lost key and be told to pair again. Still this Mac only, never synced. Computed, as a
+    // CFString constant is not Sendable.
+    private static var accessible: CFString { kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly }
 
     private let service: String
 
@@ -40,7 +45,9 @@ public final class KeychainSecretStore: SecretStore {
     public func set(_ name: String, _ value: String) -> Bool {
         guard Self.valid(name) else { return false }
         let data = Data(value.utf8)
-        let update = SecItemUpdate(base(name) as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        // The accessibility class goes with every update, so an item saved by an older build moves to it too.
+        let changes: [String: Any] = [kSecValueData as String: data, kSecAttrAccessible as String: Self.accessible]
+        let update = SecItemUpdate(base(name) as CFDictionary, changes as CFDictionary)
         if update == errSecSuccess { return true }
         guard update == errSecItemNotFound else {
             Log.write("The Keychain item could not be replaced: \(update)")
@@ -48,7 +55,7 @@ public final class KeychainSecretStore: SecretStore {
         }
         var item = base(name)
         item[kSecValueData as String] = data
-        item[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        item[kSecAttrAccessible as String] = Self.accessible
         let status = SecItemAdd(item as CFDictionary, nil)
         guard status == errSecSuccess else {
             Log.write("The Keychain item could not be saved: \(status)")

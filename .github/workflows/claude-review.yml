@@ -272,6 +272,8 @@ jobs:
               cat ".review/parts/$PART.stat"
             } > .review/part.md
           fi
+          # Only this part stays: the other parts' diffs are theirs to report, and seeing them invites duplicate comments.
+          rm -rf .review/parts
 
       - name: Claude reviews and suggests fixes
         id: claude

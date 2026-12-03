@@ -160,7 +160,6 @@ internal sealed class SecurityWindow
         setPin.Content = HavePin ? LinuxStrings.Security_ChangePin : LinuxStrings.Security_SetPin;
         pinState.Text = staged is not null ? LinuxStrings.Security_PinStaged : pin.HasPin ? LinuxStrings.Security_PinSet : LinuxStrings.Security_PinNone;
         _ = Guard(FillPhonesAsync);
-        forgetAllButton.IsEnabled = trust.CanForget || paired.CanForget;
     }
 
     /// <summary>Nothing may throw out of a handler: an exception on the UI thread ends the whole tray app.</summary>
@@ -202,14 +201,16 @@ internal sealed class SecurityWindow
     /// <summary>One row per trusted phone (Bluetooth) and per paired phone (Wi-Fi and USB), each with its own Forget.</summary>
     private async Task FillPhonesAsync()
     {
-        // The pairings are read off the UI thread: PairedLinks calls the keyring under its lock, up to 2 s a call.
+        // The pairings, and whether any can be forgotten, are read off the UI thread: PairedLinks calls the keyring under
+        // its lock, up to 2 s a call.
         var ticket = ++fillTicket;
-        var pairings = await Task.Run(() => paired.List());
+        var (pairings, canForgetLinks) = await Task.Run(() => (paired.List(), paired.CanForget));
         if (ticket != fillTicket || closed.Task.IsCompleted)
         {
             return;
         }
 
+        forgetAllButton.IsEnabled = trust.CanForget || canForgetLinks;
         phoneRows.Children.Clear();
         var any = false;
         var last = trust.Connections.Snapshot();
@@ -222,7 +223,7 @@ internal sealed class SecurityWindow
             if (PairedLinks.IdOf(address) is { } linkId)
             {
                 var linkName = pairings.FirstOrDefault(link => string.Equals(link.Id, linkId, StringComparison.OrdinalIgnoreCase)).Name;
-                var shown = linkName is { Length: > 0 } ? linkName : address;
+                var shown = linkName is { Length: > 0 } ? linkName : LinuxStrings.Phone_Unnamed;
                 AddPhone(
                     Row($"{shown} ({CoreStrings.Way_WifiOrUsb})", last(address)),
                     () => ForgetOneAsync(shown, CoreStrings.Way_WifiOrUsb, () => trust.ForgetOne(address) & paired.ForgetOne(linkId)));

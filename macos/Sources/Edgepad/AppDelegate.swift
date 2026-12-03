@@ -117,7 +117,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             DispatchQueue.main.async {
                 self?.notifier?.post(
                     id: "pair-again", title: "Edgepad",
-                    body: tr("Note_PairAgain", "%1$@ has to pair again. Pair it from the phone.", name))
+                    body: tr(
+                        "Note_PairAgain", "%1$@ has to pair again. Pair it from the phone.",
+                        name.isEmpty ? tr("Net_Phone", "A phone") : name))
             }
         }
         let firstRun = !networkSettings.hasChoice && !UserDefaults.standard.bool(forKey: Self.welcomedKey)

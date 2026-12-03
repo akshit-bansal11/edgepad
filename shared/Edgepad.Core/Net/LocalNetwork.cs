@@ -13,6 +13,7 @@ namespace Edgepad.Net;
 internal static class LocalNetwork
 {
     private static int unreadableLogged;
+    private static int adapterSkippedLogged;
 
     /// <summary>
     /// True for <paramref name="remote"/> on this laptop's networks. Reads the adapter list on every call: a tether
@@ -34,10 +35,22 @@ internal static class LocalNetwork
                     continue;
                 }
 
-                var tailscale = IsTailscale(nic);
-                foreach (var unicast in nic.GetIPProperties().UnicastAddresses)
+                // One adapter that cannot be read is skipped, not the whole list: one bad virtual adapter must not
+                // refuse every phone.
+                try
                 {
-                    local.Add((unicast.Address, unicast.PrefixLength, tailscale));
+                    var tailscale = IsTailscale(nic);
+                    foreach (var unicast in nic.GetIPProperties().UnicastAddresses)
+                    {
+                        local.Add((unicast.Address, unicast.PrefixLength, tailscale));
+                    }
+                }
+                catch (Exception e)
+                {
+                    if (Interlocked.Exchange(ref adapterSkippedLogged, 1) == 0)
+                    {
+                        Log.Write($"The network adapter {nic.Name} could not be read, so it does not count as local: {e.Message}");
+                    }
                 }
             }
         }
