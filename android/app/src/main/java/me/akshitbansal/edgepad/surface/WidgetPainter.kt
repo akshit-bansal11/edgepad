@@ -101,7 +101,8 @@ class WidgetPainter(
 
     /**
      * The stat cards' strength. At half strength their coloured text reads about 2.2:1 on the light ground, so on a
-     * light theme (dark ink) they are drawn stronger; the dark theme keeps its half-strength look.
+     * light theme (dark ink) they are drawn nearly solid; the dark theme is a little stronger than [STRONG_ALPHA] too,
+     * for readable text on its cards.
      */
     private val cardAlpha =
         if (android.graphics.Color.luminance(ink) < LIGHT_GROUND_INK) LIGHT_CARD_ALPHA else DARK_CARD_ALPHA

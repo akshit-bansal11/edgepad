@@ -211,7 +211,7 @@
     <value>要忘记受信任的手机吗？包括这部手机在内，每部手机都必须先在这里重新受信任，才能使用这台电脑。</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>无法忘记 Wi-Fi 和 USB 配对：无法删除或清空它们的文件。Edgepad 运行期间，已配对的手机无法通过 Wi-Fi 或 USB 重新连接，但下次启动后即可。请再次在“安全…”中选择“全部忘记…”，或自行从以下位置删除 pairings.txt：</value>
+    <value>无法忘记 Wi-Fi 和 USB 配对：无法删除或清空它们的文件。Edgepad 运行期间，已配对的手机无法通过 Wi-Fi 或 USB 重新连接，但下次启动后即可。请再次在“安全…”中选择“全部忘记…”，或自行从以下位置删除 paired-links.txt 和 pairings.txt：</value>
   </data>
   <data name="Error_ForgetTrust" xml:space="preserve">
     <value>无法忘记受信任的手机：无法删除或清空它们的文件。Edgepad 运行期间任何手机都无法连接，但下次启动 Edgepad 时这些手机会再次受信任。请关闭占用该文件的程序，再次在“安全…”中选择“全部忘记…”，或自行删除该文件：</value>

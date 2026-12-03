@@ -260,6 +260,11 @@ public final class PairedLinks {
             Log.write("A paired phone could not be forgotten at \(path): \(failure)")
             return false
         }
+        if rest.isEmpty {
+            // As everywhere else a file empties: its last key goes from the Keychain too, once the file is gone.
+            store?.delete(Self.keychainItem)
+            keys = [:]
+        }
         return true
     }
 

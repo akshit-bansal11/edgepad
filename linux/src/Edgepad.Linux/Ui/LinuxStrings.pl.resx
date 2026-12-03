@@ -211,7 +211,7 @@
     <value>Zapomnieć zaufane telefony? Każdy telefon, także ten, będzie musiał zostać tutaj ponownie uznany za zaufany, zanim użyje tego laptopa.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>Nie udało się zapomnieć parowań Wi-Fi i USB: nie udało się usunąć ani opróżnić ich pliku. Sparowane telefony nie połączą się ponownie przez Wi-Fi ani USB, dopóki Edgepad działa, ale będą mogły po jego następnym uruchomieniu. Wybierz ponownie „Zapomnij wszystkie…” w „Zabezpieczenia…” albo usuń pairings.txt samodzielnie z:</value>
+    <value>Nie udało się zapomnieć parowań Wi-Fi i USB: nie udało się usunąć ani opróżnić ich pliku. Sparowane telefony nie połączą się ponownie przez Wi-Fi ani USB, dopóki Edgepad działa, ale będą mogły po jego następnym uruchomieniu. Wybierz ponownie „Zapomnij wszystkie…” w „Zabezpieczenia…” albo usuń paired-links.txt i pairings.txt samodzielnie z:</value>
   </data>
   <data name="Error_ForgetTrust" xml:space="preserve">
     <value>Nie udało się zapomnieć zaufanych telefonów: nie udało się usunąć ani opróżnić ich pliku. Dopóki Edgepad działa, żaden telefon się nie połączy, ale te telefony znów będą zaufane po następnym uruchomieniu Edgepad. Zamknij to, co blokuje plik, i wybierz ponownie „Zapomnij wszystkie…” w „Zabezpieczenia…” albo usuń go samodzielnie:</value>

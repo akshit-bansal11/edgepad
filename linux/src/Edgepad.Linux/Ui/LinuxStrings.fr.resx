@@ -211,7 +211,7 @@
     <value>Oublier les téléphones de confiance ? Chaque téléphone, celui-ci compris, devra de nouveau être approuvé ici avant de pouvoir utiliser cet ordinateur.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>Les associations Wi-Fi et USB n’ont pas pu être oubliées : leur fichier n’a pas pu être supprimé ni vidé. Les téléphones associés ne peuvent pas se reconnecter par Wi-Fi ou USB tant qu’Edgepad reste ouvert, mais pourront le faire au prochain démarrage. Choisissez de nouveau « Oublier tout… » dans « Sécurité… », ou supprimez vous-même pairings.txt depuis :</value>
+    <value>Les associations Wi-Fi et USB n’ont pas pu être oubliées : leur fichier n’a pas pu être supprimé ni vidé. Les téléphones associés ne peuvent pas se reconnecter par Wi-Fi ou USB tant qu’Edgepad reste ouvert, mais pourront le faire au prochain démarrage. Choisissez de nouveau « Oublier tout… » dans « Sécurité… », ou supprimez vous-même paired-links.txt et pairings.txt depuis :</value>
   </data>
   <data name="Error_ForgetTrust" xml:space="preserve">
     <value>Les téléphones de confiance n’ont pas pu être oubliés : leur fichier n’a pas pu être supprimé ni vidé. Aucun téléphone ne peut se connecter tant qu’Edgepad reste ouvert, mais ces téléphones seront de nouveau approuvés au prochain démarrage d’Edgepad. Fermez ce qui retient le fichier et choisissez de nouveau « Oublier tout… » dans « Sécurité… », ou supprimez-le vous-même :</value>
