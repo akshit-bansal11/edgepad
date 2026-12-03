@@ -18,6 +18,9 @@ import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.link.blob.MediaIconStore
+import me.akshitbansal.edgepad.protocol.BatteryKind
+import me.akshitbansal.edgepad.surface.BatteryChips
+import me.akshitbansal.edgepad.surface.BatteryRow
 import me.akshitbansal.edgepad.surface.BatteryStrip
 import me.akshitbansal.edgepad.surface.Clock
 import me.akshitbansal.edgepad.surface.ControlSurface
@@ -298,13 +301,44 @@ object MediaLayoutScreen {
         }
 
         // The widgets are drawn by the painter the surface uses, with made-up values, so what is dragged is what the
-        // surface shows, at the size the chosen scale gives it.
+        // surface shows, at the size the chosen scale gives it. Editing the media they sit at 38 %, out of reach.
         private val painter =
             if (scope == Scope.WIDGETS) {
-                WidgetPainter(context, settings, palette.ink, palette.accent, true).also { it.sample() }
+                WidgetPainter(context, settings, palette.ink, palette.accent, true)
             } else {
-                null
+                WidgetPainter(context, settings, faded(palette.ink), faded(palette.accent), true)
+            }.also { it.sample() }
+
+        // Editing the media, the widgets that are switched on stay where they are: read once, drawn and not moved.
+        private val fixedWidgets =
+            if (scope == Scope.MEDIA) {
+                WidgetsScreen.shown(developer).filter(settings::widgetOn)
+            } else {
+                emptyList()
             }
+        private val fixedAt = fixedWidgets.map { settings.widget(it) }
+        private val fixedScale = fixedWidgets.map { settings.widgetScale(it) }
+
+        // The rest of the surface at 38 %: the four top buttons with their icons, and the battery strip.
+        private val topIcons =
+            listOf(R.drawable.ic_controls, R.drawable.ic_battery_keyboard, R.drawable.ic_settings, R.drawable.ic_lock)
+                .map { id -> checkNotNull(context.getDrawable(id)).mutate().apply { setTint(faded(palette.dim)) } }
+        private val strip =
+            BatteryStrip(
+                context,
+                faded(palette.ink),
+                faded(palette.accent),
+                faded(palette.dim),
+                faded(palette.danger),
+            )
+        private var topShift = 0f
+        private val sampleBattery =
+            BatteryChips(
+                BatteryRow("", BatteryKind.LAPTOP, false, SAMPLE_LAPTOP, false, ""),
+                BatteryRow("", null, true, SAMPLE_PHONE, false, ""),
+                0,
+                false,
+            )
 
         init {
             contentDescription =
@@ -343,7 +377,7 @@ object MediaLayoutScreen {
                 } else {
                     ControlSurface.TOP_BUTTON_OFFSET_PORTRAIT_DP * density
                 }
-            val top = ControlSurface.TOP_DP * density
+            val top = ControlSurface.TOP_DP * density + topShift
             for (i in 0 until TOP_BUTTONS) {
                 val cx = w / 2f + (i - 1.5f) * step
                 ghosts.add(RectF(cx - touch / 2, top - touch / 2, cx + touch / 2, top + touch / 2))
@@ -400,6 +434,11 @@ object MediaLayoutScreen {
                 }
             val reachDp = TOP_REACH * offsetDp
             val roomDp = BatteryStrip.roomDp(reachDp)
+            // A camera cut-out over the top edge pushes the strip and the buttons down, as the surface does.
+            val cutouts = insets?.displayCutout?.boundingRects.orEmpty()
+            topShift = strip.cutoutShift(w, cutouts, Space.XS * density, roomDp * density)
+            strip.layout(w, topShift, roomDp * density)
+            strip.refresh(sampleBattery)
             val zone = (maxOf(reachDp + Space.TOUCH / 2, roomDp / 2) + Space.M) * density
             val topCentre = perimeter.lengthAt(TOP_CENTRE)
             keepOut[0] = topCentre - zone
@@ -567,6 +606,20 @@ object MediaLayoutScreen {
 
         // Under the grid: the surface at 38 % where it cannot be moved, then the movable pieces at full strength.
         override fun drawBelow(canvas: Canvas) {
+            strip.draw(canvas)
+            for (i in topIcons.indices) dimPainter.drawTopButton(canvas, ghosts[i], topIcons[i], false, false)
+            for (i in fixedWidgets.indices) {
+                val (fx, fy) = fixedAt[i]
+                painter.drawAt(
+                    canvas,
+                    fixedWidgets[i],
+                    fx * width,
+                    fy * height,
+                    width.toFloat(),
+                    height.toFloat(),
+                    fixedScale[i],
+                )
+            }
             for (i in dials.indices) {
                 dimPainter.drawDial(
                     canvas,
@@ -603,7 +656,7 @@ object MediaLayoutScreen {
                     }
 
                     is LayoutItem.Widget -> {
-                        painter?.drawAt(
+                        painter.drawAt(
                             canvas,
                             item.widget,
                             box.centerX(),
@@ -762,6 +815,8 @@ object MediaLayoutScreen {
             const val TOP_REACH = 1.5f
             const val TOP_BUTTONS = 4
             const val SAMPLE_LEVEL = 50
+            const val SAMPLE_LAPTOP = 64
+            const val SAMPLE_PHONE = 80
             const val SAMPLE_POSITION = 84
             const val SAMPLE_DURATION = 210
             const val SAMPLE_PLAYED = 0.4f
