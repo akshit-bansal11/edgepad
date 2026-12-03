@@ -553,7 +553,7 @@ class PickerScreen(
         refresh
             .animate()
             .rotationBy(FULL_TURN)
-            .setDuration(Motion.PRESS)
+            .setDuration(Motion.ms(Motion.PRESS))
             .withEndAction { refresh.rotation = 0f }
             .start()
         onRefresh()

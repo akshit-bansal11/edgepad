@@ -2,13 +2,14 @@ package me.akshitbansal.edgepad.screens
 
 import android.view.View
 import me.akshitbansal.edgepad.Haptics
+import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Sounds
 
 /**
  * The single-switch features, together, as the Feedback & input page: Sounds, Haptic feedback, Show gesture hints and
- * Reduce motion, then Air mouse (with its tuning, which shows while it is on). Each switch edits the value its old
+ * Remove animations, then Air mouse (with its tuning, which shows while it is on). Each switch edits the value its old
  * page did, under the same stored key.
  */
 object AccessibilityScreen {
@@ -43,9 +44,9 @@ object AccessibilityScreen {
                 )
                 hairline()
                 add(
-                    ui.toggle(ui.string(R.string.reduce_motion), settings.reduceMotion, Tiles.REDUCE_MOTION) {
-                        settings.reduceMotion = it
-                        Carry.reduceMotion = it
+                    ui.toggle(ui.string(R.string.remove_animations), settings.removeAnimations, Tiles.REDUCE_MOTION) {
+                        settings.removeAnimations = it
+                        Motion.removed = it
                     },
                 )
             }

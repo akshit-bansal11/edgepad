@@ -143,8 +143,8 @@ class Settings(
     /** A tick on taps, buttons and dial steps at the Media volume (the Accessibility page); [Sounds.on] mirrors it. */
     var sounds by flag("sounds", false)
 
-    /** Screen changes cross-fade and nothing grows or slides; MainActivity mirrors it into the screens' Carry. */
-    var reduceMotion by flag("reduceMotion", false)
+    /** Remove animations: nothing in the app moves; MainActivity mirrors it into [Motion.removed]. */
+    var removeAnimations by flag("reduceMotion", false)
 
     init {
         Sounds.on = sounds

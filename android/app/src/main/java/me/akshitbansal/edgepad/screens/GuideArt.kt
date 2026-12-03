@@ -9,6 +9,7 @@ import android.graphics.drawable.GradientDrawable
 import android.text.TextPaint
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
+import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.Palette
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
@@ -95,7 +96,7 @@ class GuideArt(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        if (!ValueAnimator.areAnimatorsEnabled()) return
+        if (!Motion.enabled()) return
         animator =
             ValueAnimator.ofFloat(0f, 1f).apply {
                 duration = RUN_MS.toLong()

@@ -569,7 +569,7 @@ class MainActivity :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         settings = Settings(this)
-        Carry.reduceMotion = settings.reduceMotion
+        Motion.removed = settings.removeAnimations
         if (settings.seenVersion.isEmpty()) settings.seenVersion = getString(R.string.app_version)
         // A fresh install has nothing new to say; an update does, once.
         if (settings.whatsNewVersion.isEmpty() && !settings.onboarded) {
@@ -1964,8 +1964,8 @@ class MainActivity :
 
     /**
      * Puts [view] on the stage. A rebuild of the same screen is instant. A control screen on either side of the change
-     * only cross-fades, so its touch grid is exact from the first frame (UX-28); so does a change nothing tapped, and
-     * Back always has the origin its forward change stored.
+     * only cross-fades, so its touch grid is exact from the first frame (UX-28). Any other change slides in from the
+     * end edge, and Back slides it away again.
      */
     private fun showScreen(
         view: View,
@@ -1986,7 +1986,7 @@ class MainActivity :
             view,
             stage.getChildAt(stage.childCount - 1),
             forward = !backing,
-            crossFadeOnly = next in immersive || previous in immersive || (!backing && !Carry.hasFreshMark()),
+            crossFadeOnly = next in immersive || previous in immersive,
         )
     }
 

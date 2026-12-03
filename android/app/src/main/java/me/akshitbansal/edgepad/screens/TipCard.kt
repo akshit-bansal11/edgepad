@@ -85,7 +85,7 @@ object TipCard {
                     card
                         .animate()
                         .alpha(0f)
-                        .setDuration(Motion.PRESS)
+                        .setDuration(Motion.ms(Motion.PRESS))
                         .withEndAction { host.removeView(card) }
                         .start()
                 }
@@ -119,7 +119,7 @@ object TipCard {
             .animate()
             .alpha(1f)
             .translationY(0f)
-            .setDuration(Motion.REVEAL)
+            .setDuration(Motion.ms(Motion.REVEAL))
             .start()
     }
 }

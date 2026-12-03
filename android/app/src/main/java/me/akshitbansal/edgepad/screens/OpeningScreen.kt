@@ -188,7 +188,7 @@ object OpeningScreen {
                             .alpha(1f)
                             .translationY(0f)
                             .setStartDelay(NAME_AT)
-                            .setDuration(Motion.REVEAL)
+                            .setDuration(Motion.ms(Motion.REVEAL))
                             .start()
                         rest.forEach { view ->
                             view.alpha = 0f
@@ -196,7 +196,7 @@ object OpeningScreen {
                                 .animate()
                                 .alpha(1f)
                                 .setStartDelay(REST_AT)
-                                .setDuration(Motion.REVEAL)
+                                .setDuration(Motion.ms(Motion.REVEAL))
                                 .withStartAction { view.visibility = View.VISIBLE }
                                 .start()
                         }

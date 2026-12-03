@@ -1,7 +1,6 @@
 package me.akshitbansal.edgepad.screens
 
 import android.os.Bundle
-import android.provider.Settings.Global
 import android.view.Gravity
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
@@ -117,14 +116,14 @@ object DataUsesScreen {
      * A section that opens and closes, closed at first. The header is a button: focusable, at least
      * [Space.TOUCH] tall, with a chevron that turns, and it says Expanded or Collapsed to a screen reader, both as its
      * state and as the expand and collapse actions TalkBack offers. The body fades over [Motion.REVEAL], and not at
-     * all when the system's animations are off.
+     * all when animations are removed or off.
      */
     private fun Column.fold(
         ui: Ui,
         title: String,
         fill: Column.() -> Unit,
     ) {
-        val still = Global.getFloat(ui.context.contentResolver, Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        val still = !Motion.enabled()
         val span = if (still) 0L else Motion.REVEAL
         val body =
             LinearLayout(ui.context).apply {

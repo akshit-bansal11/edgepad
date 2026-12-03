@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Paint
@@ -133,14 +134,23 @@ object Type {
 }
 
 /**
- * The motion durations, in ms, none over 400: press, reveal, scene (UX-27, DES-D07). Every animator that is not an
- * ambient loop takes one of these; the platform animator duration scale already zeroes them when the user turns
- * animations off.
+ * The motion durations, in ms, none over 400: press, reveal, scene (UX-27, DES-D07). Every animator takes one of
+ * these through [ms] and every ambient loop starts only when [enabled]. Both are the one switch for Remove
+ * animations (the Accessibility page, mirrored into [removed]) and for the system's animation scale at 0.
  */
 object Motion {
     const val PRESS = 160L
     const val REVEAL = 300L
     const val SCENE = 400L
+
+    /** Remove animations: nothing in the app moves, fades or grows. */
+    @Volatile var removed = false
+
+    /** Whether anything may animate at all. */
+    fun enabled() = !removed && ValueAnimator.areAnimatorsEnabled()
+
+    /** [base] as the duration of one animator: zero when animations are removed. */
+    fun ms(base: Long) = if (removed) 0L else base
 }
 
 /** The spacing scale, in dp. */

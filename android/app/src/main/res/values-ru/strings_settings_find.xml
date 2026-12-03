@@ -2,7 +2,7 @@
 <resources>
   <string name="settings_screens">Экраны</string>
   <string name="settings_screens_offline">Серые страницы откроются, когда подключён ноутбук.</string>
-  <string name="reduce_motion">Меньше анимации</string>
+  <string name="remove_animations">Убрать анимацию</string>
   <string name="controls_section_icons">Значки</string>
   <string name="controls_section_pages">Страницы</string>
   <string name="device_failed_unreachable">Недоступен: ноутбук спит, не в этой сети или Edgepad не запущен</string>

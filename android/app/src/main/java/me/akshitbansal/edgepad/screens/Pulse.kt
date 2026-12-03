@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.view.View
+import me.akshitbansal.edgepad.Motion
 import kotlin.math.roundToInt
 
 /**
@@ -50,7 +51,7 @@ class Pulse(
     }
 
     private fun update() {
-        if (!pulsing || !isAttachedToWindow || !ValueAnimator.areAnimatorsEnabled()) {
+        if (!pulsing || !isAttachedToWindow || !Motion.enabled()) {
             stop()
             invalidate()
             return

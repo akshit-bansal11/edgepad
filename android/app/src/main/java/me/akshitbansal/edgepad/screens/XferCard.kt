@@ -1,6 +1,5 @@
 package me.akshitbansal.edgepad.screens
 
-import android.animation.ValueAnimator
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -92,12 +91,12 @@ class XferCard(
         val side = maxOf(bars?.left ?: 0, bars?.right ?: 0) + ui.dp(Space.PAGE)
         val above = (bars?.bottom ?: 0) + ui.dp(Space.PAGE)
         popup.showAtLocation(owner, Gravity.BOTTOM or Gravity.END, side, above)
-        if (ValueAnimator.areAnimatorsEnabled()) {
+        if (Motion.enabled()) {
             view.alpha = 0f
             view
                 .animate()
                 .alpha(1f)
-                .setDuration(Motion.REVEAL)
+                .setDuration(Motion.ms(Motion.REVEAL))
                 .start()
         } else {
             view.alpha = 1f

@@ -1,6 +1,5 @@
 package me.akshitbansal.edgepad.screens
 
-import android.animation.ValueAnimator
 import android.app.AlertDialog
 import android.content.Context
 import android.content.res.Configuration
@@ -751,11 +750,11 @@ class Ui(
             // Slid only once the control has been seen somewhere. The first placement is the control
             // appearing, and a thumb sliding in from the left on every page open would read as the choice
             // having just changed when nothing has. Animations off in system settings means it never slides.
-            if (animate && shown && ValueAnimator.areAnimatorsEnabled()) {
+            if (animate && shown && Motion.enabled()) {
                 fill
                     .animate()
                     .translationX(x)
-                    .setDuration(Motion.PRESS)
+                    .setDuration(Motion.ms(Motion.PRESS))
                     .start()
             } else {
                 fill.animate().cancel()

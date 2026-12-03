@@ -9,6 +9,7 @@ import android.graphics.RectF
 import android.view.View
 import android.view.animation.LinearInterpolator
 import me.akshitbansal.edgepad.LogoMotion
+import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
 import kotlin.math.cos
 import kotlin.math.min
@@ -63,7 +64,7 @@ class LogoView(
     override fun onDraw(canvas: Canvas) {
         if (!played) {
             played = true
-            animator?.start()
+            if (Motion.enabled()) animator?.start() else ms = LogoMotion.TOTAL_MS
         }
         val unit = min(width, height) / LogoMotion.CANVAS
         tile?.setBounds(0, 0, width, height)
