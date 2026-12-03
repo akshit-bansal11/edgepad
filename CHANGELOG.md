@@ -4,6 +4,19 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- **Phone: seek back and seek forward buttons.** With Seek buttons on in Media layout, the media row is seek back, previous, play/pause, next and seek forward; each seek button shows its seconds. Previous and next always change track again.
+- **Phone: a sound for a hold.** With Sounds on, a hold that becomes a drag or a shape plays its own short sound beside the buzz.
+- **Phone: the layout editors show the whole surface.** Media layout and Widgets layout draw the battery, the four top buttons, the widgets and the media where the surface puts them, so overlaps show.
+
+### Changed
+
+- **Phone: the Trackpad page** has pointer speed, scroll speed and natural scrolling in one full-width card, then 3-finger and 4-finger tabs. Each gesture shows a small drawing, and its actions open in a list you can search. The row that opens it is named Trackpad, not Pointer speed.
+- **Phone: pages slide in and out as on a Samsung phone** (AndroidX Transition, 400 ms). Reduce motion is now **Remove animations**, which turns every animation off.
+- **Phone: the hidden-dials pill says Show dials** and sits under the top buttons, clear of the widgets and the media.
+- **Phone: the layout options sheet is bigger,** and the seconds sliders move in steps of 5.
+
 ## [5.3.0] - 2026-12-03
 
 No wire-protocol change: the protocol stays at version 6, so a 5.3.0 half still connects to a 5.2.x half. The new features below need both halves on 5.3.0.
