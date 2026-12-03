@@ -385,6 +385,44 @@ public sealed class PairedLinksTests : IDisposable
     }
 
     [Fact]
+    public void AGarbledNewFileRefusesEveryPhoneAndTheOldFileIsNotReadInItsPlace()
+    {
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(FilePath, "not a pairing");
+        WriteLegacy(LegacyLine(Phone, Key, "Pixel"));
+
+        Assert.False(NewLinks().TryGet(Phone, out _, out _));
+        Assert.Equal("not a pairing", File.ReadAllText(FilePath));
+        Assert.True(File.Exists(LegacyPath));
+    }
+
+    private sealed class SwitchProtector : IKeyProtector
+    {
+        public bool Works { get; set; }
+
+        public string Scheme => "flip";
+
+        public byte[]? Protect(byte[] key) => Works ? [.. key.Select(b => (byte)~b)] : null;
+
+        public byte[]? Unprotect(byte[] stored) => [.. stored.Select(b => (byte)~b)];
+    }
+
+    [Fact]
+    public void APlainRowIsSealedByALookupOnceTheProtectorWorks()
+    {
+        var protector = new SwitchProtector();
+        var links = new PairedLinks(LegacyPath, protector: protector);
+        Assert.True(links.Add(Phone, Key, "Pixel"));
+        Assert.Contains("\tplain\t", File.ReadAllText(FilePath), StringComparison.Ordinal);
+
+        protector.Works = true;
+
+        Assert.True(links.TryGet(Phone, out var key, out _));
+        Assert.Equal(Key, key);
+        Assert.DoesNotContain("\tplain\t", File.ReadAllText(FilePath), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void AKeyThatCannotBeOpenedIsReportedOnceAndThePhonePairsAgain()
     {
         Protected().Add(Phone, Key, "Pixel");

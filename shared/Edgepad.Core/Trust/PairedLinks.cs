@@ -62,6 +62,13 @@ internal sealed class PairedLinks
     private bool migrated;
     private bool legacy;
 
+    // The new file is there and could not be read or parsed during the move: every phone is refused this run, as the class
+    // doc says, rather than falling back to the old file and ignoring the pairings the new one holds.
+    private bool newFileBroken;
+
+    // Plain rows were re-sealed once this run, after the protector started working.
+    private bool resealed;
+
     // When SweepIfDue last ran, this run.
     private DateTimeOffset? lastSweep;
 
@@ -139,6 +146,7 @@ internal sealed class PairedLinks
 
             if (Open(found) is { } opened)
             {
+                ResealPlain(links, found);
                 key = opened;
                 name = found.Name;
                 return true;
@@ -453,6 +461,26 @@ internal sealed class PairedLinks
         : protector is not null && link.Scheme == protector.Scheme ? protector.Unprotect(link.Data)
         : null;
 
+    // A plain row written while the protector failed (a locked or starting keyring) is sealed once it works: one rewrite per
+    // run, tried when a lookup finds such a row. Write seals every plain row. Called under the lock.
+    private void ResealPlain(List<Link> links, Link found)
+    {
+        if (resealed || legacy || protector is null || found.Scheme != Plain || protector.Protect(found.Data) is null)
+        {
+            return;
+        }
+
+        resealed = true;
+        try
+        {
+            Write(links);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Write($"The plain pairing keys at {path} could not be protected: {e.Message}");
+        }
+    }
+
     // A plain key protected, when there is a protector; unchanged when there is none, or it is already protected.
     // A key the protector refuses stays plain, as it was before this build, and that is logged once.
     private Link Seal(Link link)
@@ -569,13 +597,13 @@ internal sealed class PairedLinks
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
                 Log.Write($"The paired phones at {path} could not be read to add {legacyPath} to them: {e.Message}");
-                legacy = true;
+                newFileBroken = true;
                 return;
             }
 
             if (!TryParseAll(current, Parse, out kept))
             {
-                legacy = true;
+                newFileBroken = true;
                 return;
             }
 
@@ -662,6 +690,12 @@ internal sealed class PairedLinks
         if (!migrated)
         {
             Migrate();
+        }
+
+        if (newFileBroken)
+        {
+            Log.Write($"The paired phones in {path} could not be read, so every network phone is refused until they are forgotten");
+            return false;
         }
 
         var file = CurrentPath;
