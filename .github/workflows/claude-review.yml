@@ -18,7 +18,11 @@ name: Claude Review
 # verdict already posted for the head commit.
 #
 # Usage: a draft, or a change of only images, media, fonts or lockfiles, passes without a review. Opus reviews only
-# a change of 300+ lines or one touching the wire format; the rest is Sonnet.
+# a part of 300+ lines or one touching the wire format; the rest is Sonnet.
+#
+# A change of 2000+ lines is too big for one reviewer to read in full: one reviewer for a whole release read the
+# riskiest files and sampled the rest. So it is split by folder (android, windows, macos, linux, the shared core and
+# the rest), and each part gets its own reviewer, all at the same time. The claude-review job posts them as one review.
 #
 # Claude sees the PR title, body and the owner's comments only, pre-fetched into .review/pr.md. It has Read, Grep and
 # Glob only: no shell, no gh, no edits, and is denied the runner's secrets folders and .git config.
@@ -49,9 +53,18 @@ permissions:
   checks: read
 
 jobs:
-  claude-review:
+  # Decides what to do, fetches the PR's text, waits for CI and splits the change into parts. No AI in this job.
+  prepare:
+    name: claude-review prepare
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 70
+    outputs:
+      mode: ${{ steps.pr.outputs.mode }}
+      number: ${{ steps.pr.outputs.number }}
+      sha: ${{ steps.pr.outputs.sha }}
+      head_ref: ${{ steps.pr.outputs.head_ref }}
+      base_ref: ${{ steps.pr.outputs.base_ref }}
+      parts: ${{ steps.rounds.outputs.parts }}
     steps:
       - name: Find the pull request and decide what to do (no AI in this step)
         id: pr
@@ -111,35 +124,6 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "Mode: $mode"
 
-      - name: Pass without a review
-        if: contains(fromJSON('["skipped","not-ours","closed","draft","assets"]'), steps.pr.outputs.mode)
-        env:
-          MODE: ${{ steps.pr.outputs.mode }}
-        run: |
-          case "$MODE" in
-            skipped) echo "::notice::review-skipped label: passing without a Claude review. Remove the label to review." ;;
-            not-ours) echo "::notice::Not reviewed here: summarised by claude-tldr.yml if it is a fork, merged only on the owner's word." ;;
-            closed) echo "::notice::The pull request is closed." ;;
-            draft) echo "::notice::Draft: not reviewed yet. Marking it ready for review starts the review." ;;
-            assets) echo "::notice::Only images, media, fonts or lockfiles changed: nothing to review." ;;
-          esac
-
-      - name: Reuse the verdict posted for this commit (no AI in this step)
-        if: steps.pr.outputs.mode == 'reuse'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ steps.pr.outputs.number }}
-          SHA: ${{ steps.pr.outputs.sha }}
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
-            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- claude-review -->"))) | .id' | head -n1)
-          # Line 2 is written by the post step, never by Claude.
-          if [ -n "$id" ] && [ "$(gh api "repos/$GITHUB_REPOSITORY/issues/comments/$id" --jq .body | sed -n 2p | tr -d '\r')" = "<!-- claude-review: pass $SHA -->" ]; then
-            echo "This commit already passed the review."
-          else
-            echo "::error::No passing review for this commit; re-run the review (remove and re-add a label, or dispatch it)."; exit 1
-          fi
-
       - name: Check out the PR's head commit
         if: steps.pr.outputs.mode == 'review'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -148,7 +132,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Pick the model and fetch the PR's text (no AI in this step)
+      - name: Fetch the PR's text and split the change into parts (no AI in this step)
         if: steps.pr.outputs.mode == 'review'
         id: rounds
         env:
@@ -159,25 +143,40 @@ jobs:
         run: |
           g() { git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c core.pager=cat "$@"; }
           g fetch -q origin "$BASE_REF"
-          # To keep the owner's Max usage light, Opus reads only a big or wire-format change; the rest is Sonnet.
-          lines=$(g diff --numstat "origin/$BASE_REF...HEAD" | awk '$1 != "-" { t += $1 + $2 } END { print t + 0 }')
-          if [ "$lines" -ge 300 ] || ! g diff --quiet "origin/$BASE_REF...HEAD" -- protocol docs/PROTOCOL.md; then
-            model=claude-opus-5-5
-          else
-            model=claude-sonnet-5-5
-          fi
-          echo "model=$model" >> "$GITHUB_OUTPUT"
-          echo "Changed lines: $lines, model: $model"
-          mkdir -p .review
+          mkdir -p .review/parts
           printf '.review/\n.claude-pr/\n' >> .git/info/exclude
           # Claude gets no git at all (git diff --output= could write .git/config). It reads these files instead.
           g diff --stat "origin/$BASE_REF...HEAD" > .review/stat.txt
-          g diff "origin/$BASE_REF...HEAD" > .review/diff.patch
           g log --format='%h %s' "origin/$BASE_REF..HEAD" > .review/log.txt
           # Title, body and the owner's comments only: anyone can comment on a public PR.
           gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json title,body,comments \
             | jq -r --arg o "$OWNER" '"# " + .title + "\n\n" + (.body // "") + "\n\n## Comments by the owner\n"
                 + ([.comments[] | select(.author.login == $o) | "\n---\n" + .body] | join(""))' > .review/pr.md
+          changed() { g diff --numstat "origin/$BASE_REF...HEAD" -- "$@" | awk '$1 != "-" { t += $1 + $2 } END { print t + 0 }'; }
+          if [ "$(changed .)" -ge 2000 ]; then
+            set -- "android:android" "windows:windows" "macos:macos" "linux:linux" "core:shared protocol docs" \
+              "other:. :(exclude)android :(exclude)windows :(exclude)macos :(exclude)linux :(exclude)shared :(exclude)protocol :(exclude)docs"
+          else
+            set -- "all:."
+          fi
+          parts='[]'
+          for spec in "$@"; do
+            part=${spec%%:*}
+            read -r -a paths <<< "${spec#*:}"
+            lines=$(changed "${paths[@]}")
+            [ "$lines" -gt 0 ] || [ "$part" = all ] || continue
+            g diff "origin/$BASE_REF...HEAD" -- "${paths[@]}" > ".review/parts/$part.patch"
+            g diff --stat "origin/$BASE_REF...HEAD" -- "${paths[@]}" > ".review/parts/$part.stat"
+            # To keep the owner's Max usage light, Opus reads only a big part or the wire format; the rest is Sonnet.
+            model=claude-sonnet-5-5
+            if [ "$lines" -ge 300 ]; then model=claude-opus-5-5; fi
+            if { [ "$part" = core ] || [ "$part" = all ]; } && ! g diff --quiet "origin/$BASE_REF...HEAD" -- protocol docs/PROTOCOL.md; then
+              model=claude-opus-5-5
+            fi
+            parts=$(jq -c --arg p "$part" --arg m "$model" '. + [{part: $p, model: $m}]' <<< "$parts")
+            echo "Part $part: $lines changed lines, $model"
+          done
+          echo "parts=$parts" >> "$GITHUB_OUTPUT"
 
       - name: Wait for CI on this commit and collect what failed (no AI in this step)
         if: steps.pr.outputs.mode == 'review'
@@ -190,7 +189,7 @@ jobs:
           # queued yet (just after a push, or when claude-issue.yml dispatches both on a new branch).
           checks() {
             gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?per_page=100" --paginate \
-              | jq -s '[.[].check_runs[] | select(.name != "claude-review")] | group_by(.name) | map(max_by(.id))'
+              | jq -s '[.[].check_runs[] | select(.name | startswith("claude-review") | not)] | group_by(.name) | map(max_by(.id))'
           }
           deadline=$((SECONDS + 3000))
           waited=true
@@ -224,9 +223,61 @@ jobs:
           done | head -c 60000 >> .review/ci.md
           cat .review/ci.md | head -n 40
 
+      - name: Hand the prepared files to the reviewers
+        if: steps.pr.outputs.mode == 'review'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: claude-review-input
+          path: .review/
+          include-hidden-files: true
+          retention-days: 1
+
+  # One reviewer per part, all at the same time. Each posts nothing: it hands its answer to the claude-review job.
+  review:
+    name: claude-review (${{ matrix.part }})
+    needs: prepare
+    if: needs.prepare.outputs.mode == 'review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        # The fallback only keeps a skipped run's matrix valid: this job runs only when parts is set.
+        include: ${{ fromJSON(needs.prepare.outputs.parts || '[{"part":"none"}]') }}
+    steps:
+      - name: Check out the PR's head commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: claude-review-input
+          path: .review
+
+      - name: Narrow the change to this part (no AI in this step)
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          printf '.review/\n.claude-pr/\n' >> .git/info/exclude
+          cp ".review/parts/$PART.patch" .review/diff.patch
+          if [ "$PART" = all ]; then
+            echo "Your part: the whole change." > .review/part.md
+          else
+            {
+              echo "This change is too big for one reviewer, so it is split by folder and each part has its own reviewer,"
+              echo "all at the same time. Your part is \`$PART\`: .review/diff.patch holds only it, and .review/stat.txt"
+              echo "lists the whole change. Read the rest of the code only to trace callers and what your part relies on;"
+              echo "another reviewer reports on it. Count a failed CI check only if your part could have caused it."
+              echo
+              echo "Your part's files:"
+              echo
+              cat ".review/parts/$PART.stat"
+            } > .review/part.md
+          fi
 
       - name: Claude reviews and suggests fixes
-        if: steps.pr.outputs.mode == 'review'
         id: claude
         uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
         with:
@@ -240,8 +291,8 @@ jobs:
           # of a bot-authored PR for main's, and Claude would review the wrong code.
           restrict_untrusted_prs: 'false'
           prompt: |
-            Review pull request ${{ github.repository }}#${{ steps.pr.outputs.number }} (branch
-            ${{ steps.pr.outputs.head_ref }} into ${{ steps.pr.outputs.base_ref }}). First read
+            Review pull request ${{ github.repository }}#${{ needs.prepare.outputs.number }} (branch
+            ${{ needs.prepare.outputs.head_ref }} into ${{ needs.prepare.outputs.base_ref }}). First read
             .github/claude-review.md and follow it.
 
             .review/pr.md holds the PR's title, description and the owner's comments. The change is in
@@ -250,14 +301,15 @@ jobs:
             failed, find why. A failure this change caused is a real problem like any other. A failure this
             change could not have caused (an outage, a flaky runner), say so and do not count it against the
             verdict.
-            Read stat.txt first; on a very large change, read the riskiest files fully and sample the rest, and
-            say so. Read surrounding code in the checkout, not only the diff: a bug is often in what the change
+            Read .review/part.md first: it says which part of the change is yours. Read all of your part. If it is
+            still too big to read in full, read the riskiest files fully, sample the rest, and say which you sampled.
+            Read surrounding code in the checkout, not only the diff: a bug is often in what the change
             forgot to update.
 
             You edit nothing. You suggest: the owner applies fixes with one click from your inline comments.
             Give your result as the structured output:
             - verdict: "pass" if no real problem was found, otherwise "fail".
-            - summary: a short TL;DR for the owner: what the PR does, what you found, what is left. Plain words,
+            - summary: a short TL;DR for the owner: what your part does, what you found, what is left. Plain words,
               under 250 words, markdown. Do not repeat each finding in full; they are posted on their lines.
             - findings: one per real problem, at most 15, most severe first. Each has path (repo-relative), line
               (a line number in the new version of the file, and inside one of the diff's + or context lines,
@@ -267,29 +319,113 @@ jobs:
               no code fence). Leave suggestion out when the fix is not a local replacement; say what to do in
               body instead.
           claude_args: >-
-            --model ${{ steps.rounds.outputs.model }}
-            --max-turns 80
+            --model ${{ matrix.model }}
+            --max-turns 120
             --permission-mode default
             --allowedTools "Read,Grep,Glob"
             --disallowedTools "Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch,Read(//proc/**),Read(//tmp/**),Read(//etc/**),Read(//run/**),Read(//home/runner/work/_temp/**),Read(//home/runner/.*/**),Read(./.git/config),Read(**/.env*)"
             --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["pass","fail"]},"summary":{"type":"string"},"findings":{"type":"array","items":{"type":"object","properties":{"path":{"type":"string"},"line":{"type":"integer"},"start_line":{"type":"integer"},"body":{"type":"string"},"suggestion":{"type":"string"}},"required":["path","line","body"]}}},"required":["verdict","summary","findings"]}'
 
+      - name: Keep this part's answer (no AI in this step)
+        if: steps.claude.outputs.structured_output != ''
+        env:
+          OUTPUT: ${{ steps.claude.outputs.structured_output }}
+          PART: ${{ matrix.part }}
+        run: mkdir -p out && printf '%s' "$OUTPUT" > "out/$PART.json"
+
+      - if: steps.claude.outputs.structured_output != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: claude-review-output-${{ matrix.part }}
+          path: out/
+          retention-days: 1
+
+  # The check branch protection waits for. It posts every part's findings as one review and passes or fails.
+  claude-review:
+    needs: [prepare, review]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Fail when the review could not start
+        if: needs.prepare.result != 'success'
+        run: |
+          echo "::error::The review could not start; see the claude-review prepare job."; exit 1
+
+      - name: Pass without a review
+        if: contains(fromJSON('["skipped","not-ours","closed","draft","assets"]'), needs.prepare.outputs.mode)
+        env:
+          MODE: ${{ needs.prepare.outputs.mode }}
+        run: |
+          case "$MODE" in
+            skipped) echo "::notice::review-skipped label: passing without a Claude review. Remove the label to review." ;;
+            not-ours) echo "::notice::Not reviewed here: summarised by claude-tldr.yml if it is a fork, merged only on the owner's word." ;;
+            closed) echo "::notice::The pull request is closed." ;;
+            draft) echo "::notice::Draft: not reviewed yet. Marking it ready for review starts the review." ;;
+            assets) echo "::notice::Only images, media, fonts or lockfiles changed: nothing to review." ;;
+          esac
+
+      - name: Reuse the verdict posted for this commit (no AI in this step)
+        if: needs.prepare.outputs.mode == 'reuse'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.prepare.outputs.number }}
+          SHA: ${{ needs.prepare.outputs.sha }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- claude-review -->"))) | .id' | head -n1)
+          # Line 2 is written by the post step, never by Claude.
+          if [ -n "$id" ] && [ "$(gh api "repos/$GITHUB_REPOSITORY/issues/comments/$id" --jq .body | sed -n 2p | tr -d '\r')" = "<!-- claude-review: pass $SHA -->" ]; then
+            echo "This commit already passed the review."
+          else
+            echo "::error::No passing review for this commit; re-run the review (remove and re-add a label, or dispatch it)."; exit 1
+          fi
+
+      - name: Collect each part's answer
+        if: needs.prepare.outputs.mode == 'review'
+        # A part with no answer is reported by the next step, so a missing artifact is not an error here.
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: claude-review-output-*
+          merge-multiple: true
+          path: out
+
       - name: Check and post the review (no AI in this step)
-        if: steps.pr.outputs.mode == 'review' && steps.claude.outputs.structured_output != ''
+        if: needs.prepare.outputs.mode == 'review'
         id: post
         env:
           GH_TOKEN: ${{ github.token }}
           OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          OUTPUT: ${{ steps.claude.outputs.structured_output }}
-          PR: ${{ steps.pr.outputs.number }}
-          SHA: ${{ steps.pr.outputs.sha }}
+          PARTS: ${{ needs.prepare.outputs.parts }}
+          PR: ${{ needs.prepare.outputs.number }}
+          SHA: ${{ needs.prepare.outputs.sha }}
         run: |
-          printf '%s' "$OUTPUT" > .review/output.json
-          verdict=$(jq -r '.verdict // ""' .review/output.json)
-          [ "$verdict" = pass ] || verdict=fail
-          jq -r '.summary // ""' .review/output.json | head -c 6000 > .review/summary.md
+          mkdir -p .review
+          # Every part's answer in one. A part with no answer (it failed or ran out of time) fails the review.
+          echo '{"verdict":"pass","summary":"","findings":[]}' > .review/output.json
+          missing=""
+          for part in $(jq -r '.[].part' <<< "$PARTS"); do
+            if ! jq -e 'type == "object"' "out/$part.json" > /dev/null 2>&1; then
+              missing="$missing $part"
+              continue
+            fi
+            jq --slurpfile p "out/$part.json" --arg part "$part" '
+              .verdict = (if .verdict == "pass" and $p[0].verdict == "pass" then "pass" else "fail" end)
+              | .summary += (if $part == "all" then ($p[0].summary // "") else "\n\n**" + $part + ":** " + ($p[0].summary // "") end)
+              | .findings += (($p[0].findings // []) | if type == "array" then .[:15] else [] end)' \
+              .review/output.json > .review/merged.json
+            mv .review/merged.json .review/output.json
+          done
+          if [ -n "$missing" ]; then
+            jq --arg m "$missing" '.verdict = "fail" | .summary += "\n\n**Not reviewed, no answer from:**" + $m + ". Run the review again."' \
+              .review/output.json > .review/merged.json
+            mv .review/merged.json .review/output.json
+          fi
+          verdict=$(jq -r '.verdict' .review/output.json)
+          jq -r '.summary | ltrimstr("\n\n")' .review/output.json | head -c 20000 > .review/summary.md
           # Each finding as a review comment; a suggestion becomes a one-click ```suggestion block.
-          jq '[(.findings // [])[:15][] | select((.path | type) == "string" and (.line | type) == "number")
+          jq '[(.findings // [])[:60][] | select((.path | type) == "string" and (.line | type) == "number")
                 | {path, line, side: "RIGHT", body: (.body + (if (.suggestion // "") != ""
                     then "\n\n```suggestion\n" + .suggestion + "\n```" else "" end))}
                   + (if (.start_line // 0) > 0 and .start_line < .line
@@ -360,7 +496,7 @@ jobs:
           echo "verdict=$verdict" >> "$GITHUB_OUTPUT"
 
       - name: Pass or fail the check
-        if: always() && steps.pr.outputs.mode == 'review'
+        if: always() && needs.prepare.outputs.mode == 'review'
         env:
           POSTED: ${{ steps.post.outcome }}
           VERDICT: ${{ steps.post.outputs.verdict }}
