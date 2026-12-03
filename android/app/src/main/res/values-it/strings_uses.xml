@@ -45,6 +45,7 @@
     <item>Pagine aperte</item>
     <item>Le tue risposte</item>
     <item>I tuoi interruttori</item>
+    <item>ID del dispositivo</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>Tocchi, tasti, testo che scrivi, tratti di gamepad e penna, e pulsanti come volume e luminosità. Solo mentre un portatile è collegato.</item>
@@ -53,6 +54,7 @@
     <item>Quali pagine della dashboard sono mostrate dal telefono, così il portatile legge i dati di CPU o AI solo mentre una è sullo schermo.</item>
     <item>Il PIN che digiti, e Approva o Nega per una richiesta di autorizzazione di uno strumento AI.</item>
     <item>Notifiche, Modalità sviluppatore, dove vengono salvate le catture, dimensione e colore della penna, e se segnalare l’app in primo piano.</item>
+    <item>Un ID diverso per ogni portatile, così un nuovo abbinamento sostituisce il vecchio.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Cosa sta facendo il portatile</item>

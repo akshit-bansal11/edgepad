@@ -45,6 +45,7 @@
     <item>Geöffnete Seiten</item>
     <item>Deine Antworten</item>
     <item>Deine Schalter</item>
+    <item>Geräte-ID</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>Berührungen, Tasten, getippter Text, Gamepad- und Stiftstriche sowie Tasten wie Lautstärke und Helligkeit. Nur solange ein Laptop verbunden ist.</item>
@@ -53,6 +54,7 @@
     <item>Welche Dashboard-Seiten das Handy zeigt, damit der Laptop CPU- oder KI-Daten nur liest, während eine davon sichtbar ist.</item>
     <item>Die PIN, die du eingibst, und „Genehmigen“ oder „Ablehnen“ für eine Berechtigungsanfrage eines KI-Werkzeugs.</item>
     <item>Benachrichtigungen, Entwicklermodus, wohin Aufnahmen gespeichert werden, Stiftgröße und -farbe und ob die App im Vordergrund gemeldet werden soll.</item>
+    <item>Eine andere ID für jeden Laptop, damit ein erneutes Koppeln die alte Kopplung ersetzt.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Was der Laptop macht</item>

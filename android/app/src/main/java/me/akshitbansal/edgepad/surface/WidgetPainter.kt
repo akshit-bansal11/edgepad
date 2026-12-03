@@ -248,7 +248,7 @@ class WidgetPainter(
             val reported = metric.reported(s)
             if (slot.reported[at] != reported) changed = true
             slot.reported[at] = reported
-            if (reported && s.latest(metric.series) < 0) ready = false
+            if (reported && s.size == 0) ready = false
             val percent = fmt.percent(s.latest(metric.series))
             if (slot.percents[at] != percent) changed = true
             slot.percents[at] = percent
