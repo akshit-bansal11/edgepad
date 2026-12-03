@@ -47,7 +47,7 @@ internal sealed class SecurityWindow
     private readonly TextBlock pinState;
     // The newest FillPhonesAsync; an older one that finishes later must not paint over it.
     private int fillTicket;
-    private readonly TaskCompletionSource closed =new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     // A PIN chosen here and not yet saved. The digits live only as long as this window.
     private string? staged;
