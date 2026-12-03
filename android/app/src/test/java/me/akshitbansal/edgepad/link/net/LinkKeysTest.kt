@@ -54,6 +54,16 @@ class LinkKeysTest {
     }
 
     @Test
+    fun theDeviceSecretIsTheAndroidIdSoItOutlivesAReinstall() {
+        val saved = "0123456789abcdef0123456789abcdef"
+        assertEquals("9a3f00c1d2e4b5a6", LinkKeys.deviceSecretOf("9A3F00C1D2E4B5A6", saved))
+        assertEquals(saved, LinkKeys.deviceSecretOf(null, saved))
+        assertEquals(saved, LinkKeys.deviceSecretOf("0000000000000000", saved))
+        assertEquals(saved, LinkKeys.deviceSecretOf("short", saved))
+        assertNull(LinkKeys.deviceSecretOf(null, null))
+    }
+
+    @Test
     fun aSavedDeviceIdIsReadBackOnlyWhenItIs32LowercaseHex() {
         val id = "0123456789abcdef0123456789abcdef"
         assertEquals(id, LinkKeys.deviceIdOf(id))

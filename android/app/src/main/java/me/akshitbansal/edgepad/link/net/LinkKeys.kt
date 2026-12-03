@@ -1,7 +1,9 @@
 package me.akshitbansal.edgepad.link.net
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
+import android.provider.Settings
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import java.io.IOException
@@ -116,6 +118,7 @@ interface PairingKeys {
 class LinkKeys(
     private val prefs: SharedPreferences,
     private val wrapper: Wrapper,
+    private val androidId: String? = null,
 ) : PairingKeys {
     /** This phone's link id, made and saved the first time it is asked for. */
     override val phoneId: ByteArray by lazy { idOf(prefs.getString(KEY_PHONE_ID, null)) ?: newPhoneId() }
@@ -132,11 +135,15 @@ class LinkKeys(
     override fun forget(laptopId: ByteArray) = commit(prefs.edit().remove(entry(laptopId)))
 
     /**
-     * 128 random bits made once per install, the first time a network link asks, and kept beside the phone id in
-     * these preferences, which backups and device transfer leave out (data_extraction_rules.xml, allowBackup off).
-     * Never sent: each laptop gets [deviceIdFor] of it.
+     * The phone's ANDROID_ID: one value per phone, user and app signing key, that a reinstall or Clear data keeps
+     * and only a factory reset changes. So a reinstalled phone sends each laptop the same device id as before, and the
+     * laptop replaces its old pairing. When there is none, 128 random bits kept in these preferences, which backups
+     * leave out (allowBackup off): that phone's old pairings then go by the laptop's 30-day sweep. Never sent: each
+     * laptop gets [deviceIdFor] of it, so two laptops cannot match the phone between them.
      */
-    private val deviceSecret: String by lazy { deviceIdOf(prefs.getString(KEY_DEVICE_ID, null)) ?: newDeviceId() }
+    private val deviceSecret: String by lazy {
+        deviceSecretOf(androidId, prefs.getString(KEY_DEVICE_ID, null)) ?: newDeviceId()
+    }
 
     override fun deviceIdFor(laptopId: ByteArray): String = deviceIdFor(deviceSecret, laptopId)
 
@@ -164,6 +171,16 @@ class LinkKeys(
         private const val KEY_DEVICE_ID = "deviceId"
         private const val DEVICE_ID_BYTES = 16
         private val deviceIdShape = Regex("[0-9a-f]{32}")
+        private val androidIdShape = Regex("[0-9a-f]{16,64}")
+
+        /** The device secret: [androidId] when it is a real one (16 to 64 hex), else the saved random one. */
+        internal fun deviceSecretOf(
+            androidId: String?,
+            stored: String?,
+        ): String? {
+            val real = androidId?.lowercase()?.takeIf { androidIdShape.matches(it) && it.any { c -> c != '0' } }
+            return real ?: deviceIdOf(stored)
+        }
 
         /** A saved device id, or null when there is none or it is not 32 lowercase hex characters. */
         internal fun deviceIdOf(stored: String?): String? = stored?.takeIf { deviceIdShape.matches(it) }
@@ -179,8 +196,15 @@ class LinkKeys(
             bytes.joinToString("") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') }
 
         /** The phone's store, its keys sealed by the Android Keystore. */
+        // NOTE: HardwareIds flags ANDROID_ID as an ad identifier. Here it never leaves the phone: each laptop gets
+        // only an HMAC of it keyed by its own id, so a reinstalled phone is known again and laptops cannot match it.
+        @SuppressLint("HardwareIds")
         fun open(context: Context): LinkKeys =
-            LinkKeys(context.getSharedPreferences(NAME, Context.MODE_PRIVATE), KeystoreWrapper())
+            LinkKeys(
+                context.getSharedPreferences(NAME, Context.MODE_PRIVATE),
+                KeystoreWrapper(),
+                Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID),
+            )
 
         /** The preference that holds [laptopId]'s key. */
         internal fun entry(laptopId: ByteArray): String = "pk." + Base64.getUrlEncoder().encodeToString(laptopId)

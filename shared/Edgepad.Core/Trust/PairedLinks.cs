@@ -285,9 +285,9 @@ internal sealed class PairedLinks
     /// <summary>
     /// Removes every pairing that has not connected for <see cref="MaxIdle"/>: by
     /// <paramref name="lastConnected"/> (the trust file's last-connected time for its <c>link:</c> address), or by when
-    /// it was paired or moved into this file, whichever is later. A device id does not exempt it: the phone keeps its
-    /// device secret beside its phone id, so a reinstalled phone comes back with both new, and only this removes its
-    /// old pairing. Runs at most once a day; returns the pairings removed, for the caller to take out of the trust file
+    /// it was paired or moved into this file, whichever is later. A device id does not exempt it: a phone that is never
+    /// seen again, or one with no ANDROID_ID that was reinstalled (a new device id), would otherwise stay forever.
+    /// Runs at most once a day; returns the pairings removed, for the caller to take out of the trust file
     /// too. Each removal is logged by name only. Never moves <see cref="Generation"/>.
     /// </summary>
     public IReadOnlyList<(string Id, string Name)> SweepIfDue(Func<string, DateTimeOffset?> lastConnected)
