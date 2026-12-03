@@ -29,6 +29,7 @@ public sealed class LinkResponderTests : IDisposable
 
     private readonly string dir = Path.Combine(Path.GetTempPath(), "edgepad-tests-" + Guid.NewGuid().ToString("N"));
     private readonly LinkIdentity laptop = new(LaptopId, "Laptop");
+    private readonly LockableProtector protector = new();
     private readonly PairedLinks paired;
     private readonly TrustStore trust;
     private readonly PairingLimiter limiter;
@@ -42,7 +43,7 @@ public sealed class LinkResponderTests : IDisposable
 
     public LinkResponderTests()
     {
-        paired = new PairedLinks(Path.Combine(dir, "paired-links.txt"));
+        paired = new PairedLinks(Path.Combine(dir, "paired-links.txt"), protector: protector);
         trust = new TrustStore(Path.Combine(dir, "trusted-phone.txt"));
         limiter = new PairingLimiter(() => time);
     }
@@ -575,6 +576,34 @@ public sealed class LinkResponderTests : IDisposable
         Assert.Equal(PhoneName, result.PhoneName);
         Assert.Equal(shownBefore, owner.Shown);
         AssertTheyTalk(phone.Secure, result.Secure);
+    }
+
+    /// <summary>Flips every bit to protect a key; while <see cref="Locked"/>, as a locked keyring is, it opens nothing.</summary>
+    private sealed class LockableProtector : IKeyProtector
+    {
+        public bool Locked { get; set; }
+
+        public string Scheme => "flip";
+
+        public byte[]? Protect(byte[] key) => [.. key.Select(b => (byte)~b)];
+
+        public byte[]? Unprotect(byte[] stored) => Locked ? null : [.. stored.Select(b => (byte)~b)];
+    }
+
+    [Fact]
+    public async Task AResumeWhileTheKeyringIsLockedIsToldBusyAndKeepsThePairing()
+    {
+        var (first, _) = await PairAsync();
+        protector.Locked = true;
+
+        var (phoneEnd, laptopEnd) = Duplex.Create();
+        var laptopSide = Laptop(laptopEnd);
+        var phone = LinkInitiator.Resume(phoneEnd, PhoneId, LaptopId, first.PairingKey);
+
+        Assert.Equal(LinkWire.StatusBusy, phone.Status);
+        Assert.Null(await laptopSide);
+        Assert.Equal([(Convert.ToHexStringLower(PhoneId), PhoneName)], paired.List());
+        Assert.Contains(trust.TrustedPhones, address => address == Address);
     }
 
     [Fact]

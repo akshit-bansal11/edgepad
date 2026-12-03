@@ -105,6 +105,36 @@ public sealed class NetworkServerTests : IDisposable
     }
 
     [Fact]
+    public async Task ADeviceIdOnTheNewerLinkRemovesTheOlderPairingOfThePhoneAndItsTrust()
+    {
+        const string Device = "0123456789abcdef0123456789abcdef";
+        var olderId = Convert.ToHexStringLower([.. Enumerable.Range(0x10, 16).Select(i => (byte)i)]);
+        Assert.True(paired.Add(olderId, new byte[32], "Pixel"));
+        Assert.Empty(paired.SetDeviceId(olderId, Device));
+        Assert.True(trust.Grant(PairedLinks.AddressOf(olderId)));
+
+        Assert.True(server.Start(0));
+        using var client = await ConnectAsync();
+        var phone = await Task.Run(() => LinkInitiator.Pair(client.GetStream(), PhoneId, "Pixel", owner.PhoneShows), TestContext.Current.CancellationToken)
+            .WaitAsync(Patience, TestContext.Current.CancellationToken);
+        Assert.NotNull(phone.Secure);
+        using var secure = phone.Secure;
+        var frames = new FrameStream(secure, secure);
+        frames.Send(new Hello(ProtocolConstants.Version));
+        Assert.IsType<HelloAck>(frames.ReadFrame());
+        var (link, _) = await handedOn.Task.WaitAsync(Patience, TestContext.Current.CancellationToken);
+
+        // The tap acts on the device id as the session's reader pulls it through, so the next frame is read to the end of it.
+        frames.Send(new Text((byte)TextKind.DeviceId, Device));
+        frames.Send(new Ping(1));
+        Assert.Equal(new Ping(1), new FrameStream(link.Input, link.Output).ReadFrame());
+
+        Assert.Equal([Convert.ToHexStringLower(PhoneId)], paired.List().Select(pairing => pairing.Id));
+        Assert.DoesNotContain(PairedLinks.AddressOf(olderId), trust.TrustedPhones);
+        link.Release();
+    }
+
+    [Fact]
     public async Task APhoneTheOwnerNeverTypedForIsNotHandedOn()
     {
         owner.Cancels = true;

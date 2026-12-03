@@ -400,11 +400,32 @@ public sealed class PairedLinksTests : IDisposable
     {
         public bool Works { get; set; }
 
+        public bool Garbles { get; set; }
+
         public string Scheme => "flip";
 
         public byte[]? Protect(byte[] key) => Works ? [.. key.Select(b => (byte)~b)] : null;
 
-        public byte[]? Unprotect(byte[] stored) => [.. stored.Select(b => (byte)~b)];
+        public byte[]? Unprotect(byte[] stored) => [.. stored.Select(b => Garbles ? b : (byte)~b)];
+    }
+
+    [Fact]
+    public void ForgetOneOnTheOldFileAlsoTakesThePhoneOutOfTheNewFile()
+    {
+        var protector = new SwitchProtector { Works = true };
+        Assert.True(new PairedLinks(LegacyPath, protector: protector).Add(Phone, Key, "Pixel"));
+        WriteLegacy(LegacyLine(Other, NewerKey, "Tablet"));
+
+        // The move reads back a key that is not the one written, so it is undone and this run stays on the old file.
+        protector.Garbles = true;
+        var links = new PairedLinks(LegacyPath, protector: protector);
+
+        Assert.True(links.ForgetOne(Phone));
+
+        Assert.False(File.Exists(FilePath));
+        Assert.DoesNotContain(Phone, File.ReadAllText(LegacyPath), StringComparison.Ordinal);
+        Assert.Equal([(Other, "Tablet")], Protected().List());
+        Assert.False(Protected().TryGet(Phone, out _, out _));
     }
 
     [Fact]
