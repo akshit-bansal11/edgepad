@@ -304,12 +304,24 @@ jobs:
             Read surrounding code in the checkout, not only the diff: a bug is often in what the change
             forgot to update.
 
+            What to report (the owner's rule, 2026-12-03; where the guide asks for more, this wins): only
+            problems that break the app or stop someone using it as intended. That is a crash or hang, a
+            feature that does not work, wrong behaviour a user will hit, lost or wrongly deleted data, a phone
+            that cannot connect or is told to pair again when it should not be, the phone made slow or
+            battery-hungry, or a security hole that lets someone other than the owner in or exposes a secret.
+            Each finding needs a concrete trigger a real user can reach, and the line that proves it.
+            Do not report: wording of comments, docs, changelog or copy (unless it tells the user to do
+            something harmful); missing or weak tests; style, naming or tidiness; small efficiency costs;
+            paths that need two failures at once; suspicions you cannot prove from the code; anything CI
+            already checks. The verdict is "pass" when nothing of the first kind is found, even if you saw
+            smaller things; name those in one line of the summary at most, with no finding for them.
+
             You edit nothing. You suggest: the owner applies fixes with one click from your inline comments.
             Give your result as the structured output:
-            - verdict: "pass" if no real problem was found, otherwise "fail".
+            - verdict: "fail" only for a problem of the kind above that breaks the app; otherwise "pass".
             - summary: a short TL;DR for the owner: what your part does, what you found, what is left. Plain words,
               under 250 words, markdown. Do not repeat each finding in full; they are posted on their lines.
-            - findings: one per real problem, at most 15, most severe first. Each has path (repo-relative), line
+            - findings: one per problem of that kind, at most 15, most severe first. Each has path (repo-relative), line
               (a line number in the new version of the file, and inside one of the diff's + or context lines,
               or GitHub cannot attach it), optional start_line (for a fix over several lines, the first line;
               line is then the last), body (the problem and why, in a sentence or two), and optional suggestion
