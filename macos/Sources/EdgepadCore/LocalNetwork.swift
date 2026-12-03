@@ -28,8 +28,7 @@ public enum LocalNetwork {
             return true
         }
         return own.contains { subnet in
-            let single = subnet.mask.allSatisfy { $0 == 0xFF }
-            let mask = single ? tailnetMask(subnet.address) ?? subnet.mask : subnet.mask
+            let mask = subnet.mask
             return subnet.address.count == ip.count && mask.count == ip.count && mask.contains { $0 != 0 }
                 && (0..<ip.count).allSatisfy { subnet.address[$0] & mask[$0] == ip[$0] & mask[$0] }
         }
@@ -60,19 +59,8 @@ public enum LocalNetwork {
         return subnets
     }
 
-    /// Tailscale gives this Mac a /32 (IPv4) or /128 (IPv6) on its utun, which matches no peer. Its peers share
-    /// 100.64.0.0/10 and fd7a:115c:a1e0::/48, so a single address of ours in either range stands for the whole range.
-    /// Only a single address: a carrier-grade NAT link also hands out 100.64.0.0/10, with a real prefix, and its other
-    /// customers are not this Mac's network.
-    static func tailnetMask(_ own: [UInt8]) -> [UInt8]? {
-        if own.count == 4, own[0] == 100, own[1] & 0xC0 == 0x40 {
-            return [0xFF, 0xC0, 0, 0]
-        }
-        if own.count == 16, own[0..<6].elementsEqual([0xFD, 0x7A, 0x11, 0x5C, 0xA1, 0xE0]) {
-            return Array(repeating: 0xFF, count: 6) + Array(repeating: 0, count: 10)
-        }
-        return nil
-    }
+    // No widening for Tailscale's utun: a utun carries no name saying whose it is, and widening any single
+    // 100.64.0.0/10 address would let a carrier-grade NAT link's other customers in.
 
     private static let loopback6: [UInt8] = Array(repeating: 0, count: 15) + [1]
 

@@ -22,7 +22,7 @@ internal static class LocalNetwork
     /// </summary>
     public static bool IsLocal(IPAddress remote)
     {
-        List<(IPAddress Address, int PrefixLength)> local = [];
+        List<(IPAddress Address, int PrefixLength, bool Tailscale)> local = [];
         try
         {
             foreach (var nic in NetworkInterface.GetAllNetworkInterfaces())
@@ -34,9 +34,10 @@ internal static class LocalNetwork
                     continue;
                 }
 
+                var tailscale = IsTailscale(nic);
                 foreach (var unicast in nic.GetIPProperties().UnicastAddresses)
                 {
-                    local.Add((unicast.Address, unicast.PrefixLength));
+                    local.Add((unicast.Address, unicast.PrefixLength, tailscale));
                 }
             }
         }
@@ -53,8 +54,11 @@ internal static class LocalNetwork
         return IsLocal(remote, local);
     }
 
-    /// <summary>The rule itself, over a given list of local addresses and their prefix lengths.</summary>
-    public static bool IsLocal(IPAddress remote, IEnumerable<(IPAddress Address, int PrefixLength)> local)
+    /// <summary>
+    /// The rule itself, over a given list of local addresses, their prefix lengths, and whether each sits on the Tailscale
+    /// adapter.
+    /// </summary>
+    public static bool IsLocal(IPAddress remote, IEnumerable<(IPAddress Address, int PrefixLength, bool Tailscale)> local)
     {
         var ip = remote.IsIPv4MappedToIPv6 ? remote.MapToIPv4() : remote;
         if (IPAddress.IsLoopback(ip) || ip.IsIPv6LinkLocal || IsIPv4LinkLocal(ip))
@@ -63,11 +67,11 @@ internal static class LocalNetwork
         }
 
         var target = ip.GetAddressBytes();
-        foreach (var (address, prefixLength) in local)
+        foreach (var (address, prefixLength, tailscale) in local)
         {
             var own = address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;
             var bytes = own.GetAddressBytes();
-            var bits = prefixLength == bytes.Length * 8 && TailnetBits(bytes) is { } tailnet ? tailnet : prefixLength;
+            var bits = tailscale && prefixLength == bytes.Length * 8 && TailnetBits(bytes) is { } tailnet ? tailnet : prefixLength;
             if (own.AddressFamily == ip.AddressFamily && bits > 0 && SamePrefix(bytes, target, bits))
             {
                 return true;
@@ -79,8 +83,8 @@ internal static class LocalNetwork
 
     // Tailscale gives this laptop a /32 (IPv4) or /128 (IPv6) on its tunnel, which matches no peer. Its peers share
     // 100.64.0.0/10 and fd7a:115c:a1e0::/48, so a single address of ours in either range stands for the whole range.
-    // Only a single address: a carrier-grade NAT link also hands out 100.64.0.0/10, with a real prefix, and its other
-    // customers are not this laptop's network.
+    // Only on the Tailscale adapter itself, found by name: a carrier-grade NAT link also hands out an address in
+    // 100.64.0.0/10, and its other customers are not this laptop's network.
     private static int? TailnetBits(byte[] own) =>
         own switch
         {
@@ -88,6 +92,11 @@ internal static class LocalNetwork
             [0xFD, 0x7A, 0x11, 0x5C, 0xA1, 0xE0, ..] => 48,
             _ => null,
         };
+
+    // Tailscale's adapter is tailscale0 on Linux and "Tailscale Tunnel" on Windows.
+    private static bool IsTailscale(NetworkInterface nic) =>
+        nic.Name.Contains("tailscale", StringComparison.OrdinalIgnoreCase)
+        || nic.Description.Contains("tailscale", StringComparison.OrdinalIgnoreCase);
 
     // 169.254.0.0/16: on the link by definition, as fe80::/10 is.
     private static bool IsIPv4LinkLocal(IPAddress ip) =>
