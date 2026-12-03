@@ -45,7 +45,9 @@ internal sealed class SecurityWindow
     private readonly Button setPin;
     private readonly Button save;
     private readonly TextBlock pinState;
-    private readonly TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    // The newest FillPhonesAsync; an older one that finishes later must not paint over it.
+    private int fillTicket;
+    private readonly TaskCompletionSource closed =new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     // A PIN chosen here and not yet saved. The digits live only as long as this window.
     private string? staged;
@@ -157,7 +159,7 @@ internal sealed class SecurityWindow
     {
         setPin.Content = HavePin ? LinuxStrings.Security_ChangePin : LinuxStrings.Security_SetPin;
         pinState.Text = staged is not null ? LinuxStrings.Security_PinStaged : pin.HasPin ? LinuxStrings.Security_PinSet : LinuxStrings.Security_PinNone;
-        FillPhones();
+        _ = Guard(FillPhonesAsync);
         forgetAllButton.IsEnabled = trust.CanForget || paired.CanForget;
     }
 
@@ -198,12 +200,19 @@ internal sealed class SecurityWindow
     }
 
     /// <summary>One row per trusted phone (Bluetooth) and per paired phone (Wi-Fi and USB), each with its own Forget.</summary>
-    private void FillPhones()
+    private async Task FillPhonesAsync()
     {
+        // The pairings are read off the UI thread: PairedLinks calls the keyring under its lock, up to 2 s a call.
+        var ticket = ++fillTicket;
+        var pairings = await Task.Run(() => paired.List());
+        if (ticket != fillTicket || closed.Task.IsCompleted)
+        {
+            return;
+        }
+
         phoneRows.Children.Clear();
         var any = false;
         var last = trust.Connections.Snapshot();
-        var pairings = paired.List();
         var trusted = trust.TrustedPhones;
         foreach (var address in trusted)
         {
