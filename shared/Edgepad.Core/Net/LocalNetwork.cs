@@ -67,7 +67,7 @@ internal static class LocalNetwork
         {
             var own = address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;
             var bytes = own.GetAddressBytes();
-            var bits = TailnetBits(bytes) is { } tailnet ? Math.Min(prefixLength, tailnet) : prefixLength;
+            var bits = prefixLength == bytes.Length * 8 && TailnetBits(bytes) is { } tailnet ? tailnet : prefixLength;
             if (own.AddressFamily == ip.AddressFamily && bits > 0 && SamePrefix(bytes, target, bits))
             {
                 return true;
@@ -78,7 +78,9 @@ internal static class LocalNetwork
     }
 
     // Tailscale gives this laptop a /32 (IPv4) or /128 (IPv6) on its tunnel, which matches no peer. Its peers share
-    // 100.64.0.0/10 and fd7a:115c:a1e0::/48, so an address of ours in either range stands for the whole range.
+    // 100.64.0.0/10 and fd7a:115c:a1e0::/48, so a single address of ours in either range stands for the whole range.
+    // Only a single address: a carrier-grade NAT link also hands out 100.64.0.0/10, with a real prefix, and its other
+    // customers are not this laptop's network.
     private static int? TailnetBits(byte[] own) =>
         own switch
         {

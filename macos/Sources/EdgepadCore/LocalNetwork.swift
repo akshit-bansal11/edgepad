@@ -28,7 +28,8 @@ public enum LocalNetwork {
             return true
         }
         return own.contains { subnet in
-            let mask = tailnetMask(subnet.address).map { zip($0, subnet.mask).map { $0 & $1 } } ?? subnet.mask
+            let single = subnet.mask.allSatisfy { $0 == 0xFF }
+            let mask = single ? tailnetMask(subnet.address) ?? subnet.mask : subnet.mask
             return subnet.address.count == ip.count && mask.count == ip.count && mask.contains { $0 != 0 }
                 && (0..<ip.count).allSatisfy { subnet.address[$0] & mask[$0] == ip[$0] & mask[$0] }
         }
@@ -60,7 +61,9 @@ public enum LocalNetwork {
     }
 
     /// Tailscale gives this Mac a /32 (IPv4) or /128 (IPv6) on its utun, which matches no peer. Its peers share
-    /// 100.64.0.0/10 and fd7a:115c:a1e0::/48, so an address of ours in either range stands for the whole range.
+    /// 100.64.0.0/10 and fd7a:115c:a1e0::/48, so a single address of ours in either range stands for the whole range.
+    /// Only a single address: a carrier-grade NAT link also hands out 100.64.0.0/10, with a real prefix, and its other
+    /// customers are not this Mac's network.
     static func tailnetMask(_ own: [UInt8]) -> [UInt8]? {
         if own.count == 4, own[0] == 100, own[1] & 0xC0 == 0x40 {
             return [0xFF, 0xC0, 0, 0]

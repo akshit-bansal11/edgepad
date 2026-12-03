@@ -49,6 +49,15 @@ public sealed class LocalNetworkTests
     }
 
     [Fact]
+    public void ACarrierGradeNatLinkKeepsItsOwnPrefix()
+    {
+        // A provider's 100.64.0.0/10 address with a real prefix: its other customers are not this laptop's network.
+        (IPAddress, int)[] cgnat = [(IPAddress.Parse("100.70.1.2"), 22)];
+        Assert.True(LocalNetwork.IsLocal(IPAddress.Parse("100.70.3.9"), cgnat));
+        Assert.False(LocalNetwork.IsLocal(IPAddress.Parse("100.90.3.9"), cgnat));
+    }
+
+    [Fact]
     public void APrefixThatEndsInsideAByteIsHonoured()
     {
         (IPAddress, int)[] own = [(IPAddress.Parse("10.0.0.130"), 25)];

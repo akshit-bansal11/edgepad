@@ -42,6 +42,13 @@ final class LocalNetworkTests: XCTestCase {
         }
     }
 
+    func testACarrierGradeNatLinkKeepsItsOwnPrefix() {
+        // A provider's 100.64.0.0/10 address with a real prefix: its other customers are not this Mac's network.
+        let cgnat = [LocalNetwork.Subnet(address: [100, 70, 1, 2], mask: [255, 255, 252, 0])]
+        XCTAssertTrue(LocalNetwork.isLocal("100.70.3.9", among: cgnat))
+        XCTAssertFalse(LocalNetwork.isLocal("100.90.3.9", among: cgnat))
+    }
+
     func testAnUnreadableInterfaceListLetsTheConnectionThrough() {
         XCTAssertTrue(LocalNetwork.isLocal("8.8.8.8", among: nil))
     }
