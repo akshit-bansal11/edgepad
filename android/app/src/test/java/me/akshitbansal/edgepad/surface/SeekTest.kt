@@ -31,4 +31,13 @@ class SeekTest {
         assertEquals("+600", Seek.text(9000))
         assertEquals("-600", Seek.text(-9000))
     }
+
+    @Test
+    fun storedSecondsSnapToTheSliderSteps() {
+        assertEquals(20, Seek.stepped(21))
+        assertEquals(25, Seek.stepped(23))
+        assertEquals(5, Seek.stepped(1))
+        assertEquals(120, Seek.stepped(500))
+        assertEquals(30, Seek.stepped(30))
+    }
 }

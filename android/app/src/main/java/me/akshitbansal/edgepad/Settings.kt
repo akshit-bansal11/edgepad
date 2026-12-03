@@ -368,13 +368,13 @@ class Settings(
 
     /** Seconds the skip-back button jumps, with a laptop that can seek. */
     var seekBack: Int
-        get() = prefs.getInt("seekBack", Seek.DEFAULT_BACK).coerceIn(Seek.MIN_SECONDS, Seek.MAX_SECONDS)
-        set(value) = prefs.edit().putInt("seekBack", value.coerceIn(Seek.MIN_SECONDS, Seek.MAX_SECONDS)).apply()
+        get() = Seek.stepped(prefs.getInt("seekBack", Seek.DEFAULT_BACK))
+        set(value) = prefs.edit().putInt("seekBack", Seek.stepped(value)).apply()
 
     /** Seconds the skip-forward button jumps, with a laptop that can seek. */
     var seekForward: Int
-        get() = prefs.getInt("seekForward", Seek.DEFAULT_FORWARD).coerceIn(Seek.MIN_SECONDS, Seek.MAX_SECONDS)
-        set(value) = prefs.edit().putInt("seekForward", value.coerceIn(Seek.MIN_SECONDS, Seek.MAX_SECONDS)).apply()
+        get() = Seek.stepped(prefs.getInt("seekForward", Seek.DEFAULT_FORWARD))
+        set(value) = prefs.edit().putInt("seekForward", Seek.stepped(value)).apply()
 
     /** The pattern's cell size, in dp. */
     var patternSize by bounded(KEY_PATTERN_SIZE, DEFAULT_PATTERN_SIZE, MIN_PATTERN_SIZE, MAX_PATTERN_SIZE)

@@ -75,7 +75,9 @@ class GestureActionSheet(
             EditText(ui.context).apply {
                 setSingleLine()
                 inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-                imeOptions = EditorInfo.IME_ACTION_DONE
+                // Sideways, a keyboard left to itself takes the whole screen with its own text box, hiding the results.
+                imeOptions =
+                    EditorInfo.IME_ACTION_DONE or EditorInfo.IME_FLAG_NO_EXTRACT_UI or EditorInfo.IME_FLAG_NO_FULLSCREEN
                 hint = ui.string(R.string.gestures_search_hint)
                 importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
                 background = ui.rounded(ui.palette.faint, Space.CARD_RADIUS)

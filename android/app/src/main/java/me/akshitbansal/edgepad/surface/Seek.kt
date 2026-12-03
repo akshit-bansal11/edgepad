@@ -15,6 +15,10 @@ object Seek {
     const val DEFAULT_BACK = 10
     const val DEFAULT_FORWARD = 30
 
+    /** [seconds] on the sliders' 5-second steps, inside the range: a value saved before 5.3.1 (21) reads as 20. */
+    fun stepped(seconds: Int): Int =
+        ((seconds + STEP_SECONDS / 2) / STEP_SECONDS * STEP_SECONDS).coerceIn(MIN_SECONDS, MAX_SECONDS)
+
     /** The wire's range: 1..600 seconds, the sign always written. */
     private const val WIRE_MAX = 600
 
