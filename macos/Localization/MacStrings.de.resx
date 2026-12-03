@@ -338,7 +338,7 @@
     <value>WLAN-Kopplungen konnten nicht vergessen werden</value>
   </data>
   <data name="Alert_PairingsFailedBody" xml:space="preserve">
-    <value>Die zugehörige Datei konnte nicht entfernt oder geleert werden. Solange Edgepad läuft, können gekoppelte Handys sich nicht per WLAN neu verbinden, beim nächsten Start aber wieder. Wähle erneut „Alle vertrauten Handys vergessen“ oder lösche pairings.txt selbst aus:
+    <value>Die zugehörige Datei konnte nicht entfernt oder geleert werden. Solange Edgepad läuft, können gekoppelte Handys sich nicht per WLAN neu verbinden, beim nächsten Start aber wieder. Wähle erneut „Alle vertrauten Handys vergessen“ oder lösche paired-links.txt und pairings.txt selbst aus:
 
 {0}</value>
   </data>

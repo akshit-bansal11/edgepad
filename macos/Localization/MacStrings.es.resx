@@ -338,7 +338,7 @@
     <value>No se pudieron olvidar los emparejamientos Wi-Fi</value>
   </data>
   <data name="Alert_PairingsFailedBody" xml:space="preserve">
-    <value>No se pudo eliminar ni vaciar su archivo. Los teléfonos emparejados no pueden reconectarse por Wi-Fi mientras Edgepad siga abierto, pero podrán hacerlo la próxima vez que se inicie. Elige de nuevo «Olvidar todos los teléfonos de confianza» o elimina pairings.txt tú mismo desde:
+    <value>No se pudo eliminar ni vaciar su archivo. Los teléfonos emparejados no pueden reconectarse por Wi-Fi mientras Edgepad siga abierto, pero podrán hacerlo la próxima vez que se inicie. Elige de nuevo «Olvidar todos los teléfonos de confianza» o elimina paired-links.txt y pairings.txt tú mismo desde:
 
 {0}</value>
   </data>

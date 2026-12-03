@@ -348,7 +348,12 @@ internal sealed partial class MediaSessions : IDisposable
                 return;
             }
 
-            lastSent = bare;
+            // Only a broadcast moves what the ticker compares against: a state sent to one new watcher alone is still news
+            // for the others.
+            if (to is null)
+            {
+                lastSent = bare;
+            }
             Action<MediaState>[] targets;
             lock (gate)
             {

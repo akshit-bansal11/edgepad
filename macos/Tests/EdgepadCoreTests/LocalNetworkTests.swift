@@ -40,8 +40,8 @@ final class LocalNetworkTests: XCTestCase {
         XCTAssertFalse(LocalNetwork.isLocal("100.90.3.9", among: cgnat))
     }
 
-    func testAnUnreadableInterfaceListLetsTheConnectionThrough() {
-        XCTAssertTrue(LocalNetwork.isLocal("8.8.8.8", among: nil))
+    func testAnUnreadableInterfaceListRefusesTheConnection() {
+        XCTAssertFalse(LocalNetwork.isLocal("8.8.8.8", among: nil))
     }
 
     func testThisMacHasAtLeastItsLoopback() {

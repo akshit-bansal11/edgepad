@@ -338,7 +338,7 @@
     <value>Impossibile dimenticare gli abbinamenti Wi-Fi</value>
   </data>
   <data name="Alert_PairingsFailedBody" xml:space="preserve">
-    <value>Non è stato possibile rimuovere o svuotare il loro file. I telefoni abbinati non possono riconnettersi via Wi-Fi finché Edgepad resta in esecuzione, ma potranno farlo al prossimo avvio. Scegli di nuovo «Dimentica tutti i telefoni autorizzati» o elimina pairings.txt da solo da:
+    <value>Non è stato possibile rimuovere o svuotare il loro file. I telefoni abbinati non possono riconnettersi via Wi-Fi finché Edgepad resta in esecuzione, ma potranno farlo al prossimo avvio. Scegli di nuovo «Dimentica tutti i telefoni autorizzati» o elimina paired-links.txt e pairings.txt da solo da:
 
 {0}</value>
   </data>

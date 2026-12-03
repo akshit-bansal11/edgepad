@@ -850,7 +850,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 "Alert_PairingsFailedBody",
                 "Their file could not be removed or emptied. Paired phones cannot reconnect over Wi-Fi while "
                     + "Edgepad stays running, but they will be able to again the next time it starts. Choose Forget "
-                    + "all trusted phones again, or delete pairings.txt yourself from:\n\n%1$@", paired.folder),
+                    + "all trusted phones again, or delete paired-links.txt and pairings.txt yourself "
+                    + "from:\n\n%1$@", paired.folder),
             style: .critical)
     }
 

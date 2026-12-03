@@ -338,7 +338,7 @@
     <value>Não foi possível esquecer os pareamentos Wi-Fi</value>
   </data>
   <data name="Alert_PairingsFailedBody" xml:space="preserve">
-    <value>Não foi possível remover ou esvaziar o arquivo deles. Celulares pareados não conseguem reconectar por Wi-Fi enquanto o Edgepad estiver aberto, mas poderão na próxima vez que ele iniciar. Escolha “Esquecer todos os celulares confiáveis” de novo ou apague pairings.txt você mesmo em:
+    <value>Não foi possível remover ou esvaziar o arquivo deles. Celulares pareados não conseguem reconectar por Wi-Fi enquanto o Edgepad estiver aberto, mas poderão na próxima vez que ele iniciar. Escolha “Esquecer todos os celulares confiáveis” de novo ou apague paired-links.txt e pairings.txt você mesmo em:
 
 {0}</value>
   </data>

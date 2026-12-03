@@ -142,7 +142,8 @@ class LinkKeys(
      * laptop gets [deviceIdFor] of it, so two laptops cannot match the phone between them.
      */
     private val deviceSecret: String by lazy {
-        deviceSecretOf(androidId, prefs.getString(KEY_DEVICE_ID, null)) ?: newDeviceId()
+        val stored = unseal(wrapper, DEVICE_SECRET_AAD, prefs.getString(KEY_DEVICE_ID, null))
+        deviceSecretOf(androidId, stored?.toString(Charsets.US_ASCII)) ?: newDeviceId()
     }
 
     override fun deviceIdFor(laptopId: ByteArray): String = deviceIdFor(deviceSecret, laptopId)
@@ -155,7 +156,14 @@ class LinkKeys(
 
     private fun newDeviceId(): String {
         val id = hex(LinkCrypto.randomBytes(DEVICE_ID_BYTES))
-        commit(prefs.edit().putString(KEY_DEVICE_ID, id))
+        // Sealed like the pairing keys. A Keystore that will not seal it leaves it for this run only: the next run's
+        // id differs, and the laptop's 30-day sweep takes the pairings the old one left.
+        try {
+            val sealed = seal(wrapper, DEVICE_SECRET_AAD, id.toByteArray(Charsets.US_ASCII))
+            commit(prefs.edit().putString(KEY_DEVICE_ID, sealed))
+        } catch (e: GeneralSecurityException) {
+            // Kept for this run only, as said above.
+        }
         return id
     }
 
@@ -169,6 +177,9 @@ class LinkKeys(
         private const val NAME = "link-keys"
         private const val KEY_PHONE_ID = "phoneId"
         private const val KEY_DEVICE_ID = "deviceId"
+
+        // What the device secret is sealed under: no laptop id is these 9 bytes, so it opens under no other entry.
+        private val DEVICE_SECRET_AAD = "device-id".toByteArray(Charsets.US_ASCII)
         private const val DEVICE_ID_BYTES = 16
         private val deviceIdShape = Regex("[0-9a-f]{32}")
         private val androidIdShape = Regex("[0-9a-f]{16,64}")

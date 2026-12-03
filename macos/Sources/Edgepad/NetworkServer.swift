@@ -262,8 +262,8 @@ final class NetworkServer {
         if own == nil && !interfacesUnreadableLogged {
             interfacesUnreadableLogged = true
             Log.write(
-                "The network interfaces could not be read, so connections are not checked for coming from this "
-                    + "Mac's networks")
+                "The network interfaces could not be read, so Wi-Fi and USB connections are refused until they can "
+                    + "be")
         }
         guard LocalNetwork.isLocal(address, among: own) else {
             refuse(connection, from: address, because: "it is not on this Mac's networks")

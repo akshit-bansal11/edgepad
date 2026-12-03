@@ -338,7 +338,7 @@
     <value>Nie udało się zapomnieć sparowań Wi-Fi</value>
   </data>
   <data name="Alert_PairingsFailedBody" xml:space="preserve">
-    <value>Nie udało się usunąć ani opróżnić ich pliku. Sparowane telefony nie mogą ponownie łączyć się przez Wi-Fi, dopóki Edgepad działa, ale będą mogły po jego następnym uruchomieniu. Wybierz ponownie „Zapomnij wszystkie zaufane telefony” albo usuń pairings.txt samodzielnie z:
+    <value>Nie udało się usunąć ani opróżnić ich pliku. Sparowane telefony nie mogą ponownie łączyć się przez Wi-Fi, dopóki Edgepad działa, ale będą mogły po jego następnym uruchomieniu. Wybierz ponownie „Zapomnij wszystkie zaufane telefony” albo usuń paired-links.txt i pairings.txt samodzielnie z:
 
 {0}</value>
   </data>

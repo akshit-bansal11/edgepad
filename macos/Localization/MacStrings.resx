@@ -344,7 +344,7 @@
     <value>Could not forget the Wi-Fi pairings</value>
   </data>
   <data name="Alert_PairingsFailedBody" xml:space="preserve">
-    <value>Their file could not be removed or emptied. Paired phones cannot reconnect over Wi-Fi while Edgepad stays running, but they will be able to again the next time it starts. Choose Forget all trusted phones again, or delete pairings.txt yourself from:
+    <value>Their file could not be removed or emptied. Paired phones cannot reconnect over Wi-Fi while Edgepad stays running, but they will be able to again the next time it starts. Choose Forget all trusted phones again, or delete paired-links.txt and pairings.txt yourself from:
 
 {0}</value>
   </data>

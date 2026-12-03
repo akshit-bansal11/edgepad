@@ -16,8 +16,8 @@ internal static class LocalNetwork
 
     /// <summary>
     /// True for <paramref name="remote"/> on this laptop's networks. Reads the adapter list on every call: a tether
-    /// plugged in a moment ago counts at once. When the list cannot be read the connection is let through, logged
-    /// once, as before this check existed: refusing every phone would be worse than the pairing spam it guards against.
+    /// plugged in a moment ago counts at once. When the list cannot be read the connection is refused, logged once:
+    /// "local networks only" holds even then, and phones connect again once the list reads.
     /// Any failure, not only the documented ones: this runs on the accept loop, which must never die of it.
     /// </summary>
     public static bool IsLocal(IPAddress remote)
@@ -45,10 +45,11 @@ internal static class LocalNetwork
         {
             if (Interlocked.Exchange(ref unreadableLogged, 1) == 0)
             {
-                Log.Write($"The network adapters could not be read, so connections are not checked for coming from this laptop's networks: {e.Message}");
+                Log.Write($"The network adapters could not be read, so Wi-Fi and USB connections are refused until they can be: {e.Message}");
             }
 
-            return true;
+            // Closed, not open: "local networks only" must hold even when the adapters cannot be read.
+            return false;
         }
 
         return IsLocal(remote, local);

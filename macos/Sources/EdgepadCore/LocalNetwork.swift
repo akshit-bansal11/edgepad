@@ -17,10 +17,10 @@ public enum LocalNetwork {
     }
 
     /// True for `remote` (an IPv4 or IPv6 address as text, without a `%scope`) on one of `own`'s subnets, link-local,
-    /// or the loopback. `own` nil means the interface list could not be read: the connection is let through, as
-    /// before this check existed, since refusing every phone would be worse than the pairing spam it guards against.
+    /// or the loopback. `own` nil means the interface list could not be read: the connection is refused, so "local
+    /// networks only" holds even then.
     public static func isLocal(_ remote: String, among own: [Subnet]?) -> Bool {
-        guard let own else { return true }
+        guard let own else { return false }
         guard let ip = bytes(remote) else { return false }
         if ip.count == 4 {
             if ip[0] == 127 || (ip[0] == 169 && ip[1] == 254) { return true }
