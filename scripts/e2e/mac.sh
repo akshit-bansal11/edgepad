@@ -136,6 +136,48 @@ OSA
   shot "prompts-after"
 }
 
+# Local Network privacy is not in TCC.db, so its "find devices on local networks" prompt cannot be
+# pre-granted. A background clicker presses Allow in any process showing one every 2 s, until the EXIT trap.
+prompt_script='tell application "System Events"
+  set done to ""
+  repeat with p in (every process whose background only is false or name is "UserNotificationCenter")
+    try
+      repeat with w in windows of p
+        if exists button "Allow" of w then
+          click button "Allow" of w
+          set done to done & (name of p) & " / " & (name of w) & linefeed
+        end if
+      end repeat
+    end try
+  end repeat
+  return done
+end tell'
+prompts_visible() {
+  perl -e 'alarm 15; exec @ARGV' osascript -e 'tell application "System Events"
+  repeat with p in (every process whose background only is false or name is "UserNotificationCenter")
+    try
+      repeat with w in windows of p
+        if exists button "Allow" of w then return "yes"
+      end repeat
+    end try
+  end repeat
+  return "no"
+end tell' 2>/dev/null | grep -q yes
+}
+prompt_clicker() {
+  while true; do
+    perl -e 'alarm 15; exec @ARGV' osascript -e "$prompt_script" 2>/dev/null \
+      | sed '/^$/d; s/^/'"$(date +%T)"' /' >> "$out/prompt-clicks.txt" || true
+    sleep 2
+  done
+}
+# Up to 20 s for every Allow prompt to go, then a screenshot, before a fake phone's 10 s handshake window starts.
+settle_prompts() {
+  local i
+  for ((i = 0; i < 10; i++)); do prompts_visible || break; sleep 2; done
+  shot "prompts-settled-$1"
+}
+
 # The fake phone is the xunit fact in shared/Edgepad.Core.Tests/E2ePhone.cs.
 phone() {
   local mode="$1"; shift
@@ -178,6 +220,10 @@ chmod 700 "$support"
 printf 'enabled=1\nport=%s\n' "$port" > "$support/network.txt"
 chmod 600 "$support/network.txt"
 tcc_grant
+: > "$out/prompt-clicks.txt"
+prompt_clicker &
+clicker_pid=$!
+trap 'kill "$clicker_pid" 2>/dev/null || true' EXIT
 
 # 5. Phase A: pair with 5.2.9.
 paired=0
@@ -190,6 +236,7 @@ else
   wait_for 15 "the old app to listen on $port" listening >/dev/null || click_allow
   if wait_for 60 "the old app to listen on $port" listening || { diagnose old; false; }; then
     shot mac-a-start
+    settle_prompts a
     phone pair EDGEPAD_E2E_CODE_OUT="$code_file" >"$out/phone-pair.txt" 2>&1 &
     phone_pid=$!
     if wait_for 90 "the pairing code file" test -s "$code_file"; then
@@ -220,7 +267,11 @@ OSA
     if wait "$phone_pid"; then phone_rc=0; else phone_rc=$?; fi
     shot mac-a-paired
     if [ "$phone_rc" -ne 0 ]; then
-      fail "pair-$old_version" "fake phone exited $phone_rc, phone-pair.txt ends: $(tail1 "$out/phone-pair.txt" 5)"
+      if grep -q EndOfStream "$out/phone-pair.txt" && grep -q "Refused link:" "$log"; then
+        fail "pair-$old_version" "laptop got no HELLO after the handshake (see prompt-clicks.txt)"
+      else
+        fail "pair-$old_version" "fake phone exited $phone_rc, phone-pair.txt ends: $(tail1 "$out/phone-pair.txt" 5)"
+      fi
     elif ! grep -q 'Paired link:' "$log" || ! grep -q 'Connected link:' "$log"; then
       fail "pair-$old_version" "no 'Paired link:' and 'Connected link:' lines in the log"; tail_log
     elif [ "$(wc -l < "$support/paired-links.txt" 2>/dev/null || echo 0)" -ne 1 ] \
@@ -260,6 +311,7 @@ else
   wait_for 15 "the new app to listen on $port" listening >/dev/null || click_allow
   if wait_for 60 "the new app to listen on $port" listening || { diagnose new; false; }; then
     # Action 23 is NOTIFICATIONS, which the Mac answers with fn+N.
+    settle_prompts b
     if phone resume EDGEPAD_E2E_ACTION=23 >"$out/phone-resume.txt" 2>&1; then phone_rc=0; else phone_rc=$?; fi
     shot mac-b-after
     new_log="$(tail -n +"$((before + 1))" "$log")"
