@@ -387,7 +387,7 @@
   <string name="surface_mode_focus">Nur Touchpad · Regler und Medien ausgeblendet</string>
   <string name="surface_mode_locked">Nur Regler und Medien · Touchpad gesperrt</string>
   <string name="surface_mode_both">Touchpad gesperrt · Regler und Medien ausgeblendet</string>
-  <string name="surface_focus_caption">Regler und Medien ausgeblendet · in der Steuerung einblenden</string>
+  <string name="surface_focus_caption">Regler einblenden</string>
   <string name="surface_locked_caption">Touchpad gesperrt · zum Entsperren auf das Schloss tippen</string>
 
   <!-- Macros -->

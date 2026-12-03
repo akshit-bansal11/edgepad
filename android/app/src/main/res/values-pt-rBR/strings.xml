@@ -395,7 +395,7 @@
   <string name="surface_mode_focus">Só o touchpad · réguas e mídia ocultas</string>
   <string name="surface_mode_locked">Só réguas e mídia · touchpad bloqueado</string>
   <string name="surface_mode_both">Touchpad bloqueado · réguas e mídia ocultas</string>
-  <string name="surface_focus_caption">Réguas e mídia ocultas · mostre-as em Controles</string>
+  <string name="surface_focus_caption">Mostrar réguas</string>
   <string name="surface_locked_caption">Touchpad bloqueado · toque no cadeado para desbloquear</string>
 
   <!-- Macros -->

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="gestures_no_match">Ничего не найдено</string>
+  <string name="gestures_pick_title">Действие</string>
+  <string name="gestures_search_hint">Поиск действий</string>
+</resources>

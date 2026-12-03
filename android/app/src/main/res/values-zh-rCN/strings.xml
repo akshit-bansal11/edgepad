@@ -383,7 +383,7 @@
   <string name="surface_mode_focus">仅触控板 · 标尺和媒体已隐藏</string>
   <string name="surface_mode_locked">仅标尺和媒体 · 触控板已锁定</string>
   <string name="surface_mode_both">触控板已锁定 · 标尺和媒体已隐藏</string>
-  <string name="surface_focus_caption">标尺和媒体已隐藏 · 可在“控制”中重新显示</string>
+  <string name="surface_focus_caption">显示标尺</string>
   <string name="surface_locked_caption">触控板已锁定 · 点按锁图标解锁</string>
 
   <!-- Macros -->

@@ -396,7 +396,7 @@
   <string name="surface_mode_focus">Solo touchpad · righelli e media nascosti</string>
   <string name="surface_mode_locked">Solo righelli e media · touchpad bloccato</string>
   <string name="surface_mode_both">Touchpad bloccato · righelli e media nascosti</string>
-  <string name="surface_focus_caption">Righelli e media nascosti · mostrali in Controlli</string>
+  <string name="surface_focus_caption">Mostra righelli</string>
   <string name="surface_locked_caption">Touchpad bloccato · tocca il lucchetto per sbloccare</string>
 
   <!-- Macros -->

@@ -400,7 +400,7 @@
   <string name="surface_mode_focus">Trackpad only · dials and media hidden</string>
   <string name="surface_mode_locked">Dials and media only · trackpad locked</string>
   <string name="surface_mode_both">Trackpad locked · dials and media hidden</string>
-  <string name="surface_focus_caption">Dials and media hidden · show them in Controls</string>
+  <string name="surface_focus_caption">Show dials</string>
   <string name="surface_locked_caption">Trackpad locked · tap the lock to unlock</string>
 
   <!-- Macros -->

@@ -372,7 +372,7 @@
   <string name="surface_mode_focus">트랙패드만 · 다이얼과 미디어 숨김</string>
   <string name="surface_mode_locked">다이얼과 미디어만 · 트랙패드 잠김</string>
   <string name="surface_mode_both">트랙패드 잠김 · 다이얼과 미디어 숨김</string>
-  <string name="surface_focus_caption">다이얼과 미디어 숨김 · 컨트롤에서 다시 표시</string>
+  <string name="surface_focus_caption">다이얼 표시</string>
   <string name="surface_locked_caption">트랙패드 잠김 · 잠금을 탭하면 해제돼요</string>
 
   <string name="controls_title">컨트롤</string>

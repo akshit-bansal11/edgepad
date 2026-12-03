@@ -395,7 +395,7 @@
   <string name="surface_mode_focus">Pavé tactile seul · règles et média masqués</string>
   <string name="surface_mode_locked">Règles et média seuls · pavé tactile verrouillé</string>
   <string name="surface_mode_both">Pavé tactile verrouillé · règles et média masqués</string>
-  <string name="surface_focus_caption">Règles et média masqués · à afficher dans Commandes</string>
+  <string name="surface_focus_caption">Afficher les règles</string>
   <string name="surface_locked_caption">Pavé tactile verrouillé · appuyez sur le cadenas pour déverrouiller</string>
 
   <!-- Macros -->

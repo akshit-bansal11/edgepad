@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="gestures_no_match">कोई परिणाम नहीं</string>
+  <string name="gestures_pick_title">क्रिया</string>
+  <string name="gestures_search_hint">क्रियाएँ खोजें</string>
+</resources>

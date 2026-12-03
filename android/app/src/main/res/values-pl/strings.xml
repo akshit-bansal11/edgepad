@@ -402,7 +402,7 @@
   <string name="surface_mode_focus">Tylko touchpad · suwaki i multimedia ukryte</string>
   <string name="surface_mode_locked">Tylko suwaki i multimedia · touchpad zablokowany</string>
   <string name="surface_mode_both">Touchpad zablokowany · suwaki i multimedia ukryte</string>
-  <string name="surface_focus_caption">Suwaki i multimedia ukryte · pokaż je w Sterowaniu</string>
+  <string name="surface_focus_caption">Pokaż suwaki</string>
   <string name="surface_locked_caption">Touchpad zablokowany · stuknij kłódkę, aby odblokować</string>
 
   <!-- Macros -->

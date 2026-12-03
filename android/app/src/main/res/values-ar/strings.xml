@@ -414,7 +414,7 @@
   <string name="surface_mode_focus">لوحة اللمس فقط · المقاييس والوسائط مخفية</string>
   <string name="surface_mode_locked">المقاييس والوسائط فقط · لوحة اللمس مقفلة</string>
   <string name="surface_mode_both">لوحة اللمس مقفلة · المقاييس والوسائط مخفية</string>
-  <string name="surface_focus_caption">المقاييس والوسائط مخفية · أظهرها من عناصر التحكم</string>
+  <string name="surface_focus_caption">إظهار المقاييس</string>
   <string name="surface_locked_caption">لوحة اللمس مقفلة · انقر القفل لفتحها</string>
 
   <!-- Macros -->

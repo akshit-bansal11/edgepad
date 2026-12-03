@@ -386,7 +386,7 @@
   <string name="surface_mode_focus">トラックパッドのみ · ダイヤルとメディアは非表示</string>
   <string name="surface_mode_locked">ダイヤルとメディアのみ · トラックパッドはロック中</string>
   <string name="surface_mode_both">トラックパッドはロック中 · ダイヤルとメディアは非表示</string>
-  <string name="surface_focus_caption">ダイヤルとメディアは非表示 · 「コントロール」で再表示</string>
+  <string name="surface_focus_caption">ダイヤルを表示</string>
   <string name="surface_locked_caption">トラックパッドはロック中 · ロックをタップして解除</string>
 
   <!-- Macros -->

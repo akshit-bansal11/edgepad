@@ -397,7 +397,7 @@
   <string name="surface_mode_focus">Solo el panel táctil · reglas y multimedia ocultas</string>
   <string name="surface_mode_locked">Solo reglas y multimedia · panel táctil bloqueado</string>
   <string name="surface_mode_both">Panel táctil bloqueado · reglas y multimedia ocultas</string>
-  <string name="surface_focus_caption">Reglas y multimedia ocultas · muéstralas en Controles</string>
+  <string name="surface_focus_caption">Mostrar reglas</string>
   <string name="surface_locked_caption">Panel táctil bloqueado · toca el candado para desbloquear</string>
 
   <!-- Macros -->

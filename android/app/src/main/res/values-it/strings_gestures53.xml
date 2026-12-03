@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="gestures_no_match">Nessun risultato</string>
+  <string name="gestures_pick_title">Azione</string>
+  <string name="gestures_search_hint">Cerca azioni</string>
+</resources>

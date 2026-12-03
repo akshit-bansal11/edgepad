@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="gestures_no_match">لا توجد نتائج</string>
+  <string name="gestures_pick_title">الإجراء</string>
+  <string name="gestures_search_hint">ابحث في الإجراءات</string>
+</resources>

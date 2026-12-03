@@ -388,7 +388,7 @@
   <string name="surface_mode_focus">सिर्फ़ टचपैड · डायल और मीडिया छिपे हैं</string>
   <string name="surface_mode_locked">सिर्फ़ डायल और मीडिया · टचपैड लॉक है</string>
   <string name="surface_mode_both">टचपैड लॉक है · डायल और मीडिया छिपे हैं</string>
-  <string name="surface_focus_caption">डायल और मीडिया छिपे हैं · “कंट्रोल” में जाकर दिखाएं</string>
+  <string name="surface_focus_caption">डायल दिखाएं</string>
   <string name="surface_locked_caption">टचपैड लॉक है · खोलने के लिए लॉक पर टैप करें</string>
 
   <!-- Macros -->

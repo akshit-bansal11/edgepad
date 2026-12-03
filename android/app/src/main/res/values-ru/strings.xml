@@ -401,7 +401,7 @@
   <string name="surface_mode_focus">Только тачпад · шкалы и медиа скрыты</string>
   <string name="surface_mode_locked">Только шкалы и медиа · тачпад заблокирован</string>
   <string name="surface_mode_both">Тачпад заблокирован · шкалы и медиа скрыты</string>
-  <string name="surface_focus_caption">Шкалы и медиа скрыты · покажите их в разделе «Управление»</string>
+  <string name="surface_focus_caption">Показать шкалы</string>
   <string name="surface_locked_caption">Тачпад заблокирован · нажмите на замок, чтобы разблокировать</string>
 
   <!-- Macros -->

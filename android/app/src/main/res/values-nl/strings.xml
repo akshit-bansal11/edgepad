@@ -389,7 +389,7 @@
   <string name="surface_mode_focus">Alleen touchpad · regelaars en media verborgen</string>
   <string name="surface_mode_locked">Alleen regelaars en media · touchpad vergrendeld</string>
   <string name="surface_mode_both">Touchpad vergrendeld · regelaars en media verborgen</string>
-  <string name="surface_focus_caption">Regelaars en media verborgen · toon ze in Bediening</string>
+  <string name="surface_focus_caption">Regelaars tonen</string>
   <string name="surface_locked_caption">Touchpad vergrendeld · tik op het slot om te ontgrendelen</string>
 
   <!-- Macros -->
