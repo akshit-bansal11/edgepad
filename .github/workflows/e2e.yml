@@ -33,7 +33,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  linux:
+  e2e-linux:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     # Never gates: a runner without KVM fails with a readable reason in the E2E step instead of a silent hang.
@@ -62,7 +62,7 @@ jobs:
           path: e2e-out/
           if-no-files-found: error
 
-  macos:
+  e2e-macos:
     runs-on: macos-latest
     timeout-minutes: 40
     # Never gates, for the same reason as the linux job.
