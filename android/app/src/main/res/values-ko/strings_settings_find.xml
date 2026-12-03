@@ -13,5 +13,4 @@
   <string name="profile_no_changes">변경 없음</string>
   <string name="profiles_empty_title">아직 프로필이 없어요</string>
   <string name="profiles_needs_master">위의 스위치가 필요해요</string>
-  <string name="pointer_speed_row">포인터 속도</string>
 </resources>

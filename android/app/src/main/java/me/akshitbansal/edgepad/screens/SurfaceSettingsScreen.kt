@@ -62,7 +62,7 @@ object SurfaceSettingsScreen {
             // The trackpad itself first, as the most used; the dials and the display are pages of their own.
             card {
                 val pointer = ui.string(R.string.multiplier_value, settings.pointerSpeed)
-                add(ui.link(ui.string(R.string.pointer_speed_row), pointer, rows.gestures, tile = Tiles.POINTER))
+                add(ui.link(ui.string(R.string.gestures_title), pointer, rows.gestures, tile = Tiles.POINTER))
                 hairline()
                 add(
                     ui.link(

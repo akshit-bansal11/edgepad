@@ -11,7 +11,6 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.os.SystemClock
-import android.provider.Settings.Global
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -238,7 +237,7 @@ class ControlSurface(
         dialsHidden = userHidden
         enterMode()
         cancelTouches(SystemClock.uptimeMillis())
-        if (ValueAnimator.areAnimatorsEnabled()) {
+        if (Motion.enabled()) {
             chromeAlpha = 0f
             chromeFade.start()
         } else {
@@ -1516,7 +1515,7 @@ class ControlSurface(
 
     /**
      * #104: one ring where a held finger has gripped the button, two where two fingers have armed a stroke. The ring
-     * fades over [Motion.REVEAL]; with animations off at the system it shows whole for that long, then goes.
+     * fades over [Motion.REVEAL]; with animations removed it shows whole for that long, then goes.
      */
     private fun startBurst() {
         if (fingerCount == 0) return
@@ -1525,8 +1524,7 @@ class ControlSurface(
         burstX = if (two) (fingerXs[0] + fingerXs[1]) / 2 else fingerXs[0]
         burstY = if (two) (fingerYs[0] + fingerYs[1]) / 2 else fingerYs[0]
         burstAt = SystemClock.uptimeMillis()
-        val scale = Global.getFloat(context.contentResolver, Global.ANIMATOR_DURATION_SCALE, 1f)
-        burstStill = scale == 0f
+        burstStill = !Motion.enabled()
     }
 
     private fun drawBurst(canvas: Canvas) {

@@ -13,5 +13,4 @@
   <string name="profile_no_changes">Sem alterações</string>
   <string name="profiles_empty_title">Nenhum perfil ainda</string>
   <string name="profiles_needs_master">Precisa da chave acima</string>
-  <string name="pointer_speed_row">Velocidade do ponteiro</string>
 </resources>
