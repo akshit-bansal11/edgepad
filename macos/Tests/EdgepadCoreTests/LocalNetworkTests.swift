@@ -27,6 +27,21 @@ final class LocalNetworkTests: XCTestCase {
         }
     }
 
+    func testATailscalePeerIsLocalThoughTheUtunIsASingleAddress() {
+        // Tailscale gives the Mac a /32 and a /128 on its utun; its peers are elsewhere in the tailnet's ranges.
+        let tunnel = [
+            LocalNetwork.Subnet(address: [100, 64, 5, 6], mask: [255, 255, 255, 255]),
+            LocalNetwork.Subnet(
+                address: LocalNetwork.bytes("fd7a:115c:a1e0::5") ?? [], mask: Array(repeating: 0xFF, count: 16)),
+        ]
+        for remote in ["100.101.102.103", "100.127.0.9", "fd7a:115c:a1e0::77"] {
+            XCTAssertTrue(LocalNetwork.isLocal(remote, among: tunnel), remote)
+        }
+        for remote in ["100.128.0.9", "fd7a:115c:a1e1::77"] {
+            XCTAssertFalse(LocalNetwork.isLocal(remote, among: tunnel), remote)
+        }
+    }
+
     func testAnUnreadableInterfaceListLetsTheConnectionThrough() {
         XCTAssertTrue(LocalNetwork.isLocal("8.8.8.8", among: nil))
     }

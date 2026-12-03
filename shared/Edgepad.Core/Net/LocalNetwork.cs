@@ -66,7 +66,9 @@ internal static class LocalNetwork
         foreach (var (address, prefixLength) in local)
         {
             var own = address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;
-            if (own.AddressFamily == ip.AddressFamily && prefixLength > 0 && SamePrefix(own.GetAddressBytes(), target, prefixLength))
+            var bytes = own.GetAddressBytes();
+            var bits = TailnetBits(bytes) is { } tailnet ? Math.Min(prefixLength, tailnet) : prefixLength;
+            if (own.AddressFamily == ip.AddressFamily && bits > 0 && SamePrefix(bytes, target, bits))
             {
                 return true;
             }
@@ -74,6 +76,16 @@ internal static class LocalNetwork
 
         return false;
     }
+
+    // Tailscale gives this laptop a /32 (IPv4) or /128 (IPv6) on its tunnel, which matches no peer. Its peers share
+    // 100.64.0.0/10 and fd7a:115c:a1e0::/48, so an address of ours in either range stands for the whole range.
+    private static int? TailnetBits(byte[] own) =>
+        own switch
+        {
+            [100, var b, _, _] when (b & 0xC0) == 0x40 => 10,
+            [0xFD, 0x7A, 0x11, 0x5C, 0xA1, 0xE0, ..] => 48,
+            _ => null,
+        };
 
     // 169.254.0.0/16: on the link by definition, as fe80::/10 is.
     private static bool IsIPv4LinkLocal(IPAddress ip) =>

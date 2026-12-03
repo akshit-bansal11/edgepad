@@ -35,6 +35,19 @@ public sealed class LocalNetworkTests
     public void AnyOtherAddressIsNot(string remote) =>
         Assert.False(LocalNetwork.IsLocal(IPAddress.Parse(remote), Own));
 
+    [Theory]
+    [InlineData("100.101.102.103", true)]
+    [InlineData("100.127.0.9", true)]
+    [InlineData("100.128.0.9", false)]
+    [InlineData("fd7a:115c:a1e0::77", true)]
+    [InlineData("fd7a:115c:a1e1::77", false)]
+    public void ATailscalePeerIsLocalThoughTheTunnelIsASingleAddress(string remote, bool local)
+    {
+        // Tailscale gives the laptop a /32 and a /128 on its tunnel; its peers are elsewhere in the tailnet's ranges.
+        (IPAddress, int)[] tunnel = [(IPAddress.Parse("100.64.5.6"), 32), (IPAddress.Parse("fd7a:115c:a1e0::5"), 128)];
+        Assert.Equal(local, LocalNetwork.IsLocal(IPAddress.Parse(remote), tunnel));
+    }
+
     [Fact]
     public void APrefixThatEndsInsideAByteIsHonoured()
     {
