@@ -59,7 +59,9 @@ diagnose() {
 shot() { screencapture -x "$out/$1.png" 2>/dev/null && [ -s "$out/$1.png" ] || rm -f "$out/$1.png"; }
 
 quit_app() {
-  osascript -e 'tell application "Edgepad" to quit' >/dev/null 2>&1 || true
+  # Capped: with a permission prompt up the app never answers, and osascript would sit out the 2-minute
+  # Apple event timeout before pkill below did the job anyway.
+  perl -e 'alarm 10; exec @ARGV' osascript -e 'tell application "Edgepad" to quit' >/dev/null 2>&1 || true
   sleep 2
   pkill -x Edgepad >/dev/null 2>&1 || true
   wait_for 10 "Edgepad to exit" bash -c '! pgrep -x Edgepad' || true

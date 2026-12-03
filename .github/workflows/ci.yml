@@ -235,72 +235,6 @@ jobs:
             linux/**/packages.lock.json
           if-no-files-found: warn
 
-  # Screenshots of the design gallery (android/app/src/debug/.../gallery), for comparing a screen with the design
-  # spec. Never gates a pull request: a runner without KVM fails here with a readable reason and nothing else.
-  android-gallery:
-    needs: changes
-    if: >-
-      needs.changes.outputs.apps == 'true'
-      && (github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request')
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    continue-on-error: true
-    # 204 shots one after another took 19 minutes, the longest job by far: four emulators take a quarter each.
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-      - name: Build APK
-        working-directory: android
-        run: ./gradlew --no-daemon assembleDebug
-      - name: Enable KVM
-        run: |
-          if [ ! -e /dev/kvm ]; then echo "No /dev/kvm on this runner: the emulator would be too slow, stopping." >&2; exit 1; fi
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Start emulator
-        run: |
-          sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
-          # avdmanager and the emulator disagree on the default AVD folder (XDG vs ~/.android): pin it for both.
-          export ANDROID_AVD_HOME="$HOME/.android/avd"
-          mkdir -p "$ANDROID_AVD_HOME"
-          yes | "$sdk/sdkmanager" --licenses > /dev/null
-          "$sdk/sdkmanager" --install "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64"
-          echo no | "$sdk/avdmanager" create avd -n gallery -k "system-images;android-34;google_apis;x86_64" -d pixel_5
-          nohup "$ANDROID_HOME/emulator/emulator" -avd gallery -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot > emulator.log 2>&1 &
-          adb="$ANDROID_HOME/platform-tools/adb"
-          # Bounded: a crashed emulator must fail here with its log, not sit out the job's timeout.
-          timeout 120 "$adb" wait-for-device || { tail -n 60 emulator.log; exit 1; }
-          for _ in $(seq 1 120); do
-            [ "$("$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && exit 0
-            sleep 3
-          done
-          echo "The emulator did not finish booting in 6 minutes." >&2
-          tail -n 60 emulator.log
-          exit 1
-      - name: Screenshots
-        run: |
-          export PATH="$ANDROID_HOME/platform-tools:$PATH"
-          adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-          SHARD=${{ matrix.shard }} SHARDS=4 scripts/gallery.sh .
-          adb emu kill
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: edgepad-gallery-${{ matrix.shard }}
-          path: shots/
-          if-no-files-found: error
-
   macos:
     needs: changes
     if: needs.changes.outputs.apps == 'true'
@@ -329,7 +263,20 @@ jobs:
           name: macos-format-patch
           path: ${{ runner.temp }}/macos-format.patch
           if-no-files-found: ignore
-      # A universal menu bar app, ad hoc signed: it runs on an Intel or Apple Silicon Mac once Gatekeeper is told to open it.
+
+  # A universal menu bar app, ad hoc signed: it runs on an Intel or Apple Silicon Mac once Gatekeeper is told to open it.
+  # Its own job, beside the quality gate rather than after it: the release build is the slowest part of the Mac check.
+  macos-app:
+    needs: changes
+    if: needs.changes.outputs.apps == 'true'
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Generate the Mac strings
+        run: pwsh scripts/resx-to-lproj.ps1
       - name: Build the app
         run: bash macos/bundle.sh 0.0.0-dev publish
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -685,7 +632,7 @@ jobs:
 
   # What did this pull request touch? A push to main or a hand-run has no base and runs everything.
   # site: what the site is built from; the site gate (site.yml) runs only then. Same paths as site.yml's push trigger.
-  # apps: anything but Markdown and docs/. A change to only those skips the app builds and the gallery: no build,
+  # apps: anything but Markdown and docs/. A change to only those skips the app builds: no build,
   # test or lint reads them (the design-doc job, which prints docs/, still runs). Skipped jobs pass ci-ok.
   changes:
     runs-on: ubuntu-latest
@@ -728,7 +675,7 @@ jobs:
   # It fails if any job failed or was cancelled; a job skipped on purpose passes.
   ci-ok:
     if: always()
-    needs: [android, core, linux, linux-arm64, windows, lockfiles, android-gallery, macos, plugin, design-doc, icons, secrets, video-sound, video-render, video, changes, site]
+    needs: [android, core, linux, linux-arm64, windows, lockfiles, macos, macos-app, plugin, design-doc, icons, secrets, video-sound, video-render, video, changes, site]
     runs-on: ubuntu-latest
     steps:
       - name: Every job passed

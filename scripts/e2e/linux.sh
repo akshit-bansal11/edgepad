@@ -34,6 +34,7 @@ WM_PID=""
 MPV_PID=""
 KEYRING_PID=""
 KEYRING=0
+EMU_SETUP_PID=""
 HAVE_NEW=0
 HAVE_OLD=0
 HAVE_PHONE=0
@@ -259,6 +260,30 @@ sudo apt-get install -y --no-install-recommends xvfb xdotool openbox imagemagick
 MPRIS_SO="$(dpkg -L mpv-mpris 2>/dev/null | grep -E 'mpris\.so$' | head -1 || true)"
 echo "mpv-mpris plugin: ${MPRIS_SO:-not found}" >"$OUT/mpris-plugin.txt"
 
+# ---- 6a. start the emulator now: it downloads and boots while the builds below run; step 6 waits for it ----
+EMU_STARTED=0
+if [ -e /dev/kvm ]; then
+  echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
+    sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+  sudo udevadm control --reload-rules
+  sudo udevadm trigger --name-match=kvm
+  sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
+  # avdmanager and the emulator disagree on the default AVD folder (XDG vs ~/.android): pin it for both.
+  export ANDROID_AVD_HOME="$HOME/.android/avd"
+  mkdir -p "$ANDROID_AVD_HOME"
+  export PATH="$ANDROID_HOME/platform-tools:$PATH"
+  # In the background, so the system image downloads and the phone boots while the apps build.
+  (
+    yes | "$sdk/sdkmanager" --licenses >/dev/null 2>&1 || true
+    "$sdk/sdkmanager" --install "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" >/dev/null &&
+      echo no | "$sdk/avdmanager" create avd -n e2e -k "system-images;android-34;google_apis;x86_64" -d pixel_5 >/dev/null &&
+      { nohup "$ANDROID_HOME/emulator/emulator" -avd e2e -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect \
+        -no-snapshot >"$REPO_ROOT/emulator.log" 2>&1 & }
+  ) >"$OUT/emulator-setup.txt" 2>&1 &
+  EMU_SETUP_PID=$!
+  EMU_STARTED=1
+fi
+
 # ---- 4. build this branch ----
 if dotnet publish linux/src/Edgepad.Linux/Edgepad.Linux.csproj -c Release -r linux-x64 --self-contained \
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true \
@@ -302,23 +327,11 @@ fi
 
 # ---- 6. emulator ----
 if [ -f "$APK" ]; then
-  if [ ! -e /dev/kvm ]; then
+  if [ "$EMU_STARTED" = 0 ]; then
     rec FAIL emulator "no /dev/kvm on this runner"
   else
-    echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' |
-      sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
-    sudo udevadm control --reload-rules
-    sudo udevadm trigger --name-match=kvm
-    sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
-    # avdmanager and the emulator disagree on the default AVD folder (XDG vs ~/.android): pin it for both.
-    export ANDROID_AVD_HOME="$HOME/.android/avd"
-    mkdir -p "$ANDROID_AVD_HOME"
-    export PATH="$ANDROID_HOME/platform-tools:$PATH"
-    yes | "$sdk/sdkmanager" --licenses >/dev/null 2>&1 || true
-    "$sdk/sdkmanager" --install "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" >/dev/null
-    echo no | "$sdk/avdmanager" create avd -n e2e -k "system-images;android-34;google_apis;x86_64" -d pixel_5 >/dev/null
-    nohup "$ANDROID_HOME/emulator/emulator" -avd e2e -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect \
-      -no-snapshot >"$REPO_ROOT/emulator.log" 2>&1 &
+    # Started in step 6a; the setup must have finished before adb can wait for the device.
+    wait "$EMU_SETUP_PID" || true
     booted=0
     if timeout 120 adb wait-for-device; then
       for _ in $(seq 1 120); do
