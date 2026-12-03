@@ -159,6 +159,7 @@ import me.akshitbansal.edgepad.screens.PresenterScreen
 import me.akshitbansal.edgepad.screens.PresenterSettingsScreen
 import me.akshitbansal.edgepad.screens.ProfilesScreen
 import me.akshitbansal.edgepad.screens.ReconnectingScreen
+import me.akshitbansal.edgepad.screens.SettingsPages
 import me.akshitbansal.edgepad.screens.SettingsScreen
 import me.akshitbansal.edgepad.screens.ShapeDrawScreen
 import me.akshitbansal.edgepad.screens.ShapesScreen
@@ -167,6 +168,7 @@ import me.akshitbansal.edgepad.screens.SheetRegistry
 import me.akshitbansal.edgepad.screens.SurfaceSettingsScreen
 import me.akshitbansal.edgepad.screens.SystemHub
 import me.akshitbansal.edgepad.screens.SystemScreen
+import me.akshitbansal.edgepad.screens.Tiles
 import me.akshitbansal.edgepad.screens.TipCard
 import me.akshitbansal.edgepad.screens.Ui
 import me.akshitbansal.edgepad.screens.WhatsNewSheet
@@ -185,6 +187,7 @@ import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.Profile
 import me.akshitbansal.edgepad.surface.Profiles
+import me.akshitbansal.edgepad.surface.Strokes
 import me.akshitbansal.edgepad.surface.SurfaceWidget
 import me.akshitbansal.edgepad.update.Installer
 import me.akshitbansal.edgepad.update.UpdateChoice
@@ -248,7 +251,15 @@ class MainActivity :
         PAIRING,
         SHARING,
         SETTINGS,
+        SETTINGS_CONNECTION,
+        SETTINGS_SCREENS,
+        SETTINGS_APPEARANCE,
+        SETTINGS_HELP,
+        SETTINGS_ADVANCED,
+        SETTINGS_ABOUT,
         SURFACE_SETTINGS,
+        SURFACE_DIALS,
+        SURFACE_DISPLAY,
         CORNERS,
         GESTURES,
         SHAPES,
@@ -353,6 +364,14 @@ class MainActivity :
 
     /** True from ANNOTATE_BEGIN until the one ANNOTATE_END that answers it, however the screen is left. */
     private var annotating = false
+
+    /** The pad's strokes while the session is open, so the gear's trip to the pen defaults keeps the undo history. */
+    private var annotateStrokes: Strokes? = null
+
+    /** What Settings' status card was drawn from: the connected laptops' ids, then how many the phone knows. */
+    private var settingsDrawn: Pair<List<String>, Int>? = null
+
+    private fun settingsKey() = manager.laptops.filter { it.connected }.map { it.id } to manager.laptops.size
 
     /** The Presenter screen while it is the screen: the volume keys step its slides, and only while it is. */
     private var presenter: PresenterScreen? = null
@@ -482,14 +501,17 @@ class MainActivity :
     private val updateChoice by lazy { UpdateChoice(applicationContext) }
     private var updateCheckFailed = false
 
-    /** The Updates row's summary while Settings is showing, rewritten in place as a check finishes. */
+    /** The Updates row's summary while the About page is showing, rewritten in place as a check finishes. */
     private var updateSummaryView: TextView? = null
+
+    /** The Settings page's connected laptops' detail lines, by laptop, so a new round trip is written into its line. */
+    private val settingsRtt = HashMap<String, TextView>()
 
     /** The system's permission prompt is up, so the Devices list offers no way round it underneath. */
     private var permissionPending = false
 
     /** Why the prompt that is up was asked, said on the list behind it. */
-    private var permissionReason = R.string.permission_reason
+    private var permissionReason = R.string.permission_needed
 
     /** The local-network permission has been asked for once, so the list offers the way back and does not nag. */
     private var askedLocalNetwork = false
@@ -547,6 +569,7 @@ class MainActivity :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         settings = Settings(this)
+        Carry.reduceMotion = settings.reduceMotion
         if (settings.seenVersion.isEmpty()) settings.seenVersion = getString(R.string.app_version)
         // A fresh install has nothing new to say; an update does, once.
         if (settings.whatsNewVersion.isEmpty() && !settings.onboarded) {
@@ -596,8 +619,10 @@ class MainActivity :
         discovery =
             Discovery(this) { list ->
                 handler.post {
+                    // A pass posted just before stopScan() must not refill what it cleared.
+                    if (!started || screen != Screen.PAIRING) return@post
                     wifiFound = list
-                    if (screen == Screen.PAIRING) refreshPicker()
+                    refreshPicker()
                 }
             }
         val retained = lastNonConfigurationInstance as? Retained
@@ -873,7 +898,7 @@ class MainActivity :
         val on = Feature.DEVELOPER in state.features
         if (on == settings.developerMode) return
         settings.developerMode = on
-        if (screen == Screen.SETTINGS || screen == Screen.WIDGETS) goTo(screen)
+        if (screen == Screen.SETTINGS_ADVANCED || screen == Screen.WIDGETS) goTo(screen)
     }
 
     // [forced] is the user's own tap, which asks again even when the service already did once.
@@ -944,8 +969,14 @@ class MainActivity :
         }
     }
 
+    private fun padStrokes() = Strokes(settings.penRgb, settings.penWidth, settings.penOpacity)
+
+    // On the pen settings with an Annotate session kept open: a link that ends or changes ends that session too.
+    private fun annotateTrip() = screen == Screen.CAPTURE_SETTINGS && annotating
+
     /** Tells the laptop to take its overlay down, once per session, and not at all when there is no link to tell. */
     private fun endAnnotate() {
+        annotateStrokes = null
         if (!annotating) return
         annotating = false
         manager.send(ActionId.ANNOTATE_END.frame())
@@ -1185,7 +1216,7 @@ class MainActivity :
         if (keyCode == KeyEvent.KEYCODE_BACK && navigateBack()) return true
         // The volume keys turn slides on the Presenter screen alone; everywhere else they keep the system's job.
         val volume = keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
-        if (screen == Screen.PRESENTER && volume) {
+        if (screen == Screen.PRESENTER && volume && settings.presenterVolumeKeys) {
             if (event?.repeatCount == 0) presenter?.step(if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) 1 else -1)
             return true
         }
@@ -1197,7 +1228,7 @@ class MainActivity :
         event: KeyEvent?,
     ): Boolean {
         val volume = keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
-        return (screen == Screen.PRESENTER && volume) || super.onKeyUp(keyCode, event)
+        return (screen == Screen.PRESENTER && volume && settings.presenterVolumeKeys) || super.onKeyUp(keyCode, event)
     }
 
     override fun onRequestPermissionsResult(
@@ -1242,17 +1273,21 @@ class MainActivity :
         val pass = TetherProbe()
         probe = pass
         // The Wi-Fi is swept address by address once a visit, not every ten seconds: on a shared network that is a
-        // knock on every neighbour. USB is always swept, as its subnet is only the laptop's. Refresh sweeps again.
+        // knock on every neighbour. USB too is swept once a visit; its results stand after. Refresh sweeps again.
         val spared = wifiFound.isNotEmpty() || swept
-        val earlier = usbFound.filter { it.transport == Transport.WIFI }
+        val usbDue = !swept
+        val earlier = usbFound.filter { if (it.transport == Transport.USB) !usbDue else spared }
         thread(name = "edgepad-probe") {
-            val result = pass.run(mdnsFound = spared)
+            val result = pass.run(mdnsFound = spared, usbDue = usbDue)
             handler.post {
                 if (probe === pass) {
                     probe = null
                     if (started && screen == Screen.PAIRING) {
                         swept = true
-                        usbFound = mergeFound((if (spared) earlier else emptyList()) + result.found)
+                        // A USB laptop stands only while this pass still sees the USB link: unplugged, it goes.
+                        val seen =
+                            (earlier + result.found).filter { it.transport != Transport.USB || result.usb != null }
+                        usbFound = mergeFound(seen)
                         sweep = result
                         refreshPicker()
                     }
@@ -1268,7 +1303,9 @@ class MainActivity :
         if (screen == Screen.GAMEPAD && next != Screen.GAMEPAD) manager.send(ActionId.PAD_DETACH.frame())
         if (next == Screen.GAMEPAD && screen != Screen.GAMEPAD) manager.send(ActionId.PAD_ATTACH.frame())
         // Annotating is a session on the laptop: begun on the way in, ended on the way out by any route.
-        if (screen == Screen.ANNOTATE && next != Screen.ANNOTATE) endAnnotate()
+        // The gear's trip to the pen defaults and back keeps the session; leaving them for anything else ends it.
+        if (screen == Screen.ANNOTATE && next != Screen.ANNOTATE && next != Screen.CAPTURE_SETTINGS) endAnnotate()
+        if (screen == Screen.CAPTURE_SETTINGS && next != Screen.ANNOTATE) endAnnotate()
         // The Presenter's laser is the same session, begun by its switch and ended here by any route out.
         if (screen == Screen.PRESENTER && next != Screen.PRESENTER) endAnnotate()
         if (screen == Screen.MACROS && next != Screen.MACROS) unwatchMacros()
@@ -1282,7 +1319,7 @@ class MainActivity :
         }
         // Onto a screen that shows the round trip, the pings speed up now rather than at the next slow tick.
         manager.fastPing = started && next in showsRtt
-        if (screen == Screen.SETTINGS && next != Screen.SETTINGS && justUpdated()) {
+        if (screen == Screen.SETTINGS_ABOUT && next != Screen.SETTINGS_ABOUT && justUpdated()) {
             settings.seenVersion = getString(R.string.app_version)
         }
         // Settings writes the setting with nothing listening, and every way out of it comes through here. Only on a
@@ -1298,8 +1335,14 @@ class MainActivity :
         if ((previous == Screen.PROFILES) != (next == Screen.PROFILES)) syncForegroundWatch()
         if (previous != Screen.PROFILES) pickingProfileApp = false
         // The bars on a page opened from a row of Settings say so; deeper pages keep their own labels.
-        val fromSettings = childFrom == Screen.SETTINGS && next in settingsPages
-        ui.backOverride = if (fromSettings) getString(R.string.settings_system) else null
+        val fromHub = if (next in settingsPages) hubName(childFrom) else null
+        val fromDevices = childFrom == Screen.PAIRING && next == Screen.GUIDE
+        ui.backOverride =
+            when {
+                fromHub != null -> getString(fromHub)
+                fromDevices -> getString(R.string.pairing_title)
+                else -> null
+            }
         // Each screen's list keeps its scroll position, so a trip into a sub-page and back lands where it left.
         // A page opened from the surface starts at the top; only a trip into a sub-page and back keeps its place.
         if (previous == Screen.SURFACE) ui.forgetScroll(next.name)
@@ -1319,6 +1362,7 @@ class MainActivity :
         // Nothing of the phone's own is read once the page is left.
         systemHub?.setActive(false)
         systemHub = null
+        settingsRtt.clear()
         systemScreen = null
         networkScreen = null
         aiScreen = null
@@ -1384,75 +1428,116 @@ class MainActivity :
                     val backLabel =
                         when (settingsBack()) {
                             Screen.SURFACE -> R.string.settings_surface
-                            Screen.SURFACE_SETTINGS -> R.string.settings_surface_title
-                            Screen.KEYBOARD_SETTINGS -> R.string.keyboard_settings_title
-                            Screen.GAMEPAD_SETTINGS -> R.string.gamepad_settings_title
-                            Screen.MACRO_SETTINGS -> R.string.macros_settings
+                            Screen.SURFACE_SETTINGS -> R.string.gestures_title
+                            Screen.KEYBOARD_SETTINGS -> R.string.keyboard_title
+                            Screen.GAMEPAD_SETTINGS -> R.string.controls_gamepad
+                            Screen.MACRO_SETTINGS -> R.string.macros_title
                             else -> R.string.pairing_title
+                        }
+                    settingsDrawn = settingsKey()
+                    val linked =
+                        manager.laptops.filter { it.connected }.map {
+                            SettingsScreen.Linked(it.id, it.name, it.kind, it.rtt.median())
                         }
                     SettingsScreen.build(
                         ui,
-                        settings,
-                        versionLine(),
                         getString(backLabel),
-                        SettingsScreen.Update(updateSummary()) { view ->
-                            // The summary changes with nobody touching it, so a screen reader is told when it does.
-                            view.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-                            updateSummaryView = view
-                        },
+                        linked,
+                        manager.laptops.size,
+                        settingsRtt,
                         SettingsScreen.Routes(
                             devices = {
                                 devicesFromSettings = true
                                 goTo(Screen.PAIRING)
                             },
-                            guide = { goTo(Screen.GUIDE) },
-                            uses = { goTo(Screen.USES) },
-                            documentation = { open(getString(R.string.documentation_url)) },
-                            update = ::openUpdate,
-                            licences = ::showLicences,
-                            clipboard = {
-                                shareClipboard()
-                                syncService()
-                            },
-                            stayConnected = ::syncService,
-                            notify = ::notifyChanged,
-                            developer = ::developerChanged,
+                            connection = { goTo(Screen.SETTINGS_CONNECTION) },
+                            screens = { goTo(Screen.SETTINGS_SCREENS) },
+                            appearance = { goTo(Screen.SETTINGS_APPEARANCE) },
                             accessibility = { openFrom(Screen.SETTINGS, Screen.ACCESSIBILITY) },
-                            sideways = { on ->
-                                settings.landscape = on
-                                applyOrientation()
-                            },
+                            guide = { goTo(Screen.SETTINGS_HELP) },
+                            advanced = { goTo(Screen.SETTINGS_ADVANCED) },
+                            about = { goTo(Screen.SETTINGS_ABOUT) },
                             back = { navigateBack() },
                         ),
-                        laptops = laptopsSummary(),
-                        developer = developerOn(),
-                        developerEditable = connected,
                     )
                 }
 
-                Screen.SURFACE_SETTINGS -> {
-                    SurfaceSettingsScreen.build(
+                Screen.SETTINGS_CONNECTION -> {
+                    SettingsPages.connection(
                         ui,
                         settings,
-                        getString(R.string.settings_surface),
-                        SurfaceSettingsScreen.Routes(
-                            rows = surfaceRows(),
-                            system = if (childFrom == Screen.SETTINGS) null else ::openSettings,
-                            back = { navigateBack() },
-                            dialsHidden = dialsHidden,
-                            onHideDials = { on ->
-                                dialsHidden = on
-                                surface?.setDialsHidden(on)
-                            },
-                            mediaHidden = mediaHidden,
-                            onHideMedia = { on ->
-                                mediaHidden = on
-                                surface?.setMediaHidden(on)
-                            },
-                            laptopConnected = { connected },
-                            onFloatingChanged = ::syncFloating,
+                        onClipboard = {
+                            shareClipboard()
+                            syncService()
+                        },
+                        onStayConnected = ::syncService,
+                        onNotify = ::notifyChanged,
+                    ) { navigateBack() }
+                }
+
+                Screen.SETTINGS_SCREENS -> {
+                    SettingsPages.screens(ui, settingsScreens(), connected) { navigateBack() }
+                }
+
+                Screen.SETTINGS_APPEARANCE -> {
+                    SettingsPages.appearance(
+                        ui,
+                        settings,
+                        onSideways = { on ->
+                            settings.landscape = on
+                            applyOrientation()
+                        },
+                    ) { navigateBack() }
+                }
+
+                Screen.SETTINGS_HELP -> {
+                    SettingsPages.guide(
+                        ui,
+                        onGuide = { openFrom(Screen.SETTINGS_HELP, Screen.GUIDE) },
+                        onDocumentation = { open(getString(R.string.documentation_url)) },
+                        onDiscord = { open(DISCORD_URL) },
+                    ) { navigateBack() }
+                }
+
+                Screen.SETTINGS_ADVANCED -> {
+                    SettingsPages.advanced(
+                        ui,
+                        developer = developerOn(),
+                        editable = connected,
+                        onDeveloper = ::developerChanged,
+                    ) { navigateBack() }
+                }
+
+                Screen.SETTINGS_ABOUT -> {
+                    SettingsPages.about(
+                        ui,
+                        settings,
+                        versionLine(),
+                        SettingsPages.Update(updateSummary()) { view ->
+                            // The summary changes with nobody touching it, so a screen reader is told when it does.
+                            view.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+                            updateSummaryView = view
+                        },
+                        SettingsPages.AboutRoutes(
+                            update = ::openUpdate,
+                            whatsNew = ::showWhatsNewFrom,
+                            uses = { openFrom(Screen.SETTINGS_ABOUT, Screen.USES) },
+                            licences = ::showLicences,
+                            source = { open(GITHUB_URL) },
                         ),
-                    )
+                    ) { navigateBack() }
+                }
+
+                Screen.SURFACE_SETTINGS -> {
+                    SurfaceSettingsScreen.build(ui, settings, getString(R.string.settings_surface), surfaceRoutes())
+                }
+
+                Screen.SURFACE_DIALS -> {
+                    SurfaceSettingsScreen.dials(ui, settings, surfaceRoutes())
+                }
+
+                Screen.SURFACE_DISPLAY -> {
+                    SurfaceSettingsScreen.display(ui, settings, surfaceRoutes())
                 }
 
                 Screen.WIDGETS -> {
@@ -1529,7 +1614,7 @@ class MainActivity :
                 }
 
                 Screen.GESTURES -> {
-                    GestureScreen.build(ui, settings) { navigateBack() }
+                    GestureScreen.build(ui, settings, Feature.NAV_KEYS in state.features) { navigateBack() }
                 }
 
                 Screen.SHAPES -> {
@@ -1551,12 +1636,13 @@ class MainActivity :
                         settings,
                         state.macros,
                         onSaved = { goTo(Screen.SHAPES) },
+                        navKeys = Feature.NAV_KEYS in state.features,
                         onBack = { navigateBack() },
                     )
                 }
 
                 Screen.DIAL_FEEL -> {
-                    DialFeelScreen.build(ui, settings) { navigateBack() }
+                    DialFeelScreen.build(ui, settings, state.level(ControlId.VOLUME)) { navigateBack() }
                 }
 
                 Screen.APPEARANCE -> {
@@ -1564,7 +1650,7 @@ class MainActivity :
                 }
 
                 Screen.MEDIA_LAYOUT -> {
-                    MediaLayoutScreen.build(ui, settings) { navigateBack() }
+                    MediaLayoutScreen.build(ui, settings, seek = Feature.SEEK in state.features) { navigateBack() }
                 }
 
                 Screen.GAMEPAD_LAYOUT -> {
@@ -1582,7 +1668,20 @@ class MainActivity :
                 }
 
                 Screen.ANNOTATE -> {
-                    AnnotateScreen(ui, settings, state, send) { navigateBack() }
+                    AnnotateScreen(
+                        ui,
+                        settings,
+                        state,
+                        send,
+                        strokes =
+                            (annotateStrokes ?: padStrokes().also { annotateStrokes = it }).also { pen ->
+                                // The gear edits the stored pen while the session is kept; the stored values win.
+                                pen.selectRgb(settings.penRgb)
+                                pen.selectWidth(settings.penWidth)
+                                pen.selectOpacity(settings.penOpacity)
+                            },
+                        onSettings = { openFrom(Screen.ANNOTATE, Screen.CAPTURE_SETTINGS) },
+                    ) { navigateBack() }
                         .also { annotate = it }
                         .view
                 }
@@ -1616,7 +1715,7 @@ class MainActivity :
                 }
 
                 Screen.KEYBOARD_SETTINGS -> {
-                    KeyboardSettingsScreen.build(ui, settings) { navigateBack() }
+                    KeyboardSettingsScreen.build(ui, settings, settingsRoute()) { navigateBack() }
                 }
 
                 Screen.GAMEPAD -> {
@@ -1643,13 +1742,9 @@ class MainActivity :
                 Screen.GAMEPAD_SETTINGS -> {
                     GamepadSettingsScreen.build(
                         ui,
-                        gamepads.all.map { it.name },
                         gamepads.current.name,
-                        onPick = { name ->
-                            gamepads.choose(name)
-                            goTo(Screen.GAMEPAD_SETTINGS)
-                        },
                         onEdit = { goTo(Screen.GAMEPAD_LAYOUT) },
+                        system = settingsRoute(),
                     ) { navigateBack() }
                 }
 
@@ -1671,7 +1766,7 @@ class MainActivity :
                 }
 
                 Screen.CONTROLS_SETTINGS -> {
-                    ControlsSettingsScreen.build(ui, settings) { navigateBack() }
+                    ControlsSettingsScreen.build(ui, settings, settingsRoute()) { navigateBack() }
                 }
 
                 Screen.ACCESSIBILITY -> {
@@ -1687,15 +1782,18 @@ class MainActivity :
                             CaptureInbox.install(contentResolver, target)
                             if (connected) manager.send(target.frame())
                         },
+                        backLabel =
+                            if (childFrom == Screen.ANNOTATE) R.string.controls_annotate else R.string.controls_capture,
+                        system = settingsRoute(),
                     ) { navigateBack() }
                 }
 
                 Screen.PRESENTER_SETTINGS -> {
-                    PresenterSettingsScreen.build(ui, settings) { navigateBack() }
+                    PresenterSettingsScreen.build(ui, settings, settingsRoute()) { navigateBack() }
                 }
 
                 Screen.MACRO_SETTINGS -> {
-                    MacroSettingsScreen.build(ui, settings, onAddFromLaptop = addFromLaptop()) { navigateBack() }
+                    MacroSettingsScreen.build(ui, settings, addFromLaptop(), settingsRoute()) { navigateBack() }
                 }
 
                 Screen.APPS -> {
@@ -1831,6 +1929,7 @@ class MainActivity :
                         surface = it
                         handler.postDelayed({ showWhatsNew() }, WHATS_NEW_DELAY_MS)
                         if (dialsHidden) it.setDialsHidden(true)
+                        it.onDialsRestored = { dialsHidden = false }
                         if (mediaHidden) it.setMediaHidden(true)
                     }
                 }
@@ -1899,7 +1998,7 @@ class MainActivity :
      * link survives it.
      */
     private fun applyOrientation() {
-        val sideways = screen in alwaysSideways || (screen == Screen.SETTINGS && settingsReturn in alwaysSideways)
+        val sideways = screen in alwaysSideways || (screen in settingsHub && settingsReturn in alwaysSideways)
         requestedOrientation =
             when {
                 sideways || (settings.landscape && screen !in followsPhone) -> {
@@ -1970,16 +2069,29 @@ class MainActivity :
                 goTo(settingsBack())
             }
 
+            // The pages under Settings go back to it.
+            Screen.SETTINGS_CONNECTION, Screen.SETTINGS_SCREENS, Screen.SETTINGS_APPEARANCE, Screen.SETTINGS_HELP,
+            Screen.SETTINGS_ADVANCED, Screen.SETTINGS_ABOUT,
+            -> {
+                goTo(Screen.SETTINGS)
+            }
+
             Screen.RECONNECTING -> {
                 stopRetrying()
                 goTo(Screen.PAIRING)
             }
 
             // The surface's own pages go back to the surface's settings, which they are reached from.
-            Screen.CORNERS, Screen.GESTURES, Screen.DIAL_FEEL, Screen.APPEARANCE, Screen.MEDIA_LAYOUT,
-            Screen.SHAPES, Screen.PROFILES, Screen.WIDGETS,
-            -> {
+            Screen.GESTURES, Screen.SHAPES, Screen.SURFACE_DIALS, Screen.SURFACE_DISPLAY -> {
                 goTo(Screen.SURFACE_SETTINGS)
+            }
+
+            Screen.CORNERS, Screen.DIAL_FEEL, Screen.PROFILES -> {
+                goTo(Screen.SURFACE_DIALS)
+            }
+
+            Screen.APPEARANCE, Screen.MEDIA_LAYOUT, Screen.WIDGETS -> {
+                goTo(Screen.SURFACE_DISPLAY)
             }
 
             Screen.WIDGET_LAYOUT -> {
@@ -1987,12 +2099,12 @@ class MainActivity :
             }
 
             Screen.GUIDE -> {
-                goTo(Screen.SETTINGS)
+                goTo(childFrom ?: Screen.SETTINGS)
             }
 
             // Reached from the first run's guide, or from Settings once that is over.
             Screen.USES -> {
-                goTo(if (settings.onboarded) Screen.SETTINGS else Screen.ONBOARDING)
+                goTo(if (settings.onboarded) childFrom ?: Screen.SETTINGS else Screen.ONBOARDING)
             }
 
             Screen.SHAPE_DRAW -> {
@@ -2016,7 +2128,7 @@ class MainActivity :
             }
 
             Screen.PRESENTER_SETTINGS -> {
-                goTo(Screen.PRESENTER)
+                goTo(childFrom ?: Screen.PRESENTER)
             }
 
             // Accessibility opens from Settings, Capture's settings from the Capture screen's gear.
@@ -2167,7 +2279,11 @@ class MainActivity :
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
         // A cancelled picker is the user changing their mind, and needs no answer.
-        if (resultCode != RESULT_OK) return
+        if (resultCode != RESULT_OK) {
+            // Back from the file picker returns to the Controls popup it was opened from, as Capture and Keyboard do.
+            if (requestCode == REQUEST_FILE && screen == Screen.SURFACE) handler.post { openControls() }
+            return
+        }
         if (requestCode == REQUEST_FILE) {
             pickedFiles(data)?.let(::sendPicked)
             return
@@ -2228,6 +2344,10 @@ class MainActivity :
             } catch (e: SecurityException) {
                 // The provider took back its grant between the pick and the copy.
                 Log.w("Edgepad", "Could not read the picked image", e)
+                R.string.image_unreadable
+            } catch (e: RuntimeException) {
+                // A provider may throw anything mid-copy; on this worker thread an escape would end the process.
+                Log.w("Edgepad", "The image provider failed", e)
                 R.string.image_unreadable
             }
         if (refusal == 0) {
@@ -2403,6 +2523,12 @@ class MainActivity :
         whatsNewSheet = WhatsNewSheet(ui, WhatsNewSheet.CURRENT).also { it.show(owner) }
     }
 
+    /** What's new, opened again from About: the same sheet the update shows, over the row that was tapped. */
+    private fun showWhatsNewFrom(owner: View) {
+        whatsNewSheet?.dismiss()
+        whatsNewSheet = WhatsNewSheet(ui, WhatsNewSheet.CURRENT).also { it.show(owner) }
+    }
+
     private fun openBatteries() {
         val owner = surface ?: return
         batterySheet?.dismiss()
@@ -2424,15 +2550,25 @@ class MainActivity :
     private fun versionLine(): String =
         getString(R.string.settings_version, getString(R.string.app_version), ProtocolConstants.VERSION)
 
-    /** The Laptops row's summary: the one laptop that is connected, by name, how many when more, or that none is. */
-    private fun laptopsSummary(): String {
-        val up = manager.laptops.filter { it.connected }
-        return when (up.size) {
-            0 -> getString(R.string.settings_laptops_none)
-            1 -> up[0].name
-            else -> resources.getQuantityString(R.plurals.settings_laptops_summary, up.size, up.size)
-        }
-    }
+    /** What the surface's settings pages share: where their rows lead, and the two switches the surface keeps. */
+    private fun surfaceRoutes() =
+        SurfaceSettingsScreen.Routes(
+            rows = surfaceRows(),
+            system = settingsRoute(),
+            back = { navigateBack() },
+            dialsHidden = dialsHidden,
+            onHideDials = { on ->
+                dialsHidden = on
+                surface?.setDialsHidden(on)
+            },
+            mediaHidden = mediaHidden,
+            onHideMedia = { on ->
+                mediaHidden = on
+                surface?.setMediaHidden(on)
+            },
+            laptopConnected = { connected },
+            onFloatingChanged = ::syncFloating,
+        )
 
     /** The surface's pages: back from any of them returns to the surface's settings, which they are opened from. */
     private fun surfaceRows() =
@@ -2445,6 +2581,8 @@ class MainActivity :
             appearance = { goTo(Screen.APPEARANCE) },
             profiles = { goTo(Screen.PROFILES) },
             widgets = { goTo(Screen.WIDGETS) },
+            dials = { goTo(Screen.SURFACE_DIALS) },
+            display = { goTo(Screen.SURFACE_DISPLAY) },
         )
 
     private fun openFrom(
@@ -2454,6 +2592,45 @@ class MainActivity :
         childFrom = from
         goTo(page)
     }
+
+    /** The Screens page of Settings: each screen's own settings, which go back to it when opened from it. */
+    private fun settingsScreens() =
+        listOf(
+            SettingsPages.ScreenRow(R.string.gestures_title, Tiles.TRACKPAD, false) {
+                openFrom(Screen.SETTINGS_SCREENS, Screen.SURFACE_SETTINGS)
+            },
+            SettingsPages.ScreenRow(R.string.controls_title, Tiles.CONTROLS, true) {
+                openFrom(Screen.SETTINGS_SCREENS, Screen.CONTROLS_SETTINGS)
+            },
+            SettingsPages.ScreenRow(R.string.keyboard_title, Tiles.KEYBOARD, true) {
+                openFrom(Screen.SETTINGS_SCREENS, Screen.KEYBOARD_SETTINGS)
+            },
+            SettingsPages.ScreenRow(R.string.controls_gamepad, Tiles.GAMEPAD, true) {
+                openFrom(Screen.SETTINGS_SCREENS, Screen.GAMEPAD_SETTINGS)
+            },
+            SettingsPages.ScreenRow(R.string.macros_title, Tiles.MACROS, true) {
+                openFrom(Screen.SETTINGS_SCREENS, Screen.MACRO_SETTINGS)
+            },
+            SettingsPages.ScreenRow(R.string.controls_capture, Tiles.CAPTURE, true) {
+                openFrom(Screen.SETTINGS_SCREENS, Screen.CAPTURE_SETTINGS)
+            },
+            SettingsPages.ScreenRow(R.string.presenter_title, Tiles.PRESENTER, true) {
+                openFrom(Screen.SETTINGS_SCREENS, Screen.PRESENTER_SETTINGS)
+            },
+        )
+
+    /** The name of a page of Settings, for the back link of the page opened from it; null for any other screen. */
+    private fun hubName(page: Screen?): Int? =
+        when (page) {
+            Screen.SETTINGS -> R.string.settings_system
+            Screen.SETTINGS_SCREENS -> R.string.settings_screens
+            Screen.SETTINGS_HELP -> R.string.settings_guide_help
+            Screen.SETTINGS_ABOUT -> R.string.settings_about
+            else -> null
+        }
+
+    /** The per-screen settings pages' way on to Settings, which is not offered on a page opened from Settings. */
+    private fun settingsRoute(): (() -> Unit)? = if (hubName(childFrom) != null) null else ::openSettings
 
     private fun openSettings() {
         if (screen != Screen.SETTINGS) settingsReturn = screen
@@ -2515,7 +2692,7 @@ class MainActivity :
         checkForUpdateIfDue()
     }
 
-    /** The app is a different version from the one last noted; cleared on leaving Settings, see [goTo]. */
+    /** The app is a different version from the one last noted; cleared on leaving About, see [goTo]. */
     private fun justUpdated(): Boolean = settings.seenVersion != getString(R.string.app_version)
 
     /** What the Updates row says. Empty until GitHub has answered once, because nothing is known before that. */
@@ -2750,8 +2927,9 @@ class MainActivity :
 
             PickerHint.NOTHING_FOUND -> {
                 if (paired.isEmpty()) {
-                    picker.setMessage(getString(R.string.no_paired), getString(R.string.open_bluetooth_settings)) {
-                        openBluetoothSettings()
+                    // The short answer, and the way to the long one: the Guide's Connect step.
+                    picker.setMessage(getString(R.string.no_paired), getString(R.string.how_to_connect)) {
+                        openFrom(Screen.PAIRING, Screen.GUIDE)
                     }
                 } else {
                     // Paired devices, none of them claiming to be a computer: the list's own button shows them all.
@@ -2810,7 +2988,7 @@ class MainActivity :
         askedPermission = true
         permissionPending = true
         // The reason stays on the list behind the system's question, and goes when the answer refreshes it.
-        permissionReason = R.string.permission_reason
+        permissionReason = R.string.permission_needed
         picker.setMessage(getString(permissionReason))
         requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQUEST_BLUETOOTH)
     }
@@ -3166,6 +3344,9 @@ class MainActivity :
     /** Devices follows every laptop's state, the selected one's or not. */
     private fun refreshDevices() {
         if (screen == Screen.PAIRING) refreshPicker()
+        // Settings opens with the connected laptops: drawn again only when they change, so reading it does not jump to
+        // the top on every input-state frame.
+        if (screen == Screen.SETTINGS && settingsKey() != settingsDrawn) goTo(Screen.SETTINGS)
     }
 
     /**
@@ -3223,6 +3404,11 @@ class MainActivity :
                 refreshDevices()
             }
 
+            // What is connected, and which pages are dimmed, changed under the page.
+            Screen.SETTINGS_SCREENS, Screen.SETTINGS_ADVANCED -> {
+                goTo(screen)
+            }
+
             else -> {}
         }
     }
@@ -3274,6 +3460,7 @@ class MainActivity :
         ms: Double,
     ) {
         if (laptop === selected) picker.setRtt(laptop.rtt.median())
+        settingsRtt[laptop.id]?.text = SettingsScreen.detail(ui, laptop.kind, laptop.rtt.median())
     }
 
     override fun onFrame(
@@ -3409,10 +3596,8 @@ class MainActivity :
         if (screen == Screen.PIN || screen == Screen.PAIR_CODE) goTo(Screen.PAIRING)
         when {
             closure.cause == LaptopLink.Cause.ENDED -> {
-                if (screen == Screen.SURFACE || screen == Screen.RECONNECTING || screen == Screen.SHARING ||
-                    screen == Screen.CAPTURE || screen == Screen.ANNOTATE || screen == Screen.KEYBOARD ||
-                    screen == Screen.GAMEPAD || screen == Screen.MACROS || screen == Screen.APPS ||
-                    screen == Screen.PRESENTER || screen in settingsOfControls
+                if (screen in laptopScreens || screen == Screen.RECONNECTING || screen == Screen.SHARING ||
+                    screen == Screen.APPS || screen in settingsOfControls || annotateTrip()
                 ) {
                     goTo(Screen.PAIRING)
                 }
@@ -3422,6 +3607,7 @@ class MainActivity :
                     }
                     goTo(Screen.SETTINGS)
                 }
+                if (screen == Screen.SETTINGS_SCREENS || screen == Screen.SETTINGS_ADVANCED) goTo(screen)
                 refreshPicker()
                 // Cancelled by the user; the row is the way back in, and the screen they left says so.
                 when (answering) {
@@ -3502,7 +3688,7 @@ class MainActivity :
         laptop?.let { saved = promoted(saved, setOf(it.id)) }
         val needsLink = screen in laptopScreens || screen in settingsOfControls || screen == Screen.RECONNECTING
         when {
-            screen == Screen.PIN || screen == Screen.PAIR_CODE || (needsLink && !connected) -> {
+            screen == Screen.PIN || screen == Screen.PAIR_CODE || (needsLink && !connected) || annotateTrip() -> {
                 goTo(Screen.PAIRING)
             }
 
@@ -3675,11 +3861,35 @@ class MainActivity :
                 Screen.PAIR_CODE,
             )
 
+        /** Settings and the pages under it. */
+        val settingsHub =
+            setOf(
+                Screen.SETTINGS,
+                Screen.SETTINGS_CONNECTION,
+                Screen.SETTINGS_SCREENS,
+                Screen.SETTINGS_APPEARANCE,
+                Screen.SETTINGS_HELP,
+                Screen.SETTINGS_ADVANCED,
+                Screen.SETTINGS_ABOUT,
+            )
+
         /** The pages that need the link: with it gone they go back to Devices, as the screens they belong to do. */
         val settingsOfControls = setOf(Screen.KEYBOARD_SETTINGS, Screen.GAMEPAD_SETTINGS, Screen.MACRO_SETTINGS)
 
         /** The pages a row of Settings opens; the pages they open in turn are not here. */
-        val settingsPages = setOf(Screen.ACCESSIBILITY)
+        val settingsPages =
+            setOf(
+                Screen.ACCESSIBILITY,
+                Screen.GUIDE,
+                Screen.USES,
+                Screen.SURFACE_SETTINGS,
+                Screen.KEYBOARD_SETTINGS,
+                Screen.GAMEPAD_SETTINGS,
+                Screen.MACRO_SETTINGS,
+                Screen.CAPTURE_SETTINGS,
+                Screen.PRESENTER_SETTINGS,
+                Screen.CONTROLS_SETTINGS,
+            )
 
         /**
          * Where a trip out of Settings ends: arriving at any of these forgets which page it began from. The surface's
@@ -3689,6 +3899,12 @@ class MainActivity :
         val tripStarts =
             setOf(
                 Screen.SETTINGS,
+                Screen.SETTINGS_CONNECTION,
+                Screen.SETTINGS_SCREENS,
+                Screen.SETTINGS_APPEARANCE,
+                Screen.SETTINGS_HELP,
+                Screen.SETTINGS_ADVANCED,
+                Screen.SETTINGS_ABOUT,
                 Screen.SURFACE,
                 Screen.KEYBOARD,
                 Screen.GAMEPAD,
@@ -3697,7 +3913,16 @@ class MainActivity :
             )
 
         /** The control screens a dropped link returns to; Annotate is not here because the laptop ends that session. */
-        val RESUMABLE = setOf(Screen.KEYBOARD, Screen.GAMEPAD, Screen.MACROS, Screen.CAPTURE)
+        val RESUMABLE =
+            setOf(
+                Screen.KEYBOARD,
+                Screen.GAMEPAD,
+                Screen.MACROS,
+                Screen.CAPTURE,
+                Screen.SYSTEM,
+                Screen.DEVELOPER,
+                Screen.POWER,
+            )
 
         /** The screens built on one laptop's state and sending to it: a change of selection rebuilds them. */
         val laptopScreens =
@@ -3730,10 +3955,10 @@ class MainActivity :
         const val SCAN_EVERY_MS = 10_000L
 
         /**
-         * The screens that show the round trip: Devices, beside the connected laptop, live. Everywhere else a ping
-         * only has to prove the link is still there.
+         * The screens that show the round trip live: Devices, beside the connected laptop, and Settings, in its
+         * status card. Everywhere else a ping only has to prove the link is still there.
          */
-        val showsRtt = setOf(Screen.PAIRING)
+        val showsRtt = setOf(Screen.PAIRING, Screen.SETTINGS)
 
         /** How long a link outlives the app leaving the screen: a trip to the picker, a glance at the lock screen. */
         const val LINGER_MS = 30_000L

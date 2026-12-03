@@ -39,10 +39,11 @@ object DialFeelScreen {
     fun build(
         ui: Ui,
         settings: Settings,
+        volume: Int? = null,
         onBack: () -> Unit,
     ): View {
         val placed = placedDials(settings)
-        val preview = DialPreview(ui.context, settings)
+        val preview = DialPreview(ui.context, settings, volume?.toFloat() ?: 50f)
         // The preview sits on a card of its own, clipped to the card's corners like every other surface here.
         val frame =
             FrameLayout(ui.context).apply {
@@ -50,9 +51,8 @@ object DialFeelScreen {
                 clipToOutline = true
                 addView(preview)
             }
-        return ui.page(
-            ui.bar(ui.string(R.string.dial_feel_title), onBack, backLabel = ui.string(R.string.settings_surface_title)),
-        ) {
+        return ui.page(ui.bar("", onBack, backLabel = ui.string(R.string.settings_dials))) {
+            largeTitle(ui.string(R.string.dial_feel_title))
             columns(
                 {
                     card(Space.L) {
@@ -71,7 +71,7 @@ object DialFeelScreen {
                                 lengthRange.steps,
                                 lengthRange.stepOf(settings.dialLength),
                                 { step ->
-                                    ui.string(R.string.dial_length_value, lengthRange.valueAt(step).roundToInt())
+                                    ui.string(R.string.percent_value, lengthPercent(lengthRange.valueAt(step)))
                                 },
                             ) { step ->
                                 settings.dialLength = lengthRange.valueAt(step)
@@ -91,10 +91,10 @@ object DialFeelScreen {
                             },
                         )
                         hairline()
-                        add(ui.toggle(ui.string(R.string.snap_round), settings.snap) { settings.snap = it })
+                        add(ui.toggle(ui.string(R.string.snap_round), settings.snap, Tiles.SNAP) { settings.snap = it })
                         hairline()
                         add(
-                            ui.toggle(ui.string(R.string.dial_simple), settings.simpleDials) {
+                            ui.toggle(ui.string(R.string.dial_simple), settings.simpleDials, Tiles.SIMPLE_DIALS) {
                                 settings.simpleDials = it
                             },
                         )
@@ -104,6 +104,7 @@ object DialFeelScreen {
                                 ui.toggle(
                                     ui.string(R.string.dial_reverse, ui.string(kind.nameRes)),
                                     settings.reversedDial(kind),
+                                    Tiles.DIAL_FEEL,
                                 ) { settings.setReversedDial(kind, it) },
                             )
                         }
@@ -126,7 +127,11 @@ object DialFeelScreen {
                         }
                         card(Space.L) {
                             add(
-                                ui.toggle(ui.string(R.string.dial_feel_each), settings.eachDialSpeed) { on ->
+                                ui.toggle(
+                                    ui.string(R.string.dial_feel_each),
+                                    settings.eachDialSpeed,
+                                    Tiles.DIAL_FEEL,
+                                ) { on ->
                                     settings.eachDialSpeed = on
                                     each.visibility = if (on) View.VISIBLE else View.GONE
                                 },
@@ -152,7 +157,7 @@ object DialFeelScreen {
     ): View {
         lateinit var box: Switch
         box =
-            ui.toggle(ui.string(R.string.controls_floating), settings.floatingDials) { on ->
+            ui.toggle(ui.string(R.string.controls_floating), settings.floatingDials, Tiles.FLOATING) { on ->
                 val refusal =
                     when {
                         !on -> null
@@ -193,6 +198,9 @@ object DialFeelScreen {
                 .toSet()
         return DialKind.entries.filter { it in here }
     }
+
+    /** The length as a percent of the length a new install starts at, so the slider says more or less and not dp. */
+    private fun lengthPercent(length: Float): Int = (length / Settings.DEFAULT_DIAL_LENGTH * 100f).roundToInt()
 
     /** One dial kind's own sensitivity, with Shared as the step below the range's bottom. */
     private fun perDial(

@@ -338,7 +338,7 @@
     <value>WLAN-Kopplungen konnten nicht vergessen werden</value>
   </data>
   <data name="Alert_PairingsFailedBody" xml:space="preserve">
-    <value>Die zugehörige Datei konnte nicht entfernt oder geleert werden. Solange Edgepad läuft, können gekoppelte Handys sich nicht per WLAN neu verbinden, beim nächsten Start aber wieder. Wähle erneut „Alle vertrauten Handys vergessen“ oder lösche paired-links.txt selbst aus:
+    <value>Die zugehörige Datei konnte nicht entfernt oder geleert werden. Solange Edgepad läuft, können gekoppelte Handys sich nicht per WLAN neu verbinden, beim nächsten Start aber wieder. Wähle erneut „Alle vertrauten Handys vergessen“ oder lösche paired-links.txt und pairings.txt selbst aus:
 
 {0}</value>
   </data>
@@ -763,5 +763,20 @@
   </data>
   <data name="Xfer_Stop" xml:space="preserve">
     <value>Stopp</value>
+  </data>
+  <data name="Power_RestartTitle" xml:space="preserve">
+    <value>Dieser Mac startet in {0} s neu.</value>
+  </data>
+  <data name="Power_RestartBody" xml:space="preserve">
+    <value>Du hast dein Handy gebeten, diesen Mac neu zu starten. Drücke Abbrechen, um das zu stoppen.</value>
+  </data>
+  <data name="Power_ShutDownTitle" xml:space="preserve">
+    <value>Dieser Mac fährt in {0} s herunter.</value>
+  </data>
+  <data name="Power_ShutDownBody" xml:space="preserve">
+    <value>Du hast dein Handy gebeten, diesen Mac auszuschalten. Drücke Abbrechen, um das zu stoppen.</value>
+  </data>
+  <data name="Note_PairAgain" xml:space="preserve">
+    <value>{0} muss neu gekoppelt werden. Starte die Kopplung auf dem Telefon.</value>
   </data>
 </root>

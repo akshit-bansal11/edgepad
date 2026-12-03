@@ -129,7 +129,13 @@ final class SessionHost {
 
     /// The integrations (stats, Claude Code, Codex, Gemini CLI, OpenCode); each live phone gets its own side of them. Nil
     /// leaves sessions exactly as they were before the dashboard.
-    var dashboard: MacDashboard?
+    var dashboard: MacDashboard? {
+        didSet {
+            // A refused Automation prompt is told to the phone through the same TEXT 24 the integrations use.
+            dashboard?.extraUnavailable = { [macPower] in macPower.unavailable }
+            macPower.onDenied = { [weak self] in self?.dashboardChanged() }
+        }
+    }
 
     /// An Integrations switch moved: the phone in use is told what it can show now.
     func dashboardChanged() {
@@ -170,6 +176,13 @@ final class SessionHost {
     /// What the owner reads for `address`: a network phone's name and the way it came, a Bluetooth address as it is.
     func shown(_ address: String) -> String {
         names[address] ?? address
+    }
+
+    /// The addresses, lowercased, of the phone in use and of any still being asked about, for the 30-day sweep.
+    func connectedAddresses() -> Set<String> {
+        var addresses = Set(candidates.filter { !$0.session.isEnded }.map { $0.session.address.lowercased() })
+        if let current, !current.isEnded { addresses.insert(current.address.lowercased()) }
+        return addresses
     }
 
     /// True, and logged, when a new connection from `address` is to be turned away before its handshake: a hold or a
@@ -216,6 +229,7 @@ final class SessionHost {
         // On the same sender, so a list and a clipboard copy queue behind one another: the phone holds one transfer.
         dispatcher.apps = AppPicker(catalog: appCatalog, store: macros, sender: sender)
         dispatcher.media = MacMediaSource(hub: nowPlaying)
+        dispatcher.navKeys = true
         dispatcher.mediaBlobs = sender
         // Per connection too: files come in and go out on whichever socket the phone has open.
         let fileReceiver = TransferReceiver(

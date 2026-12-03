@@ -4,6 +4,52 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [5.3.0] - 2026-12-03
+
+No wire-protocol change: the protocol stays at version 6, so a 5.3.0 half still connects to a 5.2.x half. The new features below need both halves on 5.3.0.
+
+### Added
+
+- **Back and Forward from the phone.** A gesture can now run Back and Forward on the laptop, where they work as the mouse's side buttons. Windows, Mac and Linux laptops on 5.3.0 support it. The protocol ids are ACTION 12 and 13 (NAV_BACK, NAV_FORWARD) with the feature token `navkeys`.
+- **Skip by seconds.** The skip back and skip forward buttons on the home screen can jump by seconds in what the laptop is playing (Windows, Linux, and Music or Spotify on a Mac). It is off until you switch it on in Media layout, where it is 10 and 30 seconds by default and 5 to 120 when you change it. The protocol id is TEXT 42 (MEDIA_SEEK) with the feature token `seek`.
+- **Phone: Settings is a hierarchy, and every row has its own coloured icon.** It opens on what is connected, how (Wi-Fi, USB or Bluetooth) and the round trip the app itself measured, then groups the rest as Devices and Connection; Screens, Appearance and Feedback & input; and Guide & help (with a Discord row), Advanced and About. Updates, What's new, Data uses, Licences and a Source code row are under About. Screens lists Trackpad, Controls, Keyboard, Gamepad, Macros, Capture and Presenter, each page named as its row, and the Trackpad page puts the dials and the display on pages of their own. No setting was removed.
+- **Phone: a Reduce motion switch** under Feedback & input. With it on, every page change is a short fade.
+- **Phone: tap the hidden pill to bring the dials back.** The Presenter volume keys can be turned off.
+- **Phone: Settings › Trackpad › One-finger hold** chooses what a one-finger hold does, Drag or Draw a shape. A one-finger hold still drags by default.
+
+### Changed
+
+- **Phone: tap, then press and hold always drags,** whether or not a plain hold draws shapes.
+- **Mac: the phone's Notifications control opens Notification Center** (fn+N). It did nothing before.
+- **Phone: Devices is clearer.** A failed laptop says why, Connect is the main button, and the empty list tells you what to do.
+- **Phone: every settings page has the same large title and spacing,** the Guide's page changes are calmer, and the hub, Controls popup, keyboard, macro, gamepad, Presenter, Annotate, Clipboard and Stats screens are tidier: clearer labels, bigger page dots, a Done button in editors, and a confirm before Restart, Shut down and deleting a layout.
+- **Phone: one wording per idea, in all 14 languages** (Portrait and Landscape, Try again, Reconnect automatically, plain apostrophes), and clearer names: "Default" background, "Pointer speed", "Black out after 10 seconds idle".
+- **Phone: the colour picker shows each colour once and no longer cuts off its last swatch,** and the layout editors no longer sit under their header.
+- **Phone: the AI page, widget names, token counts and duplicate session names are clearer,** and the Air mouse switch has a one-line hint.
+- **Windows: the tray menu is tidier.** Restart as administrator appears only after input was refused, every row has its own icon and access key, and the header says the state once.
+- **Windows: the Security window fits small screens** and scrolls the phone list; Bluetooth phones no longer show as an address.
+- **Mac: Restart and Shut down ask for the Automation permission** the first time the phone uses them, and the countdown message is translated. If Automation is refused, the phone says Restart and Shut down need permission.
+- **Mac and Linux accept phones from local networks only,** as Windows already did, and one busy device on the network can no longer keep your phone from connecting. A VPN or tunnel adapter that is up counts as a local network, and on Windows and Linux so does all of Tailscale, so phones can still connect through it. A Mac cannot tell Tailscale's adapter from a carrier's, so there only the adapter's own range counts. An adapter that is switched off no longer counts, and a laptop that cannot read its network adapters refuses Wi-Fi and USB connections until it can.
+- **Laptop: pairing keys are encrypted, except on Linux with no keyring or a locked one.** On Windows they are sealed for your account, on a Mac they are in the Keychain, and on Linux they are encrypted with a key kept in the desktop's keyring (GNOME Keyring or KWallet); with no keyring, or while it is locked, they are stored unencrypted, in a file only your account can open, and sealed once the keyring works. A phone that is reinstalled or paired again replaces its old pairing, and a pairing made by an older phone app is removed after 30 days unused. While a Linux keyring is locked, its phones are asked to try again later, not to pair again. The Mac may ask for the login password once after an update. Going back to 5.2.9 forgets the Wi-Fi and USB pairings: the phones pair again.
+- **Laptop: when it cannot open a phone's stored pairing key, it says so once:** "<phone> has to pair again. Pair it from the phone."
+- **Phone: each laptop gets a different device id,** so one laptop cannot track the phone at another or use the id there. The protocol id is TEXT 43 (DEVICE_ID).
+- **Mac and Linux: the now-playing card follows the Windows rule.** Whatever is playing wins; a lone open player stays on the card, even paused and even on Wayland, where no window is known to be in front; with several open and none playing, the one in front shows, otherwise nothing.
+
+### Fixed
+
+- **Linux: forgetting a Wi-Fi or USB phone now really forgets it,** and each phone is listed once.
+- **Linux: a long phone name with an emoji no longer breaks the tray tooltip.**
+- **Windows: Edgepad logs startup facts** and, if it cannot start, shows one message with the log path.
+- **Windows: Clipboard history and the Wi-Fi rows update as soon as their switch flips.**
+- **Windows: Edgepad looks for VLC every 5 seconds, not every second, while VLC is closed,** and looks at the front window only while a media player is open.
+- **Mac: Sleep no longer reports success when it could not start.**
+- **Mac: a phone connecting over Wi-Fi or USB is no longer turned away after pairing.** The Mac lost the phone's first message when it came a moment after the pairing finished, and closed the link 10 seconds later.
+- **Mac: on first start, Wi-Fi and USB phones can connect before the Bluetooth question is answered.** The Mac used to wait for that answer before it listened for them.
+
+### Security
+
+- **Mac and Linux accept local networks only, and pairing keys are encrypted** on Windows and in the Keychain on a Mac (both described under Changed). The website deploy workflow keeps its secrets to the one step that uses them.
+
 ## [5.2.9] - 2026-12-02
 
 ### Changed

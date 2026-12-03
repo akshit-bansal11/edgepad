@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="annotate_pen_settings">Kalem varsayılanları</string>
+  <string name="clip_tap_hint">Bir kopyayı yeniden göndermek için dokunun.</string>
+  <string name="controls_edit_hint">Sıralamak için sürükleyin. Gizlemek veya göstermek için göze dokunun.</string>
+  <string name="corner_kind_name">%1$s · %2$s</string>
+  <string name="keyboard_key_unavailable">Bu tuş Fn katmanını gerektirir.</string>
+  <string name="keyboard_layout_choice">%1$d%%</string>
+  <string name="power_confirm">Bu, %1$s cihazını etkiler. Devam edilsin mi?</string>
+  <string name="presenter_volume_keys">Ses tuşları slaytları değiştirir</string>
+  <string name="stats_unavailable">Bu dizüstünde kullanılamıyor</string>
+  <string name="action_nav_back">Geri</string>
+  <string name="action_nav_forward">İleri</string>
+  <string name="media_seek_back">Geri atla</string>
+  <string name="media_seek_forward">İleri atla</string>
+  <string name="seconds_value">%1$d sn</string>
+  <string name="media_seek_by_seconds">Atlama düğmeleri saniye kadar atlasın</string>
+  <plurals name="surface_seek_back">
+    <item quantity="one">%1$d saniye geri</item>
+    <item quantity="other">%1$d saniye geri</item>
+  </plurals>
+  <plurals name="surface_seek_forward">
+    <item quantity="one">%1$d saniye ileri</item>
+    <item quantity="other">%1$d saniye ileri</item>
+  </plurals>
+  <string name="air_mouse_hint">İşaretçiyi hareket ettirmek için telefonu eğin. Duraklatmak için pede bir parmak koyun.</string>
+  <string name="hold_title">Tek parmakla basılı tutma</string>
+  <string name="hold_drag">Sürükle</string>
+  <string name="hold_shape">Şekil çiz</string>
+</resources>

@@ -21,6 +21,7 @@ internal sealed partial class WindowsMacroWindows : IMacroWindows
     private const int Minimized = 6; // SW_MINIMIZE
     private const int Restored = 9; // SW_RESTORE
     private const uint CloseMessage = 0x0010; // WM_CLOSE
+    private const uint NearestMonitor = 2; // MONITOR_DEFAULTTONEAREST
 
     [ThreadStatic]
     private static List<AppWindow>? found;
@@ -115,6 +116,27 @@ internal sealed partial class WindowsMacroWindows : IMacroWindows
     /// <summary>The image paths of the app windows on this desktop, topmost first, each once. An elevated process, whose image cannot be read, is left out.</summary>
     internal static List<string> OpenImages() =>
         [.. AppWindows().Select(window => window.Image).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase)];
+
+    /// <summary>
+    /// The programs ("vlc", "Spotify": the image's file name without ".exe") whose window is the topmost app window on some
+    /// display, one per display. A minimized window is passed over; a display whose top window's image cannot be read (an
+    /// elevated program) names nothing. One pass over the windows, for the media card's "in front".
+    /// </summary>
+    internal static HashSet<string> FrontPrograms()
+    {
+        var fronts = new Dictionary<nint, string?>();
+        foreach (var window in AppWindows())
+        {
+            if (!IsIconic(window.Handle))
+            {
+                _ = fronts.TryAdd(MonitorFromWindow(window.Handle, NearestMonitor), window.Image);
+            }
+        }
+
+        return new HashSet<string>(
+            fronts.Values.OfType<string>().Select(image => Path.GetFileNameWithoutExtension(image)),
+            StringComparer.OrdinalIgnoreCase);
+    }
 
     /// <summary>The app windows on this desktop, topmost first. One pass, and one image read per process.</summary>
     private static unsafe List<AppWindow> AppWindows()
@@ -216,6 +238,9 @@ internal sealed partial class WindowsMacroWindows : IMacroWindows
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool PostMessageW(nint window, uint message, nint wParam, nint lParam);
+
+    [LibraryImport("user32.dll")]
+    private static partial nint MonitorFromWindow(nint window, uint flags);
 
     [LibraryImport("dwmapi.dll")]
     private static partial int DwmGetWindowAttribute(nint window, uint attribute, out int value, uint size);

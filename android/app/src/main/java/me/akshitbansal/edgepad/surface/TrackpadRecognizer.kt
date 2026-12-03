@@ -264,8 +264,8 @@ class TrackpadRecognizer(
             // Selecting presses on the first move instead: a hold gripping here and then lifting unmoved would
             // be the very click that ends a Snipping Tool selection as a few pixels.
             if (selecting || !holdGrips) return
-            if (shapeHold && onShape != null) {
-                pendingPress = false
+            // A hold that follows a tap (tap, then press and keep still) is the double-tap-and-hold drag, never a shape.
+            if (shapeHold && onShape != null && !pendingPress) {
                 shaping = true
                 return
             }

@@ -8,9 +8,9 @@
   <string name="macros_title">宏</string>
   <string name="keyboard_key_on">按下</string>
   <string name="keyboard_description">电脑用的屏幕键盘</string>
-  <string name="keyboard_size">大小</string>
+  <string name="keyboard_size">布局</string>
   <string name="keyboard_function_keys">功能键</string>
-  <string name="keyboard_with_fn">配合 Fn</string>
-  <string name="keyboard_direct">直接</string>
+  <string name="keyboard_with_fn">媒体键优先</string>
+  <string name="keyboard_direct">F 键优先</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
 </resources>

@@ -22,6 +22,9 @@ public sealed class WindowsStatsTests
     [InlineData("Tailscale", "Tailscale Tunnel", false)]
     [InlineData("OpenVPN", "TAP-Windows Adapter V9", false)]
     [InlineData("Wi-Fi", "Intel(R) Wi-Fi 6E AX211 160MHz", true)]
+    [InlineData("Wi-Fi", "Realtek RTL8852BE WiFi 6 802.11ax PCIe Adapter", true)]
+    [InlineData("Local Area Connection* 2", "Microsoft Wi-Fi Direct Virtual Adapter #2", false)]
+    [InlineData("Bluetooth Network Connection", "Bluetooth Device (Personal Area Network)", false)]
     public void VirtualAdaptersDoNotCountTwice(string name, string description, bool counts) =>
         Assert.Equal(counts, WindowsStats.Counts(OperationalStatus.Up, NetworkInterfaceType.Ethernet, name, description));
 

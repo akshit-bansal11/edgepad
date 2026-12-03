@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="annotate_pen_settings">Настройки пера</string>
+  <string name="clip_tap_hint">Коснитесь копии, чтобы отправить её снова.</string>
+  <string name="controls_edit_hint">Перетащите, чтобы изменить порядок. Коснитесь глаза, чтобы скрыть или показать.</string>
+  <string name="corner_kind_name">%1$s · %2$s</string>
+  <string name="keyboard_key_unavailable">Этой клавише нужен слой Fn.</string>
+  <string name="keyboard_layout_choice">%1$d%%</string>
+  <string name="power_confirm">Это затронет %1$s. Продолжить?</string>
+  <string name="presenter_volume_keys">Клавиши громкости листают слайды</string>
+  <string name="stats_unavailable">Недоступно на этом ноутбуке</string>
+  <string name="action_nav_back">Назад</string>
+  <string name="action_nav_forward">Вперёд</string>
+  <string name="media_seek_back">Назад</string>
+  <string name="media_seek_forward">Вперёд</string>
+  <string name="seconds_value">%1$d с</string>
+  <string name="media_seek_by_seconds">Кнопки пропуска перематывают на секунды</string>
+  <plurals name="surface_seek_back">
+    <item quantity="one">Назад на %1$d с</item>
+    <item quantity="few">Назад на %1$d с</item>
+    <item quantity="many">Назад на %1$d с</item>
+    <item quantity="other">Назад на %1$d с</item>
+  </plurals>
+  <plurals name="surface_seek_forward">
+    <item quantity="one">Вперёд на %1$d с</item>
+    <item quantity="few">Вперёд на %1$d с</item>
+    <item quantity="many">Вперёд на %1$d с</item>
+    <item quantity="other">Вперёд на %1$d с</item>
+  </plurals>
+  <string name="air_mouse_hint">Наклоняйте телефон, чтобы двигать указатель. Приложите палец к панели, чтобы приостановить.</string>
+  <string name="hold_title">Удержание одним пальцем</string>
+  <string name="hold_drag">Перетаскивать</string>
+  <string name="hold_shape">Рисовать фигуру</string>
+</resources>

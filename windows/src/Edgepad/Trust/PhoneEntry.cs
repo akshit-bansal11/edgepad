@@ -1,3 +1,4 @@
+using Edgepad.Net;
 using Edgepad.Ui;
 
 namespace Edgepad.Trust;
@@ -15,7 +16,9 @@ internal sealed record PhoneEntry(string Address, string Name, string Way, DateT
     {
         if (!address.StartsWith(LinkPrefix, StringComparison.OrdinalIgnoreCase))
         {
-            return new PhoneEntry(address, known(address), "Bluetooth");
+            // A phone no session has named is known only by its address, which is no name to show.
+            var label = known(address);
+            return new PhoneEntry(address, string.Equals(label, address, StringComparison.OrdinalIgnoreCase) ? PhoneLabel.Unnamed : label, "Bluetooth");
         }
 
         var id = address[LinkPrefix.Length..];

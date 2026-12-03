@@ -13,10 +13,11 @@ import me.akshitbansal.edgepad.protocol.PowerStateToken
 
 /**
  * What the laptop does about its power when asked from here: lock, sleep and hibernate on a tap, and restart and
- * shut down by starting the laptop's own 60 s countdown. There is no confirmation: the countdown is the undo, and
- * while one runs the page says so and offers Cancel. Each row is drawn only for what the laptop named. The seconds
- * tick on a loop this view owns, started when it is attached and stopped when it is not, so nothing runs while
- * another page is showing. A tick changes only the seconds text: rebuilding the rows would cancel a tap on Cancel
+ * shut down by starting the laptop's own 60 s countdown, after one question so a stray tap starts nothing. The
+ * countdown is the undo: while one runs the page says so and offers Cancel. Each row is drawn only for what the laptop
+ * named. The seconds tick on a loop this view owns, started when it is attached and stopped when it is not, so
+ * nothing runs while another page is showing. A tick changes only the seconds text: rebuilding the rows would cancel
+ * a tap on Cancel
  * that spans it, and move TalkBack's focus. [onRedraw] is handed the function that redraws the page, for the activity
  * to call when the laptop's state or features change, since rebuilding would throw the scroll position back to the top.
  */
@@ -96,9 +97,9 @@ object PowerScreen {
         if (restart || shutDown) {
             // A gap, so a tap that means "sleep" cannot land on a row that ends the session.
             card(Space.XL) {
-                if (restart) action(ui, R.string.power_restart) { send(ActionId.RESTART) }
+                if (restart) asked(ui, R.string.power_restart, laptopName) { send(ActionId.RESTART) }
                 if (restart && shutDown) hairline()
-                if (shutDown) action(ui, R.string.power_shut_down) { send(ActionId.SHUT_DOWN) }
+                if (shutDown) asked(ui, R.string.power_shut_down, laptopName) { send(ActionId.SHUT_DOWN) }
             }
         }
         return countdown
@@ -112,6 +113,21 @@ object PowerScreen {
         val line =
             if (power.kind == PowerStateToken.RESTART) R.string.power_restarting else R.string.power_shutting_down
         return ui.string(line, laptopName, power.secondsLeft(PowerState.now()))
+    }
+
+    /** A row that asks once, in the danger colour, before it runs [onTap]. */
+    private fun Column.asked(
+        ui: Ui,
+        label: Int,
+        laptopName: String,
+        onTap: () -> Unit,
+    ) {
+        val row = ui.row(ui.text(ui.string(label), Type.BODY, ui.palette.danger))
+        ui.tappable(row) {
+            val name = ui.string(label)
+            ui.confirm(row, name, ui.string(R.string.power_confirm, laptopName), name, onConfirm = onTap)
+        }
+        add(row)
     }
 
     private fun Column.action(

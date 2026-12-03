@@ -108,6 +108,15 @@ internal sealed class ClipboardPanel : Form
             AccessibleRole = AccessibleRole.List,
             AccessibleName = Strings.Clip_Title,
         };
+        body.HandleCreated += (_, _) =>
+        {
+            // The list scrolls natively, and its bars would otherwise be Windows' light ones on a dark card.
+            if (palette.IsDark)
+            {
+                Theme.DarkScrollbars(body.Handle);
+            }
+        };
+
         Controls.AddRange([title, clearAll, body]);
         Build();
     }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_status_none">لا يوجد جهاز كمبيوتر محمول متصل</string>
+  <string name="settings_status_connect">اتصال</string>
+  <string name="settings_guide_help">الدليل والمساعدة</string>
+  <string name="settings_about">حول Edgepad</string>
+  <string name="settings_version_label">الإصدار</string>
+  <string name="settings_source">الشيفرة المصدرية</string>
+  <plurals name="settings_laptops_count">
+    <item quantity="zero">%1$d جهاز كمبيوتر محمول</item>
+    <item quantity="one">جهاز كمبيوتر محمول واحد</item>
+    <item quantity="two">جهازا كمبيوتر محمولان</item>
+    <item quantity="few">%1$d أجهزة كمبيوتر محمولة</item>
+    <item quantity="many">%1$d جهاز كمبيوتر محمول</item>
+    <item quantity="other">%1$d جهاز كمبيوتر محمول</item>
+  </plurals>
+</resources>

@@ -10,10 +10,12 @@ import android.view.MotionEvent
 import android.view.RoundedCorner
 import android.view.View
 import android.view.accessibility.AccessibilityNodeProvider
+import android.widget.LinearLayout
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
+import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.link.blob.MediaIconStore
 import me.akshitbansal.edgepad.surface.BatteryStrip
@@ -28,6 +30,7 @@ import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.PieceGeometry
 import me.akshitbansal.edgepad.surface.RulerGeometry
 import me.akshitbansal.edgepad.surface.RulerPainter
+import me.akshitbansal.edgepad.surface.Seek
 import me.akshitbansal.edgepad.surface.SurfacePainter
 import me.akshitbansal.edgepad.surface.SurfaceWidget
 import me.akshitbansal.edgepad.surface.WidgetPainter
@@ -44,6 +47,8 @@ object MediaLayoutScreen {
     /** What the editor moves: the two media pieces, or the widgets. */
     enum class Scope { MEDIA, WIDGETS }
 
+    private const val DIM_SWITCH = 0.38f
+
     private val scaleRange = StepRange(Settings.MIN_MEDIA_SCALE, Settings.MAX_MEDIA_SCALE, 0.1f)
 
     /** [developer]: whether the AI widget is offered, as the Widgets page offers it. */
@@ -52,6 +57,8 @@ object MediaLayoutScreen {
         settings: Settings,
         scope: Scope = Scope.MEDIA,
         developer: Boolean = false,
+        /** Whether the laptop can seek, which puts the two skip buttons' seconds in the panel. */
+        seek: Boolean = false,
         onBack: () -> Unit,
     ): View {
         val canvas = Editor(ui.context, settings, scope, developer)
@@ -62,33 +69,37 @@ object MediaLayoutScreen {
                 ui.string(if (widgets) R.string.widgets_layout_title else R.string.media_layout_title),
                 canvas,
                 onBack,
-                backLabel = ui.string(if (widgets) R.string.widgets_title else R.string.settings_surface_title),
+                backLabel = ui.string(if (widgets) R.string.widgets_title else R.string.settings_display),
+                done = onBack,
             ) { close ->
-                EditorFrame.sizePanel(
-                    ui,
-                    if (widgets) null else ui.string(R.string.media_scale),
-                    if (widgets) {
-                        null
-                    } else {
-                        EditorFrame.Slider(
-                            scaleRange.steps,
-                            scaleRange.stepOf(settings.mediaScale),
-                            { step -> ui.string(R.string.multiplier_value, scaleRange.valueAt(step)) },
-                        ) { step ->
-                            settings.mediaScale = scaleRange.valueAt(step)
-                            canvas.rescale()
-                        }
-                    },
-                    {
-                        canvas.reset()
-                        if (!widgets) {
-                            settings.mediaScale = Settings.DEFAULT_MEDIA_SCALE
-                            canvas.rescale()
-                        }
-                        close()
-                    },
-                    close,
-                )
+                val panel =
+                    EditorFrame.sizePanel(
+                        ui,
+                        if (widgets) null else ui.string(R.string.media_scale),
+                        if (widgets) {
+                            null
+                        } else {
+                            EditorFrame.Slider(
+                                scaleRange.steps,
+                                scaleRange.stepOf(settings.mediaScale),
+                                { step -> ui.string(R.string.multiplier_value, scaleRange.valueAt(step)) },
+                            ) { step ->
+                                settings.mediaScale = scaleRange.valueAt(step)
+                                canvas.rescale()
+                            }
+                        },
+                        {
+                            canvas.reset()
+                            if (!widgets) {
+                                settings.mediaScale = Settings.DEFAULT_MEDIA_SCALE
+                                canvas.rescale()
+                            }
+                            close()
+                        },
+                        close,
+                    )
+                if (!widgets) (panel as? LinearLayout)?.addView(seekRows(ui, settings, seek), 1)
+                panel
             }
         TipCard.show(
             root,
@@ -99,6 +110,63 @@ object MediaLayoutScreen {
         )
         return root
     }
+
+    /**
+     * The switch that makes the skip buttons jump by seconds, and while it is on, one slider each for the seconds.
+     * A laptop that cannot seek leaves the switch dimmed, off and saying why; the stored choice is kept.
+     */
+    private fun seekRows(
+        ui: Ui,
+        settings: Settings,
+        laptopSeeks: Boolean,
+    ): View =
+        LinearLayout(ui.context).apply {
+            orientation = LinearLayout.VERTICAL
+            val sliders = seekSliders(ui, settings)
+            val on = laptopSeeks && settings.seekBySeconds
+            sliders.visibility = if (on) View.VISIBLE else View.GONE
+            val switch =
+                ui.toggle(ui.string(R.string.media_seek_by_seconds), on, Tiles.MEDIA_LAYOUT) { checked ->
+                    settings.seekBySeconds = checked
+                    sliders.visibility = if (checked) View.VISIBLE else View.GONE
+                }
+            switch.isEnabled = laptopSeeks
+            switch.alpha = if (laptopSeeks) 1f else DIM_SWITCH
+            addView(switch)
+            if (!laptopSeeks) addView(ui.text(ui.string(R.string.stats_unavailable), Type.SMALL, ui.palette.dim))
+            addView(sliders)
+        }
+
+    /** The skip buttons' seconds, one slider each. */
+    private fun seekSliders(
+        ui: Ui,
+        settings: Settings,
+    ): LinearLayout =
+        LinearLayout(ui.context).apply {
+            orientation = LinearLayout.VERTICAL
+            val rows =
+                listOf(
+                    Triple(R.string.media_seek_back, { settings.seekBack }, { v: Int -> settings.seekBack = v }),
+                    Triple(
+                        R.string.media_seek_forward,
+                        { settings.seekForward },
+                        { v: Int -> settings.seekForward = v },
+                    ),
+                )
+            for ((label, read, write) in rows) {
+                val value = ui.text(ui.string(R.string.seconds_value, read()), Type.SMALL, ui.palette.dim)
+                val head = LinearLayout(ui.context)
+                head.addView(ui.text(ui.string(label), Type.VALUE, ui.palette.ink, face = Type.bold))
+                head.addView(value, LinearLayout.LayoutParams(-2, -2).apply { marginStart = ui.dp(Space.S) })
+                addView(head)
+                addView(
+                    ui.ruler(Seek.MAX_SECONDS - Seek.MIN_SECONDS, read() - Seek.MIN_SECONDS) { step ->
+                        write(step + Seek.MIN_SECONDS)
+                        value.text = ui.string(R.string.seconds_value, step + Seek.MIN_SECONDS)
+                    },
+                )
+            }
+        }
 
     /** The surface's own proportions: a piece is dragged by its centre and stored as fractions of the size. */
     private class Editor(
@@ -438,8 +506,16 @@ object MediaLayoutScreen {
                     val (fx, fy) = at
                     val cx = fx * width
                     val cy = fy * height
+                    val fontScale = context.resources.configuration.fontScale
                     val (bw, bh) =
-                        WidgetPainter.boxSize(item.widget, width.toFloat(), height.toFloat(), density, item.scale)
+                        WidgetPainter.boxSize(
+                            item.widget,
+                            width.toFloat(),
+                            height.toFloat(),
+                            density,
+                            item.scale,
+                            fontScale,
+                        )
                     out.set(cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)
                 }
 

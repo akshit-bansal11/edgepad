@@ -45,6 +45,7 @@
     <item>開いているページ</item>
     <item>あなたの回答</item>
     <item>あなたのスイッチ</item>
+    <item>端末ID</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>タッチ、キー、入力した文字、ゲームパッドとペンのストローク、音量や明るさなどのボタン。ノートPCが接続されている間だけ。</item>
@@ -53,6 +54,7 @@
     <item>スマホが表示しているダッシュボードのページ。ページが画面にあるときだけ、ノートPCがCPUやAIのデータを読み取ります。</item>
     <item>入力したPIN、およびAIツールの許可リクエストに対する「承認」または「拒否」。</item>
     <item>通知、開発者モード、キャプチャの保存先、ペンのサイズと色、そして前面のアプリを報告するかどうか。</item>
+    <item>ノートPCごとに異なるIDです。そのため、再度ペアリングすると古いペアリングが置き換わります。</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>ノートPCの状態</item>

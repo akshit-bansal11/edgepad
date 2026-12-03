@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_status_none">No laptop connected</string>
+  <string name="settings_status_connect">Connect</string>
+  <string name="settings_status_join" translatable="false">%1$s · %2$s</string>
+  <string name="settings_guide_help">Guide &amp; help</string>
+  <string name="settings_about">About Edgepad</string>
+  <string name="settings_version_label">Version</string>
+  <string name="settings_source">Source code</string>
+  <plurals name="settings_laptops_count">
+    <item quantity="one">%1$d laptop</item>
+    <item quantity="other">%1$d laptops</item>
+  </plurals>
+</resources>

@@ -10,7 +10,7 @@
   <string name="guide_find_laptop">Найти мой ноутбук</string>
   <string name="guide_step_description">Страница %1$d из %2$d</string>
 
-  <string name="guide_features_kicker">1 · Зачем нужен Edgepad</string>
+  <string name="guide_features_kicker">2 · Зачем нужен Edgepad</string>
   <string name="guide_features_title">Ваш ноутбук — через всю комнату.</string>
   <string-array name="guide_features_keys">
     <item>В реальном времени</item>
@@ -27,7 +27,7 @@
     <item>Виброотклик на делениях, светлая и тёмная темы, портретная или альбомная ориентация (клавиатура и геймпад всегда альбомные), собственные раскладки медиа и геймпада.</item>
   </string-array>
 
-  <string name="guide_anatomy_kicker">2 · Устройство</string>
+  <string name="guide_anatomy_kicker">3 · Устройство</string>
   <string name="guide_anatomy_title">Восемь частей, один экран.</string>
   <string-array name="guide_anatomy_keys">
     <item>Тачпад</item>
@@ -50,7 +50,7 @@
     <item>Сетка кнопок, которые открывают программу, файл или веб-адрес на ноутбуке; находится в разделе «Управление». Нажмите на кнопку и удерживайте, чтобы перетащить её на нужное место или закрыть, если она открыта; если макросов больше десяти, остальные идут на следующих страницах: проведите пальцем в сторону.</item>
   </string-array>
 
-  <string name="guide_surface_kicker">3 · Пульт</string>
+  <string name="guide_surface_kicker">4 · Пульт</string>
   <string name="guide_surface_title">Говорите пальцами.</string>
   <string-array name="guide_surface_keys">
     <item>Один палец</item>
@@ -67,7 +67,7 @@
     <item>В разделе «Настройки пульта» › «Углы» выбирается шкала для каждого угла, а угол можно разделить на две шкалы, по одной на каждой стороне. «Поведение шкал» задаёт чувствительность, размер и виброотклик. «Тачпад» меняет остальные жесты.</item>
   </string-array>
 
-  <string name="guide_keyboard_kicker">4 · Клавиатура</string>
+  <string name="guide_keyboard_kicker">5 · Клавиатура</string>
   <string name="guide_keyboard_title">Печатайте с дивана.</string>
   <string-array name="guide_keyboard_keys">
     <item>Открытие</item>
@@ -82,7 +82,7 @@
     <item>Стрелка «назад» вверху или системный жест «назад».</item>
   </string-array>
 
-  <string name="guide_gamepad_kicker">5 · Геймпад</string>
+  <string name="guide_gamepad_kicker">6 · Геймпад</string>
   <string name="guide_gamepad_title">Контроллер в кармане.</string>
   <string-array name="guide_gamepad_keys">
     <item>Открытие</item>
@@ -97,7 +97,7 @@
     <item>«Настройки геймпада» › «Изменить раскладку». Перетащите элементы туда, где лежат большие пальцы; нажмите на элемент и удерживайте, чтобы изменить его размер.</item>
   </string-array>
 
-  <string name="guide_connect_kicker">6 · Подключение</string>
+  <string name="guide_connect_kicker">1 · Подключение</string>
   <string name="guide_connect_title">Подключите ноутбук.</string>
   <string-array name="guide_connect_keys">
     <item>На ноутбуке</item>

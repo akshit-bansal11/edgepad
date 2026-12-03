@@ -211,7 +211,7 @@
     <value>Esquecer os celulares confiáveis? Cada celular, inclusive este, terá que ser confiável aqui de novo antes de usar este notebook.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>Não foi possível esquecer os pareamentos por Wi-Fi e USB: o arquivo deles não pôde ser removido nem esvaziado. Celulares pareados não conseguem se reconectar por Wi-Fi ou USB enquanto o Edgepad estiver em execução, mas poderão na próxima vez que ele iniciar. Escolha «Esquecer tudo…» em «Segurança…» de novo, ou apague você mesmo o paired-links.txt em:</value>
+    <value>Não foi possível esquecer os pareamentos por Wi-Fi e USB: o arquivo deles não pôde ser removido nem esvaziado. Celulares pareados não conseguem se reconectar por Wi-Fi ou USB enquanto o Edgepad estiver em execução, mas poderão na próxima vez que ele iniciar. Escolha «Esquecer tudo…» em «Segurança…» de novo, ou apague você mesmo o paired-links.txt e o pairings.txt em:</value>
   </data>
   <data name="Error_ForgetTrust" xml:space="preserve">
     <value>Não foi possível esquecer os celulares confiáveis: o arquivo deles não pôde ser removido nem esvaziado. Nenhum celular consegue se conectar enquanto o Edgepad estiver em execução, mas esses celulares voltarão a ser confiáveis na próxima vez que o Edgepad iniciar. Feche o que está usando o arquivo e escolha «Esquecer tudo…» em «Segurança…» de novo, ou apague-o você mesmo:</value>
@@ -635,5 +635,8 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   </data>
   <data name="Uinput_BlockedDetail" xml:space="preserve">
     <value>O Edgepad não consegue abrir /dev/uinput, então o celular não pode mover o ponteiro nem digitar. Saia e entre novamente uma vez após a instalação, para que sua sessão tenha acesso. Mais: https://getedgepad.com/docs</value>
+  </data>
+  <data name="Notice_PairAgain" xml:space="preserve">
+    <value>{0} precisa parear de novo. Pareie pelo celular.</value>
   </data>
 </root>

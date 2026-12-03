@@ -45,6 +45,7 @@
     <item>打开的页面</item>
     <item>你的回答</item>
     <item>你的开关</item>
+    <item>设备 ID</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>触摸、按键、你输入的文字、游戏手柄和手写笔操作，以及音量和亮度等按钮。仅在连接了电脑时。</item>
@@ -53,6 +54,7 @@
     <item>手机正在显示哪些仪表盘页面。电脑只在某页面打开时读取 CPU 或 AI 数据。</item>
     <item>你输入的 PIN，以及对 AI 工具权限请求的“允许”或“拒绝”。</item>
     <item>通知、开发者模式、截图保存位置、画笔大小和颜色，以及是否报告前台应用。</item>
+    <item>每台笔记本电脑的 ID 都不同，因此重新配对会替换旧的配对。</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>电脑的运行状态</item>

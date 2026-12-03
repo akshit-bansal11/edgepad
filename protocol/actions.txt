@@ -90,6 +90,11 @@ ACTION 57 APPS_CANCEL
 # OPEN_APPS (open apps first, then the apps already added as macros). One ask, one answer, nothing kept running. The phone shows
 # the list only for a laptop that sent FEATURES "openapps"; a laptop too old to know the id drops and counts it.
 ACTION 63 OPEN_APPS_LIST
+# Back and forward, phone to laptop, as a mouse's side buttons (XBUTTON1/2 on Windows, BTN_SIDE/BTN_EXTRA on Linux, Cmd+[ and
+# Cmd+] on a Mac). Sent from an assignable trackpad gesture. The phone offers them only for a laptop that sent FEATURES "navkeys";
+# an older laptop drops and counts them. Added in 5.3.0, no protocol change.
+ACTION 12 NAV_BACK
+ACTION 13 NAV_FORWARD
 # The first of the 32 macro slots; slot n is MACRO_BASE + n. A laptop older than the macros feature drops an
 # unknown action id rather than erroring, which is why the block needs no new frame type and no version bump.
 ACTION 64 MACRO_BASE
@@ -278,6 +283,15 @@ TEXT 40 FOREGROUND_KIND
 # that app, the name is cleaned as TEXT 21 cleans it. Open apps with a visible window first, then the macro apps; deduplicated by
 # token, at most 40 lines; a line without a tab or with a bad token is dropped. Empty means none.
 TEXT 41 OPEN_APPS
+# Phone to laptop: move the playing media by a number of seconds, as ASCII "+10" or "-15" (sign always written, 1..600). The laptop
+# seeks the session it reports in TEXT 1/2, relative to where it is. Sent only to a laptop that sent FEATURES "seek". Added in 5.3.0.
+TEXT 42 MEDIA_SEEK
+# Phone to laptop: this phone's device id, 32 lowercase hex characters (HMAC of the phone's ANDROID_ID, or of a saved random secret when
+# there is none, over the laptop id; it outlives a reinstall).
+# Sent once over the encrypted link after the phone has proved its pairing key, never in the clear. A laptop keeps it beside that
+# pairing and, when a newer pairing arrives with the same id, removes the older ones. An older laptop drops and counts it.
+# Added in 5.3.0, no protocol change.
+TEXT 43 DEVICE_ID
 
 # The bitmask a PAD_STATE frame's "buttons" field carries. These are XInput's own wButtons values, unchanged
 # and in decimal, because the laptop copies the field straight into an XINPUT_GAMEPAD rather than remapping
@@ -344,6 +358,10 @@ FEATURE shutdown SHUT_DOWN
 FEATURE appkind APP_KIND
 # The laptop answers ACTION 63 with TEXT 41.
 FEATURE openapps OPEN_APPS
+# The laptop seeks the playing media by seconds from TEXT 42.
+FEATURE seek SEEK
+# The laptop handles ACTION 12 and 13.
+FEATURE navkeys NAV_KEYS
 
 # The whole vocabulary of TEXT kind 13's second field, as "<token on the wire> <the name both apps call it>". The phone
 # uses it only to word hints that differ by OS; an unknown token reads as no OS known.

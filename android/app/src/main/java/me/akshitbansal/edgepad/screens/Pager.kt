@@ -125,8 +125,8 @@ class PageDots(
         dots.forEachIndexed { at, dot ->
             addView(
                 dot,
-                LinearLayout.LayoutParams(ui.dp(Space.S), ui.dp(Space.S)).apply {
-                    if (at > 0) marginStart = ui.dp(Space.S)
+                LinearLayout.LayoutParams(ui.dp(DOT_DP), ui.dp(DOT_DP)).apply {
+                    if (at > 0) marginStart = ui.dp(DOT_DP)
                 },
             )
         }
@@ -135,8 +135,11 @@ class PageDots(
 
     fun select(page: Int) {
         dots.forEachIndexed { at, dot ->
-            dot.background = ui.rounded(if (at == page) ui.palette.accent else ui.palette.off, Space.S / 2)
+            dot.background = ui.rounded(if (at == page) ui.palette.accent else ui.palette.off, DOT_DP / 2)
         }
         contentDescription = ui.string(R.string.macros_page_of, page + 1, count)
     }
 }
+
+/** A page dot and the gap between two: big enough to see from arm length, where 8 dp was a speck (UX-9). */
+private const val DOT_DP = 10f

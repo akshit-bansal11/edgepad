@@ -34,15 +34,14 @@
   <string name="open_bluetooth_settings">Настройки Bluetooth</string>
   <string name="bluetooth_tap_off">Bluetooth выключен. Включите его, чтобы подключиться к этому ноутбуку.</string>
   <string name="refresh">Обновить список</string>
-  <string name="bluetooth_off">Ноутбуки не найдены. Включите Bluetooth и сопрягите ноутбук. Для Wi-Fi или USB откройте Edgepad на ноутбуке и включите «Подключения по Wi-Fi и USB» в его меню; для USB также включите здесь USB-модем.</string>
-  <string name="usb_cable_tether_off">Кабель подключён. Включите здесь USB-модем, а в меню Edgepad на ноутбуке — «Подключения по Wi-Fi и USB».</string>
+  <string name="bluetooth_off">Bluetooth выключен. Включите его и свяжите ноутбук.</string>
+  <string name="usb_cable_tether_off">Кабель подключён. Включите USB-модем.</string>
   <string name="status_no_wifi">Нет подключения к Wi-Fi.</string>
   <string name="status_searched_wifi">Сеть Wi-Fi проверена, ноутбук не ответил.</string>
   <string name="status_searched_usb">USB-модем проверен, ноутбук не ответил.</string>
   <string name="permission_needed">Чтобы связаться с ноутбуком, Edgepad нужно разрешение «Устройства поблизости».</string>
-  <string name="permission_reason">Чтобы найти ноутбук, Edgepad запрашивает разрешение «Устройства поблизости».</string>
   <string name="local_network_reason">Чтобы найти ноутбуки в сети Wi-Fi и по USB, Edgepad запрашивает разрешение «Устройства поблизости» и проверяет адреса в вашей сети. «Добавить по адресу» обходится без такого поиска.</string>
-  <string name="no_paired">Ноутбуки не найдены. Откройте Edgepad на ноутбуке и сопрягите его в настройках Bluetooth. Для Wi-Fi или USB включите «Подключения по Wi-Fi и USB» в меню Edgepad на ноутбуке; для USB также включите здесь USB-модем.</string>
+  <string name="no_paired">Ноутбуков пока нет. Сначала откройте Edgepad на ноутбуке.</string>
   <string name="no_laptop_paired">Ни одно из устройств, сопряжённых с этим телефоном, не сообщает, что это компьютер. Если ваш ноутбук сопряжён, покажите все устройства.</string>
   <string name="show_all_paired">Показать все</string>
   <string name="show_laptops_only">Только компьютеры</string>
@@ -234,7 +233,7 @@
   <string name="control_color_auto">Авто</string>
   <string name="control_color_custom">Свой</string>
   <string name="background">Фон</string>
-  <string name="background_theme">Тема</string>
+  <string name="background_theme">По умолчанию</string>
   <string name="background_color">Цвет</string>
   <string name="background_gradient">Градиент</string>
   <string name="background_image">Картинка</string>
@@ -272,7 +271,6 @@
   <string name="color_pink">Розовый</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Фигуры</string>
-  <string name="shapes_hold">Рисовать фигуру при удержании одним пальцем</string>
   <plurals name="shapes_summary">
     <item quantity="one">Нарисовано: %1$d</item>
     <item quantity="few">Нарисовано: %1$d</item>
@@ -302,8 +300,7 @@
   <string name="settings_surface">Пульт</string>
   <string name="settings_display">Отображение</string>
   <string name="settings_controls">Цвет элементов</string>
-  <string name="settings_surface_title">Настройки пульта</string>
-  <string name="settings_system">Системные настройки</string>
+  <string name="settings_system">Настройки</string>
   <string name="keyboard_settings_title">Настройки клавиатуры</string>
   <string name="gamepad_settings_title">Настройки геймпада</string>
   <string name="updates_title">Обновления</string>
@@ -340,10 +337,9 @@
   <string name="chosen">Выбрано</string>
   <string name="color_hex">Цвет в HEX</string>
   <string name="dial_feel_title">Поведение шкал</string>
-  <string name="feel_summary">×%1$.1f · %2$d&#160;dp</string>
   <string name="dial_feel_each">Для каждой шкалы</string>
   <string name="dial_feel_shared">Общая</string>
-  <string name="appearance_title">Оформление</string>
+  <string name="appearance_title">Фон и цвета</string>
   <string name="appearance_preview">Предпросмотр</string>
   <string name="background_preview_description">Предпросмотр фона пульта</string>
   <string name="guide_title">Руководство</string>
@@ -417,7 +413,7 @@
   <string name="controls_toggle_tile">Скрыть или показать: %1$s</string>
   <string name="controls_hide_dials">Скрыть шкалы</string>
   <string name="controls_hide_media">Скрыть медиа</string>
-  <string name="controls_blackout">Гасить экран при простое</string>
+  <string name="controls_blackout">Гасить экран через 10 с простоя</string>
   <string name="controls_open">Открыть: %1$s</string>
   <string name="controls_needs_newer">Ноутбук этого не поддерживает. Если на нём старая версия Edgepad, обновите её и подключитесь снова.</string>
   <string name="node_move_left">Сдвинуть влево</string>
@@ -446,7 +442,6 @@
   <string name="capture_send_failed">Ноутбуку не удалось отправить файл. Он остался на ноутбуке.</string>
   <string name="controls_annotate">Пометки</string>
   <string name="controls_power">Питание</string>
-  <string name="controls_settings_title">Настройки управления</string>
   <string name="controls_icon_size">Размер значков</string>
   <string name="controls_icon_size_value">%1$d%%</string>
   <string name="controls_show_labels">Показывать подписи</string>
@@ -512,7 +507,6 @@
   <string name="macros_move_earlier">Переместить ближе к началу</string>
   <string name="macros_move_later">Переместить ближе к концу</string>
   <string name="macros_moved">Позиция: %1$d из %2$d</string>
-  <string name="macros_pages_title">Страницы</string>
   <string name="macros_layout">Раскладка</string>
   <string name="macros_layout_auto">Авто</string>
   <string name="macros_layout_grid">%1$d × %2$d</string>
@@ -626,4 +620,8 @@
   <string name="notify_setting_hint">Уведомления ноутбука требуют, чтобы тот же переключатель был включён в меню Edgepad на ноутбуке.</string>
   <string name="whats_new_title">Что нового</string>
   <string name="whats_new_done">Понятно</string>
+  <string name="whats_new_530_seek">Перемотка назад и вперёд может прыгать на секунды. Включите это в раскладке медиа.</string>
+  <string name="whats_new_530_nav">Жесты могут выполнять «Назад» и «Вперёд» на ноутбуке.</string>
+  <string name="whats_new_530_screens">В настройках есть страница «Экраны» и переключатель «Уменьшить анимацию».</string>
+  <string name="whats_new_530_hold">Удержание одним пальцем по-прежнему перетаскивает. В настройках трекпада можно выбрать рисование фигуры.</string>
 </resources>

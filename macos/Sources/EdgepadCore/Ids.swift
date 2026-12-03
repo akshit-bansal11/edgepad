@@ -65,6 +65,10 @@ public enum ActionId: UInt8, CaseIterable {
     case appsCancel = 57
     /// Adding an app profile: asks this computer for the apps open on it, answered by one or more `TextKind.openApps` frames.
     case openAppsList = 63
+    /// Back, as a mouse's side button: Cmd+[ on a Mac. Sent only to a computer that announced `Feature.navKeys`.
+    case navBack = 12
+    /// Forward, as a mouse's side button: Cmd+] on a Mac. Sent only to a computer that announced `Feature.navKeys`.
+    case navForward = 13
     /// The macro grid is open and wants to know which macro apps are running: `macrosWatch` starts this computer's survey,
     /// which reports `TextKind.macroOpen` on change only, and `macrosUnwatch` stops it. Forgotten when the session ends.
     case macrosWatch = 58
@@ -207,6 +211,10 @@ public enum TextKind: UInt8, CaseIterable {
     case foregroundKind = 40
     /// Computer to phone, the answer to `ActionId.openAppsList`: whole lines "token TAB name", the token what `foregroundApp` reports, at most 40 in all, spread over as many frames as the TEXT limit needs.
     case openApps = 41
+    /// Phone to computer: move the playing media by seconds, "+10" or "-15" (sign always written, 1..600).
+    case mediaSeek = 42
+    /// Phone to computer: this install's device id, 32 lowercase hex, sent once over the encrypted link after the key is proved.
+    case deviceId = 43
 }
 
 /// The whole vocabulary of `TextKind.features`: tokens the phone matches on, never prose. The raw value is
@@ -233,6 +241,8 @@ public enum Feature: String, CaseIterable {
     case shutDown = "shutdown"
     case appKind = "appkind"
     case openApps = "openapps"
+    case seek = "seek"
+    case navKeys = "navkeys"
 }
 
 /// The first field of a `TextKind.netInfo`: a token the phone matches on, never prose. The raw value is literally the

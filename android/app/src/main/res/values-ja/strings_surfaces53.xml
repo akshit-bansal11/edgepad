@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="annotate_pen_settings">ペンの既定値</string>
+  <string name="clip_tap_hint">コピーをタップすると再送信します。</string>
+  <string name="controls_edit_hint">ドラッグで並べ替え。目のアイコンをタップで表示/非表示。</string>
+  <string name="corner_kind_name">%1$s · %2$s</string>
+  <string name="keyboard_key_unavailable">このキーには Fn レイヤーが必要です。</string>
+  <string name="keyboard_layout_choice">%1$d%%</string>
+  <string name="power_confirm">%1$s に反映されます。続けますか?</string>
+  <string name="presenter_volume_keys">音量キーでスライドを送る</string>
+  <string name="stats_unavailable">このノートパソコンでは利用できません</string>
+  <string name="action_nav_back">戻る</string>
+  <string name="action_nav_forward">進む</string>
+  <string name="media_seek_back">戻る</string>
+  <string name="media_seek_forward">進む</string>
+  <string name="seconds_value">%1$d 秒</string>
+  <string name="media_seek_by_seconds">スキップボタンで秒数ジャンプ</string>
+  <plurals name="surface_seek_back">
+    <item quantity="other">%1$d 秒戻る</item>
+  </plurals>
+  <plurals name="surface_seek_forward">
+    <item quantity="other">%1$d 秒進む</item>
+  </plurals>
+  <string name="air_mouse_hint">スマホを傾けるとポインターが動きます。パッドに指を置くと一時停止します。</string>
+  <string name="hold_title">指1本の長押し</string>
+  <string name="hold_drag">ドラッグ</string>
+  <string name="hold_shape">図形を描く</string>
+</resources>

@@ -1,5 +1,7 @@
 using System.Globalization;
+using Edgepad.Dispatch;
 using Edgepad.Media;
+using Edgepad.Native;
 using Edgepad.Protocol;
 using Tmds.DBus.Protocol;
 
@@ -41,26 +43,11 @@ internal static class MprisMap
     private const int MaxTextBytes = 200;
 
     /// <summary>
-    /// The player the phone's corner follows: one that is playing, else one that is paused, else the first. Among
-    /// equals the one followed last time stays, so two players playing at once do not take turns, and otherwise the
-    /// first on the bus (the longest-running) wins. Null with no players.
+    /// The players as <see cref="MediaPick"/> sees them, by bus name. <paramref name="front"/> is the active window's lower-cased
+    /// WM_CLASS class, or "" when it is not known (Wayland), which puts no player in front.
     /// </summary>
-    public static PlayerSnapshot? Choose(IReadOnlyList<PlayerSnapshot> players, string? previous)
-    {
-        PlayerSnapshot? best = null;
-        var bestRank = int.MaxValue;
-        foreach (var player in players)
-        {
-            var rank = Rank(player);
-            if (rank < bestRank || (rank == bestRank && player.BusName == previous))
-            {
-                best = player;
-                bestRank = rank;
-            }
-        }
-
-        return best;
-    }
+    public static List<MediaPlayer> Players(IReadOnlyList<PlayerSnapshot> players, string front) =>
+        [.. players.Select(p => new MediaPlayer(p.BusName, p.PlaybackStatus == "Playing", SameLinux(front, AppName(p.BusName))))];
 
     public static MediaState ToState(PlayerSnapshot player)
     {
@@ -165,15 +152,36 @@ internal static class MprisMap
             ? Math.Max(0, Convert.ToInt64(raw, CultureInfo.InvariantCulture))
             : 0;
 
+    /// <summary>
+    /// The MPRIS <c>Seek</c> offset in microseconds that moves the player <paramref name="seconds"/> from where it is, kept
+    /// inside the track when the player reports its position, so a skip past the end stops short of the next one. Null
+    /// when the track has no length to seek in.
+    /// </summary>
+    public static long? SeekOffset(PlayerSnapshot player, int seconds)
+    {
+        var length = Length(player.Metadata);
+        if (length <= 0)
+        {
+            return null;
+        }
+
+        var delta = seconds * 1_000_000L;
+        if (delta <= 0)
+        {
+            // MPRIS Seek stops at the start itself; a clamp against the reported Position would turn a skip back into
+            // nothing for players that report 0 or no position (Spotify on Linux).
+            return delta;
+        }
+
+        // Stops a second short of the end, by the position the player reports: a Seek that lands exactly on the length is
+        // the end of the track to many players. A player that reports no position (read as 0) can still be moved past it.
+        var position = Math.Clamp(player.PositionMicroseconds, 0, length);
+        var end = Math.Max(position, length - 1_000_000);
+        return Math.Min(position + delta, end) - position;
+    }
+
     /// <summary>The microsecond position for <paramref name="percent"/> of the track.</summary>
     public static long PositionFor(int percent, long length) => length * Math.Clamp(percent, 0, 100) / 100;
-
-    private static int Rank(PlayerSnapshot player) => player.PlaybackStatus switch
-    {
-        "Playing" => 0,
-        "Paused" => 1,
-        _ => 2,
-    };
 
     private static string Text(IReadOnlyDictionary<string, object?> metadata, string key) =>
         metadata.TryGetValue(key, out var value) && value is string text ? text : "";
@@ -182,7 +190,7 @@ internal static class MprisMap
 /// <summary>
 /// Media over MPRIS, the D-Bus interface every Linux player of consequence (Spotify, Firefox, Chromium, VLC, mpv
 /// with a plugin) exports on the session bus as <c>org.mpris.MediaPlayer2.NAME</c>. <see cref="Poll"/> reads every
-/// player and follows the best one (<see cref="MprisMap.Choose"/>); play/pause, next, previous and seeking go to that
+/// player and follows the one <see cref="MediaPick"/> chooses; play/pause, next, previous and seeking go to that
 /// player. All calls block on the bus, so they run on the poll and worker threads, never the session's reader.
 /// </summary>
 internal sealed class Mpris : IDisposable
@@ -196,6 +204,7 @@ internal sealed class Mpris : IDisposable
     private readonly Bus bus = Bus.OnSession();
     private readonly Lock gate = new();
     private readonly Dictionary<string, string> entries = [];
+    private readonly MediaPick pick = new();
     private PlayerSnapshot? followed;
 
     /// <summary>
@@ -273,6 +282,32 @@ internal sealed class Mpris : IDisposable
     }
 
     /// <summary>
+    /// Moves the followed player <paramref name="seconds"/> from where it is now, read afresh because the last poll's position is
+    /// old by up to a poll. False when there is no player or it reports no track length.
+    /// </summary>
+    public bool SeekBy(int seconds)
+    {
+        var name = (Followed() ?? Choose())?.BusName;
+        if (name is null || Snapshot(name) is not { } player || MprisMap.SeekOffset(player, seconds) is not { } offset)
+        {
+            return false;
+        }
+
+        return bus.Call(c =>
+        {
+            using var writer = c.GetMessageWriter();
+            writer.WriteMethodCallHeader(
+                destination: name,
+                path: PlayerPath,
+                @interface: PlayerInterface,
+                member: "Seek",
+                signature: "x");
+            writer.WriteInt64(offset);
+            return writer.CreateMessage();
+        });
+    }
+
+    /// <summary>
     /// The player's <c>DesktopEntry</c> (its .desktop id, without the suffix), or "" when it names none. One
     /// <c>GetAll</c> per bus name, kept; a failed call is not kept, so it is asked again.
     /// </summary>
@@ -343,12 +378,26 @@ internal sealed class Mpris : IDisposable
             }
         }
 
+        // The window in front only matters when it can decide: two or more players, and not exactly one playing (a lone
+        // player is shown without it).
+        var playing = players.Count(p => p.PlaybackStatus == "Playing");
+        var front = players.Count < 2 || playing == 1 ? "" : FrontToken();
         lock (gate)
         {
-            followed = MprisMap.Choose(players, followed?.BusName);
+            var id = pick.Choose(MprisMap.Players(players, front), Environment.TickCount64);
+            followed = players.Find(p => p.BusName == id);
             return followed;
         }
     }
+
+    /// <summary>
+    /// The active window's lower-cased WM_CLASS class on X11; "" on Wayland, where another app's focus cannot be seen, so no
+    /// player counts as in front there.
+    /// </summary>
+    // ponytail: the active window only, not the top window on each display, which would take _NET_CLIENT_LIST_STACKING,
+    // window geometry and the XRandR monitors.
+    private static string FrontToken() =>
+        LinuxForeground.Offered ? LinuxForeground.ParseWmClass(X11Windows.ActiveClass()).Token : "";
 
     private List<string> ListPlayers()
     {

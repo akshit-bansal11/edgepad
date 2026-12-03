@@ -196,6 +196,62 @@ class IdsFixtureTest {
         assertEquals(ProtocolConstants.SERVICE_ID.toString(), handshake["SERVICE_ID"])
     }
 
+    @Test
+    fun unavailableReasonAndCaptureStateTokensMatchTheSharedTable() {
+        assertEquals(
+            rows("UNAVAILABLE_REASON").associate { it[2] to it[1] },
+            UnavailableReason.entries.associate { it.name to it.token },
+        )
+        assertEquals(
+            rows("CAPTURE_STATE_TOKEN").associate { it[2] to it[1] },
+            CaptureStateToken.entries.associate { it.name to it.token },
+        )
+    }
+
+    // A new kind in actions.txt must get a test here (or be named below) before it can drift unnoticed.
+    @Test
+    fun everyRowKindInTheSharedTableIsKnown() {
+        val known =
+            setOf(
+                "ACTION",
+                "AGENT",
+                "APP_ADD_STATUS",
+                "APP_KIND_TOKEN",
+                "BATTERY_KIND",
+                "BLOB_KIND",
+                "CAPTURE_STATE_TOKEN",
+                "CAPTURE_STATUS",
+                "CONTROL",
+                "DEVICE_OS",
+                "FEATURE",
+                "FILE_LIMIT",
+                "FILE_STATUS",
+                "FILE_TYPE",
+                "HANDSHAKE",
+                "LIMIT_WINDOW",
+                "OUTPUT_KIND",
+                "PAD_BUTTON",
+                "PAD_STATUS",
+                "PALETTE",
+                "POWER_STATE_TOKEN",
+                "PROVIDER",
+                "SESSION_STATE",
+                "SIGN_STATUS",
+                "TEXT",
+                "UNAVAILABLE_REASON",
+            )
+        val kinds =
+            fixture()
+                .readLines()
+                .filter { it.isNotBlank() && !it.startsWith("#") }
+                .map { it.split(" ") }
+                .filter { it.size >= 3 }
+                .map { it[0] }
+                .toSet()
+
+        assertEquals(emptySet<String>(), kinds - known)
+    }
+
     private fun expected(kind: String): Map<Int, String> = rows(kind).associate { it[1].toInt() to it[2] }
 
     private fun rows(kind: String): List<List<String>> {

@@ -43,9 +43,10 @@ object ShapeDrawScreen {
         onSaved: () -> Unit,
         onBack: () -> Unit,
         stroke: FloatArray? = null,
+        navKeys: Boolean = false,
     ): View {
         val existing = Shapes.decode(settings.shapes).orEmpty()
-        val targets = vocabulary(macros)
+        val targets = vocabulary(macros, navKeys)
         val root = FrameLayout(ui.context).apply { setBackgroundColor(ui.palette.background) }
         var drawn: FloatArray? = stroke
         var chosen: ShapeTarget? = null
@@ -173,10 +174,13 @@ object ShapeDrawScreen {
      * Macro slots are named when the laptop has sent its list and numbered when it has not, so a shape can
      * still be bound to slot 3 on a phone that has never been connected.
      */
-    private fun vocabulary(macros: List<String>): List<ShapeTarget> {
+    private fun vocabulary(
+        macros: List<String>,
+        navKeys: Boolean,
+    ): List<ShapeTarget> {
         val actions: List<ShapeTarget> =
             GestureAction.entries
-                .filter { !it.continuous && it != GestureAction.NOTHING }
+                .filter { !it.continuous && it != GestureAction.NOTHING && (navKeys || !it.needsNavKeys) }
                 .map(ShapeTarget::Run)
         val slots =
             if (macros.isEmpty()) {

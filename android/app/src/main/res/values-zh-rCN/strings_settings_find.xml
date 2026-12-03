@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_screens">界面</string>
+  <string name="settings_screens_offline">连接笔记本电脑后，灰色的页面即可打开。</string>
+  <string name="reduce_motion">减少动效</string>
+  <string name="controls_section_icons">图标</string>
+  <string name="controls_section_pages">页面</string>
+  <string name="device_failed_unreachable">无法访问：笔记本电脑已休眠、不在此网络，或 Edgepad 未运行</string>
+  <string name="how_to_connect">如何连接</string>
+  <string name="more_ways_address_hint">输入笔记本电脑的地址</string>
+  <string name="more_ways_usb_hint">打开 Android 设置</string>
+  <string name="more_ways_bluetooth_hint">在 Android 设置中配对笔记本电脑</string>
+  <string name="profile_no_changes">无更改</string>
+  <string name="profiles_empty_title">还没有配置文件</string>
+  <string name="profiles_needs_master">需要打开上方的开关</string>
+  <string name="pointer_speed_row">指针速度</string>
+</resources>

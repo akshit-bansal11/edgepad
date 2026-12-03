@@ -1,0 +1,65 @@
+import XCTest
+
+@testable import EdgepadCore
+
+final class MediaPickTests: XCTestCase {
+    private func playing(_ id: String, front: Bool = false) -> MediaPlayer {
+        MediaPlayer(id: id, playing: true, inFront: front)
+    }
+
+    private func paused(_ id: String, front: Bool = false) -> MediaPlayer {
+        MediaPlayer(id: id, playing: false, inFront: front)
+    }
+
+    func testTheOnePlayerPlayingIsShownWhereverItIs() {
+        let players = [paused("spotify", front: true), playing("music")]
+        XCTAssertEqual(MediaPick.rule(players, since: [:], previous: "spotify"), "music")
+    }
+
+    func testOfSeveralPlayingTheOneInFrontIsShown() {
+        let players = [playing("music"), playing("spotify", front: true)]
+        XCTAssertEqual(MediaPick.rule(players, since: [:], previous: "music"), "spotify")
+    }
+
+    func testOfSeveralPlayingWithNoneInFrontTheLastToStartIsShown() {
+        let players = [playing("music"), playing("spotify")]
+        let since = ["music": 1.0, "spotify": 2.0]
+        XCTAssertEqual(MediaPick.rule(players, since: since, previous: "music"), "spotify")
+    }
+
+    func testATieKeepsThePreviousChoice() {
+        let players = [playing("spotify"), playing("music")]
+        let since = ["music": 1.0, "spotify": 1.0]
+        XCTAssertEqual(MediaPick.rule(players, since: since, previous: "music"), "music")
+    }
+
+    func testWithNothingPlayingTheOnePlayerInFrontIsShown() {
+        let players = [paused("spotify", front: true), paused("music")]
+        XCTAssertEqual(MediaPick.rule(players, since: [:], previous: nil), "spotify")
+    }
+
+    func testWithNothingPlayingAndNoneInFrontThePreviousStaysWhileItIsOpen() {
+        XCTAssertEqual(MediaPick.rule([paused("spotify"), paused("music")], since: [:], previous: "music"), "music")
+        XCTAssertNil(MediaPick.rule([paused("spotify"), paused("music")], since: [:], previous: nil))
+    }
+
+    func testWithNothingPlayingALoneOpenPlayerIsShownEvenNotInFront() {
+        XCTAssertEqual(MediaPick.rule([paused("spotify")], since: [:], previous: nil), "spotify")
+        XCTAssertEqual(MediaPick.rule([paused("spotify")], since: [:], previous: "music"), "spotify")
+    }
+
+    func testWithNothingPlayingAndTwoInFrontNothingIsShown() {
+        let bothInFront = [paused("spotify", front: true), paused("music", front: true)]
+        XCTAssertNil(MediaPick.rule(bothInFront, since: [:], previous: "music"))
+        XCTAssertNil(MediaPick.rule([], since: [:], previous: nil))
+    }
+
+    func testThePlayerThatStartsLaterTakesTheCard() {
+        let pick = MediaPick()
+        XCTAssertEqual(pick.choose([playing("music"), paused("spotify")], now: 1), "music")
+        XCTAssertEqual(pick.choose([playing("music"), playing("spotify")], now: 2), "spotify")
+        XCTAssertEqual(pick.choose([paused("music"), playing("spotify")], now: 3), "spotify")
+        XCTAssertEqual(pick.choose([playing("music"), playing("spotify")], now: 4), "music")
+        XCTAssertEqual(pick.chosen, "music")
+    }
+}

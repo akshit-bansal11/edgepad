@@ -72,6 +72,8 @@ internal sealed class SecurityWindow : Form
         Text = Strings.Security_NoPhones,
     };
 
+    // The phones scroll inside this panel, so the footer stays on screen however many there are.
+    private readonly Panel phoneList = new() { AutoScroll = true };
     private readonly List<(Label Name, FlatButton Forget, PhoneEntry Phone)> phoneRows = [];
     private readonly RadioButton[] levels;
     private readonly Label[] notes;
@@ -140,7 +142,7 @@ internal sealed class SecurityWindow : Form
         CancelButton = cancel;
 
         // In tab order: the levels, then the PIN, then the phones, then the footer from left to right.
-        Controls.AddRange([heading, description, .. levels, .. notes, pinState, setPin, warning, phonesHeading, noPhones, forgetAll, reset, save, cancel]);
+        Controls.AddRange([heading, description, .. levels, .. notes, pinState, setPin, warning, phonesHeading, noPhones, phoneList, forgetAll, reset, save, cancel]);
         Refill();
     }
 
@@ -161,6 +163,10 @@ internal sealed class SecurityWindow : Form
     {
         base.OnHandleCreated(e);
         Theme.DarkTitleBar(Handle, palette.IsDark);
+        if (palette.IsDark)
+        {
+            Theme.DarkScrollbars(phoneList.Handle);
+        }
 
         // The window can open on a monitor other than the one the constructor measured for.
         Relayout();
@@ -177,8 +183,8 @@ internal sealed class SecurityWindow : Form
     {
         foreach (var (name, forget, _) in phoneRows)
         {
-            Controls.Remove(name);
-            Controls.Remove(forget);
+            phoneList.Controls.Remove(name);
+            phoneList.Controls.Remove(forget);
             name.Dispose();
             forget.Dispose();
         }
@@ -190,8 +196,8 @@ internal sealed class SecurityWindow : Form
             var forget = new FlatButton(Strings.Common_Forget, ButtonKind.Outline, palette) { Danger = true, AccessibleName = Strings.Security_ForgetPhoneName.Fill(phone.Name) };
             forget.Click += (_, _) => ConfirmForgetOne(phone);
             phoneRows.Add((name, forget, phone));
-            Controls.Add(name);
-            Controls.Add(forget);
+            phoneList.Controls.Add(name);
+            phoneList.Controls.Add(forget);
         }
 
         Relayout();
@@ -247,17 +253,29 @@ internal sealed class SecurityWindow : Form
             Put(noPhones, 14f, Weight.Regular, palette.Dim, S(12));
         }
 
+        // The list takes what the screen leaves after the footer, and scrolls past that, down to one row so Save and Cancel stay on screen.
+        var rowStep = S(Box + 4);
+        var footer = S(8) + S(Box) + S(18) + S(Box) + S(Pad);
+        var frame = Height - ClientSize.Height;
+        var room = Screen.FromControl(this).WorkingArea.Height - frame - y - footer;
+        var wanted = phoneRows.Count * rowStep;
+        var listHeight = Math.Min(wanted, Math.Max(room, Math.Min(wanted, rowStep)));
+        phoneList.Visible = phoneRows.Count > 0;
+        phoneList.BackColor = palette.Card;
+        phoneList.SetBounds(left, y, width, listHeight);
+        var inner = width - (wanted > listHeight ? SystemInformation.VerticalScrollBarWidth : 0);
+        var rowY = 0;
         foreach (var (name, forget, _) in phoneRows)
         {
             name.Font = Theme.Font(Theme.Scale(14f, DeviceDpi), Weight.Regular);
             name.ForeColor = palette.Ink;
             name.BackColor = palette.Card;
-            forget.SetBounds(left + width - forget.FitWidth(DeviceDpi), y, forget.FitWidth(DeviceDpi), S(Box));
-            name.SetBounds(left, y, forget.Left - left - S(8), S(Box));
-            y += S(Box + 4);
+            forget.SetBounds(inner - forget.FitWidth(DeviceDpi), rowY, forget.FitWidth(DeviceDpi), S(Box));
+            name.SetBounds(0, rowY, forget.Left - S(8), S(Box));
+            rowY += rowStep;
         }
 
-        y += S(8);
+        y += listHeight + S(8);
         forgetAll.Enabled = phoneRows.Count > 0;
         forgetAll.SetBounds(left, y, forgetAll.FitWidth(DeviceDpi), S(Box));
         reset.SetBounds(forgetAll.Right + S(8), y, reset.FitWidth(DeviceDpi), S(Box));
@@ -267,16 +285,28 @@ internal sealed class SecurityWindow : Form
         save.SetBounds(cancel.Left - S(8) - save.FitWidth(DeviceDpi), cancel.Top, save.FitWidth(DeviceDpi), S(Box));
 
         // The phones' Forget buttons come after the PIN and before the footer, wherever Refill added them.
-        var order = new List<Control>([.. levels, setPin]);
-        order.AddRange(phoneRows.Select(row => row.Forget));
-        order.AddRange([forgetAll, reset, save, cancel]);
+        var order = new List<Control>([.. levels, setPin, phoneList, forgetAll, reset, save, cancel]);
         for (var i = 0; i < order.Count; i++)
         {
             order[i].TabIndex = i;
         }
 
+        for (var i = 0; i < phoneRows.Count; i++)
+        {
+            phoneRows[i].Forget.TabIndex = i;
+        }
+
         ClientSize = new Size(S(DialogWidth), save.Bottom + S(Pad));
+        KeepOnScreen();
         Invalidate();
+    }
+
+    /// <summary>Never taller than the work area, and never hanging below it or above it: Save and Cancel must be reachable.</summary>
+    private void KeepOnScreen()
+    {
+        var area = Screen.FromControl(this).WorkingArea;
+        var top = Math.Min(Top, area.Bottom - Height);
+        Top = Math.Max(area.Top, top);
     }
 
     /// <summary>

@@ -27,6 +27,13 @@ public final class Session {
     /// True once HELLO_ACK was sent.
     public var isLive: Bool { stage == .live }
     public private(set) var isEnded = false
+    /// Takes TEXT 43 DEVICE_ID on a network link: the network server sets it, since only it knows the pairing this link
+    /// proved. Only the first one after HELLO_ACK counts; nil (Bluetooth) or any later one, or a malformed one, is
+    /// dropped silently and counted in `droppedDeviceIds`. Never logged.
+    public var onDeviceId: ((String) -> Void)?
+    /// TEXT 43 frames not acted on.
+    public private(set) var droppedDeviceIds = 0
+    private var deviceIdTaken = false
 
     private var stage = Stage.hello
     /// Counts the PIN_REQUESTs sent, so a timer armed for an earlier question cannot end the wait for a later one.
@@ -538,6 +545,14 @@ public final class Session {
         case .text(let kind, let value) where kind == TextKind.wantIcons.rawValue:
             // Not a frame the dispatcher should count as dropped, whether or not there is anything to send.
             startIcons(size: MacroIconChunks.snap(value, max: MacroIconChunks.largestSize))
+        case .text(let kind, let value) where kind == TextKind.deviceId.rawValue:
+            // The link's business, not the dispatcher's.
+            guard let take = onDeviceId, !deviceIdTaken, PairedLinks.isDeviceId(value) else {
+                droppedDeviceIds += 1
+                return
+            }
+            deviceIdTaken = true
+            take(value)
         default:
             dispatcher.handle(frame)
         }
@@ -638,6 +653,12 @@ public final class Session {
         if dispatcher.clipboard?.isAllowed == true {
             features.append(Feature.clipboard.rawValue)
         }
+        if dispatcher.navKeys {
+            features.append(Feature.navKeys.rawValue)
+        }
+        if dispatcher.media?.seeksBySeconds == true {
+            features.append(Feature.seek.rawValue)
+        }
         if let control = dispatcher.power {
             features += PowerControl.features(control.caps)
             control.stateChanged = { [weak self] state in
@@ -694,7 +715,12 @@ public final class Session {
     public func dashboardChanged() {
         guard isLive, !isEnded, let link = dashboard else { return }
         link.rebuild()
-        send(.text(kind: TextKind.features.rawValue, value: (baseFeatures + link.features()).joined(separator: "/")))
+        // The power tokens follow what is allowed now (a denied restart or shutdown goes), not what HELLO said.
+        let power = Set(PowerControl.features([.sleep, .hibernate, .restart, .shutDown]))
+        let features =
+            baseFeatures.filter { !power.contains($0) } + PowerControl.features(dispatcher.power?.caps ?? [])
+            + link.features()
+        send(.text(kind: TextKind.features.rawValue, value: features.joined(separator: "/")))
         guard !isEnded else { return }
         send(.text(kind: TextKind.unavailable.rawValue, value: link.unavailable().joined(separator: "/")))
     }

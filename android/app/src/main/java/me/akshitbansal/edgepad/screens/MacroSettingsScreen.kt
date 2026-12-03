@@ -23,20 +23,22 @@ object MacroSettingsScreen {
         ui: Ui,
         settings: Settings,
         onAddFromLaptop: (() -> Unit)? = null,
+        system: (() -> Unit)? = null,
         onBack: () -> Unit,
     ): View {
         val min = Settings.MIN_MACROS_PER_PAGE
         val layout = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
         fillLayout(ui, settings, layout)
         return ui.page(ui.bar("", onBack, backLabel = ui.string(R.string.macros_title))) {
-            largeTitle(ui.string(R.string.macros_settings))
+            largeTitle(ui.string(R.string.macros_title))
             // Only for a laptop that lists its apps: a macro from its own list, with nothing typed on either side.
             onAddFromLaptop?.let { open ->
                 section(ui.string(R.string.apps_title))
                 add(ui.button(ui.string(R.string.apps_add_from_laptop), Ui.Style.OUTLINED, open))
                 footnote(ui.string(R.string.apps_add_caption))
             }
-            section(ui.string(R.string.macros_pages_title))
+            // One grid: how many macros, and how they are arranged, in one card (UX-29).
+            section(ui.string(R.string.macros_layout))
             card {
                 add(
                     ui.slider(
@@ -44,28 +46,32 @@ object MacroSettingsScreen {
                         Settings.MAX_MACROS_PER_PAGE - min,
                         settings.macrosPerPage - min,
                         { step -> (step + min).toString() },
+                        Tiles.PER_PAGE,
                     ) { step ->
                         settings.macrosPerPage = step + min
                         fillLayout(ui, settings, layout)
                     },
                 )
-            }
-            section(ui.string(R.string.macros_layout))
-            card { add(layout) }
-            card {
-                add(ui.toggle(ui.string(R.string.macros_labels), settings.macroLabels) { settings.macroLabels = it })
+                add(layout)
             }
             section(ui.string(R.string.macros_icons_title))
             card {
+                add(
+                    ui.toggle(ui.string(R.string.macros_labels), settings.macroLabels, Tiles.LABELS) {
+                        settings.macroLabels = it
+                    },
+                )
                 add(
                     ui.slider(
                         ui.string(R.string.macros_icon_size),
                         zoomRange.steps,
                         zoomRange.stepOf(settings.macroIconZoom),
                         { step -> ui.string(R.string.percent_value, (zoomRange.valueAt(step) * PERCENT).roundToInt()) },
+                        Tiles.ICON_SIZE,
                     ) { step -> settings.macroIconZoom = zoomRange.valueAt(step) },
                 )
             }
+            system?.let { systemSettings(it) }
         }
     }
 

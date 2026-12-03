@@ -345,9 +345,9 @@ data class GamepadLayout(
             GamepadLayout(
                 XBOX,
                 listOf(
-                    Control("lstick", ControlKind.STICK, "L", 0.13f, 0.46f, Control.STICK_SIZE_DP, leftStick),
-                    Control("rstick", ControlKind.STICK, "R", 0.70f, 0.78f, Control.STICK_SIZE_DP, rightStick),
-                    Control("dpad", ControlKind.DPAD, "D", 0.30f, 0.78f, Control.DPAD_SIZE_DP, Binding.Dpad),
+                    Control("lstick", ControlKind.STICK, "L stick", 0.13f, 0.46f, Control.STICK_SIZE_DP, leftStick),
+                    Control("rstick", ControlKind.STICK, "R stick", 0.70f, 0.78f, Control.STICK_SIZE_DP, rightStick),
+                    Control("dpad", ControlKind.DPAD, "D-pad", 0.30f, 0.78f, Control.DPAD_SIZE_DP, Binding.Dpad),
                     face("a", "A", 0.84f, 0.58f, PadButton.A),
                     face("b", "B", 0.92f, 0.46f, PadButton.B),
                     face("x", "X", 0.76f, 0.46f, PadButton.X),
@@ -371,7 +371,7 @@ data class GamepadLayout(
                     Control(
                         "stick",
                         ControlKind.STICK,
-                        "L",
+                        "L stick",
                         0.14f,
                         0.55f,
                         Control.STICK_SIZE_DP,
@@ -380,7 +380,7 @@ data class GamepadLayout(
                     Control(
                         "dpad",
                         ControlKind.DPAD,
-                        "D",
+                        "D-pad",
                         0.30f,
                         0.72f,
                         Control.DPAD_SIZE_DP,
@@ -406,7 +406,7 @@ data class GamepadLayout(
                     Control(
                         "dpad",
                         ControlKind.DPAD,
-                        "D",
+                        "D-pad",
                         0.18f,
                         0.6f,
                         Control.DPAD_SIZE_DP,
@@ -445,7 +445,7 @@ data class GamepadLayout(
                     Control(
                         "stick",
                         ControlKind.STICK,
-                        "L",
+                        "L stick",
                         0.14f,
                         0.55f,
                         Control.STICK_SIZE_DP,
@@ -471,7 +471,8 @@ data class GamepadLayout(
 
         private fun keys(vararg codes: Int): Binding = Binding.Keys(codes.toList())
 
-        private const val START_SIZE_DP = 44f
+        /** Start, Back, L3 and R3: a touch target, 48 dp (it was 44). Stored layouts keep what they hold. */
+        private const val START_SIZE_DP = 48f
         private const val PLATFORMER_BUTTON_DP = 72f
         private const val RACING_PEDAL_DP = 160f
         private const val RACING_STEER_DP = 80f

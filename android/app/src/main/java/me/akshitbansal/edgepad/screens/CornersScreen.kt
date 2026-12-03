@@ -103,11 +103,11 @@ object CornersScreen {
         }
         fillAssign()
         return ui.page(
-            ui.bar(ui.string(R.string.corners_title), onBack, backLabel = ui.string(R.string.settings_surface_title)),
+            ui.bar(ui.string(R.string.corners_title), onBack, backLabel = ui.string(R.string.settings_dials)),
         ) {
             card {
                 add(
-                    ui.toggle(ui.string(R.string.corner_split), split) {
+                    ui.toggle(ui.string(R.string.corner_split), split, Tiles.SPLIT) {
                         if (it) settings.seedSlotsOnce()
                         settings.splitCorners = it
                         onChanged()
@@ -151,7 +151,12 @@ object CornersScreen {
                 )
                 addView(words)
             }
-        val end = ui.secondary(value, Type.VALUE)
+        val end =
+            ui.secondary(value, Type.VALUE).apply {
+                gravity = Gravity.END
+                // Wraps within two fifths of the screen rather than being cut where the row runs out.
+                maxWidth = ui.context.resources.displayMetrics.widthPixels * 2 / 5
+            }
         val view = ui.row(start, end).apply { ui.tappable(this, onPick) }
         return Row(view, icon, name, end)
     }
@@ -211,5 +216,11 @@ object CornersScreen {
     private fun kindName(
         ui: Ui,
         kind: DialKind?,
-    ): String = if (kind == null) ui.string(R.string.corner_off) else ui.string(kind.nameRes)
+    ): String =
+        if (kind == null) {
+            ui.string(R.string.corner_off)
+        } else {
+            // The hub's own word first, so the list matches what is drawn in the corner (UX-41).
+            ui.string(R.string.corner_kind_name, ui.string(kind.shortRes), ui.string(kind.nameRes))
+        }
 }

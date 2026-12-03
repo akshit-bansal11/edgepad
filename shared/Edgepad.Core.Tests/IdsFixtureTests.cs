@@ -79,6 +79,8 @@ public sealed partial class IdsFixtureTests
             ["SHUT_DOWN"] = Feature.ShutDown,
             ["APP_KIND"] = Feature.AppKind,
             ["OPEN_APPS"] = Feature.OpenApps,
+            ["SEEK"] = Feature.Seek,
+            ["NAV_KEYS"] = Feature.NavKeys,
         };
 
         Assert.Equal(expected, actual);
@@ -152,6 +154,48 @@ public sealed partial class IdsFixtureTests
                 ["NAMED_PREFIX"] = LimitWindow.NamedPrefix.ToString(),
             },
             Tokens("LIMIT_WINDOW"));
+    }
+
+    [Fact]
+    public void UnavailableReasonAndCaptureStateTokensMatchTheSharedTable()
+    {
+        Assert.Equal(
+            new SortedDictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["UNSUPPORTED"] = UnavailableReason.Unsupported,
+                ["OFF"] = UnavailableReason.Off,
+                ["NO_TOOL"] = UnavailableReason.NoTool,
+                ["NO_PERMISSION"] = UnavailableReason.NoPermission,
+            },
+            Tokens("UNAVAILABLE_REASON"));
+        Assert.Equal(
+            new SortedDictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["IDLE"] = CaptureStateToken.Idle,
+                ["RECORDING"] = CaptureStateToken.Recording,
+            },
+            Tokens("CAPTURE_STATE_TOKEN"));
+    }
+
+    private static readonly string[] KnownKinds =
+    [
+        "ACTION", "AGENT", "APP_ADD_STATUS", "APP_KIND_TOKEN", "BATTERY_KIND", "BLOB_KIND", "CAPTURE_STATE_TOKEN",
+        "CAPTURE_STATUS", "CONTROL", "DEVICE_OS", "FEATURE", "FILE_LIMIT", "FILE_STATUS", "FILE_TYPE", "HANDSHAKE",
+        "LIMIT_WINDOW", "OUTPUT_KIND", "PAD_BUTTON", "PAD_STATUS", "PALETTE", "POWER_STATE_TOKEN", "PROVIDER",
+        "SESSION_STATE", "SIGN_STATUS", "TEXT", "UNAVAILABLE_REASON",
+    ];
+
+    // A new kind in actions.txt must get a test here (or be named above) before it can drift unnoticed.
+    [Fact]
+    public void EveryRowKindInTheSharedTableIsKnown()
+    {
+        var kinds = Fixtures.Lines("actions.txt")
+            .Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            .Where(parts => parts.Length >= 3)
+            .Select(parts => parts[0])
+            .ToHashSet();
+
+        Assert.Empty(kinds.Except(KnownKinds));
     }
 
     private static SortedDictionary<string, string> Tokens(string kind)

@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.screens
 
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.TextPaint
 import android.text.TextUtils
@@ -27,6 +28,10 @@ import me.akshitbansal.edgepad.fitText
 
 /** The smallest side a picture is drawn at: under this a cell is too small to be showing a picture at all. */
 private const val ICON_MIN_DP = 16f
+
+/** The dashed outline of a tile in edit mode: how thick, and how long each dash is. */
+private const val EDIT_STROKE_DP = 2f
+private const val EDIT_DASH_DP = 8f
 
 /**
  * The label's size as a fraction of the cell's shorter side. It is held between [Type.LABEL], the size every
@@ -83,6 +88,8 @@ class FixedCell(
     val icon: Int,
     val labelSp: Float,
     val gap: Int,
+    /** Edit mode: every tile wears a dashed accent outline, so it reads as something to hold and move. */
+    val editing: Boolean = false,
 )
 
 /**
@@ -219,8 +226,8 @@ class Deck(
         this.onTap = onTap
         this.onClose = onClose
         clear()
-        // Controls tiles keep one size on every page, so a page with fewer of them sits in the middle of the page.
-        holder.gravity = if (fixed != null) Gravity.CENTER_VERTICAL else Gravity.NO_GRAVITY
+        // Controls tiles keep one size on every page, and a short page starts at the top left like a full one.
+        holder.gravity = Gravity.NO_GRAVITY
         if (tiles.isEmpty()) return
         val planned = plan(bare())
         grid = planned
@@ -380,9 +387,11 @@ class Deck(
             // A tile on its way to another row, or held, is drawn outside this one.
             clipChildren = false
             val missing = grid.columns - line.size
-            val half = missing / 2f
+            // A fixed grid (Controls) starts every row at the left, so a short page keeps the places of a full one.
+            val atStart = fixed != null
+            val half = if (atStart) missing.toFloat() else missing / 2f
             val gap = ui.dp(Space.S)
-            val edge = (missing * gap / 2f).toInt()
+            val edge = if (atStart) 0 else (missing * gap / 2f).toInt()
 
             fun spacer(start: Int) =
                 addView(
@@ -391,7 +400,7 @@ class Deck(
                         marginStart = start
                     },
                 )
-            if (missing > 0) spacer(0)
+            if (missing > 0 && !atStart) spacer(0)
             line.forEachIndexed { column, tile ->
                 addView(
                     cell(tile, grid, first + column),
@@ -400,7 +409,7 @@ class Deck(
                     },
                 )
             }
-            if (missing > 0) spacer(edge)
+            if (missing > 0) spacer(if (atStart) missing * gap else edge)
         }
 
     /**
@@ -484,7 +493,7 @@ class Deck(
         ui.text("", grid.labelSp, ui.palette.ink, face = Type.bold).apply {
             gravity = Gravity.CENTER
             minHeight = ui.dp(Space.BUTTON)
-            if (fixed != null) background = ui.rounded(ui.palette.faint, Space.CARD_RADIUS)
+            fixed?.let { background = tileBackground(it.editing) }
             ui.tappable(this, if (fixed != null) Space.CARD_RADIUS else Space.PANEL_RADIUS) { launch(tile, this) }
             reorderable(this, tile, position)
             // A long name is cut rather than wrapped, so every button in the grid stays one row tall.
@@ -496,6 +505,21 @@ class Deck(
             stateDescription = tile.note
             buttons[tile.tag] = this
             dress(this, tile, grid)
+        }
+
+    /** A Controls tile: a fill, an outline in the light theme where the fill is faint, a dashed one while editing. */
+    private fun tileBackground(editing: Boolean): GradientDrawable =
+        ui.rounded(ui.palette.faint, Space.CARD_RADIUS).apply {
+            when {
+                editing -> {
+                    val dash = ui.dp(EDIT_DASH_DP).toFloat()
+                    setStroke(ui.dp(EDIT_STROKE_DP), ui.palette.accent, dash, dash / 2)
+                }
+
+                !ui.palette.dark -> {
+                    setStroke(ui.dp(Space.HAIR), ui.palette.line)
+                }
+            }
         }
 
     /**

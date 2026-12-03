@@ -48,6 +48,7 @@
     <item>Which pages are open</item>
     <item>Your answers</item>
     <item>Your switches</item>
+    <item>Device ID</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>Touches, keys, text you type, gamepad and pen strokes, and buttons such as volume and brightness. Only while a laptop is connected.</item>
@@ -56,6 +57,7 @@
     <item>Which dashboard pages the phone is showing, so the laptop reads CPU or AI data only while one is on screen.</item>
     <item>The PIN you type, and Approve or Deny for an AI tool’s permission request.</item>
     <item>Notifications, Developer mode, where captures are saved, pen size and colour, and whether to report the app in front.</item>
+    <item>A different ID for each laptop, so pairing again replaces the old pairing.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>What the laptop is doing</item>

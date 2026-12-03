@@ -534,10 +534,11 @@ final class DispatcherTests: XCTestCase {
         XCTAssertEqual(input.calls.count, 1)
     }
 
-    func testNotificationsAreDropped() {
+    func testNotificationsPressFnN() {
         dispatcher.handle(.runAction(id: ActionId.notifications.rawValue))
 
-        XCTAssertEqual(dispatcher.dropped, 1)
+        XCTAssertEqual(dispatcher.dropped, 0)
+        XCTAssertEqual(input.calls, ["chord 63,45"])
     }
 
     func testMutingTheMicrophoneTogglesIt() {
@@ -723,4 +724,68 @@ final class DispatcherTests: XCTestCase {
         XCTAssertEqual(seen, [true, false])
         XCTAssertEqual(dispatcher.dropped, 2)
     }
+
+    func testBackAndForwardAreCommandBracketChords() {
+        dispatcher.handle(.runAction(id: ActionId.navBack.rawValue))
+        dispatcher.handle(.runAction(id: ActionId.navForward.rawValue))
+
+        XCTAssertEqual(input.calls, ["chord 55,33", "chord 55,30"])
+        XCTAssertEqual(dispatcher.dropped, 0)
+    }
+
+    func testASeekReachesTheMediaSourceAsSignedSeconds() {
+        let source = SecondsSeekMedia()
+        dispatcher.media = source
+
+        dispatcher.handle(.text(kind: TextKind.mediaSeek.rawValue, value: "+10"))
+        dispatcher.handle(.text(kind: TextKind.mediaSeek.rawValue, value: "-15"))
+
+        XCTAssertEqual(source.seconds, [10, -15])
+        XCTAssertEqual(dispatcher.dropped, 0)
+    }
+
+    func testASeekThatIsNotASignedNumberOfSecondsIsDroppedAndCounted() {
+        let source = SecondsSeekMedia()
+        dispatcher.media = source
+        let hostile = ["", "10", "+", "+0", "-0", "+601", "-9999", " +10", "+1e2", "+1.5", "+\u{0661}\u{0660}"]
+
+        for value in hostile {
+            dispatcher.handle(.text(kind: TextKind.mediaSeek.rawValue, value: value))
+        }
+
+        XCTAssertEqual(source.seconds, [])
+        XCTAssertEqual(dispatcher.dropped, hostile.count)
+    }
+
+    func testASeekWithNoMediaSourceIsDroppedAndCounted() {
+        dispatcher.handle(.text(kind: TextKind.mediaSeek.rawValue, value: "+10"))
+
+        XCTAssertEqual(dispatcher.dropped, 1)
+    }
+
+    func testASeekLandsInsideTheTrack() {
+        XCTAssertEqual(MediaSeek.target(position: 50, duration: 100, delta: 10), 60)
+        XCTAssertEqual(MediaSeek.target(position: 5, duration: 100, delta: -15), 0)
+        XCTAssertEqual(MediaSeek.target(position: 95, duration: 100, delta: 10), 100)
+        XCTAssertNil(MediaSeek.target(position: 5, duration: 0, delta: 10))
+    }
+}
+
+/// A media source that writes down the seconds it was asked to move by.
+private final class SecondsSeekMedia: MediaSource {
+    var changed: (() -> Void)?
+    var seconds: [Int] = []
+
+    var seeksBySeconds: Bool { true }
+
+    func read() -> MediaInfo { MediaInfo.none }
+
+    func seek(percent: Int) -> Bool { false }
+
+    func seek(bySeconds seconds: Int) -> Bool {
+        self.seconds.append(seconds)
+        return true
+    }
+
+    func icon(forApp app: String) -> [UInt8]? { nil }
 }

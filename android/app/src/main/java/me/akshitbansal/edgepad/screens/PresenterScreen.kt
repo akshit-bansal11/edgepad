@@ -83,7 +83,7 @@ class PresenterScreen(
             canvas.laserSize = settings.laserSize
             canvas.laserTrail = settings.laserTrail
             val stage = LinearLayout.LayoutParams(wide, 0, 1f).apply { setMargins(side, gap, side, gap) }
-            val previous = ui.button(ui.string(R.string.presenter_previous), Ui.Style.OUTLINED) { step(-1) }
+            val previous = ui.button(ui.string(R.string.presenter_previous), Ui.Style.FILLED) { step(-1) }
             val next = ui.button(ui.string(R.string.presenter_next), Ui.Style.FILLED) { step(1) }
             if (landscape) {
                 addView(landscapeStage(previous, next), stage)

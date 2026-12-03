@@ -341,13 +341,19 @@ internal sealed class TrustStore(string path, Func<long>? clock = null)
     /// Forgets one phone and keeps the others, for a Forget chosen from the list. True when <paramref name="address"/>
     /// is no longer trusted: it was removed, or was not there. False when the file could not be read or rewritten; the
     /// phone is then still trusted. Like <see cref="Forget"/> it moves <see cref="Generation"/> on, so a question open
-    /// across it saves nothing.
+    /// across it saves nothing, unless <paramref name="closeQuestions"/> is false.
     /// </summary>
-    public bool ForgetOne(string address)
+    public bool ForgetOne(string address, bool closeQuestions = true)
     {
         lock (gate)
         {
-            generation++;
+            // A pairing removed on its own (the sweep, a newer pairing of the same phone) leaves every other phone's open
+            // question to be answered; only a Forget the owner chose closes them.
+            if (closeQuestions)
+            {
+                generation++;
+            }
+
             Connections.Forget(address);
             unsaved.Remove(address);
             if (IsDeclined(address))

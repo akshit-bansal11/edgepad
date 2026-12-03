@@ -16,7 +16,7 @@ public sealed class UiTests
         var status = TrayStatus.Describe(LaptopStatus.Connected("Pixel", PhoneWay.Bluetooth));
 
         Assert.Equal("Phone connected", status.Headline);
-        Assert.Equal("Connected", status.Badge);
+        Assert.Equal(string.Empty, status.Badge);
         Assert.Equal("Pixel · Bluetooth", status.Line);
         Assert.False(status.Waiting);
         Assert.True(status.Connected);
@@ -27,7 +27,7 @@ public sealed class UiTests
     {
         var status = TrayStatus.Describe(LaptopStatus.Connected("Pixel", PhoneWay.WifiOrUsb));
 
-        Assert.Equal("Connected", status.Badge);
+        Assert.Equal(string.Empty, status.Badge);
         Assert.Equal("Pixel · Wi-Fi or USB", status.Line);
     }
 
@@ -41,7 +41,7 @@ public sealed class UiTests
             var status = TrayStatus.Describe(line);
 
             Assert.Equal("No phone connected", status.Headline);
-            Assert.Equal("Waiting", status.Badge);
+            Assert.Equal(string.Empty, status.Badge);
             Assert.Equal(line.Text, status.Line);
             Assert.True(status.Waiting);
             Assert.False(status.Problem);

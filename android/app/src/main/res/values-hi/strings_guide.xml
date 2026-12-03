@@ -10,7 +10,7 @@
   <string name="guide_find_laptop">मेरा लैपटॉप ढूंढें</string>
   <string name="guide_step_description">%2$d में से पेज %1$d</string>
 
-  <string name="guide_features_kicker">1 · Edgepad क्यों</string>
+  <string name="guide_features_kicker">2 · Edgepad क्यों</string>
   <string name="guide_features_title">आपका लैपटॉप, कमरे के दूसरे कोने से।</string>
   <string-array name="guide_features_keys">
     <item>रियल-टाइम</item>
@@ -27,7 +27,7 @@
     <item>हैप्टिक झटके, लाइट और डार्क, पोर्ट्रेट या लैंडस्केप (कीबोर्ड और गेमपैड लैंडस्केप में ही रहते हैं), आपके अपने मीडिया और गेमपैड लेआउट।</item>
   </string-array>
 
-  <string name="guide_anatomy_kicker">2 · बनावट</string>
+  <string name="guide_anatomy_kicker">3 · बनावट</string>
   <string name="guide_anatomy_title">आठ हिस्से, एक स्क्रीन।</string>
   <string-array name="guide_anatomy_keys">
     <item>टचपैड</item>
@@ -50,7 +50,7 @@
     <item>बटनों का ग्रिड जो लैपटॉप पर कोई प्रोग्राम, फ़ाइल या वेब पता खोलते हैं; यह “कंट्रोल” के पीछे है। किसी को दबाए रखकर अपने क्रम में खींचें, या खुला होने पर उसे बंद करें; दस से ज़्यादा हों तो बाकी पेजों पर चले जाते हैं, जहां उंगली सरकाकर पहुंचते हैं।</item>
   </string-array>
 
-  <string name="guide_surface_kicker">3 · कंट्रोल स्क्रीन</string>
+  <string name="guide_surface_kicker">4 · कंट्रोल स्क्रीन</string>
   <string name="guide_surface_title">काम उंगलियां करती हैं।</string>
   <string-array name="guide_surface_keys">
     <item>एक उंगली</item>
@@ -67,7 +67,7 @@
     <item>कंट्रोल स्क्रीन सेटिंग्स › कोने में हर डायल चुना जाता है, और हर कोने को दो में बांटा जा सकता है, हर किनारे पर एक। डायल का एहसास संवेदनशीलता, साइज़ और हैप्टिक तय करता है। बाकी को टचपैड में बदला जाता है।</item>
   </string-array>
 
-  <string name="guide_keyboard_kicker">4 · कीबोर्ड</string>
+  <string name="guide_keyboard_kicker">5 · कीबोर्ड</string>
   <string name="guide_keyboard_title">सोफ़े से ही टाइप करें।</string>
   <string-array name="guide_keyboard_keys">
     <item>खोलें</item>
@@ -82,7 +82,7 @@
     <item>ऊपर का वापस तीर, या सिस्टम का वापस जाने का जेस्चर।</item>
   </string-array>
 
-  <string name="guide_gamepad_kicker">5 · गेमपैड</string>
+  <string name="guide_gamepad_kicker">6 · गेमपैड</string>
   <string name="guide_gamepad_title">जेब में एक कंट्रोलर।</string>
   <string-array name="guide_gamepad_keys">
     <item>खोलें</item>
@@ -97,7 +97,7 @@
     <item>गेमपैड सेटिंग्स › लेआउट बदलें। कंट्रोल को वहां खींचें जहां आपके अंगूठे पहुंचते हैं; साइज़ बदलने के लिए किसी को दबाए रखें।</item>
   </string-array>
 
-  <string name="guide_connect_kicker">6 · कनेक्ट करें</string>
+  <string name="guide_connect_kicker">1 · कनेक्ट करें</string>
   <string name="guide_connect_title">अपना लैपटॉप कनेक्ट करें।</string>
   <string-array name="guide_connect_keys">
     <item>लैपटॉप पर</item>

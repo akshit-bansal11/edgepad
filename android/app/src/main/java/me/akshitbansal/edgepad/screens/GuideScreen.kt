@@ -33,6 +33,14 @@ object GuideScreen {
 
     private val pages =
         listOf(
+            // First, because a first run needs it before anything else. It shares the picture of the page after it.
+            Page(
+                R.string.guide_connect_kicker,
+                R.string.guide_connect_title,
+                R.array.guide_connect_keys,
+                R.array.guide_connect_values,
+                GuideArt.Kind.FEATURES,
+            ),
             Page(
                 R.string.guide_features_kicker,
                 R.string.guide_features_title,
@@ -68,14 +76,6 @@ object GuideScreen {
                 R.array.guide_gamepad_values,
                 GuideArt.Kind.GAMEPAD,
             ),
-            // Drawn with the phone-and-laptop picture of the first page, which is the link this page is about.
-            Page(
-                R.string.guide_connect_kicker,
-                R.string.guide_connect_title,
-                R.array.guide_connect_keys,
-                R.array.guide_connect_values,
-                GuideArt.Kind.FEATURES,
-            ),
         )
 
     private const val ART_DP = 132f
@@ -89,7 +89,10 @@ object GuideScreen {
     // middle of a full-size touch target.
     private const val DOT_DP = 8f
     private const val DOT_CURRENT_DP = 22f
-    private const val ENTER_DP = 18f
+    private const val ENTER_DP = 10f
+
+    /** The fade a page change takes with Reduce motion on. */
+    private const val REDUCED_MS = 160L
     private const val EASE_X1 = 0.2f
     private const val EASE_Y1 = 0.7f
     private const val EASE_X2 = 0.2f
@@ -145,7 +148,7 @@ object GuideScreen {
                         } else {
                             null
                         }
-                    ui.page(bar, footer = find) {
+                    ui.page(bar, footer = find, scrollBar = true) {
                         everything(ui)
                         uses()
                     }
@@ -185,6 +188,10 @@ object GuideScreen {
                                 }
                             }
                         }
+                    // Next and Done are one width, so the button does not jump on the last step.
+                    val labels = listOf(R.string.guide_next, R.string.guide_done)
+                    val widest = labels.maxOf { next.paint.measureText(ui.string(it)) }
+                    next.minWidth = (widest + 2 * ui.dp(Space.L)).toInt()
                     // Sideways there is no height to spare: the dots sit between the buttons in one row.
                     val pinned: Column.() -> Unit = {
                         if (!ui.landscape) add(dots, Space.S)
@@ -219,9 +226,9 @@ object GuideScreen {
                             if (ui.landscape) 0f else Space.M,
                         )
                     }
-                    ui.page(bar, footer = pinned) {
+                    ui.page(bar, footer = pinned, scrollBar = true) {
                         one(ui, pages[step])
-                        if (step == 0) uses()
+                        if (pages[step].kicker == R.string.guide_features_kicker) uses()
                     }
                 }
             root.addView(page)
@@ -392,6 +399,14 @@ object GuideScreen {
         direction: Int,
     ) {
         content.alpha = 0f
+        if (Carry.reduceMotion) {
+            content
+                .animate()
+                .alpha(1f)
+                .setDuration(REDUCED_MS)
+                .start()
+            return
+        }
         // "Next" comes from the end side: the right in English, the left in Arabic.
         val side = if (content.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1 else 1
         content.translationX = side * direction * ui.dp(ENTER_DP).toFloat()

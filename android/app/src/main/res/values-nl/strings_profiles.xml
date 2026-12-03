@@ -4,7 +4,7 @@
   <string name="profiles_title">App-profielen</string>
   <string name="profiles_toggle">Draaiknoppen en gebaren wisselen per app</string>
   <string name="profiles_caption">De laptop geeft aan deze telefoon door welke app vooraan staat, alleen zolang dit aan staat. Er wordt niets op de laptop bewaard.</string>
-  <string name="profiles_empty">Nog geen profielen. Haal op de laptop een app naar voren en voeg die hier toe.</string>
+  <string name="profiles_empty">Haal op de laptop een app naar voren en voeg die hier toe.</string>
   <string name="profiles_add_current">Voorste app toevoegen</string>
   <string name="profiles_add_open">App toevoegen</string>
   <string name="profiles_pick_loading">Open apps zoeken…</string>

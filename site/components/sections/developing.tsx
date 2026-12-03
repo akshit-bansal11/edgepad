@@ -224,8 +224,9 @@ export function DevelopingSections({ protocolVersion }: { protocolVersion: numbe
             <p className="text-base font-bold">Laptop app</p>
             <ul className="text-dim mt-3 space-y-2 text-[0.9375rem] leading-relaxed">
               <li>
-                The .NET SDK version pinned in <C>global.json</C>: 10.0.401, with
-                <C>rollForward: latestFeature</C>.
+                The .NET SDK version pinned in <C>global.json</C>: 11.0.100, exactly;{" "}
+                <C>rollForward</C> is <C>disable</C>, so with any other SDK the build
+                stops, saying no compatible .NET SDK was found.
               </li>
               <li>
                 Windows 10 version 2004 or later for the Windows app, because it builds

@@ -42,6 +42,13 @@ public sealed class UinputTests
     }
 
     [Fact]
+    public void BackAndForwardAreTheMouseSideButtons()
+    {
+        Assert.Equal(0x113, LinuxInput.SideButton(back: true));
+        Assert.Equal(0x114, LinuxInput.SideButton(back: false));
+    }
+
+    [Fact]
     public void UinputAbsSetupIsTheKernelsTwentyEightBytes()
     {
         Assert.Equal(28, Unsafe.SizeOf<UinputAbsSetup>());

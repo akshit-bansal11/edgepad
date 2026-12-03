@@ -104,8 +104,12 @@ internal sealed class NetworkServer(
             listener = opened;
             advertiser = announcing;
             running = stopping;
-            return true;
         }
+
+        // Outside the lock: a first sweep may move pairings.txt and ask the keyring, which can hang a while, and Port,
+        // IsAnnounced and every connection take that lock.
+        Sweep();
+        return true;
     }
 
     /// <summary>Stops listening and announcing, and closes the links it handed on.</summary>
@@ -201,7 +205,10 @@ internal sealed class NetworkServer(
 
         // Proved: the listener's read and write deadlines no longer apply; the session keeps its own.
         done();
-        var link = new NetworkLink(socket, result);
+
+        // The phone's TEXT 43 device id is the link's business, not the session's: only here is its pairing known.
+        var address = result.Address;
+        var link = new NetworkLink(socket, result with { Secure = new DeviceIdTap(result.Secure, deviceId => OnDeviceId(address, deviceId)) });
         lock (gate)
         {
             if (stopping.IsCancellationRequested)
@@ -214,6 +221,13 @@ internal sealed class NetworkServer(
             _ = live.RemoveAll(ended => ended.Closed);
             live.Add(link);
         }
+
+        // When it last connected, which the 30-day sweep and the Security window go by: a resume counts, not only a pairing.
+        trust.Connections.Record(result.Address, DateTimeOffset.UtcNow);
+
+        // Once a day at most, a clock check otherwise. After the handshake, with this link live, so a sweep cannot take
+        // the pairing the phone has just proved.
+        Sweep();
 
         if (result.JustPaired)
         {
@@ -231,6 +245,56 @@ internal sealed class NetworkServer(
         {
             Log.Write($"A Wi-Fi or USB phone could not be served: {e.Message}");
             link.Release();
+        }
+    }
+
+    /// <summary>
+    /// Removes pairings with no device id that have not connected for 30 days (<see cref="PairedLinks.SweepIfDue"/>),
+    /// and their trust entries. Runs when listening starts and, at most once a day, as connections come in.
+    /// </summary>
+    private void Sweep()
+    {
+        // The clock first: reading the last-connected times on every connection would cost a file read for each.
+        if (!paired.SweepDue)
+        {
+            return;
+        }
+
+        // Times that cannot be read would make every phone look unused: no sweep until they can (Read logs why), and no
+        // new try for a day, or every connection would read the file again.
+        if (trust.Connections.TrySnapshot() is not { } lastConnected)
+        {
+            paired.SweepSkipped();
+            return;
+        }
+
+        // A phone connected now is in use, however old its handshake record: a pre-5.3 phone has no device id to spare it.
+        HashSet<string> liveNow;
+        lock (gate)
+        {
+            liveNow = new HashSet<string>(live.Where(link => !link.Closed).Select(link => link.Address), StringComparer.OrdinalIgnoreCase);
+        }
+
+        foreach (var (id, _) in paired.SweepIfDue(address => liveNow.Contains(address) ? DateTimeOffset.UtcNow : lastConnected(address)))
+        {
+            _ = trust.ForgetOne(PairedLinks.AddressOf(id), closeQuestions: false);
+        }
+    }
+
+    /// <summary>
+    /// TEXT 43 on the live link of <paramref name="address"/>: the device id is kept beside its pairing, and an older
+    /// pairing of the same phone goes, out of the trust file too, so the Security window does not list it twice.
+    /// </summary>
+    private void OnDeviceId(string address, string deviceId)
+    {
+        if (PairedLinks.IdOf(address) is not { } id)
+        {
+            return;
+        }
+
+        foreach (var (older, _) in paired.SetDeviceId(id, deviceId))
+        {
+            _ = trust.ForgetOne(PairedLinks.AddressOf(older), closeQuestions: false);
         }
     }
 }

@@ -39,6 +39,9 @@ interface LinkTransport {
     /** The address of the laptop this transport is connected to, or null (Bluetooth, or not connected yet). */
     val peer: InetAddress? get() = null
 
+    /** The device id to send as TEXT 43 once the laptop has taken this phone; null on a link that sends none. */
+    val deviceId: String? get() = null
+
     fun close()
 }
 

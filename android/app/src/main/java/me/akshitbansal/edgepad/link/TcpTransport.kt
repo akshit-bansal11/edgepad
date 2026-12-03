@@ -50,6 +50,9 @@ class TcpTransport(
 
     override val peer: InetAddress? get() = connectedHost
 
+    @Volatile override var deviceId: String? = null
+        private set
+
     override fun open(
         showCode: (Sas) -> Unit,
         confirmed: () -> Boolean,
@@ -163,6 +166,14 @@ class TcpTransport(
             result.pairingKey.fill(0)
         }
         s.soTimeout = 0
+        // Read here, where the keys already are, for LaptopLink to send once the laptop has taken this phone. A device
+        // id that cannot be saved costs only this link's TEXT 43, never the link.
+        deviceId =
+            try {
+                stored.deviceIdFor(laptopId)
+            } catch (e: IOException) {
+                null
+            }
         return Streams(channel.input, channel.output)
     }
 

@@ -22,6 +22,7 @@ import android.view.MotionEvent
 import android.view.RoundedCorner
 import android.view.Surface
 import android.view.View
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Toast
@@ -35,11 +36,13 @@ import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.drawFitted
+import me.akshitbansal.edgepad.fitText
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.link.Output
 import me.akshitbansal.edgepad.link.OutputName
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.ControlId
+import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.OutputKind
 import me.akshitbansal.edgepad.screens.Carry
@@ -138,7 +141,13 @@ class ControlSurface(
             if (shapes.isEmpty()) null else ::runShape,
             // Capture keeps hold-still as its only drag.
             tapDrag = !trackpadOnly,
-            sink = send,
+            // Back and Forward bound on a laptop that had NAV_KEYS go nowhere on one that does not.
+            sink = { frame ->
+                val navKey =
+                    frame is Frame.RunAction &&
+                        (frame.id == ActionId.NAV_BACK.id || frame.id == ActionId.NAV_FORWARD.id)
+                if (!navKey || Feature.NAV_KEYS in state.features) send(frame)
+            },
         )
     private val hapticsOn = settings.haptics
 
@@ -175,6 +184,13 @@ class ControlSurface(
     /** The mouse button the finger on a drag button holds down (TrackpadRecognizer.LEFT or RIGHT), or -1. */
     private var dragSide = -1
     private var pressedPill = false
+
+    /** The "hidden" or "locked" pill as a tap target, and a finger down on it: a tap puts the pad back (#23). */
+    private val captionHit = RectF()
+    private var pressedCaption = false
+
+    /** Told when a tap on the pill brought the dials back, so the Controls switch that hid them reads off. */
+    var onDialsRestored: (() -> Unit)? = null
 
     /** How much of the dials, top row and media shows: easing from 0 to 1 when Air mouse ends. */
     private var chromeAlpha = 1f
@@ -289,7 +305,7 @@ class ControlSurface(
 
     // AND-A-16: hiding the dials wears its own icon, so the one lock button no longer looks the same in both modes.
     private val focusIconOn = icon(R.drawable.ic_eye_off, accent)
-    private val lockButton = TopButton(icon(R.drawable.ic_lock, dim), side = 0.5f, open = { tapLock() })
+    private val lockButton = TopButton(icon(R.drawable.ic_lock, dim), side = 1.5f, open = { tapLock() })
     private val topButtons =
         if (trackpadOnly) {
             emptyList()
@@ -297,8 +313,9 @@ class ControlSurface(
             listOf(
                 TopButton(icon(R.drawable.ic_controls, dim), side = -1.5f, open = onOpenControls),
                 TopButton(icon(R.drawable.ic_battery_keyboard, dim), side = -0.5f, open = ::typeText),
+                // The gear next to the keyboard and the lock last, away from it: a reach for Settings no longer locks.
+                TopButton(icon(R.drawable.ic_settings, dim), side = 0.5f, open = onOpenSettings),
                 lockButton,
-                TopButton(icon(R.drawable.ic_settings, dim), side = 1.5f, open = onOpenSettings),
             )
         }
     private val speakerIcon = icon(R.drawable.ic_battery_speaker, accent)
@@ -325,9 +342,9 @@ class ControlSurface(
         } else {
             mapOf(
                 action(R.id.action_play_pause, R.string.surface_play_pause) to { send(ActionId.PLAY_PAUSE.frame()) },
-                action(R.id.action_next_track, R.string.surface_next) to { send(ActionId.NEXT_TRACK.frame()) },
+                action(R.id.action_next_track, R.string.surface_next) to { send(transportFrame(ActionId.NEXT_TRACK)) },
                 action(R.id.action_previous_track, R.string.surface_previous) to {
-                    send(ActionId.PREVIOUS_TRACK.frame())
+                    send(transportFrame(ActionId.PREVIOUS_TRACK))
                 },
                 action(R.id.action_controls, R.string.surface_controls) to onOpenControls,
                 action(R.id.action_type_text, R.string.keyboard_type_text) to ::typeText,
@@ -367,6 +384,7 @@ class ControlSurface(
     private val nextHit = RectF()
     private val transportRects = FloatArray(PieceGeometry.TRANSPORT_RECTS)
     private var titleLine = ""
+    private var titleSize = 0f
     private var subLine = ""
 
     /**
@@ -621,7 +639,9 @@ class ControlSurface(
         if (cutouts.isEmpty()) cutouts = display?.cutout?.boundingRects.orEmpty()
         topShift = strip.cutoutShift(w, cutouts, dp(Space.XS), dp(stripRoom))
         layoutPieces(w.toFloat(), h.toFloat())
-        widgets.layout(w.toFloat(), h.toFloat())
+        // The widgets keep off the bottom edge by the gesture bar and a margin, so no corner clips a card.
+        val navigation = insets?.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())?.bottom ?: 0
+        widgets.layout(w.toFloat(), h.toFloat(), navigation + dp(Space.M))
         strip.layout(w, topShift, dp(stripRoom))
         // No ruler runs under the buttons at the top, and neighbours stop short of each other — which is
         // what keeps two dials on the same edge clear of each other.
@@ -799,14 +819,16 @@ class ControlSurface(
                 width - 2 * dp(painter.halfLengthDp + Space.L) - media(LOGO_DP) - dp(Space.M),
                 media(NOW_PLAYING_MIN_TEXT_DP),
             )
-        titleLine =
-            TextUtils
-                .ellipsize(
-                    playing.ifEmpty { nothingPlaying },
-                    titlePaint,
-                    room,
-                    TextUtils.TruncateAt.END,
-                ).toString()
+        // A long title shrinks a step first, so a large system font still shows the whole of a short one (#17).
+        val titleBase = titlePaint.textSize
+        val fitted =
+            fitText(playing.ifEmpty { nothingPlaying }, room, titleBase, TITLE_FLOOR) { s, size ->
+                titlePaint.textSize = size
+                titlePaint.measureText(s)
+            }
+        titlePaint.textSize = titleBase
+        titleLine = fitted.text
+        titleSize = fitted.size
         // The app's name as the laptop spells it: sentence case, never shouted.
         val app = state.app
         val sub =
@@ -889,6 +911,7 @@ class ControlSurface(
                 scrubbing,
                 if (scrubbing) scrubFraction else playedFraction(),
                 state.mediaIcons,
+                titleSize,
             )
             surfacePainter.drawTransport(
                 canvas,
@@ -1110,7 +1133,13 @@ class ControlSurface(
             fill,
         )
         canvas.drawText(captionLine, centre, baseline, captionPaint)
+        val reachX = maxOf(captionHalfWidth, dp(Space.TOUCH) / 2)
+        val reachY = maxOf(halfHeight, dp(Space.TOUCH) / 2)
+        captionHit.set(centre - reachX, middle - reachY, centre + reachX, middle + reachY)
     }
+
+    /** Whether the pill drawn now says "hidden" or "locked", which a tap on it undoes. */
+    private fun captionUndoable(): Boolean = captionLine.isNotEmpty() && !airMode && (locked || dialsHidden)
 
     /** The touch ended on the trackpad: the gestures it used no longer need their hint. */
     private fun learnHints(event: MotionEvent) {
@@ -1295,7 +1324,16 @@ class ControlSurface(
                 pressedStrip = false
                 val onPill = pressedPill
                 pressedPill = false
+                val onCaption = pressedCaption
+                pressedCaption = false
                 when {
+                    onCaption -> {
+                        if (captionHit.contains(event.x, event.y)) {
+                            performClick()
+                            undoCaption()
+                        }
+                    }
+
                     onPill -> {
                         if (pillHit.contains(event.x, event.y)) {
                             performClick()
@@ -1358,6 +1396,10 @@ class ControlSurface(
                 pressedPill = true
             }
 
+            captionUndoable() && captionHit.contains(x, y) -> {
+                pressedCaption = true
+            }
+
             // Only a finger on a button holds it, and only on an unlocked pad: a resting finger elsewhere just aims.
             airMode && !locked && leftHit.contains(x, y) -> {
                 pressDrag(TrackpadRecognizer.LEFT)
@@ -1376,7 +1418,7 @@ class ControlSurface(
                 buttonDown = button
                 haptic()
                 Sounds.click(context)
-                send(button.frame())
+                send(transportFrame(button))
             }
 
             media && !scrubOnADial && state.duration > 0 && progressHit.contains(x, y) -> {
@@ -1592,6 +1634,7 @@ class ControlSurface(
         pressedTop = null
         pressedStrip = false
         pressedPill = false
+        pressedCaption = false
         scrubbing = false
         fingerCount = 0
         trailLength = 0
@@ -1604,7 +1647,18 @@ class ControlSurface(
 
     private fun onTrackpad(): Boolean =
         !locked && activeDial < 0 && buttonDown == null && pressedTop == null && !pressedStrip && !scrubbing &&
-            dragSide < 0 && !pressedPill
+            dragSide < 0 && !pressedPill &&
+            !pressedCaption
+
+    /** A tap on the pill: a locked pad unlocks, and hidden dials come back. */
+    private fun undoCaption() {
+        if (locked) {
+            tapLock()
+        } else {
+            setDialsHidden(false)
+            onDialsRestored?.invoke()
+        }
+    }
 
     /** A tap on the lock button, by finger or accessibility action: it locks the trackpad and nothing else. */
     private fun tapLock() {
@@ -1744,6 +1798,19 @@ class ControlSurface(
         trailLength = minOf(trailLength + 1, TRAIL)
     }
 
+    /** Whether the skip buttons jump by seconds: on in Media layout, the laptop seeks, and the track has a timeline. */
+    private fun seeking(): Boolean =
+        Seek.active(settings.seekBySeconds, Feature.SEEK in state.features, state.duration > 0)
+
+    /** Skip buttons seek by seconds when [seeking]; otherwise they are the previous and next track. */
+    private fun transportFrame(action: ActionId): Frame =
+        Seek.route(action, seeking(), settings.seekBack, settings.seekForward)
+
+    private fun seekName(
+        plural: Int,
+        seconds: Int,
+    ): String = context.resources.getQuantityString(plural, seconds, seconds)
+
     private fun transportAt(
         x: Float,
         y: Float,
@@ -1815,7 +1882,19 @@ class ControlSurface(
             info.contentDescription = "${info.contentDescription}. $leftDescription. $rightDescription"
             info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_air_off, pillLine))
         }
-        for (action in accessibilityActions.keys) info.addAction(action)
+        val seconds = seeking()
+        for (action in accessibilityActions.keys) {
+            // Jumping by seconds, the skip actions say so, with the seconds set in Media layout.
+            if (!seconds || (action.id != R.id.action_next_track && action.id != R.id.action_previous_track)) {
+                info.addAction(action)
+            }
+        }
+        if (seconds) {
+            val back = seekName(R.plurals.surface_seek_back, settings.seekBack)
+            val forward = seekName(R.plurals.surface_seek_forward, settings.seekForward)
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_previous_track, back))
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_next_track, forward))
+        }
         // Labelled with what the strip shows, so the levels are read when the user looks, never announced.
         if (!trackpadOnly) {
             val label = strip.summary.ifEmpty { context.getString(R.string.battery_title) }
@@ -1914,6 +1993,9 @@ class ControlSurface(
         const val NOW_PLAYING_HEIGHT_DP = 52f
         const val LOGO_DP = 40f
         private const val NOW_PLAYING_MIN_TEXT_DP = 120f
+
+        /** How far a long now-playing title shrinks, as a share of its size, before it is cut short. */
+        private const val TITLE_FLOOR = 0.8f
 
         private val CORNER_POSITIONS =
             intArrayOf(

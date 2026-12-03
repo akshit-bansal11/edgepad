@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_section_icons">Icons</string>
+  <string name="controls_section_pages">Pages</string>
+  <string name="device_failed_unreachable">Not reachable: laptop asleep, off this network, or Edgepad not running</string>
+  <string name="how_to_connect">How to connect</string>
+  <string name="more_ways_address_hint">Type the laptop’s address</string>
+  <string name="more_ways_bluetooth_hint">Pair a laptop in Android settings</string>
+  <string name="more_ways_usb_hint">Opens Android settings</string>
+  <string name="profile_no_changes">No changes</string>
+  <string name="profiles_empty_title">No profiles yet</string>
+  <string name="profiles_needs_master">Needs the switch above</string>
+  <string name="reduce_motion">Reduce motion</string>
+  <string name="settings_screens">Screens</string>
+  <string name="settings_screens_offline">Greyed-out pages open once a laptop is connected.</string>
+  <string name="pointer_speed_row">Pointer speed</string>
+</resources>

@@ -14,15 +14,16 @@ import me.akshitbansal.edgepad.surface.RulerPainter
 
 /**
  * A live corner of the control surface, drawn with the same painter at the length and height the sliders
- * hold, so a slide shows its effect at once. At true size while it fits the box; a longer ruler is drawn
- * scaled down, so the whole of it is always seen.
+ * hold, so a slide shows its effect at once, at the laptop's real volume once it has said what that is. At true size
+ * while it fits the box; a longer ruler is drawn scaled down, so the whole of it is always seen.
  */
 class DialPreview(
     context: Context,
     settings: Settings,
+    private val level: Float = SAMPLE_LEVEL,
 ) : View(context) {
     /** Android lint requires a (Context) constructor on every custom View; nothing inflates this one. */
-    constructor(context: Context) : this(context, Settings(context))
+    constructor(context: Context) : this(context, Settings(context), SAMPLE_LEVEL)
 
     private val density = resources.displayMetrics.density
     private val palette = Palette.of(context)
@@ -71,9 +72,13 @@ class DialPreview(
     private fun fit() {
         if (width == 0 || height == 0) return
         val need = (painter.halfLengthDp + FIT_PAD_DP) * density
-        scale = minOf(1f, minOf(width, height) / need)
-        perimeter = Perimeter(width / scale, height / scale, BEND_DP * density)
+        // Clear of the card's rounded corner, which would otherwise cut the ruler's first marks off.
+        val room = minOf(width, height) - INSET_DP * density
+        scale = minOf(1f, room / need)
+        perimeter = Perimeter((width - inset()) / scale, (height - inset()) / scale, BEND_DP * density)
     }
+
+    private fun inset() = INSET_DP * density
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
@@ -86,6 +91,7 @@ class DialPreview(
             border,
         )
         canvas.save()
+        canvas.translate(inset(), inset())
         canvas.scale(scale, scale)
         painter.draw(
             canvas,
@@ -93,14 +99,14 @@ class DialPreview(
             perimeter.lengthAt(0f),
             painter.halfLengthDp * density,
             painter.halfLengthDp * density,
-            LEVEL / unitsPerDp,
+            level / unitsPerDp,
             Dial.MAX_LEVEL / unitsPerDp,
             false,
             palette.ink,
             palette.accent,
             palette.dim,
             label,
-            LEVEL.toInt().toString(),
+            level.toInt().toString(),
             pt,
         )
         canvas.restore()
@@ -110,6 +116,9 @@ class DialPreview(
         /** A typical display's own rounding, which a tall dial widens. */
         const val BEND_DP = 24f
         const val FIT_PAD_DP = 48f
-        const val LEVEL = 50f
+        const val INSET_DP = 16f
+
+        /** What it shows before a laptop has said what its volume is. */
+        const val SAMPLE_LEVEL = 50f
     }
 }

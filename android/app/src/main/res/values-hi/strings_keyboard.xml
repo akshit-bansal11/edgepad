@@ -8,9 +8,9 @@
   <string name="macros_title">मैक्रो</string>
   <string name="keyboard_key_on">दबी है</string>
   <string name="keyboard_description">लैपटॉप के लिए ऑन-स्क्रीन कीबोर्ड</string>
-  <string name="keyboard_size">साइज़</string>
+  <string name="keyboard_size">लेआउट</string>
   <string name="keyboard_function_keys">फ़ंक्शन कीज़</string>
-  <string name="keyboard_with_fn">Fn के साथ</string>
-  <string name="keyboard_direct">सीधे</string>
+  <string name="keyboard_with_fn">पहले मीडिया कुंजियाँ</string>
+  <string name="keyboard_direct">पहले F कुंजियाँ</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
 </resources>

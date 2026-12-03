@@ -16,6 +16,6 @@ The phone app: Kotlin on Android platform views, with no UI framework. The contr
 | `overlay/` | The floating corner dials drawn over other apps. |
 | `update/` | The in-app updater. |
 
-`app/src/debug/.../gallery/` is a debug-only activity that renders one screen with sample state, so CI can screenshot every screen. Unit tests are in `app/src/test`.
+Unit tests are in `app/src/test`.
 
 Check with `pwsh scripts/check.ps1 -Only android` (ktlint, Android lint with warnings as errors, unit tests), or install a debug build with `cd android && ./gradlew installDebug`. More in [docs/DEVELOPING.md](../docs/DEVELOPING.md).

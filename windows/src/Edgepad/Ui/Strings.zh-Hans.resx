@@ -52,7 +52,7 @@
     <value>每天检查更新(&amp;C)</value>
   </data>
   <data name="Menu_CheckUpdatesNow" xml:space="preserve">
-    <value>立即检查更新</value>
+    <value>立即检查更新(&amp;U)</value>
   </data>
   <data name="Balloon_UpToDate" xml:space="preserve">
     <value>Edgepad {0} 已是最新版本。</value>
@@ -180,7 +180,7 @@
 输入过 PIN 的手机未能忘记：它们的列表无法删除。Edgepad 保持运行期间，每部手机每次连接都会被要求输入 PIN，但下次 Edgepad 启动时，这些手机在级别 2 下又会免于输入。</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>请再次选择“全部忘记”，或自行从下列位置删除 paired-links.txt：
+    <value>请再次选择“全部忘记”，或自行从下列位置删除 pairings.txt：
 
 {0}
 
@@ -467,14 +467,8 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Phone_NoneConnected" xml:space="preserve">
     <value>没有已连接的手机</value>
   </data>
-  <data name="Badge_Connected" xml:space="preserve">
-    <value>已连接</value>
-  </data>
   <data name="Badge_Problem" xml:space="preserve">
     <value>出现问题</value>
-  </data>
-  <data name="Badge_Waiting" xml:space="preserve">
-    <value>等待中</value>
   </data>
   <data name="Level_Microphone" xml:space="preserve">
     <value>麦克风</value>
@@ -495,13 +489,13 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
     <value>Wi-Fi 和 USB：手机可能找不到这台电脑。</value>
   </data>
   <data name="Menu_RestartAdmin" xml:space="preserve">
-    <value>以管理员身份重新启动</value>
+    <value>以管理员身份重新启动(&amp;A)</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
     <value>让 Edgepad 能在任务管理器等提升权限的窗口中输入。锁屏和 UAC 提示仍无法输入。</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
-    <value>安装 Edgepad {0}</value>
+    <value>安装 Edgepad {0}(&amp;I)</value>
   </data>
   <data name="Menu_UpdateDownloading" xml:space="preserve">
     <value>正在下载 {0}… {1}%</value>
@@ -513,13 +507,13 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
     <value>正在下载 {0}… {1} MB</value>
   </data>
   <data name="Menu_UpdateOpenPage" xml:space="preserve">
-    <value>打开发布页面</value>
+    <value>打开发布页面(&amp;O)</value>
   </data>
   <data name="Menu_UpdateLater" xml:space="preserve">
-    <value>稍后</value>
+    <value>稍后(&amp;L)</value>
   </data>
   <data name="Menu_UpdateSkip" xml:space="preserve">
-    <value>跳过此版本</value>
+    <value>跳过此版本(&amp;S)</value>
   </data>
   <data name="Balloon_UpdateReady" xml:space="preserve">
     <value>Edgepad {0} 可用。点击即可安装。</value>
@@ -549,16 +543,10 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
     <value>取消</value>
   </data>
   <data name="Menu_SendFile" xml:space="preserve">
-    <value>向手机发送文件…</value>
+    <value>向手机发送文件(&amp;S)…</value>
   </data>
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>已从手机收到 {0}。</value>
-  </data>
-  <data name="Balloon_FileFailed" xml:space="preserve">
-    <value>无法接收 {0}。</value>
-  </data>
-  <data name="Menu_Notifications" xml:space="preserve">
-    <value>在手机上显示通知</value>
   </data>
   <data name="Update_Install" xml:space="preserve">
     <value>安装</value>
@@ -619,9 +607,6 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   </data>
   <data name="Clip_SendToPhone" xml:space="preserve">
     <value>发送到手机</value>
-  </data>
-  <data name="Clip_Remove" xml:space="preserve">
-    <value>移除</value>
   </data>
   <data name="Clip_Sent" xml:space="preserve">
     <value>已发送到手机</value>
@@ -705,7 +690,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
     <value>统计(&amp;S)…</value>
   </data>
   <data name="Menu_DeveloperMode" xml:space="preserve">
-    <value>开发者模式</value>
+    <value>开发者模式(&amp;D)</value>
   </data>
   <data name="Menu_ForDevelopers" xml:space="preserve">
     <value>开发者(&amp;F)…</value>
@@ -720,7 +705,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
     <value>集成(&amp;I)</value>
   </data>
   <data name="Integrations_Title" xml:space="preserve">
-    <value>集成</value>
+    <value>统计</value>
   </data>
   <data name="Integrations_Intro" xml:space="preserve">
     <value>这里的所有功能在你打开之前都是关闭的。</value>
@@ -848,5 +833,14 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   </data>
   <data name="Phone_Unnamed" xml:space="preserve">
     <value>一部手机</value>
+  </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>详细信息在此日志文件中:</value>
+  </data>
+  <data name="Dialog_PinIcon" xml:space="preserve">
+    <value>在 Windows 11 中，Edgepad 图标可能藏在时钟旁的 ^ 箭头后面。将它拖到任务栏上即可一直显示。</value>
+  </data>
+  <data name="Balloon_PairAgain" xml:space="preserve">
+    <value>{0} 需要重新配对。请在手机上配对。</value>
   </data>
 </root>

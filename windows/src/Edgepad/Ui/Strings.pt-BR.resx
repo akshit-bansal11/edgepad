@@ -52,7 +52,7 @@
     <value>Verificar atuali&amp;zações diariamente</value>
   </data>
   <data name="Menu_CheckUpdatesNow" xml:space="preserve">
-    <value>Verificar atualizações agora</value>
+    <value>&amp;Verificar atualizações agora</value>
   </data>
   <data name="Balloon_UpToDate" xml:space="preserve">
     <value>O Edgepad {0} está atualizado.</value>
@@ -70,7 +70,7 @@
     <value>&amp;Atualização disponível</value>
   </data>
   <data name="Menu_Documentation" xml:space="preserve">
-    <value>&amp;Documentação</value>
+    <value>Docu&amp;mentação</value>
   </data>
   <data name="Menu_Discord" xml:space="preserve">
     <value>Disc&amp;ord</value>
@@ -180,7 +180,7 @@ Não foi possível esquecer os celulares confiáveis: o arquivo deles não pôde
 Não foi possível esquecer os celulares que digitaram o PIN: a lista deles não pôde ser removida. Enquanto o Edgepad continuar em execução, todo celular terá que digitar o PIN a cada conexão, mas esses celulares voltarão a dispensá-lo no nível 2 na próxima vez que o Edgepad iniciar.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>Escolha Esquecer tudo de novo, ou exclua paired-links.txt você mesmo em:
+    <value>Escolha Esquecer tudo de novo, ou exclua pairings.txt você mesmo em:
 
 {0}
 
@@ -467,14 +467,8 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Phone_NoneConnected" xml:space="preserve">
     <value>Nenhum celular conectado</value>
   </data>
-  <data name="Badge_Connected" xml:space="preserve">
-    <value>Conectado</value>
-  </data>
   <data name="Badge_Problem" xml:space="preserve">
     <value>Problema</value>
-  </data>
-  <data name="Badge_Waiting" xml:space="preserve">
-    <value>Aguardando</value>
   </data>
   <data name="Level_Microphone" xml:space="preserve">
     <value>Microfone</value>
@@ -495,13 +489,13 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
     <value>Wi-Fi e USB: os celulares podem não encontrar este notebook.</value>
   </data>
   <data name="Menu_RestartAdmin" xml:space="preserve">
-    <value>Reiniciar como administrador</value>
+    <value>Reiniciar como a&amp;dministrador</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
     <value>Permite que o Edgepad digite em janelas com privilégios elevados, como o Gerenciador de Tarefas. A tela de bloqueio e os avisos do UAC continuam fora de alcance.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
-    <value>Instalar o Edgepad {0}</value>
+    <value>&amp;Instalar o Edgepad {0}</value>
   </data>
   <data name="Menu_UpdateDownloading" xml:space="preserve">
     <value>Baixando {0}… {1}%</value>
@@ -513,13 +507,13 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
     <value>Baixando {0}… {1} MB</value>
   </data>
   <data name="Menu_UpdateOpenPage" xml:space="preserve">
-    <value>Abrir a página da versão</value>
+    <value>&amp;Abrir a página da versão</value>
   </data>
   <data name="Menu_UpdateLater" xml:space="preserve">
-    <value>Mais tarde</value>
+    <value>&amp;Mais tarde</value>
   </data>
   <data name="Menu_UpdateSkip" xml:space="preserve">
-    <value>Ignorar esta versão</value>
+    <value>I&amp;gnorar esta versão</value>
   </data>
   <data name="Balloon_UpdateReady" xml:space="preserve">
     <value>O Edgepad {0} está disponível. Clique para instalar.</value>
@@ -549,16 +543,10 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
     <value>Cancelar</value>
   </data>
   <data name="Menu_SendFile" xml:space="preserve">
-    <value>Enviar um arquivo para o celular…</value>
+    <value>E&amp;nviar um arquivo para o celular…</value>
   </data>
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} chegou do celular.</value>
-  </data>
-  <data name="Balloon_FileFailed" xml:space="preserve">
-    <value>Não foi possível receber {0}.</value>
-  </data>
-  <data name="Menu_Notifications" xml:space="preserve">
-    <value>Mostrar notificações no celular</value>
   </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Instalar</value>
@@ -619,9 +607,6 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   </data>
   <data name="Clip_SendToPhone" xml:space="preserve">
     <value>Enviar ao celular</value>
-  </data>
-  <data name="Clip_Remove" xml:space="preserve">
-    <value>Remover</value>
   </data>
   <data name="Clip_Sent" xml:space="preserve">
     <value>Enviado ao celular</value>
@@ -705,7 +690,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
     <value>&amp;Estatísticas…</value>
   </data>
   <data name="Menu_DeveloperMode" xml:space="preserve">
-    <value>Modo desenvolvedor</value>
+    <value>&amp;Modo desenvolvedor</value>
   </data>
   <data name="Menu_ForDevelopers" xml:space="preserve">
     <value>Para &amp;desenvolvedores…</value>
@@ -720,7 +705,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
     <value>&amp;Integrações</value>
   </data>
   <data name="Integrations_Title" xml:space="preserve">
-    <value>Integrações</value>
+    <value>Estatísticas</value>
   </data>
   <data name="Integrations_Intro" xml:space="preserve">
     <value>Tudo aqui fica desligado até você ligar.</value>
@@ -848,5 +833,14 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   </data>
   <data name="Phone_Unnamed" xml:space="preserve">
     <value>Um celular</value>
+  </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>Os detalhes estão neste arquivo de log:</value>
+  </data>
+  <data name="Dialog_PinIcon" xml:space="preserve">
+    <value>No Windows 11, o ícone do Edgepad pode ficar atrás da seta ^ ao lado do relógio. Arraste-o para a barra de tarefas para mantê-lo à vista.</value>
+  </data>
+  <data name="Balloon_PairAgain" xml:space="preserve">
+    <value>{0} precisa parear de novo. Pareie pelo celular.</value>
   </data>
 </root>

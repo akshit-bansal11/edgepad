@@ -193,6 +193,8 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         Text t when t.Kind == (byte)TextKind.AppAdd => AddApp(t.Value),
         // Only ever "id/a" or "id/d" for an approval that waits; the broker refuses anything else.
         Text t when t.Kind == (byte)TextKind.PermAnswer => PermAnswer?.Invoke(t.Value) ?? false,
+        // Seconds from "+10" or "-15", 1..600; the platform seeks the session it already reports, or drops it.
+        Text t when t.Kind == (byte)TextKind.MediaSeek => MediaSeek.TryParse(t.Value, out var seconds) && platform.Seek(seconds),
         Key k => Do(() => platform.Key(k.Code, k.Down)),
         // A pad frame with no pad plugged in is dropped and counted like any other id this laptop
         // cannot act on. The phone is not meant to send one before its PAD_ATTACH was answered

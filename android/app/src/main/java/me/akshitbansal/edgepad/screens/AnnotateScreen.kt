@@ -16,6 +16,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
+import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.ControlId
@@ -45,10 +46,12 @@ class AnnotateScreen(
     private val settings: Settings,
     state: LaptopState,
     private val send: (Frame) -> Unit,
+    /** Kept by the activity across the gear's trip to the pen defaults, so the undo history survives it. */
+    private val strokes: Strokes = Strokes(settings.penRgb, settings.penWidth, settings.penOpacity),
+    /** The gear: opens the pen defaults (colour, width, opacity) and comes back here. */
+    private val onSettings: () -> Unit,
     private val onBack: () -> Unit,
 ) {
-    private val strokes = Strokes(settings.penRgb, settings.penWidth, settings.penOpacity)
-
     private val canvas = AnnotateCanvas(ui.context, strokes, { state.screenSize }, send)
     private val tools = ArrayList<Pair<PenTool, ImageView>>()
     private val swatches = ArrayList<View>()
@@ -61,6 +64,7 @@ class AnnotateScreen(
     private val menuScroll = scrolling(menu)
     private val handleTool = glyph(R.drawable.ic_tool_pen, null)
     private val handleChevron = glyph(R.drawable.ic_chevron_up, null)
+    private val handleLabel = ui.text("", Type.SMALL, ui.palette.ink, face = Type.bold)
     private val handle = handle()
     private lateinit var signButton: ImageView
 
@@ -70,6 +74,12 @@ class AnnotateScreen(
             canvas.contentDescription = ui.string(R.string.annotate_description)
             addView(canvas, FrameLayout.LayoutParams(MATCH, MATCH))
             EditorFrame.addBack(this, ui, onBack)
+            addView(
+                ui.icon(Glyph.Shape.GEAR, ui.string(R.string.annotate_pen_settings), onSettings),
+                FrameLayout.LayoutParams(ui.dp(Space.TOUCH), ui.dp(Space.TOUCH), Gravity.TOP or Gravity.END).apply {
+                    setMargins(ui.dp(Space.M), ui.dp(Space.S), ui.dp(Space.M), 0)
+                },
+            )
             addView(
                 LinearLayout(ui.context).apply {
                     orientation = LinearLayout.VERTICAL
@@ -125,7 +135,7 @@ class AnnotateScreen(
                     // The laser is the laptop's own tool and never a stroke the phone keeps, so it is not a PenTool.
                     val laser = ui.string(R.string.annotate_tool_desc, ui.string(R.string.tool_laser))
                     addView(
-                        glyph(R.drawable.ic_tool_ellipse, laser) {
+                        glyph(R.drawable.ic_tool_laser, laser) {
                             canvas.heartbeat = true
                             send(ActionId.TOOL_LASER.frame())
                             open(false)
@@ -202,6 +212,8 @@ class AnnotateScreen(
             handleTool.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             handleChevron.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             addView(handleTool)
+            // The tool is named beside its picture, so the pill says what it opens (UX-38).
+            addView(handleLabel)
             addView(handleChevron)
             ui.tappable(this, Space.TOUCH / 2) { open(menuScroll.visibility != View.VISIBLE) }
         }
@@ -427,6 +439,8 @@ class AnnotateScreen(
         handle.background = ui.rounded(if (onCard) ui.palette.card else ui.palette.ink, Space.TOUCH / 2)
         handleTool.setImageDrawable(ui.context.getDrawable(TOOL_ICONS.getValue(strokes.tool))?.mutate())
         handleTool.drawable?.setTint(ink)
+        handleLabel.text = ui.string(TOOL_LABELS.getValue(strokes.tool))
+        handleLabel.setTextColor(if (onCard) ui.palette.ink else ui.palette.card)
         handleChevron.drawable?.setTint(if (onCard) ui.palette.dim else ui.palette.card)
     }
 

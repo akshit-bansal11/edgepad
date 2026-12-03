@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_status_none">Aucun ordinateur connecté</string>
+  <string name="settings_status_connect">Connecter</string>
+  <string name="settings_guide_help">Guide et aide</string>
+  <string name="settings_about">À propos d\'Edgepad</string>
+  <string name="settings_version_label">Version</string>
+  <string name="settings_source">Code source</string>
+  <plurals name="settings_laptops_count">
+    <item quantity="one">%1$d ordinateur</item>
+    <item quantity="many">%1$d d\'ordinateurs</item>
+    <item quantity="other">%1$d ordinateurs</item>
+  </plurals>
+</resources>

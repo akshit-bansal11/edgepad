@@ -116,7 +116,18 @@ internal sealed class BrightnessControl : IDisposable
             new EventQuery("SELECT * FROM WmiMonitorBrightnessEvent"));
         try
         {
-            watcher.EventArrived += (_, e) => Report(Convert.ToInt32(e.NewEvent["Brightness"], CultureInfo.InvariantCulture));
+            watcher.EventArrived += (_, e) =>
+            {
+                // On a WMI thread: an exception here would end the process.
+                try
+                {
+                    Report(Convert.ToInt32(e.NewEvent["Brightness"], CultureInfo.InvariantCulture));
+                }
+                catch (Exception ex)
+                {
+                    Log.Write($"Brightness event not handled: {ex.Message}");
+                }
+            };
             watcher.Start();
             return new Subscription(() =>
             {

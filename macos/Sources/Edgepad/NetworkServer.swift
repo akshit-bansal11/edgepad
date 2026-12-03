@@ -35,7 +35,7 @@ enum NetworkHint: Equatable {
 final class NetworkServer {
     static let serviceType = "_edgepad._tcp"
     /// Connections still proving themselves, at most, as on Windows and Linux: past this a new one is closed at once.
-    private static let maxUnproved = 4
+    private static let maxUnproved = 32
     /// Of those, at most this many from one address, so one machine cannot take every slot.
     private static let maxUnprovedPerHost = 2
 
@@ -69,6 +69,8 @@ final class NetworkServer {
     private var awaiting: [ObjectIdentifier: (link: NetworkTransport, host: String)] = [:]
     /// A flood of refused connections logs one line per address per minute, not one per connection.
     private var refusals = RefusalThrottle()
+    /// The interface list could not be read once already; said in the log once, not per connection.
+    private var interfacesUnreadableLogged = false
     /// Links handed on, so stopping closes them too: the owner turning Wi-Fi and USB off means those phones as well.
     private var live: [NetworkTransport] = []
 
@@ -94,6 +96,7 @@ final class NetworkServer {
     /// first. `report` is told, once listening is settled, what the menu's hint should say.
     func start(port: Int, report: @escaping (NetworkHint) -> Void) {
         stop()
+        sweep()
         listen(on: NWEndpoint.Port(rawValue: UInt16(clamping: port)), preferred: port, report: report)
     }
 
@@ -216,6 +219,36 @@ final class NetworkServer {
         }
     }
 
+    /// Removes pairings with no device id that have not connected for 30 days, and their trust entries. Runs when
+    /// listening starts and, at most once a day, as connections come in.
+    private func sweep() {
+        // The clock first: reading the last-connected times on every connection would cost a file read for each, and
+        // any device on the network can open a connection.
+        guard paired.sweepDue else { return }
+        // Times that cannot be read would make every phone look unused: no sweep until they can.
+        // The attempt is recorded, so the next try waits a day instead of reading the file on every connection.
+        guard let lastConnected = trust.lastConnectedTimes() else {
+            paired.sweepSkipped()
+            return
+        }
+        // A phone connected now is in use, however old its handshake record: a pre-5.3 phone has no device id to
+        // spare it.
+        let liveNow = host.connectedAddresses()
+        let times: (String) -> Date? = { liveNow.contains($0.lowercased()) ? Date() : lastConnected($0) }
+        for id in paired.sweepIfDue(lastConnected: times) {
+            _ = trust.forgetOne(PairedLinks.addressOf(id), closeQuestions: false)
+        }
+    }
+
+    /// TEXT 43 on the live link of `address`: kept beside its pairing, and an older pairing of the same phone goes, out
+    /// of the trust file too, so the Security panel does not list it twice.
+    private func keepDeviceId(_ deviceId: String, address: String) {
+        guard let id = PairedLinks.idOf(address) else { return }
+        for older in paired.setDeviceId(id, deviceId) {
+            _ = trust.forgetOne(PairedLinks.addressOf(older), closeQuestions: false)
+        }
+    }
+
     private func accept(_ connection: NWConnection) {
         // A connection the listener handed over just before it was stopped.
         guard listener != nil else {
@@ -223,6 +256,19 @@ final class NetworkServer {
             return
         }
         let address = Self.address(connection.endpoint)
+        // Only this Mac's own networks, as the Windows firewall rule allows: a routable address on an unfiltered
+        // network must not let any internet host raise pairing prompts or trip the pairing lock.
+        let own = LocalNetwork.current()
+        if own == nil && !interfacesUnreadableLogged {
+            interfacesUnreadableLogged = true
+            Log.write(
+                "The network interfaces could not be read, so Wi-Fi and USB connections are refused until they can "
+                    + "be")
+        }
+        guard LocalNetwork.isLocal(address, among: own) else {
+            refuse(connection, from: address, because: "it is not on this Mac's networks")
+            return
+        }
         guard unproved.count + awaiting.count < Self.maxUnproved else {
             refuse(connection, from: address, because: "\(Self.maxUnproved) others are still proving themselves")
             return
@@ -315,8 +361,12 @@ final class NetworkServer {
             timeout.invalidate()
         }
         var first: [UInt8] = []
-        link.onBytes = { [weak self, weak link, weak secure] bytes in
-            guard let self, let link, let secure, self.awaiting[key] != nil else { return }
+        // `secure` strongly: nothing else holds it until the first frame hands it to a session or transfer socket.
+        // Held weakly it was freed when proved() returned, so a HELLO arriving in a later read than the phone's
+        // confirmation (as a phone's HELLO usually does) was dropped unlogged and the link refused after 10 s. The
+        // cycle through `link` ends when this closure is replaced or hangUp() clears onBytes.
+        link.onBytes = { [weak self, weak link, secure] bytes in
+            guard let self, let link, self.awaiting[key] != nil else { return }
             guard let plain = secure.open(bytes) else {
                 Log.write("Refused \(address): a record failed its check, or was too long")
                 self.awaiting[key] = nil
@@ -366,6 +416,11 @@ final class NetworkServer {
             }
         }
         link.onClosed = { [weak session] in session?.end() }
+        // TEXT 43: only here is the pairing this link proved known.
+        session.onDeviceId = { [weak self] deviceId in self?.keepDeviceId(deviceId, address: address) }
+        // At most once a day, a clock check otherwise. After the handshake, so the phone resuming now counts as live
+        // and a sweep cannot take the pairing it has just proved.
+        sweep()
         session.receive(first)
     }
 

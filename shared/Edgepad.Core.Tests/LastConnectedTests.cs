@@ -40,6 +40,18 @@ public sealed class LastConnectedTests : IDisposable
     }
 
     [Fact]
+    public void AFileThatCannotBeReadIsNotTakenForNoPhoneEverConnecting()
+    {
+        // A folder where the file would be: there, and not readable as a file.
+        Directory.CreateDirectory(FilePath);
+        var store = new LastConnected(FilePath);
+
+        Assert.Null(store.TrySnapshot());
+        Assert.Null(store.Snapshot()("x"));
+        Assert.NotNull(new LastConnected(Path.Combine(dir, "none.txt")).TrySnapshot());
+    }
+
+    [Fact]
     public void ForgetRemovesOneAndForgetAllEveryone()
     {
         var store = new LastConnected(FilePath);

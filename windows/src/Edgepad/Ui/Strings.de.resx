@@ -52,7 +52,7 @@
     <value>Täglich nach Updates &amp;suchen</value>
   </data>
   <data name="Menu_CheckUpdatesNow" xml:space="preserve">
-    <value>Jetzt nach Updates suchen</value>
+    <value>&amp;Jetzt nach Updates suchen</value>
   </data>
   <data name="Balloon_UpToDate" xml:space="preserve">
     <value>Edgepad {0} ist auf dem neuesten Stand.</value>
@@ -180,7 +180,7 @@ Die vertrauten Handys konnten nicht vergessen werden: Ihre Datei konnte nicht en
 Die Handys, die die PIN eingegeben haben, konnten nicht vergessen werden: Ihre Liste konnte nicht entfernt werden. Solange Edgepad läuft, wird jedes Handy bei jeder Verbindung nach der PIN gefragt, aber beim nächsten Start von Edgepad überspringen diese Handys sie bei Stufe 2 wieder.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>Wähle erneut „Alle vergessen“, oder lösche paired-links.txt selbst aus:
+    <value>Wähle erneut „Alle vergessen“, oder lösche pairings.txt selbst aus:
 
 {0}
 
@@ -467,14 +467,8 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Phone_NoneConnected" xml:space="preserve">
     <value>Kein Handy verbunden</value>
   </data>
-  <data name="Badge_Connected" xml:space="preserve">
-    <value>Verbunden</value>
-  </data>
   <data name="Badge_Problem" xml:space="preserve">
     <value>Problem</value>
-  </data>
-  <data name="Badge_Waiting" xml:space="preserve">
-    <value>Wartet</value>
   </data>
   <data name="Level_Microphone" xml:space="preserve">
     <value>Mikrofon</value>
@@ -495,13 +489,13 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
     <value>WLAN und USB: Handys finden diesen Laptop evtl. nicht.</value>
   </data>
   <data name="Menu_RestartAdmin" xml:space="preserve">
-    <value>Als Administrator neu starten</value>
+    <value>Als &amp;Administrator neu starten</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
     <value>Erlaubt Edgepad, in Fenster mit erhöhten Rechten zu tippen, etwa den Task-Manager. Sperrbildschirm und UAC-Abfragen bleiben unerreichbar.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
-    <value>Edgepad {0} installieren</value>
+    <value>Edgepad {0} &amp;installieren</value>
   </data>
   <data name="Menu_UpdateDownloading" xml:space="preserve">
     <value>{0} wird heruntergeladen… {1}%</value>
@@ -513,13 +507,13 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
     <value>{0} wird heruntergeladen… {1} MB</value>
   </data>
   <data name="Menu_UpdateOpenPage" xml:space="preserve">
-    <value>Release-Seite öffnen</value>
+    <value>&amp;Release-Seite öffnen</value>
   </data>
   <data name="Menu_UpdateLater" xml:space="preserve">
-    <value>Später</value>
+    <value>&amp;Später</value>
   </data>
   <data name="Menu_UpdateSkip" xml:space="preserve">
-    <value>Diese Version überspringen</value>
+    <value>Diese &amp;Version überspringen</value>
   </data>
   <data name="Balloon_UpdateReady" xml:space="preserve">
     <value>Edgepad {0} ist verfügbar. Zum Installieren klicken.</value>
@@ -549,16 +543,10 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
     <value>Abbrechen</value>
   </data>
   <data name="Menu_SendFile" xml:space="preserve">
-    <value>Datei an das Handy senden…</value>
+    <value>&amp;Datei an das Handy senden…</value>
   </data>
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} ist vom Handy angekommen.</value>
-  </data>
-  <data name="Balloon_FileFailed" xml:space="preserve">
-    <value>{0} konnte nicht empfangen werden.</value>
-  </data>
-  <data name="Menu_Notifications" xml:space="preserve">
-    <value>Benachrichtigungen auf dem Handy anzeigen</value>
   </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Installieren</value>
@@ -619,9 +607,6 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   </data>
   <data name="Clip_SendToPhone" xml:space="preserve">
     <value>An Handy senden</value>
-  </data>
-  <data name="Clip_Remove" xml:space="preserve">
-    <value>Entfernen</value>
   </data>
   <data name="Clip_Sent" xml:space="preserve">
     <value>An Handy gesendet</value>
@@ -705,7 +690,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
     <value>&amp;Statistik…</value>
   </data>
   <data name="Menu_DeveloperMode" xml:space="preserve">
-    <value>Entwicklermodus</value>
+    <value>&amp;Entwicklermodus</value>
   </data>
   <data name="Menu_ForDevelopers" xml:space="preserve">
     <value>&amp;Für Entwickler…</value>
@@ -720,7 +705,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
     <value>&amp;Integrationen</value>
   </data>
   <data name="Integrations_Title" xml:space="preserve">
-    <value>Integrationen</value>
+    <value>Statistik</value>
   </data>
   <data name="Integrations_Intro" xml:space="preserve">
     <value>Alles hier bleibt aus, bis du es einschaltest.</value>
@@ -848,5 +833,14 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   </data>
   <data name="Phone_Unnamed" xml:space="preserve">
     <value>Ein Telefon</value>
+  </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>Einzelheiten stehen in dieser Protokolldatei:</value>
+  </data>
+  <data name="Dialog_PinIcon" xml:space="preserve">
+    <value>Unter Windows 11 kann das Edgepad-Symbol hinter dem Pfeil ^ neben der Uhr liegen. Ziehen Sie es auf die Taskleiste, damit es sichtbar bleibt.</value>
+  </data>
+  <data name="Balloon_PairAgain" xml:space="preserve">
+    <value>{0} muss neu gekoppelt werden. Starte die Kopplung auf dem Telefon.</value>
   </data>
 </root>

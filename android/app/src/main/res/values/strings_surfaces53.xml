@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="annotate_pen_settings">Pen defaults</string>
+  <string name="clip_tap_hint">Tap a copy to send it again.</string>
+  <string name="controls_edit_hint">Drag to reorder. Tap an eye to hide or show.</string>
+  <string name="corner_kind_name">%1$s · %2$s</string>
+  <string name="keyboard_key_unavailable">That key needs the Fn layer.</string>
+  <string name="keyboard_layout_choice">%1$d%%</string>
+  <string name="power_confirm">This affects %1$s. Continue?</string>
+  <string name="presenter_volume_keys">Volume keys turn slides</string>
+  <string name="stats_unavailable">Not available on this laptop</string>
+  <string name="action_nav_back">Back</string>
+  <string name="action_nav_forward">Forward</string>
+  <string name="media_seek_back">Skip back</string>
+  <string name="media_seek_forward">Skip forward</string>
+  <string name="seconds_value">%1$d s</string>
+  <string name="media_seek_by_seconds">Skip buttons jump by seconds</string>
+  <plurals name="surface_seek_back">
+    <item quantity="one">Back %1$d second</item>
+    <item quantity="other">Back %1$d seconds</item>
+  </plurals>
+  <plurals name="surface_seek_forward">
+    <item quantity="one">Forward %1$d second</item>
+    <item quantity="other">Forward %1$d seconds</item>
+  </plurals>
+  <string name="air_mouse_hint">Tilt the phone to move the pointer. Rest a finger on the pad to pause it.</string>
+  <string name="hold_title">One-finger hold</string>
+  <string name="hold_drag">Drag</string>
+  <string name="hold_shape">Draw a shape</string>
+</resources>

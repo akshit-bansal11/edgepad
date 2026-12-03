@@ -28,15 +28,18 @@ object WidgetsScreen {
         routes: Routes,
     ): View =
         // The nav bar draws no title: the large title under it is the screen's name, and says so to a screen reader.
-        ui.page(ui.bar("", routes.back, backLabel = ui.string(R.string.settings_surface_title))) {
+        ui.page(ui.bar("", routes.back, backLabel = ui.string(R.string.settings_display))) {
             largeTitle(ui.string(R.string.widgets_title))
             card {
                 shown(developer).forEachIndexed { index, widget ->
                     if (index > 0) hairline()
                     val label = ui.string(widget.nameRes)
-                    add(ui.toggle(label, settings.widgetOn(widget)) { on -> settings.setWidgetOn(widget, on) })
+                    val on = settings.widgetOn(widget)
+                    add(ui.toggle(label, on, Tiles.WIDGET) { checked -> settings.setWidgetOn(widget, checked) })
                 }
             }
-            card(Space.XL) { add(ui.link(ui.string(R.string.widgets_layout_title), null, routes.layout)) }
+            card(Space.XL) {
+                add(ui.link(ui.string(R.string.widgets_layout_title), null, routes.layout, tile = Tiles.LAYOUT))
+            }
         }
 }

@@ -18,6 +18,8 @@ internal static partial class NativeMethods
     public const uint MouseRightUp = 0x0010;
     public const uint MouseMiddleDown = 0x0020;
     public const uint MouseMiddleUp = 0x0040;
+    public const uint MouseXDown = 0x0080;
+    public const uint MouseXUp = 0x0100;
     public const uint MouseWheel = 0x0800;
     public const uint MouseHorizontalWheel = 0x1000;
 

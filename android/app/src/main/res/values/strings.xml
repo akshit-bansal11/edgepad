@@ -40,15 +40,14 @@
   <string name="open_bluetooth_settings">Bluetooth settings</string>
   <string name="bluetooth_tap_off">Bluetooth is off. Turn it on to connect to this laptop.</string>
   <string name="refresh">Refresh the list</string>
-  <string name="bluetooth_off">No laptops found. Turn Bluetooth on and pair your laptop. For Wi-Fi or USB, open Edgepad on the laptop and turn on Wi-Fi and USB connections in its menu; for USB also turn on USB tethering here.</string>
-  <string name="usb_cable_tether_off">Cable connected. Turn on USB tethering here, and Wi-Fi and USB connections in Edgepad’s menu on the laptop.</string>
+  <string name="bluetooth_off">Bluetooth is off. Turn it on, then pair your laptop.</string>
+  <string name="usb_cable_tether_off">Cable connected. Turn on USB tethering.</string>
   <string name="status_no_wifi">Not connected to Wi-Fi.</string>
   <string name="status_searched_wifi">Searched your Wi-Fi network; no laptop answered.</string>
   <string name="status_searched_usb">Searched USB tethering; no laptop answered.</string>
   <string name="permission_needed">Edgepad needs the Nearby devices permission to reach your laptop.</string>
-  <string name="permission_reason">To find your laptop, Edgepad asks for the Nearby devices permission.</string>
   <string name="local_network_reason">To find laptops on your Wi-Fi and over USB, Edgepad asks for Nearby devices and checks the addresses on your network. Add by address avoids that search.</string>
-  <string name="no_paired">No laptops found. Open Edgepad on your laptop and pair it in Bluetooth settings. For Wi-Fi or USB, turn on Wi-Fi and USB connections in Edgepad’s menu on the laptop; for USB also turn on USB tethering here.</string>
+  <string name="no_paired">No laptops yet. Open Edgepad on your laptop first.</string>
   <string name="no_laptop_paired">None of the devices paired with this phone says it is a computer. If your laptop is paired, show them all.</string>
   <string name="show_all_paired">Show all</string>
   <string name="show_laptops_only">Show computers only</string>
@@ -106,18 +105,18 @@
   <string name="pair_expires">Expires in %1$s</string>
   <string name="pair_expired">Expired</string>
   <string name="pair_confirm_title">Did %1$s say the code matched?</string>
-  <string name="pair_confirm_body">If it said the code was wrong, tap “They don’t match”: another device may be answering in its place.</string>
+  <string name="pair_confirm_body">If it said the code was wrong, tap “They do not match”: another device may be answering in its place.</string>
   <string name="pair_confirm_yes">Codes match</string>
-  <string name="pair_confirm_no">They don’t match</string>
+  <string name="pair_confirm_no">They do not match</string>
 
   <!-- Connection lost -->
   <string name="lost_title">Laptop out of reach</string>
   <string name="lost_body">%1$s stopped answering. Every control is paused, and nothing you press is queued.</string>
   <string name="lost_attempt">Reconnecting · attempt %1$d of %2$d</string>
   <string name="lost_stopped">Stopped retrying. Is the laptop awake, with Edgepad running?</string>
-  <string name="lost_off">Automatic reconnect is off</string>
+  <string name="lost_off">Reconnect automatically is off</string>
   <string name="lost_last_seen">Last seen %1$s · %2$s</string>
-  <string name="retry_now">Retry now</string>
+  <string name="retry_now">Try again</string>
   <string name="lost_stop">Stop trying</string>
   <string name="lost_devices">Go to Devices</string>
 
@@ -222,15 +221,15 @@
   <string name="theme_dark">Dark</string>
   <string name="theme_light">Light</string>
   <string name="orientation">Orientation</string>
-  <string name="orientation_upright">Upright</string>
-  <string name="orientation_sideways">Sideways</string>
+  <string name="orientation_upright">Portrait</string>
+  <string name="orientation_sideways">Landscape</string>
   <string name="dial_preview_description">Preview of a corner dial at the chosen size</string>
   <string name="keyboard_text_size">Keyboard text size</string>
   <string name="control_color">Control colour</string>
   <string name="control_color_auto">Auto</string>
   <string name="control_color_custom">Custom</string>
   <string name="background">Background</string>
-  <string name="background_theme">Theme</string>
+  <string name="background_theme">Default</string>
   <string name="background_color">Colour</string>
   <string name="background_gradient">Gradient</string>
   <string name="background_image">Image</string>
@@ -268,7 +267,6 @@
   <string name="color_pink">Pink</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Shapes</string>
-  <string name="shapes_hold">Draw a shape on a one-finger hold</string>
   <plurals name="shapes_summary">
     <item quantity="one">%1$d drawn</item>
     <item quantity="other">%1$d drawn</item>
@@ -296,8 +294,7 @@
   <string name="settings_surface">Surface</string>
   <string name="settings_display">Display</string>
   <string name="settings_controls">Control colour</string>
-  <string name="settings_surface_title">Surface settings</string>
-  <string name="settings_system">System settings</string>
+  <string name="settings_system">Settings</string>
   <string name="keyboard_settings_title">Keyboard settings</string>
   <string name="gamepad_settings_title">Gamepad settings</string>
   <string name="updates_title">Updates</string>
@@ -334,10 +331,9 @@
   <string name="chosen">Chosen</string>
   <string name="color_hex">Hex colour</string>
   <string name="dial_feel_title">Dial feel</string>
-  <string name="feel_summary">×%1$.1f · %2$d dp</string>
   <string name="dial_feel_each">Each dial</string>
   <string name="dial_feel_shared">Shared</string>
-  <string name="appearance_title">Look</string>
+  <string name="appearance_title">Background &amp; colours</string>
   <string name="appearance_preview">Preview</string>
   <string name="background_preview_description">Preview of the control surface background</string>
   <string name="guide_title">Guide</string>
@@ -385,7 +381,7 @@
   <string name="surface_hint_two">Two: scroll, pinch to zoom, tap to right-click</string>
   <string name="surface_hint_three">Three: swipe desktops</string>
   <string name="surface_hint_four">Four: swipe apps</string>
-  <string name="surface_hint_hold">Press and hold, then move to drag</string>
+  <string name="surface_hint_hold">Hold, then move to drag</string>
   <string name="surface_app_time">%1$s · %2$s of %3$s</string>
   <string name="surface_time">%1$s of %2$s</string>
   <string name="surface_play_pause">Play or pause</string>
@@ -417,7 +413,7 @@
   <string name="chip_on" translatable="false">✓ %1$s</string>
   <string name="controls_hide_dials">Hide dials</string>
   <string name="controls_hide_media">Hide media</string>
-  <string name="controls_blackout">Black out when idle</string>
+  <string name="controls_blackout">Black out after 10 seconds idle</string>
   <string name="controls_open">Open %1$s</string>
   <string name="controls_needs_newer">This laptop does not offer this. If it runs an older Edgepad, update it, then reconnect.</string>
   <string name="node_move_left">Move left</string>
@@ -446,7 +442,6 @@
   <string name="capture_send_failed">The laptop could not send the capture. It is still on the laptop.</string>
   <string name="controls_annotate">Annotate</string>
   <string name="controls_power">Power</string>
-  <string name="controls_settings_title">Controls settings</string>
   <string name="controls_icon_size">Icon size</string>
   <string name="controls_icon_size_value">%1$d%%</string>
   <string name="controls_show_labels">Show labels</string>
@@ -513,7 +508,6 @@
   <string name="macros_move_earlier">Move earlier</string>
   <string name="macros_move_later">Move later</string>
   <string name="macros_moved">Moved to place %1$d of %2$d</string>
-  <string name="macros_pages_title">Pages</string>
   <string name="macros_layout">Layout</string>
   <string name="macros_layout_auto">Auto</string>
   <string name="macros_layout_grid">%1$d × %2$d</string>
@@ -545,7 +539,7 @@
   <string name="apps_duplicate">That app is already a macro.</string>
   <string name="apps_stale">That list is out of date. Refresh it and pick again.</string>
   <string name="apps_failed">The laptop could not add it.</string>
-  <string name="input_blocked">%1$s can’t take input yet. Allow Edgepad on the laptop; it works as soon as you do.</string>
+  <string name="input_blocked">%1$s cannot take input yet. Allow Edgepad on the laptop; it works as soon as you do.</string>
   <string name="battery_title">Batteries</string>
   <string name="battery_in_use">In use</string>
   <string name="battery_this_phone">This phone</string>
@@ -611,6 +605,10 @@
   <string name="notify_channel">Laptop notifications</string>
   <string name="notify_setting">Show laptop notifications</string>
   <string name="notify_setting_hint">Laptop notifications need the same switch turned on in the laptop’s Edgepad menu.</string>
-  <string name="whats_new_title">What\'s new</string>
+  <string name="whats_new_title">What’s new</string>
   <string name="whats_new_done">Got it</string>
+  <string name="whats_new_530_seek">Skip back and forward can jump by seconds. Switch it on in Media layout.</string>
+  <string name="whats_new_530_nav">Gestures can run Back and Forward on the laptop.</string>
+  <string name="whats_new_530_screens">Settings has a Screens page and a Reduce motion switch.</string>
+  <string name="whats_new_530_hold">A one-finger hold still drags. Change it to draw a shape in the Trackpad settings.</string>
 </resources>

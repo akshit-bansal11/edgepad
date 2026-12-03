@@ -52,7 +52,7 @@
     <value>Проверять &amp;обновления ежедневно</value>
   </data>
   <data name="Menu_CheckUpdatesNow" xml:space="preserve">
-    <value>Проверить обновления сейчас</value>
+    <value>&amp;Проверить обновления сейчас</value>
   </data>
   <data name="Balloon_UpToDate" xml:space="preserve">
     <value>Edgepad {0} — последняя версия.</value>
@@ -180,7 +180,7 @@
 Телефоны, которые вводили PIN-код, не удалось забыть: их список не удалось удалить. Пока Edgepad запущен, PIN-код запрашивается у каждого телефона при каждом подключении, но при следующем запуске Edgepad эти телефоны снова будут пропускать его на уровне 2.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>Снова выберите «Забыть все» или удалите paired-links.txt сами из папки:
+    <value>Снова выберите «Забыть все» или удалите pairings.txt сами из папки:
 
 {0}
 
@@ -467,14 +467,8 @@
   <data name="Phone_NoneConnected" xml:space="preserve">
     <value>Нет подключённого телефона</value>
   </data>
-  <data name="Badge_Connected" xml:space="preserve">
-    <value>Подключён</value>
-  </data>
   <data name="Badge_Problem" xml:space="preserve">
     <value>Проблема</value>
-  </data>
-  <data name="Badge_Waiting" xml:space="preserve">
-    <value>Ожидание</value>
   </data>
   <data name="Level_Microphone" xml:space="preserve">
     <value>Микрофон</value>
@@ -495,13 +489,13 @@
     <value>Wi-Fi и USB: телефоны могут не найти этот ноутбук.</value>
   </data>
   <data name="Menu_RestartAdmin" xml:space="preserve">
-    <value>Перезапустить от имени администратора</value>
+    <value>Пе&amp;резапустить от имени администратора</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
     <value>Позволяет Edgepad вводить текст в окна с повышенными правами, например в Диспетчер задач. Экран блокировки и запросы UAC остаются недоступными.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
-    <value>Установить Edgepad {0}</value>
+    <value>&amp;Установить Edgepad {0}</value>
   </data>
   <data name="Menu_UpdateDownloading" xml:space="preserve">
     <value>Загрузка {0}… {1}%</value>
@@ -513,13 +507,13 @@
     <value>Загрузка {0}… {1} МБ</value>
   </data>
   <data name="Menu_UpdateOpenPage" xml:space="preserve">
-    <value>Открыть страницу релиза</value>
+    <value>&amp;Открыть страницу релиза</value>
   </data>
   <data name="Menu_UpdateLater" xml:space="preserve">
-    <value>Позже</value>
+    <value>&amp;Позже</value>
   </data>
   <data name="Menu_UpdateSkip" xml:space="preserve">
-    <value>Пропустить эту версию</value>
+    <value>П&amp;ропустить эту версию</value>
   </data>
   <data name="Balloon_UpdateReady" xml:space="preserve">
     <value>Доступен Edgepad {0}. Нажмите, чтобы установить.</value>
@@ -549,16 +543,10 @@
     <value>Отмена</value>
   </data>
   <data name="Menu_SendFile" xml:space="preserve">
-    <value>Отправить файл на телефон…</value>
+    <value>&amp;Отправить файл на телефон…</value>
   </data>
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>Файл {0} получен с телефона.</value>
-  </data>
-  <data name="Balloon_FileFailed" xml:space="preserve">
-    <value>Не удалось получить файл {0}.</value>
-  </data>
-  <data name="Menu_Notifications" xml:space="preserve">
-    <value>Показывать уведомления на телефоне</value>
   </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Установить</value>
@@ -619,9 +607,6 @@
   </data>
   <data name="Clip_SendToPhone" xml:space="preserve">
     <value>Отправить на телефон</value>
-  </data>
-  <data name="Clip_Remove" xml:space="preserve">
-    <value>Удалить</value>
   </data>
   <data name="Clip_Sent" xml:space="preserve">
     <value>Отправлено на телефон</value>
@@ -705,7 +690,7 @@
     <value>&amp;Статистика…</value>
   </data>
   <data name="Menu_DeveloperMode" xml:space="preserve">
-    <value>Режим разработчика</value>
+    <value>&amp;Режим разработчика</value>
   </data>
   <data name="Menu_ForDevelopers" xml:space="preserve">
     <value>&amp;Для разработчиков…</value>
@@ -720,7 +705,7 @@
     <value>Инте&amp;грации</value>
   </data>
   <data name="Integrations_Title" xml:space="preserve">
-    <value>Интеграции</value>
+    <value>Статистика</value>
   </data>
   <data name="Integrations_Intro" xml:space="preserve">
     <value>Всё здесь выключено, пока вы это не включите.</value>
@@ -848,5 +833,14 @@
   </data>
   <data name="Phone_Unnamed" xml:space="preserve">
     <value>Телефон</value>
+  </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>Подробности в этом файле журнала:</value>
+  </data>
+  <data name="Dialog_PinIcon" xml:space="preserve">
+    <value>В Windows 11 значок Edgepad может прятаться за стрелкой ^ рядом с часами. Перетащите его на панель задач, чтобы он всегда был на виду.</value>
+  </data>
+  <data name="Balloon_PairAgain" xml:space="preserve">
+    <value>{0} нужно снова сопрячь. Выполните сопряжение с телефона.</value>
   </data>
 </root>

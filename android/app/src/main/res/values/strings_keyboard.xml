@@ -8,9 +8,9 @@
   <string name="macros_title">Macros</string>
   <string name="keyboard_key_on">On</string>
   <string name="keyboard_description">On-screen keyboard for the laptop</string>
-  <string name="keyboard_size">Size</string>
+  <string name="keyboard_size">Layout</string>
   <string name="keyboard_function_keys">Function keys</string>
-  <string name="keyboard_with_fn">With Fn</string>
-  <string name="keyboard_direct">Direct</string>
+  <string name="keyboard_with_fn">Media keys first</string>
+  <string name="keyboard_direct">F-keys first</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
 </resources>

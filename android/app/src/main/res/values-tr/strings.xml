@@ -34,15 +34,14 @@
   <string name="open_bluetooth_settings">Bluetooth ayarları</string>
   <string name="bluetooth_tap_off">Bluetooth kapalı. Bu bilgisayara bağlanmak için açın.</string>
   <string name="refresh">Listeyi yenile</string>
-  <string name="bluetooth_off">Bilgisayar bulunamadı. Bluetooth’u açıp bilgisayarınızı eşleştirin. Wi-Fi veya USB için bilgisayarda Edgepad’i açın ve menüsünden Wi-Fi ve USB bağlantılarını etkinleştirin; USB için ayrıca buradan USB ile internet paylaşımını açın.</string>
-  <string name="usb_cable_tether_off">Kablo bağlı. Burada USB ile internet paylaşımını, bilgisayarda da Edgepad menüsündeki Wi-Fi ve USB bağlantılarını açın.</string>
+  <string name="bluetooth_off">Bluetooth kapalı. Aç, sonra bilgisayarını eşle.</string>
+  <string name="usb_cable_tether_off">Kablo bağlı. USB ile internet paylaşımını aç.</string>
   <string name="status_no_wifi">Wi-Fi’ye bağlı değil.</string>
   <string name="status_searched_wifi">Wi-Fi ağınız tarandı; hiçbir bilgisayar yanıt vermedi.</string>
   <string name="status_searched_usb">USB ile internet paylaşımı tarandı; hiçbir bilgisayar yanıt vermedi.</string>
   <string name="permission_needed">Edgepad’in bilgisayarınıza ulaşabilmesi için Yakındaki cihazlar iznine ihtiyacı var.</string>
-  <string name="permission_reason">Bilgisayarınızı bulmak için Edgepad, Yakındaki cihazlar iznini ister.</string>
   <string name="local_network_reason">Wi-Fi ağınızdaki ve USB üzerindeki bilgisayarları bulmak için Edgepad, Yakındaki cihazlar iznini ister ve ağınızdaki adresleri tarar. Adresle ekleme bu taramayı gerektirmez.</string>
-  <string name="no_paired">Bilgisayar bulunamadı. Bilgisayarınızda Edgepad’i açıp Bluetooth ayarlarından eşleştirin. Wi-Fi veya USB için bilgisayarda Edgepad menüsünden Wi-Fi ve USB bağlantılarını açın; USB için ayrıca buradan USB ile internet paylaşımını açın.</string>
+  <string name="no_paired">Henüz bilgisayar yok. Önce bilgisayarında Edgepad’i aç.</string>
   <string name="no_laptop_paired">Bu telefonla eşleşmiş hiçbir cihaz kendini bilgisayar olarak tanıtmıyor. Bilgisayarınız eşleşmişse tüm cihazları gösterin.</string>
   <string name="show_all_paired">Tümünü göster</string>
   <string name="show_laptops_only">Yalnızca bilgisayarları göster</string>
@@ -108,7 +107,7 @@
   <string name="lost_stopped">Yeniden deneme durduruldu. Bilgisayar uyanık ve Edgepad çalışıyor mu?</string>
   <string name="lost_off">Otomatik yeniden bağlanma kapalı</string>
   <string name="lost_last_seen">Son görülme: %1$s · %2$s</string>
-  <string name="retry_now">Şimdi dene</string>
+  <string name="retry_now">Tekrar dene</string>
   <string name="lost_stop">Denemeyi bırak</string>
   <string name="lost_devices">Cihazlar ekranına git</string>
 
@@ -221,7 +220,7 @@
   <string name="control_color_auto">Otomatik</string>
   <string name="control_color_custom">Özel</string>
   <string name="background">Arka plan</string>
-  <string name="background_theme">Tema</string>
+  <string name="background_theme">Varsayılan</string>
   <string name="background_color">Renk</string>
   <string name="background_gradient">Degrade</string>
   <string name="background_image">Resim</string>
@@ -259,7 +258,6 @@
   <string name="color_pink">Pembe</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Şekiller</string>
-  <string name="shapes_hold">Tek parmakla basılı tutarak şekil çiz</string>
   <plurals name="shapes_summary">
     <item quantity="one">%1$d çizildi</item>
     <item quantity="other">%1$d çizildi</item>
@@ -286,8 +284,7 @@
   <string name="settings_surface">Kumanda alanı</string>
   <string name="settings_display">Görüntü</string>
   <string name="settings_controls">Kontrol rengi</string>
-  <string name="settings_surface_title">Kumanda alanı ayarları</string>
-  <string name="settings_system">Sistem ayarları</string>
+  <string name="settings_system">Ayarlar</string>
   <string name="keyboard_settings_title">Klavye ayarları</string>
   <string name="gamepad_settings_title">Oyun kumandası ayarları</string>
   <string name="updates_title">Güncellemeler</string>
@@ -324,10 +321,9 @@
   <string name="chosen">Seçili</string>
   <string name="color_hex">Hex renk kodu</string>
   <string name="dial_feel_title">Kadran hissi</string>
-  <string name="feel_summary">×%1$.1f · %2$d dp</string>
   <string name="dial_feel_each">Her kadran</string>
   <string name="dial_feel_shared">Ortak</string>
-  <string name="appearance_title">Görünüm</string>
+  <string name="appearance_title">Arka plan ve renkler</string>
   <string name="appearance_preview">Önizleme</string>
   <string name="background_preview_description">Kumanda alanı arka planının önizlemesi</string>
   <string name="guide_title">Kılavuz</string>
@@ -399,7 +395,7 @@
   <string name="controls_toggle_tile">%1$s gizle veya göster</string>
   <string name="controls_hide_dials">Kadranları gizle</string>
   <string name="controls_hide_media">Medyayı gizle</string>
-  <string name="controls_blackout">Boştayken ekranı karart</string>
+  <string name="controls_blackout">10 sn boşta kalınca karart</string>
   <string name="controls_open">Aç: %1$s</string>
   <string name="controls_needs_newer">Bu bilgisayar bunu sunmuyor. Eski bir Edgepad çalıştırıyorsa güncelleyin, sonra yeniden bağlanın.</string>
   <string name="node_move_left">Sola taşı</string>
@@ -428,7 +424,6 @@
   <string name="capture_send_failed">Bilgisayar yakalamayı gönderemedi. Hâlâ bilgisayarda duruyor.</string>
   <string name="controls_annotate">Çizim</string>
   <string name="controls_power">Güç</string>
-  <string name="controls_settings_title">Denetim ayarları</string>
   <string name="controls_icon_size">Simge boyutu</string>
   <string name="controls_icon_size_value">%1$d%%</string>
   <string name="controls_show_labels">Etiketleri göster</string>
@@ -494,7 +489,6 @@
   <string name="macros_move_earlier">Daha öne taşı</string>
   <string name="macros_move_later">Daha sona taşı</string>
   <string name="macros_moved">Konum %1$d / %2$d</string>
-  <string name="macros_pages_title">Sayfalar</string>
   <string name="macros_layout">Düzen</string>
   <string name="macros_layout_auto">Otomatik</string>
   <string name="macros_layout_grid">%1$d × %2$d</string>
@@ -594,4 +588,8 @@
   <string name="notify_setting_hint">Dizüstü bildirimleri için dizüstündeki Edgepad menüsünde de aynı anahtarın açık olması gerekir.</string>
   <string name="whats_new_title">Yenilikler</string>
   <string name="whats_new_done">Anladım</string>
+  <string name="whats_new_530_seek">Geri ve ileri atlama saniye cinsinden atlayabilir. Medya düzeninde açın.</string>
+  <string name="whats_new_530_nav">Hareketler dizüstü bilgisayarda Geri ve İleri işlemlerini çalıştırabilir.</string>
+  <string name="whats_new_530_screens">Ayarlarda bir Ekranlar sayfası ve hareketi azaltma anahtarı var.</string>
+  <string name="whats_new_530_hold">Tek parmakla basılı tutma yine sürükler. İzleme dörtgeni ayarlarından şekil çizmeyi seçebilirsiniz.</string>
 </resources>

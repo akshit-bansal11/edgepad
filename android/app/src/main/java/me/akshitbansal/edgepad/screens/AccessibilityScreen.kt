@@ -7,8 +7,9 @@ import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Sounds
 
 /**
- * The single-switch features, together: Sounds, Haptic feedback, Air mouse (with its tuning, which shows while it is
- * on) and Show gesture hints. Each switch edits the value its old page did, under the same stored key.
+ * The single-switch features, together, as the Feedback & input page: Sounds, Haptic feedback, Show gesture hints and
+ * Reduce motion, then Air mouse (with its tuning, which shows while it is on). Each switch edits the value its old
+ * page did, under the same stored key.
  */
 object AccessibilityScreen {
     fun build(
@@ -20,7 +21,7 @@ object AccessibilityScreen {
             largeTitle(ui.string(R.string.accessibility_title))
             card {
                 add(
-                    ui.toggle(ui.string(R.string.accessibility_sounds), settings.sounds) {
+                    ui.toggle(ui.string(R.string.accessibility_sounds), settings.sounds, Tiles.SOUNDS) {
                         settings.sounds = it
                         Sounds.on = it
                         if (!it) Sounds.release()
@@ -28,16 +29,23 @@ object AccessibilityScreen {
                 )
                 hairline()
                 add(
-                    ui.toggle(ui.string(R.string.haptic_ticks), settings.haptics) {
+                    ui.toggle(ui.string(R.string.haptic_ticks), settings.haptics, Tiles.HAPTICS) {
                         settings.haptics = it
                         Haptics.on = it
                     },
                 )
                 hairline()
                 add(
-                    ui.toggle(ui.string(R.string.gesture_hints), settings.hints) {
+                    ui.toggle(ui.string(R.string.gesture_hints), settings.hints, Tiles.HINTS) {
                         settings.hints = it
                         if (it) settings.hintsSeen = 0
+                    },
+                )
+                hairline()
+                add(
+                    ui.toggle(ui.string(R.string.reduce_motion), settings.reduceMotion, Tiles.REDUCE_MOTION) {
+                        settings.reduceMotion = it
+                        Carry.reduceMotion = it
                     },
                 )
             }

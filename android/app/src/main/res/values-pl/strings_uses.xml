@@ -45,6 +45,7 @@
     <item>Otwarte strony</item>
     <item>Twoje odpowiedzi</item>
     <item>Twoje przełączniki</item>
+    <item>Identyfikator urządzenia</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>Dotknięcia, klawisze, wpisywany tekst, gesty gamepada i pisaka oraz przyciski, takie jak głośność i jasność. Tylko gdy laptop jest połączony.</item>
@@ -53,6 +54,7 @@
     <item>Które strony dashboardu są pokazywane na telefonie, aby laptop odczytywał dane o CPU lub AI tylko wtedy, gdy któraś jest na ekranie.</item>
     <item>PIN, który wpisujesz, oraz Zatwierdź lub Odmów dla prośby o uprawnienia narzędzia AI.</item>
     <item>Powiadomienia, Tryb programisty, miejsce zapisu nagrań, rozmiar i kolor pisaka oraz to, czy aplikacja ma być zgłaszana jako otwarta.</item>
+    <item>Inny identyfikator dla każdego laptopa, więc ponowne parowanie zastępuje stare.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Co robi laptop</item>

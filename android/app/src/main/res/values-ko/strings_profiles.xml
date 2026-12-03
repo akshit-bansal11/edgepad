@@ -4,7 +4,7 @@
   <string name="profiles_title">앱 프로필</string>
   <string name="profiles_toggle">앱에 따라 다이얼과 제스처 전환</string>
   <string name="profiles_caption">켜져 있는 동안에만 노트북이 맨 앞 앱을 이 휴대전화에 알려 줍니다. 노트북에는 아무것도 저장되지 않습니다.</string>
-  <string name="profiles_empty">아직 프로필이 없습니다. 노트북에서 앱을 맨 앞으로 가져온 뒤 여기에 추가하세요.</string>
+  <string name="profiles_empty">노트북에서 앱을 맨 앞으로 가져온 뒤 여기에 추가하세요.</string>
   <string name="profiles_add_current">맨 앞 앱 추가</string>
   <string name="profiles_add_open">앱 추가</string>
   <string name="profiles_pick_loading">열린 앱을 찾는 중…</string>

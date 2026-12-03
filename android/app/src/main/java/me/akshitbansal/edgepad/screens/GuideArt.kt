@@ -202,10 +202,10 @@ class GuideArt(
     /** One key blinks, as a latched modifier waits for the next key. */
     private fun keyboard(canvas: Canvas) {
         line.color = palette.accent
-        canvas.drawRoundRect(106f, 48f, 122f, 62f, 2f, 2f, line)
+        canvas.drawRoundRect(30f, 72f, 66f, 84f, 2f, 2f, line)
         fill.color = palette.accent
         fill.alpha = (wave(BLINK_MS, BLINK_LOW) * OPAQUE).roundToInt()
-        canvas.drawRoundRect(106f, 48f, 122f, 62f, 2f, 2f, fill)
+        canvas.drawRoundRect(30f, 72f, 66f, 84f, 2f, 2f, fill)
     }
 
     /** The left stick wanders and one face button blinks. */

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_screens">Schermate</string>
+  <string name="settings_screens_offline">Le pagine in grigio si aprono quando un portatile è connesso.</string>
+  <string name="reduce_motion">Riduci animazioni</string>
+  <string name="controls_section_icons">Icone</string>
+  <string name="controls_section_pages">Pagine</string>
+  <string name="device_failed_unreachable">Non raggiungibile: portatile in stop, fuori da questa rete o Edgepad non in esecuzione</string>
+  <string name="how_to_connect">Come connettersi</string>
+  <string name="more_ways_address_hint">Scrivi l’indirizzo del portatile</string>
+  <string name="more_ways_usb_hint">Apre le impostazioni di Android</string>
+  <string name="more_ways_bluetooth_hint">Associa un portatile nelle impostazioni di Android</string>
+  <string name="profile_no_changes">Nessuna modifica</string>
+  <string name="profiles_empty_title">Ancora nessun profilo</string>
+  <string name="profiles_needs_master">Richiede l’interruttore sopra</string>
+  <string name="pointer_speed_row">Velocità del puntatore</string>
+</resources>

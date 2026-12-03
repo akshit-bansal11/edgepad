@@ -4,7 +4,7 @@
   <string name="profiles_title">ملفات التطبيقات</string>
   <string name="profiles_toggle">بدّل المقابض والإيماءات حسب التطبيق</string>
   <string name="profiles_caption">يخبر الحاسوب هذا الهاتف بالتطبيق الأمامي، وفقط أثناء التشغيل. لا يُحفظ شيء على الحاسوب.</string>
-  <string name="profiles_empty">لا توجد ملفات بعد. أحضر تطبيقًا إلى الواجهة على الحاسوب ثم أضفه هنا.</string>
+  <string name="profiles_empty">اجعل تطبيقًا في المقدمة على اللابتوب ثم أضِفه هنا.</string>
   <string name="profiles_add_current">أضف التطبيق الأمامي</string>
   <string name="profiles_add_open">إضافة تطبيق</string>
   <string name="profiles_pick_loading">جارٍ البحث عن التطبيقات المفتوحة…</string>

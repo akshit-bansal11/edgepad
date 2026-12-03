@@ -8,9 +8,9 @@
   <string name="macros_title">Macro’s</string>
   <string name="keyboard_key_on">Aan</string>
   <string name="keyboard_description">Schermtoetsenbord voor de laptop</string>
-  <string name="keyboard_size">Grootte</string>
+  <string name="keyboard_size">Indeling</string>
   <string name="keyboard_function_keys">Functietoetsen</string>
-  <string name="keyboard_with_fn">Met Fn</string>
-  <string name="keyboard_direct">Direct</string>
+  <string name="keyboard_with_fn">Mediatoetsen eerst</string>
+  <string name="keyboard_direct">F-toetsen eerst</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
 </resources>

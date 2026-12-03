@@ -1,23 +1,5 @@
-using System.ComponentModel;
-using System.Diagnostics;
-using System.Runtime.InteropServices;
-using Edgepad.Blob;
-using Edgepad.Bluetooth;
-using Edgepad.Controls;
-using Edgepad.Dashboard;
-using Edgepad.Dispatch;
-using Edgepad.Gamepad;
-using Edgepad.Injection;
-using Edgepad.Macros;
-using Edgepad.Net;
-using Edgepad.Network;
-using Edgepad.Startup;
-using Edgepad.Transfer;
-using Edgepad.Trust;
 using Edgepad.Ui;
 using Edgepad.Updates;
-using Microsoft.Win32;
-using NAudio.CoreAudioApi;
 
 namespace Edgepad;
 
@@ -78,7 +60,7 @@ internal sealed partial class TrayContext
         }
         else if (!UpdateCheck.IsNewer(latest, Program.Version))
         {
-            Balloon(Strings.Balloon_UpToDate.Fill(Program.Version.ToString()), ToolTipIcon.Info);
+            Balloon(Strings.Balloon_UpToDate.Fill(Program.Version), ToolTipIcon.Info);
         }
         else
         {

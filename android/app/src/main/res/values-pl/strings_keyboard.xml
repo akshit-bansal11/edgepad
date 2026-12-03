@@ -8,9 +8,9 @@
   <string name="macros_title">Makra</string>
   <string name="keyboard_key_on">Wciśnięty</string>
   <string name="keyboard_description">Klawiatura ekranowa dla laptopa</string>
-  <string name="keyboard_size">Rozmiar</string>
+  <string name="keyboard_size">Układ</string>
   <string name="keyboard_function_keys">Klawisze funkcyjne</string>
-  <string name="keyboard_with_fn">Z Fn</string>
-  <string name="keyboard_direct">Bezpośrednio</string>
+  <string name="keyboard_with_fn">Najpierw klawisze multimedialne</string>
+  <string name="keyboard_direct">Najpierw klawisze F</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
 </resources>

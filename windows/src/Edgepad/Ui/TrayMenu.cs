@@ -449,7 +449,7 @@ internal sealed class HeaderRow : ToolStripMenuItem
     {
         Status = TrayStatus.Describe(status);
         Text = Status.Headline;
-        AccessibleDescription = $"{Status.Badge}. {Status.Line}";
+        AccessibleDescription = Status.Badge.Length > 0 ? $"{Status.Badge}. {Status.Line}" : Status.Line;
         if (!Status.Waiting)
         {
             ripple.Stop();
@@ -457,6 +457,12 @@ internal sealed class HeaderRow : ToolStripMenuItem
         else if (Owner is { Visible: true })
         {
             Animate(true);
+        }
+
+        // A longer line while the menu is open (a phone connecting, a refusal) needs its extra rows now, not at the next open.
+        if (Owner is TrayMenu { Visible: true } open)
+        {
+            open.Restyle();
         }
 
         Invalidate();
@@ -521,14 +527,31 @@ internal sealed class HeaderRow : ToolStripMenuItem
         TextRenderer.DrawText(
             graphics, Status.Headline, headlineFont, Theme.Flip(new Rectangle(left, top, headline.Width, headline.Height), row), palette.Ink, flags | Theme.Start);
 
-        // The badge: 20 px tall, 7 px either side of its word, 8 px after the headline.
+        // The badge, only for a problem: 20 px tall, 7 px either side of its word, 8 px after the headline.
+        if (Status.Badge.Length > 0)
+        {
+            DrawBadge(graphics, palette, dpi, row, left + headline.Width, top, headline.Height, waiting, flags);
+        }
+
+        // Wrapped, not cut: a refusal or a long phone name is the thing the owner opened the menu to read.
+        TextRenderer.DrawText(
+            graphics,
+            Status.Line,
+            statusFont,
+            Theme.Flip(new Rectangle(left, top + headlineFont.Height + gap, right - left, Height - (top + headlineFont.Height + gap)), row),
+            palette.Dim,
+            TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis | Theme.Start);
+    }
+
+    private void DrawBadge(Graphics graphics, Palette palette, int dpi, Rectangle row, int headlineEnd, int top, int headlineHeight, bool waiting, TextFormatFlags flags)
+    {
         var badgeFont = Theme.Font(Theme.Scale(12f, dpi), Weight.Bold);
         var word = TextRenderer.MeasureText(graphics, Status.Badge, badgeFont, Size.Empty, flags);
         var badgeHeight = Theme.Scale(20f, dpi);
         var badge = Theme.Flip(
             new RectangleF(
-                left + headline.Width + Theme.Scale(8f, dpi),
-                top + ((headline.Height - badgeHeight) / 2),
+                headlineEnd + Theme.Scale(8f, dpi),
+                top + ((headlineHeight - badgeHeight) / 2),
                 word.Width + Theme.Scale(14f, dpi),
                 badgeHeight),
             row);
@@ -545,15 +568,6 @@ internal sealed class HeaderRow : ToolStripMenuItem
             Rectangle.Round(badge),
             Status.Problem ? palette.Danger : waiting ? palette.Dim : palette.Accent,
             flags | TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | Theme.Reading);
-
-        // Wrapped, not cut: a refusal or a long phone name is the thing the owner opened the menu to read.
-        TextRenderer.DrawText(
-            graphics,
-            Status.Line,
-            statusFont,
-            Theme.Flip(new Rectangle(left, top + headlineFont.Height + gap, right - left, Height - (top + headlineFont.Height + gap)), row),
-            palette.Dim,
-            TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis | Theme.Start);
     }
 
     /// <summary>How many lines past the first the status text needs in a row <paramref name="rowWidth"/> wide.</summary>
@@ -604,7 +618,10 @@ internal sealed class HeaderRow : ToolStripMenuItem
     }
 }
 
-/// <summary>What the header says for a status line from the Bluetooth side.</summary>
+/// <summary>
+/// What the header says for a status line from the Bluetooth side. The headline says whether a phone is connected, so the
+/// badge is only for what it cannot say: a problem. Empty otherwise, and then nothing is drawn.
+/// </summary>
 internal sealed record TrayStatus(string Headline, string Badge, string Line, bool Waiting, bool Problem = false)
 {
     /// <summary>A live phone: neither waiting for one nor stuck.</summary>
@@ -614,12 +631,12 @@ internal sealed record TrayStatus(string Headline, string Badge, string Line, bo
     {
         if (status.IsConnected)
         {
-            return new TrayStatus(Strings.Phone_Connected, Strings.Badge_Connected, status.PhoneLine, Waiting: false);
+            return new TrayStatus(Strings.Phone_Connected, string.Empty, status.PhoneLine, Waiting: false);
         }
 
         return status.IsProblem
             ? new TrayStatus(Strings.Phone_NoneConnected, Strings.Badge_Problem, status.Text, Waiting: false, Problem: true)
-            : new TrayStatus(Strings.Phone_NoneConnected, Strings.Badge_Waiting, status.Text, Waiting: true);
+            : new TrayStatus(Strings.Phone_NoneConnected, string.Empty, status.Text, Waiting: true);
     }
 
     /// <summary>

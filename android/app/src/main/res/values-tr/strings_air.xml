@@ -14,6 +14,6 @@
   <string name="controls_floating">Yüzen kadranlar</string>
   <string name="floating_caption">Kadranları diğer uygulamaların üstünde gösterir. Diğer uygulamaların üzerinde görüntüleme izni gerekir.</string>
   <string name="floating_permission">Ayarlarda izin ver</string>
-  <string name="floating_needs_link">Önce bir dizüstüne bağlanın.</string>
+  <string name="floating_needs_link">Önce bir dizüstüne bağlanın</string>
   <string name="floating_needs_stay">Kadranları diğer uygulamaların üstünde tutmak için Bağlı kal seçeneğini açın.</string>
 </resources>

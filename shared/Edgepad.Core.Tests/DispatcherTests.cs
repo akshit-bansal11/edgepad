@@ -47,6 +47,57 @@ public sealed class DispatcherTests : IDisposable
         Assert.Empty(platform.Calls);
     }
 
+    [Fact]
+    public void ASeekReachesThePlatformAsSignedSeconds()
+    {
+        dispatcher.Handle(new Text((byte)TextKind.MediaSeek, "+10"));
+        dispatcher.Handle(new Text((byte)TextKind.MediaSeek, "-15"));
+        dispatcher.Handle(new Text((byte)TextKind.MediaSeek, "+600"));
+
+        Assert.Equal(0, dispatcher.Dropped);
+        Assert.Equal(["Seek 10", "Seek -15", "Seek 600"], platform.Calls);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("10")]
+    [InlineData("+")]
+    [InlineData("+0")]
+    [InlineData("-0")]
+    [InlineData("+601")]
+    [InlineData("-9999")]
+    [InlineData(" +10")]
+    [InlineData("+1e2")]
+    [InlineData("+1.5")]
+    [InlineData("+١٠")]
+    public void ASeekThatIsNotASignedNumberOfSecondsIsDroppedAndCounted(string value)
+    {
+        dispatcher.Handle(new Text((byte)TextKind.MediaSeek, value));
+
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Empty(platform.Calls);
+    }
+
+    [Fact]
+    public void ASeekThePlatformCannotDoIsDroppedAndCounted()
+    {
+        platform.Answer = false;
+
+        dispatcher.Handle(new Text((byte)TextKind.MediaSeek, "+10"));
+
+        Assert.Equal(1, dispatcher.Dropped);
+    }
+
+    [Theory]
+    [InlineData(50, 100, 10, 60)]
+    [InlineData(5, 100, -15, 0)]
+    [InlineData(95, 100, 10, 100)]
+    public void ASeekLandsInsideTheTrack(long position, long length, long delta, long expected) =>
+        Assert.Equal(expected, MediaSeek.Target(position, length, delta));
+
+    [Fact]
+    public void ATrackWithNoLengthCannotBeSeeked() => Assert.Null(MediaSeek.Target(5, 0, 10));
+
     [Theory]
     [InlineData(38, "github/1/0")]
     [InlineData(35, "x")]
@@ -582,6 +633,8 @@ public sealed class DispatcherTests : IDisposable
         public bool Run(ActionId id) => Record($"Run {id}");
 
         public bool Set(ControlId control, byte percent) => Record(Invariant($"Set {control} {percent}"));
+
+        public bool Seek(int seconds) => Record(Invariant($"Seek {seconds}"));
 
         public bool Pad(PadState state) => Record("Pad");
 

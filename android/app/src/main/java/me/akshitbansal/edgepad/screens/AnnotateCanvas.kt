@@ -154,6 +154,11 @@ class AnnotateCanvas(
         paint.style = Paint.Style.FILL
         paint.color = palette.card
         canvas.drawRect(box.left, box.top, box.left + box.width, box.top + box.height, paint)
+        // A frame, so the pad reads as the laptop's screen and not as an empty dark rectangle (UX-38).
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = resources.displayMetrics.density * 2f
+        paint.color = palette.line
+        canvas.drawRect(box.left, box.top, box.left + box.width, box.top + box.height, paint)
         canvas.save()
         canvas.clipRect(box.left, box.top, box.left + box.width, box.top + box.height)
         if (laser) {

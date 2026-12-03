@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_status_none">कोई लैपटॉप कनेक्ट नहीं</string>
+  <string name="settings_status_connect">कनेक्ट करें</string>
+  <string name="settings_guide_help">गाइड और मदद</string>
+  <string name="settings_about">Edgepad के बारे में</string>
+  <string name="settings_version_label">संस्करण</string>
+  <string name="settings_source">सोर्स कोड</string>
+  <plurals name="settings_laptops_count">
+    <item quantity="one">%1$d लैपटॉप</item>
+    <item quantity="other">%1$d लैपटॉप</item>
+  </plurals>
+</resources>

@@ -45,6 +45,7 @@
     <item>Pages ouvertes</item>
     <item>Vos réponses</item>
     <item>Vos interrupteurs</item>
+    <item>Identifiant de l’appareil</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>Touchers, touches, texte saisi, tracés de la manette et du stylet, et boutons comme le volume et la luminosité. Seulement lorsqu’un ordinateur est connecté.</item>
@@ -53,6 +54,7 @@
     <item>Les pages du tableau de bord que le téléphone affiche, pour que l’ordinateur ne lise les données de charge processeur ou d’IA que lorsqu’une de ces pages est à l’écran.</item>
     <item>Le code PIN que vous saisissez, et Approuver ou Refuser pour une demande d’autorisation d’un outil d’IA.</item>
     <item>Notifications, mode développeur, emplacement d’enregistrement des captures, taille et couleur du stylet, et s’il faut signaler l’application au premier plan.</item>
+    <item>Un identifiant différent pour chaque ordinateur, donc un nouvel appairage remplace l’ancien.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Ce que fait l’ordinateur</item>

@@ -73,7 +73,12 @@ private const val BACK_ICON_DP = 26f
 private const val CHECK_DP = 20f
 private const val LEAD_DP = 24f
 
+// A settings row's icon: a rounded square, and the white glyph inside it.
+private const val TILE_DP = 36f
+private const val TILE_GLYPH_DP = 20f
+
 // A laptop's row: the Devices list's, and the larger one that heads the Settings hub.
+private const val EMPTY_TILE_DP = 56f
 private const val LAPTOP_ROW_DP = 64f
 private const val LAPTOP_ROW_LARGE_DP = 72f
 private const val LAPTOP_TILE_DP = 36f
@@ -118,12 +123,14 @@ class Ui(
 
     /**
      * A page that scrolls when it must and otherwise fills the screen, so [Column.grow] can push content
-     * down. A [bar] stays put above the scrolling part and a [footer] below it.
+     * down. A [bar] stays put above the scrolling part and a [footer] below it. [scrollBar] keeps a scroll
+     * bar drawn, for a page whose text runs past the screen without saying so.
      */
     fun page(
         bar: View? = null,
         centred: Boolean = false,
         footer: (Column.() -> Unit)? = null,
+        scrollBar: Boolean = false,
         fill: Column.() -> Unit,
     ): LinearLayout {
         val column =
@@ -149,7 +156,8 @@ class Ui(
         val scroll =
             ScrollView(context).apply {
                 isFillViewport = true
-                isVerticalScrollBarEnabled = false
+                isVerticalScrollBarEnabled = scrollBar
+                isScrollbarFadingEnabled = !scrollBar
                 // DES-D26: content fades at an edge it scrolls under; the platform draws nothing when it fits.
                 isVerticalFadingEdgeEnabled = true
                 setFadingEdgeLength(dp(FADE_EDGE_DP))
@@ -412,16 +420,32 @@ class Ui(
         label: CharSequence,
         danger: Boolean,
         onClick: () -> Unit,
-    ): TextView =
-        text(label, Type.VALUE, if (danger) palette.danger else palette.ink, face = Type.bold).apply {
+    ): TextView = chip(label, danger, false, onClick)
+
+    /** A chip filled with the accent when [accent] is set: the one way on from where the user is. */
+    fun chip(
+        label: CharSequence,
+        danger: Boolean,
+        accent: Boolean,
+        onClick: () -> Unit,
+    ): TextView {
+        val ink =
+            when {
+                accent -> palette.onAccent
+                danger -> palette.danger
+                else -> palette.ink
+            }
+        val fill = if (accent) palette.accent else palette.faint
+        return text(label, Type.VALUE, ink, face = Type.bold).apply {
             gravity = Gravity.CENTER
             minHeight = dp(Space.TOUCH)
             val inset = (dp(Space.TOUCH) - dp(CHIP_DP)) / 2
-            background = InsetDrawable(rounded(palette.faint, CHIP_DP / 2), 0, inset, 0, inset)
+            background = InsetDrawable(rounded(fill, CHIP_DP / 2), 0, inset, 0, inset)
             // After the background: a drawable with insets resets the view's padding to those insets.
             setPadding(dp(Space.L), 0, dp(Space.L), 0)
             tappable(this, CHIP_DP / 2, onClick)
         }
+    }
 
     /**
      * An on/off [chip]: a CheckBox, so a screen reader says whether it is on, drawn as a pill that fills with the
@@ -566,10 +590,15 @@ class Ui(
     fun toggle(
         label: CharSequence,
         checked: Boolean,
+        tile: Tile? = null,
         onChange: (Boolean) -> Unit,
     ): Switch =
         Switch(context).apply {
             text = label
+            if (tile != null) {
+                setCompoundDrawablesRelative(tileIcon(tile), null, null, null)
+                compoundDrawablePadding = dp(Space.M)
+            }
             setTextSize(TypedValue.COMPLEX_UNIT_SP, Type.BODY)
             setTextColor(palette.ink)
             typeface = Type.face
@@ -579,6 +608,8 @@ class Ui(
             thumbTintList = null
             trackTintList = null
             minHeight = dp(Space.ROW)
+            // A label that wraps keeps clear of the dividers: the height is a minimum, the padding is what it grows by.
+            setPaddingRelative(0, dp(Space.S), 0, dp(Space.S))
             setOnCheckedChangeListener { _, on -> onChange(on) }
             quietPlatformClick(this)
         }
@@ -850,6 +881,41 @@ class Ui(
     val landscape: Boolean
         get() = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
+    /**
+     * The one empty state: a tile with [icon], a heavy [title] and at most one line of [hint] that says what to do.
+     * Every screen with nothing to show draws this, so none is bare text and none explains more than another.
+     */
+    fun emptyState(
+        icon: Glyph.Shape,
+        title: CharSequence,
+        hint: CharSequence? = null,
+    ): LinearLayout =
+        LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(Space.L), dp(Space.XL), dp(Space.L), dp(Space.XL))
+            val tile =
+                FrameLayout(context).apply {
+                    background = rounded(palette.faint, Space.TILE_RADIUS)
+                    addView(
+                        Glyph(context, icon, palette.dim),
+                        FrameLayout.LayoutParams(dp(EMPTY_TILE_DP), dp(EMPTY_TILE_DP)),
+                    )
+                }
+            addView(tile, LinearLayout.LayoutParams(dp(EMPTY_TILE_DP), dp(EMPTY_TILE_DP)))
+            val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
+            addView(
+                text(title, Type.LABEL, palette.ink, face = Type.bold).apply { gravity = Gravity.CENTER },
+                LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(Space.M) },
+            )
+            if (!hint.isNullOrEmpty()) {
+                addView(
+                    text(hint, Type.SMALL, palette.dim).apply { gravity = Gravity.CENTER },
+                    LinearLayout.LayoutParams(wrap, wrap).apply { topMargin = dp(Space.XS) },
+                )
+            }
+        }
+
     /** A small bold header over a card, in sentence case, lined up with the card's text. */
     fun section(value: CharSequence): TextView =
         text(value, Type.SMALL, palette.dim, face = Type.bold).apply {
@@ -903,20 +969,91 @@ class Ui(
         control: View,
     ): LinearLayout = segmentedField(text(label, Type.BODY, palette.ink), control)
 
+    /** A [segmentedField] whose label carries the row's own icon, as the rows around it do. */
+    fun segmentedField(
+        label: CharSequence,
+        tile: Tile,
+        control: View,
+    ): LinearLayout = segmentedField(tiledLabel(label, tile), control)
+
+    /** A row's name with its own icon before it. */
+    private fun tiledLabel(
+        label: CharSequence,
+        tile: Tile,
+    ): LinearLayout =
+        LinearLayout(context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addTile(tile)
+            addView(text(label, Type.BODY, palette.ink))
+        }
+
+    /**
+     * A settings row's icon: a white glyph on a rounded square of the row's colour, [TILE_DP] across, with its bounds
+     * set so it can also be a switch's start drawable.
+     */
+    fun tileIcon(tile: Tile): Drawable {
+        val side = dp(TILE_DP)
+        val glyph = checkNotNull(context.getDrawable(tile.icon)).mutate().apply { setTint(Color.WHITE) }
+        return LayerDrawable(arrayOf(rounded(context.getColor(tile.tone.colour), Space.TILE_RADIUS), glyph)).apply {
+            setLayerSize(1, dp(TILE_GLYPH_DP), dp(TILE_GLYPH_DP))
+            setLayerGravity(1, Gravity.CENTER)
+            setBounds(0, 0, side, side)
+        }
+    }
+
+    /** Puts the row's own icon at the start of this row. */
+    private fun LinearLayout.addTile(tile: Tile) {
+        addView(
+            View(context).apply {
+                background = tileIcon(tile)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            },
+            LinearLayout.LayoutParams(dp(TILE_DP), dp(TILE_DP)).apply { marginEnd = dp(Space.M) },
+        )
+    }
+
+    /**
+     * A row that only states something: its icon, its name and the [value] beside it, with no chevron because it
+     * opens nothing.
+     */
+    fun info(
+        label: CharSequence,
+        value: CharSequence,
+        tile: Tile,
+    ): LinearLayout =
+        LinearLayout(context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(Space.ROW)
+            addTile(tile)
+            addView(text(label, Type.BODY, palette.ink))
+            addView(
+                secondary(value, Type.VALUE, palette.dim).apply {
+                    gravity = Gravity.END
+                    maxLines = 2
+                    ellipsize = TextUtils.TruncateAt.END
+                    setPaddingRelative(dp(Space.M), 0, 0, 0)
+                },
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+            )
+        }
+
     /**
      * A row that opens another screen: its name, a short summary of what is set there, and a chevron.
-     * [onSummary] is handed the summary's view, for a row whose summary changes while the page is open.
+     * [onSummary] is handed the summary's view, for a row whose summary changes while the page is open. A [tile] puts
+     * the row's own icon before its name.
      */
     fun link(
         label: CharSequence,
         summary: CharSequence?,
         onOpen: () -> Unit,
         summaryLines: Int = 1,
+        tile: Tile? = null,
         onSummary: (TextView) -> Unit = {},
     ): LinearLayout =
         LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
             minimumHeight = dp(Space.ROW)
+            if (tile != null) addTile(tile)
             // The name keeps its own width and the summary takes what is left, cut short with an ellipsis.
             // The other way round, a long summary squeezed the name until it wrapped mid-word.
             addView(text(label, Type.BODY, palette.ink))
@@ -943,14 +1080,16 @@ class Ui(
         steps: Int,
         progress: Int,
         valueOf: (Int) -> CharSequence,
+        tile: Tile? = null,
         onChange: (Int) -> Unit,
     ): LinearLayout =
         LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             val shown = valueOf(progress)
             val value = secondary(shown, Type.VALUE, palette.dim)
+            val named = if (tile == null) text(label, Type.BODY, palette.ink) else tiledLabel(label, tile)
             addView(
-                field(label, value).apply {
+                row(named, value).apply {
                     minimumHeight = 0
                     setPadding(0, dp(Space.M), 0, 0)
                 },
@@ -1164,6 +1303,9 @@ fun Window.fillCutout() {
         }
 }
 
+/** The share of the screen's height left clear above and below a dialog sideways. */
+private const val DIALOG_MARGIN = 0.06f
+
 /**
  * Shows the dialog, and closes it if [owner] leaves the window first. Left to itself a dialog outlives the
  * page that opened it: a rotation or a theme change rebuilds the activity underneath, and the window the
@@ -1180,7 +1322,17 @@ fun AlertDialog.Builder.openOver(owner: View): AlertDialog {
     dialog.window?.setWindowAnimations(0)
     dialog.window?.hideBars()
     dialog.show()
-    dialog.window?.let { Carry.reveal(it, owner) }
+    dialog.window?.let { window ->
+        // Sideways a tall dialog (the language list) ran edge to edge, its title and Cancel against the screen's edges:
+        // an inset in its background leaves a margin above and below that the content is padded by.
+        val metrics = owner.resources.displayMetrics
+        val frame = window.decorView.background
+        if (frame != null && metrics.widthPixels > metrics.heightPixels) {
+            val margin = (metrics.heightPixels * DIALOG_MARGIN).toInt()
+            window.setBackgroundDrawable(InsetDrawable(frame, 0, margin, 0, margin))
+        }
+        Carry.reveal(window, owner)
+    }
     val closer =
         object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) = Unit

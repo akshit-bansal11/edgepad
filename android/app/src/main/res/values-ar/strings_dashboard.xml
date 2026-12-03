@@ -8,8 +8,8 @@
   <string name="widgets_layout_title">تخطيط الأدوات</string>
   <string name="widgets_layout_hint">اسحب أداة لنقلها. اضغط عليها مطوّلًا لتغيير حجمها.</string>
   <string name="widget_clock">الساعة</string>
-  <string name="widget_system">النظام</string>
-  <string name="widget_network">الشبكة</string>
+  <string name="widget_system">CPU, GPU, RAM</string>
+  <string name="widget_network">سرعة الشبكة</string>
   <string name="widget_ai">استخدام الذكاء الاصطناعي</string>
   <string name="sys_title">الإحصائيات</string>
   <string name="sys_cpu">المعالج</string>
@@ -51,7 +51,6 @@
   <string name="perm_channel">الموافقات</string>
   <string name="perm_notif">يحتاج وكيل ذكاء اصطناعي إلى موافقة.</string>
   <!-- System and Developer hubs: the Phone and Network pages. No plurals: nothing here is a count. -->
-  <string name="dev_title">المطوّر</string>
   <string name="dev_ai">الذكاء الاصطناعي</string>
   <string name="hub_switch_laptop">%1$s، تبديل الجهاز</string>
   <string name="phone_battery">البطارية</string>

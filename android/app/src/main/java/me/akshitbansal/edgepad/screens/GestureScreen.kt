@@ -30,6 +30,7 @@ object GestureScreen {
     fun build(
         ui: Ui,
         settings: Settings,
+        navKeys: Boolean = false,
         onBack: () -> Unit,
     ): View {
         val groups = Gesture.entries.groupBy { it.fingers }
@@ -39,7 +40,7 @@ object GestureScreen {
                     ui.context,
                 ).apply { orientation = LinearLayout.VERTICAL }
             }
-        val actions = GestureAction.entries
+        val actions = GestureAction.entries.filter { navKeys || !it.needsNavKeys }
         var open: Gesture? = null
 
         fun render() {
@@ -79,7 +80,7 @@ object GestureScreen {
         render()
         val (first, rest) = blocks.values.toList().let { it.first() to it.drop(1) }
         return ui.page(
-            ui.bar(ui.string(R.string.gestures_title), onBack, backLabel = ui.string(R.string.settings_surface_title)),
+            ui.bar(ui.string(R.string.gestures_title), onBack, backLabel = ui.string(R.string.gestures_title)),
         ) {
             columns(
                 {
@@ -100,7 +101,7 @@ object GestureScreen {
                         // Which way a two-finger drag moves the page is a scrolling setting, so it sits with the
                         // scroll speed rather than alone on the hub, where it was the only switch among links.
                         add(
-                            ui.toggle(ui.string(R.string.natural_scrolling), settings.naturalScroll) {
+                            ui.toggle(ui.string(R.string.natural_scrolling), settings.naturalScroll, Tiles.SCROLL) {
                                 settings.naturalScroll = it
                             },
                         )
@@ -125,8 +126,12 @@ object GestureScreen {
     ) {
         val sensors = ui.context.getSystemService(SensorManager::class.java)
         val gyroscope = sensors?.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
-        val air = ui.toggle(ui.string(R.string.controls_air_mouse), settings.airMouse && gyroscope != null) { }
-        card(Space.XL) { add(air) }
+        val armed = settings.airMouse && gyroscope != null
+        val air = ui.toggle(ui.string(R.string.controls_air_mouse), armed, Tiles.AIR_MOUSE) { }
+        card(Space.S) { add(air) }
+        // One line on how it is held, so the switch is not a guess (UX-21).
+        val hint = ui.secondary(ui.string(R.string.air_mouse_hint), Type.SMALL)
+        add(hint.apply { setPadding(ui.dp(Space.L), 0, ui.dp(Space.L), ui.dp(Space.XL)) })
         val tuning =
             card(Space.L) {
                 add(

@@ -338,7 +338,7 @@
     <value>Wi-Fi पेयरिंग भुलाई नहीं जा सकीं</value>
   </data>
   <data name="Alert_PairingsFailedBody" xml:space="preserve">
-    <value>उनकी फ़ाइल हटाई या खाली नहीं की जा सकी। Edgepad के चलते रहने तक पेयर किए फ़ोन Wi-Fi पर दोबारा कनेक्ट नहीं हो सकते, पर अगली बार शुरू होने पर हो सकेंगे। “सभी भरोसेमंद फ़ोन भूलें” फिर चुनें, या paired-links.txt यहाँ से खुद हटा दें:
+    <value>उनकी फ़ाइल हटाई या खाली नहीं की जा सकी। Edgepad के चलते रहने तक पेयर किए फ़ोन Wi-Fi पर दोबारा कनेक्ट नहीं हो सकते, पर अगली बार शुरू होने पर हो सकेंगे। “सभी भरोसेमंद फ़ोन भूलें” फिर चुनें, या paired-links.txt और pairings.txt यहाँ से खुद हटा दें:
 
 {0}</value>
   </data>
@@ -763,5 +763,20 @@
   </data>
   <data name="Xfer_Stop" xml:space="preserve">
     <value>बंद करें</value>
+  </data>
+  <data name="Power_RestartTitle" xml:space="preserve">
+    <value>यह Mac {0} सेकंड में रीस्टार्ट होगा।</value>
+  </data>
+  <data name="Power_RestartBody" xml:space="preserve">
+    <value>आपने फ़ोन से इस Mac को रीस्टार्ट करने को कहा था। रोकने के लिए रद्द करें दबाएँ।</value>
+  </data>
+  <data name="Power_ShutDownTitle" xml:space="preserve">
+    <value>यह Mac {0} सेकंड में बंद होगा।</value>
+  </data>
+  <data name="Power_ShutDownBody" xml:space="preserve">
+    <value>आपने फ़ोन से इस Mac को बंद करने को कहा था। रोकने के लिए रद्द करें दबाएँ।</value>
+  </data>
+  <data name="Note_PairAgain" xml:space="preserve">
+    <value>{0} को फिर से पेयर करना होगा। फ़ोन से पेयर करें।</value>
   </data>
 </root>

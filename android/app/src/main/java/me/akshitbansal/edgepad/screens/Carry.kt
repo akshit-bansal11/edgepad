@@ -5,6 +5,7 @@ import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.graphics.RectF
 import android.os.SystemClock
+import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
@@ -106,6 +107,14 @@ object CarryMath {
 object Carry {
     private const val POPOVER_FROM = 0.85f
 
+    /** The longest a cross-fade runs when Reduce motion is on. */
+    private const val CALM_MS = 160L
+    private const val MIN_SCALE = 0.01f
+
+    /** Mirrors the Reduce motion setting: every change of place is then a short cross-fade and nothing moves. */
+    @Volatile var reduceMotion = false
+    private var timeScale = 1f
+
     private val decelerate = DecelerateInterpolator()
     private val origins = CarryMath.Origins()
     private var mark: CarryMath.Box? = null
@@ -198,8 +207,11 @@ object Carry {
             host.addView(incoming)
             return
         }
+        // Developer options' animation scale: the fade runs on its own clock, so it is stretched the same way.
+        val scale = Settings.Global.getFloat(host.context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+        timeScale = maxOf(scale, MIN_SCALE)
         val box =
-            if (crossFadeOnly) {
+            if (crossFadeOnly || reduceMotion) {
                 null
             } else if (forward) {
                 freshMark()
@@ -212,10 +224,20 @@ object Carry {
         this.outgoing = outgoing
         toOrigin = !forward
         start = box?.let { CarryMath.start(it, host.width.toFloat(), host.height.toFloat()) }
-        alphaSpan = if (start != null && !forward) Motion.SCENE else Motion.REVEAL
+        alphaSpan =
+            when {
+                start != null && !forward -> Motion.SCENE
+                reduceMotion -> CALM_MS
+                else -> Motion.REVEAL
+            }
         if (forward) host.addView(incoming) else host.addView(incoming, 0)
         outgoing?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-        animator.duration = if (start != null) Motion.SCENE else Motion.REVEAL
+        animator.duration =
+            when {
+                start != null -> Motion.SCENE
+                reduceMotion -> CALM_MS
+                else -> Motion.REVEAL
+            }
         animator.interpolator = decelerate
         frameAt(0f, 0L)
         animator.start()
@@ -248,14 +270,15 @@ object Carry {
                     val cy = if (box != null) (box.t + box.b) / 2f else centre(owner, 1)
                     decor.pivotX = cx - at[0]
                     decor.pivotY = cy - at[1]
-                    decor.scaleX = POPOVER_FROM
-                    decor.scaleY = POPOVER_FROM
+                    val from = if (reduceMotion) 1f else POPOVER_FROM
+                    decor.scaleX = from
+                    decor.scaleY = from
                     decor
                         .animate()
                         .alpha(1f)
                         .scaleX(1f)
                         .scaleY(1f)
-                        .setDuration(Motion.REVEAL)
+                        .setDuration(if (reduceMotion) CALM_MS else Motion.REVEAL)
                         .setInterpolator(decelerate)
                         .start()
                     return true
@@ -280,7 +303,7 @@ object Carry {
         progress: Float,
         playMs: Long,
     ) {
-        val seen = (playMs.toFloat() / alphaSpan).coerceIn(0f, 1f)
+        val seen = (playMs.toFloat() / (alphaSpan * timeScale)).coerceIn(0f, 1f)
         val s = start
         // The moving page: the incoming one going forward, the outgoing one coming back.
         val page = (if (toOrigin) outgoing else incoming) ?: return

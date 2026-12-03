@@ -131,6 +131,9 @@ class AiScreen(
         val rows = s.sessions.filter { it.agent == tool.agent }
         if (rows.isEmpty()) column.addView(ui.secondary(ui.string(R.string.ai_none), SUB_SP), spaced(Space.S))
         rows.forEach { entry ->
+            // Two sessions with one title are told apart by their place in the list (UX-57).
+            val same = rows.filter { it.title == entry.title }
+            val title = if (same.size > 1) "${entry.title} ${same.indexOfFirst { it === entry } + 1}" else entry.title
             val pill =
                 SessionPill(ui.context).apply {
                     val name = ui.string(stateName(entry.state))
@@ -142,7 +145,7 @@ class AiScreen(
                         }
                     set(
                         entry.agent,
-                        entry.title,
+                        title,
                         entry.state,
                         name,
                         tool.brand,
@@ -269,14 +272,15 @@ class AiScreen(
         val label = ui.string(spendLabel(cell.window))
         val tokens = cell.tokens?.let { CompactNumber.format(it, decimal) }
         val dollars = cell.cents?.let { "~${money.format(it / CENTS)}" }
+        val tokensText = tokens?.let { ui.string(R.string.ai_tokens, it) }
         val spoken =
-            listOfNotNull(label, tokens?.let { ui.string(R.string.ai_tokens, it) }, dollars)
+            listOfNotNull(label, tokensText, dollars)
                 .joinToString(", ")
         return LinearLayout(ui.context).apply {
             orientation = LinearLayout.VERTICAL
             contentDescription = spoken
             addView(ui.secondary(label, SUB_SP))
-            addView(ui.text(tokens ?: none, VALUE_SP, ui.palette.ink, face = Type.bold))
+            addView(ui.text(tokensText ?: none, VALUE_SP, ui.palette.ink, face = Type.bold))
             if (priced) addView(ui.secondary(dollars ?: none, SUB_SP))
         }
     }

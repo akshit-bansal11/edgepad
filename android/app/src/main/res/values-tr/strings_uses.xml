@@ -45,6 +45,7 @@
     <item>Açık sayfalar</item>
     <item>Yanıtlarınız</item>
     <item>Anahtarlarınız</item>
+    <item>Cihaz kimliği</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>Dokunuşlar, tuşlar, yazdığınız metin, oyun kumandası ve kalem hareketleri ile ses ve parlaklık gibi düğmeler. Yalnızca bir bilgisayar bağlıyken.</item>
@@ -53,6 +54,7 @@
     <item>Telefonun hangi kontrol paneli sayfalarını gösterdiği; bilgisayar, biri ekranda olduğunda yalnızca CPU ya da yapay zeka verilerini okur.</item>
     <item>Yazdığınız PIN ve bir yapay zeka aracının izin isteği için İzin ver ya da Reddet.</item>
     <item>Bildirimler, Geliştirici modu, yakalamaların kaydedildiği yer, kalem boyutu ve rengi ve ön plandaki uygulamanın bildirilip bildirilmeyeceği.</item>
+    <item>Her dizüstü için farklı bir kimlik, bu yüzden yeniden eşleştirmek eski eşleştirmenin yerini alır.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Bilgisayarın yaptıkları</item>

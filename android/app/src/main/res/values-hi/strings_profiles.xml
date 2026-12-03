@@ -4,7 +4,7 @@
   <string name="profiles_title">ऐप प्रोफ़ाइल</string>
   <string name="profiles_toggle">ऐप के अनुसार डायल और जेस्चर बदलें</string>
   <string name="profiles_caption">लैपटॉप इस फ़ोन को बताता है कि कौन सा ऐप आगे है, केवल तभी जब यह चालू हो। लैपटॉप पर कुछ सहेजा नहीं जाता।</string>
-  <string name="profiles_empty">अभी कोई प्रोफ़ाइल नहीं। लैपटॉप पर कोई ऐप आगे लाएँ, फिर उसे यहाँ जोड़ें।</string>
+  <string name="profiles_empty">लैपटॉप पर कोई ऐप सामने लाएँ, फिर उसे यहाँ जोड़ें।</string>
   <string name="profiles_add_current">आगे वाला ऐप जोड़ें</string>
   <string name="profiles_add_open">ऐप जोड़ें</string>
   <string name="profiles_pick_loading">खुले ऐप खोज रहे हैं…</string>

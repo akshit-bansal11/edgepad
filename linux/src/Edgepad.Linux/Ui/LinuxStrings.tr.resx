@@ -211,7 +211,7 @@
     <value>Güvenilen telefonlar unutulsun mu? Her telefonun, bu da dahil, bu bilgisayarı kullanabilmesi için burada yeniden güvenilir yapılması gerekir.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>Wi-Fi ve USB eşleştirmeleri unutulamadı: dosyaları silinemedi veya boşaltılamadı. Edgepad çalıştığı sürece eşleştirilmiş telefonlar Wi-Fi veya USB ile yeniden bağlanamaz, ancak bir sonraki başlatmada bağlanabilir. «Güvenlik…» içinde «Tümünü unut…» seçeneğini yeniden seçin veya paired-links.txt dosyasını şu konumdan kendiniz silin:</value>
+    <value>Wi-Fi ve USB eşleştirmeleri unutulamadı: dosyaları silinemedi veya boşaltılamadı. Edgepad çalıştığı sürece eşleştirilmiş telefonlar Wi-Fi veya USB ile yeniden bağlanamaz, ancak bir sonraki başlatmada bağlanabilir. «Güvenlik…» içinde «Tümünü unut…» seçeneğini yeniden seçin veya paired-links.txt ve pairings.txt dosyalarını şu konumdan kendiniz silin:</value>
   </data>
   <data name="Error_ForgetTrust" xml:space="preserve">
     <value>Güvenilen telefonlar unutulamadı: dosyaları silinemedi veya boşaltılamadı. Edgepad çalıştığı sürece hiçbir telefon bağlanamaz, ancak Edgepad bir sonraki başlatıldığında bu telefonlar yeniden güvenilir olacak. Dosyayı tutan şeyi kapatın ve «Güvenlik…» içinde «Tümünü unut…» seçeneğini yeniden seçin veya dosyayı kendiniz silin:</value>
@@ -631,5 +631,8 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   </data>
   <data name="Uinput_BlockedDetail" xml:space="preserve">
     <value>Edgepad /dev/uinput’u açamıyor, bu yüzden telefon imleci hareket ettiremez veya yazı yazamaz. Kurulumdan sonra oturumunuza erişim verilmesi için bir kez oturumu kapatıp yeniden açın. Daha fazlası: https://getedgepad.com/docs</value>
+  </data>
+  <data name="Notice_PairAgain" xml:space="preserve">
+    <value>{0} yeniden eşleştirilmeli. Telefondan eşleştirin.</value>
   </data>
 </root>

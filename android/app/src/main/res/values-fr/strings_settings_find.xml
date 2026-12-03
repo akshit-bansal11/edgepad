@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_screens">Écrans</string>
+  <string name="settings_screens_offline">Les pages grisées s’ouvrent une fois un ordinateur connecté.</string>
+  <string name="reduce_motion">Réduire les animations</string>
+  <string name="controls_section_icons">Icônes</string>
+  <string name="controls_section_pages">Pages</string>
+  <string name="device_failed_unreachable">Injoignable : ordinateur en veille, hors de ce réseau ou Edgepad non lancé</string>
+  <string name="how_to_connect">Comment se connecter</string>
+  <string name="more_ways_address_hint">Saisir l’adresse de l’ordinateur</string>
+  <string name="more_ways_usb_hint">Ouvre les paramètres Android</string>
+  <string name="more_ways_bluetooth_hint">Associer un ordinateur dans les paramètres Android</string>
+  <string name="profile_no_changes">Aucun changement</string>
+  <string name="profiles_empty_title">Aucun profil pour l’instant</string>
+  <string name="profiles_needs_master">Nécessite l’interrupteur ci-dessus</string>
+  <string name="pointer_speed_row">Vitesse du pointeur</string>
+</resources>

@@ -12,6 +12,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.LaptopState
+import me.akshitbansal.edgepad.link.NetKind
 import me.akshitbansal.edgepad.link.PhoneSnapshot
 import me.akshitbansal.edgepad.link.SignalLevel
 import me.akshitbansal.edgepad.link.SpeedResult
@@ -105,12 +106,18 @@ class NetworkScreen(
             header(R.string.net_card_laptop, s.laptopName?.ifEmpty { none } ?: none)
             kv(ui.string(R.string.sys_down), fmt.rate(s.stats.latest(StatsRing.DOWN)))
             kv(ui.string(R.string.sys_up), fmt.rate(s.stats.latest(StatsRing.UP)))
-            kv(ui.string(R.string.net_connection), info?.let { net.connection(it.kind, it.band) } ?: none)
-            kv(ui.string(R.string.net_link_speed), net.linkSpeed(info?.linkMbps ?: -1))
-            kv(ui.string(R.string.net_signal), net.signal(info?.signalPct ?: -1))
-            kv(ui.string(R.string.net_local_ip), net.address(info?.localIp.orEmpty()))
-            val pingText = if (ping < 0 || loss < 0) none else routerText(ping, loss)
-            kv(ui.string(R.string.net_router), pingText)
+            if (info == null || info.kind == NetKind.NONE) {
+                // A laptop that cannot say how it is connected gets one line, not five rows of dashes (UX-56).
+                val note = ui.secondary(ui.string(R.string.stats_unavailable), Type.VALUE)
+                add(note.apply { setPadding(0, ui.dp(Space.S), 0, 0) })
+            } else {
+                kv(ui.string(R.string.net_connection), net.connection(info.kind, info.band))
+                kv(ui.string(R.string.net_link_speed), net.linkSpeed(info.linkMbps))
+                kv(ui.string(R.string.net_signal), net.signal(info.signalPct))
+                kv(ui.string(R.string.net_local_ip), net.address(info.localIp))
+                val pingText = if (ping < 0 || loss < 0) none else routerText(ping, loss)
+                kv(ui.string(R.string.net_router), pingText)
+            }
             add(View(ui.context), height = ui.dp(Space.S))
         }
     }

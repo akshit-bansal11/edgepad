@@ -53,7 +53,7 @@ object ControlsPlan {
 
     /** The popup takes about this much of the screen's width and at most this much of its height. */
     private const val WIDTH_PERCENT = 92
-    private const val HEIGHT_PERCENT = 80
+    private const val HEIGHT_PERCENT = 70
 
     /** The grid for one page: [columns] across and [rows] down, every tile [tileWidth] by [tileHeight]. */
     class Fit(
@@ -126,6 +126,9 @@ private const val PENCIL_DP = 24f
 /** What a closing popup shrinks to, matching what [Carry.reveal] grows from. */
 private const val CLOSE_SCALE = 0.85f
 
+/** The gear while the tiles are being arranged. */
+private const val GEAR_WAITING_ALPHA = 0.35f
+
 /** The tag of the "Send a file" tile, past every [ControlsPopup.Target] ordinal. */
 private const val SEND_TAG = 1000
 
@@ -193,7 +196,7 @@ class ControlsPopup(
         SYSTEM(R.string.sys_title, StencilIcon.Kind.SYSTEM),
 
         /** Developer: the AI page. Drawn only with Developer mode on. */
-        DEVELOPER(R.string.dev_title, StencilIcon.Kind.DEVELOPER),
+        DEVELOPER(R.string.dev_ai, StencilIcon.Kind.DEVELOPER),
 
         /** Power: lock, sleep, hibernate, restart and shut down. Always drawn, for the page names what it can do. */
         POWER(R.string.controls_power, StencilIcon.Kind.POWER),
@@ -244,6 +247,16 @@ class ControlsPopup(
             ui.tappable(this, Space.TOUCH / 2) { setEditing(!editing) }
         }
 
+    /** Leaves edit mode: a word in the accent, shown only while editing, where the pencil was. */
+    private val doneButton =
+        ui.text(ui.string(R.string.editor_done), Type.VALUE, ui.palette.accent, face = Type.bold).apply {
+            gravity = Gravity.CENTER
+            minHeight = ui.dp(Space.TOUCH)
+            setPaddingRelative(ui.dp(Space.M), 0, ui.dp(Space.M), 0)
+            visibility = View.GONE
+            ui.tappable(this, Space.TOUCH / 2) { setEditing(false) }
+        }
+
     /** The popup's settings, a gear on its own 48 dp touch target, left of the pencil. */
     private val gear =
         ui.icon(Glyph.Shape.GEAR, ui.string(R.string.controls_settings_open), ui.palette.ink) {
@@ -292,7 +305,8 @@ class ControlsPopup(
         deck = Deck(ui, holder)
         tileNote.setPadding(0, 0, 0, ui.dp(Space.S))
         // The views are reused from the last time the popup opened, so they are let go of before they are re-parented.
-        for (view in listOf(tileNote, holder, gear, editButton, heading)) (view.parent as? ViewGroup)?.removeView(view)
+        val reused = listOf(tileNote, holder, gear, editButton, doneButton, heading)
+        for (view in reused) (view.parent as? ViewGroup)?.removeView(view)
         val match = ViewGroup.LayoutParams.MATCH_PARENT
         // One row: the heading at the start, the pencil at the end, with no padding above or beside the tiles' own.
         val header =
@@ -300,6 +314,8 @@ class ControlsPopup(
                 gravity = Gravity.CENTER_VERTICAL
                 setPaddingRelative(pad, 0, 0, 0)
                 addView(heading, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
+                addView(doneButton, LinearLayout.LayoutParams(wrap, ui.dp(Space.TOUCH)))
                 addView(gear, LinearLayout.LayoutParams(ui.dp(Space.TOUCH), ui.dp(Space.TOUCH)))
                 addView(editButton, LinearLayout.LayoutParams(ui.dp(Space.TOUCH), ui.dp(Space.TOUCH)))
             }
@@ -407,12 +423,12 @@ class ControlsPopup(
         capture: Boolean,
         annotate: Boolean,
     ) {
-        // Every tile shows; one the laptop cannot offer is dimmed with a reason. Send a file sits before System.
+        // Every tile shows; one the laptop cannot offer is dimmed with a reason. Send a file sits second, on page 1.
         tiles =
             buildList {
                 for (target in Target.entries) {
                     if (!tileDrawn(target, developer())) continue
-                    if (target == Target.SYSTEM) add(sendTile())
+                    if (target == Target.GAMEPAD) add(sendTile())
                     add(tile(target, available(target, capture, annotate)))
                 }
             }
@@ -428,10 +444,16 @@ class ControlsPopup(
         val label = ui.string(if (editing) R.string.editor_done else R.string.controls_edit)
         editButton.contentDescription = label
         editButton.tooltipText = label
+        // Editing offers Done, not the pencil; the gear waits, so a tap meant for Done never leaves the popup.
+        editButton.visibility = if (editing) View.GONE else View.VISIBLE
+        doneButton.visibility = if (editing) View.VISIBLE else View.GONE
+        gear.alpha = if (editing) GEAR_WAITING_ALPHA else 1f
+        gear.isEnabled = !editing
         // The one place a note is shown: how to bring hidden tiles back.
         val note =
             when {
                 visible.isEmpty() -> R.string.controls_all_hidden
+                editing -> R.string.controls_edit_hint
                 else -> null
             }
         tileNote.visibility = if (note == null) View.GONE else View.VISIBLE
@@ -494,7 +516,7 @@ class ControlsPopup(
         val under = if (labels) gap + (labelPx * LINE_HEIGHT).toInt() else 0
         val room = plan.tileHeight - under - 2 * ui.dp(Space.XS)
         val icon = ControlsPlan.icon(plan.tileWidth, plan.tileHeight, settings.controlsIconPercent, room)
-        return FixedCell(plan.columns, plan.tileHeight, icon, labelSp, gap)
+        return FixedCell(plan.columns, plan.tileHeight, icon, labelSp, gap, editing)
     }
 
     /** In edit mode a tile's state is whether it is hidden, not whether the laptop offers it. */
@@ -570,15 +592,18 @@ class ControlsPopup(
     private fun tile(
         target: Target,
         available: Boolean,
-    ): DeckTile =
-        DeckTile(
+    ): DeckTile {
+        // Power acts on the laptop and cannot be taken back from here, so it wears the danger colour.
+        val ink = if (target == Target.POWER) ui.palette.danger else ui.palette.ink
+        return DeckTile(
             key = target.name.lowercase(),
             label = ui.string(target.label),
             tag = target.ordinal,
-            picture = StencilIcon(target.icon, ui.palette.ink, ui.palette.accent),
+            picture = StencilIcon(target.icon, ink, ui.palette.accent),
             spoken = R.string.controls_open,
             note = if (available) null else ui.string(unavailableNote(target)),
         )
+    }
 
     // Not a [Target]: those open MainActivity's screens, and a send opens the system picker.
     private fun sendTile(): DeckTile =

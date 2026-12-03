@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="annotate_pen_settings">펜 기본값</string>
+  <string name="clip_tap_hint">복사본을 탭하면 다시 보냅니다.</string>
+  <string name="controls_edit_hint">끌어서 순서를 바꿉니다. 눈 아이콘을 탭하면 숨기거나 표시합니다.</string>
+  <string name="corner_kind_name">%1$s · %2$s</string>
+  <string name="keyboard_key_unavailable">이 키는 Fn 레이어가 필요합니다.</string>
+  <string name="keyboard_layout_choice">%1$d%%</string>
+  <string name="power_confirm">%1$s에 적용됩니다. 계속할까요?</string>
+  <string name="presenter_volume_keys">볼륨 키로 슬라이드 넘기기</string>
+  <string name="stats_unavailable">이 노트북에서는 사용할 수 없음</string>
+  <string name="action_nav_back">뒤로</string>
+  <string name="action_nav_forward">앞으로</string>
+  <string name="media_seek_back">뒤로 건너뛰기</string>
+  <string name="media_seek_forward">앞으로 건너뛰기</string>
+  <string name="seconds_value">%1$d 초</string>
+  <string name="media_seek_by_seconds">건너뛰기 버튼을 초 단위로</string>
+  <plurals name="surface_seek_back">
+    <item quantity="other">%1$d초 뒤로</item>
+  </plurals>
+  <plurals name="surface_seek_forward">
+    <item quantity="other">%1$d초 앞으로</item>
+  </plurals>
+  <string name="air_mouse_hint">휴대폰을 기울여 포인터를 움직입니다. 패드에 손가락을 올리면 일시정지합니다.</string>
+  <string name="hold_title">한 손가락 길게 누르기</string>
+  <string name="hold_drag">드래그</string>
+  <string name="hold_shape">도형 그리기</string>
+</resources>

@@ -10,7 +10,7 @@
   <string name="guide_find_laptop">العثور على لابتوبي</string>
   <string name="guide_step_description">الصفحة %1$d من %2$d</string>
 
-  <string name="guide_features_kicker">1 · لماذا Edgepad</string>
+  <string name="guide_features_kicker">2 · لماذا Edgepad</string>
   <string name="guide_features_title">لابتوبك، وأنت في الطرف الآخر من الغرفة.</string>
   <string-array name="guide_features_keys">
     <item>لحظي</item>
@@ -27,7 +27,7 @@
     <item>نقرات لمسية عند كل درجة، ووضع فاتح وداكن، وعمودي أو أفقي (تبقى لوحة المفاتيح وذراع الألعاب أفقيتين)، وتخطيطات وسائط وذراع ألعاب خاصة بك.</item>
   </string-array>
 
-  <string name="guide_anatomy_kicker">2 · الأجزاء</string>
+  <string name="guide_anatomy_kicker">3 · الأجزاء</string>
   <string name="guide_anatomy_title">ثمانية أجزاء، شاشة واحدة.</string>
   <string-array name="guide_anatomy_keys">
     <item>لوحة اللمس</item>
@@ -50,7 +50,7 @@
     <item>شبكة أزرار تفتح برنامجًا أو ملفًا أو عنوان ويب على اللابتوب، خلف عناصر التحكم. اضغط مع الاستمرار على زر واسحبه إلى مكانه في ترتيبك، أو لإغلاقه عندما يكون مفتوحًا؛ وما زاد عن عشرة يستمر في صفحات تنتقل إليها بالتمرير جانبيًا.</item>
   </string-array>
 
-  <string name="guide_surface_kicker">3 · سطح التحكم</string>
+  <string name="guide_surface_kicker">4 · سطح التحكم</string>
   <string name="guide_surface_title">الأصابع تتحدث.</string>
   <string-array name="guide_surface_keys">
     <item>إصبع واحد</item>
@@ -67,7 +67,7 @@
     <item>من إعدادات سطح التحكم › الزوايا تختار كل مقياس، ويمكنك تقسيم كل زاوية إلى مقياسين، واحد على كل حافة. «إحساس المقياس» يضبط الحساسية والحجم والاستجابة اللمسية. و«لوحة اللمس» تعيد تعيين الباقي.</item>
   </string-array>
 
-  <string name="guide_keyboard_kicker">4 · لوحة المفاتيح</string>
+  <string name="guide_keyboard_kicker">5 · لوحة المفاتيح</string>
   <string name="guide_keyboard_title">اكتب وأنت على الأريكة.</string>
   <string-array name="guide_keyboard_keys">
     <item>الفتح</item>
@@ -82,7 +82,7 @@
     <item>سهم الرجوع في الأعلى، أو إيماءة الرجوع في النظام.</item>
   </string-array>
 
-  <string name="guide_gamepad_kicker">5 · ذراع الألعاب</string>
+  <string name="guide_gamepad_kicker">6 · ذراع الألعاب</string>
   <string name="guide_gamepad_title">ذراع ألعاب في جيبك.</string>
   <string-array name="guide_gamepad_keys">
     <item>الفتح</item>
@@ -97,7 +97,7 @@
     <item>إعدادات ذراع الألعاب › تعديل التخطيط. اسحب عناصر التحكم إلى حيث يصل إبهاماك؛ واضغط مع الاستمرار على أحدها لتغيير حجمه.</item>
   </string-array>
 
-  <string name="guide_connect_kicker">6 · الاتصال</string>
+  <string name="guide_connect_kicker">1 · الاتصال</string>
   <string name="guide_connect_title">صِل لابتوبك.</string>
   <string-array name="guide_connect_keys">
     <item>على اللابتوب</item>

@@ -9,7 +9,7 @@
   <string name="guide_find_laptop">Bilgisayarımı bul</string>
   <string name="guide_step_description">Sayfa %1$d / %2$d</string>
 
-  <string name="guide_features_kicker">1 · Neden Edgepad</string>
+  <string name="guide_features_kicker">2 · Neden Edgepad</string>
   <string name="guide_features_title">Bilgisayarınız, odanın öbür ucundan.</string>
   <string-array name="guide_features_keys">
     <item>Gerçek zamanlı</item>
@@ -26,7 +26,7 @@
     <item>Dokunsal çentikler, açık ve koyu tema, dikey veya yatay (klavye ve oyun kumandası yatay kalır), kendi medya ve oyun kumandası düzenleriniz.</item>
   </string-array>
 
-  <string name="guide_anatomy_kicker">2 · Yapı</string>
+  <string name="guide_anatomy_kicker">3 · Yapı</string>
   <string name="guide_anatomy_title">Sekiz parça, tek ekran.</string>
   <string-array name="guide_anatomy_keys">
     <item>Dokunmatik yüzey</item>
@@ -49,7 +49,7 @@
     <item>Bilgisayarda bir program, dosya veya web adresi açan düğmelerden oluşan ızgara; Kontroller ekranının arkasında. Kendi sıranıza sürüklemek ya da açıksa kapatmak için basılı tutun; ondan fazlası, kaydırarak ulaşılan sayfalarda devam eder.</item>
   </string-array>
 
-  <string name="guide_surface_kicker">3 · Kumanda alanı</string>
+  <string name="guide_surface_kicker">4 · Kumanda alanı</string>
   <string name="guide_surface_title">Parmaklarınız konuşur.</string>
   <string-array name="guide_surface_keys">
     <item>Tek parmak</item>
@@ -66,7 +66,7 @@
     <item>Kumanda alanı ayarları › Köşeler her kadranı seçer ve her köşeyi, her kenara bir tane olmak üzere ikiye bölebilir. Kadran hissi duyarlılığı, boyutu ve dokunsal geri bildirimi ayarlar. Dokunmatik yüzey ise kalanları yeniden atar.</item>
   </string-array>
 
-  <string name="guide_keyboard_kicker">4 · Klavye</string>
+  <string name="guide_keyboard_kicker">5 · Klavye</string>
   <string name="guide_keyboard_title">Koltuktan yazın.</string>
   <string-array name="guide_keyboard_keys">
     <item>Aç</item>
@@ -81,7 +81,7 @@
     <item>Üstteki geri oku veya sistemin geri hareketi.</item>
   </string-array>
 
-  <string name="guide_gamepad_kicker">5 · Oyun kumandası</string>
+  <string name="guide_gamepad_kicker">6 · Oyun kumandası</string>
   <string name="guide_gamepad_title">Cebinizde bir oyun kumandası.</string>
   <string-array name="guide_gamepad_keys">
     <item>Aç</item>
@@ -96,7 +96,7 @@
     <item>Oyun kumandası ayarları › Düzeni düzenle. Kontrolleri başparmaklarınızın geldiği yere sürükleyin; yeniden boyutlandırmak için birine uzun basın.</item>
   </string-array>
 
-  <string name="guide_connect_kicker">6 · Bağlan</string>
+  <string name="guide_connect_kicker">1 · Bağlan</string>
   <string name="guide_connect_title">Bilgisayarınıza bağlanın.</string>
   <string-array name="guide_connect_keys">
     <item>Bilgisayarda</item>

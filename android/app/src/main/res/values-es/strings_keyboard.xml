@@ -8,9 +8,9 @@
   <string name="macros_title">Macros</string>
   <string name="keyboard_key_on">Pulsada</string>
   <string name="keyboard_description">Teclado en pantalla para la laptop</string>
-  <string name="keyboard_size">Tamaño</string>
+  <string name="keyboard_size">Diseño</string>
   <string name="keyboard_function_keys">Teclas de función</string>
-  <string name="keyboard_with_fn">Con Fn</string>
-  <string name="keyboard_direct">Directo</string>
+  <string name="keyboard_with_fn">Teclas multimedia primero</string>
+  <string name="keyboard_direct">Teclas F primero</string>
   <!-- Read through Ui.string, which formats even with no arguments, so a percent sign stays doubled. -->
 </resources>

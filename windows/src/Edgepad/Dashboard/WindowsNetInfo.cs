@@ -30,6 +30,7 @@ internal sealed class WindowsNetInfo : INetInfoSource
 
             at = now;
             last = Pick();
+            LogWhenNone(last);
             return last;
         }
     }
@@ -48,9 +49,41 @@ internal sealed class WindowsNetInfo : INetInfoSource
     internal static int Mbps(long bitsPerSecond) =>
         bitsPerSecond <= 0 ? -1 : (int)Math.Min(int.MaxValue, bitsPerSecond / 1_000_000);
 
+    private bool loggedNone;
+
+    /// <summary>
+    /// Says once, in the log, which adapters were looked at when none qualified, so "Not connected" on the phone can be
+    /// told from a filter that rejected the real adapter. Quiet again once an adapter qualifies.
+    /// </summary>
+    private void LogWhenNone(NetInfo info)
+    {
+        if (info.Kind != NetKind.None)
+        {
+            loggedNone = false;
+            return;
+        }
+
+        if (loggedNone)
+        {
+            return;
+        }
+
+        loggedNone = true;
+        try
+        {
+            var seen = NetworkInterface.GetAllNetworkInterfaces().Select(n => $"{n.Name} ({n.Description}, {n.NetworkInterfaceType}, {n.OperationalStatus})");
+            Log.Write($"Network page: no adapter qualified among: {string.Join("; ", seen)}");
+        }
+        catch (NetworkInformationException e)
+        {
+            Log.Write($"Network page: adapters unreadable: {e.Message}");
+        }
+    }
+
     private static NetInfo Pick()
     {
         NetworkInterface? best = null;
+        IPInterfaceProperties? bestProperties = null;
         string gateway = string.Empty;
         foreach (var nic in NetworkInterface.GetAllNetworkInterfaces())
         {
@@ -59,23 +92,39 @@ internal sealed class WindowsNetInfo : INetInfoSource
                 continue;
             }
 
-            var gw = WindowsStats.PickGateway(nic.GetIPProperties().GatewayAddresses.Select(g => g.Address));
+            // One adapter that cannot be read must not turn the whole answer into "not connected".
+            IPInterfaceProperties properties;
+            try
+            {
+                properties = nic.GetIPProperties();
+            }
+            catch (NetworkInformationException)
+            {
+                continue;
+            }
+
+            var gw = WindowsStats.PickGateway(properties.GatewayAddresses.Select(g => g.Address));
             if (gw is not null)
             {
                 best = nic;
+                bestProperties = properties;
                 gateway = gw.ToString();
                 break;
             }
 
-            best ??= nic;
+            if (best is null)
+            {
+                best = nic;
+                bestProperties = properties;
+            }
         }
 
-        if (best is null)
+        if (best is null || bestProperties is null)
         {
             return NetInfo.Unknown;
         }
 
-        var ip = best.GetIPProperties().UnicastAddresses
+        var ip = bestProperties.UnicastAddresses
             .FirstOrDefault(a => a.Address.AddressFamily == AddressFamily.InterNetwork)?.Address.ToString() ?? string.Empty;
         return new NetInfo(KindOf(best.NetworkInterfaceType), "?", Mbps(best.Speed), -1, ip, gateway);
     }

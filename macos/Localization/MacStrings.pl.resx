@@ -338,7 +338,7 @@
     <value>Nie udało się zapomnieć sparowań Wi-Fi</value>
   </data>
   <data name="Alert_PairingsFailedBody" xml:space="preserve">
-    <value>Nie udało się usunąć ani opróżnić ich pliku. Sparowane telefony nie mogą ponownie łączyć się przez Wi-Fi, dopóki Edgepad działa, ale będą mogły po jego następnym uruchomieniu. Wybierz ponownie „Zapomnij wszystkie zaufane telefony” albo usuń paired-links.txt samodzielnie z:
+    <value>Nie udało się usunąć ani opróżnić ich pliku. Sparowane telefony nie mogą ponownie łączyć się przez Wi-Fi, dopóki Edgepad działa, ale będą mogły po jego następnym uruchomieniu. Wybierz ponownie „Zapomnij wszystkie zaufane telefony” albo usuń paired-links.txt i pairings.txt samodzielnie z:
 
 {0}</value>
   </data>
@@ -763,5 +763,20 @@
   </data>
   <data name="Xfer_Stop" xml:space="preserve">
     <value>Zatrzymaj</value>
+  </data>
+  <data name="Power_RestartTitle" xml:space="preserve">
+    <value>Ten Mac uruchomi się ponownie za {0} s.</value>
+  </data>
+  <data name="Power_RestartBody" xml:space="preserve">
+    <value>Poprosiłeś telefon o ponowne uruchomienie tego Maca. Naciśnij Anuluj, aby to zatrzymać.</value>
+  </data>
+  <data name="Power_ShutDownTitle" xml:space="preserve">
+    <value>Ten Mac wyłączy się za {0} s.</value>
+  </data>
+  <data name="Power_ShutDownBody" xml:space="preserve">
+    <value>Poprosiłeś telefon o wyłączenie tego Maca. Naciśnij Anuluj, aby to zatrzymać.</value>
+  </data>
+  <data name="Note_PairAgain" xml:space="preserve">
+    <value>{0} musi zostać ponownie sparowany. Sparuj go z telefonu.</value>
   </data>
 </root>

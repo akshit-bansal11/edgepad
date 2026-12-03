@@ -105,6 +105,12 @@ internal enum ActionId : byte
     /// <summary>Adding an app profile: asks this laptop for the apps open on it, answered by one or more <see cref="TextKind.OpenApps"/> frames. Only for a laptop that sent <see cref="Feature.OpenApps"/>.</summary>
     OpenAppsList = 63,
 
+    /// <summary>Back, as a mouse's side button. Sent only to a laptop that announced <see cref="Feature.NavKeys"/>.</summary>
+    NavBack = 12,
+
+    /// <summary>Forward, as a mouse's side button. Sent only to a laptop that announced <see cref="Feature.NavKeys"/>.</summary>
+    NavForward = 13,
+
     /// <summary>
     /// The macro grid is open and wants to know which macro apps are running: MacrosWatch starts this laptop's survey, which
     /// reports <see cref="TextKind.MacroOpen"/> on change only, and MacrosUnwatch stops it. Forgotten when the session ends.
@@ -312,6 +318,12 @@ internal enum TextKind : byte
 
     /// <summary>Laptop to phone, the answer to <see cref="ActionId.OpenAppsList"/>: whole lines "token TAB name", the token what <see cref="ForegroundApp"/> reports, at most 40 in all, spread over as many frames as the TEXT limit needs.</summary>
     OpenApps = 41,
+
+    /// <summary>Phone to laptop: move the playing media by seconds, "+10" or "-15" (sign always written, 1..600).</summary>
+    MediaSeek = 42,
+
+    /// <summary>Phone to laptop: this install's device id, 32 lowercase hex, sent once over the encrypted link after the key is proved.</summary>
+    DeviceId = 43,
 }
 
 /// <summary>
@@ -437,6 +449,12 @@ internal static class Feature
 
     /// <summary>This laptop answers <see cref="ActionId.OpenAppsList"/> with <see cref="TextKind.OpenApps"/>.</summary>
     public const string OpenApps = "openapps";
+
+    /// <summary>This laptop seeks the playing media by seconds from <see cref="TextKind.MediaSeek"/>.</summary>
+    public const string Seek = "seek";
+
+    /// <summary>This laptop handles <see cref="ActionId.NavBack"/> and <see cref="ActionId.NavForward"/>.</summary>
+    public const string NavKeys = "navkeys";
 }
 
 /// <summary>The first field of a <see cref="TextKind.NetInfo"/>. Tokens, never prose. Mirrors docs/PROTOCOL.md.</summary>

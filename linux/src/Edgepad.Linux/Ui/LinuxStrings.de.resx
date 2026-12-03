@@ -211,7 +211,7 @@
     <value>Die vertrauten Handys vergessen? Jedes Handy, auch dieses, muss hier erneut als vertraut bestätigt werden, bevor es diesen Laptop nutzen kann.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>Die WLAN- und USB-Kopplungen konnten nicht vergessen werden: ihre Datei konnte nicht entfernt oder geleert werden. Gekoppelte Handys können sich über WLAN oder USB nicht neu verbinden, solange Edgepad läuft, beim nächsten Start aber wieder. Wähle unter „Sicherheit…“ erneut „Alle vergessen…“ oder lösche paired-links.txt selbst aus:</value>
+    <value>Die WLAN- und USB-Kopplungen konnten nicht vergessen werden: ihre Datei konnte nicht entfernt oder geleert werden. Gekoppelte Handys können sich über WLAN oder USB nicht neu verbinden, solange Edgepad läuft, beim nächsten Start aber wieder. Wähle unter „Sicherheit…“ erneut „Alle vergessen…“ oder lösche paired-links.txt und pairings.txt selbst aus:</value>
   </data>
   <data name="Error_ForgetTrust" xml:space="preserve">
     <value>Die vertrauten Handys konnten nicht vergessen werden: ihre Datei konnte nicht entfernt oder geleert werden. Solange Edgepad läuft, kann sich kein Handy verbinden, aber diese Handys sind beim nächsten Start von Edgepad wieder vertraut. Schließe, was die Datei festhält, und wähle unter „Sicherheit…“ erneut „Alle vergessen…“ oder lösche sie selbst:</value>
@@ -635,5 +635,8 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   </data>
   <data name="Uinput_BlockedDetail" xml:space="preserve">
     <value>Edgepad kann /dev/uinput nicht öffnen, daher kann das Telefon den Zeiger nicht bewegen oder tippen. Melde dich nach der Installation einmal ab und wieder an, damit deine Sitzung Zugriff bekommt. Mehr: https://getedgepad.com/docs</value>
+  </data>
+  <data name="Notice_PairAgain" xml:space="preserve">
+    <value>{0} muss neu gekoppelt werden. Starte die Kopplung auf dem Telefon.</value>
   </data>
 </root>

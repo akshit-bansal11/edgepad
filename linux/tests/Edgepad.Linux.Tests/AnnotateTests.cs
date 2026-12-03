@@ -165,6 +165,14 @@ public sealed class AnnotateTests
     }
 
     [Fact]
+    public void TheNavKeysAndSeekTokensAreOfferedOnlyWhenAsked()
+    {
+        Assert.DoesNotContain("navkeys", Annotator.Features(annotate: true));
+        Assert.DoesNotContain("seek", Annotator.Features(annotate: true));
+        Assert.EndsWith("/navkeys/seek", Annotator.Features(annotate: true, navKeys: true, seek: true), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void TheForegroundTokenIsOfferedOnlyWhenAsked()
     {
         Assert.DoesNotContain("foreground", Annotator.Features(annotate: true));

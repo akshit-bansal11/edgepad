@@ -58,17 +58,28 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly MenuRow startWithWindows = new(Strings.Menu_StartWithWindows, Icons.Power) { CheckOnClick = true, Switch = true };
     private readonly MenuRow macrosRow = new(Strings.Menu_Macros, Icons.Macro);
     private readonly MenuRow securityRow = new(Strings.Menu_Security, Icons.Smartphone);
-    private readonly MenuRow integrationsRow = new(Strings.Menu_Stats, Icons.Sliders);
-    private readonly MenuRow developerRow = new(Strings.Menu_DeveloperMode, Icons.Sliders) { CheckOnClick = true, Switch = true };
-    private readonly MenuRow developerIntegrationsRow = new(Strings.Menu_ForDevelopers, Icons.Sliders);
+    private readonly MenuRow integrationsRow = new(Strings.Menu_Stats, Icons.ChartColumn);
+    private readonly MenuRow developerRow = new(Strings.Menu_DeveloperMode, Icons.Terminal) { CheckOnClick = true, Switch = true };
+    private readonly MenuRow developerIntegrationsRow = new(Strings.Menu_ForDevelopers, Icons.Code);
     private readonly MenuRow networkRow = new(Strings.Menu_Network, Icons.Wifi) { CheckOnClick = true, Switch = true };
     private readonly MenuRow networkProblem = new(Strings.Network_Title, Icons.Wifi) { Danger = true, Available = false };
     private readonly MenuRow firewallRow = new(Strings.Menu_Firewall, Icons.Shield) { Available = false };
+
+    // Up in the menu only while input was refused (a window that outranks this copy); the rest of the time it is in Settings.
     private readonly MenuRow restartAdminRow = new(Strings.Menu_RestartAdmin, Icons.Shield)
+    {
+        Available = false,
+        ToolTipText = Strings.Menu_RestartAdminTip,
+    };
+
+    private readonly MenuRow restartAdminSettingsRow = new(Strings.Menu_RestartAdmin, Icons.Shield)
     {
         Available = !Environment.IsPrivilegedProcess,
         ToolTipText = Strings.Menu_RestartAdminTip,
     };
+
+    private readonly MenuSeparator restartSeparator = new() { Available = !Environment.IsPrivilegedProcess };
+    private bool inputBlocked;
 
     private readonly MenuRow bluetoothRow = new(Strings.Menu_BluetoothSettings, Icons.Smartphone) { Available = false };
     private readonly MenuRow clipboardRow = new(Strings.Menu_ShareClipboard, Icons.Clipboard)
@@ -122,7 +133,7 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly TrayMenu integrationsMenu = new(withHeader: false);
     private readonly MenuRow clipboardGroup = new(Strings.Menu_Group_Clipboard, Icons.Clipboard);
     private readonly MenuRow connectionsGroup = new(Strings.Menu_Group_Connections, Icons.Wifi);
-    private readonly MenuRow integrationsGroup = new(Strings.Menu_Group_Integrations, Icons.Sliders);
+    private readonly MenuRow integrationsGroup = new(Strings.Menu_Group_Integrations, Icons.Plug);
     private readonly MenuRow documentationRow = new(Strings.Menu_Documentation, Icons.BookOpen) { Hint = new Uri(DocumentationUrl).Host };
     private readonly MenuRow discordRow = new(Strings.Menu_Discord, Icons.MessageCircle) { Hint = new Uri(DiscordUrl).Host };
     private readonly MenuRow settingsRow = new(Strings.Menu_Settings, Icons.Sliders);
@@ -157,7 +168,7 @@ internal sealed partial class TrayContext : ApplicationContext
     private IntegrationsWindow? integrationsWindow;
     private DevelopersWindow? developersWindow;
     private readonly RfcommServer server;
-    private readonly PairedLinks pairedLinks = PairedLinks.ForCurrentUser();
+    private readonly PairedLinks pairedLinks = PairedLinks.ForCurrentUser(new DpapiKeyProtector());
     private readonly NetworkSettings networkSettings;
     private readonly FirewallMemory firewallMemory;
     private readonly NetworkServer network;
@@ -233,6 +244,7 @@ internal sealed partial class TrayContext : ApplicationContext
         networkRow.Click += (_, _) => ToggleNetwork(networkRow.Checked);
         firewallRow.Click += (_, _) => AllowFirewall(ReportFirewall);
         restartAdminRow.Click += (_, _) => RestartAsAdministrator();
+        restartAdminSettingsRow.Click += (_, _) => RestartAsAdministrator();
         clipboardRow.Click += (_, _) => SaveClipboard(clipboardRow.Checked);
         clipHistoryRow.Click += (_, _) => ShowClipboardPanel(paste: false);
         checkUpdates.Click += (_, _) => SaveCheckUpdates(checkUpdates.Checked);
@@ -257,14 +269,20 @@ internal sealed partial class TrayContext : ApplicationContext
         networkProblem.Click += (_, _) => OpenLog();
         openLog.Click += (_, _) => OpenLog();
         VirtualPad.DriverMissing += OnDriverMissing;
+        Session.InputBlocked += OnInputBlocked;
 
         // The rows set once and left alone live one level down, so the menu itself is the things used every day.
+        // Three groups: the switches, the update rows, the links; then, only when it can be used, the elevation row.
         settingsMenu.Items.Add(startWithWindows);
+        settingsMenu.Items.Add(new MenuSeparator());
         settingsMenu.Items.Add(checkUpdates);
         settingsMenu.Items.Add(Row(Strings.Menu_CheckUpdatesNow, Icons.Refresh, () => _ = CheckNowAsync()));
+        settingsMenu.Items.Add(new MenuSeparator());
         settingsMenu.Items.Add(openLog);
         settingsMenu.Items.Add(documentationRow);
         settingsMenu.Items.Add(discordRow);
+        settingsMenu.Items.Add(restartSeparator);
+        settingsMenu.Items.Add(restartAdminSettingsRow);
         settingsRow.DropDown = settingsMenu;
         settingsMenu.Opening += (_, _) => settingsMenu.Restyle();
 
@@ -315,18 +333,10 @@ internal sealed partial class TrayContext : ApplicationContext
             transfersRow.Available = feed.View.Phase == TransferPhase.Running;
             developerRow.Checked = integrations.Settings.Flag(IntegrationSettings.Developer);
             securityRow.Hint = SecurityWindow.LevelName(pin.Level);
-            networkRow.Checked = networkSettings.Load().Enabled;
-            networkRow.Enabled = !allowingNetwork;
-            networkProblem.Text = Mnemonic.Escape(networkTrouble ?? string.Empty);
-            networkProblem.Available = networkRow.Checked && networkTrouble is not null;
-            firewallRow.Available = networkRow.Checked && firewallRefused && !allowingNetwork;
+            RefreshAdminRows();
+            RefreshNetworkRows();
             bluetoothRow.Available = trust.TrustedPhones.Count == 0;
-            clipboardRow.Checked = clipboardSetting.Enabled;
-            // The panel only lists what sharing recorded, so it is off with sharing (owner, 2026-11-18).
-            clipHistoryRow.Enabled = clipboardSetting.Enabled;
-            var keyed = hotkey?.Registered == true;
-            clipHistoryRow.Hint = keyed ? ClipboardHotkey.Display : null;
-            clipHistoryRow.ToolTipText = keyed || !clipboardSetting.Enabled ? Strings.Menu_ClipboardHistoryTip : Strings.Clip_HotkeyTaken;
+            RefreshClipboardRows();
             checkUpdates.Checked = updateSetting.Enabled;
             openLog.Enabled = File.Exists(Log.FilePath);
             macrosRow.Hint = Strings.Menu_MacrosCount.Fill(macros.Macros.Count, MacroStore.MaxMacros);
@@ -334,7 +344,7 @@ internal sealed partial class TrayContext : ApplicationContext
         };
 
         // The exe's own icon (ApplicationIcon in the project), so the tray shows the Edgepad mark.
-        var mark = Environment.ProcessPath is { } exe ? Icon.ExtractAssociatedIcon(exe) : null;
+        var mark = ExeIcon();
         icon = new NotifyIcon { Icon = mark ?? SystemIcons.Application, Text = "Edgepad", ContextMenuStrip = menu, Visible = true };
         icon.BalloonTipClicked += (_, _) =>
         {
@@ -356,6 +366,10 @@ internal sealed partial class TrayContext : ApplicationContext
         // Creating the menu installed the WinForms context on this thread; status updates arrive from
         // Bluetooth threads and are marshalled back here.
         ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
+
+        // A pairing key this account cannot open: that phone pairs again, and the owner is told once.
+        pairedLinks.KeyUnreadable = name =>
+            ui.Post(_ => Balloon(Strings.Balloon_PairAgain.Fill(name), ToolTipIcon.Warning), null);
         SetHotkey(clipboardSetting.Enabled);
 
         // The taskbar's tile, light or dark, now and whenever Windows' theme changes (that arrives as General).
@@ -662,6 +676,9 @@ internal sealed partial class TrayContext : ApplicationContext
             Buttons = { allow, notNow },
             DefaultButton = notNow,
             Verification = share,
+
+            // Windows 11 (build 22000) parks a new tray icon behind the ^ arrow, and the first right-click then needs two.
+            Footnote = firstRun && Environment.OSVersion.Version.Build >= 22000 ? new TaskDialogFootnote(Strings.Dialog_PinIcon) : null,
         };
 
         try
@@ -746,11 +763,69 @@ internal sealed partial class TrayContext : ApplicationContext
     private void ReportFirewall(bool allowed)
     {
         firewallRefused = !allowed;
+        RefreshNetworkRows();
         if (!allowed)
         {
             Balloon(
                 Strings.Balloon_FirewallNotChanged,
                 ToolTipIcon.Warning);
+        }
+    }
+
+    /// <summary>
+    /// The network switch and the rows that hang off it. Run as the menu opens and again whenever the switch, the firewall
+    /// step or the listener changes, so an open menu never shows the old answer.
+    /// </summary>
+    private void RefreshNetworkRows()
+    {
+        networkRow.Checked = networkSettings.Load().Enabled;
+        networkRow.Enabled = !allowingNetwork;
+        networkProblem.Text = Mnemonic.Escape(networkTrouble ?? string.Empty);
+        networkProblem.Available = networkRow.Checked && networkTrouble is not null;
+        firewallRow.Available = networkRow.Checked && firewallRefused && !allowingNetwork;
+        RestyleIfOpen();
+    }
+
+    /// <summary>The Share clipboard switch and the history row that is off with it. Same two moments as the network rows.</summary>
+    private void RefreshClipboardRows()
+    {
+        clipboardRow.Checked = clipboardSetting.Enabled;
+
+        // The panel only lists what sharing recorded, so it is off with sharing (owner, 2026-11-18).
+        clipHistoryRow.Enabled = clipboardSetting.Enabled;
+        var keyed = hotkey?.Registered == true;
+        clipHistoryRow.Hint = keyed ? ClipboardHotkey.Display : null;
+        clipHistoryRow.ToolTipText = keyed || !clipboardSetting.Enabled ? Strings.Menu_ClipboardHistoryTip : Strings.Clip_HotkeyTaken;
+    }
+
+    /// <summary>
+    /// Restart as administrator: in the menu only while input is being refused, since that is when it is the answer; in
+    /// Settings the rest of the time. Never offered to a copy that already has the rights.
+    /// </summary>
+    private void RefreshAdminRows()
+    {
+        var offer = !Environment.IsPrivilegedProcess;
+        restartAdminRow.Available = offer && inputBlocked;
+        restartAdminSettingsRow.Available = offer && !inputBlocked;
+        restartSeparator.Available = restartAdminSettingsRow.Available;
+        RestyleIfOpen();
+    }
+
+    /// <summary>From a session's thread: the injector started or stopped being refused.</summary>
+    private void OnInputBlocked(bool blocked) => ui.Post(
+        _ =>
+        {
+            inputBlocked = blocked;
+            RefreshAdminRows();
+        },
+        null);
+
+    /// <summary>A row shown or hidden while the menu is open changes its height, so it is measured again.</summary>
+    private void RestyleIfOpen()
+    {
+        if (menu.Visible)
+        {
+            menu.Restyle();
         }
     }
 
@@ -773,6 +848,8 @@ internal sealed partial class TrayContext : ApplicationContext
             history.Clear();
             clipPanel?.Close();
         }
+
+        RefreshClipboardRows();
     }
 
     /// <summary>Win+Alt+V exists only while sharing is on; off, the key goes back to Windows and any other app.</summary>
@@ -1000,10 +1077,13 @@ internal sealed partial class TrayContext : ApplicationContext
         {
             network.Stop();
             networkTrouble = null;
-            return;
+        }
+        else
+        {
+            networkTrouble = NetworkStatus.Problem(network.Start(config.Port), network.IsAnnounced);
         }
 
-        networkTrouble = NetworkStatus.Problem(network.Start(config.Port), network.IsAnnounced);
+        RefreshNetworkRows();
     }
 
     // Sockets opened before sleep may not survive it. Raised on SystemEvents' thread; the listener is the UI thread's.
@@ -1057,6 +1137,13 @@ internal sealed partial class TrayContext : ApplicationContext
         }
 
         wasConnected = connected;
+        if (!connected && inputBlocked)
+        {
+            // The refusal belonged to the session that just ended.
+            inputBlocked = false;
+            RefreshAdminRows();
+        }
+
         ApplyTrayIcon();
         if (now - startedAt < SettleMs)
         {
@@ -1179,6 +1266,7 @@ internal sealed partial class TrayContext : ApplicationContext
     /// </summary>
     private void ApplyTrayIcon()
     {
+        Icon? next = null;
         try
         {
             var name = Palette.TaskbarIsDark ? "Edgepad.Assets.tray-dark.ico" : "Edgepad.Assets.tray-light.ico";
@@ -1188,11 +1276,11 @@ internal sealed partial class TrayContext : ApplicationContext
                 return;
             }
 
-            var next = new Icon(stream);
-            var oldDot = dotted;
-            var oldHandle = dottedHandle;
-            dotted = null;
-            dottedHandle = 0;
+            // The size the tray draws at, so the shell does not scale a large icon down and soften the dot.
+            next = new Icon(stream, SystemInformation.SmallIconSize);
+            Icon shown = next;
+            Icon? dot = null;
+            nint handle = 0;
             if (wasConnected || updateReady)
             {
                 using var bitmap = next.ToBitmap();
@@ -1203,42 +1291,61 @@ internal sealed partial class TrayContext : ApplicationContext
                     using var ring = new SolidBrush(Palette.TaskbarIsDark ? Color.Black : Color.White);
                     if (wasConnected)
                     {
-                        var dot = new RectangleF(bitmap.Width - size, bitmap.Height - size, size - 1, size - 1);
+                        var spot = new RectangleF(bitmap.Width - size, bitmap.Height - size, size - 1, size - 1);
                         using var fill = new SolidBrush(Theme.Connected);
-                        graphics.FillEllipse(ring, RectangleF.Inflate(dot, 1.2f, 1.2f));
-                        graphics.FillEllipse(fill, dot);
+                        graphics.FillEllipse(ring, RectangleF.Inflate(spot, 1.2f, 1.2f));
+                        graphics.FillEllipse(fill, spot);
                     }
 
                     if (updateReady)
                     {
                         // Top right, opposite the connected dot, so both can show at once.
-                        var dot = new RectangleF(bitmap.Width - size, 0, size - 1, size - 1);
+                        var spot = new RectangleF(bitmap.Width - size, 0, size - 1, size - 1);
                         using var fill = new SolidBrush(Palette.Current.Accent);
-                        graphics.FillEllipse(ring, RectangleF.Inflate(dot, 1.2f, 1.2f));
-                        graphics.FillEllipse(fill, dot);
+                        graphics.FillEllipse(ring, RectangleF.Inflate(spot, 1.2f, 1.2f));
+                        graphics.FillEllipse(fill, spot);
                     }
                 }
 
-                dottedHandle = bitmap.GetHicon();
-                dotted = Icon.FromHandle(dottedHandle);
-                icon.Icon = dotted;
-            }
-            else
-            {
-                icon.Icon = next;
+                handle = bitmap.GetHicon();
+                dot = Icon.FromHandle(handle);
+                shown = dot;
             }
 
+            // Only now are the previous icons let go: a failure above leaves them in place and in use.
+            icon.Icon = shown;
+            var oldDot = dotted;
+            var oldHandle = dottedHandle;
+            dotted = dot;
+            dottedHandle = handle;
             themed?.Dispose();
             themed = next;
+            next = null;
             oldDot?.Dispose();
             if (oldHandle != 0)
             {
                 Theme.DestroyIcon(oldHandle);
             }
         }
-        catch (Exception e) when (e is ArgumentException or IOException or Win32Exception)
+        catch (Exception e) when (e is ArgumentException or IOException or Win32Exception or ExternalException)
         {
+            // GetHicon reports a GDI+ failure as a plain ExternalException.
+            next?.Dispose();
             Log.Write($"The tray icon could not follow the taskbar theme: {e.Message}");
+        }
+    }
+
+    /// <summary>The exe's own icon (ApplicationIcon in the project), or the stock one when it cannot be read.</summary>
+    private static Icon? ExeIcon()
+    {
+        try
+        {
+            return Environment.ProcessPath is { } exe ? Icon.ExtractAssociatedIcon(exe) : null;
+        }
+        catch (Exception e) when (e is ArgumentException or IOException or Win32Exception or UnauthorizedAccessException)
+        {
+            Log.Write($"The exe icon could not be read: {e.Message}");
+            return null;
         }
     }
 
@@ -1262,6 +1369,7 @@ internal sealed partial class TrayContext : ApplicationContext
             SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
             SystemEvents.PowerModeChanged -= OnPowerModeChanged;
             VirtualPad.DriverMissing -= OnDriverMissing;
+            Session.InputBlocked -= OnInputBlocked;
             hotkey?.Dispose();
             clipPanel?.Dispose();
             history.Clear();
@@ -1290,6 +1398,8 @@ internal sealed partial class TrayContext : ApplicationContext
             networkProblem.Dispose();
             firewallRow.Dispose();
             restartAdminRow.Dispose();
+            restartAdminSettingsRow.Dispose();
+            restartSeparator.Dispose();
             bluetoothRow.Dispose();
             clipboardRow.Dispose();
             checkUpdates.Dispose();

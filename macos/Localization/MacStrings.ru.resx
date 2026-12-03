@@ -338,7 +338,7 @@
     <value>Не удалось забыть сопряжения по Wi-Fi</value>
   </data>
   <data name="Alert_PairingsFailedBody" xml:space="preserve">
-    <value>Файл не удалось удалить или очистить. Пока Edgepad запущен, сопряжённые телефоны не смогут снова подключиться по Wi-Fi, но смогут при его следующем запуске. Снова выберите «Забыть все доверенные телефоны» или удалите paired-links.txt сами из:
+    <value>Файл не удалось удалить или очистить. Пока Edgepad запущен, сопряжённые телефоны не смогут снова подключиться по Wi-Fi, но смогут при его следующем запуске. Снова выберите «Забыть все доверенные телефоны» или удалите paired-links.txt и pairings.txt сами из:
 
 {0}</value>
   </data>
@@ -763,5 +763,20 @@
   </data>
   <data name="Xfer_Stop" xml:space="preserve">
     <value>Остановить</value>
+  </data>
+  <data name="Power_RestartTitle" xml:space="preserve">
+    <value>Этот Mac перезагрузится через {0} с.</value>
+  </data>
+  <data name="Power_RestartBody" xml:space="preserve">
+    <value>Вы попросили телефон перезагрузить этот Mac. Нажмите «Отмена», чтобы остановить.</value>
+  </data>
+  <data name="Power_ShutDownTitle" xml:space="preserve">
+    <value>Этот Mac выключится через {0} с.</value>
+  </data>
+  <data name="Power_ShutDownBody" xml:space="preserve">
+    <value>Вы попросили телефон выключить этот Mac. Нажмите «Отмена», чтобы остановить.</value>
+  </data>
+  <data name="Note_PairAgain" xml:space="preserve">
+    <value>{0} нужно снова сопрячь. Выполните сопряжение с телефона.</value>
   </data>
 </root>

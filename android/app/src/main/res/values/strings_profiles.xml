@@ -4,7 +4,7 @@
   <string name="profiles_title">App profiles</string>
   <string name="profiles_toggle">Switch dials and gestures by app</string>
   <string name="profiles_caption">The laptop tells this phone which app is in front, only while this is on. Nothing is kept on the laptop.</string>
-  <string name="profiles_empty">No profiles yet. Bring an app to the front on the laptop, then add it here.</string>
+  <string name="profiles_empty">Bring an app to the front on the laptop, then add it here.</string>
   <string name="profiles_add_current">Add the app in front</string>
   <string name="profiles_add_open">Add an app</string>
   <string name="profiles_pick_loading">Looking for open apps…</string>

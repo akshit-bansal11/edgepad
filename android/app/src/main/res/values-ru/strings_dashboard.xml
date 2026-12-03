@@ -8,8 +8,8 @@
   <string name="widgets_layout_title">Расположение виджетов</string>
   <string name="widgets_layout_hint">Перетащите виджет, чтобы переместить его. Удерживайте, чтобы изменить размер.</string>
   <string name="widget_clock">Часы</string>
-  <string name="widget_system">Система</string>
-  <string name="widget_network">Сеть</string>
+  <string name="widget_system">CPU, GPU, RAM</string>
+  <string name="widget_network">Скорость сети</string>
   <string name="widget_ai">Использование ИИ</string>
   <string name="sys_title">Статистика</string>
   <string name="sys_cpu">CPU</string>
@@ -51,7 +51,6 @@
   <string name="perm_channel">Подтверждения</string>
   <string name="perm_notif">ИИ-агенту нужно подтверждение.</string>
   <!-- System and Developer hubs: the Phone and Network pages. No plurals: nothing here is a count. -->
-  <string name="dev_title">Разработчик</string>
   <string name="dev_ai">ИИ</string>
   <string name="hub_switch_laptop">%1$s, сменить устройство</string>
   <string name="phone_battery">Батарея</string>

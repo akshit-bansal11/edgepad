@@ -39,6 +39,20 @@ public sealed class InputBuilderTests
         Assert.NotEqual(0u, batch[2].Data.Keyboard.Flags & NativeMethods.KeyUp);
     }
 
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 2)]
+    public void ASideClickIsXButton1ForBackAndXButton2ForForward(bool back, int button)
+    {
+        var batch = InputBuilder.SideClick(back);
+
+        Assert.Equal(2, batch.Length);
+        Assert.Equal(NativeMethods.MouseXDown, batch[0].Data.Mouse.Flags);
+        Assert.Equal(button, batch[0].Data.Mouse.MouseData);
+        Assert.Equal(NativeMethods.MouseXUp, batch[1].Data.Mouse.Flags);
+        Assert.Equal(button, batch[1].Data.Mouse.MouseData);
+    }
+
     [Fact]
     public void ScrollSendsOnlyTheAxesThatMoved()
     {

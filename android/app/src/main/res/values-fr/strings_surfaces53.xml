@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="annotate_pen_settings">Réglages du stylo</string>
+  <string name="clip_tap_hint">Touchez une copie pour la renvoyer.</string>
+  <string name="controls_edit_hint">Faites glisser pour réordonner. Touchez l\'œil pour masquer ou afficher.</string>
+  <string name="corner_kind_name">%1$s · %2$s</string>
+  <string name="keyboard_key_unavailable">Cette touche demande la couche Fn.</string>
+  <string name="keyboard_layout_choice">%1$d%%</string>
+  <string name="power_confirm">Cela s\'appliquera à %1$s. Continuer ?</string>
+  <string name="presenter_volume_keys">Les touches de volume changent de diapositive</string>
+  <string name="stats_unavailable">Indisponible sur cet ordinateur</string>
+  <string name="action_nav_back">Précédent</string>
+  <string name="action_nav_forward">Suivant</string>
+  <string name="media_seek_back">Reculer</string>
+  <string name="media_seek_forward">Avancer</string>
+  <string name="seconds_value">%1$d s</string>
+  <string name="media_seek_by_seconds">Les boutons de saut avancent en secondes</string>
+  <plurals name="surface_seek_back">
+    <item quantity="one">Reculer de %1$d seconde</item>
+    <item quantity="many">Reculer de %1$d secondes</item>
+    <item quantity="other">Reculer de %1$d secondes</item>
+  </plurals>
+  <plurals name="surface_seek_forward">
+    <item quantity="one">Avancer de %1$d seconde</item>
+    <item quantity="many">Avancer de %1$d secondes</item>
+    <item quantity="other">Avancer de %1$d secondes</item>
+  </plurals>
+  <string name="air_mouse_hint">Inclinez le téléphone pour déplacer le pointeur. Posez un doigt sur le pavé pour faire pause.</string>
+  <string name="hold_title">Maintien d\'un doigt</string>
+  <string name="hold_drag">Glisser</string>
+  <string name="hold_shape">Dessiner une forme</string>
+</resources>

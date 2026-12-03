@@ -45,6 +45,7 @@
     <item>Páginas abiertas</item>
     <item>Tus respuestas</item>
     <item>Tus interruptores</item>
+    <item>ID del dispositivo</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>Toques, teclas, texto que escribes, trazos del gamepad y del lápiz, y botones como volumen y brillo. Solo mientras hay una laptop conectada.</item>
@@ -53,6 +54,7 @@
     <item>Qué páginas del panel muestra el teléfono, para que la laptop lea datos de CPU o IA solo mientras una de ellas está en pantalla.</item>
     <item>El PIN que escribes, y Aprobar o Denegar para una solicitud de permiso de una herramienta de IA.</item>
     <item>Notificaciones, modo desarrollador, dónde se guardan las capturas, tamaño y color del lápiz, y si se informa de la app que está en primer plano.</item>
+    <item>Un ID distinto para cada portátil, así que emparejar de nuevo reemplaza el emparejamiento anterior.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Lo que hace la laptop</item>

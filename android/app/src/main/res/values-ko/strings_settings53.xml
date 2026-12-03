@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_status_none">연결된 노트북 없음</string>
+  <string name="settings_status_connect">연결</string>
+  <string name="settings_guide_help">가이드 및 도움말</string>
+  <string name="settings_about">Edgepad 정보</string>
+  <string name="settings_version_label">버전</string>
+  <string name="settings_source">소스 코드</string>
+  <plurals name="settings_laptops_count">
+    <item quantity="other">노트북 %1$d대</item>
+  </plurals>
+</resources>

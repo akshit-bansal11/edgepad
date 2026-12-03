@@ -48,7 +48,7 @@ object GamepadLayoutScreen {
      * only ever a phone's short side of room under the options button, and a list that grows a row per
      * saved game would push Reset and Done off the bottom of it. Past this it scrolls.
      */
-    private const val MAX_LIST_DP = 120f
+    private const val MAX_LIST_DP = 240f
 
     /** What Add control offers: a kind, what a fresh one of it drives, and what is written on it. */
     private class Addable(
@@ -102,6 +102,7 @@ object GamepadLayoutScreen {
             ui.string(R.string.gamepad_layout_editing, layoutLabel(ui.context, store.current.name)),
             canvas,
             onBack,
+            done = onBack,
             onRetitle = { set ->
                 canvas.named = { set(ui.string(R.string.gamepad_layout_editing, layoutLabel(ui.context, it))) }
             },
@@ -465,14 +466,12 @@ object GamepadLayoutScreen {
 
         /** AND-A-24: a mis-tap in the menu must not remove a control; it asks first. */
         private fun confirmDelete(control: Control) {
-            AlertDialog
-                .Builder(context)
-                .setTitle(context.getString(R.string.gamepad_delete_title, control.label))
-                .setMessage(R.string.gamepad_delete_body)
-                .setPositiveButton(R.string.gamepad_delete_control) { _, _ ->
-                    commitLayout(layout.copy(controls = layout.controls - control))
-                }.setNegativeButton(android.R.string.cancel, null)
-                .showOver(this)
+            Ui(context).confirm(
+                this,
+                context.getString(R.string.gamepad_delete_title, control.label),
+                context.getString(R.string.gamepad_delete_body),
+                context.getString(R.string.gamepad_delete_control),
+            ) { commitLayout(layout.copy(controls = layout.controls - control)) }
         }
 
         private fun showSizePicker(control: Control) {
@@ -617,15 +616,15 @@ object GamepadLayoutScreen {
         }
 
         private fun confirmDelete(name: String) {
-            AlertDialog
-                .Builder(context)
-                .setTitle(R.string.gamepad_delete_layout)
-                .setMessage(context.getString(R.string.gamepad_delete_layout_body, name))
-                .setPositiveButton(R.string.gamepad_delete) { _, _ ->
-                    store.delete(name)
-                    reload()
-                }.setNegativeButton(android.R.string.cancel, null)
-                .showOver(this)
+            Ui(context).confirm(
+                this,
+                context.getString(R.string.gamepad_delete_layout),
+                context.getString(R.string.gamepad_delete_layout_body, name),
+                context.getString(R.string.gamepad_delete),
+            ) {
+                store.delete(name)
+                reload()
+            }
         }
 
         private fun commitLayout(updated: GamepadLayout) {

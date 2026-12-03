@@ -4,15 +4,13 @@ name: Site
 # site changes or when the protocol fixtures do — the page's frame, action and control
 # tables are generated from protocol/*.txt at build time, so a fixture edit can break
 # the site without touching a line of it.
+#
+# On a pull request ci.yml calls this workflow (workflow_call) when those paths changed, and `ci-ok` waits for it,
+# so a broken site build or stale script hashes block the merge. A pull request that leaves them alone skips it.
 on:
+  workflow_call:
   push:
     branches: [main]
-    paths:
-      - 'site/**'
-      - 'protocol/**'
-      - 'vercel.json'
-      - '.github/workflows/site.yml'
-  pull_request:
     paths:
       - 'site/**'
       - 'protocol/**'
@@ -24,7 +22,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: site-${{ github.ref }}
+  # github.workflow is "CI" when ci.yml calls this and "Site" on its own push, so one never cancels the other.
+  group: site-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

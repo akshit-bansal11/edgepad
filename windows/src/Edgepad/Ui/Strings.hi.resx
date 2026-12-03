@@ -52,7 +52,7 @@
     <value>रोज़ अपडेट जांचें (&amp;C)</value>
   </data>
   <data name="Menu_CheckUpdatesNow" xml:space="preserve">
-    <value>अभी अपडेट जाँचें</value>
+    <value>अभी अपडेट जाँचें (&amp;U)</value>
   </data>
   <data name="Balloon_UpToDate" xml:space="preserve">
     <value>Edgepad {0} अप-टू-डेट है।</value>
@@ -180,7 +180,7 @@
 जिन फ़ोन ने पिन डाला था, वे भूले नहीं जा सके: उनकी सूची हटाई नहीं जा सकी। Edgepad के चलते रहने तक हर फ़ोन से हर कनेक्शन पर पिन मांगा जाएगा, पर Edgepad अगली बार शुरू होने पर वे फ़ोन स्तर 2 पर फिर पिन के बिना कनेक्ट होंगे।</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>“सब भूल जाएं” दोबारा चुनें, या paired-links.txt को यहां से खुद हटा दें:
+    <value>“सब भूल जाएं” दोबारा चुनें, या pairings.txt को यहां से खुद हटा दें:
 
 {0}
 
@@ -467,14 +467,8 @@
   <data name="Phone_NoneConnected" xml:space="preserve">
     <value>कोई फ़ोन कनेक्टेड नहीं है</value>
   </data>
-  <data name="Badge_Connected" xml:space="preserve">
-    <value>कनेक्टेड</value>
-  </data>
   <data name="Badge_Problem" xml:space="preserve">
     <value>समस्या</value>
-  </data>
-  <data name="Badge_Waiting" xml:space="preserve">
-    <value>इंतज़ार</value>
   </data>
   <data name="Level_Microphone" xml:space="preserve">
     <value>माइक्रोफ़ोन</value>
@@ -495,13 +489,13 @@
     <value>वाई-फ़ाई और USB: हो सकता है फ़ोन इस लैपटॉप को न ढूंढ पाएं।</value>
   </data>
   <data name="Menu_RestartAdmin" xml:space="preserve">
-    <value>एडमिनिस्ट्रेटर के रूप में फिर से शुरू करें</value>
+    <value>एडमिनिस्ट्रेटर के रूप में फिर से शुरू करें (&amp;A)</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
     <value>Edgepad को टास्क मैनेजर जैसी उच्च अधिकार वाली विंडो में टाइप करने देता है। लॉक स्क्रीन और UAC प्रॉम्प्ट पहुँच से बाहर रहते हैं।</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
-    <value>Edgepad {0} इंस्टॉल करें</value>
+    <value>Edgepad {0} इंस्टॉल करें (&amp;I)</value>
   </data>
   <data name="Menu_UpdateDownloading" xml:space="preserve">
     <value>{0} डाउनलोड हो रहा है… {1}%</value>
@@ -513,13 +507,13 @@
     <value>{0} डाउनलोड हो रहा है… {1} MB</value>
   </data>
   <data name="Menu_UpdateOpenPage" xml:space="preserve">
-    <value>रिलीज़ पेज खोलें</value>
+    <value>रिलीज़ पेज खोलें (&amp;O)</value>
   </data>
   <data name="Menu_UpdateLater" xml:space="preserve">
-    <value>बाद में</value>
+    <value>बाद में (&amp;L)</value>
   </data>
   <data name="Menu_UpdateSkip" xml:space="preserve">
-    <value>यह संस्करण छोड़ें</value>
+    <value>यह संस्करण छोड़ें (&amp;S)</value>
   </data>
   <data name="Balloon_UpdateReady" xml:space="preserve">
     <value>Edgepad {0} उपलब्ध है। इंस्टॉल करने के लिए क्लिक करें।</value>
@@ -549,16 +543,10 @@
     <value>रद्द करें</value>
   </data>
   <data name="Menu_SendFile" xml:space="preserve">
-    <value>फ़ोन पर फ़ाइल भेजें…</value>
+    <value>फ़ोन पर फ़ाइल भेजें… (&amp;S)</value>
   </data>
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} फ़ोन से आ गई।</value>
-  </data>
-  <data name="Balloon_FileFailed" xml:space="preserve">
-    <value>{0} प्राप्त नहीं हो सकी।</value>
-  </data>
-  <data name="Menu_Notifications" xml:space="preserve">
-    <value>फ़ोन पर सूचनाएँ दिखाएँ</value>
   </data>
   <data name="Update_Install" xml:space="preserve">
     <value>इंस्टॉल करें</value>
@@ -619,9 +607,6 @@
   </data>
   <data name="Clip_SendToPhone" xml:space="preserve">
     <value>फ़ोन पर भेजें</value>
-  </data>
-  <data name="Clip_Remove" xml:space="preserve">
-    <value>हटाएँ</value>
   </data>
   <data name="Clip_Sent" xml:space="preserve">
     <value>फ़ोन पर भेजा गया</value>
@@ -705,7 +690,7 @@
     <value>आँकड़े… (&amp;S)</value>
   </data>
   <data name="Menu_DeveloperMode" xml:space="preserve">
-    <value>डेवलपर मोड</value>
+    <value>डेवलपर मोड (&amp;D)</value>
   </data>
   <data name="Menu_ForDevelopers" xml:space="preserve">
     <value>डेवलपर्स के लिए… (&amp;F)</value>
@@ -720,7 +705,7 @@
     <value>इंटीग्रेशन (&amp;I)</value>
   </data>
   <data name="Integrations_Title" xml:space="preserve">
-    <value>इंटीग्रेशन</value>
+    <value>आँकड़े</value>
   </data>
   <data name="Integrations_Intro" xml:space="preserve">
     <value>यहाँ सब कुछ तब तक बंद रहता है जब तक आप उसे चालू न करें।</value>
@@ -848,5 +833,14 @@
   </data>
   <data name="Phone_Unnamed" xml:space="preserve">
     <value>एक फ़ोन</value>
+  </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>विवरण इस लॉग फ़ाइल में हैं:</value>
+  </data>
+  <data name="Dialog_PinIcon" xml:space="preserve">
+    <value>Windows 11 में Edgepad आइकन घड़ी के पास ^ तीर के पीछे हो सकता है। इसे दिखाई देता रखने के लिए टास्कबार पर खींचकर रखें।</value>
+  </data>
+  <data name="Balloon_PairAgain" xml:space="preserve">
+    <value>{0} को फिर से पेयर करना होगा। फ़ोन से पेयर करें।</value>
   </data>
 </root>

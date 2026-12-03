@@ -42,4 +42,15 @@ class PaletteContrastTest {
             }
         }
     }
+
+    @Test
+    fun theWhiteGlyphPassesOnEverySettingsTileInBothThemes() {
+        val white = 0xFFFFFF
+        for (folder in listOf("values", "values-night")) {
+            for (name in listOf("blue", "green", "purple", "orange", "teal", "amber", "grey")) {
+                val r = ratio(white, colour(folder, "tile_$name"))
+                assertTrue("$folder $name $r", r >= 3.0)
+            }
+        }
+    }
 }

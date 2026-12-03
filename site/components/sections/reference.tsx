@@ -241,6 +241,18 @@ const LIMITS: Limit[] = [
 
 const HISTORY: { version: string; date: string; summary: string }[] = [
   {
+    version: "5.3.0",
+    date: "2026-12-03",
+    summary:
+      "Easier to use. The wire protocol stays at version 6. The phone can send Back and Forward as the mouse’s side buttons and skip by seconds in what the laptop is playing. Settings is regrouped, with an icon on every row, the connected laptops at the top and a Reduce motion switch, and Settings › Trackpad › One-finger hold chooses Drag or Draw a shape. A Mac now keeps a phone that connects over Wi-Fi or USB after pairing. Devices, the settings pages and the Controls screens are clearer, in all 14 languages. Pairing keys are encrypted on Windows and in the Keychain on a Mac, and Mac and Linux accept phones from local networks only. The Mac’s Notifications control opens Notification Center.",
+  },
+  {
+    version: "5.1.0 to 5.2.9",
+    date: "2026-11-24 to 2026-12-02",
+    summary:
+      "Air mouse drag with one thumb and an opening screen (5.1.0), then a run of small features and fixes, among them a Rows setting on the Controls page. The wire protocol stays at version 6. Each release is listed in the changelog.",
+  },
+  {
     version: "5.0.0",
     date: "2026-11-23",
     summary:
@@ -403,8 +415,8 @@ export function ReferenceSections() {
           differ, and say so. 1.0.0 through 2.3.0 all speak version 3, so any two of
           them interoperate, and only the matching pair knows about the newer controls.
           3.0.0 through 3.5.0 speak version 4, 4.0.0 through 4.2.1 speak version 5 and
-          5.0.0 speaks version 6; each refuses the others outright, which is what a new
-          frame type costs.
+          every 5.x release speaks version 6; each refuses the others outright, which is
+          what a new frame type costs.
         </Note>
       </Section>
 

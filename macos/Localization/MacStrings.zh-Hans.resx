@@ -338,7 +338,7 @@
     <value>无法忘记 Wi-Fi 配对</value>
   </data>
   <data name="Alert_PairingsFailedBody" xml:space="preserve">
-    <value>无法删除或清空其文件。Edgepad 运行期间已配对的手机无法通过 Wi-Fi 重新连接，但下次启动后即可连接。请再次选择“忘记所有受信任的手机”，或自行从以下位置删除 paired-links.txt：
+    <value>无法删除或清空其文件。Edgepad 运行期间已配对的手机无法通过 Wi-Fi 重新连接，但下次启动后即可连接。请再次选择“忘记所有受信任的手机”，或自行从以下位置删除 paired-links.txt 和 pairings.txt：
 
 {0}</value>
   </data>
@@ -763,5 +763,20 @@
   </data>
   <data name="Xfer_Stop" xml:space="preserve">
     <value>停止</value>
+  </data>
+  <data name="Power_RestartTitle" xml:space="preserve">
+    <value>此 Mac 将在 {0} 秒后重新启动。</value>
+  </data>
+  <data name="Power_RestartBody" xml:space="preserve">
+    <value>你已通过手机要求重新启动此 Mac。按“取消”可停止。</value>
+  </data>
+  <data name="Power_ShutDownTitle" xml:space="preserve">
+    <value>此 Mac 将在 {0} 秒后关机。</value>
+  </data>
+  <data name="Power_ShutDownBody" xml:space="preserve">
+    <value>你已通过手机要求关闭此 Mac。按“取消”可停止。</value>
+  </data>
+  <data name="Note_PairAgain" xml:space="preserve">
+    <value>{0} 需要重新配对。请在手机上配对。</value>
   </data>
 </root>

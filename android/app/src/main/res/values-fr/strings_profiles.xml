@@ -4,7 +4,7 @@
   <string name="profiles_title">Profils d’apps</string>
   <string name="profiles_toggle">Changer molettes et gestes selon l’app</string>
   <string name="profiles_caption">L’ordinateur indique à ce téléphone quelle app est au premier plan, uniquement quand c’est activé. Rien n’est conservé sur l’ordinateur.</string>
-  <string name="profiles_empty">Aucun profil pour l’instant. Passez une app au premier plan sur l’ordinateur, puis ajoutez-la ici.</string>
+  <string name="profiles_empty">Mettez une application au premier plan sur l’ordinateur, puis ajoutez-la ici.</string>
   <string name="profiles_add_current">Ajouter l’app au premier plan</string>
   <string name="profiles_add_open">Ajouter une app</string>
   <string name="profiles_pick_loading">Recherche des apps ouvertes…</string>

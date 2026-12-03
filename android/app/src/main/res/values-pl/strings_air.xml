@@ -14,6 +14,6 @@
   <string name="controls_floating">Pływające pokrętła</string>
   <string name="floating_caption">Pokazuje pokrętła nad innymi aplikacjami. Wymaga uprawnienia do wyświetlania nad innymi aplikacjami.</string>
   <string name="floating_permission">Zezwól w Ustawieniach</string>
-  <string name="floating_needs_link">Najpierw połącz z laptopem.</string>
+  <string name="floating_needs_link">Najpierw połącz z laptopem</string>
   <string name="floating_needs_stay">Włącz Pozostań połączony, aby zachować pokrętła nad innymi aplikacjami.</string>
 </resources>

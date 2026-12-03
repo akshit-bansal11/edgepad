@@ -4,7 +4,7 @@
   <string name="profiles_title">Профили приложений</string>
   <string name="profiles_toggle">Переключать диски и жесты по приложению</string>
   <string name="profiles_caption">Ноутбук сообщает этому телефону, какое приложение на переднем плане, только пока это включено. На ноутбуке ничего не хранится.</string>
-  <string name="profiles_empty">Профилей пока нет. Выведите приложение на передний план на ноутбуке и добавьте его здесь.</string>
+  <string name="profiles_empty">Выведите приложение на передний план на ноутбуке и добавьте его здесь.</string>
   <string name="profiles_add_current">Добавить приложение на переднем плане</string>
   <string name="profiles_add_open">Добавить приложение</string>
   <string name="profiles_pick_loading">Ищем открытые приложения…</string>

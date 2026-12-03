@@ -10,7 +10,7 @@
   <string name="guide_find_laptop">查找我的电脑</string>
   <string name="guide_step_description">第 %1$d 页，共 %2$d 页</string>
 
-  <string name="guide_features_kicker">1 · 为什么选 Edgepad</string>
+  <string name="guide_features_kicker">2 · 为什么选 Edgepad</string>
   <string name="guide_features_title">隔着房间，也能控制你的电脑。</string>
   <string-array name="guide_features_keys">
     <item>实时</item>
@@ -27,7 +27,7 @@
     <item>触感刻度反馈、浅色和深色、竖屏或横屏（键盘和手柄始终为横屏），以及你自己的媒体和手柄布局。</item>
   </string-array>
 
-  <string name="guide_anatomy_kicker">2 · 组成</string>
+  <string name="guide_anatomy_kicker">3 · 组成</string>
   <string name="guide_anatomy_title">一块屏幕，八个部分。</string>
   <string-array name="guide_anatomy_keys">
     <item>触控板</item>
@@ -50,7 +50,7 @@
     <item>一组按钮，用来在电脑上打开程序、文件或网址，从“控制”打开。长按某个按钮并拖动，即可调整顺序，已打开时也可借此关闭；超过十个时，会分到多个页面，左右滑动翻页。</item>
   </string-array>
 
-  <string name="guide_surface_kicker">3 · 操控区</string>
+  <string name="guide_surface_kicker">4 · 操控区</string>
   <string name="guide_surface_title">手指一动，电脑照办。</string>
   <string-array name="guide_surface_keys">
     <item>单指</item>
@@ -67,7 +67,7 @@
     <item>“操控区设置 › 边角”可为每个标尺选择功能，还能把每个边角拆成两个，分别位于两条边上。“标尺手感”设置灵敏度、大小和触感反馈。“触控板”可重新分配其余手势。</item>
   </string-array>
 
-  <string name="guide_keyboard_kicker">4 · 键盘</string>
+  <string name="guide_keyboard_kicker">5 · 键盘</string>
   <string name="guide_keyboard_title">窝在沙发上也能打字。</string>
   <string-array name="guide_keyboard_keys">
     <item>打开</item>
@@ -82,7 +82,7 @@
     <item>顶部的返回箭头，或系统的返回手势。</item>
   </string-array>
 
-  <string name="guide_gamepad_kicker">5 · 手柄</string>
+  <string name="guide_gamepad_kicker">6 · 手柄</string>
   <string name="guide_gamepad_title">口袋里的游戏手柄。</string>
   <string-array name="guide_gamepad_keys">
     <item>打开</item>
@@ -97,7 +97,7 @@
     <item>“手柄设置 › 编辑布局”。把控件拖到拇指够得着的地方；长按某个控件可调整其大小。</item>
   </string-array>
 
-  <string name="guide_connect_kicker">6 · 连接</string>
+  <string name="guide_connect_kicker">1 · 连接</string>
   <string name="guide_connect_title">连接你的电脑。</string>
   <string-array name="guide_connect_keys">
     <item>在电脑上</item>

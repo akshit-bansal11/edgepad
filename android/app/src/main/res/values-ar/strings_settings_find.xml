@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_screens">الشاشات</string>
+  <string name="settings_screens_offline">تُفتح الصفحات الرمادية بعد توصيل لابتوب.</string>
+  <string name="reduce_motion">تقليل الحركة</string>
+  <string name="controls_section_icons">الأيقونات</string>
+  <string name="controls_section_pages">الصفحات</string>
+  <string name="device_failed_unreachable">يتعذّر الوصول: اللابتوب في وضع السكون أو خارج هذه الشبكة أو Edgepad غير قيد التشغيل</string>
+  <string name="how_to_connect">كيفية الاتصال</string>
+  <string name="more_ways_address_hint">اكتب عنوان اللابتوب</string>
+  <string name="more_ways_usb_hint">يفتح إعدادات Android</string>
+  <string name="more_ways_bluetooth_hint">اقرن لابتوبًا من إعدادات Android</string>
+  <string name="profile_no_changes">بلا تغييرات</string>
+  <string name="profiles_empty_title">لا توجد ملفات تعريف بعد</string>
+  <string name="profiles_needs_master">يحتاج إلى المفتاح أعلاه</string>
+  <string name="pointer_speed_row">سرعة المؤشر</string>
+</resources>

@@ -216,6 +216,7 @@ final class InputInjector: InputSink {
             case .shift: flags.insert(.maskShift)
             case .control: flags.insert(.maskControl)
             case .option: flags.insert(.maskAlternate)
+            case .fn: flags.insert(.maskSecondaryFn)
             case nil: break
             }
         }

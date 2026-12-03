@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="annotate_pen_settings">画笔默认值</string>
+  <string name="clip_tap_hint">点按一份复制内容即可再次发送。</string>
+  <string name="controls_edit_hint">拖动可排序。点按眼睛图标可隐藏或显示。</string>
+  <string name="corner_kind_name">%1$s · %2$s</string>
+  <string name="keyboard_key_unavailable">此按键需要 Fn 层。</string>
+  <string name="keyboard_layout_choice">%1$d%%</string>
+  <string name="power_confirm">这会影响 %1$s。要继续吗?</string>
+  <string name="presenter_volume_keys">音量键翻页幻灯片</string>
+  <string name="stats_unavailable">此笔记本电脑不可用</string>
+  <string name="action_nav_back">后退</string>
+  <string name="action_nav_forward">前进</string>
+  <string name="media_seek_back">后退</string>
+  <string name="media_seek_forward">快进</string>
+  <string name="seconds_value">%1$d 秒</string>
+  <string name="media_seek_by_seconds">跳转按钮按秒数跳转</string>
+  <plurals name="surface_seek_back">
+    <item quantity="other">后退 %1$d 秒</item>
+  </plurals>
+  <plurals name="surface_seek_forward">
+    <item quantity="other">快进 %1$d 秒</item>
+  </plurals>
+  <string name="air_mouse_hint">倾斜手机即可移动指针。将手指放在触控板上可暂停。</string>
+  <string name="hold_title">单指按住</string>
+  <string name="hold_drag">拖动</string>
+  <string name="hold_shape">绘制形状</string>
+</resources>

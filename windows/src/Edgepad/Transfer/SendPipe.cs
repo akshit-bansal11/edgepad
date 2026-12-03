@@ -152,7 +152,8 @@ internal sealed class SendPipe : IDisposable
             _ = linkType.InvokeMember("Arguments", BindingFlags.SetProperty, null, link, [SingleInstance.SendOption], CultureInfo.InvariantCulture);
             _ = linkType.InvokeMember("Save", BindingFlags.InvokeMethod, null, link, null, CultureInfo.InvariantCulture);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or TargetInvocationException or COMException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or TargetInvocationException or COMException
+            or MissingMemberException or InvalidCastException or NotSupportedException)
         {
             Log.Write($"Send to shortcut not written: {e.Message}");
         }

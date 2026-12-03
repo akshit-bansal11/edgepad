@@ -34,15 +34,14 @@
   <string name="open_bluetooth_settings">Ustawienia Bluetooth</string>
   <string name="bluetooth_tap_off">Bluetooth jest wyłączony. Włącz go, aby połączyć się z tym laptopem.</string>
   <string name="refresh">Odśwież listę</string>
-  <string name="bluetooth_off">Nie znaleziono laptopów. Włącz Bluetooth i sparuj laptop. Aby użyć Wi-Fi lub USB, otwórz Edgepad na laptopie i włącz w jego menu „Połączenia Wi-Fi i USB”; dla USB włącz też tutaj tethering USB.</string>
-  <string name="usb_cable_tether_off">Kabel jest podłączony. Włącz tutaj tethering USB, a w menu Edgepad na laptopie „Połączenia Wi-Fi i USB”.</string>
+  <string name="bluetooth_off">Bluetooth jest wyłączony. Włącz go i sparuj laptopa.</string>
+  <string name="usb_cable_tether_off">Kabel podłączony. Włącz tethering USB.</string>
   <string name="status_no_wifi">Brak połączenia z Wi-Fi.</string>
   <string name="status_searched_wifi">Przeszukano Twoją sieć Wi-Fi; żaden laptop nie odpowiedział.</string>
   <string name="status_searched_usb">Przeszukano tethering USB; żaden laptop nie odpowiedział.</string>
   <string name="permission_needed">Edgepad potrzebuje uprawnienia „Urządzenia w pobliżu”, aby połączyć się z laptopem.</string>
-  <string name="permission_reason">Aby znaleźć laptop, Edgepad prosi o uprawnienie „Urządzenia w pobliżu”.</string>
   <string name="local_network_reason">Aby znaleźć laptopy w sieci Wi-Fi i przez USB, Edgepad prosi o uprawnienie „Urządzenia w pobliżu” i sprawdza adresy w Twojej sieci. „Dodaj według adresu” pomija to wyszukiwanie.</string>
-  <string name="no_paired">Nie znaleziono laptopów. Otwórz Edgepad na laptopie i sparuj go w ustawieniach Bluetooth. Aby użyć Wi-Fi lub USB, włącz w menu Edgepad na laptopie „Połączenia Wi-Fi i USB”; dla USB włącz też tutaj tethering USB.</string>
+  <string name="no_paired">Brak laptopów. Najpierw uruchom Edgepad na laptopie.</string>
   <string name="no_laptop_paired">Żadne urządzenie sparowane z tym telefonem nie zgłasza się jako komputer. Jeśli Twój laptop jest sparowany, pokaż wszystkie.</string>
   <string name="show_all_paired">Pokaż wszystkie</string>
   <string name="show_laptops_only">Pokaż tylko komputery</string>
@@ -115,9 +114,9 @@
   <string name="lost_body">Brak odpowiedzi od: %1$s. Wszystkie elementy sterujące są wstrzymane, a to, co naciśniesz, nie trafia do kolejki.</string>
   <string name="lost_attempt">Ponowne łączenie · próba %1$d z %2$d</string>
   <string name="lost_stopped">Przestano próbować. Czy laptop jest włączony i czy działa na nim Edgepad?</string>
-  <string name="lost_off">Automatyczne łączenie jest wyłączone</string>
+  <string name="lost_off">Łączenie automatyczne jest wyłączone</string>
   <string name="lost_last_seen">Ostatnio widziany: %1$s · %2$s</string>
-  <string name="retry_now">Spróbuj teraz</string>
+  <string name="retry_now">Spróbuj ponownie</string>
   <string name="lost_stop">Przestań próbować</string>
   <string name="lost_devices">Przejdź do urządzeń</string>
 
@@ -234,7 +233,7 @@
   <string name="control_color_auto">Automatyczny</string>
   <string name="control_color_custom">Własny</string>
   <string name="background">Tło</string>
-  <string name="background_theme">Motyw</string>
+  <string name="background_theme">Domyślne</string>
   <string name="background_color">Kolor</string>
   <string name="background_gradient">Gradient</string>
   <string name="background_image">Obraz</string>
@@ -272,7 +271,6 @@
   <string name="color_pink">Różowy</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Kształty</string>
-  <string name="shapes_hold">Rysuj kształt, przytrzymując jeden palec</string>
   <plurals name="shapes_summary">
     <item quantity="one">Narysowano: %1$d</item>
     <item quantity="few">Narysowano: %1$d</item>
@@ -302,8 +300,7 @@
   <string name="settings_surface">Powierzchnia sterowania</string>
   <string name="settings_display">Wyświetlanie</string>
   <string name="settings_controls">Kolor elementów sterujących</string>
-  <string name="settings_surface_title">Ustawienia powierzchni sterowania</string>
-  <string name="settings_system">Ustawienia systemu</string>
+  <string name="settings_system">Ustawienia</string>
   <string name="keyboard_settings_title">Ustawienia klawiatury</string>
   <string name="gamepad_settings_title">Ustawienia gamepada</string>
   <string name="updates_title">Aktualizacje</string>
@@ -340,10 +337,9 @@
   <string name="chosen">Wybrano</string>
   <string name="color_hex">Kolor szesnastkowy</string>
   <string name="dial_feel_title">Działanie suwaków</string>
-  <string name="feel_summary">×%1$.1f · %2$d dp</string>
   <string name="dial_feel_each">Każdy suwak</string>
   <string name="dial_feel_shared">Wspólne</string>
-  <string name="appearance_title">Wygląd</string>
+  <string name="appearance_title">Tło i kolory</string>
   <string name="appearance_preview">Podgląd</string>
   <string name="background_preview_description">Podgląd tła powierzchni sterowania</string>
   <string name="guide_title">Przewodnik</string>
@@ -418,7 +414,7 @@
   <string name="controls_toggle_tile">Ukryj lub pokaż: %1$s</string>
   <string name="controls_hide_dials">Ukryj suwaki</string>
   <string name="controls_hide_media">Ukryj multimedia</string>
-  <string name="controls_blackout">Wygaszaj ekran w bezczynności</string>
+  <string name="controls_blackout">Wygaszaj po 10 s bezczynności</string>
   <string name="controls_open">Otwórz: %1$s</string>
   <string name="controls_needs_newer">Ten laptop tego nie oferuje. Jeśli ma starszy Edgepad, zaktualizuj go i połącz ponownie.</string>
   <string name="node_move_left">Przesuń w lewo</string>
@@ -447,7 +443,6 @@
   <string name="capture_send_failed">Laptop nie mógł wysłać pliku. Nadal jest na laptopie.</string>
   <string name="controls_annotate">Adnotacje</string>
   <string name="controls_power">Zasilanie</string>
-  <string name="controls_settings_title">Ustawienia sterowania</string>
   <string name="controls_icon_size">Rozmiar ikon</string>
   <string name="controls_icon_size_value">%1$d%%</string>
   <string name="controls_show_labels">Pokaż etykiety</string>
@@ -513,7 +508,6 @@
   <string name="macros_move_earlier">Przenieś wcześniej</string>
   <string name="macros_move_later">Przenieś później</string>
   <string name="macros_moved">Przeniesiono na pozycję %1$d z %2$d</string>
-  <string name="macros_pages_title">Strony</string>
   <string name="macros_layout">Układ</string>
   <string name="macros_layout_auto">Automatyczny</string>
   <string name="macros_layout_grid">%1$d × %2$d</string>
@@ -627,4 +621,8 @@
   <string name="notify_setting_hint">Powiadomienia z laptopa wymagają włączenia tego samego przełącznika w menu Edgepad na laptopie.</string>
   <string name="whats_new_title">Co nowego</string>
   <string name="whats_new_done">Jasne</string>
+  <string name="whats_new_530_seek">Przeskok wstecz i do przodu może przeskakiwać o sekundy. Włącz to w układzie multimediów.</string>
+  <string name="whats_new_530_nav">Gesty mogą uruchamiać Wstecz i Dalej na laptopie.</string>
+  <string name="whats_new_530_screens">Ustawienia mają stronę Ekrany i przełącznik ograniczania ruchu.</string>
+  <string name="whats_new_530_hold">Przytrzymanie jednego palca nadal przeciąga. W ustawieniach gładzika możesz zmienić to na rysowanie kształtu.</string>
 </resources>

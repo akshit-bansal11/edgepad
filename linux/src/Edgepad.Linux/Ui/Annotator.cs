@@ -61,7 +61,7 @@ internal sealed class Annotator : IDisposable
     /// The TEXT 9 tokens for a laptop that can, or cannot, show the overlay and see macro apps' windows. Capture is
     /// always offered.
     /// </summary>
-    internal static string Features(bool annotate, bool running = false, bool clipboard = false, bool apps = false, bool notify = false, PowerCaps power = PowerCaps.None, bool foreground = false, bool appKind = false, bool openApps = false)
+    internal static string Features(bool annotate, bool running = false, bool clipboard = false, bool apps = false, bool notify = false, PowerCaps power = PowerCaps.None, bool foreground = false, bool appKind = false, bool openApps = false, bool navKeys = false, bool seek = false)
     {
         var features = annotate ? $"{Feature.Annotate}/{Feature.Capture}" : Feature.Capture;
         features = running ? $"{features}/{Feature.Running}" : features;
@@ -71,7 +71,9 @@ internal sealed class Annotator : IDisposable
         features = power != PowerCaps.None ? $"{features}/{PowerControl.Features(power)}" : features;
         features = foreground ? $"{features}/{Feature.Foreground}" : features;
         features = appKind ? $"{features}/{Feature.AppKind}" : features;
-        return openApps ? $"{features}/{Feature.OpenApps}" : features;
+        features = openApps ? $"{features}/{Feature.OpenApps}" : features;
+        features = navKeys ? $"{features}/{Feature.NavKeys}" : features;
+        return seek ? $"{features}/{Feature.Seek}" : features;
     }
 
     /// <summary>Tells every connected phone the features again, after the clipboard switch moved.</summary>
@@ -339,7 +341,7 @@ internal sealed class Annotator : IDisposable
             return;
         }
 
-        sink(new Text((byte)TextKind.Features, Features(annotating, offersRunning, ClipboardSetting.Enabled, apps: true, notify: NotifySetting.Enabled && !NotificationMonitor.Refused, power: LinuxPower.Shared.Caps, foreground: LinuxForeground.Offered, appKind: LinuxForeground.Offered, openApps: LinuxForeground.Offered)));
+        sink(new Text((byte)TextKind.Features, Features(annotating, offersRunning, ClipboardSetting.Enabled, apps: true, notify: NotifySetting.Enabled && !NotificationMonitor.Refused, power: LinuxPower.Shared.Caps, foreground: LinuxForeground.Offered, appKind: LinuxForeground.Offered, openApps: LinuxForeground.Offered, navKeys: true, seek: true)));
         sink(new Text((byte)TextKind.Unavailable, Unavailable(uiDecided, annotating, inputBlocked)));
         if (primary is { } screen)
         {

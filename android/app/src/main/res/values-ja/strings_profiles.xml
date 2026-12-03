@@ -4,7 +4,7 @@
   <string name="profiles_title">アプリ別プロファイル</string>
   <string name="profiles_toggle">アプリごとにダイヤルとジェスチャーを切り替える</string>
   <string name="profiles_caption">オンの間だけ、ノートPCが前面のアプリをこのスマホに伝えます。ノートPCには何も保存されません。</string>
-  <string name="profiles_empty">プロファイルはまだありません。ノートPCでアプリを前面に出し、ここに追加してください。</string>
+  <string name="profiles_empty">ノートPCでアプリを前面に出してから、ここに追加します。</string>
   <string name="profiles_add_current">前面のアプリを追加</string>
   <string name="profiles_add_open">アプリを追加</string>
   <string name="profiles_pick_loading">開いているアプリを探しています…</string>

@@ -34,15 +34,14 @@
   <string name="open_bluetooth_settings">Bluetooth-instellingen</string>
   <string name="bluetooth_tap_off">Bluetooth staat uit. Zet het aan om verbinding te maken met deze laptop.</string>
   <string name="refresh">Lijst vernieuwen</string>
-  <string name="bluetooth_off">Geen laptops gevonden. Zet Bluetooth aan en koppel je laptop. Voor Wi-Fi of USB open je Edgepad op de laptop en zet je Wi-Fi- en USB-verbindingen aan in het menu; zet voor USB ook USB-tethering hier aan.</string>
-  <string name="usb_cable_tether_off">Kabel aangesloten. Zet hier USB-tethering aan, en Wi-Fi- en USB-verbindingen in het Edgepad-menu op de laptop.</string>
+  <string name="bluetooth_off">Bluetooth staat uit. Zet het aan en koppel dan je laptop.</string>
+  <string name="usb_cable_tether_off">Kabel aangesloten. Zet USB-tethering aan.</string>
   <string name="status_no_wifi">Niet verbonden met Wi-Fi.</string>
   <string name="status_searched_wifi">Je Wi-Fi-netwerk is doorzocht; er reageerde geen laptop.</string>
   <string name="status_searched_usb">USB-tethering is doorzocht; er reageerde geen laptop.</string>
   <string name="permission_needed">Edgepad heeft de toestemming Apparaten in de buurt nodig om je laptop te bereiken.</string>
-  <string name="permission_reason">Om je laptop te vinden vraagt Edgepad de toestemming Apparaten in de buurt.</string>
   <string name="local_network_reason">Om laptops via je Wi-Fi en via USB te vinden, vraagt Edgepad om Apparaten in de buurt en controleert het de adressen op je netwerk. Met Toevoegen via adres sla je die zoektocht over.</string>
-  <string name="no_paired">Geen laptops gevonden. Open Edgepad op je laptop en koppel hem in de Bluetooth-instellingen. Voor Wi-Fi of USB zet je Wi-Fi- en USB-verbindingen aan in het Edgepad-menu op de laptop; zet voor USB ook USB-tethering hier aan.</string>
+  <string name="no_paired">Nog geen laptops. Open eerst Edgepad op je laptop.</string>
   <string name="no_laptop_paired">Geen van de apparaten die aan deze telefoon zijn gekoppeld meldt zich als computer. Is je laptop gekoppeld, toon dan alle apparaten.</string>
   <string name="show_all_paired">Alles tonen</string>
   <string name="show_laptops_only">Alleen computers tonen</string>
@@ -111,7 +110,7 @@
   <string name="lost_stopped">Niet meer opnieuw geprobeerd. Is de laptop aan, met Edgepad geopend?</string>
   <string name="lost_off">Automatisch opnieuw verbinden staat uit</string>
   <string name="lost_last_seen">Laatst gezien %1$s · %2$s</string>
-  <string name="retry_now">Nu opnieuw proberen</string>
+  <string name="retry_now">Opnieuw proberen</string>
   <string name="lost_stop">Stoppen met proberen</string>
   <string name="lost_devices">Naar Apparaten</string>
 
@@ -224,7 +223,7 @@
   <string name="control_color_auto">Automatisch</string>
   <string name="control_color_custom">Eigen kleur</string>
   <string name="background">Achtergrond</string>
-  <string name="background_theme">Thema</string>
+  <string name="background_theme">Standaard</string>
   <string name="background_color">Kleur</string>
   <string name="background_gradient">Kleurverloop</string>
   <string name="background_image">Afbeelding</string>
@@ -262,7 +261,6 @@
   <string name="color_pink">Roze</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Vormen</string>
-  <string name="shapes_hold">Vorm tekenen met één vinger vast</string>
   <plurals name="shapes_summary">
     <item quantity="one">%1$d getekend</item>
     <item quantity="other">%1$d getekend</item>
@@ -290,8 +288,7 @@
   <string name="settings_surface">Bedieningsvlak</string>
   <string name="settings_display">Weergave</string>
   <string name="settings_controls">Kleur van bediening</string>
-  <string name="settings_surface_title">Instellingen voor bedieningsvlak</string>
-  <string name="settings_system">Systeeminstellingen</string>
+  <string name="settings_system">Instellingen</string>
   <string name="keyboard_settings_title">Toetsenbordinstellingen</string>
   <string name="gamepad_settings_title">Gamepad-instellingen</string>
   <string name="updates_title">Updates</string>
@@ -328,10 +325,9 @@
   <string name="chosen">Gekozen</string>
   <string name="color_hex">Hex-kleur</string>
   <string name="dial_feel_title">Gevoel van regelaars</string>
-  <string name="feel_summary">×%1$.1f · %2$d dp</string>
   <string name="dial_feel_each">Elke regelaar</string>
   <string name="dial_feel_shared">Gedeeld</string>
-  <string name="appearance_title">Uiterlijk</string>
+  <string name="appearance_title">Achtergrond en kleuren</string>
   <string name="appearance_preview">Voorbeeld</string>
   <string name="background_preview_description">Voorbeeld van de achtergrond van het bedieningsvlak</string>
   <string name="guide_title">Handleiding</string>
@@ -404,7 +400,7 @@
   <string name="controls_toggle_tile">%1$s verbergen of tonen</string>
   <string name="controls_hide_dials">Regelaars verbergen</string>
   <string name="controls_hide_media">Media verbergen</string>
-  <string name="controls_blackout">Scherm zwart bij inactiviteit</string>
+  <string name="controls_blackout">Zwart na 10 s inactiviteit</string>
   <string name="controls_open">%1$s openen</string>
   <string name="controls_needs_newer">Deze laptop biedt dit niet. Draait er een oudere Edgepad op, werk die dan bij en verbind opnieuw.</string>
   <string name="node_move_left">Naar links verplaatsen</string>
@@ -433,7 +429,6 @@
   <string name="capture_send_failed">De laptop kon de opname niet versturen. Hij staat nog op de laptop.</string>
   <string name="controls_annotate">Annoteren</string>
   <string name="controls_power">Voeding</string>
-  <string name="controls_settings_title">Instellingen voor bediening</string>
   <string name="controls_icon_size">Pictogramgrootte</string>
   <string name="controls_icon_size_value">%1$d%%</string>
   <string name="controls_show_labels">Labels tonen</string>
@@ -499,7 +494,6 @@
   <string name="macros_move_earlier">Eerder zetten</string>
   <string name="macros_move_later">Later zetten</string>
   <string name="macros_moved">Verplaatst naar plek %1$d van %2$d</string>
-  <string name="macros_pages_title">Pagina’s</string>
   <string name="macros_layout">Indeling</string>
   <string name="macros_layout_auto">Automatisch</string>
   <string name="macros_layout_grid">%1$d × %2$d</string>
@@ -599,4 +593,8 @@
   <string name="notify_setting_hint">Laptopmeldingen hebben dezelfde schakelaar nodig in het Edgepad-menu van de laptop.</string>
   <string name="whats_new_title">Nieuw</string>
   <string name="whats_new_done">Begrepen</string>
+  <string name="whats_new_530_seek">Terug- en vooruitspringen kan per seconden springen. Zet het aan in de media-indeling.</string>
+  <string name="whats_new_530_nav">Gebaren kunnen op de laptop Terug en Vooruit uitvoeren.</string>
+  <string name="whats_new_530_screens">Instellingen heeft een pagina Schermen en een schakelaar om beweging te verminderen.</string>
+  <string name="whats_new_530_hold">Eén vinger vasthouden sleept nog steeds. In de trackpadinstellingen kun je kiezen om een vorm te tekenen.</string>
 </resources>

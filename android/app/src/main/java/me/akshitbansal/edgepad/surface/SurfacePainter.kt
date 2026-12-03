@@ -109,6 +109,9 @@ class SurfacePainter(
             setShadowLayer(media(PLAY_GLOW_DP), 0f, media(PLAY_GLOW_DROP_DP), withAlpha(accent, PLAY_GLOW_ALPHA))
         }
 
+    // Text in the dim ink, a step stronger than [dim] so a caption reads at 4.5:1 on either theme (UX-1, UX-67).
+    private val readable = withAlpha(dim, READABLE_ALPHA)
+
     /** Public so the surface can measure and cut its lines with the paints they are drawn in. */
     val titlePaint =
         TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -119,7 +122,7 @@ class SurfacePainter(
         TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = Type.face
             textSize = sp(Type.MICRO) * mediaScale
-            color = dim
+            color = readable
         }
     private val lockTint = withAlpha(accent, LOCK_TINT_ALPHA)
     private val lockIconOn = icon(context, R.drawable.ic_lock, accent)
@@ -142,6 +145,7 @@ class SurfacePainter(
         scrubbing: Boolean,
         fraction: Float,
         icons: MediaIconStore<Bitmap>,
+        titleSize: Float = 0f,
     ) {
         val size = media(ControlSurface.LOGO_DP)
         val cx = box.left + size / 2
@@ -154,7 +158,10 @@ class SurfacePainter(
             logo.draw(canvas, app, cx, cy, size, ink, icons.forApp(app), icons.get(MediaIconStore.ARTWORK))
         }
         val textX = box.left + size + dp(Space.M)
+        val titleBase = titlePaint.textSize
+        if (titleSize > 0f) titlePaint.textSize = titleSize
         canvas.drawText(titleLine, textX, cy - dp(Space.XS), titlePaint)
+        titlePaint.textSize = titleBase
         canvas.drawText(subLine, textX, cy + subPaint.textSize + dp(Space.S), subPaint)
         // The progress line only when no dial scrubs; then it can be slid itself.
         if (scrubOnADial) return
@@ -253,7 +260,7 @@ class SurfacePainter(
             dial.armed,
             ink,
             accent,
-            dim,
+            readable,
             dial.label,
             valueText,
             scratch,
@@ -295,6 +302,7 @@ class SurfacePainter(
 
     companion object {
         private const val MAX_ALPHA = 255
+        private const val READABLE_ALPHA = 0.74f
         private const val ALPHA_SHIFT = 24
 
         /** The lit lock's round tint. */

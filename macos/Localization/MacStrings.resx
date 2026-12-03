@@ -344,7 +344,7 @@
     <value>Could not forget the Wi-Fi pairings</value>
   </data>
   <data name="Alert_PairingsFailedBody" xml:space="preserve">
-    <value>Their file could not be removed or emptied. Paired phones cannot reconnect over Wi-Fi while Edgepad stays running, but they will be able to again the next time it starts. Choose Forget all trusted phones again, or delete paired-links.txt yourself from:
+    <value>Their file could not be removed or emptied. Paired phones cannot reconnect over Wi-Fi while Edgepad stays running, but they will be able to again the next time it starts. Choose Forget all trusted phones again, or delete paired-links.txt and pairings.txt yourself from:
 
 {0}</value>
   </data>
@@ -769,5 +769,20 @@
   </data>
   <data name="Xfer_Stop" xml:space="preserve">
     <value>Stop</value>
+  </data>
+  <data name="Power_RestartTitle" xml:space="preserve">
+    <value>This Mac will restart in {0} s.</value>
+  </data>
+  <data name="Power_RestartBody" xml:space="preserve">
+    <value>You asked your phone to restart this Mac. Press Cancel to stop it.</value>
+  </data>
+  <data name="Power_ShutDownTitle" xml:space="preserve">
+    <value>This Mac will shut down in {0} s.</value>
+  </data>
+  <data name="Power_ShutDownBody" xml:space="preserve">
+    <value>You asked your phone to shut down this Mac. Press Cancel to stop it.</value>
+  </data>
+  <data name="Note_PairAgain" xml:space="preserve">
+    <value>{0} has to pair again. Pair it from the phone.</value>
   </data>
 </root>

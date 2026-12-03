@@ -884,10 +884,11 @@ sudo ./install.sh`}
           Developer mode is on and a tool is connected. A laptop shows only what it can
           do, so a phone shows no Annotate tile when the laptop does not offer it, and
           no Capture tile when it cannot capture. Under the tiles, one row of chips
-          holds Hide dials and media, Black out when idle, Air mouse and Floating dials.
-          A Power tile holds Lock, Sleep, Hibernate, Restart and Shut down. The Edit
-          chip shows every tile; tap one to hide or show it, and hold and drag it to
-          move it. Back from the keyboard, the gamepad and Capture returns to Controls.
+          holds Hide dials, Hide media, Black out when idle, Air mouse and Floating
+          dials. A Power tile holds Lock, Sleep, Hibernate, Restart and Shut down. The
+          Edit chip shows every tile; tap one to hide or show it, and hold and drag it
+          to move it. Back from the keyboard, the gamepad and Capture returns to
+          Controls.
         </P>
         <P>
           Annotate draws on the laptop&apos;s primary display, with the phone as an

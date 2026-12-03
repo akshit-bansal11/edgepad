@@ -53,6 +53,50 @@ class LinkKeysTest {
         assertNull(LinkKeys.idOf(null))
     }
 
+    @Test
+    fun theDeviceSecretIsTheAndroidIdSoItOutlivesAReinstall() {
+        val saved = "0123456789abcdef0123456789abcdef"
+        assertEquals("9a3f00c1d2e4b5a6", LinkKeys.deviceSecretOf("9A3F00C1D2E4B5A6", saved))
+        assertEquals(saved, LinkKeys.deviceSecretOf(null, saved))
+        assertEquals(saved, LinkKeys.deviceSecretOf("0000000000000000", saved))
+        assertEquals(saved, LinkKeys.deviceSecretOf("short", saved))
+        // The ANDROID_ID some builds gave every app: shared, so not a secret.
+        assertEquals(saved, LinkKeys.deviceSecretOf("9774d56d682e549c", saved))
+        assertNull(LinkKeys.deviceSecretOf(null, null))
+    }
+
+    @Test
+    fun aSavedDeviceIdIsReadBackOnlyWhenItIs32LowercaseHex() {
+        val id = "0123456789abcdef0123456789abcdef"
+        assertEquals(id, LinkKeys.deviceIdOf(id))
+        assertNull(LinkKeys.deviceIdOf(id.uppercase()))
+        assertNull(LinkKeys.deviceIdOf(id.drop(1)))
+        assertNull(LinkKeys.deviceIdOf(id + "0"))
+        assertNull(LinkKeys.deviceIdOf(null))
+    }
+
+    @Test
+    fun sixteenRandomBytesMakeADeviceIdTheLaptopAccepts() {
+        val bytes = ByteArray(16) { (it * 17 - 128).toByte() }
+        val id = LinkKeys.hex(bytes)
+        assertEquals("8091a2b3c4d5e6f708192a3b4c5d6e7f", id)
+        assertEquals(id, LinkKeys.deviceIdOf(id))
+    }
+
+    @Test
+    fun eachLaptopIsToldItsOwnDeviceIdAndAlwaysTheSameOne() {
+        val secret = "0123456789abcdef0123456789abcdef"
+        val one = ByteArray(16) { 1 }
+        val two = ByteArray(16) { 2 }
+        val toOne = LinkKeys.deviceIdFor(secret, one)
+
+        assertEquals(toOne, LinkKeys.deviceIdFor(secret, one.copyOf()))
+        assertNotEquals(toOne, LinkKeys.deviceIdFor(secret, two))
+        assertNotEquals(secret, toOne)
+        assertNotEquals(toOne, LinkKeys.deviceIdFor("fedcba9876543210fedcba9876543210", one))
+        assertEquals(toOne, LinkKeys.deviceIdOf(toOne))
+    }
+
     /** Prefixes the binding and flips every bit: not secret, but it refuses a value bound to another id. */
     private class FakeWrapper : Wrapper {
         override fun wrap(

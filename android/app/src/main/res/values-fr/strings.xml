@@ -34,15 +34,14 @@
   <string name="open_bluetooth_settings">Paramètres Bluetooth</string>
   <string name="bluetooth_tap_off">Le Bluetooth est désactivé. Activez-le pour vous connecter à cet ordinateur.</string>
   <string name="refresh">Actualiser la liste</string>
-  <string name="bluetooth_off">Aucun ordinateur trouvé. Activez le Bluetooth et associez votre ordinateur. Pour le Wi-Fi ou l’USB, ouvrez Edgepad sur l’ordinateur et activez les connexions Wi-Fi et USB dans son menu ; pour l’USB, activez aussi le partage de connexion par USB ici.</string>
-  <string name="usb_cable_tether_off">Câble branché. Activez ici le partage de connexion par USB, et les connexions Wi-Fi et USB dans le menu d’Edgepad sur l’ordinateur.</string>
+  <string name="bluetooth_off">Le Bluetooth est désactivé. Activez-le, puis associez votre ordinateur.</string>
+  <string name="usb_cable_tether_off">Câble branché. Activez le partage de connexion par USB.</string>
   <string name="status_no_wifi">Pas de connexion Wi-Fi.</string>
   <string name="status_searched_wifi">Aucun ordinateur n’a répondu sur votre réseau Wi-Fi.</string>
   <string name="status_searched_usb">Aucun ordinateur n’a répondu via le partage de connexion par USB.</string>
   <string name="permission_needed">Edgepad a besoin de l’autorisation « Appareils à proximité » pour joindre votre ordinateur.</string>
-  <string name="permission_reason">Pour trouver votre ordinateur, Edgepad demande l’autorisation « Appareils à proximité ».</string>
   <string name="local_network_reason">Pour trouver les ordinateurs sur votre Wi-Fi et par USB, Edgepad demande l’autorisation « Appareils à proximité » et vérifie les adresses de votre réseau. Ajouter par adresse évite cette recherche.</string>
-  <string name="no_paired">Aucun ordinateur trouvé. Ouvrez Edgepad sur votre ordinateur et associez-le dans les paramètres Bluetooth. Pour le Wi-Fi ou l’USB, activez les connexions Wi-Fi et USB dans le menu d’Edgepad sur l’ordinateur ; pour l’USB, activez aussi le partage de connexion par USB ici.</string>
+  <string name="no_paired">Aucun ordinateur pour l’instant. Ouvrez d’abord Edgepad sur votre ordinateur.</string>
   <string name="no_laptop_paired">Aucun des appareils associés à ce téléphone ne se déclare comme un ordinateur. Si votre ordinateur est associé, affichez-les tous.</string>
   <string name="show_all_paired">Tout afficher</string>
   <string name="show_laptops_only">Afficher uniquement les ordinateurs</string>
@@ -229,7 +228,7 @@
   <string name="control_color_auto">Auto</string>
   <string name="control_color_custom">Personnalisée</string>
   <string name="background">Arrière-plan</string>
-  <string name="background_theme">Thème</string>
+  <string name="background_theme">Par défaut</string>
   <string name="background_color">Couleur</string>
   <string name="background_gradient">Dégradé</string>
   <string name="background_image">Image</string>
@@ -267,7 +266,6 @@
   <string name="color_pink">Rose</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Formes</string>
-  <string name="shapes_hold">Dessiner une forme en maintenant un doigt</string>
   <plurals name="shapes_summary">
     <item quantity="one">%1$d dessinée</item>
     <item quantity="many">%1$d de dessinées</item>
@@ -296,8 +294,7 @@
   <string name="settings_surface">Écran principal</string>
   <string name="settings_display">Affichage</string>
   <string name="settings_controls">Couleur des règles</string>
-  <string name="settings_surface_title">Paramètres de l’écran principal</string>
-  <string name="settings_system">Paramètres système</string>
+  <string name="settings_system">Paramètres</string>
   <string name="keyboard_settings_title">Paramètres du clavier</string>
   <string name="gamepad_settings_title">Paramètres de la manette</string>
   <string name="updates_title">Mises à jour</string>
@@ -334,10 +331,9 @@
   <string name="chosen">Choisi</string>
   <string name="color_hex">Couleur hexadécimale</string>
   <string name="dial_feel_title">Comportement des règles</string>
-  <string name="feel_summary">×%1$.1f · %2$d dp</string>
   <string name="dial_feel_each">Chaque règle</string>
   <string name="dial_feel_shared">Commun</string>
-  <string name="appearance_title">Aspect</string>
+  <string name="appearance_title">Arrière-plan et couleurs</string>
   <string name="appearance_preview">Aperçu</string>
   <string name="background_preview_description">Aperçu de l’arrière-plan de l’écran principal</string>
   <string name="guide_title">Guide</string>
@@ -411,7 +407,7 @@
   <string name="controls_toggle_tile">Masquer ou afficher %1$s</string>
   <string name="controls_hide_dials">Masquer les règles</string>
   <string name="controls_hide_media">Masquer le média</string>
-  <string name="controls_blackout">Éteindre l’écran au repos</string>
+  <string name="controls_blackout">Noircir après 10 s d’inactivité</string>
   <string name="controls_open">Ouvrir %1$s</string>
   <string name="controls_needs_newer">Cet ordinateur ne propose pas cela. S’il utilise une ancienne version d’Edgepad, mettez-la à jour, puis reconnectez-vous.</string>
   <string name="node_move_left">Déplacer à gauche</string>
@@ -440,7 +436,6 @@
   <string name="capture_send_failed">L’ordinateur n’a pas pu envoyer la capture. Elle est toujours sur l’ordinateur.</string>
   <string name="controls_annotate">Annoter</string>
   <string name="controls_power">Alimentation</string>
-  <string name="controls_settings_title">Réglages des commandes</string>
   <string name="controls_icon_size">Taille des icônes</string>
   <string name="controls_icon_size_value">%1$d%%</string>
   <string name="controls_show_labels">Afficher les libellés</string>
@@ -506,7 +501,6 @@
   <string name="macros_move_earlier">Déplacer avant</string>
   <string name="macros_move_later">Déplacer après</string>
   <string name="macros_moved">Déplacée en position %1$d sur %2$d</string>
-  <string name="macros_pages_title">Pages</string>
   <string name="macros_layout">Disposition</string>
   <string name="macros_layout_auto">Auto</string>
   <string name="macros_layout_grid">%1$d × %2$d</string>
@@ -613,4 +607,8 @@
   <string name="notify_setting_hint">Les notifications de l’ordinateur nécessitent le même réglage activé dans le menu Edgepad de l’ordinateur.</string>
   <string name="whats_new_title">Nouveautés</string>
   <string name="whats_new_done">Compris</string>
+  <string name="whats_new_530_seek">Reculer et avancer peuvent sauter de quelques secondes. Activez-le dans la disposition média.</string>
+  <string name="whats_new_530_nav">Les gestes peuvent lancer Précédent et Suivant sur l’ordinateur.</string>
+  <string name="whats_new_530_screens">Les réglages ont une page Écrans et un interrupteur pour réduire les animations.</string>
+  <string name="whats_new_530_hold">Un doigt maintenu fait toujours glisser. Vous pouvez choisir de dessiner une forme dans les réglages du pavé tactile.</string>
 </resources>

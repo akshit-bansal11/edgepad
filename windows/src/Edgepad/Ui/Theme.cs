@@ -226,9 +226,11 @@ internal static partial class Theme
         {
             return Math.Clamp(new Windows.UI.ViewManagement.UISettings().TextScaleFactor, 1.0, 1.5);
         }
-        catch (Exception e) when (e is COMException or InvalidOperationException or TypeLoadException)
+        catch (Exception e)
         {
-            // Without it the text stays the size the design draws.
+            // Without it the text stays the size the design draws. Any failure here would end the app inside Theme's static
+            // initializer, so nothing is let through.
+            Log.Write($"Text size not read: {e.Message}");
             return 1.0;
         }
     }

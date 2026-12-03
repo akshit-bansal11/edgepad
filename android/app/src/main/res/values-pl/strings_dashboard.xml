@@ -8,8 +8,8 @@
   <string name="widgets_layout_title">Układ widżetów</string>
   <string name="widgets_layout_hint">Przeciągnij widżet, aby go przenieść. Przytrzymaj go, aby zmienić rozmiar.</string>
   <string name="widget_clock">Zegar</string>
-  <string name="widget_system">System</string>
-  <string name="widget_network">Sieć</string>
+  <string name="widget_system">CPU, GPU, RAM</string>
+  <string name="widget_network">Prędkość sieci</string>
   <string name="widget_ai">Użycie AI</string>
   <string name="sys_title">Statystyki</string>
   <string name="sys_cpu">CPU</string>
@@ -51,7 +51,6 @@
   <string name="perm_channel">Zatwierdzenia</string>
   <string name="perm_notif">Agent AI potrzebuje zatwierdzenia.</string>
   <!-- System and Developer hubs: the Phone and Network pages. No plurals: nothing here is a count. -->
-  <string name="dev_title">Programista</string>
   <string name="dev_ai">AI</string>
   <string name="hub_switch_laptop">%1$s, zmień urządzenie</string>
   <string name="phone_battery">Bateria</string>

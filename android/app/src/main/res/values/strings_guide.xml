@@ -10,7 +10,7 @@
   <string name="guide_find_laptop">Find my laptop</string>
   <string name="guide_step_description">Page %1$d of %2$d</string>
 
-  <string name="guide_features_kicker">1 · Why Edgepad</string>
+  <string name="guide_features_kicker">2 · Why Edgepad</string>
   <string name="guide_features_title">Your laptop, from across the room.</string>
   <string-array name="guide_features_keys">
     <item>Real-time</item>
@@ -27,7 +27,7 @@
     <item>Haptic notches, light and dark, upright or sideways (the keyboard and gamepad stay sideways), your own media and gamepad layouts.</item>
   </string-array>
 
-  <string name="guide_anatomy_kicker">2 · Anatomy</string>
+  <string name="guide_anatomy_kicker">3 · Anatomy</string>
   <string name="guide_anatomy_title">Eight parts, one screen.</string>
   <string-array name="guide_anatomy_keys">
     <item>Trackpad</item>
@@ -50,7 +50,7 @@
     <item>A grid of buttons that open a program, file or web address on the laptop, behind Controls. Press and hold one to drag it into your order, or to close it when it is open; more than ten continue on pages you slide to.</item>
   </string-array>
 
-  <string name="guide_surface_kicker">3 · The surface</string>
+  <string name="guide_surface_kicker">4 · The surface</string>
   <string name="guide_surface_title">Fingers do the talking.</string>
   <string-array name="guide_surface_keys">
     <item>One finger</item>
@@ -67,7 +67,7 @@
     <item>Surface settings › Corners picks each dial and can split every corner into two, one on each edge. Dial feel sets sensitivity, size and haptics. Trackpad reassigns the rest.</item>
   </string-array>
 
-  <string name="guide_keyboard_kicker">4 · Keyboard</string>
+  <string name="guide_keyboard_kicker">5 · Keyboard</string>
   <string name="guide_keyboard_title">Type from the couch.</string>
   <string-array name="guide_keyboard_keys">
     <item>Open</item>
@@ -82,7 +82,7 @@
     <item>The back arrow at the top, or the system back gesture.</item>
   </string-array>
 
-  <string name="guide_gamepad_kicker">5 · Gamepad</string>
+  <string name="guide_gamepad_kicker">6 · Gamepad</string>
   <string name="guide_gamepad_title">A controller in your pocket.</string>
   <string-array name="guide_gamepad_keys">
     <item>Open</item>
@@ -97,7 +97,7 @@
     <item>Gamepad settings › Edit layout. Drag controls where your thumbs land; long press one to resize it.</item>
   </string-array>
 
-  <string name="guide_connect_kicker">6 · Connect</string>
+  <string name="guide_connect_kicker">1 · Connect</string>
   <string name="guide_connect_title">Connect your laptop.</string>
   <string-array name="guide_connect_keys">
     <item>On the laptop</item>

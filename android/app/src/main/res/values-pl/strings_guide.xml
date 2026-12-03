@@ -10,7 +10,7 @@
   <string name="guide_find_laptop">Znajdź mój laptop</string>
   <string name="guide_step_description">Strona %1$d z %2$d</string>
 
-  <string name="guide_features_kicker">1 · Dlaczego Edgepad</string>
+  <string name="guide_features_kicker">2 · Dlaczego Edgepad</string>
   <string name="guide_features_title">Twój laptop z drugiego końca pokoju.</string>
   <string-array name="guide_features_keys">
     <item>W czasie rzeczywistym</item>
@@ -27,7 +27,7 @@
     <item>Haptyczne podziałki, jasny i ciemny motyw, układ pionowy lub poziomy (klawiatura i gamepad zostają poziomo), własne układy multimediów i gamepada.</item>
   </string-array>
 
-  <string name="guide_anatomy_kicker">2 · Budowa</string>
+  <string name="guide_anatomy_kicker">3 · Budowa</string>
   <string name="guide_anatomy_title">Osiem elementów, jeden ekran.</string>
   <string-array name="guide_anatomy_keys">
     <item>Touchpad</item>
@@ -50,7 +50,7 @@
     <item>Siatka przycisków otwierających program, plik lub adres internetowy na laptopie, za przyciskiem Sterowanie. Przytrzymaj jeden i przeciągnij, aby ułożyć po swojemu lub zamknąć go, gdy jest otwarty; gdy jest ich ponad dziesięć, reszta czeka na kolejnych stronach, do których przesuwasz palcem.</item>
   </string-array>
 
-  <string name="guide_surface_kicker">3 · Powierzchnia</string>
+  <string name="guide_surface_kicker">4 · Powierzchnia</string>
   <string name="guide_surface_title">Palce mówią same za siebie.</string>
   <string-array name="guide_surface_keys">
     <item>Jeden palec</item>
@@ -67,7 +67,7 @@
     <item>Ustawienia powierzchni sterowania › Rogi: wybierz suwak dla każdego rogu albo podziel róg na dwa, po jednym na krawędź. „Działanie suwaków” ustawia czułość, rozmiar i reakcję haptyczną. „Touchpad” przypisuje resztę.</item>
   </string-array>
 
-  <string name="guide_keyboard_kicker">4 · Klawiatura</string>
+  <string name="guide_keyboard_kicker">5 · Klawiatura</string>
   <string name="guide_keyboard_title">Pisz z kanapy.</string>
   <string-array name="guide_keyboard_keys">
     <item>Otwórz</item>
@@ -82,7 +82,7 @@
     <item>Strzałka wstecz u góry albo systemowy gest cofania.</item>
   </string-array>
 
-  <string name="guide_gamepad_kicker">5 · Gamepad</string>
+  <string name="guide_gamepad_kicker">6 · Gamepad</string>
   <string name="guide_gamepad_title">Gamepad w kieszeni.</string>
   <string-array name="guide_gamepad_keys">
     <item>Otwórz</item>
@@ -97,7 +97,7 @@
     <item>Ustawienia gamepada › Edytuj układ. Przeciągaj elementy tam, gdzie lądują kciuki; przytrzymaj jeden, aby zmienić jego rozmiar.</item>
   </string-array>
 
-  <string name="guide_connect_kicker">6 · Połączenie</string>
+  <string name="guide_connect_kicker">1 · Połączenie</string>
   <string name="guide_connect_title">Połącz swój laptop.</string>
   <string-array name="guide_connect_keys">
     <item>Na laptopie</item>

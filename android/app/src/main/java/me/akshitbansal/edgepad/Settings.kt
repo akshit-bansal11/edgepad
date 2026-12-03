@@ -14,6 +14,7 @@ import me.akshitbansal.edgepad.surface.MediaPiece
 import me.akshitbansal.edgepad.surface.NO_DIAL
 import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.Profile
+import me.akshitbansal.edgepad.surface.Seek
 import me.akshitbansal.edgepad.surface.Strokes
 import me.akshitbansal.edgepad.surface.SurfaceWidget
 import me.akshitbansal.edgepad.surface.resolveStoredDial
@@ -142,6 +143,9 @@ class Settings(
     /** A tick on taps, buttons and dial steps at the Media volume (the Accessibility page); [Sounds.on] mirrors it. */
     var sounds by flag("sounds", false)
 
+    /** Screen changes cross-fade and nothing grows or slides; MainActivity mirrors it into the screens' Carry. */
+    var reduceMotion by flag("reduceMotion", false)
+
     init {
         Sounds.on = sounds
         Haptics.on = haptics
@@ -159,8 +163,15 @@ class Settings(
     /** Content follows the fingers, as on Windows' own touchpads; off scrolls the other way. */
     var naturalScroll by flag("naturalScroll", true)
 
-    /** One finger held still draws a shape instead of dragging (the Shapes switch). */
+    /**
+     * One finger held still draws a shape instead of dragging (Settings > Trackpad > One-finger hold). Off by default,
+     * for everyone: a hold drags (owner, 2026-12-02). Stored values are kept as they are, so a user who turned it on
+     * keeps it on. Tap, then press and hold drags in both modes. It does nothing until a shape is drawn.
+     */
     var shapeHold by flag("shapeHold", false)
+
+    /** The Presenter screen turns slides with the volume keys; off leaves them to the system there too. */
+    var presenterVolumeKeys by flag("presenterVolumeKeys", true)
 
     /** Gesture hints on the trackpad. Off by default (owner, 2026-11-18); Settings turns them on. */
     var hints by flag("hints", false)
@@ -349,6 +360,21 @@ class Settings(
             val scale = value.coerceIn(MIN_MEDIA_SCALE, MAX_MEDIA_SCALE)
             prefs.edit().putFloat(layoutKey(KEY_MEDIA_SCALE), scale).apply()
         }
+
+    /** Whether the skip buttons jump by seconds, with a laptop that can seek; off, they change track. */
+    var seekBySeconds: Boolean
+        get() = prefs.getBoolean("seekBySeconds", false)
+        set(value) = prefs.edit().putBoolean("seekBySeconds", value).apply()
+
+    /** Seconds the skip-back button jumps, with a laptop that can seek. */
+    var seekBack: Int
+        get() = prefs.getInt("seekBack", Seek.DEFAULT_BACK).coerceIn(Seek.MIN_SECONDS, Seek.MAX_SECONDS)
+        set(value) = prefs.edit().putInt("seekBack", value.coerceIn(Seek.MIN_SECONDS, Seek.MAX_SECONDS)).apply()
+
+    /** Seconds the skip-forward button jumps, with a laptop that can seek. */
+    var seekForward: Int
+        get() = prefs.getInt("seekForward", Seek.DEFAULT_FORWARD).coerceIn(Seek.MIN_SECONDS, Seek.MAX_SECONDS)
+        set(value) = prefs.edit().putInt("seekForward", value.coerceIn(Seek.MIN_SECONDS, Seek.MAX_SECONDS)).apply()
 
     /** The pattern's cell size, in dp. */
     var patternSize by bounded(KEY_PATTERN_SIZE, DEFAULT_PATTERN_SIZE, MIN_PATTERN_SIZE, MAX_PATTERN_SIZE)

@@ -93,7 +93,7 @@ public sealed class TcpLinkListenerTests : IDisposable
     }
 
     [Fact]
-    public async Task AFifthUnauthenticatedConnectionIsClosedAtOnce()
+    public async Task AConnectionPastTheCapIsClosedAtOnce()
     {
         using var listener = Listen();
         var clients = new List<TcpClient>();
@@ -179,6 +179,43 @@ public sealed class TcpLinkListenerTests : IDisposable
                 client.Dispose();
             }
         }
+    }
+
+    [Fact]
+    public async Task TwoSilentHostsCannotKeepAPhoneOut()
+    {
+        // Two addresses holding every place they may: the phone, from a third, still gets in.
+        using var listener = Listen();
+        var clients = new List<TcpClient>();
+        try
+        {
+            for (var i = 0; i < 2 * TcpLinkListener.MaxUnauthenticatedPerHost; i++)
+            {
+                clients.Add(await ConnectAsync(listener, host: 1 + (i % 2)));
+            }
+
+            await WaitForAsync(2 * TcpLinkListener.MaxUnauthenticatedPerHost);
+            clients.Add(await ConnectAsync(listener, host: 3));
+            await WaitForAsync((2 * TcpLinkListener.MaxUnauthenticatedPerHost) + 1);
+        }
+        finally
+        {
+            foreach (var client in clients)
+            {
+                client.Dispose();
+            }
+        }
+    }
+
+    [Fact]
+    public async Task AConnectionFromBeyondTheLaptopsNetworksIsClosedAtOnce()
+    {
+        using var listener = new TcpLinkListener(0, (socket, done) => accepted.Enqueue((socket, done)), isLocal: _ => false);
+        Assert.True(listener.Start());
+        using var client = await ConnectAsync(listener);
+
+        Assert.Equal(0, await ReadUntilClosedAsync(client));
+        Assert.Empty(accepted);
     }
 
     [Fact]

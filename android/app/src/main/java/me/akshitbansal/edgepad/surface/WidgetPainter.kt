@@ -76,12 +76,16 @@ class WidgetPainter(
         val percents = Array(StatMetric.entries.size) { "" }
         var version = -1
 
+        /** False until every reported metric has a first sample: the cards then draw as quiet placeholders. */
+        var ready = false
+
         /** The ring's percent, or -1. */
         var pct = -1
     }
 
     private val metrics = context.resources.displayMetrics
     private val density = metrics.density
+    private val fontScale = context.resources.configuration.fontScale
     private val slots =
         if (enabled) {
             SurfaceWidget.entries
@@ -97,10 +101,11 @@ class WidgetPainter(
 
     /**
      * The stat cards' strength. At half strength their coloured text reads about 2.2:1 on the light ground, so on a
-     * light theme (dark ink) they are drawn stronger; the dark theme keeps its half-strength look.
+     * light theme (dark ink) they are drawn nearly solid; the dark theme is a little stronger than [STRONG_ALPHA] too,
+     * for readable text on its cards.
      */
     private val cardAlpha =
-        if (android.graphics.Color.luminance(ink) < LIGHT_GROUND_INK) LIGHT_CARD_ALPHA else STRONG_ALPHA
+        if (android.graphics.Color.luminance(ink) < LIGHT_GROUND_INK) LIGHT_CARD_ALPHA else DARK_CARD_ALPHA
 
     private val bigPaint = text(Type.black, Type.LARGE_TITLE, primaryInk)
     private val titlePaint = text(Type.black, Type.TITLE, primaryInk)
@@ -238,15 +243,19 @@ class WidgetPainter(
     ): Boolean {
         var changed = set(slot, "", "", "") or (slot.version != s.version)
         slot.version = s.version
+        var ready = true
         for (metric in StatMetric.entries) {
             val at = metric.ordinal
             val reported = metric.reported(s)
             if (slot.reported[at] != reported) changed = true
             slot.reported[at] = reported
+            if (reported && s.size == 0) ready = false
             val percent = fmt.percent(s.latest(metric.series))
             if (slot.percents[at] != percent) changed = true
             slot.percents[at] = percent
         }
+        if (slot.ready != ready) changed = true
+        slot.ready = ready
         return changed
     }
 
@@ -306,22 +315,23 @@ class WidgetPainter(
         return changed
     }
 
-    /** Sizes and places every box for a surface [w] by [h] px. */
+    /** Sizes and places every box for a surface [w] by [h] px, kept [bottomInset] px off the bottom edge. */
     fun layout(
         w: Float,
         h: Float,
+        bottomInset: Float = 0f,
     ) {
         node.setPosition(0, 0, w.toInt(), h.toInt())
         dirty = true
         for (slot in slots) {
-            val (bw, bh) = boxSize(slot.widget, w, h, density)
+            val (bw, bh) = boxSize(slot.widget, w, h, density, fontScale = fontScale)
             val s = fitScale(slot.scale, bw, bh, w, h)
             val (fx, fy) = slot.at
             // Kept on the screen whatever the fraction says, at the size it is drawn.
             val halfW = bw * s / 2
             val halfH = bh * s / 2
             val cx = (fx * w).coerceIn(halfW, maxOf(w - halfW, halfW))
-            val cy = (fy * h).coerceIn(halfH, maxOf(h - halfH, halfH))
+            val cy = (fy * h).coerceIn(halfH, maxOf(h - halfH - bottomInset, halfH))
             slot.box.set(cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)
             slot.drawScale = s
             fit(slot)
@@ -434,7 +444,7 @@ class WidgetPainter(
         scale: Float,
     ) {
         val slot = slots.firstOrNull { it.widget == widget } ?: return
-        val (bw, bh) = baseSize(widget, w, h, density)
+        val (bw, bh) = baseSize(widget, w, h, density, fontScale)
         val widthChanged = slot.box.width() != bw
         slot.box.set(cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)
         slot.drawScale = fitScale(scale, bw, bh, w, h)
@@ -521,7 +531,12 @@ class WidgetPainter(
             val at = metric.ordinal
             if (!slot.reported[at]) continue
             cell.set(x, top, x + side, top + side)
-            cards.card(canvas, cell, metric, metricNames[at], slot.percents[at], stats, cardAlpha)
+            // One state while the first sample is on its way: every card quiet and empty, none half filled (UX-49).
+            if (slot.ready) {
+                cards.card(canvas, cell, metric, metricNames[at], slot.percents[at], stats, cardAlpha)
+            } else {
+                cards.card(canvas, cell, metric, metricNames[at], "", null, cardAlpha / 2)
+            }
             x += side + cardGap
         }
     }
@@ -587,9 +602,10 @@ class WidgetPainter(
     companion object {
         private const val MS_PER_MIN = 60_000L
         private const val ALPHA_SHIFT = 24
-        private const val STRONG_ALPHA = 0x8C
-        private const val SOFT_ALPHA = 0x66
-        private const val LIGHT_CARD_ALPHA = 0xE6
+        private const val STRONG_ALPHA = 0xB4
+        private const val SOFT_ALPHA = 0x99
+        private const val DARK_CARD_ALPHA = 0xCC
+        private const val LIGHT_CARD_ALPHA = 0xF2
         private const val LIGHT_GROUND_INK = 0.5f
         private const val TRACK_ALPHA = 0x30
         private const val FULL = 100
@@ -622,8 +638,9 @@ class WidgetPainter(
             h: Float,
             density: Float,
             scale: Float = 1f,
+            fontScale: Float = 1f,
         ): Pair<Float, Float> {
-            val (bw, bh) = baseSize(widget, w, h, density)
+            val (bw, bh) = baseSize(widget, w, h, density, fontScale)
             val s = fitScale(scale, bw, bh, w, h)
             return bw * s to bh * s
         }
@@ -642,27 +659,32 @@ class WidgetPainter(
             w: Float,
             h: Float,
             density: Float,
+            fontScale: Float,
         ): Pair<Float, Float> {
+            // A larger system font grows the boxes with it, so their captions keep their room (UX-69).
+            val grow = fontScale.coerceIn(1f, MAX_FONT_GROW)
             val width =
-                if (w > h) {
-                    minOf(LANDSCAPE_WIDTH_DP * density, LANDSCAPE_SHARE * w)
-                } else {
-                    minOf(PORTRAIT_WIDTH_DP * density, PORTRAIT_SHARE * w)
-                }
+                grow *
+                    if (w > h) {
+                        minOf(LANDSCAPE_WIDTH_DP * density, LANDSCAPE_SHARE * w)
+                    } else {
+                        minOf(PORTRAIT_WIDTH_DP * density, PORTRAIT_SHARE * w)
+                    }
             val natural =
                 when (widget) {
-                    SurfaceWidget.CLOCK -> CLOCK_HEIGHT_DP
+                    SurfaceWidget.CLOCK -> CLOCK_HEIGHT_DP * grow
 
-                    SurfaceWidget.NETWORK -> NETWORK_HEIGHT_DP
+                    SurfaceWidget.NETWORK -> NETWORK_HEIGHT_DP * grow
 
                     // Four square cards across the width, so the box is as tall as one card.
                     SurfaceWidget.SYSTEM -> (width / density - (CARDS - 1) * CARD_GAP_DP) / CARDS
 
-                    else -> DEFAULT_HEIGHT_DP
+                    else -> DEFAULT_HEIGHT_DP * grow
                 }
             return width to minOf(natural * density, HEIGHT_SHARE * h)
         }
 
+        private const val MAX_FONT_GROW = 1.5f
         private const val CLOCK_HEIGHT_DP = 72f
         private const val DEFAULT_HEIGHT_DP = 64f
         private const val NETWORK_HEIGHT_DP = 36f

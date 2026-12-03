@@ -14,6 +14,6 @@
   <string name="controls_floating">तैरते डायल</string>
   <string name="floating_caption">डायल को दूसरे ऐप के ऊपर दिखाता है। दूसरे ऐप के ऊपर दिखाने की अनुमति चाहिए।</string>
   <string name="floating_permission">सेटिंग में अनुमति दें</string>
-  <string name="floating_needs_link">पहले किसी लैपटॉप से कनेक्ट करें।</string>
+  <string name="floating_needs_link">पहले लैपटॉप से कनेक्ट करें</string>
   <string name="floating_needs_stay">डायल को दूसरे ऐप के ऊपर रखने के लिए कनेक्ट रहें चालू करें।</string>
 </resources>

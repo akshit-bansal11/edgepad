@@ -30,6 +30,8 @@ final class NowPlayingHub {
     private var tab: (bundleId: String, service: String)?
     private var tabNextAsk: TimeInterval = 0
     private var tabAsking = false
+    private var loggedNoSeek = false
+    private let pick = MediaPick()
     private let scripts = DispatchQueue(label: "me.akshitbansal.edgepad.nowplaying", qos: .utility)
 
     init() {
@@ -54,17 +56,23 @@ final class NowPlayingHub {
         listeners[id] = handler
     }
 
-    /// The player that is playing, else the one most recently paused, else nothing. Free of I/O but for one
-    /// is-it-still-running check, so a player that quit without saying so is not extrapolated for ever.
+    /// The player `MediaPick` chooses among Music and Spotify, with the frontmost app as the one in front; nothing when
+    /// its rules pick none. Free of I/O but for one is-it-still-running check, so a player that quit without saying so
+    /// is not extrapolated for ever.
     func read() -> MediaInfo {
         let now = ProcessInfo.processInfo.systemUptime
-        let pick = recent.compactMap { entries[$0] }.filter {
+        let open = recent.compactMap { entries[$0] }.filter {
             $0.report.active && NowPlayingHub.isRunning($0.report.app)
         }
-        let playing = pick.first { $0.report.playing }
-        // Music or Spotify, playing or paused, always wins: a browser tab is asked about only with neither.
-        if pick.isEmpty, let service = browserService(at: now) { return service }
-        guard let entry = playing ?? pick.first else { return .none }
+        let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        let players = open.map {
+            MediaPlayer(
+                id: $0.report.app.rawValue, playing: $0.report.playing, inFront: $0.report.app.bundleId == front)
+        }
+        let chosen = pick.choose(players, now: now)
+        // A browser tab is asked about only with neither Music nor Spotify open.
+        if open.isEmpty, let service = browserService(at: now) { return service }
+        guard let chosen, let entry = open.first(where: { $0.report.app.rawValue == chosen }) else { return .none }
         let report = entry.report
         return MediaInfo(
             title: report.title,
@@ -115,10 +123,31 @@ final class NowPlayingHub {
     /// Seeks the player `read()` names to `percent` of its length. False with no timeline or nothing playing.
     func seek(percent: Int) -> Bool {
         let info = read()
-        guard info.durationSeconds > 0, let app = PlayerApp(sent: info.app), var entry = entries[app] else {
+        guard info.durationSeconds > 0 else { return false }
+        return seek(toSeconds: info.durationSeconds * Percent.clamp(percent) / 100, of: info)
+    }
+
+    /// Moves the player `read()` names by `seconds`, from where its position is now, kept inside the track. False, and
+    /// logged once, when what is playing has no timeline to move in (a browser's service card, or nothing).
+    func seek(bySeconds seconds: Int) -> Bool {
+        let info = read()
+        guard
+            let target = MediaSeek.target(
+                position: info.positionSeconds, duration: info.durationSeconds, delta: seconds)
+        else {
+            if !loggedNoSeek {
+                loggedNoSeek = true
+                Log.write("A seek was ignored: what is playing has no timeline to move in")
+            }
             return false
         }
-        let target = info.durationSeconds * Percent.clamp(percent) / 100
+        return seek(toSeconds: target, of: info)
+    }
+
+    private func seek(toSeconds target: Int, of info: MediaInfo) -> Bool {
+        guard let app = PlayerApp(sent: info.app), var entry = entries[app] else {
+            return false
+        }
         entry.base = target
         entry.at = ProcessInfo.processInfo.systemUptime
         entries[app] = entry
@@ -240,6 +269,12 @@ final class MacMediaSource: MediaSource {
     func seek(percent: Int) -> Bool {
         hub.seek(percent: percent)
     }
+
+    func seek(bySeconds seconds: Int) -> Bool {
+        hub.seek(bySeconds: seconds)
+    }
+
+    var seeksBySeconds: Bool { true }
 
     func icon(forApp app: String) -> [UInt8]? {
         MediaIcon.png(forApp: app)

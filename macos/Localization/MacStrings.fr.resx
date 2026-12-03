@@ -338,7 +338,7 @@
     <value>Impossible d’oublier les appairages Wi-Fi</value>
   </data>
   <data name="Alert_PairingsFailedBody" xml:space="preserve">
-    <value>Son fichier n’a pas pu être supprimé ou vidé. Les téléphones appairés ne peuvent pas se reconnecter en Wi-Fi tant qu’Edgepad reste ouvert, mais le pourront à son prochain démarrage. Choisissez de nouveau « Oublier tous les téléphones approuvés » ou supprimez paired-links.txt vous-même depuis :
+    <value>Son fichier n’a pas pu être supprimé ou vidé. Les téléphones appairés ne peuvent pas se reconnecter en Wi-Fi tant qu’Edgepad reste ouvert, mais le pourront à son prochain démarrage. Choisissez de nouveau « Oublier tous les téléphones approuvés » ou supprimez paired-links.txt et pairings.txt vous-même depuis :
 
 {0}</value>
   </data>
@@ -763,5 +763,20 @@
   </data>
   <data name="Xfer_Stop" xml:space="preserve">
     <value>Arrêter</value>
+  </data>
+  <data name="Power_RestartTitle" xml:space="preserve">
+    <value>Ce Mac va redémarrer dans {0} s.</value>
+  </data>
+  <data name="Power_RestartBody" xml:space="preserve">
+    <value>Vous avez demandé à votre téléphone de redémarrer ce Mac. Appuyez sur Annuler pour l’arrêter.</value>
+  </data>
+  <data name="Power_ShutDownTitle" xml:space="preserve">
+    <value>Ce Mac va s’éteindre dans {0} s.</value>
+  </data>
+  <data name="Power_ShutDownBody" xml:space="preserve">
+    <value>Vous avez demandé à votre téléphone d’éteindre ce Mac. Appuyez sur Annuler pour l’arrêter.</value>
+  </data>
+  <data name="Note_PairAgain" xml:space="preserve">
+    <value>{0} doit être associé à nouveau. Associez-le depuis le téléphone.</value>
   </data>
 </root>

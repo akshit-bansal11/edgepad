@@ -8,8 +8,8 @@
   <string name="widgets_layout_title">Widgetindeling</string>
   <string name="widgets_layout_hint">Sleep een widget om hem te verplaatsen. Houd hem vast om de grootte te wijzigen.</string>
   <string name="widget_clock">Klok</string>
-  <string name="widget_system">Systeem</string>
-  <string name="widget_network">Netwerk</string>
+  <string name="widget_system">CPU, GPU, RAM</string>
+  <string name="widget_network">Netwerksnelheid</string>
   <string name="widget_ai">AI-gebruik</string>
   <string name="sys_title">Statistieken</string>
   <string name="sys_cpu">CPU</string>
@@ -51,7 +51,6 @@
   <string name="perm_channel">Goedkeuringen</string>
   <string name="perm_notif">Een AI-agent heeft goedkeuring nodig.</string>
   <!-- System and Developer hubs: the Phone and Network pages. No plurals: nothing here is a count. -->
-  <string name="dev_title">Ontwikkelaar</string>
   <string name="dev_ai">AI</string>
   <string name="hub_switch_laptop">%1$s, wissel van apparaat</string>
   <string name="phone_battery">Accu</string>

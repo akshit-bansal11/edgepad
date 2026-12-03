@@ -45,6 +45,7 @@
     <item>Welke pagina’s openstaan</item>
     <item>Jouw antwoorden</item>
     <item>Jouw schakelaars</item>
+    <item>Apparaat-ID</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>Aanrakingen, toetsen, getypte tekst, gamepad- en penstreken, en knoppen zoals volume en helderheid. Alleen als er een laptop is verbonden.</item>
@@ -53,6 +54,7 @@
     <item>Welke dashboardpagina’s de telefoon toont, zodat de laptop cpu- of AI-gegevens alleen leest zolang een daarvan in beeld is.</item>
     <item>De pincode die je typt, en Goedkeuren of Weigeren voor het verzoek om rechten van een AI-tool.</item>
     <item>Meldingen, Ontwikkelaarsmodus, waar opnames worden opgeslagen, penformaat en -kleur, en of de app op de voorgrond wordt gemeld.</item>
+    <item>Een ander ID voor elke laptop, zodat opnieuw koppelen de oude koppeling vervangt.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Wat de laptop doet</item>

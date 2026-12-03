@@ -161,11 +161,13 @@ class TetherProbeTest {
     }
 
     @Test
-    fun wifiIsSweptOnlyWhileMdnsFoundNothingAndUsbAlways() {
+    fun wifiIsSweptOnlyWhileMdnsFoundNothingAndUsbOnlyWhenDue() {
         assertTrue(shouldSweep(Transport.WIFI, mdnsFound = false))
         assertFalse(shouldSweep(Transport.WIFI, mdnsFound = true))
         assertTrue(shouldSweep(Transport.USB, mdnsFound = false))
         assertTrue(shouldSweep(Transport.USB, mdnsFound = true))
+        assertFalse(shouldSweep(Transport.USB, mdnsFound = false, usbDue = false))
+        assertTrue(shouldSweep(Transport.WIFI, mdnsFound = false, usbDue = false))
     }
 
     private companion object {

@@ -2,6 +2,9 @@ package me.akshitbansal.edgepad.screens
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Paint
+import android.text.format.DateFormat
+import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -14,6 +17,7 @@ import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.surface.Backdrop
+import java.util.Date
 import kotlin.math.roundToInt
 
 /**
@@ -65,8 +69,7 @@ object AppearanceScreen {
         onBack: () -> Unit,
     ): View {
         val preview = Preview(ui.context, settings)
-        val bar =
-            ui.bar(ui.string(R.string.appearance_title), onBack, backLabel = ui.string(R.string.settings_surface_title))
+        val bar = ui.bar("", onBack, backLabel = ui.string(R.string.settings_display))
         val sections: Column.() -> Unit = {
             add(panel(ui, ui.string(R.string.settings_controls), controlColor(ui, settings)), Space.M)
             add(panel(ui, ui.string(R.string.background), background(ui, settings, preview, onPickImage)), Space.L)
@@ -75,6 +78,7 @@ object AppearanceScreen {
         if (!ui.landscape) {
             // Upright: the preview first, so every change below it can be seen without scrolling back up.
             return ui.page(bar) {
+                largeTitle(ui.string(R.string.appearance_title))
                 add(previewPanel(ui, preview, false), Space.M)
                 sections()
             }
@@ -94,7 +98,11 @@ object AppearanceScreen {
             }
         return LinearLayout(ui.context).apply {
             setBackgroundColor(ui.palette.background)
-            addView(ui.page(bar, fill = sections), LinearLayout.LayoutParams(0, MATCH, 1f))
+            val left: Column.() -> Unit = {
+                largeTitle(ui.string(R.string.appearance_title))
+                sections()
+            }
+            addView(ui.page(bar, fill = left), LinearLayout.LayoutParams(0, MATCH, 1f))
             addView(right, LinearLayout.LayoutParams(0, MATCH, 1f))
         }
     }
@@ -381,13 +389,29 @@ object AppearanceScreen {
         private val density = resources.displayMetrics.density
         private val palette = Palette.of(context)
         private var backdrop = Backdrop(settings, density, palette.background).also { it.load(this) }
+        private val clock = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+        private val caption = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+        private val corner = context.getString(R.string.dial_volume_short)
+        private val time = DateFormat.getTimeFormat(context).format(Date())
 
         init {
             contentDescription = context.getString(R.string.background_preview_description)
+            dress()
+        }
+
+        /** The hub's own colours over the background: the control colour when one is chosen, else the theme's ink. */
+        private fun dress() {
+            clock.color = settings.controlColor ?: palette.ink
+            clock.typeface = Type.black
+            clock.textSize = sp(CLOCK_SP)
+            caption.color = settings.controlColor ?: palette.dim
+            caption.typeface = Type.bold
+            caption.textSize = sp(CAPTION_SP)
         }
 
         /** Re-reads the settings; the backdrop reads them once, when it is made. */
         fun update() {
+            dress()
             backdrop = Backdrop(settings, density, palette.background).also { it.load(this) }
             // Before the first layout there is no size, and an image cannot be cropped to nothing.
             if (width > 0 && height > 0) backdrop.resize(width, height)
@@ -407,6 +431,17 @@ object AppearanceScreen {
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
             backdrop.draw(canvas)
+            // The hub over it, so the contrast of what is drawn there can be judged against the chosen background.
+            canvas.drawText(time, width / 2f, height / 2f, clock)
+            canvas.drawText(corner, width / 2f, height / 2f + CAPTION_SP * density * 2f, caption)
+        }
+
+        private fun sp(value: Float) =
+            TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, resources.displayMetrics)
+
+        private companion object {
+            const val CLOCK_SP = 34f
+            const val CAPTION_SP = 12f
         }
     }
 }

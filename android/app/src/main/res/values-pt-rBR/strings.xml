@@ -34,15 +34,14 @@
   <string name="open_bluetooth_settings">Configurações de Bluetooth</string>
   <string name="bluetooth_tap_off">O Bluetooth está desativado. Ative-o para se conectar a este notebook.</string>
   <string name="refresh">Atualizar a lista</string>
-  <string name="bluetooth_off">Nenhum notebook encontrado. Ative o Bluetooth e pareie seu notebook. Para Wi-Fi ou USB, abra o Edgepad no notebook e ative “Conexões Wi-Fi e USB” no menu dele; para USB, ative também “Tethering USB” aqui.</string>
-  <string name="usb_cable_tether_off">Cabo conectado. Ative “Tethering USB” aqui e “Conexões Wi-Fi e USB” no menu do Edgepad no notebook.</string>
+  <string name="bluetooth_off">O Bluetooth está desativado. Ative-o e pareie o notebook.</string>
+  <string name="usb_cable_tether_off">Cabo conectado. Ative o tethering USB.</string>
   <string name="status_no_wifi">Sem conexão com o Wi-Fi.</string>
   <string name="status_searched_wifi">Busca feita na sua rede Wi-Fi; nenhum notebook respondeu.</string>
   <string name="status_searched_usb">Busca feita via “Tethering USB”; nenhum notebook respondeu.</string>
   <string name="permission_needed">O Edgepad precisa da permissão Dispositivos por perto para alcançar seu notebook.</string>
-  <string name="permission_reason">Para encontrar seu notebook, o Edgepad pede a permissão Dispositivos por perto.</string>
   <string name="local_network_reason">Para encontrar notebooks no seu Wi-Fi e por USB, o Edgepad pede Dispositivos por perto e verifica os endereços da sua rede. Adicionar por endereço evita essa busca.</string>
-  <string name="no_paired">Nenhum notebook encontrado. Abra o Edgepad no notebook e pareie-o nas configurações de Bluetooth. Para Wi-Fi ou USB, ative “Conexões Wi-Fi e USB” no menu do Edgepad no notebook; para USB, ative também “Tethering USB” aqui.</string>
+  <string name="no_paired">Nenhum notebook ainda. Abra primeiro o Edgepad no notebook.</string>
   <string name="no_laptop_paired">Nenhum dos dispositivos pareados com este celular se identifica como computador. Se o seu notebook está pareado, mostre todos.</string>
   <string name="show_all_paired">Mostrar tudo</string>
   <string name="show_laptops_only">Mostrar só computadores</string>
@@ -112,9 +111,9 @@
   <string name="lost_body">%1$s parou de responder. Todos os controles estão em pausa e nada do que você tocar fica na fila.</string>
   <string name="lost_attempt">Reconectando · tentativa %1$d de %2$d</string>
   <string name="lost_stopped">Tentativas interrompidas. O notebook está ligado, com o Edgepad em execução?</string>
-  <string name="lost_off">A reconexão automática está desativada</string>
+  <string name="lost_off">Reconectar automaticamente está desativado</string>
   <string name="lost_last_seen">Visto por último %1$s · %2$s</string>
-  <string name="retry_now">Tentar agora</string>
+  <string name="retry_now">Tentar de novo</string>
   <string name="lost_stop">Parar de tentar</string>
   <string name="lost_devices">Ir para Dispositivos</string>
 
@@ -229,7 +228,7 @@
   <string name="control_color_auto">Automática</string>
   <string name="control_color_custom">Personalizada</string>
   <string name="background">Plano de fundo</string>
-  <string name="background_theme">Tema</string>
+  <string name="background_theme">Padrão</string>
   <string name="background_color">Cor</string>
   <string name="background_gradient">Gradiente</string>
   <string name="background_image">Imagem</string>
@@ -267,7 +266,6 @@
   <string name="color_pink">Rosa</string>
   <!-- Shapes drawn on the trackpad -->
   <string name="shapes_title">Formas</string>
-  <string name="shapes_hold">Desenhar uma forma segurando um dedo</string>
   <plurals name="shapes_summary">
     <item quantity="one">%1$d forma</item>
     <item quantity="many">%1$d de formas</item>
@@ -296,8 +294,7 @@
   <string name="settings_surface">Superfície</string>
   <string name="settings_display">Exibição</string>
   <string name="settings_controls">Cor dos controles</string>
-  <string name="settings_surface_title">Configurações da superfície</string>
-  <string name="settings_system">Configurações do sistema</string>
+  <string name="settings_system">Configurações</string>
   <string name="keyboard_settings_title">Configurações do teclado</string>
   <string name="gamepad_settings_title">Configurações do gamepad</string>
   <string name="updates_title">Atualizações</string>
@@ -334,10 +331,9 @@
   <string name="chosen">Escolhido</string>
   <string name="color_hex">Cor hexadecimal</string>
   <string name="dial_feel_title">Ajuste das réguas</string>
-  <string name="feel_summary">×%1$.1f · %2$d dp</string>
   <string name="dial_feel_each">Cada régua</string>
   <string name="dial_feel_shared">Compartilhada</string>
-  <string name="appearance_title">Visual</string>
+  <string name="appearance_title">Fundo e cores</string>
   <string name="appearance_preview">Prévia</string>
   <string name="background_preview_description">Prévia do plano de fundo da superfície de controle</string>
   <string name="guide_title">Guia</string>
@@ -411,7 +407,7 @@
   <string name="controls_toggle_tile">Ocultar ou mostrar %1$s</string>
   <string name="controls_hide_dials">Ocultar réguas</string>
   <string name="controls_hide_media">Ocultar mídia</string>
-  <string name="controls_blackout">Apagar a tela quando ociosa</string>
+  <string name="controls_blackout">Escurecer após 10 s de inatividade</string>
   <string name="controls_open">Abrir %1$s</string>
   <string name="controls_needs_newer">Este notebook não oferece isso. Se ele tiver um Edgepad mais antigo, atualize-o e reconecte.</string>
   <string name="node_move_left">Mover para a esquerda</string>
@@ -440,7 +436,6 @@
   <string name="capture_send_failed">O notebook não conseguiu enviar a captura. Ela continua no notebook.</string>
   <string name="controls_annotate">Anotar</string>
   <string name="controls_power">Energia</string>
-  <string name="controls_settings_title">Configurações dos controles</string>
   <string name="controls_icon_size">Tamanho dos ícones</string>
   <string name="controls_icon_size_value">%1$d%%</string>
   <string name="controls_show_labels">Mostrar rótulos</string>
@@ -506,7 +501,6 @@
   <string name="macros_move_earlier">Mover para antes</string>
   <string name="macros_move_later">Mover para depois</string>
   <string name="macros_moved">Movida para a posição %1$d de %2$d</string>
-  <string name="macros_pages_title">Páginas</string>
   <string name="macros_layout">Layout</string>
   <string name="macros_layout_auto">Automático</string>
   <string name="macros_layout_grid">%1$d × %2$d</string>
@@ -613,4 +607,8 @@
   <string name="notify_setting_hint">As notificações do notebook exigem a mesma chave ativada no menu do Edgepad no notebook.</string>
   <string name="whats_new_title">Novidades</string>
   <string name="whats_new_done">Entendi</string>
+  <string name="whats_new_530_seek">Voltar e avançar podem pular por segundos. Ative no layout de mídia.</string>
+  <string name="whats_new_530_nav">Os gestos podem executar Voltar e Avançar no notebook.</string>
+  <string name="whats_new_530_screens">Os ajustes têm uma página Telas e uma chave para reduzir o movimento.</string>
+  <string name="whats_new_530_hold">Segurar com um dedo continua arrastando. Você pode mudar para desenhar uma forma nos ajustes do trackpad.</string>
 </resources>

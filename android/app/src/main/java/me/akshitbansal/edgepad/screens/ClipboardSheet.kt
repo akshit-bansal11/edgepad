@@ -57,24 +57,29 @@ class ClipboardSheet(
             if (items.isEmpty()) {
                 null
             } else {
-                ui.button(ui.string(R.string.annotate_clear), Ui.Style.QUIET) {
-                    // Every copy at once, and not to be had back: one tap is not enough.
-                    ui.confirm(
-                        list,
-                        ui.string(R.string.clip_clear_title),
-                        ui.string(R.string.clip_clear_body),
-                        ui.string(R.string.annotate_clear),
-                    ) {
-                        history.clear()
-                        fill()
+                val button =
+                    ui.button(ui.string(R.string.annotate_clear), Ui.Style.QUIET) {
+                        // Every copy at once, and not to be had back: one tap is not enough.
+                        ui.confirm(
+                            list,
+                            ui.string(R.string.clip_clear_title),
+                            ui.string(R.string.clip_clear_body),
+                            ui.string(R.string.annotate_clear),
+                        ) {
+                            history.clear()
+                            fill()
+                        }
                     }
-                }
+                button.setTextColor(ui.palette.danger)
+                button
             }
         list.addView(ui.row(title, clear))
         if (items.isEmpty()) {
             list.addView(empty())
             return
         }
+        // What a tap does, said once above the cards instead of left to be guessed.
+        list.addView(ui.secondary(ui.string(R.string.clip_tap_hint)).apply { setPadding(0, 0, 0, ui.dp(Space.S)) })
         val now = System.currentTimeMillis()
         items.forEach { item ->
             val params =

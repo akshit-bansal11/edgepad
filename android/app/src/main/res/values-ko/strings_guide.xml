@@ -9,7 +9,7 @@
   <string name="guide_find_laptop">내 노트북 찾기</string>
   <string name="guide_step_description">%2$d페이지 중 %1$d페이지</string>
 
-  <string name="guide_features_kicker">1 · Edgepad란</string>
+  <string name="guide_features_kicker">2 · Edgepad란</string>
   <string name="guide_features_title">멀리서도 내 노트북을 손끝으로.</string>
   <string-array name="guide_features_keys">
     <item>실시간</item>
@@ -26,7 +26,7 @@
     <item>햅틱 눈금, 라이트와 다크, 세로와 가로 화면(키보드와 게임패드는 가로 고정), 나만의 미디어와 게임패드 레이아웃.</item>
   </string-array>
 
-  <string name="guide_anatomy_kicker">2 · 구성</string>
+  <string name="guide_anatomy_kicker">3 · 구성</string>
   <string name="guide_anatomy_title">한 화면에 여덟 가지.</string>
   <string-array name="guide_anatomy_keys">
     <item>트랙패드</item>
@@ -49,7 +49,7 @@
     <item>컨트롤 안에 있는, 노트북에서 프로그램, 파일, 웹 주소를 여는 버튼 모음이에요. 버튼을 길게 눌러 드래그하면 순서를 바꿀 수 있고, 열려 있는 버튼은 닫을 수도 있어요. 열 개가 넘으면 옆으로 밀어 넘기는 페이지로 이어져요.</item>
   </string-array>
 
-  <string name="guide_surface_kicker">3 · 조작 화면</string>
+  <string name="guide_surface_kicker">4 · 조작 화면</string>
   <string name="guide_surface_title">손가락이 말을 대신해요.</string>
   <string-array name="guide_surface_keys">
     <item>손가락 한 개</item>
@@ -66,7 +66,7 @@
     <item>조작 화면 설정 › 모서리에서 다이얼을 고르고, 모서리마다 가장자리별로 두 개씩 나눌 수 있어요. 다이얼 조작감에서는 감도, 크기, 햅틱을 설정해요. 나머지 동작은 트랙패드에서 바꿔요.</item>
   </string-array>
 
-  <string name="guide_keyboard_kicker">4 · 키보드</string>
+  <string name="guide_keyboard_kicker">5 · 키보드</string>
   <string name="guide_keyboard_title">소파에서 편하게 입력하세요.</string>
   <string-array name="guide_keyboard_keys">
     <item>열기</item>
@@ -81,7 +81,7 @@
     <item>위쪽의 뒤로 화살표나 시스템 뒤로 가기 제스처를 쓰세요.</item>
   </string-array>
 
-  <string name="guide_gamepad_kicker">5 · 게임패드</string>
+  <string name="guide_gamepad_kicker">6 · 게임패드</string>
   <string name="guide_gamepad_title">주머니 속 컨트롤러.</string>
   <string-array name="guide_gamepad_keys">
     <item>열기</item>
@@ -96,7 +96,7 @@
     <item>게임패드 설정 › 레이아웃 편집에서 엄지가 닿는 곳으로 컨트롤을 드래그하세요. 길게 누르면 크기를 조절할 수 있어요.</item>
   </string-array>
 
-  <string name="guide_connect_kicker">6 · 연결</string>
+  <string name="guide_connect_kicker">1 · 연결</string>
   <string name="guide_connect_title">노트북을 연결하세요.</string>
   <string-array name="guide_connect_keys">
     <item>노트북에서</item>

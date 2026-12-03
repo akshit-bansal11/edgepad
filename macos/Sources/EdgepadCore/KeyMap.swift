@@ -22,6 +22,8 @@ extension MacKey {
     public static let five = MacKey(0x17)
     public static let equal = MacKey(0x18)
     public static let minus = MacKey(0x1B)
+    public static let leftBracket = MacKey(0x21)
+    public static let rightBracket = MacKey(0x1E)
     public static let upArrow = MacKey(0x7E)
     public static let leftArrow = MacKey(0x7B)
     public static let rightArrow = MacKey(0x7C)
@@ -39,14 +41,17 @@ extension MacKey {
     public static let pageDown = MacKey(0x79)
     public static let forwardDelete = MacKey(0x75)
     public static let help = MacKey(0x72)
+    public static let fn = MacKey(0x3F)
+    public static let n = MacKey(0x2D)
 }
 
-/// The four modifier families; the left and right keys of each count the same.
+/// The modifier families; the left and right keys of each count the same.
 public enum Modifier {
     case command
     case shift
     case control
     case option
+    case fn
 }
 
 extension MacKey {
@@ -57,6 +62,7 @@ extension MacKey {
         case .shift, .rightShift: return .shift
         case .control, .rightControl: return .control
         case .option, .rightOption: return .option
+        case .fn: return .fn
         default: return nil
         }
     }

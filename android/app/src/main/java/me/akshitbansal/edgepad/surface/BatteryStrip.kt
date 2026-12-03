@@ -7,6 +7,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.text.TextPaint
+import android.util.Log
 import android.util.TypedValue
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
@@ -179,7 +180,8 @@ class BatteryStrip(
                     chip.icon == null -> dim
                     else -> ink
                 }
-            text.drawFitted(canvas, chip.label, chip.textX, baseline, chip.textWidth + HAIR_PX, 1f)
+            // The default floor shrinks the label a little in its room rather than cutting "100%" down to "10…".
+            text.drawFitted(canvas, chip.label, chip.textX, baseline, chip.textWidth + HAIR_PX)
         }
     }
 
@@ -226,7 +228,7 @@ class BatteryStrip(
             fixed += fixedOf(chips[i])
             labels += text.measureText(chips[i].label) / density
         }
-        return BatteryShape.neededScale(fixed, labels, roomPx / density)
+        return BatteryShape.neededScale(fixed, labels, roomPx / density - SLACK_DP)
     }
 
     private fun place() {
@@ -243,6 +245,10 @@ class BatteryStrip(
             labels += chips[i].textWidth
         }
         val squeeze = if (labels > 0f) ((roomPx - fixed) / labels).coerceIn(0f, 1f) else 1f
+        // The only way a label is cut: even at the floor size the strip has less room than its text needs.
+        if (squeeze < 1f) {
+            Log.w("BatteryStrip", "labels cut: room=$roomPx fixed=$fixed labels=$labels size=${text.textSize}")
+        }
         for (i in 0 until count) {
             val chip = chips[i]
             chip.textWidth *= squeeze
@@ -328,6 +334,9 @@ class BatteryStrip(
         const val HIT_TOP_DP = 0f
         const val HIT_BOTTOM_DP = 48f
         private const val HAIR_PX = 0.5f
+
+        /** Left over when the text is sized to the room, so a rounding step never costs a character. */
+        private const val SLACK_DP = 2f
         private const val TEXT_SP = 13f
 
         /** The smallest the text is drawn at, however large the system font. */

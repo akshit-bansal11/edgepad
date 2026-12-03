@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="settings_screens">Schermen</string>
+  <string name="settings_screens_offline">Grijze pagina’s openen zodra er een laptop verbonden is.</string>
+  <string name="reduce_motion">Minder beweging</string>
+  <string name="controls_section_icons">Pictogrammen</string>
+  <string name="controls_section_pages">Pagina’s</string>
+  <string name="device_failed_unreachable">Niet bereikbaar: laptop slaapt, zit niet op dit netwerk of Edgepad draait niet</string>
+  <string name="how_to_connect">Zo verbind je</string>
+  <string name="more_ways_address_hint">Typ het adres van de laptop</string>
+  <string name="more_ways_usb_hint">Opent de Android-instellingen</string>
+  <string name="more_ways_bluetooth_hint">Koppel een laptop in de Android-instellingen</string>
+  <string name="profile_no_changes">Geen wijzigingen</string>
+  <string name="profiles_empty_title">Nog geen profielen</string>
+  <string name="profiles_needs_master">Heeft de schakelaar hierboven nodig</string>
+  <string name="pointer_speed_row">Aanwijzersnelheid</string>
+</resources>

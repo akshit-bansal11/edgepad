@@ -39,6 +39,10 @@ internal sealed class WindowsPlatform(
 
     public void Key(ushort code, bool down) => input.Key(code, down);
 
+    // False for VLC (it has no timeline) or no player shown. The phone sends a seek only while the card shows a length,
+    // which VLC never does, so its skip buttons skip tracks instead.
+    public bool Seek(int seconds) => media.SeekBy(seconds);
+
     public bool Pad(PadState state) => pad.Update(state);
 
     public bool Pen(Pen pen) => annotator.Handle(pen);
@@ -58,13 +62,14 @@ internal sealed class WindowsPlatform(
                 input.Chord(Keys.VolumeMute);
                 return true;
             case ActionId.PlayPause:
-                input.Chord(Keys.MediaPlayPause);
-                return true;
+                return Media(MediaCommand.PlayPause, Keys.MediaPlayPause);
             case ActionId.NextTrack:
-                input.Chord(Keys.MediaNextTrack);
-                return true;
+                return Media(MediaCommand.Next, Keys.MediaNextTrack);
             case ActionId.PreviousTrack:
-                input.Chord(Keys.MediaPreviousTrack);
+                return Media(MediaCommand.Previous, Keys.MediaPreviousTrack);
+            case ActionId.NavBack:
+            case ActionId.NavForward:
+                input.SideClick(id == ActionId.NavBack);
                 return true;
             case ActionId.MicMuteToggle:
                 return microphone.ToggleMute();
@@ -229,6 +234,23 @@ internal sealed class WindowsPlatform(
 
         return changed;
     }
+
+    /// <summary>
+    /// To the player the phone's card shows, so a second player that Windows happens to call current is left alone; the
+    /// media key only when the card shows none, for Windows to pick. A failed send to a shown player does nothing.
+    /// </summary>
+    private bool Media(MediaCommand command, Keys key)
+    {
+        if (PressesMediaKey(media.Send(command), media.HasPlayer))
+        {
+            input.Chord(key);
+        }
+
+        return true;
+    }
+
+    /// <summary>The media key stands in only when nothing was sent and the card shows no player.</summary>
+    internal static bool PressesMediaKey(bool sent, bool hasPlayer) => !sent && !hasPlayer;
 
     private static bool Do(Action action)
     {

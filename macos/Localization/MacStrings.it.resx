@@ -338,7 +338,7 @@
     <value>Impossibile dimenticare gli abbinamenti Wi-Fi</value>
   </data>
   <data name="Alert_PairingsFailedBody" xml:space="preserve">
-    <value>Non è stato possibile rimuovere o svuotare il loro file. I telefoni abbinati non possono riconnettersi via Wi-Fi finché Edgepad resta in esecuzione, ma potranno farlo al prossimo avvio. Scegli di nuovo «Dimentica tutti i telefoni autorizzati» o elimina paired-links.txt da solo da:
+    <value>Non è stato possibile rimuovere o svuotare il loro file. I telefoni abbinati non possono riconnettersi via Wi-Fi finché Edgepad resta in esecuzione, ma potranno farlo al prossimo avvio. Scegli di nuovo «Dimentica tutti i telefoni autorizzati» o elimina paired-links.txt e pairings.txt da solo da:
 
 {0}</value>
   </data>
@@ -763,5 +763,20 @@
   </data>
   <data name="Xfer_Stop" xml:space="preserve">
     <value>Interrompi</value>
+  </data>
+  <data name="Power_RestartTitle" xml:space="preserve">
+    <value>Questo Mac si riavvierà tra {0} s.</value>
+  </data>
+  <data name="Power_RestartBody" xml:space="preserve">
+    <value>Hai chiesto al telefono di riavviare questo Mac. Premi Annulla per fermarlo.</value>
+  </data>
+  <data name="Power_ShutDownTitle" xml:space="preserve">
+    <value>Questo Mac si spegnerà tra {0} s.</value>
+  </data>
+  <data name="Power_ShutDownBody" xml:space="preserve">
+    <value>Hai chiesto al telefono di spegnere questo Mac. Premi Annulla per fermarlo.</value>
+  </data>
+  <data name="Note_PairAgain" xml:space="preserve">
+    <value>{0} deve essere associato di nuovo. Associalo dal telefono.</value>
   </data>
 </root>

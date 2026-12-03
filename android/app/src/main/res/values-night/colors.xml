@@ -22,4 +22,12 @@
   <color name="level_yellow">#FFD60A</color>
   <color name="level_orange">#FF9F0A</color>
   <color name="level_red">#FF6961</color>
+  <!-- Settings icon tiles: each carries a white glyph, which needs 3:1 on it (PaletteContrastTest) -->
+  <color name="tile_blue">#2F7FE0</color>
+  <color name="tile_green">#2E9E4F</color>
+  <color name="tile_purple">#8E5BD9</color>
+  <color name="tile_orange">#D9690F</color>
+  <color name="tile_teal">#109488</color>
+  <color name="tile_amber">#B87400</color>
+  <color name="tile_grey">#7C8594</color>
 </resources>

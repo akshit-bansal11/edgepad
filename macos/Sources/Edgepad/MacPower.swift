@@ -19,18 +19,36 @@ final class MacPower: PowerPlatform {
     /// alert is still under a trust prompt and cannot close yet; the phone is told "cancelled" at once.
     private var cancelled = false
 
-    /// Restart and shut down are offered only when System Events would take our Apple Events without asking, so a
-    /// countdown that ends in nothing is never offered. HW: verify on device.
-    let caps: PowerCaps = {
-        var caps: PowerCaps = [.sleep]
+    /// Under `gate`: the denial was already written to the log.
+    private var loggedDenied = false
+    /// Called on the main queue when the owner refuses the Automation prompt, so the phone can be told.
+    var onDenied: (() -> Void)?
+
+    /// Read afresh each time, never cached. Restart and shut down are offered unless the owner has refused the
+    /// Automation permission: before the first ask the status is "would require consent", and the prompt can only
+    /// appear once the phone asks. HW: verify on device.
+    var caps: PowerCaps {
+        Self.automationDenied() ? [.sleep] : [.sleep, .restart, .shutDown]
+    }
+
+    /// TEXT 24 entries for the power features the owner refused, so the phone says why instead of nothing.
+    var unavailable: [String] {
+        guard Self.automationDenied() else { return [] }
+        return [Feature.restart, Feature.shutDown].map { $0.rawValue + ":" + UnavailableReason.noPermission.rawValue }
+    }
+
+    /// The Automation status of System Events. `ask` lets macOS show its prompt, which blocks until it is answered, so
+    /// only a background queue may ask.
+    private static func automationStatus(ask: Bool) -> OSStatus {
         let target = NSAppleEventDescriptor(bundleIdentifier: "com.apple.systemevents")
-        if let desc = target.aeDesc,
-            AEDeterminePermissionToAutomateTarget(desc, typeWildCard, typeWildCard, false) == noErr
-        {
-            caps.formUnion([.restart, .shutDown])
-        }
-        return caps
-    }()
+        guard let desc = target.aeDesc else { return OSStatus(procNotFound) }
+        return AEDeterminePermissionToAutomateTarget(desc, typeWildCard, typeWildCard, ask)
+    }
+
+    /// Only an explicit refusal counts: System Events not running (procNotFound) is started by the script itself.
+    private static func automationDenied() -> Bool {
+        automationStatus(ask: false) == OSStatus(errAEEventNotPermitted)
+    }
 
     var pending: (kind: PowerKind, secondsLeft: Int)? {
         gate.withLock {
@@ -44,11 +62,14 @@ final class MacPower: PowerPlatform {
     }
 
     func sleep() -> Bool {
-        DispatchQueue.global(qos: .utility).async {
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: "/usr/bin/pmset")
-            process.arguments = ["sleepnow"]
-            try? process.run()
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/pmset")
+        process.arguments = ["sleepnow"]
+        do {
+            try process.run()
+        } catch {
+            Log.write("pmset sleepnow did not start: \(error)")
+            return false
         }
         return true
     }
@@ -65,10 +86,34 @@ final class MacPower: PowerPlatform {
             return true
         }
         guard started else { return false }
-        DispatchQueue.main.async { [self] in
-            show(kind, seconds: seconds, ended: ended)
+        // The first ask shows macOS's Automation prompt and waits for the answer, so it is not made on the caller's
+        // thread. Any answer but a refusal goes on to the countdown.
+        DispatchQueue.global(qos: .userInitiated).async { [self] in
+            let status = Self.automationStatus(ask: true)
+            DispatchQueue.main.async { [self] in
+                if status == OSStatus(errAEEventNotPermitted) {
+                    refused(status, ended: ended)
+                } else {
+                    show(kind, seconds: seconds, ended: ended)
+                }
+            }
         }
         return true
+    }
+
+    /// The owner refused the Automation prompt: no countdown, one log line, and the phone is told why.
+    private func refused(_ status: OSStatus, ended: (Bool) -> Void) {
+        let first = gate.withLock {
+            counting = nil
+            let first = !loggedDenied
+            loggedDenied = true
+            return first
+        }
+        if first {
+            Log.write("Automation for System Events was refused (\(status)): restart and shut down are off")
+        }
+        ended(false)
+        onDenied?()
     }
 
     func cancelCountdown() {
@@ -105,12 +150,25 @@ final class MacPower: PowerPlatform {
     /// (Cancel, a cancel from the phone, the window closed) is a cancel. The deadline is the one in `counting`, which a
     /// sleep moves back to the full time, because the wall clock kept counting while the Mac slept.
     private func show(_ kind: PowerKind, seconds: Int, ended: (Bool) -> Void) {
+        // Cancelled from the phone while the Automation prompt was up: the phone already knows, so nothing is shown.
+        let alreadyCancelled = gate.withLock {
+            if cancelled { counting = nil }
+            return cancelled
+        }
+        if alreadyCancelled {
+            ended(false)
+            return
+        }
+        // The Automation prompt may have waited for the owner: the full time starts now, not when it was asked for.
+        gate.withLock { counting?.deadline = Date().addingTimeInterval(TimeInterval(seconds)) }
+        PowerControl.countdownRestarted()
         let alert = NSAlert()
-        let what = kind == .restart ? "restart" : "shut down"
-        // plain English until localisation
-        alert.messageText = Self.message(what, seconds)
-        alert.informativeText = "You asked your phone to \(what) this Mac. Press Cancel to stop it."
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = Self.message(kind, seconds)
+        alert.informativeText =
+            kind == .restart
+            ? tr("Power_RestartBody", "You asked your phone to restart this Mac. Press Cancel to stop it.")
+            : tr("Power_ShutDownBody", "You asked your phone to shut down this Mac. Press Cancel to stop it.")
+        alert.addButton(withTitle: tr("Common_Cancel", "Cancel"))
         alertWindow = alert.window
         lastWall = Date()
         lastUptime = ProcessInfo.processInfo.systemUptime
@@ -126,7 +184,7 @@ final class MacPower: PowerPlatform {
             lastWall = wall
             lastUptime = uptime
             let left = pending?.secondsLeft ?? 0
-            alert.messageText = Self.message(what, left)
+            alert.messageText = Self.message(kind, left)
             if gate.withLock({ cancelled }) {
                 endIfOnTop(NSApp.abortModal)
             } else if left == 0 {
@@ -147,7 +205,9 @@ final class MacPower: PowerPlatform {
         ended(fired)
     }
 
-    private static func message(_ what: String, _ seconds: Int) -> String {
-        "This Mac will \(what) in \(seconds) second\(seconds == 1 ? "" : "s")."
+    private static func message(_ kind: PowerKind, _ seconds: Int) -> String {
+        kind == .restart
+            ? tr("Power_RestartTitle", "This Mac will restart in %1$@ s.", String(seconds))
+            : tr("Power_ShutDownTitle", "This Mac will shut down in %1$@ s.", String(seconds))
     }
 }

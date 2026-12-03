@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="annotate_pen_settings">Stift-Standards</string>
+  <string name="clip_tap_hint">Auf eine Kopie tippen, um sie erneut zu senden.</string>
+  <string name="controls_edit_hint">Ziehen zum Sortieren. Auf das Auge tippen zum Aus- oder Einblenden.</string>
+  <string name="corner_kind_name">%1$s · %2$s</string>
+  <string name="keyboard_key_unavailable">Diese Taste braucht die Fn-Ebene.</string>
+  <string name="keyboard_layout_choice">%1$d%%</string>
+  <string name="power_confirm">%1$s wird beeinflusst. Fortfahren?</string>
+  <string name="presenter_volume_keys">Lautstärketasten blättern Folien</string>
+  <string name="stats_unavailable">Auf diesem Laptop nicht verfügbar</string>
+  <string name="action_nav_back">Zurück</string>
+  <string name="action_nav_forward">Vorwärts</string>
+  <string name="media_seek_back">Zurückspringen</string>
+  <string name="media_seek_forward">Vorspringen</string>
+  <string name="seconds_value">%1$d s</string>
+  <string name="media_seek_by_seconds">Sprungtasten springen um Sekunden</string>
+  <plurals name="surface_seek_back">
+    <item quantity="one">%1$d Sekunde zurück</item>
+    <item quantity="other">%1$d Sekunden zurück</item>
+  </plurals>
+  <plurals name="surface_seek_forward">
+    <item quantity="one">%1$d Sekunde vor</item>
+    <item quantity="other">%1$d Sekunden vor</item>
+  </plurals>
+  <string name="air_mouse_hint">Telefon neigen, um den Zeiger zu bewegen. Einen Finger auf das Pad legen zum Pausieren.</string>
+  <string name="hold_title">Halten mit einem Finger</string>
+  <string name="hold_drag">Ziehen</string>
+  <string name="hold_shape">Form zeichnen</string>
+</resources>

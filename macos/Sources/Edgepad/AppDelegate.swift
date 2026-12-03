@@ -112,6 +112,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         notifier = Notifier(onClick: { [weak self] id in
             if id == "update" { self?.openRelease() }
         })
+        // A pairing key the Keychain cannot give back: that phone pairs again, and the owner is told once.
+        paired.keyUnreadable = { [weak self] name in
+            DispatchQueue.main.async {
+                self?.notifier?.post(
+                    id: "pair-again", title: "Edgepad",
+                    body: tr(
+                        "Note_PairAgain", "%1$@ has to pair again. Pair it from the phone.",
+                        name.isEmpty ? tr("Net_Phone", "A phone") : name))
+            }
+        }
         let firstRun = !networkSettings.hasChoice && !UserDefaults.standard.bool(forKey: Self.welcomedKey)
         if firstRun {
             welcome()
@@ -179,10 +189,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             hold: { [weak self] in self?.host?.holdOff() }, resume: { [weak self] in self?.host?.resume() })
         watch.start()
         sessionWatch = watch
-        server = RfcommServer(host: host, onStatus: { [weak self] in self?.setStatus($0) })
-        startServer()
-        // After the start, whose failure would otherwise overwrite the hint at once.
-        noteUpdatedVersion()
 
         // Off until the owner says yes (network.txt); only a phone that proves itself is handed to the host.
         network = NetworkServer(
@@ -204,6 +210,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         } else {
             firstRunQuestionDue = true
         }
+        // Bluetooth after Wi-Fi: publishing the RFCOMM record waits on the main thread while macOS asks for the
+        // Bluetooth permission, and a Wi-Fi phone must not wait on that answer too. applyNetwork() sets only the
+        // Wi-Fi hint, so the status line still ends with Bluetooth's own and the update notice.
+        server = RfcommServer(host: host, onStatus: { [weak self] in self?.setStatus($0) })
+        startServer()
+        // After the start, whose failure would otherwise overwrite the hint at once.
+        noteUpdatedVersion()
         watchInputPermission()
 
         // A sleeping Mac may come back without its Bluetooth record or its listener.
@@ -839,7 +852,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 "Alert_PairingsFailedBody",
                 "Their file could not be removed or emptied. Paired phones cannot reconnect over Wi-Fi while "
                     + "Edgepad stays running, but they will be able to again the next time it starts. Choose Forget "
-                    + "all trusted phones again, or delete paired-links.txt yourself from:\n\n%1$@", paired.folder),
+                    + "all trusted phones again, or delete paired-links.txt and pairings.txt yourself "
+                    + "from:\n\n%1$@", paired.folder),
             style: .critical)
     }
 

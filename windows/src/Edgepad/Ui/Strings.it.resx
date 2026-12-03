@@ -52,7 +52,7 @@
     <value>Controlla gli aggiornamenti ogni &amp;giorno</value>
   </data>
   <data name="Menu_CheckUpdatesNow" xml:space="preserve">
-    <value>Controlla aggiornamenti ora</value>
+    <value>&amp;Controlla aggiornamenti ora</value>
   </data>
   <data name="Balloon_UpToDate" xml:space="preserve">
     <value>Edgepad {0} è aggiornato.</value>
@@ -180,7 +180,7 @@ Non è stato possibile dimenticare i telefoni autorizzati: il loro file non ha p
 Non è stato possibile dimenticare i telefoni che hanno inserito il PIN: il loro elenco non ha potuto essere rimosso. Finché Edgepad resta in esecuzione, a tutti i telefoni viene chiesto il PIN a ogni connessione, ma al prossimo avvio di Edgepad quei telefoni lo salteranno di nuovo al livello 2.</value>
   </data>
   <data name="Error_ForgetLinks" xml:space="preserve">
-    <value>Scegli di nuovo Dimentica tutti, oppure elimina tu stesso paired-links.txt da:
+    <value>Scegli di nuovo Dimentica tutti, oppure elimina tu stesso pairings.txt da:
 
 {0}
 
@@ -467,14 +467,8 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
   <data name="Phone_NoneConnected" xml:space="preserve">
     <value>Nessun telefono connesso</value>
   </data>
-  <data name="Badge_Connected" xml:space="preserve">
-    <value>Connesso</value>
-  </data>
   <data name="Badge_Problem" xml:space="preserve">
     <value>Problema</value>
-  </data>
-  <data name="Badge_Waiting" xml:space="preserve">
-    <value>In attesa</value>
   </data>
   <data name="Level_Microphone" xml:space="preserve">
     <value>Microfono</value>
@@ -495,13 +489,13 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
     <value>Wi-Fi e USB: i telefoni potrebbero non trovare questo portatile.</value>
   </data>
   <data name="Menu_RestartAdmin" xml:space="preserve">
-    <value>Riavvia come amministratore</value>
+    <value>Ria&amp;vvia come amministratore</value>
   </data>
   <data name="Menu_RestartAdminTip" xml:space="preserve">
     <value>Permette a Edgepad di scrivere nelle finestre con privilegi elevati, come Gestione attività. La schermata di blocco e le richieste UAC restano irraggiungibili.</value>
   </data>
   <data name="Menu_UpdateInstall" xml:space="preserve">
-    <value>Installa Edgepad {0}</value>
+    <value>&amp;Installa Edgepad {0}</value>
   </data>
   <data name="Menu_UpdateDownloading" xml:space="preserve">
     <value>Download di {0}… {1}%</value>
@@ -513,13 +507,13 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
     <value>Download di {0}… {1} MB</value>
   </data>
   <data name="Menu_UpdateOpenPage" xml:space="preserve">
-    <value>Apri la pagina della versione</value>
+    <value>&amp;Apri la pagina della versione</value>
   </data>
   <data name="Menu_UpdateLater" xml:space="preserve">
-    <value>Più tardi</value>
+    <value>&amp;Più tardi</value>
   </data>
   <data name="Menu_UpdateSkip" xml:space="preserve">
-    <value>Salta questa versione</value>
+    <value>&amp;Salta questa versione</value>
   </data>
   <data name="Balloon_UpdateReady" xml:space="preserve">
     <value>Edgepad {0} è disponibile. Fai clic per installarlo.</value>
@@ -549,16 +543,10 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
     <value>Annulla</value>
   </data>
   <data name="Menu_SendFile" xml:space="preserve">
-    <value>Invia un file al telefono…</value>
+    <value>&amp;Invia un file al telefono…</value>
   </data>
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} è arrivato dal telefono.</value>
-  </data>
-  <data name="Balloon_FileFailed" xml:space="preserve">
-    <value>Non è stato possibile ricevere {0}.</value>
-  </data>
-  <data name="Menu_Notifications" xml:space="preserve">
-    <value>Mostra le notifiche sul telefono</value>
   </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Installa</value>
@@ -619,9 +607,6 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
   </data>
   <data name="Clip_SendToPhone" xml:space="preserve">
     <value>Invia al telefono</value>
-  </data>
-  <data name="Clip_Remove" xml:space="preserve">
-    <value>Rimuovi</value>
   </data>
   <data name="Clip_Sent" xml:space="preserve">
     <value>Inviato al telefono</value>
@@ -705,7 +690,7 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
     <value>&amp;Statistiche…</value>
   </data>
   <data name="Menu_DeveloperMode" xml:space="preserve">
-    <value>Modalità sviluppatore</value>
+    <value>&amp;Modalità sviluppatore</value>
   </data>
   <data name="Menu_ForDevelopers" xml:space="preserve">
     <value>Per s&amp;viluppatori…</value>
@@ -720,7 +705,7 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
     <value>Integra&amp;zioni</value>
   </data>
   <data name="Integrations_Title" xml:space="preserve">
-    <value>Integrazioni</value>
+    <value>Statistiche</value>
   </data>
   <data name="Integrations_Intro" xml:space="preserve">
     <value>Qui è tutto spento finché non lo accendi.</value>
@@ -848,5 +833,14 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
   </data>
   <data name="Phone_Unnamed" xml:space="preserve">
     <value>Un telefono</value>
+  </data>
+  <data name="App_StartFailed" xml:space="preserve">
+    <value>I dettagli sono in questo file di log:</value>
+  </data>
+  <data name="Dialog_PinIcon" xml:space="preserve">
+    <value>In Windows 11 l’icona di Edgepad può trovarsi dietro la freccia ^ accanto all’orologio. Trascinala sulla barra delle applicazioni per tenerla in vista.</value>
+  </data>
+  <data name="Balloon_PairAgain" xml:space="preserve">
+    <value>{0} deve essere associato di nuovo. Associalo dal telefono.</value>
   </data>
 </root>

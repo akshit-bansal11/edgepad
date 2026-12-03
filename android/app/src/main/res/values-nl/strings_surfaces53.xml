@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="annotate_pen_settings">Penstandaarden</string>
+  <string name="clip_tap_hint">Tik op een kopie om hem opnieuw te sturen.</string>
+  <string name="controls_edit_hint">Sleep om te ordenen. Tik op het oog om te verbergen of te tonen.</string>
+  <string name="corner_kind_name">%1$s · %2$s</string>
+  <string name="keyboard_key_unavailable">Deze toets heeft de Fn-laag nodig.</string>
+  <string name="keyboard_layout_choice">%1$d%%</string>
+  <string name="power_confirm">Dit geldt voor %1$s. Doorgaan?</string>
+  <string name="presenter_volume_keys">Volumetoetsen wisselen dia\'s</string>
+  <string name="stats_unavailable">Niet beschikbaar op deze laptop</string>
+  <string name="action_nav_back">Terug</string>
+  <string name="action_nav_forward">Vooruit</string>
+  <string name="media_seek_back">Terugspoelen</string>
+  <string name="media_seek_forward">Vooruitspoelen</string>
+  <string name="seconds_value">%1$d s</string>
+  <string name="media_seek_by_seconds">Springknoppen springen in seconden</string>
+  <plurals name="surface_seek_back">
+    <item quantity="one">%1$d seconde terug</item>
+    <item quantity="other">%1$d seconden terug</item>
+  </plurals>
+  <plurals name="surface_seek_forward">
+    <item quantity="one">%1$d seconde vooruit</item>
+    <item quantity="other">%1$d seconden vooruit</item>
+  </plurals>
+  <string name="air_mouse_hint">Kantel de telefoon om de aanwijzer te bewegen. Leg een vinger op het pad om te pauzeren.</string>
+  <string name="hold_title">Eén vinger vasthouden</string>
+  <string name="hold_drag">Slepen</string>
+  <string name="hold_shape">Vorm tekenen</string>
+</resources>

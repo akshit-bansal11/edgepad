@@ -45,6 +45,7 @@
     <item>열린 페이지</item>
     <item>내 응답</item>
     <item>내 스위치</item>
+    <item>기기 ID</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>터치, 키, 입력한 텍스트, 게임패드와 펜 스트로크, 그리고 볼륨이나 밝기 같은 버튼. 노트북이 연결된 동안에만.</item>
@@ -53,6 +54,7 @@
     <item>휴대전화가 보여 주고 있는 대시보드 페이지. 노트북이 페이지가 화면에 있을 때만 CPU 또는 AI 데이터를 읽도록요.</item>
     <item>내가 입력한 PIN, 그리고 AI 도구의 권한 요청에 대한 승인 또는 거부.</item>
     <item>알림, 개발자 모드, 캡처가 저장되는 위치, 펜 크기와 색상, 그리고 앞에 있는 앱을 보고할지 여부.</item>
+    <item>노트북마다 다른 ID라서, 다시 페어링하면 이전 페어링이 대체됩니다.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>노트북이 하고 있는 일</item>

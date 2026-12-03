@@ -36,4 +36,15 @@ public sealed class TrayStatusMemoryTests
         Assert.Equal(("Pixel", "Bluetooth", null), (bluetooth.Name, bluetooth.Way, bluetooth.LinkId));
         Assert.Equal(("Tablet", "Wi-Fi or USB", "00112233445566778899AABBCCDDEEFF"), (paired.Name, paired.Way, paired.LinkId));
     }
+
+    [Fact]
+    public void ABluetoothPhoneNoSessionHasNamedIsNeverShownAsItsAddress()
+    {
+        const string Address = "(5C:10:C5:38:19:13)";
+
+        var entry = PhoneEntry.Describe(Address, [], known => known);
+
+        Assert.Equal(PhoneLabel.Unnamed, entry.Name);
+        Assert.DoesNotContain("5C:10", entry.Name, StringComparison.Ordinal);
+    }
 }

@@ -1,7 +1,12 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.InteropServices;
+using Edgepad.Dispatch;
+using Edgepad.Macros;
 using Edgepad.Media;
+using NAudio.CoreAudioApi;
+using NAudio.CoreAudioApi.Interfaces;
 using Windows.Media.Control;
 using Windows.Storage.Streams;
 
@@ -19,22 +24,37 @@ internal sealed record MediaState(
     string Aumid = "",
     IRandomAccessStreamReference? Thumbnail = null);
 
+/// <summary>Play/pause, next and previous, as the phone's media buttons send them.</summary>
+internal enum MediaCommand
+{
+    PlayPause,
+    Next,
+    Previous,
+}
+
 /// <summary>
-/// What Windows itself knows about media: the system media transport controls that every player with a
-/// taskbar-thumbnail play button reports to. Gives the title, the app, play state and position, and can
-/// seek in players that allow it. Nothing here touches WinRT until <see cref="StartAsync"/>.
+/// What Windows knows about media: every session of the system media transport controls (each player with a
+/// taskbar-thumbnail play button reports one), plus VLC 3, which reports none and is read from its window. Which player
+/// the card shows, and so where every control goes, is <see cref="MediaPick"/>'s rule. Nothing here touches WinRT until
+/// <see cref="StartAsync"/>.
 /// </summary>
-internal sealed class MediaSessions : IDisposable
+internal sealed partial class MediaSessions : IDisposable
 {
     private const int TickMs = 1000;
 
-    /// <summary>VLC is playing when it used more than this share of a core since the last look, which is at least a second ago.</summary>
-    private const double VlcBusyShare = 0.005;
+    /// <summary>The shortest gap between two looks at VLC or at the windows in front, however many publishes come.</summary>
+    private const int LookMs = 900;
 
-    private const int VlcLookMs = 900;
+    /// <summary>How often VLC is looked for while it was not seen at the last look.</summary>
+    private const int IdleLookMs = 5000;
 
     /// <summary>How many looks in a row must agree before VLC's playing state changes.</summary>
     private const int VlcAgree = 2;
+
+    /// <summary>VLC's id for <see cref="MediaPick"/>; it holds a space, so no app user model id can equal it.</summary>
+    private const string VlcId = "vlc window";
+
+    private const uint AppCommandMessage = 0x0319; // WM_APPCOMMAND
 
     private readonly Lock gate = new();
     private readonly List<Action<MediaState>> watchers = [];
@@ -46,38 +66,46 @@ internal sealed class MediaSessions : IDisposable
     /// </summary>
     private readonly SemaphoreSlim publishing = new(1, 1);
 
-    // Held across one whole swap of the watched session. Two CurrentSessionChanged events racing used to leave a
-    // session subscribed that was no longer the current one, or the current one unsubscribed.
+    // Held across one whole swap of the watched sessions, so two SessionsChanged events racing cannot leave one
+    // subscribed twice or a current one unsubscribed.
     private readonly Lock swap = new();
 
-    /// <summary>The last card was VLC read from its window title, not a system session.</summary>
-    private volatile bool vlcShown;
-
-    // VLC's processor time at the last look, to tell a playing VLC from a paused one; read only inside SnapshotAsync, which runs one at
-    // a time under publishing.
+    // Read and written only inside SnapshotAsync and PublishAsync, which run one at a time under publishing.
+    private readonly MediaPick pick = new();
+    private readonly Dictionary<GlobalSystemMediaTransportControlsSession, string> sessionIds = new(ReferenceEqualityComparer.Instance);
+    private int sessionCounter;
+    private readonly BrowserTitle.Cache browserService = new();
+    private MediaState? lastSent;
+    private (MediaState State, bool Open, nint Window) vlcLook = (Nothing, false, 0);
+    private HashSet<string> frontLook = [];
+    private long vlcLookedAt = -IdleLookMs;
+    private long frontLookedAt = -LookMs;
     private int vlcPid;
-    private TimeSpan vlcCpu;
-    private long vlcAt;
-    private bool vlcBusy;
+    private bool vlcAudible;
     private bool vlcReading;
     private int vlcSame;
+    private MMDeviceEnumerator? devices;
 
-    // The source the card read from at the last snapshot, which settles a tie between two players that both play.
-    private MediaSource shown = MediaSource.None;
+    // What the card shows, for the controls, which run on the session thread: the chosen session, or VLC's window.
+    private volatile GlobalSystemMediaTransportControlsSession? shownSession;
+    private volatile bool vlcShown;
+    private nint vlcWindow;
 
-    // Read only inside SnapshotAsync, which runs one at a time under publishing.
-    private readonly BrowserTitle.Cache browserService = new();
     private GlobalSystemMediaTransportControlsSessionManager? manager;
-    private GlobalSystemMediaTransportControlsSession? session;
+    private volatile GlobalSystemMediaTransportControlsSession[] sessions = [];
     private System.Threading.Timer? ticker;
 
     public static MediaState Nothing { get; } = new("", "", false, 0, 0, 0);
 
+    /// <summary>True while the card shows a player, whether or not a command to it succeeds.</summary>
+    public bool HasPlayer => vlcShown || shownSession is not null;
+
     public async Task StartAsync()
     {
-        manager = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
-        manager.CurrentSessionChanged += (_, _) => Attach(manager.GetCurrentSession());
-        Attach(manager.GetCurrentSession());
+        var found = await GlobalSystemMediaTransportControlsSessionManager.RequestAsync();
+        manager = found;
+        found.SessionsChanged += OnSessionsChanged;
+        Attach(found.GetSessions());
         // Players report their position only now and then; while playing, the phone's scrub dial is
         // kept moving by extrapolating from the last report once a second.
         ticker = new System.Threading.Timer(_ => _ = PublishAsync(onlyIfPlaying: true), null, TickMs, TickMs);
@@ -103,7 +131,50 @@ internal sealed class MediaSessions : IDisposable
         });
     }
 
-    /// <summary>Jumps to a point in the current track. False when nothing is playing or the player refuses seeking.</summary>
+    /// <summary>
+    /// Sends <paramref name="command"/> to the player the card shows, never to whichever session Windows calls current.
+    /// False when the card shows nothing or the player could not be asked. The caller presses the media key only when the card shows no player.
+    /// </summary>
+    public bool Send(MediaCommand command)
+    {
+        if (vlcShown)
+        {
+            // VLC's main window answers WM_APPCOMMAND, the command in the high word of lParam. A post, so a hung VLC
+            // cannot stall the session thread.
+            var code = command switch
+            {
+                MediaCommand.PlayPause => 14, // APPCOMMAND_MEDIA_PLAY_PAUSE
+                MediaCommand.Next => 11, // APPCOMMAND_MEDIA_NEXTTRACK
+                _ => 12, // APPCOMMAND_MEDIA_PREVIOUSTRACK
+            };
+            var window = vlcWindow;
+            return window != 0 && PostMessageW(window, AppCommandMessage, window, code << 16);
+        }
+
+        var current = shownSession;
+        if (current is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            _ = command switch
+            {
+                MediaCommand.PlayPause => current.TryTogglePlayPauseAsync(),
+                MediaCommand.Next => current.TrySkipNextAsync(),
+                _ => current.TrySkipPreviousAsync(),
+            };
+            return true;
+        }
+        catch (COMException e)
+        {
+            Log.Write($"Media {command} failed: {e.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>Jumps to a point in the shown track. False when no system player with a timeline is shown; true once the seek is asked of it, whether or not it obeys.</summary>
     /// <remarks>
     /// Guarded like <see cref="SnapshotAsync"/>: a player can answer null for either property, or vanish between
     /// the check and the call, and this runs on the session thread, where a player closing is not a reason to
@@ -111,8 +182,8 @@ internal sealed class MediaSessions : IDisposable
     /// </remarks>
     public bool Seek(int percent)
     {
-        var current = session;
-        if (current is null || vlcShown)
+        var current = shownSession;
+        if (current is null)
         {
             return false;
         }
@@ -143,28 +214,102 @@ internal sealed class MediaSessions : IDisposable
         }
     }
 
-    private void Attach(GlobalSystemMediaTransportControlsSession? next)
+    /// <summary>
+    /// Moves the shown track by <paramref name="seconds"/> from where it is now (the last report plus the time since, as the
+    /// card shows it), kept inside the track. False when no system player with a timeline is shown (VLC reports no position);
+    /// true once the seek is asked of it, whether or not it obeys.
+    /// </summary>
+    public bool SeekBy(int seconds)
+    {
+        var current = shownSession;
+        if (current is null)
+        {
+            return false;
+        }
+
+        try
+        {
+            var info = current.GetPlaybackInfo();
+            var controls = info?.Controls;
+            var timeline = current.GetTimelineProperties();
+            if (controls is null || !controls.IsPlaybackPositionEnabled || timeline is null)
+            {
+                return false;
+            }
+
+            var position = timeline.Position;
+            if (info?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing)
+            {
+                position += DateTimeOffset.Now - timeline.LastUpdatedTime;
+            }
+
+            // The shared clamp works from the start of the track, as the card's seconds do.
+            var span = timeline.EndTime - timeline.StartTime;
+            var at = MediaSeek.Target((position - timeline.StartTime).Ticks, span.Ticks, TimeSpan.FromSeconds(seconds).Ticks);
+            if (at is not { } target)
+            {
+                return false;
+            }
+
+            _ = current.TryChangePlaybackPositionAsync(timeline.StartTime.Ticks + target);
+            return true;
+        }
+        catch (COMException e)
+        {
+            Log.Write($"Seek by seconds failed: {e.Message}");
+            return false;
+        }
+    }
+
+    /// <summary>Follows every player that reports to Windows, each with its own play state, not only the one Windows calls current.</summary>
+    private void Attach(IReadOnlyList<GlobalSystemMediaTransportControlsSession> next)
     {
         lock (swap)
         {
-            var previous = session;
-            session = next;
-            if (previous is not null)
+            foreach (var old in sessions)
             {
-                previous.MediaPropertiesChanged -= OnChanged;
-                previous.PlaybackInfoChanged -= OnChanged;
-                previous.TimelinePropertiesChanged -= OnChanged;
+                try
+                {
+                    old.MediaPropertiesChanged -= OnChanged;
+                    old.PlaybackInfoChanged -= OnChanged;
+                    old.TimelinePropertiesChanged -= OnChanged;
+                }
+                catch (COMException)
+                {
+                    // A player that has closed takes its events with it.
+                }
             }
 
-            if (next is not null)
+            sessions = [.. next];
+            foreach (var session in sessions)
             {
-                next.MediaPropertiesChanged += OnChanged;
-                next.PlaybackInfoChanged += OnChanged;
-                next.TimelinePropertiesChanged += OnChanged;
+                try
+                {
+                    session.MediaPropertiesChanged += OnChanged;
+                    session.PlaybackInfoChanged += OnChanged;
+                    session.TimelinePropertiesChanged += OnChanged;
+                }
+                catch (COMException)
+                {
+                    // A player that closed since the list was read has no events to give.
+                }
             }
         }
 
         _ = PublishAsync(onlyIfPlaying: false);
+    }
+
+    private void OnSessionsChanged(GlobalSystemMediaTransportControlsSessionManager sender, SessionsChangedEventArgs args)
+    {
+        try
+        {
+            Attach(sender.GetSessions());
+        }
+        catch (COMException e)
+        {
+            // Raised on a system thread, where an escaping exception would end the app.
+            Log.Write($"Media sessions could not be listed: {e.Message}");
+        }
     }
 
     private void OnChanged(GlobalSystemMediaTransportControlsSession sender, object args) => _ = PublishAsync(onlyIfPlaying: false);
@@ -192,17 +337,23 @@ internal sealed class MediaSessions : IDisposable
         await publishing.WaitAsync();
         try
         {
-            var wasVlc = vlcShown;
-            var wasShown = shown;
             var state = await SnapshotAsync();
 
-            // Leaving VLC (paused or closed) and a change of the window in front raise no system event, so the tick that sees
-            // either must tell the phone.
-            if (onlyIfPlaying && !state.Playing && !wasVlc && shown == wasShown)
+            // A tick tells the phone only while a timeline moves, or when the card changed: VLC pausing, a player closing or
+            // a window brought to the front raise no system event. The thumbnail is a new object on every read.
+            var bare = state with { Thumbnail = null };
+            var moving = state.Playing && state.DurationSeconds > 0;
+            if (onlyIfPlaying && !moving && bare == lastSent)
             {
                 return;
             }
 
+            // Only a broadcast moves what the ticker compares against: a state sent to one new watcher alone is still news
+            // for the others.
+            if (to is null)
+            {
+                lastSent = bare;
+            }
             Action<MediaState>[] targets;
             lock (gate)
             {
@@ -227,48 +378,122 @@ internal sealed class MediaSessions : IDisposable
 
     private async Task<MediaState> SnapshotAsync()
     {
-        var current = session;
-        var sessions = current is null ? 0 : 1;
-        var playback = current?.GetPlaybackInfo();
-        var systemPlaying = playback?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
-        var (vlcState, vlcOpen, vlcPlaying) = Vlc();
-        // A lone VLC has no other player to be told apart from, so it reads as playing at once, as it always did; the
-        // processor reading only matters when something else could take the card.
-        if (vlcOpen && current is null)
-        {
-            vlcState = vlcState with { Playing = true };
-        }
-        var front = FrontProcess();
-        var systemInFront = current is not null &&
-            string.Equals(Executable(current.SourceAppUserModelId ?? ""), front, StringComparison.OrdinalIgnoreCase);
-        var vlcInFront = string.Equals(front, "vlc", StringComparison.OrdinalIgnoreCase);
+        var all = sessions;
+        var now = Environment.TickCount64;
+        var vlc = LookAtVlc(now);
+        var front = LookAtFront(now, all.Length + (vlc.Open ? 1 : 0) >= 2);
 
-        // One rule, in MediaChoice, so two idle players cannot take the card from each other once a second.
-        var choice = MediaChoice.Choose(sessions, systemPlaying, vlcOpen, vlcPlaying, systemInFront, vlcInFront, shown);
-        shown = choice;
-        if (choice == MediaSource.Vlc)
+        var players = new List<MediaPlayer>(all.Length + 1);
+        var ids = new string?[all.Length];
+        var executables = new string[all.Length];
+        var playingNow = new bool[all.Length];
+
+        // A session keeps the id it was first given while it stays in the list, so another one closing never renames it.
+        foreach (var gone in sessionIds.Keys.Where(k => !all.Contains(k)).ToList())
         {
+            sessionIds.Remove(gone);
+        }
+
+        for (var i = 0; i < all.Length; i++)
+        {
+            string aumid;
+            try
+            {
+                aumid = all[i].SourceAppUserModelId ?? "";
+                playingNow[i] = all[i].GetPlaybackInfo()?.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
+            }
+            catch (COMException)
+            {
+                // A player closing this moment; SessionsChanged takes it off the list.
+                continue;
+            }
+
+            // Two sessions of one app (two Edge windows) stay apart; a number is never used twice.
+            if (!sessionIds.TryGetValue(all[i], out var id))
+            {
+                id = aumid;
+                if (sessionIds.ContainsValue(id))
+                {
+                    id = aumid + "#" + (++sessionCounter).ToString(CultureInfo.InvariantCulture);
+                }
+
+                sessionIds[all[i]] = id;
+            }
+
+            ids[i] = id;
+            executables[i] = Executable(aumid);
+        }
+
+        // At most one session of an app is in front: the one already chosen, else the one Windows calls current, else the first.
+        string? currentId = null;
+        try
+        {
+            var windowsCurrent = manager?.GetCurrentSession();
+            if (windowsCurrent is not null && sessionIds.TryGetValue(windowsCurrent, out var found))
+            {
+                currentId = found;
+            }
+        }
+        catch (COMException)
+        {
+            // No current session this moment; the first one in front stands in.
+        }
+
+        var inFront = new HashSet<string>(StringComparer.Ordinal);
+        // A session that closed while being read left no name, and the front set cannot look a null up.
+        foreach (var executable in executables.Where(name => name is not null && front.Contains(name)).Distinct())
+        {
+            var mine = Enumerable.Range(0, all.Length).Where(i => ids[i] is not null && executables[i] == executable).ToList();
+            var pickIndex = mine.FirstOrDefault(i => ids[i] == pick.Chosen, -1);
+            pickIndex = pickIndex >= 0 ? pickIndex : mine.FirstOrDefault(i => ids[i] == currentId, -1);
+            pickIndex = pickIndex >= 0 ? pickIndex : mine.FirstOrDefault(-1);
+            if (pickIndex >= 0 && ids[pickIndex] is { } picked)
+            {
+                inFront.Add(picked);
+            }
+        }
+
+        for (var i = 0; i < all.Length; i++)
+        {
+            if (ids[i] is { } id)
+            {
+                players.Add(new MediaPlayer(id, playingNow[i], inFront.Contains(id)));
+            }
+        }
+
+        if (vlc.Open)
+        {
+            players.Add(new MediaPlayer(VlcId, vlc.State.Playing, front.Contains("vlc")));
+        }
+
+        var chosen = pick.Choose(players, now);
+        if (chosen == VlcId)
+        {
+            shownSession = null;
+            vlcWindow = vlc.Window;
             vlcShown = true;
-            return vlcState;
+            return vlc.State;
         }
 
-        if (choice == MediaSource.None || current is null)
-        {
-            vlcShown = false;
-            return Nothing;
-        }
+        vlcShown = false;
+        var index = chosen is null ? -1 : Array.IndexOf(ids, chosen);
+        var current = index >= 0 ? all[index] : null;
+        shownSession = current;
+        return current is null ? Nothing : await ReadAsync(current);
+    }
 
+    /// <summary>The card for one system session; <see cref="Nothing"/> when the player gives no reading this moment.</summary>
+    private async Task<MediaState> ReadAsync(GlobalSystemMediaTransportControlsSession current)
+    {
+        var playback = current.GetPlaybackInfo();
         var properties = await current.TryGetMediaPropertiesAsync();
         var timeline = current.GetTimelineProperties();
         if (properties is null || playback is null || timeline is null)
         {
-            // A reading that did not come this second is no reason to blank the card while VLC has something to show.
-            vlcShown = vlcOpen;
-            return vlcOpen ? vlcState : Nothing;
+            return Nothing;
         }
 
-        var playing = systemPlaying;
-
+        var playing = playback.PlaybackStatus == GlobalSystemMediaTransportControlsSessionPlaybackStatus.Playing;
         var position = timeline.Position;
         if (playing)
         {
@@ -289,17 +514,50 @@ internal sealed class MediaSessions : IDisposable
         var app = BrowserTitle.IsBrowser(executable)
             ? browserService.Service(executable, aumid, nowPlaying, title) ?? AppName(aumid)
             : MediaServices.FromApp(aumid) ?? AppName(aumid);
-        vlcShown = false;
         return new MediaState(cleaned, app, playing, percent, seconds, (int)span.TotalSeconds, nowPlaying, aumid, properties.Thumbnail);
     }
 
     /// <summary>
-    /// VLC 3 never reports to Windows, so its window title stands in: one process lookup, reached only while a phone
-    /// watches. The title cannot tell paused from playing, so playing is read from whether VLC spends processor time, and
-    /// only a steady reading counts (see <see cref="Busy"/>). There is no timeline, so seek and end-of-media stay
-    /// unavailable. Titles are never logged.
+    /// VLC, looked at no more than once every <see cref="LookMs"/> while it was last seen and every <see cref="IdleLookMs"/>
+    /// otherwise: a process lookup every second for as long as a phone stayed connected was the app's steady cost. A VLC that
+    /// starts is noticed within that many seconds.
     /// </summary>
-    private (MediaState State, bool Open, bool Playing) Vlc()
+    private (MediaState State, bool Open, nint Window) LookAtVlc(long now)
+    {
+        if (now - vlcLookedAt >= (vlcLook.Open ? LookMs : IdleLookMs))
+        {
+            vlcLookedAt = now;
+            vlcLook = Vlc();
+        }
+
+        return vlcLook;
+    }
+
+    /// <summary>
+    /// The programs whose window is topmost on some display, read only while two or more players compete for the card (a lone player is shown without it), and no
+    /// more than once every <see cref="LookMs"/>.
+    /// </summary>
+    private HashSet<string> LookAtFront(long now, bool players)
+    {
+        if (!players)
+        {
+            frontLook = [];
+        }
+        else if (now - frontLookedAt >= LookMs)
+        {
+            frontLookedAt = now;
+            frontLook = WindowsMacroWindows.FrontPrograms();
+        }
+
+        return frontLook;
+    }
+
+    /// <summary>
+    /// VLC 3 never reports to Windows, so its window title stands in: one process lookup, reached only while a phone
+    /// watches. The title cannot tell paused from playing, so playing is whether VLC's audio session is active (see
+    /// <see cref="Audible"/>). There is no timeline, so seek and end-of-media stay unavailable. Titles are never logged.
+    /// </summary>
+    private (MediaState State, bool Open, nint Window) Vlc()
     {
         var processes = Process.GetProcessesByName("vlc");
         try
@@ -308,17 +566,19 @@ internal sealed class MediaSessions : IDisposable
             {
                 if (VlcTitle.Parse(process.MainWindowTitle) is { } media)
                 {
-                    var playing = Busy(process);
+                    var playing = Audible(process.Id);
                     var (cleaned, full) = Compose(media, "");
-                    return (new MediaState(cleaned, "VLC media player", playing, 0, 0, 0, full, "vlc.exe"), true, playing);
+                    var state = new MediaState(cleaned, "VLC media player", playing, 0, 0, 0, full, "vlc.exe");
+                    return (state, true, process.MainWindowHandle);
                 }
             }
 
-            return (Nothing, false, false);
+            vlcPid = 0;
+            return (Nothing, false, 0);
         }
         catch (Exception e) when (e is InvalidOperationException or Win32Exception)
         {
-            return (Nothing, false, false);
+            return (Nothing, false, 0);
         }
         finally
         {
@@ -329,60 +589,57 @@ internal sealed class MediaSessions : IDisposable
         }
     }
 
-    /// <summary>The name of the program whose window is in front, or empty when it cannot be read (an elevated process).</summary>
-    private static string FrontProcess()
+    /// <summary>
+    /// Whether VLC is making sound, from its Windows audio session, which is active while it plays and inactive while it is
+    /// paused or stopped. The processor time this replaced read a paused VLC as playing every other second. The answer
+    /// changes only once <see cref="VlcAgree"/> looks in a row agree, so a gap between two tracks cannot flip the card.
+    /// </summary>
+    private bool Audible(int pid)
     {
-        try
+        var reading = AudioActive(pid);
+        if (pid != vlcPid)
         {
-            var window = Injection.NativeMethods.GetForegroundWindow();
-            if (window == 0 || Injection.NativeMethods.GetWindowThreadProcessId(window, out var pid) == 0)
-            {
-                return "";
-            }
-
-            using var process = Process.GetProcessById((int)pid);
-            return process.ProcessName;
-        }
-        catch (Exception e) when (e is ArgumentException or InvalidOperationException or Win32Exception)
-        {
-            return "";
-        }
-    }
-
-    // ponytail: a processor-time share stands in for VLC's audio session; a quiet audio-only track falls under it.
-    private bool Busy(Process process)
-    {
-        var now = Environment.TickCount64;
-        var cpu = process.TotalProcessorTime;
-        if (vlcPid != process.Id)
-        {
-            vlcPid = process.Id;
-            vlcCpu = cpu;
-            vlcAt = now;
-            vlcBusy = false;
-            vlcReading = false;
-            vlcSame = 0;
-            return false;
+            vlcPid = pid;
+            vlcAudible = reading;
+            vlcReading = reading;
+            vlcSame = 1;
+            return reading;
         }
 
-        var elapsed = now - vlcAt;
-        if (elapsed < VlcLookMs)
-        {
-            return vlcBusy;
-        }
-
-        var reading = (cpu - vlcCpu).TotalMilliseconds > elapsed * VlcBusyShare;
-        // The answer changes only after two looks agree, so one noisy second cannot flip the card.
         vlcSame = reading == vlcReading ? vlcSame + 1 : 1;
         vlcReading = reading;
         if (vlcSame >= VlcAgree)
         {
-            vlcBusy = reading;
+            vlcAudible = reading;
         }
 
-        vlcCpu = cpu;
-        vlcAt = now;
-        return vlcBusy;
+        return vlcAudible;
+    }
+
+    // ponytail: the default speakers only; a VLC sent to another output device reads as paused. Walk every active render
+    // device if that turns up.
+    private bool AudioActive(int pid)
+    {
+        try
+        {
+            devices ??= new MMDeviceEnumerator();
+            using var device = devices.GetDefaultAudioEndpoint(DataFlow.Render, Role.Multimedia);
+            var all = device.AudioSessionManager.Sessions;
+            for (var i = 0; i < all.Count; i++)
+            {
+                using var session = all[i];
+                if (session.GetProcessID == (uint)pid && session.State == AudioSessionState.AudioSessionStateActive)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+        catch (COMException)
+        {
+            return false;
+        }
     }
 
     /// <summary>The title line as the phone shows it (cleaned) and as the player wrote it (full, which the service lookup and TalkBack use).</summary>
@@ -419,10 +676,20 @@ internal sealed class MediaSessions : IDisposable
         return name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? name[..^4] : name;
     }
 
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool PostMessageW(nint window, uint message, nint wParam, nint lParam);
+
     public void Dispose()
     {
         ticker?.Dispose();
-        Attach(null);
+        if (manager is not null)
+        {
+            manager.SessionsChanged -= OnSessionsChanged;
+        }
+
+        Attach([]);
+        devices?.Dispose();
         publishing.Dispose();
     }
 }
