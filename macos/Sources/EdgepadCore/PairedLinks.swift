@@ -166,6 +166,11 @@ public final class PairedLinks {
     /// file's time for its `link:` address) or when it was paired or moved here, whichever is later. A phone that ever
     /// sent its device id is never removed this way. At most once a day; returns the ids removed, for the caller to
     /// take out of the trust file too. Each removal is logged by name only. Never moves `generation`.
+    public var sweepDue: Bool {
+        guard let last = lastSweep else { return true }
+        return now().timeIntervalSince(last) >= 24 * 3600
+    }
+
     public func sweepIfDue(lastConnected: (String) -> Date?) -> [String] {
         let at = now()
         if let last = lastSweep, at.timeIntervalSince(last) < 24 * 3600 { return [] }

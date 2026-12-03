@@ -172,8 +172,11 @@ final class PairedLinksTests: XCTestCase {
         _ = links.setDeviceId(other, device)
 
         clock += 29 * 24 * 3600
+        XCTAssertTrue(links.sweepDue)
         XCTAssertEqual(links.sweepIfDue(lastConnected: { _ in nil }), [])
+        XCTAssertFalse(links.sweepDue)
         clock += 2 * 24 * 3600
+        XCTAssertTrue(links.sweepDue)
         XCTAssertEqual(links.sweepIfDue(lastConnected: { _ in nil }), [phone])
         XCTAssertEqual(PairedLinks(path: legacyPath).list().map(\.id), [other])
     }
