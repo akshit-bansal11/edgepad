@@ -13,6 +13,7 @@ support="$HOME/Library/Application Support/Edgepad"
 log="$HOME/Library/Logs/Edgepad/edgepad.log"
 state="$tmp/phone-state.txt"
 code_file="$tmp/code.txt"
+keys="$tmp/keys.txt" # pairing keys seen while redacting; outside e2e-out, only used to prove none leaked
 port=47321
 bundle_id=me.akshitbansal.edgepad
 failed=0
@@ -74,8 +75,10 @@ redacted_copy() {
   for f in "$support"/*; do
     [ -f "$f" ] || continue
     case "$(basename "$f")" in
-      paired-links.txt) awk -F'\t' -v OFS='\t' '{ $2 = "<redacted>"; print }' "$f" > "$dest/paired-links.txt" ;;
-      pairings.txt) awk -F'\t' -v OFS='\t' '{ $3 = "<redacted>"; print }' "$f" > "$dest/pairings.txt" ;;
+      paired-links.txt) cut -f2 "$f" >> "$keys" || true
+        awk -F'\t' -v OFS='\t' '{ $2 = "<redacted>"; print }' "$f" > "$dest/paired-links.txt" ;;
+      pairings.txt) cut -f3 "$f" >> "$keys" || true
+        awk -F'\t' -v OFS='\t' '{ $3 = "<redacted>"; print }' "$f" > "$dest/pairings.txt" ;;
       *) cp "$f" "$dest/" ;;
     esac
   done
@@ -502,5 +505,21 @@ fi
 # 8. Finish: logs only, no key. The state file stays in RUNNER_TEMP.
 cp "$HOME"/Library/Logs/Edgepad/edgepad.log* "$out/logs/" 2>/dev/null || true
 pkill -x Edgepad >/dev/null 2>&1 || true
+# Nothing secret may leave: pairing keys seen while redacting, and the token.
+leaked=""
+if [ -s "$keys" ]; then
+  leaked="$(grep -rlF -f "$keys" "$out" 2>/dev/null || true)"
+  if [ -n "$leaked" ]; then
+    echo "$leaked" | xargs rm -f
+    fail "secrets-in-output" "a pairing key was found in e2e-out and the file was deleted"
+  fi
+fi
+if [ -n "${GH_TOKEN:-}" ]; then
+  leaked="$(grep -rlF "$GH_TOKEN" "$out" 2>/dev/null || true)"
+  if [ -n "$leaked" ]; then
+    echo "$leaked" | xargs rm -f
+    fail "secrets-in-output" "GH_TOKEN was found in e2e-out and the file was deleted"
+  fi
+fi
 if grep -q '^FAIL' "$out/summary.txt"; then failed=1; fi
 exit "$failed"
