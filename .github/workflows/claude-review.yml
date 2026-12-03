@@ -17,8 +17,8 @@ name: Claude Review
 # the owner or the session can use it. Removing the label runs a full review. Any other label change reuses the
 # verdict already posted for the head commit.
 #
-# Usage: a draft, or a change of only images, media, fonts or lockfiles, passes without a review. Opus reviews only
-# a part of 300+ lines or one touching the wire format; the rest is Sonnet.
+# Usage: a draft, or a change of only images, media, fonts or lockfiles, passes without a review. Never Opus: Sonnet
+# reviews a part of 300+ lines or one touching the wire format; the rest is Haiku.
 #
 # A change of 2000+ lines is too big for one reviewer to read in full: one reviewer for a whole release read the
 # riskiest files and sampled the rest. So it is split by folder (android, windows, macos, linux, the shared core and
@@ -167,11 +167,12 @@ jobs:
             [ "$lines" -gt 0 ] || [ "$part" = all ] || continue
             g diff "origin/$BASE_REF...HEAD" -- "${paths[@]}" > ".review/parts/$part.patch"
             g diff --stat "origin/$BASE_REF...HEAD" -- "${paths[@]}" > ".review/parts/$part.stat"
-            # To keep the owner's Max usage light, Opus reads only a big part or the wire format; the rest is Sonnet.
-            model=claude-sonnet-5-5
-            if [ "$lines" -ge 300 ]; then model=claude-opus-5-5; fi
+            # The owner's rule (2026-12-03): Haiku, or Sonnet at most, never Opus. Sonnet for a part of 300+ lines or one
+            # touching the wire format; Haiku for the rest.
+            model=claude-haiku-5-5
+            if [ "$lines" -ge 300 ]; then model=claude-sonnet-5-5; fi
             if { [ "$part" = core ] || [ "$part" = all ]; } && ! g diff --quiet "origin/$BASE_REF...HEAD" -- protocol docs/PROTOCOL.md; then
-              model=claude-opus-5-5
+              model=claude-sonnet-5-5
             fi
             parts=$(jq -c --arg p "$part" --arg m "$model" '. + [{part: $p, model: $m}]' <<< "$parts")
             echo "Part $part: $lines changed lines, $model"
