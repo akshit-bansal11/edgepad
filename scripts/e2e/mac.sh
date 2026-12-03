@@ -1,0 +1,235 @@
+#!/usr/bin/env bash
+# Mac end to end: pair a fake phone with the released 5.2.9 app, upgrade to the app built from this checkout, check the
+# pairing moved to the Keychain. Run from the repo root on a macOS runner. Env: GH_TOKEN, OLD_VERSION.
+# Every check writes exactly one line to e2e-out/summary.txt: PASS, FAIL or SKIP, so nothing is silently omitted.
+# The key never reaches e2e-out: the state file stays in RUNNER_TEMP, copies are redacted, `security` never gets -w.
+set -euo pipefail
+
+root="$(pwd)"
+out="$root/e2e-out"
+tmp="${RUNNER_TEMP:-$(mktemp -d)}"
+old_version="${OLD_VERSION:?OLD_VERSION is not set}"
+support="$HOME/Library/Application Support/Edgepad"
+log="$HOME/Library/Logs/Edgepad/edgepad.log"
+state="$tmp/phone-state.txt"
+code_file="$tmp/code.txt"
+port=47321
+failed=0
+
+mkdir -p "$out/logs"
+: > "$out/summary.txt"
+
+say() { echo "$1" >> "$out/summary.txt"; echo "$1"; }
+pass() { say "PASS $1"; }
+fail() { say "FAIL $1: $2"; failed=1; }
+skip() { say "SKIP $1: $2"; }
+
+# Last lines of a file on one line, for a FAIL reason.
+tail1() { tail -n "$2" "$1" | tr '\n' ' '; }
+
+tail_log() { tail -n 40 "$log" 2>/dev/null | sed 's/^/  log| /' || true; }
+
+# Polls "$@" every second for $1 seconds; on timeout dumps the log tail so the run explains itself.
+wait_for() {
+  local limit="$1" what="$2"; shift 2
+  local i
+  for ((i = 0; i < limit; i++)); do
+    if "$@" >/dev/null 2>&1; then return 0; fi
+    sleep 1
+  done
+  echo "timed out after ${limit}s waiting for: $what"; tail_log
+  return 1
+}
+
+listening() { lsof -nP -iTCP:"$port" -sTCP:LISTEN; }
+shot() { screencapture -x "$out/$1.png" 2>/dev/null && [ -s "$out/$1.png" ] || rm -f "$out/$1.png"; }
+
+quit_app() {
+  osascript -e 'tell application "Edgepad" to quit' >/dev/null 2>&1 || true
+  sleep 2
+  pkill -x Edgepad >/dev/null 2>&1 || true
+  wait_for 10 "Edgepad to exit" bash -c '! pgrep -x Edgepad' || true
+}
+
+# Support folder with the key columns blanked: paired-links.txt has it in column 2, pairings.txt in column 3.
+redacted_copy() {
+  local dest="$1" f
+  mkdir -p "$dest"
+  for f in "$support"/*; do
+    [ -f "$f" ] || continue
+    case "$(basename "$f")" in
+      paired-links.txt) awk -F'\t' -v OFS='\t' '{ $2 = "<redacted>"; print }' "$f" > "$dest/paired-links.txt" ;;
+      pairings.txt) awk -F'\t' -v OFS='\t' '{ $3 = "<redacted>"; print }' "$f" > "$dest/pairings.txt" ;;
+      *) cp "$f" "$dest/" ;;
+    esac
+  done
+}
+
+# The fake phone is the xunit fact in shared/Edgepad.Core.Tests/E2ePhone.cs.
+phone() {
+  local mode="$1"; shift
+  env EDGEPAD_E2E_MODE="$mode" EDGEPAD_E2E_HOST="127.0.0.1:$port" EDGEPAD_E2E_STATE="$state" "$@" \
+    dotnet test --project shared/Edgepad.Core.Tests -c Release --filter-class "*E2ePhone"
+}
+
+# 1. Probes: recorded, never fatal.
+sip="$(csrutil status 2>&1 | head -1 || true)"
+ax=0
+# macOS has no timeout(1); alarm keeps a TCC prompt from hanging the probe.
+ax_cmd='tell application "System Events" to get name of every process'
+if perl -e 'alarm 20; exec @ARGV' osascript -e "$ax_cmd" >/dev/null 2>&1; then ax=1; fi
+pass "probe: AX_OK=$ax; $(sw_vers -productVersion 2>/dev/null || echo unknown macOS); $sip"
+
+# 2. The old app. gh downloads carry no quarantine attribute, so Gatekeeper stays out of the way.
+old="$tmp/old"
+mkdir -p "$old"
+if gh release download "v$old_version" -R akshit-bansal11/edgepad -p "Edgepad-*mac*.zip" -D "$old" >"$tmp/gh.txt" 2>&1 \
+  && ditto -x -k "$old"/Edgepad-*mac*.zip "$old" && [ -d "$old/Edgepad.app" ]; then
+  if xattr -r "$old/Edgepad.app" 2>/dev/null | grep -q 'com.apple.quarantine'; then
+    fail "old-app-$old_version" "download carries a quarantine attribute"
+  else
+    pass "old-app-$old_version"
+  fi
+else
+  fail "old-app-$old_version" "download or unzip failed: $(tr '\n' ' ' < "$tmp/gh.txt" | cut -c1-200)"
+fi
+
+# 3. The new app, built from this checkout exactly as ci.yml does.
+if bash macos/bundle.sh 0.0.0-dev "$tmp/new" >"$out/bundle.txt" 2>&1 && [ -d "$tmp/new/Edgepad.app" ]; then
+  pass "build-new-app"
+else
+  fail "build-new-app" "macos/bundle.sh failed, bundle.txt ends: $(tail1 "$out/bundle.txt" 3)"
+fi
+
+# 4. network.txt: 5.2.9 reads the same file as 5.3.0 (checked against the v5.2.9 tag). Without it the link stays off.
+mkdir -p "$support"
+chmod 700 "$support"
+printf 'enabled=1\nport=%s\n' "$port" > "$support/network.txt"
+chmod 600 "$support/network.txt"
+
+# 5. Phase A: pair with 5.2.9.
+paired=0
+if [ ! -d "$old/Edgepad.app" ]; then
+  skip "pair-$old_version" "no old app (see old-app-$old_version)"
+elif [ "$ax" -eq 0 ]; then
+  skip "pair-$old_version" "no Accessibility on this runner (AX_OK=0)"
+else
+  open -n "$old/Edgepad.app"
+  if wait_for 60 "the old app to listen on $port" listening; then
+    shot mac-a-start
+    phone pair EDGEPAD_E2E_CODE_OUT="$code_file" >"$out/phone-pair.txt" 2>&1 &
+    phone_pid=$!
+    if wait_for 90 "the pairing code file" test -s "$code_file"; then
+      code="$(tr -dc '0-9' < "$code_file")"
+      typed=0
+      for _ in 1 2 3 4 5 6 7 8 9 10; do
+        if osascript >/dev/null 2>&1 <<OSA
+tell application "System Events"
+  tell process "Edgepad"
+    set frontmost to true
+    tell window "Pair a phone"
+      set focused of text field 1 to true
+    end tell
+    keystroke "$code"
+    delay 0.5
+    keystroke return
+  end tell
+end tell
+OSA
+        then typed=1; break; fi
+        sleep 2
+      done
+      shot mac-a-pairing
+      if [ "$typed" -eq 0 ]; then fail "pair-$old_version" "could not type into the Pair a phone window"; fi
+    else
+      fail "pair-$old_version" "the fake phone never produced a code"
+    fi
+    if wait "$phone_pid"; then phone_rc=0; else phone_rc=$?; fi
+    shot mac-a-paired
+    if [ "$phone_rc" -ne 0 ]; then
+      fail "pair-$old_version" "fake phone exited $phone_rc, phone-pair.txt ends: $(tail1 "$out/phone-pair.txt" 5)"
+    elif ! grep -q 'Paired link:' "$log" || ! grep -q 'Connected link:' "$log"; then
+      fail "pair-$old_version" "no 'Paired link:' and 'Connected link:' lines in the log"; tail_log
+    elif [ "$(wc -l < "$support/paired-links.txt" 2>/dev/null || echo 0)" -ne 1 ] \
+      || [ -e "$support/pairings.txt" ]; then
+      fail "pair-$old_version" "expected one line in paired-links.txt and no pairings.txt"
+    else
+      pass "pair-$old_version"; paired=1
+    fi
+  else
+    fail "pair-$old_version" "the old app never listened on $port"
+  fi
+  quit_app
+fi
+
+# 6. Phase B: upgrade to the new app, resume with the same phone.
+cp "$log" "$out/logs/edgepad-after-a.log" 2>/dev/null || true
+before="$(wc -l < "$log" 2>/dev/null || echo 0)"
+if [ "$paired" -eq 0 ]; then
+  reason="nothing to upgrade: pair-$old_version did not pass"
+  skip "upgrade-moved" "$reason"
+  skip "upgrade-resume" "$reason"
+  skip "keychain-item" "$reason"
+  skip "fn+N" "$reason"
+elif [ ! -d "$tmp/new/Edgepad.app" ]; then
+  reason="no new app (see build-new-app)"
+  skip "upgrade-moved" "$reason"
+  skip "upgrade-resume" "$reason"
+  skip "keychain-item" "$reason"
+  skip "fn+N" "$reason"
+else
+  redacted_copy "$out/support-before"
+  mkdir -p "$tmp/new-app"
+  rm -rf "$tmp/new-app/Edgepad.app"
+  cp -R "$tmp/new/Edgepad.app" "$tmp/new-app/Edgepad.app"
+  open -n "$tmp/new-app/Edgepad.app"
+  shot mac-b-start
+  if wait_for 60 "the new app to listen on $port" listening; then
+    # Action 23 is NOTIFICATIONS, which the Mac answers with fn+N.
+    if phone resume EDGEPAD_E2E_ACTION=23 >"$out/phone-resume.txt" 2>&1; then phone_rc=0; else phone_rc=$?; fi
+    shot mac-b-after
+    new_log="$(tail -n +"$((before + 1))" "$log")"
+    if [ "$phone_rc" -eq 0 ] && grep -q 'Connected link:' <<<"$new_log" && ! grep -q 'Refused' <<<"$new_log"; then
+      pass "upgrade-resume"
+    else
+      fail "upgrade-resume" "phone exit $phone_rc, or no Connected, or a Refused; $(tail1 "$out/phone-resume.txt" 5)"
+      tail_log
+    fi
+    sleep 3
+    device_id="$(sed -n 4p "$state")"
+    if ! grep -q 'Moved 1 paired phone(s) from' <<<"$new_log"; then
+      fail "upgrade-moved" "no 'Moved 1 paired phone(s) from' line"
+    elif [ -e "$support/paired-links.txt" ]; then
+      fail "upgrade-moved" "paired-links.txt is still there"
+    elif [ "$(awk -F'\t' 'NR==1{print $2}' "$support/pairings.txt" 2>/dev/null)" != "keychain" ]; then
+      fail "upgrade-moved" "pairings.txt column 2 is not keychain"
+    elif [ "$(awk -F'\t' 'NR==1{print length($3)}' "$support/pairings.txt")" -eq 44 ]; then
+      fail "upgrade-moved" "pairings.txt column 3 still holds a 44 character key"
+    elif [ "$(awk -F'\t' 'NR==1{print $4}' "$support/pairings.txt")" != "$device_id" ]; then
+      fail "upgrade-moved" "pairings.txt column 4 is not the fake phone's device id"
+    else
+      pass "upgrade-moved"
+    fi
+    # Never -w: it would print the key and may raise a prompt.
+    kc=(security find-generic-password -s me.akshitbansal.edgepad -a pairing-keys)
+    if "${kc[@]}" >/dev/null 2>&1; then rc=0; else rc=$?; fi
+    if [ "$rc" -eq 0 ]; then pass "keychain-item: security exit 0"; else fail "keychain-item" "security exit $rc"; fi
+    # 7. fn+N: posting a chord needs the app to be Accessibility trusted, which a runner rarely grants.
+    if grep -q 'accessibility=false' <<<"$new_log"; then
+      skip "fn+N" "app not Accessibility-trusted on this runner"
+    else
+      shot mac-b-notifications
+      skip "fn+N" "app is trusted but a runner cannot assert the notification panel; see mac-b-notifications.png"
+    fi
+    redacted_copy "$out/support-after"
+  else
+    for c in upgrade-resume upgrade-moved keychain-item fn+N; do fail "$c" "the new app never listened on $port"; done
+  fi
+  quit_app
+fi
+
+# 8. Finish: logs only, no key. The state file stays in RUNNER_TEMP.
+cp "$HOME"/Library/Logs/Edgepad/edgepad.log* "$out/logs/" 2>/dev/null || true
+pkill -x Edgepad >/dev/null 2>&1 || true
+if grep -q '^FAIL' "$out/summary.txt"; then failed=1; fi
+exit "$failed"
