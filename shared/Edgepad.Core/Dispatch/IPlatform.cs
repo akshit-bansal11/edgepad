@@ -29,7 +29,9 @@ internal interface IPlatform
 
     /// <summary>
     /// Moves the media this laptop reports by <paramref name="seconds"/> (-600..600, never 0), kept inside the track. False when
-    /// nothing plays or the player cannot seek. A laptop that does not seek keeps the default and does not announce the feature.
+    /// nothing plays or the player cannot seek, when that is known at once; a laptop whose players answer on another thread
+    /// (Linux, over D-Bus) returns true once the seek is passed on. The phone sends a seek only while the card shows a track
+    /// with a length. A laptop that does not seek keeps the default and does not announce the feature.
     /// </summary>
     bool Seek(int seconds) => false;
 

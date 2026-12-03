@@ -87,7 +87,10 @@ internal sealed class LinuxPlatform : IPlatform, IMacroRunner, IDisposable
     /// <summary>In order like a key: a click overtaking queued text would move the focus the text is meant for.</summary>
     public void Button(byte id, bool down) => InOrder(() => Device.Button(id, down));
 
-    /// <summary>On the worker: the bus call waits on the player.</summary>
+    /// <summary>
+    /// On the worker: the bus call waits on the player, so this answers true once the seek is passed on, not whether a
+    /// player moved (see <see cref="IPlatform.Seek"/>).
+    /// </summary>
     public bool Seek(int seconds)
     {
         worker.Post(() => mpris.SeekBy(seconds));

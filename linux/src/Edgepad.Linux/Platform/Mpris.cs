@@ -154,7 +154,8 @@ internal static class MprisMap
 
     /// <summary>
     /// The MPRIS <c>Seek</c> offset in microseconds that moves the player <paramref name="seconds"/> from where it is, kept
-    /// inside the track (so a skip past the end never jumps to the next one). Null when the track has no length to seek in.
+    /// inside the track when the player reports its position, so a skip past the end stops short of the next one. Null
+    /// when the track has no length to seek in.
     /// </summary>
     public static long? SeekOffset(PlayerSnapshot player, int seconds)
     {

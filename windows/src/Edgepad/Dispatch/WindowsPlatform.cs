@@ -39,6 +39,8 @@ internal sealed class WindowsPlatform(
 
     public void Key(ushort code, bool down) => input.Key(code, down);
 
+    // False for VLC (it has no timeline) or no player shown. The phone sends a seek only while the card shows a length,
+    // which VLC never does, so its skip buttons skip tracks instead.
     public bool Seek(int seconds) => media.SeekBy(seconds);
 
     public bool Pad(PadState state) => pad.Update(state);

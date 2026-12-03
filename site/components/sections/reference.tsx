@@ -248,7 +248,7 @@ const HISTORY: { version: string; date: string; summary: string }[] = [
   },
   {
     version: "5.1.0 to 5.2.9",
-    date: "2026-12-02",
+    date: "2026-11-24 to 2026-12-02",
     summary:
       "Air mouse drag with one thumb and an opening screen (5.1.0), then a run of small features and fixes, among them a Rows setting on the Controls page. The wire protocol stays at version 6. Each release is listed in the changelog.",
   },
