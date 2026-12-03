@@ -843,7 +843,9 @@ class Ui(
             tickMarkTintList = null
             splitTrack = false
             minimumHeight = dp(Space.TOUCH)
-            setPadding(paddingLeft, paddingTop, paddingRight, dp(Space.L))
+            // Owner, 2026-12-03: room above the track, clear of the label and its value, and below the step dots, clear
+            // of what follows.
+            setPadding(paddingLeft, dp(Space.M), paddingRight, dp(Space.XL))
             setOnSeekBarChangeListener(
                 object : SeekBar.OnSeekBarChangeListener {
                     override fun onProgressChanged(
