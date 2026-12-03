@@ -174,10 +174,16 @@ object Carry {
         }
         hostRef = WeakReference(host)
         outgoing.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        // Pages are see-through, painted by the window; the page sliding over another needs the window's colour of its
+        // own while it moves, or the page under it shows through its gaps. Only for the slide, and only that long.
+        val top = if (forward) incoming else outgoing
+        val painted = !crossFadeOnly && top.background == null
+        if (painted) top.background = host.rootView.background?.constantState?.newDrawable()
         val set = transition(forward, crossFadeOnly)
         set.addListener(
             object : TransitionListenerAdapter() {
                 override fun onTransitionEnd(transition: Transition) {
+                    if (painted) top.background = null
                     outgoing.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
                     outgoing.visibility = View.VISIBLE
                     if (outgoing.parent === host) host.removeView(outgoing)
