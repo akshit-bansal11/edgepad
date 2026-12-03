@@ -1130,9 +1130,17 @@ class ControlSurface(
      * way round — the caption is what the surface is, the trail is what the finger is doing to it.
      */
     private fun drawCaption(canvas: Canvas) {
-        val baseline = hintTop() - dp(CAPTION_GAP_DP)
-        val middle = baseline - captionPaint.textSize * Type.CAP_CENTRE
         val halfHeight = captionPaint.textSize / 2 + dp(CAPTION_PAD_Y_DP)
+        // Owner, 2026-12-03: Show dials sits just under the top buttons, clear of the widgets and the media. With the
+        // dials hidden no corner label is drawn there; a locked pad still draws them, so its caption stays below.
+        val underButtons = dialsHidden && !locked && !trackpad.selecting
+        val middle =
+            if (underButtons) {
+                dp(TOP_DP) + topShift + dp(Space.TOUCH) / 2 + dp(Space.S) + halfHeight
+            } else {
+                hintTop() - dp(CAPTION_GAP_DP) - captionPaint.textSize * Type.CAP_CENTRE
+            }
+        val baseline = middle + captionPaint.textSize * Type.CAP_CENTRE
         val centre = width / 2f
         fill.color = captionTint
         canvas.drawRoundRect(
@@ -1502,6 +1510,7 @@ class ControlSurface(
         holdTicked = trackpad.held
         if (!holdTicked) return
         haptic()
+        Sounds.hold(context)
         startBurst()
     }
 

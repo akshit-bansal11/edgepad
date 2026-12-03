@@ -37,7 +37,8 @@ object SoundRules {
 
 /**
  * The app's sound effects, off until the Sounds switch on the Accessibility page is turned on. Taps, buttons and dial
- * steps all play one small tick sample, `res/raw/dial_tick.wav`, through a [SoundPool] at the Media volume, as a game
+ * steps all play one small tick sample, `res/raw/dial_tick.wav`, and a hold that grips (a drag or a shape) its own
+ * two rising notes, `res/raw/hold_grip.wav`, through a [SoundPool] at the Media volume, as a game
  * plays its sounds: Android's own click follows the System volume, which many phones keep at 0 (a Galaxy M42 heard
  * nothing). The pool is made on the first sound and released when the switch goes off, so nothing is loaded or
  * playing while sounds are off.
@@ -49,28 +50,34 @@ object Sounds {
 
     private val gate = SoundRules.TickGate()
     private var pool: SoundPool? = null
-    private var sample = 0
-    private var loaded = false
+    private var tickSample = 0
+    private var holdSample = 0
 
-    /** A sound asked for while the sample was still loading: it plays once the load is done, not lost. */
-    private var waiting = false
+    // The pool's ids of the samples loaded so far; a sound asked for before its sample loaded plays once it has.
+    private val loaded = HashSet<Int>()
+    private val waiting = HashSet<Int>()
 
     /** The click for a tap or a button. */
     fun click(context: Context) {
-        if (allowed(context)) play(context)
+        if (allowed(context)) play(context) { tickSample }
     }
 
     /** One tick for a dial step, thinned to [SoundRules.MIN_TICK_GAP_MS]. */
     fun tick(context: Context) {
-        if (allowed(context) && gate.accept(SystemClock.uptimeMillis())) play(context)
+        if (allowed(context) && gate.accept(SystemClock.uptimeMillis())) play(context) { tickSample }
+    }
+
+    /** A hold that has gripped: the drag or the shape it starts, told by ear as the buzz tells it by touch. */
+    fun hold(context: Context) {
+        if (allowed(context)) play(context) { holdSample }
     }
 
     /** The switch went off: give the pool back. */
     fun release() {
         pool?.release()
         pool = null
-        loaded = false
-        waiting = false
+        loaded.clear()
+        waiting.clear()
     }
 
     private fun allowed(context: Context): Boolean {
@@ -78,9 +85,14 @@ object Sounds {
         return SoundRules.allowed(on, audio.ringerMode)
     }
 
-    private fun play(context: Context) {
+    // [which] is read after the pool is loaded, as the sample ids exist only then.
+    private fun play(
+        context: Context,
+        which: () -> Int,
+    ) {
         val ready = pool ?: load(context)
-        if (loaded) ready.play(sample, VOLUME, VOLUME, 1, 0, 1f) else waiting = true
+        val id = which()
+        if (id in loaded) ready.play(id, VOLUME, VOLUME, 1, 0, 1f) else waiting.add(id)
     }
 
     private fun load(context: Context): SoundPool {
@@ -97,11 +109,11 @@ object Sounds {
                 .setAudioAttributes(attributes)
                 .build()
         made.setOnLoadCompleteListener { loadedPool, id, status ->
-            loaded = status == 0
-            if (loaded && waiting) loadedPool.play(id, VOLUME, VOLUME, 1, 0, 1f)
-            waiting = false
+            if (status == 0) loaded.add(id)
+            if (waiting.remove(id) && status == 0) loadedPool.play(id, VOLUME, VOLUME, 1, 0, 1f)
         }
-        sample = made.load(context.applicationContext, R.raw.dial_tick, 1)
+        tickSample = made.load(context.applicationContext, R.raw.dial_tick, 1)
+        holdSample = made.load(context.applicationContext, R.raw.hold_grip, 1)
         pool = made
         return made
     }
