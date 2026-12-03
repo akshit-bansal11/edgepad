@@ -35,8 +35,8 @@ import me.akshitbansal.edgepad.screens.AiScreen
 import me.akshitbansal.edgepad.screens.AppearanceScreen
 import me.akshitbansal.edgepad.screens.CaptureSettingsScreen
 import me.akshitbansal.edgepad.screens.ControlsPlan
-import me.akshitbansal.edgepad.screens.ControlsSettingsScreen
 import me.akshitbansal.edgepad.screens.ControlsPopup
+import me.akshitbansal.edgepad.screens.ControlsSettingsScreen
 import me.akshitbansal.edgepad.screens.CornersScreen
 import me.akshitbansal.edgepad.screens.DataUsesScreen
 import me.akshitbansal.edgepad.screens.DeviceChip
@@ -57,8 +57,8 @@ import me.akshitbansal.edgepad.screens.RingGauge
 import me.akshitbansal.edgepad.screens.SettingsPages
 import me.akshitbansal.edgepad.screens.SettingsScreen
 import me.akshitbansal.edgepad.screens.ShapeDrawScreen
-import me.akshitbansal.edgepad.screens.SurfaceSettingsScreen
 import me.akshitbansal.edgepad.screens.StencilIcon
+import me.akshitbansal.edgepad.screens.SurfaceSettingsScreen
 import me.akshitbansal.edgepad.screens.SystemScreen
 import me.akshitbansal.edgepad.screens.Tiles
 import me.akshitbansal.edgepad.screens.TipCard

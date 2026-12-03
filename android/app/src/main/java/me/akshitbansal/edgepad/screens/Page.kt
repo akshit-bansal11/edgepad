@@ -974,9 +974,7 @@ class Ui(
         label: CharSequence,
         tile: Tile,
         control: View,
-    ): LinearLayout {
-        return segmentedField(tiledLabel(label, tile), control)
-    }
+    ): LinearLayout = segmentedField(tiledLabel(label, tile), control)
 
     /** A row's name with its own icon before it. */
     private fun tiledLabel(
