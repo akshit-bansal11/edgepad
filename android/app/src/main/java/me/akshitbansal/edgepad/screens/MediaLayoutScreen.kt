@@ -301,13 +301,9 @@ object MediaLayoutScreen {
         }
 
         // The widgets are drawn by the painter the surface uses, with made-up values, so what is dragged is what the
-        // surface shows, at the size the chosen scale gives it. Editing the media they sit at 38 %, out of reach.
-        private val painter =
-            if (scope == Scope.WIDGETS) {
-                WidgetPainter(context, settings, palette.ink, palette.accent, true)
-            } else {
-                WidgetPainter(context, settings, faded(palette.ink), faded(palette.accent), true)
-            }.also { it.sample() }
+        // surface shows, at the size the chosen scale gives it. Editing the media they sit at 38 % (a layer in
+        // drawBelow fades them, colours and all), out of reach.
+        private val painter = WidgetPainter(context, settings, palette.ink, palette.accent, true).also { it.sample() }
 
         // Editing the media, the widgets that are switched on stay where they are: read once, drawn and not moved.
         private val fixedWidgets =
@@ -608,6 +604,8 @@ object MediaLayoutScreen {
         override fun drawBelow(canvas: Canvas) {
             strip.draw(canvas)
             for (i in topIcons.indices) dimPainter.drawTopButton(canvas, ghosts[i], topIcons[i], false, false)
+            // The stat tiles keep their own colours whatever ink they are given, so the layer fades them instead.
+            val layer = if (fixedWidgets.isEmpty()) -1 else canvas.saveLayerAlpha(null, (DIM * OPAQUE).toInt())
             for (i in fixedWidgets.indices) {
                 val (fx, fy) = fixedAt[i]
                 painter.drawAt(
@@ -620,6 +618,7 @@ object MediaLayoutScreen {
                     fixedScale[i],
                 )
             }
+            if (layer >= 0) canvas.restoreToCount(layer)
             for (i in dials.indices) {
                 dimPainter.drawDial(
                     canvas,
@@ -809,6 +808,7 @@ object MediaLayoutScreen {
             const val DASH_DP = 6f
             const val DASH_GAP_DP = 4f
             const val DIM = 0.38f
+            const val OPAQUE = 255
             const val ALPHA_SHIFT = 24
             const val DIAL_GAP_DP = 16f
             const val TOP_CENTRE = 0.5f
