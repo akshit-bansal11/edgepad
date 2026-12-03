@@ -157,18 +157,27 @@ public sealed class LinuxKeyProtectorTests : IDisposable
     public void AKeyringThatDoesNotAnswerOrIsLockedIsNotNowButOneWithNoItemIsAKeyGone()
     {
         var keyring = new Keyring();
-        var wrap = new KeyringWrappingKey(keyring);
+        long clock = 0;
+        var wrap = new KeyringWrappingKey(keyring, () => clock);
 
         keyring.Answers = false;
         Assert.Null(wrap.Get(false));
         Assert.True(wrap.Locked);
 
+        // A "not now" answer stands for a while: the keyring is not asked again at once.
         keyring.Answers = true;
         keyring.Item = "/item/1";
         keyring.ItemLocked = true;
+        keyring.Asked = 0;
+        Assert.Null(wrap.Get(false));
+        Assert.Equal(0, keyring.Asked);
+
+        clock += KeyringWrappingKey.RetryMs;
         Assert.Null(wrap.Get(false));
         Assert.True(wrap.Locked);
+        Assert.Equal(1, keyring.Asked);
 
+        clock += KeyringWrappingKey.RetryMs;
         keyring.Item = null;
         Assert.Null(wrap.Get(false));
         Assert.False(wrap.Locked);
@@ -193,7 +202,13 @@ public sealed class LinuxKeyProtectorTests : IDisposable
 
         public bool IsAbsent => Absent;
 
-        public string? OpenSession() => Answers ? "/session/1" : null;
+        public int Asked { get; set; }
+
+        public string? OpenSession()
+        {
+            Asked++;
+            return Answers ? "/session/1" : null;
+        }
 
         public string? DefaultCollection() => null;
 

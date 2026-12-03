@@ -85,7 +85,8 @@ log_since() { # <offset>: the log from a recorded byte offset, so phases never r
 wait_log() {
   local off="$1" pat="$2" secs="$3" label="$4" i
   for i in $(seq 1 "$secs"); do
-    if log_since "$off" | grep -qE "$pat"; then return 0; fi
+    # A here-string, not a pipe: with pipefail, grep -q quitting early can fail the writer.
+    if grep -qE "$pat" <<<"$(log_since "$off")"; then return 0; fi
     sleep 1
   done
   log_since "$off" | tail -n 60 >"$OUT/logtail-$label.txt" || true
@@ -428,8 +429,8 @@ elif [ -n "$A_ID" ] && [ "$HAVE_NEW" = 1 ]; then
   if wait_laptop_up b-listen; then
     # The log must show this branch's build starting, not the old one still holding the lock.
     if wait_log "$off" 'Edgepad [^ ]+ starting' 30 b-new-build-started &&
-      ! log_since "$off" | grep -q 'not started: another copy'; then
-      if log_since "$off" | grep -E 'Edgepad [^ ]+ starting' | grep -qv "Edgepad $OLD_VERSION starting"; then
+      ! grep -q 'not started: another copy' <<<"$(log_since "$off")"; then
+      if grep -E 'Edgepad [^ ]+ starting' <<<"$(log_since "$off")" | grep -qv "Edgepad $OLD_VERSION starting"; then
         rec PASS b-new-build-started
       else
         rec FAIL b-new-build-started "the log shows only the old version $OLD_VERSION starting"
@@ -445,10 +446,10 @@ elif [ -n "$A_ID" ] && [ "$HAVE_NEW" = 1 ]; then
     if wait_log "$off2" "Connected link:$A_ID" 60 b-connected; then rec PASS b-connected; else
       rec FAIL b-connected "phone did not reconnect to the migrated pairing in 60 s (see ui-b-connected.xml)"
     fi
-    if log_since "$off" | grep -qE 'Moved 1 paired phone\(s\) from'; then rec PASS b-migrated; else
+    if grep -qE 'Moved 1 paired phone\(s\) from' <<<"$(log_since "$off")"; then rec PASS b-migrated; else
       rec FAIL b-migrated "no 'Moved 1 paired phone(s) from' in the log"
     fi
-    if log_since "$off" | grep -qE 'Refused link:|Paired link:'; then
+    if grep -qE 'Refused link:|Paired link:' <<<"$(log_since "$off")"; then
       rec FAIL b-no-refusal "the upgraded laptop refused or re-paired the phone"
     else rec PASS b-no-refusal; fi
     # The phone sends its device id (TEXT 43) right after the handshake.

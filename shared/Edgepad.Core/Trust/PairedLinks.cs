@@ -767,6 +767,9 @@ internal sealed class PairedLinks
             || Base64(parts[2]) is not { } data
             || (parts[3].Length > 0 && !IsDeviceId(parts[3]))
             || !long.TryParse(parts[4], NumberStyles.None, CultureInfo.InvariantCulture, out var added)
+
+            // Past 9999-12-31 DateTimeOffset.FromUnixTimeSeconds throws, and the sweep would on every start.
+            || added > 253402300799
             || (parts[1] == Plain && data.Length != KeyLength))
         {
             return null;

@@ -95,7 +95,7 @@ internal sealed class LinuxKeyProtector(Func<bool, byte[]?> wrappingKey, Func<bo
 /// every connection. Made only when no such item exists at all: a locked one is never replaced, or every key it sealed
 /// would be lost.
 /// </summary>
-internal sealed class KeyringWrappingKey(ISecretService service)
+internal sealed class KeyringWrappingKey(ISecretService service, Func<long>? clockMs = null)
 {
     private const int KeySize = 32;
 
@@ -108,6 +108,7 @@ internal sealed class KeyringWrappingKey(ISecretService service)
     private readonly Lock gate = new();
     private byte[]? key;
     private bool locked;
+    private long failedAt = long.MinValue;
 
     /// <summary>
     /// True when the last read could not get the key for now: no answer from the keyring, a locked item, or a failed read.
@@ -124,13 +125,31 @@ internal sealed class KeyringWrappingKey(ISecretService service)
         }
     }
 
-    // ponytail: a failure is not cached, so with no keyring every Protect asks the bus again (one quick refusal, at most
-    // the bus's 2 s deadline); keys are written only when a phone pairs or sends its id, so that stays rare.
+    /// <summary>How long a read that could not get the key for now stands before the keyring is asked again.</summary>
+    internal const long RetryMs = 10_000;
+
+    // PairedLinks asks under its lock, and a keyring that is starting or hung would otherwise cost every lookup and write
+    // up to the bus's 2 s deadline. Locked keeps the last read's answer meanwhile.
     public byte[]? Get(bool create)
     {
         lock (gate)
         {
-            return key ??= Read(create);
+            if (key is not null)
+            {
+                return key;
+            }
+
+            var at = clockMs?.Invoke() ?? Environment.TickCount64;
+            if (failedAt != long.MinValue && at - failedAt < RetryMs)
+            {
+                return null;
+            }
+
+            key = Read(create);
+
+            // Only "not now" stands: no item, or no Secret Service at all, is a quick answer and stays fresh.
+            failedAt = key is null && locked ? at : long.MinValue;
+            return key;
         }
     }
 

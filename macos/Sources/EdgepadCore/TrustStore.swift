@@ -257,7 +257,7 @@ public final class TrustStore {
     /// Every last-connected time, read once; nil when the file is there and cannot be read, so a caller never takes
     /// that for "never connected".
     public func lastConnectedTimes() -> ((String) -> Date?)? {
-        guard let connections else { return { _ in nil } }
+        guard let connections else { return nil }
         return connections.trySnapshot()
     }
 
