@@ -26,7 +26,7 @@ internal sealed class PairedLinks
 
     private const string LinkPrefix = "link:";
 
-    // How the key is stored: plain is the key itself; otherwise the IKeyProtector.Scheme that sealed it (dpapi).
+    // How the key is stored: plain is the key itself; otherwise the IKeyProtector.Scheme that sealed it (dpapi, secretservice).
     private const string Plain = "plain";
 
     private static readonly char[] LineBreaks = ['\r', '\n'];
@@ -72,7 +72,7 @@ internal sealed class PairedLinks
     /// Where 5.2.9 kept the pairings (<c>paired-links.txt</c>); <see cref="FileName"/> is kept in the same folder.
     /// </param>
     /// <param name="now">The clock pairings are stamped with; the system's by default.</param>
-    /// <param name="protector">How keys are kept at rest; null keeps them as they are (Linux: a private file is all).</param>
+    /// <param name="protector">How keys are kept at rest; null keeps them as they are, in a private file.</param>
     public PairedLinks(string legacyPath, Func<DateTimeOffset>? now = null, IKeyProtector? protector = null)
     {
         this.legacyPath = legacyPath;
@@ -555,13 +555,9 @@ internal sealed class PairedLinks
         }
 
         var stamp = now().ToUnixTimeSeconds();
+        // A key the protector refuses (no keyring answering) moves over plain, as the old file held it, and Seal logged it;
+        // Write protects it the next time the file is written and the protector works.
         var moved = old.ConvertAll(link => Seal(new Link(link.Id, Plain, [.. link.Data], "", stamp, link.Name)));
-        if (protector is not null && moved.Exists(link => link.Scheme == Plain))
-        {
-            // Seal logged it; the keys stay in the old file, as they are, until a start where they can be protected.
-            legacy = true;
-            return;
-        }
 
         try
         {

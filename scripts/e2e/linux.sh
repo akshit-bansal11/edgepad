@@ -409,11 +409,13 @@ elif [ -n "$A_ID" ] && [ "$HAVE_NEW" = 1 ]; then
     if log_since "$off" | grep -qE 'Refused link:|Paired link:'; then
       rec FAIL b-no-refusal "the upgraded laptop refused or re-paired the phone"
     else rec PASS b-no-refusal; fi
+    # secretservice when a keyring answered; plain when none did (the runner usually has no Secret Service).
+    scheme=$(cut -f2 "$CFG/pairings.txt" 2>/dev/null || true)
     if [ -f "$CFG/pairings.txt" ] && [ ! -e "$CFG/paired-links.txt" ] && [ "$(wc -l <"$CFG/pairings.txt")" = 1 ] &&
-      [ "$(cut -f2 "$CFG/pairings.txt")" = plain ] && cut -f5 "$CFG/pairings.txt" | grep -qE '^[0-9]+$'; then
-      rec PASS b-store
+      { [ "$scheme" = plain ] || [ "$scheme" = secretservice ]; } && cut -f5 "$CFG/pairings.txt" | grep -qE '^[0-9]+$'; then
+      rec PASS b-store "scheme $scheme"
     else
-      rec FAIL b-store "expected pairings.txt, 1 line, scheme plain, numeric added time, and no paired-links.txt"
+      rec FAIL b-store "expected pairings.txt, 1 line, scheme plain or secretservice (got '$scheme'), numeric added time, and no paired-links.txt"
     fi
     # The phone sends its device id (TEXT 43) right after the handshake.
     got=0

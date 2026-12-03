@@ -2,7 +2,8 @@ namespace Edgepad.Trust;
 
 /// <summary>
 /// How <see cref="PairedLinks"/> keeps a pairing key at rest: DPAPI for this Windows user (DpapiKeyProtector in the
-/// Windows app). Linux has none and keeps the key as it is, in a 0600 file in a 0700 folder (<see cref="PrivateStorage"/>).
+/// Windows app), AES-GCM under a wrapping key from the desktop's Secret Service on Linux (LinuxKeyProtector). When it
+/// fails, the key is kept as it is, in a 0600 file in a 0700 folder (<see cref="PrivateStorage"/>).
 /// Neither method throws: a failure is null.
 /// </summary>
 internal interface IKeyProtector

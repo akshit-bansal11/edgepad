@@ -350,16 +350,22 @@ public sealed class PairedLinksTests : IDisposable
     }
 
     [Fact]
-    public void WhenKeysCannotBeProtectedThe529FileKeepsWorkingAndIsKept()
+    public void WhenKeysCannotBeProtectedThe529FileMovesOverPlainAndIsProtectedLater()
     {
         WriteLegacy(LegacyLine(Phone, Key, "Pixel"));
 
         Assert.True(Protected(protects: false).TryGet(Phone, out var key, out _));
 
         Assert.Equal(Key, key);
-        Assert.True(File.Exists(LegacyPath));
-        Assert.True(Protected().TryGet(Phone, out _, out _));
         Assert.False(File.Exists(LegacyPath));
+        Assert.Contains("\tplain\t", File.ReadAllText(FilePath), StringComparison.Ordinal);
+
+        // The next write with a working protector seals the plain row.
+        var links = Protected();
+        Assert.True(links.Add(Other, NewerKey, "Tablet"));
+        Assert.DoesNotContain("\tplain\t", File.ReadAllText(FilePath), StringComparison.Ordinal);
+        Assert.True(links.TryGet(Phone, out key, out _));
+        Assert.Equal(Key, key);
     }
 
     [Fact]

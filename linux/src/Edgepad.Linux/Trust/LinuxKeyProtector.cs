@@ -1,0 +1,147 @@
+using System.Security.Cryptography;
+using System.Text;
+using Edgepad.Dashboard;
+using Edgepad.Platform;
+
+namespace Edgepad.Trust;
+
+/// <summary>
+/// Keeps the Wi-Fi and USB pairing keys encrypted at rest on Linux: AES-GCM under one random 32-byte wrapping key that
+/// lives in the desktop's Secret Service (GNOME Keyring, KWallet), stored as nonce|cipher|tag. A copy of
+/// <c>pairings.txt</c> alone then does not let anyone resume a phone's link. With no keyring answering, or a locked one,
+/// <see cref="Protect"/> is null and <see cref="PairedLinks"/> keeps the keys plain in its private file, as before; a key
+/// whose wrapping key is gone reads as no pairing, so that phone pairs again. Never throws.
+/// </summary>
+/// <param name="wrappingKey">
+/// The 32-byte wrapping key, or null when it cannot be had; true asks for it to be made when there is none yet.
+/// The keyring by default (<see cref="KeyringWrappingKey"/>); a seam for tests.
+/// </param>
+internal sealed class LinuxKeyProtector(Func<bool, byte[]?> wrappingKey) : IKeyProtector
+{
+    private const int KeySize = 32;
+    private const int NonceSize = 12;
+    private const int TagSize = 16;
+
+    private int unencryptedLogged;
+
+    public LinuxKeyProtector()
+        : this(new KeyringWrappingKey(new DbusSecretService(Bus.OnSession())).Get)
+    {
+    }
+
+    public string Scheme => "secretservice";
+
+    public byte[]? Protect(byte[] key)
+    {
+        if (wrappingKey(true) is not { Length: KeySize } wrap)
+        {
+            if (Interlocked.Exchange(ref unencryptedLogged, 1) == 0)
+            {
+                Log.Write("No keyring answered, so pairing keys are stored unencrypted, in a file only this account can open");
+            }
+
+            return null;
+        }
+
+        try
+        {
+            var stored = new byte[NonceSize + key.Length + TagSize];
+            var nonce = stored.AsSpan(0, NonceSize);
+            RandomNumberGenerator.Fill(nonce);
+            using var aes = new AesGcm(wrap, TagSize);
+            aes.Encrypt(nonce, key, stored.AsSpan(NonceSize, key.Length), stored.AsSpan(NonceSize + key.Length, TagSize));
+            return stored;
+        }
+        catch (CryptographicException)
+        {
+            return null;
+        }
+    }
+
+    public byte[]? Unprotect(byte[] stored)
+    {
+        if (stored.Length < NonceSize + TagSize || wrappingKey(false) is not { Length: KeySize } wrap)
+        {
+            return null;
+        }
+
+        try
+        {
+            var key = new byte[stored.Length - NonceSize - TagSize];
+            using var aes = new AesGcm(wrap, TagSize);
+            aes.Decrypt(stored.AsSpan(0, NonceSize), stored.AsSpan(NonceSize, key.Length), stored.AsSpan(NonceSize + key.Length, TagSize), key);
+            return key;
+        }
+        catch (CryptographicException)
+        {
+            // A wrong wrapping key or a changed byte: the tag does not match.
+            return null;
+        }
+    }
+}
+
+/// <summary>
+/// The pairing keys' wrapping key in the Secret Service, one item tagged <c>application=me.akshitbansal.edgepad</c>,
+/// <c>kind=pairing-key-wrap</c>, kept as base64 text. Read once and then held in memory, so the keyring is not asked on
+/// every connection. Made only when no such item exists at all: a locked one is never replaced, or every key it sealed
+/// would be lost.
+/// </summary>
+internal sealed class KeyringWrappingKey(ISecretService service)
+{
+    private const int KeySize = 32;
+
+    private static readonly Dictionary<string, string> Attributes = new(StringComparer.Ordinal)
+    {
+        ["application"] = "me.akshitbansal.edgepad",
+        ["kind"] = "pairing-key-wrap",
+    };
+
+    private readonly Lock gate = new();
+    private byte[]? key;
+
+    // ponytail: a failure is not cached, so with no keyring every Protect asks the bus again (one quick refusal, at most
+    // the bus's 2 s deadline); keys are written only when a phone pairs or sends its id, so that stays rare.
+    public byte[]? Get(bool create)
+    {
+        lock (gate)
+        {
+            return key ??= Read(create);
+        }
+    }
+
+    private byte[]? Read(bool create)
+    {
+        if (service.OpenSession() is not { } session || service.Search(Attributes) is not { } found)
+        {
+            return null;
+        }
+
+        if (found.Unlocked.Length > 0)
+        {
+            return service.GetSecret(found.Unlocked[0], session) is { } secret ? Decode(secret) : null;
+        }
+
+        if (found.Locked.Length > 0 || !create || service.DefaultCollection() is not { } collection || collection == "/")
+        {
+            return null;
+        }
+
+        var fresh = RandomNumberGenerator.GetBytes(KeySize);
+        return service.Create(collection, session, "Edgepad pairing keys", Attributes, Encoding.ASCII.GetBytes(Convert.ToBase64String(fresh)))
+            ? fresh
+            : null;
+    }
+
+    private static byte[]? Decode(byte[] secret)
+    {
+        try
+        {
+            var bytes = Convert.FromBase64String(Encoding.ASCII.GetString(secret));
+            return bytes.Length == KeySize ? bytes : null;
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
+    }
+}
