@@ -256,6 +256,18 @@ internal sealed class PairedLinks
         }
     }
 
+    /// <summary>Whether <see cref="SweepIfDue"/> would run now: it has not run this run, or not for a day.</summary>
+    public bool SweepDue
+    {
+        get
+        {
+            lock (gate)
+            {
+                return lastSweep is not { } last || now() - last >= TimeSpan.FromDays(1);
+            }
+        }
+    }
+
     /// <summary>
     /// Removes every pairing that has no device id and has not connected for <see cref="MaxIdle"/>: by
     /// <paramref name="lastConnected"/> (the trust file's last-connected time for its <c>link:</c> address), or by when

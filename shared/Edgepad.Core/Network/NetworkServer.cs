@@ -246,6 +246,12 @@ internal sealed class NetworkServer(
     /// </summary>
     private void Sweep()
     {
+        // The clock first: reading the last-connected times on every connection would cost a file read for each.
+        if (!paired.SweepDue)
+        {
+            return;
+        }
+
         // Times that cannot be read would make every phone look unused: no sweep until they can (Read logs why).
         if (trust.Connections.TrySnapshot() is not { } lastConnected)
         {

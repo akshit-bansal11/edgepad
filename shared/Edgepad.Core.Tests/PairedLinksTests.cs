@@ -260,13 +260,17 @@ public sealed class PairedLinksTests : IDisposable
 
         // Not yet 30 days: nothing goes.
         clock = clock.AddHours((29 * 24) + 12);
+        Assert.True(links.SweepDue);
         Assert.Empty(links.SweepIfDue(LastConnected));
+        Assert.False(links.SweepDue);
 
         // Past 30 days, but the sweep already ran less than a day ago.
         clock = clock.AddHours(18);
+        Assert.False(links.SweepDue);
         Assert.Empty(links.SweepIfDue(LastConnected));
 
         clock = clock.AddHours(8);
+        Assert.True(links.SweepDue);
         Assert.Equal([(Phone, "Old phone")], links.SweepIfDue(LastConnected));
         Assert.Equal([(Other, "New phone"), (Third, "Seen lately")], NewLinks().List());
     }
