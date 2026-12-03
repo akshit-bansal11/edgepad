@@ -14,6 +14,7 @@ log="$HOME/Library/Logs/Edgepad/edgepad.log"
 state="$tmp/phone-state.txt"
 code_file="$tmp/code.txt"
 port=47321
+bundle_id=me.akshitbansal.edgepad
 failed=0
 
 mkdir -p "$out/logs"
@@ -78,6 +79,62 @@ redacted_copy() {
   done
 }
 
+# Grants a TCC service to the app the way a user's Allow would, by writing the row into one TCC.db. The schema moves
+# between macOS versions, so only the columns this one has are written (its .schema goes to e2e-out/tcc-schema.txt).
+tcc_insert() {
+  local db="$1" service="$2" cols have names="" values="" c v
+  have="$(sudo sqlite3 "$db" "select name from pragma_table_info('access')" 2>/dev/null)" || return 1
+  [ -n "$have" ] || return 1
+  for c in service client client_type auth_value auth_reason auth_version indirect_object_identifier flags \n    last_modified; do
+    case "$c" in
+      service) v="'$service'" ;;
+      client) v="'$bundle_id'" ;;
+      client_type|auth_reason|flags) v=0 ;;
+      auth_value) v=2 ;;
+      auth_version) v=1 ;;
+      indirect_object_identifier) v="'UNUSED'" ;;
+      last_modified) v="$(date +%s)" ;;
+    esac
+    if grep -qx "$c" <<<"$have"; then names+="${names:+,}$c"; values+="${values:+,}$v"; fi
+  done
+  sudo sqlite3 "$db" "insert or replace into access ($names) values ($values)" >>"$out/tcc-grant.txt" 2>&1
+}
+
+# Pre-grants Bluetooth, Accessibility and event posting before an app is launched, so no permission prompt stacks up
+# in front of it and holds the main thread. Writes the tcc-grant line.
+tcc_grant() {
+  local user_db="$HOME/Library/Application Support/com.apple.TCC/TCC.db"
+  local system_db="/Library/Application Support/com.apple.TCC/TCC.db"
+  : > "$out/tcc-grant.txt"
+  { sudo sqlite3 "$user_db" .schema; sudo sqlite3 "$system_db" .schema; } > "$out/tcc-schema.txt" 2>&1 || true
+  if tcc_insert "$user_db" kTCCServiceBluetoothAlways \
+    && tcc_insert "$system_db" kTCCServiceAccessibility \
+    && tcc_insert "$system_db" kTCCServicePostEvent; then
+    sudo killall tccd >/dev/null 2>&1 || true
+    sleep 2
+    pass "tcc-grant: Bluetooth, Accessibility and PostEvent written to TCC.db for $bundle_id"
+  else
+    skip "tcc-grant" "TCC.db not writable, see tcc-grant.txt and tcc-schema.txt; prompts may block the apps"
+  fi
+}
+
+# Fallback for a prompt still on screen: presses Allow in whichever process shows one. Bounded: one pass, no loop.
+click_allow() {
+  shot "prompts-before"
+  perl -e 'alarm 30; exec @ARGV' osascript >>"$out/click-allow.txt" 2>&1 <<'OSA' || true
+tell application "System Events"
+  repeat with p in (every process whose background only is false or name is "UserNotificationCenter")
+    try
+      repeat with w in windows of p
+        if exists button "Allow" of w then click button "Allow" of w
+      end repeat
+    end try
+  end repeat
+end tell
+OSA
+  shot "prompts-after"
+}
+
 # The fake phone is the xunit fact in shared/Edgepad.Core.Tests/E2ePhone.cs.
 phone() {
   local mode="$1"; shift
@@ -119,6 +176,7 @@ mkdir -p "$support"
 chmod 700 "$support"
 printf 'enabled=1\nport=%s\n' "$port" > "$support/network.txt"
 chmod 600 "$support/network.txt"
+tcc_grant
 
 # 5. Phase A: pair with 5.2.9.
 paired=0
@@ -128,6 +186,7 @@ elif [ "$ax" -eq 0 ]; then
   skip "pair-$old_version" "no Accessibility on this runner (AX_OK=0)"
 else
   open -n "$old/Edgepad.app"
+  wait_for 15 "the old app to listen on $port" listening >/dev/null || click_allow
   if wait_for 60 "the old app to listen on $port" listening || { diagnose old; false; }; then
     shot mac-a-start
     phone pair EDGEPAD_E2E_CODE_OUT="$code_file" >"$out/phone-pair.txt" 2>&1 &
@@ -197,6 +256,7 @@ else
   cp -R "$tmp/new/Edgepad.app" "$tmp/new-app/Edgepad.app"
   open -n "$tmp/new-app/Edgepad.app"
   shot mac-b-start
+  wait_for 15 "the new app to listen on $port" listening >/dev/null || click_allow
   if wait_for 60 "the new app to listen on $port" listening || { diagnose new; false; }; then
     # Action 23 is NOTIFICATIONS, which the Mac answers with fn+N.
     if phone resume EDGEPAD_E2E_ACTION=23 >"$out/phone-resume.txt" 2>&1; then phone_rc=0; else phone_rc=$?; fi
