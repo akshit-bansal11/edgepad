@@ -65,7 +65,7 @@ internal sealed class PairedLinks
     // When SweepIfDue last ran, this run.
     private DateTimeOffset? lastSweep;
 
-    /// <summary>How long a pairing with no device id may go unused before <see cref="SweepIfDue"/> removes it.</summary>
+    /// <summary>How long a pairing may go unused before <see cref="SweepIfDue"/> removes it.</summary>
     public static readonly TimeSpan MaxIdle = TimeSpan.FromDays(30);
 
     /// <param name="legacyPath">
@@ -118,13 +118,20 @@ internal sealed class PairedLinks
     public static bool IsDeviceId(string text) => text.Length == 32 && text.All(c => char.IsAsciiDigit(c) || c is >= 'a' and <= 'f');
 
     /// <summary>The key and name a phone was paired with; false for a phone not paired, and for every phone while the file cannot be read.</summary>
-    public bool TryGet(string idHex, out byte[] key, out string name)
+    public bool TryGet(string idHex, out byte[] key, out string name) => TryGet(idHex, out key, out name, out _);
+
+    /// <summary>
+    /// As <see cref="TryGet(string, out byte[], out string)"/>; <paramref name="later"/> is true when the phone is paired
+    /// but its key cannot be opened just now (<see cref="IKeyProtector.Locked"/>), so it should try again, not pair again.
+    /// </summary>
+    public bool TryGet(string idHex, out byte[] key, out string name, out bool later)
     {
         string? unreadable = null;
         lock (gate)
         {
             key = [];
             name = "";
+            later = false;
             if (denied.Contains(idHex) || !TryRead(out var links) || Find(links, idHex) is not { } found)
             {
                 return false;
@@ -135,6 +142,13 @@ internal sealed class PairedLinks
                 key = opened;
                 name = found.Name;
                 return true;
+            }
+
+            // A locked keyring: the key is fine and opens once the keyring is unlocked, so nobody is told it is lost.
+            if (protector is { Locked: true } && found.Scheme == protector.Scheme)
+            {
+                later = true;
+                return false;
             }
 
             // Kept on disk, never guessed at or crashed on: the phone is told it is not paired, pairs again, and that
@@ -269,10 +283,11 @@ internal sealed class PairedLinks
     }
 
     /// <summary>
-    /// Removes every pairing that has no device id and has not connected for <see cref="MaxIdle"/>: by
+    /// Removes every pairing that has not connected for <see cref="MaxIdle"/>: by
     /// <paramref name="lastConnected"/> (the trust file's last-connected time for its <c>link:</c> address), or by when
-    /// it was paired or moved into this file, whichever is later. A phone that ever sent its device id is never removed
-    /// this way. Runs at most once a day; returns the pairings removed, for the caller to take out of the trust file
+    /// it was paired or moved into this file, whichever is later. A device id does not exempt it: the phone keeps its
+    /// device secret beside its phone id, so a reinstalled phone comes back with both new, and only this removes its
+    /// old pairing. Runs at most once a day; returns the pairings removed, for the caller to take out of the trust file
     /// too. Each removal is logged by name only. Never moves <see cref="Generation"/>.
     /// </summary>
     public IReadOnlyList<(string Id, string Name)> SweepIfDue(Func<string, DateTimeOffset?> lastConnected)
@@ -291,7 +306,7 @@ internal sealed class PairedLinks
                 return [];
             }
 
-            var stale = links.FindAll(link => link.DeviceId.Length == 0 && link.Added > 0 && at - LastUsed(link, lastConnected) > MaxIdle);
+            var stale = links.FindAll(link => link.Added > 0 && at - LastUsed(link, lastConnected) > MaxIdle);
             if (stale.Count == 0)
             {
                 return [];

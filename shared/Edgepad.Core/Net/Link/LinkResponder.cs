@@ -461,8 +461,16 @@ internal static class LinkResponder
         TimeSpan wait)
     {
         var address = AddressOf(request.PhoneId);
-        if (!paired.TryGet(Convert.ToHexStringLower(request.PhoneId), out var key, out var name))
+        if (!paired.TryGet(Convert.ToHexStringLower(request.PhoneId), out var key, out var name, out var later))
         {
+            // Busy, not unknown: the phone keeps its key and says to try again, instead of dropping the pairing.
+            if (later)
+            {
+                LinkWire.Write(raw, LinkWire.Status(LinkWire.StatusBusy));
+                log($"Refused {address} for now: its pairing key is in the keyring, which is locked");
+                return null;
+            }
+
             LinkWire.Write(raw, LinkWire.Status(LinkWire.StatusUnknownPhone));
             log($"Refused {address}: it is not paired with this laptop, or the pairings cannot be read");
             return null;

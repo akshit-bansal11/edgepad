@@ -133,4 +133,22 @@ public sealed class LinuxKeyProtectorTests : IDisposable
         Assert.False(links.TryGet(Phone, out _, out _));
         Assert.Equal(["Pixel"], told);
     }
+
+    [Fact]
+    public void ALockedKeyringMakesThePhoneWaitAndTheKeyOpensOnceItIsUnlocked()
+    {
+        Assert.True(new PairedLinks(Legacy, protector: With(Wrap)).Add(Phone, Key, "Pixel"));
+        var locked = true;
+        var told = new List<string>();
+        var links = new PairedLinks(Legacy, protector: new LinuxKeyProtector(_ => locked ? null : Wrap, () => locked)) { KeyUnreadable = told.Add };
+
+        Assert.False(links.TryGet(Phone, out _, out _, out var later));
+        Assert.True(later);
+        Assert.Empty(told);
+
+        locked = false;
+        Assert.True(links.TryGet(Phone, out var key, out _, out later));
+        Assert.False(later);
+        Assert.Equal(Key, key);
+    }
 }

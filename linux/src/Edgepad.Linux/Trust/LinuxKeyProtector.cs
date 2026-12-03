@@ -10,13 +10,15 @@ namespace Edgepad.Trust;
 /// lives in the desktop's Secret Service (GNOME Keyring, KWallet), stored as nonce|cipher|tag. A copy of
 /// <c>pairings.txt</c> alone then does not let anyone resume a phone's link. With no keyring answering, or a locked one,
 /// <see cref="Protect"/> is null and <see cref="PairedLinks"/> keeps the keys plain in its private file, as before; a key
-/// whose wrapping key is gone reads as no pairing, so that phone pairs again. Never throws.
+/// whose wrapping key is gone reads as no pairing, so that phone pairs again. A key whose keyring is only locked is not
+/// gone (<see cref="Locked"/>): that phone is asked to try again later. Never throws.
 /// </summary>
 /// <param name="wrappingKey">
 /// The 32-byte wrapping key, or null when it cannot be had; true asks for it to be made when there is none yet.
 /// The keyring by default (<see cref="KeyringWrappingKey"/>); a seam for tests.
 /// </param>
-internal sealed class LinuxKeyProtector(Func<bool, byte[]?> wrappingKey) : IKeyProtector
+/// <param name="keyringLocked">Whether the last null from <paramref name="wrappingKey"/> was a locked keyring; a seam for tests.</param>
+internal sealed class LinuxKeyProtector(Func<bool, byte[]?> wrappingKey, Func<bool>? keyringLocked = null) : IKeyProtector
 {
     private const int KeySize = 32;
     private const int NonceSize = 12;
@@ -25,11 +27,18 @@ internal sealed class LinuxKeyProtector(Func<bool, byte[]?> wrappingKey) : IKeyP
     private int unencryptedLogged;
 
     public LinuxKeyProtector()
-        : this(new KeyringWrappingKey(new DbusSecretService(Bus.OnSession())).Get)
+        : this(new KeyringWrappingKey(new DbusSecretService(Bus.OnSession())))
+    {
+    }
+
+    private LinuxKeyProtector(KeyringWrappingKey keyring)
+        : this(keyring.Get, () => keyring.Locked)
     {
     }
 
     public string Scheme => "secretservice";
+
+    public bool Locked => keyringLocked?.Invoke() ?? false;
 
     public byte[]? Protect(byte[] key)
     {
@@ -98,6 +107,19 @@ internal sealed class KeyringWrappingKey(ISecretService service)
 
     private readonly Lock gate = new();
     private byte[]? key;
+    private bool locked;
+
+    /// <summary>True when the last read found the item but locked: the key is there, and opens once the keyring is unlocked.</summary>
+    public bool Locked
+    {
+        get
+        {
+            lock (gate)
+            {
+                return locked;
+            }
+        }
+    }
 
     // ponytail: a failure is not cached, so with no keyring every Protect asks the bus again (one quick refusal, at most
     // the bus's 2 s deadline); keys are written only when a phone pairs or sends its id, so that stays rare.
@@ -111,10 +133,13 @@ internal sealed class KeyringWrappingKey(ISecretService service)
 
     private byte[]? Read(bool create)
     {
+        locked = false;
         if (service.OpenSession() is not { } session || service.Search(Attributes) is not { } found)
         {
             return null;
         }
+
+        locked = found.Unlocked.Length == 0 && found.Locked.Length > 0;
 
         if (found.Unlocked.Length > 0)
         {

@@ -32,6 +32,8 @@ APP_PID=""
 XVFB_PID=""
 WM_PID=""
 MPV_PID=""
+KEYRING_PID=""
+KEYRING=0
 HAVE_NEW=0
 HAVE_OLD=0
 HAVE_PHONE=0
@@ -219,6 +221,7 @@ finish() {
   [ -n "$MPV_PID" ] && kill "$MPV_PID" 2>/dev/null
   [ -n "$WM_PID" ] && kill "$WM_PID" 2>/dev/null
   [ -n "$XVFB_PID" ] && kill "$XVFB_PID" 2>/dev/null
+  [ -n "$KEYRING_PID" ] && kill "$KEYRING_PID" 2>/dev/null
   [ -n "${DBUS_SESSION_BUS_PID:-}" ] && kill "$DBUS_SESSION_BUS_PID" 2>/dev/null
   cp "$E2E_DATA"/Edgepad/edgepad.log* "$OUT/" 2>/dev/null
   if command -v adb >/dev/null 2>&1; then
@@ -252,7 +255,7 @@ trap finish EXIT
 # ---- 1. setup -----------------------------------------------------------------------------------------------
 sudo apt-get update -y >/dev/null
 sudo apt-get install -y --no-install-recommends xvfb xdotool openbox imagemagick x11-apps dbus-x11 mpv mpv-mpris \
-  ffmpeg playerctl libfontconfig1 libice6 libsm6 >/dev/null
+  ffmpeg playerctl libfontconfig1 libice6 libsm6 gnome-keyring libsecret-tools >/dev/null
 MPRIS_SO="$(dpkg -L mpv-mpris 2>/dev/null | grep -E 'mpris\.so$' | head -1 || true)"
 echo "mpv-mpris plugin: ${MPRIS_SO:-not found}" >"$OUT/mpris-plugin.txt"
 
@@ -346,6 +349,15 @@ XVFB_PID=$!
 export DISPLAY=:99
 wait_until 30 xdotool getdisplaygeometry || rec FAIL display "Xvfb did not come up"
 eval "$(dbus-launch --sh-syntax)"
+# A real Secret Service, unlocked as a desktop login leaves it, so 5.3.0 seals the pairing keys (scheme secretservice).
+# The password is empty: it only unlocks this run's throwaway login keyring.
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-$RT/run}"; mkdir -p -m 700 "$XDG_RUNTIME_DIR"
+eval "$(printf %s "" | gnome-keyring-daemon --unlock --components=secrets 2>"$OUT/keyring.txt" | sed 's/^/export /')"
+KEYRING_PID="${GNOME_KEYRING_PID:-$(pgrep -n -u "$(id -u)" gnome-keyring-d || true)}"
+if printf %s probe | secret-tool store --label=e2e-probe app edgepad-e2e 2>>"$OUT/keyring.txt" &&
+  [ "$(secret-tool lookup app edgepad-e2e 2>>"$OUT/keyring.txt")" = probe ]; then KEYRING=1; else KEYRING=0; fi
+echo "keyring up: $KEYRING" >>"$OUT/keyring.txt"
+if [ "$KEYRING" = 1 ]; then rec PASS keyring-up; else rec FAIL keyring-up "gnome-keyring did not store and read back a secret (see keyring.txt)"; fi
 openbox >"$OUT/openbox.txt" 2>&1 &
 WM_PID=$!
 sleep 2
@@ -409,13 +421,13 @@ elif [ -n "$A_ID" ] && [ "$HAVE_NEW" = 1 ]; then
     if log_since "$off" | grep -qE 'Refused link:|Paired link:'; then
       rec FAIL b-no-refusal "the upgraded laptop refused or re-paired the phone"
     else rec PASS b-no-refusal; fi
-    # secretservice when a keyring answered; plain when none did (the runner usually has no Secret Service).
+    # secretservice: the run starts an unlocked GNOME Keyring, so the moved key must come out sealed. plain only when it did not start.
     scheme=$(cut -f2 "$CFG/pairings.txt" 2>/dev/null || true)
     if [ -f "$CFG/pairings.txt" ] && [ ! -e "$CFG/paired-links.txt" ] && [ "$(wc -l <"$CFG/pairings.txt")" = 1 ] &&
-      { [ "$scheme" = plain ] || [ "$scheme" = secretservice ]; } && cut -f5 "$CFG/pairings.txt" | grep -qE '^[0-9]+$'; then
+      { [ "$scheme" = secretservice ] || { [ "$KEYRING" = 0 ] && [ "$scheme" = plain ]; }; } && cut -f5 "$CFG/pairings.txt" | grep -qE '^[0-9]+$'; then
       rec PASS b-store "scheme $scheme"
     else
-      rec FAIL b-store "expected pairings.txt, 1 line, scheme plain or secretservice (got '$scheme'), numeric added time, and no paired-links.txt"
+      rec FAIL b-store "expected pairings.txt, 1 line, scheme secretservice, or plain with no keyring (got '$scheme', keyring $KEYRING), numeric added time, and no paired-links.txt"
     fi
     # The phone sends its device id (TEXT 43) right after the handshake.
     got=0
