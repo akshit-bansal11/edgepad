@@ -352,8 +352,12 @@ final class NetworkServer {
             timeout.invalidate()
         }
         var first: [UInt8] = []
-        link.onBytes = { [weak self, weak link, weak secure] bytes in
-            guard let self, let link, let secure, self.awaiting[key] != nil else { return }
+        // `secure` strongly: nothing else holds it until the first frame hands it to a session or transfer socket.
+        // Held weakly it was freed when proved() returned, so a HELLO arriving in a later read than the phone's
+        // confirmation (as a phone's HELLO usually does) was dropped unlogged and the link refused after 10 s. The
+        // cycle through `link` ends when this closure is replaced or hangUp() clears onBytes.
+        link.onBytes = { [weak self, weak link, secure] bytes in
+            guard let self, let link, self.awaiting[key] != nil else { return }
             guard let plain = secure.open(bytes) else {
                 Log.write("Refused \(address): a record failed its check, or was too long")
                 self.awaiting[key] = nil

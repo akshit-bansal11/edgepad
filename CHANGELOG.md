@@ -42,6 +42,7 @@ No wire-protocol change: the protocol stays at version 6, so a 5.3.0 half still 
 - **Windows: Clipboard history and the Wi-Fi rows update as soon as their switch flips.**
 - **Windows: Edgepad no longer looks for VLC and the front window every second** while a phone is connected and nothing plays.
 - **Mac: Sleep no longer reports success when it could not start.**
+- **Mac: a phone connecting over Wi-Fi or USB is no longer turned away after pairing.** The Mac lost the phone's first message when it came a moment after the pairing finished, and closed the link 10 seconds later.
 
 ### Security
 
