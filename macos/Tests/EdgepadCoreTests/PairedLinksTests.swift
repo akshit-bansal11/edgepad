@@ -213,18 +213,4 @@ final class PairedLinksTests: XCTestCase {
 
         XCTAssertTrue(secrets.items.isEmpty)
     }
-
-    func testARemovalThatCannotBeWrittenKeepsTheRemovedPhonesKeyInTheKeychain() throws {
-        let secrets = PairingSecrets()
-        let links = PairedLinks(path: legacyPath, store: secrets)
-        XCTAssertTrue(links.add(phone, key: key, name: "Pixel", since: links.generation))
-        XCTAssertTrue(links.add(other, key: key, name: "Tablet", since: links.generation))
-        // A folder where the temporary file goes, so the rewrite fails.
-        try FileManager.default.createDirectory(atPath: filePath + ".tmp", withIntermediateDirectories: true)
-
-        XCTAssertFalse(links.forgetOne(phone))
-
-        XCTAssertEqual(PairedLinks(path: legacyPath, store: secrets).find(phone)?.key, key)
-        XCTAssertEqual(PairedLinks(path: legacyPath, store: secrets).find(other)?.key, key)
-    }
 }

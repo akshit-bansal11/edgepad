@@ -249,16 +249,15 @@ public final class PairedLinks {
         generation += 1
         denied = []
         unreadableTold = []
+        store?.delete(Self.keychainItem)
+        keys = [:]
         // The old file too, or the next start would move its phones back in.
         let oldCleared = clear(legacyPath)
         let cleared = clear(path)
         guard oldCleared && cleared else {
-            // The Keychain item stays: a file that still lists phones must not lose their keys.
             forgetFailed = true
             return false
         }
-        store?.delete(Self.keychainItem)
-        keys = [:]
         forgetFailed = false
         migrated = true
         legacy = false
@@ -301,8 +300,7 @@ public final class PairedLinks {
     }
 
     /// `links` with every plain key moved into the Keychain item, when there is a store and it takes them; the item
-    /// keeps the keys of `links` and, until `prune` runs after the file is written, those it held before, so a failed
-    /// write never loses the key of a phone the file still names. When the Keychain refuses, or its item cannot be read (writing it then would
+    /// keeps exactly the keys of `links`. When the Keychain refuses, or its item cannot be read (writing it then would
     /// lose the keys already in it), the keys stay plain in the file, as before this build, and that is logged once.
     private func seal(_ links: [Link]) -> [Link] {
         guard let store else { return links }
@@ -310,9 +308,13 @@ public final class PairedLinks {
             logKeychainFailed()
             return links
         }
-        var wanted = held
-        for link in links where link.scheme == Self.plain {
-            wanted[link.id.lowercased()] = link.data
+        var wanted: [String: [UInt8]] = [:]
+        for link in links {
+            if link.scheme == Self.plain {
+                wanted[link.id.lowercased()] = link.data
+            } else if link.scheme == Self.keychain, let key = held[link.id.lowercased()] {
+                wanted[link.id.lowercased()] = key
+            }
         }
         let text = wanted.sorted { $0.key < $1.key }.map { "\($0.key)\t\(Data($0.value).base64EncodedString())\n" }
             .joined()
@@ -324,20 +326,6 @@ public final class PairedLinks {
             keys = wanted
         }
         return links.map { $0.scheme == Self.plain ? $0.with(scheme: Self.keychain, data: []) : $0 }
-    }
-
-    /// After a successful write of `links`: the Keychain item drops the keys of phones the file no longer names, so it
-    /// holds exactly the file's keys. A failure leaves extra keys behind, which the next write prunes.
-    private func prune(to links: [Link]) {
-        guard let store, let held = keys else { return }
-        let named = Set(links.map { $0.id.lowercased() })
-        let kept = held.filter { named.contains($0.key) }
-        guard kept.count != held.count else { return }
-        let text = kept.sorted { $0.key < $1.key }.map { "\($0.key)\t\(Data($0.value).base64EncodedString())\n" }
-            .joined()
-        if kept.isEmpty ? deleteItem(store) : store.set(Self.keychainItem, text) {
-            keys = kept
-        }
     }
 
     private func logKeychainFailed() {
@@ -357,9 +345,7 @@ public final class PairedLinks {
             let text = links.map { "\($0.id)\t\(Data($0.data).base64EncodedString())\t\($0.name)\n" }.joined()
             return writePrivately(text, to: legacyPath)
         }
-        if let failure = writePrivately(seal(links).map(\.line).joined(), to: path) { return failure }
-        prune(to: links)
-        return nil
+        return writePrivately(seal(links).map(\.line).joined(), to: path)
     }
 
     private func removeFile(_ file: String) -> String? {
