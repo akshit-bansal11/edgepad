@@ -35,7 +35,7 @@ concurrency:
 jobs:
   e2e-linux:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 25
     # Never gates: a runner without KVM fails with a readable reason in the E2E step instead of a silent hang.
     continue-on-error: true
     steps:
@@ -64,7 +64,7 @@ jobs:
 
   e2e-macos:
     runs-on: macos-latest
-    timeout-minutes: 40
+    timeout-minutes: 20
     # Never gates, for the same reason as the linux job.
     continue-on-error: true
     steps:

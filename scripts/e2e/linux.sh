@@ -365,10 +365,16 @@ eval "$(dbus-launch --sh-syntax)"
 # A real Secret Service, unlocked as a desktop login leaves it, so 5.3.0 seals the pairing keys (scheme secretservice).
 # The password is empty: it only unlocks this run's throwaway login keyring.
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-$RT/run}"; mkdir -p -m 700 "$XDG_RUNTIME_DIR"
-eval "$(printf %s "" | gnome-keyring-daemon --unlock --components=secrets 2>"$OUT/keyring.txt" | sed 's/^/export /')"
+# Its output goes to a file, not $(...): the daemon it leaves running holds that stdout open, so a capture never ends.
+# Every keyring call is bounded, so a keyring that does not answer fails keyring-up instead of hanging the job.
+printf %s "" | timeout 20 gnome-keyring-daemon --daemonize --unlock --components=secrets \
+  >"$OUT/keyring-env.txt" 2>"$OUT/keyring.txt" || true
+while IFS='=' read -r name value; do
+  case "$name" in GNOME_KEYRING_CONTROL | GNOME_KEYRING_PID) export "$name=$value" ;; esac
+done <"$OUT/keyring-env.txt"
 KEYRING_PID="${GNOME_KEYRING_PID:-$(pgrep -n -u "$(id -u)" gnome-keyring-d || true)}"
-if printf %s probe | secret-tool store --label=e2e-probe app edgepad-e2e 2>>"$OUT/keyring.txt" &&
-  [ "$(secret-tool lookup app edgepad-e2e 2>>"$OUT/keyring.txt")" = probe ]; then KEYRING=1; else KEYRING=0; fi
+if printf %s probe | timeout 10 secret-tool store --label=e2e-probe app edgepad-e2e 2>>"$OUT/keyring.txt" &&
+  [ "$(timeout 10 secret-tool lookup app edgepad-e2e 2>>"$OUT/keyring.txt")" = probe ]; then KEYRING=1; else KEYRING=0; fi
 echo "keyring up: $KEYRING" >>"$OUT/keyring.txt"
 if [ "$KEYRING" = 1 ]; then rec PASS keyring-up; else rec FAIL keyring-up "gnome-keyring did not store and read back a secret (see keyring.txt)"; fi
 openbox >"$OUT/openbox.txt" 2>&1 &
