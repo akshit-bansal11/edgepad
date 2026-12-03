@@ -22,7 +22,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: site-${{ github.ref }}
+  # github.workflow is "CI" when ci.yml calls this and "Site" on its own push, so one never cancels the other.
+  group: site-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

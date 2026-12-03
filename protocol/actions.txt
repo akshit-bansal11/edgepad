@@ -286,7 +286,8 @@ TEXT 41 OPEN_APPS
 # Phone to laptop: move the playing media by a number of seconds, as ASCII "+10" or "-15" (sign always written, 1..600). The laptop
 # seeks the session it reports in TEXT 1/2, relative to where it is. Sent only to a laptop that sent FEATURES "seek". Added in 5.3.0.
 TEXT 42 MEDIA_SEEK
-# Phone to laptop: this phone's device id, 32 lowercase hex characters (128 random bits made once per install, kept out of backups).
+# Phone to laptop: this phone's device id, 32 lowercase hex characters (HMAC of the phone's ANDROID_ID, or of a saved random secret when
+# there is none, over the laptop id; it outlives a reinstall).
 # Sent once over the encrypted link after the phone has proved its pairing key, never in the clear. A laptop keeps it beside that
 # pairing and, when a newer pairing arrives with the same id, removes the older ones. An older laptop drops and counts it.
 # Added in 5.3.0, no protocol change.

@@ -90,7 +90,7 @@ Bluetooth stays the default. On Windows and Linux the tray **Wi-Fi and USB conne
 
 Out of the box, three fingers left and right switch desktops, three up opens task view, three down shows the desktop, four fingers left and right walk the app switcher (Alt stays held while the fingers are down), and tapping searches or opens notifications. Every one of those is changed under **Surface settings › Trackpad**.
 
-**One-finger hold.** A one-finger hold drags by default. **Settings › Trackpad › One-finger hold** switches it to **Draw a shape**; a tap followed by a press and hold always drags, whichever you choose.
+**One-finger hold.** A one-finger hold drags by default. **Surface settings › Trackpad › One-finger hold** switches it to **Draw a shape**; a tap followed by a press and hold always drags, whichever you choose.
 
 **Back and Forward.** A gesture can be set to Back or Forward, which the laptop treats as the mouse's side buttons. It works on Windows, Mac and Linux laptops running 5.3.0 or later; an older laptop does nothing with it.
 
