@@ -159,8 +159,23 @@ internal static class MprisMap
     public static long? SeekOffset(PlayerSnapshot player, int seconds)
     {
         var length = Length(player.Metadata);
-        var position = Math.Clamp(player.PositionMicroseconds, 0, length > 0 ? length : long.MaxValue);
-        return MediaSeek.Target(position, length, seconds * 1_000_000L) is { } target ? target - position : null;
+        if (length <= 0)
+        {
+            return null;
+        }
+
+        var delta = seconds * 1_000_000L;
+        if (delta <= 0)
+        {
+            // MPRIS Seek stops at the start itself; a clamp against the reported Position would turn a skip back into
+            // nothing for players that report 0 or no position (Spotify on Linux).
+            return delta;
+        }
+
+        // Stops a second short of the end: a Seek that lands exactly on the length is the end of the track to many players.
+        var position = Math.Clamp(player.PositionMicroseconds, 0, length);
+        var end = Math.Max(position, length - 1_000_000);
+        return Math.Min(position + delta, end) - position;
     }
 
     /// <summary>The microsecond position for <paramref name="percent"/> of the track.</summary>

@@ -158,8 +158,9 @@ public sealed class MprisTests
     [Theory]
     [InlineData(50_000_000, 10, 10_000_000)]
     [InlineData(50_000_000, -15, -15_000_000)]
-    [InlineData(5_000_000, -15, -5_000_000)]
-    [InlineData(195_000_000, 10, 5_000_000)]
+    [InlineData(5_000_000, -15, -15_000_000)]
+    [InlineData(0, -15, -15_000_000)]
+    [InlineData(195_000_000, 10, 4_000_000)]
     [InlineData(200_000_000, 10, 0)]
     public void ASeekByMovesTheTrackAndStaysInsideIt(long position, int seconds, long expected) =>
         Assert.Equal(expected, MprisMap.SeekOffset(Player(Spotify, "Playing", position, Track("Song", ["A"], 200_000_000)), seconds));
