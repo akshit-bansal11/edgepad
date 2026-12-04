@@ -15,17 +15,17 @@ object StatsTiles {
     private val BOUNDS =
         arrayOf<TileBounds?>(
             null,
-            TileBounds(38f, 28f, 264f, 122f),
-            TileBounds(23f, 47f, 277f, 124f),
-            TileBounds(20f, 73f, 300f, 93f),
-            TileBounds(50f, 15f, 250f, 135f),
-            TileBounds(71f, 21f, 227f, 139f),
-            TileBounds(88f, 29f, 212f, 122f),
-            TileBounds(36f, 52f, 270f, 124f),
-            TileBounds(28f, 32f, 294f, 140f),
-            TileBounds(28f, 29f, 272f, 122f),
-            TileBounds(22f, 44f, 280f, 112f),
-            TileBounds(21f, 61f, 279f, 116f),
+            TileBounds(35f, 22f, 266f, 123f),
+            TileBounds(19f, 44f, 281f, 126f),
+            TileBounds(18f, 68f, 297f, 93f),
+            TileBounds(44f, 8f, 262f, 138f),
+            TileBounds(67f, 17f, 231f, 143f),
+            TileBounds(84f, 22f, 212f, 125f),
+            TileBounds(48f, 37f, 272f, 124f),
+            TileBounds(25f, 30f, 294f, 142f),
+            TileBounds(25f, 23f, 274f, 124f),
+            TileBounds(19f, 41f, 283f, 115f),
+            TileBounds(17f, 57f, 283f, 118f),
         )
 
     fun bounds(style: Int): TileBounds? = BOUNDS.getOrNull(style)
@@ -133,7 +133,7 @@ internal class StatsStyles(
             if (ready) {
                 round(canvas, 94f, y - 4f, 94f + maxOf(8f, 150f * fraction(metric)), y + 4f, 4f, tone)
             }
-            put(canvas, value(slot, at), 262f, y + 5f, 13f, Type.bold, kit.primaryInk, Paint.Align.RIGHT)
+            kit.fitText(canvas, value(slot, at), 262f, y + 5f, 13f, 28f, Type.bold, kit.primaryInk, Paint.Align.RIGHT)
         }
     }
 
@@ -149,7 +149,7 @@ internal class StatsStyles(
             kit.rect.set(x - 22f, 50f, x + 22f, 94f)
             arc(canvas, 0f, 360f, 5f, kit.trackInk)
             if (ready) arc(canvas, -90f, 360f * fraction(metric), 5f, tone)
-            put(canvas, value(slot, at), x, 77f, 13f, Type.bold, kit.primaryInk, Paint.Align.CENTER)
+            kit.fitText(canvas, value(slot, at), x, 77f, 13f, 32f, Type.bold, kit.primaryInk, Paint.Align.CENTER)
             put(canvas, kit.metricNames[at], x, 120f, 12f, Type.bold, tone, Paint.Align.CENTER)
         }
     }
@@ -163,7 +163,7 @@ internal class StatsStyles(
             val x = 22f + (metrics.size - count) * 34f + k * 68f
             put(canvas, kit.metricNames[at], x, 86f, 14f, Type.black, tone(metrics[at]), Paint.Align.LEFT)
             val gap = kit.tText.measureText(kit.metricNames[at]) + 4f
-            put(canvas, value(slot, at), x + gap, 86f, 14f, Type.face, kit.primaryInk, Paint.Align.LEFT)
+            kit.fitText(canvas, value(slot, at), x + gap, 86f, 14f, maxOf(12f, 64f - gap), Type.face, kit.primaryInk, Paint.Align.LEFT)
         }
     }
 
@@ -176,7 +176,7 @@ internal class StatsStyles(
             val metric = metrics[at]
             val x = 150f + spread(k, 60f)
             val tone = tone(metric)
-            put(canvas, value(slot, at), x, 24f, 12f, Type.bold, kit.primaryInk, Paint.Align.CENTER)
+            kit.fitText(canvas, value(slot, at), x, 24f, 12f, 56f, Type.bold, kit.primaryInk, Paint.Align.CENTER)
             round(canvas, x - 10f, 32f, x + 10f, 112f, 6f, kit.trackInk)
             if (ready) round(canvas, x - 10f, 112f - maxOf(6f, 80f * fraction(metric)), x + 10f, 112f, 6f, tone)
             put(canvas, kit.metricNames[at], x, 132f, 12f, Type.bold, tone, Paint.Align.CENTER)
@@ -199,7 +199,7 @@ internal class StatsStyles(
             val tone = tone(metrics[at])
             frame(canvas, x, y, x + 74f, y + 54f, 10f, tone)
             put(canvas, kit.metricNames[at], x + 10f, y + 22f, 13f, Type.bold, tone, Paint.Align.LEFT)
-            put(canvas, value(slot, at), x + 10f, y + 42f, 15f, Type.bold, kit.primaryInk, Paint.Align.LEFT)
+            kit.fitText(canvas, value(slot, at), x + 10f, y + 42f, 15f, 54f, Type.bold, kit.primaryInk, Paint.Align.LEFT)
         }
     }
 
@@ -212,7 +212,7 @@ internal class StatsStyles(
             val y = 79f + spread(k, 26f)
             disc(canvas, 92f, y - 5f, 4f, tone(metrics[at]))
             put(canvas, kit.metricNames[at], 104f, y, 14f, Type.bold, kit.primaryInk, Paint.Align.LEFT)
-            put(canvas, value(slot, at), 208f, y, 14f, Type.face, kit.secondaryInk, Paint.Align.RIGHT)
+            kit.fitText(canvas, value(slot, at), 208f, y, 14f, 60f, Type.face, kit.secondaryInk, Paint.Align.RIGHT)
         }
     }
 
@@ -226,7 +226,7 @@ internal class StatsStyles(
             if (percent(metrics[order[k]]) > percent(metrics[order[lead]])) lead = k
         }
         val top = order[lead]
-        put(canvas, value(slot, top), 104f, 92f, 52f, Type.black, tone(metrics[top]), Paint.Align.CENTER)
+        kit.fitText(canvas, value(slot, top), 104f, 92f, 52f, 112f, Type.black, tone(metrics[top]), Paint.Align.CENTER)
         put(canvas, kit.metricNames[top], 104f, 118f, 13f, Type.bold, kit.secondaryInk, Paint.Align.CENTER)
         val rows = count - 1
         var row = 0
@@ -236,7 +236,7 @@ internal class StatsStyles(
             val y = 86f + (row - (rows - 1) / 2f) * 24f
             row++
             put(canvas, kit.metricNames[at], 196f, y, 13f, Type.bold, tone(metrics[at]), Paint.Align.LEFT)
-            put(canvas, value(slot, at), 268f, y, 13f, Type.face, kit.primaryInk, Paint.Align.RIGHT)
+            kit.fitText(canvas, value(slot, at), 268f, y, 13f, 34f, Type.face, kit.primaryInk, Paint.Align.RIGHT)
         }
     }
 
@@ -255,7 +255,7 @@ internal class StatsStyles(
             val tone = tone(metrics[at])
             put(canvas, kit.metricNames[at], x, 136f, 12f, Type.bold, tone, Paint.Align.LEFT)
             val gap = kit.tText.measureText(kit.metricNames[at]) + 4f
-            put(canvas, value(slot, at), x + gap, 136f, 12f, Type.bold, tone, Paint.Align.LEFT)
+            kit.fitText(canvas, value(slot, at), x + gap, 136f, 12f, maxOf(12f, 64f - gap), Type.bold, tone, Paint.Align.LEFT)
         }
     }
 
@@ -273,7 +273,7 @@ internal class StatsStyles(
             for (d in 0 until 10) {
                 disc(canvas, 92f + d * 15f, y - 5f, 4.5f, if (d < lit) tone else kit.trackInk)
             }
-            put(canvas, value(slot, at), 270f, y, 13f, Type.bold, kit.primaryInk, Paint.Align.RIGHT)
+            kit.fitText(canvas, value(slot, at), 270f, y, 13f, 34f, Type.bold, kit.primaryInk, Paint.Align.RIGHT)
         }
     }
 
@@ -288,7 +288,7 @@ internal class StatsStyles(
             val tone = tone(metrics[at])
             frame(canvas, x, 46f, x + 56f, 110f, 10f, tone)
             put(canvas, kit.metricNames[at], x + 8f, 66f, 13f, Type.bold, tone, Paint.Align.LEFT)
-            put(canvas, value(slot, at), x + 8f, 84f, 13f, Type.face, kit.primaryInk, Paint.Align.LEFT)
+            kit.fitText(canvas, value(slot, at), x + 8f, 84f, 13f, 40f, Type.face, kit.primaryInk, Paint.Align.LEFT)
             spark(canvas, x + 8f, 90f, 40f, 12f, metrics[at].series, kit.faded(tone, alpha * 4 / 5))
         }
     }
@@ -305,7 +305,7 @@ internal class StatsStyles(
             kit.rect.set(x - 24f, 64f, x + 24f, 112f)
             arc(canvas, 180f, 180f, 6f, kit.trackInk)
             if (ready) arc(canvas, 180f, 180f * fraction(metric), 6f, tone)
-            put(canvas, value(slot, at), x, 86f, 13f, Type.bold, kit.primaryInk, Paint.Align.CENTER)
+            kit.fitText(canvas, value(slot, at), x, 86f, 13f, 34f, Type.bold, kit.primaryInk, Paint.Align.CENTER)
             put(canvas, kit.metricNames[at], x, 112f, 12f, Type.bold, tone, Paint.Align.CENTER)
         }
     }
