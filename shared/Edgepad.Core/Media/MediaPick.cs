@@ -14,9 +14,9 @@ internal readonly record struct MediaPlayer(string Id, bool Playing, bool InFron
 /// 2. several playing: the playing one in front; with none of them in front, the one that started playing last; a tie
 ///    keeps the previous choice;
 /// 3. nothing playing: the one player open, in front or not (a lone paused player stays on the card, and on Wayland,
-///    where nothing is ever in front, it is still shown); with several open, the one in front; with none in front, the
-///    previous choice while it is still open, so a player paused from the phone stays on the card and Play reaches it;
-///    with two or more in front, or none open: nothing.
+///    where nothing is ever in front, it is still shown); with several open, the one in front; with none or several in
+///    front (two displays put a player on top of each), the previous choice while it is still open, so a player paused
+///    from the phone stays on the card and Play reaches it; else nothing.
 /// Not thread-safe: each laptop calls it from one place at a time.
 /// </summary>
 internal sealed class MediaPick
@@ -71,7 +71,7 @@ internal sealed class MediaPick
 
             var front = players.Where(p => p.InFront).ToList();
             return front.Count == 1 ? front[0].Id
-                : front.Count == 0 && previous is not null && players.Any(p => p.Id == previous) ? previous
+                : previous is not null && players.Any(p => p.Id == previous) ? previous
                 : null;
         }
 

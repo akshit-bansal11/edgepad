@@ -73,9 +73,14 @@ public sealed class MediaPickTests
     }
 
     [Fact]
-    public void WithNothingPlayingAndTwoPlayersInFrontNothingIsShown()
+    public void WithNothingPlayingAndTwoPlayersInFrontThePreviousStays()
     {
-        Assert.Null(Rule([Paused("spotify", inFront: true), Paused("vlc", inFront: true)], previous: "spotify"));
+        // VLC full screen on one display, Spotify on the other: both on top. Pausing VLC, or opening it before it
+        // sounds, emptied the card (2026-12-04, "Media card: nothing (2 players, 0 playing, 2 in front)").
+        var bothInFront = new[] { Paused("spotify", inFront: true), Paused("vlc", inFront: true) };
+        Assert.Equal("vlc", Rule(bothInFront, previous: "vlc"));
+        Assert.Equal("spotify", Rule(bothInFront, previous: "spotify"));
+        Assert.Null(Rule(bothInFront));
     }
 
     [Fact]
