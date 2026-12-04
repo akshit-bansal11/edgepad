@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string-array name="overlay_styles_clock">
+    <item>Ułożone</item>
+    <item>Jedna linia</item>
+    <item>Cienkie i duże</item>
+    <item>Tarcza</item>
+    <item>Godziny nad minutami</item>
+    <item>Niebieski</item>
+    <item>Pigułka</item>
+    <item>Data obok</item>
+    <item>Kontur</item>
+    <item>Pierścień minut</item>
+    <item>12-godzinny</item>
+    <item>Mała tarcza</item>
+  </string-array>
+  <string-array name="overlay_styles_stats">
+    <item>Karty</item>
+    <item>Słupki</item>
+    <item>Pierścienie</item>
+    <item>Jedna linia</item>
+    <item>Kolumny</item>
+    <item>Siatka czterech</item>
+    <item>Lista</item>
+    <item>Największe pierwsze</item>
+    <item>Linie</item>
+    <item>Kropki</item>
+    <item>Jeden kolor</item>
+    <item>Półkola</item>
+  </string-array>
+  <string-array name="overlay_styles_network">
+    <item>Strzałki w polach</item>
+    <item>Jedna linia</item>
+    <item>Wykres</item>
+    <item>Ułożone</item>
+    <item>Duże pobieranie</item>
+    <item>Chipy</item>
+    <item>Słupki</item>
+    <item>Dwa kolory</item>
+    <item>Lustrzany wykres</item>
+    <item>Cienki tekst</item>
+  </string-array>
+  <string-array name="overlay_styles_now_playing">
+    <item>Pełny</item>
+    <item>Kompakt</item>
+    <item>Karta</item>
+    <item>Wyśrodkowany</item>
+    <item>Duży tytuł</item>
+    <item>Pierścień wokół ikony</item>
+    <item>Pasek</item>
+    <item>Wypełniona karta</item>
+    <item>Stojąca karta</item>
+    <item>Tylko słowa</item>
+  </string-array>
+  <string-array name="overlay_styles_media">
+    <item>Zwykłe</item>
+    <item>Kółka</item>
+    <item>Pigułka</item>
+    <item>Stojące</item>
+    <item>Kwadraty</item>
+    <item>Duży play</item>
+    <item>Play w konturze</item>
+    <item>Segmenty</item>
+    <item>Łuk</item>
+    <item>Niebieskie ikony</item>
+  </string-array>
+  <string-array name="overlay_styles_ai">
+    <item>Pierścień</item>
+    <item>Pasek</item>
+    <item>Półkole</item>
+    <item>Duża liczba</item>
+    <item>Bateria</item>
+    <item>Kropki</item>
+    <item>Stojący pasek</item>
+    <item>Karta</item>
+    <item>Obaj agenci</item>
+    <item>Cienka linia</item>
+  </string-array>
+</resources>

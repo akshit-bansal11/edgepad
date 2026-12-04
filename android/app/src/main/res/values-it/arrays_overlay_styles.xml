@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string-array name="overlay_styles_clock">
+    <item>Impilato</item>
+    <item>Una riga</item>
+    <item>Sottile e grande</item>
+    <item>Quadrante</item>
+    <item>Ore sopra minuti</item>
+    <item>Blu</item>
+    <item>Pillola</item>
+    <item>Data accanto</item>
+    <item>Contorno</item>
+    <item>Anello minuti</item>
+    <item>12 ore</item>
+    <item>Quadrante piccolo</item>
+  </string-array>
+  <string-array name="overlay_styles_stats">
+    <item>Schede</item>
+    <item>Barre</item>
+    <item>Anelli</item>
+    <item>Una riga</item>
+    <item>Colonne</item>
+    <item>Griglia di quattro</item>
+    <item>Elenco</item>
+    <item>Il più grande prima</item>
+    <item>Linee</item>
+    <item>Punti</item>
+    <item>Un colore</item>
+    <item>Semi indicatori</item>
+  </string-array>
+  <string-array name="overlay_styles_network">
+    <item>Frecce in riquadri</item>
+    <item>Una riga</item>
+    <item>Grafico</item>
+    <item>Impilato</item>
+    <item>Download grande</item>
+    <item>Chip</item>
+    <item>Barre</item>
+    <item>Due colori</item>
+    <item>Grafico speculare</item>
+    <item>Testo sottile</item>
+  </string-array>
+  <string-array name="overlay_styles_now_playing">
+    <item>Completo</item>
+    <item>Compatto</item>
+    <item>Scheda</item>
+    <item>Centrato</item>
+    <item>Titolo grande</item>
+    <item>Anello attorno all\'icona</item>
+    <item>Striscia</item>
+    <item>Scheda piena</item>
+    <item>Scheda verticale</item>
+    <item>Solo parole</item>
+  </string-array>
+  <string-array name="overlay_styles_media">
+    <item>Semplice</item>
+    <item>Cerchi</item>
+    <item>Pillola</item>
+    <item>Verticale</item>
+    <item>Quadrati</item>
+    <item>Play grande</item>
+    <item>Play con contorno</item>
+    <item>Segmenti</item>
+    <item>Arco</item>
+    <item>Icone blu</item>
+  </string-array>
+  <string-array name="overlay_styles_ai">
+    <item>Anello</item>
+    <item>Barra</item>
+    <item>Mezzo indicatore</item>
+    <item>Numero grande</item>
+    <item>Batteria</item>
+    <item>Punti</item>
+    <item>Barra verticale</item>
+    <item>Scheda</item>
+    <item>Entrambi gli agenti</item>
+    <item>Linea sottile</item>
+  </string-array>
+</resources>

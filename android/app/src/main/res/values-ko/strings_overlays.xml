@@ -3,4 +3,18 @@
   <string name="overlay_stats">통계</string>
   <string name="overlay_network">네트워크</string>
   <string name="overlay_media_buttons">미디어 버튼</string>
+  <string name="overlay_turn_off">끄기</string>
+  <string name="overlay_style">스타일</string>
+  <string name="overlay_style_of">%1$d / %2$d</string>
+  <string name="overlay_show">표시</string>
+  <string name="overlay_reset">초기화</string>
+  <string name="part_day">요일</string>
+  <string name="part_date">날짜</string>
+  <string name="part_graph">작은 그래프</string>
+  <string name="part_app_icon">앱 아이콘</string>
+  <string name="part_app_line">앱과 시간</string>
+  <string name="part_progress">진행선</string>
+  <string name="part_previous">이전</string>
+  <string name="part_next">다음</string>
+  <string name="part_agent_line">에이전트와 기간</string>
 </resources>
