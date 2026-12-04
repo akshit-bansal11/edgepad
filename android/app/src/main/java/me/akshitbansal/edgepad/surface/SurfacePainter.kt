@@ -43,7 +43,7 @@ object PieceGeometry {
         val touch = touchDp * density / 2
         val cx = tx * w
         val cy = ty * h
-        val centres = TransportTiles.centres(style, hidden)
+        val centres = TransportTiles.centres(style, if (seek) hidden else hidden or TransportTiles.SEEK_BITS)
         if (centres == null) {
             val play = maxOf(ControlSurface.PLAY_DP * density * mediaScale / 2, touch)
             val gap = maxOf(ControlSurface.SKIP_GAP_DP * density * mediaScale, play + touch)
@@ -98,7 +98,7 @@ object PieceGeometry {
         style: Int = 0,
         hidden: Int = 0,
     ) {
-        val bounds = TransportTiles.bounds(style, hidden)
+        val bounds = TransportTiles.bounds(style, if (seek) hidden else hidden or TransportTiles.SEEK_BITS)
         val px = density * mediaScale
         val halfW: Float
         val halfH: Float
