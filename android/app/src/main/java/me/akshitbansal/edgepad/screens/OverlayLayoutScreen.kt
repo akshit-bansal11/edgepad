@@ -1,6 +1,5 @@
 package me.akshitbansal.edgepad.screens
 
-import android.content.Context
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
 import android.graphics.Paint
@@ -9,7 +8,10 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.RoundedCorner
 import android.view.View
+import android.view.WindowInsets
+import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeProvider
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
@@ -28,28 +30,26 @@ import me.akshitbansal.edgepad.surface.CornerSlots
 import me.akshitbansal.edgepad.surface.Dial
 import me.akshitbansal.edgepad.surface.DialKind
 import me.akshitbansal.edgepad.surface.DialSpan
-import me.akshitbansal.edgepad.surface.MediaPiece
 import me.akshitbansal.edgepad.surface.Overlay
+import me.akshitbansal.edgepad.surface.OverlayLook
+import me.akshitbansal.edgepad.surface.OverlayPlacement
 import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.PieceGeometry
 import me.akshitbansal.edgepad.surface.RulerGeometry
 import me.akshitbansal.edgepad.surface.RulerPainter
 import me.akshitbansal.edgepad.surface.Seek
 import me.akshitbansal.edgepad.surface.SurfacePainter
-import me.akshitbansal.edgepad.surface.SurfaceWidget
 import me.akshitbansal.edgepad.surface.WidgetPainter
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
  * Drag every overlay that is switched on, on a full-size canvas with a snapping grid; where they land is where the
- * surface draws them. One near the middle snaps to it, and the centre line it sits on turns accent to say so. A long
- * press on a widget picks its size.
+ * surface draws them. One near the middle snaps to it, and the centre line it sits on turns accent to say so. Holding
+ * one and letting go opens its side panel: size, style and parts.
  */
 object OverlayLayoutScreen {
     private const val DIM_SWITCH = 0.38f
-
-    private val scaleRange = StepRange(Settings.MIN_MEDIA_SCALE, Settings.MAX_MEDIA_SCALE, 0.1f)
 
     /** [developer]: whether the AI overlay is offered, as the Overlays page offers it. */
     fun build(
@@ -60,7 +60,7 @@ object OverlayLayoutScreen {
         seek: Boolean = false,
         onBack: () -> Unit,
     ): View {
-        val canvas = Editor(ui.context, settings, developer, seek)
+        val canvas = Editor(ui, settings, developer, seek)
         val root =
             EditorFrame.build(
                 ui,
@@ -73,19 +73,10 @@ object OverlayLayoutScreen {
                 val panel =
                     EditorFrame.sizePanel(
                         ui,
-                        ui.string(R.string.media_scale),
-                        EditorFrame.Slider(
-                            scaleRange.steps,
-                            scaleRange.stepOf(settings.mediaScale),
-                            { step -> ui.string(R.string.multiplier_value, scaleRange.valueAt(step)) },
-                        ) { step ->
-                            settings.mediaScale = scaleRange.valueAt(step)
-                            canvas.rescale()
-                        },
+                        null,
+                        null,
                         {
-                            settings.resetPieces()
-                            settings.resetWidgets()
-                            settings.mediaScale = Settings.DEFAULT_MEDIA_SCALE
+                            settings.resetOverlays()
                             canvas.reset()
                             close()
                         },
@@ -94,6 +85,20 @@ object OverlayLayoutScreen {
                 (panel as? LinearLayout)?.addView(seekRows(ui, settings, seek, canvas::showSeek), 1)
                 panel
             }
+        // The frame pads itself clear of the status bar upright and of a cutout. The canvas runs under that padding,
+        // so it is the surface's own size and an overlay's floor lands on the same pixel row as on the surface.
+        root.addOnLayoutChangeListener { frame, _, _, _, _, _, _, _, _ ->
+            val params = canvas.layoutParams as FrameLayout.LayoutParams
+            val left = -frame.paddingLeft
+            val top = -frame.paddingTop
+            val right = -frame.paddingRight
+            val bottom = -frame.paddingBottom
+            val same = params.leftMargin == left && params.topMargin == top
+            if (!same || params.rightMargin != right || params.bottomMargin != bottom) {
+                params.setMargins(left, top, right, bottom)
+                canvas.layoutParams = params
+            }
+        }
         TipCard.show(root, settings, "layout_overlays", StencilIcon.Kind.SYSTEM, R.string.widgets_layout_hint)
         return root
     }
@@ -162,33 +167,42 @@ object OverlayLayoutScreen {
             }
         }
 
-    /** The surface's own proportions: a piece is dragged by its centre and stored as fractions of the size. */
+    /**
+     * The surface's own proportions: an overlay is dragged by its centre and stored as fractions of the size, and is
+     * drawn where [OverlayPlacement] puts it on the surface.
+     */
     private class Editor(
-        context: Context,
+        private val ui: Ui,
         private val settings: Settings,
         developer: Boolean,
         seek: Boolean,
-    ) : LayoutCanvas(context) {
+    ) : LayoutCanvas(ui.context) {
         // Whether the preview draws the two seek buttons: the switch is on and the laptop seeks.
         private var seekShown = seek && settings.seekBySeconds
 
-        // Every overlay that is switched on (AI only in developer mode): all are dragged and nudged the same way.
-        private val items: List<LayoutItem> =
+        // Every overlay that is switched on (AI only in developer mode): all are dragged, nudged and held the same way.
+        private val items: MutableList<OverlayItem> =
             Overlay
                 .shown(developer)
                 .filter(settings::overlayOn)
                 .map { o ->
-                    val label = context.getString(o.nameRes)
-                    o.widget?.let { LayoutItem.Widget(it, label, settings.widgetScale(it)) }
-                        ?: LayoutItem.Piece(checkNotNull(o.piece), label)
+                    OverlayItem(o, context.getString(o.nameRes), settings.overlayLook(o), settings.overlayAt(o))
                 }
-        private val positions = items.associateWith { stored(it) }.toMutableMap()
-        private var dragging: LayoutItem? = null
+                .toMutableList()
+        private var dragging: OverlayItem? = null
         private var downX = 0f
         private var downY = 0f
         private val holdTick = Runnable { buzz(HapticFeedbackConstants.LONG_PRESS) }
         private val corner = CORNER_DP * density
         private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        private val fontScale = context.resources.configuration.fontScale
+        private val panel = OverlayPanel()
+
+        // The floor under the navigation bar the surface keeps every overlay above, in px.
+        private var placeInset = 0f
+        private val half = FloatArray(2)
+        private val placed = FloatArray(2)
+        private val previewBox = RectF()
 
         // What can be moved wears a dashed accent outline; made once, so drawing allocates nothing.
         private val outline =
@@ -201,10 +215,10 @@ object OverlayLayoutScreen {
 
         // The real surface behind the pieces, with made-up content: the same painters the surface draws with.
         private val ruler = RulerPainter(resources.displayMetrics, settings.dialLength, settings.dialHeight)
-        private var surfacePainter = newPainter(false)
+        private val surfacePainter = newPainter(false)
 
         // The part that cannot be moved is the same painter with every colour at 38 %: no layer, no bitmap.
-        private var dimPainter = newPainter(true)
+        private val dimPainter = newPainter(true)
         private val icons = MediaIconStore(MediaIconStore.Companion::decodeBitmap)
         private var perimeter = Perimeter(1f, 1f, 1f)
         private val dials: List<Dial> =
@@ -271,7 +285,8 @@ object OverlayLayoutScreen {
                 c(palette.faint),
                 c(palette.onAccent),
                 palette.dark,
-                settings.mediaScale,
+                settings.overlayScale(Overlay.NOW_PLAYING),
+                settings.overlayScale(Overlay.TRANSPORT),
                 ruler,
             ).also {
                 it.titlePaint.color = c(palette.ink)
@@ -280,7 +295,7 @@ object OverlayLayoutScreen {
         }
 
         // The widgets are drawn by the painter the surface uses, with made-up values, so what is dragged is what the
-        // surface shows, at the size the chosen scale gives it.
+        // surface shows, at the size and in the style chosen for it.
         private val painter = WidgetPainter(context, settings, palette.ink, palette.accent, true).also { it.sample() }
 
         // The rest of the surface at 38 %: the four top buttons with their icons, and the battery strip.
@@ -320,6 +335,18 @@ object OverlayLayoutScreen {
             } else {
                 settings.corner(corner) != null
             }
+
+        override fun onAttachedToWindow() {
+            super.onAttachedToWindow()
+            readInset()
+        }
+
+        /** The same floor the surface reads: the navigation bar's height whether or not it shows, and a margin. */
+        private fun readInset() {
+            val insets = rootWindowInsets
+            val navigation = insets?.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())?.bottom ?: 0
+            placeInset = OverlayPlacement.bottomInsetPx(navigation, density)
+        }
 
         override fun onSizeChanged(
             w: Int,
@@ -364,6 +391,7 @@ object OverlayLayoutScreen {
             w: Int,
             h: Int,
         ) {
+            readInset()
             var round = 0
             val insets = rootWindowInsets
             if (insets != null) {
@@ -402,32 +430,17 @@ object OverlayLayoutScreen {
 
         /** Whether a piece centred at [at] would sit on something the surface keeps for itself. */
         private fun blocked(
-            item: LayoutItem,
+            item: OverlayItem,
             at: Pair<Float, Float>,
         ): Boolean {
             bounds(item, probe, at)
             return ghosts.any { RectF.intersects(it, probe) }
         }
 
-        private fun stored(item: LayoutItem): Pair<Float, Float> =
-            when (item) {
-                is LayoutItem.Piece -> settings.piece(item.piece)
-                is LayoutItem.Widget -> settings.widget(item.widget)
-            }
+        // ANDU-6: each overlay is a node a screen reader can move a cell at a time, and open the side panel of.
+        private var nodes = newNodes()
 
-        private fun save(
-            item: LayoutItem,
-            x: Float,
-            y: Float,
-        ) {
-            when (item) {
-                is LayoutItem.Piece -> settings.setPiece(item.piece, x, y)
-                is LayoutItem.Widget -> settings.setWidget(item.widget, x, y)
-            }
-        }
-
-        // ANDU-6: each piece is a node a screen reader can move a cell at a time; a widget also offers its size.
-        private val nodes =
+        private fun newNodes(): ControlNodes =
             ControlNodes(
                 this,
                 items.size,
@@ -438,122 +451,151 @@ object OverlayLayoutScreen {
                 actions = { i -> actions(items[i]) },
             )
 
-        private fun actions(item: LayoutItem): List<NodeAction> {
-            val moves = moveActions(context) { dx, dy -> nudge(item, dx, dy) }
-            if (item !is LayoutItem.Widget) return moves
-            val size =
-                NodeAction(R.id.action_resize, context.getString(R.string.gamepad_size)) {
-                    showSizePicker(item)
+        private fun actions(item: OverlayItem): List<NodeAction> {
+            val options =
+                NodeAction(R.id.action_resize, context.getString(R.string.editor_options)) {
+                    openPanel(item)
                     true
                 }
-            return moves + size
+            return moveActions(context) { dx, dy -> nudge(item, dx, dy) } + options
         }
 
         override fun getAccessibilityNodeProvider(): AccessibilityNodeProvider = nodes
 
-        /** One grid cell on x ([dx]) or y ([dy]), stored as a drag's end is; false at the edge or onto a ghost. */
+        /**
+         * One grid cell on x ([dx]) or y ([dy]) from where [item] is drawn, kept above the same floor as a drag and
+         * stored as a drag's end is; false when the drawn place would not move, or onto a ghost.
+         */
         private fun nudge(
-            item: LayoutItem,
+            item: OverlayItem,
             dx: Int,
             dy: Int,
         ): Boolean {
-            val (fx, fy) = positions.getValue(item)
+            val (fx, fy) = clamped(item, item.at.first, item.at.second)
             val x = if (dx == 0) fx else Nudge.step(fx, width, dx, density)
             val y = if (dy == 0) fy else Nudge.step(fy, height, dy, density)
-            val at = x to y
-            if ((x == fx && y == fy) || blocked(item, at)) return false
-            positions[item] = at
-            save(item, x, y)
+            val at = clamped(item, x, y)
+            val still = abs(at.first - fx) < SAME && abs(at.second - fy) < SAME
+            if (still || blocked(item, at)) return false
+            item.at = at
+            settings.setOverlayAt(item.overlay, at.first, at.second)
             invalidate()
             return true
         }
-
-        private var scale = settings.mediaScale
 
         fun showSeek(shown: Boolean) {
             seekShown = shown
             invalidate()
         }
 
-        fun rescale() {
-            scale = settings.mediaScale
-            surfacePainter = newPainter(false)
-            dimPainter = newPainter(true)
+        /** Shows what the caller has put back in the settings: every place and size. */
+        fun reset() {
+            for (item in items) {
+                item.at = settings.overlayAt(item.overlay)
+                item.look = settings.overlayLook(item.overlay)
+                item.overlay.widget?.let { painter.setLook(it, item.look) }
+            }
+            syncScales()
             invalidate()
         }
 
-        /** Shows what the caller has put back in the settings: every place, the widgets' sizes and the media size. */
-        fun reset() {
-            for (item in items) {
-                positions[item] = stored(item)
-                if (item is LayoutItem.Widget) item.scale = settings.widgetScale(item.widget)
-            }
-            rescale()
+        /** The media painter's two sizes, from the settings, after a look changed. */
+        private fun syncScales() {
+            val now = settings.overlayScale(Overlay.NOW_PLAYING)
+            surfacePainter.setScales(now, settings.overlayScale(Overlay.TRANSPORT))
         }
 
-        /** The size picker the gamepad editor uses, over [Settings.WIDGET_SCALES] as percents. */
-        private fun showSizePicker(item: LayoutItem.Widget) {
-            val scales = Settings.WIDGET_SCALES
-            val current = scales.indexOfFirst { it == item.scale }.coerceAtLeast(0)
-            val labels =
-                Array(scales.size) { context.getString(R.string.percent_value, (scales[it] * PERCENT).roundToInt()) }
-            showSizePicker(this, labels, current) { which ->
-                settings.setWidgetScale(item.widget, scales[which])
-                item.scale = settings.widgetScale(item.widget)
-                invalidate()
-            }
+        /** [item]'s look or place changed in its side panel: the canvas behind redraws it at once. */
+        private fun changed(item: OverlayItem) {
+            item.overlay.widget?.let { painter.setLook(it, item.look) }
+            syncScales()
+            invalidate()
         }
 
-        private fun bounds(
-            item: LayoutItem,
-            out: RectF,
-            at: Pair<Float, Float> = positions.getValue(item),
+        /** Turned off in its side panel: it leaves the canvas and the screen reader's list. */
+        private fun turnOff(item: OverlayItem) {
+            items.remove(item)
+            nodes = newNodes()
+            sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
+            invalidate()
+        }
+
+        private fun openPanel(item: OverlayItem) {
+            panel.show(
+                this,
+                ui,
+                settings,
+                item,
+                { changed(item) },
+                { turnOff(item) },
+            ) { canvas, w, h -> drawPreview(item, canvas, w, h) }
+        }
+
+        /**
+         * [item]'s drawn half width and height, in px, into [half]. The transport's box has its seek buttons when
+         * [seek]: the surface clamps it with them whether or not they show.
+         */
+        private fun halves(
+            item: OverlayItem,
+            seek: Boolean,
         ) {
-            when (item) {
-                is LayoutItem.Widget -> {
-                    // A widget is not scaled with the media; the surface sizes its box from the same numbers.
-                    val (fx, fy) = at
-                    val cx = fx * width
-                    val cy = fy * height
-                    val fontScale = context.resources.configuration.fontScale
-                    val (bw, bh) =
-                        WidgetPainter.boxSize(
-                            item.widget,
-                            width.toFloat(),
-                            height.toFloat(),
-                            density,
-                            item.scale,
-                            fontScale,
-                        )
-                    out.set(cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)
-                }
-
-                is LayoutItem.Piece -> {
-                    pieceBounds(item.piece, at, out)
-                }
-            }
-        }
-
-        private fun pieceBounds(
-            piece: MediaPiece,
-            at: Pair<Float, Float>,
-            out: RectF,
-        ) {
-            val (fx, fy) = at
             val w = width.toFloat()
             val h = height.toFloat()
-            when (piece) {
-                MediaPiece.NOW_PLAYING -> {
-                    PieceGeometry.nowPlaying(w, h, fx, fy, density, scale, rects)
-                    out.set(rects[0], rects[1], rects[2], rects[3])
-                }
-
-                MediaPiece.TRANSPORT -> {
-                    PieceGeometry.transport(w, h, fx, fy, density, scale, Space.TOUCH, rects, seekShown)
-                    val left = if (seekShown) rects[12] else rects[4]
-                    out.set(left, rects[1], if (seekShown) rects[18] else rects[10], rects[3])
-                }
+            val look = item.look
+            val widget = item.overlay.widget
+            if (widget != null) {
+                // Hidden parts do not shrink the box, on the surface or here.
+                val (bw, bh) = WidgetPainter.boxSize(widget, w, h, density, look.scale, fontScale, look.style)
+                half[0] = bw / 2
+                half[1] = bh / 2
+                return
             }
+            if (item.overlay == Overlay.NOW_PLAYING) {
+                PieceGeometry.nowPlayingStyled(w, h, 0f, 0f, density, look.scale, look.style, rects)
+            } else {
+                PieceGeometry.transportBox(w, h, 0f, 0f, density, look.scale, Space.TOUCH, rects, seek, look.style)
+            }
+            half[0] = (rects[2] - rects[0]) / 2
+            half[1] = (rects[3] - rects[1]) / 2
+        }
+
+        /** [x], [y] as the surface would place [item] there, as fractions: what a drag or a nudge stores. */
+        private fun clamped(
+            item: OverlayItem,
+            x: Float,
+            y: Float,
+        ): Pair<Float, Float> {
+            halves(item, true)
+            val w = width.toFloat()
+            val h = height.toFloat()
+            OverlayPlacement.clampFractions(x, y, half[0], half[1], w, h, placeInset, placed)
+            return placed[0] to placed[1]
+        }
+
+        /**
+         * The one funnel for where [item] is: drawing, hit tests, the ghost probe, the screen reader's bounds and the
+         * drag all read it. Its drawn box, centred where the surface puts a box wanted at [at].
+         */
+        private fun bounds(
+            item: OverlayItem,
+            out: RectF,
+            at: Pair<Float, Float> = item.at,
+        ) {
+            halves(item, true)
+            OverlayPlacement.clampCentre(
+                at.first,
+                at.second,
+                half[0],
+                half[1],
+                width.toFloat(),
+                height.toFloat(),
+                placeInset,
+                placed,
+            )
+            val cx = placed[0]
+            val cy = placed[1]
+            halves(item, seekShown)
+            out.set(cx - half[0], cy - half[1], cx + half[0], cy + half[1])
         }
 
         // Under the grid: the surface at 38 % where it cannot be moved, then the overlays at full strength.
@@ -582,87 +624,114 @@ object OverlayLayoutScreen {
                     fill.color = palette.accentSoft
                     canvas.drawRoundRect(box, corner, corner, fill)
                 }
-                when (item) {
-                    is LayoutItem.Piece -> {
-                        drawPiece(surfacePainter, canvas, item.piece, positions.getValue(item), box)
-                    }
-
-                    is LayoutItem.Widget -> {
-                        painter.drawAt(
-                            canvas,
-                            item.widget,
-                            box.centerX(),
-                            box.centerY(),
-                            width.toFloat(),
-                            height.toFloat(),
-                            item.scale,
-                        )
-                    }
+                val widget = item.overlay.widget
+                if (widget != null) {
+                    painter.drawAt(
+                        canvas,
+                        widget,
+                        box.centerX(),
+                        box.centerY(),
+                        width.toFloat(),
+                        height.toFloat(),
+                        item.look.scale,
+                    )
+                } else {
+                    drawPiece(canvas, item, box.centerX() / width, box.centerY() / height, box)
                 }
                 canvas.drawRoundRect(box, corner, corner, outline)
             }
         }
 
-        /** A media piece as the surface draws it, in [box], with a made-up track. */
-        private fun drawPiece(
-            painter: SurfacePainter,
+        /**
+         * The side panel's preview: [item] centred in a [pw] by [ph] px view and scaled to fit, drawn by the same code
+         * as on the canvas and the surface. It sits on no surface, so nothing clamps it.
+         */
+        private fun drawPreview(
+            item: OverlayItem,
             canvas: Canvas,
-            piece: MediaPiece,
-            at: Pair<Float, Float>,
+            pw: Int,
+            ph: Int,
+        ) {
+            if (width == 0 || height == 0) return
+            halves(item, seekShown)
+            val hw = half[0]
+            val hh = half[1]
+            if (hw <= 0f || hh <= 0f) return
+            val s = minOf(PREVIEW_FILL * pw / (2 * hw), PREVIEW_FILL * ph / (2 * hh), PREVIEW_MAX)
+            canvas.save()
+            canvas.translate(pw / 2f, ph / 2f)
+            canvas.scale(s, s)
+            val widget = item.overlay.widget
+            if (widget != null) {
+                painter.drawAt(canvas, widget, 0f, 0f, width.toFloat(), height.toFloat(), item.look.scale)
+            } else {
+                previewBox.set(-hw, -hh, hw, hh)
+                drawPiece(canvas, item, 0f, 0f, previewBox)
+            }
+            canvas.restore()
+        }
+
+        /** A media overlay as the surface draws it, in [into], centred at fractions [tx], [ty], with a sample track. */
+        private fun drawPiece(
+            canvas: Canvas,
+            item: OverlayItem,
+            tx: Float,
+            ty: Float,
             into: RectF,
         ) {
-            when (piece) {
-                MediaPiece.NOW_PLAYING -> {
-                    painter.drawNowPlaying(
-                        canvas,
-                        into,
-                        SAMPLE_APP,
-                        sampleTitle,
-                        sampleSub,
-                        scrubOnADial,
-                        false,
-                        SAMPLE_PLAYED,
-                        icons,
-                    )
-                }
-
-                MediaPiece.TRANSPORT -> {
-                    PieceGeometry.transport(
-                        width.toFloat(),
-                        height.toFloat(),
-                        at.first,
-                        at.second,
-                        density,
-                        scale,
-                        Space.TOUCH,
-                        rects,
-                        seekShown,
-                    )
-                    playHit.set(rects[0], rects[1], rects[2], rects[3])
-                    prevHit.set(rects[4], rects[5], rects[6], rects[7])
-                    nextHit.set(rects[8], rects[9], rects[10], rects[11])
-                    if (seekShown) {
-                        seekBackHit.set(rects[12], rects[13], rects[14], rects[15])
-                        seekForwardHit.set(rects[16], rects[17], rects[18], rects[19])
-                        painter.setSeekSeconds(settings.seekBack, settings.seekForward)
-                    }
-                    painter.drawTransport(
-                        canvas,
-                        prevHit,
-                        playHit,
-                        nextHit,
-                        false,
-                        null,
-                        if (seekShown) seekBackHit else null,
-                        if (seekShown) seekForwardHit else null,
-                    )
-                }
+            val look = item.look
+            if (item.overlay == Overlay.NOW_PLAYING) {
+                surfacePainter.drawNowPlaying(
+                    canvas,
+                    into,
+                    SAMPLE_APP,
+                    sampleTitle,
+                    sampleSub,
+                    scrubOnADial,
+                    false,
+                    SAMPLE_PLAYED,
+                    icons,
+                    look = look,
+                )
+                return
             }
+            PieceGeometry.transport(
+                width.toFloat(),
+                height.toFloat(),
+                tx,
+                ty,
+                density,
+                look.scale,
+                Space.TOUCH,
+                rects,
+                seekShown,
+                look.style,
+                look.hidden,
+            )
+            playHit.set(rects[0], rects[1], rects[2], rects[3])
+            prevHit.set(rects[4], rects[5], rects[6], rects[7])
+            nextHit.set(rects[8], rects[9], rects[10], rects[11])
+            if (seekShown) {
+                seekBackHit.set(rects[12], rects[13], rects[14], rects[15])
+                seekForwardHit.set(rects[16], rects[17], rects[18], rects[19])
+                surfacePainter.setSeekSeconds(settings.seekBack, settings.seekForward)
+            }
+            surfacePainter.drawTransport(
+                canvas,
+                prevHit,
+                playHit,
+                nextHit,
+                false,
+                null,
+                if (seekShown) seekBackHit else null,
+                if (seekShown) seekForwardHit else null,
+                look = look,
+            )
         }
 
         /** Whether a touch at [x], [y] is on [item], whose target is at least 48 dp each way. */
         private fun hit(
-            item: LayoutItem,
+            item: OverlayItem,
             x: Float,
             y: Float,
         ): Boolean {
@@ -683,24 +752,26 @@ object OverlayLayoutScreen {
             abs(event.x - downX) > LONG_PRESS_SLOP_DP * density || abs(event.y - downY) > LONG_PRESS_SLOP_DP * density
 
         override fun onTouchEvent(event: MotionEvent): Boolean {
+            // The open side panel is a window of its own and takes the touches; none reach the canvas under it.
+            if (panel.showing) return false
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     downX = event.x
                     downY = event.y
                     val item = items.lastOrNull { hit(it, event.x, event.y) } ?: return false
                     dragging = item
-                    if (item is LayoutItem.Widget) postDelayed(holdTick, LONG_PRESS_MS)
+                    postDelayed(holdTick, LONG_PRESS_MS)
                 }
 
                 MotionEvent.ACTION_MOVE -> {
                     val item = dragging ?: return false
                     if (movedFar(event)) removeCallbacks(holdTick)
-                    val x = snap(event.x, width)
-                    val y = snap(event.y, height)
+                    // Kept above the same floor the surface keeps it above, so the drag stops where the surface would.
+                    val at = clamped(item, snap(event.x, width), snap(event.y, height))
                     // A move onto a ghost is not taken: the piece waits where it was until the finger is clear.
-                    if (!blocked(item, x to y)) {
-                        positions[item] = x to y
-                        setOnCentre(x, y)
+                    if (!blocked(item, at)) {
+                        item.at = at
+                        setOnCentre(at.first, at.second)
                     }
                 }
 
@@ -710,19 +781,19 @@ object OverlayLayoutScreen {
                     dragging = null
                     clearOnCentre()
                     val held = !movedFar(event) && event.eventTime - event.downTime >= LONG_PRESS_MS
-                    if (held && item is LayoutItem.Widget) {
-                        // A hold is not a move: the widget stays where it was stored, and its size is asked for.
-                        positions[item] = stored(item)
-                        showSizePicker(item)
+                    if (held) {
+                        // A hold is not a move: the overlay stays where it was stored, and its side panel opens.
+                        item.at = settings.overlayAt(item.overlay)
+                        openPanel(item)
                     } else {
-                        val (x, y) = positions.getValue(item)
-                        save(item, x, y)
+                        settings.setOverlayAt(item.overlay, item.at.first, item.at.second)
                     }
                     performClick()
                 }
 
                 MotionEvent.ACTION_CANCEL -> {
                     removeCallbacks(holdTick)
+                    dragging?.let { it.at = settings.overlayAt(it.overlay) }
                     dragging = null
                     clearOnCentre()
                 }
@@ -765,24 +836,21 @@ object OverlayLayoutScreen {
             const val RULER_DEPTH_DP = 44f
             const val LONG_PRESS_MS = 500L
             const val LONG_PRESS_SLOP_DP = 12f
-            const val PERCENT = 100
+
+            /** Below this, in fractions, a nudge has not moved the overlay. */
+            const val SAME = 1e-4f
+
+            /** The preview fills at most this share of its box each way, and draws no larger than this. */
+            const val PREVIEW_FILL = 0.9f
+            const val PREVIEW_MAX = 1.5f
         }
     }
 }
 
-/** Something the layout editor drags: a media piece, or a widget that is switched on. */
-private sealed interface LayoutItem {
-    val label: String
-
-    class Piece(
-        val piece: MediaPiece,
-        override val label: String,
-    ) : LayoutItem
-
-    class Widget(
-        val widget: SurfaceWidget,
-        override val label: String,
-        /** Its stored size, kept here so drawing reads no setting. */
-        var scale: Float,
-    ) : LayoutItem
-}
+/** An overlay the layout editor drags: where it is wanted ([at], fractions of the surface) and how it looks now. */
+internal class OverlayItem(
+    val overlay: Overlay,
+    val label: String,
+    var look: OverlayLook,
+    var at: Pair<Float, Float>,
+)
