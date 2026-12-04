@@ -29,6 +29,7 @@ import me.akshitbansal.edgepad.surface.Dial
 import me.akshitbansal.edgepad.surface.DialKind
 import me.akshitbansal.edgepad.surface.DialSpan
 import me.akshitbansal.edgepad.surface.MediaPiece
+import me.akshitbansal.edgepad.surface.Overlay
 import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.PieceGeometry
 import me.akshitbansal.edgepad.surface.RulerGeometry
@@ -41,35 +42,29 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * Drag the media pieces, or the widgets that are switched on, on a full-size canvas with a snapping grid; where they
- * land is where the surface draws them. A piece near the middle snaps to it, and the centre line it sits on turns
- * accent to say so. Editing the widgets, the media pieces are ghosts nothing is dropped on, and a long press on a
- * widget picks its size.
+ * Drag every overlay that is switched on, on a full-size canvas with a snapping grid; where they land is where the
+ * surface draws them. One near the middle snaps to it, and the centre line it sits on turns accent to say so. A long
+ * press on a widget picks its size.
  */
-object MediaLayoutScreen {
-    /** What the editor moves: the two media pieces, or the widgets. */
-    enum class Scope { MEDIA, WIDGETS }
-
+object OverlayLayoutScreen {
     private const val DIM_SWITCH = 0.38f
 
     private val scaleRange = StepRange(Settings.MIN_MEDIA_SCALE, Settings.MAX_MEDIA_SCALE, 0.1f)
 
-    /** [developer]: whether the AI widget is offered, as the Widgets page offers it. */
+    /** [developer]: whether the AI overlay is offered, as the Overlays page offers it. */
     fun build(
         ui: Ui,
         settings: Settings,
-        scope: Scope = Scope.MEDIA,
-        developer: Boolean = false,
+        developer: Boolean,
         /** Whether the laptop can seek, which puts the two skip buttons' seconds in the panel. */
         seek: Boolean = false,
         onBack: () -> Unit,
     ): View {
-        val canvas = Editor(ui.context, settings, scope, developer, seek)
-        val widgets = scope == Scope.WIDGETS
+        val canvas = Editor(ui.context, settings, developer, seek)
         val root =
             EditorFrame.build(
                 ui,
-                ui.string(if (widgets) R.string.widgets_layout_title else R.string.media_layout_title),
+                ui.string(R.string.widgets_layout_title),
                 canvas,
                 onBack,
                 done = onBack,
@@ -78,39 +73,28 @@ object MediaLayoutScreen {
                 val panel =
                     EditorFrame.sizePanel(
                         ui,
-                        if (widgets) null else ui.string(R.string.media_scale),
-                        if (widgets) {
-                            null
-                        } else {
-                            EditorFrame.Slider(
-                                scaleRange.steps,
-                                scaleRange.stepOf(settings.mediaScale),
-                                { step -> ui.string(R.string.multiplier_value, scaleRange.valueAt(step)) },
-                            ) { step ->
-                                settings.mediaScale = scaleRange.valueAt(step)
-                                canvas.rescale()
-                            }
+                        ui.string(R.string.media_scale),
+                        EditorFrame.Slider(
+                            scaleRange.steps,
+                            scaleRange.stepOf(settings.mediaScale),
+                            { step -> ui.string(R.string.multiplier_value, scaleRange.valueAt(step)) },
+                        ) { step ->
+                            settings.mediaScale = scaleRange.valueAt(step)
+                            canvas.rescale()
                         },
                         {
+                            settings.resetPieces()
+                            settings.resetWidgets()
+                            settings.mediaScale = Settings.DEFAULT_MEDIA_SCALE
                             canvas.reset()
-                            if (!widgets) {
-                                settings.mediaScale = Settings.DEFAULT_MEDIA_SCALE
-                                canvas.rescale()
-                            }
                             close()
                         },
                         close,
                     )
-                if (!widgets) (panel as? LinearLayout)?.addView(seekRows(ui, settings, seek, canvas::showSeek), 1)
+                (panel as? LinearLayout)?.addView(seekRows(ui, settings, seek, canvas::showSeek), 1)
                 panel
             }
-        TipCard.show(
-            root,
-            settings,
-            if (widgets) "layout_widgets" else "layout_media",
-            if (widgets) StencilIcon.Kind.SYSTEM else StencilIcon.Kind.MACROS,
-            if (widgets) R.string.widgets_layout_hint else R.string.tip_layout_media,
-        )
+        TipCard.show(root, settings, "layout_overlays", StencilIcon.Kind.SYSTEM, R.string.widgets_layout_hint)
         return root
     }
 
@@ -182,28 +166,23 @@ object MediaLayoutScreen {
     private class Editor(
         context: Context,
         private val settings: Settings,
-        private val scope: Scope,
         developer: Boolean,
         seek: Boolean,
     ) : LayoutCanvas(context) {
         // Whether the preview draws the two seek buttons: the switch is on and the laptop seeks.
         private var seekShown = seek && settings.seekBySeconds
 
-        // The media pieces, or the widgets that are switched on (AI only in developer mode): all are dragged and
-        // nudged the same way.
+        // Every overlay that is switched on (AI only in developer mode): all are dragged and nudged the same way.
         private val items: List<LayoutItem> =
-            if (scope == Scope.MEDIA) {
-                MediaPiece.entries.map { LayoutItem.Piece(it, context.getString(it.nameRes)) }
-            } else {
-                WidgetsScreen
-                    .shown(developer)
-                    .filter(settings::widgetOn)
-                    .map { LayoutItem.Widget(it, context.getString(it.nameRes), settings.widgetScale(it)) }
-            }
+            Overlay
+                .shown(developer)
+                .filter(settings::overlayOn)
+                .map { o ->
+                    val label = context.getString(o.nameRes)
+                    o.widget?.let { LayoutItem.Widget(it, label, settings.widgetScale(it)) }
+                        ?: LayoutItem.Piece(checkNotNull(o.piece), label)
+                }
         private val positions = items.associateWith { stored(it) }.toMutableMap()
-
-        // Editing the widgets, the media pieces stay where they are; read once so drawing reads no setting.
-        private val mediaAt = MediaPiece.entries.associateWith { settings.piece(it) }
         private var dragging: LayoutItem? = null
         private var downX = 0f
         private var downY = 0f
@@ -301,19 +280,8 @@ object MediaLayoutScreen {
         }
 
         // The widgets are drawn by the painter the surface uses, with made-up values, so what is dragged is what the
-        // surface shows, at the size the chosen scale gives it. Editing the media they sit at 38 % (a layer in
-        // drawBelow fades them, colours and all), out of reach.
+        // surface shows, at the size the chosen scale gives it.
         private val painter = WidgetPainter(context, settings, palette.ink, palette.accent, true).also { it.sample() }
-
-        // Editing the media, the widgets that are switched on stay where they are: read once, drawn and not moved.
-        private val fixedWidgets =
-            if (scope == Scope.MEDIA) {
-                WidgetsScreen.shown(developer).filter(settings::widgetOn)
-            } else {
-                emptyList()
-            }
-        private val fixedAt = fixedWidgets.map { settings.widget(it) }
-        private val fixedScale = fixedWidgets.map { settings.widgetScale(it) }
 
         // The rest of the surface at 38 %: the four top buttons with their icons, and the battery strip.
         private val topIcons =
@@ -337,10 +305,7 @@ object MediaLayoutScreen {
             )
 
         init {
-            contentDescription =
-                context.getString(
-                    if (scope == Scope.WIDGETS) R.string.widgets_layout_title else R.string.media_layout_title,
-                )
+            contentDescription = context.getString(R.string.widgets_layout_title)
         }
 
         // AND-A-25: what the surface keeps for itself, drawn as faint ghosts and kept clear of by a dragged piece.
@@ -391,14 +356,6 @@ object MediaLayoutScreen {
                 // The ruler bends round the corner: one strip along each of the two edges.
                 ghosts.add(RectF(x0, if (bottom) h - depth else 0f, x1, if (bottom) h.toFloat() else depth))
                 ghosts.add(RectF(if (right) w - depth else 0f, y0, if (right) w.toFloat() else depth, y1))
-            }
-            // Editing the widgets, the media pieces stay where they are and nothing is dropped on them.
-            if (scope == Scope.WIDGETS) {
-                for (piece in MediaPiece.entries) {
-                    val ghost = RectF()
-                    pieceBounds(piece, settings.piece(piece), ghost)
-                    ghosts.add(ghost)
-                }
             }
         }
 
@@ -525,14 +482,13 @@ object MediaLayoutScreen {
             invalidate()
         }
 
-        /** Puts back what this editor moves, and nothing else: the pieces, or the widgets with their sizes. */
+        /** Shows what the caller has put back in the settings: every place, the widgets' sizes and the media size. */
         fun reset() {
-            if (scope == Scope.MEDIA) settings.resetPieces() else settings.resetWidgets()
             for (item in items) {
                 positions[item] = stored(item)
                 if (item is LayoutItem.Widget) item.scale = settings.widgetScale(item.widget)
             }
-            invalidate()
+            rescale()
         }
 
         /** The size picker the gamepad editor uses, over [Settings.WIDGET_SCALES] as percents. */
@@ -600,25 +556,10 @@ object MediaLayoutScreen {
             }
         }
 
-        // Under the grid: the surface at 38 % where it cannot be moved, then the movable pieces at full strength.
+        // Under the grid: the surface at 38 % where it cannot be moved, then the overlays at full strength.
         override fun drawBelow(canvas: Canvas) {
             strip.draw(canvas)
             for (i in topIcons.indices) dimPainter.drawTopButton(canvas, ghosts[i], topIcons[i], false, false)
-            // The stat tiles keep their own colours whatever ink they are given, so the layer fades them instead.
-            val layer = if (fixedWidgets.isEmpty()) -1 else canvas.saveLayerAlpha(null, (DIM * OPAQUE).toInt())
-            for (i in fixedWidgets.indices) {
-                val (fx, fy) = fixedAt[i]
-                painter.drawAt(
-                    canvas,
-                    fixedWidgets[i],
-                    fx * width,
-                    fy * height,
-                    width.toFloat(),
-                    height.toFloat(),
-                    fixedScale[i],
-                )
-            }
-            if (layer >= 0) canvas.restoreToCount(layer)
             for (i in dials.indices) {
                 dimPainter.drawDial(
                     canvas,
@@ -632,14 +573,6 @@ object MediaLayoutScreen {
                     null,
                     null,
                 )
-            }
-            // Editing the widgets, the media pieces are part of the surface that stays put.
-            if (scope == Scope.WIDGETS) {
-                for (piece in MediaPiece.entries) {
-                    val at = mediaAt.getValue(piece)
-                    pieceBounds(piece, at, box)
-                    drawPiece(dimPainter, canvas, piece, at, box)
-                }
             }
             for (item in items) {
                 bounds(item, box)
@@ -808,7 +741,6 @@ object MediaLayoutScreen {
             const val DASH_DP = 6f
             const val DASH_GAP_DP = 4f
             const val DIM = 0.38f
-            const val OPAQUE = 255
             const val ALPHA_SHIFT = 24
             const val DIAL_GAP_DP = 16f
             const val TOP_CENTRE = 0.5f
