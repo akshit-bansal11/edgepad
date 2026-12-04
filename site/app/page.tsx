@@ -101,9 +101,9 @@ const FEATURES: { title: string; Icon: LucideIcon; body: string }[] = [
     body: "The last copies from the laptop and the phone. Tap one to send it again. Windows also has a clipboard panel on Win+Alt+V.",
   },
   {
-    title: "Trackpad widgets",
+    title: "Overlays",
     Icon: AppWindow,
-    body: "Clock, system and network can sit behind the trackpad and never take a touch. Surface settings › Widgets.",
+    body: "Clock, stats, network and now playing sit behind the trackpad and never take a touch, each in 10 or more styles. Surface settings › Display › Overlays.",
   },
   {
     title: "App profiles",

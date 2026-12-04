@@ -249,8 +249,8 @@ export function ProductSections() {
               body: "Controls > Stats has System and Network pages, each with a device dropdown. System shows processor, graphics, memory, disks and battery; Network shows download and upload, ping and a speed test that runs only when you tap it. Turn on System stats in the laptop’s Integrations window.",
             },
             {
-              title: "Trackpad widgets",
-              body: "Clock, system and network can sit on the trackpad as a background that never takes a touch. Turn them on under Surface settings > Widgets.",
+              title: "Overlays",
+              body: "Clock, stats, network, now playing, the media buttons and AI usage sit on the trackpad as a background that never takes a touch. Each has 10 or more styles, a size and parts you can hide. Turn them on under Surface settings > Display > Overlays.",
             },
             {
               title: "App profiles",
@@ -981,14 +981,16 @@ sudo ./install.sh`}
           name.
         </P>
 
-        <Sub>Trackpad widgets, air mouse and more</Sub>
+        <Sub>Overlays, air mouse and more</Sub>
         <P>
-          <strong>Trackpad widgets</strong> (clock, system, network, and AI usage once
-          connected) sit behind the trackpad and never take a touch: Surface settings
-          &gt; Widgets. <strong>Air mouse</strong> moves the pointer as you tilt the
-          phone while a finger rests on the trackpad, in any grip, and stops when the
-          finger lifts. <strong>Floating dials</strong> draws the dials over other apps
-          and needs Android&apos;s draw-over-apps permission and Stay connected.{" "}
+          <strong>Overlays</strong> (clock, stats, network, now playing, the media
+          buttons, and AI usage once connected) sit behind the trackpad and never take a
+          touch: Surface settings &gt; Display &gt; Overlays. In the Overlays layout,
+          hold one and let go for its size, its style (64 in all) and the parts it
+          shows. <strong>Air mouse</strong> moves the pointer as you tilt the phone
+          while a finger rests on the trackpad, in any grip, and stops when the finger
+          lifts. <strong>Floating dials</strong> draws the dials over other apps and
+          needs Android&apos;s draw-over-apps permission and Stay connected.{" "}
           <strong>App profiles</strong> switch dials and gestures with the app in front
           on the laptop; they are on by default and work on Windows, Mac and Linux on
           X11. <strong>Automatic</strong> profiles follow the kind of app in front
@@ -1040,7 +1042,7 @@ sudo ./install.sh`}
           {[
             {
               title: "Surface settings",
-              body: "From the surface’s gear: Corners and Split corners, Gestures (pointer and scroll speed, natural scrolling, the three- and four-finger map and the on-screen hints, which are off by default), Shapes (draw one, bind it, delete it), Dial feel (slide sensitivity — shared or per dial kind — dial length and height, haptic ticks, snapping to round numbers, with a live preview), Media layout and Background (a control colour, a colour, gradient or image behind the surface, and a grid, dots or checker over it) and Widgets.",
+              body: "From the surface’s gear: Trackpad (pointer and scroll speed, natural scrolling, the three- and four-finger map and the on-screen hints, which are off by default), Shapes (draw one, bind it, delete it), One-finger hold, Dials (Corners and Split corners, App profiles, Dial feel — slide sensitivity, shared or per dial kind, dial length and height, haptic ticks, snapping to round numbers, with a live preview — Hide dials and Floating dials) and Display (Overlays, and Background: a control colour, a colour, gradient or image behind the surface, and a grid, dots or checker over it).",
             },
             {
               title: "Keyboard, gamepad and macros",
