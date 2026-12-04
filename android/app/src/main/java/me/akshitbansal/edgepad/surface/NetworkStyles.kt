@@ -15,21 +15,51 @@ import me.akshitbansal.edgepad.link.StatsRing
 object NetworkTiles {
     const val UNIT_DP = 1f
 
-    private val BOUNDS =
-        arrayOf<TileBounds?>(
-            null,
-            TileBounds(49f, 65f, 252f, 94f),
-            TileBounds(25f, 35f, 275f, 142f),
-            TileBounds(91f, 29f, 212f, 127f),
-            TileBounds(59f, 40f, 241f, 125f),
-            TileBounds(24f, 58f, 276f, 102f),
-            TileBounds(25f, 50f, 274f, 114f),
-            TileBounds(67f, 38f, 234f, 123f),
-            TileBounds(26f, 26f, 275f, 142f),
-            TileBounds(64f, 63f, 237f, 100f),
-        )
+    private const val STYLES = 10
+    private const val MASKS = 32
 
-    fun bounds(style: Int): TileBounds? = BOUNDS.getOrNull(style)
+    // Every (style, hidden) pair, worked out once: index = style * 32 + hidden.
+    private val BOUNDS =
+        Array<TileBounds?>(STYLES * MASKS) { at ->
+            val style = at / MASKS
+            val hidden = at % MASKS
+            val down = OverlayRules.shows(Overlay.NETWORK, hidden, OverlayPart.DOWNLOAD)
+            val up = OverlayRules.shows(Overlay.NETWORK, hidden, OverlayPart.UPLOAD)
+            if (style == 0) null else extent(style, down || !up, up || !down)
+        }
+
+    /** The padded tile bounds of [style] with the [hidden] parts closed up. */
+    fun bounds(
+        style: Int,
+        hidden: Int = 0,
+    ): TileBounds? = if (style in 0 until STYLES) BOUNDS[style * MASKS + (hidden and (MASKS - 1))] else null
+
+    /** The extent of the shown parts: both, or one alone, which then sits centred. */
+    private fun extent(
+        style: Int,
+        down: Boolean,
+        up: Boolean,
+    ): TileBounds {
+        return when (style) {
+            1 -> TileBounds(if (down) 48f else 168f, 65f, if (up) 252f else 136f, 94f)
+
+            2 -> TileBounds(25f, if (down) 35f else 94f, 275f, if (up) 142f else 92f)
+
+            3 -> TileBounds(91f, if (down) 29f else 83f, 212f, if (up) 127f else 73f)
+
+            4 -> if (down) TileBounds(59f, 40f, 241f, if (up) 125f else 96f) else TileBounds(105f, 104f, 195f, 125f)
+
+            5 -> TileBounds(if (down) 24f else 150f, 58f, if (up) 276f else 150f, 102f)
+
+            6 -> TileBounds(25f, if (down) 50f else 84f, 274f, if (up) 114f else 80f)
+
+            7 -> TileBounds(if (down) 67f else 167f, 38f, if (up) 234f else 133f, 123f)
+
+            8 -> TileBounds(26f, if (down) 26f else 76f, 275f, if (up) 142f else 84f)
+
+            else -> TileBounds(if (down) 64f else 156f, 63f, if (up) 237f else 144f, 100f)
+        }
+    }
 }
 
 /** Draws the network rates in their chosen style. The download is teal and the upload amber in every style. */
@@ -43,7 +73,7 @@ internal class NetworkStyles(
         style: Int,
         look: OverlayLook,
     ) {
-        val bounds = NetworkTiles.bounds(style)
+        val bounds = NetworkTiles.bounds(style, look.hidden)
         if (bounds == null) {
             style1(canvas, box, slot, look)
             return
