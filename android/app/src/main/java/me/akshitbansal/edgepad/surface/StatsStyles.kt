@@ -12,23 +12,80 @@ import kotlin.math.roundToInt
 object StatsTiles {
     const val UNIT_DP = 1f
 
-    private val BOUNDS =
-        arrayOf<TileBounds?>(
-            null,
-            TileBounds(35f, 22f, 266f, 123f),
-            TileBounds(19f, 44f, 281f, 126f),
-            TileBounds(18f, 68f, 297f, 93f),
-            TileBounds(44f, 8f, 262f, 138f),
-            TileBounds(67f, 17f, 231f, 143f),
-            TileBounds(84f, 22f, 212f, 125f),
-            TileBounds(48f, 37f, 272f, 124f),
-            TileBounds(25f, 30f, 294f, 142f),
-            TileBounds(25f, 23f, 274f, 124f),
-            TileBounds(19f, 41f, 283f, 115f),
-            TileBounds(17f, 57f, 283f, 118f),
-        )
+    private const val STYLES = 12
+    private const val MASKS = 32
+    private val METRIC_PARTS = listOf(OverlayPart.CPU, OverlayPart.GPU, OverlayPart.RAM, OverlayPart.VRAM)
 
-    fun bounds(style: Int): TileBounds? = BOUNDS.getOrNull(style)
+    // Every (style, hidden) pair, worked out once: index = style * 32 + hidden.
+    private val BOUNDS =
+        Array<TileBounds?>(STYLES * MASKS) { at ->
+            val style = at / MASKS
+            val hidden = at % MASKS
+            val shown = METRIC_PARTS.count { OverlayRules.shows(Overlay.STATS, hidden, it) }
+            val graph = OverlayRules.shows(Overlay.STATS, hidden, OverlayPart.GRAPH)
+            if (style == 0) null else extent(style, maxOf(1, shown), graph)
+        }
+
+    /** The padded tile bounds of [style] with the [hidden] parts closed up. */
+    fun bounds(
+        style: Int,
+        hidden: Int = 0,
+    ): TileBounds? = if (style in 0 until STYLES) BOUNDS[style * MASKS + (hidden and (MASKS - 1))] else null
+
+    /** The extent of [n] shown metrics, from the style's own slots; [graph] says whether the plot is shown. */
+    private fun extent(
+        style: Int,
+        n: Int,
+        graph: Boolean,
+    ): TileBounds {
+        val k = n - 1
+        val left = (4 - n) * 34f
+        return when (style) {
+            1 -> TileBounds(35f, 61f - 13f * k, 266f, 84f + 13f * k)
+
+            2 -> TileBounds(121f - 34f * k, 44f, 179f + 34f * k, 126f)
+
+            3 -> TileBounds(18f + left, 68f, 18f + left + k * 68f + 75f, 93f)
+
+            4 -> TileBounds(134f - 30f * k, 8f, 172f + 30f * k, 138f)
+
+            5 -> grid(n)
+
+            6 -> TileBounds(84f, 61f - 13f * k, 212f, 86f + 13f * k)
+
+            7 -> TileBounds(48f, 37f, if (n == 1) 160f else 272f, 124f)
+
+            8 -> lines(n, graph)
+
+            9 -> TileBounds(25f, 62f - 13f * k, 274f, 85f + 13f * k)
+
+            10 -> TileBounds(19f + (4 - n) * 33f, 41f, 19f + (4 - n) * 33f + k * 66f + 66f, 115f)
+
+            else -> TileBounds(119f - 34f * k, 57f, 181f + 34f * k, 118f)
+        }
+    }
+
+    private fun grid(n: Int): TileBounds {
+        val cols = minOf(n, 2)
+        val rows = (n + 1) / 2
+        val width = cols * 74f + (cols - 1) * 6f
+        val height = rows * 54f + (rows - 1) * 8f
+        val left = 149f - width / 2f
+        val top = 80f - height / 2f
+        return TileBounds(left - 5f, top - 5f, left + width + 5f, top + height + 5f)
+    }
+
+    /** The plot spans 30..270 and the labels sit under it; without the graph only the labels count. */
+    private fun lines(
+        n: Int,
+        graph: Boolean,
+    ): TileBounds {
+        val first = 30f + (4 - n) * 33f
+        val last = first + (n - 1) * 66f + 62f
+        val left = if (graph) minOf(first - 1f, 30f) else first - 1f
+        val right = if (graph) maxOf(last, 270f) else last
+        return TileBounds(left - 4f, if (graph) 30f else 123f, right + 4f, 142f)
+    }
 }
 
 /** Draws the stats in their chosen style. */
@@ -53,7 +110,7 @@ internal class StatsStyles(
         style: Int,
         look: OverlayLook,
     ) {
-        val bounds = StatsTiles.bounds(style)
+        val bounds = StatsTiles.bounds(style, look.hidden)
         if (bounds == null) {
             style1(canvas, box, slot, look)
             return
