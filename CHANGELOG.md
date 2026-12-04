@@ -4,6 +4,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [5.3.1] - 2026-12-04
+
+No wire-protocol change: the protocol stays at version 6, so a 5.3.1 half still connects to a 5.3.0 or 5.2.x half.
+
 ### Added
 
 - **Phone: Overlays.** The widgets and the media pieces are now one group, Overlays, with a switch each and one layout editor. Hold an overlay and let go for its side panel: size from 50% to 150%, a style slider with a live preview (64 styles: Clock 12, Stats 12, Network 10, Now playing 10, Media buttons 10, AI 10), and a switch for each part you can hide. Now playing and the media buttons can be switched off.
