@@ -541,7 +541,20 @@ class WidgetPainter(
 
                     else -> DEFAULT_HEIGHT_DP * grow
                 }
-            return width to minOf(natural * density, HEIGHT_SHARE * h)
+            // Hidden stat cards close up: the box is as wide as the cards left, each the size four would have.
+            val cards =
+                if (widget == SurfaceWidget.SYSTEM) {
+                    STAT_PARTS.count { OverlayRules.shows(Overlay.STATS, hidden, it) }
+                } else {
+                    CARDS
+                }
+            val boxWidth =
+                if (cards in 1 until CARDS) {
+                    (cards * natural + (cards - 1) * CARD_GAP_DP) * density
+                } else {
+                    width
+                }
+            return boxWidth to minOf(natural * density, HEIGHT_SHARE * h)
         }
 
         private fun tileBounds(
@@ -572,6 +585,7 @@ class WidgetPainter(
         private const val DEFAULT_HEIGHT_DP = 64f
         private const val NETWORK_HEIGHT_DP = 36f
         private const val CARDS = 4
+        private val STAT_PARTS = arrayOf(OverlayPart.CPU, OverlayPart.GPU, OverlayPart.RAM, OverlayPart.VRAM)
         private const val SAMPLE_BASE = 50
         private const val SAMPLE_SWING = 30
         private const val SAMPLE_STEP = 0.5
