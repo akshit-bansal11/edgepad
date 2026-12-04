@@ -163,7 +163,17 @@ internal class StatsStyles(
             val x = 22f + (metrics.size - count) * 34f + k * 68f
             put(canvas, kit.metricNames[at], x, 86f, 14f, Type.black, tone(metrics[at]), Paint.Align.LEFT)
             val gap = kit.tText.measureText(kit.metricNames[at]) + 4f
-            kit.fitText(canvas, value(slot, at), x + gap, 86f, 14f, maxOf(12f, 64f - gap), Type.face, kit.primaryInk, Paint.Align.LEFT)
+            kit.fitText(
+                canvas,
+                value(slot, at),
+                x + gap,
+                86f,
+                14f,
+                maxOf(12f, 64f - gap),
+                Type.face,
+                kit.primaryInk,
+                Paint.Align.LEFT,
+            )
         }
     }
 
@@ -199,7 +209,17 @@ internal class StatsStyles(
             val tone = tone(metrics[at])
             frame(canvas, x, y, x + 74f, y + 54f, 10f, tone)
             put(canvas, kit.metricNames[at], x + 10f, y + 22f, 13f, Type.bold, tone, Paint.Align.LEFT)
-            kit.fitText(canvas, value(slot, at), x + 10f, y + 42f, 15f, 54f, Type.bold, kit.primaryInk, Paint.Align.LEFT)
+            kit.fitText(
+                canvas,
+                value(slot, at),
+                x + 10f,
+                y + 42f,
+                15f,
+                54f,
+                Type.bold,
+                kit.primaryInk,
+                Paint.Align.LEFT,
+            )
         }
     }
 
@@ -255,7 +275,17 @@ internal class StatsStyles(
             val tone = tone(metrics[at])
             put(canvas, kit.metricNames[at], x, 136f, 12f, Type.bold, tone, Paint.Align.LEFT)
             val gap = kit.tText.measureText(kit.metricNames[at]) + 4f
-            kit.fitText(canvas, value(slot, at), x + gap, 136f, 12f, maxOf(12f, 64f - gap), Type.bold, tone, Paint.Align.LEFT)
+            kit.fitText(
+                canvas,
+                value(slot, at),
+                x + gap,
+                136f,
+                12f,
+                maxOf(12f, 64f - gap),
+                Type.bold,
+                tone,
+                Paint.Align.LEFT,
+            )
         }
     }
 
