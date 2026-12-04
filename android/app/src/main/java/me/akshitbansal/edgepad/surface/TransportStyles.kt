@@ -16,18 +16,20 @@ object TransportTiles {
 
     // Five buttons in a row, the seek pair on the outside, as Circles, Squares and Outlined play lay them.
     private val ROW_WIDE = floatArrayOf(-112f, 0f, -56f, 0f, 0f, 0f, 56f, 0f, 112f, 0f)
+
+    // Measured from the design's SVG with strokes, padded by 4 and clamped to the tile; CENTRES count from the middle.
     private val BOUNDS =
         arrayOf(
             null,
-            TileBounds(15f, 56f, 285f, 108f),
-            TileBounds(14f, 54f, 286f, 110f),
-            TileBounds(126f, 4f, 174f, 156f),
-            TileBounds(15f, 58f, 285f, 106f),
-            TileBounds(22f, 40f, 278f, 120f),
-            TileBounds(24f, 54f, 276f, 110f),
-            TileBounds(13f, 57f, 287f, 107f),
-            TileBounds(31f, 52f, 269f, 123f),
-            TileBounds(36f, 68f, 264f, 96f),
+            TileBounds(11f, 52f, 289f, 112f),
+            TileBounds(10f, 50f, 290f, 114f),
+            TileBounds(122f, 0f, 178f, 160f),
+            TileBounds(11f, 54f, 289f, 110f),
+            TileBounds(19f, 36f, 281f, 124f),
+            TileBounds(20f, 50f, 280f, 114f),
+            TileBounds(9f, 53f, 291f, 111f),
+            TileBounds(27f, 48f, 273f, 127f),
+            TileBounds(32f, 62f, 268f, 102f),
         )
     private val CENTRES =
         arrayOf(
