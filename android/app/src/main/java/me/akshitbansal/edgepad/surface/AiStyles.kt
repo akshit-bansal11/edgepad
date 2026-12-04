@@ -14,17 +14,18 @@ object AiTiles {
     /** The classic ring's largest diameter, in dp. */
     const val RING_DP = 56f
 
+    // Measured from the design's SVG with strokes, padded by 4 on every side and clamped to the 300 by 160 tile.
     private val BOUNDS =
         arrayOfNulls<TileBounds>(Overlay.AI.styles).also {
-            it[1] = TileBounds(40f, 54f, 260f, 90f)
-            it[2] = TileBounds(90f, 47f, 210f, 142f)
-            it[3] = TileBounds(95f, 48f, 205f, 124f)
-            it[4] = TileBounds(68f, 50f, 231f, 132f)
-            it[5] = TileBounds(53f, 65f, 247f, 114f)
-            it[6] = TileBounds(128f, 22f, 248f, 134f)
-            it[7] = TileBounds(40f, 30f, 260f, 130f)
-            it[8] = TileBounds(40f, 49f, 260f, 117f)
-            it[9] = TileBounds(30f, 62f, 270f, 92f)
+            it[1] = TileBounds(36f, 49f, 264f, 92f)
+            it[2] = TileBounds(86f, 44f, 215f, 142f)
+            it[3] = TileBounds(91f, 33f, 209f, 127f)
+            it[4] = TileBounds(65f, 47f, 233f, 134f)
+            it[5] = TileBounds(49f, 61f, 251f, 117f)
+            it[6] = TileBounds(124f, 18f, 236f, 138f)
+            it[7] = TileBounds(36f, 26f, 264f, 134f)
+            it[8] = TileBounds(36f, 43f, 264f, 120f)
+            it[9] = TileBounds(25f, 56f, 275f, 95f)
         }
 
     fun bounds(style: Int): TileBounds? = BOUNDS.getOrNull(style)
@@ -96,8 +97,8 @@ internal class AiStyles(
         f: Float,
         agent: Boolean,
     ) {
-        if (agent) text(canvas, slot.shownSecondary, 40f, 66f, 13f, Type.face, kit.secondaryInk, Paint.Align.LEFT)
-        text(canvas, slot.shownPrimary, 260f, 66f, 13f, Type.black, kit.primaryInk, Paint.Align.RIGHT)
+        if (agent) kit.fitText(canvas, slot.secondary, 40f, 66f, 13f, LINE_ROOM, Type.face, kit.secondaryInk, LEFT)
+        kit.fitText(canvas, slot.primary, 260f, 66f, 13f, PERCENT_ROOM, Type.black, kit.primaryInk, RIGHT)
         meter(canvas, 40f, 78f, 220f, 10f, f, kit.lineInk)
     }
 
@@ -113,8 +114,8 @@ internal class AiStyles(
         canvas.drawArc(kit.rect, 180f, 180f, false, kit.tStroke)
         kit.tStroke.color = kit.lineInk
         if (f > 0f) canvas.drawArc(kit.rect, 180f, 180f * f, false, kit.tStroke)
-        text(canvas, slot.shownPrimary, 150f, 104f, 24f, Type.black, kit.primaryInk, Paint.Align.CENTER)
-        if (agent) text(canvas, slot.shownSecondary, 150f, 136f, 13f, Type.face, kit.secondaryInk, Paint.Align.CENTER)
+        kit.fitText(canvas, slot.primary, 150f, 104f, 24f, HALF_INNER, Type.black, kit.primaryInk, CENTER)
+        if (agent) kit.fitText(canvas, slot.secondary, 150f, 136f, 13f, HALF_ROOM, Type.face, kit.secondaryInk, CENTER)
     }
 
     private fun big(
@@ -122,8 +123,8 @@ internal class AiStyles(
         slot: WidgetSlot,
         agent: Boolean,
     ) {
-        text(canvas, slot.shownPrimary, 150f, 92f, 56f, Type.black, kit.lineInk, Paint.Align.CENTER)
-        if (agent) text(canvas, slot.shownSecondary, 150f, 120f, 14f, Type.face, kit.secondaryInk, Paint.Align.CENTER)
+        kit.fitText(canvas, slot.primary, 150f, 92f, 56f, BIG_ROOM, Type.black, kit.lineInk, CENTER)
+        if (agent) kit.fitText(canvas, slot.secondary, 150f, 120f, 14f, BIG_ROOM, Type.face, kit.secondaryInk, CENTER)
     }
 
     private fun battery(
@@ -144,7 +145,7 @@ internal class AiStyles(
             kit.rect.set(77f, 59f, 77f + maxOf(136f * f, 12f), 93f)
             canvas.drawRoundRect(kit.rect, 6f, 6f, kit.tFill)
         }
-        pair(canvas, slot, 128f, 13f, agent)
+        pair(canvas, slot, 128f, 13f, BATTERY_ROOM, agent)
     }
 
     private fun dots(
@@ -157,7 +158,7 @@ internal class AiStyles(
             kit.tFill.color = if (k < lit) kit.lineInk else kit.trackInk
             canvas.drawCircle(60f + k * 20f, 72f, 7f, kit.tFill)
         }
-        pair(canvas, slot, 110f, 14f, agent)
+        pair(canvas, slot, 110f, 14f, DOTS_ROOM, agent)
     }
 
     private fun upright(
@@ -174,8 +175,8 @@ internal class AiStyles(
             kit.rect.set(128f, 134f - maxOf(112f * f, 22f), 150f, 134f)
             canvas.drawRoundRect(kit.rect, 11f, 11f, kit.tFill)
         }
-        text(canvas, slot.shownPrimary, 166f, 80f, 26f, Type.black, kit.primaryInk, Paint.Align.LEFT)
-        if (agent) text(canvas, slot.shownSecondary, 166f, 102f, 13f, Type.face, kit.secondaryInk, Paint.Align.LEFT)
+        kit.fitText(canvas, slot.primary, 166f, 80f, 26f, UPRIGHT_ROOM, Type.black, kit.primaryInk, LEFT)
+        if (agent) kit.fitText(canvas, slot.secondary, 166f, 102f, 13f, UPRIGHT_ROOM, Type.face, kit.secondaryInk, LEFT)
     }
 
     private fun card(
@@ -193,8 +194,8 @@ internal class AiStyles(
         canvas.drawArc(kit.rect, 0f, 360f, false, kit.tStroke)
         kit.tStroke.color = kit.lineInk
         if (f > 0f) canvas.drawArc(kit.rect, -90f, 360f * f, false, kit.tStroke)
-        text(canvas, slot.shownPrimary, 134f, 76f, 22f, Type.black, kit.primaryInk, Paint.Align.LEFT)
-        if (agent) text(canvas, slot.shownSecondary, 134f, 98f, 12f, Type.face, kit.secondaryInk, Paint.Align.LEFT)
+        kit.fitText(canvas, slot.primary, 134f, 76f, 22f, CARD_ROOM, Type.black, kit.primaryInk, LEFT)
+        if (agent) kit.fitText(canvas, slot.secondary, 134f, 98f, 12f, CARD_ROOM, Type.face, kit.secondaryInk, LEFT)
     }
 
     /** Two agents' bars; with only one agent it is the single bar. */
@@ -209,15 +210,20 @@ internal class AiStyles(
             return
         }
         val f2 = slot.pct2.coerceIn(0, FULL)
-        text(canvas, slot.shownPrimary, 260f, 60f, 13f, Type.black, kit.primaryInk, Paint.Align.RIGHT)
-        text(canvas, PERCENTS[f2], 260f, 100f, 13f, Type.black, kit.primaryInk, Paint.Align.RIGHT)
+        kit.fitText(canvas, slot.primary, 260f, 60f, 13f, PERCENT_ROOM, Type.black, kit.primaryInk, RIGHT)
+        text(canvas, PERCENTS[f2], 260f, 100f, 13f, Type.black, kit.primaryInk, RIGHT)
         if (agent) {
-            text(canvas, slot.shownSecondary, 40f, 60f, 13f, Type.bold, kit.secondaryInk, Paint.Align.LEFT)
-            text(canvas, slot.name2, 40f, 100f, 13f, Type.bold, kit.secondaryInk, Paint.Align.LEFT)
+            kit.fitText(canvas, slot.secondary, 40f, 60f, 13f, LINE_ROOM, Type.bold, kit.secondaryInk, LEFT)
+            // The second agent's name, separator and window are one run, shrunk together to the room left.
+            kit.tText.typeface = Type.bold
+            kit.tText.textSize = 13f
             val name = kit.tText.measureText(slot.name2)
-            text(canvas, SEP, 40f + name, 100f, 13f, Type.bold, kit.secondaryInk, Paint.Align.LEFT)
             val sep = kit.tText.measureText(SEP)
-            text(canvas, slot.label2, 40f + name + sep, 100f, 13f, Type.bold, kit.secondaryInk, Paint.Align.LEFT)
+            val total = name + sep + kit.tText.measureText(slot.label2)
+            val k = if (total > LINE_ROOM) LINE_ROOM / total else 1f
+            text(canvas, slot.name2, 40f, 100f, 13f * k, Type.bold, kit.secondaryInk, LEFT)
+            text(canvas, SEP, 40f + name * k, 100f, 13f * k, Type.bold, kit.secondaryInk, LEFT)
+            text(canvas, slot.label2, 40f + (name + sep) * k, 100f, 13f * k, Type.bold, kit.secondaryInk, LEFT)
         }
         meter(canvas, 40f, 68f, 220f, 8f, f, kit.lineInk)
         meter(canvas, 40f, 108f, 220f, 8f, f2 / FULL.toFloat(), kit.upHue)
@@ -229,8 +235,8 @@ internal class AiStyles(
         f: Float,
         agent: Boolean,
     ) {
-        if (agent) text(canvas, slot.shownSecondary, 30f, 74f, 14f, Type.face, kit.secondaryInk, Paint.Align.LEFT)
-        text(canvas, slot.shownPrimary, 270f, 74f, 14f, Type.bold, kit.primaryInk, Paint.Align.RIGHT)
+        if (agent) kit.fitText(canvas, slot.secondary, 30f, 74f, 14f, THIN_LINE_ROOM, Type.face, kit.secondaryInk, LEFT)
+        kit.fitText(canvas, slot.primary, 270f, 74f, 14f, PERCENT_ROOM, Type.bold, kit.primaryInk, RIGHT)
         kit.tStroke.strokeWidth = 2f
         kit.tStroke.color = kit.outlineInk
         canvas.drawLine(30f, 90f, 270f, 90f, kit.tStroke)
@@ -238,27 +244,29 @@ internal class AiStyles(
         if (f > 0f) canvas.drawLine(30f, 90f, 30f + 240f * f, 90f, kit.tStroke)
     }
 
-    /** "62% · Claude · 5 h" centred on the tile's middle, or the percent alone when the agent line is hidden. */
+    /** "62% · Claude · 5 h" centred on the tile, shrunk as one run to [room]; the percent alone if hidden. */
     private fun pair(
         canvas: Canvas,
         slot: WidgetSlot,
         y: Float,
         size: Float,
+        room: Float,
         agent: Boolean,
     ) {
         if (!agent) {
-            text(canvas, slot.shownPrimary, 150f, y, size, Type.face, kit.secondaryInk, Paint.Align.CENTER)
+            kit.fitText(canvas, slot.primary, 150f, y, size, room, Type.face, kit.secondaryInk, CENTER)
             return
         }
         kit.tText.textSize = size
         kit.tText.typeface = Type.face
-        val first = kit.tText.measureText(slot.shownPrimary)
+        val first = kit.tText.measureText(slot.primary)
         val sep = kit.tText.measureText(SEP)
-        val total = first + sep + kit.tText.measureText(slot.shownSecondary)
-        val x = 150f - total / 2
-        text(canvas, slot.shownPrimary, x, y, size, Type.face, kit.secondaryInk, Paint.Align.LEFT)
-        text(canvas, SEP, x + first, y, size, Type.face, kit.secondaryInk, Paint.Align.LEFT)
-        text(canvas, slot.shownSecondary, x + first + sep, y, size, Type.face, kit.secondaryInk, Paint.Align.LEFT)
+        val total = first + sep + kit.tText.measureText(slot.secondary)
+        val k = if (total > room) room / total else 1f
+        val x = 150f - total * k / 2
+        text(canvas, slot.primary, x, y, size * k, Type.face, kit.secondaryInk, LEFT)
+        text(canvas, SEP, x + first * k, y, size * k, Type.face, kit.secondaryInk, LEFT)
+        text(canvas, slot.secondary, x + (first + sep) * k, y, size * k, Type.face, kit.secondaryInk, LEFT)
     }
 
     /** A rounded track with [fill] of it drawn in [color]. */
@@ -355,5 +363,20 @@ internal class AiStyles(
         const val RING_SHARE = 0.8f
         const val ARC_START = 135f
         const val ARC_SWEEP = 270f
+
+        // Room, in tile units, each live string has inside the padded bounds from its anchor.
+        val LEFT = Paint.Align.LEFT
+        val CENTER = Paint.Align.CENTER
+        val RIGHT = Paint.Align.RIGHT
+        const val PERCENT_ROOM = 56f
+        const val LINE_ROOM = 150f
+        const val THIN_LINE_ROOM = 170f
+        const val HALF_INNER = 96f
+        const val HALF_ROOM = 126f
+        const val BIG_ROOM = 116f
+        const val BATTERY_ROOM = 166f
+        const val DOTS_ROOM = 196f
+        const val UPRIGHT_ROOM = 66f
+        const val CARD_ROOM = 116f
     }
 }
