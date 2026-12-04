@@ -14,21 +14,49 @@ object AiTiles {
     /** The classic ring's largest diameter, in dp. */
     const val RING_DP = 56f
 
-    // Measured from the design's SVG with strokes, padded by 4 on every side and clamped to the 300 by 160 tile.
+    private const val MASKS = 32
+
+    // Index = style * 32 + hidden mask. Measured from the design's SVG with strokes, padded by 4 on every side and
+    // clamped to the 300 by 160 tile. Only the half ring and the big percent shrink without the agent line: the rest
+    // keep a percent on the same row. Filled once, so drawing allocates nothing.
     private val BOUNDS =
-        arrayOfNulls<TileBounds>(Overlay.AI.styles).also {
-            it[1] = TileBounds(36f, 49f, 264f, 92f)
-            it[2] = TileBounds(86f, 44f, 215f, 142f)
-            it[3] = TileBounds(91f, 33f, 209f, 127f)
-            it[4] = TileBounds(65f, 47f, 233f, 134f)
-            it[5] = TileBounds(49f, 61f, 251f, 117f)
-            it[6] = TileBounds(124f, 18f, 236f, 138f)
-            it[7] = TileBounds(36f, 26f, 264f, 134f)
-            it[8] = TileBounds(36f, 43f, 264f, 120f)
-            it[9] = TileBounds(25f, 56f, 275f, 95f)
+        arrayOfNulls<TileBounds>(Overlay.AI.styles * MASKS).also {
+            for (style in 1 until Overlay.AI.styles) {
+                for (hidden in 0 until MASKS) {
+                    val agent = OverlayRules.shows(Overlay.AI, hidden, OverlayPart.AGENT_LINE)
+                    it[style * MASKS + hidden] = build(style, agent)
+                }
+            }
         }
 
-    fun bounds(style: Int): TileBounds? = BOUNDS.getOrNull(style)
+    private fun build(
+        style: Int,
+        agent: Boolean,
+    ): TileBounds =
+        when (style) {
+            1 -> TileBounds(36f, 49f, 264f, 92f)
+
+            2 -> TileBounds(86f, 44f, 215f, if (agent) 142f else 117f)
+
+            3 -> TileBounds(91f, 33f, 209f, if (agent) 127f else 107f)
+
+            4 -> TileBounds(65f, 47f, 233f, 134f)
+
+            5 -> TileBounds(49f, 61f, 251f, 117f)
+
+            6 -> TileBounds(124f, 18f, 236f, 138f)
+
+            7 -> TileBounds(36f, 26f, 264f, 134f)
+
+            8 -> TileBounds(36f, 43f, 264f, 120f)
+
+            else -> TileBounds(25f, 56f, 275f, 95f)
+        }
+
+    fun bounds(
+        style: Int,
+        hidden: Int = 0,
+    ): TileBounds? = if (style < 1) null else BOUNDS.getOrNull(style * MASKS + hidden)
 }
 
 /** Draws the AI usage in its chosen style. */
@@ -42,7 +70,7 @@ internal class AiStyles(
         style: Int,
         look: OverlayLook,
     ) {
-        val bounds = AiTiles.bounds(style)
+        val bounds = AiTiles.bounds(style, look.hidden)
         if (bounds == null) {
             style1(canvas, box, slot, look)
             return
@@ -175,7 +203,8 @@ internal class AiStyles(
             kit.rect.set(128f, 134f - maxOf(112f * f, 22f), 150f, 134f)
             canvas.drawRoundRect(kit.rect, 11f, 11f, kit.tFill)
         }
-        kit.fitText(canvas, slot.primary, 166f, 80f, 26f, UPRIGHT_ROOM, Type.black, kit.primaryInk, LEFT)
+        val y = if (agent) 80f else 88f
+        kit.fitText(canvas, slot.primary, 166f, y, 26f, UPRIGHT_ROOM, Type.black, kit.primaryInk, LEFT)
         if (agent) kit.fitText(canvas, slot.secondary, 166f, 102f, 13f, UPRIGHT_ROOM, Type.face, kit.secondaryInk, LEFT)
     }
 
@@ -194,7 +223,8 @@ internal class AiStyles(
         canvas.drawArc(kit.rect, 0f, 360f, false, kit.tStroke)
         kit.tStroke.color = kit.lineInk
         if (f > 0f) canvas.drawArc(kit.rect, -90f, 360f * f, false, kit.tStroke)
-        kit.fitText(canvas, slot.primary, 134f, 76f, 22f, CARD_ROOM, Type.black, kit.primaryInk, LEFT)
+        val y = if (agent) 76f else 88f
+        kit.fitText(canvas, slot.primary, 134f, y, 22f, CARD_ROOM, Type.black, kit.primaryInk, LEFT)
         if (agent) kit.fitText(canvas, slot.secondary, 134f, 98f, 12f, CARD_ROOM, Type.face, kit.secondaryInk, LEFT)
     }
 
