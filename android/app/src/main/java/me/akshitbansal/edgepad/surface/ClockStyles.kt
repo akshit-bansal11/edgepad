@@ -14,21 +14,21 @@ object ClockTiles {
     /** One tile unit in dp: the large title's 32 sp over the design's 52. */
     const val UNIT_DP = 0.62f
 
-    // Index = style. Each is the style's tight content box in its 300x160 tile, all parts shown.
+    // Index = style. Each is the SVG's measured extents (strokes included) padded by 4 tile units.
     private val BOUNDS =
         arrayOf<TileBounds?>(
             null,
-            TileBounds(56f, 60f, 250f, 100f),
-            TileBounds(40f, 42f, 260f, 132f),
-            TileBounds(90f, 22f, 210f, 154f),
-            TileBounds(116f, 32f, 184f, 128f),
-            TileBounds(70f, 46f, 230f, 118f),
-            TileBounds(66f, 44f, 234f, 116f),
-            TileBounds(66f, 54f, 264f, 106f),
-            TileBounds(70f, 50f, 230f, 128f),
-            TileBounds(88f, 18f, 212f, 142f),
-            TileBounds(84f, 54f, 234f, 128f),
-            TileBounds(60f, 36f, 238f, 124f),
+            TileBounds(60f, 48f, 246f, 105f),
+            TileBounds(49f, 21f, 251f, 135f),
+            TileBounds(91f, 19f, 209f, 156f),
+            TileBounds(116f, 17f, 184f, 141f),
+            TileBounds(79f, 31f, 221f, 121f),
+            TileBounds(62f, 40f, 238f, 120f),
+            TileBounds(68f, 49f, 271f, 113f),
+            TileBounds(67f, 32f, 233f, 131f),
+            TileBounds(86f, 16f, 214f, 144f),
+            TileBounds(84f, 39f, 235f, 131f),
+            TileBounds(58f, 34f, 230f, 126f),
         )
 
     fun bounds(style: Int): TileBounds? = BOUNDS.getOrNull(style)
@@ -108,16 +108,16 @@ internal class ClockStyles(
         canvas: Canvas,
         slot: WidgetSlot,
     ) {
-        text(canvas, slot.shownPrimary, 168f, 92f, 40f, Type.black, kit.primaryInk, Paint.Align.RIGHT)
-        text(canvas, slot.shownSecondary, 176f, 92f, 16f, Type.face, kit.secondaryInk, Paint.Align.LEFT)
+        kit.fitText(canvas, slot.time, 168f, 92f, 40f, 108f, Type.black, kit.primaryInk, Paint.Align.RIGHT)
+        kit.fitText(canvas, slot.secondary, 176f, 92f, 16f, 70f, Type.face, kit.secondaryInk, Paint.Align.LEFT)
     }
 
     private fun thin(
         canvas: Canvas,
         slot: WidgetSlot,
     ) {
-        text(canvas, slot.shownPrimary, 150f, 100f, 76f, Type.face, kit.primaryInk, Paint.Align.CENTER)
-        text(canvas, slot.shownSecondary, 150f, 128f, 14f, Type.face, kit.secondaryInk, Paint.Align.CENTER)
+        kit.fitText(canvas, slot.time, 150f, 100f, 76f, 202f, Type.face, kit.primaryInk, Paint.Align.CENTER)
+        kit.fitText(canvas, slot.secondary, 150f, 128f, 14f, 202f, Type.face, kit.secondaryInk, Paint.Align.CENTER)
     }
 
     private fun dial(
@@ -128,7 +128,7 @@ internal class ClockStyles(
         kit.tStroke.strokeWidth = 2f
         canvas.drawCircle(150f, 78f, 54f, kit.tStroke)
         dialFace(canvas, slot, 150f, 78f, 54f, true)
-        text(canvas, slot.shownSecondary, 150f, 150f, 13f, Type.face, kit.secondaryInk, Paint.Align.CENTER)
+        kit.fitText(canvas, slot.secondary, 150f, 150f, 13f, 118f, Type.face, kit.secondaryInk, Paint.Align.CENTER)
     }
 
     private fun hoursOverMinutes(
@@ -143,8 +143,8 @@ internal class ClockStyles(
         canvas: Canvas,
         slot: WidgetSlot,
     ) {
-        text(canvas, slot.shownPrimary, 150f, 86f, 52f, Type.black, kit.lineInk, Paint.Align.CENTER)
-        text(canvas, slot.shownSecondary, 150f, 114f, 16f, Type.face, kit.softAccent, Paint.Align.CENTER)
+        kit.fitText(canvas, slot.time, 150f, 86f, 52f, 142f, Type.black, kit.lineInk, Paint.Align.CENTER)
+        kit.fitText(canvas, slot.secondary, 150f, 114f, 16f, 142f, Type.face, kit.softAccent, Paint.Align.CENTER)
     }
 
     private fun pill(
@@ -154,7 +154,7 @@ internal class ClockStyles(
         kit.tFill.color = kit.cardInk
         kit.rect.set(66f, 44f, 234f, 116f)
         canvas.drawRoundRect(kit.rect, 36f, 36f, kit.tFill)
-        text(canvas, slot.shownPrimary, 150f, 95f, 40f, Type.black, kit.primaryInk, Paint.Align.CENTER)
+        kit.fitText(canvas, slot.time, 150f, 95f, 40f, 150f, Type.black, kit.primaryInk, Paint.Align.CENTER)
     }
 
     /** The day and date to the left of the time; the divider stays when either is hidden. */
@@ -165,13 +165,13 @@ internal class ClockStyles(
     ) {
         if (look.shows(OverlayPart.DAY)) {
             // NOTE: the plan asks for an uppercase day; WidgetSlot has none yet, so this is the locale's short day.
-            text(canvas, slot.dayShort, 118f, 74f, 14f, Type.bold, kit.secondaryInk, Paint.Align.RIGHT)
+            kit.fitText(canvas, slot.dayShort, 118f, 74f, 14f, 50f, Type.bold, kit.secondaryInk, Paint.Align.RIGHT)
         }
         if (look.shows(OverlayPart.DATE)) {
-            text(canvas, slot.dateShort, 118f, 98f, 18f, Type.bold, kit.primaryInk, Paint.Align.RIGHT)
+            kit.fitText(canvas, slot.dateShort, 118f, 98f, 18f, 50f, Type.bold, kit.primaryInk, Paint.Align.RIGHT)
         }
         line(canvas, 134f, 54f, 134f, 106f, kit.outlineInk, 2f)
-        text(canvas, slot.shownPrimary, 148f, 99f, 46f, Type.black, kit.primaryInk, Paint.Align.LEFT)
+        kit.fitText(canvas, slot.time, 148f, 99f, 46f, 123f, Type.black, kit.primaryInk, Paint.Align.LEFT)
     }
 
     private fun outline(
@@ -184,8 +184,12 @@ internal class ClockStyles(
         p.textAlign = Paint.Align.CENTER
         p.color = kit.primaryInk
         p.strokeWidth = 1.6f
-        canvas.drawText(slot.shownPrimary, 150f, 96f, p)
-        text(canvas, slot.shownSecondary, 150f, 124f, 14f, Type.face, kit.secondaryInk, Paint.Align.CENTER)
+        val w = p.measureText(slot.time)
+        if (w > OUTLINE_ROOM) {
+            p.textSize = 60f * OUTLINE_ROOM / w
+        }
+        canvas.drawText(slot.time, 150f, 96f, p)
+        kit.fitText(canvas, slot.secondary, 150f, 124f, 14f, 166f, Type.face, kit.secondaryInk, Paint.Align.CENTER)
     }
 
     private fun minuteRing(
@@ -199,8 +203,8 @@ internal class ClockStyles(
         p.color = kit.lineInk
         kit.rect.set(92f, 22f, 208f, 138f)
         canvas.drawArc(kit.rect, -90f, FULL_TURN * slot.minute / MINUTES, false, p)
-        text(canvas, slot.shownPrimary, 150f, 88f, 32f, Type.black, kit.primaryInk, Paint.Align.CENTER)
-        text(canvas, slot.shownSecondary, 150f, 110f, 12f, Type.face, kit.secondaryInk, Paint.Align.CENTER)
+        kit.fitText(canvas, slot.time, 150f, 88f, 32f, 96f, Type.black, kit.primaryInk, Paint.Align.CENTER)
+        kit.fitText(canvas, slot.secondary, 150f, 110f, 12f, 90f, Type.face, kit.secondaryInk, Paint.Align.CENTER)
     }
 
     /** The 12-hour time with its AM or PM, and the long day and date centred as a pair. */
@@ -209,8 +213,8 @@ internal class ClockStyles(
         slot: WidgetSlot,
         look: OverlayLook,
     ) {
-        text(canvas, slot.time12, 140f, 94f, 52f, Type.black, kit.primaryInk, Paint.Align.CENTER)
-        text(canvas, slot.ampm, 204f, 68f, 16f, Type.black, kit.lineInk, Paint.Align.LEFT)
+        kit.fitText(canvas, slot.time12, 140f, 94f, 52f, 112f, Type.black, kit.primaryInk, Paint.Align.CENTER)
+        kit.fitText(canvas, slot.ampm, 204f, 68f, 16f, 31f, Type.black, kit.lineInk, Paint.Align.LEFT)
         val day = look.shows(OverlayPart.DAY)
         val date = look.shows(OverlayPart.DATE)
         val p = kit.tText
@@ -219,13 +223,15 @@ internal class ClockStyles(
         val dayW = if (day) p.measureText(slot.dayLong) else 0f
         val dateW = if (date) p.measureText(slot.dateLong) else 0f
         val gap = if (day && date) SPACE else 0f
-        var x = 150f - (dayW + gap + dateW) / 2
+        val k = minOf(1f, PAIR_ROOM / (dayW + gap + dateW).coerceAtLeast(1f))
+        val size = 14f * k
+        var x = 150f - (dayW + gap + dateW) * k / 2
         if (day) {
-            text(canvas, slot.dayLong, x, 124f, 14f, Type.face, kit.secondaryInk, Paint.Align.LEFT)
+            text(canvas, slot.dayLong, x, 124f, size, Type.face, kit.secondaryInk, Paint.Align.LEFT)
         }
-        x += dayW + gap
+        x += (dayW + gap) * k
         if (date) {
-            text(canvas, slot.dateLong, x, 124f, 14f, Type.face, kit.secondaryInk, Paint.Align.LEFT)
+            text(canvas, slot.dateLong, x, 124f, size, Type.face, kit.secondaryInk, Paint.Align.LEFT)
         }
     }
 
@@ -238,10 +244,10 @@ internal class ClockStyles(
         canvas.drawCircle(104f, 80f, 42f, kit.tFill)
         dialFace(canvas, slot, 104f, 80f, 42f, false)
         if (look.shows(OverlayPart.DAY)) {
-            text(canvas, slot.dayLong, 164f, 76f, 22f, Type.bold, kit.primaryInk, Paint.Align.LEFT)
+            kit.fitText(canvas, slot.dayLong, 164f, 76f, 22f, 66f, Type.bold, kit.primaryInk, Paint.Align.LEFT)
         }
         if (look.shows(OverlayPart.DATE)) {
-            text(canvas, slot.dateShort, 164f, 102f, 16f, Type.face, kit.secondaryInk, Paint.Align.LEFT)
+            kit.fitText(canvas, slot.dateShort, 164f, 102f, 16f, 66f, Type.face, kit.secondaryInk, Paint.Align.LEFT)
         }
     }
 
@@ -372,5 +378,7 @@ internal class ClockStyles(
         const val FULL_TURN = 360f
         const val HALF_TURN = 180f
         const val SPACE = 4f
+        const val OUTLINE_ROOM = 166f
+        const val PAIR_ROOM = 132f
     }
 }
