@@ -78,6 +78,15 @@ internal enum ActionId : byte
     /// </summary>
     ToolLaserTrail = 38,
 
+    /// <summary>The eraser: the next PEN strokes remove every stroke their path touches. Only for a laptop that sent <see cref="Feature.Annotate2"/>.</summary>
+    ToolEraser = 39,
+
+    /// <summary>The laser pen: the next PEN stroke glows while the finger is down and fades about 1 s after it lifts. Only for a laptop that sent <see cref="Feature.Annotate2"/>.</summary>
+    ToolLaserPen = 14,
+
+    /// <summary>Asks for one still picture of the laptop's screen, answered by <see cref="BlobKind.ScreenPeek"/>. Only for a laptop that sent <see cref="Feature.ScreenPeek"/>.</summary>
+    ScreenPeek = 15,
+
     /// <summary>
     /// Screen capture, which is this laptop's own tool: a region (a drag), the whole screen, and a recording.
     /// Actions because the phone only asks; what each one presses is decided here. A laptop too old to know
@@ -324,6 +333,21 @@ internal enum TextKind : byte
 
     /// <summary>Phone to laptop: this install's device id, 32 lowercase hex, sent once over the encrypted link after the key is proved.</summary>
     DeviceId = 43,
+
+    /// <summary>Laptop to phone: kind and folder of each macro in TEXT 5 order, "a0/k2/t12" (a open, k shortcut, t text; folder 0 none, else 1..12).</summary>
+    MacroInfo = 44,
+
+    /// <summary>Laptop to phone: the macro folders, one per line, "f" + name for a folder or "s" + name for a scene; at most 12; empty means none.</summary>
+    MacroFolders = 45,
+
+    /// <summary>Phone to laptop: launch every macro of scene folder n, decimal 1..12.</summary>
+    SceneRun = 46,
+
+    /// <summary>Laptop to phone: "index/count", the shown player's 0-based place among the open players.</summary>
+    MediaPlayers = 47,
+
+    /// <summary>Phone to laptop: "+" shows the next player, "-" the previous, wrapping.</summary>
+    MediaSwitch = 48,
 }
 
 /// <summary>
@@ -455,6 +479,21 @@ internal static class Feature
 
     /// <summary>This laptop handles <see cref="ActionId.NavBack"/> and <see cref="ActionId.NavForward"/>.</summary>
     public const string NavKeys = "navkeys";
+
+    /// <summary>This laptop sends <see cref="TextKind.MacroInfo"/> and <see cref="TextKind.MacroFolders"/> and handles <see cref="TextKind.SceneRun"/>.</summary>
+    public const string MacroFolders = "macrofolders";
+
+    /// <summary>This laptop sends <see cref="TextKind.MediaPlayers"/> and handles <see cref="TextKind.MediaSwitch"/>.</summary>
+    public const string MediaSwitch = "mediaswitch";
+
+    /// <summary>This laptop handles <see cref="ActionId.ToolEraser"/> and <see cref="ActionId.ToolLaserPen"/>.</summary>
+    public const string Annotate2 = "annotate2";
+
+    /// <summary>This laptop answers <see cref="ActionId.ScreenPeek"/> with <see cref="BlobKind.ScreenPeek"/>.</summary>
+    public const string ScreenPeek = "screenpeek";
+
+    /// <summary>This laptop shows a pairing QR code and accepts a phone's QR proof.</summary>
+    public const string QrPair = "qrpair";
 }
 
 /// <summary>The first field of a <see cref="TextKind.NetInfo"/>. Tokens, never prose. Mirrors docs/PROTOCOL.md.</summary>
@@ -793,6 +832,9 @@ internal enum BlobKind : byte
     PermAsk = 6,
 
     // 7 reserved, never reuse (was Git, removed in 5.2.5). An older laptop may still send it; the phone drops it.
+
+    /// <summary>Laptop to phone: one JPEG of the laptop's screen, long side at most 1280 px, the laptop's own ink left out. The label is empty.</summary>
+    ScreenPeek = 8,
 }
 
 /// <summary>

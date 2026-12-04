@@ -36,6 +36,12 @@ public enum ActionId: UInt8, CaseIterable {
     case toolLaser = 37
     /// The trailing laser: `toolLaser` plus a short red trail behind the dot. Both lasers take their size from the pen width.
     case toolLaserTrail = 38
+    /// The eraser: the next `pen` strokes remove every stroke they touch. Only with `Feature.annotate2`.
+    case toolEraser = 39
+    /// The laser pen: the next stroke glows while the finger is down and fades about 1 s after it lifts.
+    case toolLaserPen = 14
+    /// Asks for one still picture of the screen, answered by `BlobKind.screenPeek`. Only with `Feature.screenPeek`.
+    case screenPeek = 15
     /// Annotating the screen and signing, which the laptop draws and the phone only steers: begin and end
     /// show and remove the overlay, undo and clear edit the strokes, and the tools pick what the next `pen`
     /// stroke draws. `signBegin` opens a surface that shows nothing and takes only the pen tool, and `signSave`
@@ -215,6 +221,16 @@ public enum TextKind: UInt8, CaseIterable {
     case mediaSeek = 42
     /// Phone to computer: this install's device id, 32 lowercase hex, sent once over the encrypted link after the key is proved.
     case deviceId = 43
+    /// Computer to phone: kind and folder of each macro in TEXT 5 order, "a0/k2/t12".
+    case macroInfo = 44
+    /// Computer to phone: the macro folders, one per line, "f" + name or "s" + name for a scene; at most 12.
+    case macroFolders = 45
+    /// Phone to computer: launch every macro of scene folder n, decimal 1..12.
+    case sceneRun = 46
+    /// Computer to phone: "index/count", the shown player's 0-based place among the open players.
+    case mediaPlayers = 47
+    /// Phone to computer: "+" shows the next player, "-" the previous, wrapping.
+    case mediaSwitch = 48
 }
 
 /// The whole vocabulary of `TextKind.features`: tokens the phone matches on, never prose. The raw value is
@@ -243,6 +259,11 @@ public enum Feature: String, CaseIterable {
     case openApps = "openapps"
     case seek = "seek"
     case navKeys = "navkeys"
+    case macroFolders = "macrofolders"
+    case mediaSwitch = "mediaswitch"
+    case annotate2 = "annotate2"
+    case screenPeek = "screenpeek"
+    case qrPair = "qrpair"
 }
 
 /// The first field of a `TextKind.netInfo`: a token the phone matches on, never prose. The raw value is literally the
@@ -424,6 +445,8 @@ public enum BlobKind: UInt8, CaseIterable {
     /// Computer to phone: an approval request. The label is "id/f"; the body is UTF-8 agent, tool and text joined by line feeds.
     case permAsk = 6
     // 7 is reserved, never reuse (was GIT, removed in 5.2.5).
+    /// Computer to phone: one JPEG of the screen, long side at most 1280 px, the computer's own ink left out.
+    case screenPeek = 8
 }
 
 /// The reason token of `TextKind.unavailable`: a token the phone matches on, never prose. The raw value is literally

@@ -71,6 +71,15 @@ enum class ActionId(
     /** The laser with a short red trail behind the dot. */
     TOOL_LASER_TRAIL(38),
 
+    /** The eraser: the next [Frame.Pen] strokes remove every stroke they touch. Only for a laptop that sent [Feature.ANNOTATE2]. */
+    TOOL_ERASER(39),
+
+    /** The laser pen: the next stroke glows while the finger is down and fades about 1 s after it lifts. Only with [Feature.ANNOTATE2]. */
+    TOOL_LASER_PEN(14),
+
+    /** Asks for one still picture of the laptop's screen, answered by [BlobKind.SCREEN_PEEK]. Only with [Feature.SCREEN_PEEK]. */
+    SCREEN_PEEK(15),
+
     SIGN_BEGIN(50),
     SIGN_SAVE(51),
 
@@ -367,6 +376,21 @@ enum class TextKind(
 
     /** Phone to laptop: this install's device id, 32 lowercase hex, sent once over the encrypted link after the key is proved. */
     DEVICE_ID(43),
+
+    /** Laptop to phone: kind and folder of each macro in TEXT 5 order, "a0/k2/t12" (a open, k shortcut, t text; folder 0 none, else 1..12). */
+    MACRO_INFO(44),
+
+    /** Laptop to phone: the macro folders, one per line, "f" + name or "s" + name for a scene; at most 12; empty means none. */
+    MACRO_FOLDERS(45),
+
+    /** Phone to laptop: launch every macro of scene folder n, decimal 1..12. */
+    SCENE_RUN(46),
+
+    /** Laptop to phone: "index/count", the shown player's 0-based place among the open players. */
+    MEDIA_PLAYERS(47),
+
+    /** Phone to laptop: "+" shows the next player, "-" the previous, wrapping. */
+    MEDIA_SWITCH(48),
     ;
 
     fun frame(text: String): Frame = Frame.Text(id, text)
@@ -506,6 +530,21 @@ enum class Feature(
 
     /** The laptop handles [ActionId.NAV_BACK] and [ActionId.NAV_FORWARD]. */
     NAV_KEYS("navkeys"),
+
+    /** The laptop sends [TextKind.MACRO_INFO] and [TextKind.MACRO_FOLDERS] and handles [TextKind.SCENE_RUN]. */
+    MACRO_FOLDERS("macrofolders"),
+
+    /** The laptop sends [TextKind.MEDIA_PLAYERS] and handles [TextKind.MEDIA_SWITCH]. */
+    MEDIA_SWITCH("mediaswitch"),
+
+    /** The laptop handles [ActionId.TOOL_ERASER] and [ActionId.TOOL_LASER_PEN]. */
+    ANNOTATE2("annotate2"),
+
+    /** The laptop answers [ActionId.SCREEN_PEEK] with [BlobKind.SCREEN_PEEK]. */
+    SCREEN_PEEK("screenpeek"),
+
+    /** The laptop shows a pairing QR code and accepts a phone's QR proof. */
+    QR_PAIR("qrpair"),
     ;
 
     companion object {
@@ -774,6 +813,9 @@ enum class BlobKind(
 
     /** Laptop to phone: an approval request. The label is "id/f"; the body is UTF-8 agent, tool and text joined by line feeds. */
     PERM_ASK(6),
+
+    /** Laptop to phone: one JPEG of the laptop's screen, long side at most 1280 px, the laptop's own ink left out. */
+    SCREEN_PEEK(8),
     ;
 
     companion object {
