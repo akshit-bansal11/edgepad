@@ -150,9 +150,7 @@
   <string name="corner_edge_bottom">निचला</string>
   <string name="corner_slot">%1$s · %2$s</string>
   <string name="corners_summary_split">8 डायल, बंटे हुए</string>
-  <string name="media_layout_title">मीडिया लेआउट</string>
   <string name="piece_now_playing">अभी चल रहा है</string>
-  <string name="piece_transport">पिछला · प्ले · अगला</string>
   <string name="media_layout_reset">जगह रीसेट करें</string>
   <string name="editor_reset_confirm">रीसेट करने के लिए फिर टैप करें</string>
   <string name="editor_options">विकल्प</string>

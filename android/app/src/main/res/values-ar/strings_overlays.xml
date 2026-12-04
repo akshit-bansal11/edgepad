@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="overlay_stats">الإحصائيات</string>
+  <string name="overlay_network">الشبكة</string>
+  <string name="overlay_media_buttons">أزرار الوسائط</string>
+</resources>

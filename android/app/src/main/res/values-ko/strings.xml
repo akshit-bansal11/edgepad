@@ -141,9 +141,7 @@
   <string name="corner_edge_bottom">아래쪽</string>
   <string name="corner_slot">%1$s · %2$s</string>
   <string name="corners_summary_split">다이얼 8개, 나눔</string>
-  <string name="media_layout_title">미디어 레이아웃</string>
   <string name="piece_now_playing">재생 중</string>
-  <string name="piece_transport">이전 · 재생 · 다음</string>
   <string name="media_layout_reset">위치 초기화</string>
   <string name="editor_reset_confirm">다시 탭하면 초기화</string>
   <string name="editor_options">옵션</string>

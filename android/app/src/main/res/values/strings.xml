@@ -157,9 +157,7 @@
   <string name="corner_edge_bottom">bottom</string>
   <string name="corner_slot">%1$s · %2$s</string>
   <string name="corners_summary_split">8 dials, split</string>
-  <string name="media_layout_title">Media layout</string>
   <string name="piece_now_playing">Now playing</string>
-  <string name="piece_transport">Prev · play · next</string>
   <string name="media_layout_reset">Reset positions</string>
   <string name="editor_reset_confirm">Tap again to reset</string>
   <string name="editor_options">Options</string>

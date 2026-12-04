@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="overlay_stats">Estatísticas</string>
+  <string name="overlay_network">Rede</string>
+  <string name="overlay_media_buttons">Botões de mídia</string>
+</resources>

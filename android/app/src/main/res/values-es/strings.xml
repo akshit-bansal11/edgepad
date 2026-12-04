@@ -155,9 +155,7 @@
   <string name="corner_edge_bottom">abajo</string>
   <string name="corner_slot">%1$s · %2$s</string>
   <string name="corners_summary_split">8 reglas, divididas</string>
-  <string name="media_layout_title">Diseño multimedia</string>
   <string name="piece_now_playing">En reproducción</string>
-  <string name="piece_transport">Anterior · reproducir · siguiente</string>
   <string name="media_layout_reset">Restablecer posiciones</string>
   <string name="editor_reset_confirm">Toca de nuevo para restablecer</string>
   <string name="editor_options">Opciones</string>

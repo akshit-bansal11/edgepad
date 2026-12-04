@@ -2,14 +2,13 @@
 <resources>
   <!-- Dashboard screens (Controls, Widgets, System, AI, approvals). Counts go through %1$d. -->
   <string name="controls_dash_off">Attivalo nel menu Edgepad sul tuo laptop.</string>
-  <string name="widgets_title">Widget</string>
+  <string name="widgets_title">Overlay</string>
   <string name="developer_mode_title">Modalità sviluppatore</string>
   <string name="developer_mode_offline">Connettiti a un laptop per cambiarla. Il laptop la ricorda.</string>
-  <string name="widgets_layout_title">Disposizione widget</string>
-  <string name="widgets_layout_hint">Trascina un widget per spostarlo. Tienilo premuto per cambiarne la dimensione.</string>
+  <string name="widgets_layout_title">Layout overlay</string>
+  <string name="widgets_layout_hint">Trascina un overlay per spostarlo. Tienilo premuto per modificarlo.</string>
   <string name="widget_clock">Orologio</string>
   <string name="widget_system">CPU, GPU, RAM</string>
-  <string name="widget_network">Velocità di rete</string>
   <string name="widget_ai">Utilizzo IA</string>
   <string name="sys_title">Statistiche</string>
   <string name="sys_cpu">CPU</string>

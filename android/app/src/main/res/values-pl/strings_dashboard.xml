@@ -2,14 +2,13 @@
 <resources>
   <!-- Dashboard screens (Controls, Widgets, System, AI, approvals). Counts go through %1$d. -->
   <string name="controls_dash_off">Włącz to w menu Edgepad na laptopie.</string>
-  <string name="widgets_title">Widżety</string>
+  <string name="widgets_title">Nakładki</string>
   <string name="developer_mode_title">Tryb programisty</string>
   <string name="developer_mode_offline">Połącz się z laptopem, aby to zmienić. Laptop to zapamiętuje.</string>
-  <string name="widgets_layout_title">Układ widżetów</string>
-  <string name="widgets_layout_hint">Przeciągnij widżet, aby go przenieść. Przytrzymaj go, aby zmienić rozmiar.</string>
+  <string name="widgets_layout_title">Układ nakładek</string>
+  <string name="widgets_layout_hint">Przeciągnij nakładkę, aby ją przesunąć. Przytrzymaj, aby ją edytować.</string>
   <string name="widget_clock">Zegar</string>
   <string name="widget_system">CPU, GPU, RAM</string>
-  <string name="widget_network">Prędkość sieci</string>
   <string name="widget_ai">Użycie AI</string>
   <string name="sys_title">Statystyki</string>
   <string name="sys_cpu">CPU</string>

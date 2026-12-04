@@ -150,9 +150,7 @@
   <string name="corner_edge_bottom">unten</string>
   <string name="corner_slot">%1$s · %2$s</string>
   <string name="corners_summary_split">8 Regler, geteilt</string>
-  <string name="media_layout_title">Medienanordnung</string>
   <string name="piece_now_playing">Aktuelle Wiedergabe</string>
-  <string name="piece_transport">Zurück · Wiedergabe · Weiter</string>
   <string name="media_layout_reset">Positionen zurücksetzen</string>
   <string name="editor_reset_confirm">Zum Zurücksetzen erneut tippen</string>
   <string name="editor_options">Optionen</string>

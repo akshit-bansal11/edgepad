@@ -2,14 +2,13 @@
 <resources>
   <!-- Dashboard screens (Controls, Widgets, System, AI, approvals). Counts go through %1$d. -->
   <string name="controls_dash_off">在笔记本电脑的 Edgepad 菜单中开启。</string>
-  <string name="widgets_title">小组件</string>
+  <string name="widgets_title">叠加层</string>
   <string name="developer_mode_title">开发者模式</string>
   <string name="developer_mode_offline">连接笔记本电脑后才能更改。该设置由笔记本电脑保存。</string>
-  <string name="widgets_layout_title">小组件布局</string>
-  <string name="widgets_layout_hint">拖动小组件即可移动。长按可更改大小。</string>
+  <string name="widgets_layout_title">叠加层布局</string>
+  <string name="widgets_layout_hint">拖动叠加层即可移动。长按可编辑。</string>
   <string name="widget_clock">时钟</string>
   <string name="widget_system">CPU, GPU, RAM</string>
-  <string name="widget_network">网络速度</string>
   <string name="widget_ai">AI 用量</string>
   <string name="sys_title">统计</string>
   <string name="sys_cpu">CPU</string>

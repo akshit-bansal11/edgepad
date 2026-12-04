@@ -2,14 +2,13 @@
 <resources>
   <!-- Dashboard screens (Controls, Widgets, System, AI, approvals). Counts go through %1$d. -->
   <string name="controls_dash_off">Включите это в меню Edgepad на ноутбуке.</string>
-  <string name="widgets_title">Виджеты</string>
+  <string name="widgets_title">Наложения</string>
   <string name="developer_mode_title">Режим разработчика</string>
   <string name="developer_mode_offline">Подключитесь к ноутбуку, чтобы изменить это. Ноутбук запоминает настройку.</string>
-  <string name="widgets_layout_title">Расположение виджетов</string>
-  <string name="widgets_layout_hint">Перетащите виджет, чтобы переместить его. Удерживайте, чтобы изменить размер.</string>
+  <string name="widgets_layout_title">Расположение наложений</string>
+  <string name="widgets_layout_hint">Перетащите наложение, чтобы переместить его. Удерживайте, чтобы изменить.</string>
   <string name="widget_clock">Часы</string>
   <string name="widget_system">CPU, GPU, RAM</string>
-  <string name="widget_network">Скорость сети</string>
   <string name="widget_ai">Использование ИИ</string>
   <string name="sys_title">Статистика</string>
   <string name="sys_cpu">CPU</string>
