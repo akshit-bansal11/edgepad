@@ -6,9 +6,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
-- **Phone: seek back and seek forward buttons.** With Seek buttons on in Media layout, the media row is seek back, previous, play/pause, next and seek forward; each seek button shows its seconds. Previous and next always change track again.
+- **Phone: Overlays.** The widgets and the media pieces are now one group, Overlays, with a switch each and one layout editor. Hold an overlay and let go for its side panel: size from 50% to 150%, a style slider with a live preview (64 styles: Clock 12, Stats 12, Network 10, Now playing 10, Media buttons 10, AI 10), and a switch for each part you can hide. Now playing and the media buttons can be switched off.
+- **Phone: seek back and seek forward buttons.** With Seek buttons on in the Overlays layout, the media row is seek back, previous, play/pause, next and seek forward; each seek button shows its seconds. Previous and next always change track again.
 - **Phone: a sound for a hold.** With Sounds on, a hold that becomes a drag or a shape plays its own short sound beside the buzz.
-- **Phone: the layout editors show the whole surface.** Media layout and Widgets layout draw the battery, the four top buttons, the widgets and the media where the surface puts them, so overlaps show.
+- **Phone: the Overlays layout shows the whole surface,** full screen with the back and options buttons in the corners: the battery, the four top buttons and every overlay where the surface puts them, so overlaps show.
 
 ### Changed
 
@@ -16,6 +17,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Phone: pages slide in and out as on a Samsung phone** (AndroidX Transition, 400 ms). Reduce motion is now **Remove animations**, which turns every animation off.
 - **Phone: the hidden-dials pill says Show dials** and sits under the top buttons, clear of the widgets and the media.
 - **Phone: the layout options sheet is bigger,** and the seconds sliders move in steps of 5.
+- **Phone: Display settings has one Overlays row** instead of Widgets and Media layout.
+- **Phone: the Network overlay's upload is amber** in every style; download stays teal.
+- **Phone: the layout editor places overlays where the surface does.** Both keep an overlay clear of the gesture bar by the same rule, so an overlay at the bottom no longer shows lower in the editor than on the surface. A media piece saved below that line now sits on it.
+- **Phone: editor options use the settings gear.**
 
 ## [5.3.0] - 2026-12-03
 
