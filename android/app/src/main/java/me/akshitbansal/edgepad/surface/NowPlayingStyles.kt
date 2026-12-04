@@ -17,15 +17,16 @@ object NowPlayingTiles {
     private val LINES = arrayOfNulls<TileBounds>(Overlay.NOW_PLAYING.styles)
 
     init {
-        BOUNDS[1] = TileBounds(29f, 65f, 268f, 99f)
-        BOUNDS[2] = TileBounds(22f, 34f, 278f, 126f)
-        BOUNDS[3] = TileBounds(60f, 24f, 240f, 134f)
-        BOUNDS[4] = TileBounds(30f, 52f, 270f, 128f)
-        BOUNDS[5] = TileBounds(30f, 48f, 270f, 112f)
-        BOUNDS[6] = TileBounds(20f, 60f, 280f, 100f)
-        BOUNDS[7] = TileBounds(22f, 40f, 278f, 120f)
-        BOUNDS[8] = TileBounds(112f, 12f, 188f, 148f)
-        BOUNDS[9] = TileBounds(30f, 56f, 270f, 110f)
+        // Measured from the design's SVG (strokes included), padded by 4 and clamped; the text styles span their clip.
+        BOUNDS[1] = TileBounds(24f, 61f, 273f, 103f)
+        BOUNDS[2] = TileBounds(18f, 30f, 282f, 130f)
+        BOUNDS[3] = TileBounds(60f, 20f, 240f, 138f)
+        BOUNDS[4] = TileBounds(25f, 42f, 276f, 132f)
+        BOUNDS[5] = TileBounds(26f, 44f, 274f, 116f)
+        BOUNDS[6] = TileBounds(16f, 56f, 284f, 104f)
+        BOUNDS[7] = TileBounds(18f, 36f, 282f, 124f)
+        BOUNDS[8] = TileBounds(107f, 8f, 194f, 152f)
+        BOUNDS[9] = TileBounds(30f, 50f, 270f, 112f)
         LINES[1] = TileBounds(29f, 98f, 268f, 98f)
         LINES[2] = TileBounds(114f, 110f, 262f, 110f)
         LINES[3] = TileBounds(80f, 132f, 220f, 132f)
@@ -230,7 +231,10 @@ internal class NowPlayingStyles(
         }
     }
 
-    /** [s] at ([x], [y]) in tile units, cut to [left]..[right] so over-long text never leaks. */
+    /**
+     * [s] at ([x], [y]) in tile units, shrunk to the room [left]..[right] leaves it (titles to 70% of [size], other
+     * lines to 50%), then cut there so what still does not fit never leaks.
+     */
     private fun text(
         canvas: Canvas,
         s: String,
@@ -248,6 +252,15 @@ internal class NowPlayingStyles(
         paint.textSize = size
         paint.color = color
         paint.textAlign = align
+        val room =
+            when (align) {
+                Paint.Align.LEFT -> right - x
+                Paint.Align.RIGHT -> x - left
+                else -> 2 * minOf(x - left, right - x)
+            }
+        val w = paint.measureText(s)
+        val floor = if (face === Type.face) SUB_FLOOR else TITLE_FLOOR
+        if (w > room && w > 0f) paint.textSize = size * maxOf(floor, room / w)
         canvas.save()
         canvas.clipRect(left, y - size, right, y + size * DESCENT)
         canvas.drawText(s, x, y, paint)
@@ -369,6 +382,8 @@ internal class NowPlayingStyles(
 
     private companion object {
         const val FILL_ALPHA = 0.22f
+        const val TITLE_FLOOR = 0.7f
+        const val SUB_FLOOR = 0.5f
 
         /** Room under the baseline for descenders when a text is clipped, as a fraction of its size. */
         const val DESCENT = 0.35f
