@@ -241,6 +241,12 @@ const LIMITS: Limit[] = [
 
 const HISTORY: { version: string; date: string; summary: string }[] = [
   {
+    version: "5.3.1",
+    date: "2026-12-04",
+    summary:
+      "Overlays. The wire protocol stays at version 6. The clock, stats, network, now playing, the media buttons and AI usage become one group of overlays with one full-screen layout editor; hold one for its size, a style slider with a live preview (64 styles) and a switch for each part, and the rest closes up around a hidden part. Seek back and seek forward buttons sit beside previous and next. The Trackpad page puts pointer and scroll speed in one card above 3-finger and 4-finger tabs with a searchable action list, and pages slide in and out. On Windows, pausing VLC from the phone no longer crashes VLC, and a paused player keeps the media card so Play reaches it.",
+  },
+  {
     version: "5.3.0",
     date: "2026-12-03",
     summary:
