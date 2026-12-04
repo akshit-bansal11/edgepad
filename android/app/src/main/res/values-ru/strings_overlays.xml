@@ -3,4 +3,18 @@
   <string name="overlay_stats">Статистика</string>
   <string name="overlay_network">Сеть</string>
   <string name="overlay_media_buttons">Кнопки медиа</string>
+  <string name="overlay_turn_off">Выключить</string>
+  <string name="overlay_style">Стиль</string>
+  <string name="overlay_style_of">%1$d из %2$d</string>
+  <string name="overlay_show">Показывать</string>
+  <string name="overlay_reset">Сбросить</string>
+  <string name="part_day">День</string>
+  <string name="part_date">Дата</string>
+  <string name="part_graph">Мини-график</string>
+  <string name="part_app_icon">Значок приложения</string>
+  <string name="part_app_line">Приложение и время</string>
+  <string name="part_progress">Линия прогресса</string>
+  <string name="part_previous">Назад</string>
+  <string name="part_next">Далее</string>
+  <string name="part_agent_line">Агент и окно</string>
 </resources>

@@ -3,4 +3,18 @@
   <string name="overlay_stats">İstatistikler</string>
   <string name="overlay_network">Ağ</string>
   <string name="overlay_media_buttons">Medya düğmeleri</string>
+  <string name="overlay_turn_off">Kapat</string>
+  <string name="overlay_style">Stil</string>
+  <string name="overlay_style_of">%1$d / %2$d</string>
+  <string name="overlay_show">Göster</string>
+  <string name="overlay_reset">Sıfırla</string>
+  <string name="part_day">Gün</string>
+  <string name="part_date">Tarih</string>
+  <string name="part_graph">Küçük grafik</string>
+  <string name="part_app_icon">Uygulama simgesi</string>
+  <string name="part_app_line">Uygulama ve süre</string>
+  <string name="part_progress">İlerleme çizgisi</string>
+  <string name="part_previous">Önceki</string>
+  <string name="part_next">Sonraki</string>
+  <string name="part_agent_line">Ajan ve pencere</string>
 </resources>

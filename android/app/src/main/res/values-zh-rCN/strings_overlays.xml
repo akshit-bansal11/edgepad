@@ -3,4 +3,18 @@
   <string name="overlay_stats">统计</string>
   <string name="overlay_network">网络</string>
   <string name="overlay_media_buttons">媒体按钮</string>
+  <string name="overlay_turn_off">关闭</string>
+  <string name="overlay_style">样式</string>
+  <string name="overlay_style_of">第 %1$d 个，共 %2$d 个</string>
+  <string name="overlay_show">显示</string>
+  <string name="overlay_reset">重置</string>
+  <string name="part_day">星期</string>
+  <string name="part_date">日期</string>
+  <string name="part_graph">小图表</string>
+  <string name="part_app_icon">应用图标</string>
+  <string name="part_app_line">应用和时间</string>
+  <string name="part_progress">进度线</string>
+  <string name="part_previous">上一个</string>
+  <string name="part_next">下一个</string>
+  <string name="part_agent_line">代理和时段</string>
 </resources>
