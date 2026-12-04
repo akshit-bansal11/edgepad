@@ -12,6 +12,7 @@ import me.akshitbansal.edgepad.surface.Gesture
 import me.akshitbansal.edgepad.surface.GestureAction
 import me.akshitbansal.edgepad.surface.MediaPiece
 import me.akshitbansal.edgepad.surface.NO_DIAL
+import me.akshitbansal.edgepad.surface.Overlay
 import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.Profile
 import me.akshitbansal.edgepad.surface.Seek
@@ -615,6 +616,26 @@ class Settings(
             edit.remove(layoutKey(pieceKey(piece, "y")))
         }
         edit.apply()
+    }
+
+    /** Whether [piece] is drawn on the surface. On until switched off; shared by both orientations. */
+    fun pieceOn(piece: MediaPiece): Boolean = prefs.getBoolean("piece.${piece.name}.on", true)
+
+    fun setPieceOn(
+        piece: MediaPiece,
+        on: Boolean,
+    ) {
+        prefs.edit().putBoolean("piece.${piece.name}.on", on).apply()
+    }
+
+    /** Whether [o] is drawn on the surface, through its widget or piece switch. */
+    fun overlayOn(o: Overlay): Boolean = o.widget?.let(::widgetOn) ?: pieceOn(checkNotNull(o.piece))
+
+    fun setOverlayOn(
+        o: Overlay,
+        on: Boolean,
+    ) {
+        o.widget?.let { setWidgetOn(it, on) } ?: setPieceOn(checkNotNull(o.piece), on)
     }
 
     /** Whether [widget] is drawn behind the trackpad. Off until switched on. */
