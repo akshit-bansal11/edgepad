@@ -178,7 +178,12 @@ object Carry {
         // own while it moves, or the page under it shows through its gaps. Only for the slide, and only that long.
         val top = if (forward) incoming else outgoing
         val painted = !crossFadeOnly && top.background == null
-        if (painted) top.background = host.rootView.background?.constantState?.newDrawable()
+        if (painted) {
+            top.background =
+                host.rootView.background
+                    ?.constantState
+                    ?.newDrawable()
+        }
         val set = transition(forward, crossFadeOnly)
         set.addListener(
             object : TransitionListenerAdapter() {
