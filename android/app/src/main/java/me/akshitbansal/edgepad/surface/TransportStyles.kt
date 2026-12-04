@@ -48,16 +48,165 @@ object TransportTiles {
     // The play button's half height or radius: a rectangle's short half, the Blue icons' glyph half.
     private val PLAY_RADII = floatArrayOf(0f, 26f, 24f, 15f, 24f, 40f, 26f, 23f, 24f, 14f)
 
-    fun bounds(style: Int): TileBounds? = BOUNDS.getOrNull(style)
+    /** The hidden-set bits of the four hideable buttons, in the order [Overlay.TRANSPORT] stores them. */
+    private const val BIT_SEEK_BACK = 1
+    private const val BIT_PREVIOUS = 2
+    private const val BIT_NEXT = 4
+    private const val BIT_SEEK_FORWARD = 8
+    const val SEEK_BITS = BIT_SEEK_BACK or BIT_SEEK_FORWARD
+
+    // Frame sizes shared with the drawing: the half height of Pill and Segments, the half width of Upright.
+    internal const val PILL_HALF_H = 28f
+    internal const val SEG_HALF_H = 24f
+    internal const val UPRIGHT_HALF_W = 24f
+
+    private const val MASKS = 32
+    private const val PAD = 4f
+    private const val TILE_W = 300f
+    private const val TILE_H = 160f
+    private const val PLAY = 2
+    private const val UPRIGHT = 3
+    private const val SEGMENTS = 7
+
+    // Button index by the hidden bit it carries, and each side's buttons from the one nearest play outward.
+    private val BIT_OF = intArrayOf(BIT_SEEK_BACK, BIT_PREVIOUS, 0, BIT_NEXT, BIT_SEEK_FORWARD)
+    private val BACK_ORDER = intArrayOf(1, 0)
+    private val FORWARD_ORDER = intArrayOf(3, 4)
+
+    // A side button's half size, and play's half width and height, with strokes: what each style's bounds hold.
+    private val SIDE_HALF = floatArrayOf(0f, 23f, 24f, 13f, 23f, 11f, 14f, 14f, 13f, 14f)
+    private val PLAY_HALF_W = floatArrayOf(0f, 26f, 28f, 15f, 24f, 40f, 28f, 27f, 24f, 14f)
+    private val PLAY_HALF_H = floatArrayOf(0f, 26f, 24f, 15f, 24f, 40f, 28f, 24f, 24f, 16f)
+
+    // A frame's drawn edge from play with 0, 1 and 2 buttons on that side; null where the style has no frame.
+    private val EDGES =
+        arrayOf<FloatArray?>(
+            null,
+            null,
+            floatArrayOf(32f, 88f, 136f),
+            floatArrayOf(24f, 46f, 76f),
+            null,
+            null,
+            null,
+            floatArrayOf(27f, 82f, 136f),
+            null,
+            null,
+        )
+
+    // Worked out once for every style and hidden set, so neither drawing nor hit-testing allocates.
+    private val BOUNDS_T = arrayOfNulls<TileBounds>(BOUNDS.size * MASKS)
+    private val CENTRES_T = arrayOfNulls<FloatArray>(BOUNDS.size * MASKS)
+
+    init {
+        for (style in 1 until BOUNDS.size) {
+            for (mask in 0 until MASKS) close(style, mask)
+        }
+    }
+
+    /** Closes [style] up around the buttons [hidden] leaves: each side's shown buttons take the slots nearest play. */
+    private fun close(
+        style: Int,
+        hidden: Int,
+    ) {
+        val full = BOUNDS[style] ?: return
+        val base = CENTRES[style] ?: return
+        val at = FloatArray(BUTTONS * 2) { (if (it % 2 == 0) full.centreX else full.centreY) + base[it] }
+        val slots = at.copyOf()
+        val px = at[PLAY * 2]
+        val py = at[PLAY * 2 + 1]
+        val ext = floatArrayOf(px - PLAY_HALF_W[style], py - PLAY_HALF_H[style], px + PLAY_HALF_W[style], 0f)
+        ext[3] = py + PLAY_HALF_H[style]
+        val back = seat(style, hidden, BACK_ORDER, slots, at, ext)
+        val forward = seat(style, hidden, FORWARD_ORDER, slots, at, ext)
+        val edges = EDGES[style]
+        if (edges != null) {
+            val pad = if (style == SEGMENTS) FRAME_PAD else 0f
+            if (style == UPRIGHT) {
+                ext[0] = minOf(ext[0], px - UPRIGHT_HALF_W - pad)
+                ext[1] = minOf(ext[1], py - edges[back] - pad)
+                ext[2] = maxOf(ext[2], px + UPRIGHT_HALF_W + pad)
+                ext[3] = maxOf(ext[3], py + edges[forward] + pad)
+            } else {
+                val half = if (style == SEGMENTS) SEG_HALF_H else PILL_HALF_H
+                ext[0] = minOf(ext[0], px - edges[back] - pad)
+                ext[1] = minOf(ext[1], py - half - pad)
+                ext[2] = maxOf(ext[2], px + edges[forward] + pad)
+                ext[3] = maxOf(ext[3], py + half + pad)
+            }
+        }
+        val tile =
+            TileBounds(
+                maxOf(0f, ext[0] - PAD),
+                maxOf(0f, ext[1] - PAD),
+                minOf(TILE_W, ext[2] + PAD),
+                minOf(TILE_H, ext[3] + PAD),
+            )
+        for (i in at.indices) at[i] -= if (i % 2 == 0) tile.centreX else tile.centreY
+        BOUNDS_T[style * MASKS + hidden] = tile
+        CENTRES_T[style * MASKS + hidden] = at
+    }
+
+    /** Seats one side's shown buttons in its [order] of [slots], grows [ext] over them; returns how many. */
+    private fun seat(
+        style: Int,
+        hidden: Int,
+        order: IntArray,
+        slots: FloatArray,
+        at: FloatArray,
+        ext: FloatArray,
+    ): Int {
+        var n = 0
+        val half = SIDE_HALF[style]
+        for (button in order) {
+            if (hidden and BIT_OF[button] != 0) continue
+            val slot = order[n++]
+            val x = slots[slot * 2]
+            val y = slots[slot * 2 + 1]
+            at[button * 2] = x
+            at[button * 2 + 1] = y
+            ext[0] = minOf(ext[0], x - half)
+            ext[1] = minOf(ext[1], y - half)
+            ext[2] = maxOf(ext[2], x + half)
+            ext[3] = maxOf(ext[3], y + half)
+        }
+        return n
+    }
+
+    /** A frame's half stroke beyond its drawn edge, in Segments. */
+    private const val FRAME_PAD = 1f
+
+    /** The tile bounds with the parts [hidden] hides, closed up; null for the first style. */
+    fun bounds(
+        style: Int,
+        hidden: Int = 0,
+    ): TileBounds? = BOUNDS_T.getOrNull(style * MASKS + (hidden and (MASKS - 1)))
 
     /**
-     * x, y per button in the order seek back, previous, play, next, seek forward, in tile units from the style's
-     * bounds centre; null for the first style, whose buttons sit by the gap formula.
+     * x, y per button in the order seek back, previous, play, next, seek forward, in tile units from the centre of
+     * [bounds] with the parts [hidden] hides, closed up (a hidden button's value is not meaningful); null for the
+     * first style, whose buttons sit by the gap formula.
      */
-    fun centres(style: Int): FloatArray? = CENTRES.getOrNull(style)
+    fun centres(
+        style: Int,
+        hidden: Int = 0,
+    ): FloatArray? = CENTRES_T.getOrNull(style * MASKS + (hidden and (MASKS - 1)))
 
     /** The play disc's radius in tile units; 0 where the style has no tile. */
     fun playRadius(style: Int): Float = PLAY_RADII.getOrElse(style) { 0f }
+
+    /** How many of seek back and previous [hidden] leaves shown: the buttons on play's back side. */
+    fun backShown(hidden: Int): Int =
+        (if (hidden and BIT_SEEK_BACK == 0) 1 else 0) + (if (hidden and BIT_PREVIOUS == 0) 1 else 0)
+
+    /** How many of next and seek forward [hidden] leaves shown. */
+    fun forwardShown(hidden: Int): Int =
+        (if (hidden and BIT_NEXT == 0) 1 else 0) + (if (hidden and BIT_SEEK_FORWARD == 0) 1 else 0)
+
+    /** A frame's drawn edge from the play centre with [shown] buttons on that side; 0 where [style] has no frame. */
+    fun frameEdge(
+        style: Int,
+        shown: Int,
+    ): Float = EDGES.getOrNull(style)?.get(shown) ?: 0f
 }
 
 /** The transport's five hit rects, owned by the caller and reused every draw. */
@@ -145,7 +294,7 @@ internal class TransportStyles(
 
     /**
      * A tile style: every button is drawn in tile units around the centre of the hit rect the caller gave it, so a
-     * tap and its drawing always agree. A button [look] hides draws no glyph and no container; the frame stays.
+     * tap and its drawing always agree. A button [look] hides draws no glyph and no container, and the frame closes up.
      */
     private fun tiled(
         canvas: Canvas,
@@ -160,7 +309,10 @@ internal class TransportStyles(
         val unit = kit.transportPx(TransportTiles.UNIT_DP)
         val scale = unit * GLYPH_SCALE[style]
         val ink = if (style == BLUE_ICONS) kit.accent else kit.ink
-        frame(canvas, style, rects.play, unit)
+        val hidden = look.hidden or (if (seeks) 0 else TransportTiles.SEEK_BITS)
+        val back = TransportTiles.backShown(hidden)
+        val forward = TransportTiles.forwardShown(hidden)
+        frame(canvas, style, rects.play, unit, back, forward)
         if (seeks && look.shows(OverlayPart.SEEK_BACK)) {
             button(canvas, style, rects.seekBack, unit, seekPressed < 0)
             seek(canvas, rects.seekBack, scale, true, ink)
@@ -178,50 +330,64 @@ internal class TransportStyles(
             seek(canvas, rects.seekForward, scale, false, ink)
         }
         play(canvas, style, rects.play, unit, playing, pressed == ActionId.PLAY_PAUSE)
-        if (style == SEGMENTS) dividers(canvas, rects.play, unit)
+        if (style == SEGMENTS) dividers(canvas, rects.play, unit, back, forward)
     }
 
-    /** The style's frame behind the buttons, in tile units around the play centre. */
+    /** The style's frame behind the buttons, in tile units around the play centre, [back] and [forward] deep. */
     private fun frame(
         canvas: Canvas,
         style: Int,
         hit: RectF,
         unit: Float,
+        back: Int,
+        forward: Int,
     ) {
         if (style != PILL && style != UPRIGHT && style != SEGMENTS) return
         canvas.save()
         canvas.translate(hit.centerX(), hit.centerY())
         canvas.scale(unit, unit)
+        val before = TransportTiles.frameEdge(style, back)
+        val after = TransportTiles.frameEdge(style, forward)
         when (style) {
             PILL -> {
                 kit.tFill.color = kit.faint
-                centredRect(canvas, PILL_HALF_W, PILL_HALF_H, PILL_HALF_H, kit.tFill)
+                val half = TransportTiles.PILL_HALF_H
+                canvas.drawRoundRect(-before, -half, after, half, half, half, kit.tFill)
             }
 
             UPRIGHT -> {
                 kit.tFill.color = kit.faint
-                centredRect(canvas, UPRIGHT_HALF_W, UPRIGHT_HALF_H, UPRIGHT_HALF_W, kit.tFill)
+                val half = TransportTiles.UPRIGHT_HALF_W
+                canvas.drawRoundRect(-half, -before, half, after, half, half, kit.tFill)
             }
 
             else -> {
                 stroke(kit.faint, FRAME_STROKE, Paint.Cap.BUTT)
-                centredRect(canvas, SEG_HALF_W, SEG_HALF_H, SEG_RX, kit.tStroke)
+                val half = TransportTiles.SEG_HALF_H
+                canvas.drawRoundRect(-before, -half, after, half, SEG_RX, SEG_RX, kit.tStroke)
             }
         }
         canvas.restore()
     }
 
-    /** Segments' three inner dividers and the two beside the play cell, over the cell's fill. */
+    /** Segments' dividers that still fall inside its frame, over the play cell's fill. */
     private fun dividers(
         canvas: Canvas,
         hit: RectF,
         unit: Float,
+        back: Int,
+        forward: Int,
     ) {
         canvas.save()
         canvas.translate(hit.centerX(), hit.centerY())
         canvas.scale(unit, unit)
         stroke(kit.faint, FRAME_STROKE, Paint.Cap.BUTT)
-        for (x in SEG_DIVIDERS) canvas.drawLine(x, -SEG_HALF_H, x, SEG_HALF_H, kit.tStroke)
+        val before = TransportTiles.frameEdge(SEGMENTS, back)
+        val after = TransportTiles.frameEdge(SEGMENTS, forward)
+        val half = TransportTiles.SEG_HALF_H
+        for (x in SEG_DIVIDERS) {
+            if (if (x < 0f) -x < before else x < after) canvas.drawLine(x, -half, x, half, kit.tStroke)
+        }
         canvas.restore()
     }
 
@@ -471,12 +637,6 @@ internal class TransportStyles(
         private const val SKIP_STROKE = 2.4f
         private const val SEEK_STROKE = 2.2f
         private const val PLAY_RING_STROKE = 3f
-        private const val PILL_HALF_W = 136f
-        private const val PILL_HALF_H = 28f
-        private const val UPRIGHT_HALF_W = 24f
-        private const val UPRIGHT_HALF_H = 76f
-        private const val SEG_HALF_W = 136f
-        private const val SEG_HALF_H = 24f
         private const val SEG_RX = 12f
         private val SEG_DIVIDERS = floatArrayOf(-82f, -27f, 27f, 82f)
         private const val PAUSE_LEFT = -6f
