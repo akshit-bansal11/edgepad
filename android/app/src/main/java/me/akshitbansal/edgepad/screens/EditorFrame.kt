@@ -68,8 +68,8 @@ object EditorFrame {
         /** Shows a Done beside the options button that leaves the editor; every change is saved as it is made. */
         done: (() -> Unit)? = null,
         /**
-         * The canvas is a picture of the whole screen (the surface's layouts): it keeps the screen's full size and
-         * is shrunk as one under the bar, so a piece placed at its bottom edge sits at the surface's bottom edge.
+         * The canvas is the whole surface (Media and Widgets layout): it fills the screen at its real size, and only the
+         * corner buttons sit over it. No title, which would cover the battery strip drawn under it.
          */
         wholeScreen: Boolean = false,
         options: (close: () -> Unit) -> View,
@@ -145,21 +145,11 @@ object EditorFrame {
             open.holder = bar
             // The canvas starts under the bar, not behind it, so the bar never covers part of what is edited.
             bar.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
-                if (wholeScreen) {
-                    fitUnder(canvas, bottom - top)
-                } else {
-                    val params = canvas.layoutParams as FrameLayout.LayoutParams
-                    if (params.topMargin != bottom - top) {
-                        params.topMargin = bottom - top
-                        canvas.layoutParams = params
-                    }
+                val params = canvas.layoutParams as FrameLayout.LayoutParams
+                if (params.topMargin != bottom - top) {
+                    params.topMargin = bottom - top
+                    canvas.layoutParams = params
                 }
-            }
-            // Owner, 2026-12-04: a canvas shortened by the bar laid pieces out for a shorter screen than the phone's,
-            // so a widget put at its bottom stood off the surface's bottom edge. The whole-screen canvas keeps the
-            // screen's size and ratio and is scaled down whole instead; touches reach it through the same scale.
-            if (wholeScreen) {
-                canvas.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitUnder(canvas, bar.height) }
             }
             root.addView(
                 bar,
@@ -176,17 +166,23 @@ object EditorFrame {
                     isAccessibilityHeading = true
                 }
             onRetitle?.invoke { label.text = it }
-            root.addView(
-                label,
-                FrameLayout
-                    .LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        Gravity.TOP or Gravity.CENTER_HORIZONTAL,
-                    ).apply {
-                        topMargin = ui.dp(TITLE_TOP_DP)
-                    },
-            )
+            // Owner, 2026-12-04: a bar above shortened the canvas, so pieces placed at its bottom stood off the
+            // surface's bottom edge. The whole surface keeps the full screen; screen readers still get the title.
+            if (wholeScreen) {
+                root.accessibilityPaneTitle = title
+            } else {
+                root.addView(
+                    label,
+                    FrameLayout
+                        .LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                            Gravity.TOP or Gravity.CENTER_HORIZONTAL,
+                        ).apply {
+                            topMargin = ui.dp(TITLE_TOP_DP)
+                        },
+                )
+            }
             root.addView(open.view, corner(ui, Gravity.TOP or Gravity.END))
             done?.let { finish ->
                 root.addView(
@@ -250,12 +246,12 @@ object EditorFrame {
     ): Toggle {
         val label = ui.string(R.string.editor_options)
         if (!round) {
-            val icon = ui.icon(Glyph.Shape.OPTIONS, label, onTap)
+            val icon = ui.icon(Glyph.Shape.GEAR, label, onTap)
             val tint = disc(ui, ui.palette.accentSoft)
             return Toggle(icon, icon) { on -> icon.background = if (on) tint else null }
         }
-        val idle = Glyph(ui.context, Glyph.Shape.OPTIONS, ui.palette.accent)
-        val lit = Glyph(ui.context, Glyph.Shape.OPTIONS, ui.palette.onAccent)
+        val idle = Glyph(ui.context, Glyph.Shape.GEAR, ui.palette.accent)
+        val lit = Glyph(ui.context, Glyph.Shape.GEAR, ui.palette.onAccent)
         val button = holder(ui, label, onTap)
         button.addView(idle, fill())
         button.addView(lit, fill())
@@ -298,21 +294,6 @@ object EditorFrame {
 
     private fun fill() =
         FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-
-    /** Shrinks a full-screen [canvas] whole, ratio kept, into the room below a bar [barHeight] tall, centred across. */
-    private fun fitUnder(
-        canvas: View,
-        barHeight: Int,
-    ) {
-        val height = canvas.height
-        if (height == 0) return
-        val scale = (height - barHeight).toFloat() / height
-        canvas.pivotX = canvas.width / 2f
-        canvas.pivotY = 0f
-        canvas.scaleX = scale
-        canvas.scaleY = scale
-        canvas.translationY = barHeight.toFloat()
-    }
 
     /** The clear room on each side between a round button's drawn circle and its touch target. */
     private fun slack(ui: Ui) = (ui.dp(Space.TOUCH) - ui.dp(ROUND_DP)) / 2

@@ -72,7 +72,6 @@ object MediaLayoutScreen {
                 ui.string(if (widgets) R.string.widgets_layout_title else R.string.media_layout_title),
                 canvas,
                 onBack,
-                backLabel = ui.string(if (widgets) R.string.widgets_title else R.string.settings_display),
                 done = onBack,
                 wholeScreen = true,
             ) { close ->
