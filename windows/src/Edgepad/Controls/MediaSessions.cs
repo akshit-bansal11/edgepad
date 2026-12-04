@@ -54,7 +54,9 @@ internal sealed partial class MediaSessions : IDisposable
     /// <summary>VLC's id for <see cref="MediaPick"/>; it holds a space, so no app user model id can equal it.</summary>
     private const string VlcId = "vlc window";
 
-    private const uint AppCommandMessage = 0x0319; // WM_APPCOMMAND
+    private const ushort VkSpace = 0x20;
+    private const ushort VkN = 0x4E;
+    private const ushort VkP = 0x50;
 
     private readonly Lock gate = new();
     private readonly List<Action<MediaState>> watchers = [];
@@ -139,16 +141,18 @@ internal sealed partial class MediaSessions : IDisposable
     {
         if (vlcShown)
         {
-            // VLC's main window answers WM_APPCOMMAND, the command in the high word of lParam. A post, so a hung VLC
-            // cannot stall the session thread.
-            var code = command switch
+            // VLC's own keys, posted to its main window: Space, N and P are its default play/pause, next and
+            // previous. Never WM_APPCOMMAND: VLC 3.0.24 dies on it, an access violation at libqt_plugin.dll+0x138DF6,
+            // reproduced on 2026-12-04 with a bare post whatever wParam held. A post, so a hung VLC cannot stall the
+            // session thread.
+            var key = command switch
             {
-                MediaCommand.PlayPause => 14, // APPCOMMAND_MEDIA_PLAY_PAUSE
-                MediaCommand.Next => 11, // APPCOMMAND_MEDIA_NEXTTRACK
-                _ => 12, // APPCOMMAND_MEDIA_PREVIOUSTRACK
+                MediaCommand.PlayPause => VkSpace,
+                MediaCommand.Next => VkN,
+                _ => VkP,
             };
             var window = vlcWindow;
-            return window != 0 && PostMessageW(window, AppCommandMessage, window, code << 16);
+            return window != 0 && Injection.QtTyping.Press(window, key);
         }
 
         var current = shownSession;
@@ -675,10 +679,6 @@ internal sealed partial class MediaSessions : IDisposable
 
         return name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? name[..^4] : name;
     }
-
-    [LibraryImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool PostMessageW(nint window, uint message, nint wParam, nint lParam);
 
     public void Dispose()
     {

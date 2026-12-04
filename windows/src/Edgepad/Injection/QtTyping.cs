@@ -74,6 +74,14 @@ internal static partial class QtTyping
             & PostMessageW(window, WmKeyUp, virtualKey, unchecked((nint)0xC0000001) | scan);
     }
 
+    /// <summary>A bare key press, down then up, posted with no character: a Qt app's shortcut, such as VLC's Space.</summary>
+    public static bool Press(nint window, ushort virtualKey)
+    {
+        var scan = (nint)(NativeMethods.MapVirtualKeyW(virtualKey, 0) << 16);
+        return PostMessageW(window, WmKeyDown, virtualKey, 1 | scan)
+            & PostMessageW(window, WmKeyUp, virtualKey, unchecked((nint)0xC0000001) | scan);
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     private struct GuiThreadInfo
     {
