@@ -13,6 +13,31 @@ import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.StatsRing
 
+/**
+ * Draws [s] with [paint] at [size], shrunk evenly to [maxWidth] when it is wider. The one text fit the overlay styles
+ * share; it measures but allocates nothing.
+ */
+internal fun fitDraw(
+    canvas: Canvas,
+    paint: TextPaint,
+    s: String,
+    x: Float,
+    y: Float,
+    size: Float,
+    maxWidth: Float,
+    face: Typeface,
+    color: Int,
+    align: Paint.Align,
+) {
+    paint.typeface = face
+    paint.textSize = size
+    paint.color = color
+    paint.textAlign = align
+    val w = paint.measureText(s)
+    if (w > maxWidth && w > 0f) paint.textSize = size * maxWidth / w
+    canvas.drawText(s, x, y, paint)
+}
+
 /** A style's tight content box in its design tile's units. The sizes are worked out once, here. */
 class TileBounds(
     val left: Float,
@@ -113,6 +138,22 @@ internal class WidgetKit(
     fun endTile(canvas: Canvas) {
         canvas.restore()
     }
+
+    /**
+     * Draws [s] with [tText] at [size] tile units, shrunk evenly when it is wider than [maxWidth] tile units, so live
+     * text (a longer day, a bigger rate) stays inside the style's bounds instead of being cut by them.
+     */
+    fun fitText(
+        canvas: Canvas,
+        s: String,
+        x: Float,
+        y: Float,
+        size: Float,
+        maxWidth: Float,
+        face: Typeface,
+        color: Int,
+        align: Paint.Align,
+    ) = fitDraw(canvas, tText, s, x, y, size, maxWidth, face, color, align)
 
     /** [color] at [alpha] (0..255). */
     fun faded(

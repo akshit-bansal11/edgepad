@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.text.TextPaint
 import android.util.TypedValue
@@ -147,6 +148,19 @@ internal class MediaKit(
     fun endTile(canvas: Canvas) {
         canvas.restore()
     }
+
+    /** Draws [s] with [tText] at [size] tile units, shrunk evenly when it is wider than [maxWidth] tile units. */
+    fun fitText(
+        canvas: Canvas,
+        s: String,
+        x: Float,
+        y: Float,
+        size: Float,
+        maxWidth: Float,
+        face: Typeface,
+        color: Int,
+        align: Paint.Align,
+    ) = fitDraw(canvas, tText, s, x, y, size, maxWidth, face, color, align)
 
     private fun sp(value: Float): Float = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, metrics)
 
