@@ -66,6 +66,14 @@ public sealed class MediaPickTests
     }
 
     [Fact]
+    public void APlayerPausedFromThePhoneKeepsTheCardOverOneInFront()
+    {
+        // 2026-12-04: VLC paused from the phone behind another window, a paused Spotify on top of the other display.
+        // The card went to Spotify ("Media card: Spotify.exe (2 players, 0 playing, 1 in front)") and Play missed VLC.
+        Assert.Equal("vlc", Rule([Paused("spotify", inFront: true), Paused("vlc")], previous: "vlc"));
+    }
+
+    [Fact]
     public void WithNothingPlayingALoneOpenPlayerIsShownEvenNotInFront()
     {
         Assert.Equal("spotify", Rule([Paused("spotify")]));
