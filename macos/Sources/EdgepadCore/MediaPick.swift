@@ -43,9 +43,9 @@ public final class MediaPick {
         let next = Self.rule(players, since: since, previous: chosen)
         if next != chosen {
             let playing = players.filter { $0.playing }.count
-            if let previous, players.contains(where: { $0.id == previous }) { return previous }
-            let front = players.filter { $0.inFront }
-            if front.count == 1 { return front[0].id }
+            let front = players.filter { $0.inFront }.count
+            Log.write(
+                "Media card: \(next ?? "nothing") (\(players.count) players, \(playing) playing, \(front) in front)")
         }
         chosen = next
         return next
