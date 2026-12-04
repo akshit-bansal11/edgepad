@@ -36,25 +36,15 @@ object ClockTiles {
         val any = day || date
         return when (style) {
             1 -> if (any) tile(64f, 52f, 242f, 101f) else tile(64f, 52f, 168f, 101f)
-
             2 -> if (any) tile(53f, 25f, 247f, 131f) else tile(53f, 25f, 247f, 115f)
-
             3 -> if (any) tile(95f, 23f, 205f, 152f) else tile(95f, 23f, 205f, 133f)
-
             4 -> tile(120f, 21f, 180f, 137f)
-
             5 -> if (any) tile(83f, 35f, 217f, 117f) else tile(83f, 35f, 217f, 96f)
-
             6 -> tile(66f, 44f, 234f, 116f)
-
             7 -> if (any) tile(72f, 53f, 267f, 109f) else tile(148f, 53f, 267f, 109f)
-
             8 -> if (any) tile(71f, 36f, 229f, 127f) else tile(71f, 36f, 229f, 108f)
-
             9 -> tile(90f, 20f, 210f, 140f)
-
             10 -> if (any) tile(88f, 43f, 231f, 127f) else tile(88f, 43f, 231f, 104f)
-
             else -> if (any) tile(62f, 38f, 226f, 122f) else tile(62f, 38f, 146f, 122f)
         }
     }

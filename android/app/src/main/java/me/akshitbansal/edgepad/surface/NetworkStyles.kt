@@ -39,27 +39,18 @@ object NetworkTiles {
         style: Int,
         down: Boolean,
         up: Boolean,
-    ): TileBounds {
-        return when (style) {
+    ): TileBounds =
+        when (style) {
             1 -> TileBounds(if (down) 48f else 168f, 65f, if (up) 252f else 136f, 94f)
-
             2 -> TileBounds(25f, if (down) 35f else 94f, 275f, if (up) 142f else 92f)
-
             3 -> TileBounds(91f, if (down) 29f else 83f, 212f, if (up) 127f else 73f)
-
             4 -> if (down) TileBounds(59f, 40f, 241f, if (up) 125f else 96f) else TileBounds(105f, 104f, 195f, 125f)
-
             5 -> TileBounds(if (down) 24f else 150f, 58f, if (up) 276f else 150f, 102f)
-
             6 -> TileBounds(25f, if (down) 50f else 84f, 274f, if (up) 114f else 80f)
-
             7 -> TileBounds(if (down) 67f else 167f, 38f, if (up) 234f else 133f, 123f)
-
             8 -> TileBounds(26f, if (down) 26f else 76f, 275f, if (up) 142f else 84f)
-
             else -> TileBounds(if (down) 64f else 156f, 63f, if (up) 237f else 144f, 100f)
         }
-    }
 }
 
 /** Draws the network rates in their chosen style. The download is teal and the upload amber in every style. */

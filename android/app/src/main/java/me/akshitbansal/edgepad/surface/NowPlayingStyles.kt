@@ -257,7 +257,8 @@ internal class NowPlayingStyles(
         if (look.shows(OverlayPart.APP_LINE)) {
             text(canvas, data.subLine, 268f, 81f, 13f, Type.face, kit.readable, Paint.Align.RIGHT, 180f, 268f)
         }
-        progress(canvas, look, data, 29f, 268f, 98f, 2f)    }
+        progress(canvas, look, data, 29f, 268f, 98f, 2f)
+    }
 
     private fun card(
         canvas: Canvas,

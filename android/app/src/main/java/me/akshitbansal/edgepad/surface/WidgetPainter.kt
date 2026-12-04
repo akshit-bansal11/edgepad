@@ -297,15 +297,16 @@ class WidgetPainter(
         dirty = true
         for (slot in slots) {
             val look = slot.look
-            val (bw, bh) = boxSize(
-                slot.widget,
-                w,
-                h,
-                kit.density,
-                fontScale = kit.fontScale,
-                style = look.style,
-                hidden = look.hidden,
-            )
+            val (bw, bh) =
+                boxSize(
+                    slot.widget,
+                    w,
+                    h,
+                    kit.density,
+                    fontScale = kit.fontScale,
+                    style = look.style,
+                    hidden = look.hidden,
+                )
             val s = fitScale(look.scale, bw, bh, w, h)
             val (fx, fy) = slot.at
             // Kept on the screen whatever the fraction says, at the size it is drawn.

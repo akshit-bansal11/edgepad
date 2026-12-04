@@ -42,25 +42,15 @@ object StatsTiles {
         val left = (4 - n) * 34f
         return when (style) {
             1 -> TileBounds(35f, 61f - 13f * k, 266f, 84f + 13f * k)
-
             2 -> TileBounds(121f - 34f * k, 44f, 179f + 34f * k, 126f)
-
             3 -> TileBounds(18f + left, 68f, 18f + left + k * 68f + 75f, 93f)
-
             4 -> TileBounds(134f - 30f * k, 8f, 172f + 30f * k, 138f)
-
             5 -> grid(n)
-
             6 -> TileBounds(84f, 61f - 13f * k, 212f, 86f + 13f * k)
-
             7 -> TileBounds(48f, 37f, if (n == 1) 160f else 272f, 124f)
-
             8 -> lines(n, graph)
-
             9 -> TileBounds(25f, 62f - 13f * k, 274f, 85f + 13f * k)
-
             10 -> TileBounds(19f + (4 - n) * 33f, 41f, 19f + (4 - n) * 33f + k * 66f + 66f, 115f)
-
             else -> TileBounds(119f - 34f * k, 57f, 181f + 34f * k, 118f)
         }
     }

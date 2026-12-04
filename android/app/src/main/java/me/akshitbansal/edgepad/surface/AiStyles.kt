@@ -35,21 +35,13 @@ object AiTiles {
     ): TileBounds =
         when (style) {
             1 -> TileBounds(36f, 49f, 264f, 92f)
-
             2 -> TileBounds(86f, 44f, 215f, if (agent) 142f else 117f)
-
             3 -> TileBounds(91f, 33f, 209f, if (agent) 127f else 107f)
-
             4 -> TileBounds(65f, 47f, 233f, 134f)
-
             5 -> TileBounds(49f, 61f, 251f, 117f)
-
             6 -> TileBounds(124f, 18f, 236f, 138f)
-
             7 -> TileBounds(36f, 26f, 264f, 134f)
-
             8 -> TileBounds(36f, 43f, 264f, 120f)
-
             else -> TileBounds(25f, 56f, 275f, 95f)
         }
 
