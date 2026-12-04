@@ -288,6 +288,8 @@ class ControlSurface(
     private val painter =
         RulerPainter(resources.displayMetrics, settings.dialLength, settings.dialHeight)
     private val pieces = MediaPiece.entries.associateWith { settings.piece(it) }
+    private val nowPlayingOn = settings.overlayOn(Overlay.NOW_PLAYING)
+    private val transportOn = settings.overlayOn(Overlay.TRANSPORT)
 
     // Drawn behind the trackpad; none are on until the user switches them on, and a pad that is only a pad has none.
     private val widgets = WidgetPainter(context, settings, ink, accent, !trackpadOnly)
@@ -906,32 +908,36 @@ class ControlSurface(
         // Behind everything else, and gone with the dials when focus hides them.
         if (widgets.active && !dialsHidden) widgets.draw(canvas)
         if (mediaShown()) {
-            surfacePainter.drawNowPlaying(
-                canvas,
-                nowPlayingBox,
-                state.app,
-                titleLine,
-                subLine,
-                // No progress line without a timeline (VLC 3, a stream): nothing to show, and no thumb to grab.
-                scrubOnADial || state.duration <= 0,
-                scrubbing,
-                if (scrubbing) scrubFraction else playedFraction(),
-                state.mediaIcons,
-                titleSize,
-            )
-            val seek = seeking()
-            if (seek) surfacePainter.setSeekSeconds(settings.seekBack, settings.seekForward)
-            surfacePainter.drawTransport(
-                canvas,
-                prevHit,
-                playHit,
-                nextHit,
-                state.flag(ControlId.MEDIA_POSITION),
-                buttonDown,
-                if (seek) seekBackHit else null,
-                if (seek) seekForwardHit else null,
-                seekDown,
-            )
+            if (nowPlayingOn) {
+                surfacePainter.drawNowPlaying(
+                    canvas,
+                    nowPlayingBox,
+                    state.app,
+                    titleLine,
+                    subLine,
+                    // No progress line without a timeline (VLC 3, a stream): nothing to show, and no thumb to grab.
+                    scrubOnADial || state.duration <= 0,
+                    scrubbing,
+                    if (scrubbing) scrubFraction else playedFraction(),
+                    state.mediaIcons,
+                    titleSize,
+                )
+            }
+            if (transportOn) {
+                val seek = seeking()
+                if (seek) surfacePainter.setSeekSeconds(settings.seekBack, settings.seekForward)
+                surfacePainter.drawTransport(
+                    canvas,
+                    prevHit,
+                    playHit,
+                    nextHit,
+                    state.flag(ControlId.MEDIA_POSITION),
+                    buttonDown,
+                    if (seek) seekBackHit else null,
+                    if (seek) seekForwardHit else null,
+                    seekDown,
+                )
+            }
         }
         if (!airMode) {
             for (button in topButtons) {
@@ -1403,8 +1409,8 @@ class ControlSurface(
         val x = event.x
         val y = event.y
         val media = mediaShown()
-        val button = if (media) transportAt(x, y) else null
-        val seek = if (media) seekAt(x, y) else 0
+        val button = if (media && transportOn) transportAt(x, y) else null
+        val seek = if (media && transportOn) seekAt(x, y) else 0
         // Air mouse hides the top row and the strip, so they take no touch either.
         val top = if (airMode) null else topButtons.firstOrNull { it.hit.contains(x, y) }
         when {
@@ -1448,7 +1454,7 @@ class ControlSurface(
                 send(Seek.frame(if (seek < 0) -settings.seekBack else settings.seekForward))
             }
 
-            media && !scrubOnADial && state.duration > 0 && progressHit.contains(x, y) -> {
+            media && nowPlayingOn && !scrubOnADial && state.duration > 0 && progressHit.contains(x, y) -> {
                 scrubbing = true
                 scrubTo(x)
             }
