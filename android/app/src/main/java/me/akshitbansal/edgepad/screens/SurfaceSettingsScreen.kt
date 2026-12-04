@@ -4,10 +4,10 @@ import android.view.View
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
+import me.akshitbansal.edgepad.surface.Overlay
 import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.Profiles
 import me.akshitbansal.edgepad.surface.Shapes
-import me.akshitbansal.edgepad.surface.SurfaceWidget
 
 /**
  * The surface's own settings, behind its gear and, as its Trackpad row, from the app's Settings page. The trackpad
@@ -22,10 +22,9 @@ object SurfaceSettingsScreen {
         val gestures: () -> Unit,
         val shapes: () -> Unit,
         val dialFeel: () -> Unit,
-        val mediaLayout: () -> Unit,
         val appearance: () -> Unit,
         val profiles: () -> Unit,
-        val widgets: () -> Unit,
+        val overlays: () -> Unit,
         val dials: () -> Unit,
         val display: () -> Unit,
     )
@@ -136,7 +135,7 @@ object SurfaceSettingsScreen {
             footnote(ui.string(R.string.floating_caption))
         }
 
-    /** The display: widgets, media layout, background and colours, hide media and blackout. */
+    /** The display: overlays, background and colours, hide media and blackout. */
     fun display(
         ui: Ui,
         settings: Settings,
@@ -149,13 +148,11 @@ object SurfaceSettingsScreen {
                 add(
                     ui.link(
                         ui.string(R.string.widgets_title),
-                        widgetsSummary(ui, settings),
-                        rows.widgets,
+                        overlaysSummary(ui, settings),
+                        rows.overlays,
                         tile = Tiles.WIDGETS,
                     ),
                 )
-                hairline()
-                add(ui.link(ui.string(R.string.media_layout_title), null, rows.mediaLayout, tile = Tiles.MEDIA_LAYOUT))
                 hairline()
                 add(
                     ui.link(
@@ -195,12 +192,12 @@ object SurfaceSettingsScreen {
         }
     }
 
-    /** How many widgets are drawn behind the trackpad. */
-    private fun widgetsSummary(
+    /** How many overlays are on. */
+    private fun overlaysSummary(
         ui: Ui,
         settings: Settings,
     ): String {
-        val count = SurfaceWidget.entries.count { settings.widgetOn(it) }
+        val count = Overlay.shown(settings.developerMode).count { settings.overlayOn(it) }
         return ui.context.resources.getQuantityString(R.plurals.widgets_summary, count, count)
     }
 

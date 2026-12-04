@@ -146,9 +146,10 @@ import me.akshitbansal.edgepad.screens.KeyboardSettingsScreen
 import me.akshitbansal.edgepad.screens.LiveBatteries
 import me.akshitbansal.edgepad.screens.MacroScreen
 import me.akshitbansal.edgepad.screens.MacroSettingsScreen
-import me.akshitbansal.edgepad.screens.MediaLayoutScreen
 import me.akshitbansal.edgepad.screens.NetworkScreen
 import me.akshitbansal.edgepad.screens.OpeningScreen
+import me.akshitbansal.edgepad.screens.OverlayLayoutScreen
+import me.akshitbansal.edgepad.screens.OverlaysScreen
 import me.akshitbansal.edgepad.screens.PairCodeScreen
 import me.akshitbansal.edgepad.screens.PermissionSheet
 import me.akshitbansal.edgepad.screens.PickerScreen
@@ -172,7 +173,6 @@ import me.akshitbansal.edgepad.screens.Tiles
 import me.akshitbansal.edgepad.screens.TipCard
 import me.akshitbansal.edgepad.screens.Ui
 import me.akshitbansal.edgepad.screens.WhatsNewSheet
-import me.akshitbansal.edgepad.screens.WidgetsScreen
 import me.akshitbansal.edgepad.screens.XferCard
 import me.akshitbansal.edgepad.screens.fillCutout
 import me.akshitbansal.edgepad.screens.hideBars
@@ -267,9 +267,8 @@ class MainActivity :
         DIAL_FEEL,
         APPEARANCE,
         PROFILES,
-        MEDIA_LAYOUT,
-        WIDGETS,
-        WIDGET_LAYOUT,
+        OVERLAYS,
+        OVERLAY_LAYOUT,
         GAMEPAD_LAYOUT,
         KEYBOARD_SETTINGS,
         GAMEPAD_SETTINGS,
@@ -898,7 +897,7 @@ class MainActivity :
         val on = Feature.DEVELOPER in state.features
         if (on == settings.developerMode) return
         settings.developerMode = on
-        if (screen == Screen.SETTINGS_ADVANCED || screen == Screen.WIDGETS) goTo(screen)
+        if (screen == Screen.SETTINGS_ADVANCED || screen == Screen.OVERLAYS) goTo(screen)
     }
 
     // [forced] is the user's own tap, which asks again even when the service already did once.
@@ -1541,17 +1540,17 @@ class MainActivity :
                     SurfaceSettingsScreen.display(ui, settings, surfaceRoutes())
                 }
 
-                Screen.WIDGETS -> {
-                    WidgetsScreen.build(
+                Screen.OVERLAYS -> {
+                    OverlaysScreen.build(
                         ui,
                         settings,
                         developerOn(),
-                        WidgetsScreen.Routes(layout = { goTo(Screen.WIDGET_LAYOUT) }, back = { navigateBack() }),
+                        OverlaysScreen.Routes(layout = { goTo(Screen.OVERLAY_LAYOUT) }, back = { navigateBack() }),
                     )
                 }
 
-                Screen.WIDGET_LAYOUT -> {
-                    MediaLayoutScreen.build(ui, settings, MediaLayoutScreen.Scope.WIDGETS, developerOn()) {
+                Screen.OVERLAY_LAYOUT -> {
+                    OverlayLayoutScreen.build(ui, settings, developerOn(), seek = Feature.SEEK in state.features) {
                         navigateBack()
                     }
                 }
@@ -1648,10 +1647,6 @@ class MainActivity :
 
                 Screen.APPEARANCE -> {
                     AppearanceScreen.build(ui, settings, ::pickImage) { navigateBack() }
-                }
-
-                Screen.MEDIA_LAYOUT -> {
-                    MediaLayoutScreen.build(ui, settings, seek = Feature.SEEK in state.features) { navigateBack() }
                 }
 
                 Screen.GAMEPAD_LAYOUT -> {
@@ -2091,12 +2086,12 @@ class MainActivity :
                 goTo(Screen.SURFACE_DIALS)
             }
 
-            Screen.APPEARANCE, Screen.MEDIA_LAYOUT, Screen.WIDGETS -> {
+            Screen.APPEARANCE, Screen.OVERLAYS -> {
                 goTo(Screen.SURFACE_DISPLAY)
             }
 
-            Screen.WIDGET_LAYOUT -> {
-                goTo(Screen.WIDGETS)
+            Screen.OVERLAY_LAYOUT -> {
+                goTo(Screen.OVERLAYS)
             }
 
             Screen.GUIDE -> {
@@ -2578,10 +2573,9 @@ class MainActivity :
             gestures = { goTo(Screen.GESTURES) },
             shapes = { goTo(Screen.SHAPES) },
             dialFeel = { goTo(Screen.DIAL_FEEL) },
-            mediaLayout = { goTo(Screen.MEDIA_LAYOUT) },
             appearance = { goTo(Screen.APPEARANCE) },
             profiles = { goTo(Screen.PROFILES) },
-            widgets = { goTo(Screen.WIDGETS) },
+            overlays = { goTo(Screen.OVERLAYS) },
             dials = { goTo(Screen.SURFACE_DIALS) },
             display = { goTo(Screen.SURFACE_DISPLAY) },
         )
@@ -3830,8 +3824,7 @@ class MainActivity :
                 Screen.CAPTURE,
                 Screen.ANNOTATE,
                 Screen.PRESENTER,
-                Screen.MEDIA_LAYOUT,
-                Screen.WIDGET_LAYOUT,
+                Screen.OVERLAY_LAYOUT,
                 Screen.GAMEPAD_LAYOUT,
                 Screen.SHAPE_DRAW,
             )
