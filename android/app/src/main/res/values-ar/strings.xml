@@ -167,9 +167,7 @@
   <string name="corner_edge_bottom">السفلية</string>
   <string name="corner_slot">%1$s · %2$s</string>
   <string name="corners_summary_split">8 مقاييس، مقسّمة</string>
-  <string name="media_layout_title">تخطيط الوسائط</string>
   <string name="piece_now_playing">قيد التشغيل</string>
-  <string name="piece_transport">السابق · تشغيل · التالي</string>
   <string name="media_layout_reset">إعادة تعيين المواضع</string>
   <string name="editor_reset_confirm">انقر مرة أخرى لإعادة التعيين</string>
   <string name="editor_options">خيارات</string>
@@ -414,7 +412,7 @@
   <string name="surface_mode_focus">لوحة اللمس فقط · المقاييس والوسائط مخفية</string>
   <string name="surface_mode_locked">المقاييس والوسائط فقط · لوحة اللمس مقفلة</string>
   <string name="surface_mode_both">لوحة اللمس مقفلة · المقاييس والوسائط مخفية</string>
-  <string name="surface_focus_caption">المقاييس والوسائط مخفية · أظهرها من عناصر التحكم</string>
+  <string name="surface_focus_caption">إظهار المقاييس</string>
   <string name="surface_locked_caption">لوحة اللمس مقفلة · انقر القفل لفتحها</string>
 
   <!-- Macros -->

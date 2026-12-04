@@ -155,9 +155,7 @@
   <string name="corner_edge_bottom">basso</string>
   <string name="corner_slot">%1$s · %2$s</string>
   <string name="corners_summary_split">8 righelli, divisi</string>
-  <string name="media_layout_title">Layout dei media</string>
   <string name="piece_now_playing">In riproduzione</string>
-  <string name="piece_transport">Indietro · riproduci · avanti</string>
   <string name="media_layout_reset">Reimposta posizioni</string>
   <string name="editor_reset_confirm">Tocca di nuovo per reimpostare</string>
   <string name="editor_options">Opzioni</string>
@@ -396,7 +394,7 @@
   <string name="surface_mode_focus">Solo touchpad · righelli e media nascosti</string>
   <string name="surface_mode_locked">Solo righelli e media · touchpad bloccato</string>
   <string name="surface_mode_both">Touchpad bloccato · righelli e media nascosti</string>
-  <string name="surface_focus_caption">Righelli e media nascosti · mostrali in Controlli</string>
+  <string name="surface_focus_caption">Mostra righelli</string>
   <string name="surface_locked_caption">Touchpad bloccato · tocca il lucchetto per sbloccare</string>
 
   <!-- Macros -->

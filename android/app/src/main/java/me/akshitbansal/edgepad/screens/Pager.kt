@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import kotlin.math.ceil
@@ -103,7 +104,8 @@ class Pager(
     }
 
     private fun settle(index: Int) {
-        smoothScrollTo(offsetOf(index.coerceIn(0, row.childCount - 1)), 0)
+        val x = offsetOf(index.coerceIn(0, row.childCount - 1))
+        if (Motion.enabled()) smoothScrollTo(x, 0) else scrollTo(x, 0)
     }
 }
 

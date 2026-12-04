@@ -148,9 +148,7 @@
   <string name="corner_edge_bottom">下端</string>
   <string name="corner_slot">%1$s · %2$s</string>
   <string name="corners_summary_split">ダイヤル8つ（分割）</string>
-  <string name="media_layout_title">メディアのレイアウト</string>
   <string name="piece_now_playing">再生中</string>
-  <string name="piece_transport">前へ · 再生 · 次へ</string>
   <string name="media_layout_reset">位置をリセット</string>
   <string name="editor_reset_confirm">もう一度タップでリセット</string>
   <string name="editor_options">オプション</string>
@@ -386,7 +384,7 @@
   <string name="surface_mode_focus">トラックパッドのみ · ダイヤルとメディアは非表示</string>
   <string name="surface_mode_locked">ダイヤルとメディアのみ · トラックパッドはロック中</string>
   <string name="surface_mode_both">トラックパッドはロック中 · ダイヤルとメディアは非表示</string>
-  <string name="surface_focus_caption">ダイヤルとメディアは非表示 · 「コントロール」で再表示</string>
+  <string name="surface_focus_caption">ダイヤルを表示</string>
   <string name="surface_locked_caption">トラックパッドはロック中 · ロックをタップして解除</string>
 
   <!-- Macros -->

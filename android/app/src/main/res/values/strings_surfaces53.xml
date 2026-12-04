@@ -2,7 +2,7 @@
 <resources>
   <string name="annotate_pen_settings">Pen defaults</string>
   <string name="clip_tap_hint">Tap a copy to send it again.</string>
-  <string name="controls_edit_hint">Drag to reorder. Tap an eye to hide or show.</string>
+  <string name="controls_edit_hint">Drag to reorder. Tap one to hide or show it.</string>
   <string name="corner_kind_name">%1$s · %2$s</string>
   <string name="keyboard_key_unavailable">That key needs the Fn layer.</string>
   <string name="keyboard_layout_choice">%1$d%%</string>
@@ -14,7 +14,7 @@
   <string name="media_seek_back">Skip back</string>
   <string name="media_seek_forward">Skip forward</string>
   <string name="seconds_value">%1$d s</string>
-  <string name="media_seek_by_seconds">Skip buttons jump by seconds</string>
+  <string name="media_seek_by_seconds">Seek buttons</string>
   <plurals name="surface_seek_back">
     <item quantity="one">Back %1$d second</item>
     <item quantity="other">Back %1$d seconds</item>

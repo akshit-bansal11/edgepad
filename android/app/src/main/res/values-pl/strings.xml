@@ -159,9 +159,7 @@
   <string name="corner_edge_bottom">dolna</string>
   <string name="corner_slot">%1$s · %2$s</string>
   <string name="corners_summary_split">8 suwaków, podział</string>
-  <string name="media_layout_title">Układ multimediów</string>
   <string name="piece_now_playing">Teraz odtwarzane</string>
-  <string name="piece_transport">Poprzedni · odtwórz · następny</string>
   <string name="media_layout_reset">Zresetuj położenie</string>
   <string name="editor_reset_confirm">Stuknij ponownie, aby zresetować</string>
   <string name="editor_options">Opcje</string>
@@ -402,7 +400,7 @@
   <string name="surface_mode_focus">Tylko touchpad · suwaki i multimedia ukryte</string>
   <string name="surface_mode_locked">Tylko suwaki i multimedia · touchpad zablokowany</string>
   <string name="surface_mode_both">Touchpad zablokowany · suwaki i multimedia ukryte</string>
-  <string name="surface_focus_caption">Suwaki i multimedia ukryte · pokaż je w Sterowaniu</string>
+  <string name="surface_focus_caption">Pokaż suwaki</string>
   <string name="surface_locked_caption">Touchpad zablokowany · stuknij kłódkę, aby odblokować</string>
 
   <!-- Macros -->

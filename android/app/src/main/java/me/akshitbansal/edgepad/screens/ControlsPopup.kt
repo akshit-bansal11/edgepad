@@ -1,6 +1,5 @@
 package me.akshitbansal.edgepad.screens
 
-import android.animation.ValueAnimator
 import android.app.AlertDialog
 import android.content.res.ColorStateList
 import android.util.TypedValue
@@ -393,7 +392,7 @@ class ControlsPopup(
         val closing = dialog ?: return
         dialog = null
         val window = closing.window
-        if (window == null || !closing.isShowing || !ValueAnimator.areAnimatorsEnabled()) {
+        if (window == null || !closing.isShowing || !Motion.enabled()) {
             closing.dismiss()
             return
         }
@@ -414,7 +413,7 @@ class ControlsPopup(
             .alpha(0f)
             .scaleX(CLOSE_SCALE)
             .scaleY(CLOSE_SCALE)
-            .setDuration(Motion.REVEAL)
+            .setDuration(Motion.ms(Motion.REVEAL))
             .withEndAction { if (closing.isShowing && decor.isAttachedToWindow) closing.dismiss() }
             .start()
     }

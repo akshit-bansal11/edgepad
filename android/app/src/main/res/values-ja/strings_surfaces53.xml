@@ -2,7 +2,7 @@
 <resources>
   <string name="annotate_pen_settings">ペンの既定値</string>
   <string name="clip_tap_hint">コピーをタップすると再送信します。</string>
-  <string name="controls_edit_hint">ドラッグで並べ替え。目のアイコンをタップで表示/非表示。</string>
+  <string name="controls_edit_hint">ドラッグで並べ替え。タップで表示/非表示。</string>
   <string name="corner_kind_name">%1$s · %2$s</string>
   <string name="keyboard_key_unavailable">このキーには Fn レイヤーが必要です。</string>
   <string name="keyboard_layout_choice">%1$d%%</string>
@@ -14,7 +14,7 @@
   <string name="media_seek_back">戻る</string>
   <string name="media_seek_forward">進む</string>
   <string name="seconds_value">%1$d 秒</string>
-  <string name="media_seek_by_seconds">スキップボタンで秒数ジャンプ</string>
+  <string name="media_seek_by_seconds">シークボタン</string>
   <plurals name="surface_seek_back">
     <item quantity="other">%1$d 秒戻る</item>
   </plurals>

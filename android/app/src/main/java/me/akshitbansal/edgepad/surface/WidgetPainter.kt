@@ -5,20 +5,14 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.RectF
 import android.graphics.RenderNode
-import android.graphics.Typeface
 import android.text.TextPaint
 import android.text.TextUtils
 import android.text.format.DateFormat
-import android.util.TypedValue
 import android.view.View
 import me.akshitbansal.edgepad.R
-import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
-import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.link.LimitEntry
 import me.akshitbansal.edgepad.link.StatsFormat
@@ -29,6 +23,7 @@ import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.screens.LimitWindowLabel
 import me.akshitbansal.edgepad.screens.words
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import kotlin.math.sin
@@ -39,93 +34,34 @@ import kotlin.math.sin
  * as it would anywhere else.
  *
  * Nothing is made while drawing. [update] and [tickClock] build every string, and [layout] fits it to the box, so
- * [draw] only places text, arcs and one reused [Path]. The surface calls [update] when the laptop sent something, and
- * the clock follows the system's minute tick for as long as the surface is attached ([attach]); no widget keeps a timer
- * of its own, and a widget that is off costs nothing. The picture is kept in a [RenderNode] and recorded again only
- * when it changed, so the surface redrawing for a touch costs the widgets one replay. A widget with nothing to show
- * draws nothing.
+ * [draw] only places text, arcs and reused paths. Each widget draws through its style's one entry ([ClockStyles],
+ * [StatsStyles], [NetworkStyles], [AiStyles]) with the paints of one [WidgetKit]. The surface calls [update] when the
+ * laptop sent something, and the clock follows the system's minute tick for as long as the surface is attached
+ * ([attach]); no widget keeps a timer of its own, and a widget that is off costs nothing. The picture is kept in a
+ * [RenderNode] and recorded again only when it changed, so the surface redrawing for a touch costs the widgets one
+ * replay. A widget with nothing to show draws nothing.
  */
 class WidgetPainter(
     private val context: Context,
     settings: Settings,
-    private val ink: Int,
-    private val accent: Int,
+    ink: Int,
+    accent: Int,
     enabled: Boolean,
 ) {
-    private class Slot(
-        val widget: SurfaceWidget,
-        val at: Pair<Float, Float>,
-        val scale: Float,
-    ) {
-        /** The unscaled box; [draw] scales the canvas about its centre by [drawScale]. */
-        val box = RectF()
-        val ring = RectF()
-        var drawScale = 1f
-
-        /** Nothing to show (the laptop does not provide this widget, or sent nothing yet): drawn as nothing at all. */
-        var empty = true
-        var primary = ""
-        var secondary = ""
-        var compact = ""
-        var shownPrimary = ""
-        var shownSecondary = ""
-        var shownCompact = ""
-
-        /** The stat cards: which metrics the laptop reports, their percents as text, and the ring's version drawn. */
-        val reported = BooleanArray(StatMetric.entries.size)
-        val percents = Array(StatMetric.entries.size) { "" }
-        var version = -1
-
-        /** False until every reported metric has a first sample: the cards then draw as quiet placeholders. */
-        var ready = false
-
-        /** The ring's percent, or -1. */
-        var pct = -1
-    }
-
-    private val metrics = context.resources.displayMetrics
-    private val density = metrics.density
-    private val fontScale = context.resources.configuration.fontScale
+    private val kit = WidgetKit(context, ink, accent)
+    private val clockStyles = ClockStyles(kit)
+    private val statsStyles = StatsStyles(kit)
+    private val networkStyles = NetworkStyles(kit)
+    private val aiStyles = AiStyles(kit)
     private val slots =
         if (enabled) {
             SurfaceWidget.entries
                 .filter(settings::widgetOn)
-                .map { Slot(it, settings.widget(it), settings.widgetScale(it)) }
+                .map { WidgetSlot(it, settings.widget(it), settings.overlayLook(Overlay.of(it))) }
         } else {
             emptyList()
         }
-    private val primaryInk = ink and RGB_MASK or (STRONG_ALPHA shl ALPHA_SHIFT)
-    private val secondaryInk = ink and RGB_MASK or (SOFT_ALPHA shl ALPHA_SHIFT)
-    private val lineInk = accent and RGB_MASK or (STRONG_ALPHA shl ALPHA_SHIFT)
-    private val trackInk = ink and RGB_MASK or (TRACK_ALPHA shl ALPHA_SHIFT)
-
-    /**
-     * The stat cards' strength. At half strength their coloured text reads about 2.2:1 on the light ground, so on a
-     * light theme (dark ink) they are drawn nearly solid; the dark theme is a little stronger than [STRONG_ALPHA] too,
-     * for readable text on its cards.
-     */
-    private val cardAlpha =
-        if (android.graphics.Color.luminance(ink) < LIGHT_GROUND_INK) LIGHT_CARD_ALPHA else DARK_CARD_ALPHA
-
-    private val bigPaint = text(Type.black, Type.LARGE_TITLE, primaryInk)
-    private val titlePaint = text(Type.black, Type.TITLE, primaryInk)
-    private val valuePaint = text(Type.bold, Type.VALUE, primaryInk)
-    private val smallPaint = text(Type.face, Type.SMALL, secondaryInk)
-    private val bigMetrics = bigPaint.fontMetrics
-    private val titleMetrics = titlePaint.fontMetrics
-    private val valueMetrics = valuePaint.fontMetrics
-    private val smallMetrics = smallPaint.fontMetrics
-    private val stroke =
-        Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeCap = Paint.Cap.ROUND
-            strokeJoin = Paint.Join.ROUND
-            strokeWidth = dp(LINE_DP)
-        }
-    private val cards = StatCards(context)
-    private val metricNames = Array(StatMetric.entries.size) { context.getString(StatMetric.entries[it].label) }
-    private val cardGap = dp(CARD_GAP_DP)
-    private val cell = RectF()
+    private val centre = FloatArray(2)
 
     // The widgets' picture, recorded only when it changed ([dirty]), so a touch that redraws the surface replays one
     // node instead of laying out every line of text again.
@@ -139,7 +75,6 @@ class WidgetPainter(
     private var seenMinute = -1L
 
     private val fmt = StatsFormat(context.getString(R.string.sys_none))
-    private var stats: StatsRing? = null
 
     private var host: View? = null
     private val tickFilter =
@@ -180,17 +115,42 @@ class WidgetPainter(
         context.unregisterReceiver(tick)
     }
 
-    /** Rebuilds the clock and the date. True when the picture changed. */
+    /** Rebuilds the clock, its facts and the day and date its look shows. True when the picture changed. */
     fun tickClock(): Boolean {
         val slot = slots.firstOrNull { it.widget == SurfaceWidget.CLOCK } ?: return false
         val now = Date()
+        val locale = Locale.getDefault()
         val time = DateFormat.getTimeFormat(context).format(now)
-        val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), DATE_SKELETON)
-        val date = SimpleDateFormat(pattern, Locale.getDefault()).format(now)
-        val changed = set(slot, time, date, time)
+        slot.time = time
+        slot.time12 = SimpleDateFormat(TIME12_PATTERN, locale).format(now)
+        slot.ampm = SimpleDateFormat(AMPM_PATTERN, locale).format(now)
+        slot.dayShort = SimpleDateFormat(DAY_SHORT_PATTERN, locale).format(now)
+        slot.dayLong = SimpleDateFormat(DAY_LONG_PATTERN, locale).format(now)
+        slot.dateShort = best(DATE_SHORT_SKELETON, locale, now)
+        slot.dateLong = best(DATE_LONG_SKELETON, locale, now)
+        val calendar = Calendar.getInstance()
+        calendar.time = now
+        slot.hour = calendar.get(Calendar.HOUR_OF_DAY)
+        slot.minute = calendar.get(Calendar.MINUTE)
+        val day = slot.look.shows(OverlayPart.DAY)
+        val date = slot.look.shows(OverlayPart.DATE)
+        val secondary =
+            when {
+                day && date -> best(DATE_SKELETON, locale, now)
+                day -> slot.dayShort
+                date -> slot.dateShort
+                else -> ""
+            }
+        val changed = set(slot, time, secondary, time)
         if (changed) dirty = true
         return changed
     }
+
+    private fun best(
+        skeleton: String,
+        locale: Locale,
+        now: Date,
+    ): String = SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(now)
 
     /**
      * Takes what the laptop last said. True when something a visible widget shows changed. Returns false before
@@ -204,7 +164,7 @@ class WidgetPainter(
         seenLimits = state.limits
         seenStats = state.stats.version
         seenMinute = minute
-        stats = state.stats
+        kit.stats = state.stats
         var changed = false
         for (slot in slots) {
             changed = changed or
@@ -229,7 +189,7 @@ class WidgetPainter(
             minute == seenMinute
 
     private fun system(
-        slot: Slot,
+        slot: WidgetSlot,
         state: LaptopState,
     ): Boolean {
         if (Feature.STATS !in state.features) return hide(slot)
@@ -238,7 +198,7 @@ class WidgetPainter(
 
     /** Takes the percents of [s] for the cards. True when anything they draw changed, the graph included. */
     private fun cardsOf(
-        slot: Slot,
+        slot: WidgetSlot,
         s: StatsRing,
     ): Boolean {
         var changed = set(slot, "", "", "") or (slot.version != s.version)
@@ -260,7 +220,7 @@ class WidgetPainter(
     }
 
     private fun network(
-        slot: Slot,
+        slot: WidgetSlot,
         state: LaptopState,
     ): Boolean {
         if (Feature.STATS !in state.features) return hide(slot)
@@ -271,37 +231,49 @@ class WidgetPainter(
     }
 
     private fun ai(
-        slot: Slot,
+        slot: WidgetSlot,
         state: LaptopState,
         minute: Long,
     ): Boolean {
-        val agents = AGENTS.filter { it.second in state.features }.map { it.first }
-        val entry =
-            agents.firstNotNullOfOrNull { agent ->
-                state.limits.filter { it.agent == agent }.minWithOrNull(LimitWindowLabel.shortestFirst)
-            } ?: return hide(slot)
-        val agentName = if (entry.agent == AgentToken.CLAUDE) R.string.agent_claude else R.string.agent_codex
-        val name = context.getString(agentName)
+        val found =
+            AGENTS
+                .filter { it.second in state.features }
+                .mapNotNull { (agent, _) ->
+                    state.limits.filter { it.agent == agent }.minWithOrNull(LimitWindowLabel.shortestFirst)
+                }
+        val entry = found.firstOrNull() ?: return hide(slot)
+        val name = agentName(entry.agent)
         val label = LimitWindowLabel.of(entry.window).words(context)
         // A window that has reset since it was measured shows a dash, not the old use.
         val pct = entry.pctAt(minute)
-        val moved = slot.pct != pct
+        val second = found.getOrNull(1)
+        val pct2 = second?.pctAt(minute) ?: -1
+        val name2 = second?.let { agentName(it.agent) } ?: ""
+        val label2 = second?.let { LimitWindowLabel.of(it.window).words(context) } ?: ""
+        val moved = slot.pct != pct || slot.pct2 != pct2 || slot.name2 != name2 || slot.label2 != label2
         slot.pct = pct
+        slot.pct2 = pct2
+        slot.name2 = name2
+        slot.label2 = label2
         val shown = fmt.percent(pct)
         return set(slot, shown, "$name · $label", "$name $label $shown") or moved
     }
 
+    private fun agentName(agent: AgentToken): String =
+        context.getString(if (agent == AgentToken.CLAUDE) R.string.agent_claude else R.string.agent_codex)
+
     /** Draws [slot] as nothing. True when it was showing something. */
-    private fun hide(slot: Slot): Boolean {
+    private fun hide(slot: WidgetSlot): Boolean {
         val changed = !slot.empty
         slot.empty = true
         slot.version = -1
         slot.pct = -1
+        slot.pct2 = -1
         return changed
     }
 
     private fun set(
-        slot: Slot,
+        slot: WidgetSlot,
         primary: String,
         secondary: String,
         compact: String,
@@ -324,27 +296,48 @@ class WidgetPainter(
         node.setPosition(0, 0, w.toInt(), h.toInt())
         dirty = true
         for (slot in slots) {
-            val (bw, bh) = boxSize(slot.widget, w, h, density, fontScale = fontScale)
-            val s = fitScale(slot.scale, bw, bh, w, h)
+            val look = slot.look
+            val (bw, bh) =
+                boxSize(
+                    slot.widget,
+                    w,
+                    h,
+                    kit.density,
+                    fontScale = kit.fontScale,
+                    style = look.style,
+                    hidden = look.hidden,
+                )
+            val s = fitScale(look.scale, bw, bh, w, h)
             val (fx, fy) = slot.at
             // Kept on the screen whatever the fraction says, at the size it is drawn.
-            val halfW = bw * s / 2
-            val halfH = bh * s / 2
-            val cx = (fx * w).coerceIn(halfW, maxOf(w - halfW, halfW))
-            val cy = (fy * h).coerceIn(halfH, maxOf(h - halfH - bottomInset, halfH))
+            OverlayPlacement.clampCentre(fx, fy, bw * s / 2, bh * s / 2, w, h, bottomInset, centre)
+            val cx = centre[0]
+            val cy = centre[1]
             slot.box.set(cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)
             slot.drawScale = s
             fit(slot)
         }
     }
 
-    private fun fit(slot: Slot) {
-        val room = slot.box.width() - 2 * dp(Space.S)
+    /** Gives [widget] a new look, for the layout editor's live preview. */
+    fun setLook(
+        widget: SurfaceWidget,
+        look: OverlayLook,
+    ) {
+        val slot = slots.firstOrNull { it.widget == widget } ?: return
+        slot.look = look
+        if (widget == SurfaceWidget.CLOCK) tickClock()
+        fit(slot)
+        dirty = true
+    }
+
+    private fun fit(slot: WidgetSlot) {
+        val room = slot.box.width() - 2 * kit.dp(Space.S)
         if (room <= 0f) return
-        val beside = if (slot.widget == SurfaceWidget.AI) room - dp(RING_DP + Space.M) else room
+        val beside = if (slot.widget == SurfaceWidget.AI) room - kit.dp(AiTiles.RING_DP + Space.M) else room
         slot.shownPrimary = ellipsize(slot.primary, primaryPaint(slot.widget), room)
-        slot.shownSecondary = ellipsize(slot.secondary, smallPaint, beside)
-        val compactPaint = if (slot.widget == SurfaceWidget.CLOCK) bigPaint else valuePaint
+        slot.shownSecondary = ellipsize(slot.secondary, kit.smallPaint, beside)
+        val compactPaint = if (slot.widget == SurfaceWidget.CLOCK) kit.bigPaint else kit.valuePaint
         slot.shownCompact = ellipsize(slot.compact, compactPaint, room)
     }
 
@@ -356,17 +349,9 @@ class WidgetPainter(
 
     private fun primaryPaint(widget: SurfaceWidget): TextPaint =
         when (widget) {
-            SurfaceWidget.CLOCK -> bigPaint
-            SurfaceWidget.AI -> titlePaint
-            SurfaceWidget.SYSTEM, SurfaceWidget.NETWORK -> valuePaint
-        }
-
-    private fun metricsOf(paint: TextPaint): Paint.FontMetrics =
-        when (paint) {
-            bigPaint -> bigMetrics
-            titlePaint -> titleMetrics
-            valuePaint -> valueMetrics
-            else -> smallMetrics
+            SurfaceWidget.CLOCK -> kit.bigPaint
+            SurfaceWidget.AI -> kit.titlePaint
+            SurfaceWidget.SYSTEM, SurfaceWidget.NETWORK -> kit.valuePaint
         }
 
     /**
@@ -396,7 +381,7 @@ class WidgetPainter(
 
     private fun paintSlot(
         canvas: Canvas,
-        slot: Slot,
+        slot: WidgetSlot,
     ) {
         val box = slot.box
         if (box.isEmpty || slot.empty) return
@@ -405,34 +390,20 @@ class WidgetPainter(
             canvas.save()
             canvas.scale(s, s, box.centerX(), box.centerY())
         }
-        when {
-            slot.widget == SurfaceWidget.SYSTEM -> {
-                drawCards(canvas, slot)
-            }
-
-            slot.widget == SurfaceWidget.NETWORK -> {
-                drawRates(canvas, slot)
-            }
-
-            box.height() < dp(COMPACT_BELOW_DP) -> {
-                val paint = if (slot.widget == SurfaceWidget.CLOCK) bigPaint else valuePaint
-                centred(canvas, slot.shownCompact, paint, box.centerX(), box.centerY())
-            }
-
-            slot.widget == SurfaceWidget.AI -> {
-                drawAi(canvas, slot)
-            }
-
-            else -> {
-                drawTwoLines(canvas, slot)
-            }
+        val look = slot.look
+        when (slot.widget) {
+            SurfaceWidget.CLOCK -> clockStyles.draw(canvas, box, slot, look.style, look)
+            SurfaceWidget.SYSTEM -> statsStyles.draw(canvas, box, slot, look.style, look)
+            SurfaceWidget.NETWORK -> networkStyles.draw(canvas, box, slot, look.style, look)
+            SurfaceWidget.AI -> aiStyles.draw(canvas, box, slot, look.style, look)
         }
         if (s != 1f) canvas.restore()
     }
 
     /**
-     * The layout editor's picture of [widget] centred on [cx], [cy] on a surface [w] by [h] px at [scale], over the
-     * values [sample] made. It is drawn through the same code as the surface, so its footprint is the real one.
+     * The layout editor's picture of [widget] centred on [cx], [cy] (already placed) on a surface [w] by [h] px at
+     * [scale], in its current look, over the values [sample] made. It is drawn through the same code as the surface,
+     * so its footprint is the real one.
      */
     fun drawAt(
         canvas: Canvas,
@@ -444,7 +415,7 @@ class WidgetPainter(
         scale: Float,
     ) {
         val slot = slots.firstOrNull { it.widget == widget } ?: return
-        val (bw, bh) = baseSize(widget, w, h, density, fontScale)
+        val (bw, bh) = baseSize(widget, w, h, kit.density, kit.fontScale, slot.look.style, slot.look.hidden)
         val widthChanged = slot.box.width() != bw
         slot.box.set(cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)
         slot.drawScale = fitScale(scale, bw, bh, w, h)
@@ -460,7 +431,7 @@ class WidgetPainter(
             val wave = SAMPLE_BASE + (SAMPLE_SWING * sin(i * SAMPLE_STEP)).toInt()
             ring.push(StatsSample(wave, wave + 8, wave - 6, wave + 3, 1200, 300, 20, 0, 55, 50, 90))
         }
-        stats = ring
+        kit.stats = ring
         for (slot in slots) {
             when (slot.widget) {
                 SurfaceWidget.CLOCK -> {}
@@ -477,145 +448,25 @@ class WidgetPainter(
 
                 SurfaceWidget.AI -> {
                     slot.pct = SAMPLE_PCT
-                    val name = context.getString(R.string.agent_claude)
+                    slot.pct2 = SAMPLE_PCT2
+                    slot.name2 = agentName(AgentToken.CODEX)
+                    slot.label2 = LimitWindowLabel.duration(SAMPLE_WINDOW_MIN).words(context)
+                    val name = agentName(AgentToken.CLAUDE)
                     set(slot, fmt.percent(SAMPLE_PCT), name, "$name ${fmt.percent(SAMPLE_PCT)}")
                 }
             }
         }
     }
 
-    /** A line of [text] with its vertical middle at [cy]. */
-    private fun centred(
-        canvas: Canvas,
-        text: String,
-        paint: TextPaint,
-        cx: Float,
-        cy: Float,
-    ) {
-        val m = metricsOf(paint)
-        paint.textAlign = Paint.Align.CENTER
-        canvas.drawText(text, cx, cy - (m.ascent + m.descent) / 2, paint)
-    }
-
-    /** The big line over the small one, the pair centred in the box. */
-    private fun drawTwoLines(
-        canvas: Canvas,
-        slot: Slot,
-    ) {
-        val paint = primaryPaint(slot.widget)
-        val m = metricsOf(paint)
-        val top = slot.box.centerY() - (m.descent - m.ascent + smallMetrics.descent - smallMetrics.ascent) / 2
-        paint.textAlign = Paint.Align.CENTER
-        smallPaint.textAlign = Paint.Align.CENTER
-        canvas.drawText(slot.shownPrimary, slot.box.centerX(), top - m.ascent, paint)
-        canvas.drawText(
-            slot.shownSecondary,
-            slot.box.centerX(),
-            top + m.descent - m.ascent - smallMetrics.ascent,
-            smallPaint,
-        )
-    }
-
-    /** The metrics the laptop reports as square cards in a row, the row centred in the box. */
-    private fun drawCards(
-        canvas: Canvas,
-        slot: Slot,
-    ) {
-        val box = slot.box
-        val count = slot.reported.count { it }
-        if (count == 0) return
-        val side = minOf(box.height(), (box.width() - (count - 1) * cardGap) / count)
-        var x = box.centerX() - (count * side + (count - 1) * cardGap) / 2
-        val top = box.centerY() - side / 2
-        for (metric in StatMetric.entries) {
-            val at = metric.ordinal
-            if (!slot.reported[at]) continue
-            cell.set(x, top, x + side, top + side)
-            // One state while the first sample is on its way: every card quiet and empty, none half filled (UX-49).
-            if (slot.ready) {
-                cards.card(canvas, cell, metric, metricNames[at], slot.percents[at], stats, cardAlpha)
-            } else {
-                cards.card(canvas, cell, metric, metricNames[at], "", null, cardAlpha / 2)
-            }
-            x += side + cardGap
-        }
-    }
-
-    /** The download and the upload, each an arrow in a small box with its speed, the pair centred in the box. */
-    private fun drawRates(
-        canvas: Canvas,
-        slot: Slot,
-    ) {
-        val box = slot.box
-        val gap = dp(Space.L)
-        val first = cards.rateWidth(slot.primary)
-        val total = first + gap + cards.rateWidth(slot.secondary)
-        val left = box.centerX() - total / 2
-        cards.rate(canvas, left, box.centerY(), false, slot.primary, cardAlpha)
-        cards.rate(canvas, left + first + gap, box.centerY(), true, slot.secondary, cardAlpha)
-    }
-
-    /** A ring with the percent beside it and the agent and window under that, the pair centred in the box. */
-    private fun drawAi(
-        canvas: Canvas,
-        slot: Slot,
-    ) {
-        val box = slot.box
-        val diameter = minOf(box.height() * RING_SHARE, dp(RING_DP))
-        val gap = dp(Space.M)
-        val words = maxOf(titlePaint.measureText(slot.shownPrimary), smallPaint.measureText(slot.shownSecondary))
-        val start = box.centerX() - (diameter + gap + words) / 2
-        val half = stroke.strokeWidth / 2
-        val ringTop = box.centerY() - diameter / 2 + half
-        slot.ring.set(start + half, ringTop, start + diameter - half, ringTop + diameter - stroke.strokeWidth)
-        stroke.color = trackInk
-        canvas.drawArc(slot.ring, ARC_START, ARC_SWEEP, false, stroke)
-        stroke.color = lineInk
-        if (slot.pct > 0) canvas.drawArc(slot.ring, ARC_START, ARC_SWEEP * minOf(slot.pct, FULL) / FULL, false, stroke)
-        val left = start + diameter + gap
-        val block = titleMetrics.descent - titleMetrics.ascent + smallMetrics.descent - smallMetrics.ascent
-        val top = box.centerY() - block / 2
-        titlePaint.textAlign = Paint.Align.LEFT
-        smallPaint.textAlign = Paint.Align.LEFT
-        canvas.drawText(slot.shownPrimary, left, top - titleMetrics.ascent, titlePaint)
-        canvas.drawText(
-            slot.shownSecondary,
-            left,
-            top + titleMetrics.descent - titleMetrics.ascent - smallMetrics.ascent,
-            smallPaint,
-        )
-    }
-
-    private fun text(
-        face: Typeface,
-        size: Float,
-        color: Int,
-    ): TextPaint =
-        TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = face
-            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics)
-            this.color = color
-        }
-
-    private fun dp(value: Float): Float = value * density
-
     companion object {
         private const val MS_PER_MIN = 60_000L
-        private const val ALPHA_SHIFT = 24
-        private const val STRONG_ALPHA = 0xB4
-        private const val SOFT_ALPHA = 0x99
-        private const val DARK_CARD_ALPHA = 0xCC
-        private const val LIGHT_CARD_ALPHA = 0xF2
-        private const val LIGHT_GROUND_INK = 0.5f
-        private const val TRACK_ALPHA = 0x30
-        private const val FULL = 100
-        private const val LINE_DP = 2f
-        private const val RING_DP = 56f
-        private const val RING_SHARE = 0.8f
-        private const val ARC_START = 135f
-        private const val ARC_SWEEP = 270f
-        private const val COMPACT_BELOW_DP = 56f
         private const val DATE_SKELETON = "EEEMMMd"
+        private const val DATE_SHORT_SKELETON = "MMMd"
+        private const val DATE_LONG_SKELETON = "MMMMd"
+        private const val TIME12_PATTERN = "h:mm"
+        private const val AMPM_PATTERN = "a"
+        private const val DAY_SHORT_PATTERN = "EEE"
+        private const val DAY_LONG_PATTERN = "EEEE"
 
         private val AGENTS = listOf(AgentToken.CLAUDE to Feature.CLAUDE, AgentToken.CODEX to Feature.CODEX)
 
@@ -629,8 +480,8 @@ class WidgetPainter(
 
         /**
          * A widget's box on a surface [w] by [h] px, in px: no wider than 260 dp or 60 percent of the width upright,
-         * 220 dp or 30 percent sideways, then times [scale] as far as the screen allows. The layout editor draws its
-         * boxes from the same numbers.
+         * 220 dp or 30 percent sideways, then times [scale] as far as the screen allows. A [style] with a tile of its
+         * own is that tile's size instead. The layout editor draws its boxes from the same numbers.
          */
         fun boxSize(
             widget: SurfaceWidget,
@@ -639,8 +490,10 @@ class WidgetPainter(
             density: Float,
             scale: Float = 1f,
             fontScale: Float = 1f,
+            style: Int = 0,
+            hidden: Int = 0,
         ): Pair<Float, Float> {
-            val (bw, bh) = baseSize(widget, w, h, density, fontScale)
+            val (bw, bh) = baseSize(widget, w, h, density, fontScale, style, hidden)
             val s = fitScale(scale, bw, bh, w, h)
             return bw * s to bh * s
         }
@@ -660,9 +513,16 @@ class WidgetPainter(
             h: Float,
             density: Float,
             fontScale: Float,
+            style: Int,
+            hidden: Int,
         ): Pair<Float, Float> {
             // A larger system font grows the boxes with it, so their captions keep their room (UX-69).
             val grow = fontScale.coerceIn(1f, MAX_FONT_GROW)
+            val tile = tileBounds(widget, style, hidden)
+            if (tile != null) {
+                val unit = tileUnitDp(widget) * density * grow
+                return tile.width * unit to tile.height * unit
+            }
             val width =
                 grow *
                     if (w > h) {
@@ -681,18 +541,56 @@ class WidgetPainter(
 
                     else -> DEFAULT_HEIGHT_DP * grow
                 }
-            return width to minOf(natural * density, HEIGHT_SHARE * h)
+            // Hidden stat cards close up: the box is as wide as the cards left, each the size four would have.
+            val cards =
+                if (widget == SurfaceWidget.SYSTEM) {
+                    STAT_PARTS.count { OverlayRules.shows(Overlay.STATS, hidden, it) }
+                } else {
+                    CARDS
+                }
+            val boxWidth =
+                if (cards in 1 until CARDS) {
+                    (cards * natural + (cards - 1) * CARD_GAP_DP) * density
+                } else {
+                    width
+                }
+            return boxWidth to minOf(natural * density, HEIGHT_SHARE * h)
         }
+
+        private fun tileBounds(
+            widget: SurfaceWidget,
+            style: Int,
+            hidden: Int,
+        ): TileBounds? =
+            when (widget) {
+                SurfaceWidget.CLOCK -> ClockTiles.bounds(style, hidden)
+                SurfaceWidget.SYSTEM -> StatsTiles.bounds(style, hidden)
+                SurfaceWidget.NETWORK -> NetworkTiles.bounds(style, hidden)
+                SurfaceWidget.AI -> AiTiles.bounds(style, hidden)
+            }
+
+        private fun tileUnitDp(widget: SurfaceWidget): Float =
+            when (widget) {
+                SurfaceWidget.CLOCK -> ClockTiles.UNIT_DP
+                SurfaceWidget.SYSTEM -> StatsTiles.UNIT_DP
+                SurfaceWidget.NETWORK -> NetworkTiles.UNIT_DP
+                SurfaceWidget.AI -> AiTiles.UNIT_DP
+            }
+
+        /** The gap between two stat cards, in dp. */
+        internal const val CARD_GAP_DP = 6f
 
         private const val MAX_FONT_GROW = 1.5f
         private const val CLOCK_HEIGHT_DP = 72f
         private const val DEFAULT_HEIGHT_DP = 64f
         private const val NETWORK_HEIGHT_DP = 36f
         private const val CARDS = 4
-        private const val CARD_GAP_DP = 6f
+        private val STAT_PARTS = arrayOf(OverlayPart.CPU, OverlayPart.GPU, OverlayPart.RAM, OverlayPart.VRAM)
         private const val SAMPLE_BASE = 50
         private const val SAMPLE_SWING = 30
         private const val SAMPLE_STEP = 0.5
         private const val SAMPLE_PCT = 42
+        private const val SAMPLE_PCT2 = 17
+        private const val SAMPLE_WINDOW_MIN = 300
     }
 }

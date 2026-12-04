@@ -2,7 +2,7 @@
 <resources>
   <string name="annotate_pen_settings">Predefiniti penna</string>
   <string name="clip_tap_hint">Tocca una copia per inviarla di nuovo.</string>
-  <string name="controls_edit_hint">Trascina per riordinare. Tocca l\'occhio per nascondere o mostrare.</string>
+  <string name="controls_edit_hint">Trascina per riordinare. Toccane uno per nasconderlo o mostrarlo.</string>
   <string name="corner_kind_name">%1$s · %2$s</string>
   <string name="keyboard_key_unavailable">Questo tasto richiede il livello Fn.</string>
   <string name="keyboard_layout_choice">%1$d%%</string>
@@ -14,7 +14,7 @@
   <string name="media_seek_back">Indietro</string>
   <string name="media_seek_forward">Avanti</string>
   <string name="seconds_value">%1$d s</string>
-  <string name="media_seek_by_seconds">I pulsanti di salto vanno a secondi</string>
+  <string name="media_seek_by_seconds">Pulsanti per avanzare e tornare indietro</string>
   <plurals name="surface_seek_back">
     <item quantity="one">Indietro di %1$d secondo</item>
     <item quantity="many">Indietro di %1$d secondi</item>

@@ -2,7 +2,7 @@
 <resources>
   <string name="settings_screens">Pantallas</string>
   <string name="settings_screens_offline">Las páginas en gris se abren cuando hay un portátil conectado.</string>
-  <string name="reduce_motion">Reducir movimiento</string>
+  <string name="remove_animations">Quitar animaciones</string>
   <string name="controls_section_icons">Iconos</string>
   <string name="controls_section_pages">Páginas</string>
   <string name="device_failed_unreachable">No se alcanza: el portátil está en reposo, fuera de esta red o Edgepad no se está ejecutando</string>
@@ -13,5 +13,4 @@
   <string name="profile_no_changes">Sin cambios</string>
   <string name="profiles_empty_title">Aún no hay perfiles</string>
   <string name="profiles_needs_master">Necesita el interruptor de arriba</string>
-  <string name="pointer_speed_row">Velocidad del puntero</string>
 </resources>

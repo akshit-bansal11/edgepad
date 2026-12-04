@@ -2,7 +2,7 @@
 <resources>
   <string name="annotate_pen_settings">펜 기본값</string>
   <string name="clip_tap_hint">복사본을 탭하면 다시 보냅니다.</string>
-  <string name="controls_edit_hint">끌어서 순서를 바꿉니다. 눈 아이콘을 탭하면 숨기거나 표시합니다.</string>
+  <string name="controls_edit_hint">끌어서 순서를 바꿉니다. 탭하면 숨기거나 표시합니다.</string>
   <string name="corner_kind_name">%1$s · %2$s</string>
   <string name="keyboard_key_unavailable">이 키는 Fn 레이어가 필요합니다.</string>
   <string name="keyboard_layout_choice">%1$d%%</string>
@@ -14,7 +14,7 @@
   <string name="media_seek_back">뒤로 건너뛰기</string>
   <string name="media_seek_forward">앞으로 건너뛰기</string>
   <string name="seconds_value">%1$d 초</string>
-  <string name="media_seek_by_seconds">건너뛰기 버튼을 초 단위로</string>
+  <string name="media_seek_by_seconds">탐색 버튼</string>
   <plurals name="surface_seek_back">
     <item quantity="other">%1$d초 뒤로</item>
   </plurals>

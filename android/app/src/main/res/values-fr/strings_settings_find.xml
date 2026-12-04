@@ -2,7 +2,7 @@
 <resources>
   <string name="settings_screens">Écrans</string>
   <string name="settings_screens_offline">Les pages grisées s’ouvrent une fois un ordinateur connecté.</string>
-  <string name="reduce_motion">Réduire les animations</string>
+  <string name="remove_animations">Supprimer les animations</string>
   <string name="controls_section_icons">Icônes</string>
   <string name="controls_section_pages">Pages</string>
   <string name="device_failed_unreachable">Injoignable : ordinateur en veille, hors de ce réseau ou Edgepad non lancé</string>
@@ -13,5 +13,4 @@
   <string name="profile_no_changes">Aucun changement</string>
   <string name="profiles_empty_title">Aucun profil pour l’instant</string>
   <string name="profiles_needs_master">Nécessite l’interrupteur ci-dessus</string>
-  <string name="pointer_speed_row">Vitesse du pointeur</string>
 </resources>

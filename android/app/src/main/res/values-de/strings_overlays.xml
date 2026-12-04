@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="overlay_stats">Statistiken</string>
+  <string name="overlay_network">Netzwerk</string>
+  <string name="overlay_media_buttons">Medientasten</string>
+  <string name="overlay_turn_off">Ausschalten</string>
+  <string name="overlay_style">Stil</string>
+  <string name="overlay_style_of">%1$d von %2$d</string>
+  <string name="overlay_show">Anzeigen</string>
+  <string name="overlay_reset">Zurücksetzen</string>
+  <string name="part_day">Tag</string>
+  <string name="part_date">Datum</string>
+  <string name="part_graph">Kleines Diagramm</string>
+  <string name="part_app_icon">App-Symbol</string>
+  <string name="part_app_line">App und Zeit</string>
+  <string name="part_progress">Fortschrittslinie</string>
+  <string name="part_previous">Zurück</string>
+  <string name="part_next">Weiter</string>
+  <string name="part_agent_line">Agent und Fenster</string>
+</resources>

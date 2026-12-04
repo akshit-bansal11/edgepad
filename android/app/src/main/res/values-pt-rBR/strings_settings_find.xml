@@ -2,7 +2,7 @@
 <resources>
   <string name="settings_screens">Telas</string>
   <string name="settings_screens_offline">As páginas em cinza abrem quando um notebook estiver conectado.</string>
-  <string name="reduce_motion">Reduzir movimento</string>
+  <string name="remove_animations">Remover animações</string>
   <string name="controls_section_icons">Ícones</string>
   <string name="controls_section_pages">Páginas</string>
   <string name="device_failed_unreachable">Inacessível: notebook em repouso, fora desta rede ou Edgepad não está em execução</string>
@@ -13,5 +13,4 @@
   <string name="profile_no_changes">Sem alterações</string>
   <string name="profiles_empty_title">Nenhum perfil ainda</string>
   <string name="profiles_needs_master">Precisa da chave acima</string>
-  <string name="pointer_speed_row">Velocidade do ponteiro</string>
 </resources>

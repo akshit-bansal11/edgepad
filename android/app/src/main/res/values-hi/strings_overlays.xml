@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="overlay_stats">आँकड़े</string>
+  <string name="overlay_network">नेटवर्क</string>
+  <string name="overlay_media_buttons">मीडिया बटन</string>
+  <string name="overlay_turn_off">बंद करें</string>
+  <string name="overlay_style">शैली</string>
+  <string name="overlay_style_of">%2$d में से %1$d</string>
+  <string name="overlay_show">दिखाएँ</string>
+  <string name="overlay_reset">रीसेट करें</string>
+  <string name="part_day">दिन</string>
+  <string name="part_date">तारीख</string>
+  <string name="part_graph">छोटा ग्राफ़</string>
+  <string name="part_app_icon">ऐप आइकन</string>
+  <string name="part_app_line">ऐप और समय</string>
+  <string name="part_progress">प्रगति रेखा</string>
+  <string name="part_previous">पिछला</string>
+  <string name="part_next">अगला</string>
+  <string name="part_agent_line">एजेंट और विंडो</string>
+</resources>

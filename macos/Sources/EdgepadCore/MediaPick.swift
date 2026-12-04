@@ -20,8 +20,8 @@ public struct MediaPlayer: Equatable {
 /// 2. several playing: the playing one in front; with none of them in front, the one that started playing last; a tie
 ///    keeps the previous choice;
 /// 3. nothing playing: the one player open, in front or not (a lone paused player stays on the card); with several
-///    open, the one in front; with none in front, the previous choice while it is still open, so a player paused from
-///    the phone stays on the card and Play reaches it; with two or more in front, or none open: nothing.
+///    open, the previous choice while it is still open, so a player paused from the phone stays on the card and Play
+///    reaches it, whichever window is on top; with no previous choice, the one in front; else nothing.
 public final class MediaPick {
     /// When each playing player started playing; a player leaves when it stops.
     private var since: [String: Double] = [:]
@@ -56,9 +56,9 @@ public final class MediaPick {
         let playing = players.filter { $0.playing }
         if playing.isEmpty {
             if players.count == 1 { return players[0].id }
+            if let previous, players.contains(where: { $0.id == previous }) { return previous }
             let front = players.filter { $0.inFront }
             if front.count == 1 { return front[0].id }
-            if front.isEmpty, let previous, players.contains(where: { $0.id == previous }) { return previous }
             return nil
         }
         if playing.count == 1 { return playing[0].id }

@@ -2,7 +2,7 @@
 <resources>
   <string name="annotate_pen_settings">Padrões da caneta</string>
   <string name="clip_tap_hint">Toque em uma cópia para enviá-la de novo.</string>
-  <string name="controls_edit_hint">Arraste para reordenar. Toque no olho para ocultar ou mostrar.</string>
+  <string name="controls_edit_hint">Arraste para reordenar. Toque em um para ocultar ou mostrar.</string>
   <string name="corner_kind_name">%1$s · %2$s</string>
   <string name="keyboard_key_unavailable">Essa tecla precisa da camada Fn.</string>
   <string name="keyboard_layout_choice">%1$d%%</string>
@@ -14,7 +14,7 @@
   <string name="media_seek_back">Voltar</string>
   <string name="media_seek_forward">Avançar</string>
   <string name="seconds_value">%1$d s</string>
-  <string name="media_seek_by_seconds">Botões de pular avançam em segundos</string>
+  <string name="media_seek_by_seconds">Botões de avançar e voltar</string>
   <plurals name="surface_seek_back">
     <item quantity="one">Voltar %1$d segundo</item>
     <item quantity="many">Voltar %1$d segundos</item>

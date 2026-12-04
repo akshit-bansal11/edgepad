@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
@@ -138,7 +139,7 @@ class ReconnectingScreen(
             return
         }
         // With animations removed in system settings, the dot simply stays lit.
-        if (blink != null || !ValueAnimator.areAnimatorsEnabled()) return
+        if (blink != null || !Motion.enabled()) return
         blink =
             ValueAnimator.ofFloat(0f, 1f).apply {
                 duration = BLINK_MS

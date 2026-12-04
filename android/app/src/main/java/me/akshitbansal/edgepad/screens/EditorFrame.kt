@@ -32,7 +32,12 @@ object EditorFrame {
     private const val EDGE_DP = 8f
     private const val TOP_DP = 6f
     private const val TITLE_TOP_DP = 15f
-    private const val POPUP_WIDTH_DP = 220f
+
+    // The options sheet: half the width and all the height below its button sideways; upright, three quarters of
+    // the width and half the height. Its options scroll inside it.
+    private const val POPUP_WIDE_SIDEWAYS = 0.5f
+    private const val POPUP_WIDE_UPRIGHT = 0.75f
+    private const val POPUP_TALL_UPRIGHT = 0.5f
     private const val POPUP_LEFT_DP = 14f
     private const val POPUP_TOP_PAD_DP = 10f
     private const val POPUP_RIGHT_DP = 12f
@@ -62,6 +67,11 @@ object EditorFrame {
         onRetitle: (((CharSequence) -> Unit) -> Unit)? = null,
         /** Shows a Done beside the options button that leaves the editor; every change is saved as it is made. */
         done: (() -> Unit)? = null,
+        /**
+         * The canvas is the whole surface (Media and Widgets layout): it fills the screen at its real size, and only the
+         * corner buttons sit over it. No title, which would cover the battery strip drawn under it.
+         */
+        wholeScreen: Boolean = false,
         options: (close: () -> Unit) -> View,
     ): FrameLayout {
         val root = FrameLayout(ui.context).apply { setBackgroundColor(ui.palette.background) }
@@ -87,15 +97,16 @@ object EditorFrame {
                             addView(content)
                         }
                     window.contentView = ScrollView(ui.context).apply { addView(panel) }
-                    window.width = ui.dp(POPUP_WIDTH_DP)
-                    // Sideways the room under the button can be shorter than the options; the sheet then stops
-                    // at the screen's edge and scrolls, so Reset and Done are never cut off.
+                    val screen = root.resources.displayMetrics
+                    val sideways = screen.widthPixels > screen.heightPixels
+                    window.width =
+                        (screen.widthPixels * (if (sideways) POPUP_WIDE_SIDEWAYS else POPUP_WIDE_UPRIGHT)).toInt()
+                    // The sheet stops at the screen's edge and scrolls, so Reset and Done are never cut off.
                     val offset = ui.dp(POPUP_GAP_DP) - slack(ui)
-                    panel.measure(
-                        View.MeasureSpec.makeMeasureSpec(window.width, View.MeasureSpec.EXACTLY),
-                        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-                    )
-                    window.height = minOf(panel.measuredHeight, window.getMaxAvailableHeight(open.view, offset))
+                    // Less a gap: in immersive mode the available height runs under the gesture bar to the glass's edge.
+                    val room = window.getMaxAvailableHeight(open.view, offset) - ui.dp(Space.L)
+                    val tall = (screen.heightPixels * POPUP_TALL_UPRIGHT).toInt()
+                    window.height = if (sideways) room else minOf(room, tall)
                     window.isFocusable = true
                     window.isOutsideTouchable = true
                     window.setBackgroundDrawable(ui.rounded(ui.palette.card, Space.PANEL_RADIUS))
@@ -155,17 +166,23 @@ object EditorFrame {
                     isAccessibilityHeading = true
                 }
             onRetitle?.invoke { label.text = it }
-            root.addView(
-                label,
-                FrameLayout
-                    .LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        Gravity.TOP or Gravity.CENTER_HORIZONTAL,
-                    ).apply {
-                        topMargin = ui.dp(TITLE_TOP_DP)
-                    },
-            )
+            // Owner, 2026-12-04: a bar above shortened the canvas, so pieces placed at its bottom stood off the
+            // surface's bottom edge. The whole surface keeps the full screen; screen readers still get the title.
+            if (wholeScreen) {
+                root.accessibilityPaneTitle = title
+            } else {
+                root.addView(
+                    label,
+                    FrameLayout
+                        .LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                            Gravity.TOP or Gravity.CENTER_HORIZONTAL,
+                        ).apply {
+                            topMargin = ui.dp(TITLE_TOP_DP)
+                        },
+                )
+            }
             root.addView(open.view, corner(ui, Gravity.TOP or Gravity.END))
             done?.let { finish ->
                 root.addView(
@@ -229,12 +246,12 @@ object EditorFrame {
     ): Toggle {
         val label = ui.string(R.string.editor_options)
         if (!round) {
-            val icon = ui.icon(Glyph.Shape.OPTIONS, label, onTap)
+            val icon = ui.icon(Glyph.Shape.GEAR, label, onTap)
             val tint = disc(ui, ui.palette.accentSoft)
             return Toggle(icon, icon) { on -> icon.background = if (on) tint else null }
         }
-        val idle = Glyph(ui.context, Glyph.Shape.OPTIONS, ui.palette.accent)
-        val lit = Glyph(ui.context, Glyph.Shape.OPTIONS, ui.palette.onAccent)
+        val idle = Glyph(ui.context, Glyph.Shape.GEAR, ui.palette.accent)
+        val lit = Glyph(ui.context, Glyph.Shape.GEAR, ui.palette.onAccent)
         val button = holder(ui, label, onTap)
         button.addView(idle, fill())
         button.addView(lit, fill())

@@ -2,7 +2,7 @@
 <resources>
   <string name="settings_screens">画面</string>
   <string name="settings_screens_offline">グレーのページは、ノートPCに接続すると開けます。</string>
-  <string name="reduce_motion">動きを減らす</string>
+  <string name="remove_animations">アニメーションを削除</string>
   <string name="controls_section_icons">アイコン</string>
   <string name="controls_section_pages">ページ</string>
   <string name="device_failed_unreachable">到達できません：ノートPCがスリープ中、このネットワーク外、または Edgepad が起動していません</string>
@@ -13,5 +13,4 @@
   <string name="profile_no_changes">変更なし</string>
   <string name="profiles_empty_title">プロファイルはまだありません</string>
   <string name="profiles_needs_master">上のスイッチが必要です</string>
-  <string name="pointer_speed_row">ポインターの速度</string>
 </resources>

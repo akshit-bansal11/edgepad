@@ -31,7 +31,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * Builds the pad the player uses, on a full-size canvas with a snapping grid like [MediaLayoutScreen]'s
+ * Builds the pad the player uses, on a full-size canvas with a snapping grid like [OverlayLayoutScreen]'s
  * editor: a control near the middle snaps to it, and the centre lines light up to say so.
  *
  * Drag moves a control and a long press opens its menu — what it drives, how big it is, what is written

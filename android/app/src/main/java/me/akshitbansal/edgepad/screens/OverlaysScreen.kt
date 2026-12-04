@@ -4,22 +4,18 @@ import android.view.View
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
-import me.akshitbansal.edgepad.surface.SurfaceWidget
+import me.akshitbansal.edgepad.surface.Overlay
 
 /**
- * The widgets drawn behind the trackpad: a switch each, then the layout editor that moves and sizes the ones that are
- * on. The AI usage widget is offered only in developer mode. Opened from the surface's settings.
+ * The overlays drawn on the surface: a switch each, then the layout editor that moves and sizes the ones that are on.
+ * The AI usage overlay is offered only in developer mode. Opened from the surface's settings.
  */
-object WidgetsScreen {
+object OverlaysScreen {
     /** Where the rows lead. */
     class Routes(
         val layout: () -> Unit,
         val back: () -> Unit,
     )
-
-    /** The widgets [developer] mode offers: every one, or all but the AI widget. */
-    fun shown(developer: Boolean): List<SurfaceWidget> =
-        SurfaceWidget.entries.filter { it != SurfaceWidget.AI || developer }
 
     fun build(
         ui: Ui,
@@ -31,11 +27,11 @@ object WidgetsScreen {
         ui.page(ui.bar("", routes.back, backLabel = ui.string(R.string.settings_display))) {
             largeTitle(ui.string(R.string.widgets_title))
             card {
-                shown(developer).forEachIndexed { index, widget ->
+                Overlay.shown(developer).forEachIndexed { index, overlay ->
                     if (index > 0) hairline()
-                    val label = ui.string(widget.nameRes)
-                    val on = settings.widgetOn(widget)
-                    add(ui.toggle(label, on, Tiles.WIDGET) { checked -> settings.setWidgetOn(widget, checked) })
+                    val label = ui.string(overlay.nameRes)
+                    val on = settings.overlayOn(overlay)
+                    add(ui.toggle(label, on, Tiles.WIDGET) { checked -> settings.setOverlayOn(overlay, checked) })
                 }
             }
             card(Space.XL) {

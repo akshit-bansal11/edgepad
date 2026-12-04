@@ -2,14 +2,13 @@
 <resources>
   <!-- Dashboard screens (Controls, Widgets, System, AI, approvals). Counts go through %1$d. -->
   <string name="controls_dash_off">노트북의 Edgepad 메뉴에서 켜 주세요.</string>
-  <string name="widgets_title">위젯</string>
+  <string name="widgets_title">오버레이</string>
   <string name="developer_mode_title">개발자 모드</string>
   <string name="developer_mode_offline">변경하려면 노트북에 연결하세요. 설정은 노트북이 기억합니다.</string>
-  <string name="widgets_layout_title">위젯 배치</string>
-  <string name="widgets_layout_hint">위젯을 드래그해 옮기세요. 길게 눌러 크기를 바꾸세요.</string>
+  <string name="widgets_layout_title">오버레이 레이아웃</string>
+  <string name="widgets_layout_hint">오버레이를 드래그해 옮기세요. 길게 눌러 편집하세요.</string>
   <string name="widget_clock">시계</string>
   <string name="widget_system">CPU, GPU, RAM</string>
-  <string name="widget_network">네트워크 속도</string>
   <string name="widget_ai">AI 사용량</string>
   <string name="sys_title">통계</string>
   <string name="sys_cpu">CPU</string>

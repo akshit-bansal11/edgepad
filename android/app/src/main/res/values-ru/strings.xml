@@ -159,9 +159,7 @@
   <string name="corner_edge_bottom">нижний</string>
   <string name="corner_slot">%1$s · %2$s</string>
   <string name="corners_summary_split">8 шкал, углы разделены</string>
-  <string name="media_layout_title">Расположение медиа</string>
   <string name="piece_now_playing">Сейчас играет</string>
-  <string name="piece_transport">Пред. · пуск · след.</string>
   <string name="media_layout_reset">Сбросить положение</string>
   <string name="editor_reset_confirm">Нажмите ещё раз для сброса</string>
   <string name="editor_options">Параметры</string>
@@ -401,7 +399,7 @@
   <string name="surface_mode_focus">Только тачпад · шкалы и медиа скрыты</string>
   <string name="surface_mode_locked">Только шкалы и медиа · тачпад заблокирован</string>
   <string name="surface_mode_both">Тачпад заблокирован · шкалы и медиа скрыты</string>
-  <string name="surface_focus_caption">Шкалы и медиа скрыты · покажите их в разделе «Управление»</string>
+  <string name="surface_focus_caption">Показать шкалы</string>
   <string name="surface_locked_caption">Тачпад заблокирован · нажмите на замок, чтобы разблокировать</string>
 
   <!-- Macros -->

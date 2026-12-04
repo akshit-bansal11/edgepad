@@ -1,17 +1,23 @@
 package me.akshitbansal.edgepad.surface
 
-import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.TextKind
 import kotlin.math.abs
 
-/** The skip buttons' seconds, and the TEXT MEDIA_SEEK frame they send to a laptop that sent Feature.SEEK. */
+/** The seek buttons' seconds, and the TEXT MEDIA_SEEK frame they send to a laptop that sent Feature.SEEK. */
 object Seek {
     /** What a button may be set to in Media layout. */
     const val MIN_SECONDS = 5
     const val MAX_SECONDS = 120
+
+    /** The sliders move in these steps, from [MIN_SECONDS] up. */
+    const val STEP_SECONDS = 5
     const val DEFAULT_BACK = 10
     const val DEFAULT_FORWARD = 30
+
+    /** [seconds] on the sliders' 5-second steps, inside the range: a value saved before 5.3.1 (21) reads as 20. */
+    fun stepped(seconds: Int): Int =
+        ((seconds + STEP_SECONDS / 2) / STEP_SECONDS * STEP_SECONDS).coerceIn(MIN_SECONDS, MAX_SECONDS)
 
     /** The wire's range: 1..600 seconds, the sign always written. */
     private const val WIRE_MAX = 600
@@ -22,26 +28,13 @@ object Seek {
     fun frame(seconds: Int): Frame = TextKind.MEDIA_SEEK.frame(text(seconds))
 
     /**
-     * Whether the skip buttons jump by seconds: the user turned it on, the laptop sent Feature.SEEK, and what plays
-     * has a [timeline] (TEXT 2) to move in. VLC 3 sends none, so its skip buttons stay previous and next.
+     * Whether the two seek buttons show beside previous and next: the user turned them on, the laptop sent
+     * Feature.SEEK, and what plays has a [timeline] (TEXT 2) to move in. VLC 3 sends none, so it keeps the three
+     * buttons. Previous and next always change track.
      */
     fun active(
         enabled: Boolean,
         laptopSeeks: Boolean,
         timeline: Boolean,
     ): Boolean = enabled && laptopSeeks && timeline
-
-    /** What a skip button sends: a seek by seconds when [active], else its own previous or next track action. */
-    fun route(
-        action: ActionId,
-        active: Boolean,
-        back: Int,
-        forward: Int,
-    ): Frame =
-        when {
-            !active -> action.frame()
-            action == ActionId.PREVIOUS_TRACK -> frame(-back)
-            action == ActionId.NEXT_TRACK -> frame(forward)
-            else -> action.frame()
-        }
 }

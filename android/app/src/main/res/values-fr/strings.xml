@@ -155,9 +155,7 @@
   <string name="corner_edge_bottom">bas</string>
   <string name="corner_slot">%1$s · %2$s</string>
   <string name="corners_summary_split">8 règles, coins doubles</string>
-  <string name="media_layout_title">Disposition du média</string>
   <string name="piece_now_playing">Lecture en cours</string>
-  <string name="piece_transport">Précédent · lecture · suivant</string>
   <string name="media_layout_reset">Réinitialiser les positions</string>
   <string name="editor_reset_confirm">Appuyez à nouveau pour réinitialiser</string>
   <string name="editor_options">Options</string>
@@ -395,7 +393,7 @@
   <string name="surface_mode_focus">Pavé tactile seul · règles et média masqués</string>
   <string name="surface_mode_locked">Règles et média seuls · pavé tactile verrouillé</string>
   <string name="surface_mode_both">Pavé tactile verrouillé · règles et média masqués</string>
-  <string name="surface_focus_caption">Règles et média masqués · à afficher dans Commandes</string>
+  <string name="surface_focus_caption">Afficher les règles</string>
   <string name="surface_locked_caption">Pavé tactile verrouillé · appuyez sur le cadenas pour déverrouiller</string>
 
   <!-- Macros -->

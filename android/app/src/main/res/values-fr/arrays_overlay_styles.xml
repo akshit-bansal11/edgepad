@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string-array name="overlay_styles_clock">
+    <item>Empilé</item>
+    <item>Une ligne</item>
+    <item>Fin et grand</item>
+    <item>Cadran</item>
+    <item>Heures sur minutes</item>
+    <item>Bleu</item>
+    <item>Pilule</item>
+    <item>Date à côté</item>
+    <item>Contour</item>
+    <item>Anneau des minutes</item>
+    <item>Horloge 12 h</item>
+    <item>Petit cadran</item>
+  </string-array>
+  <string-array name="overlay_styles_stats">
+    <item>Cartes</item>
+    <item>Barres</item>
+    <item>Anneaux</item>
+    <item>Une ligne</item>
+    <item>Colonnes</item>
+    <item>Grille de quatre</item>
+    <item>Liste</item>
+    <item>Plus grand d’abord</item>
+    <item>Lignes</item>
+    <item>Points</item>
+    <item>Une couleur</item>
+    <item>Jauges demi</item>
+  </string-array>
+  <string-array name="overlay_styles_network">
+    <item>Cases fléchées</item>
+    <item>Une ligne</item>
+    <item>Graphique</item>
+    <item>Empilé</item>
+    <item>Grand téléchargement</item>
+    <item>Puces</item>
+    <item>Barres</item>
+    <item>Deux couleurs</item>
+    <item>Graphique miroir</item>
+    <item>Texte fin</item>
+  </string-array>
+  <string-array name="overlay_styles_now_playing">
+    <item>Complet</item>
+    <item>Compact</item>
+    <item>Carte</item>
+    <item>Centré</item>
+    <item>Grand titre</item>
+    <item>Anneau autour de l’icône</item>
+    <item>Bandeau</item>
+    <item>Carte pleine</item>
+    <item>Carte verticale</item>
+    <item>Mots seuls</item>
+  </string-array>
+  <string-array name="overlay_styles_media">
+    <item>Simple</item>
+    <item>Cercles</item>
+    <item>Pilule</item>
+    <item>Vertical</item>
+    <item>Carrés</item>
+    <item>Grand lecteur</item>
+    <item>Lecture contour</item>
+    <item>Segments</item>
+    <item>Arc</item>
+    <item>Icônes bleues</item>
+  </string-array>
+  <string-array name="overlay_styles_ai">
+    <item>Anneau</item>
+    <item>Barre</item>
+    <item>Jauge demi</item>
+    <item>Grand nombre</item>
+    <item>Batterie</item>
+    <item>Points</item>
+    <item>Barre verticale</item>
+    <item>Carte</item>
+    <item>Les deux agents</item>
+    <item>Ligne fine</item>
+  </string-array>
+</resources>

@@ -2,14 +2,13 @@
 <resources>
   <!-- Dashboard screens (Controls, Widgets, System, AI, approvals). Counts go through %1$d. -->
   <string name="controls_dash_off">فعّلها من قائمة Edgepad على الحاسوب المحمول.</string>
-  <string name="widgets_title">الأدوات</string>
+  <string name="widgets_title">التراكبات</string>
   <string name="developer_mode_title">وضع المطوّر</string>
   <string name="developer_mode_offline">اتصل بحاسوب محمول لتغيير هذا. الحاسوب المحمول يحتفظ به.</string>
-  <string name="widgets_layout_title">تخطيط الأدوات</string>
-  <string name="widgets_layout_hint">اسحب أداة لنقلها. اضغط عليها مطوّلًا لتغيير حجمها.</string>
+  <string name="widgets_layout_title">تخطيط التراكبات</string>
+  <string name="widgets_layout_hint">اسحب التراكب لتحريكه. اضغط مطولًا لتعديله.</string>
   <string name="widget_clock">الساعة</string>
   <string name="widget_system">CPU, GPU, RAM</string>
-  <string name="widget_network">سرعة الشبكة</string>
   <string name="widget_ai">استخدام الذكاء الاصطناعي</string>
   <string name="sys_title">الإحصائيات</string>
   <string name="sys_cpu">المعالج</string>

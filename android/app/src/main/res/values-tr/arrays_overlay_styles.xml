@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string-array name="overlay_styles_clock">
+    <item>Üst üste</item>
+    <item>Tek satır</item>
+    <item>İnce ve büyük</item>
+    <item>Kadran</item>
+    <item>Saat dakikanın üstünde</item>
+    <item>Mavi</item>
+    <item>Hap</item>
+    <item>Tarih yanda</item>
+    <item>Çerçeve</item>
+    <item>Dakika halkası</item>
+    <item>12 saat</item>
+    <item>Küçük kadran</item>
+  </string-array>
+  <string-array name="overlay_styles_stats">
+    <item>Kartlar</item>
+    <item>Çubuklar</item>
+    <item>Halkalar</item>
+    <item>Tek satır</item>
+    <item>Sütunlar</item>
+    <item>Dörtlü ızgara</item>
+    <item>Liste</item>
+    <item>En büyük önce</item>
+    <item>Çizgiler</item>
+    <item>Noktalar</item>
+    <item>Tek renk</item>
+    <item>Yarım göstergeler</item>
+  </string-array>
+  <string-array name="overlay_styles_network">
+    <item>Ok kutuları</item>
+    <item>Tek satır</item>
+    <item>Grafik</item>
+    <item>Üst üste</item>
+    <item>Büyük indirme</item>
+    <item>Çipler</item>
+    <item>Çubuklar</item>
+    <item>İki renk</item>
+    <item>Ayna grafik</item>
+    <item>İnce metin</item>
+  </string-array>
+  <string-array name="overlay_styles_now_playing">
+    <item>Tam</item>
+    <item>Kompakt</item>
+    <item>Kart</item>
+    <item>Ortada</item>
+    <item>Büyük başlık</item>
+    <item>Simgenin etrafında halka</item>
+    <item>Şerit</item>
+    <item>Dolu kart</item>
+    <item>Dik kart</item>
+    <item>Yalnızca sözcükler</item>
+  </string-array>
+  <string-array name="overlay_styles_media">
+    <item>Düz</item>
+    <item>Daireler</item>
+    <item>Hap</item>
+    <item>Dik</item>
+    <item>Kareler</item>
+    <item>Büyük oynat</item>
+    <item>Çerçeveli oynat</item>
+    <item>Bölümler</item>
+    <item>Yay</item>
+    <item>Mavi simgeler</item>
+  </string-array>
+  <string-array name="overlay_styles_ai">
+    <item>Halka</item>
+    <item>Çubuk</item>
+    <item>Yarım gösterge</item>
+    <item>Büyük sayı</item>
+    <item>Pil</item>
+    <item>Noktalar</item>
+    <item>Dik çubuk</item>
+    <item>Kart</item>
+    <item>İki ajan</item>
+    <item>İnce çizgi</item>
+  </string-array>
+</resources>

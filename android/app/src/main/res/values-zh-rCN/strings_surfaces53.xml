@@ -2,7 +2,7 @@
 <resources>
   <string name="annotate_pen_settings">画笔默认值</string>
   <string name="clip_tap_hint">点按一份复制内容即可再次发送。</string>
-  <string name="controls_edit_hint">拖动可排序。点按眼睛图标可隐藏或显示。</string>
+  <string name="controls_edit_hint">拖动可排序。点按可隐藏或显示。</string>
   <string name="corner_kind_name">%1$s · %2$s</string>
   <string name="keyboard_key_unavailable">此按键需要 Fn 层。</string>
   <string name="keyboard_layout_choice">%1$d%%</string>
@@ -14,7 +14,7 @@
   <string name="media_seek_back">后退</string>
   <string name="media_seek_forward">快进</string>
   <string name="seconds_value">%1$d 秒</string>
-  <string name="media_seek_by_seconds">跳转按钮按秒数跳转</string>
+  <string name="media_seek_by_seconds">快进快退按钮</string>
   <plurals name="surface_seek_back">
     <item quantity="other">后退 %1$d 秒</item>
   </plurals>

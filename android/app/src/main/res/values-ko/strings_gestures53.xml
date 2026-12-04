@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="gestures_no_match">일치하는 항목이 없습니다</string>
+  <string name="gestures_pick_title">동작</string>
+  <string name="gestures_search_hint">동작 검색</string>
+</resources>

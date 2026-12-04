@@ -150,9 +150,7 @@
   <string name="corner_edge_bottom">unten</string>
   <string name="corner_slot">%1$s · %2$s</string>
   <string name="corners_summary_split">8 Regler, geteilt</string>
-  <string name="media_layout_title">Medienanordnung</string>
   <string name="piece_now_playing">Aktuelle Wiedergabe</string>
-  <string name="piece_transport">Zurück · Wiedergabe · Weiter</string>
   <string name="media_layout_reset">Positionen zurücksetzen</string>
   <string name="editor_reset_confirm">Zum Zurücksetzen erneut tippen</string>
   <string name="editor_options">Optionen</string>
@@ -387,7 +385,7 @@
   <string name="surface_mode_focus">Nur Touchpad · Regler und Medien ausgeblendet</string>
   <string name="surface_mode_locked">Nur Regler und Medien · Touchpad gesperrt</string>
   <string name="surface_mode_both">Touchpad gesperrt · Regler und Medien ausgeblendet</string>
-  <string name="surface_focus_caption">Regler und Medien ausgeblendet · in der Steuerung einblenden</string>
+  <string name="surface_focus_caption">Regler einblenden</string>
   <string name="surface_locked_caption">Touchpad gesperrt · zum Entsperren auf das Schloss tippen</string>
 
   <!-- Macros -->

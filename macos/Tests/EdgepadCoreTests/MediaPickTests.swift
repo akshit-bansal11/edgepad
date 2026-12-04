@@ -43,14 +43,21 @@ final class MediaPickTests: XCTestCase {
         XCTAssertNil(MediaPick.rule([paused("spotify"), paused("music")], since: [:], previous: nil))
     }
 
+    func testAPlayerPausedFromThePhoneKeepsTheCardOverOneInFront() {
+        let players = [paused("spotify", front: true), paused("music")]
+        XCTAssertEqual(MediaPick.rule(players, since: [:], previous: "music"), "music")
+    }
+
     func testWithNothingPlayingALoneOpenPlayerIsShownEvenNotInFront() {
         XCTAssertEqual(MediaPick.rule([paused("spotify")], since: [:], previous: nil), "spotify")
         XCTAssertEqual(MediaPick.rule([paused("spotify")], since: [:], previous: "music"), "spotify")
     }
 
-    func testWithNothingPlayingAndTwoInFrontNothingIsShown() {
+    func testWithNothingPlayingAndTwoInFrontThePreviousStays() {
+        // One player on top of each display: a paused one stays on the card instead of emptying it.
         let bothInFront = [paused("spotify", front: true), paused("music", front: true)]
-        XCTAssertNil(MediaPick.rule(bothInFront, since: [:], previous: "music"))
+        XCTAssertEqual(MediaPick.rule(bothInFront, since: [:], previous: "music"), "music")
+        XCTAssertNil(MediaPick.rule(bothInFront, since: [:], previous: nil))
         XCTAssertNil(MediaPick.rule([], since: [:], previous: nil))
     }
 

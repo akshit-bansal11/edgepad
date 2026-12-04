@@ -2,7 +2,7 @@
 <resources>
   <string name="annotate_pen_settings">إعدادات القلم</string>
   <string name="clip_tap_hint">اضغط على نسخة لإرسالها مجددا.</string>
-  <string name="controls_edit_hint">اسحب لإعادة الترتيب. اضغط على العين للإخفاء أو الإظهار.</string>
+  <string name="controls_edit_hint">اسحب لإعادة الترتيب. اضغط على عنصر لإخفائه أو إظهاره.</string>
   <string name="corner_kind_name">%1$s · %2$s</string>
   <string name="keyboard_key_unavailable">هذا المفتاح يحتاج إلى طبقة Fn.</string>
   <string name="keyboard_layout_choice">%1$d%%</string>
@@ -14,7 +14,7 @@
   <string name="media_seek_back">تخطي للخلف</string>
   <string name="media_seek_forward">تخطي للأمام</string>
   <string name="seconds_value">%1$d ث</string>
-  <string name="media_seek_by_seconds">أزرار التخطي تقفز بالثواني</string>
+  <string name="media_seek_by_seconds">أزرار التقديم والترجيع</string>
   <plurals name="surface_seek_back">
     <item quantity="zero">رجوع %1$d ثانية</item>
     <item quantity="one">رجوع %1$d ثانية</item>

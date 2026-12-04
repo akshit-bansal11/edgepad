@@ -11,7 +11,6 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.os.SystemClock
-import android.provider.Settings.Global
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
@@ -238,7 +237,7 @@ class ControlSurface(
         dialsHidden = userHidden
         enterMode()
         cancelTouches(SystemClock.uptimeMillis())
-        if (ValueAnimator.areAnimatorsEnabled()) {
+        if (Motion.enabled()) {
             chromeAlpha = 0f
             chromeFade.start()
         } else {
@@ -289,14 +288,30 @@ class ControlSurface(
     private val painter =
         RulerPainter(resources.displayMetrics, settings.dialLength, settings.dialHeight)
     private val pieces = MediaPiece.entries.associateWith { settings.piece(it) }
+    private val nowPlayingOn = settings.overlayOn(Overlay.NOW_PLAYING)
+    private val transportOn = settings.overlayOn(Overlay.TRANSPORT)
 
     // Drawn behind the trackpad; none are on until the user switches them on, and a pad that is only a pad has none.
     private val widgets = WidgetPainter(context, settings, ink, accent, !trackpadOnly)
-    private val mediaScale = settings.mediaScale
+
+    // Each media piece's own size, style and hidden parts, read once.
+    private val nowLook = settings.overlayLook(Overlay.NOW_PLAYING)
+    private val transportLook = settings.overlayLook(Overlay.TRANSPORT)
 
     // Everything drawn but the fingers, hints and widgets lives in one painter, so the layout editors draw the same.
     private val surfacePainter =
-        SurfacePainter(context, ink, accent, dim, faint, onAccent, backdrop.isDark, mediaScale, painter)
+        SurfacePainter(
+            context,
+            ink,
+            accent,
+            dim,
+            faint,
+            onAccent,
+            backdrop.isDark,
+            nowLook.scale,
+            transportLook.scale,
+            painter,
+        )
 
     // Lucide icons, tinted once: the buttons in the dim ink. The painter holds the lock's accent copy, drawn on a
     // round accent tint whenever the pad is out of normal. Focus announces itself — the dials and the media are
@@ -342,9 +357,9 @@ class ControlSurface(
         } else {
             mapOf(
                 action(R.id.action_play_pause, R.string.surface_play_pause) to { send(ActionId.PLAY_PAUSE.frame()) },
-                action(R.id.action_next_track, R.string.surface_next) to { send(transportFrame(ActionId.NEXT_TRACK)) },
+                action(R.id.action_next_track, R.string.surface_next) to { send(ActionId.NEXT_TRACK.frame()) },
                 action(R.id.action_previous_track, R.string.surface_previous) to {
-                    send(transportFrame(ActionId.PREVIOUS_TRACK))
+                    send(ActionId.PREVIOUS_TRACK.frame())
                 },
                 action(R.id.action_controls, R.string.surface_controls) to onOpenControls,
                 action(R.id.action_type_text, R.string.keyboard_type_text) to ::typeText,
@@ -382,7 +397,13 @@ class ControlSurface(
     private val prevHit = RectF()
     private val playHit = RectF()
     private val nextHit = RectF()
+    private val seekBackHit = RectF()
+    private val seekForwardHit = RectF()
     private val transportRects = FloatArray(PieceGeometry.TRANSPORT_RECTS)
+
+    /** The floor over the gesture bar every overlay keeps off, in px, and a centre [OverlayPlacement] writes. */
+    private var placeInset = 0f
+    private val placed = FloatArray(2)
     private var titleLine = ""
     private var titleSize = 0f
     private var subLine = ""
@@ -421,6 +442,9 @@ class ControlSurface(
     private var activeDial = -1
     private var lastS = 0f
     private var buttonDown: ActionId? = null
+
+    /** The held seek button: -1 back, 1 forward, 0 none. */
+    private var seekDown = 0
 
     /** The top button the finger went down on, until it lifts or the touch is cancelled. */
     private var pressedTop: TopButton? = null
@@ -638,10 +662,12 @@ class ControlSurface(
         var cutouts = insets?.displayCutout?.boundingRects.orEmpty()
         if (cutouts.isEmpty()) cutouts = display?.cutout?.boundingRects.orEmpty()
         topShift = strip.cutoutShift(w, cutouts, dp(Space.XS), dp(stripRoom))
-        layoutPieces(w.toFloat(), h.toFloat())
-        // The widgets keep off the bottom edge by the gesture bar and a margin, so no corner clips a card.
+        // Every overlay keeps off the bottom edge by the gesture bar and a margin, so no corner clips a card and no
+        // media piece sits under the bar: one floor, one rule, shared with the layout editor.
         val navigation = insets?.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())?.bottom ?: 0
-        widgets.layout(w.toFloat(), h.toFloat(), navigation + dp(Space.M))
+        placeInset = OverlayPlacement.bottomInsetPx(navigation, density)
+        layoutPieces(w.toFloat(), h.toFloat())
+        widgets.layout(w.toFloat(), h.toFloat(), placeInset)
         strip.layout(w, topShift, dp(stripRoom))
         // No ruler runs under the buttons at the top, and neighbours stop short of each other — which is
         // what keeps two dials on the same edge clear of each other.
@@ -724,10 +750,42 @@ class ControlSurface(
     ) {
         val touch = dp(Space.TOUCH) / 2
         val (tx, ty) = pieces.getValue(MediaPiece.TRANSPORT)
-        PieceGeometry.transport(w, h, tx, ty, density, mediaScale, Space.TOUCH, transportRects)
+        val scale = transportLook.scale
+        val style = transportLook.style
+        // The drawn box first (into the rects, overwritten below), so its centre keeps above the floor.
+        val box = transportRects
+        PieceGeometry.transportBox(
+            w,
+            h,
+            tx,
+            ty,
+            density,
+            scale,
+            Space.TOUCH,
+            box,
+            seek = true,
+            style = style,
+            hidden = transportLook.hidden,
+        )
+        OverlayPlacement.clampFractions(tx, ty, (box[2] - box[0]) / 2, (box[3] - box[1]) / 2, w, h, placeInset, placed)
+        PieceGeometry.transport(
+            w,
+            h,
+            placed[0],
+            placed[1],
+            density,
+            scale,
+            Space.TOUCH,
+            transportRects,
+            seek = true,
+            style = style,
+            hidden = transportLook.hidden,
+        )
         playHit.set(transportRects[0], transportRects[1], transportRects[2], transportRects[3])
         prevHit.set(transportRects[4], transportRects[5], transportRects[6], transportRects[7])
         nextHit.set(transportRects[8], transportRects[9], transportRects[10], transportRects[11])
+        seekBackHit.set(transportRects[12], transportRects[13], transportRects[14], transportRects[15])
+        seekForwardHit.set(transportRects[16], transportRects[17], transportRects[18], transportRects[19])
         layoutNowPlaying(w, h)
         val offset = dp(topButtonOffsetDp(w, h))
         val top = dp(TOP_DP) + topShift
@@ -765,24 +823,61 @@ class ControlSurface(
         h: Float,
     ) {
         val (nx, ny) = pieces.getValue(MediaPiece.NOW_PLAYING)
-        val fixed = media(LOGO_DP) + dp(Space.M)
-        // On a narrow screen the dials leave less than the minimum; the minimum wins and the box overlaps them.
-        val roomMax = maxOf(w - 2 * dp(painter.halfLengthDp + Space.L) - fixed, media(NOW_PLAYING_MIN_TEXT_DP))
-        val text = maxOf(titlePaint.measureText(titleLine), subPaint.measureText(subLine))
-        val half = (fixed + text.coerceIn(media(NOW_PLAYING_MIN_TEXT_DP), roomMax)) / 2
-        // A larger system font drops the sub-line's baseline by the growth; the box's half grows by as much,
-        // so the gap to the progress line stays what it was.
-        val growth = subLineGrowth(subPaint.textSize, dp(Type.MICRO) * mediaScale)
-        val tall = media(NOW_PLAYING_HEIGHT_DP) / 2 + growth
-        nowPlayingBox.set(nx * w - half, ny * h - tall, nx * w + half, ny * h + tall)
+        val style = nowLook.style
+        val bounds = NowPlayingTiles.bounds(style, nowLook.hidden)
+        val unit = NowPlayingTiles.UNIT_DP * density * nowLook.scale
+        val half: Float
+        val tall: Float
+        if (bounds == null) {
+            val fixed = logoRoom()
+            // On a narrow screen the dials leave less than the minimum; the minimum wins and the box overlaps them.
+            val roomMax = maxOf(w - 2 * dp(painter.halfLengthDp + Space.L) - fixed, nowPx(NOW_PLAYING_MIN_TEXT_DP))
+            val text = maxOf(titlePaint.measureText(titleLine), subPaint.measureText(subLine))
+            half = (fixed + text.coerceIn(nowPx(NOW_PLAYING_MIN_TEXT_DP), roomMax)) / 2
+            // A larger system font drops the sub-line's baseline by the growth; the box's half grows by as much,
+            // so the gap to the progress line stays what it was.
+            val growth = subLineGrowth(subPaint.textSize, dp(Type.MICRO) * nowLook.scale)
+            tall = nowPx(NOW_PLAYING_HEIGHT_DP) / 2 + growth
+        } else {
+            half = bounds.width * unit / 2
+            tall = bounds.height * unit / 2
+        }
+        OverlayPlacement.clampCentre(nx, ny, half, tall, w, h, placeInset, placed)
+        nowPlayingBox.set(placed[0] - half, placed[1] - tall, placed[0] + half, placed[1] + tall)
         val touch = dp(Space.TOUCH) / 2
-        progressHit.set(
-            nowPlayingBox.left,
-            nowPlayingBox.bottom - touch,
-            nowPlayingBox.right,
-            nowPlayingBox.bottom + touch,
-        )
+        val line = NowPlayingTiles.progressLine(style, nowLook.hidden)
+        when {
+            !nowLook.shows(OverlayPart.PROGRESS) -> {
+                progressHit.setEmpty()
+            }
+
+            bounds == null -> {
+                progressHit.set(
+                    nowPlayingBox.left,
+                    nowPlayingBox.bottom - touch,
+                    nowPlayingBox.right,
+                    nowPlayingBox.bottom + touch,
+                )
+            }
+
+            line == null -> {
+                progressHit.setEmpty()
+            }
+
+            else -> {
+                val y = nowPlayingBox.top + (line.top - bounds.top) * unit
+                progressHit.set(
+                    nowPlayingBox.left + (line.left - bounds.left) * unit,
+                    y - touch,
+                    nowPlayingBox.left + (line.right - bounds.left) * unit,
+                    y + touch,
+                )
+            }
+        }
     }
+
+    /** The logo's width and its gap before the text, or nothing when the now-playing piece hides its app icon. */
+    private fun logoRoom(): Float = if (nowLook.shows(OverlayPart.APP_ICON)) nowPx(LOGO_DP) + dp(Space.M) else 0f
 
     private fun rebuildText() {
         val output = state.output
@@ -816,8 +911,8 @@ class ControlSurface(
         titlePaint.color = if (playing.isEmpty()) dim else ink
         val room =
             maxOf(
-                width - 2 * dp(painter.halfLengthDp + Space.L) - media(LOGO_DP) - dp(Space.M),
-                media(NOW_PLAYING_MIN_TEXT_DP),
+                width - 2 * dp(painter.halfLengthDp + Space.L) - logoRoom(),
+                nowPx(NOW_PLAYING_MIN_TEXT_DP),
             )
         // A long title shrinks a step first, so a large system font still shows the whole of a short one (#17).
         val titleBase = titlePaint.textSize
@@ -900,27 +995,38 @@ class ControlSurface(
         // Behind everything else, and gone with the dials when focus hides them.
         if (widgets.active && !dialsHidden) widgets.draw(canvas)
         if (mediaShown()) {
-            surfacePainter.drawNowPlaying(
-                canvas,
-                nowPlayingBox,
-                state.app,
-                titleLine,
-                subLine,
-                // No progress line without a timeline (VLC 3, a stream): nothing to show, and no thumb to grab.
-                scrubOnADial || state.duration <= 0,
-                scrubbing,
-                if (scrubbing) scrubFraction else playedFraction(),
-                state.mediaIcons,
-                titleSize,
-            )
-            surfacePainter.drawTransport(
-                canvas,
-                prevHit,
-                playHit,
-                nextHit,
-                state.flag(ControlId.MEDIA_POSITION),
-                buttonDown,
-            )
+            if (nowPlayingOn) {
+                surfacePainter.drawNowPlaying(
+                    canvas,
+                    nowPlayingBox,
+                    state.app,
+                    titleLine,
+                    subLine,
+                    // No progress line without a timeline (VLC 3, a stream): nothing to show, and no thumb to grab.
+                    scrubOnADial || state.duration <= 0,
+                    scrubbing,
+                    if (scrubbing) scrubFraction else playedFraction(),
+                    state.mediaIcons,
+                    titleSize,
+                    nowLook,
+                )
+            }
+            if (transportOn) {
+                val seek = seeking()
+                if (seek) surfacePainter.setSeekSeconds(settings.seekBack, settings.seekForward)
+                surfacePainter.drawTransport(
+                    canvas,
+                    prevHit,
+                    playHit,
+                    nextHit,
+                    state.flag(ControlId.MEDIA_POSITION),
+                    buttonDown,
+                    if (seek) seekBackHit else null,
+                    if (seek) seekForwardHit else null,
+                    seekDown,
+                    transportLook,
+                )
+            }
         }
         if (!airMode) {
             for (button in topButtons) {
@@ -1118,9 +1224,17 @@ class ControlSurface(
      * way round — the caption is what the surface is, the trail is what the finger is doing to it.
      */
     private fun drawCaption(canvas: Canvas) {
-        val baseline = hintTop() - dp(CAPTION_GAP_DP)
-        val middle = baseline - captionPaint.textSize * Type.CAP_CENTRE
         val halfHeight = captionPaint.textSize / 2 + dp(CAPTION_PAD_Y_DP)
+        // Owner, 2026-12-03: Show dials sits just under the top buttons, clear of the widgets and the media. With the
+        // dials hidden no corner label is drawn there; a locked pad still draws them, so its caption stays below.
+        val underButtons = dialsHidden && !locked && !trackpad.selecting
+        val middle =
+            if (underButtons) {
+                dp(TOP_DP) + topShift + dp(Space.TOUCH) / 2 + dp(Space.S) + halfHeight
+            } else {
+                hintTop() - dp(CAPTION_GAP_DP) - captionPaint.textSize * Type.CAP_CENTRE
+            }
+        val baseline = middle + captionPaint.textSize * Type.CAP_CENTRE
         val centre = width / 2f
         fill.color = captionTint
         canvas.drawRoundRect(
@@ -1384,7 +1498,8 @@ class ControlSurface(
         val x = event.x
         val y = event.y
         val media = mediaShown()
-        val button = if (media) transportAt(x, y) else null
+        val button = if (media && transportOn) transportAt(x, y) else null
+        val seek = if (media && transportOn) seekAt(x, y) else 0
         // Air mouse hides the top row and the strip, so they take no touch either.
         val top = if (airMode) null else topButtons.firstOrNull { it.hit.contains(x, y) }
         when {
@@ -1418,10 +1533,17 @@ class ControlSurface(
                 buttonDown = button
                 haptic()
                 Sounds.click(context)
-                send(transportFrame(button))
+                send(button.frame())
             }
 
-            media && !scrubOnADial && state.duration > 0 && progressHit.contains(x, y) -> {
+            seek != 0 -> {
+                seekDown = seek
+                haptic()
+                Sounds.click(context)
+                send(Seek.frame(if (seek < 0) -settings.seekBack else settings.seekForward))
+            }
+
+            media && nowPlayingOn && !scrubOnADial && state.duration > 0 && progressHit.contains(x, y) -> {
                 scrubbing = true
                 scrubTo(x)
             }
@@ -1482,12 +1604,13 @@ class ControlSurface(
         holdTicked = trackpad.held
         if (!holdTicked) return
         haptic()
+        Sounds.hold(context)
         startBurst()
     }
 
     /**
      * #104: one ring where a held finger has gripped the button, two where two fingers have armed a stroke. The ring
-     * fades over [Motion.REVEAL]; with animations off at the system it shows whole for that long, then goes.
+     * fades over [Motion.REVEAL]; with animations removed it shows whole for that long, then goes.
      */
     private fun startBurst() {
         if (fingerCount == 0) return
@@ -1496,8 +1619,7 @@ class ControlSurface(
         burstX = if (two) (fingerXs[0] + fingerXs[1]) / 2 else fingerXs[0]
         burstY = if (two) (fingerYs[0] + fingerYs[1]) / 2 else fingerYs[0]
         burstAt = SystemClock.uptimeMillis()
-        val scale = Global.getFloat(context.contentResolver, Global.ANIMATOR_DURATION_SCALE, 1f)
-        burstStill = scale == 0f
+        burstStill = !Motion.enabled()
     }
 
     private fun drawBurst(canvas: Canvas) {
@@ -1596,6 +1718,10 @@ class ControlSurface(
                 buttonDown = null
             }
 
+            seekDown != 0 -> {
+                seekDown = 0
+            }
+
             scrubbing -> {
                 scrubbing = false
                 send(ControlId.MEDIA_POSITION.set((scrubFraction * Dial.MAX_LEVEL).roundToInt()))
@@ -1631,6 +1757,7 @@ class ControlSurface(
         if (activeDial >= 0) dials[activeDial].cancel()
         activeDial = -1
         buttonDown = null
+        seekDown = 0
         pressedTop = null
         pressedStrip = false
         pressedPill = false
@@ -1646,8 +1773,8 @@ class ControlSurface(
     }
 
     private fun onTrackpad(): Boolean =
-        !locked && activeDial < 0 && buttonDown == null && pressedTop == null && !pressedStrip && !scrubbing &&
-            dragSide < 0 && !pressedPill &&
+        !locked && activeDial < 0 && buttonDown == null && seekDown == 0 && pressedTop == null && !pressedStrip &&
+            !scrubbing && dragSide < 0 && !pressedPill &&
             !pressedCaption
 
     /** A tap on the pill: a locked pad unlocks, and hidden dials come back. */
@@ -1798,13 +1925,21 @@ class ControlSurface(
         trailLength = minOf(trailLength + 1, TRAIL)
     }
 
-    /** Whether the skip buttons jump by seconds: on in Media layout, the laptop seeks, and the track has a timeline. */
+    /** Whether the two seek buttons show: on in Media layout, the laptop seeks, and the track has a timeline. */
     private fun seeking(): Boolean =
         Seek.active(settings.seekBySeconds, Feature.SEEK in state.features, state.duration > 0)
 
-    /** Skip buttons seek by seconds when [seeking]; otherwise they are the previous and next track. */
-    private fun transportFrame(action: ActionId): Frame =
-        Seek.route(action, seeking(), settings.seekBack, settings.seekForward)
+    /** The seek button under ([x], [y]): -1 back, 1 forward, 0 none, and 0 while they are not shown. */
+    private fun seekAt(
+        x: Float,
+        y: Float,
+    ): Int =
+        when {
+            !seeking() -> 0
+            transportLook.shows(OverlayPart.SEEK_BACK) && seekBackHit.contains(x, y) -> -1
+            transportLook.shows(OverlayPart.SEEK_FORWARD) && seekForwardHit.contains(x, y) -> 1
+            else -> 0
+        }
 
     private fun seekName(
         plural: Int,
@@ -1882,18 +2017,13 @@ class ControlSurface(
             info.contentDescription = "${info.contentDescription}. $leftDescription. $rightDescription"
             info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_air_off, pillLine))
         }
-        val seconds = seeking()
-        for (action in accessibilityActions.keys) {
-            // Jumping by seconds, the skip actions say so, with the seconds set in Media layout.
-            if (!seconds || (action.id != R.id.action_next_track && action.id != R.id.action_previous_track)) {
-                info.addAction(action)
-            }
-        }
-        if (seconds) {
+        for (action in accessibilityActions.keys) info.addAction(action)
+        if (seeking()) {
+            // The seek buttons say their seconds, as set in Media layout.
             val back = seekName(R.plurals.surface_seek_back, settings.seekBack)
             val forward = seekName(R.plurals.surface_seek_forward, settings.seekForward)
-            info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_previous_track, back))
-            info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_next_track, forward))
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_seek_back, back))
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_seek_forward, forward))
         }
         // Labelled with what the strip shows, so the levels are read when the user looks, never announced.
         if (!trackpadOnly) {
@@ -1912,6 +2042,12 @@ class ControlSurface(
         }
         if (action == R.id.action_air_off && airMode) {
             airOff()
+            return true
+        }
+        if (action == R.id.action_seek_back || action == R.id.action_seek_forward) {
+            if (!seeking()) return false
+            val back = action == R.id.action_seek_back
+            send(Seek.frame(if (back) -settings.seekBack else settings.seekForward))
             return true
         }
         val run = accessibilityActions.entries.firstOrNull { it.key.id == action }?.value
@@ -1970,8 +2106,8 @@ class ControlSurface(
 
     private fun dp(value: Float): Float = value * density
 
-    /** A media piece's dp, at the user's media size. */
-    private fun media(value: Float): Float = value * density * mediaScale
+    /** A now-playing dp, at that piece's size. */
+    private fun nowPx(value: Float): Float = value * density * nowLook.scale
 
     private fun sp(value: Float): Float =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, resources.displayMetrics)

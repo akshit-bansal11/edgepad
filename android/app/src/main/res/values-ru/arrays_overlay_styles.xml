@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string-array name="overlay_styles_clock">
+    <item>Стопкой</item>
+    <item>В одну строку</item>
+    <item>Тонкие и крупные</item>
+    <item>Циферблат</item>
+    <item>Часы над минутами</item>
+    <item>Синие</item>
+    <item>Капсула</item>
+    <item>Дата рядом</item>
+    <item>Контур</item>
+    <item>Кольцо минут</item>
+    <item>12-часовые</item>
+    <item>Малый циферблат</item>
+  </string-array>
+  <string-array name="overlay_styles_stats">
+    <item>Карточки</item>
+    <item>Столбцы</item>
+    <item>Кольца</item>
+    <item>В одну строку</item>
+    <item>Колонки</item>
+    <item>Сетка из четырёх</item>
+    <item>Список</item>
+    <item>Самое большое первым</item>
+    <item>Линии</item>
+    <item>Точки</item>
+    <item>Один цвет</item>
+    <item>Полукруглые шкалы</item>
+  </string-array>
+  <string-array name="overlay_styles_network">
+    <item>Стрелки в рамках</item>
+    <item>В одну строку</item>
+    <item>График</item>
+    <item>Стопкой</item>
+    <item>Крупная загрузка</item>
+    <item>Чипы</item>
+    <item>Столбцы</item>
+    <item>Два цвета</item>
+    <item>Зеркальный график</item>
+    <item>Тонкий текст</item>
+  </string-array>
+  <string-array name="overlay_styles_now_playing">
+    <item>Полный</item>
+    <item>Компактный</item>
+    <item>Карточка</item>
+    <item>По центру</item>
+    <item>Крупное название</item>
+    <item>Кольцо вокруг значка</item>
+    <item>Полоса</item>
+    <item>Заполненная карточка</item>
+    <item>Вертикальная карточка</item>
+    <item>Только слова</item>
+  </string-array>
+  <string-array name="overlay_styles_media">
+    <item>Простые</item>
+    <item>Кружки</item>
+    <item>Капсула</item>
+    <item>Вертикально</item>
+    <item>Квадраты</item>
+    <item>Крупная кнопка play</item>
+    <item>Кнопка play в контуре</item>
+    <item>Сегменты</item>
+    <item>Дуга</item>
+    <item>Синие значки</item>
+  </string-array>
+  <string-array name="overlay_styles_ai">
+    <item>Кольцо</item>
+    <item>Полоса</item>
+    <item>Полукруг</item>
+    <item>Крупное число</item>
+    <item>Батарея</item>
+    <item>Точки</item>
+    <item>Вертикальная полоса</item>
+    <item>Карточка</item>
+    <item>Оба агента</item>
+    <item>Тонкая линия</item>
+  </string-array>
+</resources>

@@ -3,26 +3,30 @@ package me.akshitbansal.edgepad.surface
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
-import android.text.TextPaint
-import android.util.TypedValue
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
-import me.akshitbansal.edgepad.Space
-import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.blob.MediaIconStore
 import me.akshitbansal.edgepad.protocol.ActionId
 import kotlin.math.roundToInt
 
 /**
- * Where the transport's three hit rects fall, as pure arithmetic so a layout editor can place the same pieces the
- * surface does and a test can pin them. [out] takes play, previous and next, each as left, top, right, bottom.
+ * Where the transport's hit rects fall, as pure arithmetic so a layout editor can place the same pieces the
+ * surface does and a test can pin them. [out] takes play, previous and next, then with [transport]'s seek the seek
+ * back and seek forward buttons, each as left, top, right, bottom.
  */
 object PieceGeometry {
-    const val TRANSPORT_RECTS = 12
+    const val TRANSPORT_RECTS = 20
 
+    /** Where each button of [TransportTiles.centres]' order lands in a transport's [TRANSPORT_RECTS] floats. */
+    private val SLOT = intArrayOf(12, 4, 0, 8, 16)
+    private const val PLAY_BUTTON = 2
+
+    /**
+     * The transport's hit rects in [style]; a button [hidden] hides gets an empty rect, so it takes no tap. Play is
+     * never hidden.
+     */
     fun transport(
         w: Float,
         h: Float,
@@ -32,15 +36,88 @@ object PieceGeometry {
         mediaScale: Float,
         touchDp: Float,
         out: FloatArray,
+        seek: Boolean = false,
+        style: Int = 0,
+        hidden: Int = 0,
     ) {
         val touch = touchDp * density / 2
-        val play = maxOf(ControlSurface.PLAY_DP * density * mediaScale / 2, touch)
-        val gap = maxOf(ControlSurface.SKIP_GAP_DP * density * mediaScale, play + touch)
         val cx = tx * w
         val cy = ty * h
-        rect(out, 0, cx - play, cy - play, cx + play, cy + play)
-        rect(out, 4, cx - gap - touch, cy - touch, cx - gap + touch, cy + touch)
-        rect(out, 8, cx + gap - touch, cy - touch, cx + gap + touch, cy + touch)
+        val centres = TransportTiles.centres(style, if (seek) hidden else hidden or TransportTiles.SEEK_BITS)
+        if (centres == null) {
+            val play = maxOf(ControlSurface.PLAY_DP * density * mediaScale / 2, touch)
+            val gap = maxOf(ControlSurface.SKIP_GAP_DP * density * mediaScale, play + touch)
+            rect(out, 0, cx - play, cy - play, cx + play, cy + play)
+            rect(out, 4, cx - gap - touch, cy - touch, cx - gap + touch, cy + touch)
+            rect(out, 8, cx + gap - touch, cy - touch, cx + gap + touch, cy + touch)
+            if (seek) {
+                val far = gap + touch * 2
+                rect(out, 12, cx - far - touch, cy - touch, cx - far + touch, cy + touch)
+                rect(out, 16, cx + far - touch, cy - touch, cx + far + touch, cy + touch)
+            }
+        } else {
+            val unit = TransportTiles.UNIT_DP * density * mediaScale
+            val play = maxOf(TransportTiles.playRadius(style) * unit, touch)
+            for (i in 0 until TransportTiles.BUTTONS) {
+                if (!seek && (i == 0 || i == TransportTiles.BUTTONS - 1)) continue
+                val half = if (i == PLAY_BUTTON) play else touch
+                val x = cx + centres[i * 2] * unit
+                val y = cy + centres[i * 2 + 1] * unit
+                rect(out, SLOT[i], x - half, y - half, x + half, y + half)
+            }
+        }
+        val parts = Overlay.TRANSPORT.hideable
+        for (i in parts.indices) {
+            val part = parts[i]
+            if (OverlayRules.shows(Overlay.TRANSPORT, hidden, part)) continue
+            val at =
+                when (part) {
+                    OverlayPart.SEEK_BACK -> SLOT[0]
+                    OverlayPart.PREVIOUS -> SLOT[1]
+                    OverlayPart.NEXT -> SLOT[3]
+                    else -> SLOT[4]
+                }
+            rect(out, at, 0f, 0f, 0f, 0f)
+        }
+    }
+
+    /**
+     * The transport's drawn box centred at ([tx], [ty]) as left, top, right, bottom in [out]: the style's tile when
+     * it has one, else the first style's buttons as drawn, with no touch inflation (seek buttons too when [seek]).
+     */
+    fun transportBox(
+        w: Float,
+        h: Float,
+        tx: Float,
+        ty: Float,
+        density: Float,
+        mediaScale: Float,
+        touchDp: Float,
+        out: FloatArray,
+        seek: Boolean = false,
+        style: Int = 0,
+        hidden: Int = 0,
+    ) {
+        val bounds = TransportTiles.bounds(style, if (seek) hidden else hidden or TransportTiles.SEEK_BITS)
+        val px = density * mediaScale
+        val halfW: Float
+        val halfH: Float
+        if (bounds != null) {
+            halfW = bounds.width * TransportTiles.UNIT_DP * px / 2
+            halfH = bounds.height * TransportTiles.UNIT_DP * px / 2
+        } else {
+            val touch = touchDp * density / 2
+            val play = maxOf(ControlSurface.PLAY_DP * px / 2, touch)
+            val gap = maxOf(ControlSurface.SKIP_GAP_DP * px, play + touch)
+            halfW =
+                if (seek) {
+                    gap + touch * 2 + TransportStyles.SEEK_DP * px / 2
+                } else {
+                    gap + TransportStyles.SKIP_DP * px / 2
+                }
+            halfH = ControlSurface.PLAY_DP * px / 2
+        }
+        rect(out, 0, tx * w - halfW, ty * h - halfH, tx * w + halfW, ty * h + halfH)
     }
 
     /** The now-playing piece's nominal box centred at fractions [nx], [ny], as left, top, right, bottom in [out]. */
@@ -56,6 +133,29 @@ object PieceGeometry {
         val px = density * mediaScale
         val halfW = ControlSurface.NOW_PLAYING_WIDTH_DP * px / 2
         val halfH = ControlSurface.NOW_PLAYING_HEIGHT_DP * px / 2
+        rect(out, 0, nx * w - halfW, ny * h - halfH, nx * w + halfW, ny * h + halfH)
+    }
+
+    /** As [nowPlaying], but [style]'s tile box when the style has one. */
+    fun nowPlayingStyled(
+        w: Float,
+        h: Float,
+        nx: Float,
+        ny: Float,
+        density: Float,
+        mediaScale: Float,
+        style: Int,
+        out: FloatArray,
+        hidden: Int = 0,
+    ) {
+        val bounds = NowPlayingTiles.bounds(style, hidden)
+        if (bounds == null) {
+            nowPlaying(w, h, nx, ny, density, mediaScale, out)
+            return
+        }
+        val unit = NowPlayingTiles.UNIT_DP * density * mediaScale
+        val halfW = bounds.width * unit / 2
+        val halfH = bounds.height * unit / 2
         rect(out, 0, nx * w - halfW, ny * h - halfH, nx * w + halfW, ny * h + halfH)
     }
 
@@ -85,55 +185,38 @@ class SurfacePainter(
     context: Context,
     private val ink: Int,
     private val accent: Int,
-    private val dim: Int,
+    dim: Int,
     private val faint: Int,
     onAccent: Int,
     dark: Boolean,
-    private val mediaScale: Float,
+    nowScale: Float,
+    transportScale: Float,
     private val ruler: RulerPainter,
 ) {
-    private val density = context.resources.displayMetrics.density
-    private val metrics = context.resources.displayMetrics
-    private val logo = AppLogo(context, dark)
-    private val stroke =
-        Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeWidth = dp(Space.HAIR)
-        }
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-
-    // The play disc casts a soft accent glow downward, the one control on the surface that is lifted.
-    private val playPaint =
-        Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = accent
-            setShadowLayer(media(PLAY_GLOW_DP), 0f, media(PLAY_GLOW_DROP_DP), withAlpha(accent, PLAY_GLOW_ALPHA))
-        }
-
-    // Text in the dim ink, a step stronger than [dim] so a caption reads at 4.5:1 on either theme (UX-1, UX-67).
-    private val readable = withAlpha(dim, READABLE_ALPHA)
+    private val kit = MediaKit(context, ink, accent, dim, faint, onAccent, dark, nowScale, transportScale)
+    private val nowPlaying = NowPlayingStyles(kit)
+    private val transport = TransportStyles(kit)
+    private val nowData = NowPlayingData()
+    private val transportRects = TransportRects()
 
     /** Public so the surface can measure and cut its lines with the paints they are drawn in. */
-    val titlePaint =
-        TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Type.bold
-            textSize = sp(TITLE_SP) * mediaScale
-        }
-    val subPaint =
-        TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = Type.face
-            textSize = sp(Type.MICRO) * mediaScale
-            color = readable
-        }
+    val titlePaint = kit.titlePaint
+    val subPaint = kit.subPaint
     private val lockTint = withAlpha(accent, LOCK_TINT_ALPHA)
     private val lockIconOn = icon(context, R.drawable.ic_lock, accent)
-    private val skipBackIcon = icon(context, R.drawable.ic_skip_back, ink)
-    private val skipForwardIcon = icon(context, R.drawable.ic_skip_forward, ink)
-    private val playIcon = icon(context, R.drawable.ic_play, onAccent)
-    private val pauseIcon = icon(context, R.drawable.ic_pause, onAccent)
+
+    /** New sizes for the two media pieces, so an editor resizes them live; the icons stay decoded. */
+    fun setScales(
+        now: Float,
+        transport: Float,
+    ) {
+        kit.setScales(now, transport)
+        this.transport.rescale()
+    }
 
     /**
-     * The piece that says what is playing: logo (or an empty frame), the two text lines and, unless a dial scrubs,
-     * the progress line with its thumb at [fraction].
+     * The piece that says what is playing in [look]'s style and parts: logo (or an empty frame), the two text lines
+     * and, unless a dial scrubs, the progress line with its thumb at [fraction].
      */
     fun drawNowPlaying(
         canvas: Canvas,
@@ -146,43 +229,32 @@ class SurfacePainter(
         fraction: Float,
         icons: MediaIconStore<Bitmap>,
         titleSize: Float = 0f,
+        look: OverlayLook,
     ) {
-        val size = media(ControlSurface.LOGO_DP)
-        val cx = box.left + size / 2
-        val cy = box.centerY() - (if (scrubOnADial) 0f else dp(PROGRESS_BELOW_DP) / 2)
-        if (app.isEmpty()) {
-            stroke.color = faint
-            val corner = size * LOGO_ROUNDING
-            canvas.drawRoundRect(cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2, corner, corner, stroke)
-        } else {
-            logo.draw(canvas, app, cx, cy, size, ink, icons.forApp(app), icons.get(MediaIconStore.ARTWORK))
-        }
-        val textX = box.left + size + dp(Space.M)
-        val titleBase = titlePaint.textSize
-        if (titleSize > 0f) titlePaint.textSize = titleSize
-        canvas.drawText(titleLine, textX, cy - dp(Space.XS), titlePaint)
-        titlePaint.textSize = titleBase
-        canvas.drawText(subLine, textX, cy + subPaint.textSize + dp(Space.S), subPaint)
-        // The progress line only when no dial scrubs; then it can be slid itself.
-        if (scrubOnADial) return
-        val progressY = box.bottom
-        stroke.color = faint
-        stroke.strokeWidth = dp(PROGRESS_STROKE_DP)
-        canvas.drawLine(box.left, progressY, box.right, progressY, stroke)
-        // What has played is live, so it takes the accent, as a level dial's held notches do.
-        stroke.color = accent
-        canvas.drawLine(box.left, progressY, box.left + box.width() * fraction, progressY, stroke)
-        stroke.strokeWidth = dp(Space.HAIR)
-        fill.color = accent
-        canvas.drawCircle(
-            box.left + box.width() * fraction,
-            progressY,
-            dp(if (scrubbing) THUMB_HELD_DP else THUMB_DP) / 2,
-            fill,
-        )
+        nowData.app = app
+        nowData.titleLine = titleLine
+        nowData.subLine = subLine
+        nowData.titleSize = titleSize
+        nowData.fraction = fraction
+        nowData.scrubbing = scrubbing
+        nowData.noProgress = scrubOnADial
+        nowData.icons = icons
+        nowPlaying.draw(canvas, box, look.style, look, nowData)
     }
 
-    /** Previous, play or pause, next; [pressed] is the one whose button is held, if any. */
+    /** Seek back and forward's seconds, as the numbers drawn in their arrows; cut once, here, not while drawing. */
+    fun setSeekSeconds(
+        back: Int,
+        forward: Int,
+    ) {
+        transport.setSeekSeconds(back, forward)
+    }
+
+    /**
+     * Seek back, previous, play or pause, next, seek forward, in [look]'s style, without the buttons it hides;
+     * [pressed] is the one whose button is held, if any. The seek buttons draw only when their rects are given;
+     * [seekPressed] is -1 for back, 1 for forward, else 0.
+     */
     fun drawTransport(
         canvas: Canvas,
         prevHit: RectF,
@@ -190,18 +262,19 @@ class SurfacePainter(
         nextHit: RectF,
         playing: Boolean,
         pressed: ActionId?,
+        seekBackHit: RectF? = null,
+        seekForwardHit: RectF? = null,
+        seekPressed: Int = 0,
+        look: OverlayLook,
     ) {
-        val skipRadius = dp(Space.TOUCH) / 2
-        if (pressed == ActionId.PREVIOUS_TRACK) pressDisc(canvas, prevHit.centerX(), prevHit.centerY(), skipRadius)
-        if (pressed == ActionId.NEXT_TRACK) pressDisc(canvas, nextHit.centerX(), nextHit.centerY(), skipRadius)
-        drawIcon(canvas, skipBackIcon, prevHit.centerX(), prevHit.centerY(), media(SKIP_DP))
-        drawIcon(canvas, skipForwardIcon, nextHit.centerX(), nextHit.centerY(), media(SKIP_DP))
-        val cx = playHit.centerX()
-        val cy = playHit.centerY()
-        canvas.drawCircle(cx, cy, media(ControlSurface.PLAY_DP) / 2, playPaint)
-        if (pressed == ActionId.PLAY_PAUSE) pressDisc(canvas, cx, cy, media(ControlSurface.PLAY_DP) / 2)
-        // On the accent disc in its own on-accent colour: a pause while playing, else a play.
-        drawIcon(canvas, if (playing) pauseIcon else playIcon, cx, cy, media(PLAY_ICON_DP))
+        val rects = transportRects
+        rects.play.set(playHit)
+        rects.previous.set(prevHit)
+        rects.next.set(nextHit)
+        val seeks = seekBackHit != null && seekForwardHit != null
+        if (seekBackHit != null) rects.seekBack.set(seekBackHit) else rects.seekBack.setEmpty()
+        if (seekForwardHit != null) rects.seekForward.set(seekForwardHit) else rects.seekForward.setEmpty()
+        transport.draw(canvas, look.style, look, rects, playing, pressed, seekPressed, seeks)
     }
 
     /** One top button: its press disc, the lit lock's tint with the accent copy of the lock icon, or [icon]. */
@@ -214,12 +287,12 @@ class SurfacePainter(
     ) {
         val cx = hit.centerX()
         val cy = hit.centerY()
-        if (pressed) pressDisc(canvas, cx, cy, dp(LOCK_TINT_DP) / 2)
+        if (pressed) kit.pressDisc(canvas, cx, cy, kit.dp(LOCK_TINT_DP) / 2)
         if (lockLit) {
-            fill.color = lockTint
-            canvas.drawCircle(cx, cy, dp(LOCK_TINT_DP) / 2, fill)
+            kit.fill.color = lockTint
+            canvas.drawCircle(cx, cy, kit.dp(LOCK_TINT_DP) / 2, kit.fill)
         }
-        drawIcon(canvas, if (lockLit) lockIconOn else icon, cx, cy, dp(ICON_DP))
+        drawIcon(canvas, if (lockLit) lockIconOn else icon, cx, cy, kit.dp(ICON_DP))
     }
 
     /** The battery strip, and a round-rect press fill over it while a finger is on it. */
@@ -231,8 +304,8 @@ class SurfacePainter(
         strip.draw(canvas)
         if (pressed) {
             val radius = strip.hit.height() / 2
-            fill.color = faint
-            canvas.drawRoundRect(strip.hit, radius, radius, fill)
+            kit.fill.color = faint
+            canvas.drawRoundRect(strip.hit, radius, radius, kit.fill)
         }
     }
 
@@ -260,7 +333,7 @@ class SurfacePainter(
             dial.armed,
             ink,
             accent,
-            readable,
+            kit.readable,
             dial.label,
             valueText,
             scratch,
@@ -277,53 +350,17 @@ class SurfacePainter(
         cy: Float,
         size: Float,
     ) {
-        val half = (size / 2).toInt()
-        icon.setBounds(cx.toInt() - half, cy.toInt() - half, cx.toInt() + half, cy.toInt() + half)
-        icon.draw(canvas)
+        kit.drawIcon(canvas, icon, cx, cy, size)
     }
-
-    /** The pressed state of a button: a fill step drawn while the finger is down, no animation (UX-28). */
-    private fun pressDisc(
-        canvas: Canvas,
-        cx: Float,
-        cy: Float,
-        radius: Float,
-    ) {
-        fill.color = faint
-        canvas.drawCircle(cx, cy, radius, fill)
-    }
-
-    private fun dp(value: Float): Float = value * density
-
-    /** A media piece's dp, at the user's media size. */
-    private fun media(value: Float): Float = value * density * mediaScale
-
-    private fun sp(value: Float): Float = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, metrics)
 
     companion object {
         private const val MAX_ALPHA = 255
-        private const val READABLE_ALPHA = 0.74f
         private const val ALPHA_SHIFT = 24
 
         /** The lit lock's round tint. */
         private const val LOCK_TINT_DP = 44f
         private const val LOCK_TINT_ALPHA = 0.16f
-
-        /** The play disc's glow: how soft, how far down it falls, and how strong. */
-        private const val PLAY_GLOW_DP = 14f
-        private const val PLAY_GLOW_DROP_DP = 6f
-        private const val PLAY_GLOW_ALPHA = 0.35f
         private const val ICON_DP = 24f
-        private const val SKIP_DP = 24f
-        private const val PLAY_ICON_DP = 24f
-        private const val TITLE_SP = 15f
-
-        /** An empty logo slot's corners, as a fraction of its size: an app icon's rounding. */
-        private const val LOGO_ROUNDING = 0.22f
-        private const val PROGRESS_BELOW_DP = 16f
-        private const val PROGRESS_STROKE_DP = 2f
-        private const val THUMB_DP = 8f
-        private const val THUMB_HELD_DP = 14f
 
         /** [color] with its alpha replaced by [fraction] of opaque. */
         fun withAlpha(

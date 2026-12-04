@@ -72,6 +72,8 @@ ktlint {
 }
 
 dependencies {
+    // The One UI page slide: Slide and Visibility transitions; the platform view framework has none that dims a page.
+    implementation("androidx.transition:transition:1.7.2")
     // Renders the player logos from their SVGs in their own colours; the platform has no SVG renderer.
     implementation("com.caverock:androidsvg-aar:1.4")
     testImplementation("junit:junit:4.13.2")

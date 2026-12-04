@@ -2,7 +2,7 @@
 <resources>
   <string name="annotate_pen_settings">Настройки пера</string>
   <string name="clip_tap_hint">Коснитесь копии, чтобы отправить её снова.</string>
-  <string name="controls_edit_hint">Перетащите, чтобы изменить порядок. Коснитесь глаза, чтобы скрыть или показать.</string>
+  <string name="controls_edit_hint">Перетащите, чтобы изменить порядок. Коснитесь, чтобы скрыть или показать.</string>
   <string name="corner_kind_name">%1$s · %2$s</string>
   <string name="keyboard_key_unavailable">Этой клавише нужен слой Fn.</string>
   <string name="keyboard_layout_choice">%1$d%%</string>
@@ -14,7 +14,7 @@
   <string name="media_seek_back">Назад</string>
   <string name="media_seek_forward">Вперёд</string>
   <string name="seconds_value">%1$d с</string>
-  <string name="media_seek_by_seconds">Кнопки пропуска перематывают на секунды</string>
+  <string name="media_seek_by_seconds">Кнопки перемотки</string>
   <plurals name="surface_seek_back">
     <item quantity="one">Назад на %1$d с</item>
     <item quantity="few">Назад на %1$d с</item>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string-array name="overlay_styles_clock">
+    <item>Gestapeld</item>
+    <item>Één regel</item>
+    <item>Dun en groot</item>
+    <item>Wijzerplaat</item>
+    <item>Uren boven minuten</item>
+    <item>Blauw</item>
+    <item>Pil</item>
+    <item>Datum ernaast</item>
+    <item>Omlijnd</item>
+    <item>Minutenring</item>
+    <item>12-uur</item>
+    <item>Kleine wijzerplaat</item>
+  </string-array>
+  <string-array name="overlay_styles_stats">
+    <item>Kaarten</item>
+    <item>Staven</item>
+    <item>Ringen</item>
+    <item>Één regel</item>
+    <item>Kolommen</item>
+    <item>Raster van vier</item>
+    <item>Lijst</item>
+    <item>Grootste eerst</item>
+    <item>Lijnen</item>
+    <item>Stippen</item>
+    <item>Eén kleur</item>
+    <item>Halve meters</item>
+  </string-array>
+  <string-array name="overlay_styles_network">
+    <item>Pijlvakjes</item>
+    <item>Één regel</item>
+    <item>Grafiek</item>
+    <item>Gestapeld</item>
+    <item>Grote download</item>
+    <item>Chips</item>
+    <item>Staven</item>
+    <item>Twee kleuren</item>
+    <item>Spiegelgrafiek</item>
+    <item>Dunne tekst</item>
+  </string-array>
+  <string-array name="overlay_styles_now_playing">
+    <item>Volledig</item>
+    <item>Compact</item>
+    <item>Kaart</item>
+    <item>Gecentreerd</item>
+    <item>Grote titel</item>
+    <item>Ring rond het icoon</item>
+    <item>Strook</item>
+    <item>Gevulde kaart</item>
+    <item>Staande kaart</item>
+    <item>Alleen woorden</item>
+  </string-array>
+  <string-array name="overlay_styles_media">
+    <item>Gewoon</item>
+    <item>Cirkels</item>
+    <item>Pil</item>
+    <item>Rechtop</item>
+    <item>Vierkanten</item>
+    <item>Grote play</item>
+    <item>Omlijnde play</item>
+    <item>Segmenten</item>
+    <item>Boog</item>
+    <item>Blauwe iconen</item>
+  </string-array>
+  <string-array name="overlay_styles_ai">
+    <item>Ring</item>
+    <item>Staaf</item>
+    <item>Halve meter</item>
+    <item>Groot getal</item>
+    <item>Batterij</item>
+    <item>Stippen</item>
+    <item>Staande staaf</item>
+    <item>Kaart</item>
+    <item>Beide agenten</item>
+    <item>Dunne lijn</item>
+  </string-array>
+</resources>

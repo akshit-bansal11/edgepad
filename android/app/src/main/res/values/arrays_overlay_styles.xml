@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string-array name="overlay_styles_clock">
+    <item>Stacked</item>
+    <item>One line</item>
+    <item>Thin and large</item>
+    <item>Dial</item>
+    <item>Hours over minutes</item>
+    <item>Blue</item>
+    <item>Pill</item>
+    <item>Date beside</item>
+    <item>Outline</item>
+    <item>Minute ring</item>
+    <item>12-hour</item>
+    <item>Small dial</item>
+  </string-array>
+  <string-array name="overlay_styles_stats">
+    <item>Cards</item>
+    <item>Bars</item>
+    <item>Rings</item>
+    <item>One line</item>
+    <item>Columns</item>
+    <item>Grid of four</item>
+    <item>List</item>
+    <item>Biggest first</item>
+    <item>Lines</item>
+    <item>Dots</item>
+    <item>One colour</item>
+    <item>Half gauges</item>
+  </string-array>
+  <string-array name="overlay_styles_network">
+    <item>Arrow boxes</item>
+    <item>One line</item>
+    <item>Graph</item>
+    <item>Stacked</item>
+    <item>Big download</item>
+    <item>Chips</item>
+    <item>Bars</item>
+    <item>Two colours</item>
+    <item>Mirror graph</item>
+    <item>Thin text</item>
+  </string-array>
+  <string-array name="overlay_styles_now_playing">
+    <item>Full</item>
+    <item>Compact</item>
+    <item>Card</item>
+    <item>Centred</item>
+    <item>Big title</item>
+    <item>Ring round the icon</item>
+    <item>Strip</item>
+    <item>Filling card</item>
+    <item>Upright card</item>
+    <item>Words only</item>
+  </string-array>
+  <string-array name="overlay_styles_media">
+    <item>Plain</item>
+    <item>Circles</item>
+    <item>Pill</item>
+    <item>Upright</item>
+    <item>Squares</item>
+    <item>Big play</item>
+    <item>Outlined play</item>
+    <item>Segments</item>
+    <item>Arc</item>
+    <item>Blue icons</item>
+  </string-array>
+  <string-array name="overlay_styles_ai">
+    <item>Ring</item>
+    <item>Bar</item>
+    <item>Half gauge</item>
+    <item>Big number</item>
+    <item>Battery</item>
+    <item>Dots</item>
+    <item>Upright bar</item>
+    <item>Card</item>
+    <item>Both agents</item>
+    <item>Thin line</item>
+  </string-array>
+</resources>

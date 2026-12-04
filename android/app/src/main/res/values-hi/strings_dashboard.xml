@@ -2,14 +2,13 @@
 <resources>
   <!-- Dashboard screens (Controls, Widgets, System, AI, approvals). Counts go through %1$d. -->
   <string name="controls_dash_off">इसे अपने लैपटॉप पर Edgepad मेनू में चालू करें।</string>
-  <string name="widgets_title">विजेट</string>
+  <string name="widgets_title">ओवरले</string>
   <string name="developer_mode_title">डेवलपर मोड</string>
   <string name="developer_mode_offline">इसे बदलने के लिए किसी लैपटॉप से कनेक्ट करें। लैपटॉप इसे याद रखता है।</string>
-  <string name="widgets_layout_title">विजेट लेआउट</string>
-  <string name="widgets_layout_hint">विजेट को खिसकाने के लिए खींचें। आकार बदलने के लिए उसे दबाकर रखें।</string>
+  <string name="widgets_layout_title">ओवरले लेआउट</string>
+  <string name="widgets_layout_hint">ओवरले को खींचकर हिलाएँ। बदलने के लिए दबाए रखें।</string>
   <string name="widget_clock">घड़ी</string>
   <string name="widget_system">CPU, GPU, RAM</string>
-  <string name="widget_network">नेटवर्क गति</string>
   <string name="widget_ai">AI उपयोग</string>
   <string name="sys_title">आँकड़े</string>
   <string name="sys_cpu">CPU</string>

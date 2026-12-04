@@ -14,13 +14,13 @@ import me.akshitbansal.edgepad.surface.GestureAction
 import kotlin.math.roundToInt
 
 /**
- * How the trackpad feels, then every assignable gesture grouped by fingers, a card for each. Tapping a
- * gesture opens the list of actions under it, the current one checked; picking one closes it again. One and
- * two fingers are not in the list: they are fixed in [me.akshitbansal.edgepad.surface.TrackpadRecognizer]
- * and the footnote says what they do, so the screen does not read as though they were simply missing.
+ * How the trackpad feels, full width, then tabs for three and four fingers over a row for each assignable
+ * gesture: its drawing, its name and what it does now. Tapping a row opens [GestureActionSheet] to choose another.
+ * One and two fingers are not here: they are fixed in [me.akshitbansal.edgepad.surface.TrackpadRecognizer].
  */
 object GestureScreen {
     private const val PERCENT = 100
+    private const val GLYPH_DP = 40f
 
     private val speedRange = StepRange(Settings.MIN_SPEED, Settings.MAX_SPEED, 0.1f)
     private val sensitivityRange =
@@ -34,84 +34,62 @@ object GestureScreen {
         onBack: () -> Unit,
     ): View {
         val groups = Gesture.entries.groupBy { it.fingers }
-        val blocks =
-            groups.keys.associateWith {
-                LinearLayout(
-                    ui.context,
-                ).apply { orientation = LinearLayout.VERTICAL }
-            }
+        val counts = groups.keys.toList()
         val actions = GestureAction.entries.filter { navKeys || !it.needsNavKeys }
-        var open: Gesture? = null
+        val rows = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
+        var tab = 0
+        lateinit var sheet: GestureActionSheet
 
         fun render() {
-            for ((fingers, block) in blocks) {
-                block.removeAllViews()
-                Column(ui, block).apply {
-                    section(ui.context.resources.getQuantityString(R.plurals.gestures_fingers, fingers, fingers))
-                    card {
-                        groups.getValue(fingers).forEachIndexed { i, gesture ->
-                            if (i > 0) hairline()
-                            val expanded = gesture == open
-                            add(
-                                row(ui, settings, gesture, expanded) {
-                                    open = if (expanded) null else gesture
-                                    render()
-                                },
-                            )
-                            if (expanded) {
-                                hairline()
-                                val list =
-                                    ui.choices(
-                                        actions.map { ui.string(it.nameRes) },
-                                        actions.indexOf(settings.gesture(gesture)),
-                                    ) { pick ->
-                                        settings.setGesture(gesture, actions[pick])
-                                        open = null
-                                        render()
-                                    }
-                                list.setPaddingRelative(ui.dp(Space.L), 0, 0, 0)
-                                add(list)
-                            }
-                        }
+            rows.removeAllViews()
+            Column(ui, rows).apply {
+                card {
+                    groups.getValue(counts[tab]).forEachIndexed { i, gesture ->
+                        if (i > 0) hairline()
+                        val line = row(ui, settings, gesture)
+                        ui.tappable(line) { sheet.show(line, gesture) }
+                        add(line)
                     }
                 }
             }
         }
+        sheet = GestureActionSheet(ui, settings, actions, ::render)
         render()
-        val (first, rest) = blocks.values.toList().let { it.first() to it.drop(1) }
+        val tabs =
+            ui.segmentedFull(
+                counts.map { ui.context.resources.getQuantityString(R.plurals.gestures_fingers, it, it) },
+                tab,
+            ) {
+                tab = it
+                render()
+            }
         return ui.page(
             ui.bar(ui.string(R.string.gestures_title), onBack, backLabel = ui.string(R.string.gestures_title)),
         ) {
-            columns(
-                {
-                    section(ui.string(R.string.trackpad_feel))
-                    card {
-                        add(
-                            speed(ui, ui.string(R.string.pointer_speed), settings.pointerSpeed) {
-                                settings.pointerSpeed = it
-                            },
-                        )
-                        hairline()
-                        add(
-                            speed(ui, ui.string(R.string.scroll_speed), settings.scrollSpeed) {
-                                settings.scrollSpeed = it
-                            },
-                        )
-                        hairline()
-                        // Which way a two-finger drag moves the page is a scrolling setting, so it sits with the
-                        // scroll speed rather than alone on the hub, where it was the only switch among links.
-                        add(
-                            ui.toggle(ui.string(R.string.natural_scrolling), settings.naturalScroll, Tiles.SCROLL) {
-                                settings.naturalScroll = it
-                            },
-                        )
-                    }
-                    add(first)
-                },
-                {
-                    rest.forEach { add(it) }
-                },
-            )
+            section(ui.string(R.string.trackpad_feel))
+            card {
+                add(
+                    speed(ui, ui.string(R.string.pointer_speed), settings.pointerSpeed) {
+                        settings.pointerSpeed = it
+                    },
+                )
+                hairline()
+                add(
+                    speed(ui, ui.string(R.string.scroll_speed), settings.scrollSpeed) {
+                        settings.scrollSpeed = it
+                    },
+                )
+                hairline()
+                // Which way a two-finger drag moves the page is a scrolling setting, so it sits with the
+                // scroll speed rather than alone on the hub, where it was the only switch among links.
+                add(
+                    ui.toggle(ui.string(R.string.natural_scrolling), settings.naturalScroll, Tiles.SCROLL) {
+                        settings.naturalScroll = it
+                    },
+                )
+            }
+            add(tabs, Space.XL)
+            add(rows, Space.M)
         }
     }
 
@@ -187,20 +165,21 @@ object GestureScreen {
             { step -> ui.string(R.string.multiplier_value, speedRange.valueAt(step)) },
         ) { step -> onChange(speedRange.valueAt(step)) }
 
-    /** A gesture and what it does now, the action in the accent while its list is open under it. */
+    /** A gesture's drawing, its name, and what it does now at the far side. */
     private fun row(
         ui: Ui,
         settings: Settings,
         gesture: Gesture,
-        expanded: Boolean,
-        onToggle: () -> Unit,
-    ): View {
-        val action = settings.gesture(gesture)
-        val current =
-            ui.secondary(ui.string(action.nameRes), Type.VALUE, if (expanded) ui.palette.accent else ui.palette.dim)
-        return ui.field(ui.string(gesture.nameRes), current).apply {
+    ): LinearLayout {
+        val value = ui.secondary(ui.string(settings.gesture(gesture).nameRes), Type.VALUE, ui.palette.dim)
+        return ui.field(ui.string(gesture.nameRes), value).apply {
             minimumHeight = ui.dp(Space.TOUCH)
-            ui.tappable(this, onToggle)
+            setPadding(0, ui.dp(Space.S), 0, ui.dp(Space.S))
+            addView(
+                GestureGlyph(ui.context, gesture.fingers, gesture.kind, ui.palette.ink, ui.palette.dim),
+                0,
+                LinearLayout.LayoutParams(ui.dp(GLYPH_DP), ui.dp(GLYPH_DP)).apply { marginEnd = ui.dp(Space.M) },
+            )
         }
     }
 }

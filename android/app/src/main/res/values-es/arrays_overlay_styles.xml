@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string-array name="overlay_styles_clock">
+    <item>Apilado</item>
+    <item>Una línea</item>
+    <item>Fino y grande</item>
+    <item>Esfera</item>
+    <item>Horas sobre minutos</item>
+    <item>Azul</item>
+    <item>Píldora</item>
+    <item>Fecha al lado</item>
+    <item>Contorno</item>
+    <item>Anillo de minutos</item>
+    <item>Reloj de 12 h</item>
+    <item>Esfera pequeña</item>
+  </string-array>
+  <string-array name="overlay_styles_stats">
+    <item>Tarjetas</item>
+    <item>Barras</item>
+    <item>Anillos</item>
+    <item>Una línea</item>
+    <item>Columnas</item>
+    <item>Cuadrícula de cuatro</item>
+    <item>Lista</item>
+    <item>Mayor primero</item>
+    <item>Líneas</item>
+    <item>Puntos</item>
+    <item>Un color</item>
+    <item>Medidores medios</item>
+  </string-array>
+  <string-array name="overlay_styles_network">
+    <item>Cajas con flechas</item>
+    <item>Una línea</item>
+    <item>Gráfico</item>
+    <item>Apilado</item>
+    <item>Descarga grande</item>
+    <item>Chips</item>
+    <item>Barras</item>
+    <item>Dos colores</item>
+    <item>Gráfico espejo</item>
+    <item>Texto fino</item>
+  </string-array>
+  <string-array name="overlay_styles_now_playing">
+    <item>Completo</item>
+    <item>Compacto</item>
+    <item>Tarjeta</item>
+    <item>Centrado</item>
+    <item>Título grande</item>
+    <item>Anillo alrededor del icono</item>
+    <item>Franja</item>
+    <item>Tarjeta llena</item>
+    <item>Tarjeta vertical</item>
+    <item>Solo texto</item>
+  </string-array>
+  <string-array name="overlay_styles_media">
+    <item>Simple</item>
+    <item>Círculos</item>
+    <item>Píldora</item>
+    <item>Vertical</item>
+    <item>Cuadrados</item>
+    <item>Play grande</item>
+    <item>Play con contorno</item>
+    <item>Segmentos</item>
+    <item>Arco</item>
+    <item>Iconos azules</item>
+  </string-array>
+  <string-array name="overlay_styles_ai">
+    <item>Anillo</item>
+    <item>Barra</item>
+    <item>Medidor medio</item>
+    <item>Número grande</item>
+    <item>Batería</item>
+    <item>Puntos</item>
+    <item>Barra vertical</item>
+    <item>Tarjeta</item>
+    <item>Ambos agentes</item>
+    <item>Línea fina</item>
+  </string-array>
+</resources>

@@ -10,8 +10,7 @@
   <string name="profile_no_changes">No changes</string>
   <string name="profiles_empty_title">No profiles yet</string>
   <string name="profiles_needs_master">Needs the switch above</string>
-  <string name="reduce_motion">Reduce motion</string>
+  <string name="remove_animations">Remove animations</string>
   <string name="settings_screens">Screens</string>
   <string name="settings_screens_offline">Greyed-out pages open once a laptop is connected.</string>
-  <string name="pointer_speed_row">Pointer speed</string>
 </resources>

@@ -148,9 +148,7 @@
   <string name="corner_edge_bottom">alt</string>
   <string name="corner_slot">%1$s · %2$s</string>
   <string name="corners_summary_split">8 kadran, bölünmüş</string>
-  <string name="media_layout_title">Medya düzeni</string>
   <string name="piece_now_playing">Şimdi çalıyor</string>
-  <string name="piece_transport">Önceki · oynat · sonraki</string>
   <string name="media_layout_reset">Konumları sıfırla</string>
   <string name="editor_reset_confirm">Sıfırlamak için tekrar dokunun</string>
   <string name="editor_options">Seçenekler</string>
@@ -384,7 +382,7 @@
   <string name="surface_mode_focus">Yalnızca dokunmatik yüzey · kadranlar ve medya gizli</string>
   <string name="surface_mode_locked">Yalnızca kadranlar ve medya · dokunmatik yüzey kilitli</string>
   <string name="surface_mode_both">Dokunmatik yüzey kilitli · kadranlar ve medya gizli</string>
-  <string name="surface_focus_caption">Kadranlar ve medya gizli · Kontroller ekranından gösterin</string>
+  <string name="surface_focus_caption">Kadranları göster</string>
   <string name="surface_locked_caption">Dokunmatik yüzey kilitli · açmak için kilide dokunun</string>
 
   <!-- Macros -->

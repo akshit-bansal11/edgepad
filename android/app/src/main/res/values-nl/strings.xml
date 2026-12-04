@@ -151,9 +151,7 @@
   <string name="corner_edge_bottom">onder</string>
   <string name="corner_slot">%1$s · %2$s</string>
   <string name="corners_summary_split">8 regelaars, gesplitst</string>
-  <string name="media_layout_title">Media-indeling</string>
   <string name="piece_now_playing">Nu aan het spelen</string>
-  <string name="piece_transport">Vorige · afspelen · volgende</string>
   <string name="media_layout_reset">Posities herstellen</string>
   <string name="editor_reset_confirm">Tik nogmaals om te herstellen</string>
   <string name="editor_options">Opties</string>
@@ -389,7 +387,7 @@
   <string name="surface_mode_focus">Alleen touchpad · regelaars en media verborgen</string>
   <string name="surface_mode_locked">Alleen regelaars en media · touchpad vergrendeld</string>
   <string name="surface_mode_both">Touchpad vergrendeld · regelaars en media verborgen</string>
-  <string name="surface_focus_caption">Regelaars en media verborgen · toon ze in Bediening</string>
+  <string name="surface_focus_caption">Regelaars tonen</string>
   <string name="surface_locked_caption">Touchpad vergrendeld · tik op het slot om te ontgrendelen</string>
 
   <!-- Macros -->

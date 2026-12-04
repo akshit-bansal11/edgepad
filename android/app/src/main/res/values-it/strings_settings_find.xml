@@ -2,7 +2,7 @@
 <resources>
   <string name="settings_screens">Schermate</string>
   <string name="settings_screens_offline">Le pagine in grigio si aprono quando un portatile è connesso.</string>
-  <string name="reduce_motion">Riduci animazioni</string>
+  <string name="remove_animations">Rimuovi animazioni</string>
   <string name="controls_section_icons">Icone</string>
   <string name="controls_section_pages">Pagine</string>
   <string name="device_failed_unreachable">Non raggiungibile: portatile in stop, fuori da questa rete o Edgepad non in esecuzione</string>
@@ -13,5 +13,4 @@
   <string name="profile_no_changes">Nessuna modifica</string>
   <string name="profiles_empty_title">Ancora nessun profilo</string>
   <string name="profiles_needs_master">Richiede l’interruttore sopra</string>
-  <string name="pointer_speed_row">Velocità del puntatore</string>
 </resources>

@@ -2,7 +2,7 @@
 <resources>
   <string name="annotate_pen_settings">Valores del lápiz</string>
   <string name="clip_tap_hint">Toca una copia para enviarla de nuevo.</string>
-  <string name="controls_edit_hint">Arrastra para reordenar. Toca el ojo para ocultar o mostrar.</string>
+  <string name="controls_edit_hint">Arrastra para reordenar. Toca uno para ocultarlo o mostrarlo.</string>
   <string name="corner_kind_name">%1$s · %2$s</string>
   <string name="keyboard_key_unavailable">Esa tecla necesita la capa Fn.</string>
   <string name="keyboard_layout_choice">%1$d%%</string>
@@ -14,7 +14,7 @@
   <string name="media_seek_back">Retroceder</string>
   <string name="media_seek_forward">Avanzar</string>
   <string name="seconds_value">%1$d s</string>
-  <string name="media_seek_by_seconds">Los botones de salto avanzan por segundos</string>
+  <string name="media_seek_by_seconds">Botones de adelantar y retroceder</string>
   <plurals name="surface_seek_back">
     <item quantity="one">Retroceder %1$d segundo</item>
     <item quantity="many">Retroceder %1$d segundos</item>

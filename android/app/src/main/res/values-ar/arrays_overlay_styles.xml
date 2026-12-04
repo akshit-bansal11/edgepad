@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string-array name="overlay_styles_clock">
+    <item>مكدس</item>
+    <item>سطر واحد</item>
+    <item>رفيع وكبير</item>
+    <item>قرص</item>
+    <item>ساعات فوق دقائق</item>
+    <item>أزرق</item>
+    <item>كبسولة</item>
+    <item>التاريخ بجانبه</item>
+    <item>مخطط</item>
+    <item>حلقة الدقائق</item>
+    <item>12 ساعة</item>
+    <item>قرص صغير</item>
+  </string-array>
+  <string-array name="overlay_styles_stats">
+    <item>بطاقات</item>
+    <item>أشرطة</item>
+    <item>حلقات</item>
+    <item>سطر واحد</item>
+    <item>أعمدة</item>
+    <item>شبكة من أربعة</item>
+    <item>قائمة</item>
+    <item>الأكبر أولاً</item>
+    <item>خطوط</item>
+    <item>نقاط</item>
+    <item>لون واحد</item>
+    <item>مقاييس نصفية</item>
+  </string-array>
+  <string-array name="overlay_styles_network">
+    <item>صناديق أسهم</item>
+    <item>سطر واحد</item>
+    <item>رسم بياني</item>
+    <item>مكدس</item>
+    <item>تنزيل كبير</item>
+    <item>شرائح</item>
+    <item>أشرطة</item>
+    <item>لونان</item>
+    <item>رسم مرآة</item>
+    <item>نص رفيع</item>
+  </string-array>
+  <string-array name="overlay_styles_now_playing">
+    <item>كامل</item>
+    <item>مدمج</item>
+    <item>بطاقة</item>
+    <item>في المنتصف</item>
+    <item>عنوان كبير</item>
+    <item>حلقة حول الأيقونة</item>
+    <item>شريط</item>
+    <item>بطاقة ممتلئة</item>
+    <item>بطاقة عمودية</item>
+    <item>كلمات فقط</item>
+  </string-array>
+  <string-array name="overlay_styles_media">
+    <item>بسيط</item>
+    <item>دوائر</item>
+    <item>كبسولة</item>
+    <item>عمودي</item>
+    <item>مربعات</item>
+    <item>زر تشغيل كبير</item>
+    <item>زر تشغيل بمخطط</item>
+    <item>أجزاء</item>
+    <item>قوس</item>
+    <item>أيقونات زرقاء</item>
+  </string-array>
+  <string-array name="overlay_styles_ai">
+    <item>حلقة</item>
+    <item>شريط</item>
+    <item>مقياس نصفي</item>
+    <item>رقم كبير</item>
+    <item>بطارية</item>
+    <item>نقاط</item>
+    <item>شريط عمودي</item>
+    <item>بطاقة</item>
+    <item>الوكيلان معاً</item>
+    <item>خط رفيع</item>
+  </string-array>
+</resources>

@@ -2,7 +2,7 @@
 <resources>
   <string name="annotate_pen_settings">पेन डिफ़ॉल्ट</string>
   <string name="clip_tap_hint">किसी कॉपी को फिर भेजने के लिए उस पर टैप करें।</string>
-  <string name="controls_edit_hint">क्रम बदलने के लिए खींचें। छिपाने या दिखाने के लिए आँख पर टैप करें।</string>
+  <string name="controls_edit_hint">क्रम बदलने के लिए खींचें। छिपाने या दिखाने के लिए उस पर टैप करें।</string>
   <string name="corner_kind_name">%1$s · %2$s</string>
   <string name="keyboard_key_unavailable">इस कुंजी के लिए Fn परत चाहिए।</string>
   <string name="keyboard_layout_choice">%1$d%%</string>
@@ -14,7 +14,7 @@
   <string name="media_seek_back">पीछे जाएँ</string>
   <string name="media_seek_forward">आगे जाएँ</string>
   <string name="seconds_value">%1$d से.</string>
-  <string name="media_seek_by_seconds">स्किप बटन सेकंड के हिसाब से कूदें</string>
+  <string name="media_seek_by_seconds">आगे-पीछे करने के बटन</string>
   <plurals name="surface_seek_back">
     <item quantity="one">%1$d सेकंड पीछे</item>
     <item quantity="other">%1$d सेकंड पीछे</item>

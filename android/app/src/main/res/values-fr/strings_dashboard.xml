@@ -2,14 +2,13 @@
 <resources>
   <!-- Dashboard screens (Controls, Widgets, System, AI, approvals). Counts go through %1$d. -->
   <string name="controls_dash_off">Activez-le dans le menu Edgepad de votre ordinateur portable.</string>
-  <string name="widgets_title">Widgets</string>
+  <string name="widgets_title">Surcouches</string>
   <string name="developer_mode_title">Mode développeur</string>
   <string name="developer_mode_offline">Connectez un ordinateur portable pour modifier ce réglage. L’ordinateur le conserve.</string>
-  <string name="widgets_layout_title">Disposition des widgets</string>
-  <string name="widgets_layout_hint">Faites glisser un widget pour le déplacer. Maintenez-le appuyé pour changer sa taille.</string>
+  <string name="widgets_layout_title">Disposition des surcouches</string>
+  <string name="widgets_layout_hint">Faites glisser une surcouche pour la déplacer. Maintenez-la pour la modifier.</string>
   <string name="widget_clock">Horloge</string>
   <string name="widget_system">CPU, GPU, RAM</string>
-  <string name="widget_network">Débit réseau</string>
   <string name="widget_ai">Utilisation de l’IA</string>
   <string name="sys_title">Statistiques</string>
   <string name="sys_cpu">CPU</string>

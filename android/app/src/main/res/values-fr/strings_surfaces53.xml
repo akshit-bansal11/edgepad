@@ -2,7 +2,7 @@
 <resources>
   <string name="annotate_pen_settings">Réglages du stylo</string>
   <string name="clip_tap_hint">Touchez une copie pour la renvoyer.</string>
-  <string name="controls_edit_hint">Faites glisser pour réordonner. Touchez l\'œil pour masquer ou afficher.</string>
+  <string name="controls_edit_hint">Faites glisser pour réordonner. Touchez-en un pour le masquer ou l\'afficher.</string>
   <string name="corner_kind_name">%1$s · %2$s</string>
   <string name="keyboard_key_unavailable">Cette touche demande la couche Fn.</string>
   <string name="keyboard_layout_choice">%1$d%%</string>
@@ -14,7 +14,7 @@
   <string name="media_seek_back">Reculer</string>
   <string name="media_seek_forward">Avancer</string>
   <string name="seconds_value">%1$d s</string>
-  <string name="media_seek_by_seconds">Les boutons de saut avancent en secondes</string>
+  <string name="media_seek_by_seconds">Boutons d\'avance et de retour</string>
   <plurals name="surface_seek_back">
     <item quantity="one">Reculer de %1$d seconde</item>
     <item quantity="many">Reculer de %1$d secondes</item>

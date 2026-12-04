@@ -1,18 +1,27 @@
 package me.akshitbansal.edgepad.screens
 
 import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
-import android.animation.ValueAnimator
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
 import android.graphics.RectF
 import android.os.SystemClock
-import android.provider.Settings
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.view.Window
 import android.view.animation.DecelerateInterpolator
+import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.transition.Fade
+import androidx.transition.Slide
+import androidx.transition.Transition
+import androidx.transition.TransitionListenerAdapter
+import androidx.transition.TransitionManager
+import androidx.transition.TransitionSet
+import androidx.transition.TransitionValues
+import androidx.transition.Visibility
 import me.akshitbansal.edgepad.Motion
 import java.lang.ref.WeakReference
 
@@ -28,68 +37,24 @@ object CarryMath {
         val b: Float,
     )
 
-    /** The transform that squeezes a full-screen page onto a [Box]: scale about the page centre, then translate. */
-    data class Start(
-        val scaleX: Float,
-        val scaleY: Float,
-        val tx: Float,
-        val ty: Float,
-    )
-
-    /** How long a mark stays the origin of the next change of place. */
+    /** How long a mark stays the origin of the next popover. */
     const val FRESH_MS = 600L
 
-    /** The scale given to an origin with no size, about its centre. */
-    const val POINT_SCALE = 0.2f
+    /** How far the page under a sliding one moves toward the start edge, as a share of the width. */
+    const val BEHIND_SHARE = 0.3f
 
-    /** Where a page of [w] by [h] starts so that it covers [origin], which is clamped into the screen first. */
-    fun start(
-        origin: Box,
-        w: Float,
-        h: Float,
-    ): Start {
-        val l = origin.l.coerceIn(0f, w)
-        val r = origin.r.coerceIn(0f, w)
-        val t = origin.t.coerceIn(0f, h)
-        val b = origin.b.coerceIn(0f, h)
-        val tx = (l + r) / 2f - w / 2f
-        val ty = (t + b) / 2f - h / 2f
-        if (r - l <= 0f || b - t <= 0f) return Start(POINT_SCALE, POINT_SCALE, tx, ty)
-        return Start((r - l) / w, (b - t) / h, tx, ty)
-    }
+    /** How much the page under a sliding one is dimmed at the deepest, as alpha. */
+    const val BEHIND_ALPHA = 0.7f
 
-    /** The last [max] origins, one per forward change of place; the newest is popped first. */
-    class Origins(
-        private val max: Int = 8,
-    ) {
-        private val keys = IntArray(max)
-        private val boxes = arrayOfNulls<Box>(max)
-        private var count = 0
+    /** Where the page under a sliding one sits: [depth] 0 is at rest, 1 is fully covered. [rtl] flips the side. */
+    fun behindX(
+        depth: Float,
+        width: Float,
+        rtl: Boolean,
+    ) = (if (rtl) 1f else -1f) * width * BEHIND_SHARE * depth
 
-        val size: Int get() = count
-
-        fun push(
-            screenKey: Int,
-            box: Box,
-        ) {
-            if (count == max) {
-                keys.copyInto(keys, 0, 1, max)
-                boxes.copyInto(boxes, 0, 1, max)
-                count--
-            }
-            keys[count] = screenKey
-            boxes[count] = box
-            count++
-        }
-
-        fun pop(): Box? {
-            if (count == 0) return null
-            count--
-            val box = boxes[count]
-            boxes[count] = null
-            return box
-        }
-    }
+    /** The alpha of the page under a sliding one at [depth]. */
+    fun behindAlpha(depth: Float) = 1f - (1f - BEHIND_ALPHA) * depth
 
     /** Whether a mark made at [markedAtMs] still belongs to the tap that is now being handled. */
     fun fresh(
@@ -99,61 +64,62 @@ object CarryMath {
 }
 
 /**
- * Motion that carries (UX-32): a page grows out of the card that opened it and shrinks back into it on Back; a
- * popover grows from its button. One [ValueAnimator] is reused for every change of place, so nothing is allocated
- * per frame and nothing runs while idle. The control surface never goes through here with a scale (UX-28), and a
- * new [swap] first finishes the one in flight so a second tap performs the second action (UX-29).
+ * The page under a sliding one (One UI): while the top page covers it, it keeps a short way toward the start edge
+ * and dims a little, and it comes back the same way. Appearing is the top page leaving, disappearing is it arriving.
+ */
+private class Behind : Visibility() {
+    override fun onAppear(
+        sceneRoot: ViewGroup,
+        view: View,
+        startValues: TransitionValues?,
+        endValues: TransitionValues?,
+    ): Animator = shift(sceneRoot, view, 1f, 0f)
+
+    override fun onDisappear(
+        sceneRoot: ViewGroup,
+        view: View,
+        startValues: TransitionValues?,
+        endValues: TransitionValues?,
+    ): Animator = shift(sceneRoot, view, 0f, 1f)
+
+    private fun shift(
+        sceneRoot: ViewGroup,
+        view: View,
+        from: Float,
+        to: Float,
+    ): Animator {
+        val w = sceneRoot.width.toFloat()
+        val rtl = sceneRoot.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val fromX = CarryMath.behindX(from, w, rtl)
+        val toX = CarryMath.behindX(to, w, rtl)
+        return ObjectAnimator.ofPropertyValuesHolder(
+            view,
+            PropertyValuesHolder.ofFloat(View.TRANSLATION_X, fromX, toX),
+            PropertyValuesHolder.ofFloat(View.ALPHA, CarryMath.behindAlpha(from), CarryMath.behindAlpha(to)),
+        )
+    }
+}
+
+/**
+ * Page changes and popovers. A page change is the One UI slide, built on AndroidX Transition: going forward the new
+ * page slides in from the end edge over the old one, which moves a short way toward the start edge and dims; Back is
+ * the mirror. An immersive screen only cross-fades. The transition is built per change and gone when it ends, so
+ * nothing runs while idle and no layer is kept. A new [swap] first finishes the one in flight so a second tap
+ * performs the second action (UX-29). A popover grows from its button.
  */
 object Carry {
     private const val POPOVER_FROM = 0.85f
-
-    /** The longest a cross-fade runs when Reduce motion is on. */
-    private const val CALM_MS = 160L
-    private const val MIN_SCALE = 0.01f
-
-    /** Mirrors the Reduce motion setting: every change of place is then a short cross-fade and nothing moves. */
-    @Volatile var reduceMotion = false
-    private var timeScale = 1f
-
     private val decelerate = DecelerateInterpolator()
-    private val origins = CarryMath.Origins()
+
+    // The One UI curve: starts quickly and settles gently.
+    private val smooth = PathInterpolator(0.22f, 0.25f, 0f, 1f)
     private var mark: CarryMath.Box? = null
     private var markedAt = 0L
 
     // Weak, because this is a process-wide object: a strong View here would hold a finished activity alive.
-    private var outgoingRef = WeakReference<View>(null)
-    private var incomingRef = WeakReference<View>(null)
     private var hostRef = WeakReference<FrameLayout>(null)
-    private var outgoing: View?
-        get() = outgoingRef.get()
-        set(value) {
-            outgoingRef = WeakReference(value)
-        }
-    private var incoming: View?
-        get() = incomingRef.get()
-        set(value) {
-            incomingRef = WeakReference(value)
-        }
-    private var host: FrameLayout?
-        get() = hostRef.get()
-        set(value) {
-            hostRef = WeakReference(value)
-        }
-    private var start: CarryMath.Start? = null
-    private var toOrigin = false
-    private var alphaSpan = Motion.REVEAL
 
-    private val animator: ValueAnimator =
-        ValueAnimator.ofFloat(0f, 1f).apply {
-            addUpdateListener { frame() }
-            addListener(
-                object : AnimatorListenerAdapter() {
-                    override fun onAnimationEnd(animation: Animator) = finish()
-                },
-            )
-        }
-
-    /** Remembers [view]'s screen rectangle as the origin of the next change of place. */
+    /** Remembers [view]'s screen rectangle as the origin of the next popover. */
     fun mark(view: View) {
         val at = IntArray(2)
         view.getLocationOnScreen(at)
@@ -170,9 +136,6 @@ object Carry {
     /** As [mark], for a button drawn on a canvas, with its rectangle already in screen coordinates. */
     fun mark(rect: RectF) = remember(CarryMath.Box(rect.left, rect.top, rect.right, rect.bottom))
 
-    /** Whether a tap marked an origin recently enough to be the cause of the change now being made. */
-    fun hasFreshMark() = freshMark() != null
-
     private fun remember(box: CarryMath.Box) {
         mark = box
         markedAt = SystemClock.uptimeMillis()
@@ -181,9 +144,9 @@ object Carry {
     private fun freshMark() = mark?.takeIf { CarryMath.fresh(markedAt, SystemClock.uptimeMillis()) }
 
     /**
-     * Puts [incoming] in [host] in place of [outgoing]. [forward] grows it out of the last mark; not forward shrinks
-     * [outgoing] into the origin stored by the forward change. With [crossFadeOnly], no mark, or no stored origin,
-     * it is a cross-fade with no scale or translation. With animations off it is instant.
+     * Puts [incoming] in [host] in place of [outgoing]. [forward] slides it in over [outgoing]; not forward slides
+     * [outgoing] away to reveal it. With [crossFadeOnly] it is a short cross-fade. With animations removed or off it
+     * is instant.
      */
     fun swap(
         host: FrameLayout,
@@ -194,69 +157,93 @@ object Carry {
     ) {
         cancel()
         if (outgoing === incoming) return
+        // A change dropped before its first frame never ran its end listener: whatever it left behind goes now.
+        for (i in host.childCount - 1 downTo 0) {
+            if (host.getChildAt(i) !== outgoing) host.removeViewAt(i)
+        }
         // TalkBack announces a pane by its title when it appears: the screen's own heading, as setContentView did.
         if (incoming.accessibilityPaneTitle == null) incoming.accessibilityPaneTitle = heading(incoming)
         (incoming.parent as? ViewGroup)?.removeView(incoming)
-        val animate =
-            outgoing != null &&
-                host.width > 0 &&
-                host.height > 0 &&
-                ValueAnimator.areAnimatorsEnabled()
-        if (!animate) {
+        incoming.visibility = View.VISIBLE
+        incoming.alpha = 1f
+        incoming.translationX = 0f
+        if (outgoing == null || !host.isLaidOut || host.width <= 0 || !Motion.enabled()) {
             outgoing?.let(host::removeView)
             host.addView(incoming)
             return
         }
-        // Developer options' animation scale: the fade runs on its own clock, so it is stretched the same way.
-        val scale = Settings.Global.getFloat(host.context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
-        timeScale = maxOf(scale, MIN_SCALE)
-        val box =
-            if (crossFadeOnly || reduceMotion) {
-                null
-            } else if (forward) {
-                freshMark()
-            } else {
-                origins.pop()
-            }
-        if (box != null && forward) origins.push(origins.size, box)
-        this.host = host
-        this.incoming = incoming
-        this.outgoing = outgoing
-        toOrigin = !forward
-        start = box?.let { CarryMath.start(it, host.width.toFloat(), host.height.toFloat()) }
-        alphaSpan =
-            when {
-                start != null && !forward -> Motion.SCENE
-                reduceMotion -> CALM_MS
-                else -> Motion.REVEAL
-            }
-        if (forward) host.addView(incoming) else host.addView(incoming, 0)
-        outgoing?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-        animator.duration =
-            when {
-                start != null -> Motion.SCENE
-                reduceMotion -> CALM_MS
-                else -> Motion.REVEAL
-            }
-        animator.interpolator = decelerate
-        frameAt(0f, 0L)
-        animator.start()
+        hostRef = WeakReference(host)
+        outgoing.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        // Pages are see-through, painted by the window; the page sliding over another needs the window's colour of its
+        // own while it moves, or the page under it shows through its gaps. Only for the slide, and only that long.
+        val top = if (forward) incoming else outgoing
+        val painted = !crossFadeOnly && top.background == null
+        if (painted) {
+            top.background =
+                host.rootView.background
+                    ?.constantState
+                    ?.newDrawable()
+        }
+        val set = transition(forward, crossFadeOnly)
+        set.addListener(
+            object : TransitionListenerAdapter() {
+                override fun onTransitionEnd(transition: Transition) {
+                    if (painted) top.background = null
+                    outgoing.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+                    outgoing.visibility = View.VISIBLE
+                    if (outgoing.parent === host) host.removeView(outgoing)
+                    transition.removeListener(this)
+                }
+            },
+        )
+        TransitionManager.beginDelayedTransition(host, set)
+        // The old page stays in the tree, beneath or above the new one, so the transition moves it in place.
+        if (forward) {
+            host.addView(incoming)
+            if (!crossFadeOnly) outgoing.visibility = View.GONE
+        } else {
+            host.addView(incoming, 0)
+            outgoing.visibility = View.GONE
+        }
+    }
+
+    /** The top page goes by [Slide] and the one under it by [Behind]; the cross-fade is a [Fade] of the page above. */
+    private fun transition(
+        forward: Boolean,
+        crossFadeOnly: Boolean,
+    ): TransitionSet {
+        val set = TransitionSet()
+        if (crossFadeOnly) {
+            set.addTransition(Fade(if (forward) Fade.IN else Fade.OUT))
+            set.setDuration(Motion.ms(Motion.REVEAL))
+        } else {
+            val top = Slide(Gravity.END)
+            top.mode = if (forward) Visibility.MODE_IN else Visibility.MODE_OUT
+            val under = Behind()
+            under.mode = if (forward) Visibility.MODE_OUT else Visibility.MODE_IN
+            set.addTransition(top)
+            set.addTransition(under)
+            set.setDuration(Motion.ms(Motion.SCENE))
+        }
+        set.setInterpolator(smooth)
+        return set
     }
 
     /** Finishes a swap in flight at once: end listeners run and every property is reset. */
     fun cancel() {
-        if (animator.isRunning) animator.end()
+        hostRef.get()?.let(TransitionManager::endTransitions)
     }
 
     /**
      * Grows a dialog or popover from the last mark, else from [owner]'s centre, scale 0.85 to 1 with a fade over
      * [Motion.REVEAL]. The window is hidden at once and starts on its first draw so it never flashes at full size.
+     * Nothing is hidden, and nothing runs, with animations removed or off.
      */
     fun reveal(
         window: Window,
         owner: View,
     ) {
-        if (!ValueAnimator.areAnimatorsEnabled()) return
+        if (!Motion.enabled()) return
         val decor = window.decorView
         decor.alpha = 0f
         decor.viewTreeObserver.addOnPreDrawListener(
@@ -270,15 +257,14 @@ object Carry {
                     val cy = if (box != null) (box.t + box.b) / 2f else centre(owner, 1)
                     decor.pivotX = cx - at[0]
                     decor.pivotY = cy - at[1]
-                    val from = if (reduceMotion) 1f else POPOVER_FROM
-                    decor.scaleX = from
-                    decor.scaleY = from
+                    decor.scaleX = POPOVER_FROM
+                    decor.scaleY = POPOVER_FROM
                     decor
                         .animate()
                         .alpha(1f)
                         .scaleX(1f)
                         .scaleY(1f)
-                        .setDuration(if (reduceMotion) CALM_MS else Motion.REVEAL)
+                        .setDuration(Motion.ms(Motion.REVEAL))
                         .setInterpolator(decelerate)
                         .start()
                     return true
@@ -294,45 +280,6 @@ object Carry {
         val at = IntArray(2)
         view.getLocationOnScreen(at)
         return at[axis] + (if (axis == 0) view.width else view.height) / 2f
-    }
-
-    private fun frame(): Unit = frameAt(animator.animatedValue as Float, animator.currentPlayTime)
-
-    /** [progress] is the interpolated 0 to 1; [playMs] is the raw time, which drives the fade on its own span. */
-    private fun frameAt(
-        progress: Float,
-        playMs: Long,
-    ) {
-        val seen = (playMs.toFloat() / (alphaSpan * timeScale)).coerceIn(0f, 1f)
-        val s = start
-        // The moving page: the incoming one going forward, the outgoing one coming back.
-        val page = (if (toOrigin) outgoing else incoming) ?: return
-        val amount = if (toOrigin) progress else 1f - progress
-        page.alpha = if (toOrigin) 1f - seen else seen
-        if (s == null) return
-        page.scaleX = 1f + (s.scaleX - 1f) * amount
-        page.scaleY = 1f + (s.scaleY - 1f) * amount
-        page.translationX = s.tx * amount
-        page.translationY = s.ty * amount
-    }
-
-    private fun finish() {
-        val out = outgoing
-        val inc = incoming
-        val h = host
-        outgoing = null
-        incoming = null
-        host = null
-        start = null
-        for (v in arrayOf(out, inc)) {
-            v?.alpha = 1f
-            v?.scaleX = 1f
-            v?.scaleY = 1f
-            v?.translationX = 0f
-            v?.translationY = 0f
-        }
-        out?.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
-        if (out != null) h?.removeView(out)
     }
 
     /** The first visible heading in [view]'s tree, or null when it has none (an immersive surface). */

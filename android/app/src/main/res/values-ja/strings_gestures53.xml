@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="gestures_no_match">一致するものはありません</string>
+  <string name="gestures_pick_title">操作</string>
+  <string name="gestures_search_hint">操作を検索</string>
+</resources>

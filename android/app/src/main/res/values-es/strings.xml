@@ -155,9 +155,7 @@
   <string name="corner_edge_bottom">abajo</string>
   <string name="corner_slot">%1$s · %2$s</string>
   <string name="corners_summary_split">8 reglas, divididas</string>
-  <string name="media_layout_title">Diseño multimedia</string>
   <string name="piece_now_playing">En reproducción</string>
-  <string name="piece_transport">Anterior · reproducir · siguiente</string>
   <string name="media_layout_reset">Restablecer posiciones</string>
   <string name="editor_reset_confirm">Toca de nuevo para restablecer</string>
   <string name="editor_options">Opciones</string>
@@ -397,7 +395,7 @@
   <string name="surface_mode_focus">Solo el panel táctil · reglas y multimedia ocultas</string>
   <string name="surface_mode_locked">Solo reglas y multimedia · panel táctil bloqueado</string>
   <string name="surface_mode_both">Panel táctil bloqueado · reglas y multimedia ocultas</string>
-  <string name="surface_focus_caption">Reglas y multimedia ocultas · muéstralas en Controles</string>
+  <string name="surface_focus_caption">Mostrar reglas</string>
   <string name="surface_locked_caption">Panel táctil bloqueado · toca el candado para desbloquear</string>
 
   <!-- Macros -->

@@ -2,14 +2,13 @@
 <resources>
   <!-- Dashboard screens (Controls, Widgets, System, AI, approvals). Counts go through %1$d. -->
   <string name="controls_dash_off">Zet dit aan in het Edgepad-menu op je laptop.</string>
-  <string name="widgets_title">Widgets</string>
+  <string name="widgets_title">Overlays</string>
   <string name="developer_mode_title">Ontwikkelaarsmodus</string>
   <string name="developer_mode_offline">Maak verbinding met een laptop om dit te wijzigen. De laptop onthoudt het.</string>
-  <string name="widgets_layout_title">Widgetindeling</string>
-  <string name="widgets_layout_hint">Sleep een widget om hem te verplaatsen. Houd hem vast om de grootte te wijzigen.</string>
+  <string name="widgets_layout_title">Overlay-indeling</string>
+  <string name="widgets_layout_hint">Sleep een overlay om hem te verplaatsen. Houd hem ingedrukt om hem te bewerken.</string>
   <string name="widget_clock">Klok</string>
   <string name="widget_system">CPU, GPU, RAM</string>
-  <string name="widget_network">Netwerksnelheid</string>
   <string name="widget_ai">AI-gebruik</string>
   <string name="sys_title">Statistieken</string>
   <string name="sys_cpu">CPU</string>
