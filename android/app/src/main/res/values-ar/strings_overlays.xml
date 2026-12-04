@@ -3,4 +3,18 @@
   <string name="overlay_stats">الإحصائيات</string>
   <string name="overlay_network">الشبكة</string>
   <string name="overlay_media_buttons">أزرار الوسائط</string>
+  <string name="overlay_turn_off">إيقاف</string>
+  <string name="overlay_style">النمط</string>
+  <string name="overlay_style_of">%1$d من %2$d</string>
+  <string name="overlay_show">إظهار</string>
+  <string name="overlay_reset">إعادة ضبط</string>
+  <string name="part_day">اليوم</string>
+  <string name="part_date">التاريخ</string>
+  <string name="part_graph">رسم بياني صغير</string>
+  <string name="part_app_icon">أيقونة التطبيق</string>
+  <string name="part_app_line">التطبيق والوقت</string>
+  <string name="part_progress">خط التقدم</string>
+  <string name="part_previous">السابق</string>
+  <string name="part_next">التالي</string>
+  <string name="part_agent_line">الوكيل والنافذة</string>
 </resources>

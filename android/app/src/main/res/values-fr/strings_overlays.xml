@@ -3,4 +3,18 @@
   <string name="overlay_stats">Statistiques</string>
   <string name="overlay_network">Réseau</string>
   <string name="overlay_media_buttons">Boutons multimédia</string>
+  <string name="overlay_turn_off">Désactiver</string>
+  <string name="overlay_style">Style</string>
+  <string name="overlay_style_of">%1$d sur %2$d</string>
+  <string name="overlay_show">Afficher</string>
+  <string name="overlay_reset">Réinitialiser</string>
+  <string name="part_day">Jour</string>
+  <string name="part_date">Date</string>
+  <string name="part_graph">Petit graphique</string>
+  <string name="part_app_icon">Icône de l’app</string>
+  <string name="part_app_line">App et durée</string>
+  <string name="part_progress">Ligne de progression</string>
+  <string name="part_previous">Précédent</string>
+  <string name="part_next">Suivant</string>
+  <string name="part_agent_line">Agent et fenêtre</string>
 </resources>
