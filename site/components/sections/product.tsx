@@ -985,12 +985,12 @@ sudo ./install.sh`}
         <P>
           <strong>Overlays</strong> (clock, stats, network, now playing, the media
           buttons, and AI usage once connected) sit behind the trackpad and never take a
-          touch: Surface settings &gt; Display &gt; Overlays. In the Overlays layout, hold
-          one and let go for its size, its style (64 in all) and the parts it shows.{" "}
-          <strong>Air mouse</strong> moves the pointer as you tilt the
-          phone while a finger rests on the trackpad, in any grip, and stops when the
-          finger lifts. <strong>Floating dials</strong> draws the dials over other apps
-          and needs Android&apos;s draw-over-apps permission and Stay connected.{" "}
+          touch: Surface settings &gt; Display &gt; Overlays. In the Overlays layout,
+          hold one and let go for its size, its style (64 in all) and the parts it
+          shows. <strong>Air mouse</strong> moves the pointer as you tilt the phone
+          while a finger rests on the trackpad, in any grip, and stops when the finger
+          lifts. <strong>Floating dials</strong> draws the dials over other apps and
+          needs Android&apos;s draw-over-apps permission and Stay connected.{" "}
           <strong>App profiles</strong> switch dials and gestures with the app in front
           on the laptop; they are on by default and work on Windows, Mac and Linux on
           X11. <strong>Automatic</strong> profiles follow the kind of app in front
