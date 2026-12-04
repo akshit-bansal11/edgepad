@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.surface
 
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.text.TextPaint
 import me.akshitbansal.edgepad.Space
@@ -12,9 +13,38 @@ import me.akshitbansal.edgepad.protocol.ActionId
 object TransportTiles {
     const val UNIT_DP = 1f
     const val BUTTONS = 5
-    private val BOUNDS = arrayOfNulls<TileBounds>(Overlay.TRANSPORT.styles)
-    private val CENTRES = arrayOfNulls<FloatArray>(Overlay.TRANSPORT.styles)
-    private val PLAY_RADII = FloatArray(Overlay.TRANSPORT.styles)
+
+    // Five buttons in a row, the seek pair on the outside, as Circles, Squares and Outlined play lay them.
+    private val ROW_WIDE = floatArrayOf(-112f, 0f, -56f, 0f, 0f, 0f, 56f, 0f, 112f, 0f)
+    private val BOUNDS =
+        arrayOf(
+            null,
+            TileBounds(15f, 56f, 285f, 108f),
+            TileBounds(14f, 54f, 286f, 110f),
+            TileBounds(126f, 4f, 174f, 156f),
+            TileBounds(15f, 58f, 285f, 106f),
+            TileBounds(22f, 40f, 278f, 120f),
+            TileBounds(24f, 54f, 276f, 110f),
+            TileBounds(13f, 57f, 287f, 107f),
+            TileBounds(31f, 52f, 269f, 123f),
+            TileBounds(36f, 68f, 264f, 96f),
+        )
+    private val CENTRES =
+        arrayOf(
+            null,
+            ROW_WIDE,
+            floatArrayOf(-104f, 0f, -56f, 0f, 0f, 0f, 56f, 0f, 104f, 0f),
+            floatArrayOf(0f, -60f, 0f, -30f, 0f, 0f, 0f, 30f, 0f, 60f),
+            ROW_WIDE,
+            floatArrayOf(-116f, 0f, -66f, 0f, 0f, 0f, 66f, 0f, 116f, 0f),
+            ROW_WIDE,
+            floatArrayOf(-109f, 0f, -55f, 0f, 0f, 0f, 55f, 0f, 109f, 0f),
+            floatArrayOf(-106f, 22.5f, -54f, 0.5f, 0f, -11.5f, 54f, 0.5f, 106f, 22.5f),
+            floatArrayOf(-100f, 0f, -50f, 0f, 0f, 0f, 50f, 0f, 100f, 0f),
+        )
+
+    // The play button's half height or radius: a rectangle's short half, the Blue icons' glyph half.
+    private val PLAY_RADII = floatArrayOf(0f, 26f, 24f, 15f, 24f, 40f, 26f, 23f, 24f, 14f)
 
     fun bounds(style: Int): TileBounds? = BOUNDS.getOrNull(style)
 
@@ -48,6 +78,17 @@ internal class TransportStyles(
             typeface = Type.bold
             color = kit.ink
             textAlign = Paint.Align.CENTER
+        }
+    private val prevShape = skipShape(-1f)
+    private val nextShape = skipShape(1f)
+    private val seekBackShape = seekShape(true)
+    private val seekForwardShape = seekShape(false)
+    private val playShape =
+        Path().apply {
+            moveTo(-PLAY_TRI_BACK, -PAUSE_HALF_H)
+            lineTo(-PLAY_TRI_BACK, PAUSE_HALF_H)
+            lineTo(PLAY_TRI_TIP, 0f)
+            close()
         }
     private var seekBack = Seek.DEFAULT_BACK
     private var seekBackText = seekBack.toString()
@@ -95,8 +136,223 @@ internal class TransportStyles(
         seeks: Boolean,
     ) {
         when (style) {
+            in 1 until PLAY_KIND.size -> tiled(canvas, style, look, rects, playing, pressed, seekPressed, seeks)
             else -> style1(canvas, look, rects, playing, pressed, seekPressed, seeks)
         }
+    }
+
+    /**
+     * A tile style: every button is drawn in tile units around the centre of the hit rect the caller gave it, so a
+     * tap and its drawing always agree. A button [look] hides draws no glyph and no container; the frame stays.
+     */
+    private fun tiled(
+        canvas: Canvas,
+        style: Int,
+        look: OverlayLook,
+        rects: TransportRects,
+        playing: Boolean,
+        pressed: ActionId?,
+        seekPressed: Int,
+        seeks: Boolean,
+    ) {
+        val unit = kit.transportPx(TransportTiles.UNIT_DP)
+        val scale = unit * GLYPH_SCALE[style]
+        val ink = if (style == BLUE_ICONS) kit.accent else kit.ink
+        frame(canvas, style, rects.play, unit)
+        if (seeks && look.shows(OverlayPart.SEEK_BACK)) {
+            button(canvas, style, rects.seekBack, unit, seekPressed < 0)
+            seek(canvas, rects.seekBack, scale, true, ink)
+        }
+        if (look.shows(OverlayPart.PREVIOUS)) {
+            button(canvas, style, rects.previous, unit, pressed == ActionId.PREVIOUS_TRACK)
+            skip(canvas, rects.previous, scale, true, ink)
+        }
+        if (look.shows(OverlayPart.NEXT)) {
+            button(canvas, style, rects.next, unit, pressed == ActionId.NEXT_TRACK)
+            skip(canvas, rects.next, scale, false, ink)
+        }
+        if (seeks && look.shows(OverlayPart.SEEK_FORWARD)) {
+            button(canvas, style, rects.seekForward, unit, seekPressed > 0)
+            seek(canvas, rects.seekForward, scale, false, ink)
+        }
+        play(canvas, style, rects.play, unit, playing, pressed == ActionId.PLAY_PAUSE)
+        if (style == SEGMENTS) dividers(canvas, rects.play, unit)
+    }
+
+    /** The style's frame behind the buttons, in tile units around the play centre. */
+    private fun frame(
+        canvas: Canvas,
+        style: Int,
+        hit: RectF,
+        unit: Float,
+    ) {
+        if (style != PILL && style != UPRIGHT && style != SEGMENTS) return
+        canvas.save()
+        canvas.translate(hit.centerX(), hit.centerY())
+        canvas.scale(unit, unit)
+        when (style) {
+            PILL -> {
+                kit.tFill.color = kit.faint
+                centredRect(canvas, PILL_HALF_W, PILL_HALF_H, PILL_HALF_H, kit.tFill)
+            }
+            UPRIGHT -> {
+                kit.tFill.color = kit.faint
+                centredRect(canvas, UPRIGHT_HALF_W, UPRIGHT_HALF_H, UPRIGHT_HALF_W, kit.tFill)
+            }
+            else -> {
+                stroke(kit.faint, FRAME_STROKE, Paint.Cap.BUTT)
+                centredRect(canvas, SEG_HALF_W, SEG_HALF_H, SEG_RX, kit.tStroke)
+            }
+        }
+        canvas.restore()
+    }
+
+    /** Segments' three inner dividers and the two beside the play cell, over the cell's fill. */
+    private fun dividers(
+        canvas: Canvas,
+        hit: RectF,
+        unit: Float,
+    ) {
+        canvas.save()
+        canvas.translate(hit.centerX(), hit.centerY())
+        canvas.scale(unit, unit)
+        stroke(kit.faint, FRAME_STROKE, Paint.Cap.BUTT)
+        for (x in SEG_DIVIDERS) canvas.drawLine(x, -SEG_HALF_H, x, SEG_HALF_H, kit.tStroke)
+        canvas.restore()
+    }
+
+    /** A side button's press disc and, in Circles and Squares, its outline. */
+    private fun button(
+        canvas: Canvas,
+        style: Int,
+        hit: RectF,
+        unit: Float,
+        held: Boolean,
+    ) {
+        val cx = hit.centerX()
+        val cy = hit.centerY()
+        if (held) kit.pressDisc(canvas, cx, cy, minOf(kit.dp(Space.TOUCH) / 2, OUTER_R * unit))
+        if (style != CIRCLES && style != SQUARES) return
+        canvas.save()
+        canvas.translate(cx, cy)
+        canvas.scale(unit, unit)
+        stroke(kit.faint, FRAME_STROKE, Paint.Cap.BUTT)
+        if (style == CIRCLES) {
+            canvas.drawCircle(0f, 0f, OUTER_R, kit.tStroke)
+        } else {
+            centredRect(canvas, OUTER_R, OUTER_R, SQUARE_RX, kit.tStroke)
+        }
+        canvas.restore()
+    }
+
+    /** Previous or next: a bar and a triangle, stroked. */
+    private fun skip(
+        canvas: Canvas,
+        hit: RectF,
+        scale: Float,
+        back: Boolean,
+        ink: Int,
+    ) {
+        canvas.save()
+        canvas.translate(hit.centerX(), hit.centerY())
+        canvas.scale(scale, scale)
+        stroke(ink, SKIP_STROKE, Paint.Cap.BUTT)
+        canvas.drawPath(if (back) prevShape else nextShape, kit.tStroke)
+        canvas.restore()
+    }
+
+    /** A seek button's open ring with its head, and its seconds in the middle. */
+    private fun seek(
+        canvas: Canvas,
+        hit: RectF,
+        scale: Float,
+        back: Boolean,
+        ink: Int,
+    ) {
+        canvas.save()
+        canvas.translate(hit.centerX(), hit.centerY())
+        canvas.scale(scale, scale)
+        stroke(ink, SEEK_STROKE, Paint.Cap.ROUND)
+        canvas.drawPath(if (back) seekBackShape else seekForwardShape, kit.tStroke)
+        val text = if (back) seekBackText else seekForwardText
+        val paint = kit.tText
+        paint.typeface = Type.black
+        paint.color = ink
+        paint.textAlign = Paint.Align.CENTER
+        paint.textSize = if (text.length > 2) SEEK_TILE_TEXT3 else SEEK_TILE_TEXT
+        canvas.drawText(text, 0f, SEEK_TEXT_DROP, paint)
+        canvas.restore()
+    }
+
+    /** The play button in the style's shape, with its pause or play glyph; Blue icons has the glyph alone. */
+    private fun play(
+        canvas: Canvas,
+        style: Int,
+        hit: RectF,
+        unit: Float,
+        playing: Boolean,
+        held: Boolean,
+    ) {
+        val kind = PLAY_KIND[style]
+        val radius = TransportTiles.playRadius(style)
+        canvas.save()
+        canvas.translate(hit.centerX(), hit.centerY())
+        canvas.scale(unit, unit)
+        when (kind) {
+            KIND_DISC -> {
+                kit.tFill.color = kit.accent
+                canvas.drawCircle(0f, 0f, radius, kit.tFill)
+            }
+            KIND_RING -> {
+                stroke(kit.accent, PLAY_RING_STROKE, Paint.Cap.BUTT)
+                canvas.drawCircle(0f, 0f, radius, kit.tStroke)
+            }
+            KIND_RECT -> {
+                kit.tFill.color = kit.accent
+                centredRect(canvas, PLAY_HALF_W[style], radius, PLAY_RX[style], kit.tFill)
+            }
+        }
+        if (held) kit.pressDisc(canvas, 0f, 0f, radius)
+        val glyph = if (kind == KIND_DISC || kind == KIND_RECT) kit.onAccent else kit.accent
+        if (style == BLUE_ICONS) canvas.scale(BLUE_PLAY_SCALE, BLUE_PLAY_SCALE)
+        kit.tFill.color = glyph
+        if (playing) {
+            bar(canvas, PAUSE_LEFT)
+            bar(canvas, PAUSE_RIGHT)
+        } else {
+            canvas.drawPath(playShape, kit.tFill)
+        }
+        canvas.restore()
+    }
+
+    /** One bar of the pause glyph, from [left] in tile units. */
+    private fun bar(
+        canvas: Canvas,
+        left: Float,
+    ) {
+        canvas.drawRoundRect(left, -PAUSE_HALF_H, left + PAUSE_W, PAUSE_HALF_H, PAUSE_RX, PAUSE_RX, kit.tFill)
+    }
+
+    /** A rounded rectangle [halfW] by [halfH] tile units either side of the origin. */
+    private fun centredRect(
+        canvas: Canvas,
+        halfW: Float,
+        halfH: Float,
+        radius: Float,
+        paint: Paint,
+    ) {
+        canvas.drawRoundRect(-halfW, -halfH, halfW, halfH, radius, radius, paint)
+    }
+
+    /** The tile stroke paint set to [color], [width] tile units and [cap]; the join stays round. */
+    private fun stroke(
+        color: Int,
+        width: Float,
+        cap: Paint.Cap,
+    ) {
+        kit.tStroke.color = color
+        kit.tStroke.strokeWidth = width
+        kit.tStroke.strokeCap = cap
     }
 
     private fun style1(
@@ -170,5 +426,93 @@ internal class TransportStyles(
         private const val SEEK_TEXT_DP = 10f
         private const val SEEK_TEXT3_DP = 7.5f
         private const val PLAY_ICON_DP = 24f
+
+        // The tile styles, by index; index 0 is the gap-formula style above and has no tile.
+        private const val CIRCLES = 1
+        private const val PILL = 2
+        private const val UPRIGHT = 3
+        private const val SQUARES = 4
+        private const val SEGMENTS = 7
+        private const val BLUE_ICONS = 9
+        private const val KIND_DISC = 0
+        private const val KIND_RING = 1
+        private const val KIND_RECT = 2
+        private const val KIND_NONE = 3
+
+        /** How each style shapes its play button, and a rectangle's half width and corner radius. */
+        private val PLAY_KIND =
+            intArrayOf(
+                KIND_DISC,
+                KIND_DISC,
+                KIND_RECT,
+                KIND_DISC,
+                KIND_RECT,
+                KIND_DISC,
+                KIND_RING,
+                KIND_RECT,
+                KIND_DISC,
+                KIND_NONE,
+            )
+        private val PLAY_HALF_W = floatArrayOf(0f, 0f, 28f, 0f, 24f, 0f, 0f, 27f, 0f, 0f)
+        private val PLAY_RX = floatArrayOf(0f, 0f, 24f, 0f, 12f, 0f, 0f, 0f, 0f, 0f)
+
+        /** Each style's scale on its side glyphs. */
+        private val GLYPH_SCALE = floatArrayOf(1f, 1f, 1f, 0.7f, 1f, 0.8f, 1f, 1f, 0.9f, 1f)
+        private const val BLUE_PLAY_SCALE = 1.4f
+        private const val OUTER_R = 22f
+        private const val SQUARE_RX = 10f
+        private const val FRAME_STROKE = 2f
+        private const val SKIP_STROKE = 2.4f
+        private const val SEEK_STROKE = 2.2f
+        private const val PLAY_RING_STROKE = 3f
+        private const val PILL_HALF_W = 136f
+        private const val PILL_HALF_H = 28f
+        private const val UPRIGHT_HALF_W = 24f
+        private const val UPRIGHT_HALF_H = 76f
+        private const val SEG_HALF_W = 136f
+        private const val SEG_HALF_H = 24f
+        private const val SEG_RX = 12f
+        private val SEG_DIVIDERS = floatArrayOf(-82f, -27f, 27f, 82f)
+        private const val PAUSE_LEFT = -6f
+        private const val PAUSE_RIGHT = 1.5f
+        private const val PAUSE_W = 4.5f
+        private const val PAUSE_HALF_H = 9f
+        private const val PAUSE_RX = 1.5f
+        private const val PLAY_TRI_BACK = 5f
+        private const val PLAY_TRI_TIP = 8f
+        private const val SEEK_RING_R = 13f
+        private const val SEEK_HEAD = 6f
+        private const val SEEK_TILE_TEXT = 10f
+        private const val SEEK_TILE_TEXT3 = 8f
+        private const val SEEK_TEXT_DROP = 4f
+        private const val RING_SHOULDER = 0.7f
+        private const val SKIP_BAR = 8f
+        private const val SKIP_TIP = 4f
+
+        /** Previous ([side] -1) or next (1): a bar on the [side] edge and a triangle pointing away from it. */
+        private fun skipShape(side: Float): Path =
+            Path().apply {
+                moveTo(side * SKIP_BAR, -PAUSE_HALF_H)
+                lineTo(side * SKIP_BAR, PAUSE_HALF_H)
+                moveTo(-side * SKIP_BAR, -PAUSE_HALF_H)
+                lineTo(side * SKIP_TIP, 0f)
+                lineTo(-side * SKIP_BAR, PAUSE_HALF_H)
+                close()
+            }
+
+        /** A seek button's ring, open at the top, with its arrow head at the cut, around the origin. */
+        private fun seekShape(back: Boolean): Path {
+            val side = if (back) -1f else 1f
+            val r = SEEK_RING_R
+            val shoulderX = side * r * RING_SHOULDER
+            val shoulderY = -r * RING_SHOULDER
+            return Path().apply {
+                moveTo(shoulderX, shoulderY)
+                arcTo(RectF(-r, -r, r, r), if (back) -135f else -45f, if (back) -315f else 315f)
+                moveTo(shoulderX, shoulderY - SEEK_HEAD)
+                lineTo(shoulderX, shoulderY)
+                lineTo(shoulderX - side * SEEK_HEAD, shoulderY)
+            }
+        }
     }
 }
