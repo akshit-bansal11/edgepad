@@ -18,15 +18,15 @@ object NetworkTiles {
     private val BOUNDS =
         arrayOf<TileBounds?>(
             null,
-            TileBounds(30f, 64f, 270f, 98f),
-            TileBounds(30f, 40f, 270f, 140f),
-            TileBounds(90f, 34f, 260f, 122f),
-            TileBounds(30f, 50f, 270f, 122f),
-            TileBounds(28f, 62f, 272f, 98f),
-            TileBounds(28f, 50f, 272f, 112f),
-            TileBounds(50f, 50f, 250f, 122f),
-            TileBounds(30f, 30f, 270f, 140f),
-            TileBounds(30f, 66f, 270f, 98f),
+            TileBounds(49f, 65f, 252f, 94f),
+            TileBounds(25f, 35f, 275f, 142f),
+            TileBounds(91f, 29f, 212f, 127f),
+            TileBounds(59f, 40f, 241f, 125f),
+            TileBounds(24f, 58f, 276f, 102f),
+            TileBounds(25f, 50f, 274f, 114f),
+            TileBounds(67f, 38f, 234f, 123f),
+            TileBounds(26f, 26f, 275f, 142f),
+            TileBounds(64f, 63f, 237f, 100f),
         )
 
     fun bounds(style: Int): TileBounds? = BOUNDS.getOrNull(style)
@@ -55,8 +55,8 @@ internal class NetworkStyles(
         val up = look.shows(OverlayPart.UPLOAD)
         when (style) {
             1 -> {
-                if (down) row(canvas, slot.primary, 92f, 86f, 17f, Type.bold, false, Paint.Align.CENTER)
-                if (up) row(canvas, slot.secondary, 208f, 86f, 17f, Type.bold, true, Paint.Align.CENTER)
+                if (down) row(canvas, slot.primary, 92f, 86f, 17f, Type.bold, false, Paint.Align.CENTER, 86f)
+                if (up) row(canvas, slot.secondary, 208f, 86f, 17f, Type.bold, true, Paint.Align.CENTER, 86f)
             }
 
             2 -> {
@@ -66,17 +66,17 @@ internal class NetworkStyles(
             3 -> {
                 if (down) {
                     arrowBox(canvas, 96f, 34f, false)
-                    text(canvas, slot.primary, 140f, 57f, 17f, Type.face, hue(false), Paint.Align.LEFT)
+                    text(canvas, slot.primary, 140f, 57f, 17f, Type.face, hue(false), Paint.Align.LEFT, 72f)
                 }
                 if (up) {
                     arrowBox(canvas, 96f, 88f, true)
-                    text(canvas, slot.secondary, 140f, 111f, 17f, Type.face, hue(true), Paint.Align.LEFT)
+                    text(canvas, slot.secondary, 140f, 111f, 17f, Type.face, hue(true), Paint.Align.LEFT, 72f)
                 }
             }
 
             4 -> {
-                if (down) text(canvas, slot.primary, 150f, 88f, 44f, Type.black, hue(false), Paint.Align.CENTER)
-                if (up) row(canvas, slot.secondary, 150f, 118f, 14f, Type.bold, true, Paint.Align.CENTER)
+                if (down) text(canvas, slot.primary, 150f, 88f, 44f, Type.black, hue(false), Paint.Align.CENTER, 180f)
+                if (up) row(canvas, slot.secondary, 150f, 118f, 14f, Type.bold, true, Paint.Align.CENTER, 180f)
             }
 
             5 -> {
@@ -90,11 +90,11 @@ internal class NetworkStyles(
             7 -> {
                 if (down) {
                     glyph(canvas, 100f, 68f, 28f, false, hue(false), 5f)
-                    text(canvas, slot.primary, 100f, 116f, 15f, Type.bold, kit.primaryInk, Paint.Align.CENTER)
+                    text(canvas, slot.primary, 100f, 116f, 15f, Type.bold, kit.primaryInk, Paint.Align.CENTER, 66f)
                 }
                 if (up) {
                     glyph(canvas, 200f, 68f, 28f, true, hue(true), 5f)
-                    text(canvas, slot.secondary, 200f, 116f, 15f, Type.bold, kit.primaryInk, Paint.Align.CENTER)
+                    text(canvas, slot.secondary, 200f, 116f, 15f, Type.bold, kit.primaryInk, Paint.Align.CENTER, 66f)
                 }
             }
 
@@ -103,8 +103,9 @@ internal class NetworkStyles(
             }
 
             else -> {
-                if (down) row(canvas, slot.primary, 104f, 90f, 20f, Type.face, false, Paint.Align.CENTER)
-                if (up) row(canvas, slot.secondary, 196f, 90f, 20f, Type.face, true, Paint.Align.CENTER)
+                // The design is 24 thin; Lato Light is not bundled, so the regular face stands in.
+                if (down) row(canvas, slot.primary, 104f, 90f, 24f, Type.face, false, Paint.Align.CENTER, 78f)
+                if (up) row(canvas, slot.secondary, 196f, 90f, 24f, Type.face, true, Paint.Align.CENTER, 78f)
             }
         }
         kit.endTile(canvas)
@@ -137,11 +138,11 @@ internal class NetworkStyles(
         val ring = kit.stats
         val peak = peak(ring)
         if (down) {
-            row(canvas, slot.primary, 30f, 52f, 13f, Type.bold, false, Paint.Align.LEFT)
+            row(canvas, slot.primary, 30f, 52f, 13f, Type.bold, false, Paint.Align.LEFT, 240f)
             spark(canvas, ring, StatsRing.DOWN, peak, 30f, 58f, 240f, 30f, hue(false))
         }
         if (up) {
-            row(canvas, slot.secondary, 30f, 110f, 13f, Type.bold, true, Paint.Align.LEFT)
+            row(canvas, slot.secondary, 30f, 110f, 13f, Type.bold, true, Paint.Align.LEFT, 240f)
             spark(canvas, ring, StatsRing.UP, peak, 30f, 116f, 240f, 22f, hue(true))
         }
     }
@@ -156,13 +157,13 @@ internal class NetworkStyles(
             kit.tFill.color = kit.faded(kit.downHue, CHIP_ALPHA)
             kit.rect.set(28f, 62f, 146f, 98f)
             canvas.drawRoundRect(kit.rect, 18f, 18f, kit.tFill)
-            row(canvas, slot.primary, 87f, 86f, 15f, Type.bold, false, Paint.Align.CENTER)
+            row(canvas, slot.primary, 87f, 86f, 15f, Type.bold, false, Paint.Align.CENTER, 100f)
         }
         if (up) {
             kit.tFill.color = kit.faded(kit.upHue, CHIP_ALPHA)
             kit.rect.set(154f, 62f, 272f, 98f)
             canvas.drawRoundRect(kit.rect, 18f, 18f, kit.tFill)
-            row(canvas, slot.secondary, 213f, 86f, 15f, Type.bold, true, Paint.Align.CENTER)
+            row(canvas, slot.secondary, 213f, 86f, 15f, Type.bold, true, Paint.Align.CENTER, 100f)
         }
     }
 
@@ -198,7 +199,7 @@ internal class NetworkStyles(
             kit.rect.set(54f, y - 4f, 54f + maxOf(10f, 140f * latest / peak), y + 6f)
             canvas.drawRoundRect(kit.rect, 5f, 5f, kit.tFill)
         }
-        text(canvas, speed, 270f, y + 6f, 14f, Type.bold, kit.primaryInk, Paint.Align.RIGHT)
+        text(canvas, speed, 270f, y + 6f, 14f, Type.bold, kit.primaryInk, Paint.Align.RIGHT, 70f)
     }
 
     private fun mirror(
@@ -214,8 +215,8 @@ internal class NetworkStyles(
         kit.tStroke.color = kit.outlineInk
         kit.tStroke.strokeWidth = 1f
         canvas.drawLine(30f, 80f, 270f, 80f, kit.tStroke)
-        if (down) row(canvas, slot.primary, 270f, 42f, 12f, Type.bold, false, Paint.Align.RIGHT)
-        if (up) row(canvas, slot.secondary, 270f, 136f, 12f, Type.bold, true, Paint.Align.RIGHT)
+        if (down) row(canvas, slot.primary, 270f, 42f, 12f, Type.bold, false, Paint.Align.RIGHT, 110f)
+        if (up) row(canvas, slot.secondary, 270f, 136f, 12f, Type.bold, true, Paint.Align.RIGHT, 110f)
     }
 
     /** The larger of the two series' highest values, so a download and an upload share one scale. At least 1. */
@@ -345,7 +346,10 @@ internal class NetworkStyles(
         canvas.drawPath(kit.path, kit.tStroke)
     }
 
-    /** An arrow glyph, a gap and [speed] in the direction's hue; [x] is the row's left, middle or right. */
+    /**
+     * An arrow glyph, a gap and [speed] in the direction's hue; [x] is the row's left, middle or right. The whole row
+     * shrinks evenly to fit [room] tile units.
+     */
     private fun row(
         canvas: Canvas,
         speed: String,
@@ -355,11 +359,15 @@ internal class NetworkStyles(
         face: Typeface,
         up: Boolean,
         align: Paint.Align,
+        room: Float,
     ) {
         kit.tText.typeface = face
         kit.tText.textSize = size
-        val glyphWidth = size * ARROW_SHARE
-        val gap = size * GAP_SHARE
+        val natural = size * (ARROW_SHARE + GAP_SHARE) + kit.tText.measureText(speed)
+        val fit = size * minOf(1f, room / natural)
+        kit.tText.textSize = fit
+        val glyphWidth = fit * ARROW_SHARE
+        val gap = fit * GAP_SHARE
         val total = glyphWidth + gap + kit.tText.measureText(speed)
         val start =
             when (align) {
@@ -367,8 +375,8 @@ internal class NetworkStyles(
                 Paint.Align.RIGHT -> x - total
                 else -> x
             }
-        glyph(canvas, start + glyphWidth / 2, baseline - size * MID_SHARE, size * ARROW_SHARE, up, hue(up), size / 8f)
-        text(canvas, speed, start + glyphWidth + gap, baseline, size, face, hue(up), Paint.Align.LEFT)
+        glyph(canvas, start + glyphWidth / 2, baseline - fit * MID_SHARE, fit * ARROW_SHARE, up, hue(up), fit / 8f)
+        text(canvas, speed, start + glyphWidth + gap, baseline, fit, face, hue(up), Paint.Align.LEFT, room)
     }
 
     private fun text(
@@ -380,13 +388,8 @@ internal class NetworkStyles(
         face: Typeface,
         color: Int,
         align: Paint.Align,
-    ) {
-        kit.tText.typeface = face
-        kit.tText.textSize = size
-        kit.tText.color = color
-        kit.tText.textAlign = align
-        canvas.drawText(value, x, baseline, kit.tText)
-    }
+        maxWidth: Float,
+    ) = kit.fitText(canvas, value, x, baseline, size, maxWidth, face, color, align)
 
     /** Download teal, upload amber, at the stat cards' strength. */
     private fun hue(up: Boolean): Int = kit.faded(if (up) kit.upHue else kit.downHue, kit.cardAlpha)
