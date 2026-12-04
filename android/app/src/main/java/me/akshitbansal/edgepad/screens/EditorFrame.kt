@@ -67,6 +67,11 @@ object EditorFrame {
         onRetitle: (((CharSequence) -> Unit) -> Unit)? = null,
         /** Shows a Done beside the options button that leaves the editor; every change is saved as it is made. */
         done: (() -> Unit)? = null,
+        /**
+         * The canvas is a picture of the whole screen (the surface's layouts): it keeps the screen's full size and
+         * is shrunk as one under the bar, so a piece placed at its bottom edge sits at the surface's bottom edge.
+         */
+        wholeScreen: Boolean = false,
         options: (close: () -> Unit) -> View,
     ): FrameLayout {
         val root = FrameLayout(ui.context).apply { setBackgroundColor(ui.palette.background) }
@@ -140,11 +145,21 @@ object EditorFrame {
             open.holder = bar
             // The canvas starts under the bar, not behind it, so the bar never covers part of what is edited.
             bar.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
-                val params = canvas.layoutParams as FrameLayout.LayoutParams
-                if (params.topMargin != bottom - top) {
-                    params.topMargin = bottom - top
-                    canvas.layoutParams = params
+                if (wholeScreen) {
+                    fitUnder(canvas, bottom - top)
+                } else {
+                    val params = canvas.layoutParams as FrameLayout.LayoutParams
+                    if (params.topMargin != bottom - top) {
+                        params.topMargin = bottom - top
+                        canvas.layoutParams = params
+                    }
                 }
+            }
+            // Owner, 2026-12-04: a canvas shortened by the bar laid pieces out for a shorter screen than the phone's,
+            // so a widget put at its bottom stood off the surface's bottom edge. The whole-screen canvas keeps the
+            // screen's size and ratio and is scaled down whole instead; touches reach it through the same scale.
+            if (wholeScreen) {
+                canvas.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitUnder(canvas, bar.height) }
             }
             root.addView(
                 bar,
@@ -283,6 +298,21 @@ object EditorFrame {
 
     private fun fill() =
         FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+
+    /** Shrinks a full-screen [canvas] whole, ratio kept, into the room below a bar [barHeight] tall, centred across. */
+    private fun fitUnder(
+        canvas: View,
+        barHeight: Int,
+    ) {
+        val height = canvas.height
+        if (height == 0) return
+        val scale = (height - barHeight).toFloat() / height
+        canvas.pivotX = canvas.width / 2f
+        canvas.pivotY = 0f
+        canvas.scaleX = scale
+        canvas.scaleY = scale
+        canvas.translationY = barHeight.toFloat()
+    }
 
     /** The clear room on each side between a round button's drawn circle and its touch target. */
     private fun slack(ui: Ui) = (ui.dp(Space.TOUCH) - ui.dp(ROUND_DP)) / 2
