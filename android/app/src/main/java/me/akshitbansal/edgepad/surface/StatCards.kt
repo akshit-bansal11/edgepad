@@ -49,6 +49,7 @@ class StatCards(
     private val metrics = context.resources.displayMetrics
     private val hues = IntArray(StatMetric.entries.size) { context.getColor(StatMetric.entries[it].hue) }
     private val netHue = context.getColor(R.color.stat_net)
+    private val upHue = context.getColor(R.color.stat_up)
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val stroke =
@@ -174,7 +175,10 @@ class StatCards(
     /** How wide [rate] draws: the arrow's box, a gap and the speed. */
     fun rateWidth(speed: String): Float = dp(ARROW_BOX_DP + Space.S) + rateInk.measureText(speed)
 
-    /** Draws an arrow in a rounded square with [speed] after it, from [left], centred on [centreY]. */
+    /**
+     * Draws an arrow in a rounded square with [speed] after it, from [left], centred on [centreY]. With [uploadAmber]
+     * the upload is drawn in amber.
+     */
     fun rate(
         canvas: Canvas,
         left: Float,
@@ -182,8 +186,9 @@ class StatCards(
         up: Boolean,
         speed: String,
         alpha: Int = OPAQUE,
+        uploadAmber: Boolean = false,
     ) {
-        val hue = faded(netHue, alpha)
+        val hue = faded(if (uploadAmber && up) upHue else netHue, alpha)
         val side = dp(ARROW_BOX_DP)
         stroke.color = hue
         stroke.strokeWidth = dp(STROKE_DP)
