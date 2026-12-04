@@ -754,7 +754,19 @@ class ControlSurface(
         val style = transportLook.style
         // The drawn box first (into the rects, overwritten below), so its centre keeps above the floor.
         val box = transportRects
-        PieceGeometry.transportBox(w, h, tx, ty, density, scale, Space.TOUCH, box, seek = true, style = style)
+        PieceGeometry.transportBox(
+            w,
+            h,
+            tx,
+            ty,
+            density,
+            scale,
+            Space.TOUCH,
+            box,
+            seek = true,
+            style = style,
+            hidden = transportLook.hidden,
+        )
         OverlayPlacement.clampFractions(tx, ty, (box[2] - box[0]) / 2, (box[3] - box[1]) / 2, w, h, placeInset, placed)
         PieceGeometry.transport(
             w,
@@ -812,7 +824,7 @@ class ControlSurface(
     ) {
         val (nx, ny) = pieces.getValue(MediaPiece.NOW_PLAYING)
         val style = nowLook.style
-        val bounds = NowPlayingTiles.bounds(style)
+        val bounds = NowPlayingTiles.bounds(style, nowLook.hidden)
         val unit = NowPlayingTiles.UNIT_DP * density * nowLook.scale
         val half: Float
         val tall: Float
@@ -833,7 +845,7 @@ class ControlSurface(
         OverlayPlacement.clampCentre(nx, ny, half, tall, w, h, placeInset, placed)
         nowPlayingBox.set(placed[0] - half, placed[1] - tall, placed[0] + half, placed[1] + tall)
         val touch = dp(Space.TOUCH) / 2
-        val line = NowPlayingTiles.progressLine(style)
+        val line = NowPlayingTiles.progressLine(style, nowLook.hidden)
         when {
             !nowLook.shows(OverlayPart.PROGRESS) -> {
                 progressHit.setEmpty()

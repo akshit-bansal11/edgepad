@@ -543,16 +543,28 @@ object OverlayLayoutScreen {
             val look = item.look
             val widget = item.overlay.widget
             if (widget != null) {
-                // Hidden parts do not shrink the box, on the surface or here.
-                val (bw, bh) = WidgetPainter.boxSize(widget, w, h, density, look.scale, fontScale, look.style)
+                val (bw, bh) =
+                    WidgetPainter.boxSize(widget, w, h, density, look.scale, fontScale, look.style, look.hidden)
                 half[0] = bw / 2
                 half[1] = bh / 2
                 return
             }
             if (item.overlay == Overlay.NOW_PLAYING) {
-                PieceGeometry.nowPlayingStyled(w, h, 0f, 0f, density, look.scale, look.style, rects)
+                PieceGeometry.nowPlayingStyled(w, h, 0f, 0f, density, look.scale, look.style, rects, look.hidden)
             } else {
-                PieceGeometry.transportBox(w, h, 0f, 0f, density, look.scale, Space.TOUCH, rects, seek, look.style)
+                PieceGeometry.transportBox(
+                    w,
+                    h,
+                    0f,
+                    0f,
+                    density,
+                    look.scale,
+                    Space.TOUCH,
+                    rects,
+                    seek,
+                    look.style,
+                    look.hidden,
+                )
             }
             half[0] = (rects[2] - rects[0]) / 2
             half[1] = (rects[3] - rects[1]) / 2

@@ -297,7 +297,15 @@ class WidgetPainter(
         dirty = true
         for (slot in slots) {
             val look = slot.look
-            val (bw, bh) = boxSize(slot.widget, w, h, kit.density, fontScale = kit.fontScale, style = look.style)
+            val (bw, bh) = boxSize(
+                slot.widget,
+                w,
+                h,
+                kit.density,
+                fontScale = kit.fontScale,
+                style = look.style,
+                hidden = look.hidden,
+            )
             val s = fitScale(look.scale, bw, bh, w, h)
             val (fx, fy) = slot.at
             // Kept on the screen whatever the fraction says, at the size it is drawn.
@@ -406,7 +414,7 @@ class WidgetPainter(
         scale: Float,
     ) {
         val slot = slots.firstOrNull { it.widget == widget } ?: return
-        val (bw, bh) = baseSize(widget, w, h, kit.density, kit.fontScale, slot.look.style)
+        val (bw, bh) = baseSize(widget, w, h, kit.density, kit.fontScale, slot.look.style, slot.look.hidden)
         val widthChanged = slot.box.width() != bw
         slot.box.set(cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)
         slot.drawScale = fitScale(scale, bw, bh, w, h)
@@ -482,8 +490,9 @@ class WidgetPainter(
             scale: Float = 1f,
             fontScale: Float = 1f,
             style: Int = 0,
+            hidden: Int = 0,
         ): Pair<Float, Float> {
-            val (bw, bh) = baseSize(widget, w, h, density, fontScale, style)
+            val (bw, bh) = baseSize(widget, w, h, density, fontScale, style, hidden)
             val s = fitScale(scale, bw, bh, w, h)
             return bw * s to bh * s
         }
@@ -504,10 +513,11 @@ class WidgetPainter(
             density: Float,
             fontScale: Float,
             style: Int,
+            hidden: Int,
         ): Pair<Float, Float> {
             // A larger system font grows the boxes with it, so their captions keep their room (UX-69).
             val grow = fontScale.coerceIn(1f, MAX_FONT_GROW)
-            val tile = tileBounds(widget, style)
+            val tile = tileBounds(widget, style, hidden)
             if (tile != null) {
                 val unit = tileUnitDp(widget) * density * grow
                 return tile.width * unit to tile.height * unit
@@ -536,12 +546,13 @@ class WidgetPainter(
         private fun tileBounds(
             widget: SurfaceWidget,
             style: Int,
+            hidden: Int,
         ): TileBounds? =
             when (widget) {
-                SurfaceWidget.CLOCK -> ClockTiles.bounds(style)
-                SurfaceWidget.SYSTEM -> StatsTiles.bounds(style)
-                SurfaceWidget.NETWORK -> NetworkTiles.bounds(style)
-                SurfaceWidget.AI -> AiTiles.bounds(style)
+                SurfaceWidget.CLOCK -> ClockTiles.bounds(style, hidden)
+                SurfaceWidget.SYSTEM -> StatsTiles.bounds(style, hidden)
+                SurfaceWidget.NETWORK -> NetworkTiles.bounds(style, hidden)
+                SurfaceWidget.AI -> AiTiles.bounds(style, hidden)
             }
 
         private fun tileUnitDp(widget: SurfaceWidget): Float =
