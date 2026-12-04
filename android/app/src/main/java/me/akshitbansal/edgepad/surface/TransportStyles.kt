@@ -195,10 +195,12 @@ internal class TransportStyles(
                 kit.tFill.color = kit.faint
                 centredRect(canvas, PILL_HALF_W, PILL_HALF_H, PILL_HALF_H, kit.tFill)
             }
+
             UPRIGHT -> {
                 kit.tFill.color = kit.faint
                 centredRect(canvas, UPRIGHT_HALF_W, UPRIGHT_HALF_H, UPRIGHT_HALF_W, kit.tFill)
             }
+
             else -> {
                 stroke(kit.faint, FRAME_STROKE, Paint.Cap.BUTT)
                 centredRect(canvas, SEG_HALF_W, SEG_HALF_H, SEG_RX, kit.tStroke)
@@ -303,10 +305,12 @@ internal class TransportStyles(
                 kit.tFill.color = kit.accent
                 canvas.drawCircle(0f, 0f, radius, kit.tFill)
             }
+
             KIND_RING -> {
                 stroke(kit.accent, PLAY_RING_STROKE, Paint.Cap.BUTT)
                 canvas.drawCircle(0f, 0f, radius, kit.tStroke)
             }
+
             KIND_RECT -> {
                 kit.tFill.color = kit.accent
                 centredRect(canvas, PLAY_HALF_W[style], radius, PLAY_RX[style], kit.tFill)

@@ -58,9 +58,11 @@ internal class NetworkStyles(
                 if (down) row(canvas, slot.primary, 92f, 86f, 17f, Type.bold, false, Paint.Align.CENTER)
                 if (up) row(canvas, slot.secondary, 208f, 86f, 17f, Type.bold, true, Paint.Align.CENTER)
             }
+
             2 -> {
                 graph(canvas, slot, down, up)
             }
+
             3 -> {
                 if (down) {
                     arrowBox(canvas, 96f, 34f, false)
@@ -71,16 +73,20 @@ internal class NetworkStyles(
                     text(canvas, slot.secondary, 140f, 111f, 17f, Type.face, hue(true), Paint.Align.LEFT)
                 }
             }
+
             4 -> {
                 if (down) text(canvas, slot.primary, 150f, 88f, 44f, Type.black, hue(false), Paint.Align.CENTER)
                 if (up) row(canvas, slot.secondary, 150f, 118f, 14f, Type.bold, true, Paint.Align.CENTER)
             }
+
             5 -> {
                 chips(canvas, slot, down, up)
             }
+
             6 -> {
                 bars(canvas, slot, down, up)
             }
+
             7 -> {
                 if (down) {
                     glyph(canvas, 100f, 68f, 28f, false, hue(false), 5f)
@@ -91,9 +97,11 @@ internal class NetworkStyles(
                     text(canvas, slot.secondary, 200f, 116f, 15f, Type.bold, kit.primaryInk, Paint.Align.CENTER)
                 }
             }
+
             8 -> {
                 mirror(canvas, slot, down, up)
             }
+
             else -> {
                 if (down) row(canvas, slot.primary, 104f, 90f, 20f, Type.face, false, Paint.Align.CENTER)
                 if (up) row(canvas, slot.secondary, 196f, 90f, 20f, Type.face, true, Paint.Align.CENTER)
@@ -296,7 +304,7 @@ internal class NetworkStyles(
         canvas.drawPath(kit.path, kit.tFill)
     }
 
-    /** An arrow in a rounded square, [x],[y] its top left corner, 34 tile units wide. */
+    /** An arrow in a rounded square, [x], [y] its top left corner, 34 tile units wide. */
     private fun arrowBox(
         canvas: Canvas,
         x: Float,
@@ -311,7 +319,7 @@ internal class NetworkStyles(
         glyph(canvas, x + 17f, y + 17f, 16f, up, color, 2.2f)
     }
 
-    /** A shaft with a two-stroke head, [size] tall, centred on [cx],[cy] and pointing up or down. */
+    /** A shaft with a two-stroke head, [size] tall, centred on [cx], [cy] and pointing up or down. */
     private fun glyph(
         canvas: Canvas,
         cx: Float,

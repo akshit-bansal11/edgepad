@@ -54,27 +54,35 @@ internal class AiStyles(
             1 -> {
                 bar(canvas, slot, f, agent)
             }
+
             2 -> {
                 half(canvas, slot, f, agent)
             }
+
             3 -> {
                 big(canvas, slot, agent)
             }
+
             4 -> {
                 battery(canvas, slot, f, agent)
             }
+
             5 -> {
                 dots(canvas, slot, agent)
             }
+
             6 -> {
                 upright(canvas, slot, f, agent)
             }
+
             7 -> {
                 card(canvas, slot, f, agent)
             }
+
             8 -> {
                 both(canvas, slot, f, agent)
             }
+
             else -> {
                 thin(canvas, slot, f, agent)
             }
