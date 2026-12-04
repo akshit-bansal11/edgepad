@@ -187,8 +187,7 @@ object OverlayLayoutScreen {
                 .filter(settings::overlayOn)
                 .map { o ->
                     OverlayItem(o, context.getString(o.nameRes), settings.overlayLook(o), settings.overlayAt(o))
-                }
-                .toMutableList()
+                }.toMutableList()
         private var dragging: OverlayItem? = null
         private var downX = 0f
         private var downY = 0f
