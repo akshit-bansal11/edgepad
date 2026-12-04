@@ -10,35 +10,195 @@ import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.blob.MediaIconStore
 
-/** The now-playing styles' design tiles, pure so geometry and tests read them. Null keeps the first style's box. */
+/**
+ * The now-playing styles' design tiles, pure so geometry and tests read them. Null keeps the first style's box.
+ * Hidden parts close up: a box is the union of the shown parts' extents, padded by 4; the progress below the app
+ * line rises by its pitch, and a card frame shrinks with its content. Worked out once per (style, hidden) pair.
+ */
 object NowPlayingTiles {
     const val UNIT_DP = 1f
-    private val BOUNDS = arrayOfNulls<TileBounds>(Overlay.NOW_PLAYING.styles)
-    private val LINES = arrayOfNulls<TileBounds>(Overlay.NOW_PLAYING.styles)
+    private const val SLOTS = 32
+    private const val PAD = 4f
+    private val ICON = OverlayRules.bit(Overlay.NOW_PLAYING, OverlayPart.APP_ICON)
+    private val LINE = OverlayRules.bit(Overlay.NOW_PLAYING, OverlayPart.APP_LINE)
+    private val PROGRESS = OverlayRules.bit(Overlay.NOW_PLAYING, OverlayPart.PROGRESS)
+    private val NO_FRAME = TileBounds(0f, 0f, 0f, 0f)
+    private val BOUNDS = arrayOfNulls<TileBounds>(Overlay.NOW_PLAYING.styles * SLOTS)
+    private val LINES = arrayOfNulls<TileBounds>(Overlay.NOW_PLAYING.styles * SLOTS)
+    private val FRAMES = arrayOfNulls<TileBounds>(Overlay.NOW_PLAYING.styles * SLOTS)
+    private val LIFTS = FloatArray(Overlay.NOW_PLAYING.styles * SLOTS)
+
+    /**
+     * One style's parts as left, top, right, bottom extents in tile units; the title always stays. [track] is the
+     * progress line's x1, y, x2; [pitch] is how far the progress rises when the app line is hidden; [ringed] means
+     * the progress is the icon's ring, so it goes with the icon; [frameX] and [frameY] are a card frame's margins.
+     */
+    private class Parts(
+        val title: FloatArray,
+        val icon: FloatArray? = null,
+        val line: FloatArray? = null,
+        val progress: FloatArray? = null,
+        val track: FloatArray? = null,
+        val pitch: Float = 0f,
+        val ringed: Boolean = false,
+        val frameX: Float = 0f,
+        val frameY: Float = 0f,
+    )
 
     init {
-        // Measured from the design's SVG (strokes included), padded by 4 and clamped; the text styles span their clip.
-        BOUNDS[1] = TileBounds(24f, 61f, 273f, 103f)
-        BOUNDS[2] = TileBounds(18f, 30f, 282f, 130f)
-        BOUNDS[3] = TileBounds(60f, 20f, 240f, 138f)
-        BOUNDS[4] = TileBounds(25f, 42f, 276f, 132f)
-        BOUNDS[5] = TileBounds(26f, 44f, 274f, 116f)
-        BOUNDS[6] = TileBounds(16f, 56f, 284f, 104f)
-        BOUNDS[7] = TileBounds(18f, 36f, 282f, 124f)
-        BOUNDS[8] = TileBounds(107f, 8f, 194f, 152f)
-        BOUNDS[9] = TileBounds(30f, 50f, 270f, 112f)
-        LINES[1] = TileBounds(29f, 98f, 268f, 98f)
-        LINES[2] = TileBounds(114f, 110f, 262f, 110f)
-        LINES[3] = TileBounds(80f, 132f, 220f, 132f)
-        LINES[4] = TileBounds(30f, 126f, 270f, 126f)
-        LINES[8] = TileBounds(112f, 146f, 188f, 146f)
+        // Measured from the design's SVG (strokes included); the text styles span their clip.
+        fill(
+            1,
+            Parts(
+                title = floatArrayOf(58f, 66f, 180f, 86f),
+                icon = floatArrayOf(29f, 65f, 51f, 87f),
+                line = floatArrayOf(180f, 66f, 268f, 86f),
+                progress = floatArrayOf(28f, 97f, 269f, 99f),
+                track = floatArrayOf(29f, 98f, 268f),
+            ),
+        )
+        fill(
+            2,
+            Parts(
+                title = floatArrayOf(114f, 58f, 266f, 77f),
+                icon = floatArrayOf(34f, 46f, 102f, 114f),
+                line = floatArrayOf(114f, 79f, 266f, 97f),
+                progress = floatArrayOf(114f, 108f, 262f, 112f),
+                track = floatArrayOf(114f, 110f, 262f),
+                pitch = 20f,
+                frameX = 12f,
+                frameY = 12f,
+            ),
+        )
+        fill(
+            3,
+            Parts(
+                title = floatArrayOf(64f, 77f, 236f, 94f),
+                icon = floatArrayOf(130f, 24f, 170f, 64f),
+                line = floatArrayOf(64f, 101f, 236f, 115f),
+                progress = floatArrayOf(80f, 130f, 220f, 134f),
+                track = floatArrayOf(80f, 132f, 220f),
+                pitch = 22f,
+            ),
+        )
+        fill(
+            4,
+            Parts(
+                title = floatArrayOf(29f, 46f, 272f, 84f),
+                line = floatArrayOf(29f, 92f, 272f, 108f),
+                progress = floatArrayOf(29f, 124f, 272f, 128f),
+                track = floatArrayOf(30f, 126f, 270f),
+                pitch = 26f,
+            ),
+        )
+        // The ring is the progress around the icon, so hiding the icon hides the ring too.
+        fill(
+            5,
+            Parts(
+                title = floatArrayOf(106f, 64f, 270f, 80f),
+                icon = floatArrayOf(42f, 60f, 82f, 100f),
+                line = floatArrayOf(106f, 88f, 270f, 102f),
+                progress = floatArrayOf(30f, 48f, 94f, 112f),
+                ringed = true,
+            ),
+        )
+        // The title and the app line share one row, so hiding the line leaves the strip as it was.
+        fill(6, Parts(title = floatArrayOf(20f, 60f, 280f, 100f)))
+        fill(
+            7,
+            Parts(
+                title = floatArrayOf(78f, 56f, 264f, 82f),
+                icon = floatArrayOf(36f, 64f, 68f, 96f),
+                line = floatArrayOf(78f, 86f, 264f, 104f),
+                frameX = 14f,
+                frameY = 16f,
+            ),
+        )
+        fill(
+            8,
+            Parts(
+                title = floatArrayOf(111f, 98f, 190f, 114f),
+                icon = floatArrayOf(111f, 12f, 189f, 88f),
+                line = floatArrayOf(111f, 117f, 190f, 131f),
+                progress = floatArrayOf(111f, 144f, 190f, 148f),
+                track = floatArrayOf(112f, 146f, 188f),
+                pitch = 18f,
+            ),
+        )
+        fill(
+            9,
+            Parts(
+                title = floatArrayOf(34f, 54f, 266f, 84f),
+                line = floatArrayOf(34f, 90f, 266f, 108f),
+            ),
+        )
     }
 
-    /** The style's tight content box in tile units, or null for the first style's box sized by its text. */
-    fun bounds(style: Int): TileBounds? = BOUNDS.getOrNull(style)
+    private fun fill(
+        style: Int,
+        p: Parts,
+    ) {
+        for (h in 0 until SLOTS) {
+            val icon = p.icon != null && h and ICON == 0
+            val line = p.line != null && h and LINE == 0
+            val progress = p.progress != null && h and PROGRESS == 0 && (!p.ringed || icon)
+            val lift = if (p.line != null && !line) p.pitch else 0f
+            val box = p.title.copyOf()
+            if (icon) grow(box, p.icon, 0f)
+            if (line) grow(box, p.line, 0f)
+            if (progress) grow(box, p.progress, lift)
+            val i = style * SLOTS + h
+            val fx = p.frameX
+            val fy = p.frameY
+            BOUNDS[i] = TileBounds(box[0] - fx - PAD, box[1] - fy - PAD, box[2] + fx + PAD, box[3] + fy + PAD)
+            if (fx > 0f) FRAMES[i] = TileBounds(box[0] - fx, box[1] - fy, box[2] + fx, box[3] + fy)
+            val t = p.track
+            if (progress && t != null) LINES[i] = TileBounds(t[0], t[1] - lift, t[2], t[1] - lift)
+            LIFTS[i] = lift
+        }
+    }
 
-    /** The progress line's x1..x2 at its y, as a zero-height box in tile units, or null when the style has none. */
-    fun progressLine(style: Int): TileBounds? = LINES.getOrNull(style)
+    /** [box] widened to hold [r], which sits [dy] higher than drawn. */
+    private fun grow(
+        box: FloatArray,
+        r: FloatArray?,
+        dy: Float,
+    ) {
+        if (r == null) return
+        box[0] = minOf(box[0], r[0])
+        box[1] = minOf(box[1], r[1] - dy)
+        box[2] = maxOf(box[2], r[2])
+        box[3] = maxOf(box[3], r[3] - dy)
+    }
+
+    private fun index(
+        style: Int,
+        hidden: Int,
+    ): Int = style * SLOTS + (hidden and SLOTS - 1)
+
+    /** The style's tight content box in tile units with [hidden] parts closed up, or null for the first style. */
+    fun bounds(
+        style: Int,
+        hidden: Int = 0,
+    ): TileBounds? = if (style in 1 until Overlay.NOW_PLAYING.styles) BOUNDS[index(style, hidden)] else null
+
+    /** The progress line's x1..x2 at its y after the close-up, a zero-height box, or null when none is drawn. */
+    fun progressLine(
+        style: Int,
+        hidden: Int = 0,
+    ): TileBounds? = if (style in 1 until Overlay.NOW_PLAYING.styles) LINES[index(style, hidden)] else null
+
+    /** How far the progress rises when the app line is hidden, in tile units. */
+    internal fun lift(
+        style: Int,
+        hidden: Int,
+    ): Float = LIFTS[index(style, hidden)]
+
+    /** A card style's frame after the close-up. */
+    internal fun frame(
+        style: Int,
+        hidden: Int,
+    ): TileBounds = FRAMES[index(style, hidden)] ?: NO_FRAME
 }
 
 /** What one now-playing draw shows; one holder, overwritten before each draw, so drawing allocates nothing. */
@@ -66,7 +226,7 @@ internal class NowPlayingStyles(
         look: OverlayLook,
         data: NowPlayingData,
     ) {
-        val bounds = NowPlayingTiles.bounds(style)
+        val bounds = NowPlayingTiles.bounds(style, look.hidden)
         if (bounds == null) {
             style1(canvas, box, look, data)
             return
@@ -97,15 +257,15 @@ internal class NowPlayingStyles(
         if (look.shows(OverlayPart.APP_LINE)) {
             text(canvas, data.subLine, 268f, 81f, 13f, Type.face, kit.readable, Paint.Align.RIGHT, 180f, 268f)
         }
-        progress(canvas, look, data, 29f, 268f, 98f, 2f)
-    }
+        progress(canvas, look, data, 29f, 268f, 98f, 2f)    }
 
     private fun card(
         canvas: Canvas,
         look: OverlayLook,
         data: NowPlayingData,
     ) {
-        round(canvas, 22f, 34f, 278f, 126f, 16f, kit.faint)
+        val frame = NowPlayingTiles.frame(2, look.hidden)
+        round(canvas, frame.left, frame.top, frame.right, frame.bottom, 16f, kit.faint)
         if (look.shows(OverlayPart.APP_ICON)) {
             round(canvas, 34f, 46f, 102f, 114f, 10f, kit.faint)
             logo(canvas, data, 68f, 80f, 40f)
@@ -114,7 +274,7 @@ internal class NowPlayingStyles(
         if (look.shows(OverlayPart.APP_LINE)) {
             text(canvas, data.subLine, 114f, 92f, 13f, Type.face, kit.readable, Paint.Align.LEFT, 114f, 270f)
         }
-        progress(canvas, look, data, 114f, 262f, 110f, 3f)
+        progress(canvas, look, data, 114f, 262f, 110f - NowPlayingTiles.lift(2, look.hidden), 3f)
     }
 
     private fun centred(
@@ -127,7 +287,7 @@ internal class NowPlayingStyles(
         if (look.shows(OverlayPart.APP_LINE)) {
             text(canvas, data.subLine, 150f, 112f, 13f, Type.face, kit.readable, Paint.Align.CENTER, 60f, 240f)
         }
-        progress(canvas, look, data, 80f, 220f, 132f, 3f)
+        progress(canvas, look, data, 80f, 220f, 132f - NowPlayingTiles.lift(3, look.hidden), 3f)
     }
 
     private fun bigTitle(
@@ -139,16 +299,16 @@ internal class NowPlayingStyles(
         if (look.shows(OverlayPart.APP_LINE)) {
             text(canvas, data.subLine, 30f, 104f, 15f, Type.face, kit.readable, Paint.Align.LEFT, 30f, 270f)
         }
-        progress(canvas, look, data, 30f, 270f, 126f, 3f)
+        progress(canvas, look, data, 30f, 270f, 126f - NowPlayingTiles.lift(4, look.hidden), 3f)
     }
 
-    /** The icon sits in a ring that is the progress; with progress hidden neither the track nor the arc is drawn. */
+    /** The icon sits in a ring that is the progress; hiding the icon or the progress hides the ring. */
     private fun ringIcon(
         canvas: Canvas,
         look: OverlayLook,
         data: NowPlayingData,
     ) {
-        if (!data.noProgress && look.shows(OverlayPart.PROGRESS)) {
+        if (!data.noProgress && look.shows(OverlayPart.PROGRESS) && look.shows(OverlayPart.APP_ICON)) {
             val stroke = kit.tStroke
             stroke.strokeWidth = 4f
             stroke.color = kit.faint
@@ -186,15 +346,16 @@ internal class NowPlayingStyles(
         look: OverlayLook,
         data: NowPlayingData,
     ) {
-        round(canvas, 22f, 40f, 278f, 120f, 14f, kit.faint)
+        val frame = NowPlayingTiles.frame(7, look.hidden)
+        round(canvas, frame.left, frame.top, frame.right, frame.bottom, 14f, kit.faint)
         if (!data.noProgress && look.shows(OverlayPart.PROGRESS)) {
             canvas.save()
-            kit.rect.set(22f, 40f, 278f, 120f)
+            kit.rect.set(frame.left, frame.top, frame.right, frame.bottom)
             kit.path.reset()
             kit.path.addRoundRect(kit.rect, 14f, 14f, Path.Direction.CW)
             canvas.clipPath(kit.path)
             kit.tFill.color = fillTint
-            canvas.drawRect(22f, 40f, 22f + 256f * data.fraction, 120f, kit.tFill)
+            canvas.drawRect(frame.left, frame.top, frame.left + frame.width * data.fraction, frame.bottom, kit.tFill)
             canvas.restore()
         }
         if (look.shows(OverlayPart.APP_ICON)) logo(canvas, data, 52f, 80f, 32f)
@@ -217,7 +378,7 @@ internal class NowPlayingStyles(
         if (look.shows(OverlayPart.APP_LINE)) {
             text(canvas, data.subLine, 150f, 128f, 12f, Type.face, kit.readable, Paint.Align.CENTER, 112f, 188f)
         }
-        progress(canvas, look, data, 112f, 188f, 146f, 3f)
+        progress(canvas, look, data, 112f, 188f, 146f - NowPlayingTiles.lift(8, look.hidden), 3f)
     }
 
     private fun wordsOnly(
