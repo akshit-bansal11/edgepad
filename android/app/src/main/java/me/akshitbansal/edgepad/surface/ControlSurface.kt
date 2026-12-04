@@ -293,11 +293,25 @@ class ControlSurface(
 
     // Drawn behind the trackpad; none are on until the user switches them on, and a pad that is only a pad has none.
     private val widgets = WidgetPainter(context, settings, ink, accent, !trackpadOnly)
-    private val mediaScale = settings.mediaScale
+
+    // Each media piece's own size, style and hidden parts, read once.
+    private val nowLook = settings.overlayLook(Overlay.NOW_PLAYING)
+    private val transportLook = settings.overlayLook(Overlay.TRANSPORT)
 
     // Everything drawn but the fingers, hints and widgets lives in one painter, so the layout editors draw the same.
     private val surfacePainter =
-        SurfacePainter(context, ink, accent, dim, faint, onAccent, backdrop.isDark, mediaScale, painter)
+        SurfacePainter(
+            context,
+            ink,
+            accent,
+            dim,
+            faint,
+            onAccent,
+            backdrop.isDark,
+            nowLook.scale,
+            transportLook.scale,
+            painter,
+        )
 
     // Lucide icons, tinted once: the buttons in the dim ink. The painter holds the lock's accent copy, drawn on a
     // round accent tint whenever the pad is out of normal. Focus announces itself — the dials and the media are
@@ -386,6 +400,10 @@ class ControlSurface(
     private val seekBackHit = RectF()
     private val seekForwardHit = RectF()
     private val transportRects = FloatArray(PieceGeometry.TRANSPORT_RECTS)
+
+    /** The floor over the gesture bar every overlay keeps off, in px, and a centre [OverlayPlacement] writes. */
+    private var placeInset = 0f
+    private val placed = FloatArray(2)
     private var titleLine = ""
     private var titleSize = 0f
     private var subLine = ""
@@ -644,10 +662,12 @@ class ControlSurface(
         var cutouts = insets?.displayCutout?.boundingRects.orEmpty()
         if (cutouts.isEmpty()) cutouts = display?.cutout?.boundingRects.orEmpty()
         topShift = strip.cutoutShift(w, cutouts, dp(Space.XS), dp(stripRoom))
-        layoutPieces(w.toFloat(), h.toFloat())
-        // The widgets keep off the bottom edge by the gesture bar and a margin, so no corner clips a card.
+        // Every overlay keeps off the bottom edge by the gesture bar and a margin, so no corner clips a card and no
+        // media piece sits under the bar: one floor, one rule, shared with the layout editor.
         val navigation = insets?.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())?.bottom ?: 0
-        widgets.layout(w.toFloat(), h.toFloat(), navigation + dp(Space.M))
+        placeInset = OverlayPlacement.bottomInsetPx(navigation, density)
+        layoutPieces(w.toFloat(), h.toFloat())
+        widgets.layout(w.toFloat(), h.toFloat(), placeInset)
         strip.layout(w, topShift, dp(stripRoom))
         // No ruler runs under the buttons at the top, and neighbours stop short of each other — which is
         // what keeps two dials on the same edge clear of each other.
@@ -730,7 +750,25 @@ class ControlSurface(
     ) {
         val touch = dp(Space.TOUCH) / 2
         val (tx, ty) = pieces.getValue(MediaPiece.TRANSPORT)
-        PieceGeometry.transport(w, h, tx, ty, density, mediaScale, Space.TOUCH, transportRects, seek = true)
+        val scale = transportLook.scale
+        val style = transportLook.style
+        // The drawn box first (into the rects, overwritten below), so its centre keeps above the floor.
+        val box = transportRects
+        PieceGeometry.transportBox(w, h, tx, ty, density, scale, Space.TOUCH, box, seek = true, style = style)
+        OverlayPlacement.clampFractions(tx, ty, (box[2] - box[0]) / 2, (box[3] - box[1]) / 2, w, h, placeInset, placed)
+        PieceGeometry.transport(
+            w,
+            h,
+            placed[0],
+            placed[1],
+            density,
+            scale,
+            Space.TOUCH,
+            transportRects,
+            seek = true,
+            style = style,
+            hidden = transportLook.hidden,
+        )
         playHit.set(transportRects[0], transportRects[1], transportRects[2], transportRects[3])
         prevHit.set(transportRects[4], transportRects[5], transportRects[6], transportRects[7])
         nextHit.set(transportRects[8], transportRects[9], transportRects[10], transportRects[11])
@@ -773,24 +811,61 @@ class ControlSurface(
         h: Float,
     ) {
         val (nx, ny) = pieces.getValue(MediaPiece.NOW_PLAYING)
-        val fixed = media(LOGO_DP) + dp(Space.M)
-        // On a narrow screen the dials leave less than the minimum; the minimum wins and the box overlaps them.
-        val roomMax = maxOf(w - 2 * dp(painter.halfLengthDp + Space.L) - fixed, media(NOW_PLAYING_MIN_TEXT_DP))
-        val text = maxOf(titlePaint.measureText(titleLine), subPaint.measureText(subLine))
-        val half = (fixed + text.coerceIn(media(NOW_PLAYING_MIN_TEXT_DP), roomMax)) / 2
-        // A larger system font drops the sub-line's baseline by the growth; the box's half grows by as much,
-        // so the gap to the progress line stays what it was.
-        val growth = subLineGrowth(subPaint.textSize, dp(Type.MICRO) * mediaScale)
-        val tall = media(NOW_PLAYING_HEIGHT_DP) / 2 + growth
-        nowPlayingBox.set(nx * w - half, ny * h - tall, nx * w + half, ny * h + tall)
+        val style = nowLook.style
+        val bounds = NowPlayingTiles.bounds(style)
+        val unit = NowPlayingTiles.UNIT_DP * density * nowLook.scale
+        val half: Float
+        val tall: Float
+        if (bounds == null) {
+            val fixed = logoRoom()
+            // On a narrow screen the dials leave less than the minimum; the minimum wins and the box overlaps them.
+            val roomMax = maxOf(w - 2 * dp(painter.halfLengthDp + Space.L) - fixed, nowPx(NOW_PLAYING_MIN_TEXT_DP))
+            val text = maxOf(titlePaint.measureText(titleLine), subPaint.measureText(subLine))
+            half = (fixed + text.coerceIn(nowPx(NOW_PLAYING_MIN_TEXT_DP), roomMax)) / 2
+            // A larger system font drops the sub-line's baseline by the growth; the box's half grows by as much,
+            // so the gap to the progress line stays what it was.
+            val growth = subLineGrowth(subPaint.textSize, dp(Type.MICRO) * nowLook.scale)
+            tall = nowPx(NOW_PLAYING_HEIGHT_DP) / 2 + growth
+        } else {
+            half = bounds.width * unit / 2
+            tall = bounds.height * unit / 2
+        }
+        OverlayPlacement.clampCentre(nx, ny, half, tall, w, h, placeInset, placed)
+        nowPlayingBox.set(placed[0] - half, placed[1] - tall, placed[0] + half, placed[1] + tall)
         val touch = dp(Space.TOUCH) / 2
-        progressHit.set(
-            nowPlayingBox.left,
-            nowPlayingBox.bottom - touch,
-            nowPlayingBox.right,
-            nowPlayingBox.bottom + touch,
-        )
+        val line = NowPlayingTiles.progressLine(style)
+        when {
+            !nowLook.shows(OverlayPart.PROGRESS) -> {
+                progressHit.setEmpty()
+            }
+
+            bounds == null -> {
+                progressHit.set(
+                    nowPlayingBox.left,
+                    nowPlayingBox.bottom - touch,
+                    nowPlayingBox.right,
+                    nowPlayingBox.bottom + touch,
+                )
+            }
+
+            line == null -> {
+                progressHit.setEmpty()
+            }
+
+            else -> {
+                val y = nowPlayingBox.top + (line.top - bounds.top) * unit
+                progressHit.set(
+                    nowPlayingBox.left + (line.left - bounds.left) * unit,
+                    y - touch,
+                    nowPlayingBox.left + (line.right - bounds.left) * unit,
+                    y + touch,
+                )
+            }
+        }
     }
+
+    /** The logo's width and its gap before the text, or nothing when the now-playing piece hides its app icon. */
+    private fun logoRoom(): Float = if (nowLook.shows(OverlayPart.APP_ICON)) nowPx(LOGO_DP) + dp(Space.M) else 0f
 
     private fun rebuildText() {
         val output = state.output
@@ -824,8 +899,8 @@ class ControlSurface(
         titlePaint.color = if (playing.isEmpty()) dim else ink
         val room =
             maxOf(
-                width - 2 * dp(painter.halfLengthDp + Space.L) - media(LOGO_DP) - dp(Space.M),
-                media(NOW_PLAYING_MIN_TEXT_DP),
+                width - 2 * dp(painter.halfLengthDp + Space.L) - logoRoom(),
+                nowPx(NOW_PLAYING_MIN_TEXT_DP),
             )
         // A long title shrinks a step first, so a large system font still shows the whole of a short one (#17).
         val titleBase = titlePaint.textSize
@@ -921,6 +996,7 @@ class ControlSurface(
                     if (scrubbing) scrubFraction else playedFraction(),
                     state.mediaIcons,
                     titleSize,
+                    nowLook,
                 )
             }
             if (transportOn) {
@@ -936,6 +1012,7 @@ class ControlSurface(
                     if (seek) seekBackHit else null,
                     if (seek) seekForwardHit else null,
                     seekDown,
+                    transportLook,
                 )
             }
         }
@@ -1847,8 +1924,8 @@ class ControlSurface(
     ): Int =
         when {
             !seeking() -> 0
-            seekBackHit.contains(x, y) -> -1
-            seekForwardHit.contains(x, y) -> 1
+            transportLook.shows(OverlayPart.SEEK_BACK) && seekBackHit.contains(x, y) -> -1
+            transportLook.shows(OverlayPart.SEEK_FORWARD) && seekForwardHit.contains(x, y) -> 1
             else -> 0
         }
 
@@ -2017,8 +2094,8 @@ class ControlSurface(
 
     private fun dp(value: Float): Float = value * density
 
-    /** A media piece's dp, at the user's media size. */
-    private fun media(value: Float): Float = value * density * mediaScale
+    /** A now-playing dp, at that piece's size. */
+    private fun nowPx(value: Float): Float = value * density * nowLook.scale
 
     private fun sp(value: Float): Float =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, value, resources.displayMetrics)
