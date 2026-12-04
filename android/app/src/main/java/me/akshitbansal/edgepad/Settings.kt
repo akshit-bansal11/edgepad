@@ -13,6 +13,9 @@ import me.akshitbansal.edgepad.surface.GestureAction
 import me.akshitbansal.edgepad.surface.MediaPiece
 import me.akshitbansal.edgepad.surface.NO_DIAL
 import me.akshitbansal.edgepad.surface.Overlay
+import me.akshitbansal.edgepad.surface.OverlayKeys
+import me.akshitbansal.edgepad.surface.OverlayLook
+import me.akshitbansal.edgepad.surface.OverlayRules
 import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.Profile
 import me.akshitbansal.edgepad.surface.Seek
@@ -49,13 +52,20 @@ class Settings(
         // update moves nothing.
         if (!prefs.contains(LANDSCAPE + KEY_MEDIA_SCALE)) {
             val edit = prefs.edit()
-            edit.putFloat(LANDSCAPE + KEY_MEDIA_SCALE, prefs.getFloat(KEY_MEDIA_SCALE, DEFAULT_MEDIA_SCALE))
+            edit.putFloat(LANDSCAPE + KEY_MEDIA_SCALE, prefs.getFloat(KEY_MEDIA_SCALE, OverlayRules.DEFAULT_SCALE))
             for (piece in MediaPiece.entries) {
                 for (key in listOf(pieceKey(piece, "x"), pieceKey(piece, "y"))) {
                     if (prefs.contains(key)) edit.putFloat(LANDSCAPE + key, prefs.getFloat(key, 0f))
                 }
             }
             edit.apply()
+        }
+        // The media size was one number for all media pieces; each piece now has its own. The old keys stay.
+        if (!prefs.getBoolean(KEY_OVERLAYS_MIGRATED, false)) {
+            val edit = prefs.edit()
+            val sizes = OverlayRules.migratedScales(prefs::contains) { prefs.getFloat(it, OverlayRules.DEFAULT_SCALE) }
+            for ((key, scale) in sizes) edit.putFloat(key, scale)
+            edit.putBoolean(KEY_OVERLAYS_MIGRATED, true).apply()
         }
         // Stay connected and Share clipboard used to come on by themselves; they are asked for now and start off.
         // An install that already used the app keeps what it had, which for a key never written was on.
@@ -351,17 +361,6 @@ class Settings(
         get() = prefs.getString(KEY_THEME, null)?.let { name -> Theme.entries.firstOrNull { it.name == name } }
         set(value) = prefs.edit().putString(KEY_THEME, value?.name).apply()
 
-    /** How large the media pieces are drawn, as a multiple of their base size; each orientation keeps its own. */
-    var mediaScale: Float
-        get() {
-            val scale = prefs.getFloat(layoutKey(KEY_MEDIA_SCALE), DEFAULT_MEDIA_SCALE)
-            return scale.coerceIn(MIN_MEDIA_SCALE, MAX_MEDIA_SCALE)
-        }
-        set(value) {
-            val scale = value.coerceIn(MIN_MEDIA_SCALE, MAX_MEDIA_SCALE)
-            prefs.edit().putFloat(layoutKey(KEY_MEDIA_SCALE), scale).apply()
-        }
-
     /** Whether the skip buttons jump by seconds, with a laptop that can seek; off, they change track. */
     var seekBySeconds: Boolean
         get() = prefs.getBoolean("seekBySeconds", false)
@@ -608,16 +607,6 @@ class Settings(
             .apply()
     }
 
-    /** Puts every media piece back where it started, in the current orientation's layout only. */
-    fun resetPieces() {
-        val edit = prefs.edit()
-        for (piece in MediaPiece.entries) {
-            edit.remove(layoutKey(pieceKey(piece, "x")))
-            edit.remove(layoutKey(pieceKey(piece, "y")))
-        }
-        edit.apply()
-    }
-
     /** Whether [piece] is drawn on the surface. On until switched off; shared by both orientations. */
     fun pieceOn(piece: MediaPiece): Boolean = prefs.getBoolean("piece.${piece.name}.on", true)
 
@@ -672,30 +661,85 @@ class Settings(
             .apply()
     }
 
-    /** How large [widget] is drawn, as a multiple of its base box, in the current orientation's layout. */
-    fun widgetScale(widget: SurfaceWidget): Float =
-        prefs.getFloat(layoutKey(widgetKey(widget, "scale")), 1f).coerceIn(MIN_WIDGET_SCALE, MAX_WIDGET_SCALE)
+    /** How large [o] is drawn, as a multiple of its base box, in the current orientation's layout. */
+    fun overlayScale(o: Overlay): Float =
+        OverlayRules.scale(prefs.getFloat(layoutKey(OverlayKeys.scale(o)), OverlayRules.DEFAULT_SCALE))
 
-    /** Sizes [widget] in the current orientation's layout only. */
-    fun setWidgetScale(
-        widget: SurfaceWidget,
+    /** Sizes [o] in the current orientation's layout only. */
+    fun setOverlayScale(
+        o: Overlay,
         scale: Float,
     ) {
-        prefs
-            .edit()
-            .putFloat(layoutKey(widgetKey(widget, "scale")), scale.coerceIn(MIN_WIDGET_SCALE, MAX_WIDGET_SCALE))
-            .apply()
+        prefs.edit().putFloat(layoutKey(OverlayKeys.scale(o)), OverlayRules.scale(scale)).apply()
     }
 
-    /** Puts every widget back where it started and at its base size, in the current orientation's layout only. */
-    fun resetWidgets() {
+    /** Which of [o]'s looks is drawn; shared by both orientations. */
+    fun overlayStyle(o: Overlay): Int = OverlayRules.style(o, prefs.getInt(OverlayKeys.style(o), 0))
+
+    fun setOverlayStyle(
+        o: Overlay,
+        style: Int,
+    ) {
+        prefs.edit().putInt(OverlayKeys.style(o), OverlayRules.style(o, style)).apply()
+    }
+
+    /** The parts of [o] that are hidden, as a bit set in [Overlay.hideable] order; shared by both orientations. */
+    fun overlayHidden(o: Overlay): Int = OverlayRules.clean(o, prefs.getInt(OverlayKeys.hidden(o), 0))
+
+    fun setOverlayHidden(
+        o: Overlay,
+        hidden: Int,
+    ) {
+        val clean = OverlayRules.clean(o, hidden)
         val edit = prefs.edit()
-        for (widget in SurfaceWidget.entries) {
+        if (clean == 0) edit.remove(OverlayKeys.hidden(o)) else edit.putInt(OverlayKeys.hidden(o), clean)
+        edit.apply()
+    }
+
+    fun overlayLook(o: Overlay): OverlayLook = OverlayLook(o, overlayStyle(o), overlayHidden(o), overlayScale(o))
+
+    /** Where [o] sits, as fractions of the surface, in the current orientation's layout. */
+    fun overlayAt(o: Overlay): Pair<Float, Float> = o.widget?.let(::widget) ?: piece(checkNotNull(o.piece))
+
+    fun setOverlayAt(
+        o: Overlay,
+        x: Float,
+        y: Float,
+    ) {
+        o.widget?.let { setWidget(it, x, y) } ?: setPiece(checkNotNull(o.piece), x, y)
+    }
+
+    /** Puts [o]'s place and size back in this orientation, and its style and hidden parts in both. */
+    fun resetOverlay(o: Overlay) {
+        val edit = prefs.edit()
+        removePlace(edit, o)
+        edit.remove(OverlayKeys.style(o))
+        edit.remove(OverlayKeys.hidden(o))
+        edit.apply()
+    }
+
+    /** Puts every overlay's place and size back, in the current orientation's layout only. */
+    fun resetOverlays() {
+        val edit = prefs.edit()
+        for (o in Overlay.entries) removePlace(edit, o)
+        edit.apply()
+    }
+
+    private fun removePlace(
+        edit: SharedPreferences.Editor,
+        o: Overlay,
+    ) {
+        val widget = o.widget
+        val piece = o.piece
+        if (widget != null) {
             edit.remove(layoutKey(widgetKey(widget, "x")))
             edit.remove(layoutKey(widgetKey(widget, "y")))
-            edit.remove(layoutKey(widgetKey(widget, "scale")))
         }
-        edit.apply()
+        if (piece != null) {
+            edit.remove(layoutKey(pieceKey(piece, "x")))
+            edit.remove(layoutKey(pieceKey(piece, "y")))
+        }
+        edit.remove(layoutKey(OverlayKeys.scale(o)))
     }
 
     /** A widget's portrait key; the landscape layout adds its prefix through [layoutKey]. */
@@ -783,14 +827,6 @@ class Settings(
         const val MIN_DIAL_HEIGHT = 0.4f
         const val MAX_DIAL_HEIGHT = 1.8f
         const val DEFAULT_DIAL_HEIGHT = 0.6f
-        const val MIN_MEDIA_SCALE = 0.5f
-        const val MAX_MEDIA_SCALE = 1.5f
-        const val DEFAULT_MEDIA_SCALE = 1f
-        const val MIN_WIDGET_SCALE = 0.75f
-        const val MAX_WIDGET_SCALE = 1.5f
-
-        /** The sizes a widget's long press offers. */
-        val WIDGET_SCALES = floatArrayOf(0.75f, 1f, 1.25f, 1.5f)
         const val MIN_KEY_TEXT_SCALE = 0.6f
         const val MAX_KEY_TEXT_SCALE = 2f
         const val DEFAULT_KEY_TEXT_SCALE = 1f
@@ -856,6 +892,7 @@ class Settings(
         private const val KEY_PATTERN = "pattern"
         private const val KEY_THEME = "theme"
         private const val KEY_MEDIA_SCALE = "mediaScale"
+        private const val KEY_OVERLAYS_MIGRATED = "overlaysMigrated"
         private const val KEY_KEY_TEXT_SCALE = "keyTextScale"
         private const val KEY_KEYBOARD_SIZE = "keyboardSize"
         private const val KEY_FUNCTION_KEYS = "functionKeys"
