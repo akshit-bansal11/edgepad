@@ -791,6 +791,9 @@
   <data name="Macro_KindText" xml:space="preserve">
     <value>نص</value>
   </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>الأمر</value>
+  </data>
   <data name="Macro_ShortcutPrompt" xml:space="preserve">
     <value>اضغط المفاتيح</value>
   </data>

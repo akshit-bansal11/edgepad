@@ -640,6 +640,9 @@
   <data name="Macro_KindText" xml:space="preserve">
     <value>Tekst</value>
   </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>Opdracht</value>
+  </data>
   <data name="Macro_PressKeys" xml:space="preserve">
     <value>Druk op de toetsen</value>
   </data>

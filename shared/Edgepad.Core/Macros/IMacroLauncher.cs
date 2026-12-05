@@ -9,4 +9,7 @@ internal interface IMacroLauncher
 {
     /// <summary>Starts <paramref name="target"/>. Throws when it cannot; the store logs that and reports the failure.</summary>
     void Launch(string target, string? arguments);
+
+    /// <summary>Runs <paramref name="commandLine"/> as the owner typed it, detached and not waited for. Throws when it cannot.</summary>
+    void Run(string commandLine);
 }

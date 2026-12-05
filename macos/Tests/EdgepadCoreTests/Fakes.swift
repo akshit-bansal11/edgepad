@@ -220,10 +220,16 @@ final class FakeAnnotation: AnnotationSink {
 
 final class FakeLauncher: MacroLauncher {
     private(set) var launched: [String] = []
+    private(set) var ran: [String] = []
     var accepts = true
 
     func launch(target: String, arguments: String?) -> Bool {
         launched.append(target + "|" + (arguments ?? "-"))
+        return accepts
+    }
+
+    func run(command: String) -> Bool {
+        ran.append(command)
         return accepts
     }
 }

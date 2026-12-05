@@ -76,7 +76,7 @@ internal sealed class MacroWindow : Form
     private readonly TextBox name = new() { BorderStyle = BorderStyle.None, AccessibleName = Strings.Macro_Name };
     private readonly TextBox target = new() { BorderStyle = BorderStyle.None, AccessibleName = Strings.Macro_Opens };
     private readonly TextBox arguments = new() { BorderStyle = BorderStyle.None, AccessibleName = Strings.Macro_Arguments, PlaceholderText = Strings.Macro_ArgumentsNone };
-    private readonly Dropdown kind = Choice(Strings.Macro_KindOpen, Strings.Macro_KindShortcut, Strings.Macro_KindText);
+    private readonly Dropdown kind = Choice(Strings.Macro_KindOpen, Strings.Macro_KindShortcut, Strings.Macro_KindText, Strings.Macro_KindCommand);
     private readonly Dropdown folder = Choice();
     private readonly KeyRecorder recorder = new();
     private readonly Framed listFrame;
@@ -254,6 +254,7 @@ internal sealed class MacroWindow : Form
     {
         1 => MacroKind.Shortcut,
         2 => MacroKind.Text,
+        3 => MacroKind.Command,
         _ => MacroKind.Open,
     };
 
@@ -335,6 +336,7 @@ internal sealed class MacroWindow : Form
         {
             MacroKind.Shortcut => Strings.Macro_KindShortcut,
             MacroKind.Text => Strings.Macro_KindText,
+            MacroKind.Command => Strings.Macro_KindCommand,
             _ => Strings.Macro_Opens,
         };
         captions.Add((new Rectangle(x, fields + step, column, caption), opensText, null));
@@ -615,8 +617,18 @@ internal sealed class MacroWindow : Form
         chooseIcon.Visible = open;
         ownIcon.Visible = open;
         preview.Visible = open;
-        target.AccessibleName = current == MacroKind.Text ? Strings.Macro_KindText : Strings.Macro_Opens;
-        target.PlaceholderText = current == MacroKind.Text ? Strings.Macro_TextHint : string.Empty;
+        target.AccessibleName = current switch
+        {
+            MacroKind.Text => Strings.Macro_KindText,
+            MacroKind.Command => Strings.Macro_KindCommand,
+            _ => Strings.Macro_Opens,
+        };
+        target.PlaceholderText = current switch
+        {
+            MacroKind.Text => Strings.Macro_TextHint,
+            MacroKind.Command => "pwsh",
+            _ => string.Empty,
+        };
         if (laidKind != current)
         {
             laidKind = current;

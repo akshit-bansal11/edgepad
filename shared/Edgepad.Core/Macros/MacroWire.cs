@@ -12,7 +12,7 @@ internal static class MacroWire
 {
     /// <summary>
     /// TEXT 44 <see cref="TextKind.MacroInfo"/> for the first <paramref name="count"/> macros (the ones TEXT 5 names): per
-    /// macro the kind letter (<c>a</c> open, <c>k</c> shortcut, <c>t</c> text) and the folder number (0 for none, else
+    /// macro the kind letter (<c>a</c> open, <c>k</c> shortcut, <c>t</c> text, <c>c</c> command) and the folder number (0 for none, else
     /// 1..12), joined by <c>/</c>. Fifteen of the longest, <c>t12</c>, are 59 bytes.
     /// </summary>
     public static string Info(IReadOnlyList<Macro> macros, IReadOnlyList<MacroFolder> folders, int count)
@@ -25,6 +25,7 @@ internal static class MacroWire
             {
                 MacroKind.Shortcut => 'k',
                 MacroKind.Text => 't',
+                MacroKind.Command => 'c',
                 _ => 'a',
             };
             entries.Add(kind + Number(folders, macro.Folder).ToString(CultureInfo.InvariantCulture));

@@ -13,8 +13,8 @@
 #
 # Codecs:
 #   MACROINFO kind folder ;; kind folder ;; ...    TEXT 44 MACRO_INFO, laptop to phone. One entry per macro TEXT 5 names,
-#                             in order. kind is open|shortcut|text, folder is 0 (none) or 1..12 (the folder's number in
-#                             TEXT 45). Payload: per macro the kind letter (a open, k shortcut, t text) then the folder
+#                             in order. kind is open|shortcut|text|command, folder is 0 (none) or 1..12 (the folder's number
+#                             in TEXT 45). Payload: per macro the kind letter (a open, k shortcut, t text, c command) then the folder
 #                             number in decimal, joined by "/". The phone reads it back to the same entries; an entry it
 #                             cannot read (unknown letter, folder not 0..12) is shown as a plain open macro in no folder.
 #   MACROFOLDERS name @ scene ;; ...               TEXT 45 MACRO_FOLDERS, laptop to phone. scene is 1 (a scene) or 0. At
@@ -32,6 +32,7 @@
 
 MACROINFO open 0 ;; shortcut 2 ;; text 12 => a0/k2/t12
 MACROINFO open 0 => a0
+MACROINFO command 0 ;; command 3 ;; open 1 => c0/c3/a1
 MACROINFO text 1 ;; text 1 ;; open 3 => t1/t1/a3
 MACROINFO <empty> => <empty>
 

@@ -1,11 +1,12 @@
 import Foundation
 
 /// What a macro button does: open something (an app, a file, a folder or a link), press a key combination, or type
-/// saved text. The raw value is the kind field of `macros.txt`.
+/// saved text, or run a command line. The raw value is the kind field of `macros.txt`.
 public enum MacroKind: String, CaseIterable {
     case open
     case shortcut
     case text
+    case command
 
     /// The letter TEXT MACRO_INFO carries for this kind.
     public var wireLetter: String {
@@ -13,12 +14,13 @@ public enum MacroKind: String, CaseIterable {
         case .open: return "a"
         case .shortcut: return "k"
         case .text: return "t"
+        case .command: return "c"
         }
     }
 }
 
 /// One launcher button. `target` is anything the system can open for `open`, the canonical combination such as
-/// "Ctrl+Shift+S" for `shortcut`, and the text itself for `text`. `arguments` is nil when there are none, so a macro
+/// "Ctrl+Shift+S" for `shortcut`, the text itself for `text`, and the command line for `command`. `arguments` is nil when there are none, so a macro
 /// with none is not a macro with an empty command line. `icon` overrides the picture the phone shows; nil means take
 /// it from the target. `folder` is the name of the folder the macro sits in, nil for none.
 public struct Macro: Equatable {
@@ -274,6 +276,9 @@ public final class MacroStore {
             guard let input else { return false }
             schedule { input.type(macro.target) }
             Log.write("Macro \(index) typed its text")
+        case .command:
+            guard let launcher else { return false }
+            schedule { [self] in runCommand(index, macro.target, launcher) }
         }
         return true
     }
@@ -365,6 +370,12 @@ public final class MacroStore {
     /// One character per macro, in order, as the phone reads them. Empty where this Mac cannot see apps.
     public func openStates() -> String {
         String((windows?.survey(macros) ?? []).map(\.rawValue))
+    }
+
+    /// A command's line, through the launcher. The log names the slot and never the line: an argument can be a secret.
+    private func runCommand(_ index: Int, _ line: String, _ launcher: MacroLauncher) {
+        let ran = launcher.run(command: line)
+        Log.write(ran ? "Macro \(index) ran its command" : "Macro \(index) could not run its command")
     }
 
     private func press(_ index: Int, _ macro: Macro, _ launcher: MacroLauncher) {
@@ -463,10 +474,10 @@ public final class MacroStore {
     }
 
     /// The target as it will be stored, or nil when the macro has nothing to do: an open needs something to open, a
-    /// shortcut a combination `ShortcutKeys` reads, and a text some text.
+    /// shortcut a combination `ShortcutKeys` reads, a text some text, and a command a line.
     static func target(of macro: Macro) -> String? {
         switch macro.kind {
-        case .open:
+        case .open, .command:
             let target = plain(macro.target)
             return target.isEmpty ? nil : target
         case .shortcut:

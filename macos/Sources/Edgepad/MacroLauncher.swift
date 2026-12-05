@@ -35,6 +35,23 @@ final class WorkspaceMacroLauncher: MacroLauncher {
         return true
     }
 
+    /// A Command macro's line, run by the owner's login shell so PATH is theirs. Detached: nothing waits on it, reads
+    /// from it or writes to it. The line is the owner's own, typed in the editor on this Mac.
+    func run(command: String) -> Bool {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/zsh")
+        process.arguments = ["-lc", command]
+        process.standardInput = FileHandle.nullDevice
+        process.standardOutput = FileHandle.nullDevice
+        process.standardError = FileHandle.nullDevice
+        do {
+            try process.run()
+            return true
+        } catch {
+            return false
+        }
+    }
+
     /// The target as a URL when it has a scheme, such as https: or mailto:. A path never does: it starts with a slash
     /// or a tilde, and a relative one has no scheme to find.
     private static func webURL(_ target: String) -> URL? {

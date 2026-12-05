@@ -12,6 +12,9 @@ enum class MacroKind(
 
     /** Types saved text. The text itself never leaves the laptop. */
     TEXT('t'),
+
+    /** Runs a command line. The line itself never leaves the laptop. */
+    COMMAND('c'),
     ;
 
     companion object {

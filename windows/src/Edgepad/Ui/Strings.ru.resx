@@ -846,6 +846,9 @@
   <data name="Macro_KindText" xml:space="preserve">
     <value>Текст</value>
   </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>Команда</value>
+  </data>
   <data name="Macro_PressKeys" xml:space="preserve">
     <value>Нажмите клавиши</value>
   </data>

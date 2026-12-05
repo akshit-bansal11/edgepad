@@ -791,6 +791,9 @@
   <data name="Macro_KindText" xml:space="preserve">
     <value>텍스트</value>
   </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>명령</value>
+  </data>
   <data name="Macro_ShortcutPrompt" xml:space="preserve">
     <value>키를 누르세요</value>
   </data>

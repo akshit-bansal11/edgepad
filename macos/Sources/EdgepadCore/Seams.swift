@@ -187,6 +187,8 @@ extension AnnotationSink {
 /// phone sent. False when nothing was started.
 public protocol MacroLauncher: AnyObject {
     func launch(target: String, arguments: String?) -> Bool
+    /// Runs a command line as the owner typed it, with their login shell, detached. False when it could not start.
+    func run(command: String) -> Bool
 }
 
 /// What a macro's app is doing on this Mac right now. The raw value is the character the phone reads.

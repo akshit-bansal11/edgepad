@@ -846,6 +846,9 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Macro_KindText" xml:space="preserve">
     <value>文本</value>
   </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>命令</value>
+  </data>
   <data name="Macro_PressKeys" xml:space="preserve">
     <value>请按下按键</value>
   </data>

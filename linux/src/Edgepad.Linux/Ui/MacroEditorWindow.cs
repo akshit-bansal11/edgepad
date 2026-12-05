@@ -107,7 +107,7 @@ internal sealed class MacroEditorWindow
 
         var row = new Row(macro.Icon, macro.Folder)
         {
-            Kind = Choice([LinuxStrings.Macro_KindOpen, LinuxStrings.Macro_KindShortcut, LinuxStrings.Macro_KindText], (int)macro.Kind),
+            Kind = Choice([LinuxStrings.Macro_KindOpen, LinuxStrings.Macro_KindShortcut, LinuxStrings.Macro_KindText, LinuxStrings.Macro_KindCommand], (int)macro.Kind),
             Folder = Choice([], 0),
         };
         row.Name.Text = macro.Name;
@@ -117,8 +117,7 @@ internal sealed class MacroEditorWindow
         row.Target.PlaceholderText = LinuxStrings.Macro_TargetHint;
         row.Arguments.Text = macro.Arguments;
         row.Arguments.PlaceholderText = $"{LinuxStrings.Macro_Arguments} ({LinuxStrings.Macro_ArgumentsOptional})";
-        row.Text.Text = macro.Kind == MacroKind.Text ? macro.Target : string.Empty;
-        row.Text.PlaceholderText = LinuxStrings.Macro_TextHint;
+        row.Text.Text = macro.Kind is MacroKind.Text or MacroKind.Command ? macro.Target : string.Empty;
         row.Recorder.IsReadOnly = true;
         row.Recorder.PlaceholderText = LinuxStrings.Macro_PressKeys;
         if (macro.Kind == MacroKind.Shortcut && ShortcutKeys.TryParse(macro.Target, out var chord))
@@ -186,7 +185,8 @@ internal sealed class MacroEditorWindow
         }
 
         row.Recorder.IsVisible = kind == MacroKind.Shortcut;
-        row.Text.IsVisible = kind == MacroKind.Text;
+        row.Text.IsVisible = kind is MacroKind.Text or MacroKind.Command;
+        row.Text.PlaceholderText = kind == MacroKind.Command ? LinuxStrings.Macro_KindCommand : LinuxStrings.Macro_TextHint;
     }
 
     /// <summary>Takes the combination pressed in the box. Tab, Esc and Enter on their own keep their usual jobs.</summary>
@@ -419,7 +419,7 @@ internal sealed class MacroEditorWindow
         var target = kind switch
         {
             MacroKind.Shortcut => row.Recorder.Text ?? string.Empty,
-            MacroKind.Text => row.Text.Text ?? string.Empty,
+            MacroKind.Text or MacroKind.Command => row.Text.Text ?? string.Empty,
             _ => row.Target.Text ?? string.Empty,
         };
         return new Macro(
@@ -489,6 +489,7 @@ internal sealed class MacroEditorWindow
         {
             1 => MacroKind.Shortcut,
             2 => MacroKind.Text,
+            3 => MacroKind.Command,
             _ => MacroKind.Open,
         };
 

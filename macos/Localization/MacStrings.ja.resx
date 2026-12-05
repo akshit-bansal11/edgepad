@@ -791,6 +791,9 @@
   <data name="Macro_KindText" xml:space="preserve">
     <value>テキスト</value>
   </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>コマンド</value>
+  </data>
   <data name="Macro_ShortcutPrompt" xml:space="preserve">
     <value>キーを押してください</value>
   </data>

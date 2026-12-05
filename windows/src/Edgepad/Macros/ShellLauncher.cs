@@ -15,4 +15,12 @@ internal sealed class ShellLauncher : IMacroLauncher
         {
             UseShellExecute = true,
         })?.Dispose();
+
+    /// <summary>A command line as the Run box takes it: environment variables expanded, then split by <see cref="CommandLine"/> and handed to the shell.</summary>
+    public void Run(string commandLine)
+    {
+        var (file, arguments) = CommandLine.Split(
+            Environment.ExpandEnvironmentVariables(commandLine), path => File.Exists(path) || Directory.Exists(path));
+        Process.Start(new ProcessStartInfo(file, arguments) { UseShellExecute = true })?.Dispose();
+    }
 }

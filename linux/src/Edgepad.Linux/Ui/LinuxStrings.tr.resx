@@ -644,6 +644,9 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Macro_KindText" xml:space="preserve">
     <value>Metin</value>
   </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>Komut</value>
+  </data>
   <data name="Macro_PressKeys" xml:space="preserve">
     <value>Tuşlara basın</value>
   </data>

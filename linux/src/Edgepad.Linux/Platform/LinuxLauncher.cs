@@ -18,7 +18,8 @@ internal enum PathKind
 internal sealed record LaunchPlan(string File, IReadOnlyList<string> Arguments);
 
 /// <summary>
-/// Opens a macro's target the way a double-click would, and never through a shell. A web address, a folder or a file
+/// Opens a macro's target the way a double-click would, and never through a shell (only a Command macro's line goes to one,
+/// see <see cref="Run"/>). A web address, a folder or a file
 /// that is not a program goes to <c>xdg-open</c>, which asks the desktop what opens it; anything else is run directly
 /// as a program, with the macro's arguments split on spaces (quotes group, nothing is expanded). Because no shell is
 /// involved, a <c>;</c>, <c>$(...)</c> or <c>*</c> in a target or its arguments is just a character. The target comes
@@ -38,6 +39,18 @@ internal sealed class LinuxLauncher : IMacroLauncher
         // Nothing waits on the child or reads from it. Its output is not redirected, so it can never block on a
         // full pipe, and disposing the handle leaves the runtime to reap it when it exits, so a launched program
         // that ends is not left a zombie. A program that cannot start throws, which the store logs and reports.
+        Process.Start(info)?.Dispose();
+    }
+
+    /// <summary>
+    /// A Command macro's line, run by the user's own shell (<c>/bin/sh -c</c>), so PATH, quoting and expansion are the
+    /// ones the owner expects of a terminal. Detached like <see cref="Launch"/>. The line is the owner's, typed in the editor.
+    /// </summary>
+    public void Run(string commandLine)
+    {
+        var info = new ProcessStartInfo("/bin/sh") { UseShellExecute = false };
+        info.ArgumentList.Add("-c");
+        info.ArgumentList.Add(commandLine);
         Process.Start(info)?.Dispose();
     }
 

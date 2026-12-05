@@ -249,12 +249,13 @@ class MacroScreen(
             ).also { it.show(owner) }
     }
 
-    /** The keyboard or the T on a card, for a Shortcut or Text macro with no picture of its own; null for the rest. */
+    /** A keyboard, T or terminal on a card: a Shortcut, Text or Command macro with no picture; else null. */
     private fun kindGlyph(slot: Int): Drawable? {
         val icon =
             when (info(slot)?.kind) {
                 MacroKind.SHORTCUT -> R.drawable.ic_set_keyboard
                 MacroKind.TEXT -> R.drawable.ic_set_type
+                MacroKind.COMMAND -> R.drawable.ic_set_terminal
                 else -> return null
             }
         val glyph = checkNotNull(ui.context.getDrawable(icon)).mutate().apply { setTint(ui.palette.ink) }

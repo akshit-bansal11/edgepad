@@ -61,7 +61,10 @@ final class PermissionBrokerTests: XCTestCase {
 
         XCTAssertFalse(broker.answer("000000000000/a"))
         XCTAssertFalse(broker.answer(id + "/x"))
-        XCTAssertFalse(broker.answer(id.uppercased() + "/a"))
+        // Only when the random id has a letter: an all-digit id has no other case to guess.
+        if id.uppercased() != id {
+            XCTAssertFalse(broker.answer(id.uppercased() + "/a"))
+        }
         XCTAssertTrue(broker.answer(id + "/d"))
         XCTAssertEqual(outcome(), .deny)
     }

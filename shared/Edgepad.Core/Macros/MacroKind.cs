@@ -11,6 +11,12 @@ public enum MacroKind
 
     /// <summary>Types the target as text. It never leaves the laptop and is never logged: it can be a password.</summary>
     Text,
+
+    /// <summary>
+    /// Runs the target as a command line, as typed in the Windows Run box (<see cref="CommandLine"/>). Typed on the
+    /// laptop like every target and never logged.
+    /// </summary>
+    Command,
 }
 
 /// <summary>

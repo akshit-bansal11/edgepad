@@ -742,6 +742,8 @@ public sealed class DispatcherTests : IDisposable
     private sealed class NoLauncher : IMacroLauncher
     {
         public void Launch(string target, string? arguments) => throw new InvalidOperationException("nothing launches here");
+
+        public void Run(string commandLine) => throw new InvalidOperationException("nothing runs here");
     }
 
     /// <summary>A macro list that runs nothing: it notes the slot it was handed and answers what the test set.</summary>

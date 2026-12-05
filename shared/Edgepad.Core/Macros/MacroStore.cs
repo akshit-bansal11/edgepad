@@ -47,9 +47,9 @@ namespace Edgepad.Macros;
 /// name TAB target TAB arguments [TAB icon [TAB kind TAB folder]]     one macro
 /// name TAB TAB TAB TAB folder|scene [TAB close]                      one folder (written first, in order)
 /// </code>
-/// kind is <c>shortcut</c> or <c>text</c>, written only with a folder or for a kind other than Open (then the icon field is
+/// kind is <c>shortcut</c>, <c>text</c> or <c>command</c>, written only with a folder or for a kind other than Open (then the icon field is
 /// written, empty when there is none); folder is a folder's name or empty. A Shortcut's target is the canonical combo
-/// (<see cref="ShortcutKeys"/>), a Text's target is the text itself. A folder line has an empty target, which no macro
+/// (<see cref="ShortcutKeys"/>), a Text's target is the text itself, a Command's is its command line. A folder line has an empty target, which no macro
 /// can have, and an unknown kind word drops the line rather than opening its target as a path. A macro with neither
 /// kind nor folder is written exactly as version 1 wrote it, so an upgrade does not rewrite a file it has nothing to add to.
 /// </summary>
@@ -81,6 +81,7 @@ internal sealed class MacroStore : IMacroRunner
 
     private const string KindShortcut = "shortcut";
     private const string KindText = "text";
+    private const string KindCommand = "command";
     private const string KindOpen = "open";
     private const string FolderLine = "folder";
     private const string SceneLine = "scene";
@@ -353,7 +354,7 @@ internal sealed class MacroStore : IMacroRunner
         }
 
         var macro = current[index];
-        if (macro.Kind != MacroKind.Open && Input is null)
+        if (macro.Kind is MacroKind.Shortcut or MacroKind.Text && Input is null)
         {
             // No keyboard to press it with: a session that has not been admitted yet, or none at all.
             return false;
@@ -476,6 +477,12 @@ internal sealed class MacroStore : IMacroRunner
 
     private void Press(int index, Macro macro, bool scene)
     {
+        if (macro.Kind == MacroKind.Command)
+        {
+            Command(index, macro);
+            return;
+        }
+
         if (macro.Kind != MacroKind.Open)
         {
             Keys(index, macro);
@@ -552,6 +559,23 @@ internal sealed class MacroStore : IMacroRunner
         catch (Exception e)
         {
             Log.Write($"Macro {index} ({macro.Name}) could not be pressed: {e.GetType().Name}");
+        }
+    }
+
+    /// <summary>
+    /// A Command's line, through the launcher. The log names the macro and never the line, which can carry a token or a
+    /// password as an argument; an exception is logged by its type alone for the same reason.
+    /// </summary>
+    private void Command(int index, Macro macro)
+    {
+        try
+        {
+            launcher.Run(macro.Target);
+            Log.Write($"Macro {index} ({macro.Name}) ran its command");
+        }
+        catch (Exception e)
+        {
+            Log.Write($"Macro {index} ({macro.Name}) could not run its command: {e.GetType().Name}");
         }
     }
 
@@ -647,6 +671,7 @@ internal sealed class MacroStore : IMacroRunner
         {
             MacroKind.Shortcut => KindShortcut,
             MacroKind.Text => KindText,
+            MacroKind.Command => KindCommand,
             _ => KindOpen,
         };
         return $"{macro.Name}\t{macro.Target}\t{macro.Arguments}\t{macro.Icon}\t{kind}\t{macro.Folder}";
@@ -660,7 +685,7 @@ internal sealed class MacroStore : IMacroRunner
     /// The index of the first macro with nothing to open, or -1 when every one has a target. <see cref="Save(IReadOnlyList{Macro})"/>
     /// drops such a row, so the editor asks with this before saving and points the owner at it, rather than
     /// letting a macro they filled in disappear on the way to the phone. Per kind: an Open needs a target, a
-    /// Shortcut a combo <see cref="ShortcutKeys"/> can read, a Text some text.
+    /// Shortcut a combo <see cref="ShortcutKeys"/> can read, a Text some text, a Command a line.
     /// </summary>
     public static int WithoutTarget(IReadOnlyList<Macro> macros)
     {
@@ -846,6 +871,9 @@ internal sealed class MacroStore : IMacroRunner
                     break;
                 case KindText:
                     kind = MacroKind.Text;
+                    break;
+                case KindCommand:
+                    kind = MacroKind.Command;
                     break;
                 default:
                     // A kind from a newer version: opening its target as a path would be the wrong thing done.

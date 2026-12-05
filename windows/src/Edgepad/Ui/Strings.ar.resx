@@ -846,6 +846,9 @@
   <data name="Macro_KindText" xml:space="preserve">
     <value>نص</value>
   </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>الأمر</value>
+  </data>
   <data name="Macro_PressKeys" xml:space="preserve">
     <value>اضغط على المفاتيح</value>
   </data>

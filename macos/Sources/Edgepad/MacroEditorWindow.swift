@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 /// a slot number, so every target here was typed or browsed to by the owner, in front of this Mac.
 final class MacroEditorWindow: NSObject, NSTextFieldDelegate, NSTableViewDataSource, NSTableViewDelegate {
     private static let width: CGFloat = 520
-    private static let kinds: [MacroKind] = [.open, .shortcut, .text]
+    private static let kinds: [MacroKind] = [.open, .shortcut, .text, .command]
 
     private let store: MacroStore
     private var working: [Macro]
@@ -134,6 +134,7 @@ final class MacroEditorWindow: NSObject, NSTextFieldDelegate, NSTableViewDataSou
 
         kind.addItems(withTitles: [
             tr("Macro_KindOpen", "Open"), tr("Macro_KindShortcut", "Shortcut"), tr("Macro_KindText", "Text"),
+            tr("Macro_KindCommand", "Command"),
         ])
         kind.setAccessibilityLabel(tr("Macro_Kind", "Kind"))
         kind.target = self
@@ -230,11 +231,17 @@ final class MacroEditorWindow: NSObject, NSTextFieldDelegate, NSTableViewDataSou
         fillFolders(selecting: macro?.folder)
         filling = false
 
-        targetCaption.stringValue =
-            macroKind == .text ? tr("Macro_KindText", "Text") : tr("Macro_Opens", "Opens")
-        target.placeholderString =
-            macroKind == .text
-            ? tr("Macro_TextHint", "Text to type") : tr("Macro_OpensHint", "An app, file, folder or web address")
+        switch macroKind {
+        case .text:
+            targetCaption.stringValue = tr("Macro_KindText", "Text")
+            target.placeholderString = tr("Macro_TextHint", "Text to type")
+        case .command:
+            targetCaption.stringValue = tr("Macro_KindCommand", "Command")
+            target.placeholderString = ""
+        case .open, .shortcut:
+            targetCaption.stringValue = tr("Macro_Opens", "Opens")
+            target.placeholderString = tr("Macro_OpensHint", "An app, file, folder or web address")
+        }
         target.isHidden = macroKind == .shortcut
         targetCaption.isHidden = macroKind == .shortcut
         browseButton.isHidden = macroKind != .open

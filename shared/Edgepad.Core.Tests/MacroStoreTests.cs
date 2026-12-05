@@ -767,6 +767,33 @@ public sealed class MacroStoreTests : IDisposable
     }
 
     [Fact]
+    public void ACommandMacroRunsItsLineWithNoKeyboardAndNeverLogsIt()
+    {
+        var store = NewStore();
+        var secret = "--token=" + Guid.NewGuid().ToString("N");
+        Assert.Null(store.Save(
+            [new Macro("Shell", "  pwsh " + secret + "\t", "ignored", "icon.png", MacroKind.Command, null), new Macro("Blank", " \t", null, Kind: MacroKind.Command)]));
+
+        Assert.Equal(new Macro("Shell", "pwsh " + secret, null, "icon.png", MacroKind.Command, null), Assert.Single(store.Macros));
+        Assert.True(store.Run(0));
+
+        Assert.Equal("pwsh " + secret, Assert.Single(launcher.Ran));
+        Assert.Empty(launcher.Launched);
+        Assert.DoesNotContain(secret, File.Exists(Log.FilePath) ? File.ReadAllText(Log.FilePath) : string.Empty, StringComparison.Ordinal);
+        Assert.Equal(store.Macros, NewStore().Macros);
+    }
+
+    [Fact]
+    public void ACommandThatCannotRunDoesNotEscape()
+    {
+        launcher.Fail = true;
+        var store = NewStore();
+        store.Save([new Macro("Shell", "nope", null, Kind: MacroKind.Command)]);
+
+        Assert.True(store.Run(0));
+    }
+
+    [Fact]
     public void AKeyboardThatThrowsDoesNotEscape()
     {
         var store = NewStore();
@@ -916,6 +943,18 @@ public sealed class MacroStoreTests : IDisposable
 
             Launched.Add((target, arguments));
         }
+
+        public List<string> Ran { get; } = [];
+
+        public void Run(string commandLine)
+        {
+            if (Fail)
+            {
+                throw new InvalidOperationException("no such command");
+            }
+
+            Ran.Add(commandLine);
+        }
     }
 
     private sealed class BlockingLauncher(ManualResetEventSlim started, ManualResetEventSlim release) : IMacroLauncher
@@ -928,6 +967,8 @@ public sealed class MacroStoreTests : IDisposable
             release.Wait();
             Done.Set();
         }
+
+        public void Run(string commandLine) => Launch(commandLine, null);
     }
 
     public void Dispose()

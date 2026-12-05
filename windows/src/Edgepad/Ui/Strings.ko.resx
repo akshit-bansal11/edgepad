@@ -846,6 +846,9 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Macro_KindText" xml:space="preserve">
     <value>텍스트</value>
   </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>명령</value>
+  </data>
   <data name="Macro_PressKeys" xml:space="preserve">
     <value>키를 누르세요</value>
   </data>

@@ -791,6 +791,9 @@
   <data name="Macro_KindText" xml:space="preserve">
     <value>Tekst</value>
   </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>Polecenie</value>
+  </data>
   <data name="Macro_ShortcutPrompt" xml:space="preserve">
     <value>Naciśnij klawisze</value>
   </data>

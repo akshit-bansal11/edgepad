@@ -648,6 +648,9 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Macro_KindText" xml:space="preserve">
     <value>Texto</value>
   </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>Comando</value>
+  </data>
   <data name="Macro_PressKeys" xml:space="preserve">
     <value>Pressione as teclas</value>
   </data>

@@ -846,6 +846,9 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Macro_KindText" xml:space="preserve">
     <value>Texte</value>
   </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>Commande</value>
+  </data>
   <data name="Macro_PressKeys" xml:space="preserve">
     <value>Appuyez sur les touches</value>
   </data>

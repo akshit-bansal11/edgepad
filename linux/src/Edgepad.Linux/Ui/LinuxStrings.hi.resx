@@ -648,6 +648,9 @@
   <data name="Macro_KindText" xml:space="preserve">
     <value>टेक्स्ट</value>
   </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>कमांड</value>
+  </data>
   <data name="Macro_PressKeys" xml:space="preserve">
     <value>कुंजियाँ दबाएँ</value>
   </data>

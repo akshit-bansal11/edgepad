@@ -56,6 +56,7 @@ public sealed class MacroWireTests
         List<Macro> macros = [new("A", "a.exe", null), new("B", "Ctrl+C", null, Kind: MacroKind.Shortcut), new("C", "hi", null, Kind: MacroKind.Text)];
 
         Assert.Equal("a0/k0", MacroWire.Info(macros, [], 2));
+        Assert.Equal("c0", MacroWire.Info([new Macro("D", "pwsh", null, Kind: MacroKind.Command)], [], 1));
         Assert.Equal(string.Empty, MacroWire.Info(macros, [], 0));
     }
 
@@ -93,6 +94,7 @@ public sealed class MacroWireTests
             {
                 "shortcut" => MacroKind.Shortcut,
                 "text" => MacroKind.Text,
+                "command" => MacroKind.Command,
                 _ => MacroKind.Open,
             };
             var number = int.Parse(parts[1], CultureInfo.InvariantCulture);

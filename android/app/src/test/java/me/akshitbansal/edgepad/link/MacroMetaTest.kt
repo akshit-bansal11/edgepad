@@ -23,6 +23,14 @@ class MacroMetaTest {
     }
 
     @Test
+    fun infoReadsACommand() {
+        assertEquals(
+            listOf(MacroInfo(MacroKind.COMMAND, 0), MacroInfo(MacroKind.COMMAND, 3)),
+            MacroMeta.info("c0/c3"),
+        )
+    }
+
+    @Test
     fun anUnknownKindIsOpenAndAFolderOutOfRangeIsNoneAndEachSlotKeepsItsPlace() {
         assertEquals(
             listOf(

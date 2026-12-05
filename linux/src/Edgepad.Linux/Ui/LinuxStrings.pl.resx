@@ -648,6 +648,9 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Macro_KindText" xml:space="preserve">
     <value>Tekst</value>
   </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>Polecenie</value>
+  </data>
   <data name="Macro_PressKeys" xml:space="preserve">
     <value>Naciśnij klawisze</value>
   </data>

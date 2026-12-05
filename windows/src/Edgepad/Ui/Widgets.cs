@@ -381,16 +381,16 @@ internal sealed class Dropdown : Control
         switch (e.KeyCode)
         {
             case Keys.Up:
-                Move(selected - 1);
+                StepTo(selected - 1);
                 break;
             case Keys.Down:
-                Move(selected + 1);
+                StepTo(selected + 1);
                 break;
             case Keys.Home:
-                Move(0);
+                StepTo(0);
                 break;
             case Keys.End:
-                Move(Items.Count - 1);
+                StepTo(Items.Count - 1);
                 break;
             case Keys.F4 or Keys.Space or Keys.Enter:
                 Open();
@@ -425,7 +425,7 @@ internal sealed class Dropdown : Control
         Invalidate();
     }
 
-    private void Move(int index)
+    private void StepTo(int index)
     {
         if (Items.Count > 0)
         {

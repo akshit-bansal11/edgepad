@@ -239,6 +239,21 @@ final class MacroStoreTests: XCTestCase {
         XCTAssertEqual(launcher.launched, ["Mail.app|-", "Code.app|-n"])
     }
 
+    func testACommandRunsItsLineThroughTheLauncherAndNeverLaunchesATarget() {
+        let launcher = FakeLauncher()
+        let store = newStore(launcher: launcher)
+        store.save([
+            Macro(name: "Shell", target: "  open -a Notes\t", arguments: "ignored", kind: .command),
+            Macro(name: "Blank", target: " ", kind: .command),
+        ])
+
+        XCTAssertEqual(store.macros, [Macro(name: "Shell", target: "open -a Notes", kind: .command)])
+        XCTAssertTrue(store.run(0))
+        XCTAssertEqual(launcher.ran, ["open -a Notes"])
+        XCTAssertEqual(launcher.launched, [])
+        XCTAssertEqual(MacroStore.parse(MacroStore.text(store.macros, [])).0, store.macros)
+    }
+
     func testAFailedLaunchIsNotAnError() {
         let launcher = FakeLauncher()
         launcher.accepts = false
