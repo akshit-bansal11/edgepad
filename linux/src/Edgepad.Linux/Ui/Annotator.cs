@@ -28,6 +28,18 @@ internal sealed class Annotator : IDisposable
     private readonly Lock gate = new();
     private readonly StrokeBoard board = new();
 
+    /// <summary>Whether Annotate (not Sign) is open now.</summary>
+    public bool Annotating
+    {
+        get
+        {
+            lock (gate)
+            {
+                return board.Mode == BoardMode.Annotate;
+            }
+        }
+    }
+
     // Set once, on the session's reader, before the first frame is read.
     private Action<Frame>? send;
 

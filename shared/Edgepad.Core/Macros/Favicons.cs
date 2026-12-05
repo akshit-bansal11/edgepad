@@ -193,12 +193,16 @@ internal sealed partial class Favicons(string folder, HttpMessageHandler? handle
     /// The connection itself, checked at the address actually dialled: the macro's own host may be anywhere (the owner
     /// chose it, a home server included), but an icon link or a redirect to another host reaches public addresses
     /// only, so a page cannot point this laptop at its router or a service on loopback. Checking here, not the name,
-    /// also holds against a name that resolves to a private address.
+    /// also holds against a name that resolves to a private address. The macro's own host is resolved once per fetch
+    /// (<paramref name="pinned"/>) and only those addresses are exempt, so it cannot be re-pointed mid-fetch.
     /// </summary>
-    private static async ValueTask<Stream> ConnectAsync(Uri site, DnsEndPoint endPoint, CancellationToken token)
+    private static async ValueTask<Stream> ConnectAsync(
+        Uri site, Lazy<Task<IPAddress[]>> pinned, DnsEndPoint endPoint, CancellationToken token)
     {
         var own = string.Equals(endPoint.Host, site.IdnHost, StringComparison.OrdinalIgnoreCase);
-        var addresses = await Dns.GetHostAddressesAsync(endPoint.Host, token).ConfigureAwait(false);
+        var addresses = own
+            ? await pinned.Value.WaitAsync(token).ConfigureAwait(false)
+            : await Dns.GetHostAddressesAsync(endPoint.Host, token).ConfigureAwait(false);
         var address = addresses.FirstOrDefault(candidate => own || IsPublic(candidate))
             ?? throw new HttpRequestException($"{endPoint.Host} is not a public address");
         var socket = new Socket(address.AddressFamily, SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
@@ -214,7 +218,10 @@ internal sealed partial class Favicons(string folder, HttpMessageHandler? handle
         }
     }
 
-    /// <summary>False for loopback, unspecified, private, carrier-grade NAT, link-local, multicast and IPv6 local ranges.</summary>
+    /// <summary>
+    /// False for loopback, unspecified, private, carrier-grade NAT, link-local, benchmark, IETF and multicast ranges,
+    /// IPv6 local ranges, and the IPv6 forms that carry an IPv4 address inside (NAT64, 6to4, Teredo, IPv4-compatible).
+    /// </summary>
     internal static bool IsPublic(IPAddress address)
     {
         if (address.IsIPv4MappedToIPv6)
@@ -234,10 +241,18 @@ internal sealed partial class Favicons(string folder, HttpMessageHandler? handle
                 && !(b[0] == 100 && b[1] is >= 64 and < 128)
                 && !(b[0] == 169 && b[1] == 254)
                 && !(b[0] == 172 && b[1] is >= 16 and < 32)
-                && !(b[0] == 192 && b[1] == 168);
+                && !(b[0] == 192 && b[1] == 168)
+                && !(b[0] == 192 && b[1] == 0 && b[2] == 0)
+                && !(b[0] == 198 && b[1] is 18 or 19);
         }
 
-        return !(address.IsIPv6LinkLocal || address.IsIPv6SiteLocal || address.IsIPv6Multicast || address.IsIPv6UniqueLocal);
+        var v6 = address.GetAddressBytes();
+        var embedsIpv4 = (v6[0] == 0x00 && v6[1] == 0x64 && v6[2] == 0xFF && v6[3] == 0x9B) // 64:ff9b::/96 and /48
+            || (v6[0] == 0x20 && v6[1] == 0x02) // 6to4
+            || (v6[0] == 0x20 && v6[1] == 0x01 && v6[2] == 0 && v6[3] == 0) // Teredo
+            || v6.AsSpan(0, 12).IndexOfAnyExcept((byte)0) < 0; // IPv4-compatible
+        return !(embedsIpv4 || address.IsIPv6LinkLocal || address.IsIPv6SiteLocal || address.IsIPv6Multicast
+            || address.IsIPv6UniqueLocal);
     }
 
     private static string Key(Uri site) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(site.IdnHost)));
@@ -258,11 +273,12 @@ internal sealed partial class Favicons(string folder, HttpMessageHandler? handle
 
     private async Task<(byte[] Body, string Extension)?> FetchAsync(Uri site, CancellationToken token)
     {
+        var pinned = new Lazy<Task<IPAddress[]>>(() => Dns.GetHostAddressesAsync(site.IdnHost, token));
         using var client = handler is null
             ? new HttpClient(new SocketsHttpHandler
             {
                 AllowAutoRedirect = false,
-                ConnectCallback = (context, ct) => ConnectAsync(site, context.DnsEndPoint, ct),
+                ConnectCallback = (context, ct) => ConnectAsync(site, pinned, context.DnsEndPoint, ct),
             })
             : new HttpClient(handler, disposeHandler: false);
 

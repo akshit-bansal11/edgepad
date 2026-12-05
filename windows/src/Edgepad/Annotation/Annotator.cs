@@ -17,6 +17,18 @@ internal sealed class Annotator(SynchronizationContext ui) : IDisposable
     private readonly Lock gate = new();
     private readonly StrokeBoard board = new();
 
+    /// <summary>Whether Annotate (not Sign) is open now.</summary>
+    public bool Annotating
+    {
+        get
+        {
+            lock (gate)
+            {
+                return board.Mode == BoardMode.Annotate;
+            }
+        }
+    }
+
     /// <summary>Only touched on the UI thread.</summary>
     private AnnotationOverlay? window;
 

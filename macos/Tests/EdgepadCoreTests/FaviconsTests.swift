@@ -82,7 +82,9 @@ final class FaviconsTests: XCTestCase {
             ("93.184.216.34", true), ("2606:2800:220:1::248", true), ("127.0.0.1", false), ("10.1.2.3", false),
             ("172.16.0.1", false), ("172.32.0.1", true), ("192.168.1.1", false), ("169.254.169.254", false),
             ("100.64.0.1", false), ("0.0.0.0", false), ("224.0.0.1", false), ("::1", false), ("fe80::1", false),
-            ("fd00::1", false), ("::ffff:192.168.1.1", false),
+            ("fd00::1", false), ("::ffff:192.168.1.1", false), ("198.18.0.1", false), ("192.0.0.8", false),
+            ("64:ff9b::a00:1", false), ("2002:c0a8:101::1", false), ("2001:0:4136:e378::1", false),
+            ("::10.0.0.1", false),
         ]
         for (address, expected) in cases {
             XCTAssertEqual(Favicons.isPublic(Self.bytes(address)), expected, address)
@@ -101,6 +103,36 @@ final class FaviconsTests: XCTestCase {
         XCTAssertEqual(ensure(favicons(), "https://site.test/"), true)
 
         XCTAssertEqual(FaviconStub.requests, ["https://site.test/", "https://site.test/favicon.ico"])
+    }
+
+    func testAnOwnHostThatWasPrivateFromTheStartStaysAllowed() {
+        FaviconStub.reset([
+            "https://nas.test/": (200, []),
+            "https://nas.test/favicon.ico": (200, png),
+        ])
+        hosts = ["nas.test": [Self.bytes("192.168.1.20")]]
+
+        XCTAssertEqual(ensure(favicons(), "https://nas.test/"), true)
+    }
+
+    func testAnOwnHostThatWasPublicMayNotTurnPrivateLater() {
+        FaviconStub.reset([
+            "https://site.test/": (200, []),
+            "https://site.test/favicon.ico": (200, png),
+        ])
+        // Public when the fetch starts, the router's address on every answer after that.
+        var answers = 0
+        let icons = Favicons(
+            folder: folder, session: Favicons.makeSession(protocols: [FaviconStub.self]),
+            now: { [unowned self] in self.now },
+            resolve: { _ in
+                answers += 1
+                return [FaviconsTests.bytes(answers == 1 ? "93.184.216.34" : "192.168.1.1")]
+            })
+
+        XCTAssertEqual(ensure(icons, "https://site.test/"), false)
+
+        XCTAssertEqual(FaviconStub.requests, [])
     }
 
     func testAnIconOffTheSiteAtAPublicAddressIsAsked() {

@@ -46,6 +46,9 @@ internal sealed class LinuxPlatform : IPlatform, IMacroRunner, IDisposable
     private readonly Backlight backlight = new();
     private readonly Mpris mpris = new();
     private readonly Annotator annotator = new();
+
+    /// <summary>Whether Annotate is open now; screen peeks are answered only then.</summary>
+    public bool Annotating => annotator.Annotating;
     private readonly LinuxDisplayModes displayModes = new(
         Environment.GetEnvironmentVariable("WAYLAND_DISPLAY"), Environment.GetEnvironmentVariable("DISPLAY"));
     private static readonly MacroStore macros = new(

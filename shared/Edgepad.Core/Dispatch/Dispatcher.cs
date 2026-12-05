@@ -127,6 +127,12 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
     public Func<bool>? ScreenPeek { get; set; }
 
     /// <summary>
+    /// Whether Annotate is open on this laptop now. SCREEN_PEEK is answered only then, so a phone cannot take pictures of
+    /// the screen while the owner sees no overlay; unset counts as closed.
+    /// </summary>
+    public Func<bool>? Annotating { get; set; }
+
+    /// <summary>
     /// Sleeps, hibernates, restarts or shuts the laptop down on the phone's request. Set by the session, like <see cref="Capture"/>;
     /// without one, Sleep, Hibernate, Restart, ShutDown and PowerCancel are dropped and counted.
     /// </summary>
@@ -287,7 +293,7 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
             ActionId.AppsList => Apps?.List() ?? false,
             ActionId.AppsCancel => Apps?.Cancel() ?? false,
             ActionId.OpenAppsList => OpenApps?.Invoke() ?? false,
-            ActionId.ScreenPeek => ScreenPeek?.Invoke() ?? false,
+            ActionId.ScreenPeek => Annotating?.Invoke() == true && (ScreenPeek?.Invoke() ?? false),
             _ => platform.Run(action),
         };
 

@@ -446,6 +446,7 @@ internal sealed class Session(
         features.Add(Feature.QrPair);
         dispatcher.MediaSwitch = delta => _ = media.SwitchAsync(delta);
         dispatcher.ScreenPeek = StartScreenPeek;
+        dispatcher.Annotating = () => annotator.Annotating;
 
         if (shareClipboard())
         {

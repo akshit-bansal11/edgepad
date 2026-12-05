@@ -145,6 +145,23 @@ public sealed class DispatcherTests : IDisposable
     }
 
     [Fact]
+    public void AScreenPictureIsTakenOnlyWhileAnnotateIsOpen()
+    {
+        var peeks = 0;
+        var annotating = false;
+        dispatcher.ScreenPeek = () => ++peeks > 0;
+
+        dispatcher.Handle(new RunAction((byte)ActionId.ScreenPeek));
+        dispatcher.Annotating = () => annotating;
+        dispatcher.Handle(new RunAction((byte)ActionId.ScreenPeek));
+        annotating = true;
+        dispatcher.Handle(new RunAction((byte)ActionId.ScreenPeek));
+
+        Assert.Equal(1, peeks);
+        Assert.Equal(2, dispatcher.Dropped);
+    }
+
+    [Fact]
     public void AppFramesWithNoPickerSetAreDroppedAndCounted()
     {
         var answers = new List<string>();

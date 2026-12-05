@@ -235,6 +235,26 @@ final class SessionTests: XCTestCase {
         XCTAssertEqual(annotation.endCount, 1)
     }
 
+    func testAScreenPictureIsTakenOnlyWhileAnnotateIsOpen() {
+        let annotation = FakeAnnotation()
+        annotation.canPeek = true
+        dispatcher.annotation = annotation
+        dispatcher.mediaBlobs = BlobSender(link: .bluetooth, lastInput: { 0 })
+        let session = connectedSession()
+        XCTAssertTrue(
+            transport.frames().contains(
+                .text(kind: TextKind.features.rawValue, value: "annotate/capture/annotate2/screenpeek/qrpair")))
+
+        session.receive(watchFrame(.screenPeek))
+        XCTAssertEqual(annotation.peeks, 0)
+        XCTAssertEqual(dispatcher.dropped, 1)
+
+        annotation.annotating = true
+        session.receive(watchFrame(.screenPeek))
+        XCTAssertEqual(annotation.peeks, 1)
+        XCTAssertEqual(dispatcher.dropped, 1)
+    }
+
     func testAnAcceptedPhoneIsReportedAsConnected() {
         _ = connectedSession()
 

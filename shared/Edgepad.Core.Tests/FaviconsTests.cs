@@ -76,6 +76,12 @@ public sealed class FaviconsTests : IDisposable
     [InlineData("fe80::1", false)]
     [InlineData("fd00::1", false)]
     [InlineData("::ffff:192.168.1.1", false)]
+    [InlineData("198.18.0.1", false)]
+    [InlineData("192.0.0.8", false)]
+    [InlineData("64:ff9b::a00:1", false)]
+    [InlineData("2002:c0a8:101::1", false)]
+    [InlineData("2001:0:4136:e378::1", false)]
+    [InlineData("::10.0.0.1", false)]
     public void OnlyPublicAddressesCountAsPublic(string address, bool expected) =>
         Assert.Equal(expected, Favicons.IsPublic(IPAddress.Parse(address)));
 

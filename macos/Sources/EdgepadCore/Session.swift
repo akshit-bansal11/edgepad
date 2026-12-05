@@ -761,7 +761,11 @@ public final class Session {
                         blobs.send(.screenPeek, label: "", data: jpeg, finished: { _ in sent() })
                     })
                 screenPeek = peek
-                dispatcher.screenPeek = { [weak peek] in peek?.ask() ?? false }
+                // Only while Annotate is open on this Mac: outside it the ask is dropped and counted.
+                dispatcher.screenPeek = { [weak peek, weak annotation] in
+                    guard annotation?.annotating == true, let peek else { return false }
+                    return peek.ask()
+                }
                 features.append(Feature.screenPeek.rawValue)
             }
         }

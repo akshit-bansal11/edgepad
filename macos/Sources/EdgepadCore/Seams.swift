@@ -167,12 +167,15 @@ public protocol AnnotationSink: AnyObject {
     func end()
     /// Whether `peek` can take a picture of the screen; the phone is offered it only then.
     var canPeek: Bool { get }
+    /// True only while the overlay is up for Annotate; a screen picture is answered only then.
+    var annotating: Bool { get }
     /// One JPEG of the screen, or nil, handed to `done` on the main thread.
     func peek(_ done: @escaping ([UInt8]?) -> Void)
 }
 
 extension AnnotationSink {
     public var canPeek: Bool { false }
+    public var annotating: Bool { false }
 
     public func peek(_ done: @escaping ([UInt8]?) -> Void) {
         done(nil)

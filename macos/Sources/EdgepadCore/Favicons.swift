@@ -95,13 +95,16 @@ public final class Favicons {
         let key = stem.lastPathComponent
         let started = locked { fetching.insert(key).inserted }
         guard started else { return false }
-        fetchIcon(page: url) { [self] found in
-            let kept = found.map { keep($0.bytes, ext: $0.ext, stem: stem) } ?? false
-            if !kept {
-                markMissed(stem)
+        // Off the caller's thread: the first step resolves the macro's own host, which blocks.
+        DispatchQueue.global(qos: .utility).async { [self] in
+            fetchIcon(page: url) { [self] found in
+                let kept = found.map { keep($0.bytes, ext: $0.ext, stem: stem) } ?? false
+                if !kept {
+                    markMissed(stem)
+                }
+                locked { _ = fetching.remove(key) }
+                done(kept)
             }
-            locked { _ = fetching.remove(key) }
-            done(kept)
         }
         return true
     }
@@ -139,16 +142,21 @@ public final class Favicons {
     }
 
     /// The page, then each icon it names in order of preference, then `/favicon.ico`, until one is a picture.
-    private func fetchIcon(page: URL, done: @escaping ((bytes: [UInt8], ext: String)?) -> Void) {
-        get(page, site: page, limit: Self.pageBytes, cut: true, hop: 0) { [self] data, final in
-            let base = final ?? page
+    /// The macro's own host is resolved once, here: when it is public, every later hop to that host is held to
+    /// public addresses too, so it cannot answer the page and then turn into this Mac's router. A host that is
+    /// private from the start, a home server say, the owner chose, so it stays allowed.
+    private func fetchIcon(page url: URL, done: @escaping ((bytes: [UInt8], ext: String)?) -> Void) {
+        let own = url.host.flatMap { resolve($0.lowercased()) } ?? []
+        let page = Site(url: url, checked: !own.isEmpty && own.allSatisfy(Self.isPublic))
+        get(url, site: page, limit: Self.pageBytes, cut: true, hop: 0) { [self] data, final in
+            let base = final ?? url
             let html = data.map { String(decoding: $0, as: UTF8.self) } ?? ""
             var candidates = Self.iconLinks(html: html, base: base)
             if let fallback = URL(string: "/favicon.ico", relativeTo: base)?.absoluteURL {
                 candidates.append(fallback)
             }
             var allowed: [URL] = []
-            for candidate in candidates where Self.mayFetch(candidate, from: page) && !allowed.contains(candidate) {
+            for candidate in candidates where Self.mayFetch(candidate, from: url) && !allowed.contains(candidate) {
                 allowed.append(candidate)
             }
             tryIcons(Array(allowed.prefix(Self.maxCandidates)), site: page, at: 0, done: done)
@@ -156,7 +164,7 @@ public final class Favicons {
     }
 
     private func tryIcons(
-        _ candidates: [URL], site: URL, at index: Int, done: @escaping ((bytes: [UInt8], ext: String)?) -> Void
+        _ candidates: [URL], site: Site, at index: Int, done: @escaping ((bytes: [UInt8], ext: String)?) -> Void
     ) {
         guard index < candidates.count else {
             done(nil)
@@ -175,9 +183,9 @@ public final class Favicons {
     /// refusal, a failure, a status that is not 2xx, or a body past `limit` when `cut` is false; with `cut` the body
     /// is kept to its first `limit` bytes. The URL handed back is the one the body came from.
     private func get(
-        _ url: URL, site: URL, limit: Int, cut: Bool, hop: Int, done: @escaping (Data?, URL?) -> Void
+        _ url: URL, site: Site, limit: Int, cut: Bool, hop: Int, done: @escaping (Data?, URL?) -> Void
     ) {
-        guard hop <= Self.maxRedirects, Self.mayFetch(url, from: site), reachable(url, site: site) else {
+        guard hop <= Self.maxRedirects, Self.mayFetch(url, from: site.url), reachable(url, site: site) else {
             done(nil, nil)
             return
         }
@@ -204,15 +212,21 @@ public final class Favicons {
         }.resume()
     }
 
-    /// The macro's own host always; any other host only when every address it resolves to is public. Runs on the
-    /// session's queue, never the main thread.
+    /// The macro's site, and whether its own host is held to public addresses (see `fetchIcon`).
+    private struct Site {
+        let url: URL
+        let checked: Bool
+    }
+
+    /// The macro's own host, unless it was public at the start; any other host only when every address it resolves
+    /// to is public. Never on the main thread.
     /// ponytail: URLSession resolves again when it connects, so a name that changes its answer in between is not
     /// caught; a Network.framework connection pinned to the checked address closes that if it ever matters.
-    private func reachable(_ url: URL, site: URL) -> Bool {
+    private func reachable(_ url: URL, site: Site) -> Bool {
         guard let host = url.host?.lowercased(), !host.isEmpty else { return false }
-        if host == site.host?.lowercased() { return true }
+        if host == site.url.host?.lowercased() && !site.checked { return true }
         guard let addresses = resolve(host), !addresses.isEmpty, addresses.allSatisfy(Self.isPublic) else {
-            Log.write("A site icon was not fetched: a link pointed off the site at an address that is not public")
+            Log.write("A site icon was not fetched: a link led to an address that is not public")
             return false
         }
         return true
@@ -246,24 +260,29 @@ public final class Favicons {
         return found.isEmpty ? nil : found
     }
 
-    /// False for loopback, unspecified, private, carrier-grade NAT, link-local and multicast IPv4, and for IPv6
-    /// loopback, unspecified, link-local, site-local, multicast and unique local; a v4-mapped IPv6 is checked as the
-    /// IPv4 it carries. `address` is 4 or 16 raw bytes; anything else is not public.
+    /// False for loopback, unspecified, private, carrier-grade NAT, link-local, benchmark (198.18/15), IETF
+    /// (192.0.0/24) and multicast IPv4; for IPv6 link-local, site-local, multicast and unique local; and for the
+    /// IPv6 forms that carry an IPv4 inside (NAT64 64:ff9b, 6to4 2002::/16, Teredo 2001:0::/32, IPv4-compatible
+    /// ::/96, loopback and unspecified among them). A v4-mapped IPv6 is checked as the IPv4 it carries. `address` is
+    /// 4 or 16 raw bytes; anything else is not public. The twin of the laptop core's `Favicons.IsPublic`.
     public static func isPublic(_ address: [UInt8]) -> Bool {
         if address.count == 16, address.prefix(10).allSatisfy({ $0 == 0 }), address[10] == 0xFF, address[11] == 0xFF {
             return isPublic(Array(address.suffix(4)))
         }
         if address.count == 4 {
-            let (a, b) = (address[0], address[1])
+            let (a, b, c) = (address[0], address[1], address[2])
             return a != 0 && a != 10 && a != 127 && a < 224 && !(a == 100 && (64..<128).contains(b))
                 && !(a == 169 && b == 254) && !(a == 172 && (16..<32).contains(b)) && !(a == 192 && b == 168)
+                && !(a == 192 && b == 0 && c == 0) && !(a == 198 && (b == 18 || b == 19))
         }
         guard address.count == 16 else { return false }
-        let unspecifiedOrLoopback = address.prefix(15).allSatisfy { $0 == 0 } && address[15] <= 1
+        let embedsIpv4 =
+            address.prefix(4) == [0x00, 0x64, 0xFF, 0x9B] || address.prefix(2) == [0x20, 0x02]
+            || address.prefix(4) == [0x20, 0x01, 0x00, 0x00] || address.prefix(12).allSatisfy { $0 == 0 }
         let linkOrSiteLocal = address[0] == 0xFE && address[1] & 0x80 == 0x80
         let multicast = address[0] == 0xFF
         let uniqueLocal = address[0] & 0xFE == 0xFC
-        return !(unspecifiedOrLoopback || linkOrSiteLocal || multicast || uniqueLocal)
+        return !(embedsIpv4 || linkOrSiteLocal || multicast || uniqueLocal)
     }
 
     /// http or https only, and https whenever the icon is on another site than the page.

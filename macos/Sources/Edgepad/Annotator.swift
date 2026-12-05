@@ -87,6 +87,11 @@ final class Annotator: AnnotationSink {
         return false
     }
 
+    /// The board is in Annotate, so the overlay is up: a screen picture is answered only then.
+    var annotating: Bool {
+        locked { !ended && board.mode == .annotate }
+    }
+
     /// One JPEG of the primary display, overlay included; nil when it could not be taken. `done` runs on the main
     /// queue.
     func peek(_ done: @escaping ([UInt8]?) -> Void) {
