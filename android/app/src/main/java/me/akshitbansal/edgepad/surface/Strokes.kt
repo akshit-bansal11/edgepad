@@ -143,7 +143,8 @@ class Strokes(
     /** Takes back the last stroke drawn, or puts back every stroke the last eraser pass took. */
     fun undo(): Boolean {
         endErase()
-        val step = history.removeLastOrNull() ?: return false
+        if (history.isEmpty()) return false
+        val step = history.removeAt(history.lastIndex)
         if (step == null) {
             done.removeLastOrNull()
         } else {

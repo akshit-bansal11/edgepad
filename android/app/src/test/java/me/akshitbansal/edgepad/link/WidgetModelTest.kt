@@ -48,6 +48,7 @@ class WidgetModelTest {
 
     @Test
     fun everyButtonHasItsOwnIntentAction() {
-        assertEquals(WidgetButton.entries.size, WidgetButton.entries.map { it.intentAction }.toSet().size)
+        val actions = WidgetButton.entries.map { it.intentAction }
+        assertEquals(WidgetButton.entries.size, actions.toSet().size)
     }
 }

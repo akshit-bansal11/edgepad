@@ -3286,7 +3286,8 @@ class MainActivity :
     /** A scanned laptop: paired by the code's one-time secret, which the transport zeroes after its one attempt. */
     private fun connectQr(code: QrText) {
         scanner = null
-        val name = code.name.ifBlank { code.hosts.first().hostAddress.orEmpty() }
+        val first = code.hosts.first()
+        val name = code.name.ifBlank { first.hostAddress.orEmpty() }
         val target = Target.Network(code.laptopId, name, code.hosts, code.port, qrSecret = code.secret)
         connect(target, Transport.WIFI, tapped = true)
     }

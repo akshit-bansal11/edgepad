@@ -353,8 +353,7 @@ class AnnotateScreen(
         toggle(null)
     }
 
-    private fun lasering() =
-        canvas.mode == AnnotateCanvas.Mode.LASER || canvas.mode == AnnotateCanvas.Mode.LASER_PEN
+    private fun lasering() = canvas.mode == AnnotateCanvas.Mode.LASER || canvas.mode == AnnotateCanvas.Mode.LASER_PEN
 
     /** A toolbar button: a 48 dp glyph that sits on an accent disc while chosen. */
     private fun toolButton(

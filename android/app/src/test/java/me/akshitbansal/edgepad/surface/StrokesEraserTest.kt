@@ -25,7 +25,8 @@ class StrokesEraserTest {
         strokes.drag(1_000, 30_000, 9_000, 30_000)
         strokes.rub(5_000, 500, 5_000, 1_500)
         assertEquals(1, strokes.strokes.size)
-        assertEquals(30_000, strokes.strokes.single().points.first().y)
+        val points = strokes.strokes.single().points
+        assertEquals(30_000, points.first().y)
     }
 
     @Test
