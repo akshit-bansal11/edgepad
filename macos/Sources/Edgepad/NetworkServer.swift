@@ -108,15 +108,22 @@ final class NetworkServer {
         return Int(raw)
     }
 
+    /// An IPv4 address a phone on the same network can reach: not loopback, link-local or unspecified.
+    private static func reachable(_ ip: [UInt8]) -> Bool {
+        guard ip.count == 4 else { return false }
+        let loopback: Bool = ip[0] == 127
+        let linkLocal: Bool = ip[0] == 169 && ip[1] == 254
+        let unspecified: Bool = ip.allSatisfy { $0 == 0 }
+        return !loopback && !linkLocal && !unspecified
+    }
+
     /// A new pairing QR code's text (`QrText`), killing any code before it; nil when not listening or no network
     /// address is up. The text carries the secret: show it, never log it.
     func newQrText() -> String? {
         guard let port = self.port else { return nil }
         // The IPv4 addresses a phone on the same network can reach, as Bonjour announces them: no loopback, no
         // link-local, no unspecified.
-        let hosts = (LocalNetwork.current() ?? []).map(\.address).filter { ip in
-            ip.count == 4 && ip[0] != 127 && !(ip[0] == 169 && ip[1] == 254) && ip != [0, 0, 0, 0]
-        }
+        let hosts = (LocalNetwork.current() ?? []).map(\.address).filter(Self.reachable)
         guard !hosts.isEmpty else { return nil }
         var secret = qr.issue()
         defer { QrPairing.zero(&secret) }

@@ -37,6 +37,8 @@
   <string name="uses_perm_overlay_body">내가 직접 켠 플로팅 다이얼에만 사용해요. Android가 자체 설정 페이지로 보내요. Edgepad는 그 밖에는 묻지 않아요.</string>
   <string name="uses_perm_vibrate_title">진동 제어</string>
   <string name="uses_perm_vibrate_body">햅틱 피드백에만 사용해요. 접근성 페이지에서 끌 수 있어요. Android가 앱과 함께 허용하며 따로 묻지 않아요.</string>
+  <string name="uses_perm_camera_title">카메라 사용</string>
+  <string name="uses_perm_camera_body">기기 페이지의 QR 스캔에만 사용하며, 페어링할 때 노트북이 보여 주는 코드를 읽습니다. 카메라는 스캐너가 열려 있는 동안에만 작동하고, 아무것도 저장하거나 보내지 않으며, Android가 먼저 묻습니다.</string>
 
   <string-array name="uses_out_keys">
     <item>내 입력</item>

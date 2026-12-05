@@ -328,7 +328,7 @@ internal sealed class MacroWindow : Form
         nameFrame.Place(new Rectangle(x, fields + caption + S(6), column, S(Box)), DeviceDpi);
 
         var current = SelectedKind;
-        var opensText = current switch
+        string opensText = current switch
         {
             MacroKind.Shortcut => Strings.Macro_KindShortcut,
             MacroKind.Text => Strings.Macro_KindText,

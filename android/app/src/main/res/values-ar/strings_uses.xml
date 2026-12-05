@@ -37,6 +37,8 @@
   <string name="uses_perm_overlay_body">فقط للمقابض العائمة التي تشغّلها بنفسك. يرسلك Android إلى صفحته الخاصة بالإعدادات، ولا يطلب Edgepad ذلك بغير ذلك أبدًا.</string>
   <string name="uses_perm_vibrate_title">التحكم في الاهتزاز</string>
   <string name="uses_perm_vibrate_body">فقط للاستجابة اللمسية، ويمكنك إيقافها من صفحة إمكانية الوصول. يمنحه Android مع التطبيق ولا يسأل أبدًا.</string>
+  <string name="uses_perm_camera_title">استخدام الكاميرا</string>
+  <string name="uses_perm_camera_body">فقط لميزة مسح رمز QR في صفحة الأجهزة، لقراءة الرمز الذي يعرضه الحاسوب المحمول عند الإقران. لا تعمل الكاميرا إلا والماسح مفتوح، ولا يُحفظ أو يُرسل أي شيء، ويسأل Android أولاً.</string>
 
   <string-array name="uses_out_keys">
     <item>إدخالك</item>

@@ -37,6 +37,8 @@
   <string name="uses_perm_overlay_body">Solo para los diales flotantes que activas tú mismo. Android te lleva a su propia página de configuración; Edgepad nunca lo pide de otra forma.</string>
   <string name="uses_perm_vibrate_title">Controlar la vibración</string>
   <string name="uses_perm_vibrate_body">Solo para la respuesta háptica, que puedes desactivar en la página Accesibilidad. Android la concede con la app y nunca pregunta.</string>
+  <string name="uses_perm_camera_title">Usar la cámara</string>
+  <string name="uses_perm_camera_body">Solo para Escanear QR en la página Dispositivos, para leer el código que muestra un portátil al vincularse. La cámara solo funciona mientras el escáner está abierto, no se guarda ni se envía nada y Android pregunta antes.</string>
 
   <string-array name="uses_out_keys">
     <item>Tu entrada</item>

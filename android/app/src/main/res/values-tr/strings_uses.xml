@@ -37,6 +37,8 @@
   <string name="uses_perm_overlay_body">Yalnızca kendiniz açtığınız yüzen kadranlar için. Android sizi kendi ayarlar sayfasına yönlendirir; Edgepad bunu başka bir durumda hiçbir zaman sormaz.</string>
   <string name="uses_perm_vibrate_title">Titreşimi kontrol etme</string>
   <string name="uses_perm_vibrate_body">Yalnızca Erişilebilirlik sayfasında kapatabileceğiniz dokunsal geri bildirim için. Android bunu uygulamayla birlikte verir ve hiç sormaz.</string>
+  <string name="uses_perm_camera_title">Kamerayı kullanma</string>
+  <string name="uses_perm_camera_body">Yalnızca Cihazlar sayfasındaki QR tara için, eşleştirirken dizüstü bilgisayarın gösterdiği kodu okumak üzere. Kamera yalnızca tarayıcı açıkken çalışır, hiçbir şey kaydedilmez veya gönderilmez ve Android önce sorar.</string>
 
   <string-array name="uses_out_keys">
     <item>Girişleriniz</item>

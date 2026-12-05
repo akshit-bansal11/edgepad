@@ -1,5 +1,6 @@
 using System.Text;
 using Edgepad.Macros;
+using Edgepad.Protocol;
 using Xunit;
 
 namespace Edgepad.Tests;

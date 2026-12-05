@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Edgepad.Injection;
 using Edgepad.Macros;
 
@@ -26,9 +27,11 @@ internal sealed class KeyRecorder : TextBox
     public event EventHandler? Recorded;
 
     /// <summary>True for a global hotkey, which needs at least one of Ctrl, Alt, Shift or Win with its key.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool NeedsModifier { get; init; }
 
     /// <summary>The keys shown, as Windows virtual-key codes in the order <see cref="ShortcutKeys.Format"/> writes them.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public IReadOnlyList<ushort> Chord
     {
         get => chord;

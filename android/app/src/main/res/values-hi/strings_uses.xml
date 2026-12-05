@@ -37,6 +37,8 @@
   <string name="uses_perm_overlay_body">सिर्फ़ उन फ़्लोटिंग डायल के लिए जिन्हें आप खुद चालू करते हैं। Android आपको उसके अपने सेटिंग्स पेज पर भेजता है; Edgepad और कभी नहीं पूछता।</string>
   <string name="uses_perm_vibrate_title">कंपन नियंत्रित करना</string>
   <string name="uses_perm_vibrate_body">सिर्फ़ हैप्टिक फ़ीडबैक के लिए, जिसे आप सुलभता पेज पर बंद कर सकते हैं। Android इसे ऐप के साथ ही देता है और कभी नहीं पूछता।</string>
+  <string name="uses_perm_camera_title">कैमरा इस्तेमाल करें</string>
+  <string name="uses_perm_camera_body">केवल डिवाइस पेज पर QR स्कैन करें के लिए, ताकि पेयर करते समय लैपटॉप जो कोड दिखाता है उसे पढ़ा जा सके। कैमरा सिर्फ़ तब चलता है जब स्कैनर खुला हो, कुछ भी सेव या भेजा नहीं जाता, और Android पहले पूछता है।</string>
 
   <string-array name="uses_out_keys">
     <item>आपका इनपुट</item>

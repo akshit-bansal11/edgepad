@@ -37,6 +37,8 @@
   <string name="uses_perm_overlay_body">ご自身でオンにするフローティングダイヤルにだけ使われます。Androidが専用の設定ページを開きます。それ以外でEdgepadが確認することはありません。</string>
   <string name="uses_perm_vibrate_title">バイブレーションの制御</string>
   <string name="uses_perm_vibrate_body">触覚フィードバックにだけ使われます。アクセシビリティのページでオフにできます。Androidはアプリと一緒に許可し、確認は求めません。</string>
+  <string name="uses_perm_camera_title">カメラの使用</string>
+  <string name="uses_perm_camera_body">デバイスページの「QRをスキャン」だけに使い、ペアリング時にノートPCが表示するコードを読み取ります。カメラはスキャナーを開いている間だけ動作し、何も保存や送信はされません。使う前に Android が確認します。</string>
 
   <string-array name="uses_out_keys">
     <item>あなたの入力</item>
