@@ -85,6 +85,15 @@ final class MacroFoldersTests: XCTestCase {
         XCTAssertNil(makeStore().macros.first?.folder)
     }
 
+    func testAMacroStaysInAFolderWhoseNameHadASlash() {
+        let store = makeStore()
+        let macros = [Macro(name: "Mail", target: "Mail.app", folder: "Games/Work")]
+        store.save(macros, folders: [MacroFolder(name: "Games/Work")])
+
+        XCTAssertEqual(store.folders, [MacroFolder(name: "Games-Work")])
+        XCTAssertEqual(store.macros.first?.folder, "Games-Work")
+    }
+
     func testOnlyASceneClosesTheOthers() {
         let store = makeStore()
         store.save([], folders: [MacroFolder(name: "Plain", scene: false, closeOthers: true)])

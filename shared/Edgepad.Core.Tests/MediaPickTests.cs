@@ -139,6 +139,16 @@ public sealed class MediaPickTests
     }
 
     [Fact]
+    public void ThePinnedPlayerStartingKeepsThePin()
+    {
+        // Swiped to paused Spotify, then Play on the card: VLC in front must not take the card back.
+        var pick = new MediaPick();
+        pick.Choose([Playing("vlc", inFront: true), Paused("spotify")], 1);
+        pick.Switch(+1, 2);
+        Assert.Equal("spotify", pick.Choose([Playing("vlc", inFront: true), Playing("spotify")], 3));
+    }
+
+    [Fact]
     public void ClosingThePinnedPlayerClearsThePin()
     {
         var pick = new MediaPick();

@@ -65,13 +65,16 @@ internal sealed class MediaPick
         return true;
     }
 
-    /// <summary>True while a pin at <paramref name="at"/> on <paramref name="id"/> still stands.</summary>
+    /// <summary>
+    /// True while a pin at <paramref name="at"/> on <paramref name="id"/> still stands: the player is open and no other
+    /// one started playing since. The pinned player starting itself, from Play on the card, keeps it.
+    /// </summary>
     internal static bool PinHolds(
         IReadOnlyList<MediaPlayer> players,
         IReadOnlyDictionary<string, long> since,
         string? id,
         long at) =>
-        id is not null && players.Any(p => p.Id == id) && !since.Values.Any(started => started > at);
+        id is not null && players.Any(p => p.Id == id) && !since.Any(entry => entry.Key != id && entry.Value > at);
 
     /// <summary>
     /// Picks from <paramref name="players"/> at <paramref name="now"/>, any clock that only goes forward, and remembers the

@@ -554,7 +554,7 @@ public final class MacroStore {
             let arguments = macro.kind == .open ? plain(macro.arguments ?? "") : ""
             let icon = plain(macro.icon ?? "")
             let folder = macro.folder.flatMap { wanted in
-                folders.first { $0.name.caseInsensitiveCompare(plain(wanted)) == .orderedSame }?.name
+                folders.first { $0.name.caseInsensitiveCompare(folderName(wanted)) == .orderedSame }?.name
             }
             let cleaned = Macro(
                 name: name(macro.name),

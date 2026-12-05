@@ -69,4 +69,12 @@ final class MediaPickTests: XCTestCase {
         XCTAssertEqual(pick.choose([playing("music"), playing("spotify")], now: 4), "music")
         XCTAssertEqual(pick.chosen, "music")
     }
+
+    func testThePinnedPlayerStartingKeepsThePin() {
+        // Swiped to paused Spotify, then Play on the card: Music in front must not take the card back.
+        let pick = MediaPick()
+        pick.choose([playing("music", front: true), paused("spotify")], now: 1)
+        pick.switchPlayer(1, now: 2)
+        XCTAssertEqual(pick.choose([playing("music", front: true), playing("spotify")], now: 3), "spotify")
+    }
 }

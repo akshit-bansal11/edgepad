@@ -61,10 +61,11 @@ public final class MediaPick {
         return true
     }
 
-    /// True while a pin made at `at` on `id` still stands: the player is open and nothing started playing since.
+    /// True while a pin made at `at` on `id` still stands: the player is open and no other one started playing since.
+    /// The pinned player starting itself, from Play on the card, keeps it.
     static func pinHolds(_ players: [MediaPlayer], since: [String: Double], id: String?, at: Double) -> Bool {
         guard let id else { return false }
-        return players.contains { $0.id == id } && !since.values.contains { $0 > at }
+        return players.contains { $0.id == id } && !since.contains { $0.key != id && $0.value > at }
     }
 
     /// Picks from `players` at `now`, any clock that only goes forward, and remembers the answer. Logs one line when
