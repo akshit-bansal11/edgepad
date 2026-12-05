@@ -79,6 +79,14 @@ public final class Dispatcher {
     /// Where the media icon goes, on the same sender as the clipboard so the phone's one transfer is not interrupted.
     public var mediaBlobs: BlobSender?
 
+    /// Switches the media card to the next (+1) or previous (-1) player and says whether it did. Set by the session
+    /// on a Mac that can; without one, TEXT MEDIA_SWITCH is dropped and counted.
+    public var mediaSwitch: ((Int) -> Bool)?
+
+    /// Answers SCREEN_PEEK with one picture of the screen; false when one is already on its way. Set by the session on
+    /// a Mac that can; without one, the action is dropped and counted.
+    public var screenPeek: (() -> Bool)?
+
     /// Sleep, hibernate, restart and shut down, with the restart and shut down countdown. Set by the app per
     /// connection; without one, those ids are dropped and counted and the features are not listed.
     public var power: PowerControl?
@@ -175,6 +183,16 @@ public final class Dispatcher {
                 guard let seconds = MediaSeek.parse(value) else { return false }
                 return media?.seek(bySeconds: seconds) ?? false
             }
+            if kind == TextKind.sceneRun.rawValue {
+                // A folder number and nothing else; the store decides what that scene opens.
+                guard let folder = MacroWire.parseScene(value) else { return false }
+                return macros?.launchScene(folder) ?? false
+            }
+            if kind == TextKind.mediaSwitch.rawValue {
+                // Only "+" or "-".
+                guard value == "+" || value == "-", let mediaSwitch else { return false }
+                return mediaSwitch(value == "+" ? 1 : -1)
+            }
             guard kind == TextKind.type.rawValue else { return false }
             input.type(value)
             return true
@@ -254,7 +272,8 @@ public final class Dispatcher {
         // is the store's, so a slot past the list, or no store, is dropped and counted like any unknown id.
         let macroStart = Int(ActionId.macroBase.rawValue)
         if (macroStart..<(macroStart + ActionId.macroSlots)).contains(Int(id)) {
-            return macros?.run(Int(id) - macroStart) ?? false
+            // The session's own keyboard, for a Shortcut or Text macro.
+            return macros?.run(Int(id) - macroStart, input: input) ?? false
         }
         // The close block on the same terms: a slot, and this Mac decides what that slot is.
         let closing = Int(id) - Int(ActionId.macroCloseBase.rawValue)
@@ -303,9 +322,12 @@ public final class Dispatcher {
             guard let macroWatch else { return false }
             macroWatch(action == .macrosWatch)
         case .annotateBegin, .annotateEnd, .annotateUndo, .annotateClear, .toolPen, .toolHighlighter, .toolLine,
-            .toolArrow, .toolRectangle, .toolEllipse, .toolLaser, .toolLaserTrail, .signBegin, .signSave:
+            .toolArrow, .toolRectangle, .toolEllipse, .toolLaser, .toolLaserTrail, .toolEraser, .toolLaserPen,
+            .signBegin, .signSave:
             // With no overlay behind them these are dropped, which is the honest answer.
             return annotation?.run(action) ?? false
+        case .screenPeek:
+            return screenPeek?() ?? false
         case .navBack:
             // The mouse's Back button: browsers, Finder and most apps read Command+[ as Back.
             input.chord([.command, .leftBracket])

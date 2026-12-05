@@ -26,10 +26,46 @@ public final class MediaPick {
     /// When each playing player started playing; a player leaves when it stops.
     private var since: [String: Double] = [:]
 
+    /// The open players in the order they were first seen: the order the phone's swipe cycles through.
+    private var order: [String] = []
+
+    /// A manual choice and when it was made; see `pin`.
+    private var pinned: String?
+    private var pinnedAt: Double = 0
+
     /// The id the last `choose` picked; nil for nothing.
     public private(set) var chosen: String?
 
     public init() {}
+
+    /// How many players are open, as of the last `choose`.
+    public var count: Int { order.count }
+
+    /// The chosen player's 0-based place among the open ones; 0 when nothing is chosen.
+    public var index: Int { chosen.flatMap { order.firstIndex(of: $0) } ?? 0 }
+
+    /// A manual choice at `now`. It holds until another player starts playing after it or the pinned player closes;
+    /// then the usual rules take over again.
+    public func pin(_ id: String, now: Double) {
+        pinned = id
+        pinnedAt = now
+        chosen = id
+    }
+
+    /// Pins the next (+1) or previous (-1) open player, wrapping. False, and nothing changed, with fewer than two.
+    @discardableResult
+    public func switchPlayer(_ delta: Int, now: Double) -> Bool {
+        guard order.count >= 2 else { return false }
+        let next = order[((index + delta) % order.count + order.count) % order.count]
+        pin(next, now: now)
+        return true
+    }
+
+    /// True while a pin made at `at` on `id` still stands: the player is open and nothing started playing since.
+    static func pinHolds(_ players: [MediaPlayer], since: [String: Double], id: String?, at: Double) -> Bool {
+        guard let id else { return false }
+        return players.contains { $0.id == id } && !since.values.contains { $0 > at }
+    }
 
     /// Picks from `players` at `now`, any clock that only goes forward, and remembers the answer. Logs one line when
     /// the answer changes: counts and the player's id, never a title.
@@ -40,7 +76,15 @@ public final class MediaPick {
         for id in playingIds where since[id] == nil {
             since[id] = now
         }
-        let next = Self.rule(players, since: since, previous: chosen)
+        let open = Set(players.map { $0.id })
+        order.removeAll { !open.contains($0) }
+        for player in players where !order.contains(player.id) {
+            order.append(player.id)
+        }
+        if !Self.pinHolds(players, since: since, id: pinned, at: pinnedAt) {
+            pinned = nil
+        }
+        let next = pinned ?? Self.rule(players, since: since, previous: chosen)
         if next != chosen {
             let playing = players.filter { $0.playing }.count
             let front = players.filter { $0.inFront }.count

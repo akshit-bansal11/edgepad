@@ -165,6 +165,18 @@ public protocol AnnotationSink: AnyObject {
     func run(_ action: ActionId) -> Bool
     /// Takes the overlay down and discards the strokes. Idempotent.
     func end()
+    /// Whether `peek` can take a picture of the screen; the phone is offered it only then.
+    var canPeek: Bool { get }
+    /// One JPEG of the screen, or nil, handed to `done` on the main thread.
+    func peek(_ done: @escaping ([UInt8]?) -> Void)
+}
+
+extension AnnotationSink {
+    public var canPeek: Bool { false }
+
+    public func peek(_ done: @escaping ([UInt8]?) -> Void) {
+        done(nil)
+    }
 }
 
 /// Opens what a macro points at: an application, a document, a folder or a URL. The only thing in the app that
@@ -204,6 +216,15 @@ public protocol MacroWindows: AnyObject {
 /// is too heavy), or nil when none can be had. Behind a seam so the store and the chunker stay free of AppKit.
 public protocol MacroIconSource: AnyObject {
     func png(for macro: Macro, size: Int) -> [UInt8]?
+    /// Starts fetching a picture `png` cannot give yet, a link's site icon, and says whether it did; `done` is told
+    /// true, on any thread, once `png` has one.
+    func fetch(for macro: Macro, done: @escaping (Bool) -> Void) -> Bool
+}
+
+extension MacroIconSource {
+    public func fetch(for macro: Macro, done: @escaping (Bool) -> Void) -> Bool {
+        false
+    }
 }
 
 /// One app on offer: what its macro would be. `iconPath` becomes `Macro.icon`; nil takes the picture from the target.
@@ -295,6 +316,23 @@ public protocol MediaSource: AnyObject {
     var seeksBySeconds: Bool { get }
     /// The picture of the app named `app`, as PNG bytes about 64 px square, or nil for none.
     func icon(forApp app: String) -> [UInt8]?
+    /// Whether the phone may switch the card between players; it is told `Feature.mediaSwitch` only then.
+    var switchesPlayers: Bool { get }
+    /// TEXT MEDIA_PLAYERS for the last `read()`: "index/count", the shown player's place among the open ones in the
+    /// order they were first seen.
+    var playerPlace: String { get }
+    /// Shows the next (+1) or previous (-1) open player, wrapping, until another starts playing or it closes. False
+    /// with fewer than two players.
+    func switchPlayer(_ delta: Int) -> Bool
+}
+
+extension MediaSource {
+    public var switchesPlayers: Bool { false }
+    public var playerPlace: String { "" }
+
+    public func switchPlayer(_ delta: Int) -> Bool {
+        false
+    }
 }
 
 /// Says which app is in front. Nothing runs until `watch`, and the app is never logged: the log says only that a watch

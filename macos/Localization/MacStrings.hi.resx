@@ -779,4 +779,55 @@
   <data name="Note_PairAgain" xml:space="preserve">
     <value>{0} को फिर से पेयर करना होगा। फ़ोन से पेयर करें।</value>
   </data>
+  <data name="Macro_Kind" xml:space="preserve">
+    <value>प्रकार</value>
+  </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>खोलें</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>शॉर्टकट</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>टेक्स्ट</value>
+  </data>
+  <data name="Macro_ShortcutPrompt" xml:space="preserve">
+    <value>कुंजियाँ दबाएँ</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>टाइप करने के लिए टेक्स्ट</value>
+  </data>
+  <data name="Macro_Folder" xml:space="preserve">
+    <value>फ़ोल्डर</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>कोई फ़ोल्डर नहीं</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>फ़ोल्डर…</value>
+  </data>
+  <data name="Macro_FoldersTitle" xml:space="preserve">
+    <value>फ़ोल्डर</value>
+  </data>
+  <data name="Macro_AddFolder" xml:space="preserve">
+    <value>फ़ोल्डर जोड़ें</value>
+  </data>
+  <data name="Macro_DeleteFolder" xml:space="preserve">
+    <value>फ़ोल्डर हटाएँ</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>फ़ोल्डर का नाम</value>
+  </data>
+  <data name="Macro_NewFolder" xml:space="preserve">
+    <value>नया फ़ोल्डर</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>सीन</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>दूसरे सीन के ऐप बंद करें</value>
+  </data>
+  <data name="Macro_NothingToDo" xml:space="preserve">
+    <value>{0} में न कुंजियाँ हैं न टेक्स्ट।</value>
+  </data>
 </root>

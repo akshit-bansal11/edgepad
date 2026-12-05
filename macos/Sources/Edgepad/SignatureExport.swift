@@ -59,9 +59,13 @@ enum StrokePainter {
     /// `nowMs` is the board's clock now: only a laser reads it, for its trail's age and its fade.
     static func draw(_ stroke: Stroke, in g: CGContext, width: Int, height: Int, nowMs: Int64 = 0) {
         let points = stroke.path(width: width, height: height).map { CGPoint(x: CGFloat($0.x), y: CGFloat($0.y)) }
-        guard let first = points.first else { return }
+        guard let first = points.first, stroke.tool != .eraser else { return }
         if stroke.isLaser {
             drawLaser(stroke, points: points, in: g, width: width, height: height, nowMs: nowMs)
+            return
+        }
+        if stroke.tool == .laserPen {
+            drawLaserPen(stroke, points: points, in: g, height: height, nowMs: nowMs)
             return
         }
 
@@ -123,42 +127,46 @@ enum StrokePainter {
         guard visibility > 0 else { return }
 
         let radius = CGFloat(stroke.laserRadiusPx(height: height))
-        func red(_ alpha: CGFloat) -> [CGFloat] { [1, 0.1, 0.1, alpha] }
 
         g.saveGState()
         g.setAlpha(CGFloat(visibility))
 
         if stroke.tool == .laserTrail {
-            drawTail(stroke, dot: dot, radius: radius, space: space, in: g, width: width, height: height, nowMs: nowMs)
+            // The soft halo first, then the bright streak over it.
+            let halo = radius * CGFloat(LaserGeometry.trailHaloWidthFactor) / 2
+            drawTail(
+                stroke, dot: dot, halfWidth: halo, alpha: CGFloat(LaserGeometry.trailHaloAlpha), space: space,
+                in: g, width: width, height: height, nowMs: nowMs)
+            let core = radius * CGFloat(LaserGeometry.trailWidthFactor) / 2
+            drawTail(
+                stroke, dot: dot, halfWidth: core, alpha: 1, space: space, in: g, width: width, height: height,
+                nowMs: nowMs)
         }
 
-        let glow = radius * CGFloat(Stroke.laserGlow)
+        // One radial gradient: white-hot centre, bright red, soft red haze, no hard edge.
+        let stops = LaserGeometry.glowStops
+        let colours = stops.flatMap { StrokePainter.components(argb: $0.argb) }
         if let gradient = CGGradient(
-            colorSpace: space,
-            colorComponents: red(0.55) + red(0.25) + red(0),
-            locations: [0, CGFloat(1 / Stroke.laserGlow), 1],
-            count: 3)
+            colorSpace: space, colorComponents: colours, locations: stops.map { CGFloat($0.offset) },
+            count: stops.count)
         {
+            let glow = radius * CGFloat(LaserGeometry.glowRadiusFactor)
             g.drawRadialGradient(
                 gradient, startCenter: dot, startRadius: 0, endCenter: dot, endRadius: glow, options: [])
         }
-        g.setFillColor(CGColor(srgbRed: 1, green: 0.1, blue: 0.1, alpha: 1))
-        g.fillEllipse(in: CGRect(x: dot.x - radius, y: dot.y - radius, width: radius * 2, height: radius * 2))
-        let hot = radius * 0.35
-        g.setFillColor(CGColor(srgbRed: 1, green: 0.957, blue: 0.941, alpha: 1))
-        g.fillEllipse(in: CGRect(x: dot.x - hot, y: dot.y - hot, width: hot * 2, height: hot * 2))
         g.restoreGState()
     }
 
-    /// The trail as one filled outline, as wide as the dot at the head and tapering to nothing at the tail, with a
-    /// single gradient for the alpha by age: no stroked segments, so no joints or dots show.
+    /// The trail as one filled outline, `halfWidth` either side at the head and tapering to nothing at the tail,
+    /// with a single gradient from transparent at the tail to `trailArgb` times `alpha` at the dot: no stroked
+    /// segments, so no joints or dots show.
     private static func drawTail(
-        _ stroke: Stroke, dot: CGPoint, radius: CGFloat, space: CGColorSpace, in g: CGContext,
+        _ stroke: Stroke, dot: CGPoint, halfWidth: CGFloat, alpha: CGFloat, space: CGColorSpace, in g: CGContext,
         width: Int, height: Int, nowMs: Int64
     ) {
         let (points, ages) = stroke.trail(width: width, height: height, nowMs: nowMs)
-        let outline = LaserGeometry.outline(points: points, ages: ages, radius: Float(radius))
-        guard outline.count >= 3, let first = points.first, let tailAge = ages.first else { return }
+        let outline = LaserGeometry.outline(points: points, ages: ages, radius: Float(halfWidth))
+        guard outline.count >= 3, let first = points.first else { return }
 
         let tail = CGPoint(x: CGFloat(first.x), y: CGFloat(first.y))
         guard hypot(dot.x - tail.x, dot.y - tail.y) >= 1 else { return }
@@ -170,10 +178,9 @@ enum StrokePainter {
         }
         ribbon.closeSubpath()
 
-        let tailAlpha = CGFloat(LaserGeometry.trailAlpha(ageMs: tailAge))
-        let headAlpha = CGFloat(LaserGeometry.trailAlpha(ageMs: 0))
-        let components: [CGFloat] = [1, 0.1, 0.1, tailAlpha, 1, 0.1, 0.1, headAlpha]
-        guard let gradient = CGGradient(colorSpace: space, colorComponents: components, locations: [0, 1], count: 2)
+        let head = components(argb: LaserGeometry.trailArgb)
+        let colours: [CGFloat] = [head[0], head[1], head[2], 0, head[0], head[1], head[2], head[3] * alpha]
+        guard let gradient = CGGradient(colorSpace: space, colorComponents: colours, locations: [0, 1], count: 2)
         else { return }
         g.saveGState()
         g.addPath(ribbon)
@@ -181,5 +188,45 @@ enum StrokePainter {
         g.drawLinearGradient(
             gradient, start: tail, end: dot, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
         g.restoreGState()
+    }
+
+    /// The laser pen's line: a blurred halo, a red core and a white centre, round caps and joins, at the alpha
+    /// `LaserGeometry.penAlpha` gives it (full while the finger is down and 600 ms after, then a 400 ms fade).
+    private static func drawLaserPen(_ stroke: Stroke, points: [CGPoint], in g: CGContext, height: Int, nowMs: Int64) {
+        let alpha = LaserGeometry.penAlpha(nowMs: nowMs, releasedMs: stroke.releasedMs)
+        guard alpha > 0, let first = points.first else { return }
+        let radius = CGFloat(stroke.laserRadiusPx(height: height))
+        let path = CGMutablePath()
+        // A tap is a dot: a line of no length would draw nothing, so it gets a hair of length.
+        path.addLines(between: points.count > 1 ? points : [first, CGPoint(x: first.x + 0.01, y: first.y)])
+
+        g.saveGState()
+        g.setAlpha(CGFloat(alpha))
+        g.setLineCap(.round)
+        g.setLineJoin(.round)
+        let layers: [(factor: Float, argb: UInt32, blur: Bool)] = [
+            (LaserGeometry.penHaloWidthFactor, LaserGeometry.penHaloArgb, true),
+            (LaserGeometry.penCoreWidthFactor, LaserGeometry.penCoreArgb, false),
+            (LaserGeometry.penCentreWidthFactor, LaserGeometry.penCentreArgb, false),
+        ]
+        for layer in layers {
+            let c = components(argb: layer.argb)
+            let colour = CGColor(srgbRed: c[0], green: c[1], blue: c[2], alpha: c[3])
+            g.saveGState()
+            if layer.blur {
+                g.setShadow(offset: .zero, blur: radius * 1.5, color: colour)
+            }
+            g.setStrokeColor(colour)
+            g.setLineWidth(radius * CGFloat(layer.factor))
+            g.addPath(path)
+            g.strokePath()
+            g.restoreGState()
+        }
+        g.restoreGState()
+    }
+
+    /// 0xAARRGGBB as red, green, blue and alpha, 0...1 each.
+    private static func components(argb: UInt32) -> [CGFloat] {
+        [16, 8, 0, 24].map { CGFloat((argb >> UInt32($0)) & 0xFF) / 255 }
     }
 }

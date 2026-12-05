@@ -779,4 +779,55 @@
   <data name="Note_PairAgain" xml:space="preserve">
     <value>{0} moet opnieuw koppelen. Koppel vanaf de telefoon.</value>
   </data>
+  <data name="Macro_Kind" xml:space="preserve">
+    <value>Soort</value>
+  </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>Openen</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>Sneltoets</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>Tekst</value>
+  </data>
+  <data name="Macro_ShortcutPrompt" xml:space="preserve">
+    <value>Druk op de toetsen</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>Tekst om te typen</value>
+  </data>
+  <data name="Macro_Folder" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>Geen map</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>Mappen…</value>
+  </data>
+  <data name="Macro_FoldersTitle" xml:space="preserve">
+    <value>Mappen</value>
+  </data>
+  <data name="Macro_AddFolder" xml:space="preserve">
+    <value>Map toevoegen</value>
+  </data>
+  <data name="Macro_DeleteFolder" xml:space="preserve">
+    <value>Map verwijderen</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>Mapnaam</value>
+  </data>
+  <data name="Macro_NewFolder" xml:space="preserve">
+    <value>Nieuwe map</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>Scène</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>Apps van de andere scènes sluiten</value>
+  </data>
+  <data name="Macro_NothingToDo" xml:space="preserve">
+    <value>{0} heeft geen toetsen of tekst.</value>
+  </data>
 </root>

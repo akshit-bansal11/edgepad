@@ -210,7 +210,7 @@ final class SessionTests: XCTestCase {
                 .text(kind: TextKind.refreshRates.rawValue, value: "60/120"),
                 .state(control: ControlId.refreshRate.rawValue, value: 1, flags: 0),
                 .text(kind: TextKind.padStatus.rawValue, value: "no-driver"),
-                .text(kind: TextKind.features.rawValue, value: Feature.capture.rawValue),
+                .text(kind: TextKind.features.rawValue, value: "capture/qrpair"),
                 .text(kind: TextKind.macroCap.rawValue, value: "15"),
                 .text(kind: TextKind.captureState.rawValue, value: "idle"),
                 .text(kind: TextKind.macros.rawValue, value: ""),
@@ -225,7 +225,8 @@ final class SessionTests: XCTestCase {
         let session = connectedSession()
         let frames = transport.frames()
 
-        XCTAssertTrue(frames.contains(.text(kind: TextKind.features.rawValue, value: "annotate/capture")))
+        XCTAssertTrue(
+            frames.contains(.text(kind: TextKind.features.rawValue, value: "annotate/capture/annotate2/qrpair")))
         XCTAssertTrue(frames.contains(.text(kind: TextKind.screenSize.rawValue, value: "1920/1080")))
         annotation.signStatusReply?(SignStatus.saved.rawValue)
         XCTAssertEqual(transport.frames().last, .text(kind: TextKind.signStatus.rawValue, value: "saved"))
@@ -777,7 +778,7 @@ final class SessionTests: XCTestCase {
 
         XCTAssertTrue(
             transport.frames().contains(
-                .text(kind: TextKind.features.rawValue, value: "capture/foreground/appkind/openapps")))
+                .text(kind: TextKind.features.rawValue, value: "capture/foreground/appkind/openapps/qrpair")))
         XCTAssertEqual(source.watches, 0)
         XCTAssertEqual(foregroundTexts(), [])
     }
@@ -785,7 +786,7 @@ final class SessionTests: XCTestCase {
     func testForegroundIsNotListedWithNoSource() {
         _ = connectedSession()
 
-        XCTAssertTrue(transport.frames().contains(.text(kind: TextKind.features.rawValue, value: "capture")))
+        XCTAssertTrue(transport.frames().contains(.text(kind: TextKind.features.rawValue, value: "capture/qrpair")))
     }
 
     func testAWatchSendsTheAppAtOnceAndEachChangeAndStopsOnOff() {
@@ -860,7 +861,9 @@ final class SessionTests: XCTestCase {
         _ = macroStore(windows: FakeWindows())
         _ = connectedSession()
 
-        XCTAssertTrue(transport.frames().contains(.text(kind: TextKind.features.rawValue, value: "capture/running")))
+        XCTAssertTrue(
+            transport.frames().contains(
+                .text(kind: TextKind.features.rawValue, value: "capture/running/macrofolders/qrpair")))
     }
 
     func testRunningIsNotNamedWhereThisMacCannotSeeApps() {
@@ -871,7 +874,8 @@ final class SessionTests: XCTestCase {
 
         session.receive(watchFrame(.macrosWatch))
 
-        XCTAssertTrue(transport.frames().contains(.text(kind: TextKind.features.rawValue, value: "capture")))
+        XCTAssertTrue(
+            transport.frames().contains(.text(kind: TextKind.features.rawValue, value: "capture/macrofolders/qrpair")))
         XCTAssertEqual(macroOpenTexts(), [])
         XCTAssertEqual(dispatcher.dropped, 1)
     }
@@ -902,7 +906,8 @@ final class SessionTests: XCTestCase {
         _ = connectedSession()
 
         XCTAssertTrue(
-            transport.frames().contains(.text(kind: TextKind.features.rawValue, value: "capture/apps/running")))
+            transport.frames().contains(
+                .text(kind: TextKind.features.rawValue, value: "capture/apps/running/macrofolders/qrpair")))
     }
 
     func testAnAppListAndAnAddGoOutAndBackOnTheLink() {
@@ -1056,6 +1061,34 @@ final class SessionTests: XCTestCase {
             return value
         }
         XCTAssertEqual(names, ["Mail", "Mail/Code"])
+        XCTAssertFalse(session.isEnded)
+    }
+
+    func testTheFoldersThenEachMacrosKindAndFolderFollowTheNames() {
+        let store = macroStore()
+        store.save(
+            [Macro(name: "Mail", target: "Mail.app", folder: "Chill"), Macro(name: "Hi", target: "x", kind: .text)],
+            folders: [MacroFolder(name: "Chill", scene: true)])
+        _ = connectedSession()
+
+        let kinds = [TextKind.macros.rawValue, TextKind.macroFolders.rawValue, TextKind.macroInfo.rawValue]
+        let texts = transport.frames().compactMap { frame -> String? in
+            guard case .text(let kind, let value) = frame, kinds.contains(kind) else { return nil }
+            return value
+        }
+        XCTAssertEqual(texts, ["Mail/Hi", "sChill", "a1/t0"])
+    }
+
+    func testASceneRunReachesTheStoreAndJunkIsDropped() {
+        let store = macroStore()
+        store.save([], folders: [MacroFolder(name: "Plain")])
+        let session = connectedSession()
+
+        // Folder 1 is not a scene, and "x" is not a number: both dropped and counted, the session goes on.
+        session.receive(FrameCodec.encode(.text(kind: TextKind.sceneRun.rawValue, value: "1")))
+        session.receive(FrameCodec.encode(.text(kind: TextKind.sceneRun.rawValue, value: "x")))
+
+        XCTAssertEqual(dispatcher.dropped, 2)
         XCTAssertFalse(session.isEnded)
     }
 

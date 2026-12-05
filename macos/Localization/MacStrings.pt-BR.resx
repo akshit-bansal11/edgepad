@@ -779,4 +779,55 @@
   <data name="Note_PairAgain" xml:space="preserve">
     <value>{0} precisa parear de novo. Pareie pelo celular.</value>
   </data>
+  <data name="Macro_Kind" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>Atalho</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>Texto</value>
+  </data>
+  <data name="Macro_ShortcutPrompt" xml:space="preserve">
+    <value>Pressione as teclas</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>Texto para digitar</value>
+  </data>
+  <data name="Macro_Folder" xml:space="preserve">
+    <value>Pasta</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>Sem pasta</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>Pastas…</value>
+  </data>
+  <data name="Macro_FoldersTitle" xml:space="preserve">
+    <value>Pastas</value>
+  </data>
+  <data name="Macro_AddFolder" xml:space="preserve">
+    <value>Adicionar pasta</value>
+  </data>
+  <data name="Macro_DeleteFolder" xml:space="preserve">
+    <value>Excluir pasta</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>Nome da pasta</value>
+  </data>
+  <data name="Macro_NewFolder" xml:space="preserve">
+    <value>Nova pasta</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>Cena</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>Fechar os apps das outras cenas</value>
+  </data>
+  <data name="Macro_NothingToDo" xml:space="preserve">
+    <value>{0} não tem teclas nem texto.</value>
+  </data>
 </root>

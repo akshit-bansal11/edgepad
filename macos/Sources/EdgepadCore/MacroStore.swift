@@ -1,19 +1,58 @@
 import Foundation
 
-/// One launcher button. `target` is anything the system can open, and `arguments` is nil when there are none, so a
-/// macro with none is not a macro with an empty command line. `icon` overrides the picture the phone shows; nil
-/// means take it from the target.
+/// What a macro button does: open something (an app, a file, a folder or a link), press a key combination, or type
+/// saved text. The raw value is the kind field of `macros.txt`.
+public enum MacroKind: String, CaseIterable {
+    case open
+    case shortcut
+    case text
+
+    /// The letter TEXT MACRO_INFO carries for this kind.
+    public var wireLetter: String {
+        switch self {
+        case .open: return "a"
+        case .shortcut: return "k"
+        case .text: return "t"
+        }
+    }
+}
+
+/// One launcher button. `target` is anything the system can open for `open`, the canonical combination such as
+/// "Ctrl+Shift+S" for `shortcut`, and the text itself for `text`. `arguments` is nil when there are none, so a macro
+/// with none is not a macro with an empty command line. `icon` overrides the picture the phone shows; nil means take
+/// it from the target. `folder` is the name of the folder the macro sits in, nil for none.
 public struct Macro: Equatable {
     public let name: String
     public let target: String
     public let arguments: String?
     public let icon: String?
+    public let kind: MacroKind
+    public let folder: String?
 
-    public init(name: String, target: String, arguments: String? = nil, icon: String? = nil) {
+    public init(
+        name: String, target: String, arguments: String? = nil, icon: String? = nil, kind: MacroKind = .open,
+        folder: String? = nil
+    ) {
         self.name = name
         self.target = target
         self.arguments = arguments
         self.icon = icon
+        self.kind = kind
+        self.folder = folder
+    }
+}
+
+/// A folder of macros on the phone, one level only. A scene can launch all its macros at once and, with
+/// `closeOthers`, first close the apps of the other scenes.
+public struct MacroFolder: Equatable {
+    public let name: String
+    public let scene: Bool
+    public let closeOthers: Bool
+
+    public init(name: String, scene: Bool = false, closeOthers: Bool = false) {
+        self.name = name
+        self.scene = scene
+        self.closeOthers = closeOthers
     }
 }
 
@@ -43,6 +82,10 @@ public struct Macro: Equatable {
 ///
 /// The file is plain tab-separated text: one macro per line, name, target, arguments, and an icon path only when
 /// there is one. Not JSON: a format a human can fix in a text editor is worth more here than one a parser likes.
+/// A macro that is not a plain open, or sits in a folder, adds two fields, the kind and the folder's name, after an
+/// icon field that may be empty. A folder is a line with no target: name, three empty fields, "folder" or "scene", and
+/// "close" for a scene that closes the other scenes' apps. A list of plain opens with no folders is written byte for
+/// byte as before, so an upgrade never rewrites an old file.
 ///
 /// Reads fail closed: a file that cannot be read gives an empty list, never a guess.
 public final class MacroStore {
@@ -59,6 +102,15 @@ public final class MacroStore {
     /// A TEXT payload's length is a single byte, so 255 UTF-8 bytes is the hard ceiling.
     public static let maxNamesBytes = 255
 
+    /// Folders are one level and at most this many; the phone numbers them 1 to 12.
+    public static let maxFolders = 12
+
+    /// A Text macro types at most this many characters.
+    public static let maxTextCharacters = 1000
+
+    /// A scene opens its apps one by one, this far apart, so they do not fight over the front.
+    public static let sceneGapSeconds: TimeInterval = 1.5
+
     private let path: String
     private let launcher: MacroLauncher?
     private let icons: MacroIconSource?
@@ -69,7 +121,10 @@ public final class MacroStore {
     private var watchers: [Int: (String) -> Void] = [:]
     private var nextWatcher = 0
     private var list: [Macro] = []
+    private var folderList: [MacroFolder] = []
     private var changes = 0
+    /// One scene at a time: a second launch while one is opening its apps is refused.
+    private var sceneRunning = false
 
     /// `launcher` and `icons` are nil in the core's own tests; the app supplies both. Without a launcher `run`
     /// starts nothing and says so. `schedule` runs a launch off the session's read thread; the main queue by default,
@@ -88,7 +143,7 @@ public final class MacroStore {
         self.windows = windows
         self.schedule = schedule
         self.delay = delay
-        list = MacroStore.read(path)
+        (list, folderList) = MacroStore.read(path)
     }
 
     public static func forCurrentUser(
@@ -106,6 +161,9 @@ public final class MacroStore {
     /// The macros in order. The index is what the phone names. Never longer than `maxMacros`.
     public var macros: [Macro] { locked { list } }
 
+    /// The folders in order; folder n on the phone is `folders[n - 1]`. Never longer than `maxFolders`.
+    public var folders: [MacroFolder] { locked { folderList } }
+
     /// Moves on with every list swap. A sender that spans several frames compares it before each one, so no frame
     /// of the old list can follow the new one to the phone, where it would land on whatever moved into its slot.
     public var revision: Int { locked { changes } }
@@ -115,43 +173,62 @@ public final class MacroStore {
 
     /// Re-reads from disk, and tells anyone watching what came back.
     public func reload() {
-        publish(replacing: MacroStore.read(path))
+        let (macros, folders) = MacroStore.read(path)
+        publish(replacing: macros, folders: folders)
     }
 
     /// Nil once the list is written and published, otherwise why the write failed. On a failure the list in use is
     /// left as it was, so what the phone shows is what is on disk and the owner, told by the caller, can retry. The
     /// Windows store keeps the new list for the session instead; here the owner is told, so nothing is silently lost.
+    /// The folders stay as they are.
     @discardableResult
     public func save(_ macros: [Macro]) -> String? {
-        commit(MacroStore.clean(macros))
+        save(macros, folders: folders)
+    }
+
+    /// `save`, with the folders replaced too.
+    @discardableResult
+    public func save(_ macros: [Macro], folders: [MacroFolder]) -> String? {
+        let cleanFolders = MacroStore.clean(folders)
+        return commit(MacroStore.clean(macros, folders: cleanFolders), cleanFolders)
     }
 
     /// Appends one macro from the phone's pick, as an `AppAddStatus`. Only `added` changed anything; every other answer
     /// leaves the file and the list alone. The target is never the phone's: see the type's comment.
     public func tryAdd(_ macro: Macro) -> AppAddStatus {
         let current = macros
+        let currentFolders = folders
         guard current.count < MacroStore.maxMacros else { return .full }
-        guard let clean = MacroStore.clean([macro]).first else { return .failed }
-        // After `clean`, so the comparison is between what would be stored and what is.
-        guard !current.contains(where: { MacroStore.sameTarget($0, clean) }) else { return .duplicate }
-        return commit(current + [clean]) == nil ? .added : .failed
+        guard let clean = MacroStore.clean([macro], folders: currentFolders).first else { return .failed }
+        // After `clean`, so the comparison is between what would be stored and what is. Only an open can be the same
+        // twice: two shortcuts or texts alike are the owner's to have.
+        guard clean.kind != .open || !current.contains(where: { MacroStore.sameTarget($0, clean) }) else {
+            return .duplicate
+        }
+        return commit(current + [clean], currentFolders) == nil ? .added : .failed
     }
 
     private static func sameTarget(_ one: Macro, _ other: Macro) -> Bool {
-        one.target.caseInsensitiveCompare(other.target) == .orderedSame
+        one.kind == other.kind
+            && one.target.caseInsensitiveCompare(other.target) == .orderedSame
             && (one.arguments ?? "").caseInsensitiveCompare(other.arguments ?? "") == .orderedSame
     }
 
     /// Writes a clean list and, only once it is on disk, takes it as the current one and tells the watchers. Nil on
     /// success, otherwise why not, with the list in use and the one the phone was told left as they were.
-    private func commit(_ clean: [Macro]) -> String? {
-        let text = clean.map { MacroStore.line($0) + "\n" }.joined()
+    private func commit(_ clean: [Macro], _ folders: [MacroFolder]) -> String? {
+        let text = MacroStore.text(clean, folders)
         if let failure = writePrivately(text, to: path) {
             Log.write("Macros could not be saved to \(path): \(failure)")
             return failure
         }
-        publish(replacing: clean)
+        publish(replacing: clean, folders: folders)
         return nil
+    }
+
+    /// The whole file: the folders first, then the macros, one line each.
+    static func text(_ macros: [Macro], _ folders: [MacroFolder]) -> String {
+        (folders.map(folderLine) + macros.map(line)).map { $0 + "\n" }.joined()
     }
 
     /// Reports the label list now and whenever it changes, until the returned token is cancelled. A session
@@ -176,21 +253,110 @@ public final class MacroStore {
     /// Where this Mac can see apps the press is a toggle: an app in front is hidden, one that is open behind others
     /// or hidden comes to the front, and anything else launches. Whatever could not be done also launches, because a
     /// button that did nothing is the worse failure.
-    public func run(_ index: Int) -> Bool {
+    ///
+    /// A Shortcut presses its keys and a Text types its text, on `input`, the session's own keyboard; without one they
+    /// do nothing and say so. Neither the keys nor the text is ever logged, only the slot: saved text can be a password.
+    public func run(_ index: Int, input: InputSink? = nil) -> Bool {
         let current = macros
         // A phone with a longer list than this Mac has, an editor open on the Mac say, is not an error, just a
         // button that does nothing. The dispatcher counts it and carries on.
-        guard current.indices.contains(index), let launcher else { return false }
+        guard current.indices.contains(index) else { return false }
         let macro = current[index]
-        schedule { [self] in press(index, macro, launcher) }
+        switch macro.kind {
+        case .open:
+            guard let launcher else { return false }
+            schedule { [self] in press(index, macro, launcher) }
+        case .shortcut:
+            guard let input, let keys = MacroStore.keys(macro.target) else { return false }
+            schedule { input.chord(keys) }
+            Log.write("Macro \(index) pressed its keys")
+        case .text:
+            guard let input else { return false }
+            schedule { input.type(macro.target) }
+            Log.write("Macro \(index) typed its text")
+        }
         return true
     }
 
+    /// The Mac keys of a stored combination, in its canonical order; nil when one has no key on a Mac.
+    static func keys(_ combination: String) -> [MacKey]? {
+        guard let chord = ShortcutKeys.parse(combination) else { return nil }
+        var keys: [MacKey] = []
+        for code in chord {
+            switch KeyMap.target(forWindows: code) {
+            case .key(let key):
+                keys.append(key)
+            case .chord(let chord):
+                keys += chord
+            case .media, nil:
+                return nil
+            }
+        }
+        return keys
+    }
+
+    /// Opens every macro of scene `number` (1-based) one by one, `sceneGapSeconds` apart, in list order: an app that
+    /// is closed launches, one open behind others comes to the front, one in front stays. Never a minimize: a scene
+    /// is not a toggle. With `closeOthers`, the apps of the other scenes that are open are closed first. Only an open
+    /// macro is part of a scene; keys and text are not run. False for a number that is not a scene, with no
+    /// launcher, or while another scene is still opening.
+    public func launchScene(_ number: Int) -> Bool {
+        let (current, folders) = locked { (list, folderList) }
+        guard folders.indices.contains(number - 1), folders[number - 1].scene, let launcher else { return false }
+        let scene = folders[number - 1]
+        let started = locked { () -> Bool in
+            guard !sceneRunning else { return false }
+            sceneRunning = true
+            return true
+        }
+        guard started else { return false }
+        let members = current.filter { $0.kind == .open && $0.folder == scene.name }
+        let sceneNames = Set(folders.filter(\.scene).map(\.name))
+        let others =
+            scene.closeOthers
+            ? current.filter { $0.kind == .open && $0.folder != scene.name && sceneNames.contains($0.folder ?? "") }
+            : []
+        Log.write("Scene \(number): \(members.count) macros, closing others: \(scene.closeOthers)")
+        schedule { [self] in
+            for macro in others where [.open, .front].contains(stateOf(macro)) {
+                act(-1, macro, "close") { $0.close(macro) }
+            }
+            sceneStep(members, at: 0, launcher)
+        }
+        return true
+    }
+
+    /// One scene member, then the next after the gap; the scene ends after the last.
+    private func sceneStep(_ members: [Macro], at index: Int, _ launcher: MacroLauncher) {
+        guard index < members.count else {
+            locked { sceneRunning = false }
+            return
+        }
+        let macro = members[index]
+        switch stateOf(macro) {
+        case .front:
+            break
+        case .open:
+            if !act(index, macro, "raise", { $0.raise(macro) }) {
+                _ = launcher.launch(target: macro.target, arguments: macro.arguments)
+            }
+        case .closed, .untracked:
+            if !launcher.launch(target: macro.target, arguments: macro.arguments) {
+                Log.write("Scene macro \(macro.name) could not start \(macro.target)")
+            }
+        }
+        if index + 1 < members.count {
+            delay(MacroStore.sceneGapSeconds) { [self] in sceneStep(members, at: index + 1, launcher) }
+        } else {
+            locked { sceneRunning = false }
+        }
+    }
+
     /// Asks the app in `macros[index]` to quit, on the same terms as `run`: at once, on `schedule`, and from the slot
-    /// alone. False when the index is out of range or this Mac cannot see apps.
+    /// alone. False when the index is out of range, the macro opens nothing, or this Mac cannot see apps.
     public func close(_ index: Int) -> Bool {
         let current = macros
-        guard current.indices.contains(index), seesApps else { return false }
+        guard current.indices.contains(index), current[index].kind == .open, seesApps else { return false }
         let macro = current[index]
         schedule { [self] in act(index, macro, "close") { $0.close(macro) } }
         return true
@@ -252,10 +418,21 @@ public final class MacroStore {
     /// send.
     public func icon(at index: Int, size: Int = MacroIconChunks.defaultSize) -> [UInt8]? {
         let current = macros
-        guard current.indices.contains(index), let png = icons?.png(for: current[index], size: size) else {
+        // Keys and text have no picture of their own, only one the owner chose; their target is never a path.
+        guard current.indices.contains(index), current[index].kind == .open || current[index].icon != nil,
+            let png = icons?.png(for: current[index], size: size)
+        else {
             return nil
         }
         return png.count <= MacroIconChunks.maxBytes(size: size) ? png : nil
+    }
+
+    /// Starts fetching the site icon of the link macro at `index`, if it has none yet; see `MacroIconSource.fetch`.
+    /// Only a macro of the owner's list, never anything the phone names.
+    public func fetchIcon(at index: Int, done: @escaping (Bool) -> Void) -> Bool {
+        let current = macros
+        guard current.indices.contains(index), let icons else { return false }
+        return icons.fetch(for: current[index], done: done)
     }
 
     /// The names, in order, for sending to the phone.
@@ -282,40 +459,102 @@ public final class MacroStore {
     /// row, so an editor asks with this first and points the owner at it, rather than letting a macro they filled
     /// in disappear on the way to the phone.
     public static func withoutTarget(_ macros: [Macro]) -> Int {
-        macros.firstIndex { plain($0.target).isEmpty } ?? -1
+        macros.firstIndex { target(of: $0) == nil } ?? -1
+    }
+
+    /// The target as it will be stored, or nil when the macro has nothing to do: an open needs something to open, a
+    /// shortcut a combination `ShortcutKeys` reads, and a text some text.
+    static func target(of macro: Macro) -> String? {
+        switch macro.kind {
+        case .open:
+            let target = plain(macro.target)
+            return target.isEmpty ? nil : target
+        case .shortcut:
+            return ShortcutKeys.parse(macro.target).map { ShortcutKeys.format($0, cmdName: ShortcutKeys.cmd) }
+        case .text:
+            let text = typed(macro.target)
+            return text.isEmpty ? nil : text
+        }
+    }
+
+    /// Text to type as the owner wrote it, spaces at either end kept: control characters become spaces, so the line
+    /// survives the file, and it is cut at `maxTextCharacters` whole characters.
+    private static func typed(_ text: String) -> String {
+        var flat = String.UnicodeScalarView()
+        for scalar in text.unicodeScalars {
+            flat.append(scalar.properties.generalCategory == .control ? " " : scalar)
+        }
+        return String(String(flat).prefix(maxTextCharacters))
     }
 
     /// One macro as a line of the file. The icon field is left off entirely when there is none, rather than
-    /// written as a trailing tab, so a list with no icons has the same bytes the Windows build writes.
+    /// written as a trailing tab, so a list with no icons has the same bytes the Windows build writes. A plain open
+    /// outside any folder stops there; anything else adds its kind and folder after a possibly empty icon field.
     private static func line(_ macro: Macro) -> String {
         let base = "\(macro.name)\t\(macro.target)\t\(macro.arguments ?? "")"
-        return macro.icon.map { base + "\t" + $0 } ?? base
+        guard macro.kind != .open || macro.folder != nil else {
+            return macro.icon.map { base + "\t" + $0 } ?? base
+        }
+        return base + "\t\(macro.icon ?? "")\t\(macro.kind.rawValue)\t\(macro.folder ?? "")"
+    }
+
+    /// One folder as a line: no target, so an older build that reads the file drops it.
+    private static func folderLine(_ folder: MacroFolder) -> String {
+        let base = "\(folder.name)\t\t\t\t\(folder.scene ? "scene" : "folder")"
+        return folder.scene && folder.closeOthers ? base + "\tclose" : base
+    }
+
+    /// The folders as they will be stored: names held to the macro name rules, empty ones dropped, the same name
+    /// twice (ignoring case) kept once, at most `maxFolders`. Only a scene can close the others.
+    static func clean(_ folders: [MacroFolder]) -> [MacroFolder] {
+        var clean: [MacroFolder] = []
+        for folder in folders {
+            let name = folderName(folder.name)
+            guard !name.isEmpty, !clean.contains(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame })
+            else { continue }
+            clean.append(MacroFolder(name: name, scene: folder.scene, closeOthers: folder.scene && folder.closeOthers))
+            if clean.count == maxFolders {
+                break
+            }
+        }
+        return clean
     }
 
     /// What will be written and what the phone will be told, from what an editor collected. Everything that
-    /// reaches the list goes through here, whether it came from an editor or from a file edited by hand.
-    private static func clean(_ macros: [Macro]) -> [Macro] {
+    /// reaches the list goes through here, whether it came from an editor or from a file edited by hand. A folder
+    /// that is not in `folders` (already clean) becomes none.
+    static func clean(_ macros: [Macro], folders: [MacroFolder]) -> [Macro] {
         var clean: [Macro] = []
         for macro in macros {
-            let target = plain(macro.target)
-            if target.isEmpty {
+            guard let target = MacroStore.target(of: macro) else {
                 // A row with nothing to launch would still take an index, and every macro after it would answer
                 // to a different button than the one the owner put it on.
                 continue
             }
-            let arguments = plain(macro.arguments ?? "")
+            let arguments = macro.kind == .open ? plain(macro.arguments ?? "") : ""
             let icon = plain(macro.icon ?? "")
+            let folder = macro.folder.flatMap { wanted in
+                folders.first { $0.name.caseInsensitiveCompare(plain(wanted)) == .orderedSame }?.name
+            }
             let cleaned = Macro(
                 name: name(macro.name),
                 target: target,
                 arguments: arguments.isEmpty ? nil : arguments,
-                icon: icon.isEmpty ? nil : icon)
+                icon: icon.isEmpty ? nil : icon,
+                kind: macro.kind,
+                folder: folder)
             clean.append(cleaned)
             if clean.count == maxMacros {
                 break
             }
         }
         return clean
+    }
+
+    /// A folder's name, on the same rules as a macro's but with no stand-in: a folder with no name is dropped.
+    private static func folderName(_ name: String) -> String {
+        let flat = plain(name.replacingOccurrences(of: "/", with: "-"))
+        return cutToBytes(flat, maxNameBytes).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     /// A name the joined list can survive. "/" separates the names in the TEXT frame and a tab separates the
@@ -355,9 +594,10 @@ public final class MacroStore {
     }
 
     /// Takes the new list and hands it to every watcher, outside the lock: a watcher writes to the link.
-    private func publish(replacing new: [Macro]) {
+    private func publish(replacing new: [Macro], folders: [MacroFolder]) {
         let targets = locked { () -> [(String) -> Void] in
             list = new
+            folderList = folders
             changes += 1
             return Array(watchers.values)
         }
@@ -373,7 +613,7 @@ public final class MacroStore {
         return body()
     }
 
-    private static func read(_ path: String) -> [Macro] {
+    private static func read(_ path: String) -> ([Macro], [MacroFolder]) {
         let text: String
         do {
             text = try String(contentsOfFile: path, encoding: .utf8)
@@ -381,20 +621,37 @@ public final class MacroStore {
             if !isAbsent(error, at: path) {
                 Log.write("Macros could not be read from \(path): \(error.localizedDescription)")
             }
-            return []
+            return ([], [])
         }
+        return parse(text)
+    }
 
+    /// The macros and folders of a file's text. Through `clean` rather than straight out, so a hand-edited file is
+    /// held to the same rules as an editor's output, including the caps: a file with a thousand lines cannot become a
+    /// thousand macros.
+    static func parse(_ text: String) -> ([Macro], [MacroFolder]) {
         var read: [Macro] = []
+        var folders: [MacroFolder] = []
         for line in text.split(omittingEmptySubsequences: false, whereSeparator: { $0.isNewline }) {
             let fields = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
             guard fields.count >= 2 else { continue }
+            if fields.count >= 5, fields[1].isEmpty, fields[4] == "folder" || fields[4] == "scene" {
+                let scene = fields[4] == "scene"
+                folders.append(
+                    MacroFolder(name: fields[0], scene: scene, closeOthers: fields.count > 5 && fields[5] == "close"))
+                continue
+            }
+            // A kind this build does not know is left out rather than guessed at: its target could be anything.
+            let kind = fields.count > 4 ? MacroKind(rawValue: fields[4]) : .open
+            guard let kind else { continue }
             let arguments = fields.count > 2 ? fields[2] : nil
             let icon = fields.count > 3 ? fields[3] : nil
-            read.append(Macro(name: fields[0], target: fields[1], arguments: arguments, icon: icon))
+            let folder = fields.count > 5 && !fields[5].isEmpty ? fields[5] : nil
+            read.append(
+                Macro(name: fields[0], target: fields[1], arguments: arguments, icon: icon, kind: kind, folder: folder))
         }
-        // Through `clean` rather than straight out, so a hand-edited file is held to the same rules as an
-        // editor's output, including the cap: a file with a thousand lines cannot become a thousand macros.
-        return clean(read)
+        let cleanFolders = clean(folders)
+        return (clean(read, folders: cleanFolders), cleanFolders)
     }
 }
 

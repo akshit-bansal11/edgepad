@@ -59,6 +59,8 @@ final class NetworkServer {
     private let onPaired: (String) -> Void
     /// Outlives a stop and a start, so turning the listener off and on again does not lift a pairing lock.
     private let limiter = PairingLimiter()
+    /// The one-time secret of the QR code the "Pair a phone" panel shows; the panel closes on its `onSpent`.
+    let qr = QrPairing()
 
     private var listener: NWListener?
     /// Connections still in EDGL1, each with the responder its bytes go to.
@@ -98,6 +100,31 @@ final class NetworkServer {
         stop()
         sweep()
         listen(on: NWEndpoint.Port(rawValue: UInt16(clamping: port)), preferred: port, report: report)
+    }
+
+    /// The port listened on, or nil while not listening (or not yet).
+    var port: Int? {
+        guard let raw = listener?.port?.rawValue, raw != 0 else { return nil }
+        return Int(raw)
+    }
+
+    /// A new pairing QR code's text (`QrText`), killing any code before it; nil when not listening or no network
+    /// address is up. The text carries the secret: show it, never log it.
+    func newQrText() -> String? {
+        guard let port = self.port else { return nil }
+        // The IPv4 addresses a phone on the same network can reach, as Bonjour announces them: no loopback, no
+        // link-local, no unspecified.
+        let hosts = (LocalNetwork.current() ?? []).map(\.address).filter { ip in
+            ip.count == 4 && ip[0] != 127 && !(ip[0] == 169 && ip[1] == 254) && ip != [0, 0, 0, 0]
+        }
+        guard !hosts.isEmpty else { return nil }
+        var secret = qr.issue()
+        defer { QrPairing.zero(&secret) }
+        // ponytail: the text is a String and cannot be zeroed; it dies with the panel's QR picture.
+        return QrText(
+            laptopId: identity.id, secret: secret, port: port,
+            hosts: hosts.map { ip in ip.map { String($0) }.joined(separator: ".") }, name: identity.name
+        ).write()
     }
 
     /// Stops listening and announcing, and closes every connection it took.
@@ -294,6 +321,7 @@ final class NetworkServer {
             // While the owner is forgetting phones or has a dialog open, no pairing may even start; INFO is still
             // answered and a resume is refused by the session host, as on Windows.
             refusing: { [host] in host.isRefusing },
+            qr: qr,
             send: { [weak link] bytes in link?.send(bytes) ?? false },
             schedule: { delay, run in
                 // .common, so the timeout still fires while a menu is tracked or a modal is up.

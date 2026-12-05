@@ -86,6 +86,23 @@ public enum KeyMap {
         table[code]
     }
 
+    /// The Windows virtual-key code of one Mac key, the reverse of `target(forWindows:)` for single keys, for a
+    /// recorder that turns a key the owner pressed into a chord. Where several codes mean one key the lowest wins, so
+    /// Control is 0x11 and Command 0x5B; nil for a key the table does not carry.
+    public static func windowsCode(forMac code: UInt16) -> UInt16? {
+        reverse[code]
+    }
+
+    private static let reverse: [UInt16: UInt16] = {
+        var reverse: [UInt16: UInt16] = [:]
+        for (windows, target) in table {
+            guard case .key(let key) = target else { continue }
+            if let kept = reverse[key.code], kept < windows { continue }
+            reverse[key.code] = windows
+        }
+        return reverse
+    }()
+
     /// The macOS codes of F1 to F12, in order; the table maps Windows F1 to F12 onto them.
     static let functionKeyCodes: [UInt16] = [0x7A, 0x78, 0x63, 0x76, 0x60, 0x61, 0x62, 0x64, 0x65, 0x6D, 0x67, 0x6F]
 

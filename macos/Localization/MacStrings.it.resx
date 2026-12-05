@@ -779,4 +779,55 @@
   <data name="Note_PairAgain" xml:space="preserve">
     <value>{0} deve essere associato di nuovo. Associalo dal telefono.</value>
   </data>
+  <data name="Macro_Kind" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>Apri</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>Scorciatoia</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>Testo</value>
+  </data>
+  <data name="Macro_ShortcutPrompt" xml:space="preserve">
+    <value>Premi i tasti</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>Testo da digitare</value>
+  </data>
+  <data name="Macro_Folder" xml:space="preserve">
+    <value>Cartella</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>Nessuna cartella</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>Cartelle…</value>
+  </data>
+  <data name="Macro_FoldersTitle" xml:space="preserve">
+    <value>Cartelle</value>
+  </data>
+  <data name="Macro_AddFolder" xml:space="preserve">
+    <value>Aggiungi cartella</value>
+  </data>
+  <data name="Macro_DeleteFolder" xml:space="preserve">
+    <value>Elimina cartella</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>Nome della cartella</value>
+  </data>
+  <data name="Macro_NewFolder" xml:space="preserve">
+    <value>Nuova cartella</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>Scena</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>Chiudi le app delle altre scene</value>
+  </data>
+  <data name="Macro_NothingToDo" xml:space="preserve">
+    <value>{0} non ha tasti né testo.</value>
+  </data>
 </root>

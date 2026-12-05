@@ -785,4 +785,55 @@
   <data name="Note_PairAgain" xml:space="preserve">
     <value>{0} has to pair again. Pair it from the phone.</value>
   </data>
+  <data name="Macro_Kind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>Shortcut</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Macro_ShortcutPrompt" xml:space="preserve">
+    <value>Press the keys</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>Text to type</value>
+  </data>
+  <data name="Macro_Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>No folder</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>Folders…</value>
+  </data>
+  <data name="Macro_FoldersTitle" xml:space="preserve">
+    <value>Folders</value>
+  </data>
+  <data name="Macro_AddFolder" xml:space="preserve">
+    <value>Add folder</value>
+  </data>
+  <data name="Macro_DeleteFolder" xml:space="preserve">
+    <value>Delete folder</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>Folder name</value>
+  </data>
+  <data name="Macro_NewFolder" xml:space="preserve">
+    <value>New folder</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>Scene</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>Close the other scenes’ apps</value>
+  </data>
+  <data name="Macro_NothingToDo" xml:space="preserve">
+    <value>{0} has no keys or text.</value>
+  </data>
 </root>

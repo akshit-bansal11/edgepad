@@ -445,7 +445,7 @@ public enum BlobKind: UInt8, CaseIterable {
     /// Computer to phone: an approval request. The label is "id/f"; the body is UTF-8 agent, tool and text joined by line feeds.
     case permAsk = 6
     // 7 is reserved, never reuse (was GIT, removed in 5.2.5).
-    /// Computer to phone: one JPEG of the screen, long side at most 1280 px, the computer's own ink left out.
+    /// Computer to phone: one JPEG of the screen, long side at most 1280 px, the computer's own annotation ink included (the phone draws over it).
     case screenPeek = 8
 }
 

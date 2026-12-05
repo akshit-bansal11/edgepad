@@ -779,4 +779,55 @@
   <data name="Note_PairAgain" xml:space="preserve">
     <value>{0} muss neu gekoppelt werden. Starte die Kopplung auf dem Telefon.</value>
   </data>
+  <data name="Macro_Kind" xml:space="preserve">
+    <value>Art</value>
+  </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>Öffnen</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>Tastenkürzel</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Macro_ShortcutPrompt" xml:space="preserve">
+    <value>Tasten drücken</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>Text zum Tippen</value>
+  </data>
+  <data name="Macro_Folder" xml:space="preserve">
+    <value>Ordner</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>Kein Ordner</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>Ordner…</value>
+  </data>
+  <data name="Macro_FoldersTitle" xml:space="preserve">
+    <value>Ordner</value>
+  </data>
+  <data name="Macro_AddFolder" xml:space="preserve">
+    <value>Ordner hinzufügen</value>
+  </data>
+  <data name="Macro_DeleteFolder" xml:space="preserve">
+    <value>Ordner löschen</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>Ordnername</value>
+  </data>
+  <data name="Macro_NewFolder" xml:space="preserve">
+    <value>Neuer Ordner</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>Szene</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>Apps der anderen Szenen schließen</value>
+  </data>
+  <data name="Macro_NothingToDo" xml:space="preserve">
+    <value>{0} hat keine Tasten und keinen Text.</value>
+  </data>
 </root>

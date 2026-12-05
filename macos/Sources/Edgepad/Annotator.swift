@@ -79,9 +79,32 @@ final class Annotator: AnnotationSink {
         locked { board.setOpacity(opacity) }
     }
 
+    /// The screen behind the ink needs ScreenCaptureKit's one-shot capture (macOS 14) and Screen Recording allowed.
+    var canPeek: Bool {
+        if #available(macOS 14.0, *) {
+            return CGPreflightScreenCaptureAccess()
+        }
+        return false
+    }
+
+    /// One JPEG of the primary display, overlay included; nil when it could not be taken. `done` runs on the main
+    /// queue.
+    func peek(_ done: @escaping ([UInt8]?) -> Void) {
+        guard #available(macOS 14.0, *) else {
+            done(nil)
+            return
+        }
+        ScreenPeekCapture.capture { jpeg in DispatchQueue.main.async { done(jpeg) } }
+    }
+
     func run(_ action: ActionId) -> Bool {
         if action == .signSave {
             return saveSignature()
+        }
+        if action == .annotateBegin, #available(macOS 14.0, *), !CGPreflightScreenCaptureAccess() {
+            // The system asks the owner once and remembers; the phone is offered the screen picture from the next
+            // connection on, once it is allowed.
+            _ = CGRequestScreenCaptureAccess()
         }
         let taken = locked { board.run(action) }
         if taken {
@@ -192,6 +215,7 @@ final class Annotator: AnnotationSink {
         let (strokes, now, live) = locked { () -> ([Stroke]?, Int64, Bool) in
             redrawQueued = false
             let now = board.nowMs
+            board.prune(at: now)
             return (snapshot(), now, !ended && board.mode == .annotate && board.laserVisible(at: now))
         }
         setLaserTick(live)
@@ -208,12 +232,12 @@ final class Annotator: AnnotationSink {
     /// What the overlay should show, or nil when it should not be up. Called with the lock held.
     private func snapshot() -> [Stroke]? {
         guard !ended, board.mode == .annotate else { return nil }
-        // The stroke under the finger is still growing, so it alone is copied.
-        guard let active = board.active else { return board.strokes }
+        // The stroke under the finger is still growing, so it alone is copied. A fading laser pen line never changes.
+        guard let active = board.active else { return board.strokes + board.fading }
         let copy = Stroke(
             tool: active.tool, style: active.style, points: active.points, pointMs: active.pointMs,
             lastEventMs: active.lastEventMs)
-        return board.strokes + [copy]
+        return board.strokes + board.fading + [copy]
     }
 
     /// Runs the screen-rate redraw timer exactly while a laser shows, then stops it. Main queue only.
