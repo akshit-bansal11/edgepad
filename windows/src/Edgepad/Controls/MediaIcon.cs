@@ -5,24 +5,19 @@ using System.Runtime.InteropServices;
 using Edgepad.Blob;
 using Edgepad.Macros;
 using Edgepad.Protocol;
-using Windows.Storage.Streams;
 
 namespace Edgepad.Controls;
 
 /// <summary>
-/// The picture the phone shows beside the media title: a browser's media artwork, else the playing app's own icon.
-/// Work happens only when a phone watches and the app or track changed, once per change; nothing is fetched from
-/// the web, the artwork is only what Windows already holds in the system media controls.
+/// The pictures the phone shows beside the media title: the track's artwork (the system media controls' thumbnail, for every
+/// player that publishes one, and VLC's own cover cache), and the playing app's own icon. Work happens only when a phone
+/// watches and the track or app changed, once per change; nothing is fetched from the web, the artwork is only what
+/// Windows already holds in the system media controls.
 /// </summary>
 internal static class MediaIcon
 {
-    /// <summary>Which picture goes beside the media title: none, the system media controls' artwork, or the playing app's icon.</summary>
-    internal enum Pick
-    {
-        None,
-        Thumbnail,
-        AppIcon,
-    }
+    /// <summary>Which pictures a player gets: its track's artwork, and the app's icon (never a browser's: the phone draws the service's logo).</summary>
+    internal readonly record struct Plan(bool Art, bool AppIcon);
 
     internal const string ArtworkLabel = "artwork";
     internal const int Size = 64;
@@ -31,90 +26,124 @@ internal static class MediaIcon
 
     private static readonly int[] Sides = [Size, 48, 32];
     private static readonly Lock Gate = new();
-    private static readonly Dictionary<string, (Pick Pick, byte[] Png)> Cache = [];
+    private static readonly Dictionary<string, byte[]> Cache = [];
     private static readonly Queue<string> Order = new();
 
     /// <summary>
-    /// A browser with artwork shows the artwork, and with none shows nothing (the phone then draws the service's logo or its
-    /// plain symbol, never the browser's own icon); anything else with a running exe shows the exe's icon.
+    /// Artwork whenever the player has a thumbnail; the app's icon for anything but a browser that has a running exe. Both can
+    /// apply: the phone puts the artwork first and falls back to the icon.
     /// </summary>
-    internal static Pick Choose(bool isBrowser, bool hasThumbnail, bool hasExe) =>
-        isBrowser ? (hasThumbnail ? Pick.Thumbnail : Pick.None) : hasExe ? Pick.AppIcon : Pick.None;
+    internal static Plan Choose(bool isBrowser, bool hasThumbnail, bool hasExe) =>
+        new(hasThumbnail, !isBrowser && hasExe);
 
-    /// <summary>The name the phone files the picture under: the app text it shows beside it, because that is what it looks the picture up by.</summary>
-    internal static string Label(Pick pick, string app) =>
-        pick == Pick.Thumbnail ? ArtworkLabel : app;
+    /// <summary>Changes when the app's icon should: the app. Empty with nothing playing. The app text is in it too: the phone drops its icons when that changes, so a new one must follow.</summary>
+    internal static string AppKey(MediaState state) =>
+        state.Aumid.Length == 0 ? "" : state.Aumid + "|" + state.App;
 
-    /// <summary>Changes when the picture should: the track for a browser (its artwork is per track), the app otherwise. Empty with nothing playing.</summary>
-    internal static string Key(MediaState state)
+    /// <summary>
+    /// Changes when the artwork should: the track, for every player. Empty when this player has no artwork to send (no
+    /// thumbnail, and not VLC, whose cover is looked for in its cache).
+    /// </summary>
+    internal static string ArtKey(MediaState state)
     {
-        if (state.Aumid.Length == 0)
+        if (state.Aumid.Length == 0 || state.NowPlaying.Length == 0
+            || (state.Thumbnail is null && !VlcArt.IsVlc(MediaSessions.Executable(state.Aumid))))
         {
             return "";
         }
 
-        // The app text is in it too: the phone drops its icons when that changes, so a new one must follow.
-        var key = state.Aumid + "|" + state.App;
-        return BrowserTitle.IsBrowser(MediaSessions.Executable(state.Aumid)) ? key + "|" + state.NowPlayingFull : key;
+        return state.Aumid + "|" + state.App + "|" + state.NowPlayingFull;
     }
 
-    /// <summary>Finds the picture and sends it as BLOB 4. Nothing is sent when none is found or <paramref name="abandoned"/> says so.</summary>
-    internal static async Task SendAsync(MediaState state, BlobSender blobs, Func<bool> abandoned, CancellationToken ended)
+    /// <summary>
+    /// Finds the pictures asked for and sends them as BLOB 4: the app's icon (filed under the app's text) first, then the
+    /// artwork (filed as "artwork"), so the artwork is what arrived last. Nothing is sent for a picture that is not found or
+    /// when <paramref name="abandoned"/> says so.
+    /// </summary>
+    internal static async Task SendAsync(MediaState state, bool app, bool art, BlobSender blobs, Func<bool> abandoned, CancellationToken ended)
     {
-        var key = Key(state);
-        (Pick Pick, byte[] Png) found;
-        bool cached;
+        if (app && await FindCachedAsync("a|" + AppKey(state), () => FindAppIcon(state)) is { } icon && !abandoned())
+        {
+            blobs.Send(BlobKind.MediaIcon, state.App, icon, abandoned);
+        }
+
+        if (art && await FindCachedAsync("t|" + ArtKey(state), () => FindArtAsync(state, ended)) is { } picture && !abandoned())
+        {
+            blobs.Send(BlobKind.MediaIcon, ArtworkLabel, picture, abandoned);
+        }
+    }
+
+    private static async Task<byte[]?> FindCachedAsync(string key, Func<Task<byte[]?>> find)
+    {
         lock (Gate)
         {
-            cached = Cache.TryGetValue(key, out found);
-        }
-
-        if (!cached)
-        {
-            var (pick, png) = await FindAsync(state, ended);
-            if (png is null)
+            if (Cache.TryGetValue(key, out var cached))
             {
-                return;
+                return cached;
             }
-
-            found = (pick, png);
-            Remember(key, found);
         }
 
-        if (!abandoned())
+        var png = await find();
+        if (png is not null)
         {
-            blobs.Send(BlobKind.MediaIcon, Label(found.Pick, state.App), found.Png, abandoned);
+            Remember(key, png);
         }
+
+        return png;
     }
 
-    private static async Task<(Pick, byte[]?)> FindAsync(MediaState state, CancellationToken ended)
+    private static Task<byte[]?> FindCachedAsync(string key, Func<byte[]?> find) =>
+        FindCachedAsync(key, () => Task.FromResult(find()));
+
+    private static byte[]? FindAppIcon(MediaState state)
     {
         var name = MediaSessions.Executable(state.Aumid);
-        var browser = BrowserTitle.IsBrowser(name);
-        var thumbnail = browser && state.Thumbnail is not null;
-        var exe = browser ? null : ExePath(name);
-        var pick = Choose(browser, thumbnail, exe is not null);
+        if (BrowserTitle.IsBrowser(name) || ExePath(name) is not { } exe)
+        {
+            return null;
+        }
+
         try
         {
-            return pick switch
-            {
-                Pick.Thumbnail => (pick, await ArtworkAsync(state.Thumbnail!, ended)),
-                Pick.AppIcon => (pick, MacroIcons.PngForPath(exe!, Size)),
-                _ => (pick, null),
-            };
+            return MacroIcons.PngForPath(exe, Size);
         }
         catch (Exception e) when (e is IOException or ArgumentException or OutOfMemoryException or ExternalException
             or UnauthorizedAccessException or InvalidOperationException)
         {
             Log.Write($"No media icon: {e.Message}");
-            return (pick, null);
+            return null;
         }
     }
 
-    private static async Task<byte[]?> ArtworkAsync(IRandomAccessStreamReference thumbnail, CancellationToken ended)
+    private static async Task<byte[]?> FindArtAsync(MediaState state, CancellationToken ended)
     {
-        using var stream = await thumbnail.OpenReadAsync();
-        using var net = stream.AsStreamForRead();
+        try
+        {
+            if (state.Thumbnail is { } thumbnail)
+            {
+                using var stream = await thumbnail.OpenReadAsync();
+                using var net = stream.AsStreamForRead();
+                return Artwork(net, ended);
+            }
+
+            if (await VlcArt.FindAsync(DateTime.Now - VlcArt.Slack, ended) is not { } file)
+            {
+                return null;
+            }
+
+            using var memory = new MemoryStream(file);
+            return Artwork(memory, ended);
+        }
+        catch (Exception e) when (e is IOException or ArgumentException or OutOfMemoryException or ExternalException
+            or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Log.Write($"No media artwork: {e.Message}");
+            return null;
+        }
+    }
+
+    private static byte[]? Artwork(Stream net, CancellationToken ended)
+    {
         using var source = new Bitmap(net);
         ended.ThrowIfCancellationRequested();
         var side = Math.Min(source.Width, source.Height);
@@ -172,7 +201,7 @@ internal static class MediaIcon
         }
     }
 
-    private static void Remember(string key, (Pick Pick, byte[] Png) value)
+    private static void Remember(string key, byte[] value)
     {
         lock (Gate)
         {

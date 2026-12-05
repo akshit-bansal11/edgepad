@@ -66,6 +66,12 @@ internal static partial class MacroIcons
     /// </summary>
     public static byte[]? Png(Macro macro, int size = MacroIconChunks.DefaultSize)
     {
+        // A Shortcut's target is a key combination and a Text's is typed text: neither is a path to read a picture from.
+        if (macro.Kind != MacroKind.Open)
+        {
+            return null;
+        }
+
         // The override wins when it is there, and falls through to the target when it is not: a macro whose
         // icon file has been deleted should go back to the program's own icon, not to no icon at all.
         var path = Readable(macro.Icon) ?? Readable(macro.Target);

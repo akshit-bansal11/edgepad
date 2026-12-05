@@ -590,9 +590,6 @@
   <data name="Clip_FromPhone" xml:space="preserve">
     <value>फ़ोन</value>
   </data>
-  <data name="Clip_Meta" xml:space="preserve">
-    <value>{0} · {1}</value>
-  </data>
   <data name="Clip_JustNow" xml:space="preserve">
     <value>अभी-अभी</value>
   </data>
@@ -619,9 +616,6 @@
   </data>
   <data name="Clip_NotCopied" xml:space="preserve">
     <value>क्लिपबोर्ड का उपयोग नहीं हो सका। फिर से कोशिश करें।</value>
-  </data>
-  <data name="Clip_HotkeyTaken" xml:space="preserve">
-    <value>Win+Alt+V किसी दूसरे ऐप में उपयोग हो रहा है, इसलिए शॉर्टकट बंद है।</value>
   </data>
   <data name="Xfer_SentOne" xml:space="preserve">
     <value>{0} भेजा गया</value>
@@ -842,5 +836,44 @@
   </data>
   <data name="Balloon_PairAgain" xml:space="preserve">
     <value>{0} को फिर से पेयर करना होगा। फ़ोन से पेयर करें।</value>
+  </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>खोलें</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>शॉर्टकट</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>टेक्स्ट</value>
+  </data>
+  <data name="Macro_PressKeys" xml:space="preserve">
+    <value>कुंजियाँ दबाएँ</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>टाइप करने के लिए टेक्स्ट</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>कोई फ़ोल्डर नहीं</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>फ़ोल्डर</value>
+  </data>
+  <data name="Macro_FolderAdd" xml:space="preserve">
+    <value>नया फ़ोल्डर</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>फ़ोल्डर का नाम</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>सीन</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>दूसरे सीन के ऐप बंद करें</value>
+  </data>
+  <data name="Hotkey_Reset" xml:space="preserve">
+    <value>रीसेट करें</value>
+  </data>
+  <data name="Hotkey_Taken" xml:space="preserve">
+    <value>कोई दूसरा ऐप {0} का उपयोग कर रहा है।</value>
   </data>
 </root>

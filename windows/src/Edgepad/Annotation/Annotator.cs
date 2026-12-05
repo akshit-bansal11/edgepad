@@ -267,7 +267,7 @@ internal sealed class Annotator(SynchronizationContext ui) : IDisposable
     private void Drain()
     {
         Volatile.Write(ref posted, 0);
-        var (strokes, laser, live) = Volatile.Read(ref disposed) != 0 ? (null, null, false) : Snapshot();
+        var (strokes, laser, pens, live) = Volatile.Read(ref disposed) != 0 ? (null, null, [], false) : Snapshot();
         if (strokes is null)
         {
             Remove();
@@ -275,38 +275,62 @@ internal sealed class Annotator(SynchronizationContext ui) : IDisposable
         }
 
         SetLaserTick(live);
-        Present(strokes, laser);
+        Present(strokes, laser, pens);
     }
 
     /// <summary>
     /// What the overlay should show: the strokes (null when it should not be up), the laser's frame, and whether a
     /// laser still shows anything.
     /// </summary>
-    private (Stroke[]? Strokes, LaserFrame? Laser, bool Live) Snapshot()
+    private (Stroke[]? Strokes, LaserFrame? Laser, PenLine[] Pens, bool Live) Snapshot()
     {
         var screen = Bounds();
         lock (gate)
         {
             if (board.Mode != BoardMode.Annotate)
             {
-                return (null, null, false);
+                return (null, null, [], false);
+            }
+
+            var now = board.NowMs;
+            board.Prune(now);
+
+            // Laser pen lines: the ones fading, and the one under the finger at full strength.
+            var pens = new List<PenLine>();
+            foreach (var faded in board.Fading)
+            {
+                if (PenLine.Of(faded, now, screen.Width, screen.Height) is { } line)
+                {
+                    pens.Add(line);
+                }
             }
 
             // The stroke under the finger is still growing on the session thread, so it alone is copied.
             if (board.Active is not { } active)
             {
-                return ([.. board.Strokes], null, false);
+                return ([.. board.Strokes], null, [.. pens], board.LaserVisible(now));
+            }
+
+            if (active.Tool == StrokeTool.LaserPen)
+            {
+                pens.Add(new PenLine(active.Path(screen.Width, screen.Height), active.LaserRadiusPx(screen.Height), 1f));
+                return ([.. board.Strokes], null, [.. pens], true);
             }
 
             if (active.IsLaser)
             {
-                var now = board.NowMs;
-                return ([.. board.Strokes], LaserFrame.Of(active, now, screen.Width, screen.Height), board.LaserVisible(now));
+                return ([.. board.Strokes], LaserFrame.Of(active, now, screen.Width, screen.Height), [.. pens], board.LaserVisible(now));
+            }
+
+            // The eraser draws nothing; the strokes it has taken are already gone from the board.
+            if (active.Tool == StrokeTool.Eraser)
+            {
+                return ([.. board.Strokes], null, [.. pens], board.LaserVisible(now));
             }
 
             var copy = new Stroke(active.Tool, active.Style);
             copy.Points.AddRange(active.Points);
-            return ([.. board.Strokes, copy], null, false);
+            return ([.. board.Strokes, copy], null, [.. pens], board.LaserVisible(now));
         }
     }
 
@@ -328,7 +352,7 @@ internal sealed class Annotator(SynchronizationContext ui) : IDisposable
         laserTick.Start();
     }
 
-    private void Present(Stroke[] strokes, LaserFrame? laser)
+    private void Present(Stroke[] strokes, LaserFrame? laser, PenLine[] pens)
     {
         if (stopped)
         {
@@ -338,7 +362,7 @@ internal sealed class Annotator(SynchronizationContext ui) : IDisposable
         try
         {
             window ??= new AnnotationOverlay();
-            window.Present(strokes, laser, Bounds());
+            window.Present(strokes, laser, pens, Bounds());
             failures = 0;
         }
         catch (Exception e)

@@ -1,4 +1,5 @@
 using System.Drawing;
+using Edgepad.Blob;
 using Edgepad.Ui;
 using Xunit;
 
@@ -8,7 +9,7 @@ namespace Edgepad.Tests;
 public sealed class ClipPanelPlacementTests
 {
     private static readonly Rectangle Work = new(0, 0, 1920, 1080);
-    private static readonly Size Panel = new(360, 440);
+    private static readonly Size Panel = new(620, 440);
 
     [Fact]
     public void OpensBelowAndRightOfTheCursor() =>
@@ -16,7 +17,7 @@ public sealed class ClipPanelPlacementTests
 
     [Fact]
     public void FlipsLeftNearTheRightEdge() =>
-        Assert.Equal(new Point(1432, 108), ClipPanelPlacement.Place(new Point(1800, 100), Panel, Work, 8));
+        Assert.Equal(new Point(1172, 108), ClipPanelPlacement.Place(new Point(1800, 100), Panel, Work, 8));
 
     [Fact]
     public void FlipsUpNearTheBottom() =>
@@ -29,8 +30,22 @@ public sealed class ClipPanelPlacementTests
     [Fact]
     public void WorksOnASecondMonitorLeftOfThePrimary() =>
         Assert.Equal(
-            new Point(-468, 108),
+            new Point(-728, 108),
             ClipPanelPlacement.Place(new Point(-100, 100), Panel, new Rectangle(-1920, 0, 1920, 1080), 8));
+
+    [Fact]
+    public void SplitsTheHistoryByEndKeepingNewestFirst()
+    {
+        var at = DateTimeOffset.UnixEpoch;
+        var newest = new ClipEntry("c", ClipSide.Phone, at.AddMinutes(3));
+        var middle = new ClipEntry("b", ClipSide.Laptop, at.AddMinutes(2));
+        var oldest = new ClipEntry("a", ClipSide.Phone, at.AddMinutes(1));
+
+        var (laptop, phone) = ClipColumns.Split([newest, middle, oldest]);
+
+        Assert.Equal(new[] { middle }, laptop);
+        Assert.Equal(new[] { newest, oldest }, phone);
+    }
 
     [Theory]
     [InlineData(8)]

@@ -80,7 +80,10 @@ internal sealed class Session(
     // The media icon: the sender it goes through, the key of the last picture asked for, and which run may still send (latest wins).
     private BlobSender? blobSender;
     private string lastIconKey = "";
+    private string lastArtKey = "";
     private int mediaIconRun;
+    private string lastPlayers = "";
+    private int screenPeekBusy;
 
     // Files. The receiver and sender are the control session's; a transfer socket (a Session of its own, see RunBulk) only
     // reads XFER frames into them and carries what they send while it is attached.
@@ -149,6 +152,9 @@ internal sealed class Session(
                 InputBlocked?.Invoke(blocked);
                 Guarded(() => Send(new Text((byte)TextKind.InputState, blocked ? "blocked" : "ok")));
             };
+
+            // Shortcut and Text macros press keys through this admitted phone's own keyboard, the one its KEY frames use.
+            macros.Input = new PlatformMacroInput(dispatcher.Platform);
 
             ReportState();
 
@@ -427,11 +433,19 @@ internal sealed class Session(
         var powerControl = new PowerControl(power, WindowsPower.Report);
         dispatcher.Power = powerControl;
 
-        List<string> features = [Feature.Annotate, Feature.Capture, Feature.Apps, Feature.Foreground, Feature.AppKind, Feature.OpenApps, PowerControl.Features(power.Caps), Feature.NavKeys, Feature.Seek];
+        List<string> features = [Feature.Annotate, Feature.Capture, Feature.Apps, Feature.Foreground, Feature.AppKind, Feature.OpenApps, PowerControl.Features(power.Caps), Feature.NavKeys, Feature.Seek, Feature.MacroFolders];
         if (open is not null)
         {
             features.Add(Feature.Running);
         }
+
+        // Eraser and laser pen, the media card's player switch, and the screen picture.
+        features.AddRange([Feature.Annotate2, Feature.MediaSwitch, Feature.ScreenPeek]);
+
+        // The tray's "Pair a phone" shows a QR code a phone can pair by.
+        features.Add(Feature.QrPair);
+        dispatcher.MediaSwitch = delta => _ = media.SwitchAsync(delta);
+        dispatcher.ScreenPeek = StartScreenPeek;
 
         if (shareClipboard())
         {
@@ -482,7 +496,17 @@ internal sealed class Session(
         // phone is connected: the owner adds one in the tray editor and expects the button, not a reason to
         // restart the app. Watching rather than asking once also covers the empty list, which is what tells
         // the phone to say "add some on the laptop" instead of drawing a grid that looks broken.
-        Keep(macros.Watch(names => Guarded(() => Send(new Text((byte)TextKind.Macros, names)))));
+        // TEXT 45 (folders) and TEXT 44 (kind and folder per named macro) go just before the names they describe, so a phone
+        // that knows folders has them when the grid redraws. An older phone ignores both.
+        Keep(macros.WatchList(list => Guarded(() =>
+        {
+            lock (frames.SendGate)
+            {
+                Send(new Text((byte)TextKind.MacroFolders, MacroWire.Folders(list.Folders)));
+                Send(new Text((byte)TextKind.MacroInfo, MacroWire.Info(list.Macros, list.Folders, list.Count)));
+                Send(new Text((byte)TextKind.Macros, list.Names));
+            }
+        })));
         Send(new Text((byte)TextKind.MacroCap, IMacroRunner.MaxMacros.ToString(CultureInfo.InvariantCulture)));
 
         // Whether a capture is recording: idle first, then every toggle. A feature Windows cannot do is left out of FEATURES;
@@ -609,6 +633,37 @@ internal sealed class Session(
         reporter.Start();
     }
 
+    /// <summary>
+    /// SCREEN_PEEK: one picture of the screen the annotation layer covers, with its ink in it (the phone draws over it), sent as BLOB 8 from a pool thread.
+    /// False (dropped and counted) while the last one is still on its way.
+    /// </summary>
+    private bool StartScreenPeek()
+    {
+        if (blobSender is not { } blobs || Interlocked.CompareExchange(ref screenPeekBusy, 1, 0) != 0)
+        {
+            return false;
+        }
+
+        var screen = annotator.Bounds();
+        _ = Task.Run(() =>
+        {
+            try
+            {
+                blobs.Send(BlobKind.ScreenPeek, "", ScreenPeek.Capture(screen), () => ended.IsCancellationRequested);
+            }
+            catch (Exception e)
+            {
+                // Top-level boundary of a fire-and-forget: a failed picture must not touch the session.
+                Log.Write($"Screen peek failed: {e.Message}");
+            }
+            finally
+            {
+                Volatile.Write(ref screenPeekBusy, 0);
+            }
+        });
+        return true;
+    }
+
     private void SendScreenSize()
     {
         var screen = annotator.Bounds();
@@ -636,12 +691,13 @@ internal sealed class Session(
     private void StartIcons(int size)
     {
         var run = Interlocked.Increment(ref iconRun);
-        _ = Task.Run(() =>
+        _ = Task.Run(async () =>
         {
             // Nothing may escape a pool thread. A dead socket is the read loop's to notice, as for any report.
             try
             {
                 SendIcons(run, size);
+                await SendSiteIcons(run, size).ConfigureAwait(false);
             }
             catch (Exception e)
             {
@@ -653,6 +709,7 @@ internal sealed class Session(
     /// <summary>
     /// Every macro icon this laptop can read, at <paramref name="size"/> and in pieces, for as long as
     /// <paramref name="run"/> is the current run. An icon that cannot be read is simply not sent, and its button keeps the label it already had.
+    /// A link macro's site icon is sent here when it was fetched before.
     /// </summary>
     private void SendIcons(int run, int size)
     {
@@ -665,29 +722,72 @@ internal sealed class Session(
                 return;
             }
 
-            if (MacroIcons.Png(current[slot], size) is not { } png)
+            var macro = current[slot];
+            var png = MacroIcons.Png(macro, size)
+                ?? (macros.Favicons.CachedPath(macro) is { } site ? MacroIcons.PngForPath(site, size) : null);
+            if (png is null)
             {
                 continue;
             }
 
-            foreach (var chunk in MacroIconChunks.Chunks(slot, png))
+            if (!SendIcon(run, current, slot, png))
             {
-                // A save in the tray editor swaps the list and then sends it from another thread. Checked
-                // under the send lock, no chunk of the old list can follow the new one to the phone, where
-                // it would land on whatever macro moved into its slot. The phone asks again for the new list.
-                // Checking the run there too keeps a superseded run from interleaving with the one after it,
-                // and a disposed session from writing at all: Dispose moves the run on before closing anything.
-                lock (frames.SendGate)
-                {
-                    if (!ReferenceEquals(macros.Macros, current) || Volatile.Read(ref iconRun) != run)
-                    {
-                        return;
-                    }
-
-                    Send(new Text((byte)TextKind.MacroIcon, chunk));
-                }
+                return;
             }
         }
+    }
+
+    /// <summary>
+    /// The second pass, after every icon already on this laptop went: the site icons of link macros not fetched yet, one
+    /// request at a time, each sent as it arrives. Off the read loop like the first pass, and ended by the same run.
+    /// </summary>
+    private async Task SendSiteIcons(int run, int size)
+    {
+        var current = macros.Macros;
+        for (var slot = 0; slot < current.Count; slot++)
+        {
+            var macro = current[slot];
+            if (Volatile.Read(ref iconRun) != run)
+            {
+                return;
+            }
+
+            if (Favicons.SiteOf(macro) is null || macros.Favicons.CachedPath(macro) is not null
+                || await macros.Favicons.EnsureAsync(macro, ended.Token).ConfigureAwait(false) is not { } file
+                || MacroIcons.PngForPath(file, size) is not { } png)
+            {
+                continue;
+            }
+
+            if (!SendIcon(run, current, slot, png))
+            {
+                return;
+            }
+        }
+    }
+
+    /// <summary>One icon in pieces. False once the list or the run moved on, when the caller should stop.</summary>
+    private bool SendIcon(int run, IReadOnlyList<Macro> current, int slot, byte[] png)
+    {
+        foreach (var chunk in MacroIconChunks.Chunks(slot, png))
+        {
+            // A save in the tray editor swaps the list and then sends it from another thread. Checked
+            // under the send lock, no chunk of the old list can follow the new one to the phone, where
+            // it would land on whatever macro moved into its slot. The phone asks again for the new list.
+            // Checking the run there too keeps a superseded run from interleaving with the one after it,
+            // and a disposed session from writing at all: Dispose moves the run on before closing anything.
+            lock (frames.SendGate)
+            {
+                if (!ReferenceEquals(macros.Macros, current) || Volatile.Read(ref iconRun) != run)
+                {
+                    return false;
+                }
+
+                Send(new Text((byte)TextKind.MacroIcon, chunk));
+            }
+        }
+
+        return true;
     }
 
     private void SendBrightness(int level) =>
@@ -730,6 +830,15 @@ internal sealed class Session(
             lastTimeline = timeline;
         }
 
+        // Which player of the open ones this is, for the phone's dots; only when it changes.
+        var (playerIndex, playerCount) = media.Players;
+        var players = string.Create(CultureInfo.InvariantCulture, $"{playerIndex}/{playerCount}");
+        if (players != lastPlayers)
+        {
+            Send(new Text((byte)TextKind.MediaPlayers, players));
+            lastPlayers = players;
+        }
+
         lastMedia = state;
 
         // HW: verify on device (the AUMID Chrome reports is assumed to name chrome.exe)
@@ -738,22 +847,34 @@ internal sealed class Session(
         Send(new StateReport((byte)ControlId.MediaPosition, (byte)state.PositionPercent, state.Playing ? PlayingFlag : (byte)0));
     }
 
-    /// <summary>Starts the media icon once per app or track change, off the caller's thread; a newer change supersedes an older one.</summary>
+    /// <summary>Starts the app icon once per app and the artwork once per track, off the caller's thread; a newer change supersedes an older one.</summary>
     private void SendMediaIcon(MediaState state)
     {
-        var key = MediaIcon.Key(state);
-        if (key.Length == 0 || key == lastIconKey || blobSender is not { } blobs)
+        var appKey = MediaIcon.AppKey(state);
+        var artKey = MediaIcon.ArtKey(state);
+        var app = appKey.Length > 0 && appKey != lastIconKey;
+        var art = artKey.Length > 0 && artKey != lastArtKey;
+        if ((!app && !art) || blobSender is not { } blobs)
         {
             return;
         }
 
-        lastIconKey = key;
+        if (app)
+        {
+            lastIconKey = appKey;
+        }
+
+        if (art)
+        {
+            lastArtKey = artKey;
+        }
+
         var run = Interlocked.Increment(ref mediaIconRun);
         _ = Task.Run(async () =>
         {
             try
             {
-                await MediaIcon.SendAsync(state, blobs, () => Volatile.Read(ref mediaIconRun) != run || ended.IsCancellationRequested, ended.Token);
+                await MediaIcon.SendAsync(state, app, art, blobs, () => Volatile.Read(ref mediaIconRun) != run || ended.IsCancellationRequested, ended.Token);
             }
             catch (Exception e)
             {

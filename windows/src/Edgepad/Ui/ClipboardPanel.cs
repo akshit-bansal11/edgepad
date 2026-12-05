@@ -7,13 +7,15 @@ using Edgepad.Blob;
 namespace Edgepad.Ui;
 
 /// <summary>What the panel needs from the tray: each callback runs on the UI thread, none is given the panel.</summary>
+/// <param name="PhoneName">The phone's name, for its column's heading; empty when no phone is known, and the heading says Phone.</param>
 internal sealed record ClipPanelHost(
     bool SharingOn,
     Func<bool> PhoneConnected,
     Action<ClipEntry> Paste,
     Func<ClipEntry, Task<bool>> SendToPhone,
     Action<ClipEntry> Remove,
-    Action ClearAll);
+    Action ClearAll,
+    string PhoneName = "");
 
 /// <summary>Where the panel opens. Pure, so a test needs no screen.</summary>
 internal static class ClipPanelPlacement
@@ -48,16 +50,28 @@ internal static class ClipPanelPlacement
     private static int Fit(int value, int low, int high) => Math.Max(low, Math.Min(value, high));
 }
 
+/// <summary>Splits the history into the panel's two columns. Pure, so a test needs no window.</summary>
+internal static class ClipColumns
+{
+    /// <summary>What each end copied, in the order given (newest first): this laptop's, then the phone's.</summary>
+    public static (List<ClipEntry> Laptop, List<ClipEntry> Phone) Split(IReadOnlyList<ClipEntry> items) =>
+        ([.. items.Where(entry => entry.Side == ClipSide.Laptop)], [.. items.Where(entry => entry.Side == ClipSide.Phone)]);
+}
+
 /// <summary>
-/// The clipboard history, opened at the cursor by Win+Alt+V or the tray row: newest copy first, Enter or a click picks
-/// one, Ctrl+Enter or the phone button sends it to the phone, Delete forgets it, Esc or a click elsewhere closes. It
-/// takes the keyboard, so it is a real window, unlike the level readout. The text it shows is never logged.
+/// The clipboard history, opened at the cursor by the clipboard shortcut or the tray row: two columns, this laptop's
+/// copies and the phone's, newest first in each. Enter or a click picks one, Ctrl+Enter or the phone button sends it to
+/// the phone, Delete forgets it, Left and Right change column, Esc or a click elsewhere closes. It takes the keyboard, so
+/// it is a real window, unlike the level readout. It stays current while open: <see cref="Reload"/> takes a newer list
+/// and keeps the selection and scroll. The text it shows is never logged.
 /// </summary>
 internal sealed class ClipboardPanel : Form
 {
-    private const int Width96 = 360;
+    private const int Width96 = 620;
     private const int MaxHeight96 = 440;
     private const int HeaderHeight96 = 44;
+    private const int ColumnHeadHeight96 = 28;
+    private const int MinBody96 = 96;
     private const int Pad96 = 8;
     private const int Gap96 = 4;
     private const int EmptyHeight96 = 200;
@@ -66,12 +80,15 @@ internal sealed class ClipboardPanel : Form
     private readonly Palette palette = Palette.Current;
     private readonly ClipPanelHost host;
     private readonly List<ClipEntry> items;
-    private readonly List<ClipRow> rows = [];
+    private readonly List<ClipRow>[] rows = [[], []];
     private readonly ToolTip tip = new();
     private readonly Label title;
+    private readonly Label[] heads;
     private readonly FlatButton clearAll;
-    private readonly Panel body;
+    private readonly Panel[] bodies;
+    private Control? emptyView;
     private bool keyboard;
+    private int column;
     private int selected;
 
     public ClipboardPanel(IReadOnlyList<ClipEntry> items, ClipPanelHost host)
@@ -99,25 +116,16 @@ internal sealed class ClipboardPanel : Form
             UseMnemonic = false,
             RightToLeft = Theme.Direction,
         };
+        heads =
+        [
+            Head(Strings.Clip_FromLaptop),
+            Head(host.PhoneName.Length > 0 ? host.PhoneName : Strings.Clip_FromPhone),
+        ];
         clearAll = new FlatButton(Strings.Clip_ClearAll, ButtonKind.Ghost, palette);
         clearAll.Click += (_, _) => ClearAll();
-        body = new Panel
-        {
-            AutoScroll = true,
-            BackColor = palette.Card,
-            AccessibleRole = AccessibleRole.List,
-            AccessibleName = Strings.Clip_Title,
-        };
-        body.HandleCreated += (_, _) =>
-        {
-            // The list scrolls natively, and its bars would otherwise be Windows' light ones on a dark card.
-            if (palette.IsDark)
-            {
-                Theme.DarkScrollbars(body.Handle);
-            }
-        };
+        bodies = [NewBody(heads[0].Text), NewBody(heads[1].Text)];
 
-        Controls.AddRange([title, clearAll, body]);
+        Controls.AddRange([title, clearAll, heads[0], heads[1], bodies[0], bodies[1]]);
         Build();
     }
 
@@ -194,97 +202,164 @@ internal sealed class ClipboardPanel : Form
         return sb.ToString();
     }
 
-    private static readonly CompositeFormat MetaFormat = CompositeFormat.Parse(Strings.Clip_Meta);
     private static readonly CompositeFormat MinutesFormat = CompositeFormat.Parse(Strings.Clip_MinutesAgo);
     private static readonly CompositeFormat HoursFormat = CompositeFormat.Parse(Strings.Clip_HoursAgo);
     private static readonly CompositeFormat DaysFormat = CompositeFormat.Parse(Strings.Clip_DaysAgo);
 
+    /// <summary>How long ago it was copied. Which end it came from is the column it stands in.</summary>
     private static string Meta(ClipEntry entry)
     {
         var age = RelativeAge.Of(DateTimeOffset.Now - entry.At);
         var culture = CultureInfo.CurrentCulture;
-        var when = age.Unit switch
+        return age.Unit switch
         {
             AgeUnit.Minutes => string.Format(culture, MinutesFormat, age.Count),
             AgeUnit.Hours => string.Format(culture, HoursFormat, age.Count),
             AgeUnit.Days => string.Format(culture, DaysFormat, age.Count),
             _ => Strings.Clip_JustNow,
         };
-        return string.Format(culture, MetaFormat, entry.Side == ClipSide.Laptop ? Strings.Clip_FromLaptop : Strings.Clip_FromPhone, when);
     }
 
-    /// <summary>Lays the whole panel out for the current dpi and the items left: header, then the rows or the empty state.</summary>
+    private Label Head(string text) => new()
+    {
+        Text = text,
+        BackColor = palette.Card,
+        ForeColor = palette.Dim,
+        AutoSize = false,
+        AutoEllipsis = true,
+        TextAlign = ContentAlignment.MiddleLeft,
+        UseMnemonic = false,
+        RightToLeft = Theme.Direction,
+    };
+
+    private Panel NewBody(string name)
+    {
+        var body = new Panel
+        {
+            AutoScroll = true,
+            BackColor = palette.Card,
+            AccessibleRole = AccessibleRole.List,
+            AccessibleName = name,
+        };
+        body.HandleCreated += (_, _) =>
+        {
+            // The list scrolls natively, and its bars would otherwise be Windows' light ones on a dark card.
+            if (palette.IsDark)
+            {
+                Theme.DarkScrollbars(body.Handle);
+            }
+        };
+        return body;
+    }
+
+    private ClipEntry? CurrentEntry => rows[column].Count > 0 && selected < rows[column].Count ? rows[column][selected].Entry : null;
+
+    /// <summary>
+    /// Takes a newer list while the panel is open: the rows are made again, and the selected copy stays selected and each
+    /// column keeps its scroll. A copy that was not there before, or came in again, shows a short highlight.
+    /// </summary>
+    public void Reload(IReadOnlyList<ClipEntry> latest)
+    {
+        if (IsDisposed || Disposing)
+        {
+            return;
+        }
+
+        var keep = CurrentEntry?.Text;
+        var known = items.GroupBy(entry => entry.Text).ToDictionary(group => group.Key, group => group.First().At);
+        var scrolls = new[] { -bodies[0].AutoScrollPosition.Y, -bodies[1].AutoScrollPosition.Y };
+
+        items.Clear();
+        items.AddRange(latest);
+        Build();
+
+        if (keep is not null)
+        {
+            for (var side = 0; side < rows.Length; side++)
+            {
+                var kept = rows[side].FindIndex(candidate => candidate.Entry.Text == keep);
+                if (kept >= 0)
+                {
+                    SelectRow(side, kept);
+                }
+            }
+        }
+
+        for (var side = 0; side < bodies.Length; side++)
+        {
+            bodies[side].AutoScrollPosition = new Point(0, scrolls[side]);
+            foreach (var fresh in rows[side].Where(candidate => !known.TryGetValue(candidate.Entry.Text, out var before) || before != candidate.Entry.At))
+            {
+                fresh.Arrived();
+            }
+        }
+
+        // Taller than before, it must not run off the bottom of the screen.
+        var work = Screen.FromControl(this).WorkingArea;
+        if (Bottom > work.Bottom - Pad96)
+        {
+            Top = Math.Max(work.Top + Pad96, work.Bottom - Pad96 - Height);
+        }
+    }
+
+    /// <summary>Lays the whole panel out for the current dpi and the items left: header, then the columns or the empty state.</summary>
     private void Build()
     {
         var dpi = DeviceDpi;
         var width = Theme.Scale(Width96, dpi);
         var headerH = Theme.Scale(HeaderHeight96, dpi);
+        var headH = Theme.Scale(ColumnHeadHeight96, dpi);
         var pad = Theme.Scale(Pad96, dpi);
-        var gap = Theme.Scale(Gap96, dpi);
-        var maxBody = Theme.Scale(MaxHeight96, dpi) - headerH;
+        var maxBody = Theme.Scale(MaxHeight96, dpi) - headerH - headH;
+        var half = width / 2;
 
         SuspendLayout();
-        foreach (var row in rows)
+        foreach (var side in rows)
         {
-            row.Dispose();
+            foreach (var row in side)
+            {
+                row.Dispose();
+            }
+
+            side.Clear();
         }
 
-        rows.Clear();
-        body.Controls.Clear();
-        body.AutoScrollPosition = Point.Empty;
+        foreach (var body in bodies)
+        {
+            body.Controls.Clear();
+            body.AutoScrollPosition = Point.Empty;
+        }
+
+        emptyView?.Dispose();
+        emptyView = null;
 
         var empty = items.Count == 0;
         int bodyH;
         if (empty)
         {
             bodyH = Theme.Scale(EmptyHeight96, dpi);
-            body.Controls.Add(new EmptyState(palette, host.SharingOn) { Bounds = new Rectangle(0, 0, width, bodyH) });
+            emptyView = new EmptyState(palette, host.SharingOn) { Bounds = new Rectangle(0, headerH, width, bodyH) };
+            Controls.Add(emptyView);
+            headH = 0;
         }
         else
         {
             var connected = host.PhoneConnected();
-            var fullWidth = width - (2 * pad);
-            var rowWidth = fullWidth;
-            int content;
-            while (true)
+            var (laptop, phone) = ClipColumns.Split(items);
+            var content = Math.Max(Fill(0, laptop, half, maxBody, connected), Fill(1, phone, half, maxBody, connected));
+            bodyH = Math.Clamp(content, Theme.Scale(MinBody96, dpi), maxBody);
+            if (rows[column].Count == 0)
             {
-                foreach (var row in rows)
-                {
-                    row.Dispose();
-                }
-
-                rows.Clear();
-                var y = pad;
-                foreach (var entry in items)
-                {
-                    var row = new ClipRow(entry, Meta(entry), palette, connected, tip);
-                    row.Picked += (_, _) => Pick(row);
-                    row.SendRequested += (_, _) => Send(row);
-                    row.Hovered += (_, _) =>
-                    {
-                        keyboard = false;
-                        SelectRow(rows.IndexOf(row));
-                    };
-                    var height = row.Fit(rowWidth);
-                    row.Bounds = new Rectangle(pad, y, rowWidth, height);
-                    rows.Add(row);
-                    y += height + gap;
-                }
-
-                content = y - gap + pad;
-                if (content <= maxBody || rowWidth < fullWidth)
-                {
-                    break;
-                }
-
-                // A scrollbar will take its share of the width, which can wrap a line more: lay out again once.
-                rowWidth = fullWidth - SystemInformation.VerticalScrollBarWidth;
+                column = 1 - column;
             }
 
-            bodyH = Math.Min(content, maxBody);
-            body.Controls.AddRange([.. rows]);
-            selected = Math.Clamp(selected, 0, rows.Count - 1);
-            rows[selected].IsSelected = true;
+            selected = Math.Clamp(selected, 0, Math.Max(0, rows[column].Count - 1));
+            rows[column][selected].IsSelected = true;
+        }
+
+        foreach (var control in new Control[] { heads[0], heads[1], bodies[0], bodies[1] })
+        {
+            control.Visible = !empty;
         }
 
         clearAll.Visible = !empty;
@@ -293,9 +368,72 @@ internal sealed class ClipboardPanel : Form
         var headerBox = new Rectangle(0, 0, width, headerH);
         title.Bounds = Theme.Flip(new Rectangle(pad + pad, 0, width - (4 * pad) - button.Width, headerH), headerBox);
         clearAll.Bounds = Theme.Flip(new Rectangle(width - (2 * pad) - button.Width, (headerH - button.Height) / 2, button.Width, button.Height), headerBox);
-        body.Bounds = new Rectangle(0, headerH, width, bodyH);
-        ClientSize = new Size(width, headerH + bodyH);
+
+        var page = new Rectangle(0, 0, width, headerH + headH + bodyH);
+        for (var side = 0; side < 2; side++)
+        {
+            heads[side].Font = Theme.Font(Theme.Scale(12f, dpi), Weight.Bold);
+            heads[side].Bounds = Theme.Flip(new Rectangle((side * half) + pad + pad, headerH, half - (3 * pad), headH), page);
+            bodies[side].Bounds = Theme.Flip(new Rectangle(side * half, headerH + headH, half, bodyH), page);
+        }
+
+        ClientSize = new Size(width, headerH + headH + bodyH);
         ResumeLayout(true);
+    }
+
+    /// <summary>
+    /// Makes one column's rows and returns the height they need, 0 for none. A scrollbar takes its share of the width,
+    /// which can wrap a line more, so the column is laid out again once when it will scroll.
+    /// </summary>
+    private int Fill(int side, List<ClipEntry> list, int half, int maxBody, bool connected)
+    {
+        if (list.Count == 0)
+        {
+            return 0;
+        }
+
+        var dpi = DeviceDpi;
+        var pad = Theme.Scale(Pad96, dpi);
+        var gap = Theme.Scale(Gap96, dpi);
+        var fullWidth = half - (2 * pad);
+        var rowWidth = fullWidth;
+        int content;
+        while (true)
+        {
+            foreach (var row in rows[side])
+            {
+                row.Dispose();
+            }
+
+            rows[side].Clear();
+            var y = pad;
+            foreach (var entry in list)
+            {
+                var row = new ClipRow(entry, Meta(entry), palette, connected, tip);
+                row.Picked += (_, _) => host.Paste(row.Entry);
+                row.SendRequested += (_, _) => _ = host.SendToPhone(row.Entry);
+                row.Hovered += (_, _) =>
+                {
+                    keyboard = false;
+                    SelectRow(side, rows[side].IndexOf(row));
+                };
+                var height = row.Fit(rowWidth);
+                row.Bounds = new Rectangle(pad, y, rowWidth, height);
+                rows[side].Add(row);
+                y += height + gap;
+            }
+
+            content = y - gap + pad;
+            if (content <= maxBody || rowWidth < fullWidth)
+            {
+                break;
+            }
+
+            rowWidth = fullWidth - SystemInformation.VerticalScrollBarWidth;
+        }
+
+        bodies[side].Controls.AddRange([.. rows[side]]);
+        return content;
     }
 
     protected override void OnHandleCreated(EventArgs e)
@@ -337,57 +475,45 @@ internal sealed class ClipboardPanel : Form
         base.Dispose(disposing);
     }
 
-    private void SelectRow(int index)
+    private void SelectRow(int side, int index)
     {
-        if (rows.Count == 0 || index < 0 || index >= rows.Count)
+        if (side < 0 || side >= rows.Length || index < 0 || index >= rows[side].Count)
         {
             return;
         }
 
-        if (index != selected)
+        if (side != column || index != selected)
         {
-            rows[selected].IsSelected = false;
+            if (selected < rows[column].Count)
+            {
+                rows[column][selected].IsSelected = false;
+            }
+
+            column = side;
             selected = index;
         }
 
-        rows[selected].IsSelected = true;
-        rows[selected].KeyboardRing = keyboard;
+        var row = rows[column][selected];
+        row.IsSelected = true;
+        row.KeyboardRing = keyboard;
         if (keyboard)
         {
-            body.ScrollControlIntoView(rows[selected]);
-        }
-    }
-
-    private void Pick(ClipRow row)
-    {
-        var at = rows.IndexOf(row);
-        if (at >= 0)
-        {
-            host.Paste(items[at]);
-        }
-    }
-
-    private void Send(ClipRow row)
-    {
-        var at = rows.IndexOf(row);
-        if (at >= 0)
-        {
-            _ = host.SendToPhone(items[at]);
+            bodies[column].ScrollControlIntoView(row);
         }
     }
 
     private void RemoveSelected()
     {
-        if (rows.Count == 0)
+        if (CurrentEntry is not { } entry)
         {
             return;
         }
 
-        host.Remove(items[selected]);
-        items.RemoveAt(selected);
+        host.Remove(entry);
+        items.Remove(entry);
         Build();
         keyboard = true;
-        SelectRow(selected);
+        SelectRow(column, selected);
     }
 
     private void ClearAll()
@@ -401,28 +527,39 @@ internal sealed class ClipboardPanel : Form
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         var onButton = ActiveControl is Button;
+        var any = rows[0].Count + rows[1].Count > 0;
         switch (keyData)
         {
             case Keys.Escape:
                 Close();
                 return true;
-            case Keys.Down or Keys.Up or Keys.Home or Keys.End when rows.Count > 0:
+            case Keys.Down or Keys.Up or Keys.Home or Keys.End when any:
                 keyboard = true;
-                SelectRow(keyData switch
+                SelectRow(column, keyData switch
                 {
-                    Keys.Down => Math.Min(selected + 1, rows.Count - 1),
+                    Keys.Down => Math.Min(selected + 1, rows[column].Count - 1),
                     Keys.Up => Math.Max(selected - 1, 0),
                     Keys.Home => 0,
-                    _ => rows.Count - 1,
+                    _ => rows[column].Count - 1,
                 });
                 return true;
-            case Keys.Enter when rows.Count > 0 && !onButton:
-                host.Paste(items[selected]);
+            case Keys.Left or Keys.Right when any:
+                // Left is the column on the left of the screen, which in a right-to-left language is the second.
+                var toward = (keyData == Keys.Left) == Theme.IsRtl ? 1 : 0;
+                if (rows[toward].Count > 0)
+                {
+                    keyboard = true;
+                    SelectRow(toward, Math.Min(selected, rows[toward].Count - 1));
+                }
+
                 return true;
-            case Keys.Control | Keys.Enter when rows.Count > 0:
-                _ = host.SendToPhone(items[selected]);
+            case Keys.Enter when any && !onButton && CurrentEntry is { } paste:
+                host.Paste(paste);
                 return true;
-            case Keys.Delete when rows.Count > 0:
+            case Keys.Control | Keys.Enter when CurrentEntry is { } send:
+                _ = host.SendToPhone(send);
+                return true;
+            case Keys.Delete when any:
                 RemoveSelected();
                 return true;
             default:
@@ -471,7 +608,7 @@ internal sealed class ClipboardPanel : Form
     }
 
     /// <summary>
-    /// One copied text: a preview of up to three lines, then where it came from and how long ago. Custom-drawn like
+    /// One copied text: a preview of up to three lines, then how long ago. Custom-drawn like
     /// <see cref="CodeBoxes"/>, but a real control so a screen reader meets a list item, not a picture. Never focused
     /// itself: the panel owns the keyboard and tells the row whether it is the selected one.
     /// </summary>
@@ -483,12 +620,14 @@ internal sealed class ClipboardPanel : Form
         private const int SendSize = 28;
         private const int SendGap = 8;
 
-        private readonly ClipEntry entry;
         private readonly string preview;
         private readonly string meta;
         private readonly Palette palette;
         private readonly bool canSend;
         private readonly ToolTip tip;
+        private System.Windows.Forms.Timer? fade;
+        private long fadeStart;
+        private double glow;
         private int lines = 1;
         private bool selected;
         private bool ring;
@@ -496,7 +635,7 @@ internal sealed class ClipboardPanel : Form
 
         public ClipRow(ClipEntry entry, string meta, Palette palette, bool canSend, ToolTip tip)
         {
-            this.entry = entry;
+            Entry = entry;
             this.meta = meta;
             this.palette = palette;
             this.canSend = canSend;
@@ -515,6 +654,9 @@ internal sealed class ClipboardPanel : Form
         public event EventHandler? SendRequested;
 
         public event EventHandler? Hovered;
+
+        /// <summary>The copy this row shows.</summary>
+        public ClipEntry Entry { get; }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public bool IsSelected
@@ -550,6 +692,35 @@ internal sealed class ClipboardPanel : Form
             }
         }
 
+        /// <summary>A copy that just came in: the accent shows behind it and fades away over the reveal tier. Nothing while animations are off.</summary>
+        public void Arrived()
+        {
+            var duration = Theme.Motion.Reveal;
+            if (duration == 0)
+            {
+                return;
+            }
+
+            fade?.Dispose();
+            fadeStart = Environment.TickCount64;
+            glow = 1;
+            fade = new System.Windows.Forms.Timer { Interval = 15 };
+            fade.Tick += (_, _) =>
+            {
+                var progress = Progress.Of(Environment.TickCount64 - fadeStart, duration);
+                glow = 1 - progress;
+                if (progress >= 1)
+                {
+                    fade?.Dispose();
+                    fade = null;
+                }
+
+                Invalidate();
+            };
+            fade.Start();
+            Invalidate();
+        }
+
         private static int Pitch(int dpi) => Math.Max(Theme.Scale(LineHeight, dpi), PreviewFont(dpi).Height);
 
         private static Font PreviewFont(int dpi) => Theme.Font(Theme.Scale(13f, dpi), Weight.Regular);
@@ -575,6 +746,16 @@ internal sealed class ClipboardPanel : Form
             return Theme.Flip(new Rectangle(Width - Theme.Scale(PadX, dpi) - size, (Height - size) / 2, size, size), ClientRectangle);
         }
 
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                fade?.Dispose();
+            }
+
+            base.Dispose(disposing);
+        }
+
         protected override void OnPaint(PaintEventArgs e)
         {
             var dpi = DeviceDpi;
@@ -590,6 +771,12 @@ internal sealed class ClipboardPanel : Form
                 {
                     using var fill = new SolidBrush(palette.Faint);
                     graphics.FillPath(fill, path);
+                }
+
+                if (glow > 0)
+                {
+                    using var arrived = new SolidBrush(Color.FromArgb((int)(glow * (palette.IsDark ? 72 : 52)), palette.Accent));
+                    graphics.FillPath(arrived, path);
                 }
 
                 // A contrast theme tells the selected row apart by its outline, not a tint (as the tray menu does).

@@ -590,9 +590,6 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Clip_FromPhone" xml:space="preserve">
     <value>スマートフォン</value>
   </data>
-  <data name="Clip_Meta" xml:space="preserve">
-    <value>{0} · {1}</value>
-  </data>
   <data name="Clip_JustNow" xml:space="preserve">
     <value>たった今</value>
   </data>
@@ -619,9 +616,6 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   </data>
   <data name="Clip_NotCopied" xml:space="preserve">
     <value>クリップボードを使用できませんでした。もう一度お試しください。</value>
-  </data>
-  <data name="Clip_HotkeyTaken" xml:space="preserve">
-    <value>Win+Alt+V は別のアプリが使用しているため、ショートカットはオフです。</value>
   </data>
   <data name="Xfer_SentOne" xml:space="preserve">
     <value>{0} を送信しました</value>
@@ -842,5 +836,44 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   </data>
   <data name="Balloon_PairAgain" xml:space="preserve">
     <value>{0}をもう一度ペアリングする必要があります。スマートフォンからペアリングしてください。</value>
+  </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>開く</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>ショートカット</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>テキスト</value>
+  </data>
+  <data name="Macro_PressKeys" xml:space="preserve">
+    <value>キーを押してください</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>入力するテキスト</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>フォルダーなし</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>フォルダー</value>
+  </data>
+  <data name="Macro_FolderAdd" xml:space="preserve">
+    <value>新しいフォルダー</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>フォルダー名</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>シーン</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>他のシーンのアプリを閉じる</value>
+  </data>
+  <data name="Hotkey_Reset" xml:space="preserve">
+    <value>リセット</value>
+  </data>
+  <data name="Hotkey_Taken" xml:space="preserve">
+    <value>別のアプリが {0} を使用しています。</value>
   </data>
 </root>
