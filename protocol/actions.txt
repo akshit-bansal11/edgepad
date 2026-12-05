@@ -443,7 +443,7 @@ BLOB_KIND 5 NOTIFICATION
 # laptop sends f=0 and an empty text. Sent urgently. Answered with TEXT 31.
 BLOB_KIND 6 PERM_ASK
 # Laptop to phone, the answer to ACTION 15: one JPEG of the screen, long side at most 1280 px, with the laptop's own annotation ink
-# left out of the picture. Label empty. 7 stays reserved (was GIT). Added in 5.4.0.
+# included (the phone draws over it). Label empty. 7 stays reserved (was GIT). Added in 5.4.0.
 BLOB_KIND 8 SCREEN_PEEK
 
 # The whole vocabulary of TEXT kind 24's reason, as "<token on the wire> <the name both apps call it>". Tokens for the reason

@@ -1,0 +1,24 @@
+# QR pairing vectors for the Edgepad network link (docs/PROTOCOL.md, "Pairing by QR code"). The C#, Kotlin and
+# Swift suites all read this file. Every value on a QR line is derived from link-vectors.txt's PAIR_INPUT (keys,
+# ids, names, nonces) and PAIR's z, plus the one-time secret s below. Values are hex.
+#
+# QR_INPUT  s: the QR code's one-time secret.
+# QR        th: the transcript, PAIR's with mode byte 3; proofP / proofL: HMAC-SHA256(s, "EDGL1 qr phone" | th) and
+#           HMAC-SHA256(s, "EDGL1 qr laptop" | th); prk: HKDF-Extract(th, z); pk: the pairing key both ends keep.
+# QR_URI    a QR code's text and the fields it decodes to (hosts comma-joined, name as UTF-8 text). Each app that
+#           writes QR text must write exactly this from these fields, and each reader must decode it back.
+# QR_BAD    text every reader must refuse.
+
+QR_INPUT s=606162636465666768696a6b6c6d6e6f
+QR th=dd1a7d398314e9389567a13e8e0ea0f19264bc3006bf423da8c11a6ca557df85 proofP=97cec57d2a5714b7cf4bc4aded5b3b56d884832659b1bdd1003bb69a7e98c212 proofL=8778675766211edcbced013060e046ae58f980a90d5a5ae00cf75adc8bc2c46e prk=5479eb3611d8356338176392f4007a7ea44552460bfe54fc378874e187f5d05d pk=8d102087c93edd748ba959183cf8c6351e86c7a17357182a105187504de5edc4
+
+QR_URI uri=edgepad://pair?v=1&i=EBESExQVFhcYGRobHB0eHw&s=YGFiY2RlZmdoaWprbG1ubw&p=47321&h=192.168.1.23,10.0.0.5&n=TGFwdG9w id=101112131415161718191a1b1c1d1e1f s=606162636465666768696a6b6c6d6e6f port=47321 hosts=192.168.1.23,10.0.0.5 name=Laptop
+
+QR_BAD uri=edgepad://pair?v=2&i=EBESExQVFhcYGRobHB0eHw&s=YGFiY2RlZmdoaWprbG1ubw&p=47321&h=192.168.1.23&n=TGFwdG9w
+QR_BAD uri=edgepad://pair?v=1&i=EBESExQVFhcYGRobHB0e&s=YGFiY2RlZmdoaWprbG1ubw&p=47321&h=192.168.1.23&n=TGFwdG9w
+QR_BAD uri=edgepad://pair?v=1&i=EBESExQVFhcYGRobHB0eHw&s=YGFiY2RlZmdoaWprbG1u&p=47321&h=192.168.1.23&n=TGFwdG9w
+QR_BAD uri=edgepad://pair?v=1&i=EBESExQVFhcYGRobHB0eHw&s=YGFiY2RlZmdoaWprbG1ubw&p=0&h=192.168.1.23&n=TGFwdG9w
+QR_BAD uri=edgepad://pair?v=1&i=EBESExQVFhcYGRobHB0eHw&s=YGFiY2RlZmdoaWprbG1ubw&p=47321&h=example.com&n=TGFwdG9w
+QR_BAD uri=edgepad://pair?v=1&i=EBESExQVFhcYGRobHB0eHw&s=YGFiY2RlZmdoaWprbG1ubw&p=47321&n=TGFwdG9w
+QR_BAD uri=edgepad://pair?v=1&i=EBESExQVFhcYGRobHB0eHw&i=EBESExQVFhcYGRobHB0eHw&s=YGFiY2RlZmdoaWprbG1ubw&p=47321&h=192.168.1.23&n=TGFwdG9w
+QR_BAD uri=https://example.com/pair?v=1&i=EBESExQVFhcYGRobHB0eHw&s=YGFiY2RlZmdoaWprbG1ubw&p=47321&h=192.168.1.23&n=TGFwdG9w

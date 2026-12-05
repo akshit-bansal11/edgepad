@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
+using System.Security.Cryptography;
 using Edgepad.Net;
 using Edgepad.Trust;
 
@@ -55,6 +56,44 @@ internal sealed class NetworkServer(
             {
                 return listener?.Port;
             }
+        }
+    }
+
+    /// <summary>The one-time secret of the QR code the "Pair a phone" window shows; that window closes on its <c>Spent</c>.</summary>
+    public QrPairing Qr { get; } = new();
+
+    /// <summary>
+    /// A new pairing QR code's text (<see cref="QrText"/>), killing any code before it; null when not listening or no
+    /// network address is up. The text carries the secret: show it, never log it.
+    /// </summary>
+    public string? NewQrText()
+    {
+        int port;
+        lock (gate)
+        {
+            if (listener is null)
+            {
+                return null;
+            }
+
+            port = listener.Port;
+        }
+
+        var hosts = MdnsAdvertiser.LocalAddresses().Select(a => a.Address).ToList();
+        if (hosts.Count == 0)
+        {
+            return null;
+        }
+
+        var secret = Qr.Issue();
+        try
+        {
+            // ponytail: the text is a managed string and cannot be zeroed; it dies with the window's QR picture.
+            return new QrText(identity.Id, secret, port, hosts, identity.Name).Write();
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(secret);
         }
     }
 
@@ -188,7 +227,7 @@ internal sealed class NetworkServer(
         LinkResult? result = null;
         try
         {
-            result = LinkResponder.Accept(raw, identity, paired, limiter, prompt, trust, Log.Write, socket.Dispose, ended.Token, refusing: refusing, remote: (socket.RemoteEndPoint as IPEndPoint)?.Address, peerGone: () => LinkResponder.HungUp(socket));
+            result = LinkResponder.Accept(raw, identity, paired, limiter, prompt, trust, Log.Write, socket.Dispose, ended.Token, refusing: refusing, remote: (socket.RemoteEndPoint as IPEndPoint)?.Address, peerGone: () => LinkResponder.HungUp(socket), qr: Qr);
         }
         finally
         {

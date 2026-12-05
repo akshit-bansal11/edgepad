@@ -25,6 +25,12 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
     private const byte MaxPercent = 100;
     private const byte MaxDashWatch = 63;
 
+    /// <summary>
+    /// The platform frames are carried to, for the session to press Shortcut and Text macros through once its phone is
+    /// admitted (<see cref="MacroStore.Input"/>): the same keyboard the phone's KEY frames reach.
+    /// </summary>
+    public IPlatform Platform => platform;
+
     /// <summary>Frames that asked for something unknown, out of range, or unavailable (no microphone).</summary>
     public int Dropped { get; private set; }
 
@@ -109,6 +115,18 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
     public Func<bool>? OpenApps { get; set; }
 
     /// <summary>
+    /// Switches the media card to the next (+1) or previous (-1) player. Set by the session on a laptop that can; without
+    /// one, TEXT MEDIA_SWITCH is dropped and counted.
+    /// </summary>
+    public Action<int>? MediaSwitch { get; set; }
+
+    /// <summary>
+    /// Answers SCREEN_PEEK with one picture of the screen; false when one is already on its way. Set by the session on a
+    /// laptop that can; without one, the action is dropped and counted.
+    /// </summary>
+    public Func<bool>? ScreenPeek { get; set; }
+
+    /// <summary>
     /// Sleeps, hibernates, restarts or shuts the laptop down on the phone's request. Set by the session, like <see cref="Capture"/>;
     /// without one, Sleep, Hibernate, Restart, ShutDown and PowerCancel are dropped and counted.
     /// </summary>
@@ -191,10 +209,14 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         Text t when t.Kind == (byte)TextKind.PenRgb => PenStyle.TryParseRgb(t.Value, out var rgb) && platform.PenRgb(rgb),
         // The one phone string that can end in a macro, and it is only ever a token: see AppPicker.
         Text t when t.Kind == (byte)TextKind.AppAdd => AddApp(t.Value),
+        // A scene by its folder number, 1..12, and nothing else: what the scene opens is this laptop's list.
+        Text t when t.Kind == (byte)TextKind.SceneRun => MacroWire.TryParseScene(t.Value, out var folder) && macros.LaunchScene(folder),
         // Only ever "id/a" or "id/d" for an approval that waits; the broker refuses anything else.
         Text t when t.Kind == (byte)TextKind.PermAnswer => PermAnswer?.Invoke(t.Value) ?? false,
         // Seconds from "+10" or "-15", 1..600; the platform seeks the session it already reports, or drops it.
         Text t when t.Kind == (byte)TextKind.MediaSeek => MediaSeek.TryParse(t.Value, out var seconds) && platform.Seek(seconds),
+        // Only "+" or "-"; anything else is dropped and counted.
+        Text t when t.Kind == (byte)TextKind.MediaSwitch => MediaSwitch is { } next && t.Value is "+" or "-" && Do(() => next(t.Value == "+" ? 1 : -1)),
         Key k => Do(() => platform.Key(k.Code, k.Down)),
         // A pad frame with no pad plugged in is dropped and counted like any other id this laptop
         // cannot act on. The phone is not meant to send one before its PAD_ATTACH was answered
@@ -265,6 +287,7 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
             ActionId.AppsList => Apps?.List() ?? false,
             ActionId.AppsCancel => Apps?.Cancel() ?? false,
             ActionId.OpenAppsList => OpenApps?.Invoke() ?? false,
+            ActionId.ScreenPeek => ScreenPeek?.Invoke() ?? false,
             _ => platform.Run(action),
         };
 

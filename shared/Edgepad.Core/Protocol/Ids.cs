@@ -833,7 +833,7 @@ internal enum BlobKind : byte
 
     // 7 reserved, never reuse (was Git, removed in 5.2.5). An older laptop may still send it; the phone drops it.
 
-    /// <summary>Laptop to phone: one JPEG of the laptop's screen, long side at most 1280 px, the laptop's own ink left out. The label is empty.</summary>
+    /// <summary>Laptop to phone: one JPEG of the laptop's screen, long side at most 1280 px, the laptop's own annotation ink included (the phone draws over it). The label is empty.</summary>
     ScreenPeek = 8,
 }
 

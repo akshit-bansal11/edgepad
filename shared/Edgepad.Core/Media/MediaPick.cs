@@ -24,8 +24,54 @@ internal sealed class MediaPick
     // When each playing player started playing, on the caller's clock; a player leaves when it stops.
     private readonly Dictionary<string, long> since = new(StringComparer.Ordinal);
 
+    // Open players in the order they were first seen; the order the phone's swipe cycles through.
+    private readonly List<string> order = [];
+
+    private string? pinned;
+    private long pinnedAt;
+
     /// <summary>The id of the player the last <see cref="Choose"/> picked; null for nothing.</summary>
     public string? Chosen { get; private set; }
+
+    /// <summary>Number of open players, in the stable first-seen order.</summary>
+    public int Count => order.Count;
+
+    /// <summary>0-based place of the chosen player among the open ones; 0 when nothing is chosen.</summary>
+    public int Index => Chosen is null ? 0 : Math.Max(0, order.IndexOf(Chosen));
+
+    /// <summary>
+    /// A manual choice at <paramref name="now"/>. It holds until another player starts playing after it or the pinned
+    /// player closes; then the usual rules take over again.
+    /// </summary>
+    public void Pin(string id, long now)
+    {
+        pinned = id;
+        pinnedAt = now;
+        Chosen = id;
+    }
+
+    /// <summary>
+    /// Pins the next (+1) or previous (-1) open player, wrapping. False and nothing changed with fewer than two players.
+    /// </summary>
+    public bool Switch(int delta, long now)
+    {
+        if (order.Count < 2)
+        {
+            return false;
+        }
+
+        var next = order[(((Index + delta) % order.Count) + order.Count) % order.Count];
+        Pin(next, now);
+        return true;
+    }
+
+    /// <summary>True while a pin at <paramref name="at"/> on <paramref name="id"/> still stands.</summary>
+    internal static bool PinHolds(
+        IReadOnlyList<MediaPlayer> players,
+        IReadOnlyDictionary<string, long> since,
+        string? id,
+        long at) =>
+        id is not null && players.Any(p => p.Id == id) && !since.Values.Any(started => started > at);
 
     /// <summary>
     /// Picks from <paramref name="players"/> at <paramref name="now"/>, any clock that only goes forward, and remembers the
@@ -46,7 +92,21 @@ internal sealed class MediaPick
             }
         }
 
-        var next = Rule(players, since, Chosen);
+        order.RemoveAll(id => !players.Any(p => p.Id == id));
+        foreach (var player in players)
+        {
+            if (!order.Contains(player.Id))
+            {
+                order.Add(player.Id);
+            }
+        }
+
+        if (!PinHolds(players, since, pinned, pinnedAt))
+        {
+            pinned = null;
+        }
+
+        var next = pinned ?? Rule(players, since, Chosen);
         if (next != Chosen)
         {
             Log.Write(

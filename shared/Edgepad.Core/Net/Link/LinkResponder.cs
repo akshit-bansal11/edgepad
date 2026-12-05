@@ -190,7 +190,8 @@ internal static class LinkResponder
         TimeSpan? ownerTimeout = null,
         Func<bool>? refusing = null,
         IPAddress? remote = null,
-        Func<bool>? peerGone = null)
+        Func<bool>? peerGone = null,
+        QrPairing? qr = null)
     {
         var wait = messageTimeout ?? MessageTimeout;
         var body = ReadWithin(raw, wait, "request", log, giveUp);
@@ -219,7 +220,15 @@ internal static class LinkResponder
                     return null;
                 }
 
-                return Pair(raw, pair, self, paired, limiter, prompt, trust, log, giveUp, wait, ownerTimeout ?? OwnerTimeout, remote, peerGone ?? (() => false), ended);
+                // A QR pairing needs a QR code showing here now: an old one, or none, is refused before any key moves.
+                if (pair.Qr && qr?.Showing != true)
+                {
+                    LinkWire.Write(raw, LinkWire.Status(LinkWire.StatusQrGone));
+                    log($"Refused to pair {AddressOf(pair.PhoneId)} by QR code: no QR code is showing on this laptop");
+                    return null;
+                }
+
+                return Pair(raw, pair, self, paired, limiter, prompt, trust, log, giveUp, wait, ownerTimeout ?? OwnerTimeout, remote, peerGone ?? (() => false), qr, ended);
 
             case ResumeRequest resume:
                 return Resume(raw, resume, self, paired, log, giveUp, wait);
@@ -243,6 +252,7 @@ internal static class LinkResponder
         TimeSpan ownerWait,
         IPAddress? remote,
         Func<bool> peerGone,
+        QrPairing? qr,
         CancellationToken ended)
     {
         var address = AddressOf(request.PhoneId);
@@ -270,6 +280,9 @@ internal static class LinkResponder
         var outcome = PairingOutcome.Abandoned;
         byte[]? prk = null;
         IPairingQuestion? question = null;
+
+        // Set once a QR pairing has taken the code's secret: the window is then told how the code was spent.
+        var spent = false;
 
         // Set once the window has said the code matched: from then on it is told how the pairing ended, whatever ends it.
         var matched = false;
@@ -305,7 +318,8 @@ internal static class LinkResponder
                 return null;
             }
 
-            var transcript = LinkCrypto.PairTranscript(request.PhoneId, self.Id, request.NameField, LinkWire.NameField(self.Name), phonePublic, phoneNonce, own.PublicKey, nonce);
+            var mode = request.Qr ? LinkWire.ModeQrPair : LinkWire.ModePair;
+            var transcript = LinkCrypto.PairTranscript(request.PhoneId, self.Id, request.NameField, LinkWire.NameField(self.Name), phonePublic, phoneNonce, own.PublicKey, nonce, mode);
             var shared = LinkCrypto.Agree(own, phonePublic);
             try
             {
@@ -314,6 +328,49 @@ internal static class LinkResponder
             finally
             {
                 CryptographicOperations.ZeroMemory(shared);
+            }
+
+            if (request.Qr)
+            {
+                // The QR code on this screen stands in for the owner typing a code: the phone proves it read the
+                // code's secret, for this transcript only, and the laptop proves the same back. One proof per code,
+                // right or wrong: Take forgets the secret, so a wrong guess costs the guesser the code.
+                var proof = ReadWithin(raw, wait, "QR proof", log, giveUp);
+                if (proof is null)
+                {
+                    outcome = PairingOutcome.Silent;
+                    return null;
+                }
+
+                if (qr?.Take() is not { } secret)
+                {
+                    log($"Did not pair {address}: the QR code ran out or was closed while it was pairing");
+                    return null;
+                }
+
+                spent = true;
+                try
+                {
+                    if (!LinkCrypto.TagsEqual(LinkWire.DecodeTag(proof), LinkCrypto.QrPhoneProof(secret, transcript)))
+                    {
+                        outcome = PairingOutcome.Failed;
+                        log($"Refused to pair {address}: its proof is not from the QR code on this laptop's screen");
+                        return null;
+                    }
+
+                    if (ForgottenSince())
+                    {
+                        return Forgotten();
+                    }
+
+                    LinkWire.Write(raw, LinkWire.Tag(LinkCrypto.QrLaptopProof(secret, transcript)));
+                }
+                finally
+                {
+                    CryptographicOperations.ZeroMemory(secret);
+                }
+
+                return Keep(prk);
             }
 
             var asked = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -388,12 +445,43 @@ internal static class LinkResponder
                 return null;
             }
 
+            return Keep(prk);
+        }
+        catch (CryptographicException)
+        {
+            outcome = PairingOutcome.Failed;
+            log($"Refused to pair {address}: its key is not a valid P-256 point");
+            return null;
+        }
+        finally
+        {
+            if (prk is not null)
+            {
+                CryptographicOperations.ZeroMemory(prk);
+            }
+
+            if (matched)
+            {
+                question?.Finished(outcome == PairingOutcome.Paired);
+            }
+
+            question?.Dispose();
+            limiter.End(outcome, host);
+            if (spent)
+            {
+                qr?.Report(outcome == PairingOutcome.Paired ? name : null);
+            }
+        }
+
+        // The phone proved itself, by the owner's code or by the QR code: keep its pairing key and trust it.
+        LinkResult? Keep(byte[] keys)
+        {
             if (ForgottenSince())
             {
                 return Forgotten();
             }
 
-            var key = LinkCrypto.PairingKey(prk);
+            var key = LinkCrypto.PairingKey(keys);
             try
             {
                 if (!paired.Add(Convert.ToHexStringLower(request.PhoneId), key, request.Name, pairedGeneration))
@@ -426,28 +514,7 @@ internal static class LinkResponder
 
             outcome = PairingOutcome.Paired;
             log($"Paired {address}");
-            return new LinkResult(new SecureStream(raw, prk, isPhone: false), address, name, JustPaired: true);
-        }
-        catch (CryptographicException)
-        {
-            outcome = PairingOutcome.Failed;
-            log($"Refused to pair {address}: its key is not a valid P-256 point");
-            return null;
-        }
-        finally
-        {
-            if (prk is not null)
-            {
-                CryptographicOperations.ZeroMemory(prk);
-            }
-
-            if (matched)
-            {
-                question?.Finished(outcome == PairingOutcome.Paired);
-            }
-
-            question?.Dispose();
-            limiter.End(outcome, host);
+            return new LinkResult(new SecureStream(raw, keys, isPhone: false), address, name, JustPaired: true);
         }
     }
 

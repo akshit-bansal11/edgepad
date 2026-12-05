@@ -115,4 +115,57 @@ public sealed class MediaPickTests
         Assert.Equal("vlc", pick.Choose([Playing("vlc"), Playing("spotify")], 5));
         Assert.Equal("vlc", pick.Chosen);
     }
+
+    [Fact]
+    public void APinHoldsThroughAPause()
+    {
+        var pick = new MediaPick();
+        pick.Choose([Playing("vlc"), Paused("spotify")], 1);
+        Assert.True(pick.Switch(+1, 2));
+        Assert.Equal("spotify", pick.Choose([Playing("vlc"), Paused("spotify")], 3));
+        Assert.Equal("spotify", pick.Choose([Paused("vlc"), Paused("spotify")], 4));
+        Assert.Equal(1, pick.Index);
+        Assert.Equal(2, pick.Count);
+    }
+
+    [Fact]
+    public void AnotherPlayerStartingClearsThePin()
+    {
+        var pick = new MediaPick();
+        pick.Choose([Playing("vlc"), Paused("spotify"), Paused("chrome")], 1);
+        pick.Switch(+1, 2);
+        Assert.Equal("spotify", pick.Choose([Playing("vlc"), Paused("spotify"), Paused("chrome")], 3));
+        Assert.Equal("chrome", pick.Choose([Playing("vlc"), Paused("spotify"), Playing("chrome")], 4));
+    }
+
+    [Fact]
+    public void ClosingThePinnedPlayerClearsThePin()
+    {
+        var pick = new MediaPick();
+        pick.Choose([Playing("vlc"), Paused("spotify")], 1);
+        pick.Switch(+1, 2);
+        Assert.Equal("vlc", pick.Choose([Playing("vlc")], 3));
+    }
+
+    [Fact]
+    public void SwitchWrapsBothWays()
+    {
+        var pick = new MediaPick();
+        MediaPlayer[] players = [Paused("a"), Paused("b"), Paused("c")];
+        pick.Choose(players, 1);
+        pick.Pin("c", 2);
+        Assert.True(pick.Switch(+1, 3));
+        Assert.Equal("a", pick.Chosen);
+        Assert.True(pick.Switch(-1, 4));
+        Assert.Equal("c", pick.Chosen);
+    }
+
+    [Fact]
+    public void WithOnePlayerSwitchDoesNothing()
+    {
+        var pick = new MediaPick();
+        pick.Choose([Playing("vlc")], 1);
+        Assert.False(pick.Switch(+1, 2));
+        Assert.Equal("vlc", pick.Chosen);
+    }
 }

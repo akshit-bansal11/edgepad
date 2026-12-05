@@ -28,6 +28,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Encodes the pairing QR code the Windows and Linux "Pair a phone" windows draw (QrMatrix). MIT. -->
+    <PackageReference Include="QRCoder" Version="1.9.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Every type moved here stays internal, as it was in the Windows project. -->
     <InternalsVisibleTo Include="Edgepad" />
     <InternalsVisibleTo Include="Edgepad.Tests" />

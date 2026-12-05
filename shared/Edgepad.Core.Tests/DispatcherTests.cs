@@ -262,6 +262,45 @@ public sealed class DispatcherTests : IDisposable
     }
 
     [Theory]
+    [InlineData("1", 1)]
+    [InlineData("12", 12)]
+    public void ASceneRunReachesTheStoreAsAFolderNumberOnly(string payload, int folder)
+    {
+        macros.Answer = true;
+
+        dispatcher.Handle(new Text((byte)TextKind.SceneRun, payload));
+
+        Assert.Equal(0, dispatcher.Dropped);
+        Assert.Equal(folder, Assert.Single(macros.Scenes));
+        Assert.Empty(platform.Calls);
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("13")]
+    [InlineData("01")]
+    [InlineData("x")]
+    [InlineData("")]
+    public void ASceneRunOutOfRangeIsDroppedAndCounted(string payload)
+    {
+        macros.Answer = true;
+
+        dispatcher.Handle(new Text((byte)TextKind.SceneRun, payload));
+
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Empty(macros.Scenes);
+    }
+
+    [Fact]
+    public void ASceneTheStoreRefusesIsDroppedAndCounted()
+    {
+        dispatcher.Handle(new Text((byte)TextKind.SceneRun, "2"));
+
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Equal(2, Assert.Single(macros.Scenes));
+    }
+
+    [Theory]
     [InlineData(63)]
     [InlineData(79)]
     public void AnIdEitherSideOfTheMacroBlockIsNotAMacro(byte id)
@@ -706,6 +745,14 @@ public sealed class DispatcherTests : IDisposable
         public bool Close(int index)
         {
             Closed.Add(index);
+            return Answer;
+        }
+
+        public List<int> Scenes { get; } = [];
+
+        public bool LaunchScene(int folder)
+        {
+            Scenes.Add(folder);
             return Answer;
         }
     }

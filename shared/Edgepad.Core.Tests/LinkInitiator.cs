@@ -68,6 +68,56 @@ internal static class LinkInitiator
         }
     }
 
+    /// <summary>
+    /// A QR pairing, the phone having scanned <paramref name="laptopId"/> and <paramref name="secret"/> from the laptop's
+    /// screen. A laptop answering with another id is left before the phone reveals anything. The phone then sends its
+    /// proof (<paramref name="proofFor"/>, the true one unless a test forges it) and keeps the link only if the laptop
+    /// proves the same secret back.
+    /// </summary>
+    public static Initiated QrPair(Stream link, byte[] phoneId, string name, byte[] laptopId, byte[] secret, Func<byte[], byte[]>? proofFor = null)
+    {
+        using var own = LinkCrypto.NewKeyPair();
+        var nonce = RandomNumberGenerator.GetBytes(LinkWire.NonceLength);
+        LinkWire.Write(link, LinkWire.EncodeQrPairRequest(phoneId, name, LinkCrypto.Commit(own.PublicKey, nonce)));
+        var offer = LinkWire.DecodeReply(LinkWire.ModeQrPair, LinkWire.Read(link));
+        if (offer.Status != LinkWire.StatusOk)
+        {
+            return new Initiated(offer.Status, null, []);
+        }
+
+        if (!offer.LaptopId.AsSpan().SequenceEqual(laptopId))
+        {
+            return new Initiated(LinkWire.StatusOk, null, []);
+        }
+
+        LinkWire.Write(link, LinkWire.Reveal(own.PublicKey, nonce));
+        var transcript = LinkCrypto.PairTranscript(phoneId, offer.LaptopId, LinkWire.NameField(name), offer.NameField, own.PublicKey, nonce, offer.PublicKey, offer.Nonce, LinkWire.ModeQrPair);
+        var shared = LinkCrypto.Agree(own, offer.PublicKey);
+        var prk = LinkCrypto.PairPrk(transcript, shared);
+        CryptographicOperations.ZeroMemory(shared);
+        try
+        {
+            LinkWire.Write(link, LinkWire.Tag(proofFor?.Invoke(transcript) ?? LinkCrypto.QrPhoneProof(secret, transcript)));
+            byte[] tag;
+            try
+            {
+                tag = LinkWire.DecodeTag(LinkWire.Read(link));
+            }
+            catch (EndOfStreamException)
+            {
+                return new Initiated(LinkWire.StatusOk, null, []);
+            }
+
+            return LinkCrypto.TagsEqual(tag, LinkCrypto.QrLaptopProof(secret, transcript))
+                ? new Initiated(LinkWire.StatusOk, new SecureStream(link, prk, isPhone: true), LinkCrypto.PairingKey(prk))
+                : new Initiated(LinkWire.StatusOk, null, []);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(prk);
+        }
+    }
+
     /// <param name="confirmAnyway">
     /// Sends the phone's confirmation even when the laptop's did not check out, which a real phone never does: it lets
     /// a test show the laptop refusing a phone with the wrong key on its own account.

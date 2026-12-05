@@ -109,7 +109,10 @@ internal sealed class MacroOpenWatcher(
         var current = macros();
         try
         {
-            return string.Concat(windows.Survey(current).Select(Wire));
+            // A Shortcut or Text macro has no app: it reads as closed, whatever its target happens to match.
+            return string.Concat(windows.Survey(current)
+                .Select((state, index) => current[index].Kind == MacroKind.Open ? state : OpenState.Closed)
+                .Select(Wire));
         }
         catch (Exception e)
         {

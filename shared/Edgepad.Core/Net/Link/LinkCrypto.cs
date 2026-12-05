@@ -24,6 +24,8 @@ internal static class LinkCrypto
     private static readonly byte[] SasLabel = "EDGL1 sas"u8.ToArray();
     private static readonly byte[] CommitLabel = "EDGL1 commit"u8.ToArray();
     private static readonly byte[] PairLabel = "pair"u8.ToArray();
+    private static readonly byte[] QrPhoneLabel = "EDGL1 qr phone"u8.ToArray();
+    private static readonly byte[] QrLaptopLabel = "EDGL1 qr laptop"u8.ToArray();
 
     // P-256's field prime and b (SEC 2, section 2.4.2); a is -3. The leading 0 keeps the parse positive.
     private static readonly BigInteger P = BigInteger.Parse(
@@ -121,8 +123,17 @@ internal static class LinkCrypto
     /// every key. The names are the fields as sent (<see cref="LinkWire.NameField"/>), so a relay cannot change the name
     /// the laptop shows the owner, or the phone shows its owner, without changing the code too.
     /// </summary>
-    public static byte[] PairTranscript(byte[] phoneId, byte[] laptopId, byte[] phoneNameField, byte[] laptopNameField, byte[] phonePublic, byte[] phoneNonce, byte[] laptopPublic, byte[] laptopNonce) =>
-        Hash(TranscriptLabel, [LinkWire.ModePair], phoneId, laptopId, phoneNameField, laptopNameField, phonePublic, phoneNonce, laptopPublic, laptopNonce);
+    public static byte[] PairTranscript(byte[] phoneId, byte[] laptopId, byte[] phoneNameField, byte[] laptopNameField, byte[] phonePublic, byte[] phoneNonce, byte[] laptopPublic, byte[] laptopNonce, byte mode = LinkWire.ModePair) =>
+        Hash(TranscriptLabel, [mode], phoneId, laptopId, phoneNameField, laptopNameField, phonePublic, phoneNonce, laptopPublic, laptopNonce);
+
+    /// <summary>
+    /// A QR pairing's proofs: HMAC-SHA256 under the QR code's one-time secret, over a label for the side and the
+    /// transcript (made with <see cref="LinkWire.ModeQrPair"/>). Only someone who read the QR code on the laptop's
+    /// screen can make either, and each is good for this connection's keys and nonces only.
+    /// </summary>
+    public static byte[] QrPhoneProof(ReadOnlySpan<byte> secret, byte[] transcript) => Hmac(secret, QrPhoneLabel, transcript);
+
+    public static byte[] QrLaptopProof(ReadOnlySpan<byte> secret, byte[] transcript) => Hmac(secret, QrLaptopLabel, transcript);
 
     /// <summary>A resume's transcript: no names travel in a resume, so none are in it.</summary>
     public static byte[] ResumeTranscript(byte[] phoneId, byte[] laptopId, byte[] phonePublic, byte[] phoneNonce, byte[] laptopPublic, byte[] laptopNonce) =>

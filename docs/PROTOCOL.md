@@ -451,6 +451,7 @@ A phone opens with `"EDGL" | linkVersion u8 | mode u8`. A laptop that does not s
 | 0 | INFO | Who is this laptop. No secret. |
 | 1 | PAIR | First connection: the owner confirms, both ends keep a key. |
 | 2 | RESUME | Every later connection: prove the key, fresh session keys. |
+| 3 | QR_PAIR | First connection by QR code: a secret read off the laptop's screen stands in for the typed code (below). |
 
 **INFO.**
 
@@ -505,6 +506,41 @@ Both names are in the pairing transcript as sent, so a relay that changes either
 **The phone shows the six digits; the owner types them on the laptop.** The laptop shows "Pair <phone name>?" with a field for the code, a Pair button and a Cancel button. Any device on the network that runs the protocol can work out its own code, but only a person at this laptop can type one, and only the code of the phone in their hand matches this laptop's transcript. The phone sends no value that depends on the digits. The laptop's `tagL` goes out only after the typed digits match, so a phone that receives a valid `tagL` knows the owner typed this phone's code for this transcript. The phone's `tagP` follows, and only when the laptop has verified it does the laptop trust the phone (`TrustStore.Grant`) and store PK. A relay between a phone and a laptop gets the same code on both legs with probability about 2^-20, because the phone's commitment fixes `pkP` and `nP` before the relay sees the laptop's; the owner would then type a code that does not match the laptop's leg.
 
 A rogue device on the network can start a pairing, which makes the laptop show a prompt; it cannot complete it, because the owner cannot read its code. Typing their own phone's code into that prompt fails and counts as a failure.
+
+### Pairing by QR code
+
+A 5.4.0 laptop's tray or menu item "Pair a phone" shows a QR code for two minutes; the phone's Devices › Scan QR reads it. Typing the six digits stays as it was, and a laptop that does not send FEATURE `qrpair` never shows a code. The code is the out-of-band channel the typed digits were: only someone who can see this laptop's screen can read it.
+
+```
+edgepad://pair?v=1&i=<laptopId>&s=<secret>&p=<port>&h=<hosts>&n=<name>
+  i, s   16 bytes each, base64url without padding. s is a fresh random secret, one per window, dead after one proof,
+         after 2 minutes, when the window closes, or when a new code is shown
+  p      the link port, decimal 1..65535
+  h      1 to 8 IP literals, comma-joined: dotted-quad IPv4 or IPv6 with no zone; never a name to look up
+  n      the laptop's name, UTF-8 in base64url, at most 255 bytes; optional
+  A reader ignores a key it does not know and refuses a repeated key, any v but 1, or any field out of shape.
+```
+
+`protocol/qr-vectors.txt` pins a code's text both ways and the values below. The exchange is PAIR's with mode 3 (QR_PAIR) and no code to type:
+
+```
+P->L  "EDGL" lv=1 mode=3 | phoneId[16] | phone name field | commit[32]
+L->P  status=0 | laptopId[16] | laptop name field | pkL[65] | nL[16]
+        status 4 = no code showing (used, run out or closed): the whole reply, then the laptop closes
+        the phone leaves here, revealing nothing, if laptopId is not the code's i
+P->L  pkP[65] | nP[16]
+        th (QR) = th (PAIR) with mode byte 0x03; PRK = HKDF-Extract(salt = th, ikm = Z)
+P->L  proofP[32]    = HMAC(s, "EDGL1 qr phone" | th)
+        the laptop takes s (it is gone from then, right proof or wrong) and compares in constant time;
+        a wrong proof closes and counts a failure
+L->P  proofL[32]    = HMAC(s, "EDGL1 qr laptop" | th)
+        the phone keeps nothing unless proofL verifies
+        both: PK = Expand(PRK, "EDGL1 pairing key", 32), stored and trusted exactly as after PAIR
+```
+
+Each proof covers this connection's keys and nonces, so a proof seen on one connection is useless on another. A relay in the middle would need `s` to make either proof on its own legs; `s` is 128 bits and never crosses the network, where the code's six digits were 20. The laptop id in the code is no secret (mDNS announces it); it lets the phone stop early at the wrong laptop, and `proofL` is what proves it reached the right one. The laptop logs neither `s` nor the code's text. The same lock as PAIR applies: one pairing at a time, failures counted the same way.
+
+Unlike a typed code, a code read off the screen pairs with no further step at the laptop: whoever photographs it within its two minutes, before the owner's phone does, pairs instead. The window then closes, and the owner's own scan is told the code is used, which is how they find out.
 
 ### Session keys and records
 
