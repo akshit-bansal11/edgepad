@@ -241,7 +241,6 @@ internal sealed partial class TrayContext : ApplicationContext
         // read the key without writing it back — least of all deleting it after a failed read.
         startWithWindows.Click += (_, _) => SaveStartWithWindows(startWithWindows.Checked);
         sendFileRow.Click += (_, _) => PickAndSendFile();
-        pairPhoneRow.Click += (_, _) => PairPhoneWindow.Open(network);
         transfersRow.Click += (_, _) => RevealTransfers();
         macrosRow.Click += (_, _) => MacroEditor.Show(macros);
         securityRow.Click += (_, _) => ShowSecurity();
@@ -465,6 +464,7 @@ internal sealed partial class TrayContext : ApplicationContext
             host.Accept,
             name => SetStatus(LaptopStatus.Paired(name)),
             () => host.IsRefusing);
+        pairPhoneRow.Click += (_, _) => PairPhoneWindow.Open(network);
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
 
         // An update is a new exe with no rule. Held before the first listen, or Windows' own alert would come first.
