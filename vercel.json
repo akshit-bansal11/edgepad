@@ -35,7 +35,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-4pPVp9gchGn1MPJAJTvjuzR7RS5Ud55GgxD3z02Wl9w=' 'sha256-7lqSHmUWsfbJe//yjHuhQjWcYlatH95b4qmOBJuChQ8=' 'sha256-9Vu0Otpk7b9p2qHbFFUZIfHGc7Yf8xQDq25rWQkHSjs=' 'sha256-JJk9Wc5rOA6IdkbxUxeVw3J1f8DG8FpfdnFEAXQyeYE=' 'sha256-JXbtmUWU4Hn9yUIWo8bfHUl06Eh8TXYm+R5IUEzX0Ik=' 'sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=' 'sha256-W7STto1/qE2/iRioN25+Eizec+GLpq/i2idBTDtmjuo=' 'sha256-YWmczYZoHyeREunqRhw8fh/QGUWh+wbk7rb7/Um1zoY=' 'sha256-afM6YDFcJaY10ebUUHuQXLCCHsVz3mzTj9DwKl9MOMk=' 'sha256-f0V6Qyg1DMmJh1v3bwNNFdAstDh78sV15ki0owskbY4=' 'sha256-hsSl0DVPedxcWrNUulkIcpAQpRCBKmz7Cx6Em0InW1U=' 'sha256-kAXr2xw1kdfQl4pExID6vncPEdzlgrW00YyAFASqBck=' 'sha256-n46vPwSWuMC0W703pBofImv82Z26xo4LXymv0E9caPk=' 'sha256-pPi0qDCxpouHkXgBo844jjf7jPQDRCOuNj9Ii5oQw3g='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-9Vu0Otpk7b9p2qHbFFUZIfHGc7Yf8xQDq25rWQkHSjs=' 'sha256-JJk9Wc5rOA6IdkbxUxeVw3J1f8DG8FpfdnFEAXQyeYE=' 'sha256-JXbtmUWU4Hn9yUIWo8bfHUl06Eh8TXYm+R5IUEzX0Ik=' 'sha256-KGR5DWonJ8lVqLTuyijHMub2ku32q3c1h7Tn+tvyDtA=' 'sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=' 'sha256-UXK9SIS880V3LXfpcx0jyUYupic+jyxxKqs0R/n9b68=' 'sha256-YWmczYZoHyeREunqRhw8fh/QGUWh+wbk7rb7/Um1zoY=' 'sha256-afM6YDFcJaY10ebUUHuQXLCCHsVz3mzTj9DwKl9MOMk=' 'sha256-eVPq9aObL9lzLQdaeXN+CPvyt140AOB5ug0HRiDgUKk=' 'sha256-f0V6Qyg1DMmJh1v3bwNNFdAstDh78sV15ki0owskbY4=' 'sha256-hsSl0DVPedxcWrNUulkIcpAQpRCBKmz7Cx6Em0InW1U=' 'sha256-kAXr2xw1kdfQl4pExID6vncPEdzlgrW00YyAFASqBck=' 'sha256-n46vPwSWuMC0W703pBofImv82Z26xo4LXymv0E9caPk=' 'sha256-pPi0qDCxpouHkXgBo844jjf7jPQDRCOuNj9Ii5oQw3g='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
         },
         {
           "key": "Strict-Transport-Security",
@@ -121,5 +121,11 @@
   ],
   "github": {
     "silent": true
+  },
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
+    }
   }
 }
