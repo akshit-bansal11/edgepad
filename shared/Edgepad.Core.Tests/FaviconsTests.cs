@@ -60,6 +60,25 @@ public sealed class FaviconsTests : IDisposable
         Assert.Empty(Favicons.IconLinks("""<link rel="icon" href="/logo.svg">""", new Uri("https://example.com/")));
     }
 
+    [Theory]
+    [InlineData("93.184.216.34", true)]
+    [InlineData("2606:2800:220:1::248", true)]
+    [InlineData("127.0.0.1", false)]
+    [InlineData("10.1.2.3", false)]
+    [InlineData("172.16.0.1", false)]
+    [InlineData("172.32.0.1", true)]
+    [InlineData("192.168.1.1", false)]
+    [InlineData("169.254.169.254", false)]
+    [InlineData("100.64.0.1", false)]
+    [InlineData("0.0.0.0", false)]
+    [InlineData("224.0.0.1", false)]
+    [InlineData("::1", false)]
+    [InlineData("fe80::1", false)]
+    [InlineData("fd00::1", false)]
+    [InlineData("::ffff:192.168.1.1", false)]
+    public void OnlyPublicAddressesCountAsPublic(string address, bool expected) =>
+        Assert.Equal(expected, Favicons.IsPublic(IPAddress.Parse(address)));
+
     [Fact]
     public async Task AnIconOverTheCapIsRefused()
     {

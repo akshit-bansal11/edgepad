@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -13,9 +14,9 @@ namespace Edgepad.Macros;
 /// The only web request a macro ever makes, so it is held tight. The URL is always the owner's own macro, read from
 /// this laptop's list: nothing here takes a URL, and nothing the phone sends ever reaches one. Only http and https, the
 /// page read to 64 KB, an icon to 256 KB, 5 s per request, at most three redirects, and an icon or redirect on another
-/// host only over https. A body is kept only when its first bytes say PNG, ICO, JPEG or GIF; anything else (an SVG, an
-/// HTML error page) is refused, and the file is only ever decoded as a picture. A site that gives nothing gets a
-/// <c>.miss</c> marker and is not asked again for seven days.
+/// host only over https and only to a public address. A body is kept only when its first bytes say PNG, ICO, JPEG or
+/// GIF; anything else (an SVG, an HTML error page) is refused, and the file is only ever decoded as a picture. A site
+/// that gives nothing gets a <c>.miss</c> marker and is not asked again for seven days.
 /// </summary>
 internal sealed partial class Favicons(string folder, HttpMessageHandler? handler = null, Func<DateTime>? utcNow = null)
 {
@@ -188,6 +189,57 @@ internal sealed partial class Favicons(string folder, HttpMessageHandler? handle
         && (uri.Scheme == Uri.UriSchemeHttps
             || (uri.Scheme == Uri.UriSchemeHttp && string.Equals(uri.IdnHost, site.IdnHost, StringComparison.OrdinalIgnoreCase)));
 
+    /// <summary>
+    /// The connection itself, checked at the address actually dialled: the macro's own host may be anywhere (the owner
+    /// chose it, a home server included), but an icon link or a redirect to another host reaches public addresses
+    /// only, so a page cannot point this laptop at its router or a service on loopback. Checking here, not the name,
+    /// also holds against a name that resolves to a private address.
+    /// </summary>
+    private static async ValueTask<Stream> ConnectAsync(Uri site, DnsEndPoint endPoint, CancellationToken token)
+    {
+        var own = string.Equals(endPoint.Host, site.IdnHost, StringComparison.OrdinalIgnoreCase);
+        var addresses = await Dns.GetHostAddressesAsync(endPoint.Host, token).ConfigureAwait(false);
+        var address = addresses.FirstOrDefault(candidate => own || IsPublic(candidate))
+            ?? throw new HttpRequestException($"{endPoint.Host} is not a public address");
+        var socket = new Socket(address.AddressFamily, SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
+        try
+        {
+            await socket.ConnectAsync(address, endPoint.Port, token).ConfigureAwait(false);
+            return new NetworkStream(socket, ownsSocket: true);
+        }
+        catch
+        {
+            socket.Dispose();
+            throw;
+        }
+    }
+
+    /// <summary>False for loopback, unspecified, private, carrier-grade NAT, link-local, multicast and IPv6 local ranges.</summary>
+    internal static bool IsPublic(IPAddress address)
+    {
+        if (address.IsIPv4MappedToIPv6)
+        {
+            address = address.MapToIPv4();
+        }
+
+        if (IPAddress.IsLoopback(address) || address.Equals(IPAddress.Any) || address.Equals(IPAddress.IPv6Any))
+        {
+            return false;
+        }
+
+        if (address.AddressFamily == AddressFamily.InterNetwork)
+        {
+            var b = address.GetAddressBytes();
+            return b[0] is not (0 or 10) and < 224
+                && !(b[0] == 100 && b[1] is >= 64 and < 128)
+                && !(b[0] == 169 && b[1] == 254)
+                && !(b[0] == 172 && b[1] is >= 16 and < 32)
+                && !(b[0] == 192 && b[1] == 168);
+        }
+
+        return !(address.IsIPv6LinkLocal || address.IsIPv6SiteLocal || address.IsIPv6Multicast || address.IsIPv6UniqueLocal);
+    }
+
     private static string Key(Uri site) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(site.IdnHost)));
 
     private string? Cached(string key)
@@ -207,7 +259,11 @@ internal sealed partial class Favicons(string folder, HttpMessageHandler? handle
     private async Task<(byte[] Body, string Extension)?> FetchAsync(Uri site, CancellationToken token)
     {
         using var client = handler is null
-            ? new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
+            ? new HttpClient(new SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                ConnectCallback = (context, ct) => ConnectAsync(site, context.DnsEndPoint, ct),
+            })
             : new HttpClient(handler, disposeHandler: false);
 
         var (page, at) = await GetAsync(client, site, site, MaxPageBytes, cut: true, token).ConfigureAwait(false);
