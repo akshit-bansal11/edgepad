@@ -254,6 +254,19 @@ final class MacroStoreTests: XCTestCase {
         XCTAssertEqual(MacroStore.parse(MacroStore.text(store.macros, [])).0, store.macros)
     }
 
+    func testALineOrParagraphSeparatorIsSavedAsASpaceSoTheMacroSurvivesARestart() {
+        let store = newStore()
+        store.save([
+            Macro(name: "Sign\u{2028}off", target: "Best,\u{2029}Me", kind: .text),
+            Macro(name: "Open", target: "Notes\u{2028}.app"),
+        ])
+
+        XCTAssertEqual(store.macros, [
+            Macro(name: "Sign off", target: "Best, Me", kind: .text), Macro(name: "Open", target: "Notes .app"),
+        ])
+        XCTAssertEqual(MacroStore.parse(MacroStore.text(store.macros, [])).0, store.macros)
+    }
+
     func testAFailedLaunchIsNotAnError() {
         let launcher = FakeLauncher()
         launcher.accepts = false

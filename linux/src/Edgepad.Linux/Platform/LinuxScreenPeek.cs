@@ -73,9 +73,11 @@ internal static class LinuxScreenPeek
         }
     }
 
-    // On Wayland only grim can see the screen (import would take a black XWayland root); on X11 only import is tried.
+    // On Wayland only grim can see the screen (import would take a black XWayland root), and GNOME and KDE refuse it,
+    // having no wlr-screencopy; on X11 only import is tried.
     private static string? Probe() =>
         !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY"))
-            ? (Proc.Run("grim", ["-h"]) is not null ? "grim" : null)
+            ? (Desktop.Detect(Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP")) == DesktopEnvironment.Unknown
+               && Proc.Run("grim", ["-h"]) is not null ? "grim" : null)
             : (Proc.Run("import", ["-version"]) is { ExitCode: 0 } ? "import" : null);
 }

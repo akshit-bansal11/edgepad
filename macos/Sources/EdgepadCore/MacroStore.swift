@@ -488,14 +488,23 @@ public final class MacroStore {
         }
     }
 
-    /// Text to type as the owner wrote it, spaces at either end kept: control characters become spaces, so the line
-    /// survives the file, and it is cut at `maxTextCharacters` whole characters.
+    /// Text to type as the owner wrote it, spaces at either end kept: control characters and the line and paragraph
+    /// separators (U+2028, U+2029, which `parse` also splits on) become spaces, so the line survives the file, and it is
+    /// cut at `maxTextCharacters` whole characters.
     private static func typed(_ text: String) -> String {
+        String(flat(text).prefix(maxTextCharacters))
+    }
+
+    /// Every scalar that would cut or corrupt a tab-separated line, the control characters and the line and paragraph
+    /// separators `parse` also splits on, as a space.
+    private static func flat(_ value: String) -> String {
         var flat = String.UnicodeScalarView()
-        for scalar in text.unicodeScalars {
-            flat.append(scalar.properties.generalCategory == .control ? " " : scalar)
+        for scalar in value.unicodeScalars {
+            let category = scalar.properties.generalCategory
+            let breaks = category == .control || category == .lineSeparator || category == .paragraphSeparator
+            flat.append(breaks ? " " : scalar)
         }
-        return String(String(flat).prefix(maxTextCharacters))
+        return String(flat)
     }
 
     /// One macro as a line of the file. The icon field is left off entirely when there is none, rather than
@@ -593,15 +602,11 @@ public final class MacroStore {
         return String(kept)
     }
 
-    /// Whatever would corrupt a tab-separated line, tabs, newlines and the rest of the control characters, becomes
-    /// a space. A space rather than nothing, because dropping the tab out of "foo<tab>bar" would run the two sides
-    /// together into a word that was never in either of them; trailing ones come off in the trim.
+    /// Whatever would corrupt a tab-separated line, tabs, newlines, the line separators and the rest of the control
+    /// characters, becomes a space. A space rather than nothing, because dropping the tab out of "foo<tab>bar" would run
+    /// the two sides together into a word that was never in either of them; trailing ones come off in the trim.
     static func plain(_ value: String) -> String {
-        var plain = String.UnicodeScalarView()
-        for scalar in value.unicodeScalars {
-            plain.append(scalar.properties.generalCategory == .control ? " " : scalar)
-        }
-        return String(plain).trimmingCharacters(in: .whitespacesAndNewlines)
+        flat(value).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     /// Takes the new list and hands it to every watcher, outside the lock: a watcher writes to the link.
