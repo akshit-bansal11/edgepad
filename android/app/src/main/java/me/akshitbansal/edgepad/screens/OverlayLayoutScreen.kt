@@ -322,18 +322,9 @@ object OverlayLayoutScreen {
             contentDescription = context.getString(R.string.widgets_layout_title)
         }
 
-        // AND-A-25: what the surface keeps for itself, drawn as faint ghosts and kept clear of by a dragged piece.
-        // Rebuilt when the size is known, so drawing and dragging allocate nothing.
+        // AND-A-25: the top buttons, drawn as faint ghosts. A piece may be dragged over them or over a dial: the owner
+        // places it, and on the surface it sits behind them. Rebuilt when the size is known, so drawing allocates nothing.
         private val ghosts = ArrayList<RectF>()
-        private val probe = RectF()
-        private val corners = BooleanArray(Perimeter.CORNERS) { hasDial(it) }
-
-        private fun hasDial(corner: Int): Boolean =
-            if (settings.splitCorners) {
-                (0 until Perimeter.SLOTS).any { CornerSlots.corner(it) == corner && settings.slot(it) != null }
-            } else {
-                settings.corner(corner) != null
-            }
 
         override fun onAttachedToWindow() {
             super.onAttachedToWindow()
@@ -368,20 +359,6 @@ object OverlayLayoutScreen {
             for (i in 0 until TOP_BUTTONS) {
                 val cx = w / 2f + (i - 1.5f) * step
                 ghosts.add(RectF(cx - touch / 2, top - touch / 2, cx + touch / 2, top + touch / 2))
-            }
-            val along = settings.dialLength * density
-            val depth = RULER_DEPTH_DP * density
-            for (at in 0 until Perimeter.CORNERS) {
-                if (!corners[at]) continue
-                val right = at == 1 || at == 2
-                val bottom = at >= 2
-                val x0 = if (right) w - along else 0f
-                val x1 = if (right) w.toFloat() else along
-                val y0 = if (bottom) h - along else 0f
-                val y1 = if (bottom) h.toFloat() else along
-                // The ruler bends round the corner: one strip along each of the two edges.
-                ghosts.add(RectF(x0, if (bottom) h - depth else 0f, x1, if (bottom) h.toFloat() else depth))
-                ghosts.add(RectF(if (right) w - depth else 0f, y0, if (right) w.toFloat() else depth, y1))
             }
         }
 
@@ -427,15 +404,6 @@ object OverlayLayoutScreen {
             DialSpan.compute(centres, along, perimeter.length, keepOut, DIAL_GAP_DP * density, after, before)
         }
 
-        /** Whether a piece centred at [at] would sit on something the surface keeps for itself. */
-        private fun blocked(
-            item: OverlayItem,
-            at: Pair<Float, Float>,
-        ): Boolean {
-            bounds(item, probe, at)
-            return ghosts.any { RectF.intersects(it, probe) }
-        }
-
         // ANDU-6: each overlay is a node a screen reader can move a cell at a time, and open the side panel of.
         private var nodes = newNodes()
 
@@ -463,7 +431,7 @@ object OverlayLayoutScreen {
 
         /**
          * One grid cell on x ([dx]) or y ([dy]) from where [item] is drawn, kept above the same floor as a drag and
-         * stored as a drag's end is; false when the drawn place would not move, or onto a ghost.
+         * stored as a drag's end is; false when the drawn place would not move.
          */
         private fun nudge(
             item: OverlayItem,
@@ -475,7 +443,7 @@ object OverlayLayoutScreen {
             val y = if (dy == 0) fy else Nudge.step(fy, height, dy, density)
             val at = clamped(item, x, y)
             val still = abs(at.first - fx) < SAME && abs(at.second - fy) < SAME
-            if (still || blocked(item, at)) return false
+            if (still) return false
             item.at = at
             settings.setOverlayAt(item.overlay, at.first, at.second)
             invalidate()
@@ -584,7 +552,7 @@ object OverlayLayoutScreen {
         }
 
         /**
-         * The one funnel for where [item] is: drawing, hit tests, the ghost probe, the screen reader's bounds and the
+         * The one funnel for where [item] is: drawing, hit tests, the screen reader's bounds and the
          * drag all read it. Its drawn box, centred where the surface puts a box wanted at [at].
          */
         private fun bounds(
@@ -703,6 +671,7 @@ object OverlayLayoutScreen {
                     SAMPLE_PLAYED,
                     icons,
                     look = look,
+                    players = SAMPLE_PLAYERS,
                 )
                 return
             }
@@ -779,11 +748,9 @@ object OverlayLayoutScreen {
                     if (movedFar(event)) removeCallbacks(holdTick)
                     // Kept above the same floor the surface keeps it above, so the drag stops where the surface would.
                     val at = clamped(item, snap(event.x, width), snap(event.y, height))
-                    // A move onto a ghost is not taken: the piece waits where it was until the finger is clear.
-                    if (!blocked(item, at)) {
-                        item.at = at
-                        setOnCentre(at.first, at.second)
-                    }
+                    // Anywhere on the screen, over a dial or a button too: where to put it is the owner's call.
+                    item.at = at
+                    setOnCentre(at.first, at.second)
                 }
 
                 MotionEvent.ACTION_UP -> {
@@ -835,6 +802,9 @@ object OverlayLayoutScreen {
             const val SAMPLE_DURATION = 210
             const val SAMPLE_PLAYED = 0.4f
 
+            /** Open players shown as dots in the card, so its row is seen where the card is placed. */
+            const val SAMPLE_PLAYERS = 3
+
             /** Any name the logo store has no icon for: the surface then draws its generic note. */
             const val SAMPLE_APP = "player"
             val CORNER_POSITIONS =
@@ -844,7 +814,6 @@ object OverlayLayoutScreen {
                     RoundedCorner.POSITION_BOTTOM_RIGHT,
                     RoundedCorner.POSITION_BOTTOM_LEFT,
                 )
-            const val RULER_DEPTH_DP = 44f
             const val LONG_PRESS_MS = 500L
             const val LONG_PRESS_SLOP_DP = 12f
 

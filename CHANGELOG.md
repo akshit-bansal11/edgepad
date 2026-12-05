@@ -13,7 +13,7 @@ No wire-protocol change: the protocol stays at version 6, so a 5.4.0 half still 
 - **Macros that press a shortcut or type text.** Beside opening an app, file, folder or link, a macro can now press a key combination you record, or type a text you write. The phone only runs the macro; the keys and the text stay on the laptop. The protocol id is TEXT 44 (MACRO_INFO) with the feature token `macrofolders`.
 - **Macro folders and scenes.** Group macros into up to 12 folders in the laptop's macro editor; the phone's Macros page shows a chip per folder. A folder can be a scene: one tap opens or brings forward every app in it, 1.5 s apart, and can close the other scenes' apps first. The protocol ids are TEXT 45 (MACRO_FOLDERS) and TEXT 46 (SCENE_RUN). The cap stays 15 macros.
 - **Laptop: web macros show the site's own icon,** fetched once and kept beside the macro list.
-- **Phone: swipe between players.** With more than one player open on the laptop, swipe the media card to show the next or previous one, with its album art. Your choice holds until another player starts playing. The protocol ids are TEXT 47 (MEDIA_PLAYERS) and TEXT 48 (MEDIA_SWITCH) with the feature token `mediaswitch`. Windows shows VLC's album art.
+- **Phone: swipe between players.** With more than one player open on the laptop, swipe the media card to show the next or previous one, with its album art: the card stays put and what plays slides inside it, and a dot per open player sits inside the card, shown in the Overlays layout too. Your choice holds until another player starts playing. The protocol ids are TEXT 47 (MEDIA_PLAYERS) and TEXT 48 (MEDIA_SWITCH) with the feature token `mediaswitch`. Windows shows VLC's album art.
 - **Phone: a home-screen media widget,** 4 × 1: what plays on the laptop and its media keys.
 - **Annotate: eraser and laser pen.** The eraser removes every stroke it touches, and Undo brings them back. The laser pen draws a glowing red line that fades about a second after you lift your finger. The laser has five sizes and a white core with a red glow. The protocol ids are ACTION 39 (TOOL_ERASER) and ACTION 14 (TOOL_LASER_PEN) with the feature token `annotate2`.
 - **Annotate: the laptop's screen behind your drawing.** The phone can show a still picture of the laptop's screen under the canvas, your ink included. The protocol ids are ACTION 15 and BLOB kind 8 (SCREEN_PEEK) with the feature token `screenpeek`; a Mac needs the Screen Recording permission.
@@ -23,6 +23,9 @@ No wire-protocol change: the protocol stays at version 6, so a 5.4.0 half still 
 ### Changed
 
 - **Phone: the Annotate toolbar** has the eraser, the laser pen and a size slider, and its settings moved into **More**.
+- **Phone: the progress line has a dot,** and only the dot seeks: drag it to move through the track, so a swipe across the card never seeks by mistake.
+- **Phone: overlays go anywhere,** over the dials and the top buttons too. On the surface an overlay sits behind the dials, the top buttons and the battery, which keep their touches.
+- **Windows: the macro editor's Kind and Folder pickers** match the other fields, and a web macro shows its site's icon in the list.
 
 ### Fixed
 

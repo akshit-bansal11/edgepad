@@ -274,6 +274,219 @@ internal sealed class Framed : Panel
     }
 }
 
+/// <summary>
+/// A drop-down drawn like the app's other fields: the value in the app's font and ink, a chevron on the trailing side, and
+/// its list a <see cref="TrayMenu"/> opened under it with the current item ticked. It sits inside a <see cref="Framed"/>,
+/// which draws the edge and the focus ring. Up, Down, Home and End change the value without opening; Alt+Down, F4, Space
+/// and Enter open the list; Esc closes it, as in any menu.
+/// </summary>
+internal sealed class Dropdown : Control
+{
+    private readonly Palette palette;
+    private TrayMenu? menu;
+    private int selected = -1;
+
+    public Dropdown(Palette palette)
+    {
+        this.palette = palette;
+        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        TabStop = true;
+        AccessibleRole = AccessibleRole.ComboBox;
+    }
+
+    public event EventHandler? SelectedIndexChanged;
+
+    /// <summary>What the list offers. Change it, then set <see cref="SelectedIndex"/>.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public List<string> Items { get; } = [];
+
+    /// <summary>The chosen item, or -1 for none. Out of range is none.</summary>
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public int SelectedIndex
+    {
+        get => selected;
+        set
+        {
+            var next = value >= 0 && value < Items.Count ? value : -1;
+            var changed = next != selected;
+            selected = next;
+            Invalidate();
+            if (changed)
+            {
+                AccessibilityNotifyClients(AccessibleEvents.ValueChange, -1);
+                SelectedIndexChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+    }
+
+    private string Current => selected >= 0 ? Items[selected] : string.Empty;
+
+    private bool IsOpen => menu is { Visible: true };
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var dpi = DeviceDpi;
+        var graphics = e.Graphics;
+        graphics.Clear(palette.Card);
+        graphics.SmoothingMode = SmoothingMode.AntiAlias;
+
+        var ink = Enabled ? palette.Ink : Theme.Mix(palette.Ink, palette.Card, 0.55f);
+        var dim = Enabled ? palette.Dim : Theme.Mix(palette.Dim, palette.Card, 0.55f);
+        var pad = Theme.Scale(8, dpi);
+        var icon = Theme.Scale(16, dpi);
+        var row = ClientRectangle;
+
+        Icons.Draw(graphics, Icons.ChevronDown, Theme.Flip(new RectangleF(Width - pad - icon, (Height - icon) / 2f, icon, icon), row), dim);
+
+        var textRight = Width - (pad * 2) - icon;
+        TextRenderer.DrawText(
+            graphics,
+            Current,
+            Font,
+            Theme.Flip(new Rectangle(pad, 0, textRight - pad, Height), row),
+            ink,
+            TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | Theme.Start);
+    }
+
+    protected override void OnEnabledChanged(EventArgs e)
+    {
+        base.OnEnabledChanged(e);
+        Invalidate();
+    }
+
+    /// <summary>The arrow keys and Enter belong to the drop-down, not to the dialog's focus walk and its default button.</summary>
+    protected override bool IsInputKey(Keys keyData) =>
+        (keyData & Keys.KeyCode) is Keys.Up or Keys.Down or Keys.Home or Keys.End or Keys.Enter || base.IsInputKey(keyData);
+
+    /// <summary>Alt+Down is the window's "move the macro down"; on a drop-down it opens the list, so it is taken before the window sees it.</summary>
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == (Keys.Alt | Keys.Down))
+        {
+            Open();
+            return true;
+        }
+
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Alt || e.Control)
+        {
+            return;
+        }
+
+        switch (e.KeyCode)
+        {
+            case Keys.Up:
+                Move(selected - 1);
+                break;
+            case Keys.Down:
+                Move(selected + 1);
+                break;
+            case Keys.Home:
+                Move(0);
+                break;
+            case Keys.End:
+                Move(Items.Count - 1);
+                break;
+            case Keys.F4 or Keys.Space or Keys.Enter:
+                Open();
+                break;
+            default:
+                return;
+        }
+
+        e.Handled = true;
+        e.SuppressKeyPress = true;
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+        if (e.Button == MouseButtons.Left)
+        {
+            Focus();
+            Open();
+        }
+    }
+
+    protected override void OnGotFocus(EventArgs e)
+    {
+        base.OnGotFocus(e);
+        Invalidate();
+    }
+
+    protected override void OnLostFocus(EventArgs e)
+    {
+        base.OnLostFocus(e);
+        Invalidate();
+    }
+
+    private void Move(int index)
+    {
+        if (Items.Count > 0)
+        {
+            SelectedIndex = Math.Clamp(index, 0, Items.Count - 1);
+        }
+    }
+
+    private void Open()
+    {
+        if (IsOpen || Items.Count == 0)
+        {
+            return;
+        }
+
+        var list = new TrayMenu(withHeader: false, width: Width * 96 / DeviceDpi);
+        for (var index = 0; index < Items.Count; index++)
+        {
+            var item = index;
+            var row = new MenuRow(Items[item].Replace("&", "&&", StringComparison.Ordinal), item == selected ? Icons.Check : string.Empty);
+            row.Click += (_, _) => SelectedIndex = item;
+            list.Items.Add(row);
+        }
+
+        // The current item is where the keyboard starts, so Down and Up move from the value on show.
+        list.Opened += (_, _) =>
+        {
+            if (selected >= 0 && selected < list.Items.Count)
+            {
+                list.Items[selected].Select();
+            }
+        };
+
+        // Disposed after the click that closed it has finished with it.
+        list.Closed += (_, _) => BeginInvoke(list.Dispose);
+        menu = list;
+        list.Restyle();
+        list.Show(PointToScreen(new Point(0, Height)));
+        AccessibilityNotifyClients(AccessibleEvents.StateChange, -1);
+    }
+
+    protected override AccessibleObject CreateAccessibilityInstance() => new Accessible(this);
+
+    /// <summary>Narrator reads the chosen item as the combo box's value, and whether the list is open.</summary>
+    private sealed class Accessible(Dropdown dropdown) : ControlAccessibleObject(dropdown)
+    {
+        public override string? Value => dropdown.Current;
+
+        public override AccessibleStates State => base.State | (dropdown.IsOpen ? AccessibleStates.Expanded : AccessibleStates.Collapsed);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            menu?.Dispose();
+        }
+
+        base.Dispose(disposing);
+    }
+}
+
 /// <summary>A faint rounded tile holding a picture: the icon field's preview.</summary>
 internal sealed class Tile : Control
 {

@@ -24,6 +24,7 @@ internal static class Icons
     public const string Check = "M20 6L9 17l-5 -5";
     public const string ChevronRight = "M9 18l6 -6 -6 -6";
     public const string ChevronLeft = "M15 18l-6 -6 6 -6";
+    public const string ChevronDown = "M6 9l6 6 6 -6";
     public const string Sliders = "M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4";
     public const string Plug = "M12 22v -5M9 8V2M15 8V2M18 8v5a4 4 0 0 1 -4 4h -4a4 4 0 0 1 -4 -4V8z";
     public const string ChartColumn = "M3 3v16a2 2 0 0 0 2 2h16M18 17V9M13 17V5M8 17v -3";

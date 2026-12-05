@@ -23,7 +23,7 @@ internal class MediaKit(
     context: Context,
     val ink: Int,
     val accent: Int,
-    dim: Int,
+    val dim: Int,
     val faint: Int,
     val onAccent: Int,
     dark: Boolean,

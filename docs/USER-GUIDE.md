@@ -146,7 +146,7 @@ The phone shows a card with the file name, "2 of 5", a progress bar with percent
 
 #### Macros
 
-**Controls › Macros** runs up to 15 macros made in the laptop's macro editor. A macro opens an app, file, folder or web address (shown with the site's own icon), presses a shortcut you record, or types a text you write; the keys and text stay on the laptop. In the editor's **Folders**, group macros into up to 12 folders, which the phone shows as chips above the grid. A folder can be a **scene**: on the phone, hold its chip and tap **Launch all** to open or bring forward every app in it, 1.5 seconds apart, and with **Close the other scenes' apps** on it closes those first.
+**Controls › Macros** runs up to 15 macros made in the laptop's macro editor. A macro opens an app, file, folder or web address (shown with the site's own icon), presses a shortcut you record, or types a text you write; the keys and text stay on the laptop. In the editor's **Folders**, group macros into up to 12 folders, which the phone shows as chips above the grid. A folder can be a **scene**: on the phone, tap its chip to open or bring forward every app in it, 1.5 seconds apart, and with **Close the other scenes' apps** on it closes those first. Hold a scene's chip to see its macros.
 
 When more than one player is open on the laptop, swipe the media card on the surface to switch between them. A home-screen widget shows what plays and the media keys.
 

@@ -854,7 +854,7 @@ class ControlSurface(
             // A larger system font drops the sub-line's baseline by the growth; the box's half grows by as much,
             // so the gap to the progress line stays what it was.
             val growth = subLineGrowth(subPaint.textSize, dp(Type.MICRO) * nowLook.scale)
-            tall = nowPx(NOW_PLAYING_HEIGHT_DP) / 2 + growth
+            tall = nowPx(NOW_PLAYING_HEIGHT_DP + NowPlayingTiles.DOT_ROW) / 2 + growth
         } else {
             half = bounds.width * unit / 2
             tall = bounds.height * unit / 2
@@ -868,13 +868,10 @@ class ControlSurface(
                 progressHit.setEmpty()
             }
 
+            // The line sits over the players' dots row, which keeps the box's bottom.
             bounds == null -> {
-                progressHit.set(
-                    nowPlayingBox.left,
-                    nowPlayingBox.bottom - touch,
-                    nowPlayingBox.right,
-                    nowPlayingBox.bottom + touch,
-                )
+                val y = nowPlayingBox.bottom - nowPx(NowPlayingTiles.DOT_ROW)
+                progressHit.set(nowPlayingBox.left, y - touch, nowPlayingBox.right, y + touch)
             }
 
             line == null -> {
@@ -1013,8 +1010,6 @@ class ControlSurface(
         if (widgets.active && !dialsHidden) widgets.draw(canvas)
         if (mediaShown()) {
             if (nowPlayingOn) {
-                canvas.save()
-                canvas.translate(cardShift, 0f)
                 surfacePainter.drawNowPlaying(
                     canvas,
                     nowPlayingBox,
@@ -1028,9 +1023,10 @@ class ControlSurface(
                     state.mediaIcons,
                     titleSize,
                     nowLook,
+                    cardShift,
+                    if (switching()) state.mediaCount else 0,
+                    state.mediaIndex,
                 )
-                canvas.restore()
-                drawPlayerDots(canvas)
             }
             if (transportOn) {
                 val seek = seeking()
@@ -1519,8 +1515,10 @@ class ControlSurface(
         val x = event.x
         val y = event.y
         val media = mediaShown()
-        val button = if (media && transportOn) transportAt(x, y) else null
-        val seek = if (media && transportOn) seekAt(x, y) else 0
+        // A media piece may be placed over a dial; it sits behind it, so the dial takes the touch.
+        val dial = dialAt(x, y)
+        val button = if (media && transportOn && dial < 0) transportAt(x, y) else null
+        val seek = if (media && transportOn && dial < 0) seekAt(x, y) else 0
         // Air mouse hides the top row and the strip, so they take no touch either.
         val top = if (airMode) null else topButtons.firstOrNull { it.hit.contains(x, y) }
         when {
@@ -1564,13 +1562,14 @@ class ControlSurface(
                 send(Seek.frame(if (seek < 0) -settings.seekBack else settings.seekForward))
             }
 
-            media && nowPlayingOn && !scrubOnADial && state.duration > 0 && progressHit.contains(x, y) -> {
+            // Only the dot on the progress line seeks: the rest of the line is the card, so a swipe never seeks.
+            media && nowPlayingOn && dial < 0 && !scrubOnADial && state.duration > 0 && onThumb(x, y) -> {
                 scrubbing = true
                 scrubTo(x)
             }
 
-            // The card itself, off its buttons and its progress line: a slide sideways switches the player.
-            media && nowPlayingOn && switching() && nowPlayingBox.contains(x, y) -> {
+            // The card itself, off its buttons and its dot: a slide sideways switches the player.
+            media && nowPlayingOn && dial < 0 && switching() && nowPlayingBox.contains(x, y) -> {
                 swipingCard = true
                 swipeX = x
                 swipeY = y
@@ -1578,7 +1577,7 @@ class ControlSurface(
             }
 
             else -> {
-                activeDial = dialAt(x, y)
+                activeDial = dial
                 when {
                     activeDial >= 0 -> {
                         dials[activeDial].down()
@@ -1729,8 +1728,19 @@ class ControlSurface(
         }
     }
 
+    // Along the progress line itself, which in most styles is narrower than the card.
     private fun scrubTo(x: Float) {
-        scrubFraction = ((x - nowPlayingBox.left) / nowPlayingBox.width()).coerceIn(0f, 1f)
+        scrubFraction = ((x - progressHit.left) / progressHit.width()).coerceIn(0f, 1f)
+    }
+
+    /** Whether ([x], [y]) is on the progress line's dot: a touch target round where the track has played to. */
+    private fun onThumb(
+        x: Float,
+        y: Float,
+    ): Boolean {
+        if (progressHit.isEmpty) return false
+        val thumbX = progressHit.left + progressHit.width() * playedFraction()
+        return abs(x - thumbX) <= dp(Space.TOUCH) / 2 && y >= progressHit.top && y <= progressHit.bottom
     }
 
     private fun slideTo(
@@ -1829,21 +1839,6 @@ class ControlSurface(
         if (cardShift == 0f) return
         settleFrom = cardShift
         cardSettle.start()
-    }
-
-    /** Small dots under the card, one per open player and the shown one in the accent, when two or more are open. */
-    private fun drawPlayerDots(canvas: Canvas) {
-        val count = minOf(state.mediaCount, MAX_PLAYER_DOTS)
-        if (count < 2 || !switching()) return
-        val radius = dp(Space.XS)
-        val step = 2 * radius + dp(Space.S)
-        val y = nowPlayingBox.bottom + dp(Space.S) + radius
-        var x = nowPlayingBox.centerX() - step * (count - 1) / 2
-        for (i in 0 until count) {
-            fill.color = if (i == state.mediaIndex) accent else dim
-            canvas.drawCircle(x, y, radius, fill)
-            x += step
-        }
     }
 
     /** A tap on the pill: a locked pad unlocks, and hidden dials come back. */
@@ -2302,9 +2297,6 @@ class ControlSurface(
 
         /** AND-A-8: how far one accessibility volume or brightness action moves the level, in percent. */
         private const val LEVEL_STEP = 10
-
-        /** The most player dots drawn under the card, whatever count the laptop names. */
-        private const val MAX_PLAYER_DOTS = 8
 
         /**
          * The step between neighbouring top buttons, and not only spacing: [onSizeChanged] multiplies the

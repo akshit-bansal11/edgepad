@@ -7,6 +7,7 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -17,6 +18,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.link.MacroFolder
 import me.akshitbansal.edgepad.link.MacroInfo
 import me.akshitbansal.edgepad.link.MacroKind
@@ -195,6 +197,11 @@ class MacroScreen(
             chip.setCompoundDrawablesRelative(play, null, null, null)
             chip.compoundDrawablePadding = ui.dp(Space.XS)
             chip.contentDescription = ui.string(R.string.macros_scene_chip, folder.name)
+            // A tap runs the scene, every macro in it; a hold offers Launch all or Edit, which shows its tiles.
+            chip.setOnClickListener {
+                chip.buzz(HapticFeedbackConstants.CONFIRM)
+                onScene(number)
+            }
             chip.setOnLongClickListener {
                 openScene(chip, folder.name, number)
                 true

@@ -56,6 +56,9 @@ internal sealed class MacroWindow : Form
     private readonly List<MacroFolder> folders;
     private readonly IReadOnlyList<MacroFolder> openedFolders;
     private readonly MacroStore store;
+
+    // Ends a site icon fetch still running when the window goes.
+    private readonly CancellationTokenSource closing = new();
     private readonly Palette palette = Palette.Current;
     private readonly Backdrop backdrop;
 
@@ -73,8 +76,8 @@ internal sealed class MacroWindow : Form
     private readonly TextBox name = new() { BorderStyle = BorderStyle.None, AccessibleName = Strings.Macro_Name };
     private readonly TextBox target = new() { BorderStyle = BorderStyle.None, AccessibleName = Strings.Macro_Opens };
     private readonly TextBox arguments = new() { BorderStyle = BorderStyle.None, AccessibleName = Strings.Macro_Arguments, PlaceholderText = Strings.Macro_ArgumentsNone };
-    private readonly ComboBox kind = Choice(Strings.Macro_KindOpen, Strings.Macro_KindShortcut, Strings.Macro_KindText);
-    private readonly ComboBox folder = Choice();
+    private readonly Dropdown kind = Choice(Strings.Macro_KindOpen, Strings.Macro_KindShortcut, Strings.Macro_KindText);
+    private readonly Dropdown folder = Choice();
     private readonly KeyRecorder recorder = new();
     private readonly Framed listFrame;
     private readonly Framed kindFrame;
@@ -239,10 +242,10 @@ internal sealed class MacroWindow : Form
 
     private static string Key(Macro macro) => $"{macro.Icon}|{macro.Target}";
 
-    /// <summary>A flat drop-down that only offers its items; the Framed box round it draws the edge.</summary>
-    private static ComboBox Choice(params string[] items)
+    /// <summary>A drop-down that only offers its items; the Framed box round it draws the edge.</summary>
+    private static Dropdown Choice(params string[] items)
     {
-        var box = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+        var box = new Dropdown(Palette.Current);
         box.Items.AddRange(items);
         return box;
     }
@@ -533,7 +536,7 @@ internal sealed class MacroWindow : Form
         arguments.Text = macro?.Arguments ?? string.Empty;
         folder.Items.Clear();
         folder.Items.Add(Strings.Macro_NoFolder);
-        folder.Items.AddRange(folders.Select(item => (object)item.Name).ToArray());
+        folder.Items.AddRange(folders.Select(item => item.Name));
         folder.SelectedIndex = macro?.Folder is { } inside ? Math.Max(0, folders.FindIndex(item => item.Name == inside) + 1) : 0;
         filling = false;
 
@@ -794,6 +797,12 @@ internal sealed class MacroWindow : Form
     {
         var png = await Task.Run(() => MacroIcons.Png(macro));
 
+        // A link has no program to take a picture from: its site's icon, the same one the phone is sent.
+        if (png is null && !IsDisposed && await store.Favicons.EnsureAsync(macro, closing.Token) is { } site)
+        {
+            png = await Task.Run(() => MacroIcons.PngForPath(site, MacroIconChunks.DefaultSize));
+        }
+
         // Closed while it was reading: nothing is left to show it, and the images are already disposed.
         if (IsDisposed)
         {
@@ -950,6 +959,8 @@ internal sealed class MacroWindow : Form
     {
         if (disposing)
         {
+            closing.Cancel();
+            closing.Dispose();
             foreach (var image in pictures.Values)
             {
                 image?.Dispose();

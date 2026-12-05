@@ -17,7 +17,7 @@ namespace Edgepad.Ui;
 internal sealed class TrayMenu : ContextMenuStrip
 {
     // The design's measurements at 96 dpi.
-    private const int Width96 = 300;
+    private const int DefaultWidth96 = 300;
     private const int Inset = 4;
     private const int RowHeight = 34;
     private const int HeaderHeight = 62;
@@ -26,6 +26,7 @@ internal sealed class TrayMenu : ContextMenuStrip
     // One more line of the header's status text, at 96 dpi.
     private const int StatusLineHeight = 17;
 
+    private readonly int width96;
     private bool rounded;
 
     // Known limit (UX-D25): WinForms has no interpolator, so the reveal is stepped by hand, on a timer that runs only while
@@ -39,8 +40,10 @@ internal sealed class TrayMenu : ContextMenuStrip
     private bool fromBottom;
 
     /// <param name="withHeader">The status header on top: the tray menu has it, a submenu does not.</param>
-    public TrayMenu(bool withHeader = true)
+    /// <param name="width">The menu's width at 96 dpi; a drop-down's list is as wide as its box.</param>
+    public TrayMenu(bool withHeader = true, int width = DefaultWidth96)
     {
+        width96 = width;
         ShowImageMargin = false;
         ShowCheckMargin = false;
         Renderer = new MenuRenderer();
@@ -98,7 +101,7 @@ internal sealed class TrayMenu : ContextMenuStrip
             Theme.RoundCorners(Handle, Palette.Line);
         }
 
-        var width = Theme.Scale(Width96 - ((Inset + 1) * 2), DeviceDpi);
+        var width = Theme.Scale(width96 - ((Inset + 1) * 2), DeviceDpi);
         foreach (ToolStripItem item in Items)
         {
             item.AutoSize = false;
@@ -129,7 +132,7 @@ internal sealed class TrayMenu : ContextMenuStrip
             }
         }
 
-        return new Size(Theme.Scale(Width96, DeviceDpi), height);
+        return new Size(Theme.Scale(width96, DeviceDpi), height);
     }
 
     protected override void OnHandleCreated(EventArgs e)
@@ -342,7 +345,10 @@ internal sealed class MenuRow(string text, string glyph) : ToolStripMenuItem(tex
 
         var pad = Theme.Scale(8, dpi);
         var icon = Theme.Scale(16, dpi);
-        Icons.Draw(graphics, glyph, Theme.Flip(new RectangleF(pad, (Height - icon) / 2f, icon, icon), row), muted);
+        if (glyph.Length > 0)
+        {
+            Icons.Draw(graphics, glyph, Theme.Flip(new RectangleF(pad, (Height - icon) / 2f, icon, icon), row), muted);
+        }
 
         var left = pad + icon + Theme.Scale(10, dpi);
         var right = Width - pad;

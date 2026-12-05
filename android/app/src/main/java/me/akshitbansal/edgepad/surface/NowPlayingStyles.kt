@@ -17,6 +17,9 @@ import me.akshitbansal.edgepad.link.blob.MediaIconStore
  */
 object NowPlayingTiles {
     const val UNIT_DP = 1f
+
+    /** The row under the content that holds the open players' dots, in tile units (dp in the first style). */
+    const val DOT_ROW = 14f
     private const val SLOTS = 32
     private const val PAD = 4f
     private val ICON = OverlayRules.bit(Overlay.NOW_PLAYING, OverlayPart.APP_ICON)
@@ -27,6 +30,7 @@ object NowPlayingTiles {
     private val LINES = arrayOfNulls<TileBounds>(Overlay.NOW_PLAYING.styles * SLOTS)
     private val FRAMES = arrayOfNulls<TileBounds>(Overlay.NOW_PLAYING.styles * SLOTS)
     private val LIFTS = FloatArray(Overlay.NOW_PLAYING.styles * SLOTS)
+    private val DOTS = FloatArray(Overlay.NOW_PLAYING.styles * SLOTS)
 
     /**
      * One style's parts as left, top, right, bottom extents in tile units; the title always stays. [track] is the
@@ -150,8 +154,11 @@ object NowPlayingTiles {
             val i = style * SLOTS + h
             val fx = p.frameX
             val fy = p.frameY
-            BOUNDS[i] = TileBounds(box[0] - fx - PAD, box[1] - fy - PAD, box[2] + fx + PAD, box[3] + fy + PAD)
-            if (fx > 0f) FRAMES[i] = TileBounds(box[0] - fx, box[1] - fy, box[2] + fx, box[3] + fy)
+            // The dots' row is inside the box, and inside a card's frame, so whatever the box clears they clear too.
+            val bottom = box[3] + fy + DOT_ROW
+            BOUNDS[i] = TileBounds(box[0] - fx - PAD, box[1] - fy - PAD, box[2] + fx + PAD, bottom + PAD)
+            if (fx > 0f) FRAMES[i] = TileBounds(box[0] - fx, box[1] - fy, box[2] + fx, bottom)
+            DOTS[i] = box[3] + (if (fx > 0f) fy + DOT_ROW else PAD + DOT_ROW) / 2
             val t = p.track
             if (progress && t != null) LINES[i] = TileBounds(t[0], t[1] - lift, t[2], t[1] - lift)
             LIFTS[i] = lift
@@ -194,6 +201,12 @@ object NowPlayingTiles {
         hidden: Int,
     ): Float = LIFTS[index(style, hidden)]
 
+    /** The y of the open players' dots, in tile units. */
+    internal fun dotsY(
+        style: Int,
+        hidden: Int,
+    ): Float = DOTS[index(style, hidden)]
+
     /** A card style's frame after the close-up. */
     internal fun frame(
         style: Int,
@@ -210,6 +223,13 @@ internal class NowPlayingData {
     var fraction = 0f
     var scrubbing = false
     var noProgress = false
+
+    /** How far, in px, the content follows a swipe; the card's frame and the dots stay put. */
+    var shift = 0f
+
+    /** The open players, a dot each when two or more, and the one shown, whose dot is the accent. */
+    var players = 0
+    var playerIndex = 0
     lateinit var icons: MediaIconStore<Bitmap>
 }
 
@@ -231,8 +251,14 @@ internal class NowPlayingStyles(
             style1(canvas, box, look, data)
             return
         }
-        kit.beginTile(canvas, box, bounds)
+        val scale = kit.beginTile(canvas, box, bounds)
         canvas.clipRect(bounds.left, bounds.top, bounds.right, bounds.bottom)
+        backdrop(canvas, style, look, data)
+        dots(canvas, bounds.centreX, NowPlayingTiles.dotsY(style, look.hidden), DOT_RADIUS, DOT_STEP, data)
+        // A swipe slides what plays inside the card, cut at the card's edge; the card itself does not move.
+        canvas.save()
+        clipToCard(canvas, style, look)
+        canvas.translate(data.shift / scale, 0f)
         when (style) {
             1 -> compact(canvas, look, data)
             2 -> card(canvas, look, data)
@@ -244,7 +270,93 @@ internal class NowPlayingStyles(
             8 -> uprightCard(canvas, look, data)
             else -> wordsOnly(canvas, look, data)
         }
+        canvas.restore()
         kit.endTile(canvas)
+    }
+
+    /** What stays still under a swipe: a card's frame, the strip's bar, the filling card's fill. */
+    private fun backdrop(
+        canvas: Canvas,
+        style: Int,
+        look: OverlayLook,
+        data: NowPlayingData,
+    ) {
+        when (style) {
+            2 -> {
+                val frame = NowPlayingTiles.frame(2, look.hidden)
+                round(canvas, frame.left, frame.top, frame.right, frame.bottom, 16f, kit.faint)
+            }
+
+            6 -> {
+                round(canvas, 20f, 60f, 280f, 100f, 8f, kit.faint)
+                kit.tFill.color = kit.accent
+                canvas.drawRect(20f, 60f, 26f, 100f, kit.tFill)
+            }
+
+            7 -> {
+                val frame = NowPlayingTiles.frame(7, look.hidden)
+                round(canvas, frame.left, frame.top, frame.right, frame.bottom, 14f, kit.faint)
+                if (!data.noProgress && look.shows(OverlayPart.PROGRESS)) {
+                    canvas.save()
+                    roundClip(canvas, frame.left, frame.top, frame.right, frame.bottom, 14f)
+                    kit.tFill.color = fillTint
+                    val played = frame.left + frame.width * data.fraction
+                    canvas.drawRect(frame.left, frame.top, played, frame.bottom, kit.tFill)
+                    canvas.restore()
+                }
+            }
+        }
+    }
+
+    /** Cuts the sliding content at a card's frame or the strip's edge; the tile's own clip holds the rest. */
+    private fun clipToCard(
+        canvas: Canvas,
+        style: Int,
+        look: OverlayLook,
+    ) {
+        when (style) {
+            2, 7 -> {
+                val frame = NowPlayingTiles.frame(style, look.hidden)
+                roundClip(canvas, frame.left, frame.top, frame.right, frame.bottom, if (style == 2) 16f else 14f)
+            }
+
+            6 -> {
+                canvas.clipRect(26f, 60f, 280f, 100f)
+            }
+        }
+    }
+
+    private fun roundClip(
+        canvas: Canvas,
+        left: Float,
+        top: Float,
+        right: Float,
+        bottom: Float,
+        radius: Float,
+    ) {
+        kit.rect.set(left, top, right, bottom)
+        kit.path.reset()
+        kit.path.addRoundRect(kit.rect, radius, radius, Path.Direction.CW)
+        canvas.clipPath(kit.path)
+    }
+
+    /** A dot per open player, centred on [cx] at [y], the shown one in the accent; none for fewer than two. */
+    private fun dots(
+        canvas: Canvas,
+        cx: Float,
+        y: Float,
+        radius: Float,
+        step: Float,
+        data: NowPlayingData,
+    ) {
+        val count = minOf(data.players, MAX_DOTS)
+        if (count < 2) return
+        var x = cx - step * (count - 1) / 2
+        for (i in 0 until count) {
+            kit.tFill.color = if (i == data.playerIndex) kit.accent else kit.dim
+            canvas.drawCircle(x, y, radius, kit.tFill)
+            x += step
+        }
     }
 
     private fun compact(
@@ -265,8 +377,6 @@ internal class NowPlayingStyles(
         look: OverlayLook,
         data: NowPlayingData,
     ) {
-        val frame = NowPlayingTiles.frame(2, look.hidden)
-        round(canvas, frame.left, frame.top, frame.right, frame.bottom, 16f, kit.faint)
         if (look.shows(OverlayPart.APP_ICON)) {
             round(canvas, 34f, 46f, 102f, 114f, 10f, kit.faint)
             logo(canvas, data, 68f, 80f, 40f)
@@ -331,9 +441,6 @@ internal class NowPlayingStyles(
         look: OverlayLook,
         data: NowPlayingData,
     ) {
-        round(canvas, 20f, 60f, 280f, 100f, 8f, kit.faint)
-        kit.tFill.color = kit.accent
-        canvas.drawRect(20f, 60f, 26f, 100f, kit.tFill)
         text(canvas, data.titleLine, 40f, 85f, 14f, Type.bold, kit.ink, Paint.Align.LEFT, 40f, 272f)
         if (look.shows(OverlayPart.APP_LINE)) {
             val after = 40f + kit.tText.measureText(data.titleLine) + 8f
@@ -347,18 +454,6 @@ internal class NowPlayingStyles(
         look: OverlayLook,
         data: NowPlayingData,
     ) {
-        val frame = NowPlayingTiles.frame(7, look.hidden)
-        round(canvas, frame.left, frame.top, frame.right, frame.bottom, 14f, kit.faint)
-        if (!data.noProgress && look.shows(OverlayPart.PROGRESS)) {
-            canvas.save()
-            kit.rect.set(frame.left, frame.top, frame.right, frame.bottom)
-            kit.path.reset()
-            kit.path.addRoundRect(kit.rect, 14f, 14f, Path.Direction.CW)
-            canvas.clipPath(kit.path)
-            kit.tFill.color = fillTint
-            canvas.drawRect(frame.left, frame.top, frame.left + frame.width * data.fraction, frame.bottom, kit.tFill)
-            canvas.restore()
-        }
         if (look.shows(OverlayPart.APP_ICON)) logo(canvas, data, 52f, 80f, 32f)
         text(canvas, data.titleLine, 78f, 76f, 15f, Type.bold, kit.ink, Paint.Align.LEFT, 78f, 270f)
         if (look.shows(OverlayPart.APP_LINE)) {
@@ -462,7 +557,10 @@ internal class NowPlayingStyles(
         }
     }
 
-    /** The progress line from [x1] to [x2] at [y], played part in the accent; none when hidden or a dial scrubs. */
+    /**
+     * The progress line from [x1] to [x2] at [y], played part in the accent, and the dot at its end that a finger drags
+     * to seek; none when hidden or a dial scrubs.
+     */
     private fun progress(
         canvas: Canvas,
         look: OverlayLook,
@@ -478,7 +576,10 @@ internal class NowPlayingStyles(
         stroke.color = kit.faint
         canvas.drawLine(x1, y, x2, y, stroke)
         stroke.color = kit.accent
-        canvas.drawLine(x1, y, x1 + (x2 - x1) * data.fraction, y, stroke)
+        val played = x1 + (x2 - x1) * data.fraction
+        canvas.drawLine(x1, y, played, y, stroke)
+        kit.tFill.color = kit.accent
+        canvas.drawCircle(played, y, if (data.scrubbing) TILE_THUMB_HELD else TILE_THUMB, kit.tFill)
     }
 
     /**
@@ -491,9 +592,16 @@ internal class NowPlayingStyles(
         look: OverlayLook,
         data: NowPlayingData,
     ) {
+        // The dots keep the bottom row; the swipe moves the rest, cut at the box (and the thumb's reach below it).
+        val bottom = box.bottom - kit.nowPx(NowPlayingTiles.DOT_ROW)
+        dots(canvas, box.centerX(), (bottom + box.bottom) / 2, kit.nowPx(DOT_RADIUS), kit.nowPx(DOT_STEP), data)
+        val thumb = kit.dp(THUMB_HELD_DP) / 2
+        canvas.save()
+        canvas.clipRect(box.left - thumb, box.top, box.right + thumb, bottom + thumb)
+        canvas.translate(data.shift, 0f)
         val noLine = data.noProgress || !look.shows(OverlayPart.PROGRESS)
         val size = kit.nowPx(ControlSurface.LOGO_DP)
-        val cy = box.centerY() - (if (noLine) 0f else kit.dp(PROGRESS_BELOW_DP) / 2)
+        val cy = (box.top + bottom) / 2 - (if (noLine) 0f else kit.dp(PROGRESS_BELOW_DP) / 2)
         val withLogo = look.shows(OverlayPart.APP_ICON)
         if (withLogo) {
             val cx = box.left + size / 2
@@ -522,10 +630,19 @@ internal class NowPlayingStyles(
         if (look.shows(OverlayPart.APP_LINE)) {
             canvas.drawText(data.subLine, textX, cy + kit.subPaint.textSize + kit.dp(Space.S), kit.subPaint)
         }
-        // The progress line only when no dial scrubs; then it can be slid itself.
-        if (noLine) return
+        // The progress line only when no dial scrubs; then its dot can be slid itself.
+        if (!noLine) progressLine(canvas, box, bottom, data)
+        canvas.restore()
+    }
+
+    /** The first style's progress line across [box] at [progressY], and its dot. */
+    private fun progressLine(
+        canvas: Canvas,
+        box: RectF,
+        progressY: Float,
+        data: NowPlayingData,
+    ) {
         val stroke = kit.stroke
-        val progressY = box.bottom
         stroke.color = kit.faint
         stroke.strokeWidth = kit.dp(PROGRESS_STROKE_DP)
         canvas.drawLine(box.left, progressY, box.right, progressY, stroke)
@@ -554,6 +671,15 @@ internal class NowPlayingStyles(
         const val LOGO_ROUNDING = 0.22f
         const val PROGRESS_BELOW_DP = 16f
         const val PROGRESS_STROKE_DP = 2f
+
+        /** The players' dots, in tile units (dp in the first style); past [MAX_DOTS] players no more are drawn. */
+        const val DOT_RADIUS = 3f
+        const val DOT_STEP = 10f
+        const val MAX_DOTS = 8
+
+        /** The progress line's dot in the tile styles, at rest and held, in tile units. */
+        const val TILE_THUMB = 4f
+        const val TILE_THUMB_HELD = 6f
         const val THUMB_DP = 8f
         const val THUMB_HELD_DP = 14f
     }

@@ -132,7 +132,7 @@ object PieceGeometry {
     ) {
         val px = density * mediaScale
         val halfW = ControlSurface.NOW_PLAYING_WIDTH_DP * px / 2
-        val halfH = ControlSurface.NOW_PLAYING_HEIGHT_DP * px / 2
+        val halfH = (ControlSurface.NOW_PLAYING_HEIGHT_DP + NowPlayingTiles.DOT_ROW) * px / 2
         rect(out, 0, nx * w - halfW, ny * h - halfH, nx * w + halfW, ny * h + halfH)
     }
 
@@ -216,7 +216,8 @@ class SurfacePainter(
 
     /**
      * The piece that says what is playing in [look]'s style and parts: logo (or an empty frame), the two text lines
-     * and, unless a dial scrubs, the progress line with its thumb at [fraction].
+     * and, unless a dial scrubs, the progress line with its thumb at [fraction]. The content slides [shift] px inside
+     * the card for a swipe; a dot per open player sits in the row under it when [players] is two or more.
      */
     fun drawNowPlaying(
         canvas: Canvas,
@@ -230,7 +231,13 @@ class SurfacePainter(
         icons: MediaIconStore<Bitmap>,
         titleSize: Float = 0f,
         look: OverlayLook,
+        shift: Float = 0f,
+        players: Int = 0,
+        playerIndex: Int = 0,
     ) {
+        nowData.shift = shift
+        nowData.players = players
+        nowData.playerIndex = playerIndex
         nowData.app = app
         nowData.titleLine = titleLine
         nowData.subLine = subLine
