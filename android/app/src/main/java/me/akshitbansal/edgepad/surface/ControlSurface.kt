@@ -1643,8 +1643,9 @@ class ControlSurface(
                 scrubTo(x)
             }
 
-            // The card itself, off its buttons and its dot: a slide sideways switches the player.
-            media && nowPlayingOn && dial < 0 && switching() && nowPlayingBox.contains(x, y) -> {
+            // The card itself, off its buttons and its dot, with another player to go to: a slide sideways switches.
+            // With one player the card takes no touch, and the trackpad under it works as it always did.
+            media && nowPlayingOn && dial < 0 && swipeable() && nowPlayingBox.contains(x, y) -> {
                 swipingCard = true
                 // Caught mid-slide, the card goes on from where it is.
                 cardSlide.cancel()
@@ -1915,6 +1916,9 @@ class ControlSurface(
 
     /** Whether this laptop switches players at a swipe of the card (FEATURE mediaswitch). */
     private fun switching(): Boolean = !trackpadOnly && Feature.MEDIA_SWITCH in state.features
+
+    /** Whether the card takes a sideways slide: only when there is another player to slide to. */
+    private fun swipeable(): Boolean = switching() && state.mediaCount > 1
 
     /** What plays slides to [target] px over a reveal's time, from wherever it is. */
     private fun slideCard(target: Float) {
