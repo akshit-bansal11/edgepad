@@ -409,12 +409,18 @@ internal sealed class MacroStore : IMacroRunner
                     .Where(other => other.Scene && !Same(other.Name, scene.Name))
                     .Select(other => other.Name)
                     .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                // An app this scene opens too stays open: closing it would only race the scene's own raise.
+                var wanted = current
+                    .Where(macro => macro.Kind == MacroKind.Open && macro.Folder is { } folder && Same(folder, scene.Name))
+                    .Select(macro => macro.Target)
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
                 for (var index = 0; index < current.Count; index++)
                 {
                     var macro = current[index];
                     if (macro.Kind == MacroKind.Open
                         && macro.Folder is { } name
                         && others.Contains(name)
+                        && !wanted.Contains(macro.Target)
                         && StateOf(macro) is OpenState.Open or OpenState.Front)
                     {
                         Act(index, macro, "close", target => target.Close(macro));

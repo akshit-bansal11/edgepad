@@ -862,6 +862,24 @@ public sealed class MacroStoreTests : IDisposable
     }
 
     [Fact]
+    public void ASceneWithCloseOthersKeepsAnAppItOpensToo()
+    {
+        var windows = new MacroOpenWatcherTests.FakeWindows { State = _ => OpenState.Open };
+        var store = new MacroStore(MacrosFile, launcher, work => work(), windows, _ => Task.CompletedTask);
+        store.Save(
+            [
+                new Macro("Browser", "browser.exe", null, Folder: "Play"),
+                new Macro("Game", "game.exe", null, Folder: "Play"),
+                new Macro("Browser", "BROWSER.exe", null, Folder: "Work"),
+            ],
+            [new MacroFolder("Play", true, false), new MacroFolder("Work", true, true)]);
+
+        Assert.True(store.LaunchScene(2));
+
+        Assert.Equal(["Close Game", "Raise Browser"], windows.Calls);
+    }
+
+    [Fact]
     public void ASceneWithoutCloseOthersClosesNothing()
     {
         var windows = new MacroOpenWatcherTests.FakeWindows { State = _ => OpenState.Open };

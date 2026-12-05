@@ -317,9 +317,14 @@ public final class MacroStore {
         guard started else { return false }
         let members = current.filter { $0.kind == .open && $0.folder == scene.name }
         let sceneNames = Set(folders.filter(\.scene).map(\.name))
+        // An app this scene opens too stays open: closing it would only race the scene's own raise.
+        let wanted = Set(members.map(\.target))
         let others =
             scene.closeOthers
-            ? current.filter { $0.kind == .open && $0.folder != scene.name && sceneNames.contains($0.folder ?? "") }
+            ? current.filter {
+                $0.kind == .open && $0.folder != scene.name && sceneNames.contains($0.folder ?? "")
+                    && !wanted.contains($0.target)
+            }
             : []
         Log.write("Scene \(number): \(members.count) macros, closing others: \(scene.closeOthers)")
         schedule { [self] in
