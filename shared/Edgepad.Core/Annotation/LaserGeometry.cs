@@ -17,6 +17,71 @@ internal static class LaserGeometry
     /// <summary>Samples per trail segment after smoothing.</summary>
     internal const int Subdivisions = 4;
 
+    /// <summary>The laser pen's line stays fully shown this long after the finger lifts.</summary>
+    public const long PenHoldMs = 600;
+
+    /// <summary>Then it fades to nothing over this long, and is removed.</summary>
+    public const long PenFadeMs = 400;
+
+    /// <summary>The glow's radius as a multiple of the dot's radius r.</summary>
+    public const float GlowRadiusFactor = 2.5f;
+
+    /// <summary>The trail's head is this many dot radii wide (its tail is 0), colour <see cref="TrailArgb"/>.</summary>
+    public const float TrailWidthFactor = 1.2f;
+
+    /// <summary>The soft halo under the trail: this many dot radii wide at <see cref="TrailHaloAlpha"/>.</summary>
+    public const float TrailHaloWidthFactor = 2.5f;
+
+    public const float TrailHaloAlpha = 0.35f;
+
+    public const uint TrailArgb = 0xFFFF3A3A;
+
+    /// <summary>The laser pen line's three strokes, in dot radii and ARGB: halo, core, centre. Round caps and joins.</summary>
+    public const float PenHaloWidthFactor = 2.6f;
+
+    public const uint PenHaloArgb = 0x73FF2020;
+    public const float PenCoreWidthFactor = 0.8f;
+    public const uint PenCoreArgb = 0xFFFF3A3A;
+    public const float PenCentreWidthFactor = 0.3f;
+    public const uint PenCentreArgb = 0xE6FFFFFF;
+
+    /// <summary>One stop of the laser's radial glow: where (0 centre, 1 edge of the radius) and which colour.</summary>
+    internal readonly record struct GlowStop(float Offset, uint Argb);
+
+    /// <summary>The glow, identical on every laptop and on the phone (Kotlin and Swift twins carry the same numbers).</summary>
+    internal static IReadOnlyList<GlowStop> GlowStops { get; } =
+    [
+        new(0.00f, 0xFFFFFFFF),
+        new(0.09f, 0xFFFFFFFF),
+        new(0.13f, 0xFFFFE3E3),
+        new(0.24f, 0xFFFF4A4A),
+        new(0.34f, 0xC7FF2828),
+        new(0.50f, 0x5CFF1E1E),
+        new(0.66f, 0x1FFF1414),
+        new(0.80f, 0x00FF0000),
+        new(1.00f, 0x00FF0000),
+    ];
+
+    /// <summary>
+    /// The laser pen line's alpha 0..1: 1 while the finger is down (<paramref name="releasedMs"/> null) and for
+    /// <see cref="PenHoldMs"/> after it lifts, then linear to 0 over <see cref="PenFadeMs"/>.
+    /// </summary>
+    public static float PenAlpha(long nowMs, long? releasedMs)
+    {
+        if (releasedMs is not { } released)
+        {
+            return 1f;
+        }
+
+        var since = nowMs - released;
+        if (since <= PenHoldMs)
+        {
+            return 1f;
+        }
+
+        return since >= PenHoldMs + PenFadeMs ? 0f : 1f - ((since - PenHoldMs) / (float)PenFadeMs);
+    }
+
     /// <summary>1 until <see cref="WatchdogMs"/> after the last event, then linearly to 0 over <see cref="FadeMs"/>.</summary>
     public static float Visibility(long nowMs, long lastEventMs)
     {

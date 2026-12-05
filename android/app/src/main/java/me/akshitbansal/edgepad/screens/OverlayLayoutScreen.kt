@@ -8,7 +8,6 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.RoundedCorner
 import android.view.View
-import android.view.WindowInsets
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeProvider
 import android.widget.FrameLayout
@@ -19,7 +18,6 @@ import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.buzz
-import me.akshitbansal.edgepad.link.blob.MediaIconStore
 import me.akshitbansal.edgepad.protocol.BatteryKind
 import me.akshitbansal.edgepad.surface.BatteryChips
 import me.akshitbansal.edgepad.surface.BatteryRow
@@ -197,8 +195,6 @@ object OverlayLayoutScreen {
         private val fontScale = context.resources.configuration.fontScale
         private val panel = OverlayPanel()
 
-        // The floor under the navigation bar the surface keeps every overlay above, in px.
-        private var placeInset = 0f
         private val half = FloatArray(2)
         private val placed = FloatArray(2)
         private val previewBox = RectF()
@@ -218,7 +214,6 @@ object OverlayLayoutScreen {
 
         // The part that cannot be moved is the same painter with every colour at 38 %: no layer, no bitmap.
         private val dimPainter = newPainter(true)
-        private val icons = MediaIconStore(MediaIconStore.Companion::decodeBitmap)
         private var perimeter = Perimeter(1f, 1f, 1f)
         private val dials: List<Dial> =
             run {
@@ -322,30 +317,9 @@ object OverlayLayoutScreen {
             contentDescription = context.getString(R.string.widgets_layout_title)
         }
 
-        // AND-A-25: what the surface keeps for itself, drawn as faint ghosts and kept clear of by a dragged piece.
-        // Rebuilt when the size is known, so drawing and dragging allocate nothing.
+        // AND-A-25: the top buttons, drawn as faint ghosts. A piece may be dragged over them or over a dial: the owner
+        // places it, and on the surface it sits behind them. Rebuilt when the size is known, so drawing allocates nothing.
         private val ghosts = ArrayList<RectF>()
-        private val probe = RectF()
-        private val corners = BooleanArray(Perimeter.CORNERS) { hasDial(it) }
-
-        private fun hasDial(corner: Int): Boolean =
-            if (settings.splitCorners) {
-                (0 until Perimeter.SLOTS).any { CornerSlots.corner(it) == corner && settings.slot(it) != null }
-            } else {
-                settings.corner(corner) != null
-            }
-
-        override fun onAttachedToWindow() {
-            super.onAttachedToWindow()
-            readInset()
-        }
-
-        /** The same floor the surface reads: the navigation bar's height whether or not it shows, and a margin. */
-        private fun readInset() {
-            val insets = rootWindowInsets
-            val navigation = insets?.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())?.bottom ?: 0
-            placeInset = OverlayPlacement.bottomInsetPx(navigation, density)
-        }
 
         override fun onSizeChanged(
             w: Int,
@@ -369,20 +343,6 @@ object OverlayLayoutScreen {
                 val cx = w / 2f + (i - 1.5f) * step
                 ghosts.add(RectF(cx - touch / 2, top - touch / 2, cx + touch / 2, top + touch / 2))
             }
-            val along = settings.dialLength * density
-            val depth = RULER_DEPTH_DP * density
-            for (at in 0 until Perimeter.CORNERS) {
-                if (!corners[at]) continue
-                val right = at == 1 || at == 2
-                val bottom = at >= 2
-                val x0 = if (right) w - along else 0f
-                val x1 = if (right) w.toFloat() else along
-                val y0 = if (bottom) h - along else 0f
-                val y1 = if (bottom) h.toFloat() else along
-                // The ruler bends round the corner: one strip along each of the two edges.
-                ghosts.add(RectF(x0, if (bottom) h - depth else 0f, x1, if (bottom) h.toFloat() else depth))
-                ghosts.add(RectF(if (right) w - depth else 0f, y0, if (right) w.toFloat() else depth, y1))
-            }
         }
 
         /** What the surface places when it is sized: the dial spans, the top row and the battery strip. */
@@ -390,7 +350,6 @@ object OverlayLayoutScreen {
             w: Int,
             h: Int,
         ) {
-            readInset()
             var round = 0
             val insets = rootWindowInsets
             if (insets != null) {
@@ -427,15 +386,6 @@ object OverlayLayoutScreen {
             DialSpan.compute(centres, along, perimeter.length, keepOut, DIAL_GAP_DP * density, after, before)
         }
 
-        /** Whether a piece centred at [at] would sit on something the surface keeps for itself. */
-        private fun blocked(
-            item: OverlayItem,
-            at: Pair<Float, Float>,
-        ): Boolean {
-            bounds(item, probe, at)
-            return ghosts.any { RectF.intersects(it, probe) }
-        }
-
         // ANDU-6: each overlay is a node a screen reader can move a cell at a time, and open the side panel of.
         private var nodes = newNodes()
 
@@ -463,7 +413,7 @@ object OverlayLayoutScreen {
 
         /**
          * One grid cell on x ([dx]) or y ([dy]) from where [item] is drawn, kept above the same floor as a drag and
-         * stored as a drag's end is; false when the drawn place would not move, or onto a ghost.
+         * stored as a drag's end is; false when the drawn place would not move.
          */
         private fun nudge(
             item: OverlayItem,
@@ -475,7 +425,7 @@ object OverlayLayoutScreen {
             val y = if (dy == 0) fy else Nudge.step(fy, height, dy, density)
             val at = clamped(item, x, y)
             val still = abs(at.first - fx) < SAME && abs(at.second - fy) < SAME
-            if (still || blocked(item, at)) return false
+            if (still) return false
             item.at = at
             settings.setOverlayAt(item.overlay, at.first, at.second)
             invalidate()
@@ -579,12 +529,12 @@ object OverlayLayoutScreen {
             halves(item, true)
             val w = width.toFloat()
             val h = height.toFloat()
-            OverlayPlacement.clampFractions(x, y, half[0], half[1], w, h, placeInset, placed)
+            OverlayPlacement.clampFractions(x, y, half[0], half[1], w, h, placed)
             return placed[0] to placed[1]
         }
 
         /**
-         * The one funnel for where [item] is: drawing, hit tests, the ghost probe, the screen reader's bounds and the
+         * The one funnel for where [item] is: drawing, hit tests, the screen reader's bounds and the
          * drag all read it. Its drawn box, centred where the surface puts a box wanted at [at].
          */
         private fun bounds(
@@ -600,7 +550,6 @@ object OverlayLayoutScreen {
                 half[1],
                 width.toFloat(),
                 height.toFloat(),
-                placeInset,
                 placed,
             )
             val cx = placed[0]
@@ -701,8 +650,12 @@ object OverlayLayoutScreen {
                     scrubOnADial,
                     false,
                     SAMPLE_PLAYED,
-                    icons,
+                    null,
+                    null,
                     look = look,
+                    // Both arrows, so their row is seen where the card is placed.
+                    hasPrevious = true,
+                    hasNext = true,
                 )
                 return
             }
@@ -779,11 +732,9 @@ object OverlayLayoutScreen {
                     if (movedFar(event)) removeCallbacks(holdTick)
                     // Kept above the same floor the surface keeps it above, so the drag stops where the surface would.
                     val at = clamped(item, snap(event.x, width), snap(event.y, height))
-                    // A move onto a ghost is not taken: the piece waits where it was until the finger is clear.
-                    if (!blocked(item, at)) {
-                        item.at = at
-                        setOnCentre(at.first, at.second)
-                    }
+                    // Anywhere on the screen, over a dial or a button too: where to put it is the owner's call.
+                    item.at = at
+                    setOnCentre(at.first, at.second)
                 }
 
                 MotionEvent.ACTION_UP -> {
@@ -844,7 +795,6 @@ object OverlayLayoutScreen {
                     RoundedCorner.POSITION_BOTTOM_RIGHT,
                     RoundedCorner.POSITION_BOTTOM_LEFT,
                 )
-            const val RULER_DEPTH_DP = 44f
             const val LONG_PRESS_MS = 500L
             const val LONG_PRESS_SLOP_DP = 12f
 

@@ -81,6 +81,11 @@ public sealed partial class IdsFixtureTests
             ["OPEN_APPS"] = Feature.OpenApps,
             ["SEEK"] = Feature.Seek,
             ["NAV_KEYS"] = Feature.NavKeys,
+            ["MACRO_FOLDERS"] = Feature.MacroFolders,
+            ["MEDIA_SWITCH"] = Feature.MediaSwitch,
+            ["ANNOTATE2"] = Feature.Annotate2,
+            ["SCREEN_PEEK"] = Feature.ScreenPeek,
+            ["QR_PAIR"] = Feature.QrPair,
         };
 
         Assert.Equal(expected, actual);

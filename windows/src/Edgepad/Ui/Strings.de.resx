@@ -590,9 +590,6 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Clip_FromPhone" xml:space="preserve">
     <value>Handy</value>
   </data>
-  <data name="Clip_Meta" xml:space="preserve">
-    <value>{0} · {1}</value>
-  </data>
   <data name="Clip_JustNow" xml:space="preserve">
     <value>Gerade eben</value>
   </data>
@@ -619,9 +616,6 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   </data>
   <data name="Clip_NotCopied" xml:space="preserve">
     <value>Die Zwischenablage war nicht verfügbar. Versuche es erneut.</value>
-  </data>
-  <data name="Clip_HotkeyTaken" xml:space="preserve">
-    <value>Win+Alt+V wird von einer anderen App verwendet, daher ist das Tastenkürzel aus.</value>
   </data>
   <data name="Xfer_SentOne" xml:space="preserve">
     <value>{0} gesendet</value>
@@ -842,5 +836,47 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   </data>
   <data name="Balloon_PairAgain" xml:space="preserve">
     <value>{0} muss neu gekoppelt werden. Starte die Kopplung auf dem Telefon.</value>
+  </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>Öffnen</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>Tastenkürzel</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>Befehl</value>
+  </data>
+  <data name="Macro_PressKeys" xml:space="preserve">
+    <value>Tasten drücken</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>Einzugebender Text</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>Kein Ordner</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>Ordner</value>
+  </data>
+  <data name="Macro_FolderAdd" xml:space="preserve">
+    <value>Neuer Ordner</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>Ordnername</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>Szene</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>Apps der anderen Szenen schließen</value>
+  </data>
+  <data name="Hotkey_Reset" xml:space="preserve">
+    <value>Zurücksetzen</value>
+  </data>
+  <data name="Hotkey_Taken" xml:space="preserve">
+    <value>Eine andere App verwendet {0}.</value>
   </data>
 </root>

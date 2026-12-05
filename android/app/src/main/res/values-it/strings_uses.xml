@@ -37,6 +37,8 @@
   <string name="uses_perm_overlay_body">Solo per i comandi fluttuanti che attivi tu. Android ti porta alla sua pagina delle impostazioni; Edgepad non lo chiede mai altrimenti.</string>
   <string name="uses_perm_vibrate_title">Controllo vibrazione</string>
   <string name="uses_perm_vibrate_body">Solo per il feedback aptico, che puoi disattivare nella pagina Accessibilità. Android lo concede con l’app e non lo chiede mai.</string>
+  <string name="uses_perm_camera_title">Usare la fotocamera</string>
+  <string name="uses_perm_camera_body">Solo per Scansiona QR nella pagina Dispositivi, per leggere il codice che un portatile mostra durante l\'abbinamento. La fotocamera funziona solo mentre lo scanner è aperto, non viene salvato né inviato nulla e Android chiede prima.</string>
 
   <string-array name="uses_out_keys">
     <item>Il tuo input</item>

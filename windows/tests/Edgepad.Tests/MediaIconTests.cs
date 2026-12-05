@@ -1,4 +1,5 @@
 using Edgepad.Controls;
+using Windows.Storage.Streams;
 using Xunit;
 
 namespace Edgepad.Tests;
@@ -6,32 +7,35 @@ namespace Edgepad.Tests;
 public sealed class MediaIconTests
 {
     [Theory]
-    [InlineData(true, true, true, (int)MediaIcon.Pick.Thumbnail)]
-    [InlineData(true, true, false, (int)MediaIcon.Pick.Thumbnail)]
-    [InlineData(true, false, true, (int)MediaIcon.Pick.None)]
-    [InlineData(false, true, true, (int)MediaIcon.Pick.AppIcon)]
-    [InlineData(false, true, false, (int)MediaIcon.Pick.None)]
-    [InlineData(false, false, false, (int)MediaIcon.Pick.None)]
-    public void ChoosePrefersBrowserArtworkThenTheExe(bool browser, bool thumbnail, bool exe, int expected) =>
-        Assert.Equal((MediaIcon.Pick)expected, MediaIcon.Choose(browser, thumbnail, exe));
+    [InlineData(true, true, true, true, false)]
+    [InlineData(true, true, false, true, false)]
+    [InlineData(true, false, true, false, false)]
+    [InlineData(false, true, true, true, true)]
+    [InlineData(false, true, false, true, false)]
+    [InlineData(false, false, true, false, true)]
+    [InlineData(false, false, false, false, false)]
+    public void ArtworkForAnyPlayerWithAThumbnailAndTheAppIconOnlyOutsideBrowsers(bool browser, bool thumbnail, bool exe, bool art, bool appIcon) =>
+        Assert.Equal(new MediaIcon.Plan(art, appIcon), MediaIcon.Choose(browser, thumbnail, exe));
 
     [Fact]
-    public void ArtworkIsLabelledArtworkAndAnAppByTheTextTheCardShows()
+    public void TheAppKeyIsTheAppAndTheArtKeyFollowsTheTrackForEveryPlayer()
     {
-        Assert.Equal("artwork", MediaIcon.Label(MediaIcon.Pick.Thumbnail, "Chrome"));
-        Assert.Equal("Spotify", MediaIcon.Label(MediaIcon.Pick.AppIcon, "Spotify"));
-        // The app text the phone shows for VLC read from its window title, not the process name "VLC".
-        Assert.Equal("VLC media player", MediaIcon.Label(MediaIcon.Pick.AppIcon, "VLC media player"));
+        var player = new MediaState("a", "Spotify", true, 0, 0, 0, "A - B", "Spotify.exe", RandomAccessStreamReference.CreateFromUri(new Uri("file:///cover.jpg")));
+        Assert.Equal(MediaIcon.AppKey(player), MediaIcon.AppKey(player with { NowPlayingFull = "C - D" }));
+        Assert.NotEqual(MediaIcon.AppKey(player), MediaIcon.AppKey(player with { App = "Spotify Premium" }));
+        Assert.NotEqual(MediaIcon.ArtKey(player), MediaIcon.ArtKey(player with { NowPlayingFull = "C - D" }));
+        Assert.Equal(MediaIcon.ArtKey(player), MediaIcon.ArtKey(player with { Playing = false }));
+        Assert.Equal("", MediaIcon.AppKey(MediaSessions.Nothing));
+        Assert.Equal("", MediaIcon.ArtKey(MediaSessions.Nothing));
     }
 
     [Fact]
-    public void TheKeyFollowsTheTrackInABrowserAndTheAppElsewhere()
+    public void WithoutAThumbnailOnlyVlcHasAnArtKey()
     {
-        var browser = new MediaState("a", "Chrome", true, 0, 0, 0, "A - B", "chrome.exe");
-        Assert.NotEqual(MediaIcon.Key(browser), MediaIcon.Key(browser with { NowPlayingFull = "C - D" }));
-        var player = new MediaState("a", "Spotify", true, 0, 0, 0, "A - B", "Spotify.exe");
-        Assert.Equal(MediaIcon.Key(player), MediaIcon.Key(player with { NowPlayingFull = "C - D" }));
-        Assert.NotEqual(MediaIcon.Key(player), MediaIcon.Key(player with { App = "Spotify Premium" }));
-        Assert.Equal("", MediaIcon.Key(MediaSessions.Nothing));
+        var spotify = new MediaState("a", "Spotify", true, 0, 0, 0, "A - B", "Spotify.exe");
+        var vlc = new MediaState("a", "VLC media player", true, 0, 0, 0, "A - B", "vlc.exe");
+        Assert.Equal("", MediaIcon.ArtKey(spotify));
+        Assert.NotEqual("", MediaIcon.ArtKey(vlc));
+        Assert.NotEqual(MediaIcon.ArtKey(vlc), MediaIcon.ArtKey(vlc with { NowPlayingFull = "C - D" }));
     }
 }

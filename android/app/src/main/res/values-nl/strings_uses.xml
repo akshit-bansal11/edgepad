@@ -37,6 +37,8 @@
   <string name="uses_perm_overlay_body">Alleen voor de zwevende regelaars die je zelf aanzet. Android stuurt je naar de eigen instellingenpagina; Edgepad vraagt het anders nooit.</string>
   <string name="uses_perm_vibrate_title">Trilling bedienen</string>
   <string name="uses_perm_vibrate_body">Alleen voor haptische feedback, die je uitzet op de pagina Toegankelijkheid. Android geeft dit mee met de app en vraagt er nooit om.</string>
+  <string name="uses_perm_camera_title">Camera gebruiken</string>
+  <string name="uses_perm_camera_body">Alleen voor QR scannen op de pagina Apparaten, om de code te lezen die een laptop bij het koppelen toont. De camera werkt alleen zolang de scanner open is, er wordt niets bewaard of verstuurd, en Android vraagt het eerst.</string>
 
   <string-array name="uses_out_keys">
     <item>Jouw invoer</item>

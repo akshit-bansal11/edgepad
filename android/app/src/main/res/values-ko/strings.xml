@@ -298,7 +298,7 @@
   <string name="updates_release_notes">릴리스 노트</string>
   <string name="update_available">업데이트 가능</string>
   <string name="licences_title">라이선스</string>
-  <string name="licences_body">Lato (서체): SIL Open Font License 1.1\nLucide (아이콘): ISC License\nAndroidSVG (플레이어 로고 표시): Apache License 2.0</string>
+  <string name="licences_body">Lato (서체): SIL Open Font License 1.1\nLucide (아이콘): ISC License\nAndroidSVG (플레이어 로고 표시): Apache License 2.0\nZXing (QR 코드 읽기): Apache License 2.0\nCameraX (카메라): Apache License 2.0</string>
   <string name="about_sends">이 휴대전화가 보내는 것은 github.com의 업데이트 확인과 직접 선택한 업데이트 다운로드뿐이에요. 노트북 앱이 연결하는 대상과 시점은 Edgepad가 사용하는 것에 나와 있어요.</string>
   <string name="updates_install_failed">업데이트를 설치하지 못했어요. 릴리스 페이지에서 다운로드해 직접 설치하세요.</string>
   <string name="settings_version">Edgepad %1$s · 프로토콜 %2$d</string>
@@ -569,4 +569,22 @@
   <string name="whats_new_530_nav">제스처로 노트북에서 뒤로 가기와 앞으로 가기를 실행할 수 있습니다.</string>
   <string name="whats_new_530_screens">설정에 화면 페이지와 모션 줄이기 스위치가 생겼습니다.</string>
   <string name="whats_new_530_hold">한 손가락 길게 누르기는 계속 끌기로 동작합니다. 트랙패드 설정에서 도형 그리기로 바꿀 수 있습니다.</string>
+  <string name="macros_all">전체</string>
+  <string name="macros_scene_launch">모두 실행</string>
+  <string name="macros_scene_chip">장면 %1$s</string>
+  <string name="surface_next_player">다음 플레이어</string>
+  <string name="surface_previous_player">이전 플레이어</string>
+  <string name="widget_description">노트북용 미디어 키</string>
+  <string name="annotate_tool_shapes">도형</string>
+  <string name="annotate_tool_eraser">지우개</string>
+  <string name="annotate_tool_laser_pen">레이저 펜</string>
+  <string name="annotate_colour">색상</string>
+  <string name="annotate_more">더보기</string>
+  <string name="annotate_laser_size">레이저 크기</string>
+  <string name="annotate_peek">노트북 화면</string>
+  <string name="annotate_peek_refresh">새로고침</string>
+  <string name="scan_qr">QR 스캔</string>
+  <string name="type_a_code">코드 입력</string>
+  <string name="link_qr_gone">이 QR 코드는 이미 사용되었거나 만료되었어요. 노트북에서 새 코드를 표시하세요.</string>
+  <string name="camera_denied">Edgepad의 카메라 접근이 꺼져 있어요. Android 설정에서 허용하거나 코드를 입력하세요.</string>
 </resources>

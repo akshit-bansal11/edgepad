@@ -1,19 +1,25 @@
 package me.akshitbansal.edgepad.link
 
+import android.graphics.Bitmap
+import me.akshitbansal.edgepad.link.blob.MediaIconStore
 import me.akshitbansal.edgepad.protocol.Feature
 
 /**
  * What the notification that keeps the links alive says: the laptop the screens are on, and how many more are
  * connected beside it. [reconnecting] is a link that dropped and is being won back, with nothing connected, where the
  * notification says so instead of vanishing. [sharing] says clipboard sharing is live with the laptop it names, which
- * is the only time it has anything to say about what a tap sends. Data, so a notification is only rewritten when this
- * actually changed.
+ * is the only time it has anything to say about what a tap sends. [playing] and [app] are what plays on that laptop and
+ * in which app, empty for nothing, and [cover] its picture when the laptop sent one: the lock screen shows them. Data,
+ * so a notification is only rewritten when this actually changed.
  */
 data class LinkNotice(
     val name: String,
     val others: Int,
     val reconnecting: Boolean = false,
     val sharing: Boolean = false,
+    val playing: String = "",
+    val app: String = "",
+    val cover: Bitmap? = null,
 )
 
 /**
@@ -34,7 +40,15 @@ internal fun linkNotice(
         val back = lost.firstOrNull { it === selected } ?: lost.firstOrNull() ?: return null
         return LinkNotice(nameOf(back), 0, reconnecting = true)
     }
-    return LinkNotice(nameOf(shown), live.size - 1, sharing = clipboard && Feature.CLIPBOARD in shown.state.features)
+    val state = shown.state
+    return LinkNotice(
+        nameOf(shown),
+        live.size - 1,
+        sharing = clipboard && Feature.CLIPBOARD in state.features,
+        playing = state.nowPlaying,
+        app = state.app,
+        cover = state.mediaIcons.get(MediaIconStore.ARTWORK),
+    )
 }
 
 private fun nameOf(laptop: Laptop): String = laptop.state.laptopName?.takeIf { it.isNotEmpty() } ?: laptop.name

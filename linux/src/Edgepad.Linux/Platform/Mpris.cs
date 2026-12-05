@@ -217,6 +217,36 @@ internal sealed class Mpris : IDisposable
         return choice is null ? MediaState.Nothing : MprisMap.ToState(choice);
     }
 
+    /// <summary>0-based place of the followed player among the open ones (first seen first) and how many are open, as of the last poll.</summary>
+    public (int Index, int Count) Players
+    {
+        get
+        {
+            lock (gate)
+            {
+                return (pick.Index, pick.Count);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Pins the next (+1) or previous (-1) open player, wrapping. False, and nothing changed, with fewer than two open. The
+    /// followed player is forgotten, so the next command or poll reads the bus afresh and honours the pin.
+    /// </summary>
+    public bool Switch(int delta)
+    {
+        lock (gate)
+        {
+            if (!pick.Switch(delta, Environment.TickCount64))
+            {
+                return false;
+            }
+
+            followed = null;
+            return true;
+        }
+    }
+
     /// <summary>
     /// Asks the followed player to PlayPause, Next or Previous. False, so the media key goes instead, only when there
     /// is no player to ask: none found, or the one asked is gone or has no such method. A slow player that missed the

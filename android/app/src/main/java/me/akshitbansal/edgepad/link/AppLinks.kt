@@ -3,6 +3,7 @@ package me.akshitbansal.edgepad.link
 import android.os.Handler
 import android.os.Looper
 import me.akshitbansal.edgepad.link.blob.AppBlobSink
+import me.akshitbansal.edgepad.link.blob.BlobReceiver
 import me.akshitbansal.edgepad.link.blob.MediaIconSink
 import me.akshitbansal.edgepad.link.blob.PermSink
 import me.akshitbansal.edgepad.link.notify.NotificationSink
@@ -60,6 +61,10 @@ class AppLinks(
     /** Told, on the main thread, that a laptop's [LaptopState.permAsks] got a new approval. */
     var onPermAsk: ((Laptop) -> Unit)? = null
 
+    /** Handed, on the main thread, each picture of a laptop's screen (a JPEG) Annotate asked for. Not kept here. */
+    var onScreenPeek: ((Laptop, ByteArray) -> Unit)? = null
+
+    private val peekLinks = ArrayList<ManagedLink>()
     private val permLinks = ArrayList<ManagedLink>()
     private val mediaLinks = ArrayList<ManagedLink>()
     private val notifyLinks = ArrayList<ManagedLink>()
@@ -94,6 +99,18 @@ class AppLinks(
                     post { if (mediaLinks.any { it === link }) onMediaIcon?.invoke(laptop) }
                 }
             sink::take
+        }
+        val peekers = laptops.filter { it.connected && Feature.SCREEN_PEEK in it.state.features }
+        // No connection budget: the phone asks for each picture and each is capped, and 256 MB ran out in ~40 min.
+        sync(BlobRoutes.Lane.PEEK, peekLinks, peekers) { laptop, link ->
+            val cap = { kind: Int -> if (kind == BlobKind.SCREEN_PEEK.id) PEEK_MAX_BYTES else null }
+            val receiver =
+                BlobReceiver(cap, budget = Long.MAX_VALUE) { _, data, _ ->
+                    post { if (peekLinks.any { it === link }) onScreenPeek?.invoke(laptop, data) }
+                    true
+                }
+            val take: (Frame) -> Unit = { frame -> receiver.take(frame) }
+            take
         }
         val agents =
             laptops.filter {
@@ -155,6 +172,11 @@ class AppLinks(
             BlobKind.APP_ICON -> if (catalog.setIcon(label, data)) events?.onApps(laptop, label)
             else -> Unit
         }
+    }
+
+    private companion object {
+        /** A 1280 px JPEG at quality 70 is a few hundred kilobytes; this is the most one picture may hold. */
+        const val PEEK_MAX_BYTES = 2L * 1024 * 1024
     }
 }
 

@@ -24,6 +24,7 @@ class BlobRoutes {
         MEDIA(setOf(BlobKind.MEDIA_ICON)),
         NOTIFY(setOf(BlobKind.NOTIFICATION)),
         PERM(setOf(BlobKind.PERM_ASK)),
+        PEEK(setOf(BlobKind.SCREEN_PEEK)),
         ;
 
         companion object {

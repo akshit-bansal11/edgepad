@@ -1,5 +1,6 @@
 using System.Text;
 using Edgepad.Macros;
+using Edgepad.Protocol;
 using Xunit;
 
 namespace Edgepad.Tests;
@@ -12,6 +13,8 @@ namespace Edgepad.Tests;
 public sealed class MacroStoreTests : IDisposable
 {
     private readonly string dir = Path.Combine(Path.GetTempPath(), "edgepad-tests-" + Guid.NewGuid().ToString("N"));
+
+    private static readonly ushort[] CtrlS = [0x11, 0x53];
 
     private string MacrosFile => Path.Combine(dir, "macros.txt");
 
@@ -578,6 +581,371 @@ public sealed class MacroStoreTests : IDisposable
         Assert.Equal(before, File.ReadAllBytes(MacrosFile));
     }
 
+    [Fact]
+    public void AVersionOneFileLoadsAndSavesByteForByteTheSame()
+    {
+        Directory.CreateDirectory(dir);
+        File.WriteAllLines(MacrosFile, ["Mail\thttps://mail.google.com\t", "Code\tcode.exe\tF:\\projects\tcode.png", "Notes\tnotes.txt\t"]);
+        var before = File.ReadAllBytes(MacrosFile);
+
+        var store = NewStore();
+        Assert.Null(store.Save(store.Macros));
+
+        Assert.Equal(before, File.ReadAllBytes(MacrosFile));
+        Assert.Empty(store.Folders);
+        Assert.All(store.Macros, macro => Assert.Equal(MacroKind.Open, macro.Kind));
+    }
+
+    [Fact]
+    public void KindsAndFoldersSurviveARestart()
+    {
+        var store = NewStore();
+        MacroFolder[] folders = [new("Work", false, false), new("Chill", true, true)];
+        Macro[] macros =
+        [
+            new("Save all", "ctrl+shift+s", null, Kind: MacroKind.Shortcut, Folder: "work"),
+            new("Sign", "  Kind regards", null, Kind: MacroKind.Text),
+            new("Music", "spotify.exe", "--min", "spotify.png", Folder: "Chill"),
+            new("Plain", "plain.exe", null),
+        ];
+        Assert.Null(store.Save(macros, folders));
+        var written = File.ReadAllBytes(MacrosFile);
+
+        var again = NewStore();
+
+        Assert.Equal(folders, again.Folders);
+        Assert.Equal(
+            [
+                new Macro("Save all", "Ctrl+Shift+S", null, null, MacroKind.Shortcut, "Work"),
+                new Macro("Sign", "  Kind regards", null, null, MacroKind.Text, null),
+                new Macro("Music", "spotify.exe", "--min", "spotify.png", MacroKind.Open, "Chill"),
+                new Macro("Plain", "plain.exe", null),
+            ],
+            again.Macros);
+        Assert.Null(again.Save(again.Macros, again.Folders));
+        Assert.Equal(written, File.ReadAllBytes(MacrosFile));
+    }
+
+    [Fact]
+    public void TheOneArgumentSaveKeepsTheFolders()
+    {
+        var store = NewStore();
+        store.Save([new Macro("A", "a.exe", null, Folder: "Work")], [new MacroFolder("Work", false, false)]);
+
+        store.Save([.. store.Macros, new Macro("B", "b.exe", null)]);
+
+        Assert.Equal("Work", Assert.Single(store.Folders).Name);
+        Assert.Equal("Work", store.Macros[0].Folder);
+    }
+
+    [Fact]
+    public void FifteenMacrosIsFullHoweverManyFoldersThereAre()
+    {
+        var store = NewStore();
+        var folders = Enumerable.Range(0, 12).Select(index => new MacroFolder($"F{index}", false, false)).ToList();
+        var macros = Enumerable.Range(0, 20).Select(index => new Macro($"M{index}", $"m{index}.exe", null, Folder: $"F{index % 12}")).ToList();
+
+        store.Save(macros, folders);
+
+        Assert.Equal(IMacroRunner.MaxMacros, store.Macros.Count);
+        Assert.Equal(AppAddStatus.Full, store.TryAdd(new Macro("More", "more.exe", null)));
+    }
+
+    [Fact]
+    public void AddIsFullAtFifteenEvenWithEmptyFolders()
+    {
+        var store = NewStore();
+        var macros = Enumerable.Range(0, 15).Select(index => new Macro($"M{index}", $"m{index}.exe", null)).ToList();
+        store.Save(macros, [new MacroFolder("Empty", false, false)]);
+
+        Assert.Equal(AppAddStatus.Full, store.TryAdd(new Macro("More", "more.exe", null)));
+    }
+
+    [Fact]
+    public void TheThirteenthFolderAndARepeatedNameAreDropped()
+    {
+        var store = NewStore();
+        var folders = Enumerable.Range(1, 13).Select(index => new MacroFolder($"F{index}", false, false)).Prepend(new MacroFolder("f1", true, false)).ToList();
+
+        store.Save([new Macro("A", "a.exe", null, Folder: "F13")], folders);
+
+        Assert.Equal(IMacroRunner.MaxFolders, store.Folders.Count);
+        Assert.Equal("f1", store.Folders[0].Name);
+        Assert.DoesNotContain(store.Folders, folder => folder.Name == "F13");
+        Assert.Null(store.Macros[0].Folder);
+    }
+
+    [Fact]
+    public void AFolderNameIsHeldToTheNameRulesAndCloseOthersOnlyOnAScene()
+    {
+        var store = NewStore();
+
+        store.Save([], [new MacroFolder("A/b\tc", false, true), new MacroFolder("   ", true, true), new MacroFolder("Scene", true, true)]);
+
+        Assert.Equal([new MacroFolder("A-b c", false, false), new MacroFolder("Scene", true, true)], store.Folders);
+    }
+
+    [Fact]
+    public void AShortcutThatDoesNotReadIsDroppedAndOneThatDoesIsStoredCanonical()
+    {
+        var store = NewStore();
+
+        store.Save([new Macro("Bad", "Ctrl+Foo", null, Kind: MacroKind.Shortcut), new Macro("Good", " cmd + q ", "ignored", Kind: MacroKind.Shortcut)]);
+
+        var kept = Assert.Single(store.Macros);
+        Assert.Equal("Win+Q", kept.Target);
+        Assert.Null(kept.Arguments);
+        Assert.Equal(0, MacroStore.WithoutTarget([new Macro("Bad", "Ctrl+Foo", null, Kind: MacroKind.Shortcut)]));
+    }
+
+    [Fact]
+    public void TextKeepsItsSpacesLosesControlCharactersAndIsCut()
+    {
+        var store = NewStore();
+        var longText = new string('x', 999) + "\U0001F600";
+
+        store.Save(
+        [
+            new Macro("Spaces", "  two\tlines\n ", null, Kind: MacroKind.Text),
+            new Macro("Empty", string.Empty, null, Kind: MacroKind.Text),
+            new Macro("Long", longText, null, Kind: MacroKind.Text),
+        ]);
+
+        Assert.Equal(2, store.Macros.Count);
+        Assert.Equal("  two lines  ", store.Macros[0].Target);
+        Assert.Equal(new string('x', 999), store.Macros[1].Target);
+        Assert.Equal("  two lines  ", NewStore().Macros[0].Target);
+    }
+
+    [Fact]
+    public void ALineOfAnUnknownKindIsDroppedRatherThanOpened()
+    {
+        Directory.CreateDirectory(dir);
+        File.WriteAllLines(MacrosFile, ["Odd\trm -rf\t\t\tscript\t", "Ok\tok.exe\t"]);
+
+        Assert.Equal("Ok", Assert.Single(NewStore().Macros).Name);
+    }
+
+    [Fact]
+    public void AHandEditedMacroInAMissingFolderHasNone()
+    {
+        Directory.CreateDirectory(dir);
+        File.WriteAllLines(MacrosFile, ["Work\t\t\t\tfolder", "A\ta.exe\t\t\topen\tWork", "B\tb.exe\t\t\topen\tGone"]);
+
+        var store = NewStore();
+
+        Assert.Equal("Work", store.Macros[0].Folder);
+        Assert.Null(store.Macros[1].Folder);
+    }
+
+    [Fact]
+    public void AShortcutMacroPressesItsChordAndATextMacroTypesItsText()
+    {
+        var store = NewStore();
+        var input = new FakeInput();
+        store.Input = input;
+        var secret = "s3cret-" + Guid.NewGuid().ToString("N");
+        store.Save([new Macro("Save", "Ctrl+S", null, Kind: MacroKind.Shortcut), new Macro("Pass", secret, null, Kind: MacroKind.Text)]);
+
+        Assert.True(store.Run(0));
+        Assert.True(store.Run(1));
+
+        Assert.Equal(CtrlS, Assert.Single(input.Chords));
+        Assert.Equal(secret, Assert.Single(input.Typed));
+        Assert.Empty(launcher.Launched);
+        Assert.DoesNotContain(secret, File.Exists(Log.FilePath) ? File.ReadAllText(Log.FilePath) : string.Empty, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AKeyMacroWithNoKeyboardRunsNothingAndSaysSo()
+    {
+        var store = NewStore();
+        store.Save([new Macro("Save", "Ctrl+S", null, Kind: MacroKind.Shortcut)]);
+
+        Assert.False(store.Run(0));
+        Assert.False(store.Close(0));
+    }
+
+    [Fact]
+    public void ACommandMacroRunsItsLineWithNoKeyboardAndNeverLogsIt()
+    {
+        var store = NewStore();
+        var secret = "--token=" + Guid.NewGuid().ToString("N");
+        Assert.Null(store.Save(
+            [new Macro("Shell", "  pwsh " + secret + "\t", "ignored", "icon.png", MacroKind.Command, null), new Macro("Blank", " \t", null, Kind: MacroKind.Command)]));
+
+        Assert.Equal(new Macro("Shell", "pwsh " + secret, null, "icon.png", MacroKind.Command, null), Assert.Single(store.Macros));
+        Assert.True(store.Run(0));
+
+        Assert.Equal("pwsh " + secret, Assert.Single(launcher.Ran));
+        Assert.Empty(launcher.Launched);
+        Assert.DoesNotContain(secret, File.Exists(Log.FilePath) ? File.ReadAllText(Log.FilePath) : string.Empty, StringComparison.Ordinal);
+        Assert.Equal(store.Macros, NewStore().Macros);
+    }
+
+    [Fact]
+    public void ACommandThatCannotRunDoesNotEscape()
+    {
+        launcher.Fail = true;
+        var store = NewStore();
+        store.Save([new Macro("Shell", "nope", null, Kind: MacroKind.Command)]);
+
+        Assert.True(store.Run(0));
+    }
+
+    [Fact]
+    public void AKeyboardThatThrowsDoesNotEscape()
+    {
+        var store = NewStore();
+        store.Input = new FakeInput { Fail = true };
+        store.Save([new Macro("Pass", "hello", null, Kind: MacroKind.Text)]);
+
+        Assert.True(store.Run(0));
+    }
+
+    [Fact]
+    public void ASceneLaunchesItsMacrosInOrderWithAGapBetweenEach()
+    {
+        var windows = new MacroOpenWatcherTests.FakeWindows
+        {
+            State = macro => macro.Name switch
+            {
+                "Open" => OpenState.Open,
+                "Front" => OpenState.Front,
+                _ => OpenState.Untracked,
+            },
+        };
+        List<TimeSpan> waits = [];
+        var store = new MacroStore(MacrosFile, launcher, work => work(), windows, wait =>
+        {
+            waits.Add(wait);
+            return Task.CompletedTask;
+        });
+        store.Save(
+            [
+                new Macro("First", "first.exe", null, Folder: "Chill"),
+                new Macro("Other", "other.exe", null),
+                new Macro("Open", "open.exe", null, Folder: "Chill"),
+                new Macro("Front", "front.exe", null, Folder: "Chill"),
+                new Macro("Last", "last.exe", null, Folder: "Chill"),
+            ],
+            [new MacroFolder("Work", false, false), new MacroFolder("Chill", true, false)]);
+
+        Assert.True(store.LaunchScene(2));
+
+        Assert.Equal(["first.exe", "last.exe"], launcher.Launched.Select(launched => launched.Target));
+        Assert.Equal(["Raise Open"], windows.Calls);
+        Assert.Equal(3, waits.Count(wait => wait == TimeSpan.FromMilliseconds(MacroStore.SceneGapMs)));
+    }
+
+    [Fact]
+    public void ASceneWithCloseOthersClosesOnlyTheOtherScenesOpenApps()
+    {
+        var windows = new MacroOpenWatcherTests.FakeWindows
+        {
+            State = macro => macro.Name == "Shut" ? OpenState.Closed : OpenState.Open,
+        };
+        var store = new MacroStore(MacrosFile, launcher, work => work(), windows, _ => Task.CompletedTask);
+        store.Save(
+            [
+                new Macro("Game", "game.exe", null, Folder: "Play"),
+                new Macro("Shut", "shut.exe", null, Folder: "Play"),
+                new Macro("Docs", "docs.exe", null, Folder: "Plain"),
+                new Macro("Loose", "loose.exe", null),
+                new Macro("Mail", "mail.exe", null, Folder: "Work"),
+            ],
+            [new MacroFolder("Play", true, false), new MacroFolder("Plain", false, false), new MacroFolder("Work", true, true)]);
+
+        Assert.True(store.LaunchScene(3));
+
+        Assert.Equal(["Close Game", "Raise Mail"], windows.Calls);
+    }
+
+    [Fact]
+    public void ASceneWithCloseOthersKeepsAnAppItOpensToo()
+    {
+        var windows = new MacroOpenWatcherTests.FakeWindows { State = _ => OpenState.Open };
+        var store = new MacroStore(MacrosFile, launcher, work => work(), windows, _ => Task.CompletedTask);
+        store.Save(
+            [
+                new Macro("Browser", "browser.exe", null, Folder: "Play"),
+                new Macro("Game", "game.exe", null, Folder: "Play"),
+                new Macro("Browser", "BROWSER.exe", null, Folder: "Work"),
+            ],
+            [new MacroFolder("Play", true, false), new MacroFolder("Work", true, true)]);
+
+        Assert.True(store.LaunchScene(2));
+
+        Assert.Equal(["Close Game", "Raise Browser"], windows.Calls);
+    }
+
+    [Fact]
+    public void ASceneWithoutCloseOthersClosesNothing()
+    {
+        var windows = new MacroOpenWatcherTests.FakeWindows { State = _ => OpenState.Open };
+        var store = new MacroStore(MacrosFile, launcher, work => work(), windows, _ => Task.CompletedTask);
+        store.Save(
+            [new Macro("Game", "game.exe", null, Folder: "Play"), new Macro("Mail", "mail.exe", null, Folder: "Work")],
+            [new MacroFolder("Play", true, false), new MacroFolder("Work", true, false)]);
+
+        Assert.True(store.LaunchScene(2));
+
+        Assert.Equal(["Raise Mail"], windows.Calls);
+    }
+
+    [Fact]
+    public void AFolderThatIsNotASceneOrNotThereLaunchesNothing()
+    {
+        var store = NewStore();
+        store.Save([new Macro("A", "a.exe", null, Folder: "Work")], [new MacroFolder("Work", false, false)]);
+
+        Assert.False(store.LaunchScene(1));
+        Assert.False(store.LaunchScene(0));
+        Assert.False(store.LaunchScene(2));
+        Assert.Empty(launcher.Launched);
+    }
+
+    [Fact]
+    public void ASecondSceneIsRefusedWhileOneLaunches()
+    {
+        var gap = new TaskCompletionSource();
+        var store = new MacroStore(MacrosFile, launcher, work => work(), null, _ => gap.Task);
+        store.Save(
+            [new Macro("A", "a.exe", null, Folder: "S"), new Macro("B", "b.exe", null, Folder: "S")],
+            [new MacroFolder("S", true, false)]);
+
+        Assert.True(store.LaunchScene(1));
+        Assert.False(store.LaunchScene(1));
+
+        gap.SetResult();
+        Assert.True(SpinWait.SpinUntil(() => store.LaunchScene(1), TimeSpan.FromSeconds(5)));
+        Assert.Equal(["a.exe", "b.exe", "a.exe", "b.exe"], launcher.Launched.Select(launched => launched.Target));
+    }
+
+    private sealed class FakeInput : IMacroInput
+    {
+        public List<ushort[]> Chords { get; } = [];
+
+        public List<string> Typed { get; } = [];
+
+        public bool Fail { get; init; }
+
+        public void Chord(IReadOnlyList<ushort> chord)
+        {
+            Chords.Add([.. chord]);
+        }
+
+        public void Type(string text)
+        {
+            if (Fail)
+            {
+                throw new InvalidOperationException("no keyboard");
+            }
+
+            Typed.Add(text);
+        }
+    }
+
     private sealed class RecordingLauncher : IMacroLauncher
     {
         public List<(string Target, string? Arguments)> Launched { get; } = [];
@@ -593,6 +961,18 @@ public sealed class MacroStoreTests : IDisposable
 
             Launched.Add((target, arguments));
         }
+
+        public List<string> Ran { get; } = [];
+
+        public void Run(string commandLine)
+        {
+            if (Fail)
+            {
+                throw new InvalidOperationException("no such command");
+            }
+
+            Ran.Add(commandLine);
+        }
     }
 
     private sealed class BlockingLauncher(ManualResetEventSlim started, ManualResetEventSlim release) : IMacroLauncher
@@ -605,6 +985,8 @@ public sealed class MacroStoreTests : IDisposable
             release.Wait();
             Done.Set();
         }
+
+        public void Run(string commandLine) => Launch(commandLine, null);
     }
 
     public void Dispose()

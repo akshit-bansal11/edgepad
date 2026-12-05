@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.link
 
+import android.graphics.Bitmap
 import android.net.Uri
 import me.akshitbansal.edgepad.protocol.BlobKind
 import me.akshitbansal.edgepad.protocol.Frame
@@ -32,9 +33,16 @@ object LinkHooks {
     val sharing = AtomicInteger()
 }
 
-/** What the Quick Settings tile shows: the laptop it would send to. */
+/**
+ * What the Quick Settings tile shows: the laptop it would send to. The home-screen widget ([MediaWidget]) also shows
+ * what plays there: its [title], the [app] playing it, whether it is [playing], and its [cover] when one was sent.
+ */
 data class TileStatus(
     val laptopName: String,
+    val title: String = "",
+    val app: String = "",
+    val playing: Boolean = false,
+    val cover: Bitmap? = null,
 )
 
 /**

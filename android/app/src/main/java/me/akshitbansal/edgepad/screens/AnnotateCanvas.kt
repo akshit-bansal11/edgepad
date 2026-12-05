@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad.screens
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
@@ -31,14 +32,51 @@ class AnnotateCanvas(
     private val screenSize: () -> Pair<Int, Int>?,
     private val send: (Frame) -> Unit,
     /** The Presenter's laser pad: a dot under the finger, as the laptop draws it, and no stroke (owner, 2026-11-18). */
-    private val laser: Boolean = false,
+    laser: Boolean = false,
 ) : View(context) {
     /** Android lint requires a (Context) constructor on every custom View; nothing inflates this one. */
     constructor(context: Context) : this(context, Strokes(), { null }, {})
 
+    /** What a finger does on the pad. Only [INK] and [ERASER] change [Strokes]; the lasers leave no stroke. */
+    enum class Mode {
+        /** Draws with the current [PenTool]. */
+        INK,
+
+        /** Takes away every stroke the finger's path touches. */
+        ERASER,
+
+        /** The dot under the finger. */
+        LASER,
+
+        /** A glowing line that fades after the finger lifts. */
+        LASER_PEN,
+    }
+
+    /** Set by the toolbar along with the tool it sends the laptop. */
+    var mode = if (laser) Mode.LASER else Mode.INK
+        set(value) {
+            field = value
+            invalidate()
+        }
+
     private val palette = Palette.of(context)
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val path = Path()
+    private val penPath = Path()
+    private val painter = LaserPainter()
+
+    // The laptop's screen behind the ink, dimmed; one picture at a time, recycled when the next one comes.
+    private var peek: Bitmap? = null
+    private val peekPaint = Paint(Paint.FILTER_BITMAP_FLAG).apply { alpha = PEEK_ALPHA }
+    private val peekBox = RectF()
+
+    // Laser pen lines on screen: the one under the finger, and those still fading after their finger lifted.
+    private class PenLine {
+        val points = ArrayList<WirePoint>()
+        var upAt = -1L
+    }
+
+    private val penLines = ArrayList<PenLine>()
     private val oval = RectF()
     private val exclusion = Rect()
     private val exclusions = listOf(exclusion)
@@ -75,8 +113,8 @@ class AnnotateCanvas(
             invalidate()
         }
 
-    /** Resend the last point while a finger is held still: on for the Presenter's pad and Annotate's laser tool. */
-    var heartbeat = laser
+    /** Resend the last point while a finger is held still: the dot laser, on the Presenter's pad and in Annotate. */
+    private val heartbeat get() = mode == Mode.LASER
 
     private var sentAt = 0L
     private var beatFrame: Frame? = null
@@ -91,6 +129,10 @@ class AnnotateCanvas(
     private val trail = FloatArray(TRAIL_POINTS * 2)
     private var trailCount = 0
     private var trailHead = 0
+
+    // The trail in order, oldest first, for the painter.
+    private val trailX = FloatArray(TRAIL_POINTS)
+    private val trailY = FloatArray(TRAIL_POINTS)
 
     private fun trailAdd(
         x: Float,
@@ -111,25 +153,64 @@ class AnnotateCanvas(
         radius: Float,
     ) {
         if (laserTrail && trailCount > 1) {
-            paint.style = Paint.Style.STROKE
-            paint.strokeCap = Paint.Cap.ROUND
-            paint.strokeWidth = radius * TRAIL_WIDTH
-            paint.color = LASER_CORE
-            for (i in 1 until trailCount) {
-                val from = (trailHead + i - 1) % TRAIL_POINTS
-                val to = (trailHead + i) % TRAIL_POINTS
-                paint.alpha = OPAQUE_ALPHA * i / trailCount
-                canvas.drawLine(trail[from * 2], trail[from * 2 + 1], trail[to * 2], trail[to * 2 + 1], paint)
+            for (i in 0 until trailCount) {
+                val at = (trailHead + i) % TRAIL_POINTS
+                trailX[i] = trail[at * 2]
+                trailY[i] = trail[at * 2 + 1]
             }
+            painter.trail(canvas, trailX, trailY, trailCount, radius)
         }
-        paint.style = Paint.Style.FILL
-        paint.color = LASER_CORE
-        paint.alpha = GLOW_OUTER_ALPHA
-        canvas.drawCircle(dotX, dotY, radius * GLOW_OUTER, paint)
-        paint.alpha = GLOW_INNER_ALPHA
-        canvas.drawCircle(dotX, dotY, radius * GLOW_INNER, paint)
-        paint.alpha = OPAQUE_ALPHA
-        canvas.drawCircle(dotX, dotY, radius, paint)
+        painter.dot(canvas, dotX, dotY, radius)
+    }
+
+    /** The laser pen lines, each at its fade; a line gone fully is dropped, and while any fades the pad redraws. */
+    private fun drawPenLines(
+        canvas: Canvas,
+        box: Letterbox,
+    ) {
+        if (penLines.isEmpty()) return
+        val now = SystemClock.uptimeMillis()
+        penLines.removeAll { it.upAt >= 0 && LaserPainter.penAlpha(now - it.upAt) <= 0f }
+        val r = LaserSizes.radius(box.height, laserSize)
+        for (line in penLines) {
+            penPath.rewind()
+            line.points.forEachIndexed { i, point ->
+                val (x, y) = box.toPixels(point.x, point.y)
+                if (i == 0) penPath.moveTo(x, y)
+                penPath.lineTo(x, y)
+            }
+            val alpha = if (line.upAt < 0) 1f else LaserPainter.penAlpha(now - line.upAt)
+            painter.penLine(canvas, penPath, r, alpha)
+        }
+        if (penLines.any { it.upAt >= 0 }) postInvalidateOnAnimation()
+    }
+
+    /** One laser pen sample: a down starts a line, a move grows it, an up starts its fade. Nothing goes in [Strokes]. */
+    private fun penSample(
+        point: WirePoint,
+        state: Int,
+    ) {
+        if (state == Strokes.STATE_DOWN) {
+            penLines.add(PenLine().also { it.points.add(point) })
+            return
+        }
+        val line = penLines.lastOrNull()?.takeIf { it.upAt < 0 } ?: return
+        if (line.points.size < Strokes.MAX_POINTS) line.points.add(point)
+        if (state == Strokes.STATE_UP) line.upAt = SystemClock.uptimeMillis()
+    }
+
+    /** Shows [picture] behind the ink, or none; the one shown before is recycled. */
+    fun showPeek(picture: Bitmap?) {
+        val old = peek
+        peek = picture
+        if (old != null && old !== picture) old.recycle()
+        invalidate()
+    }
+
+    /** The laptop screen's width over its height, 1 until the laptop has said. */
+    private fun aspect(): Float {
+        val (w, h) = screenSize() ?: return 1f
+        return if (h > 0) w.toFloat() / h else 1f
     }
 
     private fun box(): Letterbox? {
@@ -161,7 +242,15 @@ class AnnotateCanvas(
         canvas.drawRect(box.left, box.top, box.left + box.width, box.top + box.height, paint)
         canvas.save()
         canvas.clipRect(box.left, box.top, box.left + box.width, box.top + box.height)
-        if (laser) {
+        peek?.let {
+            peekBox.set(box.left, box.top, box.left + box.width, box.top + box.height)
+            canvas.drawBitmap(it, null, peekBox, peekPaint)
+        }
+        // The ink stays under every mode; the lasers only draw over it and never add to it.
+        for (stroke in strokes.strokes) drawStroke(canvas, box, stroke)
+        strokes.active?.let { drawStroke(canvas, box, it) }
+        drawPenLines(canvas, box)
+        if (mode == Mode.LASER) {
             if (fingerDown) {
                 drawLaser(canvas, laserDotRadius(box.height, laserSize))
             } else {
@@ -174,9 +263,6 @@ class AnnotateCanvas(
                     canvas.drawText(it, 0, it.length, width / 2f, height / 2f, paint)
                 }
             }
-        } else {
-            for (stroke in strokes.strokes) drawStroke(canvas, box, stroke)
-            strokes.active?.let { drawStroke(canvas, box, it) }
         }
         canvas.restore()
     }
@@ -384,7 +470,12 @@ class AnnotateCanvas(
         // Down and up are edges and always go; only a move to the point already sent is redundant.
         if (state == Strokes.STATE_MOVE && !force && point == lastSent) return
         lastSent = point
-        if (!laser) strokes.pen(point, state)
+        when (mode) {
+            Mode.INK -> strokes.pen(point, state)
+            Mode.ERASER -> if (strokes.erase(point, state, aspect())) refresh()
+            Mode.LASER_PEN -> penSample(point, state)
+            Mode.LASER -> Unit
+        }
         val frame = Frame.Pen(point.x, point.y, state)
         send(frame)
         sentAt = SystemClock.uptimeMillis()
@@ -409,6 +500,7 @@ class AnnotateCanvas(
 
     override fun onDetachedFromWindow() {
         removeCallbacks(beat)
+        showPeek(null)
         super.onDetachedFromWindow()
     }
 
@@ -424,16 +516,10 @@ class AnnotateCanvas(
 
         const val OPAQUE = 0xFF000000.toInt()
 
-        // The laptop's laser red, with a soft glow of two fainter rings round it.
-        const val LASER_CORE = 0xFFFF1A1A.toInt()
-        const val OPAQUE_ALPHA = 255
-        const val GLOW_OUTER = 2.2f
-        const val GLOW_INNER = 1.6f
-        const val GLOW_OUTER_ALPHA = 40
-        const val GLOW_INNER_ALPHA = 90
+        /** The laptop's screen behind the ink is drawn at 0.55 of opaque, so the ink stands out on it. */
+        const val PEEK_ALPHA = 140
         const val HINT_SP = 16f
         const val TRAIL_POINTS = 24
-        const val TRAIL_WIDTH = 1.2f
         const val MAX_CACHED = 2_000
         const val MAX_CACHED_POINTS = 200_000
     }

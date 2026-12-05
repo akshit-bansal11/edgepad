@@ -99,6 +99,36 @@ internal sealed partial class MediaSessions : IDisposable
 
     public static MediaState Nothing { get; } = new("", "", false, 0, 0, 0);
 
+    // The shown player's place among the open ones, as of the last snapshot; for the phone's dots.
+    private volatile int playerIndex;
+    private volatile int playerCount;
+
+    /// <summary>0-based place of the shown player among the open ones (first seen first) and how many are open.</summary>
+    public (int Index, int Count) Players => (playerIndex, playerCount);
+
+    /// <summary>
+    /// Pins the next (+1) or previous (-1) open player, wrapping, then reports the new card to every watcher at once.
+    /// Nothing happens with fewer than two players open.
+    /// </summary>
+    public async Task SwitchAsync(int delta)
+    {
+        await publishing.WaitAsync();
+        bool moved;
+        try
+        {
+            moved = pick.Switch(delta, Environment.TickCount64);
+        }
+        finally
+        {
+            publishing.Release();
+        }
+
+        if (moved)
+        {
+            await PublishAsync(onlyIfPlaying: false);
+        }
+    }
+
     /// <summary>True while the card shows a player, whether or not a command to it succeeds.</summary>
     public bool HasPlayer => vlcShown || shownSession is not null;
 
@@ -471,6 +501,8 @@ internal sealed partial class MediaSessions : IDisposable
         }
 
         var chosen = pick.Choose(players, now);
+        playerIndex = pick.Index;
+        playerCount = pick.Count;
         if (chosen == VlcId)
         {
             shownSession = null;

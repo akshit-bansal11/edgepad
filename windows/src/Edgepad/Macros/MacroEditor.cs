@@ -37,7 +37,7 @@ internal sealed class MacroWindow : Form
     private const int Pad = 24;
     private const int ListWidth = 300;
     private const int ColumnGap = 20;
-    private const int BodyHeight = 300;
+    private const int BodyHeight = 350;
     private const int Box = 36;
     private const int RowHeight = 42;
 
@@ -53,7 +53,12 @@ internal sealed class MacroWindow : Form
     // The macros as they were when the window opened: what "changed" is measured against, and what tells a macro the
     // phone added meanwhile from one the owner already saw.
     private readonly IReadOnlyList<Macro> opened;
+    private readonly List<MacroFolder> folders;
+    private readonly IReadOnlyList<MacroFolder> openedFolders;
     private readonly MacroStore store;
+
+    // Ends a site icon fetch still running when the window goes.
+    private readonly CancellationTokenSource closing = new();
     private readonly Palette palette = Palette.Current;
     private readonly Backdrop backdrop;
 
@@ -71,11 +76,18 @@ internal sealed class MacroWindow : Form
     private readonly TextBox name = new() { BorderStyle = BorderStyle.None, AccessibleName = Strings.Macro_Name };
     private readonly TextBox target = new() { BorderStyle = BorderStyle.None, AccessibleName = Strings.Macro_Opens };
     private readonly TextBox arguments = new() { BorderStyle = BorderStyle.None, AccessibleName = Strings.Macro_Arguments, PlaceholderText = Strings.Macro_ArgumentsNone };
+    private readonly Dropdown kind = Choice(Strings.Macro_KindOpen, Strings.Macro_KindShortcut, Strings.Macro_KindText, Strings.Macro_KindCommand);
+    private readonly Dropdown folder = Choice();
+    private readonly KeyRecorder recorder = new();
     private readonly Framed listFrame;
+    private readonly Framed kindFrame;
+    private readonly Framed folderFrame;
     private readonly Framed nameFrame;
     private readonly Framed targetFrame;
+    private readonly Framed recorderFrame;
     private readonly Framed argumentsFrame;
     private readonly Tile preview;
+    private readonly FlatButton manageFolders;
     private readonly FlatButton add;
     private readonly FlatButton browse;
     private readonly FlatButton chooseIcon;
@@ -103,12 +115,17 @@ internal sealed class MacroWindow : Form
     /// <summary>The row a mouse drag started on, or -1 when nothing is being dragged.</summary>
     private int dragging = -1;
 
+    /// <summary>The kind the fields were last laid out for; they are laid out again only when it changes.</summary>
+    private MacroKind laidKind = MacroKind.Open;
+
     public MacroWindow(MacroStore store)
     {
         this.store = store;
         backdrop = new Backdrop(PaintPage, palette);
         opened = [.. store.Macros];
         working = [.. store.Macros];
+        openedFolders = [.. store.Folders];
+        folders = [.. store.Folders];
 
         Text = Strings.Macro_Title;
         RightToLeft = Theme.Direction;
@@ -124,9 +141,13 @@ internal sealed class MacroWindow : Form
         DoubleBuffered = true;
 
         listFrame = new Framed(list, palette, radius: 10, inset: 4);
+        kindFrame = new Framed(kind, palette, radius: 8, inset: 4);
+        folderFrame = new Framed(folder, palette, radius: 8, inset: 4);
         nameFrame = new Framed(name, palette, radius: 8, inset: 12);
         targetFrame = new Framed(target, palette, radius: 8, inset: 12);
+        recorderFrame = new Framed(recorder, palette, radius: 8, inset: 12) { Visible = false };
         argumentsFrame = new Framed(arguments, palette, radius: 8, inset: 12);
+        manageFolders = new FlatButton(Strings.Macro_Folders, ButtonKind.Outline, palette, Icons.FolderOpen);
         preview = new Tile(palette) { AccessibleName = Strings.Macro_IconPreview };
         add = new FlatButton(Strings.Macro_Add, ButtonKind.Outline, palette, Icons.Plus);
         browse = new FlatButton(Strings.Macro_Browse, ButtonKind.Outline, palette, Icons.FolderOpen) { AccessibleName = Strings.Macro_BrowseName };
@@ -136,8 +157,10 @@ internal sealed class MacroWindow : Form
         cancel = new FlatButton(Strings.Common_Cancel, ButtonKind.Outline, palette) { DialogResult = DialogResult.Cancel };
         save = new FlatButton(Strings.Common_Save, ButtonKind.Primary, palette) { DialogResult = DialogResult.OK };
         empty = new EmptyState(palette);
-        full = [listFrame, add, nameFrame, targetFrame, browse, argumentsFrame, preview, chooseIcon, ownIcon, remove];
+        full = [listFrame, add, kindFrame, folderFrame, nameFrame, targetFrame, browse, argumentsFrame, preview, chooseIcon, ownIcon, remove];
 
+        kind.SelectedIndex = 0;
+        folder.AccessibleName = Strings.Macro_Folders;
         list.AccessibleName = Strings.Macro_Title;
         list.AccessibleDescription = Strings.Macro_ReorderHint;
         list.DrawItem += DrawRow;
@@ -178,6 +201,14 @@ internal sealed class MacroWindow : Form
         };
         target.TextChanged += (_, _) => Edited();
         arguments.TextChanged += (_, _) => Edited();
+        recorder.Recorded += (_, _) =>
+        {
+            Edited();
+            Relabel();
+        };
+        folder.SelectedIndexChanged += (_, _) => Edited();
+        kind.SelectedIndexChanged += (_, _) => KindChanged();
+        manageFolders.Click += (_, _) => ManageFolders();
 
         // The row's picture follows the target once the typing stops, not on every keystroke; see pictures.
         name.Leave += (_, _) => Relabel();
@@ -194,7 +225,7 @@ internal sealed class MacroWindow : Form
         CancelButton = cancel;
 
         // Added in tab order: the list, then down the form, then the footer from left to right.
-        Controls.AddRange([listFrame, add, nameFrame, targetFrame, browse, argumentsFrame, chooseIcon, ownIcon, preview, empty, remove, save, cancel, backdrop]);
+        Controls.AddRange([listFrame, add, kindFrame, folderFrame, nameFrame, targetFrame, recorderFrame, browse, argumentsFrame, chooseIcon, ownIcon, preview, empty, manageFolders, remove, save, cancel, backdrop]);
 
         foreach (var macro in working)
         {
@@ -210,6 +241,22 @@ internal sealed class MacroWindow : Form
         macro.Name.Length > 0 ? macro.Name : macro.Target.Length > 0 ? macro.Target : Strings.Macro_New;
 
     private static string Key(Macro macro) => $"{macro.Icon}|{macro.Target}";
+
+    /// <summary>A drop-down that only offers its items; the Framed box round it draws the edge.</summary>
+    private static Dropdown Choice(params string[] items)
+    {
+        var box = new Dropdown(Palette.Current);
+        box.Items.AddRange(items);
+        return box;
+    }
+
+    private MacroKind SelectedKind => kind.SelectedIndex switch
+    {
+        1 => MacroKind.Shortcut,
+        2 => MacroKind.Text,
+        3 => MacroKind.Command,
+        _ => MacroKind.Open,
+    };
 
     private int S(int value) => Theme.Scale(value, DeviceDpi);
 
@@ -274,29 +321,51 @@ internal sealed class MacroWindow : Form
         var step = caption + S(6 + Box + 14);
         captions.Clear();
 
-        captions.Add((new Rectangle(x, top, column, caption), Strings.Macro_Name, nameNote));
-        nameFrame.Place(new Rectangle(x, top + caption + S(6), column, S(Box)), DeviceDpi);
+        // The kind and the folder share the first row, with no caption: what they hold is on their faces.
+        var pair = (column - S(8)) / 2;
+        kind.Font = folder.Font = Theme.Font(Theme.Scale(14f, DeviceDpi), Weight.Regular);
+        kindFrame.Place(new Rectangle(x, top, pair, S(Box)), DeviceDpi);
+        folderFrame.Place(new Rectangle(x + pair + S(8), top, column - pair - S(8), S(Box)), DeviceDpi);
+        var fields = top + S(Box + 14);
 
-        captions.Add((new Rectangle(x, top + step, column, caption), Strings.Macro_Opens, null));
+        captions.Add((new Rectangle(x, fields, column, caption), Strings.Macro_Name, nameNote));
+        nameFrame.Place(new Rectangle(x, fields + caption + S(6), column, S(Box)), DeviceDpi);
+
+        var current = SelectedKind;
+        string opensText = current switch
+        {
+            MacroKind.Shortcut => Strings.Macro_KindShortcut,
+            MacroKind.Text => Strings.Macro_KindText,
+            MacroKind.Command => Strings.Macro_KindCommand,
+            _ => Strings.Macro_Opens,
+        };
+        captions.Add((new Rectangle(x, fields + step, column, caption), opensText, null));
         browse.Width = browse.FitWidth(DeviceDpi);
-        var opens = top + step + caption + S(6);
-        targetFrame.Place(new Rectangle(x, opens, column - browse.Width - S(8), S(Box)), DeviceDpi);
+        var opens = fields + step + caption + S(6);
+        var open = current == MacroKind.Open;
+        var targetWidth = open ? column - browse.Width - S(8) : column;
+        targetFrame.Place(new Rectangle(x, opens, targetWidth, S(Box)), DeviceDpi);
+        recorderFrame.Place(new Rectangle(x, opens, column, S(Box)), DeviceDpi);
         browse.SetBounds(x + column - browse.Width, opens, browse.Width, S(Box));
 
-        captions.Add((new Rectangle(x, top + (step * 2), column, caption), Strings.Macro_Arguments, Strings.Macro_ArgumentsOptional));
-        argumentsFrame.Place(new Rectangle(x, top + (step * 2) + caption + S(6), column, S(Box)), DeviceDpi);
+        if (open)
+        {
+            captions.Add((new Rectangle(x, fields + (step * 2), column, caption), Strings.Macro_Arguments, Strings.Macro_ArgumentsOptional));
+            captions.Add((new Rectangle(x, fields + (step * 3), column, caption), Strings.Macro_Icon, null));
+        }
 
-        captions.Add((new Rectangle(x, top + (step * 3), column, caption), Strings.Macro_Icon, null));
-        var icons = top + (step * 3) + caption + S(6);
+        argumentsFrame.Place(new Rectangle(x, fields + (step * 2) + caption + S(6), column, S(Box)), DeviceDpi);
+        var icons = fields + (step * 3) + caption + S(6);
         preview.SetBounds(x, icons, S(Box), S(Box));
         chooseIcon.SetBounds(preview.Right + S(10), icons, chooseIcon.FitWidth(DeviceDpi), S(Box));
         ownIcon.SetBounds(chooseIcon.Right + S(4), icons, ownIcon.FitWidth(DeviceDpi), S(Box));
 
         empty.SetBounds(left, top, width, S(BodyHeight));
 
-        // The footer: Remove on the left, Cancel and Save on the right.
+        // The footer: Folders, then Remove on the left; Cancel and Save on the right.
         var footer = top + S(BodyHeight + 18);
-        remove.SetBounds(left, footer, remove.FitWidth(DeviceDpi), S(Box));
+        manageFolders.SetBounds(left, footer, manageFolders.FitWidth(DeviceDpi), S(Box));
+        remove.SetBounds(manageFolders.Right + S(8), footer, remove.FitWidth(DeviceDpi), S(Box));
         cancel.SetBounds(left + width - cancel.FitWidth(DeviceDpi), footer, cancel.FitWidth(DeviceDpi), S(Box));
         save.SetBounds(cancel.Left - S(8) - save.FitWidth(DeviceDpi), footer, save.FitWidth(DeviceDpi), S(Box));
 
@@ -463,8 +532,14 @@ internal sealed class MacroWindow : Form
 
         filling = true;
         name.Text = macro?.Name ?? string.Empty;
-        target.Text = macro?.Target ?? string.Empty;
+        kind.SelectedIndex = macro is null ? 0 : (int)macro.Kind;
+        target.Text = macro is null || macro.Kind == MacroKind.Shortcut ? string.Empty : macro.Target;
+        recorder.Chord = macro is { Kind: MacroKind.Shortcut } picked && ShortcutKeys.TryParse(picked.Target, out var chord) ? chord : [];
         arguments.Text = macro?.Arguments ?? string.Empty;
+        folder.Items.Clear();
+        folder.Items.Add(Strings.Macro_NoFolder);
+        folder.Items.AddRange(folders.Select(item => item.Name));
+        folder.SelectedIndex = macro?.Folder is { } inside ? Math.Max(0, folders.FindIndex(item => item.Name == inside) + 1) : 0;
         filling = false;
 
         var none = working.Count == 0;
@@ -474,6 +549,7 @@ internal sealed class MacroWindow : Form
         }
 
         empty.Visible = none;
+        ApplyKind();
         add.Enabled = working.Count < MacroStore.MaxMacros;
 
         // A button gone grey says why, in its own words, since a disabled control shows no tooltip.
@@ -493,15 +569,93 @@ internal sealed class MacroWindow : Form
             return;
         }
 
+        var current = SelectedKind;
         working[index] = working[index] with
         {
             Name = name.Text,
-            Target = target.Text,
-            Arguments = arguments.Text.Length > 0 ? arguments.Text : null,
+            Target = current == MacroKind.Shortcut ? recorder.Text : target.Text,
+            Arguments = current == MacroKind.Open && arguments.Text.Length > 0 ? arguments.Text : null,
+            Kind = current,
+            Folder = folder.SelectedIndex > 0 && folder.SelectedIndex <= folders.Count ? folders[folder.SelectedIndex - 1].Name : null,
         };
 
         // Owner-drawn, so the row's name follows the typing at the cost of one repaint.
         list.Invalidate();
+    }
+
+    /// <summary>
+    /// The kind was changed: what the old kind held means nothing to the new one, so the fields start empty. Then the fields
+    /// that belong to the new kind are shown.
+    /// </summary>
+    private void KindChanged()
+    {
+        if (filling || list.SelectedIndex < 0)
+        {
+            return;
+        }
+
+        filling = true;
+        target.Text = string.Empty;
+        recorder.Chord = [];
+        arguments.Text = string.Empty;
+        filling = false;
+        Edited();
+        ApplyKind();
+        Relabel();
+    }
+
+    /// <summary>Shows the fields of the selected macro's kind, and lays the form out again when the kind is not the one it was laid out for.</summary>
+    private void ApplyKind()
+    {
+        var current = SelectedKind;
+        var shown = working.Count > 0;
+        var open = shown && current == MacroKind.Open;
+        targetFrame.Visible = shown && current != MacroKind.Shortcut;
+        recorderFrame.Visible = shown && current == MacroKind.Shortcut;
+        browse.Visible = open;
+        argumentsFrame.Visible = open;
+        chooseIcon.Visible = open;
+        ownIcon.Visible = open;
+        preview.Visible = open;
+        target.AccessibleName = current switch
+        {
+            MacroKind.Text => Strings.Macro_KindText,
+            MacroKind.Command => Strings.Macro_KindCommand,
+            _ => Strings.Macro_Opens,
+        };
+        target.PlaceholderText = current switch
+        {
+            MacroKind.Text => Strings.Macro_TextHint,
+            MacroKind.Command => "pwsh",
+            _ => string.Empty,
+        };
+        if (laidKind != current)
+        {
+            laidKind = current;
+            Relayout();
+        }
+    }
+
+    /// <summary>The Folders window; what it changes reaches the macros here, so a renamed folder keeps its macros and a deleted one frees them.</summary>
+    private void ManageFolders()
+    {
+        using var window = new FoldersWindow(folders);
+        if (window.ShowDialog(this) != DialogResult.OK)
+        {
+            return;
+        }
+
+        folders.Clear();
+        folders.AddRange(window.Result);
+        for (var i = 0; i < working.Count; i++)
+        {
+            if (working[i].Folder is { } inside && window.Renames.TryGetValue(inside, out var now))
+            {
+                working[i] = working[i] with { Folder = now };
+            }
+        }
+
+        Rebuild(list.SelectedIndex);
     }
 
     /// <summary>Settles the selected row once its typing stops: its text for a screen reader, and its picture.</summary>
@@ -547,7 +701,7 @@ internal sealed class MacroWindow : Form
         var missing = MacroStore.WithoutTarget(working);
         if (missing < 0)
         {
-            if (store.Save([.. working, .. arrived]) is not { } failure)
+            if (store.Save([.. working, .. arrived], folders) is not { } failure)
             {
                 return true;
             }
@@ -570,7 +724,15 @@ internal sealed class MacroWindow : Form
             Strings.Macro_NothingToOpen.Fill(Label(working[missing])),
             Strings.Macro_Title,
             MessageBoxIcon.Warning);
-        target.Focus();
+        if (working[missing].Kind == MacroKind.Shortcut)
+        {
+            recorder.Focus();
+        }
+        else
+        {
+            target.Focus();
+        }
+
         return false;
     }
 
@@ -581,7 +743,7 @@ internal sealed class MacroWindow : Form
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
         base.OnFormClosing(e);
-        if (e.Cancel || DialogResult == DialogResult.OK || working.SequenceEqual(opened))
+        if (e.Cancel || DialogResult == DialogResult.OK || (working.SequenceEqual(opened) && folders.SequenceEqual(openedFolders)))
         {
             return;
         }
@@ -635,8 +797,9 @@ internal sealed class MacroWindow : Form
     /// </summary>
     private void ReadPicture(Macro macro)
     {
+        // A shortcut or a text has no program to take a picture from; the phone draws its own glyph.
         var key = Key(macro);
-        if (!pictures.ContainsKey(key) && reading.Add(key))
+        if (macro.Kind == MacroKind.Open && !pictures.ContainsKey(key) && reading.Add(key))
         {
             _ = LoadPicture(macro, key);
         }
@@ -645,6 +808,12 @@ internal sealed class MacroWindow : Form
     private async Task LoadPicture(Macro macro, string key)
     {
         var png = await Task.Run(() => MacroIcons.Png(macro));
+
+        // A link has no program to take a picture from: its site's icon, the same one the phone is sent.
+        if (png is null && !IsDisposed && await store.Favicons.EnsureAsync(macro, closing.Token) is { } site)
+        {
+            png = await Task.Run(() => MacroIcons.PngForPath(site, MacroIconChunks.DefaultSize));
+        }
 
         // Closed while it was reading: nothing is left to show it, and the images are already disposed.
         if (IsDisposed)
@@ -802,6 +971,8 @@ internal sealed class MacroWindow : Form
     {
         if (disposing)
         {
+            closing.Cancel();
+            closing.Dispose();
             foreach (var image in pictures.Values)
             {
                 image?.Dispose();

@@ -42,6 +42,18 @@ public sealed class MacroOpenWatcherTests
     }
 
     [Fact]
+    public void AShortcutOrTextMacroIsNeverOpen()
+    {
+        macros.AddRange([new("Keys", "Ctrl+S", null, Kind: MacroKind.Shortcut), new("Typed", "notepad", null, Kind: MacroKind.Text)]);
+        windows.State = _ => OpenState.Front;
+        using var watcher = NewWatcher();
+
+        watcher.Poll();
+
+        Assert.Equal(["2200"], sent);
+    }
+
+    [Fact]
     public void ThePhoneHearsOnlyAChange()
     {
         using var watcher = NewWatcher();

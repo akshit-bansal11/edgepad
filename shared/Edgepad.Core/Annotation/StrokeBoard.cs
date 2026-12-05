@@ -30,6 +30,12 @@ internal enum StrokeTool
 
     /// <summary>The laser plus a short fading trail: it keeps the points of the last <see cref="Stroke.TrailWindowMs"/> ms, is never stored, and is gone at pen up.</summary>
     LaserTrail,
+
+    /// <summary>Removes every stroke its path touches; never stored itself. Undo brings the strokes back.</summary>
+    Eraser,
+
+    /// <summary>A freehand line that glows while the finger is down and fades after it lifts; never stored for undo.</summary>
+    LaserPen,
 }
 
 /// <summary>A point as the phone sent it: 0 is the left/top edge of the laptop screen, 65535 the right/bottom.</summary>
@@ -144,6 +150,80 @@ internal sealed class Stroke(StrokeTool tool, PenStyle style)
     public float LaserRadiusPx(int height) => Math.Max(2f, Style.Width * 0.0005f * height);
 
     private bool IsShape => Tool is StrokeTool.Line or StrokeTool.Arrow or StrokeTool.Rectangle or StrokeTool.Ellipse;
+
+    /// <summary>When the laser pen's finger lifted, on the board's clock; null while it is down and for every other tool.</summary>
+    public long? ReleasedMs { get; internal set; }
+
+    /// <summary>
+    /// The line this stroke's ink follows, for the eraser's hit test: the points, closed into the box's outline for a
+    /// rectangle or ellipse (an ellipse is hit on its box, ponytail: close enough for an eraser's reach).
+    /// </summary>
+    private List<NormPoint> HitLine()
+    {
+        if (Tool is StrokeTool.Rectangle or StrokeTool.Ellipse && Points.Count >= 2)
+        {
+            var (a, b) = (Points[0], Points[1]);
+            return [a, new NormPoint(b.X, a.Y), b, new NormPoint(a.X, b.Y), a];
+        }
+
+        return Points;
+    }
+
+    /// <summary>True when the eraser's segment <paramref name="from"/> to <paramref name="to"/> comes within <paramref name="reach"/> (0..65535 units) of this stroke's line.</summary>
+    internal bool Touches(NormPoint from, NormPoint to, float reach)
+    {
+        var line = HitLine();
+        if (line.Count == 0)
+        {
+            return false;
+        }
+
+        if (line.Count == 1)
+        {
+            return SegmentDistance(from, to, line[0], line[0]) <= reach;
+        }
+
+        for (var i = 0; i < line.Count - 1; i++)
+        {
+            if (SegmentDistance(from, to, line[i], line[i + 1]) <= reach)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static float SegmentDistance(NormPoint a, NormPoint b, NormPoint c, NormPoint d)
+    {
+        var (p, q, r, s) = (ToVector(a), ToVector(b), ToVector(c), ToVector(d));
+        return Crosses(p, q, r, s)
+            ? 0f
+            : MathF.Min(
+                MathF.Min(PointToSegment(p, r, s), PointToSegment(q, r, s)),
+                MathF.Min(PointToSegment(r, p, q), PointToSegment(s, p, q)));
+    }
+
+    private static Vector2 ToVector(NormPoint p) => new(p.X, p.Y);
+
+    private static float PointToSegment(Vector2 p, Vector2 a, Vector2 b)
+    {
+        var ab = b - a;
+        var length = ab.LengthSquared();
+        var t = length < 1e-9f ? 0f : Math.Clamp(Vector2.Dot(p - a, ab) / length, 0f, 1f);
+        return Vector2.Distance(p, a + (ab * t));
+    }
+
+    private static bool Crosses(Vector2 p, Vector2 q, Vector2 r, Vector2 s)
+    {
+        var d1 = Cross(q - p, r - p);
+        var d2 = Cross(q - p, s - p);
+        var d3 = Cross(s - r, p - r);
+        var d4 = Cross(s - r, q - r);
+        return d1 * d2 < 0f && d3 * d4 < 0f;
+    }
+
+    private static float Cross(Vector2 a, Vector2 b) => (a.X * b.Y) - (a.Y * b.X);
 
     /// <summary>The width as a share of the screen's height, so a stroke looks alike on any display; at least one pixel.</summary>
     public float WidthPx(int height) =>
@@ -272,7 +352,14 @@ internal sealed class StrokeBoard
     /// </summary>
     internal const int MaxPointsPerBoard = 200_000;
 
+    /// <summary>The eraser reaches this far (0..65535 units, about 1% of the screen) either side of its path.</summary>
+    internal const float EraseReach = 650f;
+
     private readonly List<Stroke> strokes = [];
+    private readonly List<Stroke> fading = [];
+
+    // What Undo takes back, newest last: a stroke that was added (Removed null), or the strokes an eraser pass removed.
+    private readonly List<(Stroke? Added, List<(int Index, Stroke Stroke)>? Removed)> history = [];
     private readonly Func<long> nowMs;
 
     // The points held in strokes, so the board ceiling is checked without walking every stroke per frame.
@@ -288,7 +375,9 @@ internal sealed class StrokeBoard
 
     /// <summary>True while a laser still shows anything: the overlay's redraw timer runs exactly this long.</summary>
     public bool LaserVisible(long now) =>
-        Active is { IsLaser: true } laser && !LaserGeometry.IsFinished(now, laser.LastEventMs);
+        (Active is { IsLaser: true } laser && !LaserGeometry.IsFinished(now, laser.LastEventMs))
+        || Active is { Tool: StrokeTool.LaserPen }
+        || fading.Count > 0;
 
     public StrokeTool Tool { get; private set; } = StrokeTool.Pen;
 
@@ -298,6 +387,13 @@ internal sealed class StrokeBoard
     /// <summary>The strokes whose finger has lifted, oldest first.</summary>
     public IReadOnlyList<Stroke> Strokes => strokes;
 
+    /// <summary>The laser pen lines whose finger has lifted and that are still fading, oldest first; see <see cref="Prune"/>.</summary>
+    public IReadOnlyList<Stroke> Fading => fading;
+
+    /// <summary>Drops the laser pen lines that have faded out by <paramref name="now"/>. The overlay calls it on each redraw.</summary>
+    public void Prune(long now) =>
+        fading.RemoveAll(s => s.ReleasedMs is { } at && now - at >= LaserGeometry.PenHoldMs + LaserGeometry.PenFadeMs);
+
     /// <summary>The stroke under the finger now: drawn by the overlay, but not yet undoable or exportable.</summary>
     public Stroke? Active { get; private set; }
 
@@ -305,6 +401,9 @@ internal sealed class StrokeBoard
     public void Begin(BoardMode mode)
     {
         strokes.Clear();
+        fading.Clear();
+        history.Clear();
+        erasing = [];
         committedPoints = 0;
         Active = null;
         Mode = mode;
@@ -352,6 +451,10 @@ internal sealed class StrokeBoard
                 return SetTool(StrokeTool.Laser);
             case ActionId.ToolLaserTrail:
                 return SetTool(StrokeTool.LaserTrail);
+            case ActionId.ToolEraser:
+                return SetTool(StrokeTool.Eraser);
+            case ActionId.ToolLaserPen:
+                return SetTool(StrokeTool.LaserPen);
             default:
                 return false;
         }
@@ -417,16 +520,30 @@ internal sealed class StrokeBoard
         return true;
     }
 
-    /// <summary>Takes back the last finished stroke. False when there is none or no session.</summary>
+    /// <summary>Takes back the last finished stroke, or puts back what the last eraser pass removed. False when there is nothing or no session.</summary>
     public bool Undo()
     {
-        if (Mode == BoardMode.Off || strokes.Count == 0)
+        if (Mode == BoardMode.Off || history.Count == 0)
         {
             return false;
         }
 
-        committedPoints -= strokes[^1].Points.Count;
-        strokes.RemoveAt(strokes.Count - 1);
+        var (added, removed) = history[^1];
+        history.RemoveAt(history.Count - 1);
+        if (removed is not null)
+        {
+            // Last removed first, so each insert lands where the stroke stood when it went.
+            foreach (var (index, stroke) in Enumerable.Reverse(removed))
+            {
+                strokes.Insert(Math.Min(index, strokes.Count), stroke);
+                committedPoints += stroke.Points.Count;
+            }
+        }
+        else if (added is not null && strokes.Remove(added))
+        {
+            committedPoints -= added.Points.Count;
+        }
+
         return true;
     }
 
@@ -438,6 +555,9 @@ internal sealed class StrokeBoard
             return false;
         }
 
+        history.Clear();
+        erasing = [];
+        fading.Clear();
         strokes.Clear();
         committedPoints = 0;
         Active = null;
@@ -476,6 +596,11 @@ internal sealed class StrokeBoard
                     Active.Points.Add(point);
                 }
 
+                if (Tool == StrokeTool.Eraser)
+                {
+                    Erase(point, point);
+                }
+
                 return true;
             case 2 when Active is not null:
                 if (Active.Points.Count >= MaxPointsPerStroke
@@ -484,10 +609,22 @@ internal sealed class StrokeBoard
                     return false;
                 }
 
+                var previous = Active.Points.Count > 0 ? Active.Points[^1] : point;
                 Active.Extend(point, nowMs());
+                if (Active.Tool == StrokeTool.Eraser)
+                {
+                    Erase(previous, point);
+                }
+
                 return true;
             case 0 when Active is not null:
+                var last = Active.Points.Count > 0 ? Active.Points[^1] : point;
                 Active.Extend(point, nowMs());
+                if (Active.Tool == StrokeTool.Eraser)
+                {
+                    Erase(last, point);
+                }
+
                 Commit();
                 return true;
             default:
@@ -495,15 +632,49 @@ internal sealed class StrokeBoard
         }
     }
 
+    // What the eraser has taken since its finger went down; one Undo puts all of it back.
+    private List<(int Index, Stroke Stroke)> erasing = [];
+
+    private void Erase(NormPoint from, NormPoint to)
+    {
+        for (var i = strokes.Count - 1; i >= 0; i--)
+        {
+            if (strokes[i].Touches(from, to, EraseReach))
+            {
+                erasing.Add((i, strokes[i]));
+                committedPoints -= strokes[i].Points.Count;
+                strokes.RemoveAt(i);
+            }
+        }
+    }
+
     private void Commit()
     {
-        if (Active is { IsLaser: true })
+        if (Active is { Tool: StrokeTool.Eraser })
+        {
+            if (erasing.Count > 0)
+            {
+                history.Add((null, erasing));
+            }
+
+            erasing = [];
+            Active = null;
+        }
+        else if (Active is { Tool: StrokeTool.LaserPen } pen)
+        {
+            // Kept only to fade; never undoable and never exported.
+            pen.ReleasedMs = nowMs();
+            fading.Add(pen);
+            Active = null;
+        }
+        else if (Active is { IsLaser: true })
         {
             Active = null;
         }
         else if (Active is not null)
         {
             strokes.Add(Active);
+            history.Add((Active, null));
             committedPoints += Active.Points.Count;
             Active = null;
         }

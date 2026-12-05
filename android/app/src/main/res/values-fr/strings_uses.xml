@@ -37,6 +37,8 @@
   <string name="uses_perm_overlay_body">Seulement pour les cadrans flottants que vous activez vous-même. Android vous envoie vers sa propre page de paramètres ; Edgepad ne le demande jamais autrement.</string>
   <string name="uses_perm_vibrate_title">Contrôler le vibreur</string>
   <string name="uses_perm_vibrate_body">Seulement pour le retour haptique, que vous pouvez désactiver sur la page Accessibilité. Android l’accorde avec l’application et ne demande jamais.</string>
+  <string name="uses_perm_camera_title">Utiliser l\'appareil photo</string>
+  <string name="uses_perm_camera_body">Uniquement pour Scanner le QR sur la page Appareils, afin de lire le code qu\'un ordinateur portable affiche lors de l\'association. L\'appareil photo ne fonctionne que pendant que le scanner est ouvert, rien n\'est enregistré ni envoyé, et Android demande d\'abord.</string>
 
   <string-array name="uses_out_keys">
     <item>Votre saisie</item>

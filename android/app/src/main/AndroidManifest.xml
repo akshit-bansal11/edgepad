@@ -4,6 +4,9 @@
   <!-- Not required: a phone without Bluetooth can still reach a laptop over Wi-Fi or USB tethering. -->
   <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
   <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+  <!-- Scan QR on the Devices screen: the camera runs only while the scanner is open. Not required: the code can be typed. -->
+  <uses-feature android:name="android.hardware.camera" android:required="false" />
+  <uses-permission android:name="android.permission.CAMERA" />
   <!-- Finding laptops on the Wi-Fi and over USB tethering. -->
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
   <!-- The phone's own link speed, band and signal on the Network page. Never the network name: that needs Location. -->
@@ -85,6 +88,19 @@
         <action android:name="android.service.quicksettings.action.QS_TILE" />
       </intent-filter>
     </service>
+
+    <!-- The 4 x 1 home-screen widget (link/MediaWidget.kt): what plays on the laptop, and its media keys. -->
+    <receiver
+      android:name=".link.MediaWidget"
+      android:exported="false"
+      android:label="@string/piece_now_playing">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_media_info" />
+    </receiver>
 
     <receiver
       android:name=".update.Installer$StatusReceiver"

@@ -37,6 +37,8 @@
   <string name="uses_perm_overlay_body">仅用于你自行开启的浮动拨盘。Android 会引导你进入它自己的设置页面；其他情况下 Edgepad 从不询问。</string>
   <string name="uses_perm_vibrate_title">控制振动</string>
   <string name="uses_perm_vibrate_body">仅用于触感反馈，你可以在“无障碍”页面关闭。Android 随应用一并授予，从不询问。</string>
+  <string name="uses_perm_camera_title">使用相机</string>
+  <string name="uses_perm_camera_body">仅用于“设备”页面上的“扫描二维码”，读取笔记本电脑配对时显示的代码。相机只在扫描器打开时运行，不会保存或发送任何内容，并且 Android 会先询问。</string>
 
   <string-array name="uses_out_keys">
     <item>你的输入</item>

@@ -313,7 +313,7 @@
   <string name="updates_release_notes">Releaseopmerkingen</string>
   <string name="update_available">Update beschikbaar</string>
   <string name="licences_title">Licenties</string>
-  <string name="licences_body">Lato, het lettertype: SIL Open Font License 1.1.\nLucide, de pictogrammen: ISC License.\nAndroidSVG, dat de logo’s van de spelers tekent: Apache License 2.0.</string>
+  <string name="licences_body">Lato, het lettertype: SIL Open Font License 1.1.\nLucide, de pictogrammen: ISC License.\nAndroidSVG, dat de logo’s van de spelers tekent: Apache License 2.0.\nZXing, dat de QR-code leest: Apache License 2.0.\nCameraX, de camera: Apache License 2.0.</string>
   <string name="about_sends">Deze telefoon stuurt alleen de updatecontrole naar github.com en een update die je zelf kiest om te downloaden. Waar de laptopapp verbinding mee maakt, en wanneer, staat onder Wat Edgepad gebruikt.</string>
   <string name="updates_install_failed">De update kon niet worden geïnstalleerd. Download hem van de releasepagina en installeer hem handmatig.</string>
   <string name="settings_version">Edgepad %1$s · protocol %2$d</string>
@@ -595,4 +595,22 @@
   <string name="whats_new_530_nav">Gebaren kunnen op de laptop Terug en Vooruit uitvoeren.</string>
   <string name="whats_new_530_screens">Instellingen heeft een pagina Schermen en een schakelaar om beweging te verminderen.</string>
   <string name="whats_new_530_hold">Eén vinger vasthouden sleept nog steeds. In de trackpadinstellingen kun je kiezen om een vorm te tekenen.</string>
+  <string name="macros_all">Alle</string>
+  <string name="macros_scene_launch">Alles starten</string>
+  <string name="macros_scene_chip">Scène %1$s</string>
+  <string name="surface_next_player">Volgende speler</string>
+  <string name="surface_previous_player">Vorige speler</string>
+  <string name="widget_description">Mediatoetsen voor je laptop</string>
+  <string name="annotate_tool_shapes">Vormen</string>
+  <string name="annotate_tool_eraser">Gum</string>
+  <string name="annotate_tool_laser_pen">Laserpen</string>
+  <string name="annotate_colour">Kleur</string>
+  <string name="annotate_more">Meer</string>
+  <string name="annotate_laser_size">Lasergrootte</string>
+  <string name="annotate_peek">Laptopscherm</string>
+  <string name="annotate_peek_refresh">Vernieuwen</string>
+  <string name="scan_qr">QR scannen</string>
+  <string name="type_a_code">Een code typen</string>
+  <string name="link_qr_gone">Deze QR-code is al gebruikt of verlopen. Toon een nieuwe op de laptop.</string>
+  <string name="camera_denied">Cameratoegang staat uit voor Edgepad. Sta het toe in de Android-instellingen of typ de code.</string>
 </resources>

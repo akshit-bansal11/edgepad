@@ -34,6 +34,7 @@ internal sealed record TrayHooks(
     Action LaterUpdate,
     Action SkipUpdate,
     Action ShowTransfers,
+    Action PairPhone,
     Action Quit);
 
 /// <summary>
@@ -68,6 +69,7 @@ internal sealed class Tray : IDisposable
     private readonly NativeMenuItem updatesRow = Toggle(LinuxStrings.Menu_CheckUpdates);
     private readonly NativeMenuItem sendRow = new(LinuxStrings.Menu_SendFile);
     private readonly NativeMenuItem macrosRow = new(LinuxStrings.Menu_Macros);
+    private readonly NativeMenuItem pairRow = new(LinuxStrings.Pair_Title) { IsVisible = false };
     private readonly NativeMenuItem transfersRow = new(LinuxStrings.Menu_Transfers) { IsVisible = false };
     private readonly NativeMenuItem integrationsRow = new(LinuxStrings.Menu_Stats) { IsVisible = LinuxDashboard.Shared is not null };
     private readonly NativeMenuItem developerRow = Toggle(LinuxStrings.Menu_DeveloperMode);
@@ -105,6 +107,7 @@ internal sealed class Tray : IDisposable
         sendRow.Click += (_, _) => Safe(hooks.SendFile, "Send a file");
         macrosRow.Click += (_, _) => Safe(hooks.Macros, "Macros");
         transfersRow.Click += (_, _) => Safe(hooks.ShowTransfers, "Transfers");
+        pairRow.Click += (_, _) => Safe(hooks.PairPhone, "Pair a phone");
         integrationsRow.Click += (_, _) => Safe(() => LinuxDashboard.Shared?.ShowWindow(developer: false), "Integrations");
         developerRow.IsVisible = LinuxDashboard.Shared is not null;
         developerRow.Click += (_, _) => Safe(hooks.ToggleDeveloper, "Developer mode");
@@ -132,6 +135,7 @@ internal sealed class Tray : IDisposable
         menu.Add(problemRow);
         menu.Add(new NativeMenuItemSeparator());
         menu.Add(sendRow);
+        menu.Add(pairRow);
         menu.Add(macrosRow);
         menu.Add(transfersRow);
         menu.Add(Group(LinuxStrings.Menu_Group_Clipboard, clipboardRow));
@@ -264,6 +268,7 @@ internal sealed class Tray : IDisposable
         macrosRow.Header = $"{LinuxStrings.Menu_Macros} ({hooks.MacrosHint()})";
         networkRow.Header = $"{LinuxStrings.Menu_Network} ({hooks.NetworkHint()})";
         networkRow.IsChecked = hooks.NetworkOn();
+        pairRow.IsVisible = hooks.NetworkOn();
         clipboardRow.IsChecked = hooks.ClipboardOn();
         notifyRow.IsChecked = hooks.NotifyOn();
         developerRow.IsChecked = hooks.DeveloperOn();

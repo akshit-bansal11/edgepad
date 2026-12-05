@@ -14,6 +14,19 @@ internal interface IMacroRunner
     /// </summary>
     const int MaxMacros = 15;
 
+    /// <summary>
+    /// Folders, one level only. They count nothing against <see cref="MaxMacros"/>: the fifteen macros are spread over
+    /// them. Twelve names of 16 bytes and their marks fit one TEXT 45 frame, and the phone's chip row stays one swipe.
+    /// </summary>
+    const int MaxFolders = 12;
+
+    /// <summary>
+    /// Launches every macro of scene <paramref name="folder"/> (1-based), one after another. False when that folder is
+    /// not there, is not a scene, or another scene is still launching. Like <see cref="Run"/>, it takes a number and
+    /// never a name.
+    /// </summary>
+    bool LaunchScene(int folder);
+
     /// <summary>Launches the macro in slot <paramref name="index"/>. False when it is empty or the launch failed.</summary>
     bool Run(int index);
 

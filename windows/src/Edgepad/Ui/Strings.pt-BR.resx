@@ -590,9 +590,6 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Clip_FromPhone" xml:space="preserve">
     <value>Celular</value>
   </data>
-  <data name="Clip_Meta" xml:space="preserve">
-    <value>{0} · {1}</value>
-  </data>
   <data name="Clip_JustNow" xml:space="preserve">
     <value>Agora mesmo</value>
   </data>
@@ -619,9 +616,6 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   </data>
   <data name="Clip_NotCopied" xml:space="preserve">
     <value>Não foi possível usar a área de transferência. Tente novamente.</value>
-  </data>
-  <data name="Clip_HotkeyTaken" xml:space="preserve">
-    <value>O Win+Alt+V é usado por outro app, então o atalho está desativado.</value>
   </data>
   <data name="Xfer_SentOne" xml:space="preserve">
     <value>{0} enviado</value>
@@ -842,5 +836,47 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   </data>
   <data name="Balloon_PairAgain" xml:space="preserve">
     <value>{0} precisa parear de novo. Pareie pelo celular.</value>
+  </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>Atalho</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>Texto</value>
+  </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>Comando</value>
+  </data>
+  <data name="Macro_PressKeys" xml:space="preserve">
+    <value>Pressione as teclas</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>Texto para digitar</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>Sem pasta</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>Pastas</value>
+  </data>
+  <data name="Macro_FolderAdd" xml:space="preserve">
+    <value>Nova pasta</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>Nome da pasta</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>Cena</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>Fechar os apps das outras cenas</value>
+  </data>
+  <data name="Hotkey_Reset" xml:space="preserve">
+    <value>Redefinir</value>
+  </data>
+  <data name="Hotkey_Taken" xml:space="preserve">
+    <value>Outro app usa {0}.</value>
   </data>
 </root>

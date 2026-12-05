@@ -51,7 +51,12 @@ internal sealed class StateReporter : IDisposable
     private string? lastRates;
     private int lastRate = -1;
     private string? lastIconKey;
+    private string? lastArtKey;
+    private string? lastPlayers;
     private readonly BlobSender blobs;
+
+    // Set by Refresh (a player switch) to poll the media now rather than at the next half second.
+    private readonly AutoResetEvent wake = new(false);
 
     private static volatile string? playingApp;
 
@@ -100,6 +105,20 @@ internal sealed class StateReporter : IDisposable
         if (thread.Join(JoinTimeout))
         {
             stopping.Dispose();
+            wake.Dispose();
+        }
+    }
+
+    /// <summary>Reports the media now (after a player switch) instead of at the next poll. Safe from any thread.</summary>
+    public void Refresh()
+    {
+        try
+        {
+            _ = wake.Set();
+        }
+        catch (ObjectDisposedException)
+        {
+            // The session ended; nothing to report to.
         }
     }
 
@@ -115,12 +134,19 @@ internal sealed class StateReporter : IDisposable
             send(new Text((byte)TextKind.MacroCap, MacroStore.MaxMacros.ToString(CultureInfo.InvariantCulture)));
 
             // Reports the names now and again whenever the file is reloaded, and is released with this thread.
-            using var watch = macros.Watch(names => Guarded(() => send(new Text((byte)TextKind.Macros, names))));
+            // TEXT 45 (folders) and TEXT 44 (kind and folder per named macro) just before the names they describe; an older
+            // phone ignores both.
+            using var watch = macros.WatchList(list => Guarded(() =>
+            {
+                send(new Text((byte)TextKind.MacroFolders, MacroWire.Folders(list.Folders)));
+                send(new Text((byte)TextKind.MacroInfo, MacroWire.Info(list.Macros, list.Folders, list.Count)));
+                send(new Text((byte)TextKind.Macros, list.Names));
+            }));
 
             while (!stopping.IsCancellationRequested)
             {
                 Poll();
-                stopping.Token.WaitHandle.WaitOne(Every);
+                _ = WaitHandle.WaitAny([stopping.Token.WaitHandle, wake], Every);
             }
         }
         catch (Exception e) when (e is IOException or ObjectDisposedException or OperationCanceledException)
@@ -233,6 +259,15 @@ internal sealed class StateReporter : IDisposable
             send(new StateReport((byte)ControlId.MediaPosition, (byte)media.PositionPercent, media.Playing ? PlayingFlag : (byte)0));
         }
 
+        // Which player of the open ones this is, for the phone's dots; only when it changes.
+        var (index, count) = mpris.Players;
+        var players = string.Create(CultureInfo.InvariantCulture, $"{index}/{count}");
+        if (players != lastPlayers)
+        {
+            lastPlayers = players;
+            send(new Text((byte)TextKind.MediaPlayers, players));
+        }
+
         SendIcon(media);
         lastMedia = media;
     }
@@ -240,45 +275,47 @@ internal sealed class StateReporter : IDisposable
     /// <summary>The TEXT 26 payload: the uncleaned line when cleaning changed it, else empty.</summary>
     internal static string FullFor(MediaState media) => media.Full == media.NowPlaying ? "" : media.Full;
 
+    /// <summary>Changes when a player's artwork should be sent again: the player, and the file its metadata names now.</summary>
+    internal static string ArtKey(string bus, string artUrl) => bus + "|" + artUrl;
+
     /// <summary>
-    /// BLOB 4, once per followed player, and for a browser once per artwork. Nothing to do with no player. The
-    /// artwork is a local file or nothing, never a download; a browser without one sends nothing, so the phone draws
-    /// the service's logo or its plain symbol, never the browser's own icon.
+    /// BLOB 4: the app's icon once per followed player (never a browser's, whose own icon says nothing about what plays), and
+    /// the artwork, for every player, once per artwork. Nothing to do with no player. The artwork is a local file or nothing,
+    /// never a download, so a player whose cover is a web link (Spotify) keeps its icon.
     /// </summary>
     private void SendIcon(MediaState media)
     {
         if (media.Bus.Length == 0)
         {
             lastIconKey = null;
+            lastArtKey = null;
             return;
         }
 
-        var browser = MprisMap.IsBrowser(media.Bus);
-        var key = browser ? media.Bus + "|" + media.ArtUrl : media.Bus;
-        if (key == lastIconKey)
+        if (media.Bus != lastIconKey)
         {
-            return;
+            lastIconKey = media.Bus;
+            if (!MprisMap.IsBrowser(media.Bus) && mpris.DesktopEntry(media.Bus) is { Length: > 0 } entry)
+            {
+                var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+                var dirs = DesktopIcons.DataDirs(
+                    Environment.GetEnvironmentVariable("XDG_DATA_HOME"), Environment.GetEnvironmentVariable("XDG_DATA_DIRS"), home);
+                if (DesktopIcons.IconForDesktopId(entry, dirs) is { } icon && LinuxMacroIcons.Render(icon, IconSize, IconSize) is { } png)
+                {
+                    blobs.Send(BlobKind.MediaIcon, media.App, png);
+                }
+            }
         }
 
-        lastIconKey = key;
-        var label = media.App;
-        string? path = null;
-        if (browser && MprisMap.ArtworkPath(media.ArtUrl, ArtworkSize) is { } art)
+        // Last, so the artwork is what arrived at the phone last.
+        var artKey = ArtKey(media.Bus, media.ArtUrl);
+        if (artKey != lastArtKey)
         {
-            path = art;
-            label = "artwork";
-        }
-        else if (!browser && mpris.DesktopEntry(media.Bus) is { Length: > 0 } entry)
-        {
-            var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            var dirs = DesktopIcons.DataDirs(
-                Environment.GetEnvironmentVariable("XDG_DATA_HOME"), Environment.GetEnvironmentVariable("XDG_DATA_DIRS"), home);
-            path = DesktopIcons.IconForDesktopId(entry, dirs);
-        }
-
-        if (path is not null && LinuxMacroIcons.Render(path, IconSize, IconSize) is { } png)
-        {
-            blobs.Send(BlobKind.MediaIcon, label, png);
+            lastArtKey = artKey;
+            if (MprisMap.ArtworkPath(media.ArtUrl, ArtworkSize) is { } art && LinuxMacroIcons.Render(art, IconSize, IconSize) is { } picture)
+            {
+                blobs.Send(BlobKind.MediaIcon, "artwork", picture);
+            }
         }
     }
 

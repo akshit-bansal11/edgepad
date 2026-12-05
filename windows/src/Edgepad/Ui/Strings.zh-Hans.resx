@@ -590,9 +590,6 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Clip_FromPhone" xml:space="preserve">
     <value>手机</value>
   </data>
-  <data name="Clip_Meta" xml:space="preserve">
-    <value>{0} · {1}</value>
-  </data>
   <data name="Clip_JustNow" xml:space="preserve">
     <value>刚刚</value>
   </data>
@@ -619,9 +616,6 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   </data>
   <data name="Clip_NotCopied" xml:space="preserve">
     <value>无法使用剪贴板。请重试。</value>
-  </data>
-  <data name="Clip_HotkeyTaken" xml:space="preserve">
-    <value>Win+Alt+V 已被其他应用占用，因此快捷键已关闭。</value>
   </data>
   <data name="Xfer_SentOne" xml:space="preserve">
     <value>已发送 {0}</value>
@@ -842,5 +836,47 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   </data>
   <data name="Balloon_PairAgain" xml:space="preserve">
     <value>{0} 需要重新配对。请在手机上配对。</value>
+  </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>打开</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>快捷键</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>文本</value>
+  </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>命令</value>
+  </data>
+  <data name="Macro_PressKeys" xml:space="preserve">
+    <value>请按下按键</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>要输入的文本</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>无文件夹</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>文件夹</value>
+  </data>
+  <data name="Macro_FolderAdd" xml:space="preserve">
+    <value>新建文件夹</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>文件夹名称</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>场景</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>关闭其他场景的应用</value>
+  </data>
+  <data name="Hotkey_Reset" xml:space="preserve">
+    <value>重置</value>
+  </data>
+  <data name="Hotkey_Taken" xml:space="preserve">
+    <value>另一个应用正在使用 {0}。</value>
   </data>
 </root>

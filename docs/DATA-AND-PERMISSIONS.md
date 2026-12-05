@@ -19,6 +19,7 @@ Everything Edgepad takes or needs, however big or small, so you know what access
 | `POST_NOTIFICATIONS` | The connection notice, file transfers, AI permission requests and, if you turn it on, your laptop's notifications. | Yes, once, Android 13 and later, after the introduction |
 | `SYSTEM_ALERT_WINDOW` | Only for the floating dials you switch on yourself. | Android sends you to its settings page; Edgepad never asks otherwise |
 | `VIBRATE` | Only for Haptic feedback, which you can turn off on the Accessibility page. | Granted with the app; Android never asks |
+| `CAMERA` | Only for Scan QR on the Devices page, to read the code a laptop shows when pairing. The camera runs only while the scanner is open; nothing is saved or sent. | Android asks the first time you open Scan QR |
 
 ## What goes between phone and laptop
 

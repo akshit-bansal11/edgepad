@@ -90,6 +90,7 @@ internal sealed partial class TrayContext : ApplicationContext
     };
 
     private readonly MenuRow clipHistoryRow = new(Strings.Menu_ClipboardHistory, Icons.Clipboard) { ToolTipText = Strings.Menu_ClipboardHistoryTip };
+    private readonly MenuRow hotkeyRow = new(Strings.Macro_KindShortcut, Icons.Sliders);
 
     // In memory only, and only while Share clipboard is on. UI thread only.
     private readonly ClipboardHistory history = new();
@@ -99,6 +100,9 @@ internal sealed partial class TrayContext : ApplicationContext
     private ClipboardHotkey? hotkey;
 
     private readonly MenuRow sendFileRow = new(Strings.Menu_SendFile, Icons.Download);
+
+    // Shown only while the Wi-Fi and USB listener is up: a QR code a phone pairs by.
+    private readonly MenuRow pairPhoneRow = new(Strings.Pair_Title, Icons.Smartphone) { Available = false };
     private readonly SendPipe? sendPipe;
 
     // Brings the transfer card back after Close; in the menu only while a batch runs.
@@ -173,6 +177,7 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly FirewallMemory firewallMemory;
     private readonly NetworkServer network;
     private readonly ClipboardSetting clipboardSetting;
+    private readonly ClipboardHotkeySetting hotkeySetting;
     private readonly UpdateSetting updateSetting;
     private readonly UpdateChoice updateChoice;
 
@@ -218,6 +223,7 @@ internal sealed partial class TrayContext : ApplicationContext
         networkSettings = NetworkSettings.ForCurrentUser(pin.Folder);
         firewallMemory = FirewallMemory.ForCurrentUser(pin.Folder);
         clipboardSetting = ClipboardSetting.ForCurrentUser(pin.Folder);
+        hotkeySetting = ClipboardHotkeySetting.ForCurrentUser(pin.Folder);
         updateSetting = UpdateSetting.ForCurrentUser(pin.Folder);
         updateChoice = new UpdateChoice(Path.Combine(pin.Folder, "update-choice.txt"));
 
@@ -247,6 +253,7 @@ internal sealed partial class TrayContext : ApplicationContext
         restartAdminSettingsRow.Click += (_, _) => RestartAsAdministrator();
         clipboardRow.Click += (_, _) => SaveClipboard(clipboardRow.Checked);
         clipHistoryRow.Click += (_, _) => ShowClipboardPanel(paste: false);
+        hotkeyRow.Click += (_, _) => ShowHotkeyWindow();
         checkUpdates.Click += (_, _) => SaveCheckUpdates(checkUpdates.Checked);
         documentationRow.Click += (_, _) => Open(DocumentationUrl, "the documentation");
         discordRow.Click += (_, _) => Open(DiscordUrl, "the Discord invite");
@@ -288,6 +295,7 @@ internal sealed partial class TrayContext : ApplicationContext
 
         clipboardMenu.Items.Add(clipboardRow);
         clipboardMenu.Items.Add(clipHistoryRow);
+        clipboardMenu.Items.Add(hotkeyRow);
         clipboardGroup.DropDown = clipboardMenu;
         clipboardMenu.Opening += (_, _) => clipboardMenu.Restyle();
 
@@ -317,6 +325,7 @@ internal sealed partial class TrayContext : ApplicationContext
         menu.Items.Add(restartAdminRow);
         menu.Items.Add(new MenuSeparator());
         menu.Items.Add(sendFileRow);
+        menu.Items.Add(pairPhoneRow);
         menu.Items.Add(macrosRow);
         menu.Items.Add(clipboardGroup);
         menu.Items.Add(new MenuSeparator());
@@ -455,6 +464,7 @@ internal sealed partial class TrayContext : ApplicationContext
             host.Accept,
             name => SetStatus(LaptopStatus.Paired(name)),
             () => host.IsRefusing);
+        pairPhoneRow.Click += (_, _) => PairPhoneWindow.Open(network);
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
 
         // An update is a new exe with no rule. Held before the first listen, or Windows' own alert would come first.
@@ -780,6 +790,7 @@ internal sealed partial class TrayContext : ApplicationContext
     {
         networkRow.Checked = networkSettings.Load().Enabled;
         networkRow.Enabled = !allowingNetwork;
+        pairPhoneRow.Available = network.Port is not null;
         networkProblem.Text = Mnemonic.Escape(networkTrouble ?? string.Empty);
         networkProblem.Available = networkRow.Checked && networkTrouble is not null;
         firewallRow.Available = networkRow.Checked && firewallRefused && !allowingNetwork;
@@ -794,8 +805,34 @@ internal sealed partial class TrayContext : ApplicationContext
         // The panel only lists what sharing recorded, so it is off with sharing (owner, 2026-11-18).
         clipHistoryRow.Enabled = clipboardSetting.Enabled;
         var keyed = hotkey?.Registered == true;
-        clipHistoryRow.Hint = keyed ? ClipboardHotkey.Display : null;
-        clipHistoryRow.ToolTipText = keyed || !clipboardSetting.Enabled ? Strings.Menu_ClipboardHistoryTip : Strings.Clip_HotkeyTaken;
+        var keys = ClipboardHotkeySetting.Display(hotkeySetting.Chord);
+        clipHistoryRow.Hint = keyed ? keys : null;
+        clipHistoryRow.ToolTipText = keyed || !clipboardSetting.Enabled ? Strings.Menu_ClipboardHistoryTip : Strings.Hotkey_Taken.Fill(keys);
+        hotkeyRow.Enabled = clipboardSetting.Enabled;
+        hotkeyRow.Hint = keys;
+    }
+
+    /// <summary>
+    /// The window that changes the clipboard shortcut. Save takes the new keys before letting go of the old; when another app
+    /// owns them the window says so and the old ones stay.
+    /// </summary>
+    private void ShowHotkeyWindow()
+    {
+        using var window = new HotkeyWindow(hotkeySetting.Chord, ApplyHotkey);
+        window.ShowDialog();
+        RefreshClipboardRows();
+    }
+
+    private bool ApplyHotkey(IReadOnlyList<ushort> chord)
+    {
+        // Off with sharing there is no key held, so nothing can be taken; the choice is kept for when it is on.
+        if (hotkey is { } live && !live.Change(chord))
+        {
+            return false;
+        }
+
+        _ = hotkeySetting.Set(chord);
+        return true;
     }
 
     /// <summary>
@@ -857,7 +894,7 @@ internal sealed partial class TrayContext : ApplicationContext
     {
         if (on)
         {
-            hotkey ??= new ClipboardHotkey(() => ShowClipboardPanel(paste: true));
+            hotkey ??= new ClipboardHotkey(() => ShowClipboardPanel(paste: true), hotkeySetting.Chord);
             return;
         }
 
@@ -902,11 +939,17 @@ internal sealed partial class TrayContext : ApplicationContext
                 return sent;
             },
             entry => history.Remove(entry.Text),
-            history.Clear);
+            history.Clear,
+            PhoneLabel());
         var panel = new ClipboardPanel(history.Items, panelHost);
         panel.Location = ClipPanelPlacement.Place(Cursor.Position, panel.Size, LevelOverlay.Metrics.Where(), 8);
+
+        // A copy that arrives while the panel is open is handed to it on the UI thread; the subscription ends with the panel.
+        void Changed() => ui.Post(_ => panel.Reload(history.Items), null);
+        history.Changed += Changed;
         panel.FormClosed += (_, _) =>
         {
+            history.Changed -= Changed;
             if (ReferenceEquals(clipPanel, panel))
             {
                 clipPanel = null;
@@ -1374,6 +1417,7 @@ internal sealed partial class TrayContext : ApplicationContext
             clipPanel?.Dispose();
             history.Clear();
             clipHistoryRow.Dispose();
+            hotkeyRow.Dispose();
             icon.Dispose();
             themed?.Dispose();
             dotted?.Dispose();
@@ -1385,6 +1429,7 @@ internal sealed partial class TrayContext : ApplicationContext
             menu.Dispose();
             startWithWindows.Dispose();
             sendFileRow.Dispose();
+            pairPhoneRow.Dispose();
             transfersRow.Dispose();
             sendPipe?.Dispose();
             macrosRow.Dispose();

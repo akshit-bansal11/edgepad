@@ -8,7 +8,6 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
-import me.akshitbansal.edgepad.link.blob.MediaIconStore
 
 /**
  * The now-playing styles' design tiles, pure so geometry and tests read them. Null keeps the first style's box.
@@ -17,6 +16,9 @@ import me.akshitbansal.edgepad.link.blob.MediaIconStore
  */
 object NowPlayingTiles {
     const val UNIT_DP = 1f
+
+    /** The room at each side of the card for the arrow to the player before or after, in tile units (dp in style 0). */
+    const val ARROW_SIDE = 16f
     private const val SLOTS = 32
     private const val PAD = 4f
     private val ICON = OverlayRules.bit(Overlay.NOW_PLAYING, OverlayPart.APP_ICON)
@@ -27,6 +29,7 @@ object NowPlayingTiles {
     private val LINES = arrayOfNulls<TileBounds>(Overlay.NOW_PLAYING.styles * SLOTS)
     private val FRAMES = arrayOfNulls<TileBounds>(Overlay.NOW_PLAYING.styles * SLOTS)
     private val LIFTS = FloatArray(Overlay.NOW_PLAYING.styles * SLOTS)
+    private val ARROWS = FloatArray(Overlay.NOW_PLAYING.styles * SLOTS)
 
     /**
      * One style's parts as left, top, right, bottom extents in tile units; the title always stays. [track] is the
@@ -150,8 +153,12 @@ object NowPlayingTiles {
             val i = style * SLOTS + h
             val fx = p.frameX
             val fy = p.frameY
-            BOUNDS[i] = TileBounds(box[0] - fx - PAD, box[1] - fy - PAD, box[2] + fx + PAD, box[3] + fy + PAD)
-            if (fx > 0f) FRAMES[i] = TileBounds(box[0] - fx, box[1] - fy, box[2] + fx, box[3] + fy)
+            // The arrows' room is inside the box, outside a card's frame, so whatever the box clears they clear too.
+            val side = PAD + ARROW_SIDE
+            val bottom = box[3] + fy
+            BOUNDS[i] = TileBounds(box[0] - fx - side, box[1] - fy - PAD, box[2] + fx + side, bottom + PAD)
+            if (fx > 0f) FRAMES[i] = TileBounds(box[0] - fx, box[1] - fy, box[2] + fx, bottom)
+            ARROWS[i] = (box[1] + box[3]) / 2
             val t = p.track
             if (progress && t != null) LINES[i] = TileBounds(t[0], t[1] - lift, t[2], t[1] - lift)
             LIFTS[i] = lift
@@ -194,6 +201,12 @@ object NowPlayingTiles {
         hidden: Int,
     ): Float = LIFTS[index(style, hidden)]
 
+    /** The y of the arrows to the other open players, in tile units. */
+    internal fun arrowsY(
+        style: Int,
+        hidden: Int,
+    ): Float = ARROWS[index(style, hidden)]
+
     /** A card style's frame after the close-up. */
     internal fun frame(
         style: Int,
@@ -210,14 +223,44 @@ internal class NowPlayingData {
     var fraction = 0f
     var scrubbing = false
     var noProgress = false
-    lateinit var icons: MediaIconStore<Bitmap>
+
+    /** The track's cover, drawn with no tile behind it, and the laptop's icon for the app, under its logo. */
+    var art: Bitmap? = null
+    var appIcon: Bitmap? = null
+
+    /** How far, in px, the content follows a swipe; the card's frame and the arrows stay put. */
+    var shift = 0f
+
+    /** Whether an open player sits before or after this one: an arrow points each way there is one. */
+    var hasPrevious = false
+    var hasNext = false
+
+    /**
+     * The player beside this one, drawn a card's width away on the side [shift] uncovers, so a swipe or a switch
+     * slides one card out as the other comes in. Null draws nothing there.
+     */
+    var beside: NowPlayingData? = null
 }
+
+/**
+ * What one open player's card showed when it was last on the card, so it can slide in beside the one playing now:
+ * its words as they were laid out, the laptop's icon for it, and the key its cover is filed under.
+ */
+class CardFace(
+    val app: String,
+    val titleLine: String,
+    val subLine: String,
+    val titleSize: Float,
+    val appIcon: Bitmap?,
+    val artKey: String,
+)
 
 /** Draws the now-playing piece in each of its styles. */
 internal class NowPlayingStyles(
     private val kit: MediaKit,
 ) {
     private val fillTint = SurfacePainter.withAlpha(kit.accent, FILL_ALPHA)
+    private val inner = RectF()
 
     fun draw(
         canvas: Canvas,
@@ -231,8 +274,32 @@ internal class NowPlayingStyles(
             style1(canvas, box, look, data)
             return
         }
-        kit.beginTile(canvas, box, bounds)
+        val scale = kit.beginTile(canvas, box, bounds)
         canvas.clipRect(bounds.left, bounds.top, bounds.right, bounds.bottom)
+        backdrop(canvas, style, look, data)
+        val arrowsY = NowPlayingTiles.arrowsY(style, look.hidden)
+        val mid = NowPlayingTiles.ARROW_SIDE / 2
+        arrows(canvas, bounds.left + mid, bounds.right - mid, arrowsY, ARROW_SIZE, data)
+        // A swipe slides what plays inside the card, cut at the card's edge; the card itself does not move.
+        canvas.save()
+        clipToCard(canvas, style, look, bounds)
+        canvas.translate(data.shift / scale, 0f)
+        content(canvas, style, look, data)
+        val beside = data.beside
+        if (beside != null && data.shift != 0f) {
+            canvas.translate(if (data.shift < 0f) bounds.width else -bounds.width, 0f)
+            content(canvas, style, look, beside)
+        }
+        canvas.restore()
+        kit.endTile(canvas)
+    }
+
+    private fun content(
+        canvas: Canvas,
+        style: Int,
+        look: OverlayLook,
+        data: NowPlayingData,
+    ) {
         when (style) {
             1 -> compact(canvas, look, data)
             2 -> card(canvas, look, data)
@@ -244,7 +311,106 @@ internal class NowPlayingStyles(
             8 -> uprightCard(canvas, look, data)
             else -> wordsOnly(canvas, look, data)
         }
-        kit.endTile(canvas)
+    }
+
+    /** What stays still under a swipe: a card's frame, the strip's bar, the filling card's fill. */
+    private fun backdrop(
+        canvas: Canvas,
+        style: Int,
+        look: OverlayLook,
+        data: NowPlayingData,
+    ) {
+        when (style) {
+            2 -> {
+                val frame = NowPlayingTiles.frame(2, look.hidden)
+                round(canvas, frame.left, frame.top, frame.right, frame.bottom, 16f, kit.faint)
+            }
+
+            6 -> {
+                round(canvas, 20f, 60f, 280f, 100f, 8f, kit.faint)
+                kit.tFill.color = kit.accent
+                canvas.drawRect(20f, 60f, 26f, 100f, kit.tFill)
+            }
+
+            7 -> {
+                val frame = NowPlayingTiles.frame(7, look.hidden)
+                round(canvas, frame.left, frame.top, frame.right, frame.bottom, 14f, kit.faint)
+                if (!data.noProgress && look.shows(OverlayPart.PROGRESS)) {
+                    canvas.save()
+                    roundClip(canvas, frame.left, frame.top, frame.right, frame.bottom, 14f)
+                    kit.tFill.color = fillTint
+                    val played = frame.left + frame.width * data.fraction
+                    canvas.drawRect(frame.left, frame.top, played, frame.bottom, kit.tFill)
+                    canvas.restore()
+                }
+            }
+        }
+    }
+
+    /** Cuts the sliding content at a card's frame or the strip's edge; the tile's own clip holds the rest. */
+    private fun clipToCard(
+        canvas: Canvas,
+        style: Int,
+        look: OverlayLook,
+        bounds: TileBounds,
+    ) {
+        when (style) {
+            2, 7 -> {
+                val frame = NowPlayingTiles.frame(style, look.hidden)
+                roundClip(canvas, frame.left, frame.top, frame.right, frame.bottom, if (style == 2) 16f else 14f)
+            }
+
+            6 -> {
+                canvas.clipRect(26f, 60f, 280f, 100f)
+            }
+
+            // Clear of the arrows at the sides.
+            else -> {
+                val side = NowPlayingTiles.ARROW_SIDE
+                canvas.clipRect(bounds.left + side, bounds.top, bounds.right - side, bounds.bottom)
+            }
+        }
+    }
+
+    private fun roundClip(
+        canvas: Canvas,
+        left: Float,
+        top: Float,
+        right: Float,
+        bottom: Float,
+        radius: Float,
+    ) {
+        kit.rect.set(left, top, right, bottom)
+        kit.path.reset()
+        kit.path.addRoundRect(kit.rect, radius, radius, Path.Direction.CW)
+        canvas.clipPath(kit.path)
+    }
+
+    /**
+     * A chevron [size] tall at [left], pointing back, when a player sits before this one, and at [right], pointing on,
+     * when one follows. [paint] is the stroke of the coordinates in use, tile or px.
+     */
+    private fun arrows(
+        canvas: Canvas,
+        left: Float,
+        right: Float,
+        y: Float,
+        size: Float,
+        data: NowPlayingData,
+        paint: Paint = kit.tStroke,
+    ) {
+        paint.color = kit.ink
+        paint.strokeWidth = size / ARROW_STROKE
+        val half = size / 2
+        val reach = size / 4
+        if (data.hasPrevious) {
+            canvas.drawLine(left + reach, y - half, left - reach, y, paint)
+            canvas.drawLine(left - reach, y, left + reach, y + half, paint)
+        }
+        if (data.hasNext) {
+            canvas.drawLine(right - reach, y - half, right + reach, y, paint)
+            canvas.drawLine(right + reach, y, right - reach, y + half, paint)
+        }
     }
 
     private fun compact(
@@ -265,12 +431,7 @@ internal class NowPlayingStyles(
         look: OverlayLook,
         data: NowPlayingData,
     ) {
-        val frame = NowPlayingTiles.frame(2, look.hidden)
-        round(canvas, frame.left, frame.top, frame.right, frame.bottom, 16f, kit.faint)
-        if (look.shows(OverlayPart.APP_ICON)) {
-            round(canvas, 34f, 46f, 102f, 114f, 10f, kit.faint)
-            logo(canvas, data, 68f, 80f, 40f)
-        }
+        if (look.shows(OverlayPart.APP_ICON)) tiledLogo(canvas, data, 34f, 46f, 102f, 114f, 10f, 40f)
         text(canvas, data.titleLine, 114f, 72f, 15f, Type.bold, kit.ink, Paint.Align.LEFT, 114f, 270f)
         if (look.shows(OverlayPart.APP_LINE)) {
             text(canvas, data.subLine, 114f, 92f, 13f, Type.face, kit.readable, Paint.Align.LEFT, 114f, 270f)
@@ -331,9 +492,6 @@ internal class NowPlayingStyles(
         look: OverlayLook,
         data: NowPlayingData,
     ) {
-        round(canvas, 20f, 60f, 280f, 100f, 8f, kit.faint)
-        kit.tFill.color = kit.accent
-        canvas.drawRect(20f, 60f, 26f, 100f, kit.tFill)
         text(canvas, data.titleLine, 40f, 85f, 14f, Type.bold, kit.ink, Paint.Align.LEFT, 40f, 272f)
         if (look.shows(OverlayPart.APP_LINE)) {
             val after = 40f + kit.tText.measureText(data.titleLine) + 8f
@@ -347,18 +505,6 @@ internal class NowPlayingStyles(
         look: OverlayLook,
         data: NowPlayingData,
     ) {
-        val frame = NowPlayingTiles.frame(7, look.hidden)
-        round(canvas, frame.left, frame.top, frame.right, frame.bottom, 14f, kit.faint)
-        if (!data.noProgress && look.shows(OverlayPart.PROGRESS)) {
-            canvas.save()
-            kit.rect.set(frame.left, frame.top, frame.right, frame.bottom)
-            kit.path.reset()
-            kit.path.addRoundRect(kit.rect, 14f, 14f, Path.Direction.CW)
-            canvas.clipPath(kit.path)
-            kit.tFill.color = fillTint
-            canvas.drawRect(frame.left, frame.top, frame.left + frame.width * data.fraction, frame.bottom, kit.tFill)
-            canvas.restore()
-        }
         if (look.shows(OverlayPart.APP_ICON)) logo(canvas, data, 52f, 80f, 32f)
         text(canvas, data.titleLine, 78f, 76f, 15f, Type.bold, kit.ink, Paint.Align.LEFT, 78f, 270f)
         if (look.shows(OverlayPart.APP_LINE)) {
@@ -371,10 +517,7 @@ internal class NowPlayingStyles(
         look: OverlayLook,
         data: NowPlayingData,
     ) {
-        if (look.shows(OverlayPart.APP_ICON)) {
-            round(canvas, 112f, 12f, 188f, 88f, 12f, kit.faint)
-            logo(canvas, data, 150f, 50f, 44f)
-        }
+        if (look.shows(OverlayPart.APP_ICON)) tiledLogo(canvas, data, 112f, 12f, 188f, 88f, 12f, 44f)
         text(canvas, data.titleLine, 150f, 110f, 14f, Type.bold, kit.ink, Paint.Align.CENTER, 112f, 188f)
         if (look.shows(OverlayPart.APP_LINE)) {
             text(canvas, data.subLine, 150f, 128f, 12f, Type.face, kit.readable, Paint.Align.CENTER, 112f, 188f)
@@ -458,11 +601,38 @@ internal class NowPlayingStyles(
             kit.rect.set(cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2)
             canvas.drawRoundRect(kit.rect, size * LOGO_ROUNDING, size * LOGO_ROUNDING, stroke)
         } else {
-            kit.drawLogo(canvas, data.app, cx, cy, size, data.icons)
+            kit.drawLogo(canvas, data.app, cx, cy, size, data.appIcon, data.art, size * LOGO_ROUNDING)
         }
     }
 
-    /** The progress line from [x1] to [x2] at [y], played part in the accent; none when hidden or a dial scrubs. */
+    /**
+     * The logo on its tile from [left], [top] to [right], [bottom], or, when the track has a cover, the cover alone
+     * filling that tile's place with its rounding: the tile is only a backing for logos.
+     */
+    private fun tiledLogo(
+        canvas: Canvas,
+        data: NowPlayingData,
+        left: Float,
+        top: Float,
+        right: Float,
+        bottom: Float,
+        radius: Float,
+        size: Float,
+    ) {
+        val cx = (left + right) / 2
+        val cy = (top + bottom) / 2
+        if (data.art != null && data.app.isNotEmpty()) {
+            kit.drawLogo(canvas, data.app, cx, cy, right - left, data.appIcon, data.art, radius)
+        } else {
+            round(canvas, left, top, right, bottom, radius, kit.faint)
+            logo(canvas, data, cx, cy, size)
+        }
+    }
+
+    /**
+     * The progress line from [x1] to [x2] at [y], played part in the accent, and the dot at its end that a finger drags
+     * to seek; none when hidden or a dial scrubs.
+     */
     private fun progress(
         canvas: Canvas,
         look: OverlayLook,
@@ -478,7 +648,10 @@ internal class NowPlayingStyles(
         stroke.color = kit.faint
         canvas.drawLine(x1, y, x2, y, stroke)
         stroke.color = kit.accent
-        canvas.drawLine(x1, y, x1 + (x2 - x1) * data.fraction, y, stroke)
+        val played = x1 + (x2 - x1) * data.fraction
+        canvas.drawLine(x1, y, played, y, stroke)
+        kit.tFill.color = kit.accent
+        canvas.drawCircle(played, y, if (data.scrubbing) TILE_THUMB_HELD else TILE_THUMB, kit.tFill)
     }
 
     /**
@@ -491,15 +664,42 @@ internal class NowPlayingStyles(
         look: OverlayLook,
         data: NowPlayingData,
     ) {
+        // The arrows take a strip at each side; what plays slides in between, cut there and at the thumb's reach.
+        val side = kit.nowPx(NowPlayingTiles.ARROW_SIDE)
+        val arrow = kit.nowPx(ARROW_SIZE)
+        arrows(canvas, box.left + side / 2, box.right - side / 2, box.centerY(), arrow, data, kit.stroke)
+        // The shared px stroke is left a hairline, as the progress line leaves it.
+        kit.stroke.strokeWidth = kit.dp(Space.HAIR)
+        inner.set(box.left + side, box.top, box.right - side, box.bottom)
+        val thumb = kit.dp(THUMB_HELD_DP) / 2
+        canvas.save()
+        canvas.clipRect(inner.left - thumb, box.top, inner.right + thumb, box.bottom + thumb)
+        canvas.translate(data.shift, 0f)
+        style1Content(canvas, inner, inner.bottom, look, data)
+        val beside = data.beside
+        if (beside != null && data.shift != 0f) {
+            canvas.translate(if (data.shift < 0f) box.width() else -box.width(), 0f)
+            style1Content(canvas, inner, inner.bottom, look, beside)
+        }
+        canvas.restore()
+    }
+
+    private fun style1Content(
+        canvas: Canvas,
+        box: RectF,
+        bottom: Float,
+        look: OverlayLook,
+        data: NowPlayingData,
+    ) {
         val noLine = data.noProgress || !look.shows(OverlayPart.PROGRESS)
         val size = kit.nowPx(ControlSurface.LOGO_DP)
-        val cy = box.centerY() - (if (noLine) 0f else kit.dp(PROGRESS_BELOW_DP) / 2)
+        val cy = (box.top + bottom) / 2 - (if (noLine) 0f else kit.dp(PROGRESS_BELOW_DP) / 2)
         val withLogo = look.shows(OverlayPart.APP_ICON)
         if (withLogo) {
             val cx = box.left + size / 2
+            val corner = size * LOGO_ROUNDING
             if (data.app.isEmpty()) {
                 kit.stroke.color = kit.faint
-                val corner = size * LOGO_ROUNDING
                 canvas.drawRoundRect(
                     cx - size / 2,
                     cy - size / 2,
@@ -510,7 +710,7 @@ internal class NowPlayingStyles(
                     kit.stroke,
                 )
             } else {
-                kit.drawLogo(canvas, data.app, cx, cy, size, data.icons)
+                kit.drawLogo(canvas, data.app, cx, cy, size, data.appIcon, data.art, corner)
             }
         }
         val textX = if (withLogo) box.left + size + kit.dp(Space.M) else box.left
@@ -522,10 +722,18 @@ internal class NowPlayingStyles(
         if (look.shows(OverlayPart.APP_LINE)) {
             canvas.drawText(data.subLine, textX, cy + kit.subPaint.textSize + kit.dp(Space.S), kit.subPaint)
         }
-        // The progress line only when no dial scrubs; then it can be slid itself.
-        if (noLine) return
+        // The progress line only when no dial scrubs; then its dot can be slid itself.
+        if (!noLine) progressLine(canvas, box, bottom, data)
+    }
+
+    /** The first style's progress line across [box] at [progressY], and its dot. */
+    private fun progressLine(
+        canvas: Canvas,
+        box: RectF,
+        progressY: Float,
+        data: NowPlayingData,
+    ) {
         val stroke = kit.stroke
-        val progressY = box.bottom
         stroke.color = kit.faint
         stroke.strokeWidth = kit.dp(PROGRESS_STROKE_DP)
         canvas.drawLine(box.left, progressY, box.right, progressY, stroke)
@@ -554,6 +762,16 @@ internal class NowPlayingStyles(
         const val LOGO_ROUNDING = 0.22f
         const val PROGRESS_BELOW_DP = 16f
         const val PROGRESS_STROKE_DP = 2f
+
+        /** How tall the arrows to the other players are, in tile units (dp in the first style). */
+        const val ARROW_SIZE = 14f
+
+        /** An arrow's height over its stroke's width. */
+        const val ARROW_STROKE = 7f
+
+        /** The progress line's dot in the tile styles, at rest and held, in tile units. */
+        const val TILE_THUMB = 4f
+        const val TILE_THUMB_HELD = 6f
         const val THUMB_DP = 8f
         const val THUMB_HELD_DP = 14f
     }

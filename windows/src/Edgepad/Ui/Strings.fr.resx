@@ -590,9 +590,6 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Clip_FromPhone" xml:space="preserve">
     <value>Téléphone</value>
   </data>
-  <data name="Clip_Meta" xml:space="preserve">
-    <value>{0} · {1}</value>
-  </data>
   <data name="Clip_JustNow" xml:space="preserve">
     <value>À l’instant</value>
   </data>
@@ -619,9 +616,6 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   </data>
   <data name="Clip_NotCopied" xml:space="preserve">
     <value>Impossible d’utiliser le presse-papiers. Réessayez.</value>
-  </data>
-  <data name="Clip_HotkeyTaken" xml:space="preserve">
-    <value>Win+Alt+V est utilisé par une autre application, le raccourci est donc désactivé.</value>
   </data>
   <data name="Xfer_SentOne" xml:space="preserve">
     <value>{0} envoyé</value>
@@ -842,5 +836,47 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   </data>
   <data name="Balloon_PairAgain" xml:space="preserve">
     <value>{0} doit être associé à nouveau. Associez-le depuis le téléphone.</value>
+  </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>Ouvrir</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>Raccourci</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>Texte</value>
+  </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>Commande</value>
+  </data>
+  <data name="Macro_PressKeys" xml:space="preserve">
+    <value>Appuyez sur les touches</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>Texte à saisir</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>Aucun dossier</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>Dossiers</value>
+  </data>
+  <data name="Macro_FolderAdd" xml:space="preserve">
+    <value>Nouveau dossier</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>Nom du dossier</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>Scène</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>Fermer les applis des autres scènes</value>
+  </data>
+  <data name="Hotkey_Reset" xml:space="preserve">
+    <value>Réinitialiser</value>
+  </data>
+  <data name="Hotkey_Taken" xml:space="preserve">
+    <value>Une autre appli utilise {0}.</value>
   </data>
 </root>

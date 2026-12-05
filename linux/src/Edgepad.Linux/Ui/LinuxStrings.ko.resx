@@ -639,4 +639,40 @@
   <data name="Notice_PairAgain" xml:space="preserve">
     <value>{0}을(를) 다시 페어링해야 해요. 휴대전화에서 페어링하세요.</value>
   </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>열기</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>단축키</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>텍스트</value>
+  </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>명령</value>
+  </data>
+  <data name="Macro_PressKeys" xml:space="preserve">
+    <value>키를 누르세요</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>입력할 텍스트</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>폴더 없음</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>폴더</value>
+  </data>
+  <data name="Macro_FolderAdd" xml:space="preserve">
+    <value>새 폴더</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>폴더 이름</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>장면</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>다른 장면의 앱 닫기</value>
+  </data>
 </root>

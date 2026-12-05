@@ -131,6 +131,8 @@ internal sealed class WindowsPlatform(
             case ActionId.ToolEllipse:
             case ActionId.ToolLaser:
             case ActionId.ToolLaserTrail:
+            case ActionId.ToolEraser:
+            case ActionId.ToolLaserPen:
             case ActionId.SignBegin:
             case ActionId.SignSave:
                 // The annotator decides which of these the current mode allows; a tool while signing is dropped.

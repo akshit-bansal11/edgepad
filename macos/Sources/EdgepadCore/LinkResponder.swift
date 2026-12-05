@@ -62,6 +62,8 @@ public final class LinkResponder {
         case reveal
         /// The code is on the Mac's screen; the phone has nothing to say until the Mac confirms.
         case owner
+        /// A QR pairing: the phone's proof that it read the QR code on this Mac's screen.
+        case qrProof
         case pairConfirm
         case resumeConfirm
         case done
@@ -73,6 +75,8 @@ public final class LinkResponder {
         let name: String
         let nameField: [UInt8]
         let commit: [UInt8]
+        /// Opened under `LinkWire.modeQrPair`: proved by the QR code's secret, with nothing for the owner to type.
+        let qr: Bool
         let own: P256.KeyAgreement.PrivateKey
         let nonce: [UInt8]
         /// Read when the pairing started: a Forget moves them, and the pairing then keeps and trusts nothing.
@@ -92,6 +96,8 @@ public final class LinkResponder {
     /// True while the owner holds phones off (a Forget, the Security window). Only a pairing is turned away by it:
     /// INFO is still answered, and a resume goes on to the session host, which refuses it there.
     private let refusing: () -> Bool
+    /// The QR code the "Pair a phone" panel shows, if any; nil refuses every QR pairing as no code showing.
+    private let qr: QrPairing?
     private let send: ([UInt8]) -> Bool
     private let schedule: (TimeInterval, @escaping () -> Void) -> Void
     private let onDone: (LinkResult?) -> Void
@@ -106,6 +112,8 @@ public final class LinkResponder {
     private var transcript: [UInt8] = []
     private var prk: [UInt8] = []
     private var question: PairingQuestion?
+    /// Set once a QR pairing has taken the code's secret: the panel is then told how the code was spent.
+    private var spent = false
 
     /// Starts waiting for the phone's request at once. `send` takes a whole message or record and is false when the
     /// connection is dead; `schedule` runs its closure once after the delay.
@@ -117,6 +125,7 @@ public final class LinkResponder {
         trust: TrustStore,
         host: String? = nil,
         refusing: @escaping () -> Bool = { false },
+        qr: QrPairing? = nil,
         send: @escaping ([UInt8]) -> Bool,
         schedule: @escaping (TimeInterval, @escaping () -> Void) -> Void,
         onDone: @escaping (LinkResult?) -> Void
@@ -128,6 +137,7 @@ public final class LinkResponder {
         self.trust = trust
         self.host = host
         self.refusing = refusing
+        self.qr = qr
         self.send = send
         self.schedule = schedule
         self.onDone = onDone
@@ -200,6 +210,8 @@ public final class LinkResponder {
             try request(LinkWire.decodeRequest(body))
         case .reveal:
             try reveal(body)
+        case .qrProof:
+            try qrProof(body)
         case .pairConfirm:
             try confirm(body, pairing: true)
         case .resumeConfirm:
@@ -222,12 +234,20 @@ public final class LinkResponder {
                     LinkWire.infoReply(
                         laptopId: identity.id, protocolVersion: ProtocolConstants.version, name: identity.name)))
             finish(nil, outcome: .failed, nil)
-        case .pair(let phoneId, let name, let nameField, let commit):
+        case .pair(let phoneId, let name, let nameField, let commit, let isQr):
             address = Self.address(of: phoneId)
             phoneName = name
             guard !refusing() else {
                 _ = send(LinkWire.message(LinkWire.status(LinkWire.statusBusy)))
                 refuse("the owner is changing security settings, or this Mac is forgetting its phones")
+                return
+            }
+            // A QR pairing needs a QR code showing here now: an old one, or none, is refused before any key moves.
+            guard !isQr || qr?.showing == true else {
+                _ = send(LinkWire.message(LinkWire.status(LinkWire.statusQrGone)))
+                finish(
+                    nil, outcome: .abandoned,
+                    "Refused to pair \(address) by QR code: no QR code is showing on this Mac")
                 return
             }
             guard limiter.tryBegin(host: host) else {
@@ -236,7 +256,8 @@ public final class LinkResponder {
                 return
             }
             let started = Pairing(
-                phoneId: phoneId, name: name, nameField: nameField, commit: commit, own: LinkCrypto.newKeyPair(),
+                phoneId: phoneId, name: name, nameField: nameField, commit: commit, qr: isQr,
+                own: LinkCrypto.newKeyPair(),
                 nonce: Hex.random(LinkWire.nonceLength), trustGeneration: trust.forgetGeneration,
                 pairedGeneration: paired.generation)
             pairing = started
@@ -286,9 +307,17 @@ public final class LinkResponder {
         transcript = LinkCrypto.pairTranscript(
             phoneId: pairing.phoneId, laptopId: identity.id, phoneName: pairing.nameField,
             laptopName: LinkWire.nameField(identity.name), phonePublic: phonePublic, phoneNonce: phoneNonce,
-            laptopPublic: LinkCrypto.publicKey(pairing.own), laptopNonce: pairing.nonce)
+            laptopPublic: LinkCrypto.publicKey(pairing.own), laptopNonce: pairing.nonce,
+            mode: pairing.qr ? LinkWire.modeQrPair : LinkWire.modePair)
         let shared = try LinkCrypto.agree(pairing.own, phonePublic)
         prk = LinkCrypto.pairPrk(transcript, shared)
+
+        if pairing.qr {
+            // The QR code on this screen stands in for the owner typing a code: the phone proves next that it read it.
+            stage = .qrProof
+            wait("QR proof")
+            return
+        }
 
         stage = .owner
         step += 1
@@ -352,34 +381,76 @@ public final class LinkResponder {
             return
         }
         if isPairing, let pairing {
-            if forgottenSince(pairing) {
+            keep(pairing)
+            return
+        }
+        let result = LinkResult(
+            prk: prk, address: address, phoneName: phoneName, justPaired: false, leftover: reader.remainder)
+        finish(result, outcome: .paired, nil)
+    }
+
+    /// A QR pairing's proof that the phone read the code on this screen, for this transcript only. One proof per code,
+    /// right or wrong: `take` forgets the secret, so a wrong guess costs the guesser the code. Then this Mac proves the
+    /// same back, and the phone is kept and trusted exactly as after a typed code.
+    private func qrProof(_ body: [UInt8]) throws {
+        guard let pairing else { return }
+        // Decoded before the code is taken, and a proof of the wrong length is a wrong proof: it spends the code and
+        // counts as a failed pairing, so a guesser cannot burn codes without the lockout noticing.
+        let decoded = try? LinkWire.decodeTag(body)
+        guard var secret = qr?.take() else {
+            finish(
+                nil, outcome: .abandoned,
+                "Did not pair \(address): the QR code ran out or was closed while it was pairing")
+            return
+        }
+        spent = true
+        defer { QrPairing.zero(&secret) }
+        guard let proof = decoded,
+            LinkCrypto.fixedTimeEquals(proof, LinkCrypto.qrPhoneProof(secret, transcript))
+        else {
+            refuse("its proof is not from the QR code on this Mac's screen", outcome: .failed)
+            return
+        }
+        if forgottenSince(pairing) {
+            forgotten()
+            return
+        }
+        guard send(LinkWire.message(LinkWire.tag(LinkCrypto.qrLaptopProof(secret, transcript)))) else {
+            refuse("the link stopped taking data")
+            return
+        }
+        keep(pairing)
+    }
+
+    /// The phone proved itself, by the owner's code or by the QR code: keep its pairing key and trust it.
+    private func keep(_ pairing: Pairing) {
+        if forgottenSince(pairing) {
+            forgotten()
+            return
+        }
+        let key = LinkCrypto.pairingKey(prk)
+        let idHex = Hex.string(pairing.phoneId)
+        if !paired.add(idHex, key: key, name: pairing.name, since: pairing.pairedGeneration) {
+            guard paired.generation == pairing.pairedGeneration else {
                 forgotten()
                 return
             }
-            let key = LinkCrypto.pairingKey(prk)
-            let idHex = Hex.string(pairing.phoneId)
-            if !paired.add(idHex, key: key, name: pairing.name, since: pairing.pairedGeneration) {
-                guard paired.generation == pairing.pairedGeneration else {
-                    forgotten()
-                    return
-                }
-                Log.write(
-                    "Paired \(address) for this connection only: the pairing could not be saved, so it will pair "
-                        + "again next time")
-            }
-            guard trust.grant(address, since: pairing.trustGeneration) else {
-                if trust.forgetGeneration != pairing.trustGeneration {
-                    forgotten()
-                } else {
-                    // An unreadable disk is not the phone's fault: not counted against it.
-                    finish(nil, outcome: .abandoned, "Did not pair \(address): the trusted phones cannot be read")
-                }
-                return
-            }
-            Log.write("Paired \(address)")
+            Log.write(
+                "Paired \(address) for this connection only: the pairing could not be saved, so it will pair "
+                    + "again next time")
         }
+        guard trust.grant(address, since: pairing.trustGeneration) else {
+            if trust.forgetGeneration != pairing.trustGeneration {
+                forgotten()
+            } else {
+                // An unreadable disk is not the phone's fault: not counted against it.
+                finish(nil, outcome: .abandoned, "Did not pair \(address): the trusted phones cannot be read")
+            }
+            return
+        }
+        Log.write("Paired \(address)")
         let result = LinkResult(
-            prk: prk, address: address, phoneName: phoneName, justPaired: isPairing, leftover: reader.remainder)
+            prk: prk, address: address, phoneName: phoneName, justPaired: true, leftover: reader.remainder)
         finish(result, outcome: .paired, nil)
     }
 
@@ -415,6 +486,9 @@ public final class LinkResponder {
         question = nil
         if pairing != nil {
             limiter.end(outcome, host: host, asked: asked)
+        }
+        if spent {
+            qr?.report(outcome == .paired ? PhoneLabel.clean(pairing?.name) : nil)
         }
         if let message {
             Log.write(message)

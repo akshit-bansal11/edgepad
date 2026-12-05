@@ -23,9 +23,6 @@
   <string name="presenter_settings">إعدادات العرض التقديمي</string>
   <string name="presenter_laser_title">ليزر</string>
   <string name="presenter_size_label">الحجم</string>
-  <string name="presenter_size_small">صغير</string>
-  <string name="presenter_size_medium">متوسط</string>
-  <string name="presenter_size_large">كبير</string>
   <string name="presenter_laser_trail">إظهار الأثر</string>
   <string name="presenter_point_here">وجّه هنا</string>
   <string name="tool_laser">ليزر</string>

@@ -37,6 +37,8 @@
   <string name="uses_perm_overlay_body">Только для плавающих регуляторов, которые вы включаете сами. Android открывает свою страницу настроек; Edgepad иначе никогда не спрашивает.</string>
   <string name="uses_perm_vibrate_title">Управление вибрацией</string>
   <string name="uses_perm_vibrate_body">Только для виброотклика, который можно выключить на странице «Специальные возможности». Android выдаёт его вместе с приложением и никогда не спрашивает.</string>
+  <string name="uses_perm_camera_title">Использование камеры</string>
+  <string name="uses_perm_camera_body">Только для «Сканировать QR» на странице «Устройства», чтобы прочитать код, который ноутбук показывает при сопряжении. Камера работает, только пока открыт сканер, ничего не сохраняется и не отправляется, а Android сначала спрашивает.</string>
 
   <string-array name="uses_out_keys">
     <item>Ваш ввод</item>

@@ -779,4 +779,58 @@
   <data name="Note_PairAgain" xml:space="preserve">
     <value>{0} musi zostać ponownie sparowany. Sparuj go z telefonu.</value>
   </data>
+  <data name="Macro_Kind" xml:space="preserve">
+    <value>Rodzaj</value>
+  </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>Otwórz</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>Skrót</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>Tekst</value>
+  </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>Polecenie</value>
+  </data>
+  <data name="Macro_ShortcutPrompt" xml:space="preserve">
+    <value>Naciśnij klawisze</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>Tekst do wpisania</value>
+  </data>
+  <data name="Macro_Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>Bez folderu</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>Foldery…</value>
+  </data>
+  <data name="Macro_FoldersTitle" xml:space="preserve">
+    <value>Foldery</value>
+  </data>
+  <data name="Macro_AddFolder" xml:space="preserve">
+    <value>Dodaj folder</value>
+  </data>
+  <data name="Macro_DeleteFolder" xml:space="preserve">
+    <value>Usuń folder</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>Nazwa folderu</value>
+  </data>
+  <data name="Macro_NewFolder" xml:space="preserve">
+    <value>Nowy folder</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>Scena</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>Zamknij aplikacje innych scen</value>
+  </data>
+  <data name="Macro_NothingToDo" xml:space="preserve">
+    <value>{0} nie ma klawiszy ani tekstu.</value>
+  </data>
 </root>

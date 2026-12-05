@@ -639,4 +639,40 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Notice_PairAgain" xml:space="preserve">
     <value>{0} tiene que vincularse de nuevo. Vincúlalo desde el teléfono.</value>
   </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>Atajo</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>Texto</value>
+  </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>Comando</value>
+  </data>
+  <data name="Macro_PressKeys" xml:space="preserve">
+    <value>Pulsa las teclas</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>Texto para escribir</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>Sin carpeta</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>Carpetas</value>
+  </data>
+  <data name="Macro_FolderAdd" xml:space="preserve">
+    <value>Nueva carpeta</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>Nombre de la carpeta</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>Escena</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>Cerrar las apps de las otras escenas</value>
+  </data>
 </root>

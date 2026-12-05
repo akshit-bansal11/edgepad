@@ -112,11 +112,10 @@ final class LaserTests: XCTestCase {
         }
     }
 
-    func testTheDotHasAMinimumOfTwoPixelsAndTheGlowIs18Times() {
+    func testTheDotHasAMinimumOfTwoPixels() {
         var style = PenStyle.default
         style.width = 10
         XCTAssertEqual(Stroke(tool: .laser, style: style).laserRadiusPx(height: 100), 2, accuracy: 0.001)
-        XCTAssertEqual(Stroke.laserGlow, 1.8, accuracy: 0.001)
     }
 
     private func line(_ n: Int) -> (points: [SIMD2<Float>], ages: [Float]) {
@@ -163,12 +162,5 @@ final class LaserTests: XCTestCase {
             XCTAssertTrue((points[0].x - radius...points[points.count - 1].x + radius).contains(v.x))
             XCTAssertTrue((-radius...radius).contains(v.y))
         }
-    }
-
-    func testTrailAlphaRunsFromPoint9AtTheHeadToNothingAtTheTail() {
-        XCTAssertEqual(LaserGeometry.trailAlpha(ageMs: 0), 0.9, accuracy: 0.001)
-        XCTAssertEqual(LaserGeometry.trailAlpha(ageMs: 250), 0, accuracy: 0.001)
-        let middle = LaserGeometry.trailAlpha(ageMs: 125)
-        XCTAssertTrue((0.01...0.89).contains(middle))
     }
 }

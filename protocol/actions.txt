@@ -56,6 +56,14 @@ ACTION 37 TOOL_LASER
 # The trailing laser: TOOL_LASER plus a red trail of the last 250 ms behind the dot. Both lasers take their size from CONTROL PEN_WIDTH
 # (10, 15, 20 are Small, Medium, Large; the dot's radius is 0.05% of the screen's height per step) and fade out 400 ms after the last pen event.
 ACTION 38 TOOL_LASER_TRAIL
+# The eraser: the next PEN strokes remove every stroke their path touches; ANNOTATE_UNDO brings them back. The laser pen: the next
+# PEN stroke is drawn as a glowing red line that stays while the finger is down and fades out about 1 s after the pen lifts, leaving
+# nothing behind. The phone offers both only for a laptop that sent FEATURES "annotate2". Added in 5.4.0, no protocol change.
+ACTION 39 TOOL_ERASER
+ACTION 14 TOOL_LASER_PEN
+# Phone to laptop: send one still picture of the screen, answered by BLOB_KIND 8 SCREEN_PEEK. One ask, one answer; the laptop drops an
+# ask while one is still being made. Sent only while Annotate is open, only to a laptop that sent FEATURES "screenpeek". Added in 5.4.0.
+ACTION 15 SCREEN_PEEK
 # Annotating the screen and signing, which the laptop draws and the phone only steers. BEGIN shows the laptop's
 # overlay and END removes it (and discards the strokes); UNDO and CLEAR edit the strokes; the six TOOL ids pick
 # what the next PEN stroke draws. SIGN_BEGIN opens a signing pad that shows nothing on the laptop and accepts
@@ -292,6 +300,22 @@ TEXT 42 MEDIA_SEEK
 # pairing and, when a newer pairing arrives with the same id, removes the older ones. An older laptop drops and counts it.
 # Added in 5.3.0, no protocol change.
 TEXT 43 DEVICE_ID
+# Laptop to phone, sent beside every TEXT 5: one "<kind><folder>" per macro in TEXT 5 order, joined by "/". kind is a (opens an app,
+# file, folder or link), k (presses a shortcut) or t (types text); folder is 0 for none, else 1..12, the place in TEXT 45. The phone
+# never learns a shortcut's keys or a text's words. Sent only by a laptop that sent FEATURES "macrofolders". Added in 5.4.0.
+TEXT 44 MACRO_INFO
+# Laptop to phone: the macro folders, one per line feed, "f" + name for a folder or "s" + name for a scene, at most 12, folder n the
+# n-th line. Empty means no folders. Sent before TEXT 44 and on every change. Added in 5.4.0.
+TEXT 45 MACRO_FOLDERS
+# Phone to laptop: launch every macro of scene n (decimal 1..12): closed apps open, open ones come to the front, 1.5 s apart, one scene
+# at a time. Anything else, or a folder that is not a scene, is dropped and counted. Added in 5.4.0.
+TEXT 46 SCENE_RUN
+# Laptop to phone: "index/count", the place (0-based) of the player TEXT 1/2 describe among the open players, in first-seen order.
+# Sent when it changes. A count under 2 means nothing to switch. Sent only by a laptop that sent FEATURES "mediaswitch". Added in 5.4.0.
+TEXT 47 MEDIA_PLAYERS
+# Phone to laptop: "+" shows the next open player, "-" the previous, wrapping. The choice holds until another player starts playing or
+# the chosen one closes; then the laptop picks as before. Anything else is dropped and counted. Added in 5.4.0.
+TEXT 48 MEDIA_SWITCH
 
 # The bitmask a PAD_STATE frame's "buttons" field carries. These are XInput's own wButtons values, unchanged
 # and in decimal, because the laptop copies the field straight into an XINPUT_GAMEPAD rather than remapping
@@ -362,6 +386,16 @@ FEATURE openapps OPEN_APPS
 FEATURE seek SEEK
 # The laptop handles ACTION 12 and 13.
 FEATURE navkeys NAV_KEYS
+# The laptop sends TEXT 44 and 45 and handles TEXT 46.
+FEATURE macrofolders MACRO_FOLDERS
+# The laptop sends TEXT 47 and handles TEXT 48.
+FEATURE mediaswitch MEDIA_SWITCH
+# The laptop handles ACTION 39 and 14.
+FEATURE annotate2 ANNOTATE2
+# The laptop answers ACTION 15 with BLOB_KIND 8.
+FEATURE screenpeek SCREEN_PEEK
+# The laptop shows a pairing QR code and accepts the phone's QR proof during pairing.
+FEATURE qrpair QR_PAIR
 
 # The whole vocabulary of TEXT kind 13's second field, as "<token on the wire> <the name both apps call it>". The phone
 # uses it only to word hints that differ by OS; an unknown token reads as no OS known.
@@ -408,6 +442,9 @@ BLOB_KIND 5 NOTIFICATION
 # kept, other control characters removed and bidi or zero-width characters shown as <U+XXXX>; body at most 4096 bytes, over it the
 # laptop sends f=0 and an empty text. Sent urgently. Answered with TEXT 31.
 BLOB_KIND 6 PERM_ASK
+# Laptop to phone, the answer to ACTION 15: one JPEG of the screen, long side at most 1280 px, with the laptop's own annotation ink
+# included (the phone draws over it). Label empty. 7 stays reserved (was GIT). Added in 5.4.0.
+BLOB_KIND 8 SCREEN_PEEK
 
 # The whole vocabulary of TEXT kind 24's reason, as "<token on the wire> <the name both apps call it>". Tokens for the reason
 # PAD_STATUS is. An unknown token reads as UNSUPPORTED.

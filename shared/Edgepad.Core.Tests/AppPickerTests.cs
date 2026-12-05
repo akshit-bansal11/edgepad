@@ -412,6 +412,8 @@ public sealed class AppPickerTests : IDisposable
         public List<string> Launched { get; } = [];
 
         public void Launch(string target, string? arguments) => Launched.Add(target);
+
+        public void Run(string commandLine) => Launched.Add(commandLine);
     }
 }
 

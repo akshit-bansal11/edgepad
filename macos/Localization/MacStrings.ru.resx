@@ -779,4 +779,58 @@
   <data name="Note_PairAgain" xml:space="preserve">
     <value>{0} нужно снова сопрячь. Выполните сопряжение с телефона.</value>
   </data>
+  <data name="Macro_Kind" xml:space="preserve">
+    <value>Тип</value>
+  </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>Открыть</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>Сочетание клавиш</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>Текст</value>
+  </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>Команда</value>
+  </data>
+  <data name="Macro_ShortcutPrompt" xml:space="preserve">
+    <value>Нажмите клавиши</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>Текст для ввода</value>
+  </data>
+  <data name="Macro_Folder" xml:space="preserve">
+    <value>Папка</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>Без папки</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>Папки…</value>
+  </data>
+  <data name="Macro_FoldersTitle" xml:space="preserve">
+    <value>Папки</value>
+  </data>
+  <data name="Macro_AddFolder" xml:space="preserve">
+    <value>Добавить папку</value>
+  </data>
+  <data name="Macro_DeleteFolder" xml:space="preserve">
+    <value>Удалить папку</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>Имя папки</value>
+  </data>
+  <data name="Macro_NewFolder" xml:space="preserve">
+    <value>Новая папка</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>Сцена</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>Закрывать приложения других сцен</value>
+  </data>
+  <data name="Macro_NothingToDo" xml:space="preserve">
+    <value>У {0} нет клавиш или текста.</value>
+  </data>
 </root>

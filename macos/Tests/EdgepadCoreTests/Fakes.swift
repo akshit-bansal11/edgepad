@@ -174,6 +174,14 @@ final class FakeAnnotation: AnnotationSink {
     var accepts = true
     private(set) var calls: [String] = []
     private(set) var endCount = 0
+    var canPeek = false
+    var annotating = false
+    private(set) var peeks = 0
+
+    func peek(_ done: @escaping ([UInt8]?) -> Void) {
+        peeks += 1
+        done(nil)
+    }
 
     func pen(x: UInt16, y: UInt16, state: UInt8) -> Bool {
         calls.append("pen \(x) \(y) \(state)")
@@ -212,10 +220,16 @@ final class FakeAnnotation: AnnotationSink {
 
 final class FakeLauncher: MacroLauncher {
     private(set) var launched: [String] = []
+    private(set) var ran: [String] = []
     var accepts = true
 
     func launch(target: String, arguments: String?) -> Bool {
         launched.append(target + "|" + (arguments ?? "-"))
+        return accepts
+    }
+
+    func run(command: String) -> Bool {
+        ran.append(command)
         return accepts
     }
 }

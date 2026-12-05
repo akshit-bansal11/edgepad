@@ -57,6 +57,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var status = StatusText.starting
     /// The card for the file moving to or from the phone; the menu's Transfers row brings it back after Close.
     private lazy var transfers = TransferPanel()
+    /// The menu's "Pair a phone" QR code.
+    private let qrPanel = QrPanel()
     /// The "allow Edgepad again" line while it is still the status, so a grant clears it whatever language it is in.
     private var updatedNotice: String?
     private var newerVersion: Version?
@@ -450,6 +452,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         wifi.toolTip = tr(
             "Menu_WifiTip", "Wi-Fi only on a Mac: USB tethering needs a driver macOS does not include.")
         connectionsMenu.addItem(wifi)
+        // Only while listening: a QR code names the port and addresses a phone reaches this Mac on.
+        if networkSettings.load().enabled, network?.port != nil {
+            connectionsMenu.addItem(item(tr("Pair_Window", "Pair a phone"), #selector(showPairQr)))
+        }
         let names = SecurityPanel.levelNames
         let level = names.indices.contains(pin.level - 1) ? names[pin.level - 1] : ""
         connectionsMenu.addItem(item(tr("Menu_Security", "Security… (%1$@)", level), #selector(showSecurity)))
@@ -822,6 +828,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 style: .critical)
         }
         return true
+    }
+
+    @objc private func showPairQr() {
+        guard let network else { return }
+        qrPanel.open(network)
     }
 
     /// Held like Forget, for the same reason: a connected phone is a keyboard and could answer the panel.

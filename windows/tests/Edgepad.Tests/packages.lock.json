@@ -77,6 +77,11 @@
         "resolved": "1.21.256",
         "contentHash": "VJMO6hkalOZ7YdXTwcR881aTgPZlN7thEs3x6CWE/kEu7SdE5bY7QuDXkR2eqXfPAee4NrxInIAqa45PorpTsA=="
       },
+      "QRCoder": {
+        "type": "Transitive",
+        "resolved": "1.9.0",
+        "contentHash": "5hLj/PNkFnIcSk9VOJzhBgspByhSkBtF0tAJpWyLOXqZ0c2WE2H8YTWEEOArLkjwXZh5LHfpoqjDwomrJq0mGA=="
+      },
       "System.CodeDom": {
         "type": "Transitive",
         "resolved": "11.0.0",
@@ -178,7 +183,10 @@
         }
       },
       "edgepad.core": {
-        "type": "Project"
+        "type": "Project",
+        "dependencies": {
+          "QRCoder": "[1.9.0, )"
+        }
       }
     }
   }

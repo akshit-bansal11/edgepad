@@ -105,6 +105,62 @@ class LinkInitiator(
         }
     }
 
+    /**
+     * A pairing by QR code: [laptopId] and [secret] were read off the laptop's screen. A laptop answering with another
+     * id is left before the phone reveals anything ([Initiated.channel] null, status OK: not this laptop). The phone
+     * then sends its proof of the secret, bound to this transcript, and keeps a channel and key only if the laptop
+     * proves the same secret back. Nobody types or confirms anything; [secret] is the caller's to zero.
+     */
+    fun pairQr(
+        input: InputStream,
+        output: OutputStream,
+        phoneId: ByteArray,
+        name: String,
+        laptopId: ByteArray,
+        secret: ByteArray,
+    ): Initiated {
+        val own = newKeyPair()
+        val nonce = newNonce()
+        LinkWire.write(output, LinkWire.qrPairRequest(phoneId, name, LinkCrypto.commit(own.publicKey, nonce)))
+        val offer = LinkWire.decodeReply(LinkWire.MODE_QR_PAIR, LinkWire.read(input))
+        if (offer.status != LinkWire.STATUS_OK) return Initiated(offer.status, null, offer.laptopId, NONE)
+        if (!offer.laptopId.contentEquals(laptopId)) return Initiated(LinkWire.STATUS_OK, null, offer.laptopId, NONE)
+
+        LinkWire.write(output, LinkWire.reveal(own.publicKey, nonce))
+        val transcript =
+            LinkCrypto.pairTranscript(
+                phoneId,
+                offer.laptopId,
+                LinkWire.nameField(name),
+                offer.nameField,
+                own.publicKey,
+                nonce,
+                offer.publicKey,
+                offer.nonce,
+                LinkWire.MODE_QR_PAIR,
+            )
+        val shared = LinkCrypto.agree(own, offer.publicKey)
+        val prk = LinkCrypto.pairPrk(transcript, shared)
+        shared.fill(0)
+        try {
+            LinkWire.write(output, LinkWire.tag(LinkCrypto.qrPhoneProof(secret, transcript)))
+            val proof =
+                try {
+                    LinkWire.decodeTag(LinkWire.read(input))
+                } catch (e: IOException) {
+                    // Closed: the laptop refused the proof, or the code was spent or ran out first.
+                    return Initiated(LinkWire.STATUS_OK, null, offer.laptopId, NONE)
+                }
+            if (!LinkCrypto.tagsEqual(proof, LinkCrypto.qrLaptopProof(secret, transcript))) {
+                return Initiated(LinkWire.STATUS_OK, null, offer.laptopId, NONE)
+            }
+            val channel = SecureChannel(input, output, prk, isPhone = true)
+            return Initiated(LinkWire.STATUS_OK, channel, offer.laptopId, LinkCrypto.pairingKey(prk))
+        } finally {
+            prk.fill(0)
+        }
+    }
+
     /** Every later connection: a fresh exchange mixed with the [pairingKey] a pairing with [laptopId] left. */
     fun resume(
         input: InputStream,

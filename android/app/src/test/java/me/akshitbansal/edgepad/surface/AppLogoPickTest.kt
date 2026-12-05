@@ -6,18 +6,18 @@ import org.junit.Test
 
 class AppLogoPickTest {
     @Test
-    fun theBundledLogoWinsOverTheLaptopsIcons() {
-        assertEquals("bundled", pickIcon("bundled", "app", "art"))
+    fun theArtworkWinsOverEverything() {
+        assertEquals("art", pickIcon("bundled", "app", "art"))
     }
 
     @Test
-    fun theLaptopsIconForTheAppComesBeforeTheArtwork() {
-        assertEquals("app", pickIcon(null, "app", "art"))
+    fun withoutArtworkTheBundledLogoComesBeforeTheLaptopsIcon() {
+        assertEquals("bundled", pickIcon("bundled", "app", null))
     }
 
     @Test
-    fun theArtworkIsTheLastResort() {
-        assertEquals("art", pickIcon<String>(null, null, "art"))
+    fun theLaptopsIconForTheAppIsTheLastPicture() {
+        assertEquals("app", pickIcon(null, "app", null))
     }
 
     @Test

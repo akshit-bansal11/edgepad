@@ -309,7 +309,7 @@
   <string name="updates_release_notes">Sürüm notları</string>
   <string name="update_available">Güncelleme var</string>
   <string name="licences_title">Lisanslar</string>
-  <string name="licences_body">Lato, yazı tipi: SIL Open Font License 1.1.\nLucide, simgeler: ISC License.\nAndroidSVG, oynatıcı logolarını çizer: Apache License 2.0.</string>
+  <string name="licences_body">Lato, yazı tipi: SIL Open Font License 1.1.\nLucide, simgeler: ISC License.\nAndroidSVG, oynatıcı logolarını çizer: Apache License 2.0.\nZXing, QR kodunu okur: Apache License 2.0.\nCameraX, kamera: Apache License 2.0.</string>
   <string name="about_sends">Bu telefon yalnızca github.com’a güncelleme denetimi ve indirmeyi seçtiğiniz bir güncellemeyi gönderir. Laptop uygulamasının nelere ve ne zaman eriştiği Edgepad’in kullandıkları bölümünde listelenir.</string>
   <string name="updates_install_failed">Güncelleme yüklenemedi. Sürüm sayfasından indirip elle yükleyin.</string>
   <string name="settings_version">Edgepad %1$s · protokol %2$d</string>
@@ -590,4 +590,22 @@
   <string name="whats_new_530_nav">Hareketler dizüstü bilgisayarda Geri ve İleri işlemlerini çalıştırabilir.</string>
   <string name="whats_new_530_screens">Ayarlarda bir Ekranlar sayfası ve hareketi azaltma anahtarı var.</string>
   <string name="whats_new_530_hold">Tek parmakla basılı tutma yine sürükler. İzleme dörtgeni ayarlarından şekil çizmeyi seçebilirsiniz.</string>
+  <string name="macros_all">Tümü</string>
+  <string name="macros_scene_launch">Tümünü başlat</string>
+  <string name="macros_scene_chip">Sahne %1$s</string>
+  <string name="surface_next_player">Sonraki oynatıcı</string>
+  <string name="surface_previous_player">Önceki oynatıcı</string>
+  <string name="widget_description">Bilgisayarınız için medya tuşları</string>
+  <string name="annotate_tool_shapes">Şekiller</string>
+  <string name="annotate_tool_eraser">Silgi</string>
+  <string name="annotate_tool_laser_pen">Lazer kalem</string>
+  <string name="annotate_colour">Renk</string>
+  <string name="annotate_more">Diğer</string>
+  <string name="annotate_laser_size">Lazer boyutu</string>
+  <string name="annotate_peek">Bilgisayar ekranı</string>
+  <string name="annotate_peek_refresh">Yenile</string>
+  <string name="scan_qr">QR tara</string>
+  <string name="type_a_code">Kod yaz</string>
+  <string name="link_qr_gone">Bu QR kodu daha önce kullanıldı veya süresi doldu. Dizüstü bilgisayarda yeni bir tane göster.</string>
+  <string name="camera_denied">Edgepad için kamera erişimi kapalı. Android ayarlarından izin ver veya kodu yaz.</string>
 </resources>

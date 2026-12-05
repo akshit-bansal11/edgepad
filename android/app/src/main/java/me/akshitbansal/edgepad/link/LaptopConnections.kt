@@ -223,7 +223,8 @@ class LaptopConnections(
                 end(old)
             }
         }
-        laptop.quickRetryLeft = tapped
+        // A QR target gets no quick retry: it would resume without the secret and fall back to a typed code.
+        laptop.quickRetryLeft = tapped && (target as? Target.Network)?.qrSecret == null
     }
 
     /** Ends [id]'s link and its retries. The laptop stays listed; if it was [selected], the next connected one is. */
@@ -379,7 +380,7 @@ class LaptopConnections(
 
     /** A retry resumes: "Pair again" is the user's choice for one attempt, never something a retry repeats. */
     private fun resumable(target: Target): Target =
-        if (target is Target.Network && target.pairAgain) {
+        if (target is Target.Network && (target.pairAgain || target.qrSecret != null)) {
             Target.Network(target.laptopId, target.name, target.hosts, target.port)
         } else {
             target

@@ -107,7 +107,7 @@ class WidgetDefaultsTest {
             piece(
                 nowPlaying.defaultX * w,
                 (if (w > h) nowPlaying.landscapeY else nowPlaying.defaultY) * h,
-                ControlSurface.NOW_PLAYING_WIDTH_DP * density,
+                (ControlSurface.NOW_PLAYING_WIDTH_DP + 2 * NowPlayingTiles.ARROW_SIDE) * density,
                 ControlSurface.NOW_PLAYING_HEIGHT_DP * density,
             ),
         )

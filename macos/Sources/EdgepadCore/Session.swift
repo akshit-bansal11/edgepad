@@ -90,6 +90,8 @@ public final class Session {
         let macros: MacroStore
         let revision: Int
         let size: Int
+        /// The second pass, after every icon there was: site icons fetched for link macros, one at a time.
+        var fetching = false
     }
 
     /// Which icon run may still send: each WANT_ICONS moves it on, and a run that sees it moved stops.
@@ -125,6 +127,10 @@ public final class Session {
     private var lastMedia: (nowPlaying: String, full: String, app: String, timeline: String)?
     private var lastMediaState: [UInt8]?
     private var lastIconApp = ""
+    /// The TEXT MEDIA_PLAYERS last sent, so the phone hears only a change.
+    private var lastPlayerPlace: String?
+    /// Answers SCREEN_PEEK one picture at a time, where this Mac can take one.
+    private var screenPeek: ScreenPeek?
     /// The phone's transfer socket, while it has one. It is this session's and nobody else's: see `attachBulk`.
     private var bulk: BulkLink?
     /// Cancelled by `end()`, so the owner's question about this phone is never put, or is withdrawn if it is open.
@@ -287,6 +293,14 @@ public final class Session {
             lastMediaState = state
             send(.state(control: ControlId.mediaPosition.rawValue, value: state[0], flags: state[1]))
         }
+        if source.switchesPlayers {
+            let place = source.playerPlace
+            if place != lastPlayerPlace {
+                lastPlayerPlace = place
+                send(.text(kind: TextKind.mediaPlayers.rawValue, value: place))
+            }
+            guard !isEnded else { return }
+        }
         appKind?.setPlaying(Session.playingBundle(info))
         sendMediaIcon(info, from: source)
     }
@@ -309,6 +323,9 @@ public final class Session {
         dispatcher.macroWatch = nil
         dispatcher.foregroundWatch = nil
         dispatcher.openApps = nil
+        dispatcher.mediaSwitch = nil
+        dispatcher.screenPeek = nil
+        screenPeek = nil
         foregroundWatch?.cancel()
         foregroundWatch = nil
         appKind?.stop()
@@ -667,6 +684,7 @@ public final class Session {
         }
         // Every media source reports its changes.
         dispatcher.media?.changed = { [weak self] in self?.sendMedia() }
+        features += newFeatures()
         baseFeatures = features
         // Only for a session still live: one that already ended never disposes a link made now, and the phone would
         // stay counted with approvals waiting on it.
@@ -702,12 +720,70 @@ public final class Session {
         // no store the list is empty, and the phone then says to add some on the Mac instead of drawing a broken
         // grid.
         if let macros = dispatcher.macros {
-            macroWatch = macros.watch { [weak self] names in
-                self?.send(.text(kind: TextKind.macros.rawValue, value: names))
+            macroWatch = macros.watch { [weak self, weak macros] names in
+                guard let self else { return }
+                self.send(.text(kind: TextKind.macros.rawValue, value: names))
+                // The folders, then each named macro's kind and folder, after the names they describe: a phone that
+                // starts over on a new list has the names by then.
+                guard let macros, !self.isEnded else { return }
+                let folders = macros.folders
+                self.send(.text(kind: TextKind.macroFolders.rawValue, value: MacroWire.folders(folders)))
+                guard !self.isEnded else { return }
+                let info = MacroWire.info(macros.macros, folders: folders, count: MacroWire.count(ofNames: names))
+                self.send(.text(kind: TextKind.macroInfo.rawValue, value: info))
             }
         } else {
             send(.text(kind: TextKind.macros.rawValue, value: ""))
         }
+    }
+
+    /// The 5.4.0 tokens, each only where this Mac can do what it names, with what each needs wired up. A phone that
+    /// does not know a token ignores it.
+    private func newFeatures() -> [String] {
+        var features: [String] = []
+        if let annotation = dispatcher.annotation {
+            // The eraser and the laser pen are the board's own, so every overlay has them.
+            features.append(Feature.annotate2.rawValue)
+            if annotation.canPeek, let blobs = dispatcher.mediaBlobs {
+                let peek = ScreenPeek(
+                    capture: { [weak annotation] done in
+                        guard let annotation else {
+                            done(nil)
+                            return
+                        }
+                        annotation.peek(done)
+                    },
+                    send: { [weak blobs] jpeg, sent in
+                        guard let blobs else {
+                            sent()
+                            return
+                        }
+                        blobs.send(.screenPeek, label: "", data: jpeg, finished: { _ in sent() })
+                    })
+                screenPeek = peek
+                // Only while Annotate is open on this Mac: outside it the ask is dropped and counted.
+                dispatcher.screenPeek = { [weak peek, weak annotation] in
+                    guard annotation?.annotating == true, let peek else { return false }
+                    return peek.ask()
+                }
+                features.append(Feature.screenPeek.rawValue)
+            }
+        }
+        if dispatcher.macros != nil {
+            features.append(Feature.macroFolders.rawValue)
+        }
+        if dispatcher.media?.switchesPlayers == true {
+            features.append(Feature.mediaSwitch.rawValue)
+            // After a switch the new card goes at once, so the phone keeps nothing of the other players.
+            dispatcher.mediaSwitch = { [weak self] delta in
+                guard let self, let source = self.dispatcher.media, source.switchPlayer(delta) else { return false }
+                self.sendMedia()
+                return true
+            }
+        }
+        // The menu's "Pair a phone" shows a QR code a phone can pair by.
+        features.append(Feature.qrPair.rawValue)
+        return features
     }
 
     /// An Integrations switch moved: the dashboard is made again on what is on now, and the phone is sent FEATURES and
@@ -811,10 +887,33 @@ public final class Session {
     /// keeps its label.
     private func sendIcons(from slot: Int, _ run: IconRun) {
         schedule { [weak self] in
-            guard let self, self.mayContinue(run), slot < run.macros.macros.count else { return }
+            guard let self, self.mayContinue(run) else { return }
+            guard slot < run.macros.macros.count else {
+                var second = run
+                second.fetching = true
+                self.fetchIcons(from: 0, second)
+                return
+            }
             let png = run.macros.icon(at: slot, size: run.size)
             let chunks = png.map { MacroIconChunks.chunks(slot: slot, png: $0) } ?? []
             self.sendIconChunks(chunks, from: 0, slot: slot, run)
+        }
+    }
+
+    /// The second pass: a link macro whose site icon is not kept yet has it fetched, and sent once it is; the next
+    /// slot waits for that, so one site at a time is asked. Never blocks the read loop: the fetch answers later.
+    private func fetchIcons(from slot: Int, _ run: IconRun) {
+        guard mayContinue(run), slot < run.macros.macros.count else { return }
+        let started = run.macros.fetchIcon(at: slot) { [weak self] fetched in
+            self?.schedule { [weak self] in
+                guard let self, self.mayContinue(run) else { return }
+                let png = fetched ? run.macros.icon(at: slot, size: run.size) : nil
+                let chunks = png.map { MacroIconChunks.chunks(slot: slot, png: $0) } ?? []
+                self.sendIconChunks(chunks, from: 0, slot: slot, run)
+            }
+        }
+        if !started {
+            fetchIcons(from: slot + 1, run)
         }
     }
 
@@ -831,7 +930,11 @@ public final class Session {
             }
             send(.text(kind: TextKind.macroIcon.rawValue, value: chunks[index]))
         }
-        sendIcons(from: slot + 1, run)
+        if run.fetching {
+            fetchIcons(from: slot + 1, run)
+        } else {
+            sendIcons(from: slot + 1, run)
+        }
     }
 
     /// The phone maps its pad onto this aspect ratio. Nothing is sent without an overlay, so an older phone and a

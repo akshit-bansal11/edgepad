@@ -46,6 +46,9 @@ internal sealed class LinuxPlatform : IPlatform, IMacroRunner, IDisposable
     private readonly Backlight backlight = new();
     private readonly Mpris mpris = new();
     private readonly Annotator annotator = new();
+
+    /// <summary>Whether Annotate is open now; screen peeks are answered only then.</summary>
+    public bool Annotating => annotator.Annotating;
     private readonly LinuxDisplayModes displayModes = new(
         Environment.GetEnvironmentVariable("WAYLAND_DISPLAY"), Environment.GetEnvironmentVariable("DISPLAY"));
     private static readonly MacroStore macros = new(
@@ -96,6 +99,24 @@ internal sealed class LinuxPlatform : IPlatform, IMacroRunner, IDisposable
         worker.Post(() => mpris.SeekBy(seconds));
         return true;
     }
+
+    /// <summary>
+    /// TEXT MEDIA_SWITCH: on the worker, pins the next (+1) or previous (-1) player and has the new card sent at once.
+    /// </summary>
+    public void SwitchMedia(int delta) =>
+        worker.Post(() =>
+        {
+            if (mpris.Switch(delta))
+            {
+                StateReporter? current;
+                lock (reporting)
+                {
+                    current = reporter;
+                }
+
+                current?.Refresh();
+            }
+        });
 
     public void Scroll(int dx, int dy) => Device.Scroll(dx, dy);
 
@@ -190,6 +211,8 @@ internal sealed class LinuxPlatform : IPlatform, IMacroRunner, IDisposable
             case ActionId.ToolEllipse:
             case ActionId.ToolLaser:
             case ActionId.ToolLaserTrail:
+            case ActionId.ToolEraser:
+            case ActionId.ToolLaserPen:
             case ActionId.SignBegin:
             case ActionId.SignSave:
                 // The annotator decides which of these the current mode allows; a tool while signing is dropped.
@@ -267,6 +290,8 @@ internal sealed class LinuxPlatform : IPlatform, IMacroRunner, IDisposable
     public bool Run(int index) => macros.Run(index);
 
     public bool Close(int index) => macros.Close(index);
+
+    public bool LaunchScene(int folder) => macros.LaunchScene(folder);
 
     /// <summary>The one list every session and the Macros… editor share, so a save reaches the connected phone at once.</summary>
     public static MacroStore Shared => macros;

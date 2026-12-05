@@ -13,6 +13,8 @@ enum LinkWire {
     static let modeInfo: UInt8 = 0
     static let modePair: UInt8 = 1
     static let modeResume: UInt8 = 2
+    /// A pairing proved by a QR code's one-time secret (`QrPairing`) instead of a typed code.
+    static let modeQrPair: UInt8 = 3
 
     static let statusOk: UInt8 = 0
     /// Another pairing is under way, or pairing is locked after failed attempts.
@@ -21,6 +23,8 @@ enum LinkWire {
     static let statusUnsupported: UInt8 = 2
     /// A resume from a phone this Mac holds no pairing key for: the phone should pair again.
     static let statusUnknownPhone: UInt8 = 3
+    /// A QR pairing with no QR code showing here: used, run out or closed.
+    static let statusQrGone: UInt8 = 4
 
     static let maxMessage = 512
     static let maxRecordPlain = 16384
@@ -80,6 +84,11 @@ enum LinkWire {
         magic + [linkVersion, modePair] + phoneId + nameField(name) + commit
     }
 
+    /// A QR pairing's opening: the same fields as a pairing's, under `modeQrPair`.
+    static func qrPairRequest(phoneId: [UInt8], name: String, commit: [UInt8]) -> [UInt8] {
+        magic + [linkVersion, modeQrPair] + phoneId + nameField(name) + commit
+    }
+
     static func resumeRequest(phoneId: [UInt8], publicKey: [UInt8], nonce: [UInt8]) -> [UInt8] {
         magic + [linkVersion, modeResume] + phoneId + publicKey + nonce
     }
@@ -101,20 +110,22 @@ enum LinkWire {
             return .unsupported(version: version)
         }
         let request: LinkRequest
-        switch try reader.byte() {
+        let mode = try reader.byte()
+        switch mode {
         case modeInfo:
             request = .info
-        case modePair:
+        case modePair, modeQrPair:
+            let qr = mode == modeQrPair
             let phoneId = try reader.bytes(idLength)
             let field = try reader.nameField()
             let commit = try reader.bytes(hashLength)
-            request = .pair(phoneId: phoneId, name: text(field), nameField: field, commit: commit)
+            request = .pair(phoneId: phoneId, name: text(field), nameField: field, commit: commit, qr: qr)
         case modeResume:
             let phoneId = try reader.bytes(idLength)
             let publicKey = try reader.bytes(publicKeyLength)
             let nonce = try reader.bytes(nonceLength)
             request = .resume(phoneId: phoneId, publicKey: publicKey, nonce: nonce)
-        case let mode:
+        default:
             throw LinkWireError("Unknown link mode \(mode)")
         }
         try reader.end()
@@ -142,11 +153,12 @@ enum LinkWire {
     }
 }
 
-/// A phone's opening message. `nameField` is the name as sent, length byte included, for the transcript.
+/// A phone's opening message. `nameField` is the name as sent, length byte included, for the transcript. `qr` marks a
+/// pairing opened under `modeQrPair`, proved by a QR code's secret instead of a typed code.
 enum LinkRequest: Equatable {
     case info
     case unsupported(version: UInt8)
-    case pair(phoneId: [UInt8], name: String, nameField: [UInt8], commit: [UInt8])
+    case pair(phoneId: [UInt8], name: String, nameField: [UInt8], commit: [UInt8], qr: Bool)
     case resume(phoneId: [UInt8], publicKey: [UInt8], nonce: [UInt8])
 }
 

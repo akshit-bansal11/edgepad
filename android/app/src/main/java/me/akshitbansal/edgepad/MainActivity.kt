@@ -67,6 +67,7 @@ import me.akshitbansal.edgepad.link.LinkSession
 import me.akshitbansal.edgepad.link.LinkTransport
 import me.akshitbansal.edgepad.link.LocalNetwork
 import me.akshitbansal.edgepad.link.MainScheduler
+import me.akshitbansal.edgepad.link.MediaWidget
 import me.akshitbansal.edgepad.link.NET_KEY
 import me.akshitbansal.edgepad.link.OlderHalf
 import me.akshitbansal.edgepad.link.PhoneBattery
@@ -80,6 +81,7 @@ import me.akshitbansal.edgepad.link.TetherProbe
 import me.akshitbansal.edgepad.link.TileStatus
 import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.addressProblem
+import me.akshitbansal.edgepad.link.blob.MediaIconStore
 import me.akshitbansal.edgepad.link.bluetoothTapHint
 import me.akshitbansal.edgepad.link.clipboardShare
 import me.akshitbansal.edgepad.link.decodeSaved
@@ -92,6 +94,7 @@ import me.akshitbansal.edgepad.link.linkNotice
 import me.akshitbansal.edgepad.link.mergeFound
 import me.akshitbansal.edgepad.link.mergedRows
 import me.akshitbansal.edgepad.link.net.LinkKeys
+import me.akshitbansal.edgepad.link.net.QrText
 import me.akshitbansal.edgepad.link.net.Sas
 import me.akshitbansal.edgepad.link.notify.PermNotifier
 import me.akshitbansal.edgepad.link.notify.PhoneNotifier
@@ -159,6 +162,7 @@ import me.akshitbansal.edgepad.screens.PowerScreen
 import me.akshitbansal.edgepad.screens.PresenterScreen
 import me.akshitbansal.edgepad.screens.PresenterSettingsScreen
 import me.akshitbansal.edgepad.screens.ProfilesScreen
+import me.akshitbansal.edgepad.screens.QrScanScreen
 import me.akshitbansal.edgepad.screens.ReconnectingScreen
 import me.akshitbansal.edgepad.screens.SettingsPages
 import me.akshitbansal.edgepad.screens.SettingsScreen
@@ -312,6 +316,9 @@ class MainActivity :
     private lateinit var settings: Settings
     private lateinit var ui: Ui
     private lateinit var picker: PickerScreen
+
+    /** The Scan QR page while it is open; null otherwise, and the camera is only ever bound while it is not. */
+    private var scanner: QrScanScreen? = null
     private lateinit var manager: LaptopConnections
 
     /** The shared clipboard, kept with [manager] since the links it is wired to outlive the activity. */
@@ -603,6 +610,7 @@ class MainActivity :
                     refreshPicker()
                 },
                 onAddAddress = ::askAddress,
+                onScanQr = ::askScan,
                 onUsbHelp = ::openTetherSettings,
                 onDisconnectAll = ::disconnectAll,
                 onUpdate = ::openUpdate,
@@ -658,8 +666,13 @@ class MainActivity :
                 )
         }
         // A laptop's media icon arrived: the surface redraws its Now playing. Cleared in onDestroy with the events.
-        apps.onMediaIcon = { laptop -> if (laptop === selected) surface?.stateChanged() }
+        apps.onMediaIcon = { laptop ->
+            if (laptop === selected) surface?.stateChanged()
+            nowPlayingChanged()
+        }
         apps.onPermAsk = { laptop -> if (laptop === selected) syncPerm() }
+        // A picture of the laptop's screen that Annotate asked for. Cleared in onDestroy with the others.
+        apps.onScreenPeek = { laptop, data -> if (laptop === selected) annotate?.peek(data) }
         // As above, over the retained pieces alone: what another app shares goes to the selected, connected laptop.
         val shares = clipboard.links
         LinkHooks.shareTarget = {
@@ -678,7 +691,18 @@ class MainActivity :
             link?.send(frame)
             link != null
         }
-        LinkHooks.tileStatus = { links.selected?.takeIf { it.connected }?.let { TileStatus(it.name) } }
+        LinkHooks.tileStatus = {
+            links.selected?.takeIf { it.connected }?.let {
+                val now = it.state
+                TileStatus(
+                    it.name,
+                    now.nowPlaying,
+                    now.app,
+                    now.flag(ControlId.MEDIA_POSITION),
+                    now.mediaIcons.get(MediaIconStore.ARTWORK),
+                )
+            }
+        }
         apps.events =
             AppLinks.Events { laptop, token ->
                 if (laptop === selected) {
@@ -777,6 +801,13 @@ class MainActivity :
         if (!inIntro() && due) checkForUpdate()
     }
 
+    override fun onPause() {
+        super.onPause()
+        // The camera runs only while the scanner is on screen and the app is in front.
+        scanner?.close()
+        scanner = null
+    }
+
     override fun onStop() {
         super.onStop()
         started = false
@@ -827,6 +858,13 @@ class MainActivity :
     private fun syncService() {
         syncLinkService()
         syncFloating()
+        MediaWidget.refresh(applicationContext)
+    }
+
+    /** The title, the player, the cover or the play state changed: the notification and the widget follow. */
+    private fun nowPlayingChanged() {
+        syncLinkService()
+        MediaWidget.refresh(applicationContext)
     }
 
     /**
@@ -861,9 +899,11 @@ class MainActivity :
         // Asked for when the service is first needed. A denial costs only the notification: the service runs anyway.
         if (!serviceUp) askNotifications()
         // Refused, the links get the usual linger and the next onStart tries again.
+        val starting = !serviceUp
         if (!LinkService.show(applicationContext, notice, serviceUp)) return
         serviceUp = true
-        shownNotice = notice
+        // A start carries no cover (see LinkService), so the next word from the laptop rewrites it with one.
+        shownNotice = if (starting) notice.copy(cover = null) else notice
         // The process is held, so a laptop that drops in the background is still won back; see LaptopConnections.
         manager.keepAlive = true
     }
@@ -941,6 +981,7 @@ class MainActivity :
         apps.events = null
         apps.onMediaIcon = null
         apps.onPermAsk = null
+        apps.onScreenPeek = null
         permSheet.dismiss()
         floating?.hide()
         xferCard?.hide()
@@ -965,6 +1006,7 @@ class MainActivity :
             LinkHooks.tileStatus = null
             manager.shutDown()
             LinkService.stop(applicationContext)
+            MediaWidget.refresh(applicationContext)
         }
     }
 
@@ -1236,6 +1278,15 @@ class MainActivity :
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_CAMERA) {
+            // Refused for good as much as once: the same words, and the typed code is still there.
+            if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+                openScanner()
+            } else {
+                picker.setMessage(getString(R.string.camera_denied))
+            }
+            return
+        }
         if (requestCode != REQUEST_BLUETOOTH && requestCode != REQUEST_LOCAL_NETWORK) return
         permissionPending = false
         // Refused as well as granted: a refusal changes what the list offers, from nothing to a way back.
@@ -1758,6 +1809,9 @@ class MainActivity :
                         onSettings = { goTo(Screen.MACRO_SETTINGS) },
                         onIconSide = ::requestIcons,
                         onAddFromLaptop = addFromLaptop(),
+                        info = { slot -> state.macroInfo.getOrNull(slot)?.takeIf { macroFolders() } },
+                        folders = { if (macroFolders()) state.macroFolders else emptyList() },
+                        onScene = ::runScene,
                     ) { navigateBack() }.also { macros = it }.view
                 }
 
@@ -2446,6 +2500,14 @@ class MainActivity :
     /** Asks the laptop to close the app of macro slot [index]. As in [runMacro], only the index crosses the link. */
     private fun closeMacro(index: Int) {
         manager.send(Frame.RunAction(ActionId.MACRO_CLOSE_BASE.id + index))
+    }
+
+    /** Whether the selected laptop keeps macro kinds, folders and scenes (FEATURE macrofolders). */
+    private fun macroFolders() = Feature.MACRO_FOLDERS in state.features
+
+    /** Launches every macro of scene [folder], 1 up. As in [runMacro], only the number crosses the link. */
+    private fun runScene(folder: Int) {
+        if (macroFolders()) manager.send(TextKind.SCENE_RUN.frame(folder.toString()))
     }
 
     private fun controlsCapture() = Feature.CAPTURE in state.features
@@ -3207,6 +3269,29 @@ class MainActivity :
         requestPermissions(arrayOf(LocalNetwork.PERMISSION), REQUEST_LOCAL_NETWORK)
     }
 
+    /** "Scan QR": the camera permission is asked once, here; refused, Devices stays and the code can be typed. */
+    private fun askScan() {
+        if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            openScanner()
+        } else {
+            requestPermissions(arrayOf(Manifest.permission.CAMERA), REQUEST_CAMERA)
+        }
+    }
+
+    private fun openScanner() {
+        scanner?.close()
+        scanner = QrScanScreen(ui) { code -> connectQr(code) }.also { it.show() }
+    }
+
+    /** A scanned laptop: paired by the code's one-time secret, which the transport zeroes after its one attempt. */
+    private fun connectQr(code: QrText) {
+        scanner = null
+        val first = code.hosts.first()
+        val name = code.name.ifBlank { first.hostAddress.orEmpty() }
+        val target = Target.Network(code.laptopId, name, code.hosts, code.port, qrSecret = code.secret)
+        connect(target, Transport.WIFI, tapped = true)
+    }
+
     /** "Add by address": a host and optional port typed by hand, asked INFO of off the main thread, then connected. */
     private fun askAddress() {
         val field =
@@ -3488,6 +3573,9 @@ class MainActivity :
             refreshBatteries()
         }
         if (laptop !== selected) return
+        // The widget and the lock screen follow what plays; both skip a redraw that would show the same thing.
+        val titled = frame is Frame.Text && (frame.kind == TextKind.NOW_PLAYING.id || frame.kind == TextKind.APP.id)
+        if (titled || (frame is Frame.StateReport && frame.control == ControlId.MEDIA_POSITION.id)) nowPlayingChanged()
         if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) syncForegroundWatch()
         if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) developerReported()
         if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) syncDashWatch()
@@ -3557,6 +3645,10 @@ class MainActivity :
 
                 TextKind.MACRO_OPEN.id -> {
                     grid.openChanged()
+                }
+
+                TextKind.MACRO_INFO.id, TextKind.MACRO_FOLDERS.id -> {
+                    grid.infoChanged()
                 }
             }
         }
@@ -3725,6 +3817,7 @@ class MainActivity :
             LaptopLink.Cause.NOT_THIS_LAPTOP -> getString(R.string.link_not_this_laptop)
             LaptopLink.Cause.PAIRING_FAILED -> getString(R.string.link_pairing_failed)
             LaptopLink.Cause.PAIRING_LOCKED -> getString(R.string.link_pairing_locked)
+            LaptopLink.Cause.QR_GONE -> getString(R.string.link_qr_gone)
         }
 
     /** Bluetooth and the network fail for different reasons, and so ask for different things. */
@@ -3835,6 +3928,8 @@ class MainActivity :
                 Screen.KEYBOARD,
                 Screen.GAMEPAD,
                 Screen.GAMEPAD_LAYOUT,
+                // The pad is the laptop's screen in its own shape, so it is widest sideways (5.4.0).
+                Screen.ANNOTATE,
                 // Their settings pages too: a form reached from a sideways screen stays sideways rather than
                 // turning the phone upright and back. They show the bars, unlike the screens they came from.
                 Screen.KEYBOARD_SETTINGS,
@@ -3941,6 +4036,7 @@ class MainActivity :
         const val REQUEST_LOCAL_NETWORK = 3
         const val REQUEST_NOTIFICATIONS = 4
         const val REQUEST_FILE = 5
+        const val REQUEST_CAMERA = 6
 
         /** Most files one pick queues. */
         const val MAX_FILES = 100
@@ -4004,6 +4100,7 @@ class MainActivity :
                             { keys },
                             { phoneName(app) },
                             target.pairAgain,
+                            target.qrSecret,
                         )
                     }
                 }

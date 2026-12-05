@@ -37,6 +37,8 @@
   <string name="uses_perm_overlay_body">Nur für die schwebenden Regler, die du selbst einschaltest. Android schickt dich zu seiner eigenen Einstellungsseite; Edgepad fragt sonst nie danach.</string>
   <string name="uses_perm_vibrate_title">Vibration steuern</string>
   <string name="uses_perm_vibrate_body">Nur für haptisches Feedback, das du auf der Seite Bedienungshilfen ausschalten kannst. Android erteilt sie mit der App und fragt nie.</string>
+  <string name="uses_perm_camera_title">Kamera verwenden</string>
+  <string name="uses_perm_camera_body">Nur für QR scannen auf der Seite Geräte, um den Code zu lesen, den ein Laptop beim Koppeln zeigt. Die Kamera läuft nur, solange der Scanner offen ist, nichts wird gespeichert oder gesendet, und Android fragt vorher.</string>
 
   <string-array name="uses_out_keys">
     <item>Deine Eingaben</item>

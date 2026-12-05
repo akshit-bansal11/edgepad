@@ -319,7 +319,7 @@
   <string name="updates_release_notes">Notas de la versión</string>
   <string name="update_available">Actualización disponible</string>
   <string name="licences_title">Licencias</string>
-  <string name="licences_body">Lato, la tipografía: SIL Open Font License 1.1.\nLucide, los iconos: ISC License.\nAndroidSVG, que dibuja los logotipos de los reproductores: Apache License 2.0.</string>
+  <string name="licences_body">Lato, la tipografía: SIL Open Font License 1.1.\nLucide, los iconos: ISC License.\nAndroidSVG, que dibuja los logotipos de los reproductores: Apache License 2.0.\nZXing, que lee el código QR: Apache License 2.0.\nCameraX, la cámara: Apache License 2.0.</string>
   <string name="about_sends">Este teléfono solo envía la búsqueda de actualizaciones a github.com y la actualización que decidas descargar. Lo que la app de la laptop contacta, y cuándo, aparece en Lo que usa Edgepad.</string>
   <string name="updates_install_failed">No se pudo instalar la actualización. Descárgala desde la página de la versión e instálala a mano.</string>
   <string name="settings_version">Edgepad %1$s · protocolo %2$d</string>
@@ -611,4 +611,22 @@
   <string name="whats_new_530_nav">Los gestos pueden ejecutar Atrás y Adelante en el portátil.</string>
   <string name="whats_new_530_screens">Los ajustes tienen una página de pantallas y un interruptor para reducir el movimiento.</string>
   <string name="whats_new_530_hold">Mantener un dedo sigue arrastrando. Puedes cambiarlo para dibujar una forma en los ajustes del trackpad.</string>
+  <string name="macros_all">Todas</string>
+  <string name="macros_scene_launch">Abrir todas</string>
+  <string name="macros_scene_chip">Escena %1$s</string>
+  <string name="surface_next_player">Reproductor siguiente</string>
+  <string name="surface_previous_player">Reproductor anterior</string>
+  <string name="widget_description">Teclas multimedia para tu laptop</string>
+  <string name="annotate_tool_shapes">Formas</string>
+  <string name="annotate_tool_eraser">Borrador</string>
+  <string name="annotate_tool_laser_pen">Lápiz láser</string>
+  <string name="annotate_colour">Color</string>
+  <string name="annotate_more">Más</string>
+  <string name="annotate_laser_size">Tamaño del láser</string>
+  <string name="annotate_peek">Pantalla de la laptop</string>
+  <string name="annotate_peek_refresh">Actualizar</string>
+  <string name="scan_qr">Escanear QR</string>
+  <string name="type_a_code">Escribir un código</string>
+  <string name="link_qr_gone">Este código QR ya se usó o caducó. Muestra uno nuevo en la laptop.</string>
+  <string name="camera_denied">El acceso a la cámara está desactivado para Edgepad. Permítelo en los ajustes de Android o escribe el código.</string>
 </resources>

@@ -21,6 +21,10 @@ public enum StrokeTool: Int, CaseIterable {
     case laser
     /// The laser plus a short fading trail: the points of the last `Stroke.trailWindowMs` ms, never stored, gone at pen up.
     case laserTrail
+    /// Removes every stroke its path touches; never stored itself. Undo brings the strokes back.
+    case eraser
+    /// A freehand line that glows while the finger is down and fades after it lifts; never stored for undo.
+    case laserPen
 }
 
 /// A point as the phone sent it: 0 is the left/top edge of the Mac's screen, 65535 the right/bottom.
@@ -145,9 +149,6 @@ public final class Stroke {
     /// How long a point stays in the trailing laser's trail, in milliseconds.
     public static let trailWindowMs: Int64 = 250
 
-    /// The glow's radius as a multiple of the dot's.
-    public static let laserGlow: Float = 1.8
-
     /// The arrow head's wings are this many pen widths long.
     private static let headWidths: Float = 4
 
@@ -165,6 +166,9 @@ public final class Stroke {
 
     /// When the last PEN event of this stroke arrived; the laser's watchdog runs from it.
     public internal(set) var lastEventMs: Int64
+
+    /// When the laser pen's finger lifted, on the board's clock; nil while it is down and for every other tool.
+    public internal(set) var releasedMs: Int64?
 
     public init(
         tool: StrokeTool, style: PenStyle, points: [NormPoint] = [], pointMs: [Int64] = [], lastEventMs: Int64 = 0
@@ -270,6 +274,59 @@ public final class Stroke {
         let cosine = Float(cos(Double(radians)))
         return SIMD2(v.x * cosine - v.y * sine, v.x * sine + v.y * cosine)
     }
+
+    /// The line this stroke's ink follows, for the eraser's hit test: the points, closed into the box's outline for a
+    /// rectangle or ellipse (an ellipse is hit on its box, close enough for an eraser's reach).
+    private var hitLine: [SIMD2<Float>] {
+        let line = points.map { SIMD2(Float($0.x), Float($0.y)) }
+        guard tool == .rectangle || tool == .ellipse, line.count >= 2 else { return line }
+        let (a, b) = (line[0], line[1])
+        return [a, SIMD2(b.x, a.y), b, SIMD2(a.x, b.y), a]
+    }
+
+    /// True when the eraser's segment `from` to `to` comes within `reach` (0...65535 units) of this stroke's line.
+    public func touches(_ from: NormPoint, _ to: NormPoint, reach: Float) -> Bool {
+        let line = hitLine
+        let p = SIMD2(Float(from.x), Float(from.y))
+        let q = SIMD2(Float(to.x), Float(to.y))
+        guard let first = line.first else { return false }
+        if line.count == 1 {
+            return Stroke.segmentDistance(p, q, first, first) <= reach
+        }
+        for i in 0..<(line.count - 1) where Stroke.segmentDistance(p, q, line[i], line[i + 1]) <= reach {
+            return true
+        }
+        return false
+    }
+
+    private static func segmentDistance(
+        _ p: SIMD2<Float>, _ q: SIMD2<Float>, _ r: SIMD2<Float>, _ s: SIMD2<Float>
+    ) -> Float {
+        if crosses(p, q, r, s) { return 0 }
+        return min(
+            min(pointToSegment(p, r, s), pointToSegment(q, r, s)),
+            min(pointToSegment(r, p, q), pointToSegment(s, p, q)))
+    }
+
+    private static func pointToSegment(_ p: SIMD2<Float>, _ a: SIMD2<Float>, _ b: SIMD2<Float>) -> Float {
+        let ab = b - a
+        let length = (ab * ab).sum()
+        let t = length < 1e-9 ? 0 : min(max(((p - a) * ab).sum() / length, 0), 1)
+        let d = p - (a + ab * t)
+        return (d * d).sum().squareRoot()
+    }
+
+    private static func crosses(_ p: SIMD2<Float>, _ q: SIMD2<Float>, _ r: SIMD2<Float>, _ s: SIMD2<Float>) -> Bool {
+        let d1 = cross(q - p, r - p)
+        let d2 = cross(q - p, s - p)
+        let d3 = cross(s - r, p - r)
+        let d4 = cross(s - r, q - r)
+        return d1 * d2 < 0 && d3 * d4 < 0
+    }
+
+    private static func cross(_ a: SIMD2<Float>, _ b: SIMD2<Float>) -> Float {
+        a.x * b.y - a.y * b.x
+    }
 }
 
 /// The strokes of one annotate or sign session, and the rules for which PEN frame may change them. Pure: no
@@ -284,8 +341,26 @@ public final class StrokeBoard {
     /// until undo or clear makes room, rather than old ink being thrown away unasked.
     static let maxPointsPerBoard = 200_000
 
+    /// The eraser reaches this far (0...65535 units, about 1% of the screen) either side of its path.
+    public static let eraseReach: Float = 650
+
     /// The points held in `strokes`, so the board ceiling is checked without walking every stroke per frame.
     private var committedPoints = 0
+
+    /// One step undo takes back: a stroke that was added, or the strokes one eraser pass removed, with where each stood.
+    private enum Edit {
+        case added(Stroke)
+        case erased([(index: Int, stroke: Stroke)])
+    }
+
+    /// Newest last.
+    private var history: [Edit] = []
+
+    /// What the eraser under the finger has taken so far; one undo puts all of it back.
+    private var erasing: [(index: Int, stroke: Stroke)] = []
+
+    /// The laser pen lines whose finger has lifted and that are still fading, oldest first; see `prune`.
+    public private(set) var fading: [Stroke] = []
 
     public private(set) var mode = BoardMode.off
     public private(set) var tool = StrokeTool.pen
@@ -313,13 +388,25 @@ public final class StrokeBoard {
 
     /// True while a laser still shows anything: the overlay's redraw timer runs exactly this long.
     public func laserVisible(at now: Int64) -> Bool {
+        if !fading.isEmpty || active?.tool == .laserPen { return true }
         guard let laser = active, laser.isLaser else { return false }
         return !LaserGeometry.isFinished(nowMs: now, lastEventMs: laser.lastEventMs)
+    }
+
+    /// Drops the laser pen lines that have faded out by `now`. The overlay calls it on each redraw.
+    public func prune(at now: Int64) {
+        fading.removeAll { stroke in
+            guard let released = stroke.releasedMs else { return false }
+            return now - released >= LaserGeometry.penHoldMs + LaserGeometry.penFadeMs
+        }
     }
 
     /// Starts a session from nothing, so the last session's strokes never leak into this one.
     public func begin(_ newMode: BoardMode) {
         strokes.removeAll()
+        fading.removeAll()
+        history.removeAll()
+        erasing.removeAll()
         committedPoints = 0
         active = nil
         mode = newMode
@@ -368,16 +455,32 @@ public final class StrokeBoard {
         return true
     }
 
-    /// Takes back the last finished stroke. False when there is none or no session.
+    /// Takes back the last finished stroke, or puts back what the last eraser pass removed. False when there is
+    /// nothing or no session.
     public func undo() -> Bool {
-        guard mode != .off, let last = strokes.popLast() else { return false }
-        committedPoints -= last.points.count
+        guard mode != .off, let last = history.popLast() else { return false }
+        switch last {
+        case .erased(let removed):
+            // Last removed first, so each insert lands where the stroke stood when it went.
+            for (index, stroke) in removed.reversed() {
+                strokes.insert(stroke, at: min(index, strokes.count))
+                committedPoints += stroke.points.count
+            }
+        case .added(let stroke):
+            if let at = strokes.lastIndex(where: { $0 === stroke }) {
+                strokes.remove(at: at)
+                committedPoints -= stroke.points.count
+            }
+        }
         return true
     }
 
     /// Empties the board, a stroke in progress included. False outside a session.
     public func clear() -> Bool {
         guard mode != .off else { return false }
+        history.removeAll()
+        erasing.removeAll()
+        fading.removeAll()
         strokes.removeAll()
         committedPoints = 0
         active = nil
@@ -394,21 +497,29 @@ public final class StrokeBoard {
         switch state {
         case 1:
             commit()
-            guard committedPoints < StrokeBoard.maxPointsPerBoard else { return false }
+            // An eraser adds no ink, so a full board can still be erased.
+            guard tool == .eraser || committedPoints < StrokeBoard.maxPointsPerBoard else { return false }
             let now = clock()
             active = Stroke(
                 tool: tool, style: style, points: [point],
                 pointMs: tool == .laser || tool == .laserTrail ? [now] : [],
                 lastEventMs: now)
+            if tool == .eraser { erase(point, point) }
             return true
         case 2:
             guard let open = active, open.points.count < StrokeBoard.maxPointsPerStroke else { return false }
-            guard committedPoints + open.points.count < StrokeBoard.maxPointsPerBoard else { return false }
+            guard open.tool == .eraser || committedPoints + open.points.count < StrokeBoard.maxPointsPerBoard else {
+                return false
+            }
+            let previous = open.points.last ?? point
             open.extend(point, nowMs: clock())
+            if open.tool == .eraser { erase(previous, point) }
             return true
         case 0:
             guard let open = active else { return false }
+            let previous = open.points.last ?? point
             open.extend(point, nowMs: clock())
+            if open.tool == .eraser { erase(previous, point) }
             commit()
             return true
         default:
@@ -450,18 +561,41 @@ public final class StrokeBoard {
             return setTool(.laser)
         case .toolLaserTrail:
             return setTool(.laserTrail)
+        case .toolEraser:
+            return setTool(.eraser)
+        case .toolLaserPen:
+            return setTool(.laserPen)
         default:
             return false
         }
     }
 
+    /// Removes every finished stroke the eraser's segment touches, remembering each for undo.
+    private func erase(_ from: NormPoint, _ to: NormPoint) {
+        for i in strokes.indices.reversed() where strokes[i].touches(from, to, reach: StrokeBoard.eraseReach) {
+            erasing.append((index: i, stroke: strokes[i]))
+            committedPoints -= strokes[i].points.count
+            strokes.remove(at: i)
+        }
+    }
+
     private func commit() {
-        if active?.isLaser == true {
-            active = nil
-        } else if let open = active {
+        guard let open = active else { return }
+        active = nil
+        switch open.tool {
+        case .eraser:
+            if !erasing.isEmpty { history.append(.erased(erasing)) }
+            erasing.removeAll()
+        case .laserPen:
+            // Kept only to fade; never undoable and never exported.
+            open.releasedMs = clock()
+            fading.append(open)
+        case .laser, .laserTrail:
+            break
+        default:
             strokes.append(open)
+            history.append(.added(open))
             committedPoints += open.points.count
-            active = nil
         }
     }
 }
@@ -478,6 +612,52 @@ public enum LaserGeometry {
     /// Samples per trail segment after smoothing.
     static let subdivisions = 4
 
+    /// The laser pen's line stays fully shown this long after the finger lifts, then fades to nothing over
+    /// `penFadeMs` and is removed.
+    public static let penHoldMs: Int64 = 600
+    public static let penFadeMs: Int64 = 400
+
+    /// The glow's radius as a multiple of the dot's radius r.
+    public static let glowRadiusFactor: Float = 2.5
+
+    /// The trail's head is this many dot radii wide (its tail is 0), colour `trailArgb`, over a soft halo.
+    public static let trailWidthFactor: Float = 1.2
+    public static let trailHaloWidthFactor: Float = 2.5
+    public static let trailHaloAlpha: Float = 0.35
+    public static let trailArgb: UInt32 = 0xFFFF_3A3A
+
+    /// The laser pen line's three strokes, in dot radii and ARGB: halo, core, centre. Round caps and joins.
+    public static let penHaloWidthFactor: Float = 2.6
+    public static let penHaloArgb: UInt32 = 0x73FF_2020
+    public static let penCoreWidthFactor: Float = 0.8
+    public static let penCoreArgb: UInt32 = 0xFFFF_3A3A
+    public static let penCentreWidthFactor: Float = 0.3
+    public static let penCentreArgb: UInt32 = 0xE6FF_FFFF
+
+    /// The glow, one radial gradient: where (0 centre, 1 the edge of the radius) and which ARGB colour. The same
+    /// numbers as the C# and Kotlin twins, so every screen matches.
+    public static let glowStops: [(offset: Float, argb: UInt32)] = [
+        (0.00, 0xFFFF_FFFF),
+        (0.09, 0xFFFF_FFFF),
+        (0.13, 0xFFFF_E3E3),
+        (0.24, 0xFFFF_4A4A),
+        (0.34, 0xC7FF_2828),
+        (0.50, 0x5CFF_1E1E),
+        (0.66, 0x1FFF_1414),
+        (0.80, 0x00FF_0000),
+        (1.00, 0x00FF_0000),
+    ]
+
+    /// The laser pen line's alpha 0...1: 1 while the finger is down (`releasedMs` nil) and for `penHoldMs` after it
+    /// lifts, then linear to 0 over `penFadeMs`.
+    public static func penAlpha(nowMs: Int64, releasedMs: Int64?) -> Float {
+        guard let releasedMs else { return 1 }
+        let since = nowMs - releasedMs
+        if since <= penHoldMs { return 1 }
+        if since >= penHoldMs + penFadeMs { return 0 }
+        return 1 - Float(since - penHoldMs) / Float(penFadeMs)
+    }
+
     /// 1 until `watchdogMs` after the last event, then linearly to 0 over `fadeMs`.
     public static func visibility(nowMs: Int64, lastEventMs: Int64) -> Float {
         let silent = nowMs - lastEventMs
@@ -489,11 +669,6 @@ public enum LaserGeometry {
     /// True once nothing shows any more: the stroke may be dropped and the redraw timer stopped.
     public static func isFinished(nowMs: Int64, lastEventMs: Int64) -> Bool {
         visibility(nowMs: nowMs, lastEventMs: lastEventMs) <= 0
-    }
-
-    /// The trail's alpha 0...1 at `ageMs`: 0.9 at the head, 0 at `Stroke.trailWindowMs`.
-    public static func trailAlpha(ageMs: Float) -> Float {
-        0.9 * min(max(1 - ageMs / Float(Stroke.trailWindowMs), 0), 1)
     }
 
     private static func catmullRom(

@@ -1,6 +1,9 @@
 package me.akshitbansal.edgepad.screens
 
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
 import me.akshitbansal.edgepad.LaserSizes
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
@@ -8,6 +11,10 @@ import me.akshitbansal.edgepad.Space
 
 /** What is set for the Presenter's laser: size and trail, the same two stored values its own sheet edits. */
 object PresenterSettingsScreen {
+    /** The glow preview beside the size slider: a slice of the laptop's screen, 5 by 3. */
+    private const val PREVIEW_WIDTH_DP = 70f
+    private const val PREVIEW_HEIGHT_DP = 42f
+
     fun build(
         ui: Ui,
         settings: Settings,
@@ -18,20 +25,31 @@ object PresenterSettingsScreen {
             largeTitle(ui.string(R.string.presenter_title))
             section(ui.string(R.string.presenter_laser_title))
             card {
-                val sizes =
-                    listOf(
-                        ui.string(R.string.presenter_size_small),
-                        ui.string(R.string.presenter_size_medium),
-                        ui.string(R.string.presenter_size_large),
-                    )
-                add(
-                    ui.segmentedField(
+                // Steps 1 to 5, with the glow beside the slider at the size it is on.
+                val preview = LaserPreview(ui.context).apply { size = settings.laserSize }
+                val slider =
+                    ui.slider(
                         ui.string(R.string.presenter_size_label),
+                        LaserSizes.STEPS.size - 1,
+                        LaserSizes.step(settings.laserSize),
+                        { step -> ui.string(R.string.annotate_width_value, step + 1) },
                         Tiles.LASER_SIZE,
-                        ui.segmented(sizes, LaserSizes.ALL.indexOf(settings.laserSize)) { i ->
-                            settings.laserSize = LaserSizes.ALL[i]
-                        },
-                    ),
+                    ) { step ->
+                        settings.laserSize = LaserSizes.at(step)
+                        preview.size = settings.laserSize
+                    }
+                add(
+                    LinearLayout(ui.context).apply {
+                        gravity = Gravity.BOTTOM
+                        addView(slider, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                        addView(
+                            preview,
+                            LinearLayout.LayoutParams(ui.dp(PREVIEW_WIDTH_DP), ui.dp(PREVIEW_HEIGHT_DP)).apply {
+                                marginStart = ui.dp(Space.M)
+                                bottomMargin = ui.dp(Space.XS)
+                            },
+                        )
+                    },
                 )
                 hairline()
                 add(

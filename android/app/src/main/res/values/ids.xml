@@ -30,4 +30,7 @@
   <item name="action_resize" type="id" />
   <!-- The Guide's frame: saved view state is keyed by id, and the Guide keeps its step there. -->
   <item name="guide" type="id" />
+  <!-- The now-playing card's swipe between the laptop's players, for those who cannot slide it. -->
+  <item name="action_next_player" type="id" />
+  <item name="action_previous_player" type="id" />
 </resources>

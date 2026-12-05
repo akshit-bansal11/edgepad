@@ -45,6 +45,7 @@ class PickerScreen(
     private val onRefresh: () -> Unit,
     private val onShowAll: (Boolean) -> Unit,
     private val onAddAddress: () -> Unit,
+    private val onScanQr: () -> Unit,
     private val onUsbHelp: () -> Unit,
     private val onDisconnectAll: () -> Unit,
     onUpdate: () -> Unit,
@@ -444,6 +445,7 @@ class PickerScreen(
             ui.string(R.string.more_ways),
             view,
             listOf(
+                Choice(ui.string(R.string.scan_qr), icon = Glyph.Shape.SCAN_QR) { onScanQr() },
                 Choice(
                     ui.string(R.string.add_by_address),
                     ui.string(R.string.more_ways_address_hint),

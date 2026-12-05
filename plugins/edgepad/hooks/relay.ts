@@ -4,11 +4,25 @@ import type { EngineInterface, Register } from 'claude-code'
 
 const MIN_GAP_MS = 30_000
 let lastSent = 0
+// A report skipped inside the gap is sent when the gap ends, so the last turn's numbers are never lost
+// (without this, a turn that ended within 30 s of the previous report left the phone behind until the next turn).
+let trailing: ReturnType<typeof setTimeout> | undefined
 
 const send = async ($: EngineInterface, force: boolean) => {
   try {
     const now = Date.now()
-    if (!force && now - lastSent < MIN_GAP_MS) return
+    const wait = lastSent + MIN_GAP_MS - now
+    if (!force && wait > 0) {
+      trailing ??= setTimeout(() => {
+        trailing = undefined
+        void send($, true)
+      }, wait)
+      return
+    }
+    if (trailing !== undefined) {
+      clearTimeout(trailing)
+      trailing = undefined
+    }
     lastSent = now
     const u = await $.session.usage()
     // The folder tells the app which session the context fill belongs to; it stays on the laptop.

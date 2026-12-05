@@ -145,6 +145,23 @@ public sealed class DispatcherTests : IDisposable
     }
 
     [Fact]
+    public void AScreenPictureIsTakenOnlyWhileAnnotateIsOpen()
+    {
+        var peeks = 0;
+        var annotating = false;
+        dispatcher.ScreenPeek = () => ++peeks > 0;
+
+        dispatcher.Handle(new RunAction((byte)ActionId.ScreenPeek));
+        dispatcher.Annotating = () => annotating;
+        dispatcher.Handle(new RunAction((byte)ActionId.ScreenPeek));
+        annotating = true;
+        dispatcher.Handle(new RunAction((byte)ActionId.ScreenPeek));
+
+        Assert.Equal(1, peeks);
+        Assert.Equal(2, dispatcher.Dropped);
+    }
+
+    [Fact]
     public void AppFramesWithNoPickerSetAreDroppedAndCounted()
     {
         var answers = new List<string>();
@@ -259,6 +276,45 @@ public sealed class DispatcherTests : IDisposable
         // same way an unknown id is, rather than counting as handled and silently doing nothing.
         dispatcher.Handle(new RunAction(id));
         Assert.Equal(1, dispatcher.Dropped);
+    }
+
+    [Theory]
+    [InlineData("1", 1)]
+    [InlineData("12", 12)]
+    public void ASceneRunReachesTheStoreAsAFolderNumberOnly(string payload, int folder)
+    {
+        macros.Answer = true;
+
+        dispatcher.Handle(new Text((byte)TextKind.SceneRun, payload));
+
+        Assert.Equal(0, dispatcher.Dropped);
+        Assert.Equal(folder, Assert.Single(macros.Scenes));
+        Assert.Empty(platform.Calls);
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("13")]
+    [InlineData("01")]
+    [InlineData("x")]
+    [InlineData("")]
+    public void ASceneRunOutOfRangeIsDroppedAndCounted(string payload)
+    {
+        macros.Answer = true;
+
+        dispatcher.Handle(new Text((byte)TextKind.SceneRun, payload));
+
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Empty(macros.Scenes);
+    }
+
+    [Fact]
+    public void ASceneTheStoreRefusesIsDroppedAndCounted()
+    {
+        dispatcher.Handle(new Text((byte)TextKind.SceneRun, "2"));
+
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Equal(2, Assert.Single(macros.Scenes));
     }
 
     [Theory]
@@ -686,6 +742,8 @@ public sealed class DispatcherTests : IDisposable
     private sealed class NoLauncher : IMacroLauncher
     {
         public void Launch(string target, string? arguments) => throw new InvalidOperationException("nothing launches here");
+
+        public void Run(string commandLine) => throw new InvalidOperationException("nothing runs here");
     }
 
     /// <summary>A macro list that runs nothing: it notes the slot it was handed and answers what the test set.</summary>
@@ -706,6 +764,14 @@ public sealed class DispatcherTests : IDisposable
         public bool Close(int index)
         {
             Closed.Add(index);
+            return Answer;
+        }
+
+        public List<int> Scenes { get; } = [];
+
+        public bool LaunchScene(int folder)
+        {
+            Scenes.Add(folder);
             return Answer;
         }
     }

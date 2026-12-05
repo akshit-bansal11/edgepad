@@ -11,10 +11,10 @@ import { cn } from "@/lib/utils";
  * edge crossing zero.
  */
 export function Toc({ groups }: { groups: NavGroup[] }) {
-  const ids = groups.flatMap((group) => group.items.map((item) => item.id));
-  const [active, setActive] = useState<string>(ids[0] ?? "");
+  const [active, setActive] = useState<string>(groups[0]?.items[0]?.id ?? "");
 
   useEffect(() => {
+    const ids = groups.flatMap((group) => group.items.map((item) => item.id));
     const sections = ids
       .map((id) => document.getElementById(id))
       .filter((element): element is HTMLElement => element !== null);
@@ -33,7 +33,7 @@ export function Toc({ groups }: { groups: NavGroup[] }) {
 
     for (const section of sections) observer.observe(section);
     return () => observer.disconnect();
-  }, []);
+  }, [groups]);
 
   return (
     <nav aria-label="On this page" className="space-y-6">

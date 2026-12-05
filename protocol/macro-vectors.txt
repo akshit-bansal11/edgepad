@@ -1,0 +1,89 @@
+# Macro wire vectors (5.4.0), read by the C# (shared/Edgepad.Core.Tests/MacroWireTests.cs), Kotlin and Swift suites. One
+# line per case:
+#
+#     CODEC arguments => expected
+#
+# Lines starting with # and blank lines are ignored. The line is cut at the FIRST " => ". Everything after "CODEC " up to
+# that is the arguments; everything after it is the expected text, compared exactly.
+#
+# Escapes, in the arguments and in the expected text alike (a UTF-8 file; any other character stands for itself):
+#     \n  line feed        \\  one backslash        \u{HEX}  the code point HEX (1 to 6 hex digits)
+# Markers: "<empty>" as the whole arguments or the whole expected text is the empty string; "<none>" as the expected
+# text means the input is rejected.
+#
+# Codecs:
+#   MACROINFO kind folder ;; kind folder ;; ...    TEXT 44 MACRO_INFO, laptop to phone. One entry per macro TEXT 5 names,
+#                             in order. kind is open|shortcut|text|command, folder is 0 (none) or 1..12 (the folder's number
+#                             in TEXT 45). Payload: per macro the kind letter (a open, k shortcut, t text, c command) then the folder
+#                             number in decimal, joined by "/". The phone reads it back to the same entries; an entry it
+#                             cannot read (unknown letter, folder not 0..12) is shown as a plain open macro in no folder.
+#   MACROFOLDERS name @ scene ;; ...               TEXT 45 MACRO_FOLDERS, laptop to phone. scene is 1 (a scene) or 0. At
+#                             most 12. Payload: per folder "s" or "f" then the name, joined by line feeds. Folder N is the
+#                             Nth line. A name never holds a line feed or "/", and is at most 16 UTF-8 bytes.
+#   SCENERUN payload                               TEXT 46 SCENE_RUN, phone to laptop. Expected: the folder number, or
+#                             <none>. Exactly a decimal 1..12: no sign, space or leading zero.
+#   SHORTCUT text                                  ShortcutKeys.TryParse then Format(chord, "Win"). Tokens joined by "+",
+#                             any case, spaces around a token ignored: Ctrl Alt Shift Win Cmd Super (Win, Cmd and Super are
+#                             one key), A-Z, 0-9, F1-F24, Enter Esc Tab Space Backspace Delete Insert Home End PageUp
+#                             PageDown Up Down Left Right PrintScreen. Each modifier at most once, exactly one other key.
+#                             Canonical order: Ctrl, Alt, Shift, Win, key. Expected: the canonical text, or <none>.
+#   SHORTCUTCMD text                               The same, written with "Cmd" for the Win key (the Mac's form).
+#   SHORTCUTSUPER text                             The same, written with "Super" for the Win key (Linux's form).
+
+MACROINFO open 0 ;; shortcut 2 ;; text 12 => a0/k2/t12
+MACROINFO open 0 => a0
+MACROINFO command 0 ;; command 3 ;; open 1 => c0/c3/a1
+MACROINFO text 1 ;; text 1 ;; open 3 => t1/t1/a3
+MACROINFO <empty> => <empty>
+
+MACROFOLDERS Work @ 0 ;; Chill @ 1 => fWork\nsChill
+MACROFOLDERS Café du matin @ 1 => sCafé du matin
+MACROFOLDERS \u{1F3AE} Games @ 0 => f\u{1F3AE} Games
+MACROFOLDERS <empty> => <empty>
+
+SCENERUN 1 => 1
+SCENERUN 9 => 9
+SCENERUN 12 => 12
+SCENERUN 0 => <none>
+SCENERUN 13 => <none>
+SCENERUN 01 => <none>
+SCENERUN -1 => <none>
+SCENERUN +1 => <none>
+SCENERUN 1x => <none>
+SCENERUN x => <none>
+SCENERUN 100 => <none>
+SCENERUN <empty> => <none>
+
+SHORTCUT Ctrl+Shift+S => Ctrl+Shift+S
+SHORTCUT ctrl+shift+s => Ctrl+Shift+S
+SHORTCUT Shift+Ctrl+S => Ctrl+Shift+S
+SHORTCUT  Ctrl + Alt + Delete  => Ctrl+Alt+Delete
+SHORTCUT alt+f4 => Alt+F4
+SHORTCUT Win+E => Win+E
+SHORTCUT Cmd+Q => Win+Q
+SHORTCUT super+l => Win+L
+SHORTCUT Win+Shift+Alt+Ctrl+F24 => Ctrl+Alt+Shift+Win+F24
+SHORTCUT Ctrl+PageDown => Ctrl+PageDown
+SHORTCUT printscreen => PrintScreen
+SHORTCUT Esc => Esc
+SHORTCUT Ctrl+1 => Ctrl+1
+SHORTCUT Ctrl+Space => Ctrl+Space
+SHORTCUT Ctrl+Shift+Up => Ctrl+Shift+Up
+SHORTCUT <empty> => <none>
+SHORTCUT Ctrl => <none>
+SHORTCUT Ctrl+Shift => <none>
+SHORTCUT A+B => <none>
+SHORTCUT Ctrl+Ctrl+A => <none>
+SHORTCUT Win+Cmd+A => <none>
+SHORTCUT Ctrl+ => <none>
+SHORTCUT Ctrl++ => <none>
+SHORTCUT Ctrl+F25 => <none>
+SHORTCUT Ctrl+F0 => <none>
+SHORTCUT Ctrl+Foo => <none>
+SHORTCUT Control+A => <none>
+
+SHORTCUTCMD Cmd+Shift+4 => Shift+Cmd+4
+SHORTCUTCMD Ctrl+Cmd+Q => Ctrl+Cmd+Q
+SHORTCUTCMD Win+Space => Cmd+Space
+SHORTCUTSUPER Super+Enter => Super+Enter
+SHORTCUTSUPER Ctrl+Alt+T => Ctrl+Alt+T

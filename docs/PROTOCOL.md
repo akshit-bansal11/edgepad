@@ -109,6 +109,8 @@ The laptop deletes its copy only after a FILE_RESULT of 0 that arrives after its
 | POWER_CANCEL | 11 | cancels a running restart or shutdown countdown |
 | NAV_BACK | 12 | the mouse's Back side button: XBUTTON1 on Windows, BTN_SIDE on Linux, Command+[ on a Mac; one click, never held; only for a laptop that named `navkeys` in TEXT 9 |
 | NAV_FORWARD | 13 | the mouse's Forward side button: XBUTTON2 on Windows, BTN_EXTRA on Linux, Command+] on a Mac; only for a laptop that named `navkeys` in TEXT 9 |
+| TOOL_LASER_PEN | 14 | picks the laser pen: the next PEN stroke is a glowing red line that stays while the finger is down, holds 600 ms after pen up, then fades out over 400 ms, leaving nothing behind; only for a laptop that named `annotate2` in TEXT 9 |
+| SCREEN_PEEK | 15 | sends one still picture of the primary display as BLOB kind 8, the laptop's own annotation ink included; an ask while one is still being made is dropped; sent only while Annotate is open, only to a laptop that named `screenpeek` in TEXT 9 |
 | TASK_VIEW | 20 | Win+Tab |
 | SHOW_DESKTOP | 21 | Win+D |
 | SEARCH | 22 | Win+S |
@@ -132,7 +134,8 @@ The laptop deletes its copy only after a FILE_RESULT of 0 that arrives after its
 | ANNOTATE_CLEAR | 43 | removes every stroke |
 | TOOL_PEN, TOOL_HIGHLIGHTER, TOOL_LINE, TOOL_ARROW, TOOL_RECTANGLE, TOOL_ELLIPSE | 44 to 49 | picks what the next PEN stroke draws |
 | TOOL_LASER | 37 | picks the laser: the next PEN stroke is a dot that follows the finger and leaves nothing behind; it fades out 400 ms after the last pen event, so a lost pen up cannot leave it on screen |
-| TOOL_LASER_TRAIL | 38 | picks the trailing laser: the laser dot plus a red trail of the last 250 ms behind it, gone at pen up. Both lasers take their size from PEN_WIDTH: the dot's radius is 0.05% of the screen's height per step, and 10, 15 and 20 are Small, Medium and Large (0.5, 0.75, 1.0%) |
+| TOOL_LASER_TRAIL | 38 | picks the trailing laser: the laser dot plus a red trail of the last 250 ms behind it, gone at pen up. Both lasers take their size from PEN_WIDTH: the dot's radius is 0.05% of the screen's height per step, and 10, 15 and 20 are Small, Medium and Large (0.5, 0.75, 1.0%). From 5.4.0 the phone offers sizes 1 to 5, sending 6, 10, 15, 20 and 26 (3 by default), and draws the dot with a white core and a red glow 2.5 times its radius |
+| TOOL_ERASER | 39 | picks the eraser: the next PEN strokes remove every stroke their path touches; ANNOTATE_UNDO brings back what one pass removed, and a pass that removes nothing adds no undo step; only for a laptop that named `annotate2` in TEXT 9 |
 | SIGN_BEGIN | 50 | opens a signing surface that shows nothing on the laptop and accepts only the pen tool |
 | SIGN_SAVE | 51 | exports the strokes as a signature image, then answers with TEXT 11 |
 | CAPTURE_REGION | 52 | Win+Shift+S, the Snipping Tool's region capture |
@@ -192,6 +195,7 @@ The kind is data, not a codec error:
 | 5 | NOTIFICATION | laptop to phone: `app`, `title` and `body` joined by line feeds, in UTF-8, the label being the notification's id; see [Notifications](#notifications) |
 | 6 | PERM_ASK | laptop to phone: an approval the phone can answer with TEXT 31; label `id/f`, `f` 1 when complete and 0 when over the cap; see [Dashboard widgets and screens](#dashboard-widgets-and-screens) |
 | 7 | (reserved) | was GIT, removed in 5.2.5; never reused. A build that receives it drops and counts it |
+| 8 | SCREEN_PEEK | laptop to phone, the answer to ACTION 15: one JPEG of the primary display, long side at most 1280 px, the laptop's annotation ink included (the phone draws over it); label empty |
 
 A receiver reads a kind it does not know to its BLOB_END and drops it, counting it. Which side sends which kind, the size caps and the pacing belong to the feature that uses each kind; this section fixes only the frames.
 ## Annotate and sign
@@ -300,6 +304,16 @@ TEXT 41 OPEN_APPS, laptop to phone, answers ACTION 63 OPEN_APPS_LIST: lines `tok
 TEXT 42 MEDIA_SEEK, phone to laptop, moves the media the laptop already reports in TEXT 1 and 2 by seconds from where it is now: the sign is always written, then 1 to 600 plain digits, `+10` or `-15`. The laptop clamps the result to 0 and the track length, so a skip past the end never starts the next track. Anything else (no sign, `+0`, `+601`, a space, a non-ASCII digit) is dropped and counted, as is a seek when nothing plays, the player has no timeline or it refuses seeking (VLC on Windows reports none). A laptop names `seek` in TEXT 9 only when it can: Windows through the system media session, Linux through MPRIS `Seek`, a Mac for Music and Spotify; on a Mac a browser's service card has no timeline, so the seek is ignored and logged once. The phone offers the buttons only for a laptop that named `seek`. The wire protocol version stays 6.
 
 TEXT 43 DEVICE_ID, phone to laptop, is the phone's device id as this laptop knows it: 32 lowercase hex characters, the first 16 bytes of HMAC-SHA256 keyed by the device secret's text, over the 16-byte laptop id. The device secret is the phone's ANDROID_ID, which Android makes for each app signing key and user, keeps across a reinstall and Clear data, and changes on a factory reset; when it is missing or all zeros, 128 random bits the phone makes once and keeps out of backups and device transfer. The phone never sends the secret. The laptop id is the one the pairing is keyed by. So the id is the same on every link to one laptop and different on every other laptop, and one laptop cannot replay or track it at another. The phone sends it once per Wi-Fi or USB link, right after HELLO_ACK, so it only ever travels inside the encrypted link and only after the phone proved its pairing key; never over Bluetooth, and never logged on either side. The laptop takes it at the link layer, where the pairing the link proved is known, not in the dispatcher: it keeps the id beside that pairing and removes every other pairing that carries the same id (the newest pairing wins), with its trust entry. Only the first one after HELLO_ACK counts; one before HELLO_ACK, a second one, or anything that is not 32 lowercase hex characters is dropped silently and counted. A laptop older than 5.3.0 drops and counts it like any unknown TEXT kind. The wire protocol version stays 6.
+
+TEXT 44 MACRO_INFO, laptop to phone, sent beside every TEXT 5: one `<kind><folder>` per macro in TEXT 5's order, joined by `/`, as in `a0/k2/t12`. The kind is `a` (opens an app, file, folder or link), `k` (presses a shortcut), `t` (types text) or `c` (runs a command line, as typed in the Windows Run box); the folder is 0 for none, else 1 to 12, its line in TEXT 45. The phone never learns a shortcut's keys, a text's words or a command: it runs the macro by its slot as before, and the laptop presses, types or runs what its own list says. A Shortcut, Text or Command macro never counts as open in TEXT 16. A phone that does not know `c` reads it as `a`, so it shows that macro as an open one. An entry the phone cannot read leaves that macro unfoldered. A laptop names `macrofolders` in TEXT 9 when it sends TEXT 44 and 45 and handles TEXT 46. The cap stays 15 macros.
+
+TEXT 45 MACRO_FOLDERS, laptop to phone: the folders, one per line feed, `f` and the name for a folder or `s` and the name for a scene, at most 12; folder n is the n-th line. Empty means none. Sent before TEXT 44 and again on every change.
+
+TEXT 46 SCENE_RUN, phone to laptop: launch every macro in scene n, decimal 1 to 12. Apps that are closed open and apps already open come to the front, 1.5 s apart, one scene at a time; a scene saved with "close the other scenes' apps" first closes the apps of the other scenes, as their close buttons would. Anything else, a folder that is not a scene, or an ask while a scene runs, is dropped and counted.
+
+TEXT 47 MEDIA_PLAYERS, laptop to phone: `index/count`, the place (0-based) of the player TEXT 1 and 2 describe among the open players, in the order the laptop first saw them. Sent when it changes. A count under 2 means there is nothing to switch to. A laptop names `mediaswitch` in TEXT 9 when it sends TEXT 47 and handles TEXT 48.
+
+TEXT 48 MEDIA_SWITCH, phone to laptop: `+` shows the next open player and `-` the previous, wrapping, and the laptop sends the new card at once. The choice holds until another player starts playing or the chosen one closes; then the laptop picks as before. Anything else is dropped and counted. The wire protocol version stays 6.
 
 ACTION 12 NAV_BACK and 13 NAV_FORWARD, phone to laptop, click the mouse's Back and Forward side buttons, which browsers, file managers and most apps read as navigation. A laptop names `navkeys` in TEXT 9 when it handles them, and the phone shows the keys only for one that did. Linux registers BTN_SIDE and BTN_EXTRA on its uinput device, so the buttons are there from the first session. The wire protocol version stays 6.
 
@@ -451,6 +465,7 @@ A phone opens with `"EDGL" | linkVersion u8 | mode u8`. A laptop that does not s
 | 0 | INFO | Who is this laptop. No secret. |
 | 1 | PAIR | First connection: the owner confirms, both ends keep a key. |
 | 2 | RESUME | Every later connection: prove the key, fresh session keys. |
+| 3 | QR_PAIR | First connection by QR code: a secret read off the laptop's screen stands in for the typed code (below). |
 
 **INFO.**
 
@@ -505,6 +520,43 @@ Both names are in the pairing transcript as sent, so a relay that changes either
 **The phone shows the six digits; the owner types them on the laptop.** The laptop shows "Pair <phone name>?" with a field for the code, a Pair button and a Cancel button. Any device on the network that runs the protocol can work out its own code, but only a person at this laptop can type one, and only the code of the phone in their hand matches this laptop's transcript. The phone sends no value that depends on the digits. The laptop's `tagL` goes out only after the typed digits match, so a phone that receives a valid `tagL` knows the owner typed this phone's code for this transcript. The phone's `tagP` follows, and only when the laptop has verified it does the laptop trust the phone (`TrustStore.Grant`) and store PK. A relay between a phone and a laptop gets the same code on both legs with probability about 2^-20, because the phone's commitment fixes `pkP` and `nP` before the relay sees the laptop's; the owner would then type a code that does not match the laptop's leg.
 
 A rogue device on the network can start a pairing, which makes the laptop show a prompt; it cannot complete it, because the owner cannot read its code. Typing their own phone's code into that prompt fails and counts as a failure.
+
+### Pairing by QR code
+
+A 5.4.0 laptop's tray or menu item "Pair a phone" shows a QR code for two minutes; the phone's Devices › Scan QR reads it. Typing the six digits stays as it was, and a laptop that does not send FEATURE `qrpair` never shows a code. The code is the out-of-band channel the typed digits were: only someone who can see this laptop's screen can read it.
+
+```
+edgepad://pair?v=1&i=<laptopId>&s=<secret>&p=<port>&h=<hosts>&n=<name>
+  i, s   16 bytes each, base64url without padding. s is a fresh random secret, one per window, dead after one proof,
+         after 2 minutes, when the window closes, or when a new code is shown
+  p      the link port, decimal 1..65535
+  h      1 to 8 IP literals, comma-joined: dotted-quad IPv4 or IPv6 with no zone; never a name to look up. The
+         phone keeps only local ones (IPv4 10/8, 172.16/12, 192.168/16, 169.254/16, 100.64/10; IPv6 fe80::/10,
+         fc00::/7) and refuses a code with none, so a crafted code cannot send it to a host on the internet
+  n      the laptop's name, UTF-8 in base64url, at most 255 bytes; optional
+  A reader ignores a key it does not know and refuses a repeated key, any v but 1, or any field out of shape.
+```
+
+`protocol/qr-vectors.txt` pins a code's text both ways and the values below. The exchange is PAIR's with mode 3 (QR_PAIR) and no code to type:
+
+```
+P->L  "EDGL" lv=1 mode=3 | phoneId[16] | phone name field | commit[32]
+L->P  status=0 | laptopId[16] | laptop name field | pkL[65] | nL[16]
+        status 4 = no code showing (used, run out or closed): the whole reply, then the laptop closes
+        the phone leaves here, revealing nothing, if laptopId is not the code's i
+P->L  pkP[65] | nP[16]
+        th (QR) = th (PAIR) with mode byte 0x03; PRK = HKDF-Extract(salt = th, ikm = Z)
+P->L  proofP[32]    = HMAC(s, "EDGL1 qr phone" | th)
+        the laptop takes s (it is gone from then, right proof or wrong) and compares in constant time;
+        a wrong proof, or one of the wrong length, closes and counts a failure
+L->P  proofL[32]    = HMAC(s, "EDGL1 qr laptop" | th)
+        the phone keeps nothing unless proofL verifies
+        both: PK = Expand(PRK, "EDGL1 pairing key", 32), stored and trusted exactly as after PAIR
+```
+
+Each proof covers this connection's keys and nonces, so a proof seen on one connection is useless on another. A relay in the middle would need `s` to make either proof on its own legs; `s` is 128 bits and never crosses the network, where the code's six digits were 20. The laptop id in the code is no secret (mDNS announces it); it lets the phone stop early at the wrong laptop, and `proofL` is what proves it reached the right one. The laptop logs neither `s` nor the code's text. The same lock as PAIR applies: one pairing at a time, failures counted the same way.
+
+Unlike a typed code, a code read off the screen pairs with no further step at the laptop: whoever photographs it within its two minutes, before the owner's phone does, pairs instead. The window then closes, and the owner's own scan is told the code is used, which is how they find out.
 
 ### Session keys and records
 

@@ -84,6 +84,14 @@ final class NowPlayingHub {
             durationSeconds: report.durationSeconds)
     }
 
+    /// "index/count" of the player the last `read()` showed among the open ones, first seen first.
+    var playerPlace: String { "\(pick.index)/\(pick.count)" }
+
+    /// Shows the next (+1) or previous (-1) open player until another starts playing or it closes.
+    func switchPlayer(_ delta: Int) -> Bool {
+        pick.switchPlayer(delta, now: ProcessInfo.processInfo.systemUptime)
+    }
+
     /// A service card for the browser in front, from the last answer; asks for a fresh one when it is due. Playing is
     /// not known to a browser's scripting, so a recognised service reads as playing. Never the tab's title or address:
     /// the service's name is the card's title too, so the phone shows no blank line.
@@ -275,6 +283,14 @@ final class MacMediaSource: MediaSource {
     }
 
     var seeksBySeconds: Bool { true }
+
+    var switchesPlayers: Bool { true }
+
+    var playerPlace: String { hub.playerPlace }
+
+    func switchPlayer(_ delta: Int) -> Bool {
+        hub.switchPlayer(delta)
+    }
 
     func icon(forApp app: String) -> [UInt8]? {
         MediaIcon.png(forApp: app)

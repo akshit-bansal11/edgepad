@@ -40,6 +40,8 @@
   <string name="uses_perm_overlay_body">Only for the floating dials that you switch on yourself. Android sends you to its own settings page; Edgepad never asks otherwise.</string>
   <string name="uses_perm_vibrate_title">Control vibration</string>
   <string name="uses_perm_vibrate_body">Only for Haptic feedback, which you can turn off on the Accessibility page. Android grants it with the app and never asks.</string>
+  <string name="uses_perm_camera_title">Use the camera</string>
+  <string name="uses_perm_camera_body">Only for Scan QR on the Devices page, to read the code a laptop shows when pairing. The camera runs only while the scanner is open, nothing is saved or sent, and Android asks first.</string>
 
   <string-array name="uses_out_keys">
     <item>Your input</item>

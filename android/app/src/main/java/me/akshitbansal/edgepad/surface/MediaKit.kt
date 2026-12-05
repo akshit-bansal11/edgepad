@@ -13,7 +13,6 @@ import android.util.TypedValue
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
-import me.akshitbansal.edgepad.link.blob.MediaIconStore
 
 /**
  * What the two media overlays draw with: the colours, the icons decoded once, the paints and the two sizes. The
@@ -23,7 +22,7 @@ internal class MediaKit(
     context: Context,
     val ink: Int,
     val accent: Int,
-    dim: Int,
+    val dim: Int,
     val faint: Int,
     val onAccent: Int,
     dark: Boolean,
@@ -108,16 +107,21 @@ internal class MediaKit(
         icon.draw(canvas)
     }
 
-    /** The playing [app]'s logo in a [size] box centred on ([cx], [cy]), else the laptop's icon or the artwork. */
+    /**
+     * The track's [art] in a [size] box centred on ([cx], [cy]), rounded by [corner], else [app]'s logo or the laptop's
+     * [appIcon] for it.
+     */
     fun drawLogo(
         canvas: Canvas,
         app: String,
         cx: Float,
         cy: Float,
         size: Float,
-        icons: MediaIconStore<Bitmap>,
+        appIcon: Bitmap?,
+        art: Bitmap?,
+        corner: Float,
     ) {
-        logo.draw(canvas, app, cx, cy, size, ink, icons.forApp(app), icons.get(MediaIconStore.ARTWORK))
+        logo.draw(canvas, app, cx, cy, size, ink, appIcon, art, corner)
     }
 
     /** The pressed state of a button: a fill step drawn while the finger is down, no animation (UX-28). */

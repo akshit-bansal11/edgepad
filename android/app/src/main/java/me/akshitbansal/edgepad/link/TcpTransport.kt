@@ -37,6 +37,8 @@ class TcpTransport(
     private val keys: () -> PairingKeys,
     private val phoneName: () -> String,
     private val forcePair: Boolean = false,
+    // A scanned QR code's one-time secret: this attempt pairs by it, never resumes, and zeroes it when done.
+    private val qrSecret: ByteArray? = null,
     private val initiator: LinkInitiator = LinkInitiator(),
     // Injected so the JVM tests, which have no android.os, can skip the keep-alive timers.
     private val tuneSocket: (Socket) -> Unit = ::shortenKeepAlive,
@@ -54,6 +56,16 @@ class TcpTransport(
         private set
 
     override fun open(
+        showCode: (Sas) -> Unit,
+        confirmed: () -> Boolean,
+    ): Streams =
+        try {
+            openAny(showCode, confirmed)
+        } finally {
+            qrSecret?.fill(0)
+        }
+
+    private fun openAny(
         showCode: (Sas) -> Unit,
         confirmed: () -> Boolean,
     ): Streams {
@@ -136,28 +148,38 @@ class TcpTransport(
         val output = s.getOutputStream()
         // Opened here, on the link thread: the first open reads storage, and the name is a settings lookup.
         val stored = keys()
-        val key = if (forcePair) null else stored.pairingKey(laptopId)
+        val key = if (forcePair || qrSecret != null) null else stored.pairingKey(laptopId)
         val result =
-            if (key != null) {
-                try {
-                    initiator.resume(input, output, stored.phoneId, laptopId, key)
-                } finally {
-                    key.fill(0)
+            when {
+                key != null -> {
+                    try {
+                        initiator.resume(input, output, stored.phoneId, laptopId, key)
+                    } finally {
+                        key.fill(0)
+                    }
                 }
-            } else {
-                initiator.pair(input, output, stored.phoneId, phoneName(), laptopId, confirmed) { sas ->
-                    // The owner walks to the laptop and types; the phone's own limit on that is the screen's.
-                    s.soTimeout = PAIRING_TIMEOUT_MS
-                    showCode(sas)
+
+                qrSecret != null -> {
+                    initiator.pairQr(input, output, stored.phoneId, phoneName(), laptopId, qrSecret)
+                }
+
+                else -> {
+                    initiator.pair(input, output, stored.phoneId, phoneName(), laptopId, confirmed) { sas ->
+                        // The owner walks to the laptop and types; the phone's own limit on that is the screen's.
+                        s.soTimeout = PAIRING_TIMEOUT_MS
+                        showCode(sas)
+                    }
                 }
             }
         closureForStatus(result.status)?.let { throw LinkFailure(it) }
         // A resume whose answer could not prove it came from the laptop, or a pairing another laptop answered,
         // nobody finished on the laptop, or the owner said was not accepted. Nothing is stored or forgotten either
-        // way, and a failed proof is no reason to pair again: whatever answered may not be the laptop at all.
+        // way, and a failed proof is no reason to pair again: whatever answered may not be the laptop at all. A QR
+        // pairing answered under another id than the code's is not the laptop on the screen: the next address may be.
         val channel = result.channel
         if (channel == null) {
-            val cause = if (key != null) LaptopLink.Cause.NOT_THIS_LAPTOP else LaptopLink.Cause.PAIRING_FAILED
+            val other = qrSecret != null && !result.laptopId.contentEquals(laptopId)
+            val cause = if (key != null || other) LaptopLink.Cause.NOT_THIS_LAPTOP else LaptopLink.Cause.PAIRING_FAILED
             throw LinkFailure(LaptopLink.Closure(cause))
         }
         if (key == null) {
@@ -237,6 +259,7 @@ internal fun closureForStatus(status: Int): LaptopLink.Closure? =
         LinkWire.STATUS_OK -> null
         LinkWire.STATUS_BUSY -> LaptopLink.Closure(LaptopLink.Cause.PAIRING_LOCKED)
         LinkWire.STATUS_UNKNOWN_PHONE -> LaptopLink.Closure(LaptopLink.Cause.NOT_PAIRED)
+        LinkWire.STATUS_QR_GONE -> LaptopLink.Closure(LaptopLink.Cause.QR_GONE)
         else -> LaptopLink.Closure(LaptopLink.Cause.UNEXPECTED, "link status $status")
     }
 

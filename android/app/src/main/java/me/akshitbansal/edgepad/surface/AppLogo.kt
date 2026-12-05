@@ -4,6 +4,8 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.util.Log
@@ -24,11 +26,16 @@ class AppLogo(
     private val resources = context.resources
     private val bitmaps = HashMap<Int, Bitmap?>()
     private val box = RectF()
+    private val crop = Rect()
+    private val clip = Path()
     private val smooth = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     private val note: Drawable = checkNotNull(context.getDrawable(R.drawable.ic_music)).mutate()
 
-    /** Draws the logo for [app] to fit a [size] box centred on ([cx], [cy]); [color] is only for the note. Without a bundled
-     * logo, the laptop's icon for [app] is drawn, then its [artwork]. */
+    /**
+     * Draws the logo for [app] to fit a [size] box centred on ([cx], [cy]); [color] is only for the note. The track's
+     * [artwork] comes first, then the bundled logo, then the laptop's icon for [app]. A cover fills the whole box, cut
+     * square from its middle, with [corner] rounding and nothing behind it; a logo keeps its own shape.
+     */
     fun draw(
         canvas: Canvas,
         app: String,
@@ -38,6 +45,7 @@ class AppLogo(
         color: Int,
         byApp: Bitmap? = null,
         artwork: Bitmap? = null,
+        corner: Float = 0f,
     ) {
         val bundled =
             resource(app)?.let { id ->
@@ -53,12 +61,37 @@ class AppLogo(
             note.draw(canvas)
             return
         }
+        if (bitmap === artwork) {
+            cover(canvas, bitmap, cx, cy, size, corner)
+            return
+        }
         // Fit the logo's own proportions inside the box.
         val scale = minOf(size / bitmap.width, size / bitmap.height)
         val w = bitmap.width * scale
         val h = bitmap.height * scale
         box.set(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
         canvas.drawBitmap(bitmap, null, box, smooth)
+    }
+
+    private fun cover(
+        canvas: Canvas,
+        bitmap: Bitmap,
+        cx: Float,
+        cy: Float,
+        size: Float,
+        corner: Float,
+    ) {
+        val side = minOf(bitmap.width, bitmap.height)
+        val left = (bitmap.width - side) / 2
+        val top = (bitmap.height - side) / 2
+        crop.set(left, top, left + side, top + side)
+        box.set(cx - size / 2, cy - size / 2, cx + size / 2, cy + size / 2)
+        clip.rewind()
+        clip.addRoundRect(box, corner, corner, Path.Direction.CW)
+        canvas.save()
+        canvas.clipPath(clip)
+        canvas.drawBitmap(bitmap, crop, box, smooth)
+        canvas.restore()
     }
 
     private fun render(id: Int): Bitmap? =
@@ -92,12 +125,12 @@ class AppLogo(
     }
 }
 
-/** The icon to draw: the bundled service logo, else the laptop's icon for the app, else the media's artwork. */
+/** The icon to draw: the media's artwork, else the bundled service logo, else the laptop's icon for the app. */
 internal fun <T : Any> pickIcon(
     bundled: T?,
     byApp: T?,
     artwork: T?,
-): T? = bundled ?: byApp ?: artwork
+): T? = artwork ?: bundled ?: byApp
 
 /**
  * The bundled logo for the name the laptop sends as the media app (a service from protocol/media-services.txt, or an

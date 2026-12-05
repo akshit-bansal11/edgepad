@@ -28,7 +28,7 @@ class BlobTest {
     private var now = 1_000_000L
     private var lastInput = 0L
     private var toggle = true
-    private val receiver = BlobReceiver(::takesClipboardKinds, ::keep)
+    private val receiver = BlobReceiver(::takesClipboardKinds, completed = ::keep)
     private val sync = syncOver(sender())
 
     @Test
@@ -166,6 +166,17 @@ class BlobTest {
         val left = BlobReceiver.MAX_CONNECTION_BYTES % FrameCodec.MAX_CHUNK_BYTES
         assertFalse(receiver.take(Frame.BlobBegin(0, left + 1, "")))
         assertTrue(receiver.take(Frame.BlobBegin(0, left, "")))
+    }
+
+    @Test
+    fun aReceiverKeepsToItsOwnBudget() {
+        val data = payload(8)
+        val small = BlobReceiver(::takesClipboardKinds, budget = 10, completed = ::keep)
+
+        assertTrue(small.take(Frame.BlobBegin(0, 8, "")))
+        assertTrue(small.take(Frame.BlobChunk(0, data)))
+        assertTrue(small.take(Frame.BlobEnd(sha256(data))))
+        assertFalse(small.take(Frame.BlobBegin(0, 8, "")))
     }
 
     @Test

@@ -17,6 +17,8 @@ public enum LinkCrypto {
     private static let sasLabel = Array("EDGL1 sas".utf8)
     private static let commitLabel = Array("EDGL1 commit".utf8)
     private static let pairLabel = Array("pair".utf8)
+    private static let qrPhoneLabel = Array("EDGL1 qr phone".utf8)
+    private static let qrLaptopLabel = Array("EDGL1 qr laptop".utf8)
 
     /// A fresh key pair, used for one connection.
     static func newKeyPair() -> P256.KeyAgreement.PrivateKey {
@@ -78,14 +80,26 @@ public enum LinkCrypto {
 
     /// Everything both sides said in a pairing, in one hash, names as sent (`LinkWire.nameField`): any difference
     /// between their views changes the code and every key.
+    /// `mode` is `LinkWire.modeQrPair` for a QR pairing, so its transcript is never a typed-code pairing's.
     static func pairTranscript(
         phoneId: [UInt8], laptopId: [UInt8], phoneName: [UInt8], laptopName: [UInt8], phonePublic: [UInt8],
-        phoneNonce: [UInt8], laptopPublic: [UInt8], laptopNonce: [UInt8]
+        phoneNonce: [UInt8], laptopPublic: [UInt8], laptopNonce: [UInt8], mode: UInt8 = LinkWire.modePair
     ) -> [UInt8] {
         hash([
-            transcriptLabel, [LinkWire.modePair], phoneId, laptopId, phoneName, laptopName, phonePublic, phoneNonce,
+            transcriptLabel, [mode], phoneId, laptopId, phoneName, laptopName, phonePublic, phoneNonce,
             laptopPublic, laptopNonce,
         ])
+    }
+
+    /// A QR pairing's proofs: HMAC-SHA256 under the QR code's one-time secret, over a label for the side and the
+    /// transcript (made with `LinkWire.modeQrPair`). Only someone who read the QR code on this Mac's screen can make
+    /// either, and each is good for this connection's keys and nonces only.
+    static func qrPhoneProof(_ secret: [UInt8], _ transcript: [UInt8]) -> [UInt8] {
+        hmac(secret, [qrPhoneLabel, transcript])
+    }
+
+    static func qrLaptopProof(_ secret: [UInt8], _ transcript: [UInt8]) -> [UInt8] {
+        hmac(secret, [qrLaptopLabel, transcript])
     }
 
     /// A resume's transcript: no names travel in a resume, so none are in it.

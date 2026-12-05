@@ -28,7 +28,8 @@ final class SessionHost {
     private let display = DisplayModes()
     /// One list for every connection, and for the owner's editor, so a saved change reaches each phone's session.
     let macros = MacroStore.forCurrentUser(
-        launcher: WorkspaceMacroLauncher(), icons: WorkspaceMacroIcons(), windows: WorkspaceMacroWindows())
+        launcher: WorkspaceMacroLauncher(), icons: WorkspaceMacroIcons(favicons: Favicons.forCurrentUser()),
+        windows: WorkspaceMacroWindows())
 
     /// The apps the phone may add as macros, listed afresh on each APPS_LIST. Its own icon cache: a list is many small
     /// pictures, which would only push the grid's out of the one `macros` holds.

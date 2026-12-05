@@ -20,6 +20,9 @@ internal static class LinkWire
     public const byte ModePair = 1;
     public const byte ModeResume = 2;
 
+    /// <summary>A pairing proved by a QR code's one-time secret (<see cref="QrPairing"/>) instead of a typed code.</summary>
+    public const byte ModeQrPair = 3;
+
     public const byte StatusOk = 0;
 
     /// <summary>Another pairing is under way, or pairing is locked after failed attempts.</summary>
@@ -30,6 +33,9 @@ internal static class LinkWire
 
     /// <summary>A resume from a phone this laptop holds no pairing key for: the phone should pair again.</summary>
     public const byte StatusUnknownPhone = 3;
+
+    /// <summary>A QR pairing with no QR code showing here: it was used, ran out, or was closed.</summary>
+    public const byte StatusQrGone = 4;
 
     public const int MaxMessage = 512;
     public const int MaxRecordPlain = 16384;
@@ -78,6 +84,10 @@ internal static class LinkWire
     public static byte[] EncodePairRequest(ReadOnlySpan<byte> phoneId, string name, ReadOnlySpan<byte> commit) =>
         Request(ModePair).Bytes(phoneId, IdLength).Name(name).Bytes(commit, HashLength).ToArray();
 
+    /// <summary>A QR pairing's opening: the same fields as a pairing's, under <see cref="ModeQrPair"/>.</summary>
+    public static byte[] EncodeQrPairRequest(ReadOnlySpan<byte> phoneId, string name, ReadOnlySpan<byte> commit) =>
+        Request(ModeQrPair).Bytes(phoneId, IdLength).Name(name).Bytes(commit, HashLength).ToArray();
+
     public static byte[] EncodeResumeRequest(ReadOnlySpan<byte> phoneId, ReadOnlySpan<byte> publicKey, ReadOnlySpan<byte> nonce) =>
         Request(ModeResume).Bytes(phoneId, IdLength).Bytes(publicKey, PublicKeyLength).Bytes(nonce, NonceLength).ToArray();
 
@@ -103,6 +113,7 @@ internal static class LinkWire
         {
             ModeInfo => new InfoRequest(),
             ModePair => Pair(r.Bytes(IdLength).ToArray(), r.NameField(), r.Bytes(HashLength).ToArray()),
+            ModeQrPair => Pair(r.Bytes(IdLength).ToArray(), r.NameField(), r.Bytes(HashLength).ToArray()) with { Qr = true },
             ModeResume => new ResumeRequest(r.Bytes(IdLength).ToArray(), r.Bytes(PublicKeyLength).ToArray(), r.Bytes(NonceLength).ToArray()),
             var mode => throw new InvalidDataException($"Unknown link mode {mode}"),
         };
@@ -161,7 +172,7 @@ internal static class LinkWire
         LinkReply reply = mode switch
         {
             ModeInfo => Reply(status, r.Bytes(IdLength).ToArray(), r.Byte(), r.NameField(), [], []),
-            ModePair => Reply(status, r.Bytes(IdLength).ToArray(), 0, r.NameField(), r.Bytes(PublicKeyLength).ToArray(), r.Bytes(NonceLength).ToArray()),
+            ModePair or ModeQrPair => Reply(status, r.Bytes(IdLength).ToArray(), 0, r.NameField(), r.Bytes(PublicKeyLength).ToArray(), r.Bytes(NonceLength).ToArray()),
             ModeResume => new LinkReply(status, [], 0, "", [], r.Bytes(PublicKeyLength).ToArray(), r.Bytes(NonceLength).ToArray(), r.Bytes(HashLength).ToArray()),
             _ => throw new ArgumentOutOfRangeException(nameof(mode)),
         };
@@ -272,8 +283,11 @@ internal sealed record InfoRequest : LinkRequest;
 /// <summary>A request in a link version this laptop does not speak; the rest of it is not read.</summary>
 internal sealed record UnsupportedRequest(byte Version) : LinkRequest;
 
-/// <summary>A pairing request; <c>NameField</c> is the name as sent, length byte included, for the transcript.</summary>
-internal sealed record PairRequest(byte[] PhoneId, string Name, byte[] NameField, byte[] Commit) : LinkRequest;
+/// <summary>
+/// A pairing request; <c>NameField</c> is the name as sent, length byte included, for the transcript. <c>Qr</c> marks
+/// one opened under <see cref="LinkWire.ModeQrPair"/>, proved by a QR code's secret instead of a typed code.
+/// </summary>
+internal sealed record PairRequest(byte[] PhoneId, string Name, byte[] NameField, byte[] Commit, bool Qr = false) : LinkRequest;
 
 /// <summary>A phone already paired here reconnecting: its id, and the key and nonce for a fresh session key.</summary>
 internal sealed record ResumeRequest(byte[] PhoneId, byte[] PublicKey, byte[] Nonce) : LinkRequest;

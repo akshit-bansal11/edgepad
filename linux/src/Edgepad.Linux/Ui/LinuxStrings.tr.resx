@@ -635,4 +635,40 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Notice_PairAgain" xml:space="preserve">
     <value>{0} yeniden eşleştirilmeli. Telefondan eşleştirin.</value>
   </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>Aç</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>Kısayol</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>Metin</value>
+  </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>Komut</value>
+  </data>
+  <data name="Macro_PressKeys" xml:space="preserve">
+    <value>Tuşlara basın</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>Yazılacak metin</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>Klasör yok</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>Klasörler</value>
+  </data>
+  <data name="Macro_FolderAdd" xml:space="preserve">
+    <value>Yeni klasör</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>Klasör adı</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>Sahne</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>Diğer sahnelerin uygulamalarını kapat</value>
+  </data>
 </root>

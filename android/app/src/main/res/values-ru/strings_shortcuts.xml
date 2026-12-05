@@ -23,9 +23,6 @@
   <string name="presenter_settings">Настройки презентации</string>
   <string name="presenter_laser_title">Лазер</string>
   <string name="presenter_size_label">Размер</string>
-  <string name="presenter_size_small">Малый</string>
-  <string name="presenter_size_medium">Средний</string>
-  <string name="presenter_size_large">Большой</string>
   <string name="presenter_laser_trail">Показывать след</string>
   <string name="presenter_point_here">Указывайте здесь</string>
   <string name="tool_laser">Лазер</string>

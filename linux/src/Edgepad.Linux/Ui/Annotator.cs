@@ -28,6 +28,18 @@ internal sealed class Annotator : IDisposable
     private readonly Lock gate = new();
     private readonly StrokeBoard board = new();
 
+    /// <summary>Whether Annotate (not Sign) is open now.</summary>
+    public bool Annotating
+    {
+        get
+        {
+            lock (gate)
+            {
+                return board.Mode == BoardMode.Annotate;
+            }
+        }
+    }
+
     // Set once, on the session's reader, before the first frame is read.
     private Action<Frame>? send;
 
@@ -61,7 +73,7 @@ internal sealed class Annotator : IDisposable
     /// The TEXT 9 tokens for a laptop that can, or cannot, show the overlay and see macro apps' windows. Capture is
     /// always offered.
     /// </summary>
-    internal static string Features(bool annotate, bool running = false, bool clipboard = false, bool apps = false, bool notify = false, PowerCaps power = PowerCaps.None, bool foreground = false, bool appKind = false, bool openApps = false, bool navKeys = false, bool seek = false)
+    internal static string Features(bool annotate, bool running = false, bool clipboard = false, bool apps = false, bool notify = false, PowerCaps power = PowerCaps.None, bool foreground = false, bool appKind = false, bool openApps = false, bool navKeys = false, bool seek = false, bool annotate2 = false, bool mediaSwitch = false, bool screenPeek = false, bool macroFolders = false, bool qrPair = false)
     {
         var features = annotate ? $"{Feature.Annotate}/{Feature.Capture}" : Feature.Capture;
         features = running ? $"{features}/{Feature.Running}" : features;
@@ -73,8 +85,17 @@ internal sealed class Annotator : IDisposable
         features = appKind ? $"{features}/{Feature.AppKind}" : features;
         features = openApps ? $"{features}/{Feature.OpenApps}" : features;
         features = navKeys ? $"{features}/{Feature.NavKeys}" : features;
-        return seek ? $"{features}/{Feature.Seek}" : features;
+        features = seek ? $"{features}/{Feature.Seek}" : features;
+        features = annotate2 ? $"{features}/{Feature.Annotate2}" : features;
+        features = mediaSwitch ? $"{features}/{Feature.MediaSwitch}" : features;
+        features = screenPeek ? $"{features}/{Feature.ScreenPeek}" : features;
+        features = macroFolders ? $"{features}/{Feature.MacroFolders}" : features;
+        return qrPair ? $"{features}/{Feature.QrPair}" : features;
     }
+
+    /// <summary>The primary screen's place and size in the desktop, in pixels; null before the UI is up.</summary>
+    internal static (int X, int Y, int Width, int Height)? PrimaryBounds =>
+        primary is { Bounds: var b } ? (b.X, b.Y, b.Width, b.Height) : null;
 
     /// <summary>Tells every connected phone the features again, after the clipboard switch moved.</summary>
     internal static void FeaturesChanged() => Changed?.Invoke();
@@ -341,7 +362,7 @@ internal sealed class Annotator : IDisposable
             return;
         }
 
-        sink(new Text((byte)TextKind.Features, Features(annotating, offersRunning, ClipboardSetting.Enabled, apps: true, notify: NotifySetting.Enabled && !NotificationMonitor.Refused, power: LinuxPower.Shared.Caps, foreground: LinuxForeground.Offered, appKind: LinuxForeground.Offered, openApps: LinuxForeground.Offered, navKeys: true, seek: true)));
+        sink(new Text((byte)TextKind.Features, Features(annotating, offersRunning, ClipboardSetting.Enabled, apps: true, notify: NotifySetting.Enabled && !NotificationMonitor.Refused, power: LinuxPower.Shared.Caps, foreground: LinuxForeground.Offered, appKind: LinuxForeground.Offered, openApps: LinuxForeground.Offered, navKeys: true, seek: true, annotate2: annotating, mediaSwitch: true, screenPeek: LinuxScreenPeek.Available, macroFolders: true, qrPair: true)));
         sink(new Text((byte)TextKind.Unavailable, Unavailable(uiDecided, annotating, inputBlocked)));
         if (primary is { } screen)
         {
@@ -397,7 +418,7 @@ internal sealed class Annotator : IDisposable
     private void Drain()
     {
         Volatile.Write(ref posted, 0);
-        var (strokes, laser, live) = Volatile.Read(ref disposed) != 0 ? (null, null, false) : Snapshot();
+        var (strokes, laser, pens, live) = Volatile.Read(ref disposed) != 0 ? (null, null, [], false) : Snapshot();
         if (strokes is null)
         {
             Remove();
@@ -413,7 +434,7 @@ internal sealed class Annotator : IDisposable
 
         try
         {
-            window.Present(strokes, laser, screen.Bounds);
+            window.Present(strokes, laser, pens, screen.Bounds);
             owner = this;
         }
         catch (Exception e)
@@ -433,30 +454,58 @@ internal sealed class Annotator : IDisposable
     /// What the overlay should show: the strokes (null when it should not be up), the laser's frame, and whether
     /// the laser still shows anything.
     /// </summary>
-    private (Stroke[]? Strokes, LaserFrame? Laser, bool Live) Snapshot()
+    private (Stroke[]? Strokes, LaserFrame? Laser, PenLine[] Pens, bool Live) Snapshot()
     {
         lock (gate)
         {
             if (board.Mode != BoardMode.Annotate)
             {
-                return (null, null, false);
+                return (null, null, [], false);
+            }
+
+            var now = board.NowMs;
+            board.Prune(now);
+
+            // Laser pen lines: the ones fading, and the one under the finger at full strength.
+            var pens = new List<PenLine>();
+            if (primary is { } screen)
+            {
+                var (width, height) = (screen.Bounds.Width, screen.Bounds.Height);
+                foreach (var faded in board.Fading)
+                {
+                    if (LaserGeometry.PenAlpha(now, faded.ReleasedMs) is > 0f and var alpha)
+                    {
+                        pens.Add(new PenLine(faded.Path(width, height), faded.LaserRadiusPx(height), alpha));
+                    }
+                }
+
+                if (board.Active is { Tool: StrokeTool.LaserPen } held)
+                {
+                    pens.Add(new PenLine(held.Path(width, height), held.LaserRadiusPx(height), 1f));
+                }
             }
 
             // The stroke under the finger is still growing on the reader, so it alone is copied.
             if (board.Active is not { } active)
             {
-                return ([.. board.Strokes], null, false);
+                return ([.. board.Strokes], null, [.. pens], board.LaserVisible(now));
             }
 
             if (active.IsLaser)
             {
-                var now = board.NowMs;
-                return ([.. board.Strokes], LaserFrameOf(active, now), board.LaserVisible(now));
+                return ([.. board.Strokes], LaserFrameOf(active, now), [.. pens], board.LaserVisible(now));
+            }
+
+            // The eraser and the laser pen draw nothing as strokes: the eraser's catch is already off the board, and
+            // the pen's line is in the pen lines.
+            if (active.Tool is StrokeTool.Eraser or StrokeTool.LaserPen)
+            {
+                return ([.. board.Strokes], null, [.. pens], board.LaserVisible(now));
             }
 
             var copy = new Stroke(active.Tool, active.Style);
             copy.Points.AddRange(active.Points);
-            return ([.. board.Strokes, copy], null, false);
+            return ([.. board.Strokes, copy], null, [.. pens], board.LaserVisible(now));
         }
     }
 
@@ -478,10 +527,13 @@ internal sealed class Annotator : IDisposable
 
         var radius = stroke.LaserRadiusPx(height);
         var (points, ages) = stroke.Trail(width, height, now);
-        var outline = LaserGeometry.Outline(points, ages, radius);
-        var head = (byte)Math.Round(255f * LaserGeometry.TrailAlpha(0f));
-        var tail = (byte)Math.Round(255f * LaserGeometry.TrailAlpha(ages.Length > 0 ? ages[0] : 0f));
-        return new LaserFrame(path[^1], radius, visibility, outline, points.Length > 0 ? points[0] : path[^1], tail, head);
+        // Outline takes the half-width; the factors are widths.
+        var outline = LaserGeometry.Outline(points, ages, radius * LaserGeometry.TrailWidthFactor / 2f);
+        var halo = LaserGeometry.Outline(points, ages, radius * LaserGeometry.TrailHaloWidthFactor / 2f);
+
+        // From nothing at the oldest point to the full colour at the dot.
+        var tail = (byte)Math.Round(255f * Math.Clamp(1f - ((ages.Length > 0 ? ages[0] : 0f) / Stroke.TrailWindowMs), 0f, 1f));
+        return new LaserFrame(path[^1], radius, visibility, outline, points.Length > 0 ? points[0] : path[^1], tail, halo);
     }
 
     /// <summary>Runs the 16 ms redraw timer exactly while a laser shows, then stops it. UI thread.</summary>

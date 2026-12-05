@@ -779,4 +779,58 @@
   <data name="Note_PairAgain" xml:space="preserve">
     <value>{0}をもう一度ペアリングする必要があります。スマートフォンからペアリングしてください。</value>
   </data>
+  <data name="Macro_Kind" xml:space="preserve">
+    <value>種類</value>
+  </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>開く</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>ショートカット</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>テキスト</value>
+  </data>
+  <data name="Macro_KindCommand" xml:space="preserve">
+    <value>コマンド</value>
+  </data>
+  <data name="Macro_ShortcutPrompt" xml:space="preserve">
+    <value>キーを押してください</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>入力するテキスト</value>
+  </data>
+  <data name="Macro_Folder" xml:space="preserve">
+    <value>フォルダ</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>フォルダなし</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>フォルダ…</value>
+  </data>
+  <data name="Macro_FoldersTitle" xml:space="preserve">
+    <value>フォルダ</value>
+  </data>
+  <data name="Macro_AddFolder" xml:space="preserve">
+    <value>フォルダを追加</value>
+  </data>
+  <data name="Macro_DeleteFolder" xml:space="preserve">
+    <value>フォルダを削除</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>フォルダ名</value>
+  </data>
+  <data name="Macro_NewFolder" xml:space="preserve">
+    <value>新規フォルダ</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>シーン</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>ほかのシーンのアプリを閉じる</value>
+  </data>
+  <data name="Macro_NothingToDo" xml:space="preserve">
+    <value>{0} にはキーもテキストもありません。</value>
+  </data>
 </root>

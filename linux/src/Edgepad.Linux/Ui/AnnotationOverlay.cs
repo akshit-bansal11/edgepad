@@ -52,9 +52,9 @@ internal sealed class AnnotationOverlay : Window
     /// screen, in physical pixels) and shows the window if it is not up yet. Bounds are set every time, so a
     /// resolution change is followed.
     /// </summary>
-    public void Present(IReadOnlyList<Stroke> strokes, LaserFrame? laser, PixelRect bounds)
+    public void Present(IReadOnlyList<Stroke> strokes, LaserFrame? laser, IReadOnlyList<PenLine> pens, PixelRect bounds)
     {
-        layer.Paint(strokes, laser, bounds.Size);
+        layer.Paint(strokes, laser, pens, bounds.Size);
         if (Position != bounds.Position)
         {
             Position = bounds.Position;
@@ -72,76 +72,120 @@ internal sealed class AnnotationOverlay : Window
     /// <summary>Hides the window and lets go of its strokes.</summary>
     public void Withdraw()
     {
-        layer.Paint([], null, default);
+        layer.Paint([], null, [], default);
         Hide();
     }
 
     /// <summary>Draws the strokes in screen pixels, scaled back to the window's units.</summary>
     private sealed class Layer : Control
     {
-        private static readonly ImmutableSolidColorBrush LaserBrush = new(Color.FromRgb(0xFF, 0x1A, 0x1A));
-        private static readonly ImmutableSolidColorBrush LaserHotBrush = new(Color.FromRgb(0xFF, 0xF4, 0xF0));
-
+        // One radial glow from the shared stop table (offset 0 is the centre, as in Avalonia).
         private static readonly RadialGradientBrush LaserGlowBrush = new()
         {
-            GradientStops =
-            [
-                new GradientStop(Color.FromArgb(140, 0xFF, 0x1A, 0x1A), 0),
-                new GradientStop(Color.FromArgb(0, 0xFF, 0x1A, 0x1A), 1),
-            ],
+            GradientStops = [.. LaserGeometry.GlowStops.Select(stop => new GradientStop(Argb(stop.Argb), stop.Offset))],
         };
 
         private IReadOnlyList<Stroke> strokes = [];
         private LaserFrame? laser;
+        private IReadOnlyList<PenLine> pens = [];
         private PixelSize screen;
 
+        private static Color Argb(uint argb) =>
+            Color.FromArgb((byte)((argb >> 24) & 0xFF), (byte)((argb >> 16) & 0xFF), (byte)((argb >> 8) & 0xFF), (byte)(argb & 0xFF));
+
         /// <summary>
-        /// The laser: a solid red core with a white-hot centre inside a soft glow, always red whatever the pen's
-        /// colour. The trail is one filled outline, alpha fading from tail to head; it is never stroked as segments.
+        /// The laser: one radial glow (white-hot centre, bright red, soft red haze), always red whatever the pen's colour.
+        /// The trail is one filled outline, alpha fading from tail to head over a wider, softer halo; it is never stroked as
+        /// segments.
         /// </summary>
         private static void DrawLaser(DrawingContext context, LaserFrame frame)
         {
             using var faded = context.PushOpacity(frame.Visibility);
             var dot = new Point(frame.Dot.X, frame.Dot.Y);
-            var radius = frame.Radius;
 
             if (frame.Outline.Length >= 3)
             {
-                var geometry = new StreamGeometry();
-                using (var ctx = geometry.Open())
-                {
-                    ctx.BeginFigure(new Point(frame.Outline[0].X, frame.Outline[0].Y), true);
-                    for (var i = 1; i < frame.Outline.Length; i++)
-                    {
-                        ctx.LineTo(new Point(frame.Outline[i].X, frame.Outline[i].Y));
-                    }
-
-                    ctx.EndFigure(true);
-                }
-
-                var fade = new LinearGradientBrush
-                {
-                    StartPoint = new RelativePoint(frame.Tail.X, frame.Tail.Y, RelativeUnit.Absolute),
-                    EndPoint = new RelativePoint(dot, RelativeUnit.Absolute),
-                    GradientStops =
-                    [
-                        new GradientStop(Color.FromArgb(frame.TailAlpha, 0xFF, 0x1A, 0x1A), 0),
-                        new GradientStop(Color.FromArgb(frame.HeadAlpha, 0xFF, 0x1A, 0x1A), 1),
-                    ],
-                };
-                context.DrawGeometry(fade, null, geometry);
+                FillTrail(context, frame.HaloOutline, frame, dot, LaserGeometry.TrailHaloAlpha);
+                FillTrail(context, frame.Outline, frame, dot, 1f);
             }
 
-            var glow = radius * Stroke.LaserGlow;
+            var glow = frame.Radius * LaserGeometry.GlowRadiusFactor;
             context.DrawEllipse(LaserGlowBrush, null, dot, glow, glow);
-            context.DrawEllipse(LaserBrush, null, dot, radius, radius);
-            context.DrawEllipse(LaserHotBrush, null, dot, radius * 0.35, radius * 0.35);
         }
 
-        public void Paint(IReadOnlyList<Stroke> next, LaserFrame? nextLaser, PixelSize size)
+        private static void FillTrail(DrawingContext context, Vector2[] outline, LaserFrame frame, Point dot, float scale)
+        {
+            var geometry = new StreamGeometry();
+            using (var ctx = geometry.Open())
+            {
+                ctx.BeginFigure(new Point(outline[0].X, outline[0].Y), true);
+                for (var i = 1; i < outline.Length; i++)
+                {
+                    ctx.LineTo(new Point(outline[i].X, outline[i].Y));
+                }
+
+                ctx.EndFigure(true);
+            }
+
+            var colour = Argb(LaserGeometry.TrailArgb);
+            var fade = new LinearGradientBrush
+            {
+                StartPoint = new RelativePoint(frame.Tail.X, frame.Tail.Y, RelativeUnit.Absolute),
+                EndPoint = new RelativePoint(dot, RelativeUnit.Absolute),
+                GradientStops =
+                [
+                    new GradientStop(Color.FromArgb((byte)Math.Round(frame.TailAlpha * scale), colour.R, colour.G, colour.B), 0),
+                    new GradientStop(Color.FromArgb((byte)Math.Round(255f * scale), colour.R, colour.G, colour.B), 1),
+                ],
+            };
+            context.DrawGeometry(fade, null, geometry);
+        }
+
+        /// <summary>The laser pen's line: halo, core and centre strokes with round caps and joins, all scaled by the line's alpha.</summary>
+        private static void DrawPenLine(DrawingContext context, PenLine line)
+        {
+            if (line.Points.Length == 0 || line.Alpha <= 0f)
+            {
+                return;
+            }
+
+            using var faded = context.PushOpacity(line.Alpha);
+            if (line.Points.Length == 1)
+            {
+                var at = new Point(line.Points[0].X, line.Points[0].Y);
+                var half = line.Radius * LaserGeometry.PenCoreWidthFactor / 2.0;
+                context.DrawEllipse(new ImmutableSolidColorBrush(Argb(LaserGeometry.PenCoreArgb)), null, at, half, half);
+                return;
+            }
+
+            var geometry = new StreamGeometry();
+            using (var ctx = geometry.Open())
+            {
+                ctx.BeginFigure(new Point(line.Points[0].X, line.Points[0].Y), false);
+                for (var i = 1; i < line.Points.Length; i++)
+                {
+                    ctx.LineTo(new Point(line.Points[i].X, line.Points[i].Y));
+                }
+
+                ctx.EndFigure(false);
+            }
+
+            Stroke3(context, geometry, line.Radius * LaserGeometry.PenHaloWidthFactor, LaserGeometry.PenHaloArgb);
+            Stroke3(context, geometry, line.Radius * LaserGeometry.PenCoreWidthFactor, LaserGeometry.PenCoreArgb);
+            Stroke3(context, geometry, line.Radius * LaserGeometry.PenCentreWidthFactor, LaserGeometry.PenCentreArgb);
+        }
+
+        private static void Stroke3(DrawingContext context, StreamGeometry geometry, double width, uint argb) =>
+            context.DrawGeometry(
+                null,
+                new Pen(new ImmutableSolidColorBrush(Argb(argb)), Math.Max(1.0, width), null, PenLineCap.Round, PenLineJoin.Round),
+                geometry);
+
+        public void Paint(IReadOnlyList<Stroke> next, LaserFrame? nextLaser, IReadOnlyList<PenLine> nextPens, PixelSize size)
         {
             strokes = next;
             laser = nextLaser;
+            pens = nextPens;
             screen = size;
             InvalidateVisual();
         }
@@ -156,6 +200,11 @@ internal sealed class AnnotationOverlay : Window
                     SignatureExport.Draw(context, stroke, screen.Width, screen.Height);
                 }
 
+                foreach (var line in pens)
+                {
+                    DrawPenLine(context, line);
+                }
+
                 if (laser is { } frame)
                 {
                     DrawLaser(context, frame);
@@ -165,5 +214,8 @@ internal sealed class AnnotationOverlay : Window
     }
 }
 
-/// <summary>One laser's picture for one frame, taken under the board's lock: dot, size, fade, and the trail's outline.</summary>
-internal sealed record LaserFrame(Vector2 Dot, float Radius, float Visibility, Vector2[] Outline, Vector2 Tail, byte TailAlpha, byte HeadAlpha);
+/// <summary>One laser's picture for one frame, taken under the board's lock: dot, size, fade, and the trail's outline and its halo's.</summary>
+internal sealed record LaserFrame(Vector2 Dot, float Radius, float Visibility, Vector2[] Outline, Vector2 Tail, byte TailAlpha, Vector2[] HaloOutline);
+
+/// <summary>One laser pen line for one frame: its points in pixels, the dot radius its widths are multiples of, and how visible it is (1 down to 0).</summary>
+internal sealed record PenLine(Vector2[] Points, float Radius, float Alpha);
