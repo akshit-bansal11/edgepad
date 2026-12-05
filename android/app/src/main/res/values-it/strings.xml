@@ -319,7 +319,7 @@
   <string name="updates_release_notes">Note di rilascio</string>
   <string name="update_available">Aggiornamento disponibile</string>
   <string name="licences_title">Licenze</string>
-  <string name="licences_body">Lato, il carattere: SIL Open Font License 1.1.\nLucide, le icone: ISC License.\nAndroidSVG, che disegna i loghi dei lettori: Apache License 2.0.</string>
+  <string name="licences_body">Lato, il carattere: SIL Open Font License 1.1.\nLucide, le icone: ISC License.\nAndroidSVG, che disegna i loghi dei lettori: Apache License 2.0.\nZXing, che legge il codice QR: Apache License 2.0.\nCameraX, la fotocamera: Apache License 2.0.</string>
   <string name="about_sends">Questo telefono invia solo il controllo degli aggiornamenti a github.com e un aggiornamento che scegli di scaricare. A cosa si collega l\'app del portatile, e quando, è elencato in Cosa usa Edgepad.</string>
   <string name="updates_install_failed">Impossibile installare l’aggiornamento. Scaricalo dalla pagina di rilascio e installalo a mano.</string>
   <string name="settings_version">Edgepad %1$s · protocollo %2$d</string>
@@ -610,4 +610,22 @@
   <string name="whats_new_530_nav">I gesti possono eseguire Indietro e Avanti sul computer.</string>
   <string name="whats_new_530_screens">Le impostazioni hanno una pagina Schermi e un interruttore per ridurre il movimento.</string>
   <string name="whats_new_530_hold">Tenere premuto un dito continua a trascinare. Puoi cambiarlo per disegnare una forma nelle impostazioni del trackpad.</string>
+  <string name="macros_all">Tutte</string>
+  <string name="macros_scene_launch">Avvia tutte</string>
+  <string name="macros_scene_chip">Scena %1$s</string>
+  <string name="surface_next_player">Lettore successivo</string>
+  <string name="surface_previous_player">Lettore precedente</string>
+  <string name="widget_description">Tasti multimediali per il tuo portatile</string>
+  <string name="annotate_tool_shapes">Forme</string>
+  <string name="annotate_tool_eraser">Gomma</string>
+  <string name="annotate_tool_laser_pen">Penna laser</string>
+  <string name="annotate_colour">Colore</string>
+  <string name="annotate_more">Altro</string>
+  <string name="annotate_laser_size">Dimensione del laser</string>
+  <string name="annotate_peek">Schermo del portatile</string>
+  <string name="annotate_peek_refresh">Aggiorna</string>
+  <string name="scan_qr">Scansiona QR</string>
+  <string name="type_a_code">Digita un codice</string>
+  <string name="link_qr_gone">Questo codice QR è già stato usato o è scaduto. Mostrane uno nuovo sul portatile.</string>
+  <string name="camera_denied">L’accesso alla fotocamera è disattivato per Edgepad. Consentilo nelle impostazioni di Android o digita il codice.</string>
 </resources>

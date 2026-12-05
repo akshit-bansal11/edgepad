@@ -23,9 +23,6 @@
   <string name="presenter_settings">Ajustes del presentador</string>
   <string name="presenter_laser_title">Láser</string>
   <string name="presenter_size_label">Tamaño</string>
-  <string name="presenter_size_small">Pequeño</string>
-  <string name="presenter_size_medium">Mediano</string>
-  <string name="presenter_size_large">Grande</string>
   <string name="presenter_laser_trail">Mostrar estela</string>
   <string name="presenter_point_here">Apunta aquí</string>
   <string name="tool_laser">Láser</string>

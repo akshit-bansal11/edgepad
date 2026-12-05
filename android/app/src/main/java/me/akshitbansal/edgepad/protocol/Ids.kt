@@ -814,7 +814,7 @@ enum class BlobKind(
     /** Laptop to phone: an approval request. The label is "id/f"; the body is UTF-8 agent, tool and text joined by line feeds. */
     PERM_ASK(6),
 
-    /** Laptop to phone: one JPEG of the laptop's screen, long side at most 1280 px, the laptop's own ink left out. */
+    /** Laptop to phone: one JPEG of the laptop's screen, long side at most 1280 px, the laptop's own annotation ink included (the phone draws over it). */
     SCREEN_PEEK(8),
     ;
 

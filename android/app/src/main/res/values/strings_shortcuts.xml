@@ -23,9 +23,6 @@
   <string name="presenter_settings">Presenter settings</string>
   <string name="presenter_laser_title">Laser</string>
   <string name="presenter_size_label">Size</string>
-  <string name="presenter_size_small">Small</string>
-  <string name="presenter_size_medium">Medium</string>
-  <string name="presenter_size_large">Large</string>
   <string name="presenter_laser_trail">Show trail</string>
   <string name="presenter_point_here">Point here</string>
   <string name="tool_laser">Laser</string>

@@ -3,15 +3,23 @@ package me.akshitbansal.edgepad.screens
 import android.content.res.ColorStateList
 import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.LayerDrawable
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.link.MacroFolder
+import me.akshitbansal.edgepad.link.MacroInfo
+import me.akshitbansal.edgepad.link.MacroKind
 
 /** The largest picture accepted from the laptop, which sends at most the 512px this phone can ask for. */
 private const val MAX_ICON_PX = 512
@@ -22,6 +30,10 @@ internal const val MACRO_DECK = "macros"
 // The empty state: a tile with the macro glyph in it, over a heavy title.
 private const val EMPTY_TILE_DP = 64f
 private const val EMPTY_ICON_DP = 30f
+
+// A Shortcut or Text macro's card sits inside the picture's box as a smaller tile, the glyph inside that card.
+private const val CARD_INSET = 0.2f
+private const val GLYPH_INSET = 0.28f
 
 /**
  * The laptop's macro slots, as a grid of buttons. A tap hands back the slot's index and nothing else —
@@ -63,10 +75,33 @@ class MacroScreen(
     onSettings: () -> Unit,
     onIconSide: (Int) -> Unit,
     private val onAddFromLaptop: (() -> Unit)? = null,
+    /** TEXT 44: a slot's kind and folder, or null from a laptop without folders. */
+    private val info: (Int) -> MacroInfo? = { null },
+    /** TEXT 45: the laptop's folders; empty from a laptop without them, which leaves today's screen as it was. */
+    private val folders: () -> List<MacroFolder> = { emptyList() },
+    /** Launch all on a scene: its folder number, 1 up. */
+    private val onScene: (Int) -> Unit = {},
     onBack: () -> Unit,
 ) {
     private var slots: List<IndexedValue<String>> = emptyList()
     private var heard = heard
+    private var names = names
+
+    /** The folders the chips were drawn for, and the one chosen: 0 is All. */
+    private var shownFolders: List<MacroFolder>? = null
+    private var selected = 0
+
+    private val chips = LinearLayout(ui.context).apply { gravity = Gravity.CENTER_VERTICAL }
+
+    // Gone until the laptop names a folder, so a laptop without them draws the grid exactly as before.
+    private val header =
+        HorizontalScrollView(ui.context).apply {
+            isHorizontalScrollBarEnabled = false
+            visibility = View.GONE
+            addView(chips)
+        }
+
+    private var sceneSheet: SceneSheet? = null
 
     private val page =
         DeckPage(
@@ -81,6 +116,7 @@ class MacroScreen(
             onSettings = onSettings,
             perPage = settings.macrosPerPage,
             rows = settings.macroRows.takeIf { it != Settings.AUTO_MACRO_ROWS },
+            header = header,
             // The laptop's slot, never the tile's place in the deck: the order on screen is only a drawing.
             onTap = { tile -> onRun(tile.tag) },
             onClose = { tile -> onClose(tile.tag) },
@@ -99,27 +135,124 @@ class MacroScreen(
         heard: Boolean,
     ) {
         this.heard = heard
+        this.names = names
         // A slot with no name is a hole in the laptop's list, not the end of it: it keeps the index its
         // neighbours are counted from and simply is not drawn.
         slots = names.withIndex().filter { it.value.isNotEmpty() }
         val keys = DeckLayout.keys(slots.map { it.value })
+        val list = folders()
+        if (selected > list.size) selected = 0
+        if (list != shownFolders) drawChips(list)
         page.show(
             slots.mapIndexed { at, slot ->
+                val decoded = decode(icon(slot.index))
+                val glyph = if (decoded == null) kindGlyph(slot.index) else null
                 DeckTile(
                     key = keys[at],
                     label = slot.value,
                     tag = slot.index,
-                    picture = decode(icon(slot.index)),
+                    picture = decoded ?: glyph,
                     closable = isOpen(slot.index),
+                    named = glyph != null,
                 )
             },
         )
+        applyFilter()
     }
+
+    /** TEXT 44 or 45 arrived: the glyphs, the chips and the filter follow the laptop's new word. */
+    fun infoChanged() = setMacros(names, heard)
 
     /** The laptop finished sending [slot]'s picture: that one is decoded and that one button dressed in it. */
     fun iconArrived(slot: Int) {
         if (slots.none { it.index == slot }) return
-        page.setPicture(slot, decode(icon(slot)))
+        page.setPicture(slot, decode(icon(slot)) ?: kindGlyph(slot))
+    }
+
+    /** The chip row: All, then each folder in the laptop's order, a scene's with a play glyph. None without folders. */
+    private fun drawChips(list: List<MacroFolder>) {
+        shownFolders = list
+        chips.removeAllViews()
+        header.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
+        if (list.isEmpty()) return
+        addChip(ui.string(R.string.macros_all), null, 0)
+        list.forEachIndexed { at, folder -> addChip(folder.name, folder, at + 1) }
+    }
+
+    private fun addChip(
+        label: String,
+        folder: MacroFolder?,
+        number: Int,
+    ) {
+        val on = number == selected
+        val chip = ui.chip(label, false, on) { select(number) }
+        chip.isSelected = on
+        if (folder?.scene == true) {
+            val side = ui.dp(Space.M)
+            val play = checkNotNull(ui.context.getDrawable(R.drawable.ic_play)).mutate()
+            play.setTint(chip.currentTextColor)
+            play.setBounds(0, 0, side, side)
+            chip.setCompoundDrawablesRelative(play, null, null, null)
+            chip.compoundDrawablePadding = ui.dp(Space.XS)
+            chip.contentDescription = ui.string(R.string.macros_scene_chip, folder.name)
+            chip.setOnLongClickListener {
+                openScene(chip, folder.name, number)
+                true
+            }
+        }
+        val params =
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        if (number > 0) params.marginStart = ui.dp(Space.S)
+        chips.addView(chip, params)
+    }
+
+    /** A chip was tapped: its folder's macros are drawn, or all of them for All. */
+    private fun select(number: Int) {
+        selected = number
+        shownFolders?.let(::drawChips)
+        applyFilter()
+    }
+
+    private fun applyFilter() {
+        val only =
+            if (selected == 0) {
+                null
+            } else {
+                slots
+                    .map { it.index }
+                    .filter { info(it)?.folder == selected }
+                    .toSet()
+            }
+        page.filter(only)
+    }
+
+    /** A scene chip held: Launch all, or Edit, which opens the folder's tiles to be held and moved. */
+    private fun openScene(
+        owner: View,
+        name: String,
+        number: Int,
+    ) {
+        sceneSheet?.dismiss()
+        sceneSheet =
+            SceneSheet(
+                ui,
+                name,
+                onLaunch = { onScene(number) },
+                onEdit = { select(number) },
+            ).also { it.show(owner) }
+    }
+
+    /** The keyboard or the T on a card, for a Shortcut or Text macro with no picture of its own; null for the rest. */
+    private fun kindGlyph(slot: Int): Drawable? {
+        val icon =
+            when (info(slot)?.kind) {
+                MacroKind.SHORTCUT -> R.drawable.ic_set_keyboard
+                MacroKind.TEXT -> R.drawable.ic_set_type
+                else -> return null
+            }
+        val glyph = checkNotNull(ui.context.getDrawable(icon)).mutate().apply { setTint(ui.palette.ink) }
+        val back = ui.rounded(ui.palette.card, Space.TILE_RADIUS)
+        return InsetDrawable(LayerDrawable(arrayOf(back, InsetDrawable(glyph, GLYPH_INSET))), CARD_INSET)
     }
 
     /** The laptop said which macros' apps are open: the crosses follow, and only the crosses. */

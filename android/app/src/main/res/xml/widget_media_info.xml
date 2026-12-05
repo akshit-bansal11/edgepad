@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The 4 x 1 media widget (link/MediaWidget.kt). No update period: it is redrawn only when the title, the play
+     state or the connection changes. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+  android:description="@string/widget_description"
+  android:initialLayout="@layout/widget_media"
+  android:minWidth="250dp"
+  android:minHeight="40dp"
+  android:previewLayout="@layout/widget_media"
+  android:resizeMode="horizontal"
+  android:targetCellWidth="4"
+  android:targetCellHeight="1"
+  android:updatePeriodMillis="0"
+  android:widgetCategory="home_screen" />

@@ -23,9 +23,6 @@
   <string name="presenter_settings">프레젠터 설정</string>
   <string name="presenter_laser_title">레이저</string>
   <string name="presenter_size_label">크기</string>
-  <string name="presenter_size_small">작게</string>
-  <string name="presenter_size_medium">보통</string>
-  <string name="presenter_size_large">크게</string>
   <string name="presenter_laser_trail">궤적 표시</string>
   <string name="presenter_point_here">여기를 가리키세요</string>
   <string name="tool_laser">레이저</string>

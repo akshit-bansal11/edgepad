@@ -19,6 +19,9 @@ object LinkWire {
     const val MODE_PAIR: Byte = 1
     const val MODE_RESUME: Byte = 2
 
+    /** A pairing proved by a QR code's one-time secret instead of a typed code. */
+    const val MODE_QR_PAIR: Byte = 3
+
     const val STATUS_OK = 0
 
     /** Another pairing is under way on the laptop, or pairing is locked after failed attempts. */
@@ -29,6 +32,9 @@ object LinkWire {
 
     /** A resume the laptop holds no pairing key for: the phone should offer to pair again. */
     const val STATUS_UNKNOWN_PHONE = 3
+
+    /** A QR pairing with no QR code showing on the laptop: it was used, ran out, or was closed. */
+    const val STATUS_QR_GONE = 4
 
     const val MAX_MESSAGE = 512
     const val MAX_RECORD_PLAIN = 16384
@@ -69,6 +75,13 @@ object LinkWire {
         name: String,
         commit: ByteArray,
     ): ByteArray = request(MODE_PAIR) + exact(phoneId, ID_LENGTH) + nameField(name) + exact(commit, HASH_LENGTH)
+
+    /** A QR pairing's opening: the same fields as a pairing's, under [MODE_QR_PAIR]. */
+    fun qrPairRequest(
+        phoneId: ByteArray,
+        name: String,
+        commit: ByteArray,
+    ): ByteArray = request(MODE_QR_PAIR) + exact(phoneId, ID_LENGTH) + nameField(name) + exact(commit, HASH_LENGTH)
 
     fun resumeRequest(
         phoneId: ByteArray,
@@ -116,7 +129,7 @@ object LinkWire {
                     )
                 }
 
-                mode == MODE_PAIR -> {
+                mode == MODE_PAIR || mode == MODE_QR_PAIR -> {
                     LinkReply(
                         status,
                         laptopId = r.bytes(ID_LENGTH),

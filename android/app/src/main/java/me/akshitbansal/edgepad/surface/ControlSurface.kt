@@ -44,6 +44,7 @@ import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.OutputKind
+import me.akshitbansal.edgepad.protocol.TextKind
 import me.akshitbansal.edgepad.screens.Carry
 import me.akshitbansal.edgepad.screens.askText
 import kotlin.math.abs
@@ -389,6 +390,22 @@ class ControlSurface(
     private val keepOut = FloatArray(2)
     private val exclusions = List(dials.size) { Rect() }
     private val nowPlayingBox = RectF()
+
+    // A finger down on the now-playing card with a laptop that switches players: where it went down, and how far
+    // sideways the card follows it. Let go, the card slides back over a press's time from wherever it was.
+    private var swipingCard = false
+    private var swipeX = 0f
+    private var swipeY = 0f
+    private var cardShift = 0f
+    private var settleFrom = 0f
+    private val cardSettle =
+        ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = Motion.PRESS
+            addUpdateListener {
+                cardShift = settleFrom * (1f - it.animatedFraction)
+                invalidate()
+            }
+        }
 
     /** The surface's spoken description without the title, and the title last put after it (null: not yet). */
     private var baseDescription = ""
@@ -996,6 +1013,8 @@ class ControlSurface(
         if (widgets.active && !dialsHidden) widgets.draw(canvas)
         if (mediaShown()) {
             if (nowPlayingOn) {
+                canvas.save()
+                canvas.translate(cardShift, 0f)
                 surfacePainter.drawNowPlaying(
                     canvas,
                     nowPlayingBox,
@@ -1010,6 +1029,8 @@ class ControlSurface(
                     titleSize,
                     nowLook,
                 )
+                canvas.restore()
+                drawPlayerDots(canvas)
             }
             if (transportOn) {
                 val seek = seeking()
@@ -1548,6 +1569,14 @@ class ControlSurface(
                 scrubTo(x)
             }
 
+            // The card itself, off its buttons and its progress line: a slide sideways switches the player.
+            media && nowPlayingOn && switching() && nowPlayingBox.contains(x, y) -> {
+                swipingCard = true
+                swipeX = x
+                swipeY = y
+                cardSettle.cancel()
+            }
+
             else -> {
                 activeDial = dialAt(x, y)
                 when {
@@ -1577,6 +1606,10 @@ class ControlSurface(
         when {
             scrubbing -> {
                 scrubTo(event.x)
+            }
+
+            swipingCard -> {
+                cardShift = event.x - swipeX
             }
 
             activeDial >= 0 -> {
@@ -1727,6 +1760,15 @@ class ControlSurface(
                 send(ControlId.MEDIA_POSITION.set((scrubFraction * Dial.MAX_LEVEL).roundToInt()))
             }
 
+            swipingCard -> {
+                swipingCard = false
+                playerSwipe(event.x - swipeX, event.y - swipeY, dp(Space.TOUCH))?.let { step ->
+                    haptic()
+                    send(TextKind.MEDIA_SWITCH.frame(step))
+                }
+                settleCard()
+            }
+
             activeDial >= 0 -> {
                 val dial = dials[activeDial]
                 activeDial = -1
@@ -1763,6 +1805,8 @@ class ControlSurface(
         pressedPill = false
         pressedCaption = false
         scrubbing = false
+        swipingCard = false
+        settleCard()
         fingerCount = 0
         trailLength = 0
         drawingShape = false
@@ -1775,7 +1819,32 @@ class ControlSurface(
     private fun onTrackpad(): Boolean =
         !locked && activeDial < 0 && buttonDown == null && seekDown == 0 && pressedTop == null && !pressedStrip &&
             !scrubbing && dragSide < 0 && !pressedPill &&
-            !pressedCaption
+            !pressedCaption && !swipingCard
+
+    /** Whether this laptop switches players at a swipe of the card (FEATURE mediaswitch). */
+    private fun switching(): Boolean = !trackpadOnly && Feature.MEDIA_SWITCH in state.features
+
+    /** The card goes back to its place over [Motion.PRESS], from wherever the finger left it. */
+    private fun settleCard() {
+        if (cardShift == 0f) return
+        settleFrom = cardShift
+        cardSettle.start()
+    }
+
+    /** Small dots under the card, one per open player and the shown one in the accent, when two or more are open. */
+    private fun drawPlayerDots(canvas: Canvas) {
+        val count = minOf(state.mediaCount, MAX_PLAYER_DOTS)
+        if (count < 2 || !switching()) return
+        val radius = dp(Space.XS)
+        val step = 2 * radius + dp(Space.S)
+        val y = nowPlayingBox.bottom + dp(Space.S) + radius
+        var x = nowPlayingBox.centerX() - step * (count - 1) / 2
+        for (i in 0 until count) {
+            fill.color = if (i == state.mediaIndex) accent else dim
+            canvas.drawCircle(x, y, radius, fill)
+            x += step
+        }
+    }
 
     /** A tap on the pill: a locked pad unlocks, and hidden dials come back. */
     private fun undoCaption() {
@@ -2025,6 +2094,11 @@ class ControlSurface(
             info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_seek_back, back))
             info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_seek_forward, forward))
         }
+        // The swipe on the card, for a finger that cannot slide one.
+        if (switching() && state.mediaCount > 1) {
+            info.addAction(action(R.id.action_next_player, R.string.surface_next_player))
+            info.addAction(action(R.id.action_previous_player, R.string.surface_previous_player))
+        }
         // Labelled with what the strip shows, so the levels are read when the user looks, never announced.
         if (!trackpadOnly) {
             val label = strip.summary.ifEmpty { context.getString(R.string.battery_title) }
@@ -2048,6 +2122,11 @@ class ControlSurface(
             if (!seeking()) return false
             val back = action == R.id.action_seek_back
             send(Seek.frame(if (back) -settings.seekBack else settings.seekForward))
+            return true
+        }
+        if (action == R.id.action_next_player || action == R.id.action_previous_player) {
+            if (!switching()) return false
+            send(TextKind.MEDIA_SWITCH.frame(if (action == R.id.action_next_player) NEXT_PLAYER else PREVIOUS_PLAYER))
             return true
         }
         val run = accessibilityActions.entries.firstOrNull { it.key.id == action }?.value
@@ -2223,6 +2302,9 @@ class ControlSurface(
 
         /** AND-A-8: how far one accessibility volume or brightness action moves the level, in percent. */
         private const val LEVEL_STEP = 10
+
+        /** The most player dots drawn under the card, whatever count the laptop names. */
+        private const val MAX_PLAYER_DOTS = 8
 
         /**
          * The step between neighbouring top buttons, and not only spacing: [onSizeChanged] multiplies the

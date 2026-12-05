@@ -23,9 +23,6 @@
   <string name="presenter_settings">Ustawienia prezentera</string>
   <string name="presenter_laser_title">Laser</string>
   <string name="presenter_size_label">Rozmiar</string>
-  <string name="presenter_size_small">Mały</string>
-  <string name="presenter_size_medium">Średni</string>
-  <string name="presenter_size_large">Duży</string>
   <string name="presenter_laser_trail">Pokaż smugę</string>
   <string name="presenter_point_here">Wskaż tutaj</string>
   <string name="tool_laser">Laser</string>

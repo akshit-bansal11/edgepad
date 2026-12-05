@@ -54,12 +54,16 @@ class LinkService : Service() {
             media.frame?.let { LinkHooks.sendToSelected?.invoke(it) }
             return START_NOT_STICKY
         }
+        // The cover is not carried here: it comes with the next rewrite, which LinkService.show sends straight to the
+        // notification once the service runs.
         val notice =
             LinkNotice(
                 intent.getStringExtra(EXTRA_NAME).orEmpty(),
                 intent.getIntExtra(EXTRA_OTHERS, 0),
                 intent.getBooleanExtra(EXTRA_RECONNECTING, false),
                 intent.getBooleanExtra(EXTRA_SHARING, false),
+                intent.getStringExtra(EXTRA_PLAYING).orEmpty(),
+                intent.getStringExtra(EXTRA_APP).orEmpty(),
             )
         startForeground(NOTICE_ID, build(this, notice), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         return START_NOT_STICKY
@@ -72,6 +76,8 @@ class LinkService : Service() {
         private const val EXTRA_OTHERS = "others"
         private const val EXTRA_RECONNECTING = "reconnecting"
         private const val EXTRA_SHARING = "sharing"
+        private const val EXTRA_PLAYING = "playing"
+        private const val EXTRA_APP = "app"
 
         /**
          * Starts the service with [notice], or rewrites its notification when it is already running; [running] is the
@@ -94,7 +100,9 @@ class LinkService : Service() {
                         .putExtra(EXTRA_NAME, notice.name)
                         .putExtra(EXTRA_OTHERS, notice.others)
                         .putExtra(EXTRA_RECONNECTING, notice.reconnecting)
-                        .putExtra(EXTRA_SHARING, notice.sharing),
+                        .putExtra(EXTRA_SHARING, notice.sharing)
+                        .putExtra(EXTRA_PLAYING, notice.playing)
+                        .putExtra(EXTRA_APP, notice.app),
                 )
                 true
             } catch (e: RuntimeException) {
@@ -177,6 +185,14 @@ class LinkService : Service() {
                     .setOngoing(true)
                     .setOnlyAlertOnce(true)
                     .setCategory(Notification.CATEGORY_SERVICE)
+            // What plays, for the lock screen: the song over its app, the connection moved to the line above.
+            if (!notice.reconnecting && notice.playing.isNotEmpty()) {
+                builder
+                    .setContentTitle(notice.playing)
+                    .setContentText(notice.app.ifEmpty { text })
+                    .setSubText(title)
+                    .setLargeIcon(notice.cover)
+            }
             actions.forEach { builder.addAction(it) }
             // Three media buttons show collapsed; while reconnecting the one Stop button is all there is.
             if (actions.size > 1) {

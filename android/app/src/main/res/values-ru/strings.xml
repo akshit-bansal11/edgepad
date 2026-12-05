@@ -325,7 +325,7 @@
   <string name="updates_release_notes">Примечания к выпуску</string>
   <string name="update_available">Доступно обновление</string>
   <string name="licences_title">Лицензии</string>
-  <string name="licences_body">Lato, шрифт: SIL Open Font License 1.1.\nLucide, значки: ISC License.\nAndroidSVG, рисует логотипы плееров: Apache License 2.0.</string>
+  <string name="licences_body">Lato, шрифт: SIL Open Font License 1.1.\nLucide, значки: ISC License.\nAndroidSVG, рисует логотипы плееров: Apache License 2.0.\nZXing, читает QR-код: Apache License 2.0.\nCameraX, камера: Apache License 2.0.</string>
   <string name="about_sends">Этот телефон отправляет только проверку обновлений на github.com и обновление, которое вы решите скачать. Куда и когда обращается приложение для ноутбука, перечислено в разделе «Что использует Edgepad».</string>
   <string name="updates_install_failed">Не удалось установить обновление. Скачайте его на странице выпуска и установите вручную.</string>
   <string name="settings_version">Edgepad %1$s · протокол %2$d</string>
@@ -622,4 +622,22 @@
   <string name="whats_new_530_nav">Жесты могут выполнять «Назад» и «Вперёд» на ноутбуке.</string>
   <string name="whats_new_530_screens">В настройках есть страница «Экраны» и переключатель «Уменьшить анимацию».</string>
   <string name="whats_new_530_hold">Удержание одним пальцем по-прежнему перетаскивает. В настройках трекпада можно выбрать рисование фигуры.</string>
+  <string name="macros_all">Все</string>
+  <string name="macros_scene_launch">Запустить все</string>
+  <string name="macros_scene_chip">Сцена %1$s</string>
+  <string name="surface_next_player">Следующий плеер</string>
+  <string name="surface_previous_player">Предыдущий плеер</string>
+  <string name="widget_description">Медиаклавиши для ноутбука</string>
+  <string name="annotate_tool_shapes">Фигуры</string>
+  <string name="annotate_tool_eraser">Ластик</string>
+  <string name="annotate_tool_laser_pen">Лазерное перо</string>
+  <string name="annotate_colour">Цвет</string>
+  <string name="annotate_more">Ещё</string>
+  <string name="annotate_laser_size">Размер лазера</string>
+  <string name="annotate_peek">Экран ноутбука</string>
+  <string name="annotate_peek_refresh">Обновить</string>
+  <string name="scan_qr">Сканировать QR</string>
+  <string name="type_a_code">Ввести код</string>
+  <string name="link_qr_gone">Этот QR-код уже использован или истёк. Покажите новый на ноутбуке.</string>
+  <string name="camera_denied">Доступ к камере для Edgepad выключен. Разрешите его в настройках Android или введите код.</string>
 </resources>

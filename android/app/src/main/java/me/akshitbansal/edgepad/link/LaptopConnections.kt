@@ -379,7 +379,7 @@ class LaptopConnections(
 
     /** A retry resumes: "Pair again" is the user's choice for one attempt, never something a retry repeats. */
     private fun resumable(target: Target): Target =
-        if (target is Target.Network && target.pairAgain) {
+        if (target is Target.Network && (target.pairAgain || target.qrSecret != null)) {
             Target.Network(target.laptopId, target.name, target.hosts, target.port)
         } else {
             target

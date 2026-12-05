@@ -7,6 +7,7 @@ import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.PenColor
 import me.akshitbansal.edgepad.protocol.TextKind
 import java.util.Locale
+import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -61,6 +62,13 @@ class Strokes(
     opacity: Int = DEFAULT_OPACITY,
 ) {
     private val done = ArrayList<Stroke>()
+
+    // One entry per undo: null for a stroke drawn (the last of [done]), else [done] as it was before an eraser pass.
+    private val history = ArrayList<List<Stroke>?>()
+
+    // The eraser pass under the finger: [done] as it was when it began, and whether it has taken anything yet.
+    private var erasing: List<Stroke>? = null
+    private var erased = false
 
     var tool = PenTool.PEN
         private set
@@ -132,11 +140,52 @@ class Strokes(
     fun styleFrames(): List<Frame> =
         listOf(colourFrame(rgb), ControlId.PEN_WIDTH.set(width), ControlId.PEN_OPACITY.set(opacity))
 
-    fun undo(): Boolean = done.removeLastOrNull() != null
+    /** Takes back the last stroke drawn, or puts back every stroke the last eraser pass took. */
+    fun undo(): Boolean {
+        endErase()
+        val step = history.removeLastOrNull() ?: return false
+        if (step == null) {
+            done.removeLastOrNull()
+        } else {
+            done.clear()
+            done.addAll(step)
+        }
+        return true
+    }
 
     fun clear() {
         done.clear()
+        history.clear()
         active = null
+        erasing = null
+        erased = false
+    }
+
+    /**
+     * One eraser sample, [state] as [pen]'s: every stroke within reach of [point] goes, and one undo brings back all a
+     * pass took. A pass that took nothing leaves nothing to undo. [aspect] is the laptop screen's width over its
+     * height, so a reach is as far across as it is down.
+     */
+    fun erase(
+        point: WirePoint,
+        state: Int,
+        aspect: Float,
+    ): Boolean {
+        if (state == STATE_DOWN) {
+            commit()
+            erasing = ArrayList(done)
+        }
+        if (erasing == null) return false
+        if (done.removeAll { touches(it, point, aspect) }) erased = true
+        if (state == STATE_UP) endErase()
+        return true
+    }
+
+    private fun endErase() {
+        val before = erasing ?: return
+        if (erased) history.add(before)
+        erasing = null
+        erased = false
     }
 
     /**
@@ -171,7 +220,11 @@ class Strokes(
     }
 
     private fun commit() {
-        active?.let { done.add(it) }
+        endErase()
+        active?.let {
+            done.add(it)
+            history.add(null)
+        }
         active = null
     }
 
@@ -284,6 +337,84 @@ class Strokes(
                 tipX + bx * c + by * s,
                 tipY - bx * s + by * c,
             )
+        }
+
+        /** The wire's full scale, 0..65535 across the laptop's screen each way. */
+        private const val WIRE = 65535f
+
+        /** How far from its centre the eraser reaches, in the wire's units of the screen's height: 1%. */
+        const val ERASER_REACH = WIRE / 100f
+
+        /** Points round an ellipse for the eraser's hit test. */
+        private const val ELLIPSE_POINTS = 32
+
+        /**
+         * Whether the eraser at [at] touches [stroke]: within [ERASER_REACH] of its ink's edge. Distances are measured
+         * in the wire's height units, x scaled by [aspect], the screen's width over its height.
+         */
+        fun touches(
+            stroke: Stroke,
+            at: WirePoint,
+            aspect: Float,
+        ): Boolean {
+            val points = stroke.points
+            if (points.isEmpty()) return false
+            val reach = ERASER_REACH + widthShare(stroke.tool, stroke.width) * WIRE / 2
+            val px = at.x * aspect
+            val py = at.y.toFloat()
+            val near = { ax: Float, ay: Float, bx: Float, by: Float ->
+                segmentDistance(px, py, ax * aspect, ay, bx * aspect, by) <= reach
+            }
+            val first = points.first()
+            val last = points.last()
+            val x0 = first.x.toFloat()
+            val y0 = first.y.toFloat()
+            val x1 = last.x.toFloat()
+            val y1 = last.y.toFloat()
+            return when (stroke.tool) {
+                PenTool.PEN, PenTool.HIGHLIGHTER -> {
+                    points.indices.any { i ->
+                        val a = points[maxOf(i - 1, 0)]
+                        near(a.x.toFloat(), a.y.toFloat(), points[i].x.toFloat(), points[i].y.toFloat())
+                    }
+                }
+
+                PenTool.LINE, PenTool.ARROW -> {
+                    near(x0, y0, x1, y1)
+                }
+
+                PenTool.RECTANGLE -> {
+                    near(x0, y0, x1, y0) || near(x1, y0, x1, y1) || near(x1, y1, x0, y1) || near(x0, y1, x0, y0)
+                }
+
+                PenTool.ELLIPSE -> {
+                    val cx = (x0 + x1) / 2
+                    val cy = (y0 + y1) / 2
+                    val rx = (x1 - x0) / 2
+                    val ry = (y1 - y0) / 2
+                    (0 until ELLIPSE_POINTS).any { k ->
+                        val a = 2 * PI.toFloat() * k / ELLIPSE_POINTS
+                        val b = 2 * PI.toFloat() * (k + 1) / ELLIPSE_POINTS
+                        near(cx + rx * cos(a), cy + ry * sin(a), cx + rx * cos(b), cy + ry * sin(b))
+                    }
+                }
+            }
+        }
+
+        /** The distance from ([px], [py]) to the segment from ([ax], [ay]) to ([bx], [by]). */
+        fun segmentDistance(
+            px: Float,
+            py: Float,
+            ax: Float,
+            ay: Float,
+            bx: Float,
+            by: Float,
+        ): Float {
+            val dx = bx - ax
+            val dy = by - ay
+            val squared = dx * dx + dy * dy
+            val t = if (squared == 0f) 0f else (((px - ax) * dx + (py - ay) * dy) / squared).coerceIn(0f, 1f)
+            return hypot(px - (ax + t * dx), py - (ay + t * dy))
         }
     }
 }

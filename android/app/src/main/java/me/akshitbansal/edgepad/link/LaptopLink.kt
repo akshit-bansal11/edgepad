@@ -125,6 +125,9 @@ class LaptopLink(
 
         /** The laptop is pairing another phone, or pauses pairing after too many wrong codes. */
         PAIRING_LOCKED,
+
+        /** A QR pairing found no code showing on the laptop: it was used, ran out, or was closed. */
+        QR_GONE,
     }
 
     /**

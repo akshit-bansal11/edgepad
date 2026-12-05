@@ -46,6 +46,16 @@ class MediaIconStoreTest {
     }
 
     @Test
+    fun aNewTrackDropsOnlyTheArtwork() {
+        store.put("Spotify", png)
+        store.put(MediaIconStore.ARTWORK, png)
+        store.trackChanged()
+        assertNull(store.get(MediaIconStore.ARTWORK))
+        assertNotNull(store.get("Spotify"))
+        assertNotNull(store.forApp("Spotify"))
+    }
+
+    @Test
     fun nonPngAndUndecodableAreDroppedAndCounted() {
         store.put("a", byteArrayOf(1, 2, 3, 4, 5, 6))
         store.put("b", byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0))

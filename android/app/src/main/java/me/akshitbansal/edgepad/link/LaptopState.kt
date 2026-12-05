@@ -102,6 +102,24 @@ class LaptopState(
     var macroOpen: List<OpenState> = emptyList()
         private set
 
+    /** TEXT 44: each macro slot's kind and folder, in [macros] order. Empty until a laptop with folders says. */
+    var macroInfo: List<MacroInfo> = emptyList()
+        private set
+
+    /** TEXT 45: the laptop's macro folders; folder n is entry n - 1. Empty for none. */
+    var macroFolders: List<MacroFolder> = emptyList()
+        private set
+
+    /** TEXT 47: the place of the player on the card among the open ones, and how many are open. */
+    var mediaIndex = 0
+        private set
+
+    var mediaCount = 0
+        private set
+
+    // The last title that named a track: the empty text of a pause is not a new track, so its cover stays.
+    private var track = ""
+
     /**
      * The laptop's last word on whether it can offer a virtual controller, or null while it has said
      * nothing at all — which is also where a laptop too old to know PAD_ATTACH leaves it, since it drops
@@ -132,6 +150,9 @@ class LaptopState(
         nowPlayingFull = ""
         mediaIcons.clear()
         player = ""
+        track = ""
+        mediaIndex = 0
+        mediaCount = 0
         foreground = null
         foregroundKind = null
         openApps = null
@@ -371,6 +392,9 @@ class LaptopState(
                     TextKind.NET_INFO -> netInfo = DashWire.netInfo(frame.text)
                     TextKind.SPEED_RESULT -> speed = DashWire.speedResult(frame.text) ?: return false
                     TextKind.PERM_GONE -> permGone(frame.text)
+                    TextKind.MACRO_INFO -> macroInfo = MacroMeta.info(frame.text)
+                    TextKind.MACRO_FOLDERS -> macroFolders = MacroMeta.folders(frame.text)
+                    TextKind.MEDIA_PLAYERS -> if (!heardPlayers(frame.text)) return false
                     null -> return dropText()
                     else -> return false
                 }
@@ -436,6 +460,19 @@ class LaptopState(
     private fun heardTitle(text: String) {
         nowPlaying = text
         nowPlayingFull = ""
+        // The title comes before the new track's cover, so dropping the old cover here never drops the new one.
+        if (text.isNotEmpty() && text != track) {
+            if (track.isNotEmpty()) mediaIcons.trackChanged()
+            track = text
+        }
+    }
+
+    /** "1/2"; anything else is ignored and the last word stands. */
+    private fun heardPlayers(text: String): Boolean {
+        val (index, count) = MacroMeta.players(text) ?: return false
+        mediaIndex = index
+        mediaCount = count
+        return true
     }
 
     /** A new player is on the card: the old one's icon and artwork go, and the laptop sends the new ones. */

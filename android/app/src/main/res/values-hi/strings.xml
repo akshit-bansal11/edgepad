@@ -312,7 +312,7 @@
   <string name="updates_release_notes">रिलीज़ नोट्स</string>
   <string name="update_available">अपडेट उपलब्ध है</string>
   <string name="licences_title">लाइसेंस</string>
-  <string name="licences_body">Lato, टाइपफ़ेस: SIL Open Font License 1.1.\nLucide, आइकन: ISC License.\nAndroidSVG, जो प्लेयर के लोगो बनाता है: Apache License 2.0.</string>
+  <string name="licences_body">Lato, टाइपफ़ेस: SIL Open Font License 1.1.\nLucide, आइकन: ISC License.\nAndroidSVG, जो प्लेयर के लोगो बनाता है: Apache License 2.0.\nZXing, जो QR कोड पढ़ता है: Apache License 2.0.\nCameraX, कैमरा: Apache License 2.0.</string>
   <string name="about_sends">यह फ़ोन सिर्फ़ github.com पर अपडेट की जांच और वह अपडेट भेजता है जिसे आप डाउनलोड करना चुनें। लैपटॉप ऐप किन चीज़ों से जुड़ता है और कब, यह Edgepad क्या इस्तेमाल करता है में लिखा है।</string>
   <string name="updates_install_failed">अपडेट इंस्टॉल नहीं हो सका। उसे रिलीज़ पेज से डाउनलोड करके खुद इंस्टॉल करें।</string>
   <string name="settings_version">Edgepad %1$s · प्रोटोकॉल %2$d</string>
@@ -595,4 +595,22 @@
   <string name="whats_new_530_nav">जेस्चर लैपटॉप पर पीछे और आगे चला सकते हैं।</string>
   <string name="whats_new_530_screens">सेटिंग्स में स्क्रीन पेज और गति कम करने का स्विच है।</string>
   <string name="whats_new_530_hold">एक उंगली से दबाए रखने पर अब भी खिंचाव होता है। ट्रैकपैड सेटिंग्स में इसे आकृति बनाने के लिए बदल सकते हैं।</string>
+  <string name="macros_all">सभी</string>
+  <string name="macros_scene_launch">सभी चलाएँ</string>
+  <string name="macros_scene_chip">सीन %1$s</string>
+  <string name="surface_next_player">अगला प्लेयर</string>
+  <string name="surface_previous_player">पिछला प्लेयर</string>
+  <string name="widget_description">आपके लैपटॉप के लिए मीडिया बटन</string>
+  <string name="annotate_tool_shapes">आकृतियाँ</string>
+  <string name="annotate_tool_eraser">इरेज़र</string>
+  <string name="annotate_tool_laser_pen">लेज़र पेन</string>
+  <string name="annotate_colour">रंग</string>
+  <string name="annotate_more">और</string>
+  <string name="annotate_laser_size">लेज़र का आकार</string>
+  <string name="annotate_peek">लैपटॉप की स्क्रीन</string>
+  <string name="annotate_peek_refresh">रीफ़्रेश करें</string>
+  <string name="scan_qr">QR स्कैन करें</string>
+  <string name="type_a_code">कोड डालें</string>
+  <string name="link_qr_gone">यह QR कोड पहले इस्तेमाल हो चुका है या खत्म हो गया है। लैपटॉप पर नया दिखाएँ।</string>
+  <string name="camera_denied">Edgepad के लिए कैमरा बंद है। Android की सेटिंग में इसे अनुमति दें, या कोड डालें।</string>
 </resources>

@@ -62,6 +62,12 @@ class MediaIconStore<T : Any>(
         artwork = null
     }
 
+    /** A new track: only the artwork goes, the last track's cover. The laptop sends the new one after the title. */
+    @Synchronized
+    fun trackChanged() {
+        artwork = null
+    }
+
     /** Forgets every icon: the laptop is gone. */
     @Synchronized
     fun clear() {

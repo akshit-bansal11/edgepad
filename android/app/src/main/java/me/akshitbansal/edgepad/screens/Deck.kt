@@ -76,6 +76,8 @@ data class DeckTile(
     val closable: Boolean = false,
     /** Why the tile cannot be used right now; a tile with a note is drawn dimmed and the note is its state. */
     val note: String? = null,
+    /** The picture is a glyph standing in for one (a Shortcut or Text macro): its name shows even with labels off. */
+    val named: Boolean = false,
 )
 
 /**
@@ -302,7 +304,7 @@ class Deck(
      * picture never arrived still has to fall back to its name, so one missing picture keeps the label row
      * for the lot.
      */
-    private fun bare(): Boolean = !labels && tiles.all { it.picture != null }
+    private fun bare(): Boolean = !labels && tiles.all { it.picture != null && !it.named }
 
     /**
      * Works the grid out from the room it has and the number of tiles in it.
@@ -788,7 +790,7 @@ class Deck(
         grid: Grid,
     ) {
         val picture = tile.picture
-        val shown = if (picture != null && !labels) "" else tile.label
+        val shown = if (picture != null && !labels && !tile.named) "" else tile.label
         val side = ui.dp(Space.S)
         // A button with nothing to read reserves neither the gap under the picture nor the line under that,
         // whether it is alone in a grid of pictures or the one tile in a named grid whose picture arrived.

@@ -308,7 +308,7 @@
   <string name="updates_release_notes">リリースノート</string>
   <string name="update_available">アップデートあり</string>
   <string name="licences_title">ライセンス</string>
-  <string name="licences_body">Lato（書体）：SIL Open Font License 1.1\nLucide（アイコン）：ISC License\nAndroidSVG（プレーヤーのロゴの描画）：Apache License 2.0</string>
+  <string name="licences_body">Lato（書体）：SIL Open Font License 1.1\nLucide（アイコン）：ISC License\nAndroidSVG（プレーヤーのロゴの描画）：Apache License 2.0\nZXing（QRコードの読み取り）：Apache License 2.0\nCameraX（カメラ）：Apache License 2.0</string>
   <string name="about_sends">このスマホが送信するのは、github.comへのアップデート確認と、ユーザーが選んだアップデートのダウンロードだけです。ノートPCアプリが接続する先とタイミングは「Edgepadが使うもの」に記載されています。</string>
   <string name="updates_install_failed">アップデートをインストールできませんでした。リリースページからダウンロードして、手動でインストールしてください。</string>
   <string name="settings_version">Edgepad %1$s · プロトコル %2$d</string>
@@ -586,4 +586,22 @@
   <string name="whats_new_530_nav">ジェスチャーでパソコンの「戻る」と「進む」を実行できます。</string>
   <string name="whats_new_530_screens">設定に「画面」ページと「動きを減らす」スイッチが加わりました。</string>
   <string name="whats_new_530_hold">指1本の長押しはこれまでどおりドラッグです。トラックパッド設定で図形の描画に変更できます。</string>
+  <string name="macros_all">すべて</string>
+  <string name="macros_scene_launch">すべて起動</string>
+  <string name="macros_scene_chip">シーン %1$s</string>
+  <string name="surface_next_player">次のプレーヤー</string>
+  <string name="surface_previous_player">前のプレーヤー</string>
+  <string name="widget_description">ノートPCのメディアキー</string>
+  <string name="annotate_tool_shapes">図形</string>
+  <string name="annotate_tool_eraser">消しゴム</string>
+  <string name="annotate_tool_laser_pen">レーザーペン</string>
+  <string name="annotate_colour">色</string>
+  <string name="annotate_more">その他</string>
+  <string name="annotate_laser_size">レーザーのサイズ</string>
+  <string name="annotate_peek">ノートPCの画面</string>
+  <string name="annotate_peek_refresh">更新</string>
+  <string name="scan_qr">QRをスキャン</string>
+  <string name="type_a_code">コードを入力</string>
+  <string name="link_qr_gone">このQRコードは使用済みか、有効期限が切れています。ノートPCで新しいコードを表示してください。</string>
+  <string name="camera_denied">Edgepadのカメラへのアクセスがオフです。Androidの設定で許可するか、コードを入力してください。</string>
 </resources>

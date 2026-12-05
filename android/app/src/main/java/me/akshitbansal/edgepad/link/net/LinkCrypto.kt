@@ -36,6 +36,8 @@ object LinkCrypto {
     private val CONFIRM_LAPTOP = "EDGL1 confirm laptop".toByteArray()
     private val CONFIRM_PHONE = "EDGL1 confirm phone".toByteArray()
     private val PAIRING_KEY = "EDGL1 pairing key".toByteArray()
+    private val QR_PHONE = "EDGL1 qr phone".toByteArray()
+    private val QR_LAPTOP = "EDGL1 qr laptop".toByteArray()
     private val KEY_P2L = "EDGL1 key p2l".toByteArray()
     private val KEY_L2P = "EDGL1 key l2p".toByteArray()
     private val IV = "EDGL1 iv".toByteArray()
@@ -154,10 +156,11 @@ object LinkCrypto {
         phoneNonce: ByteArray,
         laptopPublic: ByteArray,
         laptopNonce: ByteArray,
+        mode: Byte = LinkWire.MODE_PAIR,
     ): ByteArray =
         hash(
             TRANSCRIPT_LABEL,
-            byteArrayOf(LinkWire.MODE_PAIR),
+            byteArrayOf(mode),
             phoneId,
             laptopId,
             phoneNameField,
@@ -201,6 +204,21 @@ object LinkCrypto {
         a: ByteArray,
         b: ByteArray,
     ): Boolean = MessageDigest.isEqual(a, b)
+
+    /**
+     * A QR pairing's proofs: HMAC-SHA256 under the QR code's one-time secret, over a label for the side and the
+     * transcript made with [LinkWire.MODE_QR_PAIR]. Only someone who read the code on the laptop's screen can make
+     * either, and each is good for this connection's keys and nonces only.
+     */
+    fun qrPhoneProof(
+        secret: ByteArray,
+        transcript: ByteArray,
+    ): ByteArray = hmac(secret, QR_PHONE, transcript)
+
+    fun qrLaptopProof(
+        secret: ByteArray,
+        transcript: ByteArray,
+    ): ByteArray = hmac(secret, QR_LAPTOP, transcript)
 
     fun pairPrk(
         transcript: ByteArray,

@@ -73,6 +73,8 @@ sealed interface Target {
         val hosts: List<InetAddress>,
         val port: Int,
         val pairAgain: Boolean = false,
+        /** The one-time secret of a scanned pairing QR code: this attempt pairs by it. One attempt only, never retried. */
+        val qrSecret: ByteArray? = null,
     ) : Target {
         override val key: String = NET_KEY + laptopId.joinToString("") { "%02x".format(it) }
 

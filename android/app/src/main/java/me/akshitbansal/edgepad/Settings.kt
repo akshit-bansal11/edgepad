@@ -236,7 +236,10 @@ class Settings(
         putInt(KEY_PEN_WIDTH, it.coerceIn(PEN_WIDTHS))
     }
 
-    /** The Presenter laser's size on the wire's PEN_WIDTH scale: one of [LaserSizes.ALL], older saves mapped over. */
+    /**
+     * The laser's size on the wire's PEN_WIDTH scale, for the Presenter and Annotate: one of [LaserSizes.STEPS]. A
+     * saved Small, Medium or Large (10, 15, 20) reads as step 2, 3 or 4; any other old save as the nearest step.
+     */
     var laserSize by pref({ LaserSizes.nearest(prefs.getInt(KEY_LASER_SIZE, LaserSizes.DEFAULT)) }) {
         putInt(KEY_LASER_SIZE, LaserSizes.nearest(it))
     }

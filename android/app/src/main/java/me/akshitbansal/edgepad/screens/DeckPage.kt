@@ -41,6 +41,8 @@ class DeckPage(
     onSettings: (() -> Unit)? = null,
     private val perPage: Int? = null,
     private val rows: Int? = null,
+    /** A row under the bar, such as the macro folders' chips; the grid's room is measured without it. */
+    private val header: View? = null,
     private val onIconSide: (Int) -> Unit = {},
     private val onClose: (DeckTile) -> Unit,
     private val onTap: (DeckTile) -> Unit,
@@ -66,6 +68,7 @@ class DeckPage(
 
     val view: View =
         ui.page(bar) {
+            header?.let { add(it) }
             // Takes the page's whole height, so an empty state can centre itself in it. The deck sees every
             // touch before its tiles do, which is how a held tile keeps the finger once it has left its cell.
             val grid =
@@ -101,6 +104,20 @@ class DeckPage(
         this.tiles = tiles
         render()
     }
+
+    /** The tags of the tiles to draw, or null for all of them. The hidden ones keep their places in the order. */
+    private var only: Set<Int>? = null
+
+    /** Draws only the tiles tagged in [tags], or all of them for null, from the first page. */
+    fun filter(tags: Set<Int>?) {
+        if (tags == only) return
+        only = tags
+        page = 0
+        render()
+    }
+
+    /** The places in [shown] drawn now: all of them, or those [filter] lets through. */
+    private fun drawn(): List<Int> = only?.let { tags -> shown.filter { tiles[it].tag in tags } } ?: shown
 
     /** One tile's picture arrived: that tile is dressed in it, without building the grid again. */
     fun setPicture(
@@ -145,7 +162,12 @@ class DeckPage(
     private fun drawDecks() {
         val (across, down) = room ?: return
         pageDecks.clear()
-        val ordered = shown.map { tiles[it] }
+        val ordered = drawn().map { tiles[it] }
+        // A folder with nothing in it draws nothing; its chip above still says where the owner is.
+        if (ordered.isEmpty()) {
+            deck.clear()
+            return
+        }
         val pages = perPage?.let { DeckLayout.pages(ordered.size, it) }.orEmpty()
         if (perPage != null && pages.size > 1) {
             drawPages(across, down, ordered, pages, perPage)
@@ -204,14 +226,15 @@ class DeckPage(
         from: Int,
         to: Int,
     ) {
-        shown = DeckLayout.move(shown, from, to)
+        val places = drawn()
+        shown = DeckLayout.moveShown(shown, places, from, to)
         settings.setDeckOrder(deckId, shown.map { keys[it] })
         draw()
         // The rebuilt grid took the screen reader's place with it, and taking its focus back is not the app's
         // to do. It is told where the tile went instead, through the bar that outlives every rebuild. Cleared
         // first, so the same place twice running is still a change, and is read out again.
         bar.stateDescription = null
-        bar.stateDescription = ui.string(R.string.macros_moved, to + 1, shown.size)
+        bar.stateDescription = ui.string(R.string.macros_moved, to + 1, places.size)
     }
 
     /**
@@ -222,7 +245,8 @@ class DeckPage(
         val insets = view.rootWindowInsets ?: return null
         val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
         val across = view.width - bars.left - bars.right - 2 * ui.dp(Space.PAGE)
-        val down = view.height - bars.top - bars.bottom - bar.height - ui.dp(Space.XL)
+        val above = header?.takeIf { it.visibility == View.VISIBLE }?.height ?: 0
+        val down = view.height - bars.top - bars.bottom - bar.height - above - ui.dp(Space.XL)
         return if (across > 0 && down > 0) across to down else null
     }
 }
