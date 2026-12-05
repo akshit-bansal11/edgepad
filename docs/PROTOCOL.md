@@ -109,6 +109,8 @@ The laptop deletes its copy only after a FILE_RESULT of 0 that arrives after its
 | POWER_CANCEL | 11 | cancels a running restart or shutdown countdown |
 | NAV_BACK | 12 | the mouse's Back side button: XBUTTON1 on Windows, BTN_SIDE on Linux, Command+[ on a Mac; one click, never held; only for a laptop that named `navkeys` in TEXT 9 |
 | NAV_FORWARD | 13 | the mouse's Forward side button: XBUTTON2 on Windows, BTN_EXTRA on Linux, Command+] on a Mac; only for a laptop that named `navkeys` in TEXT 9 |
+| TOOL_LASER_PEN | 14 | picks the laser pen: the next PEN stroke is a glowing red line that stays while the finger is down, holds 600 ms after pen up, then fades out over 400 ms, leaving nothing behind; only for a laptop that named `annotate2` in TEXT 9 |
+| SCREEN_PEEK | 15 | sends one still picture of the primary display as BLOB kind 8, the laptop's own annotation ink included; an ask while one is still being made is dropped; sent only while Annotate is open, only to a laptop that named `screenpeek` in TEXT 9 |
 | TASK_VIEW | 20 | Win+Tab |
 | SHOW_DESKTOP | 21 | Win+D |
 | SEARCH | 22 | Win+S |
@@ -132,7 +134,8 @@ The laptop deletes its copy only after a FILE_RESULT of 0 that arrives after its
 | ANNOTATE_CLEAR | 43 | removes every stroke |
 | TOOL_PEN, TOOL_HIGHLIGHTER, TOOL_LINE, TOOL_ARROW, TOOL_RECTANGLE, TOOL_ELLIPSE | 44 to 49 | picks what the next PEN stroke draws |
 | TOOL_LASER | 37 | picks the laser: the next PEN stroke is a dot that follows the finger and leaves nothing behind; it fades out 400 ms after the last pen event, so a lost pen up cannot leave it on screen |
-| TOOL_LASER_TRAIL | 38 | picks the trailing laser: the laser dot plus a red trail of the last 250 ms behind it, gone at pen up. Both lasers take their size from PEN_WIDTH: the dot's radius is 0.05% of the screen's height per step, and 10, 15 and 20 are Small, Medium and Large (0.5, 0.75, 1.0%) |
+| TOOL_LASER_TRAIL | 38 | picks the trailing laser: the laser dot plus a red trail of the last 250 ms behind it, gone at pen up. Both lasers take their size from PEN_WIDTH: the dot's radius is 0.05% of the screen's height per step, and 10, 15 and 20 are Small, Medium and Large (0.5, 0.75, 1.0%). From 5.4.0 the phone offers sizes 1 to 5, sending 6, 10, 15, 20 and 26 (3 by default), and draws the dot with a white core and a red glow 2.5 times its radius |
+| TOOL_ERASER | 39 | picks the eraser: the next PEN strokes remove every stroke their path touches; ANNOTATE_UNDO brings back what one pass removed, and a pass that removes nothing adds no undo step; only for a laptop that named `annotate2` in TEXT 9 |
 | SIGN_BEGIN | 50 | opens a signing surface that shows nothing on the laptop and accepts only the pen tool |
 | SIGN_SAVE | 51 | exports the strokes as a signature image, then answers with TEXT 11 |
 | CAPTURE_REGION | 52 | Win+Shift+S, the Snipping Tool's region capture |
@@ -192,6 +195,7 @@ The kind is data, not a codec error:
 | 5 | NOTIFICATION | laptop to phone: `app`, `title` and `body` joined by line feeds, in UTF-8, the label being the notification's id; see [Notifications](#notifications) |
 | 6 | PERM_ASK | laptop to phone: an approval the phone can answer with TEXT 31; label `id/f`, `f` 1 when complete and 0 when over the cap; see [Dashboard widgets and screens](#dashboard-widgets-and-screens) |
 | 7 | (reserved) | was GIT, removed in 5.2.5; never reused. A build that receives it drops and counts it |
+| 8 | SCREEN_PEEK | laptop to phone, the answer to ACTION 15: one JPEG of the primary display, long side at most 1280 px, the laptop's annotation ink included (the phone draws over it); label empty |
 
 A receiver reads a kind it does not know to its BLOB_END and drops it, counting it. Which side sends which kind, the size caps and the pacing belong to the feature that uses each kind; this section fixes only the frames.
 ## Annotate and sign
@@ -300,6 +304,16 @@ TEXT 41 OPEN_APPS, laptop to phone, answers ACTION 63 OPEN_APPS_LIST: lines `tok
 TEXT 42 MEDIA_SEEK, phone to laptop, moves the media the laptop already reports in TEXT 1 and 2 by seconds from where it is now: the sign is always written, then 1 to 600 plain digits, `+10` or `-15`. The laptop clamps the result to 0 and the track length, so a skip past the end never starts the next track. Anything else (no sign, `+0`, `+601`, a space, a non-ASCII digit) is dropped and counted, as is a seek when nothing plays, the player has no timeline or it refuses seeking (VLC on Windows reports none). A laptop names `seek` in TEXT 9 only when it can: Windows through the system media session, Linux through MPRIS `Seek`, a Mac for Music and Spotify; on a Mac a browser's service card has no timeline, so the seek is ignored and logged once. The phone offers the buttons only for a laptop that named `seek`. The wire protocol version stays 6.
 
 TEXT 43 DEVICE_ID, phone to laptop, is the phone's device id as this laptop knows it: 32 lowercase hex characters, the first 16 bytes of HMAC-SHA256 keyed by the device secret's text, over the 16-byte laptop id. The device secret is the phone's ANDROID_ID, which Android makes for each app signing key and user, keeps across a reinstall and Clear data, and changes on a factory reset; when it is missing or all zeros, 128 random bits the phone makes once and keeps out of backups and device transfer. The phone never sends the secret. The laptop id is the one the pairing is keyed by. So the id is the same on every link to one laptop and different on every other laptop, and one laptop cannot replay or track it at another. The phone sends it once per Wi-Fi or USB link, right after HELLO_ACK, so it only ever travels inside the encrypted link and only after the phone proved its pairing key; never over Bluetooth, and never logged on either side. The laptop takes it at the link layer, where the pairing the link proved is known, not in the dispatcher: it keeps the id beside that pairing and removes every other pairing that carries the same id (the newest pairing wins), with its trust entry. Only the first one after HELLO_ACK counts; one before HELLO_ACK, a second one, or anything that is not 32 lowercase hex characters is dropped silently and counted. A laptop older than 5.3.0 drops and counts it like any unknown TEXT kind. The wire protocol version stays 6.
+
+TEXT 44 MACRO_INFO, laptop to phone, sent beside every TEXT 5: one `<kind><folder>` per macro in TEXT 5's order, joined by `/`, as in `a0/k2/t12`. The kind is `a` (opens an app, file, folder or link), `k` (presses a shortcut) or `t` (types text); the folder is 0 for none, else 1 to 12, its line in TEXT 45. The phone never learns a shortcut's keys or a text's words: it runs the macro by its slot as before, and the laptop presses or types what its own list says. A Shortcut or Text macro never counts as open in TEXT 16. An entry the phone cannot read leaves that macro unfoldered. A laptop names `macrofolders` in TEXT 9 when it sends TEXT 44 and 45 and handles TEXT 46. The cap stays 15 macros.
+
+TEXT 45 MACRO_FOLDERS, laptop to phone: the folders, one per line feed, `f` and the name for a folder or `s` and the name for a scene, at most 12; folder n is the n-th line. Empty means none. Sent before TEXT 44 and again on every change.
+
+TEXT 46 SCENE_RUN, phone to laptop: launch every macro in scene n, decimal 1 to 12. Apps that are closed open and apps already open come to the front, 1.5 s apart, one scene at a time; a scene saved with "close the other scenes' apps" first closes the apps of the other scenes, as their close buttons would. Anything else, a folder that is not a scene, or an ask while a scene runs, is dropped and counted.
+
+TEXT 47 MEDIA_PLAYERS, laptop to phone: `index/count`, the place (0-based) of the player TEXT 1 and 2 describe among the open players, in the order the laptop first saw them. Sent when it changes. A count under 2 means there is nothing to switch to. A laptop names `mediaswitch` in TEXT 9 when it sends TEXT 47 and handles TEXT 48.
+
+TEXT 48 MEDIA_SWITCH, phone to laptop: `+` shows the next open player and `-` the previous, wrapping, and the laptop sends the new card at once. The choice holds until another player starts playing or the chosen one closes; then the laptop picks as before. Anything else is dropped and counted. The wire protocol version stays 6.
 
 ACTION 12 NAV_BACK and 13 NAV_FORWARD, phone to laptop, click the mouse's Back and Forward side buttons, which browsers, file managers and most apps read as navigation. A laptop names `navkeys` in TEXT 9 when it handles them, and the phone shows the keys only for one that did. Linux registers BTN_SIDE and BTN_EXTRA on its uinput device, so the buttons are there from the first session. The wire protocol version stays 6.
 
