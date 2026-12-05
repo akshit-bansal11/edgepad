@@ -72,7 +72,7 @@ On Wayland, the layer annotate draws on runs under XWayland and the compositor m
 
 ### Wi-Fi and USB connections
 
-Bluetooth stays the default. On Windows and Linux the tray **Wi-Fi and USB connections** switch, and on the Mac the menu-bar **Wi-Fi connections** switch (off until you turn it on; the first run asks "Let phones find this laptop?") makes the laptop listen on port 47321, or a free port the menu shows, and announce itself on the local network. A phone pairs once: it shows a pairing code and you type it into the window the laptop opens, one box per digit (paste fills them all); after that it reconnects without asking. On Windows, **Allow through Windows Firewall…** adds the inbound rule; on Linux a firewall may need `ufw allow 47321/tcp` and `ufw allow 5353/udp`. USB tethering is not supported on a Mac. The phone's half of this, finding the laptop from a phone and USB tethering have not been tried on real devices yet.
+Bluetooth stays the default. On Windows and Linux the tray **Wi-Fi and USB connections** switch, and on the Mac the menu-bar **Wi-Fi connections** switch (off until you turn it on; the first run asks "Let phones find this laptop?") makes the laptop listen on port 47321, or a free port the menu shows, and announce itself on the local network. A phone pairs once: it shows a pairing code and you type it into the window the laptop opens, one box per digit (paste fills them all); after that it reconnects without asking. Or choose **Pair a phone** on the laptop, which shows a QR code for two minutes, and on the phone tap **Devices › Scan QR**: the phone pairs without a code. Each QR code works once. On Windows, **Allow through Windows Firewall…** adds the inbound rule; on Linux a firewall may need `ufw allow 47321/tcp` and `ufw allow 5353/udp`. USB tethering is not supported on a Mac. The phone's half of this, finding the laptop from a phone and USB tethering have not been tried on real devices yet.
 
 ### The control surface
 
@@ -126,6 +126,8 @@ The popup is larger than before. Its **gear** opens **Controls settings**, with 
 | Mac | `~/Pictures/Edgepad` | The clipboard gets the PNG and a TIFF. |
 | Linux | `Pictures/Edgepad` (your `XDG_PICTURES_DIR`) | Annotate is best effort and in testing; see [docs/LINUX.md](LINUX.md). |
 
+The Annotate toolbar also has the **eraser**, which removes every stroke your finger passes over (Undo brings them back), and the **laser pen**, a glowing red line that fades about a second after you lift your finger. The laptop's screen can show behind your drawing as a still picture, your ink included; on a Mac this needs the Screen Recording permission. Annotate's settings are under **More**.
+
 #### Capture
 
 Capture presses the laptop's own screenshot shortcut; the phone has a trackpad under the buttons to drag out the region. **Save to: Laptop | Phone** chooses where the file ends up: with Phone, the laptop sends what its own tool just saved and deletes its copy only once the phone has saved it (Pictures/Edgepad or Movies/Edgepad) with a matching SHA-256. Images over 50 MB and videos over 200 MB stay on the laptop. Unverified on real laptops.
@@ -142,13 +144,19 @@ On the phone, **Controls › Send a file** picks one or several files, and the A
 
 The phone shows a card with the file name, "2 of 5", a progress bar with percent and speed, and **Cancel**. At the end it says "Sent N files", or which files failed and why, with **Try again**, which re-sends only the failed ones. Windows shows the same as a toast near the tray; the Mac and Linux transfer cards have pause, stop and close. A file that fails does not stop the rest; **Cancel** or a lost link does.
 
+#### Macros
+
+**Controls › Macros** runs up to 15 macros made in the laptop's macro editor. A macro opens an app, file, folder or web address (shown with the site's own icon), presses a shortcut you record, or types a text you write; the keys and text stay on the laptop. In the editor's **Folders**, group macros into up to 12 folders, which the phone shows as chips above the grid. A folder can be a **scene**: on the phone, hold its chip and tap **Launch all** to open or bring forward every app in it, 1.5 seconds apart, and with **Close the other scenes' apps** on it closes those first.
+
+When more than one player is open on the laptop, swipe the media card on the surface to switch between them. A home-screen widget shows what plays and the media keys.
+
 #### Clipboard history
 
-**Controls › Clipboard** lists the last copies from the laptop and from this phone, each with where it came from and how long ago; tap one to send it again. An empty list says **Nothing copied yet**. It records copies only while **Share clipboard** is on, and keeps text only, in memory only. On Windows, **Win+Alt+V** opens the same history as a panel: click or Enter pastes into the app you were in, Ctrl+Enter sends the item to the phone, and Esc closes it. The panel is also in the tray menu as **Clipboard history**. If another app owns Win+Alt+V, the tray row still opens the panel.
+**Controls › Clipboard** lists the last copies from the laptop and from this phone, each with where it came from and how long ago; tap one to send it again. An empty list says **Nothing copied yet**. It records copies only while **Share clipboard** is on, and keeps text only, in memory only. On Windows, **Win+Alt+V** opens the same history as a panel: click or Enter pastes into the app you were in, Ctrl+Enter sends the item to the phone, and Esc closes it. The panel is also in the tray menu as **Clipboard history**. If another app owns Win+Alt+V, the tray row still opens the panel, and you can record another shortcut for it.
 
 #### Presenter and laser pointer
 
-**Controls › Presenter** always shows the laser pad, with Next slide and Previous slide as tall columns at the sides in landscape and a row below in portrait. The volume keys change slides only while this screen is open. The **Laser pointer** draws a bright red dot with a glow on the laptop (Windows, Mac and Linux) and leaves nothing behind; if the link drops, the laptop clears the dot. **Laser size** in Presenter settings has three steps, and a short red tail follows when **Show trail** is on.
+**Controls › Presenter** always shows the laser pad, with Next slide and Previous slide as tall columns at the sides in landscape and a row below in portrait. The volume keys change slides only while this screen is open. The **Laser pointer** draws a bright red dot with a glow on the laptop (Windows, Mac and Linux) and leaves nothing behind; if the link drops, the laptop clears the dot. **Laser size** in Presenter settings has five steps, and a short red tail follows when **Show trail** is on.
 
 #### Air mouse and Floating dials
 

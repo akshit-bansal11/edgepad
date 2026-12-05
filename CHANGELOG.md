@@ -4,6 +4,30 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [5.4.0] - unreleased
+
+No wire-protocol change: the protocol stays at version 6, so a 5.4.0 half still connects to a 5.3.x half. The new features below need both halves on 5.4.0.
+
+### Added
+
+- **Macros that press a shortcut or type text.** Beside opening an app, file, folder or link, a macro can now press a key combination you record, or type a text you write. The phone only runs the macro; the keys and the text stay on the laptop. The protocol id is TEXT 44 (MACRO_INFO) with the feature token `macrofolders`.
+- **Macro folders and scenes.** Group macros into up to 12 folders in the laptop's macro editor; the phone's Macros page shows a chip per folder. A folder can be a scene: one tap opens or brings forward every app in it, 1.5 s apart, and can close the other scenes' apps first. The protocol ids are TEXT 45 (MACRO_FOLDERS) and TEXT 46 (SCENE_RUN). The cap stays 15 macros.
+- **Laptop: web macros show the site's own icon,** fetched once and kept beside the macro list.
+- **Phone: swipe between players.** With more than one player open on the laptop, swipe the media card to show the next or previous one, with its album art. Your choice holds until another player starts playing. The protocol ids are TEXT 47 (MEDIA_PLAYERS) and TEXT 48 (MEDIA_SWITCH) with the feature token `mediaswitch`. Windows shows VLC's album art.
+- **Phone: a home-screen media widget,** 4 × 1: what plays on the laptop and its media keys.
+- **Annotate: eraser and laser pen.** The eraser removes every stroke it touches, and Undo brings them back. The laser pen draws a glowing red line that fades about a second after you lift your finger. The laser has five sizes and a white core with a red glow. The protocol ids are ACTION 39 (TOOL_ERASER) and ACTION 14 (TOOL_LASER_PEN) with the feature token `annotate2`.
+- **Annotate: the laptop's screen behind your drawing.** The phone can show a still picture of the laptop's screen under the canvas, your ink included. The protocol ids are ACTION 15 and BLOB kind 8 (SCREEN_PEEK) with the feature token `screenpeek`; a Mac needs the Screen Recording permission.
+- **Pair by QR code.** The laptop's **Pair a phone** shows a QR code for two minutes; on the phone, **Devices › Scan QR** reads it and pairs without typing a code. The code can be used once. Typing the six digits still works. The feature token is `qrpair`; see [Pairing by QR code](docs/PROTOCOL.md#pairing-by-qr-code).
+- **Windows and Linux: a recordable clipboard history shortcut,** Win+Alt+V by default, and a redesigned clipboard panel.
+
+### Changed
+
+- **Phone: the Annotate toolbar** has the eraser, the laser pen and a size slider, and its settings moved into **More**.
+
+### Fixed
+
+- **Laptop: the last AI usage report of a burst is no longer dropped,** so the AI page shows the latest numbers.
+
 ## [5.3.1] - 2026-12-04
 
 No wire-protocol change: the protocol stays at version 6, so a 5.3.1 half still connects to a 5.3.0 or 5.2.x half.
