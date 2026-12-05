@@ -342,6 +342,18 @@ internal static class LinkResponder
                     return null;
                 }
 
+                // Decoded before the secret is taken, so a malformed proof is a wrong proof: it spends the code and
+                // counts as a failure, rather than throwing past the lockout.
+                byte[]? tag;
+                try
+                {
+                    tag = LinkWire.DecodeTag(proof);
+                }
+                catch (InvalidDataException)
+                {
+                    tag = null;
+                }
+
                 if (qr?.Take() is not { } secret)
                 {
                     log($"Did not pair {address}: the QR code ran out or was closed while it was pairing");
@@ -351,7 +363,7 @@ internal static class LinkResponder
                 spent = true;
                 try
                 {
-                    if (!LinkCrypto.TagsEqual(LinkWire.DecodeTag(proof), LinkCrypto.QrPhoneProof(secret, transcript)))
+                    if (tag is null || !LinkCrypto.TagsEqual(tag, LinkCrypto.QrPhoneProof(secret, transcript)))
                     {
                         outcome = PairingOutcome.Failed;
                         log($"Refused to pair {address}: its proof is not from the QR code on this laptop's screen");
