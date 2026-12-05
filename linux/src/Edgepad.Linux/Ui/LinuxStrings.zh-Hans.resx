@@ -639,4 +639,37 @@
   <data name="Notice_PairAgain" xml:space="preserve">
     <value>{0} 需要重新配对。请在手机上配对。</value>
   </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>打开</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>快捷键</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>文本</value>
+  </data>
+  <data name="Macro_PressKeys" xml:space="preserve">
+    <value>请按下按键</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>要输入的文本</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>无文件夹</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>文件夹</value>
+  </data>
+  <data name="Macro_FolderAdd" xml:space="preserve">
+    <value>新建文件夹</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>文件夹名称</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>场景</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>关闭其他场景的应用</value>
+  </data>
 </root>

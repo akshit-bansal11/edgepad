@@ -329,6 +329,7 @@ internal sealed class Shell : IDisposable
             LaterUpdate,
             SkipUpdate,
             () => card?.ShowAgain(),
+            PairPhone,
             () => _ = Guard(QuitFromMenuAsync));
         if (LinuxDashboard.Shared is { } shared)
         {
@@ -582,6 +583,15 @@ internal sealed class Shell : IDisposable
     {
         var old = Interlocked.Exchange(ref updateTimer, updateSetting.Enabled ? new Timer(_ => _ = Guard(CheckForUpdateAsync), null, TimeSpan.FromSeconds(5), UpdateCheck.Every) : null);
         old?.Dispose();
+    }
+
+    /// <summary>The tray's "Pair a phone": the QR window, on the UI thread. Nothing happens while the network is off.</summary>
+    private void PairPhone()
+    {
+        if (network is { } net)
+        {
+            PairPhoneWindow.Open(net);
+        }
     }
 
     /// <summary>The Macros… editor, one at a time; a save reaches the connected phone through the shared store.</summary>

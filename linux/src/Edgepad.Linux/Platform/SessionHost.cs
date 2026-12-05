@@ -111,7 +111,7 @@ internal sealed class SessionHost(
                 trust,
                 pin,
                 askTrust,
-                new Dispatcher(platform, platform),
+                new Dispatcher(platform, platform) { MediaSwitch = platform.SwitchMedia },
                 platform.Dispose,
                 platform.ProbePad,
                 platform.StartReporting,

@@ -639,4 +639,37 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Notice_PairAgain" xml:space="preserve">
     <value>{0} precisa parear de novo. Pareie pelo celular.</value>
   </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>Atalho</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>Texto</value>
+  </data>
+  <data name="Macro_PressKeys" xml:space="preserve">
+    <value>Pressione as teclas</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>Texto para digitar</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>Sem pasta</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>Pastas</value>
+  </data>
+  <data name="Macro_FolderAdd" xml:space="preserve">
+    <value>Nova pasta</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>Nome da pasta</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>Cena</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>Fechar os apps das outras cenas</value>
+  </data>
 </root>

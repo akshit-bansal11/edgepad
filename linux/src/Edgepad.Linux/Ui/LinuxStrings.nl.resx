@@ -631,4 +631,37 @@
   <data name="Notice_PairAgain" xml:space="preserve">
     <value>{0} moet opnieuw koppelen. Koppel vanaf de telefoon.</value>
   </data>
+  <data name="Macro_KindOpen" xml:space="preserve">
+    <value>Openen</value>
+  </data>
+  <data name="Macro_KindShortcut" xml:space="preserve">
+    <value>Sneltoets</value>
+  </data>
+  <data name="Macro_KindText" xml:space="preserve">
+    <value>Tekst</value>
+  </data>
+  <data name="Macro_PressKeys" xml:space="preserve">
+    <value>Druk op de toetsen</value>
+  </data>
+  <data name="Macro_TextHint" xml:space="preserve">
+    <value>Te typen tekst</value>
+  </data>
+  <data name="Macro_NoFolder" xml:space="preserve">
+    <value>Geen map</value>
+  </data>
+  <data name="Macro_Folders" xml:space="preserve">
+    <value>Mappen</value>
+  </data>
+  <data name="Macro_FolderAdd" xml:space="preserve">
+    <value>Nieuwe map</value>
+  </data>
+  <data name="Macro_FolderName" xml:space="preserve">
+    <value>Mapnaam</value>
+  </data>
+  <data name="Macro_FolderScene" xml:space="preserve">
+    <value>Scène</value>
+  </data>
+  <data name="Macro_FolderCloseOthers" xml:space="preserve">
+    <value>Apps van de andere scènes sluiten</value>
+  </data>
 </root>

@@ -52,6 +52,9 @@ internal sealed class LinuxSession : IDisposable
     // Which icon run may still send: each WANT_ICONS and Dispose move it on, and a run that sees it moved stops.
     private int iconRun;
 
+    // 1 while a screen peek picture is being taken or sent; a further ask is dropped.
+    private int screenPeekBusy;
+
     // Files. The receiver and sender are the control session's; a transfer socket (a LinuxSession of its own, see RunBulk)
     // only reads XFER frames into them and carries what they send while it is attached.
     private volatile TransferReceiver? receiver;
@@ -234,6 +237,7 @@ internal sealed class LinuxSession : IDisposable
 
             // Made before the reports start: the dashboard's link adds its tokens to FEATURES and UNAVAILABLE on their way out.
             var sender = new BlobSender(frames.Send, link.Kind, () => dispatcher.LastInputMs, ended.Token);
+            dispatcher.ScreenPeek = () => StartScreenPeek(sender);
 
             // The dashboard: one host per phone, which samples, reads or polls nothing until the phone's DASH_WATCH asks, and with
             // every integration off adds nothing to what is sent.
@@ -305,6 +309,9 @@ internal sealed class LinuxSession : IDisposable
 
             // The apps the phone may pick from: a pick is a token into a list built here, never a path from the phone.
             dispatcher.Apps = new AppPicker(new DesktopEntryCatalog(), macros(), sender, ended.Token);
+
+            // Shortcut and Text macros press keys through this admitted phone's own keyboard, the one its KEY frames use.
+            macros().Input = new PlatformMacroInput(dispatcher.Platform);
             dispatcher.AppAddReply = status => frames.Send(new Text((byte)TextKind.AppAddStatus, status));
             dispatcher.OpenApps = () =>
             {
@@ -575,6 +582,41 @@ internal sealed class LinuxSession : IDisposable
     }
 
     /// <summary>
+    /// SCREEN_PEEK: one picture of the screen with the annotation ink in it (the phone draws over it), sent as BLOB 8 from a pool thread. False (dropped and
+    /// counted) while the last one is still on its way, or where no screenshot tool is found.
+    /// </summary>
+    private bool StartScreenPeek(BlobSender sender)
+    {
+        if (!LinuxScreenPeek.Available || Interlocked.CompareExchange(ref screenPeekBusy, 1, 0) != 0)
+        {
+            return false;
+        }
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                var (width, height) = Annotator.PrimarySize ?? (1920, 1080);
+                var jpeg = LinuxScreenPeek.Capture(width, height);
+                if (jpeg is { Length: > 0 })
+                {
+                    sender.Send(BlobKind.ScreenPeek, "", jpeg, () => ended.IsCancellationRequested);
+                }
+            }
+            catch (Exception e)
+            {
+                // Top-level boundary of a fire-and-forget: a failed picture must not touch the session.
+                Log.Write($"Screen peek failed: {e.Message}");
+            }
+            finally
+            {
+                Volatile.Write(ref screenPeekBusy, 0);
+            }
+        });
+        return true;
+    }
+
+    /// <summary>
     /// Sends the icons from a pool thread, never the read loop: the phone asks as soon as it connects and whenever
     /// the list changes, so a macro tapped then would otherwise wait behind every icon's rendering. A newer
     /// WANT_ICONS supersedes this run, and Dispose ends it. Not the platform's worker thread: a long icon run would
@@ -583,12 +625,13 @@ internal sealed class LinuxSession : IDisposable
     private void StartIcons(int size)
     {
         var run = Interlocked.Increment(ref iconRun);
-        _ = Task.Run(() =>
+        _ = Task.Run(async () =>
         {
             // Nothing may escape a pool thread.
             try
             {
                 SendIcons(run, size);
+                await SendSiteIcons(run, size).ConfigureAwait(false);
             }
             catch (Exception e) when (e is IOException or ObjectDisposedException or OperationCanceledException)
             {
@@ -604,10 +647,12 @@ internal sealed class LinuxSession : IDisposable
     /// <summary>
     /// Every macro icon this laptop can read, at <paramref name="size"/> and in pieces, for as long as
     /// <paramref name="run"/> is the current run. An icon that cannot be read is not sent, and its button keeps its name.
+    /// A link macro's site icon is sent here when it was fetched before.
     /// </summary>
     private void SendIcons(int run, int size)
     {
-        var current = macros().Macros;
+        var store = macros();
+        var current = store.Macros;
         for (var slot = 0; slot < current.Count; slot++)
         {
             // Before each render too, so a superseded run stops reading icons nobody will be sent.
@@ -616,29 +661,73 @@ internal sealed class LinuxSession : IDisposable
                 return;
             }
 
-            if (LinuxMacroIcons.Png(current[slot], size) is not { } png)
+            var macro = current[slot];
+            var png = LinuxMacroIcons.Png(macro, size)
+                ?? (store.Favicons.CachedPath(macro) is { } site ? LinuxMacroIcons.Render(site, size) : null);
+            if (png is null)
             {
                 continue;
             }
 
-            foreach (var chunk in MacroIconChunks.Chunks(slot, png))
+            if (!SendIcon(run, current, slot, png))
             {
-                // The list can be reloaded while this runs, which swaps it. Checked under the send lock, no chunk of
-                // the old list can follow the new one to the phone, where it would land on whatever macro moved into
-                // its slot. The phone asks again for the new list. Checking the run there too keeps a superseded run
-                // from interleaving with the one after it, and a disposed session from writing at all: Dispose moves
-                // the run on before closing anything.
-                lock (frames.SendGate)
-                {
-                    if (!ReferenceEquals(macros().Macros, current) || Volatile.Read(ref iconRun) != run)
-                    {
-                        return;
-                    }
-
-                    frames.Send(new Text((byte)TextKind.MacroIcon, chunk));
-                }
+                return;
             }
         }
+    }
+
+    /// <summary>
+    /// The second pass, after every icon already on this laptop went: the site icons of link macros not fetched yet, one
+    /// request at a time, each sent as it arrives. Off the read loop like the first pass, and ended by the same run.
+    /// </summary>
+    private async Task SendSiteIcons(int run, int size)
+    {
+        var store = macros();
+        var current = store.Macros;
+        for (var slot = 0; slot < current.Count; slot++)
+        {
+            var macro = current[slot];
+            if (Volatile.Read(ref iconRun) != run)
+            {
+                return;
+            }
+
+            if (Favicons.SiteOf(macro) is null || store.Favicons.CachedPath(macro) is not null
+                || await store.Favicons.EnsureAsync(macro, ended.Token).ConfigureAwait(false) is not { } file
+                || LinuxMacroIcons.Render(file, size) is not { } png)
+            {
+                continue;
+            }
+
+            if (!SendIcon(run, current, slot, png))
+            {
+                return;
+            }
+        }
+    }
+
+    /// <summary>One icon in pieces. False once the list or the run moved on, when the caller should stop.</summary>
+    private bool SendIcon(int run, IReadOnlyList<Macro> current, int slot, byte[] png)
+    {
+        foreach (var chunk in MacroIconChunks.Chunks(slot, png))
+        {
+            // The list can be reloaded while this runs, which swaps it. Checked under the send lock, no chunk of
+            // the old list can follow the new one to the phone, where it would land on whatever macro moved into
+            // its slot. The phone asks again for the new list. Checking the run there too keeps a superseded run
+            // from interleaving with the one after it, and a disposed session from writing at all: Dispose moves
+            // the run on before closing anything.
+            lock (frames.SendGate)
+            {
+                if (!ReferenceEquals(macros().Macros, current) || Volatile.Read(ref iconRun) != run)
+                {
+                    return false;
+                }
+
+                frames.Send(new Text((byte)TextKind.MacroIcon, chunk));
+            }
+        }
+
+        return true;
     }
 
     public void Dispose()

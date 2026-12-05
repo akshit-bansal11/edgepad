@@ -45,6 +45,12 @@ internal static class LinuxMacroIcons
     /// </summary>
     public static byte[]? Png(Macro macro, int size = MacroIconChunks.DefaultSize)
     {
+        // A Shortcut's target is a key combination and a Text's is typed text: neither is a path to read a picture from.
+        if (macro.Kind != MacroKind.Open)
+        {
+            return null;
+        }
+
         // Unfiltered for the same reason as Render's catch: this runs on the session's read thread when the phone asks
         // for the icons, and an exception escaping there would drop the phone's connection over one bad icon. Nothing
         // is cached from here, so a failure that was only passing is tried again on the next request.
