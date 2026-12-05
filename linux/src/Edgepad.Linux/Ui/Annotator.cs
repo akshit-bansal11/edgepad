@@ -93,8 +93,9 @@ internal sealed class Annotator : IDisposable
         return qrPair ? $"{features}/{Feature.QrPair}" : features;
     }
 
-    /// <summary>The primary screen in physical pixels; null before the UI is up.</summary>
-    internal static (int Width, int Height)? PrimarySize => primary is { } screen ? (screen.Bounds.Width, screen.Bounds.Height) : null;
+    /// <summary>The primary screen's place and size in the desktop, in pixels; null before the UI is up.</summary>
+    internal static (int X, int Y, int Width, int Height)? PrimaryBounds =>
+        primary is { Bounds: var b } ? (b.X, b.Y, b.Width, b.Height) : null;
 
     /// <summary>Tells every connected phone the features again, after the clipboard switch moved.</summary>
     internal static void FeaturesChanged() => Changed?.Invoke();

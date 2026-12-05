@@ -101,11 +101,11 @@ class AppLinks(
             sink::take
         }
         val peekers = laptops.filter { it.connected && Feature.SCREEN_PEEK in it.state.features }
-        // ponytail: the receiver's per-connection blob budget (256 MB) ends peeks after ~40 min of a picture every 2 s.
+        // No connection budget: the phone asks for each picture and each is capped, and 256 MB ran out in ~40 min.
         sync(BlobRoutes.Lane.PEEK, peekLinks, peekers) { laptop, link ->
             val cap = { kind: Int -> if (kind == BlobKind.SCREEN_PEEK.id) PEEK_MAX_BYTES else null }
             val receiver =
-                BlobReceiver(cap) { _, data, _ ->
+                BlobReceiver(cap, budget = Long.MAX_VALUE) { _, data, _ ->
                     post { if (peekLinks.any { it === link }) onScreenPeek?.invoke(laptop, data) }
                     true
                 }

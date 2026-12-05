@@ -53,7 +53,7 @@ class ClipboardSync(
     private val log: (String) -> Unit = { Log.w(TAG, it) },
 ) {
     private val gate = Any()
-    private val receiver = BlobReceiver({ cap(it) }, ::received)
+    private val receiver = BlobReceiver({ cap(it) }, completed = ::received)
     private val changes = AtomicInteger()
 
     @Volatile private var shared = false

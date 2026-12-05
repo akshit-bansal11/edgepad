@@ -36,14 +36,22 @@ public sealed class StateReporterTests
     [InlineData(800, 600, "1")]
     public void GrimScalesTheLongSideUnderTheLimit(int width, int height, string scale)
     {
-        var arguments = LinuxScreenPeek.Arguments("grim", "/tmp/p.jpg", width, height);
-        Assert.Equal(string.Join(' ', "-t jpeg -q 70 -s", scale, "/tmp/p.jpg"), string.Join(' ', arguments));
+        var arguments = LinuxScreenPeek.Arguments("grim", "/tmp/p.jpg", (0, 0, width, height));
+        Assert.Equal($"-g 0,0 {width}x{height} -t jpeg -q 70 -s {scale} /tmp/p.jpg", string.Join(' ', arguments));
     }
 
     [Fact]
     public void ImportShrinksOnlyAndPassesNoShell()
     {
-        var arguments = LinuxScreenPeek.Arguments("import", "/tmp/p.jpg", 3840, 2160);
-        Assert.Equal("-window root -resize 1280x1280> -quality 70 /tmp/p.jpg", string.Join(' ', arguments));
+        var arguments = LinuxScreenPeek.Arguments("import", "/tmp/p.jpg", (0, 0, 3840, 2160));
+        Assert.Equal("-window root -crop 3840x2160+0+0 -resize 1280x1280> -quality 70 /tmp/p.jpg", string.Join(' ', arguments));
+    }
+
+    [Fact]
+    public void OnlyThePrimaryScreenIsTaken()
+    {
+        // A second monitor left of the primary: the picture must be the primary alone, where the ink is drawn.
+        Assert.Equal("-g 1920,0 2560x1440 -t jpeg -q 70 -s 0.5 /tmp/p.jpg", string.Join(' ', LinuxScreenPeek.Arguments("grim", "/tmp/p.jpg", (1920, 0, 2560, 1440))));
+        Assert.Contains("2560x1440+1920+0", LinuxScreenPeek.Arguments("import", "/tmp/p.jpg", (1920, 0, 2560, 1440)));
     }
 }

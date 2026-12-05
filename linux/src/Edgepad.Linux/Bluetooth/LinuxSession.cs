@@ -596,8 +596,8 @@ internal sealed class LinuxSession : IDisposable
         {
             try
             {
-                var (width, height) = Annotator.PrimarySize ?? (1920, 1080);
-                var jpeg = LinuxScreenPeek.Capture(width, height);
+                var screen = Annotator.PrimaryBounds ?? (0, 0, 1920, 1080);
+                var jpeg = LinuxScreenPeek.Capture(screen);
                 if (jpeg is { Length: > 0 })
                 {
                     sender.Send(BlobKind.ScreenPeek, "", jpeg, () => ended.IsCancellationRequested);

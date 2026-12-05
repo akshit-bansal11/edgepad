@@ -14,10 +14,12 @@ import java.security.MessageDigest
  * reading thread and [reset] on whichever thread turned sharing off, hence the lock. Neither throws.
  *
  * @param cap The most bytes a kind may carry, or null for a kind this side does not take.
+ * @param budget All the blob bytes this connection may send, kept or drained; past it every blob is refused.
  * @param completed Handed the kind, the bytes and their checked SHA-256; false drops them.
  */
 class BlobReceiver(
     private val cap: (Int) -> Long?,
+    private val budget: Long = MAX_CONNECTION_BYTES,
     private val completed: (Int, ByteArray, ByteArray) -> Boolean,
 ) {
     private var buffer: ByteArrayOutputStream? = null
@@ -61,7 +63,7 @@ class BlobReceiver(
     private fun admits(frame: Frame.BlobBegin): Boolean {
         val limit = cap(frame.kind) ?: return false
         return frame.size <= limit &&
-            spent + frame.size <= MAX_CONNECTION_BYTES &&
+            spent + frame.size <= budget &&
             frame.label.none { it.isISOControl() }
     }
 
@@ -91,7 +93,7 @@ class BlobReceiver(
     }
 
     companion object {
-        /** All the blob bytes one connection may send, kept or drained. Past it every blob is refused. */
+        /** The usual [budget]. */
         const val MAX_CONNECTION_BYTES = 256L * 1024 * 1024
 
         private const val SEQ_MASK = 0xFF
