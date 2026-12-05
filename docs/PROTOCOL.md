@@ -530,7 +530,9 @@ edgepad://pair?v=1&i=<laptopId>&s=<secret>&p=<port>&h=<hosts>&n=<name>
   i, s   16 bytes each, base64url without padding. s is a fresh random secret, one per window, dead after one proof,
          after 2 minutes, when the window closes, or when a new code is shown
   p      the link port, decimal 1..65535
-  h      1 to 8 IP literals, comma-joined: dotted-quad IPv4 or IPv6 with no zone; never a name to look up
+  h      1 to 8 IP literals, comma-joined: dotted-quad IPv4 or IPv6 with no zone; never a name to look up. The
+         phone keeps only local ones (IPv4 10/8, 172.16/12, 192.168/16, 169.254/16, 100.64/10; IPv6 fe80::/10,
+         fc00::/7) and refuses a code with none, so a crafted code cannot send it to a host on the internet
   n      the laptop's name, UTF-8 in base64url, at most 255 bytes; optional
   A reader ignores a key it does not know and refuses a repeated key, any v but 1, or any field out of shape.
 ```
@@ -546,7 +548,7 @@ P->L  pkP[65] | nP[16]
         th (QR) = th (PAIR) with mode byte 0x03; PRK = HKDF-Extract(salt = th, ikm = Z)
 P->L  proofP[32]    = HMAC(s, "EDGL1 qr phone" | th)
         the laptop takes s (it is gone from then, right proof or wrong) and compares in constant time;
-        a wrong proof closes and counts a failure
+        a wrong proof, or one of the wrong length, closes and counts a failure
 L->P  proofL[32]    = HMAC(s, "EDGL1 qr laptop" | th)
         the phone keeps nothing unless proofL verifies
         both: PK = Expand(PRK, "EDGL1 pairing key", 32), stored and trusted exactly as after PAIR
