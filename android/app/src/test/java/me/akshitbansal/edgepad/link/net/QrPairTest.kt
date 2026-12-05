@@ -77,6 +77,21 @@ class QrPairTest {
         for ((_, fields) in bad) assertNull(fields["uri"], QrText.read(fields.getValue("uri")))
     }
 
+    private fun withHosts(hosts: String): String =
+        qrLine("QR_URI").getValue("uri").replace("h=192.168.1.23,10.0.0.5", "h=$hosts")
+
+    @Test
+    fun onlyLocalStrictHostsAreKept() {
+        assertNull(QrText.read(withHosts("8.8.8.8")))
+        assertNull(QrText.read(withHosts("1:2:3")))
+        assertNull(QrText.read(withHosts("010.0.0.1")))
+        assertNull(QrText.read(withHosts("2001:db8::1")))
+        assertEquals("192.168.1.5", QrText.read(withHosts("192.168.1.5"))?.hosts?.single()?.hostAddress)
+        assertEquals(listOf("10.0.0.5"), QrText.read(withHosts("8.8.8.8,10.0.0.5"))?.hosts?.map { it.hostAddress })
+        assertEquals(1, QrText.read(withHosts("fe80::1"))?.hosts?.size)
+        assertEquals(1, QrText.read(withHosts("fd00::1"))?.hosts?.size)
+    }
+
     private fun offer(id: ByteArray): ByteArray =
         byteArrayOf(LinkWire.STATUS_OK.toByte()) + id + Vectors.bytes("PAIR_INPUT", "nameL") +
             Vectors.bytes("PAIR_INPUT", "pkL") + Vectors.bytes("PAIR_INPUT", "nL")

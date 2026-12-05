@@ -156,7 +156,12 @@ final class FaviconsTests: XCTestCase {
             kept = result
             finished.fulfill()
         }
-        guard started else { return nil }
+        guard started else {
+            // No fetch began, so `done` never comes; the expectation is still waited on, as XCTest requires.
+            finished.fulfill()
+            wait(for: [finished], timeout: 1)
+            return nil
+        }
         wait(for: [finished], timeout: 10)
         return kept
     }

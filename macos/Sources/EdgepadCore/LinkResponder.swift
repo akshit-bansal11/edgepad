@@ -394,6 +394,9 @@ public final class LinkResponder {
     /// same back, and the phone is kept and trusted exactly as after a typed code.
     private func qrProof(_ body: [UInt8]) throws {
         guard let pairing else { return }
+        // Decoded before the code is taken, and a proof of the wrong length is a wrong proof: it spends the code and
+        // counts as a failed pairing, so a guesser cannot burn codes without the lockout noticing.
+        let decoded = try? LinkWire.decodeTag(body)
         guard var secret = qr?.take() else {
             finish(
                 nil, outcome: .abandoned,
@@ -402,8 +405,9 @@ public final class LinkResponder {
         }
         spent = true
         defer { QrPairing.zero(&secret) }
-        let proof = try LinkWire.decodeTag(body)
-        guard LinkCrypto.fixedTimeEquals(proof, LinkCrypto.qrPhoneProof(secret, transcript)) else {
+        guard let proof = decoded,
+            LinkCrypto.fixedTimeEquals(proof, LinkCrypto.qrPhoneProof(secret, transcript))
+        else {
             refuse("its proof is not from the QR code on this Mac's screen", outcome: .failed)
             return
         }

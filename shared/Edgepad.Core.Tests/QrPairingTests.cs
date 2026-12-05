@@ -239,6 +239,20 @@ public sealed class QrPairingTests : IDisposable
     }
 
     [Fact]
+    public async Task AProofOfTheWrongLengthIsRefusedAndSpendsTheCode()
+    {
+        var secret = qr.Issue();
+
+        var (phone, result) = await ScanAsync(secret, proofFor: _ => new byte[16]);
+
+        Assert.Null(phone.Secure);
+        Assert.Null(result);
+        AssertNotPaired();
+        Assert.False(qr.Showing);
+        Assert.Null(Assert.Single(spent));
+    }
+
+    [Fact]
     public async Task AQrPairingWithNoCodeShowingIsRefused()
     {
         var (phone, result) = await ScanAsync(new byte[QrPairing.SecretLength]);

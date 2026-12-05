@@ -97,7 +97,9 @@ internal static class LinkInitiator
         CryptographicOperations.ZeroMemory(shared);
         try
         {
-            LinkWire.Write(link, LinkWire.Tag(proofFor?.Invoke(transcript) ?? LinkCrypto.QrPhoneProof(secret, transcript)));
+            // A forged proof of the wrong length goes out as it is, as a broken phone would send it.
+            var proof = proofFor?.Invoke(transcript) ?? LinkCrypto.QrPhoneProof(secret, transcript);
+            LinkWire.Write(link, proof.Length == LinkWire.HashLength ? LinkWire.Tag(proof) : proof);
             byte[] tag;
             try
             {

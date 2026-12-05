@@ -223,7 +223,8 @@ class LaptopConnections(
                 end(old)
             }
         }
-        laptop.quickRetryLeft = tapped
+        // A QR target gets no quick retry: it would resume without the secret and fall back to a typed code.
+        laptop.quickRetryLeft = tapped && (target as? Target.Network)?.qrSecret == null
     }
 
     /** Ends [id]'s link and its retries. The laptop stays listed; if it was [selected], the next connected one is. */

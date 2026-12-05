@@ -245,6 +245,18 @@ final class QrPairingTests: XCTestCase {
         XCTAssertEqual(spent, [nil])
     }
 
+    func testAProofOfTheWrongLengthIsRefusedAndSpendsTheCode() throws {
+        let secret = qr.issue()
+
+        let phone = try scan(secret, proofFor: { th in Array(LinkCrypto.qrPhoneProof(secret, th).prefix(5)) })
+
+        XCTAssertNil(phone.key)
+        XCTAssertNil(try XCTUnwrap(results.first))
+        assertNotPaired()
+        XCTAssertFalse(qr.showing)
+        XCTAssertEqual(spent, [nil])
+    }
+
     func testAQrPairingWithNoCodeShowingIsRefused() throws {
         let phone = try scan([UInt8](repeating: 0, count: QrPairing.secretLength))
 

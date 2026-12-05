@@ -68,21 +68,22 @@ internal sealed class PairPhoneWindow
     internal static string Clock(int seconds) =>
         string.Create(CultureInfo.InvariantCulture, $"{seconds / 60}:{seconds % 60:00}");
 
-    /// <summary>Shows a new code, or puts the one up in front with a new code. Call on the UI thread.</summary>
+    /// <summary>
+    /// Shows a new code, or puts the window that is up in front with its code unchanged: a new code while a phone is
+    /// mid-pairing would be spent by that phone's proof for the old one. Call on the UI thread.
+    /// </summary>
     public static void Open(NetworkServer network)
     {
-        // Issued first: it kills the code the window showed, which is the one being replaced.
+        if (current is { } shown)
+        {
+            shown.window.Activate();
+            return;
+        }
+
         var text = network.NewQrText();
         if (text is null)
         {
             Log.Write("Pair a phone: no code, since the network is not listening or has no address.");
-            return;
-        }
-
-        if (current is { } shown)
-        {
-            shown.Replace(text);
-            shown.window.Activate();
             return;
         }
 

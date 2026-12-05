@@ -12,8 +12,15 @@ final class QrPanel {
     /// Shows a new code, or puts the panel that is up in front with a new code.
     func open(_ network: NetworkServer) {
         // Issued first: it kills the code the panel showed, which is the one being replaced.
-        guard let text = network.newQrText(), let picture = QrWindow.picture(text) else {
+        guard let text = network.newQrText() else {
             Log.write("Pair a phone: no code, since the network is not listening or has no address")
+            return
+        }
+        guard let picture = QrWindow.picture(text) else {
+            // A live code nobody can see: withdrawn, and a panel that was up for the old one is closed.
+            network.qr.withdraw()
+            shown?.close()
+            Log.write("Pair a phone: the code could not be drawn")
             return
         }
         if let shown, shown.isOpen {
@@ -149,7 +156,7 @@ private final class QrWindow: NSObject, NSWindowDelegate {
         close()
     }
 
-    private func close() {
+    func close() {
         if panel.isVisible {
             panel.close()
         } else {
