@@ -7,7 +7,6 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
-import me.akshitbansal.edgepad.link.blob.MediaIconStore
 import me.akshitbansal.edgepad.protocol.ActionId
 import kotlin.math.roundToInt
 
@@ -132,7 +131,7 @@ object PieceGeometry {
     ) {
         val px = density * mediaScale
         val halfW = ControlSurface.NOW_PLAYING_WIDTH_DP * px / 2
-        val halfH = (ControlSurface.NOW_PLAYING_HEIGHT_DP + NowPlayingTiles.DOT_ROW) * px / 2
+        val halfH = (ControlSurface.NOW_PLAYING_HEIGHT_DP + NowPlayingTiles.ARROW_ROW) * px / 2
         rect(out, 0, nx * w - halfW, ny * h - halfH, nx * w + halfW, ny * h + halfH)
     }
 
@@ -197,6 +196,7 @@ class SurfacePainter(
     private val nowPlaying = NowPlayingStyles(kit)
     private val transport = TransportStyles(kit)
     private val nowData = NowPlayingData()
+    private val besideData = NowPlayingData()
     private val transportRects = TransportRects()
 
     /** Public so the surface can measure and cut its lines with the paints they are drawn in. */
@@ -217,7 +217,8 @@ class SurfacePainter(
     /**
      * The piece that says what is playing in [look]'s style and parts: logo (or an empty frame), the two text lines
      * and, unless a dial scrubs, the progress line with its thumb at [fraction]. The content slides [shift] px inside
-     * the card for a swipe; a dot per open player sits in the row under it when [players] is two or more.
+     * the card for a swipe or a switch, with the [beside] player's card a card's width away on the side it uncovers.
+     * An arrow in the row under it points each way another player is open.
      */
     fun drawNowPlaying(
         canvas: Canvas,
@@ -228,16 +229,19 @@ class SurfacePainter(
         scrubOnADial: Boolean,
         scrubbing: Boolean,
         fraction: Float,
-        icons: MediaIconStore<Bitmap>,
+        art: Bitmap?,
+        appIcon: Bitmap?,
         titleSize: Float = 0f,
         look: OverlayLook,
         shift: Float = 0f,
-        players: Int = 0,
-        playerIndex: Int = 0,
+        hasPrevious: Boolean = false,
+        hasNext: Boolean = false,
+        beside: CardFace? = null,
+        besideArt: Bitmap? = null,
     ) {
         nowData.shift = shift
-        nowData.players = players
-        nowData.playerIndex = playerIndex
+        nowData.hasPrevious = hasPrevious
+        nowData.hasNext = hasNext
         nowData.app = app
         nowData.titleLine = titleLine
         nowData.subLine = subLine
@@ -245,7 +249,22 @@ class SurfacePainter(
         nowData.fraction = fraction
         nowData.scrubbing = scrubbing
         nowData.noProgress = scrubOnADial
-        nowData.icons = icons
+        nowData.art = art
+        nowData.appIcon = appIcon
+        nowData.beside =
+            beside?.let {
+                // Its own words and pictures at the start of its line, laid out as this card is so the two line up.
+                besideData.app = it.app
+                besideData.titleLine = it.titleLine
+                besideData.subLine = it.subLine
+                besideData.titleSize = it.titleSize
+                besideData.fraction = 0f
+                besideData.scrubbing = false
+                besideData.noProgress = scrubOnADial
+                besideData.art = besideArt
+                besideData.appIcon = it.appIcon
+                besideData
+            }
         nowPlaying.draw(canvas, box, look.style, look, nowData)
     }
 

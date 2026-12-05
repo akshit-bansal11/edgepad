@@ -1,5 +1,7 @@
 package me.akshitbansal.edgepad.surface
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.app.Activity
 import android.content.Context
@@ -21,7 +23,6 @@ import android.view.MotionEvent
 import android.view.RoundedCorner
 import android.view.Surface
 import android.view.View
-import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Toast
@@ -39,6 +40,7 @@ import me.akshitbansal.edgepad.fitText
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.link.Output
 import me.akshitbansal.edgepad.link.OutputName
+import me.akshitbansal.edgepad.link.blob.MediaIconStore
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
@@ -392,20 +394,42 @@ class ControlSurface(
     private val nowPlayingBox = RectF()
 
     // A finger down on the now-playing card with a laptop that switches players: where it went down, and how far
-    // sideways the card follows it. Let go, the card slides back over a press's time from wherever it was.
+    // sideways what plays follows it, the next or previous player's card coming in beside it. Each player is a card
+    // of its own: the first has none before it and the last none after, so a swipe there does not move.
     private var swipingCard = false
     private var swipeX = 0f
     private var swipeY = 0f
     private var cardShift = 0f
-    private var settleFrom = 0f
-    private val cardSettle =
+    private var slideFrom = 0f
+    private var slideTo = 0f
+    private val cardSlide =
         ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = Motion.PRESS
             addUpdateListener {
-                cardShift = settleFrom * (1f - it.animatedFraction)
+                cardShift = slideFrom + (slideTo - slideFrom) * it.animatedFraction
                 invalidate()
             }
+            addListener(
+                object : AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: Animator) {
+                        if (cardShift == 0f) outgoing = null
+                        // Slid all the way for a swipe: the laptop sends the new card, or the old one comes back.
+                        if (cardShift != 0f && !swipingCard) postDelayed(switchUnanswered, SWITCH_WAIT_MS)
+                    }
+                },
+            )
         }
+
+    // Each open player's card as it last stood still, by its place among them, to slide in beside the one playing
+    // now. The places move when a player opens or closes, so the cards are forgotten when the count changes.
+    private val faces = HashMap<Int, CardFace>()
+    private var facesCount = 0
+    private var shownIndex = -1
+    private var faceKey = ""
+
+    // The card sliding out while the laptop's switch to another player slides the new one in.
+    private var outgoing: CardFace? = null
+    private val rememberFace = Runnable { keepFace() }
+    private val switchUnanswered = Runnable { slideCard(0f) }
 
     /** The surface's spoken description without the title, and the title last put after it (null: not yet). */
     private var baseDescription = ""
@@ -418,8 +442,7 @@ class ControlSurface(
     private val seekForwardHit = RectF()
     private val transportRects = FloatArray(PieceGeometry.TRANSPORT_RECTS)
 
-    /** The floor over the gesture bar every overlay keeps off, in px, and a centre [OverlayPlacement] writes. */
-    private var placeInset = 0f
+    /** A centre [OverlayPlacement] writes. */
     private val placed = FloatArray(2)
     private var titleLine = ""
     private var titleSize = 0f
@@ -620,8 +643,56 @@ class ControlSurface(
     fun stateChanged() {
         applyState()
         rebuildText()
+        followPlayers()
         widgets.update(state)
         invalidate()
+    }
+
+    /**
+     * Another player came to the card, by a swipe or because it started playing: it slides in from its side, the
+     * one before it sliding out the other way, so the cards are seen to move rather than swap. Also remembers the
+     * card once it has stood still, for the next slide.
+     */
+    private fun followPlayers() {
+        val index = state.mediaIndex
+        val count = state.mediaCount
+        if (count != facesCount) {
+            faces.clear()
+            facesCount = count
+        }
+        val moved = shownIndex >= 0 && index != shownIndex
+        if (moved && count > 1 && switching() && nowPlayingOn && !nowPlayingBox.isEmpty) {
+            outgoing = faces[shownIndex]
+            // The new card sits on the side its place is on; a swipe that already slid there lands where it is.
+            val width = nowPlayingBox.width()
+            cardShift = (cardShift + if (index > shownIndex) width else -width).coerceIn(-width, width)
+            if (!swipingCard) slideCard(0f)
+        }
+        shownIndex = index
+        // The laptop sends a new player's title before its place, so a card is only kept once it has stood still.
+        val key = "$index\n${state.app}\n$titleLine"
+        if (key != faceKey) {
+            faceKey = key
+            removeCallbacks(rememberFace)
+            postDelayed(rememberFace, FACE_SETTLE_MS)
+        }
+    }
+
+    /** The card beside the one playing: the one sliding out after a switch, else the one a swipe is uncovering. */
+    private fun besideFace(): CardFace? =
+        when {
+            cardShift == 0f -> null
+            outgoing != null -> outgoing
+            cardShift < 0f -> faces[state.mediaIndex + 1]
+            else -> faces[state.mediaIndex - 1]
+        }
+
+    private fun keepFace() {
+        if (state.mediaCount < 2 || state.app.isEmpty()) return
+        val icons = state.mediaIcons
+        // The app's name under the title: the time it showed would only be stale beside the card playing now.
+        faces[state.mediaIndex] =
+            CardFace(state.app, titleLine, state.app, titleSize, icons.forApp(state.app), icons.playingKey)
     }
 
     private fun applyState() {
@@ -679,12 +750,8 @@ class ControlSurface(
         var cutouts = insets?.displayCutout?.boundingRects.orEmpty()
         if (cutouts.isEmpty()) cutouts = display?.cutout?.boundingRects.orEmpty()
         topShift = strip.cutoutShift(w, cutouts, dp(Space.XS), dp(stripRoom))
-        // Every overlay keeps off the bottom edge by the gesture bar and a margin, so no corner clips a card and no
-        // media piece sits under the bar: one floor, one rule, shared with the layout editor.
-        val navigation = insets?.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())?.bottom ?: 0
-        placeInset = OverlayPlacement.bottomInsetPx(navigation, density)
         layoutPieces(w.toFloat(), h.toFloat())
-        widgets.layout(w.toFloat(), h.toFloat(), placeInset)
+        widgets.layout(w.toFloat(), h.toFloat())
         strip.layout(w, topShift, dp(stripRoom))
         // No ruler runs under the buttons at the top, and neighbours stop short of each other — which is
         // what keeps two dials on the same edge clear of each other.
@@ -784,7 +851,7 @@ class ControlSurface(
             style = style,
             hidden = transportLook.hidden,
         )
-        OverlayPlacement.clampFractions(tx, ty, (box[2] - box[0]) / 2, (box[3] - box[1]) / 2, w, h, placeInset, placed)
+        OverlayPlacement.clampFractions(tx, ty, (box[2] - box[0]) / 2, (box[3] - box[1]) / 2, w, h, placed)
         PieceGeometry.transport(
             w,
             h,
@@ -854,12 +921,12 @@ class ControlSurface(
             // A larger system font drops the sub-line's baseline by the growth; the box's half grows by as much,
             // so the gap to the progress line stays what it was.
             val growth = subLineGrowth(subPaint.textSize, dp(Type.MICRO) * nowLook.scale)
-            tall = nowPx(NOW_PLAYING_HEIGHT_DP + NowPlayingTiles.DOT_ROW) / 2 + growth
+            tall = nowPx(NOW_PLAYING_HEIGHT_DP + NowPlayingTiles.ARROW_ROW) / 2 + growth
         } else {
             half = bounds.width * unit / 2
             tall = bounds.height * unit / 2
         }
-        OverlayPlacement.clampCentre(nx, ny, half, tall, w, h, placeInset, placed)
+        OverlayPlacement.clampCentre(nx, ny, half, tall, w, h, placed)
         nowPlayingBox.set(placed[0] - half, placed[1] - tall, placed[0] + half, placed[1] + tall)
         val touch = dp(Space.TOUCH) / 2
         val line = NowPlayingTiles.progressLine(style, nowLook.hidden)
@@ -870,7 +937,7 @@ class ControlSurface(
 
             // The line sits over the players' dots row, which keeps the box's bottom.
             bounds == null -> {
-                val y = nowPlayingBox.bottom - nowPx(NowPlayingTiles.DOT_ROW)
+                val y = nowPlayingBox.bottom - nowPx(NowPlayingTiles.ARROW_ROW)
                 progressHit.set(nowPlayingBox.left, y - touch, nowPlayingBox.right, y + touch)
             }
 
@@ -1010,6 +1077,8 @@ class ControlSurface(
         if (widgets.active && !dialsHidden) widgets.draw(canvas)
         if (mediaShown()) {
             if (nowPlayingOn) {
+                val icons = state.mediaIcons
+                val beside = besideFace()
                 surfacePainter.drawNowPlaying(
                     canvas,
                     nowPlayingBox,
@@ -1020,12 +1089,15 @@ class ControlSurface(
                     scrubOnADial || state.duration <= 0,
                     scrubbing,
                     if (scrubbing) scrubFraction else playedFraction(),
-                    state.mediaIcons,
+                    icons.get(MediaIconStore.ARTWORK),
+                    icons.forApp(state.app),
                     titleSize,
                     nowLook,
                     cardShift,
-                    if (switching()) state.mediaCount else 0,
-                    state.mediaIndex,
+                    hasPrevious = switching() && state.mediaIndex > 0,
+                    hasNext = switching() && state.mediaIndex < state.mediaCount - 1,
+                    beside = beside,
+                    besideArt = beside?.let { icons.artwork(it.artKey) },
                 )
             }
             if (transportOn) {
@@ -1571,9 +1643,12 @@ class ControlSurface(
             // The card itself, off its buttons and its dot: a slide sideways switches the player.
             media && nowPlayingOn && dial < 0 && switching() && nowPlayingBox.contains(x, y) -> {
                 swipingCard = true
-                swipeX = x
+                // Caught mid-slide, the card goes on from where it is.
+                cardSlide.cancel()
+                removeCallbacks(switchUnanswered)
+                outgoing = null
+                swipeX = x - cardShift
                 swipeY = y
-                cardSettle.cancel()
             }
 
             else -> {
@@ -1608,7 +1683,7 @@ class ControlSurface(
             }
 
             swipingCard -> {
-                cardShift = event.x - swipeX
+                cardShift = pageShift(event.x - swipeX)
             }
 
             activeDial >= 0 -> {
@@ -1772,11 +1847,15 @@ class ControlSurface(
 
             swipingCard -> {
                 swipingCard = false
-                playerSwipe(event.x - swipeX, event.y - swipeY, dp(Space.TOUCH))?.let { step ->
+                val step = playerSwipe(cardShift, event.y - swipeY, dp(Space.TOUCH))
+                if (step == null) {
+                    slideCard(0f)
+                } else {
                     haptic()
                     send(TextKind.MEDIA_SWITCH.frame(step))
+                    // On to where the other card stands; the laptop's answer puts it in the middle (followPlayers).
+                    slideCard(if (step == NEXT_PLAYER) -nowPlayingBox.width() else nowPlayingBox.width())
                 }
-                settleCard()
             }
 
             activeDial >= 0 -> {
@@ -1816,7 +1895,7 @@ class ControlSurface(
         pressedCaption = false
         scrubbing = false
         swipingCard = false
-        settleCard()
+        slideCard(0f)
         fingerCount = 0
         trailLength = 0
         drawingShape = false
@@ -1834,11 +1913,30 @@ class ControlSurface(
     /** Whether this laptop switches players at a swipe of the card (FEATURE mediaswitch). */
     private fun switching(): Boolean = !trackpadOnly && Feature.MEDIA_SWITCH in state.features
 
-    /** The card goes back to its place over [Motion.PRESS], from wherever the finger left it. */
-    private fun settleCard() {
-        if (cardShift == 0f) return
-        settleFrom = cardShift
-        cardSettle.start()
+    /** What plays slides to [target] px over a reveal's time, from wherever it is. */
+    private fun slideCard(target: Float) {
+        // Cancelling ends the slide, which may post the wait for the laptop; it is taken off again here.
+        cardSlide.cancel()
+        removeCallbacks(switchUnanswered)
+        if (cardShift == target) {
+            if (target == 0f) outgoing = null
+            return
+        }
+        slideFrom = cardShift
+        slideTo = target
+        cardSlide.duration = Motion.ms(Motion.REVEAL)
+        cardSlide.start()
+    }
+
+    /**
+     * [dx] as far as there is a card to show: up to one card's width toward the next player or the previous one, and
+     * none past the first or the last.
+     */
+    private fun pageShift(dx: Float): Float {
+        val width = nowPlayingBox.width()
+        val toNext = if (state.mediaIndex < state.mediaCount - 1) width else 0f
+        val toPrevious = if (state.mediaIndex > 0) width else 0f
+        return dx.coerceIn(-toNext, toPrevious)
     }
 
     /** A tap on the pill: a locked pad unlocks, and hidden dials come back. */
@@ -1933,6 +2031,9 @@ class ControlSurface(
 
     override fun onDetachedFromWindow() {
         widgets.detach()
+        cardSlide.cancel()
+        removeCallbacks(switchUnanswered)
+        removeCallbacks(rememberFace)
         wake()
         airMouse?.release()
         releaseDrag()
@@ -2090,9 +2191,13 @@ class ControlSurface(
             info.addAction(AccessibilityNodeInfo.AccessibilityAction(R.id.action_seek_forward, forward))
         }
         // The swipe on the card, for a finger that cannot slide one.
-        if (switching() && state.mediaCount > 1) {
-            info.addAction(action(R.id.action_next_player, R.string.surface_next_player))
-            info.addAction(action(R.id.action_previous_player, R.string.surface_previous_player))
+        if (switching()) {
+            if (state.mediaIndex < state.mediaCount - 1) {
+                info.addAction(action(R.id.action_next_player, R.string.surface_next_player))
+            }
+            if (state.mediaIndex > 0) {
+                info.addAction(action(R.id.action_previous_player, R.string.surface_previous_player))
+            }
         }
         // Labelled with what the strip shows, so the levels are read when the user looks, never announced.
         if (!trackpadOnly) {
@@ -2120,8 +2225,10 @@ class ControlSurface(
             return true
         }
         if (action == R.id.action_next_player || action == R.id.action_previous_player) {
-            if (!switching()) return false
-            send(TextKind.MEDIA_SWITCH.frame(if (action == R.id.action_next_player) NEXT_PLAYER else PREVIOUS_PLAYER))
+            val next = action == R.id.action_next_player
+            val there = if (next) state.mediaIndex < state.mediaCount - 1 else state.mediaIndex > 0
+            if (!switching() || !there) return false
+            send(TextKind.MEDIA_SWITCH.frame(if (next) NEXT_PLAYER else PREVIOUS_PLAYER))
             return true
         }
         val run = accessibilityActions.entries.firstOrNull { it.key.id == action }?.value
@@ -2192,6 +2299,12 @@ class ControlSurface(
 
         /** Issue #56: how long the surface waits with no finger down before it blacks out. */
         private const val IDLE_MS = 10_000L
+
+        /** How long a player's card must stand still before it is kept to slide in beside another. */
+        private const val FACE_SETTLE_MS = 500L
+
+        /** How long a swiped card waits for the laptop to switch before the old one slides back. */
+        private const val SWITCH_WAIT_MS = 1500L
 
         /** A one-finger touch this long counts as having tried press and hold. */
         private const val HOLD_HINT_MS = TrackpadRecognizer.HOLD_MS

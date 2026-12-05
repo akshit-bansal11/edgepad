@@ -1,7 +1,6 @@
 package me.akshitbansal.edgepad.surface
 
 import me.akshitbansal.edgepad.R
-import me.akshitbansal.edgepad.Space
 
 /** One part of an overlay that the owner can hide. The order inside [Overlay.hideable] is the stored bit order. */
 enum class OverlayPart(
@@ -204,12 +203,6 @@ object OverlayRules {
 
 /** The one rule that keeps an overlay's box on the screen: the surface, the editor's drawing and its drags use it. */
 object OverlayPlacement {
-    /** The floor under the bottom navigation bar, in px. */
-    fun bottomInsetPx(
-        navigationBottom: Int,
-        density: Float,
-    ): Float = navigationBottom + Space.M * density
-
     /** Writes the centre, in px, of a box of half size [halfW] x [halfH] wanted at ([fx], [fy]), into [out]. */
     fun clampCentre(
         fx: Float,
@@ -218,11 +211,10 @@ object OverlayPlacement {
         halfH: Float,
         w: Float,
         h: Float,
-        bottomInset: Float,
         out: FloatArray,
     ) {
         out[0] = (fx * w).coerceIn(halfW, maxOf(w - halfW, halfW))
-        out[1] = (fy * h).coerceIn(halfH, maxOf(h - halfH - bottomInset, halfH))
+        out[1] = (fy * h).coerceIn(halfH, maxOf(h - halfH, halfH))
     }
 
     /** As [clampCentre], written as fractions of the surface, for a drag or a nudge to store. */
@@ -233,10 +225,9 @@ object OverlayPlacement {
         halfH: Float,
         w: Float,
         h: Float,
-        bottomInset: Float,
         out: FloatArray,
     ) {
-        clampCentre(fx, fy, halfW, halfH, w, h, bottomInset, out)
+        clampCentre(fx, fy, halfW, halfH, w, h, out)
         out[0] /= w
         out[1] /= h
     }

@@ -4,6 +4,7 @@ import android.content.res.ColorStateList
 import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
 import android.view.Gravity
@@ -36,6 +37,10 @@ private const val EMPTY_ICON_DP = 30f
 // A Shortcut or Text macro's card sits inside the picture's box as a smaller tile, the glyph inside that card.
 private const val CARD_INSET = 0.2f
 private const val GLYPH_INSET = 0.28f
+
+// A scene chip's play button: a solid accent disc with the triangle in it.
+private const val SCENE_PLAY_DP = 20f
+private const val SCENE_PLAY_INSET = 0.24f
 
 /**
  * The laptop's macro slots, as a grid of buttons. A tap hands back the slot's index and nothing else —
@@ -190,10 +195,7 @@ class MacroScreen(
         val chip = ui.chip(label, false, on) { select(number) }
         chip.isSelected = on
         if (folder?.scene == true) {
-            val side = ui.dp(Space.M)
-            val play = checkNotNull(ui.context.getDrawable(R.drawable.ic_play)).mutate()
-            play.setTint(chip.currentTextColor)
-            play.setBounds(0, 0, side, side)
+            val play = scenePlay(on)
             chip.setCompoundDrawablesRelative(play, null, null, null)
             chip.compoundDrawablePadding = ui.dp(Space.XS)
             chip.contentDescription = ui.string(R.string.macros_scene_chip, folder.name)
@@ -247,6 +249,23 @@ class MacroScreen(
                 onLaunch = { onScene(number) },
                 onEdit = { select(number) },
             ).also { it.show(owner) }
+    }
+
+    /**
+     * A scene's play button: a solid accent disc with a solid triangle in it. On the chosen chip, itself filled with
+     * the accent, the two colours swap so the button still shows.
+     */
+    private fun scenePlay(chosen: Boolean): Drawable {
+        val disc =
+            GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(if (chosen) ui.palette.onAccent else ui.palette.accent)
+            }
+        val glyph = checkNotNull(ui.context.getDrawable(R.drawable.ic_play_solid)).mutate()
+        glyph.setTint(if (chosen) ui.palette.accent else ui.palette.onAccent)
+        val triangle = InsetDrawable(glyph, SCENE_PLAY_INSET)
+        val side = ui.dp(SCENE_PLAY_DP)
+        return LayerDrawable(arrayOf(disc, triangle)).apply { setBounds(0, 0, side, side) }
     }
 
     /** A keyboard, T or terminal on a card: a Shortcut, Text or Command macro with no picture; else null. */

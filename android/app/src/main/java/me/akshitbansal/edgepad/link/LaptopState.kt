@@ -460,10 +460,10 @@ class LaptopState(
     private fun heardTitle(text: String) {
         nowPlaying = text
         nowPlayingFull = ""
-        // The title comes before the new track's cover, so dropping the old cover here never drops the new one.
+        // The title comes before the new track's cover, so the cover that follows is filed under this track.
         if (text.isNotEmpty() && text != track) {
-            if (track.isNotEmpty()) mediaIcons.trackChanged()
             track = text
+            mediaIcons.nowPlaying(player, track)
         }
     }
 
@@ -475,12 +475,13 @@ class LaptopState(
         return true
     }
 
-    /** A new player is on the card: the old one's icon and artwork go, and the laptop sends the new ones. */
+    /** A new player is on the card: the old one's icon goes, and the laptop sends the new one. Covers stay filed. */
     private fun heardApp(text: String) {
         // Empty means nothing is playing, and the same player coming back is not sent its icon again.
         if (text.isNotEmpty()) {
             if (text != player) mediaIcons.appChanged()
             player = text
+            mediaIcons.nowPlaying(player, track)
         }
         app = text
     }

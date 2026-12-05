@@ -108,7 +108,7 @@ class WidgetDefaultsTest {
                 nowPlaying.defaultX * w,
                 (if (w > h) nowPlaying.landscapeY else nowPlaying.defaultY) * h,
                 ControlSurface.NOW_PLAYING_WIDTH_DP * density,
-                (ControlSurface.NOW_PLAYING_HEIGHT_DP + NowPlayingTiles.DOT_ROW) * density,
+                (ControlSurface.NOW_PLAYING_HEIGHT_DP + NowPlayingTiles.ARROW_ROW) * density,
             ),
         )
         val transport = MediaPiece.TRANSPORT

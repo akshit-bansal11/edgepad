@@ -21,6 +21,7 @@ class MediaIconStoreTest {
     @Test
     fun artworkHasItsOwnSlot() {
         repeat(9) { store.put("app$it", png) }
+        store.nowPlaying("app8", "Song")
         store.put(MediaIconStore.ARTWORK, png)
         assertNotNull(store.get(MediaIconStore.ARTWORK))
         assertNotNull(store.get("app8"))
@@ -37,22 +38,32 @@ class MediaIconStoreTest {
     }
 
     @Test
-    fun aChangeOfAppDropsTheArtworkAndLeavesTheOtherNamedIconsAlone() {
-        store.put("Spotify", png)
+    fun eachTrackKeepsItsOwnCoverSoSwitchingBackShowsItAtOnce() {
+        store.nowPlaying("Spotify", "Song")
         store.put(MediaIconStore.ARTWORK, png)
+        val spotify = store.playingKey
         store.appChanged()
+        store.nowPlaying("VLC", "Film")
         assertNull(store.get(MediaIconStore.ARTWORK))
-        assertNotNull(store.get("Spotify"))
+        store.put(MediaIconStore.ARTWORK, png)
+        store.nowPlaying("Spotify", "Song")
+        assertNotNull(store.get(MediaIconStore.ARTWORK))
+        assertEquals(spotify, store.playingKey)
+        assertNotNull(store.artwork(spotify))
     }
 
     @Test
-    fun aNewTrackDropsOnlyTheArtwork() {
-        store.put("Spotify", png)
+    fun aNewTrackShowsNoCoverUntilItsOwnArrives() {
+        store.nowPlaying("Spotify", "One")
         store.put(MediaIconStore.ARTWORK, png)
-        store.trackChanged()
+        store.nowPlaying("Spotify", "Two")
         assertNull(store.get(MediaIconStore.ARTWORK))
-        assertNotNull(store.get("Spotify"))
-        assertNotNull(store.forApp("Spotify"))
+    }
+
+    @Test
+    fun aCoverWithNothingNamedIsNotKept() {
+        store.put(MediaIconStore.ARTWORK, png)
+        assertNull(store.get(MediaIconStore.ARTWORK))
     }
 
     @Test

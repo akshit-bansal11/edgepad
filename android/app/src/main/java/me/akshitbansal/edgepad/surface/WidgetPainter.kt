@@ -287,11 +287,10 @@ class WidgetPainter(
         return changed
     }
 
-    /** Sizes and places every box for a surface [w] by [h] px, kept [bottomInset] px off the bottom edge. */
+    /** Sizes and places every box for a surface [w] by [h] px. */
     fun layout(
         w: Float,
         h: Float,
-        bottomInset: Float = 0f,
     ) {
         node.setPosition(0, 0, w.toInt(), h.toInt())
         dirty = true
@@ -310,7 +309,7 @@ class WidgetPainter(
             val s = fitScale(look.scale, bw, bh, w, h)
             val (fx, fy) = slot.at
             // Kept on the screen whatever the fraction says, at the size it is drawn.
-            OverlayPlacement.clampCentre(fx, fy, bw * s / 2, bh * s / 2, w, h, bottomInset, centre)
+            OverlayPlacement.clampCentre(fx, fy, bw * s / 2, bh * s / 2, w, h, centre)
             val cx = centre[0]
             val cy = centre[1]
             slot.box.set(cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)

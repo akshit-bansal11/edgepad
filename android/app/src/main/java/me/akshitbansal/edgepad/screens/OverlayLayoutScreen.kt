@@ -8,7 +8,6 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.RoundedCorner
 import android.view.View
-import android.view.WindowInsets
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeProvider
 import android.widget.FrameLayout
@@ -19,7 +18,6 @@ import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.buzz
-import me.akshitbansal.edgepad.link.blob.MediaIconStore
 import me.akshitbansal.edgepad.protocol.BatteryKind
 import me.akshitbansal.edgepad.surface.BatteryChips
 import me.akshitbansal.edgepad.surface.BatteryRow
@@ -197,8 +195,6 @@ object OverlayLayoutScreen {
         private val fontScale = context.resources.configuration.fontScale
         private val panel = OverlayPanel()
 
-        // The floor under the navigation bar the surface keeps every overlay above, in px.
-        private var placeInset = 0f
         private val half = FloatArray(2)
         private val placed = FloatArray(2)
         private val previewBox = RectF()
@@ -218,7 +214,6 @@ object OverlayLayoutScreen {
 
         // The part that cannot be moved is the same painter with every colour at 38 %: no layer, no bitmap.
         private val dimPainter = newPainter(true)
-        private val icons = MediaIconStore(MediaIconStore.Companion::decodeBitmap)
         private var perimeter = Perimeter(1f, 1f, 1f)
         private val dials: List<Dial> =
             run {
@@ -326,18 +321,6 @@ object OverlayLayoutScreen {
         // places it, and on the surface it sits behind them. Rebuilt when the size is known, so drawing allocates nothing.
         private val ghosts = ArrayList<RectF>()
 
-        override fun onAttachedToWindow() {
-            super.onAttachedToWindow()
-            readInset()
-        }
-
-        /** The same floor the surface reads: the navigation bar's height whether or not it shows, and a margin. */
-        private fun readInset() {
-            val insets = rootWindowInsets
-            val navigation = insets?.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars())?.bottom ?: 0
-            placeInset = OverlayPlacement.bottomInsetPx(navigation, density)
-        }
-
         override fun onSizeChanged(
             w: Int,
             h: Int,
@@ -367,7 +350,6 @@ object OverlayLayoutScreen {
             w: Int,
             h: Int,
         ) {
-            readInset()
             var round = 0
             val insets = rootWindowInsets
             if (insets != null) {
@@ -547,7 +529,7 @@ object OverlayLayoutScreen {
             halves(item, true)
             val w = width.toFloat()
             val h = height.toFloat()
-            OverlayPlacement.clampFractions(x, y, half[0], half[1], w, h, placeInset, placed)
+            OverlayPlacement.clampFractions(x, y, half[0], half[1], w, h, placed)
             return placed[0] to placed[1]
         }
 
@@ -568,7 +550,6 @@ object OverlayLayoutScreen {
                 half[1],
                 width.toFloat(),
                 height.toFloat(),
-                placeInset,
                 placed,
             )
             val cx = placed[0]
@@ -669,9 +650,12 @@ object OverlayLayoutScreen {
                     scrubOnADial,
                     false,
                     SAMPLE_PLAYED,
-                    icons,
+                    null,
+                    null,
                     look = look,
-                    players = SAMPLE_PLAYERS,
+                    // Both arrows, so their row is seen where the card is placed.
+                    hasPrevious = true,
+                    hasNext = true,
                 )
                 return
             }
@@ -801,9 +785,6 @@ object OverlayLayoutScreen {
             const val SAMPLE_POSITION = 84
             const val SAMPLE_DURATION = 210
             const val SAMPLE_PLAYED = 0.4f
-
-            /** Open players shown as dots in the card, so its row is seen where the card is placed. */
-            const val SAMPLE_PLAYERS = 3
 
             /** Any name the logo store has no icon for: the surface then draws its generic note. */
             const val SAMPLE_APP = "player"
