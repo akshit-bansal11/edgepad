@@ -245,7 +245,7 @@ internal class NowPlayingData {
  * What one open player's card showed when it was last on the card, so it can slide in beside the one playing now:
  * its words as they were laid out, the laptop's icon for it, and the key its cover is filed under.
  */
-internal class CardFace(
+class CardFace(
     val app: String,
     val titleLine: String,
     val subLine: String,
