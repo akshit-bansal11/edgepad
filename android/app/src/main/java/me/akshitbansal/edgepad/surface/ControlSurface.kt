@@ -917,11 +917,13 @@ class ControlSurface(
             // On a narrow screen the dials leave less than the minimum; the minimum wins and the box overlaps them.
             val roomMax = maxOf(w - 2 * dp(painter.halfLengthDp + Space.L) - fixed, nowPx(NOW_PLAYING_MIN_TEXT_DP))
             val text = maxOf(titlePaint.measureText(titleLine), subPaint.measureText(subLine))
-            half = (fixed + text.coerceIn(nowPx(NOW_PLAYING_MIN_TEXT_DP), roomMax)) / 2
+            // And a strip at each side for the arrow to the player before or after.
+            val content = fixed + text.coerceIn(nowPx(NOW_PLAYING_MIN_TEXT_DP), roomMax)
+            half = content / 2 + nowPx(NowPlayingTiles.ARROW_SIDE)
             // A larger system font drops the sub-line's baseline by the growth; the box's half grows by as much,
             // so the gap to the progress line stays what it was.
             val growth = subLineGrowth(subPaint.textSize, dp(Type.MICRO) * nowLook.scale)
-            tall = nowPx(NOW_PLAYING_HEIGHT_DP + NowPlayingTiles.ARROW_ROW) / 2 + growth
+            tall = nowPx(NOW_PLAYING_HEIGHT_DP) / 2 + growth
         } else {
             half = bounds.width * unit / 2
             tall = bounds.height * unit / 2
@@ -935,10 +937,11 @@ class ControlSurface(
                 progressHit.setEmpty()
             }
 
-            // The line sits over the players' dots row, which keeps the box's bottom.
+            // The line runs along the box's bottom, between the arrows' strips.
             bounds == null -> {
-                val y = nowPlayingBox.bottom - nowPx(NowPlayingTiles.ARROW_ROW)
-                progressHit.set(nowPlayingBox.left, y - touch, nowPlayingBox.right, y + touch)
+                val y = nowPlayingBox.bottom
+                val side = nowPx(NowPlayingTiles.ARROW_SIDE)
+                progressHit.set(nowPlayingBox.left + side, y - touch, nowPlayingBox.right - side, y + touch)
             }
 
             line == null -> {

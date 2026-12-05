@@ -130,8 +130,8 @@ object PieceGeometry {
         out: FloatArray,
     ) {
         val px = density * mediaScale
-        val halfW = ControlSurface.NOW_PLAYING_WIDTH_DP * px / 2
-        val halfH = (ControlSurface.NOW_PLAYING_HEIGHT_DP + NowPlayingTiles.ARROW_ROW) * px / 2
+        val halfW = (ControlSurface.NOW_PLAYING_WIDTH_DP / 2 + NowPlayingTiles.ARROW_SIDE) * px
+        val halfH = ControlSurface.NOW_PLAYING_HEIGHT_DP * px / 2
         rect(out, 0, nx * w - halfW, ny * h - halfH, nx * w + halfW, ny * h + halfH)
     }
 
@@ -218,7 +218,7 @@ class SurfacePainter(
      * The piece that says what is playing in [look]'s style and parts: logo (or an empty frame), the two text lines
      * and, unless a dial scrubs, the progress line with its thumb at [fraction]. The content slides [shift] px inside
      * the card for a swipe or a switch, with the [beside] player's card a card's width away on the side it uncovers.
-     * An arrow in the row under it points each way another player is open.
+     * An arrow at each side points each way another player is open.
      */
     fun drawNowPlaying(
         canvas: Canvas,

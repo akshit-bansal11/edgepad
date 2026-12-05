@@ -17,8 +17,8 @@ import me.akshitbansal.edgepad.Type
 object NowPlayingTiles {
     const val UNIT_DP = 1f
 
-    /** The row under the content that holds the arrows to the other open players, in tile units (dp in style 0). */
-    const val ARROW_ROW = 14f
+    /** The room at each side of the card for the arrow to the player before or after, in tile units (dp in style 0). */
+    const val ARROW_SIDE = 16f
     private const val SLOTS = 32
     private const val PAD = 4f
     private val ICON = OverlayRules.bit(Overlay.NOW_PLAYING, OverlayPart.APP_ICON)
@@ -153,11 +153,12 @@ object NowPlayingTiles {
             val i = style * SLOTS + h
             val fx = p.frameX
             val fy = p.frameY
-            // The arrows' row is inside the box and a card's frame, so whatever the box clears they clear too.
-            val bottom = box[3] + fy + ARROW_ROW
-            BOUNDS[i] = TileBounds(box[0] - fx - PAD, box[1] - fy - PAD, box[2] + fx + PAD, bottom + PAD)
+            // The arrows' room is inside the box, outside a card's frame, so whatever the box clears they clear too.
+            val side = PAD + ARROW_SIDE
+            val bottom = box[3] + fy
+            BOUNDS[i] = TileBounds(box[0] - fx - side, box[1] - fy - PAD, box[2] + fx + side, bottom + PAD)
             if (fx > 0f) FRAMES[i] = TileBounds(box[0] - fx, box[1] - fy, box[2] + fx, bottom)
-            ARROWS[i] = box[3] + (if (fx > 0f) fy + ARROW_ROW else PAD + ARROW_ROW) / 2
+            ARROWS[i] = (box[1] + box[3]) / 2
             val t = p.track
             if (progress && t != null) LINES[i] = TileBounds(t[0], t[1] - lift, t[2], t[1] - lift)
             LIFTS[i] = lift
@@ -259,6 +260,7 @@ internal class NowPlayingStyles(
     private val kit: MediaKit,
 ) {
     private val fillTint = SurfacePainter.withAlpha(kit.accent, FILL_ALPHA)
+    private val inner = RectF()
 
     fun draw(
         canvas: Canvas,
@@ -276,10 +278,11 @@ internal class NowPlayingStyles(
         canvas.clipRect(bounds.left, bounds.top, bounds.right, bounds.bottom)
         backdrop(canvas, style, look, data)
         val arrowsY = NowPlayingTiles.arrowsY(style, look.hidden)
-        arrows(canvas, bounds.left + ARROW_INSET, bounds.right - ARROW_INSET, arrowsY, ARROW_SIZE, data)
+        val mid = NowPlayingTiles.ARROW_SIDE / 2
+        arrows(canvas, bounds.left + mid, bounds.right - mid, arrowsY, ARROW_SIZE, data)
         // A swipe slides what plays inside the card, cut at the card's edge; the card itself does not move.
         canvas.save()
-        clipToCard(canvas, style, look)
+        clipToCard(canvas, style, look, bounds)
         canvas.translate(data.shift / scale, 0f)
         content(canvas, style, look, data)
         val beside = data.beside
@@ -349,6 +352,7 @@ internal class NowPlayingStyles(
         canvas: Canvas,
         style: Int,
         look: OverlayLook,
+        bounds: TileBounds,
     ) {
         when (style) {
             2, 7 -> {
@@ -358,6 +362,12 @@ internal class NowPlayingStyles(
 
             6 -> {
                 canvas.clipRect(26f, 60f, 280f, 100f)
+            }
+
+            // Clear of the arrows at the sides.
+            else -> {
+                val side = NowPlayingTiles.ARROW_SIDE
+                canvas.clipRect(bounds.left + side, bounds.top, bounds.right - side, bounds.bottom)
             }
         }
     }
@@ -389,7 +399,7 @@ internal class NowPlayingStyles(
         data: NowPlayingData,
         paint: Paint = kit.tStroke,
     ) {
-        paint.color = kit.dim
+        paint.color = kit.ink
         paint.strokeWidth = size / ARROW_STROKE
         val half = size / 2
         val reach = size / 4
@@ -654,22 +664,22 @@ internal class NowPlayingStyles(
         look: OverlayLook,
         data: NowPlayingData,
     ) {
-        // The arrows keep the bottom row; the swipe moves the rest, cut at the box (and the thumb's reach below it).
-        val bottom = box.bottom - kit.nowPx(NowPlayingTiles.ARROW_ROW)
-        val inset = kit.nowPx(ARROW_INSET)
-        val arrowsY = (bottom + box.bottom) / 2
-        arrows(canvas, box.left + inset, box.right - inset, arrowsY, kit.nowPx(ARROW_SIZE), data, kit.stroke)
+        // The arrows take a strip at each side; what plays slides in between, cut there and at the thumb's reach.
+        val side = kit.nowPx(NowPlayingTiles.ARROW_SIDE)
+        val arrow = kit.nowPx(ARROW_SIZE)
+        arrows(canvas, box.left + side / 2, box.right - side / 2, box.centerY(), arrow, data, kit.stroke)
         // The shared px stroke is left a hairline, as the progress line leaves it.
         kit.stroke.strokeWidth = kit.dp(Space.HAIR)
+        inner.set(box.left + side, box.top, box.right - side, box.bottom)
         val thumb = kit.dp(THUMB_HELD_DP) / 2
         canvas.save()
-        canvas.clipRect(box.left - thumb, box.top, box.right + thumb, bottom + thumb)
+        canvas.clipRect(inner.left - thumb, box.top, inner.right + thumb, box.bottom + thumb)
         canvas.translate(data.shift, 0f)
-        style1Content(canvas, box, bottom, look, data)
+        style1Content(canvas, inner, inner.bottom, look, data)
         val beside = data.beside
         if (beside != null && data.shift != 0f) {
             canvas.translate(if (data.shift < 0f) box.width() else -box.width(), 0f)
-            style1Content(canvas, box, bottom, look, beside)
+            style1Content(canvas, inner, inner.bottom, look, beside)
         }
         canvas.restore()
     }
@@ -753,12 +763,11 @@ internal class NowPlayingStyles(
         const val PROGRESS_BELOW_DP = 16f
         const val PROGRESS_STROKE_DP = 2f
 
-        /** The arrows to the other players, in tile units (dp in the first style): tall, in from the card's sides. */
-        const val ARROW_SIZE = 8f
-        const val ARROW_INSET = 12f
+        /** How tall the arrows to the other players are, in tile units (dp in the first style). */
+        const val ARROW_SIZE = 14f
 
         /** An arrow's height over its stroke's width. */
-        const val ARROW_STROKE = 5f
+        const val ARROW_STROKE = 7f
 
         /** The progress line's dot in the tile styles, at rest and held, in tile units. */
         const val TILE_THUMB = 4f
