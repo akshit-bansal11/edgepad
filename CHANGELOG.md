@@ -13,6 +13,7 @@ No wire-protocol change: the protocol stays at version 6.
 
 ### Changed
 
+- **Phone: the AI usage overlay shows the week and when each limit resets.** Every style draws the shortest window and the week side by side or one over the other, each with "Resets in …" under it, counting down with the minute.
 - **Phone: Stats is one page.** The Network page is gone. A **Test speed** button sits beside the download and upload speeds, and the result appears under them. The phone no longer watches its own Wi-Fi link for that page.
 - **Phone: one permission fewer.** Edgepad no longer asks Android for Wi-Fi state (`ACCESS_WIFI_STATE`); only the old Network page read it, and the Data uses page no longer lists it.
 
