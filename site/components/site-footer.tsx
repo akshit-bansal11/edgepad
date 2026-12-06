@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DISCORD, REPO } from "@/lib/nav";
+import { DISCORD, REPO, SUPPORT_EMAIL } from "@/lib/nav";
 
 const LINK =
   "press text-dim hover:text-foreground flex min-h-11 items-center rounded-lg transition-colors";
@@ -36,6 +36,9 @@ export function SiteFooter() {
           </a>
           <a href={DISCORD} target="_blank" rel="noreferrer noopener" className={LINK}>
             Discord
+          </a>
+          <a href={`mailto:${SUPPORT_EMAIL}`} className={LINK}>
+            {SUPPORT_EMAIL}
           </a>
           <a
             href={`${REPO}/blob/main/CHANGELOG.md`}

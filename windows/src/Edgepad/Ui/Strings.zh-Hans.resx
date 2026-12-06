@@ -75,6 +75,9 @@
   <data name="Menu_Discord" xml:space="preserve">
     <value>Discord(&amp;O)</value>
   </data>
+  <data name="Menu_Support" xml:space="preserve">
+    <value>发邮件给支持(&amp;E)</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>退出 Edgepad(&amp;Q)</value>
   </data>

@@ -33,6 +33,9 @@
   <data name="Menu_Documentation" xml:space="preserve">
     <value>ドキュメント</value>
   </data>
+  <data name="Menu_Support" xml:space="preserve">
+    <value>サポートにメール</value>
+  </data>
   <data name="Menu_OpenLog" xml:space="preserve">
     <value>ログを開く</value>
   </data>
@@ -146,6 +149,9 @@
   </data>
   <data name="What_Documentation" xml:space="preserve">
     <value>ドキュメント</value>
+  </data>
+  <data name="What_Support" xml:space="preserve">
+    <value>サポートのメール</value>
   </data>
   <data name="What_Log" xml:space="preserve">
     <value>ログ</value>

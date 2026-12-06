@@ -40,6 +40,9 @@
   <data name="Menu_Documentation" xml:space="preserve">
     <value>Documentation</value>
   </data>
+  <data name="Menu_Support" xml:space="preserve">
+    <value>Email support</value>
+  </data>
   <data name="Menu_OpenLog" xml:space="preserve">
     <value>Open log</value>
   </data>
@@ -153,6 +156,9 @@
   </data>
   <data name="What_Documentation" xml:space="preserve">
     <value>the documentation</value>
+  </data>
+  <data name="What_Support" xml:space="preserve">
+    <value>the support email</value>
   </data>
   <data name="What_Log" xml:space="preserve">
     <value>the log</value>

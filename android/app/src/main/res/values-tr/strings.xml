@@ -326,6 +326,7 @@
   <string name="background_preview_description">Kumanda alanı arka planının önizlemesi</string>
   <string name="guide_title">Kılavuz</string>
   <string name="documentation_title">Belgeler</string>
+  <string name="support_title">Desteğe e-posta gönder</string>
 
   <!-- Dials -->
   <string name="dial_volume">Ses</string>

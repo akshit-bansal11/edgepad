@@ -329,6 +329,7 @@
   <string name="background_preview_description">Vorschau des Hintergrunds der Steuerfläche</string>
   <string name="guide_title">Anleitung</string>
   <string name="documentation_title">Dokumentation</string>
+  <string name="support_title">Support per E-Mail</string>
 
   <!-- Dials -->
   <string name="dial_volume">Lautstärke</string>

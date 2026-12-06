@@ -1523,6 +1523,7 @@ class MainActivity :
                         onGuide = { openFrom(Screen.SETTINGS_HELP, Screen.GUIDE) },
                         onDocumentation = { open(getString(R.string.documentation_url)) },
                         onDiscord = { open(DISCORD_URL) },
+                        onSupport = { open("mailto:" + getString(R.string.support_email)) },
                     ) { navigateBack() }
                 }
 

@@ -75,6 +75,9 @@
   <data name="Menu_Discord" xml:space="preserve">
     <value>Dis&amp;cord</value>
   </data>
+  <data name="Menu_Support" xml:space="preserve">
+    <value>&amp;Napisz do pomocy</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Zakoń&amp;cz Edgepad</value>
   </data>

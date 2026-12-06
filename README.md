@@ -275,7 +275,7 @@ Edgepad is free and stays free. If it is useful to you and you would like to say
 - **[PayPal](https://paypal.me/AkshitBansal141)**, from anywhere.
 - **UPI**, from any UPI app in India: `artistbansal2004@okaxis`
 
-A star, a bug report or telling someone about it helps as much. Questions, ideas and setups are welcome on the [Discord server](https://discord.gg/3TmAEYzX5).
+A star, a bug report or telling someone about it helps as much. Questions, ideas and setups are welcome on the [Discord server](https://discord.gg/3TmAEYzX5), and anything else at [support@getedgepad.com](mailto:support@getedgepad.com).
 
 ## Featured on
 

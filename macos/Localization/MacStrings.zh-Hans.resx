@@ -165,6 +165,9 @@
   <data name="Menu_Documentation" xml:space="preserve">
     <value>文档</value>
   </data>
+  <data name="Menu_Support" xml:space="preserve">
+    <value>发邮件给支持</value>
+  </data>
   <data name="Menu_OpenLog" xml:space="preserve">
     <value>打开日志</value>
   </data>

@@ -81,6 +81,9 @@
   <data name="Menu_Discord" xml:space="preserve">
     <value>Disc&amp;ord</value>
   </data>
+  <data name="Menu_Support" xml:space="preserve">
+    <value>&amp;Email support</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>&amp;Quit Edgepad</value>
   </data>

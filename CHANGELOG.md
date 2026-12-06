@@ -6,6 +6,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 No wire-protocol change: the protocol stays at version 6.
 
+### Added
+
+- **Email support:** support@getedgepad.com, under Settings › Guide & help on the phone, in the Settings menu of the Windows tray, the Mac menu bar and the Linux tray, in the site footer and in the README.
+
 ### Changed
 
 - **Phone: Stats is one page.** The Network page is gone. A **Test speed** button sits beside the download and upload speeds, and the result appears under them. The phone no longer watches its own Wi-Fi link for that page.
