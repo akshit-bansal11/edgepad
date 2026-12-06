@@ -8,8 +8,7 @@ Everything Edgepad takes or needs, however big or small, so you know what access
 |---|---|---|
 | `BLUETOOTH_CONNECT` | Connect to a laptop you already paired in Android's Bluetooth settings. Never scans for or reads other Bluetooth devices. | Yes, the first time you open Devices |
 | `ACCESS_LOCAL_NETWORK` | Find laptops on your own Wi-Fi and talk to them. | Yes, before the first Wi-Fi search |
-| `ACCESS_NETWORK_STATE` | Tell Wi-Fi, USB tethering and mobile data apart, to find laptops and show your connection. | No |
-| `ACCESS_WIFI_STATE` | This phone's own Wi-Fi link speed, band and signal for the Network page. Never the network name, which would need Location. | No |
+| `ACCESS_NETWORK_STATE` | Tell Wi-Fi, USB tethering and mobile data apart, to find laptops. | No |
 | `CHANGE_WIFI_MULTICAST_STATE` | Needed to find laptops on the Wi-Fi; Android also accepts it as a reason to let the connection service run in the background. | No |
 | `INTERNET` | Carries the link to your laptop over Wi-Fi or USB. Edgepad itself uses the internet only to ask github.com for the newest version and to download an update you chose. | No |
 | `REQUEST_INSTALL_PACKAGES` | Install an Edgepad update you chose to download. | Yes, the first time: allow installs from Edgepad |
@@ -39,7 +38,7 @@ From the laptop to this phone:
 - **Captures and files.** A screenshot or recording only if you chose Save to Phone, and files you send from the laptop.
 - **Clipboard and notifications.** Copied text or an image if clipboard sharing is on, and the laptop's notifications (app, title, short text) if both notification switches are on. Never logged.
 - **Dashboards.** While a dashboard page is open: computer load and disk use, AI session names and states, and AI usage and limits.
-- **Network page.** The laptop's connection type, band, link speed, signal, local address and gateway, and the result of a speed test. Never a Wi-Fi name.
+- **Speed test.** The download and upload speeds and delay from a speed test the laptop runs only when you tap Test speed.
 
 Stays on this phone: the battery, memory, storage and connection figures on the System page are read on the phone, only while that page is open, and are never sent anywhere.
 

@@ -246,7 +246,7 @@ export function ProductSections() {
             },
             {
               title: "Stats",
-              body: "Controls > Stats has System and Network pages, each with a device dropdown. System shows processor, graphics, memory, disks and battery; Network shows download and upload, ping and a speed test that runs only when you tap it. Turn on System stats in the laptop’s Integrations window.",
+              body: "Controls > Stats is one page with a device dropdown. It shows processor, graphics, memory, disks, battery, and download and upload speeds. Test speed beside them runs a speed test only when you tap it. Turn on System stats in the laptop’s Integrations window.",
             },
             {
               title: "Overlays",
@@ -979,13 +979,13 @@ sudo ./install.sh`}
           memory, and only while Share clipboard is on.
         </P>
         <P>
-          <strong>Controls &gt; Stats</strong> has System and Network pages, and a
-          device dropdown for your laptops and this phone. System shows device info,
-          processor, graphics, memory, disks and the battery; Network shows download and
-          upload, ping and a speed test, capped at 25 MB down and 10 MB up, that runs
-          only when you tap it. Turn on System stats in the laptop&apos;s Integrations
-          window. A reading a laptop cannot give shows a dash, and no page shows a Wi-Fi
-          name.
+          <strong>Controls &gt; Stats</strong> is one page, with a device dropdown for
+          your laptops and this phone. It shows device info, processor, graphics, memory,
+          disks, the battery, and download and upload speeds. Test speed beside the speeds
+          runs a speed test, capped at 25 MB down and 10 MB up, only when you tap it, and
+          shows the result under them. Turn on System stats in the laptop&apos;s
+          Integrations window. A reading a laptop cannot give shows a dash, and no page
+          shows a Wi-Fi name.
         </P>
 
         <Sub>Overlays, air mouse and more</Sub>

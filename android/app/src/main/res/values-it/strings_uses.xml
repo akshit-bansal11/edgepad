@@ -16,9 +16,7 @@
   <string name="uses_perm_localnet_title">Rete locale</string>
   <string name="uses_perm_localnet_body">Consente a questo telefono di trovare i portatili sulla tua rete Wi-Fi e di comunicarci. Android lo chiede prima della prima ricerca Wi-Fi.</string>
   <string name="uses_perm_netstate_title">Stato della rete</string>
-  <string name="uses_perm_netstate_body">Dice a Edgepad se sei su Wi-Fi, tethering USB o dati mobili, per trovare i portatili e mostrare la connessione nella pagina Rete. Android non lo chiede.</string>
-  <string name="uses_perm_wifistate_title">Stato del Wi-Fi</string>
-  <string name="uses_perm_wifistate_body">Legge la velocità di collegamento Wi-Fi, la banda e l’intensità del segnale di questo telefono per la pagina Rete. Mai il nome della rete, che richiederebbe la Posizione. Android non lo chiede.</string>
+  <string name="uses_perm_netstate_body">Dice a Edgepad se sei su Wi-Fi, tethering USB o dati mobili, per trovare i portatili. Android non lo chiede.</string>
   <string name="uses_perm_multicast_title">Multicast Wi-Fi</string>
   <string name="uses_perm_multicast_body">Necessario per trovare i portatili sul Wi-Fi. Android lo accetta anche come motivo per far funzionare il servizio di connessione in background. Android non lo chiede.</string>
   <string name="uses_perm_internet_title">Internet</string>
@@ -64,7 +62,7 @@
     <item>Catture e file</item>
     <item>Appunti e notifiche</item>
     <item>Dashboard</item>
-    <item>Pagina Rete</item>
+    <item>Test di velocità</item>
   </string-array>
   <string-array name="uses_in_values">
     <item>Cosa è in riproduzione e in quale app, volume, luminosità, dimensione del display e frequenze di aggiornamento, nome e sistema del portatile, batteria del portatile e dei suoi dispositivi Bluetooth, e il nome dell’uscita audio.</item>
@@ -72,7 +70,7 @@
     <item>Uno screenshot o una registrazione solo se hai scelto Salva sul telefono, e i file che invii dal portatile.</item>
     <item>Testo o immagine copiati se la condivisione appunti è attiva, e le notifiche del portatile (app, titolo, testo breve) se entrambi gli interruttori delle notifiche sono attivi. Mai registrate.</item>
     <item>Mentre una pagina della dashboard è aperta: carico della CPU e uso del disco, nomi e stati delle sessioni AI, e uso e limiti AI.</item>
-    <item>Tipo di connessione del portatile, banda, velocità di collegamento, segnale, indirizzo locale e gateway, e il risultato di un test di velocità. Mai un nome di rete Wi-Fi.</item>
+    <item>Velocità di download e upload e ritardo di un test che il portatile esegue solo quando tocchi Prova la velocità.</item>
   </string-array>
   <string name="uses_local_key">Dati di questo telefono</string>
   <string name="uses_local_value">Batteria, memoria, archiviazione e dati di connessione nella pagina Sistema sono letti su questo telefono, solo mentre quella pagina è aperta, e non vengono mai inviati.</string>

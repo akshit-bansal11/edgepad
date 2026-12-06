@@ -16,9 +16,7 @@
   <string name="uses_perm_localnet_title">Lokales Netzwerk</string>
   <string name="uses_perm_localnet_body">Ermöglicht diesem Handy, Laptops in deinem eigenen WLAN zu finden und mit ihnen zu sprechen. Android fragt vor der ersten WLAN-Suche.</string>
   <string name="uses_perm_netstate_title">Netzwerkstatus</string>
-  <string name="uses_perm_netstate_body">Sagt Edgepad, ob du im WLAN, per USB-Tethering oder über Mobilfunkdaten verbunden bist, um Laptops zu finden und deine Verbindung auf der Seite „Netzwerk“ zu zeigen. Android fragt nicht.</string>
-  <string name="uses_perm_wifistate_title">WLAN-Status</string>
-  <string name="uses_perm_wifistate_body">Liest die Verbindungsgeschwindigkeit, das Band und die Signalstärke des WLAN dieses Handys für die Seite „Netzwerk“. Nie den Namen des Netzwerks, dafür bräuchte es den Standort. Android fragt nicht.</string>
+  <string name="uses_perm_netstate_body">Sagt Edgepad, ob du im WLAN, per USB-Tethering oder über Mobilfunkdaten verbunden bist, um Laptops zu finden. Android fragt nicht.</string>
   <string name="uses_perm_multicast_title">WLAN-Multicast</string>
   <string name="uses_perm_multicast_body">Nötig, um Laptops im WLAN zu finden. Android akzeptiert es außerdem als Grund, den Verbindungsdienst im Hintergrund laufen zu lassen. Android fragt nicht.</string>
   <string name="uses_perm_internet_title">Internet</string>
@@ -64,7 +62,7 @@
     <item>Aufnahmen und Dateien</item>
     <item>Zwischenablage und Benachrichtigungen</item>
     <item>Dashboards</item>
-    <item>Netzwerkseite</item>
+    <item>Tempotest</item>
   </string-array>
   <string-array name="uses_in_values">
     <item>Was gerade läuft und in welcher App, Lautstärke, Helligkeit, Anzeigegröße und Bildwiederholraten, Name und System des Laptops, Akku des Laptops und seiner Bluetooth-Geräte sowie der Name des Audioausgangs.</item>
@@ -72,7 +70,7 @@
     <item>Ein Screenshot oder eine Aufnahme nur, wenn du „Aufs Handy“ gewählt hast, und Dateien, die du vom Laptop sendest.</item>
     <item>Kopierter Text oder ein Bild, wenn die Zwischenablage-Freigabe an ist, und die Benachrichtigungen des Laptops (App, Titel, kurzer Text), wenn beide Benachrichtigungs-Schalter an sind. Nie protokolliert.</item>
     <item>Während eine Dashboard-Seite geöffnet ist: Rechenlast und Festplattenbelegung, Namen und Status von KI-Sitzungen sowie KI-Nutzung und Limits.</item>
-    <item>Verbindungsart, Band, Verbindungsgeschwindigkeit, Signal, lokale Adresse und Gateway des Laptops sowie das Ergebnis eines Geschwindigkeitstests. Nie ein WLAN-Name.</item>
+    <item>Download- und Upload-Geschwindigkeit und Verzögerung eines Tempotests, den der Laptop nur ausführt, wenn du auf „Tempo testen“ tippst.</item>
   </string-array>
   <string name="uses_local_key">Die eigenen Werte dieses Handys</string>
   <string name="uses_local_value">Akku-, Speicher-, Datenspeicher- und Verbindungswerte auf der Seite „System“ werden auf diesem Handy gelesen, nur solange diese Seite offen ist, und nie irgendwohin gesendet.</string>

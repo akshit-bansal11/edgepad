@@ -16,9 +16,7 @@
   <string name="uses_perm_localnet_title">ローカルネットワーク</string>
   <string name="uses_perm_localnet_body">このスマホが、ご自身のWi-Fi上にあるノートPCを見つけて通信できるようにします。初めてWi-Fiを検索する前に、Androidが確認します。</string>
   <string name="uses_perm_netstate_title">ネットワークの状態</string>
-  <string name="uses_perm_netstate_body">Wi-Fi、USBテザリング、モバイルデータのどれを使っているかをEdgepadに伝えます。ノートPCを見つけ、ネットワークページに接続を表示するためです。Androidは確認しません。</string>
-  <string name="uses_perm_wifistate_title">Wi-Fiの状態</string>
-  <string name="uses_perm_wifistate_body">ネットワークページのために、このスマホ自身のWi-Fiのリンク速度、帯域、信号の強さを読み取ります。ネットワーク名は読み取りません。位置情報が必要になるためです。Androidは確認しません。</string>
+  <string name="uses_perm_netstate_body">Wi-Fi、USBテザリング、モバイルデータのどれを使っているかをEdgepadに伝えます。ノートPCを見つけるためです。Androidは確認しません。</string>
   <string name="uses_perm_multicast_title">Wi-Fiマルチキャスト</string>
   <string name="uses_perm_multicast_body">Wi-Fi上でノートPCを見つけるために必要です。Androidは、接続サービスをバックグラウンドで動かす理由としてもこれを受け付けます。Androidは確認しません。</string>
   <string name="uses_perm_internet_title">インターネット</string>
@@ -64,7 +62,7 @@
     <item>キャプチャとファイル</item>
     <item>クリップボードと通知</item>
     <item>ダッシュボード</item>
-    <item>ネットワークページ</item>
+    <item>速度テスト</item>
   </string-array>
   <string-array name="uses_in_values">
     <item>再生中の曲とそのアプリ、音量、明るさ、ディスプレイのサイズとリフレッシュレート、ノートPCの名前とシステム、ノートPCとそのBluetoothデバイスのバッテリー、オーディオ出力の名前。</item>
@@ -72,7 +70,7 @@
     <item>「スマホに保存」を選んだ場合のみのスクリーンショットや録画、およびノートPCから送ったファイル。</item>
     <item>クリップボード共有がオンならコピーしたテキストや画像。両方の通知スイッチがオンなら、ノートPCの通知（アプリ、タイトル、短いテキスト）。ログには残しません。</item>
     <item>ダッシュボードのページが開いている間: コンピューターの負荷とディスク使用量、AIセッションの名前と状態、そしてAIの使用量と上限。</item>
-    <item>ノートPCの接続の種類、帯域、リンク速度、信号、ローカルアドレスとゲートウェイ、そして速度テストの結果。Wi-Fi名は含みません。</item>
+    <item>「速度をテスト」をタップしたときだけノートPCが行う速度テストの、ダウンロード・アップロード速度と遅延。</item>
   </string-array>
   <string name="uses_local_key">このスマホ自身の数値</string>
   <string name="uses_local_value">システムページのバッテリー、メモリ、ストレージ、接続の数値は、このスマホで読み取られます。そのページを開いている間だけで、どこにも送られません。</string>

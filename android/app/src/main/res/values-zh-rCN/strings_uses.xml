@@ -16,9 +16,7 @@
   <string name="uses_perm_localnet_title">本地网络</string>
   <string name="uses_perm_localnet_body">让此手机在你自己的 Wi-Fi 上找到电脑并与之通信。首次搜索 Wi-Fi 前，Android 会询问。</string>
   <string name="uses_perm_netstate_title">网络状态</string>
-  <string name="uses_perm_netstate_body">告诉 Edgepad 你当前使用的是 Wi-Fi、USB 网络共享还是移动数据，以便查找电脑并在“网络”页面显示你的连接。Android 不会询问。</string>
-  <string name="uses_perm_wifistate_title">Wi-Fi 状态</string>
-  <string name="uses_perm_wifistate_body">为“网络”页面读取此手机自身的 Wi-Fi 链路速度、频段和信号强度。从不读取网络名称，那需要位置权限。Android 不会询问。</string>
+  <string name="uses_perm_netstate_body">告诉 Edgepad 你当前使用的是 Wi-Fi、USB 网络共享还是移动数据，以便查找电脑。Android 不会询问。</string>
   <string name="uses_perm_multicast_title">Wi-Fi 组播</string>
   <string name="uses_perm_multicast_body">用于在 Wi-Fi 上查找电脑。Android 也将其视为让连接服务在后台运行的理由。Android 不会询问。</string>
   <string name="uses_perm_internet_title">互联网</string>
@@ -64,7 +62,7 @@
     <item>截取与文件</item>
     <item>剪贴板与通知</item>
     <item>仪表盘</item>
-    <item>网络页面</item>
+    <item>测速</item>
   </string-array>
   <string-array name="uses_in_values">
     <item>正在播放的内容及所在应用、音量、亮度、显示大小和刷新率、电脑名称和系统、电脑及其蓝牙设备的电量，以及音频输出的名称。</item>
@@ -72,7 +70,7 @@
     <item>仅当你选择“发送到手机”时的截图或录屏，以及你从电脑发送的文件。</item>
     <item>若开启剪贴板共享，则为复制的文字或图片；若两个通知开关都开启，则为电脑的通知（应用、标题、简短文字）。从不记录。</item>
     <item>仪表盘页面打开时：电脑负载和磁盘使用、AI 会话名称和状态，以及 AI 用量和限额。</item>
-    <item>电脑的连接类型、频段、链路速度、信号、本地地址和网关，以及测速结果。从不包括 Wi-Fi 名称。</item>
+    <item>仅在你点按“测速”时由电脑进行的测速结果：下载和上传速度以及延迟。</item>
   </string-array>
   <string name="uses_local_key">此手机自身的数据</string>
   <string name="uses_local_value">“系统”页面上的电池、内存、存储和连接数据仅在该页面打开时在此手机上读取，且从不发送到任何地方。</string>

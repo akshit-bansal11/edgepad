@@ -30,7 +30,6 @@ object DataUses {
             Permission("BLUETOOTH_CONNECT", R.string.uses_perm_bluetooth_title, R.string.uses_perm_bluetooth_body),
             Permission("ACCESS_LOCAL_NETWORK", R.string.uses_perm_localnet_title, R.string.uses_perm_localnet_body),
             Permission("ACCESS_NETWORK_STATE", R.string.uses_perm_netstate_title, R.string.uses_perm_netstate_body),
-            Permission("ACCESS_WIFI_STATE", R.string.uses_perm_wifistate_title, R.string.uses_perm_wifistate_body),
             Permission(
                 "CHANGE_WIFI_MULTICAST_STATE",
                 R.string.uses_perm_multicast_title,

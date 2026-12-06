@@ -16,9 +16,7 @@
   <string name="uses_perm_localnet_title">Yerel ağ</string>
   <string name="uses_perm_localnet_body">Bu telefonun kendi Wi-Fi ağınızdaki bilgisayarları bulup onlarla konuşmasını sağlar. İlk Wi-Fi taramasından önce Android sorar.</string>
   <string name="uses_perm_netstate_title">Ağ durumu</string>
-  <string name="uses_perm_netstate_body">Bilgisayarları bulmak ve Ağ sayfasında bağlantınızı göstermek için Edgepad’in Wi-Fi, USB ile internet paylaşımı ya da mobil veri kullanıp kullanmadığınızı bilmesini sağlar. Android sormaz.</string>
-  <string name="uses_perm_wifistate_title">Wi-Fi durumu</string>
-  <string name="uses_perm_wifistate_body">Ağ sayfası için bu telefonun kendi Wi-Fi bağlantı hızını, bandını ve sinyal gücünü okur. Ağın adı hiçbir zaman okunmaz; bunun için Konum gerekir. Android sormaz.</string>
+  <string name="uses_perm_netstate_body">Bilgisayarları bulmak için Edgepad’in Wi-Fi, USB ile internet paylaşımı ya da mobil veri kullanıp kullanmadığınızı bilmesini sağlar. Android sormaz.</string>
   <string name="uses_perm_multicast_title">Wi-Fi çoklu yayını</string>
   <string name="uses_perm_multicast_body">Wi-Fi üzerinde bilgisayarları bulmak için gerekir. Android bunu, bağlantı hizmetinin arka planda çalışması için de bir neden olarak kabul eder. Android sormaz.</string>
   <string name="uses_perm_internet_title">İnternet</string>
@@ -64,7 +62,7 @@
     <item>Yakalamalar ve dosyalar</item>
     <item>Pano ve bildirimler</item>
     <item>Kontrol panelleri</item>
-    <item>Ağ sayfası</item>
+    <item>Hız testi</item>
   </string-array>
   <string-array name="uses_in_values">
     <item>Şu an çalan şey ve hangi uygulamada olduğu, ses, parlaklık, ekran boyutu ve yenileme hızları, bilgisayarın adı ve sistemi, bilgisayarın ve Bluetooth cihazlarının pili ve ses çıkışının adı.</item>
@@ -72,7 +70,7 @@
     <item>Yalnızca Telefona kaydet’i seçtiyseniz bir ekran görüntüsü ya da kayıt ve bilgisayardan gönderdiğiniz dosyalar.</item>
     <item>Pano paylaşımı açıksa kopyalanan metin ya da resim; iki bildirim anahtarı da açıksa bilgisayarın bildirimleri (uygulama, başlık, kısa metin). Hiçbir zaman kaydedilmez.</item>
     <item>Bir kontrol paneli sayfası açıkken: bilgisayarın yük ve disk kullanımı, yapay zeka oturum adları ve durumları ile yapay zeka kullanımı ve sınırları.</item>
-    <item>Bilgisayarın bağlantı türü, bandı, bağlantı hızı, sinyali, yerel adresi ve ağ geçidi ile bir hız testinin sonucu. Hiçbir zaman Wi-Fi adı.</item>
+    <item>Yalnızca Hızı test et’e dokunduğunuzda bilgisayarın yaptığı hız testinin indirme ve yükleme hızları ile gecikmesi.</item>
   </string-array>
   <string name="uses_local_key">Bu telefonun kendi verileri</string>
   <string name="uses_local_value">Sistem sayfasındaki pil, bellek, depolama ve bağlantı verileri yalnızca o sayfa açıkken bu telefonda okunur ve hiçbir yere gönderilmez.</string>
