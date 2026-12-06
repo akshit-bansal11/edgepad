@@ -73,7 +73,7 @@ const FEATURES: { title: string; Icon: LucideIcon; body: string }[] = [
   {
     title: "Media",
     Icon: Music,
-    body: "See what is playing and where it is. Previous, play/pause and next sit where you put them.",
+    body: "See what is playing and where it is. Previous, play/pause and next sit where you put them. With more than one player open, swipe the card to switch.",
   },
   {
     title: "Keyboard",
@@ -168,12 +168,12 @@ const FEATURES: { title: string; Icon: LucideIcon; body: string }[] = [
   {
     title: "Macros",
     Icon: LayoutGrid,
-    body: "Buttons that open an app, a document, a folder or a web address. You choose them on the laptop; the phone only presses them.",
+    body: "Buttons that open an app, a document, a folder or a web address, press a shortcut, type text or run a command. Group them into folders, or make a folder a scene that opens all its apps in one tap. You choose them on the laptop; the phone only presses them.",
   },
   {
     title: "Annotate and sign",
     Icon: PenLine,
-    body: "Draw on the laptop screen with the phone as a pen, or sign and save a transparent PNG.",
+    body: "Draw on the laptop screen with the phone as a pen, erase, or point with a fading laser pen over a picture of the screen. Or sign and save a transparent PNG.",
   },
   {
     title: "Capture",
