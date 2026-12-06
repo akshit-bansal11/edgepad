@@ -4,6 +4,16 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+No wire-protocol change: the protocol stays at version 6.
+
+### Changed
+
+- **Phone: Stats is one page.** The Network page is gone. A **Test speed** button sits beside the download and upload speeds, and the result appears under them. The phone no longer watches its own Wi-Fi link for that page.
+
+### Fixed
+
+- **Windows: network speeds read 0 KB/s** on the overlay and in Stats, and the connection read Not connected. The adapter list never loaded because its "never read" time overflowed.
+
 ## [5.4.0] - 2026-12-05
 
 No wire-protocol change: the protocol stays at version 6, so a 5.4.0 half still connects to a 5.3.x half. The new features below need both halves on 5.4.0.

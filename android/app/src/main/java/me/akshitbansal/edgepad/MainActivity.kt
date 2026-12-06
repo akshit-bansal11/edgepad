@@ -52,7 +52,6 @@ import me.akshitbansal.edgepad.link.Discovery
 import me.akshitbansal.edgepad.link.ForegroundWatchPolicy
 import me.akshitbansal.edgepad.link.Found
 import me.akshitbansal.edgepad.link.HostPort
-import me.akshitbansal.edgepad.link.HubPages
 import me.akshitbansal.edgepad.link.KeptEvents
 import me.akshitbansal.edgepad.link.Laptop
 import me.akshitbansal.edgepad.link.LaptopConnections
@@ -149,7 +148,6 @@ import me.akshitbansal.edgepad.screens.KeyboardSettingsScreen
 import me.akshitbansal.edgepad.screens.LiveBatteries
 import me.akshitbansal.edgepad.screens.MacroScreen
 import me.akshitbansal.edgepad.screens.MacroSettingsScreen
-import me.akshitbansal.edgepad.screens.NetworkScreen
 import me.akshitbansal.edgepad.screens.OpeningScreen
 import me.akshitbansal.edgepad.screens.OverlayLayoutScreen
 import me.akshitbansal.edgepad.screens.OverlaysScreen
@@ -385,7 +383,6 @@ class MainActivity :
     /** The System and Developer pages while they are the screen, so a new sample or list can be handed to them. */
     private var systemHub: SystemHub? = null
     private var systemScreen: SystemScreen? = null
-    private var networkScreen: NetworkScreen? = null
     private var aiScreen: AiScreen? = null
 
     /** Redraws the Power page; set while that page shows. */
@@ -395,8 +392,6 @@ class MainActivity :
     private var dialsHidden = false
     private var mediaHidden = false
 
-    /** The page of the System hub that shows. The laptop watches only that page's data. */
-    private var statsPage = 0
 
     /** Whether Stats looks at this phone, which needs nothing from the laptop. */
     private var statsPhone = false
@@ -1062,13 +1057,14 @@ class MainActivity :
 
     /**
      * Tells the laptop what the phone draws, as [DashMask] works it out, and only when that changed: the widgets that
-     * are on while the surface shows, and the System, Network or AI screen. 0 while the app is away or the link is down.
+     * are on while the surface shows, and the System or AI screen. 0 while the app is away or the link is down.
      */
     private fun syncDashWatch() {
         val dash =
             when (screen) {
                 Screen.SYSTEM -> {
-                    HubPages.system(statsPage, statsPhone)
+                    // This phone as the device needs nothing from the laptop.
+                    if (statsPhone) null else DashMask.Screen.SYSTEM
                 }
 
                 Screen.DEVELOPER -> {
@@ -1099,12 +1095,6 @@ class MainActivity :
     private fun refreshPowerBanner() {
         val armed = state.power.takeIf { started && connected && screen != Screen.POWER }
         powerBanner.update(armed, hubLaptopName())
-    }
-
-    /** A hub page came to rest: the laptop is told to send that page's data and no other. */
-    private fun hubPage(page: Int) {
-        statsPage = page
-        syncDashWatch()
     }
 
     /** Stats switched to this phone, or back to a laptop. */
@@ -1159,23 +1149,12 @@ class MainActivity :
         val kind = TextKind.of(frame.kind)
         if (kind == TextKind.FEATURES || kind == TextKind.UNAVAILABLE) {
             systemScreen?.refresh()
-            networkScreen?.refresh()
             aiScreen?.refresh()
             return
         }
         when (kind) {
-            TextKind.STATS -> {
+            TextKind.STATS, TextKind.STATS_INFO, TextKind.DISKS, TextKind.BATTERIES, TextKind.SPEED_RESULT -> {
                 systemScreen?.refresh()
-                // The Network page shows the gateway ping and loss that ride on STATS.
-                if (statsPage == HubPages.NETWORK) networkScreen?.refresh()
-            }
-
-            TextKind.STATS_INFO, TextKind.DISKS, TextKind.BATTERIES -> {
-                systemScreen?.refresh()
-            }
-
-            TextKind.NET_INFO, TextKind.SPEED_RESULT -> {
-                networkScreen?.refresh()
             }
 
             TextKind.SESSIONS, TextKind.LIMITS, TextKind.SPEND -> {
@@ -1397,7 +1376,6 @@ class MainActivity :
         // A page opened from the surface starts at the top; only a trip into a sub-page and back keeps its place.
         if (previous == Screen.SURFACE) ui.forgetScroll(next.name)
         ui.pageKey = next.name
-        statsPage = 0
         statsPhone = false
         syncDashWatch()
         // Only the surface follows the app in front: every settings page edits the defaults.
@@ -1414,7 +1392,6 @@ class MainActivity :
         systemHub = null
         settingsRtt.clear()
         systemScreen = null
-        networkScreen = null
         aiScreen = null
         powerRedraw = null
         controls = null
@@ -1879,19 +1856,10 @@ class MainActivity :
                             laptopName = ::hubLaptopName,
                             devices = hubDevices,
                             onDevice = ::hubDevice,
-                            rtt = {
-                                selected
-                                    ?.rtt
-                                    ?.median()
-                                    ?.takeIf { !it.isNaN() }
-                                    ?.toInt() ?: -1
-                            },
                             onSpeed = { on -> manager.send(ControlId.SPEED_TEST.set(if (on) 1 else 0)) },
-                            onPage = ::hubPage,
                         ) { navigateBack() }
                     systemHub = hub
                     systemScreen = hub.laptop
-                    networkScreen = hub.network
                     hub.view
                 }
 

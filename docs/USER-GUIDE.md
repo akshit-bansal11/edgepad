@@ -174,7 +174,7 @@ When more than one player is open on the laptop, swipe the media card on the sur
 
 #### Stats
 
-**Controls › Stats** has two pages, System and Network, each with a device dropdown listing your laptops and this phone. System shows device info, processor, graphics card, memory, every disk, and the battery. Network shows current download and upload, ping and a speed test against Cloudflare, which runs only when you tap it. Turn on **System stats** in the laptop's **Integrations…** window. Readings run only while the page or a widget is on show, and a reading a laptop cannot give shows a dash. No page shows a Wi-Fi name.
+**Controls › Stats** is one page with a device dropdown listing your laptops and this phone. It shows device info, processor, graphics card, memory, download and upload speed, every disk, and the battery. **Test speed**, beside the download and upload speeds, runs a speed test against Cloudflare, only when you tap it, and writes the result under them. Turn on **System stats** in the laptop's **Integrations…** window. Readings run only while the page or an overlay is on show, and a reading a laptop cannot give shows a dash. No page shows a Wi-Fi name.
 
 #### Trackpad widgets
 

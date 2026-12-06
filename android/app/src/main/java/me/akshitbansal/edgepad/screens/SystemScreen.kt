@@ -3,16 +3,21 @@ package me.akshitbansal.edgepad.screens
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.RectF
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.DiskEntry
 import me.akshitbansal.edgepad.link.LaptopState
+import me.akshitbansal.edgepad.link.SpeedResult
+import me.akshitbansal.edgepad.link.SpeedStrip
 import me.akshitbansal.edgepad.link.StatsFormat
 import me.akshitbansal.edgepad.link.StatsRing
+import me.akshitbansal.edgepad.link.StripKind
 import me.akshitbansal.edgepad.protocol.BatteryKind
 import me.akshitbansal.edgepad.protocol.DeviceOs
 import me.akshitbansal.edgepad.protocol.Feature
@@ -38,9 +43,11 @@ class SystemScreen(
     private val state: () -> LaptopState,
     bar: View,
     private val phone: PhoneScreen = PhoneScreen(ui),
+    private val onSpeed: (Boolean) -> Unit = {},
 ) {
     private val none = ui.string(R.string.sys_none)
     private val fmt = StatsFormat(none)
+    private val net = NetText(ui)
     private val holder = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
     private val updaters = ArrayList<(LaptopState) -> Unit>()
     private var shape: List<Any>? = null
@@ -71,7 +78,14 @@ class SystemScreen(
         if (onPhone) return
         val s = state()
         val reported = StatMetric.entries.map { it.reported(s.stats) }
-        val now = listOf(Feature.STATS in s.features, s.disks.map { it.label }, reported, s.batteries)
+        val now =
+            listOf(
+                Feature.STATS in s.features,
+                Feature.NETINFO in s.features,
+                s.disks.map { it.label },
+                reported,
+                s.batteries,
+            )
         if (now != shape) {
             shape = now
             holder.removeAllViews()
@@ -91,7 +105,7 @@ class SystemScreen(
         columns(
             first = {
                 deviceCard(s)
-                grid()
+                grid(s)
                 detailsCard(s)
             },
             second = {
@@ -130,12 +144,60 @@ class SystemScreen(
     /** [this] through the format string [format], or a dash when it is unknown. */
     private fun Int?.orDash(format: Int): String = if (this == null) none else ui.string(format, this)
 
-    /** The metrics as cards, 2 to a row upright and 4 sideways, and the network speeds under them. */
-    private fun Column.grid() {
+    /**
+     * The metrics as cards, 2 to a row upright and 4 sideways, and the network speeds under them. A laptop that runs
+     * speed tests gets a Test speed chip at the end of the speeds row, and the result on a line under it.
+     */
+    private fun Column.grid(s: LaptopState) {
         val grid = StatGridView(ui, if (ui.landscape) LANDSCAPE_COLUMNS else PORTRAIT_COLUMNS, fmt)
-        add(grid)
         updaters.add { grid.set(it.stats) }
+        if (Feature.NETINFO !in s.features) {
+            add(grid)
+            return
+        }
+        val test = ui.chip(ui.string(R.string.net_speed_start)) { onSpeed(!SpeedStrip.running(state().speed)) }
+        // The chip's touch target is taller than the speeds row; its pill stays centred on the row.
+        test.translationY = ui.dp((Space.TOUCH - StatGridView.NET_ROW_DP) / 2).toFloat()
+        val frame =
+            FrameLayout(ui.context).apply {
+                addView(grid)
+                addView(
+                    test,
+                    FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        Gravity.END or Gravity.BOTTOM,
+                    ),
+                )
+            }
+        add(frame)
+        val result = secondary("", topDp = Space.S)
+        updaters.add {
+            val speed = it.speed
+            test.text = ui.string(if (SpeedStrip.running(speed)) R.string.net_speed_stop else R.string.net_speed_start)
+            val line = speedLine(speed)
+            result.text = line
+            result.visibility = if (line.isEmpty()) View.GONE else View.VISIBLE
+        }
     }
+
+    /** "85.2 Mbps down · 40.1 Mbps up · 12 ms" after a test, a word while one runs or failed, empty before any. */
+    private fun speedLine(speed: SpeedResult?): String =
+        when (SpeedStrip.kind(speed)) {
+            StripKind.IDLE -> ""
+            StripKind.RUNNING -> ui.string(R.string.net_speed_running)
+            StripKind.FAILED -> ui.string(R.string.net_speed_failed)
+            StripKind.STOPPED -> ui.string(R.string.net_speed_stopped)
+            StripKind.DONE -> doneLine(speed ?: return "")
+        }
+
+    private fun doneLine(speed: SpeedResult): String {
+        val down = "${mbps(speed.downKbps)} ${ui.string(R.string.net_unit_down)}"
+        val up = "${mbps(speed.upKbps)} ${ui.string(R.string.net_unit_up)}"
+        return net.joined(net.joined(down, up), net.millis(speed.latencyMs))
+    }
+
+    private fun mbps(kbps: Long): String = if (kbps < 0) none else net.decimal(kbps / KBPS_PER_MBPS)
 
     /** What the cards leave out: the names of the processor and graphics card, the temperatures and the memory used. */
     private fun Column.detailsCard(s: LaptopState) {
@@ -279,6 +341,7 @@ class SystemScreen(
         const val BAR_DP = 6f
         const val PORTRAIT_COLUMNS = 2
         const val LANDSCAPE_COLUMNS = 4
+        const val KBPS_PER_MBPS = 1000.0
     }
 }
 
@@ -371,9 +434,10 @@ private class StatGridView(
         cards.rate(canvas, left + first + ui.dp(Space.XL), centre, true, up)
     }
 
-    private companion object {
+    companion object {
         /** A card's height as a share of its width. */
         const val CARD_ASPECT = 0.8f
+        /** The height of the speeds row under the cards; the Test speed chip centres on it. */
         const val NET_ROW_DP = 40f
     }
 }
