@@ -9,7 +9,7 @@ import ServiceManagement
 /// The whole UI: a menu-bar item whose menu is rebuilt each time it opens, so it never shows a stale state.
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static let documentationUrl = "https://getedgepad.com/docs"
-    private static let supportEmail = "mailto:support@getedgepad.com"
+    private static let supportLink = "mailto:support@getedgepad.com"
     private static let accessibilityPaneUrl =
         // Still resolves on macOS 27, where the pane is Device Control and Data Access.
         "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
@@ -718,7 +718,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func openSupport() {
-        open(Self.supportEmail)
+        open(Self.supportLink)
     }
 
     /// Asked first because it cannot be undone: every phone after it has to be trusted again. The connected phone,
