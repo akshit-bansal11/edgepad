@@ -9,6 +9,7 @@ No wire-protocol change: the protocol stays at version 6.
 ### Added
 
 - **Email support:** support@getedgepad.com, under Settings › Guide & help on the phone, in the Settings menu of the Windows tray, the Mac menu bar and the Linux tray, in the site footer and in the README.
+- **Site: `/.well-known/security.txt`** names the support address and the GitHub advisory form for reporting a security hole.
 
 ### Changed
 
