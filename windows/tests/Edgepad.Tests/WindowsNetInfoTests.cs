@@ -21,4 +21,8 @@ public sealed class WindowsNetInfoTests
     [InlineData(866_700_000L, 866)]
     [InlineData(1_000_000_000L, 1000)]
     public void SpeedIsWholeMbps(long bits, int mbps) => Assert.Equal(mbps, WindowsNetInfo.Mbps(bits));
+
+    // As in WindowsStats: the first read used to look too soon forever, so the phone always saw "Not connected".
+    [Fact]
+    public void TheFirstReadFindsTheConnection() => Assert.NotEqual(NetKind.None, new WindowsNetInfo().Read().Kind);
 }

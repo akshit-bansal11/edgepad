@@ -91,4 +91,9 @@ public sealed class WindowsStatsTests
         Assert.True(info.RamMiB > 0);
         Assert.All(stats.ReadDisks(), d => Assert.InRange(d.UsedPct, 0, 100));
     }
+
+    // The adapter list used to start "read at long.MinValue": now minus that overflowed, the list never loaded and every
+    // rate read 0 KB/s. A machine with a network names its adapter on the very first read.
+    [Fact]
+    public void TheFirstReadFindsTheNetworkAdapter() => Assert.NotEqual(string.Empty, new WindowsStats().ReadInfo().NetName);
 }

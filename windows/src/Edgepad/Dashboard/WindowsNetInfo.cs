@@ -16,7 +16,8 @@ internal sealed class WindowsNetInfo : INetInfoSource
 
     private readonly Lock gate = new();
     private NetInfo last = NetInfo.Unknown;
-    private long at = long.MinValue;
+    // Half of MinValue: "now - at" must not overflow, or the first read would look too soon and never come.
+    private long at = long.MinValue / 2;
 
     public NetInfo Read()
     {

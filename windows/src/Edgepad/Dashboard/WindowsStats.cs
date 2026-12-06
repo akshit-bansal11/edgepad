@@ -31,7 +31,8 @@ internal sealed class WindowsStats : IStatsSource, IDisposable
     private NetworkInterface[] interfaces = [];
     private IPAddress? gateway;
     private string netName = string.Empty;
-    private long interfacesAt = long.MinValue;
+    // Half of MinValue: "now - interfacesAt" must not overflow, or the first read would look too soon and never come.
+    private long interfacesAt = long.MinValue / 2;
     private RateMeter down = new();
     private RateMeter up = new();
     private string? cpuName;
