@@ -188,7 +188,7 @@ class SystemScreen(
             StripKind.RUNNING -> ui.string(R.string.net_speed_running)
             StripKind.FAILED -> ui.string(R.string.net_speed_failed)
             StripKind.STOPPED -> ui.string(R.string.net_speed_stopped)
-            StripKind.DONE -> doneLine(speed ?: return "")
+            StripKind.DONE -> speed?.let(::doneLine).orEmpty()
         }
 
     private fun doneLine(speed: SpeedResult): String {
@@ -437,6 +437,7 @@ private class StatGridView(
     companion object {
         /** A card's height as a share of its width. */
         const val CARD_ASPECT = 0.8f
+
         /** The height of the speeds row under the cards; the Test speed chip centres on it. */
         const val NET_ROW_DP = 40f
     }

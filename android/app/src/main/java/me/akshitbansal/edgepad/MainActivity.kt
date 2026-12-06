@@ -392,7 +392,6 @@ class MainActivity :
     private var dialsHidden = false
     private var mediaHidden = false
 
-
     /** Whether Stats looks at this phone, which needs nothing from the laptop. */
     private var statsPhone = false
 

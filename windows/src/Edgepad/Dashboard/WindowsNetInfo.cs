@@ -16,15 +16,14 @@ internal sealed class WindowsNetInfo : INetInfoSource
 
     private readonly Lock gate = new();
     private NetInfo last = NetInfo.Unknown;
-    // Half of MinValue: "now - at" must not overflow, or the first read would look too soon and never come.
-    private long at = long.MinValue / 2;
+    private long at = WindowsStats.Never;
 
     public NetInfo Read()
     {
         lock (gate)
         {
             var now = Environment.TickCount64;
-            if (now - at < EveryMs)
+            if (!WindowsStats.Due(now, at, EveryMs))
             {
                 return last;
             }

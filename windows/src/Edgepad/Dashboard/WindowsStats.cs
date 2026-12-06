@@ -17,6 +17,12 @@ internal sealed class WindowsStats : IStatsSource, IDisposable
 {
     public const int MaxDisks = 6;
 
+    /// <summary>
+    /// "Never read" for a time from <see cref="Environment.TickCount64"/>: half of MinValue, so <c>now - Never</c> cannot overflow.
+    /// <c>long.MinValue</c> did, which made the first read look too soon forever and every network rate read 0.
+    /// </summary>
+    internal const long Never = long.MinValue / 2;
+
     private const long InterfacesEveryMs = 30_000;
     private const long GiB = 1L << 30;
     private const string CpuKey = @"HKEY_LOCAL_MACHINE\HARDWARE\DESCRIPTION\System\CentralProcessor\0";
@@ -31,8 +37,7 @@ internal sealed class WindowsStats : IStatsSource, IDisposable
     private NetworkInterface[] interfaces = [];
     private IPAddress? gateway;
     private string netName = string.Empty;
-    // Half of MinValue: "now - interfacesAt" must not overflow, or the first read would look too soon and never come.
-    private long interfacesAt = long.MinValue / 2;
+    private long interfacesAt = Never;
     private RateMeter down = new();
     private RateMeter up = new();
     private string? cpuName;
@@ -130,6 +135,9 @@ internal sealed class WindowsStats : IStatsSource, IDisposable
         var reply = await ping.SendPingAsync(target, PingTimeout, null, null, cancel).ConfigureAwait(false);
         return reply.Status == IPStatus.Success ? (int)Math.Min(int.MaxValue, reply.RoundtripTime) : -1;
     }
+
+    /// <summary>Whether <paramref name="everyMs"/> has passed since <paramref name="lastMs"/>; always true after <see cref="Never"/>.</summary>
+    internal static bool Due(long nowMs, long lastMs, long everyMs) => nowMs - lastMs >= everyMs;
 
     /// <summary>
     /// Whether an interface's traffic counts: up, neither loopback nor a tunnel, and not a virtual adapter (Hyper-V and WSL
@@ -257,7 +265,7 @@ internal sealed class WindowsStats : IStatsSource, IDisposable
     private void RefreshInterfaces()
     {
         var now = Environment.TickCount64;
-        if (now - interfacesAt < InterfacesEveryMs)
+        if (!Due(now, interfacesAt, InterfacesEveryMs))
         {
             return;
         }

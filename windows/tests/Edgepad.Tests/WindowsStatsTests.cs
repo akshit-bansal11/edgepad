@@ -92,8 +92,18 @@ public sealed class WindowsStatsTests
         Assert.All(stats.ReadDisks(), d => Assert.InRange(d.UsedPct, 0, 100));
     }
 
-    // The adapter list used to start "read at long.MinValue": now minus that overflowed, the list never loaded and every
-    // rate read 0 KB/s. A machine with a network names its adapter on the very first read.
+    // The adapter list used to start "read at long.MinValue": now minus that overflowed, the first read looked too soon
+    // forever and every network rate read 0 KB/s. From Never, the first read is due at any tick count.
+    [Theory]
+    [InlineData(0L)]
+    [InlineData(5_000L)]
+    [InlineData(long.MaxValue / 2)]
+    public void TheFirstReadIsAlwaysDue(long now) => Assert.True(WindowsStats.Due(now, WindowsStats.Never, 30_000));
+
     [Fact]
-    public void TheFirstReadFindsTheNetworkAdapter() => Assert.NotEqual(string.Empty, new WindowsStats().ReadInfo().NetName);
+    public void ALaterReadWaitsItsTurn()
+    {
+        Assert.False(WindowsStats.Due(10_000, 1_000, 30_000));
+        Assert.True(WindowsStats.Due(31_000, 1_000, 30_000));
+    }
 }
