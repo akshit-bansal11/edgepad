@@ -4,7 +4,9 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
-No wire-protocol change: the protocol stays at version 6.
+## [5.4.1] - 2026-12-06
+
+No wire-protocol change: the protocol stays at version 6, and a 5.4.1 half works with a 5.4.0 half.
 
 ### Added
 
