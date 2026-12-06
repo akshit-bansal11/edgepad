@@ -265,7 +265,8 @@ public sealed class LinkResponderTests : IDisposable
         // The phone's owner never taps Yes: the laptop said the code matched, then gives up on the confirmation.
         owner.Types = code => code;
         var (phoneEnd, laptopEnd) = Duplex.Create();
-        var laptopSide = Laptop(laptopEnd, TimeSpan.FromSeconds(1));
+        // 3 s, not 1: the wait also covers the phone's side reaching the code, which a slow CI runner took over 1 s to do.
+        var laptopSide = Laptop(laptopEnd, TimeSpan.FromSeconds(3));
 
         using var own = LinkCrypto.NewKeyPair();
         var nonce = RandomNumberGenerator.GetBytes(LinkWire.NonceLength);
