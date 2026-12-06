@@ -667,8 +667,8 @@ sudo ./install.sh`}
           </li>
           <li>
             Or skip the code: choose{" "}
-            <strong className="text-foreground">Pair a phone</strong> on the laptop, which
-            shows a QR code for two minutes, and scan it from the phone&apos;s{" "}
+            <strong className="text-foreground">Pair a phone</strong> on the laptop,
+            which shows a QR code for two minutes, and scan it from the phone&apos;s{" "}
             <strong className="text-foreground">Devices › Scan QR</strong>. Each QR code
             pairs once.
           </li>
