@@ -980,12 +980,12 @@ sudo ./install.sh`}
         </P>
         <P>
           <strong>Controls &gt; Stats</strong> is one page, with a device dropdown for
-          your laptops and this phone. It shows device info, processor, graphics, memory,
-          disks, the battery, and download and upload speeds. Test speed beside the speeds
-          runs a speed test, capped at 25 MB down and 10 MB up, only when you tap it, and
-          shows the result under them. Turn on System stats in the laptop&apos;s
-          Integrations window. A reading a laptop cannot give shows a dash, and no page
-          shows a Wi-Fi name.
+          your laptops and this phone. It shows device info, processor, graphics,
+          memory, disks, the battery, and download and upload speeds. Test speed beside
+          the speeds runs a speed test, capped at 25 MB down and 10 MB up, only when you
+          tap it, and shows the result under them. Turn on System stats in the
+          laptop&apos;s Integrations window. A reading a laptop cannot give shows a
+          dash, and no page shows a Wi-Fi name.
         </P>
 
         <Sub>Overlays, air mouse and more</Sub>
