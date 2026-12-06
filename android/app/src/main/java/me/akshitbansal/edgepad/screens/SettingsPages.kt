@@ -167,6 +167,7 @@ object SettingsPages {
         onGuide: () -> Unit,
         onDocumentation: () -> Unit,
         onDiscord: () -> Unit,
+        onSupport: () -> Unit,
         back: () -> Unit,
     ): View =
         page(ui, R.string.settings_guide_help, back) {
@@ -178,6 +179,9 @@ object SettingsPages {
                 add(ui.link(ui.string(R.string.documentation_title), site, onDocumentation, tile = Tiles.DOCUMENTATION))
                 hairline()
                 add(ui.link(ui.string(R.string.opening_discord), null, onDiscord, tile = Tiles.DISCORD))
+                hairline()
+                val email = ui.string(R.string.support_email)
+                add(ui.link(ui.string(R.string.support_title), email, onSupport, tile = Tiles.SUPPORT))
             }
         }
 

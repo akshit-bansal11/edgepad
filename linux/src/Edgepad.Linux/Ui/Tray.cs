@@ -47,6 +47,7 @@ internal sealed class Tray : IDisposable
 {
     // The documentation site, as on every laptop and the phone.
     private const string DocumentationUrl = FirstRunWindow.DocumentationUrl;
+    private const string SupportEmail = "mailto:support@getedgepad.com";
 
     // The shell's tooltip is short on some desktops; stay under the oldest limit the Windows tray uses.
     private const int MaxTooltipLength = 63;
@@ -115,6 +116,8 @@ internal sealed class Tray : IDisposable
         securityRow.Click += (_, _) => Safe(hooks.Security, "Security");
         var docs = new NativeMenuItem(LinuxStrings.Menu_Documentation);
         docs.Click += (_, _) => Safe(() => OpenWithDesktop(DocumentationUrl, LinuxStrings.What_Documentation), "Documentation");
+        var support = new NativeMenuItem(LinuxStrings.Menu_Support);
+        support.Click += (_, _) => Safe(() => OpenWithDesktop(SupportEmail, LinuxStrings.What_Support), "Email support");
         var log = new NativeMenuItem(LinuxStrings.Menu_OpenLog);
         log.Click += (_, _) => Safe(() => OpenWithDesktop(Log.FilePath, LinuxStrings.What_Log), "Open log");
         var exit = new NativeMenuItem(LinuxStrings.Menu_Quit);
@@ -142,7 +145,7 @@ internal sealed class Tray : IDisposable
         menu.Add(new NativeMenuItemSeparator());
         menu.Add(Group(LinuxStrings.Menu_Group_Connections, networkRow, securityRow));
         menu.Add(integrationsGroup);
-        menu.Add(Group(LinuxStrings.Menu_Group_Settings, notifyRow, autostartRow, updatesRow, docs, log));
+        menu.Add(Group(LinuxStrings.Menu_Group_Settings, notifyRow, autostartRow, updatesRow, docs, support, log));
         menu.Add(new NativeMenuItemSeparator());
         menu.Add(exit);
 
@@ -321,7 +324,7 @@ internal sealed class Tray : IDisposable
     /// </summary>
     internal static void OpenWithDesktop(string target, string what)
     {
-        if (!target.StartsWith("https://", StringComparison.Ordinal) && !File.Exists(target))
+        if (!target.StartsWith("https://", StringComparison.Ordinal) && !target.StartsWith("mailto:", StringComparison.Ordinal) && !File.Exists(target))
         {
             Notifier.Send(LinuxStrings.App_Name, Say.Format(LinuxStrings.Open_Nothing, what, target));
             return;

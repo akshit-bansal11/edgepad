@@ -75,6 +75,9 @@
   <data name="Menu_Discord" xml:space="preserve">
     <value>Discord(&amp;O)</value>
   </data>
+  <data name="Menu_Support" xml:space="preserve">
+    <value>サポートにメール(&amp;E)</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepadを終了(&amp;Q)</value>
   </data>

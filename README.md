@@ -75,7 +75,7 @@ It is for the times the laptop is across the room rather than under your hands: 
 
 **On the phone**
 
-- **Stats.** Controls > Stats shows System and Network pages for each laptop and for the phone.
+- **Stats.** Controls > Stats shows one page for each laptop and for the phone, with a Test speed button beside the network speeds.
 - **Trackpad widgets.** Clock, system and network drawn behind the trackpad.
 - **Power.** Lock, sleep, hibernate, restart or shut down the laptop from the Controls popup. Restart and shut down wait 60 seconds, cancellable on the phone or the laptop. Each laptop shows only what it can do.
 - **Quick Settings tile** and play/pause and volume buttons in the stay-connected notification.
@@ -195,7 +195,7 @@ For developers, there is also an AI screen. It never appears in the phone's Cont
 
 What leaves the laptop:
 
-- The speed test, only when you tap it on the phone's Network page.
+- The speed test, only when you tap Test speed on the phone's Stats page.
 - Nothing else. There is no server and no telemetry. Every destination is listed in [docs/DATA-AND-PERMISSIONS.md](docs/DATA-AND-PERMISSIONS.md).
 
 What the laptop reads locally:
@@ -275,7 +275,7 @@ Edgepad is free and stays free. If it is useful to you and you would like to say
 - **[PayPal](https://paypal.me/AkshitBansal141)**, from anywhere.
 - **UPI**, from any UPI app in India: `artistbansal2004@okaxis`
 
-A star, a bug report or telling someone about it helps as much. Questions, ideas and setups are welcome on the [Discord server](https://discord.gg/3TmAEYzX5).
+A star, a bug report or telling someone about it helps as much. Questions, ideas and setups are welcome on the [Discord server](https://discord.gg/3TmAEYzX5), and anything else at [support@getedgepad.com](mailto:support@getedgepad.com).
 
 ## Featured on
 

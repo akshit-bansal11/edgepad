@@ -16,9 +16,7 @@
   <string name="uses_perm_localnet_title">Réseau local</string>
   <string name="uses_perm_localnet_body">Permet à ce téléphone de trouver des ordinateurs sur votre propre Wi-Fi et de communiquer avec eux. Android le demande avant la première recherche Wi-Fi.</string>
   <string name="uses_perm_netstate_title">État du réseau</string>
-  <string name="uses_perm_netstate_body">Indique à Edgepad si vous êtes en Wi-Fi, en partage de connexion USB ou en données mobiles, pour trouver les ordinateurs et afficher votre connexion sur la page Réseau. Android ne le demande pas.</string>
-  <string name="uses_perm_wifistate_title">État du Wi-Fi</string>
-  <string name="uses_perm_wifistate_body">Lit la vitesse de liaison, la bande et la force du signal Wi-Fi de ce téléphone, pour la page Réseau. Jamais le nom du réseau, qui nécessiterait la position. Android ne le demande pas.</string>
+  <string name="uses_perm_netstate_body">Indique à Edgepad si vous êtes en Wi-Fi, en partage de connexion USB ou en données mobiles, pour trouver les ordinateurs. Android ne le demande pas.</string>
   <string name="uses_perm_multicast_title">Multidiffusion Wi-Fi</string>
   <string name="uses_perm_multicast_body">Nécessaire pour trouver les ordinateurs sur le Wi-Fi. Android l’accepte aussi comme raison de laisser le service de connexion tourner en arrière-plan. Android ne le demande pas.</string>
   <string name="uses_perm_internet_title">Internet</string>
@@ -64,7 +62,7 @@
     <item>Captures et fichiers</item>
     <item>Presse-papiers et notifications</item>
     <item>Tableaux de bord</item>
-    <item>Page Réseau</item>
+    <item>Test de débit</item>
   </string-array>
   <string-array name="uses_in_values">
     <item>Ce qui est en lecture et dans quelle application, le volume, la luminosité, la taille d’affichage et les fréquences d’actualisation, le nom et le système de l’ordinateur, la batterie de l’ordinateur et de ses appareils Bluetooth, et le nom de la sortie audio.</item>
@@ -72,7 +70,7 @@
     <item>Une capture ou un enregistrement seulement si vous avez choisi Vers le téléphone, et les fichiers que vous envoyez depuis l’ordinateur.</item>
     <item>Texte ou image copiés si le partage du presse-papiers est activé, et notifications de l’ordinateur (application, titre, texte court) si les deux interrupteurs de notifications sont activés. Jamais enregistrées.</item>
     <item>Pendant qu’une page de tableau de bord est ouverte : charge de l’ordinateur et utilisation du disque, noms et états des sessions d’IA, et utilisation et limites de l’IA.</item>
-    <item>Le type de connexion de l’ordinateur, la bande, la vitesse de liaison, le signal, l’adresse locale et la passerelle, et le résultat d’un test de débit. Jamais un nom de Wi-Fi.</item>
+    <item>Les débits descendant et montant et la latence d’un test de débit que l’ordinateur lance seulement quand vous touchez Tester le débit.</item>
   </string-array>
   <string name="uses_local_key">Les chiffres de ce téléphone</string>
   <string name="uses_local_value">La batterie, la mémoire, le stockage et les données de connexion de la page Système sont lus sur ce téléphone, uniquement pendant que cette page est ouverte, et ne sont jamais envoyés nulle part.</string>

@@ -336,6 +336,7 @@
   <string name="background_preview_description">Prévia do plano de fundo da superfície de controle</string>
   <string name="guide_title">Guia</string>
   <string name="documentation_title">Documentação</string>
+  <string name="support_title">Enviar e-mail ao suporte</string>
 
   <!-- Dials -->
   <string name="dial_volume">Volume</string>

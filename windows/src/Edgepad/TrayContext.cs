@@ -31,6 +31,7 @@ internal sealed partial class TrayContext : ApplicationContext
     // two halves point at one page rather than each explaining itself.
     private const string DocumentationUrl = "https://getedgepad.com/docs";
     private const string DiscordUrl = "https://discord.gg/3TmAEYzX5";
+    private const string SupportEmail = "support@getedgepad.com";
 
     // ViGEmBus is a separate install the owner makes; this is where it is downloaded from.
     private const string DriverUrl = "https://github.com/nefarius/ViGEmBus/releases/latest";
@@ -140,6 +141,7 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly MenuRow integrationsGroup = new(Strings.Menu_Group_Integrations, Icons.Plug);
     private readonly MenuRow documentationRow = new(Strings.Menu_Documentation, Icons.BookOpen) { Hint = new Uri(DocumentationUrl).Host };
     private readonly MenuRow discordRow = new(Strings.Menu_Discord, Icons.MessageCircle) { Hint = new Uri(DiscordUrl).Host };
+    private readonly MenuRow supportRow = new(Strings.Menu_Support, Icons.Mail) { Hint = SupportEmail };
     private readonly MenuRow settingsRow = new(Strings.Menu_Settings, Icons.Sliders);
     private readonly MenuRow update = new(Strings.Menu_Update, Icons.Download) { Available = false };
     private readonly MenuRow installRow = new(Strings.Menu_UpdateInstall, Icons.Download) { Available = false };
@@ -257,6 +259,7 @@ internal sealed partial class TrayContext : ApplicationContext
         checkUpdates.Click += (_, _) => SaveCheckUpdates(checkUpdates.Checked);
         documentationRow.Click += (_, _) => Open(DocumentationUrl, "the documentation");
         discordRow.Click += (_, _) => Open(DiscordUrl, "the Discord invite");
+        supportRow.Click += (_, _) => Open("mailto:" + SupportEmail, "the support email");
         installRow.Click += (_, _) => _ = InstallUpdateAsync();
         laterRow.Click += (_, _) =>
         {
@@ -288,6 +291,7 @@ internal sealed partial class TrayContext : ApplicationContext
         settingsMenu.Items.Add(openLog);
         settingsMenu.Items.Add(documentationRow);
         settingsMenu.Items.Add(discordRow);
+        settingsMenu.Items.Add(supportRow);
         settingsMenu.Items.Add(restartSeparator);
         settingsMenu.Items.Add(restartAdminSettingsRow);
         settingsRow.DropDown = settingsMenu;

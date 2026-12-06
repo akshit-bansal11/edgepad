@@ -16,9 +16,7 @@
   <string name="uses_perm_localnet_title">Lokaal netwerk</string>
   <string name="uses_perm_localnet_body">Laat deze telefoon laptops op je eigen Wi-Fi vinden en ermee praten. Android vraagt het vóór de eerste Wi-Fi-zoekactie.</string>
   <string name="uses_perm_netstate_title">Netwerkstatus</string>
-  <string name="uses_perm_netstate_body">Vertelt Edgepad of je op Wi-Fi, USB-tethering of mobiele data zit, om laptops te vinden en je verbinding op de pagina Netwerk te tonen. Android vraagt niet.</string>
-  <string name="uses_perm_wifistate_title">Wi-Fi-status</string>
-  <string name="uses_perm_wifistate_body">Leest de linksnelheid, band en signaalsterkte van de Wi-Fi van deze telefoon zelf, voor de pagina Netwerk. Nooit de naam van het netwerk, want die zou Locatie vereisen. Android vraagt niet.</string>
+  <string name="uses_perm_netstate_body">Vertelt Edgepad of je op Wi-Fi, USB-tethering of mobiele data zit, om laptops te vinden. Android vraagt niet.</string>
   <string name="uses_perm_multicast_title">Wi-Fi-multicast</string>
   <string name="uses_perm_multicast_body">Nodig om laptops op het Wi-Fi-netwerk te vinden. Android accepteert het ook als reden om de verbindingsdienst op de achtergrond te laten draaien. Android vraagt niet.</string>
   <string name="uses_perm_internet_title">Internet</string>
@@ -64,7 +62,7 @@
     <item>Opnames en bestanden</item>
     <item>Klembord en meldingen</item>
     <item>Dashboards</item>
-    <item>Pagina Netwerk</item>
+    <item>Snelheidstest</item>
   </string-array>
   <string-array name="uses_in_values">
     <item>Wat er speelt en in welke app, volume, helderheid, schermgrootte en verversingsfrequenties, de naam en het systeem van de laptop, de batterij van de laptop en van zijn Bluetooth-apparaten, en de naam van de audio-uitvoer.</item>
@@ -72,7 +70,7 @@
     <item>Een schermafbeelding of opname alleen als je Opslaan op telefoon hebt gekozen, en bestanden die je vanaf de laptop stuurt.</item>
     <item>Gekopieerde tekst of een afbeelding als Klembord delen aanstaat, en de meldingen van de laptop (app, titel, korte tekst) als beide meldingsschakelaars aanstaan. Nooit gelogd.</item>
     <item>Zolang een dashboardpagina openstaat: rekenbelasting en schijfgebruik, namen en statussen van AI-sessies, en AI-gebruik en -limieten.</item>
-    <item>Het verbindingstype, de band, linksnelheid, signaal, lokaal adres en gateway van de laptop, en het resultaat van een snelheidstest. Nooit een Wi-Fi-naam.</item>
+    <item>De download- en uploadsnelheid en vertraging van een snelheidstest die de laptop alleen uitvoert als je op Snelheid testen tikt.</item>
   </string-array>
   <string name="uses_local_key">Eigen gegevens van deze telefoon</string>
   <string name="uses_local_value">De batterij-, geheugen-, opslag- en verbindingsgegevens op de pagina Systeem worden op deze telefoon gelezen, alleen zolang die pagina openstaat, en nooit ergens naartoe gestuurd.</string>

@@ -16,14 +16,14 @@ internal sealed class WindowsNetInfo : INetInfoSource
 
     private readonly Lock gate = new();
     private NetInfo last = NetInfo.Unknown;
-    private long at = long.MinValue;
+    private long at = WindowsStats.Never;
 
     public NetInfo Read()
     {
         lock (gate)
         {
             var now = Environment.TickCount64;
-            if (now - at < EveryMs)
+            if (!WindowsStats.Due(now, at, EveryMs))
             {
                 return last;
             }

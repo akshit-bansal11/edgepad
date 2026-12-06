@@ -80,37 +80,11 @@
   <string name="phone_celsius" translatable="false">%1$s°C</string>
   <string name="net_join" translatable="false">%1$s · %2$s</string>
   <string name="net_ms" translatable="false">%1$d ms</string>
-  <string name="net_ghz" translatable="false">%1$s GHz</string>
-  <string name="net_mbps" translatable="false">%1$s Mbps</string>
-  <string name="net_gbps" translatable="false">%1$s Gbps</string>
-  <string name="net_wifi">Wi-Fi</string>
-  <string name="net_ethernet">Ethernet</string>
-  <string name="net_cellular">Mobile data</string>
-  <string name="net_other">Other</string>
-  <string name="net_none">Not connected</string>
-  <string name="net_signal_strong">Strong</string>
-  <string name="net_signal_good">Good</string>
-  <string name="net_signal_fair">Fair</string>
-  <string name="net_signal_weak">Weak</string>
-  <string name="net_connection">Connection</string>
-  <string name="net_link_speed">Link speed</string>
-  <string name="net_signal">Signal</string>
-  <string name="net_local_ip">Local IP</string>
-  <string name="net_router">Router ping</string>
-  <string name="net_loss">%1$d%% loss</string>
-  <string name="net_link_laptop">Link to laptop</string>
-  <string name="net_card_laptop">Laptop · %1$s</string>
-  <string name="net_card_phone">Phone · %1$s</string>
-  <string name="net_speed_title">Speed test · laptop</string>
   <string name="net_speed_start">Test speed</string>
   <string name="net_speed_stop">Stop</string>
-  <string name="net_speed_none">No test yet</string>
   <string name="net_speed_running">Testing…</string>
   <string name="net_speed_failed">The test did not finish</string>
   <string name="net_speed_stopped">Stopped</string>
   <string name="net_unit_down">Mbps down</string>
   <string name="net_unit_up">Mbps up</string>
-  <string name="net_jitter">%1$d ms jitter</string>
-  <string name="net_speed_used">%1$s used</string>
-  <string name="net_speed_note">Moves up to %1$s per test, from speed.cloudflare.com. Only when you tap.</string>
 </resources>

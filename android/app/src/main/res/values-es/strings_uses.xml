@@ -16,9 +16,7 @@
   <string name="uses_perm_localnet_title">Red local</string>
   <string name="uses_perm_localnet_body">Permite que este teléfono encuentre laptops en tu propia red Wi-Fi y se comunique con ellas. Android lo pide antes de la primera búsqueda Wi-Fi.</string>
   <string name="uses_perm_netstate_title">Estado de la red</string>
-  <string name="uses_perm_netstate_body">Indica a Edgepad si estás en Wi-Fi, en compartir conexión por USB o en datos móviles, para encontrar laptops y mostrar tu conexión en la página Red. Android no lo pide.</string>
-  <string name="uses_perm_wifistate_title">Estado del Wi-Fi</string>
-  <string name="uses_perm_wifistate_body">Lee la velocidad de enlace, la banda y la intensidad de señal del Wi-Fi de este teléfono, para la página Red. Nunca el nombre de la red, que necesitaría la ubicación. Android no lo pide.</string>
+  <string name="uses_perm_netstate_body">Indica a Edgepad si estás en Wi-Fi, en compartir conexión por USB o en datos móviles, para encontrar laptops. Android no lo pide.</string>
   <string name="uses_perm_multicast_title">Multidifusión Wi-Fi</string>
   <string name="uses_perm_multicast_body">Necesaria para encontrar laptops en el Wi-Fi. Android también la acepta como motivo para dejar que el servicio de conexión funcione en segundo plano. Android no lo pide.</string>
   <string name="uses_perm_internet_title">Internet</string>
@@ -64,7 +62,7 @@
     <item>Capturas y archivos</item>
     <item>Portapapeles y notificaciones</item>
     <item>Paneles</item>
-    <item>Página Red</item>
+    <item>Prueba de velocidad</item>
   </string-array>
   <string-array name="uses_in_values">
     <item>Qué se reproduce y en qué app, volumen, brillo, tamaño de pantalla y frecuencias de actualización, el nombre y el sistema de la laptop, la batería de la laptop y la de sus dispositivos Bluetooth, y el nombre de la salida de audio.</item>
@@ -72,7 +70,7 @@
     <item>Una captura o grabación solo si elegiste Al móvil, y los archivos que envías desde la laptop.</item>
     <item>Texto o imagen copiados si compartir portapapeles está activado, y las notificaciones de la laptop (app, título y texto corto) si ambos interruptores de notificaciones están activos. Nunca se registran.</item>
     <item>Mientras una página del panel está abierta: carga del equipo y uso del disco, nombres y estados de las sesiones de IA, y uso y límites de IA.</item>
-    <item>El tipo de conexión de la laptop, la banda, la velocidad de enlace, la señal, la dirección local y la puerta de enlace, y el resultado de una prueba de velocidad. Nunca un nombre de Wi-Fi.</item>
+    <item>Las velocidades de descarga y subida y el retardo de una prueba de velocidad que la laptop hace solo cuando tocas Probar velocidad.</item>
   </string-array>
   <string name="uses_local_key">Las cifras de este teléfono</string>
   <string name="uses_local_value">La batería, la memoria, el almacenamiento y las cifras de conexión de la página Sistema se leen en este teléfono, solo mientras esa página está abierta, y nunca se envían a ningún sitio.</string>

@@ -36,4 +36,4 @@ Edgepad lets a phone drive a laptop, so its boundaries matter. This is what they
 
 ## Reporting
 
-Open a [security advisory](https://github.com/akshit-bansal11/edgepad/security/advisories/new) on GitHub; it reaches the maintainer privately. Please do not open a public issue for something exploitable. Expect an acknowledgement within a week.
+Open a [security advisory](https://github.com/akshit-bansal11/edgepad/security/advisories/new) on GitHub; it reaches the maintainer privately. If you cannot use GitHub, email [support@getedgepad.com](mailto:support@getedgepad.com) instead. Please do not open a public issue for something exploitable. Expect an acknowledgement within a week.

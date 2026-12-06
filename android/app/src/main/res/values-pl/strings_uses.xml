@@ -16,9 +16,7 @@
   <string name="uses_perm_localnet_title">Sieć lokalna</string>
   <string name="uses_perm_localnet_body">Pozwala temu telefonowi znajdować laptopy w Twojej sieci Wi-Fi i się z nimi komunikować. Android pyta przed pierwszym wyszukiwaniem Wi-Fi.</string>
   <string name="uses_perm_netstate_title">Stan sieci</string>
-  <string name="uses_perm_netstate_body">Informuje Edgepad, czy jesteś w Wi-Fi, na tetheringu USB czy w sieci komórkowej, aby znaleźć laptopy i pokazać połączenie na stronie Sieć. Android nie pyta.</string>
-  <string name="uses_perm_wifistate_title">Stan Wi-Fi</string>
-  <string name="uses_perm_wifistate_body">Odczytuje prędkość łącza, pasmo i siłę sygnału Wi-Fi tego telefonu na potrzeby strony Sieć. Nigdy nazwy sieci, bo ta wymagałaby Lokalizacji. Android nie pyta.</string>
+  <string name="uses_perm_netstate_body">Informuje Edgepad, czy jesteś w Wi-Fi, na tetheringu USB czy w sieci komórkowej, aby znaleźć laptopy. Android nie pyta.</string>
   <string name="uses_perm_multicast_title">Multicast Wi-Fi</string>
   <string name="uses_perm_multicast_body">Potrzebne do znajdowania laptopów w Wi-Fi. Android przyjmuje to także jako powód, by pozwolić usłudze połączenia działać w tle. Android nie pyta.</string>
   <string name="uses_perm_internet_title">Internet</string>
@@ -64,7 +62,7 @@
     <item>Nagrania i pliki</item>
     <item>Schowek i powiadomienia</item>
     <item>Dashboardy</item>
-    <item>Strona Sieć</item>
+    <item>Test prędkości</item>
   </string-array>
   <string-array name="uses_in_values">
     <item>Co jest odtwarzane i w jakiej aplikacji, głośność, jasność, rozmiar ekranu i częstotliwości odświeżania, nazwa i system laptopa, bateria laptopa i jego urządzeń Bluetooth oraz nazwa wyjścia audio.</item>
@@ -72,7 +70,7 @@
     <item>Zrzut ekranu lub nagranie tylko wtedy, gdy wybrano Zapisz na telefonie, oraz pliki wysłane z laptopa.</item>
     <item>Skopiowany tekst lub obraz, gdy udostępnianie schowka jest włączone, oraz powiadomienia laptopa (aplikacja, tytuł, krótki tekst), gdy włączone są oba przełączniki powiadomień. Nigdy nie są zapisywane w dzienniku.</item>
     <item>Gdy otwarta jest strona dashboardu: obciążenie komputera i użycie dysku, nazwy i stany sesji AI oraz użycie i limity AI.</item>
-    <item>Typ połączenia laptopa, pasmo, prędkość łącza, sygnał, lokalny adres i bramę oraz wynik testu prędkości. Nigdy nazwy Wi-Fi.</item>
+    <item>Prędkość pobierania i wysyłania oraz opóźnienie z testu, który laptop uruchamia tylko po dotknięciu Testuj prędkość.</item>
   </string-array>
   <string name="uses_local_key">Dane tego telefonu</string>
   <string name="uses_local_value">Dane o baterii, pamięci, pamięci masowej i połączeniu na stronie System są odczytywane na tym telefonie, tylko gdy ta strona jest otwarta, i nigdzie nie są wysyłane.</string>

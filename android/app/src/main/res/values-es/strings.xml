@@ -336,6 +336,7 @@
   <string name="background_preview_description">Vista previa del fondo de la superficie de control</string>
   <string name="guide_title">Guía</string>
   <string name="documentation_title">Documentación</string>
+  <string name="support_title">Escribir a soporte</string>
   <!-- The one place the site's address is written; Settings shows its host as the row's summary. -->
 
 

@@ -19,9 +19,7 @@
   <string name="uses_perm_localnet_title">Local network</string>
   <string name="uses_perm_localnet_body">Lets this phone find laptops on your own Wi-Fi and talk to them. Android asks before the first Wi-Fi search.</string>
   <string name="uses_perm_netstate_title">Network state</string>
-  <string name="uses_perm_netstate_body">Tells Edgepad whether you are on Wi-Fi, USB tethering or mobile data, to find laptops and to show your connection on the Network page. Android does not ask.</string>
-  <string name="uses_perm_wifistate_title">Wi-Fi state</string>
-  <string name="uses_perm_wifistate_body">Reads this phone’s own Wi-Fi link speed, band and signal strength for the Network page. Never the name of the network, which would need Location. Android does not ask.</string>
+  <string name="uses_perm_netstate_body">Tells Edgepad whether you are on Wi-Fi, USB tethering or mobile data, to find laptops. Android does not ask.</string>
   <string name="uses_perm_multicast_title">Wi-Fi multicast</string>
   <string name="uses_perm_multicast_body">Needed to find laptops on the Wi-Fi. Android also accepts it as a reason to let the connection service run in the background. Android does not ask.</string>
   <string name="uses_perm_internet_title">Internet</string>
@@ -67,7 +65,7 @@
     <item>Captures and files</item>
     <item>Clipboard and notifications</item>
     <item>Dashboards</item>
-    <item>Network page</item>
+    <item>Speed test</item>
   </string-array>
   <string-array name="uses_in_values">
     <item>What is playing and in which app, volume, brightness, display size and refresh rates, the laptop’s name and system, the battery of the laptop and of its Bluetooth devices, and the name of the audio output.</item>
@@ -75,7 +73,7 @@
     <item>A screenshot or recording only if you chose Save to Phone, and files you send from the laptop.</item>
     <item>Copied text or an image if clipboard sharing is on, and the laptop’s notifications (app, title, short text) if both notification switches are on. Never logged.</item>
     <item>While a dashboard page is open: computer load and disk use, AI session names and states, and AI usage and limits.</item>
-    <item>The laptop’s connection type, band, link speed, signal, local address and gateway, and the result of a speed test. Never a Wi-Fi name.</item>
+    <item>The download and upload speeds and delay from a speed test the laptop runs only when you tap Test speed.</item>
   </string-array>
   <string name="uses_local_key">This phone’s own figures</string>
   <string name="uses_local_value">The battery, memory, storage and connection figures on the System page are read on this phone, only while that page is open, and are never sent anywhere.</string>

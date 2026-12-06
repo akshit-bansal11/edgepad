@@ -336,8 +336,10 @@
   <string name="background_preview_description">Preview of the control surface background</string>
   <string name="guide_title">Guide</string>
   <string name="documentation_title">Documentation</string>
+  <string name="support_title">Email support</string>
   <!-- The one place the site's address is written; Settings shows its host as the row's summary. -->
   <string name="documentation_url" translatable="false">https://getedgepad.com</string>
+  <string name="support_email" translatable="false">support@getedgepad.com</string>
 
 
   <!-- Dials -->

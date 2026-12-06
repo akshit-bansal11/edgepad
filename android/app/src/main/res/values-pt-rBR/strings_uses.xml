@@ -16,9 +16,7 @@
   <string name="uses_perm_localnet_title">Rede local</string>
   <string name="uses_perm_localnet_body">Permite que este celular encontre notebooks na sua própria rede Wi-Fi e se comunique com eles. O Android pergunta antes da primeira busca por Wi-Fi.</string>
   <string name="uses_perm_netstate_title">Estado da rede</string>
-  <string name="uses_perm_netstate_body">Informa ao Edgepad se você está no Wi-Fi, em tethering USB ou em dados móveis, para encontrar notebooks e mostrar sua conexão na página Rede. O Android não pergunta.</string>
-  <string name="uses_perm_wifistate_title">Estado do Wi-Fi</string>
-  <string name="uses_perm_wifistate_body">Lê a velocidade do link Wi-Fi, a banda e a força do sinal deste próprio celular para a página Rede. Nunca o nome da rede, que exigiria Localização. O Android não pergunta.</string>
+  <string name="uses_perm_netstate_body">Informa ao Edgepad se você está no Wi-Fi, em tethering USB ou em dados móveis, para encontrar notebooks. O Android não pergunta.</string>
   <string name="uses_perm_multicast_title">Multicast Wi-Fi</string>
   <string name="uses_perm_multicast_body">Necessário para encontrar notebooks no Wi-Fi. O Android também aceita isso como motivo para deixar o serviço de conexão rodar em segundo plano. O Android não pergunta.</string>
   <string name="uses_perm_internet_title">Internet</string>
@@ -64,7 +62,7 @@
     <item>Capturas e arquivos</item>
     <item>Área de transferência e notificações</item>
     <item>Painéis</item>
-    <item>Página Rede</item>
+    <item>Teste de velocidade</item>
   </string-array>
   <string-array name="uses_in_values">
     <item>O que está tocando e em qual app, volume, brilho, tamanho da tela e taxas de atualização, o nome e o sistema do notebook, a bateria do notebook e de seus dispositivos Bluetooth, e o nome da saída de áudio.</item>
@@ -72,7 +70,7 @@
     <item>Uma captura de tela ou gravação somente se você escolheu Salvar no celular, e arquivos que você envia do notebook.</item>
     <item>Texto ou imagem copiados, se o compartilhamento da área de transferência estiver ativo, e as notificações do notebook (app, título, texto curto) se as duas chaves de notificação estiverem ativas. Nunca registrado.</item>
     <item>Enquanto uma página do painel está aberta: carga do computador e uso do disco, nomes e estados de sessões de IA, e uso e limites de IA.</item>
-    <item>O tipo de conexão do notebook, a banda, a velocidade do link, o sinal, o endereço local e o gateway, e o resultado de um teste de velocidade. Nunca um nome de Wi-Fi.</item>
+    <item>As velocidades de download e upload e o atraso de um teste que o notebook faz só quando você toca em Testar velocidade.</item>
   </string-array>
   <string name="uses_local_key">Dados deste próprio celular</string>
   <string name="uses_local_value">Os dados de bateria, memória, armazenamento e conexão na página Sistema são lidos neste celular, somente enquanto essa página estiver aberta, e nunca são enviados a lugar algum.</string>

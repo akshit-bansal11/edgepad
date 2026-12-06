@@ -165,6 +165,9 @@
   <data name="Menu_Documentation" xml:space="preserve">
     <value>Documentation</value>
   </data>
+  <data name="Menu_Support" xml:space="preserve">
+    <value>Écrire au support</value>
+  </data>
   <data name="Menu_OpenLog" xml:space="preserve">
     <value>Ouvrir le journal</value>
   </data>
