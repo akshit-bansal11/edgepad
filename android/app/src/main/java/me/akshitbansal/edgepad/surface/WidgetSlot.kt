@@ -13,7 +13,6 @@ internal class WidgetSlot(
 ) {
     /** The unscaled box; drawing scales the canvas about its centre by [drawScale]. */
     val box = RectF()
-    val ring = RectF()
     var drawScale = 1f
 
     /** Nothing to show (the laptop does not provide this widget, or sent nothing yet): drawn as nothing at all. */
@@ -33,9 +32,6 @@ internal class WidgetSlot(
     /** False until every reported metric has a first sample: the cards then draw as quiet placeholders. */
     var ready = false
 
-    /** The ring's percent, or -1. */
-    var pct = -1
-
     /** The clock's facts, built once a minute. */
     var time = ""
     var time12 = ""
@@ -47,7 +43,30 @@ internal class WidgetSlot(
     var hour = 0
     var minute = 0
 
-    /** The second agent's shortest window: its percent (-1 when there is none), name and window. */
+    /** The AI usage: [AI_SHORT], the shortest window, then [AI_WEEK], the week. */
+    val ai = arrayOf(AiRow(), AiRow())
+
+    companion object {
+        const val AI_SHORT = 0
+        const val AI_WEEK = 1
+    }
+}
+
+/** One AI usage figure: its percent, agent and window, when it resets and, in the two-agent style, the other agent. */
+internal class AiRow {
+    /** The percent, -1 when unknown or stale. */
+    var pct = -1
+    var primary = ""
+    var secondary = ""
+
+    /** "Resets in 2 h", or empty when the reset time is unknown or past. */
+    var reset = ""
+    var shownPrimary = ""
+    var shownSecondary = ""
+    var shownReset = ""
+    val ring = RectF()
+
+    /** The second agent's same window: its percent (-1 when there is none), name and window. */
     var pct2 = -1
     var name2 = ""
     var label2 = ""

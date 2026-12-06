@@ -7,19 +7,34 @@ import android.graphics.Typeface
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 
-/** The AI usage styles' content boxes, in design-tile units. Style 1 (index 0) is the classic ring: null. */
+/**
+ * The AI usage styles' content boxes, in design-tile units. Style 1 (index 0) is the classic ring: null. Each style
+ * draws two copies, the shortest window and the week, each with its reset line under it: side by side when one copy
+ * is about as tall as it is wide, else one over the other.
+ */
 object AiTiles {
     const val UNIT_DP = 1f
 
     /** The classic ring's largest diameter, in dp. */
     const val RING_DP = 56f
 
+    /** The reset line's text size, and its baseline below its copy. */
+    const val RESET_SIZE = 12f
+    const val RESET_BASELINE = 16f
+
     private const val MASKS = 32
+
+    /** Room under each copy for its reset line, and the gap between the two copies. */
+    private const val RESET_ROOM = 22f
+    private const val COPY_GAP = 12f
+
+    /** A copy no more than this many times as wide as it is tall goes beside the other. */
+    private const val BESIDE_RATIO = 1.5f
 
     // Index = style * 32 + hidden mask. Measured from the design's SVG with strokes, padded by 4 on every side and
     // clamped to the 300 by 160 tile. Only the half ring and the big percent shrink without the agent line: the rest
     // keep a percent on the same row. Filled once, so drawing allocates nothing.
-    private val BOUNDS =
+    private val COPIES =
         arrayOfNulls<TileBounds>(Overlay.AI.styles * MASKS).also {
             for (style in 1 until Overlay.AI.styles) {
                 for (hidden in 0 until MASKS) {
@@ -28,6 +43,9 @@ object AiTiles {
                 }
             }
         }
+
+    // Both copies with their reset lines, from [COPIES].
+    private val BOUNDS = Array(COPIES.size) { i -> COPIES[i]?.let(::both) }
 
     private fun build(
         style: Int,
@@ -45,16 +63,41 @@ object AiTiles {
             else -> TileBounds(25f, 56f, 275f, 95f)
         }
 
+    private fun beside(copy: TileBounds): Boolean = copy.width <= copy.height * BESIDE_RATIO
+
+    private fun both(copy: TileBounds): TileBounds =
+        TileBounds(
+            copy.left,
+            copy.top,
+            copy.right + if (beside(copy)) copy.width + COPY_GAP else 0f,
+            copy.bottom + RESET_ROOM + if (beside(copy)) 0f else copy.height + RESET_ROOM + COPY_GAP,
+        )
+
+    /** Where the second copy sits, from the first: across. */
+    fun offsetX(copy: TileBounds): Float = if (beside(copy)) copy.width + COPY_GAP else 0f
+
+    /** Where the second copy sits, from the first: down. */
+    fun offsetY(copy: TileBounds): Float = if (beside(copy)) 0f else copy.height + RESET_ROOM + COPY_GAP
+
+    /** One copy's box, without its reset line. */
+    fun copy(
+        style: Int,
+        hidden: Int = 0,
+    ): TileBounds? = if (style < 1) null else COPIES.getOrNull(style * MASKS + hidden)
+
+    /** Both copies with their reset lines: the whole tile. */
     fun bounds(
         style: Int,
         hidden: Int = 0,
     ): TileBounds? = if (style < 1) null else BOUNDS.getOrNull(style * MASKS + hidden)
 }
 
-/** Draws the AI usage in its chosen style. */
+/** Draws the AI usage in its chosen style: the shortest window, then the week, each with when it resets. */
 internal class AiStyles(
     private val kit: WidgetKit,
 ) {
+    private val rowBox = RectF()
+
     fun draw(
         canvas: Canvas,
         box: RectF,
@@ -62,14 +105,39 @@ internal class AiStyles(
         style: Int,
         look: OverlayLook,
     ) {
+        val copy = AiTiles.copy(style, look.hidden)
         val bounds = AiTiles.bounds(style, look.hidden)
-        if (bounds == null) {
+        if (copy == null || bounds == null) {
             style1(canvas, box, slot, look)
             return
         }
         kit.beginTile(canvas, box, bounds)
-        canvas.clipRect(bounds.left, bounds.top, bounds.right, bounds.bottom)
         val agent = look.shows(OverlayPart.AGENT_LINE)
+        val dx = AiTiles.offsetX(copy)
+        val dy = AiTiles.offsetY(copy)
+        for (i in slot.ai.indices) {
+            val row = slot.ai[i]
+            canvas.save()
+            canvas.translate(dx * i, dy * i)
+            canvas.save()
+            canvas.clipRect(copy.left, copy.top, copy.right, copy.bottom)
+            drawCopy(canvas, row, style, agent)
+            canvas.restore()
+            val room = copy.width - RESET_PAD
+            val y = copy.bottom + AiTiles.RESET_BASELINE
+            val size = AiTiles.RESET_SIZE
+            kit.fitText(canvas, row.reset, copy.centreX, y, size, room, Type.face, kit.secondaryInk, CENTER)
+            canvas.restore()
+        }
+        kit.endTile(canvas)
+    }
+
+    private fun drawCopy(
+        canvas: Canvas,
+        slot: AiRow,
+        style: Int,
+        agent: Boolean,
+    ) {
         val f = slot.pct.coerceIn(0, FULL) / FULL.toFloat()
         when (style) {
             1 -> {
@@ -108,12 +176,11 @@ internal class AiStyles(
                 thin(canvas, slot, f, agent)
             }
         }
-        kit.endTile(canvas)
     }
 
     private fun bar(
         canvas: Canvas,
-        slot: WidgetSlot,
+        slot: AiRow,
         f: Float,
         agent: Boolean,
     ) {
@@ -124,7 +191,7 @@ internal class AiStyles(
 
     private fun half(
         canvas: Canvas,
-        slot: WidgetSlot,
+        slot: AiRow,
         f: Float,
         agent: Boolean,
     ) {
@@ -140,7 +207,7 @@ internal class AiStyles(
 
     private fun big(
         canvas: Canvas,
-        slot: WidgetSlot,
+        slot: AiRow,
         agent: Boolean,
     ) {
         kit.fitText(canvas, slot.primary, 150f, 92f, 56f, BIG_ROOM, Type.black, kit.lineInk, CENTER)
@@ -149,7 +216,7 @@ internal class AiStyles(
 
     private fun battery(
         canvas: Canvas,
-        slot: WidgetSlot,
+        slot: AiRow,
         f: Float,
         agent: Boolean,
     ) {
@@ -170,7 +237,7 @@ internal class AiStyles(
 
     private fun dots(
         canvas: Canvas,
-        slot: WidgetSlot,
+        slot: AiRow,
         agent: Boolean,
     ) {
         val lit = (slot.pct.coerceIn(0, FULL) + DOT_STEP / 2) / DOT_STEP
@@ -183,7 +250,7 @@ internal class AiStyles(
 
     private fun upright(
         canvas: Canvas,
-        slot: WidgetSlot,
+        slot: AiRow,
         f: Float,
         agent: Boolean,
     ) {
@@ -202,7 +269,7 @@ internal class AiStyles(
 
     private fun card(
         canvas: Canvas,
-        slot: WidgetSlot,
+        slot: AiRow,
         f: Float,
         agent: Boolean,
     ) {
@@ -223,7 +290,7 @@ internal class AiStyles(
     /** Two agents' bars; with only one agent it is the single bar. */
     private fun both(
         canvas: Canvas,
-        slot: WidgetSlot,
+        slot: AiRow,
         f: Float,
         agent: Boolean,
     ) {
@@ -253,7 +320,7 @@ internal class AiStyles(
 
     private fun thin(
         canvas: Canvas,
-        slot: WidgetSlot,
+        slot: AiRow,
         f: Float,
         agent: Boolean,
     ) {
@@ -269,7 +336,7 @@ internal class AiStyles(
     /** "62% · Claude · 5 h" centred on the tile, shrunk as one run to [room]; the percent alone if hidden. */
     private fun pair(
         canvas: Canvas,
-        slot: WidgetSlot,
+        slot: AiRow,
         y: Float,
         size: Float,
         room: Float,
@@ -327,7 +394,10 @@ internal class AiStyles(
         canvas.drawText(value, x, y, kit.tText)
     }
 
-    /** The ring with its words, or one line when the box is short. The agent line goes when it is hidden. */
+    /**
+     * Two rings, the shortest window over the week, each with its words; one line when the box is too short for both.
+     * The agent line goes when it is hidden.
+     */
     private fun style1(
         canvas: Canvas,
         box: RectF,
@@ -335,19 +405,26 @@ internal class AiStyles(
         look: OverlayLook,
     ) {
         val agent = look.shows(OverlayPart.AGENT_LINE)
-        if (box.height() < kit.compactBelow) {
+        if (box.height() < kit.compactBelow * slot.ai.size) {
             val line = if (agent) slot.shownCompact else slot.shownPrimary
             kit.centred(canvas, line, kit.valuePaint, box.centerX(), box.centerY())
-        } else {
-            drawAi(canvas, box, slot, agent)
+            return
+        }
+        val each = box.height() / slot.ai.size
+        for (i in slot.ai.indices) {
+            rowBox.set(box.left, box.top + each * i, box.right, box.top + each * (i + 1))
+            drawAi(canvas, rowBox, slot.ai[i], agent)
         }
     }
 
-    /** A ring with the percent beside it and, with [agent], the agent and window under that, centred in the box. */
+    /**
+     * A ring with the percent beside it and, under that, the agent and window (with [agent]) and when it resets, all
+     * centred in the box.
+     */
     private fun drawAi(
         canvas: Canvas,
         box: RectF,
-        slot: WidgetSlot,
+        row: AiRow,
         agent: Boolean,
     ) {
         val stroke = kit.stroke
@@ -355,25 +432,32 @@ internal class AiStyles(
         val small = kit.smallMetrics
         val diameter = minOf(box.height() * RING_SHARE, kit.dp(AiTiles.RING_DP))
         val gap = kit.dp(Space.M)
-        val primaryWidth = kit.titlePaint.measureText(slot.shownPrimary)
-        val words = if (agent) maxOf(primaryWidth, kit.smallPaint.measureText(slot.shownSecondary)) else primaryWidth
+        val reset = row.shownReset.isNotEmpty()
+        var words = kit.titlePaint.measureText(row.shownPrimary)
+        if (agent) words = maxOf(words, kit.smallPaint.measureText(row.shownSecondary))
+        if (reset) words = maxOf(words, kit.smallPaint.measureText(row.shownReset))
         val start = box.centerX() - (diameter + gap + words) / 2
         val half = stroke.strokeWidth / 2
         val ringTop = box.centerY() - diameter / 2 + half
-        slot.ring.set(start + half, ringTop, start + diameter - half, ringTop + diameter - stroke.strokeWidth)
+        row.ring.set(start + half, ringTop, start + diameter - half, ringTop + diameter - stroke.strokeWidth)
         stroke.color = kit.trackInk
-        canvas.drawArc(slot.ring, ARC_START, ARC_SWEEP, false, stroke)
+        canvas.drawArc(row.ring, ARC_START, ARC_SWEEP, false, stroke)
         stroke.color = kit.lineInk
-        if (slot.pct > 0) canvas.drawArc(slot.ring, ARC_START, ARC_SWEEP * minOf(slot.pct, FULL) / FULL, false, stroke)
+        if (row.pct > 0) canvas.drawArc(row.ring, ARC_START, ARC_SWEEP * minOf(row.pct, FULL) / FULL, false, stroke)
         val left = start + diameter + gap
         val titleHeight = title.descent - title.ascent
-        val block = if (agent) titleHeight + small.descent - small.ascent else titleHeight
-        val top = box.centerY() - block / 2
+        val smallHeight = small.descent - small.ascent
+        val lines = (if (agent) 1 else 0) + (if (reset) 1 else 0)
+        var y = box.centerY() - (titleHeight + lines * smallHeight) / 2
         kit.titlePaint.textAlign = Paint.Align.LEFT
-        canvas.drawText(slot.shownPrimary, left, top - title.ascent, kit.titlePaint)
-        if (!agent) return
+        canvas.drawText(row.shownPrimary, left, y - title.ascent, kit.titlePaint)
+        y += titleHeight
         kit.smallPaint.textAlign = Paint.Align.LEFT
-        canvas.drawText(slot.shownSecondary, left, top + titleHeight - small.ascent, kit.smallPaint)
+        if (agent) {
+            canvas.drawText(row.shownSecondary, left, y - small.ascent, kit.smallPaint)
+            y += smallHeight
+        }
+        if (reset) canvas.drawText(row.shownReset, left, y - small.ascent, kit.smallPaint)
     }
 
     private companion object {
@@ -400,5 +484,8 @@ internal class AiStyles(
         const val DOTS_ROOM = 196f
         const val UPRIGHT_ROOM = 66f
         const val CARD_ROOM = 116f
+
+        /** The reset line's margin, in tile units, inside its copy's width. */
+        const val RESET_PAD = 8f
     }
 }

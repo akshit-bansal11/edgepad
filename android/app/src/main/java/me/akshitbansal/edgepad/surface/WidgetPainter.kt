@@ -15,6 +15,7 @@ import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.link.LimitEntry
+import me.akshitbansal.edgepad.link.LimitWindow
 import me.akshitbansal.edgepad.link.StatsFormat
 import me.akshitbansal.edgepad.link.StatsRing
 import me.akshitbansal.edgepad.link.StatsSample
@@ -74,6 +75,9 @@ class WidgetPainter(
     private var seenStats = -1
     private var seenMinute = -1L
 
+    // The laptop's state [update] last had, so the minute tick can count the AI reset down without a new message.
+    private var lastState: LaptopState? = null
+
     private val fmt = StatsFormat(context.getString(R.string.sys_none))
 
     private var host: View? = null
@@ -89,7 +93,7 @@ class WidgetPainter(
                 receiverContext: Context,
                 intent: Intent,
             ) {
-                if (tickClock()) host?.invalidate()
+                if (tickClock() or tickAi()) host?.invalidate()
             }
         }
 
@@ -100,9 +104,9 @@ class WidgetPainter(
     /** Whether any widget is on, so the surface can skip all of this when none is. */
     val active: Boolean get() = slots.isNotEmpty()
 
-    /** Starts following the minute while the clock is on. [view] is redrawn on each tick. */
+    /** Follows the minute while the clock or the AI usage (its reset countdown) is on, redrawing [view] each tick. */
     fun attach(view: View) {
-        if (slots.none { it.widget == SurfaceWidget.CLOCK } || host != null) return
+        if (slots.none { it.widget == SurfaceWidget.CLOCK || it.widget == SurfaceWidget.AI } || host != null) return
         host = view
         context.registerReceiver(tick, tickFilter)
         // The minute may have turned while the surface was away.
@@ -158,6 +162,7 @@ class WidgetPainter(
      * edited, when they change, so comparing them by identity is enough.
      */
     fun update(state: LaptopState): Boolean {
+        lastState = state
         val minute = System.currentTimeMillis() / MS_PER_MIN
         if (slots.isEmpty() || unchanged(state, minute)) return false
         seenFeatures = state.features
@@ -235,29 +240,103 @@ class WidgetPainter(
         state: LaptopState,
         minute: Long,
     ): Boolean {
+        // Each connected agent's shortest window and, when it is not that one, its week.
         val found =
             AGENTS
                 .filter { it.second in state.features }
                 .mapNotNull { (agent, _) ->
-                    state.limits.filter { it.agent == agent }.minWithOrNull(LimitWindowLabel.shortestFirst)
+                    val own = state.limits.filter { it.agent == agent }
+                    own.minWithOrNull(LimitWindowLabel.shortestFirst)?.let { short ->
+                        AgentLimits(agent, short, own.firstOrNull { it !== short && it.window == WEEK })
+                    }
                 }
-        val entry = found.firstOrNull() ?: return hide(slot)
-        val name = agentName(entry.agent)
-        val label = LimitWindowLabel.of(entry.window).words(context)
-        // A window that has reset since it was measured shows a dash, not the old use.
-        val pct = entry.pctAt(minute)
+        val first = found.firstOrNull() ?: return hide(slot)
         val second = found.getOrNull(1)
-        val pct2 = second?.pctAt(minute) ?: -1
-        val name2 = second?.let { agentName(it.agent) } ?: ""
-        val label2 = second?.let { LimitWindowLabel.of(it.window).words(context) } ?: ""
-        val moved = slot.pct != pct || slot.pct2 != pct2 || slot.name2 != name2 || slot.label2 != label2
-        slot.pct = pct
-        slot.pct2 = pct2
-        slot.name2 = name2
-        slot.label2 = label2
-        val shown = fmt.percent(pct)
-        return set(slot, shown, "$name · $label", "$name $label $shown") or moved
+        val short = slot.ai[WidgetSlot.AI_SHORT]
+        val week = slot.ai[WidgetSlot.AI_WEEK]
+        val shortLabel = LimitWindowLabel.of(first.short.window).words(context)
+        var moved = fill(short, first.agent, shortLabel, first.short, second?.short, minute)
+        val weekLabel = context.getString(R.string.ai_win_week)
+        moved = fill(week, first.agent, weekLabel, first.week, second?.week, minute) or moved
+        return showAi(slot, moved)
     }
+
+    /** Builds [slot]'s own strings from its two rows and fits them all. True when anything drawn changed. */
+    private fun showAi(
+        slot: WidgetSlot,
+        moved: Boolean,
+    ): Boolean {
+        val short = slot.ai[WidgetSlot.AI_SHORT]
+        val week = slot.ai[WidgetSlot.AI_WEEK]
+        val compact = "${short.secondary} ${short.primary} · ${week.secondary} ${week.primary}"
+        val changed = set(slot, "${short.primary} · ${week.primary}", short.secondary, compact)
+        if (moved && !changed) fit(slot)
+        return changed or moved
+    }
+
+    /** One agent's windows the AI overlay shows: its [short]est and its [week], if it reports one. */
+    private class AgentLimits(
+        val agent: AgentToken,
+        val short: LimitEntry,
+        val week: LimitEntry?,
+    )
+
+    /** Puts [entry] (null: not reported, a dash) and [other], the second agent's, into [row]. True if it moved. */
+    private fun fill(
+        row: AiRow,
+        agent: AgentToken,
+        label: String,
+        entry: LimitEntry?,
+        other: LimitEntry?,
+        minute: Long,
+    ): Boolean {
+        // A window that has reset since it was measured shows a dash, not the old use.
+        val pct = entry?.pctAt(minute) ?: -1
+        val primary = fmt.percent(pct)
+        val secondary = "${agentName(agent)} · $label"
+        val reset = entry?.let { resetText(it, minute) }.orEmpty()
+        val pct2 = other?.pctAt(minute) ?: -1
+        val name2 = other?.let { agentName(it.agent) }.orEmpty()
+        val label2 = other?.let { LimitWindowLabel.of(it.window).words(context) }.orEmpty()
+        val moved =
+            row.pct != pct ||
+                row.primary != primary ||
+                row.secondary != secondary ||
+                row.reset != reset ||
+                row.pct2 != pct2 ||
+                row.name2 != name2 ||
+                row.label2 != label2
+        row.pct = pct
+        row.primary = primary
+        row.secondary = secondary
+        row.reset = reset
+        row.pct2 = pct2
+        row.name2 = name2
+        row.label2 = label2
+        return moved
+    }
+
+    /** "Resets in 2 h" while [entry]'s reset is ahead of [minute]; empty when it is unknown or past. */
+    private fun resetText(
+        entry: LimitEntry,
+        minute: Long,
+    ): String {
+        val left = entry.resetAtMin - minute
+        if (entry.resetAtMin < 0 || left <= 0) return ""
+        val words = LimitWindowLabel.duration(left.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()).words(context)
+        return context.getString(R.string.ai_resets, words)
+    }
+
+    /** A made-up [agent] limit of [window] minutes at [pct], measured at [minute] and halfway to its reset. */
+    private fun sampleLimit(
+        agent: AgentToken,
+        window: Int,
+        pct: Int,
+        minute: Long,
+    ): LimitEntry = LimitEntry(agent, LimitWindow.Minutes(window), pct, minute + window / 2, minute)
+
+    /** Counts the AI reset down on the minute tick, from the state [update] last had. True when the picture changed. */
+    private fun tickAi(): Boolean = lastState?.let(::update) ?: false
 
     private fun agentName(agent: AgentToken): String =
         context.getString(if (agent == AgentToken.CLAUDE) R.string.agent_claude else R.string.agent_codex)
@@ -267,8 +346,10 @@ class WidgetPainter(
         val changed = !slot.empty
         slot.empty = true
         slot.version = -1
-        slot.pct = -1
-        slot.pct2 = -1
+        for (row in slot.ai) {
+            row.pct = -1
+            row.pct2 = -1
+        }
         return changed
     }
 
@@ -336,6 +417,13 @@ class WidgetPainter(
         val beside = if (slot.widget == SurfaceWidget.AI) room - kit.dp(AiTiles.RING_DP + Space.M) else room
         slot.shownPrimary = ellipsize(slot.primary, primaryPaint(slot.widget), room)
         slot.shownSecondary = ellipsize(slot.secondary, kit.smallPaint, beside)
+        if (slot.widget == SurfaceWidget.AI) {
+            for (row in slot.ai) {
+                row.shownPrimary = ellipsize(row.primary, kit.titlePaint, room)
+                row.shownSecondary = ellipsize(row.secondary, kit.smallPaint, beside)
+                row.shownReset = ellipsize(row.reset, kit.smallPaint, beside)
+            }
+        }
         val compactPaint = if (slot.widget == SurfaceWidget.CLOCK) kit.bigPaint else kit.valuePaint
         slot.shownCompact = ellipsize(slot.compact, compactPaint, room)
     }
@@ -446,12 +534,20 @@ class WidgetPainter(
                 }
 
                 SurfaceWidget.AI -> {
-                    slot.pct = SAMPLE_PCT
-                    slot.pct2 = SAMPLE_PCT2
-                    slot.name2 = agentName(AgentToken.CODEX)
-                    slot.label2 = LimitWindowLabel.duration(SAMPLE_WINDOW_MIN).words(context)
-                    val name = agentName(AgentToken.CLAUDE)
-                    set(slot, fmt.percent(SAMPLE_PCT), name, "$name ${fmt.percent(SAMPLE_PCT)}")
+                    val minute = System.currentTimeMillis() / MS_PER_MIN
+                    val claude = AgentToken.CLAUDE
+                    val codex = AgentToken.CODEX
+                    val label = LimitWindowLabel.duration(SAMPLE_WINDOW_MIN).words(context)
+                    val short = slot.ai[WidgetSlot.AI_SHORT]
+                    val mine = sampleLimit(claude, SAMPLE_WINDOW_MIN, SAMPLE_PCT, minute)
+                    val theirs = sampleLimit(codex, SAMPLE_WINDOW_MIN, SAMPLE_PCT2, minute)
+                    fill(short, claude, label, mine, theirs, minute)
+                    val week = slot.ai[WidgetSlot.AI_WEEK]
+                    val weekLabel = context.getString(R.string.ai_win_week)
+                    val mineWeek = sampleLimit(claude, WEEK.minutes, SAMPLE_WEEK_PCT, minute)
+                    val theirsWeek = sampleLimit(codex, WEEK.minutes, SAMPLE_WEEK_PCT2, minute)
+                    fill(week, claude, weekLabel, mineWeek, theirsWeek, minute)
+                    showAi(slot, moved = true)
                 }
             }
         }
@@ -468,6 +564,9 @@ class WidgetPainter(
         private const val DAY_LONG_PATTERN = "EEEE"
 
         private val AGENTS = listOf(AgentToken.CLAUDE to Feature.CLAUDE, AgentToken.CODEX to Feature.CODEX)
+
+        /** The week window, the one the AI overlay shows beside the shortest. */
+        private val WEEK = LimitWindow.Minutes(10_080)
 
         private const val PORTRAIT_WIDTH_DP = 260f
         private const val PORTRAIT_SHARE = 0.6f
@@ -535,10 +634,11 @@ class WidgetPainter(
 
                     SurfaceWidget.NETWORK -> NETWORK_HEIGHT_DP * grow
 
+                    // Two rows, the shortest window over the week, each with its reset line.
+                    SurfaceWidget.AI -> AI_HEIGHT_DP * grow
+
                     // Four square cards across the width, so the box is as tall as one card.
                     SurfaceWidget.SYSTEM -> (width / density - (CARDS - 1) * CARD_GAP_DP) / CARDS
-
-                    else -> DEFAULT_HEIGHT_DP * grow
                 }
             // Hidden stat cards close up: the box is as wide as the cards left, each the size four would have.
             val cards =
@@ -581,8 +681,8 @@ class WidgetPainter(
 
         private const val MAX_FONT_GROW = 1.5f
         private const val CLOCK_HEIGHT_DP = 72f
-        private const val DEFAULT_HEIGHT_DP = 64f
         private const val NETWORK_HEIGHT_DP = 36f
+        private const val AI_HEIGHT_DP = 120f
         private const val CARDS = 4
         private val STAT_PARTS = arrayOf(OverlayPart.CPU, OverlayPart.GPU, OverlayPart.RAM, OverlayPart.VRAM)
         private const val SAMPLE_BASE = 50
@@ -591,5 +691,7 @@ class WidgetPainter(
         private const val SAMPLE_PCT = 42
         private const val SAMPLE_PCT2 = 17
         private const val SAMPLE_WINDOW_MIN = 300
+        private const val SAMPLE_WEEK_PCT = 63
+        private const val SAMPLE_WEEK_PCT2 = 28
     }
 }
