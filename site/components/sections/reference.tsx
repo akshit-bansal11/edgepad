@@ -241,6 +241,12 @@ const LIMITS: Limit[] = [
 
 const HISTORY: { version: string; date: string; summary: string }[] = [
   {
+    version: "5.4.0",
+    date: "2026-12-05",
+    summary:
+      "Macro folders and scenes. The wire protocol stays at version 6; the new features need both halves on 5.4.0. A macro can press a recorded shortcut, type a text or run a command, and macros group into up to 12 folders; a folder can be a scene that opens every app in it in one tap. With more than one player open, swipe the media card to switch, with arrows at its sides, and only the progress dot seeks. Annotate gains an eraser, a laser pen in five sizes and a still picture of the laptop screen behind the canvas. Pair a phone shows a QR code that Devices › Scan QR reads. Also a 4 × 1 home-screen media widget, web macros with the site’s icon, overlays down to the bottom edge, and a recordable clipboard history shortcut on Windows and Linux.",
+  },
+  {
     version: "5.3.1",
     date: "2026-12-04",
     summary:

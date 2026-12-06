@@ -182,7 +182,7 @@ export function ProductSections() {
             },
             {
               title: "Media",
-              body: "The track, the app playing it and where it is, with previous, play/pause and next. Drag the three pieces anywhere on the surface.",
+              body: "The track, the app playing it and where it is, with previous, play/pause and next. Drag the three pieces anywhere on the surface. With more than one player open on the laptop, swipe the card sideways to the next one; arrows at its sides show where another waits. Drag the dot on the progress line to seek.",
             },
             {
               title: "Keyboard",
@@ -198,7 +198,7 @@ export function ProductSections() {
             },
             {
               title: "Macro buttons",
-              body: "Fifteen slots the laptop names with an app, a document, a folder or a URL each, in its tray or menu-bar menu (a text file on Linux); the phone sends the slot number and never what it opens. The screen shows 2 to 10 at a time and the rest sit on pages you slide to. Press and hold a button to drag it into the order you want, or add one from the phone by picking from the laptop’s apps.",
+              body: "Fifteen slots the laptop fills in its tray or menu-bar menu (a text file on Linux): open an app, a document, a folder or a URL, press a recorded shortcut, type a text or run a command. The phone sends the slot number and never what it runs. Up to 12 folders show as chips on the phone, and a folder can be a scene: one tap opens or brings forward every app in it, and can close the other scenes’ apps first. The screen shows 2 to 10 at a time and the rest sit on pages you slide to. Press and hold a button to drag it into the order you want, or add one from the phone by picking from the laptop’s apps.",
             },
             {
               title: "Controls",
@@ -214,7 +214,7 @@ export function ProductSections() {
             },
             {
               title: "Annotate and sign",
-              body: "Controls > Annotate turns the phone into an absolute pen for the laptop screen: a pen, a highlighter, a line, an arrow, a rectangle and an ellipse in eight colours. Sign is the same pad as a signature, saved as a transparent PNG.",
+              body: "Controls > Annotate turns the phone into an absolute pen for the laptop screen: a pen, a highlighter, a line, an arrow, a rectangle and an ellipse in eight colours, an eraser that Undo reverses, and a laser pen whose glowing line fades a second after you lift. The phone can show a still picture of the laptop screen under the canvas. Sign is the same pad as a signature, saved as a transparent PNG.",
             },
             {
               title: "Capture",
@@ -664,6 +664,13 @@ sudo ./install.sh`}
             fills them all. Then tap{" "}
             <strong className="text-foreground">Yes, paired</strong> on the phone if the
             laptop said the code matched. After that the laptop is remembered.
+          </li>
+          <li>
+            Or skip the code: choose{" "}
+            <strong className="text-foreground">Pair a phone</strong> on the laptop,
+            which shows a QR code for two minutes, and scan it from the phone&apos;s{" "}
+            <strong className="text-foreground">Devices › Scan QR</strong>. Each QR code
+            pairs once.
           </li>
         </ol>
       </Section>
