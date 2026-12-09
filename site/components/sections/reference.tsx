@@ -241,6 +241,12 @@ const LIMITS: Limit[] = [
 
 const HISTORY: { version: string; date: string; summary: string }[] = [
   {
+    version: "5.4.1",
+    date: "2026-12-06",
+    summary:
+      "Stats on one page. The wire protocol stays at version 6, and a 5.4.1 half works with a 5.4.0 half. Stats is one page with a Test speed button beside the download and upload speeds; the Network page is gone, and with it the phone's Wi-Fi state permission. The AI usage overlay shows the shortest window and the week side by side, each with when it resets. Email support at support@getedgepad.com, and the site gains /.well-known/security.txt. Fixed: Windows network speeds read 0 KB/s.",
+  },
+  {
     version: "5.4.0",
     date: "2026-12-05",
     summary:
