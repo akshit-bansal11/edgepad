@@ -535,17 +535,19 @@ internal sealed class TransferSender(
 
                 // Held by either end: the wait starts over, until the hold has run out its cap.
                 // Past the cap it ends as CANCELLED without telling the peer, as in Hold: its CANCELLED would delete the part.
+                // One clock read per pass: a second read could land past a deadline just reset while held.
+                var tick = now();
                 if (heldSince is { } since)
                 {
-                    if (now() - since >= (long)TransferLimits.PauseCap.TotalMilliseconds)
+                    if (tick - since >= (long)TransferLimits.PauseCap.TotalMilliseconds)
                     {
                         return XferCode.Cancelled;
                     }
 
-                    deadline = now() + (long)timeout.TotalMilliseconds;
+                    deadline = tick + (long)timeout.TotalMilliseconds;
                 }
 
-                if (now() >= deadline)
+                if (tick >= deadline)
                 {
                     timedOut = true;
                     break;

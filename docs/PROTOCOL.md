@@ -162,7 +162,7 @@ The laptop deletes its copy only after a FILE_RESULT of 0 that arrives after its
 | PEN_OPACITY | 9 | the opacity of new strokes in percent, 10 to 100; anything else is dropped and counted; forgotten when the session ends | not reported |
 | NOTIFY | 10 | whether this link forwards the laptop's notifications: 1 yes, 0 no; forgotten when the session ends; anything else is dropped and counted; see [Notifications](#notifications) | not reported |
 | FOREGROUND_WATCH | 11 | whether this link hears which app is in front (TEXT 21): 1 yes, 0 no; forgotten when the session ends; anything else is dropped and counted | not reported |
-| DASH_WATCH | 12 | the bitmask of what the phone draws now, 0 to 63 (bit 0 system numbers, bit 1 System screen, bit 2 reserved, bit 3 AI, bit 4 reserved, bit 5 Network page); larger is dropped and counted; forgotten when the session ends; the only thing that makes the laptop sample or poll; see [Dashboard widgets and screens](#dashboard-widgets-and-screens) | not reported |
+| DASH_WATCH | 12 | the bitmask of what the phone draws now, 0 to 63 (bit 0 system numbers, bit 1 System screen, bit 2 reserved, bit 3 AI, bit 4 reserved, bit 5 the Network page, no phone sends it since 5.4.1); larger is dropped and counted; forgotten when the session ends; the only thing that makes the laptop sample or poll; see [Dashboard widgets and screens](#dashboard-widgets-and-screens) | not reported |
 | DEVELOPER | 13 | developer mode: 1 on, 0 off; anything else is dropped and counted; the laptop keeps it across sessions and the phone shows it from FEATURES `developer`; see [Dashboard widgets and screens](#dashboard-widgets-and-screens) | not reported |
 | SPEED_TEST | 14 | 1 starts one speed test against Cloudflare (ignored while one runs), 0 cancels the running one; anything else is dropped and counted; the phone offers it only for a laptop that sent FEATURES `netinfo`; the answer is TEXT 37; see [Dashboard widgets and screens](#dashboard-widgets-and-screens) | not reported |
 
@@ -598,7 +598,7 @@ The trackpad widgets and the System and AI screens show data from the laptop. No
 | 2 | 4 | reserved (was the weather widget, removed in 5.2.5) |
 | 3 | 8 | an AI widget or the AI screen |
 | 4 | 16 | reserved (was the GitHub screen, removed in 5.2.5) |
-| 5 | 32 | the Network page: NET_INFO, and STATS carrying only the gateway ping and loss (every other field -1) unless bit 0 or 1 is also set |
+| 5 | 32 | the Network page, which no phone sends since 5.4.1 (Stats is one page); a laptop still answers it with NET_INFO, and STATS carrying only the gateway ping and loss (every other field -1) unless bit 0 or 1 is also set |
 
 Values are 0 to 63; larger values are dropped and counted. The mask is forgotten when the session ends. With no bit set the laptop sends no dashboard data, and it never samples, reads usage files or polls on its own.
 
