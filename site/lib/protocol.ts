@@ -324,7 +324,7 @@ const CONTROL_DOCS: Record<string, string> = {
   PEN_OPACITY:
     "SET sets the opacity of new strokes in percent, 10 to 100. The highlighter multiplies its own 35% by it. Anything else is dropped and counted. Forgotten when the session ends.",
   DASH_WATCH:
-    "SET is a bitmask of what the phone draws right now: 1 widgets that need system numbers, 2 the System screen, 8 an AI widget or screen, 32 the Network page (bits 2 and 4 are reserved). 0 to 63; more is dropped and counted. Forgotten when the session ends. It is the only thing that makes the laptop sample, read usage files or poll.",
+    "SET is a bitmask of what the phone draws right now: 1 widgets that need system numbers, 2 the System screen, 8 an AI widget or screen, 32 the Network page, which no phone sends since 5.4.1 (bits 2 and 4 are reserved). 0 to 63; more is dropped and counted. Forgotten when the session ends. It is the only thing that makes the laptop sample, read usage files or poll.",
 };
 
 const TEXT_DOCS: Record<string, string> = {
