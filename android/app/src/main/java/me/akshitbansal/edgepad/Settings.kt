@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.text.format.DateFormat
 import me.akshitbansal.edgepad.link.migrateSaved
 import me.akshitbansal.edgepad.screens.ControlsPlan
 import me.akshitbansal.edgepad.screens.FnMode
@@ -21,6 +22,7 @@ import me.akshitbansal.edgepad.surface.OverlayFont
 import me.akshitbansal.edgepad.surface.OverlayKeys
 import me.akshitbansal.edgepad.surface.OverlayLayout
 import me.akshitbansal.edgepad.surface.OverlayLook
+import me.akshitbansal.edgepad.surface.OverlayLookMigration
 import me.akshitbansal.edgepad.surface.OverlayRules
 import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.Profile
@@ -87,6 +89,20 @@ class Settings(
             val sizes = OverlayRules.migratedScales(prefs::contains) { prefs.getFloat(it, OverlayRules.DEFAULT_SCALE) }
             for ((key, scale) in sizes) edit.putFloat(key, scale)
             edit.putBoolean(KEY_OVERLAYS_MIGRATED, true).apply()
+        }
+        // The overlay style lists were rebuilt; each stored old style moves to the new style that looks the same.
+        if (!prefs.contains(OverlayLookMigration.FLAG)) {
+            val edit = prefs.edit()
+            val looks = OverlayLookMigration.plan(prefs::contains, prefs::getInt, DateFormat.is24HourFormat(context))
+            for ((key, value) in looks) {
+                when (value) {
+                    is Int -> edit.putInt(key, value)
+                    is Float -> edit.putFloat(key, value)
+                    is Boolean -> edit.putBoolean(key, value)
+                    else -> edit.remove(key)
+                }
+            }
+            edit.apply()
         }
         // Stay connected and Share clipboard used to come on by themselves; they are asked for now and start off.
         // An install that already used the app keeps what it had, which for a key never written was on.
