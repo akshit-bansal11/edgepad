@@ -85,11 +85,16 @@ object AiTiles {
         hidden: Int = 0,
     ): TileBounds? = if (style < 1) null else COPIES.getOrNull(style * MASKS + hidden)
 
-    /** Both copies with their reset lines: the whole tile. */
-    fun bounds(
+    private fun measured(
         style: Int,
-        hidden: Int = 0,
+        hidden: Int,
     ): TileBounds? = if (style < 1) null else BOUNDS.getOrNull(style * MASKS + hidden)
+
+    /** True while [look]'s style still draws the classic ring, in a box [WidgetPainter] sizes itself. */
+    fun classic(look: OverlayLook): Boolean = look.style < 1
+
+    /** Both copies with their reset lines: the whole tile, or the design tile where the style has none measured. */
+    fun bounds(look: OverlayLook): TileBounds = measured(look.style, look.hidden) ?: DESIGN_TILE
 }
 
 /** Draws the AI usage in its chosen style: the shortest window, then the week, each with when it resets. */
@@ -102,16 +107,15 @@ internal class AiStyles(
         canvas: Canvas,
         box: RectF,
         slot: WidgetSlot,
-        style: Int,
         look: OverlayLook,
     ) {
+        val style = look.style
         val copy = AiTiles.copy(style, look.hidden)
-        val bounds = AiTiles.bounds(style, look.hidden)
-        if (copy == null || bounds == null) {
+        if (AiTiles.classic(look) || copy == null) {
             style1(canvas, box, slot, look)
             return
         }
-        kit.beginTile(canvas, box, bounds)
+        kit.beginTile(canvas, box, AiTiles.bounds(look))
         val agent = look.shows(OverlayPart.AGENT_LINE)
         val dx = AiTiles.offsetX(copy)
         val dy = AiTiles.offsetY(copy)

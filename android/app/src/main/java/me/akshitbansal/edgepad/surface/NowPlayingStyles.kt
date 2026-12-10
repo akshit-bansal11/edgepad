@@ -189,6 +189,9 @@ object NowPlayingTiles {
         hidden: Int = 0,
     ): TileBounds? = if (style in 1 until Overlay.NOW_PLAYING.styles) BOUNDS[index(style, hidden)] else null
 
+    /** [look]'s tile in design units: its measured extents, or the whole design tile where it has none. */
+    fun bounds(look: OverlayLook): TileBounds = bounds(look.style, look.hidden) ?: DESIGN_TILE
+
     /** The progress line's x1..x2 at its y after the close-up, a zero-height box, or null when none is drawn. */
     fun progressLine(
         style: Int,

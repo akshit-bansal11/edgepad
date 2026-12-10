@@ -51,14 +51,23 @@ class TileBounds(
     val centreY = (top + bottom) / 2
 }
 
+private const val DESIGN_TILE_W = 300f
+private const val DESIGN_TILE_H = 160f
+
+/** The whole design tile, the bounds a style without measured ones of its own draws in. */
+internal val DESIGN_TILE = TileBounds(0f, 0f, DESIGN_TILE_W, DESIGN_TILE_H)
+
+/** The three weights a look's font comes in. */
+internal enum class Weight { REGULAR, BOLD, BLACK }
+
 /**
  * The inks, paints and helpers every widget style draws with, made once from the surface's [ink] and [accent]. Nothing
  * here is allocated while drawing.
  */
 internal class WidgetKit(
-    context: Context,
+    private val context: Context,
     ink: Int,
-    accent: Int,
+    val accent: Int,
 ) {
     private val metrics = context.resources.displayMetrics
     val density = metrics.density
@@ -184,6 +193,52 @@ internal class WidgetKit(
 
     fun dp(value: Float): Float = value * density
 
+    // Each font's three faces, loaded by [resolve] when a look is set, so drawing never reads a resource.
+    private val faces = arrayOfNulls<Typeface>(OverlayFont.entries.size * WEIGHTS)
+
+    /** Loads [look]'s font in its three weights, once per font. Called when a look is set, never while drawing. */
+    fun resolve(look: OverlayLook) {
+        val at = look.font.ordinal * WEIGHTS
+        if (faces[at] != null) return
+        faces[at + Weight.REGULAR.ordinal] = LookFonts.regular(context, look.font)
+        faces[at + Weight.BOLD.ordinal] = LookFonts.bold(context, look.font)
+        faces[at + Weight.BLACK.ordinal] = LookFonts.black(context, look.font)
+    }
+
+    /** [look]'s font at [weight]; the app's own face until [resolve] has loaded it. */
+    fun face(
+        look: OverlayLook,
+        weight: Weight,
+    ): Typeface = faces[look.font.ordinal * WEIGHTS + weight.ordinal] ?: own(weight)
+
+    private fun own(weight: Weight): Typeface =
+        when (weight) {
+            Weight.REGULAR -> Type.face
+            Weight.BOLD -> Type.bold
+            Weight.BLACK -> Type.black
+        }
+
+    /**
+     * Part [index]'s colour in [look]: [fallback] (today's theme colour) when none is picked, the surface accent for
+     * [ACCENT_TOKEN], else the picked colour at the part's own strength.
+     */
+    fun partColour(
+        look: OverlayLook,
+        index: Int,
+        fallback: Int,
+    ): Int =
+        when (val picked = look.colour(index)) {
+            0 -> fallback
+            ACCENT_TOKEN -> accent
+            else -> faded(picked, OverlayCatalogue.colours(look.overlay)[index].alpha)
+        }
+
+    /** A text size of [tileUnits] at [look]'s font size, before any fit-shrink. */
+    fun size(
+        look: OverlayLook,
+        tileUnits: Float,
+    ): Float = tileUnits * look.fontSize
+
     private fun text(
         face: Typeface,
         size: Float,
@@ -208,5 +263,6 @@ internal class WidgetKit(
         const val LIGHT_GROUND_INK = 0.5f
         const val LINE_DP = 2f
         const val COMPACT_BELOW_DP = 56f
+        const val WEIGHTS = 3
     }
 }

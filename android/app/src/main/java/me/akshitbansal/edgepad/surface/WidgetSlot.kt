@@ -34,12 +34,22 @@ internal class WidgetSlot(
 
     /** The clock's facts, built once a minute. */
     var time = ""
+    var time24 = ""
     var time12 = ""
     var ampm = ""
     var dayShort = ""
     var dayLong = ""
+
+    /** The day's own letters (M, Tu, W …), for Analog. */
+    var dayTwo = ""
+
+    /** The short day in capitals, for Separated. */
+    var dayUpper = ""
     var dateShort = ""
     var dateLong = ""
+
+    /** The date as dd/MM/yy, for Analog. */
+    var dateDmy = ""
     var hour = 0
     var minute = 0
 

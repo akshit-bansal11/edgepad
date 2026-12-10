@@ -9,7 +9,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** The clock's styles' content boxes, in design-tile units. Style 1 (index 0) is the classic box: null. */
+/** The clock's styles' content boxes, in design-tile units. Style 1 (index 0) is the classic box ([classic]). */
 object ClockTiles {
     /** One tile unit in dp: the large title's 32 sp over the design's 52. */
     const val UNIT_DP = 0.62f
@@ -56,10 +56,16 @@ object ClockTiles {
         bottom: Float,
     ) = TileBounds(left - PAD, top - PAD, right + PAD, bottom + PAD)
 
-    fun bounds(
+    private fun measured(
         style: Int,
-        hidden: Int = 0,
+        hidden: Int,
     ): TileBounds? = if (style < 1) null else BOUNDS.getOrNull(style * MASKS + hidden)
+
+    /** True while [look]'s style still draws in the classic box, which [WidgetPainter] sizes itself. */
+    fun classic(look: OverlayLook): Boolean = look.style < 1
+
+    /** [look]'s tile in design units: its measured extents, or the whole design tile where it has none. */
+    fun bounds(look: OverlayLook): TileBounds = measured(look.style, look.hidden) ?: DESIGN_TILE
 }
 
 /** Draws the clock in its chosen style. */
@@ -72,18 +78,16 @@ internal class ClockStyles(
         canvas: Canvas,
         box: RectF,
         slot: WidgetSlot,
-        style: Int,
         look: OverlayLook,
     ) {
-        val bounds = ClockTiles.bounds(style, look.hidden)
-        if (bounds == null) {
+        if (ClockTiles.classic(look)) {
             style1(canvas, box, slot, look)
             return
         }
         canvas.save()
         canvas.clipRect(box)
-        kit.beginTile(canvas, box, bounds)
-        when (style) {
+        kit.beginTile(canvas, box, ClockTiles.bounds(look))
+        when (look.style) {
             1 -> {
                 oneLine(canvas, slot)
             }

@@ -494,7 +494,7 @@ object OverlayLayoutScreen {
             val widget = item.overlay.widget
             if (widget != null) {
                 val (bw, bh) =
-                    WidgetPainter.boxSize(widget, w, h, density, look.scale, fontScale, look.style, look.hidden)
+                    WidgetPainter.boxSize(widget, w, h, density, look.scale, fontScale, look)
                 half[0] = bw / 2
                 half[1] = bh / 2
                 return

@@ -181,6 +181,9 @@ object TransportTiles {
         hidden: Int = 0,
     ): TileBounds? = BOUNDS_T.getOrNull(style * MASKS + (hidden and (MASKS - 1)))
 
+    /** [look]'s tile in design units: its measured extents, or the whole design tile where it has none. */
+    fun bounds(look: OverlayLook): TileBounds = bounds(look.style, look.hidden) ?: DESIGN_TILE
+
     /**
      * x, y per button in the order seek back, previous, play, next, seek forward, in tile units from the centre of
      * [bounds] with the parts [hidden] hides, closed up (a hidden button's value is not meaningful); null for the
