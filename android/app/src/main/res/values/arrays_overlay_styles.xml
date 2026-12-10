@@ -1,68 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string-array name="overlay_styles_clock">
-    <item>Stacked</item>
-    <item>One line</item>
-    <item>Thin and large</item>
-    <item>Dial</item>
+    <item>Digital</item>
+    <item>Analog</item>
     <item>Hours over minutes</item>
-    <item>Blue</item>
     <item>Pill</item>
-    <item>Date beside</item>
+    <item>Separated</item>
     <item>Outline</item>
     <item>Minute ring</item>
-    <item>12-hour</item>
     <item>Small dial</item>
+    <item>Tiles</item>
+    <item>Week strip</item>
+    <item>Day first</item>
   </string-array>
-  <string-array name="overlay_styles_stats">
+  <string-array name="overlay_styles_sn">
     <item>Cards</item>
     <item>Bars</item>
     <item>Rings</item>
-    <item>One line</item>
-    <item>Columns</item>
-    <item>Grid of four</item>
     <item>List</item>
+    <item>Grid of four</item>
     <item>Biggest first</item>
     <item>Lines</item>
     <item>Dots</item>
-    <item>One colour</item>
     <item>Half gauges</item>
-  </string-array>
-  <string-array name="overlay_styles_network">
     <item>Arrow boxes</item>
-    <item>One line</item>
     <item>Graph</item>
-    <item>Stacked</item>
     <item>Big download</item>
     <item>Chips</item>
-    <item>Bars</item>
     <item>Two colours</item>
     <item>Mirror graph</item>
     <item>Thin text</item>
+    <item>Rings inside rings</item>
+    <item>Heat tiles</item>
+    <item>Big four</item>
+    <item>Ticker pill</item>
+    <item>Corner tag</item>
   </string-array>
   <string-array name="overlay_styles_now_playing">
     <item>Full</item>
-    <item>Compact</item>
     <item>Card</item>
     <item>Centred</item>
     <item>Big title</item>
     <item>Ring round the icon</item>
     <item>Strip</item>
     <item>Filling card</item>
-    <item>Upright card</item>
     <item>Words only</item>
+    <item>Round art</item>
+    <item>Mini pill</item>
+    <item>Timeline</item>
   </string-array>
   <string-array name="overlay_styles_media">
     <item>Plain</item>
     <item>Circles</item>
     <item>Pill</item>
-    <item>Upright</item>
     <item>Squares</item>
     <item>Big play</item>
     <item>Outlined play</item>
     <item>Segments</item>
     <item>Arc</item>
     <item>Blue icons</item>
+    <item>Wheel</item>
+    <item>Two rows</item>
+    <item>Just three</item>
+    <item>Soft keys</item>
   </string-array>
   <string-array name="overlay_styles_ai">
     <item>Ring</item>
@@ -71,9 +71,11 @@
     <item>Big number</item>
     <item>Battery</item>
     <item>Dots</item>
-    <item>Upright bar</item>
     <item>Card</item>
     <item>Both agents</item>
     <item>Thin line</item>
+    <item>Rings inside rings</item>
+    <item>One-line pill</item>
+    <item>Reset first</item>
   </string-array>
 </resources>

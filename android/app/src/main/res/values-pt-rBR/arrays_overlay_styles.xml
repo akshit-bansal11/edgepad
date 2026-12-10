@@ -1,68 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string-array name="overlay_styles_clock">
-    <item>Empilhado</item>
-    <item>Uma linha</item>
-    <item>Fino e grande</item>
-    <item>Mostrador</item>
+    <item>Digital</item>
+    <item>Analógico</item>
     <item>Horas sobre minutos</item>
-    <item>Azul</item>
     <item>Pílula</item>
-    <item>Data ao lado</item>
+    <item>Separado</item>
     <item>Contorno</item>
     <item>Anel de minutos</item>
-    <item>12 horas</item>
     <item>Mostrador pequeno</item>
+    <item>Blocos</item>
+    <item>Faixa da semana</item>
+    <item>Dia primeiro</item>
   </string-array>
-  <string-array name="overlay_styles_stats">
+  <string-array name="overlay_styles_sn">
     <item>Cartões</item>
     <item>Barras</item>
     <item>Anéis</item>
-    <item>Uma linha</item>
-    <item>Colunas</item>
-    <item>Grade de quatro</item>
     <item>Lista</item>
+    <item>Grade de quatro</item>
     <item>Maior primeiro</item>
     <item>Linhas</item>
     <item>Pontos</item>
-    <item>Uma cor</item>
     <item>Meios medidores</item>
-  </string-array>
-  <string-array name="overlay_styles_network">
     <item>Caixas com setas</item>
-    <item>Uma linha</item>
     <item>Gráfico</item>
-    <item>Empilhado</item>
     <item>Download grande</item>
     <item>Chips</item>
-    <item>Barras</item>
     <item>Duas cores</item>
     <item>Gráfico espelhado</item>
     <item>Texto fino</item>
+    <item>Anéis dentro de anéis</item>
+    <item>Blocos de calor</item>
+    <item>Quatro grandes</item>
+    <item>Pílula em movimento</item>
+    <item>Marcador no canto</item>
   </string-array>
   <string-array name="overlay_styles_now_playing">
     <item>Completo</item>
-    <item>Compacto</item>
     <item>Cartão</item>
     <item>Centralizado</item>
     <item>Título grande</item>
     <item>Anel ao redor do ícone</item>
     <item>Faixa</item>
     <item>Cartão preenchido</item>
-    <item>Cartão em pé</item>
     <item>Só palavras</item>
+    <item>Arte redonda</item>
+    <item>Mini pílula</item>
+    <item>Linha do tempo</item>
   </string-array>
   <string-array name="overlay_styles_media">
     <item>Simples</item>
     <item>Círculos</item>
     <item>Pílula</item>
-    <item>Em pé</item>
     <item>Quadrados</item>
     <item>Play grande</item>
     <item>Play com contorno</item>
     <item>Segmentos</item>
     <item>Arco</item>
     <item>Ícones azuis</item>
+    <item>Roda</item>
+    <item>Duas linhas</item>
+    <item>Só três</item>
+    <item>Teclas suaves</item>
   </string-array>
   <string-array name="overlay_styles_ai">
     <item>Anel</item>
@@ -71,9 +71,11 @@
     <item>Número grande</item>
     <item>Bateria</item>
     <item>Pontos</item>
-    <item>Barra em pé</item>
     <item>Cartão</item>
     <item>Os dois agentes</item>
     <item>Linha fina</item>
+    <item>Anéis dentro de anéis</item>
+    <item>Pílula em uma linha</item>
+    <item>Redefinir primeiro</item>
   </string-array>
 </resources>

@@ -1,68 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string-array name="overlay_styles_clock">
-    <item>Gestapelt</item>
-    <item>Eine Zeile</item>
-    <item>Dünn und groß</item>
-    <item>Zifferblatt</item>
+    <item>Digital</item>
+    <item>Analog</item>
     <item>Stunden über Minuten</item>
-    <item>Blau</item>
     <item>Pille</item>
-    <item>Datum daneben</item>
+    <item>Getrennt</item>
     <item>Umriss</item>
     <item>Minutenring</item>
-    <item>12-Stunden</item>
     <item>Kleines Zifferblatt</item>
+    <item>Kacheln</item>
+    <item>Wochenstreifen</item>
+    <item>Tag zuerst</item>
   </string-array>
-  <string-array name="overlay_styles_stats">
+  <string-array name="overlay_styles_sn">
     <item>Karten</item>
     <item>Balken</item>
     <item>Ringe</item>
-    <item>Eine Zeile</item>
-    <item>Spalten</item>
-    <item>Raster aus vier</item>
     <item>Liste</item>
+    <item>Raster aus vier</item>
     <item>Größte zuerst</item>
     <item>Linien</item>
     <item>Punkte</item>
-    <item>Eine Farbe</item>
     <item>Halbe Anzeigen</item>
-  </string-array>
-  <string-array name="overlay_styles_network">
     <item>Pfeilkästen</item>
-    <item>Eine Zeile</item>
     <item>Diagramm</item>
-    <item>Gestapelt</item>
     <item>Großer Download</item>
     <item>Chips</item>
-    <item>Balken</item>
     <item>Zwei Farben</item>
     <item>Spiegeldiagramm</item>
     <item>Dünner Text</item>
+    <item>Ringe in Ringen</item>
+    <item>Hitzekacheln</item>
+    <item>Große Vier</item>
+    <item>Laufband-Pille</item>
+    <item>Eckmarke</item>
   </string-array>
   <string-array name="overlay_styles_now_playing">
     <item>Vollständig</item>
-    <item>Kompakt</item>
     <item>Karte</item>
     <item>Zentriert</item>
     <item>Großer Titel</item>
     <item>Ring um das Symbol</item>
     <item>Streifen</item>
     <item>Gefüllte Karte</item>
-    <item>Hochformat-Karte</item>
     <item>Nur Text</item>
+    <item>Runde Grafik</item>
+    <item>Mini-Pille</item>
+    <item>Zeitleiste</item>
   </string-array>
   <string-array name="overlay_styles_media">
     <item>Schlicht</item>
     <item>Kreise</item>
     <item>Pille</item>
-    <item>Hochkant</item>
     <item>Quadrate</item>
     <item>Großer Play</item>
     <item>Play mit Umriss</item>
     <item>Segmente</item>
     <item>Bogen</item>
     <item>Blaue Symbole</item>
+    <item>Rad</item>
+    <item>Zwei Zeilen</item>
+    <item>Nur drei</item>
+    <item>Weiche Tasten</item>
   </string-array>
   <string-array name="overlay_styles_ai">
     <item>Ring</item>
@@ -71,9 +71,11 @@
     <item>Große Zahl</item>
     <item>Akku</item>
     <item>Punkte</item>
-    <item>Balken hochkant</item>
     <item>Karte</item>
     <item>Beide Agenten</item>
     <item>Dünne Linie</item>
+    <item>Ringe in Ringen</item>
+    <item>Pille in einer Zeile</item>
+    <item>Zurücksetzen zuerst</item>
   </string-array>
 </resources>

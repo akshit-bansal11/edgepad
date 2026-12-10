@@ -1,68 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string-array name="overlay_styles_clock">
-    <item>Üst üste</item>
-    <item>Tek satır</item>
-    <item>İnce ve büyük</item>
-    <item>Kadran</item>
+    <item>Dijital</item>
+    <item>Analog</item>
     <item>Saat dakikanın üstünde</item>
-    <item>Mavi</item>
     <item>Hap</item>
-    <item>Tarih yanda</item>
+    <item>Ayrık</item>
     <item>Çerçeve</item>
     <item>Dakika halkası</item>
-    <item>12 saat</item>
     <item>Küçük kadran</item>
+    <item>Karolar</item>
+    <item>Hafta şeridi</item>
+    <item>Gün önce</item>
   </string-array>
-  <string-array name="overlay_styles_stats">
+  <string-array name="overlay_styles_sn">
     <item>Kartlar</item>
     <item>Çubuklar</item>
     <item>Halkalar</item>
-    <item>Tek satır</item>
-    <item>Sütunlar</item>
-    <item>Dörtlü ızgara</item>
     <item>Liste</item>
+    <item>Dörtlü ızgara</item>
     <item>En büyük önce</item>
     <item>Çizgiler</item>
     <item>Noktalar</item>
-    <item>Tek renk</item>
     <item>Yarım göstergeler</item>
-  </string-array>
-  <string-array name="overlay_styles_network">
     <item>Ok kutuları</item>
-    <item>Tek satır</item>
     <item>Grafik</item>
-    <item>Üst üste</item>
     <item>Büyük indirme</item>
     <item>Çipler</item>
-    <item>Çubuklar</item>
     <item>İki renk</item>
     <item>Ayna grafik</item>
     <item>İnce metin</item>
+    <item>İçiçe halkalar</item>
+    <item>Isı karoları</item>
+    <item>Büyük dörtlü</item>
+    <item>Kayan hap</item>
+    <item>Köşe etiketi</item>
   </string-array>
   <string-array name="overlay_styles_now_playing">
     <item>Tam</item>
-    <item>Kompakt</item>
     <item>Kart</item>
     <item>Ortada</item>
     <item>Büyük başlık</item>
     <item>Simgenin etrafında halka</item>
     <item>Şerit</item>
     <item>Dolu kart</item>
-    <item>Dik kart</item>
     <item>Yalnızca sözcükler</item>
+    <item>Yuvarlak sanat</item>
+    <item>Mini hap</item>
+    <item>Zaman çizelgesi</item>
   </string-array>
   <string-array name="overlay_styles_media">
     <item>Düz</item>
     <item>Daireler</item>
     <item>Hap</item>
-    <item>Dik</item>
     <item>Kareler</item>
     <item>Büyük oynat</item>
     <item>Çerçeveli oynat</item>
     <item>Bölümler</item>
     <item>Yay</item>
     <item>Mavi simgeler</item>
+    <item>Çark</item>
+    <item>İki satır</item>
+    <item>Yalnız üç</item>
+    <item>Yumuşak tuşlar</item>
   </string-array>
   <string-array name="overlay_styles_ai">
     <item>Halka</item>
@@ -71,9 +71,11 @@
     <item>Büyük sayı</item>
     <item>Pil</item>
     <item>Noktalar</item>
-    <item>Dik çubuk</item>
     <item>Kart</item>
     <item>İki ajan</item>
     <item>İnce çizgi</item>
+    <item>İçiçe halkalar</item>
+    <item>Tek satırlık hap</item>
+    <item>Önce sıfırla</item>
   </string-array>
 </resources>

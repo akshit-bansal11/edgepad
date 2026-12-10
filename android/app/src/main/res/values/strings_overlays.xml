@@ -17,4 +17,38 @@
   <string name="part_previous">Previous</string>
   <string name="part_next">Next</string>
   <string name="part_agent_line">Agent and window</string>
+  <string name="overlay_font">Font</string>
+  <string name="overlay_font_size">Font size</string>
+  <string name="overlay_layout">Layout</string>
+  <string name="overlay_layout_line">One line</string>
+  <string name="overlay_layout_stacked">Stacked</string>
+  <string name="overlay_hours_12">12 h</string>
+  <string name="overlay_hours_24">24 h</string>
+  <string name="overlay_colours">Colours</string>
+  <string name="overlay_colours_default">Default colours</string>
+  <string name="ocol_time">Time</string>
+  <string name="ocol_accent">Accent</string>
+  <string name="ocol_title">Title</string>
+  <string name="ocol_panel">Panel</string>
+  <string name="ocol_play_button">Play button</string>
+  <string name="ocol_play_icon">Play icon</string>
+  <string name="ocol_icons">Icons</string>
+  <string name="ocol_frames">Frames</string>
+  <string name="ocol_meter">Meter</string>
+  <string name="ocol_percent">Percent</string>
+  <string name="ocol_labels">Labels</string>
+  <string name="ocol_second_agent">Second agent</string>
+  <string name="day_letter_mon">M</string>
+  <string name="day_letter_tue">Tu</string>
+  <string name="day_letter_wed">W</string>
+  <string name="day_letter_thu">Th</string>
+  <string name="day_letter_fri">F</string>
+  <string name="day_letter_sat">Sa</string>
+  <string name="day_letter_sun">Su</string>
+  <string name="overlay_font_lato" translatable="false">Lato</string>
+  <string name="overlay_font_inter" translatable="false">Inter</string>
+  <string name="overlay_font_manrope" translatable="false">Manrope</string>
+  <string name="overlay_font_space_grotesk" translatable="false">Space Grotesk</string>
+  <string name="overlay_font_outfit" translatable="false">Outfit</string>
+  <string name="overlay_font_jetbrains_mono" translatable="false">JetBrains Mono</string>
 </resources>

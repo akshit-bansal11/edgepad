@@ -1,68 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string-array name="overlay_styles_clock">
-    <item>쌓기</item>
-    <item>한 줄</item>
-    <item>얇고 크게</item>
-    <item>다이얼</item>
+    <item>디지털</item>
+    <item>아날로그</item>
     <item>시간 위 분</item>
-    <item>파랑</item>
     <item>알약</item>
-    <item>옆에 날짜</item>
+    <item>분리</item>
     <item>윤곽선</item>
     <item>분 고리</item>
-    <item>12시간</item>
     <item>작은 다이얼</item>
+    <item>타일</item>
+    <item>주간 띠</item>
+    <item>요일 먼저</item>
   </string-array>
-  <string-array name="overlay_styles_stats">
+  <string-array name="overlay_styles_sn">
     <item>카드</item>
     <item>막대</item>
     <item>고리</item>
-    <item>한 줄</item>
-    <item>열</item>
-    <item>네 칸 격자</item>
     <item>목록</item>
+    <item>네 칸 격자</item>
     <item>큰 것부터</item>
     <item>선</item>
     <item>점</item>
-    <item>한 가지 색</item>
     <item>반원 게이지</item>
-  </string-array>
-  <string-array name="overlay_styles_network">
     <item>화살표 상자</item>
-    <item>한 줄</item>
     <item>그래프</item>
-    <item>쌓기</item>
     <item>큰 다운로드</item>
     <item>칩</item>
-    <item>막대</item>
     <item>두 가지 색</item>
     <item>거울 그래프</item>
     <item>얇은 글씨</item>
+    <item>고리 속 고리</item>
+    <item>히트 타일</item>
+    <item>큰 네 개</item>
+    <item>티커 알약</item>
+    <item>모서리 태그</item>
   </string-array>
   <string-array name="overlay_styles_now_playing">
     <item>전체</item>
-    <item>간단히</item>
     <item>카드</item>
     <item>가운데</item>
     <item>큰 제목</item>
     <item>아이콘 둘레 고리</item>
     <item>띠</item>
     <item>채운 카드</item>
-    <item>세로 카드</item>
     <item>글자만</item>
+    <item>둥근 아트</item>
+    <item>작은 알약</item>
+    <item>타임라인</item>
   </string-array>
   <string-array name="overlay_styles_media">
     <item>기본</item>
     <item>원</item>
     <item>알약</item>
-    <item>세로</item>
     <item>정사각형</item>
     <item>큰 재생</item>
     <item>윤곽 재생</item>
     <item>구간</item>
     <item>호</item>
     <item>파란 아이콘</item>
+    <item>바퀴</item>
+    <item>두 줄</item>
+    <item>세 개만</item>
+    <item>소프트 키</item>
   </string-array>
   <string-array name="overlay_styles_ai">
     <item>고리</item>
@@ -71,9 +71,11 @@
     <item>큰 숫자</item>
     <item>배터리</item>
     <item>점</item>
-    <item>세로 막대</item>
     <item>카드</item>
     <item>두 에이전트</item>
     <item>얇은 선</item>
+    <item>고리 속 고리</item>
+    <item>한 줄 알약</item>
+    <item>초기화 먼저</item>
   </string-array>
 </resources>

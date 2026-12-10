@@ -17,8 +17,8 @@ class OverlayRulesTest {
     }
 
     @Test
-    fun `there are 64 styles in all`() {
-        assertEquals(64, Overlay.entries.sumOf { it.styles })
+    fun `there are 89 styles in all`() {
+        assertEquals(89, Overlay.entries.sumOf { it.styles })
     }
 
     @Test
