@@ -5,6 +5,7 @@ import android.content.res.Resources
 import android.graphics.Typeface
 import android.graphics.fonts.Font
 import android.graphics.fonts.FontFamily
+import android.util.Log
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Type
 import java.io.IOException
@@ -78,15 +79,20 @@ internal object LookFonts {
                     .build()
             Typeface.CustomFallbackBuilder(FontFamily.Builder(file).build()).build()
         } catch (e: IOException) {
-            System.err.println("overlay font ${font.family}: ${e.message}")
-            null
+            warn(font, e)
         } catch (e: Resources.NotFoundException) {
-            System.err.println("overlay font ${font.family}: ${e.message}")
-            null
+            warn(font, e)
         } catch (e: IllegalArgumentException) {
-            System.err.println("overlay font ${font.family}: ${e.message}")
-            null
+            warn(font, e)
         }
+    }
+
+    private fun warn(
+        font: OverlayFont,
+        e: Exception,
+    ): Typeface? {
+        Log.w("Edgepad", "Overlay font ${font.family} could not be built", e)
+        return null
     }
 
     private fun wanted(slot: Int): Int =
