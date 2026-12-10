@@ -7,11 +7,12 @@ import org.junit.Test
 
 class OverlayRulesTest {
     @Test
-    fun `style outside the list is the first style and one inside is kept`() {
+    fun `style outside the list is the overlay's default style and one inside is kept`() {
         for (o in Overlay.entries) {
-            assertEquals(0, OverlayRules.style(o, -1))
-            assertEquals(0, OverlayRules.style(o, o.styles))
-            assertEquals(0, OverlayRules.style(o, 999))
+            val default = if (o == Overlay.NETWORK) 9 else 0
+            assertEquals(default, OverlayRules.style(o, -1))
+            assertEquals(default, OverlayRules.style(o, o.styles))
+            assertEquals(default, OverlayRules.style(o, 999))
             for (i in 0 until o.styles) assertEquals(i, OverlayRules.style(o, i))
         }
     }
