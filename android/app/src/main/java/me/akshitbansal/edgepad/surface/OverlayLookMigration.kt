@@ -127,9 +127,9 @@ object OverlayLookMigration {
 
     /**
      * The writes that move every stored old style to its new style, layout and extras, plus [FLAG]; empty once [FLAG]
-     * is set. An overlay with no stored style was on old style 0, which is the new default, so it writes nothing, except
-     * the clock on a 12 h phone, which writes 12 h hours. An
-     * out-of-range old style reads as old 0. A null value means remove the key.
+     * is set. An overlay with no stored style was on old style 0, which is the new default, so it writes nothing,
+     * except the clock on a 12 h phone, which writes 12 h hours. An out-of-range old style reads as old 0. A null
+     * value means remove the key.
      */
     fun plan(
         has: (String) -> Boolean,
