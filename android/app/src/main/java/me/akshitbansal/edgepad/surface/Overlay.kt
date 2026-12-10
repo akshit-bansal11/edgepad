@@ -105,28 +105,22 @@ enum class Overlay(
     }
 }
 
-/** What one overlay looks like now: its [style], which parts are [hidden] (a bit set) and its [scale]. */
-class OverlayLook(
-    val overlay: Overlay,
-    val style: Int,
-    val hidden: Int,
-    val scale: Float,
-) {
-    fun shows(part: OverlayPart): Boolean = OverlayRules.shows(overlay, hidden, part)
-}
-
 /** The rules for styles, hidden parts and size. Pure, so they are tested without a device. */
 object OverlayRules {
     const val MIN_SCALE = 0.5f
     const val MAX_SCALE = 1.5f
     const val SCALE_STEP = 0.05f
     const val DEFAULT_SCALE = 1f
+    const val MIN_FONT_SIZE = 0.7f
+    const val MAX_FONT_SIZE = 1.4f
 
-    /** [raw] as a style index of [o]; anything out of range is the first style. */
+    /** [raw] as a style index of [o]; anything out of range is the overlay's default style. */
     fun style(
         o: Overlay,
         raw: Int,
-    ): Int = if (raw in 0 until o.styles) raw else 0
+    ): Int = if (raw in 0 until OverlayCatalogue.count(o)) raw else OverlayCatalogue.defaultStyle(o)
+
+    fun fontSize(raw: Float): Float = raw.coerceIn(MIN_FONT_SIZE, MAX_FONT_SIZE)
 
     /** The bit [part] has in [o]'s hidden set, or 0 when it cannot be hidden. */
     fun bit(
@@ -238,6 +232,23 @@ object OverlayKeys {
     fun style(o: Overlay): String = "overlay.${o.name}.style"
 
     fun hidden(o: Overlay): String = "overlay.${o.name}.hidden"
+
+    /** The prefix of every look key of [o]. */
+    fun prefix(o: Overlay): String = "overlay.${o.name}."
+
+    fun font(o: Overlay): String = prefix(o) + "font"
+
+    fun fontSize(o: Overlay): String = prefix(o) + "fontSize"
+
+    fun layout(o: Overlay): String = prefix(o) + "layout"
+
+    fun hours(o: Overlay): String = prefix(o) + "hours"
+
+    /** The key of the colour stored under [key], a [PartColour.key]. */
+    fun colour(
+        o: Overlay,
+        key: String,
+    ): String = prefix(o) + "col." + key
 
     /** The portrait key; the landscape layout adds its prefix. */
     fun scale(o: Overlay): String =
