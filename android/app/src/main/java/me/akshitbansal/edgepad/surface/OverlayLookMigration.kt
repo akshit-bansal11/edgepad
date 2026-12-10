@@ -127,7 +127,8 @@ object OverlayLookMigration {
 
     /**
      * The writes that move every stored old style to its new style, layout and extras, plus [FLAG]; empty once [FLAG]
-     * is set. An overlay with no stored style was on old style 0, which is the new default, so it writes nothing. An
+     * is set. An overlay with no stored style was on old style 0, which is the new default, so it writes nothing, except
+     * the clock on a 12 h phone, which writes 12 h hours. An
      * out-of-range old style reads as old 0. A null value means remove the key.
      */
     fun plan(
@@ -139,7 +140,12 @@ object OverlayLookMigration {
         val out = LinkedHashMap<String, Any?>()
         for (o in Overlay.entries) {
             val key = OverlayKeys.style(o)
-            if (!has(key)) continue
+            if (!has(key)) {
+                // Old style 0 followed the phone's hour format; a 12 h phone keeps it.
+                val hoursKey = OverlayKeys.hours(o)
+                if (o == Overlay.CLOCK && !is24h && !has(hoursKey)) out[hoursKey] = ClockHours.H12.stored
+                continue
+            }
             val rows = table(o)
             val old = int(key, 0)
             val row = rows[if (old in rows.indices) old else 0]
