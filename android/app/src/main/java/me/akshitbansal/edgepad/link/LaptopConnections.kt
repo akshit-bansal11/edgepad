@@ -157,7 +157,8 @@ class LaptopConnections(
     var keepAlive = false
         set(value) {
             field = value
-            if (!retrying) all.forEach(::stopRetry)
+            // Turning it on while a laptop is already reconnecting in the background must restart that retry.
+            refreshRetries()
         }
 
     /** The "Reconnect" setting. */
