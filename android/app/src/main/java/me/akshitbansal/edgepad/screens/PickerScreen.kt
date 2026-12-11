@@ -225,12 +225,12 @@ class PickerScreen(
         rttTag?.text = rttText()
     }
 
-    /** The large title with the mark beside it, as the top of the app's first screen. */
     /** The back link shows only while the list was opened from Settings; as the home screen it has nowhere to go. */
     fun showBack(shown: Boolean) {
         (bar as? NavBar)?.ends?.firstOrNull()?.visibility = if (shown) View.VISIBLE else View.GONE
     }
 
+    /** The large title with the mark beside it, as the top of the app's first screen. */
     private fun title(): View =
         LinearLayout(ui.context).apply {
             gravity = Gravity.CENTER_VERTICAL

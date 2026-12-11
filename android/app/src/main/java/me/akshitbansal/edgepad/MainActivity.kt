@@ -3261,7 +3261,12 @@ class MainActivity :
         val name = code.name.ifBlank { first.hostAddress.orEmpty() }
         val scanned = Target.Network(code.laptopId, name, code.hosts, code.port, qrSecret = code.secret)
         // A laptop already paired here is only dialled at the addresses known for it; a code naming none is refused.
-        val known = saved.firstOrNull { scanned.key in it.keys }?.networkTarget()?.hosts.orEmpty()
+        val known =
+            saved
+                .firstOrNull { scanned.key in it.keys }
+                ?.networkTarget()
+                ?.hosts
+                .orEmpty()
         val paired = LinkKeys.open(applicationContext).pairingKey(code.laptopId) != null
         val hosts = code.dialable(known, paired)
         if (hosts == null) {
