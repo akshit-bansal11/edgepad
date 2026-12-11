@@ -26,7 +26,9 @@ internal static class CrashRecord
 
             var since = last.Value.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
             var query = $"*[System[(EventID=1026 or EventID=1000) and TimeCreated[@SystemTime>='{since}']]]";
-            var xml = CrashEvidence.Run("wevtutil.exe", ["qe", "Application", $"/q:{query}", "/c:200", "/rd:true", "/f:xml"], Timeout);
+            // Full path: a bare name would also look beside the exe, where a planted wevtutil.exe would run.
+            var wevtutil = Path.Combine(Environment.SystemDirectory, "wevtutil.exe");
+            var xml = CrashEvidence.Run(wevtutil, ["qe", "Application", $"/q:{query}", "/c:200", "/rd:true", "/f:xml"], Timeout);
             if (string.IsNullOrWhiteSpace(xml))
             {
                 return;
