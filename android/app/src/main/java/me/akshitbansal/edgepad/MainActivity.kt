@@ -138,6 +138,7 @@ import me.akshitbansal.edgepad.screens.DeveloperHub
 import me.akshitbansal.edgepad.screens.DeviceRef
 import me.akshitbansal.edgepad.screens.DeviceSource
 import me.akshitbansal.edgepad.screens.DialFeelScreen
+import me.akshitbansal.edgepad.screens.DialPreview
 import me.akshitbansal.edgepad.screens.GamepadLayoutScreen
 import me.akshitbansal.edgepad.screens.GamepadScreen
 import me.akshitbansal.edgepad.screens.GamepadSettingsScreen
@@ -3555,9 +3556,11 @@ class MainActivity :
         if (frame is Frame.Text && (frame.kind == frontId || frame.kind == kindId)) followForeground()
         val openedId = TextKind.OPEN_APPS.id
         if (screen == Screen.PROFILES && frame is Frame.Text && frame.kind == openedId) goTo(Screen.PROFILES)
-        // The Dial feel preview is drawn once from the volume known when it opened, so a later report redraws it.
+        // The Dial feel preview opens with the volume known then (50 if none yet); a later report updates it in place,
+        // so the page is not rebuilt and a slider being dragged is not reset.
         if (screen == Screen.DIAL_FEEL && frame is Frame.StateReport && frame.control == ControlId.VOLUME.id) {
-            goTo(Screen.DIAL_FEEL)
+            val preview = window.decorView.findViewWithTag<DialPreview>(DialPreview.TAG)
+            laptop.state.level(ControlId.VOLUME)?.let { preview?.level = it.toFloat() }
         }
         surface?.stateChanged()
         floating?.takeIf { it.isShown }?.stateChanged()

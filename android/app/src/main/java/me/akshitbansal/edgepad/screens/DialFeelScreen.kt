@@ -43,7 +43,10 @@ object DialFeelScreen {
         onBack: () -> Unit,
     ): View {
         val placed = placedDials(settings)
-        val preview = DialPreview(ui.context, settings, volume?.toFloat() ?: 50f)
+        val preview =
+            DialPreview(ui.context, settings, volume?.toFloat() ?: DialPreview.SAMPLE_LEVEL).apply {
+                tag = DialPreview.TAG
+            }
         // The preview sits on a card of its own, clipped to the card's corners like every other surface here.
         val frame =
             FrameLayout(ui.context).apply {
