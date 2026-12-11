@@ -22,10 +22,12 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.accessibilityNodeInfo
 import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.DeviceOs
 import me.akshitbansal.edgepad.protocol.Frame
+import me.akshitbansal.edgepad.setStateDescriptionCompat
 
 private const val CODE_SPACE = 0x20
 private const val CODE_LEFT = 0x25
@@ -428,20 +430,20 @@ object KeyboardScreen {
 
             override fun createAccessibilityNodeInfo(virtualViewId: Int): AccessibilityNodeInfo? {
                 if (virtualViewId == AccessibilityNodeProvider.HOST_VIEW_ID) {
-                    val host = AccessibilityNodeInfo(this@KeyboardView)
+                    val host = accessibilityNodeInfo(this@KeyboardView)
                     onInitializeAccessibilityNodeInfo(host)
                     for (i in caps.indices) host.addChild(this@KeyboardView, i)
                     return host
                 }
                 if (virtualViewId !in caps.indices) return null
-                val key = AccessibilityNodeInfo(this@KeyboardView, virtualViewId)
+                val key = accessibilityNodeInfo(this@KeyboardView, virtualViewId)
                 key.setParent(this@KeyboardView)
                 key.className = Button::class.java.name
                 key.contentDescription = legends[virtualViewId]
                 key.isClickable = true
                 key.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK)
                 if (pressCount[virtualViewId] > 0 || modifiers.isActive(modifierCodes[virtualViewId])) {
-                    key.stateDescription = context.getString(R.string.keyboard_key_on)
+                    key.setStateDescriptionCompat(context.getString(R.string.keyboard_key_on))
                 }
                 getLocationOnScreen(origin)
                 val rect = rects[virtualViewId]

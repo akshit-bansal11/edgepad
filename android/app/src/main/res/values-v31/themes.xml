@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- The launch screen plays the logo pop (drawable{,-night}/splash_logo.xml); MainActivity holds the first draw that long, but only on the first open after an update (the opening screen). These three items are Android 12's splash screen API, so they live in values-v31 and the base theme in values/themes.xml stays valid on Android 10 and 11. -->
+  <style name="Theme.Edgepad" parent="EdgepadBase">
+    <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
+    <item name="android:windowSplashScreenAnimationDuration">760</item>
+    <item name="android:windowSplashScreenBackground">@color/ic_launcher_background</item>
+  </style>
+
+  <style name="WidgetCover">
+    <item name="android:clipToOutline">true</item>
+  </style>
+</resources>

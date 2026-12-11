@@ -38,6 +38,11 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Sounds
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.alwaysInCutout
+import me.akshitbansal.edgepad.barsAndCutout
+import me.akshitbansal.edgepad.imeBottom
+import me.akshitbansal.edgepad.stateDescriptionCompat
+import me.akshitbansal.edgepad.statusBarTop
 
 private const val SECTION_TOP_DP = 24f
 private const val FOCUS_RING_DP = 2f
@@ -176,10 +181,10 @@ class Ui(
             }
         // Edge-to-edge is enforced from targetSdk 35: keep content clear of the system bars and the cutout.
         root.setOnApplyWindowInsetsListener { page, insets ->
-            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            val bars = insets.barsAndCutout()
             // An open keyboard covers the bottom of the page unless the page makes room for it, as the bars' own
             // inset is already inside the keyboard's. Only a page with a text field ever sees one.
-            val bottom = maxOf(bars.bottom, insets.getInsets(WindowInsets.Type.ime()).bottom)
+            val bottom = maxOf(bars.bottom, insets.imeBottom())
             page.setPadding(bars.left, barsTop(page, insets), bars.right, 0)
             if (pinned == null) {
                 column.setPadding(side, top, side, end + bottom)
@@ -225,7 +230,7 @@ class Ui(
     /** Keeps a full-screen view clear of the system bars and the display cutout, which edge-to-edge no longer does. */
     fun padToBars(view: View) {
         view.setOnApplyWindowInsetsListener { v, insets ->
-            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            val bars = insets.barsAndCutout()
             v.setPadding(bars.left, barsTop(v, insets), bars.right, bars.bottom)
             insets
         }
@@ -743,7 +748,7 @@ class Ui(
                 val on = i == current
                 option.typeface = if (on) Type.bold else Type.face
                 option.isSelected = on
-                option.stateDescription = if (on) string(R.string.chosen) else null
+                option.stateDescriptionCompat = if (on) string(R.string.chosen) else null
             }
             // The thumb starts at the start edge, so it slides towards the left in Arabic.
             val x = (current * cell).toFloat() * if (rtl) -1 else 1
@@ -1102,11 +1107,11 @@ class Ui(
                 ruler(steps, progress) { step ->
                     val now = valueOf(step)
                     value.text = now
-                    track.stateDescription = now
+                    track.stateDescriptionCompat = now
                     onChange(step)
                 }
             track.contentDescription = label
-            track.stateDescription = shown
+            track.stateDescriptionCompat = shown
             addView(track)
         }
 
@@ -1133,7 +1138,7 @@ class Ui(
                     val chosen = i == current
                     checks[i].visibility = if (chosen) View.VISIBLE else View.INVISIBLE
                     row.isSelected = chosen
-                    row.stateDescription = if (chosen) string(R.string.chosen) else null
+                    row.stateDescriptionCompat = if (chosen) string(R.string.chosen) else null
                 }
             }
             names.forEachIndexed { i, name ->
@@ -1265,9 +1270,9 @@ internal fun barsTop(
     view: View,
     insets: WindowInsets,
 ): Int {
-    val reported = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout()).top
+    val reported = insets.barsAndCutout().top
     if (view.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) return reported
-    return maxOf(reported, insets.getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top)
+    return maxOf(reported, insets.statusBarTop())
 }
 
 /**
@@ -1275,12 +1280,25 @@ internal fun barsTop(
  * of its own and brings the bars back unless it hides them too, so every dialog goes through [openOver].
  */
 fun Window.hideBars() {
-    // Through decorView, which builds the decor first: a dialog before show() has none yet, and
-    // Window.insetsController then throws instead of returning null. The decor's controller holds
-    // the request until the window is attached.
-    decorView.windowInsetsController?.let {
-        it.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        it.hide(WindowInsets.Type.systemBars())
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        // Through decorView, which builds the decor first: a dialog before show() has none yet, and
+        // Window.insetsController then throws instead of returning null. The decor's controller holds
+        // the request until the window is attached.
+        decorView.windowInsetsController?.let {
+            it.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            it.hide(WindowInsets.Type.systemBars())
+        }
+    } else {
+        // Android 10's way: the same three flags, kept alongside the light-bar ones the appearance sets.
+        @Suppress("DEPRECATION")
+        decorView.systemUiVisibility =
+            decorView.systemUiVisibility or
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+            View.SYSTEM_UI_FLAG_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
     }
 }
 
@@ -1294,13 +1312,23 @@ fun Window.fillCutout() {
     // itself and hands the views insets with the cutout consumed, so pages read 0 and their titles sat under a
     // Galaxy M42's notch on Android 13.
     // NOTE: deprecated only because Android 15 ignores it; there is no platform replacement for 12 to 14.
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM
+    ) {
         @Suppress("DEPRECATION")
         setDecorFitsSystemWindows(false)
+    } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+        // Android 10: the pre-30 way to draw under the bars, kept alongside the light-bar flags.
+        @Suppress("DEPRECATION")
+        decorView.systemUiVisibility =
+            decorView.systemUiVisibility or
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
     }
     attributes =
         attributes.apply {
-            layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            layoutInDisplayCutoutMode = alwaysInCutout
         }
 }
 

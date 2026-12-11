@@ -15,6 +15,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.stateDescriptionCompat
 
 /**
  * What Edgepad is and how to use it, in six pages, the last of them how to connect the laptop. On the first run it
@@ -370,7 +371,7 @@ object GuideScreen {
                 val target =
                     FrameLayout(ui.context).apply {
                         contentDescription = ui.string(R.string.guide_step_description, i + 1, pages.size)
-                        if (current) stateDescription = ui.string(R.string.chosen)
+                        if (current) stateDescriptionCompat = ui.string(R.string.chosen)
                         val dot =
                             View(ui.context).apply {
                                 background =

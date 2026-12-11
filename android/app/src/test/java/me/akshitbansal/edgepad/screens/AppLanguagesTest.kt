@@ -6,7 +6,7 @@ import org.junit.Test
 import java.io.File
 
 class AppLanguagesTest {
-    /** The picker offers exactly the languages that have a values-* folder, plus English from values. */
+    /** The picker offers exactly the languages that have a values-* folder, plus English from values; values-v31 is a version, not a language. */
     @Test
     fun tagsAreTheResourceFolders() {
         val res = File("src/main/res")
@@ -15,7 +15,7 @@ class AppLanguagesTest {
                 .listFiles { f -> f.isDirectory && f.name.startsWith("values-") }
                 .orEmpty()
                 .map { it.name.removePrefix("values-") }
-                .filter { it != "night" && !it.startsWith("night-") }
+                .filter { it != "night" && !it.startsWith("night-") && !it.matches(Regex("v\\d+")) }
                 .map { it.replace("-r", "-") }
                 .toSet() + "en"
         assertEquals(folders, AppLanguages.all.map { it.tag }.toSet())

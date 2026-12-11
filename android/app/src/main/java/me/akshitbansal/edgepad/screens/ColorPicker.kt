@@ -15,6 +15,7 @@ import android.widget.TextView
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.stateDescriptionCompat
 import java.util.Locale
 
 /**
@@ -72,7 +73,7 @@ object ColorPicker {
                 val on = c == chosen
                 outline(ui, ring, on)
                 choice.isSelected = on
-                choice.stateDescription = if (on) ui.string(R.string.chosen) else null
+                choice.stateDescriptionCompat = if (on) ui.string(R.string.chosen) else null
             }
         }
 

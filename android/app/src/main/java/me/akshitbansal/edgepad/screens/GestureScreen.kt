@@ -9,6 +9,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.stateDescriptionCompat
 import me.akshitbansal.edgepad.surface.Gesture
 import me.akshitbansal.edgepad.surface.GestureAction
 import kotlin.math.roundToInt
@@ -141,7 +142,7 @@ object GestureScreen {
         tune(settings.airMouse && gyroscope != null)
         if (gyroscope == null) {
             ui.enable(air, false)
-            air.stateDescription = ui.string(R.string.air_no_sensor)
+            air.stateDescriptionCompat = ui.string(R.string.air_no_sensor)
         } else {
             air.setOnCheckedChangeListener { _, on ->
                 settings.airMouse = on

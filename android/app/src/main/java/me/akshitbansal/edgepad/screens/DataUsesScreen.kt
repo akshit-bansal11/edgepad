@@ -10,6 +10,7 @@ import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.stateDescriptionCompat
 
 /**
  * Every permission the manifest declares, with the strings that say what it is for. The one list the screen draws and
@@ -27,6 +28,7 @@ object DataUses {
 
     val PERMISSIONS =
         listOf(
+            Permission("BLUETOOTH", R.string.uses_perm_bluetooth_title, R.string.uses_perm_bluetooth_body),
             Permission("BLUETOOTH_CONNECT", R.string.uses_perm_bluetooth_title, R.string.uses_perm_bluetooth_body),
             Permission("ACCESS_LOCAL_NETWORK", R.string.uses_perm_localnet_title, R.string.uses_perm_localnet_body),
             Permission("ACCESS_NETWORK_STATE", R.string.uses_perm_netstate_title, R.string.uses_perm_netstate_body),
@@ -156,7 +158,7 @@ object DataUsesScreen {
                 .rotation(if (open) turned else 0f)
                 .setDuration(span)
                 .start()
-            header.stateDescription =
+            header.stateDescriptionCompat =
                 ui.string(if (open) R.string.annotate_menu_expanded else R.string.annotate_menu_collapsed)
             body.animate().cancel()
             if (open) {
@@ -178,7 +180,7 @@ object DataUsesScreen {
                     .start()
             }
         }
-        header.stateDescription = ui.string(R.string.annotate_menu_collapsed)
+        header.stateDescriptionCompat = ui.string(R.string.annotate_menu_collapsed)
         ui.tappable(header, Space.CARD_RADIUS) { toggle() }
         header.accessibilityDelegate =
             object : View.AccessibilityDelegate() {

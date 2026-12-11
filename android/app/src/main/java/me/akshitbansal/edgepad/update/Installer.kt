@@ -65,19 +65,27 @@ object Installer {
                 setAppPackageName(context.packageName)
                 // An app updating itself can be spared the system's "update this app?" question. Whether
                 // it is spared is the system's decision; when it is not, StatusReceiver shows the question.
-                setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+                // The setting is Android 12; before it the question is always the system's to ask.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+                }
             }
         return try {
             val id = installer.createSession(params)
             val session = installer.openSession(id)
             try {
                 download(Updates.apkUrl(version), session, onProgress)
+                // The system fills the receiver's intent in, so it must be mutable from Android 12; before
+                // that every PendingIntent already was, and the flag does not exist.
+                val flags =
+                    PendingIntent.FLAG_UPDATE_CURRENT or
+                        (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0)
                 val status =
                     PendingIntent.getBroadcast(
                         context,
                         id,
                         Intent(context, StatusReceiver::class.java),
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+                        flags,
                     )
                 session.commit(status.intentSender)
                 true

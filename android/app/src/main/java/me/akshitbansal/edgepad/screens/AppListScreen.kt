@@ -17,6 +17,7 @@ import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.AppCatalogState
 import me.akshitbansal.edgepad.link.LaptopState
+import me.akshitbansal.edgepad.stateDescriptionCompat
 
 /**
  * The apps the laptop listed, to pick one as a macro: a search field over a row for each app, its icon beside its name.
@@ -162,7 +163,7 @@ class AppListScreen(
                 } else if (full) {
                     alpha = FULL_ALPHA
                     contentDescription = app.name
-                    stateDescription = ui.string(R.string.apps_row_full)
+                    stateDescriptionCompat = ui.string(R.string.apps_row_full)
                 } else {
                     ui.tappable(this) { confirm(app) }
                 }

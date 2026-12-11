@@ -15,7 +15,7 @@
   <string name="uses_linux" translatable="false">Linux</string>
 
   <string name="uses_perm_bluetooth_title">Nearby devices (Bluetooth)</string>
-  <string name="uses_perm_bluetooth_body">Lets Edgepad connect to a laptop you already paired in Android’s Bluetooth settings. It never scans for, or reads, other Bluetooth devices. Android asks the first time you open Devices.</string>
+  <string name="uses_perm_bluetooth_body">Lets Edgepad connect to a laptop you already paired in Android’s Bluetooth settings. It never scans for, or reads, other Bluetooth devices. Android 12 and later asks the first time you open Devices; on Android 10 and 11 it is granted with the app.</string>
   <string name="uses_perm_localnet_title">Local network</string>
   <string name="uses_perm_localnet_body">Lets this phone find laptops on your own Wi-Fi and talk to them. Android asks before the first Wi-Fi search.</string>
   <string name="uses_perm_netstate_title">Network state</string>
