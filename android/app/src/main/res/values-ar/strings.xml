@@ -667,5 +667,6 @@
   <string name="scan_qr">مسح رمز QR</string>
   <string name="type_a_code">اكتب الرمز</string>
   <string name="link_qr_gone">رمز QR هذا استُخدم أو انتهت صلاحيته. اعرض رمزًا جديدًا على اللابتوب.</string>
+  <string name="qr_other_address">رمز QR هذا يذكر عنوانًا مختلفًا للابتوب اقترنت به من قبل. لم يُستخدم.</string>
   <string name="camera_denied">الوصول إلى الكاميرا متوقف لـ Edgepad. اسمح به في إعدادات Android أو اكتب الرمز.</string>
 </resources>

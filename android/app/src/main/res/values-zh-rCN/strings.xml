@@ -601,5 +601,6 @@
   <string name="scan_qr">扫描二维码</string>
   <string name="type_a_code">输入代码</string>
   <string name="link_qr_gone">此二维码已被使用或已过期。请在笔记本电脑上显示新的二维码。</string>
+  <string name="qr_other_address">此二维码给出的地址与已配对的笔记本电脑不同，未被使用。</string>
   <string name="camera_denied">Edgepad 的相机权限已关闭。请在 Android 设置中允许，或输入代码。</string>
 </resources>

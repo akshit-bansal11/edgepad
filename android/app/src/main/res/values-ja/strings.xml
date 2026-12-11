@@ -604,5 +604,6 @@
   <string name="scan_qr">QRをスキャン</string>
   <string name="type_a_code">コードを入力</string>
   <string name="link_qr_gone">このQRコードは使用済みか、有効期限が切れています。ノートPCで新しいコードを表示してください。</string>
+  <string name="qr_other_address">このQRコードは、ペアリング済みのノートPCとは別のアドレスを示しています。使用しませんでした。</string>
   <string name="camera_denied">Edgepadのカメラへのアクセスがオフです。Androidの設定で許可するか、コードを入力してください。</string>
 </resources>

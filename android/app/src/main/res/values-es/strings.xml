@@ -629,5 +629,6 @@
   <string name="scan_qr">Escanear QR</string>
   <string name="type_a_code">Escribir un código</string>
   <string name="link_qr_gone">Este código QR ya se usó o caducó. Muestra uno nuevo en la laptop.</string>
+  <string name="qr_other_address">Este código QR da otra dirección para una laptop que ya vinculaste. No se usó.</string>
   <string name="camera_denied">El acceso a la cámara está desactivado para Edgepad. Permítelo en los ajustes de Android o escribe el código.</string>
 </resources>

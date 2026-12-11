@@ -628,5 +628,6 @@
   <string name="scan_qr">Scansiona QR</string>
   <string name="type_a_code">Digita un codice</string>
   <string name="link_qr_gone">Questo codice QR è già stato usato o è scaduto. Mostrane uno nuovo sul portatile.</string>
+  <string name="qr_other_address">Questo codice QR indica un altro indirizzo per un portatile già associato. Non è stato usato.</string>
   <string name="camera_denied">L’accesso alla fotocamera è disattivato per Edgepad. Consentilo nelle impostazioni di Android o digita il codice.</string>
 </resources>

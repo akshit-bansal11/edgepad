@@ -2,12 +2,15 @@ package me.akshitbansal.edgepad.link.net
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.net.InetAddress
 
 /**
  * Pairing by QR code on the phone: protocol/qr-vectors.txt (the laptop's C# worked the values out) through the
@@ -75,6 +78,17 @@ class QrPairTest {
         val bad = qr.filter { it.first == "QR_BAD" }
         assertEquals(8, bad.size)
         for ((_, fields) in bad) assertNull(fields["uri"], QrText.read(fields.getValue("uri")))
+    }
+
+    @Test
+    fun aCodeForAPairedLaptopAtAnotherAddressIsRefused() {
+        val code = checkNotNull(QrText.read(qrLine("QR_URI").getValue("uri")))
+        val known = InetAddress.getByName("192.168.1.23")
+        val other = InetAddress.getByName("192.168.1.99")
+
+        assertFalse(code.namesOtherAddressThan(emptyList()))
+        assertFalse(code.namesOtherAddressThan(listOf(known)))
+        assertTrue(code.namesOtherAddressThan(listOf(other)))
     }
 
     private fun withHosts(hosts: String): String =

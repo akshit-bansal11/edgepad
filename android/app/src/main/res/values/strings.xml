@@ -629,5 +629,6 @@
   <string name="scan_qr">Scan QR</string>
   <string name="type_a_code">Type a code</string>
   <string name="link_qr_gone">This QR code was already used or has run out. Show a new one on the laptop.</string>
+  <string name="qr_other_address">This QR code gives a different address for a laptop you already paired. It was not used.</string>
   <string name="camera_denied">Camera access is off for Edgepad. Allow it in Android settings, or type a code.</string>
 </resources>

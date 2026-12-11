@@ -587,5 +587,6 @@
   <string name="scan_qr">QR 스캔</string>
   <string name="type_a_code">코드 입력</string>
   <string name="link_qr_gone">이 QR 코드는 이미 사용되었거나 만료되었어요. 노트북에서 새 코드를 표시하세요.</string>
+  <string name="qr_other_address">이 QR 코드는 이미 페어링한 노트북의 다른 주소를 알려 줘요. 사용하지 않았어요.</string>
   <string name="camera_denied">Edgepad의 카메라 접근이 꺼져 있어요. Android 설정에서 허용하거나 코드를 입력하세요.</string>
 </resources>

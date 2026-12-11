@@ -3260,6 +3260,13 @@ class MainActivity :
         val first = code.hosts.first()
         val name = code.name.ifBlank { first.hostAddress.orEmpty() }
         val target = Target.Network(code.laptopId, name, code.hosts, code.port, qrSecret = code.secret)
+        // A laptop already paired here, whose code names none of the addresses known for it: refused, never re-paired.
+        val known = saved.firstOrNull { target.key in it.keys }?.networkTarget()?.hosts.orEmpty()
+        if (code.namesOtherAddressThan(known)) {
+            code.secret.fill(0)
+            picker.setMessage(getString(R.string.qr_other_address))
+            return
+        }
         connect(target, Transport.WIFI, tapped = true)
     }
 

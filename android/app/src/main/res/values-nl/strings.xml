@@ -613,5 +613,6 @@
   <string name="scan_qr">QR scannen</string>
   <string name="type_a_code">Een code typen</string>
   <string name="link_qr_gone">Deze QR-code is al gebruikt of verlopen. Toon een nieuwe op de laptop.</string>
+  <string name="qr_other_address">Deze QR-code geeft een ander adres voor een laptop die je al hebt gekoppeld. Hij is niet gebruikt.</string>
   <string name="camera_denied">Cameratoegang staat uit voor Edgepad. Sta het toe in de Android-instellingen of typ de code.</string>
 </resources>

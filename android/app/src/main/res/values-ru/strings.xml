@@ -640,5 +640,6 @@
   <string name="scan_qr">Сканировать QR</string>
   <string name="type_a_code">Ввести код</string>
   <string name="link_qr_gone">Этот QR-код уже использован или истёк. Покажите новый на ноутбуке.</string>
+  <string name="qr_other_address">Этот QR-код указывает другой адрес для уже сопряжённого ноутбука. Он не был использован.</string>
   <string name="camera_denied">Доступ к камере для Edgepad выключен. Разрешите его в настройках Android или введите код.</string>
 </resources>

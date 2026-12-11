@@ -17,6 +17,12 @@ class QrText(
     val hosts: List<InetAddress>,
     val name: String,
 ) {
+    /**
+     * True when this code names none of [known], the addresses of the laptop with this id that the phone already
+     * paired with: such a code is refused, never used to pair that laptop again. Nothing known, nothing to refuse.
+     */
+    fun namesOtherAddressThan(known: List<InetAddress>): Boolean = known.isNotEmpty() && hosts.none { it in known }
+
     companion object {
         const val PREFIX = "edgepad://pair?"
         const val SECRET_LENGTH = 16

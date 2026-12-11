@@ -641,5 +641,6 @@
   <string name="scan_qr">Skanuj QR</string>
   <string name="type_a_code">Wpisz kod</string>
   <string name="link_qr_gone">Ten kod QR został już użyty lub wygasł. Pokaż nowy na laptopie.</string>
+  <string name="qr_other_address">Ten kod QR podaje inny adres laptopa, który jest już sparowany. Nie został użyty.</string>
   <string name="camera_denied">Dostęp do aparatu jest wyłączony dla Edgepad. Zezwól na niego w ustawieniach Androida lub wpisz kod.</string>
 </resources>

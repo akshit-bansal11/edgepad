@@ -627,5 +627,6 @@
   <string name="scan_qr">Scanner le QR</string>
   <string name="type_a_code">Saisir un code</string>
   <string name="link_qr_gone">Ce code QR a déjà servi ou a expiré. Affichez-en un nouveau sur l’ordinateur.</string>
+  <string name="qr_other_address">Ce code QR indique une autre adresse pour un ordinateur déjà associé. Il n’a pas été utilisé.</string>
   <string name="camera_denied">L’accès à l’appareil photo est désactivé pour Edgepad. Autorisez-le dans les réglages d’Android ou saisissez le code.</string>
 </resources>
