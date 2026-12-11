@@ -592,7 +592,6 @@
   <string name="macros_scene_chip">シーン %1$s</string>
   <string name="surface_next_player">次のプレーヤー</string>
   <string name="surface_previous_player">前のプレーヤー</string>
-  <string name="widget_description">ノートPCのメディアキー</string>
   <string name="annotate_tool_shapes">図形</string>
   <string name="annotate_tool_eraser">消しゴム</string>
   <string name="annotate_tool_laser_pen">レーザーペン</string>

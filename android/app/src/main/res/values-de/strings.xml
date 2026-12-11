@@ -600,7 +600,6 @@
   <string name="macros_scene_chip">Szene %1$s</string>
   <string name="surface_next_player">Nächster Player</string>
   <string name="surface_previous_player">Vorheriger Player</string>
-  <string name="widget_description">Medientasten für deinen Laptop</string>
   <string name="annotate_tool_shapes">Formen</string>
   <string name="annotate_tool_eraser">Radierer</string>
   <string name="annotate_tool_laser_pen">Laserstift</string>

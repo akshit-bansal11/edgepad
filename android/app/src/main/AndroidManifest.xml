@@ -88,7 +88,7 @@
       </intent-filter>
     </service>
 
-    <!-- The 4 x 1 home-screen widget (link/MediaWidget.kt): what plays on the laptop, and its media keys. -->
+    <!-- The Now playing overlay widget (link/MediaWidget.kt); its name is kept so copies placed before stay. -->
     <receiver
       android:name=".link.MediaWidget"
       android:exported="false"

@@ -628,7 +628,6 @@
   <string name="macros_scene_chip">Сцена %1$s</string>
   <string name="surface_next_player">Следующий плеер</string>
   <string name="surface_previous_player">Предыдущий плеер</string>
-  <string name="widget_description">Медиаклавиши для ноутбука</string>
   <string name="annotate_tool_shapes">Фигуры</string>
   <string name="annotate_tool_eraser">Ластик</string>
   <string name="annotate_tool_laser_pen">Лазерное перо</string>

@@ -616,7 +616,6 @@
   <string name="macros_scene_chip">Scena %1$s</string>
   <string name="surface_next_player">Lettore successivo</string>
   <string name="surface_previous_player">Lettore precedente</string>
-  <string name="widget_description">Tasti multimediali per il tuo portatile</string>
   <string name="annotate_tool_shapes">Forme</string>
   <string name="annotate_tool_eraser">Gomma</string>
   <string name="annotate_tool_laser_pen">Penna laser</string>

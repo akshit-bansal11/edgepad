@@ -589,7 +589,6 @@
   <string name="macros_scene_chip">场景 %1$s</string>
   <string name="surface_next_player">下一个播放器</string>
   <string name="surface_previous_player">上一个播放器</string>
-  <string name="widget_description">电脑的媒体键</string>
   <string name="annotate_tool_shapes">形状</string>
   <string name="annotate_tool_eraser">橡皮擦</string>
   <string name="annotate_tool_laser_pen">激光笔</string>

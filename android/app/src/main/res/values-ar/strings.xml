@@ -655,7 +655,6 @@
   <string name="macros_scene_chip">مشهد %1$s</string>
   <string name="surface_next_player">المشغّل التالي</string>
   <string name="surface_previous_player">المشغّل السابق</string>
-  <string name="widget_description">أزرار الوسائط للابتوب</string>
   <string name="annotate_tool_shapes">الأشكال</string>
   <string name="annotate_tool_eraser">ممحاة</string>
   <string name="annotate_tool_laser_pen">قلم ليزر</string>
