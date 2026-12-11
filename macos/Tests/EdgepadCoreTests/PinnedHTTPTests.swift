@@ -24,6 +24,13 @@ final class PinnedHTTPTests: XCTestCase {
         XCTAssertEqual(reply.location, "https://b.test/x")
     }
 
+    func testAHostileChunkSizeEndsTheBodyWithoutTrapping() {
+        let head = "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n"
+
+        XCTAssertTrue(PinnedHTTP.parse(bytes(head + "-5\r\nabc\r\n"), limit: 100, atEnd: false).finished)
+        XCTAssertFalse(PinnedHTTP.parse(bytes(head + "7fffffffffffffff\r\nabc"), limit: 100, atEnd: false).finished)
+    }
+
     func testAChunkedBodyIsJoined() throws {
         let raw = bytes("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n3\r\nabc\r\n2\r\nde\r\n0\r\n\r\n")
 

@@ -160,13 +160,16 @@ final class PinnedHTTP: @unchecked Sendable {
             guard let eol = (at..<max(at, bytes.count - 1)).first(where: { bytes[$0] == 13 && bytes[$0 + 1] == 10 })
             else { return (out, false) }
             let sizeText = String(decoding: bytes[at..<eol], as: UTF8.self).split(separator: ";").first ?? ""
-            guard let size = Int(sizeText.trimmingCharacters(in: .whitespaces), radix: 16) else { return (out, true) }
+            // A negative or absurd size from a hostile server ends the body instead of trapping on a range or an add.
+            guard let size = Int(sizeText.trimmingCharacters(in: .whitespaces), radix: 16), size >= 0 else {
+                return (out, true)
+            }
             if size == 0 { return (out, true) }
             let start = eol + 2
-            let end = min(start + size, bytes.count)
-            out.append(contentsOf: bytes[start..<end])
+            let left = bytes.count - start
+            out.append(contentsOf: bytes[start..<(start + min(size, left))])
             if out.count > limit { return (out, true) }
-            if start + size + 2 > bytes.count { return (out, false) }
+            if size > left - 2 { return (out, false) }
             at = start + size + 2
         }
         return (out, false)
