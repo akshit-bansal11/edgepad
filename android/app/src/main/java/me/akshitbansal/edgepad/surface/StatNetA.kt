@@ -1,16 +1,3 @@
-// bounds: tile units, every style centred on (150, 80); P2c adds 4 units of padding on each side.
-// n = shown items (1..4). graph = OverlayPart.GRAPH shown. width x height per layout:
-//  0 Cards         ONE_LINE 68n-6 x (graph 62, else 44)   STACKED 62 x (graph 62, else 44)*n + 6(n-1)
-//  1 Bars          ONE_LINE 72n-22 x 124                  STACKED 270 x 26(n-1)+16
-//  2 Rings         ONE_LINE 68n-20 x 68                   STACKED 102 x 56n-8
-//  3 List          ONE_LINE 86n-14 x 17                   STACKED 122 x 27(n-1)+17
-//  4 Grid of four  ONE_LINE 80n-6 x 54                    STACKED (n=1: 74, else 154) x 62*ceil(n/2)-8
-//  5 Biggest first r = n-1, rest = 25(r-1)+16, big = 65
-//                  ONE_LINE (r=0: 120, else 248) x max(65, rest)
-//                  STACKED 120 x (r=0: 65, else 65+12+rest)
-//  6 Lines         graph ONE_LINE 320 x max(70, 21(n-1)+15)   STACKED 240 x 100
-//                  no graph ONE_LINE 64 x 21(n-1)+15          STACKED 240 x 16
-//  7 Dots          ONE_LINE 62n-18 x 192                  STACKED 248 x 28(n-1)+16
 package me.akshitbansal.edgepad.surface
 
 import android.graphics.Canvas

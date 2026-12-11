@@ -6,27 +6,6 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import me.akshitbansal.edgepad.link.StatsRing
 
-// bounds: left top right bottom per layout, in tile units, every style centred on (150, 80). m = items shown.
-// Cells flow in rows of `perRow`: W = min(m, perRow) * cw + (min(m, perRow) - 1) * gx,
-// H = rows * ch + (rows - 1) * gy, rows = ceil(m / perRow); left = 150 - W / 2, top = 80 - H / 2.
-// Stats (4 items) first, Network (2 items) second; ONE_LINE is the row form, STACKED the column form.
-//  8 Half gauges   ONE_LINE  9 53 291 107  | 83 53 217 107   (cw 60, ch 54, gx 14, perRow m)
-//                  STACKED   98 -4 202 164 | 108 40 192 120  (cw 70 + label 34 / 14, ch 36, gy 8, perRow 1)
-//  9 Arrow boxes   ONE_LINE  -39 66 339 94 | 41 66 259 94    (cw 84 / 102, ch 28, gx 14, perRow m)
-//                  STACKED   108 3 192 157 | 99 45 201 115   (gy 14, perRow 1)
-// 10 Graph         ONE_LINE  -11 51.5 311 108.5 | 73 51.5 227 108.5  (cw 70, ch 57, gx 14, perRow m)
-//                  STACKED   30 -10 270 170 | 30 37 270 123  (cw 240, ch 39, gy 8, perRow 1)
-// 11 Big download  ONE_LINE  10 49 290 111 | 2 60 298 100    (big 190 x 40, 16, rest 74 / 90 wide, 18 tall, gap 4)
-//                  STACKED   27 47 273 113 | 55 47 245 113   (big 190 x 40, 8, a row of rest, gap 12)
-// 12 Chips         ONE_LINE  54 40 246 120 | 34 62 266 98    (cw 92 / 112, ch 36, gap 8, perRow 2 above 3 chips)
-//                  STACKED   104 -4 196 164 | 94 40 206 120  (perRow 1)
-// 13 Two colours   ONE_LINE  -17 52 317 108 | 63 52 237 108  (cw 64 / 70, ch 56, gx 22, plus 6 each side)
-//                  STACKED   86 3 214 157 | 89 45 211 115    (cw 116 / 110, ch 28, gy 14, plus 6 each side)
-// 14 Mirror graph  ONE_LINE  -9 40 309 120 | -15.5 40 315.5 120  (graph 240 x 80, 14, legend 64 / 77 wide)
-//                  STACKED   4 30 296 130 | 30 30 270 130   (graph 240 x 80, 6, legend row 14 tall, gap 12)
-// 15 Thin text     ONE_LINE  40 48 260 112 | 20 66 280 94    (cw 100 / 120, ch 28, gx 20, gy 8, perRow 2 above 2)
-//                  STACKED   100 12 200 148 | 90 48 210 112  (perRow 1)
-
 /**
  * Stats and Network styles 8 to 15: Half gauges, Arrow boxes, Graph, Big download, Chips, Two colours, Mirror graph,
  * Thin text. Both overlays share them; a Network look draws its two rates through the same code. Cells flow in
