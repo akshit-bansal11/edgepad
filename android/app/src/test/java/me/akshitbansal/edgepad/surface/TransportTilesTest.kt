@@ -129,7 +129,8 @@ class TransportTilesTest {
         val box = FloatArray(4)
         for (style in 0 until STYLES) {
             for (seek in listOf(false, true)) {
-                PieceGeometry.transportBox(W, H, 0.5f, 0.5f, DENSITY, 1f, box, seek, look(style, 0, OverlayLayout.ONE_LINE))
+                val boxLook = look(style, 0, OverlayLayout.ONE_LINE)
+                PieceGeometry.transportBox(W, H, 0.5f, 0.5f, DENSITY, 1f, box, seek, boxLook)
                 val r = rects(style, 0, seek)
                 for (at in 0 until PieceGeometry.TRANSPORT_RECTS step 4) {
                     if (r[at + 2] <= r[at]) continue
@@ -177,7 +178,8 @@ class TransportTilesTest {
         scale: Float = 1f,
     ): FloatArray {
         val out = FloatArray(PieceGeometry.TRANSPORT_RECTS)
-        PieceGeometry.transport(W, H, 0.5f, 0.5f, DENSITY, scale, Space.TOUCH, out, seek, look(style, hidden, OverlayLayout.ONE_LINE))
+        val shown = look(style, hidden, OverlayLayout.ONE_LINE)
+        PieceGeometry.transport(W, H, 0.5f, 0.5f, DENSITY, scale, Space.TOUCH, out, seek, shown)
         return out
     }
 

@@ -92,7 +92,12 @@ object ClockTiles {
         none: TileBounds,
         oneLine: TileBounds,
         stacked: TileBounds,
-    ): TileBounds = if (!something) none else if (ln) oneLine else stacked
+    ): TileBounds =
+        when {
+            !something -> none
+            ln -> oneLine
+            else -> stacked
+        }
 
     private fun hoursOverMinutes(
         ln: Boolean,
@@ -479,8 +484,9 @@ internal class ClockStyles(
         slot: WidgetSlot,
     ) {
         val oneLineDate = !stacked && any
-        val width = ClockTiles.TILES_WIDTH + (if (h12) ClockTiles.TILES_AP else 0f) +
-            (if (oneLineDate) ClockTiles.TILES_DATE else 0f)
+        val width =
+            ClockTiles.TILES_WIDTH + (if (h12) ClockTiles.TILES_AP else 0f) +
+                (if (oneLineDate) ClockTiles.TILES_DATE else 0f)
         val x0 = 150f - width / 2
         val top = if (stacked && any) 38f else 48f
         val base = top + 49f
@@ -564,8 +570,9 @@ internal class ClockStyles(
         slot: WidgetSlot,
     ) {
         if (stacked) {
-            val h = (if (showDay) ClockTiles.DAY_ROW else 0f) + ClockTiles.TIME_ROW +
-                (if (showDate) ClockTiles.DATE_ROW else 0f)
+            val h =
+                (if (showDay) ClockTiles.DAY_ROW else 0f) + ClockTiles.TIME_ROW +
+                    (if (showDate) ClockTiles.DATE_ROW else 0f)
             var y = 80f - h / 2
             if (showDay) {
                 kit.fitText(canvas, slot.dayLong, 70f, y + 18f, sz(24f), 165f, black, ink[1], Paint.Align.LEFT)

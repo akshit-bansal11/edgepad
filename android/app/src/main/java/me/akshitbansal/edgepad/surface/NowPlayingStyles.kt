@@ -412,7 +412,12 @@ object NowPlayingTiles {
         val a = 13f * fs
         val room = 170f
         val ringed = g.icon && g.progress
-        val art = if (ringed) 64f else if (g.icon) 40f else 0f
+        val art =
+            when {
+                ringed -> 64f
+                g.icon -> 40f
+                else -> 0f
+            }
         val textH = t * LINE + if (g.line) 5f + a * LINE else 0f
         val left: Float
         val top: Float
@@ -1002,7 +1007,19 @@ internal class NowPlayingStyles(
         val left = if (mode == Row.CENTRE) g.titleLeft + (room - used) / 2 else g.titleLeft
         val end = left + title
         val y = g.titleY
-        draw(canvas, data.titleLine, left, y, g.titleSize, titleFace, titleInk, Paint.Align.LEFT, left, end, TITLE_FLOOR)
+        draw(
+            canvas,
+            data.titleLine,
+            left,
+            y,
+            g.titleSize,
+            titleFace,
+            titleInk,
+            Paint.Align.LEFT,
+            left,
+            end,
+            TITLE_FLOOR,
+        )
         if (!g.line) return
         val x = if (mode == Row.RIGHT) g.titleRight - sub else left + title + gap
         draw(canvas, data.subLine, x, g.lineY, g.lineSize, subFace, subInk, Paint.Align.LEFT, x, x + sub, SUB_FLOOR)
