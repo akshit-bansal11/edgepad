@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad.screens
 
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.surface.Overlay
 
 /** The fill of a settings row's icon tile; each is a colour token with a light and a dark value. */
 enum class Tone(
@@ -95,16 +96,43 @@ object Tiles {
     val VOLUME_KEYS = Tile(R.drawable.ic_volume_up, Tone.PURPLE)
     val AUTO_PROFILES = Tile(R.drawable.ic_set_user, Tone.BLUE)
     val AIR_MOUSE = Tile(R.drawable.ic_set_cube, Tone.PURPLE)
-    val WIDGET = Tile(R.drawable.ic_set_widgets, Tone.PURPLE)
     val ALL_SETTINGS = Tile(R.drawable.ic_settings, Tone.GREY)
     val DIALS = Tile(R.drawable.ic_set_gauge, Tone.ORANGE)
     val DISPLAY = Tile(R.drawable.ic_set_widgets, Tone.PURPLE)
     val FN_KEYS = Tile(R.drawable.ic_set_keyboard, Tone.BLUE)
     val TEXT_SIZE = Tile(R.drawable.ic_set_type, Tone.TEAL)
-    val LASER_SIZE = Tile(R.drawable.ic_set_laser, Tone.AMBER)
+    val LASER_SIZE = Tile(R.drawable.ic_set_size, Tone.AMBER)
     val ICON_SIZE = Tile(R.drawable.ic_set_size, Tone.ORANGE)
     val PER_PAGE = Tile(R.drawable.ic_set_grid, Tone.PURPLE)
     val ROWS = Tile(R.drawable.ic_set_split, Tone.GREEN)
     val PEN_WIDTH = Tile(R.drawable.ic_tool_pen, Tone.BLUE)
     val PEN_OPACITY = Tile(R.drawable.ic_set_layers, Tone.PURPLE)
+
+    /** One tile for each overlay switch, so no two rows of the Widgets page show the same icon. */
+    fun overlay(overlay: Overlay): Tile =
+        when (overlay) {
+            Overlay.CLOCK -> {
+                Tile(R.drawable.ic_set_sun, Tone.ORANGE)
+            }
+
+            Overlay.STATS -> {
+                Tile(R.drawable.ic_set_terminal, Tone.GREY)
+            }
+
+            Overlay.NETWORK -> {
+                Tile(R.drawable.ic_set_globe, Tone.TEAL)
+            }
+
+            Overlay.NOW_PLAYING -> {
+                Tile(R.drawable.ic_music, Tone.PURPLE)
+            }
+
+            Overlay.TRANSPORT -> {
+                Tile(R.drawable.ic_play, Tone.BLUE)
+            }
+
+            Overlay.AI -> {
+                Tile(R.drawable.ic_set_sparkles, Tone.AMBER)
+            }
+        }
 }

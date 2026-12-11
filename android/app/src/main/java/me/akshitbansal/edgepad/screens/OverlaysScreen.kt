@@ -31,7 +31,11 @@ object OverlaysScreen {
                     if (index > 0) hairline()
                     val label = ui.string(overlay.nameRes)
                     val on = settings.overlayOn(overlay)
-                    add(ui.toggle(label, on, Tiles.WIDGET) { checked -> settings.setOverlayOn(overlay, checked) })
+                    add(
+                        ui.toggle(label, on, Tiles.overlay(overlay)) { checked ->
+                            settings.setOverlayOn(overlay, checked)
+                        },
+                    )
                 }
             }
             card(Space.XL) {
