@@ -306,19 +306,17 @@ class WidgetPainter(
             AGENTS
                 .filter { it.second in state.features }
                 .mapNotNull { (agent, _) ->
-                    val own = state.limits.filter { it.agent == agent }
-                    own.minWithOrNull(LimitWindowLabel.shortestFirst)?.let { short ->
-                        AgentLimits(agent, short, own.firstOrNull { it !== short && it.window == WEEK })
-                    }
+                    AiWindows.pick(state.limits.filter { it.agent == agent }, WEEK)?.let { agent to it }
                 }
-        val first = found.firstOrNull() ?: return hide(slot)
-        val second = found.getOrNull(1)
+        val (agent, pick) = found.firstOrNull() ?: return hide(slot)
+        val other = found.getOrNull(1)?.second
         val short = slot.ai[WidgetSlot.AI_SHORT]
         val week = slot.ai[WidgetSlot.AI_WEEK]
-        val shortLabel = LimitWindowLabel.of(first.short.window).words(context)
-        var moved = fill(short, first.agent, shortLabel, first.short, second?.short, minute)
-        val weekLabel = context.getString(R.string.ai_win_week)
-        moved = fill(week, first.agent, weekLabel, first.week, second?.week, minute) or moved
+        val shortLabel = LimitWindowLabel.of(pick.short.window).words(context)
+        var moved = fill(short, agent, shortLabel, pick.short, other?.short, minute)
+        // A laptop that reports only a week has that one row; the week row stays empty so it is not drawn twice.
+        val weekLabel = if (pick.weekOnly) "" else context.getString(R.string.ai_win_week)
+        moved = fill(week, agent, weekLabel, pick.week, other?.week, minute, absent = pick.weekOnly) or moved
         return showAi(slot, moved)
     }
 
@@ -329,20 +327,19 @@ class WidgetPainter(
     ): Boolean {
         val short = slot.ai[WidgetSlot.AI_SHORT]
         val week = slot.ai[WidgetSlot.AI_WEEK]
-        val compact = "${short.secondary} ${short.primary} · ${week.secondary} ${week.primary}"
-        val changed = set(slot, "${short.primary} · ${week.primary}", short.secondary, compact)
+        val single = AiTiles.rows(slot) == 1
+        val both = "${short.secondary} ${short.primary} · ${week.secondary} ${week.primary}"
+        val compact = if (single) "${short.secondary} ${short.primary}" else both
+        val primary = if (single) short.primary else "${short.primary} · ${week.primary}"
+        val changed = set(slot, primary, short.secondary, compact)
         if (moved && !changed) fit(slot)
         return changed or moved
     }
 
-    /** One agent's windows the AI overlay shows: its [short]est and its [week], if it reports one. */
-    private class AgentLimits(
-        val agent: AgentToken,
-        val short: LimitEntry,
-        val week: LimitEntry?,
-    )
-
-    /** Puts [entry] (null: not reported, a dash) and [other], the second agent's, into [row]. True if it moved. */
+    /**
+     * Puts [entry] (null: not reported, a dash) and [other], the second agent's, into [row]. With [absent] the row
+     * is left empty, for a window the laptop does not have. True if it moved.
+     */
     private fun fill(
         row: AiRow,
         agent: AgentToken,
@@ -350,15 +347,17 @@ class WidgetPainter(
         entry: LimitEntry?,
         other: LimitEntry?,
         minute: Long,
+        absent: Boolean = false,
     ): Boolean {
         // A window that has reset since it was measured shows a dash, not the old use.
         val pct = entry?.pctAt(minute) ?: -1
-        val primary = fmt.percent(pct)
-        val secondary = "${agentName(agent)} · $label"
+        val primary = if (absent) "" else fmt.percent(pct)
+        val secondary = if (absent) "" else "${agentName(agent)} · $label"
         val reset = entry?.let { resetText(it, minute) }.orEmpty()
-        val pct2 = other?.pctAt(minute) ?: -1
-        val name2 = other?.let { agentName(it.agent) }.orEmpty()
-        val label2 = other?.let { LimitWindowLabel.of(it.window).words(context) }.orEmpty()
+        val theirs = other.takeUnless { absent }
+        val pct2 = theirs?.pctAt(minute) ?: -1
+        val name2 = theirs?.let { agentName(it.agent) }.orEmpty()
+        val label2 = theirs?.let { LimitWindowLabel.of(it.window).words(context) }.orEmpty()
         val moved =
             row.pct != pct ||
                 row.primary != primary ||

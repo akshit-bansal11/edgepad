@@ -4,6 +4,7 @@ import me.akshitbansal.edgepad.link.LimitEntry
 import me.akshitbansal.edgepad.link.LimitWindow
 import me.akshitbansal.edgepad.link.SpendEntry
 import me.akshitbansal.edgepad.protocol.AgentToken
+import me.akshitbansal.edgepad.surface.AiWindows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -130,5 +131,36 @@ class TileContrastTest {
     fun aTileNearTheGroundNeedsAnOutline() {
         assertTrue(TileContrast.needsOutline(0xFF2B2B2B.toInt(), 0xFF1C1C1E.toInt()))
         assertFalse(TileContrast.needsOutline(0xFFD97757.toInt(), 0xFF1C1C1E.toInt()))
+    }
+}
+
+class AiWindowsTest {
+    private val week = LimitWindow.Minutes(10_080)
+    private val fiveHours = LimitWindow.Minutes(300)
+
+    private fun limit(window: LimitWindow) = LimitEntry(AgentToken.CLAUDE, window, 10, -1, 1)
+
+    @Test
+    fun aLaptopWithOnlyAWeekHasOneRow() {
+        val only = limit(week)
+        val pick = AiWindows.pick(listOf(only), week)!!
+        assertTrue(pick.weekOnly)
+        assertEquals(only, pick.short)
+        assertEquals(null, pick.week)
+    }
+
+    @Test
+    fun aFiveHourWindowAndAWeekMakeTwoRows() {
+        val pick = AiWindows.pick(listOf(limit(week), limit(fiveHours)), week)!!
+        assertFalse(pick.weekOnly)
+        assertEquals(fiveHours, pick.short.window)
+        assertEquals(week, pick.week?.window)
+    }
+
+    @Test
+    fun aFiveHourWindowAloneKeepsItsDashedWeekRow() {
+        val pick = AiWindows.pick(listOf(limit(fiveHours)), week)!!
+        assertFalse(pick.weekOnly)
+        assertEquals(null, pick.week)
     }
 }
