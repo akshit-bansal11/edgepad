@@ -57,6 +57,9 @@ internal sealed class Shell : IDisposable
     private readonly Autostart autostart = Autostart.ForCurrentUser();
     private readonly UpdateSetting updateSetting = UpdateSetting.ForCurrentUser();
 
+    // "Pair with a QR code", off by default (5.4.2): while off, Pair a phone is gone and the laptop refuses QR pairings.
+    private readonly QrSetting qrSetting = QrSetting.In(Xdg.ConfigFolder);
+
     // Set once the tray exists. Read on Bluetooth threads, so volatile; the trust question is refused until then.
     private volatile bool ready;
     private volatile bool quitRequested;
@@ -136,6 +139,7 @@ internal sealed class Shell : IDisposable
             },
             name => SetStatus(LaptopStatus.Paired(name)),
             () => bluetooth.IsRefusing);
+        network.Qr.Allowed = qrSetting.Enabled;
     }
 
     /// <summary>Stops listening for Wi-Fi and USB phones and closes theirs. Before the server is disposed; harmless twice.</summary>
@@ -315,6 +319,7 @@ internal sealed class Shell : IDisposable
             () => LinuxDashboard.Shared?.Settings.Flag(IntegrationSettings.Developer) == true,
             () => autostart.Enabled,
             () => updateSetting.Enabled,
+            () => qrSetting.Enabled,
             () => _ = Guard(ShowSecurityAsync),
             () => _ = Guard(ShowMacrosAsync),
             () => _ = Guard(PickAndSendAsync),
@@ -330,6 +335,7 @@ internal sealed class Shell : IDisposable
             SkipUpdate,
             () => card?.ShowAgain(),
             PairPhone,
+            () => _ = Guard(ToggleQrAsync),
             () => _ = Guard(QuitFromMenuAsync));
         if (LinuxDashboard.Shared is { } shared)
         {
@@ -592,6 +598,39 @@ internal sealed class Shell : IDisposable
         {
             PairPhoneWindow.Open(net);
         }
+    }
+
+    /// <summary>
+    /// The Pair with a QR code switch. Turning it on first shows the risks and asks once; Cancel leaves it off. Off takes
+    /// effect at once: an open QR window closes, killing its code, and the laptop refuses QR pairings. Phones already
+    /// paired stay paired either way.
+    /// </summary>
+    private async Task ToggleQrAsync()
+    {
+        var on = !qrSetting.Enabled;
+        if (on && !await Dialogs.Confirm(null, CoreStrings.Qr_Risks, LinuxStrings.Dialog_TurnOn, LinuxStrings.Common_Cancel))
+        {
+            // The check box changed on the click; put it back.
+            RefreshViews();
+            return;
+        }
+
+        if (!qrSetting.Set(on))
+        {
+            await Dialogs.Inform(null, LinuxStrings.Error_NotSavedAfterRestart);
+        }
+
+        if (network is { } net)
+        {
+            net.Qr.Allowed = on;
+        }
+
+        if (!on)
+        {
+            PairPhoneWindow.CloseShown();
+        }
+
+        RefreshViews();
     }
 
     /// <summary>The Macros… editor, one at a time; a save reaches the connected phone through the shared store.</summary>
