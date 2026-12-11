@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- An overlay home-screen widget (widget/OverlayWidgetHub.kt): one picture, card included, drawn by the app's own
-     painters. -->
+<!-- An overlay home-screen widget (widget/OverlayWidgetProvider.kt): one picture, card included, drawn by the app's own
+     painters. A tap opens the app; Media buttons place the five tap targets over their buttons, the rest stay gone. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
   android:id="@+id/overlay_root"
   android:layout_width="match_parent"
@@ -12,4 +12,44 @@
     android:layout_height="match_parent"
     android:importantForAccessibility="no"
     android:scaleType="fitCenter" />
+
+  <View
+    android:id="@+id/tap_seek_back"
+    android:layout_width="0dp"
+    android:layout_height="0dp"
+    android:layout_gravity="top|start"
+    android:contentDescription="@string/media_seek_back"
+    android:visibility="gone" />
+
+  <View
+    android:id="@+id/tap_previous"
+    android:layout_width="0dp"
+    android:layout_height="0dp"
+    android:layout_gravity="top|start"
+    android:contentDescription="@string/surface_previous"
+    android:visibility="gone" />
+
+  <View
+    android:id="@+id/tap_play"
+    android:layout_width="0dp"
+    android:layout_height="0dp"
+    android:layout_gravity="top|start"
+    android:contentDescription="@string/notice_play_pause"
+    android:visibility="gone" />
+
+  <View
+    android:id="@+id/tap_next"
+    android:layout_width="0dp"
+    android:layout_height="0dp"
+    android:layout_gravity="top|start"
+    android:contentDescription="@string/surface_next"
+    android:visibility="gone" />
+
+  <View
+    android:id="@+id/tap_seek_forward"
+    android:layout_width="0dp"
+    android:layout_height="0dp"
+    android:layout_gravity="top|start"
+    android:contentDescription="@string/media_seek_forward"
+    android:visibility="gone" />
 </FrameLayout>

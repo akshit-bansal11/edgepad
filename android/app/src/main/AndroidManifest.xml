@@ -101,6 +101,76 @@
         android:resource="@xml/widget_media_info" />
     </receiver>
 
+    <!-- The overlay home-screen widgets (widget/OverlayWidgetProvider.kt): each draws one trackpad overlay. -->
+    <receiver
+      android:name=".widget.ClockWidget"
+      android:exported="false"
+      android:label="@string/widget_clock">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_clock_info" />
+    </receiver>
+
+    <receiver
+      android:name=".widget.StatsWidget"
+      android:exported="false"
+      android:label="@string/overlay_stats">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_stats_info" />
+    </receiver>
+
+    <receiver
+      android:name=".widget.NetworkWidget"
+      android:exported="false"
+      android:label="@string/overlay_network">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_network_info" />
+    </receiver>
+
+    <receiver
+      android:name=".widget.AiWidget"
+      android:exported="false"
+      android:label="@string/widget_ai">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_ai_info" />
+    </receiver>
+
+    <receiver
+      android:name=".widget.MediaButtonsWidget"
+      android:exported="false"
+      android:label="@string/overlay_media_buttons">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/widget_media_buttons_info" />
+    </receiver>
+
+    <!-- Adding or reconfiguring an overlay widget. Exported: the launcher starts it. -->
+    <activity
+      android:name=".widget.OverlayWidgetConfigure"
+      android:exported="true">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+      </intent-filter>
+    </activity>
+
     <receiver
       android:name=".update.Installer$StatusReceiver"
       android:exported="false" />

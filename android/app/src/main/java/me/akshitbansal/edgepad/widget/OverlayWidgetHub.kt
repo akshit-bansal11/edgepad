@@ -5,13 +5,11 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.widget.RemoteViews
-import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.link.LinkHooks
 import me.akshitbansal.edgepad.link.MediaWidget
@@ -26,7 +24,7 @@ import me.akshitbansal.edgepad.surface.Overlay
  * timer, no polling; with no widget placed nothing is registered.
  *
  * The clock widget is the launcher's own clock text and is never drawn here. A provider calls [invalidate] when a
- * widget is added, removed or resized, and [picture] for its full update.
+ * widget is added, removed or resized, and [views] for its full update.
  */
 object OverlayWidgetHub {
     private const val MIN_GAP_MS = 5_000L
@@ -110,16 +108,17 @@ object OverlayWidgetHub {
         }
     }
 
-    /** Widget [id]'s picture now, for its provider's full update; null for a clock or a widget not placed. */
-    fun picture(
+    /** Widget [id]'s views now, picture and taps, for its full update; null for a clock or a widget not placed. */
+    fun views(
         context: Context,
         id: Int,
-    ): Bitmap? {
+    ): RemoteViews? {
         invalidate()
         val p = placed(context).firstOrNull { it.id == id } ?: return null
         cancel(p)
+        val full = views(context, p, LinkHooks.selectedState?.invoke())
         p.lastDrawnAt = SystemClock.elapsedRealtime()
-        return p.renderer.render(p.widthDp, p.heightDp, LinkHooks.selectedState?.invoke())
+        return full
     }
 
     private fun drawLater(p: Placed) {
@@ -135,10 +134,18 @@ object OverlayWidgetHub {
         state: LaptopState?,
     ) {
         val manager = AppWidgetManager.getInstance(context) ?: return
-        val views = RemoteViews(context.packageName, R.layout.widget_overlay)
-        views.setImageViewBitmap(R.id.overlay_picture, p.renderer.render(p.widthDp, p.heightDp, state))
-        manager.partiallyUpdateAppWidget(p.id, views)
+        manager.partiallyUpdateAppWidget(p.id, views(context, p, state))
         p.lastDrawnAt = SystemClock.elapsedRealtime()
+    }
+
+    /** [p]'s picture for [state], with Media buttons' taps sending only while a laptop is linked. */
+    private fun views(
+        context: Context,
+        p: Placed,
+        state: LaptopState?,
+    ): RemoteViews {
+        val picture = p.renderer.render(p.widthDp, p.heightDp, state)
+        return OverlayWidgetProvider.views(context, p.renderer.look, picture, p.widthDp, p.heightDp, state != null)
     }
 
     private fun cancel(p: Placed) {
