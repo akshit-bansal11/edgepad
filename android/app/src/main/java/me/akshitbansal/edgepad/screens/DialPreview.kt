@@ -83,11 +83,15 @@ class DialPreview(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         canvas.drawColor(palette.background)
-        canvas.drawRect(
+        // Rounded like the card that clips it, so the frame reaches the corners instead of being cut off by them.
+        val corner = Space.PANEL_RADIUS * density - border.strokeWidth / 2
+        canvas.drawRoundRect(
             border.strokeWidth / 2,
             border.strokeWidth / 2,
             width - border.strokeWidth / 2,
             height - border.strokeWidth / 2,
+            corner,
+            corner,
             border,
         )
         canvas.save()

@@ -3555,6 +3555,10 @@ class MainActivity :
         if (frame is Frame.Text && (frame.kind == frontId || frame.kind == kindId)) followForeground()
         val openedId = TextKind.OPEN_APPS.id
         if (screen == Screen.PROFILES && frame is Frame.Text && frame.kind == openedId) goTo(Screen.PROFILES)
+        // The Dial feel preview is drawn once from the volume known when it opened, so a later report redraws it.
+        if (screen == Screen.DIAL_FEEL && frame is Frame.StateReport && frame.control == ControlId.VOLUME.id) {
+            goTo(Screen.DIAL_FEEL)
+        }
         surface?.stateChanged()
         floating?.takeIf { it.isShown }?.stateChanged()
         // Capture is drawn from the features the laptop named, which it sends once after the handshake: one that
