@@ -42,13 +42,20 @@ import kotlin.math.sin
  * [RenderNode] and recorded again only when it changed, so the surface redrawing for a touch costs the widgets one
  * replay. A widget with nothing to show draws nothing.
  */
-class WidgetPainter(
+class WidgetPainter private constructor(
     private val context: Context,
-    settings: Settings,
     ink: Int,
     accent: Int,
-    enabled: Boolean,
+    private val slots: List<WidgetSlot>,
 ) {
+    constructor(
+        context: Context,
+        settings: Settings,
+        ink: Int,
+        accent: Int,
+        enabled: Boolean,
+    ) : this(context, ink, accent, slotsOf(settings, enabled))
+
     private val kit = WidgetKit(context, ink, accent)
     private val clockStyles =
         ClockStyles(kit, Array(DAY_LETTERS.size) { context.getString(DAY_LETTERS[(it + 1) % DAY_LETTERS.size]) })
@@ -61,14 +68,6 @@ class WidgetPainter(
     private val netNames = arrayOf(context.getString(R.string.sys_down), context.getString(R.string.sys_up))
     private var statCount = 0
     private var netCount = 0
-    private val slots =
-        if (enabled) {
-            SurfaceWidget.entries
-                .filter(settings::widgetOn)
-                .map { WidgetSlot(it, settings.widget(it), settings.overlayLook(Overlay.of(it))) }
-        } else {
-            emptyList()
-        }
     private val centre = FloatArray(2)
 
     // The widgets' picture, recorded only when it changed ([dirty]), so a touch that redraws the surface replays one
@@ -111,6 +110,9 @@ class WidgetPainter(
 
     /** Whether any widget is on, so the surface can skip all of this when none is. */
     val active: Boolean get() = slots.isNotEmpty()
+
+    /** Whether every widget has nothing to show, so a home-screen widget draws its "Not connected" picture instead. */
+    val blank: Boolean get() = slots.all { it.empty }
 
     /** Follows the minute while the clock or the AI usage (its reset countdown) is on, redrawing [view] each tick. */
     fun attach(view: View) {
@@ -618,6 +620,32 @@ class WidgetPainter(
     }
 
     companion object {
+        /**
+         * [look]'s widget alone, centred in the box [layout] gives, for a home-screen widget's bitmap. Its overlay is
+         * Stats, Network or AI; the clock widget is the launcher's own clock text and is not drawn here.
+         */
+        fun single(
+            context: Context,
+            look: OverlayLook,
+            ink: Int,
+            accent: Int,
+        ): WidgetPainter =
+            WidgetPainter(context, ink, accent, listOf(WidgetSlot(checkNotNull(look.overlay.widget), CENTRE, look)))
+
+        private val CENTRE = 0.5f to 0.5f
+
+        private fun slotsOf(
+            settings: Settings,
+            enabled: Boolean,
+        ): List<WidgetSlot> =
+            if (enabled) {
+                SurfaceWidget.entries
+                    .filter(settings::widgetOn)
+                    .map { WidgetSlot(it, settings.widget(it), settings.overlayLook(Overlay.of(it))) }
+            } else {
+                emptyList()
+            }
+
         private const val MS_PER_MIN = 60_000L
         private const val DATE_SKELETON = "EEEMMMd"
         private const val DATE_SHORT_SKELETON = "MMMd"
