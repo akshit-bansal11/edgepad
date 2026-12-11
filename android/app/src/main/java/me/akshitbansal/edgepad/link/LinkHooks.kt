@@ -29,6 +29,10 @@ object LinkHooks {
     @Volatile
     var tileStatus: (() -> TileStatus?)? = null
 
+    /** The selected laptop's state while it is connected, or null; what the overlay home-screen widgets draw. */
+    @Volatile
+    var selectedState: (() -> LaptopState?)? = null
+
     /** Shares on their way to a laptop right now. While any is, the app leaving does not end the links. */
     val sharing = AtomicInteger()
 }
