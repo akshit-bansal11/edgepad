@@ -66,7 +66,6 @@ import me.akshitbansal.edgepad.link.LinkSession
 import me.akshitbansal.edgepad.link.LinkTransport
 import me.akshitbansal.edgepad.link.LocalNetwork
 import me.akshitbansal.edgepad.link.MainScheduler
-import me.akshitbansal.edgepad.link.MediaWidget
 import me.akshitbansal.edgepad.link.NET_KEY
 import me.akshitbansal.edgepad.link.OlderHalf
 import me.akshitbansal.edgepad.link.PhoneBattery
@@ -196,6 +195,7 @@ import me.akshitbansal.edgepad.update.UpdateChoice
 import me.akshitbansal.edgepad.update.UpdateJob
 import me.akshitbansal.edgepad.update.UpdateNotice
 import me.akshitbansal.edgepad.update.Updates
+import me.akshitbansal.edgepad.widget.OverlayWidgetHub
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -697,6 +697,7 @@ class MainActivity :
                 )
             }
         }
+        LinkHooks.selectedState = { links.selected?.takeIf { it.connected }?.state }
         apps.events =
             AppLinks.Events { laptop, token ->
                 if (laptop === selected) {
@@ -852,13 +853,13 @@ class MainActivity :
     private fun syncService() {
         syncLinkService()
         syncFloating()
-        MediaWidget.refresh(applicationContext)
+        OverlayWidgetHub.onSelectionOrLinkChanged(applicationContext)
     }
 
     /** The title, the player, the cover or the play state changed: the notification and the widget follow. */
     private fun nowPlayingChanged() {
         syncLinkService()
-        MediaWidget.refresh(applicationContext)
+        OverlayWidgetHub.onSelectionOrLinkChanged(applicationContext)
     }
 
     /**
@@ -998,9 +999,10 @@ class MainActivity :
             LinkHooks.shareTarget = null
             LinkHooks.sendToSelected = null
             LinkHooks.tileStatus = null
+            LinkHooks.selectedState = null
             manager.shutDown()
             LinkService.stop(applicationContext)
-            MediaWidget.refresh(applicationContext)
+            OverlayWidgetHub.onSelectionOrLinkChanged(applicationContext)
         }
     }
 
@@ -3555,6 +3557,8 @@ class MainActivity :
         if (screen == Screen.PROFILES && frame is Frame.Text && frame.kind == openedId) goTo(Screen.PROFILES)
         surface?.stateChanged()
         floating?.takeIf { it.isShown }?.stateChanged()
+        // The overlay widgets follow the same messages; the hub skips an unchanged picture and throttles the rest.
+        OverlayWidgetHub.refresh(applicationContext)
         // Capture is drawn from the features the laptop named, which it sends once after the handshake: one that
         // lands while it is open rebuilds it rather than leaving it saying "none". The Controls popup is redrawn.
         val sized = frame is Frame.Text && (frame.kind == TextKind.FEATURES.id || frame.kind == TextKind.SCREEN_SIZE.id)
