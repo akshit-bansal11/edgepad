@@ -51,6 +51,14 @@ internal sealed partial class MediaSessions : IDisposable
     /// <summary>How many looks in a row must agree before VLC's playing state changes.</summary>
     private const int VlcAgree = 2;
 
+    /// <summary>
+    /// How long after a play/pause sent to VLC from the phone the first changed look is taken at once. Waiting for a
+    /// second look put the phone's icon 1 to 2 s behind (one tick to see it, one more to agree).
+    /// </summary>
+    private const long VlcToggleTrustMs = 2500;
+
+    private const long NotToggled = long.MinValue / 2;
+
     /// <summary>VLC's id for <see cref="MediaPick"/>; it holds a space, so no app user model id can equal it.</summary>
     private const string VlcId = "vlc window";
 
@@ -87,6 +95,9 @@ internal sealed partial class MediaSessions : IDisposable
     private bool vlcReading;
     private int vlcSame;
     private MMDeviceEnumerator? devices;
+
+    // Written on the session thread by Send, read under publishing; Interlocked on both sides.
+    private long vlcToggledAt = NotToggled;
 
     // What the card shows, for the controls, which run on the session thread: the chosen session, or VLC's window.
     private volatile GlobalSystemMediaTransportControlsSession? shownSession;
@@ -182,7 +193,13 @@ internal sealed partial class MediaSessions : IDisposable
                 _ => VkP,
             };
             var window = vlcWindow;
-            return window != 0 && Injection.QtTyping.Press(window, key);
+            var sent = window != 0 && Injection.QtTyping.Press(window, key);
+            if (sent && command == MediaCommand.PlayPause)
+            {
+                Interlocked.Exchange(ref vlcToggledAt, Environment.TickCount64);
+            }
+
+            return sent;
         }
 
         var current = shownSession;
@@ -628,7 +645,8 @@ internal sealed partial class MediaSessions : IDisposable
     /// <summary>
     /// Whether VLC is making sound, from its Windows audio session, which is active while it plays and inactive while it is
     /// paused or stopped. The processor time this replaced read a paused VLC as playing every other second. The answer
-    /// changes only once <see cref="VlcAgree"/> looks in a row agree, so a gap between two tracks cannot flip the card.
+    /// changes only once <see cref="VlcAgree"/> looks in a row agree, so a gap between two tracks cannot flip the card,
+    /// except right after the phone's own play/pause (see <see cref="Settle"/>).
     /// </summary>
     private bool Audible(int pid)
     {
@@ -644,13 +662,24 @@ internal sealed partial class MediaSessions : IDisposable
 
         vlcSame = reading == vlcReading ? vlcSame + 1 : 1;
         vlcReading = reading;
-        if (vlcSame >= VlcAgree)
+        var toggled = Environment.TickCount64 - Interlocked.Read(ref vlcToggledAt) < VlcToggleTrustMs;
+        var settled = Settle(vlcAudible, vlcSame, reading, toggled);
+        if (settled != vlcAudible)
         {
-            vlcAudible = reading;
+            vlcAudible = settled;
+            // One toggle buys one quick change; a bounce straight after it waits for agreeing looks again.
+            Interlocked.Exchange(ref vlcToggledAt, NotToggled);
         }
 
         return vlcAudible;
     }
+
+    /// <summary>
+    /// VLC's playing state after one more look: a change needs <see cref="VlcAgree"/> looks in a row, or only one when the
+    /// phone just sent play/pause, since the user is waiting to see it.
+    /// </summary>
+    internal static bool Settle(bool audible, int same, bool reading, bool toggled) =>
+        toggled || same >= VlcAgree ? reading : audible;
 
     // ponytail: the default speakers only; a VLC sent to another output device reads as paused. Walk every active render
     // device if that turns up.
