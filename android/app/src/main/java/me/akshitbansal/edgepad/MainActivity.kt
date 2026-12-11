@@ -3259,14 +3259,17 @@ class MainActivity :
         scanner = null
         val first = code.hosts.first()
         val name = code.name.ifBlank { first.hostAddress.orEmpty() }
-        val target = Target.Network(code.laptopId, name, code.hosts, code.port, qrSecret = code.secret)
-        // A laptop already paired here, whose code names none of the addresses known for it: refused, never re-paired.
-        val known = saved.firstOrNull { target.key in it.keys }?.networkTarget()?.hosts.orEmpty()
-        if (code.namesOtherAddressThan(known)) {
+        val scanned = Target.Network(code.laptopId, name, code.hosts, code.port, qrSecret = code.secret)
+        // A laptop already paired here is only dialled at the addresses known for it; a code naming none is refused.
+        val known = saved.firstOrNull { scanned.key in it.keys }?.networkTarget()?.hosts.orEmpty()
+        val paired = LinkKeys.open(applicationContext).pairingKey(code.laptopId) != null
+        val hosts = code.dialable(known, paired)
+        if (hosts == null) {
             code.secret.fill(0)
             picker.setMessage(getString(R.string.qr_other_address))
             return
         }
+        val target = Target.Network(code.laptopId, name, hosts, code.port, qrSecret = code.secret)
         connect(target, Transport.WIFI, tapped = true)
     }
 

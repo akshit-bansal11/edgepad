@@ -2,10 +2,8 @@ package me.akshitbansal.edgepad.link.net
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -86,9 +84,13 @@ class QrPairTest {
         val known = InetAddress.getByName("192.168.1.23")
         val other = InetAddress.getByName("192.168.1.99")
 
-        assertFalse(code.namesOtherAddressThan(emptyList()))
-        assertFalse(code.namesOtherAddressThan(listOf(known)))
-        assertTrue(code.namesOtherAddressThan(listOf(other)))
+        // A laptop never paired here is dialled at every address the code names.
+        assertEquals(code.hosts, code.dialable(emptyList(), paired = false))
+        // A paired laptop is dialled only where it is known: an extra address in the code is dropped.
+        assertEquals(listOf(known), code.dialable(listOf(known), paired = true))
+        assertNull(code.dialable(listOf(other), paired = true))
+        // Paired with no known address (say over Bluetooth): a QR code cannot replace its key.
+        assertNull(code.dialable(emptyList(), paired = true))
     }
 
     private fun withHosts(hosts: String): String =
