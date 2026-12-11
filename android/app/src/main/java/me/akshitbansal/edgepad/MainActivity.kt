@@ -593,6 +593,7 @@ class MainActivity :
                 onOpenControls = { goTo(Screen.SURFACE) },
                 onBluetoothSettings = ::openBluetoothSettings,
                 onSettings = ::openSettings,
+                onBack = { navigateBack() },
                 onRefresh = {
                     // The one thing that asks the Wi-Fi to be searched again; see [probeTether].
                     swept = false
@@ -1356,6 +1357,7 @@ class MainActivity :
         val previous = screen
         // Any way onto a screen other than Devices, or onto Devices from somewhere that is not Settings' Laptops row, ends the trip.
         if (next != Screen.PAIRING) devicesFromSettings = false
+        picker.showBack(devicesFromSettings)
         // A page opened from Settings goes back there; clearing it at the pages that start a trip of their own.
         if (next in tripStarts) childFrom = null
         screen = next

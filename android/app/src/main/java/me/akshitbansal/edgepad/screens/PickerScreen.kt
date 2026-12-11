@@ -42,6 +42,7 @@ class PickerScreen(
     onOpenControls: () -> Unit,
     private val onBluetoothSettings: () -> Unit,
     onSettings: () -> Unit,
+    onBack: () -> Unit,
     private val onRefresh: () -> Unit,
     private val onShowAll: (Boolean) -> Unit,
     private val onAddAddress: () -> Unit,
@@ -85,15 +86,17 @@ class PickerScreen(
     private lateinit var disconnectAll: TextView
     private lateinit var action: TextView
 
+    private val bar =
+        ui.bar(
+            "",
+            onBack,
+            refresh,
+            ui.icon(Glyph.Shape.GEAR, ui.string(R.string.settings_title), onSettings),
+            backLabel = ui.string(R.string.settings_title),
+        )
+
     val view: View =
-        ui.page(
-            ui.bar(
-                ui.string(R.string.pairing_title),
-                null,
-                refresh,
-                ui.icon(Glyph.Shape.GEAR, ui.string(R.string.settings_title), onSettings),
-            ),
-        ) {
+        ui.page(bar) {
             add(title())
             action = ui.button(ui.string(R.string.open_controls), Ui.Style.FILLED, onOpenControls)
             // A newer release is worth one line here, where every launch passes, and not only deep in Settings.
@@ -223,6 +226,11 @@ class PickerScreen(
     }
 
     /** The large title with the mark beside it, as the top of the app's first screen. */
+    /** The back link shows only while the list was opened from Settings; as the home screen it has nowhere to go. */
+    fun showBack(shown: Boolean) {
+        (bar as? NavBar)?.ends?.firstOrNull()?.visibility = if (shown) View.VISIBLE else View.GONE
+    }
+
     private fun title(): View =
         LinearLayout(ui.context).apply {
             gravity = Gravity.CENTER_VERTICAL
