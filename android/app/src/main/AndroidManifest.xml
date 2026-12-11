@@ -3,6 +3,10 @@
 
   <!-- Not required: a phone without Bluetooth can still reach a laptop over Wi-Fi or USB tethering. -->
   <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+  <!-- Android 10 and 11: Bluetooth is an install-time permission. Android 12 replaced it with the runtime
+       BLUETOOTH_CONNECT below. No location permission is needed on either: Edgepad only lists bonded devices and
+       opens RFCOMM sockets, and never discovers nearby devices; pairing is Android's own Bluetooth settings. -->
+  <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
   <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
   <!-- Scan QR on the Devices screen: the camera runs only while the scanner is open. Not required: the code can be typed. -->
   <uses-feature android:name="android.hardware.camera" android:required="false" />
@@ -30,6 +34,7 @@
   <application
     android:allowBackup="false"
     android:dataExtractionRules="@xml/data_extraction_rules"
+    android:fullBackupContent="false"
     android:icon="@mipmap/ic_launcher"
     android:label="@string/app_name"
     android:supportsRtl="true"

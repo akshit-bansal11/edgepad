@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.screens
 
+import android.app.Activity
 import android.app.AlertDialog
 import android.app.LocaleManager
 import android.app.UiModeManager
@@ -314,15 +315,18 @@ object SettingsPages {
         theme: Settings.Theme,
     ) {
         settings.theme = theme
-        // The system keeps the choice for this app and rebuilds the activity when it changes what is drawn;
-        // the link survives the rebuild. MODE_NIGHT_AUTO is how an app hands the choice back: the system then
-        // sets no night mode of its own for the app, and the phone's applies.
-        ui.context.getSystemService(UiModeManager::class.java)?.setApplicationNightMode(
-            when (theme) {
-                Settings.Theme.SYSTEM -> UiModeManager.MODE_NIGHT_AUTO
-                Settings.Theme.DARK -> UiModeManager.MODE_NIGHT_YES
-                Settings.Theme.LIGHT -> UiModeManager.MODE_NIGHT_NO
-            },
-        )
+        // Below Android 12 there is no per-app night mode to hand the choice to, so the activity is rebuilt
+        // with it as a configuration override (see [withAppTheme]).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            ui.context.getSystemService(UiModeManager::class.java)?.setApplicationNightMode(
+                when (theme) {
+                    Settings.Theme.SYSTEM -> UiModeManager.MODE_NIGHT_AUTO
+                    Settings.Theme.DARK -> UiModeManager.MODE_NIGHT_YES
+                    Settings.Theme.LIGHT -> UiModeManager.MODE_NIGHT_NO
+                },
+            )
+        } else {
+            (ui.context as? Activity)?.recreate()
+        }
     }
 }

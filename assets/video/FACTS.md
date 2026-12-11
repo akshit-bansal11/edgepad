@@ -10,7 +10,7 @@ Confirm or cut it before the build.
 
 | # | Claim (script words) | Evidence |
 |---|---|---|
-| 1 | "free, open-source Android app" | LICENSE; README; Android 12 or later (UG:59) |
+| 1 | "free, open-source Android app" | LICENSE; README; Android 10 or later (UG:59) |
 | 2 | "trackpad, keyboard, gamepad and remote for your laptop. Windows, Mac or Linux." | README; UG:9, 19, 30 |
 | 3 | "multi-touch trackpad" | K surface/ControlSurface.kt; UG:77–93 (one to four fingers) |
 | 4 | "The corners are dials" / "volume, brightness, zoom, scrub" | Default corners Volume, Brightness, Zoom, Media scrub: K surface/DialKind.kt:17–33; V strings.xml:363–386 |

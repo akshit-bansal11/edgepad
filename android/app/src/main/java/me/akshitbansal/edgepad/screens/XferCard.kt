@@ -3,10 +3,10 @@ package me.akshitbansal.edgepad.screens
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowInsets
 import android.widget.PopupWindow
 import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.Space
+import me.akshitbansal.edgepad.barsAndCutout
 import me.akshitbansal.edgepad.link.xfer.XferPhase
 import me.akshitbansal.edgepad.link.xfer.XferSnapshot
 
@@ -74,7 +74,7 @@ class XferCard(
     private fun open() {
         if (!owner.isAttachedToWindow) return
         val bars =
-            owner.rootWindowInsets?.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            owner.rootWindowInsets?.barsAndCutout()
         val width =
             minOf(
                 owner.width - (bars?.left ?: 0) - (bars?.right ?: 0) - 2 * ui.dp(Space.PAGE),

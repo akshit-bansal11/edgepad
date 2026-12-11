@@ -13,7 +13,7 @@ import java.io.OutputStream
 
 /**
  * Captures from the laptop, into the phone's gallery: Pictures/Edgepad for an image and Movies/Edgepad for a video.
- * Through MediaStore, which needs no storage permission for files this app creates (minSdk is 31). Each file is
+ * Through MediaStore, which needs no storage permission for files this app creates (minSdk is 29). Each file is
  * inserted as pending, so no other app sees it until [FileInbox] has checked its hash, and a file that fails is
  * deleted rather than left half-written in the gallery.
  */

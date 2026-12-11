@@ -25,6 +25,7 @@ import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.PenColor
+import me.akshitbansal.edgepad.stateDescriptionCompat
 import me.akshitbansal.edgepad.surface.PenTool
 import me.akshitbansal.edgepad.surface.Strokes
 
@@ -556,7 +557,7 @@ class AnnotateScreen(
         val selected = ui.string(R.string.annotate_selected)
         peekButton.background = ui.rounded(if (peeking) ui.palette.accent else ui.palette.card, Space.TOUCH / 2)
         peekButton.drawable?.setTint(if (peeking) ui.palette.onAccent else ui.palette.ink)
-        peekButton.stateDescription = if (peeking) selected else null
+        peekButton.stateDescriptionCompat = if (peeking) selected else null
         refreshButton.background = ui.rounded(ui.palette.card, Space.TOUCH / 2)
         refreshButton.visibility = if (peeking) View.VISIBLE else View.INVISIBLE
     }
@@ -582,7 +583,7 @@ class AnnotateScreen(
             )
         for ((button, on) in chosen) {
             mark(button, on, Space.TOUCH / 2)
-            button.stateDescription = if (on) selected else null
+            button.stateDescriptionCompat = if (on) selected else null
         }
         for (button in listOf(highlighter, shapesButton, eraser, laser)) {
             button.visibility = if (strokes.signing) View.GONE else View.VISIBLE
@@ -590,19 +591,19 @@ class AnnotateScreen(
         for ((tool, button) in shapes) {
             val on = ink && tool == strokes.tool
             mark(button, on, Space.CARD_RADIUS)
-            button.stateDescription = if (on) selected else null
+            button.stateDescriptionCompat = if (on) selected else null
         }
         mark(signButton, strokes.signing, Space.CARD_RADIUS)
-        signButton.stateDescription = if (strokes.signing) selected else null
+        signButton.stateDescriptionCompat = if (strokes.signing) selected else null
         // A picked colour that is one of the eight rings that swatch: the laptop draws the same either way.
         val stock = PenColor.entries.indexOfFirst { it.rgb == strokes.rgb }
         swatches.forEachIndexed { index, swatch ->
             val on = index == stock
             swatch.background = disc(PenColor.entries[index].rgb, on)
-            swatch.stateDescription = if (on) selected else null
+            swatch.stateDescriptionCompat = if (on) selected else null
         }
         customSwatch.background = disc(strokes.rgb.takeIf { stock < 0 }, stock < 0)
-        customSwatch.stateDescription = if (stock < 0) selected else null
+        customSwatch.stateDescriptionCompat = if (stock < 0) selected else null
         colourButton.background = disc(strokes.rgb, shown === coloursPanel)
     }
 

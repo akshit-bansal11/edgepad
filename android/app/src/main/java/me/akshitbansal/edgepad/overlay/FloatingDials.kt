@@ -5,14 +5,16 @@ import android.graphics.PixelFormat
 import android.util.Log
 import android.view.Gravity
 import android.view.HapticFeedbackConstants
-import android.view.RoundedCorner
 import android.view.WindowManager
+import me.akshitbansal.edgepad.CornerPosition
 import me.akshitbansal.edgepad.Palette
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Sounds
+import me.akshitbansal.edgepad.alwaysInCutout
 import me.akshitbansal.edgepad.buzz
+import me.akshitbansal.edgepad.cornerRadius
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.surface.CornerSlots
@@ -24,6 +26,8 @@ import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.RulerGeometry
 import me.akshitbansal.edgepad.surface.RulerPainter
 import me.akshitbansal.edgepad.surface.dialSign
+import me.akshitbansal.edgepad.windowBounds
+import me.akshitbansal.edgepad.windowInsetsOrNull
 import kotlin.math.roundToInt
 import android.provider.Settings as SystemSettings
 
@@ -63,9 +67,9 @@ class FloatingDials(
     /** Puts the windows up, or lays them out again when the dials or the screen changed since. */
     fun show() {
         if (!SystemSettings.canDrawOverlays(app)) return
-        val metrics = windowManager.currentWindowMetrics
-        val width = metrics.bounds.width()
-        val height = metrics.bounds.height()
+        val bounds = windowManager.windowBounds()
+        val width = bounds.width()
+        val height = bounds.height()
         val specs = specs()
         val fontScale = app.resources.configuration.fontScale
         val same = specs == shownSpecs && width == shownWidth && height == shownHeight && fontScale == shownScale
@@ -76,9 +80,9 @@ class FloatingDials(
         shownWidth = width
         shownHeight = height
         shownScale = fontScale
-        val insets = metrics.windowInsets
+        val insets = windowManager.windowInsetsOrNull()
         var corner = 0
-        for (position in CORNER_POSITIONS) corner = maxOf(corner, insets.getRoundedCorner(position)?.radius ?: 0)
+        if (insets != null) for (position in CORNER_POSITIONS) corner = maxOf(corner, insets.cornerRadius(position))
         val perimeter = Perimeter(width.toFloat(), height.toFloat(), RulerGeometry.bend(corner.toFloat(), density))
         val painter = RulerPainter(app.resources.displayMetrics, settings.dialLength, settings.dialHeight)
         for (spec in specs) dials.add(build(spec))
@@ -152,7 +156,7 @@ class FloatingDials(
                     gravity = Gravity.TOP or Gravity.START
                     x = bounds.left
                     y = bounds.top
-                    layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                    layoutInDisplayCutoutMode = alwaysInCutout
                 }
         return try {
             windowManager.addView(window, params)
@@ -255,10 +259,10 @@ class FloatingDials(
         const val DIM_ALPHA = 0x8C000000.toInt()
         val CORNER_POSITIONS =
             intArrayOf(
-                RoundedCorner.POSITION_TOP_LEFT,
-                RoundedCorner.POSITION_TOP_RIGHT,
-                RoundedCorner.POSITION_BOTTOM_RIGHT,
-                RoundedCorner.POSITION_BOTTOM_LEFT,
+                CornerPosition.TOP_LEFT,
+                CornerPosition.TOP_RIGHT,
+                CornerPosition.BOTTOM_RIGHT,
+                CornerPosition.BOTTOM_LEFT,
             )
     }
 }

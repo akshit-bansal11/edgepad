@@ -23,10 +23,10 @@
       android:layout_height="32dp"
       android:layout_marginEnd="12dp"
       android:background="@drawable/widget_cover"
-      android:clipToOutline="true"
       android:importantForAccessibility="no"
       android:scaleType="centerCrop"
-      android:visibility="gone" />
+      android:visibility="gone"
+      style="@style/WidgetCover" />
 
     <LinearLayout
       android:layout_width="0dp"

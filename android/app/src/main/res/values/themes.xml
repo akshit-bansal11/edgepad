@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <!-- The platform's own theme, following the system or the app's own light/dark choice; no library. -->
-  <style name="Theme.Edgepad" parent="@android:style/Theme.DeviceDefault.DayNight">
+  <style name="EdgepadBase" parent="@android:style/Theme.DeviceDefault.DayNight">
     <item name="android:windowActionBar">false</item>
     <item name="android:windowNoTitle">true</item>
     <!-- The panel colour from the first frame, so changing screens never flashes the platform's grey. -->
@@ -11,11 +11,10 @@
     <item name="android:navigationBarColor">@color/panel</item>
     <!-- AND-B-37: every AlertDialog built from this theme's context picks the dialog theme below. -->
     <item name="android:alertDialogTheme">@style/Theme.Edgepad.Dialog</item>
-    <!-- The launch screen plays the logo pop (drawable{,-night}/splash_logo.xml); MainActivity holds the first draw that long, but only on the first open after an update (the opening screen). -->
-    <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
-    <item name="android:windowSplashScreenAnimationDuration">760</item>
-    <item name="android:windowSplashScreenBackground">@color/ic_launcher_background</item>
   </style>
+
+  <!-- The launch screen's splash items are Android 12's, so values-v31 adds them to this same theme. -->
+  <style name="Theme.Edgepad" parent="EdgepadBase" />
 
   <!-- AND-B-37: Edgepad's palette on the platform's alert dialog, light here and dark in values-night. The font is a layer of its own, in fonts.xml. -->
   <style name="Theme.Edgepad.DialogBase" parent="@android:style/Theme.DeviceDefault.Light.Dialog.Alert">
@@ -25,4 +24,7 @@
     <item name="android:textColorSecondary">@color/dim</item>
     <item name="android:colorAccent">@color/accent</item>
   </style>
+
+  <!-- The widget cover's outline clip is Android 12's, so values-v31 sets it; here it is an empty style. -->
+  <style name="WidgetCover" />
 </resources>

@@ -23,7 +23,6 @@ import android.provider.Settings.Global
 import android.text.InputType
 import android.util.Log
 import android.view.Gravity
-import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -43,6 +42,7 @@ import me.akshitbansal.edgepad.gamepad.GamepadStore
 import me.akshitbansal.edgepad.link.AddressProblem
 import me.akshitbansal.edgepad.link.AppLinks
 import me.akshitbansal.edgepad.link.BlobRoutes
+import me.akshitbansal.edgepad.link.BluetoothAccess
 import me.akshitbansal.edgepad.link.BluetoothTapHint
 import me.akshitbansal.edgepad.link.BluetoothTransport
 import me.akshitbansal.edgepad.link.CaptureInbox
@@ -566,6 +566,12 @@ class MainActivity :
             }
         }
 
+    // Android 10 and 11 have no per-app night mode: the Theme choice is applied here as a configuration
+    // override instead. From 12 the system applies it itself, and withAppTheme hands the context back.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase.withAppTheme())
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         settings = Settings(this)
@@ -728,6 +734,8 @@ class MainActivity :
 
     /** Keeps the Android 12 launch screen up for its whole pop (760 ms, themes.xml), only on the opening's open. */
     private fun holdSplash() {
+        // The launch screen and its logo pop are Android 12's; before that there is nothing to hold.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         val decor = window.decorView
         val until = SystemClock.uptimeMillis() + SPLASH_MS
         decor.viewTreeObserver.addOnPreDrawListener(
@@ -1968,11 +1976,17 @@ class MainActivity :
         // The bars are see-through over the page, whose own background is the ground, so they take its colour.
         // Left to the default, three-button navigation would lay a translucent scrim over the ground instead.
         window.isNavigationBarContrastEnforced = false
-        window.insetsController?.let { bars ->
-            val light =
-                WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                    WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-            bars.setSystemBarsAppearance(if (ui.palette.dark) 0 else light, light)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.insetsController?.let { bars ->
+                val light =
+                    WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                        WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+                bars.setSystemBarsAppearance(if (ui.palette.dark) 0 else light, light)
+            }
+        } else {
+            // Android 10: the same two light-bar flags, set on the decor's own visibility without losing
+            // the layout flags fillCutout and hideBars add.
+            window.setLegacyBarAppearance(ui.palette.dark)
         }
         // Every screen hides the bars; an edge swipe shows them for a moment (see hideBars).
         window.fillCutout()
@@ -2867,11 +2881,16 @@ class MainActivity :
         // The guide comes first; the permission prompts wait for the list they are asked for.
         if (inIntro()) return
         val adapter = getSystemService(BluetoothManager::class.java)?.adapter
-        val permitted = checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+        val permitted = BluetoothAccess.granted(this)
         // Asked for once by itself, where it used to be asked for on every refresh; after a refusal the
         // Devices list offers the way back instead, which after "don't ask again" is the app's settings page,
-        // since asking again would then be refused without a word.
-        if (adapter != null && adapter.isEnabled && !permitted && !askedPermission) askPermission()
+        // since asking again would then be refused without a word. Before Android 12 there is no prompt to ask:
+        // the Bluetooth permission is granted at install.
+        if (adapter != null && adapter.isEnabled && !permitted && !askedPermission &&
+            BluetoothAccess.requestPermission != null
+        ) {
+            askPermission()
+        }
         val paired = bonded()
         val remembered = saved
         val addresses = remembered.map { it.btAddress }
@@ -2939,7 +2958,9 @@ class MainActivity :
             }
 
             PickerHint.BLUETOOTH_PERMISSION -> {
-                if (shouldShowRequestPermissionRationale(Manifest.permission.BLUETOOTH_CONNECT)) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                    shouldShowRequestPermissionRationale(Manifest.permission.BLUETOOTH_CONNECT)
+                ) {
                     picker.setMessage(getString(R.string.permission_needed), getString(R.string.allow_permission)) {
                         askPermission()
                     }
@@ -3010,12 +3031,14 @@ class MainActivity :
     }
 
     private fun askPermission() {
+        // Before Android 12 there is nothing to ask: BLUETOOTH is granted at install.
+        val permission = BluetoothAccess.requestPermission ?: return
         askedPermission = true
         permissionPending = true
         // The reason stays on the list behind the system's question, and goes when the answer refreshes it.
         permissionReason = R.string.permission_needed
         picker.setMessage(getString(permissionReason))
-        requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQUEST_BLUETOOTH)
+        requestPermissions(arrayOf(permission), REQUEST_BLUETOOTH)
     }
 
     /** Some builds have no Bluetooth page to open; the app's own page is the nearest thing. */
@@ -3045,8 +3068,7 @@ class MainActivity :
     /** Bluetooth is on and this app may use it: only then does an empty [bonded] list mean "not paired". */
     private fun bluetoothReady(): Boolean {
         val adapter = getSystemService(BluetoothManager::class.java)?.adapter ?: return false
-        return adapter.isEnabled &&
-            checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+        return adapter.isEnabled && BluetoothAccess.granted(this)
     }
 
     /**
@@ -3058,9 +3080,7 @@ class MainActivity :
         val adapter = getSystemService(BluetoothManager::class.java)?.adapter ?: return emptyList()
         // Checked here and not through bluetoothReady(), so lint sees the permission check next to its use.
         if (!adapter.isEnabled) return emptyList()
-        if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-            return emptyList()
-        }
+        if (!BluetoothAccess.granted(this)) return emptyList()
         return try {
             adapter.bondedDevices.orEmpty().toList()
         } catch (e: SecurityException) {
@@ -3194,8 +3214,7 @@ class MainActivity :
     /** With Bluetooth off or not allowed, the empty bonded list says nothing about the pairing, so that is said. */
     private fun tappedUnpairedBluetooth() {
         val adapterOn = getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled == true
-        val permitted =
-            checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+        val permitted = BluetoothAccess.granted(this)
         when (bluetoothTapHint(adapterOn, permitted)) {
             BluetoothTapHint.NOT_READY_OFF -> {
                 val settingsLabel = getString(R.string.open_bluetooth_settings)
@@ -3435,7 +3454,7 @@ class MainActivity :
         // The trust hint, if it was showing, has been answered.
         picker.setMessage("")
         if (first) {
-            window.decorView.buzz(HapticFeedbackConstants.CONFIRM)
+            window.decorView.buzz(hapticConfirm)
             Toast.makeText(this, getString(R.string.connected_to, laptop.name), Toast.LENGTH_SHORT).show()
         }
         when (screen) {
@@ -3631,7 +3650,7 @@ class MainActivity :
         syncService()
         refreshBatteries()
         if (laptop === selected && closure.cause == LaptopLink.Cause.REFUSED) {
-            window.decorView.buzz(HapticFeedbackConstants.REJECT)
+            window.decorView.buzz(hapticReject)
         }
         if (laptop !== selected) {
             refreshDevices()

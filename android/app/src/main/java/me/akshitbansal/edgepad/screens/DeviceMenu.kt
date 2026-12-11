@@ -9,6 +9,7 @@ import android.widget.PopupWindow
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.stateDescriptionCompat
 
 private const val ICON_DP = 24f
 private const val MIN_WIDTH_DP = 200f
@@ -115,7 +116,7 @@ private fun Ui.deviceRow(
         setPaddingRelative(dp(Space.M), 0, dp(Space.M), 0)
         contentDescription = choice.name
         isSelected = choice.current
-        stateDescription = if (choice.current) string(R.string.chosen) else null
+        stateDescriptionCompat = if (choice.current) string(R.string.chosen) else null
         addView(Glyph(context, shape, palette.dim), LinearLayout.LayoutParams(slot, slot))
         addView(name, nameParams)
         addView(

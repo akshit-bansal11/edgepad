@@ -20,12 +20,12 @@ import android.text.TextUtils
 import android.util.TypedValue
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
-import android.view.RoundedCorner
 import android.view.Surface
 import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Toast
+import me.akshitbansal.edgepad.CornerPosition
 import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.Palette
 import me.akshitbansal.edgepad.R
@@ -35,6 +35,7 @@ import me.akshitbansal.edgepad.Sounds
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.buzz
+import me.akshitbansal.edgepad.cornerRadius
 import me.akshitbansal.edgepad.drawFitted
 import me.akshitbansal.edgepad.fitText
 import me.akshitbansal.edgepad.link.LaptopState
@@ -49,6 +50,7 @@ import me.akshitbansal.edgepad.protocol.OutputKind
 import me.akshitbansal.edgepad.protocol.TextKind
 import me.akshitbansal.edgepad.screens.Carry
 import me.akshitbansal.edgepad.screens.askText
+import me.akshitbansal.edgepad.stateDescriptionCompat
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -621,7 +623,7 @@ class ControlSurface(
             dialsHidden = true
             chromeAlpha = 0f
         }
-        stateDescription = modeLabel()
+        stateDescriptionCompat = modeLabel()
         applyState()
         widgets.update(state)
         postDelayed({ invalidate() }, REPORT_WAIT_MS)
@@ -719,7 +721,7 @@ class ControlSurface(
         val insets = rootWindowInsets
         var corner = 0
         if (insets != null) {
-            for (position in CORNER_POSITIONS) corner = maxOf(corner, insets.getRoundedCorner(position)?.radius ?: 0)
+            for (position in CORNER_POSITIONS) corner = maxOf(corner, insets.cornerRadius(position))
         }
         perimeter = Perimeter(w.toFloat(), h.toFloat(), RulerGeometry.bend(corner.toFloat(), density))
         dials.forEachIndexed { i, dial ->
@@ -2053,7 +2055,7 @@ class ControlSurface(
      * is exactly how a locked pad came to look identical to a working one.
      */
     private fun enterMode() {
-        stateDescription = modeLabel()
+        stateDescriptionCompat = modeLabel()
         rebuildCaption()
     }
 
@@ -2329,10 +2331,10 @@ class ControlSurface(
 
         private val CORNER_POSITIONS =
             intArrayOf(
-                RoundedCorner.POSITION_TOP_LEFT,
-                RoundedCorner.POSITION_TOP_RIGHT,
-                RoundedCorner.POSITION_BOTTOM_RIGHT,
-                RoundedCorner.POSITION_BOTTOM_LEFT,
+                CornerPosition.TOP_LEFT,
+                CornerPosition.TOP_RIGHT,
+                CornerPosition.BOTTOM_RIGHT,
+                CornerPosition.BOTTOM_LEFT,
             )
 
         /**

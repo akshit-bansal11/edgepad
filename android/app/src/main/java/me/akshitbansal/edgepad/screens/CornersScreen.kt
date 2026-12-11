@@ -10,6 +10,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.stateDescriptionCompat
 import me.akshitbansal.edgepad.surface.CornerSlots
 import me.akshitbansal.edgepad.surface.DialKind
 import me.akshitbansal.edgepad.surface.Perimeter
@@ -170,7 +171,7 @@ object CornersScreen {
         picked: Boolean,
     ) {
         row.view.isSelected = picked
-        row.view.stateDescription = if (picked) ui.string(R.string.chosen) else null
+        row.view.stateDescriptionCompat = if (picked) ui.string(R.string.chosen) else null
         row.name.typeface = if (picked) Type.bold else Type.face
         row.value.setTextColor(if (picked) ui.palette.accent else ui.palette.dim)
         row.icon.background = icon(ui, split, corner, picked)

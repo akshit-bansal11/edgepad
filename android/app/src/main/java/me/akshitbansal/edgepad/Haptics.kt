@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad
 
+import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -21,16 +22,27 @@ object Haptics {
  */
 fun View.buzz(kind: Int) {
     if (!Haptics.on) return
-    val vibrator: Vibrator = context.getSystemService(VibratorManager::class.java)?.defaultVibrator ?: return
+    // The VibratorManager is Android 12; before it the Vibrator is the service itself.
+    val vibrator: Vibrator =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            context.getSystemService(VibratorManager::class.java)?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            context.getSystemService(Vibrator::class.java)
+        } ?: return
     if (!vibrator.hasVibrator()) return
+    val reject = hapticReject
     val (effect, ms) =
         when (kind) {
             HapticFeedbackConstants.CLOCK_TICK -> VibrationEffect.EFFECT_TICK to TICK_MS
             HapticFeedbackConstants.LONG_PRESS -> VibrationEffect.EFFECT_HEAVY_CLICK to HOLD_MS
-            HapticFeedbackConstants.REJECT -> VibrationEffect.EFFECT_DOUBLE_CLICK to HOLD_MS
+            reject -> VibrationEffect.EFFECT_DOUBLE_CLICK to HOLD_MS
             else -> VibrationEffect.EFFECT_CLICK to TAP_MS
         }
-    val own = vibrator.areAllEffectsSupported(effect) == Vibrator.VIBRATION_EFFECT_SUPPORT_YES
+    // Which effects the motor supports is Android 11; on 10 the one-shot below is always used.
+    val own =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+            vibrator.areAllEffectsSupported(effect) == Vibrator.VIBRATION_EFFECT_SUPPORT_YES
     vibrator.vibrate(
         if (own) {
             VibrationEffect.createPredefined(effect)
