@@ -220,6 +220,14 @@ internal static class LinkResponder
                     return null;
                 }
 
+                // The owner left "Pair with a QR code" off: no QR pairing at all, whatever the phone holds.
+                if (pair.Qr && qr?.Allowed != true)
+                {
+                    LinkWire.Write(raw, LinkWire.Status(LinkWire.StatusQrGone));
+                    log($"Refused to pair {AddressOf(pair.PhoneId)} by QR code: pairing with a QR code is off on this laptop");
+                    return null;
+                }
+
                 // A QR pairing needs a QR code showing here now: an old one, or none, is refused before any key moves.
                 if (pair.Qr && qr?.Showing != true)
                 {

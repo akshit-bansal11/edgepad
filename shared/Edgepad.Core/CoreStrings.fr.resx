@@ -102,4 +102,15 @@
   <data name="LastConnected_Unknown" xml:space="preserve">
     <value>{0} · pas connecté depuis cette mise à jour</value>
   </data>
+  <data name="Qr_Setting" xml:space="preserve">
+    <value>Associer avec un code QR</value>
+  </data>
+  <data name="Qr_Risks" xml:space="preserve">
+    <value>Avant d’activer cette option :
+• La première personne qui scanne le code est associée, sans aucune question sur cet ordinateur.
+• Quiconque voit le code peut le scanner : quelqu’un derrière vous, un partage d’écran, un appel, un enregistrement, une photo.
+• Un téléphone associé contrôle cet ordinateur (souris, clavier, presse-papiers, fichiers, macros) jusqu’à ce que vous l’oubliiez.
+• Le code indique le nom et les adresses réseau de cet ordinateur.
+Ne scannez qu’un code que vous avez vu apparaître sur votre propre ordinateur.</value>
+  </data>
 </root>

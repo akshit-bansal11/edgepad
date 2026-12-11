@@ -102,4 +102,15 @@
   <data name="LastConnected_Unknown" xml:space="preserve">
     <value>{0} · seit diesem Update nicht verbunden</value>
   </data>
+  <data name="Qr_Setting" xml:space="preserve">
+    <value>Mit QR-Code koppeln</value>
+  </data>
+  <data name="Qr_Risks" xml:space="preserve">
+    <value>Bevor du das einschaltest:
+• Wer den Code zuerst scannt, ist gekoppelt, ohne Rückfrage auf diesem Laptop.
+• Jeder, der den Code sieht, kann ihn scannen: jemand hinter dir, eine Bildschirmfreigabe, ein Anruf, eine Aufnahme, ein Foto.
+• Ein gekoppeltes Handy steuert diesen Laptop (Maus, Tastatur, Zwischenablage, Dateien, Makros), bis du es entfernst.
+• Der Code zeigt den Namen und die Netzwerkadressen dieses Laptops.
+Scanne nur einen Code, den du auf deinem eigenen Laptop hast erscheinen sehen.</value>
+  </data>
 </root>

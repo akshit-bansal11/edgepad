@@ -102,4 +102,15 @@
   <data name="LastConnected_Unknown" xml:space="preserve">
     <value>{0} · brak połączeń od tej aktualizacji</value>
   </data>
+  <data name="Qr_Setting" xml:space="preserve">
+    <value>Parowanie kodem QR</value>
+  </data>
+  <data name="Qr_Risks" xml:space="preserve">
+    <value>Zanim to włączysz:
+• Kto pierwszy zeskanuje kod, ten się sparuje, bez żadnego pytania na tym laptopie.
+• Każdy, kto widzi kod, może go zeskanować: ktoś za tobą, udostępniony ekran, rozmowa, nagranie, zdjęcie.
+• Sparowany telefon steruje tym laptopem (mysz, klawiatura, schowek, pliki, makra), dopóki go nie zapomnisz.
+• Kod pokazuje nazwę i adresy sieciowe tego laptopa.
+Skanuj tylko kod, który widziałeś na ekranie własnego laptopa.</value>
+  </data>
 </root>

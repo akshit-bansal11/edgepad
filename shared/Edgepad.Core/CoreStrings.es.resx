@@ -102,4 +102,15 @@
   <data name="LastConnected_Unknown" xml:space="preserve">
     <value>{0} · sin conexión desde esta actualización</value>
   </data>
+  <data name="Qr_Setting" xml:space="preserve">
+    <value>Vincular con código QR</value>
+  </data>
+  <data name="Qr_Risks" xml:space="preserve">
+    <value>Antes de activarlo:
+• Quien escanee primero el código queda vinculado, sin ninguna pregunta en este portátil.
+• Cualquiera que vea el código puede escanearlo: alguien detrás de ti, una pantalla compartida, una llamada, una grabación, una foto.
+• Un teléfono vinculado controla este portátil (ratón, teclado, portapapeles, archivos, macros) hasta que lo olvides.
+• El código muestra el nombre y las direcciones de red de este portátil.
+Escanea solo un código que hayas visto aparecer en tu propio portátil.</value>
+  </data>
 </root>

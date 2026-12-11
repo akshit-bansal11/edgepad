@@ -102,4 +102,15 @@
   <data name="LastConnected_Unknown" xml:space="preserve">
     <value>{0} · non connesso dall'ultimo aggiornamento</value>
   </data>
+  <data name="Qr_Setting" xml:space="preserve">
+    <value>Associa con codice QR</value>
+  </data>
+  <data name="Qr_Risks" xml:space="preserve">
+    <value>Prima di attivarlo:
+• Chi scansiona per primo il codice viene associato, senza alcuna domanda su questo portatile.
+• Chiunque veda il codice può scansionarlo: qualcuno dietro di te, una condivisione dello schermo, una chiamata, una registrazione, una foto.
+• Un telefono associato controlla questo portatile (mouse, tastiera, appunti, file, macro) finché non lo dimentichi.
+• Il codice mostra il nome e gli indirizzi di rete di questo portatile.
+Scansiona solo un codice che hai visto comparire sul tuo portatile.</value>
+  </data>
 </root>

@@ -33,7 +33,7 @@ public sealed class QrPairingTests : IDisposable
     {
         paired = new PairedLinks(Path.Combine(dir, "paired-links.txt"), protector: new FlipProtector());
         trust = new TrustStore(Path.Combine(dir, "trusted-phone.txt"));
-        qr = new QrPairing(() => now);
+        qr = new QrPairing(() => now) { Allowed = true };
         qr.Spent += spent.Enqueue;
     }
 
@@ -250,6 +250,42 @@ public sealed class QrPairingTests : IDisposable
         AssertNotPaired();
         Assert.False(qr.Showing);
         Assert.Null(Assert.Single(spent));
+    }
+
+    [Fact]
+    public void QrPairingIsOffUntilTurnedOn()
+    {
+        Assert.False(new QrPairing().Allowed);
+        Assert.False(QrSetting.In(dir).Enabled);
+    }
+
+    [Fact]
+    public void TheQrSettingIsRememberedAndOffAgain()
+    {
+        var setting = QrSetting.In(dir);
+        Assert.True(setting.Set(true));
+        Assert.True(QrSetting.In(dir).Enabled);
+
+        Assert.True(setting.Set(false));
+        Assert.False(QrSetting.In(dir).Enabled);
+    }
+
+    [Fact]
+    public async Task AQrPairingWhileQrIsOffIsRefusedEvenWithACodeShowing()
+    {
+        var secret = qr.Issue();
+        qr.Allowed = false;
+
+        var (phone, result) = await ScanAsync(secret);
+
+        Assert.Equal(LinkWire.StatusQrGone, phone.Status);
+        Assert.Null(result);
+        AssertNotPaired();
+        Assert.Contains(logs, l => l.Contains("pairing with a QR code is off", StringComparison.Ordinal));
+
+        // Turning it back on does not bring the old code back.
+        qr.Allowed = true;
+        Assert.False(qr.Showing);
     }
 
     [Fact]

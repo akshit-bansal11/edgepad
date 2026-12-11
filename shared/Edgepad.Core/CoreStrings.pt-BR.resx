@@ -102,4 +102,15 @@
   <data name="LastConnected_Unknown" xml:space="preserve">
     <value>{0} · sem conexão desde esta atualização</value>
   </data>
+  <data name="Qr_Setting" xml:space="preserve">
+    <value>Parear com código QR</value>
+  </data>
+  <data name="Qr_Risks" xml:space="preserve">
+    <value>Antes de ativar:
+• Quem escanear o código primeiro fica pareado, sem nenhuma pergunta neste notebook.
+• Qualquer pessoa que veja o código pode escaneá-lo: alguém atrás de você, um compartilhamento de tela, uma chamada, uma gravação, uma foto.
+• Um celular pareado controla este notebook (mouse, teclado, área de transferência, arquivos, macros) até você esquecê-lo.
+• O código mostra o nome e os endereços de rede deste notebook.
+Só escaneie um código que você viu aparecer no seu próprio notebook.</value>
+  </data>
 </root>
