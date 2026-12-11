@@ -22,9 +22,13 @@ object PieceGeometry {
     private val SLOT = intArrayOf(12, 4, 0, 8, 16)
     private const val PLAY_BUTTON = 2
 
+    /** The first style in a row, for a caller that gives no look. */
+    private val ROW_LOOK = OverlayLook(Overlay.TRANSPORT, 0, 0, 1f, layout = OverlayLayout.ONE_LINE)
+
     /**
-     * The transport's hit rects in [style]; a button [hidden] hides gets an empty rect, so it takes no tap. Play is
-     * never hidden.
+     * The transport's hit rects as [look] draws it, at the places [TransportTiles.centres] gives; a button the look
+     * hides, and the seek pair when [seek] is off or the style has none, get an empty rect, so they take no tap. Play
+     * is never hidden.
      */
     fun transport(
         w: Float,
@@ -36,39 +40,28 @@ object PieceGeometry {
         touchDp: Float,
         out: FloatArray,
         seek: Boolean = false,
-        style: Int = 0,
-        hidden: Int = 0,
+        look: OverlayLook = ROW_LOOK,
     ) {
+        out.fill(0f)
+        val seeks = seek && TransportTiles.hasSeek(look.style)
+        val shown = withSeek(look, seeks)
+        val centres = TransportTiles.centres(shown) ?: return
         val touch = touchDp * density / 2
         val cx = tx * w
         val cy = ty * h
-        val centres = TransportTiles.centres(style, if (seek) hidden else hidden or TransportTiles.SEEK_BITS)
-        if (centres == null) {
-            val play = maxOf(ControlSurface.PLAY_DP * density * mediaScale / 2, touch)
-            val gap = maxOf(ControlSurface.SKIP_GAP_DP * density * mediaScale, play + touch)
-            rect(out, 0, cx - play, cy - play, cx + play, cy + play)
-            rect(out, 4, cx - gap - touch, cy - touch, cx - gap + touch, cy + touch)
-            rect(out, 8, cx + gap - touch, cy - touch, cx + gap + touch, cy + touch)
-            if (seek) {
-                val far = gap + touch * 2
-                rect(out, 12, cx - far - touch, cy - touch, cx - far + touch, cy + touch)
-                rect(out, 16, cx + far - touch, cy - touch, cx + far + touch, cy + touch)
-            }
-        } else {
-            val unit = TransportTiles.UNIT_DP * density * mediaScale
-            val play = maxOf(TransportTiles.playRadius(style) * unit, touch)
-            for (i in 0 until TransportTiles.BUTTONS) {
-                if (!seek && (i == 0 || i == TransportTiles.BUTTONS - 1)) continue
-                val half = if (i == PLAY_BUTTON) play else touch
-                val x = cx + centres[i * 2] * unit
-                val y = cy + centres[i * 2 + 1] * unit
-                rect(out, SLOT[i], x - half, y - half, x + half, y + half)
-            }
+        val unit = TransportTiles.UNIT_DP * density * mediaScale
+        val play = maxOf(TransportTiles.playRadius(look.style) * unit, touch)
+        for (i in 0 until TransportTiles.BUTTONS) {
+            if (!seeks && (i == 0 || i == TransportTiles.BUTTONS - 1)) continue
+            val half = if (i == PLAY_BUTTON) play else touch
+            val x = cx + centres[i * 2] * unit
+            val y = cy + centres[i * 2 + 1] * unit
+            rect(out, SLOT[i], x - half, y - half, x + half, y + half)
         }
         val parts = Overlay.TRANSPORT.hideable
         for (i in parts.indices) {
             val part = parts[i]
-            if (OverlayRules.shows(Overlay.TRANSPORT, hidden, part)) continue
+            if (look.shows(part)) continue
             val at =
                 when (part) {
                     OverlayPart.SEEK_BACK -> SLOT[0]
@@ -81,8 +74,8 @@ object PieceGeometry {
     }
 
     /**
-     * The transport's drawn box centred at ([tx], [ty]) as left, top, right, bottom in [out]: the style's tile when
-     * it has one, else the first style's buttons as drawn, with no touch inflation (seek buttons too when [seek]).
+     * The transport's drawn box centred at ([tx], [ty]) as left, top, right, bottom in [out]: [look]'s tile, with no
+     * touch inflation (the seek buttons too when [seek] is on and the style has them).
      */
     fun transportBox(
         w: Float,
@@ -91,33 +84,28 @@ object PieceGeometry {
         ty: Float,
         density: Float,
         mediaScale: Float,
-        touchDp: Float,
         out: FloatArray,
         seek: Boolean = false,
-        style: Int = 0,
-        hidden: Int = 0,
+        look: OverlayLook = ROW_LOOK,
     ) {
-        val bounds = TransportTiles.bounds(style, if (seek) hidden else hidden or TransportTiles.SEEK_BITS)
-        val px = density * mediaScale
-        val halfW: Float
-        val halfH: Float
-        if (bounds != null) {
-            halfW = bounds.width * TransportTiles.UNIT_DP * px / 2
-            halfH = bounds.height * TransportTiles.UNIT_DP * px / 2
-        } else {
-            val touch = touchDp * density / 2
-            val play = maxOf(ControlSurface.PLAY_DP * px / 2, touch)
-            val gap = maxOf(ControlSurface.SKIP_GAP_DP * px, play + touch)
-            halfW =
-                if (seek) {
-                    gap + touch * 2 + TransportStyles.SEEK_DP * px / 2
-                } else {
-                    gap + TransportStyles.SKIP_DP * px / 2
-                }
-            halfH = ControlSurface.PLAY_DP * px / 2
-        }
+        val bounds = TransportTiles.bounds(withSeek(look, seek && TransportTiles.hasSeek(look.style)))
+        val unit = TransportTiles.UNIT_DP * density * mediaScale
+        val halfW = bounds.width * unit / 2
+        val halfH = bounds.height * unit / 2
         rect(out, 0, tx * w - halfW, ty * h - halfH, tx * w + halfW, ty * h + halfH)
     }
+
+    /** [look], with the seek pair hidden too unless [seeks]; layout time only, so a copy is fine. */
+    private fun withSeek(
+        look: OverlayLook,
+        seeks: Boolean,
+    ): OverlayLook =
+        if (seeks) {
+            look
+        } else {
+            val hidden = look.hidden or TransportTiles.SEEK_BITS
+            OverlayLook(look.overlay, look.style, hidden, look.scale, layout = look.layout)
+        }
 
     /** The now-playing piece's nominal box centred at fractions [nx], [ny], as left, top, right, bottom in [out]. */
     fun nowPlaying(
@@ -236,7 +224,11 @@ class SurfacePainter(
         hasNext: Boolean = false,
         beside: CardFace? = null,
         besideArt: Bitmap? = null,
+        played: String = "",
+        length: String = "",
     ) {
+        nowData.played = played
+        nowData.length = length
         nowData.shift = shift
         nowData.hasPrevious = hasPrevious
         nowData.hasNext = hasNext

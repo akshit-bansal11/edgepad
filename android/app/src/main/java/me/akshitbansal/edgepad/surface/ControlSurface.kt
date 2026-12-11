@@ -447,6 +447,8 @@ class ControlSurface(
     private var titleLine = ""
     private var titleSize = 0f
     private var subLine = ""
+    private var playedText = ""
+    private var lengthText = ""
 
     /**
      * The line that says which mode the surface is in, empty in normal because a normal surface
@@ -835,7 +837,6 @@ class ControlSurface(
         val touch = dp(Space.TOUCH) / 2
         val (tx, ty) = pieces.getValue(MediaPiece.TRANSPORT)
         val scale = transportLook.scale
-        val style = transportLook.style
         // The drawn box first (into the rects, overwritten below), so its centre keeps above the floor.
         val box = transportRects
         PieceGeometry.transportBox(
@@ -845,11 +846,9 @@ class ControlSurface(
             ty,
             density,
             scale,
-            Space.TOUCH,
             box,
             seek = true,
-            style = style,
-            hidden = transportLook.hidden,
+            look = transportLook,
         )
         OverlayPlacement.clampFractions(tx, ty, (box[2] - box[0]) / 2, (box[3] - box[1]) / 2, w, h, placed)
         PieceGeometry.transport(
@@ -862,8 +861,7 @@ class ControlSurface(
             Space.TOUCH,
             transportRects,
             seek = true,
-            style = style,
-            hidden = transportLook.hidden,
+            look = transportLook,
         )
         playHit.set(transportRects[0], transportRects[1], transportRects[2], transportRects[3])
         prevHit.set(transportRects[4], transportRects[5], transportRects[6], transportRects[7])
@@ -1004,6 +1002,9 @@ class ControlSurface(
                 }
             }
         subLine = TextUtils.ellipsize(sub, subPaint, room, TextUtils.TruncateAt.END).toString()
+        // The timeline's two ends; empty without a timeline, so nothing is drawn there.
+        playedText = if (state.duration > 0) Clock.format(state.position) else ""
+        lengthText = if (state.duration > 0) Clock.format(state.duration) else ""
         rebuildBlocked()
         if (width > 0) layoutNowPlaying(width.toFloat(), height.toFloat())
     }
@@ -1069,6 +1070,8 @@ class ControlSurface(
                     hasNext = switching() && state.mediaIndex < state.mediaCount - 1,
                     beside = beside,
                     besideArt = beside?.let { icons.artwork(it.artKey) },
+                    played = playedText,
+                    length = lengthText,
                 )
             }
             if (transportOn) {

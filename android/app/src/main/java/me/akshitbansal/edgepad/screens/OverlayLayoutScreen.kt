@@ -500,21 +500,21 @@ object OverlayLayoutScreen {
                 return
             }
             if (item.overlay == Overlay.NOW_PLAYING) {
-                PieceGeometry.nowPlayingStyled(w, h, 0f, 0f, density, look.scale, look.style, rects, look.hidden)
-            } else {
-                PieceGeometry.transportBox(
+                PieceGeometry.nowPlayingStyled(
                     w,
                     h,
                     0f,
                     0f,
                     density,
                     look.scale,
-                    Space.TOUCH,
-                    rects,
-                    seek,
                     look.style,
+                    rects,
                     look.hidden,
+                    look.layout,
+                    look.fontSize,
                 )
+            } else {
+                PieceGeometry.transportBox(w, h, 0f, 0f, density, look.scale, rects, seek, look)
             }
             half[0] = (rects[2] - rects[0]) / 2
             half[1] = (rects[3] - rects[1]) / 2
@@ -669,8 +669,7 @@ object OverlayLayoutScreen {
                 Space.TOUCH,
                 rects,
                 seekShown,
-                look.style,
-                look.hidden,
+                look,
             )
             playHit.set(rects[0], rects[1], rects[2], rects[3])
             prevHit.set(rects[4], rects[5], rects[6], rects[7])

@@ -1,6 +1,5 @@
 package me.akshitbansal.edgepad.surface
 
-import me.akshitbansal.edgepad.Space
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -73,7 +72,7 @@ class OverlayPlacementTest {
                         if (piece == MediaPiece.NOW_PLAYING) {
                             PieceGeometry.nowPlayingStyled(w, h, fx, fy, density, 1f, 0, box)
                         } else {
-                            PieceGeometry.transportBox(w, h, fx, fy, density, 1f, Space.TOUCH, box)
+                            PieceGeometry.transportBox(w, h, fx, fy, density, 1f, box)
                         }
                         box[2] -= box[0]
                         box[3] -= box[1]

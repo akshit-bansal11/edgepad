@@ -115,6 +115,8 @@ class TransportTilesTest {
             for (scale in floatArrayOf(0.5f, 1f)) {
                 val r = rects(style, 0, seek = true, scale = scale)
                 for (at in 0 until PieceGeometry.TRANSPORT_RECTS step 4) {
+                    // Just three has no seek pair: its rects are empty.
+                    if (r[at + 2] <= r[at]) continue
                     assertTrue("style $style scale $scale slot $at", r[at + 2] - r[at] >= touch - EPS)
                     assertTrue("style $style scale $scale slot $at", r[at + 3] - r[at + 1] >= touch - EPS)
                 }
@@ -127,12 +129,10 @@ class TransportTilesTest {
         val box = FloatArray(4)
         for (style in 0 until STYLES) {
             for (seek in listOf(false, true)) {
-                PieceGeometry.transportBox(W, H, 0.5f, 0.5f, DENSITY, 1f, Space.TOUCH, box, seek, style)
+                PieceGeometry.transportBox(W, H, 0.5f, 0.5f, DENSITY, 1f, box, seek, look(style, 0, OverlayLayout.ONE_LINE))
                 val r = rects(style, 0, seek)
                 for (at in 0 until PieceGeometry.TRANSPORT_RECTS step 4) {
                     if (r[at + 2] <= r[at]) continue
-                    // A style with no seek pair draws none; its seek slots are the layout's to empty.
-                    if (!TransportTiles.hasSeek(style) && at >= SEEK_SLOTS) continue
                     val cx = (r[at] + r[at + 2]) / 2
                     val cy = (r[at + 1] + r[at + 3]) / 2
                     val where = "style $style seek $seek slot $at"
@@ -177,7 +177,7 @@ class TransportTilesTest {
         scale: Float = 1f,
     ): FloatArray {
         val out = FloatArray(PieceGeometry.TRANSPORT_RECTS)
-        PieceGeometry.transport(W, H, 0.5f, 0.5f, DENSITY, scale, Space.TOUCH, out, seek, style, hidden)
+        PieceGeometry.transport(W, H, 0.5f, 0.5f, DENSITY, scale, Space.TOUCH, out, seek, look(style, hidden, OverlayLayout.ONE_LINE))
         return out
     }
 
@@ -186,7 +186,6 @@ class TransportTilesTest {
         const val TWO_ROWS = 10
         const val JUST_THREE = 11
         const val HIDDEN_SETS = 16
-        const val SEEK_SLOTS = 12
         const val PLAY_AT = 8
         const val W = 1000f
         const val H = 2000f

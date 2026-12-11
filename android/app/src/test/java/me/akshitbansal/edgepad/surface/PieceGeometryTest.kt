@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad.surface
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PieceGeometryTest {
@@ -39,18 +40,27 @@ class PieceGeometryTest {
         PieceGeometry.transport(1000f, 500f, 0.5f, 0.8f, 2f, 0.5f, 48f, out)
         assertEquals(500f - 48f, out[0], EPS)
         assertEquals(500f + 48f, out[2], EPS)
-        // The gap is then play + touch = 96px, past the scaled 52px.
-        assertEquals(500f - 96f - 48f, out[4], EPS)
+        // The skip still sits where the tile draws it, 52 units from play, whatever the touch target.
+        assertEquals(500f - 52f - 48f, out[4], EPS)
     }
 
     @Test
     fun `hiding previous empties only its rect`() {
         val plain = FloatArray(PieceGeometry.TRANSPORT_RECTS)
         PieceGeometry.transport(1000f, 500f, 0.5f, 0.8f, 2f, 1f, 48f, plain)
-        PieceGeometry.transport(1000f, 500f, 0.5f, 0.8f, 2f, 1f, 48f, out, hidden = 2)
+        val look = OverlayLook(Overlay.TRANSPORT, 0, 2, 1f, layout = OverlayLayout.ONE_LINE)
+        PieceGeometry.transport(1000f, 500f, 0.5f, 0.8f, 2f, 1f, 48f, out, look = look)
         for (i in 4 until 8) assertEquals(0f, out[i], 0f)
-        assertEquals(plain[0], out[0], EPS)
-        assertEquals(plain[8], out[8], EPS)
+        // The tile closes up, so play moves with it; next keeps its place beside play.
+        assertEquals(plain[8] - plain[0], out[8] - out[0], EPS)
+    }
+
+    @Test
+    fun `just three takes no seek tap even when seeking is on`() {
+        val look = OverlayLook(Overlay.TRANSPORT, TransportTiles.JUST_THREE, 0, 1f, layout = OverlayLayout.ONE_LINE)
+        PieceGeometry.transport(1000f, 500f, 0.5f, 0.8f, 2f, 1f, 48f, out, seek = true, look = look)
+        for (i in 12 until 20) assertEquals(0f, out[i], 0f)
+        assertTrue(out[10] > out[8])
     }
 
     private companion object {
