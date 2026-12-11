@@ -8,19 +8,20 @@ import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.ScrollView
 import android.widget.Switch
-import android.widget.TextView
 import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.surface.Overlay
+import me.akshitbansal.edgepad.surface.OverlayCatalogue
+import me.akshitbansal.edgepad.surface.OverlayLook
 import me.akshitbansal.edgepad.surface.OverlayPart
 import me.akshitbansal.edgepad.surface.OverlayRules
-import kotlin.math.roundToInt
 
-/**
- * The side panel a held overlay opens: its size, its style with a live preview, which of its parts show, Reset and
- * Turn off. It is a window of its own over the editor, so the canvas and the overlays on it never move, shrink or lay
+ * The side panel a held overlay opens: its size, style with a live preview, layout, font and colours, which of its
+ * parts show, Reset and Turn off. It is a window of its own over the editor, so the canvas and the overlays on it
+ * never move, shrink or lay out again; a tap outside it or back closes it. Its content scrolls.
  * out again; a tap outside it or back closes it. Its content scrolls.
  */
 internal class OverlayPanel {
@@ -126,7 +127,7 @@ internal class OverlayPanel {
         }
     }
 
-    /** Fills [column], top to bottom: name and Turn off, Size, Style with its preview and name, Show, Reset. */
+    /** Fills [column], top to bottom: name and Turn off, the look controls, Show, Reset. */
     private fun content(
         column: LinearLayout,
         ui: Ui,
@@ -168,39 +169,11 @@ internal class OverlayPanel {
             }
         column.addView(title)
 
-        val range = StepRange(OverlayRules.MIN_SCALE, OverlayRules.MAX_SCALE, OverlayRules.SCALE_STEP)
-        val size = ui.text(percent(ui, item.look.scale), Type.SMALL, ui.palette.dim)
-        column.addView(header(ui, R.string.media_scale, size))
-        column.addView(
-            ui.ruler(range.steps, range.stepOf(item.look.scale)) { step ->
-                settings.setOverlayScale(o, range.valueAt(step))
-                item.look = settings.overlayLook(o)
-                size.text = percent(ui, item.look.scale)
-                changed()
-            },
-        )
-
-        val names = ui.context.resources.getStringArray(o.stylesRes)
-        val style = ui.text(styleOf(ui, item), Type.SMALL, ui.palette.dim)
-        val styleName = ui.text(names.getOrElse(item.look.style) { "" }, Type.SMALL, ui.palette.dim)
-        column.addView(header(ui, R.string.overlay_style, style))
-        column.addView(
-            ui.ruler(o.styles - 1, item.look.style) { step ->
-                settings.setOverlayStyle(o, step)
-                item.look = settings.overlayLook(o)
-                style.text = styleOf(ui, item)
-                styleName.text = names.getOrElse(item.look.style) { "" }
-                changed()
-            },
-        )
-        column.addView(preview, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ui.dp(PREVIEW_DP)))
-        column.addView(
-            styleName,
-            LinearLayout.LayoutParams(WRAP, WRAP).apply {
-                gravity = Gravity.CENTER_HORIZONTAL
-                topMargin = ui.dp(Space.S)
-            },
-        )
+        val editor = LookEditor { next -> commitLook(settings, o, next) }
+        OverlayControls.fill(column, ui, item.look, editor, preview) { look ->
+            item.look = look
+            changed()
+        }
 
         column.addView(
             ui.text(ui.string(R.string.overlay_show), Type.SMALL, ui.palette.dim),
@@ -232,32 +205,31 @@ internal class OverlayPanel {
         column.addView(EditorFrame.resetRow(ui, null, null, onReset, label = ui.string(R.string.overlay_reset)))
     }
 
-    /** A setting's name in bold and its [value] beside it. */
-    private fun header(
-        ui: Ui,
-        label: Int,
-        value: TextView,
-    ): View =
-        LinearLayout(ui.context).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            addView(ui.text(ui.string(label), Type.VALUE, ui.palette.ink, face = Type.bold))
-            addView(value, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginStart = ui.dp(Space.S) })
-            layoutParams =
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, WRAP).apply {
-                    topMargin = ui.dp(Space.M)
-                }
+    /** Writes what differs between [next] and what [o] stores, and returns what is stored now. */
+    private fun commitLook(
+        settings: Settings,
+        o: Overlay,
+        next: OverlayLook,
+    ): OverlayLook {
+        var was = settings.overlayLook(o)
+        if (next.style != was.style) {
+            settings.setOverlayStyle(o, next.style)
+            was = settings.overlayLook(o)
         }
-
-    /** "N of M": the item's style, counted from one. */
-    private fun styleOf(
-        ui: Ui,
-        item: OverlayItem,
-    ): String = ui.string(R.string.overlay_style_of, item.look.style + 1, item.overlay.styles)
-
-    private fun percent(
-        ui: Ui,
-        scale: Float,
-    ): String = ui.string(R.string.percent_value, (scale * PERCENT).roundToInt())
+        if (next.scale != was.scale) settings.setOverlayScale(o, next.scale)
+        if (next.layout != was.layout) settings.setOverlayLayout(o, next.layout)
+        if (next.font != was.font) settings.setOverlayFont(o, next.font)
+        if (next.fontSize != was.fontSize) settings.setOverlayFontSize(o, next.fontSize)
+        if (next.hours != was.hours) settings.setOverlayHours(o, next.hours)
+        if (next.colours.all { it == 0 }) {
+            if (was.colours.any { it != 0 }) settings.resetOverlayColours(o)
+        } else {
+            for (i in OverlayCatalogue.colours(o).indices) {
+                if (next.colour(i) != was.colour(i)) settings.setOverlayColour(o, i, next.colour(i))
+            }
+        }
+        return settings.overlayLook(o)
+    }
 
     private companion object {
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
@@ -267,8 +239,6 @@ internal class OverlayPanel {
         const val UPRIGHT_SHARE = 0.55f
         const val HALF = 0.5f
         const val ELEVATION_DP = 16f
-        const val PREVIEW_DP = 140f
         const val DIMMED = 0.38f
-        const val PERCENT = 100
     }
 }
