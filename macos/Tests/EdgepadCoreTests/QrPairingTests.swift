@@ -37,6 +37,7 @@ final class QrPairingTests: XCTestCase {
     private lazy var paired = PairedLinks(path: directory.appendingPathComponent("paired-links.txt").path)
     private lazy var qr: QrPairing = {
         let qr = QrPairing(now: { [unowned self] in self.now })
+        qr.allowed = true
         qr.onSpent = { [unowned self] name in self.spent.append(name) }
         return qr
     }()
@@ -273,6 +274,25 @@ final class QrPairingTests: XCTestCase {
 
         XCTAssertEqual(try reply(), [LinkWire.statusQrGone])
         XCTAssertNil(try XCTUnwrap(results.first))
+    }
+
+    func testQrPairingIsOffUntilTurnedOn() {
+        XCTAssertFalse(QrPairing().allowed)
+    }
+
+    func testAQrPairingWhileQrIsOffIsRefusedEvenWithACodeShowing() throws {
+        let secret = qr.issue()
+        qr.allowed = false
+
+        let phone = try scan(secret)
+
+        XCTAssertEqual(phone.status, LinkWire.statusQrGone)
+        XCTAssertNil(try XCTUnwrap(results.first))
+        assertNotPaired()
+
+        // Turning it back on does not bring the old code back.
+        qr.allowed = true
+        XCTAssertFalse(qr.showing)
     }
 
     func testAWithdrawnCodeIsGone() {

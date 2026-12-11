@@ -34,6 +34,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static let welcomedKey = "welcomed"
     private static let lastVersionKey = "lastRunVersion"
     private static let dailyUpdatesKey = "checkUpdatesDaily"
+    /// "Pair with a QR code", off when unset (5.4.2), so a Mac upgraded from 5.4.0 starts with it off.
+    private static let qrPairingKey = "qrPairing"
 
     private let runningVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0"
     /// Given the last-connected times, so every way of forgetting phones (Reset PIN included) forgets those too.
@@ -209,6 +211,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 }),
             host: host,
             onPaired: { [weak self] in self?.setStatus(StatusText.paired($0)) })
+        network?.qr.allowed = UserDefaults.standard.bool(forKey: Self.qrPairingKey)
         if networkSettings.hasChoice {
             applyNetwork()
         } else {
@@ -454,13 +457,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         wifi.toolTip = tr(
             "Menu_WifiTip", "Wi-Fi only on a Mac: USB tethering needs a driver macOS does not include.")
         connectionsMenu.addItem(wifi)
-        // Only while listening: a QR code names the port and addresses a phone reaches this Mac on.
-        if networkSettings.load().enabled, network?.port != nil {
+        // Only while listening and Pair with a QR code is on: a QR code names the port and addresses a phone
+        // reaches this Mac on.
+        let qrOn = UserDefaults.standard.bool(forKey: Self.qrPairingKey)
+        if qrOn, networkSettings.load().enabled, network?.port != nil {
             connectionsMenu.addItem(item(tr("Pair_Window", "Pair a phone"), #selector(showPairQr)))
         }
         let names = SecurityPanel.levelNames
         let level = names.indices.contains(pin.level - 1) ? names[pin.level - 1] : ""
         connectionsMenu.addItem(item(tr("Menu_Security", "Security… (%1$@)", level), #selector(showSecurity)))
+        let qrSwitch = item(QrPairing.settingName, #selector(toggleQrPairing))
+        qrSwitch.state = qrOn ? .on : .off
+        connectionsMenu.addItem(qrSwitch)
         menu.addItem(group(tr("Menu_Group_Connections", "Connections"), connectionsMenu))
         let integrationsMenu = NSMenu()
         integrationsMenu.addItem(item(tr("Menu_Stats", "Stats…"), #selector(showIntegrations)))
@@ -840,6 +848,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func showPairQr() {
         guard let network else { return }
         qrPanel.open(network)
+    }
+
+    /// The Pair with a QR code switch. Turning it on first shows the risks and asks once; Cancel leaves it off. Off
+    /// takes effect at once: an open QR panel closes, killing its code, and the Mac refuses QR pairings. Phones
+    /// already paired stay paired either way.
+    @objc private func toggleQrPairing() {
+        let on = !UserDefaults.standard.bool(forKey: Self.qrPairingKey)
+        if on {
+            let alert = NSAlert()
+            alert.alertStyle = .warning
+            alert.messageText = QrPairing.settingName
+            alert.informativeText = QrPairing.risks
+            alert.addButton(withTitle: tr("Alert_TurnOn", "Turn on"))
+            alert.addButton(withTitle: tr("Common_Cancel", "Cancel"))
+            NSApp.activate(ignoringOtherApps: true)
+            let answer = alert.runModal()
+            alert.window.orderOut(nil)
+            guard answer == .alertFirstButtonReturn else { return }
+        }
+        UserDefaults.standard.set(on, forKey: Self.qrPairingKey)
+        network?.qr.allowed = on
+        if !on {
+            qrPanel.close()
+        }
     }
 
     /// Held like Forget, for the same reason: a connected phone is a keyboard and could answer the panel.

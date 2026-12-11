@@ -24,10 +24,35 @@ public final class QrPairing {
         self.now = now
     }
 
-    /// True while a code is showing and has neither run out nor been used.
+    /// The owner's "Pair with a QR code" switch, off until set. While off no code counts as showing and none is
+    /// taken, so every QR pairing is refused whatever a panel shows; turning it off kills the code.
+    public var allowed = false {
+        didSet {
+            if !allowed { clear() }
+        }
+    }
+
+    /// The switch's name, for the menu and the question.
+    public static var settingName: String { tr("Qr_Setting", "Pair with a QR code") }
+
+    /// What turning the switch on risks, asked once before it goes on.
+    public static var risks: String {
+        tr(
+            "Qr_Risks",
+            "Before you turn this on:\n"
+                + "• Whoever scans the code first pairs, with no question on this laptop.\n"
+                + "• Anyone who can see the code can scan it: someone behind you, a screen share, "
+                + "a call, a recording, a photo.\n"
+                + "• A paired phone controls this laptop (mouse, keyboard, clipboard, files, macros) "
+                + "until you forget it.\n"
+                + "• The code shows this laptop's name and network addresses.\n"
+                + "Only scan a code you watched appear on your own laptop.")
+    }
+
+    /// True while QR pairing is allowed and a code is showing that has neither run out nor been used.
     public var showing: Bool {
         expire()
-        return secret != nil
+        return allowed && secret != nil
     }
 
     /// A new secret, replacing any before it; the copy returned goes into the QR text, then is zeroed.
@@ -48,6 +73,10 @@ public final class QrPairing {
     /// zeroes what it gets.
     func take() -> [UInt8]? {
         expire()
+        guard allowed else {
+            clear()
+            return nil
+        }
         let taken = secret
         secret = nil
         return taken
