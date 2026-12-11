@@ -7,14 +7,16 @@ import org.junit.Test
 import kotlin.math.ceil
 
 class WidgetSizeTest {
+    private val cap = OverlayBitmapRenderer.MAX_PIXELS
+
     @Test
     fun `the pixel cap holds from 40 to 800 dp at densities 1 to 4`() {
         for (w in 40..800 step 40) {
             for (h in 40..800 step 40) {
                 for (d in 1..4) {
-                    val px = OverlayBitmapRenderer.pxPerDp(w.toFloat(), h.toFloat(), d.toFloat(), OverlayBitmapRenderer.MAX_PIXELS)
+                    val px = OverlayBitmapRenderer.pxPerDp(w.toFloat(), h.toFloat(), d.toFloat(), cap)
                     val pixels = ceil(w * px).toLong() * ceil(h * px).toLong()
-                    assertTrue("$w x $h at $d: $pixels", pixels <= OverlayBitmapRenderer.MAX_PIXELS + w + h + 1)
+                    assertTrue("$w x $h at $d: $pixels", pixels <= OverlayBitmapRenderer.cap + w + h + 1)
                     assertTrue("$w x $h at $d", pixels * 4 < 1_000_000)
                     assertTrue(px <= d)
                 }
