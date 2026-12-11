@@ -608,7 +608,7 @@ internal class AiStyles(
         canvas.drawText(row.primary, x + (first + sep) * k, y, kit.tText)
     }
 
-    /** "62% · Claude · 5 h" centred on [cx], shrunk as one run to [room]; the percent alone without the agent line. */
+    /** "62% · Claude · 5 h" centred on [cx], shrunk to [room]; just the percent without the agent line. */
     private fun pair(
         canvas: Canvas,
         row: AiRow,
