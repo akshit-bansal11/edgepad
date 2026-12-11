@@ -15,6 +15,7 @@ import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.drawFitted
 import me.akshitbansal.edgepad.link.LaptopState
+import me.akshitbansal.edgepad.stateDescriptionCompat
 import me.akshitbansal.edgepad.surface.GestureAction
 import me.akshitbansal.edgepad.surface.PadMode
 import me.akshitbansal.edgepad.surface.Shape
@@ -339,8 +340,8 @@ object ShapeDrawScreen {
         private fun refuse(reason: String) {
             message = reason
             // Cleared first, so the same refusal twice running is still a change, and is read out again.
-            stateDescription = null
-            stateDescription = reason
+            stateDescriptionCompat = null
+            stateDescriptionCompat = reason
         }
 
         private fun add(

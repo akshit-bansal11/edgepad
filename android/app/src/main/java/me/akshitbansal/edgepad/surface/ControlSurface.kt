@@ -44,6 +44,7 @@ import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.screens.Carry
 import me.akshitbansal.edgepad.screens.askText
+import me.akshitbansal.edgepad.stateDescriptionCompat
 
 /**
  * The control surface: a ruler at each corner that holds a dial, the media pieces wherever the user put
@@ -603,7 +604,7 @@ class ControlSurface(
             dialsHidden = true
             chromeAlpha = 0f
         }
-        stateDescription = modeLabel()
+        stateDescriptionCompat = modeLabel()
         applyState()
         widgets.update(state)
         postDelayed({ invalidate() }, REPORT_WAIT_MS)
@@ -838,7 +839,7 @@ class ControlSurface(
      * is exactly how a locked pad came to look identical to a working one.
      */
     internal fun enterMode() {
-        stateDescription = modeLabel()
+        stateDescriptionCompat = modeLabel()
         rebuildCaption()
     }
 

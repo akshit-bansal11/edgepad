@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.text.InputType
 import android.util.Log
 import android.view.View
@@ -20,6 +21,7 @@ import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_CAMERA
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_LOCAL_NETWORK
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.link.AddressProblem
+import me.akshitbansal.edgepad.link.BluetoothAccess
 import me.akshitbansal.edgepad.link.BluetoothTapHint
 import me.akshitbansal.edgepad.link.Found
 import me.akshitbansal.edgepad.link.HostPort
@@ -64,11 +66,16 @@ internal fun MainActivity.refreshPicker() {
     // The guide comes first; the permission prompts wait for the list they are asked for.
     if (inIntro()) return
     val adapter = getSystemService(BluetoothManager::class.java)?.adapter
-    val permitted = checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+    val permitted = BluetoothAccess.granted(this)
     // Asked for once by itself, where it used to be asked for on every refresh; after a refusal the
     // Devices list offers the way back instead, which after "don't ask again" is the app's settings page,
-    // since asking again would then be refused without a word.
-    if (adapter != null && adapter.isEnabled && !permitted && !askedPermission) askPermission()
+    // since asking again would then be refused without a word. Before Android 12 there is no prompt to ask:
+    // the Bluetooth permission is granted at install.
+    if (adapter != null && adapter.isEnabled && !permitted && !askedPermission &&
+        BluetoothAccess.requestPermission != null
+    ) {
+        askPermission()
+    }
     val paired = bonded()
     val remembered = saved
     val addresses = remembered.map { it.btAddress }
@@ -136,7 +143,9 @@ internal fun MainActivity.refreshPicker() {
         }
 
         PickerHint.BLUETOOTH_PERMISSION -> {
-            if (shouldShowRequestPermissionRationale(Manifest.permission.BLUETOOTH_CONNECT)) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                shouldShowRequestPermissionRationale(Manifest.permission.BLUETOOTH_CONNECT)
+            ) {
                 picker.setMessage(getString(R.string.permission_needed), getString(R.string.allow_permission)) {
                     askPermission()
                 }
@@ -207,12 +216,14 @@ internal fun MainActivity.usbCableIn(): Boolean {
 }
 
 internal fun MainActivity.askPermission() {
+    // Before Android 12 there is nothing to ask: BLUETOOTH is granted at install.
+    val permission = BluetoothAccess.requestPermission ?: return
     askedPermission = true
     permissionPending = true
     // The reason stays on the list behind the system's question, and goes when the answer refreshes it.
     permissionReason = R.string.permission_needed
     picker.setMessage(getString(permissionReason))
-    requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQUEST_BLUETOOTH)
+    requestPermissions(arrayOf(permission), REQUEST_BLUETOOTH)
 }
 
 /** Some builds have no Bluetooth page to open; the app's own page is the nearest thing. */
@@ -242,8 +253,7 @@ internal fun MainActivity.openAppSettings() {
 /** Bluetooth is on and this app may use it: only then does an empty [bonded] list mean "not paired". */
 internal fun MainActivity.bluetoothReady(): Boolean {
     val adapter = getSystemService(BluetoothManager::class.java)?.adapter ?: return false
-    return adapter.isEnabled &&
-        checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+    return adapter.isEnabled && BluetoothAccess.granted(this)
 }
 
 /**
@@ -255,9 +265,7 @@ internal fun MainActivity.bonded(): List<BluetoothDevice> {
     val adapter = getSystemService(BluetoothManager::class.java)?.adapter ?: return emptyList()
     // Checked here and not through bluetoothReady(), so lint sees the permission check next to its use.
     if (!adapter.isEnabled) return emptyList()
-    if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
-        return emptyList()
-    }
+    if (!BluetoothAccess.granted(this)) return emptyList()
     return try {
         adapter.bondedDevices.orEmpty().toList()
     } catch (e: SecurityException) {
@@ -391,8 +399,7 @@ internal fun MainActivity.connectTo(
 /** With Bluetooth off or not allowed, the empty bonded list says nothing about the pairing, so that is said. */
 internal fun MainActivity.tappedUnpairedBluetooth() {
     val adapterOn = getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled == true
-    val permitted =
-        checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+    val permitted = BluetoothAccess.granted(this)
     when (bluetoothTapHint(adapterOn, permitted)) {
         BluetoothTapHint.NOT_READY_OFF -> {
             val settingsLabel = getString(R.string.open_bluetooth_settings)

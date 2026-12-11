@@ -30,6 +30,7 @@ import me.akshitbansal.edgepad.protocol.DeviceOs
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.PadButton
 import me.akshitbansal.edgepad.protocol.PadStatus
+import me.akshitbansal.edgepad.stateDescriptionCompat
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.hypot
@@ -239,7 +240,7 @@ class GamepadScreen(
                 }
             // The state of the view, not its name: a screen reader announces it with the description
             // already set, which is how the player who cannot see the line still hears it.
-            stateDescription = mode
+            stateDescriptionCompat = mode
             invalidate()
         }
 

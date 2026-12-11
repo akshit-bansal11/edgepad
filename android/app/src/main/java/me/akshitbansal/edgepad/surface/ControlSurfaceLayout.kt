@@ -3,9 +3,10 @@ package me.akshitbansal.edgepad.surface
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextUtils
-import android.view.RoundedCorner
+import me.akshitbansal.edgepad.CornerPosition
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
+import me.akshitbansal.edgepad.cornerRadius
 import me.akshitbansal.edgepad.fitText
 import me.akshitbansal.edgepad.link.OutputName
 import me.akshitbansal.edgepad.protocol.OutputKind
@@ -26,10 +27,10 @@ private const val TITLE_FLOOR = 0.8f
 
 private val CORNER_POSITIONS =
     intArrayOf(
-        RoundedCorner.POSITION_TOP_LEFT,
-        RoundedCorner.POSITION_TOP_RIGHT,
-        RoundedCorner.POSITION_BOTTOM_RIGHT,
-        RoundedCorner.POSITION_BOTTOM_LEFT,
+        CornerPosition.TOP_LEFT,
+        CornerPosition.TOP_RIGHT,
+        CornerPosition.BOTTOM_RIGHT,
+        CornerPosition.BOTTOM_LEFT,
     )
 
 private const val CORNER_HIT_DP = 96f
@@ -122,7 +123,7 @@ internal fun ControlSurface.layoutSurface(
     val insets = rootWindowInsets
     var corner = 0
     if (insets != null) {
-        for (position in CORNER_POSITIONS) corner = maxOf(corner, insets.getRoundedCorner(position)?.radius ?: 0)
+        for (position in CORNER_POSITIONS) corner = maxOf(corner, insets.cornerRadius(position))
     }
     perimeter = Perimeter(w.toFloat(), h.toFloat(), RulerGeometry.bend(corner.toFloat(), density))
     dials.forEachIndexed { i, dial ->

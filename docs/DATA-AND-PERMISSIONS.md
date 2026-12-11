@@ -6,7 +6,8 @@ Everything Edgepad takes or needs, however big or small, so you know what access
 
 | Permission | What it is for | Asked? |
 |---|---|---|
-| `BLUETOOTH_CONNECT` | Connect to a laptop you already paired in Android's Bluetooth settings. Never scans for or reads other Bluetooth devices. | Yes, the first time you open Devices |
+| `BLUETOOTH` | Android 10 and 11 only: connect to a laptop you already paired. Android 12 replaced it with `BLUETOOTH_CONNECT`. Never scans for or reads other Bluetooth devices. | Granted with the app; Android never asks |
+| `BLUETOOTH_CONNECT` | Android 12 and later: connect to a laptop you already paired in Android's Bluetooth settings. Never scans for or reads other Bluetooth devices. | Yes, the first time you open Devices |
 | `ACCESS_LOCAL_NETWORK` | Find laptops on your own Wi-Fi and talk to them. | Yes, before the first Wi-Fi search |
 | `ACCESS_NETWORK_STATE` | Tell Wi-Fi, USB tethering and mobile data apart, to find laptops. | No |
 | `CHANGE_WIFI_MULTICAST_STATE` | Needed to find laptops on the Wi-Fi; Android also accepts it as a reason to let the connection service run in the background. | No |
@@ -19,6 +20,8 @@ Everything Edgepad takes or needs, however big or small, so you know what access
 | `SYSTEM_ALERT_WINDOW` | Only for the floating dials you switch on yourself. | Android sends you to its settings page; Edgepad never asks otherwise |
 | `VIBRATE` | Only for Haptic feedback, which you can turn off on the Accessibility page. | Granted with the app; Android never asks |
 | `CAMERA` | Only for Scan QR on the Devices page, to read the code a laptop shows when pairing. The camera runs only while the scanner is open; nothing is saved or sent. | Android asks the first time you open Scan QR |
+
+Bluetooth needs no location permission on any version, Android 10 and 11 included: Edgepad only lists the devices you already paired and opens a socket to them, and never scans for nearby devices. Pairing is done in Android's own Bluetooth settings.
 
 ## What goes between phone and laptop
 

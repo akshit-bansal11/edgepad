@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The 4 x 1 Now playing overlay widget (link/MediaWidget.kt), the media widget of earlier releases, with the
+     Android 12 attributes that xml/widget_media_info.xml cannot declare on Android 10 and 11. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+  android:configure="me.akshitbansal.edgepad.widget.OverlayWidgetConfigure"
+  android:initialLayout="@layout/widget_overlay"
+  android:minWidth="250dp"
+  android:minHeight="40dp"
+  android:minResizeWidth="110dp"
+  android:minResizeHeight="40dp"
+  android:resizeMode="horizontal|vertical"
+  android:targetCellWidth="4"
+  android:targetCellHeight="1"
+  android:updatePeriodMillis="0"
+  android:widgetCategory="home_screen"
+  android:widgetFeatures="reconfigurable" />

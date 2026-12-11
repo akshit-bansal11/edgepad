@@ -6,13 +6,13 @@ import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowInsets
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.barsAndCutout
 import me.akshitbansal.edgepad.link.PermAsk
 import me.akshitbansal.edgepad.link.PermQueue
 import me.akshitbansal.edgepad.link.allowEnabled
@@ -77,7 +77,7 @@ class PermissionSheet(
     ) {
         dismiss()
         val bars =
-            owner.rootWindowInsets?.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            owner.rootWindowInsets?.barsAndCutout()
         val width =
             minOf(
                 owner.width - (bars?.left ?: 0) - (bars?.right ?: 0) - 2 * ui.dp(Space.PAGE),

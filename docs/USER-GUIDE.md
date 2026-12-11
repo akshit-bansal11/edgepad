@@ -56,10 +56,10 @@ The app is a self-contained single file, so .NET need not be installed. It does 
 
 On Wayland, the layer annotate draws on runs under XWayland and the compositor may ignore its always-on-top request, so annotate is best effort: Edgepad offers it to the phone only when it can work, and the phone hides the Annotate tile otherwise. The shortcuts behind task view, show desktop, search, notifications and switching desktops differ per desktop; the GNOME and KDE tables were written from memory and are unverified, and on any other desktop those actions do nothing. Macros are edited under **Macros…** in the tray menu.
 
-### Phone (Android 12 or later)
+### Phone (Android 10 or later)
 
 1. Download `Edgepad-<version>.apk` on the phone and open it. Allow installing from this source if asked.
-2. On first run, allow the **Nearby devices** permission. Edgepad uses it to see the laptops already paired over Bluetooth and, if you turn Wi-Fi and USB on, to find laptops on your network.
+2. On first run, allow the **Nearby devices** permission (Android 12 and later; on Android 10 and 11 Bluetooth is granted with the app). Edgepad uses it to see the laptops already paired over Bluetooth and, if you turn Wi-Fi and USB on, to find laptops on your network.
 3. Every later release installs over the previous one; settings are kept. From 3.3.0 the app fetches them itself: **Settings › About and updates** says when a newer release exists, and a tap downloads and installs it. Update the laptop app to the same release.
 
 ## Use

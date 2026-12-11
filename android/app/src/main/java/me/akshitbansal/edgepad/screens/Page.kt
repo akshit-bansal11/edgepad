@@ -29,6 +29,8 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Sounds
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.barsAndCutout
+import me.akshitbansal.edgepad.imeBottom
 
 private const val SECTION_TOP_DP = 24f
 private const val FOCUS_RING_DP = 2f
@@ -144,10 +146,10 @@ class Ui(
             }
         // Edge-to-edge is enforced from targetSdk 35: keep content clear of the system bars and the cutout.
         root.setOnApplyWindowInsetsListener { page, insets ->
-            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            val bars = insets.barsAndCutout()
             // An open keyboard covers the bottom of the page unless the page makes room for it, as the bars' own
             // inset is already inside the keyboard's. Only a page with a text field ever sees one.
-            val bottom = maxOf(bars.bottom, insets.getInsets(WindowInsets.Type.ime()).bottom)
+            val bottom = maxOf(bars.bottom, insets.imeBottom())
             page.setPadding(bars.left, barsTop(page, insets), bars.right, 0)
             if (pinned == null) {
                 column.setPadding(side, top, side, end + bottom)
@@ -193,7 +195,7 @@ class Ui(
     /** Keeps a full-screen view clear of the system bars and the display cutout, which edge-to-edge no longer does. */
     fun padToBars(view: View) {
         view.setOnApplyWindowInsetsListener { v, insets ->
-            val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            val bars = insets.barsAndCutout()
             v.setPadding(bars.left, barsTop(v, insets), bars.right, bars.bottom)
             insets
         }
