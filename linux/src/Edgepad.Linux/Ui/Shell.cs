@@ -615,11 +615,9 @@ internal sealed class Shell : IDisposable
             return;
         }
 
-        if (!qrSetting.Set(on))
-        {
-            await Dialogs.Inform(null, LinuxStrings.Error_NotSavedAfterRestart);
-        }
+        var saved = qrSetting.Set(on);
 
+        // Applied before any message, so turning it off kills a live code at once, not after the dialog is closed.
         if (network is { } net)
         {
             net.Qr.Allowed = on;
@@ -631,6 +629,10 @@ internal sealed class Shell : IDisposable
         }
 
         RefreshViews();
+        if (!saved)
+        {
+            await Dialogs.Inform(null, LinuxStrings.Error_NotSavedAfterRestart);
+        }
     }
 
     /// <summary>The Macros… editor, one at a time; a save reaches the connected phone through the shared store.</summary>
