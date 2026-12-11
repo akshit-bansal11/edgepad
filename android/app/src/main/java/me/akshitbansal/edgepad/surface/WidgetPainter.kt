@@ -50,7 +50,8 @@ class WidgetPainter(
     enabled: Boolean,
 ) {
     private val kit = WidgetKit(context, ink, accent)
-    private val clockStyles = ClockStyles(kit)
+    private val clockStyles =
+        ClockStyles(kit, Array(DAY_LETTERS.size) { context.getString(DAY_LETTERS[(it + 1) % DAY_LETTERS.size]) })
     private val statNetStyles = StatNetStyles(kit)
     private val aiStyles = AiStyles(kit)
 
