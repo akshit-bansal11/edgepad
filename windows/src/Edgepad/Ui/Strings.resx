@@ -888,4 +888,7 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
   <data name="Hotkey_Taken" xml:space="preserve">
     <value>Another app uses {0}.</value>
   </data>
+  <data name="Menu_QrPairing" xml:space="preserve">
+    <value>Pair with a &amp;QR code</value>
+  </data>
 </root>

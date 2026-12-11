@@ -882,4 +882,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Hotkey_Taken" xml:space="preserve">
     <value>Inna aplikacja używa {0}.</value>
   </data>
+  <data name="Menu_QrPairing" xml:space="preserve">
+    <value>Parowanie kodem &amp;QR</value>
+  </data>
 </root>

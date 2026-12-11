@@ -882,4 +882,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Hotkey_Taken" xml:space="preserve">
     <value>Outro app usa {0}.</value>
   </data>
+  <data name="Menu_QrPairing" xml:space="preserve">
+    <value>Parear com código &amp;QR</value>
+  </data>
 </root>

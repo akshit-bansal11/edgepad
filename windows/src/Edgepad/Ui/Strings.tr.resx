@@ -872,4 +872,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Hotkey_Taken" xml:space="preserve">
     <value>Başka bir uygulama {0} tuşlarını kullanıyor.</value>
   </data>
+  <data name="Menu_QrPairing" xml:space="preserve">
+    <value>&amp;QR koduyla eşleştir</value>
+  </data>
 </root>

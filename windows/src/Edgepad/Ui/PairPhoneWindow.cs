@@ -89,6 +89,9 @@ internal sealed class PairPhoneWindow : Form
         current.Show();
     }
 
+    /// <summary>Closes the window if one is up, killing its code: Pair with a QR code was turned off. UI thread only.</summary>
+    public static void CloseShown() => current?.Close();
+
     private void Replace(string text)
     {
         picture.Set(QrMatrix.Of(text));

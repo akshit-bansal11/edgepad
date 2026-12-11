@@ -104,6 +104,10 @@ internal sealed partial class TrayContext : ApplicationContext
 
     // Shown only while the Wi-Fi and USB listener is up: a QR code a phone pairs by.
     private readonly MenuRow pairPhoneRow = new(Strings.Pair_Title, Icons.Smartphone) { Available = false };
+
+    // "Pair with a QR code", off by default (5.4.2): while off, Pair a phone is gone and the laptop refuses QR pairings.
+    private readonly MenuRow qrPairRow = new(Strings.Menu_QrPairing, Icons.Smartphone) { CheckOnClick = true, Switch = true };
+    private readonly QrSetting qrSetting;
     private readonly SendPipe? sendPipe;
 
     // Brings the transfer card back after Close; in the menu only while a batch runs.
@@ -305,6 +309,7 @@ internal sealed partial class TrayContext : ApplicationContext
 
         connectionsMenu.Items.Add(networkRow);
         connectionsMenu.Items.Add(securityRow);
+        connectionsMenu.Items.Add(qrPairRow);
         connectionsGroup.DropDown = connectionsMenu;
         connectionsMenu.Opening += (_, _) => connectionsMenu.Restyle();
 
@@ -469,6 +474,9 @@ internal sealed partial class TrayContext : ApplicationContext
             name => SetStatus(LaptopStatus.Paired(name)),
             () => host.IsRefusing);
         pairPhoneRow.Click += (_, _) => PairPhoneWindow.Open(network);
+        qrSetting = QrSetting.In(pin.Folder);
+        network.Qr.Allowed = qrSetting.Enabled;
+        qrPairRow.Click += (_, _) => SaveQrPairing(qrPairRow.Checked);
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
 
         // An update is a new exe with no rule. Held before the first listen, or Windows' own alert would come first.
@@ -794,11 +802,38 @@ internal sealed partial class TrayContext : ApplicationContext
     {
         networkRow.Checked = networkSettings.Load().Enabled;
         networkRow.Enabled = !allowingNetwork;
-        pairPhoneRow.Available = network.Port is not null;
+        pairPhoneRow.Available = network.Port is not null && qrSetting.Enabled;
+        qrPairRow.Checked = qrSetting.Enabled;
         networkProblem.Text = Mnemonic.Escape(networkTrouble ?? string.Empty);
         networkProblem.Available = networkRow.Checked && networkTrouble is not null;
         firewallRow.Available = networkRow.Checked && firewallRefused && !allowingNetwork;
         RestyleIfOpen();
+    }
+
+    /// <summary>
+    /// The Pair with a QR code switch. Turning it on first shows the risks and asks once; Cancel leaves it off. Off takes
+    /// effect at once: the code on screen dies with its window and the laptop refuses QR pairings. Phones already paired
+    /// stay paired either way.
+    /// </summary>
+    private void SaveQrPairing(bool on)
+    {
+        if (on && !Ask.Confirm(null, CoreStrings.Qr_Risks, CoreStrings.Qr_Setting, MessageBoxIcon.Warning, Strings.Dialog_TurnOn, Strings.Common_Cancel))
+        {
+            on = false;
+        }
+
+        if (!qrSetting.Set(on))
+        {
+            Balloon(Strings.Error_SettingNotSaved, ToolTipIcon.Warning);
+        }
+
+        network.Qr.Allowed = on;
+        if (!on)
+        {
+            PairPhoneWindow.CloseShown();
+        }
+
+        RefreshNetworkRows();
     }
 
     /// <summary>The Share clipboard switch and the history row that is off with it. Same two moments as the network rows.</summary>
@@ -1434,6 +1469,7 @@ internal sealed partial class TrayContext : ApplicationContext
             startWithWindows.Dispose();
             sendFileRow.Dispose();
             pairPhoneRow.Dispose();
+            qrPairRow.Dispose();
             transfersRow.Dispose();
             sendPipe?.Dispose();
             macrosRow.Dispose();
