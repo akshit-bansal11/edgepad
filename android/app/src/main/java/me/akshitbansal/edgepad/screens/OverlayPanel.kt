@@ -19,10 +19,10 @@ import me.akshitbansal.edgepad.surface.OverlayLook
 import me.akshitbansal.edgepad.surface.OverlayPart
 import me.akshitbansal.edgepad.surface.OverlayRules
 
+/**
  * The side panel a held overlay opens: its size, style with a live preview, layout, font and colours, which of its
  * parts show, Reset and Turn off. It is a window of its own over the editor, so the canvas and the overlays on it
  * never move, shrink or lay out again; a tap outside it or back closes it. Its content scrolls.
- * out again; a tap outside it or back closes it. Its content scrolls.
  */
 internal class OverlayPanel {
     private var window: PopupWindow? = null
