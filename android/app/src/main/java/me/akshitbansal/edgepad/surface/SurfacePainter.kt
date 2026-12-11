@@ -135,7 +135,7 @@ object PieceGeometry {
         rect(out, 0, nx * w - halfW, ny * h - halfH, nx * w + halfW, ny * h + halfH)
     }
 
-    /** As [nowPlaying], but [style]'s tile box when the style has one. */
+    /** The now-playing piece's box in [style]'s tile, with [hidden] parts, in [layout] at [fontSize]. */
     fun nowPlayingStyled(
         w: Float,
         h: Float,
@@ -146,12 +146,10 @@ object PieceGeometry {
         style: Int,
         out: FloatArray,
         hidden: Int = 0,
+        layout: OverlayLayout = OverlayCatalogue.defaultLayout(Overlay.NOW_PLAYING, style),
+        fontSize: Float = 1f,
     ) {
-        val bounds = NowPlayingTiles.bounds(style, hidden)
-        if (bounds == null) {
-            nowPlaying(w, h, nx, ny, density, mediaScale, out)
-            return
-        }
+        val bounds = NowPlayingTiles.bounds(style, hidden, layout, fontSize)
         val unit = NowPlayingTiles.UNIT_DP * density * mediaScale
         val halfW = bounds.width * unit / 2
         val halfH = bounds.height * unit / 2
@@ -265,7 +263,7 @@ class SurfacePainter(
                 besideData.appIcon = it.appIcon
                 besideData
             }
-        nowPlaying.draw(canvas, box, look.style, look, nowData)
+        nowPlaying.draw(canvas, box, look, nowData)
     }
 
     /** Seek back and forward's seconds, as the numbers drawn in their arrows; cut once, here, not while drawing. */

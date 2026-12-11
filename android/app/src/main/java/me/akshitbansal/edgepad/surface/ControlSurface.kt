@@ -907,57 +907,25 @@ class ControlSurface(
         h: Float,
     ) {
         val (nx, ny) = pieces.getValue(MediaPiece.NOW_PLAYING)
-        val style = nowLook.style
-        val bounds = NowPlayingTiles.bounds(style, nowLook.hidden)
+        val bounds = NowPlayingTiles.bounds(nowLook)
         val unit = NowPlayingTiles.UNIT_DP * density * nowLook.scale
-        val half: Float
-        val tall: Float
-        if (bounds == null) {
-            val fixed = logoRoom()
-            // On a narrow screen the dials leave less than the minimum; the minimum wins and the box overlaps them.
-            val roomMax = maxOf(w - 2 * dp(painter.halfLengthDp + Space.L) - fixed, nowPx(NOW_PLAYING_MIN_TEXT_DP))
-            val text = maxOf(titlePaint.measureText(titleLine), subPaint.measureText(subLine))
-            // And a strip at each side for the arrow to the player before or after.
-            val content = fixed + text.coerceIn(nowPx(NOW_PLAYING_MIN_TEXT_DP), roomMax)
-            half = content / 2 + nowPx(NowPlayingTiles.ARROW_SIDE)
-            // A larger system font drops the sub-line's baseline by the growth; the box's half grows by as much,
-            // so the gap to the progress line stays what it was.
-            val growth = subLineGrowth(subPaint.textSize, dp(Type.MICRO) * nowLook.scale)
-            tall = nowPx(NOW_PLAYING_HEIGHT_DP) / 2 + growth
-        } else {
-            half = bounds.width * unit / 2
-            tall = bounds.height * unit / 2
-        }
+        val half = bounds.width * unit / 2
+        val tall = bounds.height * unit / 2
         OverlayPlacement.clampCentre(nx, ny, half, tall, w, h, placed)
         nowPlayingBox.set(placed[0] - half, placed[1] - tall, placed[0] + half, placed[1] + tall)
         val touch = dp(Space.TOUCH) / 2
-        val line = NowPlayingTiles.progressLine(style, nowLook.hidden)
-        when {
-            !nowLook.shows(OverlayPart.PROGRESS) -> {
-                progressHit.setEmpty()
-            }
-
-            // The line runs along the box's bottom, between the arrows' strips.
-            bounds == null -> {
-                val y = nowPlayingBox.bottom
-                val side = nowPx(NowPlayingTiles.ARROW_SIDE)
-                progressHit.set(nowPlayingBox.left + side, y - touch, nowPlayingBox.right - side, y + touch)
-            }
-
-            line == null -> {
-                progressHit.setEmpty()
-            }
-
-            else -> {
-                val y = nowPlayingBox.top + (line.top - bounds.top) * unit
-                progressHit.set(
-                    nowPlayingBox.left + (line.left - bounds.left) * unit,
-                    y - touch,
-                    nowPlayingBox.left + (line.right - bounds.left) * unit,
-                    y + touch,
-                )
-            }
+        val line = NowPlayingTiles.progressLine(nowLook)
+        if (line == null) {
+            progressHit.setEmpty()
+            return
         }
+        val y = nowPlayingBox.top + (line.top - bounds.top) * unit
+        progressHit.set(
+            nowPlayingBox.left + (line.left - bounds.left) * unit,
+            y - touch,
+            nowPlayingBox.left + (line.right - bounds.left) * unit,
+            y + touch,
+        )
     }
 
     /** The logo's width and its gap before the text, or nothing when the now-playing piece hides its app icon. */
