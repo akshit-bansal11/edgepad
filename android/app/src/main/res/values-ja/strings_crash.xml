@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="crash_copy">クラッシュログをコピー</string>
+  <string name="crash_copied">クラッシュログをコピーしました</string>
+  <string name="uses_crash_key">最後のクラッシュ</string>
+  <string name="uses_crash_value">Edgepad がクラッシュすると、その内容がこのスマホに保存され、「Edgepadについて」からコピーしてバグ報告に使えます。保存されるのは最後のクラッシュだけで、どこにも送信されません。</string>
+</resources>

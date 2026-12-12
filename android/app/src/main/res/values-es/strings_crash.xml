@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="crash_copy">Copiar registro de fallos</string>
+  <string name="crash_copied">Registro de fallos copiado</string>
+  <string name="uses_crash_key">El último fallo</string>
+  <string name="uses_crash_value">Si Edgepad falla, lo que salió mal se guarda en este teléfono para que puedas copiarlo desde Acerca de Edgepad en un informe de error. Solo se guarda el último fallo y nunca se envía a ningún sitio.</string>
+</resources>

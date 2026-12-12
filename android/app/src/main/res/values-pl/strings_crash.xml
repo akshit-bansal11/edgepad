@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="crash_copy">Kopiuj dziennik awarii</string>
+  <string name="crash_copied">Skopiowano dziennik awarii</string>
+  <string name="uses_crash_key">Ostatnia awaria</string>
+  <string name="uses_crash_value">Gdy Edgepad ulegnie awarii, opis błędu zostaje na tym telefonie, aby można go było skopiować z O aplikacji Edgepad do zgłoszenia błędu. Zachowywana jest tylko ostatnia awaria i nigdy nie jest nigdzie wysyłana.</string>
+</resources>

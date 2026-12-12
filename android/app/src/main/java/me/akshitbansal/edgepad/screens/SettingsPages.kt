@@ -44,6 +44,9 @@ object SettingsPages {
         val uses: () -> Unit,
         val licences: () -> Unit,
         val source: () -> Unit,
+        /** When the kept crash happened, or null when no crash is kept and the row is left out. */
+        val crashTime: String?,
+        val copyCrash: () -> Unit,
     )
 
     private fun page(
@@ -206,7 +209,7 @@ object SettingsPages {
             if (!editable) footnote(ui.string(R.string.developer_mode_offline))
         }
 
-    /** The version, what is new, updates, what Edgepad uses, the licences and the source. */
+    /** The version, the last crash if one is kept, what is new, updates, what Edgepad uses, licences, source. */
     fun about(
         ui: Ui,
         settings: Settings,
@@ -218,6 +221,10 @@ object SettingsPages {
         page(ui, R.string.settings_about, back) {
             card {
                 add(ui.info(ui.string(R.string.settings_version_label), version, Tiles.VERSION))
+                routes.crashTime?.let { time ->
+                    hairline()
+                    add(ui.link(ui.string(R.string.crash_copy), time, routes.copyCrash, tile = Tiles.CRASH_LOG))
+                }
                 hairline()
                 lateinit var whatsNew: View
                 val open = { routes.whatsNew(whatsNew) }

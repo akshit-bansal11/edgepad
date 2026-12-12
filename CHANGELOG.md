@@ -4,6 +4,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- **Phone: Copy crash log.** If Edgepad crashes, the last crash is kept on the phone and About Edgepad offers Copy crash log, so a bug report can carry what went wrong. Only the last crash is kept, at most 16,000 characters, in the app's private storage that backups skip; it is never sent anywhere, and the copy is marked sensitive so the clipboard sync to the laptop skips it.
+
 ### Fixed
 
 - **Laptops: a pairing that cannot be trusted no longer leaves its key behind.** When the trusted-phones file could not be written at the end of a network pairing, the pairing key stayed saved, so the phone kept resuming with a pairing the laptop never trusted. The key is now removed again. Windows, Linux and Mac.
@@ -21,7 +25,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 - **Laptops: a wrong QR proof no longer uses up the pairing code.** Any device on the network could send a bad proof while **Pair a phone** was open and close the window before the owner's phone scanned it. Now only a right proof spends the code; wrong ones are refused and still count toward the pairing lock. Windows, Linux and Mac.
 - **CI:** every Claude workflow runs Haiku; write permissions are granted per job instead of per workflow; the release `publish` and `ci-ok` jobs have timeouts; the site deploy runs in the Production environment; the site gate fails on high or critical npm advisories.
-- **CI:** the secret scan also reads every line ever committed, so a secret deleted later still fails the gate; a release checks its own build attestation before publishing; the site sends HSTS with `preload`.
+- **CI:** the secret scan also reads every line ever committed, so a secret deleted later still fails the gate; a release checks its own build attestation before publishing.
 
 ## [5.4.1] - 2026-12-06
 

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="crash_copy">Copiar registro de falha</string>
+  <string name="crash_copied">Registro de falha copiado</string>
+  <string name="uses_crash_key">A última falha</string>
+  <string name="uses_crash_value">Se o Edgepad falhar, o que deu errado fica guardado neste celular, para você copiar em Sobre o Edgepad e colar num relatório de bug. Só a última falha é guardada, e ela nunca é enviada a lugar nenhum.</string>
+</resources>

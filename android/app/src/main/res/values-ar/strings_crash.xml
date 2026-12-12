@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="crash_copy">نسخ سجل الأعطال</string>
+  <string name="crash_copied">تم نسخ سجل الأعطال</string>
+  <string name="uses_crash_key">آخر عطل</string>
+  <string name="uses_crash_value">إذا تعطّل Edgepad، يُحفظ ما حدث على هذا الهاتف لتنسخه من «حول Edgepad» إلى بلاغ عن خطأ. يُحفظ آخر عطل فقط، ولا يُرسَل إلى أي مكان أبدًا.</string>
+</resources>
