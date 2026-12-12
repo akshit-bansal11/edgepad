@@ -4,10 +4,12 @@ package me.akshitbansal.edgepad.link.xfer
 object SafeName {
     private const val INVALID = "<>:\"/\\|?*"
 
+    // Windows also counts the Latin-1 superscript digits as port numbers, and keeps the console's own two names.
     private val reserved =
-        setOf("CON", "PRN", "AUX", "NUL") +
+        setOf("CON", "PRN", "AUX", "NUL", "CONIN\$", "CONOUT\$") +
             (1..9).map { "COM$it" } +
-            (1..9).map { "LPT$it" }
+            (1..9).map { "LPT$it" } +
+            listOf("\u00B9", "\u00B2", "\u00B3").flatMap { listOf("COM$it", "LPT$it") }
 
     /**
      * The last path segment, control and bidi/format characters dropped, the characters Windows forbids in a name replaced by an
