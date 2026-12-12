@@ -44,18 +44,20 @@ concurrency:
   group: claude-review-${{ github.event.pull_request.number || inputs.pr }}
   cancel-in-progress: ${{ !contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'review-skipped' }}
 
-# Read-only on code: nothing here pushes. Actions read is for the failed jobs' logs.
+# Read-only on code: nothing here pushes. Each job grants only what it uses; actions read is for the failed jobs' logs.
 permissions:
   contents: read
-  pull-requests: write
-  issues: write
-  actions: read
-  checks: read
 
 jobs:
   # Decides what to do, fetches the PR's text, waits for CI and splits the change into parts. No AI in this job.
   prepare:
     name: claude-review prepare
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      actions: read
+      checks: read
     runs-on: ubuntu-latest
     timeout-minutes: 70
     outputs:
@@ -231,6 +233,12 @@ jobs:
   # One reviewer per part, all at the same time. Each posts nothing: it hands its answer to the claude-review job.
   review:
     name: claude-review (${{ matrix.part }})
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      actions: read
+      checks: read
     needs: prepare
     if: needs.prepare.outputs.mode == 'review'
     runs-on: ubuntu-latest
@@ -352,6 +360,10 @@ jobs:
 
   # The check branch protection waits for. It posts every part's findings as one review and passes or fails.
   claude-review:
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
     needs: [prepare, review]
     if: always()
     runs-on: ubuntu-latest

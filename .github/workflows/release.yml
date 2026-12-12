@@ -372,6 +372,7 @@ jobs:
   publish:
     needs: sign-sums
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
       # Starts site-release.yml after the release is out: a release made with this workflow's own token does not

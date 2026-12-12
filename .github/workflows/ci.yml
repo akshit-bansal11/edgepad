@@ -678,6 +678,7 @@ jobs:
     if: always()
     needs: [android, core, linux, linux-arm64, windows, lockfiles, macos, macos-app, plugin, design-doc, icons, secrets, video-sound, video-render, video, changes, site]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Every job passed
         env:

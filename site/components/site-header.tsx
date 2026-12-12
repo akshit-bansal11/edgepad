@@ -77,7 +77,7 @@ export function SiteHeader({
             className="flex min-h-11 items-center gap-2 rounded-lg text-xl font-black tracking-[-0.01em]"
           >
             <EdgepadLogo className="size-7 shrink-0" />
-            Edgepad
+            <span translate="no">Edgepad</span>
             {docs ? (
               <span className="text-dim hidden text-[0.9375rem] font-bold sm:inline">
                 Docs
