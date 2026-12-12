@@ -4,9 +4,10 @@ name: Claude TL;DR
 # to do next, so the owner can implement, fix or close it without reading it all first. A PR from a branch of this
 # repo gets a summary only, at once: claude-review.yml reviews it line by line after its CI has finished.
 #
-# pull_request_target, not pull_request: a PR from a fork gets no secrets under pull_request, so most outside PRs
-# would never be summarised. pull_request_target runs this file as it is on main and checks out main, never the
-# PR's code.
+# pull_request, not pull_request_target: GitHub blocks pull_request_target on public repositories by default
+# (every PR run failed at startup from 2026-12-03 on), and it would hand a fork's PR this repo's secrets. Under
+# pull_request a fork gets no secrets, so a fork's PR is skipped here and summarised by hand. The checkout is
+# still main, never the PR's code.
 #
 # Anyone can write an issue, so its text is treated as hostile, and Claude is given nothing worth stealing to
 # reach for:
@@ -21,7 +22,7 @@ name: Claude TL;DR
 on:
   issues:
     types: [opened, reopened]
-  pull_request_target:
+  pull_request:
     types: [opened, reopened]
 
 concurrency:
@@ -38,18 +39,22 @@ jobs:
       issues: write
       pull-requests: write
     # Bots (Dependabot and the like) say what they are in their own titles; a summary would only add noise.
-    if: github.event.sender.type != 'Bot'
+    # A fork's PR gets no secrets under pull_request, so it is skipped rather than failed.
+    if: >-
+      github.event.sender.type != 'Bot' &&
+      (github.event_name == 'issues' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
       KIND: ${{ github.event_name == 'issues' && 'issue' || 'pr' }}
       # A PR from a branch of this repo: summary only, since the full review follows once CI is done.
-      INTERNAL: ${{ github.event_name == 'pull_request_target' && github.event.pull_request.head.repo.full_name == github.repository }}
+      INTERNAL: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
     steps:
       - name: Check out main (never the PR's code)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: main
           fetch-depth: 1
           persist-credentials: false
 
