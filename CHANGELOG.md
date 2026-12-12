@@ -14,11 +14,14 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Docs:** the user guide says the optional ViGEmBus gamepad driver is end-of-life: its author retired it in 2023.
 - **Docs:** the protocol's pairing lockout says what the laptops do: five failures lock the host that made them, and twenty from all hosts together lock everyone. It used to say five from anyone locked everyone.
 - **Site:** tab panels show the focus ring again for keyboard users; brand names and inline code are marked not to be machine-translated; page titles use a colon instead of a dash.
+- **Site:** no em dashes in the page copy; the demo video, poster and captions have versioned names and are cached for a year, and the old addresses redirect to them.
+- **CI:** the Claude TL;DR comment works again on pull requests from this repository. GitHub now blocks its old `pull_request_target` trigger on public repositories by default, and every run since 2026-12-03 failed at startup.
 
 ### Security
 
 - **Laptops: a wrong QR proof no longer uses up the pairing code.** Any device on the network could send a bad proof while **Pair a phone** was open and close the window before the owner's phone scanned it. Now only a right proof spends the code; wrong ones are refused and still count toward the pairing lock. Windows, Linux and Mac.
 - **CI:** every Claude workflow runs Haiku; write permissions are granted per job instead of per workflow; the release `publish` and `ci-ok` jobs have timeouts; the site deploy runs in the Production environment; the site gate fails on high or critical npm advisories.
+- **CI:** the secret scan also reads every line ever committed, so a secret deleted later still fails the gate; a release checks its own build attestation before publishing; the site sends HSTS with `preload`.
 
 ## [5.4.1] - 2026-12-06
 

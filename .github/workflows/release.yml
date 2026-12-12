@@ -402,6 +402,16 @@ jobs:
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: 'dist/Edgepad-*'
+      # Prove the attestation can be checked the way README tells users to, before anything is published (CI-19).
+      - name: Verify the attestation
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for f in dist/Edgepad-*; do
+            gh attestation verify "$f" --repo "$GITHUB_REPOSITORY" > /dev/null
+            echo "verified $f"
+          done
       # A tagged run takes that version's section of CHANGELOG.md. A hand-run draft takes the section of
       # the version it was given when the changelog already has one (a release candidate: the work moved
       # out of Unreleased before the tag), and Unreleased otherwise, as a build of work in progress.
