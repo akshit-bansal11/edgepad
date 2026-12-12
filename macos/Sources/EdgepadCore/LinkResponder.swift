@@ -372,9 +372,12 @@ public final class LinkResponder {
     }
 
     /// The phone's own confirmation, the last cleartext message. Only now is a pairing trusted and kept.
+    /// A confirmation of the wrong length is a wrong one, as a QR proof is: it counts as a failed pairing rather than
+    /// an error, which would pass for an unanswered prompt.
     private func confirm(_ body: [UInt8], pairing isPairing: Bool) throws {
-        let tag = try LinkWire.decodeTag(body)
-        guard LinkCrypto.fixedTimeEquals(tag, LinkCrypto.phoneTag(prk, transcript, pairing: isPairing)) else {
+        guard let tag = try? LinkWire.decodeTag(body),
+            LinkCrypto.fixedTimeEquals(tag, LinkCrypto.phoneTag(prk, transcript, pairing: isPairing))
+        else {
             refuse(
                 isPairing ? "it did not confirm the same keys" : "it does not hold the key this Mac paired it with",
                 outcome: .failed)

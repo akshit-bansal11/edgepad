@@ -218,6 +218,20 @@ final class LinkResponderTests: XCTestCase {
         XCTAssertNil(paired.find(Hex.string(phoneId)))
     }
 
+    // A confirmation cut short is a wrong one, so five lock pairing as five wrong codes do.
+    func testFiveMalformedConfirmationsLockPairing() throws {
+        for _ in 0..<5 {
+            let link = responder()
+            let phone = try pairToCode(link)
+            prompt.type(phone.code)
+            link.receive(LinkWire.message([UInt8](repeating: 7, count: 5)))
+            XCTAssertNil(try XCTUnwrap(results.first))
+        }
+
+        XCTAssertTrue(trust.trustedPhones.isEmpty)
+        XCTAssertFalse(limiter.tryBegin())
+    }
+
     func testARogueThatConfirmsWithoutTheOwnerTypingIsNotPaired() throws {
         let link = responder()
         let phone = try pairToCode(link)

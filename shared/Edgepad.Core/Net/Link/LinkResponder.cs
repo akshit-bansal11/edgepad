@@ -451,7 +451,19 @@ internal static class LinkResponder
                 return null;
             }
 
-            if (!LinkCrypto.TagsEqual(LinkWire.DecodeTag(confirmed), LinkCrypto.PhoneTag(prk, transcript, pairing: true)))
+            // A malformed confirmation is a wrong one, as a malformed QR proof is: it counts as a failure, rather than
+            // throwing past the lockout as an unanswered prompt.
+            byte[]? phoneTag;
+            try
+            {
+                phoneTag = LinkWire.DecodeTag(confirmed);
+            }
+            catch (InvalidDataException)
+            {
+                phoneTag = null;
+            }
+
+            if (phoneTag is null || !LinkCrypto.TagsEqual(phoneTag, LinkCrypto.PhoneTag(prk, transcript, pairing: true)))
             {
                 outcome = PairingOutcome.Failed;
                 log($"Refused to pair {address}: it did not confirm the same keys");
