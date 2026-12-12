@@ -68,7 +68,7 @@ internal static class PairingText
     public static string? SourceOf(IPAddress? address)
     {
         if (address is null) return null;
-        var ip = address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;
+        var ip = HostAddress.Unmapped(address);
         return Describe(ip, AdapterFor(ip) is { } nic ? WayOf(nic.Name, nic.Description, nic.NetworkInterfaceType) : null);
     }
 
@@ -260,9 +260,7 @@ internal static class LinkResponder
         // Keyed by address, never by phone id or name: those are the phone's to choose. An IPv4 phone reaches a
         // dual-stack socket as ::ffff:a.b.c.d, the same host as a.b.c.d, and fe80::1%3 is the same host as fe80::1.
         // Never keyed by /64: a LAN shares one, so a refusal earned by one device would hit the owner's phone.
-        var host = remote is null
-            ? null
-            : new IPAddress((remote.IsIPv4MappedToIPv6 ? remote.MapToIPv4() : remote).GetAddressBytes()).ToString();
+        var host = remote is null ? null : HostAddress.Key(remote).ToString();
         if (!limiter.TryBegin(host))
         {
             LinkWire.Write(raw, LinkWire.Status(LinkWire.StatusBusy));

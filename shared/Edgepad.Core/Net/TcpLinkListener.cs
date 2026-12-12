@@ -174,13 +174,12 @@ internal sealed class TcpLinkListener(
         }
     }
 
-    // An IPv4 phone reaches the dual-stack socket as ::ffff:a.b.c.d, the same host as a.b.c.d.
+    // Counted under the same key the pairing lock uses (HostAddress.Key), so one phone is one host to both.
     private static IPAddress HostOf(Socket client)
     {
         try
         {
-            var address = ((IPEndPoint)client.RemoteEndPoint!).Address;
-            return address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;
+            return HostAddress.Key(((IPEndPoint)client.RemoteEndPoint!).Address);
         }
         catch (Exception e) when (e is SocketException or ObjectDisposedException)
         {

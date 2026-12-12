@@ -10,6 +10,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Received files can no longer be named after the rest of Windows' device names.** `COM¹` to `COM³`, `LPT¹` to `LPT³`, `CONIN$` and `CONOUT$` are refused like `CON` and `COM1` already were, on the phone and on every laptop.
 - **Windows and Linux: the file-transfer socket carries only transfers, as the protocol says.** A device id sent on it was taken as the pairing's device id; it now closes that socket like any other frame that does not belong there. The Mac already did this.
 - **Laptops: a pairing confirmation that is cut short counts as a failed pairing.** It used to end the pairing without counting, so a phone could keep trying past the five-failure lock. Windows, Linux and Mac.
+- **Windows and Linux: the cap on unanswered connections counts a phone the way the pairing lock does.** An IPv6 link-local phone seen on two adapters was two hosts to the cap and one to the lock; it is now one to both.
 - **Docs:** the user guide says the optional ViGEmBus gamepad driver is end-of-life: its author retired it in 2023.
 - **Docs:** the protocol's pairing lockout says what the laptops do: five failures lock the host that made them, and twenty from all hosts together lock everyone. It used to say five from anyone locked everyone.
 - **Site:** tab panels show the focus ring again for keyboard users; brand names and inline code are marked not to be machine-translated; page titles use a colon instead of a dash.
