@@ -8,6 +8,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 - **Laptops: a pairing that cannot be trusted no longer leaves its key behind.** When the trusted-phones file could not be written at the end of a network pairing, the pairing key stayed saved, so the phone kept resuming with a pairing the laptop never trusted. The key is now removed again. Windows, Linux and Mac.
 - **Received files can no longer be named after the rest of Windows' device names.** `COM¹` to `COM³`, `LPT¹` to `LPT³`, `CONIN$` and `CONOUT$` are refused like `CON` and `COM1` already were, on the phone and on every laptop.
+- **Docs:** the user guide says the optional ViGEmBus gamepad driver is end-of-life: its author retired it in 2023.
 - **Docs:** the protocol's pairing lockout says what the laptops do: five failures lock the host that made them, and twenty from all hosts together lock everyone. It used to say five from anyone locked everyone.
 - **Site:** tab panels show the focus ring again for keyboard users; brand names and inline code are marked not to be machine-translated; page titles use a colon instead of a dash.
 
