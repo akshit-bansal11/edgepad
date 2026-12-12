@@ -494,10 +494,13 @@ internal static class LinkResponder
                 return Forgotten();
             }
 
+            var idHex = Convert.ToHexStringLower(request.PhoneId);
             var key = LinkCrypto.PairingKey(keys);
+            var added = false;
             try
             {
-                if (!paired.Add(Convert.ToHexStringLower(request.PhoneId), key, request.Name, pairedGeneration))
+                added = paired.Add(idHex, key, request.Name, pairedGeneration);
+                if (!added)
                 {
                     if (paired.Generation != pairedGeneration)
                     {
@@ -514,6 +517,13 @@ internal static class LinkResponder
 
             if (!trust.Grant(address, trustGeneration))
             {
+                // The key was kept a step ago: take it back, or the phone would resume with a pairing this laptop
+                // never trusted it for.
+                if (added && !paired.ForgetOne(idHex))
+                {
+                    log($"The pairing of {address} could not be removed after it could not be trusted");
+                }
+
                 if (trust.Generation != trustGeneration)
                 {
                     return Forgotten();

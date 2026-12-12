@@ -431,7 +431,8 @@ public final class LinkResponder {
         }
         let key = LinkCrypto.pairingKey(prk)
         let idHex = Hex.string(pairing.phoneId)
-        if !paired.add(idHex, key: key, name: pairing.name, since: pairing.pairedGeneration) {
+        let added = paired.add(idHex, key: key, name: pairing.name, since: pairing.pairedGeneration)
+        if !added {
             guard paired.generation == pairing.pairedGeneration else {
                 forgotten()
                 return
@@ -441,6 +442,11 @@ public final class LinkResponder {
                     + "again next time")
         }
         guard trust.grant(address, since: pairing.trustGeneration) else {
+            // The key was kept a step ago: take it back, or the phone would resume with a pairing this Mac never
+            // trusted it for.
+            if added && !paired.forgetOne(idHex) {
+                Log.write("The pairing of \(address) could not be removed after it could not be trusted")
+            }
             if trust.forgetGeneration != pairing.trustGeneration {
                 forgotten()
             } else {

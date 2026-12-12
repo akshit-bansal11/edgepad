@@ -702,6 +702,9 @@ public sealed class LinkResponderTests : IDisposable
         Assert.Contains(logs, line => line.Contains("the trusted phones cannot be read", StringComparison.Ordinal));
         Assert.DoesNotContain(logs, line => line.Contains("forgotten", StringComparison.Ordinal));
         Assert.Equal(["link:00112233445566778899aabbccddeeff"], trust.TrustedPhones);
+
+        // Its key was saved before the trust failed, and taken back: no pairing is left to resume with.
+        Assert.False(paired.TryGet(Convert.ToHexStringLower(PhoneId), out _, out _));
     }
 
     [Fact]

@@ -199,6 +199,8 @@ final class LinkResponderTests: XCTestCase {
         XCTAssertEqual(results.count, 1)
         XCTAssertNil(results[0])
         XCTAssertFalse(trust.admit(address) { false })
+        // Its key was saved before the trust failed, and taken back: no pairing is left to resume with.
+        XCTAssertNil(paired.find(Hex.string(phoneId)))
     }
 
     func testAWrongCodeIsAFailureAndNothingIsTrusted() throws {
