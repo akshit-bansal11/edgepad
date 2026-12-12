@@ -22,7 +22,11 @@ internal static class LinkInitiator
         return LinkWire.DecodeReply(LinkWire.ModeInfo, LinkWire.Read(link));
     }
 
-    public static Initiated Pair(Stream link, byte[] phoneId, string name, Action<string> showCode, TimeSpan confirmAfter = default)
+    /// <summary>
+    /// A typed-code pairing. <paramref name="confirmationFor"/> turns the phone's true confirmation into what it sends
+    /// instead, for a test that forges one.
+    /// </summary>
+    public static Initiated Pair(Stream link, byte[] phoneId, string name, Action<string> showCode, TimeSpan confirmAfter = default, Func<byte[], byte[]>? confirmationFor = null)
     {
         using var own = LinkCrypto.NewKeyPair();
         var nonce = RandomNumberGenerator.GetBytes(LinkWire.NonceLength);
@@ -59,7 +63,8 @@ internal static class LinkInitiator
 
             // The phone owner taking a while to tap Yes.
             Thread.Sleep(confirmAfter);
-            LinkWire.Write(link, LinkWire.Tag(LinkCrypto.PhoneTag(prk, transcript, pairing: true)));
+            var confirmation = LinkWire.Tag(LinkCrypto.PhoneTag(prk, transcript, pairing: true));
+            LinkWire.Write(link, confirmationFor?.Invoke(confirmation) ?? confirmation);
             return new Initiated(LinkWire.StatusOk, new SecureStream(link, prk, isPhone: true), LinkCrypto.PairingKey(prk));
         }
         finally

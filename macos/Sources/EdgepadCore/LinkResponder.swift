@@ -372,9 +372,12 @@ public final class LinkResponder {
     }
 
     /// The phone's own confirmation, the last cleartext message. Only now is a pairing trusted and kept.
+    /// A confirmation of the wrong length is a wrong one, as a QR proof is: it counts as a failed pairing rather than
+    /// an error, which would pass for an unanswered prompt.
     private func confirm(_ body: [UInt8], pairing isPairing: Bool) throws {
-        let tag = try LinkWire.decodeTag(body)
-        guard LinkCrypto.fixedTimeEquals(tag, LinkCrypto.phoneTag(prk, transcript, pairing: isPairing)) else {
+        guard let tag = try? LinkWire.decodeTag(body),
+            LinkCrypto.fixedTimeEquals(tag, LinkCrypto.phoneTag(prk, transcript, pairing: isPairing))
+        else {
             refuse(
                 isPairing ? "it did not confirm the same keys" : "it does not hold the key this Mac paired it with",
                 outcome: .failed)
@@ -389,28 +392,29 @@ public final class LinkResponder {
         finish(result, outcome: .paired, nil)
     }
 
-    /// A QR pairing's proof that the phone read the code on this screen, for this transcript only. One proof per code,
-    /// right or wrong: `take` forgets the secret, so a wrong guess costs the guesser the code. Then this Mac proves the
-    /// same back, and the phone is kept and trusted exactly as after a typed code.
+    /// A QR pairing's proof that the phone read the code on this screen, for this transcript only. Only a right proof
+    /// spends the code: a wrong one leaves it showing for the owner's phone, and counts as a failed pairing. Then this
+    /// Mac proves the same back, and the phone is kept and trusted exactly as after a typed code.
     private func qrProof(_ body: [UInt8]) throws {
         guard let pairing else { return }
-        // Decoded before the code is taken, and a proof of the wrong length is a wrong proof: it spends the code and
-        // counts as a failed pairing, so a guesser cannot burn codes without the lockout noticing.
+        // A proof of the wrong length is a wrong proof: it counts as a failed pairing rather than an error.
         let decoded = try? LinkWire.decodeTag(body)
-        guard var secret = qr?.take() else {
-            finish(
-                nil, outcome: .abandoned,
-                "Did not pair \(address): the QR code ran out or was closed while it was pairing")
+        let taken = qr?.take(ifProves: { secret in
+            guard let proof = decoded else { return false }
+            return LinkCrypto.fixedTimeEquals(proof, LinkCrypto.qrPhoneProof(secret, transcript))
+        })
+        guard var secret = taken?.secret else {
+            if taken?.showing == true {
+                refuse("its proof is not from the QR code on this Mac's screen", outcome: .failed)
+            } else {
+                finish(
+                    nil, outcome: .abandoned,
+                    "Did not pair \(address): the QR code ran out or was closed while it was pairing")
+            }
             return
         }
         spent = true
         defer { QrPairing.zero(&secret) }
-        guard let proof = decoded,
-            LinkCrypto.fixedTimeEquals(proof, LinkCrypto.qrPhoneProof(secret, transcript))
-        else {
-            refuse("its proof is not from the QR code on this Mac's screen", outcome: .failed)
-            return
-        }
         if forgottenSince(pairing) {
             forgotten()
             return
@@ -430,7 +434,8 @@ public final class LinkResponder {
         }
         let key = LinkCrypto.pairingKey(prk)
         let idHex = Hex.string(pairing.phoneId)
-        if !paired.add(idHex, key: key, name: pairing.name, since: pairing.pairedGeneration) {
+        let added = paired.add(idHex, key: key, name: pairing.name, since: pairing.pairedGeneration)
+        if !added {
             guard paired.generation == pairing.pairedGeneration else {
                 forgotten()
                 return
@@ -440,6 +445,11 @@ public final class LinkResponder {
                     + "again next time")
         }
         guard trust.grant(address, since: pairing.trustGeneration) else {
+            // The key was kept a step ago: take it back, or the phone would resume with a pairing this Mac never
+            // trusted it for.
+            if added && !paired.forgetOne(idHex) {
+                Log.write("The pairing of \(address) could not be removed after it could not be trusted")
+            }
             if trust.forgetGeneration != pairing.trustGeneration {
                 forgotten()
             } else {

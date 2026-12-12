@@ -68,7 +68,7 @@ internal static class PairingText
     public static string? SourceOf(IPAddress? address)
     {
         if (address is null) return null;
-        var ip = address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;
+        var ip = HostAddress.Unmapped(address);
         return Describe(ip, AdapterFor(ip) is { } nic ? WayOf(nic.Name, nic.Description, nic.NetworkInterfaceType) : null);
     }
 
@@ -260,9 +260,7 @@ internal static class LinkResponder
         // Keyed by address, never by phone id or name: those are the phone's to choose. An IPv4 phone reaches a
         // dual-stack socket as ::ffff:a.b.c.d, the same host as a.b.c.d, and fe80::1%3 is the same host as fe80::1.
         // Never keyed by /64: a LAN shares one, so a refusal earned by one device would hit the owner's phone.
-        var host = remote is null
-            ? null
-            : new IPAddress((remote.IsIPv4MappedToIPv6 ? remote.MapToIPv4() : remote).GetAddressBytes()).ToString();
+        var host = remote is null ? null : HostAddress.Key(remote).ToString();
         if (!limiter.TryBegin(host))
         {
             LinkWire.Write(raw, LinkWire.Status(LinkWire.StatusBusy));
@@ -333,8 +331,8 @@ internal static class LinkResponder
             if (request.Qr)
             {
                 // The QR code on this screen stands in for the owner typing a code: the phone proves it read the
-                // code's secret, for this transcript only, and the laptop proves the same back. One proof per code,
-                // right or wrong: Take forgets the secret, so a wrong guess costs the guesser the code.
+                // code's secret, for this transcript only, and the laptop proves the same back. Only a right proof
+                // spends the code: a wrong one leaves it showing for the owner's phone, and counts as a failure.
                 var proof = ReadWithin(raw, wait, "QR proof", log, giveUp);
                 if (proof is null)
                 {
@@ -342,8 +340,7 @@ internal static class LinkResponder
                     return null;
                 }
 
-                // Decoded before the secret is taken, so a malformed proof is a wrong proof: it spends the code and
-                // counts as a failure, rather than throwing past the lockout.
+                // A malformed proof is a wrong proof: it counts as a failure, rather than throwing past the lockout.
                 byte[]? tag;
                 try
                 {
@@ -354,22 +351,24 @@ internal static class LinkResponder
                     tag = null;
                 }
 
-                if (qr?.Take() is not { } secret)
+                var showing = false;
+                var secret = qr?.TakeIf(s => tag is not null && LinkCrypto.TagsEqual(tag, LinkCrypto.QrPhoneProof(s, transcript)), out showing);
+                if (secret is null)
                 {
-                    log($"Did not pair {address}: the QR code ran out or was closed while it was pairing");
+                    if (!showing)
+                    {
+                        log($"Did not pair {address}: the QR code ran out or was closed while it was pairing");
+                        return null;
+                    }
+
+                    outcome = PairingOutcome.Failed;
+                    log($"Refused to pair {address}: its proof is not from the QR code on this laptop's screen");
                     return null;
                 }
 
                 spent = true;
                 try
                 {
-                    if (tag is null || !LinkCrypto.TagsEqual(tag, LinkCrypto.QrPhoneProof(secret, transcript)))
-                    {
-                        outcome = PairingOutcome.Failed;
-                        log($"Refused to pair {address}: its proof is not from the QR code on this laptop's screen");
-                        return null;
-                    }
-
                     if (ForgottenSince())
                     {
                         return Forgotten();
@@ -450,7 +449,19 @@ internal static class LinkResponder
                 return null;
             }
 
-            if (!LinkCrypto.TagsEqual(LinkWire.DecodeTag(confirmed), LinkCrypto.PhoneTag(prk, transcript, pairing: true)))
+            // A malformed confirmation is a wrong one, as a malformed QR proof is: it counts as a failure, rather than
+            // throwing past the lockout as an unanswered prompt.
+            byte[]? phoneTag;
+            try
+            {
+                phoneTag = LinkWire.DecodeTag(confirmed);
+            }
+            catch (InvalidDataException)
+            {
+                phoneTag = null;
+            }
+
+            if (phoneTag is null || !LinkCrypto.TagsEqual(phoneTag, LinkCrypto.PhoneTag(prk, transcript, pairing: true)))
             {
                 outcome = PairingOutcome.Failed;
                 log($"Refused to pair {address}: it did not confirm the same keys");
@@ -493,10 +504,13 @@ internal static class LinkResponder
                 return Forgotten();
             }
 
+            var idHex = Convert.ToHexStringLower(request.PhoneId);
             var key = LinkCrypto.PairingKey(keys);
+            var added = false;
             try
             {
-                if (!paired.Add(Convert.ToHexStringLower(request.PhoneId), key, request.Name, pairedGeneration))
+                added = paired.Add(idHex, key, request.Name, pairedGeneration);
+                if (!added)
                 {
                     if (paired.Generation != pairedGeneration)
                     {
@@ -513,6 +527,13 @@ internal static class LinkResponder
 
             if (!trust.Grant(address, trustGeneration))
             {
+                // The key was kept a step ago: take it back, or the phone would resume with a pairing this laptop
+                // never trusted it for.
+                if (added && !paired.ForgetOne(idHex))
+                {
+                    log($"The pairing of {address} could not be removed after it could not be trusted");
+                }
+
                 if (trust.Generation != trustGeneration)
                 {
                     return Forgotten();
@@ -680,38 +701,8 @@ internal static class LinkResponder
 
     /// <summary>
     /// The phone's next message, or null when <paramref name="wait"/> ran out first and <paramref name="giveUp"/> was
-    /// called. The same claim as <see cref="Handshake"/>'s: a message landing right at the deadline is not used.
+    /// called, closing the link under the read. A message landing right at the deadline is not used.
     /// </summary>
-    private static byte[]? ReadWithin(Stream raw, TimeSpan wait, string what, Action<string> log, Action giveUp)
-    {
-        var expired = 0;
-        byte[] body;
-        using (new System.Threading.Timer(
-            _ =>
-            {
-                if (Interlocked.Exchange(ref expired, 1) != 0)
-                {
-                    return;
-                }
-
-                log($"Gave up on a network phone: no {what} within {(int)wait.TotalSeconds} s");
-                giveUp();
-            },
-            null,
-            wait,
-            Timeout.InfiniteTimeSpan))
-        {
-            try
-            {
-                body = LinkWire.Read(raw);
-            }
-            catch (Exception e) when ((e is IOException or ObjectDisposedException) && Volatile.Read(ref expired) != 0)
-            {
-                // giveUp closed the link under the read: the wait ran out, which is a null, not a failure to report.
-                return null;
-            }
-        }
-
-        return Interlocked.Exchange(ref expired, 1) != 0 ? null : body;
-    }
+    private static byte[]? ReadWithin(Stream raw, TimeSpan wait, string what, Action<string> log, Action giveUp) =>
+        ReadDeadline.TryRead(() => LinkWire.Read(raw), wait, $"Gave up on a network phone: no {what} within {(int)wait.TotalSeconds} s", log, giveUp, out var body, quietOnceGivenUp: true) ? body : null;
 }
