@@ -5,7 +5,7 @@ import { InternalsSections } from "@/components/sections/internals";
 import { DEV_NAV, SOCIAL_IMAGE } from "@/lib/nav";
 import { loadProtocol } from "@/lib/protocol";
 
-const TITLE = "Edgepad — developer documentation";
+const TITLE = "Edgepad developer documentation";
 const DESCRIPTION =
   "Edgepad for developers: the architecture of all four apps, the wire protocol, the quality gate, running it locally and releases.";
 

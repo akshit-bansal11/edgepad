@@ -44,7 +44,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
     <>
       <button
         type="button"
-        onClick={copy}
+        onClick={() => void copy()}
         aria-label={`Copy ${label}`}
         title={state === "failed" ? MESSAGE.failed : undefined}
         className="press text-dim hover:text-foreground hover:bg-faint grid size-11 place-items-center rounded-xl transition-colors"

@@ -64,7 +64,7 @@ export function TabsContent({
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
-      className={cn("outline-none", className)}
+      className={className}
       {...props}
     />
   );

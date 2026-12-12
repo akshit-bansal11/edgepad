@@ -123,7 +123,10 @@ export function ExternalLink({
 /** Inline code. */
 export function C({ children }: { children: ReactNode }) {
   return (
-    <code className="bg-faint text-foreground rounded-md px-1.5 py-0.5 font-mono text-[0.85em] [overflow-wrap:anywhere]">
+    <code
+      translate="no"
+      className="bg-faint text-foreground rounded-md px-1.5 py-0.5 font-mono text-[0.85em] [overflow-wrap:anywhere]"
+    >
       {children}
     </code>
   );

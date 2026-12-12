@@ -4,6 +4,14 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Fixed
+
+- **Site:** tab panels show the focus ring again for keyboard users; brand names and inline code are marked not to be machine-translated; page titles use a colon instead of a dash.
+
+### Security
+
+- **CI:** every Claude workflow runs Haiku; write permissions are granted per job instead of per workflow; the release `publish` and `ci-ok` jobs have timeouts; the site deploy runs in the Production environment; the site gate fails on high or critical npm advisories.
+
 ## [5.4.1] - 2026-12-06
 
 No wire-protocol change: the protocol stays at version 6, and a 5.4.1 half works with a 5.4.0 half.
