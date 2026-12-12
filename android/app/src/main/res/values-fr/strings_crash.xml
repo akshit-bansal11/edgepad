@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="crash_copy">Copier le journal de plantage</string>
+  <string name="crash_copied">Journal de plantage copié</string>
+  <string name="uses_crash_key">Le dernier plantage</string>
+  <string name="uses_crash_value">Si Edgepad plante, ce qui s’est mal passé est gardé sur ce téléphone, pour que vous puissiez le copier depuis À propos d’Edgepad dans un rapport de bug. Seul le dernier plantage est gardé, et il n’est jamais envoyé nulle part.</string>
+</resources>

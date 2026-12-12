@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="crash_copy">Crashlog kopiëren</string>
+  <string name="crash_copied">Crashlog gekopieerd</string>
+  <string name="uses_crash_key">De laatste crash</string>
+  <string name="uses_crash_value">Als Edgepad crasht, blijft wat er misging op deze telefoon staan, zodat je het via Over Edgepad in een bugmelding kunt kopiëren. Alleen de laatste crash wordt bewaard, en die wordt nooit ergens heen gestuurd.</string>
+</resources>

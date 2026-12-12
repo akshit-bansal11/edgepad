@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="crash_copy">क्रैश लॉग कॉपी करें</string>
+  <string name="crash_copied">क्रैश लॉग कॉपी हो गया</string>
+  <string name="uses_crash_key">आख़िरी क्रैश</string>
+  <string name="uses_crash_value">अगर Edgepad क्रैश होता है, तो क्या गड़बड़ हुई यह इसी फ़ोन पर रखा जाता है, ताकि आप इसे Edgepad के बारे में से कॉपी करके बग रिपोर्ट में डाल सकें। सिर्फ़ आख़िरी क्रैश रखा जाता है, और यह कहीं नहीं भेजा जाता।</string>
+</resources>

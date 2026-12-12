@@ -62,6 +62,7 @@ object Tiles {
     val DISCORD = Tile(R.drawable.ic_discord, Tone.PURPLE)
     val SUPPORT = Tile(R.drawable.ic_set_mail, Tone.TEAL)
     val VERSION = Tile(R.drawable.ic_set_info, Tone.GREY)
+    val CRASH_LOG = Tile(R.drawable.ic_file, Tone.GREY)
     val WHATS_NEW = Tile(R.drawable.ic_set_sparkles, Tone.ORANGE)
     val UPDATES = Tile(R.drawable.ic_set_download, Tone.BLUE)
     val AUTO_UPDATE = Tile(R.drawable.ic_refresh_cw, Tone.GREEN)

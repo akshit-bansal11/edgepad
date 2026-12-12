@@ -96,6 +96,8 @@ object DataUsesScreen {
                         footnote(ui.string(R.string.uses_flow_local))
                         card(Space.S) {
                             add(row(ui, ui.string(R.string.uses_local_key), ui.string(R.string.uses_local_value)))
+                            hairline()
+                            add(row(ui, ui.string(R.string.uses_crash_key), ui.string(R.string.uses_crash_value)))
                         }
                     }
                     fold(ui, ui.string(R.string.uses_section_laptop)) {
