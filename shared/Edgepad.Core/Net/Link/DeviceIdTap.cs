@@ -10,12 +10,15 @@ namespace Edgepad.Net;
 /// neither the session nor the dispatcher ever sees it. Only the first one after this laptop sent HELLO_ACK counts:
 /// the phone is trusted and past its PIN by then. Any other, and one that is not 32 lowercase hex characters, is
 /// dropped and counted in <see cref="Dropped"/>. Every other byte passes through unchanged, a whole frame at a time;
-/// writes pass straight through and are only watched for HELLO_ACK. Read from the session's one read thread.
+/// writes pass straight through and are only watched for HELLO_ACK. A link whose first frame is BULK_HELLO is a
+/// transfer socket, which carries no device id: from then on every frame passes through, TEXT 43 too, so the transfer
+/// host closes the socket on it as the protocol says. Read from the session's one read thread.
 /// </summary>
 internal sealed class DeviceIdTap(Stream inner, Action<string> onDeviceId) : Stream
 {
     private static readonly byte TextType = TypeOf(new Text((byte)TextKind.DeviceId, ""));
     private static readonly byte HelloAckType = TypeOf(new HelloAck(0));
+    private static readonly byte BulkHelloType = TypeOf(new BulkHello(0));
 
     // One whole frame, served from `start` to `end`; a TEXT 43 is never put here.
     private readonly byte[] frame = new byte[1 + FrameCodec.MaxFrameLength];
@@ -26,6 +29,10 @@ internal sealed class DeviceIdTap(Stream inner, Action<string> onDeviceId) : Str
     private volatile bool live;
     private bool taken;
     private int dropped;
+
+    // Read thread only: whether a frame has been read yet, and whether the first was BULK_HELLO.
+    private bool started;
+    private bool bulk;
 
     /// <summary>TEXT 43 frames not acted on: before HELLO_ACK, after the first, or malformed.</summary>
     public int Dropped => Volatile.Read(ref dropped);
@@ -137,7 +144,13 @@ internal sealed class DeviceIdTap(Stream inner, Action<string> onDeviceId) : Str
         }
 
         end = 1 + Math.Max(length, 0);
-        if (type == TextType && frame[1] == (byte)TextKind.DeviceId)
+        if (!started)
+        {
+            started = true;
+            bulk = type == BulkHelloType;
+        }
+
+        if (!bulk && type == TextType && frame[1] == (byte)TextKind.DeviceId)
         {
             Take(Encoding.ASCII.GetString(frame, 1 + FrameCodec.TextHeaderLength, frame[2]));
             end = 0;

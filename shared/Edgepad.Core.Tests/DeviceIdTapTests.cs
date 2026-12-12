@@ -51,6 +51,21 @@ public sealed class DeviceIdTapTests
         Assert.Equal(1, tap.Dropped);
     }
 
+    [Fact]
+    public void OnATransferSocketADeviceIdPassesThroughForTheHostToRefuse()
+    {
+        var (phone, tap, laptop) = Open();
+        Send(phone, new BulkHello(ProtocolConstants.Version));
+        Assert.Equal(new BulkHello(ProtocolConstants.Version), laptop.ReadFrame());
+        laptop.Send(new HelloAck(ProtocolConstants.Version));
+        Send(phone, DeviceId(Device));
+
+        Assert.Equal(DeviceId(Device), laptop.ReadFrame());
+        Assert.False(Handshake.IsLegalOnBulk(DeviceId(Device)));
+        Assert.Empty(taken);
+        Assert.Equal(0, tap.Dropped);
+    }
+
     [Theory]
     [InlineData("0123456789ABCDEF0123456789ABCDEF")]
     [InlineData("0123456789abcdef")]
