@@ -22,7 +22,9 @@ export function SiteFooter() {
     <footer className="border-line mt-16 border-t">
       <div className="mx-auto flex max-w-[90rem] flex-col gap-4 px-4 py-8 text-[0.9375rem] md:flex-row md:items-center md:justify-between md:px-6">
         <div>
-          <p translate="no" className="text-lg font-black">Edgepad</p>
+          <p translate="no" className="text-lg font-black">
+            Edgepad
+          </p>
           <p className="text-dim mt-1">
             MIT licensed. This site is generated from the repository it documents.
           </p>
