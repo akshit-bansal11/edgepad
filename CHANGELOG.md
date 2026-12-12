@@ -10,6 +10,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Security
 
+- **Laptops: a wrong QR proof no longer uses up the pairing code.** Any device on the network could send a bad proof while **Pair a phone** was open and close the window before the owner's phone scanned it. Now only a right proof spends the code; wrong ones are refused and still count toward the pairing lock. Windows, Linux and Mac.
 - **CI:** every Claude workflow runs Haiku; write permissions are granted per job instead of per workflow; the release `publish` and `ci-ok` jobs have timeouts; the site deploy runs in the Production environment; the site gate fails on high or critical npm advisories.
 
 ## [5.4.1] - 2026-12-06

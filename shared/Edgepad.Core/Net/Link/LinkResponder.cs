@@ -333,8 +333,8 @@ internal static class LinkResponder
             if (request.Qr)
             {
                 // The QR code on this screen stands in for the owner typing a code: the phone proves it read the
-                // code's secret, for this transcript only, and the laptop proves the same back. One proof per code,
-                // right or wrong: Take forgets the secret, so a wrong guess costs the guesser the code.
+                // code's secret, for this transcript only, and the laptop proves the same back. Only a right proof
+                // spends the code: a wrong one leaves it showing for the owner's phone, and counts as a failure.
                 var proof = ReadWithin(raw, wait, "QR proof", log, giveUp);
                 if (proof is null)
                 {
@@ -342,8 +342,7 @@ internal static class LinkResponder
                     return null;
                 }
 
-                // Decoded before the secret is taken, so a malformed proof is a wrong proof: it spends the code and
-                // counts as a failure, rather than throwing past the lockout.
+                // A malformed proof is a wrong proof: it counts as a failure, rather than throwing past the lockout.
                 byte[]? tag;
                 try
                 {
@@ -354,22 +353,24 @@ internal static class LinkResponder
                     tag = null;
                 }
 
-                if (qr?.Take() is not { } secret)
+                var showing = false;
+                var secret = qr?.TakeIf(s => tag is not null && LinkCrypto.TagsEqual(tag, LinkCrypto.QrPhoneProof(s, transcript)), out showing);
+                if (secret is null)
                 {
-                    log($"Did not pair {address}: the QR code ran out or was closed while it was pairing");
+                    if (!showing)
+                    {
+                        log($"Did not pair {address}: the QR code ran out or was closed while it was pairing");
+                        return null;
+                    }
+
+                    outcome = PairingOutcome.Failed;
+                    log($"Refused to pair {address}: its proof is not from the QR code on this laptop's screen");
                     return null;
                 }
 
                 spent = true;
                 try
                 {
-                    if (tag is null || !LinkCrypto.TagsEqual(tag, LinkCrypto.QrPhoneProof(secret, transcript)))
-                    {
-                        outcome = PairingOutcome.Failed;
-                        log($"Refused to pair {address}: its proof is not from the QR code on this laptop's screen");
-                        return null;
-                    }
-
                     if (ForgottenSince())
                     {
                         return Forgotten();

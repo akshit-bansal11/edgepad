@@ -527,8 +527,8 @@ A 5.4.0 laptop's tray or menu item "Pair a phone" shows a QR code for two minute
 
 ```
 edgepad://pair?v=1&i=<laptopId>&s=<secret>&p=<port>&h=<hosts>&n=<name>
-  i, s   16 bytes each, base64url without padding. s is a fresh random secret, one per window, dead after one proof,
-         after 2 minutes, when the window closes, or when a new code is shown
+  i, s   16 bytes each, base64url without padding. s is a fresh random secret, one per window, dead after one right
+         proof, after 2 minutes, when the window closes, or when a new code is shown
   p      the link port, decimal 1..65535
   h      1 to 8 IP literals, comma-joined: dotted-quad IPv4 or IPv6 with no zone; never a name to look up. The
          phone keeps only local ones (IPv4 10/8, 172.16/12, 192.168/16, 169.254/16, 100.64/10; IPv6 fe80::/10,
@@ -547,8 +547,8 @@ L->P  status=0 | laptopId[16] | laptop name field | pkL[65] | nL[16]
 P->L  pkP[65] | nP[16]
         th (QR) = th (PAIR) with mode byte 0x03; PRK = HKDF-Extract(salt = th, ikm = Z)
 P->L  proofP[32]    = HMAC(s, "EDGL1 qr phone" | th)
-        the laptop takes s (it is gone from then, right proof or wrong) and compares in constant time;
-        a wrong proof, or one of the wrong length, closes and counts a failure
+        the laptop compares in constant time and takes s only on a right proof (it is gone from then);
+        a wrong proof, or one of the wrong length, closes and counts a failure, and leaves the code showing
 L->P  proofL[32]    = HMAC(s, "EDGL1 qr laptop" | th)
         the phone keeps nothing unless proofL verifies
         both: PK = Expand(PRK, "EDGL1 pairing key", 32), stored and trusted exactly as after PAIR
