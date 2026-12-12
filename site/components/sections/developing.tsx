@@ -216,8 +216,8 @@ export function DevelopingSections({ protocolVersion }: { protocolVersion: numbe
               <li>JDK 17.</li>
               <li>The Android SDK with platform 37 and build tools 37.0.0.</li>
               <li>
-                The Gradle wrapper fetches Gradle itself, so there is nothing to
-                install for that.
+                The Gradle wrapper fetches Gradle itself, so there is nothing to install
+                for that.
               </li>
             </ul>
           </div>

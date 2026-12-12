@@ -746,9 +746,9 @@ sudo ./install.sh`}
           A dial is a ruler lying along the screen&apos;s edge, bending round the corner
           along the display&apos;s own rounding. The finger slides the ruler under a
           fixed indicator; clockwise raises the value everywhere, like turning a knob.
-          Sliding past a small slop arms it; there is no hold. The ticks lengthen
-          while armed, and one haptic tick fires per notch that passes. A tap without a
-          slide runs the dial&apos;s action instead.
+          Sliding past a small slop arms it; there is no hold. The ticks lengthen while
+          armed, and one haptic tick fires per notch that passes. A tap without a slide
+          runs the dial&apos;s action instead.
         </P>
         <P>
           Eleven kinds compete for four places: volume, brightness, media scrub, zoom,
@@ -803,14 +803,13 @@ sudo ./install.sh`}
         <Sub>Macro buttons</Sub>
         <P>
           Fifteen slots, named from the laptop&apos;s tray or menu-bar menu, or on Linux
-          from a text file. Fifteen is what one frame can name: fifteen names at
-          sixteen bytes with fourteen separators is 254 of the 255 bytes a <C>TEXT</C>{" "}
-          frame carries, so a full grid always arrives labelled rather than trailing
-          off into blank buttons. A macro saved in the Windows or Mac editor while the
-          phone is connected appears at once. Until the laptop has sent its list the
-          screen is empty: add macros from Edgepad&apos;s Macros… menu in the tray on
-          the laptop (in the menu bar on a Mac), and they appear as soon as it sends the
-          list.
+          from a text file. Fifteen is what one frame can name: fifteen names at sixteen
+          bytes with fourteen separators is 254 of the 255 bytes a <C>TEXT</C> frame
+          carries, so a full grid always arrives labelled rather than trailing off into
+          blank buttons. A macro saved in the Windows or Mac editor while the phone is
+          connected appears at once. Until the laptop has sent its list the screen is
+          empty: add macros from Edgepad&apos;s Macros… menu in the tray on the laptop
+          (in the menu bar on a Mac), and they appear as soon as it sends the list.
         </P>
         <P>
           The screen shows 2 to 10 macros at a time, set with{" "}

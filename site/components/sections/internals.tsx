@@ -817,8 +817,8 @@ TEXT 6, the macro icons, arrive only after the phone asks with TEXT 7.`}
             <C>~/Library/Application Support/Edgepad</C> on a Mac and under{" "}
             <C>~/.config/edgepad</C> (or <C>$XDG_CONFIG_HOME/edgepad</C>) on Linux, the
             last two readable by their owner only. Anyone who can write that file can
-            change which phones are trusted, and that person can already run programs
-            as you.
+            change which phones are trusted, and that person can already run programs as
+            you.
           </li>
           <li>
             <C>Edgepad.exe</C> is not code-signed, so SmartScreen warns on first run.
