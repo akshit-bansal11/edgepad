@@ -703,38 +703,8 @@ internal static class LinkResponder
 
     /// <summary>
     /// The phone's next message, or null when <paramref name="wait"/> ran out first and <paramref name="giveUp"/> was
-    /// called. The same claim as <see cref="Handshake"/>'s: a message landing right at the deadline is not used.
+    /// called, closing the link under the read. A message landing right at the deadline is not used.
     /// </summary>
-    private static byte[]? ReadWithin(Stream raw, TimeSpan wait, string what, Action<string> log, Action giveUp)
-    {
-        var expired = 0;
-        byte[] body;
-        using (new System.Threading.Timer(
-            _ =>
-            {
-                if (Interlocked.Exchange(ref expired, 1) != 0)
-                {
-                    return;
-                }
-
-                log($"Gave up on a network phone: no {what} within {(int)wait.TotalSeconds} s");
-                giveUp();
-            },
-            null,
-            wait,
-            Timeout.InfiniteTimeSpan))
-        {
-            try
-            {
-                body = LinkWire.Read(raw);
-            }
-            catch (Exception e) when ((e is IOException or ObjectDisposedException) && Volatile.Read(ref expired) != 0)
-            {
-                // giveUp closed the link under the read: the wait ran out, which is a null, not a failure to report.
-                return null;
-            }
-        }
-
-        return Interlocked.Exchange(ref expired, 1) != 0 ? null : body;
-    }
+    private static byte[]? ReadWithin(Stream raw, TimeSpan wait, string what, Action<string> log, Action giveUp) =>
+        ReadDeadline.TryRead(() => LinkWire.Read(raw), wait, $"Gave up on a network phone: no {what} within {(int)wait.TotalSeconds} s", log, giveUp, out var body, quietOnceGivenUp: true) ? body : null;
 }
