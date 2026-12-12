@@ -37,7 +37,6 @@ concurrency:
 
 permissions:
   contents: read
-  issues: write
 
 env:
   MAX_FILES: '12'
@@ -47,6 +46,9 @@ env:
 
 jobs:
   audit:
+    permissions:
+      contents: read
+      issues: write
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

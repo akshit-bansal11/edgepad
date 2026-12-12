@@ -13,8 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: site-release
@@ -22,6 +21,10 @@ concurrency:
 
 jobs:
   deploy:
+    permissions:
+      contents: write
+      pull-requests: write
+    environment: Production
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

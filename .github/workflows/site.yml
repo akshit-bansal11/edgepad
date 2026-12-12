@@ -44,6 +44,11 @@ jobs:
         working-directory: site
         run: npm ci
 
+      # Known high or critical advisories in the site's dependencies fail the gate (CI-13).
+      - name: Dependency audit
+        working-directory: site
+        run: npm audit --audit-level=high
+
       # Biome (format, import order, lint) -> ESLint (React, Next) -> tsc.
       # The non-mutating mode, so a branch is never quietly reformatted.
       - name: Quality gate
