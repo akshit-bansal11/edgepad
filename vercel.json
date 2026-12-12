@@ -27,6 +27,21 @@
       ],
       "destination": "https://getedgepad.com/:path*",
       "permanent": true
+    },
+    {
+      "source": "/edgepad-demo.mp4",
+      "destination": "/edgepad-demo5.mp4",
+      "permanent": true
+    },
+    {
+      "source": "/edgepad-demo-poster.jpg",
+      "destination": "/edgepad-demo5-poster.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/edgepad-demo.en.vtt",
+      "destination": "/edgepad-demo5.en.vtt",
+      "permanent": true
     }
   ],
   "headers": [
@@ -39,7 +54,7 @@
         },
         {
           "key": "Strict-Transport-Security",
-          "value": "max-age=63072000; includeSubDomains"
+          "value": "max-age=63072000; includeSubDomains; preload"
         },
         {
           "key": "X-Content-Type-Options",
@@ -65,29 +80,29 @@
       ]
     },
     {
-      "source": "/edgepad-demo.mp4",
+      "source": "/edgepad-demo5.mp4",
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=86400, stale-while-revalidate=604800"
+          "value": "public, max-age=31536000, immutable"
         }
       ]
     },
     {
-      "source": "/edgepad-demo-poster.jpg",
+      "source": "/edgepad-demo5-poster.jpg",
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=86400, stale-while-revalidate=604800"
+          "value": "public, max-age=31536000, immutable"
         }
       ]
     },
     {
-      "source": "/edgepad-demo.en.vtt",
+      "source": "/edgepad-demo5.en.vtt",
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=86400, stale-while-revalidate=604800"
+          "value": "public, max-age=31536000, immutable"
         }
       ]
     },

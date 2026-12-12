@@ -76,9 +76,9 @@ export function InternalsSections({ protocol }: { protocol: ProtocolTables }) {
         lede="The phone recognises; the laptop executes. That single sentence decides most of the rest of the design."
       >
         <P>
-          Every touch is turned into a semantic frame on the phone — pointer moved,
+          Every touch is turned into a semantic frame on the phone (pointer moved,
           button pressed, scroll, zoom, run action 3, set control 0 to 55, type
-          &ldquo;hi&rdquo; — and the laptop carries it out with its own input, audio,
+          &ldquo;hi&rdquo;) and the laptop carries it out with its own input, audio,
           display and media APIs (Windows&apos; on Windows, CGEvent and Core Audio on a
           Mac, uinput and the desktop&apos;s sound server on Linux). The laptop owns the
           table of what each action id does. The phone can name an action; it cannot
@@ -87,7 +87,7 @@ export function InternalsSections({ protocol }: { protocol: ProtocolTables }) {
         <P>
           The gamepad is the one place where the phone sends state rather than an event,
           and it is still not a keystroke. A <C>PAD_STATE</C> frame is a snapshot of a
-          whole controller — sixteen button bits, two triggers, four axes — which the
+          whole controller (sixteen button bits, two triggers, four axes), which the
           laptop copies onto the report of the virtual Xbox pad it has plugged in. The
           phone is describing a controller, not naming a key, which is exactly why a
           stick can be analog: eight compass sectors pressing WASD is what it did
@@ -192,9 +192,9 @@ export function InternalsSections({ protocol }: { protocol: ProtocolTables }) {
           allocated while drawing.
         </P>
         <P>
-          <C>Perimeter</C> models the screen&apos;s edge as one clockwise path — a
+          <C>Perimeter</C> models the screen&apos;s edge as one clockwise path: a
           rounded rectangle whose corner radius is the display&apos;s own, from{" "}
-          <C>WindowInsets.getRoundedCorner</C> — so a ruler bends round a corner instead
+          <C>WindowInsets.getRoundedCorner</C>, so a ruler bends round a corner instead
           of being clipped by it. A dial&apos;s finger position is projected onto that
           path and its movement measured along it. <C>Perimeter</C> is the single place
           that says a screen has four corners; three files each used to carry their own
@@ -222,7 +222,7 @@ export function InternalsSections({ protocol }: { protocol: ProtocolTables }) {
           <C>VirtualPad</C> wraps ViGEmBus. It copies each <C>PAD_STATE</C> frame onto
           an Xbox 360 report field for field, because the frame already carries
           XInput&apos;s own layout, and submits one report per frame rather than one per
-          field — auto-submit would push seven half-written reports for every frame, and
+          field; auto-submit would push seven half-written reports for every frame, and
           a game sampling between two of them would read a stick that had moved and a
           button that had not.
         </P>
@@ -376,8 +376,8 @@ export function InternalsSections({ protocol }: { protocol: ProtocolTables }) {
             stuck on the laptop.
           </p>
           <p>
-            Raw key codes were the gap. <C>Key()</C> — which is every key the on-screen
-            keyboard and the gamepad send — pressed the code straight through and
+            Raw key codes were the gap. <C>Key()</C> (which is every key the on-screen
+            keyboard and the gamepad send) pressed the code straight through and
             recorded nothing, so a link that died mid-press left the key down with
             nothing left to lift it. A thumb on the gamepad&apos;s stick in keyboard
             mode is the case that makes it obvious: it holds W down for as long as the
@@ -409,7 +409,7 @@ export function InternalsSections({ protocol }: { protocol: ProtocolTables }) {
       >
         <Note label="These tables are generated">
           Every row below is parsed from <C>protocol/frames.txt</C> and{" "}
-          <C>protocol/actions.txt</C> in this repository when the site is built — the
+          <C>protocol/actions.txt</C> in this repository when the site is built: the
           same two files the Kotlin, C# and Swift test suites read at run time. The type
           bytes and ids are not retyped here, so this page cannot drift from the apps
           the way a hand-written copy would.
@@ -421,7 +421,7 @@ export function InternalsSections({ protocol }: { protocol: ProtocolTables }) {
           or 1 is a protocol error and closes the connection. A well-formed frame naming
           an action, a control or a text kind this side does not know is{" "}
           <strong>dropped and counted</strong>, never treated as an error. That is what
-          lets a newer app talk to an older one until the version check says otherwise —
+          lets a newer app talk to an older one until the version check says otherwise,
           and why new ids do not need a version bump.
         </P>
 
@@ -481,7 +481,7 @@ export function InternalsSections({ protocol }: { protocol: ProtocolTables }) {
           the bytes and must get exactly those fields. Because one file drives
           assertions in three codebases, changing one side&apos;s codec without the
           others fails that side&apos;s test immediately. The fixture is what stops the
-          apps from drifting apart — not code review.
+          apps from drifting apart, not code review.
         </P>
         <Table>
           <TableHeader>
@@ -593,7 +593,7 @@ TEXT 6, the macro icons, arrive only after the phone asks with TEXT 7.`}
               <TableCell className="font-mono text-[0.8125rem]">0.6.0</TableCell>
               <TableCell className="text-[0.875rem]">
                 TEXT kind 3. Actions 31 to 34 arrived in 0.5.0, and CONTROL 4, TEXT 4
-                and 5 and the macro block in 1.1.0 — all without a bump.
+                and 5 and the macro block in 1.1.0, all without a bump.
               </TableCell>
             </TableRow>
             <TableRow>
@@ -602,7 +602,7 @@ TEXT 6, the macro icons, arrive only after the phone asks with TEXT 7.`}
               <TableCell className="text-[0.875rem]">
                 <C>PAD_STATE</C>, a new frame type, which is the one thing that forces
                 this number. Actions 35 and 36 and TEXT kind 8 came with it and would
-                not have needed a bump on their own — nor did TEXT 6 and 7, the macro
+                not have needed a bump on their own; nor did TEXT 6 and 7, the macro
                 icons, in 2.3.0.
               </TableCell>
             </TableRow>
@@ -625,9 +625,9 @@ TEXT 6, the macro icons, arrive only after the phone asks with TEXT 7.`}
           Only a new frame <strong>type</strong> forces a version, because an unknown
           type closes the connection. The refresh-rate dial and the macro buttons both
           arrived without a bump, which is the rule working rather than being broken.
-          Nothing in the existing frame set could express an axis — <C>SET</C> carries a
+          Nothing in the existing frame set could express an axis: <C>SET</C> carries a
           u8 the laptop rejects above 100, and the only pair of signed i16s belongs to
-          the mouse — so a real gamepad needed a type of its own, and a new type is the
+          the mouse, so a real gamepad needed a type of its own, and a new type is the
           one thing that moves the version. This number moves only in a major release,
           and any change to what a frame means bumps it everywhere in the same commit
           and adds a fixture line.
@@ -773,7 +773,7 @@ TEXT 6, the macro icons, arrive only after the phone asks with TEXT 7.`}
           </p>
           <p className="mb-3">
             <C>KEY</C> carries a raw Windows virtual-key code and <C>TEXT</C> kind 3
-            carries arbitrary characters, both of which the laptop injects directly —
+            carries arbitrary characters, both of which the laptop injects directly;
             that is what the phone&apos;s keyboard screen is, and Win+R with a typed
             line is already arbitrary execution. The macro index is still worth having,
             because a slot cannot be repointed from the phone, but it contains nothing
@@ -791,7 +791,7 @@ TEXT 6, the macro icons, arrive only after the phone asks with TEXT 7.`}
           and push a stick, and it cannot type a command line. The same phone&apos;s
           keyboard screen already could. What is worth saying plainly instead is that
           the controller needs a third-party signed kernel driver, ViGEmBus, which you
-          install and Edgepad only talks to — see{" "}
+          install and Edgepad only talks to; see{" "}
           <a
             href="/docs#limits"
             className="text-primary decoration-primary/40 hover:decoration-primary rounded-sm font-bold underline underline-offset-4"
@@ -817,7 +817,7 @@ TEXT 6, the macro icons, arrive only after the phone asks with TEXT 7.`}
             <C>~/Library/Application Support/Edgepad</C> on a Mac and under{" "}
             <C>~/.config/edgepad</C> (or <C>$XDG_CONFIG_HOME/edgepad</C>) on Linux, the
             last two readable by their owner only. Anyone who can write that file can
-            change which phones are trusted — and that person can already run programs
+            change which phones are trusted, and that person can already run programs
             as you.
           </li>
           <li>

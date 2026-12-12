@@ -599,7 +599,7 @@ export default function Page() {
                 <blockquote className="mt-4 text-lg leading-relaxed md:text-xl">
                   <p>
                     For years I looked for a way to sync the clipboard between my phone
-                    and my laptop over Bluetooth, and never found one I was happy with —
+                    and my laptop over Bluetooth, and never found one I was happy with,
                     until Edgepad. It treats the Bluetooth link as a first-class part of
                     the product, and the features built on top of it are inventive,
                     genuinely useful, and put together in a way that feels coherent and

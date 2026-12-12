@@ -216,7 +216,8 @@ export function DevelopingSections({ protocolVersion }: { protocolVersion: numbe
               <li>JDK 17.</li>
               <li>The Android SDK with platform 37 and build tools 37.0.0.</li>
               <li>
-                The Gradle wrapper fetches Gradle itself — nothing to install for that.
+                The Gradle wrapper fetches Gradle itself, so there is nothing to
+                install for that.
               </li>
             </ul>
           </div>
@@ -570,7 +571,7 @@ git remote add upstream https://github.com/akshit-bansal11/edgepad.git`}
             <strong className="text-foreground">Keep the apps in step.</strong> A
             protocol change edits <C>protocol/frames.txt</C> or{" "}
             <C>protocol/actions.txt</C>, the codec and enums in <C>shared/</C>, on the
-            phone and on the Mac, and bumps the protocol version on every side — all in
+            phone and on the Mac, and bumps the protocol version on every side, all in
             one commit.
           </li>
           <li>

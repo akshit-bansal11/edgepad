@@ -395,7 +395,7 @@ export function ProductSections() {
               <p className="mb-3">
                 The gamepad works without it. Every control can be bound to a keyboard
                 key, and that is what the pad sends when the laptop has no controller
-                driver — which is the state most laptops are in.
+                driver, which is the state most laptops are in.
               </p>
               <p className="mb-3">
                 Install{" "}
@@ -746,7 +746,7 @@ sudo ./install.sh`}
           A dial is a ruler lying along the screen&apos;s edge, bending round the corner
           along the display&apos;s own rounding. The finger slides the ruler under a
           fixed indicator; clockwise raises the value everywhere, like turning a knob.
-          Sliding past a small slop arms it — there is no hold — the ticks lengthen
+          Sliding past a small slop arms it; there is no hold. The ticks lengthen
           while armed, and one haptic tick fires per notch that passes. A tap without a
           slide runs the dial&apos;s action instead.
         </P>
@@ -786,7 +786,7 @@ sudo ./install.sh`}
           lift the stroke is matched against the shapes drawn under{" "}
           <strong>Surface settings &gt; Shapes</strong>, and the one it matches runs: a
           laptop action, a macro slot, or the pad&apos;s own focus or lock. A stroke
-          that matches nothing does nothing, which is the right answer — the alternative
+          that matches nothing does nothing, which is the right answer: the alternative
           is the nearest binding firing on a scrawl.
         </P>
         <P>
@@ -803,9 +803,9 @@ sudo ./install.sh`}
         <Sub>Macro buttons</Sub>
         <P>
           Fifteen slots, named from the laptop&apos;s tray or menu-bar menu, or on Linux
-          from a text file. Fifteen is what one frame can name — fifteen names at
+          from a text file. Fifteen is what one frame can name: fifteen names at
           sixteen bytes with fourteen separators is 254 of the 255 bytes a <C>TEXT</C>{" "}
-          frame carries — so a full grid always arrives labelled rather than trailing
+          frame carries, so a full grid always arrives labelled rather than trailing
           off into blank buttons. A macro saved in the Windows or Mac editor while the
           phone is connected appears at once. Until the laptop has sent its list the
           screen is empty: add macros from Edgepad&apos;s Macros… menu in the tray on
@@ -1049,7 +1049,7 @@ sudo ./install.sh`}
           {[
             {
               title: "Surface settings",
-              body: "From the surface’s gear: Trackpad (pointer and scroll speed, natural scrolling, the three- and four-finger map and the on-screen hints, which are off by default), Shapes (draw one, bind it, delete it), One-finger hold, Dials (Corners and Split corners, App profiles, Dial feel — slide sensitivity, shared or per dial kind, dial length and height, haptic ticks, snapping to round numbers, with a live preview — Hide dials and Floating dials) and Display (Overlays, and Background: a control colour, a colour, gradient or image behind the surface, and a grid, dots or checker over it).",
+              body: "From the surface’s gear: Trackpad (pointer and scroll speed, natural scrolling, the three- and four-finger map and the on-screen hints, which are off by default), Shapes (draw one, bind it, delete it), One-finger hold, Dials (Corners and Split corners, App profiles, Dial feel (slide sensitivity, shared or per dial kind, dial length and height, haptic ticks, snapping to round numbers, with a live preview), Hide dials and Floating dials) and Display (Overlays, and Background: a control colour, a colour, gradient or image behind the surface, and a grid, dots or checker over it).",
             },
             {
               title: "Keyboard, gamepad and macros",
@@ -1080,7 +1080,7 @@ sudo ./install.sh`}
           in landscape.
         </P>
         <P>
-          Orientation is a toggle — upright or sideways — not free rotation. Since 4.0.0
+          Orientation is a toggle (upright or sideways), not free rotation. Since 4.0.0
           it applies to every screen except the keyboard, the gamepad and the
           gamepad&apos;s editor, which are sideways whatever it says. From 3.0.0 until
           then it spoke only for the control surface and the two canvases that stand in
