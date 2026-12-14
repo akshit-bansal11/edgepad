@@ -15,6 +15,8 @@ import me.akshitbansal.edgepad.screens.LookEditor
 import me.akshitbansal.edgepad.screens.OverlayControls
 import me.akshitbansal.edgepad.screens.OverlayPreview
 import me.akshitbansal.edgepad.screens.Ui
+import me.akshitbansal.edgepad.screens.segmentedFull
+import me.akshitbansal.edgepad.screens.toggle
 import me.akshitbansal.edgepad.surface.ClockHours
 import me.akshitbansal.edgepad.surface.Overlay
 import me.akshitbansal.edgepad.surface.OverlayLook

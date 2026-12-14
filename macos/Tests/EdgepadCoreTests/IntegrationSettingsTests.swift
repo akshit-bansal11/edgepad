@@ -76,7 +76,6 @@ final class IntegrationSettingsTests: XCTestCase {
         let texts = [
             (Self.textKey, "Lisbon, Portugal"),
             (IntegrationSettings.pluginVersionKey("claude"), "5.0.0"),
-            (IntegrationSettings.pluginNodeKey("codex"), "/opt/homebrew/bin/node"),
         ]
         for (key, value) in texts {
             XCTAssertTrue(settings.set(key, value))

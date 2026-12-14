@@ -77,6 +77,9 @@ class QrScanScreen(
     private var owner: ScanLifecycle? = null
     private val found = AtomicBoolean(false)
 
+    // One frame's brightness plane, reused while the camera keeps the same size: analysis runs on one thread.
+    private var luma = ByteArray(0)
+
     val isOpen: Boolean get() = dialog?.isShowing == true
 
     fun show() {
@@ -248,10 +251,11 @@ class QrScanScreen(
         reader: QRCodeReader,
     ): String? {
         val plane = image.planes[0]
-        val data = ByteArray(plane.buffer.remaining())
-        plane.buffer.get(data)
+        val size = plane.buffer.remaining()
+        if (luma.size != size) luma = ByteArray(size)
+        plane.buffer.get(luma)
         val source =
-            PlanarYUVLuminanceSource(data, plane.rowStride, image.height, 0, 0, image.width, image.height, false)
+            PlanarYUVLuminanceSource(luma, plane.rowStride, image.height, 0, 0, image.width, image.height, false)
         return try {
             reader.decode(BinaryBitmap(HybridBinarizer(source))).text
         } catch (e: ReaderException) {

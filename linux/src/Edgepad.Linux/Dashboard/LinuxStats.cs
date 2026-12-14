@@ -175,7 +175,8 @@ internal sealed class LinuxStats(string proc = "/proc", string sys = "/sys") : I
         return null;
     }
 
-    private static string? ReadFile(string path)
+    /// <summary>A small system file whole, or null when it is missing or unreadable.</summary>
+    internal static string? ReadFile(string path)
     {
         try
         {

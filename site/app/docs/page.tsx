@@ -3,6 +3,7 @@ import { DocsShell } from "@/components/docs-shell";
 import { LegacyHashRedirect } from "@/components/legacy-hash-redirect";
 import { ProductSections } from "@/components/sections/product";
 import { ReferenceSections } from "@/components/sections/reference";
+import { UsageSections } from "@/components/sections/usage";
 import { DOCS_NAV, SOCIAL_IMAGE } from "@/lib/nav";
 
 const TITLE = "Edgepad documentation";
@@ -47,6 +48,7 @@ export default function DocsPage() {
     >
       <LegacyHashRedirect from="docs" />
       <ProductSections />
+      <UsageSections />
       <ReferenceSections />
     </DocsShell>
   );

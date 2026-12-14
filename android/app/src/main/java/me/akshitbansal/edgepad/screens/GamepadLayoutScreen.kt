@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.RectF
 import android.text.InputFilter
+import android.text.InputType
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
@@ -170,6 +171,8 @@ object GamepadLayoutScreen {
             // rows tall inside a popup, and it is the only thing that says the list goes on past it.
             val list =
                 ScrollView(ui.context).apply {
+                    // At the list's end a drag carries on into the sheet's own scroller, so the list never traps a thumb.
+                    isNestedScrollingEnabled = true
                     addView(
                         ui.choices(layoutLabels(ui.context, names), names.indexOf(current)) { i -> onPick(names[i]) },
                     )
@@ -651,6 +654,8 @@ object GamepadLayoutScreen {
         ) {
             val field =
                 EditText(context).apply {
+                    // A name the user chose: the keyboard must not correct it into a word it knows.
+                    inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
                     setSingleLine()
                     filters = arrayOf<InputFilter>(InputFilter.LengthFilter(max))
                     setText(initial)

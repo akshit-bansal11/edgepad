@@ -12,6 +12,7 @@ import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
 import me.akshitbansal.edgepad.LaserSizes
+import me.akshitbansal.edgepad.OPAQUE
 import me.akshitbansal.edgepad.Palette
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.surface.Letterbox
@@ -513,8 +514,6 @@ class AnnotateCanvas(
             now: Long,
             lastSentAt: Long,
         ): Boolean = now - lastSentAt >= BEAT_MS
-
-        const val OPAQUE = 0xFF000000.toInt()
 
         /** The laptop's screen behind the ink is drawn at 0.55 of opaque, so the ink stands out on it. */
         const val PEEK_ALPHA = 140

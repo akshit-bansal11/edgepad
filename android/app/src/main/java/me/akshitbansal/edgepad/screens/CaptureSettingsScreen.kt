@@ -1,7 +1,9 @@
 package me.akshitbansal.edgepad.screens
 
 import android.view.View
+import me.akshitbansal.edgepad.OPAQUE
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.surface.Strokes
 
@@ -36,9 +38,9 @@ object CaptureSettingsScreen {
                     ColorPicker.build(
                         ui,
                         ui.string(R.string.settings_pen_colour),
-                        ColorPicker.OPAQUE or settings.penRgb,
+                        OPAQUE or settings.penRgb,
                         editable = true,
-                    ) { colour -> settings.penRgb = colour and ColorPicker.RGB },
+                    ) { colour -> settings.penRgb = colour and RGB_MASK },
                 )
                 hairline()
                 add(

@@ -78,3 +78,10 @@ extension PlayerApp {
         self = app
     }
 }
+
+extension MediaInfo {
+    /// The bundle id of the player that is playing, or nil when nothing plays or the app is not one this Mac follows.
+    var playingBundle: String? {
+        playing ? PlayerApp(sent: app)?.bundleId : nil
+    }
+}

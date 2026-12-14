@@ -4,6 +4,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import me.akshitbansal.edgepad.ALPHA_SHIFT
 import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
@@ -717,16 +718,11 @@ internal class TransportStyles(
         private const val PLAY_GLOW_DROP_DP = 6f
         private const val PLAY_GLOW_ALPHA = 0.35f
 
-        /** A skip arrow, and a seek button's arrow; [PieceGeometry.transportBox] reads both. */
-        const val SKIP_DP = 24f
-        const val SEEK_DP = 34f
-
         // The colour parts, in [OverlayCatalogue.colours]' order for the transport.
         private const val PART_PLAY = 0
         private const val PART_PLAY_ICON = 1
         private const val PART_ICONS = 2
         private const val PART_FRAMES = 3
-        private const val ALPHA_SHIFT = 24
 
         // A filled frame at this share of the frame colour's strength; Just three's play at this share of its own.
         private const val SOFT_FRAME = 0.4f

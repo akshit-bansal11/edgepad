@@ -14,8 +14,8 @@ const MESSAGE: Record<CopyState, string> = {
 };
 
 /**
- * A button that copies `text` and says how it went: a tick for 1.5 s, or an error for 4
- * s with a spoken message. `label` is its accessible name.
+ * A button that copies `text` and says how it went: a tick for 1.5 s, or an error icon
+ * and message for 4 s, shown and spoken. `label` is its accessible name.
  */
 export function CopyButton({ text, label }: { text: string; label: string }) {
   const [state, setState] = useState<CopyState>("idle");
@@ -41,12 +41,19 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
   }
 
   return (
-    <>
+    <span className="flex items-center gap-2">
+      {/* The result in words: the icon swap alone says nothing. A failure is shown,
+          not left in a hover tooltip, because a phone cannot hover. */}
+      <span
+        role="status"
+        className={state === "failed" ? "text-destructive text-[0.8125rem]" : "sr-only"}
+      >
+        {MESSAGE[state]}
+      </span>
       <button
         type="button"
         onClick={() => void copy()}
         aria-label={`Copy ${label}`}
-        title={state === "failed" ? MESSAGE.failed : undefined}
         className="press text-dim hover:text-foreground hover:bg-faint grid size-11 place-items-center rounded-xl transition-colors"
       >
         <AnimatePresence mode="wait" initial={false}>
@@ -68,10 +75,6 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
           </motion.span>
         </AnimatePresence>
       </button>
-      {/* The result for assistive tech: the icon swap alone says nothing. */}
-      <span role="status" className="sr-only">
-        {MESSAGE[state]}
-      </span>
-    </>
+    </span>
   );
 }

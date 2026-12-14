@@ -422,60 +422,10 @@ internal static class ClipboardFlags
 /// until the owner has answered the first-run question (<see cref="HasChoice"/> is false until then). A file that cannot be read, or holds anything Edgepad would not have written, is off, because this switch
 /// lets clipboard content leave the laptop. Read once and kept: the sync asks for every frame of a transfer.
 /// </summary>
-internal sealed class ClipboardSetting(string path)
+internal sealed class ClipboardSetting(string path) : SwitchFile(path, "clipboard", whenUnset: false)
 {
-    private const string Off = "enabled=0";
-    private const string On = "enabled=1";
-
-    private volatile bool enabled = Load(path);
-
-    public bool Enabled => enabled;
-
     /// <summary>True once the owner has answered, or an install from before the question was asked wrote its value down.</summary>
-    public bool HasChoice => Path.Exists(path);
+    public bool HasChoice => Path.Exists(FilePath);
 
     public static ClipboardSetting ForCurrentUser(string directory) => new(Path.Combine(directory, "clipboard.txt"));
-
-    /// <summary>
-    /// Takes effect at once whatever the disk says, and false, logged, means the next launch will not remember it.
-    /// </summary>
-    public bool Set(bool on)
-    {
-        enabled = on;
-        try
-        {
-            PrivateStorage.Replace(path, temp => File.WriteAllText(temp, (on ? On : Off) + "\n"));
-            return true;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            Log.Write($"The clipboard setting could not be saved to {path}: {e.Message}");
-            return false;
-        }
-    }
-
-    private static bool Load(string file)
-    {
-        string text;
-        try
-        {
-            text = File.ReadAllText(file).Trim();
-        }
-        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
-        {
-            return false;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            Log.Write($"The clipboard setting could not be read from {file}, so the clipboard is not shared: {e.Message}");
-            return false;
-        }
-
-        if (text is not (On or Off))
-        {
-            Log.Write($"The clipboard setting in {file} holds something Edgepad did not write, so the clipboard is not shared");
-        }
-
-        return text == On;
-    }
 }

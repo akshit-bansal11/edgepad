@@ -407,12 +407,29 @@ final class PluginInstallerTests: XCTestCase {
         let updated = try await installer(version: "5.0.1").ensureCurrent()
         XCTAssertEqual(updated.map(\.state), [.restartSessions])
         XCTAssertEqual(settings.text(IntegrationSettings.pluginVersionKey("claude")), "5.0.1")
-        XCTAssertFalse(runner.runs.dropFirst(before).contains { $0.file.hasSuffix("claude") })
+        // Claude Code runs its cached copy, so without these its hooks would keep running the old app.
+        XCTAssertEqual(runner.runs.dropFirst(before).map(\.arguments), PluginInstaller.claudeUpdateArguments)
 
         settings.set(IntegrationSettings.pluginAppKey("claude"), "/old/place/Edgepad")
         let moved = try await installer(version: "5.0.1").ensureCurrent()
         XCTAssertEqual(moved.map(\.state), [.restartSessions])
         XCTAssertEqual(settings.text(IntegrationSettings.pluginAppKey("claude")), app)
+    }
+
+    func testAFailedClaudeUpdateKeepsTheOldStampSoTheNextStartTriesAgain() async throws {
+        _ = try await installer(version: "5.0.0").connect("claude")
+        runner.answer = { _, _ in ProcessResult(exitCode: 1, lastLine: "") }
+
+        let failed = try await installer(version: "5.0.1").ensureCurrent()
+        XCTAssertEqual(failed.map(\.state), [.failed])
+        XCTAssertEqual(settings.text(IntegrationSettings.pluginVersionKey("claude")), "5.0.0")
+
+        runner.answer = { _, _ in ProcessResult(exitCode: 0, lastLine: #"{"outcome":"ok"}"#) }
+        let before = runner.runs.count
+        let retried = try await installer(version: "5.0.1").ensureCurrent()
+        XCTAssertEqual(retried.map(\.state), [.restartSessions])
+        XCTAssertEqual(settings.text(IntegrationSettings.pluginVersionKey("claude")), "5.0.1")
+        XCTAssertEqual(runner.runs.dropFirst(before).map(\.arguments), PluginInstaller.claudeUpdateArguments)
     }
 
     func testEnsureCurrentAsksCodexToTrustAgainOnlyWhenItsHooksChanged() async throws {

@@ -20,11 +20,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     /// No answer to the trust question within this is a no: a Mac left alone must not end up trusting whichever
     /// paired phone happened to try it.
-    private static let trustPromptSeconds: TimeInterval = 60
+    static let trustPromptSeconds: TimeInterval = 60
     /// A click already in flight when the question appears must not land on "Trust".
-    private static let trustButtonDelaySeconds: TimeInterval = 2
+    static let trustButtonDelaySeconds: TimeInterval = 2
     /// How often an open trust question checks whether its session ended under it, as Windows polls its dialog.
-    private static let trustWithdrawPollSeconds: TimeInterval = 0.25
+    static let trustWithdrawPollSeconds: TimeInterval = 0.25
     /// How long before Bluetooth is tried again after it failed to start.
     private static let bluetoothRetrySeconds: TimeInterval = 30
     /// How long a newer copy waits for the one it replaces to exit before it starts listening anyway.
@@ -33,69 +33,68 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private static let permissionPollSeconds: TimeInterval = 1
     private static let welcomedKey = "welcomed"
     private static let lastVersionKey = "lastRunVersion"
-    private static let dailyUpdatesKey = "checkUpdatesDaily"
+    static let dailyUpdatesKey = "checkUpdatesDaily"
     /// "Pair with a QR code", off when unset (5.4.2), so a Mac upgraded from 5.4.0 starts with it off.
-    private static let qrPairingKey = "qrPairing"
+    static let qrPairingKey = "qrPairing"
 
-    private let runningVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0"
+    let runningVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.0.0"
     /// Given the last-connected times, so every way of forgetting phones (Reset PIN included) forgets those too.
-    private lazy var trust = TrustStore.forCurrentUser(connections: lastConnected)
+    lazy var trust = TrustStore.forCurrentUser(connections: lastConnected)
     /// One store for the server and the Security panel, so a level or PIN change is the one the server reads.
-    private let pin = PinStore.forCurrentUser()
+    let pin = PinStore.forCurrentUser()
     /// The Wi-Fi pairings, forgotten with the trusted phones.
-    private let paired = PairedLinks.forCurrentUser()
-    private let lastConnected = LastConnected.forCurrentUser()
-    private let networkSettings = NetworkSettings.forCurrentUser()
+    let paired = PairedLinks.forCurrentUser()
+    let lastConnected = LastConnected.forCurrentUser()
+    let networkSettings = NetworkSettings.forCurrentUser()
     private var statusItem: NSStatusItem?
-    private var host: SessionHost?
+    var host: SessionHost?
     /// The Integrations window's switches and what they run; nothing runs while every one is off.
     private var dashboard: MacDashboard?
     /// Holds the Mac off while another user is switched in or the screen is locked; started once at launch.
     private var sessionWatch: SessionWatch?
     private var server: RfcommServer?
-    private var network: NetworkServer?
-    private var notifier: Notifier?
+    var network: NetworkServer?
+    var notifier: Notifier?
     /// The Wi-Fi row's hint: off, listening, or why not.
-    private var networkHint = NetworkHint.off
+    var networkHint = NetworkHint.off
     private var status = StatusText.starting
     /// The card for the file moving to or from the phone; the menu's Transfers row brings it back after Close.
     private lazy var transfers = TransferPanel()
     /// The menu's "Pair a phone" QR code.
-    private let qrPanel = QrPanel()
+    let qrPanel = QrPanel()
     /// The "allow Edgepad again" line while it is still the status, so a grant clears it whatever language it is in.
     private var updatedNotice: String?
-    private var newerVersion: Version?
-    private let updater = MacUpdater()
-    private weak var updateParent: NSMenuItem?
+    var newerVersion: Version?
+    let updater = MacUpdater()
+    weak var updateParent: NSMenuItem?
     /// Percent of the update downloaded so far, for a menu that opens mid-download. Main thread only.
-    private var updatePercent = 0
-    private let updateChoice = UpdateChoice(
-        path: (FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.path
-            ?? NSHomeDirectory() + "/Library/Application Support") + "/Edgepad/update-choice.txt")
+    var updatePercent = 0
+    let updateChoice = UpdateChoice(
+        path: AppSupport.path + "/Edgepad/update-choice.txt")
     /// The menu-bar item may stay clickable under the app-modal alert, and a second Forget would lift the hold while
     /// the first was still open.
-    private var forgetting = false
+    var forgetting = false
     /// The same guard for the Security panel.
-    private var securing = false
+    var securing = false
     /// And for the macro editor, which is also held like Forget.
     private var editingMacros = false
     /// The first-run question (Wi-Fi and clipboard) is put once input control is settled, a phone has connected or
     /// the owner has opened the menu, so it does not land on top of the system prompts.
-    private var firstRunQuestionDue = false
+    var firstRunQuestionDue = false
     private var bluetoothRetryPending = false
     private var permissionTimer: Timer?
     private var bluetoothPower: BluetoothPower?
-    private var updateTimer: Timer?
+    var updateTimer: Timer?
     private var badged = false
     /// The last inputReady the poll saw, so the phone is told (TEXT 18) only on a change.
     private var lastReady = AXIsProcessTrusted() && CGPreflightPostEventAccess()
     /// A count, not a flag: the Wi-Fi question and the trust question can be open one over the other, and the first to
     /// close must not clear the "!" while the other still waits.
-    private var openQuestions = 0
+    var openQuestions = 0
     /// Set once the owner has opened the menu, which the first-run question waits for at the latest.
-    private var menuSeen = false
+    var menuSeen = false
 
-    private var inputReady: Bool { AXIsProcessTrusted() && CGPreflightPostEventAccess() }
+    var inputReady: Bool { AXIsProcessTrusted() && CGPreflightPostEventAccess() }
 
     /// The menu bar item's rectangle on screen, which the pairing panel grows from; nil when it cannot be found.
     private func statusItemRect() -> NSRect? {
@@ -248,27 +247,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         scheduleUpdateChecks()
     }
 
-    /// The start-up check and the daily timer, both only while "Check for updates daily" is on (a missing setting
-    /// reads as on).
-    private func scheduleUpdateChecks() {
-        updateTimer?.invalidate()
-        updateTimer = nil
-        guard checksDaily else { return }
-        checkForUpdate()
-        updateTimer = Timer.scheduledTimer(withTimeInterval: UpdateCheck.every, repeats: true) { [weak self] _ in
-            self?.checkForUpdate()
-        }
-    }
-
-    private var checksDaily: Bool {
-        UserDefaults.standard.object(forKey: Self.dailyUpdatesKey) as? Bool ?? true
-    }
-
-    @objc private func toggleDailyUpdates() {
-        UserDefaults.standard.set(!checksDaily, forKey: Self.dailyUpdatesKey)
-        scheduleUpdateChecks()
-    }
-
     /// Opening Edgepad again while it runs shows where it is instead of replacing it.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         statusItem?.button?.performClick(nil)
@@ -363,7 +341,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     /// The badge, the tooltip and the "!" that says a question waits.
-    private func refreshButton() {
+    func refreshButton() {
         guard let button = statusItem?.button else { return }
         let missing = !inputReady
         if missing != badged {
@@ -499,40 +477,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         DispatchQueue.main.async { [weak self] in self?.askFirstRunIfDue() }
     }
 
-    /// One row: "Update available" with Install, Later and Skip inside it. While an install runs the row reads the
-    /// download progress and the three are dimmed. An app that cannot replace itself gets "Open the release page"
-    /// in place of Install.
-    private func updateRow(_ version: Version) -> NSMenuItem {
-        let busy = updater.installing
-        let canInstall = busy || (UpdateKey.isSet && MacUpdater.canReplaceSelf())
-        let submenu = NSMenu()
-        let first: (String, Selector) =
-            canInstall
-            ? (tr("Menu_Install", "Install Edgepad %1$@", "\(version)"), #selector(installUpdate))
-            : (tr("Menu_UpdateOpenPage", "Open the release page"), #selector(openRelease))
-        let rows: [(String, Selector)] = [
-            first,
-            (tr("Menu_Later", "Later"), #selector(updateLater)),
-            (tr("Menu_Skip", "Skip this version"), #selector(skipUpdate)),
-        ]
-        for (title, action) in rows { submenu.addItem(busy ? disabled(title) : item(title, action)) }
-        let parent = group(
-            busy ? downloadingTitle(version) : tr("Menu_UpdateAvailable", "Update available: %1$@", "\(version)"),
-            submenu)
-        updateParent = busy ? parent : nil
-        return parent
-    }
-
-    private func downloadingTitle(_ version: Version) -> String {
-        if updatePercent == UpdateDownload.checking {
-            return tr("Menu_Checking", "Checking Edgepad %1$@…", "\(version)")
-        }
-        if updatePercent < 0 {
-            return tr("Menu_DownloadingMb", "Downloading %1$@… %2$@ MB", "\(version)", "\(-1 - updatePercent)")
-        }
-        return tr("Menu_Downloading", "Downloading %1$@… %2$@%%", "\(version)", "\(updatePercent)")
-    }
-
     /// The status in full-strength text: a disabled row is dimmed, and this is the line the owner came to read.
     private func statusRow() -> NSMenuItem {
         let row = disabled(status)
@@ -541,15 +485,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return row
     }
 
-    /// The row says the Mac supports Wi-Fi only; a hint is added only when something needs the owner's eye.
-    private func wifiTitle() -> String {
-        guard networkSettings.load().enabled, let hint = networkHint.problem else {
-            return tr("Menu_Wifi", "Wi-Fi connections")
-        }
-        return tr("Menu_WifiHint", "Wi-Fi connections (%1$@)", hint)
-    }
-
-    private func setStatus(_ text: String) {
+    func setStatus(_ text: String) {
         // A session that ends resets the line to Waiting; with Bluetooth off, that would hide why nothing connects.
         status =
             text == StatusText.waiting && bluetoothOff ? StatusText.bluetoothProblem(denied: false, off: true) : text
@@ -559,19 +495,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    private func item(_ title: String, _ action: Selector) -> NSMenuItem {
+    func item(_ title: String, _ action: Selector) -> NSMenuItem {
         let row = NSMenuItem(title: title, action: action, keyEquivalent: "")
         row.target = self
         return row
     }
 
-    private func group(_ title: String, _ submenu: NSMenu) -> NSMenuItem {
+    func group(_ title: String, _ submenu: NSMenu) -> NSMenuItem {
         let row = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         row.submenu = submenu
         return row
     }
 
-    private func disabled(_ title: String) -> NSMenuItem {
+    func disabled(_ title: String) -> NSMenuItem {
         let row = NSMenuItem(title: title, action: nil, keyEquivalent: "")
         row.isEnabled = false
         return row
@@ -582,75 +518,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return AXIsProcessTrustedWithOptions([key: true] as CFDictionary)
     }
 
-    private func open(_ text: String) {
+    func open(_ text: String) {
         guard let url = URL(string: text) else { return }
         NSWorkspace.shared.open(url)
-    }
-
-    private func checkForUpdate() {
-        UpdateCheck.latest { [weak self] version in
-            DispatchQueue.main.async {
-                guard let self, let version, UpdateCheck.isNewer(version, than: self.runningVersion) else { return }
-                self.newerVersion = version
-                // One notification per version, and none for a skipped version or while "Later" holds.
-                if !self.updateChoice.wasNotified(version), self.updateChoice.shouldShow(version, now: Date()) {
-                    Log.write("Edgepad \(version) is available")
-                    self.updateChoice.markNotified(version)
-                    self.notifier?.post(
-                        id: "update", title: tr("Note_UpdateTitle", "Edgepad %1$@ is available", "\(version)"),
-                        body: tr("Note_UpdateBody", "Click to open the download page."))
-                }
-            }
-        }
-    }
-
-    @objc private func updateLater() {
-        updateChoice.later(now: Date())
-    }
-
-    @objc private func skipUpdate() {
-        if let version = newerVersion { updateChoice.skip(version) }
-    }
-
-    @objc private func installUpdate() {
-        guard let version = newerVersion else { return }
-        let decision = UpdatePolicy.decide(
-            offered: version, running: runningVersion, skipped: nil, keySet: UpdateKey.isSet)
-        switch decision {
-        case .install:
-            break
-        case .installNeedsMajorConfirm:
-            let alert = NSAlert()
-            alert.messageText = tr(
-                "Alert_MajorTitle", "Edgepad %1$@ needs the phone app updated too.", "\(version)")
-            alert.informativeText = tr(
-                "Alert_MajorBody", "Install both together, or the phone and this Mac will not connect.")
-            alert.addButton(withTitle: tr("Common_Install", "Install"))
-            alert.addButton(withTitle: tr("Common_Cancel", "Cancel"))
-            NSApp.activate(ignoringOtherApps: true)
-            guard alert.runModal() == .alertFirstButtonReturn else { return }
-        case .noKey, .notNewer, .skipped:
-            openRelease()
-            return
-        }
-        updatePercent = UpdateDownload.checking
-        updater.install(
-            version,
-            progress: { [weak self] value in
-                guard let self else { return }
-                self.updatePercent = value
-                self.updateParent?.title = self.downloadingTitle(version)
-            },
-            done: { [weak self] failure in
-                guard let failure else { return }
-                self?.notifier?.post(
-                    id: "update", title: tr("Note_NotUpdated", "Edgepad was not updated"), body: failure)
-            }
-        )
-    }
-
-    @objc private func openRelease() {
-        open(UpdateCheck.latestUrl)
     }
 
     @objc private func showAbout() {
@@ -681,7 +551,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     /// Registers or unregisters the login item, and says so when macOS wants the owner's approval or refuses.
-    private func setLogin(_ on: Bool) {
+    func setLogin(_ on: Bool) {
         do {
             if on {
                 try SMAppService.mainApp.register()
@@ -702,7 +572,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     /// A one-button alert titled with what happened.
-    private func tell(_ title: String, _ text: String, style: NSAlert.Style = .warning) {
+    func tell(_ title: String, _ text: String, style: NSAlert.Style = .warning) {
         let alert = NSAlert()
         alert.alertStyle = style
         alert.messageText = title
@@ -728,183 +598,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func openSupport() {
         open(Self.supportLink)
-    }
-
-    /// Asked first because it cannot be undone: every phone after it has to be trusted again. The connected phone,
-    /// and any still being asked about, is hung up on, and connections are refused, while the question is open. If
-    /// the trust file cannot be removed the owner is told, and the store refuses every phone until a later Forget
-    /// succeeds. Reached from the Security window; true when the phones were forgotten (or the attempt was made).
-    private func confirmForget() -> Bool {
-        guard !forgetting else { return false }
-        forgetting = true
-        // A connected phone is a keyboard and could press Return or Escape on this dialog, so the owner could
-        // never forget it. Hanging up is not enough, since the phone is still trusted and reconnects within
-        // seconds, so nothing may connect until the question is answered.
-        host?.holdOff()
-        defer {
-            host?.resume()
-            forgetting = false
-        }
-        let alert = NSAlert()
-        alert.alertStyle = .warning
-        alert.messageText = tr("Alert_ForgetAll", "Forget all trusted phones?")
-        let phones = trust.trustedPhones
-        let which =
-            phones.isEmpty
-            ? tr("Alert_TheTrustedPhones", "the trusted phones")
-            : tr("Alert_EveryTrustedPhone", "every trusted phone (%1$@)", phones.joined(separator: ", "))
-        alert.informativeText = tr(
-            "Alert_ForgetAllBody",
-            "Forget %1$@? Each phone, this one included, will have to be trusted here again before it can use "
-                + "this Mac.", which)
-        // Cancel is first, so it is the default: a stray Return forgets nothing.
-        alert.addButton(withTitle: tr("Common_Cancel", "Cancel"))
-        alert.addButton(withTitle: tr("Common_Forget", "Forget")).hasDestructiveAction = true
-        NSApp.activate(ignoringOtherApps: true)
-        let answer = alert.runModal()
-        alert.window.orderOut(nil)
-        guard answer == .alertSecondButtonReturn else { return false }
-        let forgotten = trust.forget()
-        // A forgotten phone that had entered the PIN would otherwise skip it at level 2 after one mistaken yes.
-        let verifiedForgotten = pin.forgetVerified()
-        // Started before the hold ends (the defer above), so there is no instant in which a connection would
-        // be taken.
-        host?.stayQuiet()
-        if !forgotten {
-            tell(
-                tr("Alert_ForgetFailed", "Could not forget the trusted phones"),
-                tr(
-                    "Alert_ForgetFailedBody",
-                    "Their file could not be removed or emptied. No phone can connect while Edgepad stays running, "
-                        + "but those phones will be trusted again when Edgepad starts. Choose Forget all trusted "
-                        + "phones again, or delete the file yourself:\n\n%1$@", trust.filePath),
-                style: .critical)
-        }
-        // The Wi-Fi pairings too, or a forgotten phone would resume its link and only meet the trust question, not
-        // a new pairing. Still under the hold and the quiet period, so none can pair meanwhile.
-        forgetPairedLinks()
-        if !verifiedForgotten {
-            tell(
-                tr("Alert_ForgetPinFailed", "Could not forget the phones that entered the PIN"),
-                tr(
-                    "Alert_ForgetPinFailedBody",
-                    "Their list could not be removed. While Edgepad stays running every phone is asked for the PIN "
-                        + "on every connection, but those phones will skip it at “PIN once per phone” again when "
-                        + "Edgepad starts. Choose Forget all trusted phones again, or delete pin-verified.txt "
-                        + "yourself from:\n\n%1$@", pin.folder),
-                style: .critical)
-        }
-        return true
-    }
-
-    /// Every trusted phone with the name the owner knows it by: a Wi-Fi phone's pairing name, else its address.
-    private func trustedList() -> [(address: String, name: String, shown: String)] {
-        let names = Dictionary(
-            paired.list().map { ("link:" + $0.id.lowercased(), $0.name) }, uniquingKeysWith: { first, _ in first })
-        let last = lastConnected.snapshot()
-        return trust.trustedPhones.map { address in
-            let name = names[address.lowercased()] ?? address
-            return (
-                address: address, name: name,
-                shown: LastConnected.rowText(name: name, last: last(address))
-            )
-        }
-    }
-
-    /// Forgets one phone after asking. The Security window already holds phones off, so nothing can answer. The
-    /// forgotten phone, and only it, is then refused for the quiet period of Forget all.
-    private func confirmForgetOne(_ address: String, _ name: String) -> Bool {
-        guard !forgetting else { return false }
-        forgetting = true
-        defer { forgetting = false }
-        let alert = NSAlert()
-        alert.alertStyle = .warning
-        alert.messageText = tr("Alert_ForgetOne", "Forget %1$@?", name)
-        alert.informativeText = tr(
-            "Alert_ForgetOneBody", "It will have to be trusted here again before it can use this Mac.")
-        alert.addButton(withTitle: tr("Common_Cancel", "Cancel"))
-        alert.addButton(withTitle: tr("Common_Forget", "Forget")).hasDestructiveAction = true
-        NSApp.activate(ignoringOtherApps: true)
-        let answer = alert.runModal()
-        alert.window.orderOut(nil)
-        guard answer == .alertSecondButtonReturn else { return false }
-        var failed = !trust.forgetOne(address)
-        failed = !pin.forgetVerified(address) || failed
-        if address.lowercased().hasPrefix("link:") {
-            failed = !paired.forgetOne(String(address.dropFirst(5))) || failed
-        }
-        host?.stayQuiet(for: address)
-        if failed {
-            tell(
-                tr("Alert_ForgetOneFailed", "Could not forget %1$@", name),
-                tr(
-                    "Alert_ForgetOneFailedBody",
-                    "A file could not be rewritten, so it may still be trusted. The log has the reason."),
-                style: .critical)
-        }
-        return true
-    }
-
-    @objc private func showPairQr() {
-        guard let network else { return }
-        qrPanel.open(network)
-    }
-
-    /// The Pair with a QR code switch. Turning it on first shows the risks and asks once; Cancel leaves it off. Off
-    /// takes effect at once: an open QR panel closes, killing its code, and the Mac refuses QR pairings. Phones
-    /// already paired stay paired either way.
-    @objc private func toggleQrPairing() {
-        let on = !UserDefaults.standard.bool(forKey: Self.qrPairingKey)
-        if on {
-            let alert = NSAlert()
-            alert.alertStyle = .warning
-            alert.messageText = QrPairing.settingName
-            alert.informativeText = QrPairing.risks
-            alert.addButton(withTitle: tr("Alert_TurnOn", "Turn on"))
-            alert.addButton(withTitle: tr("Common_Cancel", "Cancel"))
-            NSApp.activate(ignoringOtherApps: true)
-            let answer = alert.runModal()
-            alert.window.orderOut(nil)
-            guard answer == .alertFirstButtonReturn else { return }
-        }
-        UserDefaults.standard.set(on, forKey: Self.qrPairingKey)
-        network?.qr.allowed = on
-        if !on {
-            qrPanel.close()
-        }
-    }
-
-    /// Held like Forget, for the same reason: a connected phone is a keyboard and could answer the panel.
-    @objc private func showSecurity() {
-        guard !securing else { return }
-        securing = true
-        host?.holdOff()
-        defer {
-            host?.resume()
-            securing = false
-        }
-        SecurityPanel(
-            pin: pin, trust: trust, forgetPairings: { [weak self] in self?.forgetPairedLinks() },
-            forgetAll: { [weak self] in self?.confirmForget() ?? false },
-            phones: { [weak self] in self?.trustedList() ?? [] },
-            forgetOne: { [weak self] in self?.confirmForgetOne($0, $1) ?? false },
-            hangUp: { [weak self] in self?.host?.stayQuiet() }
-        ).run()
-    }
-
-    /// Forgets the Wi-Fi pairings, and tells the owner when they could not be. Every way of forgetting phones
-    /// (Forget all trusted phones, Reset PIN in the Security panel) goes through here.
-    private func forgetPairedLinks() {
-        guard !paired.forget() else { return }
-        tell(
-            tr("Alert_PairingsFailed", "Could not forget the Wi-Fi pairings"),
-            tr(
-                "Alert_PairingsFailedBody",
-                "Their file could not be removed or emptied. Paired phones cannot reconnect over Wi-Fi while "
-                    + "Edgepad stays running, but they will be able to again the next time it starts. Choose Forget "
-                    + "all trusted phones again, or delete paired-links.txt and pairings.txt yourself "
-                    + "from:\n\n%1$@", paired.folder),
-            style: .critical)
     }
 
     /// Held like the Security panel, for the same reason, and guarded against a second click under the modal alert.
@@ -1012,116 +705,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         MacroEditorWindow(store: host.macros).run()
     }
 
-    /// The Wi-Fi switch. Turning it on says first what will happen, since macOS may ask about it; a no there leaves
-    /// it off.
-    @objc private func toggleNetwork() {
-        let on = !networkSettings.load().enabled
-        if on
-            && !confirmNetwork(
-                yes: tr("Alert_TurnOn", "Turn on"), no: tr("Common_Cancel", "Cancel"), clipboard: false
-            ).allowed
-        {
-            return
-        }
-        saveNetwork(on)
-    }
-
-    /// Puts the first-run question once input control is settled, a phone has connected or the menu was opened.
-    private func askFirstRunIfDue() {
-        guard firstRunQuestionDue, openQuestions == 0, inputReady || host?.hasPhone == true || menuSeen else {
-            return
-        }
-        firstRunQuestionDue = false
-        askAboutNetwork()
-    }
-
-    /// The first run's one question, in two separate choices: Wi-Fi, and sharing the clipboard. Nothing listens until
-    /// it is answered, and either answer is saved, so it is never asked again; the menu is the way back.
-    private func askAboutNetwork() {
-        let answer = confirmNetwork(yes: tr("Alert_Allow", "Allow"), no: tr("Alert_NotNow", "Not Now"), clipboard: true)
-        if let share = answer.clipboard {
-            ClipboardSetting.enabled = share
-        }
-        // Off until ticked; a failure is told by setLogin and leaves it off.
-        if answer.login == true {
-            setLogin(true)
-        }
-        saveNetwork(answer.allowed)
-    }
-
-    /// Says what turning Wi-Fi on will do. `allowed` is true only for `yes`; `clipboard` is the checkbox, asked on
-    /// the first run only, off until ticked.
-    private func confirmNetwork(
-        yes: String, no: String, clipboard: Bool
-    ) -> (allowed: Bool, clipboard: Bool?, login: Bool?) {
-        let alert = NSAlert()
-        alert.messageText = tr("Alert_Network", "Let phones find this laptop?")
-        alert.informativeText = tr(
-            "Alert_NetworkBody",
-            "Wi-Fi only on a Mac: USB tethering needs a driver macOS does not include. Phones on the same Wi-Fi "
-                + "will be able to find this Mac and ask to pair. Nothing connects without the pairing code typed "
-                + "here. macOS may ask whether Edgepad may find devices on your local network, and the firewall "
-                + "whether it may accept incoming connections: allow both.")
-        var box: NSButton?
-        var loginBox: NSButton?
-        if clipboard {
-            let share = NSButton(
-                checkboxWithTitle: tr("Menu_Clipboard", "Share clipboard"), target: nil, action: nil)
-            share.state = .off
-            let note = NSTextField(
-                wrappingLabelWithString: tr(
-                    "Menu_ClipboardTip", "Copy on one, paste on the other: text and images."))
-            note.textColor = .secondaryLabelColor
-            note.preferredMaxLayoutWidth = 280
-            let login = NSButton(
-                checkboxWithTitle: tr("Menu_Login", "Start at login"), target: nil, action: nil)
-            login.state = .off
-            let stack = NSStackView(views: [share, note, login])
-            stack.orientation = .vertical
-            stack.alignment = .leading
-            stack.spacing = 4
-            stack.setFrameSize(NSSize(width: 280, height: stack.fittingSize.height))
-            alert.accessoryView = stack
-            box = share
-            loginBox = login
-        }
-        // The no is first, so it is the default: a stray Return turns nothing on.
-        alert.addButton(withTitle: no)
-        alert.addButton(withTitle: yes)
-        openQuestions += 1
-        refreshButton()
-        NSApp.activate(ignoringOtherApps: true)
-        let answer = alert.runModal()
-        alert.window.orderOut(nil)
-        openQuestions -= 1
-        refreshButton()
-        return (answer == .alertSecondButtonReturn, box.map { $0.state == .on }, loginBox.map { $0.state == .on })
-    }
-
-    /// Saves the owner's answer and acts on it. A setting that cannot be saved leaves things as they were.
-    private func saveNetwork(_ on: Bool) {
-        guard networkSettings.setEnabled(on) else {
-            tell(
-                tr("Alert_SaveFailed", "Could not save the setting"),
-                tr("Alert_SaveFailedBody", "Nothing was changed. The log has the reason."), style: .critical)
-            return
-        }
-        applyNetwork()
-    }
-
-    /// Listens or stops as network.txt says, and words the row's hint for it.
-    private func applyNetwork() {
-        guard let network else { return }
-        let config = networkSettings.load()
-        guard config.enabled else {
-            network.stop()
-            networkHint = .off
-            return
-        }
-        networkHint = .starting
-        network.start(port: config.port) { [weak self] hint in self?.networkHint = hint }
-    }
-
     /// While an install runs, asks first. Quit anyway stops the install, whose cleanup removes the partial download,
     /// and the app ends once that is done.
     @objc private func quit() {
@@ -1136,76 +719,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NSApp.activate(ignoringOtherApps: true)
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         updater.cancelForQuit { NSApp.terminate(nil) }
-    }
-
-    /// Asks whether to trust `phone`, and waits. Called by the session while it holds the phone's HELLO_ACK. A
-    /// session that ends meanwhile (`ended`: a hold, a hang-up) is a no too, and takes the question down.
-    private func askTrust(_ phone: String, _ ended: Cancellation) -> Bool {
-        guard !ended.isCancelled else { return false }
-        setStatus(StatusText.asking(phone))
-        // The alert may stay behind another app, so it is also said in a notification and by the "!" in the bar.
-        notifier?.post(
-            id: "trust", title: tr("Note_TrustTitle", "Trust %1$@?", phone),
-            body: tr("Note_TrustBody", "%1$@ wants to connect. Choose Trust or Don’t Trust.", phone))
-        openQuestions += 1
-        refreshButton()
-        defer {
-            openQuestions -= 1
-            refreshButton()
-            notifier?.withdraw(id: "trust")
-        }
-        let alert = NSAlert()
-        alert.alertStyle = .warning
-        alert.messageText = tr("Alert_Trust", "Trust %1$@?", phone)
-        let whatIsTrusted =
-            phone.contains("\"")
-            ? tr(
-                "Alert_TrustQuoted",
-                "The name in quotes is only what the phone calls itself; the address is what will be trusted.")
-            : tr("Alert_TrustAddress", "The address is what will be trusted.")
-        alert.informativeText = tr(
-            "Alert_TrustBody",
-            "%1$@ is asking to control this Mac’s pointer and keyboard. %2$@ Trust it only if it is yours. "
-                + "With no answer in %3$@ seconds, it is not trusted.",
-            phone, whatIsTrusted, "\(Int(Self.trustPromptSeconds))")
-        // Don't Trust is first, so it is the default: a stray Return trusts nothing.
-        alert.addButton(withTitle: tr("Common_DontTrust", "Don’t Trust"))
-        let trustButton = alert.addButton(withTitle: tr("Common_Trust", "Trust"))
-        trustButton.isEnabled = false
-        // .common modes so the timers fire inside the modal loop. The time limit is checked by the poll below rather
-        // than aborted by a one-shot timer, which would end a Security panel opened over the question instead.
-        let deadline = Date().addingTimeInterval(Self.trustPromptSeconds)
-        let enable = Timer(timeInterval: Self.trustButtonDelaySeconds, repeats: false) { _ in
-            trustButton.isEnabled = true
-        }
-        // Polled on the main run loop rather than called back from end(), which can run inside another dialog's
-        // action (Security holds phones off before its panel opens) where an abort would end the wrong loop. The
-        // window goes at once; the loop is aborted only while it is this alert's, so a panel opened over the
-        // question keeps its own, and the alert's loop ends at the next tick after that panel closes.
-        let withdraw = Timer(timeInterval: Self.trustWithdrawPollSeconds, repeats: true) { _ in
-            guard ended.isCancelled || Date() >= deadline else { return }
-            alert.window.orderOut(nil)
-            if NSApp.modalWindow === alert.window {
-                NSApp.abortModal()
-            }
-        }
-        RunLoop.main.add(enable, forMode: .common)
-        RunLoop.main.add(withdraw, forMode: .common)
-        // Raised by a Bluetooth event while another app is in front, which macOS may not let take the foreground.
-        alert.window.level = .floating
-        NSApp.activate(ignoringOtherApps: true)
-        let answer = alert.runModal()
-        // abortModal() ends the loop but leaves the window up, still looking like a question nobody will hear.
-        alert.window.orderOut(nil)
-        enable.invalidate()
-        withdraw.invalidate()
-        if ended.isCancelled {
-            // A Trust click that raced the hold counts for nothing: the session is gone and reads no answer.
-            Log.write("Withdrew the trust question about \(phone): its session ended")
-            return false
-        }
-        let trusted = answer == .alertSecondButtonReturn
-        Log.write(trusted ? "The owner trusted \(phone)" : "The owner did not trust \(phone)")
-        return trusted
     }
 }

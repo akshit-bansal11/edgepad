@@ -82,9 +82,7 @@ public final class PinStore {
     }
 
     public static func forCurrentUser() -> PinStore {
-        let support =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.path
-            ?? NSHomeDirectory() + "/Library/Application Support"
+        let support = AppSupport.path
         return PinStore(directory: support + "/Edgepad")
     }
 
@@ -277,7 +275,7 @@ public final class PinStore {
         guard let parsed = parse(stored),
             let actual = derive(pin, salt: parsed.salt, iterations: parsed.iterations, length: parsed.hash.count)
         else { return false }
-        return equalInConstantTime(actual, parsed.hash)
+        return LinkCrypto.fixedTimeEquals(actual, parsed.hash)
     }
 
     private static func derive(_ pin: Pin, salt: [UInt8], iterations: UInt32, length: Int) -> [UInt8]? {
@@ -296,16 +294,6 @@ public final class PinStore {
             length
         )
         return status == Int32(kCCSuccess) ? derived : nil
-    }
-
-    /// Looks at every byte whatever it finds, so how long a wrong answer takes says nothing about how wrong it was.
-    private static func equalInConstantTime(_ a: [UInt8], _ b: [UInt8]) -> Bool {
-        guard a.count == b.count else { return false }
-        var difference: UInt8 = 0
-        for index in a.indices {
-            difference |= a[index] ^ b[index]
-        }
-        return difference == 0
     }
 
     /// Splits `pbkdf2-sha256$<iterations>$<saltB64>$<hashB64>`; nil for anything else.

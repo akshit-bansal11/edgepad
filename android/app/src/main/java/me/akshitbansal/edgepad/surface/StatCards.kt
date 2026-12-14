@@ -8,7 +8,9 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.text.TextPaint
 import android.util.TypedValue
+import me.akshitbansal.edgepad.ALPHA_SHIFT
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.StatsRing
@@ -228,8 +230,6 @@ class StatCards(
 
     private companion object {
         const val OPAQUE = 255
-        const val RGB_MASK = 0x00FFFFFF
-        const val ALPHA_SHIFT = 24
         const val FILL_ALPHA = 56
         const val FULL = 100
         const val STROKE_DP = 1.5f

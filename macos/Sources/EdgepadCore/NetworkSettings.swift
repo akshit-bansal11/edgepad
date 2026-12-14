@@ -17,9 +17,7 @@ public final class NetworkSettings {
     }
 
     public static func forCurrentUser() -> NetworkSettings {
-        let support =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.path
-            ?? NSHomeDirectory() + "/Library/Application Support"
+        let support = AppSupport.path
         return NetworkSettings(path: support + "/Edgepad/network.txt")
     }
 

@@ -83,14 +83,7 @@ public enum UpdateVerifier {
 
     /// Equal 32-byte hashes, compared without stopping at the first difference.
     public static func hashesMatch(_ a: Data, _ b: Data) -> Bool {
-        guard a.count == 32, b.count == 32 else {
-            return false
-        }
-        var difference: UInt8 = 0
-        for (x, y) in zip(a, b) {
-            difference |= x ^ y
-        }
-        return difference == 0
+        a.count == 32 && LinkCrypto.fixedTimeEquals([UInt8](a), [UInt8](b))
     }
 
     private static func parseLine(_ line: [UInt8]) -> (Data, String)? {

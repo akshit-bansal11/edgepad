@@ -19,10 +19,13 @@ import me.akshitbansal.edgepad.link.LimitWindow
 import me.akshitbansal.edgepad.link.StatsFormat
 import me.akshitbansal.edgepad.link.StatsRing
 import me.akshitbansal.edgepad.link.StatsSample
+import me.akshitbansal.edgepad.overlayLook
 import me.akshitbansal.edgepad.protocol.AgentToken
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.screens.LimitWindowLabel
 import me.akshitbansal.edgepad.screens.words
+import me.akshitbansal.edgepad.widget
+import me.akshitbansal.edgepad.widgetOn
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -570,7 +573,7 @@ class WidgetPainter private constructor(
         scale: Float,
     ) {
         val slot = slots.firstOrNull { it.widget == widget } ?: return
-        val (bw, bh) = baseSize(widget, w, h, kit.density, kit.fontScale, slot.look)
+        val (bw, bh) = baseSize(widget, kit.density, kit.fontScale, slot.look)
         val widthChanged = slot.box.width() != bw
         slot.box.set(cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)
         slot.drawScale = fitScale(scale, bw, bh, w, h)
@@ -674,18 +677,9 @@ class WidgetPainter private constructor(
         /** The week window, the one the AI overlay shows beside the shortest. */
         private val WEEK = LimitWindow.Minutes(10_080)
 
-        private const val PORTRAIT_WIDTH_DP = 260f
-        private const val PORTRAIT_SHARE = 0.6f
-        private const val LANDSCAPE_WIDTH_DP = 220f
-        private const val LANDSCAPE_SHARE = 0.3f
-
-        /** The most of the surface's height a box may take, so a short screen gets the one-line form. */
-        private const val HEIGHT_SHARE = 0.15f
-
         /**
-         * A widget's box on a surface [w] by [h] px, in px: no wider than 260 dp or 60 percent of the width upright,
-         * 220 dp or 30 percent sideways, then times [scale] as far as the screen allows. A [look] whose style has a
-         * tile is that tile's size instead. The layout editor draws its boxes from the same numbers.
+         * A widget's box on a surface [w] by [h] px, in px: its [look]'s tile, times [scale] as far as the screen
+         * allows. The layout editor draws its boxes from the same numbers.
          */
         fun boxSize(
             widget: SurfaceWidget,
@@ -696,7 +690,7 @@ class WidgetPainter private constructor(
             fontScale: Float = 1f,
             look: OverlayLook = OverlayLook(Overlay.of(widget), 0, 0, 1f),
         ): Pair<Float, Float> {
-            val (bw, bh) = baseSize(widget, w, h, density, fontScale, look)
+            val (bw, bh) = baseSize(widget, density, fontScale, look)
             val s = fitScale(scale, bw, bh, w, h)
             return bw * s to bh * s
         }
@@ -712,67 +706,26 @@ class WidgetPainter private constructor(
 
         private fun baseSize(
             widget: SurfaceWidget,
-            w: Float,
-            h: Float,
             density: Float,
             fontScale: Float,
             look: OverlayLook,
         ): Pair<Float, Float> {
             // A larger system font grows the boxes with it, so their captions keep their room (UX-69).
-            val grow = fontScale.coerceIn(1f, MAX_FONT_GROW)
+            val unit = tileUnitDp(widget) * density * fontScale.coerceIn(1f, MAX_FONT_GROW)
             val tile = tileBounds(widget, look)
-            if (tile != null) {
-                val unit = tileUnitDp(widget) * density * grow
-                return tile.width * unit to tile.height * unit
-            }
-            val width =
-                grow *
-                    if (w > h) {
-                        minOf(LANDSCAPE_WIDTH_DP * density, LANDSCAPE_SHARE * w)
-                    } else {
-                        minOf(PORTRAIT_WIDTH_DP * density, PORTRAIT_SHARE * w)
-                    }
-            val natural =
-                when (widget) {
-                    SurfaceWidget.CLOCK -> CLOCK_HEIGHT_DP * grow
-
-                    SurfaceWidget.NETWORK -> NETWORK_HEIGHT_DP * grow
-
-                    // Two rows, the shortest window over the week, each with its reset line.
-                    SurfaceWidget.AI -> AI_HEIGHT_DP * grow
-
-                    // Four square cards across the width, so the box is as tall as one card.
-                    SurfaceWidget.SYSTEM -> (width / density - (CARDS - 1) * CARD_GAP_DP) / CARDS
-                }
-            // Hidden stat cards close up: the box is as wide as the cards left, each the size four would have.
-            val cards =
-                if (widget == SurfaceWidget.SYSTEM) {
-                    STAT_PARTS.count { OverlayRules.shows(Overlay.STATS, look.hidden, it) }
-                } else {
-                    CARDS
-                }
-            val boxWidth =
-                if (cards in 1 until CARDS) {
-                    (cards * natural + (cards - 1) * CARD_GAP_DP) * density
-                } else {
-                    width
-                }
-            return boxWidth to minOf(natural * density, HEIGHT_SHARE * h)
+            return tile.width * unit to tile.height * unit
         }
 
-        /** [look]'s tile, or null while its style still draws in the classic box sized here. */
+        /** [look]'s tile, in its design units. */
         private fun tileBounds(
             widget: SurfaceWidget,
             look: OverlayLook,
-        ): TileBounds? =
+        ): TileBounds =
             when (widget) {
-                SurfaceWidget.CLOCK -> if (ClockTiles.classic(look)) null else ClockTiles.bounds(look)
-                SurfaceWidget.SYSTEM, SurfaceWidget.NETWORK -> statNetBounds(look)
-                SurfaceWidget.AI -> if (AiTiles.classic(look)) null else AiTiles.bounds(look)
+                SurfaceWidget.CLOCK -> ClockTiles.bounds(look)
+                SurfaceWidget.SYSTEM, SurfaceWidget.NETWORK -> StatNetTiles.bounds(look)
+                SurfaceWidget.AI -> AiTiles.bounds(look)
             }
-
-        private fun statNetBounds(look: OverlayLook): TileBounds? =
-            if (StatNetTiles.classic(look)) null else StatNetTiles.bounds(look)
 
         private fun tileUnitDp(widget: SurfaceWidget): Float =
             when (widget) {
@@ -785,10 +738,6 @@ class WidgetPainter private constructor(
         internal const val CARD_GAP_DP = 6f
 
         private const val MAX_FONT_GROW = 1.5f
-        private const val CLOCK_HEIGHT_DP = 72f
-        private const val NETWORK_HEIGHT_DP = 36f
-        private const val AI_HEIGHT_DP = 120f
-        private const val CARDS = 4
         private val STAT_PARTS = arrayOf(OverlayPart.CPU, OverlayPart.GPU, OverlayPart.RAM, OverlayPart.VRAM)
         private val NET_PARTS = arrayOf(OverlayPart.DOWNLOAD, OverlayPart.UPLOAD)
         private const val DOWN_ARROW = "↓"

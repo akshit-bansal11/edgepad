@@ -12,13 +12,20 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeProvider
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import me.akshitbansal.edgepad.ALPHA_SHIFT
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.buzz
+import me.akshitbansal.edgepad.overlayAt
+import me.akshitbansal.edgepad.overlayLook
+import me.akshitbansal.edgepad.overlayOn
+import me.akshitbansal.edgepad.overlayScale
 import me.akshitbansal.edgepad.protocol.BatteryKind
+import me.akshitbansal.edgepad.resetOverlays
+import me.akshitbansal.edgepad.setOverlayAt
 import me.akshitbansal.edgepad.surface.BatteryChips
 import me.akshitbansal.edgepad.surface.BatteryRow
 import me.akshitbansal.edgepad.surface.BatteryStrip
@@ -773,7 +780,6 @@ object OverlayLayoutScreen {
             const val DASH_DP = 6f
             const val DASH_GAP_DP = 4f
             const val DIM = 0.38f
-            const val ALPHA_SHIFT = 24
             const val DIAL_GAP_DP = 16f
             const val TOP_CENTRE = 0.5f
             const val TOP_REACH = 1.5f

@@ -33,10 +33,6 @@ public final class IntegrationSettings {
         "pluginVersion." + agent
     }
 
-    public static func pluginNodeKey(_ agent: String) -> String {
-        "pluginNode." + agent
-    }
-
     /// The app executable last stamped as `__APP__` for the agent.
     public static func pluginAppKey(_ agent: String) -> String {
         "pluginApp." + agent

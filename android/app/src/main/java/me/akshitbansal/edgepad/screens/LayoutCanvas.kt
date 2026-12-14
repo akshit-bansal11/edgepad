@@ -7,6 +7,7 @@ import android.graphics.RectF
 import android.text.TextPaint
 import android.view.View
 import me.akshitbansal.edgepad.Palette
+import me.akshitbansal.edgepad.SHADE
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import kotlin.math.abs
@@ -32,7 +33,7 @@ internal abstract class LayoutCanvas(
     protected val lift =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.faint
-            setShadowLayer(LIFT_BLUR_DP * density, 0f, LIFT_DROP_DP * density, SHADOW)
+            setShadowLayer(LIFT_BLUR_DP * density, 0f, LIFT_DROP_DP * density, SHADE)
         }
     protected val text: TextPaint = Type.pieceLabel(resources.displayMetrics)
 
@@ -100,7 +101,6 @@ internal abstract class LayoutCanvas(
         const val EPSILON = 1e-3f
         const val LIFT_BLUR_DP = 12f
         const val LIFT_DROP_DP = 6f
-        const val SHADOW = 0x59000000
 
         /** [snap] without a view, for [Nudge]: the grid point or centre nearest [px], as a fraction of [extent]. */
         fun snapFraction(

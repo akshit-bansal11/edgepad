@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
+import me.akshitbansal.edgepad.ALPHA_SHIFT
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.protocol.ActionId
@@ -371,7 +372,6 @@ class SurfacePainter(
 
     companion object {
         private const val MAX_ALPHA = 255
-        private const val ALPHA_SHIFT = 24
 
         /** The lit lock's round tint. */
         private const val LOCK_TINT_DP = 44f

@@ -266,4 +266,39 @@ internal sealed partial class TrayContext
         laterRow.Enabled = !busy;
         skipRow.Enabled = !busy;
     }
+
+    /// <summary>
+    /// Once now and once a day after, for a tray app that is left running for weeks; neither when the owner has turned
+    /// "Check for updates daily" off.
+    /// </summary>
+    private void StartUpdateChecks()
+    {
+        if (updateSetting.Enabled)
+        {
+            updateTimer.Start();
+            _ = CheckForUpdateAsync();
+        }
+    }
+
+    /// <summary>
+    /// The Check for updates daily switch. Off stops the daily timer; on starts it and checks once now. It holds from
+    /// this moment whether or not it could be saved.
+    /// </summary>
+    private void SaveCheckUpdates(bool on)
+    {
+        if (!updateSetting.Set(on))
+        {
+            Balloon(Strings.Balloon_CheckUpdatesNotSaved, ToolTipIcon.Warning);
+        }
+
+        if (on)
+        {
+            updateTimer.Start();
+            _ = CheckForUpdateAsync();
+        }
+        else
+        {
+            updateTimer.Stop();
+        }
+    }
 }

@@ -7,28 +7,19 @@ import me.akshitbansal.edgepad.link.migrateSaved
 import me.akshitbansal.edgepad.screens.ControlsPlan
 import me.akshitbansal.edgepad.screens.FnMode
 import me.akshitbansal.edgepad.screens.KeyboardSize
-import me.akshitbansal.edgepad.surface.ClockHours
 import me.akshitbansal.edgepad.surface.CornerSlots
 import me.akshitbansal.edgepad.surface.DialKind
 import me.akshitbansal.edgepad.surface.Gesture
 import me.akshitbansal.edgepad.surface.GestureAction
 import me.akshitbansal.edgepad.surface.KeyValues
-import me.akshitbansal.edgepad.surface.LookCodec
 import me.akshitbansal.edgepad.surface.MediaPiece
 import me.akshitbansal.edgepad.surface.NO_DIAL
-import me.akshitbansal.edgepad.surface.Overlay
-import me.akshitbansal.edgepad.surface.OverlayCatalogue
-import me.akshitbansal.edgepad.surface.OverlayFont
-import me.akshitbansal.edgepad.surface.OverlayKeys
-import me.akshitbansal.edgepad.surface.OverlayLayout
-import me.akshitbansal.edgepad.surface.OverlayLook
 import me.akshitbansal.edgepad.surface.OverlayLookMigration
 import me.akshitbansal.edgepad.surface.OverlayRules
 import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.Profile
 import me.akshitbansal.edgepad.surface.Seek
 import me.akshitbansal.edgepad.surface.Strokes
-import me.akshitbansal.edgepad.surface.SurfaceWidget
 import me.akshitbansal.edgepad.surface.resolveStoredDial
 import java.io.File
 import kotlin.properties.ReadWriteProperty
@@ -50,9 +41,9 @@ class Settings(
     /** The Theme setting: follow the phone, or always one of the two. */
     enum class Theme { SYSTEM, DARK, LIGHT }
 
-    private val prefs = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
+    internal val prefs = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
 
-    private val prefValues =
+    internal val prefValues =
         object : KeyValues {
             override fun has(k: String): Boolean = prefs.contains(k)
 
@@ -624,244 +615,6 @@ class Settings(
         prefs.edit().putString("gesture.${gesture.name}", action.name).apply()
     }
 
-    /**
-     * Where a media piece sits, as fractions of the surface's width and height. Portrait and landscape each
-     * keep their own layout, chosen by [landscape], because a spot that suits one rarely suits the other.
-     */
-    fun piece(piece: MediaPiece): Pair<Float, Float> {
-        val defaultY = if (landscape) piece.landscapeY else piece.defaultY
-        return prefs.getFloat(layoutKey(pieceKey(piece, "x")), piece.defaultX).coerceIn(0f, 1f) to
-            prefs.getFloat(layoutKey(pieceKey(piece, "y")), defaultY).coerceIn(0f, 1f)
-    }
-
-    /** Moves [piece] in the current orientation's layout only. */
-    fun setPiece(
-        piece: MediaPiece,
-        x: Float,
-        y: Float,
-    ) {
-        prefs
-            .edit()
-            .putFloat(layoutKey(pieceKey(piece, "x")), x.coerceIn(0f, 1f))
-            .putFloat(layoutKey(pieceKey(piece, "y")), y.coerceIn(0f, 1f))
-            .apply()
-    }
-
-    /** Whether [piece] is drawn on the surface. On until switched off; shared by both orientations. */
-    fun pieceOn(piece: MediaPiece): Boolean = prefs.getBoolean("piece.${piece.name}.on", true)
-
-    fun setPieceOn(
-        piece: MediaPiece,
-        on: Boolean,
-    ) {
-        prefs.edit().putBoolean("piece.${piece.name}.on", on).apply()
-    }
-
-    /** Whether [o] is drawn on the surface, through its widget or piece switch. */
-    fun overlayOn(o: Overlay): Boolean = o.widget?.let(::widgetOn) ?: pieceOn(checkNotNull(o.piece))
-
-    fun setOverlayOn(
-        o: Overlay,
-        on: Boolean,
-    ) {
-        o.widget?.let { setWidgetOn(it, on) } ?: setPieceOn(checkNotNull(o.piece), on)
-    }
-
-    /** Whether [widget] is drawn behind the trackpad. Off until switched on. */
-    fun widgetOn(widget: SurfaceWidget): Boolean = prefs.getBoolean(widgetKey(widget, "on"), false)
-
-    fun setWidgetOn(
-        widget: SurfaceWidget,
-        on: Boolean,
-    ) {
-        prefs.edit().putBoolean(widgetKey(widget, "on"), on).apply()
-    }
-
-    /**
-     * Where a widget sits, as fractions of the surface's width and height, in the current orientation's layout. An
-     * orientation that was never edited starts from that orientation's own default.
-     */
-    fun widget(widget: SurfaceWidget): Pair<Float, Float> {
-        val x = if (landscape) widget.landscapeX else widget.portraitX
-        val y = if (landscape) widget.landscapeY else widget.portraitY
-        return prefs.getFloat(layoutKey(widgetKey(widget, "x")), x).coerceIn(0f, 1f) to
-            prefs.getFloat(layoutKey(widgetKey(widget, "y")), y).coerceIn(0f, 1f)
-    }
-
-    /** Moves [widget] in the current orientation's layout only. */
-    fun setWidget(
-        widget: SurfaceWidget,
-        x: Float,
-        y: Float,
-    ) {
-        prefs
-            .edit()
-            .putFloat(layoutKey(widgetKey(widget, "x")), x.coerceIn(0f, 1f))
-            .putFloat(layoutKey(widgetKey(widget, "y")), y.coerceIn(0f, 1f))
-            .apply()
-    }
-
-    /** How large [o] is drawn, as a multiple of its base box, in the current orientation's layout. */
-    fun overlayScale(o: Overlay): Float =
-        OverlayRules.scale(prefs.getFloat(layoutKey(OverlayKeys.scale(o)), OverlayRules.DEFAULT_SCALE))
-
-    /** Sizes [o] in the current orientation's layout only. */
-    fun setOverlayScale(
-        o: Overlay,
-        scale: Float,
-    ) {
-        prefs.edit().putFloat(layoutKey(OverlayKeys.scale(o)), OverlayRules.scale(scale)).apply()
-    }
-
-    /** Which of [o]'s looks is drawn; shared by both orientations. */
-    fun overlayStyle(o: Overlay): Int =
-        OverlayRules.style(o, prefs.getInt(OverlayKeys.style(o), OverlayCatalogue.defaultStyle(o)))
-
-    /** Chooses [style] of [o], and with it the layout that style starts in. */
-    fun setOverlayStyle(
-        o: Overlay,
-        style: Int,
-    ) {
-        val clean = OverlayRules.style(o, style)
-        prefs
-            .edit()
-            .putInt(OverlayKeys.style(o), clean)
-            .putInt(OverlayKeys.layout(o), OverlayCatalogue.defaultLayout(o, clean).ordinal)
-            .apply()
-    }
-
-    fun setOverlayFont(
-        o: Overlay,
-        font: OverlayFont,
-    ) {
-        prefs.edit().putInt(OverlayKeys.font(o), font.id).apply()
-    }
-
-    fun setOverlayFontSize(
-        o: Overlay,
-        size: Float,
-    ) {
-        prefs.edit().putFloat(OverlayKeys.fontSize(o), OverlayRules.fontSize(size)).apply()
-    }
-
-    fun setOverlayLayout(
-        o: Overlay,
-        layout: OverlayLayout,
-    ) {
-        prefs.edit().putInt(OverlayKeys.layout(o), layout.ordinal).apply()
-    }
-
-    fun setOverlayHours(
-        o: Overlay,
-        hours: ClockHours,
-    ) {
-        prefs.edit().putInt(OverlayKeys.hours(o), hours.stored).apply()
-    }
-
-    /** Stores colour [value] for the [index]th colour of [o]; 0 puts the part's own colour back. */
-    fun setOverlayColour(
-        o: Overlay,
-        index: Int,
-        value: Int,
-    ) {
-        val key = OverlayKeys.colour(o, OverlayCatalogue.colours(o)[index].key)
-        val edit = prefs.edit()
-        if (value == 0) edit.remove(key) else edit.putInt(key, value)
-        edit.apply()
-    }
-
-    fun resetOverlayColours(o: Overlay) {
-        val edit = prefs.edit()
-        removeColours(edit, o)
-        edit.apply()
-    }
-
-    private fun removeColours(
-        edit: SharedPreferences.Editor,
-        o: Overlay,
-    ) {
-        for (colour in OverlayCatalogue.colours(o)) edit.remove(OverlayKeys.colour(o, colour.key))
-    }
-
-    /** The parts of [o] that are hidden, as a bit set in [Overlay.hideable] order; shared by both orientations. */
-    fun overlayHidden(o: Overlay): Int = OverlayRules.clean(o, prefs.getInt(OverlayKeys.hidden(o), 0))
-
-    fun setOverlayHidden(
-        o: Overlay,
-        hidden: Int,
-    ) {
-        val clean = OverlayRules.clean(o, hidden)
-        val edit = prefs.edit()
-        if (clean == 0) edit.remove(OverlayKeys.hidden(o)) else edit.putInt(OverlayKeys.hidden(o), clean)
-        edit.apply()
-    }
-
-    fun overlayLook(o: Overlay): OverlayLook = LookCodec.read(o, OverlayKeys.prefix(o), overlayScale(o), prefValues)
-
-    /** Where [o] sits, as fractions of the surface, in the current orientation's layout. */
-    fun overlayAt(o: Overlay): Pair<Float, Float> = o.widget?.let(::widget) ?: piece(checkNotNull(o.piece))
-
-    fun setOverlayAt(
-        o: Overlay,
-        x: Float,
-        y: Float,
-    ) {
-        o.widget?.let { setWidget(it, x, y) } ?: setPiece(checkNotNull(o.piece), x, y)
-    }
-
-    /** Puts [o]'s place and size back in this orientation, and its style and hidden parts in both. */
-    fun resetOverlay(o: Overlay) {
-        val edit = prefs.edit()
-        removePlace(edit, o)
-        edit.remove(OverlayKeys.style(o))
-        edit.remove(OverlayKeys.hidden(o))
-        edit.remove(OverlayKeys.font(o))
-        edit.remove(OverlayKeys.fontSize(o))
-        edit.remove(OverlayKeys.layout(o))
-        edit.remove(OverlayKeys.hours(o))
-        removeColours(edit, o)
-        edit.apply()
-    }
-
-    /** Puts every overlay's place and size back, in the current orientation's layout only. */
-    fun resetOverlays() {
-        val edit = prefs.edit()
-        for (o in Overlay.entries) removePlace(edit, o)
-        edit.apply()
-    }
-
-    private fun removePlace(
-        edit: SharedPreferences.Editor,
-        o: Overlay,
-    ) {
-        val widget = o.widget
-        val piece = o.piece
-        if (widget != null) {
-            edit.remove(layoutKey(widgetKey(widget, "x")))
-            edit.remove(layoutKey(widgetKey(widget, "y")))
-        }
-        if (piece != null) {
-            edit.remove(layoutKey(pieceKey(piece, "x")))
-            edit.remove(layoutKey(pieceKey(piece, "y")))
-        }
-        edit.remove(layoutKey(OverlayKeys.scale(o)))
-    }
-
-    /** A widget's portrait key; the landscape layout adds its prefix through [layoutKey]. */
-    private fun widgetKey(
-        widget: SurfaceWidget,
-        part: String,
-    ): String = "widget.${widget.name}.$part"
-
-    /** A media piece's portrait key; portrait keeps the keys from before the orientations were split. */
-    private fun pieceKey(
-        piece: MediaPiece,
-        axis: String,
-    ): String = "piece.${piece.name}.$axis"
-
-    /** [key] as the current orientation stores it. */
-    private fun layoutKey(key: String): String = if (landscape) LANDSCAPE + key else key
-
     private inline fun <reified E : Enum<E>> enum(
         key: String,
         default: E,
@@ -1011,6 +764,6 @@ class Settings(
         private const val KEY_PEN_OPACITY = "penOpacity"
 
         /** Prefixes a media layout key to make its landscape twin. */
-        private const val LANDSCAPE = "landscape."
+        internal const val LANDSCAPE = "landscape."
     }
 }

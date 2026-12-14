@@ -29,3 +29,11 @@ func writePrivately(_ text: String, to path: String) -> String? {
     }
     return nil
 }
+
+/// The user's Application Support folder, where every Edgepad file lives under `Edgepad/`.
+public enum AppSupport {
+    public static var path: String {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.path
+            ?? NSHomeDirectory() + "/Library/Application Support"
+    }
+}

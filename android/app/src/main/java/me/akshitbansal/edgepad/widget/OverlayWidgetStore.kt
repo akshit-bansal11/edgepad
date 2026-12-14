@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.widget
 
 import android.content.Context
 import me.akshitbansal.edgepad.Settings
+import me.akshitbansal.edgepad.overlayLook
 import me.akshitbansal.edgepad.surface.KeyValues
 import me.akshitbansal.edgepad.surface.LookCodec
 import me.akshitbansal.edgepad.surface.Overlay

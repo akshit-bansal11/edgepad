@@ -12,6 +12,7 @@ import android.widget.PopupWindow
 import android.widget.ScrollView
 import android.widget.TextView
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.SHADE
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 
@@ -51,9 +52,6 @@ object EditorFrame {
     /** The round buttons' soft shadow on the light theme; on the dark one a shadow would not show. */
     private const val ROUND_ELEVATION_DP = 1f
 
-    /** The dimming behind an open options sheet: black at 35%. */
-    private const val SCRIM = 0x59000000
-
     /** [options] builds the popup's content; the function it is given closes the popup. */
     fun build(
         ui: Ui,
@@ -78,7 +76,7 @@ object EditorFrame {
         root.addView(canvas, fill())
 
         var popup: PopupWindow? = null
-        val scrim = View(ui.context).apply { setBackgroundColor(SCRIM) }
+        val scrim = View(ui.context).apply { setBackgroundColor(SHADE) }
         lateinit var open: Toggle
         open =
             optionsButton(ui, round = backLabel == null) {

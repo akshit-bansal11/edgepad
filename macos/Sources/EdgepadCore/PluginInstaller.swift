@@ -188,9 +188,7 @@ public final class PluginInstaller {
 
     /// `~/Library/Application Support/Edgepad/plugins`.
     public static func defaultRoot() -> String {
-        let support =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.path
-            ?? NSHomeDirectory() + "/Library/Application Support"
+        let support = AppSupport.path
         return support + "/Edgepad/plugins"
     }
 
@@ -271,10 +269,13 @@ public final class PluginInstaller {
     }
 
     /// At app start and when the window opens: a connected agent whose copy was stamped by another app version or for
-    /// an app at another path is re-stamped in place, with no CLI call, and reported `.restartSessions`; `.failed`
-    /// when it cannot be. Codex whose hooks file came out different is reported `.awaitingTrust` instead, with its trust
-    /// cleared: Codex runs those hooks only once the owner trusts them again in /hooks. Agents with nothing to do are
-    /// not listed.
+    /// an app at another path is re-stamped in place and reported `.restartSessions`; `.failed` when it cannot be.
+    /// Codex whose hooks file came out different is reported `.awaitingTrust` instead, with its trust cleared: Codex
+    /// runs those hooks only once the owner trusts them again in /hooks. Agents with nothing to do are not listed.
+    /// Claude Code runs its own cached copy of the plugin, not this folder, so for Claude the marketplace and the
+    /// plugin are then updated with its CLI; without that its hooks keep running the old app, and fail once that file
+    /// is gone. A failed update is logged and reported `.failed`, with the stamp left unsaved so the next start tries
+    /// again.
     public func ensureCurrent() async -> [(agent: String, state: PluginState)] {
         var notices: [(agent: String, state: PluginState)] = []
         for agent in Self.agents where settings.flag(agent) {
@@ -291,6 +292,11 @@ public final class PluginInstaller {
                 notices.append((agent, .failed))
                 continue
             }
+            // Saved only once Claude Code's cached copy moved too: a stamp saved first would hide a failed update for good.
+            if agent == AgentToken.claude.rawValue, await !updateClaude() {
+                notices.append((agent, .failed))
+                continue
+            }
             settings.set(IntegrationSettings.pluginVersionKey(agent), version)
             settings.set(IntegrationSettings.pluginAppKey(agent), appPath)
             if codex, before == nil || before != FileManager.default.contents(atPath: hooks) {
@@ -301,6 +307,30 @@ public final class PluginInstaller {
             notices.append((agent, .restartSessions))
         }
         return notices
+    }
+
+    /// The argument vectors that move Claude Code's cached copy to the re-stamped one, in order.
+    public static let claudeUpdateArguments = [
+        ["plugin", "marketplace", "update", marketplaceName, "--json"],
+        ["plugin", "update", pluginId, "--scope", "user", "--json"],
+    ]
+
+    private func updateClaude() async -> Bool {
+        let folder = folderOf(AgentToken.claude.rawValue)
+        guard let cli = Self.findCli(AgentToken.claude.rawValue, path: path()) else {
+            Log.write("Claude Code's copy of the plugin was not updated: claude is not on PATH")
+            return false
+        }
+        for args in Self.claudeUpdateArguments {
+            let reply = await runner.run(cli, args, cwd: folder, timeout: Self.timeout)
+            guard Self.succeeded(reply, strict: false) else {
+                Log.write(
+                    "Claude Code's copy of the plugin was not updated: claude \(args.joined(separator: " "))"
+                        + " exited \(reply.exitCode)")
+                return false
+            }
+        }
+        return true
     }
 
     /// The agent's CLI, `claude` or `codex`, in the first absolute PATH folder that has it.

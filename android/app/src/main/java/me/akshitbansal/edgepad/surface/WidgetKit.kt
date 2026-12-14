@@ -7,7 +7,9 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.text.TextPaint
+import android.util.DisplayMetrics
 import android.util.TypedValue
+import me.akshitbansal.edgepad.ALPHA_SHIFT
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Type
@@ -61,61 +63,17 @@ internal val DESIGN_TILE = TileBounds(0f, 0f, DESIGN_TILE_W, DESIGN_TILE_H)
 internal enum class Weight { REGULAR, BOLD, BLACK }
 
 /**
- * The inks, paints and helpers every widget style draws with, made once from the surface's [ink] and [accent]. Nothing
- * here is allocated while drawing.
+ * What every overlay kit shares: the look's fonts in three weights, its part colours, and the tile toolkit a style
+ * past the first draws with, in its design tile's units between [beginTile] and [endTile]. Nothing here is allocated
+ * while drawing.
  */
-internal class WidgetKit(
-    private val context: Context,
-    ink: Int,
+internal abstract class TileKit(
+    protected val context: Context,
     val accent: Int,
 ) {
-    private val metrics = context.resources.displayMetrics
+    protected val metrics: DisplayMetrics = context.resources.displayMetrics
     val density = metrics.density
-    val fontScale = context.resources.configuration.fontScale
-    val primaryInk = faded(ink, STRONG_ALPHA)
-    val secondaryInk = faded(ink, SOFT_ALPHA)
-    val lineInk = faded(accent, STRONG_ALPHA)
-    val trackInk = faded(ink, TRACK_ALPHA)
-    val outlineInk = faded(ink, OUTLINE_ALPHA)
-    val cardInk = faded(ink, CARD_ALPHA)
-    val softAccent = faded(accent, SOFT_ALPHA)
-    val downHue = context.getColor(R.color.stat_net)
-    val upHue = context.getColor(R.color.stat_up)
 
-    /**
-     * The stat cards' strength. At half strength their coloured text reads about 2.2:1 on the light ground, so on a
-     * light theme (dark ink) they are drawn nearly solid; the dark theme is a little stronger than [STRONG_ALPHA] too,
-     * for readable text on its cards.
-     */
-    val cardAlpha =
-        if (android.graphics.Color.luminance(ink) < LIGHT_GROUND_INK) LIGHT_CARD_ALPHA else DARK_CARD_ALPHA
-
-    val bigPaint = text(Type.black, Type.LARGE_TITLE, primaryInk)
-    val titlePaint = text(Type.black, Type.TITLE, primaryInk)
-    val valuePaint = text(Type.bold, Type.VALUE, primaryInk)
-    val smallPaint = text(Type.face, Type.SMALL, secondaryInk)
-    val bigMetrics: Paint.FontMetrics = bigPaint.fontMetrics
-    val titleMetrics: Paint.FontMetrics = titlePaint.fontMetrics
-    val valueMetrics: Paint.FontMetrics = valuePaint.fontMetrics
-    val smallMetrics: Paint.FontMetrics = smallPaint.fontMetrics
-    val stroke =
-        Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeCap = Paint.Cap.ROUND
-            strokeJoin = Paint.Join.ROUND
-            strokeWidth = dp(LINE_DP)
-        }
-    val cards = StatCards(context)
-    val metricNames = Array(StatMetric.entries.size) { context.getString(StatMetric.entries[it].label) }
-    val cardGap = dp(WidgetPainter.CARD_GAP_DP)
-
-    /** A box shorter than this draws its one-line form. */
-    val compactBelow = dp(COMPACT_BELOW_DP)
-
-    /** The stats history last taken from the laptop, read while drawing. */
-    var stats: StatsRing? = null
-
-    // The tile toolkit: sizes inside a tile are in tile units.
     val tText = TextPaint(Paint.ANTI_ALIAS_FLAG)
     val tStroke =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -123,9 +81,14 @@ internal class WidgetKit(
             strokeCap = Paint.Cap.ROUND
             strokeJoin = Paint.Join.ROUND
         }
-    val tFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    val tFill = Paint(Paint.ANTI_ALIAS_FLAG)
     val path = Path()
     val rect = RectF()
+
+    // Each font's three faces, loaded by [resolve] when a look is set, so drawing never reads a resource.
+    private val faces = arrayOfNulls<Typeface>(OverlayFont.entries.size * WEIGHTS)
+
+    fun dp(value: Float): Float = value * density
 
     /**
      * Saves [canvas] and maps the tile's [bounds] onto [box]: their centres meet and the tile is scaled evenly to the
@@ -164,6 +127,98 @@ internal class WidgetKit(
         align: Paint.Align,
     ) = fitDraw(canvas, tText, s, x, y, size, maxWidth, face, color, align)
 
+    /** Loads [look]'s font in its three weights, once per font. Called when a look is set, never while drawing. */
+    fun resolve(look: OverlayLook) {
+        val at = look.font.ordinal * WEIGHTS
+        if (faces[at] != null) return
+        faces[at + Weight.REGULAR.ordinal] = LookFonts.regular(context, look.font)
+        faces[at + Weight.BOLD.ordinal] = LookFonts.bold(context, look.font)
+        faces[at + Weight.BLACK.ordinal] = LookFonts.black(context, look.font)
+    }
+
+    /** [look]'s font at [weight]; the app's own face until [resolve] has loaded it. */
+    fun face(
+        look: OverlayLook,
+        weight: Weight,
+    ): Typeface = faces[look.font.ordinal * WEIGHTS + weight.ordinal] ?: own(weight)
+
+    /**
+     * Part [index]'s colour in [look]: [fallback] (today's theme colour) when none is picked, the surface accent for
+     * [ACCENT_TOKEN], else the picked colour at the part's own strength.
+     */
+    fun partColour(
+        look: OverlayLook,
+        index: Int,
+        fallback: Int,
+    ): Int =
+        when (val picked = look.colour(index)) {
+            0 -> fallback
+            ACCENT_TOKEN -> accent
+            else -> picked and RGB_MASK or (OverlayCatalogue.colours(look.overlay)[index].alpha shl ALPHA_SHIFT)
+        }
+
+    private fun own(weight: Weight): Typeface =
+        when (weight) {
+            Weight.REGULAR -> Type.face
+            Weight.BOLD -> Type.bold
+            Weight.BLACK -> Type.black
+        }
+
+    private companion object {
+        const val WEIGHTS = 3
+    }
+}
+
+/**
+ * The inks, paints and helpers every widget style draws with, made once from the surface's [ink] and [accent]. Nothing
+ * here is allocated while drawing.
+ */
+internal class WidgetKit(
+    context: Context,
+    ink: Int,
+    accent: Int,
+) : TileKit(context, accent) {
+    val fontScale = context.resources.configuration.fontScale
+    val primaryInk = faded(ink, STRONG_ALPHA)
+    val secondaryInk = faded(ink, SOFT_ALPHA)
+    val lineInk = faded(accent, STRONG_ALPHA)
+    val trackInk = faded(ink, TRACK_ALPHA)
+    val outlineInk = faded(ink, OUTLINE_ALPHA)
+    val cardInk = faded(ink, CARD_ALPHA)
+    val softAccent = faded(accent, SOFT_ALPHA)
+    val downHue = context.getColor(R.color.stat_net)
+    val upHue = context.getColor(R.color.stat_up)
+
+    /**
+     * The stat cards' strength. At half strength their coloured text reads about 2.2:1 on the light ground, so on a
+     * light theme (dark ink) they are drawn nearly solid; the dark theme is a little stronger than [STRONG_ALPHA] too,
+     * for readable text on its cards.
+     */
+    val cardAlpha =
+        if (android.graphics.Color.luminance(ink) < LIGHT_GROUND_INK) LIGHT_CARD_ALPHA else DARK_CARD_ALPHA
+
+    val bigPaint = text(Type.black, Type.LARGE_TITLE, primaryInk)
+    val titlePaint = text(Type.black, Type.TITLE, primaryInk)
+    val valuePaint = text(Type.bold, Type.VALUE, primaryInk)
+    val smallPaint = text(Type.face, Type.SMALL, secondaryInk)
+    val bigMetrics: Paint.FontMetrics = bigPaint.fontMetrics
+    val titleMetrics: Paint.FontMetrics = titlePaint.fontMetrics
+    val valueMetrics: Paint.FontMetrics = valuePaint.fontMetrics
+    val smallMetrics: Paint.FontMetrics = smallPaint.fontMetrics
+    val stroke =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+            strokeWidth = dp(LINE_DP)
+        }
+    val cards = StatCards(context)
+    val metricNames = Array(StatMetric.entries.size) { context.getString(StatMetric.entries[it].label) }
+    val cardGap = dp(WidgetPainter.CARD_GAP_DP)
+
+    /** The stats history last taken from the laptop, read while drawing. */
+    var stats: StatsRing? = null
+
     /** [color] at [alpha] (0..255). */
     fun faded(
         color: Int,
@@ -191,48 +246,6 @@ internal class WidgetKit(
             else -> smallMetrics
         }
 
-    fun dp(value: Float): Float = value * density
-
-    // Each font's three faces, loaded by [resolve] when a look is set, so drawing never reads a resource.
-    private val faces = arrayOfNulls<Typeface>(OverlayFont.entries.size * WEIGHTS)
-
-    /** Loads [look]'s font in its three weights, once per font. Called when a look is set, never while drawing. */
-    fun resolve(look: OverlayLook) {
-        val at = look.font.ordinal * WEIGHTS
-        if (faces[at] != null) return
-        faces[at + Weight.REGULAR.ordinal] = LookFonts.regular(context, look.font)
-        faces[at + Weight.BOLD.ordinal] = LookFonts.bold(context, look.font)
-        faces[at + Weight.BLACK.ordinal] = LookFonts.black(context, look.font)
-    }
-
-    /** [look]'s font at [weight]; the app's own face until [resolve] has loaded it. */
-    fun face(
-        look: OverlayLook,
-        weight: Weight,
-    ): Typeface = faces[look.font.ordinal * WEIGHTS + weight.ordinal] ?: own(weight)
-
-    private fun own(weight: Weight): Typeface =
-        when (weight) {
-            Weight.REGULAR -> Type.face
-            Weight.BOLD -> Type.bold
-            Weight.BLACK -> Type.black
-        }
-
-    /**
-     * Part [index]'s colour in [look]: [fallback] (today's theme colour) when none is picked, the surface accent for
-     * [ACCENT_TOKEN], else the picked colour at the part's own strength.
-     */
-    fun partColour(
-        look: OverlayLook,
-        index: Int,
-        fallback: Int,
-    ): Int =
-        when (val picked = look.colour(index)) {
-            0 -> fallback
-            ACCENT_TOKEN -> accent
-            else -> faded(picked, OverlayCatalogue.colours(look.overlay)[index].alpha)
-        }
-
     /** A text size of [tileUnits] at [look]'s font size, before any fit-shrink. */
     fun size(
         look: OverlayLook,
@@ -252,7 +265,6 @@ internal class WidgetKit(
 
     private companion object {
         const val OPAQUE = 255
-        const val ALPHA_SHIFT = 24
         const val STRONG_ALPHA = 0xB4
         const val SOFT_ALPHA = 0x99
         const val TRACK_ALPHA = 0x30
@@ -262,7 +274,5 @@ internal class WidgetKit(
         const val LIGHT_CARD_ALPHA = 0xF2
         const val LIGHT_GROUND_INK = 0.5f
         const val LINE_DP = 2f
-        const val COMPACT_BELOW_DP = 56f
-        const val WEIGHTS = 3
     }
 }

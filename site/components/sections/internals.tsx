@@ -619,6 +619,15 @@ TEXT 6, the macro icons, arrive only after the phone asks with TEXT 7.`}
                 needed a bump on their own.
               </TableCell>
             </TableRow>
+            <TableRow>
+              <TableCell className="font-mono text-[0.8125rem]">6</TableCell>
+              <TableCell className="font-mono text-[0.8125rem]">5.0.0</TableCell>
+              <TableCell className="text-[0.875rem]">
+                <C>BULK_HELLO</C>, and <C>XFER_BEGIN</C>, <C>XFER_CHUNK</C>,{" "}
+                <C>XFER_END</C> and <C>XFER_STATUS</C> for files in either direction,
+                all new frame types.
+              </TableCell>
+            </TableRow>
           </TableBody>
         </Table>
         <P>

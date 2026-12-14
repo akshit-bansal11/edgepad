@@ -8,7 +8,6 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
-import android.provider.Settings.Global
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -18,9 +17,12 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import me.akshitbansal.edgepad.ALPHA_SHIFT
 import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Space
+import me.akshitbansal.edgepad.ThemeColours
 import me.akshitbansal.edgepad.Type
 
 /** True on a fresh start (not a rotation) whose version has not had its opening yet. Outside the object: no Android. */
@@ -51,11 +53,14 @@ object OpeningScreen {
     private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 
     private val ground = Color.parseColor("#0B0C0E")
-    private val ink = Color.parseColor("#F2F3F5")
-    private val grey = Color.parseColor("#9A9CA3")
-    private val pill = Color.parseColor("#14F2F3F5")
-    private val pillEdge = Color.parseColor("#3DF2F3F5")
-    private val pressed = Color.parseColor("#29F2F3F5")
+    private val ink = ThemeColours.DARK_INK
+    private val grey = ThemeColours.DARK_DIM
+    private val pill = inkAt(0x14)
+    private val pillEdge = inkAt(0x3D)
+    private val pressed = inkAt(0x29)
+
+    /** The opening's ink at [alpha] (0 to 255). */
+    private fun inkAt(alpha: Int): Int = ThemeColours.DARK_INK and RGB_MASK or (alpha shl ALPHA_SHIFT)
 
     /** The trackpad's grid under everything: one hairline every [GRID_DP], the ink at about 5.5%. */
     private class Ground(
@@ -162,7 +167,7 @@ object OpeningScreen {
         }
 
         val rest = listOf(versionLine, github, discord, hint)
-        val still = Global.getFloat(context.contentResolver, Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        val still = !Motion.enabled()
         if (!still) {
             name.alpha = 0f
             name.translationY = ui.dp(RISE_DP).toFloat()

@@ -1,0 +1,210 @@
+using System.ComponentModel;
+using Edgepad.Net;
+using Edgepad.Network;
+using Edgepad.Ui;
+using Microsoft.Win32;
+
+namespace Edgepad;
+
+/// <summary>The tray's Wi-Fi and USB rows: the switch, its question, the firewall step, QR pairing and listening.</summary>
+internal sealed partial class TrayContext
+{
+    /// <summary>
+    /// The Wi-Fi and USB switch. Turning it on says first what will happen; a no there leaves it off.
+    /// </summary>
+    private void ToggleNetwork(bool on)
+    {
+        // The question or the elevation prompt is still open: a second toggle would start a second AllowThenListen.
+        if (allowingNetwork)
+        {
+            networkRow.Checked = !on;
+            return;
+        }
+
+        if (on && AskNetwork(firstRun: false) is not { On: true })
+        {
+            networkRow.Checked = false;
+            return;
+        }
+
+        SaveNetwork(on);
+    }
+
+    /// <summary>
+    /// The Wi-Fi and USB question, as one dialog wherever it is asked from. First run adds where Edgepad lives and the
+    /// clipboard choice; null means the dialog could not be shown.
+    /// </summary>
+    private static (bool On, bool Share)? AskNetwork(bool firstRun)
+    {
+        var allow = new TaskDialogButton(firstRun ? Strings.Dialog_Allow : Strings.Dialog_TurnOn);
+        var notNow = new TaskDialogButton(firstRun ? Strings.Common_NotNow : Strings.Common_Cancel);
+        var share = firstRun ? new TaskDialogVerificationCheckBox(Strings.Dialog_ShareClipboard) : null;
+        var page = new TaskDialogPage
+        {
+            Caption = firstRun ? "Edgepad" : Strings.Network_Title,
+            Heading = firstRun ? Strings.Dialog_NetworkFirstHeading : Strings.Dialog_NetworkHeading,
+            Text = firstRun ? $"{Strings.Network_Notice}\n\n{Strings.Network_ClipboardNotice}\n\n{Strings.Network_WhereItLives}" : Strings.Network_Notice,
+            Icon = TaskDialogIcon.Shield,
+            RightToLeftLayout = Theme.IsRtl,
+            Buttons = { allow, notNow },
+            DefaultButton = notNow,
+            Verification = share,
+
+            // Windows 11 (build 22000) parks a new tray icon behind the ^ arrow, and the first right-click then needs two.
+            Footnote = firstRun && Environment.OSVersion.Version.Build >= 22000 ? new TaskDialogFootnote(Strings.Dialog_PinIcon) : null,
+        };
+
+        try
+        {
+            var on = TaskDialog.ShowDialog(page, TaskDialogStartupLocation.CenterScreen) == allow;
+            return (on, share?.Checked ?? false);
+        }
+        catch (Exception e) when (e is InvalidOperationException or Win32Exception)
+        {
+            Log.Write($"Could not ask about Wi-Fi and USB phones: {e.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Saves the owner's answer and acts on it: turning on runs the firewall step and listens only after it, whatever
+    /// it reported, so the rule is in place first. A setting that cannot be saved leaves things as they were.
+    /// </summary>
+    private void SaveNetwork(bool on)
+    {
+        if (!networkSettings.SetEnabled(on))
+        {
+            networkRow.Checked = !on;
+            Ask.Message(
+                null,
+                Strings.Error_SettingNotSaved,
+                Strings.Network_Title,
+                MessageBoxIcon.Error);
+            return;
+        }
+
+        if (!on)
+        {
+            ApplyNetwork();
+            return;
+        }
+
+        AllowThenListen();
+    }
+
+    /// <summary>The firewall step, then listening whatever it reported, so nothing listens before the rule exists.</summary>
+    private void AllowThenListen()
+    {
+        allowingNetwork = true;
+        AllowFirewall(allowed =>
+        {
+            allowingNetwork = false;
+            ReportFirewall(allowed);
+            ApplyNetwork();
+        });
+    }
+
+    /// <summary>
+    /// Every way to the firewall step. The exe is remembered whatever the answer, so a no is not asked again at the next
+    /// launch; the menu's Allow row, shown after a no, is the way back.
+    /// </summary>
+    private void AllowFirewall(Action<bool> done)
+    {
+        Firewall.Allow(allowed =>
+        {
+            if (Environment.ProcessPath is { } exe)
+            {
+                firewallMemory.Remember(exe);
+            }
+
+            done(allowed);
+        });
+    }
+
+    /// <summary>One notice when the rule did not go in, a declined prompt among the reasons. Asks nothing again.</summary>
+    private void ReportFirewall(bool allowed)
+    {
+        firewallRefused = !allowed;
+        RefreshNetworkRows();
+        if (!allowed)
+        {
+            Balloon(
+                Strings.Balloon_FirewallNotChanged,
+                ToolTipIcon.Warning);
+        }
+    }
+
+    /// <summary>
+    /// The network switch and the rows that hang off it. Run as the menu opens and again whenever the switch, the firewall
+    /// step or the listener changes, so an open menu never shows the old answer.
+    /// </summary>
+    private void RefreshNetworkRows()
+    {
+        networkRow.Checked = networkSettings.Load().Enabled;
+        networkRow.Enabled = !allowingNetwork;
+        pairPhoneRow.Available = network.Port is not null && qrSetting.Enabled;
+        qrPairRow.Checked = qrSetting.Enabled;
+        networkProblem.Text = Mnemonic.Escape(networkTrouble ?? string.Empty);
+        networkProblem.Available = networkRow.Checked && networkTrouble is not null;
+        firewallRow.Available = networkRow.Checked && firewallRefused && !allowingNetwork;
+        RestyleIfOpen();
+    }
+
+    /// <summary>
+    /// The Pair with a QR code switch. Turning it on first shows the risks and asks once; Cancel leaves it off. Off takes
+    /// effect at once: the code on screen dies with its window and the laptop refuses QR pairings. Phones already paired
+    /// stay paired either way.
+    /// </summary>
+    private void SaveQrPairing(bool on)
+    {
+        if (on && !Ask.Confirm(null, CoreStrings.Qr_Risks, CoreStrings.Qr_Setting, MessageBoxIcon.Warning, Strings.Dialog_TurnOn, Strings.Common_Cancel))
+        {
+            on = false;
+        }
+
+        if (!qrSetting.Set(on))
+        {
+            Balloon(Strings.Error_SettingNotSaved, ToolTipIcon.Warning);
+        }
+
+        network.Qr.Allowed = on;
+        if (!on)
+        {
+            PairPhoneWindow.CloseShown();
+        }
+
+        RefreshNetworkRows();
+    }
+
+    /// <summary>Listens or stops as network.txt says, and notes why not if it cannot. On the UI thread only.</summary>
+    private void ApplyNetwork()
+    {
+        // The question or the firewall step is open, and the end of that calls this. A wake now must not listen first.
+        if (allowingNetwork)
+        {
+            return;
+        }
+
+        var config = networkSettings.Load();
+        if (!config.Enabled)
+        {
+            network.Stop();
+            networkTrouble = null;
+        }
+        else
+        {
+            networkTrouble = NetworkStatus.Problem(network.Start(config.Port), network.IsAnnounced);
+        }
+
+        RefreshNetworkRows();
+    }
+
+    // Sockets opened before sleep may not survive it. Raised on SystemEvents' thread; the listener is the UI thread's.
+    private void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e)
+    {
+        if (e.Mode == PowerModes.Resume)
+        {
+            ui.Post(_ => ApplyNetwork(), null);
+        }
+    }
+}

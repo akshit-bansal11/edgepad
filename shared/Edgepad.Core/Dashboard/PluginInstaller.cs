@@ -213,12 +213,15 @@ internal sealed partial class PluginInstaller
 
     /// <summary>
     /// At app start and when the window opens: a connected agent whose copy was stamped by another app version or for an app at
-    /// another path (including a copy from before 5.0.0, which ran Node) is re-stamped in place, with no CLI call, and reported
+    /// another path (including a copy from before 5.0.0, which ran Node) is re-stamped in place and reported
     /// <see cref="PluginState.RestartSessions"/>; <see cref="PluginState.Failed"/> when it cannot be. Codex whose hooks file came out
     /// different is reported <see cref="PluginState.AwaitingTrust"/> instead, with its trust cleared: Codex runs those hooks only
     /// once the owner trusts them again in /hooks. Agents with nothing to do are not listed.
+    /// Claude Code runs its own cached copy of the plugin, not this folder, so for Claude the marketplace and the plugin are
+    /// then updated with its CLI; without that its hooks keep running the old app, and fail once that file is gone. A failed
+    /// update is logged and reported <see cref="PluginState.Failed"/>, with the stamp left unsaved so the next start tries again.
     /// </summary>
-    public Task<IReadOnlyList<(string Agent, PluginState State)>> EnsureCurrentAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<(string Agent, PluginState State)>> EnsureCurrentAsync(CancellationToken cancellationToken)
     {
         var notices = new List<(string, PluginState)>();
         foreach (var agent in Agents)
@@ -243,6 +246,13 @@ internal sealed partial class PluginInstaller
                 continue;
             }
 
+            // Saved only once Claude Code's cached copy moved too: a stamp saved first would hide a failed update for good.
+            if (agent == AgentToken.Claude && !await UpdateClaudeAsync(cancellationToken).ConfigureAwait(false))
+            {
+                notices.Add((agent, PluginState.Failed));
+                continue;
+            }
+
             settings.Set(IntegrationSettings.PluginVersionKey(agent), version);
             settings.Set(IntegrationSettings.PluginAppKey(agent), appPath);
             if (agent == AgentToken.Codex && (before is null || ReadOrNull(hooks) is not { } after || !before.AsSpan().SequenceEqual(after)))
@@ -255,7 +265,33 @@ internal sealed partial class PluginInstaller
             notices.Add((agent, PluginState.RestartSessions));
         }
 
-        return Task.FromResult<IReadOnlyList<(string Agent, PluginState State)>>(notices);
+        return notices;
+    }
+
+    /// <summary>The argument vectors that move Claude Code's cached copy to the re-stamped one, in order.</summary>
+    public static IReadOnlyList<string[]> ClaudeUpdateArguments { get; } =
+        [["plugin", "marketplace", "update", MarketplaceName, "--json"], ["plugin", "update", PluginId, "--scope", "user", "--json"]];
+
+    private async Task<bool> UpdateClaudeAsync(CancellationToken cancellationToken)
+    {
+        var folder = FolderOf(AgentToken.Claude);
+        if (FindCli(AgentToken.Claude, path()) is not { } cli)
+        {
+            Log.Write("Claude Code's copy of the plugin was not updated: claude is not on PATH");
+            return false;
+        }
+
+        foreach (var args in ClaudeUpdateArguments)
+        {
+            var reply = await runner.RunAsync(cli, args, folder, Timeout, cancellationToken).ConfigureAwait(false);
+            if (!Succeeded(reply, strict: false))
+            {
+                Log.Write($"Claude Code's copy of the plugin was not updated: claude {string.Join(' ', args)} exited {reply.ExitCode}");
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /// <summary>The agent's CLI in the first absolute PATH folder that has it: <c>claude</c> or <c>codex</c>, on Windows as <c>.exe</c> or <c>.cmd</c>.</summary>

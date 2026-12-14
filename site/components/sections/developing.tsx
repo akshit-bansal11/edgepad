@@ -675,9 +675,10 @@ git remote add upstream https://github.com/akshit-bansal11/edgepad.git`}
             2.x one at the handshake.
           </p>
           <p>
-            4.0.0 moved it again, to {protocolVersion}, for the same reason:{" "}
-            <C>PIN_REQUEST</C>, <C>PIN_ANSWER</C> and <C>PEN</C> are new frame types,
-            and a 4.0.0 half refuses a 3.x one at the handshake.
+            4.0.0 moved it again, to 5, for the same reason: <C>PIN_REQUEST</C>,{" "}
+            <C>PIN_ANSWER</C> and <C>PEN</C> are new frame types, and a 4.0.0 half
+            refuses a 3.x one at the handshake. 5.0.0 moved it to {protocolVersion}, for
+            the file-transfer frames <C>BULK_HELLO</C> and <C>XFER_BEGIN</C>.
           </p>
         </Note>
       </Section>

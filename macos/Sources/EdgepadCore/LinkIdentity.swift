@@ -12,9 +12,7 @@ public struct LinkIdentity {
     public var deviceText: String { "\(idHex)/\(DeviceOs.macos.rawValue)/\(name)" }
 
     public static func forCurrentUser(name: String) -> LinkIdentity {
-        let support =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.path
-            ?? NSHomeDirectory() + "/Library/Application Support"
+        let support = AppSupport.path
         return load(path: support + "/Edgepad/link-id.txt", name: name)
     }
 

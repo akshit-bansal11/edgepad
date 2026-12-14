@@ -97,6 +97,8 @@ internal sealed class LinuxSecretStore(ISecretService service, string folder) : 
                 }
                 else
                 {
+                    // A keyring restarted since the session opened refuses it: open a new one next time, as Get and Set do.
+                    session = null;
                     encrypted = false;
                 }
 
