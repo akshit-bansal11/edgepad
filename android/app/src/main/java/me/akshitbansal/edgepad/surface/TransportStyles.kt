@@ -4,6 +4,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import me.akshitbansal.edgepad.ALPHA_SHIFT
 import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
@@ -722,7 +723,6 @@ internal class TransportStyles(
         private const val PART_PLAY_ICON = 1
         private const val PART_ICONS = 2
         private const val PART_FRAMES = 3
-        private const val ALPHA_SHIFT = 24
 
         // A filled frame at this share of the frame colour's strength; Just three's play at this share of its own.
         private const val SOFT_FRAME = 0.4f

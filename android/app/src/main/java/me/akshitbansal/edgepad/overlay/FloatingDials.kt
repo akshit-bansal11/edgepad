@@ -7,6 +7,7 @@ import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.RoundedCorner
 import android.view.WindowManager
+import me.akshitbansal.edgepad.DIM_ALPHA
 import me.akshitbansal.edgepad.Palette
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
@@ -252,7 +253,6 @@ class FloatingDials(
         const val DIAL_GAP_DP = 16f
         const val PERCENT = 100
 
-        const val DIM_ALPHA = 0x8C000000.toInt()
         val CORNER_POSITIONS =
             intArrayOf(
                 RoundedCorner.POSITION_TOP_LEFT,

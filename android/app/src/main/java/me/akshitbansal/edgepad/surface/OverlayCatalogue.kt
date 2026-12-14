@@ -1,6 +1,8 @@
 package me.akshitbansal.edgepad.surface
 
+import me.akshitbansal.edgepad.OPAQUE
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.ThemeColours
 
 /** One style of an overlay: its spec [id] and the layout the style starts in. */
 class StyleDef(
@@ -21,7 +23,6 @@ class PartColour(
 
 /** Every style and colour of every overlay. Append-only: the index of a style is what is stored. Pure. */
 object OverlayCatalogue {
-    private const val OPAQUE = -0x1000000
     private const val STATS_NETWORK_DEFAULT = 9
 
     private val ST = OverlayLayout.STACKED
@@ -104,17 +105,17 @@ object OverlayCatalogue {
 
     private val CLOCK_COLOURS =
         listOf(
-            PartColour("time", R.string.ocol_time, OPAQUE or 0xF2F3F5, 0xB4),
-            PartColour("day", R.string.part_day, OPAQUE or 0xF2F3F5, 0x99),
-            PartColour("date", R.string.part_date, OPAQUE or 0xF2F3F5, 0x99),
-            PartColour("accent", R.string.ocol_accent, OPAQUE or 0x4DA3FF, 0xB4),
+            PartColour("time", R.string.ocol_time, ThemeColours.DARK_INK, 0xB4),
+            PartColour("day", R.string.part_day, ThemeColours.DARK_INK, 0x99),
+            PartColour("date", R.string.part_date, ThemeColours.DARK_INK, 0x99),
+            PartColour("accent", R.string.ocol_accent, ThemeColours.DARK_ACCENT, 0xB4),
         )
 
     private val STATS_COLOURS =
         listOf(
             PartColour("cpu", R.string.sys_cpu, OPAQUE or 0x4CC26A, 0xCC),
             PartColour("gpu", R.string.sys_gpu, OPAQUE or 0xFF8A8A, 0xCC),
-            PartColour("ram", R.string.stat_ram, OPAQUE or 0x4DA3FF, 0xCC),
+            PartColour("ram", R.string.stat_ram, ThemeColours.DARK_ACCENT, 0xCC),
             PartColour("vram", R.string.sys_vram, OPAQUE or 0xF29D38, 0xCC),
         )
 
@@ -126,25 +127,25 @@ object OverlayCatalogue {
 
     private val NOW_PLAYING_COLOURS =
         listOf(
-            PartColour("title", R.string.ocol_title, OPAQUE or 0xF2F3F5, 0xFF),
-            PartColour("app", R.string.part_app_line, OPAQUE or 0xF2F3F5, 0xBD),
-            PartColour("accent", R.string.ocol_accent, OPAQUE or 0x4DA3FF, 0xFF),
-            PartColour("panel", R.string.ocol_panel, OPAQUE or 0xF2F3F5, 0x40),
+            PartColour("title", R.string.ocol_title, ThemeColours.DARK_INK, 0xFF),
+            PartColour("app", R.string.part_app_line, ThemeColours.DARK_INK, 0xBD),
+            PartColour("accent", R.string.ocol_accent, ThemeColours.DARK_ACCENT, 0xFF),
+            PartColour("panel", R.string.ocol_panel, ThemeColours.DARK_INK, 0x40),
         )
 
     private val TRANSPORT_COLOURS =
         listOf(
-            PartColour("play", R.string.ocol_play_button, OPAQUE or 0x4DA3FF, 0xFF),
-            PartColour("playicon", R.string.ocol_play_icon, OPAQUE or 0x0B1A2E, 0xFF),
-            PartColour("icons", R.string.ocol_icons, OPAQUE or 0xF2F3F5, 0xFF),
-            PartColour("frames", R.string.ocol_frames, OPAQUE or 0xF2F3F5, 0x40),
+            PartColour("play", R.string.ocol_play_button, ThemeColours.DARK_ACCENT, 0xFF),
+            PartColour("playicon", R.string.ocol_play_icon, ThemeColours.DARK_ON_ACCENT, 0xFF),
+            PartColour("icons", R.string.ocol_icons, ThemeColours.DARK_INK, 0xFF),
+            PartColour("frames", R.string.ocol_frames, ThemeColours.DARK_INK, 0x40),
         )
 
     private val AI_COLOURS =
         listOf(
-            PartColour("meter", R.string.ocol_meter, OPAQUE or 0x4DA3FF, 0xB4),
-            PartColour("pct", R.string.ocol_percent, OPAQUE or 0xF2F3F5, 0xB4),
-            PartColour("labels", R.string.ocol_labels, OPAQUE or 0xF2F3F5, 0x99),
+            PartColour("meter", R.string.ocol_meter, ThemeColours.DARK_ACCENT, 0xB4),
+            PartColour("pct", R.string.ocol_percent, ThemeColours.DARK_INK, 0xB4),
+            PartColour("labels", R.string.ocol_labels, ThemeColours.DARK_INK, 0x99),
             PartColour("codex", R.string.ocol_second_agent, OPAQUE or 0xE0A030, 0xFF),
         )
 

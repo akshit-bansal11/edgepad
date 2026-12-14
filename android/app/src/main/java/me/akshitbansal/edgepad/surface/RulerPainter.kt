@@ -6,6 +6,7 @@ import android.graphics.drawable.Drawable
 import android.text.TextPaint
 import android.util.DisplayMetrics
 import android.util.TypedValue
+import me.akshitbansal.edgepad.ALPHA_SHIFT
 import me.akshitbansal.edgepad.FIT_FLOOR
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
@@ -341,7 +342,6 @@ class RulerPainter(
         const val SUB_SP = 10f
         const val SUB_GAP_DP = 2f
         const val SUB_ICON_GAP_DP = 3f
-        const val ALPHA_SHIFT = 24
 
         /** Smoothstep, clamped: 0 below 0, 1 above 1, an S between. */
         fun smooth(x: Float): Float {

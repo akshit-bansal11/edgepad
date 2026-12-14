@@ -11,6 +11,7 @@ import android.view.animation.LinearInterpolator
 import me.akshitbansal.edgepad.LogoMotion
 import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.ThemeColours
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -100,7 +101,7 @@ class LogoView(
         const val ALPHA_MAX = 255f
         const val ARC_START = 180f
         const val ARC_SWEEP = 90f
-        val ink = Color.parseColor("#F2F3F5")
-        val accent = Color.parseColor("#4DA3FF")
+        val ink = ThemeColours.DARK_INK
+        val accent = ThemeColours.DARK_ACCENT
     }
 }

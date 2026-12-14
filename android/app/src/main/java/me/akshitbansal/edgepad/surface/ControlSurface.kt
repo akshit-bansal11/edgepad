@@ -26,6 +26,8 @@ import android.view.View
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Toast
+import me.akshitbansal.edgepad.ALPHA_SHIFT
+import me.akshitbansal.edgepad.DIM_ALPHA
 import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.Palette
 import me.akshitbansal.edgepad.R
@@ -33,6 +35,7 @@ import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Sounds
 import me.akshitbansal.edgepad.Space
+import me.akshitbansal.edgepad.ThemeColours
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.drawFitted
@@ -110,14 +113,15 @@ class ControlSurface(
     private val accent =
         controlColor ?: when {
             backdrop.themed -> palette.accent
-            backdrop.isDark -> DARK_ACCENT
-            else -> LIGHT_ACCENT
+            // The palette holds only the theme in use; a colour, gradient or image picks by its own lightness.
+            backdrop.isDark -> ThemeColours.DARK_ACCENT
+            else -> ThemeColours.LIGHT_ACCENT
         }
     private val onAccent =
         when {
             controlColor != null -> if (backdrop.isDark) Color.BLACK else Color.WHITE
             backdrop.themed -> palette.onAccent
-            backdrop.isDark -> DARK_ON_ACCENT
+            backdrop.isDark -> ThemeColours.DARK_ON_ACCENT
             else -> Color.WHITE
         }
     private val dim = ink and RGB_MASK or DIM_ALPHA
@@ -2309,20 +2313,11 @@ class ControlSurface(
                 RoundedCorner.POSITION_BOTTOM_LEFT,
             )
 
-        /**
-         * The dark and light themes' accents, and the dark one's colour on it. The palette holds only the theme
-         * in use, and a colour, gradient or image background picks by its own lightness, not the theme's.
-         */
-        private const val DARK_ACCENT = 0xFF4DA3FF.toInt()
-        private const val LIGHT_ACCENT = 0xFF0068D6.toInt()
-        private const val DARK_ON_ACCENT = 0xFF0B1A2E.toInt()
-
         /** The caption pill's fill and padding. */
         private const val CAPTION_TINT_ALPHA = 0.14f
         private const val CAPTION_PAD_X_DP = 14f
         private const val CAPTION_PAD_Y_DP = 7f
 
-        private const val DIM_ALPHA = 0x8C000000.toInt()
         private const val FAINT_ALPHA = 0x40000000
         private const val CORNER_HIT_DP = 96f
         private const val CORNER_HIT_NEAR_DP = 56f
@@ -2364,7 +2359,6 @@ class ControlSurface(
         private const val MAX_POINTERS = 10
         private const val TRAIL = 18
         private const val TRAIL_ALPHA = 200f
-        private const val ALPHA_SHIFT = 24
         private const val ALPHA_OPAQUE = 255f
 
         /** The air mouse pill and the two drag buttons: where they sit, in dp, or as a share of the screen. */

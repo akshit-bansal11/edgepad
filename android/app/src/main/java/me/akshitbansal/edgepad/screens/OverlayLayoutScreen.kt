@@ -12,6 +12,7 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeProvider
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import me.akshitbansal.edgepad.ALPHA_SHIFT
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
@@ -773,7 +774,6 @@ object OverlayLayoutScreen {
             const val DASH_DP = 6f
             const val DASH_GAP_DP = 4f
             const val DIM = 0.38f
-            const val ALPHA_SHIFT = 24
             const val DIAL_GAP_DP = 16f
             const val TOP_CENTRE = 0.5f
             const val TOP_REACH = 1.5f

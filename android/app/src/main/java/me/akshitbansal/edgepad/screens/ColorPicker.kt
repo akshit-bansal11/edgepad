@@ -12,7 +12,10 @@ import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
+import me.akshitbansal.edgepad.OPAQUE
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.RGB_MASK
+import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import java.util.Locale
@@ -33,17 +36,15 @@ object ColorPicker {
     private const val HEX_DIGITS = 6
     private const val SHORT_HEX_DIGITS = 3
     private const val HEX_BASE = 16
-    internal const val RGB = 0xFFFFFF
-    internal const val OPAQUE = 0xFF shl 24
 
     /** Greys first, then round the wheel; a colour not in the strip stays chosen until one is tapped. */
     private val choices =
         listOf(
-            0xFFFFFFFF.toInt() to R.string.color_white,
+            Color.WHITE to R.string.color_white,
             0xFFC8C8CC.toInt() to R.string.color_light_grey,
-            0xFF84848C.toInt() to R.string.color_grey,
+            Settings.DEFAULT_PATTERN_COLOR to R.string.color_grey,
             0xFF3A3A40.toInt() to R.string.color_dark_grey,
-            0xFF000000.toInt() to R.string.color_black,
+            Color.BLACK to R.string.color_black,
             0xFFE53935.toInt() to R.string.color_red,
             0xFFFB8C00.toInt() to R.string.color_orange,
             0xFFFDD835.toInt() to R.string.color_yellow,
@@ -167,7 +168,7 @@ object ColorPicker {
         ring.setStroke(ui.dp(RING_DP), if (chosen) ui.palette.accent else Color.TRANSPARENT)
     }
 
-    private fun hexOf(color: Int): String = "#%06X".format(Locale.ROOT, color and RGB)
+    private fun hexOf(color: Int): String = "#%06X".format(Locale.ROOT, color and RGB_MASK)
 
     /** The opaque colour [text] spells, as `#RRGGBB`, `RRGGBB` or the short `#RGB`, or null when it spells none. */
     internal fun colourOf(text: String): Int? {

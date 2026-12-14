@@ -8,6 +8,7 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.text.TextPaint
 import android.util.TypedValue
+import me.akshitbansal.edgepad.ALPHA_SHIFT
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Type
@@ -249,7 +250,6 @@ internal class WidgetKit(
 
     private companion object {
         const val OPAQUE = 255
-        const val ALPHA_SHIFT = 24
         const val STRONG_ALPHA = 0xB4
         const val SOFT_ALPHA = 0x99
         const val TRACK_ALPHA = 0x30

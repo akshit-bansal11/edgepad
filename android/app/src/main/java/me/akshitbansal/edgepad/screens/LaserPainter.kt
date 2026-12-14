@@ -3,6 +3,7 @@ package me.akshitbansal.edgepad.screens
 import android.content.Context
 import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
@@ -168,8 +169,8 @@ class LaserPainter {
         val GLOW_STOPS = floatArrayOf(0f, 0.09f, 0.13f, 0.24f, 0.34f, 0.50f, 0.66f, 0.80f, 1f)
         val GLOW_COLOURS =
             intArrayOf(
-                0xFFFFFFFF.toInt(),
-                0xFFFFFFFF.toInt(),
+                Color.WHITE,
+                Color.WHITE,
                 0xFFFFE3E3.toInt(),
                 0xFFFF4A4A.toInt(),
                 0xC7FF2828.toInt(),
@@ -188,7 +189,7 @@ class LaserPainter {
         const val HALO_ALPHA = 89
 
         const val PEN_HALO = 0x73FF2020
-        const val PEN_CORE = 0xFFFF3A3A.toInt()
+        const val PEN_CORE = TRAIL_RED
         const val PEN_CENTRE = 0xE6FFFFFF.toInt()
         const val PEN_HALO_WIDTH = 2.6f
         const val PEN_CORE_WIDTH = 0.8f

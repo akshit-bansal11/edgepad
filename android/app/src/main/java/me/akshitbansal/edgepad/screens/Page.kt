@@ -1244,7 +1244,7 @@ class Ui(
 
     internal companion object {
         /** Switch knobs and slider thumbs are white in both themes, as on iOS. */
-        const val KNOB_COLOR = 0xFFFFFFFF.toInt()
+        const val KNOB_COLOR = Color.WHITE
 
         /** A press darkens by the faint colour at this alpha, so it shows on a card and on the ground alike. */
         const val PRESS_ALPHA = 200

@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
+import me.akshitbansal.edgepad.ALPHA_SHIFT
 import kotlin.math.roundToInt
 
 /** A text line's height over its size, and its baseline's depth below the line's top (Lato's metrics, as CSS). */
@@ -1216,7 +1217,6 @@ internal class NowPlayingStyles(
 
         /** The mini pill's panel, as a share of the panel colour's own strength. */
         const val PILL_PANEL = 0.4f
-        const val ALPHA_SHIFT = 24
         const val OPAQUE = 255f
 
         /** The strip's accent edge. */

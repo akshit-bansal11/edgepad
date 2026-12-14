@@ -15,6 +15,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import me.akshitbansal.edgepad.LaserSizes
+import me.akshitbansal.edgepad.OPAQUE
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
@@ -643,7 +644,6 @@ class AnnotateScreen(
         const val RING_DP = 3f
         const val HAIR_DP = 1f
         const val SWATCHES_PER_ROW = 5
-        const val OPAQUE = 0xFF000000.toInt()
 
         /** The toolbar's width: a 48 dp button and 4 dp either side. */
         const val PILL_DP = Space.TOUCH + 2 * Space.XS
