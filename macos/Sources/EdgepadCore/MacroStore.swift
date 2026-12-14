@@ -120,6 +120,9 @@ public final class MacroStore {
     private let schedule: (@escaping () -> Void) -> Void
     private let delay: (TimeInterval, @escaping () -> Void) -> Void
     private let gate = NSLock()
+    /// One write at a time: the phone's add reads the list and then writes it, and the editor's save must not
+    /// land in between.
+    private let writing = NSLock()
     private var watchers: [Int: (String) -> Void] = [:]
     private var nextWatcher = 0
     private var list: [Macro] = []
@@ -189,6 +192,8 @@ public final class MacroStore {
     /// `save`, with the folders replaced too.
     @discardableResult
     public func save(_ macros: [Macro], folders: [MacroFolder]) -> String? {
+        writing.lock()
+        defer { writing.unlock() }
         let cleanFolders = MacroStore.clean(folders)
         return commit(MacroStore.clean(macros, folders: cleanFolders), cleanFolders)
     }
@@ -196,6 +201,8 @@ public final class MacroStore {
     /// Appends one macro from the phone's pick, as an `AppAddStatus`. Only `added` changed anything; every other answer
     /// leaves the file and the list alone. The target is never the phone's: see the type's comment.
     public func tryAdd(_ macro: Macro) -> AppAddStatus {
+        writing.lock()
+        defer { writing.unlock() }
         let current = macros
         let currentFolders = folders
         guard current.count < MacroStore.maxMacros else { return .full }
