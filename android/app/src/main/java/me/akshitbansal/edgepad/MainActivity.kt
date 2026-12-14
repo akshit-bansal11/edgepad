@@ -1,45 +1,24 @@
 package me.akshitbansal.edgepad
 
-import android.Manifest
 import android.app.Activity
-import android.content.ActivityNotFoundException
-import android.content.BroadcastReceiver
-import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
-import android.content.pm.PackageManager
-import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.os.PowerManager
 import android.os.SystemClock
-import android.provider.DocumentsContract
-import android.provider.Settings.Global
-import android.util.Log
 import android.view.Gravity
-import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
-import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import android.widget.TextView
-import android.widget.Toast
-import me.akshitbansal.edgepad.gamepad.GamepadLayout
 import me.akshitbansal.edgepad.gamepad.GamepadStore
 import me.akshitbansal.edgepad.link.AppLinks
 import me.akshitbansal.edgepad.link.BlobRoutes
-import me.akshitbansal.edgepad.link.BluetoothTransport
-import me.akshitbansal.edgepad.link.CaptureInbox
 import me.akshitbansal.edgepad.link.ClipboardShare
-import me.akshitbansal.edgepad.link.DashMask
 import me.akshitbansal.edgepad.link.Discovery
-import me.akshitbansal.edgepad.link.ForegroundWatchPolicy
 import me.akshitbansal.edgepad.link.Found
-import me.akshitbansal.edgepad.link.KeptEvents
 import me.akshitbansal.edgepad.link.Laptop
 import me.akshitbansal.edgepad.link.LaptopConnections
 import me.akshitbansal.edgepad.link.LaptopLink
@@ -47,47 +26,28 @@ import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.link.LingerAction
 import me.akshitbansal.edgepad.link.LinkHooks
 import me.akshitbansal.edgepad.link.LinkNotice
-import me.akshitbansal.edgepad.link.LinkService
 import me.akshitbansal.edgepad.link.LinkSession
-import me.akshitbansal.edgepad.link.LinkTransport
-import me.akshitbansal.edgepad.link.LocalNetwork
 import me.akshitbansal.edgepad.link.MainScheduler
-import me.akshitbansal.edgepad.link.OlderHalf
 import me.akshitbansal.edgepad.link.PhoneBattery
 import me.akshitbansal.edgepad.link.ShareTarget
 import me.akshitbansal.edgepad.link.Sweep
-import me.akshitbansal.edgepad.link.Target
-import me.akshitbansal.edgepad.link.TcpTransport
 import me.akshitbansal.edgepad.link.TetherProbe
 import me.akshitbansal.edgepad.link.TileStatus
-import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.clipboardShare
 import me.akshitbansal.edgepad.link.decodeSaved
 import me.akshitbansal.edgepad.link.encodeSaved
 import me.akshitbansal.edgepad.link.forgotten
 import me.akshitbansal.edgepad.link.laptopLinks
 import me.akshitbansal.edgepad.link.lingerAction
-import me.akshitbansal.edgepad.link.linkNotice
-import me.akshitbansal.edgepad.link.mergeFound
-import me.akshitbansal.edgepad.link.net.LinkKeys
 import me.akshitbansal.edgepad.link.net.Sas
 import me.akshitbansal.edgepad.link.notify.PermNotifier
 import me.akshitbansal.edgepad.link.notify.PhoneNotifier
-import me.akshitbansal.edgepad.link.olderHalf
-import me.akshitbansal.edgepad.link.promoted
-import me.akshitbansal.edgepad.link.snapUp
 import me.akshitbansal.edgepad.link.xfer.Transfers
-import me.akshitbansal.edgepad.link.xfer.XferPhase
 import me.akshitbansal.edgepad.link.xfer.XferSnapshot
 import me.akshitbansal.edgepad.overlay.FloatingDials
 import me.akshitbansal.edgepad.protocol.ActionId
-import me.akshitbansal.edgepad.protocol.AppAddStatus
-import me.akshitbansal.edgepad.protocol.BlobKind
-import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
-import me.akshitbansal.edgepad.protocol.ProtocolConstants
-import me.akshitbansal.edgepad.protocol.SignStatus
 import me.akshitbansal.edgepad.protocol.TextKind
 import me.akshitbansal.edgepad.screens.AiScreen
 import me.akshitbansal.edgepad.screens.AnnotateScreen
@@ -97,7 +57,6 @@ import me.akshitbansal.edgepad.screens.ClipboardSheet
 import me.akshitbansal.edgepad.screens.ControlsPopup
 import me.akshitbansal.edgepad.screens.DeviceRef
 import me.akshitbansal.edgepad.screens.DeviceSource
-import me.akshitbansal.edgepad.screens.DialPreview
 import me.akshitbansal.edgepad.screens.GamepadScreen
 import me.akshitbansal.edgepad.screens.LiveBatteries
 import me.akshitbansal.edgepad.screens.MacroScreen
@@ -107,36 +66,19 @@ import me.akshitbansal.edgepad.screens.PowerBanner
 import me.akshitbansal.edgepad.screens.PresenterScreen
 import me.akshitbansal.edgepad.screens.QrScanScreen
 import me.akshitbansal.edgepad.screens.ReconnectingScreen
-import me.akshitbansal.edgepad.screens.SettingsPages
-import me.akshitbansal.edgepad.screens.SettingsScreen
 import me.akshitbansal.edgepad.screens.SheetRegistry
-import me.akshitbansal.edgepad.screens.SurfaceSettingsScreen
 import me.akshitbansal.edgepad.screens.SystemHub
 import me.akshitbansal.edgepad.screens.SystemScreen
-import me.akshitbansal.edgepad.screens.Tiles
 import me.akshitbansal.edgepad.screens.Ui
 import me.akshitbansal.edgepad.screens.WhatsNewSheet
 import me.akshitbansal.edgepad.screens.XferCard
 import me.akshitbansal.edgepad.screens.hideBars
 import me.akshitbansal.edgepad.screens.openingDue
-import me.akshitbansal.edgepad.surface.AutoProfiles
-import me.akshitbansal.edgepad.surface.BackgroundImage
 import me.akshitbansal.edgepad.surface.ConnectedLaptops
 import me.akshitbansal.edgepad.surface.ControlSurface
-import me.akshitbansal.edgepad.surface.Profile
-import me.akshitbansal.edgepad.surface.Profiles
 import me.akshitbansal.edgepad.surface.Strokes
-import me.akshitbansal.edgepad.surface.SurfaceWidget
 import me.akshitbansal.edgepad.update.UpdateChoice
-import me.akshitbansal.edgepad.update.UpdateJob
 import me.akshitbansal.edgepad.update.Updates
-import me.akshitbansal.edgepad.widget.OverlayWidgetHub
-import java.io.File
-import java.io.IOException
-import java.io.InputStream
-import java.io.OutputStream
-import kotlin.concurrent.thread
-import android.provider.Settings as SystemSettings
 
 /**
  * One activity for every screen: the guide on the first run and from Settings, the Devices list, the
@@ -255,7 +197,7 @@ class MainActivity :
     internal lateinit var manager: LaptopConnections
 
     /** The shared clipboard, kept with [manager] since the links it is wired to outlive the activity. */
-    private lateinit var clipboard: ClipboardShare
+    internal lateinit var clipboard: ClipboardShare
 
     /** Every laptop's app list, kept with [manager] for the same reason: it is wired to the links' blob routes. */
     internal lateinit var apps: AppLinks
@@ -268,7 +210,7 @@ class MainActivity :
     internal var surface: ControlSurface? = null
 
     /** The dials over other apps; built on first use, and shown only while the app is away. */
-    private var floating: FloatingDials? = null
+    internal var floating: FloatingDials? = null
 
     /**
      * What the Devices dial moves through: a step selects another connected laptop, which runs [onDeselecting] and
@@ -296,7 +238,7 @@ class MainActivity :
     internal var playedLayout = ""
 
     /** The control screen that was up when the link dropped, to return to on reconnect; null otherwise. */
-    private var resumeScreen: Screen? = null
+    internal var resumeScreen: Screen? = null
 
     /** The annotate screen while it is the screen, so a changed laptop display can redraw its pad. */
     internal var annotate: AnnotateScreen? = null
@@ -331,21 +273,21 @@ class MainActivity :
     internal var statsPhone = false
 
     /** What DASH_WATCH last told the selected laptop (0: nothing). The laptop forgets it at session end. */
-    private var dashMask = 0
+    internal var dashMask = 0
 
     /** The AI approval sheet, over any screen, and the notice that stands in for it while the app is away. */
-    private lateinit var permSheet: PermissionSheet
-    private lateinit var permNotifier: PermNotifier
+    internal lateinit var permSheet: PermissionSheet
+    internal lateinit var permNotifier: PermNotifier
     internal var reconnecting: ReconnectingScreen? = null
 
     /** The macro grid while it is the screen, so a new list or a finished icon can be handed to it. */
     internal var macros: MacroScreen? = null
 
     /** True from MACROS_WATCH until the one MACROS_UNWATCH that answers it, however the grid is left. */
-    private var watchingMacros = false
+    internal var watchingMacros = false
 
     /** True from FOREGROUND_WATCH 1 until the 0 that answers it; the laptop forgets it when the session ends. */
-    private var watchingForeground = false
+    internal var watchingForeground = false
 
     /** The app in front when the Profiles screen was last built, so a different one rebuilds it. */
     internal var profilesBuiltFor: String? = null
@@ -358,19 +300,19 @@ class MainActivity :
     internal var lastSurfaceBack = 0L
 
     /** True from APPS_LIST until the one APPS_CANCEL that answers it, however the list is left. */
-    private var listingApps = false
+    internal var listingApps = false
 
     /** The Controls popup over the surface, while it is open. */
     internal var controls: ControlsPopup? = null
-    private val phoneBattery by lazy { PhoneBattery(this) }
+    internal val phoneBattery by lazy { PhoneBattery(this) }
     internal val liveBatteries by lazy { LiveBatteries(manager, phoneBattery, getString(R.string.battery_this_phone)) }
-    private var batterySheet: BatterySheet? = null
-    private var whatsNewSheet: WhatsNewSheet? = null
-    private var clipboardSheet: ClipboardSheet? = null
+    internal var batterySheet: BatterySheet? = null
+    internal var whatsNewSheet: WhatsNewSheet? = null
+    internal var clipboardSheet: ClipboardSheet? = null
 
     /** Everything open that is bound to the selected laptop; a switch of laptop closes all of it. */
-    private val sheets = SheetRegistry()
-    private var phoneWatch: AutoCloseable? = null
+    internal val sheets = SheetRegistry()
+    internal var phoneWatch: AutoCloseable? = null
     internal var screen = Screen.PAIRING
     internal var settingsReturn = Screen.PAIRING
 
@@ -381,16 +323,16 @@ class MainActivity :
     internal var devicesFromSettings = false
 
     /** The floating transfer card; rebuilt from [Transfers.progress] on every start, never retained. */
-    private var xferCard: XferCard? = null
+    internal var xferCard: XferCard? = null
 
     // This activity's own listener: added in onStart, removed in onStop, leaving the share screen's alone.
-    private val cardListener: (XferSnapshot) -> Unit = { showCard(it) }
+    internal val cardListener: (XferSnapshot) -> Unit = { showCard(it) }
 
     /** Holds the screen on show and, for the length of a carry, the one leaving. */
     internal val stage by lazy { FrameLayout(this) }
 
     /** The armed restart or shut down, on every screen the phone shows while connected. */
-    private val powerBanner by lazy { PowerBanner(ui) { manager.send(ActionId.POWER_CANCEL.frame()) } }
+    internal val powerBanner by lazy { PowerBanner(ui) { manager.send(ActionId.POWER_CANCEL.frame()) } }
 
     /** The stage with the power banner over it; the banner is outside the stage so a screen change never removes it. */
     internal val root by lazy {
@@ -419,7 +361,7 @@ class MainActivity :
     internal var serviceUp = false
 
     /** What the service's notification says now, so it is only rewritten when it changes. */
-    private var shownNotice: LinkNotice? = null
+    internal var shownNotice: LinkNotice? = null
 
     internal var backCallback: Any? = null
 
@@ -452,7 +394,7 @@ class MainActivity :
     internal var askedLocalNetwork = false
 
     /** Notifications have been asked for once; a refusal is fine, as the service runs and Android still lists it. */
-    private var askedNotifications = false
+    internal var askedNotifications = false
 
     /** Laptops found by NsdManager and by the tether probe, and by the last address typed; the picker merges them. */
     internal var wifiFound: List<Found> = emptyList()
@@ -462,15 +404,15 @@ class MainActivity :
     internal var sweep: Sweep? = null
 
     /** The Wi-Fi has been swept once since the Devices list opened or Refresh was pressed. */
-    private var swept = false
+    internal var swept = false
     internal var usbCable = false
-    private var discovery: Discovery? = null
+    internal var discovery: Discovery? = null
 
     /** The network probe's pass under way, a fresh one each time; null when none is, or [stopScan] abandoned it. */
     internal var probe: TetherProbe? = null
 
     /** Rescans every [SCAN_EVERY_MS] while the Devices list is on screen, and only then. */
-    private val rescan =
+    internal val rescan =
         object : Runnable {
             override fun run() {
                 if (!started || screen != Screen.PAIRING) return
@@ -483,7 +425,7 @@ class MainActivity :
         }
 
     // A share still going over the link holds it until the transfer ends; the transfer is paced and has an end.
-    private val linger =
+    internal val linger =
         object : Runnable {
             override fun run() {
                 when (lingerAction(LinkHooks.sharing.get())) {
@@ -527,7 +469,7 @@ class MainActivity :
                 onPairAgain = { device -> connectTo(device.row, device.row.via, pairAgain = true) },
                 onOpenControls = { goTo(Screen.SURFACE) },
                 onBluetoothSettings = this::openBluetoothSettings,
-                onSettings = ::openSettings,
+                onSettings = this::openSettings,
                 onBack = { navigateBack() },
                 onRefresh = {
                     // The one thing that asks the Wi-Fi to be searched again; see [probeTether].
@@ -675,45 +617,7 @@ class MainActivity :
 
     override fun onStart() {
         super.onStart()
-        handler.removeCallbacks(linger)
-        started = true
-        refreshPowerBanner()
-        clipboard.bridge.start()
-        manager.reconnect = settings.reconnect
-        // This also starts a lost laptop's retries at once, which is what the reconnect screen wants.
-        manager.foreground = true
-        syncService()
-        phoneWatch?.close()
-        phoneWatch = phoneBattery.watch(::refreshBatteries)
-        // Rising, so the tick waiting, which may be a slow one from the background, does not hold it up.
-        manager.fastPing = screen in showsRtt
-        // Back from a detour with the pad still on screen: the laptop has no session, so begin one.
-        if (screen == Screen.ANNOTATE && !annotating) goTo(Screen.ANNOTATE)
-        // The Presenter's laser ended with it, so it comes back with the switch off.
-        if (screen == Screen.PRESENTER) goTo(Screen.PRESENTER)
-        // The same for the macro grid: onStop told the laptop to stop looking.
-        if (screen == Screen.MACROS) watchMacros()
-        systemHub?.setActive(true)
-        syncDashWatch()
-        // Its "updated" times and expired windows moved while the app was away, with no frame to redraw them.
-        aiScreen?.refresh()
-        window.decorView.post { syncPerm() }
-        // And the app list: onStop told the laptop to stop sending, so it is asked afresh and the old rows go.
-        if (screen == Screen.APPS) {
-            listApps()
-            appList?.listChanged()
-        }
-        if (!inIntro() && settings.reconnect) connectSaved()
-        if (screen == Screen.RECONNECTING) handler.post(ticker)
-        // A download begun by an activity a rotation replaced reports here now.
-        UpdateJob.onChange = this::updateChanged
-        settleUpdateFailure()
-        refreshPicker()
-        startScan()
-        checkForUpdateIfDue()
-        Transfers.progress.addListener(cardListener)
-        val snapshot = Transfers.progress.snapshot
-        if (snapshot.phase != XferPhase.IDLE) showCard(snapshot)
+        afterStart()
     }
 
     /** Not over the guide: a first-time user has not been told yet that the app ever goes online. */
@@ -732,148 +636,7 @@ class MainActivity :
 
     override fun onStop() {
         super.onStop()
-        started = false
-        Transfers.progress.removeListener(cardListener)
-        xferCard?.hide()
-        // Nothing ticks while the app is out of sight; onStart draws it again.
-        powerBanner.update(null, "")
-        UpdateJob.onChange = null
-        clipboard.bridge.stop()
-        releaseHeldInput()
-        // The laptop drops its overlay when told; a rotation rebuild begins a fresh session in onCreate.
-        endAnnotate()
-        unwatchMacros()
-        cancelApps()
-        systemHub?.setActive(false)
-        syncDashWatch()
-        permSheet.dismiss()
-        permNotifier.sync(permSheet.waiting, started)
-        manager.foreground = false
-        manager.fastPing = false
-        phoneWatch?.close()
-        phoneWatch = null
-        batterySheet?.dismiss()
-        clipboardSheet?.dismiss()
-        whatsNewSheet?.dismiss()
-        handler.removeCallbacks(ticker)
-        stopScan()
-        // The service keeps the links outright, a detour for a while and a rebuild too; see the class comment.
-        if (!serviceUp) lingerLinks()
-        syncFloating()
-    }
-
-    /** Gives the links [LINGER_MS] and then ends them, unless a rebuild or a start comes first. */
-    private fun lingerLinks() {
-        handler.removeCallbacks(linger)
-        if (!isChangingConfigurations && manager.laptops.any { it.link != null }) {
-            handler.postDelayed(linger, LINGER_MS)
-        }
-    }
-
-    /**
-     * Brings [LinkService] in line with the links: running, with the selected laptop named, while one is connected and
-     * Stay connected is on; stopped otherwise. It is only ever started while the activity is on screen, because
-     * Android 12 and later refuse a foreground service start from the background, so a laptop that connects while
-     * minimized waits for the next onStart. Stopping is allowed from anywhere, and when it happens with the app away
-     * the links that remain get the usual wait.
-     */
-    internal fun syncService() {
-        syncLinkService()
-        syncFloating()
-        OverlayWidgetHub.onSelectionOrLinkChanged(applicationContext)
-    }
-
-    /** The title, the player, the cover or the play state changed: the notification and the widget follow. */
-    private fun nowPlayingChanged() {
-        syncLinkService()
-        OverlayWidgetHub.onSelectionOrLinkChanged(applicationContext)
-    }
-
-    /**
-     * The floating dials are up only while the app is away, the service holds the process, a laptop is connected
-     * and the permission is held; any other state takes them down. Nothing is built while the switch is off.
-     */
-    private fun syncFloating() {
-        val want = settings.floatingDials && !started && serviceUp && connected && SystemSettings.canDrawOverlays(this)
-        if (!want) {
-            floating?.hide()
-            return
-        }
-        val dials = floating ?: FloatingDials(this, settings, state, { frame -> selected?.link?.send(frame) })
-        floating = dials
-        dials.show()
-    }
-
-    private fun syncLinkService() {
-        val notice =
-            if (settings.stayConnected) linkNotice(manager.laptops, manager.selected, settings.clipboardSync) else null
-        if (notice == null) {
-            if (!serviceUp) return
-            serviceUp = false
-            shownNotice = null
-            LinkService.stop(applicationContext)
-            manager.keepAlive = false
-            ScreenWatch.stop(applicationContext, manager)
-            if (!started) lingerLinks()
-            return
-        }
-        if (!started && !serviceUp) return
-        if (serviceUp && notice == shownNotice) return
-        // Asked for when the service is first needed. A denial costs only the notification: the service runs anyway.
-        if (!serviceUp) askNotifications()
-        // Refused, the links get the usual linger and the next onStart tries again.
-        val starting = !serviceUp
-        if (!LinkService.show(applicationContext, notice, serviceUp)) return
-        serviceUp = true
-        // A start carries no cover (see LinkService), so the next word from the laptop rewrites it with one.
-        shownNotice = if (starting) notice.copy(cover = null) else notice
-        // The process is held, so a laptop that drops in the background is still won back; see LaptopConnections.
-        manager.keepAlive = true
-        ScreenWatch.start(applicationContext, manager)
-    }
-
-    /**
-     * Turning the laptop-notifications switch on or off: the laptop is told at once, and turning it on is what asks
-     * Android 13 and later for the permission. Nothing is ever posted without it, so a refusal only leaves it silent.
-     */
-    internal fun notifyChanged(on: Boolean) {
-        for (laptop in manager.laptops) {
-            if (laptop.connected && Feature.NOTIFY in laptop.state.features) {
-                laptop.link?.send(ControlId.NOTIFY.set(if (on) 1 else 0))
-            }
-        }
-        if (on) askNotifications(forced = true)
-    }
-
-    /** Developer mode as the selected laptop reports it, or as the last one reported it while none is connected. */
-    internal fun developerOn(): Boolean = if (connected) Feature.DEVELOPER in state.features else settings.developerMode
-
-    /**
-     * The Developer mode switch: the laptop keeps the value, so it is only told, and its FEATURES that follow are the
-     * confirmation. With no laptop connected the switch is disabled and this never runs.
-     */
-    internal fun developerChanged(on: Boolean) {
-        if (connected) manager.send(ControlId.DEVELOPER.set(if (on) 1 else 0))
-    }
-
-    /** The selected laptop's FEATURES: the cache follows them, and a page showing developer mode is redrawn. */
-    private fun developerReported() {
-        val on = Feature.DEVELOPER in state.features
-        if (on == settings.developerMode) return
-        settings.developerMode = on
-        if (screen == Screen.SETTINGS_ADVANCED || screen == Screen.OVERLAYS) goTo(screen)
-    }
-
-    // [forced] is the user's own tap, which asks again even when the service already did once.
-    internal fun askNotifications(forced: Boolean = false) {
-        // Below Android 13 notifications need no permission, and the constant does not exist there.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        val granted = checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-        // One system prompt at a time: while another is up this waits for the next time the service is needed.
-        // Not over the guide; onFinish asks once it is over.
-        if (granted || (askedNotifications && !forced) || permissionPending || inIntro()) return
-        askedNotifications = true
-        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
+        afterStop()
     }
 
     // A copy made in another app is readable only once this window has focus.
@@ -885,265 +648,9 @@ class MainActivity :
         }
     }
 
-    /**
-     * Points every link's clipboard at the selected laptop alone; see
-     * [me.akshitbansal.edgepad.link.ClipboardLinks].
-     */
-    internal fun shareClipboard() = clipboard.links.refresh(manager.laptops, manager.selected)
-
-    /** Everything a link's blobs feed, brought in line with the laptops: the clipboard and the app lists. */
-    private fun refreshBlobLinks() {
-        shareClipboard()
-        apps.refresh(manager.laptops)
-        Transfers.attach(applicationContext, manager.laptops)
-    }
-
     override fun onDestroy() {
         super.onDestroy()
-        // A rebuilt activity's waiting ticks go with it; the new one starts its own in onStart.
-        handler.removeCallbacksAndMessages(null)
-        apps.events = null
-        apps.onMediaIcon = null
-        apps.onPermAsk = null
-        apps.onScreenPeek = null
-        permSheet.dismiss()
-        floating?.hide()
-        xferCard?.hide()
-        xferCard = null
-        if (!isChangingConfigurations && !isFinishing && serviceUp) {
-            // Android destroyed this activity by itself while Stay connected holds the process: the links stay, for
-            // the next activity to adopt, and the hooks stay too, since they hold only the manager.
-            // Locals only, so nothing kept holds this activity.
-            val app = applicationContext
-            val links = manager
-            links.events =
-                KeptEvents(links) {
-                    links.keepAlive = false
-                    ScreenWatch.stop(app, links)
-                    LinkSession.kept = null
-                    LinkService.stop(app)
-                }
-            LinkSession.kept = LinkSession.Kept(links, clipboard, apps)
-        } else if (!isChangingConfigurations) {
-            LinkHooks.disconnectAll = null
-            LinkHooks.shareTarget = null
-            LinkHooks.sendToSelected = null
-            LinkHooks.tileStatus = null
-            LinkHooks.selectedState = null
-            ScreenWatch.stop(applicationContext, manager)
-            manager.shutDown()
-            LinkService.stop(applicationContext)
-            OverlayWidgetHub.onSelectionOrLinkChanged(applicationContext)
-        }
-    }
-
-    internal fun padStrokes() = Strokes(settings.penRgb, settings.penWidth, settings.penOpacity)
-
-    // On the pen settings with an Annotate session kept open: a link that ends or changes ends that session too.
-    private fun annotateTrip() = screen == Screen.CAPTURE_SETTINGS && annotating
-
-    /** Tells the laptop to take its overlay down, once per session, and not at all when there is no link to tell. */
-    internal fun endAnnotate() {
-        annotateStrokes = null
-        if (!annotating) return
-        annotating = false
-        manager.send(ActionId.ANNOTATE_END.frame())
-    }
-
-    /** The Presenter's laser, on while its screen is open: it needs the laptop's overlay, so that is begun first. */
-    internal fun presenterLaser(on: Boolean) {
-        if (!on) return endAnnotate()
-        if (!annotating && connected) {
-            annotating = true
-            manager.send(ActionId.ANNOTATE_BEGIN.frame())
-        }
-        // The overlay exists now: the saved size, then the tool (plain or with a trail), in that order.
-        presenter?.sendLaser()
-    }
-
-    /** Asks the laptop to say which macro apps are open, if it can tell. One that never said so is never asked. */
-    internal fun watchMacros() {
-        if (watchingMacros || Feature.RUNNING !in state.features || !connected) return
-        watchingMacros = true
-        manager.send(ActionId.MACROS_WATCH.frame())
-    }
-
-    /**
-     * Brings the laptop's watch of the app in front in line with the wish: on only while profiles are on, the laptop
-     * offers it and there is a profile to switch to. Sent when that changes, never on a timer.
-     */
-    internal fun syncForegroundWatch() {
-        val want =
-            ForegroundWatchPolicy.wanted(
-                connected = connected,
-                offered = Feature.FOREGROUND in state.features,
-                profilesOn = settings.profilesOn && !settings.splitCorners,
-                hasProfiles = Profiles(settings.profiles).all.isNotEmpty(),
-                onProfilesScreen = screen == Screen.PROFILES,
-                automatic = automaticProfiles(),
-            )
-        if (want == watchingForeground) return
-        watchingForeground = want
-        manager.send(ControlId.FOREGROUND_WATCH.set(if (want) 1 else 0))
-    }
-
-    /**
-     * Tells the laptop what the phone draws, as [DashMask] works it out, and only when that changed: the widgets that
-     * are on while the surface shows, and the System or AI screen. 0 while the app is away or the link is down.
-     */
-    internal fun syncDashWatch() {
-        val dash =
-            when (screen) {
-                Screen.SYSTEM -> {
-                    // This phone as the device needs nothing from the laptop.
-                    if (statsPhone) null else DashMask.Screen.SYSTEM
-                }
-
-                Screen.DEVELOPER -> {
-                    DashMask.Screen.AI
-                }
-
-                else -> {
-                    null
-                }
-            }
-        val mask =
-            DashMask.of(
-                active = connected && started && state.features.any { it in DASH_FEATURES },
-                onSurface = screen == Screen.SURFACE,
-                statsWidget = settings.widgetOn(SurfaceWidget.SYSTEM) || settings.widgetOn(SurfaceWidget.NETWORK),
-                aiWidget = settings.widgetOn(SurfaceWidget.AI) && developerOn(),
-                screen = dash,
-            )
-        if (mask == dashMask) return
-        dashMask = mask
-        manager.send(ControlId.DASH_WATCH.set(mask))
-    }
-
-    /** The name the hubs' chip shows: the laptop's own, else the one it was paired under. */
-    internal fun hubLaptopName(): String = state.laptopName?.takeIf { it.isNotEmpty() } ?: selected?.name.orEmpty()
-
-    /** Shows the armed countdown over any screen but the Power page, which has its own, and only while connected. */
-    internal fun refreshPowerBanner() {
-        val armed = state.power.takeIf { started && connected && screen != Screen.POWER }
-        powerBanner.update(armed, hubLaptopName())
-    }
-
-    /** Stats switched to this phone, or back to a laptop. */
-    internal fun hubDevice(phone: Boolean) {
-        statsPhone = phone
-        syncDashWatch()
-    }
-
-    /**
-     * Keeps the approval sheet and its notice in line with the selected laptop's open asks. Called when an ask comes
-     * or goes, the link or the selection changes and the screen does, so the sheet is over whatever is showing, upright
-     * or sideways. While the app is away the sheet has no owner and the notice speaks for it.
-     */
-    internal fun syncPerm() {
-        val asks = if (connected) state.permAsks else emptyList()
-        permSheet.update(if (started) window.decorView else null, asks)
-        permNotifier.sync(permSheet.waiting, started)
-    }
-
-    /** Whether the dials may follow the kind of app in front: profiles on, automatic on, and the laptop names it. */
-    private fun automaticProfiles(): Boolean =
-        settings.profilesOn && !settings.splitCorners && settings.autoProfiles && Feature.APP_KIND in state.features
-
-    /** The profile that applies to the app in front, or null for the default dials; always null with eight dials. */
-    internal fun frontProfile(): Profile? =
-        if (settings.splitCorners) {
-            null
-        } else {
-            AutoProfiles.resolve(
-                custom = state.foreground?.let { Profiles(settings.profiles).forApp(it.token) },
-                profilesOn = settings.profilesOn,
-                autoOn = automaticProfiles(),
-                kind = state.foregroundKind,
-                raw = settings.autoProfilesRaw,
-            )
-        }
-
-    /** The app in front changed: the surface is rebuilt only when that gives another profile than the one drawn. */
-    internal fun followForeground() {
-        // The Profiles screen names the app in front, so it is drawn again when that changes.
-        if (screen == Screen.PROFILES && state.foreground?.token != profilesBuiltFor) goTo(Screen.PROFILES)
-        val next = frontProfile()
-        if (next == settings.activeProfile) return
-        settings.activeProfile = next
-        if (screen == Screen.SURFACE) goTo(Screen.SURFACE)
-    }
-
-    /** A frame of the selected laptop: the dashboard screens redraw from the kinds they show, and a gone ask leaves. */
-    private fun refreshDashboard(frame: Frame) {
-        if (frame !is Frame.Text) return
-        if (frame.kind == TextKind.PERM_GONE.id) syncPerm()
-        val kind = TextKind.of(frame.kind)
-        if (kind == TextKind.FEATURES || kind == TextKind.UNAVAILABLE) {
-            systemScreen?.refresh()
-            aiScreen?.refresh()
-            return
-        }
-        when (kind) {
-            TextKind.STATS, TextKind.STATS_INFO, TextKind.DISKS, TextKind.BATTERIES, TextKind.SPEED_RESULT -> {
-                systemScreen?.refresh()
-            }
-
-            TextKind.SESSIONS, TextKind.LIMITS, TextKind.SPEND -> {
-                aiScreen?.refresh()
-            }
-
-            else -> {
-                Unit
-            }
-        }
-    }
-
-    /** Takes the watch back from the laptop being left, whatever it was told, before the selection moves on. */
-    private fun unwatchDash() {
-        if (dashMask == 0) return
-        dashMask = 0
-        manager.send(ControlId.DASH_WATCH.set(0))
-    }
-
-    internal fun unwatchMacros() {
-        if (!watchingMacros) return
-        watchingMacros = false
-        manager.send(ActionId.MACROS_UNWATCH.frame())
-    }
-
-    /**
-     * Asks the laptop for the apps it could add as macros, if it can say. One that never named `apps` is
-     * never asked.
-     */
-    internal fun listApps() {
-        if (listingApps || Feature.APPS !in state.features || !connected) return
-        // The old list's tokens mean nothing to the new epoch, so none is kept to be tapped before the new one lands.
-        state.apps.clear()
-        listingApps = true
-        manager.send(ActionId.APPS_LIST.frame())
-    }
-
-    /** The Profiles screen opened or closed its list of open apps; opening asks the laptop, which answers once. */
-    internal fun pickProfileApp(open: Boolean) {
-        pickingProfileApp = open
-        if (!open || !connected || Feature.OPEN_APPS !in state.features) return
-        state.forgetOpenApps()
-        manager.send(ActionId.OPEN_APPS_LIST.frame())
-    }
-
-    /** Tells the laptop to stop sending, once per list, and not at all when there is no link to tell. */
-    internal fun cancelApps() {
-        if (!listingApps) return
-        listingApps = false
-        manager.send(ActionId.APPS_CANCEL.frame())
-    }
-
-    /** The refresh button: the list in flight is stopped and another asked for, and the rows show it is awaited. */
-    internal fun refreshApps() {
-        cancelApps()
-        listApps()
-        appList?.listChanged()
+        afterDestroy()
     }
 
     /**
@@ -1153,7 +660,7 @@ class MainActivity :
      * and the laptop let go of everything with it. A link kept through a detour would instead leave a held
      * key repeating on the laptop for as long as the detour lasted.
      */
-    private fun releaseHeldInput() {
+    internal fun releaseHeldInput() {
         val now = SystemClock.uptimeMillis()
         val cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
         window.decorView.dispatchTouchEvent(cancel)
@@ -1189,140 +696,7 @@ class MainActivity :
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == REQUEST_CAMERA) {
-            // Refused for good as much as once: the same words, and the typed code is still there.
-            if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
-                openScanner()
-            } else {
-                picker.setMessage(getString(R.string.camera_denied))
-            }
-            return
-        }
-        if (requestCode != REQUEST_BLUETOOTH && requestCode != REQUEST_LOCAL_NETWORK) return
-        permissionPending = false
-        // Refused as well as granted: a refusal changes what the list offers, from nothing to a way back.
-        refreshPicker()
-        // Browsing does nothing until the permission is held, so it begins now that it may be.
-        startScan()
-    }
-
-    /** Begins looking for laptops on the network, if the Devices list is what is showing. */
-    internal fun startScan() {
-        if (!started || screen != Screen.PAIRING) return
-        handler.removeCallbacks(rescan)
-        handler.post(rescan)
-    }
-
-    internal fun stopScan() {
-        handler.removeCallbacks(rescan)
-        discovery?.stop()
-        probe?.stop()
-        probe = null
-        wifiFound = emptyList()
-        usbFound = emptyList()
-        sweep = null
-        swept = false
-        usbCable = false
-    }
-
-    /**
-     * One pass of the network probe on its own thread; a pass still running is left to finish. One that [stopScan]
-     * abandoned is no longer [probe], so what it found goes nowhere and the next pass need not wait for it.
-     */
-    private fun probeTether() {
-        if (probe != null || !LocalNetwork.granted(this)) return
-        val pass = TetherProbe()
-        probe = pass
-        // The Wi-Fi is swept address by address once a visit, not every ten seconds: on a shared network that is a
-        // knock on every neighbour. USB too is swept once a visit; its results stand after. Refresh sweeps again.
-        val spared = wifiFound.isNotEmpty() || swept
-        val usbDue = !swept
-        val earlier = usbFound.filter { if (it.transport == Transport.USB) !usbDue else spared }
-        thread(name = "edgepad-probe") {
-            val result = pass.run(mdnsFound = spared, usbDue = usbDue)
-            handler.post {
-                if (probe === pass) {
-                    probe = null
-                    if (started && screen == Screen.PAIRING) {
-                        swept = true
-                        // A USB laptop stands only while this pass still sees the USB link: unplugged, it goes.
-                        val seen =
-                            (earlier + result.found).filter { it.transport != Transport.USB || result.usb != null }
-                        usbFound = mergeFound(seen)
-                        sweep = result
-                        refreshPicker()
-                    }
-                }
-            }
-        }
-    }
-
-    /** Asks the system's picker for an image; the copy lands in app storage so the surface can read it any time. */
-    internal fun pickImage() {
-        val intent =
-            Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                addCategory(Intent.CATEGORY_OPENABLE)
-                type = "image/*"
-            }
-        @Suppress("DEPRECATION")
-        startActivityForResult(intent, REQUEST_IMAGE)
-    }
-
-    /** Asks the system's picker for any file to send to the laptop. Nothing is read until the user has chosen one. */
-    private fun pickFile() {
-        val intent =
-            Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                addCategory(Intent.CATEGORY_OPENABLE)
-                type = "*/*"
-                putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-            }
-        @Suppress("DEPRECATION")
-        startActivityForResult(intent, REQUEST_FILE)
-    }
-
-    /** The documents the picker returned: every item of a multiple pick, else the single one. */
-    private fun pickedFiles(data: Intent?): List<Uri>? {
-        val clip = data?.clipData
-        if (clip != null && clip.itemCount > 0) return List(clip.itemCount) { clip.getItemAt(it).uri }
-        return data?.data?.let(::listOf)
-    }
-
-    /**
-     * Queues the documents the user chose for the selected laptop; a batch already going out takes them on its end.
-     * The user's pick in the system picker is the confirmation. Counted as a share while they go (by the queue), so the
-     * app leaving does not end the link under it; the progress and the outcome are the card's and the notification's.
-     */
-    private fun sendPicked(picked: List<Uri>) {
-        val link = selected?.takeIf { it.connected }?.let(Transfers::link)
-        if (link == null) {
-            Toast.makeText(this, R.string.xfer_no_laptop, Toast.LENGTH_SHORT).show()
-            return
-        }
-        if (picked.size > MAX_FILES) {
-            val tooMany = resources.getQuantityString(R.plurals.xfer_too_many, MAX_FILES, MAX_FILES)
-            Toast.makeText(this, tooMany, Toast.LENGTH_SHORT).show()
-        }
-        link.enqueue(picked.take(MAX_FILES))
-    }
-
-    /** Shows the transfer card for [s] over the whole screen, making it on first use. */
-    private fun showCard(s: XferSnapshot) {
-        val card =
-            xferCard
-                ?: XferCard(
-                    ui,
-                    stage,
-                    onCancel = Transfers::cancel,
-                    onPause = { Transfers.pause() },
-                    onResume = { Transfers.resume() },
-                    onRetry = {
-                        if (!Transfers.retryLast()) {
-                            Toast.makeText(this, R.string.xfer_no_laptop, Toast.LENGTH_SHORT).show()
-                        }
-                    },
-                    onDone = { Transfers.progress.dismiss() },
-                ).also { xferCard = it }
-        card.show(s)
+        permissionsResult(requestCode, grantResults)
     }
 
     @Deprecated("The platform result API; the app has no library that wraps it.")
@@ -1333,448 +707,15 @@ class MainActivity :
     ) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
-        // A cancelled picker is the user changing their mind, and needs no answer.
-        if (resultCode != RESULT_OK) {
-            // Back from the file picker returns to the Controls popup it was opened from, as Capture and Keyboard do.
-            if (requestCode == REQUEST_FILE && screen == Screen.SURFACE) handler.post { openControls() }
-            return
-        }
-        if (requestCode == REQUEST_FILE) {
-            pickedFiles(data)?.let(::sendPicked)
-            return
-        }
-        if (requestCode != REQUEST_IMAGE) return
-        val uri = data?.data
-        // Only a document the system picker vouches for: a file:// or this app's own provider would let whatever
-        // answered the intent point the copy at Edgepad's private files.
-        if (uri == null || !DocumentsContract.isDocumentUri(this, uri)) {
-            // The picker said yes and handed back nothing, which some providers do. Silence would read as success.
-            imageRefused(R.string.image_unreadable)
-            return
-        }
-        thread(name = "edgepad-image") {
-            val refusal = importImage(uri)
-            runOnUiThread {
-                // A rotation mid-copy rebuilt the activity; the setting is saved, and the new one reads it.
-                if (isDestroyed) return@runOnUiThread
-                if (refusal != 0) {
-                    imageRefused(refusal)
-                } else if (screen == Screen.APPEARANCE) {
-                    goTo(Screen.APPEARANCE)
-                }
-            }
-        }
+        activityResult(requestCode, resultCode, data)
     }
 
-    /**
-     * Copies a picked image into app storage, on the caller's thread, which is never the UI's: a photo is
-     * megabytes, and the provider behind the Uri may be a cloud drive. Returns 0, or the message saying why
-     * nothing changed.
-     *
-     * The copy goes to a file beside the real one and is renamed over it only once it is whole and decodes,
-     * so a copy that fails half way, or a file that is no picture at all, leaves the previous image exactly
-     * as it was. Until 3.2 the old file was emptied before the copy began and deleted when it failed, while
-     * the setting went on saying IMAGE. Decoding here also leaves [BackgroundImage] holding the picture, so
-     * the screen that shows it next finds it ready.
-     */
-    private fun importImage(uri: Uri): Int {
-        val target = settings.backgroundImage
-        val part = File(target.path + PART_SUFFIX)
-        val refusal =
-            try {
-                val copied =
-                    contentResolver.openInputStream(uri)?.use { from ->
-                        part.outputStream().use { to -> copyCapped(from, to) }
-                    }
-                when {
-                    copied == null -> R.string.image_unreadable
-                    !copied -> R.string.image_too_large
-                    BackgroundImage.load(part) == null -> R.string.image_unreadable
-                    !part.renameTo(target) -> R.string.image_unreadable
-                    else -> 0
-                }
-            } catch (e: IOException) {
-                Log.w("Edgepad", "Could not copy the picked image", e)
-                R.string.image_unreadable
-            } catch (e: SecurityException) {
-                // The provider took back its grant between the pick and the copy.
-                Log.w("Edgepad", "Could not read the picked image", e)
-                R.string.image_unreadable
-            } catch (e: RuntimeException) {
-                // A provider may throw anything mid-copy; on this worker thread an escape would end the process.
-                Log.w("Edgepad", "The image provider failed", e)
-                R.string.image_unreadable
-            }
-        if (refusal == 0) {
-            settings.backgroundImageDark = BackgroundImage.peek()?.dark ?: false
-            settings.background = Settings.Background.IMAGE
-        } else {
-            part.delete()
-        }
-        return refusal
-    }
-
-    /** Copies at most [MAX_IMAGE_MB] and says whether that was all of it. */
-    private fun copyCapped(
-        from: InputStream,
-        to: OutputStream,
-    ): Boolean {
-        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-        var total = 0L
-        while (true) {
-            val read = from.read(buffer)
-            if (read < 0) return true
-            total += read
-            if (total > MAX_IMAGE_MB * BYTES_PER_MB) return false
-            to.write(buffer, 0, read)
-        }
-    }
-
-    private fun imageRefused(message: Int) {
-        val text =
-            when (message) {
-                R.string.image_too_large -> getString(R.string.image_too_large, MAX_IMAGE_MB)
-                else -> getString(message)
-            }
-        Toast.makeText(this, text, Toast.LENGTH_LONG).show()
-    }
-
-    /** The laptop's answer to SIGN_SAVE, as the toast the person is waiting for. */
-    private fun signed(status: SignStatus?) {
-        val text =
-            when (status) {
-                SignStatus.SAVED -> R.string.sign_saved
-                SignStatus.EMPTY -> R.string.sign_empty
-                else -> R.string.sign_failed
-            }
-        Toast.makeText(this, text, Toast.LENGTH_LONG).show()
-    }
-
-    /** The laptop's answer to APP_ADD, as the toast the person is waiting for. */
-    private fun added(status: AppAddStatus?) {
-        val text =
-            when (status) {
-                AppAddStatus.ADDED -> R.string.apps_added
-                AppAddStatus.FULL -> R.string.apps_full
-                AppAddStatus.DUPLICATE -> R.string.apps_duplicate
-                AppAddStatus.STALE -> R.string.apps_stale
-                else -> R.string.apps_failed
-            }
-        if (status == AppAddStatus.ADDED) appList?.markAdded()
-        Toast.makeText(this, text, Toast.LENGTH_LONG).show()
-    }
-
-    /**
-     * What a screen built now sends through: to [selected], and only while that is still the laptop it was built for.
-     * The screen goes when the selection does, but a tick of a dial or a pad already posted would otherwise land on the
-     * new laptop; it is dropped instead.
-     */
-    internal fun boundSend(): (Frame) -> Unit {
-        val laptop = selected
-        return { frame -> if (selected === laptop) manager.send(frame) }
-    }
-
-    /**
-     * Runs the laptop's macro in slot [index]. The frame carries that index and nothing else — never a path,
-     * a command line or a URL. The laptop alone decides what a slot launches, so a phone that is lost,
-     * borrowed or tampered with can only ask for something its owner already set up there. Sending the target
-     * would look like a simplification and would hand any phone on the link arbitrary execution.
-     */
-    internal fun runMacro(index: Int) {
-        manager.send(Frame.RunAction(ActionId.MACRO_BASE.id + index))
-    }
-
-    /**
-     * The macro grid draws icons [px] across. Asks the laptop for that size, snapped up, only when it is more than
-     * this link already asked for: a larger picture draws sharp when shrunk, and a resend costs the link. A new
-     * link starts at 128, so the grid asks again after a reconnect, and a call that changes nothing sends nothing.
-     */
-    internal fun requestIcons(px: Int) {
-        val current = selected?.link ?: return
-        val size = snapUp(px)
-        if (!current.connected || size <= current.iconPx) return
-        current.iconPx = size
-        current.send(TextKind.WANT_ICONS.frame(size.toString()))
-    }
-
-    /** The way into the app list, or null when the selected laptop never said it can list its apps. */
-    internal fun addFromLaptop(): (() -> Unit)? = if (Feature.APPS in state.features) ::openApps else null
-
-    internal fun openApps() = goTo(Screen.APPS)
-
-    /** Asks the laptop to close the app of macro slot [index]. As in [runMacro], only the index crosses the link. */
-    internal fun closeMacro(index: Int) {
-        manager.send(Frame.RunAction(ActionId.MACRO_CLOSE_BASE.id + index))
-    }
-
-    /** Whether the selected laptop keeps macro kinds, folders and scenes (FEATURE macrofolders). */
-    internal fun macroFolders() = Feature.MACRO_FOLDERS in state.features
-
-    /** Launches every macro of scene [folder], 1 up. As in [runMacro], only the number crosses the link. */
-    internal fun runScene(folder: Int) {
-        if (macroFolders()) manager.send(TextKind.SCENE_RUN.frame(folder.toString()))
-    }
-
-    private fun controlsCapture() = Feature.CAPTURE in state.features
-
-    private fun controlsAnnotate() = Feature.ANNOTATE in state.features && state.screenSize != null
-
-    /** Opens the Controls popup over the surface. A tile closes it and opens that control. */
-    internal fun openControls() {
-        val owner = surface ?: return
-        controls?.dismiss()
-        controls =
-            ControlsPopup(
-                ui,
-                settings,
-                reasons = { state.unavailable },
-                features = { state.features },
-                developer = ::developerOn,
-                laptopConnected = { connected },
-                onSendFile = ::pickFile,
-                onSettings = { goTo(Screen.CONTROLS_SETTINGS) },
-            ) { target ->
-                when (target) {
-                    ControlsPopup.Target.KEYBOARD -> goTo(Screen.KEYBOARD)
-                    ControlsPopup.Target.GAMEPAD -> goTo(Screen.GAMEPAD)
-                    ControlsPopup.Target.MACROS -> openMacros()
-                    ControlsPopup.Target.CAPTURE -> goTo(Screen.CAPTURE)
-                    ControlsPopup.Target.ANNOTATE -> goTo(Screen.ANNOTATE)
-                    ControlsPopup.Target.CLIPBOARD -> openClipboardHistory()
-                    ControlsPopup.Target.PRESENTER -> goTo(Screen.PRESENTER)
-                    ControlsPopup.Target.SYSTEM -> goTo(Screen.SYSTEM)
-                    ControlsPopup.Target.DEVELOPER -> goTo(Screen.DEVELOPER)
-                    ControlsPopup.Target.POWER -> goTo(Screen.POWER)
-                }
-            }.also { it.show(owner, controlsCapture(), controlsAnnotate()) }
-        sheets.add("controls") { controls?.dismiss() }
-    }
-
-    /** The laptop's recent copies over the surface; a tap on one sends it to the laptop again. */
-    private fun openClipboardHistory() {
-        val owner = surface ?: return
-        clipboardSheet?.dismiss()
-        clipboardSheet = ClipboardSheet(ui, clipboard.history, onSend = ::sendAgain).also { it.show(owner) }
-        sheets.add("clipboard") { clipboardSheet?.dismiss() }
-    }
-
-    /** Writes [text] to the selected laptop's clipboard. The transfer blocks, so it runs off the main thread. */
-    private fun sendAgain(text: String) {
-        val laptop = selected?.takeIf { it.connected }
-        val sync = laptop?.let { clipboard.links.activeSync(it) }
-        val name = laptop?.name.orEmpty()
-        thread(name = "edgepad-clip-resend") {
-            val sent = sync?.sendNow(BlobKind.CLIP_TEXT, text.toByteArray()) == true
-            handler.post {
-                val line =
-                    if (sent) getString(R.string.clip_history_sent, name) else getString(R.string.clip_history_failed)
-                Toast.makeText(this, line, Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
-    /** After an update, the first time the surface is up, says what is new once and notes the version as seen. */
-    internal fun showWhatsNew() {
-        val owner = surface?.takeIf { screen == Screen.SURFACE && it.isAttachedToWindow } ?: return
-        val version = getString(R.string.app_version)
-        if (settings.whatsNewVersion == version || !settings.onboarded) return
-        // The lines name one release's features; a later version that has not replaced them says nothing.
-        if (version.substringBefore('-') != WhatsNewSheet.FOR_VERSION) return
-        // Noted as seen when it opens, so Back or a tap outside does not bring it up again at the next start.
-        settings.whatsNewVersion = version
-        whatsNewSheet?.dismiss()
-        whatsNewSheet = WhatsNewSheet(ui, WhatsNewSheet.CURRENT).also { it.show(owner) }
-    }
-
-    /** What's new, opened again from About: the same sheet the update shows, over the row that was tapped. */
-    internal fun showWhatsNewFrom(owner: View) {
-        whatsNewSheet?.dismiss()
-        whatsNewSheet = WhatsNewSheet(ui, WhatsNewSheet.CURRENT).also { it.show(owner) }
-    }
-
-    internal fun openBatteries() {
-        val owner = surface ?: return
-        batterySheet?.dismiss()
-        batterySheet = BatterySheet(ui, liveBatteries).also { it.show(owner) }
-        sheets.add("battery") { batterySheet?.dismiss() }
-    }
-
-    /** A battery, the laptop in use or the set of connected laptops changed: the strip and an open sheet remake. */
-    private fun refreshBatteries() {
-        surface?.refreshBatteries()
-        batterySheet?.refresh()
-    }
-
-    /** Opens the macro grid. Its pictures are already cached: the link asks for them as each macro list arrives. */
-    private fun openMacros() {
-        goTo(Screen.MACROS)
-    }
-
-    internal fun versionLine(): String =
-        getString(R.string.settings_version, getString(R.string.app_version), ProtocolConstants.VERSION)
-
-    /** What the surface's settings pages share: where their rows lead, and the two switches the surface keeps. */
-    internal fun surfaceRoutes() =
-        SurfaceSettingsScreen.Routes(
-            rows = surfaceRows(),
-            system = settingsRoute(),
-            back = { navigateBack() },
-            dialsHidden = dialsHidden,
-            onHideDials = { on ->
-                dialsHidden = on
-                surface?.setDialsHidden(on)
-            },
-            mediaHidden = mediaHidden,
-            onHideMedia = { on ->
-                mediaHidden = on
-                surface?.setMediaHidden(on)
-            },
-            laptopConnected = { connected },
-            onFloatingChanged = ::syncFloating,
-        )
-
-    /** The surface's pages: back from any of them returns to the surface's settings, which they are opened from. */
-    private fun surfaceRows() =
-        SurfaceSettingsScreen.Rows(
-            corners = { goTo(Screen.CORNERS) },
-            gestures = { goTo(Screen.GESTURES) },
-            shapes = { goTo(Screen.SHAPES) },
-            dialFeel = { goTo(Screen.DIAL_FEEL) },
-            appearance = { goTo(Screen.APPEARANCE) },
-            profiles = { goTo(Screen.PROFILES) },
-            overlays = { goTo(Screen.OVERLAYS) },
-            dials = { goTo(Screen.SURFACE_DIALS) },
-            display = { goTo(Screen.SURFACE_DISPLAY) },
-        )
-
-    internal fun openFrom(
-        from: Screen?,
-        page: Screen,
-    ) {
-        childFrom = from
-        goTo(page)
-    }
-
-    /** The Screens page of Settings: each screen's own settings, which go back to it when opened from it. */
-    internal fun settingsScreens() =
-        listOf(
-            SettingsPages.ScreenRow(R.string.gestures_title, Tiles.TRACKPAD, false) {
-                openFrom(Screen.SETTINGS_SCREENS, Screen.SURFACE_SETTINGS)
-            },
-            SettingsPages.ScreenRow(R.string.controls_title, Tiles.CONTROLS, true) {
-                openFrom(Screen.SETTINGS_SCREENS, Screen.CONTROLS_SETTINGS)
-            },
-            SettingsPages.ScreenRow(R.string.keyboard_title, Tiles.KEYBOARD, true) {
-                openFrom(Screen.SETTINGS_SCREENS, Screen.KEYBOARD_SETTINGS)
-            },
-            SettingsPages.ScreenRow(R.string.controls_gamepad, Tiles.GAMEPAD, true) {
-                openFrom(Screen.SETTINGS_SCREENS, Screen.GAMEPAD_SETTINGS)
-            },
-            SettingsPages.ScreenRow(R.string.macros_title, Tiles.MACROS, true) {
-                openFrom(Screen.SETTINGS_SCREENS, Screen.MACRO_SETTINGS)
-            },
-            SettingsPages.ScreenRow(R.string.controls_capture, Tiles.CAPTURE, true) {
-                openFrom(Screen.SETTINGS_SCREENS, Screen.CAPTURE_SETTINGS)
-            },
-            SettingsPages.ScreenRow(R.string.presenter_title, Tiles.PRESENTER, true) {
-                openFrom(Screen.SETTINGS_SCREENS, Screen.PRESENTER_SETTINGS)
-            },
-        )
-
-    /** The name of a page of Settings, for the back link of the page opened from it; null for any other screen. */
-    internal fun hubName(page: Screen?): Int? =
-        when (page) {
-            Screen.SETTINGS -> R.string.settings_system
-            Screen.SETTINGS_SCREENS -> R.string.settings_screens
-            Screen.SETTINGS_HELP -> R.string.settings_guide_help
-            Screen.SETTINGS_ABOUT -> R.string.settings_about
-            else -> null
-        }
-
-    /** The per-screen settings pages' way on to Settings, which is not offered on a page opened from Settings. */
-    internal fun settingsRoute(): (() -> Unit)? = if (hubName(childFrom) != null) null else ::openSettings
-
-    private fun openSettings() {
-        if (screen != Screen.SETTINGS) settingsReturn = screen
-        goTo(Screen.SETTINGS)
-    }
-
-    /**
-     * A page in whatever browser the phone has: the documentation site, which the laptop's tray menu also
-     * offers so the two halves point at one page rather than each explaining itself, or the newest release.
-     */
-    internal fun open(url: String) {
-        try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-        } catch (e: ActivityNotFoundException) {
-            // A phone with no browser at all. Nothing to fall back to, and a settings row must not
-            // take the app down with it.
-            Log.w("Edgepad", "No activity to open $url", e)
-        }
-    }
-
-    /**
-     * Every attempt, the manager's retries too, starts here. A retry aims at the device it had, so this is where a
-     * laptop no longer bonded stops it: retrying cannot help, and a bare "Stopped retrying" would not say why.
-     */
     override fun onConnecting(laptop: Laptop) {
-        val target = laptop.target
-        // Bluetooth off is not "not paired": that attempt fails as unreachable and retries.
-        if (target is Target.Bluetooth && bluetoothReady() && bonded().none { it.address == target.key }) {
-            val shown = laptop === selected
-            manager.stopRetrying(laptop.id)
-            if (shown && screen == Screen.RECONNECTING) goTo(Screen.PAIRING)
-            if (shown) picker.setMessage(getString(R.string.not_paired))
-            return
-        }
-        if (laptop === selected) {
-            CaptureInbox.owner = laptop.link?.id
-            watchingMacros = false
-            watchingForeground = false
-            dashMask = 0
-            listingApps = false
-            picker.setRtt(Double.NaN)
-            picker.setMessage("")
-            updateReconnecting()
-        }
-        refreshDevices()
+        linkConnecting(laptop)
     }
 
     override fun onConnected(laptop: Laptop) {
-        val first = saved.none { it.id == laptop.target.key }
-        remember(laptop)
-        syncService()
-        if (laptop !== selected) {
-            refreshDevices()
-            return
-        }
-        // The trust hint, if it was showing, has been answered.
-        picker.setMessage("")
-        if (first) {
-            window.decorView.buzz(HapticFeedbackConstants.CONFIRM)
-            Toast.makeText(this, getString(R.string.connected_to, laptop.name), Toast.LENGTH_SHORT).show()
-        }
-        when (screen) {
-            Screen.PAIRING, Screen.RECONNECTING, Screen.PIN, Screen.PAIR_CODE -> {
-                // The first time, one short question comes before the controls; see [SharingScreen].
-                val back = resumeScreen.takeIf { screen == Screen.RECONNECTING } ?: Screen.SURFACE
-                resumeScreen = null
-                goTo(if (settings.sharingAsked) back else Screen.SHARING)
-            }
-
-            // Opened from Devices, back now leads to the surface the connect would have gone to.
-            Screen.SETTINGS -> {
-                if (settingsReturn == Screen.PAIRING) settingsReturn = Screen.SURFACE
-                refreshDevices()
-            }
-
-            // What is connected, and which pages are dimmed, changed under the page.
-            Screen.SETTINGS_SCREENS, Screen.SETTINGS_ADVANCED -> {
-                goTo(screen)
-            }
-
-            else -> {}
-        }
+        linkConnected(laptop)
     }
 
     // The row says it is waiting; a second copy under the list would only repeat it.
@@ -1782,397 +723,48 @@ class MainActivity :
         refreshDevices()
     }
 
-    /**
-     * From any screen: the laptop waits for this answer and gives up on its own. While the PIN screen is up
-     * the attempt's link is set, so no retry can start a second connect behind it. A laptop that is not [selected]
-     * interrupts nothing: [Laptop.asking] shows on its row, and tapping that opens this. If it gives up first, that
-     * is a failed connect for that laptop alone.
-     */
     override fun onPinRequest(laptop: Laptop) {
-        if (laptop !== selected) {
-            refreshDevices()
-            return
-        }
-        // The trust hint, if it was showing, has been answered.
-        picker.setMessage("")
-        goTo(Screen.PIN)
+        linkPinRequest(laptop)
     }
 
-    /**
-     * A network pairing waits on the laptop's owner typing [code] there; the countdown matches the link's wait. A
-     * laptop that is not [selected] waits on its row, as in [onPinRequest].
-     */
     override fun onPairingCode(
         laptop: Laptop,
         code: Sas,
     ) {
-        if (laptop !== selected) {
-            refreshDevices()
-            return
-        }
-        picker.setMessage("")
-        goTo(Screen.PAIR_CODE)
+        linkPairingCode(laptop)
     }
 
-    /** The laptop answered the pairing; only the owner's Yes on this screen keeps it ([LaptopLink.answerPairing]). */
     override fun onPairingConfirm(laptop: Laptop) {
-        if (laptop === selected) goTo(Screen.PAIR_CODE) else refreshDevices()
+        linkPairingConfirm(laptop)
     }
 
     override fun onRoundTrip(
         laptop: Laptop,
         ms: Double,
     ) {
-        if (laptop === selected) picker.setRtt(laptop.rtt.median())
-        settingsRtt[laptop.id]?.text = SettingsScreen.detail(ui, laptop.kind, laptop.rtt.median())
+        linkRoundTrip(laptop)
     }
 
     override fun onFrame(
         laptop: Laptop,
         frame: Frame,
     ) {
-        // Said once a connection, for any laptop: the one that offers the clipboard may be the one selected.
-        if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) {
-            refreshBlobLinks()
-            // The laptop forgets this at the end of a session, so each connection is told again.
-            if (Feature.NOTIFY in laptop.state.features) {
-                laptop.link?.send(ControlId.NOTIFY.set(if (settings.notifyForward) 1 else 0))
-            }
-            // The notification only mentions the clipboard once the laptop has said it offers one.
-            syncService()
-        }
-        // TEXT 18, input state: the banner lives on the Devices list, which is the connection status.
-        if (frame is Frame.Text && frame.kind == TextKind.INPUT_STATE.id) refreshDevices()
-        if (frame is Frame.Text && frame.kind == TextKind.DEVICE.id) {
-            remember(laptop)
-            refreshDevices()
-        }
-        if (frame is Frame.Text &&
-            (
-                frame.kind == TextKind.BATTERIES.id ||
-                    frame.kind == TextKind.OUTPUT.id ||
-                    frame.kind == TextKind.DEVICE.id
-            )
-        ) {
-            refreshBatteries()
-        }
-        if (laptop !== selected) return
-        // The widget and the lock screen follow what plays; both skip a redraw that would show the same thing.
-        val titled = frame is Frame.Text && (frame.kind == TextKind.NOW_PLAYING.id || frame.kind == TextKind.APP.id)
-        if (titled || (frame is Frame.StateReport && frame.control == ControlId.MEDIA_POSITION.id)) nowPlayingChanged()
-        if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) syncForegroundWatch()
-        if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) developerReported()
-        if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) syncDashWatch()
-        refreshDashboard(frame)
-        val frontId = TextKind.FOREGROUND_APP.id
-        val kindId = TextKind.FOREGROUND_KIND.id
-        if (frame is Frame.Text && (frame.kind == frontId || frame.kind == kindId)) followForeground()
-        val openedId = TextKind.OPEN_APPS.id
-        if (screen == Screen.PROFILES && frame is Frame.Text && frame.kind == openedId) goTo(Screen.PROFILES)
-        // The Dial feel preview opens with the volume known then (50 if none yet); a later report updates it in place,
-        // so the page is not rebuilt and a slider being dragged is not reset.
-        if (screen == Screen.DIAL_FEEL && frame is Frame.StateReport && frame.control == ControlId.VOLUME.id) {
-            val preview = window.decorView.findViewWithTag<DialPreview>(DialPreview.TAG)
-            laptop.state.level(ControlId.VOLUME)?.let { preview?.level = it.toFloat() }
-        }
-        surface?.stateChanged()
-        floating?.takeIf { it.isShown }?.stateChanged()
-        // The overlay widgets follow the same messages; the hub skips an unchanged picture and throttles the rest.
-        OverlayWidgetHub.refresh(applicationContext)
-        // Capture is drawn from the features the laptop named, which it sends once after the handshake: one that
-        // lands while it is open rebuilds it rather than leaving it saying "none". The Controls popup is redrawn.
-        val sized = frame is Frame.Text && (frame.kind == TextKind.FEATURES.id || frame.kind == TextKind.SCREEN_SIZE.id)
-        if (screen == Screen.CAPTURE && sized) goTo(screen)
-        // The grid can be open before the laptop has named what it can do.
-        if (screen == Screen.MACROS && frame is Frame.Text && frame.kind == TextKind.FEATURES.id) {
-            watchMacros()
-            // Built before the laptop said it lists apps, so the way into the list was left out.
-            goTo(Screen.MACROS)
-        }
-        if (screen == Screen.APPS && frame is Frame.Text && frame.kind == TextKind.FEATURES.id) listApps()
-        if (frame is Frame.Text && frame.kind == TextKind.APP_ADD_STATUS.id) added(state.apps.lastStatus)
-        if (sized) controls?.refresh(controlsCapture(), controlsAnnotate())
-        if (frame is Frame.Text &&
-            (
-                frame.kind == TextKind.POWER_STATE.id ||
-                    frame.kind == TextKind.UNAVAILABLE.id ||
-                    frame.kind == TextKind.FEATURES.id
-            )
-        ) {
-            powerRedraw?.invoke()
-            refreshPowerBanner()
-        }
-        if (frame is Frame.Text && frame.kind == TextKind.SCREEN_SIZE.id) {
-            annotate?.refresh()
-            presenter?.refresh()
-        }
-        if (frame is Frame.Text && frame.kind == TextKind.SIGN_STATUS.id) signed(state.signStatus)
-        // The pad decides which of its two modes it is in from this answer, which usually lands a few
-        // milliseconds after PAD_ATTACH went out — by then the screen is already up, so it is handed
-        // over rather than rebuilt: rebuilding would drop whatever fingers are on the glass.
-        if (frame is Frame.Text && frame.kind == TextKind.PAD_STATUS.id) {
-            gamepad?.setStatus(state.padStatus)
-            // A laptop with no controller driver gets the keyboard preset; the screen is rebuilt once, not each time.
-            val wanted = GamepadLayout.forStatus(gamepads.current, state.padStatus).name
-            if (screen == Screen.GAMEPAD && wanted != playedLayout) goTo(Screen.GAMEPAD)
-        }
-        // The macro grid is handed what changed rather than built again, which would throw away where
-        // TalkBack was and decode every picture over again for each one that arrived.
-        val grid = macros
-        // A new list clears the open states, and a laptop only reports on change, so a watch already running is
-        // asked again: every laptop forgets its last report on a WATCH and says what is open afresh.
-        if (watchingMacros && frame is Frame.Text && frame.kind == TextKind.MACROS.id) {
-            manager.send(ActionId.MACROS_WATCH.frame())
-        }
-        if (grid != null && frame is Frame.Text) {
-            when (frame.kind) {
-                TextKind.MACROS.id -> {
-                    // The link has already asked for this list's pictures; they arrive as MACRO_ICON frames.
-                    grid.setMacros(state.macros, state.macrosHeard)
-                }
-
-                TextKind.MACRO_ICON.id -> {
-                    grid.iconArrived(state.lastIcon)
-                }
-
-                TextKind.MACRO_OPEN.id -> {
-                    grid.openChanged()
-                }
-
-                TextKind.MACRO_INFO.id, TextKind.MACRO_FOLDERS.id -> {
-                    grid.infoChanged()
-                }
-            }
-        }
+        linkFrame(laptop, frame)
     }
 
-    /** The manager has already decided what comes next: [Laptop.reconnecting], or a quick retry on its timer. */
     override fun onClosed(
         laptop: Laptop,
         closure: LaptopLink.Closure,
     ) {
-        refreshBlobLinks()
-        syncService()
-        refreshBatteries()
-        if (laptop === selected && closure.cause == LaptopLink.Cause.REFUSED) {
-            window.decorView.buzz(HapticFeedbackConstants.REJECT)
-        }
-        if (laptop !== selected) {
-            refreshDevices()
-            // Unreachable is a laptop that is off, which is nothing to report at every launch; its row says so.
-            if (laptop.failed && laptop.idle && closure.cause != LaptopLink.Cause.UNREACHABLE) {
-                picker.setMessage(getString(R.string.status_closed_named, laptop.name, describe(closure, laptop)))
-            }
-            return
-        }
-        watchingMacros = false
-        watchingForeground = false
-        dashMask = 0
-        listingApps = false
-        syncPerm()
-        val answering = screen
-        // Devices is where the reason is shown, so an attempt that ends at the PIN or a pairing code goes there first.
-        if (screen == Screen.PIN || screen == Screen.PAIR_CODE) goTo(Screen.PAIRING)
-        when {
-            closure.cause == LaptopLink.Cause.ENDED -> {
-                if (screen in laptopScreens || screen == Screen.RECONNECTING || screen == Screen.SHARING ||
-                    screen == Screen.APPS || screen in settingsOfControls || annotateTrip()
-                ) {
-                    goTo(Screen.PAIRING)
-                }
-                if (screen == Screen.SETTINGS) {
-                    if (settingsReturn == Screen.SURFACE || settingsReturn in settingsOfControls) {
-                        settingsReturn = Screen.PAIRING
-                    }
-                    goTo(Screen.SETTINGS)
-                }
-                if (screen == Screen.SETTINGS_SCREENS || screen == Screen.SETTINGS_ADVANCED) goTo(screen)
-                refreshPicker()
-                // Cancelled by the user; the row is the way back in, and the screen they left says so.
-                when (answering) {
-                    Screen.PAIR_CODE -> {
-                        picker.setMessage(getString(R.string.pair_cancelled))
-                    }
-
-                    Screen.PIN -> {
-                        picker.setMessage(getString(R.string.pin_cancelled))
-                    }
-
-                    else -> {}
-                }
-            }
-
-            // It was working and dropped on its own, or a retry just failed: say so while the manager tries.
-            laptop.reconnecting -> {
-                if (screen == Screen.RECONNECTING) {
-                    updateReconnecting()
-                } else {
-                    // AND-A-2: remember where the user was, so coming back puts them there and not on the surface.
-                    resumeScreen = screen.takeIf { it in RESUMABLE }
-                    goTo(Screen.RECONNECTING)
-                }
-            }
-
-            // The first connect of a tap never reached the laptop: once more before saying anything.
-            laptop.retryTimer != null -> {
-                refreshPicker()
-            }
-
-            else -> {
-                // A retry that stopped for good leaves the Reconnecting screen instead of counting on.
-                if (screen == Screen.RECONNECTING) goTo(Screen.PAIRING)
-                refreshPicker()
-                picker.setMessage(getString(R.string.status_closed, describe(closure, laptop)))
-            }
-        }
+        linkClosed(laptop, closure)
     }
 
-    /**
-     * The last moment frames reach [laptop], so everything held on it is let go here: fingers first, then the pad, the
-     * overlay and the macro watch, then the screen itself, whose views release what they hold as they detach. A
-     * capture still running is left alone: a recording cannot be stopped from here, because Stop is an action and this
-     * laptop has stopped being the one actions go to. Its permit stays with its link, and [CaptureInbox.owner] is
-     * cleared first so the capture screen closing does not throw away a file on its way in.
-     */
     override fun onDeselecting(laptop: Laptop) {
-        CaptureInbox.owner = null
-        releaseHeldInput()
-        // Controls, battery, clipboard and approvals described the laptop being left; syncPerm brings the new one's.
-        sheets.dismissAll()
-        sheets.add("permission") { permSheet.dismiss() }
-        if (screen == Screen.GAMEPAD) manager.send(ActionId.PAD_DETACH.frame())
-        endAnnotate()
-        unwatchMacros()
-        cancelApps()
-        unwatchDash()
-        if (screen in laptopScreens) findViewById<ViewGroup>(android.R.id.content).removeAllViews()
+        linkDeselecting()
     }
 
-    /** Every screen draws [selected], so the one showing is built again on the new laptop, or left if it cannot be. */
     override fun onSelected(laptop: Laptop?) {
-        // The watch belonged to the laptop before; the new one is asked afresh once it has named its features.
-        watchingForeground = false
-        dashMask = 0
-        syncForegroundWatch()
-        syncDashWatch()
-        syncPerm()
-        refreshBlobLinks()
-        // The dials were built on the old laptop's state; dropped here, syncService builds them on the new one.
-        floating?.hide()
-        floating = null
-        syncService()
-        CaptureInbox.owner = laptop?.link?.id
-        refreshBatteries()
-        picker.setRtt(laptop?.rtt?.median() ?: Double.NaN)
-        laptop?.let { saved = promoted(saved, setOf(it.id)) }
-        val needsLink = screen in laptopScreens || screen in settingsOfControls || screen == Screen.RECONNECTING
-        when {
-            screen == Screen.PIN || screen == Screen.PAIR_CODE || (needsLink && !connected) || annotateTrip() -> {
-                goTo(Screen.PAIRING)
-            }
-
-            // The list belongs to the laptop it was asked of, so it closes rather than showing another laptop's apps.
-            screen == Screen.APPS -> {
-                goTo(if (connected) Screen.MACROS else Screen.PAIRING)
-            }
-
-            screen in laptopScreens -> {
-                goTo(screen)
-                if (screen == Screen.GAMEPAD) manager.send(ActionId.PAD_ATTACH.frame())
-            }
-
-            screen == Screen.RECONNECTING -> {
-                goTo(Screen.SURFACE)
-            }
-
-            else -> {
-                refreshDevices()
-            }
-        }
-    }
-
-    /** Why an attempt ended, in the user's language. The link names the cause; the words are the app's. */
-    private fun describe(
-        closure: LaptopLink.Closure,
-        laptop: Laptop,
-    ): String =
-        when (closure.cause) {
-            LaptopLink.Cause.ENDED, LaptopLink.Cause.LOST -> getString(R.string.link_lost)
-            LaptopLink.Cause.UNREACHABLE -> unreachable(laptop)
-            LaptopLink.Cause.REFUSED -> getString(R.string.link_refused)
-            LaptopLink.Cause.MISMATCH -> mismatch(closure.detail, laptop)
-            LaptopLink.Cause.UNEXPECTED -> unexpected(closure.detail)
-            LaptopLink.Cause.NO_PERMISSION -> getString(R.string.link_no_permission)
-            LaptopLink.Cause.NO_ANSWER -> getString(R.string.link_no_answer)
-            LaptopLink.Cause.PIN_LOCKED -> lockedFor(closure.detail.toIntOrNull() ?: 0)
-            LaptopLink.Cause.NOT_PAIRED -> getString(R.string.link_not_paired)
-            LaptopLink.Cause.NOT_THIS_LAPTOP -> getString(R.string.link_not_this_laptop)
-            LaptopLink.Cause.PAIRING_FAILED -> getString(R.string.link_pairing_failed)
-            LaptopLink.Cause.PAIRING_LOCKED -> getString(R.string.link_pairing_locked)
-            LaptopLink.Cause.QR_GONE -> getString(R.string.link_qr_gone)
-        }
-
-    /** Bluetooth and the network fail for different reasons, and so ask for different things. */
-    private fun unreachable(laptop: Laptop): String =
-        getString(
-            if (laptop.target is Target.Bluetooth) {
-                R.string.link_unreachable_bluetooth
-            } else {
-                R.string.link_unreachable_network
-            },
-        )
-
-    /** What came back is for the log; to the user it is only "not Edgepad". */
-    private fun unexpected(detail: String): String {
-        Log.w("Edgepad", "Unexpected handshake reply: $detail")
-        return getString(R.string.link_unexpected)
-    }
-
-    /** Names the older half when the two protocol numbers say which it is: the higher number is the newer release. */
-    private fun mismatch(
-        theirs: String,
-        laptop: Laptop,
-    ): String {
-        val name = laptop.state.laptopName?.takeIf { it.isNotEmpty() } ?: laptop.name
-        val text =
-            when (olderHalf(theirs, ProtocolConstants.VERSION)) {
-                OlderHalf.LAPTOP -> R.string.link_mismatch_laptop_older
-                OlderHalf.PHONE -> R.string.link_mismatch_phone_older
-                OlderHalf.UNKNOWN -> R.string.link_mismatch
-            }
-        return getString(text, name)
-    }
-
-    /** The lock-out wait as a person reads it: an hour is 60 minutes, not 3600 s. Minutes round up, never down. */
-    private fun lockedFor(seconds: Int): String {
-        if (seconds < SECONDS_PER_MINUTE) {
-            return resources.getQuantityString(R.plurals.link_pin_locked_seconds, seconds, seconds)
-        }
-        val minutes = (seconds + SECONDS_PER_MINUTE - 1) / SECONDS_PER_MINUTE
-        return resources.getQuantityString(R.plurals.link_pin_locked_minutes, minutes, minutes)
-    }
-
-    internal fun retryNow() {
-        selected?.let { manager.retryNow(it.id) }
-        updateReconnecting()
-    }
-
-    internal fun stopRetrying() {
-        selected?.let { manager.stopRetrying(it.id) }
-    }
-
-    private fun updateReconnecting() {
-        val lost = reconnecting ?: return
-        val laptop = selected ?: return
-        val most = LaptopConnections.MAX_ATTEMPTS
-        val status =
-            when {
-                !settings.reconnect && laptop.link == null -> ReconnectingScreen.State.OFF
-                laptop.attempts >= most -> ReconnectingScreen.State.STOPPED
-                else -> ReconnectingScreen.State.TRYING
-            }
-        val seconds = (SystemClock.elapsedRealtime() - laptop.lostAt) / MILLIS_PER_SECOND
-        lost.update((laptop.attempts + 1).coerceAtMost(most), most, status, seconds)
+        linkSelected(laptop)
     }
 
     /**
@@ -2369,80 +961,5 @@ class MainActivity :
 
         /** The half-copied image, beside the real one until it is whole. */
         const val PART_SUFFIX = ".part"
-
-        /**
-         * Builds each connect's transport. The manager keeps this past a rebuild, so [app] is the application context
-         * and nothing here may hold an activity. The link id and pairing keys open the first time a network laptop
-         * is tried.
-         */
-        private fun transports(app: Context): (Target) -> LinkTransport {
-            val keys by lazy { LinkKeys.open(app) }
-            return { target ->
-                when (target) {
-                    is Target.Bluetooth -> {
-                        BluetoothTransport(target.device)
-                    }
-
-                    is Target.Network -> {
-                        // Both read on the link thread, not here on the main one: see TcpTransport.handshake.
-                        TcpTransport(
-                            target.hosts,
-                            target.port,
-                            target.laptopId,
-                            { keys },
-                            { phoneName(app) },
-                            target.pairAgain,
-                            target.qrSecret,
-                        )
-                    }
-                }
-            }
-        }
-
-        /** What the laptop's pairing prompt calls this phone: the name set in the phone's settings, else its model. */
-        private fun phoneName(context: Context): String =
-            Global.getString(context.contentResolver, Global.DEVICE_NAME) ?: Build.MODEL
-    }
-}
-
-/**
- * Tells [LaptopConnections.screenOn] about the phone's screen while Stay connected holds the process. It holds only the
- * manager, never an activity, so it outlives one; start and stop are safe to repeat.
- */
-private object ScreenWatch {
-    private var receiver: BroadcastReceiver? = null
-    private var bound: LaptopConnections? = null
-
-    fun start(
-        app: Context,
-        manager: LaptopConnections,
-    ) {
-        manager.screenOn = (app.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
-        if (receiver != null && bound === manager) return
-        // A new activity with a new manager: the watch moves to it, never left on the one that was shut down.
-        receiver?.let(app::unregisterReceiver)
-        val watch =
-            object : BroadcastReceiver() {
-                override fun onReceive(
-                    context: Context,
-                    intent: Intent,
-                ) {
-                    manager.screenOn = intent.action == Intent.ACTION_SCREEN_ON
-                }
-            }
-        val filter = IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF) }
-        app.registerReceiver(watch, filter)
-        receiver = watch
-        bound = manager
-    }
-
-    fun stop(
-        app: Context,
-        manager: LaptopConnections,
-    ) {
-        receiver?.let(app::unregisterReceiver)
-        receiver = null
-        bound = null
-        manager.screenOn = true
     }
 }
