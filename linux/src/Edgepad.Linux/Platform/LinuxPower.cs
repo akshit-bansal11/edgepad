@@ -21,6 +21,7 @@ internal sealed class LinuxPower : IPowerPlatform
 
     // Only a yes is kept: a bus that was not up yet is asked again the next time.
     private volatile PowerCaps known;
+    private readonly Lock gate = new();
 
     // True once logind has answered every Can* query this session.
     private bool asked;
@@ -48,19 +49,23 @@ internal sealed class LinuxPower : IPowerPlatform
                 return known;
             }
 
-            var answered = true;
-            foreach (var cap in All)
+            // One ask at a time, so two sessions starting together cannot lose each other's bits.
+            lock (gate)
             {
-                var answer = Ask(CanFor(cap));
-                answered &= answer is not null;
-                if (Allowed(answer))
+                var answered = true;
+                foreach (var cap in All)
                 {
-                    known |= cap;
+                    var answer = Ask(CanFor(cap));
+                    answered &= answer is not null;
+                    if (Allowed(answer))
+                    {
+                        known |= cap;
+                    }
                 }
-            }
 
-            Volatile.Write(ref asked, answered);
-            return known;
+                Volatile.Write(ref asked, answered);
+                return known;
+            }
         }
     }
 
@@ -68,8 +73,11 @@ internal sealed class LinuxPower : IPowerPlatform
     internal static void Listen(Action<string> send)
     {
         Volatile.Write(ref listener, send);
-        Shared.known = PowerCaps.None;
-        Volatile.Write(ref Shared.asked, false);
+        lock (Shared.gate)
+        {
+            Shared.known = PowerCaps.None;
+            Volatile.Write(ref Shared.asked, false);
+        }
     }
 
     /// <summary>Clears the listener only if it is still <c>send</c>, so a session ending after its successor started leaves the successor's.</summary>
