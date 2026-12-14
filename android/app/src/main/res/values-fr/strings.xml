@@ -615,7 +615,6 @@
   <string name="macros_scene_chip">Scène %1$s</string>
   <string name="surface_next_player">Lecteur suivant</string>
   <string name="surface_previous_player">Lecteur précédent</string>
-  <string name="widget_description">Touches multimédia pour votre ordinateur</string>
   <string name="annotate_tool_shapes">Formes</string>
   <string name="annotate_tool_eraser">Gomme</string>
   <string name="annotate_tool_laser_pen">Stylo laser</string>

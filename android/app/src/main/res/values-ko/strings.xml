@@ -575,7 +575,6 @@
   <string name="macros_scene_chip">장면 %1$s</string>
   <string name="surface_next_player">다음 플레이어</string>
   <string name="surface_previous_player">이전 플레이어</string>
-  <string name="widget_description">노트북용 미디어 키</string>
   <string name="annotate_tool_shapes">도형</string>
   <string name="annotate_tool_eraser">지우개</string>
   <string name="annotate_tool_laser_pen">레이저 펜</string>

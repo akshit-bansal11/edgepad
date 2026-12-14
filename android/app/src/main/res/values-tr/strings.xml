@@ -596,7 +596,6 @@
   <string name="macros_scene_chip">Sahne %1$s</string>
   <string name="surface_next_player">Sonraki oynatıcı</string>
   <string name="surface_previous_player">Önceki oynatıcı</string>
-  <string name="widget_description">Bilgisayarınız için medya tuşları</string>
   <string name="annotate_tool_shapes">Şekiller</string>
   <string name="annotate_tool_eraser">Silgi</string>
   <string name="annotate_tool_laser_pen">Lazer kalem</string>

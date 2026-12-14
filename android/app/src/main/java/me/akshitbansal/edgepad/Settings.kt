@@ -2,19 +2,27 @@ package me.akshitbansal.edgepad
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.text.format.DateFormat
 import me.akshitbansal.edgepad.link.migrateSaved
 import me.akshitbansal.edgepad.screens.ControlsPlan
 import me.akshitbansal.edgepad.screens.FnMode
 import me.akshitbansal.edgepad.screens.KeyboardSize
+import me.akshitbansal.edgepad.surface.ClockHours
 import me.akshitbansal.edgepad.surface.CornerSlots
 import me.akshitbansal.edgepad.surface.DialKind
 import me.akshitbansal.edgepad.surface.Gesture
 import me.akshitbansal.edgepad.surface.GestureAction
+import me.akshitbansal.edgepad.surface.KeyValues
+import me.akshitbansal.edgepad.surface.LookCodec
 import me.akshitbansal.edgepad.surface.MediaPiece
 import me.akshitbansal.edgepad.surface.NO_DIAL
 import me.akshitbansal.edgepad.surface.Overlay
+import me.akshitbansal.edgepad.surface.OverlayCatalogue
+import me.akshitbansal.edgepad.surface.OverlayFont
 import me.akshitbansal.edgepad.surface.OverlayKeys
+import me.akshitbansal.edgepad.surface.OverlayLayout
 import me.akshitbansal.edgepad.surface.OverlayLook
+import me.akshitbansal.edgepad.surface.OverlayLookMigration
 import me.akshitbansal.edgepad.surface.OverlayRules
 import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.Profile
@@ -44,6 +52,21 @@ class Settings(
 
     private val prefs = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
 
+    private val prefValues =
+        object : KeyValues {
+            override fun has(k: String): Boolean = prefs.contains(k)
+
+            override fun int(
+                k: String,
+                d: Int,
+            ): Int = prefs.getInt(k, d)
+
+            override fun float(
+                k: String,
+                d: Float,
+            ): Float = prefs.getFloat(k, d)
+        }
+
     /** Where an imported background image is kept; absent until one has been imported. */
     val backgroundImage: File = File(context.filesDir, IMAGE_FILE)
 
@@ -66,6 +89,20 @@ class Settings(
             val sizes = OverlayRules.migratedScales(prefs::contains) { prefs.getFloat(it, OverlayRules.DEFAULT_SCALE) }
             for ((key, scale) in sizes) edit.putFloat(key, scale)
             edit.putBoolean(KEY_OVERLAYS_MIGRATED, true).apply()
+        }
+        // The overlay style lists were rebuilt; each stored old style moves to the new style that looks the same.
+        if (!prefs.contains(OverlayLookMigration.FLAG)) {
+            val edit = prefs.edit()
+            val looks = OverlayLookMigration.plan(prefs::contains, prefs::getInt, DateFormat.is24HourFormat(context))
+            for ((key, value) in looks) {
+                when (value) {
+                    is Int -> edit.putInt(key, value)
+                    is Float -> edit.putFloat(key, value)
+                    is Boolean -> edit.putBoolean(key, value)
+                    else -> edit.remove(key)
+                }
+            }
+            edit.apply()
         }
         // Stay connected and Share clipboard used to come on by themselves; they are asked for now and start off.
         // An install that already used the app keeps what it had, which for a key never written was on.
@@ -677,13 +714,73 @@ class Settings(
     }
 
     /** Which of [o]'s looks is drawn; shared by both orientations. */
-    fun overlayStyle(o: Overlay): Int = OverlayRules.style(o, prefs.getInt(OverlayKeys.style(o), 0))
+    fun overlayStyle(o: Overlay): Int =
+        OverlayRules.style(o, prefs.getInt(OverlayKeys.style(o), OverlayCatalogue.defaultStyle(o)))
 
+    /** Chooses [style] of [o], and with it the layout that style starts in. */
     fun setOverlayStyle(
         o: Overlay,
         style: Int,
     ) {
-        prefs.edit().putInt(OverlayKeys.style(o), OverlayRules.style(o, style)).apply()
+        val clean = OverlayRules.style(o, style)
+        prefs
+            .edit()
+            .putInt(OverlayKeys.style(o), clean)
+            .putInt(OverlayKeys.layout(o), OverlayCatalogue.defaultLayout(o, clean).ordinal)
+            .apply()
+    }
+
+    fun setOverlayFont(
+        o: Overlay,
+        font: OverlayFont,
+    ) {
+        prefs.edit().putInt(OverlayKeys.font(o), font.id).apply()
+    }
+
+    fun setOverlayFontSize(
+        o: Overlay,
+        size: Float,
+    ) {
+        prefs.edit().putFloat(OverlayKeys.fontSize(o), OverlayRules.fontSize(size)).apply()
+    }
+
+    fun setOverlayLayout(
+        o: Overlay,
+        layout: OverlayLayout,
+    ) {
+        prefs.edit().putInt(OverlayKeys.layout(o), layout.ordinal).apply()
+    }
+
+    fun setOverlayHours(
+        o: Overlay,
+        hours: ClockHours,
+    ) {
+        prefs.edit().putInt(OverlayKeys.hours(o), hours.stored).apply()
+    }
+
+    /** Stores colour [value] for the [index]th colour of [o]; 0 puts the part's own colour back. */
+    fun setOverlayColour(
+        o: Overlay,
+        index: Int,
+        value: Int,
+    ) {
+        val key = OverlayKeys.colour(o, OverlayCatalogue.colours(o)[index].key)
+        val edit = prefs.edit()
+        if (value == 0) edit.remove(key) else edit.putInt(key, value)
+        edit.apply()
+    }
+
+    fun resetOverlayColours(o: Overlay) {
+        val edit = prefs.edit()
+        removeColours(edit, o)
+        edit.apply()
+    }
+
+    private fun removeColours(
+        edit: SharedPreferences.Editor,
+        o: Overlay,
+    ) {
+        for (colour in OverlayCatalogue.colours(o)) edit.remove(OverlayKeys.colour(o, colour.key))
     }
 
     /** The parts of [o] that are hidden, as a bit set in [Overlay.hideable] order; shared by both orientations. */
@@ -699,7 +796,7 @@ class Settings(
         edit.apply()
     }
 
-    fun overlayLook(o: Overlay): OverlayLook = OverlayLook(o, overlayStyle(o), overlayHidden(o), overlayScale(o))
+    fun overlayLook(o: Overlay): OverlayLook = LookCodec.read(o, OverlayKeys.prefix(o), overlayScale(o), prefValues)
 
     /** Where [o] sits, as fractions of the surface, in the current orientation's layout. */
     fun overlayAt(o: Overlay): Pair<Float, Float> = o.widget?.let(::widget) ?: piece(checkNotNull(o.piece))
@@ -718,6 +815,11 @@ class Settings(
         removePlace(edit, o)
         edit.remove(OverlayKeys.style(o))
         edit.remove(OverlayKeys.hidden(o))
+        edit.remove(OverlayKeys.font(o))
+        edit.remove(OverlayKeys.fontSize(o))
+        edit.remove(OverlayKeys.layout(o))
+        edit.remove(OverlayKeys.hours(o))
+        removeColours(edit, o)
         edit.apply()
     }
 

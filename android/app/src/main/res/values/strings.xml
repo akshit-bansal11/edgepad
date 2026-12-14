@@ -617,7 +617,6 @@
   <string name="macros_scene_chip">Scene %1$s</string>
   <string name="surface_next_player">Next player</string>
   <string name="surface_previous_player">Previous player</string>
-  <string name="widget_description">Media keys for your laptop</string>
   <string name="annotate_tool_shapes">Shapes</string>
   <string name="annotate_tool_eraser">Eraser</string>
   <string name="annotate_tool_laser_pen">Laser pen</string>

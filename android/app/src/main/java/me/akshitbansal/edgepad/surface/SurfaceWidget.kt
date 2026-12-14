@@ -11,8 +11,8 @@ enum class SurfaceWidget(
     val landscapeX: Float,
     val landscapeY: Float,
 ) {
-    CLOCK(0.5f, 0.20f, 0.222f, 0.475f),
-    SYSTEM(0.5f, 0.42f, 0.778f, 0.806f),
-    NETWORK(0.5f, 0.53f, 0.222f, 0.806f),
-    AI(0.5f, 0.64f, 0.5f, 0.311f),
+    CLOCK(0.5f, 0.20f, 0.1f, 0.35f),
+    SYSTEM(0.5f, 0.31f, 0.65f, 0.525f),
+    NETWORK(0.5f, 0.425f, 0.5f, 0.725f),
+    AI(0.5f, 0.60f, 0.25f, 0.625f),
 }

@@ -629,7 +629,6 @@
   <string name="macros_scene_chip">Scena %1$s</string>
   <string name="surface_next_player">Następny odtwarzacz</string>
   <string name="surface_previous_player">Poprzedni odtwarzacz</string>
-  <string name="widget_description">Klawisze multimedialne dla laptopa</string>
   <string name="annotate_tool_shapes">Kształty</string>
   <string name="annotate_tool_eraser">Gumka</string>
   <string name="annotate_tool_laser_pen">Pióro laserowe</string>

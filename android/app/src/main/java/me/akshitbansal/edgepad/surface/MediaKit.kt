@@ -19,7 +19,7 @@ import me.akshitbansal.edgepad.Type
  * style classes read it; [SurfacePainter] owns it. Nothing here allocates while drawing.
  */
 internal class MediaKit(
-    context: Context,
+    private val context: Context,
     val ink: Int,
     val accent: Int,
     val dim: Int,
@@ -88,6 +88,46 @@ internal class MediaKit(
     }
 
     fun dp(value: Float): Float = value * density
+
+    // Each font's three faces, loaded by [resolve] when a look changes, so drawing never reads a resource.
+    private val faces = arrayOfNulls<Typeface>(OverlayFont.entries.size * WEIGHTS)
+
+    /** Loads [look]'s font in its three weights, once per font. Called when a look changes, never per frame. */
+    fun resolve(look: OverlayLook) {
+        val at = look.font.ordinal * WEIGHTS
+        if (faces[at] != null) return
+        faces[at + Weight.REGULAR.ordinal] = LookFonts.regular(context, look.font)
+        faces[at + Weight.BOLD.ordinal] = LookFonts.bold(context, look.font)
+        faces[at + Weight.BLACK.ordinal] = LookFonts.black(context, look.font)
+    }
+
+    /** [look]'s font at [weight]; the app's own face until [resolve] has loaded it. */
+    fun face(
+        look: OverlayLook,
+        weight: Weight,
+    ): Typeface = faces[look.font.ordinal * WEIGHTS + weight.ordinal] ?: own(weight)
+
+    private fun own(weight: Weight): Typeface =
+        when (weight) {
+            Weight.REGULAR -> Type.face
+            Weight.BOLD -> Type.bold
+            Weight.BLACK -> Type.black
+        }
+
+    /**
+     * Part [index]'s colour in [look]: [fallback] (today's theme colour) when none is picked, the accent for
+     * [ACCENT_TOKEN], else the picked colour at the part's own strength.
+     */
+    fun partColour(
+        look: OverlayLook,
+        index: Int,
+        fallback: Int,
+    ): Int =
+        when (val picked = look.colour(index)) {
+            0 -> fallback
+            ACCENT_TOKEN -> accent
+            else -> SurfacePainter.withAlpha(picked, OverlayCatalogue.colours(look.overlay)[index].alpha / OPAQUE)
+        }
 
     /** A now-playing dp, at that piece's size. */
     fun nowPx(value: Float): Float = value * density * nowScale
@@ -171,6 +211,8 @@ internal class MediaKit(
     private companion object {
         const val READABLE_ALPHA = 0.74f
         const val TITLE_SP = 15f
+        const val WEIGHTS = 3
+        const val OPAQUE = 255f
 
         fun icon(
             context: Context,

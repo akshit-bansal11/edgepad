@@ -1,68 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string-array name="overlay_styles_clock">
-    <item>堆叠</item>
-    <item>单行</item>
-    <item>细长大字</item>
-    <item>表盘</item>
+    <item>数字</item>
+    <item>模拟</item>
     <item>小时在上</item>
-    <item>蓝色</item>
     <item>胶囊</item>
-    <item>日期在旁</item>
+    <item>分开</item>
     <item>描边</item>
     <item>分钟环</item>
-    <item>12 小时制</item>
     <item>小表盘</item>
+    <item>方块</item>
+    <item>周条</item>
+    <item>星期在前</item>
   </string-array>
-  <string-array name="overlay_styles_stats">
+  <string-array name="overlay_styles_sn">
     <item>卡片</item>
     <item>条形</item>
     <item>圆环</item>
-    <item>单行</item>
-    <item>柱状</item>
-    <item>四宫格</item>
     <item>列表</item>
+    <item>四宫格</item>
     <item>最大优先</item>
     <item>折线</item>
     <item>圆点</item>
-    <item>单色</item>
     <item>半圆仪表</item>
-  </string-array>
-  <string-array name="overlay_styles_network">
     <item>箭头框</item>
-    <item>单行</item>
     <item>图表</item>
-    <item>堆叠</item>
     <item>大号下载</item>
     <item>标签</item>
-    <item>条形</item>
     <item>双色</item>
     <item>镜像图</item>
     <item>细文字</item>
+    <item>环中环</item>
+    <item>热力方块</item>
+    <item>大四宫</item>
+    <item>滚动胶囊</item>
+    <item>角标</item>
   </string-array>
   <string-array name="overlay_styles_now_playing">
     <item>完整</item>
-    <item>紧凑</item>
     <item>卡片</item>
     <item>居中</item>
     <item>大标题</item>
     <item>图标外环</item>
     <item>条带</item>
     <item>填充卡片</item>
-    <item>竖向卡片</item>
     <item>仅文字</item>
+    <item>圆形图</item>
+    <item>迷你胶囊</item>
+    <item>时间线</item>
   </string-array>
   <string-array name="overlay_styles_media">
     <item>朴素</item>
     <item>圆形</item>
     <item>胶囊</item>
-    <item>竖排</item>
     <item>方形</item>
     <item>大播放</item>
     <item>描边播放</item>
     <item>分段</item>
     <item>弧形</item>
     <item>蓝色图标</item>
+    <item>转盘</item>
+    <item>两行</item>
+    <item>仅三个</item>
+    <item>软键</item>
   </string-array>
   <string-array name="overlay_styles_ai">
     <item>圆环</item>
@@ -71,9 +71,11 @@
     <item>大数字</item>
     <item>电池</item>
     <item>圆点</item>
-    <item>竖条</item>
     <item>卡片</item>
     <item>双代理</item>
     <item>细线</item>
+    <item>环中环</item>
+    <item>单行胶囊</item>
+    <item>重置在前</item>
   </string-array>
 </resources>
