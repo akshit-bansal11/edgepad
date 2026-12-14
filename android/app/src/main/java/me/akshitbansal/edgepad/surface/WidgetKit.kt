@@ -7,6 +7,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.text.TextPaint
+import android.util.DisplayMetrics
 import android.util.TypedValue
 import me.akshitbansal.edgepad.ALPHA_SHIFT
 import me.akshitbansal.edgepad.R
@@ -62,16 +63,121 @@ internal val DESIGN_TILE = TileBounds(0f, 0f, DESIGN_TILE_W, DESIGN_TILE_H)
 internal enum class Weight { REGULAR, BOLD, BLACK }
 
 /**
+ * What every overlay kit shares: the look's fonts in three weights, its part colours, and the tile toolkit a style
+ * past the first draws with, in its design tile's units between [beginTile] and [endTile]. Nothing here is allocated
+ * while drawing.
+ */
+internal abstract class TileKit(
+    protected val context: Context,
+    val accent: Int,
+) {
+    protected val metrics: DisplayMetrics = context.resources.displayMetrics
+    val density = metrics.density
+
+    val tText = TextPaint(Paint.ANTI_ALIAS_FLAG)
+    val tStroke =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+        }
+    val tFill = Paint(Paint.ANTI_ALIAS_FLAG)
+    val path = Path()
+    val rect = RectF()
+
+    // Each font's three faces, loaded by [resolve] when a look is set, so drawing never reads a resource.
+    private val faces = arrayOfNulls<Typeface>(OverlayFont.entries.size * WEIGHTS)
+
+    fun dp(value: Float): Float = value * density
+
+    /**
+     * Saves [canvas] and maps the tile's [bounds] onto [box]: their centres meet and the tile is scaled evenly to the
+     * box's width. Returns that scale. Pair with [endTile].
+     */
+    fun beginTile(
+        canvas: Canvas,
+        box: RectF,
+        bounds: TileBounds,
+    ): Float {
+        val s = box.width() / bounds.width
+        canvas.save()
+        canvas.translate(box.centerX(), box.centerY())
+        canvas.scale(s, s)
+        canvas.translate(-bounds.centreX, -bounds.centreY)
+        return s
+    }
+
+    fun endTile(canvas: Canvas) {
+        canvas.restore()
+    }
+
+    /**
+     * Draws [s] with [tText] at [size] tile units, shrunk evenly when it is wider than [maxWidth] tile units, so live
+     * text (a longer day, a bigger rate) stays inside the style's bounds instead of being cut by them.
+     */
+    fun fitText(
+        canvas: Canvas,
+        s: String,
+        x: Float,
+        y: Float,
+        size: Float,
+        maxWidth: Float,
+        face: Typeface,
+        color: Int,
+        align: Paint.Align,
+    ) = fitDraw(canvas, tText, s, x, y, size, maxWidth, face, color, align)
+
+    /** Loads [look]'s font in its three weights, once per font. Called when a look is set, never while drawing. */
+    fun resolve(look: OverlayLook) {
+        val at = look.font.ordinal * WEIGHTS
+        if (faces[at] != null) return
+        faces[at + Weight.REGULAR.ordinal] = LookFonts.regular(context, look.font)
+        faces[at + Weight.BOLD.ordinal] = LookFonts.bold(context, look.font)
+        faces[at + Weight.BLACK.ordinal] = LookFonts.black(context, look.font)
+    }
+
+    /** [look]'s font at [weight]; the app's own face until [resolve] has loaded it. */
+    fun face(
+        look: OverlayLook,
+        weight: Weight,
+    ): Typeface = faces[look.font.ordinal * WEIGHTS + weight.ordinal] ?: own(weight)
+
+    /**
+     * Part [index]'s colour in [look]: [fallback] (today's theme colour) when none is picked, the surface accent for
+     * [ACCENT_TOKEN], else the picked colour at the part's own strength.
+     */
+    fun partColour(
+        look: OverlayLook,
+        index: Int,
+        fallback: Int,
+    ): Int =
+        when (val picked = look.colour(index)) {
+            0 -> fallback
+            ACCENT_TOKEN -> accent
+            else -> picked and RGB_MASK or (OverlayCatalogue.colours(look.overlay)[index].alpha shl ALPHA_SHIFT)
+        }
+
+    private fun own(weight: Weight): Typeface =
+        when (weight) {
+            Weight.REGULAR -> Type.face
+            Weight.BOLD -> Type.bold
+            Weight.BLACK -> Type.black
+        }
+
+    private companion object {
+        const val WEIGHTS = 3
+    }
+}
+
+/**
  * The inks, paints and helpers every widget style draws with, made once from the surface's [ink] and [accent]. Nothing
  * here is allocated while drawing.
  */
 internal class WidgetKit(
-    private val context: Context,
+    context: Context,
     ink: Int,
-    val accent: Int,
-) {
-    private val metrics = context.resources.displayMetrics
-    val density = metrics.density
+    accent: Int,
+) : TileKit(context, accent) {
     val fontScale = context.resources.configuration.fontScale
     val primaryInk = faded(ink, STRONG_ALPHA)
     val secondaryInk = faded(ink, SOFT_ALPHA)
@@ -113,55 +219,6 @@ internal class WidgetKit(
     /** The stats history last taken from the laptop, read while drawing. */
     var stats: StatsRing? = null
 
-    // The tile toolkit: sizes inside a tile are in tile units.
-    val tText = TextPaint(Paint.ANTI_ALIAS_FLAG)
-    val tStroke =
-        Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
-            strokeCap = Paint.Cap.ROUND
-            strokeJoin = Paint.Join.ROUND
-        }
-    val tFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-    val path = Path()
-    val rect = RectF()
-
-    /**
-     * Saves [canvas] and maps the tile's [bounds] onto [box]: their centres meet and the tile is scaled evenly to the
-     * box's width. Returns that scale. Pair with [endTile].
-     */
-    fun beginTile(
-        canvas: Canvas,
-        box: RectF,
-        bounds: TileBounds,
-    ): Float {
-        val s = box.width() / bounds.width
-        canvas.save()
-        canvas.translate(box.centerX(), box.centerY())
-        canvas.scale(s, s)
-        canvas.translate(-bounds.centreX, -bounds.centreY)
-        return s
-    }
-
-    fun endTile(canvas: Canvas) {
-        canvas.restore()
-    }
-
-    /**
-     * Draws [s] with [tText] at [size] tile units, shrunk evenly when it is wider than [maxWidth] tile units, so live
-     * text (a longer day, a bigger rate) stays inside the style's bounds instead of being cut by them.
-     */
-    fun fitText(
-        canvas: Canvas,
-        s: String,
-        x: Float,
-        y: Float,
-        size: Float,
-        maxWidth: Float,
-        face: Typeface,
-        color: Int,
-        align: Paint.Align,
-    ) = fitDraw(canvas, tText, s, x, y, size, maxWidth, face, color, align)
-
     /** [color] at [alpha] (0..255). */
     fun faded(
         color: Int,
@@ -187,48 +244,6 @@ internal class WidgetKit(
             titlePaint -> titleMetrics
             valuePaint -> valueMetrics
             else -> smallMetrics
-        }
-
-    fun dp(value: Float): Float = value * density
-
-    // Each font's three faces, loaded by [resolve] when a look is set, so drawing never reads a resource.
-    private val faces = arrayOfNulls<Typeface>(OverlayFont.entries.size * WEIGHTS)
-
-    /** Loads [look]'s font in its three weights, once per font. Called when a look is set, never while drawing. */
-    fun resolve(look: OverlayLook) {
-        val at = look.font.ordinal * WEIGHTS
-        if (faces[at] != null) return
-        faces[at + Weight.REGULAR.ordinal] = LookFonts.regular(context, look.font)
-        faces[at + Weight.BOLD.ordinal] = LookFonts.bold(context, look.font)
-        faces[at + Weight.BLACK.ordinal] = LookFonts.black(context, look.font)
-    }
-
-    /** [look]'s font at [weight]; the app's own face until [resolve] has loaded it. */
-    fun face(
-        look: OverlayLook,
-        weight: Weight,
-    ): Typeface = faces[look.font.ordinal * WEIGHTS + weight.ordinal] ?: own(weight)
-
-    private fun own(weight: Weight): Typeface =
-        when (weight) {
-            Weight.REGULAR -> Type.face
-            Weight.BOLD -> Type.bold
-            Weight.BLACK -> Type.black
-        }
-
-    /**
-     * Part [index]'s colour in [look]: [fallback] (today's theme colour) when none is picked, the surface accent for
-     * [ACCENT_TOKEN], else the picked colour at the part's own strength.
-     */
-    fun partColour(
-        look: OverlayLook,
-        index: Int,
-        fallback: Int,
-    ): Int =
-        when (val picked = look.colour(index)) {
-            0 -> fallback
-            ACCENT_TOKEN -> accent
-            else -> faded(picked, OverlayCatalogue.colours(look.overlay)[index].alpha)
         }
 
     /** A text size of [tileUnits] at [look]'s font size, before any fit-shrink. */
@@ -259,6 +274,5 @@ internal class WidgetKit(
         const val LIGHT_CARD_ALPHA = 0xF2
         const val LIGHT_GROUND_INK = 0.5f
         const val LINE_DP = 2f
-        const val WEIGHTS = 3
     }
 }
