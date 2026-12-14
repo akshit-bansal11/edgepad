@@ -44,6 +44,9 @@ import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.link.Output
 import me.akshitbansal.edgepad.link.OutputName
 import me.akshitbansal.edgepad.link.blob.MediaIconStore
+import me.akshitbansal.edgepad.overlayLook
+import me.akshitbansal.edgepad.overlayOn
+import me.akshitbansal.edgepad.piece
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature

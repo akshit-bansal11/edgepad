@@ -4,6 +4,8 @@ import android.view.View
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
+import me.akshitbansal.edgepad.overlayOn
+import me.akshitbansal.edgepad.setOverlayOn
 import me.akshitbansal.edgepad.surface.Overlay
 
 /**
