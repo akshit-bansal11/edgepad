@@ -879,6 +879,7 @@ class LaptopConnectionsTest {
         scheduler.advance(LaptopConnections.RETRY_DELAY_MS * 2)
         assertEquals(1, made.size)
         manager.screenOn = true
+        scheduler.advance(0L)
         assertEquals(2, made.size)
     }
 
