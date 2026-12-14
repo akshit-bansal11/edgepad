@@ -270,7 +270,7 @@ public sealed class PluginInstallerTests : IDisposable
     }
 
     [Fact]
-    public async Task EnsureCurrentRestampsAfterAnUpdateWithoutTheCli()
+    public async Task EnsureCurrentRestampsAfterAnUpdateAndUpdatesClaudeCodesCopy()
     {
         var installer = New();
         await installer.ConnectAsync(AgentToken.Claude, Ct);
@@ -281,7 +281,8 @@ public sealed class PluginInstallerTests : IDisposable
         var notices = await New(version: "5.0.1").EnsureCurrentAsync(Ct);
 
         Assert.Equal<(string, PluginState)>([(AgentToken.Claude, PluginState.RestartSessions)], notices);
-        Assert.Empty(CliCalls());
+        // Claude Code runs its cached copy, so without these its hooks would keep running the old app.
+        Assert.Equal(PluginInstaller.ClaudeUpdateArguments, CliCalls().Select(c => c.Args));
         Assert.Equal("5.0.1", settings.Text(IntegrationSettings.PluginVersionKey(AgentToken.Claude)));
         Assert.Contains("PermissionRequest", File.ReadAllText(hooks), StringComparison.Ordinal);
     }
@@ -294,7 +295,7 @@ public sealed class PluginInstallerTests : IDisposable
 
         Assert.Equal<(string, PluginState)>([(AgentToken.Claude, PluginState.RestartSessions)], await New(app: moved).EnsureCurrentAsync(Ct));
         Assert.Equal(moved, settings.Text(IntegrationSettings.PluginAppKey(AgentToken.Claude)));
-        Assert.Empty(CliCalls().Skip(2));
+        Assert.Equal(PluginInstaller.ClaudeUpdateArguments, CliCalls().Skip(2).Select(c => c.Args));
 
         // A copy stamped before 5.0.0 saved a Node path and no app path.
         settings.Set(IntegrationSettings.PluginAppKey(AgentToken.Claude), string.Empty);
