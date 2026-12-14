@@ -301,7 +301,7 @@ public final class Session {
             }
             guard !isEnded else { return }
         }
-        appKind?.setPlaying(Session.playingBundle(info))
+        appKind?.setPlaying(info.playingBundle)
         sendMediaIcon(info, from: source)
     }
 
@@ -817,7 +817,7 @@ public final class Session {
             })
         appKind = kind
         // What already plays counts from the first report, not from the next media change.
-        if let info = dispatcher.media?.read() { kind.setPlaying(Session.playingBundle(info)) }
+        if let info = dispatcher.media?.read() { kind.setPlaying(info.playingBundle) }
         kind.start()
         foregroundWatch = source.watch { [weak self] app in
             guard let self, !self.isEnded else { return }
@@ -835,11 +835,6 @@ public final class Session {
             send(.text(kind: TextKind.openApps.rawValue, value: chunk))
         }
         return true
-    }
-
-    /// The bundle id of the player that is playing, or nil when nothing plays or the app is not one this Mac follows.
-    private static func playingBundle(_ info: MediaInfo) -> String? {
-        info.playing ? PlayerApp(sent: info.app)?.bundleId : nil
     }
 
     /// The phone's macro grid opened or closed. Each opening hears the state afresh, whatever was last sent: at once
