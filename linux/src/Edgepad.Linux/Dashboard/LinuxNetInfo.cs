@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using Edgepad.Platform;
 using Edgepad.Protocol;
 using Tmds.DBus.Protocol;
+using static Edgepad.Dashboard.LinuxStats;
 
 namespace Edgepad.Dashboard;
 
@@ -90,18 +91,6 @@ internal sealed class LinuxNetInfo(string proc = "/proc", string sys = "/sys") :
         catch (Exception e) when (e is NetworkInformationException or InvalidOperationException)
         {
             return string.Empty;
-        }
-    }
-
-    private static string? ReadFile(string path)
-    {
-        try
-        {
-            return File.ReadAllText(path);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            return null;
         }
     }
 

@@ -25,7 +25,7 @@ internal sealed class DesktopEntryCatalog(IReadOnlyList<string> folders, IReadOn
         var found = new Dictionary<string, AppEntry>(StringComparer.Ordinal);
         foreach (var folder in folders)
         {
-            foreach (var file in Files(folder))
+            foreach (var file in DesktopIcons.DesktopFiles(folder))
             {
                 var id = Path.GetFileName(file);
 
@@ -107,18 +107,6 @@ internal sealed class DesktopEntryCatalog(IReadOnlyList<string> folders, IReadOn
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             return null;
-        }
-    }
-
-    private static List<string> Files(string folder)
-    {
-        try
-        {
-            return Directory.EnumerateFiles(folder, "*.desktop").Order(StringComparer.Ordinal).ToList();
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            return [];
         }
     }
 

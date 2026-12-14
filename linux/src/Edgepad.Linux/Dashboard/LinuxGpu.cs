@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text;
+using static Edgepad.Dashboard.LinuxStats;
 
 namespace Edgepad.Dashboard;
 
@@ -54,9 +55,9 @@ internal sealed unsafe class LinuxGpu(string drm = "/sys/class/drm") : IDisposab
             var used = ReadLong(Path.Combine(card.Device, "mem_info_vram_used"));
             var total = ReadLong(Path.Combine(card.Device, "mem_info_vram_total"));
             return new Reading(
-                Math.Clamp(ProcParsers.Scaled(ReadText(Path.Combine(card.Device, "gpu_busy_percent")), 1), -1, 100),
+                Math.Clamp(ProcParsers.Scaled(ReadFile(Path.Combine(card.Device, "gpu_busy_percent")), 1), -1, 100),
                 used < 0 ? -1 : ProcParsers.Percent(used, total),
-                card.Hwmon is null ? -1 : ProcParsers.Scaled(ReadText(Path.Combine(card.Hwmon, "temp1_input")), 1000),
+                card.Hwmon is null ? -1 : ProcParsers.Scaled(ReadFile(Path.Combine(card.Hwmon, "temp1_input")), 1000),
                 card.Hwmon is null ? -1 : Power(card.Hwmon));
         }
     }
@@ -82,7 +83,7 @@ internal sealed unsafe class LinuxGpu(string drm = "/sys/class/drm") : IDisposab
             }
 
             var total = ReadLong(Path.Combine(card.Device, "mem_info_vram_total"));
-            var name = ReadText(Path.Combine(card.Device, "product_name"))?.Trim() ?? string.Empty;
+            var name = ReadFile(Path.Combine(card.Device, "product_name"))?.Trim() ?? string.Empty;
             return (name.Length > 0 ? name : "AMD Radeon", total <= 0 ? -1 : (int)Math.Min(int.MaxValue, total / (1024 * 1024)));
         }
     }
@@ -115,24 +116,12 @@ internal sealed unsafe class LinuxGpu(string drm = "/sys/class/drm") : IDisposab
     private static int Power(string hwmon)
     {
         // power1_average on most kernels, power1_input on newer ones for some cards; microwatts.
-        var watts = ProcParsers.Scaled(ReadText(Path.Combine(hwmon, "power1_average")), 1_000_000);
-        return watts >= 0 ? watts : ProcParsers.Scaled(ReadText(Path.Combine(hwmon, "power1_input")), 1_000_000);
-    }
-
-    private static string? ReadText(string path)
-    {
-        try
-        {
-            return File.ReadAllText(path);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            return null;
-        }
+        var watts = ProcParsers.Scaled(ReadFile(Path.Combine(hwmon, "power1_average")), 1_000_000);
+        return watts >= 0 ? watts : ProcParsers.Scaled(ReadFile(Path.Combine(hwmon, "power1_input")), 1_000_000);
     }
 
     private static long ReadLong(string path) =>
-        long.TryParse(ReadText(path)?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var v) ? v : -1;
+        long.TryParse(ReadFile(path)?.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var v) ? v : -1;
 
     private Nvml? Nvidia()
     {
