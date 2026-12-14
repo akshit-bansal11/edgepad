@@ -19,6 +19,7 @@ No wire-protocol change: the protocol stays at version 6, and a 5.4.3 half works
 - **Linux: when the system keyring restarts while Edgepad runs, the next read opens a fresh keyring session** instead of retrying the one the keyring now refuses.
 - **Site: the protocol history** said 4.0.0 moved the protocol to version 6; it moved it to 5, and 5.0.0 moved it to 6.
 - **Phone: the gamepad no longer shows a controller as ready after reconnecting to a laptop that cannot offer one.** The last laptop's answer was kept across a reconnect; it is now cleared with the rest of the link's state, and every laptop that knows the gamepad sends it again after the handshake. ([#129](https://github.com/akshit-bansal11/edgepad/issues/129))
+- **Phone: the layout list in the gamepad's options sheet no longer traps a drag.** With the phone sideways the sheet scrolls, and a drag that reached the end of the list stopped there; it now carries on and scrolls the sheet.
 
 ### Security
 
