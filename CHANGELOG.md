@@ -7,6 +7,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 ### Fixed
 
 - **Phone: the gamepad no longer shows a controller as ready after reconnecting to a laptop that cannot offer one.** The last laptop's answer was kept across a reconnect; it is now cleared with the rest of the link's state, and every laptop that knows the gamepad sends it again after the handshake. ([#129](https://github.com/akshit-bansal11/edgepad/issues/129))
+- **Phone: the layout list in the gamepad's options sheet no longer traps a drag.** With the phone sideways the sheet scrolls, and a drag that reached the end of the list stopped there; it now carries on and scrolls the sheet.
 
 ### Security
 
