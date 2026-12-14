@@ -2,10 +2,18 @@
 
 All notable changes to Edgepad. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). From 1.0 the wire protocol only changes in a major version. Both apps must still be installed from the same release: they refuse each other at the handshake when their protocol versions differ, and say so.
 
-## [Unreleased]
+## [5.4.3] - 2026-12-14
+
+No wire-protocol change: the protocol stays at version 6, and a 5.4.3 half works with a 5.4.2 half.
 
 ### Fixed
 
+- **Phone: leaving the trackpad mid-hold no longer risks a stuck mouse button on the laptop.** A press-and-hold or a region select still timing when the trackpad left the screen could fire after the drag had been released.
+- **Phone: the opening animation follows Settings' Remove animations**, not only Android's own animation scale.
+- **Phone: a screen that received a capture is no longer kept in memory after it closes.** The capture inbox held on to the first screen that set it up for as long as the app ran.
+- **Phone: the QR scanner reuses one buffer for camera frames** instead of allocating a new one for every frame.
+- **Linux: a second click on Install during a major update no longer starts a second install** into the same temporary files.
+- **Site: the protocol history** said 4.0.0 moved the protocol to version 6; it moved it to 5, and 5.0.0 moved it to 6.
 - **Phone: the gamepad no longer shows a controller as ready after reconnecting to a laptop that cannot offer one.** The last laptop's answer was kept across a reconnect; it is now cleared with the rest of the link's state, and every laptop that knows the gamepad sends it again after the handshake. ([#129](https://github.com/akshit-bansal11/edgepad/issues/129))
 
 ### Security
