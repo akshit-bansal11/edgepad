@@ -16,8 +16,6 @@ import me.akshitbansal.edgepad.Sounds
 import me.akshitbansal.edgepad.alwaysInCutout
 import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.cornerRadius
-import me.akshitbansal.edgepad.windowBounds
-import me.akshitbansal.edgepad.windowInsetsOrNull
 import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.surface.CornerSlots
@@ -29,6 +27,8 @@ import me.akshitbansal.edgepad.surface.Perimeter
 import me.akshitbansal.edgepad.surface.RulerGeometry
 import me.akshitbansal.edgepad.surface.RulerPainter
 import me.akshitbansal.edgepad.surface.dialSign
+import me.akshitbansal.edgepad.windowBounds
+import me.akshitbansal.edgepad.windowInsetsOrNull
 import kotlin.math.roundToInt
 import android.provider.Settings as SystemSettings
 

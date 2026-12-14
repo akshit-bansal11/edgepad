@@ -94,9 +94,13 @@
       </intent-filter>
     </service>
 
+    <!-- The home-screen widgets below place their taps with Android 12's RemoteViews layout calls
+         (widget/OverlayWidgetProvider.kt), so they are turned off until Android 12 through the bool:
+         false in values/, true in values-v31/. -->
     <!-- The Now playing overlay widget (link/MediaWidget.kt); its name is kept so copies placed before stay. -->
     <receiver
       android:name=".link.MediaWidget"
+      android:enabled="@bool/home_screen_widgets_enabled"
       android:exported="false"
       android:label="@string/piece_now_playing">
       <intent-filter>
@@ -110,6 +114,7 @@
     <!-- The overlay home-screen widgets (widget/OverlayWidgetProvider.kt): each draws one trackpad overlay. -->
     <receiver
       android:name=".widget.ClockWidget"
+      android:enabled="@bool/home_screen_widgets_enabled"
       android:exported="false"
       android:label="@string/widget_clock">
       <intent-filter>
@@ -122,6 +127,7 @@
 
     <receiver
       android:name=".widget.StatsWidget"
+      android:enabled="@bool/home_screen_widgets_enabled"
       android:exported="false"
       android:label="@string/overlay_stats">
       <intent-filter>
@@ -134,6 +140,7 @@
 
     <receiver
       android:name=".widget.NetworkWidget"
+      android:enabled="@bool/home_screen_widgets_enabled"
       android:exported="false"
       android:label="@string/overlay_network">
       <intent-filter>
@@ -146,6 +153,7 @@
 
     <receiver
       android:name=".widget.AiWidget"
+      android:enabled="@bool/home_screen_widgets_enabled"
       android:exported="false"
       android:label="@string/widget_ai">
       <intent-filter>
@@ -158,6 +166,7 @@
 
     <receiver
       android:name=".widget.MediaButtonsWidget"
+      android:enabled="@bool/home_screen_widgets_enabled"
       android:exported="false"
       android:label="@string/overlay_media_buttons">
       <intent-filter>
@@ -171,6 +180,7 @@
     <!-- Adding or reconfiguring an overlay widget. Exported: the launcher starts it. -->
     <activity
       android:name=".widget.OverlayWidgetConfigure"
+      android:enabled="@bool/home_screen_widgets_enabled"
       android:exported="true">
       <intent-filter>
         <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />

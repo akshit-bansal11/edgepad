@@ -50,7 +50,7 @@ class OverlayBitmapRenderer(
 
     private val metrics = context.resources.displayMetrics
     private val density = metrics.density
-    private val radius = context.resources.getDimension(android.R.dimen.system_app_widget_background_radius)
+    private val radius = context.resources.getDimension(R.dimen.widget_corner_radius)
     private val offText = context.getString(R.string.tile_subtitle_off)
     private val nothingPlaying = context.getString(R.string.surface_nothing_playing)
     private val panel = Paint(Paint.ANTI_ALIAS_FLAG)

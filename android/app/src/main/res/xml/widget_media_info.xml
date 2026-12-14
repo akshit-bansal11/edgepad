@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The 4 x 1 Now playing overlay widget (link/MediaWidget.kt), the media widget of earlier releases. The
-     Android 12 attributes (preview, target cells, widget features, resize sizes) live in xml-v31. -->
+<!-- The 4 x 1 Now playing overlay widget (link/MediaWidget.kt), the media widget of earlier releases. -->
+<!-- The preview and target-cell attributes are Android 12's: xml-v31 has them, and the widget itself is turned off below Android 12 (see the manifest). -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
   android:configure="me.akshitbansal.edgepad.widget.OverlayWidgetConfigure"
   android:initialLayout="@layout/widget_overlay"
   android:minWidth="250dp"
   android:minHeight="40dp"
+  android:minResizeWidth="110dp"
+  android:minResizeHeight="40dp"
   android:resizeMode="horizontal|vertical"
   android:updatePeriodMillis="0"
-  android:widgetCategory="home_screen" />
+  android:widgetCategory="home_screen"
+  android:widgetFeatures="reconfigurable" />

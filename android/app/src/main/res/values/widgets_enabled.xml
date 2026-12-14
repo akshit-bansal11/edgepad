@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- The home-screen widgets (widget/OverlayWidgetProvider.kt) place Media buttons' taps with RemoteViews.setViewLayoutWidth and friends, which are Android 12's. Below 12 the widget receivers and their configure activity are turned off in the manifest through this bool; values-v31 turns them on. -->
+  <bool name="home_screen_widgets_enabled">false</bool>
+</resources>
