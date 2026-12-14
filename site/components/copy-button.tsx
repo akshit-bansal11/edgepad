@@ -46,9 +46,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
           not left in a hover tooltip, because a phone cannot hover. */}
       <span
         role="status"
-        className={
-          state === "failed" ? "text-destructive text-[0.8125rem]" : "sr-only"
-        }
+        className={state === "failed" ? "text-destructive text-[0.8125rem]" : "sr-only"}
       >
         {MESSAGE[state]}
       </span>
