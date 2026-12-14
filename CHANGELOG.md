@@ -4,6 +4,14 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Fixed
+
+- **Phone: the gamepad no longer shows a controller as ready after reconnecting to a laptop that cannot offer one.** The last laptop's answer was kept across a reconnect; it is now cleared with the rest of the link's state, and every laptop that knows the gamepad sends it again after the handshake. ([#129](https://github.com/akshit-bansal11/edgepad/issues/129))
+
+### Security
+
+- **CI: the secret scan reads merge commits and every added line.** The history scan skipped merge commits, so a key added while resolving a merge conflict was never checked, and it skipped any added line starting with "++". ([#129](https://github.com/akshit-bansal11/edgepad/issues/129))
+
 ## [5.4.2] - 2026-12-14
 
 No wire-protocol change: the protocol stays at version 6, and a 5.4.2 half works with a 5.4.1 half.

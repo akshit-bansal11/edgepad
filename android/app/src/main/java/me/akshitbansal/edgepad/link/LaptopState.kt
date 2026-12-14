@@ -143,6 +143,7 @@ class LaptopState(
      */
     fun forgetFeatures() {
         features = emptySet()
+        padStatus = null
         macroCap = MACRO_SLOTS
         captureState = CaptureStateToken.IDLE
         unavailable = emptyMap()

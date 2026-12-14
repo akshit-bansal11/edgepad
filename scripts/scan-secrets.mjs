@@ -47,20 +47,26 @@ function scanTracked() {
 
 // Streams the patch text line by line, so a long history never has to fit in memory at once.
 async function scanHistory() {
-  const git = spawn("git", ["log", "--all", "-p", "--no-color", "--no-ext-diff", "--format=commit %H"], {
-    stdio: ["ignore", "pipe", "inherit"],
-  });
+  // A merge is shown against its first parent, so a line added while resolving a conflict is scanned too.
+  const args = ["log", "--all", "-p", "--diff-merges=first-parent", "--no-color", "--no-ext-diff", "--format=commit %H"];
+  const git = spawn("git", args, { stdio: ["ignore", "pipe", "inherit"] });
   const lines = createInterface({ input: git.stdout, crlfDelay: Number.POSITIVE_INFINITY });
   let commit = "";
   let commits = 0;
   let found = 0;
+  // Only lines inside a hunk are content: the "+++ b/file" header comes before the first "@@", so an added line
+  // that itself starts with "++" is still scanned.
+  let inHunk = false;
   for await (const line of lines) {
     if (line.startsWith("commit ")) {
       commit = line.slice(7, 19);
       commits += 1;
+      inHunk = false;
       continue;
     }
-    if (!line.startsWith("+") || line.startsWith("+++")) continue;
+    if (line.startsWith("diff ")) inHunk = false;
+    else if (line.startsWith("@@")) inHunk = true;
+    if (!inHunk || !line.startsWith("+")) continue;
     for (const [name, pattern] of PATTERNS) {
       if (pattern.test(line)) {
         process.stderr.write(`commit ${commit}: an added line looks like a ${name}\n`);
