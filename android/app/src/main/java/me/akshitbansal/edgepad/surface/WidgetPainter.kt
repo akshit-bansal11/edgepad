@@ -570,7 +570,7 @@ class WidgetPainter private constructor(
         scale: Float,
     ) {
         val slot = slots.firstOrNull { it.widget == widget } ?: return
-        val (bw, bh) = baseSize(widget, w, h, kit.density, kit.fontScale, slot.look)
+        val (bw, bh) = baseSize(widget, kit.density, kit.fontScale, slot.look)
         val widthChanged = slot.box.width() != bw
         slot.box.set(cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)
         slot.drawScale = fitScale(scale, bw, bh, w, h)
