@@ -13,7 +13,7 @@ No wire-protocol change: the protocol stays at version 6, and a 5.4.3 half works
 - **Phone: a screen that received a capture is no longer kept in memory after it closes.** The capture inbox held on to the first screen that set it up for as long as the app ran.
 - **Phone: the QR scanner reuses one buffer for camera frames** instead of allocating a new one for every frame.
 - **Linux: a second click on Install during a major update no longer starts a second install** into the same temporary files.
-- **Windows, Mac and Linux: after the laptop app updates, Claude Code's copy of the Edgepad plugin updates too.** Claude Code runs the plugin from its own cached copy, which kept pointing at the old app after an update, so its hooks failed ("Stop hook failed") and phone approvals stopped working until the plugin was reinstalled by hand.
+- **Windows, Mac and Linux: after the laptop app updates, Claude Code's copy of the Edgepad plugin updates too.** Claude Code runs the plugin from its own cached copy, which kept pointing at the old app after an update, so its hooks failed ("Stop hook failed") and phone approvals stopped working until the plugin was reinstalled by hand. When that update cannot run, for example with Claude Code missing or offline, Developers says so and the next start tries again.
 - **Mac: adding a macro while the macro editor saves can no longer lose one of the two writes.**
 - **Linux: two phones connecting at the same moment can no longer leave a power button (sleep, hibernate, restart, shut down) missing from one of them.**
 - **Linux: when the system keyring restarts while Edgepad runs, the next read opens a fresh keyring session** instead of retrying the one the keyring now refuses.

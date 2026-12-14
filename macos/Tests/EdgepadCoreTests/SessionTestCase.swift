@@ -155,7 +155,6 @@ class SessionTestCase: XCTestCase {
         FrameCodec.encode(.runAction(id: action.rawValue))
     }
 
-
     /// A live session with sharing turned on and `content` on the clipboard, about to be sent.
     func sharing(_ content: [UInt8]) -> (Session, ClipboardSync, FakeClipboard) {
         let surface = FakeClipboard()

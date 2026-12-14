@@ -288,6 +288,22 @@ public sealed class PluginInstallerTests : IDisposable
     }
 
     [Fact]
+    public async Task AFailedClaudeUpdateKeepsTheOldStampSoTheNextStartTriesAgain()
+    {
+        await New().ConnectAsync(AgentToken.Claude, Ct);
+        cliReply = _ => new ProcessResult(1, string.Empty);
+
+        Assert.Equal<(string, PluginState)>([(AgentToken.Claude, PluginState.Failed)], await New(version: "5.0.1").EnsureCurrentAsync(Ct));
+        Assert.Equal("5.0.0", settings.Text(IntegrationSettings.PluginVersionKey(AgentToken.Claude)));
+
+        cliReply = _ => new ProcessResult(0, Ok);
+        runner.Calls.Clear();
+        Assert.Equal<(string, PluginState)>([(AgentToken.Claude, PluginState.RestartSessions)], await New(version: "5.0.1").EnsureCurrentAsync(Ct));
+        Assert.Equal("5.0.1", settings.Text(IntegrationSettings.PluginVersionKey(AgentToken.Claude)));
+        Assert.Equal(PluginInstaller.ClaudeUpdateArguments, CliCalls().Select(c => c.Args));
+    }
+
+    [Fact]
     public async Task EnsureCurrentRestampsWhenTheAppMovedOrTheCopyRanNode()
     {
         await New().ConnectAsync(AgentToken.Claude, Ct);

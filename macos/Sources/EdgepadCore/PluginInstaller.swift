@@ -274,7 +274,8 @@ public final class PluginInstaller {
     /// runs those hooks only once the owner trusts them again in /hooks. Agents with nothing to do are not listed.
     /// Claude Code runs its own cached copy of the plugin, not this folder, so for Claude the marketplace and the
     /// plugin are then updated with its CLI; without that its hooks keep running the old app, and fail once that file
-    /// is gone. A failed update is logged and changes nothing else.
+    /// is gone. A failed update is logged and reported `.failed`, with the stamp left unsaved so the next start tries
+    /// again.
     public func ensureCurrent() async -> [(agent: String, state: PluginState)] {
         var notices: [(agent: String, state: PluginState)] = []
         for agent in Self.agents where settings.flag(agent) {
@@ -291,15 +292,17 @@ public final class PluginInstaller {
                 notices.append((agent, .failed))
                 continue
             }
+            // Saved only once Claude Code's cached copy moved too: a stamp saved first would hide a failed update for good.
+            if agent == AgentToken.claude.rawValue, await !updateClaude() {
+                notices.append((agent, .failed))
+                continue
+            }
             settings.set(IntegrationSettings.pluginVersionKey(agent), version)
             settings.set(IntegrationSettings.pluginAppKey(agent), appPath)
             if codex, before == nil || before != FileManager.default.contents(atPath: hooks) {
                 settings.setFlag(IntegrationSettings.codexTrusted, false)
                 notices.append((agent, .awaitingTrust))
                 continue
-            }
-            if agent == AgentToken.claude.rawValue {
-                await updateClaude()
             }
             notices.append((agent, .restartSessions))
         }
@@ -312,11 +315,11 @@ public final class PluginInstaller {
         ["plugin", "update", pluginId, "--scope", "user", "--json"],
     ]
 
-    private func updateClaude() async {
+    private func updateClaude() async -> Bool {
         let folder = folderOf(AgentToken.claude.rawValue)
         guard let cli = Self.findCli(AgentToken.claude.rawValue, path: path()) else {
             Log.write("Claude Code's copy of the plugin was not updated: claude is not on PATH")
-            return
+            return false
         }
         for args in Self.claudeUpdateArguments {
             let reply = await runner.run(cli, args, cwd: folder, timeout: Self.timeout)
@@ -324,9 +327,10 @@ public final class PluginInstaller {
                 Log.write(
                     "Claude Code's copy of the plugin was not updated: claude \(args.joined(separator: " "))"
                         + " exited \(reply.exitCode)")
-                return
+                return false
             }
         }
+        return true
     }
 
     /// The agent's CLI, `claude` or `codex`, in the first absolute PATH folder that has it.
