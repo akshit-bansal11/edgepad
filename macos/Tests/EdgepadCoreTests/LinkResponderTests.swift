@@ -199,6 +199,8 @@ final class LinkResponderTests: XCTestCase {
         XCTAssertEqual(results.count, 1)
         XCTAssertNil(results[0])
         XCTAssertFalse(trust.admit(address) { false })
+        // Its key was saved before the trust failed, and taken back: no pairing is left to resume with.
+        XCTAssertNil(paired.find(Hex.string(phoneId)))
     }
 
     func testAWrongCodeIsAFailureAndNothingIsTrusted() throws {
@@ -214,6 +216,20 @@ final class LinkResponderTests: XCTestCase {
         XCTAssertNil(results[0])
         XCTAssertTrue(trust.trustedPhones.isEmpty)
         XCTAssertNil(paired.find(Hex.string(phoneId)))
+    }
+
+    // A confirmation cut short is a wrong one, so five lock pairing as five wrong codes do.
+    func testFiveMalformedConfirmationsLockPairing() throws {
+        for _ in 0..<5 {
+            let link = responder()
+            let phone = try pairToCode(link)
+            prompt.type(phone.code)
+            link.receive(LinkWire.message([UInt8](repeating: 7, count: 5)))
+            XCTAssertNil(try XCTUnwrap(results.first))
+        }
+
+        XCTAssertTrue(trust.trustedPhones.isEmpty)
+        XCTAssertFalse(limiter.tryBegin())
     }
 
     func testARogueThatConfirmsWithoutTheOwnerTypingIsNotPaired() throws {

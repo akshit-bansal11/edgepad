@@ -184,11 +184,7 @@ internal sealed class MdnsAdvertiser(LinkIdentity identity, ushort port) : IDisp
     /// </summary>
     internal static bool OnLink(IPAddress sender, (int Index, IPAddress Address, IPAddress Mask)[] local)
     {
-        if (sender.IsIPv4MappedToIPv6)
-        {
-            sender = sender.MapToIPv4();
-        }
-
+        sender = HostAddress.Unmapped(sender);
         if (sender.AddressFamily != AddressFamily.InterNetwork)
         {
             return false;

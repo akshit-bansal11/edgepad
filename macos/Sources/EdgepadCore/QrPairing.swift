@@ -2,11 +2,13 @@ import Darwin
 import Foundation
 
 /// The one-time secret behind the QR code the "Pair a phone" panel shows, the twin of the C# `QrPairing`: 16 random
-/// bytes, good for two minutes and for one proof. A phone that scanned the code proves it with
-/// `LinkCrypto.qrPhoneProof` inside a QR pairing (`LinkWire.modeQrPair`); `take` hands the secret to exactly one such
-/// check, right or wrong, and forgets it, so a guess costs the guesser the code and a code is never good twice. At most
-/// one secret lives at a time: showing a new code kills the old one. Every copy handed out is the caller's to zero.
-/// Main thread only, as `LinkResponder` and the panel are.
+/// bytes, good for two minutes and for one pairing. A phone that scanned the code proves it with
+/// `LinkCrypto.qrPhoneProof` inside a QR pairing (`LinkWire.modeQrPair`); `take(ifProves:)` checks a proof against the
+/// secret and hands it out, forgetting it, only when the proof is right, so a code is never good twice. A wrong proof
+/// leaves the code showing: the secret is 128 bits, so a guess spends nothing a guesser could use, and spending the
+/// code on one would let any device on the network close the owner's panel with a single bad proof. Wrong proofs still
+/// count against the pairing lock. At most one secret lives at a time: showing a new code kills the old one. Every copy
+/// handed out is the caller's to zero. Main thread only, as `LinkResponder` and the panel are.
 public final class QrPairing {
     public static let secretLength = 16
     public static let lifetimeSeconds: TimeInterval = 120
@@ -15,8 +17,8 @@ public final class QrPairing {
     private var secret: [UInt8]?
     private var expires: TimeInterval = 0
 
-    /// A phone spent the showing code: the phone's name when it paired, nil when its proof was wrong or the pairing
-    /// did not finish. The panel closes on it.
+    /// A phone spent the showing code with a right proof: the phone's name when it paired, nil when the pairing did not
+    /// finish after that. The panel closes on it.
     public var onSpent: ((String?) -> Void)?
 
     /// `now` is a monotonic clock in seconds; a test passes its own.
@@ -69,17 +71,20 @@ public final class QrPairing {
         clear()
     }
 
-    /// The secret, for one proof check, and gone from here: nil when no code is showing or it ran out. The caller
-    /// zeroes what it gets.
-    func take() -> [UInt8]? {
+    /// The secret, for this Mac's proof back, and gone from here, when `proves` passes on it. Nil when no code is
+    /// showing, it ran out, or the proof is wrong; `showing` tells the first two from the last. The caller zeroes what
+    /// it gets.
+    func take(ifProves proves: ([UInt8]) -> Bool) -> (secret: [UInt8]?, showing: Bool) {
         expire()
+        // QR pairing switched off: whatever code there was is dead, and nothing is taken.
         guard allowed else {
             clear()
-            return nil
+            return (nil, false)
         }
-        let taken = secret
+        guard let held = secret else { return (nil, false) }
+        guard proves(held) else { return (nil, true) }
         secret = nil
-        return taken
+        return (held, true)
     }
 
     /// Tells the panel how the code it showed was spent (`onSpent`).

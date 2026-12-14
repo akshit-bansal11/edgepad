@@ -2,7 +2,8 @@
 # Split each line at its LAST " | ". Lines starting with # and blank lines are skipped. The expected text (rejected) means
 # the name is refused. Rules, in order: keep the last segment after / or \; drop control characters and invisible format characters (Unicode Cf: bidi marks and overrides, zero-width, BOM); replace < > : " / \ | ? *
 # with _; trim trailing dots and spaces; cut to 120 UTF-8 bytes keeping an extension of at most 20 bytes; refuse an empty
-# result and a Windows device name (CON PRN AUX NUL COM1-9 LPT1-9), with or without an extension. A clash is renamed
+# result and a Windows device name (CON PRN AUX NUL COM1-9 LPT1-9, COM and LPT with a superscript 1, 2 or 3, CONIN$
+# CONOUT$), with or without an extension. A clash is renamed
 # "name (1).ext" by the receiver, never overwritten. Pairs hold no control characters, which the tests cover separately.
 report.pdf | report.pdf
 photo 1.jpeg | photo 1.jpeg
@@ -31,6 +32,14 @@ NUL.tar.gz | (rejected)
 Aux. | (rejected)
 COM1 | (rejected)
 lpt9.log | (rejected)
+COM¹ | (rejected)
+com².txt | (rejected)
+LPT³.log | (rejected)
+lpt¹ | (rejected)
+CONIN$ | (rejected)
+conout$.txt | (rejected)
+COM⁴.txt | COM⁴.txt
+CONIN.txt | CONIN.txt
 COM0.txt | COM0.txt
 CONSOLE.txt | CONSOLE.txt
 xCON.txt | xCON.txt

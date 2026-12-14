@@ -192,6 +192,29 @@ public sealed class LinkResponderTests : IDisposable
     }
 
     [Fact]
+    public async Task AMalformedConfirmationIsRefusedAndCounted()
+    {
+        // Five in a row lock pairing, as five wrong codes do: a confirmation cut short is a wrong one, not an
+        // unanswered prompt.
+        owner.Types = code => code;
+        for (var i = 0; i < 5; i++)
+        {
+            var (phoneEnd, laptopEnd) = Duplex.Create();
+            var laptopSide = Laptop(laptopEnd);
+            LinkInitiator.Pair(phoneEnd, PhoneId, PhoneName, ShowOnPhone, confirmationFor: tag => tag[..5]);
+            Assert.Null(await laptopSide);
+        }
+
+        AssertNotPaired();
+        Assert.Contains(logs, line => line.Contains("did not confirm the same keys", StringComparison.Ordinal));
+
+        var (lastPhone, lastLaptop) = Duplex.Create();
+        var last = Laptop(lastLaptop);
+        Assert.Equal(LinkWire.StatusBusy, LinkInitiator.Pair(lastPhone, PhoneId, PhoneName, ShowOnPhone).Status);
+        Assert.Null(await last);
+    }
+
+    [Fact]
     public async Task APhoneThatRunsTheWholeExchangeWithoutTheOwnerTypingIsNeverPaired()
     {
         // The rogue on the same network: it works out its own code, as anyone on the connection can, and goes
@@ -702,6 +725,9 @@ public sealed class LinkResponderTests : IDisposable
         Assert.Contains(logs, line => line.Contains("the trusted phones cannot be read", StringComparison.Ordinal));
         Assert.DoesNotContain(logs, line => line.Contains("forgotten", StringComparison.Ordinal));
         Assert.Equal(["link:00112233445566778899aabbccddeeff"], trust.TrustedPhones);
+
+        // Its key was saved before the trust failed, and taken back: no pairing is left to resume with.
+        Assert.False(paired.TryGet(Convert.ToHexStringLower(PhoneId), out _, out _));
     }
 
     [Fact]

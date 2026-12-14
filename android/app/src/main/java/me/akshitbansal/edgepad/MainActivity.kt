@@ -1557,6 +1557,8 @@ class MainActivity :
                             uses = { openFrom(Screen.SETTINGS_ABOUT, Screen.USES) },
                             licences = ::showLicences,
                             source = { open(GITHUB_URL) },
+                            crashTime = CrashLog.time(this),
+                            copyCrash = ::copyCrashLog,
                         ),
                     ) { navigateBack() }
                 }
@@ -2819,6 +2821,13 @@ class MainActivity :
             .setMessage(R.string.licences_body)
             .setPositiveButton(R.string.editor_done, null)
             .showOver(findViewById<View>(android.R.id.content))
+    }
+
+    /** From Android 13 the system confirms a copy itself, so the toast is only for older phones. */
+    private fun copyCrashLog() {
+        if (CrashLog.copy(this) && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            Toast.makeText(this, R.string.crash_copied, Toast.LENGTH_SHORT).show()
+        }
     }
 
     /**

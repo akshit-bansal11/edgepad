@@ -619,16 +619,20 @@ jobs:
   # A token or private key committed by mistake: patterns for the formats services issue, over every tracked file.
   secrets:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: '24'
       - name: Scan tracked files
         run: node scripts/scan-secrets.mjs
+      # A secret committed once and deleted later is still in the history anyone can clone (CI-12).
+      - name: Scan every commit
+        run: node scripts/scan-secrets.mjs --history
 
   # What did this pull request touch? A push to main or a hand-run has no base and runs everything.
   # site: what the site is built from; the site gate (site.yml) runs only then. Same paths as site.yml's push trigger.
@@ -678,6 +682,7 @@ jobs:
     if: always()
     needs: [android, core, linux, linux-arm64, windows, lockfiles, macos, macos-app, plugin, design-doc, icons, secrets, video-sound, video-render, video, changes, site]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Every job passed
         env:

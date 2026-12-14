@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="crash_copy">Çökme kaydını kopyala</string>
+  <string name="crash_copied">Çökme kaydı kopyalandı</string>
+  <string name="uses_crash_key">Son çökme</string>
+  <string name="uses_crash_value">Edgepad çökerse, neyin yanlış gittiği bu telefonda saklanır; böylece Edgepad hakkında bölümünden kopyalayıp bir hata raporuna ekleyebilirsiniz. Yalnızca son çökme saklanır ve hiçbir yere gönderilmez.</string>
+</resources>

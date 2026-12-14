@@ -5,7 +5,7 @@ import { ProductSections } from "@/components/sections/product";
 import { ReferenceSections } from "@/components/sections/reference";
 import { DOCS_NAV, SOCIAL_IMAGE } from "@/lib/nav";
 
-const TITLE = "Edgepad — documentation";
+const TITLE = "Edgepad documentation";
 const DESCRIPTION =
   "The Edgepad user guide: install on Windows, Mac or Linux, pair your phone, use the control surface, settings, troubleshooting and known limits.";
 

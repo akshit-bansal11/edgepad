@@ -10,10 +10,13 @@ namespace Edgepad.Net;
 
 /// <summary>
 /// The one-time secret behind the QR code the "Pair a phone" window shows: 16 random bytes, good for two minutes and
-/// for one proof. A phone that scanned the code proves it with <see cref="LinkCrypto.QrPhoneProof"/> inside a QR
-/// pairing (<see cref="LinkWire.ModeQrPair"/>); <see cref="Take"/> hands the secret to exactly one such check, right or
-/// wrong, and forgets it, so a guess costs the guesser the code and a code is never good twice. At most one secret
-/// lives at a time: showing a new code kills the old one. Every copy handed out is the caller's to zero.
+/// for one pairing. A phone that scanned the code proves it with <see cref="LinkCrypto.QrPhoneProof"/> inside a QR
+/// pairing (<see cref="LinkWire.ModeQrPair"/>); <see cref="TakeIf"/> checks a proof against the secret and hands it out,
+/// forgetting it, only when the proof is right, so a code is never good twice. A wrong proof leaves the code showing:
+/// the secret is 128 bits, so a guess spends nothing a guesser could use, and spending the code on one would let any
+/// device on the network close the owner's window with a single bad proof. Wrong proofs still count against the
+/// pairing lock. At most one secret lives at a time: showing a new code kills the old one. Every copy handed out is
+/// the caller's to zero.
 /// </summary>
 internal sealed class QrPairing(Func<DateTimeOffset>? now = null)
 {
@@ -28,8 +31,8 @@ internal sealed class QrPairing(Func<DateTimeOffset>? now = null)
     private bool allowed;
 
     /// <summary>
-    /// A phone spent the showing code: the phone's name when it paired, null when its proof was wrong or the pairing
-    /// did not finish. Raised on the link's thread, outside any lock; the window closes on it.
+    /// A phone spent the showing code with a right proof: the phone's name when it paired, null when the pairing did
+    /// not finish after that. Raised on the link's thread, outside any lock; the window closes on it.
     /// </summary>
     public event Action<string?>? Spent;
 
@@ -95,17 +98,27 @@ internal sealed class QrPairing(Func<DateTimeOffset>? now = null)
     }
 
     /// <summary>
-    /// The secret, for one proof check, and gone from here: null when no code is showing or it ran out. The caller
-    /// zeroes what it gets.
+    /// The secret, for the laptop's proof back, and gone from here, when <paramref name="proves"/> passes on it. Null
+    /// when no code is showing, it ran out, or the proof is wrong; <paramref name="showing"/> tells the first two from
+    /// the last. The check runs under the lock, on the stored secret, so a right proof and a new code cannot cross.
+    /// The caller zeroes what it gets.
     /// </summary>
-    public byte[]? Take()
+    public byte[]? TakeIf(Func<byte[], bool> proves, out bool showing)
     {
         lock (gate)
         {
             ExpireLocked();
+            // QR pairing switched off: whatever code there was is dead, and nothing is taken.
             if (!allowed)
             {
                 ClearLocked();
+                showing = false;
+                return null;
+            }
+
+            showing = secret is not null;
+            if (secret is null || !proves(secret))
+            {
                 return null;
             }
 

@@ -6,15 +6,14 @@ name: Site release
 # refreshes the hashes, deploys the result to production, and opens a PR that commits the refreshed vercel.json so
 # main matches what is live (the Site gate fails a branch whose committed hashes are stale).
 #
-# Needs the repository secrets VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID. Run by hand to redeploy.
+# Needs VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID as secrets of the Production environment, which only main and v* tags may use. Run by hand from main to redeploy.
 on:
   release:
     types: [published]
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 concurrency:
   group: site-release
@@ -22,6 +21,10 @@ concurrency:
 
 jobs:
   deploy:
+    permissions:
+      contents: write
+      pull-requests: write
+    environment: Production
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

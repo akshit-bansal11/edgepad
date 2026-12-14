@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="crash_copy">Absturzprotokoll kopieren</string>
+  <string name="crash_copied">Absturzprotokoll kopiert</string>
+  <string name="uses_crash_key">Der letzte Absturz</string>
+  <string name="uses_crash_value">Stürzt Edgepad ab, wird der Fehler auf diesem Handy gespeichert, damit du ihn unter „Über Edgepad“ für eine Fehlermeldung kopieren kannst. Nur der letzte Absturz wird behalten und nie irgendwohin gesendet.</string>
+</resources>

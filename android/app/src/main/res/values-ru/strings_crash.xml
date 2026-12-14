@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="crash_copy">Копировать журнал сбоя</string>
+  <string name="crash_copied">Журнал сбоя скопирован</string>
+  <string name="uses_crash_key">Последний сбой</string>
+  <string name="uses_crash_value">Если Edgepad аварийно закроется, сведения об ошибке останутся на этом телефоне, чтобы вы могли скопировать их в разделе «Об Edgepad» для отчёта об ошибке. Хранится только последний сбой, и он никуда не отправляется.</string>
+</resources>

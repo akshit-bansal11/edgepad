@@ -9,6 +9,9 @@ public enum SafeFileName {
         "CON", "PRN", "AUX", "NUL",
         "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
         "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+        // Windows also counts the Latin-1 superscript digits as port numbers, and keeps the console's own two names.
+        "COM\u{B9}", "COM\u{B2}", "COM\u{B3}", "LPT\u{B9}", "LPT\u{B2}", "LPT\u{B3}",
+        "CONIN$", "CONOUT$",
     ]
 
     /// The last path segment, with control characters dropped and `< > : " / \ | ? *` replaced by an underscore,

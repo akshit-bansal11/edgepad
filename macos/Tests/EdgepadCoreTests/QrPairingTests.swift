@@ -229,11 +229,11 @@ final class QrPairingTests: XCTestCase {
         XCTAssertNil(phone.key)
         XCTAssertNil(try XCTUnwrap(results.first))
         assertNotPaired()
-        XCTAssertFalse(qr.showing)
-        XCTAssertEqual(spent, [nil])
+        XCTAssertTrue(qr.showing, "a proof for the old code spent the new one")
+        XCTAssertEqual(spent, [])
     }
 
-    func testAProofForAnotherConnectionIsRefusedAndSpendsTheCode() throws {
+    func testAProofForAnotherConnectionIsRefusedAndLeavesTheCodeShowing() throws {
         let secret = qr.issue()
 
         // The right secret over another transcript: what a relay replaying one connection's proof on another has.
@@ -242,11 +242,11 @@ final class QrPairingTests: XCTestCase {
         XCTAssertNil(phone.key)
         XCTAssertNil(try XCTUnwrap(results.first))
         assertNotPaired()
-        XCTAssertFalse(qr.showing)
-        XCTAssertEqual(spent, [nil])
+        XCTAssertTrue(qr.showing)
+        XCTAssertEqual(spent, [])
     }
 
-    func testAProofOfTheWrongLengthIsRefusedAndSpendsTheCode() throws {
+    func testAProofOfTheWrongLengthIsRefusedAndLeavesTheCodeShowing() throws {
         let secret = qr.issue()
 
         let phone = try scan(secret, proofFor: { th in Array(LinkCrypto.qrPhoneProof(secret, th).prefix(5)) })
@@ -254,8 +254,22 @@ final class QrPairingTests: XCTestCase {
         XCTAssertNil(phone.key)
         XCTAssertNil(try XCTUnwrap(results.first))
         assertNotPaired()
+        XCTAssertTrue(qr.showing)
+        XCTAssertEqual(spent, [])
+    }
+
+    func testAWrongProofCannotTakeTheCodeFromTheOwnersPhone() throws {
+        let secret = qr.issue()
+
+        // Anyone on the network can run the exchange and send a bad proof; the owner's scan still pairs after it.
+        let intruder = try scan(secret, proofFor: { _ in [UInt8](repeating: 0, count: 32) })
+        let owner = try scan(secret)
+
+        XCTAssertNil(intruder.key)
+        XCTAssertNotNil(owner.key)
+        XCTAssertEqual(paired.find(Hex.string(phoneId))?.key, owner.key)
         XCTAssertFalse(qr.showing)
-        XCTAssertEqual(spent, [nil])
+        XCTAssertEqual(spent, ["Pixel"])
     }
 
     func testAQrPairingWithNoCodeShowingIsRefused() throws {
@@ -300,6 +314,8 @@ final class QrPairingTests: XCTestCase {
         qr.withdraw()
 
         XCTAssertFalse(qr.showing)
-        XCTAssertNil(qr.take())
+        let taken = qr.take(ifProves: { _ in true })
+        XCTAssertNil(taken.secret)
+        XCTAssertFalse(taken.showing)
     }
 }

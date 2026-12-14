@@ -4,6 +4,29 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- **Phone: Copy crash log.** If Edgepad crashes, the last crash is kept on the phone and About Edgepad offers Copy crash log, so a bug report can carry what went wrong. Only the last crash is kept, at most 16,000 characters, in the app's private storage that backups skip; it is never sent anywhere, and the copy is marked sensitive so the clipboard sync to the laptop skips it.
+
+### Fixed
+
+- **Laptops: a pairing that cannot be trusted no longer leaves its key behind.** When the trusted-phones file could not be written at the end of a network pairing, the pairing key stayed saved, so the phone kept resuming with a pairing the laptop never trusted. The key is now removed again. Windows, Linux and Mac.
+- **Received files can no longer be named after the rest of Windows' device names.** `COM¹` to `COM³`, `LPT¹` to `LPT³`, `CONIN$` and `CONOUT$` are refused like `CON` and `COM1` already were, on the phone and on every laptop.
+- **Windows and Linux: the file-transfer socket carries only transfers, as the protocol says.** A device id sent on it was taken as the pairing's device id; it now closes that socket like any other frame that does not belong there. The Mac already did this.
+- **Laptops: a pairing confirmation that is cut short counts as a failed pairing.** It used to end the pairing without counting, so a phone could keep trying past the five-failure lock. Windows, Linux and Mac.
+- **Windows and Linux: the cap on unanswered connections counts a phone the way the pairing lock does.** An IPv6 link-local phone seen on two adapters was two hosts to the cap and one to the lock; it is now one to both.
+- **Docs:** the user guide says the optional ViGEmBus gamepad driver is end-of-life: its author retired it in 2023.
+- **Docs:** the protocol's pairing lockout says what the laptops do: five failures lock the host that made them, and twenty from all hosts together lock everyone. It used to say five from anyone locked everyone.
+- **Site:** tab panels show the focus ring again for keyboard users; brand names and inline code are marked not to be machine-translated; page titles use a colon instead of a dash.
+- **Site:** no em dashes in the page copy; the demo video, poster and captions have versioned names and are cached for a year, and the old addresses redirect to them.
+- **CI:** the Claude TL;DR comment works again on pull requests from this repository. GitHub now blocks its old `pull_request_target` trigger on public repositories by default, and every run since 2026-12-03 failed at startup.
+
+### Security
+
+- **Laptops: a wrong QR proof no longer uses up the pairing code.** Any device on the network could send a bad proof while **Pair a phone** was open and close the window before the owner's phone scanned it. Now only a right proof spends the code; wrong ones are refused and still count toward the pairing lock. Windows, Linux and Mac.
+- **CI:** every Claude workflow runs Haiku; write permissions are granted per job instead of per workflow; the release `publish` and `ci-ok` jobs have timeouts; the site deploy runs in the Production environment; the site gate fails on high or critical npm advisories.
+- **CI:** the secret scan also reads every line ever committed, so a secret deleted later still fails the gate; a release checks its own build attestation before publishing.
+
 ## [5.4.1] - 2026-12-06
 
 No wire-protocol change: the protocol stays at version 6, and a 5.4.1 half works with a 5.4.0 half.

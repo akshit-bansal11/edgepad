@@ -224,7 +224,7 @@ public sealed class QrPairingTests : IDisposable
     }
 
     [Fact]
-    public async Task AProofForAnotherConnectionIsRefusedAndSpendsTheCode()
+    public async Task AProofForAnotherConnectionIsRefusedAndLeavesTheCodeShowing()
     {
         var secret = qr.Issue();
 
@@ -234,12 +234,12 @@ public sealed class QrPairingTests : IDisposable
         Assert.Null(phone.Secure);
         Assert.Null(result);
         AssertNotPaired();
-        Assert.False(qr.Showing);
-        Assert.Null(Assert.Single(spent));
+        Assert.True(qr.Showing);
+        Assert.Empty(spent);
     }
 
     [Fact]
-    public async Task AProofOfTheWrongLengthIsRefusedAndSpendsTheCode()
+    public async Task AProofOfTheWrongLengthIsRefusedAndLeavesTheCodeShowing()
     {
         var secret = qr.Issue();
 
@@ -248,8 +248,25 @@ public sealed class QrPairingTests : IDisposable
         Assert.Null(phone.Secure);
         Assert.Null(result);
         AssertNotPaired();
+        Assert.True(qr.Showing);
+        Assert.Empty(spent);
+    }
+
+    [Fact]
+    public async Task AWrongProofCannotTakeTheCodeFromTheOwnersPhone()
+    {
+        var secret = qr.Issue();
+
+        // Anyone on the network can run the exchange and send a bad proof; the owner's scan still pairs after it.
+        var (intruder, _) = await ScanAsync(secret, proofFor: _ => new byte[32]);
+        var (owner, result) = await ScanAsync(secret);
+
+        Assert.Null(intruder.Secure);
+        Assert.NotNull(owner.Secure);
+        Assert.NotNull(result);
+        Assert.True(result.JustPaired);
         Assert.False(qr.Showing);
-        Assert.Null(Assert.Single(spent));
+        Assert.Equal(PhoneName, Assert.Single(spent));
     }
 
     [Fact]

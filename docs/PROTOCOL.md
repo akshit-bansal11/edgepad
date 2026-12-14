@@ -351,7 +351,7 @@ Policy, which is the receiver's and not the sender's:
 - One transfer per direction at a time; a second XFER_BEGIN is answered BUSY.
 - At most 2 GiB. A larger size is REJECTED, and so is a file that would leave less than 64 MiB free.
 - Both directions are accepted without a prompt from the connected, trusted peer, and nothing is ever opened.
-- The name is the last path segment only. Control characters are dropped, and the characters `< > : " / \\ | ? *` become `_`. Trailing dots and spaces are removed. A name is cut to 120 UTF-8 bytes keeping an extension of up to 20. A name that is empty afterwards, or a Windows device name (`CON`, `NUL`, `COM1` and the rest, with or without an extension), is REJECTED. `protocol/filenames.txt` pins these rules and all three implementations read it.
+- The name is the last path segment only. Control characters are dropped, and the characters `< > : " / \\ | ? *` become `_`. Trailing dots and spaces are removed. A name is cut to 120 UTF-8 bytes keeping an extension of up to 20. A name that is empty afterwards, or a Windows device name (`CON`, `NUL`, `COM1`, `COM¹`, `CONIN$` and the rest, with or without an extension), is REJECTED. `protocol/filenames.txt` pins these rules and all three implementations read it.
 - Files land in an `Edgepad` folder inside the Downloads folder and never over an existing file: a taken name becomes `name (1).ext`, `name (2).ext`. The laptop marks the file as downloaded (Mark of the Web on Windows, the quarantine attribute on a Mac).
 - While arriving, the file is a `name.size.part` file in a partial folder, hashed as it comes. Only a matching SHA-256 renames it into place.
 - Resume: a session that ends keeps the part. A later XFER_BEGIN with the same name and size continues from the bytes held, which are hashed again from disk because the digest covers the whole file. The final SHA-256 is the guard, so a part that was damaged ends as BAD_HASH and not as a bad file. Parts older than 7 days are deleted.
@@ -527,8 +527,8 @@ A 5.4.0 laptop's tray or menu item "Pair a phone" shows a QR code for two minute
 
 ```
 edgepad://pair?v=1&i=<laptopId>&s=<secret>&p=<port>&h=<hosts>&n=<name>
-  i, s   16 bytes each, base64url without padding. s is a fresh random secret, one per window, dead after one proof,
-         after 2 minutes, when the window closes, or when a new code is shown
+  i, s   16 bytes each, base64url without padding. s is a fresh random secret, one per window, dead after one right
+         proof, after 2 minutes, when the window closes, or when a new code is shown
   p      the link port, decimal 1..65535
   h      1 to 8 IP literals, comma-joined: dotted-quad IPv4 or IPv6 with no zone; never a name to look up. The
          phone keeps only local ones (IPv4 10/8, 172.16/12, 192.168/16, 169.254/16, 100.64/10; IPv6 fe80::/10,
@@ -547,8 +547,8 @@ L->P  status=0 | laptopId[16] | laptop name field | pkL[65] | nL[16]
 P->L  pkP[65] | nP[16]
         th (QR) = th (PAIR) with mode byte 0x03; PRK = HKDF-Extract(salt = th, ikm = Z)
 P->L  proofP[32]    = HMAC(s, "EDGL1 qr phone" | th)
-        the laptop takes s (it is gone from then, right proof or wrong) and compares in constant time;
-        a wrong proof, or one of the wrong length, closes and counts a failure
+        the laptop compares in constant time and takes s only on a right proof (it is gone from then);
+        a wrong proof, or one of the wrong length, closes and counts a failure, and leaves the code showing
 L->P  proofL[32]    = HMAC(s, "EDGL1 qr laptop" | th)
         the phone keeps nothing unless proofL verifies
         both: PK = Expand(PRK, "EDGL1 pairing key", 32), stored and trusted exactly as after PAIR
@@ -571,7 +571,7 @@ A record carries any bytes; the frame stream above does not know where one ends.
 
 ### Limits, timeouts and lockout
 
-The phone has 10 seconds for each message the laptop waits on (the request, the reveal, each confirmation); the owner has 60 seconds on the laptop to type the code. At most 32 connections that have not authenticated are open at once, and at most 2 from any one host, each with a 10 second deadline until the link layer finishes. Only one pairing runs at a time; another is answered with status 1. Five pairings in a row that fail (a wrong code typed, a commitment that does not open, a confirmation that does not verify, a point off the curve) lock pairing for 5 minutes, doubling with every further five and never more than an hour; a successful pairing clears the count. The owner cancelling, no code typed in time, a phone that goes silent or never confirms, and the link ending under the prompt do not count toward that lock. A phone that hangs up under the prompt has the prompt withdrawn at once; otherwise the laptop waits the owner's 60 seconds plus 5 seconds of grace for the phone's confirmation, which the phone's own minute can outrun. Failures are counted per pairing, not per person, so five failed pairings in a row from one LAN device lock pairing for everyone for 5 minutes, then longer; that is by design. A host whose prompt is cancelled, times out, or ends any other way short of a wrong code or a pairing is refused for 60 seconds, doubling with each repeat in a row to an hour, and at most 10 such prompts are allowed per hour across all hosts. A successful pairing clears that host's streak. Failures and prompts are counted in memory only. Every attempt uses fresh keys, so an old code is useless.
+The phone has 10 seconds for each message the laptop waits on (the request, the reveal, each confirmation); the owner has 60 seconds on the laptop to type the code. At most 32 connections that have not authenticated are open at once, and at most 2 from any one host, each with a 10 second deadline until the link layer finishes. Only one pairing runs at a time; another is answered with status 1. A pairing that fails (a wrong code typed, a wrong QR proof, a commitment that does not open, a confirmation that does not verify, a point off the curve) counts twice. Five from one host lock that host out of pairing for 5 minutes, doubling with every further five and never more than an hour; a host's count is forgotten an hour after its last failure or lock. Twenty from all hosts together lock pairing for everyone on the same ladder, so a guesser gains nothing from using many addresses; an attempt whose address the laptop does not know counts as four of the twenty. A successful pairing clears the global count and that host's count. So one device on the network that sends garbage locks only itself, and it takes twenty failures, from four or more addresses, to lock everyone out for 5 minutes. The owner cancelling, no code typed in time, a phone that goes silent or never confirms, and the link ending under the prompt do not count toward either lock. A phone that hangs up under the prompt has the prompt withdrawn at once; otherwise the laptop waits the owner's 60 seconds plus 5 seconds of grace for the phone's confirmation, which the phone's own minute can outrun. A host whose prompt is cancelled, times out, or ends any other way short of a wrong code or a pairing is refused for 60 seconds, doubling with each repeat in a row to an hour, and at most 10 such prompts are allowed per hour across all hosts. A phone that goes silent before any prompt is shown is refused the same way, but spends none of the hour's prompts. A successful pairing clears that host's streak. Failures and prompts are counted in memory only. Every attempt uses fresh keys, so an old code is useless.
 
 ### Trust
 

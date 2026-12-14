@@ -74,7 +74,7 @@ internal static class LocalNetwork
     /// </summary>
     public static bool IsLocal(IPAddress remote, IEnumerable<(IPAddress Address, int PrefixLength, bool Tailscale)> local)
     {
-        var ip = remote.IsIPv4MappedToIPv6 ? remote.MapToIPv4() : remote;
+        var ip = HostAddress.Unmapped(remote);
         if (IPAddress.IsLoopback(ip) || ip.IsIPv6LinkLocal || IsIPv4LinkLocal(ip))
         {
             return true;
@@ -83,7 +83,7 @@ internal static class LocalNetwork
         var target = ip.GetAddressBytes();
         foreach (var (address, prefixLength, tailscale) in local)
         {
-            var own = address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;
+            var own = HostAddress.Unmapped(address);
             var bytes = own.GetAddressBytes();
             var bits = tailscale && prefixLength == bytes.Length * 8 && TailnetBits(bytes) is { } tailnet ? tailnet : prefixLength;
             if (own.AddressFamily == ip.AddressFamily && bits > 0 && SamePrefix(bytes, target, bits))

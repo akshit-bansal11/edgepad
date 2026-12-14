@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="crash_copy">Copia registro degli arresti</string>
+  <string name="crash_copied">Registro degli arresti copiato</string>
+  <string name="uses_crash_key">L’ultimo arresto anomalo</string>
+  <string name="uses_crash_value">Se Edgepad si arresta, ciò che è andato storto resta su questo telefono, così puoi copiarlo da Informazioni su Edgepad in una segnalazione di bug. Viene tenuto solo l’ultimo arresto e non viene mai inviato da nessuna parte.</string>
+</resources>

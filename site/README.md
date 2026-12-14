@@ -1,7 +1,7 @@
 # Edgepad website
 
-Two routes, built from the repository they document: a landing page at `/`, and the
-whole documentation on one page at `/docs`.
+Three routes, built from the repository they document: a landing page at `/`, the user
+documentation at `/docs`, and the developer documentation at `/docs/developers`.
 
 **Live at [getedgepad.com](https://getedgepad.com).** Deployed to Vercel from the repository root (not from `site/`), because the build reads `../protocol/*.txt` — see _Hosting_ below.
 
@@ -174,15 +174,16 @@ out of the upload.
 **Response headers** come from `vercel.json` too, since a static export has no server of
 its own to send them: a Content-Security-Policy, `nosniff`, a referrer policy and a
 Permissions-Policy that switches off the device APIs the site never asks for. The CSP
-allows only this origin for everything, and nothing may frame the site. Two parts of it
-are loose on purpose. `script-src` allows `'unsafe-inline'` because the export carries
-inline scripts — next-themes' no-flash theme script and the React Server Components
-payload, one per chunk — whose content changes with every edit to a page, so hashes
-would have to be regenerated on every build and a nonce needs a server. `style-src`
-allows it because React writes `style` attributes (the entrance animations, the beams,
-Radix's accordion heights). No script comes from anywhere but this origin, and the site
-fetches nothing from any other. Vercel's own HSTS header already covers `*.vercel.app`.
-A new external resource — a font, an embed, an analytics script — has to be added to
+allows only this origin for everything, and nothing may frame the site. One part of it
+is loose on purpose: `style-src` allows `'unsafe-inline'` because React writes `style`
+attributes (the entrance animations, the beams, Radix's accordion heights), and a static
+export has no server to issue a nonce. `script-src` has no `'unsafe-inline'`: it lists a
+sha256 hash for each inline script the build emits (next-themes' no-flash theme script and
+the React Server Components payload). `npm run build` regenerates them with
+`scripts/csp-hashes.mjs`, and CI fails when the committed `vercel.json` differs. No script
+comes from anywhere but this origin, and the site fetches nothing from any other.
+`vercel.json` also sends Strict-Transport-Security itself.
+A new external resource (a font, an embed, an analytics script) has to be added to
 the policy or the browser will block it.
 
 ```bash

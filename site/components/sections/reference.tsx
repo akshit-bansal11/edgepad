@@ -17,7 +17,7 @@ const DECISIONS: Decision[] = [
     answer:
       "It gives an ordered, encrypted byte stream on both ends between two already-paired devices, with no server and no discovery. Bluetooth was also the requirement. Wi-Fi and USB connections are an optional extra from 4.0.0.",
     rejected:
-      "BLE GATT — Windows as a GATT server is unreliable across adapters, and GATT is datagram-shaped where an ordered stream is wanted. Wi-Fi or LAN — needs a shared network and a discovery step, so it is an optional extra rather than the default.",
+      "BLE GATT: Windows as a GATT server is unreliable across adapters, and GATT is datagram-shaped where an ordered stream is wanted. Wi-Fi or LAN: needs a shared network and a discovery step, so it is an optional extra rather than the default.",
   },
   {
     id: "csharp",
@@ -66,7 +66,7 @@ const DECISIONS: Decision[] = [
     id: "drop",
     question: "Why are unknown ids dropped rather than refused?",
     answer:
-      "A malformed frame — bad type, length, magic or flag byte — closes the connection. A well-formed frame naming something this side does not know is dropped and counted. That lets a newer phone talk to an older laptop, and is why new ids do not force a protocol bump.",
+      "A malformed frame (bad type, length, magic or flag byte) closes the connection. A well-formed frame naming something this side does not know is dropped and counted. That lets a newer phone talk to an older laptop, and is why new ids do not force a protocol bump.",
   },
   {
     id: "brightness",
@@ -78,7 +78,7 @@ const DECISIONS: Decision[] = [
     id: "release",
     question: "Why does the injector release everything when a session ends?",
     answer:
-      "Alt is genuinely held across frames during an app switch. A link dropped mid-gesture would otherwise leave Alt — or a mouse button — stuck down on the laptop.",
+      "Alt is genuinely held across frames during an app switch. A link dropped mid-gesture would otherwise leave Alt (or a mouse button) stuck down on the laptop.",
   },
   {
     id: "lock",
@@ -101,9 +101,9 @@ const DECISIONS: Decision[] = [
     id: "vigem",
     question: "Why does the gamepad need a driver you install yourself?",
     answer:
-      "Windows has no way for a user-mode program to present a controller. A game that reads XInput reads a device on the bus, so producing one means a kernel driver, and ViGEmBus is the signed one that already exists. Edgepad references its client library, talks to the driver if it is there, and falls back to sending keyboard keys if it is not — which is the state most laptops are in, and the laptop says which state it is in rather than letting the pad fail silently.",
+      "Windows has no way for a user-mode program to present a controller. A game that reads XInput reads a device on the bus, so producing one means a kernel driver, and ViGEmBus is the signed one that already exists. Edgepad references its client library, talks to the driver if it is there, and falls back to sending keyboard keys if it is not, which is the state most laptops are in, and the laptop says which state it is in rather than letting the pad fail silently.",
     rejected:
-      "Shipping or installing the driver from Edgepad — a self-contained exe that quietly installs a kernel driver is not something to do to somebody’s laptop, and the exe is not code-signed. Writing our own — an unsigned driver needs test-signing mode, which is the same reason a virtual Precision Touchpad was rejected. Staying with keys — a stick quantised to eight compass sectors cannot be analog, and a game that only reads controllers sees nothing at all.",
+      "Shipping or installing the driver from Edgepad: a self-contained exe that quietly installs a kernel driver is not something to do to somebody’s laptop, and the exe is not code-signed. Writing our own: an unsigned driver needs test-signing mode, which is the same reason a virtual Precision Touchpad was rejected. Staying with keys: a stick quantised to eight compass sectors cannot be analog, and a game that only reads controllers sees nothing at all.",
   },
   {
     id: "unistroke",
@@ -179,7 +179,7 @@ const LIMITS: Limit[] = [
   },
   {
     title: "A gamepad layout saved by 2.x is refused, not migrated",
-    body: "A 2.x layout has no controller bindings in it to migrate, so migrating would be a lie; the first built-in layout — now a real controller — takes its place. Dragged positions are lost, once. The old single-layout key is still read once on update, so an arrangement already in the 3.0 encoding becomes the first entry in the library rather than being dropped with it.",
+    body: "A 2.x layout has no controller bindings in it to migrate, so migrating would be a lie; the first built-in layout, now a real controller, takes its place. Dragged positions are lost, once. The old single-layout key is still read once on update, so an arrangement already in the 3.0 encoding becomes the first entry in the library rather than being dropped with it.",
     kind: "accepted",
   },
   {
@@ -292,13 +292,13 @@ const HISTORY: { version: string; date: string; summary: string }[] = [
     version: "2.0.0",
     date: "2026-09-17",
     summary:
-      "Macro buttons — the phone can launch things on the laptop, by slot number. A refresh-rate dial. An on-screen readout on the laptop when a level is set from the phone. Pointer and scroll speed become settings. Per-dial-kind sensitivity. Two-finger gestures become fixed rather than assignable. Three security claims corrected. The wire protocol stayed at version 3.",
+      "Macro buttons: the phone can launch things on the laptop, by slot number. A refresh-rate dial. An on-screen readout on the laptop when a level is set from the phone. Pointer and scroll speed become settings. Per-dial-kind sensitivity. Two-finger gestures become fixed rather than assignable. Three security claims corrected. The wire protocol stayed at version 3.",
   },
   {
     version: "1.0.0",
     date: "2026-09-16",
     summary:
-      "The first stable release. Behaviour unchanged from 0.10.0; what changed is the promise around it. The wire protocol settles at version 3 and from here only moves in a major release, and the repository is arranged for someone other than its author to work in. Several duplicated pieces — both layout editors' canvas, the gamepad’s shape rules, the surface’s three buttons, Perimeter’s four corners, the extended-key table — were reduced to one each.",
+      "The first stable release. Behaviour unchanged from 0.10.0; what changed is the promise around it. The wire protocol settles at version 3 and from here only moves in a major release, and the repository is arranged for someone other than its author to work in. Several duplicated pieces (both layout editors' canvas, the gamepad’s shape rules, the surface’s three buttons, Perimeter’s four corners, the extended-key table) were reduced to one each.",
   },
   {
     version: "0.10.0",
@@ -461,7 +461,7 @@ export function ReferenceSections() {
             , under the same licence.
           </li>
           <li>
-            The media players&apos; logos — Spotify, Netflix, YouTube and the rest — are
+            The media players&apos; logos (Spotify, Netflix, YouTube and the rest) are
             trademarks of their owners. The phone shows one only to say which app is
             playing on the laptop; that implies no endorsement by, or affiliation with,
             any of them. The SVG files were supplied by the maintainer and are drawn as

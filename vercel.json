@@ -27,6 +27,21 @@
       ],
       "destination": "https://getedgepad.com/:path*",
       "permanent": true
+    },
+    {
+      "source": "/edgepad-demo.mp4",
+      "destination": "/edgepad-demo5.mp4",
+      "permanent": true
+    },
+    {
+      "source": "/edgepad-demo-poster.jpg",
+      "destination": "/edgepad-demo5-poster.jpg",
+      "permanent": true
+    },
+    {
+      "source": "/edgepad-demo.en.vtt",
+      "destination": "/edgepad-demo5.en.vtt",
+      "permanent": true
     }
   ],
   "headers": [
@@ -35,7 +50,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-/DWmJxyTtHg89L6S0xBcYZxwlIpxIedY9jt7EqbkFTM=' 'sha256-9Vu0Otpk7b9p2qHbFFUZIfHGc7Yf8xQDq25rWQkHSjs=' 'sha256-A5qnmamL56GNtaT41U/Me9+ZsDX0AWmt4Hyhx1M9qEc=' 'sha256-GVpn7tWQP/1ZWJ3glXgOwI0UO4BS3PLquhXndrlHP/4=' 'sha256-JXbtmUWU4Hn9yUIWo8bfHUl06Eh8TXYm+R5IUEzX0Ik=' 'sha256-MqHoHsX8QJDPZWQyI9/3XfId3gCFmFpqjzACxvSovO8=' 'sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=' 'sha256-RsrnQure4ZrZRC7eM9B392A6BbB7ka2WHrmsqJDHSLw=' 'sha256-afM6YDFcJaY10ebUUHuQXLCCHsVz3mzTj9DwKl9MOMk=' 'sha256-f0V6Qyg1DMmJh1v3bwNNFdAstDh78sV15ki0owskbY4=' 'sha256-hsSl0DVPedxcWrNUulkIcpAQpRCBKmz7Cx6Em0InW1U=' 'sha256-kZ4KdELs3Y/hD1wNlYKb4LWx2oRSEHiVEna1Vb0EtIE=' 'sha256-n46vPwSWuMC0W703pBofImv82Z26xo4LXymv0E9caPk=' 'sha256-pUXXXSwIfZyhIyJB/hOK4TQe7p62bu0FD5Af2Q6G3k4='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-2/SFRhVfPOAA0zwaQxwOj03I6cDoVJa6H7SFLkexC1o=' 'sha256-4LPANc8AYOt1m6mq4bN8pcvPG2qQMPIGNCCLZY+ArVU=' 'sha256-Hsh6pTSBLtRy2GEb4UzaJjHi7wgijamtfPOL4tbrZFA=' 'sha256-JSY7h+h3FLZni5n74FRENNT71QCub+0EPnakEAFiJ9M=' 'sha256-JXbtmUWU4Hn9yUIWo8bfHUl06Eh8TXYm+R5IUEzX0Ik=' 'sha256-KK/KXscyVjbw4UEqE++MXNh3SzKTiRiKVoHGkIz3M/4=' 'sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=' 'sha256-Zy0wLTNYhTVdMmiX5YZp2AdlmtieWXG5xViJ87xDv8c=' 'sha256-gXad482SpnJeTbxdP5A5PxF2NEihgB7/yvIJkgyhCnQ=' 'sha256-n46vPwSWuMC0W703pBofImv82Z26xo4LXymv0E9caPk=' 'sha256-ow0FZBKNOEN2gJG0Hvm8BRKLcHgRvO522HRKGUD03pw=' 'sha256-rO/PvKUj4xPWF9JBhaqOhcDjnOyOtsSPhzWrOm/iia8=' 'sha256-u5VloMZk0WzWHiorgNYd0CGt3+qUi/PaqRILc2pa56A=' 'sha256-z0xz1fVuTeoS6PUHOfvITJHI3GJT8NGXXyZaCwQQjis='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
         },
         {
           "key": "Strict-Transport-Security",
@@ -65,29 +80,29 @@
       ]
     },
     {
-      "source": "/edgepad-demo.mp4",
+      "source": "/edgepad-demo5.mp4",
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=86400, stale-while-revalidate=604800"
+          "value": "public, max-age=31536000, immutable"
         }
       ]
     },
     {
-      "source": "/edgepad-demo-poster.jpg",
+      "source": "/edgepad-demo5-poster.jpg",
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=86400, stale-while-revalidate=604800"
+          "value": "public, max-age=31536000, immutable"
         }
       ]
     },
     {
-      "source": "/edgepad-demo.en.vtt",
+      "source": "/edgepad-demo5.en.vtt",
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=86400, stale-while-revalidate=604800"
+          "value": "public, max-age=31536000, immutable"
         }
       ]
     },

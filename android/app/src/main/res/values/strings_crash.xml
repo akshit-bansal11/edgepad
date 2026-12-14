@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="crash_copy">Copy crash log</string>
+  <string name="crash_copied">Crash log copied</string>
+  <string name="uses_crash_key">The last crash</string>
+  <string name="uses_crash_value">If Edgepad crashes, what went wrong is kept on this phone, so you can copy it from About Edgepad into a bug report. Only the last crash is kept, and it is never sent anywhere.</string>
+</resources>

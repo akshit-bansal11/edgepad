@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="crash_copy">复制崩溃日志</string>
+  <string name="crash_copied">已复制崩溃日志</string>
+  <string name="uses_crash_key">最近一次崩溃</string>
+  <string name="uses_crash_value">如果 Edgepad 崩溃，出错信息会保存在这部手机上，方便你在“关于 Edgepad”中复制到错误报告里。只保存最近一次崩溃，且绝不会发送到任何地方。</string>
+</resources>
