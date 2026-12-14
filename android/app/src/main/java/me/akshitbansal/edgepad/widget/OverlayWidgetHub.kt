@@ -14,6 +14,7 @@ import me.akshitbansal.edgepad.link.LaptopState
 import me.akshitbansal.edgepad.link.LinkHooks
 import me.akshitbansal.edgepad.link.MediaWidget
 import me.akshitbansal.edgepad.surface.Overlay
+import java.lang.ref.WeakReference
 
 /**
  * When the overlay home-screen widgets redraw. Main thread only. Nothing runs by itself: the activity calls [refresh]
@@ -28,7 +29,6 @@ import me.akshitbansal.edgepad.surface.Overlay
  */
 object OverlayWidgetHub {
     private const val MIN_GAP_MS = 5_000L
-    private const val NEVER = Long.MIN_VALUE
     private val THROTTLED = setOf(Overlay.STATS, Overlay.NETWORK, Overlay.AI)
 
     /** One placed widget: what it shows, its size in dp, and when it was last drawn. */
@@ -36,6 +36,7 @@ object OverlayWidgetHub {
         val id: Int,
         val overlay: Overlay,
         val renderer: OverlayBitmapRenderer,
+        val app: WeakReference<Context>,
     ) {
         var widthDp = 0f
         var heightDp = 0f
@@ -44,7 +45,6 @@ object OverlayWidgetHub {
         val later = Runnable { drawLater(this) }
     }
 
-    private var app: Context? = null
     private val placed = LinkedHashMap<Int, Placed>()
     private var known = false
     private val handler by lazy { Handler(Looper.getMainLooper()) }
@@ -123,7 +123,7 @@ object OverlayWidgetHub {
 
     private fun drawLater(p: Placed) {
         p.pending = false
-        val context = app ?: return
+        val context = p.app.get() ?: return
         if (placed[p.id] !== p || !interactive(context)) return
         draw(context, p, LinkHooks.selectedState?.invoke())
     }
@@ -159,7 +159,6 @@ object OverlayWidgetHub {
         if (known) return placed.values
         known = true
         val appContext = context.applicationContext
-        app = appContext
         val manager = AppWidgetManager.getInstance(appContext)
         val store = OverlayWidgetStore(appContext)
         val density = appContext.resources.displayMetrics.density
@@ -173,7 +172,7 @@ object OverlayWidgetHub {
                 seen += id
                 val look = store.look(id, overlay)
                 val kept = placed[id]?.takeIf { it.overlay == overlay }
-                val p = kept ?: Placed(id, overlay, OverlayBitmapRenderer(appContext, look))
+                val p = kept ?: Placed(id, overlay, OverlayBitmapRenderer(appContext, look), WeakReference(appContext))
                 placed[id] = p
                 p.renderer.look = look
                 // Upright, a widget is its smallest width by its largest height; before the launcher says, its least.
@@ -205,11 +204,13 @@ object OverlayWidgetHub {
 
     private fun interactive(context: Context): Boolean =
         context.getSystemService(PowerManager::class.java)?.isInteractive ?: true
-
-    /** How long to wait before drawing, [minGap] ms after [last] (or never drawn), at [now]. 0 draws at once. */
-    internal fun drawDelay(
-        last: Long,
-        now: Long,
-        minGap: Long,
-    ): Long = if (last == NEVER) 0L else (minGap - (now - last)).coerceAtLeast(0L)
 }
+
+private const val NEVER = Long.MIN_VALUE
+
+/** How long to wait before drawing, [minGap] ms after [last] (or never drawn), at [now]. 0 draws at once. */
+internal fun drawDelay(
+    last: Long,
+    now: Long,
+    minGap: Long,
+): Long = if (last == NEVER) 0L else (minGap - (now - last)).coerceAtLeast(0L)

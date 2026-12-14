@@ -7,7 +7,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** A card is drawn only for what the laptop reports, and the System widget's box is one card tall. */
+/** A card is drawn only for what the laptop reports, and the System widget's box is one card tall plus its padding. */
 class StatMetricTest {
     private fun sample(
         gpu: Int,
@@ -31,6 +31,9 @@ class StatMetricTest {
     @Test
     fun theSystemBoxIsOneSquareCardTall() {
         val (width, height) = WidgetPainter.boxSize(SurfaceWidget.SYSTEM, 360f, 780f, 1f)
-        assertEquals((width - 3 * 6f) / 4, height, 0.001f)
+        // The default Stats look is four 62 dp cards on one line, 6 dp apart, inside 4 dp of padding all round.
+        val card = (width - 2 * 4f - 3 * 6f) / 4
+        assertEquals(62f, card, 0.001f)
+        assertEquals(card + 2 * 4f, height, 0.001f)
     }
 }
