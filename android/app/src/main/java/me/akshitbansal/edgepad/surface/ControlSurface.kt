@@ -210,21 +210,6 @@ class ControlSurface(
     internal var pillHalfWidth = 0f
     internal var pillMiddle = 0f
 
-    /** A finger went down on a drag button: that mouse button is held and the tilt moves the pointer (#75). */
-    internal fun pressDrag(side: Int) {
-        dragSide = side
-        send(Frame.PointerButton(side, true))
-        haptic()
-        air()?.clutchDown()
-    }
-
-    /** Lets go of a held drag button: the finger lifted, or something took the touch away first. */
-    internal fun releaseDrag() {
-        if (dragSide < 0) return
-        send(Frame.PointerButton(dragSide, false))
-        dragSide = -1
-    }
-
     /** The pill's tap, by finger or accessibility action: Air mouse goes off and the whole surface comes back. */
     internal fun airOff() {
         if (!airMode) return
@@ -666,7 +651,101 @@ class ControlSurface(
         return true
     }
 
-    override fun onTouchEvent(event: MotionEvent): Boolean = handleTouch(event) ?: super.onTouchEvent(event)
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                // A blacked-out surface wakes on this touch and still acts on it, so a dial or gesture works blind.
+                wake()
+                requestUnbufferedDispatch(event)
+                // With the air mouse on, a resting finger is its clutch and must not also grip the button.
+                trackpad.holdGrips = air()?.works != true
+                trackpad.shapeHold = settings.shapeHold && !trackpadOnly
+                down(event)
+                if (onTrackpad()) air()?.clutchDown()
+            }
+
+            MotionEvent.ACTION_POINTER_DOWN -> {
+                if (onTrackpad()) {
+                    feed(TrackpadRecognizer.Action.DOWN, event, exclude = -1)
+                    fingers(event, exclude = -1)
+                    timeHold()
+                }
+            }
+
+            MotionEvent.ACTION_MOVE -> {
+                move(event)
+            }
+
+            MotionEvent.ACTION_POINTER_UP -> {
+                if (onTrackpad()) {
+                    feed(TrackpadRecognizer.Action.UP, event, exclude = event.actionIndex)
+                    fingers(event, exclude = event.actionIndex)
+                }
+            }
+
+            MotionEvent.ACTION_UP -> {
+                idleLater()
+                airMouse?.clutchUp()
+                val top = pressedTop
+                pressedTop = null
+                val onStrip = pressedStrip
+                pressedStrip = false
+                val onPill = pressedPill
+                pressedPill = false
+                val onCaption = pressedCaption
+                pressedCaption = false
+                when {
+                    onCaption -> {
+                        if (captionHit.contains(event.x, event.y)) {
+                            performClick()
+                            undoCaption()
+                        }
+                    }
+
+                    onPill -> {
+                        if (pillHit.contains(event.x, event.y)) {
+                            performClick()
+                            airOff()
+                        }
+                    }
+
+                    onStrip -> {
+                        if (strip.hit.contains(event.x, event.y)) {
+                            performClick()
+                            markOrigin(strip.hit)
+                            onOpenBatteries()
+                        }
+                    }
+
+                    // performClick() is called from here rather than from up(): Android lint wants it
+                    // lexically inside onTouchEvent. A finger that slid off a button opens nothing.
+                    top != null -> {
+                        if (top.hit.contains(event.x, event.y)) {
+                            performClick()
+                            markOrigin(top.hit)
+                            top.open()
+                        }
+                    }
+
+                    up(event) -> {
+                        performClick()
+                    }
+                }
+            }
+
+            MotionEvent.ACTION_CANCEL -> {
+                idleLater()
+                airMouse?.clutchUp()
+                cancelTouches(event.eventTime)
+            }
+
+            else -> {
+                return super.onTouchEvent(event)
+            }
+        }
+        invalidate()
+        return true
+    }
 
     /** The Hide media switch: the now-playing pill goes, the dials stay. */
     fun setMediaHidden(hidden: Boolean) {
