@@ -13,6 +13,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.overlayAt
 import me.akshitbansal.edgepad.overlayLook
 import me.akshitbansal.edgepad.resetOverlay
 import me.akshitbansal.edgepad.resetOverlayColours

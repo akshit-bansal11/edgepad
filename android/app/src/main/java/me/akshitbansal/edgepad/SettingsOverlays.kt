@@ -47,8 +47,7 @@ internal fun Settings.setPieceOn(
 }
 
 /** Whether [o] is drawn on the surface, through its widget or piece switch. */
-internal fun Settings.overlayOn(o: Overlay): Boolean =
-    o.widget?.let(this::widgetOn) ?: pieceOn(checkNotNull(o.piece))
+internal fun Settings.overlayOn(o: Overlay): Boolean = o.widget?.let(this::widgetOn) ?: pieceOn(checkNotNull(o.piece))
 
 internal fun Settings.setOverlayOn(
     o: Overlay,

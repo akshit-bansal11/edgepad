@@ -77,7 +77,7 @@ import me.akshitbansal.edgepad.screens.hideBars
 import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.Perimeter
 
-/** Screen routing: building each screen, the way back, and the window it sits in. */
+// Screen routing: building each screen, the way back, and the window it sits in.
 internal fun MainActivity.goTo(next: Screen) {
     // The virtual controller is plugged in for exactly as long as the gamepad is on screen. Asked for
     // here rather than inside the screen because leaving it is also a way of arriving somewhere else,

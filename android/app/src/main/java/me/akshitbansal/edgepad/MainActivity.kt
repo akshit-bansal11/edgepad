@@ -413,7 +413,7 @@ class MainActivity :
     internal lateinit var gamepads: GamepadStore
 
     // Volatile: the update check's worker reads it to tell a stopped app from a shown one.
-    @Volatile private var started = false
+    @Volatile internal var started = false
 
     /** [LinkService] is running, as far as this activity knows; a rebuilt one starts again and finds out in onStart. */
     internal var serviceUp = false

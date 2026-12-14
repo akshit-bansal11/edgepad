@@ -54,7 +54,7 @@ import me.akshitbansal.edgepad.screens.openOver
 import java.io.IOException
 import kotlin.concurrent.thread
 
-/** The Devices list and everything that connects from it, as extensions on the activity. */
+// The Devices list and everything that connects from it, as extensions on the activity.
 /** The first run's guide, or the list of what Edgepad uses opened from it: no permission question yet. */
 internal fun MainActivity.inIntro(): Boolean =
     screen == Screen.OPENING || screen == Screen.ONBOARDING || (screen == Screen.USES && !settings.onboarded)
