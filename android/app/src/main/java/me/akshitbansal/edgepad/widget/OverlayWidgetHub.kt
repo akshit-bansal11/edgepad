@@ -1,10 +1,15 @@
 package me.akshitbansal.edgepad.widget
 
 import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT
+import android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH
+import android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
+import android.appwidget.AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.Configuration
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
@@ -42,11 +47,15 @@ object OverlayWidgetHub {
         var heightDp = 0f
         var lastDrawnAt = NEVER
         var pending = false
+
+        // A queued draw was dropped (screen off, a full redraw): it is drawn at the next chance, changed or not.
+        var stale = false
         val later = Runnable { drawLater(this) }
     }
 
     private val placed = LinkedHashMap<Int, Placed>()
     private var known = false
+    private var wasWide = false
     private val handler by lazy { Handler(Looper.getMainLooper()) }
     private var listening = false
     private val screenFilter =
@@ -86,7 +95,7 @@ object OverlayWidgetHub {
         val state = LinkHooks.selectedState?.invoke()
         val now = SystemClock.elapsedRealtime()
         for (p in all) {
-            if ((only != null && p.overlay != only) || p.pending || !p.renderer.changed(state)) continue
+            if ((only != null && p.overlay != only) || p.pending || !(p.renderer.changed(state) || p.stale)) continue
             val wait = if (p.overlay in THROTTLED) drawDelay(p.lastDrawnAt, now, MIN_GAP_MS) else 0L
             if (wait > 0L) {
                 p.pending = true
@@ -104,7 +113,7 @@ object OverlayWidgetHub {
         val state = LinkHooks.selectedState?.invoke()
         for (p in all) {
             cancel(p)
-            if (p.renderer.changed(state)) draw(context, p, state)
+            if (p.renderer.changed(state) || p.stale) draw(context, p, state)
         }
     }
 
@@ -118,6 +127,7 @@ object OverlayWidgetHub {
         cancel(p)
         val full = views(context, p, LinkHooks.selectedState?.invoke())
         p.lastDrawnAt = SystemClock.elapsedRealtime()
+        p.stale = false
         return full
     }
 
@@ -136,6 +146,7 @@ object OverlayWidgetHub {
         val manager = AppWidgetManager.getInstance(context) ?: return
         manager.partiallyUpdateAppWidget(p.id, views(context, p, state))
         p.lastDrawnAt = SystemClock.elapsedRealtime()
+        p.stale = false
     }
 
     /** [p]'s picture for [state], with Media buttons' taps sending only while a laptop is linked. */
@@ -151,13 +162,19 @@ object OverlayWidgetHub {
     private fun cancel(p: Placed) {
         if (!p.pending) return
         p.pending = false
+        p.stale = true
         handler.removeCallbacks(p.later)
     }
 
     /** Every placed widget this hub draws, read from the launcher once and again only after [invalidate]. */
     private fun placed(context: Context): Collection<Placed> {
-        if (known) return placed.values
+        val wide = landscape(context)
+        if (known && wide == wasWide) return placed.values
+        // ponytail: a turn is noticed at the next laptop message or screen-on, not at once; a size map in RemoteViews
+        // would follow it at once but holds two pictures per widget.
+        if (known) for (p in placed.values) p.stale = true
         known = true
+        wasWide = wide
         val appContext = context.applicationContext
         val manager = AppWidgetManager.getInstance(appContext)
         val store = OverlayWidgetStore(appContext)
@@ -175,10 +192,13 @@ object OverlayWidgetHub {
                 val p = kept ?: Placed(id, overlay, OverlayBitmapRenderer(appContext, look), WeakReference(appContext))
                 placed[id] = p
                 p.renderer.look = look
-                // Upright, a widget is its smallest width by its largest height; before the launcher says, its least.
+                // Upright, a widget is its smallest width by its largest height; on its side, its largest width by its
+                // smallest height. Before the launcher says, its least. Media buttons place their taps on this size.
                 val options = manager?.getAppWidgetOptions(id)
-                val w = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0
-                val h = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0
+                val wKey = if (wide) OPTION_APPWIDGET_MAX_WIDTH else OPTION_APPWIDGET_MIN_WIDTH
+                val hKey = if (wide) OPTION_APPWIDGET_MIN_HEIGHT else OPTION_APPWIDGET_MAX_HEIGHT
+                val w = options?.getInt(wKey) ?: 0
+                val h = options?.getInt(hKey) ?: 0
                 p.widthDp = if (w > 0) w.toFloat() else info.minWidth / density
                 p.heightDp = if (h > 0) h.toFloat() else info.minHeight / density
             }
@@ -201,6 +221,9 @@ object OverlayWidgetHub {
         listening = on
         if (on) context.registerReceiver(screen, screenFilter) else context.unregisterReceiver(screen)
     }
+
+    private fun landscape(context: Context): Boolean =
+        context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     private fun interactive(context: Context): Boolean =
         context.getSystemService(PowerManager::class.java)?.isInteractive ?: true
