@@ -18,6 +18,7 @@ No wire-protocol change: the protocol stays at version 6, and a 5.4.3 half works
 - **Linux: two phones connecting at the same moment can no longer leave a power button (sleep, hibernate, restart, shut down) missing from one of them.**
 - **Linux: when the system keyring restarts while Edgepad runs, the next read opens a fresh keyring session** instead of retrying the one the keyring now refuses.
 - **Site: the protocol history** said 4.0.0 moved the protocol to version 6; it moved it to 5, and 5.0.0 moved it to 6.
+- **Site: a failed copy says what to do on a phone.** "Copy failed. Select the text instead." sat in a hover tooltip, so a touch screen showed only a red icon; it now shows beside the button for the 4 seconds the error is up.
 - **Phone: the gamepad no longer shows a controller as ready after reconnecting to a laptop that cannot offer one.** The last laptop's answer was kept across a reconnect; it is now cleared with the rest of the link's state, and every laptop that knows the gamepad sends it again after the handshake. ([#129](https://github.com/akshit-bansal11/edgepad/issues/129))
 - **Phone: the layout list in the gamepad's options sheet no longer traps a drag.** With the phone sideways the sheet scrolls, and a drag that reached the end of the list stopped there; it now carries on and scrolls the sheet.
 
