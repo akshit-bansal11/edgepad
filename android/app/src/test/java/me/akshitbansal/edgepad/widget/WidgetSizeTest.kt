@@ -16,7 +16,7 @@ class WidgetSizeTest {
                 for (d in 1..4) {
                     val px = OverlayBitmapRenderer.pxPerDp(w.toFloat(), h.toFloat(), d.toFloat(), cap)
                     val pixels = ceil(w * px).toLong() * ceil(h * px).toLong()
-                    assertTrue("$w x $h at $d: $pixels", pixels <= OverlayBitmapRenderer.cap + w + h + 1)
+                    assertTrue("$w x $h at $d: $pixels", pixels <= cap + w + h + 1)
                     assertTrue("$w x $h at $d", pixels * 4 < 1_000_000)
                     assertTrue(px <= d)
                 }

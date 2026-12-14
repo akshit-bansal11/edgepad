@@ -13,7 +13,7 @@
     android:importantForAccessibility="no"
     android:scaleType="fitCenter" />
 
-  <View
+  <FrameLayout
     android:id="@+id/tap_seek_back"
     android:layout_width="0dp"
     android:layout_height="0dp"
@@ -21,7 +21,7 @@
     android:contentDescription="@string/media_seek_back"
     android:visibility="gone" />
 
-  <View
+  <FrameLayout
     android:id="@+id/tap_previous"
     android:layout_width="0dp"
     android:layout_height="0dp"
@@ -29,7 +29,7 @@
     android:contentDescription="@string/surface_previous"
     android:visibility="gone" />
 
-  <View
+  <FrameLayout
     android:id="@+id/tap_play"
     android:layout_width="0dp"
     android:layout_height="0dp"
@@ -37,7 +37,7 @@
     android:contentDescription="@string/notice_play_pause"
     android:visibility="gone" />
 
-  <View
+  <FrameLayout
     android:id="@+id/tap_next"
     android:layout_width="0dp"
     android:layout_height="0dp"
@@ -45,7 +45,7 @@
     android:contentDescription="@string/surface_next"
     android:visibility="gone" />
 
-  <View
+  <FrameLayout
     android:id="@+id/tap_seek_forward"
     android:layout_width="0dp"
     android:layout_height="0dp"
