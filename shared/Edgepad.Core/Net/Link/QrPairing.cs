@@ -154,44 +154,9 @@ internal sealed class QrPairing(Func<DateTimeOffset>? now = null)
 /// be read, so a fresh install and one upgraded from 5.4.0 both start with it off: a QR code pairs whoever scans it
 /// first, with no question on the laptop. Read once and kept.
 /// </summary>
-internal sealed class QrSetting(string path)
+internal sealed class QrSetting(string path) : SwitchFile(path, "QR pairing", whenUnset: false)
 {
-    private const string Off = "enabled=0";
-    private const string On = "enabled=1";
-
-    private volatile bool enabled = Load(path);
-
-    public bool Enabled => enabled;
-
     public static QrSetting In(string directory) => new(Path.Combine(directory, "qr-pairing.txt"));
-
-    /// <summary>Takes effect at once whatever the disk says; false, logged, means the next launch will not remember it.</summary>
-    public bool Set(bool on)
-    {
-        enabled = on;
-        try
-        {
-            PrivateStorage.Replace(path, temp => File.WriteAllText(temp, (on ? On : Off) + "\n"));
-            return true;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            Log.Write($"The QR pairing setting could not be saved to {path}: {e.Message}");
-            return false;
-        }
-    }
-
-    private static bool Load(string file)
-    {
-        try
-        {
-            return File.ReadAllText(file).Trim() == On;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            return false;
-        }
-    }
 }
 
 /// <summary>
