@@ -882,4 +882,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Hotkey_Taken" xml:space="preserve">
     <value>Otra app usa {0}.</value>
   </data>
+  <data name="Menu_QrPairing" xml:space="preserve">
+    <value>Vincular con código &amp;QR</value>
+  </data>
 </root>

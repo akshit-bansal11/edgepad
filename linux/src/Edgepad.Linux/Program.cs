@@ -68,6 +68,7 @@ internal static class Program
         NameSelf(runningPath);
 
         Log.Write($"Edgepad {Version} starting");
+        CrashRecord.CopyNewAsync();
         var config = Xdg.ConfigFolder;
         var trust = new TrustStore(Path.Combine(config, "trusted-phone.txt"));
         var pin = new PinStore(config);

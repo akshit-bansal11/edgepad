@@ -566,16 +566,14 @@
   <string name="notify_setting_hint">노트북 알림은 노트북의 Edgepad 메뉴에서도 같은 스위치를 켜야 합니다.</string>
   <string name="whats_new_title">새로운 기능</string>
   <string name="whats_new_done">확인</string>
-  <string name="whats_new_530_seek">뒤로·앞으로 건너뛰기가 초 단위로 이동할 수 있습니다. 미디어 레이아웃에서 켜세요.</string>
-  <string name="whats_new_530_nav">제스처로 노트북에서 뒤로 가기와 앞으로 가기를 실행할 수 있습니다.</string>
-  <string name="whats_new_530_screens">설정에 화면 페이지와 모션 줄이기 스위치가 생겼습니다.</string>
-  <string name="whats_new_530_hold">한 손가락 길게 누르기는 계속 끌기로 동작합니다. 트랙패드 설정에서 도형 그리기로 바꿀 수 있습니다.</string>
+  <string name="whats_new_542_looks">모든 오버레이에 새 스타일이 생겼습니다. 글꼴, 크기, 레이아웃, 색을 각각 정할 수 있어요.</string>
+  <string name="whats_new_542_widgets">오버레이를 홈 화면에 위젯으로 둘 수 있으며, 각각 설정을 따로 가질 수 있어요.</string>
+  <string name="whats_new_542_qr">QR 코드로 페어링하려면 먼저 노트북에서 “QR 코드로 페어링”을 켜세요.</string>
   <string name="macros_all">전체</string>
   <string name="macros_scene_launch">모두 실행</string>
   <string name="macros_scene_chip">장면 %1$s</string>
   <string name="surface_next_player">다음 플레이어</string>
   <string name="surface_previous_player">이전 플레이어</string>
-  <string name="widget_description">노트북용 미디어 키</string>
   <string name="annotate_tool_shapes">도형</string>
   <string name="annotate_tool_eraser">지우개</string>
   <string name="annotate_tool_laser_pen">레이저 펜</string>
@@ -587,5 +585,6 @@
   <string name="scan_qr">QR 스캔</string>
   <string name="type_a_code">코드 입력</string>
   <string name="link_qr_gone">이 QR 코드는 이미 사용되었거나 만료되었어요. 노트북에서 새 코드를 표시하세요.</string>
+  <string name="qr_other_address">이 QR 코드는 이미 페어링한 노트북의 다른 주소를 알려 줘요. 사용하지 않았어요.</string>
   <string name="camera_denied">Edgepad의 카메라 접근이 꺼져 있어요. Android 설정에서 허용하거나 코드를 입력하세요.</string>
 </resources>

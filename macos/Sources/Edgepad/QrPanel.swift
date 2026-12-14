@@ -34,6 +34,11 @@ final class QrPanel {
             }
         }
     }
+
+    /// Closes the panel if one is up, killing its code: Pair with a QR code was turned off.
+    func close() {
+        shown?.close()
+    }
 }
 
 private final class QrWindow: NSObject, NSWindowDelegate {

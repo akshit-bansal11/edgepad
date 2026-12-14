@@ -102,4 +102,15 @@
   <data name="LastConnected_Unknown" xml:space="preserve">
     <value>{0} · このアップデート以降は未接続</value>
   </data>
+  <data name="Qr_Setting" xml:space="preserve">
+    <value>QRコードでペアリング</value>
+  </data>
+  <data name="Qr_Risks" xml:space="preserve">
+    <value>オンにする前に:
+• 最初にコードをスキャンした人がペアリングされます。このノートPCでは確認されません。
+• コードが見える人は誰でもスキャンできます：後ろにいる人、画面共有、通話、録画、写真。
+• ペアリングしたスマホは、解除するまでこのノートPC(マウス、キーボード、クリップボード、ファイル、マクロ)を操作できます。
+• コードにはこのノートPCの名前とネットワークアドレスが含まれます。
+自分のノートPCに表示されるのを見たコードだけをスキャンしてください。</value>
+  </data>
 </root>

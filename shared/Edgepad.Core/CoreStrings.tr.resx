@@ -102,4 +102,15 @@
   <data name="LastConnected_Unknown" xml:space="preserve">
     <value>{0} · bu güncellemeden beri bağlanmadı</value>
   </data>
+  <data name="Qr_Setting" xml:space="preserve">
+    <value>QR koduyla eşleştir</value>
+  </data>
+  <data name="Qr_Risks" xml:space="preserve">
+    <value>Açmadan önce:
+• Kodu ilk tarayan, bu dizüstünde hiçbir soru sorulmadan eşleşir.
+• Kodu görebilen herkes tarayabilir: arkanızdaki biri, ekran paylaşımı, bir arama, bir kayıt, bir fotoğraf.
+• Eşleşen telefon, siz unutana kadar bu dizüstünü (fare, klavye, pano, dosyalar, makrolar) kontrol eder.
+• Kod, bu dizüstünün adını ve ağ adreslerini gösterir.
+Yalnızca kendi dizüstünüzde belirdiğini gördüğünüz bir kodu tarayın.</value>
+  </data>
 </root>

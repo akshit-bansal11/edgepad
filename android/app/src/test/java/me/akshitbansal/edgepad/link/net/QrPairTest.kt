@@ -8,6 +8,7 @@ import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.net.InetAddress
 
 /**
  * Pairing by QR code on the phone: protocol/qr-vectors.txt (the laptop's C# worked the values out) through the
@@ -75,6 +76,21 @@ class QrPairTest {
         val bad = qr.filter { it.first == "QR_BAD" }
         assertEquals(8, bad.size)
         for ((_, fields) in bad) assertNull(fields["uri"], QrText.read(fields.getValue("uri")))
+    }
+
+    @Test
+    fun aCodeForAPairedLaptopAtAnotherAddressIsRefused() {
+        val code = checkNotNull(QrText.read(qrLine("QR_URI").getValue("uri")))
+        val known = InetAddress.getByName("192.168.1.23")
+        val other = InetAddress.getByName("192.168.1.99")
+
+        // A laptop never paired here is dialled at every address the code names.
+        assertEquals(code.hosts, code.dialable(emptyList(), paired = false))
+        // A paired laptop is dialled only where it is known: an extra address in the code is dropped.
+        assertEquals(listOf(known), code.dialable(listOf(known), paired = true))
+        assertNull(code.dialable(listOf(other), paired = true))
+        // Paired with no known address (say over Bluetooth): a QR code cannot replace its key.
+        assertNull(code.dialable(emptyList(), paired = true))
     }
 
     private fun withHosts(hosts: String): String =

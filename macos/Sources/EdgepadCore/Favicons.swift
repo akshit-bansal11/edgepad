@@ -22,15 +22,16 @@ public final class Favicons {
     private static let maxCandidates = 3
 
     private let folder: URL
-    private let session: URLSession
+    private let session: URLSession?
     private let now: () -> Date
     private let resolve: (String) -> [[UInt8]]?
     private let gate = NSLock()
     private var fetching: Set<String> = []
 
-    /// `resolve` gives a host's addresses as raw bytes (4 or 16), nil when it cannot; a test passes its own.
+    /// `resolve` gives a host's addresses as raw bytes (4 or 16), nil when it cannot; a test passes its own. With no
+    /// `session`, which is every real use, each request dials the checked address (`PinnedHTTP`).
     public init(
-        folder: URL, session: URLSession = Favicons.makeSession(), now: @escaping () -> Date = { Date() },
+        folder: URL, session: URLSession? = nil, now: @escaping () -> Date = { Date() },
         resolve: @escaping (String) -> [[UInt8]]? = Favicons.addresses
     ) {
         self.folder = folder
@@ -185,16 +186,12 @@ public final class Favicons {
     private func get(
         _ url: URL, site: Site, limit: Int, cut: Bool, hop: Int, done: @escaping (Data?, URL?) -> Void
     ) {
-        guard hop <= Self.maxRedirects, Self.mayFetch(url, from: site.url), reachable(url, site: site) else {
+        guard hop <= Self.maxRedirects, Self.mayFetch(url, from: site.url), let pin = pin(url, site: site) else {
             done(nil, nil)
             return
         }
-        // ponytail: the whole body is downloaded, then cut; the 5 s timeout bounds it. Stream and cancel if a
-        // site's page ever proves too heavy.
-        session.dataTask(with: url) { [self] data, response, _ in
-            let http = response as? HTTPURLResponse
-            let status = http?.statusCode ?? 0
-            if (300..<400).contains(status), let location = http?.value(forHTTPHeaderField: "Location"),
+        let answer = { [self] (status: Int, location: String?, data: Data?) in
+            if (300..<400).contains(status), let location,
                 let next = URL(string: location, relativeTo: url)?.absoluteURL
             {
                 get(next, site: site, limit: limit, cut: cut, hop: hop + 1, done: done)
@@ -209,7 +206,21 @@ public final class Favicons {
                 return
             }
             done(cut ? data.prefix(limit) : data, url)
-        }.resume()
+        }
+        if let session {
+            // Only a test passes a session (a stub answers it); it never touches the network.
+            session.dataTask(with: url) { data, response, _ in
+                let http = response as? HTTPURLResponse
+                answer(http?.statusCode ?? 0, http?.value(forHTTPHeaderField: "Location"), data)
+            }.resume()
+        } else if let address = pin.address {
+            // The connection goes to the very address that passed the check; the name is not looked up again.
+            PinnedHTTP.get(url, address: address, limit: limit, timeout: Self.timeout) { reply in
+                answer(reply?.status ?? 0, reply?.location, reply?.body)
+            }
+        } else {
+            done(nil, nil)
+        }
     }
 
     /// The macro's site, and whether its own host is held to public addresses (see `fetchIcon`).
@@ -218,18 +229,24 @@ public final class Favicons {
         let checked: Bool
     }
 
-    /// The macro's own host, unless it was public at the start; any other host only when every address it resolves
-    /// to is public. Never on the main thread.
-    /// ponytail: URLSession resolves again when it connects, so a name that changes its answer in between is not
-    /// caught; a Network.framework connection pinned to the checked address closes that if it ever matters.
-    private func reachable(_ url: URL, site: Site) -> Bool {
-        guard let host = url.host?.lowercased(), !host.isEmpty else { return false }
-        if host == site.url.host?.lowercased() && !site.checked { return true }
-        guard let addresses = resolve(host), !addresses.isEmpty, addresses.allSatisfy(Self.isPublic) else {
+    /// The address to dial for `url`, or nil to refuse it. The macro's own host is allowed anywhere unless it was
+    /// public at the start; any other host only when every address it resolves to is public. The one lookup made
+    /// here is the only one: `PinnedHTTP` connects to the address returned, never to the name. Never on the main
+    /// thread.
+    private func pin(_ url: URL, site: Site) -> Pin? {
+        guard let host = url.host?.lowercased(), !host.isEmpty else { return nil }
+        let addresses = resolve(host) ?? []
+        if host == site.url.host?.lowercased() && !site.checked { return Pin(address: addresses.first) }
+        guard !addresses.isEmpty, addresses.allSatisfy(Self.isPublic) else {
             Log.write("A site icon was not fetched: a link led to an address that is not public")
-            return false
+            return nil
         }
-        return true
+        return Pin(address: addresses.first)
+    }
+
+    /// `address` is nil only for the macro's own host when it did not resolve.
+    private struct Pin {
+        let address: [UInt8]?
     }
 
     /// A host's IPv4 and IPv6 addresses as raw bytes, from the system resolver; nil when it gives none.

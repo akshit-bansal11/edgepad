@@ -608,16 +608,14 @@
   <string name="notify_setting_hint">Las notificaciones del portátil necesitan el mismo interruptor activado en el menú de Edgepad del portátil.</string>
   <string name="whats_new_title">Novedades</string>
   <string name="whats_new_done">Entendido</string>
-  <string name="whats_new_530_seek">Retroceder y avanzar pueden saltar por segundos. Actívalo en el diseño multimedia.</string>
-  <string name="whats_new_530_nav">Los gestos pueden ejecutar Atrás y Adelante en el portátil.</string>
-  <string name="whats_new_530_screens">Los ajustes tienen una página de pantallas y un interruptor para reducir el movimiento.</string>
-  <string name="whats_new_530_hold">Mantener un dedo sigue arrastrando. Puedes cambiarlo para dibujar una forma en los ajustes del trackpad.</string>
+  <string name="whats_new_542_looks">Cada superposición tiene estilos nuevos, con su propia fuente, tamaño, diseño y colores.</string>
+  <string name="whats_new_542_widgets">Las superposiciones pueden ir en tu pantalla de inicio como widgets, cada una con sus propios ajustes.</string>
+  <string name="whats_new_542_qr">Para vincular con código QR, primero activa “Vincular con código QR” en la laptop.</string>
   <string name="macros_all">Todas</string>
   <string name="macros_scene_launch">Abrir todas</string>
   <string name="macros_scene_chip">Escena %1$s</string>
   <string name="surface_next_player">Reproductor siguiente</string>
   <string name="surface_previous_player">Reproductor anterior</string>
-  <string name="widget_description">Teclas multimedia para tu laptop</string>
   <string name="annotate_tool_shapes">Formas</string>
   <string name="annotate_tool_eraser">Borrador</string>
   <string name="annotate_tool_laser_pen">Lápiz láser</string>
@@ -629,5 +627,6 @@
   <string name="scan_qr">Escanear QR</string>
   <string name="type_a_code">Escribir un código</string>
   <string name="link_qr_gone">Este código QR ya se usó o caducó. Muestra uno nuevo en la laptop.</string>
+  <string name="qr_other_address">Este código QR da otra dirección para una laptop que ya vinculaste. No se usó.</string>
   <string name="camera_denied">El acceso a la cámara está desactivado para Edgepad. Permítelo en los ajustes de Android o escribe el código.</string>
 </resources>

@@ -102,4 +102,15 @@
   <data name="LastConnected_Unknown" xml:space="preserve">
     <value>{0} · 自本次更新后尚未连接</value>
   </data>
+  <data name="Qr_Setting" xml:space="preserve">
+    <value>使用二维码配对</value>
+  </data>
+  <data name="Qr_Risks" xml:space="preserve">
+    <value>开启前请注意：
+• 谁先扫描二维码，谁就完成配对，此笔记本不会询问。
+• 能看到二维码的任何人都能扫描：你身后的人、屏幕共享、通话、录像、照片。
+• 已配对的手机可以控制此笔记本（鼠标、键盘、剪贴板、文件、宏），直到你将其移除。
+• 二维码会显示此笔记本的名称和网络地址。
+只扫描你亲眼看到出现在自己笔记本上的二维码。</value>
+  </data>
 </root>

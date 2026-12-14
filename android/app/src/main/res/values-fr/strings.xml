@@ -606,16 +606,14 @@
   <string name="notify_setting_hint">Les notifications de l’ordinateur nécessitent le même réglage activé dans le menu Edgepad de l’ordinateur.</string>
   <string name="whats_new_title">Nouveautés</string>
   <string name="whats_new_done">Compris</string>
-  <string name="whats_new_530_seek">Reculer et avancer peuvent sauter de quelques secondes. Activez-le dans la disposition média.</string>
-  <string name="whats_new_530_nav">Les gestes peuvent lancer Précédent et Suivant sur l’ordinateur.</string>
-  <string name="whats_new_530_screens">Les réglages ont une page Écrans et un interrupteur pour réduire les animations.</string>
-  <string name="whats_new_530_hold">Un doigt maintenu fait toujours glisser. Vous pouvez choisir de dessiner une forme dans les réglages du pavé tactile.</string>
+  <string name="whats_new_542_looks">Chaque superposition a de nouveaux styles, avec sa propre police, taille, mise en page et couleurs.</string>
+  <string name="whats_new_542_widgets">Les superpositions peuvent aller sur votre écran d’accueil sous forme de widgets, chacune avec ses propres réglages.</string>
+  <string name="whats_new_542_qr">Pour associer par code QR, activez d’abord « Associer avec un code QR » sur l’ordinateur.</string>
   <string name="macros_all">Toutes</string>
   <string name="macros_scene_launch">Tout lancer</string>
   <string name="macros_scene_chip">Scène %1$s</string>
   <string name="surface_next_player">Lecteur suivant</string>
   <string name="surface_previous_player">Lecteur précédent</string>
-  <string name="widget_description">Touches multimédia pour votre ordinateur</string>
   <string name="annotate_tool_shapes">Formes</string>
   <string name="annotate_tool_eraser">Gomme</string>
   <string name="annotate_tool_laser_pen">Stylo laser</string>
@@ -627,5 +625,6 @@
   <string name="scan_qr">Scanner le QR</string>
   <string name="type_a_code">Saisir un code</string>
   <string name="link_qr_gone">Ce code QR a déjà servi ou a expiré. Affichez-en un nouveau sur l’ordinateur.</string>
+  <string name="qr_other_address">Ce code QR indique une autre adresse pour un ordinateur déjà associé. Il n’a pas été utilisé.</string>
   <string name="camera_denied">L’accès à l’appareil photo est désactivé pour Edgepad. Autorisez-le dans les réglages d’Android ou saisissez le code.</string>
 </resources>

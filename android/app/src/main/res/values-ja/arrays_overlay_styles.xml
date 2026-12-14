@@ -1,68 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string-array name="overlay_styles_clock">
-    <item>積み重ね</item>
-    <item>1行</item>
-    <item>細く大きく</item>
-    <item>ダイヤル</item>
+    <item>デジタル</item>
+    <item>アナログ</item>
     <item>時間を上に</item>
-    <item>青</item>
     <item>カプセル</item>
-    <item>横に日付</item>
+    <item>分離</item>
     <item>輪郭</item>
     <item>分のリング</item>
-    <item>12時間</item>
     <item>小さなダイヤル</item>
+    <item>タイル</item>
+    <item>週のストリップ</item>
+    <item>曜日を先頭に</item>
   </string-array>
-  <string-array name="overlay_styles_stats">
+  <string-array name="overlay_styles_sn">
     <item>カード</item>
     <item>バー</item>
     <item>リング</item>
-    <item>1行</item>
-    <item>列</item>
-    <item>4つのグリッド</item>
     <item>リスト</item>
+    <item>4つのグリッド</item>
     <item>大きい順</item>
     <item>折れ線</item>
     <item>ドット</item>
-    <item>単色</item>
     <item>半円ゲージ</item>
-  </string-array>
-  <string-array name="overlay_styles_network">
     <item>矢印ボックス</item>
-    <item>1行</item>
     <item>グラフ</item>
-    <item>積み重ね</item>
     <item>大きなダウンロード</item>
     <item>チップ</item>
-    <item>バー</item>
     <item>2色</item>
     <item>反転グラフ</item>
     <item>細い文字</item>
+    <item>輪の中の輪</item>
+    <item>ヒートタイル</item>
+    <item>大きな4つ</item>
+    <item>ティッカー型カプセル</item>
+    <item>角のタグ</item>
   </string-array>
   <string-array name="overlay_styles_now_playing">
     <item>フル</item>
-    <item>コンパクト</item>
     <item>カード</item>
     <item>中央</item>
     <item>大きなタイトル</item>
     <item>アイコンの周りのリング</item>
     <item>ストリップ</item>
     <item>塗りつぶしカード</item>
-    <item>縦長カード</item>
     <item>言葉のみ</item>
+    <item>丸いアート</item>
+    <item>小さなカプセル</item>
+    <item>タイムライン</item>
   </string-array>
   <string-array name="overlay_styles_media">
     <item>シンプル</item>
     <item>円</item>
     <item>カプセル</item>
-    <item>縦</item>
     <item>四角</item>
     <item>大きな再生</item>
     <item>枠付き再生</item>
     <item>セグメント</item>
     <item>弧</item>
     <item>青いアイコン</item>
+    <item>ホイール</item>
+    <item>2行</item>
+    <item>3つだけ</item>
+    <item>ソフトキー</item>
   </string-array>
   <string-array name="overlay_styles_ai">
     <item>リング</item>
@@ -71,9 +71,11 @@
     <item>大きな数字</item>
     <item>バッテリー</item>
     <item>ドット</item>
-    <item>縦バー</item>
     <item>カード</item>
     <item>両方のエージェント</item>
     <item>細い線</item>
+    <item>輪の中の輪</item>
+    <item>1行カプセル</item>
+    <item>リセットを先頭に</item>
   </string-array>
 </resources>

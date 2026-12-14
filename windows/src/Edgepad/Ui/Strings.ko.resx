@@ -882,4 +882,7 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Hotkey_Taken" xml:space="preserve">
     <value>다른 앱에서 {0}을(를) 사용 중입니다.</value>
   </data>
+  <data name="Menu_QrPairing" xml:space="preserve">
+    <value>QR 코드로 페어링(&amp;Q)</value>
+  </data>
 </root>

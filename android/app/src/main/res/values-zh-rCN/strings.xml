@@ -580,16 +580,14 @@
   <string name="notify_setting_hint">笔记本通知需要在笔记本的 Edgepad 菜单中打开同一开关。</string>
   <string name="whats_new_title">新功能</string>
   <string name="whats_new_done">知道了</string>
-  <string name="whats_new_530_seek">后退和前进现在可以按秒跳转。请在媒体布局中开启。</string>
-  <string name="whats_new_530_nav">手势可以在笔记本电脑上执行后退和前进。</string>
-  <string name="whats_new_530_screens">设置新增了屏幕页面和减少动态效果开关。</string>
-  <string name="whats_new_530_hold">单指按住仍然是拖动。可在触控板设置中改为绘制形状。</string>
+  <string name="whats_new_542_looks">每个浮层都有了新样式，可分别设置字体、大小、布局和颜色。</string>
+  <string name="whats_new_542_widgets">浮层可以作为小组件放到主屏幕上，每个都有自己的设置。</string>
+  <string name="whats_new_542_qr">要用二维码配对，请先在笔记本电脑上打开「使用二维码配对」。</string>
   <string name="macros_all">全部</string>
   <string name="macros_scene_launch">全部启动</string>
   <string name="macros_scene_chip">场景 %1$s</string>
   <string name="surface_next_player">下一个播放器</string>
   <string name="surface_previous_player">上一个播放器</string>
-  <string name="widget_description">电脑的媒体键</string>
   <string name="annotate_tool_shapes">形状</string>
   <string name="annotate_tool_eraser">橡皮擦</string>
   <string name="annotate_tool_laser_pen">激光笔</string>
@@ -601,5 +599,6 @@
   <string name="scan_qr">扫描二维码</string>
   <string name="type_a_code">输入代码</string>
   <string name="link_qr_gone">此二维码已被使用或已过期。请在笔记本电脑上显示新的二维码。</string>
+  <string name="qr_other_address">此二维码给出的地址与已配对的笔记本电脑不同，未被使用。</string>
   <string name="camera_denied">Edgepad 的相机权限已关闭。请在 Android 设置中允许，或输入代码。</string>
 </resources>

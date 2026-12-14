@@ -20,10 +20,18 @@ import me.akshitbansal.edgepad.surface.RulerPainter
 class DialPreview(
     context: Context,
     settings: Settings,
-    private val level: Float = SAMPLE_LEVEL,
+    level: Float = SAMPLE_LEVEL,
 ) : View(context) {
     /** Android lint requires a (Context) constructor on every custom View; nothing inflates this one. */
     constructor(context: Context) : this(context, Settings(context), SAMPLE_LEVEL)
+
+    /** The volume shown. A report from the laptop after the page opened sets it, and only the preview redraws. */
+    var level: Float = level
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
 
     private val density = resources.displayMetrics.density
     private val palette = Palette.of(context)
@@ -83,11 +91,15 @@ class DialPreview(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         canvas.drawColor(palette.background)
-        canvas.drawRect(
+        // Rounded like the card that clips it, so the frame reaches the corners instead of being cut off by them.
+        val corner = Space.PANEL_RADIUS * density - border.strokeWidth / 2
+        canvas.drawRoundRect(
             border.strokeWidth / 2,
             border.strokeWidth / 2,
             width - border.strokeWidth / 2,
             height - border.strokeWidth / 2,
+            corner,
+            corner,
             border,
         )
         canvas.save()
@@ -112,11 +124,14 @@ class DialPreview(
         canvas.restore()
     }
 
-    private companion object {
+    companion object {
+        /** Finds the open preview, so a volume report can reach it. */
+        const val TAG = "dial-preview"
+
         /** A typical display's own rounding, which a tall dial widens. */
-        const val BEND_DP = 24f
-        const val FIT_PAD_DP = 48f
-        const val INSET_DP = 16f
+        private const val BEND_DP = 24f
+        private const val FIT_PAD_DP = 48f
+        private const val INSET_DP = 16f
 
         /** What it shows before a laptop has said what its volume is. */
         const val SAMPLE_LEVEL = 50f

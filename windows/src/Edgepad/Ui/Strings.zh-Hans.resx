@@ -882,4 +882,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Hotkey_Taken" xml:space="preserve">
     <value>另一个应用正在使用 {0}。</value>
   </data>
+  <data name="Menu_QrPairing" xml:space="preserve">
+    <value>使用二维码配对(&amp;Q)</value>
+  </data>
 </root>

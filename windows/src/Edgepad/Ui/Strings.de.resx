@@ -882,4 +882,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Hotkey_Taken" xml:space="preserve">
     <value>Eine andere App verwendet {0}.</value>
   </data>
+  <data name="Menu_QrPairing" xml:space="preserve">
+    <value>Mit &amp;QR-Code koppeln</value>
+  </data>
 </root>

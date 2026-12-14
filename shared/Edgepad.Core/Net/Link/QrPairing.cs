@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
+using Edgepad.Trust;
 
 namespace Edgepad.Net;
 
@@ -27,6 +28,7 @@ internal sealed class QrPairing(Func<DateTimeOffset>? now = null)
     private readonly Lock gate = new();
     private byte[]? secret;
     private DateTimeOffset expires;
+    private bool allowed;
 
     /// <summary>
     /// A phone spent the showing code with a right proof: the phone's name when it paired, null when the pairing did
@@ -34,7 +36,34 @@ internal sealed class QrPairing(Func<DateTimeOffset>? now = null)
     /// </summary>
     public event Action<string?>? Spent;
 
-    /// <summary>True while a code is showing and has neither run out nor been used.</summary>
+    /// <summary>
+    /// The owner's "Pair with a QR code" switch (<see cref="QrSetting"/>), off until set. While off no code counts as
+    /// showing and none is taken, so every QR pairing is refused whatever a window shows; turning it off kills the code.
+    /// </summary>
+    public bool Allowed
+    {
+        get
+        {
+            lock (gate)
+            {
+                return allowed;
+            }
+        }
+
+        set
+        {
+            lock (gate)
+            {
+                allowed = value;
+                if (!value)
+                {
+                    ClearLocked();
+                }
+            }
+        }
+    }
+
+    /// <summary>True while QR pairing is allowed and a code is showing that has neither run out nor been used.</summary>
     public bool Showing
     {
         get
@@ -42,7 +71,7 @@ internal sealed class QrPairing(Func<DateTimeOffset>? now = null)
             lock (gate)
             {
                 ExpireLocked();
-                return secret is not null;
+                return allowed && secret is not null;
             }
         }
     }
@@ -79,6 +108,14 @@ internal sealed class QrPairing(Func<DateTimeOffset>? now = null)
         lock (gate)
         {
             ExpireLocked();
+            // QR pairing switched off: whatever code there was is dead, and nothing is taken.
+            if (!allowed)
+            {
+                ClearLocked();
+                showing = false;
+                return null;
+            }
+
             showing = secret is not null;
             if (secret is null || !proves(secret))
             {
@@ -108,6 +145,51 @@ internal sealed class QrPairing(Func<DateTimeOffset>? now = null)
         {
             CryptographicOperations.ZeroMemory(secret);
             secret = null;
+        }
+    }
+}
+
+/// <summary>
+/// <c>qr-pairing.txt</c>: the "Pair with a QR code" switch, <c>enabled=0|1</c>. Off when there is no file or it cannot
+/// be read, so a fresh install and one upgraded from 5.4.0 both start with it off: a QR code pairs whoever scans it
+/// first, with no question on the laptop. Read once and kept.
+/// </summary>
+internal sealed class QrSetting(string path)
+{
+    private const string Off = "enabled=0";
+    private const string On = "enabled=1";
+
+    private volatile bool enabled = Load(path);
+
+    public bool Enabled => enabled;
+
+    public static QrSetting In(string directory) => new(Path.Combine(directory, "qr-pairing.txt"));
+
+    /// <summary>Takes effect at once whatever the disk says; false, logged, means the next launch will not remember it.</summary>
+    public bool Set(bool on)
+    {
+        enabled = on;
+        try
+        {
+            PrivateStorage.Replace(path, temp => File.WriteAllText(temp, (on ? On : Off) + "\n"));
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Write($"The QR pairing setting could not be saved to {path}: {e.Message}");
+            return false;
+        }
+    }
+
+    private static bool Load(string file)
+    {
+        try
+        {
+            return File.ReadAllText(file).Trim() == On;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
         }
     }
 }

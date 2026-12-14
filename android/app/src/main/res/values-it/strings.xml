@@ -607,16 +607,14 @@
   <string name="notify_setting_hint">Le notifiche del portatile richiedono lo stesso interruttore attivo nel menu Edgepad del portatile.</string>
   <string name="whats_new_title">Novità</string>
   <string name="whats_new_done">Ho capito</string>
-  <string name="whats_new_530_seek">Indietro e avanti possono saltare di alcuni secondi. Attivalo nel layout multimediale.</string>
-  <string name="whats_new_530_nav">I gesti possono eseguire Indietro e Avanti sul computer.</string>
-  <string name="whats_new_530_screens">Le impostazioni hanno una pagina Schermi e un interruttore per ridurre il movimento.</string>
-  <string name="whats_new_530_hold">Tenere premuto un dito continua a trascinare. Puoi cambiarlo per disegnare una forma nelle impostazioni del trackpad.</string>
+  <string name="whats_new_542_looks">Ogni overlay ha nuovi stili, con un proprio carattere, dimensione, layout e colori.</string>
+  <string name="whats_new_542_widgets">Gli overlay possono stare nella schermata Home come widget, ciascuno con le proprie impostazioni.</string>
+  <string name="whats_new_542_qr">Per associare con codice QR, attiva prima “Associa con codice QR” sul portatile.</string>
   <string name="macros_all">Tutte</string>
   <string name="macros_scene_launch">Avvia tutte</string>
   <string name="macros_scene_chip">Scena %1$s</string>
   <string name="surface_next_player">Lettore successivo</string>
   <string name="surface_previous_player">Lettore precedente</string>
-  <string name="widget_description">Tasti multimediali per il tuo portatile</string>
   <string name="annotate_tool_shapes">Forme</string>
   <string name="annotate_tool_eraser">Gomma</string>
   <string name="annotate_tool_laser_pen">Penna laser</string>
@@ -628,5 +626,6 @@
   <string name="scan_qr">Scansiona QR</string>
   <string name="type_a_code">Digita un codice</string>
   <string name="link_qr_gone">Questo codice QR è già stato usato o è scaduto. Mostrane uno nuovo sul portatile.</string>
+  <string name="qr_other_address">Questo codice QR indica un altro indirizzo per un portatile già associato. Non è stato usato.</string>
   <string name="camera_denied">L’accesso alla fotocamera è disattivato per Edgepad. Consentilo nelle impostazioni di Android o digita il codice.</string>
 </resources>

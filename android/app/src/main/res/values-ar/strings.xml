@@ -646,16 +646,14 @@
   <string name="notify_setting_hint">تتطلب إشعارات اللابتوب تشغيل المفتاح نفسه في قائمة Edgepad على اللابتوب.</string>
   <string name="whats_new_title">ما الجديد</string>
   <string name="whats_new_done">حسنًا</string>
-  <string name="whats_new_530_seek">يمكن للتخطي للخلف وللأمام أن يقفز بالثواني. فعّله في تخطيط الوسائط.</string>
-  <string name="whats_new_530_nav">يمكن للإيماءات تشغيل الرجوع والتقدم على الكمبيوتر المحمول.</string>
-  <string name="whats_new_530_screens">تحتوي الإعدادات على صفحة الشاشات ومفتاح لتقليل الحركة.</string>
-  <string name="whats_new_530_hold">الضغط المطوّل بإصبع واحد ما زال يسحب. يمكنك تغييره لرسم شكل في إعدادات لوحة اللمس.</string>
+  <string name="whats_new_542_looks">لكل تراكب أنماط جديدة، بخط وحجم وتخطيط وألوان خاصة به.</string>
+  <string name="whats_new_542_widgets">يمكن وضع التراكبات على شاشتك الرئيسية كأدوات، ولكل منها إعداداتها الخاصة.</string>
+  <string name="whats_new_542_qr">للإقران برمز QR، فعّل أولًا “الإقران برمز QR” على اللابتوب.</string>
   <string name="macros_all">الكل</string>
   <string name="macros_scene_launch">تشغيل الكل</string>
   <string name="macros_scene_chip">مشهد %1$s</string>
   <string name="surface_next_player">المشغّل التالي</string>
   <string name="surface_previous_player">المشغّل السابق</string>
-  <string name="widget_description">أزرار الوسائط للابتوب</string>
   <string name="annotate_tool_shapes">الأشكال</string>
   <string name="annotate_tool_eraser">ممحاة</string>
   <string name="annotate_tool_laser_pen">قلم ليزر</string>
@@ -667,5 +665,6 @@
   <string name="scan_qr">مسح رمز QR</string>
   <string name="type_a_code">اكتب الرمز</string>
   <string name="link_qr_gone">رمز QR هذا استُخدم أو انتهت صلاحيته. اعرض رمزًا جديدًا على اللابتوب.</string>
+  <string name="qr_other_address">رمز QR هذا يذكر عنوانًا مختلفًا للابتوب اقترنت به من قبل. لم يُستخدم.</string>
   <string name="camera_denied">الوصول إلى الكاميرا متوقف لـ Edgepad. اسمح به في إعدادات Android أو اكتب الرمز.</string>
 </resources>

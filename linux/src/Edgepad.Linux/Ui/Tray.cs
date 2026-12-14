@@ -20,6 +20,7 @@ internal sealed record TrayHooks(
     Func<bool> DeveloperOn,
     Func<bool> AutostartOn,
     Func<bool> UpdatesOn,
+    Func<bool> QrOn,
     Action Security,
     Action Macros,
     Action SendFile,
@@ -35,6 +36,7 @@ internal sealed record TrayHooks(
     Action SkipUpdate,
     Action ShowTransfers,
     Action PairPhone,
+    Action ToggleQr,
     Action Quit);
 
 /// <summary>
@@ -71,6 +73,7 @@ internal sealed class Tray : IDisposable
     private readonly NativeMenuItem sendRow = new(LinuxStrings.Menu_SendFile);
     private readonly NativeMenuItem macrosRow = new(LinuxStrings.Menu_Macros);
     private readonly NativeMenuItem pairRow = new(LinuxStrings.Pair_Title) { IsVisible = false };
+    private readonly NativeMenuItem qrRow = Toggle(CoreStrings.Qr_Setting);
     private readonly NativeMenuItem transfersRow = new(LinuxStrings.Menu_Transfers) { IsVisible = false };
     private readonly NativeMenuItem integrationsRow = new(LinuxStrings.Menu_Stats) { IsVisible = LinuxDashboard.Shared is not null };
     private readonly NativeMenuItem developerRow = Toggle(LinuxStrings.Menu_DeveloperMode);
@@ -109,6 +112,7 @@ internal sealed class Tray : IDisposable
         macrosRow.Click += (_, _) => Safe(hooks.Macros, "Macros");
         transfersRow.Click += (_, _) => Safe(hooks.ShowTransfers, "Transfers");
         pairRow.Click += (_, _) => Safe(hooks.PairPhone, "Pair a phone");
+        qrRow.Click += (_, _) => Safe(hooks.ToggleQr, "Pair with a QR code");
         integrationsRow.Click += (_, _) => Safe(() => LinuxDashboard.Shared?.ShowWindow(developer: false), "Integrations");
         developerRow.IsVisible = LinuxDashboard.Shared is not null;
         developerRow.Click += (_, _) => Safe(hooks.ToggleDeveloper, "Developer mode");
@@ -143,7 +147,7 @@ internal sealed class Tray : IDisposable
         menu.Add(transfersRow);
         menu.Add(Group(LinuxStrings.Menu_Group_Clipboard, clipboardRow));
         menu.Add(new NativeMenuItemSeparator());
-        menu.Add(Group(LinuxStrings.Menu_Group_Connections, networkRow, securityRow));
+        menu.Add(Group(LinuxStrings.Menu_Group_Connections, networkRow, securityRow, qrRow));
         menu.Add(integrationsGroup);
         menu.Add(Group(LinuxStrings.Menu_Group_Settings, notifyRow, autostartRow, updatesRow, docs, support, log));
         menu.Add(new NativeMenuItemSeparator());
@@ -271,7 +275,8 @@ internal sealed class Tray : IDisposable
         macrosRow.Header = $"{LinuxStrings.Menu_Macros} ({hooks.MacrosHint()})";
         networkRow.Header = $"{LinuxStrings.Menu_Network} ({hooks.NetworkHint()})";
         networkRow.IsChecked = hooks.NetworkOn();
-        pairRow.IsVisible = hooks.NetworkOn();
+        pairRow.IsVisible = hooks.NetworkOn() && hooks.QrOn();
+        qrRow.IsChecked = hooks.QrOn();
         clipboardRow.IsChecked = hooks.ClipboardOn();
         notifyRow.IsChecked = hooks.NotifyOn();
         developerRow.IsChecked = hooks.DeveloperOn();

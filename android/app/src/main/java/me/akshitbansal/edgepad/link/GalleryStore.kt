@@ -49,8 +49,9 @@ class GalleryStore(
             uri?.let { resolver.delete(it, null, null) }
             null
         } catch (e: IllegalStateException) {
-            // Shared storage is not mounted.
+            // Shared storage is not mounted, or the row was made and cannot be written.
             Log.w(TAG, "Could not create a gallery file", e)
+            uri?.let { resolver.delete(it, null, null) }
             null
         } catch (e: IllegalArgumentException) {
             // The gallery refused the type or the folder.

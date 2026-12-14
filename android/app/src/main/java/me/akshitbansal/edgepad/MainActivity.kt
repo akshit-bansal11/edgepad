@@ -7,6 +7,7 @@ import android.bluetooth.BluetoothClass
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.content.ActivityNotFoundException
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -17,6 +18,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.provider.Settings.Global
@@ -66,7 +68,6 @@ import me.akshitbansal.edgepad.link.LinkSession
 import me.akshitbansal.edgepad.link.LinkTransport
 import me.akshitbansal.edgepad.link.LocalNetwork
 import me.akshitbansal.edgepad.link.MainScheduler
-import me.akshitbansal.edgepad.link.MediaWidget
 import me.akshitbansal.edgepad.link.NET_KEY
 import me.akshitbansal.edgepad.link.OlderHalf
 import me.akshitbansal.edgepad.link.PhoneBattery
@@ -138,6 +139,7 @@ import me.akshitbansal.edgepad.screens.DeveloperHub
 import me.akshitbansal.edgepad.screens.DeviceRef
 import me.akshitbansal.edgepad.screens.DeviceSource
 import me.akshitbansal.edgepad.screens.DialFeelScreen
+import me.akshitbansal.edgepad.screens.DialPreview
 import me.akshitbansal.edgepad.screens.GamepadLayoutScreen
 import me.akshitbansal.edgepad.screens.GamepadScreen
 import me.akshitbansal.edgepad.screens.GamepadSettingsScreen
@@ -196,6 +198,7 @@ import me.akshitbansal.edgepad.update.UpdateChoice
 import me.akshitbansal.edgepad.update.UpdateJob
 import me.akshitbansal.edgepad.update.UpdateNotice
 import me.akshitbansal.edgepad.update.Updates
+import me.akshitbansal.edgepad.widget.OverlayWidgetHub
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -593,6 +596,7 @@ class MainActivity :
                 onOpenControls = { goTo(Screen.SURFACE) },
                 onBluetoothSettings = ::openBluetoothSettings,
                 onSettings = ::openSettings,
+                onBack = { navigateBack() },
                 onRefresh = {
                     // The one thing that asks the Wi-Fi to be searched again; see [probeTether].
                     swept = false
@@ -697,6 +701,7 @@ class MainActivity :
                 )
             }
         }
+        LinkHooks.selectedState = { links.selected?.takeIf { it.connected }?.state }
         apps.events =
             AppLinks.Events { laptop, token ->
                 if (laptop === selected) {
@@ -852,13 +857,13 @@ class MainActivity :
     private fun syncService() {
         syncLinkService()
         syncFloating()
-        MediaWidget.refresh(applicationContext)
+        OverlayWidgetHub.onSelectionOrLinkChanged(applicationContext)
     }
 
     /** The title, the player, the cover or the play state changed: the notification and the widget follow. */
     private fun nowPlayingChanged() {
         syncLinkService()
-        MediaWidget.refresh(applicationContext)
+        OverlayWidgetHub.onSelectionOrLinkChanged(applicationContext)
     }
 
     /**
@@ -885,6 +890,7 @@ class MainActivity :
             shownNotice = null
             LinkService.stop(applicationContext)
             manager.keepAlive = false
+            ScreenWatch.stop(applicationContext, manager)
             if (!started) lingerLinks()
             return
         }
@@ -900,6 +906,7 @@ class MainActivity :
         shownNotice = if (starting) notice.copy(cover = null) else notice
         // The process is held, so a laptop that drops in the background is still won back; see LaptopConnections.
         manager.keepAlive = true
+        ScreenWatch.start(applicationContext, manager)
     }
 
     /**
@@ -989,6 +996,7 @@ class MainActivity :
             links.events =
                 KeptEvents(links) {
                     links.keepAlive = false
+                    ScreenWatch.stop(app, links)
                     LinkSession.kept = null
                     LinkService.stop(app)
                 }
@@ -998,9 +1006,11 @@ class MainActivity :
             LinkHooks.shareTarget = null
             LinkHooks.sendToSelected = null
             LinkHooks.tileStatus = null
+            LinkHooks.selectedState = null
+            ScreenWatch.stop(applicationContext, manager)
             manager.shutDown()
             LinkService.stop(applicationContext)
-            MediaWidget.refresh(applicationContext)
+            OverlayWidgetHub.onSelectionOrLinkChanged(applicationContext)
         }
     }
 
@@ -1356,6 +1366,7 @@ class MainActivity :
         val previous = screen
         // Any way onto a screen other than Devices, or onto Devices from somewhere that is not Settings' Laptops row, ends the trip.
         if (next != Screen.PAIRING) devicesFromSettings = false
+        picker.showBack(devicesFromSettings)
         // A page opened from Settings goes back there; clearing it at the pages that start a trip of their own.
         if (next in tripStarts) childFrom = null
         screen = next
@@ -3265,7 +3276,22 @@ class MainActivity :
         scanner = null
         val first = code.hosts.first()
         val name = code.name.ifBlank { first.hostAddress.orEmpty() }
-        val target = Target.Network(code.laptopId, name, code.hosts, code.port, qrSecret = code.secret)
+        val scanned = Target.Network(code.laptopId, name, code.hosts, code.port, qrSecret = code.secret)
+        // A laptop already paired here is only dialled at the addresses known for it; a code naming none is refused.
+        val known =
+            saved
+                .firstOrNull { scanned.key in it.keys }
+                ?.networkTarget()
+                ?.hosts
+                .orEmpty()
+        val paired = LinkKeys.open(applicationContext).pairingKey(code.laptopId) != null
+        val hosts = code.dialable(known, paired)
+        if (hosts == null) {
+            code.secret.fill(0)
+            picker.setMessage(getString(R.string.qr_other_address))
+            return
+        }
+        val target = Target.Network(code.laptopId, name, hosts, code.port, qrSecret = code.secret)
         connect(target, Transport.WIFI, tapped = true)
     }
 
@@ -3562,8 +3588,16 @@ class MainActivity :
         if (frame is Frame.Text && (frame.kind == frontId || frame.kind == kindId)) followForeground()
         val openedId = TextKind.OPEN_APPS.id
         if (screen == Screen.PROFILES && frame is Frame.Text && frame.kind == openedId) goTo(Screen.PROFILES)
+        // The Dial feel preview opens with the volume known then (50 if none yet); a later report updates it in place,
+        // so the page is not rebuilt and a slider being dragged is not reset.
+        if (screen == Screen.DIAL_FEEL && frame is Frame.StateReport && frame.control == ControlId.VOLUME.id) {
+            val preview = window.decorView.findViewWithTag<DialPreview>(DialPreview.TAG)
+            laptop.state.level(ControlId.VOLUME)?.let { preview?.level = it.toFloat() }
+        }
         surface?.stateChanged()
         floating?.takeIf { it.isShown }?.stateChanged()
+        // The overlay widgets follow the same messages; the hub skips an unchanged picture and throttles the rest.
+        OverlayWidgetHub.refresh(applicationContext)
         // Capture is drawn from the features the laptop named, which it sends once after the handshake: one that
         // lands while it is open rebuilds it rather than leaving it saying "none". The Controls popup is redrawn.
         val sized = frame is Frame.Text && (frame.kind == TextKind.FEATURES.id || frame.kind == TextKind.SCREEN_SIZE.id)
@@ -4087,5 +4121,47 @@ class MainActivity :
         /** What the laptop's pairing prompt calls this phone: the name set in the phone's settings, else its model. */
         private fun phoneName(context: Context): String =
             Global.getString(context.contentResolver, Global.DEVICE_NAME) ?: Build.MODEL
+    }
+}
+
+/**
+ * Tells [LaptopConnections.screenOn] about the phone's screen while Stay connected holds the process. It holds only the
+ * manager, never an activity, so it outlives one; start and stop are safe to repeat.
+ */
+private object ScreenWatch {
+    private var receiver: BroadcastReceiver? = null
+    private var bound: LaptopConnections? = null
+
+    fun start(
+        app: Context,
+        manager: LaptopConnections,
+    ) {
+        manager.screenOn = (app.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
+        if (receiver != null && bound === manager) return
+        // A new activity with a new manager: the watch moves to it, never left on the one that was shut down.
+        receiver?.let(app::unregisterReceiver)
+        val watch =
+            object : BroadcastReceiver() {
+                override fun onReceive(
+                    context: Context,
+                    intent: Intent,
+                ) {
+                    manager.screenOn = intent.action == Intent.ACTION_SCREEN_ON
+                }
+            }
+        val filter = IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF) }
+        app.registerReceiver(watch, filter)
+        receiver = watch
+        bound = manager
+    }
+
+    fun stop(
+        app: Context,
+        manager: LaptopConnections,
+    ) {
+        receiver?.let(app::unregisterReceiver)
+        receiver = null
+        bound = null
+        manager.screenOn = true
     }
 }

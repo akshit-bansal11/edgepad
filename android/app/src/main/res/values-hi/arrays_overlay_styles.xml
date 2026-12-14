@@ -1,68 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string-array name="overlay_styles_clock">
-    <item>एक पर एक</item>
-    <item>एक पंक्ति</item>
-    <item>पतला और बड़ा</item>
-    <item>डायल</item>
+    <item>डिजिटल</item>
+    <item>एनालॉग</item>
     <item>घंटे ऊपर, मिनट नीचे</item>
-    <item>नीला</item>
     <item>पिल</item>
-    <item>बगल में तारीख</item>
+    <item>अलग-अलग</item>
     <item>रूपरेखा</item>
     <item>मिनट का छल्ला</item>
-    <item>12-घंटे</item>
     <item>छोटा डायल</item>
+    <item>टाइल</item>
+    <item>सप्ताह पट्टी</item>
+    <item>दिन पहले</item>
   </string-array>
-  <string-array name="overlay_styles_stats">
+  <string-array name="overlay_styles_sn">
     <item>कार्ड</item>
     <item>बार</item>
     <item>छल्ले</item>
-    <item>एक पंक्ति</item>
-    <item>कॉलम</item>
-    <item>चार की ग्रिड</item>
     <item>सूची</item>
+    <item>चार की ग्रिड</item>
     <item>सबसे बड़ा पहले</item>
     <item>रेखाएँ</item>
     <item>बिंदु</item>
-    <item>एक रंग</item>
     <item>आधे गेज</item>
-  </string-array>
-  <string-array name="overlay_styles_network">
     <item>तीर वाले बॉक्स</item>
-    <item>एक पंक्ति</item>
     <item>ग्राफ़</item>
-    <item>एक पर एक</item>
     <item>बड़ा डाउनलोड</item>
     <item>चिप्स</item>
-    <item>बार</item>
     <item>दो रंग</item>
     <item>मिरर ग्राफ़</item>
     <item>पतला पाठ</item>
+    <item>छल्लों के अंदर छल्ले</item>
+    <item>हीट टाइल</item>
+    <item>बड़े चार</item>
+    <item>टिकर पिल</item>
+    <item>कोने का टैग</item>
   </string-array>
   <string-array name="overlay_styles_now_playing">
     <item>पूरा</item>
-    <item>संक्षिप्त</item>
     <item>कार्ड</item>
     <item>केंद्रित</item>
     <item>बड़ा शीर्षक</item>
     <item>आइकन के चारों ओर छल्ला</item>
     <item>पट्टी</item>
     <item>भरा हुआ कार्ड</item>
-    <item>खड़ा कार्ड</item>
     <item>केवल शब्द</item>
+    <item>गोल आर्ट</item>
+    <item>छोटी पिल</item>
+    <item>समयरेखा</item>
   </string-array>
   <string-array name="overlay_styles_media">
     <item>सादा</item>
     <item>वृत्त</item>
     <item>पिल</item>
-    <item>खड़ा</item>
     <item>वर्ग</item>
     <item>बड़ा प्ले</item>
     <item>रूपरेखा वाला प्ले</item>
     <item>खंड</item>
     <item>चाप</item>
     <item>नीले आइकन</item>
+    <item>पहिया</item>
+    <item>दो पंक्तियाँ</item>
+    <item>केवल तीन</item>
+    <item>सॉफ्ट कुंजियाँ</item>
   </string-array>
   <string-array name="overlay_styles_ai">
     <item>छल्ला</item>
@@ -71,9 +71,11 @@
     <item>बड़ी संख्या</item>
     <item>बैटरी</item>
     <item>बिंदु</item>
-    <item>खड़ा बार</item>
     <item>कार्ड</item>
     <item>दोनों एजेंट</item>
     <item>पतली रेखा</item>
+    <item>छल्लों के अंदर छल्ले</item>
+    <item>एक पंक्ति पिल</item>
+    <item>पहले रीसेट</item>
   </string-array>
 </resources>

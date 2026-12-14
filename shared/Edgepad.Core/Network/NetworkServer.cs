@@ -63,11 +63,16 @@ internal sealed class NetworkServer(
     public QrPairing Qr { get; } = new();
 
     /// <summary>
-    /// A new pairing QR code's text (<see cref="QrText"/>), killing any code before it; null when not listening or no
+    /// A new pairing QR code's text (<see cref="QrText"/>), killing any code before it; null when QR pairing is off, when not listening or no
     /// network address is up. The text carries the secret: show it, never log it.
     /// </summary>
     public string? NewQrText()
     {
+        if (!Qr.Allowed)
+        {
+            return null;
+        }
+
         int port;
         lock (gate)
         {

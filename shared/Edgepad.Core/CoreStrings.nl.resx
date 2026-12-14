@@ -103,4 +103,15 @@
   <data name="LastConnected_Unknown" xml:space="preserve">
     <value>{0} · niet verbonden sinds deze update</value>
   </data>
+  <data name="Qr_Setting" xml:space="preserve">
+    <value>Koppelen met een QR-code</value>
+  </data>
+  <data name="Qr_Risks" xml:space="preserve">
+    <value>Voordat je dit aanzet:
+• Wie de code als eerste scant, is gekoppeld, zonder vraag op deze laptop.
+• Iedereen die de code ziet, kan hem scannen: iemand achter je, een gedeeld scherm, een gesprek, een opname, een foto.
+• Een gekoppelde telefoon bestuurt deze laptop (muis, toetsenbord, klembord, bestanden, macro’s) tot je hem vergeet.
+• De code toont de naam en netwerkadressen van deze laptop.
+Scan alleen een code die je op je eigen laptop zag verschijnen.</value>
+  </data>
 </root>

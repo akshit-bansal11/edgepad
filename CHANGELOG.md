@@ -4,11 +4,34 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [5.4.2] - 2026-12-14
+
+No wire-protocol change: the protocol stays at version 6, and a 5.4.2 half works with a 5.4.1 half.
+
 ### Added
+
+- **Phone: new overlay styles.** Clock, Stats, Network, AI usage, Now playing and Media buttons each have new styles. Every overlay can change its font, size, layout (one line or stacked), colours per part, and 12 or 24 hours where it shows a time.
+- **Phone: overlays as home-screen widgets.** Clock, Stats, Network, AI usage, Now playing and Media buttons can each be placed on the home screen, with their own settings, apart from the trackpad's. Stats, Network and AI usage redraw at most every 5 seconds and never while the screen is off; the clock is Android's own.
+- **Laptops: "Pair with a QR code" setting, off by default.** While it is off there is no **Pair a phone** item and the laptop refuses any QR pairing; turning it on shows the risks first. Phones already paired stay paired. Windows, Mac and Linux.
+- **Laptops: the system's crash record goes into Edgepad's log.** On start, Windows copies its event-log entries for an Edgepad crash since the last start, the Mac its crash reports and Linux its `coredumpctl` record, so a log sent with a bug report shows the crash.
 
 - **Phone: Copy crash log.** If Edgepad crashes, the last crash is kept on the phone and About Edgepad offers Copy crash log, so a bug report can carry what went wrong. Only the last crash is kept, at most 16,000 characters, in the app's private storage that backups skip; it is never sent anywhere, and the copy is marked sensitive so the clipboard sync to the laptop skips it.
 
+### Changed
+
+- **Phone: the old Now playing home-screen widget becomes the Now playing overlay widget.** Copies already placed switch to the new look on update; its media keys moved to the new Media buttons widget.
+- **Phone: on a fresh install, the overlays start in new places** so the new, larger Stats and AI usage styles do not overlap. Overlays already placed stay where they are.
+
 ### Fixed
+
+- **Phone: Edgepad no longer crashes every time it opens after Android rebuilds its screen** (a rotation, a theme change). The page-change animation kept the old screen and tried to finish its animations once it was gone. ([#187](https://github.com/akshit-bansal11/edgepad/issues/187))
+- **Phone: the AI usage overlay shows one row for a laptop that reports only a weekly limit**, not the week twice with a dash.
+- **Phone: Settings › Laptops opens the Devices page with a way back.**
+- **Phone: the Dial feel preview shows the laptop's real volume**, not 50, and its frame reaches its corners.
+- **Phone: each Widgets switch and Presenter's Size row has its own icon.**
+- **Phone: with the screen off, Edgepad no longer connects and drops again every few minutes**, which showed the laptop's connected popup each time. A lost laptop is won back when the screen turns on.
+- **Phone: turning Stay connected on restarts a reconnect that had given up**, and a file that cannot be written leaves no empty entry in the gallery.
+- **Windows: VLC's play/pause icon follows a press on the phone at once**, instead of a second or two later.
 
 - **Laptops: a pairing that cannot be trusted no longer leaves its key behind.** When the trusted-phones file could not be written at the end of a network pairing, the pairing key stayed saved, so the phone kept resuming with a pairing the laptop never trusted. The key is now removed again. Windows, Linux and Mac.
 - **Received files can no longer be named after the rest of Windows' device names.** `COM¹` to `COM³`, `LPT¹` to `LPT³`, `CONIN$` and `CONOUT$` are refused like `CON` and `COM1` already were, on the phone and on every laptop.
@@ -23,6 +46,9 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Security
 
+- **Mac: a link icon is fetched from the address that passed the public-address check.** The fetch used to look the site's name up again, so a name that changed its answer could point it at a private address; it now dials the checked address and verifies the certificate for the name.
+- **Phone: a forged QR code can no longer replace a paired laptop's key** by listing its own address ahead of the real one.
+- **Windows: the crash-record reader runs `wevtutil.exe` from the Windows system folder**, never a copy beside `Edgepad.exe`.
 - **Laptops: a wrong QR proof no longer uses up the pairing code.** Any device on the network could send a bad proof while **Pair a phone** was open and close the window before the owner's phone scanned it. Now only a right proof spends the code; wrong ones are refused and still count toward the pairing lock. Windows, Linux and Mac.
 - **CI:** every Claude workflow runs Haiku; write permissions are granted per job instead of per workflow; the release `publish` and `ci-ok` jobs have timeouts; the site deploy runs in the Production environment; the site gate fails on high or critical npm advisories.
 - **CI:** the secret scan also reads every line ever committed, so a secret deleted later still fails the gate; a release checks its own build attestation before publishing.

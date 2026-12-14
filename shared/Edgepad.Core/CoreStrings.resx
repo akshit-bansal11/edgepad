@@ -108,4 +108,15 @@
   <data name="LastConnected_Unknown" xml:space="preserve">
     <value>{0} · not connected since this update</value>
   </data>
+  <data name="Qr_Setting" xml:space="preserve">
+    <value>Pair with a QR code</value>
+  </data>
+  <data name="Qr_Risks" xml:space="preserve">
+    <value>Before you turn this on:
+• Whoever scans the code first pairs, with no question on this laptop.
+• Anyone who can see the code can scan it: someone behind you, a screen share, a call, a recording, a photo.
+• A paired phone controls this laptop (mouse, keyboard, clipboard, files, macros) until you forget it.
+• The code shows this laptop's name and network addresses.
+Only scan a code you watched appear on your own laptop.</value>
+  </data>
 </root>

@@ -242,6 +242,14 @@ public final class LinkResponder {
                 refuse("the owner is changing security settings, or this Mac is forgetting its phones")
                 return
             }
+            // The owner left "Pair with a QR code" off: no QR pairing at all, whatever the phone holds.
+            guard !isQr || qr?.allowed == true else {
+                _ = send(LinkWire.message(LinkWire.status(LinkWire.statusQrGone)))
+                finish(
+                    nil, outcome: .abandoned,
+                    "Refused to pair \(address) by QR code: pairing with a QR code is off on this Mac")
+                return
+            }
             // A QR pairing needs a QR code showing here now: an old one, or none, is refused before any key moves.
             guard !isQr || qr?.showing == true else {
                 _ = send(LinkWire.message(LinkWire.status(LinkWire.statusQrGone)))

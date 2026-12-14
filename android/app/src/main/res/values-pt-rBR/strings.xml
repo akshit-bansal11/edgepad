@@ -606,16 +606,14 @@
   <string name="notify_setting_hint">As notificações do notebook exigem a mesma chave ativada no menu do Edgepad no notebook.</string>
   <string name="whats_new_title">Novidades</string>
   <string name="whats_new_done">Entendi</string>
-  <string name="whats_new_530_seek">Voltar e avançar podem pular por segundos. Ative no layout de mídia.</string>
-  <string name="whats_new_530_nav">Os gestos podem executar Voltar e Avançar no notebook.</string>
-  <string name="whats_new_530_screens">Os ajustes têm uma página Telas e uma chave para reduzir o movimento.</string>
-  <string name="whats_new_530_hold">Segurar com um dedo continua arrastando. Você pode mudar para desenhar uma forma nos ajustes do trackpad.</string>
+  <string name="whats_new_542_looks">Cada sobreposição tem novos estilos, com fonte, tamanho, layout e cores próprios.</string>
+  <string name="whats_new_542_widgets">As sobreposições podem ficar na tela inicial como widgets, cada uma com seus próprios ajustes.</string>
+  <string name="whats_new_542_qr">Para parear por código QR, primeiro ative “Parear com código QR” no laptop.</string>
   <string name="macros_all">Todas</string>
   <string name="macros_scene_launch">Abrir todas</string>
   <string name="macros_scene_chip">Cena %1$s</string>
   <string name="surface_next_player">Próximo player</string>
   <string name="surface_previous_player">Player anterior</string>
-  <string name="widget_description">Teclas de mídia para o seu notebook</string>
   <string name="annotate_tool_shapes">Formas</string>
   <string name="annotate_tool_eraser">Borracha</string>
   <string name="annotate_tool_laser_pen">Caneta laser</string>
@@ -627,5 +625,6 @@
   <string name="scan_qr">Escanear QR</string>
   <string name="type_a_code">Digitar um código</string>
   <string name="link_qr_gone">Este código QR já foi usado ou expirou. Mostre um novo no laptop.</string>
+  <string name="qr_other_address">Este código QR mostra outro endereço para um laptop já pareado. Ele não foi usado.</string>
   <string name="camera_denied">O acesso à câmera está desativado para o Edgepad. Permita nas configurações do Android ou digite o código.</string>
 </resources>

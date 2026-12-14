@@ -17,6 +17,21 @@ class QrText(
     val hosts: List<InetAddress>,
     val name: String,
 ) {
+    /**
+     * The hosts this code may be dialled at, or null when it is refused. A laptop this phone has never paired with
+     * ([paired] false, nothing [known]) is dialled at every host the code names. For one already paired, only the
+     * hosts already [known] for it are dialled, so a forged code that adds its own address ahead of the real one
+     * cannot answer in the laptop's name and replace its key; a code naming none of them, or a laptop paired with no
+     * known address, is refused.
+     */
+    fun dialable(
+        known: List<InetAddress>,
+        paired: Boolean,
+    ): List<InetAddress>? {
+        if (!paired && known.isEmpty()) return hosts
+        return hosts.filter { it in known }.ifEmpty { null }
+    }
+
     companion object {
         const val PREFIX = "edgepad://pair?"
         const val SECRET_LENGTH = 16

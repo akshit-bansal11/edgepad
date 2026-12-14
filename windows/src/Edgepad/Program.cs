@@ -176,6 +176,7 @@ internal static partial class Program
             // Held for as long as this copy runs, so a second launch of this version can tell it is one.
             using var versionMark = new Mutex(initiallyOwned: false, SingleInstance.VersionMutexName(Version));
             Log.Write($"Edgepad {Version} starting");
+            CrashRecord.CopyNewAsync();
 
             // Up to 4.2.0 the files lived in Roaming. Moved before TrayContext builds the stores that read them, and
             // only once this copy holds the lock, so the copy that handed over is no longer writing them.

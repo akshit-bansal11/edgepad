@@ -13,9 +13,9 @@ enum class MediaPiece(
 ) {
     /**
      * The app's logo, the title and the time, with the progress line under them; the time and the line only when no
-     * corner scrubs. In landscape it sits between the Clock and System widgets' default boxes, its dots row included.
+     * corner scrubs. In landscape it sits at the top, above the widgets' default boxes.
      */
-    NOW_PLAYING(0.5f, 0.78f, 0.643f),
+    NOW_PLAYING(0.5f, 0.78f, 0.35f),
 
     /** Previous, play/pause and next in a row. */
     TRANSPORT(0.5f, 0.9f),

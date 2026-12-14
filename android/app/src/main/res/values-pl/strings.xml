@@ -620,16 +620,14 @@
   <string name="notify_setting_hint">Powiadomienia z laptopa wymagają włączenia tego samego przełącznika w menu Edgepad na laptopie.</string>
   <string name="whats_new_title">Co nowego</string>
   <string name="whats_new_done">Jasne</string>
-  <string name="whats_new_530_seek">Przeskok wstecz i do przodu może przeskakiwać o sekundy. Włącz to w układzie multimediów.</string>
-  <string name="whats_new_530_nav">Gesty mogą uruchamiać Wstecz i Dalej na laptopie.</string>
-  <string name="whats_new_530_screens">Ustawienia mają stronę Ekrany i przełącznik ograniczania ruchu.</string>
-  <string name="whats_new_530_hold">Przytrzymanie jednego palca nadal przeciąga. W ustawieniach gładzika możesz zmienić to na rysowanie kształtu.</string>
+  <string name="whats_new_542_looks">Każda nakładka ma nowe style, z własną czcionką, rozmiarem, układem i kolorami.</string>
+  <string name="whats_new_542_widgets">Nakładki mogą być na ekranie głównym jako widżety, każdy z własnymi ustawieniami.</string>
+  <string name="whats_new_542_qr">Aby sparować kodem QR, najpierw włącz na laptopie „Parowanie kodem QR”.</string>
   <string name="macros_all">Wszystkie</string>
   <string name="macros_scene_launch">Uruchom wszystkie</string>
   <string name="macros_scene_chip">Scena %1$s</string>
   <string name="surface_next_player">Następny odtwarzacz</string>
   <string name="surface_previous_player">Poprzedni odtwarzacz</string>
-  <string name="widget_description">Klawisze multimedialne dla laptopa</string>
   <string name="annotate_tool_shapes">Kształty</string>
   <string name="annotate_tool_eraser">Gumka</string>
   <string name="annotate_tool_laser_pen">Pióro laserowe</string>
@@ -641,5 +639,6 @@
   <string name="scan_qr">Skanuj QR</string>
   <string name="type_a_code">Wpisz kod</string>
   <string name="link_qr_gone">Ten kod QR został już użyty lub wygasł. Pokaż nowy na laptopie.</string>
+  <string name="qr_other_address">Ten kod QR podaje inny adres laptopa, który jest już sparowany. Nie został użyty.</string>
   <string name="camera_denied">Dostęp do aparatu jest wyłączony dla Edgepad. Zezwól na niego w ustawieniach Androida lub wpisz kod.</string>
 </resources>
