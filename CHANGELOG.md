@@ -29,6 +29,7 @@ No wire-protocol change: the protocol stays at version 6, and a 5.4.2 half works
 - **Phone: Settings › Laptops opens the Devices page with a way back.**
 - **Phone: the Dial feel preview shows the laptop's real volume**, not 50, and its frame reaches its corners.
 - **Phone: each Widgets switch and Presenter's Size row has its own icon.**
+- **Phone: with the screen off, Edgepad no longer connects and drops again every few minutes**, which showed the laptop's connected popup each time. A lost laptop is won back when the screen turns on.
 - **Phone: turning Stay connected on restarts a reconnect that had given up**, and a file that cannot be written leaves no empty entry in the gallery.
 - **Windows: VLC's play/pause icon follows a press on the phone at once**, instead of a second or two later.
 
