@@ -796,6 +796,12 @@ internal sealed class Shell : IDisposable
             return;
         }
 
+        // A second click on Install opens a second question; only the first yes installs.
+        if (installing)
+        {
+            return;
+        }
+
         installing = true;
         using var deadline = new CancellationTokenSource(UpdateDownload.AssetTimeout);
         installDeadline = deadline;
