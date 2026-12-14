@@ -328,7 +328,8 @@ internal fun ControlSurface.layoutNowPlaying(
 }
 
 /** The logo's width and its gap before the text, or nothing when the now-playing piece hides its app icon. */
-internal fun ControlSurface.logoRoom(): Float = if (nowLook.shows(OverlayPart.APP_ICON)) nowPx(LOGO_DP) + dp(Space.M) else 0f
+internal fun ControlSurface.logoRoom(): Float =
+    if (nowLook.shows(OverlayPart.APP_ICON)) nowPx(LOGO_DP) + dp(Space.M) else 0f
 
 internal fun ControlSurface.rebuildText() {
     val output = state.output
