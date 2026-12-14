@@ -6,6 +6,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **Phone and Mac: names you type stay as typed.** The keyboard no longer suggests or corrects a gamepad layout's name on the phone, and the Mac's macro editor no longer applies automatic spelling correction, text replacement or smart quotes to a macro's name, target, arguments or folder name. A curled quote broke a command, and a corrected name was changed without a word.
 - **Phone: the gamepad no longer shows a controller as ready after reconnecting to a laptop that cannot offer one.** The last laptop's answer was kept across a reconnect; it is now cleared with the rest of the link's state, and every laptop that knows the gamepad sends it again after the handshake. ([#129](https://github.com/akshit-bansal11/edgepad/issues/129))
 
 ### Security
