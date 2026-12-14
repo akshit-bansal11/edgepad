@@ -113,8 +113,10 @@ class ControlSurface(
     private val accent =
         controlColor ?: when {
             backdrop.themed -> palette.accent
+
             // The palette holds only the theme in use; a colour, gradient or image picks by its own lightness.
             backdrop.isDark -> ThemeColours.DARK_ACCENT
+
             else -> ThemeColours.LIGHT_ACCENT
         }
     private val onAccent =
