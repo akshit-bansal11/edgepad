@@ -81,7 +81,6 @@ import me.akshitbansal.edgepad.link.TetherProbe
 import me.akshitbansal.edgepad.link.TileStatus
 import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.addressProblem
-import me.akshitbansal.edgepad.link.blob.MediaIconStore
 import me.akshitbansal.edgepad.link.bluetoothTapHint
 import me.akshitbansal.edgepad.link.clipboardShare
 import me.akshitbansal.edgepad.link.decodeSaved
@@ -690,16 +689,7 @@ class MainActivity :
             link != null
         }
         LinkHooks.tileStatus = {
-            links.selected?.takeIf { it.connected }?.let {
-                val now = it.state
-                TileStatus(
-                    it.name,
-                    now.nowPlaying,
-                    now.app,
-                    now.flag(ControlId.MEDIA_POSITION),
-                    now.mediaIcons.get(MediaIconStore.ARTWORK),
-                )
-            }
+            links.selected?.takeIf { it.connected }?.let { TileStatus(it.name) }
         }
         LinkHooks.selectedState = { links.selected?.takeIf { it.connected }?.state }
         apps.events =
@@ -1819,7 +1809,7 @@ class MainActivity :
                         settings,
                         onToPhone = { toPhone ->
                             val target = if (toPhone) CaptureTarget.PHONE else CaptureTarget.LAPTOP
-                            CaptureInbox.install(contentResolver, target)
+                            CaptureInbox.install(applicationContext, target)
                             if (connected) manager.send(target.frame())
                         },
                         backLabel =

@@ -109,9 +109,6 @@ internal class WidgetKit(
     val metricNames = Array(StatMetric.entries.size) { context.getString(StatMetric.entries[it].label) }
     val cardGap = dp(WidgetPainter.CARD_GAP_DP)
 
-    /** A box shorter than this draws its one-line form. */
-    val compactBelow = dp(COMPACT_BELOW_DP)
-
     /** The stats history last taken from the laptop, read while drawing. */
     var stats: StatsRing? = null
 
@@ -262,7 +259,6 @@ internal class WidgetKit(
         const val LIGHT_CARD_ALPHA = 0xF2
         const val LIGHT_GROUND_INK = 0.5f
         const val LINE_DP = 2f
-        const val COMPACT_BELOW_DP = 56f
         const val WEIGHTS = 3
     }
 }

@@ -10,12 +10,11 @@ import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.text.TextPaint
 import android.util.TypedValue
-import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 
 /**
- * What the two media overlays draw with: the colours, the icons decoded once, the paints and the two sizes. The
+ * What the two media overlays draw with: the colours, the paints and the two sizes. The
  * style classes read it; [SurfacePainter] owns it. Nothing here allocates while drawing.
  */
 internal class MediaKit(
@@ -58,11 +57,6 @@ internal class MediaKit(
             textSize = sp(Type.MICRO) * nowScale
             color = readable
         }
-    val skipBackIcon = icon(context, R.drawable.ic_skip_back, ink)
-    val skipForwardIcon = icon(context, R.drawable.ic_skip_forward, ink)
-    val seekIcon = icon(context, R.drawable.ic_refresh_cw, ink)
-    val playIcon = icon(context, R.drawable.ic_play, onAccent)
-    val pauseIcon = icon(context, R.drawable.ic_pause, onAccent)
 
     // The tile toolkit: a style past the first draws in its design tile's units between beginTile and endTile.
     val tText = TextPaint(Paint.ANTI_ALIAS_FLAG)
@@ -128,9 +122,6 @@ internal class MediaKit(
             ACCENT_TOKEN -> accent
             else -> SurfacePainter.withAlpha(picked, OverlayCatalogue.colours(look.overlay)[index].alpha / OPAQUE)
         }
-
-    /** A now-playing dp, at that piece's size. */
-    fun nowPx(value: Float): Float = value * density * nowScale
 
     /** A transport dp, at that piece's size. */
     fun transportPx(value: Float): Float = value * density * transportScale

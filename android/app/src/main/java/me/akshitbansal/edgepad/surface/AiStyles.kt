@@ -170,9 +170,6 @@ object AiTiles {
     /** How many windows [slot] shows: one when the laptop reports only a week, else two. */
     internal fun rows(slot: WidgetSlot): Int = if (slot.ai[WidgetSlot.AI_WEEK].secondary.isEmpty()) 1 else 2
 
-    /** Every style has its own tile now, so none draws the old ring in a box [WidgetPainter] sizes itself. */
-    fun classic(look: OverlayLook): Boolean = false
-
     /** Both windows with their reset lines: the whole tile. */
     fun bounds(look: OverlayLook): TileBounds {
         val style = look.style.coerceIn(0, STYLES - 1)

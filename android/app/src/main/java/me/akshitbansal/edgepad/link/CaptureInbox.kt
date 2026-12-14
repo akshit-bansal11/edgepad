@@ -1,6 +1,6 @@
 package me.akshitbansal.edgepad.link
 
-import android.content.ContentResolver
+import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import me.akshitbansal.edgepad.protocol.ActionId
@@ -71,10 +71,11 @@ object CaptureInbox {
         private set
 
     fun install(
-        resolver: ContentResolver,
+        context: Context,
         chosen: CaptureTarget,
     ) {
-        if (store == null) store = GalleryStore(resolver)
+        // The app's resolver, never an activity's: this object outlives every activity.
+        if (store == null) store = GalleryStore(context.applicationContext.contentResolver)
         target = chosen
     }
 

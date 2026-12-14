@@ -717,10 +717,6 @@ internal class TransportStyles(
         private const val PLAY_GLOW_DROP_DP = 6f
         private const val PLAY_GLOW_ALPHA = 0.35f
 
-        /** A skip arrow, and a seek button's arrow; [PieceGeometry.transportBox] reads both. */
-        const val SKIP_DP = 24f
-        const val SEEK_DP = 34f
-
         // The colour parts, in [OverlayCatalogue.colours]' order for the transport.
         private const val PART_PLAY = 0
         private const val PART_PLAY_ICON = 1

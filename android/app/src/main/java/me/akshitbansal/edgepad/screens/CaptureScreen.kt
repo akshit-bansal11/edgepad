@@ -212,7 +212,7 @@ class CaptureScreen(
      * connection, and sent now, since the laptop may never have heard it on this link.
      */
     private fun destination(): View {
-        CaptureInbox.install(ui.context.contentResolver, target())
+        CaptureInbox.install(ui.context, target())
         if (available) send(target().frame())
         return ui.toggleChip(ui.string(R.string.capture_to_phone), settings.captureToPhone) { _, on ->
             settings.captureToPhone = on

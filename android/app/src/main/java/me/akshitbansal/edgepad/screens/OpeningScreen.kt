@@ -8,7 +8,6 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
-import android.provider.Settings.Global
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -162,7 +161,7 @@ object OpeningScreen {
         }
 
         val rest = listOf(versionLine, github, discord, hint)
-        val still = Global.getFloat(context.contentResolver, Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        val still = !Motion.enabled()
         if (!still) {
             name.alpha = 0f
             name.translationY = ui.dp(RISE_DP).toFloat()

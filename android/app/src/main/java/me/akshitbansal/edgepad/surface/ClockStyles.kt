@@ -142,9 +142,6 @@ object ClockTiles {
         bottom: Float,
     ) = TileBounds(left - PAD, top - PAD, right + PAD, bottom + PAD)
 
-    /** True while [look]'s style still draws in the classic box, which [WidgetPainter] sizes itself: never now. */
-    fun classic(look: OverlayLook): Boolean = false
-
     /** [look]'s tile in design units: its measured extents, or the whole design tile where it has none. */
     fun bounds(look: OverlayLook): TileBounds =
         BOUNDS.getOrNull(

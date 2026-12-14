@@ -2012,6 +2012,9 @@ class ControlSurface(
         cardSlide.cancel()
         removeCallbacks(switchUnanswered)
         removeCallbacks(rememberFace)
+        // A hold or a region select still pending would otherwise fire on a detached view and press the button again.
+        removeCallbacks(holdDue)
+        removeCallbacks(selectExpired)
         wake()
         airMouse?.release()
         releaseDrag()

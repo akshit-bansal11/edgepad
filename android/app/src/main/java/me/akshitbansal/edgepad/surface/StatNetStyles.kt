@@ -37,9 +37,6 @@ internal class StatItem {
 object StatNetTiles {
     const val UNIT_DP = 1f
 
-    /** True while [look]'s style still draws in the classic box, which [WidgetPainter] sizes itself. Never now. */
-    fun classic(look: OverlayLook): Boolean = false
-
     private const val STYLES = 21
     private const val MAX_ITEMS = 4
     private const val PAD = 4f
