@@ -170,6 +170,8 @@ object GamepadLayoutScreen {
             // rows tall inside a popup, and it is the only thing that says the list goes on past it.
             val list =
                 ScrollView(ui.context).apply {
+                    // At the list's end a drag carries on into the sheet's own scroller, so the list never traps a thumb.
+                    isNestedScrollingEnabled = true
                     addView(
                         ui.choices(layoutLabels(ui.context, names), names.indexOf(current)) { i -> onPick(names[i]) },
                     )
