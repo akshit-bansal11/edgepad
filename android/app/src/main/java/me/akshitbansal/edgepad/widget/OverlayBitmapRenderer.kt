@@ -242,10 +242,13 @@ class OverlayBitmapRenderer(
         return true
     }
 
-    /** No laptop, or nothing for this overlay to show: the card says "Not connected". */
+    /**
+     * No laptop, or nothing for a clock, stats, network or AI overlay to show: the card says "Not connected". A media
+     * overlay with a laptop linked is always drawn: with nothing playing it says so, and Media buttons keep their keys.
+     */
     private fun blank(): Boolean {
         if (!connected) return true
-        val painter = widgets ?: return !hasMedia
+        val painter = widgets ?: return false
         return painter.blank
     }
 

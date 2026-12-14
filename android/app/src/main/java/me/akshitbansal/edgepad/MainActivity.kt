@@ -1007,6 +1007,7 @@ class MainActivity :
             LinkHooks.sendToSelected = null
             LinkHooks.tileStatus = null
             LinkHooks.selectedState = null
+            ScreenWatch.stop(applicationContext, manager)
             manager.shutDown()
             LinkService.stop(applicationContext)
             OverlayWidgetHub.onSelectionOrLinkChanged(applicationContext)
@@ -4129,13 +4130,16 @@ class MainActivity :
  */
 private object ScreenWatch {
     private var receiver: BroadcastReceiver? = null
+    private var bound: LaptopConnections? = null
 
     fun start(
         app: Context,
         manager: LaptopConnections,
     ) {
         manager.screenOn = (app.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
-        if (receiver != null) return
+        if (receiver != null && bound === manager) return
+        // A new activity with a new manager: the watch moves to it, never left on the one that was shut down.
+        receiver?.let(app::unregisterReceiver)
         val watch =
             object : BroadcastReceiver() {
                 override fun onReceive(
@@ -4148,6 +4152,7 @@ private object ScreenWatch {
         val filter = IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF) }
         app.registerReceiver(watch, filter)
         receiver = watch
+        bound = manager
     }
 
     fun stop(
@@ -4156,6 +4161,7 @@ private object ScreenWatch {
     ) {
         receiver?.let(app::unregisterReceiver)
         receiver = null
+        bound = null
         manager.screenOn = true
     }
 }
