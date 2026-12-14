@@ -7,6 +7,7 @@ import android.bluetooth.BluetoothClass
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.content.ActivityNotFoundException
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -17,6 +18,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.provider.Settings.Global
@@ -888,6 +890,7 @@ class MainActivity :
             shownNotice = null
             LinkService.stop(applicationContext)
             manager.keepAlive = false
+            ScreenWatch.stop(applicationContext, manager)
             if (!started) lingerLinks()
             return
         }
@@ -903,6 +906,7 @@ class MainActivity :
         shownNotice = if (starting) notice.copy(cover = null) else notice
         // The process is held, so a laptop that drops in the background is still won back; see LaptopConnections.
         manager.keepAlive = true
+        ScreenWatch.start(applicationContext, manager)
     }
 
     /**
@@ -992,6 +996,7 @@ class MainActivity :
             links.events =
                 KeptEvents(links) {
                     links.keepAlive = false
+                    ScreenWatch.stop(app, links)
                     LinkSession.kept = null
                     LinkService.stop(app)
                 }
@@ -4115,5 +4120,42 @@ class MainActivity :
         /** What the laptop's pairing prompt calls this phone: the name set in the phone's settings, else its model. */
         private fun phoneName(context: Context): String =
             Global.getString(context.contentResolver, Global.DEVICE_NAME) ?: Build.MODEL
+    }
+}
+
+/**
+ * Tells [LaptopConnections.screenOn] about the phone's screen while Stay connected holds the process. It holds only the
+ * manager, never an activity, so it outlives one; start and stop are safe to repeat.
+ */
+private object ScreenWatch {
+    private var receiver: BroadcastReceiver? = null
+
+    fun start(
+        app: Context,
+        manager: LaptopConnections,
+    ) {
+        manager.screenOn = (app.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
+        if (receiver != null) return
+        val watch =
+            object : BroadcastReceiver() {
+                override fun onReceive(
+                    context: Context,
+                    intent: Intent,
+                ) {
+                    manager.screenOn = intent.action == Intent.ACTION_SCREEN_ON
+                }
+            }
+        val filter = IntentFilter(Intent.ACTION_SCREEN_ON).apply { addAction(Intent.ACTION_SCREEN_OFF) }
+        app.registerReceiver(watch, filter)
+        receiver = watch
+    }
+
+    fun stop(
+        app: Context,
+        manager: LaptopConnections,
+    ) {
+        receiver?.let(app::unregisterReceiver)
+        receiver = null
+        manager.screenOn = true
     }
 }

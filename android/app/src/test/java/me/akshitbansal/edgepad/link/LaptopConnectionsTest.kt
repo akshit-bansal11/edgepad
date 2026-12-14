@@ -870,6 +870,18 @@ class LaptopConnectionsTest {
         assertEquals(1, made.size)
     }
 
+    @Test
+    fun aLostLaptopWaitsForTheScreenAndRetriesAtOnceWhenItComesOn() {
+        manager.keepAlive = true
+        manager.foreground = false
+        manager.screenOn = false
+        up(1).drop()
+        scheduler.advance(LaptopConnections.RETRY_DELAY_MS * 2)
+        assertEquals(1, made.size)
+        manager.screenOn = true
+        assertEquals(2, made.size)
+    }
+
     private class FakeLink(
         val target: Target,
         val events: LinkEvents,

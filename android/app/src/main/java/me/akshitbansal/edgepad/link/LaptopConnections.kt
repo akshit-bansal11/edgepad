@@ -161,6 +161,16 @@ class LaptopConnections(
             refreshRetries()
         }
 
+    /**
+     * The phone's screen is on. The timers stop while the CPU sleeps with it off, so a retry would connect and then
+     * leave the link unpinged until the laptop drops it: retries wait for the screen. A working link is left alone.
+     */
+    var screenOn = true
+        set(value) {
+            field = value
+            refreshRetries()
+        }
+
     /** The "Reconnect" setting. */
     var reconnect = false
         set(value) {
@@ -505,7 +515,7 @@ class LaptopConnections(
     }
 
     /** Retries run on screen, or in the background while [keepAlive] holds the process. */
-    private val retrying: Boolean get() = foreground || keepAlive
+    private val retrying: Boolean get() = (foreground || keepAlive) && screenOn
 
     private fun scheduleRetry(
         laptop: Laptop,
