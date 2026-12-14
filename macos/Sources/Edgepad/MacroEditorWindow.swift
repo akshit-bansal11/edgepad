@@ -315,6 +315,10 @@ final class MacroEditorWindow: NSObject, NSTextFieldDelegate, NSTableViewDataSou
             icon: icon ?? old.icon, kind: kind ?? old.kind, folder: folder ?? old.folder)
     }
 
+    func controlTextDidBeginEditing(_ notification: Notification) {
+        typeAsTyped(notification)
+    }
+
     /// Keeps the name to what survives the trip to the phone as the owner types, rather than letting the store cut
     /// a name they watched themselves type. Every field is written back to the list as it changes.
     func controlTextDidChange(_ notification: Notification) {
@@ -633,6 +637,10 @@ private final class FolderEditor: NSObject, NSTextFieldDelegate, NSTableViewData
             name: name ?? old.name, scene: isScene, closeOthers: isScene && (closeOthers ?? old.closeOthers))
     }
 
+    func controlTextDidBeginEditing(_ notification: Notification) {
+        typeAsTyped(notification)
+    }
+
     func controlTextDidChange(_ notification: Notification) {
         guard !filling, let row = selected else { return }
         while name.stringValue.utf8.count > MacroStore.maxNameBytes {
@@ -674,4 +682,14 @@ private final class FolderEditor: NSObject, NSTextFieldDelegate, NSTableViewData
             select(min(row, entries.count - 1))
         }
     }
+}
+
+/// Names, paths, arguments and text to type are taken exactly as typed: macOS's automatic correction, text
+/// replacement and smart quotes would rewrite them without saying so, and a curled quote breaks a command.
+private func typeAsTyped(_ notification: Notification) {
+    guard let editor = notification.userInfo?["NSFieldEditor"] as? NSTextView else { return }
+    editor.isAutomaticSpellingCorrectionEnabled = false
+    editor.isAutomaticTextReplacementEnabled = false
+    editor.isAutomaticQuoteSubstitutionEnabled = false
+    editor.isAutomaticDashSubstitutionEnabled = false
 }
