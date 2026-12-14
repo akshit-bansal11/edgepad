@@ -587,10 +587,9 @@
   <string name="notify_setting_hint">Dizüstü bildirimleri için dizüstündeki Edgepad menüsünde de aynı anahtarın açık olması gerekir.</string>
   <string name="whats_new_title">Yenilikler</string>
   <string name="whats_new_done">Anladım</string>
-  <string name="whats_new_530_seek">Geri ve ileri atlama saniye cinsinden atlayabilir. Medya düzeninde açın.</string>
-  <string name="whats_new_530_nav">Hareketler dizüstü bilgisayarda Geri ve İleri işlemlerini çalıştırabilir.</string>
-  <string name="whats_new_530_screens">Ayarlarda bir Ekranlar sayfası ve hareketi azaltma anahtarı var.</string>
-  <string name="whats_new_530_hold">Tek parmakla basılı tutma yine sürükler. İzleme dörtgeni ayarlarından şekil çizmeyi seçebilirsiniz.</string>
+  <string name="whats_new_542_looks">Her katmanın kendi yazı tipi, boyutu, düzeni ve renkleriyle yeni stilleri var.</string>
+  <string name="whats_new_542_widgets">Katmanlar ana ekranınıza, her biri kendi ayarlarıyla, widget olarak eklenebilir.</string>
+  <string name="whats_new_542_qr">QR kodla eşleştirmek için önce dizüstü bilgisayarda “QR koduyla eşleştir” seçeneğini açın.</string>
   <string name="macros_all">Tümü</string>
   <string name="macros_scene_launch">Tümünü başlat</string>
   <string name="macros_scene_chip">Sahne %1$s</string>

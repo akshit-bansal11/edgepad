@@ -607,10 +607,9 @@
   <string name="notify_setting_hint">Laptop notifications need the same switch turned on in the laptop’s Edgepad menu.</string>
   <string name="whats_new_title">What’s new</string>
   <string name="whats_new_done">Got it</string>
-  <string name="whats_new_530_seek">Skip back and forward can jump by seconds. Switch it on in Media layout.</string>
-  <string name="whats_new_530_nav">Gestures can run Back and Forward on the laptop.</string>
-  <string name="whats_new_530_screens">Settings has a Screens page and a Reduce motion switch.</string>
-  <string name="whats_new_530_hold">A one-finger hold still drags. Change it to draw a shape in the Trackpad settings.</string>
+  <string name="whats_new_542_looks">Every overlay has new styles, with its own font, size, layout and colours.</string>
+  <string name="whats_new_542_widgets">Overlays can go on your home screen as widgets, each with its own settings.</string>
+  <string name="whats_new_542_qr">To pair by QR code, first turn on Pair with a QR code on the laptop.</string>
   <!-- 5.4.0: macro folders and scenes, the player swipe on the card, the home-screen widget. -->
   <string name="macros_all">All</string>
   <string name="macros_scene_launch">Launch all</string>

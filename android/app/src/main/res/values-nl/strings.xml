@@ -592,10 +592,9 @@
   <string name="notify_setting_hint">Laptopmeldingen hebben dezelfde schakelaar nodig in het Edgepad-menu van de laptop.</string>
   <string name="whats_new_title">Nieuw</string>
   <string name="whats_new_done">Begrepen</string>
-  <string name="whats_new_530_seek">Terug- en vooruitspringen kan per seconden springen. Zet het aan in de media-indeling.</string>
-  <string name="whats_new_530_nav">Gebaren kunnen op de laptop Terug en Vooruit uitvoeren.</string>
-  <string name="whats_new_530_screens">Instellingen heeft een pagina Schermen en een schakelaar om beweging te verminderen.</string>
-  <string name="whats_new_530_hold">Eén vinger vasthouden sleept nog steeds. In de trackpadinstellingen kun je kiezen om een vorm te tekenen.</string>
+  <string name="whats_new_542_looks">Elke overlay heeft nieuwe stijlen, met een eigen lettertype, grootte, indeling en kleuren.</string>
+  <string name="whats_new_542_widgets">Overlays kun je als widget op je startscherm zetten, elk met eigen instellingen.</string>
+  <string name="whats_new_542_qr">Om te koppelen met een QR-code, zet je eerst op de laptop “Koppelen met een QR-code” aan.</string>
   <string name="macros_all">Alle</string>
   <string name="macros_scene_launch">Alles starten</string>
   <string name="macros_scene_chip">Scène %1$s</string>

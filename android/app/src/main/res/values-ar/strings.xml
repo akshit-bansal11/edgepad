@@ -646,10 +646,9 @@
   <string name="notify_setting_hint">تتطلب إشعارات اللابتوب تشغيل المفتاح نفسه في قائمة Edgepad على اللابتوب.</string>
   <string name="whats_new_title">ما الجديد</string>
   <string name="whats_new_done">حسنًا</string>
-  <string name="whats_new_530_seek">يمكن للتخطي للخلف وللأمام أن يقفز بالثواني. فعّله في تخطيط الوسائط.</string>
-  <string name="whats_new_530_nav">يمكن للإيماءات تشغيل الرجوع والتقدم على الكمبيوتر المحمول.</string>
-  <string name="whats_new_530_screens">تحتوي الإعدادات على صفحة الشاشات ومفتاح لتقليل الحركة.</string>
-  <string name="whats_new_530_hold">الضغط المطوّل بإصبع واحد ما زال يسحب. يمكنك تغييره لرسم شكل في إعدادات لوحة اللمس.</string>
+  <string name="whats_new_542_looks">لكل تراكب أنماط جديدة، بخط وحجم وتخطيط وألوان خاصة به.</string>
+  <string name="whats_new_542_widgets">يمكن وضع التراكبات على شاشتك الرئيسية كأدوات، ولكل منها إعداداتها الخاصة.</string>
+  <string name="whats_new_542_qr">للإقران برمز QR، فعّل أولًا “الإقران برمز QR” على اللابتوب.</string>
   <string name="macros_all">الكل</string>
   <string name="macros_scene_launch">تشغيل الكل</string>
   <string name="macros_scene_chip">مشهد %1$s</string>
