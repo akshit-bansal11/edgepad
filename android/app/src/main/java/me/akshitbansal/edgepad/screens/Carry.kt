@@ -233,8 +233,8 @@ object Carry {
     fun cancel() {
         val host = hostRef.get() ?: return
         // After Android rebuilds the activity (a rotation, a theme change) this can still be the old page holder,
-        // out of its window. AndroidX then compares a null window id and throws, every time the new activity opens (#187).
-        // A detached holder has nothing on screen to finish, so it is let go.
+        // out of its window. AndroidX then compares a null window id and throws, every time the new activity opens
+        // (#187). A detached holder has nothing on screen to finish, so it is let go.
         if (!host.isAttachedToWindow) {
             hostRef.clear()
             return
