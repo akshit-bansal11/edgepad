@@ -19,6 +19,7 @@ import me.akshitbansal.edgepad.update.Updates
 import kotlin.concurrent.thread
 
 // The update check, its row in Settings and the install, as extensions on the activity.
+
 /**
  * Asks GitHub which release is newest, off the main thread, and remembers the answer. The answer is
  * stored from the worker so that it survives a rotation mid-check, which the row's text does not.
