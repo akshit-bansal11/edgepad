@@ -42,9 +42,7 @@ public final class Favicons {
 
     /// `icons/` beside `macros.txt`.
     public static func forCurrentUser() -> Favicons {
-        let support =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.path
-            ?? NSHomeDirectory() + "/Library/Application Support"
+        let support = AppSupport.path
         return Favicons(folder: URL(fileURLWithPath: support + "/Edgepad/icons"))
     }
 

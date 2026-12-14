@@ -70,9 +70,7 @@ public final class PairedLinks {
     }
 
     public static func forCurrentUser() -> PairedLinks {
-        let support =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.path
-            ?? NSHomeDirectory() + "/Library/Application Support"
+        let support = AppSupport.path
         return PairedLinks(path: support + "/Edgepad/paired-links.txt", store: KeychainSecretStore())
     }
 
@@ -284,8 +282,8 @@ public final class PairedLinks {
         store?.delete(Self.keychainItem)
         keys = [:]
         // The old file too, or the next start would move its phones back in.
-        let oldCleared = clear(legacyPath)
-        let cleared = clear(path)
+        let oldCleared = deleteOrEmpty(legacyPath, what: "paired phones")
+        let cleared = deleteOrEmpty(path, what: "paired phones")
         guard oldCleared && cleared else {
             forgetFailed = true
             return false
@@ -387,31 +385,6 @@ public final class PairedLinks {
         } catch {
             return isAbsent(error, at: file) ? nil : error.localizedDescription
         }
-    }
-
-    /// Deletes `file` or, failing that, empties it; false, logged, when neither worked.
-    private func clear(_ file: String) -> Bool {
-        do {
-            try FileManager.default.removeItem(atPath: file)
-        } catch let deleteError {
-            if !isAbsent(deleteError, at: file) {
-                do {
-                    guard let handle = FileHandle(forWritingAtPath: file) else {
-                        throw CocoaError(.fileWriteUnknown)
-                    }
-                    try handle.truncate(atOffset: 0)
-                    try handle.close()
-                    Log.write(
-                        "The paired phones' file could not be deleted at \(file) and was emptied instead: "
-                            + deleteError.localizedDescription)
-                } catch {
-                    Log.write(
-                        "The paired phones could not be forgotten at \(file): " + deleteError.localizedDescription)
-                    return false
-                }
-            }
-        }
-        return true
     }
 
     /// Moves 5.2.9's `paired-links.txt` into `pairings.txt`, once per run, losing nothing: the old file is read, the

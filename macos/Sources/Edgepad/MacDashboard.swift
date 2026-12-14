@@ -35,9 +35,7 @@ final class MacDashboard {
 
     /// - Parameter version: This app's version, stamped into the plugin copies.
     init(version: String) {
-        let support =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.path
-            ?? NSHomeDirectory() + "/Library/Application Support"
+        let support = AppSupport.path
         folder = support + "/Edgepad"
         settings = IntegrationSettings(path: folder + "/" + IntegrationSettings.fileName)
         // bundle.sh copies plugins/edgepad here; a build without it fails Connect with a logged reason, nothing more.

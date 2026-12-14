@@ -14,9 +14,7 @@ enum MacTransfers {
 
     /// Where a file still arriving, or cut short, is kept; the receiver deletes parts after a week.
     static var partialFolder: String {
-        let support =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.path
-            ?? NSHomeDirectory() + "/Library/Application Support"
+        let support = AppSupport.path
         return support + "/Edgepad/Partial"
     }
 

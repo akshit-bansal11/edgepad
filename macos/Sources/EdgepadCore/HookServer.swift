@@ -223,12 +223,7 @@ public final class HookServer {
     static func sameToken(_ presented: String, _ expected: String) -> Bool {
         let given = Array(presented.utf8)
         let wanted = Array(expected.utf8)
-        guard given.count == wanted.count, !wanted.isEmpty else { return false }
-        var difference: UInt8 = 0
-        for index in 0..<wanted.count {
-            difference |= given[index] ^ wanted[index]
-        }
-        return difference == 0
+        return !wanted.isEmpty && LinkCrypto.fixedTimeEquals(given, wanted)
     }
 
     private func heard(_ agent: String) {

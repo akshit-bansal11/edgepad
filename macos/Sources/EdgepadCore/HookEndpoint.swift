@@ -32,9 +32,7 @@ public final class HookEndpoint {
 
     /// `~/Library/Application Support/Edgepad/hook.json`, where the hook client looks.
     public static func defaultFile() -> String {
-        let support =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.path
-            ?? NSHomeDirectory() + "/Library/Application Support"
+        let support = AppSupport.path
         return support + "/Edgepad/" + fileName
     }
 
@@ -73,10 +71,7 @@ public final class HookEndpoint {
     static func newToken() -> String {
         var generator = SystemRandomNumberGenerator()
         let bytes = (0..<32).map { _ in UInt8.random(in: 0...255, using: &generator) }
-        return Data(bytes).base64EncodedString()
-            .replacingOccurrences(of: "+", with: "-")
-            .replacingOccurrences(of: "/", with: "_")
-            .replacingOccurrences(of: "=", with: "")
+        return QrText.base64Url(bytes)
     }
 
     private func write(_ token: String) -> String? {

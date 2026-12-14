@@ -71,9 +71,7 @@ public final class TrustStore {
     }
 
     public static func forCurrentUser(connections: LastConnected? = nil) -> TrustStore {
-        let support =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.path
-            ?? NSHomeDirectory() + "/Library/Application Support"
+        let support = AppSupport.path
         return TrustStore(path: support + "/Edgepad/trusted-phone.txt", connections: connections)
     }
 
@@ -224,30 +222,10 @@ public final class TrustStore {
             unsaved = []
             declined = nil
             denied = []
-            do {
-                try FileManager.default.removeItem(atPath: path)
-            } catch let deleteError {
-                if !isAbsent(deleteError, at: path) {
-                    // A blank file already means nothing is trusted, and emptying needs different rights from
-                    // deleting. It is done in place: an atomic write would need the directory permission the
-                    // delete just lacked.
-                    do {
-                        guard let handle = FileHandle(forWritingAtPath: path) else {
-                            throw CocoaError(.fileWriteUnknown)
-                        }
-                        try handle.truncate(atOffset: 0)
-                        try handle.close()
-                        Log.write(
-                            "The trusted phones' file could not be deleted at \(path) and was emptied instead: "
-                                + deleteError.localizedDescription)
-                    } catch {
-                        Log.write(
-                            "The trusted phones could not be forgotten at \(path), as it could not be emptied either: "
-                                + deleteError.localizedDescription)
-                        forgetFailed = true
-                        return false
-                    }
-                }
+            // A blank file already means nothing is trusted.
+            guard deleteOrEmpty(path, what: "trusted phones") else {
+                forgetFailed = true
+                return false
             }
             forgetFailed = false
             return true

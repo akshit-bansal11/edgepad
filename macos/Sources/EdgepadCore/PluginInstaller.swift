@@ -188,9 +188,7 @@ public final class PluginInstaller {
 
     /// `~/Library/Application Support/Edgepad/plugins`.
     public static func defaultRoot() -> String {
-        let support =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.path
-            ?? NSHomeDirectory() + "/Library/Application Support"
+        let support = AppSupport.path
         return support + "/Edgepad/plugins"
     }
 

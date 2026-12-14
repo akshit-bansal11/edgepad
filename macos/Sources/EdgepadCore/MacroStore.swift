@@ -151,9 +151,7 @@ public final class MacroStore {
     public static func forCurrentUser(
         launcher: MacroLauncher?, icons: MacroIconSource?, windows: MacroWindows?
     ) -> MacroStore {
-        let support =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.path
-            ?? NSHomeDirectory() + "/Library/Application Support"
+        let support = AppSupport.path
         return MacroStore(path: support + "/Edgepad/macros.txt", launcher: launcher, icons: icons, windows: windows)
     }
 

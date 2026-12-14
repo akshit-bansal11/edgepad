@@ -70,8 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// Percent of the update downloaded so far, for a menu that opens mid-download. Main thread only.
     private var updatePercent = 0
     private let updateChoice = UpdateChoice(
-        path: (FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.path
-            ?? NSHomeDirectory() + "/Library/Application Support") + "/Edgepad/update-choice.txt")
+        path: AppSupport.path + "/Edgepad/update-choice.txt")
     /// The menu-bar item may stay clickable under the app-modal alert, and a second Forget would lift the hold while
     /// the first was still open.
     private var forgetting = false

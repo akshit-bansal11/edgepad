@@ -15,9 +15,7 @@ public final class LastConnected: @unchecked Sendable {
     }
 
     public static func forCurrentUser() -> LastConnected {
-        let support =
-            FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?.path
-            ?? NSHomeDirectory() + "/Library/Application Support"
+        let support = AppSupport.path
         return LastConnected(path: support + "/Edgepad/last-connected.txt")
     }
 
