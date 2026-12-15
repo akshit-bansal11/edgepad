@@ -29,6 +29,7 @@ import me.akshitbansal.edgepad.surface.RulerPainter
 import me.akshitbansal.edgepad.surface.dialSign
 import me.akshitbansal.edgepad.windowBounds
 import me.akshitbansal.edgepad.windowInsetsOrNull
+import me.akshitbansal.edgepad.withAppTheme
 import kotlin.math.roundToInt
 import android.provider.Settings as SystemSettings
 
@@ -52,6 +53,7 @@ class FloatingDials(
     private var shownWidth = 0
     private var shownHeight = 0
     private var shownScale = 1f
+    private var shownColors = IntArray(0)
     private val rebuild = Runnable { show() }
     private val muteText = app.getString(R.string.surface_mute)
     private val unknownText = app.getString(R.string.surface_unknown)
@@ -73,7 +75,11 @@ class FloatingDials(
         val height = bounds.height()
         val specs = specs()
         val fontScale = app.resources.configuration.fontScale
-        val same = specs == shownSpecs && width == shownWidth && height == shownHeight && fontScale == shownScale
+        val colors = colors()
+        // The colours are part of "the same": a theme change must rebuild the windows, not keep the old ink.
+        val same =
+            specs == shownSpecs && width == shownWidth && height == shownHeight && fontScale == shownScale &&
+                colors.contentEquals(shownColors)
         if (isShown && same) return
         hide()
         if (specs.isEmpty() || width <= 0 || height <= 0) return
@@ -81,6 +87,7 @@ class FloatingDials(
         shownWidth = width
         shownHeight = height
         shownScale = fontScale
+        shownColors = colors
         val insets = windowManager.windowInsetsOrNull()
         var corner = 0
         if (insets != null) for (position in CORNER_POSITIONS) corner = maxOf(corner, insets.cornerRadius(position))
@@ -103,7 +110,6 @@ class FloatingDials(
         DialSpan.compute(centres, half, perimeter.length, FloatArray(0), DIAL_GAP_DP * density, after, before)
         applyState()
         val depth = (RulerGeometry.reach(settings.dialHeight) + labelRoomDp(fontScale)) * density
-        val colors = colors()
         for (i in dials.indices) {
             val bounds = DialBounds.of(perimeter, centres[i], before[i], after[i], depth)
             dials[i].sign = dialSign(settings, perimeter, dials[i].kind, centres[i])
@@ -214,7 +220,10 @@ class FloatingDials(
     }
 
     private fun colors(): IntArray {
-        val palette = Palette.of(app)
+        // Through withAppTheme: the application context carries the system's night mode, while the app's
+        // Light/Dark choice lives on the activity as a configuration override (see Platform.kt). From
+        // Android 12 setApplicationNightMode covers the process and withAppTheme hands the context back.
+        val palette = Palette.of(app.withAppTheme())
         val ink = settings.controlColor ?: palette.ink
         val accent = settings.controlColor ?: palette.accent
         return intArrayOf(ink, accent, ink and RGB_MASK or DIM_ALPHA)

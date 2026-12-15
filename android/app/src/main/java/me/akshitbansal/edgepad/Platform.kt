@@ -5,13 +5,16 @@ import android.content.res.Configuration
 import android.graphics.Insets
 import android.graphics.Rect
 import android.os.Build
+import android.os.Bundle
 import android.util.DisplayMetrics
 import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.Window
 import android.view.WindowInsets
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityNodeProvider
 import java.util.WeakHashMap
 
 // The few places where Android 10 (minSdk 29) has no API that Android 11, 12 or 13 added. Each one keeps the
@@ -24,14 +27,21 @@ import java.util.WeakHashMap
  */
 var View.stateDescriptionCompat: CharSequence?
     get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) stateDescription else stateDescriptions[this]
+
+    @Suppress("DEPRECATION")
     set(value) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             stateDescription = value
         } else {
+            // Announced as it changes: from Android 11 the platform sends a content-change event TalkBack
+            // reads out, and the move and refusal messages (DeckPage, ShapeDrawScreen) rely on being spoken.
+            // Writing only to the map left every change on Android 10 silent.
+            val changed = stateDescriptions[this] != value
             stateDescriptions[this] = value
             if (accessibilityDelegate !is StateDescriptionDelegate) {
                 accessibilityDelegate = StateDescriptionDelegate(accessibilityDelegate)
             }
+            if (changed && value != null) announceForAccessibility(value)
         }
     }
 
@@ -54,6 +64,72 @@ private class StateDescriptionDelegate(
         val state = stateDescriptions[host] ?: return
         info.contentDescription = listOfNotNull(info.contentDescription, state).joinToString(", ")
     }
+
+    // Every other hook forwards to the wrapped delegate as well: wrapping only the node-info hook left
+    // TalkBack's actions falling through to this class's base implementation on Android 10, so Move earlier,
+    // Move later and Close on a macro tile (Deck) and Expand/Collapse on the Data uses headers did nothing.
+    override fun performAccessibilityAction(
+        host: View,
+        action: Int,
+        arguments: Bundle?,
+    ): Boolean =
+        wrapped?.performAccessibilityAction(host, action, arguments)
+            ?: super.performAccessibilityAction(host, action, arguments)
+
+    override fun sendAccessibilityEvent(
+        host: View,
+        eventType: Int,
+    ) {
+        if (wrapped != null) {
+            wrapped.sendAccessibilityEvent(host, eventType)
+        } else {
+            super.sendAccessibilityEvent(host, eventType)
+        }
+    }
+
+    override fun sendAccessibilityEventUnchecked(
+        host: View,
+        event: AccessibilityEvent,
+    ) {
+        if (wrapped != null) {
+            wrapped.sendAccessibilityEventUnchecked(host, event)
+        } else {
+            super.sendAccessibilityEventUnchecked(host, event)
+        }
+    }
+
+    override fun getAccessibilityNodeProvider(host: View): AccessibilityNodeProvider? =
+        wrapped?.getAccessibilityNodeProvider(host) ?: super.getAccessibilityNodeProvider(host)
+
+    override fun onInitializeAccessibilityEvent(
+        host: View,
+        event: AccessibilityEvent,
+    ) {
+        if (wrapped != null) {
+            wrapped.onInitializeAccessibilityEvent(host, event)
+        } else {
+            super.onInitializeAccessibilityEvent(host, event)
+        }
+    }
+
+    override fun onPopulateAccessibilityEvent(
+        host: View,
+        event: AccessibilityEvent,
+    ) {
+        if (wrapped != null) {
+            wrapped.onPopulateAccessibilityEvent(host, event)
+        } else {
+            super.onPopulateAccessibilityEvent(host, event)
+        }
+    }
+
+    override fun onRequestSendAccessibilityEvent(
+        group: android.view.ViewGroup,
+        host: View,
+        event: AccessibilityEvent,
+    ): Boolean =
+        wrapped?.onRequestSendAccessibilityEvent(group, host, event)
+            ?: super.onRequestSendAccessibilityEvent(group, host, event)
 }
 
 /** [AccessibilityNodeInfo.setStateDescription] is Android 11; on 10 the state joins the node's description. */
@@ -108,7 +184,9 @@ val hapticReject: Int
 
 /**
  * The system bars and the display cutout together: by type from Android 11, and on Android 10 from the whole
- * window's insets, which is all the platform reports. [WindowInsets.Type] does not exist on 10.
+ * window's insets, which is all the platform reports. [WindowInsets.Type] does not exist on 10. These are the
+ * insets as they stand, 0 for a bar immersive mode hides, matching the typed call; the pre-30 windows set no
+ * layout-stable flag (see hideBars), without which Android 10 would keep reporting the bars at full size.
  */
 fun WindowInsets.barsAndCutout(): Insets =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -126,21 +204,42 @@ private fun legacyBarsAndCutout(insets: WindowInsets): Insets =
         maxOf(insets.systemWindowInsetBottom, insets.displayCutout?.safeInsetBottom ?: 0),
     )
 
-/** The keyboard's height; on Android 10 the window's bottom inset already includes it. */
+/** The keyboard's height from Android 11; before that the insets carry no IME type, so this reads 0. */
 fun WindowInsets.imeBottom(): Int =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) getInsets(WindowInsets.Type.ime()).bottom else 0
 
-/** The status bar's height, hidden or not; Android 10 keeps the layout stable, so its inset stays. */
-fun WindowInsets.statusBarTop(): Int =
+/**
+ * The keyboard's height on Android 10, where the window does not resize for it: no windowSoftInputMode is
+ * declared, and the immersive full-screen flags hold the window at full size, so the bottom inset stays at
+ * the navigation bar's and a bottom field stays behind the keys (checked on a Galaxy S9, Android 10: the
+ * inset did not grow when the keyboard opened). The height is what the visible display frame has lost from
+ * the bottom of this view. When a window does resize, the visible frame ends at this view's bottom and this
+ * reads 0, while the bottom inset already includes the keyboard, so callers take the larger of the two.
+ */
+fun View.legacyImeBottom(): Int {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return 0
+    val visible = Rect()
+    getWindowVisibleDisplayFrame(visible)
+    return maxOf(0, height - visible.bottom)
+}
+
+/**
+ * The status bar's height, hidden or not: ignoring visibility from Android 11, the stable inset before it.
+ * [fallbackTop] is a caller-supplied height for builds where the stable inset never reaches a content view
+ * (on a Galaxy S9 it reads 0 at the page root even though the window manager reports the bar's height).
+ */
+fun WindowInsets.statusBarTop(fallbackTop: Int = 0): Int =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top
     } else {
-        legacyStatusBarTop(this)
+        legacyStatusBarTop(this, fallbackTop)
     }
 
 @Suppress("DEPRECATION")
-private fun legacyStatusBarTop(insets: WindowInsets): Int =
-    maxOf(insets.systemWindowInsetTop, insets.displayCutout?.safeInsetTop ?: 0)
+private fun legacyStatusBarTop(
+    insets: WindowInsets,
+    fallbackTop: Int,
+): Int = maxOf(insets.stableInsetTop, insets.displayCutout?.safeInsetTop ?: 0, fallbackTop)
 
 /**
  * [WindowInsets.getRoundedCorner] is Android 12. Android 10 and 11 have no public corner radius, so the

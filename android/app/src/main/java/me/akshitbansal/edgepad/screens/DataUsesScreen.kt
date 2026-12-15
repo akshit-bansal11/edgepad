@@ -182,7 +182,6 @@ object DataUsesScreen {
                     .start()
             }
         }
-        header.stateDescriptionCompat = ui.string(R.string.annotate_menu_collapsed)
         ui.tappable(header, Space.CARD_RADIUS) { toggle() }
         header.accessibilityDelegate =
             object : View.AccessibilityDelegate() {
@@ -215,6 +214,9 @@ object DataUsesScreen {
                     return super.performAccessibilityAction(host, action, args)
                 }
             }
+        // After the delegate above: on Android 10 the setter wraps it (see Platform.kt), and a setter first
+        // would have its wrapper replaced here, losing the state words.
+        header.stateDescriptionCompat = ui.string(R.string.annotate_menu_collapsed)
         add(header, Space.S)
         add(body)
     }
