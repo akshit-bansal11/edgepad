@@ -88,6 +88,7 @@ internal sealed class ClipboardPanel : Form
     private readonly Panel[] bodies;
     private Control? emptyView;
     private bool keyboard;
+    private bool asking;
     private int column;
     private int selected;
 
@@ -455,11 +456,11 @@ internal sealed class ClipboardPanel : Form
         Build();
     }
 
-    /// <summary>A click elsewhere ends the panel, like a menu. A send already under way carries on without it.</summary>
+    /// <summary>A click elsewhere ends the panel, like a menu. Not while the Clear all question is open. A send already under way carries on without it.</summary>
     protected override void OnDeactivate(EventArgs e)
     {
         base.OnDeactivate(e);
-        if (!IsDisposed && !Disposing)
+        if (!asking && !IsDisposed && !Disposing)
         {
             Close();
         }
@@ -518,6 +519,22 @@ internal sealed class ClipboardPanel : Form
 
     private void ClearAll()
     {
+        asking = true;
+        bool confirmed;
+        try
+        {
+            confirmed = Ask.Confirm(this, Strings.Clip_ClearBody.Fill(items.Count), Strings.Clip_ClearTitle, MessageBoxIcon.Warning, Strings.Clip_ClearAll, Strings.Common_Cancel);
+        }
+        finally
+        {
+            asking = false;
+        }
+
+        if (!confirmed)
+        {
+            return;
+        }
+
         host.ClearAll();
         items.Clear();
         Build();

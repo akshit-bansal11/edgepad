@@ -587,6 +587,12 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>すべてクリア</value>
   </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>クリップボードの履歴を消去しますか？</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>保存されたコピー({0}件)はすべて履歴から削除されます。元に戻せません。</value>
+  </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>このノートPC</value>
   </data>

@@ -577,6 +577,12 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>Tümünü temizle</value>
   </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>Pano geçmişi temizlensin mi?</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>Kaydedilen tüm kopyalar ({0}) geçmişten silinir. Bu geri alınamaz.</value>
+  </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>Bu dizüstü bilgisayar</value>
   </data>

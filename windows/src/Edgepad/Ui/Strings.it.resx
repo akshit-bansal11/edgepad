@@ -587,6 +587,12 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>Cancella tutto</value>
   </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>Cancellare la cronologia degli appunti?</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>Tutte le copie salvate ({0}) vengono rimosse dalla cronologia. Non si può annullare.</value>
+  </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>Questo portatile</value>
   </data>

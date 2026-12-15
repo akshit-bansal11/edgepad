@@ -587,6 +587,12 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>Limpar tudo</value>
   </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>Limpar o histórico da área de transferência?</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>Todas as cópias salvas ({0}) são removidas do histórico. Isso não pode ser desfeito.</value>
+  </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>Este notebook</value>
   </data>

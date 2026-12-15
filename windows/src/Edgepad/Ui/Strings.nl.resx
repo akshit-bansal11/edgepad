@@ -568,6 +568,12 @@
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>Alles wissen</value>
   </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>Klembordgeschiedenis wissen?</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>Alle bewaarde kopieën ({0}) worden uit de geschiedenis verwijderd. Dit kan niet ongedaan worden gemaakt.</value>
+  </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>Deze laptop</value>
   </data>

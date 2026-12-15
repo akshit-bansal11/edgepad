@@ -587,6 +587,12 @@
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>مسح الكل</value>
   </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>هل تريد مسح سجلّ الحافظة؟</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>ستُزال كل النسخ المحفوظة ({0}) من السجلّ. لا يمكن التراجع عن ذلك.</value>
+  </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>هذا الحاسوب</value>
   </data>

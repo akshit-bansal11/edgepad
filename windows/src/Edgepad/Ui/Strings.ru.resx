@@ -587,6 +587,12 @@
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>Очистить всё</value>
   </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>Очистить историю буфера обмена?</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>Все сохранённые копии ({0}) будут удалены из истории. Это нельзя отменить.</value>
+  </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>Этот ноутбук</value>
   </data>

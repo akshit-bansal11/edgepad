@@ -587,6 +587,12 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>Borrar todo</value>
   </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>¿Borrar el historial del portapapeles?</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>Se quitan del historial todas las copias guardadas ({0}). No se puede deshacer.</value>
+  </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>Este portátil</value>
   </data>

@@ -587,6 +587,12 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>Alle löschen</value>
   </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>Zwischenablage-Verlauf leeren?</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>Alle gespeicherten Kopien ({0}) werden aus dem Verlauf entfernt. Das lässt sich nicht rückgängig machen.</value>
+  </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>Dieser Laptop</value>
   </data>

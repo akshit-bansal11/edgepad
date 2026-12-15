@@ -587,6 +587,12 @@
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>सब साफ़ करें</value>
   </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>क्लिपबोर्ड इतिहास साफ़ करें?</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>सहेजी गई सभी कॉपी ({0}) इतिहास से हट जाएँगी। इसे वापस नहीं किया जा सकता।</value>
+  </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>यह लैपटॉप</value>
   </data>

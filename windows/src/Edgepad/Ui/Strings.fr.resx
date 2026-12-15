@@ -587,6 +587,12 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>Tout effacer</value>
   </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>Vider l’historique du presse-papiers ?</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>Toutes les copies enregistrées ({0}) sont supprimées de l’historique. Cette action est irréversible.</value>
+  </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>Cet ordinateur</value>
   </data>

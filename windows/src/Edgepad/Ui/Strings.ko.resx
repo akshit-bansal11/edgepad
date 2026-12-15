@@ -587,6 +587,12 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>모두 지우기</value>
   </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>클립보드 기록을 지울까요?</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>저장된 복사 항목({0}개)이 모두 기록에서 삭제됩니다. 되돌릴 수 없습니다.</value>
+  </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>이 노트북</value>
   </data>

@@ -587,6 +587,12 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>Wyczyść wszystko</value>
   </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>Wyczyścić historię schowka?</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>Wszystkie zapisane kopie ({0}) znikną z historii. Tego nie można cofnąć.</value>
+  </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>Ten laptop</value>
   </data>

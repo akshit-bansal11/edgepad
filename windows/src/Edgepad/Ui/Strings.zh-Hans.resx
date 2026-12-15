@@ -587,6 +587,12 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>全部清除</value>
   </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>要清除剪贴板历史记录吗？</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>所有已保存的复制内容({0}条)都会从历史记录中删除，且无法撤销。</value>
+  </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>此笔记本电脑</value>
   </data>
