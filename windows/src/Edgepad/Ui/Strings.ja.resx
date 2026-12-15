@@ -114,6 +114,30 @@
   <data name="Balloon_DriverMissing" xml:space="preserve">
     <value>コントローラーにはViGEmBusドライバーが必要です。クリックするとダウンロードページが開きます。</value>
   </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>{0}を開けませんでした。</value>
+  </data>
+  <data name="What_ReleasePage" xml:space="preserve">
+    <value>リリースページ</value>
+  </data>
+  <data name="What_Documentation" xml:space="preserve">
+    <value>ドキュメント</value>
+  </data>
+  <data name="What_Discord" xml:space="preserve">
+    <value>Discordの招待</value>
+  </data>
+  <data name="What_Support" xml:space="preserve">
+    <value>サポートのメール</value>
+  </data>
+  <data name="What_Bluetooth" xml:space="preserve">
+    <value>Bluetoothの設定</value>
+  </data>
+  <data name="What_DriverPage" xml:space="preserve">
+    <value>ドライバーのページ</value>
+  </data>
+  <data name="What_Log" xml:space="preserve">
+    <value>ログ</value>
+  </data>
   <data name="Balloon_WantsToConnect" xml:space="preserve">
     <value>{0}が接続を求めています。「信頼する」または「信頼しない」を選んでください。</value>
   </data>

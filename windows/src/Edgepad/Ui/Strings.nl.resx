@@ -115,6 +115,30 @@
   <data name="Balloon_DriverMissing" xml:space="preserve">
     <value>De controller heeft het ViGEmBus-stuurprogramma nodig. Klik om de downloadpagina te openen.</value>
   </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>{0} kon niet worden geopend.</value>
+  </data>
+  <data name="What_ReleasePage" xml:space="preserve">
+    <value>De releasepagina</value>
+  </data>
+  <data name="What_Documentation" xml:space="preserve">
+    <value>De documentatie</value>
+  </data>
+  <data name="What_Discord" xml:space="preserve">
+    <value>De Discord-uitnodiging</value>
+  </data>
+  <data name="What_Support" xml:space="preserve">
+    <value>De support-e-mail</value>
+  </data>
+  <data name="What_Bluetooth" xml:space="preserve">
+    <value>De Bluetooth-instellingen</value>
+  </data>
+  <data name="What_DriverPage" xml:space="preserve">
+    <value>De driverpagina</value>
+  </data>
+  <data name="What_Log" xml:space="preserve">
+    <value>Het logboek</value>
+  </data>
   <data name="Balloon_WantsToConnect" xml:space="preserve">
     <value>{0} wil verbinden. Kies Vertrouwen of Niet vertrouwen.</value>
   </data>

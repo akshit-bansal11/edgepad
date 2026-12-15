@@ -114,6 +114,30 @@
   <data name="Balloon_DriverMissing" xml:space="preserve">
     <value>Il controller richiede il driver ViGEmBus. Fai clic per aprire la pagina di download.</value>
   </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>Impossibile aprire {0}.</value>
+  </data>
+  <data name="What_ReleasePage" xml:space="preserve">
+    <value>la pagina della versione</value>
+  </data>
+  <data name="What_Documentation" xml:space="preserve">
+    <value>la documentazione</value>
+  </data>
+  <data name="What_Discord" xml:space="preserve">
+    <value>l’invito a Discord</value>
+  </data>
+  <data name="What_Support" xml:space="preserve">
+    <value>l’e-mail dell’assistenza</value>
+  </data>
+  <data name="What_Bluetooth" xml:space="preserve">
+    <value>le impostazioni Bluetooth</value>
+  </data>
+  <data name="What_DriverPage" xml:space="preserve">
+    <value>la pagina del driver</value>
+  </data>
+  <data name="What_Log" xml:space="preserve">
+    <value>il log</value>
+  </data>
   <data name="Balloon_WantsToConnect" xml:space="preserve">
     <value>{0} vuole connettersi. Scegli Autorizza o Non autorizzare.</value>
   </data>

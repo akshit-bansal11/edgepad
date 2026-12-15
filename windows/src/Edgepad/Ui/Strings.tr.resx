@@ -114,6 +114,30 @@
   <data name="Balloon_DriverMissing" xml:space="preserve">
     <value>Kumanda için ViGEmBus sürücüsü gerekiyor. İndirme sayfasını açmak için tıklayın.</value>
   </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>{0} açılamadı.</value>
+  </data>
+  <data name="What_ReleasePage" xml:space="preserve">
+    <value>Sürüm sayfası</value>
+  </data>
+  <data name="What_Documentation" xml:space="preserve">
+    <value>Belgeler</value>
+  </data>
+  <data name="What_Discord" xml:space="preserve">
+    <value>Discord daveti</value>
+  </data>
+  <data name="What_Support" xml:space="preserve">
+    <value>Destek e-postası</value>
+  </data>
+  <data name="What_Bluetooth" xml:space="preserve">
+    <value>Bluetooth ayarları</value>
+  </data>
+  <data name="What_DriverPage" xml:space="preserve">
+    <value>Sürücü sayfası</value>
+  </data>
+  <data name="What_Log" xml:space="preserve">
+    <value>Günlük</value>
+  </data>
   <data name="Balloon_WantsToConnect" xml:space="preserve">
     <value>{0} bağlanmak istiyor. Güven veya Güvenme seçeneğini belirleyin.</value>
   </data>
