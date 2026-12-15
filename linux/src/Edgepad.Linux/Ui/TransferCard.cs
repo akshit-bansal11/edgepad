@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -79,8 +80,8 @@ internal static class TransferCardText
 /// <summary>
 /// The card for a file moving to or from the phone, as on the Mac: small, borderless, always on top, bottom-right of the
 /// primary screen's work area, never takes focus. Title, file line, a 4 px bar, and Pause or Resume, Stop and Close. Close
-/// only hides it, the transfer goes on, and the tray's Transfers row brings it back. A failure says why, then the card goes
-/// after <see cref="LingerFailed"/>. UI thread only; the feed's changes are posted here.
+/// only hides it, the transfer goes on, and the tray's Transfers row brings it back. A failure says why and stays until
+/// Close or the next transfer. UI thread only; the feed's changes are posted here.
 /// </summary>
 internal sealed class TransferCard
 {
@@ -94,7 +95,6 @@ internal sealed class TransferCard
     private const string CloseGlyph = "M3,3 L11,11 M11,3 L3,11";
 
     private static readonly TimeSpan LingerDone = TimeSpan.FromSeconds(3);
-    private static readonly TimeSpan LingerFailed = TimeSpan.FromSeconds(6);
 
     /// <summary>False once a window could not be shown, so the arrival notification speaks instead.</summary>
     internal static volatile bool CanShow = true;
@@ -174,9 +174,9 @@ internal sealed class TransferCard
         }
 
         Render();
-        if (next.Phase == TransferPhase.Finished)
+        if (next.Phase == TransferPhase.Finished && next.Failed.Count == 0)
         {
-            StartLinger(next.Failed.Count > 0 ? LingerFailed : LingerDone);
+            StartLinger(LingerDone);
         }
     }
 
@@ -401,6 +401,15 @@ internal sealed class TransferCard
         AutomationProperties.SetName(button, label);
         ToolTip.SetTip(button, label);
         button.Click += (_, _) => click();
+        button.GotFocus += (_, e) =>
+        {
+            if (e.NavigationMethod is NavigationMethod.Tab or NavigationMethod.Directional)
+            {
+                button.BorderBrush = look.Accent;
+                button.BorderThickness = new Thickness(2);
+            }
+        };
+        button.LostFocus += (_, _) => button.BorderThickness = new Thickness(0);
         button.PointerEntered += (_, _) => button.Opacity = 0.7;
         button.PointerExited += (_, _) => button.Opacity = 1;
         return button;
