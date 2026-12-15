@@ -79,4 +79,18 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           test -n "$VERCEL_TOKEN" || { echo "::error::VERCEL_TOKEN is not set"; exit 1; }
-          npx --yes vercel@65.3.1 deploy --prod --yes --token "$VERCEL_TOKEN"
+          url=$(npx --yes vercel@65.3.1 deploy --prod --yes --token "$VERCEL_TOKEN")
+          echo "Deployed $url"
+          # The deploy URL must serve the CSP header, robots.txt, the sitemap and a real 404; a deploy that does not
+          # is rolled back to the previous production deployment.
+          smoke() {
+            headers=$(curl -sfI "$url") && grep -qi '^content-security-policy:' <<< "$headers" &&
+              curl -sf -o /dev/null "$url/robots.txt" &&
+              curl -sf -o /dev/null "$url/sitemap.xml" &&
+              [ "$(curl -s -o /dev/null -w '%{http_code}' "$url/no-such-page")" = 404 ]
+          }
+          if ! smoke; then
+            echo "::error::Smoke check failed on $url; rolling back"
+            npx --yes vercel@65.3.1 rollback --token "$VERCEL_TOKEN"
+            exit 1
+          fi

@@ -79,7 +79,7 @@ jobs:
           LC_ALL: fr_FR.UTF-8
         run: dotnet test --project shared/Edgepad.Core.Tests -c Release --no-build
       # The vectors the Kotlin and Swift ports check themselves against, written by the same code the laptop runs.
-      # The main session downloads this artifact and commits it as protocol/link-vectors.txt.
+      # A step after the upload fails when they differ from protocol/link-vectors.txt; download the artifact and commit it there.
       - name: Link vectors
         env:
           EDGEPAD_LINK_VECTORS_OUT: ${{ runner.temp }}/link-vectors.txt
@@ -89,6 +89,8 @@ jobs:
           name: edgepad-link-vectors
           path: ${{ runner.temp }}/link-vectors.txt
           if-no-files-found: error
+      - name: Link vectors match protocol/link-vectors.txt
+        run: diff -u protocol/link-vectors.txt "$RUNNER_TEMP/link-vectors.txt"
 
   # The Linux laptop app, on the OS it runs on. Built and tested only; nothing here can reach BlueZ.
   linux:
