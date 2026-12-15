@@ -21,6 +21,8 @@ const mono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono-family",
   display: "swap",
+  // Mono is never in the first viewport, so it is fetched when used, not preloaded.
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -49,6 +51,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  // A meta tag cannot read a CSS variable, so these two are the --ground values from
+  // app/globals.css and move with them.
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f2f3f7" },
     { media: "(prefers-color-scheme: dark)", color: "#0e0f12" },

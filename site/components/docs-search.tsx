@@ -39,10 +39,7 @@ export function DocsSearch() {
         setSearcher(loaded);
         setLoad("ready");
       },
-      (error: unknown) => {
-        console.warn(error);
-        setLoad("unavailable");
-      },
+      () => setLoad("unavailable"),
     );
   };
 

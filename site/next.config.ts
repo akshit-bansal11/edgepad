@@ -7,6 +7,9 @@ const config: NextConfig = {
   // hosted anywhere that serves a directory.
   output: "export",
 
+  // Pages are served without a trailing slash (cleanUrls in vercel.json); canonicals and the sitemap match.
+  trailingSlash: false,
+
   // A fixed build id, so the inline scripts are the same on every build and their hashes in vercel.json (see
   // scripts/csp-hashes.mjs) stay put until the content they carry changes.
   generateBuildId: () => "edgepad",
