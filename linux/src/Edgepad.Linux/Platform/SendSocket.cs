@@ -1,5 +1,7 @@
 using System.Net.Sockets;
+using System.Runtime.Versioning;
 using System.Text;
+using Edgepad.Hooks;
 
 namespace Edgepad.Platform;
 
@@ -14,17 +16,20 @@ internal sealed class SendSocket : IDisposable
     private const int MaxBytes = 64 * 1024;
     private const int MaxPaths = 16;
     private static readonly TimeSpan ReadLimit = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan RetryAfter = TimeSpan.FromMilliseconds(100);
 
     private readonly Socket listener;
     private readonly string path;
     private readonly Action<string> onPath;
+    private readonly int myUid;
     private volatile bool stopped;
 
-    private SendSocket(Socket listener, string path, Action<string> onPath)
+    private SendSocket(Socket listener, string path, Action<string> onPath, int myUid)
     {
         this.listener = listener;
         this.path = path;
         this.onPath = onPath;
+        this.myUid = myUid;
     }
 
     /// <summary>Where the running copy listens, or null with no <c>$XDG_RUNTIME_DIR</c> (then there is no send socket at all).</summary>
@@ -38,6 +43,7 @@ internal sealed class SendSocket : IDisposable
     }
 
     /// <summary>Listens and serves on a thread of its own. Null, logged, when it cannot; sending from the tray still works.</summary>
+    [SupportedOSPlatform("linux")]
     public static SendSocket? Listen(Action<string> onPath)
     {
         if (SocketPath is not { } path)
@@ -46,17 +52,17 @@ internal sealed class SendSocket : IDisposable
         }
 
         Socket? socket = null;
+        int myUid;
         try
         {
+            UnixSocketListener.CheckFolder(Path.GetDirectoryName(path)!);
+            myUid = UnixSocketListener.EffectiveUid();
+
             // Only one copy runs (the single-instance lock is held), so a socket file already here is a dead one's.
             File.Delete(path);
             socket = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
             socket.Bind(new UnixDomainSocketEndPoint(path));
-            if (!OperatingSystem.IsWindows())
-            {
-                File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite);
-            }
-
+            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite);
             socket.Listen(4);
         }
         catch (Exception e) when (e is SocketException or IOException or UnauthorizedAccessException)
@@ -66,7 +72,7 @@ internal sealed class SendSocket : IDisposable
             return null;
         }
 
-        var served = new SendSocket(socket, path, onPath);
+        var served = new SendSocket(socket, path, onPath, myUid);
         new Thread(served.Serve) { IsBackground = true, Name = "edgepad-send" }.Start();
         return served;
     }
@@ -110,6 +116,7 @@ internal sealed class SendSocket : IDisposable
         }
     }
 
+    [SupportedOSPlatform("linux")]
     private void Serve()
     {
         while (true)
@@ -117,6 +124,12 @@ internal sealed class SendSocket : IDisposable
             try
             {
                 using var client = listener.Accept();
+                if (UnixSocketListener.PeerUid(client) != myUid)
+                {
+                    Log.Write("A send connection from another user was closed");
+                    continue;
+                }
+
                 client.ReceiveTimeout = (int)ReadLimit.TotalMilliseconds;
                 var buffer = new byte[MaxBytes];
                 var length = 0;
@@ -135,9 +148,12 @@ internal sealed class SendSocket : IDisposable
             {
                 return;
             }
-            catch (Exception e) when (e is SocketException or IOException or ObjectDisposedException)
+            catch (Exception e)
             {
-                // One bad connection (a timeout, a hang-up) costs only itself.
+                // One bad connection (a timeout, a hang-up) or a failing onPath costs only itself; the pause keeps a
+                // listener that cannot accept from spinning.
+                Log.Write($"The send socket failed ({e.GetType().Name}): {e.Message}");
+                Thread.Sleep(RetryAfter);
             }
         }
     }
