@@ -87,6 +87,8 @@ If the first run goes red on the restore before `lockfiles` finishes, that is ex
 
 The maintainer builds and publishes releases. A pull request does not bump the app version, tag, or build a release; a merged change ships in the next one.
 
+Pull request titles follow Conventional Commits, and CI checks them. A release pull request is titled `chore(release): X.Y.Z`.
+
 ## Deliberate deviations from the team specs
 
 Where Edgepad does something other than the spec files in the project, it is on purpose:

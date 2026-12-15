@@ -94,3 +94,7 @@ jobs:
             npx --yes vercel@65.3.1 rollback --token "$VERCEL_TOKEN"
             exit 1
           fi
+
+      # Reports only: a broken link fails the job but never rolls the deploy back. Internal links only.
+      - name: Check links on the live site
+        run: npx --yes linkinator@8.1.0 https://getedgepad.com --recurse --skip "^(?!https://getedgepad\.com)"
