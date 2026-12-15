@@ -146,7 +146,7 @@
   <string name="clipboard_share_caption">Копируйте на одном устройстве, вставляйте на другом: текст и изображения. Чтобы отправить с телефона, скопируйте и вернитесь в Edgepad.</string>
   <string name="sharing_title">Прежде чем начать</string>
   <string name="sharing_body">Обе функции выключены, пока вы их не включите. Позже это можно изменить в системных настройках.</string>
-  <string name="sharing_continue">Продолжить</string>
+  <string name="sharing_continue">Начать</string>
   <string name="corner_top_left">Вверху слева</string>
   <string name="corner_top_right">Вверху справа</string>
   <string name="corner_bottom_right">Внизу справа</string>
@@ -490,12 +490,12 @@
   <string name="annotate_to_sign_body">Текущий рисунок будет удалён, а на ноутбуке начнётся чистая страница.</string>
   <string name="annotate_from_sign_title">Выйти из режима подписи?</string>
   <string name="annotate_from_sign_body">Подпись не сохранена и будет удалена.</string>
-  <string name="annotate_continue">Продолжить</string>
+  <string name="annotate_continue">Сбросить</string>
   <string name="annotate_sign">Подпись</string>
   <string name="annotate_save_signature">Сохранить подпись</string>
   <string name="sign_saved">Подпись скопирована в буфер обмена на ноутбуке и сохранена там в папке Pictures/Edgepad</string>
   <string name="sign_empty">Пока ничего не нарисовано</string>
-  <string name="sign_failed">Не удалось сохранить</string>
+  <string name="sign_failed">Не удалось сохранить. Ноутбук не смог записать подпись.</string>
   <string name="capture_unavailable">Этот ноутбук не сообщил, что умеет делать захват. Обновите на нём Edgepad и подключитесь снова.</string>
   <string name="macros_run">Запустить: %1$s</string>
   <string name="macros_close">Закрыть: %1$s</string>
@@ -618,7 +618,7 @@
   <string name="notify_setting">Показывать уведомления ноутбука</string>
   <string name="notify_setting_hint">Уведомления ноутбука требуют, чтобы тот же переключатель был включён в меню Edgepad на ноутбуке.</string>
   <string name="whats_new_title">Что нового</string>
-  <string name="whats_new_done">Понятно</string>
+  <string name="whats_new_done">Закрыть</string>
   <string name="whats_new_542_looks">У каждого оверлея появились новые стили, со своим шрифтом, размером, раскладкой и цветами.</string>
   <string name="whats_new_542_widgets">Оверлеи можно вывести на главный экран как виджеты, у каждого свои настройки.</string>
   <string name="whats_new_542_qr">Чтобы сопрячь по QR-коду, сначала включите «Сопряжение по QR-коду» на ноутбуке.</string>

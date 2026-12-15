@@ -135,7 +135,7 @@
   <string name="clipboard_share_caption">一方でコピーして、もう一方で貼り付けます。テキストと画像に対応しています。このスマホから送るには、コピーしてからEdgepadに戻ってください。</string>
   <string name="sharing_title">はじめに</string>
   <string name="sharing_body">どちらも、選ぶまではオフです。あとからシステム設定で変更できます。</string>
-  <string name="sharing_continue">続ける</string>
+  <string name="sharing_continue">開始</string>
   <string name="corner_top_left">左上</string>
   <string name="corner_top_right">右上</string>
   <string name="corner_bottom_right">右下</string>
@@ -475,12 +475,12 @@
   <string name="annotate_to_sign_body">ここまでの描画は破棄され、ノートPCでは新しいページから始まります。</string>
   <string name="annotate_from_sign_title">「署名」を終了しますか？</string>
   <string name="annotate_from_sign_body">署名は保存されていないため、破棄されます。</string>
-  <string name="annotate_continue">続ける</string>
+  <string name="annotate_continue">破棄</string>
   <string name="annotate_sign">署名</string>
   <string name="annotate_save_signature">署名を保存</string>
   <string name="sign_saved">署名をノートPCのクリップボードにコピーし、ノートPCのPictures/Edgepadに保存しました</string>
   <string name="sign_empty">まだ何も描かれていません</string>
-  <string name="sign_failed">保存できませんでした</string>
+  <string name="sign_failed">保存できませんでした。ノートPCが署名を書き込めませんでした。</string>
   <string name="capture_unavailable">このノートPCがキャプチャに対応しているか確認できません。ノートPCのEdgepadをアップデートしてから、もう一度接続してください。</string>
   <string name="macros_run">%1$sを実行</string>
   <string name="macros_close">%1$sを閉じる</string>
@@ -582,7 +582,7 @@
   <string name="notify_setting">ノートPCの通知を表示</string>
   <string name="notify_setting_hint">ノートPCの通知には、ノートPCのEdgepadメニューでも同じスイッチをオンにする必要があります。</string>
   <string name="whats_new_title">新機能</string>
-  <string name="whats_new_done">了解</string>
+  <string name="whats_new_done">閉じる</string>
   <string name="whats_new_542_looks">すべてのオーバーレイに新しいスタイルが加わりました。フォント、サイズ、レイアウト、色をそれぞれ設定できます。</string>
   <string name="whats_new_542_widgets">オーバーレイをホーム画面にウィジェットとして置けます。それぞれ個別に設定できます。</string>
   <string name="whats_new_542_qr">QRコードでペアリングするには、まずノートPCで「QRコードでペアリング」をオンにしてください。</string>

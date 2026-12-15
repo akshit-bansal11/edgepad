@@ -142,7 +142,7 @@
   <string name="clipboard_share_caption">Copie em um e cole no outro: texto e imagens. Para enviar deste celular, copie e volte ao Edgepad.</string>
   <string name="sharing_title">Antes de começar</string>
   <string name="sharing_body">Os dois ficam desativados até você escolher. Você pode mudar depois nas Configurações do sistema.</string>
-  <string name="sharing_continue">Continuar</string>
+  <string name="sharing_continue">Começar</string>
   <string name="corner_top_left">Superior esquerdo</string>
   <string name="corner_top_right">Superior direito</string>
   <string name="corner_bottom_right">Inferior direito</string>
@@ -484,12 +484,12 @@
   <string name="annotate_to_sign_body">O desenho até agora é descartado e o notebook começa uma página nova.</string>
   <string name="annotate_from_sign_title">Sair de Assinar?</string>
   <string name="annotate_from_sign_body">A assinatura não foi salva e será descartada.</string>
-  <string name="annotate_continue">Continuar</string>
+  <string name="annotate_continue">Descartar</string>
   <string name="annotate_sign">Assinar</string>
   <string name="annotate_save_signature">Salvar assinatura</string>
   <string name="sign_saved">Assinatura copiada para a área de transferência do notebook e salva lá em Imagens/Edgepad</string>
   <string name="sign_empty">Nada desenhado ainda</string>
-  <string name="sign_failed">Não foi possível salvar</string>
+  <string name="sign_failed">Não foi possível salvar. O notebook não conseguiu gravar a assinatura.</string>
   <string name="capture_unavailable">Este notebook não informou que pode capturar. Atualize o Edgepad nele e reconecte.</string>
   <string name="macros_run">Executar %1$s</string>
   <string name="macros_close">Fechar %1$s</string>
@@ -527,7 +527,7 @@
   <string name="apps_row_added_description">%1$s, já adicionado</string>
   <string name="apps_row_full">Macros cheias</string>
   <string name="apps_added">Adicionado. Ele já está nas macros.</string>
-  <string name="apps_full">O notebook não comporta mais macros. Remova uma antes.</string>
+  <string name="apps_full">O notebook não comporta mais macros. Exclua uma antes.</string>
   <string name="apps_duplicate">Esse app já é uma macro.</string>
   <string name="apps_stale">Essa lista está desatualizada. Atualize-a e escolha de novo.</string>
   <string name="apps_failed">O notebook não conseguiu adicioná-lo.</string>
@@ -605,7 +605,7 @@
   <string name="notify_setting">Mostrar notificações do notebook</string>
   <string name="notify_setting_hint">As notificações do notebook exigem a mesma chave ativada no menu do Edgepad no notebook.</string>
   <string name="whats_new_title">Novidades</string>
-  <string name="whats_new_done">Entendi</string>
+  <string name="whats_new_done">Fechar</string>
   <string name="whats_new_542_looks">Cada sobreposição tem novos estilos, com fonte, tamanho, layout e cores próprios.</string>
   <string name="whats_new_542_widgets">As sobreposições podem ficar na tela inicial como widgets, cada uma com seus próprios ajustes.</string>
   <string name="whats_new_542_qr">Para parear por código QR, primeiro ative “Parear com código QR” no laptop.</string>

@@ -142,7 +142,7 @@
   <string name="clipboard_share_caption">Copia su un dispositivo, incolla sull’altro: testo e immagini. Per inviare da questo telefono, copia e poi torna su Edgepad.</string>
   <string name="sharing_title">Prima di iniziare</string>
   <string name="sharing_body">Entrambe sono disattivate finché non scegli. Puoi cambiarle in seguito in Impostazioni di sistema.</string>
-  <string name="sharing_continue">Continua</string>
+  <string name="sharing_continue">Inizia</string>
   <string name="corner_top_left">In alto a sinistra</string>
   <string name="corner_top_right">In alto a destra</string>
   <string name="corner_bottom_right">In basso a destra</string>
@@ -485,12 +485,12 @@
   <string name="annotate_to_sign_body">Il disegno fatto finora viene scartato e il portatile inizia una pagina nuova.</string>
   <string name="annotate_from_sign_title">Uscire da Firma?</string>
   <string name="annotate_from_sign_body">La firma non è stata salvata e viene scartata.</string>
-  <string name="annotate_continue">Continua</string>
+  <string name="annotate_continue">Scarta</string>
   <string name="annotate_sign">Firma</string>
   <string name="annotate_save_signature">Salva firma</string>
   <string name="sign_saved">Firma copiata negli appunti del portatile e salvata lì in Immagini/Edgepad</string>
   <string name="sign_empty">Ancora niente disegnato</string>
-  <string name="sign_failed">Impossibile salvare</string>
+  <string name="sign_failed">Impossibile salvare. Il portatile non è riuscito a scrivere la firma.</string>
   <string name="capture_unavailable">Questo portatile non ha indicato di poter catturare. Aggiorna Edgepad sul portatile, poi riconnetti.</string>
   <string name="macros_run">Esegui %1$s</string>
   <string name="macros_close">Chiudi %1$s</string>
@@ -528,7 +528,7 @@
   <string name="apps_row_added_description">%1$s, già aggiunta</string>
   <string name="apps_row_full">Macro al completo</string>
   <string name="apps_added">Aggiunta. Ora è tra le macro.</string>
-  <string name="apps_full">Il portatile non può contenere altre macro. Rimuovine prima una.</string>
+  <string name="apps_full">Il portatile non può contenere altre macro. Eliminane prima una.</string>
   <string name="apps_duplicate">Quell’app è già una macro.</string>
   <string name="apps_stale">Quell’elenco non è aggiornato. Aggiornalo e scegli di nuovo.</string>
   <string name="apps_failed">Il portatile non è riuscito ad aggiungerla.</string>
@@ -606,7 +606,7 @@
   <string name="notify_setting">Mostra le notifiche del portatile</string>
   <string name="notify_setting_hint">Le notifiche del portatile richiedono lo stesso interruttore attivo nel menu Edgepad del portatile.</string>
   <string name="whats_new_title">Novità</string>
-  <string name="whats_new_done">Ho capito</string>
+  <string name="whats_new_done">Chiudi</string>
   <string name="whats_new_542_looks">Ogni overlay ha nuovi stili, con un proprio carattere, dimensione, layout e colori.</string>
   <string name="whats_new_542_widgets">Gli overlay possono stare nella schermata Home come widget, ciascuno con le proprie impostazioni.</string>
   <string name="whats_new_542_qr">Per associare con codice QR, attiva prima “Associa con codice QR” sul portatile.</string>

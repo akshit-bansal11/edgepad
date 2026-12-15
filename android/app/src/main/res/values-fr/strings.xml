@@ -142,7 +142,7 @@
   <string name="clipboard_share_caption">Copiez sur l’un, collez sur l’autre : texte et images. Pour envoyer depuis ce téléphone, copiez, puis revenez dans Edgepad.</string>
   <string name="sharing_title">Avant de commencer</string>
   <string name="sharing_body">Les deux sont désactivés jusqu’à ce que vous choisissiez. Vous pourrez les modifier plus tard dans les paramètres système.</string>
-  <string name="sharing_continue">Continuer</string>
+  <string name="sharing_continue">Commencer</string>
   <string name="corner_top_left">En haut à gauche</string>
   <string name="corner_top_right">En haut à droite</string>
   <string name="corner_bottom_right">En bas à droite</string>
@@ -484,12 +484,12 @@
   <string name="annotate_to_sign_body">Le dessin en cours est abandonné et l’ordinateur repart d’une page vierge.</string>
   <string name="annotate_from_sign_title">Quitter Signer ?</string>
   <string name="annotate_from_sign_body">La signature n’a pas été enregistrée et sera abandonnée.</string>
-  <string name="annotate_continue">Continuer</string>
+  <string name="annotate_continue">Abandonner</string>
   <string name="annotate_sign">Signer</string>
   <string name="annotate_save_signature">Enregistrer la signature</string>
   <string name="sign_saved">Signature copiée dans le presse-papiers de l’ordinateur et enregistrée dans Images/Edgepad sur celui-ci</string>
   <string name="sign_empty">Rien n’a encore été dessiné</string>
-  <string name="sign_failed">Enregistrement impossible</string>
+  <string name="sign_failed">Enregistrement impossible. L’ordinateur n’a pas pu écrire la signature.</string>
   <string name="capture_unavailable">Cet ordinateur n’a pas indiqué pouvoir faire des captures. Mettez Edgepad à jour dessus, puis reconnectez-vous.</string>
   <string name="macros_run">Lancer %1$s</string>
   <string name="macros_close">Fermer %1$s</string>
@@ -605,7 +605,7 @@
   <string name="notify_setting">Afficher les notifications de l’ordinateur</string>
   <string name="notify_setting_hint">Les notifications de l’ordinateur nécessitent le même réglage activé dans le menu Edgepad de l’ordinateur.</string>
   <string name="whats_new_title">Nouveautés</string>
-  <string name="whats_new_done">Compris</string>
+  <string name="whats_new_done">Fermer</string>
   <string name="whats_new_542_looks">Chaque superposition a de nouveaux styles, avec sa propre police, taille, mise en page et couleurs.</string>
   <string name="whats_new_542_widgets">Les superpositions peuvent aller sur votre écran d’accueil sous forme de widgets, chacune avec ses propres réglages.</string>
   <string name="whats_new_542_qr">Pour associer par code QR, activez d’abord « Associer avec un code QR » sur l’ordinateur.</string>

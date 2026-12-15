@@ -142,7 +142,7 @@
   <string name="clipboard_share_caption">Copia en uno y pega en el otro: texto e imágenes. Para enviar desde este teléfono, copia y vuelve a Edgepad.</string>
   <string name="sharing_title">Antes de empezar</string>
   <string name="sharing_body">Las dos opciones están desactivadas hasta que elijas. Puedes cambiarlas más tarde en la configuración del sistema.</string>
-  <string name="sharing_continue">Continuar</string>
+  <string name="sharing_continue">Empezar</string>
   <string name="corner_top_left">Arriba a la izquierda</string>
   <string name="corner_top_right">Arriba a la derecha</string>
   <string name="corner_bottom_right">Abajo a la derecha</string>
@@ -486,12 +486,12 @@
   <string name="annotate_to_sign_body">Se descarta el dibujo actual y la laptop empieza una página nueva.</string>
   <string name="annotate_from_sign_title">¿Salir de Firmar?</string>
   <string name="annotate_from_sign_body">La firma no se ha guardado y se descartará.</string>
-  <string name="annotate_continue">Continuar</string>
+  <string name="annotate_continue">Descartar</string>
   <string name="annotate_sign">Firmar</string>
   <string name="annotate_save_signature">Guardar firma</string>
   <string name="sign_saved">Firma copiada al portapapeles de la laptop y guardada allí en Imágenes/Edgepad</string>
   <string name="sign_empty">Aún no hay nada dibujado</string>
-  <string name="sign_failed">No se pudo guardar</string>
+  <string name="sign_failed">No se pudo guardar. La laptop no pudo escribir la firma.</string>
   <string name="capture_unavailable">Esta laptop no ha indicado que pueda capturar. Actualiza Edgepad en ella y vuelve a conectar.</string>
   <string name="macros_run">Ejecutar %1$s</string>
   <string name="macros_close">Cerrar %1$s</string>
@@ -607,7 +607,7 @@
   <string name="notify_setting">Mostrar notificaciones del portátil</string>
   <string name="notify_setting_hint">Las notificaciones del portátil necesitan el mismo interruptor activado en el menú de Edgepad del portátil.</string>
   <string name="whats_new_title">Novedades</string>
-  <string name="whats_new_done">Entendido</string>
+  <string name="whats_new_done">Cerrar</string>
   <string name="whats_new_542_looks">Cada superposición tiene estilos nuevos, con su propia fuente, tamaño, diseño y colores.</string>
   <string name="whats_new_542_widgets">Las superposiciones pueden ir en tu pantalla de inicio como widgets, cada una con sus propios ajustes.</string>
   <string name="whats_new_542_qr">Para vincular con código QR, primero activa “Vincular con código QR” en la laptop.</string>

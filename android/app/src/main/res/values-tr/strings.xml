@@ -135,7 +135,7 @@
   <string name="clipboard_share_caption">Birinde kopyalayın, ötekine yapıştırın: metin ve resimler. Bu telefondan göndermek için kopyalayın, sonra Edgepad’e dönün.</string>
   <string name="sharing_title">Başlamadan önce</string>
   <string name="sharing_body">İkisi de siz seçene kadar kapalıdır. Daha sonra Sistem ayarlarından değiştirebilirsiniz.</string>
-  <string name="sharing_continue">Devam</string>
+  <string name="sharing_continue">Başla</string>
   <string name="corner_top_left">Sol üst</string>
   <string name="corner_top_right">Sağ üst</string>
   <string name="corner_bottom_right">Sağ alt</string>
@@ -472,12 +472,12 @@
   <string name="annotate_to_sign_body">Şimdiye kadarki çizim atılır ve bilgisayar yeni bir sayfa açar.</string>
   <string name="annotate_from_sign_title">İmzadan çıkılsın mı?</string>
   <string name="annotate_from_sign_body">İmza kaydedilmedi ve atılacak.</string>
-  <string name="annotate_continue">Devam</string>
+  <string name="annotate_continue">Vazgeç</string>
   <string name="annotate_sign">İmza</string>
   <string name="annotate_save_signature">İmzayı kaydet</string>
   <string name="sign_saved">İmza bilgisayarın panosuna kopyalandı ve orada Resimler/Edgepad klasörüne kaydedildi</string>
   <string name="sign_empty">Henüz bir şey çizilmedi</string>
-  <string name="sign_failed">Kaydedilemedi</string>
+  <string name="sign_failed">Kaydedilemedi. Bilgisayar imzayı yazamadı.</string>
   <string name="capture_unavailable">Bu bilgisayar ekran yakalayabildiğini bildirmedi. Üzerindeki Edgepad’i güncelleyin, sonra yeniden bağlanın.</string>
   <string name="macros_run">Çalıştır: %1$s</string>
   <string name="macros_close">Kapat: %1$s</string>
@@ -515,7 +515,7 @@
   <string name="apps_row_added_description">%1$s, zaten eklendi</string>
   <string name="apps_row_full">Makrolar dolu</string>
   <string name="apps_added">Eklendi. Artık makrolarda.</string>
-  <string name="apps_full">Bilgisayar daha fazla makro tutamıyor. Önce birini kaldırın.</string>
+  <string name="apps_full">Bilgisayar daha fazla makro tutamıyor. Önce birini silin.</string>
   <string name="apps_duplicate">Bu uygulama zaten bir makro.</string>
   <string name="apps_stale">Liste güncel değil. Yenileyip tekrar seçin.</string>
   <string name="apps_failed">Bilgisayar ekleyemedi.</string>
@@ -586,7 +586,7 @@
   <string name="notify_setting">Dizüstü bildirimlerini göster</string>
   <string name="notify_setting_hint">Dizüstü bildirimleri için dizüstündeki Edgepad menüsünde de aynı anahtarın açık olması gerekir.</string>
   <string name="whats_new_title">Yenilikler</string>
-  <string name="whats_new_done">Anladım</string>
+  <string name="whats_new_done">Kapat</string>
   <string name="whats_new_542_looks">Her katmanın kendi yazı tipi, boyutu, düzeni ve renkleriyle yeni stilleri var.</string>
   <string name="whats_new_542_widgets">Katmanlar ana ekranınıza, her biri kendi ayarlarıyla, widget olarak eklenebilir.</string>
   <string name="whats_new_542_qr">QR kodla eşleştirmek için önce dizüstü bilgisayarda “QR koduyla eşleştir” seçeneğini açın.</string>
