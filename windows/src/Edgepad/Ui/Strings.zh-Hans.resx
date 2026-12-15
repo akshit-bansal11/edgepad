@@ -384,7 +384,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
     <value>使用程序自带的图标(&amp;U)</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>移除(&amp;R)</value>
+    <value>删除(&amp;D)</value>
   </data>
   <data name="Macro_ReorderHint" xml:space="preserve">
     <value>按 Alt+上箭头 和 Alt+下箭头可移动所选的宏。</value>

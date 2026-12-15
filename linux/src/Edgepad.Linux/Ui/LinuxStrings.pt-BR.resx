@@ -360,7 +360,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
     <value>opcional</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>Remover</value>
+    <value>Excluir</value>
   </data>
   <data name="Macro_Browse" xml:space="preserve">
     <value>Procurar…</value>

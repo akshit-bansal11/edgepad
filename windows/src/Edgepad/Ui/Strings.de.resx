@@ -384,7 +384,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
     <value>Symbol des &amp;Programms verwenden</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>&amp;Entfernen</value>
+    <value>&amp;Löschen</value>
   </data>
   <data name="Macro_ReorderHint" xml:space="preserve">
     <value>Mit Alt+Pfeil nach oben und Alt+Pfeil nach unten verschiebst du das ausgewählte Makro.</value>

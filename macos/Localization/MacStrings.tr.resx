@@ -563,7 +563,7 @@
     <value>Makro ekle</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>Kaldır</value>
+    <value>Sil</value>
   </data>
   <data name="Macro_MoveUp" xml:space="preserve">
     <value>Yukarı taşı</value>

@@ -384,7 +384,7 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
     <value>프로그램 기본 아이콘 사용(&amp;U)</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>삭제(&amp;R)</value>
+    <value>삭제(&amp;D)</value>
   </data>
   <data name="Macro_ReorderHint" xml:space="preserve">
     <value>Alt+↑와 Alt+↓로 선택한 매크로를 옮겨요.</value>

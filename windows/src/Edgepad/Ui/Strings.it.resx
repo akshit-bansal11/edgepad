@@ -384,7 +384,7 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
     <value>&amp;Usa quella del programma</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>&amp;Rimuovi</value>
+    <value>&amp;Elimina</value>
   </data>
   <data name="Macro_ReorderHint" xml:space="preserve">
     <value>Alt+Su e Alt+Giù spostano la macro scelta.</value>

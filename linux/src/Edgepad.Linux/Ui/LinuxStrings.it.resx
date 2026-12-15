@@ -360,7 +360,7 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
     <value>facoltativo</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>Rimuovi</value>
+    <value>Elimina</value>
   </data>
   <data name="Macro_Browse" xml:space="preserve">
     <value>Sfoglia…</value>

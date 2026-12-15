@@ -384,7 +384,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
     <value>&amp;Usar o ícone do programa</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>&amp;Remover</value>
+    <value>E&amp;xcluir</value>
   </data>
   <data name="Macro_ReorderHint" xml:space="preserve">
     <value>Alt+↑ e Alt+↓ movem a macro selecionada.</value>

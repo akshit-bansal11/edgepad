@@ -563,7 +563,7 @@
     <value>Adicionar macro</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>Remover</value>
+    <value>Excluir</value>
   </data>
   <data name="Macro_MoveUp" xml:space="preserve">
     <value>Mover para cima</value>

@@ -563,7 +563,7 @@
     <value>添加宏</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>移除</value>
+    <value>删除</value>
   </data>
   <data name="Macro_MoveUp" xml:space="preserve">
     <value>向上移动</value>

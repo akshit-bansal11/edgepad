@@ -374,7 +374,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
     <value>Programın kendi &amp;simgesini kullan</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>&amp;Kaldır</value>
+    <value>S&amp;il</value>
   </data>
   <data name="Macro_ReorderHint" xml:space="preserve">
     <value>Alt+Yukarı ok ve Alt+Aşağı ok seçili makroyu taşır.</value>

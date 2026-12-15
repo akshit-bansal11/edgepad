@@ -563,7 +563,7 @@
     <value>إضافة ماكرو</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>إزالة </value>
+    <value>حذف </value>
   </data>
   <data name="Macro_MoveUp" xml:space="preserve">
     <value>تحريك للأعلى</value>

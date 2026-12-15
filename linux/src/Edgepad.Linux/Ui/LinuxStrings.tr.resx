@@ -356,7 +356,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
     <value>isteğe bağlı</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>Kaldır</value>
+    <value>Sil</value>
   </data>
   <data name="Macro_Browse" xml:space="preserve">
     <value>Gözat…</value>

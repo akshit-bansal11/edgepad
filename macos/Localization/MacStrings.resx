@@ -569,7 +569,7 @@
     <value>Add macro</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>Remove</value>
+    <value>Delete</value>
   </data>
   <data name="Macro_MoveUp" xml:space="preserve">
     <value>Move up</value>

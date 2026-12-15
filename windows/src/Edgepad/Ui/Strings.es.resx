@@ -384,7 +384,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
     <value>&amp;Usar el del programa</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>&amp;Quitar</value>
+    <value>&amp;Eliminar</value>
   </data>
   <data name="Macro_ReorderHint" xml:space="preserve">
     <value>Alt+Arriba y Alt+Abajo mueven la macro seleccionada.</value>
