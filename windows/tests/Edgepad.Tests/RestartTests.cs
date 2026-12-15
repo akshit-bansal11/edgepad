@@ -25,12 +25,12 @@ public sealed class RestartTests
         Assert.Equal(allowed, SingleInstance.RestartAllowed(requested, current));
 
     [Fact]
-    public void ReadsRestartAndProbe() =>
-        Assert.Equal(new LaunchArgs("S-1-5-21-1", true), SingleInstance.Parse(["--probe-notifications", "--restart", "S-1-5-21-1"]));
+    public void ReadsRestart() =>
+        Assert.Equal(new LaunchArgs("S-1-5-21-1"), SingleInstance.Parse(["--restart", "S-1-5-21-1"]));
 
     [Theory]
     [InlineData("--restart")]
-    [InlineData("--restart", "--probe-notifications")]
+    [InlineData("--restart", "--send")]
     [InlineData("--unknown", "x")]
     [InlineData("S-1-5-21-1")]
     public void AnythingElseIsIgnored(params string[] args)

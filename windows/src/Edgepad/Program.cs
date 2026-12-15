@@ -86,13 +86,6 @@ internal static partial class Program
         PhoneLabel.Unnamed = Strings.Phone_Unnamed;
 
         var launch = SingleInstance.Parse(args);
-        if (launch.ProbeNotifications)
-        {
-            // The 4.9.0 spike: writes the listener's access status to the log and exits, touching nothing else.
-            NotificationProbe.Run();
-            return 0;
-        }
-
         if (launch.SendPaths is { Count: > 0 } paths)
         {
             // Explorer's Send to: pass the paths to the running copy and leave without a word, whatever the answer.
