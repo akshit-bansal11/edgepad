@@ -100,7 +100,7 @@ public enum UpdateDownload {
         else {
             return false
         }
-        return host == "github.com" || host.hasSuffix(".githubusercontent.com")
+        return ["github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"].contains(host)
     }
 
     private enum DownloadError: Error, LocalizedError {
