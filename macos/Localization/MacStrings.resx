@@ -297,6 +297,9 @@
   <data name="Alert_LoginFailed" xml:space="preserve">
     <value>Could not change Start at login</value>
   </data>
+  <data name="Alert_OpenFailed" xml:space="preserve">
+    <value>Could not open the link</value>
+  </data>
   <data name="Alert_LoginApproval" xml:space="preserve">
     <value>Allow Edgepad to start at login</value>
   </data>

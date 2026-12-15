@@ -291,6 +291,9 @@
   <data name="Alert_LoginFailed" xml:space="preserve">
     <value>Impossibile modificare «Avvia al login»</value>
   </data>
+  <data name="Alert_OpenFailed" xml:space="preserve">
+    <value>Impossibile aprire il link</value>
+  </data>
   <data name="Alert_LoginApproval" xml:space="preserve">
     <value>Consenti a Edgepad di avviarsi al login</value>
   </data>

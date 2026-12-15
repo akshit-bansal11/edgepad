@@ -291,6 +291,9 @@
   <data name="Alert_LoginFailed" xml:space="preserve">
     <value>“Oturum açıldığında başlat” değiştirilemedi</value>
   </data>
+  <data name="Alert_OpenFailed" xml:space="preserve">
+    <value>Bağlantı açılamadı</value>
+  </data>
   <data name="Alert_LoginApproval" xml:space="preserve">
     <value>Edgepad’in oturum açıldığında başlamasına izin verin</value>
   </data>

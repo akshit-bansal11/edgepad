@@ -291,6 +291,9 @@
   <data name="Alert_LoginFailed" xml:space="preserve">
     <value>Não foi possível alterar “Abrir ao iniciar sessão”</value>
   </data>
+  <data name="Alert_OpenFailed" xml:space="preserve">
+    <value>Não foi possível abrir o link</value>
+  </data>
   <data name="Alert_LoginApproval" xml:space="preserve">
     <value>Permita que o Edgepad abra ao iniciar sessão</value>
   </data>

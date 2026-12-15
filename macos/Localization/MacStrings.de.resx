@@ -291,6 +291,9 @@
   <data name="Alert_LoginFailed" xml:space="preserve">
     <value>„Beim Anmelden starten“ ließ sich nicht ändern</value>
   </data>
+  <data name="Alert_OpenFailed" xml:space="preserve">
+    <value>Der Link ließ sich nicht öffnen</value>
+  </data>
   <data name="Alert_LoginApproval" xml:space="preserve">
     <value>Edgepad den Start beim Anmelden erlauben</value>
   </data>

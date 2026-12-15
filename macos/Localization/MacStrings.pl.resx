@@ -291,6 +291,9 @@
   <data name="Alert_LoginFailed" xml:space="preserve">
     <value>Nie udało się zmienić ustawienia „Uruchamiaj przy logowaniu”</value>
   </data>
+  <data name="Alert_OpenFailed" xml:space="preserve">
+    <value>Nie udało się otworzyć linku</value>
+  </data>
   <data name="Alert_LoginApproval" xml:space="preserve">
     <value>Zezwól Edgepadowi na uruchamianie przy logowaniu</value>
   </data>

@@ -291,6 +291,9 @@
   <data name="Alert_LoginFailed" xml:space="preserve">
     <value>“लॉगिन पर शुरू करें” बदला नहीं जा सका</value>
   </data>
+  <data name="Alert_OpenFailed" xml:space="preserve">
+    <value>लिंक नहीं खुल सका</value>
+  </data>
   <data name="Alert_LoginApproval" xml:space="preserve">
     <value>Edgepad को लॉगिन पर शुरू होने की अनुमति दें</value>
   </data>
