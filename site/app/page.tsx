@@ -38,6 +38,7 @@ import Link from "next/link";
 import { DemoVideo } from "@/components/demo-video";
 import { DiscordMark } from "@/components/icons/discord";
 import { GithubMark } from "@/components/icons/github";
+import { JsonLd } from "@/components/json-ld";
 import { LegacyHashRedirect } from "@/components/legacy-hash-redirect";
 import { LinkBeam } from "@/components/link-beam";
 import { ExternalLink } from "@/components/section";
@@ -50,7 +51,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GridPattern } from "@/components/ui/grid-pattern";
 import { Reveal } from "@/components/ui/reveal";
-import { DISCORD, LATEST_RELEASE, REPO } from "@/lib/nav";
+import { DISCORD, LATEST_RELEASE, REPO, SITE } from "@/lib/nav";
 import { loadProtocol } from "@/lib/protocol";
 import { DOWNLOADS, RELEASE_VERSION } from "@/lib/release";
 import { cn } from "@/lib/utils";
@@ -360,6 +361,16 @@ export default function Page() {
 
   return (
     <div id="top" className="min-h-dvh">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          name: "Edgepad",
+          url: SITE,
+          operatingSystem: "Android, Windows, macOS, Linux",
+          isAccessibleForFree: true,
+        }}
+      />
       <LegacyHashRedirect from="landing" />
       <SiteHeader />
 
@@ -378,7 +389,7 @@ export default function Page() {
               <p className="bg-card shadow-card inline-flex rounded-full px-4 py-1.5 text-sm font-bold">
                 Phone · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux
               </p>
-              <h1 className="mt-6 max-w-[13ch] text-[clamp(2.75rem,2rem+4vw,4.5rem)] leading-[1.02] font-black tracking-[-0.025em]">
+              <h1 className="mt-6 max-w-[20ch] text-[clamp(2.75rem,2rem+4vw,4.5rem)] leading-[1.02] font-black tracking-[-0.025em]">
                 Your laptop, from across the room.
               </h1>
               <p className="text-dim mt-6 max-w-[56ch] text-lg leading-relaxed md:text-xl">
