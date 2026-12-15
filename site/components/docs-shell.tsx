@@ -1,11 +1,10 @@
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { JsonLd } from "@/components/json-ld";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Toc } from "@/components/toc";
-import { type NavGroup, SITE } from "@/lib/nav";
+import type { NavGroup } from "@/lib/nav";
 
 /** One step of the breadcrumb trail; the last is the page itself. */
 export type Crumb = { name: string; path: string };
@@ -28,18 +27,6 @@ export function DocsShell({
 }) {
   return (
     <div id="top" className="min-h-dvh">
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "BreadcrumbList",
-          itemListElement: crumbs.map((crumb, index) => ({
-            "@type": "ListItem",
-            position: index + 1,
-            name: crumb.name,
-            item: `${SITE}${crumb.path}`,
-          })),
-        }}
-      />
       <SiteHeader variant="docs" groups={groups} />
 
       <main id="main" className="mx-auto scroll-mt-16 max-w-[90rem] px-4 md:px-6">

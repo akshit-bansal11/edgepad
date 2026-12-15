@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using Edgepad.Hooks;
 using Edgepad.Net;
-using Edgepad.Notifications;
 using Edgepad.Startup;
 using Edgepad.Transfer;
 using Edgepad.Trust;

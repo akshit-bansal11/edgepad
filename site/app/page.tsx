@@ -38,7 +38,6 @@ import Link from "next/link";
 import { DemoVideo } from "@/components/demo-video";
 import { DiscordMark } from "@/components/icons/discord";
 import { GithubMark } from "@/components/icons/github";
-import { JsonLd } from "@/components/json-ld";
 import { LegacyHashRedirect } from "@/components/legacy-hash-redirect";
 import { LinkBeam } from "@/components/link-beam";
 import { ExternalLink } from "@/components/section";
@@ -51,7 +50,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GridPattern } from "@/components/ui/grid-pattern";
 import { Reveal } from "@/components/ui/reveal";
-import { DISCORD, LATEST_RELEASE, REPO, SITE } from "@/lib/nav";
+import { DISCORD, LATEST_RELEASE, REPO } from "@/lib/nav";
 import { loadProtocol } from "@/lib/protocol";
 import { DOWNLOADS, RELEASE_VERSION } from "@/lib/release";
 import { cn } from "@/lib/utils";
@@ -361,16 +360,6 @@ export default function Page() {
 
   return (
     <div id="top" className="min-h-dvh">
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "SoftwareApplication",
-          name: "Edgepad",
-          url: SITE,
-          operatingSystem: "Android, Windows, macOS, Linux",
-          isAccessibleForFree: true,
-        }}
-      />
       <LegacyHashRedirect from="landing" />
       <SiteHeader />
 

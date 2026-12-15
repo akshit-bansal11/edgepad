@@ -32,7 +32,7 @@ function inlineScripts(html) {
     if (close === -1) break;
     const attributes = lower.slice(at + 7, open);
     const body = html.slice(open + 1, close);
-    if (!/\bsrc=|ld\+json/.test(attributes) && body.length > 0) bodies.push(body);
+    if (!/\bsrc=/.test(attributes) && body.length > 0) bodies.push(body);
     at = lower.indexOf("<script", close);
   }
   return bodies;
