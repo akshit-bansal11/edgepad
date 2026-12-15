@@ -519,7 +519,7 @@ internal sealed class MacroStore : IMacroRunner
         {
             // A target that has been moved, deleted or renamed since it was added is the ordinary case, and
             // an escape from a pool thread ends the process.
-            Log.Write($"Macro {index} ({macro.Name}) could not start {macro.Target}: {e.Message}");
+            Log.Write($"Macro {index} could not start: {e.GetType().Name}");
         }
 
         var took = clock.ElapsedMilliseconds;
@@ -530,7 +530,7 @@ internal sealed class MacroStore : IMacroRunner
                 () => StateOf(macro),
                 () => Act(index, macro, "raise", target => target.Raise(macro)),
                 delay,
-                text => Log.Write($"Macro {index} ({macro.Name}): launch call {took} ms, {text}"));
+                text => Log.Write($"Macro {index}: launch call {took} ms, {text}"));
             return;
         }
 

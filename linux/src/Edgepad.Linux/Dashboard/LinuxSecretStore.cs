@@ -230,23 +230,21 @@ internal sealed class LinuxSecretStore(ISecretService service, string folder) : 
         var path = FilePath(name);
         try
         {
-            if (!File.Exists(path))
-            {
-                return null;
-            }
-
-            if ((!OperatingSystem.IsWindows() && (File.GetUnixFileMode(path) & LooserThanPrivate) != 0) || new FileInfo(path).Length > MaxFileBytes)
+            // Opened once and checked through the handle, so the file cannot change between the check and the read.
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read);
+            if ((!OperatingSystem.IsWindows() && (File.GetUnixFileMode(stream.SafeFileHandle) & LooserThanPrivate) != 0) || stream.Length > MaxFileBytes)
             {
                 Log.Write($"The saved secret {name} is not private to this user, so it is ignored.");
                 return null;
             }
 
-            var lines = File.ReadAllText(path).Split('\n');
+            var lines = new StreamReader(stream).ReadToEnd().Split('\n');
             // An empty second line decodes to "", which is no secret either.
             return lines.Length >= 2 && lines[0] == Header && lines[1].Trim().Length > 0 ? Decode(Convert.FromBase64String(lines[1].Trim())) : null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException)
         {
+            // A missing file (FileNotFoundException, DirectoryNotFoundException) is an IOException: no secret.
             return null;
         }
     }

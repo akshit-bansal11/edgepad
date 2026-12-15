@@ -24,8 +24,10 @@ internal static class Motion
 
     private const double From = 0.96;
 
+    private static readonly Lazy<bool> enabled = new(() => EnabledFrom(ReadSetting));
+
     /// <summary>Whether the desktop animates: GNOME's <c>enable-animations</c>. Animating when it cannot be read.</summary>
-    public static bool Enabled => EnabledFrom(ReadSetting);
+    public static bool Enabled => enabled.Value;
 
     /// <summary>The setting reader's answer ("true" or "false") as a flag; anything else, or no answer, animates.</summary>
     internal static bool EnabledFrom(Func<string?> read) => read()?.Trim() != "false";
