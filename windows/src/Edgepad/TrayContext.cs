@@ -143,9 +143,9 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly MenuRow clipboardGroup = new(Strings.Menu_Group_Clipboard, Icons.Clipboard);
     private readonly MenuRow connectionsGroup = new(Strings.Menu_Group_Connections, Icons.Wifi);
     private readonly MenuRow integrationsGroup = new(Strings.Menu_Group_Integrations, Icons.Plug);
-    private readonly MenuRow documentationRow = new(Strings.Menu_Documentation, Icons.BookOpen) { Hint = new Uri(DocumentationUrl).Host };
-    private readonly MenuRow discordRow = new(Strings.Menu_Discord, Icons.MessageCircle) { Hint = new Uri(DiscordUrl).Host };
-    private readonly MenuRow supportRow = new(Strings.Menu_Support, Icons.Mail) { Hint = SupportEmail };
+    private readonly MenuRow documentationRow = new(Strings.Menu_Documentation, Icons.BookOpen);
+    private readonly MenuRow discordRow = new(Strings.Menu_Discord, Icons.MessageCircle);
+    private readonly MenuRow supportRow = new(Strings.Menu_Support, Icons.Mail);
     private readonly MenuRow settingsRow = new(Strings.Menu_Settings, Icons.Sliders);
     private readonly MenuRow update = new(Strings.Menu_Update, Icons.Download) { Available = false };
     private readonly MenuRow installRow = new(Strings.Menu_UpdateInstall, Icons.Download) { Available = false };
