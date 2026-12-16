@@ -84,6 +84,12 @@
   <data name="App_AlreadyRunningBody" xml:space="preserve">
     <value>Je vindt het rechts in de menubalk. Houd Command ingedrukt en sleep om symbolen te herschikken.</value>
   </data>
+  <data name="App_StillRunning" xml:space="preserve">
+    <value>Edgepad draait nog. Sluit het af via de menubalk en start dan deze.</value>
+  </data>
+  <data name="App_QuestionWaiting" xml:space="preserve">
+    <value>Edgepad, er wacht een vraag</value>
+  </data>
   <data name="App_Welcome" xml:space="preserve">
     <value>Edgepad zit in de menubalk</value>
   </data>

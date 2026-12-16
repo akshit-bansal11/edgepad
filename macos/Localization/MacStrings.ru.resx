@@ -84,6 +84,12 @@
   <data name="App_AlreadyRunningBody" xml:space="preserve">
     <value>Он в строке меню справа. Удерживайте Command и перетаскивайте, чтобы изменить порядок значков.</value>
   </data>
+  <data name="App_StillRunning" xml:space="preserve">
+    <value>Edgepad всё ещё работает. Закройте его в строке меню, затем запустите эту копию.</value>
+  </data>
+  <data name="App_QuestionWaiting" xml:space="preserve">
+    <value>Edgepad, ждёт вопрос</value>
+  </data>
   <data name="App_Welcome" xml:space="preserve">
     <value>Edgepad работает в строке меню</value>
   </data>

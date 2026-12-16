@@ -42,7 +42,7 @@ enum MenuBarMark {
             return true
         }
         image.isTemplate = true
-        image.accessibilityDescription = badged ? "Edgepad, needs permission" : "Edgepad"
+        image.accessibilityDescription = badged ? tr("App_TipBlocked", "Edgepad cannot control this Mac yet") : "Edgepad"
         return image
     }
 

@@ -84,6 +84,12 @@
   <data name="App_AlreadyRunningBody" xml:space="preserve">
     <value>Menü çubuğunun sağında bulabilirsiniz. Simgeleri yeniden sıralamak için Command tuşunu basılı tutup sürükleyin.</value>
   </data>
+  <data name="App_StillRunning" xml:space="preserve">
+    <value>Edgepad hâlâ çalışıyor. Menü çubuğundan çıkın, sonra bunu başlatın.</value>
+  </data>
+  <data name="App_QuestionWaiting" xml:space="preserve">
+    <value>Edgepad, bekleyen bir soru var</value>
+  </data>
   <data name="App_Welcome" xml:space="preserve">
     <value>Edgepad menü çubuğunda yaşar</value>
   </data>

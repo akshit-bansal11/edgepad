@@ -84,6 +84,12 @@
   <data name="App_AlreadyRunningBody" xml:space="preserve">
     <value>Búscalo en la barra de menús, a la derecha. Mantén pulsada Comando y arrastra para reordenar los iconos.</value>
   </data>
+  <data name="App_StillRunning" xml:space="preserve">
+    <value>Edgepad sigue en ejecución. Ciérralo desde la barra de menús y abre este.</value>
+  </data>
+  <data name="App_QuestionWaiting" xml:space="preserve">
+    <value>Edgepad, hay una pregunta esperando</value>
+  </data>
   <data name="App_Welcome" xml:space="preserve">
     <value>Edgepad vive en la barra de menús</value>
   </data>

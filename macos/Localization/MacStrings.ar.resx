@@ -84,6 +84,12 @@
   <data name="App_AlreadyRunningBody" xml:space="preserve">
     <value>ستجده في شريط القوائم على اليمين. اضغط على Command واسحب لإعادة ترتيب الأيقونات.</value>
   </data>
+  <data name="App_StillRunning" xml:space="preserve">
+    <value>لا يزال Edgepad قيد التشغيل. أغلقه من شريط القوائم ثم شغّل هذه النسخة.</value>
+  </data>
+  <data name="App_QuestionWaiting" xml:space="preserve">
+    <value>Edgepad، هناك سؤال في الانتظار</value>
+  </data>
   <data name="App_Welcome" xml:space="preserve">
     <value>Edgepad يعمل من شريط القوائم</value>
   </data>
