@@ -149,6 +149,7 @@ internal fun MainActivity.goTo(next: Screen) {
     aiScreen = null
     powerRedraw = null
     controls = null
+    shapeBack = null
     handler.removeCallbacks(ticker)
     if (next == Screen.PAIRING) startScan() else stopScan()
     val send = boundSend()
@@ -423,6 +424,7 @@ internal fun MainActivity.goTo(next: Screen) {
                     onSaved = { goTo(Screen.SHAPES) },
                     navKeys = Feature.NAV_KEYS in state.features,
                     onBack = { navigateBack() },
+                    stepBack = { shapeBack = it },
                 )
             }
 
@@ -888,8 +890,10 @@ internal fun MainActivity.stepBack(): Boolean {
             goTo(if (settings.onboarded) childFrom ?: Screen.SETTINGS else Screen.ONBOARDING)
         }
 
+        // The picker's steps first, as its on-screen back takes them: a system back went straight to Shapes and
+        // threw the drawn stroke away (5.4.3, Galaxy M42).
         Screen.SHAPE_DRAW -> {
-            goTo(Screen.SHAPES)
+            if (shapeBack?.invoke() != true) goTo(Screen.SHAPES)
         }
 
         Screen.GAMEPAD_LAYOUT -> {

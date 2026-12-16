@@ -367,6 +367,9 @@ class MainActivity :
 
     internal var backCallback: Any? = null
 
+    /** The shape screen's own step back (picker to canvas, group to groups); true when it took the step. */
+    internal var shapeBack: (() -> Boolean)? = null
+
     /** Paired devices of every kind in the list, not only the ones that say they are computers. */
     internal var showAllDevices = false
 
