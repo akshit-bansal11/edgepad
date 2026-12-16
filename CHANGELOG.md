@@ -15,6 +15,8 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Windows:** "Send to Edgepad" with Edgepad closed, "Send file" with no phone, pairing with no network address, and a network switch that could not be saved now say why instead of doing nothing; a taken hotkey is announced to screen readers.
 - **Windows:** the restart and shutdown countdown scales with the display and lays out right to left.
 - **Windows:** a PIN file left empty by a power cut is treated as damaged instead of turning the PIN off; out-of-range key codes from the phone are dropped instead of reporting a false "Restart as administrator".
+- **Linux:** a notification no longer renders markup from a phone's Bluetooth name; text typed by pasting is cleared from the clipboard when the old content could not be restored; an error while reading the active window no longer ends the app; the send-to-phone entry now lists in Open With.
+- **Mac:** a second copy that cannot take over from the running one now says so and quits instead of starting beside it; VoiceOver reads the menu bar icon and a waiting question in the app's language.
 
 ## [5.4.3] - 2026-12-14
 
