@@ -23,6 +23,7 @@ No wire-protocol change: the protocol stays at version 6, and a 5.4.4 half works
 - **Phone: Type text opens with the keyboard up in landscape.** It opened with the keyboard down, and the box had to be tapped first.
 - **Phone: a refused shape's message no longer sits on the centre line.** The line now stops short of the text.
 - **Phone: the layout editors lay out once when they open.** The canvas was placed below the top bar in a second pass.
+- **Laptop: the volume dial follows a switch to headphones.** After the sound moved to another device, the dial kept showing the old one's level until the phone reconnected.
 - **Laptop: a crash now logs what was thrown first.** The rare crash of 4 December left nothing in the log; the next one will name its cause.
 - **Website: a security update to a build tool** (semver 7.8.6).
 

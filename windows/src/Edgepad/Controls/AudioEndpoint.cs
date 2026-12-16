@@ -29,21 +29,92 @@ internal sealed class AudioEndpoint(DataFlow flow) : IDisposable
     /// Reports every change to the device — from the phone, the keyboard's volume keys, anything — until the
     /// returned handle is disposed. Null when there is no such device.
     /// </summary>
-    // ponytail: watches the device that was default when the phone connected; a headset plugged in
-    // mid-session is set through With() but not watched until the phone reconnects.
+    // Follows the default device: watching only the one that was default when the phone connected left the dial on the
+    // speakers' level after headphones took over (owner, 2026-12-16: the laptop at 38, the dial stuck at 50).
     public IDisposable? Watch(Action<int, bool> onChange)
     {
         try
         {
-            devices ??= new MMDeviceEnumerator();
-            var device = devices.GetDefaultAudioEndpoint(flow, Role.Multimedia);
-            var volume = device.AudioEndpointVolume;
+            var enumerator = devices ??= new MMDeviceEnumerator();
+            var gate = new object();
+            var closed = false;
+            MMDevice? device = null;
+            AudioEndpointVolume? volume = null;
             void Handler(AudioVolumeNotificationData data) => onChange(ToPercent(data.MasterVolume), data.Muted);
-            volume.OnVolumeNotification += Handler;
+
+            void Unhook()
+            {
+                if (volume is not null)
+                {
+                    volume.OnVolumeNotification -= Handler;
+                }
+
+                device?.Dispose();
+                (device, volume) = (null, null);
+            }
+
+            // Returns the new device's level, to report once the lock is let go. Null when there is no such device now.
+            (int, bool)? Hook()
+            {
+                Unhook();
+                try
+                {
+                    device = enumerator.GetDefaultAudioEndpoint(flow, Role.Multimedia);
+                    volume = device.AudioEndpointVolume;
+                    volume.OnVolumeNotification += Handler;
+                    return (ToPercent(volume.MasterVolumeLevelScalar), volume.Mute);
+                }
+                catch (COMException)
+                {
+                    Unhook();
+                    return null;
+                }
+            }
+
+            lock (gate)
+            {
+                if (Hook() is null)
+                {
+                    return null;
+                }
+            }
+
+            // Raised on the audio worker thread, which holds a lock while it calls: the switch runs off it.
+            var client = enumerator.CreateNotificationClient(useSynchronizationContext: false);
+            client.DefaultDeviceChanged += (_, e) =>
+            {
+                if (e.Flow != flow || e.Role != Role.Multimedia)
+                {
+                    return;
+                }
+
+                _ = Task.Run(() =>
+                {
+                    (int Percent, bool Muted)? level;
+                    lock (gate)
+                    {
+                        if (closed)
+                        {
+                            return;
+                        }
+
+                        level = Hook();
+                    }
+
+                    if (level is { } now)
+                    {
+                        onChange(now.Percent, now.Muted);
+                    }
+                });
+            };
             return new Subscription(() =>
             {
-                volume.OnVolumeNotification -= Handler;
-                device.Dispose();
+                client.Dispose();
+                lock (gate)
+                {
+                    closed = true;
+                    Unhook();
+                }
             });
         }
         catch (COMException)
