@@ -3,7 +3,6 @@ package me.akshitbansal.edgepad.screens
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Rect
 import android.graphics.RectF
 import android.os.Bundle
 import android.text.TextPaint
@@ -17,6 +16,7 @@ import android.view.accessibility.AccessibilityNodeProvider
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.Toast
+import me.akshitbansal.edgepad.NodeFocus
 import me.akshitbansal.edgepad.Palette
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
@@ -426,7 +426,7 @@ object KeyboardScreen {
 
         /** AND-A-8: each key is its own node, named by its legend, so TalkBack can find, read and press it. */
         private inner class KeyNodes : AccessibilityNodeProvider() {
-            private val origin = IntArray(2)
+            private val focus = NodeFocus(this@KeyboardView)
 
             override fun createAccessibilityNodeInfo(virtualViewId: Int): AccessibilityNodeInfo? {
                 if (virtualViewId == AccessibilityNodeProvider.HOST_VIEW_ID) {
@@ -445,16 +445,7 @@ object KeyboardScreen {
                 if (pressCount[virtualViewId] > 0 || modifiers.isActive(modifierCodes[virtualViewId])) {
                     key.setStateDescriptionCompat(context.getString(R.string.keyboard_key_on))
                 }
-                getLocationOnScreen(origin)
-                val rect = rects[virtualViewId]
-                key.setBoundsInScreen(
-                    Rect(
-                        origin[0] + rect.left.toInt(),
-                        origin[1] + rect.top.toInt(),
-                        origin[0] + rect.right.toInt(),
-                        origin[1] + rect.bottom.toInt(),
-                    ),
-                )
+                focus.describe(key, virtualViewId, rects[virtualViewId])
                 return key
             }
 
@@ -466,7 +457,9 @@ object KeyboardScreen {
                 if (virtualViewId == AccessibilityNodeProvider.HOST_VIEW_ID) {
                     return this@KeyboardView.performAccessibilityAction(action, arguments)
                 }
-                if (virtualViewId !in caps.indices || action != AccessibilityNodeInfo.ACTION_CLICK) return false
+                if (virtualViewId !in caps.indices) return false
+                if (focus.perform(virtualViewId, action)) return true
+                if (action != AccessibilityNodeInfo.ACTION_CLICK) return false
                 activate(virtualViewId)
                 return true
             }

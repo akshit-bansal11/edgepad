@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Insets
 import android.graphics.Rect
+import android.graphics.RectF
 import android.os.Build
 import android.os.Bundle
 import android.util.DisplayMetrics
@@ -153,10 +154,10 @@ fun accessibilityNodeInfo(host: View): AccessibilityNodeInfo =
     }
 
 /**
- * As [accessibilityNodeInfo], for a virtual child of [host]. A new node is neither visible nor enabled until
- * told, and TalkBack skips an invisible node and reads a disabled one as "disabled", so every virtual control
- * (keyboard keys, gamepad buttons, layout editor pieces) was out of reach until both were set here (seen on a
- * Galaxy M42, 5.4.3: uiautomator skipped all six overlay editor pieces as invisible).
+ * As [accessibilityNodeInfo], for a virtual child of [host]. A new node is not enabled, focusable or named for its
+ * package until told, and TalkBack reads a disabled one as "disabled", so every virtual control (keyboard keys,
+ * gamepad buttons, layout editor pieces) was out of reach until these were set here. Its bounds, visibility and
+ * TalkBack focus come from [NodeFocus.describe].
  */
 @Suppress("DEPRECATION")
 fun accessibilityNodeInfo(
@@ -169,9 +170,77 @@ fun accessibilityNodeInfo(
         } else {
             AccessibilityNodeInfo.obtain(host, virtualViewId)
         }
-    node.isVisibleToUser = true
     node.isEnabled = true
+    node.isFocusable = true
+    node.packageName = host.context.packageName
     return node
+}
+
+/**
+ * What androidx's ExploreByTouchHelper does for a hand-built provider: remembers which virtual node TalkBack has
+ * focused, offers the matching focus or clear action, answers it, and calls a node visible only when its bounds
+ * meet the part of [host] on screen. Only the accessibility service's queries reach it, never a draw or touch path.
+ */
+internal class NodeFocus(
+    private val host: View,
+) {
+    private var focused = View.NO_ID
+    private val origin = IntArray(2)
+    private val visible = Rect()
+    private val box = Rect()
+
+    /** Puts [node] at the given bounds, in the view's own pixels, and sets its visibility and focus state. */
+    fun describe(
+        node: AccessibilityNodeInfo,
+        virtualViewId: Int,
+        bounds: RectF,
+    ) {
+        host.getLocationOnScreen(origin)
+        box.set(
+            origin[0] + bounds.left.toInt(),
+            origin[1] + bounds.top.toInt(),
+            origin[0] + bounds.right.toInt(),
+            origin[1] + bounds.bottom.toInt(),
+        )
+        node.setBoundsInScreen(box)
+        val onScreen = host.getLocalVisibleRect(visible)
+        visible.offset(origin[0], origin[1])
+        node.isVisibleToUser = onScreen && visible.intersect(box)
+        val has = virtualViewId == focused
+        node.isAccessibilityFocused = has
+        node.addAction(
+            if (has) {
+                AccessibilityNodeInfo.AccessibilityAction.ACTION_CLEAR_ACCESSIBILITY_FOCUS
+            } else {
+                AccessibilityNodeInfo.AccessibilityAction.ACTION_ACCESSIBILITY_FOCUS
+            },
+        )
+    }
+
+    /** True when [action] is a focus action for [virtualViewId] and was taken; false for anything else. */
+    fun perform(
+        virtualViewId: Int,
+        action: Int,
+    ): Boolean {
+        val gain = action == AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS
+        if (!gain && action != AccessibilityNodeInfo.ACTION_CLEAR_ACCESSIBILITY_FOCUS) return false
+        if (gain == (focused == virtualViewId)) return false
+        focused = if (gain) virtualViewId else View.NO_ID
+        host.invalidate()
+        @Suppress("DEPRECATION")
+        val event =
+            AccessibilityEvent.obtain(
+                if (gain) {
+                    AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUSED
+                } else {
+                    AccessibilityEvent.TYPE_VIEW_ACCESSIBILITY_FOCUS_CLEARED
+                },
+            )
+        event.setSource(host, virtualViewId)
+        event.packageName = host.context.packageName
+        host.parent?.requestSendAccessibilityEvent(host, event)
+        return true
+    }
 }
 
 /** [HapticFeedbackConstants.CONFIRM] is Android 11; a long press is the closest buzz older Androids have. */
