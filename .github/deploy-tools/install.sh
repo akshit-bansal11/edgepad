@@ -7,5 +7,5 @@ here=$(dirname "$0")
 tools="$RUNNER_TEMP/deploy-tools"
 mkdir -p "$tools"
 cp "$here/package.json" "$here/package-lock.json" "$tools"
-npm ci --prefix "$tools" --no-audit --no-fund
+npm ci --prefix "$tools" --ignore-scripts --no-audit --no-fund
 echo "$tools/node_modules/.bin" >> "$GITHUB_PATH"
