@@ -6,6 +6,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **Laptop:** on Linux too, a crash now logs what was thrown first, and on both Windows and Linux that line names the cause inside a wrapper exception.
 - **Phone:** a saved laptop address with a colon or non-ASCII digits no longer crashes the app; only a plain IPv4 or IPv6 address is kept.
 - **Phone:** TalkBack can focus the keyboard keys, the gamepad buttons and the layout editor pieces, and each is reported visible only when it is on screen.
 - **Phone:** clipboard images from the laptop keep arriving on a long Stay-connected link, instead of stopping after about 64.
