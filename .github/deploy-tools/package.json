@@ -1,0 +1,12 @@
+{
+  "name": "edgepad-deploy-tools",
+  "private": true,
+  "description": "CLIs site-release.yml runs, pinned with a lockfile so their dependencies are locked too. Not part of the site build.",
+  "dependencies": {
+    "linkinator": "8.1.0",
+    "vercel": "69.2.0"
+  },
+  "overrides": {
+    "tar": "7.5.22"
+  }
+}

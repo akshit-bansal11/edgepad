@@ -1,0 +1,29 @@
+name: tmp deploy-tools lockfile
+# One-off: generates .github/deploy-tools/package-lock.json (npm cannot run on the owner's machine). Removed in the
+# commit that adds the lockfile.
+on:
+  push:
+    branches: [fix/house-rules-review]
+    paths: ['.github/workflows/tmp-deploy-tools-lock.yml']
+permissions:
+  contents: read
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - working-directory: .github/deploy-tools
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          npm audit --audit-level=high || true
+          npm audit --json | node -e "const a=JSON.parse(require('fs').readFileSync(0));for(const [n,v] of Object.entries(a.vulnerabilities))if(v.severity==='high'||v.severity==='critical')console.log('HIGH',n,v.range,v.severity,JSON.stringify(v.fixAvailable))" || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deploy-tools-lock
+          path: .github/deploy-tools/package-lock.json

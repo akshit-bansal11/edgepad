@@ -44,6 +44,10 @@ jobs:
         working-directory: site
         run: npm ci
 
+      # vercel and linkinator from their own lockfile (.github/deploy-tools), so their dependencies are locked too.
+      - name: Install the deploy tools
+        run: bash .github/deploy-tools/install.sh
+
       # Reads the new release from GitHub, so the download links name it, and rewrites vercel.json's hashes.
       - name: Build and refresh the script hashes
         working-directory: site
@@ -79,7 +83,7 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           test -n "$VERCEL_TOKEN" || { echo "::error::VERCEL_TOKEN is not set"; exit 1; }
-          url=$(npx --yes vercel@65.3.1 deploy --prod --yes --token "$VERCEL_TOKEN")
+          url=$(vercel deploy --prod --yes --token "$VERCEL_TOKEN")
           echo "Deployed $url"
           # The deploy URL must serve the CSP header, robots.txt, the sitemap and a real 404; a deploy that does not
           # is rolled back to the previous production deployment.
@@ -91,10 +95,10 @@ jobs:
           }
           if ! smoke; then
             echo "::error::Smoke check failed on $url; rolling back"
-            npx --yes vercel@65.3.1 rollback --token "$VERCEL_TOKEN"
+            vercel rollback --token "$VERCEL_TOKEN"
             exit 1
           fi
 
       # Reports only: a broken link fails the job but never rolls the deploy back. Internal links only.
       - name: Check links on the live site
-        run: npx --yes linkinator@8.1.0 https://getedgepad.com --recurse --skip "^(?!https://getedgepad\.com)"
+        run: linkinator https://getedgepad.com --recurse --skip "^(?!https://getedgepad\.com)"

@@ -16,6 +16,7 @@ on:
       - 'protocol/**'
       - 'vercel.json'
       - '.github/workflows/site.yml'
+      - '.github/deploy-tools/**'
   workflow_dispatch:
 
 permissions:
@@ -68,6 +69,15 @@ jobs:
       - name: Search index exists
         working-directory: site
         run: test -s out/search-index.json
+
+      # site-release.yml deploys with these; a lockfile that no longer installs fails here, not mid-release.
+      - name: Deploy tools install from their lockfile
+        run: bash .github/deploy-tools/install.sh
+      # A separate step: install.sh puts the tools on PATH for later steps only.
+      - name: Deploy tools run
+        run: |
+          vercel --version
+          linkinator --version
 
   # Dispatch-only: regenerates site/package-lock.json (no local npm here). Download the
   # artifact with `gh run download <id> -n site-lock` and commit it.
