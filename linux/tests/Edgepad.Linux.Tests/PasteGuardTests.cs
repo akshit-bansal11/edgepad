@@ -37,27 +37,27 @@ public sealed class PasteGuardTests
     }
 
     [Fact]
-    public void NothingIsWrittenForAnEmptyClipboard()
+    public void NothingIsRestoredForAnEmptyClipboard()
     {
         var surface = new FakeSurface(null, Text(Pasted));
         PasteGuard.Around(surface, () => surface.Calls.Add("paste"), () => { }, Pasted);
-        Assert.Equal(["read", "paste"], surface.Calls);
+        Assert.Equal(["read", "paste", "read", "write "], surface.Calls);
     }
 
     [Fact]
-    public void ASensitiveClipboardIsNotWritten()
+    public void ASensitiveClipboardIsNotRestoredAndTheTypedTextIsCleared()
     {
         var surface = new FakeSurface(new ClipboardContent(BlobKind.ClipText, [], Sensitive: true), Text(Pasted));
         PasteGuard.Around(surface, () => surface.Calls.Add("paste"), () => { }, Pasted);
-        Assert.Equal(["read", "paste"], surface.Calls);
+        Assert.Equal(["read", "paste", "read", "write "], surface.Calls);
     }
 
     [Fact]
-    public void ACutOffReadIsNotWrittenBack()
+    public void ACutOffReadIsNotWrittenBackAndTheTypedTextIsCleared()
     {
         var surface = new FakeSurface(new ClipboardContent(BlobKind.ClipText, new byte[ClipboardSync.MaxTextBytes + 1]), Text(Pasted));
         PasteGuard.Around(surface, () => surface.Calls.Add("paste"), () => { }, Pasted);
-        Assert.Equal(["read", "paste"], surface.Calls);
+        Assert.Equal(["read", "paste", "read", "write "], surface.Calls);
     }
 
     [Fact]
