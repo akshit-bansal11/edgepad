@@ -6,6 +6,9 @@ updates:
       interval: monthly
     commit-message:
       prefix: chore(deps)
+    groups:
+      all:
+        patterns: ["*"]
     open-pull-requests-limit: 5
   - package-ecosystem: gradle
     directory: /android
@@ -13,6 +16,9 @@ updates:
       interval: monthly
     commit-message:
       prefix: chore(deps)
+    groups:
+      all:
+        patterns: ["*"]
     open-pull-requests-limit: 5
   - package-ecosystem: nuget
     directory: /windows
@@ -20,6 +26,9 @@ updates:
       interval: monthly
     commit-message:
       prefix: chore(deps)
+    groups:
+      all:
+        patterns: ["*"]
     open-pull-requests-limit: 5
   - package-ecosystem: nuget
     directory: /shared
@@ -27,6 +36,9 @@ updates:
       interval: monthly
     commit-message:
       prefix: chore(deps)
+    groups:
+      all:
+        patterns: ["*"]
     open-pull-requests-limit: 5
   - package-ecosystem: nuget
     directory: /linux
@@ -34,6 +46,9 @@ updates:
       interval: monthly
     commit-message:
       prefix: chore(deps)
+    groups:
+      all:
+        patterns: ["*"]
     open-pull-requests-limit: 5
     # Svg.Skia 5.2 needs SkiaSharp 4.148 and Avalonia 12.2.1 ships 3.119.4; two Skia versions in one
     # process do not mix. Hold it below 5.2 until Avalonia moves (Edgepad.Linux.csproj says the same).
@@ -50,6 +65,9 @@ updates:
       interval: monthly
     commit-message:
       prefix: chore(deps)
+    groups:
+      all:
+        patterns: ["*"]
     open-pull-requests-limit: 5
   # The site, deployed to Vercel. Its versions are pinned exactly (site/README.md), so Dependabot is what
   # moves them; ESLint and TypeScript are held back on purpose, and that README says why.
@@ -59,6 +77,9 @@ updates:
       interval: monthly
     commit-message:
       prefix: chore(deps)
+    groups:
+      all:
+        patterns: ["*"]
     open-pull-requests-limit: 5
     ignore:
       - dependency-name: eslint

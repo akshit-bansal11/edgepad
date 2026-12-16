@@ -72,7 +72,7 @@ jobs:
   # Dispatch-only: regenerates site/package-lock.json (no local npm here). Download the
   # artifact with `gh run download <id> -n site-lock` and commit it.
   lock:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && github.workflow == 'Site'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
