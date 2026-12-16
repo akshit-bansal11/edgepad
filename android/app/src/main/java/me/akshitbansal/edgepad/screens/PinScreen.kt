@@ -3,7 +3,6 @@ package me.akshitbansal.edgepad.screens
 import android.animation.ObjectAnimator
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
-import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
@@ -15,6 +14,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.buzz
+import me.akshitbansal.edgepad.hapticReject
 import me.akshitbansal.edgepad.protocol.Pin
 
 /**
@@ -108,7 +108,7 @@ class PinScreen(
 
     /** A wrong answer: the system's reject buzz, and the dots shake sideways once (not at all with animations off). */
     private fun reject() {
-        view.buzz(HapticFeedbackConstants.REJECT)
+        view.buzz(hapticReject)
         if (!Motion.enabled()) return
         val reach = ui.dp(SHAKE_DP).toFloat()
         ObjectAnimator

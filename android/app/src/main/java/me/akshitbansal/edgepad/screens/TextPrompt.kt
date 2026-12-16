@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.screens
 
 import android.app.AlertDialog
 import android.content.Context
+import android.os.Build
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
@@ -15,6 +16,7 @@ import me.akshitbansal.edgepad.protocol.TextKind
  * AND-A-9: the phone's own keyboard, dictation and paste, typed on the laptop as one TEXT frame per 255 bytes.
  * Shared by the keyboard screen and the control surface (#65).
  */
+@Suppress("DEPRECATION")
 fun askText(
     context: Context,
     owner: View,
@@ -44,7 +46,15 @@ fun askText(
         .setOnCancelListener { TextDraft.text = "" }
         .openOver(owner)
         .window
-        ?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+        ?.setSoftInputMode(
+            WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE or
+                // Keep openOver's resize on Android 10 (see WindowDialogs); setting the state alone clears it.
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                    WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+                } else {
+                    0
+                },
+        )
     // The box is only there to be typed in, so it opens with the keyboard up (#65). The window flag covers most
     // builds; asking once the field has focus covers the ones that ignore it when the dialog opens in landscape.
     field.requestFocus()

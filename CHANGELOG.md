@@ -2,6 +2,12 @@
 
 All notable changes to Edgepad. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html). From 1.0 the wire protocol only changes in a major version. Both apps must still be installed from the same release: they refuse each other at the handshake when their protocol versions differ, and say so.
 
+## [Unreleased]
+
+### Changed
+
+- **Phone: Android 10 and 11 are supported.** The minimum is now Android 10 (API 29), down from Android 12 (API 31); the target stays 37. Every newer API call has a fallback, and on Android 10 and 11 Bluetooth uses the old install-time permission instead of the runtime one, with no location permission: Edgepad only lists paired devices and opens a socket to them. The home-screen widgets need Android 12 and are not offered on Android 10 and 11.
+
 ## [5.4.3] - 2026-12-14
 
 No wire-protocol change: the protocol stays at version 6, and a 5.4.3 half works with a 5.4.2 half.

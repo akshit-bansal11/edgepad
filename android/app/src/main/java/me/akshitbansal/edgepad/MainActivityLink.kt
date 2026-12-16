@@ -5,7 +5,6 @@ import android.os.Build
 import android.os.SystemClock
 import android.provider.Settings.Global
 import android.util.Log
-import android.view.HapticFeedbackConstants
 import android.view.ViewGroup
 import android.widget.Toast
 import me.akshitbansal.edgepad.MainActivity.Companion.MILLIS_PER_SECOND
@@ -78,7 +77,7 @@ internal fun MainActivity.linkConnected(laptop: Laptop) {
     // The trust hint, if it was showing, has been answered.
     picker.setMessage("")
     if (first) {
-        window.decorView.buzz(HapticFeedbackConstants.CONFIRM)
+        window.decorView.buzz(hapticConfirm)
         Toast.makeText(this, getString(R.string.connected_to, laptop.name), Toast.LENGTH_SHORT).show()
     }
     when (screen) {
@@ -232,7 +231,7 @@ internal fun MainActivity.linkClosed(
     syncService()
     refreshBatteries()
     if (laptop === selected && closure.cause == LaptopLink.Cause.REFUSED) {
-        window.decorView.buzz(HapticFeedbackConstants.REJECT)
+        window.decorView.buzz(hapticReject)
     }
     if (laptop !== selected) {
         refreshDevices()

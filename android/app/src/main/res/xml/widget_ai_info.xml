@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The 2 x 2 AI usage overlay widget (widget/OverlayWidgetProvider.kt). -->
+<!-- The preview and target-cell attributes are Android 12's: xml-v31 has them, and the widget itself is turned off below Android 12 (see the manifest). -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
   android:configure="me.akshitbansal.edgepad.widget.OverlayWidgetConfigure"
   android:initialLayout="@layout/widget_overlay"
@@ -8,8 +9,6 @@
   android:minResizeWidth="110dp"
   android:minResizeHeight="40dp"
   android:resizeMode="horizontal|vertical"
-  android:targetCellWidth="2"
-  android:targetCellHeight="2"
   android:updatePeriodMillis="0"
   android:widgetCategory="home_screen"
   android:widgetFeatures="reconfigurable" />

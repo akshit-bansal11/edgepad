@@ -725,11 +725,17 @@ internal fun MainActivity.goTo(next: Screen) {
     // The bars are see-through over the page, whose own background is the ground, so they take its colour.
     // Left to the default, three-button navigation would lay a translucent scrim over the ground instead.
     window.isNavigationBarContrastEnforced = false
-    window.insetsController?.let { bars ->
-        val light =
-            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-        bars.setSystemBarsAppearance(if (ui.palette.dark) 0 else light, light)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        window.insetsController?.let { bars ->
+            val light =
+                WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                    WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+            bars.setSystemBarsAppearance(if (ui.palette.dark) 0 else light, light)
+        }
+    } else {
+        // Android 10: the same two light-bar flags, set on the decor's own visibility without losing
+        // the layout flags fillCutout and hideBars add.
+        window.setLegacyBarAppearance(ui.palette.dark)
     }
     // Every screen hides the bars; an edge swipe shows them for a moment (see hideBars).
     window.fillCutout()

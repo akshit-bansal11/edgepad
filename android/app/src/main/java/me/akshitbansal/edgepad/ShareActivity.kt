@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -38,6 +39,12 @@ class ShareActivity : Activity() {
     // This screen's own progress listener and the laptop's name, while its batch runs; only it is removed on destroy.
     private var watching: ((XferSnapshot) -> Unit)? = null
     private var watchedName: String? = null
+
+    // Android 10 and 11 have no per-app night mode: the Theme choice is applied here as a configuration
+    // override instead. From 12 the system applies it itself, and withAppTheme hands the context back.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase.withAppTheme())
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

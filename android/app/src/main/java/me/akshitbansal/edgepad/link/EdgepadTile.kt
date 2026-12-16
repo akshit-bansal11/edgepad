@@ -47,7 +47,7 @@ class EdgepadTile : TileService() {
                 PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE),
             )
         } else {
-            // NOTE: the PendingIntent overload exists only from API 34; minSdk is 31, so lint flags this genuine split
+            // NOTE: the PendingIntent overload exists only from API 34; minSdk is 29, so lint flags this genuine split
             @SuppressLint("StartActivityAndCollapseDeprecated")
             @Suppress("DEPRECATION")
             startActivityAndCollapse(open)

@@ -6,19 +6,20 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
-import android.view.RoundedCorner
 import android.view.View
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeProvider
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import me.akshitbansal.edgepad.ALPHA_SHIFT
+import me.akshitbansal.edgepad.CornerPosition
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.buzz
+import me.akshitbansal.edgepad.cornerRadius
 import me.akshitbansal.edgepad.overlayAt
 import me.akshitbansal.edgepad.overlayLook
 import me.akshitbansal.edgepad.overlayOn
@@ -360,7 +361,7 @@ object OverlayLayoutScreen {
             var round = 0
             val insets = rootWindowInsets
             if (insets != null) {
-                for (p in CORNER_POSITIONS) round = maxOf(round, insets.getRoundedCorner(p)?.radius ?: 0)
+                for (p in CORNER_POSITIONS) round = maxOf(round, insets.cornerRadius(p))
             }
             perimeter = Perimeter(w.toFloat(), h.toFloat(), RulerGeometry.bend(round.toFloat(), density))
             val along = ruler.halfLengthDp * density
@@ -795,10 +796,10 @@ object OverlayLayoutScreen {
             const val SAMPLE_APP = "player"
             val CORNER_POSITIONS =
                 intArrayOf(
-                    RoundedCorner.POSITION_TOP_LEFT,
-                    RoundedCorner.POSITION_TOP_RIGHT,
-                    RoundedCorner.POSITION_BOTTOM_RIGHT,
-                    RoundedCorner.POSITION_BOTTOM_LEFT,
+                    CornerPosition.TOP_LEFT,
+                    CornerPosition.TOP_RIGHT,
+                    CornerPosition.BOTTOM_RIGHT,
+                    CornerPosition.BOTTOM_LEFT,
                 )
             const val LONG_PRESS_MS = 500L
             const val LONG_PRESS_SLOP_DP = 12f

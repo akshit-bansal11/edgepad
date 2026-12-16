@@ -1,7 +1,9 @@
 package me.akshitbansal.edgepad
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -443,6 +445,12 @@ class MainActivity :
             }
         }
 
+    // Android 10 and 11 have no per-app night mode: the Theme choice is applied here as a configuration
+    // override instead. From 12 the system applies it itself, and withAppTheme hands the context back.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase.withAppTheme())
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         settings = Settings(this)
@@ -598,6 +606,8 @@ class MainActivity :
 
     /** Keeps the Android 12 launch screen up for its whole pop (760 ms, themes.xml), only on the opening's open. */
     private fun holdSplash() {
+        // The launch screen and its logo pop are Android 12's; before that there is nothing to hold.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         val decor = window.decorView
         val until = SystemClock.uptimeMillis() + SPLASH_MS
         decor.viewTreeObserver.addOnPreDrawListener(

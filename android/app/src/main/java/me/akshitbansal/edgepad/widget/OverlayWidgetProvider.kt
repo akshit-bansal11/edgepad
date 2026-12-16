@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
+import android.os.Build
 import android.os.Bundle
 import android.text.format.DateFormat
 import android.util.TypedValue
@@ -149,10 +150,14 @@ abstract class OverlayWidgetProvider(
                 }
                 val dp = TypedValue.COMPLEX_UNIT_DIP
                 views.setViewVisibility(tap.view, View.VISIBLE)
-                views.setViewLayoutMargin(tap.view, RemoteViews.MARGIN_START, rects[at] * widthDp, dp)
-                views.setViewLayoutMargin(tap.view, RemoteViews.MARGIN_TOP, rects[at + 1] * heightDp, dp)
-                views.setViewLayoutWidth(tap.view, w, dp)
-                views.setViewLayoutHeight(tap.view, h, dp)
+                // Setting a view's size and margins from the app is Android 12's. Below it the widget
+                // receivers are turned off in the manifest, so the taps are never laid out there.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    views.setViewLayoutMargin(tap.view, RemoteViews.MARGIN_START, rects[at] * widthDp, dp)
+                    views.setViewLayoutMargin(tap.view, RemoteViews.MARGIN_TOP, rects[at + 1] * heightDp, dp)
+                    views.setViewLayoutWidth(tap.view, w, dp)
+                    views.setViewLayoutHeight(tap.view, h, dp)
+                }
                 views.setOnClickPendingIntent(tap.view, if (linked) send(context, tap) else open)
             }
             return views

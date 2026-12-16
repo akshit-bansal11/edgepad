@@ -20,6 +20,7 @@ import me.akshitbansal.edgepad.Motion
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.stateDescriptionCompat
 
 private const val KNOB_DP = 26f
 private const val KNOB_GAP_DP = 2f
@@ -197,7 +198,7 @@ private fun Ui.segmentedControl(
             val on = i == current
             option.typeface = if (on) Type.bold else Type.face
             option.isSelected = on
-            option.stateDescription = if (on) string(R.string.chosen) else null
+            option.stateDescriptionCompat = if (on) string(R.string.chosen) else null
         }
         // The thumb starts at the start edge, so it slides towards the left in Arabic.
         val x = (current * cell).toFloat() * if (rtl) -1 else 1
@@ -344,11 +345,11 @@ internal fun Ui.slider(
             ruler(steps, progress) { step ->
                 val now = valueOf(step)
                 value.text = now
-                track.stateDescription = now
+                track.stateDescriptionCompat = now
                 onChange(step)
             }
         track.contentDescription = label
-        track.stateDescription = shown
+        track.stateDescriptionCompat = shown
         addView(track)
     }
 
@@ -375,7 +376,7 @@ internal fun Ui.choices(
                 val chosen = i == current
                 checks[i].visibility = if (chosen) View.VISIBLE else View.INVISIBLE
                 row.isSelected = chosen
-                row.stateDescription = if (chosen) string(R.string.chosen) else null
+                row.stateDescriptionCompat = if (chosen) string(R.string.chosen) else null
             }
         }
         names.forEachIndexed { i, name ->
