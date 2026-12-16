@@ -203,8 +203,7 @@ internal class WidgetKit(
      * light theme (dark ink) they are drawn nearly solid; the dark theme is a little stronger than [STRONG_ALPHA] too,
      * for readable text on its cards.
      */
-    val cardAlpha =
-        if (android.graphics.Color.luminance(ink) < LIGHT_GROUND_INK) LIGHT_CARD_ALPHA else DARK_CARD_ALPHA
+    val cardAlpha = if (darkGround) DARK_CARD_ALPHA else LIGHT_CARD_ALPHA
 
     val bigPaint = text(Type.black, Type.LARGE_TITLE, primaryInk)
     val titlePaint = text(Type.black, Type.TITLE, primaryInk)
