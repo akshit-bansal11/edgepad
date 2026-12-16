@@ -4,20 +4,6 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
-### Fixed
-
-- **Laptop (Windows):** Send to with only refused files (a folder, an empty file, one over 2 GB) while Edgepad is running now says why nothing was sent.
-- **Laptop:** on Linux too, a crash now logs what was thrown first, and on both Windows and Linux that line names the cause inside a wrapper exception.
-- **Phone:** a saved laptop address with a colon or non-ASCII digits no longer crashes the app; only a plain IPv4 or IPv6 address is kept.
-- **Phone:** TalkBack can focus the keyboard keys, the gamepad buttons and the layout editor pieces, and each is reported visible only when it is on screen.
-- **Phone:** clipboard images from the laptop keep arriving on a long Stay-connected link, instead of stopping after about 64.
-- **Phone:** a laptop whose discovery lookup failed once shows up again without restarting the scan; scanning a QR code no longer stalls the screen; the air mouse releases its sensors when the gyroscope is missing; an interrupted camera request is no longer reported as denied; a failed Forget says so.
-- **Windows:** "Send to Edgepad" with Edgepad closed, "Send file" with no phone, pairing with no network address, and a network switch that could not be saved now say why instead of doing nothing; a taken hotkey is announced to screen readers.
-- **Windows:** the restart and shutdown countdown scales with the display and lays out right to left.
-- **Windows:** a PIN file left empty by a power cut is treated as damaged instead of turning the PIN off; out-of-range key codes from the phone are dropped instead of reporting a false "Restart as administrator".
-- **Linux:** a notification no longer renders markup from a phone's Bluetooth name; text typed by pasting is cleared from the clipboard when the old content could not be restored; an error while reading the active window no longer ends the app; the send-to-phone entry now lists in Open With.
-- **Mac:** a second copy that cannot take over from the running one now says so and quits instead of starting beside it; VoiceOver reads the menu bar icon and a waiting question in the app's language.
-
 ## [5.4.4] - 2026-12-16
 
 No wire-protocol change: the protocol stays at version 6, and a 5.4.4 half works with a 5.4.3 half.
@@ -28,18 +14,26 @@ No wire-protocol change: the protocol stays at version 6, and a 5.4.4 half works
 
 ### Fixed
 
-- **Phone: TalkBack reaches the keyboard's keys, the gamepad's buttons and the pieces of the layout editors.** They were drawn controls that TalkBack treated as hidden, so it skipped them.
+- **Phone: TalkBack reaches the keyboard's keys, the gamepad's buttons and the pieces of the layout editors.** They were drawn controls that TalkBack treated as hidden, so it skipped them. Each is now reported visible only while it is on screen.
 - **Phone: Back in a shape's "What it runs" steps back one level**, as the arrow at the top does. It went straight to Shapes and threw the drawn shape away.
 - **Phone: upright, the overlays no longer overlap by default.** Stats with its rings and legend ran into Network on a tall phone; the four default places are spread out.
 - **Phone: overlay colours follow the trackpad's background, not the app's theme.** With the Light theme over a dark background they were drawn in the light-background colours, dim on near-black.
 - **Phone: upright, the battery strip keeps the laptop and phone icons.** With both charging there was not room for everything, and the icons went first, leaving two percentages with nothing to tell them apart. The charge bolts now go first; the coloured fill still shows charging.
-- **Phone: a saved laptop with a malformed address can no longer crash the app.** An address such as 256.1.1.1 was taken for a name to look up. ([#129](https://github.com/akshit-bansal11/edgepad/issues/129))
+- **Phone: a saved laptop with a malformed address can no longer crash the app.** An address such as 256.1.1.1 was taken for a name to look up, and one with a colon or non-ASCII digits could crash it too; only a plain IPv4 or IPv6 address is kept. ([#129](https://github.com/akshit-bansal11/edgepad/issues/129))
 - **Phone: Type text opens with the keyboard up in landscape.** It opened with the keyboard down, and the box had to be tapped first.
 - **Phone: a refused shape's message no longer sits on the centre line.** The line now stops short of the text.
 - **Phone: the layout editors lay out once when they open.** The canvas was placed below the top bar in a second pass.
 - **Laptop: the volume dial follows a switch to headphones.** After the sound moved to another device, the dial kept showing the old one's level until the phone reconnected.
-- **Laptop: a crash now logs what was thrown first.** The rare crash of 4 December left nothing in the log; the next one will name its cause.
+- **Laptop: a crash now logs what was thrown first**, on Windows and Linux, naming the cause inside a wrapper exception. The rare Windows crash of 4 December left nothing in the log; the next one will name its cause.
 - **Website: a security update to a build tool** (semver 7.8.6).
+- **Laptop (Windows):** Send to with only refused files (a folder, an empty file, one over 2 GB) while Edgepad is running now says why nothing was sent.
+- **Phone:** clipboard images from the laptop keep arriving on a long Stay-connected link, instead of stopping after about 64.
+- **Phone:** a laptop whose discovery lookup failed once shows up again without restarting the scan; scanning a QR code no longer stalls the screen; the air mouse releases its sensors when the gyroscope is missing; an interrupted camera request is no longer reported as denied; a failed Forget says so.
+- **Windows:** "Send to Edgepad" with Edgepad closed, "Send file" with no phone, pairing with no network address, and a network switch that could not be saved now say why instead of doing nothing; a taken hotkey is announced to screen readers.
+- **Windows:** the restart and shutdown countdown scales with the display and lays out right to left.
+- **Windows:** a PIN file left empty by a power cut is treated as damaged instead of turning the PIN off; out-of-range key codes from the phone are dropped instead of reporting a false "Restart as administrator".
+- **Linux:** a notification no longer renders markup from a phone's Bluetooth name; text typed by pasting is cleared from the clipboard when the old content could not be restored; an error while reading the active window no longer ends the app; the send-to-phone entry now lists in Open With.
+- **Mac:** a second copy that cannot take over from the running one now says so and quits instead of starting beside it; VoiceOver reads the menu bar icon and a waiting question in the app's language.
 
 ## [5.4.3] - 2026-12-14
 
