@@ -128,6 +128,7 @@
   <string name="pair_again">Сопрячь снова</string>
   <string name="forget_laptop_title">Забыть ноутбук «%1$s»?</string>
   <string name="forget_laptop_body">Он будет удалён из списка, а код сопряжения — стёрт. Сопряжение Bluetooth в Android сохранится; удалите его в настройках Bluetooth.</string>
+  <string name="forget_key_failed">Не удалось стереть код сопряжения.</string>
   <string name="reconnect_automatically">Подключаться автоматически</string>
   <string name="stay_connected">Не отключаться в фоне</string>
   <string name="link_channel">Подключение</string>

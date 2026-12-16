@@ -128,6 +128,7 @@
   <string name="pair_again">Sparuj ponownie</string>
   <string name="forget_laptop_title">Zapomnieć: %1$s?</string>
   <string name="forget_laptop_body">Laptop zniknie z tej listy, a jego kod parowania zostanie usunięty. Parowanie Bluetooth w Androidzie zostaje; usuń je w ustawieniach Bluetooth.</string>
+  <string name="forget_key_failed">Nie udało się usunąć kodu parowania.</string>
   <string name="reconnect_automatically">Łącz automatycznie</string>
   <string name="stay_connected">Utrzymuj połączenie w tle</string>
   <string name="link_channel">Połączenie</string>

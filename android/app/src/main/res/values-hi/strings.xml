@@ -121,6 +121,7 @@
   <string name="pair_again">दोबारा पेयर करें</string>
   <string name="forget_laptop_title">%1$s को भूल जाएं?</string>
   <string name="forget_laptop_body">यह इस सूची से हट जाएगा और इसका पेयरिंग कोड मिट जाएगा। Android की ब्लूटूथ पेयरिंग बनी रहेगी; उसे ब्लूटूथ सेटिंग्स में हटाएं।</string>
+  <string name="forget_key_failed">पेयरिंग कोड हटाया नहीं जा सका।</string>
   <string name="reconnect_automatically">अपने-आप दोबारा कनेक्ट करें</string>
   <string name="stay_connected">बैकग्राउंड में कनेक्ट रखें</string>
   <string name="link_channel">कनेक्शन</string>

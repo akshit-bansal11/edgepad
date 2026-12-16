@@ -121,6 +121,7 @@
   <string name="pair_again">Erneut koppeln</string>
   <string name="forget_laptop_title">%1$s vergessen?</string>
   <string name="forget_laptop_body">Der Laptop verschwindet aus dieser Liste, und sein Kopplungscode wird gelöscht. Die Bluetooth-Kopplung von Android bleibt bestehen; entferne sie in den Bluetooth-Einstellungen.</string>
+  <string name="forget_key_failed">Der Kopplungscode konnte nicht gelöscht werden.</string>
   <string name="reconnect_automatically">Automatisch verbinden</string>
   <string name="stay_connected">Im Hintergrund verbunden bleiben</string>
   <string name="link_channel">Verbindung</string>

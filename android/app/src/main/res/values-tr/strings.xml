@@ -119,6 +119,7 @@
   <string name="pair_again">Yeniden eşleştir</string>
   <string name="forget_laptop_title">%1$s unutulsun mu?</string>
   <string name="forget_laptop_body">Bilgisayar bu listeden kaldırılır ve eşleştirme kodu silinir. Android’in Bluetooth eşleşmesi kalır; Bluetooth ayarlarından kaldırabilirsiniz.</string>
+  <string name="forget_key_failed">Eşleştirme kodu silinemedi.</string>
   <string name="reconnect_automatically">Otomatik yeniden bağlan</string>
   <string name="stay_connected">Arka planda bağlı kal</string>
   <string name="link_channel">Bağlantı</string>

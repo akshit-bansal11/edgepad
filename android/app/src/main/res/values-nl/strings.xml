@@ -122,6 +122,7 @@
   <string name="pair_again">Opnieuw koppelen</string>
   <string name="forget_laptop_title">%1$s vergeten?</string>
   <string name="forget_laptop_body">Hij verdwijnt uit deze lijst en de koppelcode wordt gewist. De Bluetooth-koppeling van Android blijft staan; verwijder die in de Bluetooth-instellingen.</string>
+  <string name="forget_key_failed">De koppelcode kon niet worden gewist.</string>
   <string name="reconnect_automatically">Automatisch opnieuw verbinden</string>
   <string name="stay_connected">Op de achtergrond verbonden blijven</string>
   <string name="link_channel">Verbinding</string>

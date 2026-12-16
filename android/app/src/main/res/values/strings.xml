@@ -128,6 +128,7 @@
   <string name="pair_again">Pair again</string>
   <string name="forget_laptop_title">Forget %1$s?</string>
   <string name="forget_laptop_body">It is removed from this list and its pairing code is deleted. Android’s Bluetooth pairing stays; remove it in Bluetooth settings.</string>
+  <string name="forget_key_failed">The pairing code could not be deleted.</string>
   <string name="reconnect_automatically">Reconnect automatically</string>
   <string name="stay_connected">Stay connected in the background</string>
   <string name="link_channel">Connection</string>
