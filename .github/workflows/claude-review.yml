@@ -285,7 +285,7 @@ jobs:
 
       - name: Claude reviews and suggests fixes
         id: claude
-        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # GITHUB_TOKEN, not the Claude app's token: the action revokes the app's token when it ends, and nothing
