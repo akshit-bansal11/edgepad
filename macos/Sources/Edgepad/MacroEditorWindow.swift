@@ -29,7 +29,7 @@ final class MacroEditorWindow: NSObject, NSTextFieldDelegate, NSTableViewDataSou
     private let targetCaption = NSTextField(labelWithString: tr("Macro_Opens", "Opens"))
     private let argumentsCaption = NSTextField(labelWithString: tr("Macro_Arguments", "Arguments"))
     private let addButton = NSButton(title: tr("Macro_Add", "Add macro"), target: nil, action: nil)
-    private let removeButton = NSButton(title: tr("Macro_Remove", "Remove"), target: nil, action: nil)
+    private let removeButton = NSButton(title: tr("Macro_Remove", "Delete"), target: nil, action: nil)
     private let upButton = NSButton(title: tr("Macro_MoveUp", "Move up"), target: nil, action: nil)
     private let downButton = NSButton(title: tr("Macro_MoveDown", "Move down"), target: nil, action: nil)
     private let foldersButton = NSButton(title: tr("Macro_Folders", "Folders…"), target: nil, action: nil)

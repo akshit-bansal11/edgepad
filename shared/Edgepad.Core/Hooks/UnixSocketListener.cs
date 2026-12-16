@@ -108,7 +108,7 @@ internal sealed class UnixSocketListener : IHookListener
     }
 
     // Creates the folder 0700 when missing; refuses a link or a folder with any other mode.
-    private static void CheckFolder(string directory)
+    internal static void CheckFolder(string directory)
     {
         if (!Directory.Exists(directory))
         {
@@ -128,14 +128,14 @@ internal sealed class UnixSocketListener : IHookListener
     }
 
     // struct ucred { pid_t pid; uid_t uid; gid_t gid; }
-    private static int PeerUid(Socket client)
+    internal static int PeerUid(Socket client)
     {
         Span<byte> cred = stackalloc byte[12];
         return client.GetRawSocketOption(SolSocket, SoPeerCred, cred) == 12 ? BitConverter.ToInt32(cred[4..8]) : -1;
     }
 
     // The second field of the "Uid:" line is the effective uid.
-    private static int EffectiveUid()
+    internal static int EffectiveUid()
     {
         foreach (var line in File.ReadLines("/proc/self/status"))
         {

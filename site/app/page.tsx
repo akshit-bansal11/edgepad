@@ -355,7 +355,7 @@ export default function Page() {
     },
     { term: "Protocol", value: `Version ${protocol.version}` },
     { term: "Phone", value: "Kotlin, Android 12+" },
-    { term: "Laptop", value: "Windows; Mac and Linux in testing" },
+    { term: "Laptop", value: "Windows, Mac and Linux" },
   ];
 
   return (
@@ -376,9 +376,9 @@ export default function Page() {
                 fade would leave it invisible until the JavaScript arrives. */}
             <div>
               <p className="bg-card shadow-card inline-flex rounded-full px-4 py-1.5 text-sm font-bold">
-                Phone · Bluetooth, Wi-Fi, USB · Windows; Mac and Linux in testing
+                Phone · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux
               </p>
-              <h1 className="mt-6 max-w-[13ch] text-[clamp(2.75rem,2rem+4vw,4.5rem)] leading-[1.02] font-black tracking-[-0.025em]">
+              <h1 className="mt-6 max-w-[20ch] text-[clamp(2.75rem,2rem+4vw,4.5rem)] leading-[1.02] font-black tracking-[-0.025em]">
                 Your laptop, from across the room.
               </h1>
               <p className="text-dim mt-6 max-w-[56ch] text-lg leading-relaxed md:text-xl">

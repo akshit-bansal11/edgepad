@@ -291,6 +291,9 @@
   <data name="Alert_LoginFailed" xml:space="preserve">
     <value>Impossible de modifier « Lancer à l’ouverture de session »</value>
   </data>
+  <data name="Alert_OpenFailed" xml:space="preserve">
+    <value>Impossible d’ouvrir le lien</value>
+  </data>
   <data name="Alert_LoginApproval" xml:space="preserve">
     <value>Autorisez Edgepad à se lancer à l’ouverture de session</value>
   </data>

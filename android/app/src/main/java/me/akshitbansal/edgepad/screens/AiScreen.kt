@@ -55,7 +55,7 @@ class AiScreen(
         val s = state()
         val shown = AiLayout.tools.filter { it.feature in s.features }
         if (shown.isEmpty()) {
-            holder.addView(ui.text(ui.string(R.string.ai_setup), Type.VALUE, ui.palette.dim))
+            holder.addView(ui.emptyState(Glyph.Shape.LAPTOP, ui.string(R.string.ai_setup)))
             return
         }
         val columns = AiLayout.columns(shown.size)

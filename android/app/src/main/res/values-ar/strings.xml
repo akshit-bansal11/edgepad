@@ -154,7 +154,7 @@
   <string name="clipboard_share_caption">انسخ على أحد الجهازين والصق على الآخر: نصوصًا وصورًا. للإرسال من هذا الهاتف، انسخ ثم عُد إلى Edgepad.</string>
   <string name="sharing_title">قبل أن تبدأ</string>
   <string name="sharing_body">الخياران متوقفان إلى أن تختار. يمكنك تغييرهما لاحقًا من إعدادات النظام.</string>
-  <string name="sharing_continue">متابعة</string>
+  <string name="sharing_continue">ابدأ</string>
   <string name="corner_top_left">أعلى اليسار</string>
   <string name="corner_top_right">أعلى اليمين</string>
   <string name="corner_bottom_right">أسفل اليمين</string>
@@ -503,12 +503,12 @@
   <string name="annotate_to_sign_body">يُهمَل الرسم الحالي ويبدأ اللابتوب صفحة جديدة.</string>
   <string name="annotate_from_sign_title">مغادرة التوقيع؟</string>
   <string name="annotate_from_sign_body">لم يُحفظ التوقيع وسيُهمَل.</string>
-  <string name="annotate_continue">متابعة</string>
+  <string name="annotate_continue">تجاهل</string>
   <string name="annotate_sign">التوقيع</string>
   <string name="annotate_save_signature">حفظ التوقيع</string>
   <string name="sign_saved">تم نسخ التوقيع إلى حافظة اللابتوب وحفظه هناك في Pictures/Edgepad</string>
   <string name="sign_empty">لم يُرسم شيء بعد</string>
-  <string name="sign_failed">تعذّر الحفظ</string>
+  <string name="sign_failed">تعذّر الحفظ. تعذّرت كتابة التوقيع على اللابتوب.</string>
   <string name="capture_unavailable">لم يُعلن هذا اللابتوب أنه قادر على الالتقاط. حدّث Edgepad عليه ثم أعد الاتصال.</string>
   <string name="macros_run">تشغيل %1$s</string>
   <string name="macros_close">إغلاق %1$s</string>
@@ -546,7 +546,7 @@
   <string name="apps_row_added_description">%1$s، مضاف بالفعل</string>
   <string name="apps_row_full">اكتمل العدد</string>
   <string name="apps_added">تمت الإضافة. أصبح ضمن الماكرو الآن.</string>
-  <string name="apps_full">لا يتّسع اللابتوب لمزيد من الماكرو. أزل واحدًا أولًا.</string>
+  <string name="apps_full">لا يتّسع اللابتوب لمزيد من الماكرو. احذف واحدًا أولًا.</string>
   <string name="apps_duplicate">هذا التطبيق موجود بالفعل كماكرو.</string>
   <string name="apps_stale">هذه القائمة قديمة. حدّثها ثم اختر مجددًا.</string>
   <string name="apps_failed">تعذّرت الإضافة على اللابتوب.</string>
@@ -645,7 +645,7 @@
   <string name="notify_setting">عرض إشعارات اللابتوب</string>
   <string name="notify_setting_hint">تتطلب إشعارات اللابتوب تشغيل المفتاح نفسه في قائمة Edgepad على اللابتوب.</string>
   <string name="whats_new_title">ما الجديد</string>
-  <string name="whats_new_done">حسنًا</string>
+  <string name="whats_new_done">إغلاق</string>
   <string name="whats_new_542_looks">لكل تراكب أنماط جديدة، بخط وحجم وتخطيط وألوان خاصة به.</string>
   <string name="whats_new_542_widgets">يمكن وضع التراكبات على شاشتك الرئيسية كأدوات، ولكل منها إعداداتها الخاصة.</string>
   <string name="whats_new_542_qr">للإقران برمز QR، فعّل أولًا “الإقران برمز QR” على اللابتوب.</string>

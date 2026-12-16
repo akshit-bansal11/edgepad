@@ -114,6 +114,30 @@
   <data name="Balloon_DriverMissing" xml:space="preserve">
     <value>컨트롤러를 쓰려면 ViGEmBus 드라이버가 필요해요. 클릭해서 다운로드 페이지를 여세요.</value>
   </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>{0}을(를) 열지 못했어요.</value>
+  </data>
+  <data name="What_ReleasePage" xml:space="preserve">
+    <value>릴리스 페이지</value>
+  </data>
+  <data name="What_Documentation" xml:space="preserve">
+    <value>문서</value>
+  </data>
+  <data name="What_Discord" xml:space="preserve">
+    <value>Discord 초대 링크</value>
+  </data>
+  <data name="What_Support" xml:space="preserve">
+    <value>지원팀 이메일</value>
+  </data>
+  <data name="What_Bluetooth" xml:space="preserve">
+    <value>Bluetooth 설정</value>
+  </data>
+  <data name="What_DriverPage" xml:space="preserve">
+    <value>드라이버 페이지</value>
+  </data>
+  <data name="What_Log" xml:space="preserve">
+    <value>로그</value>
+  </data>
   <data name="Balloon_WantsToConnect" xml:space="preserve">
     <value>{0}에서 연결을 요청했어요. 신뢰 또는 신뢰 안 함을 선택하세요.</value>
   </data>
@@ -384,7 +408,7 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
     <value>프로그램 기본 아이콘 사용(&amp;U)</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>삭제(&amp;R)</value>
+    <value>삭제(&amp;D)</value>
   </data>
   <data name="Macro_ReorderHint" xml:space="preserve">
     <value>Alt+↑와 Alt+↓로 선택한 매크로를 옮겨요.</value>
@@ -586,6 +610,12 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   </data>
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>모두 지우기</value>
+  </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>클립보드 기록을 지울까요?</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>저장된 복사 항목({0}개)이 모두 기록에서 삭제됩니다. 되돌릴 수 없습니다.</value>
   </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>이 노트북</value>

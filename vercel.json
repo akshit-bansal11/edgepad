@@ -29,6 +29,17 @@
       "permanent": true
     },
     {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.getedgepad.com"
+        }
+      ],
+      "destination": "https://getedgepad.com/:path*",
+      "permanent": true
+    },
+    {
       "source": "/edgepad-demo.mp4",
       "destination": "/edgepad-demo5.mp4",
       "permanent": true
@@ -50,7 +61,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-/cVInXk4jhihcs6A1OxxmHLsLlHgff/wbz61uxjSi6k=' 'sha256-BFV7dl1yL5DEoqv1CUl/r1HnSdloZK+KtCTEJ6PqBeI=' 'sha256-JXbtmUWU4Hn9yUIWo8bfHUl06Eh8TXYm+R5IUEzX0Ik=' 'sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=' 'sha256-TYnS0zVmhtPz3qeyoqd+CHuc2A6oTq+dwSZAGT33keg=' 'sha256-U6ULmruISE3pgcahean0CsVyTU3cVjUdVsMHCtFxDjw=' 'sha256-cbRH1slaQg44Eomtq+WNr1YbDDFIUf1eqkQg05klcdE=' 'sha256-fcvtMpzBwVp3EghjOWjZZ7W/HYURn7aWOC05Xricjzc=' 'sha256-mG6rOESMGebZSPQ0JCc90Y82CbR0IVPMIEOnPVJAP18=' 'sha256-n46vPwSWuMC0W703pBofImv82Z26xo4LXymv0E9caPk=' 'sha256-pWnnM+ohNIwFNqcnNRP4Jy33tRFoW108bQ+GQyNcduw=' 'sha256-v95ZSoh+faNBbAVZb4iT7q9CHaSCZ0tdyZNZZGxYKDw=' 'sha256-wFDsJePMU0wOdKB+okx2PY05KLvGmpDByJBLqCg9taM=' 'sha256-zS7c2e7c31wCWlKuiFwyzotoaRbs8ssCYxBXhWrcCHY='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-+1p3UNh/dNlATyKZ1C+GDxMrEwKhHSLrFuDZ7ZkO7lg=' 'sha256-1BM26amjT1kyfJk14UCdUel6Y/TRMzS2bSIInqrVE7A=' 'sha256-7dG/Bzgcr5sWwnrhMLRMp2ElqNXKoNKba2R0TErqrIA=' 'sha256-9g7id6zxPYcqDG+2pccrzlrZnMUPPaKhhzlJ/0q4M+U=' 'sha256-GkkmGzdyksxEK+Bqnkrlnp5WucHgYWwzyomOzWmlfxA=' 'sha256-ISFT97vcporNCdsdNZlr5BjXfXtXrOmUyho1NP0PwQQ=' 'sha256-JXbtmUWU4Hn9yUIWo8bfHUl06Eh8TXYm+R5IUEzX0Ik=' 'sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=' 'sha256-UcvU0YB8mGdLUltFr2vKkOIrhLT4i74L4LAHhtaDQW4=' 'sha256-WPFMl1mYEXQ7KsGXnTSnLHPVguDEUlD6U9dttXRpqCk=' 'sha256-YGtmMTZB6+kYEvczHXfciZwByvo4LF6oEBee+0LHAkU=' 'sha256-e8qraGHD1Y2cKPaql/aeavqoR0jdW8tf4/c9t+CRMO4=' 'sha256-k83RY6+zMmTev2cmCpBHHVcPsaoxuNoSJzt+qVAWiNQ=' 'sha256-n46vPwSWuMC0W703pBofImv82Z26xo4LXymv0E9caPk='; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
         },
         {
           "key": "Strict-Transport-Security",
@@ -84,7 +95,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
         }
       ]
     },
@@ -93,7 +104,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
         }
       ]
     },
@@ -102,7 +113,7 @@
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
         }
       ]
     },

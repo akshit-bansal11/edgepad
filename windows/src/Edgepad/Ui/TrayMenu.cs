@@ -364,7 +364,7 @@ internal sealed class MenuRow(string text, string glyph) : ToolStripMenuItem(tex
         }
         else if (!string.IsNullOrEmpty(Hint))
         {
-            var hintFont = Theme.Font(Theme.Scale(12f, dpi), Weight.Regular);
+            var hintFont = Theme.Font(Theme.Scale(13f, dpi), Weight.Regular);
             var hintWidth = TextRenderer.MeasureText(graphics, Hint, hintFont, Size.Empty, TextFormatFlags.NoPadding).Width;
             TextRenderer.DrawText(
                 graphics, Hint, hintFont, Theme.Flip(new Rectangle(right - hintWidth, 0, hintWidth, Height), row), muted, Line | Theme.End);

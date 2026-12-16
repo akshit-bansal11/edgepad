@@ -137,7 +137,7 @@
   <string name="clipboard_share_caption">एक पर कॉपी करें, दूसरे पर पेस्ट करें: टेक्स्ट और इमेज। इस फ़ोन से भेजने के लिए कॉपी करें, फिर Edgepad में लौटें।</string>
   <string name="sharing_title">शुरू करने से पहले</string>
   <string name="sharing_body">आपके चुनने तक दोनों बंद रहते हैं। इन्हें बाद में सिस्टम सेटिंग्स में बदल सकते हैं।</string>
-  <string name="sharing_continue">आगे बढ़ें</string>
+  <string name="sharing_continue">शुरू करें</string>
   <string name="corner_top_left">ऊपर बाएं</string>
   <string name="corner_top_right">ऊपर दाएं</string>
   <string name="corner_bottom_right">नीचे दाएं</string>
@@ -477,12 +477,12 @@
   <string name="annotate_to_sign_body">अब तक की ड्रॉइंग हट जाएगी और लैपटॉप पर नया पेज शुरू होगा।</string>
   <string name="annotate_from_sign_title">“हस्ताक्षर” से बाहर जाएं?</string>
   <string name="annotate_from_sign_body">हस्ताक्षर सेव नहीं हुआ है और हट जाएगा।</string>
-  <string name="annotate_continue">आगे बढ़ें</string>
+  <string name="annotate_continue">छोड़ें</string>
   <string name="annotate_sign">हस्ताक्षर</string>
   <string name="annotate_save_signature">हस्ताक्षर सेव करें</string>
   <string name="sign_saved">हस्ताक्षर लैपटॉप के क्लिपबोर्ड पर कॉपी हुआ और वहां Pictures/Edgepad में सेव हुआ</string>
   <string name="sign_empty">अभी कुछ बनाया नहीं है</string>
-  <string name="sign_failed">सेव नहीं हो सका</string>
+  <string name="sign_failed">सेव नहीं हो सका। लैपटॉप हस्ताक्षर नहीं लिख सका।</string>
   <string name="capture_unavailable">इस लैपटॉप ने नहीं बताया कि वह कैप्चर कर सकता है। उस पर Edgepad अपडेट करें, फिर दोबारा कनेक्ट करें।</string>
   <string name="macros_run">%1$s चलाएं</string>
   <string name="macros_close">%1$s बंद करें</string>
@@ -520,7 +520,7 @@
   <string name="apps_row_added_description">%1$s, पहले से जुड़ा है</string>
   <string name="apps_row_full">मैक्रो भरे हैं</string>
   <string name="apps_added">जुड़ गया। अब यह मैक्रो में है।</string>
-  <string name="apps_full">लैपटॉप में और मैक्रो नहीं आ सकते। पहले कोई हटाएं।</string>
+  <string name="apps_full">लैपटॉप में और मैक्रो नहीं आ सकते। पहले कोई मिटाएं।</string>
   <string name="apps_duplicate">वह ऐप पहले से मैक्रो है।</string>
   <string name="apps_stale">वह सूची पुरानी हो चुकी है। उसे रीफ़्रेश करें और फिर चुनें।</string>
   <string name="apps_failed">लैपटॉप उसे जोड़ नहीं सका।</string>
@@ -591,7 +591,7 @@
   <string name="notify_setting">लैपटॉप सूचनाएँ दिखाएँ</string>
   <string name="notify_setting_hint">लैपटॉप की सूचनाओं के लिए लैपटॉप के Edgepad मेनू में यही स्विच चालू होना चाहिए।</string>
   <string name="whats_new_title">नया क्या है</string>
-  <string name="whats_new_done">ठीक है</string>
+  <string name="whats_new_done">बंद करें</string>
   <string name="whats_new_542_looks">हर ओवरले में नए स्टाइल हैं, जिनका अपना फ़ॉन्ट, आकार, लेआउट और रंग है।</string>
   <string name="whats_new_542_widgets">ओवरले होम स्क्रीन पर विजेट के रूप में रखे जा सकते हैं, हर एक की अपनी सेटिंग्स के साथ।</string>
   <string name="whats_new_542_qr">QR कोड से पेयर करने के लिए, पहले लैपटॉप पर “QR कोड से पेयर करें” चालू करें।</string>

@@ -30,6 +30,10 @@ export default function DocsPage() {
   return (
     <DocsShell
       groups={DOCS_NAV}
+      crumbs={[
+        { name: "Home", path: "/" },
+        { name: "Docs", path: "/docs" },
+      ]}
       eyebrow="Documentation"
       title="Everything Edgepad does, and how."
       intro={

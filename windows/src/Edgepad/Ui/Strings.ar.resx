@@ -114,6 +114,30 @@
   <data name="Balloon_DriverMissing" xml:space="preserve">
     <value>يحتاج ذراع الألعاب إلى برنامج تشغيل ViGEmBus. انقر لفتح صفحة التنزيل.</value>
   </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>تعذّر فتح {0}.</value>
+  </data>
+  <data name="What_ReleasePage" xml:space="preserve">
+    <value>صفحة الإصدار</value>
+  </data>
+  <data name="What_Documentation" xml:space="preserve">
+    <value>الوثائق</value>
+  </data>
+  <data name="What_Discord" xml:space="preserve">
+    <value>دعوة Discord</value>
+  </data>
+  <data name="What_Support" xml:space="preserve">
+    <value>بريد الدعم</value>
+  </data>
+  <data name="What_Bluetooth" xml:space="preserve">
+    <value>إعدادات Bluetooth</value>
+  </data>
+  <data name="What_DriverPage" xml:space="preserve">
+    <value>صفحة برنامج التشغيل</value>
+  </data>
+  <data name="What_Log" xml:space="preserve">
+    <value>السجل</value>
+  </data>
   <data name="Balloon_WantsToConnect" xml:space="preserve">
     <value>يريد {0} الاتصال. اختر «الوثوق» أو «عدم الوثوق».</value>
   </data>
@@ -384,7 +408,7 @@
     <value>استخدام أيقونة البرنامج نفسه (&amp;U)</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>إزالة (&amp;R)</value>
+    <value>حذف (&amp;D)</value>
   </data>
   <data name="Macro_ReorderHint" xml:space="preserve">
     <value>يحرّك Alt+↑ وAlt+↓ الماكرو المحدد.</value>
@@ -586,6 +610,12 @@
   </data>
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>مسح الكل</value>
+  </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>هل تريد مسح سجلّ الحافظة؟</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>ستُزال كل النسخ المحفوظة ({0}) من السجلّ. لا يمكن التراجع عن ذلك.</value>
   </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>هذا الحاسوب</value>

@@ -360,7 +360,7 @@
     <value>可选</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>移除</value>
+    <value>删除</value>
   </data>
   <data name="Macro_Browse" xml:space="preserve">
     <value>浏览…</value>

@@ -32,6 +32,11 @@ export default function DevelopersPage() {
   return (
     <DocsShell
       groups={DEV_NAV}
+      crumbs={[
+        { name: "Home", path: "/" },
+        { name: "Docs", path: "/docs" },
+        { name: "Developer", path: "/docs/developers" },
+      ]}
       eyebrow="Developer documentation"
       title="How Edgepad works, and how to change it."
       intro={

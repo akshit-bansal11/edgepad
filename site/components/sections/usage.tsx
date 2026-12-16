@@ -368,7 +368,7 @@ export function UsageSections() {
           and cannot be undone. Switching to Sign discards the drawing so far and the
           laptop starts a fresh page; switching back discards a signature that was not
           saved. Annotate works on Windows, on the Mac and on Linux; on Linux it is best
-          effort and in testing.
+          effort.
         </P>
         <P>
           Capture presses the laptop&apos;s own screenshot or recording shortcut. For a

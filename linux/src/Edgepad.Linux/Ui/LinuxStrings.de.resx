@@ -360,7 +360,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
     <value>optional</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>Entfernen</value>
+    <value>Löschen</value>
   </data>
   <data name="Macro_Browse" xml:space="preserve">
     <value>Durchsuchen…</value>

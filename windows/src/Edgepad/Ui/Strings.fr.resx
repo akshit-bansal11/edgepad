@@ -114,6 +114,30 @@
   <data name="Balloon_DriverMissing" xml:space="preserve">
     <value>La manette a besoin du pilote ViGEmBus. Cliquez pour ouvrir la page de téléchargement.</value>
   </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>Impossible d’ouvrir {0}.</value>
+  </data>
+  <data name="What_ReleasePage" xml:space="preserve">
+    <value>la page de la version</value>
+  </data>
+  <data name="What_Documentation" xml:space="preserve">
+    <value>la documentation</value>
+  </data>
+  <data name="What_Discord" xml:space="preserve">
+    <value>l’invitation Discord</value>
+  </data>
+  <data name="What_Support" xml:space="preserve">
+    <value>l’e-mail du support</value>
+  </data>
+  <data name="What_Bluetooth" xml:space="preserve">
+    <value>les paramètres Bluetooth</value>
+  </data>
+  <data name="What_DriverPage" xml:space="preserve">
+    <value>la page du pilote</value>
+  </data>
+  <data name="What_Log" xml:space="preserve">
+    <value>le journal</value>
+  </data>
   <data name="Balloon_WantsToConnect" xml:space="preserve">
     <value>{0} veut se connecter. Choisissez Approuver ou Refuser.</value>
   </data>
@@ -586,6 +610,12 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   </data>
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>Tout effacer</value>
+  </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>Vider l’historique du presse-papiers ?</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>Toutes les copies enregistrées ({0}) sont supprimées de l’historique. Cette action est irréversible.</value>
   </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>Cet ordinateur</value>

@@ -138,7 +138,7 @@
   <string name="clipboard_share_caption">Kopieer op het ene apparaat, plak op het andere: tekst en afbeeldingen. Om vanaf deze telefoon te versturen kopieer je en ga je terug naar Edgepad.</string>
   <string name="sharing_title">Voor je begint</string>
   <string name="sharing_body">Beide staan uit tot je ze aanzet. Je kunt dit later wijzigen in Systeeminstellingen.</string>
-  <string name="sharing_continue">Doorgaan</string>
+  <string name="sharing_continue">Starten</string>
   <string name="corner_top_left">Linksboven</string>
   <string name="corner_top_right">Rechtsboven</string>
   <string name="corner_bottom_right">Rechtsonder</string>
@@ -477,12 +477,12 @@
   <string name="annotate_to_sign_body">De tekening tot nu toe wordt weggegooid en de laptop begint met een nieuwe pagina.</string>
   <string name="annotate_from_sign_title">Ondertekenen verlaten?</string>
   <string name="annotate_from_sign_body">De handtekening is niet opgeslagen en wordt weggegooid.</string>
-  <string name="annotate_continue">Doorgaan</string>
+  <string name="annotate_continue">Verwerpen</string>
   <string name="annotate_sign">Ondertekenen</string>
   <string name="annotate_save_signature">Handtekening opslaan</string>
   <string name="sign_saved">Handtekening gekopieerd naar het klembord van de laptop en daar opgeslagen in Afbeeldingen/Edgepad</string>
   <string name="sign_empty">Nog niets getekend</string>
-  <string name="sign_failed">Opslaan mislukt</string>
+  <string name="sign_failed">Opslaan mislukt. De laptop kon de handtekening niet schrijven.</string>
   <string name="capture_unavailable">Deze laptop heeft niet gemeld dat hij kan vastleggen. Werk Edgepad erop bij en verbind opnieuw.</string>
   <string name="macros_run">%1$s uitvoeren</string>
   <string name="macros_close">%1$s sluiten</string>
@@ -591,7 +591,7 @@
   <string name="notify_setting">Laptopmeldingen tonen</string>
   <string name="notify_setting_hint">Laptopmeldingen hebben dezelfde schakelaar nodig in het Edgepad-menu van de laptop.</string>
   <string name="whats_new_title">Nieuw</string>
-  <string name="whats_new_done">Begrepen</string>
+  <string name="whats_new_done">Sluiten</string>
   <string name="whats_new_542_looks">Elke overlay heeft nieuwe stijlen, met een eigen lettertype, grootte, indeling en kleuren.</string>
   <string name="whats_new_542_widgets">Overlays kun je als widget op je startscherm zetten, elk met eigen instellingen.</string>
   <string name="whats_new_542_qr">Om te koppelen met een QR-code, zet je eerst op de laptop “Koppelen met een QR-code” aan.</string>

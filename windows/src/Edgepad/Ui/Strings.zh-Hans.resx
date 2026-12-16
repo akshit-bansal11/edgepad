@@ -114,6 +114,30 @@
   <data name="Balloon_DriverMissing" xml:space="preserve">
     <value>手柄需要 ViGEmBus 驱动。点击打开下载页面。</value>
   </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>无法打开{0}。</value>
+  </data>
+  <data name="What_ReleasePage" xml:space="preserve">
+    <value>发布页面</value>
+  </data>
+  <data name="What_Documentation" xml:space="preserve">
+    <value>文档</value>
+  </data>
+  <data name="What_Discord" xml:space="preserve">
+    <value>Discord 邀请</value>
+  </data>
+  <data name="What_Support" xml:space="preserve">
+    <value>支持邮箱</value>
+  </data>
+  <data name="What_Bluetooth" xml:space="preserve">
+    <value>Bluetooth 设置</value>
+  </data>
+  <data name="What_DriverPage" xml:space="preserve">
+    <value>驱动程序页面</value>
+  </data>
+  <data name="What_Log" xml:space="preserve">
+    <value>日志</value>
+  </data>
   <data name="Balloon_WantsToConnect" xml:space="preserve">
     <value>{0} 想要连接。请选择“信任”或“不信任”。</value>
   </data>
@@ -384,7 +408,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
     <value>使用程序自带的图标(&amp;U)</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>移除(&amp;R)</value>
+    <value>删除(&amp;D)</value>
   </data>
   <data name="Macro_ReorderHint" xml:space="preserve">
     <value>按 Alt+上箭头 和 Alt+下箭头可移动所选的宏。</value>
@@ -586,6 +610,12 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   </data>
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>全部清除</value>
+  </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>要清除剪贴板历史记录吗？</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>所有已保存的复制内容({0}条)都会从历史记录中删除，且无法撤销。</value>
   </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>此笔记本电脑</value>

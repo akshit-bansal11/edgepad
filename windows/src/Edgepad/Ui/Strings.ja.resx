@@ -114,6 +114,30 @@
   <data name="Balloon_DriverMissing" xml:space="preserve">
     <value>コントローラーにはViGEmBusドライバーが必要です。クリックするとダウンロードページが開きます。</value>
   </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>{0}を開けませんでした。</value>
+  </data>
+  <data name="What_ReleasePage" xml:space="preserve">
+    <value>リリースページ</value>
+  </data>
+  <data name="What_Documentation" xml:space="preserve">
+    <value>ドキュメント</value>
+  </data>
+  <data name="What_Discord" xml:space="preserve">
+    <value>Discordの招待</value>
+  </data>
+  <data name="What_Support" xml:space="preserve">
+    <value>サポートのメール</value>
+  </data>
+  <data name="What_Bluetooth" xml:space="preserve">
+    <value>Bluetoothの設定</value>
+  </data>
+  <data name="What_DriverPage" xml:space="preserve">
+    <value>ドライバーのページ</value>
+  </data>
+  <data name="What_Log" xml:space="preserve">
+    <value>ログ</value>
+  </data>
   <data name="Balloon_WantsToConnect" xml:space="preserve">
     <value>{0}が接続を求めています。「信頼する」または「信頼しない」を選んでください。</value>
   </data>
@@ -384,7 +408,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
     <value>プログラムのアイコンを使う(&amp;U)</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>削除(&amp;R)</value>
+    <value>削除(&amp;D)</value>
   </data>
   <data name="Macro_ReorderHint" xml:space="preserve">
     <value>Alt+↑とAlt+↓で、選択したマクロを移動します。</value>
@@ -586,6 +610,12 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   </data>
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>すべてクリア</value>
+  </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>クリップボードの履歴を消去しますか？</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>保存されたコピー({0}件)はすべて履歴から削除されます。元に戻せません。</value>
   </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>このノートPC</value>

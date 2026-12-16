@@ -144,7 +144,7 @@ internal static class UpdateDownload
         && uri.Scheme == Uri.UriSchemeHttps
         && uri.IsDefaultPort
         && uri.UserInfo.Length == 0
-        && (uri.Host == "github.com" || uri.Host.EndsWith(".githubusercontent.com", StringComparison.Ordinal));
+        && uri.Host is "github.com" or "objects.githubusercontent.com" or "release-assets.githubusercontent.com";
 
     private static HttpClient NewClient(HttpMessageHandler? handler, TimeSpan timeout)
     {

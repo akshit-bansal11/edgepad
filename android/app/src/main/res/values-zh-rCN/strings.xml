@@ -134,7 +134,7 @@
   <string name="clipboard_share_caption">在一台设备上复制，在另一台上粘贴，支持文字和图片。要从这部手机发送，请先复制，再回到 Edgepad。</string>
   <string name="sharing_title">开始之前</string>
   <string name="sharing_body">两项默认都是关闭的，由你决定。之后可在系统设置中更改。</string>
-  <string name="sharing_continue">继续</string>
+  <string name="sharing_continue">开始</string>
   <string name="corner_top_left">左上</string>
   <string name="corner_top_right">右上</string>
   <string name="corner_bottom_right">右下</string>
@@ -472,12 +472,12 @@
   <string name="annotate_to_sign_body">当前的绘制内容将被丢弃，电脑会另起一页。</string>
   <string name="annotate_from_sign_title">离开签名？</string>
   <string name="annotate_from_sign_body">签名尚未保存，将被丢弃。</string>
-  <string name="annotate_continue">继续</string>
+  <string name="annotate_continue">放弃</string>
   <string name="annotate_sign">签名</string>
   <string name="annotate_save_signature">保存签名</string>
   <string name="sign_saved">签名已复制到电脑的剪贴板，并保存到电脑上的“图片/Edgepad”</string>
   <string name="sign_empty">还没有绘制内容</string>
-  <string name="sign_failed">无法保存</string>
+  <string name="sign_failed">无法保存。电脑无法写入签名。</string>
   <string name="capture_unavailable">这台电脑没有表明支持截取。请更新其 Edgepad，然后重新连接。</string>
   <string name="macros_run">运行%1$s</string>
   <string name="macros_close">关闭%1$s</string>
@@ -515,7 +515,7 @@
   <string name="apps_row_added_description">%1$s，已添加</string>
   <string name="apps_row_full">宏已满</string>
   <string name="apps_added">已添加，现在可在宏中使用。</string>
-  <string name="apps_full">电脑上的宏已满。请先移除一个。</string>
+  <string name="apps_full">电脑上的宏已满。请先删除一个。</string>
   <string name="apps_duplicate">该应用已经是一个宏。</string>
   <string name="apps_stale">列表已过期。请刷新后重新选择。</string>
   <string name="apps_failed">电脑无法添加。</string>
@@ -579,7 +579,7 @@
   <string name="notify_setting">显示笔记本通知</string>
   <string name="notify_setting_hint">笔记本通知需要在笔记本的 Edgepad 菜单中打开同一开关。</string>
   <string name="whats_new_title">新功能</string>
-  <string name="whats_new_done">知道了</string>
+  <string name="whats_new_done">关闭</string>
   <string name="whats_new_542_looks">每个浮层都有了新样式，可分别设置字体、大小、布局和颜色。</string>
   <string name="whats_new_542_widgets">浮层可以作为小组件放到主屏幕上，每个都有自己的设置。</string>
   <string name="whats_new_542_qr">要用二维码配对，请先在笔记本电脑上打开「使用二维码配对」。</string>

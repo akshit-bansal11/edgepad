@@ -386,11 +386,11 @@ export function InternalsSections({ protocol }: { protocol: ProtocolTables }) {
           </p>
         </Note>
 
-        <Note label="1 ms was asked for and is not reachable">
+        <Note label="The latency target that was asked for is not reachable">
           The touchscreen samples at a fixed rate and Bluetooth Classic schedules
-          traffic in 625 µs slots, before any processing at all. The answer was the list
-          above plus a live readout, so the real number on real hardware is measured
-          rather than quoted. It has not been measured yet.
+          traffic in fixed time slots, before any processing at all. The answer was the
+          list above plus a live readout, so the real number on real hardware is
+          measured rather than quoted. It has not been measured yet.
         </Note>
       </Section>
 
@@ -840,10 +840,9 @@ TEXT 6, the macro icons, arrive only after the phone asks with TEXT 7.`}
             not yet been run on a real Mac.
           </li>
           <li>
-            Mac and Linux are still in testing. Please use them at your own risk. The
-            Windows app is the one that has been run on a real laptop, and the Linux app
-            has not been seen working on a Linux laptop yet; docs/LINUX.md lists what is
-            unverified.
+            The Windows app is the one that has been run on a real laptop, and the Linux
+            app has not been seen working on a Linux laptop yet; docs/LINUX.md lists
+            what is unverified.
           </li>
           <li>
             Text typed from the phone goes wherever the laptop&apos;s focus is, exactly

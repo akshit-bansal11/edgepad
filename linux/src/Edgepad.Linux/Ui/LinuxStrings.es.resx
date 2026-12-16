@@ -360,7 +360,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
     <value>opcional</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>Quitar</value>
+    <value>Eliminar</value>
   </data>
   <data name="Macro_Browse" xml:space="preserve">
     <value>Examinar…</value>

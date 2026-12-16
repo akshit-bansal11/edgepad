@@ -207,9 +207,9 @@ internal sealed class SendPipe : IDisposable
             {
                 // Stopping, or a client that connected and said nothing: either way the next one is waited for.
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            catch (Exception e)
             {
-                Log.Write($"Send to pipe: {e.Message}");
+                Log.Write($"Send to pipe ({e.GetType().Name}): {e.Message}");
 
                 // Without a pause a pipe that cannot be made would be tried again as fast as the loop turns.
                 try

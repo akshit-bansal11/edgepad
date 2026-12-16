@@ -454,29 +454,19 @@ class PickerScreen(
             view,
             listOf(
                 Choice(ui.string(R.string.scan_qr), icon = Glyph.Shape.SCAN_QR) { onScanQr() },
-                Choice(
-                    ui.string(R.string.add_by_address),
-                    ui.string(R.string.more_ways_address_hint),
-                    Glyph.Shape.LAPTOP,
-                ) { onAddAddress() },
-                Choice(
-                    ui.string(R.string.usb_tethering),
-                    ui.string(R.string.more_ways_usb_hint),
-                    Glyph.Shape.PHONE,
-                ) { onUsbHelp() },
+                Choice(ui.string(R.string.add_by_address), icon = Glyph.Shape.LAPTOP) { onAddAddress() },
+                Choice(ui.string(R.string.usb_tethering), icon = Glyph.Shape.PHONE) { onUsbHelp() },
                 Choice(
                     ui.string(R.string.open_bluetooth_settings),
-                    ui.string(R.string.more_ways_bluetooth_hint),
-                    Glyph.Shape.BLUETOOTH,
+                    icon = Glyph.Shape.BLUETOOTH,
                 ) { onBluetoothSettings() },
             ),
         )
     }
 
-    /** One line of a [showChoices] dialog: its name, an optional line under it and an optional icon. */
+    /** One line of a [showChoices] dialog: its name and an optional icon. */
     private class Choice(
         val label: String,
-        val hint: String? = null,
         val icon: Glyph.Shape? = null,
         val danger: Boolean = false,
         val pick: () -> Unit,
@@ -513,7 +503,6 @@ class PickerScreen(
                     }
                     val lines = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }
                     lines.addView(ui.text(choice.label, Type.BODY, tint))
-                    choice.hint?.let { lines.addView(ui.secondary(it, Type.SMALL, ui.palette.dim)) }
                     addView(lines, LinearLayout.LayoutParams(0, wrap, 1f))
                     setPadding(0, ui.dp(Space.XS), 0, ui.dp(Space.XS))
                 }

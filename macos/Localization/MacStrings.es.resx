@@ -291,6 +291,9 @@
   <data name="Alert_LoginFailed" xml:space="preserve">
     <value>No se pudo cambiar «Abrir al iniciar sesión»</value>
   </data>
+  <data name="Alert_OpenFailed" xml:space="preserve">
+    <value>No se pudo abrir el enlace</value>
+  </data>
   <data name="Alert_LoginApproval" xml:space="preserve">
     <value>Permite que Edgepad se abra al iniciar sesión</value>
   </data>
@@ -563,7 +566,7 @@
     <value>Añadir macro</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>Quitar</value>
+    <value>Eliminar</value>
   </data>
   <data name="Macro_MoveUp" xml:space="preserve">
     <value>Mover hacia arriba</value>

@@ -291,6 +291,9 @@
   <data name="Alert_LoginFailed" xml:space="preserve">
     <value>「ログイン時に起動」を変更できませんでした</value>
   </data>
+  <data name="Alert_OpenFailed" xml:space="preserve">
+    <value>リンクを開けませんでした</value>
+  </data>
   <data name="Alert_LoginApproval" xml:space="preserve">
     <value>Edgepad のログイン時の起動を許可してください</value>
   </data>

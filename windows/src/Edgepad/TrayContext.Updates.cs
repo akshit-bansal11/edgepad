@@ -109,7 +109,7 @@ internal sealed partial class TrayContext
             Balloon(
                 canInstall ? Strings.Balloon_UpdateReady.Fill(text) : Strings.Balloon_UpdateAvailable.Fill(text),
                 ToolTipIcon.Info,
-                canInstall ? () => _ = InstallUpdateAsync() : () => Open(UpdateCheck.LatestUrl, "the release page"));
+                canInstall ? () => _ = InstallUpdateAsync() : () => Open(UpdateCheck.LatestUrl, Strings.What_ReleasePage));
         }
     }
 
@@ -142,7 +142,7 @@ internal sealed partial class TrayContext
             var decision = UpdatePolicy.Decide(version, Program.Version, null, UpdateKey.IsSet);
             if (decision is not (UpdateDecision.Install or UpdateDecision.InstallNeedsMajorConfirm))
             {
-                Open(UpdateCheck.LatestUrl, "the release page");
+                Open(UpdateCheck.LatestUrl, Strings.What_ReleasePage);
                 return;
             }
 
@@ -169,7 +169,7 @@ internal sealed partial class TrayContext
                 Balloon(
                     Strings.Balloon_UpdateFailed.Fill(version.ToString()),
                     ToolTipIcon.Warning,
-                    () => Open(UpdateCheck.LatestUrl, "the release page"));
+                    () => Open(UpdateCheck.LatestUrl, Strings.What_ReleasePage));
             }
         }
         catch (OperationCanceledException) when (quitting)
@@ -236,7 +236,7 @@ internal sealed partial class TrayContext
         Balloon(
             Strings.Balloon_UpdateFailed.Fill(version.ToString()),
             ToolTipIcon.Warning,
-            () => Open(UpdateCheck.LatestUrl, "the release page"));
+            () => Open(UpdateCheck.LatestUrl, Strings.What_ReleasePage));
 
     /// <summary>
     /// While an install runs the update row names the phase (checking the signed list, then the download with its percent or,

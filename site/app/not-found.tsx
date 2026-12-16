@@ -1,7 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
+
+export const metadata: Metadata = {
+  title: "Page not found",
+  description:
+    "That page does not exist. Go back to the Edgepad home page or the documentation.",
+  robots: { index: false },
+};
 
 export default function NotFound() {
   return (

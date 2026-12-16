@@ -137,7 +137,7 @@
   <string name="clipboard_share_caption">Auf dem einen Gerät kopieren, auf dem anderen einfügen: Text und Bilder. Um vom Handy zu senden, kopiere und kehre dann zu Edgepad zurück.</string>
   <string name="sharing_title">Vor dem Start</string>
   <string name="sharing_body">Beides ist aus, bis du es einschaltest. Du kannst es später in den Systemeinstellungen ändern.</string>
-  <string name="sharing_continue">Weiter</string>
+  <string name="sharing_continue">Starten</string>
   <string name="corner_top_left">Oben links</string>
   <string name="corner_top_right">Oben rechts</string>
   <string name="corner_bottom_right">Unten rechts</string>
@@ -476,12 +476,12 @@
   <string name="annotate_to_sign_body">Die bisherige Zeichnung wird verworfen, und der Laptop beginnt eine neue Seite.</string>
   <string name="annotate_from_sign_title">„Unterschreiben“ verlassen?</string>
   <string name="annotate_from_sign_body">Die Unterschrift wurde nicht gespeichert und wird verworfen.</string>
-  <string name="annotate_continue">Weiter</string>
+  <string name="annotate_continue">Verwerfen</string>
   <string name="annotate_sign">Unterschreiben</string>
   <string name="annotate_save_signature">Unterschrift speichern</string>
   <string name="sign_saved">Unterschrift in die Zwischenablage des Laptops kopiert und dort unter Bilder/Edgepad gespeichert</string>
   <string name="sign_empty">Noch nichts gezeichnet</string>
-  <string name="sign_failed">Speichern fehlgeschlagen</string>
+  <string name="sign_failed">Speichern fehlgeschlagen. Der Laptop konnte die Signatur nicht schreiben.</string>
   <string name="capture_unavailable">Dieser Laptop hat nicht gemeldet, dass er aufnehmen kann. Aktualisiere Edgepad darauf und verbinde dich erneut.</string>
   <string name="macros_run">%1$s ausführen</string>
   <string name="macros_close">%1$s schließen</string>
@@ -519,7 +519,7 @@
   <string name="apps_row_added_description">%1$s, bereits hinzugefügt</string>
   <string name="apps_row_full">Makros voll</string>
   <string name="apps_added">Hinzugefügt. Es ist jetzt bei den Makros.</string>
-  <string name="apps_full">Der Laptop kann keine weiteren Makros aufnehmen. Entferne zuerst eines.</string>
+  <string name="apps_full">Der Laptop kann keine weiteren Makros aufnehmen. Lösche zuerst eines.</string>
   <string name="apps_duplicate">Diese App ist bereits ein Makro.</string>
   <string name="apps_stale">Diese Liste ist veraltet. Aktualisiere sie und wähle erneut.</string>
   <string name="apps_failed">Der Laptop konnte es nicht hinzufügen.</string>
@@ -590,7 +590,7 @@
   <string name="notify_setting">Laptop-Benachrichtigungen anzeigen</string>
   <string name="notify_setting_hint">Laptop-Benachrichtigungen brauchen denselben Schalter im Edgepad-Menü des Laptops.</string>
   <string name="whats_new_title">Neuigkeiten</string>
-  <string name="whats_new_done">Verstanden</string>
+  <string name="whats_new_done">Schließen</string>
   <string name="whats_new_542_looks">Jedes Overlay hat neue Stile, mit eigener Schrift, Größe, Anordnung und Farben.</string>
   <string name="whats_new_542_widgets">Overlays können als Widgets auf deinem Startbildschirm liegen, jeweils mit eigenen Einstellungen.</string>
   <string name="whats_new_542_qr">Um per QR-Code zu koppeln, schalte zuerst am Laptop „Mit QR-Code koppeln“ ein.</string>

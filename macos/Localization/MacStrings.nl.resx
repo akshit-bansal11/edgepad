@@ -291,6 +291,9 @@
   <data name="Alert_LoginFailed" xml:space="preserve">
     <value>“Starten bij inloggen” kon niet worden gewijzigd</value>
   </data>
+  <data name="Alert_OpenFailed" xml:space="preserve">
+    <value>De link kon niet worden geopend</value>
+  </data>
   <data name="Alert_LoginApproval" xml:space="preserve">
     <value>Sta Edgepad toe om bij inloggen te starten</value>
   </data>

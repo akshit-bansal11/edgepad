@@ -114,6 +114,30 @@
   <data name="Balloon_DriverMissing" xml:space="preserve">
     <value>Für den Controller wird der ViGEmBus-Treiber benötigt. Klicke, um die Downloadseite zu öffnen.</value>
   </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>{0} konnte nicht geöffnet werden.</value>
+  </data>
+  <data name="What_ReleasePage" xml:space="preserve">
+    <value>Die Release-Seite</value>
+  </data>
+  <data name="What_Documentation" xml:space="preserve">
+    <value>Die Dokumentation</value>
+  </data>
+  <data name="What_Discord" xml:space="preserve">
+    <value>Die Discord-Einladung</value>
+  </data>
+  <data name="What_Support" xml:space="preserve">
+    <value>Die Support-E-Mail</value>
+  </data>
+  <data name="What_Bluetooth" xml:space="preserve">
+    <value>Die Bluetooth-Einstellungen</value>
+  </data>
+  <data name="What_DriverPage" xml:space="preserve">
+    <value>Die Treiberseite</value>
+  </data>
+  <data name="What_Log" xml:space="preserve">
+    <value>Das Protokoll</value>
+  </data>
   <data name="Balloon_WantsToConnect" xml:space="preserve">
     <value>{0} möchte sich verbinden. Wähle „Vertrauen“ oder „Nicht vertrauen“.</value>
   </data>
@@ -384,7 +408,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
     <value>Symbol des &amp;Programms verwenden</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>&amp;Entfernen</value>
+    <value>&amp;Löschen</value>
   </data>
   <data name="Macro_ReorderHint" xml:space="preserve">
     <value>Mit Alt+Pfeil nach oben und Alt+Pfeil nach unten verschiebst du das ausgewählte Makro.</value>
@@ -586,6 +610,12 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   </data>
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>Alle löschen</value>
+  </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>Zwischenablage-Verlauf leeren?</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>Alle gespeicherten Kopien ({0}) werden aus dem Verlauf entfernt. Das lässt sich nicht rückgängig machen.</value>
   </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>Dieser Laptop</value>

@@ -128,7 +128,7 @@
   <string name="clipboard_share_caption">한쪽에서 복사해 다른 쪽에 붙여넣어요. 텍스트와 이미지를 지원해요. 이 휴대전화에서 보내려면 복사한 뒤 Edgepad로 돌아오세요.</string>
   <string name="sharing_title">시작하기 전에</string>
   <string name="sharing_body">두 가지 모두 선택하기 전까지 꺼져 있어요. 나중에 시스템 설정에서 바꿀 수 있어요.</string>
-  <string name="sharing_continue">계속</string>
+  <string name="sharing_continue">시작</string>
   <string name="corner_top_left">왼쪽 위</string>
   <string name="corner_top_right">오른쪽 위</string>
   <string name="corner_bottom_right">오른쪽 아래</string>
@@ -459,12 +459,12 @@
   <string name="annotate_to_sign_body">지금까지 그린 그림은 삭제되고, 노트북에서 새 페이지가 시작돼요.</string>
   <string name="annotate_from_sign_title">서명을 나갈까요?</string>
   <string name="annotate_from_sign_body">서명이 저장되지 않았으며 삭제돼요.</string>
-  <string name="annotate_continue">계속</string>
+  <string name="annotate_continue">버리기</string>
   <string name="annotate_sign">서명</string>
   <string name="annotate_save_signature">서명 저장</string>
   <string name="sign_saved">서명이 노트북 클립보드에 복사되고 노트북의 Pictures/Edgepad에 저장되었어요</string>
   <string name="sign_empty">아직 그린 내용이 없어요</string>
-  <string name="sign_failed">저장할 수 없음</string>
+  <string name="sign_failed">저장할 수 없음. 노트북이 서명을 쓰지 못했어요.</string>
   <string name="capture_unavailable">이 노트북은 캡처를 지원한다고 알려주지 않았어요. 노트북의 Edgepad를 업데이트한 뒤 다시 연결하세요.</string>
   <string name="macros_run">%1$s 실행</string>
   <string name="macros_close">%1$s 닫기</string>
@@ -565,7 +565,7 @@
   <string name="notify_setting">노트북 알림 표시</string>
   <string name="notify_setting_hint">노트북 알림은 노트북의 Edgepad 메뉴에서도 같은 스위치를 켜야 합니다.</string>
   <string name="whats_new_title">새로운 기능</string>
-  <string name="whats_new_done">확인</string>
+  <string name="whats_new_done">닫기</string>
   <string name="whats_new_542_looks">모든 오버레이에 새 스타일이 생겼습니다. 글꼴, 크기, 레이아웃, 색을 각각 정할 수 있어요.</string>
   <string name="whats_new_542_widgets">오버레이를 홈 화면에 위젯으로 둘 수 있으며, 각각 설정을 따로 가질 수 있어요.</string>
   <string name="whats_new_542_qr">QR 코드로 페어링하려면 먼저 노트북에서 “QR 코드로 페어링”을 켜세요.</string>

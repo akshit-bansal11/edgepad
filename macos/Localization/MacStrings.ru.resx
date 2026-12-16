@@ -291,6 +291,9 @@
   <data name="Alert_LoginFailed" xml:space="preserve">
     <value>Не удалось изменить «Запускать при входе»</value>
   </data>
+  <data name="Alert_OpenFailed" xml:space="preserve">
+    <value>Не удалось открыть ссылку</value>
+  </data>
   <data name="Alert_LoginApproval" xml:space="preserve">
     <value>Разрешите Edgepad запускаться при входе</value>
   </data>

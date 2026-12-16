@@ -291,6 +291,9 @@
   <data name="Alert_LoginFailed" xml:space="preserve">
     <value>‘로그인 시 시작’을 변경할 수 없습니다</value>
   </data>
+  <data name="Alert_OpenFailed" xml:space="preserve">
+    <value>링크를 열지 못했어요</value>
+  </data>
   <data name="Alert_LoginApproval" xml:space="preserve">
     <value>Edgepad가 로그인 시 시작되도록 허용하세요</value>
   </data>

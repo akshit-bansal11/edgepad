@@ -182,7 +182,7 @@ sha256 hash for each inline script the build emits (next-themes' no-flash theme 
 the React Server Components payload). `npm run build` regenerates them with
 `scripts/csp-hashes.mjs`, and CI fails when the committed `vercel.json` differs. No script
 comes from anywhere but this origin, and the site fetches nothing from any other.
-`vercel.json` also sends Strict-Transport-Security itself.
+`vercel.json` also sends Strict-Transport-Security itself. The CSP is hash-based and has no `strict-dynamic`, unlike the nonce-based CSP the house rules (SEC-15) ask for, because a static export has no server to issue a fresh nonce per response; JSON cannot carry a comment, so the reason is recorded here.
 A new external resource (a font, an embed, an analytics script) has to be added to
 the policy or the browser will block it.
 

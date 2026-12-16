@@ -114,6 +114,30 @@
   <data name="Balloon_DriverMissing" xml:space="preserve">
     <value>O gamepad precisa do driver ViGEmBus. Clique para abrir a página de download.</value>
   </data>
+  <data name="Open_Failed" xml:space="preserve">
+    <value>Não foi possível abrir {0}.</value>
+  </data>
+  <data name="What_ReleasePage" xml:space="preserve">
+    <value>a página da versão</value>
+  </data>
+  <data name="What_Documentation" xml:space="preserve">
+    <value>a documentação</value>
+  </data>
+  <data name="What_Discord" xml:space="preserve">
+    <value>o convite do Discord</value>
+  </data>
+  <data name="What_Support" xml:space="preserve">
+    <value>o e-mail do suporte</value>
+  </data>
+  <data name="What_Bluetooth" xml:space="preserve">
+    <value>as configurações de Bluetooth</value>
+  </data>
+  <data name="What_DriverPage" xml:space="preserve">
+    <value>a página do driver</value>
+  </data>
+  <data name="What_Log" xml:space="preserve">
+    <value>o registro</value>
+  </data>
   <data name="Balloon_WantsToConnect" xml:space="preserve">
     <value>{0} quer se conectar. Escolha Confiar ou Não confiar.</value>
   </data>
@@ -384,7 +408,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
     <value>&amp;Usar o ícone do programa</value>
   </data>
   <data name="Macro_Remove" xml:space="preserve">
-    <value>&amp;Remover</value>
+    <value>E&amp;xcluir</value>
   </data>
   <data name="Macro_ReorderHint" xml:space="preserve">
     <value>Alt+↑ e Alt+↓ movem a macro selecionada.</value>
@@ -586,6 +610,12 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   </data>
   <data name="Clip_ClearAll" xml:space="preserve">
     <value>Limpar tudo</value>
+  </data>
+  <data name="Clip_ClearTitle" xml:space="preserve">
+    <value>Limpar o histórico da área de transferência?</value>
+  </data>
+  <data name="Clip_ClearBody" xml:space="preserve">
+    <value>Todas as cópias salvas ({0}) são removidas do histórico. Isso não pode ser desfeito.</value>
   </data>
   <data name="Clip_FromLaptop" xml:space="preserve">
     <value>Este notebook</value>

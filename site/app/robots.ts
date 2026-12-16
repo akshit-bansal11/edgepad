@@ -5,8 +5,12 @@ import { SITE } from "@/lib/nav";
 export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {
+  // 2026-12-15, owner decision: AI training crawlers are blocked; search and everyone else stay allowed.
   return {
-    rules: { userAgent: "*", allow: "/" },
+    rules: [
+      { userAgent: "*", allow: "/" },
+      { userAgent: ["GPTBot", "ClaudeBot", "CCBot", "Google-Extended"], disallow: "/" },
+    ],
     sitemap: `${SITE}/sitemap.xml`,
   };
 }

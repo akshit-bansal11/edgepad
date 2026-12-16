@@ -4,7 +4,8 @@ import EdgepadCore
 /// The Mac's card for a file moving to or from the phone: bottom-right of the main screen, never takes focus, with
 /// the app mark, "Sending to Pixel", the file, its place in the batch and the speed, a 4 pt bar, and Pause or Resume,
 /// Stop and Close. Close only hides it, the transfer goes on, and the menu's Transfers row brings it back. It
-/// replaces the menu's status line for transfers; the result of a file stays on it for a few seconds, then it goes.
+/// replaces the menu's status line for transfers; the result of a file stays on it for a few seconds, then it goes,
+/// except a failed one, which stays until Close or the next transfer.
 /// Reduce Motion keeps the fade (nothing here ever slides) and shortens it.
 final class TransferPanel: NSObject {
     private static let width: CGFloat = 380
@@ -14,7 +15,6 @@ final class TransferPanel: NSObject {
     /// without a flash.
     private static let settleSeconds: TimeInterval = 0.3
     private static let lingerSeconds: TimeInterval = 3
-    private static let lingerFailedSeconds: TimeInterval = 6
     private static let renderEvery: TimeInterval = 0.25
 
     /// Pause, resume and stop, told whether this Mac is the sender. Set by the app once it has a host.
@@ -117,8 +117,8 @@ final class TransferPanel: NSObject {
                 return
             }
             self.render(force: true)
-            let linger = self.resultFailed ? Self.lingerFailedSeconds : Self.lingerSeconds
-            DispatchQueue.main.asyncAfter(deadline: .now() + linger) { [weak self] in
+            guard !self.resultFailed else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.lingerSeconds) { [weak self] in
                 guard let self, self.token == mine, !self.model.running else { return }
                 self.finishBatch()
             }
@@ -234,6 +234,10 @@ final class TransferPanel: NSObject {
     }
 
     @objc private func closeTapped() {
+        if result != nil, resultFailed, !model.running {
+            finishBatch()
+            return
+        }
         dismissed = true
         hide()
     }

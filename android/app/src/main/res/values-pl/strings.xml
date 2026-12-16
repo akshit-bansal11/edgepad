@@ -146,7 +146,7 @@
   <string name="clipboard_share_caption">Kopiuj na jednym urządzeniu, wklejaj na drugim: tekst i obrazy. Aby wysłać z tego telefonu, skopiuj, a potem wróć do Edgepad.</string>
   <string name="sharing_title">Zanim zaczniesz</string>
   <string name="sharing_body">Obie opcje są wyłączone, dopóki ich nie wybierzesz. Możesz to później zmienić w ustawieniach systemu.</string>
-  <string name="sharing_continue">Dalej</string>
+  <string name="sharing_continue">Zacznij</string>
   <string name="corner_top_left">Lewy górny róg</string>
   <string name="corner_top_right">Prawy górny róg</string>
   <string name="corner_bottom_right">Prawy dolny róg</string>
@@ -491,12 +491,12 @@
   <string name="annotate_to_sign_body">Dotychczasowy rysunek zostanie odrzucony, a laptop zacznie od nowej strony.</string>
   <string name="annotate_from_sign_title">Opuścić Podpis?</string>
   <string name="annotate_from_sign_body">Podpis nie został zapisany i zostanie odrzucony.</string>
-  <string name="annotate_continue">Dalej</string>
+  <string name="annotate_continue">Odrzuć</string>
   <string name="annotate_sign">Podpis</string>
   <string name="annotate_save_signature">Zapisz podpis</string>
   <string name="sign_saved">Podpis skopiowano do schowka na laptopie i zapisano tam w folderze Obrazy/Edgepad</string>
   <string name="sign_empty">Jeszcze nic nie narysowano</string>
-  <string name="sign_failed">Nie udało się zapisać</string>
+  <string name="sign_failed">Nie udało się zapisać. Laptop nie mógł zapisać podpisu.</string>
   <string name="capture_unavailable">Ten laptop nie zgłosił, że potrafi przechwytywać. Zaktualizuj na nim Edgepad i połącz ponownie.</string>
   <string name="macros_run">Uruchom: %1$s</string>
   <string name="macros_close">Zamknij: %1$s</string>
@@ -619,7 +619,7 @@
   <string name="notify_setting">Pokazuj powiadomienia z laptopa</string>
   <string name="notify_setting_hint">Powiadomienia z laptopa wymagają włączenia tego samego przełącznika w menu Edgepad na laptopie.</string>
   <string name="whats_new_title">Co nowego</string>
-  <string name="whats_new_done">Jasne</string>
+  <string name="whats_new_done">Zamknij</string>
   <string name="whats_new_542_looks">Każda nakładka ma nowe style, z własną czcionką, rozmiarem, układem i kolorami.</string>
   <string name="whats_new_542_widgets">Nakładki mogą być na ekranie głównym jako widżety, każdy z własnymi ustawieniami.</string>
   <string name="whats_new_542_qr">Aby sparować kodem QR, najpierw włącz na laptopie „Parowanie kodem QR”.</string>

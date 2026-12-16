@@ -519,8 +519,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func open(_ text: String) {
-        guard let url = URL(string: text) else { return }
-        NSWorkspace.shared.open(url)
+        if let url = URL(string: text), NSWorkspace.shared.open(url) { return }
+        tell(tr("Alert_OpenFailed", "Could not open the link"), text)
     }
 
     @objc private func showAbout() {

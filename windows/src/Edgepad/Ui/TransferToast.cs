@@ -248,7 +248,6 @@ internal sealed class TransferToast : IDisposable
         private const int ButtonRadius = 6;
         private const int BarHeight = 4;
         private const int HideAfterMs = 4000;
-        private const int HideAfterFailureMs = 8000;
 
         // 14 x 14 glyphs, filled: the transport icons the Linux card and the Mac panel draw.
         private const string PauseGlyph = "M3,2 H6 V12 H3 Z M8,2 H11 V12 H8 Z";
@@ -386,11 +385,11 @@ internal sealed class TransferToast : IDisposable
             }
 
             Opacity = 1;
-            if (mode != Mode.Running)
+            if (mode == Mode.Done)
             {
                 if (was != mode)
                 {
-                    hideAt = Environment.TickCount64 + (mode == Mode.Failed ? HideAfterFailureMs : HideAfterMs);
+                    hideAt = Environment.TickCount64 + HideAfterMs;
                 }
 
                 clock.Start();
@@ -527,12 +526,10 @@ internal sealed class TransferToast : IDisposable
 
         private void OnTick(object? sender, EventArgs e)
         {
-            var hold = mode == Mode.Failed ? HideAfterFailureMs : HideAfterMs;
-
             // Resting the pointer on the card, or the keyboard's focus in it, holds it open.
             if (Bounds.Contains(Cursor.Position) || focused >= 0)
             {
-                hideAt = Environment.TickCount64 + hold;
+                hideAt = Environment.TickCount64 + HideAfterMs;
                 Opacity = 1;
                 return;
             }
