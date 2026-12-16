@@ -360,7 +360,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             button.image = MenuBarMark.image(badged: missing)
         }
         button.title = openQuestions > 0 ? "!" : ""
-        button.setAccessibilityLabel(openQuestions > 0 ? tr("App_QuestionWaiting", "Edgepad, a question is waiting") : nil)
+        button.setAccessibilityLabel(
+            openQuestions > 0 ? tr("App_QuestionWaiting", "Edgepad, a question is waiting") : nil)
         button.toolTip =
             missing
             ? tr("App_TipBlocked", "Edgepad cannot control this Mac yet") : tr("App_TipStatus", "Edgepad: %1$@", status)

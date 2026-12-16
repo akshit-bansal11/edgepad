@@ -53,6 +53,7 @@ class ClipboardSync(
     private val log: (String) -> Unit = { Log.w(TAG, it) },
 ) {
     private val gate = Any()
+
     // No connection budget: each blob is capped, and 256 MB ran out after ~64 pictures on a long link.
     private val receiver = BlobReceiver({ cap(it) }, budget = Long.MAX_VALUE, completed = ::received)
     private val changes = AtomicInteger()
