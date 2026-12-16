@@ -51,7 +51,7 @@ pwsh scripts/check.ps1 -Only macos      # swift format lint --strict, swift buil
 pwsh scripts/check.ps1 -Ci              # what CI runs: fails on unformatted code instead of fixing it
 ```
 
-A plain `check.ps1` on Windows or Linux skips the Mac half. The site has its own gate, run from `site/`: `npm ci` once, then `npm run check` (Biome, ESLint, tsc) and `npm run build`. [site/README.md](../site/README.md) covers the rest.
+A plain `check.ps1` on Windows or Linux skips the Mac half. The site has its own gate, run from `site/`: `npm ci` once, then `npm run check` (Biome, ESLint, tsc) and `npm run build`. CI runs the site gate separately as `npm run check:ci` in `site/` (the `site.yml` job), so `check.ps1` covers the apps only. [site/README.md](../site/README.md) covers the rest.
 
 ### Run locally
 
