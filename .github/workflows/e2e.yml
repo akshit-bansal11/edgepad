@@ -1,6 +1,6 @@
 name: E2E
 
-# Runs the previous release and this build side by side, on a real Linux and Mac runner. No job is in ci-ok
+# Runs an older release (OLD_VERSION, the last one that wrote the old pairings.txt store, so the upgrade path is tested) and this build side by side, on a real Linux and Mac runner. No job is in ci-ok
 # yet: the scripts are new and their first runs are still being proven, so a red run must not block merges.
 # Once both jobs are green on main, add them to ci-ok's `needs:` in ci.yml.
 #
@@ -55,7 +55,7 @@ jobs:
         run: bash scripts/e2e/linux.sh
         env:
           GH_TOKEN: ${{ github.token }}
-          OLD_VERSION: "5.4.2"
+          OLD_VERSION: "5.2.9"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -82,7 +82,7 @@ jobs:
         run: bash scripts/e2e/mac.sh
         env:
           GH_TOKEN: ${{ github.token }}
-          OLD_VERSION: "5.4.2"
+          OLD_VERSION: "5.2.9"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
