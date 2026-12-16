@@ -80,7 +80,14 @@ internal static partial class Program
 
     private static int Run(string[] args)
     {
-        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Write($"Unhandled: {e.ExceptionObject}");
+        // The type and HResult go first, on their own line: the WinRT finalizer crash of 2026-12-04 (IObjectReference.Finalize)
+        // left no line here at all, most likely because turning that exception into text failed, and its cause is unproven
+        // until a crash says what was thrown.
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+        {
+            Log.Write(e.ExceptionObject is Exception x ? $"Unhandled: {x.GetType().FullName} (0x{x.HResult:X8})" : "Unhandled: not an Exception");
+            Log.Write($"Unhandled: {e.ExceptionObject}");
+        };
 
         PhoneLabel.Unnamed = Strings.Phone_Unnamed;
 
