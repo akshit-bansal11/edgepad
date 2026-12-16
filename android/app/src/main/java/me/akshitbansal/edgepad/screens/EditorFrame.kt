@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.screens
 
+import android.content.Context
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.util.TypedValue
@@ -72,7 +73,7 @@ object EditorFrame {
         wholeScreen: Boolean = false,
         options: (close: () -> Unit) -> View,
     ): FrameLayout {
-        val root = FrameLayout(ui.context).apply { setBackgroundColor(ui.palette.background) }
+        val root = BarFrame(ui.context).apply { setBackgroundColor(ui.palette.background) }
         root.addView(canvas, fill())
 
         var popup: PopupWindow? = null
@@ -142,13 +143,8 @@ object EditorFrame {
             bar.setBackgroundColor(ui.palette.background and OPAQUE_MASK or BAR_ALPHA)
             open.holder = bar
             // The canvas starts under the bar, not behind it, so the bar never covers part of what is edited.
-            bar.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
-                val params = canvas.layoutParams as FrameLayout.LayoutParams
-                if (params.topMargin != bottom - top) {
-                    params.topMargin = bottom - top
-                    canvas.layoutParams = params
-                }
-            }
+            root.bar = bar
+            root.below = canvas
             root.addView(
                 bar,
                 FrameLayout.LayoutParams(
@@ -487,4 +483,31 @@ object EditorFrame {
 
     /** How long the reset icon waits, red, for its second tap. */
     private const val CONFIRM_MS = 3000L
+}
+
+/**
+ * The editor's root: it measures [bar] first and starts [below] under it in the same pass. Setting the margin from
+ * the bar's layout listener instead asked for a second layout from inside the first, on every open ("requestLayout()
+ * improperly called" in the log).
+ */
+private class BarFrame(
+    context: Context,
+) : FrameLayout(context) {
+    var bar: View? = null
+    var below: View? = null
+
+    override fun onMeasure(
+        widthMeasureSpec: Int,
+        heightMeasureSpec: Int,
+    ) {
+        val bar = bar
+        val below = below
+        if (bar != null && below != null) {
+            measureChild(bar, widthMeasureSpec, heightMeasureSpec)
+            // The field itself, not setLayoutParams: this pass is about to measure with it, and asking again would be
+            // the very second layout this class exists to avoid.
+            (below.layoutParams as LayoutParams).topMargin = bar.measuredHeight
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
 }
