@@ -61,7 +61,11 @@ class BatteryStrip(
     private val chips = Array(MAX_CHIPS) { Chip(icon(R.drawable.ic_battery_bolt, accent)) }
     private var count = 0
 
-    /** False when the text would otherwise shrink under [FLOOR_SP]: the device icons are then left out. */
+    /**
+     * False when the text would otherwise shrink under [FLOOR_SP]: the charge bolts go first, since the accent fill
+     * already says charging, and the device icons, which tell the laptop from the phone, only after them.
+     */
+    private var boltsShown = true
     private var iconsShown = true
     private var centreX = 0f
 
@@ -173,7 +177,7 @@ class BatteryStrip(
                 }
             }
             if (iconsShown) chip.icon?.draw(canvas)
-            if (chip.charging) chip.bolt.draw(canvas)
+            if (chip.charging && boltsShown) chip.bolt.draw(canvas)
             text.color =
                 when {
                     chip.low -> danger
@@ -207,14 +211,17 @@ class BatteryStrip(
     }
 
     private fun fixedOf(chip: Chip): Float =
-        BatteryShape.fixedWidth(chip.icon != null, chip.icon != null && iconsShown, chip.charging)
+        BatteryShape.fixedWidth(chip.icon != null, chip.icon != null && iconsShown, chip.charging && boltsShown)
 
     /** A large font scale shrinks the labels to fit the strip rather than spilling out of it. */
     private fun fitText() {
         text.textSize = baseTextSize
         val floor = minOf(1f, TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, FLOOR_SP, metrics) / baseTextSize)
-        // Not under the floor: the device icons go first, and what room that frees is what the text then gets.
+        // Not under the floor: the bolts go first, then the device icons, and what room that frees the text then gets.
+        // Two charging chips in portrait's 192 dp lost their icons at 5.4.3 (Galaxy M42) while the bolts stayed.
+        boltsShown = true
         iconsShown = true
+        if (StripFit.dropsIcons(neededScale(), floor)) boltsShown = false
         if (StripFit.dropsIcons(neededScale(), floor)) iconsShown = false
         text.textSize = baseTextSize * StripFit.scale(neededScale(), floor)
     }
@@ -283,7 +290,7 @@ class BatteryStrip(
                 x = nubLeft + dp(BatteryShape.NUB_W_DP + BatteryShape.GAP_DP)
             }
             chip.textX = x
-            if (chip.charging) {
+            if (chip.charging && boltsShown) {
                 val boltLeft = x + chip.textWidth + dp(BatteryShape.GAP_DP)
                 bounds(chip.bolt, boltLeft, cy, dp(BatteryShape.BOLT_DP))
             }

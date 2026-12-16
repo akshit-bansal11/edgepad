@@ -1,4 +1,6 @@
 version: 2
+# Each entry groups all its updates ("all"), so an ecosystem opens one PR a month rather than one per
+# package: changing this file on 2026-12-16 opened 18 single-package PRs at once.
 updates:
   - package-ecosystem: github-actions
     directory: /
@@ -10,6 +12,9 @@ updates:
       all:
         patterns: ["*"]
     open-pull-requests-limit: 5
+    groups:
+      all:
+        patterns: ["*"]
   - package-ecosystem: gradle
     directory: /android
     schedule:
@@ -20,6 +25,9 @@ updates:
       all:
         patterns: ["*"]
     open-pull-requests-limit: 5
+    groups:
+      all:
+        patterns: ["*"]
   - package-ecosystem: nuget
     directory: /windows
     schedule:
@@ -30,6 +38,9 @@ updates:
       all:
         patterns: ["*"]
     open-pull-requests-limit: 5
+    groups:
+      all:
+        patterns: ["*"]
   - package-ecosystem: nuget
     directory: /shared
     schedule:
@@ -40,6 +51,9 @@ updates:
       all:
         patterns: ["*"]
     open-pull-requests-limit: 5
+    groups:
+      all:
+        patterns: ["*"]
   - package-ecosystem: nuget
     directory: /linux
     schedule:
@@ -50,6 +64,9 @@ updates:
       all:
         patterns: ["*"]
     open-pull-requests-limit: 5
+    groups:
+      all:
+        patterns: ["*"]
     # Svg.Skia 5.2 needs SkiaSharp 4.148 and Avalonia 12.2.1 ships 3.119.4; two Skia versions in one
     # process do not mix. Hold it below 5.2 until Avalonia moves (Edgepad.Linux.csproj says the same).
     ignore:
@@ -69,6 +86,9 @@ updates:
       all:
         patterns: ["*"]
     open-pull-requests-limit: 5
+    groups:
+      all:
+        patterns: ["*"]
   # The site, deployed to Vercel. Its versions are pinned exactly (site/README.md), so Dependabot is what
   # moves them; ESLint and TypeScript are held back on purpose, and that README says why.
   - package-ecosystem: npm
@@ -81,6 +101,9 @@ updates:
       all:
         patterns: ["*"]
     open-pull-requests-limit: 5
+    groups:
+      all:
+        patterns: ["*"]
     ignore:
       - dependency-name: eslint
         update-types: ['version-update:semver-major']

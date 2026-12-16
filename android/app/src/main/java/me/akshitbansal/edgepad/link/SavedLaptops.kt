@@ -66,8 +66,20 @@ private fun decodeLine(line: String): SavedLaptop? {
 }
 
 /** An address [InetAddress.getByName] parses without a lookup, which on the main thread would throw. */
-private fun isLiteral(host: String): Boolean =
-    host.isNotEmpty() && (':' in host || host.all { it.isDigit() || it == '.' })
+private fun isLiteral(host: String): Boolean = ':' in host || isIpv4(host)
+
+/**
+ * Four dot-separated numbers from 0 to 255. Digits and dots alone were not enough: "256.1.1.1" or "1..2" in a
+ * hand-edited line made [InetAddress.getByName] fall back to a lookup, which throws on the main thread (#129).
+ */
+private fun isIpv4(host: String): Boolean {
+    val parts = host.split('.')
+    return parts.size == IPV4_PARTS &&
+        parts.all { part -> part.length in 1..3 && part.all(Char::isDigit) && part.toInt() <= MAX_OCTET }
+}
+
+private const val IPV4_PARTS = 4
+private const val MAX_OCTET = 255
 
 /**
  * Moves the single `laptop=AA:BB:..` of a build that had one laptop into [saved]. The caller writes the result and

@@ -41,9 +41,8 @@ on:
         default: 'test-build'
         required: false
       version:
-        description: 'Version the built apps report'
-        default: '5.4.3'
-        required: false
+        description: 'Version the built apps report: the next release, from CHANGELOG.md (no default, since one goes stale every release)'
+        required: true
 
 permissions:
   contents: read
@@ -84,8 +83,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only android
       # No key exists on this runner, so the release build comes out unsigned.
@@ -171,7 +170,7 @@ jobs:
         with:
           global-json-file: global.json
       # The plugin travels inside the app, so a tag cannot ship broken templates.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
       - uses: ./.github/actions/test-plugin
@@ -205,7 +204,7 @@ jobs:
       - name: Generate the Mac strings
         run: pwsh scripts/resx-to-lproj.ps1
       # The plugin travels inside the app, so a tag cannot ship broken templates.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
       - uses: ./.github/actions/test-plugin
@@ -233,7 +232,7 @@ jobs:
         with:
           global-json-file: global.json
       # The plugin travels inside the app, so a tag cannot ship broken templates.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
       - uses: ./.github/actions/test-plugin

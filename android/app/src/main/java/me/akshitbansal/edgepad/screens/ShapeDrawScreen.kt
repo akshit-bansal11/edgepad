@@ -45,6 +45,7 @@ object ShapeDrawScreen {
         onBack: () -> Unit,
         stroke: FloatArray? = null,
         navKeys: Boolean = false,
+        stepBack: (() -> Boolean) -> Unit = {},
     ): View {
         val existing = Shapes.decode(settings.shapes).orEmpty()
         val targets = vocabulary(macros, navKeys)
@@ -142,6 +143,27 @@ object ShapeDrawScreen {
             )
         }
 
+        // The system back takes the same steps as the bar's back link: a group back to the groups, the groups
+        // back to the canvas. On the canvas it is not taken here, so the caller leaves for Shapes.
+        stepBack {
+            when {
+                drawn == null -> {
+                    false
+                }
+
+                group != null -> {
+                    group = null
+                    render()
+                    true
+                }
+
+                else -> {
+                    drawn = null
+                    render()
+                    true
+                }
+            }
+        }
         render()
         return root
     }

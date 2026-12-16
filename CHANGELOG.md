@@ -4,10 +4,6 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
-### Changed
-
-- **Phone: Android 10 and 11 are supported.** The minimum is now Android 10 (API 29), down from Android 12 (API 31); the target stays 37. Every newer API call has a fallback, and on Android 10 and 11 Bluetooth uses the old install-time permission instead of the runtime one, with no location permission: Edgepad only lists paired devices and opens a socket to them. The home-screen widgets need Android 12 and are not offered on Android 10 and 11.
-
 ### Fixed
 
 - **Phone:** clipboard images from the laptop keep arriving on a long Stay-connected link, instead of stopping after about 64.
@@ -17,6 +13,23 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Windows:** a PIN file left empty by a power cut is treated as damaged instead of turning the PIN off; out-of-range key codes from the phone are dropped instead of reporting a false "Restart as administrator".
 - **Linux:** a notification no longer renders markup from a phone's Bluetooth name; text typed by pasting is cleared from the clipboard when the old content could not be restored; an error while reading the active window no longer ends the app; the send-to-phone entry now lists in Open With.
 - **Mac:** a second copy that cannot take over from the running one now says so and quits instead of starting beside it; VoiceOver reads the menu bar icon and a waiting question in the app's language.
+
+## [5.4.4] - 2026-12-16
+
+No wire-protocol change: the protocol stays at version 6, and a 5.4.4 half works with a 5.4.3 half.
+
+### Changed
+
+- **Phone: Android 10 and 11 are supported.** The minimum is now Android 10 (API 29), down from Android 12 (API 31); the target stays 37. Every newer API call has a fallback, and on Android 10 and 11 Bluetooth uses the old install-time permission instead of the runtime one, with no location permission: Edgepad only lists paired devices and opens a socket to them. The home-screen widgets need Android 12 and are not offered on Android 10 and 11.
+
+### Fixed
+
+- **Phone: TalkBack reaches the keyboard's keys, the gamepad's buttons and the pieces of the layout editors.** They were drawn controls that TalkBack treated as hidden, so it skipped them.
+- **Phone: Back in a shape's "What it runs" steps back one level**, as the arrow at the top does. It went straight to Shapes and threw the drawn shape away.
+- **Phone: upright, the overlays no longer overlap by default.** Stats with its rings and legend ran into Network on a tall phone; the four default places are spread out.
+- **Phone: overlay colours follow the trackpad's background, not the app's theme.** With the Light theme over a dark background they were drawn in the light-background colours, dim on near-black.
+- **Phone: upright, the battery strip keeps the laptop and phone icons.** With both charging there was not room for everything, and the icons went first, leaving two percentages with nothing to tell them apart. The charge bolts now go first; the coloured fill still shows charging.
+- **Phone: a saved laptop with a malformed address can no longer crash the app.** An address such as 256.1.1.1 was taken for a name to look up. ([#129](https://github.com/akshit-bansal11/edgepad/issues/129))
 
 ## [5.4.3] - 2026-12-14
 
