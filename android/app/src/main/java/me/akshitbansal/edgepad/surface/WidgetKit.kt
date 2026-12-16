@@ -190,6 +190,7 @@ internal class WidgetKit(
     val outlineInk = faded(ink, OUTLINE_ALPHA)
     val cardInk = faded(ink, CARD_ALPHA)
     val softAccent = faded(accent, SOFT_ALPHA)
+
     // The stat and network hues come as a light-ground and a dark-ground set (values, values-night), picked here
     // by the ground they are drawn on ([darkGround]), not by the app's theme: a dark surface background
     // under the Light theme drew the light-ground hues, dim on near-black (5.4.3, Galaxy M42).
