@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.content.Context
 import android.os.Build
 import android.view.View
+import android.view.ViewTreeObserver
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
@@ -55,10 +56,25 @@ fun askText(
                     0
                 },
         )
-    // The box is only there to be typed in, so it opens with the keyboard up (#65). The window flag covers most
-    // builds; asking once the field has focus covers the ones that ignore it when the dialog opens in landscape.
+    // The box is only there to be typed in, so it opens with the keyboard up (#65). The window flag's request is an
+    // implicit one, which a keyboard running full screen (landscape) refuses: Samsung Keyboard logged
+    // "onShowInputRequested: false ... FullscreenMode" (Galaxy M42, 5.4.3). An explicit request works, but only once
+    // the dialog's window has focus: asked any earlier, it was cancelled ("servedView != view ... windowFocus=false").
     field.requestFocus()
-    field.post { context.getSystemService(InputMethodManager::class.java)?.showSoftInput(field, 0) }
+    val showKeyboard = { context.getSystemService(InputMethodManager::class.java)?.showSoftInput(field, 0) }
+    if (field.hasWindowFocus()) {
+        showKeyboard()
+    } else {
+        field.viewTreeObserver.addOnWindowFocusChangeListener(
+            object : ViewTreeObserver.OnWindowFocusChangeListener {
+                override fun onWindowFocusChanged(hasFocus: Boolean) {
+                    if (!hasFocus) return
+                    field.viewTreeObserver.removeOnWindowFocusChangeListener(this)
+                    field.post { showKeyboard() }
+                }
+            },
+        )
+    }
 }
 
 /** What the Type text box held when it last closed unsent. Process memory only: never stored, never logged. */
