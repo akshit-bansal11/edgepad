@@ -152,17 +152,27 @@ fun accessibilityNodeInfo(host: View): AccessibilityNodeInfo =
         AccessibilityNodeInfo.obtain(host)
     }
 
-/** As [accessibilityNodeInfo], for a virtual child of [host]. */
+/**
+ * As [accessibilityNodeInfo], for a virtual child of [host]. A new node is neither visible nor enabled until
+ * told, and TalkBack skips an invisible node and reads a disabled one as "disabled", so every virtual control
+ * (keyboard keys, gamepad buttons, layout editor pieces) was out of reach until both were set here (seen on a
+ * Galaxy M42, 5.4.3: uiautomator skipped all six overlay editor pieces as invisible).
+ */
 @Suppress("DEPRECATION")
 fun accessibilityNodeInfo(
     host: View,
     virtualViewId: Int,
-): AccessibilityNodeInfo =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-        AccessibilityNodeInfo(host, virtualViewId)
-    } else {
-        AccessibilityNodeInfo.obtain(host, virtualViewId)
-    }
+): AccessibilityNodeInfo {
+    val node =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            AccessibilityNodeInfo(host, virtualViewId)
+        } else {
+            AccessibilityNodeInfo.obtain(host, virtualViewId)
+        }
+    node.isVisibleToUser = true
+    node.isEnabled = true
+    return node
+}
 
 /** [HapticFeedbackConstants.CONFIRM] is Android 11; a long press is the closest buzz older Androids have. */
 val hapticConfirm: Int
