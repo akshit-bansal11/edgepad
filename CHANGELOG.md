@@ -8,6 +8,14 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 - **Phone: Android 10 and 11 are supported.** The minimum is now Android 10 (API 29), down from Android 12 (API 31); the target stays 37. Every newer API call has a fallback, and on Android 10 and 11 Bluetooth uses the old install-time permission instead of the runtime one, with no location permission: Edgepad only lists paired devices and opens a socket to them. The home-screen widgets need Android 12 and are not offered on Android 10 and 11.
 
+### Fixed
+
+- **Phone:** clipboard images from the laptop keep arriving on a long Stay-connected link, instead of stopping after about 64.
+- **Phone:** a laptop whose discovery lookup failed once shows up again without restarting the scan; scanning a QR code no longer stalls the screen; the air mouse releases its sensors when the gyroscope is missing; an interrupted camera request is no longer reported as denied; a failed Forget says so.
+- **Windows:** "Send to Edgepad" with Edgepad closed, "Send file" with no phone, pairing with no network address, and a network switch that could not be saved now say why instead of doing nothing; a taken hotkey is announced to screen readers.
+- **Windows:** the restart and shutdown countdown scales with the display and lays out right to left.
+- **Windows:** a PIN file left empty by a power cut is treated as damaged instead of turning the PIN off; out-of-range key codes from the phone are dropped instead of reporting a false "Restart as administrator".
+
 ## [5.4.3] - 2026-12-14
 
 No wire-protocol change: the protocol stays at version 6, and a 5.4.3 half works with a 5.4.2 half.
