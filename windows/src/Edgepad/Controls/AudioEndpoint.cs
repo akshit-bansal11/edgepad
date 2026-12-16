@@ -80,42 +80,55 @@ internal sealed class AudioEndpoint(DataFlow flow) : IDisposable
             }
 
             // Raised on the audio worker thread, which holds a lock while it calls: the switch runs off it.
-            var client = enumerator.CreateNotificationClient(useSynchronizationContext: false);
-            client.DefaultDeviceChanged += (_, e) =>
+            try
             {
-                if (e.Flow != flow || e.Role != Role.Multimedia)
+                var client = enumerator.CreateNotificationClient(useSynchronizationContext: false);
+                client.DefaultDeviceChanged += (_, e) =>
                 {
-                    return;
-                }
-
-                _ = Task.Run(() =>
-                {
-                    (int Percent, bool Muted)? level;
-                    lock (gate)
+                    if (e.Flow != flow || e.Role != Role.Multimedia)
                     {
-                        if (closed)
+                        return;
+                    }
+
+                    _ = Task.Run(() =>
+                    {
+                        (int Percent, bool Muted)? level;
+                        lock (gate)
                         {
-                            return;
+                            if (closed)
+                            {
+                                return;
+                            }
+
+                            level = Hook();
                         }
 
-                        level = Hook();
-                    }
-
-                    if (level is { } now)
+                        if (level is { } now)
+                        {
+                            onChange(now.Percent, now.Muted);
+                        }
+                    });
+                };
+                return new Subscription(() =>
+                {
+                    client.Dispose();
+                    lock (gate)
                     {
-                        onChange(now.Percent, now.Muted);
+                        closed = true;
+                        Unhook();
                     }
                 });
-            };
-            return new Subscription(() =>
+            }
+            catch (COMException)
             {
-                client.Dispose();
+                // The volume is hooked by now: let go of it, or its callbacks outlive a watch the caller never got.
                 lock (gate)
                 {
-                    closed = true;
                     Unhook();
                 }
-            });
+
+                return null;
+            }
         }
         catch (COMException)
         {
