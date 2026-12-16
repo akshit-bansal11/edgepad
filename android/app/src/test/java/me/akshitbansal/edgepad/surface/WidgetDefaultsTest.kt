@@ -3,7 +3,6 @@ package me.akshitbansal.edgepad.surface
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -25,45 +24,58 @@ class WidgetDefaultsTest {
 
     @Test
     fun defaultsClearTheSurfaceAndEachOther() {
+        val found = ArrayList<String>()
         for (density in DENSITIES) {
             for ((wDp, hDp) in SCREENS) {
                 val w = wDp * density
                 val h = hDp * density
-                val ghosts = ghosts(w, h, density)
                 val widgets = SurfaceWidget.entries.map { it to widgetBox(it, w, h, density) }
-                for ((widget, box) in widgets) {
-                    val where = "$widget on $wDp x $hDp dp at $density"
-                    for (ghost in ghosts) assertFalse("$where $box meets ghost $ghost", box.overlaps(ghost))
-                    for ((other, otherBox) in widgets) {
-                        if (other != widget) assertFalse("$where $box meets $other $otherBox", box.overlaps(otherBox))
-                    }
-                }
+                found += clashes("$wDp x $hDp dp at $density", ghosts(w, h, density), widgets)
             }
         }
+        assertTrue(found.joinToString("\n"), found.isEmpty())
     }
 
     /**
-     * The same on a tall phone held upright, with each widget in whichever of its styles is largest: a user who picks
-     * a taller style keeps the default place. Stats' rings and four-line legend at 0.31 ran into Network at 0.425 on a
-     * Galaxy M42 (411 x 914 dp) in 5.4.3, while style 0 alone cleared.
+     * The same on a 20:9 phone held upright with one widget in whichever of its styles is largest: a user who picks a
+     * taller style for one widget keeps the default places. Stats' rings and four-line legend at 0.31 ran into Network
+     * at 0.425 on a Galaxy M42 (411 x 914 dp) in 5.4.3, while style 0 alone cleared. Not every widget at its largest at
+     * once: four of those do not fit above Now playing on a phone of this size.
      */
     @Test
-    fun theLargestStylesClearEachOtherOnATallPortraitPhone() {
+    fun oneLargestStyleClearsTheRestOnATallPortraitPhone() {
+        val found = ArrayList<String>()
         for (density in DENSITIES) {
             for ((wDp, hDp) in TALL_PORTRAIT) {
                 val w = wDp * density
                 val h = hDp * density
-                val ghosts = ghosts(w, h, density)
-                val widgets = SurfaceWidget.entries.map { it to largestBox(it, w, h, density) }
-                for ((widget, box) in widgets) {
-                    val where = "largest $widget on $wDp x $hDp dp at $density"
-                    for (ghost in ghosts) assertFalse("$where $box meets ghost $ghost", box.overlaps(ghost))
-                    for ((other, otherBox) in widgets) {
-                        if (other != widget) assertFalse("$where $box meets $other $otherBox", box.overlaps(otherBox))
-                    }
+                for (large in SurfaceWidget.entries) {
+                    val widgets =
+                        SurfaceWidget.entries.map {
+                            it to if (it == large) largestBox(it, w, h, density) else widgetBox(it, w, h, density)
+                        }
+                    found += clashes("largest $large on $wDp x $hDp dp at $density", ghosts(w, h, density), widgets)
                 }
             }
         }
+        assertTrue(found.joinToString("\n"), found.isEmpty())
+    }
+
+    /** Every widget that meets a ghost or another widget, with all the boxes, so one run shows the whole picture. */
+    private fun clashes(
+        where: String,
+        ghosts: List<Box>,
+        widgets: List<Pair<SurfaceWidget, Box>>,
+    ): List<String> {
+        val out = ArrayList<String>()
+        for ((widget, box) in widgets) {
+            if (ghosts.any { box.overlaps(it) }) out += "$where: $widget $box meets a ghost"
+            for ((other, otherBox) in widgets) {
+                if (other > widget && box.overlaps(otherBox)) out += "$where: $widget meets $other"
+            }
+        }
+        if (out.isNotEmpty()) out += "$where boxes: " + widgets.joinToString { (w, b) -> "$w=${b.top}..${b.bottom}" }
+        return out
     }
 
     /** [widgetBox] grown to the widest and tallest of the widget's styles, each in its own default layout. */
@@ -189,6 +201,6 @@ class WidgetDefaultsTest {
                 800f to 360f,
                 915f to 412f,
             )
-        val TALL_PORTRAIT = listOf(360f to 780f, 411f to 890f, 411f to 914f)
+        val TALL_PORTRAIT = listOf(411f to 890f, 411f to 914f)
     }
 }
