@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RectF
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -282,6 +283,9 @@ object ShapeDrawScreen {
                 strokeJoin = Paint.Join.ROUND
                 color = palette.accent
             }
+        /** The page colour, laid behind the message so the centre line and the dots do not run through it. */
+        private val ground = Paint().apply { color = palette.background }
+        private val band = RectF()
         private var count = 0
         private var message = ""
 
@@ -300,10 +304,17 @@ object ShapeDrawScreen {
 
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
+            val y = height - MESSAGE_BOTTOM_DP * density
+            val room = width - 2 * Space.L * density
+            // Under the stroke, over the grid: the band hides the centre line, never what the finger drew.
+            if (message.isNotEmpty()) {
+                val half = minOf(text.measureText(message), room) / 2 + Space.S * density
+                band.set(width / 2f - half, y + text.ascent(), width / 2f + half, y + text.descent())
+                canvas.drawRect(band, ground)
+            }
             canvas.drawPath(path, ink)
             text.color = palette.dim
-            val y = height - MESSAGE_BOTTOM_DP * density
-            text.drawFitted(canvas, message, width / 2f, y, width - 2 * Space.L * density)
+            text.drawFitted(canvas, message, width / 2f, y, room)
         }
 
         // Lint's ClickableViewAccessibility wants this on the same class that overrides onTouchEvent;
