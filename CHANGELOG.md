@@ -4,9 +4,22 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [5.4.4] - 2026-12-16
+
+No wire-protocol change: the protocol stays at version 6, and a 5.4.4 half works with a 5.4.3 half.
+
 ### Changed
 
 - **Phone: Android 10 and 11 are supported.** The minimum is now Android 10 (API 29), down from Android 12 (API 31); the target stays 37. Every newer API call has a fallback, and on Android 10 and 11 Bluetooth uses the old install-time permission instead of the runtime one, with no location permission: Edgepad only lists paired devices and opens a socket to them. The home-screen widgets need Android 12 and are not offered on Android 10 and 11.
+
+### Fixed
+
+- **Phone: TalkBack reaches the keyboard's keys, the gamepad's buttons and the pieces of the layout editors.** They were drawn controls that TalkBack treated as hidden, so it skipped them.
+- **Phone: Back in a shape's "What it runs" steps back one level**, as the arrow at the top does. It went straight to Shapes and threw the drawn shape away.
+- **Phone: upright, the overlays no longer overlap by default.** Stats with its rings and legend ran into Network on a tall phone; the four default places are spread out.
+- **Phone: overlay colours follow the trackpad's background, not the app's theme.** With the Light theme over a dark background they were drawn in the light-background colours, dim on near-black.
+- **Phone: upright, the battery strip keeps the laptop and phone icons.** With both charging there was not room for everything, and the icons went first, leaving two percentages with nothing to tell them apart. The charge bolts now go first; the coloured fill still shows charging.
+- **Phone: a saved laptop with a malformed address can no longer crash the app.** An address such as 256.1.1.1 was taken for a name to look up. ([#129](https://github.com/akshit-bansal11/edgepad/issues/129))
 
 ## [5.4.3] - 2026-12-14
 
