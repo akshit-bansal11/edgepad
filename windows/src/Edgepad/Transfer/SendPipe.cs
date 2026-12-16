@@ -198,7 +198,8 @@ internal sealed class SendPipe : IDisposable
                     skipped++;
                 }
 
-                if (valid.Count > 0)
+                // Only refused files still reach SendFiles, which says why they were not sent.
+                if (valid.Count > 0 || skipped > 0)
                 {
                     onPaths(valid, skipped);
                 }
