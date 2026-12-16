@@ -14,6 +14,7 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.RGB_MASK
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.StatsRing
+import me.akshitbansal.edgepad.withNight
 
 /**
  * Draws [s] with [paint] at [size], shrunk evenly to [maxWidth] when it is wider. The one text fit the overlay styles
@@ -177,6 +178,9 @@ internal class WidgetKit(
     context: Context,
     ink: Int,
     accent: Int,
+    // Whether the ground under the widgets is dark. Light ink means a dark ground unless the caller knows better: a
+    // control colour the user chose is the ink whatever the background (ControlSurface passes its backdrop).
+    darkGround: Boolean = android.graphics.Color.luminance(ink) >= LIGHT_GROUND_INK,
 ) : TileKit(context, accent) {
     val fontScale = context.resources.configuration.fontScale
     val primaryInk = faded(ink, STRONG_ALPHA)
@@ -186,8 +190,12 @@ internal class WidgetKit(
     val outlineInk = faded(ink, OUTLINE_ALPHA)
     val cardInk = faded(ink, CARD_ALPHA)
     val softAccent = faded(accent, SOFT_ALPHA)
-    val downHue = context.getColor(R.color.stat_net)
-    val upHue = context.getColor(R.color.stat_up)
+    // The stat and network hues come as a light-ground and a dark-ground set (values, values-night), picked here
+    // by the ground they are drawn on ([darkGround]), not by the app's theme: a dark surface background
+    // under the Light theme drew the light-ground hues, dim on near-black (5.4.3, Galaxy M42).
+    private val hueContext = context.withNight(darkGround)
+    val downHue = hueContext.getColor(R.color.stat_net)
+    val upHue = hueContext.getColor(R.color.stat_up)
 
     /**
      * The stat cards' strength. At half strength their coloured text reads about 2.2:1 on the light ground, so on a
@@ -212,7 +220,7 @@ internal class WidgetKit(
             strokeJoin = Paint.Join.ROUND
             strokeWidth = dp(LINE_DP)
         }
-    val cards = StatCards(context)
+    val cards = StatCards(hueContext)
     val metricNames = Array(StatMetric.entries.size) { context.getString(StatMetric.entries[it].label) }
     val cardGap = dp(WidgetPainter.CARD_GAP_DP)
 

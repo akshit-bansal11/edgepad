@@ -309,13 +309,18 @@ fun Window.setLegacyBarAppearance(dark: Boolean) {
  */
 fun Context.withAppTheme(): Context {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) return this
-    val night =
-        when (Settings(this).theme) {
-            Settings.Theme.DARK -> Configuration.UI_MODE_NIGHT_YES
-            Settings.Theme.LIGHT -> Configuration.UI_MODE_NIGHT_NO
-            else -> return this
-        }
+    return when (Settings(this).theme) {
+        Settings.Theme.DARK -> withNight(true)
+        Settings.Theme.LIGHT -> withNight(false)
+        else -> this
+    }
+}
+
+/** This context with its night mode set to [dark]; itself when it already is, so the common case costs nothing. */
+fun Context.withNight(dark: Boolean): Context {
+    val night = if (dark) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
     val config = Configuration(resources.configuration)
+    if ((config.uiMode and Configuration.UI_MODE_NIGHT_MASK) == night) return this
     config.uiMode = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or night
     return createConfigurationContext(config)
 }

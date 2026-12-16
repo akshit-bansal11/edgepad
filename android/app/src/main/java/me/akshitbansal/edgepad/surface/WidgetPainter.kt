@@ -50,16 +50,20 @@ class WidgetPainter private constructor(
     ink: Int,
     accent: Int,
     private val slots: List<WidgetSlot>,
+    darkGround: Boolean? = null,
 ) {
+    /** [darkGround] is the surface's own say, for a ground the ink does not tell (see [WidgetKit]). */
     constructor(
         context: Context,
         settings: Settings,
         ink: Int,
         accent: Int,
         enabled: Boolean,
-    ) : this(context, ink, accent, slotsOf(settings, enabled))
+        darkGround: Boolean? = null,
+    ) : this(context, ink, accent, slotsOf(settings, enabled), darkGround)
 
-    private val kit = WidgetKit(context, ink, accent)
+    private val kit =
+        if (darkGround == null) WidgetKit(context, ink, accent) else WidgetKit(context, ink, accent, darkGround)
     private val clockStyles =
         ClockStyles(kit, Array(DAY_LETTERS.size) { context.getString(DAY_LETTERS[(it + 1) % DAY_LETTERS.size]) })
     private val statNetStyles = StatNetStyles(kit)
