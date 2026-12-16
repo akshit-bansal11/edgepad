@@ -276,7 +276,7 @@ class ControlSurface(
     internal val transportOn = settings.overlayOn(Overlay.TRANSPORT)
 
     // Drawn behind the trackpad; none are on until the user switches them on, and a pad that is only a pad has none.
-    internal val widgets = WidgetPainter(context, settings, ink, accent, !trackpadOnly)
+    internal val widgets = WidgetPainter(context, settings, ink, accent, !trackpadOnly, backdrop.isDark)
 
     // Each media piece's own size, style and hidden parts, read once.
     internal val nowLook = settings.overlayLook(Overlay.NOW_PLAYING)

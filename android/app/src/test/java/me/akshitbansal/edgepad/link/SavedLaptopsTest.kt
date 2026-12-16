@@ -58,6 +58,13 @@ class SavedLaptopsTest {
     }
 
     @Test
+    fun anInvalidIpv4IsDroppedNotLookedUp() {
+        val bad = listOf("256.1.1.1", "1..2", "1.2.3", "1.2.3.4.5", "1234.1.1.1", "")
+        val text = encodeSaved(listOf(wifi(bad + "10.0.0.1")))
+        assertEquals(listOf("10.0.0.1"), decodeSaved(text).single().hosts)
+    }
+
+    @Test
     fun theOldSingleLaptopBecomesOneBluetoothEntry() {
         val entry = decodeSaved(migrateSaved("", bluetooth)).single()
         assertEquals(bluetooth, entry.id)

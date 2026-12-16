@@ -3,7 +3,6 @@ package me.akshitbansal.edgepad.surface
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -25,21 +24,78 @@ class WidgetDefaultsTest {
 
     @Test
     fun defaultsClearTheSurfaceAndEachOther() {
+        val found = ArrayList<String>()
         for (density in DENSITIES) {
             for ((wDp, hDp) in SCREENS) {
                 val w = wDp * density
                 val h = hDp * density
-                val ghosts = ghosts(w, h, density)
                 val widgets = SurfaceWidget.entries.map { it to widgetBox(it, w, h, density) }
-                for ((widget, box) in widgets) {
-                    val where = "$widget on $wDp x $hDp dp at $density"
-                    for (ghost in ghosts) assertFalse("$where $box meets ghost $ghost", box.overlaps(ghost))
-                    for ((other, otherBox) in widgets) {
-                        if (other != widget) assertFalse("$where $box meets $other $otherBox", box.overlaps(otherBox))
-                    }
+                found += clashes("$wDp x $hDp dp at $density", ghosts(w, h, density), widgets)
+            }
+        }
+        assertTrue(found.joinToString("\n"), found.isEmpty())
+    }
+
+    /**
+     * The same on a 20:9 phone held upright with one widget in whichever of its styles is largest: a user who picks a
+     * taller style for one widget keeps the default places. Stats' rings and four-line legend at 0.31 ran into Network
+     * at 0.425 on a Galaxy M42 (411 x 914 dp) in 5.4.3, while style 0 alone cleared. Not every widget at its largest at
+     * once: four of those do not fit above Now playing on a phone of this size.
+     */
+    @Test
+    fun oneLargestStyleClearsTheRestOnATallPortraitPhone() {
+        val found = ArrayList<String>()
+        for (density in DENSITIES) {
+            for ((wDp, hDp) in TALL_PORTRAIT) {
+                val w = wDp * density
+                val h = hDp * density
+                for (large in SurfaceWidget.entries) {
+                    val widgets =
+                        SurfaceWidget.entries.map {
+                            it to if (it == large) largestBox(it, w, h, density) else widgetBox(it, w, h, density)
+                        }
+                    found += clashes("largest $large on $wDp x $hDp dp at $density", ghosts(w, h, density), widgets)
                 }
             }
         }
+        assertTrue(found.joinToString("\n"), found.isEmpty())
+    }
+
+    /** Every widget that meets a ghost or another widget, with all the boxes, so one run shows the whole picture. */
+    private fun clashes(
+        where: String,
+        ghosts: List<Box>,
+        widgets: List<Pair<SurfaceWidget, Box>>,
+    ): List<String> {
+        val out = ArrayList<String>()
+        for ((widget, box) in widgets) {
+            if (ghosts.any { box.overlaps(it) }) out += "$where: $widget $box meets a ghost"
+            for ((other, otherBox) in widgets) {
+                if (other > widget && box.overlaps(otherBox)) out += "$where: $widget meets $other"
+            }
+        }
+        if (out.isNotEmpty()) out += "$where boxes: " + widgets.joinToString { (w, b) -> "$w=${b.top}..${b.bottom}" }
+        return out
+    }
+
+    /** [widgetBox] grown to the widest and tallest of the widget's styles, each in its own default layout. */
+    private fun largestBox(
+        widget: SurfaceWidget,
+        w: Float,
+        h: Float,
+        density: Float,
+    ): Box {
+        val overlay = Overlay.of(widget)
+        var bw = 0f
+        var bh = 0f
+        for (style in 0 until OverlayCatalogue.count(overlay)) {
+            val (sw, sh) = WidgetPainter.boxSize(widget, w, h, density, look = OverlayLook(overlay, style, 0, 1f))
+            bw = maxOf(bw, sw)
+            bh = maxOf(bh, sh)
+        }
+        val cx = (widget.portraitX * w).coerceIn(bw / 2, maxOf(w - bw / 2, bw / 2))
+        val cy = (widget.portraitY * h).coerceIn(bh / 2, maxOf(h - bh / 2, bh / 2))
+        return Box(cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)
     }
 
     @Test
@@ -145,5 +201,6 @@ class WidgetDefaultsTest {
                 800f to 360f,
                 915f to 412f,
             )
+        val TALL_PORTRAIT = listOf(411f to 890f, 411f to 914f)
     }
 }

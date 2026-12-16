@@ -66,6 +66,13 @@ kotlin {
     }
 }
 
+// CI is the only place the unit tests run, so a failure prints its assertion message, not only its class.
+tasks.withType<Test>().configureEach {
+    testLogging {
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
+}
+
 // Pinned so CI and a local ktlint CLI run the same rule set.
 ktlint {
     version.set("1.8.0")
