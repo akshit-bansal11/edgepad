@@ -22,6 +22,7 @@ namespace Edgepad.Dispatch;
 internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
 {
     private const byte MaxButton = 2;
+    private const ushort MaxVirtualKey = 0xFE;
     private const byte MaxPercent = 100;
     private const byte MaxDashWatch = 63;
 
@@ -223,7 +224,8 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         Text t when t.Kind == (byte)TextKind.MediaSeek => MediaSeek.TryParse(t.Value, out var seconds) && platform.Seek(seconds),
         // Only "+" or "-"; anything else is dropped and counted.
         Text t when t.Kind == (byte)TextKind.MediaSwitch => MediaSwitch is { } next && t.Value is "+" or "-" && Do(() => next(t.Value == "+" ? 1 : -1)),
-        Key k => Do(() => platform.Key(k.Code, k.Down)),
+        // A Windows virtual-key code, 1..0xFE; any other is no key at all, and SendInput refusing it would read as a UIPI block.
+        Key k when k.Code is >= 1 and <= MaxVirtualKey => Do(() => platform.Key(k.Code, k.Down)),
         // A pad frame with no pad plugged in is dropped and counted like any other id this laptop
         // cannot act on. The phone is not meant to send one before its PAD_ATTACH was answered
         // "ready", and a laptop that quietly accepted them would look to it exactly like one playing.

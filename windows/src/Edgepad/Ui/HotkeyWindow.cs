@@ -1,3 +1,4 @@
+using System.Windows.Forms.Automation;
 using Edgepad.Blob;
 
 namespace Edgepad.Ui;
@@ -99,6 +100,11 @@ internal sealed class HotkeyWindow : Form
         problem.Text = Strings.Hotkey_Taken.Fill(ClipboardHotkeySetting.Display(recorder.Chord));
         problem.Visible = true;
         Relayout();
+
+        // A screen reader is told as it lands: a label changing its text says nothing on its own.
+        problem.AccessibleName = problem.Text;
+        _ = problem.AccessibilityObject.RaiseAutomationNotification(
+            AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.ImportantMostRecent, problem.Text);
         recorder.Focus();
     }
 

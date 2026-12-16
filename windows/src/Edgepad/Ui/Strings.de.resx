@@ -683,6 +683,12 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Xfer_NoPhone" xml:space="preserve">
     <value>Es ist kein Handy verbunden.</value>
   </data>
+  <data name="SendTo_NotRunning" xml:space="preserve">
+    <value>Starte zuerst Edgepad und sende die Dateien dann erneut.</value>
+  </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>Dieser Laptop hat keine Netzwerkadresse. Verbinde ihn mit dem WLAN und versuche es erneut.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
     <value>{0} übersprungen: leer, fehlt oder größer als 2 GB.</value>
   </data>

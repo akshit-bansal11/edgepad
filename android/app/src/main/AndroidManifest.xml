@@ -13,7 +13,7 @@
   <uses-permission android:name="android.permission.CAMERA" />
   <!-- Finding laptops on the Wi-Fi and over USB tethering. -->
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-  <!-- The phone's own link speed, band and signal on the Network page. Never the network name: that needs Location. -->
+  <!-- Finding laptops on the Wi-Fi; also satisfies the Android 14 connectedDevice foreground service prerequisite (see LinkService). -->
   <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
   <!-- Android 17 blocks an app targeting API 37 from the local network until this runtime permission (Nearby devices group) is granted. -->
   <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />

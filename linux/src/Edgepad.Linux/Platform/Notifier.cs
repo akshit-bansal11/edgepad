@@ -111,6 +111,9 @@ internal static class Notifier
         }
     }
 
+    /// <summary>Escapes <paramref name="text"/> for the body markup servers parse; a Bluetooth name is the phone's to choose.</summary>
+    internal static string Markup(string text) => System.Security.SecurityElement.Escape(text) ?? "";
+
     private static MessageBuffer Build(DBusConnection c, string summary, string body, bool clickable)
     {
         using var writer = c.GetMessageWriter();
@@ -123,8 +126,8 @@ internal static class Notifier
         writer.WriteString("Edgepad");
         writer.WriteUInt32(0);
         writer.WriteString("edgepad");
-        writer.WriteString(summary);
-        writer.WriteString(body);
+        writer.WriteString(Markup(summary));
+        writer.WriteString(Markup(body));
         var actions = writer.WriteArrayStart(DBusType.String);
         if (clickable)
         {

@@ -683,6 +683,12 @@
   <data name="Xfer_NoPhone" xml:space="preserve">
     <value>Телефон не подключён.</value>
   </data>
+  <data name="SendTo_NotRunning" xml:space="preserve">
+    <value>Сначала запустите Edgepad, затем отправьте файлы снова.</value>
+  </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>У этого ноутбука нет сетевого адреса. Подключите его к Wi-Fi и повторите попытку.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
     <value>Пропущено {0}: пустой, отсутствует или больше 2 ГБ.</value>
   </data>

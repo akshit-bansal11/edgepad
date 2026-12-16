@@ -21,9 +21,17 @@ internal sealed partial class TrayContext
             return;
         }
 
-        if (on && AskNetwork(firstRun: false) is not { On: true })
+        var answer = on ? AskNetwork(firstRun: false) : null;
+        if (on && answer is not { On: true })
         {
             networkRow.Checked = false;
+
+            // The question could not be shown: say so, or the switch would untick itself without a word.
+            if (answer is null)
+            {
+                Balloon(Strings.Error_SettingNotSaved, ToolTipIcon.Warning);
+            }
+
             return;
         }
 

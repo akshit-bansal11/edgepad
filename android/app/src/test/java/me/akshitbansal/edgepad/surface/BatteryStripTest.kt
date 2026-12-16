@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.surface
 
 import me.akshitbansal.edgepad.Space
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -44,18 +45,33 @@ class BatteryStripTest {
         assertTrue(BatteryShape.BODY_H_DP <= BatteryStrip.HEIGHT_DP)
     }
 
+    private val room = BatteryStrip.MIN_ROOM_DP
+    private val floor = 9f / 13f
+
+    /** The needed text scale of two charging devices and a "+N" chip, as the strip measures them. */
+    private fun needed(
+        icons: Boolean,
+        bolts: Boolean,
+        text: Float,
+    ): Float {
+        val chip = BatteryShape.fixedWidth(device = true, icon = icons, charging = bolts)
+        val fixed = 2 * chip + 2 * BatteryShape.SPACING_DP
+        return BatteryShape.neededScale(fixed, text, room)
+    }
+
     @Test
-    fun theWidestCaseShrinksTheTextThenDropsTheIconsInsteadOfOverflowing() {
-        // Two charging devices at 100% (36dp of text each) and a +99 (24dp), in the upright room.
-        val room = BatteryStrip.MIN_ROOM_DP
-        val spacing = 2 * BatteryShape.SPACING_DP
-        val withIcons = 2 * BatteryShape.fixedWidth(device = true, icon = true, charging = true) + spacing
-        val without = 2 * BatteryShape.fixedWidth(device = true, icon = false, charging = true) + spacing
+    fun theBoltsGoBeforeTheIcons() {
+        // Two charging devices with 60 dp of text in 192 dp: too wide with both, fits above the floor with icons only.
+        assertTrue(StripFit.dropsIcons(needed(icons = true, bolts = true, text = 60f), floor))
+        assertFalse(StripFit.dropsIcons(needed(icons = true, bolts = false, text = 60f), floor))
+    }
+
+    @Test
+    fun theWidestCaseDropsBoltsThenIconsThenShrinksTheTextInsteadOfOverflowing() {
+        // Two charging devices at 100% (36 dp of text each) and a +99 (24 dp).
         val text = 2 * 36f + 24f
-        val floor = 9f / 13f
-        assertTrue(StripFit.dropsIcons(BatteryShape.neededScale(withIcons, text, room), floor))
-        // Still too wide at the floor: the labels are cut to their share of what is left, never past the room.
-        val squeeze = BatteryShape.neededScale(without, text, room)
-        assertTrue(without + text * squeeze <= room)
+        assertTrue(StripFit.dropsIcons(needed(icons = true, bolts = true, text = text), floor))
+        assertTrue(StripFit.dropsIcons(needed(icons = true, bolts = false, text = text), floor))
+        assertFalse(StripFit.dropsIcons(needed(icons = false, bolts = false, text = text), floor))
     }
 }

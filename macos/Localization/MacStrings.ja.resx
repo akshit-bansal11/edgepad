@@ -84,6 +84,12 @@
   <data name="App_AlreadyRunningBody" xml:space="preserve">
     <value>メニューバーの右側にあります。Command を押しながらドラッグすると、アイコンの順番を変えられます。</value>
   </data>
+  <data name="App_StillRunning" xml:space="preserve">
+    <value>Edgepad はまだ実行中です。メニューバーから終了してから、こちらを起動してください。</value>
+  </data>
+  <data name="App_QuestionWaiting" xml:space="preserve">
+    <value>Edgepad、質問が待っています</value>
+  </data>
   <data name="App_Welcome" xml:space="preserve">
     <value>Edgepad はメニューバーに常駐します</value>
   </data>

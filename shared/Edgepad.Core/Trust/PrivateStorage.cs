@@ -49,6 +49,13 @@ internal static class PrivateStorage
             CreateDirectory(Path.GetDirectoryName(path) ?? ".");
             PrepareFile(temp);
             write(temp);
+
+            // On disk before the move, so a power loss cannot leave the new name pointing at an empty file.
+            using (var written = new FileStream(temp, FileMode.Open, FileAccess.Write))
+            {
+                written.Flush(flushToDisk: true);
+            }
+
             File.Move(temp, path, overwrite: true);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

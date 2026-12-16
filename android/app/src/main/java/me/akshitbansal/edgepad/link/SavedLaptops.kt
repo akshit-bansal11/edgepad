@@ -65,20 +65,51 @@ private fun decodeLine(line: String): SavedLaptop? {
     return SavedLaptop(fields[0], kind, fields[2], fields[3], hosts, port, fields[6] == "1")
 }
 
-/** An address [InetAddress.getByName] parses without a lookup, which on the main thread would throw. */
-private fun isLiteral(host: String): Boolean = ':' in host || isIpv4(host)
+/**
+ * An address [InetAddress.getByName] parses without a lookup, which on the main thread would throw: a strict IPv4 or
+ * IPv6 literal and nothing else. "a:b" or "host:80" has a colon but is neither, and fell through to DNS (#129).
+ */
+private fun isLiteral(host: String): Boolean = if (':' in host) isIpv6(host) else isIpv4(host)
 
 /**
- * Four dot-separated numbers from 0 to 255. Digits and dots alone were not enough: "256.1.1.1" or "1..2" in a
- * hand-edited line made [InetAddress.getByName] fall back to a lookup, which throws on the main thread (#129).
+ * Four dot-separated numbers from 0 to 255, ASCII digits only and no leading zero (a resolver may read "010" as
+ * octal, and Unicode digits are not numeric to it). "256.1.1.1" or "1..2" in a hand-edited line made
+ * [InetAddress.getByName] fall back to a lookup, which throws on the main thread (#129).
  */
 private fun isIpv4(host: String): Boolean {
     val parts = host.split('.')
     return parts.size == IPV4_PARTS &&
-        parts.all { part -> part.length in 1..3 && part.all(Char::isDigit) && part.toInt() <= MAX_OCTET }
+        parts.all { part ->
+            part.length in 1..3 &&
+                part.all { it in '0'..'9' } &&
+                (part.length == 1 || part[0] != '0') &&
+                part.toInt() <= MAX_OCTET
+        }
+}
+
+/**
+ * Hex groups of up to four digits split by ':', at most one "::" for a run of zero groups, eight groups in all (fewer
+ * with "::"), and an optional "%scope" of ASCII letters and digits, as [InetAddress.getHostAddress] writes a link-local
+ * address. A dotted IPv4 tail is not accepted: nothing here saves one.
+ */
+private fun isIpv6(host: String): Boolean {
+    val at = host.indexOf('%')
+    if (at >= 0) {
+        val scope = host.substring(at + 1)
+        if (scope.isEmpty() || !scope.all { it in '0'..'9' || it in 'a'..'z' || it in 'A'..'Z' }) return false
+    }
+    val address = if (at >= 0) host.substring(0, at) else host
+    val gap = address.indexOf("::")
+    if (gap >= 0 && address.indexOf("::", gap + 1) >= 0) return false
+    val head = if (gap >= 0) address.substring(0, gap) else address
+    val tail = if (gap >= 0) address.substring(gap + 2) else ""
+    val groups = listOf(head, tail).filter { it.isNotEmpty() }.flatMap { it.split(':') }
+    val hex = { g: String -> g.length in 1..4 && g.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' } }
+    return groups.all(hex) && if (gap >= 0) groups.size < IPV6_GROUPS else groups.size == IPV6_GROUPS
 }
 
 private const val IPV4_PARTS = 4
+private const val IPV6_GROUPS = 8
 private const val MAX_OCTET = 255
 
 /**

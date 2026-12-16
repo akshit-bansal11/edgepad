@@ -47,6 +47,29 @@ public sealed class DispatcherTests : IDisposable
         Assert.Empty(platform.Calls);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(0xFF)]
+    [InlineData(0x100)]
+    [InlineData(ushort.MaxValue)]
+    public void AKeyOutsideTheVirtualKeyRangeIsDroppedAndCounted(int code)
+    {
+        // No virtual key has this code, so the platform never sees it and nothing is held.
+        dispatcher.Handle(new Key((ushort)code, Down: true));
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Empty(platform.Calls);
+    }
+
+    [Fact]
+    public void AKeyAtEitherEndOfTheVirtualKeyRangeReachesThePlatform()
+    {
+        dispatcher.Handle(new Key(1, Down: true));
+        dispatcher.Handle(new Key(0xFE, Down: false));
+
+        Assert.Equal(0, dispatcher.Dropped);
+        Assert.Equal(["Key 1 True", "Key 254 False"], platform.Calls);
+    }
+
     [Fact]
     public void ASeekReachesThePlatformAsSignedSeconds()
     {

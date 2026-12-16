@@ -125,6 +125,7 @@
   <string name="pair_again">Vincular de nuevo</string>
   <string name="forget_laptop_title">¿Olvidar %1$s?</string>
   <string name="forget_laptop_body">Se quita de esta lista y se borra su código de vinculación. La vinculación Bluetooth de Android se mantiene; elimínala en la configuración de Bluetooth.</string>
+  <string name="forget_key_failed">No se pudo borrar el código de vinculación.</string>
   <string name="reconnect_automatically">Reconectar automáticamente</string>
   <string name="stay_connected">Mantener la conexión en segundo plano</string>
   <string name="link_channel">Conexión</string>

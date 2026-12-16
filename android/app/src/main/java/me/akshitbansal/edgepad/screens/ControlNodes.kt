@@ -1,13 +1,13 @@
 package me.akshitbansal.edgepad.screens
 
 import android.content.Context
-import android.graphics.Rect
 import android.graphics.RectF
 import android.os.Bundle
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityNodeProvider
 import android.widget.Button
+import me.akshitbansal.edgepad.NodeFocus
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.accessibilityNodeInfo
 import me.akshitbansal.edgepad.setStateDescriptionCompat
@@ -30,7 +30,7 @@ internal class ControlNodes(
     private val state: (Int) -> CharSequence? = { null },
     private val actions: (Int) -> List<NodeAction> = { emptyList() },
 ) : AccessibilityNodeProvider() {
-    private val origin = IntArray(2)
+    private val focus = NodeFocus(host)
     private val local = RectF()
 
     override fun createAccessibilityNodeInfo(virtualViewId: Int): AccessibilityNodeInfo? {
@@ -55,16 +55,8 @@ internal class ControlNodes(
         for (action in actions(virtualViewId)) {
             node.addAction(AccessibilityNodeInfo.AccessibilityAction(action.id, action.label))
         }
-        host.getLocationOnScreen(origin)
         bounds(virtualViewId, local)
-        node.setBoundsInScreen(
-            Rect(
-                origin[0] + local.left.toInt(),
-                origin[1] + local.top.toInt(),
-                origin[0] + local.right.toInt(),
-                origin[1] + local.bottom.toInt(),
-            ),
-        )
+        focus.describe(node, virtualViewId, local)
         return node
     }
 
@@ -75,6 +67,7 @@ internal class ControlNodes(
     ): Boolean {
         if (virtualViewId == HOST_VIEW_ID) return host.performAccessibilityAction(action, arguments)
         if (virtualViewId !in 0 until count) return false
+        if (focus.perform(virtualViewId, action)) return true
         actions(virtualViewId).firstOrNull { it.id == action }?.let { return it.run() }
         if (action != AccessibilityNodeInfo.ACTION_CLICK || !clickable(virtualViewId)) return false
         click(virtualViewId)

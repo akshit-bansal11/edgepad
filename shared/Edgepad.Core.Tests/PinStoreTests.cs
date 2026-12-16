@@ -219,6 +219,8 @@ public sealed class PinStoreTests : IDisposable
     [InlineData("level=1\npin=nonsense\n")]
     [InlineData("level=9\n")]
     [InlineData("garbled")]
+    [InlineData("")]
+    [InlineData(" \r\n\t\n")]
     public void AFileEdgepadWouldNotWriteFailsClosed(string text)
     {
         Directory.CreateDirectory(dir);

@@ -664,6 +664,12 @@
   <data name="Xfer_NoPhone" xml:space="preserve">
     <value>Er is geen telefoon verbonden.</value>
   </data>
+  <data name="SendTo_NotRunning" xml:space="preserve">
+    <value>Start eerst Edgepad en stuur de bestanden daarna opnieuw.</value>
+  </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>Deze laptop heeft geen netwerkadres. Verbind hem met wifi en probeer het opnieuw.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
     <value>{0} overgeslagen: leeg, ontbreekt of groter dan 2 GB.</value>
   </data>

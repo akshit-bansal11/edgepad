@@ -1,6 +1,6 @@
 name: E2E
 
-# Runs the previous release and this build side by side, on a real Linux and Mac runner. No job is in ci-ok
+# Runs an older release (OLD_VERSION, the last one that wrote the old pairings.txt store, so the upgrade path is tested) and this build side by side, on a real Linux and Mac runner. No job is in ci-ok
 # yet: the scripts are new and their first runs are still being proven, so a red run must not block merges.
 # Once both jobs are green on main, add them to ci-ok's `needs:` in ci.yml.
 #
@@ -49,6 +49,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: E2E
         run: bash scripts/e2e/linux.sh

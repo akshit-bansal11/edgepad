@@ -88,3 +88,15 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
+  # The CLIs site-release.yml runs (vercel, linkinator), locked in their own small package so the site build does not
+  # install them.
+  - package-ecosystem: npm
+    directory: /.github/deploy-tools
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: chore(deps)
+    open-pull-requests-limit: 5
+    groups:
+      all:
+        patterns: ["*"]

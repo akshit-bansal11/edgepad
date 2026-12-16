@@ -120,6 +120,7 @@
   <string name="pair_again">再ペアリング</string>
   <string name="forget_laptop_title">%1$sの登録を解除しますか？</string>
   <string name="forget_laptop_body">このリストから外れ、ペアリングコードも消去されます。AndroidのBluetoothペアリングは残るため、Bluetooth設定で削除してください。</string>
+  <string name="forget_key_failed">ペアリングコードを消去できませんでした。</string>
   <string name="reconnect_automatically">自動で再接続</string>
   <string name="stay_connected">バックグラウンドでも接続を維持</string>
   <string name="link_channel">接続</string>

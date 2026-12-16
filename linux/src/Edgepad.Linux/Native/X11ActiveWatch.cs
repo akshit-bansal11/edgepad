@@ -84,7 +84,18 @@ internal sealed partial class X11ActiveWatch : IDisposable
         }
     }
 
-    private void Report() => changed(X11Windows.ActiveClass(display));
+    // A throw from the callback would end this thread unhandled and take the whole app with it.
+    private void Report()
+    {
+        try
+        {
+            changed(X11Windows.ActiveClass(display));
+        }
+        catch (Exception e)
+        {
+            Log.Write($"The active window report failed: {e.GetType().Name}: {e.Message}");
+        }
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     private struct PollFd(int fd, short events, short revents)
