@@ -88,7 +88,8 @@ internal sealed class HookServer : IDisposable
             // The loop ends by cancellation; nothing to report.
         }
 
-        stop.Dispose();
+        // ponytail: `stop` is not disposed, as NetworkServer's `running` is not: a connection still being served may
+        // be linking to its token right now, and a cancelled source with no timer holds nothing.
     }
 
     private async Task AcceptLoop()
