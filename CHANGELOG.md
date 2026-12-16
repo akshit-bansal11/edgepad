@@ -6,6 +6,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **Phone:** a saved laptop address with a colon or non-ASCII digits no longer crashes the app; only a plain IPv4 or IPv6 address is kept.
 - **Phone:** clipboard images from the laptop keep arriving on a long Stay-connected link, instead of stopping after about 64.
 - **Phone:** a laptop whose discovery lookup failed once shows up again without restarting the scan; scanning a QR code no longer stalls the screen; the air mouse releases its sensors when the gyroscope is missing; an interrupted camera request is no longer reported as denied; a failed Forget says so.
 - **Windows:** "Send to Edgepad" with Edgepad closed, "Send file" with no phone, pairing with no network address, and a network switch that could not be saved now say why instead of doing nothing; a taken hotkey is announced to screen readers.
