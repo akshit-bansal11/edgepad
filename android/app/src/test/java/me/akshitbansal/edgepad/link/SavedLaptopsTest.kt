@@ -68,8 +68,22 @@ class SavedLaptopsTest {
     fun aHostThatIsNotAStrictAsciiIpv4OrIpv6LiteralIsDropped() {
         val bad =
             listOf(
-                "a:b", "host:80", ":", "::g", "1::2::3", ":::", "1:2:3:4:5:6:7:8:9", "1:2:3", "12345::1", "fe80::1%",
-                "http://x", "\u0661\u0662\u0667.0.0.1", "\uff11.2.3.4", "01.2.3.4", "1.2.3.04", "010.1.1.1",
+                "a:b",
+                "host:80",
+                ":",
+                "::g",
+                "1::2::3",
+                ":::",
+                "1:2:3:4:5:6:7:8:9",
+                "1:2:3",
+                "12345::1",
+                "fe80::1%",
+                "http://x",
+                "\u0661\u0662\u0667.0.0.1",
+                "\uff11.2.3.4",
+                "01.2.3.4",
+                "1.2.3.04",
+                "010.1.1.1",
             )
         val text = encodeSaved(listOf(wifi(bad + "10.0.0.1")))
         assertEquals(listOf("10.0.0.1"), decodeSaved(text).single().hosts)

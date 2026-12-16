@@ -72,8 +72,10 @@ jobs:
 
       # site-release.yml deploys with these; a lockfile that no longer installs fails here, not mid-release.
       - name: Deploy tools install from their lockfile
+        run: bash .github/deploy-tools/install.sh
+      # A separate step: install.sh puts the tools on PATH for later steps only.
+      - name: Deploy tools run
         run: |
-          bash .github/deploy-tools/install.sh
           vercel --version
           linkinator --version
 
