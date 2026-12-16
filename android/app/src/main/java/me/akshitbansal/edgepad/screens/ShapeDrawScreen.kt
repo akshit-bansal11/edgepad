@@ -283,6 +283,7 @@ object ShapeDrawScreen {
                 strokeJoin = Paint.Join.ROUND
                 color = palette.accent
             }
+
         /** The page colour, laid behind the message so the centre line and the dots do not run through it. */
         private val ground = Paint().apply { color = palette.background }
         private val band = RectF()
