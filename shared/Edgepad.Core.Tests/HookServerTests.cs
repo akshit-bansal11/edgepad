@@ -47,7 +47,9 @@ public sealed class HookServerTests : IDisposable
                 gone.Add(id);
             }
         };
-        server = new HookServer(listener, () => Token, broker, sessions, new LimitsBoard(usage), new SpendBoard(usage), usage, settings, () => clock.Now, TimeSpan.FromMilliseconds(300));
+        // The production deadline: at 300 ms a busy Windows runner dropped a hook line it had not yet read (NoPhoneDefersWithoutAsking,
+        // run 49714461502), and the silent-connection test still ends well inside its 5 s.
+        server = new HookServer(listener, () => Token, broker, sessions, new LimitsBoard(usage), new SpendBoard(usage), usage, settings, () => clock.Now, HookServer.ReadDeadline);
         server.Start();
     }
 
