@@ -82,6 +82,7 @@ internal sealed class PairPhoneWindow : Form
         if (text is null)
         {
             Log.Write("Pair a phone: no code, since the network is not listening or has no address.");
+            Ask.Message(null, Strings.Pair_NoAddress, Strings.Pair_Title, MessageBoxIcon.Information);
             return;
         }
 

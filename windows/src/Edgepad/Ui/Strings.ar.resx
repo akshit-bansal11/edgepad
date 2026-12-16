@@ -683,6 +683,12 @@
   <data name="Xfer_NoPhone" xml:space="preserve">
     <value>لا يوجد هاتف متصل.</value>
   </data>
+  <data name="SendTo_NotRunning" xml:space="preserve">
+    <value>شغّل Edgepad أولًا، ثم أرسل الملفات مرة أخرى.</value>
+  </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>ليس لهذا الحاسوب عنوان شبكة. اتصل بشبكة Wi-Fi وحاول مرة أخرى.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
     <value>تم تخطي {0}: فارغ أو مفقود أو أكبر من 2 غيغابايت.</value>
   </data>

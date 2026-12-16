@@ -87,8 +87,13 @@ internal static partial class Program
         var launch = SingleInstance.Parse(args);
         if (launch.SendPaths is { Count: > 0 } paths)
         {
-            // Explorer's Send to: pass the paths to the running copy and leave without a word, whatever the answer.
-            _ = SendPipe.Send(paths);
+            // Explorer's Send to: pass the paths to the running copy and leave; a word only when none answered.
+            if (!SendPipe.Send(paths))
+            {
+                ApplicationConfiguration.Initialize();
+                Ask.Message(null, Strings.SendTo_NotRunning, "Edgepad", MessageBoxIcon.Information);
+            }
+
             return 0;
         }
 

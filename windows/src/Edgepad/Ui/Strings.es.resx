@@ -683,6 +683,12 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Xfer_NoPhone" xml:space="preserve">
     <value>No hay ningún teléfono conectado.</value>
   </data>
+  <data name="SendTo_NotRunning" xml:space="preserve">
+    <value>Abre Edgepad primero y vuelve a enviar los archivos.</value>
+  </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>Este portátil no tiene dirección de red. Conéctalo a una red Wi-Fi e inténtalo de nuevo.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
     <value>{0} omitido: vacío, inexistente o de más de 2 GB.</value>
   </data>

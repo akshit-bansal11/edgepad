@@ -683,6 +683,12 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Xfer_NoPhone" xml:space="preserve">
     <value>Nenhum celular está conectado.</value>
   </data>
+  <data name="SendTo_NotRunning" xml:space="preserve">
+    <value>Abra o Edgepad primeiro e envie os arquivos de novo.</value>
+  </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>Este notebook não tem endereço de rede. Conecte-o ao Wi-Fi e tente novamente.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
     <value>{0} ignorado: vazio, ausente ou acima de 2 GB.</value>
   </data>

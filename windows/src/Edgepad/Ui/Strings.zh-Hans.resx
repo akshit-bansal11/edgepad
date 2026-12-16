@@ -683,6 +683,12 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Xfer_NoPhone" xml:space="preserve">
     <value>没有已连接的手机。</value>
   </data>
+  <data name="SendTo_NotRunning" xml:space="preserve">
+    <value>请先启动 Edgepad，然后重新发送文件。</value>
+  </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>此笔记本电脑没有网络地址。请连接 Wi-Fi 后重试。</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
     <value>已跳过 {0}：为空、缺失或超过 2 GB。</value>
   </data>

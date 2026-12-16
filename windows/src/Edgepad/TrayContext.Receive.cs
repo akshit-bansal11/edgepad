@@ -7,6 +7,11 @@ internal sealed partial class TrayContext
 {
     private void PickAndSendFile()
     {
+        if (NoPhone())
+        {
+            return;
+        }
+
         using var dialog = new OpenFileDialog { CheckFileExists = true, Multiselect = true };
         if (dialog.ShowDialog() == DialogResult.OK)
         {
@@ -20,18 +25,34 @@ internal sealed partial class TrayContext
     {
         if (paths.Count == 0)
         {
+            // Every file picked was refused: say why rather than nothing.
+            if (skipped > 0)
+            {
+                overlay.ShowNotice(Strings.Xfer_SkippedNote.Fill(skipped), dropped: true);
+            }
+
             return;
         }
 
-        // No phone: the queue would end at once with every file unsent; a notice is kinder than a toast flash.
-        if (host.CurrentAddress is null && !queue.IsRunning)
+        if (NoPhone())
         {
-            overlay.ShowNotice(Strings.Xfer_NoPhone, dropped: true);
-            Log.Write("Send to phone: no phone connected");
             return;
         }
 
         queue.Enqueue(paths, skipped);
+    }
+
+    /// <summary>No phone: the queue would end at once with every file unsent; a notice is kinder than a toast flash.</summary>
+    private bool NoPhone()
+    {
+        if (host.CurrentAddress is not null || queue.IsRunning)
+        {
+            return false;
+        }
+
+        overlay.ShowNotice(Strings.Xfer_NoPhone, dropped: true);
+        Log.Write("Send to phone: no phone connected");
+        return true;
     }
 
     // Receiving. The protocol has no file count, so the batch is a running count that closes 2 s after its last file.

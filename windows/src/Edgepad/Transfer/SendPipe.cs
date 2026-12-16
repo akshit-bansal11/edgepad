@@ -229,7 +229,7 @@ internal sealed class SendPipe : IDisposable
         var text = new StringBuilder();
         var one = new char[1];
         var ended = false;
-        while (text.Length <= MaxLine)
+        while (true)
         {
             if (await reader.ReadAsync(one.AsMemory(), cancel) != 1)
             {
@@ -242,7 +242,12 @@ internal sealed class SendPipe : IDisposable
                 break;
             }
 
-            _ = text.Append(one[0]);
+            // Past the cap the rest of the line is read and dropped, so its tail is never taken for a path of its own;
+            // the head, over the cap, is refused as one skipped path. The pipe's timeout bounds the reading.
+            if (text.Length <= MaxLine)
+            {
+                _ = text.Append(one[0]);
+            }
         }
 
         return ended && text.Length == 0 ? null : text.ToString().TrimEnd('\r');
