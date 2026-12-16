@@ -42,6 +42,50 @@ class WidgetDefaultsTest {
         }
     }
 
+    /**
+     * The same on a tall phone held upright, with each widget in whichever of its styles is largest: a user who picks
+     * a taller style keeps the default place. Stats' rings and four-line legend at 0.31 ran into Network at 0.425 on a
+     * Galaxy M42 (411 x 914 dp) in 5.4.3, while style 0 alone cleared.
+     */
+    @Test
+    fun theLargestStylesClearEachOtherOnATallPortraitPhone() {
+        for (density in DENSITIES) {
+            for ((wDp, hDp) in TALL_PORTRAIT) {
+                val w = wDp * density
+                val h = hDp * density
+                val ghosts = ghosts(w, h, density)
+                val widgets = SurfaceWidget.entries.map { it to largestBox(it, w, h, density) }
+                for ((widget, box) in widgets) {
+                    val where = "largest $widget on $wDp x $hDp dp at $density"
+                    for (ghost in ghosts) assertFalse("$where $box meets ghost $ghost", box.overlaps(ghost))
+                    for ((other, otherBox) in widgets) {
+                        if (other != widget) assertFalse("$where $box meets $other $otherBox", box.overlaps(otherBox))
+                    }
+                }
+            }
+        }
+    }
+
+    /** [widgetBox] grown to the widest and tallest of the widget's styles, each in its own default layout. */
+    private fun largestBox(
+        widget: SurfaceWidget,
+        w: Float,
+        h: Float,
+        density: Float,
+    ): Box {
+        val overlay = Overlay.of(widget)
+        var bw = 0f
+        var bh = 0f
+        for (style in 0 until OverlayCatalogue.count(overlay)) {
+            val (sw, sh) = WidgetPainter.boxSize(widget, w, h, density, look = OverlayLook(overlay, style, 0, 1f))
+            bw = maxOf(bw, sw)
+            bh = maxOf(bh, sh)
+        }
+        val cx = (widget.portraitX * w).coerceIn(bw / 2, maxOf(w - bw / 2, bw / 2))
+        val cy = (widget.portraitY * h).coerceIn(bh / 2, maxOf(h - bh / 2, bh / 2))
+        return Box(cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)
+    }
+
     @Test
     fun aScaledBoxStaysOnTheScreen() {
         for ((wDp, hDp) in SCREENS) {
@@ -145,5 +189,6 @@ class WidgetDefaultsTest {
                 800f to 360f,
                 915f to 412f,
             )
+        val TALL_PORTRAIT = listOf(360f to 780f, 411f to 890f, 411f to 914f)
     }
 }

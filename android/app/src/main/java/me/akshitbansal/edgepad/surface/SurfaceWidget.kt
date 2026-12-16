@@ -11,8 +11,11 @@ enum class SurfaceWidget(
     val landscapeX: Float,
     val landscapeY: Float,
 ) {
-    CLOCK(0.5f, 0.20f, 0.1f, 0.35f),
-    SYSTEM(0.5f, 0.31f, 0.65f, 0.525f),
-    NETWORK(0.5f, 0.425f, 0.5f, 0.725f),
-    AI(0.5f, 0.60f, 0.25f, 0.625f),
+    // Portrait spreads them over the room above Now playing (0.78). At 0.31 and 0.425, Stats' four-line legend ran
+    // into Network on a 20:9 phone (Galaxy M42, 5.4.3). ponytail: fixed fractions; a 16:9 phone is shorter in dp
+    // and can still touch, which would need placement by measured size.
+    CLOCK(0.5f, 0.18f, 0.1f, 0.35f),
+    SYSTEM(0.5f, 0.32f, 0.65f, 0.525f),
+    NETWORK(0.5f, 0.48f, 0.5f, 0.725f),
+    AI(0.5f, 0.62f, 0.25f, 0.625f),
 }
