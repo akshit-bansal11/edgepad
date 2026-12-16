@@ -93,7 +93,13 @@ class SavedLaptopsTest {
     fun strictIpv4AndIpv6LiteralsAreKept() {
         val good =
             listOf(
-                "0.0.0.0", "10.0.0.1", "255.255.255.255", "::1", "::", "fe80::1", "2001:db8::ff00:42:8329",
+                "0.0.0.0",
+                "10.0.0.1",
+                "255.255.255.255",
+                "::1",
+                "::",
+                "fe80::1",
+                "2001:db8::ff00:42:8329",
                 "1:2:3:4:5:6:7:8",
             )
         assertEquals(good, decodeSaved(encodeSaved(listOf(wifi(good)))).single().hosts)
