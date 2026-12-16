@@ -4,6 +4,20 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Fixed
+
+- **Laptop (Windows):** Send to with only refused files (a folder, an empty file, one over 2 GB) while Edgepad is running now says why nothing was sent.
+- **Laptop:** on Linux too, a crash now logs what was thrown first, and on both Windows and Linux that line names the cause inside a wrapper exception.
+- **Phone:** a saved laptop address with a colon or non-ASCII digits no longer crashes the app; only a plain IPv4 or IPv6 address is kept.
+- **Phone:** TalkBack can focus the keyboard keys, the gamepad buttons and the layout editor pieces, and each is reported visible only when it is on screen.
+- **Phone:** clipboard images from the laptop keep arriving on a long Stay-connected link, instead of stopping after about 64.
+- **Phone:** a laptop whose discovery lookup failed once shows up again without restarting the scan; scanning a QR code no longer stalls the screen; the air mouse releases its sensors when the gyroscope is missing; an interrupted camera request is no longer reported as denied; a failed Forget says so.
+- **Windows:** "Send to Edgepad" with Edgepad closed, "Send file" with no phone, pairing with no network address, and a network switch that could not be saved now say why instead of doing nothing; a taken hotkey is announced to screen readers.
+- **Windows:** the restart and shutdown countdown scales with the display and lays out right to left.
+- **Windows:** a PIN file left empty by a power cut is treated as damaged instead of turning the PIN off; out-of-range key codes from the phone are dropped instead of reporting a false "Restart as administrator".
+- **Linux:** a notification no longer renders markup from a phone's Bluetooth name; text typed by pasting is cleared from the clipboard when the old content could not be restored; an error while reading the active window no longer ends the app; the send-to-phone entry now lists in Open With.
+- **Mac:** a second copy that cannot take over from the running one now says so and quits instead of starting beside it; VoiceOver reads the menu bar icon and a waiting question in the app's language.
+
 ## [5.4.4] - 2026-12-16
 
 No wire-protocol change: the protocol stays at version 6, and a 5.4.4 half works with a 5.4.3 half.

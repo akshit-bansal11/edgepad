@@ -84,6 +84,12 @@
   <data name="App_AlreadyRunningBody" xml:space="preserve">
     <value>Znajdziesz go na pasku menu, po prawej. Przytrzymaj Command i przeciągnij, aby zmienić kolejność ikon.</value>
   </data>
+  <data name="App_StillRunning" xml:space="preserve">
+    <value>Edgepad nadal działa. Zamknij go w pasku menu, a potem uruchom tę kopię.</value>
+  </data>
+  <data name="App_QuestionWaiting" xml:space="preserve">
+    <value>Edgepad, czeka pytanie</value>
+  </data>
   <data name="App_Welcome" xml:space="preserve">
     <value>Edgepad działa na pasku menu</value>
   </data>

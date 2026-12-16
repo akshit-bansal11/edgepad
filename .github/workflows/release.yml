@@ -41,9 +41,8 @@ on:
         default: 'test-build'
         required: false
       version:
-        description: 'Version the built apps report'
-        default: '1.1.0'
-        required: false
+        description: 'Version the built apps report: the next release, from CHANGELOG.md (no default, since one goes stale every release)'
+        required: true
 
 permissions:
   contents: read
@@ -395,6 +394,8 @@ jobs:
         with:
           name: sums-sig
           path: dist
+      - name: Verify the checksums
+        run: (cd dist && sha256sum -c SHA256SUMS.txt)
       # Tagged releases only. An attestation of a public repository is written to Sigstore's public
       # transparency log, which would announce a draft build that is meant to stay private.
       - name: Attest where the files were built

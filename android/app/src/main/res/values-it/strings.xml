@@ -125,6 +125,7 @@
   <string name="pair_again">Associa di nuovo</string>
   <string name="forget_laptop_title">Dimenticare %1$s?</string>
   <string name="forget_laptop_body">Viene rimosso da questo elenco e il suo codice di associazione viene eliminato. L’associazione Bluetooth di Android resta; rimuovila nelle impostazioni Bluetooth.</string>
+  <string name="forget_key_failed">Impossibile eliminare il codice di associazione.</string>
   <string name="reconnect_automatically">Riconnetti automaticamente</string>
   <string name="stay_connected">Resta connesso in background</string>
   <string name="link_channel">Connessione</string>

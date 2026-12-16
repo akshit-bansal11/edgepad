@@ -8,7 +8,7 @@ namespace Edgepad.Input;
 /// <summary>
 /// Keeps the user's clipboard across text typed by pasting it: what the clipboard held is read first and written back
 /// after the paste. A clipboard tool that fails never stops the typing; it only means nothing is restored. A sensitive
-/// clipboard (a password manager's hint) is never read, so it cannot be restored and the pasted text replaces it. Only
+/// clipboard (a password manager's hint) is never read, so it cannot be restored and the clipboard is emptied instead of keeping the typed text. Only
 /// what <see cref="IClipboardSurface.Read"/> can hand back survives: one text or PNG, not every format the app offered.
 /// </summary>
 internal static class PasteGuard
@@ -43,11 +43,13 @@ internal static class PasteGuard
         }
         finally
         {
-            if (Restorable(before) && StillHolds(surface, pasted))
+            if (StillHolds(surface, pasted))
             {
                 try
                 {
-                    surface.Write(before);
+                    // What cannot be restored is cleared, so typed text (a password, maybe) is not left on the clipboard
+                    // for a sync to carry to the phone.
+                    surface.Write(Restorable(before) ? before : new ClipboardContent(BlobKind.ClipText, []));
                 }
                 catch (Exception e)
                 {

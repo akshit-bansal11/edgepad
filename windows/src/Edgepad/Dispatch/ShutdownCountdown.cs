@@ -53,7 +53,7 @@ internal sealed partial class ShutdownCountdown : Form
     private readonly CountdownClock clock;
     private readonly PowerKind kind;
     private readonly CompositeFormat format;
-    private readonly Label text = new() { AutoSize = true, MaximumSize = new Size(360, 0), Location = new Point(16, 16) };
+    private readonly Label text = new() { AutoSize = true };
     private readonly Button cancel = new() { Text = Strings.Power_Cancel, AutoSize = true, DialogResult = DialogResult.Cancel };
     private readonly System.Windows.Forms.Timer tick = new() { Interval = 250 };
     private bool reachedZero;
@@ -66,6 +66,8 @@ internal sealed partial class ShutdownCountdown : Form
         this.kind = kind;
         format = kind == PowerKind.Restart ? RestartText : ShutdownText;
         Text = kind == PowerKind.Restart ? Strings.Power_RestartTitle : Strings.Power_ShutdownTitle;
+        RightToLeft = Theme.Direction;
+        RightToLeftLayout = Theme.IsRtl;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;
@@ -74,14 +76,13 @@ internal sealed partial class ShutdownCountdown : Form
         StartPosition = FormStartPosition.CenterScreen;
         AutoSize = true;
         AutoSizeMode = AutoSizeMode.GrowAndShrink;
-        Padding = new Padding(0, 0, 16, 16);
-        cancel.Location = new Point(280, 64);
         CancelButton = cancel;
         AcceptButton = cancel;
         Controls.Add(text);
         Controls.Add(cancel);
         ActiveControl = cancel;
         ShowSeconds();
+        Relayout();
         tick.Tick += (_, _) => Step();
         tick.Start();
     }
@@ -128,6 +129,18 @@ internal sealed partial class ShutdownCountdown : Form
         {
             dismissed = pending is not null;
         }
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        Relayout();
+    }
+
+    protected override void OnDpiChanged(DpiChangedEventArgs e)
+    {
+        base.OnDpiChanged(e);
+        Relayout();
     }
 
     protected override void OnShown(EventArgs e)
@@ -181,6 +194,20 @@ internal sealed partial class ShutdownCountdown : Form
 
     private void ShowSeconds() =>
         text.Text = string.Format(CultureInfo.CurrentCulture, format, clock.SecondsLeft);
+
+    /// <summary>
+    /// The 96-dpi layout, scaled to the screen: Cancel sits below the text however many lines a translation or a large
+    /// scale wraps it to, and the window grows around both.
+    /// </summary>
+    private void Relayout()
+    {
+        text.MaximumSize = new Size(S(360), 0);
+        text.Location = new Point(S(16), S(16));
+        cancel.Location = new Point(S(280), Math.Max(S(64), text.Bottom + S(16)));
+        Padding = new Padding(0, 0, S(16), S(16));
+    }
+
+    private int S(int value) => Theme.Scale(value, DeviceDpi);
 
     private void Step()
     {

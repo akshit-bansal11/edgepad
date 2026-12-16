@@ -134,6 +134,7 @@
   <string name="pair_again">إعادة الإقران</string>
   <string name="forget_laptop_title">نسيان %1$s؟</string>
   <string name="forget_laptop_body">تتم إزالته من هذه القائمة وحذف رمز إقرانه. يبقى اقتران بلوتوث في Android؛ أزِله من إعدادات بلوتوث.</string>
+  <string name="forget_key_failed">تعذّر حذف رمز الإقران.</string>
   <string name="reconnect_automatically">إعادة الاتصال تلقائيًا</string>
   <string name="stay_connected">البقاء متصلًا في الخلفية</string>
   <string name="link_channel">الاتصال</string>

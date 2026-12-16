@@ -19,6 +19,8 @@ internal fun MainActivity.permissionsResult(
     grantResults: IntArray,
 ) {
     if (requestCode == REQUEST_CAMERA) {
+        // Empty when the request was interrupted rather than answered.
+        if (grantResults.isEmpty()) return
         // Refused for good as much as once: the same words, and the typed code is still there.
         if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
             openScanner()

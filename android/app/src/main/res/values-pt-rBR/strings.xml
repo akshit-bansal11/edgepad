@@ -125,6 +125,7 @@
   <string name="pair_again">Parear de novo</string>
   <string name="forget_laptop_title">Esquecer %1$s?</string>
   <string name="forget_laptop_body">Ele sai desta lista e o código de pareamento é apagado. O pareamento Bluetooth do Android continua; remova-o nas configurações de Bluetooth.</string>
+  <string name="forget_key_failed">Não foi possível apagar o código de pareamento.</string>
   <string name="reconnect_automatically">Reconectar automaticamente</string>
   <string name="stay_connected">Manter conectado em segundo plano</string>
   <string name="link_channel">Conexão</string>

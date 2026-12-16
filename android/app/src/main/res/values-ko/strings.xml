@@ -113,6 +113,7 @@
   <string name="pair_again">다시 페어링</string>
   <string name="forget_laptop_title">%1$s의 등록을 해제할까요?</string>
   <string name="forget_laptop_body">이 목록에서 삭제되고 페어링 코드도 지워져요. Android의 블루투스 페어링은 그대로 남으니, 블루투스 설정에서 삭제하세요.</string>
+  <string name="forget_key_failed">페어링 코드를 지우지 못했어요.</string>
   <string name="reconnect_automatically">자동으로 다시 연결</string>
   <string name="stay_connected">백그라운드에서 연결 유지</string>
   <string name="link_channel">연결</string>

@@ -273,6 +273,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             while others.contains(where: { !$0.isTerminated }) && Date() < deadline {
                 RunLoop.current.run(until: Date().addingTimeInterval(0.1))
             }
+            if others.contains(where: { !$0.isTerminated }) {
+                // Two copies would fight over Bluetooth and the Wi-Fi port, so this one leaves, as on Linux.
+                let alert = NSAlert()
+                alert.messageText = tr(
+                    "App_StillRunning", "Edgepad is still running. Quit it from the menu bar, then start this one.")
+                NSApp.activate(ignoringOtherApps: true)
+                alert.addButton(withTitle: tr("Common_Close", "Close"))
+                alert.runModal()
+                NSApp.terminate(nil)
+                return true
+            }
             return false
         case .exitWithNotice:
             let alert = NSAlert()
@@ -349,6 +360,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             button.image = MenuBarMark.image(badged: missing)
         }
         button.title = openQuestions > 0 ? "!" : ""
+        button.setAccessibilityLabel(
+            openQuestions > 0 ? tr("App_QuestionWaiting", "Edgepad, a question is waiting") : nil)
         button.toolTip =
             missing
             ? tr("App_TipBlocked", "Edgepad cannot control this Mac yet") : tr("App_TipStatus", "Edgepad: %1$@", status)

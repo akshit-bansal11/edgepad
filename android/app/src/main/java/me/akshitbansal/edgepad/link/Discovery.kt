@@ -195,7 +195,10 @@ class Discovery(
             if (name in watching || manager == null) return
             val callback =
                 object : NsdManager.ServiceInfoCallback {
-                    override fun onServiceInfoCallbackRegistrationFailed(errorCode: Int) = Unit
+                    override fun onServiceInfoCallbackRegistrationFailed(errorCode: Int) {
+                        Log.w("Edgepad", "Could not watch $name: $errorCode")
+                        synchronized(this@Discovery) { watching.remove(name) }
+                    }
 
                     override fun onServiceUpdated(serviceInfo: NsdServiceInfo) =
                         update(serviceInfo, serviceInfo.hostAddresses)

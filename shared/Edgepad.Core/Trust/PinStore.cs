@@ -379,8 +379,9 @@ internal sealed class PinStore(
 
     /// <summary>
     /// False when <c>security.txt</c> is there and cannot be read, or holds anything Edgepad would not have written
-    /// (an unknown line, a level outside 1-3, a malformed hash, level 2 or 3 with no PIN); the caller must then
-    /// refuse. True with level 1 and no PIN for a missing file. Called under the lock.
+    /// (an unknown line, a level outside 1-3, a malformed hash, level 2 or 3 with no PIN, or nothing at all, as a
+    /// write cut short by a power loss can leave); the caller must then refuse. True with level 1 and no PIN for a
+    /// missing file. Called under the lock.
     /// </summary>
     private bool TryRead(out int level, out string? pin)
     {
@@ -399,6 +400,12 @@ internal sealed class PinStore(
         {
             Log.Write($"The security settings could not be read from {securityPath}, so every phone is refused: {e.Message}");
             return false;
+        }
+
+        // Edgepad always writes a level line, so an empty file is a lost write, never "no PIN".
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return Malformed();
         }
 
         foreach (var line in text.Split(LineBreaks, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))

@@ -84,6 +84,12 @@
   <data name="App_AlreadyRunningBody" xml:space="preserve">
     <value>इसे मेन्यू बार में दाईं ओर देखें। आइकन का क्रम बदलने के लिए Command दबाए रखें और खींचें।</value>
   </data>
+  <data name="App_StillRunning" xml:space="preserve">
+    <value>Edgepad अभी भी चल रहा है। इसे मेन्यू बार से बंद करें, फिर इसे शुरू करें।</value>
+  </data>
+  <data name="App_QuestionWaiting" xml:space="preserve">
+    <value>Edgepad, एक सवाल इंतज़ार में है</value>
+  </data>
   <data name="App_Welcome" xml:space="preserve">
     <value>Edgepad मेन्यू बार में रहता है</value>
   </data>

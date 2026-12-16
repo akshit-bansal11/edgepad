@@ -80,22 +80,20 @@ internal static partial class Program
 
     private static int Run(string[] args)
     {
-        // The type and HResult go first, on their own line: the WinRT finalizer crash of 2026-12-04 (IObjectReference.Finalize)
-        // left no line here at all, most likely because turning that exception into text failed, and its cause is unproven
-        // until a crash says what was thrown.
-        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
-        {
-            Log.Write(e.ExceptionObject is Exception x ? $"Unhandled: {x.GetType().FullName} (0x{x.HResult:X8})" : "Unhandled: not an Exception");
-            Log.Write($"Unhandled: {e.ExceptionObject}");
-        };
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Unhandled(e.ExceptionObject);
 
         PhoneLabel.Unnamed = Strings.Phone_Unnamed;
 
         var launch = SingleInstance.Parse(args);
         if (launch.SendPaths is { Count: > 0 } paths)
         {
-            // Explorer's Send to: pass the paths to the running copy and leave without a word, whatever the answer.
-            _ = SendPipe.Send(paths);
+            // Explorer's Send to: pass the paths to the running copy and leave; a word only when none answered.
+            if (!SendPipe.Send(paths))
+            {
+                ApplicationConfiguration.Initialize();
+                Ask.Message(null, Strings.SendTo_NotRunning, "Edgepad", MessageBoxIcon.Information);
+            }
+
             return 0;
         }
 

@@ -683,6 +683,12 @@
   <data name="Xfer_NoPhone" xml:space="preserve">
     <value>कोई फ़ोन कनेक्ट नहीं है।</value>
   </data>
+  <data name="SendTo_NotRunning" xml:space="preserve">
+    <value>पहले Edgepad शुरू करें, फिर फ़ाइलें दोबारा भेजें।</value>
+  </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>इस लैपटॉप का कोई नेटवर्क पता नहीं है। इसे Wi-Fi से जोड़ें और फिर कोशिश करें।</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
     <value>{0} छोड़ा गया: खाली, गायब या 2 GB से बड़ा।</value>
   </data>

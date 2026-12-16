@@ -673,6 +673,12 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Xfer_NoPhone" xml:space="preserve">
     <value>Bağlı telefon yok.</value>
   </data>
+  <data name="SendTo_NotRunning" xml:space="preserve">
+    <value>Önce Edgepad'i başlatın, sonra dosyaları yeniden gönderin.</value>
+  </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>Bu dizüstü bilgisayarın ağ adresi yok. Wi-Fi'ye bağlayıp yeniden deneyin.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
     <value>{0} atlandı: boş, eksik veya 2 GB’tan büyük.</value>
   </data>

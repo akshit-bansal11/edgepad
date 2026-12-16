@@ -90,6 +90,12 @@
   <data name="App_AlreadyRunningBody" xml:space="preserve">
     <value>Find it in the menu bar, at the right. Hold Command and drag to reorder icons.</value>
   </data>
+  <data name="App_StillRunning" xml:space="preserve">
+    <value>Edgepad is still running. Quit it from the menu bar, then start this one.</value>
+  </data>
+  <data name="App_QuestionWaiting" xml:space="preserve">
+    <value>Edgepad, a question is waiting</value>
+  </data>
   <data name="App_Welcome" xml:space="preserve">
     <value>Edgepad lives in the menu bar</value>
   </data>

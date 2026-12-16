@@ -16,6 +16,7 @@ import android.util.Log
 import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.Toast
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_BLUETOOTH
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_CAMERA
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_LOCAL_NETWORK
@@ -324,6 +325,7 @@ internal fun MainActivity.dropPairingKeys(keys: Set<String>) {
             ids.forEach(store::forget)
         } catch (e: IOException) {
             Log.w("Edgepad", "Could not delete a pairing key", e)
+            handler.post { Toast.makeText(this, R.string.forget_key_failed, Toast.LENGTH_LONG).show() }
         }
     }
 }
@@ -468,15 +470,20 @@ internal fun MainActivity.connectQr(code: QrText) {
             ?.networkTarget()
             ?.hosts
             .orEmpty()
-    val paired = LinkKeys.open(applicationContext).pairingKey(code.laptopId) != null
-    val hosts = code.dialable(known, paired)
-    if (hosts == null) {
-        code.secret.fill(0)
-        picker.setMessage(getString(R.string.qr_other_address))
-        return
+    // The key lookup reads storage and the Keystore, so it runs off the main thread.
+    thread(name = "edgepad-qr") {
+        val paired = LinkKeys.open(applicationContext).pairingKey(code.laptopId) != null
+        val hosts = code.dialable(known, paired)
+        handler.post {
+            if (hosts == null) {
+                code.secret.fill(0)
+                picker.setMessage(getString(R.string.qr_other_address))
+            } else {
+                val target = Target.Network(code.laptopId, name, hosts, code.port, qrSecret = code.secret)
+                connect(target, Transport.WIFI, tapped = true)
+            }
+        }
     }
-    val target = Target.Network(code.laptopId, name, hosts, code.port, qrSecret = code.secret)
-    connect(target, Transport.WIFI, tapped = true)
 }
 
 /** "Add by address": a host and optional port typed by hand, asked INFO of off the main thread, then connected. */

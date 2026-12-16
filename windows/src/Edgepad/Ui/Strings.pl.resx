@@ -683,6 +683,12 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Xfer_NoPhone" xml:space="preserve">
     <value>Żaden telefon nie jest połączony.</value>
   </data>
+  <data name="SendTo_NotRunning" xml:space="preserve">
+    <value>Najpierw uruchom Edgepad, a potem wyślij pliki ponownie.</value>
+  </data>
+  <data name="Pair_NoAddress" xml:space="preserve">
+    <value>Ten laptop nie ma adresu sieciowego. Połącz go z Wi-Fi i spróbuj ponownie.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
     <value>Pominięto {0}: pusty, brakujący lub większy niż 2 GB.</value>
   </data>

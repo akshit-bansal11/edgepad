@@ -53,7 +53,7 @@ internal static class Program
             return 1;
         }
 
-        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Write($"Unhandled: {e.ExceptionObject}");
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Unhandled(e.ExceptionObject);
 
         // One instance per user: a second copy would register a second profile for the same service id.
         PrivateStorage.CreateDirectory(Xdg.CacheFolder);

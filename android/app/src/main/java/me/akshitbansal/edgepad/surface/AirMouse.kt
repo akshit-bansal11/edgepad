@@ -124,6 +124,7 @@ class AirMouse(
         up[1] = 0f
         up[2] = SensorManager.GRAVITY_EARTH
         registered = manager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_GAME, handler)
+        if (!registered) return
         gravity?.let { manager.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME, handler) }
     }
 

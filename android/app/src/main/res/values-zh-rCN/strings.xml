@@ -119,6 +119,7 @@
   <string name="pair_again">重新配对</string>
   <string name="forget_laptop_title">忘记%1$s？</string>
   <string name="forget_laptop_body">它会从此列表中移除，其配对码也会被删除。Android 的蓝牙配对仍会保留，请在蓝牙设置中移除。</string>
+  <string name="forget_key_failed">无法删除配对码。</string>
   <string name="reconnect_automatically">自动重新连接</string>
   <string name="stay_connected">在后台保持连接</string>
   <string name="link_channel">连接</string>
