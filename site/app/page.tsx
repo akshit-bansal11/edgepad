@@ -259,7 +259,7 @@ const LIMITS: string[] = [
   "Mac and Linux are still in testing. Please use them at your own risk. 5.0.0 was tried on an Android phone and a Windows laptop; the Mac and Linux apps are checked by automated tests in CI and are not confirmed on a device, and the Linux arm64 build has never been run on one.",
   "Phone and laptop must come from the same release. A 5.x half refuses a 4.x half and says which side to update.",
   "Some features depend on the system: laptop notifications work on Linux only, app profiles on Windows, Mac and Linux on X11, and the Win+Alt+V clipboard panel on Windows.",
-  "The laptop half needs Windows 10 version 2004 or later (64-bit), macOS 13 or later, or a 64-bit Linux laptop with BlueZ. The phone half needs Android 12 or later.",
+  "The laptop half needs Windows 10 version 2004 or later (64-bit), macOS 13 or later, or a 64-bit Linux laptop with BlueZ. The phone half needs Android 10 or later.",
   "Edgepad.exe is not code-signed, so SmartScreen warns the first time you run it.",
   "The gamepad’s virtual controller needs ViGEmBus, a third-party signed kernel driver you install yourself. It was archived by its author in November 2023 and receives no updates, though it remains signed and working. Without it the gamepad sends keyboard keys instead, and the laptop tells the phone which of the two it is in.",
   "Task Manager, and anything running as administrator, ignores the phone unless Edgepad runs as administrator too. The lock screen, UAC prompts and Ctrl+Alt+Del cannot be reached at all.",
@@ -291,7 +291,7 @@ const INSTALL: {
   {
     half: "Phone",
     Icon: Smartphone,
-    requirement: "Android 12+",
+    requirement: "Android 10+",
     file: DOWNLOADS.phone.file,
     href: DOWNLOADS.phone.href,
     steps: [
@@ -386,7 +386,7 @@ export default function Page() {
       value: "Bluetooth; Wi-Fi and USB are new, not tried on real phones",
     },
     { term: "Protocol", value: `Version ${protocol.version}` },
-    { term: "Phone", value: "Kotlin, Android 12+" },
+    { term: "Phone", value: "Kotlin, Android 10+" },
     { term: "Laptop", value: "Windows, Mac and Linux" },
   ];
 
