@@ -4,9 +4,6 @@
   "description": "CLIs site-release.yml runs, pinned with a lockfile so their dependencies are locked too. Dev dependencies: build tooling, never shipped.",
   "devDependencies": {
     "linkinator": "8.1.0",
-    "vercel": "65.3.1"
-  },
-  "overrides": {
-    "tar": "7.5.22"
+    "vercel": "69.4.0"
   }
 }
