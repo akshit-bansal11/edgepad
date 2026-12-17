@@ -504,8 +504,9 @@ export default function Page() {
         {/* The developer's own desk. The monitor and laptop screens are blurred in the photo on purpose. */}
         <section id="setup" className={SECTION}>
           <Heading eyebrow="Developer's setup" title="The desk Edgepad is built at.">
-            The phone stands in the keyboard&apos;s slot with the volume, the track playing,
-            the laptop&apos;s load, its network speed and AI usage limits on one screen.
+            The phone stands in the keyboard&apos;s slot with the volume, the track
+            playing, the laptop&apos;s load, its network speed and AI usage limits on
+            one screen.
           </Heading>
           <Reveal className="mt-10">
             <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
