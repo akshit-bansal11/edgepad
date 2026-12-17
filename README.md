@@ -20,6 +20,7 @@
 
 - [Why Edgepad](#why-edgepad)
 - [Features](#features)
+- [Developer's setup](#developers-setup)
 - [What people say](#what-people-say)
 - [Install](#install)
 - [Quick start](#quick-start)
@@ -93,6 +94,16 @@ It is for the times the laptop is across the room rather than under your hands: 
 - **Light or dark, upright or sideways,** and a first-run guide.
 
 Details of each are in the [user guide](docs/USER-GUIDE.md).
+
+## Developer's setup
+
+The desk Edgepad is built at. The phone stands in the keyboard's slot with the volume, the track playing, the laptop's load, its network speed and AI usage limits on one screen.
+
+<p align="center">
+<img src="site/public/setup-desk.jpg" width="100%" alt="A dark desk with a monitor, a laptop, a keyboard and a mouse. A phone running Edgepad stands in the slot above the keyboard.">
+<img src="site/public/setup-phone.jpg" width="40%" alt="The phone up close, showing Edgepad's corner dials, clock, usage rings, network speed, CPU and memory rings, and media buttons.">
+<img src="site/public/setup-screen.jpg" width="59%" alt="A screenshot of the same Edgepad screen: volume 35, zoom, apps and tabs dials in the corners, and a song playing in the middle.">
+</p>
 
 ## What people say
 

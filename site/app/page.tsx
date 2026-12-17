@@ -259,7 +259,7 @@ const LIMITS: string[] = [
   "Mac and Linux are still in testing. Please use them at your own risk. 5.0.0 was tried on an Android phone and a Windows laptop; the Mac and Linux apps are checked by automated tests in CI and are not confirmed on a device, and the Linux arm64 build has never been run on one.",
   "Phone and laptop must come from the same release. A 5.x half refuses a 4.x half and says which side to update.",
   "Some features depend on the system: laptop notifications work on Linux only, app profiles on Windows, Mac and Linux on X11, and the Win+Alt+V clipboard panel on Windows.",
-  "The laptop half needs Windows 10 version 2004 or later (64-bit), macOS 13 or later, or a 64-bit Linux laptop with BlueZ. The phone half needs Android 12 or later.",
+  "The laptop half needs Windows 10 version 2004 or later (64-bit), macOS 13 or later, or a 64-bit Linux laptop with BlueZ. The phone half needs Android 10 or later.",
   "Edgepad.exe is not code-signed, so SmartScreen warns the first time you run it.",
   "The gamepad’s virtual controller needs ViGEmBus, a third-party signed kernel driver you install yourself. It was archived by its author in November 2023 and receives no updates, though it remains signed and working. Without it the gamepad sends keyboard keys instead, and the laptop tells the phone which of the two it is in.",
   "Task Manager, and anything running as administrator, ignores the phone unless Edgepad runs as administrator too. The lock screen, UAC prompts and Ctrl+Alt+Del cannot be reached at all.",
@@ -291,7 +291,7 @@ const INSTALL: {
   {
     half: "Phone",
     Icon: Smartphone,
-    requirement: "Android 12+",
+    requirement: "Android 10+",
     file: DOWNLOADS.phone.file,
     href: DOWNLOADS.phone.href,
     steps: [
@@ -340,6 +340,38 @@ function MoreLink({ href, children }: { href: string; children: React.ReactNode 
   );
 }
 
+/** One photo of the setup: 1600 px wide with an 800 px copy in public/, lazy because it is below the fold. */
+function SetupImage({
+  name,
+  height,
+  sizes,
+  alt,
+}: {
+  name: string;
+  height: number;
+  sizes: string;
+  alt: string;
+}) {
+  return (
+    <picture className="shadow-card block overflow-hidden rounded-[var(--radius-panel)]">
+      <source
+        type="image/webp"
+        srcSet={`/${name}-800.webp 800w, /${name}.webp 1600w`}
+        sizes={sizes}
+      />
+      <img
+        src={`/${name}.jpg`}
+        width={1600}
+        height={height}
+        loading="lazy"
+        decoding="async"
+        alt={alt}
+        className="h-auto w-full lg:h-full lg:object-cover"
+      />
+    </picture>
+  );
+}
+
 const SECTION = "mx-auto max-w-[80rem] scroll-mt-20 px-4 py-14 md:px-6 md:py-20";
 
 export default function Page() {
@@ -354,7 +386,7 @@ export default function Page() {
       value: "Bluetooth; Wi-Fi and USB are new, not tried on real phones",
     },
     { term: "Protocol", value: `Version ${protocol.version}` },
-    { term: "Phone", value: "Kotlin, Android 12+" },
+    { term: "Phone", value: "Kotlin, Android 10+" },
     { term: "Laptop", value: "Windows, Mac and Linux" },
   ];
 
@@ -466,6 +498,39 @@ export default function Page() {
           />
           <Reveal className="mt-10">
             <DemoVideo />
+          </Reveal>
+        </section>
+
+        {/* The developer's own desk. The monitor and laptop screens are blurred in the photo on purpose. */}
+        <section id="setup" className={SECTION}>
+          <Heading eyebrow="Developer's setup" title="The desk Edgepad is built at.">
+            The phone stands in the keyboard&apos;s slot with the volume, the track
+            playing, the laptop&apos;s load, its network speed and AI usage limits on
+            one screen.
+          </Heading>
+          <Reveal className="mt-10">
+            <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+              <SetupImage
+                name="setup-desk"
+                height={1200}
+                sizes="(min-width: 64rem) 46rem, 100vw"
+                alt="A dark desk with a monitor, a laptop, a keyboard and a mouse. A phone running Edgepad stands in the slot above the keyboard."
+              />
+              <div className="grid content-start gap-4">
+                <SetupImage
+                  name="setup-phone"
+                  height={1066}
+                  sizes="(min-width: 64rem) 31rem, 100vw"
+                  alt="The phone up close, showing Edgepad's corner dials, clock, usage rings, network speed, CPU and memory rings, and media buttons."
+                />
+                <SetupImage
+                  name="setup-screen"
+                  height={720}
+                  sizes="(min-width: 64rem) 31rem, 100vw"
+                  alt="A screenshot of the same Edgepad screen: volume 35, zoom, apps and tabs dials in the corners, and a song playing in the middle."
+                />
+              </div>
+            </div>
           </Reveal>
         </section>
 
