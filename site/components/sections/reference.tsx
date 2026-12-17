@@ -153,9 +153,9 @@ type Limit = {
 
 const LIMITS: Limit[] = [
   {
-    title: "No latency figure has ever been measured",
-    body: "The app carries a live round-trip readout built from PING/PONG, and no number from real hardware has been reported. Nothing in this project writes a latency figure down until one has been.",
-    kind: "unverified",
+    title: "Round trips are measured on one pair of devices",
+    body: "On 17 December 2026 the app’s own readout showed about 8 ms over USB, 15 ms over Wi-Fi and 36 ms over Bluetooth, between one Android 13 phone and one Windows laptop. That is a message there and back, not the time from a touch to the pointer moving, and other devices will differ.",
+    kind: "accepted",
   },
   {
     title: "The feel constants are first guesses",

@@ -383,7 +383,7 @@ export default function Page() {
   const facts: { term: string; value: string }[] = [
     {
       term: "Transport",
-      value: "Bluetooth; Wi-Fi and USB are new, not tried on real phones",
+      value: "Bluetooth, Wi-Fi and USB",
     },
     { term: "Protocol", value: `Version ${protocol.version}` },
     { term: "Phone", value: "Kotlin, Android 10+" },

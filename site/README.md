@@ -146,9 +146,9 @@ Everything on both pages traces to something in this repository:
 | Version history                                             | `CHANGELOG.md`                                               |
 | The landing page, end to end                                | `README.md`, and the four section files it summarises        |
 
-Two deliberate omissions, both of which are project rules rather than oversights:
+Two project rules, kept on purpose:
 
-- **No latency figure appears anywhere.** None has ever been measured on real hardware. The app carries a live round-trip readout for exactly this reason. Nothing goes on either page until a real number is reported.
+- **Latency figures come only from the app's own round-trip readout on real devices.** The ones on the docs page were read on 17 December 2026 with one Android 13 phone and one Windows laptop. Replace them only with new readings.
 - **Nothing is invented to fill a section.** Where something is unverified or not built, the site says so — see the _Known limits_ section, which labels each entry `not built`, `unverified` or `accepted`.
 
 ## Hosting
