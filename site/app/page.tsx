@@ -340,6 +340,38 @@ function MoreLink({ href, children }: { href: string; children: React.ReactNode 
   );
 }
 
+/** One photo of the setup: 1600 px wide with an 800 px copy in public/, lazy because it is below the fold. */
+function SetupImage({
+  name,
+  height,
+  sizes,
+  alt,
+}: {
+  name: string;
+  height: number;
+  sizes: string;
+  alt: string;
+}) {
+  return (
+    <picture className="shadow-card block overflow-hidden rounded-[var(--radius-panel)]">
+      <source
+        type="image/webp"
+        srcSet={`/${name}-800.webp 800w, /${name}.webp 1600w`}
+        sizes={sizes}
+      />
+      <img
+        src={`/${name}.jpg`}
+        width={1600}
+        height={height}
+        loading="lazy"
+        decoding="async"
+        alt={alt}
+        className="h-auto w-full lg:h-full lg:object-cover"
+      />
+    </picture>
+  );
+}
+
 const SECTION = "mx-auto max-w-[80rem] scroll-mt-20 px-4 py-14 md:px-6 md:py-20";
 
 export default function Page() {
@@ -466,6 +498,39 @@ export default function Page() {
           />
           <Reveal className="mt-10">
             <DemoVideo />
+          </Reveal>
+        </section>
+
+        {/* The developer's own desk. The monitor and laptop screens are blurred in the photo on purpose. */}
+        <section id="setup" className={SECTION}>
+          <Heading eyebrow="Developer's setup" title="The desk Edgepad is built at.">
+            The phone stands in the keyboard&apos;s slot with the volume, the track
+            playing, the laptop&apos;s load, its network speed and AI usage limits on
+            one screen.
+          </Heading>
+          <Reveal className="mt-10">
+            <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+              <SetupImage
+                name="setup-desk"
+                height={1200}
+                sizes="(min-width: 64rem) 46rem, 100vw"
+                alt="A dark desk with a monitor, a laptop, a keyboard and a mouse. A phone running Edgepad stands in the slot above the keyboard."
+              />
+              <div className="grid content-start gap-4">
+                <SetupImage
+                  name="setup-phone"
+                  height={1066}
+                  sizes="(min-width: 64rem) 31rem, 100vw"
+                  alt="The phone up close, showing Edgepad's corner dials, clock, usage rings, network speed, CPU and memory rings, and media buttons."
+                />
+                <SetupImage
+                  name="setup-screen"
+                  height={720}
+                  sizes="(min-width: 64rem) 31rem, 100vw"
+                  alt="A screenshot of the same Edgepad screen: volume 35, zoom, apps and tabs dials in the corners, and a song playing in the middle."
+                />
+              </div>
+            </div>
           </Reveal>
         </section>
 
