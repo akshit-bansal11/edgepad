@@ -410,7 +410,7 @@ sudo ./install.sh`}
 
           <TabsContent value="android" className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="solid">Android 12 or later</Badge>
+              <Badge variant="solid">Android 10 or later</Badge>
               <Badge variant="outline">{DOWNLOADS.phone.file}</Badge>
             </div>
             <ol className="text-dim max-w-[68ch] list-decimal space-y-3 pl-5 text-[0.9375rem] leading-relaxed">
