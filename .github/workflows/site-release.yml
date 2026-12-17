@@ -83,21 +83,28 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           test -n "$VERCEL_TOKEN" || { echo "::error::VERCEL_TOKEN is not set"; exit 1; }
+          site=https://getedgepad.com
+          # `vercel rollback` without a deployment only prints a status, so the live one is noted before it is replaced.
+          previous=$(vercel inspect "$site" --token "$VERCEL_TOKEN" 2>&1 | grep -oE 'dpl_[A-Za-z0-9]+' | head -n 1) || true
+          test -n "$previous" || { echo "::error::Could not read the live deployment's id, so a bad deploy could not be undone"; exit 1; }
+          echo "Live before this deploy: $previous"
           url=$(vercel deploy --prod --yes --token "$VERCEL_TOKEN")
           echo "Deployed $url"
-          # The deploy URL must serve the CSP header, robots.txt, the sitemap and a real 404; a deploy that does not
-          # is rolled back to the previous production deployment.
+          # The live site must serve the CSP header, robots.txt, the sitemap and a real 404; a deploy that does not is
+          # rolled back. Checked on the domain: the deploy's own URL sits behind Vercel's login and only redirects.
           smoke() {
-            headers=$(curl -sfI "$url") && grep -qi '^content-security-policy:' <<< "$headers" &&
-              curl -sf -o /dev/null "$url/robots.txt" &&
-              curl -sf -o /dev/null "$url/sitemap.xml" &&
-              [ "$(curl -s -o /dev/null -w '%{http_code}' "$url/no-such-page")" = 404 ]
+            headers=$(curl -sfI "$site") && grep -qi '^content-security-policy:' <<< "$headers" &&
+              curl -sf -o /dev/null "$site/robots.txt" &&
+              curl -sf -o /dev/null "$site/sitemap.xml" &&
+              [ "$(curl -s -o /dev/null -w '%{http_code}' "$site/no-such-page")" = 404 ]
           }
-          if ! smoke; then
-            echo "::error::Smoke check failed on $url; rolling back"
-            vercel rollback --token "$VERCEL_TOKEN"
-            exit 1
-          fi
+          for _ in 1 2 3; do
+            if smoke; then exit 0; fi
+            sleep 10
+          done
+          echo "::error::Smoke check failed on $site; rolling back to $previous"
+          vercel rollback "$previous" --yes --token "$VERCEL_TOKEN"
+          exit 1
 
       # Reports only: a broken link fails the job but never rolls the deploy back. Internal links only.
       - name: Check links on the live site
