@@ -1,12 +1,23 @@
 {
   "name": "edgepad-deploy-tools",
   "private": true,
-  "description": "CLIs site-release.yml runs, pinned with a lockfile so their dependencies are locked too. Dev dependencies: build tooling, never shipped.",
+  "description": "CLIs site-release.yml runs, pinned with a lockfile so their dependencies are locked too. Dev dependencies: build tooling, never shipped. Overrides: the patched release of each package vercel pins with a security advisory; tar, undici, glob and minimatch move a major line because the old one has no fix.",
   "devDependencies": {
     "linkinator": "8.1.0",
-    "vercel": "65.3.1"
+    "vercel": "69.4.0"
   },
   "overrides": {
-    "tar": "7.5.22"
+    "ajv@8": "8.20.0",
+    "glob@<14.0.6": "14.0.9",
+    "js-yaml@4": "4.3.3",
+    "minimatch@>=7 <11.0.8": "11.0.13",
+    "path-to-regexp@6": "6.3.0",
+    "path-to-regexp@8": "8.4.2",
+    "semver@6": "6.3.2",
+    "semver@7": "7.8.6",
+    "smol-toml@1": "1.9.1",
+    "tar@<8.0.2": "8.1.9",
+    "undici@<6.29.1": "6.29.2",
+    "zod@4": "4.6.7"
   }
 }
