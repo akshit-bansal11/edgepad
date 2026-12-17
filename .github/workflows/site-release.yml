@@ -84,21 +84,38 @@ jobs:
         run: |
           test -n "$VERCEL_TOKEN" || { echo "::error::VERCEL_TOKEN is not set"; exit 1; }
           site=https://getedgepad.com
+          deployment_id() { vercel inspect "$1" --token "$VERCEL_TOKEN" 2>&1 | grep -oE 'dpl_[A-Za-z0-9]+' | head -n 1 || true; }
           # `vercel rollback` without a deployment only prints a status, so the live one is noted before it is replaced.
-          previous=$(vercel inspect "$site" --token "$VERCEL_TOKEN" 2>&1 | grep -oE 'dpl_[A-Za-z0-9]+' | head -n 1) || true
-          test -n "$previous" || { echo "::error::Could not read the live deployment's id, so a bad deploy could not be undone"; exit 1; }
+          previous=$(deployment_id "$site")
+          if [ -z "$previous" ]; then
+            vercel inspect "$site" --token "$VERCEL_TOKEN" || true
+            echo "::error::Could not read the live deployment's id, so a bad deploy could not be undone"
+            exit 1
+          fi
           echo "Live before this deploy: $previous"
           url=$(vercel deploy --prod --yes --token "$VERCEL_TOKEN")
-          echo "Deployed $url"
+          new=$(deployment_id "$url")
+          echo "Deployed $url ($new)"
+          # The domain moves to the new deployment a moment after the deploy returns. Checked earlier, the old site
+          # would answer for the new one. If it never moves, the old site is still live and nothing needs undoing.
+          for _ in {1..12}; do
+            live=$(deployment_id "$site")
+            if [ -n "$new" ] && [ "$live" = "$new" ]; then break; fi
+            sleep 10
+          done
+          if [ -z "$new" ] || [ "$live" != "$new" ]; then
+            echo "::error::$site does not serve the new deployment (live: $live, new: $new)"
+            exit 1
+          fi
           # The live site must serve the CSP header, robots.txt, the sitemap and a real 404; a deploy that does not is
           # rolled back. Checked on the domain: the deploy's own URL sits behind Vercel's login and only redirects.
           smoke() {
-            headers=$(curl -sfI "$site") && grep -qi '^content-security-policy:' <<< "$headers" &&
-              curl -sf -o /dev/null "$site/robots.txt" &&
-              curl -sf -o /dev/null "$site/sitemap.xml" &&
-              [ "$(curl -s -o /dev/null -w '%{http_code}' "$site/no-such-page")" = 404 ]
+            headers=$(curl -sfI -m 10 "$site") && grep -qi '^content-security-policy:' <<< "$headers" &&
+              curl -sf -m 10 -o /dev/null "$site/robots.txt" &&
+              curl -sf -m 10 -o /dev/null "$site/sitemap.xml" &&
+              [ "$(curl -s -m 10 -o /dev/null -w '%{http_code}' "$site/no-such-page")" = 404 ]
           }
-          for _ in 1 2 3; do
+          for _ in {1..9}; do
             if smoke; then exit 0; fi
             sleep 10
           done
