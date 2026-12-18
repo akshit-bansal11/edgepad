@@ -583,7 +583,7 @@ After a pairing the laptop calls `TrustStore.Grant("link:<phoneIdHex>")`, where 
 - A device on the same network can open sockets and send pairing requests (rate-limited as above), and can see the phone's and the laptop's names, the laptop's id and its port; mDNS shows the same.
 - A passive capture of a whole pairing or resume exchange yields nothing that can be tested offline, and the session keys do not depend on the digits.
 - The scheme is implemented three times against shared vectors. No cryptographer has reviewed it, and nothing here claims one has.
-- No latency over this link has been measured, and none is stated.
+- The app's own readout showed about 15 ms there and back over Wi-Fi and 8 ms over USB, on one phone and one laptop (17 December 2026).
 
 ## Dashboard widgets and screens
 

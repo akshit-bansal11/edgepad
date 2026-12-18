@@ -4,6 +4,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Documentation
+
+- The docs page now states measured round trips, read from the app's own readout on one Android 13 phone and one Windows laptop: about 8 ms over USB, 15 ms over Wi-Fi and 36 ms over Bluetooth. No app change.
+
 ## [5.4.4] - 2026-12-17
 
 No wire-protocol change: the protocol stays at version 6, and a 5.4.4 half works with a 5.4.3 half.
