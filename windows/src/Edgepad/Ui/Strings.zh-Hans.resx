@@ -419,6 +419,12 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Macro_AddButton" xml:space="preserve">
     <value>添加宏</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>搜索宏</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
   <data name="Macro_Full" xml:space="preserve">
     <value>宏：{0} / {0}</value>
   </data>

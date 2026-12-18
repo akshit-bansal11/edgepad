@@ -613,6 +613,9 @@
   <data name="Macro_Count" xml:space="preserve">
     <value>{0} / {1}</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>マクロを検索</value>
+  </data>
   <data name="Macro_NameLeft" xml:space="preserve">
     <value>名前 · 残り {0}</value>
   </data>

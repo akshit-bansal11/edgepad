@@ -613,6 +613,9 @@
   <data name="Macro_Count" xml:space="preserve">
     <value>{1} में से {0}</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>मैक्रो खोजें</value>
+  </data>
   <data name="Macro_NameLeft" xml:space="preserve">
     <value>नाम · {0} शेष</value>
   </data>

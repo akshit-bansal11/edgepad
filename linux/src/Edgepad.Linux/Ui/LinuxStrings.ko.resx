@@ -389,6 +389,12 @@
   <data name="Macro_AddButton" xml:space="preserve">
     <value>매크로 추가</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>매크로 검색</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{1}개 중 {0}개</value>
+  </data>
   <data name="Macro_New" xml:space="preserve">
     <value>새 매크로</value>
   </data>

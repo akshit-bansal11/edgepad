@@ -132,7 +132,7 @@ final class SessionMacroTests: SessionTestCase {
 
         XCTAssertTrue(
             transport.frames().contains(
-                .text(kind: TextKind.features.rawValue, value: "capture/running/macrofolders/qrpair")))
+                .text(kind: TextKind.features.rawValue, value: "capture/running/macrofolders/macrolist/qrpair")))
     }
 
     func testRunningIsNotNamedWhereThisMacCannotSeeApps() {
@@ -144,7 +144,8 @@ final class SessionMacroTests: SessionTestCase {
         session.receive(watchFrame(.macrosWatch))
 
         XCTAssertTrue(
-            transport.frames().contains(.text(kind: TextKind.features.rawValue, value: "capture/macrofolders/qrpair")))
+            transport.frames().contains(
+                .text(kind: TextKind.features.rawValue, value: "capture/macrofolders/macrolist/qrpair")))
         XCTAssertEqual(macroOpenTexts(), [])
         XCTAssertEqual(dispatcher.dropped, 1)
     }
@@ -176,7 +177,7 @@ final class SessionMacroTests: SessionTestCase {
 
         XCTAssertTrue(
             transport.frames().contains(
-                .text(kind: TextKind.features.rawValue, value: "capture/apps/running/macrofolders/qrpair")))
+                .text(kind: TextKind.features.rawValue, value: "capture/apps/running/macrofolders/macrolist/qrpair")))
     }
 
     func testAnAppListAndAnAddGoOutAndBackOnTheLink() {

@@ -419,6 +419,12 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Adicionar macro</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Pesquisar macros</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
   <data name="Macro_Full" xml:space="preserve">
     <value>Macros: {0} de {0}</value>
   </data>

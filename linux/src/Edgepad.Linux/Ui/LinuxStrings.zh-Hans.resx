@@ -389,6 +389,12 @@
   <data name="Macro_AddButton" xml:space="preserve">
     <value>添加宏</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>搜索宏</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
   <data name="Macro_New" xml:space="preserve">
     <value>新宏</value>
   </data>

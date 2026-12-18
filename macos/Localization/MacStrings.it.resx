@@ -613,6 +613,9 @@
   <data name="Macro_Count" xml:space="preserve">
     <value>{0} di {1}</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Cerca macro</value>
+  </data>
   <data name="Macro_NameLeft" xml:space="preserve">
     <value>Nome · ne restano {0}</value>
   </data>

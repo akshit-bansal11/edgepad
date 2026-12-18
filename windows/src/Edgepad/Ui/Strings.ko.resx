@@ -419,6 +419,12 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Macro_AddButton" xml:space="preserve">
     <value>매크로 추가</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>매크로 검색</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{1}개 중 {0}개</value>
+  </data>
   <data name="Macro_Full" xml:space="preserve">
     <value>매크로: {0}개 중 {0}개</value>
   </data>

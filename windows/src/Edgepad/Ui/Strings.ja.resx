@@ -419,6 +419,12 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Macro_AddButton" xml:space="preserve">
     <value>マクロを追加</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>マクロを検索</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
   <data name="Macro_Full" xml:space="preserve">
     <value>マクロ：{0} / {0}</value>
   </data>

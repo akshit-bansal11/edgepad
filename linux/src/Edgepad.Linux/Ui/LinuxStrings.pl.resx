@@ -389,6 +389,12 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Dodaj makro</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Szukaj makr</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} z {1}</value>
+  </data>
   <data name="Macro_New" xml:space="preserve">
     <value>Nowe makro</value>
   </data>

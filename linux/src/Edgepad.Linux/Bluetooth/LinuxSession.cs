@@ -292,6 +292,7 @@ internal sealed class LinuxSession : IDisposable
                     reportAll(frame);
                 }
             };
+            dispatcher.OffersMacroList = true;
             dispatcher.MacroListAsk = (start, folder, query) =>
             {
                 var store = macros();

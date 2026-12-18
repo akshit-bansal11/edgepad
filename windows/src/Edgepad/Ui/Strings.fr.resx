@@ -419,6 +419,12 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Ajouter une macro</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Rechercher des macros</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} sur {1}</value>
+  </data>
   <data name="Macro_Full" xml:space="preserve">
     <value>Macros : {0} sur {0}</value>
   </data>

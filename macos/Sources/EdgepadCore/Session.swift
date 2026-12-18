@@ -786,6 +786,9 @@ public final class Session {
         }
         if dispatcher.macros != nil {
             features.append(Feature.macroFolders.rawValue)
+            // Up to 1000 macros, paged by TEXT 53 to 56 when the phone names it too; else the first-15 grid.
+            features.append(Feature.macroList.rawValue)
+            dispatcher.offersMacroList = true
         }
         // The phone sends AUTO_LOCK only to a Mac that names it, and only the app's auto-lock can take it.
         if dispatcher.autoLock != nil {

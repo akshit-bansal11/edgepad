@@ -419,6 +419,12 @@
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Добавить макрос</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Поиск макросов</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} из {1}</value>
+  </data>
   <data name="Macro_Full" xml:space="preserve">
     <value>Макросы: {0} из {0}</value>
   </data>

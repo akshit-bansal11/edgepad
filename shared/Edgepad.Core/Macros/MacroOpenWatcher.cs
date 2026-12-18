@@ -108,7 +108,8 @@ internal sealed class MacroOpenWatcher(
 
     private string Survey()
     {
-        // One character per macro, so the first 255 fill a TEXT payload; a macro past them reads as not tracked.
+        // ponytail: one character per macro, so only the first 255 fill a TEXT payload; a macro past them reads as not
+        // tracked (no cross, closing it does nothing). Lift with a paged MACRO_OPEN if the owner keeps that many apps.
         var current = macros();
         if (current.Count > FrameCodec.MaxTextBytes)
         {

@@ -481,6 +481,10 @@ internal sealed class Session(
         // Eraser and laser pen, the media card's player switch, and the screen picture.
         features.AddRange([Feature.Annotate2, Feature.MediaSwitch, Feature.ScreenPeek, Feature.BigFiles, Feature.Folders]);
 
+        // Up to 1000 macros, paged by TEXT 53 to 56 when the phone names it too; else the first-15 grid.
+        features.Add(Feature.MacroList);
+        dispatcher.OffersMacroList = true;
+
         // The tray's "Pair a phone" shows a QR code a phone can pair by.
         features.Add(Feature.QrPair);
 

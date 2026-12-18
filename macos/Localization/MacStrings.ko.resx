@@ -613,6 +613,9 @@
   <data name="Macro_Count" xml:space="preserve">
     <value>{1}개 중 {0}개</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>매크로 검색</value>
+  </data>
   <data name="Macro_NameLeft" xml:space="preserve">
     <value>이름 · {0} 남음</value>
   </data>

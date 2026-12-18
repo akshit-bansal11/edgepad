@@ -381,6 +381,12 @@
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Macro toevoegen</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Macro’s zoeken</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} van {1}</value>
+  </data>
   <data name="Macro_New" xml:space="preserve">
     <value>Nieuwe macro</value>
   </data>

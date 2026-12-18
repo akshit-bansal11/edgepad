@@ -385,6 +385,12 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Makro ekle</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Makro ara</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
   <data name="Macro_New" xml:space="preserve">
     <value>Yeni makro</value>
   </data>

@@ -389,6 +389,12 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Makro hinzufügen</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Makros durchsuchen</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} von {1}</value>
+  </data>
   <data name="Macro_New" xml:space="preserve">
     <value>Neues Makro</value>
   </data>

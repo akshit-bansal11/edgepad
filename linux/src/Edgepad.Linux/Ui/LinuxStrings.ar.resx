@@ -389,6 +389,12 @@
   <data name="Macro_AddButton" xml:space="preserve">
     <value>إضافة ماكرو</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>البحث في الماكرو</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} من {1}</value>
+  </data>
   <data name="Macro_New" xml:space="preserve">
     <value>ماكرو جديد</value>
   </data>

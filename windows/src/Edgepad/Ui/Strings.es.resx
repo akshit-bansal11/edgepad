@@ -419,6 +419,12 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Añadir macro</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Buscar macros</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
   <data name="Macro_Full" xml:space="preserve">
     <value>Macros: {0} de {0}</value>
   </data>

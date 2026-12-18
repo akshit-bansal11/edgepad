@@ -419,6 +419,12 @@
   <data name="Macro_AddButton" xml:space="preserve">
     <value>मैक्रो जोड़ें</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>मैक्रो खोजें</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{1} में से {0}</value>
+  </data>
   <data name="Macro_Full" xml:space="preserve">
     <value>मैक्रो: {0} में से {0}</value>
   </data>

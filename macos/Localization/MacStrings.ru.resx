@@ -613,6 +613,9 @@
   <data name="Macro_Count" xml:space="preserve">
     <value>{0} из {1}</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Поиск макросов</value>
+  </data>
   <data name="Macro_NameLeft" xml:space="preserve">
     <value>Имя · осталось {0}</value>
   </data>
