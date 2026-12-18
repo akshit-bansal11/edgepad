@@ -258,8 +258,14 @@
   <data name="Status_Received" xml:space="preserve">
     <value>Se recibió {0} en Downloads/Edgepad</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>Solo se pueden enviar archivos, no carpetas</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>Las subcarpetas necesitan Edgepad 5.5 en ambos dispositivos.</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>Esa carpeta contiene más de 20.000 archivos</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>Esa carpeta no tiene archivos para enviar</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Teléfonos de confianza olvidados; listo para uno nuevo en {0} segundos</value>

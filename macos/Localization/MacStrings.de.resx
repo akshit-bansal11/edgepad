@@ -258,8 +258,14 @@
   <data name="Status_Received" xml:space="preserve">
     <value>{0} empfangen in Downloads/Edgepad</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>Es lassen sich nur Dateien senden, keine Ordner</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>Unterordner brauchen Edgepad 5.5 auf beiden Geräten.</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>Dieser Ordner enthält mehr als 20.000 Dateien</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>Dieser Ordner enthält keine Dateien zum Senden</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Vertraute Handys vergessen; bereit für ein neues in {0} Sekunden</value>

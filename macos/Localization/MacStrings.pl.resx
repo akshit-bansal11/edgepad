@@ -258,8 +258,14 @@
   <data name="Status_Received" xml:space="preserve">
     <value>Odebrano {0} w Downloads/Edgepad</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>Można wysyłać tylko pliki, nie foldery</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>Podfoldery wymagają Edgepad 5.5 na obu urządzeniach.</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>Ten folder zawiera ponad 20 000 plików</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>Ten folder nie zawiera plików do wysłania</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Zapomniano zaufane telefony; gotowe na nowy za {0} s</value>

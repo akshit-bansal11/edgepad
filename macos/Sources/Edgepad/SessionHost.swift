@@ -89,6 +89,9 @@ final class SessionHost {
     /// Told the name and how a file from the phone ended, saved or not.
     var onReceiveEnded: ((_ name: String, _ code: XferCode) -> Void)?
 
+    /// Told how many files the phone says the folder it starts sending holds.
+    var onFolderAnnounced: ((_ files: Int) -> Void)?
+
     /// Told when either end starts or stops holding the file in flight.
     var onTransferHeld: ((Bool) -> Void)?
 
@@ -266,7 +269,8 @@ final class SessionHost {
             arrived: { [weak self] path in self?.onFileArrived?(path) },
             mark: MacTransfers.markDownloaded,
             bigFiles: { [weak dispatcher] in dispatcher?.bigFilesOn ?? false },
-            bluetooth: link == "Bluetooth")
+            bluetooth: link == "Bluetooth",
+            folders: { [weak dispatcher] in dispatcher?.foldersOn ?? false })
         let fileSender = TransferSender(
             link: link == "Bluetooth" ? .bluetooth : .network,
             lastInput: { [weak dispatcher] in dispatcher?.lastInput ?? 0 },
@@ -279,6 +283,7 @@ final class SessionHost {
             self?.transferTick(address, sending: true, name, done, size, active)
         }
         fileReceiver.ended = { [weak self] name, code in self?.onReceiveEnded?(name, code) }
+        fileReceiver.folderAnnounced = { [weak self] folder in self?.onFolderAnnounced?(folder.files) }
         fileReceiver.pausedChanged = { [weak self] held in self?.onTransferHeld?(held) }
         fileSender.pausedChanged = { [weak self] held in self?.onTransferHeld?(held) }
         dispatcher.transfers = fileReceiver
@@ -358,6 +363,20 @@ final class SessionHost {
             return
         }
         current.sendFile(path, finished: finished)
+    }
+
+    /// Whether the phone in use named FEATURE folders too.
+    var foldersOn: Bool { current?.foldersOn ?? false }
+
+    /// Sends the files of `plan` to the phone in use and says how each ended, by its index in the plan.
+    func sendFolder(_ plan: FolderPlan, finished: @escaping (Int, XferCode) -> Void) {
+        guard let current else {
+            for index in plan.items.indices {
+                finished(index, .sessionEnded)
+            }
+            return
+        }
+        current.sendFolder(plan, finished: finished)
     }
 
     /// Ends the phone in use and every connection still in its handshake, and stops polling. On quit.

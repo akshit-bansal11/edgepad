@@ -258,8 +258,14 @@
   <data name="Status_Received" xml:space="preserve">
     <value>{0} reçu dans Downloads/Edgepad</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>Seuls les fichiers peuvent être envoyés, pas les dossiers</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>Les sous-dossiers nécessitent Edgepad 5.5 sur les deux appareils.</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>Ce dossier contient plus de 20 000 fichiers</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>Ce dossier ne contient aucun fichier à envoyer</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Téléphones approuvés oubliés ; prêt pour un nouveau dans {0} secondes</value>

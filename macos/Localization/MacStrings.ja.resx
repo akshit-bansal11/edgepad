@@ -258,8 +258,14 @@
   <data name="Status_Received" xml:space="preserve">
     <value>{0} を Downloads/Edgepad に受信しました</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>送信できるのはファイルのみで、フォルダは送信できません</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>サブフォルダを送るには、両方の端末で Edgepad 5.5 が必要です。</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>このフォルダーには 20,000 個を超えるファイルがあります</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>このフォルダーには送信できるファイルがありません</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>信頼済みのスマホを登録解除しました。{0} 秒後に新しいスマホを受け付けます</value>

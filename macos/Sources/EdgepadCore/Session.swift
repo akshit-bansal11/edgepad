@@ -793,6 +793,7 @@ public final class Session {
         // Files past 2 GiB on Wi-Fi and USB, checked a block at a time; in force only when the phone names it too.
         if dispatcher.transfers != nil {
             features.append(Feature.bigFiles.rawValue)
+            features.append(Feature.folders.rawValue)
         }
         if dispatcher.media?.switchesPlayers == true {
             features.append(Feature.mediaSwitch.rawValue)
@@ -1027,6 +1028,25 @@ public final class Session {
             return
         }
         sending.send(path: path, finished: finished)
+    }
+
+    /// Whether the phone named FEATURE folders too, so a folder may be sent.
+    public var foldersOn: Bool { dispatcher.foldersOn }
+
+    /// Sends the files of `plan` to the phone, TEXT XFER_FOLDER first, one at a time; `finished` is told the index of
+    /// each file and how it ended. Only when `foldersOn`: otherwise every file ends as rejected.
+    public func sendFolder(_ plan: FolderPlan, finished: @escaping (Int, XferCode) -> Void) {
+        guard isLive, !isEnded, foldersOn, let sending = dispatcher.sending, let top = plan.top else {
+            for index in plan.items.indices {
+                finished(index, .rejected)
+            }
+            return
+        }
+        let announced = FolderAnnouncement(files: plan.items.count, bytes: plan.bytes, name: top)
+        _ = sendTransfer(.text(kind: TextKind.xferFolder.rawValue, value: announced.format))
+        for (index, item) in plan.items.enumerated() {
+            sending.send(path: item.path, name: item.wireName) { finished(index, $0) }
+        }
     }
 
     /// Everything this Mac says about a file goes down the transfer socket while one is attached, else the control one.

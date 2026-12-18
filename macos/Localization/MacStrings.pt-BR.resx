@@ -258,8 +258,14 @@
   <data name="Status_Received" xml:space="preserve">
     <value>{0} recebido em Downloads/Edgepad</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>Só é possível enviar arquivos, não pastas</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>Subpastas exigem o Edgepad 5.5 nos dois dispositivos.</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>Essa pasta tem mais de 20.000 arquivos</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>Essa pasta não tem arquivos para enviar</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Celulares confiáveis esquecidos; pronto para um novo em {0} segundos</value>

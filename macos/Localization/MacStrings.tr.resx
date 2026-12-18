@@ -258,8 +258,14 @@
   <data name="Status_Received" xml:space="preserve">
     <value>{0}, Downloads/Edgepad içine alındı</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>Yalnızca dosyalar gönderilebilir, klasörler gönderilemez</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>Alt klasörler için iki cihazda da Edgepad 5.5 gerekir.</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>Bu klasörde 20.000'den fazla dosya var</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>Bu klasörde gönderilecek dosya yok</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Güvenilen telefonlar unutuldu; {0} saniye sonra yenisi için hazır</value>

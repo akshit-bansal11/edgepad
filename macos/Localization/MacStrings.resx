@@ -264,8 +264,14 @@
   <data name="Status_Received" xml:space="preserve">
     <value>Received {0} in Downloads/Edgepad</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>Only files can be sent, not folders</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>Sub-folders need Edgepad 5.5 on both devices.</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>That folder holds more than 20,000 files</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>That folder has no files to send</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Forgot the trusted phones; ready for a new one in {0} seconds</value>

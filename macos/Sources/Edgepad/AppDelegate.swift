@@ -165,6 +165,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard let failure = TransferFailure.receive(code) else { return }
             self?.transfers.finished(Self.notReceivedLine(failure), failed: true)
         }
+        host.onFolderAnnounced = { [weak self] files in self?.transfers.expect(files: files) }
         host.onTransferHeld = { [weak self] held in self?.transfers.held(held) }
         host.onPhoneNotification = { [weak self] notification in self?.notifier?.showPhone(notification) }
         notifier?.onReply = { [weak host] id, text in
@@ -644,7 +645,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func sendFile() {
         let panel = NSOpenPanel()
         panel.canChooseFiles = true
-        panel.canChooseDirectories = false
+        panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
         panel.message = tr("Alert_ChooseFiles", "Choose files to send to the phone")
         panel.prompt = tr("Common_Send", "Send")
@@ -657,12 +658,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         transfers.showAgain()
     }
 
-    /// Queues each regular file for the phone in use; the sender takes them one at a time.
+    /// Queues each file, and each file of a folder, for the phone in use; the sender takes them one at a time.
     private func send(_ paths: [String]) {
         for path in paths {
             var isFolder: ObjCBool = false
-            guard FileManager.default.fileExists(atPath: path, isDirectory: &isFolder), !isFolder.boolValue else {
-                setStatus(tr("Status_OnlyFiles", "Only files can be sent, not folders"))
+            guard FileManager.default.fileExists(atPath: path, isDirectory: &isFolder) else { continue }
+            if isFolder.boolValue {
+                sendFolder(path)
                 continue
             }
             let name = StatusText.middleTruncated((path as NSString).lastPathComponent)
@@ -670,6 +672,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             host?.sendFile(path) { [weak self] code in
                 self?.transfers.finished(Self.sentLine(name, code), failed: code != .saved)
             }
+        }
+    }
+
+    /// A folder goes file by file, named `Top/sub/file`, once the phone names FEATURE folders too. The card counts its
+    /// files, says how it ended at the last one, and reports a file that failed at once.
+    private func sendFolder(_ path: String) {
+        guard host?.foldersOn == true else {
+            setStatus(tr("Status_FoldersNeedBoth", "Sub-folders need Edgepad 5.5 on both devices."))
+            return
+        }
+        let plan = FolderWalker.walk(path)
+        guard !plan.tooMany else {
+            setStatus(tr("Status_FolderTooMany", "That folder holds more than 20,000 files"))
+            return
+        }
+        guard let top = plan.top, !plan.items.isEmpty else {
+            setStatus(tr("Status_FolderEmpty", "That folder has no files to send"))
+            return
+        }
+        let name = StatusText.middleTruncated(top)
+        transfers.expect(files: plan.items.count)
+        host?.sendFolder(plan) { [weak self] index, code in
+            guard code != .saved || index == plan.items.count - 1 else { return }
+            self?.transfers.finished(Self.sentLine(name, code), failed: code != .saved)
         }
     }
 

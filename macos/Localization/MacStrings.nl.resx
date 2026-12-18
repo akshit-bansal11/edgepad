@@ -258,8 +258,14 @@
   <data name="Status_Received" xml:space="preserve">
     <value>{0} ontvangen in Downloads/Edgepad</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>Alleen bestanden kunnen worden verzonden, geen mappen</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>Submappen vereisen Edgepad 5.5 op beide apparaten.</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>Die map bevat meer dan 20.000 bestanden</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>Die map bevat geen bestanden om te verzenden</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Vertrouwde telefoons vergeten; over {0} seconden klaar voor een nieuwe</value>

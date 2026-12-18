@@ -258,8 +258,14 @@
   <data name="Status_Received" xml:space="preserve">
     <value>已在 Downloads/Edgepad 中收到 {0}</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>只能发送文件，不能发送文件夹</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>子文件夹需要两台设备都使用 Edgepad 5.5。</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>该文件夹包含超过 20,000 个文件</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>该文件夹中没有可发送的文件</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>已忘记受信任的手机；{0} 秒后可连接新手机</value>

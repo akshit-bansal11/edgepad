@@ -96,7 +96,7 @@ public final class TransferSender {
 
     private var ended = false
     private var current: Run?
-    private var queue: [(path: String, finished: (XferCode) -> Void)] = []
+    private var queue: [(path: String, name: String?, finished: (XferCode) -> Void)] = []
     private var lastId: UInt8 = 0
     /// Moves on whenever a timeout is armed or disarmed, so a timeout armed for an earlier wait cannot end a later
     /// one.
@@ -124,15 +124,16 @@ public final class TransferSender {
         self.background = background
     }
 
-    /// Sends the file at `path`. `finished` is told `.saved` when the phone has it whole and checked; any other
+    /// Sends the file at `path`, named `name` on the wire (`Top/sub/file` in a folder; its own name when nil). `finished`
+    /// is told `.saved` when the phone has it whole and checked; any other
     /// code is how it ended: the phone's own answer, `.cancelled` when `cancel` was called, `.timedOut`,
     /// `.sessionEnded`, or `.writeFailed` for a file that cannot be read.
-    public func send(path: String, finished: @escaping (XferCode) -> Void) {
+    public func send(path: String, name: String? = nil, finished: @escaping (XferCode) -> Void) {
         guard !ended else {
             finished(.sessionEnded)
             return
         }
-        queue.append((path, finished))
+        queue.append((path, name, finished))
         next()
     }
 
@@ -245,14 +246,15 @@ public final class TransferSender {
             return
         }
         lastId = lastId % 255 + 1
-        let name = URL(fileURLWithPath: job.path).lastPathComponent
+        let wire = job.name ?? URL(fileURLWithPath: job.path).lastPathComponent
+        let name = (wire as NSString).lastPathComponent
         let run = Run(id: lastId, size: size, name: name, file: file, blocks: blocks, finished: job.finished)
         current = run
         if blocks {
             takeDigest(run, path: job.path)
         }
         changed?(name, 0, size, true)
-        guard emit(.xferBegin(id: run.id, size: size, name: name), run) else { return }
+        guard emit(.xferBegin(id: run.id, size: size, name: wire), run) else { return }
         armTimeout(run)
     }
 

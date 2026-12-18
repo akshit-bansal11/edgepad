@@ -258,8 +258,14 @@
   <data name="Status_Received" xml:space="preserve">
     <value>تم استلام {0} في Downloads/Edgepad</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>يمكن إرسال الملفات فقط، وليس المجلدات</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>المجلدات الفرعية تتطلب Edgepad 5.5 على الجهازين.</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>يحتوي هذا المجلد على أكثر من 20,000 ملف</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>لا توجد ملفات للإرسال في هذا المجلد</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>تم نسيان الهواتف الموثوقة؛ جاهز لهاتف جديد خلال {0} ثانية</value>

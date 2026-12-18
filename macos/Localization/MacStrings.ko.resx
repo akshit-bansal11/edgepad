@@ -258,8 +258,14 @@
   <data name="Status_Received" xml:space="preserve">
     <value>{0}을(를) Downloads/Edgepad에 받았습니다</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>파일만 보낼 수 있으며 폴더는 보낼 수 없습니다</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>하위 폴더는 두 기기 모두 Edgepad 5.5가 필요합니다.</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>이 폴더에는 파일이 20,000개가 넘습니다</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>이 폴더에는 보낼 파일이 없습니다</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>신뢰한 휴대전화를 등록 해제했습니다. {0}초 후 새 휴대전화를 받을 수 있습니다</value>

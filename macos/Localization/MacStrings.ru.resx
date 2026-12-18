@@ -258,8 +258,14 @@
   <data name="Status_Received" xml:space="preserve">
     <value>Получен {0} в Downloads/Edgepad</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>Можно отправлять только файлы, не папки</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>Для вложенных папок нужен Edgepad 5.5 на обоих устройствах.</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>В этой папке больше 20 000 файлов</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>В этой папке нет файлов для отправки</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Доверенные телефоны забыты; новый можно подключить через {0} с</value>

@@ -57,6 +57,9 @@ public final class Dispatcher {
     /// then decides the cap.
     public var bigFilesOn: Bool { phoneFeatures.contains(Feature.bigFiles.rawValue) }
 
+    /// FEATURE folders is in force: a Mac with file transfers always names it, so it is the phone's say.
+    public var foldersOn: Bool { phoneFeatures.contains(Feature.folders.rawValue) }
+
     /// Shows a phone notification (BLOB PHONE_NOTIFICATION). Set by the session only while this Mac's own switch is
     /// on, which is also when it names FEATURE phonenotify; the blob is taken only once the phone named it too.
     /// Otherwise it is drained, dropped and counted.
@@ -253,6 +256,10 @@ public final class Dispatcher {
             if kind == TextKind.phoneFeatures.rawValue {
                 phoneFeatures = Set(value.split(separator: "/").map(String.init))
                 return true
+            }
+            if kind == TextKind.xferFolder.rawValue {
+                // What the sender promises about the folder whose files follow; the receiver holds to its own caps.
+                return transfers?.takeFolder(value) ?? false
             }
             if kind == TextKind.macroRun.rawValue {
                 // A macro by its index in the whole list, and only once both sides named macrolist.

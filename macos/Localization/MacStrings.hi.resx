@@ -258,8 +258,14 @@
   <data name="Status_Received" xml:space="preserve">
     <value>{0} Downloads/Edgepad में मिला</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>केवल फ़ाइलें भेजी जा सकती हैं, फ़ोल्डर नहीं</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>सब-फ़ोल्डर के लिए दोनों डिवाइस पर Edgepad 5.5 चाहिए।</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>इस फ़ोल्डर में 20,000 से ज़्यादा फ़ाइलें हैं</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>इस फ़ोल्डर में भेजने के लिए कोई फ़ाइल नहीं है</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>भरोसेमंद फ़ोन भुला दिए गए; {0} सेकंड में नया फ़ोन जोड़ने के लिए तैयार</value>
