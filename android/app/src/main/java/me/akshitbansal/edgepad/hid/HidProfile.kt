@@ -143,13 +143,15 @@ class HidProfile(
     fun type(text: String): Int {
         val strokes = text.codePoints().toArray().map(HidReports::strokeOf)
         val keys = strokes.filterNotNull().mapNotNull { s -> HidReports.usageOf(s.code)?.let { it to s.shift } }
-        if (keys.isNotEmpty()) {
+        // The host typing started on: a different host connecting mid-text gets none of the rest.
+        val target = host
+        if (keys.isNotEmpty() && target != null) {
             thread(name = "edgepad-hid-type") {
                 for ((usage, shift) in keys) {
-                    if (closed || host == null) break
-                    send(HidReports.KEYBOARD, HidReports.keyDown(usage, shift))
+                    if (closed || host != target) break
+                    send(HidReports.KEYBOARD, HidReports.keyDown(usage, shift), target)
                     Thread.sleep(KEY_MS)
-                    send(HidReports.KEYBOARD, HidReports.keysUp())
+                    send(HidReports.KEYBOARD, HidReports.keysUp(), target)
                     Thread.sleep(KEY_MS)
                 }
             }
@@ -169,9 +171,10 @@ class HidProfile(
     private fun send(
         id: Int,
         report: ByteArray,
+        target: String? = null,
     ) {
         val to = host ?: return
-        if (!closed) port.send(to, id, report)
+        if (!closed && (target == null || to == target)) port.send(to, id, report)
     }
 
     private fun setHost(value: String?) {
