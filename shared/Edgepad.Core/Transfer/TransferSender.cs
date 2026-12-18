@@ -11,8 +11,9 @@ namespace Edgepad.Transfer;
 /// on that read thread. One per session: a second call waits for the first.
 /// <para>
 /// It starts where the peer says (READY's offset), hashing the bytes before that from disk without sending them. Pacing is
-/// <see cref="BlobSender"/>'s: each chunk is its own send, so a PONG gets between any two, a tick's budget by link kind and
-/// the smaller busy budget while the phone is sending input. Called again for the same file after a cut link, it resumes.
+/// <see cref="BlobSender.ChunksPerTick"/>: each chunk is its own send, so a PONG gets between any two, a tick's budget by link
+/// kind and socket (<c>onBulkSocket</c> says when the frames go on the transfer socket), and the smaller busy
+/// budget while the phone is sending input. Called again for the same file after a cut link, it resumes.
 /// </para>
 /// </summary>
 internal sealed class TransferSender(
@@ -23,7 +24,8 @@ internal sealed class TransferSender(
     TimeSpan? answerTimeout = null,
     Func<long>? clock = null,
     Func<int, bool>? pause = null,
-    Action<bool>? pausedChanged = null)
+    Action<bool>? pausedChanged = null,
+    Func<bool>? onBulkSocket = null)
 {
     private const int SliceMs = 50;
 
@@ -563,13 +565,6 @@ internal sealed class TransferSender(
         return timedOut ? XferCode.TimedOut : XferCode.Cancelled;
     }
 
-    private int Budget()
-    {
-        if (now() - lastInputMs() < BlobSender.InputQuietMs)
-        {
-            return BlobSender.BusyChunksPerTick;
-        }
-
-        return link == LinkKind.Bluetooth ? BlobSender.BluetoothChunksPerTick : BlobSender.NetworkChunksPerTick;
-    }
+    private int Budget() =>
+        BlobSender.ChunksPerTick(link, onBulkSocket?.Invoke() == true, now() - lastInputMs() < BlobSender.InputQuietMs);
 }
