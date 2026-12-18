@@ -1,0 +1,87 @@
+# Paged macro list vectors (5.5.0, FEATURE macrolist, TEXT 53 to 56), read by the C# suite
+# (shared/Edgepad.Core.Tests/MacroListVectorTests.cs), and by the Kotlin and Swift suites. One line per case:
+#
+#     CODEC arguments => expected
+#
+# Lines starting with # and blank lines are ignored. The line is cut at the FIRST " => ". Everything after "CODEC " up to
+# that is the arguments; everything after it is the expected text, compared exactly.
+#
+# Escapes, in the arguments and in the expected text alike (a UTF-8 file; any other character stands for itself):
+#     \n  line feed        \t  tab        \\  one backslash        \u{HEX}  the code point HEX (1 to 6 hex digits)
+# Markers: "<empty>" as a whole field or the whole expected text is the empty string; "<none>" as the expected text means
+# the input is rejected.
+#
+# Codecs:
+#   MACROPAGE start :: query :: kind folder name ;; ...   TEXT 54 MACRO_PAGE, laptop to phone, answering TEXT 53 with that
+#                             start and query. The list after the second " :: " is the laptop's whole macro list in order:
+#                             kind is open|shortcut|text|command, folder 0 (none) or 1..12, then the name (the rest of the
+#                             entry, spaces included). The matches are the macros whose name contains the query ignoring
+#                             case (an empty query matches all). Payload: "start/total/" then, from the start-th match on,
+#                             entries "<k><f>/<i>TAB<name>" joined by line feeds: k the kind letter (a open, k shortcut,
+#                             t text, c command), f the folder number, i the macro's index in the WHOLE list, total the
+#                             count of matches. Whole entries only, as many as fit 255 UTF-8 bytes.
+#   MACROASK payload                                    TEXT 53 MACRO_LIST_ASK, phone to laptop. Expected "start|query", or
+#                             <none>. start: a decimal 0..999, no sign, space or leading zero; query: everything after the
+#                             first "/", at most 40 code points, may be empty and may hold "/".
+#   MACRORUN payload                                    TEXT 55 MACRO_RUN, phone to laptop. Expected "run i" or "close i",
+#                             or <none>. "i" runs macro i, "xi" closes it; i as MACROASK's start.
+#   MACROICONS payload                                  TEXT 56 MACRO_ICONS_ASK, phone to laptop. Expected "side|i,i,...",
+#                             or <none>. side: a decimal of 1 to 4 digits, no sign or leading zero (the laptop rounds it to
+#                             a size it sends); then indexes joined by ",", each as MACROASK's start. Past 40 indexes the
+#                             rest are ignored; one bad index rejects the frame.
+
+MACROPAGE 0 :: <empty> :: open 0 Mail ;; shortcut 2 Save ;; text 12 Sign off ;; command 0 Build => 0/4/a0/0\tMail\nk2/1\tSave\nt12/2\tSign off\nc0/3\tBuild
+MACROPAGE 0 :: MA :: open 0 Mail ;; open 0 Notes ;; open 1 Gmail => 0/2/a0/0\tMail\na1/2\tGmail
+MACROPAGE 1 :: ma :: open 0 Mail ;; open 0 Notes ;; open 1 Gmail => 1/2/a1/2\tGmail
+MACROPAGE 5 :: <empty> :: open 0 Mail => 5/1/
+MACROPAGE 0 :: , :: open 0 Tea, milk ;; open 0 Coffee => 0/1/a0/0\tTea, milk
+MACROPAGE 0 :: café :: open 0 Café du matin ;; open 0 \u{1F3AE} Games => 0/1/a0/0\tCafé du matin
+MACROPAGE 0 :: \u{1F3AE} :: open 0 Mail ;; text 3 \u{1F3AE} Games => 0/1/t3/1\t\u{1F3AE} Games
+MACROPAGE 0 :: zzz :: open 0 Mail => 0/0/
+MACROPAGE 0 :: a/b :: open 0 Mail => 0/0/
+MACROPAGE 0 :: <empty> :: <empty> => 0/0/
+
+MACROASK 0/ => 0|
+MACROASK 20/mail => 20|mail
+MACROASK 999/a/b => 999|a/b
+MACROASK 0/Tea, milk => 0|Tea, milk
+MACROASK 0/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa => 0|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+MACROASK 0/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa => <none>
+MACROASK 0/\u{1F3AE}\u{1F3AE} => 0|\u{1F3AE}\u{1F3AE}
+MACROASK <empty> => <none>
+MACROASK 0 => <none>
+MACROASK /mail => <none>
+MACROASK -1/mail => <none>
+MACROASK 01/mail => <none>
+MACROASK 1000/mail => <none>
+MACROASK x/mail => <none>
+
+MACRORUN 0 => run 0
+MACRORUN 7 => run 7
+MACRORUN 999 => run 999
+MACRORUN x0 => close 0
+MACRORUN x7 => close 7
+MACRORUN 1000 => <none>
+MACRORUN -1 => <none>
+MACRORUN 07 => <none>
+MACRORUN x => <none>
+MACRORUN X7 => <none>
+MACRORUN xx7 => <none>
+MACRORUN x-1 => <none>
+MACRORUN 7x => <none>
+MACRORUN <empty> => <none>
+
+MACROICONS 128/0,1,2 => 128|0,1,2
+MACROICONS 64/999 => 64|999
+MACROICONS 0/5 => 0|5
+MACROICONS 128/0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40 => 128|0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39
+MACROICONS 128/ => <none>
+MACROICONS 128 => <none>
+MACROICONS /1 => <none>
+MACROICONS 0128/1 => <none>
+MACROICONS 12345/1 => <none>
+MACROICONS -1/1 => <none>
+MACROICONS 128/1,,2 => <none>
+MACROICONS 128/1000 => <none>
+MACROICONS 128/01 => <none>
+MACROICONS 128/a => <none>

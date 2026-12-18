@@ -340,6 +340,130 @@ public sealed class DispatcherTests : IDisposable
         Assert.Equal(2, Assert.Single(macros.Scenes));
     }
 
+    /// <summary>Both sides named macrolist: this laptop offers it and the phone said so in TEXT 49.</summary>
+    private void PagedList()
+    {
+        dispatcher.OffersMacroList = true;
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "bigfiles/macrolist"));
+    }
+
+    [Fact]
+    public void ThePagedListIsOnOnlyWhenBothSidesNameIt()
+    {
+        Assert.False(dispatcher.MacroListOn);
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "macrolist"));
+        Assert.False(dispatcher.MacroListOn);
+        dispatcher.OffersMacroList = true;
+        Assert.True(dispatcher.MacroListOn);
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "folders"));
+        Assert.False(dispatcher.MacroListOn);
+        Assert.Equal(0, dispatcher.Dropped);
+    }
+
+    [Theory]
+    [InlineData("0", 0, false)]
+    [InlineData("999", 999, false)]
+    [InlineData("x7", 7, true)]
+    public void AMacroRunReachesTheStoreAsAnIndexOnly(string payload, int index, bool close)
+    {
+        PagedList();
+        macros.Answer = true;
+
+        dispatcher.Handle(new Text((byte)TextKind.MacroRun, payload));
+
+        Assert.Equal(0, dispatcher.Dropped);
+        Assert.Equal(index, Assert.Single(close ? macros.Closed : macros.Slots));
+        Assert.Empty(close ? macros.Slots : macros.Closed);
+    }
+
+    [Theory]
+    [InlineData("1000")]
+    [InlineData("-1")]
+    [InlineData("07")]
+    [InlineData("x")]
+    public void AMacroRunOutOfRangeIsDroppedAndCounted(string payload)
+    {
+        PagedList();
+        macros.Answer = true;
+
+        dispatcher.Handle(new Text((byte)TextKind.MacroRun, payload));
+
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Empty(macros.Slots);
+        Assert.Empty(macros.Closed);
+    }
+
+    [Fact]
+    public void AMacroTheStoreRefusesIsDroppedAndCounted()
+    {
+        PagedList();
+
+        dispatcher.Handle(new Text((byte)TextKind.MacroRun, "40"));
+
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Equal(40, Assert.Single(macros.Slots));
+    }
+
+    [Fact]
+    public void WithoutThePagedListItsFramesAreDroppedAndCounted()
+    {
+        // FEATURE macrolist off, which is every phone until it ships: the three asks reach nothing.
+        macros.Answer = true;
+        List<string> asks = [];
+        dispatcher.MacroListAsk = (_, query) => asks.Add(query);
+        dispatcher.MacroIconsAsk = (_, _) => asks.Add("icons");
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "macrolist"));
+
+        dispatcher.Handle(new Text((byte)TextKind.MacroRun, "1"));
+        dispatcher.Handle(new Text((byte)TextKind.MacroListAsk, "0/"));
+        dispatcher.Handle(new Text((byte)TextKind.MacroIconsAsk, "128/1"));
+
+        Assert.Equal(3, dispatcher.Dropped);
+        Assert.Empty(macros.Slots);
+        Assert.Empty(asks);
+    }
+
+    [Fact]
+    public void AListAskReachesTheSessionAsAStartAndAQuery()
+    {
+        PagedList();
+        List<(int Start, string Query)> asks = [];
+        dispatcher.MacroListAsk = (start, query) => asks.Add((start, query));
+
+        dispatcher.Handle(new Text((byte)TextKind.MacroListAsk, "20/a/b"));
+        dispatcher.Handle(new Text((byte)TextKind.MacroListAsk, "1000/x"));
+
+        Assert.Equal((20, "a/b"), Assert.Single(asks));
+        Assert.Equal(1, dispatcher.Dropped);
+    }
+
+    [Fact]
+    public void AnIconsAskReachesTheSessionAsASideAndIndexes()
+    {
+        PagedList();
+        List<(int Side, IReadOnlyList<int> Indexes)> asks = [];
+        dispatcher.MacroIconsAsk = (side, indexes) => asks.Add((side, indexes));
+
+        dispatcher.Handle(new Text((byte)TextKind.MacroIconsAsk, "128/3,999"));
+        dispatcher.Handle(new Text((byte)TextKind.MacroIconsAsk, "128/3,1000"));
+
+        var ask = Assert.Single(asks);
+        Assert.Equal(128, ask.Side);
+        Assert.Equal([3, 999], ask.Indexes.ToList());
+        Assert.Equal(1, dispatcher.Dropped);
+    }
+
+    [Fact]
+    public void WithNoSessionTheAsksAreDroppedAndCounted()
+    {
+        PagedList();
+
+        dispatcher.Handle(new Text((byte)TextKind.MacroListAsk, "0/"));
+        dispatcher.Handle(new Text((byte)TextKind.MacroIconsAsk, "128/1"));
+
+        Assert.Equal(2, dispatcher.Dropped);
+    }
+
     [Theory]
     [InlineData(63)]
     [InlineData(79)]

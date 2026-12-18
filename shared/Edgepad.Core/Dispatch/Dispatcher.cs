@@ -121,6 +121,33 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
     /// </summary>
     public Action<int>? MediaSwitch { get; set; }
 
+    /// <summary>The FEATURE tokens the phone named in TEXT 49 PHONE_FEATURES. Empty for a phone that never sent it, an old phone.</summary>
+    public IReadOnlySet<string> PhoneFeatures { get; private set; } = new HashSet<string>();
+
+    /// <summary>
+    /// Whether this laptop names FEATURE macrolist in its TEXT 9. Set by the session that names it; until then the paged
+    /// list stays off whatever the phone says.
+    /// </summary>
+    public bool OffersMacroList { get; set; }
+
+    /// <summary>
+    /// FEATURE macrolist is in force: both sides named it. The phone then pages the list (TEXT 53 to 56) and the session no
+    /// longer sends it the old grid's TEXT 44. Off, TEXT 53, 55 and 56 are dropped and counted.
+    /// </summary>
+    public bool MacroListOn => OffersMacroList && PhoneFeatures.Contains(Feature.MacroList);
+
+    /// <summary>
+    /// Answers a TEXT 53 ask (start, query) with one TEXT 54 page. Set by the session, which holds the list, like
+    /// <see cref="OpenApps"/>; without one the ask is dropped and counted.
+    /// </summary>
+    public Action<int, string>? MacroListAsk { get; set; }
+
+    /// <summary>
+    /// Sends the icons a TEXT 56 asked for (side, macro indexes), through the same chunks as WANT_ICONS. Set by the session;
+    /// without one the ask is dropped and counted.
+    /// </summary>
+    public Action<int, IReadOnlyList<int>>? MacroIconsAsk { get; set; }
+
     /// <summary>
     /// Answers SCREEN_PEEK with one picture of the screen; false when one is already on its way. Set by the session on a
     /// laptop that can; without one, the action is dropped and counted.
@@ -218,6 +245,14 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         Text t when t.Kind == (byte)TextKind.AppAdd => AddApp(t.Value),
         // A scene by its folder number, 1..12, and nothing else: what the scene opens is this laptop's list.
         Text t when t.Kind == (byte)TextKind.SceneRun => MacroWire.TryParseScene(t.Value, out var folder) && macros.LaunchScene(folder),
+        Text t when t.Kind == (byte)TextKind.PhoneFeatures => Do(() => PhoneFeatures = t.Value.Split('/').ToHashSet(StringComparer.Ordinal)),
+        // The paged list: a macro by its index in the whole list, and only once both sides named macrolist.
+        Text t when t.Kind == (byte)TextKind.MacroRun =>
+            MacroListOn && MacroWire.TryParseRun(t.Value, out var close, out var index) && (close ? macros.Close(index) : macros.Run(index)),
+        Text t when t.Kind == (byte)TextKind.MacroListAsk =>
+            MacroListOn && MacroListAsk is { } ask && MacroWire.TryParseAsk(t.Value, out var start, out var query) && Do(() => ask(start, query)),
+        Text t when t.Kind == (byte)TextKind.MacroIconsAsk =>
+            MacroListOn && MacroIconsAsk is { } icons && MacroWire.TryParseIconsAsk(t.Value, out var side, out var indexes) && Do(() => icons(side, indexes)),
         // Only ever "id/a" or "id/d" for an approval that waits; the broker refuses anything else.
         Text t when t.Kind == (byte)TextKind.PermAnswer => PermAnswer?.Invoke(t.Value) ?? false,
         // Seconds from "+10" or "-15", 1..600; the platform seeks the session it already reports, or drops it.
@@ -250,15 +285,16 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         // Macros are a block of ids, not one each, so they are checked before the table. The phone names a
         // slot and nothing else: what that slot opens was put there on this laptop, by its own editor or from
         // its own app list, which is the whole reason a phone can be trusted with the button at all.
+        // The block reaches the old grid only; a macro past it is run by TEXT 55.
         var slot = id - (byte)ActionId.MacroBase;
-        if (slot >= 0 && slot < IMacroRunner.MaxMacros)
+        if (slot >= 0 && slot < IMacroRunner.LegacySlots)
         {
             return macros.Run(slot);
         }
 
         // The close block on the same terms: a slot, and the laptop decides what that slot is.
         var closing = id - (byte)ActionId.MacroCloseBase;
-        if (closing >= 0 && closing < IMacroRunner.MaxMacros)
+        if (closing >= 0 && closing < IMacroRunner.LegacySlots)
         {
             return macros.Close(closing);
         }

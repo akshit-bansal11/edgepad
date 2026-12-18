@@ -47,12 +47,12 @@ internal static class MacroIconChunks
 
     /// <summary>
     /// How much of an icon's base64 rides in one TEXT frame. A payload is 255 bytes and the rest is the
-    /// "slot/chunk/chunks/" header in front of it. A slot is two digits at <see cref="MacroStore.MaxMacros"/>
+    /// "slot/chunk/chunks/" header in front of it. A slot is three digits at <see cref="MacroStore.MaxMacros"/>
     /// and a chunk count is three at <see cref="MaxBytes"/> of the top tier (547), so the header is at most
-    /// eleven characters and 240 of payload leaves four to spare. It was nine characters and six to spare
-    /// while an icon was capped at six kilobytes and the count stayed under a hundred; the margin narrowed when the square
-    /// grew, and it is still a margin. A header that outgrew it would cost a truncated icon, so the count
-    /// and this number have to be checked together if either moves again.
+    /// twelve characters and 240 of payload leaves three to spare. It was nine characters and six to spare
+    /// while an icon was capped at six kilobytes and the count stayed under a hundred, and eleven and four while a slot
+    /// was two digits; it is still a margin. A header that outgrew it would cost a truncated icon, so the count, the slot
+    /// and this number have to be checked together if any moves again.
     /// </summary>
     public const int ChunkBytes = 240;
 
@@ -61,12 +61,13 @@ internal static class MacroIconChunks
     /// rounded up to a tier. An empty payload, which is what a phone older than the size sends, and anything
     /// else that is not a positive decimal mean <see cref="DefaultSize"/>. <paramref name="max"/> is a tier.
     /// </summary>
-    public static int Snap(string? payload, int max)
+    public static int Snap(string? payload, int max) =>
+        Snap(int.TryParse(payload, NumberStyles.None, CultureInfo.InvariantCulture, out var side) ? side : 0, max);
+
+    /// <summary><see cref="Snap(string, int)"/> for a side already read; 0 or less means <see cref="DefaultSize"/>.</summary>
+    public static int Snap(int side, int max)
     {
-        var asked = int.TryParse(payload, NumberStyles.None, CultureInfo.InvariantCulture, out var side) && side > 0
-            ? side
-            : DefaultSize;
-        var wanted = Math.Min(asked, max);
+        var wanted = Math.Min(side > 0 ? side : DefaultSize, max);
         foreach (var tier in Tiers)
         {
             if (tier >= wanted)
@@ -77,6 +78,14 @@ internal static class MacroIconChunks
 
         return max;
     }
+
+    /// <summary>
+    /// The slots an icon run sends, of a list of <paramref name="count"/>: those a TEXT 56 <paramref name="asked"/> for, or
+    /// for a WANT_ICONS (null) the old grid's first <see cref="IMacroRunner.LegacySlots"/>, the only ones an older phone draws.
+    /// A slot past the list is left out.
+    /// </summary>
+    public static IEnumerable<int> Slots(int count, IReadOnlyList<int>? asked) =>
+        (asked ?? Enumerable.Range(0, IMacroRunner.LegacySlots)).Where(slot => slot < count);
 
     /// <summary>The tiers to try for <paramref name="size"/>, largest first; a photograph will overshoot some.</summary>
     public static IReadOnlyList<int> FallbackChain(int size) => [.. Tiers.Where(tier => tier <= size).Reverse()];

@@ -56,9 +56,8 @@ namespace Edgepad.Macros;
 internal sealed class MacroStore : IMacroRunner
 {
     /// <summary>
-    /// The phone's grid. Defined with the dispatcher's seam, because the dispatcher checks a slot against it before
-    /// the slot ever reaches this store; why it is fifteen is explained there, and it is tied to
-    /// <see cref="MaxNameBytes"/>.
+    /// The most macros kept. Defined with the dispatcher's seam, beside <see cref="IMacroRunner.LegacySlots"/>, the
+    /// old grid TEXT 5 names, which is tied to <see cref="MaxNameBytes"/>.
     /// </summary>
     public const int MaxMacros = IMacroRunner.MaxMacros;
 
@@ -639,8 +638,9 @@ internal sealed class MacroStore : IMacroRunner
         {
             // Whole names only, and the count is in UTF-8 bytes rather than characters: the length byte counts
             // encoded bytes, and a frame that stopped mid-character would be a protocol error, not a short list.
+            // The old grid only: a phone that pages asks for the rest by TEXT 53.
             var size = Encoding.UTF8.GetByteCount(macro.Name) + (text.Length == 0 ? 0 : 1);
-            if (bytes + size > MaxNamesBytes)
+            if (count == IMacroRunner.LegacySlots || bytes + size > MaxNamesBytes)
             {
                 break;
             }

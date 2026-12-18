@@ -114,7 +114,8 @@ public sealed class MacroWireTests
     private static string[] Entries(string args) =>
         args.Length == 0 ? [] : args.Split(" ;; ");
 
-    private static string Field(string field) => field == "<empty>" ? string.Empty : Unescape(field);
+    /// <summary>A field of a vector line: "&lt;empty&gt;" or the text with its escapes read. Shared with <see cref="MacroListVectorTests"/>.</summary>
+    internal static string Field(string field) => field == "<empty>" ? string.Empty : Unescape(field);
 
     private static string Unescape(string text)
     {
@@ -132,6 +133,9 @@ public sealed class MacroWireTests
             {
                 case 'n':
                     result.Append('\n');
+                    break;
+                case 't':
+                    result.Append('\t');
                     break;
                 case '\\':
                     result.Append('\\');

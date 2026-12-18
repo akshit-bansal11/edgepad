@@ -1,3 +1,5 @@
+using Edgepad.Protocol;
+
 namespace Edgepad.Macros;
 
 /// <summary>
@@ -106,7 +108,13 @@ internal sealed class MacroOpenWatcher(
 
     private string Survey()
     {
+        // One character per macro, so the first 255 fill a TEXT payload; a macro past them reads as not tracked.
         var current = macros();
+        if (current.Count > FrameCodec.MaxTextBytes)
+        {
+            current = [.. current.Take(FrameCodec.MaxTextBytes)];
+        }
+
         try
         {
             // A Shortcut or Text macro has no app: it reads as closed, whatever its target happens to match.

@@ -170,7 +170,7 @@ internal sealed class Session(
                 {
                     // Answered here rather than in the dispatcher, for the same reason PONG is: the reply
                     // goes back down this socket, and the dispatcher deliberately holds no reference to it.
-                    StartIcons(MacroIconChunks.Snap(want.Value, MacroIcons.MaxSize));
+                    StartIcons(MacroIconChunks.Snap(want.Value, MacroIcons.MaxSize), null);
                 }
                 else
                 {
@@ -499,15 +499,23 @@ internal sealed class Session(
         // the phone to say "add some on the laptop" instead of drawing a grid that looks broken.
         // TEXT 45 (folders) and TEXT 44 (kind and folder per named macro) go just before the names they describe, so a phone
         // that knows folders has them when the grid redraws. An older phone ignores both.
+        // A phone that pages the list (FEATURE macrolist) is not sent the old grid's TEXT 44; it asks by TEXT 53 and 56.
         Keep(macros.WatchList(list => Guarded(() =>
         {
             lock (frames.SendGate)
             {
                 Send(new Text((byte)TextKind.MacroFolders, MacroWire.Folders(list.Folders)));
-                Send(new Text((byte)TextKind.MacroInfo, MacroWire.Info(list.Macros, list.Folders, list.Count)));
+                if (!dispatcher.MacroListOn)
+                {
+                    Send(new Text((byte)TextKind.MacroInfo, MacroWire.Info(list.Macros, list.Folders, list.Count)));
+                }
+
                 Send(new Text((byte)TextKind.Macros, list.Names));
             }
         })));
+        dispatcher.MacroListAsk = (start, query) =>
+            Send(new Text((byte)TextKind.MacroPage, MacroWire.Page(macros.Macros, macros.Folders, start, query)));
+        dispatcher.MacroIconsAsk = (side, indexes) => StartIcons(MacroIconChunks.Snap(side, MacroIcons.MaxSize), indexes);
         Send(new Text((byte)TextKind.MacroCap, IMacroRunner.MaxMacros.ToString(CultureInfo.InvariantCulture)));
 
         // Whether a capture is recording: idle first, then every toggle. A feature Windows cannot do is left out of FEATURES;
@@ -687,9 +695,10 @@ internal sealed class Session(
     /// <summary>
     /// Sends the icons from a pool thread, never the read loop: the phone asks as soon as it connects and
     /// whenever the list changes, so a macro tapped then would otherwise wait behind every icon's extraction.
-    /// A newer WANT_ICONS supersedes this run, and Dispose ends it.
+    /// A newer WANT_ICONS or TEXT 56 supersedes this run, and Dispose ends it. <paramref name="asked"/> is the TEXT 56
+    /// indexes, or null for WANT_ICONS (the old grid).
     /// </summary>
-    private void StartIcons(int size)
+    private void StartIcons(int size, IReadOnlyList<int>? asked)
     {
         var run = Interlocked.Increment(ref iconRun);
         _ = Task.Run(async () =>
@@ -697,8 +706,8 @@ internal sealed class Session(
             // Nothing may escape a pool thread. A dead socket is the read loop's to notice, as for any report.
             try
             {
-                SendIcons(run, size);
-                await SendSiteIcons(run, size).ConfigureAwait(false);
+                SendIcons(run, size, asked);
+                await SendSiteIcons(run, size, asked).ConfigureAwait(false);
             }
             catch (Exception e)
             {
@@ -712,10 +721,10 @@ internal sealed class Session(
     /// <paramref name="run"/> is the current run. An icon that cannot be read is simply not sent, and its button keeps the label it already had.
     /// A link macro's site icon is sent here when it was fetched before.
     /// </summary>
-    private void SendIcons(int run, int size)
+    private void SendIcons(int run, int size, IReadOnlyList<int>? asked)
     {
         var current = macros.Macros;
-        for (var slot = 0; slot < current.Count; slot++)
+        foreach (var slot in MacroIconChunks.Slots(current.Count, asked))
         {
             // Before each extraction too, so a superseded run stops reading icons nobody will be sent.
             if (Volatile.Read(ref iconRun) != run)
@@ -742,10 +751,10 @@ internal sealed class Session(
     /// The second pass, after every icon already on this laptop went: the site icons of link macros not fetched yet, one
     /// request at a time, each sent as it arrives. Off the read loop like the first pass, and ended by the same run.
     /// </summary>
-    private async Task SendSiteIcons(int run, int size)
+    private async Task SendSiteIcons(int run, int size, IReadOnlyList<int>? asked)
     {
         var current = macros.Macros;
-        for (var slot = 0; slot < current.Count; slot++)
+        foreach (var slot in MacroIconChunks.Slots(current.Count, asked))
         {
             var macro = current[slot];
             if (Volatile.Read(ref iconRun) != run)

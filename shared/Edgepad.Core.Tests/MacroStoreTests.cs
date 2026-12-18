@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using Edgepad.Macros;
 using Edgepad.Protocol;
@@ -200,19 +201,72 @@ public sealed class MacroStoreTests : IDisposable
     [Fact]
     public void AFullGridOfLongestNamesStillFitsOneFrame()
     {
-        // The whole reason the grid is fifteen. If this fails, either the grid grew or the name budget did,
+        // The whole reason the old grid is fifteen. If this fails, either the grid grew or the name budget did,
         // and some macro is about to reach the phone as a blank button.
         var store = NewStore();
         var full = new string('n', MacroStore.MaxNameBytes);
-        store.Save([.. Enumerable.Range(0, MacroStore.MaxMacros).Select(_ => new Macro(full, "one.exe", null))]);
+        store.Save([.. Enumerable.Range(0, IMacroRunner.LegacySlots).Select(_ => new Macro(full, "one.exe", null))]);
 
         var names = store.Names();
 
-        Assert.Equal(MacroStore.MaxMacros, names.Split('/').Length);
+        Assert.Equal(IMacroRunner.LegacySlots, names.Split('/').Length);
         Assert.All(names.Split('/'), name => Assert.Equal(full, name));
         Assert.True(
             Encoding.UTF8.GetByteCount(names) <= MacroStore.MaxNamesBytes,
             $"{Encoding.UTF8.GetByteCount(names)} bytes is past what a TEXT payload's length byte can say");
+    }
+
+    [Fact]
+    public void AnOldPhoneIsNamedExactlyTheFirstFifteen()
+    {
+        // TEXT 5 is all an older phone hears, so a long list reaches it as the grid it always drew.
+        var store = NewStore();
+        store.Save([.. Enumerable.Range(0, 40).Select(index => new Macro($"M{index}", "one.exe", null))]);
+
+        Assert.Equal(string.Join('/', Enumerable.Range(0, IMacroRunner.LegacySlots).Select(index => $"M{index}")), store.Names());
+    }
+
+    [Fact]
+    public void AFullListPagesIntoFramesThatEachFitAndTogetherNameEveryMacro()
+    {
+        var store = NewStore();
+        var folders = Enumerable.Range(1, IMacroRunner.MaxFolders).Select(number => new MacroFolder($"F{number}", false, false)).ToList();
+        var longest = new string('\u00e9', MacroStore.MaxNameBytes / 2);
+        store.Save(
+            [.. Enumerable.Range(0, IMacroRunner.MaxMacros).Select(index => new Macro(longest, "one.exe", null, Kind: MacroKind.Open, Folder: "F12"))],
+            folders);
+
+        var seen = new List<int>();
+        while (seen.Count < IMacroRunner.MaxMacros)
+        {
+            var page = MacroWire.Page(store.Macros, store.Folders, seen.Count, string.Empty);
+            Assert.True(Encoding.UTF8.GetByteCount(page) <= FrameCodec.MaxTextBytes, $"{Encoding.UTF8.GetByteCount(page)} bytes");
+            var parts = page.Split('/', 3);
+            Assert.Equal(seen.Count.ToString(CultureInfo.InvariantCulture), parts[0]);
+            Assert.Equal("1000", parts[1]);
+            var entries = parts[2].Split('\n');
+            Assert.NotEmpty(entries);
+            foreach (var entry in entries)
+            {
+                Assert.StartsWith("a12/", entry, StringComparison.Ordinal);
+                Assert.EndsWith("\t" + longest, entry, StringComparison.Ordinal);
+                seen.Add(int.Parse(entry[4..entry.IndexOf('\t', StringComparison.Ordinal)], CultureInfo.InvariantCulture));
+            }
+        }
+
+        Assert.Equal(Enumerable.Range(0, IMacroRunner.MaxMacros), seen);
+    }
+
+    [Fact]
+    public void ANameWithATabOrALineFeedPagesAsOneEntry()
+    {
+        // The store turns both into spaces before a name ever reaches a page, so the entry's own tab and the line feed
+        // between entries stay the only ones in the payload. A comma passes through untouched.
+        var store = NewStore();
+        store.Save([new Macro("Tea\tmilk", "one.exe", null), new Macro("Lunch\nbox", "two.exe", null), new Macro("Salt, pepper", "three.exe", null)]);
+
+        Assert.Equal("0/3/a0/0\tTea milk\na0/1\tLunch box\na0/2\tSalt, pepper", MacroWire.Page(store.Macros, store.Folders, 0, string.Empty));
+        Assert.Equal("0/1/a0/2\tSalt, pepper", MacroWire.Page(store.Macros, store.Folders, 0, ", "));
     }
 
     [Fact]
@@ -639,11 +693,11 @@ public sealed class MacroStoreTests : IDisposable
     }
 
     [Fact]
-    public void FifteenMacrosIsFullHoweverManyFoldersThereAre()
+    public void TheCapIsFullHoweverManyFoldersThereAre()
     {
         var store = NewStore();
         var folders = Enumerable.Range(0, 12).Select(index => new MacroFolder($"F{index}", false, false)).ToList();
-        var macros = Enumerable.Range(0, 20).Select(index => new Macro($"M{index}", $"m{index}.exe", null, Folder: $"F{index % 12}")).ToList();
+        var macros = Enumerable.Range(0, IMacroRunner.MaxMacros + 5).Select(index => new Macro($"M{index}", $"m{index}.exe", null, Folder: $"F{index % 12}")).ToList();
 
         store.Save(macros, folders);
 
@@ -652,10 +706,10 @@ public sealed class MacroStoreTests : IDisposable
     }
 
     [Fact]
-    public void AddIsFullAtFifteenEvenWithEmptyFolders()
+    public void AddIsFullAtTheCapEvenWithEmptyFolders()
     {
         var store = NewStore();
-        var macros = Enumerable.Range(0, 15).Select(index => new Macro($"M{index}", $"m{index}.exe", null)).ToList();
+        var macros = Enumerable.Range(0, IMacroRunner.MaxMacros).Select(index => new Macro($"M{index}", $"m{index}.exe", null)).ToList();
         store.Save(macros, [new MacroFolder("Empty", false, false)]);
 
         Assert.Equal(AppAddStatus.Full, store.TryAdd(new Macro("More", "more.exe", null)));

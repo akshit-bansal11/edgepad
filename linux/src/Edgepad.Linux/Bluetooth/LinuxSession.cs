@@ -253,6 +253,21 @@ internal sealed class LinuxSession : IDisposable
                 report = frame => frames.Send(dash.Annotate(frame));
             }
 
+            // A phone that pages the list (FEATURE macrolist) is not sent the old grid's TEXT 44; it asks by TEXT 53 and 56.
+            var reportAll = report;
+            report = frame =>
+            {
+                if (frame is not Text { Kind: (byte)TextKind.MacroInfo } || !dispatcher.MacroListOn)
+                {
+                    reportAll(frame);
+                }
+            };
+            dispatcher.MacroListAsk = (start, query) =>
+            {
+                var store = macros();
+                frames.Send(new Text((byte)TextKind.MacroPage, MacroWire.Page(store.Macros, store.Folders, start, query)));
+            };
+            dispatcher.MacroIconsAsk = (side, indexes) => StartIcons(MacroIconChunks.Snap(side, LinuxMacroIcons.MaxSize), indexes);
             dispatcher.MacroWatch = startReporting(report, () => dispatcher.LastInputMs);
             dashboard?.Start();
 
@@ -339,7 +354,7 @@ internal sealed class LinuxSession : IDisposable
                 {
                     // Answered here rather than in the dispatcher, for the same reason PONG is: the reply goes back
                     // down this socket, and the dispatcher holds no reference to it.
-                    StartIcons(MacroIconChunks.Snap(want.Value, LinuxMacroIcons.MaxSize));
+                    StartIcons(MacroIconChunks.Snap(want.Value, LinuxMacroIcons.MaxSize), null);
                 }
                 else
                 {
@@ -620,9 +635,10 @@ internal sealed class LinuxSession : IDisposable
     /// Sends the icons from a pool thread, never the read loop: the phone asks as soon as it connects and whenever
     /// the list changes, so a macro tapped then would otherwise wait behind every icon's rendering. A newer
     /// WANT_ICONS supersedes this run, and Dispose ends it. Not the platform's worker thread: a long icon run would
-    /// hold up the volume and mute jobs queued behind it.
+    /// hold up the volume and mute jobs queued behind it. A TEXT 56 supersedes a run too; <paramref name="asked"/> is its
+    /// indexes, or null for WANT_ICONS (the old grid).
     /// </summary>
-    private void StartIcons(int size)
+    private void StartIcons(int size, IReadOnlyList<int>? asked)
     {
         var run = Interlocked.Increment(ref iconRun);
         _ = Task.Run(async () =>
@@ -630,8 +646,8 @@ internal sealed class LinuxSession : IDisposable
             // Nothing may escape a pool thread.
             try
             {
-                SendIcons(run, size);
-                await SendSiteIcons(run, size).ConfigureAwait(false);
+                SendIcons(run, size, asked);
+                await SendSiteIcons(run, size, asked).ConfigureAwait(false);
             }
             catch (Exception e) when (e is IOException or ObjectDisposedException or OperationCanceledException)
             {
@@ -649,11 +665,11 @@ internal sealed class LinuxSession : IDisposable
     /// <paramref name="run"/> is the current run. An icon that cannot be read is not sent, and its button keeps its name.
     /// A link macro's site icon is sent here when it was fetched before.
     /// </summary>
-    private void SendIcons(int run, int size)
+    private void SendIcons(int run, int size, IReadOnlyList<int>? asked)
     {
         var store = macros();
         var current = store.Macros;
-        for (var slot = 0; slot < current.Count; slot++)
+        foreach (var slot in MacroIconChunks.Slots(current.Count, asked))
         {
             // Before each render too, so a superseded run stops reading icons nobody will be sent.
             if (Volatile.Read(ref iconRun) != run)
@@ -680,11 +696,11 @@ internal sealed class LinuxSession : IDisposable
     /// The second pass, after every icon already on this laptop went: the site icons of link macros not fetched yet, one
     /// request at a time, each sent as it arrives. Off the read loop like the first pass, and ended by the same run.
     /// </summary>
-    private async Task SendSiteIcons(int run, int size)
+    private async Task SendSiteIcons(int run, int size, IReadOnlyList<int>? asked)
     {
         var store = macros();
         var current = store.Macros;
-        for (var slot = 0; slot < current.Count; slot++)
+        foreach (var slot in MacroIconChunks.Slots(current.Count, asked))
         {
             var macro = current[slot];
             if (Volatile.Read(ref iconRun) != run)

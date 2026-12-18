@@ -7,15 +7,21 @@ namespace Edgepad.Macros;
 internal interface IMacroRunner
 {
     /// <summary>
-    /// A 5x3 grid on the phone, which is a page of buttons rather than a start menu. Fifteen is also exactly
-    /// what one TEXT frame can name: 15 x <c>MacroStore.MaxNameBytes</c> plus 14 separators is 254 of the 255 a
-    /// payload holds, so a full list always reaches the phone labelled. The number is not a coincidence and
-    /// must not be raised without cutting the name budget to match.
+    /// The most macros a laptop keeps. A phone that pages (FEATURE macrolist) reaches every one by its index through
+    /// TEXT 53 to 56; an older phone sees the first <see cref="LegacySlots"/>. Three digits, so an icon chunk's header
+    /// stays inside <see cref="MacroIconChunks.ChunkBytes"/>' margin.
     /// </summary>
-    const int MaxMacros = 15;
+    const int MaxMacros = 1000;
 
     /// <summary>
-    /// Folders, one level only. They count nothing against <see cref="MaxMacros"/>: the fifteen macros are spread over
+    /// The old 5x3 grid: the macros TEXT 5 names and the ACTION macro blocks reach. Fifteen is exactly what one TEXT
+    /// frame can name: 15 x <c>MacroStore.MaxNameBytes</c> plus 14 separators is 254 of the 255 a payload holds, so a
+    /// full grid always reaches the phone labelled. It must not be raised without cutting the name budget to match.
+    /// </summary>
+    const int LegacySlots = 15;
+
+    /// <summary>
+    /// Folders, one level only. They count nothing against <see cref="MaxMacros"/>: the macros are spread over
     /// them. Twelve names of 16 bytes and their marks fit one TEXT 45 frame, and the phone's chip row stays one swipe.
     /// </summary>
     const int MaxFolders = 12;
