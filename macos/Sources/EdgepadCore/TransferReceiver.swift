@@ -162,7 +162,7 @@ public final class TransferReceiver {
             status(id, .busy, 0)
             return true
         }
-        let blocks = bigFiles()
+        let blocks = !bluetooth && bigFiles()
         let folder = relative.flatMap(place)
         guard let name, let key, size <= TransferLimits.capFor(bigFiles: blocks, bluetooth: bluetooth),
             relative == nil || folder != nil

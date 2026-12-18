@@ -126,7 +126,7 @@ internal sealed class TransferReceiver : IDisposable
 
             // The phone's raw name (control, format, bidi characters) never reaches the UI: the cleaned one or a stand-in.
             var shown = name ?? UnnamedFile;
-            var blocks = bigFiles();
+            var blocks = bigFiles() && !bluetooth;
             var folder = relative is null ? null : Place(relative);
             if (name is null || key is null || begin.Size > TransferLimits.CapFor(blocks, bluetooth)
                 || (relative is not null && folder is null))

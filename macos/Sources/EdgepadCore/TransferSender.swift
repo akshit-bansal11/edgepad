@@ -238,7 +238,7 @@ public final class TransferSender {
             next()
             return
         }
-        let blocks = bigFiles()
+        let blocks = link != .bluetooth && bigFiles()
         guard size <= TransferLimits.capFor(bigFiles: blocks, bluetooth: link == .bluetooth) else {
             try? file.close()
             job.finished(.rejected)

@@ -157,7 +157,7 @@ internal sealed class TransferSender(
             Notify();
             try
             {
-                return bigFiles?.Invoke() == true
+                return link != LinkKind.Bluetooth && bigFiles?.Invoke() == true
                     ? RunBlocks(file, path, wireName ?? Path.GetFileName(path), id, progress, cancel)
                     : Run(file, wireName ?? Path.GetFileName(path), id, progress, null, cancel);
             }
