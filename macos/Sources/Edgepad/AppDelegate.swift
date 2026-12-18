@@ -166,6 +166,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self?.transfers.finished(Self.notReceivedLine(failure), failed: true)
         }
         host.onTransferHeld = { [weak self] held in self?.transfers.held(held) }
+        host.onPhoneNotification = { [weak self] notification in self?.notifier?.showPhone(notification) }
+        notifier?.onReply = { [weak host] id, text in
+            guard !text.isEmpty else { return }
+            host?.replyToPhone(id: id, text: text)
+        }
         transfers.onPause = { [weak host] sending in host?.pauseTransfer(sending: sending) ?? false }
         transfers.onResume = { [weak host] sending in host?.resumeTransfer(sending: sending) ?? false }
         transfers.onStop = { [weak host] sending in host?.stopTransfer(sending: sending) }
@@ -477,6 +482,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let updates = item(tr("Menu_DailyUpdates", "Check for updates daily"), #selector(toggleDailyUpdates))
         updates.state = checksDaily ? .on : .off
         settingsMenu.addItem(updates)
+        let phoneNotify = item(
+            tr("Menu_PhoneNotifications", "Show phone notifications"), #selector(togglePhoneNotifications))
+        phoneNotify.state = PhoneNotifySetting.isOn() ? .on : .off
+        settingsMenu.addItem(phoneNotify)
         settingsMenu.addItem(item(tr("Menu_Documentation", "Documentation"), #selector(openDocumentation)))
         settingsMenu.addItem(item(tr("Menu_Support", "Email support"), #selector(openSupport)))
         settingsMenu.addItem(item(tr("Menu_OpenLog", "Open log"), #selector(openLog)))
@@ -598,6 +607,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     @objc private func toggleClipboard() {
         ClipboardSetting.enabled.toggle()
+    }
+
+    @objc private func togglePhoneNotifications() {
+        PhoneNotifySetting.set(!PhoneNotifySetting.isOn())
+        host?.phoneNotifyChanged()
     }
 
     @objc private func openLog() {

@@ -55,6 +55,35 @@ public final class Dispatcher {
     /// then decides the cap.
     public var bigFilesOn: Bool { phoneFeatures.contains(Feature.bigFiles.rawValue) }
 
+    /// Shows a phone notification (BLOB PHONE_NOTIFICATION). Set by the session only while this Mac's own switch is
+    /// on, which is also when it names FEATURE phonenotify; the blob is taken only once the phone named it too.
+    /// Otherwise it is drained, dropped and counted.
+    public var showPhoneNotification: ((PhoneNotification) -> Void)?
+
+    /// FEATURE phonenotify is in force: this Mac's switch is on (`showPhoneNotification` is set) and the phone named
+    /// it.
+    public var phoneNotifyOn: Bool {
+        showPhoneNotification != nil && phoneFeatures.contains(Feature.phoneNotify.rawValue)
+    }
+
+    /// Phone notification blobs, kept apart from the clipboard's. The cap is nil while phonenotify is not in force, so
+    /// such a blob is drained before a byte of it is kept.
+    private lazy var notifications = BlobReceiver(
+        cap: { [unowned self] _ in self.phoneNotifyOn ? PhoneNotification.maxBytes : nil },
+        completed: { [unowned self] _, data, _ in
+            guard self.phoneNotifyOn, let show = self.showPhoneNotification,
+                let notification = PhoneNotification.decode(label: self.notificationLabel, data: data)
+            else { return false }
+            show(notification)
+            return true
+        })
+
+    /// The blob in progress is a phone notification, so its chunks and end go to `notifications`.
+    private var notificationBlob = false
+
+    /// The label of the notification blob in progress, held only until its end.
+    private var notificationLabel = ""
+
     /// Answers a TEXT MACRO_LIST_ASK (start, query) with one TEXT MACRO_PAGE. Set by the session, which holds the
     /// list, like `openApps`; without one the ask is dropped and counted.
     public var macroListAsk: ((Int, String) -> Void)?
@@ -246,11 +275,23 @@ public final class Dispatcher {
             // The phone's answer to a capture this Mac sent it. Only the transfer waiting for one takes it.
             return capture?.take(status: status) ?? false
         case .blobBegin(let kind, let size, let label):
-            return clipboard?.take(kind: kind, size: size, label: label) ?? false
+            // A new blob ends any notification blob in progress, as `BlobReceiver` does; this one goes apart from the
+            // clipboard.
+            notifications.reset()
+            notificationBlob = kind == BlobKind.phoneNotification.rawValue
+            notificationLabel = notificationBlob ? label : ""
+            return notificationBlob
+                ? notifications.take(kind: kind, size: size, label: label)
+                : clipboard?.take(kind: kind, size: size, label: label) ?? false
         case .blobChunk(let seq, let data):
-            return clipboard?.take(seq: seq, data: data) ?? false
+            return notificationBlob
+                ? notifications.take(seq: seq, data: data) : clipboard?.take(seq: seq, data: data) ?? false
         case .blobEnd(let sha256):
-            return clipboard?.take(sha256: sha256) ?? false
+            guard notificationBlob else { return clipboard?.take(sha256: sha256) ?? false }
+            notificationBlob = false
+            let taken = notifications.take(sha256: sha256)
+            notificationLabel = ""
+            return taken
         case .xferBegin(let id, let size, let name):
             return transfers?.take(begin: id, size: size, name: name) ?? false
         case .xferChunk(let id, let offset, let data):

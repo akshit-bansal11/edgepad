@@ -156,6 +156,9 @@
   <data name="Menu_DailyUpdates" xml:space="preserve">
     <value>Täglich nach Updates suchen</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Handy-Benachrichtigungen anzeigen</value>
+  </data>
   <data name="Menu_SendFile" xml:space="preserve">
     <value>Datei senden …</value>
   </data>
@@ -790,6 +793,9 @@
   </data>
   <data name="Note_PairAgain" xml:space="preserve">
     <value>{0} muss neu gekoppelt werden. Starte die Kopplung auf dem Telefon.</value>
+  </data>
+  <data name="Note_Reply" xml:space="preserve">
+    <value>Antworten</value>
   </data>
   <data name="Macro_Kind" xml:space="preserve">
     <value>Art</value>

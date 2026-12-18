@@ -156,6 +156,9 @@
   <data name="Menu_DailyUpdates" xml:space="preserve">
     <value>Controlla gli aggiornamenti ogni giorno</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Mostra le notifiche del telefono</value>
+  </data>
   <data name="Menu_SendFile" xml:space="preserve">
     <value>Invia un file…</value>
   </data>
@@ -790,6 +793,9 @@
   </data>
   <data name="Note_PairAgain" xml:space="preserve">
     <value>{0} deve essere associato di nuovo. Associalo dal telefono.</value>
+  </data>
+  <data name="Note_Reply" xml:space="preserve">
+    <value>Rispondi</value>
   </data>
   <data name="Macro_Kind" xml:space="preserve">
     <value>Tipo</value>

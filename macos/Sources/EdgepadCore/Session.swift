@@ -801,7 +801,38 @@ public final class Session {
         }
         // The menu's "Pair a phone" shows a QR code a phone can pair by.
         features.append(Feature.qrPair.rawValue)
+        // Only while "Show phone notifications" is on: the app sets the handler then and clears it when it goes off.
+        if dispatcher.showPhoneNotification != nil {
+            features.append(Feature.phoneNotify.rawValue)
+        }
         return features
+    }
+
+    /// "Show phone notifications" moved: `show` is the handler while it is on, nil while off. A live phone is sent
+    /// FEATURES afresh, so it starts or stops sending without a reconnect.
+    public func phoneNotifyChanged(_ show: ((PhoneNotification) -> Void)?) {
+        dispatcher.showPhoneNotification = show
+        guard isLive, !isEnded else { return }
+        baseFeatures.removeAll { $0 == Feature.phoneNotify.rawValue }
+        if show != nil {
+            baseFeatures.append(Feature.phoneNotify.rawValue)
+        }
+        send(.text(kind: TextKind.features.rawValue, value: liveFeatures().joined(separator: "/")))
+    }
+
+    /// Sends the owner's reply to the phone's notification `id` as TEXT NOTIFY_REPLY, only while phonenotify is in
+    /// force; the phone drops an id it no longer holds.
+    public func replyToPhone(id: String, text: String) {
+        guard isLive, !isEnded, dispatcher.phoneNotifyOn else { return }
+        send(.text(kind: TextKind.notifyReply.rawValue, value: PhoneNotification.reply(id: id, text: text)))
+    }
+
+    /// FEATURES as they stand now: the power tokens follow what is allowed now (a denied restart or shutdown goes), not
+    /// what HELLO said, and the dashboard's are added.
+    private func liveFeatures() -> [String] {
+        let power = Set(PowerControl.features([.sleep, .hibernate, .restart, .shutDown]))
+        return baseFeatures.filter { !power.contains($0) } + PowerControl.features(dispatcher.power?.caps ?? [])
+            + (dashboard?.features() ?? [])
     }
 
     /// An Integrations switch moved: the dashboard is made again on what is on now, and the phone is sent FEATURES and
@@ -809,12 +840,7 @@ public final class Session {
     public func dashboardChanged() {
         guard isLive, !isEnded, let link = dashboard else { return }
         link.rebuild()
-        // The power tokens follow what is allowed now (a denied restart or shutdown goes), not what HELLO said.
-        let power = Set(PowerControl.features([.sleep, .hibernate, .restart, .shutDown]))
-        let features =
-            baseFeatures.filter { !power.contains($0) } + PowerControl.features(dispatcher.power?.caps ?? [])
-            + link.features()
-        send(.text(kind: TextKind.features.rawValue, value: features.joined(separator: "/")))
+        send(.text(kind: TextKind.features.rawValue, value: liveFeatures().joined(separator: "/")))
         guard !isEnded else { return }
         send(.text(kind: TextKind.unavailable.rawValue, value: link.unavailable().joined(separator: "/")))
     }

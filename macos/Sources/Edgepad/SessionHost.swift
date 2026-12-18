@@ -143,6 +143,28 @@ final class SessionHost {
         current?.dashboardChanged()
     }
 
+    /// Shows a phone's notification. Handed to a session only while "Show phone notifications" is on.
+    var onPhoneNotification: ((PhoneNotification) -> Void)?
+
+    /// The handler a session gets for the switch as it stands: nil while it is off, so the feature is not named.
+    private func phoneNotificationHandler() -> ((PhoneNotification) -> Void)? {
+        guard PhoneNotifySetting.isOn() else { return nil }
+        return { [weak self] notification in self?.onPhoneNotification?(notification) }
+    }
+
+    /// "Show phone notifications" moved: every session hears it, and a live phone is sent FEATURES afresh.
+    func phoneNotifyChanged() {
+        current?.phoneNotifyChanged(phoneNotificationHandler())
+        for candidate in candidates {
+            candidate.session.phoneNotifyChanged(phoneNotificationHandler())
+        }
+    }
+
+    /// The owner's reply to the phone's notification `id`, for the phone in use only.
+    func replyToPhone(id: String, text: String) {
+        current?.replyToPhone(id: id, text: text)
+    }
+
     /// `pin` is the store the owner's Security panel changes, so the lockout counts and the check that a PIN changed
     /// mid-answer see one another.
     init(
@@ -257,6 +279,7 @@ final class SessionHost {
         dispatcher.sending = fileSender
         // One platform object for the app, so a countdown already up outlives the phone that started it.
         dispatcher.power = PowerControl(platform: macPower)
+        dispatcher.showPhoneNotification = phoneNotificationHandler()
         let ask = askTrust
         let status = onStatus
         // Made only once the phone is live, so a connection still in its handshake is never counted as a phone.
