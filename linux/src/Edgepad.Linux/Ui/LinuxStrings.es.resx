@@ -84,6 +84,12 @@
   <data name="Notify_Send" xml:space="preserve">
     <value>Enviar</value>
   </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>Teléfono desconectado</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Este portátil se bloqueará en {0} segundos.</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>¿Dejar que los teléfonos encuentren esta laptop?</value>
   </data>

@@ -84,6 +84,12 @@
   <data name="Notify_Send" xml:space="preserve">
     <value>Gönder</value>
   </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>Telefon bağlantısı kesildi</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Bu dizüstü bilgisayar {0} saniye içinde kilitlenecek.</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>Telefonlar bu bilgisayarı bulabilsin mi?</value>
   </data>

@@ -84,6 +84,12 @@
   <data name="Notify_Send" xml:space="preserve">
     <value>Enviar</value>
   </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>Celular desconectado</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Este notebook será bloqueado em {0} segundos.</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>Deixar os celulares encontrarem este notebook?</value>
   </data>

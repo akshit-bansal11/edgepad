@@ -1,0 +1,122 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Threading;
+using Edgepad.Native;
+using Edgepad.Platform;
+using Edgepad.Security;
+
+namespace Edgepad.Ui;
+
+/// <summary>
+/// The 30 s before auto-lock, shown topmost without taking focus. Cancel, a click or a key on the window, or closing it
+/// cancels; on X11 so does moving the mouse or holding a button or modifier anywhere, polled at 4 Hz only while it counts.
+/// Wayland shows no pointer outside this app's own windows, so there only the window itself cancels. Nothing runs
+/// outside the countdown.
+/// </summary>
+internal static class AutoLockOverlay
+{
+    private static readonly TimeSpan Tick = TimeSpan.FromMilliseconds(250);
+
+    // 1 from an accepted Show until its window has closed, so a second Show is refused at once, from any thread.
+    private static int claimed;
+
+    /// <summary>Puts the countdown up for <paramref name="machine"/>, once. From any thread.</summary>
+    public static void Show(AutoLockMachine machine)
+    {
+        if (Interlocked.CompareExchange(ref claimed, 1, 0) == 0)
+        {
+            Dispatcher.UIThread.Post(() => Open(machine));
+        }
+    }
+
+    internal static string Message(int seconds) => Say.Format(LinuxStrings.AutoLock_Text, seconds);
+
+    private static void Open(AutoLockMachine machine)
+    {
+        var look = Look.Current;
+        var text = look.Text(Message(machine.SecondsLeft(Environment.TickCount64)), 14);
+        var cancel = look.Button(LinuxStrings.Power_Cancel, primary: true);
+        cancel.IsDefault = true;
+        var window = look.Dialog(LinuxStrings.AutoLock_Title, 400, new StackPanel
+        {
+            Margin = new Thickness(24),
+            Spacing = 18,
+            Children = { text, Look.Footer(cancel) },
+        });
+        window.Topmost = true;
+        window.ShowActivated = false;
+
+        var display = string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY")) ? X11.OpenDisplay() : 0;
+        var pointer = display != 0 ? X11.Pointer(display) : default;
+
+        // True once the countdown ended on its own (locked, or the phone came back); any other close is a cancel.
+        var over = false;
+        var timer = new DispatcherTimer { Interval = Tick };
+        timer.Tick += (_, _) =>
+        {
+            if (display != 0 && X11.Pointer(display) != pointer)
+            {
+                machine.OnMouseMoved();
+            }
+
+            var now = Environment.TickCount64;
+            if (machine.Poll(now) == AutoLockVerdict.Lock)
+            {
+                _ = Task.Run(LinuxAutoLock.LockNow);
+            }
+
+            if (machine.State != AutoLockState.Counting)
+            {
+                over = true;
+                window.Close();
+                return;
+            }
+
+            text.Text = Message(machine.SecondsLeft(now));
+        };
+        cancel.Click += (_, _) => window.Close();
+        window.PointerPressed += (_, _) => window.Close();
+        window.KeyDown += (_, _) => window.Close();
+        window.Closed += (_, _) =>
+        {
+            timer.Stop();
+            if (display != 0)
+            {
+                X11.CloseDisplay(display);
+            }
+
+            Volatile.Write(ref claimed, 0);
+            if (!over)
+            {
+                machine.OnMouseMoved();
+            }
+            else if (machine.State == AutoLockState.Counting)
+            {
+                // Another phone's link was lost while this window closed, and its Show was refused: it gets its own.
+                Show(machine);
+            }
+        };
+
+        try
+        {
+            window.Show();
+        }
+        catch (Exception e)
+        {
+            // A countdown nobody can see cannot be cancelled either, so the laptop locks now rather than never.
+            Log.Write($"Could not open the auto-lock countdown, so the laptop locks now: {e.Message}");
+            timer.Stop();
+            if (display != 0)
+            {
+                X11.CloseDisplay(display);
+            }
+
+            machine.OnMouseMoved();
+            Volatile.Write(ref claimed, 0);
+            _ = Task.Run(LinuxAutoLock.LockNow);
+            return;
+        }
+
+        timer.Start();
+    }
+}

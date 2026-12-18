@@ -84,6 +84,12 @@
   <data name="Notify_Send" xml:space="preserve">
     <value>发送</value>
   </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>手机已断开连接</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>这台笔记本电脑将在 {0} 秒后锁定。</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>允许手机找到这台电脑？</value>
   </data>

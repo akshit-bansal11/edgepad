@@ -84,6 +84,12 @@
   <data name="Notify_Send" xml:space="preserve">
     <value>Envoyer</value>
   </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>Téléphone déconnecté</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Cet ordinateur se verrouille dans {0} secondes.</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>Laisser les téléphones trouver cet ordinateur ?</value>
   </data>

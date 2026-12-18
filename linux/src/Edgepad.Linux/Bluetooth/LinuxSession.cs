@@ -10,6 +10,7 @@ using Edgepad.Notify;
 using Edgepad.Platform;
 using Edgepad.Power;
 using Edgepad.Protocol;
+using Edgepad.Security;
 using Edgepad.Transfer;
 using Edgepad.Trust;
 using Edgepad.Ui;
@@ -41,6 +42,9 @@ internal sealed class LinuxSession : IDisposable
     private readonly Action<LinuxSession> onEnded;
     private readonly Func<LinuxSession, LinuxSession?> liveFor;
     private int disposed;
+
+    // How this session ended as a SessionEnd, or -1 for a lost link: the first of GOODBYE and this laptop's own hang-up wins.
+    private int endedAs = -1;
     private Action<bool>? inputState;
     private Action<string?>? playingObserver;
     private Action<string>? sendPower;
@@ -124,6 +128,25 @@ internal sealed class LinuxSession : IDisposable
     public string Address { get; }
 
     public void Start() => thread.Start();
+
+    /// <summary>How the session ended: <see cref="SessionEnd.Lost"/> unless the phone said GOODBYE or <see cref="End"/> named another cause.</summary>
+    internal SessionEnd EndedAs
+    {
+        get
+        {
+            var cause = Volatile.Read(ref endedAs);
+            return cause >= 0 ? (SessionEnd)cause : SessionEnd.Lost;
+        }
+    }
+
+    /// <summary>Ends the session as <paramref name="cause"/>, unless it already has one.</summary>
+    internal void End(SessionEnd cause)
+    {
+        Mark(cause);
+        Dispose();
+    }
+
+    private void Mark(SessionEnd cause) => _ = Interlocked.CompareExchange(ref endedAs, (int)cause, -1);
 
     /// <summary>The phone's SET NOTIFY. Nothing before the handshake: the monitor does not exist yet.</summary>
     public void SetNotify(bool on) => notifications?.SetPhone(on);
@@ -330,6 +353,10 @@ internal sealed class LinuxSession : IDisposable
             phoneNotify = () => dispatcher.ShowPhoneNotification = PhoneNotifySetting.Shared.Enabled ? ShowPhoneNotification : null;
             PhoneNotifySetting.Changed += phoneNotify;
             phoneNotify();
+
+            // Auto-lock: GOODBYE marks this end as meant, so it never locks; CONTROL 15 only where this laptop can lock.
+            dispatcher.Goodbye = () => Mark(SessionEnd.Goodbye);
+            dispatcher.AutoLock = LinuxAutoLock.Available ? LinuxAutoLock.Shared.SetEnabled : null;
 
             // The apps the phone may pick from: a pick is a token into a list built here, never a path from the phone.
             dispatcher.Apps = new AppPicker(new DesktopEntryCatalog(), macros(), sender, ended.Token);

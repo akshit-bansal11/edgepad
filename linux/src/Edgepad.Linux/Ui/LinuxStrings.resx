@@ -91,6 +91,12 @@
   <data name="Notify_Send" xml:space="preserve">
     <value>Send</value>
   </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>Phone disconnected</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>This laptop locks in {0} seconds.</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>Let phones find this laptop?</value>
   </data>

@@ -57,6 +57,19 @@ internal static partial class X11
         }
     }
 
+    /// <summary>A display connection of this app's own, for <see cref="Pointer"/>; 0 when none can be opened. Ended by <see cref="CloseDisplay"/>.</summary>
+    public static nint OpenDisplay() => XOpenDisplay(0);
+
+    public static void CloseDisplay(nint display) => _ = XCloseDisplay(display);
+
+    /// <summary>Where the pointer is on the screen, with the buttons and modifier keys held down.</summary>
+    public static (int X, int Y, uint Mask) Pointer(nint display)
+    {
+        // False only when the pointer is on another screen than the root's; the root position is filled in either way.
+        _ = XQueryPointer(display, XDefaultRootWindow(display), out _, out _, out var x, out var y, out _, out _, out var mask);
+        return (x, y, mask);
+    }
+
     private static void Shape(nint display, nuint window)
     {
         // No rectangles with ShapeSet: the input region becomes empty.
@@ -95,6 +108,13 @@ internal static partial class X11
 
     [LibraryImport(Xlib)]
     private static partial int XFree(nint data);
+
+    [LibraryImport(Xlib)]
+    private static partial nuint XDefaultRootWindow(nint display);
+
+    [LibraryImport(Xlib)]
+    private static partial int XQueryPointer(
+        nint display, nuint window, out nuint root, out nuint child, out int rootX, out int rootY, out int windowX, out int windowY, out uint mask);
 
     [LibraryImport(Xext)]
     private static partial int XShapeQueryExtension(nint display, out int eventBase, out int errorBase);

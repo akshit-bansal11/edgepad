@@ -84,6 +84,12 @@
   <data name="Notify_Send" xml:space="preserve">
     <value>إرسال</value>
   </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>انقطع اتصال الهاتف</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>سيتم قفل هذا الكمبيوتر المحمول خلال {0} ثانية.</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>السماح للهواتف بالعثور على هذا اللابتوب؟</value>
   </data>

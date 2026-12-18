@@ -1,0 +1,90 @@
+using Edgepad.Platform;
+using Edgepad.Security;
+using Xunit;
+
+namespace Edgepad.Tests;
+
+/// <summary>The Linux wiring of auto-lock: session ends and admitted phones, fed by hand into the core machine.</summary>
+public sealed class LinuxAutoLockTests
+{
+    private const string Phone = "AA:BB:CC:DD:EE:FF";
+
+    private readonly AutoLockMachine machine = new() { Enabled = true };
+    private readonly LinuxAutoLock autoLock;
+    private int shown;
+
+    public LinuxAutoLockTests() => autoLock = new LinuxAutoLock(machine, () => shown++);
+
+    [Fact]
+    public void ALostLinkStartsTheCountdownAndShowsIt()
+    {
+        autoLock.Ended(SessionEnd.Lost, Phone);
+
+        Assert.Equal(AutoLockState.Counting, machine.State);
+        Assert.Equal(1, shown);
+    }
+
+    [Theory]
+    [InlineData((int)SessionEnd.Goodbye)]
+    [InlineData((int)SessionEnd.Refused)]
+    [InlineData((int)SessionEnd.Replaced)]
+    [InlineData((int)SessionEnd.NoHandshake)]
+    public void NoOtherEndCounts(int cause)
+    {
+        autoLock.Ended((SessionEnd)cause, Phone);
+
+        Assert.Equal(AutoLockState.Idle, machine.State);
+        Assert.Equal(0, shown);
+    }
+
+    [Fact]
+    public void TheSwitchOffNeverCounts()
+    {
+        autoLock.SetEnabled(false);
+        autoLock.Ended(SessionEnd.Lost, Phone);
+
+        Assert.Equal(AutoLockState.Idle, machine.State);
+    }
+
+    [Fact]
+    public void TheSamePhoneBackCancels()
+    {
+        autoLock.Ended(SessionEnd.Lost, Phone);
+        autoLock.Admitted(Phone.ToLowerInvariant());
+
+        Assert.Equal(AutoLockState.Idle, machine.State);
+    }
+
+    [Fact]
+    public void AnotherPhoneDoesNotCancelAndStartsWithAutoLockOff()
+    {
+        autoLock.Ended(SessionEnd.Lost, Phone);
+        autoLock.Admitted("11:22:33:44:55:66");
+
+        Assert.Equal(AutoLockState.Counting, machine.State);
+        Assert.False(machine.Enabled);
+    }
+
+    [Fact]
+    public void AfterALockAnotherPhoneLetsTheNextLostLinkCount()
+    {
+        autoLock.Ended(SessionEnd.Lost, Phone);
+        Assert.Equal(AutoLockVerdict.Lock, machine.Poll(long.MaxValue));
+
+        autoLock.Admitted("11:22:33:44:55:66");
+        autoLock.SetEnabled(true);
+        autoLock.Ended(SessionEnd.Lost, "11:22:33:44:55:66");
+
+        Assert.Equal(AutoLockState.Counting, machine.State);
+        Assert.Equal(2, shown);
+    }
+
+    [Fact]
+    public void ASuspendJustBeforeSkips()
+    {
+        autoLock.Suspending();
+        autoLock.Ended(SessionEnd.Lost, Phone);
+
+        Assert.Equal(AutoLockState.Idle, machine.State);
+    }
+}

@@ -180,6 +180,13 @@ public sealed class AnnotateTests
     }
 
     [Fact]
+    public void TheAutoLockTokenIsOfferedOnlyWhereTheLaptopCanLock()
+    {
+        Assert.DoesNotContain("autolock", Annotator.Features(annotate: true, bigFiles: true));
+        Assert.Equal("capture/bigfiles/autolock", Annotator.Features(annotate: false, bigFiles: true, autoLock: true));
+    }
+
+    [Fact]
     public void TheForegroundTokenIsOfferedOnlyWhenAsked()
     {
         Assert.DoesNotContain("foreground", Annotator.Features(annotate: true));

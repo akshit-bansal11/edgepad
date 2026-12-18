@@ -84,6 +84,12 @@
   <data name="Notify_Send" xml:space="preserve">
     <value>भेजें</value>
   </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>फ़ोन डिस्कनेक्ट हो गया</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>यह लैपटॉप {0} सेकंड में लॉक होगा।</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>फ़ोन को यह लैपटॉप ढूंढने दें?</value>
   </data>

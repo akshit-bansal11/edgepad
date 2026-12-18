@@ -84,6 +84,12 @@
   <data name="Notify_Send" xml:space="preserve">
     <value>보내기</value>
   </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>휴대폰 연결 끊김</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>이 노트북이 {0}초 후에 잠깁니다.</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>휴대전화가 이 노트북을 찾도록 할까요?</value>
   </data>

@@ -84,6 +84,12 @@
   <data name="Notify_Send" xml:space="preserve">
     <value>Wyślij</value>
   </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>Telefon rozłączony</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Ten laptop zablokuje się za {0} s.</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>Pozwolić telefonom znajdować ten laptop?</value>
   </data>

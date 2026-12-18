@@ -73,7 +73,7 @@ internal sealed class Annotator : IDisposable
     /// The TEXT 9 tokens for a laptop that can, or cannot, show the overlay and see macro apps' windows. Capture is
     /// always offered.
     /// </summary>
-    internal static string Features(bool annotate, bool running = false, bool clipboard = false, bool apps = false, bool notify = false, PowerCaps power = PowerCaps.None, bool foreground = false, bool appKind = false, bool openApps = false, bool navKeys = false, bool seek = false, bool annotate2 = false, bool mediaSwitch = false, bool screenPeek = false, bool macroFolders = false, bool qrPair = false, bool bigFiles = false, bool phoneNotify = false)
+    internal static string Features(bool annotate, bool running = false, bool clipboard = false, bool apps = false, bool notify = false, PowerCaps power = PowerCaps.None, bool foreground = false, bool appKind = false, bool openApps = false, bool navKeys = false, bool seek = false, bool annotate2 = false, bool mediaSwitch = false, bool screenPeek = false, bool macroFolders = false, bool qrPair = false, bool bigFiles = false, bool phoneNotify = false, bool autoLock = false)
     {
         var features = annotate ? $"{Feature.Annotate}/{Feature.Capture}" : Feature.Capture;
         features = running ? $"{features}/{Feature.Running}" : features;
@@ -92,7 +92,8 @@ internal sealed class Annotator : IDisposable
         features = macroFolders ? $"{features}/{Feature.MacroFolders}" : features;
         features = qrPair ? $"{features}/{Feature.QrPair}" : features;
         features = bigFiles ? $"{features}/{Feature.BigFiles}" : features;
-        return phoneNotify ? $"{features}/{Feature.PhoneNotify}" : features;
+        features = phoneNotify ? $"{features}/{Feature.PhoneNotify}" : features;
+        return autoLock ? $"{features}/{Feature.AutoLock}" : features;
     }
 
     /// <summary>The primary screen's place and size in the desktop, in pixels; null before the UI is up.</summary>
@@ -364,7 +365,7 @@ internal sealed class Annotator : IDisposable
             return;
         }
 
-        sink(new Text((byte)TextKind.Features, Features(annotating, offersRunning, ClipboardSetting.Enabled, apps: true, notify: NotifySetting.Enabled && !NotificationMonitor.Refused, power: LinuxPower.Shared.Caps, foreground: LinuxForeground.Offered, appKind: LinuxForeground.Offered, openApps: LinuxForeground.Offered, navKeys: true, seek: true, annotate2: annotating, mediaSwitch: true, screenPeek: LinuxScreenPeek.Available, macroFolders: true, qrPair: true, bigFiles: true, phoneNotify: PhoneNotifySetting.Shared.Enabled)));
+        sink(new Text((byte)TextKind.Features, Features(annotating, offersRunning, ClipboardSetting.Enabled, apps: true, notify: NotifySetting.Enabled && !NotificationMonitor.Refused, power: LinuxPower.Shared.Caps, foreground: LinuxForeground.Offered, appKind: LinuxForeground.Offered, openApps: LinuxForeground.Offered, navKeys: true, seek: true, annotate2: annotating, mediaSwitch: true, screenPeek: LinuxScreenPeek.Available, macroFolders: true, qrPair: true, bigFiles: true, phoneNotify: PhoneNotifySetting.Shared.Enabled, autoLock: LinuxAutoLock.Available)));
         sink(new Text((byte)TextKind.Unavailable, Unavailable(uiDecided, annotating, inputBlocked)));
         if (primary is { } screen)
         {

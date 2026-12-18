@@ -84,6 +84,12 @@
   <data name="Notify_Send" xml:space="preserve">
     <value>Invia</value>
   </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>Telefono disconnesso</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Questo portatile si blocca tra {0} secondi.</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>Permettere ai telefoni di trovare questo portatile?</value>
   </data>
