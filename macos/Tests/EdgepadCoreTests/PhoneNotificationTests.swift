@@ -32,8 +32,9 @@ final class PhoneNotificationTests: XCTestCase {
     }
 
     func testCapsCountCodePointsNotCharacters() throws {
-        // Each flag is two code points and one character: the cap is in code points, as on the phone.
-        let notification = try XCTUnwrap(decode("1/", "A\nT\n" + String(repeating: "\u{1F1EE}\u{1F1F3}", count: 150)))
+        // Each flag is two code points, one character and 8 bytes: 120 of them stay under the 1024-byte limit and
+        // still run past the 200 code-point cap, which is what the phone counts.
+        let notification = try XCTUnwrap(decode("1/", "A\nT\n" + String(repeating: "\u{1F1EE}\u{1F1F3}", count: 120)))
 
         XCTAssertEqual(notification.body.unicodeScalars.count, PhoneNotification.maxBodyCodePoints)
     }

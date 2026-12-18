@@ -501,7 +501,7 @@ internal sealed partial class TrayContext : ApplicationContext
         feed.Changed += toast.Show;
         receiveEnd.Tick += (_, _) => EndReceiveBatch();
         queue = new SendQueue(
-            (path, _, ct) => host.SendFile(path, sent => feed.Bytes(sent), ct),
+            (path, _, ct) => host.SendFile(path, sent => feed.Bytes(sent), cancel: ct),
             feed,
             path => File.Exists(path) ? new FileInfo(path).Length : null,
             () => host.PauseTransfer(sending: true),

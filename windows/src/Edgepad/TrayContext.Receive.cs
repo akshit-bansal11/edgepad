@@ -120,7 +120,7 @@ internal sealed partial class TrayContext
             host.AnnounceFolder(announced.Format());
         }
 
-        return host.SendFile(item.Path, sent => feed.Bytes(sent), cancel, item.WireName);
+        return host.SendFile(item.Path, sent => feed.Bytes(sent), item.WireName, cancel);
     }
 
     /// <summary>No phone: the queue would end at once with every file unsent; a notice is kinder than a toast flash.</summary>
