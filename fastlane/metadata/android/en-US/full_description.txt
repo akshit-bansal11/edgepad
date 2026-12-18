@@ -1,0 +1,36 @@
+Turn an Android phone into a trackpad, a media remote and a control panel for a Windows, Mac or Linux laptop, over Bluetooth, or Wi-Fi or USB if you choose.
+
+The phone and the laptop pair once, the way a headset does, and after that they talk directly: no account, no service in between, and over Bluetooth no Wi-Fi at all. This is the build for F-Droid and IzzyOnDroid: it has no updater and no install permission, and your store updates it. It needs the Edgepad app on the laptop, from https://github.com/akshit-bansal11/edgepad/releases/latest.
+
+<b>The control surface</b>
+<ul>
+<li>Corner rulers: each corner holds a dial drawn as a ruler that wraps the bend, for volume, brightness, media scrub, zoom, app switcher, scroll and more.</li>
+<li>Trackpad and gestures: one finger moves and clicks, two scroll and pinch, three and four fingers run actions you assign.</li>
+<li>Media: the track, the app playing it and where it is, with previous, play/pause and next.</li>
+<li>Live state: the dials show the laptop's real volume, mute, brightness and playback position.</li>
+</ul>
+
+<b>Controls</b>
+<ul>
+<li>Keyboard and Type text: a full on-screen keyboard, and a box that sends typed, dictated or pasted text to the laptop.</li>
+<li>Gamepad: a virtual Xbox controller with analog sticks and triggers, with layouts you build and keep per game.</li>
+<li>Macros: buttons that open a program, file, folder or web address on the laptop.</li>
+<li>Annotate and sign: the phone as an absolute pen on the laptop's screen, or as a signature pad.</li>
+<li>Capture: region screenshot, whole screen and screen recording.</li>
+</ul>
+
+<b>Sharing</b>
+<ul>
+<li>Shared clipboard and clipboard history between the laptop and the phone.</li>
+<li>Share to Edgepad from any Android app, after a confirm screen that names the laptop.</li>
+<li>Send files either way, up to 2 GB each, checked by SHA-256, and an interrupted transfer resumes.</li>
+</ul>
+
+<b>Presenting and moving</b>
+<ul>
+<li>Presenter and laser pointer, air mouse, floating dials over other apps, and app profiles that switch dials and gestures with the app in front on the laptop.</li>
+</ul>
+
+15 languages. Light or dark, upright or sideways. Security levels: trust the phone once, or add a six-digit PIN. A page in Settings lists every permission and every network destination. Open source, MIT licence.
+
+Mac and Linux laptops are still in testing.

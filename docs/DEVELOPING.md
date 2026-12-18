@@ -63,6 +63,20 @@ A plain `check.ps1` on Windows or Linux skips the Mac half. The site has its own
 
 Running the apps against each other needs a Windows laptop or a Mac and an Android phone already paired over Bluetooth. [CONTRIBUTING.md](../CONTRIBUTING.md) says what can still be tested without them.
 
+### Building without the updater
+
+The `store` flavor is the same app with no updater: no Updates row, no check, no notice, and neither `REQUEST_INSTALL_PACKAGES` nor `UPDATE_PACKAGES_WITHOUT_USER_ACTION` in its manifest. F-Droid and IzzyOnDroid build and serve it. The release attaches it as `Edgepad-<version>-store.apk`.
+
+```sh
+cd android
+./gradlew assembleStoreRelease -PversionName=5.5.0 -PversionCode=1234
+```
+
+- Needs JDK 17 and the Android SDK from Prerequisites. The Gradle wrapper is pinned to one Gradle version with a SHA-256 in `android/gradle/wrapper/gradle-wrapper.properties`, and `android/gradle/verification-metadata.xml` pins the checksum of every dependency and plugin, so a changed artifact fails the build.
+- The output is `android/app/build/outputs/apk/store/release/app-store-release-unsigned.apk`. A release build is always unsigned; the release workflow signs it afterwards with `apksigner`, in a job of its own.
+- The store build and the direct build share the application id and the version code, so either installs over the other.
+- To compare your build with the release: take `Edgepad-<version>-store.apk` from the release, remove its signature (or compare the two with `apksigner verify --print-certs` for the signer and `unzip -l` for the entries), and compare the unsigned build's contents entry by entry. Pass the release's own `versionName` and `versionCode` (from `aapt2 dump badging`), or the manifests differ. This comparison has not been run yet, so a match is not promised.
+
 ### Tests
 
 All the suites read the same fixtures. `protocol/frames.txt` holds every frame type as golden bytes; each codec must encode the fields to exactly those bytes and decode the bytes to exactly those fields. `protocol/actions.txt` holds the action and control ids; each enum must match it exactly. On top of that, the Android suite covers the gesture recogniser (the whole finger table, assignable actions, natural scrolling), the shape recogniser and the pad's mode table, the stick's dead zone and scaling, the gamepad layout library (name collisions, deletion, reset), the dials (arming, slop, snapping, steppers, haptic notches), the edge geometry, coalescing and the laptop-state model; the Windows suite covers the dispatcher's drop paths, input batches, trust on first use and its prompt, the media-session name mapping, and what a laptop with no controller driver answers; the Mac suite (`macos/Tests/EdgepadCoreTests`) covers the stream reassembler, the key map, the dispatcher's drop paths and action table, the trust store, the handshake and its refusals, and the update-version parsing. Nothing in the Mac app that touches Bluetooth, CGEvent, Core Audio or the display is tested, and none of it has run on a real Mac. No test sends real input, plugs a controller into the machine running it, or touches a device.
