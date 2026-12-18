@@ -708,4 +708,13 @@
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>他のシーンのアプリを閉じる</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>スマートフォンからこのノートPCをスリープ解除</value>
+  </data>
+  <data name="Wake_Off" xml:space="preserve">
+    <value>{0} の Wake-on-LAN はオフです。オンにするには、ターミナルで次を実行してください: {1}</value>
+  </data>
+  <data name="Wake_Check" xml:space="preserve">
+    <value>スマートフォンからこのノートPCを復帰できない場合は、ターミナルで次を実行してください: {0}</value>
+  </data>
 </root>

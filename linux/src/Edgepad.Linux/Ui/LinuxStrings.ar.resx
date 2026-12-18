@@ -708,4 +708,13 @@
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>إغلاق تطبيقات المشاهد الأخرى</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>السماح للهاتف بإيقاظ هذا الحاسوب من السكون</value>
+  </data>
+  <data name="Wake_Off" xml:space="preserve">
+    <value>ميزة Wake-on-LAN متوقفة لـ {0}. لتشغيلها، شغّل هذا الأمر في الطرفية: {1}</value>
+  </data>
+  <data name="Wake_Check" xml:space="preserve">
+    <value>إذا لم يتمكن هاتفك من إيقاظ هذا الحاسوب، شغّل هذا الأمر في الطرفية: {0}</value>
+  </data>
 </root>

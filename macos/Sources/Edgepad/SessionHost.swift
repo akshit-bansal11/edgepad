@@ -242,7 +242,9 @@ final class SessionHost {
     /// Starts the handshake for a phone on `transport`, which delivers its bytes to the session returned. `phone` is
     /// how the owner's trust question names it; `shownAs`, given for a network phone, replaces its address in the
     /// status line. The phone in use is left alone until trust has admitted this one.
-    func accept(address: String, phone: String, shownAs: String?, link: String, transport: Transport) -> Session {
+    func accept(
+        address: String, phone: String, shownAs: String?, link: String, transport: Transport, local: [UInt8]? = nil
+    ) -> Session {
         let injector = InputInjector()
         let dispatcher = Dispatcher(
             input: injector, speakers: speakers, microphone: microphone, brightness: brightness, display: display)
@@ -333,7 +335,10 @@ final class SessionHost {
             onAdmitted: { [weak self] admitted in self?.admit(admitted) ?? false },
             onEnded: { [weak self] ended in self?.sessionEnded(ended) },
             makeDashboard: makeDashboard,
-            setDeveloper: setDeveloper)
+            setDeveloper: setDeveloper,
+            wakeOn: { WakeSetting.isOn() },
+            // Only a network link has a local address; Bluetooth gives nil, so no MAC goes over it.
+            macAddress: { local.flatMap(LocalMac.forLocal) })
         // Set here, so the session names FEATURE autolock; only the phone in use moves the switch.
         dispatcher.autoLock = { [weak self, weak session] on in
             guard let self, let session, self.current === session else { return }

@@ -12,6 +12,7 @@ using Edgepad.Macros;
 using Edgepad.Net;
 using Edgepad.Network;
 using Edgepad.Notify;
+using Edgepad.Power;
 using Edgepad.Startup;
 using Edgepad.Transfer;
 using Edgepad.Trust;
@@ -122,6 +123,10 @@ internal sealed partial class TrayContext : ApplicationContext
     // "Pair with a QR code", off by default (5.4.2): while off, Pair a phone is gone and the laptop refuses QR pairings.
     private readonly MenuRow qrPairRow = new(Strings.Menu_QrPairing, Icons.Smartphone) { CheckOnClick = true, Switch = true };
     private readonly QrSetting qrSetting;
+
+    // "Let your phone wake this laptop from sleep", off by default: ticking asks Windows (UAC) to turn on the adapters' wake.
+    private readonly MenuRow wakeRow = new(Strings.Menu_Wake, Icons.Power) { CheckOnClick = true, Switch = true };
+    private readonly WakeSetting wakeSetting;
     private readonly SendPipe? sendPipe;
 
     // Brings the transfer card back after Close; in the menu only while a batch runs.
@@ -250,6 +255,7 @@ internal sealed partial class TrayContext : ApplicationContext
         phoneNotifySetting = PhoneNotifySetting.In(pin.Folder);
         laptopNotifySetting = LaptopNotifySetting.In(pin.Folder);
         dropCircleSetting = DropCircleSetting.In(pin.Folder);
+        wakeSetting = WakeSetting.In(pin.Folder);
         dragWatch = new DragWatch(SendDropped);
         updateSetting = UpdateSetting.ForCurrentUser(pin.Folder);
         updateChoice = new UpdateChoice(Path.Combine(pin.Folder, "update-choice.txt"));
@@ -340,6 +346,7 @@ internal sealed partial class TrayContext : ApplicationContext
         connectionsMenu.Items.Add(networkRow);
         connectionsMenu.Items.Add(securityRow);
         connectionsMenu.Items.Add(qrPairRow);
+        connectionsMenu.Items.Add(wakeRow);
         connectionsGroup.DropDown = connectionsMenu;
         connectionsMenu.Opening += (_, _) => connectionsMenu.Restyle();
 
@@ -380,6 +387,7 @@ internal sealed partial class TrayContext : ApplicationContext
         {
             startWithWindows.Checked = RunAtLogin.IsEnabled;
             dropCircleRow.Checked = dropCircleSetting.Enabled;
+            wakeRow.Checked = wakeSetting.Enabled;
             transfersRow.Available = feed.View.Phase == TransferPhase.Running;
             developerRow.Checked = integrations.Settings.Flag(IntegrationSettings.Developer);
             securityRow.Hint = SecurityWindow.LevelName(pin.Level);
@@ -473,7 +481,8 @@ internal sealed partial class TrayContext : ApplicationContext
             onFileFailed: (name, code) => PostReceiveEnd(() => OnReceiveFailed(name, code)),
             integrations: integrations,
             onTransferPaused: OnTransferPaused,
-            notify: new NotifyHooks(() => phoneNotifySetting.Enabled, phoneToast.Show, () => laptopNotifySetting.Enabled && WindowsNotificationMonitor.Offered));
+            notify: new NotifyHooks(() => phoneNotifySetting.Enabled, phoneToast.Show, () => laptopNotifySetting.Enabled && WindowsNotificationMonitor.Offered),
+            wakeOn: () => wakeSetting.Enabled);
         AskNotificationAccessAtStart();
 
         // A paused batch held between files would wait out its cap when the phone is gone; ending it is what the session ending does.
@@ -516,6 +525,7 @@ internal sealed partial class TrayContext : ApplicationContext
         qrSetting = QrSetting.In(pin.Folder);
         network.Qr.Allowed = qrSetting.Enabled;
         qrPairRow.Click += (_, _) => SaveQrPairing(qrPairRow.Checked);
+        wakeRow.Click += (_, _) => ToggleWake(wakeRow.Checked);
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
 
         // An update is a new exe with no rule. Held before the first listen, or Windows' own alert would come first.
@@ -955,6 +965,7 @@ internal sealed partial class TrayContext : ApplicationContext
             sendFileRow.Dispose();
             pairPhoneRow.Dispose();
             qrPairRow.Dispose();
+            wakeRow.Dispose();
             transfersRow.Dispose();
             sendPipe?.Dispose();
             macrosRow.Dispose();

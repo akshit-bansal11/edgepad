@@ -1,3 +1,4 @@
+using System.Net.NetworkInformation;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -321,6 +322,7 @@ internal sealed partial class Shell : IDisposable
             () => autostart.Enabled,
             () => updateSetting.Enabled,
             () => qrSetting.Enabled,
+            () => WakeSetting.Shared.Enabled,
             () => _ = Guard(ShowSecurityAsync),
             () => _ = Guard(ShowMacrosAsync),
             () => _ = Guard(PickAndSendAsync),
@@ -338,6 +340,7 @@ internal sealed partial class Shell : IDisposable
             () => card?.ShowAgain(),
             PairPhone,
             () => _ = Guard(ToggleQrAsync),
+            () => _ = Guard(ToggleWakeAsync),
             () => _ = Guard(QuitFromMenuAsync));
         if (LinuxDashboard.Shared is { } shared)
         {
@@ -569,6 +572,50 @@ internal sealed partial class Shell : IDisposable
         }
 
         RefreshViews();
+    }
+
+    /// <summary>
+    /// The wake switch: it only decides whether phones are told this laptop's hardware address (TEXT 51) and named wake.
+    /// Turned on, it says when a wired adapter's Wake-on-LAN is off, or could not be read, with the command to run; Edgepad
+    /// never changes the adapter itself.
+    /// </summary>
+    private async Task ToggleWakeAsync()
+    {
+        var saved = WakeSetting.Shared.Flip();
+        Annotator.FeaturesChanged();
+        RefreshViews();
+        if (!saved)
+        {
+            await Dialogs.Inform(null, LinuxStrings.Error_NotSavedAfterRestart);
+        }
+
+        if (WakeSetting.Shared.Enabled && await Task.Run(WakeAdvice) is { } advice)
+        {
+            await Dialogs.Inform(null, advice);
+        }
+    }
+
+    /// <summary>What to tell the owner about each wired adapter, or null when all wake on a magic packet. Runs ethtool: off the UI thread.</summary>
+    private static string? WakeAdvice()
+    {
+        var wired = NetworkInterface.GetAllNetworkInterfaces()
+            .Where(n => n.NetworkInterfaceType == NetworkInterfaceType.Ethernet && n.GetPhysicalAddress().GetAddressBytes().Any(b => b != 0))
+            .Select(n => n.Name);
+        foreach (var adapter in wired)
+        {
+            var on = Proc.Run("ethtool", [adapter]) is { } result ? WakeSetting.MagicPacketOn(result.Output) : null;
+            if (on == false)
+            {
+                return Say.Format(LinuxStrings.Wake_Off, adapter, WakeSetting.Command(adapter));
+            }
+
+            if (on is null)
+            {
+                return Say.Format(LinuxStrings.Wake_Check, WakeSetting.Command(adapter));
+            }
+        }
+
+        return null;
     }
 
     /// <summary>Start at login: writes or removes the autostart entry, and says so when it could not.</summary>

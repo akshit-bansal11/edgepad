@@ -869,4 +869,10 @@
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Naar {0} sturen</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Laat de telefoon deze Mac uit de sluimerstand wekken</value>
+  </data>
+  <data name="Wake_Mac" xml:space="preserve">
+    <value>Zet "Activeer voor netwerktoegang" aan in Systeeminstellingen zodat de telefoon deze Mac kan wekken: Batterij > Opties op een laptop, Energie op een desktop.</value>
+  </data>
 </root>

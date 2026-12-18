@@ -869,4 +869,10 @@
   <data name="Drop_SendTo" xml:space="preserve">
     <value>An {0} senden</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Mac vom Handy aus dem Ruhezustand wecken lassen</value>
+  </data>
+  <data name="Wake_Mac" xml:space="preserve">
+    <value>Damit das Handy diesen Mac wecken kann, „Bei Netzwerkzugriff aufwachen“ in den Systemeinstellungen einschalten: Batterie > Optionen bei einem Laptop, Energie bei einem Desktop-Mac.</value>
+  </data>
 </root>

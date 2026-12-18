@@ -708,4 +708,13 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>Fermer les applis des autres scènes</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Autoriser le téléphone à réveiller ce portable</value>
+  </data>
+  <data name="Wake_Off" xml:space="preserve">
+    <value>Wake-on-LAN est désactivé pour {0}. Pour l'activer, exécutez ceci dans un terminal : {1}</value>
+  </data>
+  <data name="Wake_Check" xml:space="preserve">
+    <value>Si le téléphone ne parvient pas à réveiller ce portable, exécutez ceci dans un terminal : {0}</value>
+  </data>
 </root>

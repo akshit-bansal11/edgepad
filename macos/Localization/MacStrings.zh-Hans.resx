@@ -869,4 +869,10 @@
   <data name="Drop_SendTo" xml:space="preserve">
     <value>发送到 {0}</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>允许手机将此 Mac 从睡眠中唤醒</value>
+  </data>
+  <data name="Wake_Mac" xml:space="preserve">
+    <value>要让手机唤醒这台 Mac，请在“系统设置”中打开“唤醒以供网络访问”：笔记本在“电池”>“选项”中，台式机在“能量”中。</value>
+  </data>
 </root>

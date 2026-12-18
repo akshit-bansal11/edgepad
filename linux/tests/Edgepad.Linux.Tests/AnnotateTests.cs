@@ -180,6 +180,13 @@ public sealed class AnnotateTests
     }
 
     [Fact]
+    public void TheWakeTokenIsOfferedOnlyWhileTheSwitchIsOn()
+    {
+        Assert.DoesNotContain("wake", Annotator.Features(annotate: false, macroList: true));
+        Assert.Equal("capture/macrolist/wake", Annotator.Features(annotate: false, macroList: true, wake: true));
+    }
+
+    [Fact]
     public void TheAutoLockTokenIsOfferedOnlyWhereTheLaptopCanLock()
     {
         Assert.DoesNotContain("autolock", Annotator.Features(annotate: true, bigFiles: true));

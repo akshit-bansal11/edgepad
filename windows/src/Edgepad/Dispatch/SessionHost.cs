@@ -48,7 +48,8 @@ internal sealed class SessionHost(
     Action<string, XferCode>? onFileFailed = null,
     WindowsIntegrations? integrations = null,
     Action<bool, bool>? onTransferPaused = null,
-    NotifyHooks? notify = null) : IDisposable
+    NotifyHooks? notify = null,
+    Func<bool>? wakeOn = null) : IDisposable
 {
     // Joined at exit so the session's own cleanup, which releases held keys and buttons, gets to run.
     private static readonly TimeSpan ExitGrace = TimeSpan.FromSeconds(2);
@@ -183,7 +184,7 @@ internal sealed class SessionHost(
             var platform = new WindowsPlatform(injector, pad, speakers, microphone, brightness, media, display, overlay, annotator);
             var dispatcher = new Dispatcher(platform, macros);
             session = new Session(
-                link, trust, pin, askTrust, injector, pad, dispatcher, annotator, speakers, microphone, brightness, media, display, macros, foreground, identity, clipboard, shareClipboard, onMacroAdded, StatusFor(link), OnAdmitted, OnSessionEnded, LiveFor, path => onFileArrived?.Invoke(path), onFileProgress, onFileFailed, integrations, onTransferPaused, notify);
+                link, trust, pin, askTrust, injector, pad, dispatcher, annotator, speakers, microphone, brightness, media, display, macros, foreground, identity, clipboard, shareClipboard, onMacroAdded, StatusFor(link), OnAdmitted, OnSessionEnded, LiveFor, path => onFileArrived?.Invoke(path), onFileProgress, onFileFailed, integrations, onTransferPaused, notify, wakeOn);
             platform.NotifyRequested = session.SetNotify;
 
             // CONTROL 15 counts only from the connected phone, never from a candidate or a replaced one still unwinding.

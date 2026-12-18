@@ -708,4 +708,13 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>Apps der anderen Szenen schließen</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Laptop vom Handy aus dem Ruhezustand wecken lassen</value>
+  </data>
+  <data name="Wake_Off" xml:space="preserve">
+    <value>Wake-on-LAN ist für {0} aus. Zum Einschalten im Terminal ausführen: {1}</value>
+  </data>
+  <data name="Wake_Check" xml:space="preserve">
+    <value>Wenn das Handy diesen Laptop nicht weckt, im Terminal ausführen: {0}</value>
+  </data>
 </root>

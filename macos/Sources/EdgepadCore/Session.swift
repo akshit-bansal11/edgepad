@@ -142,6 +142,10 @@ public final class Session {
     private let makeDashboard: ((@escaping (Frame) -> Void) -> DashboardLink)?
     /// Turns developer mode on or off when the phone asks (CONTROL 13); nil where the app has no dashboard.
     private let setDeveloper: ((Bool) -> Void)?
+    /// The wake switch, read when the phone goes live: on, TEXT 9 names wake.
+    private let wakeOn: () -> Bool
+    /// This Mac's hardware address on a network link, nil on Bluetooth or when none is found. Sent as TEXT 51.
+    private let macAddress: () -> String?
     private var dashboard: DashboardLink?
     /// The FEATURES tokens of this build, without the dashboard's, so a switch that moves can send the list again.
     private var baseFeatures: [String] = []
@@ -171,7 +175,9 @@ public final class Session {
             DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
         },
         makeDashboard: ((@escaping (Frame) -> Void) -> DashboardLink)? = nil,
-        setDeveloper: ((Bool) -> Void)? = nil
+        setDeveloper: ((Bool) -> Void)? = nil,
+        wakeOn: @escaping () -> Bool = { false },
+        macAddress: @escaping () -> String? = { nil }
     ) {
         self.address = address
         self.link = link
@@ -196,6 +202,8 @@ public final class Session {
         self.scheduleAfter = scheduleAfter
         self.makeDashboard = makeDashboard
         self.setDeveloper = setDeveloper
+        self.wakeOn = wakeOn
+        self.macAddress = macAddress
     }
 
     /// Bytes from the phone, in arrival order.
@@ -703,6 +711,10 @@ public final class Session {
             dispatcher.permAnswer = { [weak link] wire in link?.answer(wire) ?? false }
         }
         send(.text(kind: TextKind.features.rawValue, value: features.joined(separator: "/")))
+        // TEXT 51, once: this admitted phone, a network link only (nil on Bluetooth), never logged.
+        if features.contains(Feature.wake.rawValue), let mac = macAddress() {
+            send(.text(kind: TextKind.macAddress.rawValue, value: mac))
+        }
         if let state = dispatcher.power?.currentState(), !state.isEmpty {
             send(.text(kind: TextKind.powerState.rawValue, value: state))
         }
@@ -813,6 +825,10 @@ public final class Session {
         // Only while "Show phone notifications" is on: the app sets the handler then and clears it when it goes off.
         if dispatcher.showPhoneNotification != nil {
             features.append(Feature.phoneNotify.rawValue)
+        }
+        // Wake-on-LAN, only while the menu's wake switch is on; a switch moved while linked counts next time.
+        if wakeOn() {
+            features.append(Feature.wake.rawValue)
         }
         return features
     }

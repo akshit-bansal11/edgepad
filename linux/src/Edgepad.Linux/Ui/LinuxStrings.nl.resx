@@ -700,4 +700,13 @@
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>Apps van de andere scènes sluiten</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Laat de telefoon deze laptop uit slaapstand wekken</value>
+  </data>
+  <data name="Wake_Off" xml:space="preserve">
+    <value>Wake-on-LAN staat uit voor {0}. Voer dit uit in een terminal om het aan te zetten: {1}</value>
+  </data>
+  <data name="Wake_Check" xml:space="preserve">
+    <value>Kan de telefoon deze laptop niet wekken, voer dit dan uit in een terminal: {0}</value>
+  </data>
 </root>

@@ -954,4 +954,13 @@
   <data name="Drop_SendTo" xml:space="preserve">
     <value>{0} को भेजें</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>फ़ोन को इस लैपटॉप को स्लीप से जगाने दें (&amp;L)</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>आपका फ़ोन Wi-Fi या Ethernet से इस लैपटॉप को स्लीप से जगा सकेगा। इस लैपटॉप के नेटवर्क एडैप्टर के लिए Wake on Magic Packet चालू करने के लिए Windows व्यवस्थापक अनुमति माँगेगा। इसे बंद करने पर वे पहले जैसे हो जाते हैं।</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>नेटवर्क एडैप्टर की जगाने की सेटिंग नहीं बदली जा सकी।</value>
+  </data>
 </root>

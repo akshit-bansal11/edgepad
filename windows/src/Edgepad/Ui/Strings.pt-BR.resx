@@ -954,4 +954,13 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Enviar para {0}</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Permitir que o telefone &amp;desperte este notebook</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>O telefone poderá despertar este notebook da suspensão por Wi-Fi ou Ethernet. O Windows pede permissão de administrador para ativar o Wake on Magic Packet nos adaptadores de rede deste notebook. Desativar restaura o que estava antes.</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>Não foi possível alterar a configuração de despertar dos adaptadores de rede.</value>
+  </data>
 </root>

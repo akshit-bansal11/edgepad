@@ -954,4 +954,13 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Invia a {0}</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Consenti al telefono di &amp;riattivare questo portatile</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>Il telefono potrà riattivare questo portatile dalla sospensione tramite Wi-Fi o Ethernet. Windows chiede i diritti di amministratore per attivare Wake on Magic Packet sulle schede di rete di questo portatile. Disattivando l'opzione tornano come prima.</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>Impossibile modificare l'impostazione di riattivazione delle schede di rete.</value>
+  </data>
 </root>

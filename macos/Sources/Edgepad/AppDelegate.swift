@@ -469,6 +469,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let qrSwitch = item(QrPairing.settingName, #selector(toggleQrPairing))
         qrSwitch.state = qrOn ? .on : .off
         connectionsMenu.addItem(qrSwitch)
+        let wake = item(tr("Menu_Wake", "Let your phone wake this Mac from sleep"), #selector(toggleWake))
+        wake.state = WakeSetting.isOn() ? .on : .off
+        connectionsMenu.addItem(wake)
         menu.addItem(group(tr("Menu_Group_Connections", "Connections"), connectionsMenu))
         let integrationsMenu = NSMenu()
         integrationsMenu.addItem(item(tr("Menu_Stats", "Stats…"), #selector(showIntegrations)))

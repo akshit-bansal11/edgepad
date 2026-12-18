@@ -935,4 +935,13 @@
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Naar {0} sturen</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Laat de &amp;telefoon deze laptop uit slaapstand wekken</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>De telefoon kan deze laptop dan via wifi of ethernet uit de slaapstand wekken. Windows vraagt om beheerdersrechten om Wake on Magic Packet aan te zetten voor de netwerkadapters van deze laptop. Uitzetten zet ze terug zoals ze waren.</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>De wekinstelling van de netwerkadapters kon niet worden gewijzigd.</value>
+  </data>
 </root>

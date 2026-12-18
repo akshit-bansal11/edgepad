@@ -70,7 +70,9 @@ class SessionTestCase: XCTestCase {
         inputBlocked: (() -> Bool)? = nil,
         power: PowerSource? = nil,
         makeDashboard: ((@escaping (Frame) -> Void) -> DashboardLink)? = nil,
-        setDeveloper: ((Bool) -> Void)? = nil
+        setDeveloper: ((Bool) -> Void)? = nil,
+        wakeOn: @escaping () -> Bool = { false },
+        macAddress: @escaping () -> String? = { nil }
     ) -> Session {
         Session(
             address: address ?? phone,
@@ -100,7 +102,9 @@ class SessionTestCase: XCTestCase {
             },
             scheduleAfter: { [weak self] seconds, tick in self?.watchTicks.append((seconds, tick)) },
             makeDashboard: makeDashboard,
-            setDeveloper: setDeveloper
+            setDeveloper: setDeveloper,
+            wakeOn: wakeOn,
+            macAddress: macAddress
         )
     }
 

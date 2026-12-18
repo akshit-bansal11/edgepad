@@ -869,4 +869,10 @@
   <data name="Drop_SendTo" xml:space="preserve">
     <value>{0} cihazına gönder</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Telefonun bu Mac'i uyandırmasına izin ver</value>
+  </data>
+  <data name="Wake_Mac" xml:space="preserve">
+    <value>Telefonun bu Mac'i uyandırabilmesi için Sistem Ayarları'nda "Ağ erişimi için uyandır" seçeneğini açın: dizüstünde Pil > Seçenekler, masaüstünde Enerji.</value>
+  </data>
 </root>

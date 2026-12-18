@@ -14,6 +14,7 @@ using Edgepad.Security;
 using Edgepad.Transfer;
 using Edgepad.Trust;
 using Edgepad.Ui;
+using Edgepad.Wake;
 
 namespace Edgepad.Bluetooth;
 
@@ -197,6 +198,12 @@ internal sealed class LinuxSession : IDisposable
             // sent before the phone can ask, so it can hide the pad rather than offer a button that does nothing.
             // The same id the link's INFO reply gives, so a phone sees one laptop over Bluetooth and Wi-Fi.
             frames.Send(new Text((byte)TextKind.Device, identity.DeviceText(DeviceOs.Linux)));
+
+            // TEXT 51, once: only while the wake switch is on, only to this admitted phone's network link, never logged.
+            if (LocalMac.Announce(link, WakeSetting.Shared.Enabled) is { } mac)
+            {
+                frames.Send(mac);
+            }
 
             // TEXT 18: whether this laptop may create input devices, now and on every change while connected.
             // Check raises Changed only on a flip, on the probing thread; a send to a dead socket is ignored. Subscribed

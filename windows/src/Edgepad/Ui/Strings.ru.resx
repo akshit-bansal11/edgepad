@@ -954,4 +954,13 @@
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Отправить на {0}</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Разрешить телефону &amp;будить этот ноутбук</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>Телефон сможет выводить этот ноутбук из сна по Wi-Fi или Ethernet. Windows запросит права администратора, чтобы включить Wake on Magic Packet для сетевых адаптеров ноутбука. Если выключить, прежние настройки вернутся.</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>Не удалось изменить настройку пробуждения сетевых адаптеров.</value>
+  </data>
 </root>

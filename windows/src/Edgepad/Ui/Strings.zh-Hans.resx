@@ -954,4 +954,13 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Drop_SendTo" xml:space="preserve">
     <value>发送到 {0}</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>允许手机将此笔记本从睡眠中唤醒(&amp;L)</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>手机将可以通过 Wi-Fi 或以太网把这台笔记本从睡眠中唤醒。Windows 会请求管理员权限，为这台笔记本的网络适配器打开“Wake on Magic Packet”。关闭后会恢复原来的设置。</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>无法更改网络适配器的唤醒设置。</value>
+  </data>
 </root>

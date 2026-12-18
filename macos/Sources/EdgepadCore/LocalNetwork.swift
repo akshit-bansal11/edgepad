@@ -81,7 +81,7 @@ public enum LocalNetwork {
 
     /// `count` bytes from `offset` into a sockaddr. A netmask's sockaddr may be cut short after its last non-zero byte
     /// (its `sa_len` says how long it is), so bytes past that read as zero rather than past its end.
-    private static func field(_ socketAddress: UnsafeMutablePointer<sockaddr>, at offset: Int, count: Int) -> [UInt8] {
+    static func field(_ socketAddress: UnsafeMutablePointer<sockaddr>, at offset: Int, count: Int) -> [UInt8] {
         let length = Int(socketAddress.pointee.sa_len)
         let raw = UnsafeRawPointer(socketAddress)
         return (0..<count).map { index in

@@ -869,4 +869,10 @@
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Wyślij do {0}</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Pozwól telefonowi budzić tego Maca z uśpienia</value>
+  </data>
+  <data name="Wake_Mac" xml:space="preserve">
+    <value>Aby telefon mógł budzić tego Maca, włącz „Budź w celu uzyskania dostępu do sieci” w Ustawieniach systemowych: Bateria > Opcje w laptopie, Energia w komputerze stacjonarnym.</value>
+  </data>
 </root>

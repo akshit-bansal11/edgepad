@@ -869,4 +869,10 @@
   <data name="Drop_SendTo" xml:space="preserve">
     <value>إرسال إلى {0}</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>السماح للهاتف بإيقاظ هذا الـ Mac من السكون</value>
+  </data>
+  <data name="Wake_Mac" xml:space="preserve">
+    <value>لكي يتمكن هاتفك من إيقاظ هذا الـ Mac، شغّل "التنبيه للوصول إلى الشبكة" في إعدادات النظام: البطارية > الخيارات في الحاسوب المحمول، أو الطاقة في الحاسوب المكتبي.</value>
+  </data>
 </root>

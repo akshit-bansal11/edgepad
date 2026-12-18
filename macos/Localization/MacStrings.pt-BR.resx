@@ -869,4 +869,10 @@
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Enviar para {0}</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Permitir que o telefone desperte este Mac</value>
+  </data>
+  <data name="Wake_Mac" xml:space="preserve">
+    <value>Para o telefone poder despertar este Mac, ative "Despertar para acesso à rede" em Ajustes do Sistema: Bateria > Opções em um notebook, Energia em um Mac de mesa.</value>
+  </data>
 </root>

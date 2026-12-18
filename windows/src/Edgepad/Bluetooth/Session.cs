@@ -16,6 +16,7 @@ using Edgepad.Power;
 using Edgepad.Protocol;
 using Edgepad.Transfer;
 using Edgepad.Trust;
+using Edgepad.Wake;
 using Microsoft.Win32;
 
 namespace Edgepad.Bluetooth;
@@ -56,7 +57,8 @@ internal sealed class Session(
     Action<string, XferCode>? onFileFailed = null,
     WindowsIntegrations? integrations = null,
     Action<bool, bool>? onTransferPaused = null,
-    NotifyHooks? notify = null) : IDisposable
+    NotifyHooks? notify = null,
+    Func<bool>? wakeOn = null) : IDisposable
 {
     private const byte MutedFlag = 1;
     private const byte PlayingFlag = 1;
@@ -488,6 +490,13 @@ internal sealed class Session(
         // The tray's "Pair a phone" shows a QR code a phone can pair by.
         features.Add(Feature.QrPair);
 
+        // Wake-on-LAN, only while the tray's wake switch is on; a switch moved while linked reaches the phone next time.
+        var wake = wakeOn?.Invoke() == true;
+        if (wake)
+        {
+            features.Add(Feature.Wake);
+        }
+
         // Auto-lock: the phone switches it with CONTROL 15 (the host listens) and sends GOODBYE before it closes on purpose.
         features.Add(Feature.AutoLock);
         dispatcher.Goodbye = () => saidGoodbye = true;
@@ -549,6 +558,13 @@ internal sealed class Session(
         }
 
         Send(new Text((byte)TextKind.Features, string.Join('/', features)));
+
+        // TEXT 51: this admitted phone's network link only, never Bluetooth, and never logged.
+        if (LocalMac.Announce(link, wake) is { } mac)
+        {
+            Send(mac);
+        }
+
         if (unavailable.Count > 0)
         {
             Send(new Text((byte)TextKind.Unavailable, string.Join('/', unavailable)));

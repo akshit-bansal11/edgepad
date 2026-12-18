@@ -954,4 +954,13 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Drop_SendTo" xml:space="preserve">
     <value>{0}(으)로 보내기</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>휴대폰으로 이 노트북을 절전 모드에서 깨우기(&amp;L)</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>휴대폰이 Wi-Fi 또는 이더넷으로 이 노트북을 절전 모드에서 깨울 수 있게 됩니다. 이 노트북의 네트워크 어댑터에서 Wake on Magic Packet을 켜기 위해 Windows가 관리자 권한을 요청합니다. 끄면 원래 설정으로 돌아갑니다.</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>네트워크 어댑터의 깨우기 설정을 변경할 수 없습니다.</value>
+  </data>
 </root>

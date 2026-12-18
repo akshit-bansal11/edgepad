@@ -954,4 +954,13 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Envoyer à {0}</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Autoriser le téléphone à &amp;réveiller ce portable</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>Le téléphone pourra sortir ce portable de la veille par Wi-Fi ou Ethernet. Windows demande les droits d'administrateur pour activer Wake on Magic Packet sur les cartes réseau de ce portable. Désactiver cette option rétablit leur état précédent.</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>Le réglage de réveil des cartes réseau n'a pas pu être modifié.</value>
+  </data>
 </root>

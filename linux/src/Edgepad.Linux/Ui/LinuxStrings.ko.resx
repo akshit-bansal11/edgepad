@@ -708,4 +708,13 @@
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>다른 장면의 앱 닫기</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>휴대폰으로 이 노트북을 절전 모드에서 깨우기</value>
+  </data>
+  <data name="Wake_Off" xml:space="preserve">
+    <value>{0}의 Wake-on-LAN이 꺼져 있습니다. 켜려면 터미널에서 다음을 실행하세요: {1}</value>
+  </data>
+  <data name="Wake_Check" xml:space="preserve">
+    <value>휴대폰으로 이 노트북을 깨울 수 없으면 터미널에서 다음을 실행하세요: {0}</value>
+  </data>
 </root>

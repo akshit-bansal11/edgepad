@@ -869,4 +869,10 @@
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Envoyer à {0}</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Autoriser le téléphone à réveiller ce Mac</value>
+  </data>
+  <data name="Wake_Mac" xml:space="preserve">
+    <value>Pour que le téléphone puisse réveiller ce Mac, activez « Réactiver pour l'accès au réseau » dans Réglages Système : Batterie > Options sur un portable, Énergie sur un Mac de bureau.</value>
+  </data>
 </root>

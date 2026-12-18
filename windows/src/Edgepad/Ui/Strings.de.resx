@@ -954,4 +954,13 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Drop_SendTo" xml:space="preserve">
     <value>An {0} senden</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Laptop vom &amp;Handy aus dem Ruhezustand wecken lassen</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>Das Handy kann diesen Laptop dann über WLAN oder Ethernet aus dem Ruhezustand wecken. Windows fragt nach Administratorrechten, um „Wake on Magic Packet“ für die Netzwerkadapter dieses Laptops einzuschalten. Beim Ausschalten wird der vorherige Zustand wiederhergestellt.</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>Die Weck-Einstellung der Netzwerkadapter konnte nicht geändert werden.</value>
+  </data>
 </root>

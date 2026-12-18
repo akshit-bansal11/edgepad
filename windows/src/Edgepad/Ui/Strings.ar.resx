@@ -954,4 +954,13 @@
   <data name="Drop_SendTo" xml:space="preserve">
     <value>إرسال إلى {0}</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>السماح للهاتف بإيقاظ هذا الحاسوب من السكون (&amp;L)</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>سيتمكن هاتفك من إيقاظ هذا الحاسوب من السكون عبر Wi-Fi أو Ethernet. سيطلب Windows صلاحيات المسؤول لتشغيل Wake on Magic Packet لمحولات الشبكة في هذا الحاسوب. إيقاف هذا الخيار يعيدها كما كانت.</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>تعذّر تغيير إعداد الإيقاظ لمحولات الشبكة.</value>
+  </data>
 </root>

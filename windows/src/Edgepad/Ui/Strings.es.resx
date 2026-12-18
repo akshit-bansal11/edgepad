@@ -954,4 +954,13 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Enviar a {0}</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Permitir que el teléfono &amp;despierte este portátil</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>El teléfono podrá activar este portátil desde la suspensión por Wi-Fi o Ethernet. Windows pedirá permisos de administrador para activar Wake on Magic Packet en los adaptadores de red de este portátil. Al desactivarlo, vuelven a como estaban.</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>No se pudo cambiar el ajuste de activación de los adaptadores de red.</value>
+  </data>
 </root>

@@ -869,4 +869,10 @@
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Invia a {0}</value>
   </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Consenti al telefono di riattivare questo Mac</value>
+  </data>
+  <data name="Wake_Mac" xml:space="preserve">
+    <value>Per permettere al telefono di riattivare questo Mac, attiva "Riattiva per l'accesso alla rete" in Impostazioni di Sistema: Batteria > Opzioni su un portatile, Energia su un Mac desktop.</value>
+  </data>
 </root>
