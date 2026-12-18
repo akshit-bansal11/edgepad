@@ -14,7 +14,7 @@ final class DropCircle: NSView {
     private static let size: CGFloat = 56
     private static let grown: CGFloat = 1.3
     private static let margin: CGFloat = 12
-    private static let side = Self.size * Self.grown
+    private static let side = DropCircle.size * DropCircle.grown
 
     /// The phone files go to, as the owner reads it, for VoiceOver.
     var phone = "" {
