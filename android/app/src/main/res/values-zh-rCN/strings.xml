@@ -585,6 +585,7 @@
   <string name="notify_setting_hint">笔记本通知需要在笔记本的 Edgepad 菜单中打开同一开关。</string>
   <string name="phone_notify_setting">将手机通知发送到笔记本</string>
   <string name="phone_notify_access">Edgepad 需要通知使用权；如果 Android 阻止，请在 Edgepad 的应用信息页点按 ⋮，然后选择“允许受限制的设置”。</string>
+  <string name="auto_lock">手机断开时锁定笔记本</string>
   <string name="whats_new_title">新功能</string>
   <string name="whats_new_done">关闭</string>
   <string name="whats_new_542_looks">每个浮层都有了新样式，可分别设置字体、大小、布局和颜色。</string>

@@ -11,7 +11,7 @@ import me.akshitbansal.edgepad.protocol.TextKind
  * adds its token here, and nowhere else.
  */
 object PhoneFeatures {
-    private val always = setOf(Feature.BIG_FILES, Feature.MACRO_LIST, Feature.FOLDERS)
+    private val always = setOf(Feature.BIG_FILES, Feature.MACRO_LIST, Feature.FOLDERS, Feature.AUTO_LOCK)
 
     /**
      * Whether this phone names phonenotify: Send phone notifications to laptop is on and notification access is

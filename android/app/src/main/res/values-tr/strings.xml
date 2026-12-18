@@ -592,6 +592,7 @@
   <string name="notify_setting_hint">Dizüstü bildirimleri için dizüstündeki Edgepad menüsünde de aynı anahtarın açık olması gerekir.</string>
   <string name="phone_notify_setting">Telefon bildirimlerini dizüstüne gönder</string>
   <string name="phone_notify_access">Edgepad’in bildirim erişimine ihtiyacı var; Android engellerse Edgepad’in uygulama bilgileri sayfasında ⋮ simgesine dokunup Kısıtlanmış ayarlara izin ver’i seçin.</string>
+  <string name="auto_lock">Telefon bağlantısı koparsa dizüstünü kilitle</string>
   <string name="whats_new_title">Yenilikler</string>
   <string name="whats_new_done">Kapat</string>
   <string name="whats_new_542_looks">Her katmanın kendi yazı tipi, boyutu, düzeni ve renkleriyle yeni stilleri var.</string>

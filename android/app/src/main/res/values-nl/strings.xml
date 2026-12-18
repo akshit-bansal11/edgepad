@@ -597,6 +597,7 @@
   <string name="notify_setting_hint">Laptopmeldingen hebben dezelfde schakelaar nodig in het Edgepad-menu van de laptop.</string>
   <string name="phone_notify_setting">Telefoonmeldingen naar laptop sturen</string>
   <string name="phone_notify_access">Edgepad heeft meldingstoegang nodig; als Android die blokkeert, tik je in de app-info van Edgepad op ⋮ en kies je Beperkte instellingen toestaan.</string>
+  <string name="auto_lock">Laptop vergrendelen als de telefoon wegvalt</string>
   <string name="whats_new_title">Nieuw</string>
   <string name="whats_new_done">Sluiten</string>
   <string name="whats_new_542_looks">Elke overlay heeft nieuwe stijlen, met een eigen lettertype, grootte, indeling en kleuren.</string>

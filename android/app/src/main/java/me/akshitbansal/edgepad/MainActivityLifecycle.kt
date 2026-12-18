@@ -19,6 +19,7 @@ internal fun MainActivity.afterStart() {
     refreshPowerBanner()
     clipboard.bridge.start()
     manager.reconnect = settings.reconnect
+    manager.autoLock = settings.autoLock
     // This also starts a lost laptop's retries at once, which is what the reconnect screen wants.
     manager.foreground = true
     syncService()

@@ -543,7 +543,12 @@ internal fun MainActivity.goTo(next: Screen) {
             }
 
             Screen.ACCESSIBILITY -> {
-                AccessibilityScreen.build(ui, settings) { navigateBack() }
+                AccessibilityScreen.build(
+                    ui,
+                    settings,
+                    autoLockShown = manager.laptops.any { it.connected && Feature.AUTO_LOCK in it.state.features },
+                    onAutoLock = { manager.autoLock = it },
+                ) { navigateBack() }
             }
 
             Screen.CAPTURE_SETTINGS -> {

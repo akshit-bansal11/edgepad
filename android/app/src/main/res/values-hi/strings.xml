@@ -597,6 +597,7 @@
   <string name="notify_setting_hint">लैपटॉप की सूचनाओं के लिए लैपटॉप के Edgepad मेनू में यही स्विच चालू होना चाहिए।</string>
   <string name="phone_notify_setting">फ़ोन की सूचनाएँ लैपटॉप पर भेजें</string>
   <string name="phone_notify_access">Edgepad को सूचना ऐक्सेस चाहिए; अगर Android इसे रोके, तो Edgepad के ऐप जानकारी पेज पर ⋮ टैप करें और प्रतिबंधित सेटिंग की अनुमति दें चुनें।</string>
+  <string name="auto_lock">फ़ोन का कनेक्शन टूटने पर लैपटॉप लॉक करें</string>
   <string name="whats_new_title">नया क्या है</string>
   <string name="whats_new_done">बंद करें</string>
   <string name="whats_new_542_looks">हर ओवरले में नए स्टाइल हैं, जिनका अपना फ़ॉन्ट, आकार, लेआउट और रंग है।</string>

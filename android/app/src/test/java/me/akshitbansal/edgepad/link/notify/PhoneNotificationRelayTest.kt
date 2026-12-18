@@ -64,12 +64,15 @@ class PhoneNotificationRelayTest {
 
     @Test
     fun phonenotifyIsNamedOnlyWithTheSwitchAndInForceOnlyWhenTheLaptopNamesItToo() {
-        assertEquals(Frame.Text(TextKind.PHONE_FEATURES.id, "bigfiles/macrolist/folders"), PhoneFeatures.frame())
+        assertEquals(
+            Frame.Text(TextKind.PHONE_FEATURES.id, "bigfiles/macrolist/folders/autolock"),
+            PhoneFeatures.frame(),
+        )
         assertFalse(PhoneFeatures.on(Feature.PHONE_NOTIFY, setOf(Feature.PHONE_NOTIFY)))
 
         PhoneFeatures.phoneNotify = true
 
-        val named = "bigfiles/macrolist/folders/phonenotify"
+        val named = "bigfiles/macrolist/folders/autolock/phonenotify"
         assertEquals(Frame.Text(TextKind.PHONE_FEATURES.id, named), PhoneFeatures.frame())
         assertTrue(PhoneFeatures.on(Feature.PHONE_NOTIFY, setOf(Feature.PHONE_NOTIFY)))
         assertFalse("a laptop that does not advertise gets nothing", PhoneFeatures.on(Feature.PHONE_NOTIFY, emptySet()))

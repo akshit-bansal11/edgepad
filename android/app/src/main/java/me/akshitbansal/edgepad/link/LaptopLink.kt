@@ -5,6 +5,7 @@ import android.os.Looper
 import android.util.Log
 import me.akshitbansal.edgepad.link.blob.isBlob
 import me.akshitbansal.edgepad.link.net.Sas
+import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.FrameCodec
 import me.akshitbansal.edgepad.protocol.Pin
@@ -365,6 +366,12 @@ class LaptopLink(
         }
     }
 
+    /**
+     * Ends the link. A [Cause.ENDED] of a link the laptop accepted is this phone's own choice (Disconnect, a switch,
+     * the app going away), so ACTION 16 GOODBYE goes out first and an auto-lock laptop knows not to lock; every other
+     * cause sends nothing. The goodbye is written on a short thread once the writer has stopped, bounded by
+     * [GOODBYE_MS], and the transport closes after it: the caller and its events never wait for it.
+     */
     fun close(closure: Closure) {
         synchronized(lock) {
             if (closed) return
@@ -372,9 +379,18 @@ class LaptopLink(
         }
         main.removeCallbacks(slowAnswer)
         main.removeCallbacks(noAnswer)
-        transport.close()
-        pairingAnswer.offer(false)
         writer?.interrupt()
+        val s = streams
+        if (closure.cause == Cause.ENDED && handshakeDone && s != null) {
+            thread(name = "edgepad-goodbye") {
+                // Read again here: a writer open() started as this close ran is interrupted there, and waited for here.
+                sayGoodbye(writer, s.output)
+                transport.close()
+            }
+        } else {
+            transport.close()
+        }
+        pairingAnswer.offer(false)
         outbox.clear()
         CaptureInbox.abort(id)
         deliver { it.onClosed(this, closure) }
@@ -505,6 +521,34 @@ internal fun closureFor(request: Frame.PinRequest): LaptopLink.Closure? =
         LaptopLink.Closure(LaptopLink.Cause.PIN_LOCKED, request.lockedSeconds.toString())
     } else {
         null
+    }
+
+/** How long a goodbye waits for the writer to stop: a link still busy after this is stalled and is just closed. */
+internal const val GOODBYE_MS = 500L
+
+/**
+ * Writes ACTION 16 GOODBYE onto [output] once [writer] has stopped, so the two never interleave; true when it went
+ * out. A writer still in a write after [GOODBYE_MS] is a stalled link: nothing is written, and the laptop sees the
+ * close as a drop. Blocking, for [LaptopLink.close]'s short thread and for a test.
+ */
+internal fun sayGoodbye(
+    writer: Thread?,
+    output: OutputStream,
+): Boolean =
+    try {
+        writer?.join(GOODBYE_MS)
+        if (writer?.isAlive == true) {
+            false
+        } else {
+            output.write(FrameCodec.encode(ActionId.GOODBYE.frame()))
+            output.flush()
+            true
+        }
+    } catch (e: IOException) {
+        // The link broke first: the laptop sees a drop, which is all a broken link can give it.
+        false
+    } catch (e: InterruptedException) {
+        false
     }
 
 /**
