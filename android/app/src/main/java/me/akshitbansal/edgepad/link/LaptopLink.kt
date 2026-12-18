@@ -141,6 +141,11 @@ class LaptopLink(
     class Closure(
         val cause: Cause,
         val detail: String = "",
+        /**
+         * For [Cause.ENDED]: false when the user did not choose it (the screen went off and the app sat idle), so no
+         * GOODBYE goes and an auto-lock laptop treats it as a lost link. Otherwise it closes as any [Cause.ENDED].
+         */
+        val goodbye: Boolean = true,
     )
 
     /**
@@ -369,8 +374,9 @@ class LaptopLink(
     /**
      * Ends the link. A [Cause.ENDED] of a link the laptop accepted is this phone's own choice (Disconnect, a switch,
      * the app going away), so ACTION 16 GOODBYE goes out first and an auto-lock laptop knows not to lock; every other
-     * cause sends nothing. The goodbye is written on a short thread once the writer has stopped, bounded by
-     * [GOODBYE_MS], and the transport closes after it: the caller and its events never wait for it.
+     * cause, and an ENDED with [Closure.goodbye] false, sends nothing. The goodbye is written on a short thread once
+     * the writer has stopped, bounded by [GOODBYE_MS], and the transport closes after it: the caller and its events
+     * never wait for it.
      */
     fun close(closure: Closure) {
         synchronized(lock) {
@@ -381,7 +387,7 @@ class LaptopLink(
         main.removeCallbacks(noAnswer)
         writer?.interrupt()
         val s = streams
-        if (closure.cause == Cause.ENDED && handshakeDone && s != null) {
+        if (closure.cause == Cause.ENDED && closure.goodbye && handshakeDone && s != null) {
             thread(name = "edgepad-goodbye") {
                 // Read again here: a writer open() started as this close ran is interrupted there, and waited for here.
                 sayGoodbye(writer, s.output)

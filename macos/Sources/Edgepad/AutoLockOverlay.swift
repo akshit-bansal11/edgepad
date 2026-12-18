@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import EdgepadCore
 
 /// Auto-lock: when the phone has switched it on and its link is lost without a GOODBYE, a card at the top of the main
@@ -109,7 +110,12 @@ final class AutoLockOverlay: NSObject {
             watch.machine.onLocalInput()
         }
         if watch.machine.poll(nowMs: Self.nowMs()) == .lock {
-            InputInjector().chord(Dispatcher.lockChord)
+            // The lock is a typed shortcut, which macOS silently drops without these two grants.
+            if AXIsProcessTrusted() && CGPreflightPostEventAccess() {
+                InputInjector().chord(Dispatcher.lockChord)
+            } else {
+                Log.write("Auto-lock could not lock this Mac: Accessibility or event posting is not allowed")
+            }
         }
         update()
     }

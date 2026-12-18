@@ -365,9 +365,8 @@ internal sealed class LinuxSession : IDisposable
             PhoneNotifySetting.Changed += phoneNotify;
             phoneNotify();
 
-            // Auto-lock: GOODBYE marks this end as meant, so it never locks; CONTROL 15 only where this laptop can lock.
+            // Auto-lock: GOODBYE marks this end as meant, so it never locks. CONTROL 15 is the host's (dispatcher.AutoLock).
             dispatcher.Goodbye = () => Mark(SessionEnd.Goodbye);
-            dispatcher.AutoLock = LinuxAutoLock.Available ? LinuxAutoLock.Shared.SetEnabled : null;
 
             // The apps the phone may pick from: a pick is a token into a list built here, never a path from the phone.
             dispatcher.Apps = new AppPicker(new DesktopEntryCatalog(), macros(), sender, ended.Token);
@@ -693,13 +692,18 @@ internal sealed class LinuxSession : IDisposable
         var bare = notification with { App = "", Title = "", Body = "" };
         Notifier.ShowPhone(
             notification,
-            notification.CanReply ? () => Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = ReplyAsync(bare)) : null);
+            notification.CanReply ? () => Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = ReplyAsync(bare)) : null,
+            ended.Token);
     }
 
-    /// <summary>On the UI thread: asks for the reply and sends it as TEXT 52 only when Send is pressed.</summary>
+    /// <summary>
+    /// On the UI thread: asks for the reply and sends it as TEXT 52 only when Send is pressed, and only to this session
+    /// while it lasts: a reply to an ended one is dropped, never sent to whichever phone came next.
+    /// </summary>
     private async Task ReplyAsync(PhoneNotification bare)
     {
-        if (await Dialogs.Ask(LinuxStrings.Notify_Reply, LinuxStrings.Notify_Send, NotifyMessage.MaxBodyCodePoints) is { } text)
+        if (await Dialogs.Ask(LinuxStrings.Notify_Reply, LinuxStrings.Notify_Send, NotifyMessage.MaxBodyCodePoints) is { } text
+            && !ended.IsCancellationRequested)
         {
             Guarded(() => frames.Send(new Text((byte)TextKind.NotifyReply, bare.Reply(text))));
         }

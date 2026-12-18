@@ -30,7 +30,7 @@ public sealed class NotificationMonitorTests
         var (monitor, sent) = Make(setting, phone);
         using (monitor)
         {
-            monitor.Deliver("Mail", "Hello", "World");
+            monitor.Deliver("Mail", "mail-app", "Hello", "World");
         }
 
         Assert.Equal(expected, sent.Count == 1);
@@ -42,19 +42,22 @@ public sealed class NotificationMonitorTests
         var (monitor, sent) = Make(setting: true, phone: true);
         using (monitor)
         {
-            monitor.Deliver("Mail", "Subject\nline", "Body");
+            monitor.Deliver("Mail", "mail-app", "Subject\nline", "Body");
         }
 
         Assert.Equal("Mail\nSubject line\nBody", Assert.Single(sent).Text);
     }
 
-    [Fact]
-    public void EdgepadsOwnNotificationsAreIgnored()
+    // A phone notification is posted under the phone app's name, so only the icon tells it is Edgepad's: else it echoes back.
+    [Theory]
+    [InlineData("Edgepad", "Edgepad update available")]
+    [InlineData("WhatsApp", "Asha")]
+    public void EdgepadsOwnNotificationsAreIgnored(string app, string title)
     {
         var (monitor, sent) = Make(setting: true, phone: true);
         using (monitor)
         {
-            monitor.Deliver("Edgepad", "Edgepad update available", "Click to open");
+            monitor.Deliver(app, Notifier.OwnIcon, title, "Click to open");
         }
 
         Assert.Empty(sent);
@@ -66,7 +69,7 @@ public sealed class NotificationMonitorTests
         var (monitor, sent) = Make(setting: true, phone: true);
         using (monitor)
         {
-            monitor.Deliver("Mail", "", "\n");
+            monitor.Deliver("Mail", "mail-app", "", "\n");
         }
 
         Assert.Empty(sent);
@@ -79,9 +82,9 @@ public sealed class NotificationMonitorTests
         var (monitor, sent) = Make(setting: true, phone: true, () => now);
         using (monitor)
         {
-            monitor.Deliver("Mail", "A", "one");
-            monitor.Deliver("Mail", "A", "one");
-            monitor.Deliver("Mail", "B", "two");
+            monitor.Deliver("Mail", "mail-app", "A", "one");
+            monitor.Deliver("Mail", "mail-app", "A", "one");
+            monitor.Deliver("Mail", "mail-app", "B", "two");
         }
 
         Assert.Equal(["1", "2"], sent.Select(s => s.Label));

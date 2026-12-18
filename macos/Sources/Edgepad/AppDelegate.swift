@@ -169,10 +169,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         host.onFolderAnnounced = { [weak self] files in self?.transfers.expect(files: files) }
         host.onTransferHeld = { [weak self] held in self?.transfers.held(held) }
-        host.onPhoneNotification = { [weak self] notification in self?.notifier?.showPhone(notification) }
-        notifier?.onReply = { [weak host] id, text in
+        host.onPhoneNotification = { [weak self] notification, card in
+            self?.notifier?.showPhone(notification, card: card)
+        }
+        host.onPhoneCardsGone = { [weak self] cards in self?.notifier?.withdrawPhone(cards: cards) }
+        notifier?.onReply = { [weak host] card, text in
             guard !text.isEmpty else { return }
-            host?.replyToPhone(id: id, text: text)
+            host?.replyToPhone(card: card, text: text)
         }
         transfers.onPause = { [weak host] sending in host?.pauseTransfer(sending: sending) ?? false }
         transfers.onResume = { [weak host] sending in host?.resumeTransfer(sending: sending) ?? false }

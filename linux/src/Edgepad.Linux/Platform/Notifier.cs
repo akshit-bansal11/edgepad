@@ -17,6 +17,9 @@ internal static class Notifier
     private const string ReplyAction = "reply";
     private const string AppName = "Edgepad";
 
+    /// <summary>The icon every notification Edgepad posts carries; the monitor knows its own by it.</summary>
+    internal const string OwnIcon = "edgepad";
+
     private static readonly Bus Session = Bus.OnSession();
 
     // The one action to act on, by notification id, until it is invoked or the notification is closed.
@@ -34,35 +37,62 @@ internal static class Notifier
     /// connection owns. A desktop that shows no actions just never calls it.
     /// </summary>
     public static void SendClickable(string summary, string body, Action onClick) =>
-        SendWithAction(AppName, summary, body, (DefaultAction, "Open"), onClick);
+        SendWithAction(AppName, summary, body, (DefaultAction, "Open"), onClick, CancellationToken.None);
 
     /// <summary>
     /// A notification from the phone, under the phone app's name. With <paramref name="onReply"/> it carries a Reply
-    /// action, run like a click; a desktop that shows no actions offers no reply. Nothing of it is kept or logged.
+    /// action, run like a click; a desktop that shows no actions offers no reply. It is closed, and its reply dropped,
+    /// when <paramref name="sessionEnded"/> is cancelled: a reply could no longer reach the phone that sent it. Nothing
+    /// of it is kept or logged.
     /// </summary>
-    public static void ShowPhone(PhoneNotification notification, Action? onReply)
+    public static void ShowPhone(PhoneNotification notification, Action? onReply, CancellationToken sessionEnded)
     {
         var app = string.IsNullOrWhiteSpace(notification.App) ? AppName : notification.App;
         var summary = string.IsNullOrWhiteSpace(notification.Title) ? app : notification.Title;
-        if (onReply is null)
-        {
-            ThreadPool.QueueUserWorkItem(_ => Session.Call(c => Build(c, app, summary, notification.Body, null)));
-        }
-        else
-        {
-            SendWithAction(app, summary, notification.Body, (ReplyAction, LinuxStrings.Notify_Reply), onReply);
-        }
+        var action = onReply is null ? ((string Key, string Label)?)null : (ReplyAction, LinuxStrings.Notify_Reply);
+        SendWithAction(app, summary, notification.Body, action, onReply, sessionEnded);
     }
 
-    private static void SendWithAction(string app, string summary, string body, (string Key, string Label) action, Action run) =>
+    private static void SendWithAction(
+        string app, string summary, string body, (string Key, string Label)? action, Action? run, CancellationToken gone) =>
         ThreadPool.QueueUserWorkItem(work =>
         {
-            WatchClicks();
+            if (action is not null)
+            {
+                WatchClicks();
+            }
+
             if (Session.Call(c => Build(c, app, summary, body, action), (Message reply, object? _) => reply.GetBodyReader().ReadUInt32(), out var id))
             {
-                Clicks[id] = (action.Key, run);
+                if (action is { } offered && run is not null)
+                {
+                    Clicks[id] = (offered.Key, run);
+                }
+
+                // Runs at once if it ended meanwhile. Lives as long as the session's token, one per notification it showed.
+                _ = gone.Register(() => Close(id));
             }
         });
+
+    /// <summary>Closes notification <paramref name="id"/> and forgets its action.</summary>
+    private static void Close(uint id)
+    {
+        _ = Clicks.TryRemove(id, out _);
+        ThreadPool.QueueUserWorkItem(_ => Session.Call(c => BuildClose(c, id)));
+    }
+
+    private static MessageBuffer BuildClose(DBusConnection c, uint id)
+    {
+        using var writer = c.GetMessageWriter();
+        writer.WriteMethodCallHeader(
+            destination: Service,
+            path: "/org/freedesktop/Notifications",
+            @interface: Service,
+            member: "CloseNotification",
+            signature: "u");
+        writer.WriteUInt32(id);
+        return writer.CreateMessage();
+    }
 
     // One connection for the process, opened the first time a clickable notification goes out. A failure, or the
     // session bus going away (a restart), closes it, and the next clickable notification opens a new one.
@@ -153,7 +183,7 @@ internal static class Notifier
             signature: "susssasa{sv}i");
         writer.WriteString(app);
         writer.WriteUInt32(0);
-        writer.WriteString("edgepad");
+        writer.WriteString(OwnIcon);
         writer.WriteString(Markup(summary));
         writer.WriteString(Markup(body));
         var actions = writer.WriteArrayStart(DBusType.String);

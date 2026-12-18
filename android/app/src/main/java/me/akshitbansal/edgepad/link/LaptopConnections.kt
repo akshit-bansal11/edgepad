@@ -311,10 +311,13 @@ class LaptopConnections(
 
     /**
      * Closes every link with [cause], for the linger and for the app going away. A laptop already lost and waiting is
-     * left as it is, so coming back still tries it.
+     * left as it is, so coming back still tries it. [goodbye] false is the linger's: see [LaptopLink.Closure.goodbye].
      */
-    fun closeAll(cause: LaptopLink.Cause) {
-        all.forEach { it.link?.close(LaptopLink.Closure(cause)) }
+    fun closeAll(
+        cause: LaptopLink.Cause,
+        goodbye: Boolean = true,
+    ) {
+        all.forEach { it.link?.close(LaptopLink.Closure(cause, goodbye = goodbye)) }
     }
 
     /**

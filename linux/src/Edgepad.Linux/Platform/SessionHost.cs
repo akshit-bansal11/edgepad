@@ -107,12 +107,13 @@ internal sealed class SessionHost(
         LinuxSession session;
         try
         {
+            var dispatcher = new Dispatcher(platform, platform) { MediaSwitch = platform.SwitchMedia, Annotating = () => platform.Annotating };
             session = new LinuxSession(
                 link,
                 trust,
                 pin,
                 askTrust,
-                new Dispatcher(platform, platform) { MediaSwitch = platform.SwitchMedia, Annotating = () => platform.Annotating },
+                dispatcher,
                 platform.Dispose,
                 platform.ProbePad,
                 platform.StartReporting,
@@ -131,6 +132,20 @@ internal sealed class SessionHost(
                 },
                 OnSessionEnded,
                 LiveFor);
+
+            // CONTROL 15, only where this laptop can lock, and only from the connected phone: never from a candidate or a
+            // replaced one still unwinding.
+            if (LinuxAutoLock.Available)
+            {
+                var own = session;
+                dispatcher.AutoLock = on =>
+                {
+                    if (ReferenceEquals(Live(), own))
+                    {
+                        LinuxAutoLock.Shared.SetEnabled(on);
+                    }
+                };
+            }
         }
         catch
         {

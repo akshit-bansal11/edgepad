@@ -14,7 +14,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     private let center = UNUserNotificationCenter.current()
     private let onClick: (String) -> Void
 
-    /// Told the phone's notification id and the owner's reply text, on the main queue. Never logged.
+    /// Told the phone card's key and the owner's reply text, on the main queue. Never logged.
     var onReply: ((String, String) -> Void)?
 
     init(onClick: @escaping (String) -> Void) {
@@ -41,7 +41,8 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
     }
 
     /// Shows what the phone sent, as it sent it; a Reply action only when the phone's notification has one.
-    func showPhone(_ notification: PhoneNotification) {
+    /// `card` is the key the host gave it, which a reply comes back by.
+    func showPhone(_ notification: PhoneNotification, card: String) {
         let content = UNMutableNotificationContent()
         content.title = notification.title.isEmpty ? notification.app : notification.title
         content.subtitle = notification.title.isEmpty ? "" : notification.app
@@ -50,11 +51,15 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
             content.categoryIdentifier = Self.replyCategory
         }
         center.add(
-            UNNotificationRequest(identifier: Self.phonePrefix + notification.id, content: content, trigger: nil))
+            UNNotificationRequest(identifier: Self.phonePrefix + card, content: content, trigger: nil))
     }
 
     func withdraw(id: String) {
         center.removeDeliveredNotifications(withIdentifiers: [id])
+    }
+
+    func withdrawPhone(cards: [String]) {
+        center.removeDeliveredNotifications(withIdentifiers: cards.map { Self.phonePrefix + $0 })
     }
 
     func userNotificationCenter(
@@ -72,9 +77,9 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         if id.hasPrefix(Self.phonePrefix) {
             // A phone notification is only ever answered, never opened: the app it belongs to is on the phone.
             if response.actionIdentifier == Self.replyAction, let typed = response as? UNTextInputNotificationResponse {
-                let phoneId = String(id.dropFirst(Self.phonePrefix.count))
+                let card = String(id.dropFirst(Self.phonePrefix.count))
                 let text = typed.userText
-                DispatchQueue.main.async { self.onReply?(phoneId, text) }
+                DispatchQueue.main.async { self.onReply?(card, text) }
             }
         } else {
             DispatchQueue.main.async { self.onClick(id) }

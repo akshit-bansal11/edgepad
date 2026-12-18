@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.link.notify
 
 import android.app.Notification
 import me.akshitbansal.edgepad.protocol.FrameCodec
+import java.security.SecureRandom
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
@@ -41,7 +42,7 @@ class PhoneNotificationRelay(
     /** Whether a notification would go anywhere: the service does nothing more when false. */
     val active: Boolean get() = targets.isNotEmpty()
 
-    private var next = 0
+    private val random = SecureRandom()
 
     /** One notification posted on this phone. [key] is its system key; [reply] answers it, or null for none. */
     fun posted(
@@ -58,7 +59,9 @@ class PhoneNotificationRelay(
         }
         val data = Wire.encode(app, title, body) ?: return
         if (!limiter.allow(data.contentHashCode())) return
-        val id = (next++ and Int.MAX_VALUE).toString(Character.MAX_RADIX)
+        // Random, not a count: a count restarts with the process, and a laptop still showing an older card would then
+        // answer whichever notification took that number since.
+        val id = random.nextLong().toULong().toString(Character.MAX_RADIX)
         if (reply == null) replies.forget(key) else replies.put(id, key, reply)
         val label = Wire.label(id, reply != null)
         run { for (target in to) target.send(label, data) }

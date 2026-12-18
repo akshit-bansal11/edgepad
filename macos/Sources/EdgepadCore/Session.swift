@@ -593,9 +593,18 @@ public final class Session {
         guard let inputBlocked, !isEnded, stage == .live else { return }
         let state = inputBlocked() ? "blocked" : "ok"
         guard state != lastInputState else { return }
+        let changed = lastInputState != nil
         lastInputState = state
         send(.text(kind: TextKind.inputState.rawValue, value: state))
+        // Auto-lock types the lock shortcut, so a grant or a revoke changes whether autolock is named.
+        if changed, dispatcher.autoLock != nil, !isEnded {
+            send(.text(kind: TextKind.features.rawValue, value: liveFeatures().joined(separator: "/")))
+        }
     }
+
+    /// FEATURE autolock: the app's auto-lock takes CONTROL 15 and this Mac can type the lock shortcut now. Without
+    /// Accessibility or event posting the lock would silently not happen, so the phone is not offered the switch.
+    private var canAutoLock: Bool { dispatcher.autoLock != nil && !(inputBlocked?() ?? false) }
 
     /// What the phone's dials start from, in the order docs/PROTOCOL.md describes.
     private func reportState() {
@@ -803,7 +812,7 @@ public final class Session {
             dispatcher.offersMacroList = true
         }
         // The phone sends AUTO_LOCK only to a Mac that names it, and only the app's auto-lock can take it.
-        if dispatcher.autoLock != nil {
+        if canAutoLock {
             features.append(Feature.autoLock.rawValue)
         }
         // Files past 2 GiB on Wi-Fi and USB, checked a block at a time; in force only when the phone names it too.
@@ -856,8 +865,9 @@ public final class Session {
     /// what HELLO said, and the dashboard's are added.
     private func liveFeatures() -> [String] {
         let power = Set(PowerControl.features([.sleep, .hibernate, .restart, .shutDown]))
-        return baseFeatures.filter { !power.contains($0) } + PowerControl.features(dispatcher.power?.caps ?? [])
-            + (dashboard?.features() ?? [])
+        let autoLock = Feature.autoLock.rawValue
+        return baseFeatures.filter { !power.contains($0) && $0 != autoLock } + (canAutoLock ? [autoLock] : [])
+            + PowerControl.features(dispatcher.power?.caps ?? []) + (dashboard?.features() ?? [])
     }
 
     /// An Integrations switch moved: the dashboard is made again on what is on now, and the phone is sent FEATURES and

@@ -522,8 +522,18 @@ internal sealed class Session(
                 {
                     if (notify.ShowPhone())
                     {
-                        // The reply leaves the UI thread first: a slow link must not hold the card up.
-                        notify.Show(shown, text => Task.Run(() => Guarded(() => Send(new Text((byte)TextKind.NotifyReply, FrameCodec.Truncate(shown.Reply(text)))))));
+                        // The card is tied to this session: its reply goes only here, never once it ended, and its end
+                        // takes the card down. The reply leaves the UI thread first: a slow link must not hold the card up.
+                        notify.Show(
+                            shown,
+                            text =>
+                            {
+                                if (!ended.IsCancellationRequested)
+                                {
+                                    Task.Run(() => Guarded(() => Send(new Text((byte)TextKind.NotifyReply, FrameCodec.Truncate(shown.Reply(text))))));
+                                }
+                            },
+                            ended.Token);
                     }
                 };
             }

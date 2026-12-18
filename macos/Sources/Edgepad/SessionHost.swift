@@ -155,26 +155,53 @@ final class SessionHost {
         current?.dashboardChanged()
     }
 
-    /// Shows a phone's notification. Handed to a session only while "Show phone notifications" is on.
-    var onPhoneNotification: ((PhoneNotification) -> Void)?
+    /// Shows a phone's notification as `card`, the key its reply comes back by. Handed to a session only while "Show
+    /// phone notifications" is on.
+    var onPhoneNotification: ((PhoneNotification, String) -> Void)?
 
-    /// The handler a session gets for the switch as it stands: nil while it is off, so the feature is not named.
-    private func phoneNotificationHandler() -> ((PhoneNotification) -> Void)? {
+    /// Takes down the cards of a session that ended: their replies could no longer reach the phone that sent them.
+    var onPhoneCardsGone: (([String]) -> Void)?
+
+    /// Most phone cards kept answerable; past it the oldest goes.
+    private static let maxPhoneCards = 20
+
+    /// Each phone card on screen, by its key: the phone's own id and the session that sent it. A reply goes only to
+    /// that session, and only while it is the phone in use, so an old card never answers another phone's chat.
+    private var phoneCards: [UInt64: (id: String, from: ObjectIdentifier)] = [:]
+    private var nextPhoneCard: UInt64 = 0
+
+    /// The handler `session` gets for the switch as it stands: nil while it is off, so the feature is not named.
+    private func phoneNotificationHandler(_ session: Session) -> ((PhoneNotification) -> Void)? {
         guard PhoneNotifySetting.isOn() else { return nil }
-        return { [weak self] notification in self?.onPhoneNotification?(notification) }
+        return { [weak self, weak session] notification in
+            guard let self, let session else { return }
+            let card = self.nextPhoneCard
+            self.nextPhoneCard += 1
+            self.phoneCards[card] = (notification.id, ObjectIdentifier(session))
+            if self.phoneCards.count > Self.maxPhoneCards, let oldest = self.phoneCards.keys.min() {
+                self.phoneCards[oldest] = nil
+                self.onPhoneCardsGone?([String(oldest)])
+            }
+            self.onPhoneNotification?(notification, String(card))
+        }
     }
 
     /// "Show phone notifications" moved: every session hears it, and a live phone is sent FEATURES afresh.
     func phoneNotifyChanged() {
-        current?.phoneNotifyChanged(phoneNotificationHandler())
+        if let current {
+            current.phoneNotifyChanged(phoneNotificationHandler(current))
+        }
         for candidate in candidates {
-            candidate.session.phoneNotifyChanged(phoneNotificationHandler())
+            candidate.session.phoneNotifyChanged(phoneNotificationHandler(candidate.session))
         }
     }
 
-    /// The owner's reply to the phone's notification `id`, for the phone in use only.
-    func replyToPhone(id: String, text: String) {
-        current?.replyToPhone(id: id, text: text)
+    /// The owner's reply on phone card `card`: sent only to the session that showed it, while it is the phone in use.
+    func replyToPhone(card: String, text: String) {
+        guard let key = UInt64(card), let shown = phoneCards.removeValue(forKey: key), let current,
+            ObjectIdentifier(current) == shown.from
+        else { return }
+        current.replyToPhone(id: shown.id, text: text)
     }
 
     /// `pin` is the store the owner's Security panel changes, so the lockout counts and the check that a PIN changed
@@ -295,7 +322,6 @@ final class SessionHost {
         dispatcher.sending = fileSender
         // One platform object for the app, so a countdown already up outlives the phone that started it.
         dispatcher.power = PowerControl(platform: macPower)
-        dispatcher.showPhoneNotification = phoneNotificationHandler()
         let ask = askTrust
         let status = onStatus
         // Made only once the phone is live, so a connection still in its handshake is never counted as a phone.
@@ -344,6 +370,8 @@ final class SessionHost {
             guard let self, let session, self.current === session else { return }
             self.autoLock.setEnabled(on)
         }
+        // Set here, not before the session is made: each card it shows is tied to this session.
+        dispatcher.showPhoneNotification = phoneNotificationHandler(session)
         dispatcher.goodbye = { [weak self, weak session] in
             guard let session else { return }
             self?.saidGoodbye.insert(ObjectIdentifier(session))
@@ -502,6 +530,11 @@ final class SessionHost {
     /// in use, which the candidate's question or refusal replaced.
     private func sessionEnded(_ ended: Session) {
         fileTransfers[ObjectIdentifier(ended)] = nil
+        let cards = phoneCards.filter { $0.value.from == ObjectIdentifier(ended) }.map(\.key)
+        if !cards.isEmpty {
+            cards.forEach { phoneCards[$0] = nil }
+            onPhoneCardsGone?(cards.map { String($0) })
+        }
         let goodbye = saidGoodbye.remove(ObjectIdentifier(ended)) != nil
         if !endingLocally {
             autoLock.ended(address: ended.address, live: ended.isLive, current: current === ended, goodbye: goodbye)

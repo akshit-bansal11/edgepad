@@ -312,6 +312,32 @@ final class SessionTests: SessionTestCase {
         XCTAssertEqual(transport.frames().last, .text(kind: TextKind.inputState.rawValue, value: "ok"))
     }
 
+    func testAutoLockIsNamedOnlyWhileInputWorksAndAChangeIsAdvertised() {
+        var blocked = true
+        dispatcher.autoLock = { _ in }
+        let session = makeSession(inputBlocked: { blocked })
+        session.receive(FrameCodec.encode(.hello(version: ProtocolConstants.version)))
+        XCTAssertFalse(lastFeatures().contains(Substring(Feature.autoLock.rawValue)))
+
+        blocked = false
+        session.sendInputState()
+        XCTAssertTrue(lastFeatures().contains(Substring(Feature.autoLock.rawValue)))
+
+        blocked = true
+        session.sendInputState()
+        XCTAssertFalse(lastFeatures().contains(Substring(Feature.autoLock.rawValue)))
+    }
+
+    /// The tokens of the newest FEATURES the session sent.
+    private func lastFeatures() -> [Substring] {
+        for frame in transport.frames().reversed() {
+            if case .text(let kind, let value) = frame, kind == TextKind.features.rawValue {
+                return value.split(separator: "/")
+            }
+        }
+        return []
+    }
+
     func testALiveSessionEndsOnTheSixtiethPollWithNoFrame() {
         let session = connectedSession()
         for _ in 0..<59 { session.poll() }

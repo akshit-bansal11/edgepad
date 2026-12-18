@@ -15,20 +15,27 @@ internal sealed class PhoneToast : IDisposable
     private Card? card;
     private volatile bool disposed;
 
+    // The session the card on screen came from; its end takes the card down, since a reply could no longer reach that phone.
+    private CancellationToken shownFrom;
+    private CancellationTokenRegistration endsWith;
+
     public PhoneToast() => ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
 
+    /// <param name="notification">What the phone sent.</param>
     /// <param name="reply">Sends the typed text as the reply; called on the UI thread.</param>
-    public void Show(PhoneNotification notification, Action<string> reply)
+    /// <param name="sessionEnded">Cancelled when the session that sent it ends.</param>
+    public void Show(PhoneNotification notification, Action<string> reply, CancellationToken sessionEnded)
     {
         if (!disposed)
         {
-            ui.Post(_ => Present(notification, reply), null);
+            ui.Post(_ => Present(notification, reply, sessionEnded), null);
         }
     }
 
     public void Dispose()
     {
         disposed = true;
+        endsWith.Dispose();
         if (card is not { } open)
         {
             return;
@@ -45,12 +52,22 @@ internal sealed class PhoneToast : IDisposable
         }
     }
 
-    private void Present(PhoneNotification notification, Action<string> reply)
+    private void Present(PhoneNotification notification, Action<string> reply, CancellationToken sessionEnded)
     {
-        if (disposed)
+        if (disposed || sessionEnded.IsCancellationRequested)
         {
             return;
         }
+
+        endsWith.Dispose();
+        shownFrom = sessionEnded;
+        endsWith = sessionEnded.Register(() =>
+        {
+            if (!disposed)
+            {
+                ui.Post(_ => Withdraw(sessionEnded), null);
+            }
+        });
 
         // A card built for the other theme is thrown away: its buttons hold the palette they were made with.
         if (card is { } stale && stale.Palette != Palette.Current)
@@ -71,6 +88,15 @@ internal sealed class PhoneToast : IDisposable
             var broken = card;
             card = null;
             broken?.Dispose();
+        }
+    }
+
+    /// <summary>Takes the card down if it still shows a notification from the session that ended.</summary>
+    private void Withdraw(CancellationToken sessionEnded)
+    {
+        if (!disposed && sessionEnded == shownFrom)
+        {
+            card?.Clear();
         }
     }
 
@@ -242,7 +268,7 @@ internal sealed class PhoneToast : IDisposable
         }
 
         /// <summary>Hides the card and lets go of everything it showed.</summary>
-        private void Clear()
+        public void Clear()
         {
             hide.Stop();
             reply = null;
