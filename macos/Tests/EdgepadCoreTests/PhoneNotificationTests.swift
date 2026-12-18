@@ -20,8 +20,10 @@ final class PhoneNotificationTests: XCTestCase {
     }
 
     func testFieldsOverTheirCapsAreCut() throws {
-        let body = String(repeating: "a", count: 50) + "\n" + String(repeating: "t", count: 70) + "\n"
-            + String(repeating: "b", count: 250)
+        let app = String(repeating: "a", count: 50)
+        let title = String(repeating: "t", count: 70)
+        let text = String(repeating: "b", count: 250)
+        let body = app + "\n" + title + "\n" + text
         let notification = try XCTUnwrap(decode("1/", body))
 
         XCTAssertEqual(notification.app, String(repeating: "a", count: PhoneNotification.maxAppCodePoints))

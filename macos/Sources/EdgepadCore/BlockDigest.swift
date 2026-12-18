@@ -5,8 +5,8 @@ import Foundation
 /// last block short. A file is then checked a block at a time, so a resume trusts the blocks it already has digests for
 /// and re-reads only the unfinished tail. Held to protocol/transfer-vectors.txt, which the C# and Kotlin twins read
 /// too.
-enum BlockDigest {
-    static let blockBytes = 8 * 1024 * 1024
+public enum BlockDigest {
+    public static let blockBytes = 8 * 1024 * 1024
 
     /// The file digest from the block digests, in order. No blocks (an empty file) is SHA-256 of nothing.
     static func combine(_ digests: [[UInt8]]) -> [UInt8] {
