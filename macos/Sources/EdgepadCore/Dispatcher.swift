@@ -89,9 +89,9 @@ public final class Dispatcher {
     /// The label of the notification blob in progress, held only until its end.
     private var notificationLabel = ""
 
-    /// Answers a TEXT MACRO_LIST_ASK (start, query) with one TEXT MACRO_PAGE. Set by the session, which holds the
-    /// list, like `openApps`; without one the ask is dropped and counted.
-    public var macroListAsk: ((Int, String) -> Void)?
+    /// Answers a TEXT MACRO_LIST_ASK (start, folder, query) with one TEXT MACRO_PAGE. Set by the session, which holds
+    /// the list, like `openApps`; without one the ask is dropped and counted.
+    public var macroListAsk: ((Int, Int, String) -> Void)?
 
     /// Sends the icons a TEXT MACRO_ICONS_ASK asked for (side, macro indexes), through the same chunks as WANT_ICONS.
     /// Set by the session; without one the ask is dropped and counted.
@@ -268,7 +268,7 @@ public final class Dispatcher {
             }
             if kind == TextKind.macroListAsk.rawValue {
                 guard macroListOn, let macroListAsk, let asked = MacroWire.parseAsk(value) else { return false }
-                macroListAsk(asked.start, asked.query)
+                macroListAsk(asked.start, asked.folder, asked.query)
                 return true
             }
             if kind == TextKind.macroIconsAsk.rawValue {

@@ -25,7 +25,9 @@ final class MacroListVectorTests: XCTestCase {
         case "MACROPAGE":
             return page(arguments)
         case "MACROASK":
-            return MacroWire.parseAsk(MacroVectorTests.unescape(arguments)).map { "\($0.start)|\($0.query)" }
+            return MacroWire.parseAsk(MacroVectorTests.unescape(arguments)).map {
+                "\($0.start)|\($0.folder)|\($0.query)"
+            }
         case "MACRORUN":
             return MacroWire.parseRun(MacroVectorTests.unescape(arguments)).map {
                 "\($0.close ? "close" : "run") \($0.index)"
@@ -43,7 +45,7 @@ final class MacroListVectorTests: XCTestCase {
     private static func page(_ arguments: String) -> String {
         let fields = arguments.components(separatedBy: " :: ")
         let folders = (1...MacroStore.maxFolders).map { MacroFolder(name: "F\($0)") }
-        let list = MacroVectorTests.unescape(fields[2])
+        let list = MacroVectorTests.unescape(fields[3])
         let macros = (list.isEmpty ? [] : list.components(separatedBy: " ;; ")).map { entry -> Macro in
             let parts = entry.split(separator: " ", maxSplits: 2).map(String.init)
             let number = Int(parts[1]) ?? 0
@@ -52,6 +54,7 @@ final class MacroListVectorTests: XCTestCase {
                 folder: number == 0 ? nil : folders[number - 1].name)
         }
         return MacroWire.page(
-            macros, folders: folders, start: Int(fields[0]) ?? 0, query: MacroVectorTests.unescape(fields[1]))
+            macros, folders: folders, start: Int(fields[0]) ?? 0, folder: Int(fields[1]) ?? 0,
+            query: MacroVectorTests.unescape(fields[2]))
     }
 }

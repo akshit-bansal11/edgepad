@@ -239,7 +239,7 @@ public sealed class MacroStoreTests : IDisposable
         var seen = new List<int>();
         while (seen.Count < IMacroRunner.MaxMacros)
         {
-            var page = MacroWire.Page(store.Macros, store.Folders, seen.Count, string.Empty);
+            var page = MacroWire.Page(store.Macros, store.Folders, seen.Count, 0, string.Empty);
             Assert.True(Encoding.UTF8.GetByteCount(page) <= FrameCodec.MaxTextBytes, $"{Encoding.UTF8.GetByteCount(page)} bytes");
             var parts = page.Split('/', 3);
             Assert.Equal(seen.Count.ToString(CultureInfo.InvariantCulture), parts[0]);
@@ -265,8 +265,8 @@ public sealed class MacroStoreTests : IDisposable
         var store = NewStore();
         store.Save([new Macro("Tea\tmilk", "one.exe", null), new Macro("Lunch\nbox", "two.exe", null), new Macro("Salt, pepper", "three.exe", null)]);
 
-        Assert.Equal("0/3/a0/0\tTea milk\na0/1\tLunch box\na0/2\tSalt, pepper", MacroWire.Page(store.Macros, store.Folders, 0, string.Empty));
-        Assert.Equal("0/1/a0/2\tSalt, pepper", MacroWire.Page(store.Macros, store.Folders, 0, ", "));
+        Assert.Equal("0/3/a0/0\tTea milk\na0/1\tLunch box\na0/2\tSalt, pepper", MacroWire.Page(store.Macros, store.Folders, 0, 0, string.Empty));
+        Assert.Equal("0/1/a0/2\tSalt, pepper", MacroWire.Page(store.Macros, store.Folders, 0, 0, ", "));
     }
 
     [Fact]

@@ -159,10 +159,10 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
     public bool PhoneNotifyOn => ShowPhoneNotification is not null && PhoneFeatures.Contains(Feature.PhoneNotify);
 
     /// <summary>
-    /// Answers a TEXT 53 ask (start, query) with one TEXT 54 page. Set by the session, which holds the list, like
+    /// Answers a TEXT 53 ask (start, folder, query) with one TEXT 54 page. Set by the session, which holds the list, like
     /// <see cref="OpenApps"/>; without one the ask is dropped and counted.
     /// </summary>
-    public Action<int, string>? MacroListAsk { get; set; }
+    public Action<int, int, string>? MacroListAsk { get; set; }
 
     /// <summary>
     /// Sends the icons a TEXT 56 asked for (side, macro indexes), through the same chunks as WANT_ICONS. Set by the session;
@@ -283,7 +283,7 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         Text t when t.Kind == (byte)TextKind.MacroRun =>
             MacroListOn && MacroWire.TryParseRun(t.Value, out var close, out var index) && (close ? macros.Close(index) : macros.Run(index)),
         Text t when t.Kind == (byte)TextKind.MacroListAsk =>
-            MacroListOn && MacroListAsk is { } ask && MacroWire.TryParseAsk(t.Value, out var start, out var query) && Do(() => ask(start, query)),
+            MacroListOn && MacroListAsk is { } ask && MacroWire.TryParseAsk(t.Value, out var start, out var folder, out var query) && Do(() => ask(start, folder, query)),
         Text t when t.Kind == (byte)TextKind.MacroIconsAsk =>
             MacroListOn && MacroIconsAsk is { } icons && MacroWire.TryParseIconsAsk(t.Value, out var side, out var indexes) && Do(() => icons(side, indexes)),
         // Only ever "id/a" or "id/d" for an approval that waits; the broker refuses anything else.

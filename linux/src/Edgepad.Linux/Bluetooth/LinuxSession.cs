@@ -292,10 +292,10 @@ internal sealed class LinuxSession : IDisposable
                     reportAll(frame);
                 }
             };
-            dispatcher.MacroListAsk = (start, query) =>
+            dispatcher.MacroListAsk = (start, folder, query) =>
             {
                 var store = macros();
-                frames.Send(new Text((byte)TextKind.MacroPage, MacroWire.Page(store.Macros, store.Folders, start, query)));
+                frames.Send(new Text((byte)TextKind.MacroPage, MacroWire.Page(store.Macros, store.Folders, start, folder, query)));
             };
             dispatcher.MacroIconsAsk = (side, indexes) => StartIcons(MacroIconChunks.Snap(side, LinuxMacroIcons.MaxSize), indexes);
             dispatcher.MacroWatch = startReporting(report, () => dispatcher.LastInputMs);

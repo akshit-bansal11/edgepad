@@ -10,28 +10,36 @@ data class MacroEntry(
 
 /**
  * The paged macro list of a laptop that pages it (FEATURE macrolist on both ends): the places fetched so far of the
- * list as the laptop filtered it by [query]. Places are fetched on demand, one TEXT 53 at a time, and only those near
- * the page showing are kept, so the phone holds a few pages of names however long the list is. Plain Kotlin, touched
- * on the UI thread only.
+ * list as the laptop filtered it by [folder] and [query]. Places are fetched on demand, one TEXT 53 at a time, and only
+ * those near the page showing are kept, so the phone holds a few pages of names however long the list is. Plain Kotlin,
+ * touched on the UI thread only.
  */
 class MacroPages {
     /** The search the places belong to; empty for the whole list. */
     var query = ""
         private set
 
-    /** How many macros match [query], or -1 until the laptop has answered an ask for it. */
+    /** The folder the places belong to, its number as TEXT 45 lists it, 1 up; 0 for all of them. */
+    var folder = 0
+        private set
+
+    /** How many macros match [folder] and [query], or -1 until the laptop has answered an ask for them. */
     var total = -1
         private set
 
     private val entries = HashMap<Int, MacroEntry>()
 
-    // The query of each ask not answered yet, oldest first. The laptop answers in order, so a page whose ask was for
-    // another query is told apart and dropped.
+    // The folder and query of each ask not answered yet, oldest first. The laptop answers in order, so a page whose ask
+    // was for another filter is told apart and dropped.
     private val waiting = ArrayDeque<String>()
+
+    /** What tells one ask's filter from another's. */
+    private val filter
+        get() = "$folder/$query"
 
     fun entry(place: Int): MacroEntry? = entries[place]
 
-    /** A new link, or a changed list: every place fetched is stale. The search stays. */
+    /** A new link, or a changed list: every place fetched is stale. The search and the folder stay. */
     fun forget() {
         entries.clear()
         total = -1
@@ -48,22 +56,31 @@ class MacroPages {
         return true
     }
 
+    /** A folder chip chosen, 0 for All. False when it is the one already shown. */
+    fun choose(number: Int): Boolean {
+        if (number == folder) return false
+        folder = number
+        entries.clear()
+        total = -1
+        return true
+    }
+
     /**
      * The TEXT 53 payload that fetches the first place of [places] not here yet, or null when every one is here or past
      * the end, or an ask for this search is still out. Places far from [places] are let go first.
      */
     fun ask(places: IntRange): String? {
-        if (query in waiting) return null
+        if (filter in waiting) return null
         entries.keys.removeAll { it < places.first - KEEP_AROUND || it > places.last + KEEP_AROUND }
         val start = places.firstOrNull { it !in entries && (total < 0 || it < total) } ?: return null
-        waiting.addLast(query)
-        return askText(start, query)
+        waiting.addLast(filter)
+        return askText(start, folder, query)
     }
 
     /** TEXT 54. True when it was a page for the search shown, so the grid should redraw. */
     fun take(text: String): Boolean {
         val asked = waiting.removeFirstOrNull() ?: return false
-        if (asked != query) return false
+        if (asked != filter) return false
         val parts = text.split('/', limit = PAGE_FIELDS)
         if (parts.size != PAGE_FIELDS) return false
         val start = parts[0].toIntOrNull()?.takeIf { it in 0 until LaptopState.MACRO_SLOTS_MAX } ?: return false
@@ -90,10 +107,12 @@ class MacroPages {
         /** "start/total/entries". */
         private const val PAGE_FIELDS = 3
 
+        /** TEXT 53: "start/folder/query", folder 0 for all. */
         fun askText(
             start: Int,
+            folder: Int,
             query: String,
-        ): String = "$start/$query"
+        ): String = "$start/$folder/$query"
 
         /** TEXT 55: "i" runs macro i of the whole list, "xi" closes its windows. */
         fun runText(

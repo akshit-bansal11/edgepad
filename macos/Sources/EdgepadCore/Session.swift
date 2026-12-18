@@ -738,9 +738,10 @@ public final class Session {
                 let info = MacroWire.info(macros.macros, folders: folders, count: MacroWire.count(ofNames: names))
                 self.send(.text(kind: TextKind.macroInfo.rawValue, value: info))
             }
-            dispatcher.macroListAsk = { [weak self, weak macros] start, query in
+            dispatcher.macroListAsk = { [weak self, weak macros] start, folder, query in
                 guard let self, let macros, !self.isEnded else { return }
-                let page = MacroWire.page(macros.macros, folders: macros.folders, start: start, query: query)
+                let page = MacroWire.page(
+                    macros.macros, folders: macros.folders, start: start, folder: folder, query: query)
                 self.send(.text(kind: TextKind.macroPage.rawValue, value: page))
             }
             dispatcher.macroIconsAsk = { [weak self] side, indexes in

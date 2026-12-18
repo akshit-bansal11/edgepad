@@ -4,22 +4,17 @@ import android.content.res.ColorStateList
 import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
-import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
 import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
-import me.akshitbansal.edgepad.buzz
-import me.akshitbansal.edgepad.hapticConfirm
 import me.akshitbansal.edgepad.link.MacroFolder
 import me.akshitbansal.edgepad.link.MacroInfo
 import me.akshitbansal.edgepad.link.MacroKind
@@ -37,10 +32,6 @@ private const val EMPTY_ICON_DP = 30f
 // A Shortcut or Text macro's card sits inside the picture's box as a smaller tile, the glyph inside that card.
 private const val CARD_INSET = 0.2f
 private const val GLYPH_INSET = 0.28f
-
-// A scene chip's play button: a solid accent disc with the triangle in it.
-private const val SCENE_PLAY_DP = 20f
-private const val SCENE_PLAY_INSET = 0.24f
 
 /**
  * The laptop's macro slots, as a grid of buttons. A tap hands back the slot's index and nothing else —
@@ -87,28 +78,15 @@ class MacroScreen(
     /** TEXT 45: the laptop's folders; empty from a laptop without them, which leaves today's screen as it was. */
     private val folders: () -> List<MacroFolder> = { emptyList() },
     /** Launch all on a scene: its folder number, 1 up. */
-    private val onScene: (Int) -> Unit = {},
+    onScene: (Int) -> Unit = {},
     onBack: () -> Unit,
 ) {
     private var slots: List<IndexedValue<String>> = emptyList()
     private var heard = heard
     private var names = names
 
-    /** The folders the chips were drawn for, and the one chosen: 0 is All. */
-    private var shownFolders: List<MacroFolder>? = null
-    private var selected = 0
-
-    private val chips = LinearLayout(ui.context).apply { gravity = Gravity.CENTER_VERTICAL }
-
-    // Gone until the laptop names a folder, so a laptop without them draws the grid exactly as before.
-    private val header =
-        HorizontalScrollView(ui.context).apply {
-            isHorizontalScrollBarEnabled = false
-            visibility = View.GONE
-            addView(chips)
-        }
-
-    private var sceneSheet: SceneSheet? = null
+    /** The folder chips; a choice draws that folder's tiles. */
+    private val chips = FolderChips(ui, onSelect = { applyFilter() }, onScene = onScene)
 
     private val page =
         DeckPage(
@@ -123,7 +101,7 @@ class MacroScreen(
             onSettings = onSettings,
             perPage = settings.macrosPerPage,
             rows = settings.macroRows.takeIf { it != Settings.AUTO_MACRO_ROWS },
-            header = header,
+            header = chips.view,
             // The laptop's slot, never the tile's place in the deck: the order on screen is only a drawing.
             onTap = { tile -> onRun(tile.tag) },
             onClose = { tile -> onClose(tile.tag) },
@@ -147,9 +125,7 @@ class MacroScreen(
         // neighbours are counted from and simply is not drawn.
         slots = names.withIndex().filter { it.value.isNotEmpty() }
         val keys = DeckLayout.keys(slots.map { it.value })
-        val list = folders()
-        if (selected > list.size) selected = 0
-        if (list != shownFolders) drawChips(list)
+        chips.show(folders())
         page.show(
             slots.mapIndexed { at, slot ->
                 val decoded = decode(icon(slot.index))
@@ -176,96 +152,17 @@ class MacroScreen(
         page.setPicture(slot, decode(icon(slot)) ?: kindGlyph(slot))
     }
 
-    /** The chip row: All, then each folder in the laptop's order, a scene's with a play glyph. None without folders. */
-    private fun drawChips(list: List<MacroFolder>) {
-        shownFolders = list
-        chips.removeAllViews()
-        header.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
-        if (list.isEmpty()) return
-        addChip(ui.string(R.string.macros_all), null, 0)
-        list.forEachIndexed { at, folder -> addChip(folder.name, folder, at + 1) }
-    }
-
-    private fun addChip(
-        label: String,
-        folder: MacroFolder?,
-        number: Int,
-    ) {
-        val on = number == selected
-        val chip = ui.chip(label, false, on) { select(number) }
-        chip.isSelected = on
-        if (folder?.scene == true) {
-            val play = scenePlay(on)
-            chip.setCompoundDrawablesRelative(play, null, null, null)
-            chip.compoundDrawablePadding = ui.dp(Space.XS)
-            chip.contentDescription = ui.string(R.string.macros_scene_chip, folder.name)
-            // A tap runs the scene, every macro in it; a hold offers Launch all or Edit, which shows its tiles.
-            chip.setOnClickListener {
-                chip.buzz(hapticConfirm)
-                onScene(number)
-            }
-            chip.setOnLongClickListener {
-                openScene(chip, folder.name, number)
-                true
-            }
-        }
-        val params =
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        if (number > 0) params.marginStart = ui.dp(Space.S)
-        chips.addView(chip, params)
-    }
-
-    /** A chip was tapped: its folder's macros are drawn, or all of them for All. */
-    private fun select(number: Int) {
-        selected = number
-        shownFolders?.let(::drawChips)
-        applyFilter()
-    }
-
     private fun applyFilter() {
         val only =
-            if (selected == 0) {
+            if (chips.selected == 0) {
                 null
             } else {
                 slots
                     .map { it.index }
-                    .filter { info(it)?.folder == selected }
+                    .filter { info(it)?.folder == chips.selected }
                     .toSet()
             }
         page.filter(only)
-    }
-
-    /** A scene chip held: Launch all, or Edit, which opens the folder's tiles to be held and moved. */
-    private fun openScene(
-        owner: View,
-        name: String,
-        number: Int,
-    ) {
-        sceneSheet?.dismiss()
-        sceneSheet =
-            SceneSheet(
-                ui,
-                name,
-                onLaunch = { onScene(number) },
-                onEdit = { select(number) },
-            ).also { it.show(owner) }
-    }
-
-    /**
-     * A scene's play button: a solid accent disc with a solid triangle in it. On the chosen chip, itself filled with
-     * the accent, the two colours swap so the button still shows.
-     */
-    private fun scenePlay(chosen: Boolean): Drawable {
-        val disc =
-            GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(if (chosen) ui.palette.onAccent else ui.palette.accent)
-            }
-        val glyph = checkNotNull(ui.context.getDrawable(R.drawable.ic_play_solid)).mutate()
-        glyph.setTint(if (chosen) ui.palette.accent else ui.palette.onAccent)
-        val triangle = InsetDrawable(glyph, SCENE_PLAY_INSET)
-        val side = ui.dp(SCENE_PLAY_DP)
-        return LayerDrawable(arrayOf(disc, triangle)).apply { setBounds(0, 0, side, side) }
     }
 
     /** A Shortcut, Text or Command macro's glyph when [slot] has no picture; else null. */

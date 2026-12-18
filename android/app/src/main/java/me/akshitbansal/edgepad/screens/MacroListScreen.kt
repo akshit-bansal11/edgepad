@@ -2,10 +2,12 @@ package me.akshitbansal.edgepad.screens
 
 import android.os.Handler
 import android.os.Looper
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
+import me.akshitbansal.edgepad.link.MacroFolder
 import me.akshitbansal.edgepad.link.MacroPages
 import me.akshitbansal.edgepad.link.SearchDebounce
 
@@ -13,8 +15,8 @@ import me.akshitbansal.edgepad.link.SearchDebounce
  * The macro grid of a laptop that pages its list (FEATURE macrolist on both ends), up to a thousand macros: a search
  * field over [DeckPage.showLazy]'s pages. The laptop filters by the search and sends a page at a time, so only the page
  * showing and the next are asked for, and only the pictures of the tiles showing. A tile's tag is the macro's index in
- * the laptop's whole list, which is all a tap sends. Folder chips and the stored order are the first-15 grid's
- * ([MacroScreen]); here the order is the laptop's.
+ * the laptop's whole list, which is all a tap sends. The folder chips are the first-15 grid's ([FolderChips]), but here
+ * the laptop filters by the folder chosen too. The stored order is the first-15 grid's; here the order is the laptop's.
  */
 class MacroListScreen(
     private val ui: Ui,
@@ -31,6 +33,10 @@ class MacroListScreen(
     onClose: (index: Int) -> Unit,
     onSettings: () -> Unit,
     onIconSide: (Int) -> Unit,
+    /** TEXT 45: the laptop's folders; empty from a laptop without them, which shows no chips. */
+    private val folders: () -> List<MacroFolder>,
+    /** Launch all on a scene: its folder number, 1 up. */
+    onScene: (Int) -> Unit,
     onBack: () -> Unit,
 ) {
     private val perPage = settings.macrosPerPage
@@ -45,10 +51,16 @@ class MacroListScreen(
     private val debounce =
         SearchDebounce({ run, ms -> handler.postDelayed(run, ms) }, handler::removeCallbacks, ::searched)
 
+    private val chips = FolderChips(ui, ::chosen, onScene, pages.folder)
+
     private val header =
         LinearLayout(ui.context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, 0, 0, ui.dp(Space.M))
+            val below =
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            below.bottomMargin = ui.dp(Space.S)
+            addView(chips.view, below)
             val field = searchField(ui, ui.string(R.string.macros_search_hint), debounce::typed)
             if (pages.query.isNotEmpty()) field.setText(pages.query)
             Column(ui, this).card { add(field) }
@@ -77,7 +89,15 @@ class MacroListScreen(
     val view = page.view
 
     init {
+        chips.show(folders())
+        pages.choose(chips.selected)
         draw()
+    }
+
+    /** TEXT 45: the chips follow the laptop's folders; a chosen folder now gone falls back to All. */
+    fun foldersChanged() {
+        chips.show(folders())
+        chosen(chips.selected)
     }
 
     /** TEXT 54 for the search shown arrived. */
@@ -110,7 +130,15 @@ class MacroListScreen(
     }
 
     private fun searched(text: String) {
-        if (!pages.search(text)) return
+        if (pages.search(text)) refilter()
+    }
+
+    /** A folder chip chosen, 0 for All: the laptop filters by it. */
+    private fun chosen(number: Int) {
+        if (pages.choose(number)) refilter()
+    }
+
+    private fun refilter() {
         iconsAsked = emptyList()
         draw()
     }
@@ -146,7 +174,7 @@ class MacroListScreen(
         val title =
             when {
                 pages.total < 0 -> R.string.macros_loading
-                pages.query.isNotEmpty() -> R.string.macros_no_match
+                pages.query.isNotEmpty() || pages.folder != 0 -> R.string.macros_no_match
                 else -> R.string.macros_empty_title
             }
         macroEmpty(ui, holder, title)

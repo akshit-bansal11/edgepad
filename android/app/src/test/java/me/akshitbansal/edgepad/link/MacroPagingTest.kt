@@ -41,15 +41,18 @@ class MacroPagingTest {
         args: String,
         payload: String,
     ) {
-        val (startText, queryText, listText) = args.split(" :: ", limit = 3)
+        val (startText, folderText, queryText, listText) = args.split(" :: ", limit = 4)
         val start = startText.toInt()
+        val folder = folderText.toInt()
         val query = field(queryText)
         val list = if (listText == EMPTY) emptyList() else listText.split(" ;; ").mapIndexed(::macro)
-        val matches = list.filter { it.name.lowercase().contains(query.lowercase()) }
+        val matches =
+            list.filter { (folder == 0 || it.folder == folder) && it.name.lowercase().contains(query.lowercase()) }
         val pages = MacroPages()
         pages.search(query)
+        pages.choose(folder)
 
-        assertEquals(line, MacroPages.askText(start, query), pages.ask(start..start))
+        assertEquals(line, MacroPages.askText(start, folder, query), pages.ask(start..start))
         assertTrue(line, pages.take(payload))
         assertEquals(line, matches.size, pages.total)
         val sent = payload.split('/', limit = 3)[2].let { if (it.isEmpty()) 0 else it.split('\n').size }
@@ -62,9 +65,11 @@ class MacroPagingTest {
         payload: String,
         expected: String,
     ) {
-        val start = expected.substringBefore('|').toInt()
-        val query = expected.substringAfter('|')
-        assertEquals(line, payload, MacroPages.askText(start, MacroPages.capped(query)))
+        val (start, folder, query) = expected.split('|', limit = 3)
+        // An empty folder and 0 both ask for all; the phone always sends the number.
+        val (startText, folderText, rest) = payload.split('/', limit = 3)
+        val sent = "$startText/${folderText.ifEmpty { "0" }}/$rest"
+        assertEquals(line, sent, MacroPages.askText(start.toInt(), folder.toInt(), MacroPages.capped(query)))
     }
 
     private fun runCase(
@@ -90,11 +95,11 @@ class MacroPagingTest {
     fun oneAskIsOutAtATime() {
         val pages = MacroPages()
 
-        assertEquals("0/", pages.ask(0..14))
+        assertEquals("0/0/", pages.ask(0..14))
         assertNull("the first is still out", pages.ask(0..14))
         assertTrue(pages.take("0/20/a0/0\tMail\na0/1\tNotes"))
 
-        assertEquals("the next missing place", "2/", pages.ask(0..14))
+        assertEquals("the next missing place", "2/0/", pages.ask(0..14))
     }
 
     @Test
@@ -110,14 +115,29 @@ class MacroPagingTest {
     fun aPageForTheOldSearchIsDropped() {
         val pages = MacroPages()
         pages.search("ma")
-        assertEquals("0/ma", pages.ask(0..14))
+        assertEquals("0/0/ma", pages.ask(0..14))
         pages.search("mai")
-        assertEquals("a new search asks at once", "0/mai", pages.ask(0..14))
+        assertEquals("a new search asks at once", "0/0/mai", pages.ask(0..14))
 
         assertFalse(pages.take("0/2/a0/0\tMail\na0/3\tGmail"))
         assertTrue(pages.take("0/1/a0/0\tMail"))
 
         assertEquals(1, pages.total)
+    }
+
+    @Test
+    fun aPageForTheOldFolderIsDropped() {
+        val pages = MacroPages()
+        pages.ask(0..14)
+        assertTrue(pages.choose(2))
+        assertFalse("the same folder again changes nothing", pages.choose(2))
+        assertEquals("a new folder asks at once", "0/2/", pages.ask(0..14))
+
+        assertFalse(pages.take("0/3/a0/0\tMail\na2/1\tSave\na0/2\tNotes"))
+        assertTrue(pages.take("0/1/a2/1\tSave"))
+
+        assertEquals(1, pages.total)
+        assertEquals(MacroEntry(MacroKind.OPEN, 2, 1, "Save"), pages.entry(0))
     }
 
     @Test

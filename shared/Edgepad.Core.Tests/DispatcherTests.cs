@@ -422,12 +422,12 @@ public sealed class DispatcherTests : IDisposable
         // FEATURE macrolist off, which is every phone until it ships: the three asks reach nothing.
         macros.Answer = true;
         List<string> asks = [];
-        dispatcher.MacroListAsk = (_, query) => asks.Add(query);
+        dispatcher.MacroListAsk = (_, _, query) => asks.Add(query);
         dispatcher.MacroIconsAsk = (_, _) => asks.Add("icons");
         dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "macrolist"));
 
         dispatcher.Handle(new Text((byte)TextKind.MacroRun, "1"));
-        dispatcher.Handle(new Text((byte)TextKind.MacroListAsk, "0/"));
+        dispatcher.Handle(new Text((byte)TextKind.MacroListAsk, "0//"));
         dispatcher.Handle(new Text((byte)TextKind.MacroIconsAsk, "128/1"));
 
         Assert.Equal(3, dispatcher.Dropped);
@@ -436,16 +436,16 @@ public sealed class DispatcherTests : IDisposable
     }
 
     [Fact]
-    public void AListAskReachesTheSessionAsAStartAndAQuery()
+    public void AListAskReachesTheSessionAsAStartAFolderAndAQuery()
     {
         PagedList();
-        List<(int Start, string Query)> asks = [];
-        dispatcher.MacroListAsk = (start, query) => asks.Add((start, query));
+        List<(int Start, int Folder, string Query)> asks = [];
+        dispatcher.MacroListAsk = (start, folder, query) => asks.Add((start, folder, query));
 
-        dispatcher.Handle(new Text((byte)TextKind.MacroListAsk, "20/a/b"));
-        dispatcher.Handle(new Text((byte)TextKind.MacroListAsk, "1000/x"));
+        dispatcher.Handle(new Text((byte)TextKind.MacroListAsk, "20/3/a/b"));
+        dispatcher.Handle(new Text((byte)TextKind.MacroListAsk, "1000//x"));
 
-        Assert.Equal((20, "a/b"), Assert.Single(asks));
+        Assert.Equal((20, 3, "a/b"), Assert.Single(asks));
         Assert.Equal(1, dispatcher.Dropped);
     }
 
@@ -470,7 +470,7 @@ public sealed class DispatcherTests : IDisposable
     {
         PagedList();
 
-        dispatcher.Handle(new Text((byte)TextKind.MacroListAsk, "0/"));
+        dispatcher.Handle(new Text((byte)TextKind.MacroListAsk, "0//"));
         dispatcher.Handle(new Text((byte)TextKind.MacroIconsAsk, "128/1"));
 
         Assert.Equal(2, dispatcher.Dropped);

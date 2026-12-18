@@ -38,8 +38,8 @@ public sealed class MacroListVectorTests
         var actual = codec switch
         {
             "MACROPAGE" => Page(args),
-            "MACROASK" => MacroWire.TryParseAsk(MacroWireTests.Field(args), out var start, out var query)
-                ? string.Create(CultureInfo.InvariantCulture, $"{start}|{query}")
+            "MACROASK" => MacroWire.TryParseAsk(MacroWireTests.Field(args), out var start, out var folder, out var query)
+                ? string.Create(CultureInfo.InvariantCulture, $"{start}|{folder}|{query}")
                 : null,
             "MACRORUN" => MacroWire.TryParseRun(MacroWireTests.Field(args), out var close, out var index)
                 ? string.Create(CultureInfo.InvariantCulture, $"{(close ? "close" : "run")} {index}")
@@ -59,7 +59,7 @@ public sealed class MacroListVectorTests
         var folders = Enumerable.Range(1, IMacroRunner.MaxFolders)
             .Select(number => new MacroFolder("F" + number.ToString(CultureInfo.InvariantCulture), false, false))
             .ToList();
-        var list = MacroWireTests.Field(fields[2]);
+        var list = MacroWireTests.Field(fields[3]);
         string[] entries = list.Length == 0 ? [] : list.Split(" ;; ");
         var macros = new List<Macro>();
         foreach (var entry in entries)
@@ -77,6 +77,7 @@ public sealed class MacroListVectorTests
         }
 
         var start = int.Parse(fields[0], CultureInfo.InvariantCulture);
-        return MacroWire.Page(macros, folders, start, MacroWireTests.Field(fields[1]));
+        var folder = int.Parse(fields[1], CultureInfo.InvariantCulture);
+        return MacroWire.Page(macros, folders, start, folder, MacroWireTests.Field(fields[2]));
     }
 }

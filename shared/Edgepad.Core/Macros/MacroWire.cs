@@ -35,18 +35,20 @@ internal static class MacroWire
     }
 
     /// <summary>
-    /// TEXT 54 <see cref="TextKind.MacroPage"/>: the macros whose name holds <paramref name="query"/> (ignoring case; empty
-    /// matches all), from the <paramref name="start"/>-th match on, as <c>start/total/</c> then entries
+    /// TEXT 54 <see cref="TextKind.MacroPage"/>: the macros in folder <paramref name="folder"/> (its number as TEXT 45 lists
+    /// it; 0 for all) whose name holds <paramref name="query"/> (ignoring case; empty matches all), from the
+    /// <paramref name="start"/>-th match on, as <c>start/total/</c> then entries
     /// <c>&lt;k&gt;&lt;f&gt;/&lt;i&gt;TAB&lt;name&gt;</c> joined by line feeds, whole entries only, as many as fit one TEXT payload.
     /// total is the count of matches, i the macro's index in the whole list. A name never holds a tab, a line feed or
     /// <c>/</c> (<see cref="MacroStore"/> turns them away), so an entry reads back unambiguously.
     /// </summary>
-    public static string Page(IReadOnlyList<Macro> macros, IReadOnlyList<MacroFolder> folders, int start, string query)
+    public static string Page(IReadOnlyList<Macro> macros, IReadOnlyList<MacroFolder> folders, int start, int folder, string query)
     {
         var matches = new List<int>();
         for (var index = 0; index < macros.Count; index++)
         {
-            if (macros[index].Name.Contains(query, StringComparison.OrdinalIgnoreCase))
+            if ((folder == 0 || Number(folders, macros[index].Folder) == folder)
+                && macros[index].Name.Contains(query, StringComparison.OrdinalIgnoreCase))
             {
                 matches.Add(index);
             }
@@ -72,21 +74,39 @@ internal static class MacroWire
     }
 
     /// <summary>
-    /// TEXT 53 <see cref="TextKind.MacroListAsk"/>: <c>start/query</c>, start a plain decimal under
-    /// <see cref="IMacroRunner.MaxMacros"/>, query everything after the first <c>/</c>, at most <see cref="MaxQuery"/> code points.
+    /// TEXT 53 <see cref="TextKind.MacroListAsk"/>: <c>start/folder/query</c>, start a plain decimal under
+    /// <see cref="IMacroRunner.MaxMacros"/>, folder empty or a plain decimal 0..<see cref="IMacroRunner.MaxFolders"/> (empty and
+    /// 0 mean all), query everything after the second <c>/</c>, at most <see cref="MaxQuery"/> code points.
     /// </summary>
-    public static bool TryParseAsk(string value, out int start, out string query)
+    public static bool TryParseAsk(string value, out int start, out int folder, out string query)
     {
         start = 0;
+        folder = 0;
         query = string.Empty;
-        var slash = value.IndexOf('/', StringComparison.Ordinal);
-        if (slash < 0 || !TryIndex(value[..slash], out var first) || value[(slash + 1)..].EnumerateRunes().Count() > MaxQuery)
+        var parts = value.Split('/', 3);
+        if (parts.Length < 3 || !TryIndex(parts[0], out var first) || parts[2].EnumerateRunes().Count() > MaxQuery)
         {
             return false;
         }
 
+        var number = 0;
+        if (parts[1].Length > 0)
+        {
+            if (parts[1].Length > 2 || !Plain(parts[1]))
+            {
+                return false;
+            }
+
+            number = int.Parse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture);
+            if (number > IMacroRunner.MaxFolders)
+            {
+                return false;
+            }
+        }
+
         start = first;
-        query = value[(slash + 1)..];
+        folder = number;
+        query = parts[2];
         return true;
     }
 

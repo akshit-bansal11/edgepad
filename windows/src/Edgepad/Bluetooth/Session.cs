@@ -583,8 +583,8 @@ internal sealed class Session(
                 Send(new Text((byte)TextKind.Macros, list.Names));
             }
         })));
-        dispatcher.MacroListAsk = (start, query) =>
-            Send(new Text((byte)TextKind.MacroPage, MacroWire.Page(macros.Macros, macros.Folders, start, query)));
+        dispatcher.MacroListAsk = (start, folder, query) =>
+            Send(new Text((byte)TextKind.MacroPage, MacroWire.Page(macros.Macros, macros.Folders, start, folder, query)));
         dispatcher.MacroIconsAsk = (side, indexes) => StartIcons(MacroIconChunks.Snap(side, MacroIcons.MaxSize), indexes);
         Send(new Text((byte)TextKind.MacroCap, IMacroRunner.MaxMacros.ToString(CultureInfo.InvariantCulture)));
 

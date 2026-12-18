@@ -17,13 +17,17 @@ public enum MacroWire {
         macros.prefix(max(count, 0)).map { kindAndFolder($0, folders) }.joined(separator: "/")
     }
 
-    /// TEXT MACRO_PAGE: the macros whose name holds `query` (ignoring case; empty matches all), from the `start`-th
-    /// match on, as "start/total/" then entries "<k><f>/<i>TAB<name>" joined by line feeds, whole entries only, as
-    /// many as fit one TEXT payload. total is the count of matches, i the macro's index in the whole list. A name
-    /// never holds a tab, a line feed or "/" (`MacroStore` turns them away), so an entry reads back unambiguously.
-    public static func page(_ macros: [Macro], folders: [MacroFolder], start: Int, query: String) -> String {
+    /// TEXT MACRO_PAGE: the macros in folder `folder` (its number as TEXT MACRO_FOLDERS lists it; 0 for all) whose
+    /// name holds `query` (ignoring case; empty matches all), from the `start`-th match on, as "start/total/" then
+    /// entries "<k><f>/<i>TAB<name>" joined by line feeds, whole entries only, as many as fit one TEXT payload. total
+    /// is the count of matches, i the macro's index in the whole list. A name never holds a tab, a line feed or "/"
+    /// (`MacroStore` turns them away), so an entry reads back unambiguously.
+    public static func page(
+        _ macros: [Macro], folders: [MacroFolder], start: Int, folder: Int, query: String
+    ) -> String {
         let matches = macros.indices.filter {
-            query.isEmpty || macros[$0].name.range(of: query, options: .caseInsensitive) != nil
+            (folder == 0 || number(macros[$0], folders) == folder)
+                && (query.isEmpty || macros[$0].name.range(of: query, options: .caseInsensitive) != nil)
         }
         var page = "\(start)/\(matches.count)/"
         var bytes = page.utf8.count
@@ -38,13 +42,20 @@ public enum MacroWire {
         return page
     }
 
-    /// TEXT MACRO_LIST_ASK: "start/query", start a plain decimal under `MacroStore.maxMacros`, query everything after
-    /// the first "/", at most `maxQuery` code points. Nil for anything else.
-    public static func parseAsk(_ text: String) -> (start: Int, query: String)? {
-        guard let slash = text.firstIndex(of: "/"), let start = index(text[..<slash]) else { return nil }
-        let query = String(text[text.index(after: slash)...])
-        guard query.unicodeScalars.count <= maxQuery else { return nil }
-        return (start, query)
+    /// TEXT MACRO_LIST_ASK: "start/folder/query", start a plain decimal under `MacroStore.maxMacros`, folder empty or a
+    /// plain decimal 0 to `MacroStore.maxFolders` (empty and 0 mean all), query everything after the second "/", at
+    /// most `maxQuery` code points. Nil for anything else.
+    public static func parseAsk(_ text: String) -> (start: Int, folder: Int, query: String)? {
+        let parts = text.split(separator: "/", maxSplits: 2, omittingEmptySubsequences: false)
+        guard parts.count == 3, let start = index(parts[0]), parts[2].unicodeScalars.count <= maxQuery else {
+            return nil
+        }
+        var folder = 0
+        if !parts[1].isEmpty {
+            guard parts[1].count <= 2, let found = plain(parts[1]), found <= MacroStore.maxFolders else { return nil }
+            folder = found
+        }
+        return (start, folder, String(parts[2]))
     }
 
     /// TEXT MACRO_RUN: "i" runs macro i, "xi" closes it; i as `parseAsk`'s start. Nil for anything else.
@@ -84,8 +95,12 @@ public enum MacroWire {
 
     /// The kind letter and the folder number (0 for none, else 1 to 12).
     private static func kindAndFolder(_ macro: Macro, _ folders: [MacroFolder]) -> String {
-        let number = macro.folder.flatMap { name in folders.firstIndex { $0.name == name } }.map { $0 + 1 } ?? 0
-        return macro.kind.wireLetter + String(number)
+        macro.kind.wireLetter + String(number(macro, folders))
+    }
+
+    /// The 1-based number of the macro's folder, or 0 for none.
+    private static func number(_ macro: Macro, _ folders: [MacroFolder]) -> Int {
+        macro.folder.flatMap { name in folders.firstIndex { $0.name == name } }.map { $0 + 1 } ?? 0
     }
 
     /// TEXT MACRO_FOLDERS: one line per folder, "f" and its name, or "s" and its name for a scene. Empty for none.

@@ -12,17 +12,20 @@
 # the input is rejected.
 #
 # Codecs:
-#   MACROPAGE start :: query :: kind folder name ;; ...   TEXT 54 MACRO_PAGE, laptop to phone, answering TEXT 53 with that
-#                             start and query. The list after the second " :: " is the laptop's whole macro list in order:
-#                             kind is open|shortcut|text|command, folder 0 (none) or 1..12, then the name (the rest of the
-#                             entry, spaces included). The matches are the macros whose name contains the query ignoring
-#                             case (an empty query matches all). Payload: "start/total/" then, from the start-th match on,
+#   MACROPAGE start :: folder :: query :: kind folder name ;; ...   TEXT 54 MACRO_PAGE, laptop to phone, answering TEXT 53
+#                             with that start, folder and query. The list after the third " :: " is the laptop's whole
+#                             macro list in order: kind is open|shortcut|text|command, folder 0 (none) or 1..12, then the
+#                             name (the rest of the entry, spaces included). The matches are the macros in the asked folder
+#                             (0 asks for all) whose name contains the query ignoring case (an empty query matches all).
+#                             Payload: "start/total/" then, from the start-th match on,
 #                             entries "<k><f>/<i>TAB<name>" joined by line feeds: k the kind letter (a open, k shortcut,
 #                             t text, c command), f the folder number, i the macro's index in the WHOLE list, total the
 #                             count of matches. Whole entries only, as many as fit 255 UTF-8 bytes.
-#   MACROASK payload                                    TEXT 53 MACRO_LIST_ASK, phone to laptop. Expected "start|query", or
-#                             <none>. start: a decimal 0..999, no sign, space or leading zero; query: everything after the
-#                             first "/", at most 40 code points, may be empty and may hold "/".
+#   MACROASK payload                                    TEXT 53 MACRO_LIST_ASK, phone to laptop, "start/folder/query".
+#                             Expected "start|folder|query", or <none>. start: a decimal 0..999, no sign, space or leading
+#                             zero; folder: empty or a decimal 0..12 the same way, the folder's number as TEXT 45 lists it,
+#                             empty and 0 both meaning all (expected 0); query: everything after the second "/", at most
+#                             40 code points, may be empty and may hold "/".
 #   MACRORUN payload                                    TEXT 55 MACRO_RUN, phone to laptop. Expected "run i" or "close i",
 #                             or <none>. "i" runs macro i, "xi" closes it; i as MACROASK's start.
 #   MACROICONS payload                                  TEXT 56 MACRO_ICONS_ASK, phone to laptop. Expected "side|i,i,...",
@@ -30,31 +33,47 @@
 #                             a size it sends); then indexes joined by ",", each as MACROASK's start. Past 40 indexes the
 #                             rest are ignored; one bad index rejects the frame.
 
-MACROPAGE 0 :: <empty> :: open 0 Mail ;; shortcut 2 Save ;; text 12 Sign off ;; command 0 Build => 0/4/a0/0\tMail\nk2/1\tSave\nt12/2\tSign off\nc0/3\tBuild
-MACROPAGE 0 :: MA :: open 0 Mail ;; open 0 Notes ;; open 1 Gmail => 0/2/a0/0\tMail\na1/2\tGmail
-MACROPAGE 1 :: ma :: open 0 Mail ;; open 0 Notes ;; open 1 Gmail => 1/2/a1/2\tGmail
-MACROPAGE 5 :: <empty> :: open 0 Mail => 5/1/
-MACROPAGE 0 :: , :: open 0 Tea, milk ;; open 0 Coffee => 0/1/a0/0\tTea, milk
-MACROPAGE 0 :: café :: open 0 Café du matin ;; open 0 \u{1F3AE} Games => 0/1/a0/0\tCafé du matin
-MACROPAGE 0 :: \u{1F3AE} :: open 0 Mail ;; text 3 \u{1F3AE} Games => 0/1/t3/1\t\u{1F3AE} Games
-MACROPAGE 0 :: zzz :: open 0 Mail => 0/0/
-MACROPAGE 0 :: a/b :: open 0 Mail => 0/0/
-MACROPAGE 0 :: <empty> :: <empty> => 0/0/
+MACROPAGE 0 :: 0 :: <empty> :: open 0 Mail ;; shortcut 2 Save ;; text 12 Sign off ;; command 0 Build => 0/4/a0/0\tMail\nk2/1\tSave\nt12/2\tSign off\nc0/3\tBuild
+MACROPAGE 0 :: 0 :: MA :: open 0 Mail ;; open 0 Notes ;; open 1 Gmail => 0/2/a0/0\tMail\na1/2\tGmail
+MACROPAGE 1 :: 0 :: ma :: open 0 Mail ;; open 0 Notes ;; open 1 Gmail => 1/2/a1/2\tGmail
+MACROPAGE 5 :: 0 :: <empty> :: open 0 Mail => 5/1/
+MACROPAGE 0 :: 0 :: , :: open 0 Tea, milk ;; open 0 Coffee => 0/1/a0/0\tTea, milk
+MACROPAGE 0 :: 0 :: café :: open 0 Café du matin ;; open 0 \u{1F3AE} Games => 0/1/a0/0\tCafé du matin
+MACROPAGE 0 :: 0 :: \u{1F3AE} :: open 0 Mail ;; text 3 \u{1F3AE} Games => 0/1/t3/1\t\u{1F3AE} Games
+MACROPAGE 0 :: 0 :: zzz :: open 0 Mail => 0/0/
+MACROPAGE 0 :: 0 :: a/b :: open 0 Mail => 0/0/
+MACROPAGE 0 :: 0 :: <empty> :: <empty> => 0/0/
+MACROPAGE 0 :: 2 :: <empty> :: open 0 Mail ;; shortcut 2 Save ;; text 12 Sign off ;; command 2 Build => 0/2/k2/1\tSave\nc2/3\tBuild
+MACROPAGE 1 :: 2 :: <empty> :: open 0 Mail ;; shortcut 2 Save ;; text 12 Sign off ;; command 2 Build => 1/2/c2/3\tBuild
+MACROPAGE 0 :: 2 :: bu :: open 0 Mail ;; shortcut 2 Save ;; text 12 Sign off ;; command 2 Build => 0/1/c2/3\tBuild
+MACROPAGE 0 :: 12 :: <empty> :: open 0 Mail ;; text 12 Sign off => 0/1/t12/1\tSign off
+MACROPAGE 0 :: 5 :: <empty> :: open 0 Mail ;; text 12 Sign off => 0/0/
+MACROPAGE 0 :: 1 :: mail :: open 1 Notes ;; open 0 Mail => 0/0/
 
-MACROASK 0/ => 0|
-MACROASK 20/mail => 20|mail
-MACROASK 999/a/b => 999|a/b
-MACROASK 0/Tea, milk => 0|Tea, milk
-MACROASK 0/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa => 0|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-MACROASK 0/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa => <none>
-MACROASK 0/\u{1F3AE}\u{1F3AE} => 0|\u{1F3AE}\u{1F3AE}
+MACROASK 0// => 0|0|
+MACROASK 20//mail => 20|0|mail
+MACROASK 999//a/b => 999|0|a/b
+MACROASK 0//Tea, milk => 0|0|Tea, milk
+MACROASK 0//aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa => 0|0|aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+MACROASK 0//aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa => <none>
+MACROASK 0//\u{1F3AE}\u{1F3AE} => 0|0|\u{1F3AE}\u{1F3AE}
+MACROASK 0/0/mail => 0|0|mail
+MACROASK 0/3/ => 0|3|
+MACROASK 40/12/a/b => 40|12|a/b
 MACROASK <empty> => <none>
 MACROASK 0 => <none>
-MACROASK /mail => <none>
-MACROASK -1/mail => <none>
-MACROASK 01/mail => <none>
-MACROASK 1000/mail => <none>
-MACROASK x/mail => <none>
+MACROASK 0/ => <none>
+MACROASK 0/mail => <none>
+MACROASK //mail => <none>
+MACROASK -1//mail => <none>
+MACROASK 01//mail => <none>
+MACROASK 1000//mail => <none>
+MACROASK x//mail => <none>
+MACROASK 0/13/mail => <none>
+MACROASK 0/03/mail => <none>
+MACROASK 0/-1/mail => <none>
+MACROASK 0/x/mail => <none>
+MACROASK 0/100/mail => <none>
 
 MACRORUN 0 => run 0
 MACRORUN 7 => run 7

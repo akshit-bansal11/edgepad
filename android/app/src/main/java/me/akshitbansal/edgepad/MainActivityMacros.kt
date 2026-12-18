@@ -60,6 +60,9 @@ internal fun MainActivity.closeMacro(index: Int) {
 /** Whether the selected laptop keeps macro kinds, folders and scenes (FEATURE macrofolders). */
 internal fun MainActivity.macroFolders() = Feature.MACRO_FOLDERS in state.features
 
+/** The folders the chips show: the laptop's, or none from a laptop without them. */
+private fun MainActivity.shownFolders() = if (macroFolders()) state.macroFolders else emptyList()
+
 /** Launches every macro of scene [folder], 1 up. As in [runMacro], only the number crosses the link. */
 internal fun MainActivity.runScene(folder: Int) {
     if (macroFolders()) manager.send(TextKind.SCENE_RUN.frame(folder.toString()))
@@ -84,7 +87,7 @@ internal fun MainActivity.macroScreen(): View =
         onIconSide = this::requestIcons,
         onAddFromLaptop = addFromLaptop(),
         info = { slot -> state.macroInfo.getOrNull(slot)?.takeIf { macroFolders() } },
-        folders = { if (macroFolders()) state.macroFolders else emptyList() },
+        folders = this::shownFolders,
         onScene = this::runScene,
     ) { navigateBack() }.also { macros = it }.view
 
@@ -107,6 +110,8 @@ internal fun MainActivity.macroListScreen(): View {
         onClose = { index -> send(TextKind.MACRO_RUN.frame(MacroPages.runText(index, true))) },
         onSettings = { goTo(Screen.MACRO_SETTINGS) },
         onIconSide = this::requestIcons,
+        folders = this::shownFolders,
+        onScene = this::runScene,
     ) { navigateBack() }.also { macroList = it }.view
 }
 
