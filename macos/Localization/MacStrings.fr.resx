@@ -804,7 +804,7 @@
     <value>Répondre</value>
   </data>
   <data name="AutoLock_Countdown" xml:space="preserve">
-    <value>Ce Mac sera verrouillé dans %1$@ s</value>
+    <value>Ce Mac sera verrouillé dans {0} s</value>
   </data>
   <data name="Macro_Kind" xml:space="preserve">
     <value>Type</value>

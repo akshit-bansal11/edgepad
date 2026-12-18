@@ -804,7 +804,7 @@
     <value>回复</value>
   </data>
   <data name="AutoLock_Countdown" xml:space="preserve">
-    <value>此 Mac 将在 %1$@ 秒后锁定</value>
+    <value>此 Mac 将在 {0} 秒后锁定</value>
   </data>
   <data name="Macro_Kind" xml:space="preserve">
     <value>类型</value>

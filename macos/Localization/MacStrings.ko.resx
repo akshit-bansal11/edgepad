@@ -804,7 +804,7 @@
     <value>답장</value>
   </data>
   <data name="AutoLock_Countdown" xml:space="preserve">
-    <value>%1$@초 후 이 Mac이 잠깁니다</value>
+    <value>{0}초 후 이 Mac이 잠깁니다</value>
   </data>
   <data name="Macro_Kind" xml:space="preserve">
     <value>종류</value>

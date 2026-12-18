@@ -810,7 +810,7 @@
     <value>Reply</value>
   </data>
   <data name="AutoLock_Countdown" xml:space="preserve">
-    <value>Locking this Mac in %1$@ s</value>
+    <value>Locking this Mac in {0} s</value>
   </data>
   <data name="Macro_Kind" xml:space="preserve">
     <value>Kind</value>

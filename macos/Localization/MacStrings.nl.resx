@@ -804,7 +804,7 @@
     <value>Beantwoorden</value>
   </data>
   <data name="AutoLock_Countdown" xml:space="preserve">
-    <value>Deze Mac wordt over %1$@ s vergrendeld</value>
+    <value>Deze Mac wordt over {0} s vergrendeld</value>
   </data>
   <data name="Macro_Kind" xml:space="preserve">
     <value>Soort</value>
