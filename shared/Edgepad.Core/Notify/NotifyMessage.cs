@@ -38,7 +38,7 @@ public static class NotifyMessage
     }
 
     /// <summary>The first <paramref name="maxCodePoints"/> code points, with control characters as spaces.</summary>
-    private static string Fold(string value, int maxCodePoints)
+    internal static string Fold(string value, int maxCodePoints)
     {
         var text = new StringBuilder();
         var count = 0;

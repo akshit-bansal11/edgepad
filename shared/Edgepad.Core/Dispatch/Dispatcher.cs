@@ -5,6 +5,7 @@ using Edgepad.Blob;
 using Edgepad.Capture;
 using Edgepad.Macros;
 using Edgepad.Media;
+using Edgepad.Notify;
 using Edgepad.Power;
 using Edgepad.Protocol;
 using Edgepad.Transfer;
@@ -146,6 +147,15 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
     public bool MacroListOn => OffersMacroList && PhoneFeatures.Contains(Feature.MacroList);
 
     /// <summary>
+    /// Shows a phone notification (BLOB 9). Set by the session only while this laptop's own switch is on, which is also when it
+    /// names FEATURE phonenotify; the blob is taken only once the phone named it too. Otherwise it is drained, dropped and counted.
+    /// </summary>
+    public Action<PhoneNotification>? ShowPhoneNotification { get; set; }
+
+    /// <summary>FEATURE phonenotify is in force: this laptop's switch is on (<see cref="ShowPhoneNotification"/> is set) and the phone named it.</summary>
+    public bool PhoneNotifyOn => ShowPhoneNotification is not null && PhoneFeatures.Contains(Feature.PhoneNotify);
+
+    /// <summary>
     /// Answers a TEXT 53 ask (start, query) with one TEXT 54 page. Set by the session, which holds the list, like
     /// <see cref="OpenApps"/>; without one the ask is dropped and counted.
     /// </summary>
@@ -188,6 +198,15 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
 
     private bool recording;
     private long recordingSince;
+
+    /// <summary>Phone notification blobs, kept apart from the clipboard's; made on the first one.</summary>
+    private BlobReceiver? notifications;
+
+    /// <summary>The blob in progress is a phone notification, so its chunks and end go to <see cref="notifications"/>.</summary>
+    private bool notificationBlob;
+
+    /// <summary>The label of the notification blob in progress, held only until its end.</summary>
+    private string notificationLabel = "";
 
     /// <summary>When the phone last sent input, by <see cref="Environment.TickCount64"/>: a capture on its way slows down for it.</summary>
     public long LastInputMs => Interlocked.Read(ref lastInput);
@@ -278,9 +297,9 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         Pen p => platform.Pen(p),
         // The phone's answer to a capture this laptop sent it. Only the transfer waiting for one takes it.
         FileResult r => Capture?.Take(r) ?? false,
-        BlobBegin b => Clipboard?.Take(b) ?? false,
-        BlobChunk c => Clipboard?.Take(c) ?? false,
-        BlobEnd e => Clipboard?.Take(e) ?? false,
+        BlobBegin b => TakeBlob(b),
+        BlobChunk c => notificationBlob ? Notifications.Take(c) : Clipboard?.Take(c) ?? false,
+        BlobEnd e => notificationBlob ? EndNotification(e) : Clipboard?.Take(e) ?? false,
         XferBegin x => Transfers?.Take(x) ?? false,
         XferChunk x => Transfers?.Take(x) ?? false,
         XferEnd x => Transfers?.Take(x) ?? false,
@@ -288,6 +307,31 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         XferStatus x => (Sending?.Take(x) ?? false) | (Transfers?.Take(x) ?? false),
         _ => false,
     };
+
+    /// <summary>The cap is null while phonenotify is not in force, so such a blob is drained before a byte of it is kept.</summary>
+    private BlobReceiver Notifications => notifications ??= new BlobReceiver(
+        _ => PhoneNotifyOn ? NotifyMessage.MaxBytes : null,
+        (_, data, _) => PhoneNotifyOn
+            && ShowPhoneNotification is { } show
+            && PhoneNotification.TryDecode(notificationLabel, data, out var notification)
+            && Do(() => show(notification)));
+
+    /// <summary>A new blob ends any notification blob in progress, as <see cref="BlobReceiver"/> does; BLOB 9 goes apart from the clipboard.</summary>
+    private bool TakeBlob(BlobBegin begin)
+    {
+        notifications?.Reset();
+        notificationBlob = begin.Kind == (byte)BlobKind.PhoneNotification;
+        notificationLabel = notificationBlob ? begin.Label : "";
+        return notificationBlob ? Notifications.Take(begin) : Clipboard?.Take(begin) ?? false;
+    }
+
+    private bool EndNotification(BlobEnd end)
+    {
+        notificationBlob = false;
+        var taken = Notifications.Take(end);
+        notificationLabel = "";
+        return taken;
+    }
 
     private bool Run(byte id)
     {

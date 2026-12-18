@@ -1,10 +1,12 @@
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Text;
 using Edgepad.Blob;
 using Edgepad.Dispatch;
 using Edgepad.Macros;
 using Edgepad.Media;
 using Edgepad.Net;
+using Edgepad.Notify;
 using Edgepad.Power;
 using Edgepad.Protocol;
 using Xunit;
@@ -1064,5 +1066,76 @@ public sealed class DispatcherTests : IDisposable
         Assert.Equal(2, dispatcher.Dropped);
         Assert.Equal(["0123456789ab/a", "garbage"], seen);
         Assert.Empty(platform.Calls);
+    }
+
+    private void SendNotification(string label, byte[] data, uint? claimed = null)
+    {
+        dispatcher.Handle(new BlobBegin((byte)BlobKind.PhoneNotification, claimed ?? (uint)data.Length, label));
+        dispatcher.Handle(new BlobChunk(0, data));
+        dispatcher.Handle(new BlobEnd(SHA256.HashData(data)));
+    }
+
+    [Fact]
+    public void APhoneNotificationIsShownOnlyWhenBothSidesNamedPhonenotify()
+    {
+        List<PhoneNotification> shown = [];
+        var data = NotifyMessage.Encode("Chat", "Asha", "Hi")!;
+
+        dispatcher.ShowPhoneNotification = shown.Add;
+        SendNotification("7/r", data);
+        Assert.Equal(1, dispatcher.Dropped);
+
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "phonenotify"));
+        SendNotification("7/r", data);
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Equal([new PhoneNotification("7", true, "Chat", "Asha", "Hi")], shown);
+
+        dispatcher.ShowPhoneNotification = null;
+        SendNotification("7/r", data);
+        Assert.Equal(2, dispatcher.Dropped);
+        Assert.Single(shown);
+        Assert.Empty(platform.Calls);
+    }
+
+    [Theory]
+    [InlineData("bad label/r")]
+    [InlineData("7")]
+    public void APhoneNotificationWithAMalformedLabelIsDroppedAndCounted(string label)
+    {
+        List<PhoneNotification> shown = [];
+        dispatcher.ShowPhoneNotification = shown.Add;
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "phonenotify"));
+
+        SendNotification(label, NotifyMessage.Encode("Chat", "Asha", "Hi")!);
+
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Empty(shown);
+    }
+
+    [Fact]
+    public void APhoneNotificationOverTheByteCapIsDrainedAndCounted()
+    {
+        List<PhoneNotification> shown = [];
+        dispatcher.ShowPhoneNotification = shown.Add;
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "phonenotify"));
+
+        SendNotification("7/", Encoding.UTF8.GetBytes("A\nT\nbody"), claimed: NotifyMessage.MaxBytes + 1);
+        SendNotification("8/", Encoding.UTF8.GetBytes("A\nT\nbody"));
+
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Equal("8", Assert.Single(shown).Id);
+    }
+
+    [Fact]
+    public void APhoneNotificationWithNoLineFeedIsDroppedAndCounted()
+    {
+        List<PhoneNotification> shown = [];
+        dispatcher.ShowPhoneNotification = shown.Add;
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "phonenotify"));
+
+        SendNotification("7/", Encoding.UTF8.GetBytes("no line feed"));
+
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Empty(shown);
     }
 }
