@@ -74,6 +74,8 @@
   </string-array>
   <string name="uses_local_key">このスマホ自身の数値</string>
   <string name="uses_local_value">システムページのバッテリー、メモリ、ストレージ、接続の数値は、このスマホで読み取られます。そのページを開いている間だけで、どこにも送られません。</string>
+  <string name="uses_speech_key">音声認識</string>
+  <string name="uses_speech_value">音声認識はスマホ自身の認識機能で行われます。Edgepad にマイクの権限はありません。</string>
 
   <string-array name="uses_net_keys">
     <item>アップデートの確認</item>

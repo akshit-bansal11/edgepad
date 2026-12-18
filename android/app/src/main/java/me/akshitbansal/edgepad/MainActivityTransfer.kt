@@ -12,11 +12,13 @@ import me.akshitbansal.edgepad.MainActivity.Companion.MAX_IMAGE_MB
 import me.akshitbansal.edgepad.MainActivity.Companion.PART_SUFFIX
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_FILE
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_IMAGE
+import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_SPEECH
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.link.xfer.Transfers
 import me.akshitbansal.edgepad.link.xfer.XferSnapshot
 import me.akshitbansal.edgepad.protocol.AppAddStatus
 import me.akshitbansal.edgepad.protocol.SignStatus
+import me.akshitbansal.edgepad.screens.Dictation
 import me.akshitbansal.edgepad.screens.XferCard
 import me.akshitbansal.edgepad.surface.BackgroundImage
 import java.io.File
@@ -51,6 +53,12 @@ internal fun MainActivity.pickFile() {
     startActivityForResult(intent, REQUEST_FILE)
 }
 
+/** Opens the phone's speech recogniser; [Dictation] takes the answer from [activityResult]. */
+internal fun MainActivity.startSpeech(intent: Intent) {
+    @Suppress("DEPRECATION")
+    startActivityForResult(intent, REQUEST_SPEECH)
+}
+
 /** The documents the picker returned: every item of a multiple pick, else the single one. */
 internal fun pickedFiles(data: Intent?): List<Uri>? {
     val clip = data?.clipData
@@ -82,6 +90,11 @@ internal fun MainActivity.activityResult(
     resultCode: Int,
     data: Intent?,
 ) {
+    if (requestCode == REQUEST_SPEECH) {
+        // Cancelled, or heard nothing: the box stays as it was.
+        if (resultCode == Activity.RESULT_OK) Dictation.finish(data) else Dictation.cancel()
+        return
+    }
     // A cancelled picker is the user changing their mind, and needs no answer.
     if (resultCode != Activity.RESULT_OK) {
         // Back from the file picker returns to the Controls popup it was opened from, as Capture and Keyboard do.

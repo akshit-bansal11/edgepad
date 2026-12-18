@@ -74,6 +74,8 @@
   </string-array>
   <string name="uses_local_key">Данные этого телефона</string>
   <string name="uses_local_value">Данные о батарее, памяти, хранилище и подключении на странице «Система» читаются на этом телефоне, только пока эта страница открыта, и никуда не отправляются.</string>
+  <string name="uses_speech_key">Распознавание речи</string>
+  <string name="uses_speech_value">Речь распознаёт встроенный модуль телефона; у Edgepad нет разрешения на микрофон.</string>
 
   <string-array name="uses_net_keys">
     <item>Проверка обновлений</item>

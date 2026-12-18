@@ -3,11 +3,13 @@ package me.akshitbansal.edgepad.screens
 import android.app.AlertDialog
 import android.content.Context
 import android.os.Build
+import android.view.Gravity
 import android.view.View
 import android.view.ViewTreeObserver
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import android.widget.LinearLayout
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.protocol.Frame
@@ -36,10 +38,31 @@ fun askText(
                 TextDraft.text = text?.toString().orEmpty()
             }
         }
+    val row =
+        LinearLayout(context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(field, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            if (Dictation.available(context)) {
+                val side = (Space.TOUCH * resources.displayMetrics.density).toInt()
+                val label = context.getString(R.string.keyboard_dictate)
+                val mic =
+                    Glyph(context, Glyph.Shape.MIC, field.currentTextColor).apply {
+                        contentDescription = label
+                        tooltipText = label
+                        setOnClickListener { _ ->
+                            Dictation.start(context) { heard ->
+                                field.setText(TextDraft.joined(field.text.toString(), heard))
+                                field.setSelection(field.text.length)
+                            }
+                        }
+                    }
+                addView(mic, LinearLayout.LayoutParams(side, side))
+            }
+        }
     AlertDialog
         .Builder(context)
         .setTitle(R.string.keyboard_type_text)
-        .setView(field)
+        .setView(row)
         .setPositiveButton(R.string.keyboard_type_send) { _, _ ->
             TextDraft.text = ""
             TextChunks.split(field.text.toString()).forEach { send(Frame.Text(TextKind.TYPE.id, it)) }
@@ -77,7 +100,28 @@ fun askText(
     }
 }
 
+/**
+ * The mic on the keyboard's top bar: listens first, then opens the Type text box with what was heard filled in. The
+ * box is the same as ever, so nothing is sent until the Send press (UX-36).
+ */
+fun askSpokenText(
+    context: Context,
+    owner: View,
+    send: (Frame) -> Unit,
+) {
+    Dictation.start(context) { heard ->
+        TextDraft.text = TextDraft.joined(TextDraft.text, heard)
+        askText(context, owner, send)
+    }
+}
+
 /** What the Type text box held when it last closed unsent. Process memory only: never stored, never logged. */
 private object TextDraft {
     @Volatile var text: String = ""
+
+    /** [added] after what is already typed, one space between. */
+    fun joined(
+        typed: String,
+        added: String,
+    ): String = if (typed.isBlank()) added else typed.trimEnd() + " " + added
 }

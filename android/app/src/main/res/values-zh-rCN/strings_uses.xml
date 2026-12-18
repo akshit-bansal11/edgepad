@@ -74,6 +74,8 @@
   </string-array>
   <string name="uses_local_key">此手机自身的数据</string>
   <string name="uses_local_value">“系统”页面上的电池、内存、存储和连接数据仅在该页面打开时在此手机上读取，且从不发送到任何地方。</string>
+  <string name="uses_speech_key">语音识别</string>
+  <string name="uses_speech_value">语音识别由手机自带的识别器完成；Edgepad 没有麦克风权限。</string>
 
   <string-array name="uses_net_keys">
     <item>检查更新</item>

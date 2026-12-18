@@ -74,6 +74,8 @@
   </string-array>
   <string name="uses_local_key">أرقام هذا الهاتف</string>
   <string name="uses_local_value">قراءات البطارية والذاكرة والتخزين والاتصال في صفحة «النظام» تُقرأ على هذا الهاتف، فقط أثناء فتح تلك الصفحة، ولا تُرسل إلى أي مكان أبدًا.</string>
+  <string name="uses_speech_key">تحويل الكلام إلى نص</string>
+  <string name="uses_speech_value">يعمل التعرّف على الكلام بمُعرِّف الكلام الخاص بهاتفك، وليس لدى Edgepad إذن للميكروفون.</string>
 
   <string-array name="uses_net_keys">
     <item>التحقق من التحديثات</item>

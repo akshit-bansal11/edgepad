@@ -74,6 +74,8 @@
   </string-array>
   <string name="uses_local_key">Dati di questo telefono</string>
   <string name="uses_local_value">Batteria, memoria, archiviazione e dati di connessione nella pagina Sistema sono letti su questo telefono, solo mentre quella pagina è aperta, e non vengono mai inviati.</string>
+  <string name="uses_speech_key">Riconoscimento vocale</string>
+  <string name="uses_speech_value">Il riconoscimento vocale è eseguito dal riconoscitore del tuo telefono; Edgepad non ha il permesso del microfono.</string>
 
   <string-array name="uses_net_keys">
     <item>Controllo aggiornamenti</item>

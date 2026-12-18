@@ -74,6 +74,8 @@
   </string-array>
   <string name="uses_local_key">Dados deste próprio celular</string>
   <string name="uses_local_value">Os dados de bateria, memória, armazenamento e conexão na página Sistema são lidos neste celular, somente enquanto essa página estiver aberta, e nunca são enviados a lugar algum.</string>
+  <string name="uses_speech_key">Reconhecimento de voz</string>
+  <string name="uses_speech_value">O reconhecimento de voz é feito pelo reconhecedor do próprio celular; o Edgepad não tem permissão de microfone.</string>
 
   <string-array name="uses_net_keys">
     <item>Verificação de atualização</item>

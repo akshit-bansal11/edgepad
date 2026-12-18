@@ -74,6 +74,8 @@
   </string-array>
   <string name="uses_local_key">Dane tego telefonu</string>
   <string name="uses_local_value">Dane o baterii, pamięci, pamięci masowej i połączeniu na stronie System są odczytywane na tym telefonie, tylko gdy ta strona jest otwarta, i nigdzie nie są wysyłane.</string>
+  <string name="uses_speech_key">Rozpoznawanie mowy</string>
+  <string name="uses_speech_value">Mowę rozpoznaje własny moduł telefonu; Edgepad nie ma uprawnień do mikrofonu.</string>
 
   <string-array name="uses_net_keys">
     <item>Sprawdzanie aktualizacji</item>

@@ -74,6 +74,8 @@
   </string-array>
   <string name="uses_local_key">Eigen gegevens van deze telefoon</string>
   <string name="uses_local_value">De batterij-, geheugen-, opslag- en verbindingsgegevens op de pagina Systeem worden op deze telefoon gelezen, alleen zolang die pagina openstaat, en nooit ergens naartoe gestuurd.</string>
+  <string name="uses_speech_key">Spraakherkenning</string>
+  <string name="uses_speech_value">Spraakherkenning draait op de eigen herkenner van je telefoon; Edgepad heeft geen microfoonrechten.</string>
 
   <string-array name="uses_net_keys">
     <item>Updatecontrole</item>

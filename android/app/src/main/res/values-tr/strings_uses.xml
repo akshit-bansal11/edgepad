@@ -74,6 +74,8 @@
   </string-array>
   <string name="uses_local_key">Bu telefonun kendi verileri</string>
   <string name="uses_local_value">Sistem sayfasındaki pil, bellek, depolama ve bağlantı verileri yalnızca o sayfa açıkken bu telefonda okunur ve hiçbir yere gönderilmez.</string>
+  <string name="uses_speech_key">Konuşma tanıma</string>
+  <string name="uses_speech_value">Konuşma tanıma telefonunuzun kendi tanıyıcısıyla çalışır; Edgepad’in mikrofon izni yoktur.</string>
 
   <string-array name="uses_net_keys">
     <item>Güncelleme denetimi</item>

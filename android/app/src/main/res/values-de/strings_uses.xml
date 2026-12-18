@@ -74,6 +74,8 @@
   </string-array>
   <string name="uses_local_key">Die eigenen Werte dieses Handys</string>
   <string name="uses_local_value">Akku-, Speicher-, Datenspeicher- und Verbindungswerte auf der Seite „System“ werden auf diesem Handy gelesen, nur solange diese Seite offen ist, und nie irgendwohin gesendet.</string>
+  <string name="uses_speech_key">Spracherkennung</string>
+  <string name="uses_speech_value">Die Spracherkennung läuft über die eigene Erkennung deines Handys; Edgepad hat keine Mikrofonberechtigung.</string>
 
   <string-array name="uses_net_keys">
     <item>Update-Prüfung</item>

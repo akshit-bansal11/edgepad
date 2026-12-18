@@ -74,6 +74,8 @@
   </string-array>
   <string name="uses_local_key">이 휴대전화의 수치</string>
   <string name="uses_local_value">시스템 페이지의 배터리, 메모리, 저장 공간과 연결 수치는 이 휴대전화에서만 읽히고, 그 페이지가 열려 있을 때만 읽으며, 어디로도 보내지 않아요.</string>
+  <string name="uses_speech_key">음성 인식</string>
+  <string name="uses_speech_value">음성 인식은 휴대전화의 자체 인식기에서 처리돼요. Edgepad에는 마이크 권한이 없어요.</string>
 
   <string-array name="uses_net_keys">
     <item>업데이트 확인</item>

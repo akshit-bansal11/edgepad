@@ -74,6 +74,8 @@
   </string-array>
   <string name="uses_local_key">इस फ़ोन के अपने आंकड़े</string>
   <string name="uses_local_value">सिस्टम पेज पर बैटरी, मेमोरी, स्टोरेज और कनेक्शन के आंकड़े इसी फ़ोन पर पढ़े जाते हैं, सिर्फ़ तब जब वह पेज खुला हो, और कहीं नहीं भेजे जाते।</string>
+  <string name="uses_speech_key">आवाज़ से टाइप</string>
+  <string name="uses_speech_value">आवाज़ की पहचान आपके फ़ोन का अपना रिकॉग्नाइज़र करता है; Edgepad के पास माइक्रोफ़ोन की अनुमति नहीं है।</string>
 
   <string-array name="uses_net_keys">
     <item>अपडेट की जांच</item>

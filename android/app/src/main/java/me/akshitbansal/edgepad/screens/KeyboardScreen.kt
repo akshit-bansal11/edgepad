@@ -72,12 +72,22 @@ object KeyboardScreen {
             setBackgroundColor(ui.palette.background)
             ui.padToBars(this)
             val typeText = ui.string(R.string.keyboard_type_text)
+            val speak = ui.string(R.string.keyboard_dictate)
+            val actions =
+                listOfNotNull(
+                    if (Dictation.available(ui.context)) {
+                        ui.icon(Glyph.Shape.MIC, speak) { askSpokenText(ui.context, this, send) }
+                    } else {
+                        null
+                    },
+                    ui.icon(Glyph.Shape.KEYBOARD, typeText) { askText(ui.context, this, send) },
+                    ui.icon(Glyph.Shape.GEAR, ui.string(R.string.keyboard_settings_title), onSettings),
+                )
             addView(
                 ui.bar(
                     ui.string(R.string.keyboard_title),
                     onBack,
-                    ui.icon(Glyph.Shape.KEYBOARD, typeText) { askText(ui.context, this, send) },
-                    ui.icon(Glyph.Shape.GEAR, ui.string(R.string.keyboard_settings_title), onSettings),
+                    *actions.toTypedArray(),
                     backLabel = ui.string(R.string.back_to_surface),
                 ),
             )

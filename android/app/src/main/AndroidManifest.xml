@@ -31,6 +31,13 @@
   <!-- Edgepad's own buzzes (Haptics.kt), so its Haptics switch works with the phone's touch vibration off. -->
   <uses-permission android:name="android.permission.VIBRATE" />
 
+  <!-- Asking the phone's own speech recogniser to listen (Type text, mic button); Edgepad itself never records. -->
+  <queries>
+    <intent>
+      <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+    </intent>
+  </queries>
+
   <application
     android:name=".EdgepadApp"
     android:allowBackup="false"
