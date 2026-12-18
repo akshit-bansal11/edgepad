@@ -253,14 +253,14 @@ internal sealed class LinuxSession : IDisposable
             fileSender = outgoing;
 
             // The files the owner sends go through one queue per session, so the session ending ends a held batch too.
-                (path, size, cancel) => SendQueued(SendItem.Of(path), size, cancel),
-                (path, size, cancel) => SendItem(Edgepad.Transfer.SendItem.Of(path), size, cancel),
+            queue = new SendQueue(
+                (path, size, cancel) => SendQueued(Edgepad.Transfer.SendItem.Of(path), size, cancel),
                 LinuxTransfers.Feed,
                 path => File.Exists(path) ? new FileInfo(path).Length : null,
                 outgoing.Pause,
                 outgoing.Resume,
-                ended.Token,
-                SendItem);
+                SendQueued,
+                ended.Token);
 
             dispatcher.PadStatusReply = status => frames.Send(new Text((byte)TextKind.PadStatus, status));
             frames.Send(new Text((byte)TextKind.PadStatus, probePad()));
