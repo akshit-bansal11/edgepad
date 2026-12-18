@@ -295,7 +295,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        node: ['22', '24']
+        node: ['22', '24', '26']
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
@@ -403,7 +403,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.changed.outputs.changed == 'true'
         with:
-          node-version: '24'
+          node-version: '26.15.1'
       # earshot makes the sound effects (assets/video/SOUND.md): the base install only, from GitHub at one commit,
       # because PyPI's `earshot` is another project.
       - name: Install ffmpeg, edge-tts, numpy and earshot
@@ -493,7 +493,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version: '26.15.1'
       - name: Install ffmpeg
         run: |
           sudo apt-get update
@@ -629,7 +629,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version: '26.15.1'
       - name: Scan tracked files
         run: node scripts/scan-secrets.mjs
       # A secret committed once and deleted later is still in the history anyone can clone (CI-12).

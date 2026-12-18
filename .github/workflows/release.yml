@@ -172,7 +172,7 @@ jobs:
       # The plugin travels inside the app, so a tag cannot ship broken templates.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version: '26.15.1'
       - uses: ./.github/actions/test-plugin
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only windows
@@ -206,7 +206,7 @@ jobs:
       # The plugin travels inside the app, so a tag cannot ship broken templates.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version: '26.15.1'
       - uses: ./.github/actions/test-plugin
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only macos
@@ -234,7 +234,7 @@ jobs:
       # The plugin travels inside the app, so a tag cannot ship broken templates.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version: '26.15.1'
       - uses: ./.github/actions/test-plugin
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only linux

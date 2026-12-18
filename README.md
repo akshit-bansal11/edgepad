@@ -260,7 +260,7 @@ Only a phone that is paired with the laptop can connect, and only a phone you an
 
 ## Develop
 
-You need JDK 17 and the Android SDK for the phone, the .NET SDK pinned in `global.json` for Windows and Linux, a Mac with Xcode for the Mac app, Node 24 or later for the site, and PowerShell 7 for the gate. Install only what the part you are changing needs. One command checks everything it can run:
+You need JDK 17 and the Android SDK for the phone, the .NET SDK pinned in `global.json` for Windows and Linux, a Mac with Xcode for the Mac app, Node 26.15.1 or later for the site, and PowerShell 7 for the gate. Install only what the part you are changing needs. One command checks everything it can run:
 
 ```powershell
 pwsh scripts/check.ps1                  # formats in place, then checks everything

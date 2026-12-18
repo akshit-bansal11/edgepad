@@ -34,7 +34,7 @@ Either half can be worked on alone, so install only what the part you are changi
 - **Windows:** the .NET SDK 11.0.100 (`global.json` pins exactly that version and roll-forward is off, so an older or newer SDK fails with "SDK not found"). Windows 10 version 2004 or later, because the app builds against the Windows SDK projection for Bluetooth.
 - **Linux:** the .NET SDK, as for Windows. The Linux app and the shared core build and test on Linux.
 - **Mac:** a Mac with Xcode (Swift 5.9 or later). The gate for this half runs only on a Mac.
-- **Site:** Node 24 or later.
+- **Site:** Node 26.15.1 or later.
 - **The gate:** PowerShell 7 (`pwsh`), which runs `scripts/check.ps1`.
 
 ### Quality gate
