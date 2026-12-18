@@ -562,6 +562,7 @@ internal sealed class LinuxSession : IDisposable
 
     /// <summary>Announces a folder to the phone before its first file (TEXT 50), then sends the file under its wire name on a worker thread.</summary>
     private Task<XferCode?> SendQueued(SendItem item, ulong size, CancellationToken cancel)
+    {
         FolderAnnouncement? announce = null;
         var slash = item.WireName.IndexOf('/');
         if (slash > 0)
