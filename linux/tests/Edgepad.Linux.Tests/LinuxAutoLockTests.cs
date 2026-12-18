@@ -1,5 +1,6 @@
 using Edgepad.Platform;
 using Edgepad.Security;
+using Edgepad.Ui;
 using Xunit;
 
 namespace Edgepad.Tests;
@@ -86,5 +87,18 @@ public sealed class LinuxAutoLockTests
         autoLock.Ended(SessionEnd.Lost, Phone);
 
         Assert.Equal(AutoLockState.Idle, machine.State);
+    }
+
+    [Fact]
+    public void TypingSinceTheCountdownOpenedCancels() => Assert.True(AutoLockOverlay.Touched(idleMs: 200, countingMs: 5_000, pointerMoved: false));
+
+    [Fact]
+    public void InputOnlyBeforeTheCountdownDoesNotCancel() => Assert.False(AutoLockOverlay.Touched(idleMs: 6_000, countingMs: 5_000, pointerMoved: true));
+
+    [Fact]
+    public void WithoutAnIdleSourceOnlyThePointerCancels()
+    {
+        Assert.True(AutoLockOverlay.Touched(idleMs: null, countingMs: 5_000, pointerMoved: true));
+        Assert.False(AutoLockOverlay.Touched(idleMs: null, countingMs: 5_000, pointerMoved: false));
     }
 }

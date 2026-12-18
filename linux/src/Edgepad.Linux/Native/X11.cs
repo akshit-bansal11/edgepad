@@ -12,6 +12,7 @@ internal static partial class X11
 {
     private const string Xlib = "libX11.so.6";
     private const string Xext = "libXext.so.6";
+    private const string Xss = "libXss.so.1";
 
     // From xorgproto's X11/extensions/shapeconst.h (ShapeSet, ShapeInput) and X11/X.h (Unsorted).
     private const int ShapeSet = 0;
@@ -70,6 +71,30 @@ internal static partial class X11
         return (x, y, mask);
     }
 
+    /// <summary>
+    /// Milliseconds since the last key or pointer input anywhere on the display, from the XScreenSaver extension; null
+    /// when libXss cannot be loaded or the server has no such extension.
+    /// </summary>
+    public static ulong? IdleMs(nint display)
+    {
+        // XScreenSaverInfo on a 64-bit target: window, state, kind, til_or_since, idle, eventMask; idle at offset 24.
+        var info = Marshal.AllocHGlobal(40);
+        try
+        {
+            return XScreenSaverQueryExtension(display, out _, out _) != 0 && XScreenSaverQueryInfo(display, XDefaultRootWindow(display), info) != 0
+                ? (ulong)Marshal.ReadInt64(info, 24)
+                : null;
+        }
+        catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException)
+        {
+            return null;
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(info);
+        }
+    }
+
     private static void Shape(nint display, nuint window)
     {
         // No rectangles with ShapeSet: the input region becomes empty.
@@ -111,6 +136,12 @@ internal static partial class X11
 
     [LibraryImport(Xlib)]
     private static partial nuint XDefaultRootWindow(nint display);
+
+    [LibraryImport(Xss)]
+    private static partial int XScreenSaverQueryExtension(nint display, out int eventBase, out int errorBase);
+
+    [LibraryImport(Xss)]
+    private static partial int XScreenSaverQueryInfo(nint display, nuint drawable, nint info);
 
     [LibraryImport(Xlib)]
     private static partial int XQueryPointer(

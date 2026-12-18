@@ -9,7 +9,8 @@ namespace Edgepad.Ui;
 
 /// <summary>
 /// The 30 s before auto-lock, shown topmost without taking focus. Cancel, a click or a key on the window, or closing it
-/// cancels; on X11 so does moving the mouse or holding a button or modifier anywhere, polled at 4 Hz only while it counts.
+/// cancels; on X11 so does any key or pointer input anywhere (XScreenSaver's idle time, else the pointer and modifiers),
+/// polled at 4 Hz only while it counts.
 /// Wayland shows no pointer outside this app's own windows, so there only the window itself cancels. Nothing runs
 /// outside the countdown.
 /// </summary>
@@ -31,6 +32,13 @@ internal static class AutoLockOverlay
 
     internal static string Message(int seconds) => Say.Format(LinuxStrings.AutoLock_Text, seconds);
 
+    /// <summary>
+    /// Whether someone used this laptop since the countdown opened <paramref name="countingMs"/> ago: any key or pointer
+    /// input, by XScreenSaver's idle time; without it (<paramref name="idleMs"/> null), a moved pointer or a held button or modifier.
+    /// </summary>
+    internal static bool Touched(ulong? idleMs, long countingMs, bool pointerMoved) =>
+        idleMs is { } idle ? idle < (ulong)Math.Max(0, countingMs) : pointerMoved;
+
     private static void Open(AutoLockMachine machine)
     {
         var look = Look.Current;
@@ -48,18 +56,21 @@ internal static class AutoLockOverlay
 
         var display = string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY")) ? X11.OpenDisplay() : 0;
         var pointer = display != 0 ? X11.Pointer(display) : default;
+        var idleSource = display != 0 && X11.IdleMs(display) is not null;
+        var opened = Environment.TickCount64;
 
         // True once the countdown ended on its own (locked, or the phone came back); any other close is a cancel.
         var over = false;
         var timer = new DispatcherTimer { Interval = Tick };
         timer.Tick += (_, _) =>
         {
-            if (display != 0 && X11.Pointer(display) != pointer)
+            var now = Environment.TickCount64;
+            if (display != 0
+                && Touched(idleSource ? X11.IdleMs(display) : null, now - opened, !idleSource && X11.Pointer(display) != pointer))
             {
                 machine.OnMouseMoved();
             }
 
-            var now = Environment.TickCount64;
             if (machine.Poll(now) == AutoLockVerdict.Lock)
             {
                 _ = Task.Run(LinuxAutoLock.LockNow);
