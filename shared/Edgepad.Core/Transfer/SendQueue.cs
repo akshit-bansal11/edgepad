@@ -18,8 +18,8 @@ internal sealed class SendQueue(
     Func<string, long?> sizeOf,
     Func<bool>? pauseCurrent = null,
     Func<bool>? resumeCurrent = null,
-    CancellationToken sessionEnded = default,
-    Func<SendItem, ulong, CancellationToken, Task<XferCode?>>? sendItem = null)
+    Func<SendItem, ulong, CancellationToken, Task<XferCode?>>? sendItem = null,
+    CancellationToken sessionEnded = default)
 {
     private readonly Lock gate = new();
     private readonly Queue<SendItem> pending = new();

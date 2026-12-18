@@ -337,7 +337,7 @@ internal sealed class Session(
         }
 
         var id = (byte)((uint)Interlocked.Increment(ref transferId) % 255 + 1);
-        return current.Send(path, id, progress, cancel, wireName);
+        return current.Send(path, id, progress, wireName, cancel);
     }
 
     /// <summary>Whether the phone named FEATURE folders, so a folder may be sent and received.</summary>

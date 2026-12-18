@@ -129,7 +129,7 @@ internal sealed class TransferSender(
     /// <paramref name="wireName"/> is the name the peer gets, <c>Top/sub/file</c> for a file of a folder; the file's own name when null.
     /// A file that cannot be read, or a send that fails, throws.
     /// </summary>
-    public XferCode Send(string path, byte id, Action<ulong>? progress = null, CancellationToken cancel = default, string? wireName = null)
+    public XferCode Send(string path, byte id, Action<ulong>? progress = null, string? wireName = null, CancellationToken cancel = default)
     {
         lock (lane)
         {

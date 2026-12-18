@@ -589,7 +589,7 @@ internal sealed class LinuxSession : IDisposable
         }
 
         var id = (byte)((uint)Interlocked.Increment(ref transferId) % 255 + 1);
-        return current.Send(item.Path, id, progress, cancel, item.WireName);
+        return current.Send(item.Path, id, progress, item.WireName, cancel);
     }
 
     /// <summary>
