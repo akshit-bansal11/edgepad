@@ -111,6 +111,7 @@ The laptop deletes its copy only after a FILE_RESULT of 0 that arrives after its
 | NAV_FORWARD | 13 | the mouse's Forward side button: XBUTTON2 on Windows, BTN_EXTRA on Linux, Command+] on a Mac; only for a laptop that named `navkeys` in TEXT 9 |
 | TOOL_LASER_PEN | 14 | picks the laser pen: the next PEN stroke is a glowing red line that stays while the finger is down, holds 600 ms after pen up, then fades out over 400 ms, leaving nothing behind; only for a laptop that named `annotate2` in TEXT 9 |
 | SCREEN_PEEK | 15 | sends one still picture of the primary display as BLOB kind 8, the laptop's own annotation ink included; an ask while one is still being made is dropped; sent only while Annotate is open, only to a laptop that named `screenpeek` in TEXT 9 |
+| GOODBYE | 16 | phone to laptop, no payload: the user disconnected or the app is exiting, sent before the socket closes; it means "do not auto-lock"; see [5.5.0 additions](#550-additions) |
 | TASK_VIEW | 20 | Win+Tab |
 | SHOW_DESKTOP | 21 | Win+D |
 | SEARCH | 22 | Win+S |
@@ -165,6 +166,7 @@ The laptop deletes its copy only after a FILE_RESULT of 0 that arrives after its
 | DASH_WATCH | 12 | the bitmask of what the phone draws now, 0 to 63 (bit 0 system numbers, bit 1 System screen, bit 2 reserved, bit 3 AI, bit 4 reserved, bit 5 the Network page, no phone sends it since 5.4.1); larger is dropped and counted; forgotten when the session ends; the only thing that makes the laptop sample or poll; see [Dashboard widgets and screens](#dashboard-widgets-and-screens) | not reported |
 | DEVELOPER | 13 | developer mode: 1 on, 0 off; anything else is dropped and counted; the laptop keeps it across sessions and the phone shows it from FEATURES `developer`; see [Dashboard widgets and screens](#dashboard-widgets-and-screens) | not reported |
 | SPEED_TEST | 14 | 1 starts one speed test against Cloudflare (ignored while one runs), 0 cancels the running one; anything else is dropped and counted; the phone offers it only for a laptop that sent FEATURES `netinfo`; the answer is TEXT 37; see [Dashboard widgets and screens](#dashboard-widgets-and-screens) | not reported |
+| AUTO_LOCK | 15 | phone to laptop: 1 or 0, the laptop locks when the link drops without a GOODBYE; sent after the handshake and on every change, only to a laptop that sent FEATURES `autolock`; anything else is dropped and counted | not reported |
 
 REFRESH_RATE's value is an index into TEXT 4's list, never a rate in hertz: SET carries value u8 and the laptop drops anything above 100, so 120 or 144 could not cross the wire at all. An index also makes a rate the laptop does not have unrepresentable rather than merely rejected. A laptop that names no rates has none to offer, and the dial has nothing to show.
 
@@ -196,6 +198,7 @@ The kind is data, not a codec error:
 | 6 | PERM_ASK | laptop to phone: an approval the phone can answer with TEXT 31; label `id/f`, `f` 1 when complete and 0 when over the cap; see [Dashboard widgets and screens](#dashboard-widgets-and-screens) |
 | 7 | (reserved) | was GIT, removed in 5.2.5; never reused. A build that receives it drops and counts it |
 | 8 | SCREEN_PEEK | laptop to phone, the answer to ACTION 15: one JPEG of the primary display, long side at most 1280 px, the laptop's annotation ink included (the phone draws over it); label empty |
+| 9 | PHONE_NOTIFICATION | phone to laptop: a phone notification; label `id/flags` (`r` = has a reply action); body `app`, `title` and `body` joined by line feeds in UTF-8, at most 1024 bytes, capped at 40, 60 and 200 code points; see [5.5.0 additions](#550-additions) |
 
 A receiver reads a kind it does not know to its BLOB_END and drops it, counting it. Which side sends which kind, the size caps and the pacing belong to the feature that uses each kind; this section fixes only the frames.
 ## Annotate and sign
@@ -322,6 +325,45 @@ The laptop decides in this order: the table in `protocol/app-kinds.txt` (rows of
 ## Notifications
 
 A laptop forwards its notifications only when two switches are on: the laptop's own, and the phone's, sent as CONTROL 10 NOTIFY (1 or 0, forgotten when the session ends; both default to off). A laptop that can do it names `notify` in TEXT 9. Each notification is BLOB kind 5, laptop to phone, as `app`, `title` and `body` joined by line feeds in UTF-8, the label being the notification's id. The laptop cuts the title to 60 and the body to 200 code points, sends at most 10 a minute, drops a duplicate and sends nothing while no phone is connected. The content is never logged on either side. A laptop that cannot forward them, and why, may say so in TEXT 24.
+
+## 5.5.0 additions
+
+Protocol version 6, additive: no new frame type, no changed meaning. Every id below is new in a table that already existed, so an older build drops and counts it, and a 5.4 phone works with a 5.5 laptop in both directions. The ids are defined once in `protocol/actions.txt`.
+
+| Kind | Id | Name | Direction | Payload |
+| --- | --- | --- | --- | --- |
+| ACTION | 16 | GOODBYE | phone to laptop | none; sent on the user's Disconnect and on app exit, before the socket closes; means "do not auto-lock" |
+| CONTROL | 15 | AUTO_LOCK | phone to laptop | 1 or 0; sent after the handshake and on every change, only if the laptop named `autolock` |
+| TEXT | 49 | PHONE_FEATURES | phone to laptop | tokens joined by `/`, the grammar of TEXT 9; sent once after the handshake; tokens `bigfiles`, `folders`, `macrolist`, `phonenotify`; a phone that never sends it is an old phone |
+| TEXT | 50 | XFER_FOLDER | either way | `files/bytes/name`, sent before the first file of a folder; `name` is the top folder's name with no `/` in it; the counts are the sender's promise and the receiver still enforces its own caps |
+| TEXT | 51 | MAC_ADDRESS | laptop to phone | 12 lowercase hex digits; never logged; network links only |
+| TEXT | 52 | NOTIFY_REPLY | laptop to phone | `id`, a tab, then the text, at most 200 code points |
+| TEXT | 53 | MACRO_LIST_ASK | phone to laptop | `start/query`, query at most 40 characters, may be empty |
+| TEXT | 54 | MACRO_PAGE | laptop to phone | `start/total/entry`, entries joined by line feeds, an entry being `kf`, a tab and the name, k one of `a`, `k`, `t`, `c`; `total` is the count after the query filter; as many entries as fit the TEXT payload limit (see [Frames](#frames)) |
+| TEXT | 55 | MACRO_RUN | phone to laptop | `i` runs macro i, `xi` closes its windows; i is the index in the unfiltered list |
+| TEXT | 56 | MACRO_ICONS_ASK | phone to laptop | `side/i,i,...`, at most 40 indexes; the icons come back through the existing icon blob path |
+| BLOB | 9 | PHONE_NOTIFICATION | phone to laptop | label `id/flags` (`r` = has a reply action); body `app`, `title` and `body` joined by line feeds, at most 1024 bytes |
+
+New FEATURE tokens:
+
+| Token | Named by | Meaning |
+| --- | --- | --- |
+| `bigfiles` | laptop in TEXT 9, phone in TEXT 49 | in force only when both name it |
+| `folders` | both, same rule | whole folders over TEXT 50 |
+| `macrolist` | both, same rule | the paged macro list, TEXT 53 to 56; when on, the laptop stops sending the legacy first-15 TEXT 44 to that phone |
+| `autolock` | laptop, in TEXT 9, on all three laptops | handles CONTROL 15 and ACTION 16 |
+| `wake` | laptop | named only while the laptop's wake option is ticked |
+| `phonenotify` | laptop and phone | the laptop names it only while its own "Show phone notifications" switch is on; the phone names it only while its own switch is on and access is granted; notifications flow only when both name it |
+
+TEXT 22 MACRO_CAP is now `1000`. An older phone reads 1000 and keeps showing the first 15, because it asks for nothing else. Retired and reserved ids are untouched.
+
+### Big files
+
+With `bigfiles` named by both ends, XFER_END's digest is SHA-256 over the concatenated 8 MiB block digests, not over the file. Without it the digest is the plain SHA-256 of the file, unchanged. The 2 GiB cap and the 64 MiB free-space rule of [File transfer](#file-transfer) are lifted only on network links; Bluetooth keeps 2 GiB.
+
+### Folders
+
+A folder is sent as its files, one transfer each, after one TEXT 50. A file's name then carries `/` for its place inside the folder, and the receiver still enforces its own caps. A receiver that does not know TEXT 50 drops it and counts it, and its sender never sends a folder to it, because `folders` is not in force.
 
 ## File transfer
 

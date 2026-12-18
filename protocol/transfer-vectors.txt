@@ -1,0 +1,8 @@
+# Transfer wire vectors (5.5.0), read by the C#, Kotlin and Swift suites. Empty until the big-file digest steps add cases. One
+# line per case:
+#
+#     CODEC arguments => expected
+#
+# Lines starting with # and blank lines are ignored. The line is cut at the FIRST " => ". Everything after "CODEC " up to
+# that is the arguments; everything after it is the expected text, compared exactly. The escapes and markers are those of
+# macro-vectors.txt.

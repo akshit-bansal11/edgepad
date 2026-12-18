@@ -328,6 +328,9 @@ public final class Dispatcher {
             return annotation?.run(action) ?? false
         case .screenPeek:
             return screenPeek?() ?? false
+        case .goodbye:
+            // Not built on the Mac yet, so it is dropped and counted.
+            return false
         case .navBack:
             // The mouse's Back button: browsers, Finder and most apps read Command+[ as Back.
             input.chord([.command, .leftBracket])
@@ -462,6 +465,9 @@ public final class Dispatcher {
             guard let speedTest, value <= 1 else { return false }
             speedTest(value == 1)
             return true
+        case .autoLock:
+            // Not built on the Mac yet, so it is dropped and counted.
+            return false
         }
     }
 }
