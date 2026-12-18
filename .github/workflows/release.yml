@@ -3,7 +3,8 @@ name: Release
 # Push a tag such as v0.1.0 to publish. All four apps pass their quality gates, then a signed APK, a
 # self-contained exe, a zipped Mac app and a Linux tar.gz are attached to a GitHub Release named for the
 # version, Edgepad-0.1.0.apk, Edgepad-0.1.0.exe, Edgepad-0.1.0-mac.zip, Edgepad-0.1.0-linux-x64.tar.gz and Edgepad-0.1.0-linux-arm64.tar.gz, so
-# several downloads on one phone or laptop can be told apart. That gave up the
+# several downloads on one phone or laptop can be told apart. Edgepad-0.1.0-store.apk is the same app with
+# no updater and no install permission, for F-Droid and IzzyOnDroid. That gave up the
 # permanent releases/latest/download/Edgepad.apk link, which nothing in the repo or on the site used.
 #
 # Running this by hand instead builds the same files from whatever the branch currently holds and
@@ -87,18 +88,34 @@ jobs:
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only android
-      # No key exists on this runner, so the release build comes out unsigned.
-      - name: Build the unsigned APK
+      # No key exists on this runner, so the release builds come out unsigned. direct is the GitHub APK, which
+      # updates itself; store is the same app with no updater, for F-Droid and IzzyOnDroid.
+      - name: Build the unsigned APKs
         working-directory: android
         run: >
-          ./gradlew --no-daemon assembleRelease
+          ./gradlew --no-daemon assembleDirectRelease assembleStoreRelease
           -PversionName="${VERSION:-${GITHUB_REF_NAME#v}}" -PversionCode="${{ github.run_number }}"
+      # The store build updates through its store: neither install permission may survive the manifest merge.
+      - name: The store manifest has no install permission
+        working-directory: android/app/build/intermediates
+        run: |
+          manifest=$(find . -path './merged_manifest*/storeRelease/*' -name AndroidManifest.xml | head -1)
+          if [ -z "$manifest" ]; then
+            echo "::error::No merged storeRelease manifest found."
+            exit 1
+          fi
+          if grep -E 'REQUEST_INSTALL_PACKAGES|UPDATE_PACKAGES_WITHOUT_USER_ACTION' "$manifest"; then
+            echo "::error::$manifest keeps an install permission."
+            exit 1
+          fi
       # Only the sign job reads it, once the owner approves. A week, not a day: run 40193265879 lost it when the
       # approval came three days after the build. An unsigned APK holds no secret, so keeping it longer costs nothing.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apk-unsigned
-          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          path: |
+            android/app/build/outputs/apk/direct/release/app-direct-release-unsigned.apk
+            android/app/build/outputs/apk/store/release/app-store-release-unsigned.apk
           if-no-files-found: error
           retention-days: 7
 
@@ -135,28 +152,38 @@ jobs:
           echo "::add-mask::$EDGEPAD_KS_PASS"
           export EDGEPAD_KS_PASS
           tools=$(dirname "$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)")
-          "$tools/zipalign" -f -p 4 app-release-unsigned.apk aligned.apk
-          "$tools/apksigner" sign --ks "$keystore" --ks-type pkcs12 \
-            --ks-pass env:EDGEPAD_KS_PASS --key-pass env:EDGEPAD_KS_PASS --out Edgepad.apk aligned.apk
-          "$tools/apksigner" verify --print-certs Edgepad.apk
+          # One key for both flavors: the same applicationId, so either installs over the other. The artifact keeps
+          # the paths below apk/, as <flavor>/release/app-<flavor>-release-unsigned.apk.
+          for flavor in direct store; do
+            out=Edgepad.apk
+            if [ "$flavor" = store ]; then out=Edgepad-store.apk; fi
+            "$tools/zipalign" -f -p 4 "$flavor/release/app-$flavor-release-unsigned.apk" "aligned-$flavor.apk"
+            "$tools/apksigner" sign --ks "$keystore" --ks-type pkcs12 \
+              --ks-pass env:EDGEPAD_KS_PASS --key-pass env:EDGEPAD_KS_PASS --out "$out" "aligned-$flavor.apk"
+            "$tools/apksigner" verify --print-certs "$out"
+          done
       - name: Check the signing certificate is the pinned one
         run: |
           tools=$(dirname "$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)")
           # apksigner's label for the signer differs by version ("Signer #1 certificate ...", "V3.0 Signer:
           # certificate ..."), so match the digest text itself, skip a source stamp's, and take the first.
           # The digest is public; it is logged either way.
-          certs=$("$tools/apksigner" verify --print-certs Edgepad.apk | tr -d '\r')
-          got=$(printf '%s\n' "$certs" | grep -v -i 'stamp' | sed -n 's/^.*certificate SHA-256 digest: //p' | head -1 | tr A-F a-f)
-          echo "APK signing certificate SHA-256: ${got:-none found}"
-          if [ "$got" != "$EXPECTED_CERT_SHA256" ]; then
-            printf '%s\n' "$certs" | grep -i 'digest\|signer' || true
-            echo "::error::APK signed by '$got', expected '$EXPECTED_CERT_SHA256'."
-            exit 1
-          fi
+          for apk in Edgepad.apk Edgepad-store.apk; do
+            certs=$("$tools/apksigner" verify --print-certs "$apk" | tr -d '\r')
+            got=$(printf '%s\n' "$certs" | grep -v -i 'stamp' | sed -n 's/^.*certificate SHA-256 digest: //p' | head -1 | tr A-F a-f)
+            echo "$apk signing certificate SHA-256: ${got:-none found}"
+            if [ "$got" != "$EXPECTED_CERT_SHA256" ]; then
+              printf '%s\n' "$certs" | grep -i 'digest\|signer' || true
+              echo "::error::$apk signed by '$got', expected '$EXPECTED_CERT_SHA256'."
+              exit 1
+            fi
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apk
-          path: Edgepad.apk
+          path: |
+            Edgepad.apk
+            Edgepad-store.apk
           if-no-files-found: error
 
   windows:
@@ -295,6 +322,7 @@ jobs:
         run: |
           version="${VERSION:-${GITHUB_REF_NAME#v}}"
           mv dist/Edgepad.apk "dist/Edgepad-$version.apk"
+          mv dist/Edgepad-store.apk "dist/Edgepad-$version-store.apk"
           mv dist/Edgepad.exe "dist/Edgepad-$version.exe"
           mv dist/Edgepad-mac.zip "dist/Edgepad-$version-mac.zip"
           mv dist/Edgepad-linux-x64.tar.gz "dist/Edgepad-$version-linux-x64.tar.gz"

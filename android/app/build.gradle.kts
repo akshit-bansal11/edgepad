@@ -22,6 +22,22 @@ android {
         resValue("string", "app_version", versionName ?: "")
     }
 
+    // direct: the GitHub APK, which updates itself. store: the same app for F-Droid and IzzyOnDroid, whose own
+    // client updates it, so it has no updater and no install permission (src/store/AndroidManifest.xml).
+    // Same applicationId and versionCode, so the two install over each other.
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("direct") {
+            dimension = "distribution"
+            isDefault = true
+            resValue("bool", "updater_enabled", "true")
+        }
+        create("store") {
+            dimension = "distribution"
+            resValue("bool", "updater_enabled", "false")
+        }
+    }
+
     buildTypes {
         release {
             // No signingConfig, on purpose: see the note above android {}.

@@ -56,9 +56,13 @@ internal fun MainActivity.updateChanged() {
     if (screen == Screen.PAIRING) refreshPicker()
 }
 
-/** A newer release the user has not skipped or put off: what the Devices notice and the Updates row announce. */
+/**
+ * A newer release the user has not skipped or put off: what the Devices notice and the Updates row announce.
+ * Never in the store build, which its store updates.
+ */
 internal fun MainActivity.updateAvailable(): Boolean =
-    Updates.isNewer(settings.latestVersion, getString(R.string.app_version)) &&
+    resources.getBoolean(R.bool.updater_enabled) &&
+        Updates.isNewer(settings.latestVersion, getString(R.string.app_version)) &&
         updateChoice.shouldShow(settings.latestVersion, System.currentTimeMillis())
 
 /** Ends the opening screen: noted as shown for this version, then on to the guide on a first run or the app. */

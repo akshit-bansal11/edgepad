@@ -12,6 +12,7 @@ Every release carries `SHA256SUMS.txt`, a list of the SHA-256 of each file in th
 - The private key exists only as the secret `EDGEPAD_UPDATE_KEY_PEM` of the repository's `release` environment, plus the copy the owner keeps. The owner creates it once with `scripts/new-update-key.ps1`. A session never makes it.
 - The signing step is its own job, `sign-sums` in `.github/workflows/release.yml`. It needs the `release` environment, so it waits for the owner's approval like the publish step. It builds nothing, runs no action but checkout and the two artifact ones, and is the only job that reads the key. It checks the signature it made against the public half, and a tagged run fails if that public half differs from `protocol/update-key.txt`, so a release cannot be signed with a key no app knows.
 - The Android app does not verify this signature. Android's installer refuses an APK that is not signed by the same key as the installed app, and that check is the one that counts there.
+- The Android store build, `Edgepad-x.y.z-store.apk` (the `store` flavor), has no updater: no Updates row, no check, no notice, and neither `REQUEST_INSTALL_PACKAGES` nor `UPDATE_PACKAGES_WITHOUT_USER_ACTION`. F-Droid or IzzyOnDroid updates it. It is signed with the same key and has the same application id, so either build installs over the other.
 
 ## The order of checks
 

@@ -43,13 +43,26 @@ jobs:
       # The same script as the local gate, in its non-mutating mode.
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only android
-      - name: Build APK
+      - name: Build APKs
         working-directory: android
-        run: ./gradlew --no-daemon assembleDebug
+        run: ./gradlew --no-daemon assembleDirectDebug assembleStoreDebug
+      # The store build updates through its store: neither install permission may survive the manifest merge.
+      - name: The store manifest has no install permission
+        working-directory: android/app/build/intermediates
+        run: |
+          manifest=$(find . -path './merged_manifest*/storeDebug/*' -name AndroidManifest.xml | head -1)
+          if [ -z "$manifest" ]; then
+            echo "::error::No merged storeDebug manifest found."
+            exit 1
+          fi
+          if grep -E 'REQUEST_INSTALL_PACKAGES|UPDATE_PACKAGES_WITHOUT_USER_ACTION' "$manifest"; then
+            echo "::error::$manifest keeps an install permission."
+            exit 1
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: edgepad-android
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: android/app/build/outputs/apk/*/debug/*.apk
           if-no-files-found: error
 
   # The shared core on Linux, where the Linux app will run it: catches anything that only passed because

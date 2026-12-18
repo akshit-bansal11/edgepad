@@ -637,7 +637,7 @@ class MainActivity :
     internal fun checkForUpdateIfDue() {
         val sinceCheck = System.currentTimeMillis() - settings.lastUpdateCheck
         val due = settings.autoUpdateCheck && sinceCheck >= Updates.CHECK_EVERY_MS
-        if (!inIntro() && due) checkForUpdate()
+        if (!inIntro() && due && resources.getBoolean(R.bool.updater_enabled)) checkForUpdate()
     }
 
     override fun onPause() {

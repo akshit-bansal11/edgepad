@@ -30,7 +30,8 @@ if ($Only -in 'all', 'android') {
     try {
         $gradle = if ($IsWindows) { '.\gradlew.bat' } else { './gradlew' }
         $format = if ($Ci) { 'ktlintCheck' } else { 'ktlintFormat' }
-        Invoke-Step "android: $format, lint, unit tests" { & $gradle --no-daemon --continue $format lint testDebugUnitTest }
+        # lint covers the default flavor, direct; lintStoreDebug and assembleStoreDebug cover the store build.
+        Invoke-Step "android: $format, lint, unit tests" { & $gradle --no-daemon --continue $format lint testDirectDebugUnitTest lintStoreDebug assembleStoreDebug }
     }
     finally { Pop-Location }
 }
