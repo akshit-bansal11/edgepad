@@ -211,7 +211,12 @@ class XferReceiver(
             val size = frame.size.toLong()
             try {
                 val folder = relative?.let(this::place)
-                if (store.freeBytes() < size + XferLimits.FREE_SPACE_MARGIN || (relative != null && folder == null)) {
+                // A part held for a resume already has its bytes on disk; the copy out still needs room for all of
+                // them. freeBytes is half the free space, so the held bytes count half.
+                val part = store.part(key, size).length()
+                val held = if (part <= size) part else 0L
+                val need = size - held / 2 + XferLimits.FREE_SPACE_MARGIN
+                if (store.freeBytes() < need || (relative != null && folder == null)) {
                     say(frame.id, XferCode.REJECTED, 0)
                 } else {
                     open(frame.id, size, name, key, folder, blocks)
@@ -323,7 +328,8 @@ class XferReceiver(
             try {
                 a.file.write(frame.data)
             } catch (e: IOException) {
-                finish(deletePart = true)
+                // A full disk is not a bad file: the part and its sidecar stay, for a resume once there is room.
+                finish(deletePart = false)
                 say(frame.id, XferCode.WRITE_FAILED, 0)
                 failed(a.name, XferCode.WRITE_FAILED)
                 return true

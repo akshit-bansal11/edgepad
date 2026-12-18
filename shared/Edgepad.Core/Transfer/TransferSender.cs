@@ -290,8 +290,9 @@ internal sealed class TransferSender(
         // ponytail: the background read hashes the whole file, a second read of every byte, not only the blocks before a
         // resume offset; a disk outruns the link many times over. Hash only the head blocks if DT3 shows the disk is the bottleneck.
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancel, ended);
+        var size = file.Length;
         var digest = Task.Factory.StartNew(
-            () => DigestOf(path, blockBytes, stop.Token),
+            () => DigestOf(path, size, blockBytes, stop.Token),
             CancellationToken.None,
             TaskCreationOptions.LongRunning,
             TaskScheduler.Default);
@@ -306,14 +307,17 @@ internal sealed class TransferSender(
         }
     }
 
-    /// <summary>The block digest of the file at <paramref name="path"/>; null when it cannot be read or <paramref name="stop"/> fired.</summary>
-    private static byte[]? DigestOf(string path, int blockBytes, CancellationToken stop)
+    /// <summary>
+    /// The block digest of the first <paramref name="size"/> bytes of the file at <paramref name="path"/>, the bytes that are
+    /// sent; null when it cannot be read or <paramref name="stop"/> fired.
+    /// </summary>
+    private static byte[]? DigestOf(string path, long size, int blockBytes, CancellationToken stop)
     {
         try
         {
             using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
             List<byte[]> digests = [];
-            foreach (var digest in BlockDigest.Of(file, blockBytes))
+            foreach (var digest in BlockDigest.Of(file, blockBytes, size))
             {
                 if (stop.IsCancellationRequested)
                 {
@@ -402,7 +406,7 @@ internal sealed class TransferSender(
 
             if (at >= size)
             {
-                var sum = digest is null ? hash.GetHashAndReset() : digest.Result;
+                var sum = digest is null ? hash.GetHashAndReset() : AwaitDigest(digest, id);
                 if (sum is null)
                 {
                     // The background read was stopped by a cancel or the session ending, reported as always; or it failed.
@@ -451,6 +455,21 @@ internal sealed class TransferSender(
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// The background digest, once it is done. A resume near the end of a big file sends its last chunk long before the
+    /// whole file is hashed, so meanwhile a chunk at an offset no part can hold goes every <see cref="TransferLimits.KeepAlive"/>:
+    /// the receiver answers it with PROGRESS at the bytes it holds and counts it as a chunk, so it never drops the file as idle.
+    /// </summary>
+    private byte[]? AwaitDigest(Task<byte[]?> digest, byte id)
+    {
+        while (!digest.Wait(TransferLimits.KeepAlive))
+        {
+            send(new XferChunk(id, ulong.MaxValue, [0]));
+        }
+
+        return digest.Result;
     }
 
     /// <summary>

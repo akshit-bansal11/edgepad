@@ -169,6 +169,41 @@ public sealed class TransferBlockTests : IDisposable
     }
 
     [Fact]
+    public void BluetoothKeepsThePlainDigestOnBothEndsWithBigFilesNamed()
+    {
+        // The phone keeps the whole-file digest on Bluetooth whatever it names; both laptop ends must too.
+        sender = NewSender(2 * Chunk, LinkKind.Bluetooth);
+        receiver.Dispose();
+        receiver = NewReceiver(2 * Chunk, bluetooth: true);
+        var data = RandomNumberGenerator.GetBytes((5 * Chunk) + 17);
+
+        Assert.Equal(XferCode.Saved, Send(Source("plain.bin", data)));
+
+        Assert.Equal(SHA256.HashData(data), ends[^1].Sha256);
+        Assert.Equal(data, File.ReadAllBytes(Path.Combine(Destination, "plain.bin")));
+        Assert.False(File.Exists(PartPath("plain.bin", data) + PartSidecar.Extension));
+    }
+
+    [Fact]
+    public void AResumeNeedsRoomOnlyForWhatThePartDoesNotHold()
+    {
+        const ulong size = 10UL * 1024 * 1024;
+        var part = Path.Combine(Partial, "resume.bin." + size.ToString(CultureInfo.InvariantCulture) + TransferLimits.PartialExtension);
+        Directory.CreateDirectory(Partial);
+        using (var held = File.Create(part))
+        {
+            held.SetLength(9L * 1024 * 1024);
+        }
+
+        receiver.Dispose();
+        receiver = NewReceiver(2 * Chunk, freeSpace: (2L * 1024 * 1024) + TransferLimits.FreeSpaceMargin);
+
+        receiver.Take(new XferBegin(1, size, "resume.bin"));
+
+        Assert.Equal(new XferStatus(1, (byte)XferCode.Ready, 9UL * 1024 * 1024), replies[^1]);
+    }
+
+    [Fact]
     public void ATebibyteDeclaredOnASmallDiskIsRefused()
     {
         receiver.Dispose();
@@ -206,8 +241,8 @@ public sealed class TransferBlockTests : IDisposable
     private string PartPath(string name, byte[] data) =>
         Path.Combine(Partial, name + "." + data.Length.ToString(CultureInfo.InvariantCulture) + TransferLimits.PartialExtension);
 
-    private TransferSender NewSender(int blockBytes) =>
-        new(Deliver, LinkKind.Network, () => 0, ended.Token, TimeSpan.FromMilliseconds(300), pause: _ => true, bigFiles: () => true,
+    private TransferSender NewSender(int blockBytes, LinkKind link = LinkKind.Network) =>
+        new(Deliver, link, () => 0, ended.Token, TimeSpan.FromMilliseconds(300), pause: _ => true, bigFiles: () => true,
             blockBytes: blockBytes);
 
     private TransferReceiver NewReceiver(int blockBytes, bool bluetooth = false, long freeSpace = Plenty, string format = "NTFS") =>

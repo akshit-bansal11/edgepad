@@ -171,7 +171,7 @@ class XferSender(
                 // ponytail: the background read hashes the whole file, a second read of every byte, not only the blocks
                 // before a resume offset; a disk outruns the link many times over. Hash only the head blocks if DT3
                 // shows the disk is the bottleneck.
-                if (blocks) digest = BackgroundDigest(open, blockBytes)
+                if (blocks) digest = BackgroundDigest(open, blockBytes, size)
                 Reader(open, hashing = !blocks).use { run(it, digest, clean, size, id, cancelled, progress) }
             } finally {
                 digest?.stop()
@@ -323,6 +323,13 @@ class XferSender(
                 if (!reader.seek(pending)) return XferCode.WRITE_FAILED
                 at = pending
                 continue
+            }
+            // A resume near the end of a big file waits long for the background digest. Meanwhile a chunk at an offset
+            // no part can hold goes every KEEP_ALIVE_MS: the laptop answers it with PROGRESS and counts it as a chunk,
+            // so it never drops the file as idle. A cancel or a lost link ends the wait the way it ends any other.
+            while (digest != null && !digest.done(XferLimits.KEEP_ALIVE_MS)) {
+                if (cancelled() || ended()) return await({ true }, id, size, cancelled)
+                write(Frame.XferChunk(id, ULong.MAX_VALUE, byteArrayOf(0)))
             }
             val sum = if (digest == null) reader.digest() else digest.await()
             if (sum == null) {
@@ -500,11 +507,13 @@ class XferSender(
 
     /**
      * The [BlockDigest] of the file, taken on a thread of its own, at background priority, from its own read of [open],
-     * while the chunks go. It runs only while one file is being sent, and [stop] ends it.
+     * while the chunks go, of the first [size] bytes, the ones sent. It runs only while one file is being sent, and
+     * [stop] ends it.
      */
     private class BackgroundDigest(
         open: () -> InputStream,
         blockBytes: Int,
+        size: Long,
     ) {
         @Volatile private var stopped = false
 
@@ -514,7 +523,7 @@ class XferSender(
             thread(name = "edgepad-xfer-digest", priority = Thread.MIN_PRIORITY) {
                 result =
                     try {
-                        open().use { BlockDigest.of(it, blockBytes) { stopped } }
+                        open().use { BlockDigest.of(it, blockBytes, size) { stopped } }
                     } catch (e: IOException) {
                         null
                     } catch (e: RuntimeException) {
@@ -522,6 +531,17 @@ class XferSender(
                         null
                     }
             }
+
+        /** Whether the read is over, after waiting up to [ms] for it. */
+        fun done(ms: Long): Boolean {
+            try {
+                worker.join(ms)
+            } catch (e: InterruptedException) {
+                Thread.currentThread().interrupt()
+                return true
+            }
+            return !worker.isAlive
+        }
 
         /** The digest once the whole file is read; null when it could not be, or [stop] came first. */
         fun await(): ByteArray? {

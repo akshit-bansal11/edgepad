@@ -167,6 +167,33 @@ final class TransferBlockTests: XCTestCase {
         XCTAssertEqual(results, [.saved])
     }
 
+    /// The phone keeps the whole-file digest on Bluetooth whatever it names; both Mac ends must too.
+    func testBluetoothKeepsThePlainDigestOnBothEndsWithBigFilesNamed() throws {
+        let body = (0..<600).map { UInt8($0 % 251) }
+        let path = root.appendingPathComponent("plain.bin").path
+        try Data(body).write(to: URL(fileURLWithPath: path))
+        let outgoing = TransferSender(
+            link: .bluetooth, schedule: { [unowned self] delay, work in self.timers.append((delay, work)) },
+            lastInput: { -.infinity }, bigFiles: { true }, blockBytes: 4, background: { $0() })
+        outgoing.output = { [unowned self] frame in
+            self.sent.append(frame)
+            return true
+        }
+        outgoing.send(path: path) { _ in }
+        _ = outgoing.take(status: XferCode.ready.rawValue, id: 1, offset: 0)
+        while let index = timers.firstIndex(where: { $0.delay < 1 }) {
+            timers.remove(at: index).work()
+        }
+        let plain = Array(SHA256.hash(data: body))
+        XCTAssertEqual(sent.last, .xferEnd(id: 1, sha256: plain))
+
+        let incoming = receiver(bluetooth: true)
+        _ = incoming.take(begin: 1, size: UInt64(body.count), name: "plain.bin")
+        _ = incoming.take(chunk: 1, offset: 0, data: body)
+        _ = incoming.take(end: 1, sha256: plain)
+        XCTAssertEqual(replies.last, status(1, .saved, UInt64(body.count)))
+    }
+
     // MARK: Pacing
 
     func testOnlyAQuietNetworkTransferSocketGetsTheBulkBudget() {

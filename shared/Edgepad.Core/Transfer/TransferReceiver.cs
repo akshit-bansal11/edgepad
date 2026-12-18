@@ -140,7 +140,12 @@ internal sealed class TransferReceiver : IDisposable
                 Directory.CreateDirectory(destination);
                 Directory.CreateDirectory(partialFolder);
                 // The part file grows in partialFolder, which can be another volume than the destination it is renamed into.
-                var need = (long)begin.Size + TransferLimits.FreeSpaceMargin;
+                // A part held for a resume already has its bytes on disk: only the rest needs room.
+                // ponytail: a destination on another volume than partialFolder is checked for the rest too, not the whole
+                // file; the move then fails as WRITE_FAILED with the part kept. Check it for the full size if that bites.
+                var part = new FileInfo(PartPathOf(key, begin.Size));
+                var held = part.Exists && (ulong)part.Length <= begin.Size ? part.Length : 0;
+                var need = (long)begin.Size - held + TransferLimits.FreeSpaceMargin;
                 if (freeSpace(destination) < need || freeSpace(partialFolder) < need
                     || (begin.Size >= TransferLimits.FatLimit && (IsFat(destination) || IsFat(partialFolder))))
                 {
@@ -245,7 +250,8 @@ internal sealed class TransferReceiver : IDisposable
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
-                Finish(deletePart: true);
+                // A full disk is not a bad file: the part and its sidecar stay, for a resume once there is room.
+                Finish(deletePart: false);
                 Fail(chunk.Id, a.Name, XferCode.WriteFailed);
                 return true;
             }
@@ -554,7 +560,7 @@ internal sealed class TransferReceiver : IDisposable
     /// </summary>
     private void Open(XferBegin begin, string name, string key, bool blocks, string? folder)
     {
-        var partPath = Path.Combine(partialFolder, Invariant($"{key}.{begin.Size}{TransferLimits.PartialExtension}"));
+        var partPath = PartPathOf(key, begin.Size);
         var known = blocks ? PartSidecar.Load(partPath, blockBytes) : null;
         var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var hasher = blocks ? new BlockHasher(blockBytes) : null;
@@ -614,6 +620,9 @@ internal sealed class TransferReceiver : IDisposable
             throw;
         }
     }
+
+    private string PartPathOf(string key, ulong size) =>
+        Path.Combine(partialFolder, Invariant($"{key}.{size}{TransferLimits.PartialExtension}"));
 
     private void Save(Active a)
     {

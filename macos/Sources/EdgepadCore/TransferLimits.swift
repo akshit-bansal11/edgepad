@@ -46,6 +46,8 @@ public enum TransferLimits {
     public static let answerTimeout: TimeInterval = 30
     /// A receiver drops a transfer that has had no chunk for this long, keeping the part for a resume.
     public static let idleTimeout: TimeInterval = 30
+    /// How often a sender still hashing after its last chunk shows the receiver it is there, well inside `idleTimeout`.
+    public static let keepAlive: TimeInterval = 10
     /// A transfer held this long (by either end) ends as CANCELLED, the part kept. While held, the answer timeout and
     /// the idle timeout do not run.
     public static let pauseCap: TimeInterval = 10 * 60

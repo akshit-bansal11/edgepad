@@ -63,6 +63,9 @@ internal static class TransferLimits
     /// <summary>A receiver lets go of a transfer that has had no chunk for this long; the part stays for a resume.</summary>
     public static readonly TimeSpan IdleDrop = TimeSpan.FromSeconds(30);
 
+    /// <summary>How often a sender still hashing after its last chunk shows the receiver it is there, well inside <see cref="IdleDrop"/>.</summary>
+    public static readonly TimeSpan KeepAlive = TimeSpan.FromSeconds(10);
+
     /// <summary>
     /// A transfer held this long (by either side) ends as CANCELLED, the part kept. While held, the answer timeout and
     /// <see cref="IdleDrop"/> do not run.

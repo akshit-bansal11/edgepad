@@ -176,7 +176,13 @@ public final class TransferReceiver {
             try manager.createDirectory(
                 atPath: partialFolder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
             // The part file grows in partialFolder, which can be another volume than the destination it moves into.
-            let need = Int64(size) + TransferLimits.freeSpaceMargin
+            // A part held for a resume already has its bytes on disk: only the rest needs room.
+            // ponytail: a destination on another volume is checked for the rest too, not the whole file; the move then
+            // fails as WRITE_FAILED with the part kept. Check it for the full size if that bites.
+            let part = try? manager.attributesOfItem(atPath: partPathOf(key, size))
+            let partSize = (part?[.size] as? NSNumber)?.uint64Value ?? 0
+            let held = partSize <= size ? partSize : 0
+            let need = Int64(size - held) + TransferLimits.freeSpaceMargin
             guard freeSpace(destination) >= need, freeSpace(partialFolder) >= need,
                 size < TransferLimits.fatLimit || (!isFat(destination) && !isFat(partialFolder))
             else {
@@ -244,7 +250,8 @@ public final class TransferReceiver {
         do {
             try a.file.write(contentsOf: Data(data))
         } catch {
-            finish(deletePart: true, as: .writeFailed)
+            // A full disk is not a bad file: the part and its sidecar stay, for a resume once there is room.
+            finish(deletePart: false, as: .writeFailed)
             status(id, .writeFailed, 0)
             return true
         }
@@ -403,11 +410,15 @@ public final class TransferReceiver {
         }
     }
 
+    private func partPathOf(_ key: String, _ size: UInt64) -> String {
+        "\(partialFolder)/\(key).\(size)\(TransferLimits.partialExtension)"
+    }
+
     /// Opens the part, new or held. With `blocks` (`bigfiles` in force) the digest is per block: a sealed sidecar that
     /// matches the part gives the whole blocks' digests and only the tail after them is read; without one the whole
     /// part is read once, as in the plain scheme, and a new sidecar is built from that read.
     private func open(id: UInt8, size: UInt64, name: String, key: String, folder: String?, blocks: Bool) throws {
-        let partPath = "\(partialFolder)/\(key).\(size)\(TransferLimits.partialExtension)"
+        let partPath = partPathOf(key, size)
         var known = blocks ? PartSidecar.load(partPath, blockBytes: blockBytes) : nil
         if !FileManager.default.fileExists(atPath: partPath) {
             let made = FileManager.default.createFile(

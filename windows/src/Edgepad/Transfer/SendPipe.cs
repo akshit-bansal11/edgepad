@@ -68,7 +68,7 @@ internal sealed class SendPipe : IDisposable
         return (valid, skipped);
     }
 
-    /// <summary>The full path when <paramref name="line"/> names an existing folder, or an existing file (not empty, not over 2 GiB); else null. A folder's files are listed later, by <see cref="FolderWalker"/>.</summary>
+    /// <summary>The full path when <paramref name="line"/> names an existing folder, or an existing file (not empty; its size is the sender's to check, by the link it goes on); else null. A folder's files are listed later, by <see cref="FolderWalker"/>.</summary>
     internal static string? Validate(string? line)
     {
         if (string.IsNullOrWhiteSpace(line) || line.Length > MaxLine || line.Contains('\0'))
@@ -90,7 +90,7 @@ internal sealed class SendPipe : IDisposable
             }
 
             var length = new FileInfo(full).Length;
-            return length > 0 && (ulong)length <= TransferLimits.MaxBytes ? full : null;
+            return length > 0 ? full : null;
         }
         catch (Exception e) when (e is ArgumentException or IOException or UnauthorizedAccessException or NotSupportedException)
         {

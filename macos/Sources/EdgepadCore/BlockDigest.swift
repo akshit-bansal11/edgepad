@@ -17,15 +17,19 @@ public enum BlockDigest {
         return Array(hash.finalize())
     }
 
-    /// The file digest of the file at `path`, read one block at a time; nil when it cannot be read or `stop` fired.
-    static func of(path: String, blockBytes: Int, stop: Cancellation) -> [UInt8]? {
+    /// The file digest of the first `size` bytes of the file at `path` (all of it when shorter: a file that grew after
+    /// its size was announced is hashed only as far as it is sent), read one block at a time; nil when it cannot be
+    /// read or `stop` fired.
+    static func of(path: String, size: UInt64 = .max, blockBytes: Int, stop: Cancellation) -> [UInt8]? {
         guard let file = FileHandle(forReadingAtPath: path) else { return nil }
         defer { try? file.close() }
         var digests: [[UInt8]] = []
+        var left = size
         do {
             // read(upToCount:) answers nil at the end of the file, and an empty Data is treated the same.
-            while let block = try file.read(upToCount: blockBytes), !block.isEmpty {
+            while left > 0, let block = try file.read(upToCount: Int(min(UInt64(blockBytes), left))), !block.isEmpty {
                 if stop.isCancelled { return nil }
+                left -= UInt64(block.count)
                 digests.append(Array(SHA256.hash(data: block)))
             }
         } catch {

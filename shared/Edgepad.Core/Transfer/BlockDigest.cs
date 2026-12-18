@@ -23,13 +23,23 @@ internal static class BlockDigest
         return hash.GetHashAndReset();
     }
 
-    /// <summary>The digest of each block of <paramref name="stream"/> from where it stands to its end, read one block at a time.</summary>
-    public static IEnumerable<byte[]> Of(Stream stream, int blockBytes)
+    /// <summary>
+    /// The digest of each block of <paramref name="stream"/> from where it stands to its end, or to <paramref name="size"/>
+    /// bytes when that comes first (a file that grew after its size was announced), read one block at a time.
+    /// </summary>
+    public static IEnumerable<byte[]> Of(Stream stream, int blockBytes, long size = long.MaxValue)
     {
         var buffer = new byte[blockBytes];
-        int read;
-        while ((read = stream.ReadAtLeast(buffer, blockBytes, throwOnEndOfStream: false)) > 0)
+        while (size > 0)
         {
+            var want = (int)Math.Min(blockBytes, size);
+            var read = stream.ReadAtLeast(buffer.AsSpan(0, want), want, throwOnEndOfStream: false);
+            if (read == 0)
+            {
+                yield break;
+            }
+
+            size -= read;
             yield return SHA256.HashData(buffer.AsSpan(0, read));
         }
     }

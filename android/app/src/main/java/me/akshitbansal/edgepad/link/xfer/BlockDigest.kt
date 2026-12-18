@@ -19,21 +19,25 @@ object BlockDigest {
     }
 
     /**
-     * The block digest of [input] from where it stands to its end, read a buffer at a time, so no block is ever held
-     * whole. Null once [stop] says so.
+     * The block digest of [input] from where it stands to its end, or to [size] bytes when that comes first (a file
+     * that grew after its size was announced is hashed only as far as it is sent), read a buffer at a time, so no
+     * block is ever held whole. Null once [stop] says so.
      */
     fun of(
         input: InputStream,
         blockBytes: Int,
+        size: Long = Long.MAX_VALUE,
         stop: () -> Boolean = { false },
     ): ByteArray? {
         val hasher = BlockHasher(blockBytes)
         val buffer = ByteArray(XferLimits.BUFFER_BYTES)
-        var read = input.read(buffer)
-        while (read >= 0) {
+        var left = size
+        while (left > 0) {
+            val read = input.read(buffer, 0, minOf(buffer.size.toLong(), left).toInt())
+            if (read < 0) break
             if (stop()) return null
             hasher.append(buffer, 0, read)
-            read = input.read(buffer)
+            left -= read
         }
         return hasher.final()
     }

@@ -285,11 +285,12 @@ public final class TransferSender {
         // ponytail: the background read hashes the whole file, a second read of every byte, not only the blocks before
         // a resume offset; a disk outruns the link many times over. Hash only the head blocks if DT3 shows the disk is
         // the bottleneck.
-        let size = self.blockBytes
+        let blockBytes = self.blockBytes
+        let size = run.size
         let deliver = schedule
         let stop = run.stop
         background {
-            let digest = BlockDigest.of(path: path, blockBytes: size, stop: stop)
+            let digest = BlockDigest.of(path: path, size: size, blockBytes: blockBytes, stop: stop)
             deliver(0) { [weak self] in
                 guard let self, self.current === run else { return }
                 run.digest = digest
@@ -415,9 +416,15 @@ public final class TransferSender {
         if !run.blocks {
             sum = Array(run.hash.finalize())
         } else {
-            // The background digest is still reading: it steps this run again when it is done.
+            // The background digest is still reading: it steps this run again when it is done. A resume near the end
+            // of a big file waits long for it, so meanwhile a chunk at an offset no part can hold goes every
+            // `keepAlive`: the phone answers it with PROGRESS and counts it as a chunk, so never drops the file idle.
             guard run.digestDone else {
+                if run.awaitingDigest {
+                    guard emit(.xferChunk(id: run.id, offset: .max, data: [0]), run) else { return }
+                }
                 run.awaitingDigest = true
+                later(run, TransferLimits.keepAlive)
                 return
             }
             guard let digest = run.digest else {
