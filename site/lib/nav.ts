@@ -59,6 +59,11 @@ export const DEV_NAV: NavGroup[] = [
   },
 ];
 
+/** /planned: what is planned after the current release. */
+export const PLANNED_NAV: NavGroup[] = [
+  { label: "After 5.5.0", items: [{ id: "planned", label: "Planned features" }] },
+];
+
 const ids = (groups: NavGroup[]): string[] =>
   groups.flatMap((group) => group.items.map((item) => item.id));
 
