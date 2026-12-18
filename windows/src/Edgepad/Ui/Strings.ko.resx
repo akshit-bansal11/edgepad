@@ -921,4 +921,16 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Menu_QrPairing" xml:space="preserve">
     <value>QR 코드로 페어링(&amp;Q)</value>
   </data>
+  <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
+    <value>휴대폰 알림 표시(&amp;N)</value>
+  </data>
+  <data name="Menu_SendLaptopNotifications" xml:space="preserve">
+    <value>노트북 알림을 휴대폰으로 보내기(&amp;L)</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>답장</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>보내기</value>
+  </data>
 </root>

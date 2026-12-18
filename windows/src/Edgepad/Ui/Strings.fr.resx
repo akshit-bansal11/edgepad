@@ -921,4 +921,16 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Menu_QrPairing" xml:space="preserve">
     <value>Associer avec un code &amp;QR</value>
   </data>
+  <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
+    <value>Afficher les &amp;notifications du téléphone</value>
+  </data>
+  <data name="Menu_SendLaptopNotifications" xml:space="preserve">
+    <value>Envoyer les notifications de l'&amp;ordinateur au téléphone</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Répondre</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Envoyer</value>
+  </data>
 </root>

@@ -11,6 +11,7 @@ using Edgepad.Gamepad;
 using Edgepad.Injection;
 using Edgepad.Macros;
 using Edgepad.Net;
+using Edgepad.Notify;
 using Edgepad.Power;
 using Edgepad.Protocol;
 using Edgepad.Transfer;
@@ -54,7 +55,8 @@ internal sealed class Session(
     Action<string, ulong, ulong>? onFileProgress = null,
     Action<string, XferCode>? onFileFailed = null,
     WindowsIntegrations? integrations = null,
-    Action<bool, bool>? onTransferPaused = null) : IDisposable
+    Action<bool, bool>? onTransferPaused = null,
+    NotifyHooks? notify = null) : IDisposable
 {
     private const byte MutedFlag = 1;
     private const byte PlayingFlag = 1;
@@ -92,6 +94,9 @@ internal sealed class Session(
     private int transferId;
 
     private volatile ClipboardSync? clipboardSync;
+
+    // This laptop's notifications on their way to the phone; made only while the tray switch is on and Windows allows it.
+    private volatile WindowsNotificationMonitor? notifications;
 
     // Under watchGate. The transfer socket this session holds, or is about to: set when it asks, cleared when it ends.
     private Session? bulkOwner;
@@ -327,6 +332,9 @@ internal sealed class Session(
     /// <summary>Stops the file arriving and tells the phone. False when none arrives.</summary>
     internal bool StopReceive() => receiver?.Cancel() == true;
 
+    /// <summary>The phone's SET NOTIFY: forwards this laptop's notifications while it is 1.</summary>
+    internal void SetNotify(bool on) => notifications?.SetPhone(on);
+
     /// <summary>Sends <paramref name="text"/> to the phone's clipboard now and blocks until it ends; never call it on the read thread. False when it did not go.</summary>
     internal bool SendClipboardText(string text) =>
         clipboardSync?.SendNow(BlobKind.ClipText, System.Text.Encoding.UTF8.GetBytes(text)) == true;
@@ -459,6 +467,33 @@ internal sealed class Session(
         if (shareClipboard())
         {
             features.Add(Feature.Clipboard);
+        }
+
+        // Notifications, both ways, each behind its own tray switch, named only while it is on; a switch turned on while
+        // linked reaches FEATURES at the next connection, as the clipboard's does. Each switch is read again for every
+        // notification, so turning one off holds at once. Nothing from a notification is logged.
+        if (notify is not null)
+        {
+            if (notify.ShowPhone())
+            {
+                features.Add(Feature.PhoneNotify);
+                dispatcher.ShowPhoneNotification = shown =>
+                {
+                    if (notify.ShowPhone())
+                    {
+                        // The reply leaves the UI thread first: a slow link must not hold the card up.
+                        notify.Show(shown, text => Task.Run(() => Guarded(() => Send(new Text((byte)TextKind.NotifyReply, FrameCodec.Truncate(shown.Reply(text)))))));
+                    }
+                };
+            }
+
+            if (notify.Forward())
+            {
+                var monitor = new WindowsNotificationMonitor((label, data) => blobs.Send(BlobKind.Notification, label, data, () => ended.IsCancellationRequested), notify.Forward);
+                Keep(monitor);
+                notifications = monitor;
+                features.Add(Feature.Notify);
+            }
         }
 
         // The dashboard (stats, Claude Code, Codex, Gemini, OpenCode) only while the owner has turned one of them on in the

@@ -921,4 +921,16 @@
   <data name="Menu_QrPairing" xml:space="preserve">
     <value>QR कोड से पेयर करें (&amp;Q)</value>
   </data>
+  <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
+    <value>फ़ोन की सूचनाएँ दिखाएँ (&amp;N)</value>
+  </data>
+  <data name="Menu_SendLaptopNotifications" xml:space="preserve">
+    <value>लैपटॉप की सूचनाएँ फ़ोन पर भेजें (&amp;L)</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>जवाब दें</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>भेजें</value>
+  </data>
 </root>

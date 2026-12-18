@@ -11,6 +11,7 @@ using Edgepad.Injection;
 using Edgepad.Macros;
 using Edgepad.Net;
 using Edgepad.Network;
+using Edgepad.Notify;
 using Edgepad.Startup;
 using Edgepad.Transfer;
 using Edgepad.Trust;
@@ -89,6 +90,13 @@ internal sealed partial class TrayContext : ApplicationContext
         Switch = true,
         ToolTipText = Strings.Menu_ShareClipboardTip,
     };
+
+    // Notifications, one switch each way, both off by default. The laptop's row is shown only where Windows lets this exe read them.
+    private readonly MenuRow phoneNotifyRow = new(Strings.Menu_ShowPhoneNotifications, Icons.Bell) { CheckOnClick = true, Switch = true };
+    private readonly MenuRow laptopNotifyRow = new(Strings.Menu_SendLaptopNotifications, Icons.Bell) { CheckOnClick = true, Switch = true, Available = false };
+    private readonly PhoneNotifySetting phoneNotifySetting;
+    private readonly LaptopNotifySetting laptopNotifySetting;
+    private readonly PhoneToast phoneToast;
 
     private readonly MenuRow clipHistoryRow = new(Strings.Menu_ClipboardHistory, Icons.Clipboard) { ToolTipText = Strings.Menu_ClipboardHistoryTip };
     private readonly MenuRow hotkeyRow = new(Strings.Macro_KindShortcut, Icons.Sliders);
@@ -230,6 +238,8 @@ internal sealed partial class TrayContext : ApplicationContext
         firewallMemory = FirewallMemory.ForCurrentUser(pin.Folder);
         clipboardSetting = ClipboardSetting.ForCurrentUser(pin.Folder);
         hotkeySetting = ClipboardHotkeySetting.ForCurrentUser(pin.Folder);
+        phoneNotifySetting = PhoneNotifySetting.In(pin.Folder);
+        laptopNotifySetting = LaptopNotifySetting.In(pin.Folder);
         updateSetting = UpdateSetting.ForCurrentUser(pin.Folder);
         updateChoice = new UpdateChoice(Path.Combine(pin.Folder, "update-choice.txt"));
 
@@ -259,6 +269,8 @@ internal sealed partial class TrayContext : ApplicationContext
         restartAdminSettingsRow.Click += (_, _) => RestartAsAdministrator();
         clipboardRow.Click += (_, _) => SaveClipboard(clipboardRow.Checked);
         clipHistoryRow.Click += (_, _) => ShowClipboardPanel(paste: false);
+        phoneNotifyRow.Click += (_, _) => SaveSwitch(phoneNotifySetting, phoneNotifyRow.Checked);
+        laptopNotifyRow.Click += (_, _) => _ = SaveLaptopNotifyAsync(laptopNotifyRow.Checked);
         hotkeyRow.Click += (_, _) => ShowHotkeyWindow();
         checkUpdates.Click += (_, _) => SaveCheckUpdates(checkUpdates.Checked);
         documentationRow.Click += (_, _) => Open(DocumentationUrl, Strings.What_Documentation);
@@ -304,6 +316,9 @@ internal sealed partial class TrayContext : ApplicationContext
         clipboardMenu.Items.Add(clipboardRow);
         clipboardMenu.Items.Add(clipHistoryRow);
         clipboardMenu.Items.Add(hotkeyRow);
+        clipboardMenu.Items.Add(new MenuSeparator());
+        clipboardMenu.Items.Add(phoneNotifyRow);
+        clipboardMenu.Items.Add(laptopNotifyRow);
         clipboardGroup.DropDown = clipboardMenu;
         clipboardMenu.Opening += (_, _) => clipboardMenu.Restyle();
 
@@ -355,6 +370,7 @@ internal sealed partial class TrayContext : ApplicationContext
             RefreshNetworkRows();
             bluetoothRow.Available = trust.TrustedPhones.Count == 0;
             RefreshClipboardRows();
+            RefreshNotifyRows();
             checkUpdates.Checked = updateSetting.Enabled;
             openLog.Enabled = File.Exists(Log.FilePath);
             macrosRow.Hint = Strings.Menu_MacrosCount.Fill(macros.Macros.Count, MacroStore.MaxMacros);
@@ -413,6 +429,9 @@ internal sealed partial class TrayContext : ApplicationContext
         {
             EnsureIntegrationsCurrent();
         }
+
+        // Here, for the same reason as the clipboard: its card belongs to this thread.
+        phoneToast = new PhoneToast();
         host = new SessionHost(
             SetStatus,
             trust,
@@ -436,7 +455,9 @@ internal sealed partial class TrayContext : ApplicationContext
             onFileProgress: PostReceiveProgress,
             onFileFailed: (name, code) => PostReceiveEnd(() => OnReceiveFailed(name, code)),
             integrations: integrations,
-            onTransferPaused: OnTransferPaused);
+            onTransferPaused: OnTransferPaused,
+            notify: new NotifyHooks(() => phoneNotifySetting.Enabled, phoneToast.Show, () => laptopNotifySetting.Enabled && WindowsNotificationMonitor.Offered));
+        AskNotificationAccessAtStart();
 
         // A paused batch held between files would wait out its cap when the phone is gone; ending it is what the session ending does.
         host.ConnectedEnded += () => PostToUi(EndPausedBatch);
@@ -930,6 +951,8 @@ internal sealed partial class TrayContext : ApplicationContext
             restartSeparator.Dispose();
             bluetoothRow.Dispose();
             clipboardRow.Dispose();
+            phoneNotifyRow.Dispose();
+            laptopNotifyRow.Dispose();
             checkUpdates.Dispose();
             openLog.Dispose();
             update.Dispose();
@@ -939,6 +962,7 @@ internal sealed partial class TrayContext : ApplicationContext
             updateTimer.Dispose();
             receiveEnd.Dispose();
             toast.Dispose();
+            phoneToast.Dispose();
             server.Dispose();
             network.Dispose();
 

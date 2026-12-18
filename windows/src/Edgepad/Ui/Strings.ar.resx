@@ -921,4 +921,16 @@
   <data name="Menu_QrPairing" xml:space="preserve">
     <value>الإقران برمز QR (&amp;Q)</value>
   </data>
+  <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
+    <value>عرض إشعارات الهاتف (&amp;N)</value>
+  </data>
+  <data name="Menu_SendLaptopNotifications" xml:space="preserve">
+    <value>إرسال إشعارات الحاسوب إلى الهاتف (&amp;L)</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>رد</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>إرسال</value>
+  </data>
 </root>

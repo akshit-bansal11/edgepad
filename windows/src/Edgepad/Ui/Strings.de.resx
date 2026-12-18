@@ -921,4 +921,16 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Menu_QrPairing" xml:space="preserve">
     <value>Mit &amp;QR-Code koppeln</value>
   </data>
+  <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
+    <value>&amp;Benachrichtigungen vom Handy anzeigen</value>
+  </data>
+  <data name="Menu_SendLaptopNotifications" xml:space="preserve">
+    <value>&amp;Laptop-Benachrichtigungen ans Handy senden</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Antworten</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Senden</value>
+  </data>
 </root>

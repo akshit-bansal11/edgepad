@@ -921,4 +921,16 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Menu_QrPairing" xml:space="preserve">
     <value>Parear com código &amp;QR</value>
   </data>
+  <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
+    <value>Mostrar &amp;notificações do celular</value>
+  </data>
+  <data name="Menu_SendLaptopNotifications" xml:space="preserve">
+    <value>&amp;Enviar notificações do notebook para o celular</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Responder</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Enviar</value>
+  </data>
 </root>

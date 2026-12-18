@@ -1,0 +1,256 @@
+using Edgepad.Ui;
+
+namespace Edgepad.Notify;
+
+/// <summary>
+/// A phone's notification as a card in the bottom-right corner, like the transfer card: the app, the title, the body and
+/// Close, plus a reply box and Send only when the phone's notification takes a reply. It is topmost and shown without taking
+/// the foreground; a click into the box activates it, so it can be typed in. The newest notification replaces the one shown.
+/// It hides itself after <see cref="Card.HideAfterMs"/> unless the owner is in it or has typed a reply. Nothing is kept once
+/// it is replaced or hidden, and nothing is logged. <see cref="Show"/> may be called from any thread; it only posts.
+/// </summary>
+internal sealed class PhoneToast : IDisposable
+{
+    private readonly SynchronizationContext ui;
+    private Card? card;
+    private volatile bool disposed;
+
+    public PhoneToast() => ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
+
+    /// <param name="reply">Sends the typed text as the reply; called on the UI thread.</param>
+    public void Show(PhoneNotification notification, Action<string> reply)
+    {
+        if (!disposed)
+        {
+            ui.Post(_ => Present(notification, reply), null);
+        }
+    }
+
+    public void Dispose()
+    {
+        disposed = true;
+        if (card is not { } open)
+        {
+            return;
+        }
+
+        card = null;
+        if (open.InvokeRequired)
+        {
+            open.BeginInvoke(() => open.Dispose());
+        }
+        else
+        {
+            open.Dispose();
+        }
+    }
+
+    private void Present(PhoneNotification notification, Action<string> reply)
+    {
+        if (disposed)
+        {
+            return;
+        }
+
+        // A card built for the other theme is thrown away: its buttons hold the palette they were made with.
+        if (card is { } stale && stale.Palette != Palette.Current)
+        {
+            card = null;
+            stale.Dispose();
+        }
+
+        try
+        {
+            card ??= new Card(Palette.Current);
+            card.Present(notification, reply);
+        }
+        catch (Exception e) when (e is InvalidOperationException or ArgumentException or ObjectDisposedException or System.ComponentModel.Win32Exception)
+        {
+            // The type only: the notification's words are never logged.
+            Log.Write($"A phone notification could not be shown: {e.GetType().Name}");
+            var broken = card;
+            card = null;
+            broken?.Dispose();
+        }
+    }
+
+    private sealed class Card : Form
+    {
+        public const int HideAfterMs = 8000;
+
+        // Measurements at 96 dpi.
+        private const int WsExToolWindow = 0x00000080;
+        private const int CardWidth = 360;
+        private const int EdgeMargin = 16;
+        private const int Pad = 14;
+        private const int Gap = 6;
+        private const int ButtonHeight = 36;
+        private const int BodyLines = 3;
+
+        private readonly Label app = new();
+        private readonly Label title = new();
+        private readonly Label body = new();
+        private readonly TextBox replyBox = new() { BorderStyle = BorderStyle.None, MaxLength = NotifyMessage.MaxBodyCodePoints, PlaceholderText = Strings.Notify_Reply };
+        private readonly Framed replyFrame;
+        private readonly FlatButton send;
+        private readonly FlatButton close;
+        private readonly System.Windows.Forms.Timer hide = new() { Interval = HideAfterMs };
+        private Action<string>? reply;
+
+        public Card(Palette palette)
+        {
+            Palette = palette;
+            FormBorderStyle = FormBorderStyle.None;
+            StartPosition = FormStartPosition.Manual;
+            ShowInTaskbar = false;
+            TopMost = true;
+            AutoScaleMode = AutoScaleMode.None;
+            RightToLeft = Theme.Direction;
+            AccessibleRole = AccessibleRole.Alert;
+            BackColor = palette.Card;
+
+            foreach (var label in new[] { app, title, body })
+            {
+                // The words are the phone's: an ampersand in them is text, not an access key.
+                label.UseMnemonic = false;
+                label.AutoEllipsis = true;
+                label.BackColor = palette.Card;
+                label.ForeColor = palette.Ink;
+            }
+
+            app.ForeColor = palette.Dim;
+            replyFrame = new Framed(replyBox, palette, radius: 8, inset: 10);
+            send = new FlatButton(Strings.Notify_Send, ButtonKind.Primary, palette);
+            close = new FlatButton(Strings.Common_Close, ButtonKind.Ghost, palette);
+            send.Click += (_, _) => Send();
+            close.Click += (_, _) => Clear();
+            hide.Tick += (_, _) => HideIfIdle();
+            AcceptButton = send;
+            CancelButton = close;
+            Controls.AddRange([app, title, body, replyFrame, send, close]);
+        }
+
+        public Palette Palette { get; }
+
+        // Not WS_EX_NOACTIVATE: the reply box has to be able to take the keyboard when clicked.
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                var parameters = base.CreateParams;
+                parameters.ExStyle |= WsExToolWindow;
+                return parameters;
+            }
+        }
+
+        protected override bool ShowWithoutActivation => true;
+
+        public void Present(PhoneNotification notification, Action<string> sendReply)
+        {
+            reply = notification.CanReply ? sendReply : null;
+            app.Text = notification.App;
+            title.Text = notification.Title;
+            body.Text = notification.Body;
+            AccessibleName = notification.Title.Length > 0 ? notification.Title : notification.App;
+            replyBox.Text = "";
+            replyFrame.Visible = notification.CanReply;
+            send.Visible = notification.CanReply;
+            Relayout();
+            if (!Visible)
+            {
+                Show();
+            }
+
+            hide.Stop();
+            hide.Start();
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            Theme.RoundCorners(Handle, Palette.Line);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                hide.Dispose();
+            }
+
+            base.Dispose(disposing);
+        }
+
+        private void Relayout()
+        {
+            var dpi = DeviceDpi;
+            var width = Theme.Scale(CardWidth, dpi);
+            var pad = Theme.Scale(Pad, dpi);
+            var gap = Theme.Scale(Gap, dpi);
+            var buttonHeight = Theme.Scale(ButtonHeight, dpi);
+            app.Font = Theme.Font(Theme.Scale(12f, dpi), Weight.Regular);
+            title.Font = Theme.Font(Theme.Scale(14f, dpi), Weight.Bold);
+            body.Font = Theme.Font(Theme.Scale(14f, dpi), Weight.Regular);
+
+            var closeWidth = close.FitWidth(dpi);
+            var all = new Rectangle(0, 0, width, 0);
+            var inner = width - (pad * 2);
+            var y = pad;
+            close.Bounds = Theme.Flip(new Rectangle(width - pad - closeWidth, y, closeWidth, buttonHeight), all);
+            app.Bounds = Theme.Flip(new Rectangle(pad, y, inner - closeWidth - gap, app.Font.Height), all);
+            y += app.Font.Height + gap;
+            title.Bounds = Theme.Flip(new Rectangle(pad, y, inner - closeWidth - gap, title.Font.Height), all);
+            y = Math.Max(y + title.Font.Height, close.Bottom) + gap;
+
+            // As many lines as the body needs, up to three; the last one ends in an ellipsis.
+            var measured = TextRenderer.MeasureText(body.Text, body.Font, new Size(inner, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height;
+            var bodyHeight = Math.Min(Math.Max(measured, body.Font.Height), body.Font.Height * BodyLines);
+            body.Bounds = Theme.Flip(new Rectangle(pad, y, inner, bodyHeight), all);
+            y += bodyHeight + pad;
+
+            if (replyFrame.Visible)
+            {
+                var sendWidth = send.FitWidth(dpi);
+                replyFrame.Place(Theme.Flip(new Rectangle(pad, y, inner - sendWidth - gap, buttonHeight), all), dpi);
+                send.Bounds = Theme.Flip(new Rectangle(width - pad - sendWidth, y, sendWidth, buttonHeight), all);
+                y += buttonHeight + pad;
+            }
+
+            // The primary screen's work area: above the taskbar, in the bottom-right corner, as the transfer card.
+            // ponytail: shares that corner with the transfer card; stack them if both showing at once proves common.
+            var work = Screen.PrimaryScreen?.WorkingArea ?? SystemInformation.WorkingArea;
+            var margin = Theme.Scale(EdgeMargin, dpi);
+            Bounds = new Rectangle(work.Right - width - margin, work.Bottom - y - margin, width, y);
+        }
+
+        private void Send()
+        {
+            var text = replyBox.Text;
+            if (reply is { } answer && !string.IsNullOrWhiteSpace(text))
+            {
+                answer(text);
+                Clear();
+            }
+        }
+
+        private void HideIfIdle()
+        {
+            if (!ContainsFocus && replyBox.TextLength == 0)
+            {
+                Clear();
+            }
+        }
+
+        /// <summary>Hides the card and lets go of everything it showed.</summary>
+        private void Clear()
+        {
+            hide.Stop();
+            reply = null;
+            app.Text = "";
+            title.Text = "";
+            body.Text = "";
+            replyBox.Text = "";
+            Hide();
+        }
+    }
+}

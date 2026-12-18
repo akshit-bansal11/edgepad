@@ -902,4 +902,16 @@
   <data name="Menu_QrPairing" xml:space="preserve">
     <value>Koppelen met een &amp;QR-code</value>
   </data>
+  <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
+    <value>&amp;Meldingen van telefoon tonen</value>
+  </data>
+  <data name="Menu_SendLaptopNotifications" xml:space="preserve">
+    <value>Meldingen van &amp;laptop naar telefoon sturen</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Beantwoorden</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Versturen</value>
+  </data>
 </root>

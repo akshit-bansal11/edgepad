@@ -27,6 +27,9 @@ internal sealed class WindowsPlatform(
 
     private readonly CaptureOverlay capture = new(() => Environment.TickCount64);
 
+    /// <summary>The phone's SET NOTIFY (1 or 0), for the session that forwards this laptop's notifications. Set by the host.</summary>
+    public Action<bool>? NotifyRequested { get; set; }
+
     public void Move(int dx, int dy) => input.Move(dx, dy);
 
     public void Button(byte id, bool down) => input.Button(id, down);
@@ -199,6 +202,8 @@ internal sealed class WindowsPlatform(
         // Width and opacity as the phone sent them; the board refuses what is out of range, 0 for the width included.
         ControlId.PenWidth => annotator.SetWidth(percent),
         ControlId.PenOpacity => annotator.SetOpacity(percent),
+        // 1 or 0; anything else is dropped, as on Linux.
+        ControlId.Notify => percent <= 1 && NotifyRequested is { } notify && Do(() => notify(percent == 1)),
         _ => false,
     };
 
