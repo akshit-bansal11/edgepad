@@ -43,4 +43,9 @@ class SpeechTidyTest {
     fun aMarkInsideAWordIsLeftAlone() {
         assertEquals("Periodic table.", SpeechTidy.tidy("periodic table"))
     }
+
+    @Test
+    fun theWordPeriodIsNotAMark() {
+        assertEquals("A period of time.", SpeechTidy.tidy("a period of time"))
+    }
 }

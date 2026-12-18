@@ -7,7 +7,7 @@ object SpeechTidy {
     private val spaces = Regex("\\s+")
     private val marks =
         Regex(
-            " ?\\b(comma|full stop|period|question mark|exclamation mark|new line|newline)\\b",
+            " ?\\b(comma|full stop|question mark|exclamation mark|new line|newline)\\b",
             RegexOption.IGNORE_CASE,
         )
     private val sentenceStart = Regex("(^|[.?!]\\s+|\n)(\\p{L})")
@@ -16,7 +16,6 @@ object SpeechTidy {
         mapOf(
             "comma" to ",",
             "full stop" to ".",
-            "period" to ".",
             "question mark" to "?",
             "exclamation mark" to "!",
             "new line" to "\n",
@@ -24,7 +23,7 @@ object SpeechTidy {
         )
 
     /**
-     * English only. Collapses spaces, swaps the spoken marks (comma, full stop, period, question mark,
+     * English only. Collapses spaces, swaps the spoken marks (comma, full stop, question mark,
      * exclamation mark, new line) for the mark itself and drops the space before it, capitalises the first letter
      * and the first letter after `.`, `?`, `!` and a line break, and ends the text with `.` unless it already ends
      * in `.`, `?`, `!` or a line break. Marks are matched as whole words, ignoring case, and "full stop" is replaced
