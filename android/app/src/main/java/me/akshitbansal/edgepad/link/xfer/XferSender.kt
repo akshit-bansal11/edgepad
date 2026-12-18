@@ -328,7 +328,7 @@ class XferSender(
             // no part can hold goes every KEEP_ALIVE_MS: the laptop answers it with PROGRESS and counts it as a chunk,
             // so it never drops the file as idle. A cancel or a lost link ends the wait the way it ends any other.
             while (digest != null && !digest.done(XferLimits.KEEP_ALIVE_MS)) {
-                if (cancelled() || ended()) return await({ true }, id, size, cancelled)
+                if (cancelled() || ended()) return await({ true }, id, size, cancelled) ?: XferCode.CANCELLED
                 write(Frame.XferChunk(id, ULong.MAX_VALUE, byteArrayOf(0)))
             }
             val sum = if (digest == null) reader.digest() else digest.await()
