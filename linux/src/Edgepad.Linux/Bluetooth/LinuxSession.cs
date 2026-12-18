@@ -6,6 +6,7 @@ using Edgepad.Foreground;
 using Edgepad.Macros;
 using Edgepad.Media;
 using Edgepad.Net;
+using Edgepad.Notify;
 using Edgepad.Platform;
 using Edgepad.Power;
 using Edgepad.Protocol;
@@ -47,6 +48,7 @@ internal sealed class LinuxSession : IDisposable
     private PowerReporter? power;
     private ForegroundReporter? foreground;
     private volatile NotificationMonitor? notifications;
+    private Action? phoneNotify;
     private DashboardLink? dashboard;
 
     // Which icon run may still send: each WANT_ICONS and Dispose move it on, and a run that sees it moved stops.
@@ -324,6 +326,11 @@ internal sealed class LinuxSession : IDisposable
             // Notification forwarding: no bus connection until the tray switch is on and the phone sent SET NOTIFY 1.
             notifications = new NotificationMonitor((label, data) => sender.Send(BlobKind.Notification, label, data));
 
+            // Phone notifications (BLOB 9): taken only while the tray switch is on, which is also when TEXT 9 names phonenotify.
+            phoneNotify = () => dispatcher.ShowPhoneNotification = PhoneNotifySetting.Shared.Enabled ? ShowPhoneNotification : null;
+            PhoneNotifySetting.Changed += phoneNotify;
+            phoneNotify();
+
             // The apps the phone may pick from: a pick is a token into a list built here, never a path from the phone.
             dispatcher.Apps = new AppPicker(new DesktopEntryCatalog(), macros(), sender, ended.Token);
 
@@ -395,6 +402,11 @@ internal sealed class LinuxSession : IDisposable
                 if (inputState is { } handler)
                 {
                     UinputAccess.Changed -= handler;
+                }
+
+                if (phoneNotify is { } follow)
+                {
+                    PhoneNotifySetting.Changed -= follow;
                 }
 
                 if (playingObserver is { } observer)
@@ -578,6 +590,24 @@ internal sealed class LinuxSession : IDisposable
         lock (bulkGate)
         {
             return bulkOwner is { bulkLive: true };
+        }
+    }
+
+    /// <summary>Shows one phone notification. Its Reply keeps only the phone's id for it, never what was shown.</summary>
+    private void ShowPhoneNotification(PhoneNotification notification)
+    {
+        var bare = notification with { App = "", Title = "", Body = "" };
+        Notifier.ShowPhone(
+            notification,
+            notification.CanReply ? () => Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = ReplyAsync(bare)) : null);
+    }
+
+    /// <summary>On the UI thread: asks for the reply and sends it as TEXT 52 only when Send is pressed.</summary>
+    private async Task ReplyAsync(PhoneNotification bare)
+    {
+        if (await Dialogs.Ask(LinuxStrings.Notify_Reply, LinuxStrings.Notify_Send, NotifyMessage.MaxBodyCodePoints) is { } text)
+        {
+            Guarded(() => frames.Send(new Text((byte)TextKind.NotifyReply, bare.Reply(text))));
         }
     }
 

@@ -75,6 +75,15 @@
   <data name="Menu_Notifications" xml:space="preserve">
     <value>휴대폰에 알림 표시</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>휴대폰 알림 표시</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>답장</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>보내기</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>휴대전화가 이 노트북을 찾도록 할까요?</value>
   </data>

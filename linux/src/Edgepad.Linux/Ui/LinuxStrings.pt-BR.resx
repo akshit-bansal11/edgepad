@@ -75,6 +75,15 @@
   <data name="Menu_Notifications" xml:space="preserve">
     <value>Mostrar notificações no celular</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Mostrar notificações do celular</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Responder</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Enviar</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>Deixar os celulares encontrarem este notebook?</value>
   </data>

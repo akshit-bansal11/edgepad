@@ -75,6 +75,15 @@
   <data name="Menu_Notifications" xml:space="preserve">
     <value>Bildirimleri telefonda göster</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Telefon bildirimlerini göster</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Yanıtla</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Gönder</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>Telefonlar bu bilgisayarı bulabilsin mi?</value>
   </data>

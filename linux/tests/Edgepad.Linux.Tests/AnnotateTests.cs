@@ -173,6 +173,13 @@ public sealed class AnnotateTests
     }
 
     [Fact]
+    public void ThePhoneNotifyTokenIsOfferedOnlyWhenAsked()
+    {
+        Assert.DoesNotContain("phonenotify", Annotator.Features(annotate: true, bigFiles: true));
+        Assert.Equal("capture/bigfiles/phonenotify", Annotator.Features(annotate: false, bigFiles: true, phoneNotify: true));
+    }
+
+    [Fact]
     public void TheForegroundTokenIsOfferedOnlyWhenAsked()
     {
         Assert.DoesNotContain("foreground", Annotator.Features(annotate: true));

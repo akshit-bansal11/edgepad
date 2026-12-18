@@ -82,6 +82,15 @@
   <data name="Menu_Notifications" xml:space="preserve">
     <value>Show notifications on the phone</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Show phone notifications</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Reply</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>Let phones find this laptop?</value>
   </data>

@@ -1,4 +1,6 @@
 using System.Collections.Concurrent;
+using Edgepad.Notify;
+using Edgepad.Ui;
 using Tmds.DBus.Protocol;
 
 namespace Edgepad.Platform;
@@ -12,30 +14,53 @@ internal static class Notifier
 {
     private const string Service = "org.freedesktop.Notifications";
     private const string DefaultAction = "default";
+    private const string ReplyAction = "reply";
+    private const string AppName = "Edgepad";
 
     private static readonly Bus Session = Bus.OnSession();
 
-    // Clicks to act on, by notification id, until the notification is clicked or closed.
-    private static readonly ConcurrentDictionary<uint, Action> Clicks = new();
+    // The one action to act on, by notification id, until it is invoked or the notification is closed.
+    private static readonly ConcurrentDictionary<uint, (string Key, Action Run)> Clicks = new();
     private static int watching;
 
     public static void Send(string summary, string body) =>
-        ThreadPool.QueueUserWorkItem(_ => Session.Call(c => Build(c, summary, body, false)));
+        ThreadPool.QueueUserWorkItem(_ => Session.Call(c => Build(c, AppName, summary, body, null)));
 
     /// <summary>The same, waiting for the call: for a process about to exit, whose pool threads would die with it.</summary>
-    public static void SendNow(string summary, string body) => Session.Call(c => Build(c, summary, body, false));
+    public static void SendNow(string summary, string body) => Session.Call(c => Build(c, AppName, summary, body, null));
 
     /// <summary>
     /// A notification whose click (the default action) runs <paramref name="onClick"/> once, on a thread the bus
     /// connection owns. A desktop that shows no actions just never calls it.
     /// </summary>
     public static void SendClickable(string summary, string body, Action onClick) =>
+        SendWithAction(AppName, summary, body, (DefaultAction, "Open"), onClick);
+
+    /// <summary>
+    /// A notification from the phone, under the phone app's name. With <paramref name="onReply"/> it carries a Reply
+    /// action, run like a click; a desktop that shows no actions offers no reply. Nothing of it is kept or logged.
+    /// </summary>
+    public static void ShowPhone(PhoneNotification notification, Action? onReply)
+    {
+        var app = string.IsNullOrWhiteSpace(notification.App) ? AppName : notification.App;
+        var summary = string.IsNullOrWhiteSpace(notification.Title) ? app : notification.Title;
+        if (onReply is null)
+        {
+            ThreadPool.QueueUserWorkItem(_ => Session.Call(c => Build(c, app, summary, notification.Body, null)));
+        }
+        else
+        {
+            SendWithAction(app, summary, notification.Body, (ReplyAction, LinuxStrings.Notify_Reply), onReply);
+        }
+    }
+
+    private static void SendWithAction(string app, string summary, string body, (string Key, string Label) action, Action run) =>
         ThreadPool.QueueUserWorkItem(work =>
         {
             WatchClicks();
-            if (Session.Call(c => Build(c, summary, body, true), (Message reply, object? _) => reply.GetBodyReader().ReadUInt32(), out var id))
+            if (Session.Call(c => Build(c, app, summary, body, action), (Message reply, object? _) => reply.GetBodyReader().ReadUInt32(), out var id))
             {
-                Clicks[id] = onClick;
+                Clicks[id] = (action.Key, run);
             }
         });
 
@@ -64,9 +89,12 @@ internal static class Notifier
                     },
                     static (Notification<(uint Id, string Key)> invoked) =>
                     {
-                        if (invoked.HasValue && invoked.Value.Key == DefaultAction && Clicks.TryRemove(invoked.Value.Id, out var click))
+                        if (invoked.HasValue
+                            && Clicks.TryGetValue(invoked.Value.Id, out var click)
+                            && click.Key == invoked.Value.Key
+                            && Clicks.TryRemove(invoked.Value.Id, out _))
                         {
-                            Run(click);
+                            Run(click.Run);
                         }
                     },
                     emitOnCapturedContext: false);
@@ -114,7 +142,7 @@ internal static class Notifier
     /// <summary>Escapes <paramref name="text"/> for the body markup servers parse; a Bluetooth name is the phone's to choose.</summary>
     internal static string Markup(string text) => System.Security.SecurityElement.Escape(text) ?? "";
 
-    private static MessageBuffer Build(DBusConnection c, string summary, string body, bool clickable)
+    private static MessageBuffer Build(DBusConnection c, string app, string summary, string body, (string Key, string Label)? action)
     {
         using var writer = c.GetMessageWriter();
         writer.WriteMethodCallHeader(
@@ -123,16 +151,16 @@ internal static class Notifier
             @interface: Service,
             member: "Notify",
             signature: "susssasa{sv}i");
-        writer.WriteString("Edgepad");
+        writer.WriteString(app);
         writer.WriteUInt32(0);
         writer.WriteString("edgepad");
         writer.WriteString(Markup(summary));
         writer.WriteString(Markup(body));
         var actions = writer.WriteArrayStart(DBusType.String);
-        if (clickable)
+        if (action is { } offered)
         {
-            writer.WriteString(DefaultAction);
-            writer.WriteString("Open");
+            writer.WriteString(offered.Key);
+            writer.WriteString(offered.Label);
         }
 
         writer.WriteArrayEnd(actions);

@@ -75,6 +75,15 @@
   <data name="Menu_Notifications" xml:space="preserve">
     <value>Meldingen op de telefoon tonen</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Meldingen van de telefoon tonen</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Beantwoorden</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Verzenden</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>Telefoons deze laptop laten vinden?</value>
   </data>

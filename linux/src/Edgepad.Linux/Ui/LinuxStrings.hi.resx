@@ -75,6 +75,15 @@
   <data name="Menu_Notifications" xml:space="preserve">
     <value>फ़ोन पर सूचनाएँ दिखाएँ</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>फ़ोन की सूचनाएँ दिखाएँ</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>जवाब दें</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>भेजें</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>फ़ोन को यह लैपटॉप ढूंढने दें?</value>
   </data>

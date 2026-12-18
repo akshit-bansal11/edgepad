@@ -75,6 +75,15 @@
   <data name="Menu_Notifications" xml:space="preserve">
     <value>Mostrar notificaciones en el teléfono</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Mostrar notificaciones del teléfono</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Responder</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Enviar</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>¿Dejar que los teléfonos encuentren esta laptop?</value>
   </data>

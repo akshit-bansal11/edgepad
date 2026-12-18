@@ -17,6 +17,7 @@ internal sealed record TrayHooks(
     Func<string> NetworkHint,
     Func<bool> ClipboardOn,
     Func<bool> NotifyOn,
+    Func<bool> PhoneNotifyOn,
     Func<bool> DeveloperOn,
     Func<bool> AutostartOn,
     Func<bool> UpdatesOn,
@@ -27,6 +28,7 @@ internal sealed record TrayHooks(
     Action ToggleNetwork,
     Action ToggleClipboard,
     Action ToggleNotify,
+    Action TogglePhoneNotify,
     Action ToggleDeveloper,
     Action DeveloperIntegrations,
     Action ToggleAutostart,
@@ -68,6 +70,7 @@ internal sealed class Tray : IDisposable
     private readonly NativeMenuItem networkRow = Toggle(LinuxStrings.Menu_Network);
     private readonly NativeMenuItem clipboardRow = Toggle(LinuxStrings.Menu_ShareClipboard);
     private readonly NativeMenuItem notifyRow = Toggle(LinuxStrings.Menu_Notifications);
+    private readonly NativeMenuItem phoneNotifyRow = Toggle(LinuxStrings.Menu_PhoneNotifications);
     private readonly NativeMenuItem autostartRow = Toggle(LinuxStrings.Menu_StartAtLogin);
     private readonly NativeMenuItem updatesRow = Toggle(LinuxStrings.Menu_CheckUpdates);
     private readonly NativeMenuItem sendRow = new(LinuxStrings.Menu_SendFile);
@@ -106,6 +109,7 @@ internal sealed class Tray : IDisposable
         networkRow.Click += (_, _) => Safe(hooks.ToggleNetwork, "Wi-Fi and USB connections");
         clipboardRow.Click += (_, _) => Safe(hooks.ToggleClipboard, "Share clipboard");
         notifyRow.Click += (_, _) => Safe(hooks.ToggleNotify, "Forward notifications to phone");
+        phoneNotifyRow.Click += (_, _) => Safe(hooks.TogglePhoneNotify, "Show phone notifications");
         autostartRow.Click += (_, _) => Safe(hooks.ToggleAutostart, "Start at login");
         updatesRow.Click += (_, _) => Safe(hooks.ToggleUpdates, "Check for updates daily");
         sendRow.Click += (_, _) => Safe(hooks.SendFile, "Send a file");
@@ -149,7 +153,7 @@ internal sealed class Tray : IDisposable
         menu.Add(new NativeMenuItemSeparator());
         menu.Add(Group(LinuxStrings.Menu_Group_Connections, networkRow, securityRow, qrRow));
         menu.Add(integrationsGroup);
-        menu.Add(Group(LinuxStrings.Menu_Group_Settings, notifyRow, autostartRow, updatesRow, docs, support, log));
+        menu.Add(Group(LinuxStrings.Menu_Group_Settings, notifyRow, phoneNotifyRow, autostartRow, updatesRow, docs, support, log));
         menu.Add(new NativeMenuItemSeparator());
         menu.Add(exit);
 
@@ -279,6 +283,7 @@ internal sealed class Tray : IDisposable
         qrRow.IsChecked = hooks.QrOn();
         clipboardRow.IsChecked = hooks.ClipboardOn();
         notifyRow.IsChecked = hooks.NotifyOn();
+        phoneNotifyRow.IsChecked = hooks.PhoneNotifyOn();
         developerRow.IsChecked = hooks.DeveloperOn();
         autostartRow.IsChecked = hooks.AutostartOn();
         updatesRow.IsChecked = hooks.UpdatesOn();

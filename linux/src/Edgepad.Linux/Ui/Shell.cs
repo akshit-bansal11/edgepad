@@ -316,6 +316,7 @@ internal sealed partial class Shell : IDisposable
             () => networkHint,
             () => ClipboardSetting.Enabled,
             () => NotifySetting.Enabled,
+            () => PhoneNotifySetting.Shared.Enabled,
             () => LinuxDashboard.Shared?.Settings.Flag(IntegrationSettings.Developer) == true,
             () => autostart.Enabled,
             () => updateSetting.Enabled,
@@ -326,6 +327,7 @@ internal sealed partial class Shell : IDisposable
             () => _ = Guard(ToggleNetworkAsync),
             () => _ = Guard(ToggleClipboardAsync),
             () => _ = Guard(ToggleNotifyAsync),
+            () => _ = Guard(TogglePhoneNotifyAsync),
             () => _ = Guard(ToggleDeveloperAsync),
             () => LinuxDashboard.Shared?.ShowWindow(developer: true),
             () => _ = Guard(ToggleAutostartAsync),
@@ -547,6 +549,19 @@ internal sealed partial class Shell : IDisposable
     private async Task ToggleNotifyAsync()
     {
         var saved = NotifySetting.Set(!NotifySetting.Enabled);
+        Annotator.FeaturesChanged();
+        if (!saved)
+        {
+            await Dialogs.Inform(null, LinuxStrings.Error_NotSavedAfterRestart);
+        }
+
+        RefreshViews();
+    }
+
+    /// <summary>The Show phone notifications switch. Default off; sessions follow it and phones are told, since phonenotify follows it.</summary>
+    private async Task TogglePhoneNotifyAsync()
+    {
+        var saved = PhoneNotifySetting.Shared.Flip();
         Annotator.FeaturesChanged();
         if (!saved)
         {
