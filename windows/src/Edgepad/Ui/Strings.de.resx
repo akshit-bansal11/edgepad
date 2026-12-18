@@ -933,4 +933,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Notify_Send" xml:space="preserve">
     <value>Senden</value>
   </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Dieser Laptop wird in {0} Sekunden gesperrt.</value>
+  </data>
 </root>

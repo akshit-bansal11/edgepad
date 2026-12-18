@@ -914,4 +914,7 @@
   <data name="Notify_Send" xml:space="preserve">
     <value>Versturen</value>
   </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Deze laptop wordt over {0} seconden vergrendeld.</value>
+  </data>
 </root>

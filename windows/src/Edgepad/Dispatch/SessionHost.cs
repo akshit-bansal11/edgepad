@@ -12,6 +12,7 @@ using Edgepad.Injection;
 using Edgepad.Macros;
 using Edgepad.Net;
 using Edgepad.Notify;
+using Edgepad.Security;
 using Edgepad.Transfer;
 using Edgepad.Trust;
 
@@ -69,6 +70,9 @@ internal sealed class SessionHost(
     // phone's address. They are bounded like TcpLinkListener's unauthenticated sockets, whose count ends once the link layer
     // has proved the phone's key, before this host sees the socket.
     private readonly ConcurrentDictionary<Session, string> awaiting = new();
+
+    // Laptop-level, not per session: a lost link's countdown outlives the session that lost it.
+    private readonly AutoLock autoLock = new();
 
     /// <summary>The connected phone's address, or null.</summary>
     public string? CurrentAddress => admission.CurrentAddress;
@@ -181,6 +185,16 @@ internal sealed class SessionHost(
             session = new Session(
                 link, trust, pin, askTrust, injector, pad, dispatcher, annotator, speakers, microphone, brightness, media, display, macros, foreground, identity, clipboard, shareClipboard, onMacroAdded, StatusFor(link), OnAdmitted, OnSessionEnded, LiveFor, path => onFileArrived?.Invoke(path), onFileProgress, onFileFailed, integrations, onTransferPaused, notify);
             platform.NotifyRequested = session.SetNotify;
+
+            // CONTROL 15 counts only from the connected phone, never from a candidate or a replaced one still unwinding.
+            var own = session;
+            dispatcher.AutoLock = on =>
+            {
+                if (ReferenceEquals(Live(), own))
+                {
+                    autoLock.SetEnabled(on);
+                }
+            };
 
             // A dedicated thread, not the thread pool: the read loop blocks for the life of the connection,
             // and input is injected from this thread directly, so nothing queues behind other work.
@@ -358,6 +372,7 @@ internal sealed class SessionHost(
             previous.Dispose();
         }
 
+        autoLock.Admitted(session.Address);
         return true;
     }
 
@@ -368,7 +383,7 @@ internal sealed class SessionHost(
     /// </summary>
     private void OnSessionEnded(Session session)
     {
-        sessionThreads.TryRemove(session, out _);
+        var admitted = sessionThreads.TryRemove(session, out _);
         _ = awaiting.TryRemove(session, out _);
         var wasConnected = false;
         lock (gate)
@@ -380,12 +395,24 @@ internal sealed class SessionHost(
             }
         }
 
+        autoLock.Ended(session.Address, EndOf(admitted, wasConnected, session.SaidGoodbye, session.HungUp));
         onEnded(() => admission.Ended(session));
         if (wasConnected)
         {
             ConnectedEnded?.Invoke();
         }
     }
+
+    /// <summary>
+    /// How a session ended, for auto-lock. Only the connected phone's link dropping with no GOODBYE and no hang-up from this
+    /// laptop is <see cref="SessionEnd.Lost"/>. A hang-up (a forgotten phone, a hold, quitting) counts as refused.
+    /// </summary>
+    internal static SessionEnd EndOf(bool admitted, bool wasConnected, bool saidGoodbye, bool hungUp) =>
+        !admitted ? SessionEnd.NoHandshake
+        : !wasConnected ? SessionEnd.Replaced
+        : saidGoodbye ? SessionEnd.Goodbye
+        : hungUp ? SessionEnd.Refused
+        : SessionEnd.Lost;
 
     /// <summary>
     /// Hangs up on the connected phone and refuses every new connection for <paramref name="quiet"/>, never
@@ -414,7 +441,7 @@ internal sealed class SessionHost(
     {
         foreach (var session in sessions)
         {
-            session.Dispose();
+            session.HangUp();
         }
     }
 
@@ -432,6 +459,7 @@ internal sealed class SessionHost(
         // released in Session.Run's finally on those background threads, and the process can exit before it runs,
         // leaving Alt or a mouse button held down in Windows. One budget for all of them, not one each.
         End(ending);
+        autoLock.Dispose();
         var waited = Stopwatch.StartNew();
         foreach (var thread in threads)
         {

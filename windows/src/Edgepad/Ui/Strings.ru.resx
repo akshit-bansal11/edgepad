@@ -933,4 +933,7 @@
   <data name="Notify_Send" xml:space="preserve">
     <value>Отправить</value>
   </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Ноутбук заблокируется через {0} с.</value>
+  </data>
 </root>

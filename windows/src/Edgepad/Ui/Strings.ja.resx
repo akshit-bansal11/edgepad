@@ -933,4 +933,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Notify_Send" xml:space="preserve">
     <value>送信</value>
   </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>このノート PC は {0} 秒後にロックされます。</value>
+  </data>
 </root>

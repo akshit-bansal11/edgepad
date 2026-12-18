@@ -164,7 +164,7 @@ internal sealed partial class ShutdownCountdown : Form
     internal static bool Slept(long tickDeltaMs, long awakeDeltaMs) => tickDeltaMs - awakeDeltaMs >= 5_000;
 
     /// <summary>Milliseconds awake. QueryUnbiasedInterruptTime leaves out sleep and hibernation.</summary>
-    private static long AwakeMs() =>
+    internal static long AwakeMs() =>
         QueryUnbiasedInterruptTime(out var hundredNs) ? (long)(hundredNs / 10_000) : Environment.TickCount64;
 
     [LibraryImport("kernel32.dll")]

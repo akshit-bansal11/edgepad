@@ -933,4 +933,7 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Notify_Send" xml:space="preserve">
     <value>Envoyer</value>
   </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Cet ordinateur se verrouille dans {0} secondes.</value>
+  </data>
 </root>

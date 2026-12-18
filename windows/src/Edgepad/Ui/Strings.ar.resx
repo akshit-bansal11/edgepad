@@ -933,4 +933,7 @@
   <data name="Notify_Send" xml:space="preserve">
     <value>إرسال</value>
   </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>سيُقفَل هذا الحاسوب خلال {0} ثانية.</value>
+  </data>
 </root>

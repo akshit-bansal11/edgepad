@@ -104,8 +104,25 @@ internal sealed class Session(
     // On a transfer socket's own session: HELLO_ACK went out, so the live session may send on it.
     private volatile bool bulkLive;
 
+    // How the session ended, for auto-lock: the phone said GOODBYE first, or this laptop hung up on purpose.
+    private volatile bool saidGoodbye;
+    private volatile bool hungUp;
+
     /// <summary>The phone's address, as the log and the status line name it.</summary>
     public string Address => address;
+
+    /// <summary>The phone sent GOODBYE: the user disconnected or the app is closing, so its end is never a lost link.</summary>
+    internal bool SaidGoodbye => saidGoodbye;
+
+    /// <summary>This laptop ended the session on purpose (<see cref="HangUp"/>), so its end is never a lost link.</summary>
+    internal bool HungUp => hungUp;
+
+    /// <summary>Ends the session from this side: a forgotten phone, a hold, or quitting.</summary>
+    internal void HangUp()
+    {
+        hungUp = true;
+        Dispose();
+    }
 
     /// <summary>
     /// Raised on a session's thread when its injector starts or stops being refused by a window that outranks this copy. The
@@ -460,6 +477,10 @@ internal sealed class Session(
 
         // The tray's "Pair a phone" shows a QR code a phone can pair by.
         features.Add(Feature.QrPair);
+
+        // Auto-lock: the phone switches it with CONTROL 15 (the host listens) and sends GOODBYE before it closes on purpose.
+        features.Add(Feature.AutoLock);
+        dispatcher.Goodbye = () => saidGoodbye = true;
         dispatcher.MediaSwitch = delta => _ = media.SwitchAsync(delta);
         dispatcher.ScreenPeek = StartScreenPeek;
         dispatcher.Annotating = () => annotator.Annotating;

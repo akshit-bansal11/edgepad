@@ -933,4 +933,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Notify_Send" xml:space="preserve">
     <value>Enviar</value>
   </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Este portátil se bloquea en {0} segundos.</value>
+  </data>
 </root>

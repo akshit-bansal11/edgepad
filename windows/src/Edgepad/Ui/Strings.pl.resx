@@ -933,4 +933,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Notify_Send" xml:space="preserve">
     <value>Wyślij</value>
   </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Ten laptop zablokuje się za {0} s.</value>
+  </data>
 </root>

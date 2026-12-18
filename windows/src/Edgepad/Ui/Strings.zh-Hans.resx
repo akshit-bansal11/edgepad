@@ -933,4 +933,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Notify_Send" xml:space="preserve">
     <value>发送</value>
   </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>这台笔记本将在 {0} 秒后锁定。</value>
+  </data>
 </root>
