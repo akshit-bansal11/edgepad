@@ -276,8 +276,8 @@ export function UsageSections() {
           laptop&apos;s other macros, up to 1000, continue on further pages that you
           reach by sliding a finger sideways; every page has the same grid, and dots
           under it show which page you are on. A search box finds a macro by name.
-          Macros live in Controls. With a laptop that is not on 5.5, the phone shows
-          the first 15.
+          Macros live in Controls. With a laptop that is not on 5.5, the phone shows the
+          first 15.
         </P>
         <P>
           Press and hold a button to lift it, and the others slide out of its way as you
@@ -493,8 +493,8 @@ export function UsageSections() {
           laptop&apos;s hardware address goes to the phone only over Wi-Fi or USB, only
           while the laptop&apos;s wake option is on, and is deleted when you Forget the
           laptop. Auto-lock sends one on or off value. Voice typing uses your
-          phone&apos;s own recogniser, which may send audio to its provider; Edgepad
-          has no microphone permission. Bluetooth keyboard mode asks for Nearby devices
+          phone&apos;s own recogniser, which may send audio to its provider; Edgepad has
+          no microphone permission. Bluetooth keyboard mode asks for Nearby devices
           (discoverable), and what you type goes only to the device you paired. The
           store build has no updater and neither install permission.
         </P>
