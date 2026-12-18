@@ -256,6 +256,8 @@ internal fun MainActivity.goTo(next: Screen) {
                     },
                     onStayConnected = this@goTo::syncService,
                     onNotify = this@goTo::notifyChanged,
+                    phoneNotifyAccess = phoneNotifyAccess(),
+                    onPhoneNotify = this@goTo::phoneNotifyChanged,
                 ) { navigateBack() }
             }
 

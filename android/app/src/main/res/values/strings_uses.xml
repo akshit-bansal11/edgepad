@@ -49,6 +49,7 @@
     <item>Your answers</item>
     <item>Your switches</item>
     <item>Device ID</item>
+    <item>Phone notifications</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>Touches, keys, text you type, gamepad and pen strokes, and buttons such as volume and brightness. Only while a laptop is connected.</item>
@@ -58,6 +59,7 @@
     <item>The PIN you type, and Approve or Deny for an AI tool’s permission request.</item>
     <item>Notifications, Developer mode, where captures are saved, pen size and colour, and whether to report the app in front.</item>
     <item>A different ID for each laptop, so pairing again replaces the old pairing.</item>
+    <item>The app name, title and short text of new notifications, only if you turn on Send phone notifications to laptop and the laptop’s switch is on too. Never stored or logged.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>What the laptop is doing</item>

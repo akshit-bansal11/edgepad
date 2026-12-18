@@ -582,6 +582,8 @@
   <string name="notify_channel">ノートPCの通知</string>
   <string name="notify_setting">ノートPCの通知を表示</string>
   <string name="notify_setting_hint">ノートPCの通知には、ノートPCのEdgepadメニューでも同じスイッチをオンにする必要があります。</string>
+  <string name="phone_notify_setting">スマホの通知をノートPCに送る</string>
+  <string name="phone_notify_access">Edgepadには通知へのアクセスが必要で、Androidにブロックされた場合はEdgepadのアプリ情報で⋮をタップし「制限付き設定を許可」を選びます。</string>
   <string name="whats_new_title">新機能</string>
   <string name="whats_new_done">閉じる</string>
   <string name="whats_new_542_looks">すべてのオーバーレイに新しいスタイルが加わりました。フォント、サイズ、レイアウト、色をそれぞれ設定できます。</string>

@@ -68,6 +68,8 @@ object SettingsPages {
         onClipboard: () -> Unit,
         onStayConnected: () -> Unit,
         onNotify: (Boolean) -> Unit,
+        phoneNotifyAccess: Boolean,
+        onPhoneNotify: (Boolean) -> Unit,
         back: () -> Unit,
     ): View =
         page(ui, R.string.settings_connection, back) {
@@ -98,9 +100,17 @@ object SettingsPages {
                         onNotify(it)
                     },
                 )
+                hairline()
+                add(
+                    ui.toggle(ui.string(R.string.phone_notify_setting), settings.phoneNotify, Tiles.PHONE) {
+                        settings.phoneNotify = it
+                        onPhoneNotify(it)
+                    },
+                )
             }
             footnote(ui.string(R.string.clipboard_share_caption))
             footnote(ui.string(R.string.notify_setting_hint))
+            if (settings.phoneNotify && !phoneNotifyAccess) footnote(ui.string(R.string.phone_notify_access))
         }
 
     /**

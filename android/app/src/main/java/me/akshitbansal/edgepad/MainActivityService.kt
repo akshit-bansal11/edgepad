@@ -1,7 +1,10 @@
 package me.akshitbansal.edgepad
 
 import android.Manifest
+import android.app.NotificationManager
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -13,9 +16,14 @@ import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_NOTIFICATIONS
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.link.LaptopConnections
 import me.akshitbansal.edgepad.link.LinkService
+import me.akshitbansal.edgepad.link.PhoneFeatures
+import me.akshitbansal.edgepad.link.blob.BlobSender
 import me.akshitbansal.edgepad.link.linkNotice
+import me.akshitbansal.edgepad.link.notify.PhoneNotificationRelay
+import me.akshitbansal.edgepad.link.notify.PhoneNotificationService
 import me.akshitbansal.edgepad.link.xfer.Transfers
 import me.akshitbansal.edgepad.overlay.FloatingDials
+import me.akshitbansal.edgepad.protocol.BlobKind
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.widget.OverlayWidgetHub
@@ -150,6 +158,54 @@ internal fun MainActivity.refreshBlobLinks() {
     shareClipboard()
     apps.refresh(manager.laptops)
     Transfers.attach(applicationContext, manager.laptops)
+    syncPhoneNotify()
+}
+
+/** Whether the owner has let [PhoneNotificationService] read this phone's notifications. */
+internal fun MainActivity.phoneNotifyAccess(): Boolean {
+    val notifications = getSystemService(NotificationManager::class.java) ?: return false
+    return notifications.isNotificationListenerAccessGranted(ComponentName(this, PhoneNotificationService::class.java))
+}
+
+/**
+ * The Send phone notifications switch. Turned on without access, the system's Notification access page opens; on the
+ * way back [afterStart] syncs again. Turned off, the page is drawn again so a note about access goes.
+ */
+internal fun MainActivity.phoneNotifyChanged(on: Boolean) {
+    if (on && !phoneNotifyAccess()) {
+        try {
+            startActivity(Intent(SystemSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        } catch (e: ActivityNotFoundException) {
+            openAppSettings()
+        }
+    }
+    syncPhoneNotify()
+    if (!on) goTo(Screen.SETTINGS_CONNECTION)
+}
+
+/**
+ * Brings phonenotify in line with the switch and the access: every connected laptop hears TEXT 49 again when it
+ * changes, and the relay sends to the connected laptops that named it too, and to none otherwise.
+ */
+internal fun MainActivity.syncPhoneNotify() {
+    val on = settings.phoneNotify && phoneNotifyAccess()
+    if (on != PhoneFeatures.phoneNotify) {
+        PhoneFeatures.phoneNotify = on
+        for (laptop in manager.laptops) {
+            if (laptop.connected) laptop.link?.send(PhoneFeatures.frame())
+        }
+    }
+    val wanted = manager.laptops.filter { it.connected && PhoneFeatures.on(Feature.PHONE_NOTIFY, it.state.features) }
+    PhoneNotificationRelay.shared.targets =
+        wanted.mapNotNull { laptop ->
+            val link = laptop.link ?: return@mapNotNull null
+            val ended = { !link.connected }
+            val sender =
+                BlobSender(link::send, laptop.kind, link::lastInputMs, ended, backlog = link::queued, lock = link.id)
+            PhoneNotificationRelay.Target({ link.connected }) { label, data ->
+                sender.send(BlobKind.PHONE_NOTIFICATION, label, data)
+            }
+        }
 }
 
 /**

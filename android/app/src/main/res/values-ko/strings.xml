@@ -565,6 +565,8 @@
   <string name="notify_channel">노트북 알림</string>
   <string name="notify_setting">노트북 알림 표시</string>
   <string name="notify_setting_hint">노트북 알림은 노트북의 Edgepad 메뉴에서도 같은 스위치를 켜야 합니다.</string>
+  <string name="phone_notify_setting">휴대전화 알림을 노트북으로 보내기</string>
+  <string name="phone_notify_access">Edgepad에 알림 접근 권한이 필요하며, Android가 막으면 Edgepad 앱 정보에서 ⋮를 탭하고 “제한된 설정 허용”을 선택하세요.</string>
   <string name="whats_new_title">새로운 기능</string>
   <string name="whats_new_done">닫기</string>
   <string name="whats_new_542_looks">모든 오버레이에 새 스타일이 생겼습니다. 글꼴, 크기, 레이아웃, 색을 각각 정할 수 있어요.</string>

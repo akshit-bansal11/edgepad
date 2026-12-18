@@ -605,6 +605,8 @@
   <string name="notify_channel">Notificações do notebook</string>
   <string name="notify_setting">Mostrar notificações do notebook</string>
   <string name="notify_setting_hint">As notificações do notebook exigem a mesma chave ativada no menu do Edgepad no notebook.</string>
+  <string name="phone_notify_setting">Enviar notificações do celular para o notebook</string>
+  <string name="phone_notify_access">O Edgepad precisa de acesso às notificações; se o Android bloquear, toque em ⋮ nas informações do app Edgepad e escolha Permitir configurações restritas.</string>
   <string name="whats_new_title">Novidades</string>
   <string name="whats_new_done">Fechar</string>
   <string name="whats_new_542_looks">Cada sobreposição tem novos estilos, com fonte, tamanho, layout e cores próprios.</string>

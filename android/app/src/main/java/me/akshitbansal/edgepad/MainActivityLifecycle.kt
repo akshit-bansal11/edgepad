@@ -22,6 +22,9 @@ internal fun MainActivity.afterStart() {
     // This also starts a lost laptop's retries at once, which is what the reconnect screen wants.
     manager.foreground = true
     syncService()
+    // Notification access may have been granted or taken away in the system settings while the app was away.
+    syncPhoneNotify()
+    if (screen == Screen.SETTINGS_CONNECTION && settings.phoneNotify) goTo(Screen.SETTINGS_CONNECTION)
     phoneWatch?.close()
     phoneWatch = phoneBattery.watch(this::refreshBatteries)
     // Rising, so the tick waiting, which may be a slow one from the background, does not hold it up.

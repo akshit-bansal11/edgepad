@@ -46,6 +46,7 @@
     <item>Yanıtlarınız</item>
     <item>Anahtarlarınız</item>
     <item>Cihaz kimliği</item>
+    <item>Telefon bildirimleri</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>Dokunuşlar, tuşlar, yazdığınız metin, oyun kumandası ve kalem hareketleri ile ses ve parlaklık gibi düğmeler. Yalnızca bir bilgisayar bağlıyken.</item>
@@ -55,6 +56,7 @@
     <item>Yazdığınız PIN ve bir yapay zeka aracının izin isteği için İzin ver ya da Reddet.</item>
     <item>Bildirimler, Geliştirici modu, yakalamaların kaydedildiği yer, kalem boyutu ve rengi ve ön plandaki uygulamanın bildirilip bildirilmeyeceği.</item>
     <item>Her dizüstü için farklı bir kimlik, bu yüzden yeniden eşleştirmek eski eşleştirmenin yerini alır.</item>
+    <item>Yeni bildirimlerin uygulama adı, başlığı ve kısa metni, yalnızca Telefon bildirimlerini dizüstüne gönder açıksa ve dizüstündeki anahtar da açıksa. Asla saklanmaz veya günlüğe yazılmaz.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Bilgisayarın yaptıkları</item>

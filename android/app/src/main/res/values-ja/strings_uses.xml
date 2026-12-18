@@ -46,6 +46,7 @@
     <item>あなたの回答</item>
     <item>あなたのスイッチ</item>
     <item>端末ID</item>
+    <item>スマホの通知</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>タッチ、キー、入力した文字、ゲームパッドとペンのストローク、音量や明るさなどのボタン。ノートPCが接続されている間だけ。</item>
@@ -55,6 +56,7 @@
     <item>入力したPIN、およびAIツールの許可リクエストに対する「承認」または「拒否」。</item>
     <item>通知、開発者モード、キャプチャの保存先、ペンのサイズと色、そして前面のアプリを報告するかどうか。</item>
     <item>ノートPCごとに異なるIDです。そのため、再度ペアリングすると古いペアリングが置き換わります。</item>
+    <item>新しい通知のアプリ名、タイトル、短いテキスト。「スマホの通知をノートPCに送る」をオンにし、ノートPC側のスイッチもオンの場合のみ。保存もログ記録もしません。</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>ノートPCの状態</item>

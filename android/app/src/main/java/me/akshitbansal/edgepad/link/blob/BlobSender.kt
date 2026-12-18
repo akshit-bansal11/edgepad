@@ -24,6 +24,7 @@ import java.security.MessageDigest
  * @param clock Milliseconds, for tests.
  * @param pause Waits that long, and answers false when the link ended. For tests.
  * @param backlog The frames [write] has queued and not written yet.
+ * @param lock Held for a whole blob. Senders on one link share the link's, so the chunks of two blobs never mix.
  */
 class BlobSender(
     private val write: (Frame) -> Unit,
@@ -33,33 +34,35 @@ class BlobSender(
     private val clock: () -> Long = { System.nanoTime() / NANOS_PER_MS },
     private val pause: (Int) -> Boolean = { ms -> pauseUnless(ended, ms) },
     private val backlog: () -> Int = { 0 },
+    private val lock: Any = Any(),
 ) {
     /**
      * Sends one blob. False when the link ended or [abandoned] said so part way: no BLOB_END goes, and the next
      * BLOB_BEGIN clears what the far end was holding.
      */
-    @Synchronized
     fun send(
         kind: BlobKind,
         label: String,
         data: ByteArray,
         abandoned: () -> Boolean = { false },
     ): Boolean {
-        write(Frame.BlobBegin(kind.id, data.size.toLong(), label))
-        var seq = 0
-        var sent = 0
-        for (at in data.indices step FrameCodec.MAX_CHUNK_BYTES) {
-            if (abandoned()) return false
-            val next = at + FrameCodec.MAX_CHUNK_BYTES
-            write(Frame.BlobChunk(seq, data.copyOfRange(at, minOf(next, data.size))))
-            seq = (seq + 1) and SEQ_MASK
-            if (++sent >= budget() && next < data.size) {
-                sent = 0
-                if (!tick(abandoned)) return false
+        synchronized(lock) {
+            write(Frame.BlobBegin(kind.id, data.size.toLong(), label))
+            var seq = 0
+            var sent = 0
+            for (at in data.indices step FrameCodec.MAX_CHUNK_BYTES) {
+                if (abandoned()) return false
+                val next = at + FrameCodec.MAX_CHUNK_BYTES
+                write(Frame.BlobChunk(seq, data.copyOfRange(at, minOf(next, data.size))))
+                seq = (seq + 1) and SEQ_MASK
+                if (++sent >= budget() && next < data.size) {
+                    sent = 0
+                    if (!tick(abandoned)) return false
+                }
             }
+            write(Frame.BlobEnd(sha256(data)))
+            return true
         }
-        write(Frame.BlobEnd(sha256(data)))
-        return true
     }
 
     // One tick, and more while the writer is behind. An abandoned transfer stops waiting and its next chunk stops it.

@@ -4,7 +4,10 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import me.akshitbansal.edgepad.link.net.Sas
+import me.akshitbansal.edgepad.link.notify.PhoneNotificationRelay
+import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
+import me.akshitbansal.edgepad.protocol.TextKind
 
 /** Time and delayed work, apart so the manager's tests can wind the clock by hand. */
 interface Scheduler {
@@ -632,7 +635,16 @@ class LaptopConnections(
         }
 
         override fun onFrame(frame: Frame) {
-            if (live && laptop.state.take(frame)) events.onFrame(laptop, frame)
+            if (!live) return
+            // TEXT 52 answers one of this phone's notifications: the relay's alone, never state, and only from a
+            // laptop phonenotify is in force with. Here and not in the activity, so a reply works with none.
+            if (frame is Frame.Text && frame.kind == TextKind.NOTIFY_REPLY.id) {
+                if (PhoneFeatures.on(Feature.PHONE_NOTIFY, laptop.state.features)) {
+                    PhoneNotificationRelay.shared.reply(frame.text)
+                }
+                return
+            }
+            if (laptop.state.take(frame)) events.onFrame(laptop, frame)
         }
 
         override fun onRoundTrip(ms: Double) {

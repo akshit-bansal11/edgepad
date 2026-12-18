@@ -618,6 +618,8 @@
   <string name="notify_channel">Уведомления ноутбука</string>
   <string name="notify_setting">Показывать уведомления ноутбука</string>
   <string name="notify_setting_hint">Уведомления ноутбука требуют, чтобы тот же переключатель был включён в меню Edgepad на ноутбуке.</string>
+  <string name="phone_notify_setting">Отправлять уведомления телефона на ноутбук</string>
+  <string name="phone_notify_access">Edgepad нужен доступ к уведомлениям; если Android его блокирует, нажмите ⋮ на странице «О приложении» Edgepad и выберите «Разрешить доступ к ограниченным настройкам».</string>
   <string name="whats_new_title">Что нового</string>
   <string name="whats_new_done">Закрыть</string>
   <string name="whats_new_542_looks">У каждого оверлея появились новые стили, со своим шрифтом, размером, раскладкой и цветами.</string>

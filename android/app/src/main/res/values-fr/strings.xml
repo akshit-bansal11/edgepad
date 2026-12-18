@@ -605,6 +605,8 @@
   <string name="notify_channel">Notifications de l’ordinateur</string>
   <string name="notify_setting">Afficher les notifications de l’ordinateur</string>
   <string name="notify_setting_hint">Les notifications de l’ordinateur nécessitent le même réglage activé dans le menu Edgepad de l’ordinateur.</string>
+  <string name="phone_notify_setting">Envoyer les notifications du téléphone à l’ordinateur</string>
+  <string name="phone_notify_access">Edgepad a besoin de l’accès aux notifications ; si Android le bloque, touchez ⋮ dans les infos de l’appli Edgepad et choisissez Autoriser les paramètres restreints.</string>
   <string name="whats_new_title">Nouveautés</string>
   <string name="whats_new_done">Fermer</string>
   <string name="whats_new_542_looks">Chaque superposition a de nouveaux styles, avec sa propre police, taille, mise en page et couleurs.</string>
