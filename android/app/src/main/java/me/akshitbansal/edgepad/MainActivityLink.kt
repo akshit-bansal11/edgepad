@@ -129,7 +129,7 @@ internal fun MainActivity.linkFrame(
     // tether adapter's, which nothing wakes. A TEXT 9 without wake takes it away again.
     val wakeNews = frame is Frame.Text && (frame.kind == TextKind.MAC_ADDRESS.id || frame.kind == TextKind.FEATURES.id)
     if (wakeNews && laptop.kind == Transport.WIFI) {
-        val mac = laptop.state.mac.takeIf { Feature.WAKE in laptop.state.features }.orEmpty()
+        val mac = if (Feature.WAKE in laptop.state.features) laptop.state.mac.orEmpty() else ""
         saved = saved.map { if (it.id == laptop.target.key) it.copy(mac = mac) else it }
     }
     if (frame is Frame.Text &&

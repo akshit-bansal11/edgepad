@@ -33,7 +33,15 @@ class MagicPacketTest {
     fun onlyTwelveLowercaseHexDigitsThatAreNotAllZeroAreAnAddress() {
         assertEquals(mac, MagicPacket.mac(mac))
         val bad =
-            listOf("", "000000000000", "3C22FB0A1B2C", "3c:22:fb:0a:1b:2c", "3c22fb0a1b2", "3c22fb0a1b2c0", "3c22fb0a1b2g")
+            listOf(
+                "",
+                "000000000000",
+                "3C22FB0A1B2C",
+                "3c:22:fb:0a:1b:2c",
+                "3c22fb0a1b2",
+                "3c22fb0a1b2c0",
+                "3c22fb0a1b2g",
+            )
         bad.forEach { assertNull(it, MagicPacket.mac(it)) }
     }
 
