@@ -25,7 +25,9 @@ internal sealed class TransferSender(
     Func<long>? clock = null,
     Func<int, bool>? pause = null,
     Action<bool>? pausedChanged = null,
-    Func<bool>? onBulkSocket = null)
+    Func<bool>? onBulkSocket = null,
+    Func<bool>? bigFiles = null,
+    int blockBytes = BlockDigest.BlockBytes)
 {
     private const int SliceMs = 50;
 
@@ -154,7 +156,9 @@ internal sealed class TransferSender(
             Notify();
             try
             {
-                return Run(file, Path.GetFileName(path), id, progress, cancel);
+                return bigFiles?.Invoke() == true
+                    ? RunBlocks(file, path, id, progress, cancel)
+                    : Run(file, Path.GetFileName(path), id, progress, null, cancel);
             }
             finally
             {
@@ -275,10 +279,65 @@ internal sealed class TransferSender(
         }
     }
 
-    private XferCode Run(FileStream file, string name, byte id, Action<ulong>? progress, CancellationToken cancel)
+    /// <summary>
+    /// <see cref="Run"/> in the block scheme (<c>bigfiles</c> in force): the file's block digest is taken on a background
+    /// thread from its own read of the file, while the chunks go from READY's offset at once, and is waited for only at END.
+    /// A cancel, the session ending or any other way out stops it.
+    /// </summary>
+    private XferCode RunBlocks(FileStream file, string path, byte id, Action<ulong>? progress, CancellationToken cancel)
+    {
+        // ponytail: the background read hashes the whole file, a second read of every byte, not only the blocks before a
+        // resume offset; a disk outruns the link many times over. Hash only the head blocks if DT3 shows the disk is the bottleneck.
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancel, ended);
+        var digest = Task.Factory.StartNew(
+            () => DigestOf(path, blockBytes, stop.Token),
+            CancellationToken.None,
+            TaskCreationOptions.LongRunning,
+            TaskScheduler.Default);
+        try
+        {
+            return Run(file, Path.GetFileName(path), id, progress, digest, cancel);
+        }
+        finally
+        {
+            stop.Cancel();
+            digest.Wait(CancellationToken.None);
+        }
+    }
+
+    /// <summary>The block digest of the file at <paramref name="path"/>; null when it cannot be read or <paramref name="stop"/> fired.</summary>
+    private static byte[]? DigestOf(string path, int blockBytes, CancellationToken stop)
+    {
+        try
+        {
+            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            List<byte[]> digests = [];
+            foreach (var digest in BlockDigest.Of(file, blockBytes))
+            {
+                if (stop.IsCancellationRequested)
+                {
+                    return null;
+                }
+
+                digests.Add(digest);
+            }
+
+            return BlockDigest.Combine(digests);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Sends the file. With <paramref name="digest"/> (the block scheme) END carries its result and nothing is hashed here;
+    /// without it the bytes are hashed as they go, the head before READY's offset first, from disk.
+    /// </summary>
+    private XferCode Run(FileStream file, string name, byte id, Action<ulong>? progress, Task<byte[]?>? digest, CancellationToken cancel)
     {
         var size = (ulong)file.Length;
-        if (size > TransferLimits.MaxBytes)
+        if (size > TransferLimits.CapFor(digest is not null, link == LinkKind.Bluetooth))
         {
             return XferCode.Rejected;
         }
@@ -298,7 +357,22 @@ internal sealed class TransferSender(
 
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var buffer = new byte[FrameCodec.MaxXferChunkBytes];
-        if (!HashHead(file, hash, buffer, offset))
+
+        // Puts the file at `to`: the block scheme seeks, the plain one hashes the head from the start. False when the file is shorter.
+        bool Head(ulong to)
+        {
+            file.Position = 0;
+            hash.GetHashAndReset();
+            if (digest is null)
+            {
+                return HashHead(file, hash, buffer, to);
+            }
+
+            file.Position = (long)to;
+            return true;
+        }
+
+        if (!Head(offset))
         {
             return XferCode.WriteFailed;
         }
@@ -317,9 +391,7 @@ internal sealed class TransferSender(
             // The receiver said, twice or after END, that it holds less than was sent: a chunk was lost. Go back to what it holds.
             if (TakeResend() is { } from)
             {
-                file.Position = 0;
-                hash.GetHashAndReset();
-                if (!HashHead(file, hash, buffer, from))
+                if (!Head(from))
                 {
                     return XferCode.WriteFailed;
                 }
@@ -329,8 +401,21 @@ internal sealed class TransferSender(
 
             if (at >= size)
             {
+                var sum = digest is null ? hash.GetHashAndReset() : digest.Result;
+                if (sum is null)
+                {
+                    // The background read was stopped by a cancel or the session ending, reported as always; or it failed.
+                    if (cancel.IsCancellationRequested || ended.IsCancellationRequested)
+                    {
+                        return Await(() => true, id, at, cancel) ?? XferCode.Cancelled;
+                    }
+
+                    send(new XferStatus(id, (byte)XferCode.Cancelled, at));
+                    return XferCode.WriteFailed;
+                }
+
                 SetEndSent(true);
-                send(new XferEnd(id, hash.GetHashAndReset()));
+                send(new XferEnd(id, sum));
                 if (Await(() => resendAt is not null, id, size, cancel) is { } done)
                 {
                     return done;
@@ -347,7 +432,11 @@ internal sealed class TransferSender(
                 return XferCode.WriteFailed;
             }
 
-            hash.AppendData(buffer.AsSpan(0, count));
+            if (digest is null)
+            {
+                hash.AppendData(buffer.AsSpan(0, count));
+            }
+
             SetSentTo(at + (ulong)count);
             send(new XferChunk(id, at, buffer[..count]));
             at += (ulong)count;

@@ -41,6 +41,16 @@ internal static class TransferLimits
     /// <summary>Free space that must remain after the file, so a transfer cannot fill the disk.</summary>
     public const long FreeSpaceMargin = 64L * 1024 * 1024;
 
+    /// <summary>The smallest file a FAT or FAT32 volume cannot hold: 4 GiB.</summary>
+    public const ulong FatLimit = 4UL * 1024 * 1024 * 1024;
+
+    /// <summary>
+    /// The most one file may be. <see cref="MaxBytes"/>, unless <c>bigfiles</c> is in force on a network link: then no cap but
+    /// the receiver's free space, which it checks on BEGIN. Bluetooth keeps <see cref="MaxBytes"/>.
+    /// </summary>
+    public static ulong CapFor(bool bigFiles, bool bluetooth) =>
+        bigFiles && !bluetooth ? (ulong)(long.MaxValue - FreeSpaceMargin) : MaxBytes;
+
     /// <summary>The receiver answers PROGRESS each time this many more bytes are held.</summary>
     public const ulong ProgressEveryBytes = 256 * 1024;
 

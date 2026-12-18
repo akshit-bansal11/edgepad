@@ -1,8 +1,16 @@
-# Transfer wire vectors (5.5.0), read by the C#, Kotlin and Swift suites. Empty until the big-file digest steps add cases. One
-# line per case:
+# Transfer wire vectors (5.5.0), read by the C#, Kotlin and Swift suites. One line per case:
 #
 #     CODEC arguments => expected
 #
 # Lines starting with # and blank lines are ignored. The line is cut at the FIRST " => ". Everything after "CODEC " up to
 # that is the arguments; everything after it is the expected text, compared exactly. The escapes and markers are those of
 # macro-vectors.txt.
+
+# BLOCKDIGEST blockBytes data => digest: the file digest with bigfiles in force. The data (hex, "-" for none) is cut into
+# blocks of blockBytes, the last one short; the digest is SHA-256 over the SHA-256 of each block, joined in order. No data
+# is no blocks, so its digest is SHA-256 of nothing. Real transfers use 8 MiB blocks; 4 keeps the cases small.
+BLOCKDIGEST 4 - => e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+BLOCKDIGEST 4 616263 => 4f8b42c22dd3729b519ba6f68d2da7cc5b2d606d05daed5ad5128cc03e6c6358
+BLOCKDIGEST 4 61626364 => 7e9c158ecd919fa439a7a214c9fc58b85c3177fb1613bdae41ee695060e11bc6
+BLOCKDIGEST 4 6162636465 => bafb9e4a16b0f3da98f78d6e1e0ff1a9e086515e1539943e12fb2ef872d7c7f5
+BLOCKDIGEST 4 6162636465666768696a6b6c => 7219cf750a39d22297eb7b9f18777f6f3ca997a713af8427409fdcee612e42eb
