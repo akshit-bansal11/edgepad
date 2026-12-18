@@ -124,6 +124,9 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
     /// <summary>The FEATURE tokens the phone named in TEXT 49 PHONE_FEATURES. Empty for a phone that never sent it, an old phone.</summary>
     public IReadOnlySet<string> PhoneFeatures { get; private set; } = new HashSet<string>();
 
+    /// <summary>FEATURE bigfiles is in force: this laptop always names it, so it is the phone's say. The link kind then decides the cap.</summary>
+    public bool BigFilesOn => PhoneFeatures.Contains(Feature.BigFiles);
+
     /// <summary>
     /// Whether this laptop names FEATURE macrolist in its TEXT 9. Set by the session that names it; until then the paged
     /// list stays off whatever the phone says.

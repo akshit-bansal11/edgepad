@@ -216,10 +216,12 @@ internal sealed class LinuxSession : IDisposable
                 LinuxTransfers.Arrived,
                 progress: LinuxTransfers.OnProgress,
                 failed: LinuxTransfers.OnFailed,
-                pausedChanged: LinuxTransfers.OnPaused);
+                pausedChanged: LinuxTransfers.OnPaused,
+                bigFiles: () => dispatcher.BigFilesOn,
+                bluetooth: link.Kind == LinkKind.Bluetooth);
             dispatcher.Transfers = incoming;
             receiver = incoming;
-            var outgoing = new TransferSender(SendTransfer, link.Kind, () => dispatcher.LastInputMs, ended.Token, pausedChanged: LinuxTransfers.OnPaused);
+            var outgoing = new TransferSender(SendTransfer, link.Kind, () => dispatcher.LastInputMs, ended.Token, pausedChanged: LinuxTransfers.OnPaused, onBulkSocket: OnBulkSocket, bigFiles: () => dispatcher.BigFilesOn);
             dispatcher.Sending = outgoing;
             fileSender = outgoing;
 
@@ -569,6 +571,14 @@ internal sealed class LinuxSession : IDisposable
         }
 
         (bulk is { bulkLive: true } ? bulk.frames : frames).Send(frame);
+    }
+
+    private bool OnBulkSocket()
+    {
+        lock (bulkGate)
+        {
+            return bulkOwner is { bulkLive: true };
+        }
     }
 
     private static void Guarded(Action send)

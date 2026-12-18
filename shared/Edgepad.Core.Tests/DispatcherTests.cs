@@ -360,6 +360,16 @@ public sealed class DispatcherTests : IDisposable
         Assert.Equal(0, dispatcher.Dropped);
     }
 
+    [Fact]
+    public void BigFilesIsOnOnlyWhenThePhoneNamesIt()
+    {
+        Assert.False(dispatcher.BigFilesOn);
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "folders/macrolist"));
+        Assert.False(dispatcher.BigFilesOn);
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "folders/bigfiles"));
+        Assert.True(dispatcher.BigFilesOn);
+    }
+
     [Theory]
     [InlineData("0", 0, false)]
     [InlineData("999", 999, false)]

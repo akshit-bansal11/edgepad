@@ -343,6 +343,14 @@ internal sealed class Session(
         (bulk is { bulkLive: true } ? bulk.frames : frames).Send(frame);
     }
 
+    private bool OnBulkSocket()
+    {
+        lock (watchGate)
+        {
+            return bulkOwner is { bulkLive: true };
+        }
+    }
+
     private void ReportState()
     {
         // The same id the link's INFO reply gives, so a phone sees one laptop over Bluetooth and Wi-Fi.
@@ -413,12 +421,12 @@ internal sealed class Session(
 
         // Files, both ways, one at a time each. A part is kept when the session ends, for the next BEGIN of the same file.
         var incoming = new TransferReceiver(
-            WindowsTransfers.Destination(), WindowsTransfers.PartialFolder(), status => Guarded(() => SendTransfer(status)), onFileArrived, beforeSave: WindowsTransfers.MarkFromWeb, progress: onFileProgress, failed: onFileFailed, pausedChanged: held => onTransferPaused?.Invoke(false, held));
+            WindowsTransfers.Destination(), WindowsTransfers.PartialFolder(), status => Guarded(() => SendTransfer(status)), onFileArrived, beforeSave: WindowsTransfers.MarkFromWeb, progress: onFileProgress, failed: onFileFailed, pausedChanged: held => onTransferPaused?.Invoke(false, held), bigFiles: () => dispatcher.BigFilesOn, bluetooth: link.Kind == LinkKind.Bluetooth);
         Keep(incoming);
         dispatcher.Transfers = incoming;
         receiver = incoming;
         var outgoing = new TransferSender(
-            SendTransfer, link.Kind, () => dispatcher.LastInputMs, ended.Token, pausedChanged: held => onTransferPaused?.Invoke(true, held));
+            SendTransfer, link.Kind, () => dispatcher.LastInputMs, ended.Token, pausedChanged: held => onTransferPaused?.Invoke(true, held), onBulkSocket: OnBulkSocket, bigFiles: () => dispatcher.BigFilesOn);
         dispatcher.Sending = outgoing;
         sender = outgoing;
 
@@ -440,7 +448,7 @@ internal sealed class Session(
         }
 
         // Eraser and laser pen, the media card's player switch, and the screen picture.
-        features.AddRange([Feature.Annotate2, Feature.MediaSwitch, Feature.ScreenPeek]);
+        features.AddRange([Feature.Annotate2, Feature.MediaSwitch, Feature.ScreenPeek, Feature.BigFiles]);
 
         // The tray's "Pair a phone" shows a QR code a phone can pair by.
         features.Add(Feature.QrPair);
