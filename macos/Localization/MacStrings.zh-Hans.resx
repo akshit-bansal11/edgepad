@@ -860,4 +860,10 @@
   <data name="Macro_NothingToDo" xml:space="preserve">
     <value>{0} 没有按键或文本。</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>拖放圆圈</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>发送到 {0}</value>
+  </data>
 </root>

@@ -60,6 +60,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var status = StatusText.starting
     /// The card for the file moving to or from the phone; the menu's Transfers row brings it back after Close.
     private lazy var transfers = TransferPanel()
+    /// The drop circle: files dragged onto it go to the phone in use. Armed only while a phone is connected.
+    private lazy var dragWatch = DragWatch { [weak self] paths in self?.send(paths) }
     /// The menu's "Pair a phone" QR code.
     let qrPanel = QrPanel()
     /// The "allow Edgepad again" line while it is still the status, so a grant clears it whatever language it is in.
@@ -409,6 +411,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         // Before the host stops: stopping the watch ends any hold it started.
         sessionWatch?.stop()
+        dragWatch.disarm()
         network?.stop()
         server?.stop()
         host?.stop()
@@ -487,6 +490,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             tr("Menu_PhoneNotifications", "Show phone notifications"), #selector(togglePhoneNotifications))
         phoneNotify.state = PhoneNotifySetting.isOn() ? .on : .off
         settingsMenu.addItem(phoneNotify)
+        let dropCircle = item(tr("Menu_DropCircle", "Drop circle"), #selector(toggleDropCircle))
+        dropCircle.state = DragWatch.enabled ? .on : .off
+        settingsMenu.addItem(dropCircle)
         settingsMenu.addItem(item(tr("Menu_Documentation", "Documentation"), #selector(openDocumentation)))
         settingsMenu.addItem(item(tr("Menu_Support", "Email support"), #selector(openSupport)))
         settingsMenu.addItem(item(tr("Menu_OpenLog", "Open log"), #selector(openLog)))
@@ -513,6 +519,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         status =
             text == StatusText.waiting && bluetoothOff ? StatusText.bluetoothProblem(denied: false, off: true) : text
         refreshButton()
+        // Every connect and disconnect sets the status, so the drop circle's watch follows the phone from here.
+        dragWatch.arm(phone: host?.phoneShown)
         if host?.hasPhone == true {
             DispatchQueue.main.async { [weak self] in self?.askFirstRunIfDue() }
         }
@@ -613,6 +621,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func togglePhoneNotifications() {
         PhoneNotifySetting.set(!PhoneNotifySetting.isOn())
         host?.phoneNotifyChanged()
+    }
+
+    @objc private func toggleDropCircle() {
+        DragWatch.enabled.toggle()
+        dragWatch.arm(phone: host?.phoneShown)
     }
 
     @objc private func openLog() {

@@ -860,4 +860,10 @@
   <data name="Macro_NothingToDo" xml:space="preserve">
     <value>{0} non ha tasti né testo.</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Cerchio di rilascio</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Invia a {0}</value>
+  </data>
 </root>

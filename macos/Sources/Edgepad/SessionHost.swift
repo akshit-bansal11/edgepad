@@ -129,6 +129,9 @@ final class SessionHost {
     /// Whether a phone is connected and admitted.
     var hasPhone: Bool { current != nil }
 
+    /// The phone in use as the owner reads it; nil with none.
+    var phoneShown: String? { current.map { shown($0.address) } }
+
     /// The permission changed: tells the phone in use (TEXT 18).
     func inputStateChanged() {
         current?.sendInputState()

@@ -860,4 +860,10 @@
   <data name="Macro_NothingToDo" xml:space="preserve">
     <value>{0} में न कुंजियाँ हैं न टेक्स्ट।</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>ड्रॉप सर्कल</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>{0} को भेजें</value>
+  </data>
 </root>

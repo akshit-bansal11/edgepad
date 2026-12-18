@@ -860,4 +860,10 @@
   <data name="Macro_NothingToDo" xml:space="preserve">
     <value>{0} にはキーもテキストもありません。</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>ドロップサークル</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>{0} に送信</value>
+  </data>
 </root>

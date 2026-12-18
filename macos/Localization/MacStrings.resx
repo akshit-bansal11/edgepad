@@ -866,4 +866,10 @@
   <data name="Macro_NothingToDo" xml:space="preserve">
     <value>{0} has no keys or text.</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Drop circle</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Send to {0}</value>
+  </data>
 </root>

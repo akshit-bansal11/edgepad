@@ -860,4 +860,10 @@
   <data name="Macro_NothingToDo" xml:space="preserve">
     <value>{0} heeft geen toetsen of tekst.</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Neerzetcirkel</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Naar {0} sturen</value>
+  </data>
 </root>
