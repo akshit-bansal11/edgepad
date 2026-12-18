@@ -246,6 +246,12 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>Nessun telefono collegato. Collegalo, poi invia di nuovo il file.</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>Le sottocartelle richiedono Edgepad 5.5 su entrambi i dispositivi.</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>Una cartella può contenere al massimo {0} file.</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>{0} è stato inviato al telefono.</value>
   </data>

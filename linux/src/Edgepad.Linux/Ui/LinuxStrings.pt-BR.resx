@@ -246,6 +246,12 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>Nenhum celular conectado. Conecte-o e envie o arquivo de novo.</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>Subpastas precisam do Edgepad 5.5 nos dois dispositivos.</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>Uma pasta pode ter no máximo {0} arquivos.</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>{0} foi enviado ao celular.</value>
   </data>

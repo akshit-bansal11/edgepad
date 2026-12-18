@@ -246,6 +246,12 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>कोई फ़ोन कनेक्ट नहीं है। उसे कनेक्ट करें, फिर फ़ाइल दोबारा भेजें।</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>सब-फ़ोल्डर के लिए दोनों डिवाइस पर Edgepad 5.5 चाहिए।</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>एक फ़ोल्डर में अधिकतम {0} फ़ाइलें हो सकती हैं।</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>{0} फ़ोन पर भेज दी गई।</value>
   </data>

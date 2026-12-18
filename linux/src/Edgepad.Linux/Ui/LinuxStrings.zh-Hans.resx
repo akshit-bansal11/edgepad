@@ -246,6 +246,12 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>没有已连接的手机。请先连接，然后再次发送文件。</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>子文件夹需要两台设备都安装 Edgepad 5.5。</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>一个文件夹最多包含 {0} 个文件。</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>已将 {0} 发送到手机。</value>
   </data>

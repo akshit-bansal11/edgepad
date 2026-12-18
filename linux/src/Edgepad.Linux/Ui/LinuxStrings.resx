@@ -253,6 +253,12 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>No phone is connected. Connect it, then send the file again.</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>Sub-folders need Edgepad 5.5 on both devices.</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>A folder can hold at most {0} files.</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>Sent {0} to the phone.</value>
   </data>

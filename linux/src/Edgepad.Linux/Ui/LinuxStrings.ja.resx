@@ -246,6 +246,12 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>スマホが接続されていません。接続してから、もう一度ファイルを送信してください。</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>サブフォルダーは両方の端末で Edgepad 5.5 が必要です。</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>フォルダーに入れられるのは最大 {0} ファイルです。</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>{0} をスマホに送信しました。</value>
   </data>

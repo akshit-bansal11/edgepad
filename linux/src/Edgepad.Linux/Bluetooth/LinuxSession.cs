@@ -67,6 +67,7 @@ internal sealed class LinuxSession : IDisposable
     private volatile TransferSender? fileSender;
     private volatile SendQueue? queue;
     private int transferId;
+    private readonly Dictionary<string, FolderAnnouncement> announcements = [];
 
     // The transfer socket this session holds, or is about to: set when it asks, cleared when it ends. Under bulkGate.
     private readonly Lock bulkGate = new();
@@ -243,7 +244,8 @@ internal sealed class LinuxSession : IDisposable
                 failed: LinuxTransfers.OnFailed,
                 pausedChanged: LinuxTransfers.OnPaused,
                 bigFiles: () => dispatcher.BigFilesOn,
-                bluetooth: link.Kind == LinkKind.Bluetooth);
+                bluetooth: link.Kind == LinkKind.Bluetooth,
+                folders: () => dispatcher.FoldersOn);
             dispatcher.Transfers = incoming;
             receiver = incoming;
             var outgoing = new TransferSender(SendTransfer, link.Kind, () => dispatcher.LastInputMs, ended.Token, pausedChanged: LinuxTransfers.OnPaused, onBulkSocket: OnBulkSocket, bigFiles: () => dispatcher.BigFilesOn);
@@ -251,13 +253,14 @@ internal sealed class LinuxSession : IDisposable
             fileSender = outgoing;
 
             // The files the owner sends go through one queue per session, so the session ending ends a held batch too.
-            queue = new SendQueue(
-                (path, _, cancel) => Task.Run(() => (XferCode?)SendFile(path, LinuxTransfers.Feed.Bytes, cancel), CancellationToken.None),
+                (path, size, cancel) => SendQueued(SendItem.Of(path), size, cancel),
+                (path, size, cancel) => SendItem(Edgepad.Transfer.SendItem.Of(path), size, cancel),
                 LinuxTransfers.Feed,
                 path => File.Exists(path) ? new FileInfo(path).Length : null,
                 outgoing.Pause,
                 outgoing.Resume,
-                ended.Token);
+                ended.Token,
+                SendItem);
 
             dispatcher.PadStatusReply = status => frames.Send(new Text((byte)TextKind.PadStatus, status));
             frames.Send(new Text((byte)TextKind.PadStatus, probePad()));
@@ -557,8 +560,28 @@ internal sealed class LinuxSession : IDisposable
         _ => false,
     };
 
-    /// <summary>Sends <paramref name="path"/> to the phone and blocks until it ends; never call it on the read thread.</summary>
-    private XferCode SendFile(string path, Action<ulong> progress, CancellationToken cancel)
+    /// <summary>Announces a folder to the phone before its first file (TEXT 50), then sends the file under its wire name on a worker thread.</summary>
+    private Task<XferCode?> SendQueued(SendItem item, ulong size, CancellationToken cancel)
+        FolderAnnouncement? announce = null;
+        var slash = item.WireName.IndexOf('/');
+        if (slash > 0)
+        {
+            lock (announcements)
+            {
+                _ = announcements.Remove(item.WireName[..slash], out announce);
+            }
+        }
+
+        if (announce is not null)
+        {
+            SendTransfer(new Text((byte)TextKind.XferFolder, announce.Format()));
+        }
+
+        return Task.Run(() => (XferCode?)SendFile(item, LinuxTransfers.Feed.Bytes, cancel), CancellationToken.None);
+    }
+
+    /// <summary>Sends <paramref name="item"/> to the phone and blocks until it ends; never call it on the read thread.</summary>
+    private XferCode SendFile(SendItem item, Action<ulong> progress, CancellationToken cancel)
     {
         if (fileSender is not { } current)
         {
@@ -566,10 +589,13 @@ internal sealed class LinuxSession : IDisposable
         }
 
         var id = (byte)((uint)Interlocked.Increment(ref transferId) % 255 + 1);
-        return current.Send(path, id, progress, cancel);
+        return current.Send(item.Path, id, progress, cancel, item.WireName);
     }
 
-    /// <summary>Adds files to the batch going to the phone. False before the handshake has built the queue.</summary>
+    /// <summary>
+    /// Adds files and folders to the batch going to the phone. A folder goes only when the phone named FEATURE folders; otherwise
+    /// the owner is told and nothing of it is sent. False before the handshake has built the queue.
+    /// </summary>
     internal bool Enqueue(IReadOnlyList<string> paths)
     {
         if (queue is not { } current)
@@ -577,7 +603,38 @@ internal sealed class LinuxSession : IDisposable
             return false;
         }
 
-        current.Enqueue(paths);
+        List<SendItem> items = [];
+        foreach (var path in paths)
+        {
+            if (!Directory.Exists(path))
+            {
+                items.Add(SendItem.Of(path));
+            }
+            else if (!dispatcher.FoldersOn)
+            {
+                Notifier.Send(LinuxStrings.App_Name, LinuxStrings.Send_FoldersNeedUpdate);
+            }
+            else if (FolderWalker.Walk(path) is var plan && plan.TooMany)
+            {
+                Notifier.Send(LinuxStrings.App_Name, Say.Format(LinuxStrings.Send_FolderTooMany, WirePath.MaxFiles));
+            }
+            else if (plan.Items.Count > 0)
+            {
+                var top = plan.Items[0].WireName.Split('/')[0];
+                lock (announcements)
+                {
+                    announcements[top] = new FolderAnnouncement(plan.Items.Count, plan.Bytes, top);
+                }
+
+                items.AddRange(plan.Items);
+            }
+        }
+
+        if (items.Count > 0)
+        {
+            current.Enqueue(items);
+        }
+
         return true;
     }
 

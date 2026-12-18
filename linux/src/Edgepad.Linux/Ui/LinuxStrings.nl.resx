@@ -246,6 +246,12 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>Er is geen telefoon verbonden. Verbind hem en stuur het bestand opnieuw.</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>Submappen hebben Edgepad 5.5 op beide apparaten nodig.</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>Een map mag maximaal {0} bestanden bevatten.</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>{0} is naar de telefoon gestuurd.</value>
   </data>

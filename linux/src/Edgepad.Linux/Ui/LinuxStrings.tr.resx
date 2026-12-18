@@ -246,6 +246,12 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>Bağlı telefon yok. Telefonu bağlayın, sonra dosyayı yeniden gönderin.</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>Alt klasörler için iki cihazda da Edgepad 5.5 gerekir.</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>Bir klasör en fazla {0} dosya içerebilir.</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>{0} telefona gönderildi.</value>
   </data>

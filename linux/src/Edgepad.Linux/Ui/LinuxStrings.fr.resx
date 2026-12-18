@@ -246,6 +246,12 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>Aucun téléphone n’est connecté. Connectez-le, puis renvoyez le fichier.</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>Les sous-dossiers nécessitent Edgepad 5.5 sur les deux appareils.</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>Un dossier peut contenir au plus {0} fichiers.</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>{0} a été envoyé au téléphone.</value>
   </data>

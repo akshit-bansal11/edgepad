@@ -246,6 +246,12 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>Kein Handy verbunden. Verbinde es und sende die Datei dann erneut.</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>Unterordner brauchen Edgepad 5.5 auf beiden Geräten.</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>Ein Ordner darf höchstens {0} Dateien enthalten.</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>{0} wurde an das Handy gesendet.</value>
   </data>

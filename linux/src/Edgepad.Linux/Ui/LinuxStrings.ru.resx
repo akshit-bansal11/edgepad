@@ -246,6 +246,12 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>Телефон не подключён. Подключите его и отправьте файл снова.</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>Для вложенных папок нужен Edgepad 5.5 на обоих устройствах.</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>В папке может быть не более {0} файлов.</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>{0} отправлен на телефон.</value>
   </data>

@@ -246,6 +246,12 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>Żaden telefon nie jest połączony. Połącz go i wyślij plik ponownie.</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>Podfoldery wymagają Edgepad 5.5 na obu urządzeniach.</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>Folder może zawierać najwyżej {0} plików.</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>Wysłano {0} na telefon.</value>
   </data>
