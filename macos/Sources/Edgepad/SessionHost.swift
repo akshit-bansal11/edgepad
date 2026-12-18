@@ -532,7 +532,7 @@ final class SessionHost {
         fileTransfers[ObjectIdentifier(ended)] = nil
         let cards = phoneCards.filter { $0.value.from == ObjectIdentifier(ended) }.map(\.key)
         if !cards.isEmpty {
-            cards.forEach { phoneCards[$0] = nil }
+            for card in cards { phoneCards[card] = nil }
             onPhoneCardsGone?(cards.map { String($0) })
         }
         let goodbye = saidGoodbye.remove(ObjectIdentifier(ended)) != nil
