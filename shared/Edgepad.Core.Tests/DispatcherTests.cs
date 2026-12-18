@@ -1021,6 +1021,34 @@ public sealed class DispatcherTests : IDisposable
     }
 
     [Fact]
+    public void TheAutoLockValueReachesTheHostAndAnythingElseIsDropped()
+    {
+        List<bool> seen = [];
+        dispatcher.Handle(new SetValue((byte)ControlId.AutoLock, 1));
+        dispatcher.AutoLock = seen.Add;
+        dispatcher.Handle(new SetValue((byte)ControlId.AutoLock, 1));
+        dispatcher.Handle(new SetValue((byte)ControlId.AutoLock, 0));
+        dispatcher.Handle(new SetValue((byte)ControlId.AutoLock, 2));
+
+        Assert.Equal(2, dispatcher.Dropped);
+        Assert.Equal([true, false], seen);
+        Assert.Empty(platform.Calls);
+    }
+
+    [Fact]
+    public void GoodbyeReachesTheHostAndNeverThePlatform()
+    {
+        var goodbyes = 0;
+        dispatcher.Handle(new RunAction((byte)ActionId.Goodbye));
+        dispatcher.Goodbye = () => goodbyes++;
+        dispatcher.Handle(new RunAction((byte)ActionId.Goodbye));
+
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Equal(1, goodbyes);
+        Assert.Empty(platform.Calls);
+    }
+
+    [Fact]
     public void APermAnswerTheBrokerTakesIsHandledAndOneItRefusesIsDropped()
     {
         List<string> seen = [];

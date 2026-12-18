@@ -76,6 +76,12 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
     /// <summary>Told when the phone starts (true) or cancels (false) a speed test; set by the session; without one, or for a value above 1, the frame is dropped and counted.</summary>
     public Action<bool>? SpeedTest { get; set; }
 
+    /// <summary>Told the phone's AUTO_LOCK (true on); set by the session; without one, or for a value above 1, the frame is dropped and counted.</summary>
+    public Action<bool>? AutoLock { get; set; }
+
+    /// <summary>Told when the phone sends GOODBYE, so its session ends as a goodbye and never as a lost link; without one, the action is dropped and counted.</summary>
+    public Action? Goodbye { get; set; }
+
     /// <summary>
     /// Takes a TEXT PERM_ANSWER (<c>id/a</c> or <c>id/d</c>) and says whether it answered an approval that waits. Set by the session
     /// (the permission broker's <c>Answer</c>); without one, or when it returns false, the frame is dropped and counted.
@@ -335,6 +341,7 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
             ActionId.AppsCancel => Apps?.Cancel() ?? false,
             ActionId.OpenAppsList => OpenApps?.Invoke() ?? false,
             ActionId.ScreenPeek => Annotating?.Invoke() == true && (ScreenPeek?.Invoke() ?? false),
+            ActionId.Goodbye => Goodbye is { } goodbye && Do(goodbye),
             _ => platform.Run(action),
         };
 
@@ -384,6 +391,7 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         ControlId.DashWatch => DashWatch is { } dash && percent <= MaxDashWatch && Do(() => dash(percent)),
         ControlId.Developer => Developer is { } developer && percent <= 1 && Do(() => developer(percent == 1)),
         ControlId.SpeedTest => SpeedTest is { } speed && percent <= 1 && Do(() => speed(percent == 1)),
+        ControlId.AutoLock => AutoLock is { } autoLock && percent <= 1 && Do(() => autoLock(percent == 1)),
         var id => Enum.IsDefined(id) && platform.Set(id, percent),
     };
 
