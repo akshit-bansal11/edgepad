@@ -432,13 +432,13 @@ object Transfers {
             name: String,
             size: Long,
         ): XferCode {
-            // TEXT 50 goes on the control link: a laptop closes a transfer socket that carries anything but XFER
-            // frames. The transfer socket's own handshake, below, puts it well ahead of the BEGIN.
-            item.announce?.let { link.send(TextKind.XFER_FOLDER.frame(it)) }
             val uri = item.uri
             var socket: BulkSocket? = null
             try {
                 socket = openBulk()
+                // TEXT 50 goes down the stream the file does (the transfer socket when there is one), so one
+                // stream orders it ahead of the BEGIN.
+                item.announce?.let { (bulk ?: link::send)(TextKind.XFER_FOLDER.frame(it)) }
                 return socket?.background { sendOn(uri, name, size) } ?: sendOn(uri, name, size)
             } finally {
                 bulk = null

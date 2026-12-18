@@ -151,8 +151,12 @@ internal static class Handshake
         TimeSpan? pinTimeout = null) =>
         Open(frames, address, trust, pin, askTrust, onAdmitted, onStatus, log, giveUp, ended, helloTimeout, pinTimeout) == HandshakeOutcome.Live;
 
-    /// <summary>The only frames a transfer socket may carry once attached. Anything else, and a BULK_HELLO again, closes it.</summary>
-    public static bool IsLegalOnBulk(Frame frame) => frame is XferBegin or XferChunk or XferEnd or XferStatus;
+    /// <summary>
+    /// The only frames a transfer socket may carry once attached: the four XFER frames, and TEXT 50 XFER_FOLDER so a folder's
+    /// announcement is ordered ahead of its first file by the same stream. Anything else, and a BULK_HELLO again, closes it.
+    /// </summary>
+    public static bool IsLegalOnBulk(Frame frame) =>
+        frame is XferBegin or XferChunk or XferEnd or XferStatus || frame is Text { Kind: (byte)TextKind.XferFolder };
 
     /// <summary>
     /// A transfer socket's whole handshake, and nothing else of the real one. It asks no trust question, asks for no PIN, never
