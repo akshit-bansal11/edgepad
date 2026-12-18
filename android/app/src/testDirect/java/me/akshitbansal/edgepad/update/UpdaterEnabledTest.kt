@@ -12,10 +12,7 @@ class UpdaterEnabledTest {
         File("build/generated/res/resValues")
             .walkTopDown()
             .filter { it.name == "gradleResValues.xml" }
-            .filter {
-                val path = it.path.lowercase()
-                "direct" in path && "debug" in path
-            }
+            .filter { it.path.lowercase().let { path -> "direct" in path && "debug" in path } }
             .toList()
 
     @Test
