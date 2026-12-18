@@ -19,7 +19,7 @@ interface XferStore {
         size: Long,
     ): File
 
-    /** Deletes parts last written before [cutoffMs]. */
+    /** Deletes parts, and their sidecars, last written before [cutoffMs]. */
     fun purge(cutoffMs: Long)
 
     /** Copies [part] under a name that clashes with nothing, then deletes it. The name used, or null on failure. */
@@ -46,9 +46,12 @@ class AndroidXferStore(
     }
 
     override fun purge(cutoffMs: Long) {
+        val sidecar = XferLimits.PARTIAL_EXTENSION + PartSidecar.EXTENSION
         incoming
-            .listFiles { f -> f.name.endsWith(XferLimits.PARTIAL_EXTENSION) && f.lastModified() < cutoffMs }
-            ?.forEach { it.delete() }
+            .listFiles { f ->
+                val kept = f.name.endsWith(XferLimits.PARTIAL_EXTENSION) || f.name.endsWith(sidecar)
+                kept && f.lastModified() < cutoffMs
+            }?.forEach { it.delete() }
     }
 
     override fun publish(

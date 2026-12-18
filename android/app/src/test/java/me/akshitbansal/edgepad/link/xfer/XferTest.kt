@@ -7,11 +7,13 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
@@ -643,6 +645,131 @@ class XferTest {
         fun statuses() = frames.filterIsInstance<Frame.XferStatus>().map { it.status }
     }
 
+    @Test
+    fun withBigFilesAnUninterruptedFileEndsWithTheBlockDigest() {
+        val blockBytes = 2 * CHUNK
+        val data = bytes(5 * CHUNK + 17)
+        val ends = ArrayList<Frame.XferEnd>()
+        val (sender, _) = blockLoopback(blockBytes) { frame -> frame.also { if (it is Frame.XferEnd) ends += it } }
+        assertEquals(XferCode.SAVED, sender.send({ data.inputStream() }, "whole.bin", data.size.toLong(), 1))
+        assertArrayEquals(BlockDigest.of(data.inputStream(), blockBytes), ends.last().sha256)
+        assertArrayEquals(data, File(dest, "whole.bin").readBytes())
+        assertEquals(0, parts.listFiles()!!.size)
+    }
+
+    @Test
+    fun aResumeAfterACutAtABlockBoundaryGivesTheSameBlockDigest() = resumeAfterACut(chunksPerBlock = 2)
+
+    @Test
+    fun aResumeAfterACutMidBlockGivesTheSameBlockDigest() = resumeAfterACut(chunksPerBlock = 3)
+
+    // Four chunks are held when the fifth cuts: two whole blocks of two chunks, or one block of three and a chunk of
+    // the next. The resume starts at once from what is held, and only the tail after the sidecar's blocks is read again.
+    private fun resumeAfterACut(chunksPerBlock: Int) {
+        val blockBytes = chunksPerBlock * CHUNK
+        val data = bytes(7 * CHUNK + 5)
+        cutAtTheFifthChunk(data, "cut.bin", blockBytes)
+        assertTrue(File(parts, "cut.bin.${data.size}.part${PartSidecar.EXTENSION}").isFile)
+
+        replies.clear()
+        val ends = ArrayList<Frame.XferEnd>()
+        val (sender, _) = blockLoopback(blockBytes) { frame -> frame.also { if (it is Frame.XferEnd) ends += it } }
+        assertEquals(XferCode.SAVED, sender.send({ data.inputStream() }, "cut.bin", data.size.toLong(), 2))
+        assertEquals(XferCode.READY.value, replies.first().status)
+        assertEquals((4L * CHUNK).toULong(), replies.first().offset)
+        assertArrayEquals(BlockDigest.of(data.inputStream(), blockBytes), ends.last().sha256)
+        assertArrayEquals(data, File(dest, "cut.bin").readBytes())
+        assertEquals(0, parts.listFiles()!!.size)
+    }
+
+    @Test
+    fun aTamperedHeadWithItsSidecarGoneIsHashedAgainAndRefused() {
+        val blockBytes = 2 * CHUNK
+        val data = bytes(7 * CHUNK)
+        cutAtTheFifthChunk(data, "t.bin", blockBytes)
+        val part = File(parts, "t.bin.${data.size}.part")
+        assertTrue(File(part.path + PartSidecar.EXTENSION).delete())
+        val held = part.readBytes()
+        held[0] = (held[0].toInt() xor 0xFF).toByte()
+        part.writeBytes(held)
+
+        val (sender, _) = blockLoopback(blockBytes)
+        assertEquals(XferCode.BAD_HASH, sender.send({ data.inputStream() }, "t.bin", data.size.toLong(), 2))
+        assertFalse(File(dest, "t.bin").exists())
+        assertEquals(0, parts.listFiles()!!.size)
+    }
+
+    @Test
+    fun bigFilesLetsAFileOverTwoGibBeginOnANetworkLink() {
+        val receiver = XferReceiver(store, { replies += it }, runner = { it() }, bigFiles = { true })
+        receiver.take(Frame.XferBegin(1, (3L * 1024 * 1024 * 1024).toULong(), "big.iso"))
+        assertEquals(XferCode.READY.value, replies.last().status)
+    }
+
+    @Test
+    fun bigFilesOverBluetoothRefusesAFileOverTwoGib() {
+        val receiver = XferReceiver(store, { replies += it }, runner = { it() }, bigFiles = { true }, bluetooth = true)
+        receiver.take(Frame.XferBegin(1, (XferLimits.MAX_BYTES + 1).toULong(), "big.iso"))
+        assertEquals(XferCode.REJECTED.value, replies.last().status)
+    }
+
+    @Test
+    fun aTebibyteDeclaredOnASmallDiskIsRefused() {
+        store.free = 10L * 1024 * 1024 * 1024
+        val receiver = XferReceiver(store, { replies += it }, runner = { it() }, bigFiles = { true })
+        receiver.take(Frame.XferBegin(1, (1L shl 40).toULong(), "huge.bin"))
+        assertEquals(XferCode.REJECTED.value, replies.last().status)
+        assertEquals(0, parts.listFiles()!!.size)
+    }
+
+    // Sends [data] with `bigfiles` in force and cuts the link at the fifth chunk; the receiver keeps the part, and its
+    // sidecar, for a resume.
+    private fun cutAtTheFifthChunk(
+        data: ByteArray,
+        name: String,
+        blockBytes: Int,
+    ) {
+        var chunks = 0
+        val (sender, receiver) =
+            blockLoopback(blockBytes) { frame ->
+                if (frame is Frame.XferChunk && ++chunks == 5) throw IOException("cut")
+                frame
+            }
+        assertThrows(IOException::class.java) { sender.send({ data.inputStream() }, name, data.size.toLong(), 1) }
+        receiver.close()
+    }
+
+    // [loopback] with `bigfiles` in force and [blockBytes] blocks; [wire] sees, and may cut, each frame sent.
+    private fun blockLoopback(
+        blockBytes: Int,
+        wire: (Frame) -> Frame = { it },
+    ): Pair<XferSender, XferReceiver> {
+        val receiver =
+            XferReceiver(
+                store,
+                { status ->
+                    replies += status
+                    replyTo?.take(status)
+                },
+                { arrived += it },
+                runner = { it() },
+                bigFiles = { true },
+                blockBytes = blockBytes,
+            )
+        val sender =
+            XferSender(
+                { frame -> receiver.take(wire(frame)) },
+                Transport.WIFI,
+                { 0L },
+                { false },
+                pause = { true },
+                bigFiles = { true },
+                blockBytes = blockBytes,
+            )
+        replyTo = sender
+        return sender to receiver
+    }
+
     private fun waitFor(what: () -> Boolean) {
         val end = System.nanoTime() + 5_000_000_000L
         while (!what()) {
@@ -708,5 +835,9 @@ class XferTest {
             part.delete()
             return final
         }
+    }
+
+    private companion object {
+        const val CHUNK = FrameCodec.MAX_XFER_CHUNK_BYTES
     }
 }

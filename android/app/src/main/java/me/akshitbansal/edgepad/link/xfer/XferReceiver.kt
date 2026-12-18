@@ -29,6 +29,10 @@ import kotlin.concurrent.thread
  * @param pausedChanged Told, in order and under the receiver's lock, when the file starts or stops being held.
  * @param sendingId The id of the file this end is sending, or -1. Both ends number their files from 1, and a status
  * names only an id, so a BEGIN with the id of a file going the other way is answered BUSY rather than mixed up.
+ * @param bigFiles True while `bigfiles` is in force with the laptop: the digest is the [BlockDigest], the finished
+ * blocks' digests are kept in a [PartSidecar] so a resume re-reads only the tail block, and [XferLimits.capFor] lifts
+ * the cap on a network link, leaving free space as the only one.
+ * @param bluetooth Whether Bluetooth carries the link, which keeps [XferLimits.MAX_BYTES].
  */
 class XferReceiver(
     private val store: XferStore,
@@ -41,6 +45,9 @@ class XferReceiver(
     private val after: (Long, () -> Unit) -> (() -> Unit) = { _, _ -> {} },
     private val pausedChanged: (Boolean) -> Unit = {},
     private val sendingId: () -> Int = { -1 },
+    private val bigFiles: () -> Boolean = { false },
+    private val bluetooth: Boolean = false,
+    private val blockBytes: Int = BlockDigest.BLOCK_BYTES,
 ) {
     private val lock = Any()
     private var active: Active? = null
@@ -140,7 +147,8 @@ class XferReceiver(
                 }
                 finish(deletePart = false)
             }
-            if (name == null || frame.size > XferLimits.MAX_BYTES.toULong()) {
+            val blocks = bigFiles()
+            if (name == null || frame.size > XferLimits.capFor(blocks, bluetooth).toULong()) {
                 say(frame.id, XferCode.REJECTED, 0)
                 return true
             }
@@ -149,7 +157,7 @@ class XferReceiver(
                 if (store.freeBytes() < size + XferLimits.FREE_SPACE_MARGIN) {
                     say(frame.id, XferCode.REJECTED, 0)
                 } else {
-                    open(frame.id, size, name)
+                    open(frame.id, size, name, blocks)
                 }
             } catch (e: IOException) {
                 say(frame.id, XferCode.WRITE_FAILED, 0)
@@ -159,29 +167,54 @@ class XferReceiver(
             true
         }
 
+    /**
+     * Opens the part, new or held. With [blocks] (`bigfiles` in force) the digest is per block: a sealed sidecar that
+     * matches the part gives the whole blocks' digests and only the tail after them is read; without one the whole part
+     * is read once, as in the plain scheme, and a new sidecar is built from that read.
+     */
     private fun open(
         id: Int,
         size: Long,
         name: String,
+        blocks: Boolean,
     ) {
         val part = store.part(name, size)
+        var known = if (blocks) PartSidecar.load(part, blockBytes) else null
         val digest = MessageDigest.getInstance("SHA-256")
         val file = RandomAccessFile(part, "rw")
         try {
-            if (file.length() > size) file.setLength(0)
+            if (file.length() > size) {
+                file.setLength(0)
+                known = null
+            }
             val held = file.length()
-            val a = Active(id, size, name, part, file, digest, held)
+            val hasher = if (blocks) BlockHasher(blockBytes) else null
+            if (hasher != null && known != null) {
+                hasher.done += known
+                file.seek(known.size.toLong() * blockBytes)
+            }
+            val a = Active(id, size, name, part, file, digest, held, hasher)
             a.lastChunkAt = now()
             // What is held is hashed again from disk, as the digest at the far end is of the whole file, not of this
             // run. That can be gigabytes, so it runs off the link's reading thread; READY waits for it.
-            a.hashing = held > 0
+            a.hashing = held > file.filePointer
             active = a
             arm(a, XferLimits.IDLE_MS)
-            if (a.hashing) runner { rehash(a) } else say(id, XferCode.READY, held)
+            if (a.hashing) {
+                runner { rehash(a) }
+            } else {
+                keepBlocks(a)
+                say(id, XferCode.READY, held)
+            }
         } catch (e: IOException) {
             file.close()
             throw e
         }
+    }
+
+    // Under the lock, once what is held is hashed: in the block scheme, a new sidecar from the digests so far.
+    private fun keepBlocks(a: Active) {
+        a.sidecar = a.blocks?.let { PartSidecar.create(a.part, it.done) }
     }
 
     // Reads the part held into the digest, then answers READY. The file may be closed under it by a cancel: the
@@ -189,9 +222,10 @@ class XferReceiver(
     private fun rehash(a: Active) {
         try {
             val buffer = ByteArray(XferLimits.BUFFER_BYTES)
+            val blocks = a.blocks
             var read = a.file.read(buffer)
             while (read > 0) {
-                a.digest.update(buffer, 0, read)
+                if (blocks != null) blocks.append(buffer, 0, read) else a.digest.update(buffer, 0, read)
                 read = a.file.read(buffer)
             }
         } catch (e: IOException) {
@@ -206,6 +240,7 @@ class XferReceiver(
         synchronized(lock) {
             if (active !== a) return
             a.hashing = false
+            keepBlocks(a)
             a.lastChunkAt = now()
             // A hold that came in while the part was being read stays: the RESUME that ends it answers READY.
             if (!a.paused && !a.peerPaused) say(a.id, XferCode.READY, a.held)
@@ -234,7 +269,12 @@ class XferReceiver(
                 failed(a.name, XferCode.WRITE_FAILED)
                 return true
             }
-            a.digest.update(frame.data)
+            val blocks = a.blocks
+            if (blocks != null) {
+                blocks.append(frame.data) { digest -> a.sidecar?.add(digest) }
+            } else {
+                a.digest.update(frame.data)
+            }
             a.held += frame.data.size
             if (a.held - a.reported >= XferLimits.PROGRESS_EVERY_BYTES) {
                 a.reported = a.held
@@ -252,7 +292,7 @@ class XferReceiver(
                 say(a.id, XferCode.PROGRESS, a.held)
                 return true
             }
-            if (!MessageDigest.isEqual(a.digest.digest(), frame.sha256)) {
+            if (!MessageDigest.isEqual(a.blocks?.final() ?: a.digest.digest(), frame.sha256)) {
                 finish(deletePart = true)
                 say(frame.id, XferCode.BAD_HASH, 0)
                 failed(a.name, XferCode.BAD_HASH)
@@ -325,6 +365,8 @@ class XferReceiver(
         val published =
             try {
                 a.file.close()
+                // The part is published and gone, or kept without its sidecar: a later resume hashes it in full.
+                a.sidecar?.delete()
                 store.publish(a.part, a.name)
             } catch (e: IOException) {
                 null
@@ -395,7 +437,13 @@ class XferReceiver(
         } catch (e: IOException) {
             // Closing a part that is being dropped has nothing left to lose.
         }
-        if (deletePart) a.part.delete()
+        // A part kept for a resume gets its sidecar sealed; a part deleted takes its sidecar with it.
+        if (deletePart) {
+            a.sidecar?.delete()
+            a.part.delete()
+        } else {
+            a.sidecar?.seal()
+        }
     }
 
     private fun say(
@@ -412,7 +460,12 @@ class XferReceiver(
         val file: RandomAccessFile,
         val digest: MessageDigest,
         var held: Long,
+        val blocks: BlockHasher?,
     ) {
+        // [blocks] is the per-block digest that replaces [digest] while `bigfiles` is in force, null otherwise;
+        // [sidecar] keeps the finished blocks' digests for a resume, null in the plain scheme or when not written.
+        var sidecar: PartSidecar? = null
+
         var reported = held
         var saving = false
 

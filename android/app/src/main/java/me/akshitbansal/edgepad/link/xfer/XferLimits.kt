@@ -35,6 +35,16 @@ enum class XferCode(
 object XferLimits {
     const val MAX_BYTES = 2L * 1024 * 1024 * 1024
     const val FREE_SPACE_MARGIN = 64L * 1024 * 1024
+
+    /**
+     * The most one file may be: [MAX_BYTES], unless `bigfiles` is in force on a network link, when only the receiver's
+     * free space caps it, which it checks on BEGIN. Bluetooth keeps [MAX_BYTES].
+     */
+    fun capFor(
+        bigFiles: Boolean,
+        bluetooth: Boolean,
+    ): Long = if (bigFiles && !bluetooth) Long.MAX_VALUE - FREE_SPACE_MARGIN else MAX_BYTES
+
     const val PROGRESS_EVERY_BYTES = 256L * 1024
     const val PARTIAL_KEPT_MS = 7L * 24 * 60 * 60 * 1000
     const val ANSWER_TIMEOUT_MS = 30_000L

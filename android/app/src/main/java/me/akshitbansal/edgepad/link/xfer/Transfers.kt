@@ -15,6 +15,7 @@ import me.akshitbansal.edgepad.link.ManagedLink
 import me.akshitbansal.edgepad.link.Target
 import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.net.LinkKeys
+import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
 import java.io.IOException
 import java.lang.ref.WeakReference
@@ -69,11 +70,23 @@ object Transfers {
         for (laptop in live) {
             val managed = laptop.link ?: continue
             if (links.containsKey(managed)) continue
-            val made = Link(app, managed, laptop.kind, laptop.target as? Target.Network, notice(app))
+            val state = laptop.state
+            val made =
+                Link(app, managed, laptop.kind, laptop.target as? Target.Network, notice(app)) {
+                    bigFilesWith(state.features)
+                }
             managed.xfer = made::take
             links[managed] = made
         }
     }
+
+    /**
+     * Whether `bigfiles` is in force with a laptop that named [laptopFeatures]: only when both ends name it. This phone
+     * does not name it yet and sends no TEXT 49; its token goes in last, once the laptops take it, so until then every
+     * transfer keeps the plain digest and the 2 GiB cap.
+     */
+    internal fun bigFilesWith(laptopFeatures: Set<Feature>): Boolean =
+        NAMES_BIG_FILES && Feature.BIG_FILES in laptopFeatures
 
     /** The transfers of [laptop]'s current link, or null when it has none. */
     fun link(laptop: Laptop): Link? = laptop.link?.let { links[it] }
@@ -224,18 +237,27 @@ object Transfers {
         }
     }
 
-    /** One link's two directions. */
+    /** One link's two directions. [laptopBigFiles] says whether `bigfiles` is in force with the laptop. */
     class Link internal constructor(
         private val app: Context,
         private val link: ManagedLink,
         private val transport: Transport,
         private val network: Target.Network?,
         private val notice: XferNotification,
+        private val laptopBigFiles: () -> Boolean,
     ) {
         @Volatile private var bulk: ((Frame) -> Unit)? = null
 
         // Pushes out what the second socket has gathered; nothing while there is no second socket.
         @Volatile private var flushBulk: () -> Unit = {}
+
+        // Whether the second socket is up and carrying the chunks, which earns them the bulk budget.
+        @Volatile private var bulkOpen: () -> Boolean = { false }
+
+        private val bluetooth = transport == Transport.BLUETOOTH
+
+        // `bigfiles` lifts the cap on a network link only; on Bluetooth the plain scheme and 2 GiB stay.
+        private val bigFiles = { !bluetooth && laptopBigFiles() }
 
         // The receiver's idle check: one delayed post while a file is arriving, none otherwise.
         private val idle = Handler(Looper.getMainLooper())
@@ -251,6 +273,7 @@ object Transfers {
                 sendOne = ::sendOne,
                 began = { sendBegan(this) },
                 finished = ::finished,
+                cap = { XferLimits.capFor(bigFiles(), bluetooth) },
             )
 
         private val sender =
@@ -265,6 +288,8 @@ object Transfers {
                     notice.held(held)
                 },
                 flush = { flushBulk() },
+                onBulkSocket = { bulkOpen() },
+                bigFiles = bigFiles,
             )
 
         // Built on the first XFER frame: its start purges old parts, which is file work the main thread must not do.
@@ -296,6 +321,8 @@ object Transfers {
                         notice.held(held)
                     },
                     sendingId = { sender.sendingId },
+                    bigFiles = bigFiles,
+                    bluetooth = bluetooth,
                 )
             }
         private val receiver by receiverOnce
@@ -378,6 +405,7 @@ object Transfers {
             } finally {
                 bulk = null
                 flushBulk = {}
+                bulkOpen = { false }
                 socket?.close()
             }
         }
@@ -430,11 +458,13 @@ object Transfers {
             if (!socket.open()) return null
             bulk = socket.writer(link::send)
             flushBulk = socket::flush
+            bulkOpen = { socket.isOpen }
             return socket
         }
     }
 
     private const val MAX_ID = 255
+    private const val NAMES_BIG_FILES = false
     private const val RECEIVE_END_MS = 2_000L
     private const val REARM_MS = 1_000L
 }
@@ -467,6 +497,7 @@ internal fun receiveMayOpen(
  * @param sendOne Sends one item and blocks for the laptop's answer. May throw when the item cannot be read.
  * @param began Called once a batch has begun, under the queue's lock.
  * @param finished Called once a batch has ended, on the thread that ran it.
+ * @param cap The most one file may be now; a bigger one is TOO_BIG and never begun.
  */
 internal class XferBatcher<T>(
     private val progress: XferProgress,
@@ -476,6 +507,7 @@ internal class XferBatcher<T>(
     private val sendOne: (T, String, Long) -> XferCode,
     private val began: () -> Unit = {},
     private val finished: (XferBatchResult) -> Unit = {},
+    private val cap: () -> Long = { XferLimits.MAX_BYTES },
 ) {
     private val lock = Any()
     private val pending = ArrayDeque<T>()
@@ -563,7 +595,7 @@ internal class XferBatcher<T>(
                     failure =
                         when {
                             info == null -> XferFailure.UNREADABLE
-                            info.second > XferLimits.MAX_BYTES -> XferFailure.TOO_BIG
+                            info.second > cap() -> XferFailure.TOO_BIG
                             else -> sent(item, name, info.second)
                         }
                 }
