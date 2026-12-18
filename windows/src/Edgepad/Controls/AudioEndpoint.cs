@@ -27,7 +27,8 @@ internal sealed class AudioEndpoint(DataFlow flow) : IDisposable
 
     /// <summary>
     /// Reports every change to the device — from the phone, the keyboard's volume keys, anything — until the
-    /// returned handle is disposed. Null when there is no such device.
+    /// returned handle is disposed. With no such device it reports nothing until one appears. Null only when
+    /// Windows cannot report device changes.
     /// </summary>
     // Follows the default device: watching only the one that was default when the phone connected left the dial on the
     // speakers' level after headphones took over (owner, 2026-12-16: the laptop at 38, the dial stuck at 50).
@@ -71,64 +72,50 @@ internal sealed class AudioEndpoint(DataFlow flow) : IDisposable
                 }
             }
 
-            lock (gate)
-            {
-                if (Hook() is null)
-                {
-                    return null;
-                }
-            }
-
             // Raised on the audio worker thread, which holds a lock while it calls: the switch runs off it.
-            try
+            var client = enumerator.CreateNotificationClient(useSynchronizationContext: false);
+            client.DefaultDeviceChanged += (_, e) =>
             {
-                var client = enumerator.CreateNotificationClient(useSynchronizationContext: false);
-                client.DefaultDeviceChanged += (_, e) =>
+                if (e.Flow != flow || e.Role != Role.Multimedia)
                 {
-                    if (e.Flow != flow || e.Role != Role.Multimedia)
-                    {
-                        return;
-                    }
+                    return;
+                }
 
-                    _ = Task.Run(() =>
-                    {
-                        (int Percent, bool Muted)? level;
-                        lock (gate)
-                        {
-                            if (closed)
-                            {
-                                return;
-                            }
-
-                            level = Hook();
-                        }
-
-                        if (level is { } now)
-                        {
-                            onChange(now.Percent, now.Muted);
-                        }
-                    });
-                };
-                return new Subscription(() =>
+                _ = Task.Run(() =>
                 {
-                    client.Dispose();
+                    (int Percent, bool Muted)? level;
                     lock (gate)
                     {
-                        closed = true;
-                        Unhook();
+                        if (closed)
+                        {
+                            return;
+                        }
+
+                        level = Hook();
+                    }
+
+                    if (level is { } now)
+                    {
+                        onChange(now.Percent, now.Muted);
                     }
                 });
-            }
-            catch (COMException)
+            };
+
+            // Subscribed first, so no device now (a laptop with no microphone) still follows a headset plugged in later.
+            lock (gate)
             {
-                // The volume is hooked by now: let go of it, or its callbacks outlive a watch the caller never got.
+                _ = Hook();
+            }
+
+            return new Subscription(() =>
+            {
+                client.Dispose();
                 lock (gate)
                 {
+                    closed = true;
                     Unhook();
                 }
-
-                return null;
-            }
+            });
         }
         catch (COMException)
         {
