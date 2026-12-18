@@ -367,7 +367,7 @@ internal enum TextKind : byte
     /// <summary>Phone to laptop: "start/query", query at most 40 characters, may be empty.</summary>
     MacroListAsk = 53,
 
-    /// <summary>Laptop to phone: "start/total/" then entries "kf", a tab and the name, joined by line feeds.</summary>
+    /// <summary>Laptop to phone: "start/total/" then entries "kf/i" (i the unfiltered index), a tab and the name, joined by line feeds.</summary>
     MacroPage = 54,
 
     /// <summary>Phone to laptop: "i" runs macro i, "xi" closes its windows; i indexes the unfiltered list.</summary>

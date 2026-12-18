@@ -334,8 +334,9 @@ TEXT 51 MAC_ADDRESS
 TEXT 52 NOTIFY_REPLY
 # Phone to laptop: "<start>/<query>", query at most 40 characters, may be empty. Asks for one page of the macro list. Added in 5.5.0.
 TEXT 53 MACRO_LIST_ASK
-# Laptop to phone: "<start>/<total>/<entry>LF<entry>...", entry "<k><f>TAB<name>", k one of a, k, t, c. total is the count after the query
-# filter. As many entries as fit the TEXT payload limit. Added in 5.5.0.
+# Laptop to phone: "<start>/<total>/<entry>LF<entry>...", entry "<k><f>/<i>TAB<name>", k one of a, k, t, c, f the folder (0 = none),
+# i the macro's index in the UNFILTERED list (what TEXT 55 and 56 take). total is the count after the query filter. As many entries
+# as fit the TEXT payload limit. Added in 5.5.0.
 TEXT 54 MACRO_PAGE
 # Phone to laptop: "<i>" runs macro i, "x<i>" closes its windows. i is the index in the UNFILTERED list. Added in 5.5.0.
 TEXT 55 MACRO_RUN

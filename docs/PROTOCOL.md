@@ -339,7 +339,7 @@ Protocol version 6, additive: no new frame type, no changed meaning. Every id be
 | TEXT | 51 | MAC_ADDRESS | laptop to phone | 12 lowercase hex digits; never logged; network links only |
 | TEXT | 52 | NOTIFY_REPLY | laptop to phone | `id`, a tab, then the text, at most 200 code points |
 | TEXT | 53 | MACRO_LIST_ASK | phone to laptop | `start/query`, query at most 40 characters, may be empty |
-| TEXT | 54 | MACRO_PAGE | laptop to phone | `start/total/entry`, entries joined by line feeds, an entry being `kf`, a tab and the name, k one of `a`, `k`, `t`, `c`; `total` is the count after the query filter; as many entries as fit the TEXT payload limit (see [Frames](#frames)) |
+| TEXT | 54 | MACRO_PAGE | laptop to phone | `start/total/entry`, entries joined by line feeds, an entry being `kf/i`, a tab and the name, k one of `a`, `k`, `t`, `c`, f the folder (0 for none), i the macro's index in the unfiltered list, which TEXT 55 and 56 take; `total` is the count after the query filter; as many entries as fit the TEXT payload limit (see [Frames](#frames)) |
 | TEXT | 55 | MACRO_RUN | phone to laptop | `i` runs macro i, `xi` closes its windows; i is the index in the unfiltered list |
 | TEXT | 56 | MACRO_ICONS_ASK | phone to laptop | `side/i,i,...`, at most 40 indexes; the icons come back through the existing icon blob path |
 | BLOB | 9 | PHONE_NOTIFICATION | phone to laptop | label `id/flags` (`r` = has a reply action); body `app`, `title` and `body` joined by line feeds, at most 1024 bytes |
