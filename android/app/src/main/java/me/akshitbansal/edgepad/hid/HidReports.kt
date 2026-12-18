@@ -103,7 +103,11 @@ object HidReports {
     private fun axis(value: Int): Byte = value.coerceIn(-AXIS_MAX, AXIS_MAX).toByte()
 
     private fun hex(vararg lines: String): ByteArray =
-        lines.joinToString(" ").split(' ').map { it.toInt(HEX).toByte() }.toByteArray()
+        lines
+            .joinToString(" ")
+            .split(' ')
+            .map { it.toInt(HEX).toByte() }
+            .toByteArray()
 
     private const val KEY_REPORT_SIZE = 8
     private const val BYTE = 0xFF
