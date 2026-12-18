@@ -320,14 +320,6 @@ internal sealed class SessionHost(
     /// <summary>Raised, on the thread the session ended on, when the connected phone's session ends.</summary>
     public event Action? ConnectedEnded;
 
-    private Session? Live()
-    {
-        lock (gate)
-        {
-            return connected;
-        }
-    }
-
     /// <summary>Holds the file moving in this direction; false when none moves, it is held, or no phone is connected.</summary>
     public bool PauseTransfer(bool sending) => Live()?.PauseTransfer(sending) == true;
 
