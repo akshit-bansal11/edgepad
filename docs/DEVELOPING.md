@@ -59,7 +59,7 @@ A plain `check.ps1` on Windows or Linux skips the Mac half. The site has its own
 - **Mac:** `swift run` from `macos/` starts the app unbundled; `bash macos/bundle.sh 0.0.0-dev out` builds `Edgepad.app` into `out`.
 - **Phone:** `cd android && ./gradlew installDebug` installs a debug build on a connected device. Debug builds are versioned `0.0.0-dev` and signed with the debug key, so they do not install over a release build; uninstall the release first.
 - **Site:** `cd site && npm run dev` serves it at `http://localhost:3000`.
-- **Tests only:** `cd android && ./gradlew testDebugUnitTest` and `cd windows && dotnet test --solution Edgepad.slnx`, and `swift test` from `macos/` on a Mac.
+- **Tests only:** `cd android && ./gradlew testDirectDebugUnitTest` and `cd windows && dotnet test --solution Edgepad.slnx`, and `swift test` from `macos/` on a Mac.
 
 Running the apps against each other needs a Windows laptop or a Mac and an Android phone already paired over Bluetooth. [CONTRIBUTING.md](../CONTRIBUTING.md) says what can still be tested without them.
 

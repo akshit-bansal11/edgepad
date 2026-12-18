@@ -23,7 +23,7 @@ You need JDK 17 and the Android SDK (platform 37, build tools 37.0.0; the Gradle
 Build each half directly, without the gate, while iterating:
 
 ```powershell
-cd android && ./gradlew assembleDebug      # phone: builds a debug APK
+cd android && ./gradlew assembleDirectDebug # phone: builds a debug APK
 cd windows && dotnet build Edgepad.slnx -c Release  # Windows laptop: builds the tray app
 cd linux && dotnet build Edgepad.Linux.slnx -c Release  # Linux laptop: builds the tray app
 cd shared && dotnet test --solution Edgepad.Core.slnx   # the shared core's tests
