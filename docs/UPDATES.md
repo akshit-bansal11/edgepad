@@ -14,6 +14,10 @@ Every release carries `SHA256SUMS.txt`, a list of the SHA-256 of each file in th
 - The Android app does not verify this signature. Android's installer refuses an APK that is not signed by the same key as the installed app, and that check is the one that counts there.
 - The Android store build, `Edgepad-x.y.z-store.apk` (the `store` flavor), has no updater: no Updates row, no check, no notice, and neither `REQUEST_INSTALL_PACKAGES` nor `UPDATE_PACKAGES_WITHOUT_USER_ACTION`. F-Droid or IzzyOnDroid updates it. It is signed with the same key and has the same application id, so either build installs over the other.
 
+## Signing the Windows exe with SignPath
+
+This is separate from the update signature above. The release workflow signs `Edgepad.exe` through SignPath only when the owner has set the project up: the secret `SIGNPATH_API_TOKEN` and the variables `SIGNPATH_ORG_ID`, `SIGNPATH_PROJECT` and `SIGNPATH_POLICY` must exist. Without the token the SignPath steps are skipped and the exe goes out unsigned, as before. The signing happens in the `sign` job, which waits for the owner's approval like the other release steps. The signed exe replaces the unsigned one before the checksum list is made, so `SHA256SUMS.txt` lists the signed file.
+
 ## The order of checks
 
 The Windows, Mac and Linux apps follow this order. Each step stops everything after it, so any failure leaves nothing installed and no half file behind.

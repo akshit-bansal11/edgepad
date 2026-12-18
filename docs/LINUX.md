@@ -198,3 +198,10 @@ None of this has run on a Linux laptop with a phone. Each item names what decide
 **Windows open with a short fade.** Dialogs fade and scale in over 300 ms. Edgepad does not read a reduced-motion setting on Linux.
 
 **Not shipped: Wayland macro windows.** Running state, raise and close for macros still work on X11 only. A KWin script was investigated for KDE and stopped, because the scripting calls it needs are not confirmed in KDE's documentation and no Plasma 6 Wayland session was available to try them.
+
+## New in 5.5.0 (built, not run on a Linux laptop)
+
+- **Phone notifications** show as desktop notifications, through the same notification service as the rest. A **Reply** action appears only on a desktop whose notification service supports actions; without one the notification shows with no reply.
+- **Lock when the phone drops.** The 30 second countdown cancels on any key or pointer input under X11, read from the X screensaver idle time. Wayland has no input check here, so only **Cancel** in the countdown stops it. If the countdown window cannot open, the laptop locks at once. The same phone coming back over a different link does not cancel it.
+- **Wake.** Edgepad does not change the adapter's wake setting. With the tray option ticked and Wake-on-LAN off for the adapter, it shows the command to run once in a terminal.
+- **Folders and big files** work as on Windows. There is no drop circle on Linux.

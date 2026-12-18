@@ -101,7 +101,7 @@ export function ProductSections() {
             },
             {
               title: "Send files",
-              body: "Move a file either way, up to 2 GB. From the phone: Controls > Send a file, or Share. From a laptop: the tray or menu-bar row Send a file, Send to on Windows, Open With or a drop on the icon on the Mac, edgepad --send on Linux. Several files go one after another with a progress card and Try again for the ones that failed. The SHA-256 is checked and an interrupted transfer resumes.",
+              body: "Move a file or a folder either way, any size over Wi-Fi and USB and up to 2 GB over Bluetooth. From the phone: Controls > Send a file, or Share. From a laptop: the tray or menu-bar row Send a file, Send to on Windows, Open With or a drop on the icon on the Mac, edgepad --send on Linux. Several files go one after another with a progress card and Try again for the ones that failed. The SHA-256 is checked and an interrupted transfer resumes.",
             },
             {
               title: "Update in place",

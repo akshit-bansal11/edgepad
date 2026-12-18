@@ -326,7 +326,8 @@ TEXT 48 MEDIA_SWITCH
 # folders, macrolist, phonenotify. A phone that never sends it is an old phone. Added in 5.5.0, no protocol change.
 TEXT 49 PHONE_FEATURES
 # Either way: "<files>/<bytes>/<name>", sent before the first file of a folder. name is the top folder name, "/" free. The counts are the
-# sender's promise; the receiver still enforces its own caps. Added in 5.5.0, no protocol change.
+# sender's promise; the receiver still enforces its own caps. Also accepted on the bulk socket, so it is ordered ahead of the folder's first
+# file. Added in 5.5.0, no protocol change.
 TEXT 50 XFER_FOLDER
 # Laptop to phone: the laptop's network adapter address, 12 lowercase hex digits. Never logged. Network links only. Added in 5.5.0.
 TEXT 51 MAC_ADDRESS
@@ -424,6 +425,7 @@ FEATURE screenpeek SCREEN_PEEK
 # The laptop shows a pairing QR code and accepts the phone's QR proof during pairing.
 FEATURE qrpair QR_PAIR
 # Both ways, in force only when the laptop names it in TEXT 9 and the phone in TEXT 49: files over 2 GiB on network links, block digests.
+# While a sender hashes a big file it sends a 1-byte XFER_CHUNK at offset 2^64-1 every 10 s; the receiver answers XFER_STATUS PROGRESS.
 FEATURE bigfiles BIG_FILES
 # Both ways, same rule: whole folders, TEXT 50.
 FEATURE folders FOLDERS
@@ -431,7 +433,8 @@ FEATURE folders FOLDERS
 FEATURE macrolist MACRO_LIST
 # The laptop handles CONTROL 15 and ACTION 16. Named on all three laptops.
 FEATURE autolock AUTO_LOCK
-# Laptop only. Named only while the laptop's wake option is ticked.
+# Named by the laptop in TEXT 9, and only while its wake option is ticked; named by the phone in TEXT 49. The laptop sends TEXT 51 only
+# when it names this, and only on a network link.
 FEATURE wake WAKE
 # Laptop and phone: phone notifications flow (BLOB_KIND 9, TEXT 52). The laptop names it only while its own "Show phone notifications"
 # switch is on; the phone names it only while its own switch is on and access is granted. In force only when both name it.

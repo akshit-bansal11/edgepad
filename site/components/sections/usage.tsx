@@ -273,9 +273,11 @@ export function UsageSections() {
         <P>
           The screen shows 2 to 10 macros at a time, set with{" "}
           <strong>Macros on screen</strong> in the macro settings (10 by default). The
-          laptop&apos;s other macros, up to its 15, continue on further pages that you
+          laptop&apos;s other macros, up to 1000, continue on further pages that you
           reach by sliding a finger sideways; every page has the same grid, and dots
-          under it show which page you are on. Macros live in Controls.
+          under it show which page you are on. A search box finds a macro by name.
+          Macros live in Controls. With a laptop that is not on 5.5, the phone shows
+          the first 15.
         </P>
         <P>
           Press and hold a button to lift it, and the others slide out of its way as you
@@ -403,7 +405,8 @@ export function UsageSections() {
 
         <Sub>Send a file</Sub>
         <P>
-          A file moves either way, up to 2 GB. On the phone, choose{" "}
+          A file moves either way, with no size limit over Wi-Fi and USB and 2 GB over
+          Bluetooth. A folder goes with its sub-folders. On the phone, choose{" "}
           <strong>Controls &gt; Send a file</strong> or use Android&apos;s Share. On a
           laptop, use the tray or menu-bar row Send a file; Windows also has
           Explorer&apos;s Send to, the Mac has Open With and a drop on its icon, and
@@ -484,7 +487,16 @@ export function UsageSections() {
           A page listing every permission the apps ask for and every network
           destination, with what each is for. The phone links it on first open and from{" "}
           <strong>Settings &gt; About and updates</strong>; the same content is in{" "}
-          <C>docs/DATA-AND-PERMISSIONS.md</C>.
+          <C>docs/DATA-AND-PERMISSIONS.md</C>. New in 5.5.0: phone notifications reach
+          the laptop only when both sides have their switch on, are shown live and are
+          never stored or logged, and use Android&apos;s Notification access. The
+          laptop&apos;s hardware address goes to the phone only over Wi-Fi or USB, only
+          while the laptop&apos;s wake option is on, and is deleted when you Forget the
+          laptop. Auto-lock sends one on or off value. Voice typing uses your
+          phone&apos;s own recogniser, which may send audio to its provider; Edgepad
+          has no microphone permission. Bluetooth keyboard mode asks for Nearby devices
+          (discoverable), and what you type goes only to the device you paired. The
+          store build has no updater and neither install permission.
         </P>
       </Section>
 

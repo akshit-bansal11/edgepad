@@ -8,18 +8,25 @@ Everything Edgepad takes or needs, however big or small, so you know what access
 |---|---|---|
 | `BLUETOOTH` | Android 10 and 11 only: connect to a laptop you already paired. Android 12 replaced it with `BLUETOOTH_CONNECT`. Never scans for or reads other Bluetooth devices. | Granted with the app; Android never asks |
 | `BLUETOOTH_CONNECT` | Android 12 and later: connect to a laptop you already paired in Android's Bluetooth settings. Never scans for or reads other Bluetooth devices. | Yes, the first time you open Devices |
+| `BLUETOOTH_ADVERTISE` | Android 12 and later: let the phone be found for two minutes when you tap Make discoverable, so a computer or TV can pair with it as a keyboard and mouse. Nothing leaves the phone except what you type or move on it. | Yes, the first time you open that page |
 | `ACCESS_LOCAL_NETWORK` | Find laptops on your own Wi-Fi and talk to them. | Yes, before the first Wi-Fi search |
 | `ACCESS_NETWORK_STATE` | Tell Wi-Fi, USB tethering and mobile data apart, to find laptops. | No |
 | `CHANGE_WIFI_MULTICAST_STATE` | Needed to find laptops on the Wi-Fi; Android also accepts it as a reason to let the connection service run in the background. | No |
 | `INTERNET` | Carries the link to your laptop over Wi-Fi or USB. Edgepad itself uses the internet only to ask github.com for the newest version and to download an update you chose. | No |
-| `REQUEST_INSTALL_PACKAGES` | Install an Edgepad update you chose to download. | Yes, the first time: allow installs from Edgepad |
-| `UPDATE_PACKAGES_WITHOUT_USER_ACTION` | Android 12 and later: install that update without a second question. Edgepad only. | No |
+| `REQUEST_INSTALL_PACKAGES` | Install an Edgepad update you chose to download. The store build (`Edgepad-<version>-store.apk`, for F-Droid and IzzyOnDroid) does not have it. | Yes, the first time: allow installs from Edgepad |
+| `UPDATE_PACKAGES_WITHOUT_USER_ACTION` | Android 12 and later: install that update without a second question. Edgepad only. The store build does not have it. | No |
 | `FOREGROUND_SERVICE` | Keep the link alive while Edgepad is minimized, with a notification (Stay connected in Settings). | No |
 | `FOREGROUND_SERVICE_CONNECTED_DEVICE` | Marks that service as one that keeps a connection to a device, your laptop. | No |
 | `POST_NOTIFICATIONS` | The connection notice, file transfers, AI permission requests and, if you turn it on, your laptop's notifications. | Yes, once, Android 13 and later, after the introduction |
 | `SYSTEM_ALERT_WINDOW` | Only for the floating dials you switch on yourself. | Android sends you to its settings page; Edgepad never asks otherwise |
 | `VIBRATE` | Only for Haptic feedback, which you can turn off on the Accessibility page. | Granted with the app; Android never asks |
 | `CAMERA` | Only for Scan QR on the Devices page, to read the code a laptop shows when pairing. The camera runs only while the scanner is open; nothing is saved or sent. | Android asks the first time you open Scan QR |
+
+**Notification access** is not a permission in this table. It is a special access that Android keeps in its own settings page, and Edgepad uses it only while you have turned on Send phone notifications to laptop. Android 13 and later can block it for an app installed from a file; tap the three dots on Edgepad's App info page and choose Allow restricted settings.
+
+**The store build** has no updater: no Updates row, no update check, and neither of the two install permissions above. F-Droid or IzzyOnDroid updates it.
+
+**Voice typing** uses your phone's own speech recogniser, which may send the audio to its provider, such as Google. Edgepad has no microphone permission and never receives the audio, only the text.
 
 Bluetooth needs no location permission on any version, Android 10 and 11 included: Edgepad only lists the devices you already paired and opens a socket to them, and never scans for nearby devices. Pairing is done in Android's own Bluetooth settings.
 
@@ -32,6 +39,9 @@ From this phone to the laptop:
 - **Files and shares.** A file, text or image you send on purpose, or share to Edgepad. Sent after you tap Send.
 - **Which pages are open.** Which dashboard pages the phone shows, so the laptop reads CPU or AI data only while one is on screen.
 - **Your answers.** The PIN you type, and Approve or Deny for an AI tool's permission request.
+- **Phone notifications.** The app, title and short text of a notification on the phone, and a reply you type, only if you turn on Send phone notifications to laptop and the laptop has its own switch on. Shown live, never stored or logged. Off by default.
+- **Folders and big files.** The same files and names as before, nothing more. Folders keep their sub-folder names.
+- **Auto-lock.** One on or off value. Nothing else is sent.
 - **Your switches.** Notifications, Developer mode, where captures are saved, pen size and colour, and whether to report the app in front.
 
 From the laptop to this phone:
@@ -40,8 +50,11 @@ From the laptop to this phone:
 - **Macros and apps.** Macro names and icons, and a list of apps you can add as a macro. Never the paths or commands behind them.
 - **Captures and files.** A screenshot or recording only if you chose Save to Phone, and files you send from the laptop.
 - **Clipboard and notifications.** Copied text or an image if clipboard sharing is on, and the laptop's notifications (app, title, short text) if both notification switches are on. Never logged.
+- **The laptop's hardware address.** Only while the laptop's wake option is on, and only over Wi-Fi or USB, never Bluetooth. The phone keeps it beside the saved laptop to send the wake signal, and Forget deletes it. On Windows, turning the option on changes the network adapters' wake setting once, behind Windows' administrator prompt, and turning it off puts the setting back.
 - **Dashboards.** While a dashboard page is open: computer load and disk use, AI session names and states, and AI usage and limits.
 - **Speed test.** The download and upload speeds and delay from a speed test the laptop runs only when you tap Test speed.
+
+Bluetooth keyboard mode is separate: the phone presents itself as a keyboard, mouse and media remote to a device you pair, and what you type or move goes to that device. No Edgepad laptop is involved and nothing goes anywhere else.
 
 Stays on this phone: the battery, memory, storage and connection figures on the System page are read on the phone, only while that page is open, and are never sent anywhere.
 
