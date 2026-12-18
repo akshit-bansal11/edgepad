@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="wake_laptop">إيقاظ الحاسوب</string>
+  <string name="wake_waking">جارٍ الإيقاظ…</string>
+  <string name="wake_no_answer">لم يستجب الحاسوب. فعّل الإيقاظ من الهاتف في Edgepad على الحاسوب، ويشرح دليل المستخدم الطريقة.</string>
+  <string name="uses_wake_key">العنوان المادي للحاسوب</string>
+  <string name="uses_wake_value">عندما يسمح حاسوب لهذا الهاتف بإيقاظه، يُحفظ عنوانه المادي مع ذلك الحاسوب ويُستخدم فقط لإشارة الإيقاظ على شبكة Wi-Fi. يحذفه «نسيان».</string>
+</resources>

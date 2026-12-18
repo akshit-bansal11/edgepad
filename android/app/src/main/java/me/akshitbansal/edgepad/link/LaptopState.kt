@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad.link
 
 import me.akshitbansal.edgepad.link.blob.MediaIconStore
+import me.akshitbansal.edgepad.link.wake.MagicPacket
 import me.akshitbansal.edgepad.protocol.AppKindToken
 import me.akshitbansal.edgepad.protocol.CaptureStateToken
 import me.akshitbansal.edgepad.protocol.ControlId
@@ -189,6 +190,10 @@ class LaptopState(
 
     /** TEXT 36: null until the laptop sends one. */
     var netInfo: NetInfo? = null
+        private set
+
+    /** TEXT 51: the laptop's hardware address for waking it, null until a well-formed one comes. Never logged. */
+    var mac: String? = null
         private set
 
     /** TEXT 37: the last speed test, null until the laptop sends one. */
@@ -398,6 +403,7 @@ class LaptopState(
                     TextKind.LIMITS -> limits = DashWire.limits(frame.text)
                     TextKind.SPEND -> spend = DashWire.spend(frame.text)
                     TextKind.NET_INFO -> netInfo = DashWire.netInfo(frame.text)
+                    TextKind.MAC_ADDRESS -> mac = MagicPacket.mac(frame.text) ?: return false
                     TextKind.SPEED_RESULT -> speed = DashWire.speedResult(frame.text) ?: return false
                     TextKind.PERM_GONE -> permGone(frame.text)
                     TextKind.MACRO_INFO -> macroInfo = MacroMeta.info(frame.text)

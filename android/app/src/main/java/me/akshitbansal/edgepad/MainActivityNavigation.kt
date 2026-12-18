@@ -632,6 +632,7 @@ internal fun MainActivity.goTo(next: Screen) {
                         ui,
                         selected?.name.orEmpty(),
                         selected?.address.orEmpty(),
+                        onWake = wakeAction(),
                         onRetry = this@goTo::retryNow,
                     ) {
                         stopRetrying()

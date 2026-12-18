@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="wake_laptop">Riattiva portatile</string>
+  <string name="wake_waking">Riattivazione…</string>
+  <string name="wake_no_answer">Il portatile non ha risposto. Attiva la riattivazione dal telefono in Edgepad sul portatile; la guida utente spiega come.</string>
+  <string name="uses_wake_key">Indirizzo hardware di un portatile</string>
+  <string name="uses_wake_value">Quando un portatile consente a questo telefono di riattivarlo, il suo indirizzo hardware viene conservato con quel portatile e usato solo per il segnale di riattivazione sulla tua rete Wi-Fi. Dimentica lo rimuove.</string>
+</resources>

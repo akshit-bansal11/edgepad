@@ -102,6 +102,8 @@ object DataUsesScreen {
                             add(row(ui, ui.string(R.string.uses_crash_key), ui.string(R.string.uses_crash_value)))
                             hairline()
                             add(row(ui, ui.string(R.string.uses_speech_key), ui.string(R.string.uses_speech_value)))
+                            hairline()
+                            add(row(ui, ui.string(R.string.uses_wake_key), ui.string(R.string.uses_wake_value)))
                         }
                     }
                     fold(ui, ui.string(R.string.uses_section_laptop)) {

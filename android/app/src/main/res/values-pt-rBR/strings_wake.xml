@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="wake_laptop">Despertar notebook</string>
+  <string name="wake_waking">Despertando…</string>
+  <string name="wake_no_answer">O notebook não respondeu. Ative o despertar pelo celular no Edgepad do notebook; o guia do usuário explica como.</string>
+  <string name="uses_wake_key">Endereço físico de um notebook</string>
+  <string name="uses_wake_value">Quando um notebook permite que este celular o desperte, o endereço físico dele fica guardado com esse notebook e é usado só para o sinal de despertar no seu Wi-Fi. Esquecer o remove.</string>
+</resources>

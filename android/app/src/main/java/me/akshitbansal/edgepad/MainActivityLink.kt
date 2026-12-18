@@ -23,9 +23,11 @@ import me.akshitbansal.edgepad.link.LinkTransport
 import me.akshitbansal.edgepad.link.OlderHalf
 import me.akshitbansal.edgepad.link.Target
 import me.akshitbansal.edgepad.link.TcpTransport
+import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.net.LinkKeys
 import me.akshitbansal.edgepad.link.olderHalf
 import me.akshitbansal.edgepad.link.promoted
+import me.akshitbansal.edgepad.link.wake.Waker
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
@@ -122,6 +124,13 @@ internal fun MainActivity.linkFrame(
     if (frame is Frame.Text && frame.kind == TextKind.DEVICE.id) {
         remember(laptop)
         refreshDevices()
+    }
+    // The address to wake a laptop by is kept only from one reached over Wi-Fi that names wake: over USB it is the
+    // tether adapter's, which nothing wakes. A TEXT 9 without wake takes it away again.
+    val wakeNews = frame is Frame.Text && (frame.kind == TextKind.MAC_ADDRESS.id || frame.kind == TextKind.FEATURES.id)
+    if (wakeNews && laptop.kind == Transport.WIFI) {
+        val mac = laptop.state.mac.takeIf { Feature.WAKE in laptop.state.features }.orEmpty()
+        saved = saved.map { if (it.id == laptop.target.key) it.copy(mac = mac) else it }
     }
     if (frame is Frame.Text &&
         (
@@ -442,6 +451,21 @@ private fun MainActivity.lockedFor(seconds: Int): String {
 internal fun MainActivity.retryNow() {
     selected?.let { manager.retryNow(it.id) }
     updateReconnecting()
+}
+
+/**
+ * What the lost-link page's Wake button does, or null for no button: the selected laptop shared its hardware address
+ * and the phone is on Wi-Fi. It sends the magic packet, then tries again at once; the retries carry on from there.
+ */
+internal fun MainActivity.wakeAction(): (() -> Unit)? {
+    val key = selected?.target?.key ?: return null
+    val laptop = saved.firstOrNull { it.id == key && it.mac.isNotEmpty() } ?: return null
+    val waker = Waker(this)
+    val wifi = waker.wifi() ?: return null
+    return {
+        waker.wake(wifi, laptop.mac, laptop.hosts)
+        retryNow()
+    }
 }
 
 internal fun MainActivity.stopRetrying() {
