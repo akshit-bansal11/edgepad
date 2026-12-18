@@ -103,8 +103,8 @@ final class MacroFoldersTests: XCTestCase {
 
     func testTheCapCountsMacrosNotFolders() {
         let store = makeStore()
-        let fifteen = (1...15).map { Macro(name: "M\($0)", target: "t\($0)", kind: .text, folder: "Work") }
-        store.save(fifteen, folders: [MacroFolder(name: "Work")])
+        let full = (1...MacroStore.maxMacros).map { Macro(name: "M\($0)", target: "t\($0)", kind: .text, folder: "Work") }
+        store.save(full, folders: [MacroFolder(name: "Work")])
 
         XCTAssertEqual(store.tryAdd(Macro(name: "More", target: "/Applications/Notes.app")), .full)
     }
