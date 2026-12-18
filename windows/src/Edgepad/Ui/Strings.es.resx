@@ -731,6 +731,9 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Menu_Group_Clipboard" xml:space="preserve">
     <value>&amp;Portapapeles</value>
   </data>
+  <data name="Menu_Group_Notifications" xml:space="preserve">
+    <value>&amp;Notificaciones</value>
+  </data>
   <data name="Menu_Group_Connections" xml:space="preserve">
     <value>Cone&amp;xiones</value>
   </data>

@@ -731,6 +731,9 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Menu_Group_Clipboard" xml:space="preserve">
     <value>Área de &amp;transferência</value>
   </data>
+  <data name="Menu_Group_Notifications" xml:space="preserve">
+    <value>A&amp;visos</value>
+  </data>
   <data name="Menu_Group_Connections" xml:space="preserve">
     <value>C&amp;onexões</value>
   </data>

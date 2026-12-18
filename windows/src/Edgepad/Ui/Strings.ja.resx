@@ -731,6 +731,9 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Menu_Group_Clipboard" xml:space="preserve">
     <value>クリップボード(&amp;C)</value>
   </data>
+  <data name="Menu_Group_Notifications" xml:space="preserve">
+    <value>通知(&amp;O)</value>
+  </data>
   <data name="Menu_Group_Connections" xml:space="preserve">
     <value>接続(&amp;T)</value>
   </data>

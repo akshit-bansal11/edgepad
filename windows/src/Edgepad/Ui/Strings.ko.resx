@@ -731,6 +731,9 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Menu_Group_Clipboard" xml:space="preserve">
     <value>클립보드(&amp;C)</value>
   </data>
+  <data name="Menu_Group_Notifications" xml:space="preserve">
+    <value>알림(&amp;O)</value>
+  </data>
   <data name="Menu_Group_Connections" xml:space="preserve">
     <value>연결(&amp;T)</value>
   </data>

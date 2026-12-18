@@ -712,6 +712,9 @@
   <data name="Menu_Group_Clipboard" xml:space="preserve">
     <value>&amp;Klembord</value>
   </data>
+  <data name="Menu_Group_Notifications" xml:space="preserve">
+    <value>Meldin&amp;gen</value>
+  </data>
   <data name="Menu_Group_Connections" xml:space="preserve">
     <value>&amp;Verbindingen</value>
   </data>

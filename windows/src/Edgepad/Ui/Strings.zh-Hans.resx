@@ -731,6 +731,9 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Menu_Group_Clipboard" xml:space="preserve">
     <value>剪贴板(&amp;C)</value>
   </data>
+  <data name="Menu_Group_Notifications" xml:space="preserve">
+    <value>通知(&amp;O)</value>
+  </data>
   <data name="Menu_Group_Connections" xml:space="preserve">
     <value>连接(&amp;T)</value>
   </data>

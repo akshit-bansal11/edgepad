@@ -146,9 +146,11 @@ internal sealed partial class TrayContext : ApplicationContext
 
     // The groups one level down (owner-approved structure, 2026-11-22); each reuses the Settings submenu mechanism.
     private readonly TrayMenu clipboardMenu = new(withHeader: false);
+    private readonly TrayMenu notificationsMenu = new(withHeader: false);
     private readonly TrayMenu connectionsMenu = new(withHeader: false);
     private readonly TrayMenu integrationsMenu = new(withHeader: false);
     private readonly MenuRow clipboardGroup = new(Strings.Menu_Group_Clipboard, Icons.Clipboard);
+    private readonly MenuRow notificationsGroup = new(Strings.Menu_Group_Notifications, Icons.Bell);
     private readonly MenuRow connectionsGroup = new(Strings.Menu_Group_Connections, Icons.Wifi);
     private readonly MenuRow integrationsGroup = new(Strings.Menu_Group_Integrations, Icons.Plug);
     private readonly MenuRow documentationRow = new(Strings.Menu_Documentation, Icons.BookOpen);
@@ -316,11 +318,13 @@ internal sealed partial class TrayContext : ApplicationContext
         clipboardMenu.Items.Add(clipboardRow);
         clipboardMenu.Items.Add(clipHistoryRow);
         clipboardMenu.Items.Add(hotkeyRow);
-        clipboardMenu.Items.Add(new MenuSeparator());
-        clipboardMenu.Items.Add(phoneNotifyRow);
-        clipboardMenu.Items.Add(laptopNotifyRow);
         clipboardGroup.DropDown = clipboardMenu;
         clipboardMenu.Opening += (_, _) => clipboardMenu.Restyle();
+
+        notificationsMenu.Items.Add(phoneNotifyRow);
+        notificationsMenu.Items.Add(laptopNotifyRow);
+        notificationsGroup.DropDown = notificationsMenu;
+        notificationsMenu.Opening += (_, _) => notificationsMenu.Restyle();
 
         connectionsMenu.Items.Add(networkRow);
         connectionsMenu.Items.Add(securityRow);
@@ -352,6 +356,7 @@ internal sealed partial class TrayContext : ApplicationContext
         menu.Items.Add(pairPhoneRow);
         menu.Items.Add(macrosRow);
         menu.Items.Add(clipboardGroup);
+        menu.Items.Add(notificationsGroup);
         menu.Items.Add(new MenuSeparator());
         menu.Items.Add(connectionsGroup);
         menu.Items.Add(integrationsGroup);

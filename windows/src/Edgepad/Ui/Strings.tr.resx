@@ -721,6 +721,9 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Menu_Group_Clipboard" xml:space="preserve">
     <value>&amp;Pano</value>
   </data>
+  <data name="Menu_Group_Notifications" xml:space="preserve">
+    <value>Bildirimle&amp;r</value>
+  </data>
   <data name="Menu_Group_Connections" xml:space="preserve">
     <value>Bağ&amp;lantılar</value>
   </data>

@@ -731,6 +731,9 @@
   <data name="Menu_Group_Clipboard" xml:space="preserve">
     <value>Бу&amp;фер обмена</value>
   </data>
+  <data name="Menu_Group_Notifications" xml:space="preserve">
+    <value>&amp;Уведомления</value>
+  </data>
   <data name="Menu_Group_Connections" xml:space="preserve">
     <value>&amp;Подключения</value>
   </data>
