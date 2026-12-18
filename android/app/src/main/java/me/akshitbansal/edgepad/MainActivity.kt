@@ -939,6 +939,7 @@ class MainActivity :
         const val REQUEST_FILE = 5
         const val REQUEST_CAMERA = 6
         const val REQUEST_SPEECH = 7
+        const val REQUEST_FOLDER = 8
 
         /** Most files one pick queues. */
         const val MAX_FILES = 100

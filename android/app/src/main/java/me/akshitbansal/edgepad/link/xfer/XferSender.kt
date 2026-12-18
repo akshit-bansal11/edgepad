@@ -142,7 +142,8 @@ class XferSender(
         progress: (Long) -> Unit = {},
     ): XferCode =
         synchronized(lane) {
-            val clean = SafeName.clean(name)
+            // A "/" is a file of a folder, `Top/sub/file`: each segment made safe, as the receiver does.
+            val clean = if ('/' in name) WirePath.clean(name) else SafeName.clean(name)
             val blocks = bigFiles()
             if (clean == null || size > XferLimits.capFor(blocks, transport == Transport.BLUETOOTH)) {
                 return XferCode.REJECTED

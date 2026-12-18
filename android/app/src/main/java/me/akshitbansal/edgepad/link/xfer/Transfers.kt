@@ -18,6 +18,7 @@ import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.net.LinkKeys
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
+import me.akshitbansal.edgepad.protocol.TextKind
 import java.io.IOException
 import java.lang.ref.WeakReference
 import java.util.IdentityHashMap
@@ -43,6 +44,9 @@ object Transfers {
     private var receiveOpen = false
     private var receiveName: String? = null
     private var receiveArmedAt = 0L
+
+    // The files a TEXT 50 promised before the receiving batch opened, which it then counts to. Under receiveLock.
+    private var receiveExpected = 0
 
     // Under receiveLock, so a receive never opens over a send that has just begun.
     private var sendBatches = 0
@@ -73,9 +77,15 @@ object Transfers {
             if (links.containsKey(managed)) continue
             val state = laptop.state
             val made =
-                Link(app, managed, laptop.kind, laptop.target as? Target.Network, notice(app)) {
-                    bigFilesWith(state.features)
-                }
+                Link(
+                    app,
+                    managed,
+                    laptop.kind,
+                    laptop.target as? Target.Network,
+                    notice(app),
+                    laptopBigFiles = { bigFilesWith(state.features) },
+                    laptopFolders = { PhoneFeatures.on(Feature.FOLDERS, state.features) },
+                )
             managed.xfer = made::take
             links[managed] = made
         }
@@ -156,6 +166,7 @@ object Transfers {
             sendBatches++
             receiveOpen = false
             receiveName = null
+            receiveExpected = 0
             main.removeCallbacks(endReceive)
         }
     }
@@ -175,7 +186,8 @@ object Transfers {
             if (!receiveOpen) {
                 if (!receiveMayOpen(sendBatches, progress)) return
                 receiveOpen = true
-                progress.beginBatch(sending = false, total = 0)
+                progress.beginBatch(sending = false, total = receiveExpected)
+                receiveExpected = 0
             }
             val now = SystemClock.uptimeMillis()
             if (name != receiveName) {
@@ -187,6 +199,17 @@ object Transfers {
             }
         }
         progress.bytes(held)
+    }
+
+    // A folder of [files] is coming: the card counts them, in the receiving batch open or in the one they open.
+    private fun expectReceive(files: Int) {
+        synchronized(receiveLock) {
+            if (receiveOpen) {
+                progress.expect(files)
+            } else if (receiveMayOpen(sendBatches, progress)) {
+                receiveExpected = files
+            }
+        }
     }
 
     private fun received(name: String) {
@@ -234,7 +257,10 @@ object Transfers {
         }
     }
 
-    /** One link's two directions. [laptopBigFiles] says whether `bigfiles` is in force with the laptop. */
+    /**
+     * One link's two directions. [laptopBigFiles] and [laptopFolders] say whether `bigfiles` and `folders` are in force
+     * with the laptop.
+     */
     class Link internal constructor(
         private val app: Context,
         private val link: ManagedLink,
@@ -242,6 +268,7 @@ object Transfers {
         private val network: Target.Network?,
         private val notice: XferNotification,
         private val laptopBigFiles: () -> Boolean,
+        private val laptopFolders: () -> Boolean,
     ) {
         @Volatile private var bulk: ((Frame) -> Unit)? = null
 
@@ -262,11 +289,16 @@ object Transfers {
         private var nextId = 0
 
         private val batcher =
-            XferBatcher<Uri>(
+            XferBatcher<SendItem>(
                 progress = progress,
                 sharing = LinkHooks.sharing,
-                describe = { uri -> query(app, uri) },
-                label = ::labelOf,
+                // A file of a folder goes by its wire name, `Top/sub/file`; any other by its own name alone.
+                describe = { item ->
+                    query(app, item.uri)?.let { (name, size) ->
+                        (item.wireName ?: name.substringAfterLast('/')) to size
+                    }
+                },
+                label = { item -> labelOf(item.uri) },
                 sendOne = ::sendOne,
                 began = { sendBegan(this) },
                 finished = ::finished,
@@ -320,14 +352,16 @@ object Transfers {
                     sendingId = { sender.sendingId },
                     bigFiles = bigFiles,
                     bluetooth = bluetooth,
+                    folders = laptopFolders,
+                    folderAnnounced = ::expectReceive,
                 )
             }
         private val receiver by receiverOnce
 
         internal val connected: Boolean get() = link.connected
 
-        /** The files of the last batch that did not arrive, failed or not sent, for Try again. */
-        val failedUris: List<Uri> get() = batcher.failed
+        /** Whether `folders` is in force with the laptop, so a folder may be sent. */
+        val foldersOn: Boolean get() = laptopFolders()
 
         /** Takes an XFER frame on the link's reading thread: the laptop's answer to a file sent, else a file arriving. */
         internal fun take(frame: Frame) {
@@ -375,26 +409,33 @@ object Transfers {
          * breaks, they go on the control link. Every file BUSY when a batch is already going out.
          */
         fun sendAll(uris: List<Uri>): XferBatchResult =
-            batcher.run(uris)
+            batcher.run(uris.map { SendItem(it) })
                 ?: XferBatchResult(0, uris.map { XferFailed(labelOf(it), XferFailure.BUSY) })
 
-        /** Sends [uris] on a worker of its own, or adds them to the batch already going out. Returns at once. */
-        fun enqueue(uris: List<Uri>) {
-            batcher.enqueue(uris) { work -> thread(name = "edgepad-send-files", block = work) }
+        /** Sends [items] on a worker of its own, or adds them to the batch already going out. Returns at once. */
+        fun enqueue(items: List<SendItem>) {
+            batcher.enqueue(items) { work -> thread(name = "edgepad-send-files", block = work) }
         }
 
-        /** Sends again the files of the last batch that did not arrive. */
+        /**
+         * Sends again the files of the last batch that did not arrive. A folder is not announced again, so its files
+         * join the folder the laptop already made for it.
+         */
         fun retryFailed() {
-            enqueue(failedUris)
+            enqueue(batcher.failed.map { it.copy(announce = null) })
         }
 
         private fun labelOf(uri: Uri) = uri.lastPathSegment ?: uri.toString()
 
         private fun sendOne(
-            uri: Uri,
+            item: SendItem,
             name: String,
             size: Long,
         ): XferCode {
+            // TEXT 50 goes on the control link: a laptop closes a transfer socket that carries anything but XFER
+            // frames. The transfer socket's own handshake, below, puts it well ahead of the BEGIN.
+            item.announce?.let { link.send(TextKind.XFER_FOLDER.frame(it)) }
+            val uri = item.uri
             var socket: BulkSocket? = null
             try {
                 socket = openBulk()

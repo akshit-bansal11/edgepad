@@ -221,7 +221,7 @@ class MacroPagingTest {
 
     @Test
     fun thePhoneNamesBigFilesAndTheMacroList() {
-        assertEquals(Frame.Text(TextKind.PHONE_FEATURES.id, "bigfiles/macrolist"), PhoneFeatures.frame())
+        assertEquals(Frame.Text(TextKind.PHONE_FEATURES.id, "bigfiles/macrolist/folders"), PhoneFeatures.frame())
         assertTrue(PhoneFeatures.on(Feature.MACRO_LIST, setOf(Feature.MACRO_LIST)))
         assertFalse("a 5.4 laptop keeps the first-15 grid", PhoneFeatures.on(Feature.MACRO_LIST, emptySet()))
     }

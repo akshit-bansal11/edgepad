@@ -131,6 +131,9 @@ private const val GEAR_WAITING_ALPHA = 0.35f
 /** The tag of the "Send a file" tile, past every [ControlsPopup.Target] ordinal. */
 private const val SEND_TAG = 1000
 
+/** The tag of the "Send a folder" tile, beside [SEND_TAG]. */
+private const val SEND_FOLDER_TAG = 1001
+
 /**
  * The string that says why a dimmed tile does nothing: the laptop's own reason when it gave one (TEXT 24), and the
  * older "needs a newer Edgepad" line when it said nothing, which is what a laptop that predates TEXT 24 does.
@@ -174,6 +177,8 @@ class ControlsPopup(
     private val laptopConnected: () -> Boolean = { true },
     /** AU6: "Send a file" was tapped on a connected laptop; the callback's owner opens the system picker. */
     private val onSendFile: () -> Unit = {},
+    /** "Send a folder" was tapped with `folders` in force; the callback's owner opens the system's folder picker. */
+    private val onSendFolder: () -> Unit = {},
     /** The gear was tapped: the popup is closed and its settings page is the owner's to open. */
     private val onSettings: () -> Unit = {},
     private val onOpen: (Target) -> Unit,
@@ -427,7 +432,10 @@ class ControlsPopup(
             buildList {
                 for (target in Target.entries) {
                     if (!tileDrawn(target, developer())) continue
-                    if (target == Target.GAMEPAD) add(sendTile())
+                    if (target == Target.GAMEPAD) {
+                        add(sendTile())
+                        add(sendFolderTile())
+                    }
                     add(tile(target, available(target, capture, annotate)))
                 }
             }
@@ -547,6 +555,11 @@ class ControlsPopup(
                 onSendFile()
             }
 
+            tile.tag == SEND_FOLDER_TAG -> {
+                dismiss()
+                onSendFolder()
+            }
+
             else -> {
                 dismiss()
                 onOpen(Target.entries[tile.tag])
@@ -613,6 +626,22 @@ class ControlsPopup(
             picture = StencilIcon(StencilIcon.Kind.SEND, ui.palette.ink, ui.palette.accent),
             spoken = R.string.controls_open,
             note = if (laptopConnected()) null else ui.string(R.string.xfer_no_laptop),
+        )
+
+    // Dimmed, with the reason, until a laptop that names `folders` is connected.
+    private fun sendFolderTile(): DeckTile =
+        DeckTile(
+            key = "sendfolder",
+            label = ui.string(R.string.xfer_send_folder),
+            tag = SEND_FOLDER_TAG,
+            picture = StencilIcon(StencilIcon.Kind.FOLDER, ui.palette.ink, ui.palette.accent),
+            spoken = R.string.controls_open,
+            note =
+                when {
+                    !laptopConnected() -> ui.string(R.string.xfer_no_laptop)
+                    Feature.FOLDERS !in features() -> ui.string(R.string.xfer_folders_need_both)
+                    else -> null
+                },
         )
 
     // The laptop's own reason when it gave one; the dashboard tile says how to turn it on when it gave none.

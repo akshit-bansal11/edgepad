@@ -563,6 +563,10 @@
   <string name="unavailable_no_permission">Ноутбук пока не разрешил это.</string>
   <string name="capture_recording_laptop">Запись на ноутбуке</string>
   <string name="xfer_send">Отправить файл</string>
+  <string name="xfer_send_folder">Отправить папку</string>
+  <string name="xfer_folders_need_both">Для вложенных папок нужен Edgepad 5.5 на обоих устройствах.</string>
+  <string name="xfer_folder_too_many">В этой папке слишком много файлов для отправки</string>
+  <string name="xfer_folder_empty">В этой папке нет файлов для отправки</string>
   <string name="xfer_sending">Отправка: %1$s · %2$d%%</string>
   <string name="xfer_receiving">Получение: %1$s · %2$d%%</string>
   <string name="xfer_done">Сохранено: %1$s</string>

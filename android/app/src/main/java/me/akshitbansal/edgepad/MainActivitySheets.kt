@@ -30,6 +30,7 @@ internal fun MainActivity.openControls() {
             developer = this::developerOn,
             laptopConnected = { connected },
             onSendFile = this::pickFile,
+            onSendFolder = this::pickFolder,
             onSettings = { goTo(Screen.CONTROLS_SETTINGS) },
         ) { target ->
             when (target) {

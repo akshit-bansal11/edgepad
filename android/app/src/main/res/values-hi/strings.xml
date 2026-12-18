@@ -550,6 +550,10 @@
   <string name="unavailable_no_permission">लैपटॉप ने अभी इसकी अनुमति नहीं दी है।</string>
   <string name="capture_recording_laptop">लैपटॉप पर रिकॉर्डिंग</string>
   <string name="xfer_send">फ़ाइल भेजें</string>
+  <string name="xfer_send_folder">फ़ोल्डर भेजें</string>
+  <string name="xfer_folders_need_both">सबफ़ोल्डर के लिए दोनों डिवाइस पर Edgepad 5.5 चाहिए।</string>
+  <string name="xfer_folder_too_many">इस फ़ोल्डर में भेजने के लिए बहुत ज़्यादा फ़ाइलें हैं</string>
+  <string name="xfer_folder_empty">इस फ़ोल्डर में भेजने लायक कोई फ़ाइल नहीं है</string>
   <string name="xfer_sending">%1$s भेजी जा रही है · %2$d%%</string>
   <string name="xfer_receiving">%1$s मिल रही है · %2$d%%</string>
   <string name="xfer_done">%1$s सहेजी गई</string>

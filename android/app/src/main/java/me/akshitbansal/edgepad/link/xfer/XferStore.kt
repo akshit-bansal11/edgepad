@@ -22,11 +22,18 @@ interface XferStore {
     /** Deletes parts, and their sidecars, last written before [cutoffMs]. */
     fun purge(cutoffMs: Long)
 
-    /** Copies [part] under a name that clashes with nothing, then deletes it. The name used, or null on failure. */
+    /**
+     * Copies [part] under a name that clashes with nothing, then deletes it: into the [folder] path (`Top/sub`) under
+     * the save location for a file of a folder, else into the save location itself. The name used, or null on failure.
+     */
     fun publish(
         part: File,
         name: String,
+        folder: String?,
     ): String?
+
+    /** Whether a file or a folder called [name] is in the save location already, so a new folder is named around it. */
+    fun folderTaken(name: String): Boolean
 }
 
 /** Parts in the app-private `incoming` folder; the file itself in Download/Edgepad through MediaStore, at the end. */
@@ -57,13 +64,16 @@ class AndroidXferStore(
     override fun publish(
         part: File,
         name: String,
+        folder: String?,
     ): String? {
         val resolver = context.contentResolver
-        val final = SafeName.unique(name) { taken(it) }
+        // MediaStore makes the folders of a relative path as it inserts, and only ever under Download.
+        val path = if (folder == null) FOLDER else "$FOLDER/$folder"
+        val final = SafeName.unique(name) { taken(it, path) }
         val values =
             ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, final)
-                put(MediaStore.MediaColumns.RELATIVE_PATH, FOLDER)
+                put(MediaStore.MediaColumns.RELATIVE_PATH, path)
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
         val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return null
@@ -88,15 +98,33 @@ class AndroidXferStore(
             .query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)
             ?.use { if (it.moveToFirst()) it.getString(0) else null }
 
-    private fun taken(name: String): Boolean =
+    override fun folderTaken(name: String): Boolean = taken(name, FOLDER) || anyUnder("$FOLDER/$name/")
+
+    private fun taken(
+        name: String,
+        path: String,
+    ): Boolean =
         context.contentResolver
             .query(
                 MediaStore.Downloads.EXTERNAL_CONTENT_URI,
                 arrayOf(MediaStore.MediaColumns._ID),
                 "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?",
-                arrayOf(name, "$FOLDER/"),
+                arrayOf(name, "$path/"),
                 null,
             )?.use { it.count > 0 } ?: false
+
+    // Any file at or under [path]: a LIKE on the relative path, its own wildcards escaped (an underscore is common).
+    private fun anyUnder(path: String): Boolean {
+        val pattern = path.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%"
+        return context.contentResolver
+            .query(
+                MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                arrayOf(MediaStore.MediaColumns._ID),
+                "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? ESCAPE '!'",
+                arrayOf(pattern),
+                null,
+            )?.use { it.count > 0 } ?: false
+    }
 
     private companion object {
         const val FOLDER = "Download/Edgepad"

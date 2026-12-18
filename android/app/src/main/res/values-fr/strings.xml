@@ -557,6 +557,10 @@
   <string name="unavailable_no_permission">L’ordinateur ne l’a pas encore autorisé.</string>
   <string name="capture_recording_laptop">Enregistrement sur l’ordinateur</string>
   <string name="xfer_send">Envoyer un fichier</string>
+  <string name="xfer_send_folder">Envoyer un dossier</string>
+  <string name="xfer_folders_need_both">Les sous-dossiers demandent Edgepad 5.5 sur les deux appareils.</string>
+  <string name="xfer_folder_too_many">Ce dossier contient trop de fichiers à envoyer</string>
+  <string name="xfer_folder_empty">Ce dossier ne contient aucun fichier à envoyer</string>
   <string name="xfer_sending">Envoi de %1$s · %2$d%%</string>
   <string name="xfer_receiving">Réception de %1$s · %2$d%%</string>
   <string name="xfer_done">%1$s enregistré</string>

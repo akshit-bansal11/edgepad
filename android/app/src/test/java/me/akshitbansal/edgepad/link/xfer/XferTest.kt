@@ -3,6 +3,7 @@ package me.akshitbansal.edgepad.link.xfer
 import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.FrameCodec
+import me.akshitbansal.edgepad.protocol.TextKind
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -14,6 +15,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.IOException
+import java.security.MessageDigest
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
@@ -27,6 +29,7 @@ class XferTest {
     private val replies = ArrayList<Frame.XferStatus>()
     private val arrived = ArrayList<String>()
     private val wire = ArrayList<Frame>()
+    private val announced = ArrayList<Int>()
 
     private val parts by lazy { folder.newFolder("parts") }
     private val dest by lazy { folder.newFolder("dest") }
@@ -136,10 +139,57 @@ class XferTest {
 
     @Test
     fun aPathInTheNameNeverEscapesTheFolder() {
-        val data = bytes(10)
-        val (sender, _) = loopback()
-        assertEquals(XferCode.SAVED, sender.send({ data.inputStream() }, "../../etc/passwd", 10, 1))
+        deliver(receiver(), 1, "../../etc/passwd", bytes(10))
+        assertEquals(XferCode.SAVED.value, replies.last().status)
         assertEquals(listOf("passwd"), dest.list()!!.toList())
+    }
+
+    @Test
+    fun theSenderRefusesAFolderPathTheWireRules() {
+        val sender = sender()
+        assertEquals(XferCode.REJECTED, sender.send({ bytes(1).inputStream() }, "Top/../x", 1, 1))
+        assertTrue(wire.isEmpty())
+    }
+
+    @Test
+    fun withFoldersAFolderLandsWholeAndASecondOfTheSameNameIsNamedAroundTheFirst() {
+        File(dest, "Top").mkdir()
+        val (sender, receiver) = loopback(folders = true)
+        assertTrue(receiver.take(Frame.Text(TextKind.XFER_FOLDER.id, "2/20/Top")))
+        assertEquals(XferCode.SAVED, sender.send({ bytes(10).inputStream() }, "Top/sub/a.txt", 10, 1))
+        assertEquals(XferCode.SAVED, sender.send({ bytes(10).inputStream() }, "Top/b.txt", 10, 2))
+        assertArrayEquals(bytes(10), File(dest, "Top (1)/sub/a.txt").readBytes())
+        assertArrayEquals(bytes(10), File(dest, "Top (1)/b.txt").readBytes())
+        assertEquals(listOf(2), announced)
+        assertEquals(listOf("a.txt", "b.txt"), arrived)
+    }
+
+    @Test
+    fun withFoldersAnUnsafePathIsRejectedBeforeAnythingIsCreated() {
+        val receiver = receiver(folders = true)
+        for (name in listOf("Top/../x", "/etc/passwd", "Top//x", "Top/C:x", "Top/CON")) {
+            receiver.take(Frame.XferBegin(1, 5uL, name))
+            assertEquals(name, XferCode.REJECTED.value, replies.last().status)
+        }
+        assertEquals(0, parts.listFiles()!!.size)
+        assertEquals(0, dest.listFiles()!!.size)
+    }
+
+    @Test
+    fun aFolderAnnouncedOverTheFileLimitHasItsFilesRefused() {
+        val receiver = receiver(folders = true)
+        assertTrue(receiver.take(Frame.Text(TextKind.XFER_FOLDER.id, "${WirePath.MAX_FILES + 1}/10/Top")))
+        receiver.take(Frame.XferBegin(1, 5uL, "Top/a.txt"))
+        assertEquals(XferCode.REJECTED.value, replies.last().status)
+        assertTrue(announced.isEmpty())
+    }
+
+    @Test
+    fun withoutFoldersTheAnnouncementIsDroppedAndAPathIsCutToItsName() {
+        val receiver = receiver()
+        assertFalse(receiver.take(Frame.Text(TextKind.XFER_FOLDER.id, "1/10/Top")))
+        deliver(receiver, 1, "Top/sub/a.txt", bytes(10))
+        assertEquals(listOf("a.txt"), dest.list()!!.toList())
     }
 
     @Test
@@ -780,12 +830,35 @@ class XferTest {
 
     private var replyTo: XferSender? = null
 
-    private fun receiver() = XferReceiver(store, { replies += it }, { arrived += it }, runner = { it() })
+    private fun receiver(folders: Boolean = false) =
+        XferReceiver(
+            store,
+            { replies += it },
+            { arrived += it },
+            runner = { it() },
+            folders = { folders },
+            folderAnnounced = { announced += it },
+        )
 
     private fun sender() = XferSender({ wire += it }, Transport.WIFI, { 0L }, { false }, pause = { true })
 
+    // A file sent by hand, frame by frame, with its true digest.
+    private fun deliver(
+        receiver: XferReceiver,
+        id: Int,
+        name: String,
+        data: ByteArray,
+    ) {
+        receiver.take(Frame.XferBegin(id, data.size.toULong(), name))
+        receiver.take(Frame.XferChunk(id, 0uL, data))
+        receiver.take(Frame.XferEnd(id, MessageDigest.getInstance("SHA-256").digest(data)))
+    }
+
     // A sender and a receiver whose frames go straight to each other on the calling thread.
-    private fun loopback(pause: (Int) -> Boolean = { true }): Pair<XferSender, XferReceiver> {
+    private fun loopback(
+        folders: Boolean = false,
+        pause: (Int) -> Boolean = { true },
+    ): Pair<XferSender, XferReceiver> {
         val receiver =
             XferReceiver(
                 store,
@@ -795,6 +868,8 @@ class XferTest {
                 },
                 { arrived += it },
                 runner = { it() },
+                folders = { folders },
+                folderAnnounced = { announced += it },
             )
         val sender =
             XferSender(
@@ -829,12 +904,16 @@ class XferTest {
         override fun publish(
             part: File,
             name: String,
+            folder: String?,
         ): String {
-            val final = SafeName.unique(name) { File(dest, it).exists() }
-            part.copyTo(File(dest, final))
+            val into = if (folder == null) dest else File(dest, folder)
+            val final = SafeName.unique(name) { File(into, it).exists() }
+            part.copyTo(File(into, final))
             part.delete()
             return final
         }
+
+        override fun folderTaken(name: String) = File(dest, name).exists()
     }
 
     private companion object {

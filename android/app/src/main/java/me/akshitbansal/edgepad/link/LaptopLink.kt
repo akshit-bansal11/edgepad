@@ -521,6 +521,10 @@ private val ICON_TIERS = intArrayOf(128, 256, 384, 512)
 /** The smallest icon size the laptop offers that is at least [px], or the largest when none is. */
 internal fun snapUp(px: Int): Int = ICON_TIERS.firstOrNull { it >= px } ?: ICON_TIERS.last()
 
-/** A frame of a file transfer, which [LaptopLink.xfer] takes. */
+/** A frame of a file transfer, which [LaptopLink.xfer] takes; TEXT 50 XFER_FOLDER too, as it heads a folder's files. */
 private fun isXfer(frame: Frame): Boolean =
-    frame is Frame.XferBegin || frame is Frame.XferChunk || frame is Frame.XferEnd || frame is Frame.XferStatus
+    frame is Frame.XferBegin ||
+        frame is Frame.XferChunk ||
+        frame is Frame.XferEnd ||
+        frame is Frame.XferStatus ||
+        (frame is Frame.Text && frame.kind == TextKind.XFER_FOLDER.id)

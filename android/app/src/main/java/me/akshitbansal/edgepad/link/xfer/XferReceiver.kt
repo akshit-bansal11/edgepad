@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad.link.xfer
 
 import me.akshitbansal.edgepad.protocol.Frame
+import me.akshitbansal.edgepad.protocol.TextKind
 import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
@@ -33,6 +34,10 @@ import kotlin.concurrent.thread
  * blocks' digests are kept in a [PartSidecar] so a resume re-reads only the tail block, and [XferLimits.capFor] lifts
  * the cap on a network link, leaving free space as the only one.
  * @param bluetooth Whether Bluetooth carries the link, which keeps [XferLimits.MAX_BYTES].
+ * @param folders True while `folders` is in force with the laptop: a `/` in a BEGIN name is then a file of a folder,
+ * made safe by [WirePath] and saved under that folder, and TEXT 50 XFER_FOLDER is taken. Before that a name is cut to
+ * its last segment, as always.
+ * @param folderAnnounced Takes the file count a TEXT 50 promises, for the card; never for a folder it refuses.
  */
 class XferReceiver(
     private val store: XferStore,
@@ -48,9 +53,18 @@ class XferReceiver(
     private val bigFiles: () -> Boolean = { false },
     private val bluetooth: Boolean = false,
     private val blockBytes: Int = BlockDigest.BLOCK_BYTES,
+    private val folders: () -> Boolean = { false },
+    private val folderAnnounced: (files: Int) -> Unit = {},
 ) {
     private val lock = Any()
     private var active: Active? = null
+
+    // The folder whose files are arriving: its name on the wire (the first segment), the name it was given here, and
+    // the files taken. Under the lock.
+    private var folderTop: FolderTop? = null
+
+    // A folder announced over a cap: its files are refused. Under the lock.
+    private var refusedTop: String? = null
 
     init {
         store.purge(now() - XferLimits.PARTIAL_KEPT_MS)
@@ -72,8 +86,45 @@ class XferReceiver(
             is Frame.XferChunk -> chunk(frame)
             is Frame.XferEnd -> end(frame)
             is Frame.XferStatus -> status(frame)
+            is Frame.Text -> frame.kind == TextKind.XFER_FOLDER.id && takeFolder(frame.text)
             else -> false
         }
+
+    /**
+     * TEXT 50 XFER_FOLDER, sent before the first file of a folder: starts a new folder here, so a second folder of the
+     * same name is named around the first. The counts are the sender's promise and only shown; a folder announced over
+     * the file limit or the byte cap has its files refused. False, and dropped, when folders are off or it is
+     * malformed.
+     */
+    private fun takeFolder(value: String): Boolean {
+        if (!folders()) return false
+        val announced = FolderAnnouncement.parse(value) ?: return false
+        val refused =
+            synchronized(lock) {
+                val cap = XferLimits.capFor(bigFiles(), bluetooth)
+                folderTop = null
+                refusedTop = announced.name.takeIf { announced.files > WirePath.MAX_FILES || announced.bytes > cap }
+                refusedTop != null
+            }
+        if (!refused) folderAnnounced(announced.files)
+        return true
+    }
+
+    /**
+     * Places a file of a folder: the folder path under the save location that holds [relative], its top folder as it is
+     * named here, or null when its folder was announced too big or already holds [WirePath.MAX_FILES] files. The first
+     * file of a folder gives it a name no file or folder holds. Under the lock.
+     */
+    private fun place(relative: String): String? {
+        val parts = relative.split('/')
+        if (parts[0] == refusedTop) return null
+        val top = folderTop?.takeIf { it.wire == parts[0] }
+        val files = top?.files ?: 0
+        if (files >= WirePath.MAX_FILES) return null
+        val local = top?.local ?: SafeName.unique(parts[0], store::folderTaken)
+        folderTop = FolderTop(parts[0], local, files + 1)
+        return (listOf(local) + parts.subList(1, parts.size - 1)).joinToString("/")
+    }
 
     /** Stops the file arriving, deletes its part and tells the laptop. False when none is, or it is being saved. */
     fun cancel(): Boolean =
@@ -135,11 +186,16 @@ class XferReceiver(
 
     private fun beginFile(frame: Frame.XferBegin): Boolean =
         synchronized(lock) {
-            val name = SafeName.clean(frame.name)
+            // A "/" in the name is a file of a folder once `folders` is in force. Its part is then named by a hash of
+            // the whole path, so two files of one name in different folders never share a part.
+            val inFolder = '/' in frame.name && folders()
+            val relative = if (inFolder) WirePath.clean(frame.name) else null
+            val name = if (inFolder) relative?.substringAfterLast('/') else SafeName.clean(frame.name)
+            val key = relative?.let(this::partKey) ?: name
             active?.let { current ->
                 // The same file begun again while held: the sender gave up first (its cap runs out before ours) and
                 // is back. The held transfer is let go, its part kept, and the begin resumes from it.
-                val sameFile = name == current.name && frame.size == current.size.toULong()
+                val sameFile = key == current.key && frame.size == current.size.toULong()
                 val same = current.heldSince >= 0 && !current.saving && sameFile
                 if (!same) {
                     say(frame.id, XferCode.BUSY, 0)
@@ -148,16 +204,17 @@ class XferReceiver(
                 finish(deletePart = false)
             }
             val blocks = bigFiles()
-            if (name == null || frame.size > XferLimits.capFor(blocks, bluetooth).toULong()) {
+            if (name == null || key == null || frame.size > XferLimits.capFor(blocks, bluetooth).toULong()) {
                 say(frame.id, XferCode.REJECTED, 0)
                 return true
             }
             val size = frame.size.toLong()
             try {
-                if (store.freeBytes() < size + XferLimits.FREE_SPACE_MARGIN) {
+                val folder = relative?.let(this::place)
+                if (store.freeBytes() < size + XferLimits.FREE_SPACE_MARGIN || (relative != null && folder == null)) {
                     say(frame.id, XferCode.REJECTED, 0)
                 } else {
-                    open(frame.id, size, name, blocks)
+                    open(frame.id, size, name, key, folder, blocks)
                 }
             } catch (e: IOException) {
                 say(frame.id, XferCode.WRITE_FAILED, 0)
@@ -176,9 +233,11 @@ class XferReceiver(
         id: Int,
         size: Long,
         name: String,
+        key: String,
+        folder: String?,
         blocks: Boolean,
     ) {
-        val part = store.part(name, size)
+        val part = store.part(key, size)
         var known = if (blocks) PartSidecar.load(part, blockBytes) else null
         val digest = MessageDigest.getInstance("SHA-256")
         val file = RandomAccessFile(part, "rw")
@@ -193,7 +252,7 @@ class XferReceiver(
                 hasher.done += known
                 file.seek(known.size.toLong() * blockBytes)
             }
-            val a = Active(id, size, name, part, file, digest, held, hasher)
+            val a = Active(id, size, name, part, file, digest, held, hasher, key, folder)
             a.lastChunkAt = now()
             // What is held is hashed again from disk, as the digest at the far end is of the whole file, not of this
             // run. That can be gigabytes, so it runs off the link's reading thread; READY waits for it.
@@ -367,7 +426,7 @@ class XferReceiver(
                 a.file.close()
                 // The part is published and gone, or kept without its sidecar: a later resume hashes it in full.
                 a.sidecar?.delete()
-                store.publish(a.part, a.name)
+                store.publish(a.part, a.name, a.folder)
             } catch (e: IOException) {
                 null
             } catch (e: RuntimeException) {
@@ -452,6 +511,18 @@ class XferReceiver(
         offset: Long,
     ) = reply(Frame.XferStatus(id, code.value, offset.toULong()))
 
+    // A folder file's part name: "folder-" and the first 32 hex digits of the SHA-256 of its path, as the laptops do.
+    private fun partKey(relative: String): String {
+        val hash = MessageDigest.getInstance("SHA-256").digest(relative.toByteArray(Charsets.UTF_8))
+        return "folder-" + hash.joinToString("") { "%02x".format(it) }.take(PART_KEY_HEX)
+    }
+
+    private class FolderTop(
+        val wire: String,
+        val local: String,
+        val files: Int,
+    )
+
     private class Active(
         val id: Int,
         val size: Long,
@@ -461,6 +532,8 @@ class XferReceiver(
         val digest: MessageDigest,
         var held: Long,
         val blocks: BlockHasher?,
+        val key: String,
+        val folder: String?,
     ) {
         // [blocks] is the per-block digest that replaces [digest] while `bigfiles` is in force, null otherwise;
         // [sidecar] keeps the finished blocks' digests for a resume, null in the plain scheme or when not written.
@@ -478,5 +551,9 @@ class XferReceiver(
         var peerPaused = false
         var heldSince = -1L
         var stopTimer: () -> Unit = {}
+    }
+
+    private companion object {
+        const val PART_KEY_HEX = 32
     }
 }

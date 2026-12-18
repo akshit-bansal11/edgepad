@@ -559,6 +559,10 @@
   <string name="unavailable_no_permission">El portátil aún no lo ha permitido.</string>
   <string name="capture_recording_laptop">Grabando en el portátil</string>
   <string name="xfer_send">Enviar un archivo</string>
+  <string name="xfer_send_folder">Enviar una carpeta</string>
+  <string name="xfer_folders_need_both">Las subcarpetas necesitan Edgepad 5.5 en ambos dispositivos.</string>
+  <string name="xfer_folder_too_many">Esta carpeta tiene demasiados archivos para enviar</string>
+  <string name="xfer_folder_empty">Esta carpeta no tiene archivos para enviar</string>
   <string name="xfer_sending">Enviando %1$s · %2$d%%</string>
   <string name="xfer_receiving">Recibiendo %1$s · %2$d%%</string>
   <string name="xfer_done">Guardado %1$s</string>
