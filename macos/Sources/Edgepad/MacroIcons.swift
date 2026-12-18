@@ -11,8 +11,9 @@ final class WorkspaceMacroIcons: MacroIconSource {
         let size: Int
     }
 
-    /// One phone asks at one size, so this holds every slot at every tier before it ever needs emptying.
-    private static let maxCached = MacroStore.maxMacros * MacroIconChunks.tiers.count
+    /// One phone asks at one size, so this holds 200 slots (the phone's own page cache) at every tier before it ever
+    /// needs emptying; a thousand macros would hold up to a hundred megabytes of pictures.
+    private static let maxCached = 200 * MacroIconChunks.tiers.count
 
     /// Drawing and encoding is the slow part, and the phone asks again each time its grid opens. A nil is kept too: an
     /// icon too heavy at every tier stays too heavy until its file changes.

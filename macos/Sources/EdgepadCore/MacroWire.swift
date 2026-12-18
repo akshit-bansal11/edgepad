@@ -1,15 +1,91 @@
 import Foundation
 
-/// The TEXT payloads of macro folders and scenes, the twin of the laptop core's `MacroWire`. They carry kinds,
-/// folder numbers and folder names, never a target, a key combination or typed text.
+/// The TEXT payloads of macro folders and scenes, and the paged list (TEXT MACRO_LIST_ASK to MACRO_ICONS_ASK), the twin
+/// of the laptop core's `MacroWire`, held to `protocol/macro-vectors.txt` and `protocol/macro-list-vectors.txt`. They
+/// carry names, kinds, folder numbers and folder names, never a target, a key combination or typed text; a macro is
+/// named by its index and a scene by its number.
 public enum MacroWire {
+    /// The most characters (code points) a TEXT MACRO_LIST_ASK query holds.
+    public static let maxQuery = 40
+
+    /// The most indexes one TEXT MACRO_ICONS_ASK asks icons for; the rest of a longer ask is ignored.
+    public static let maxIconsAsked = 40
+
     /// TEXT MACRO_INFO for the first `count` macros, the ones TEXT MACROS names: per macro its kind letter and folder
     /// number (0 for none, else 1 to 12), joined by "/", such as "a0/k2/t12".
     public static func info(_ macros: [Macro], folders: [MacroFolder], count: Int) -> String {
-        macros.prefix(max(count, 0)).map { macro in
-            let number = macro.folder.flatMap { name in folders.firstIndex { $0.name == name } }.map { $0 + 1 } ?? 0
-            return macro.kind.wireLetter + String(number)
-        }.joined(separator: "/")
+        macros.prefix(max(count, 0)).map { kindAndFolder($0, folders) }.joined(separator: "/")
+    }
+
+    /// TEXT MACRO_PAGE: the macros whose name holds `query` (ignoring case; empty matches all), from the `start`-th
+    /// match on, as "start/total/" then entries "<k><f>/<i>TAB<name>" joined by line feeds, whole entries only, as
+    /// many as fit one TEXT payload. total is the count of matches, i the macro's index in the whole list. A name
+    /// never holds a tab, a line feed or "/" (`MacroStore` turns them away), so an entry reads back unambiguously.
+    public static func page(_ macros: [Macro], folders: [MacroFolder], start: Int, query: String) -> String {
+        let matches = macros.indices.filter {
+            query.isEmpty || macros[$0].name.range(of: query, options: .caseInsensitive) != nil
+        }
+        var page = "\(start)/\(matches.count)/"
+        var bytes = page.utf8.count
+        for at in start..<max(start, matches.count) {
+            let index = matches[at]
+            let entry = "\(kindAndFolder(macros[index], folders))/\(index)\t\(macros[index].name)"
+            let size = entry.utf8.count + (at == start ? 0 : 1)
+            if bytes + size > FrameCodec.maxTextBytes { break }
+            page += at == start ? entry : "\n" + entry
+            bytes += size
+        }
+        return page
+    }
+
+    /// TEXT MACRO_LIST_ASK: "start/query", start a plain decimal under `MacroStore.maxMacros`, query everything after
+    /// the first "/", at most `maxQuery` code points. Nil for anything else.
+    public static func parseAsk(_ text: String) -> (start: Int, query: String)? {
+        guard let slash = text.firstIndex(of: "/"), let start = index(text[..<slash]) else { return nil }
+        let query = String(text[text.index(after: slash)...])
+        guard query.unicodeScalars.count <= maxQuery else { return nil }
+        return (start, query)
+    }
+
+    /// TEXT MACRO_RUN: "i" runs macro i, "xi" closes it; i as `parseAsk`'s start. Nil for anything else.
+    public static func parseRun(_ text: String) -> (close: Bool, index: Int)? {
+        let close = text.hasPrefix("x")
+        guard let found = index(close ? text.dropFirst() : Substring(text)) else { return nil }
+        return (close, found)
+    }
+
+    /// TEXT MACRO_ICONS_ASK: "side/i,i,...", side a plain decimal of at most four digits, each i as `parseAsk`'s
+    /// start. Only the first `maxIconsAsked` indexes are kept; one bad index refuses the frame.
+    public static func parseIconsAsk(_ text: String) -> (side: Int, indexes: [Int])? {
+        guard let slash = text.firstIndex(of: "/"), text[..<slash].count <= 4, let side = plain(text[..<slash]) else {
+            return nil
+        }
+        var asked: [Int] = []
+        for part in text[text.index(after: slash)...].split(separator: ",", omittingEmptySubsequences: false) {
+            guard let found = index(part) else { return nil }
+            if asked.count < maxIconsAsked { asked.append(found) }
+        }
+        return (side, asked)
+    }
+
+    /// A macro's index on the wire: a plain decimal under `MacroStore.maxMacros`.
+    private static func index(_ text: Substring) -> Int? {
+        guard text.count <= 3, let found = plain(text), found < MacroStore.maxMacros else { return nil }
+        return found
+    }
+
+    /// ASCII digits with no sign, space or leading zero ("0" itself is plain).
+    private static func plain(_ text: Substring) -> Int? {
+        guard !text.isEmpty, text.utf8.allSatisfy({ (UInt8(ascii: "0")...UInt8(ascii: "9")).contains($0) }),
+            text.first != "0" || text.count == 1
+        else { return nil }
+        return Int(text)
+    }
+
+    /// The kind letter and the folder number (0 for none, else 1 to 12).
+    private static func kindAndFolder(_ macro: Macro, _ folders: [MacroFolder]) -> String {
+        let number = macro.folder.flatMap { name in folders.firstIndex { $0.name == name } }.map { $0 + 1 } ?? 0
+        return macro.kind.wireLetter + String(number)
     }
 
     /// TEXT MACRO_FOLDERS: one line per folder, "f" and its name, or "s" and its name for a scene. Empty for none.

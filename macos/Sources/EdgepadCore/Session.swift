@@ -90,6 +90,8 @@ public final class Session {
         let macros: MacroStore
         let revision: Int
         let size: Int
+        /// The macro indexes to send, in order; `from` in the send turns is a position in this list.
+        let slots: [Int]
         /// The second pass, after every icon there was: site icons fetched for link macros, one at a time.
         var fetching = false
     }
@@ -321,6 +323,8 @@ public final class Session {
         input.releaseAll()
         dispatcher.padStatusReply = nil
         dispatcher.macroWatch = nil
+        dispatcher.macroListAsk = nil
+        dispatcher.macroIconsAsk = nil
         dispatcher.foregroundWatch = nil
         dispatcher.openApps = nil
         dispatcher.mediaSwitch = nil
@@ -561,7 +565,7 @@ public final class Session {
             send(.pong(time: time))
         case .text(let kind, let value) where kind == TextKind.wantIcons.rawValue:
             // Not a frame the dispatcher should count as dropped, whether or not there is anything to send.
-            startIcons(size: MacroIconChunks.snap(value, max: MacroIconChunks.largestSize))
+            startIcons(size: MacroIconChunks.snap(value, max: MacroIconChunks.largestSize), asked: nil)
         case .text(let kind, let value) where kind == TextKind.deviceId.rawValue:
             // The link's business, not the dispatcher's.
             guard let take = onDeviceId, !deviceIdTaken, PairedLinks.isDeviceId(value) else {
@@ -728,9 +732,18 @@ public final class Session {
                 guard let macros, !self.isEnded else { return }
                 let folders = macros.folders
                 self.send(.text(kind: TextKind.macroFolders.rawValue, value: MacroWire.folders(folders)))
-                guard !self.isEnded else { return }
+                // A phone that pages the list (FEATURE macrolist) is not sent the old grid's kinds; it asks by TEXT 53.
+                guard !self.isEnded, !self.dispatcher.macroListOn else { return }
                 let info = MacroWire.info(macros.macros, folders: folders, count: MacroWire.count(ofNames: names))
                 self.send(.text(kind: TextKind.macroInfo.rawValue, value: info))
+            }
+            dispatcher.macroListAsk = { [weak self, weak macros] start, query in
+                guard let self, let macros, !self.isEnded else { return }
+                let page = MacroWire.page(macros.macros, folders: macros.folders, start: start, query: query)
+                self.send(.text(kind: TextKind.macroPage.rawValue, value: page))
+            }
+            dispatcher.macroIconsAsk = { [weak self] side, indexes in
+                self?.startIcons(size: MacroIconChunks.snap(side, max: MacroIconChunks.largestSize), asked: indexes)
             }
         } else {
             send(.text(kind: TextKind.macros.rawValue, value: ""))
@@ -866,10 +879,12 @@ public final class Session {
     /// Every macro icon the app can supply, one icon per scheduled turn and none inline: the phone asks as soon as
     /// it connects and whenever the list changes, so a macro tapped then would otherwise wait behind every icon. A
     /// newer WANT_ICONS supersedes this run, and `end()` stops it.
-    private func startIcons(size: Int) {
+    /// `asked` is a TEXT MACRO_ICONS_ASK's indexes, or nil for WANT_ICONS (the old grid).
+    private func startIcons(size: Int, asked: [Int]?) {
         guard let macros = dispatcher.macros else { return }
         iconRun += 1
-        sendIcons(from: 0, IconRun(id: iconRun, macros: macros, revision: macros.revision, size: size))
+        let slots = MacroIconChunks.slots(count: macros.macros.count, asked: asked)
+        sendIcons(from: 0, IconRun(id: iconRun, macros: macros, revision: macros.revision, size: size, slots: slots))
     }
 
     /// False once the session ended, a newer WANT_ICONS came, or a save swapped the list: a chunk of the old list would
@@ -878,57 +893,59 @@ public final class Session {
         !isEnded && iconRun == run.id && run.macros.revision == run.revision
     }
 
-    /// The icon in `slot`, then the next slot's turn. An icon that cannot be had is simply not sent and its button
-    /// keeps its label.
-    private func sendIcons(from slot: Int, _ run: IconRun) {
+    /// The icon at `position` in the run's slots, then the next one's turn. An icon that cannot be had is simply not
+    /// sent and its button keeps its label.
+    private func sendIcons(from position: Int, _ run: IconRun) {
         schedule { [weak self] in
             guard let self, self.mayContinue(run) else { return }
-            guard slot < run.macros.macros.count else {
+            guard position < run.slots.count else {
                 var second = run
                 second.fetching = true
                 self.fetchIcons(from: 0, second)
                 return
             }
+            let slot = run.slots[position]
             let png = run.macros.icon(at: slot, size: run.size)
             let chunks = png.map { MacroIconChunks.chunks(slot: slot, png: $0) } ?? []
-            self.sendIconChunks(chunks, from: 0, slot: slot, run)
+            self.sendIconChunks(chunks, from: 0, position: position, run)
         }
     }
 
     /// The second pass: a link macro whose site icon is not kept yet has it fetched, and sent once it is; the next
     /// slot waits for that, so one site at a time is asked. Never blocks the read loop: the fetch answers later.
-    private func fetchIcons(from slot: Int, _ run: IconRun) {
-        guard mayContinue(run), slot < run.macros.macros.count else { return }
+    private func fetchIcons(from position: Int, _ run: IconRun) {
+        guard mayContinue(run), position < run.slots.count else { return }
+        let slot = run.slots[position]
         let started = run.macros.fetchIcon(at: slot) { [weak self] fetched in
             self?.schedule { [weak self] in
                 guard let self, self.mayContinue(run) else { return }
                 let png = fetched ? run.macros.icon(at: slot, size: run.size) : nil
                 let chunks = png.map { MacroIconChunks.chunks(slot: slot, png: $0) } ?? []
-                self.sendIconChunks(chunks, from: 0, slot: slot, run)
+                self.sendIconChunks(chunks, from: 0, position: position, run)
             }
         }
         if !started {
-            fetchIcons(from: slot + 1, run)
+            fetchIcons(from: position + 1, run)
         }
     }
 
     /// One icon's pieces from `first` on. An icon can outweigh the transport's outbox, which drains only on later turns
     /// of the main queue, so the rest waits for a tick whenever the link holds `maxBacklog`.
-    private func sendIconChunks(_ chunks: [String], from first: Int, slot: Int, _ run: IconRun) {
+    private func sendIconChunks(_ chunks: [String], from first: Int, position: Int, _ run: IconRun) {
         for index in first..<chunks.count {
             guard mayContinue(run) else { return }
             guard transport.backlog < CaptureToPhone.maxBacklog else {
                 scheduleAfter(CaptureToPhone.tick) { [weak self] in
-                    self?.sendIconChunks(chunks, from: index, slot: slot, run)
+                    self?.sendIconChunks(chunks, from: index, position: position, run)
                 }
                 return
             }
             send(.text(kind: TextKind.macroIcon.rawValue, value: chunks[index]))
         }
         if run.fetching {
-            fetchIcons(from: slot + 1, run)
+            fetchIcons(from: position + 1, run)
         } else {
-            sendIcons(from: slot + 1, run)
+            sendIcons(from: position + 1, run)
         }
     }
 

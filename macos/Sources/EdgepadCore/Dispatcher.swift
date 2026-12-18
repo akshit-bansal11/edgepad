@@ -40,6 +40,25 @@ public final class Dispatcher {
     /// apps, like `padStatusReply`; without one, MACROS_WATCH and MACROS_UNWATCH are dropped and counted.
     public var macroWatch: ((Bool) -> Void)?
 
+    /// The FEATURE tokens the phone named in TEXT PHONE_FEATURES. Empty for a phone that never sent it, an old phone.
+    public private(set) var phoneFeatures: Set<String> = []
+
+    /// Whether this Mac names FEATURE macrolist in its FEATURES. Set by the session that names it; until then the paged
+    /// list stays off whatever the phone says.
+    public var offersMacroList = false
+
+    /// FEATURE macrolist is in force: both sides named it. The phone then pages the list (TEXT MACRO_LIST_ASK to
+    /// MACRO_ICONS_ASK) and is no longer sent the old grid's TEXT MACRO_INFO. Off, those three are dropped and counted.
+    public var macroListOn: Bool { offersMacroList && phoneFeatures.contains(Feature.macroList.rawValue) }
+
+    /// Answers a TEXT MACRO_LIST_ASK (start, query) with one TEXT MACRO_PAGE. Set by the session, which holds the
+    /// list, like `openApps`; without one the ask is dropped and counted.
+    public var macroListAsk: ((Int, String) -> Void)?
+
+    /// Sends the icons a TEXT MACRO_ICONS_ASK asked for (side, macro indexes), through the same chunks as WANT_ICONS.
+    /// Set by the session; without one the ask is dropped and counted.
+    public var macroIconsAsk: ((Int, [Int]) -> Void)?
+
     /// Says which app is in front. Set by the app on a Mac that can tell, like `macros`; without one, FOREGROUND_WATCH is
     /// dropped and counted and the feature is not listed.
     public var foreground: ForegroundSource?
@@ -188,6 +207,25 @@ public final class Dispatcher {
                 guard let folder = MacroWire.parseScene(value) else { return false }
                 return macros?.launchScene(folder) ?? false
             }
+            if kind == TextKind.phoneFeatures.rawValue {
+                phoneFeatures = Set(value.split(separator: "/").map(String.init))
+                return true
+            }
+            if kind == TextKind.macroRun.rawValue {
+                // A macro by its index in the whole list, and only once both sides named macrolist.
+                guard macroListOn, let macros, let asked = MacroWire.parseRun(value) else { return false }
+                return asked.close ? macros.close(asked.index) : macros.run(asked.index, input: input)
+            }
+            if kind == TextKind.macroListAsk.rawValue {
+                guard macroListOn, let macroListAsk, let asked = MacroWire.parseAsk(value) else { return false }
+                macroListAsk(asked.start, asked.query)
+                return true
+            }
+            if kind == TextKind.macroIconsAsk.rawValue {
+                guard macroListOn, let macroIconsAsk, let asked = MacroWire.parseIconsAsk(value) else { return false }
+                macroIconsAsk(asked.side, asked.indexes)
+                return true
+            }
             if kind == TextKind.mediaSwitch.rawValue {
                 // Only "+" or "-".
                 guard value == "+" || value == "-", let mediaSwitch else { return false }
@@ -270,14 +308,15 @@ public final class Dispatcher {
     private func run(_ id: UInt8) -> Bool {
         // Macros are a block of ids, not one each. The slot is all that is taken from the frame: what it launches
         // is the store's, so a slot past the list, or no store, is dropped and counted like any unknown id.
+        // The block reaches the old grid only; a macro past it is run by TEXT MACRO_RUN.
         let macroStart = Int(ActionId.macroBase.rawValue)
-        if (macroStart..<(macroStart + ActionId.macroSlots)).contains(Int(id)) {
+        if (macroStart..<(macroStart + MacroStore.legacySlots)).contains(Int(id)) {
             // The session's own keyboard, for a Shortcut or Text macro.
             return macros?.run(Int(id) - macroStart, input: input) ?? false
         }
         // The close block on the same terms: a slot, and this Mac decides what that slot is.
         let closing = Int(id) - Int(ActionId.macroCloseBase.rawValue)
-        if (0..<MacroStore.maxMacros).contains(closing) {
+        if (0..<MacroStore.legacySlots).contains(closing) {
             return macros?.close(closing) ?? false
         }
         guard let action = ActionId(rawValue: id) else { return false }

@@ -162,7 +162,8 @@ final class MacroStoreTests: XCTestCase {
         let names = store.names()
         let parts = names.split(separator: "/").map(String.init)
 
-        XCTAssertEqual(parts.count, MacroStore.maxMacros)
+        // A longer list still names only the old grid; a phone that pages asks for the rest.
+        XCTAssertEqual(parts.count, MacroStore.legacySlots)
         XCTAssertTrue(parts.allSatisfy { $0 == full })
         XCTAssertLessThanOrEqual(names.utf8.count, MacroStore.maxNamesBytes)
     }
@@ -189,8 +190,8 @@ final class MacroStoreTests: XCTestCase {
         XCTAssertEqual(store.macros, [cut, spaced])
     }
 
-    func testAFileOfAThousandLinesIsStillCappedAtFifteen() throws {
-        try writeFile((0..<1000).map { "M\($0)\tone.app" })
+    func testAFileOfMoreLinesThanTheCapIsCappedAtIt() throws {
+        try writeFile((0..<(MacroStore.maxMacros + 100)).map { "M\($0)\tone.app" })
 
         XCTAssertEqual(newStore().macros.count, MacroStore.maxMacros)
     }

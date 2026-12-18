@@ -142,7 +142,7 @@ final class DispatcherTests: XCTestCase {
     }
 
     func testTheLastMacroSlotIsDropped() {
-        dispatcher.handle(.runAction(id: ActionId.macroBase.rawValue + UInt8(ActionId.macroSlots) - 1))
+        dispatcher.handle(.runAction(id: ActionId.macroBase.rawValue + UInt8(MacroStore.legacySlots) - 1))
 
         XCTAssertEqual(dispatcher.dropped, 1)
     }
@@ -171,7 +171,7 @@ final class DispatcherTests: XCTestCase {
         dispatcher.macros = macroStore(launcher: launcher, names: ["Mail"])
 
         dispatcher.handle(.runAction(id: ActionId.macroBase.rawValue + 1))
-        dispatcher.handle(.runAction(id: ActionId.macroBase.rawValue + UInt8(ActionId.macroSlots) - 1))
+        dispatcher.handle(.runAction(id: ActionId.macroBase.rawValue + UInt8(MacroStore.legacySlots) - 1))
 
         XCTAssertEqual(launcher.launched, [])
         XCTAssertEqual(dispatcher.dropped, 2)
@@ -199,7 +199,7 @@ final class DispatcherTests: XCTestCase {
         let windows = FakeWindows()
         let names = (0..<MacroStore.maxMacros).map { "M\($0)" }
         dispatcher.macros = macroStore(launcher: FakeLauncher(), names: names, windows: windows)
-        let last = ActionId.macroCloseBase.rawValue + UInt8(MacroStore.maxMacros) - 1
+        let last = ActionId.macroCloseBase.rawValue + UInt8(MacroStore.legacySlots) - 1
 
         dispatcher.handle(.runAction(id: last))
         dispatcher.handle(.runAction(id: last + 1))

@@ -66,7 +66,7 @@ final class SessionTests: SessionTestCase {
                 .state(control: ControlId.refreshRate.rawValue, value: 1, flags: 0),
                 .text(kind: TextKind.padStatus.rawValue, value: "no-driver"),
                 .text(kind: TextKind.features.rawValue, value: "capture/qrpair"),
-                .text(kind: TextKind.macroCap.rawValue, value: "15"),
+                .text(kind: TextKind.macroCap.rawValue, value: "1000"),
                 .text(kind: TextKind.captureState.rawValue, value: "idle"),
                 .text(kind: TextKind.macros.rawValue, value: ""),
             ]

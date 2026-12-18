@@ -52,8 +52,9 @@ final class MacroVectorTests: XCTestCase {
         }
     }
 
-    /// "<empty>" is the empty string; \n, \\ and \u{HEX} are the escapes the file names.
-    private static func unescape(_ text: String) -> String {
+    /// "<empty>" is the empty string; \n, \t, \\ and \u{HEX} are the escapes the files name (also read by
+    /// `MacroListVectorTests`).
+    static func unescape(_ text: String) -> String {
         if text == "<empty>" { return "" }
         var out = ""
         var rest = Substring(text)
@@ -67,6 +68,8 @@ final class MacroVectorTests: XCTestCase {
             switch next {
             case "n":
                 out.append("\n")
+            case "t":
+                out.append("\t")
             case "u":
                 guard rest.first == "{", let close = rest.firstIndex(of: "}"),
                     let value = UInt32(rest[rest.index(after: rest.startIndex)..<close], radix: 16),
