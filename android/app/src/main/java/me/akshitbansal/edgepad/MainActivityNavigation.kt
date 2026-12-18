@@ -52,7 +52,6 @@ import me.akshitbansal.edgepad.screens.GestureScreen
 import me.akshitbansal.edgepad.screens.GuideScreen
 import me.akshitbansal.edgepad.screens.KeyboardScreen
 import me.akshitbansal.edgepad.screens.KeyboardSettingsScreen
-import me.akshitbansal.edgepad.screens.MacroScreen
 import me.akshitbansal.edgepad.screens.MacroSettingsScreen
 import me.akshitbansal.edgepad.screens.OpeningScreen
 import me.akshitbansal.edgepad.screens.OverlayLayoutScreen
@@ -140,6 +139,8 @@ internal fun MainActivity.goTo(next: Screen) {
     presenter = null
     reconnecting = null
     macros = null
+    macroList?.stop()
+    macroList = null
     appList = null
     // Nothing of the phone's own is read once the page is left.
     systemHub?.setActive(false)
@@ -532,23 +533,7 @@ internal fun MainActivity.goTo(next: Screen) {
             }
 
             Screen.MACROS -> {
-                MacroScreen(
-                    ui,
-                    settings,
-                    state.macros,
-                    state.macrosHeard,
-                    icon = state::macroIcon,
-                    isOpen = state::isOpen,
-                    labels = settings.macroLabels,
-                    onRun = this@goTo::runMacro,
-                    onClose = this@goTo::closeMacro,
-                    onSettings = { goTo(Screen.MACRO_SETTINGS) },
-                    onIconSide = this@goTo::requestIcons,
-                    onAddFromLaptop = addFromLaptop(),
-                    info = { slot -> state.macroInfo.getOrNull(slot)?.takeIf { macroFolders() } },
-                    folders = { if (macroFolders()) state.macroFolders else emptyList() },
-                    onScene = this@goTo::runScene,
-                ) { navigateBack() }.also { macros = it }.view
+                if (macroListOn()) macroListScreen() else macroScreen()
             }
 
             Screen.CONTROLS_SETTINGS -> {

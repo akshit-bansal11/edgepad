@@ -598,6 +598,8 @@
   <string name="macros_all">Alle</string>
   <string name="macros_scene_launch">Alle starten</string>
   <string name="macros_scene_chip">Szene %1$s</string>
+  <string name="macros_search_hint">Makros durchsuchen</string>
+  <string name="macros_no_match">Keine passenden Makros</string>
   <string name="surface_next_player">Nächster Player</string>
   <string name="surface_previous_player">Vorheriger Player</string>
   <string name="annotate_tool_shapes">Formen</string>

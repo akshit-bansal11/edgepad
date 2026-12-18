@@ -110,6 +110,9 @@ class LaptopState(
     var macroFolders: List<MacroFolder> = emptyList()
         private set
 
+    /** TEXT 54: the paged macro list, for a laptop that pages it (FEATURE macrolist on both ends). */
+    val macroPages = MacroPages()
+
     /** TEXT 47: the place of the player on the card among the open ones, and how many are open. */
     var mediaIndex = 0
         private set
@@ -145,6 +148,7 @@ class LaptopState(
         features = emptySet()
         padStatus = null
         macroCap = MACRO_SLOTS
+        macroPages.forget()
         captureState = CaptureStateToken.IDLE
         unavailable = emptyMap()
         power = null
@@ -252,7 +256,7 @@ class LaptopState(
         openApps = null
     }
 
-    /** TEXT 22: how many macro slots the laptop keeps, 1 to [MACRO_SLOTS_MAX]; [MACRO_SLOTS] until it says. */
+    /** TEXT 22: how many macros the laptop keeps, 1 to [MACRO_SLOTS_MAX]; [MACRO_SLOTS] until it says. */
     var macroCap = MACRO_SLOTS
         private set
 
@@ -328,8 +332,11 @@ class LaptopState(
     var lastIcon = -1
         private set
 
-    /** Finished icons by slot. A slot with no entry has none, which is the ordinary case for most of them. */
-    private val icons = HashMap<Int, ByteArray>()
+    /**
+     * Finished icons by slot. A slot with no entry has none, which is the ordinary case for most of them. Least
+     * recently drawn first: past [MAX_ICONS] the paged list's oldest goes, so a thousand macros cost a few pages.
+     */
+    private val icons = LinkedHashMap<Int, ByteArray>(MAX_ICONS, LOAD_FACTOR, true)
 
     /** Icons still arriving, by slot: one slot of the array per chunk, filled in as the pieces land. */
     private val parts = HashMap<Int, Array<String?>>()
@@ -366,7 +373,7 @@ class LaptopState(
                     TextKind.TIMELINE -> timeline(frame.text)
                     TextKind.REFRESH_RATES -> refreshRates = rates(frame.text)
                     TextKind.MACROS -> heardMacros(frame.text)
-                    TextKind.MACRO_OPEN -> macroOpen = frame.text.take(MACRO_SLOTS).map(OpenState::of)
+                    TextKind.MACRO_OPEN -> macroOpen = frame.text.map(OpenState::of)
                     TextKind.MACRO_ICON -> return iconChunk(frame.text)
                     TextKind.PAD_STATUS -> padStatus = PadStatus.of(frame.text)
                     TextKind.FEATURES -> features = features(frame.text)
@@ -396,6 +403,7 @@ class LaptopState(
                     TextKind.MACRO_INFO -> macroInfo = MacroMeta.info(frame.text)
                     TextKind.MACRO_FOLDERS -> macroFolders = MacroMeta.folders(frame.text)
                     TextKind.MEDIA_PLAYERS -> if (!heardPlayers(frame.text)) return false
+                    TextKind.MACRO_PAGE -> return macroPages.take(frame.text)
                     null -> return dropText()
                     else -> return false
                 }
@@ -528,7 +536,9 @@ class LaptopState(
         val slot = fields[0].toIntOrNull() ?: return false
         val index = fields[1].toIntOrNull() ?: return false
         val count = fields[2].toIntOrNull() ?: return false
-        if (slot !in 0 until MACRO_SLOTS || count !in 1..MAX_CHUNKS || index !in 0 until count) return false
+        if (slot !in 0 until MACRO_SLOTS_MAX || count !in 1..MAX_CHUNKS || index !in 0 until count) return false
+        // The laptop sends one icon whole before the next; pieces of many at once are runs a newer ask cut short.
+        if (slot !in parts && parts.size >= MAX_PARTS) parts.clear()
         // A count that disagrees with what is already half-collected means a new icon for the slot — the
         // owner changed it and the laptop is sending again — so the old pieces go rather than being joined
         // to the new ones into something that is neither.
@@ -540,6 +550,7 @@ class LaptopState(
         parts.remove(slot)
         val png = decode(pieces.joinToString("")) ?: return false
         icons[slot] = png
+        if (icons.size > MAX_ICONS) icons.keys.firstOrNull { it >= MACRO_SLOTS }?.let(icons::remove)
         lastIcon = slot
         return true
     }
@@ -556,6 +567,8 @@ class LaptopState(
     private fun heardMacros(text: String) {
         macros = macroNames(text)
         macrosHeard = true
+        // The list changed on the laptop: a place in the paged list may now hold another macro.
+        macroPages.forget()
     }
 
     private fun macroNames(text: String): List<String> {
@@ -590,8 +603,19 @@ class LaptopState(
          */
         const val MACRO_SLOTS = 15
 
-        /** The most TEXT 22 may raise [macroCap] to. */
-        const val MACRO_SLOTS_MAX = 32
+        /**
+         * The most macros a laptop keeps, and so the most TEXT 22 may raise [macroCap] to. Past [MACRO_SLOTS] only the
+         * paged list reaches them, by the index TEXT 54 to 56 and an icon chunk carry.
+         */
+        const val MACRO_SLOTS_MAX = 1000
+
+        /** Pictures kept at most: the first [MACRO_SLOTS] for good, then a few pages of the paged list's. */
+        private const val MAX_ICONS = 90
+
+        /** Icons half-arrived at once before their pieces are let go. */
+        private const val MAX_PARTS = 4
+
+        private const val LOAD_FACTOR = 0.75f
 
         /** The most approvals held at once. */
         const val MAX_ASKS = 4

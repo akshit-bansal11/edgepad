@@ -13,6 +13,7 @@ import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.barsAndCutout
 import me.akshitbansal.edgepad.stateDescriptionCompat
+import kotlin.math.abs
 
 /**
  * A page that is a [Deck] under a nav bar, with everything the macro grid and the Controls grid share:
@@ -45,6 +46,8 @@ class DeckPage(
     /** A row under the bar, such as the macro folders' chips; the grid's room is measured without it. */
     private val header: View? = null,
     private val onIconSide: (Int) -> Unit = {},
+    /** [showLazy]'s: the places of the page now showing, each time it is drawn. */
+    private val onPageShown: (IntRange) -> Unit = {},
     private val onClose: (DeckTile) -> Unit,
     private val onTap: (DeckTile) -> Unit,
 ) {
@@ -106,6 +109,30 @@ class DeckPage(
         render()
     }
 
+    // showLazy's: how many places, the tile at each one (null while it has not arrived), the pages, and those drawn.
+    private var lazyTile: ((Int) -> DeckTile?)? = null
+    private var lazyCount = 0
+    private var lazyPages: List<IntRange> = emptyList()
+    private val filled = HashSet<Int>()
+
+    /**
+     * The paged macro list: [count] places from the first page, of which only the page showing and the one either side
+     * are drawn, each tile from [tileAt]. The order is the laptop's, so nothing is stored; a tile held and let go only
+     * offers its Close.
+     */
+    fun showLazy(
+        count: Int,
+        tileAt: (Int) -> DeckTile?,
+    ) {
+        lazyTile = tileAt
+        lazyCount = count
+        page = 0
+        render()
+    }
+
+    /** Draws the pages near the one showing again, from the same tiles: places that arrived since show up. */
+    fun refreshLazy() = fillNear()
+
     /** The tags of the tiles to draw, or null for all of them. The hidden ones keep their places in the order. */
     private var only: Set<Int>? = null
 
@@ -125,7 +152,7 @@ class DeckPage(
         tag: Int,
         picture: Drawable?,
     ) {
-        if (tiles.none { it.tag == tag }) return
+        if (lazyTile == null && tiles.none { it.tag == tag }) return
         tiles = tiles.map { if (it.tag == tag) it.copy(picture = picture) else it }
         deck.setPicture(tag, picture)
         pageDecks.forEach { it.setPicture(tag, picture) }
@@ -140,13 +167,19 @@ class DeckPage(
 
     private fun render() {
         deck.clear()
-        if (tiles.isEmpty()) {
+        val lazy = lazyTile != null
+        val none = if (lazy) lazyCount == 0 else tiles.isEmpty()
+        if (none) {
             holder.gravity = Gravity.CENTER
             empty?.invoke(holder)
             return
         }
         holder.gravity = Gravity.NO_GRAVITY
         val (across, down) = room ?: return
+        if (lazy) {
+            drawLazy(across)
+            return
+        }
         keys = tiles.map { it.key }
         shown = DeckLayout.order(settings.deckOrder(deckId), keys)
         draw()
@@ -220,6 +253,55 @@ class DeckPage(
                     iconZoom = settings.macroIconZoom,
                 )
             }
+    }
+
+    /**
+     * [showLazy]'s pager: a holder for every page, which is cheap, and decks drawn only near the page showing, so a
+     * thousand places never become a thousand tiles. One page is still drawn as a pager, so it keeps its dot.
+     */
+    private fun drawLazy(across: Int) {
+        pageDecks.clear()
+        filled.clear()
+        lazyPages = DeckLayout.pages(lazyCount, perPage ?: lazyCount)
+        page =
+            drawPager(ui, holder, across, lazyPages, page, ::lazyPage) { pageHolder, _ ->
+                pageDecks.add(pageHolder.deck)
+            }
+        fillNear()
+    }
+
+    private fun lazyPage(at: Int) {
+        page = at
+        fillNear()
+    }
+
+    /** Draws the decks of the page showing and its neighbours, clears the rest, and says which places show. */
+    private fun fillNear() {
+        val tileAt = lazyTile ?: return
+        val (across, down) = room ?: return
+        for ((at, range) in lazyPages.withIndex()) {
+            val pageDeck = pageDecks.getOrNull(at) ?: continue
+            if (abs(at - page) > 1) {
+                if (filled.remove(at)) pageDeck.clear()
+                continue
+            }
+            filled += at
+            pageDeck.render(
+                across,
+                down - ui.dp(Space.XL),
+                range.mapNotNull(tileAt),
+                labels,
+                onMove = { _, _ -> fillNear() },
+                onTap = onTap,
+                slots = perPage ?: lazyCount,
+                rows = rows,
+                onClose = onClose,
+                iconZoom = settings.macroIconZoom,
+            )
+        }
+        val side = pageDecks.maxOfOrNull { it.iconSide } ?: 0
+        if (side > 0) onIconSide(side)
+        lazyPages.getOrNull(page)?.let(onPageShown)
     }
 
     /** The tile at display place [from] was dropped on [to]. Saved on every move, so leaving loses nothing. */

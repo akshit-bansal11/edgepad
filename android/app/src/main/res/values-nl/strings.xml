@@ -599,6 +599,8 @@
   <string name="macros_all">Alle</string>
   <string name="macros_scene_launch">Alles starten</string>
   <string name="macros_scene_chip">Scène %1$s</string>
+  <string name="macros_search_hint">Macro’s zoeken</string>
+  <string name="macros_no_match">Geen macro’s gevonden</string>
   <string name="surface_next_player">Volgende speler</string>
   <string name="surface_previous_player">Vorige speler</string>
   <string name="annotate_tool_shapes">Vormen</string>

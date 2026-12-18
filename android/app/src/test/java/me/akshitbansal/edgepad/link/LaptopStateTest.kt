@@ -302,7 +302,7 @@ class LaptopStateTest {
                 "2/x/1/QUFB",
                 "2/0/x/QUFB",
                 // A slot past the grid, a count of none, and a piece numbered past its own count.
-                "99/0/1/QUFB",
+                "1000/0/1/QUFB",
                 "2/0/0/QUFB",
                 "2/5/2/QUFB",
                 // A count no icon could need. The guard is what stops a corrupted number sizing an array.
@@ -401,6 +401,28 @@ class LaptopStateTest {
         assertArrayEquals(png, state.macroIcon(1))
     }
 
+    @Test
+    fun thePagedListsIconsReachSlot999() {
+        val png = bytes(30)
+
+        chunks(slot = 999, png = png).forEach { state.take(Frame.Text(TextKind.MACRO_ICON.id, it)) }
+
+        assertArrayEquals(png, state.macroIcon(999))
+    }
+
+    @Test
+    fun pastNinetyIconsThePagedListsOldestGoesAndTheFirstFifteenStay() {
+        val png = bytes(30)
+        (0 until 91).forEach { slot ->
+            chunks(slot = slot, png = png).forEach { state.take(Frame.Text(TextKind.MACRO_ICON.id, it)) }
+        }
+
+        assertArrayEquals(png, state.macroIcon(0))
+        assertArrayEquals(png, state.macroIcon(14))
+        assertNull("the oldest of the paged list's went", state.macroIcon(15))
+        assertArrayEquals(png, state.macroIcon(90))
+    }
+
     /** Bytes that do not repeat, so a wrongly joined icon cannot happen to equal the right one. */
     private fun bytes(size: Int): ByteArray = ByteArray(size) { (it * 31 % 251).toByte() }
 
@@ -464,7 +486,7 @@ class LaptopStateTest {
     @Test
     fun takesTheFiveBatchATextKinds() {
         assertEquals(LaptopState.MACRO_SLOTS, state.macroCap)
-        state.take(Frame.Text(TextKind.MACRO_CAP.id, "99"))
+        state.take(Frame.Text(TextKind.MACRO_CAP.id, "5000"))
         assertEquals(LaptopState.MACRO_SLOTS_MAX, state.macroCap)
         state.take(Frame.Text(TextKind.MACRO_CAP.id, "0"))
         assertEquals(1, state.macroCap)

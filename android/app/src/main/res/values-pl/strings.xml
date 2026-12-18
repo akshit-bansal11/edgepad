@@ -627,6 +627,8 @@
   <string name="macros_all">Wszystkie</string>
   <string name="macros_scene_launch">Uruchom wszystkie</string>
   <string name="macros_scene_chip">Scena %1$s</string>
+  <string name="macros_search_hint">Szukaj makr</string>
+  <string name="macros_no_match">Brak pasujących makr</string>
   <string name="surface_next_player">Następny odtwarzacz</string>
   <string name="surface_previous_player">Poprzedni odtwarzacz</string>
   <string name="annotate_tool_shapes">Kształty</string>

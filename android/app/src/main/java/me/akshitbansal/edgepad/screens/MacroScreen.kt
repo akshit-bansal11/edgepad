@@ -268,19 +268,8 @@ class MacroScreen(
         return LayerDrawable(arrayOf(disc, triangle)).apply { setBounds(0, 0, side, side) }
     }
 
-    /** A keyboard, T or terminal on a card: a Shortcut, Text or Command macro with no picture; else null. */
-    private fun kindGlyph(slot: Int): Drawable? {
-        val icon =
-            when (info(slot)?.kind) {
-                MacroKind.SHORTCUT -> R.drawable.ic_set_keyboard
-                MacroKind.TEXT -> R.drawable.ic_set_type
-                MacroKind.COMMAND -> R.drawable.ic_set_terminal
-                else -> return null
-            }
-        val glyph = checkNotNull(ui.context.getDrawable(icon)).mutate().apply { setTint(ui.palette.ink) }
-        val back = ui.rounded(ui.palette.card, Space.TILE_RADIUS)
-        return InsetDrawable(LayerDrawable(arrayOf(back, InsetDrawable(glyph, GLYPH_INSET))), CARD_INSET)
-    }
+    /** A Shortcut, Text or Command macro's glyph when [slot] has no picture; else null. */
+    private fun kindGlyph(slot: Int): Drawable? = macroGlyph(ui, info(slot)?.kind)
 
     /** The laptop said which macros' apps are open: the crosses follow, and only the crosses. */
     fun openChanged() {
@@ -289,36 +278,61 @@ class MacroScreen(
 
     /** The empty state, drawn into the page's holder. */
     private fun emptyState(holder: LinearLayout) {
-        Column(ui, holder).apply {
-            add(emptyTile(), width = ui.dp(EMPTY_TILE_DP), height = ui.dp(EMPTY_TILE_DP))
-            // AND-A-21: a list still on its way is not an empty one.
-            val title = if (heard) R.string.macros_empty_title else R.string.macros_loading
-            headline(ui.string(title), Type.TITLE, Space.L).gravity = Gravity.CENTER
-            if (!heard) return@apply
-            // Only for a laptop that lists its apps; the one thing here that fills the grid from this side.
-            onAddFromLaptop?.let { open ->
-                add(ui.button(ui.string(R.string.apps_add_from_laptop), Ui.Style.FILLED, open), Space.XL)
-            }
+        // AND-A-21: a list still on its way is not an empty one.
+        val column = macroEmpty(ui, holder, if (heard) R.string.macros_empty_title else R.string.macros_loading)
+        if (!heard) return
+        // Only for a laptop that lists its apps; the one thing here that fills the grid from this side.
+        onAddFromLaptop?.let { open ->
+            column.add(ui.button(ui.string(R.string.apps_add_from_laptop), Ui.Style.FILLED, open), Space.XL)
         }
     }
 
     /** The bitmap for a slot, or null when there is none or the bytes are not a picture after all. */
     private fun decode(png: ByteArray?): BitmapDrawable? = iconDrawable(ui, png)
-
-    /** The empty state's picture: the macro glyph, dim, on a rounded card tile. */
-    private fun emptyTile(): View =
-        FrameLayout(ui.context).apply {
-            background = ui.rounded(ui.palette.card, Space.PANEL_RADIUS)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            addView(
-                ImageView(ui.context).apply {
-                    setImageResource(R.drawable.ic_macro)
-                    imageTintList = ColorStateList.valueOf(ui.palette.dim)
-                },
-                FrameLayout.LayoutParams(ui.dp(EMPTY_ICON_DP), ui.dp(EMPTY_ICON_DP), Gravity.CENTER),
-            )
-        }
 }
+
+/** A keyboard, T or terminal on a card: the picture of a Shortcut, Text or Command macro with none; else null. */
+internal fun macroGlyph(
+    ui: Ui,
+    kind: MacroKind?,
+): Drawable? {
+    val icon =
+        when (kind) {
+            MacroKind.SHORTCUT -> R.drawable.ic_set_keyboard
+            MacroKind.TEXT -> R.drawable.ic_set_type
+            MacroKind.COMMAND -> R.drawable.ic_set_terminal
+            else -> return null
+        }
+    val glyph = checkNotNull(ui.context.getDrawable(icon)).mutate().apply { setTint(ui.palette.ink) }
+    val back = ui.rounded(ui.palette.card, Space.TILE_RADIUS)
+    return InsetDrawable(LayerDrawable(arrayOf(back, InsetDrawable(glyph, GLYPH_INSET))), CARD_INSET)
+}
+
+/**
+ * A macro grid's empty state in [holder]: the macro glyph, dim on a rounded card tile, over the [title] string. The
+ * column is returned for a way to fill the grid to go under it.
+ */
+internal fun macroEmpty(
+    ui: Ui,
+    holder: LinearLayout,
+    title: Int,
+): Column =
+    Column(ui, holder).apply {
+        val tile =
+            FrameLayout(ui.context).apply {
+                background = ui.rounded(ui.palette.card, Space.PANEL_RADIUS)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                addView(
+                    ImageView(ui.context).apply {
+                        setImageResource(R.drawable.ic_macro)
+                        imageTintList = ColorStateList.valueOf(ui.palette.dim)
+                    },
+                    FrameLayout.LayoutParams(ui.dp(EMPTY_ICON_DP), ui.dp(EMPTY_ICON_DP), Gravity.CENTER),
+                )
+            }
+        add(tile, width = ui.dp(EMPTY_TILE_DP), height = ui.dp(EMPTY_TILE_DP))
+        headline(ui.string(title), Type.TITLE, Space.L).gravity = Gravity.CENTER
+    }
 
 /**
  * The picture [png] holds, ready to draw, or null when there is none or the bytes are not a picture after all. Shared

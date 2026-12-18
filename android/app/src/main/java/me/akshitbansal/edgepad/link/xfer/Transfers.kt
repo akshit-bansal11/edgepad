@@ -12,6 +12,7 @@ import android.provider.OpenableColumns
 import me.akshitbansal.edgepad.link.Laptop
 import me.akshitbansal.edgepad.link.LinkHooks
 import me.akshitbansal.edgepad.link.ManagedLink
+import me.akshitbansal.edgepad.link.PhoneFeatures
 import me.akshitbansal.edgepad.link.Target
 import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.net.LinkKeys
@@ -80,13 +81,9 @@ object Transfers {
         }
     }
 
-    /**
-     * Whether `bigfiles` is in force with a laptop that named [laptopFeatures]: only when both ends name it. This phone
-     * does not name it yet and sends no TEXT 49; its token goes in last, once the laptops take it, so until then every
-     * transfer keeps the plain digest and the 2 GiB cap.
-     */
+    /** Whether `bigfiles` is in force with a laptop that named [laptopFeatures]: only when both ends name it. */
     internal fun bigFilesWith(laptopFeatures: Set<Feature>): Boolean =
-        NAMES_BIG_FILES && Feature.BIG_FILES in laptopFeatures
+        PhoneFeatures.on(Feature.BIG_FILES, laptopFeatures)
 
     /** The transfers of [laptop]'s current link, or null when it has none. */
     fun link(laptop: Laptop): Link? = laptop.link?.let { links[it] }
@@ -464,7 +461,6 @@ object Transfers {
     }
 
     private const val MAX_ID = 255
-    private const val NAMES_BIG_FILES = false
     private const val RECEIVE_END_MS = 2_000L
     private const val REARM_MS = 1_000L
 }

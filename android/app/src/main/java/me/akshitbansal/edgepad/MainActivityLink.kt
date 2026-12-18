@@ -220,6 +220,16 @@ internal fun MainActivity.linkFrame(
             }
         }
     }
+    // The paged list the same way: a page fills the tiles showing, a new list starts the pages over.
+    val list = macroList
+    if (list != null && frame is Frame.Text) {
+        when (frame.kind) {
+            TextKind.MACRO_PAGE.id -> list.pageArrived()
+            TextKind.MACROS.id -> list.listChanged()
+            TextKind.MACRO_ICON.id -> list.iconArrived(state.lastIcon)
+            TextKind.MACRO_OPEN.id -> list.openChanged()
+        }
+    }
 }
 
 /** The manager has already decided what comes next: [Laptop.reconnecting], or a quick retry on its timer. */

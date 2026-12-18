@@ -590,6 +590,8 @@
   <string name="macros_all">すべて</string>
   <string name="macros_scene_launch">すべて起動</string>
   <string name="macros_scene_chip">シーン %1$s</string>
+  <string name="macros_search_hint">マクロを検索</string>
+  <string name="macros_no_match">一致するマクロはありません</string>
   <string name="surface_next_player">次のプレーヤー</string>
   <string name="surface_previous_player">前のプレーヤー</string>
   <string name="annotate_tool_shapes">図形</string>

@@ -615,6 +615,8 @@
   <string name="macros_all">Todas</string>
   <string name="macros_scene_launch">Abrir todas</string>
   <string name="macros_scene_chip">Escena %1$s</string>
+  <string name="macros_search_hint">Buscar macros</string>
+  <string name="macros_no_match">Ninguna macro coincide</string>
   <string name="surface_next_player">Reproductor siguiente</string>
   <string name="surface_previous_player">Reproductor anterior</string>
   <string name="annotate_tool_shapes">Formas</string>

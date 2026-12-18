@@ -61,6 +61,7 @@ import me.akshitbansal.edgepad.screens.DeviceRef
 import me.akshitbansal.edgepad.screens.DeviceSource
 import me.akshitbansal.edgepad.screens.GamepadScreen
 import me.akshitbansal.edgepad.screens.LiveBatteries
+import me.akshitbansal.edgepad.screens.MacroListScreen
 import me.akshitbansal.edgepad.screens.MacroScreen
 import me.akshitbansal.edgepad.screens.PermissionSheet
 import me.akshitbansal.edgepad.screens.PickerScreen
@@ -284,6 +285,9 @@ class MainActivity :
 
     /** The macro grid while it is the screen, so a new list or a finished icon can be handed to it. */
     internal var macros: MacroScreen? = null
+
+    /** The paged macro list while it is the screen, for a laptop that pages it (FEATURE macrolist on both ends). */
+    internal var macroList: MacroListScreen? = null
 
     /** True from MACROS_WATCH until the one MACROS_UNWATCH that answers it, however the grid is left. */
     internal var watchingMacros = false

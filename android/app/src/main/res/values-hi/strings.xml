@@ -599,6 +599,8 @@
   <string name="macros_all">सभी</string>
   <string name="macros_scene_launch">सभी चलाएँ</string>
   <string name="macros_scene_chip">सीन %1$s</string>
+  <string name="macros_search_hint">मैक्रो खोजें</string>
+  <string name="macros_no_match">कोई मैक्रो मेल नहीं खाता</string>
   <string name="surface_next_player">अगला प्लेयर</string>
   <string name="surface_previous_player">पिछला प्लेयर</string>
   <string name="annotate_tool_shapes">आकृतियाँ</string>

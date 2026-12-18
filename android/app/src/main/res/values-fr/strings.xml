@@ -613,6 +613,8 @@
   <string name="macros_all">Toutes</string>
   <string name="macros_scene_launch">Tout lancer</string>
   <string name="macros_scene_chip">Scène %1$s</string>
+  <string name="macros_search_hint">Rechercher des macros</string>
+  <string name="macros_no_match">Aucune macro ne correspond</string>
   <string name="surface_next_player">Lecteur suivant</string>
   <string name="surface_previous_player">Lecteur précédent</string>
   <string name="annotate_tool_shapes">Formes</string>

@@ -594,6 +594,8 @@
   <string name="macros_all">Tümü</string>
   <string name="macros_scene_launch">Tümünü başlat</string>
   <string name="macros_scene_chip">Sahne %1$s</string>
+  <string name="macros_search_hint">Makro ara</string>
+  <string name="macros_no_match">Eşleşen makro yok</string>
   <string name="surface_next_player">Sonraki oynatıcı</string>
   <string name="surface_previous_player">Önceki oynatıcı</string>
   <string name="annotate_tool_shapes">Şekiller</string>

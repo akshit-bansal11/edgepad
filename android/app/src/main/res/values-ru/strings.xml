@@ -626,6 +626,8 @@
   <string name="macros_all">Все</string>
   <string name="macros_scene_launch">Запустить все</string>
   <string name="macros_scene_chip">Сцена %1$s</string>
+  <string name="macros_search_hint">Поиск макросов</string>
+  <string name="macros_no_match">Нет подходящих макросов</string>
   <string name="surface_next_player">Следующий плеер</string>
   <string name="surface_previous_player">Предыдущий плеер</string>
   <string name="annotate_tool_shapes">Фигуры</string>
