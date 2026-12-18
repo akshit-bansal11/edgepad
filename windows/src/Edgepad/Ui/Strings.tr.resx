@@ -932,4 +932,10 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="AutoLock_Text" xml:space="preserve">
     <value>Bu dizüstü bilgisayar {0} saniye içinde kilitlenecek.</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>&amp;Bırakma dairesi</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>{0} cihazına gönder</value>
+  </data>
 </root>

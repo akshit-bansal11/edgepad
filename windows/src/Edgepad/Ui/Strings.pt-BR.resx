@@ -942,4 +942,10 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="AutoLock_Text" xml:space="preserve">
     <value>Este notebook será bloqueado em {0} segundos.</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>&amp;Círculo para soltar</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Enviar para {0}</value>
+  </data>
 </root>

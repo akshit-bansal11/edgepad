@@ -923,4 +923,10 @@
   <data name="AutoLock_Text" xml:space="preserve">
     <value>Deze laptop wordt over {0} seconden vergrendeld.</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Neerzet&amp;cirkel</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Naar {0} sturen</value>
+  </data>
 </root>

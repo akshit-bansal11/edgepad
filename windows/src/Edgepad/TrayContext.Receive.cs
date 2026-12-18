@@ -20,6 +20,22 @@ internal sealed partial class TrayContext
         }
     }
 
+    /// <summary>Files and folders dropped on the drop circle: the same checks and queue as Send a file.</summary>
+    private void SendDropped(IReadOnlyList<string> paths)
+    {
+        var (valid, skipped) = SendPipe.ValidateAll(paths);
+        SendFiles(valid, skipped);
+    }
+
+    /// <summary>The drop circle's watch follows the phone and the switch. UI thread.</summary>
+    private void ArmDropCircle() => dragWatch.Arm(wasConnected && dropCircleSetting.Enabled ? PhoneLabel() : null);
+
+    private void SaveDropCircle(bool on)
+    {
+        SaveSwitch(dropCircleSetting, on);
+        ArmDropCircle();
+    }
+
     /// <summary>Queues files for the phone; a second call while one batch runs adds to it. UI thread.</summary>
     private void SendFiles(IReadOnlyList<string> paths, int skipped)
     {

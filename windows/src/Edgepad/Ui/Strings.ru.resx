@@ -942,4 +942,10 @@
   <data name="AutoLock_Text" xml:space="preserve">
     <value>Ноутбук заблокируется через {0} с.</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>&amp;Круг для перетаскивания</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Отправить на {0}</value>
+  </data>
 </root>

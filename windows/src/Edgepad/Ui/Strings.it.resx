@@ -942,4 +942,10 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
   <data name="AutoLock_Text" xml:space="preserve">
     <value>Questo portatile si blocca tra {0} secondi.</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Cerchio di &amp;rilascio</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Invia a {0}</value>
+  </data>
 </root>

@@ -942,4 +942,10 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="AutoLock_Text" xml:space="preserve">
     <value>Cet ordinateur se verrouille dans {0} secondes.</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>&amp;Cercle de dépôt</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Envoyer à {0}</value>
+  </data>
 </root>

@@ -942,4 +942,10 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="AutoLock_Text" xml:space="preserve">
     <value>このノート PC は {0} 秒後にロックされます。</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>ドロップサークル(&amp;R)</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>{0} に送信</value>
+  </data>
 </root>

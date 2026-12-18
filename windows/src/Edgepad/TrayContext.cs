@@ -58,6 +58,12 @@ internal sealed partial class TrayContext : ApplicationContext
 
     // An ampersand marks the row's access key (Windows menu convention); each letter is used once.
     private readonly MenuRow startWithWindows = new(Strings.Menu_StartWithWindows, Icons.Power) { CheckOnClick = true, Switch = true };
+
+    // Drop circle, on by default: armed only while a phone is connected (M9).
+    private readonly MenuRow dropCircleRow = new(Strings.Menu_DropCircle, Icons.Download) { CheckOnClick = true, Switch = true };
+    private readonly DropCircleSetting dropCircleSetting;
+    private readonly DragWatch dragWatch;
+
     private readonly MenuRow macrosRow = new(Strings.Menu_Macros, Icons.Macro);
     private readonly MenuRow securityRow = new(Strings.Menu_Security, Icons.Smartphone);
     private readonly MenuRow integrationsRow = new(Strings.Menu_Stats, Icons.ChartColumn);
@@ -243,6 +249,8 @@ internal sealed partial class TrayContext : ApplicationContext
         hotkeySetting = ClipboardHotkeySetting.ForCurrentUser(pin.Folder);
         phoneNotifySetting = PhoneNotifySetting.In(pin.Folder);
         laptopNotifySetting = LaptopNotifySetting.In(pin.Folder);
+        dropCircleSetting = DropCircleSetting.In(pin.Folder);
+        dragWatch = new DragWatch(SendDropped);
         updateSetting = UpdateSetting.ForCurrentUser(pin.Folder);
         updateChoice = new UpdateChoice(Path.Combine(pin.Folder, "update-choice.txt"));
 
@@ -259,6 +267,7 @@ internal sealed partial class TrayContext : ApplicationContext
         // Click, not CheckedChanged: the menu sets Checked from the registry each time it opens, and that must
         // read the key without writing it back — least of all deleting it after a failed read.
         startWithWindows.Click += (_, _) => SaveStartWithWindows(startWithWindows.Checked);
+        dropCircleRow.Click += (_, _) => SaveDropCircle(dropCircleRow.Checked);
         sendFileRow.Click += (_, _) => PickAndSendFile();
         transfersRow.Click += (_, _) => RevealTransfers();
         macrosRow.Click += (_, _) => MacroEditor.Show(macros);
@@ -303,6 +312,7 @@ internal sealed partial class TrayContext : ApplicationContext
         // The rows set once and left alone live one level down, so the menu itself is the things used every day.
         // Three groups: the switches, the update rows, the links; then, only when it can be used, the elevation row.
         settingsMenu.Items.Add(startWithWindows);
+        settingsMenu.Items.Add(dropCircleRow);
         settingsMenu.Items.Add(new MenuSeparator());
         settingsMenu.Items.Add(checkUpdates);
         settingsMenu.Items.Add(Row(Strings.Menu_CheckUpdatesNow, Icons.Refresh, () => _ = CheckNowAsync()));
@@ -369,6 +379,7 @@ internal sealed partial class TrayContext : ApplicationContext
         menu.Opening += (_, _) =>
         {
             startWithWindows.Checked = RunAtLogin.IsEnabled;
+            dropCircleRow.Checked = dropCircleSetting.Enabled;
             transfersRow.Available = feed.View.Phase == TransferPhase.Running;
             developerRow.Checked = integrations.Settings.Flag(IntegrationSettings.Developer);
             securityRow.Hint = SecurityWindow.LevelName(pin.Level);
@@ -689,6 +700,7 @@ internal sealed partial class TrayContext : ApplicationContext
         }
 
         wasConnected = connected;
+        ArmDropCircle();
         if (!connected && inputBlocked)
         {
             // The refusal belonged to the session that just ended.
@@ -938,6 +950,8 @@ internal sealed partial class TrayContext : ApplicationContext
 
             menu.Dispose();
             startWithWindows.Dispose();
+            dropCircleRow.Dispose();
+            dragWatch.Dispose();
             sendFileRow.Dispose();
             pairPhoneRow.Dispose();
             qrPairRow.Dispose();

@@ -942,4 +942,10 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="AutoLock_Text" xml:space="preserve">
     <value>Este portátil se bloquea en {0} segundos.</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>&amp;Círculo para soltar</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Enviar a {0}</value>
+  </data>
 </root>

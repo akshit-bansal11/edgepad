@@ -157,12 +157,12 @@ internal sealed partial class WindowsForeground(SynchronizationContext ui) : IFo
     }
 
     [LibraryImport("user32.dll")]
-    private static unsafe partial nint SetWinEventHook(
+    internal static unsafe partial nint SetWinEventHook(
         uint eventMin, uint eventMax, nint module, delegate* unmanaged<nint, uint, nint, int, int, uint, uint, void> callback, uint processId, uint threadId, uint flags);
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
-    private static partial bool UnhookWinEvent(nint hook);
+    internal static partial bool UnhookWinEvent(nint hook);
 
     [LibraryImport("user32.dll")]
     private static partial uint GetWindowThreadProcessId(nint window, out uint processId);

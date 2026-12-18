@@ -942,4 +942,10 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="AutoLock_Text" xml:space="preserve">
     <value>Ten laptop zablokuje się za {0} s.</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>&amp;Koło upuszczania</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Wyślij do {0}</value>
+  </data>
 </root>
