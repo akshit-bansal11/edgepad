@@ -1,0 +1,183 @@
+import XCTest
+
+@testable import EdgepadCore
+
+final class AutoLockMachineTests: XCTestCase {
+    private static let start: Int64 = 1_000_000
+    private static let countdown = AutoLockMachine.countdownMs
+
+    private let machine = AutoLockMachine()
+
+    override func setUp() {
+        super.setUp()
+        machine.enabled = true
+    }
+
+    func testGoodbyeNeverCounts() {
+        machine.onSessionEnded(.goodbye, nowMs: Self.start)
+
+        XCTAssertEqual(machine.state, .idle)
+        XCTAssertEqual(machine.poll(nowMs: Self.start + Self.countdown), .none)
+    }
+
+    func testALostLinkCountsThirtySecondsThenLocks() {
+        machine.onSessionEnded(.lost, nowMs: Self.start)
+
+        XCTAssertEqual(machine.state, .counting)
+        XCTAssertEqual(machine.secondsLeft(nowMs: Self.start), 30)
+        XCTAssertEqual(machine.poll(nowMs: Self.start + Self.countdown - 1), .none)
+        XCTAssertEqual(machine.secondsLeft(nowMs: Self.start + Self.countdown - 1), 1)
+        XCTAssertEqual(machine.poll(nowMs: Self.start + Self.countdown), .lock)
+        XCTAssertEqual(machine.state, .locked)
+    }
+
+    func testLocalInputCancels() {
+        machine.onSessionEnded(.lost, nowMs: Self.start)
+        machine.onLocalInput()
+
+        XCTAssertEqual(machine.state, .idle)
+        XCTAssertEqual(machine.poll(nowMs: Self.start + Self.countdown), .none)
+    }
+
+    func testTheLinkComingBackCancelsAndClearsTheSwitch() {
+        machine.onSessionEnded(.lost, nowMs: Self.start)
+        machine.onLinkBack()
+
+        XCTAssertEqual(machine.state, .idle)
+        XCTAssertFalse(machine.enabled)
+        XCTAssertEqual(machine.poll(nowMs: Self.start + Self.countdown), .none)
+    }
+
+    func testASuspendWithinTheLastMinuteSkips() {
+        machine.onSuspend(nowMs: Self.start)
+        machine.onSessionEnded(.lost, nowMs: Self.start + AutoLockMachine.suspendWindowMs - 1)
+
+        XCTAssertEqual(machine.state, .idle)
+
+        machine.onSessionEnded(.lost, nowMs: Self.start + AutoLockMachine.suspendWindowMs)
+
+        XCTAssertEqual(machine.state, .counting)
+    }
+
+    func testReplacedRefusedAndNoHandshakeSkip() {
+        machine.onSessionEnded(.replaced, nowMs: Self.start)
+        machine.onSessionEnded(.refused, nowMs: Self.start)
+        machine.onSessionEnded(.noHandshake, nowMs: Self.start)
+
+        XCTAssertEqual(machine.state, .idle)
+    }
+
+    func testSwitchedOffSkips() {
+        machine.enabled = false
+        machine.onSessionEnded(.lost, nowMs: Self.start)
+
+        XCTAssertEqual(machine.state, .idle)
+    }
+
+    func testPollAfterLockReturnsNone() {
+        machine.onSessionEnded(.lost, nowMs: Self.start)
+        XCTAssertEqual(machine.poll(nowMs: Self.start + Self.countdown), .lock)
+
+        XCTAssertEqual(machine.poll(nowMs: Self.start + Self.countdown + 1), .none)
+    }
+
+    func testALockedMacNeverCountsAgainUntilALinkIsAdmitted() {
+        machine.onSessionEnded(.lost, nowMs: Self.start)
+        _ = machine.poll(nowMs: Self.start + Self.countdown)
+
+        machine.onSessionEnded(.lost, nowMs: Self.start + Self.countdown)
+        XCTAssertEqual(machine.state, .locked)
+
+        machine.onLinkBack()
+        machine.enabled = true
+        machine.onSessionEnded(.lost, nowMs: Self.start + Self.countdown)
+        XCTAssertEqual(machine.state, .counting)
+    }
+}
+
+/// The app's wiring: the end causes the host feeds in, and which phone coming back cancels.
+final class AutoLockWatchTests: XCTestCase {
+    private static let now: Int64 = 5_000
+    private static let phone = "AA:BB:CC:DD:EE:FF"
+
+    private let watch = AutoLockWatch()
+
+    override func setUp() {
+        super.setUp()
+        watch.machine.enabled = true
+    }
+
+    func testThePhoneInUseLostWithoutGoodbyeCounts() {
+        XCTAssertTrue(watch.ended(address: Self.phone, live: true, current: true, goodbye: false, nowMs: Self.now))
+    }
+
+    func testGoodbyeNeverCounts() {
+        XCTAssertFalse(watch.ended(address: Self.phone, live: true, current: true, goodbye: true, nowMs: Self.now))
+        XCTAssertEqual(watch.machine.state, .idle)
+    }
+
+    func testAReplacedPhoneAndAnUnfinishedHandshakeNeverCount() {
+        XCTAssertFalse(watch.ended(address: Self.phone, live: true, current: false, goodbye: false, nowMs: Self.now))
+        XCTAssertFalse(watch.ended(address: Self.phone, live: false, current: false, goodbye: false, nowMs: Self.now))
+        XCTAssertEqual(SessionEnd.of(live: false, current: true, goodbye: false), .noHandshake)
+    }
+
+    func testTheSamePhoneComingBackCancelsWhateverItsCase() {
+        _ = watch.ended(address: Self.phone, live: true, current: true, goodbye: false, nowMs: Self.now)
+        watch.admitted(address: Self.phone.lowercased())
+
+        XCTAssertEqual(watch.machine.state, .idle)
+        XCTAssertFalse(watch.machine.enabled)
+    }
+
+    func testAnotherPhoneLeavesTheCountdownRunningAndTheSwitchOff() {
+        _ = watch.ended(address: Self.phone, live: true, current: true, goodbye: false, nowMs: Self.now)
+        watch.admitted(address: "11:22:33:44:55:66")
+
+        XCTAssertEqual(watch.machine.state, .counting)
+        XCTAssertFalse(watch.machine.enabled)
+        XCTAssertEqual(watch.machine.poll(nowMs: Self.now + AutoLockMachine.countdownMs), .lock)
+    }
+
+    func testAnyPhoneAdmittedAfterTheLockClearsIt() {
+        _ = watch.ended(address: Self.phone, live: true, current: true, goodbye: false, nowMs: Self.now)
+        _ = watch.machine.poll(nowMs: Self.now + AutoLockMachine.countdownMs)
+        watch.admitted(address: "11:22:33:44:55:66")
+
+        XCTAssertEqual(watch.machine.state, .idle)
+    }
+}
+
+/// CONTROL AUTO_LOCK and ACTION GOODBYE reach the app's handlers and never the input.
+final class AutoLockDispatchTests: XCTestCase {
+    private let input = FakeInput()
+
+    private lazy var dispatcher = Dispatcher(
+        input: input, speakers: FakeLevel(level: Level(percent: 50, muted: false)),
+        microphone: FakeLevel(level: Level(percent: 50, muted: false)), brightness: FakeBrightness(level: 50),
+        display: FakeDisplay(rates: [60], current: 0))
+
+    func testTheAutoLockValueReachesTheAppAndAnythingElseIsDropped() {
+        var seen: [Bool] = []
+        dispatcher.handle(.setValue(control: ControlId.autoLock.rawValue, value: 1))
+        dispatcher.autoLock = { seen.append($0) }
+        dispatcher.handle(.setValue(control: ControlId.autoLock.rawValue, value: 1))
+        dispatcher.handle(.setValue(control: ControlId.autoLock.rawValue, value: 0))
+        dispatcher.handle(.setValue(control: ControlId.autoLock.rawValue, value: 2))
+
+        XCTAssertEqual(dispatcher.dropped, 2)
+        XCTAssertEqual(seen, [true, false])
+        XCTAssertEqual(input.calls, [])
+    }
+
+    func testGoodbyeReachesTheAppAndNeverTheInput() {
+        var goodbyes = 0
+        dispatcher.handle(.runAction(id: ActionId.goodbye.rawValue))
+        dispatcher.goodbye = { goodbyes += 1 }
+        dispatcher.handle(.runAction(id: ActionId.goodbye.rawValue))
+
+        XCTAssertEqual(dispatcher.dropped, 1)
+        XCTAssertEqual(goodbyes, 1)
+        XCTAssertEqual(input.calls, [])
+    }
+}

@@ -69,6 +69,12 @@ final class SessionHost {
     private var names: [String: String] = [:]
     /// The way each admitted phone came, for the status line.
     private var links: [String: String] = [:]
+    /// The countdown to locking this Mac after the phone's link is lost, which outlives the session that started it.
+    private let autoLock = AutoLockOverlay()
+    /// The sessions whose phone sent GOODBYE: their end is never a lost link.
+    private var saidGoodbye: Set<ObjectIdentifier> = []
+    /// True while this Mac ends its own sessions (quit, a hold, Forget): the owner is here, so nothing counts down.
+    private var endingLocally = false
     /// Whether macOS is discarding this Mac's input (no Accessibility trust); set by the app, read for TEXT 18.
     var inputBlocked: () -> Bool = { false }
 
@@ -320,6 +326,15 @@ final class SessionHost {
             onEnded: { [weak self] ended in self?.sessionEnded(ended) },
             makeDashboard: makeDashboard,
             setDeveloper: setDeveloper)
+        // Set here, so the session names FEATURE autolock; only the phone in use moves the switch.
+        dispatcher.autoLock = { [weak self, weak session] on in
+            guard let self, let session, self.current === session else { return }
+            self.autoLock.setEnabled(on)
+        }
+        dispatcher.goodbye = { [weak self, weak session] in
+            guard let session else { return }
+            self?.saidGoodbye.insert(ObjectIdentifier(session))
+        }
         candidates.append((session: session, transport: transport, shownAs: shownAs, link: link))
         fileTransfers[ObjectIdentifier(session)] = (fileSender, fileReceiver)
 
@@ -355,6 +370,8 @@ final class SessionHost {
 
     /// Ends the phone in use and every connection still in its handshake.
     private func endAll() {
+        endingLocally = true
+        defer { endingLocally = false }
         current?.end()
         for candidate in candidates {
             candidate.session.end()
@@ -448,6 +465,7 @@ final class SessionHost {
                 reason: "A phone is controlling this Mac")
         }
         previous?.end()
+        autoLock.admitted(candidate.address)
         // Once per connection: the phone has proved itself and been admitted.
         onVerified?(candidate.address)
         return true
@@ -457,6 +475,10 @@ final class SessionHost {
     /// in use, which the candidate's question or refusal replaced.
     private func sessionEnded(_ ended: Session) {
         fileTransfers[ObjectIdentifier(ended)] = nil
+        let goodbye = saidGoodbye.remove(ObjectIdentifier(ended)) != nil
+        if !endingLocally {
+            autoLock.ended(address: ended.address, live: ended.isLive, current: current === ended, goodbye: goodbye)
+        }
         if current === ended {
             current = nil
             endActivity()

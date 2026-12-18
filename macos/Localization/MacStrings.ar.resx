@@ -797,6 +797,9 @@
   <data name="Note_Reply" xml:space="preserve">
     <value>رد</value>
   </data>
+  <data name="AutoLock_Countdown" xml:space="preserve">
+    <value>سيتم قفل جهاز Mac هذا خلال %1$@ ث</value>
+  </data>
   <data name="Macro_Kind" xml:space="preserve">
     <value>النوع</value>
   </data>

@@ -797,6 +797,9 @@
   <data name="Note_Reply" xml:space="preserve">
     <value>Yanıtla</value>
   </data>
+  <data name="AutoLock_Countdown" xml:space="preserve">
+    <value>Bu Mac %1$@ sn içinde kilitlenecek</value>
+  </data>
   <data name="Macro_Kind" xml:space="preserve">
     <value>Tür</value>
   </data>

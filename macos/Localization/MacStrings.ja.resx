@@ -797,6 +797,9 @@
   <data name="Note_Reply" xml:space="preserve">
     <value>返信</value>
   </data>
+  <data name="AutoLock_Countdown" xml:space="preserve">
+    <value>%1$@ 秒後にこの Mac をロックします</value>
+  </data>
   <data name="Macro_Kind" xml:space="preserve">
     <value>種類</value>
   </data>

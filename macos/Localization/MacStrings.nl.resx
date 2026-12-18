@@ -797,6 +797,9 @@
   <data name="Note_Reply" xml:space="preserve">
     <value>Beantwoorden</value>
   </data>
+  <data name="AutoLock_Countdown" xml:space="preserve">
+    <value>Deze Mac wordt over %1$@ s vergrendeld</value>
+  </data>
   <data name="Macro_Kind" xml:space="preserve">
     <value>Soort</value>
   </data>

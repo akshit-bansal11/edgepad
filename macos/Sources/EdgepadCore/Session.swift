@@ -786,6 +786,10 @@ public final class Session {
         if dispatcher.macros != nil {
             features.append(Feature.macroFolders.rawValue)
         }
+        // The phone sends AUTO_LOCK only to a Mac that names it, and only the app's auto-lock can take it.
+        if dispatcher.autoLock != nil {
+            features.append(Feature.autoLock.rawValue)
+        }
         // Files past 2 GiB on Wi-Fi and USB, checked a block at a time; in force only when the phone names it too.
         if dispatcher.transfers != nil {
             features.append(Feature.bigFiles.rawValue)

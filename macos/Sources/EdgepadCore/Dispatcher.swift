@@ -7,6 +7,8 @@ public final class Dispatcher {
     private static let maxButton: UInt8 = 2
     private static let zoomStep = Int(ScrollAccumulator.wireUnitsPerNotch)
     private static let brightnessStep = 10
+    /// Lock Screen, for the phone's LOCK and for the app's auto-lock alike.
+    public static let lockChord: [MacKey] = [.control, .command, .q]
 
     private let input: InputSink
     private let speakers: LevelControl
@@ -154,6 +156,14 @@ public final class Dispatcher {
     /// Told the phone's SPEED_TEST, true to start one test and false to cancel the running one. Set by the session;
     /// without one, or for a larger value, SPEED_TEST is dropped and counted.
     public var speedTest: ((Bool) -> Void)?
+
+    /// Told the phone's AUTO_LOCK, true for 1 and false for 0. Set by the app, which then names FEATURE autolock;
+    /// without one, or for a larger value, AUTO_LOCK is dropped and counted.
+    public var autoLock: ((Bool) -> Void)?
+
+    /// Told when the phone sends GOODBYE, so its session ends as a goodbye and never as a lost link. Set by the app;
+    /// without one, GOODBYE is dropped and counted.
+    public var goodbye: (() -> Void)?
 
     /// Told the phone's DASH_WATCH, 0 to 63. Set by the session once it names a dashboard feature; without one, or for
     /// a larger value, DASH_WATCH is dropped and counted.
@@ -378,7 +388,7 @@ public final class Dispatcher {
         case .micMuteToggle:
             return microphone.toggleMute()
         case .lock:
-            input.chord([.control, .command, .q])
+            input.chord(Self.lockChord)
         case .taskView:
             // Mission Control.
             input.chord([.control, .upArrow])
@@ -413,8 +423,8 @@ public final class Dispatcher {
         case .screenPeek:
             return screenPeek?() ?? false
         case .goodbye:
-            // Not built on the Mac yet, so it is dropped and counted.
-            return false
+            guard let goodbye else { return false }
+            goodbye()
         case .navBack:
             // The mouse's Back button: browsers, Finder and most apps read Command+[ as Back.
             input.chord([.command, .leftBracket])
@@ -550,8 +560,9 @@ public final class Dispatcher {
             speedTest(value == 1)
             return true
         case .autoLock:
-            // Not built on the Mac yet, so it is dropped and counted.
-            return false
+            guard let autoLock, value <= 1 else { return false }
+            autoLock(value == 1)
+            return true
         }
     }
 }
