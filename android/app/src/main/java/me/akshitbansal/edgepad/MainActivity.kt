@@ -448,7 +448,7 @@ class MainActivity :
             override fun run() {
                 when (lingerAction(LinkHooks.sharing.get())) {
                     LingerAction.WAIT -> handler.postDelayed(this, SHARE_RECHECK_MS)
-                    LingerAction.CLOSE -> manager.closeAll(LaptopLink.Cause.ENDED)
+                    LingerAction.CLOSE -> manager.closeAll(LaptopLink.Cause.ENDED, goodbye = false)
                 }
             }
         }
