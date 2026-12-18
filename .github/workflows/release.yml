@@ -19,7 +19,8 @@ name: Release
 #
 # The signing key is kept away from the build. Gradle builds the APK unsigned, running every plugin and
 # dependency it downloads with no key anywhere on the machine; the sign job alone decrypts the key, on a
-# fresh runner that builds nothing and runs no action but the two artifact ones. The key's secrets live in
+# fresh runner that builds nothing and runs no action but the two artifact ones, plus SignPath's once the
+# owner has set it up (it signs the Windows exe, and holds only SignPath's token, never the APK key). The key's secrets live in
 # the `release` environment, which waits for the owner's approval before that job may read them, a draft
 # as much as a tag, so a workflow edited on some branch cannot reach them unattended. The key's only other copy is one folder on
 # the owner's laptop.
@@ -120,12 +121,18 @@ jobs:
           retention-days: 7
 
   sign:
-    needs: android
+    needs: [android, windows]
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     # Holds the two key secrets, and makes the job wait for the owner's approval before it can read them.
     environment: release
+    # The SignPath action reads the uploaded artifact back through the API with this token.
+    permissions:
+      actions: read
     env:
+      # The exe is signed through SignPath only when the owner has set the project up: with no token the
+      # SignPath steps are skipped and the exe goes out unsigned, exactly as before.
+      HAS_SIGNPATH: ${{ secrets.SIGNPATH_API_TOKEN != '' }}
       # SHA-256 of the release signing certificate (public; read from the v4.0.0 APK). If the owner ever rotates
       # the key on purpose, replace it with the new "certificate SHA-256 digest" that apksigner prints.
       EXPECTED_CERT_SHA256: 84106046e6b755e3baf9f6dffe2c367fab6d91ece42d7a5d383ce3dce7f8a73e
@@ -184,6 +191,42 @@ jobs:
           path: |
             Edgepad.apk
             Edgepad-store.apk
+          if-no-files-found: error
+      # Windows exe through SignPath. The action takes a GitHub artifact id, so the unsigned exe is uploaded again
+      # under its own name; the signed one then replaces the `exe` artifact before the stage job takes its sums.
+      - name: Fetch the unsigned exe
+        if: ${{ env.HAS_SIGNPATH == 'true' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: exe
+          path: exe-unsigned
+      - name: Upload the unsigned exe for SignPath
+        id: exe-unsigned
+        if: ${{ env.HAS_SIGNPATH == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: exe-unsigned
+          path: exe-unsigned/Edgepad.exe
+          if-no-files-found: error
+          retention-days: 1
+      - name: Sign the exe with SignPath
+        if: ${{ env.HAS_SIGNPATH == 'true' }}
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3.3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORG_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY }}
+          github-artifact-id: ${{ steps.exe-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: exe-signed
+      - name: Upload the signed exe
+        if: ${{ env.HAS_SIGNPATH == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: exe
+          path: exe-signed/Edgepad.exe
+          overwrite: true
           if-no-files-found: error
 
   windows:
