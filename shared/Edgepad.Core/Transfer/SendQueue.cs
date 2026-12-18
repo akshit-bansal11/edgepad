@@ -18,11 +18,12 @@ internal sealed class SendQueue(
     Func<string, long?> sizeOf,
     Func<bool>? pauseCurrent = null,
     Func<bool>? resumeCurrent = null,
-    CancellationToken sessionEnded = default)
+    CancellationToken sessionEnded = default,
+    Func<SendItem, ulong, CancellationToken, Task<XferCode?>>? sendItem = null)
 {
     private readonly Lock gate = new();
-    private readonly Queue<string> pending = new();
-    private readonly List<string> failedPaths = [];
+    private readonly Queue<SendItem> pending = new();
+    private readonly List<SendItem> failedItems = [];
 
     private bool running;
     private bool cancelled;
@@ -60,31 +61,49 @@ internal sealed class SendQueue(
         {
             lock (gate)
             {
-                return failedPaths.ToArray();
+                return [.. failedItems.Select(i => i.Path)];
             }
         }
     }
 
-    /// <summary>Starts a batch when none runs; otherwise adds to the one running. <paramref name="skipped"/> is shown only.</summary>
-    public void Enqueue(IReadOnlyList<string> paths, int skipped = 0)
+    /// <summary>The files of the last batch that did not arrive, with the names they were sent under, for a Retry of a folder.</summary>
+    public IReadOnlyList<SendItem> FailedItems
+    {
+        get
+        {
+            lock (gate)
+            {
+                return [.. failedItems];
+            }
+        }
+    }
+
+    /// <summary>Single files, each sent under its own name. See <see cref="Enqueue(IReadOnlyList{SendItem}, int)"/>.</summary>
+    public void Enqueue(IReadOnlyList<string> paths, int skipped = 0) => Enqueue([.. paths.Select(SendItem.Of)], skipped);
+
+    /// <summary>
+    /// Starts a batch when none runs; otherwise adds to the one running. <paramref name="skipped"/> is shown only. A folder's files
+    /// are items whose wire name is <c>Top/sub/file</c>; with no <c>sendItem</c> given, only the path reaches <c>sendOne</c>.
+    /// </summary>
+    public void Enqueue(IReadOnlyList<SendItem> items, int skipped = 0)
     {
         lock (gate)
         {
-            foreach (var path in paths)
+            foreach (var item in items)
             {
-                pending.Enqueue(path);
+                pending.Enqueue(item);
             }
 
             if (running)
             {
-                feed.AddToBatch(paths.Count, skipped);
+                feed.AddToBatch(items.Count, skipped);
                 return;
             }
 
             running = true;
             cancelled = false;
-            failedPaths.Clear();
-            feed.BeginBatch(sending: true, paths.Count, skipped);
+            failedItems.Clear();
+            feed.BeginBatch(sending: true, items.Count, skipped);
             completion = Task.Run(Run, CancellationToken.None);
         }
     }
@@ -177,12 +196,12 @@ internal sealed class SendQueue(
     private async Task Run()
     {
         TransferFailure? rest = null;
-        string? current = null;
+        SendItem? current = null;
         try
         {
             while (true)
             {
-                string path;
+                SendItem item = default;
                 using var cancel = new CancellationTokenSource();
                 Task? hold = null;
                 lock (gate)
@@ -205,10 +224,10 @@ internal sealed class SendQueue(
 
                     // Held: the next file waits here, outside the gate, and nothing of it starts.
                     hold = held?.Task;
-                    path = hold is null ? pending.Dequeue() : "";
                     if (hold is null)
                     {
-                        current = path;
+                        item = pending.Dequeue();
+                        current = item;
                         cancelCurrent = cancel.Cancel;
                     }
                 }
@@ -237,15 +256,15 @@ internal sealed class SendQueue(
                     continue;
                 }
 
-                var name = Path.GetFileName(path);
-                var failure = await SendOne(path, name, cancel.Token).ConfigureAwait(false);
+                var name = Path.GetFileName(item.Path);
+                var failure = await SendOne(item, name, cancel.Token).ConfigureAwait(false);
                 lock (gate)
                 {
                     cancelCurrent = null;
                     current = null;
                     if (failure is { } why)
                     {
-                        failedPaths.Add(path);
+                        failedItems.Add(item);
                         if (!TransferOutcome.ContinuesAfter(why))
                         {
                             rest = why == TransferFailure.LinkLost ? TransferFailure.LinkLost : TransferFailure.NotSent;
@@ -263,10 +282,10 @@ internal sealed class SendQueue(
             lock (gate)
             {
                 cancelCurrent = null;
-                if (current is not null)
+                if (current is { } lost)
                 {
-                    failedPaths.Add(current);
-                    feed.FileDone(Path.GetFileName(current), TransferFailure.NotSent);
+                    failedItems.Add(lost);
+                    feed.FileDone(Path.GetFileName(lost.Path), TransferFailure.NotSent);
                 }
 
                 Drain(TransferFailure.NotSent);
@@ -275,13 +294,13 @@ internal sealed class SendQueue(
         }
     }
 
-    private async Task<TransferFailure?> SendOne(string path, string name, CancellationToken cancel)
+    private async Task<TransferFailure?> SendOne(SendItem item, string name, CancellationToken cancel)
     {
         // A file can go between the Exists and the Length: that is this file unreadable, not the batch broken.
         long? known;
         try
         {
-            known = sizeOf(path);
+            known = sizeOf(item.Path);
         }
         catch (Exception e)
         {
@@ -305,7 +324,7 @@ internal sealed class SendQueue(
         feed.StartFile(name, size);
         try
         {
-            return await sendOne(path, size, cancel).ConfigureAwait(false) is { } code
+            return await (sendItem?.Invoke(item, size, cancel) ?? sendOne(item.Path, size, cancel)).ConfigureAwait(false) is { } code
                 ? TransferOutcome.Of(code)
                 : TransferFailure.LinkLost;
         }
@@ -322,10 +341,10 @@ internal sealed class SendQueue(
     // Under the gate. Every file still waiting ends as `why`.
     private void Drain(TransferFailure why)
     {
-        while (pending.TryDequeue(out var path))
+        while (pending.TryDequeue(out var item))
         {
-            failedPaths.Add(path);
-            feed.FileDone(Path.GetFileName(path), why);
+            failedItems.Add(item);
+            feed.FileDone(Path.GetFileName(item.Path), why);
         }
     }
 

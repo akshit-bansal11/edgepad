@@ -126,9 +126,10 @@ internal sealed class TransferSender(
     /// Sends <paramref name="path"/> as transfer <paramref name="id"/> (1..255). Returns <see cref="XferCode.Saved"/> when the peer
     /// has the file whole and checked; any other code is how it ended: the peer's own answer, <see cref="XferCode.Cancelled"/> when
     /// <paramref name="cancel"/> fired (the peer is told), <see cref="XferCode.TimedOut"/> or <see cref="XferCode.SessionEnded"/>.
+    /// <paramref name="wireName"/> is the name the peer gets, <c>Top/sub/file</c> for a file of a folder; the file's own name when null.
     /// A file that cannot be read, or a send that fails, throws.
     /// </summary>
-    public XferCode Send(string path, byte id, Action<ulong>? progress = null, CancellationToken cancel = default)
+    public XferCode Send(string path, byte id, Action<ulong>? progress = null, CancellationToken cancel = default, string? wireName = null)
     {
         lock (lane)
         {
@@ -157,8 +158,8 @@ internal sealed class TransferSender(
             try
             {
                 return bigFiles?.Invoke() == true
-                    ? RunBlocks(file, path, id, progress, cancel)
-                    : Run(file, Path.GetFileName(path), id, progress, null, cancel);
+                    ? RunBlocks(file, path, wireName ?? Path.GetFileName(path), id, progress, cancel)
+                    : Run(file, wireName ?? Path.GetFileName(path), id, progress, null, cancel);
             }
             finally
             {
@@ -284,7 +285,7 @@ internal sealed class TransferSender(
     /// thread from its own read of the file, while the chunks go from READY's offset at once, and is waited for only at END.
     /// A cancel, the session ending or any other way out stops it.
     /// </summary>
-    private XferCode RunBlocks(FileStream file, string path, byte id, Action<ulong>? progress, CancellationToken cancel)
+    private XferCode RunBlocks(FileStream file, string path, string name, byte id, Action<ulong>? progress, CancellationToken cancel)
     {
         // ponytail: the background read hashes the whole file, a second read of every byte, not only the blocks before a
         // resume offset; a disk outruns the link many times over. Hash only the head blocks if DT3 shows the disk is the bottleneck.
@@ -296,7 +297,7 @@ internal sealed class TransferSender(
             TaskScheduler.Default);
         try
         {
-            return Run(file, Path.GetFileName(path), id, progress, digest, cancel);
+            return Run(file, name, id, progress, digest, cancel);
         }
         finally
         {

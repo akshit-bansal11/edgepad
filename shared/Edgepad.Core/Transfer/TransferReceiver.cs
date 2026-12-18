@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Text;
 using Edgepad.Protocol;
 using static System.FormattableString;
 
@@ -34,7 +35,15 @@ internal sealed class TransferReceiver : IDisposable
     private readonly bool bluetooth;
     private readonly int blockBytes;
     private readonly Func<string, string?> volumeFormat;
+    private readonly Func<bool> folders;
+    private readonly Action<FolderAnnouncement>? folderAnnounced;
     private Active? active;
+
+    // The folder whose files are arriving: its name on the wire (the first segment), the name it was given here, the files taken.
+    private (string Wire, string Local, int Files)? folderTop;
+
+    // A folder announced over a cap: its files are refused.
+    private string? refusedTop;
 
     /// <summary>The name the failed hook gives a file whose own name could not be made safe; language-neutral.</summary>
     internal const string UnnamedFile = "…";
@@ -54,8 +63,12 @@ internal sealed class TransferReceiver : IDisposable
         Func<bool>? bigFiles = null,
         bool bluetooth = false,
         int blockBytes = BlockDigest.BlockBytes,
-        Func<string, string?>? volumeFormat = null)
+        Func<string, string?>? volumeFormat = null,
+        Func<bool>? folders = null,
+        Action<FolderAnnouncement>? folderAnnounced = null)
     {
+        this.folders = folders ?? (() => false);
+        this.folderAnnounced = folderAnnounced;
         this.bigFiles = bigFiles ?? (() => false);
         this.bluetooth = bluetooth;
         this.blockBytes = blockBytes;
@@ -92,12 +105,17 @@ internal sealed class TransferReceiver : IDisposable
         lock (gate)
         {
             DropIfIdle();
-            var name = SafeFileName.Clean(begin.Name);
+            // A "/" in the name is a file of a folder once FEATURE folders is in force (before that the name is cut to its last
+            // segment, as always). The part's key is then a hash of the whole path, so two files of one name never share a part.
+            var inFolder = begin.Name.Contains('/') && folders();
+            var relative = inFolder ? WirePath.Clean(begin.Name) : null;
+            var name = inFolder ? relative?[(relative.LastIndexOf('/') + 1)..] : SafeFileName.Clean(begin.Name);
+            var key = relative is null ? name : "folder-" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(relative)))[..32];
             if (active is { } current)
             {
                 // The same file begun again while held: the sender gave up first (its cap runs out before ours) and is
                 // back. The held transfer is let go, its part kept, and the begin resumes from it.
-                if (current.HeldSince is null || name is null || name != current.Name || begin.Size != current.Size)
+                if (current.HeldSince is null || name is null || key != current.Key || begin.Size != current.Size)
                 {
                     Reply(begin.Id, XferCode.Busy, 0);
                     return true;
@@ -109,7 +127,9 @@ internal sealed class TransferReceiver : IDisposable
             // The phone's raw name (control, format, bidi characters) never reaches the UI: the cleaned one or a stand-in.
             var shown = name ?? UnnamedFile;
             var blocks = bigFiles();
-            if (name is null || begin.Size > TransferLimits.CapFor(blocks, bluetooth))
+            var folder = relative is null ? null : Place(relative);
+            if (name is null || key is null || begin.Size > TransferLimits.CapFor(blocks, bluetooth)
+                || (relative is not null && folder is null))
             {
                 Fail(begin.Id, shown, XferCode.Rejected);
                 return true;
@@ -128,7 +148,7 @@ internal sealed class TransferReceiver : IDisposable
                     return true;
                 }
 
-                Open(begin, name, blocks);
+                Open(begin, name, key, blocks, folder);
             }
             catch (ArgumentException)
             {
@@ -142,6 +162,57 @@ internal sealed class TransferReceiver : IDisposable
 
             return true;
         }
+    }
+
+    /// <summary>
+    /// TEXT 50 XFER_FOLDER, sent before the first file of a folder: starts a new folder here, so a second folder of the same name
+    /// becomes <c>Name (2)</c>. The counts are the sender's promise and only shown (<c>folderAnnounced</c>); a folder announced over
+    /// the file limit or the byte cap has its files refused. False, and dropped, when folders are off or the text is malformed.
+    /// </summary>
+    public bool TakeFolder(string value)
+    {
+        if (!folders() || !FolderAnnouncement.TryParse(value, out var announced))
+        {
+            return false;
+        }
+
+        lock (gate)
+        {
+            folderTop = null;
+            refusedTop = announced.Files > WirePath.MaxFiles || announced.Bytes > TransferLimits.CapFor(bigFiles(), bluetooth) ? announced.Name : null;
+        }
+
+        if (refusedTop is null)
+        {
+            folderAnnounced?.Invoke(announced);
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Places a file of a folder: the folder under <c>destination</c> that holds <paramref name="relative"/>, the top folder as it is
+    /// named here, or null when its folder was announced too big or already holds <see cref="WirePath.MaxFiles"/> files. The first file
+    /// of a folder gives it a name no file or folder holds. Called with the gate held.
+    /// </summary>
+    private string? Place(string relative)
+    {
+        var parts = relative.Split('/');
+        if (parts[0] == refusedTop)
+        {
+            return null;
+        }
+
+        var (files, kept) = folderTop is { } top && top.Wire == parts[0] ? (top.Files, top.Local) : (0, null);
+        if (files >= WirePath.MaxFiles)
+        {
+            return null;
+        }
+
+        var local = kept ?? SafeFileName.Unique(parts[0], n => Taken(Path.Combine(destination, n)));
+        folderTop = (parts[0], local, files + 1);
+        parts[0] = local;
+        return Path.Combine(parts[..^1]);
     }
 
     public bool Take(XferChunk chunk)
@@ -481,9 +552,9 @@ internal sealed class TransferReceiver : IDisposable
     /// sidecar that matches the part gives the whole blocks' digests and only the tail after them is read; without one the whole
     /// part is read once, as in the plain scheme, and a new sidecar is built from that read.
     /// </summary>
-    private void Open(XferBegin begin, string name, bool blocks)
+    private void Open(XferBegin begin, string name, string key, bool blocks, string? folder)
     {
-        var partPath = Path.Combine(partialFolder, Invariant($"{name}.{begin.Size}{TransferLimits.PartialExtension}"));
+        var partPath = Path.Combine(partialFolder, Invariant($"{key}.{begin.Size}{TransferLimits.PartialExtension}"));
         var known = blocks ? PartSidecar.Load(partPath, blockBytes) : null;
         var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var hasher = blocks ? new BlockHasher(blockBytes) : null;
@@ -523,6 +594,8 @@ internal sealed class TransferReceiver : IDisposable
             var held = (ulong)file.Length;
             active = new Active(begin.Id, begin.Size, name, partPath, file, hash)
             {
+                Key = key,
+                Folder = folder,
                 Held = held,
                 Reported = held,
                 LastChunk = clock(),
@@ -552,12 +625,12 @@ internal sealed class TransferReceiver : IDisposable
             a.File.Flush(flushToDisk: true);
             a.File.Dispose();
             beforeSave?.Invoke(a.PartPath);
+            var folder = a.Folder is null ? destination : Path.Combine(destination, a.Folder);
+            Directory.CreateDirectory(folder);
             while (finalPath is null)
             {
                 // A folder of that name is as much in the way as a file: the move would fail, and keep failing.
-                var candidate = Path.Combine(
-                    destination,
-                    SafeFileName.Unique(a.Name, n => Taken(Path.Combine(destination, n))));
+                var candidate = Path.Combine(folder, SafeFileName.Unique(a.Name, n => Taken(Path.Combine(folder, n))));
 
                 // Move without overwrite: a file that appeared since the check makes this throw, and the loop names around it.
                 try
@@ -669,6 +742,12 @@ internal sealed class TransferReceiver : IDisposable
         public FileStream File { get; } = file;
 
         public IncrementalHash Hash { get; } = hash;
+
+        /// <summary>What names the part and tells a begin of the same file from another: the file name, or a hash of a folder file's whole path.</summary>
+        public required string Key { get; init; }
+
+        /// <summary>For a file of a folder, where it is saved under <c>destination</c> (made when it is saved); null for a single file.</summary>
+        public string? Folder { get; init; }
 
         /// <summary>With <c>bigfiles</c> in force, the per-block digest that replaces <see cref="Hash"/>; null otherwise.</summary>
         public BlockHasher? Blocks { get; init; }

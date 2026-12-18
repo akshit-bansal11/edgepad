@@ -134,6 +134,9 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
     /// <summary>FEATURE bigfiles is in force: this laptop always names it, so it is the phone's say. The link kind then decides the cap.</summary>
     public bool BigFilesOn => PhoneFeatures.Contains(Feature.BigFiles);
 
+    /// <summary>The phone named FEATURE folders. The session passes this to <see cref="TransferReceiver"/> as its own folders check once it names the feature in TEXT 9 too; until then folders stay dark.</summary>
+    public bool FoldersOn => PhoneFeatures.Contains(Feature.Folders);
+
     /// <summary>
     /// Whether this laptop names FEATURE macrolist in its TEXT 9. Set by the session that names it; until then the paged
     /// list stays off whatever the phone says.
@@ -274,6 +277,8 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         // A scene by its folder number, 1..12, and nothing else: what the scene opens is this laptop's list.
         Text t when t.Kind == (byte)TextKind.SceneRun => MacroWire.TryParseScene(t.Value, out var folder) && macros.LaunchScene(folder),
         Text t when t.Kind == (byte)TextKind.PhoneFeatures => Do(() => PhoneFeatures = t.Value.Split('/').ToHashSet(StringComparer.Ordinal)),
+        // What the sender promises about the folder whose files follow; the receiver checks it against its own caps.
+        Text t when t.Kind == (byte)TextKind.XferFolder => Transfers?.TakeFolder(t.Value) ?? false,
         // The paged list: a macro by its index in the whole list, and only once both sides named macrolist.
         Text t when t.Kind == (byte)TextKind.MacroRun =>
             MacroListOn && MacroWire.TryParseRun(t.Value, out var close, out var index) && (close ? macros.Close(index) : macros.Run(index)),
