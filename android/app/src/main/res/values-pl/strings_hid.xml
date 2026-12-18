@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="hid_entry">Używaj jako klawiatury i myszy Bluetooth</string>
+  <string name="hid_title">Klawiatura i mysz</string>
+  <string name="hid_target_tv">Telewizor</string>
+  <string name="hid_steps_windows">Kliknij Włącz widoczność. Na komputerze otwórz Ustawienia, Bluetooth i urządzenia, Dodaj urządzenie, Bluetooth, i wybierz ten telefon.</string>
+  <string name="hid_steps_mac">Kliknij Włącz widoczność. Na Macu otwórz Ustawienia systemowe, Bluetooth, i kliknij Połącz obok tego telefonu.</string>
+  <string name="hid_steps_tv">Kliknij Włącz widoczność. Na telewizorze otwórz ustawienia Bluetooth lub pilotów i akcesoriów, i wybierz ten telefon.</string>
+  <string name="hid_discoverable">Włącz widoczność</string>
+  <string name="hid_discoverable_left">Widoczny %1$s</string>
+  <string name="hid_connected">Połączono z %1$s</string>
+  <string name="hid_skipped">Nie wpisano, brak klawisza na klawiaturze US: %1$d</string>
+  <string name="hid_permission">Edgepad potrzebuje uprawnienia „Urządzenia w pobliżu”, aby działać jako klawiatura i mysz.</string>
+  <string name="hid_bluetooth_off">Bluetooth jest wyłączony. Włącz go, aby używać telefonu jako klawiatury i myszy.</string>
+  <string name="hid_unsupported">Ten telefon nie może działać jako klawiatura i mysz Bluetooth.</string>
+  <string name="uses_perm_advertise_title">Urządzenia w pobliżu (widoczność)</string>
+  <string name="uses_perm_advertise_body">Pozwala znaleźć telefon przez dwie minuty po kliknięciu Włącz widoczność, aby komputer lub telewizor mógł go sparować jako klawiaturę i mysz. Pytanie pojawia się przy pierwszym otwarciu tej strony.</string>
+</resources>

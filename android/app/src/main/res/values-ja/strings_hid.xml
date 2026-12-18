@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="hid_entry">Bluetoothキーボードとマウスとして使う</string>
+  <string name="hid_title">キーボードとマウス</string>
+  <string name="hid_target_tv">テレビ</string>
+  <string name="hid_steps_windows">「検出可能にする」をタップします。PCで「設定」、「Bluetoothとデバイス」、「デバイスの追加」、「Bluetooth」を開き、このスマートフォンを選びます。</string>
+  <string name="hid_steps_mac">「検出可能にする」をタップします。Macで「システム設定」、「Bluetooth」を開き、このスマートフォンの横の「接続」をクリックします。</string>
+  <string name="hid_steps_tv">「検出可能にする」をタップします。テレビでBluetoothまたはリモコンとアクセサリの設定を開き、このスマートフォンを選びます。</string>
+  <string name="hid_discoverable">検出可能にする</string>
+  <string name="hid_discoverable_left">検出可能 %1$s</string>
+  <string name="hid_connected">%1$sに接続中</string>
+  <string name="hid_skipped">USキーボードにないため入力されなかった文字: %1$d</string>
+  <string name="hid_permission">キーボードとマウスとして使うには、Edgepadに「付近のデバイス」の許可が必要です。</string>
+  <string name="hid_bluetooth_off">Bluetooth がオフです。スマートフォンをキーボードとマウスとして使うにはオンにしてください。</string>
+  <string name="hid_unsupported">このスマートフォンはBluetoothキーボードとマウスとして使えません。</string>
+  <string name="uses_perm_advertise_title">付近のデバイス（検出可能）</string>
+  <string name="uses_perm_advertise_body">「検出可能にする」をタップすると、スマートフォンが2分間見つけられるようになり、パソコンやテレビがキーボードとマウスとしてペア設定できます。そのページを初めて開いたときに確認されます。</string>
+</resources>

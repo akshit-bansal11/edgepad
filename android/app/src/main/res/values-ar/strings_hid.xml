@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="hid_entry">الاستخدام كلوحة مفاتيح وماوس عبر البلوتوث</string>
+  <string name="hid_title">لوحة المفاتيح والماوس</string>
+  <string name="hid_target_tv">التلفزيون</string>
+  <string name="hid_steps_windows">اضغط «جعله مرئيًا». على الكمبيوتر، افتح الإعدادات، ثم البلوتوث والأجهزة، ثم إضافة جهاز، ثم البلوتوث، واختر هذا الهاتف.</string>
+  <string name="hid_steps_mac">اضغط «جعله مرئيًا». على الـ Mac، افتح إعدادات النظام، ثم البلوتوث، وانقر «اتصال» بجانب هذا الهاتف.</string>
+  <string name="hid_steps_tv">اضغط «جعله مرئيًا». على التلفزيون، افتح إعدادات البلوتوث أو أجهزة التحكم والملحقات، واختر هذا الهاتف.</string>
+  <string name="hid_discoverable">جعله مرئيًا</string>
+  <string name="hid_discoverable_left">مرئي %1$s</string>
+  <string name="hid_connected">متصل بـ %1$s</string>
+  <string name="hid_skipped">لم تُكتب، لا مفتاح لها في لوحة مفاتيح أمريكية: %1$d</string>
+  <string name="hid_permission">يحتاج Edgepad إلى إذن «الأجهزة المجاورة» ليعمل كلوحة مفاتيح وماوس.</string>
+  <string name="hid_bluetooth_off">البلوتوث متوقف. شغّله لاستخدام الهاتف كلوحة مفاتيح وماوس.</string>
+  <string name="hid_unsupported">لا يمكن لهذا الهاتف أن يعمل كلوحة مفاتيح وماوس عبر البلوتوث.</string>
+  <string name="uses_perm_advertise_title">الأجهزة المجاورة (الظهور)</string>
+  <string name="uses_perm_advertise_body">يتيح العثور على الهاتف لمدة دقيقتين عند الضغط على «جعله مرئيًا»، ليقترن به كمبيوتر أو تلفزيون كلوحة مفاتيح وماوس. يُطلب أول مرة تفتح فيها تلك الصفحة.</string>
+</resources>

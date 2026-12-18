@@ -8,6 +8,9 @@
        opens RFCOMM sockets, and never discovers nearby devices; pairing is Android's own Bluetooth settings. -->
   <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
   <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+  <!-- Android 12 and later: Make discoverable on the Bluetooth keyboard and mouse page, asked only from that page.
+       Discoverable is Android's own two-minute prompt; Edgepad still never scans for nearby devices. -->
+  <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
   <!-- Scan QR on the Devices screen: the camera runs only while the scanner is open. Not required: the code can be typed. -->
   <uses-feature android:name="android.hardware.camera" android:required="false" />
   <uses-permission android:name="android.permission.CAMERA" />

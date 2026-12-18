@@ -37,6 +37,8 @@ internal fun MainActivity.afterStart() {
     // The same for the macro grid: onStop told the laptop to stop looking.
     if (screen == Screen.MACROS) watchMacros()
     systemHub?.setActive(true)
+    // Back on screen with the keyboard and mouse page showing: it registers again, and the last host is asked back.
+    hidPage?.start()
     syncDashWatch()
     // Its "updated" times and expired windows moved while the app was away, with no frame to redraw them.
     aiScreen?.refresh()
@@ -73,6 +75,8 @@ internal fun MainActivity.afterStop() {
     unwatchMacros()
     cancelApps()
     systemHub?.setActive(false)
+    // Out of sight, which includes the screen going off: the host loses its keyboard and mouse until the page is back.
+    hidPage?.stop()
     syncDashWatch()
     permSheet.dismiss()
     permNotifier.sync(permSheet.waiting, started)

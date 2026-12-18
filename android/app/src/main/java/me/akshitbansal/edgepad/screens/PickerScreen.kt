@@ -48,6 +48,8 @@ class PickerScreen(
     private val onAddAddress: () -> Unit,
     private val onScanQr: () -> Unit,
     private val onUsbHelp: () -> Unit,
+    private val hidOffered: () -> Boolean,
+    private val onHid: () -> Unit,
     private val onDisconnectAll: () -> Unit,
     onUpdate: () -> Unit,
     onSkip: () -> Unit = {},
@@ -447,12 +449,13 @@ class PickerScreen(
         }
     }
 
-    /** Add by address, USB tethering and Bluetooth settings, which most people never need, behind one button. */
+    /**
+     * Add by address, USB tethering and Bluetooth settings, which most people never need, behind one button; and the
+     * phone as a Bluetooth keyboard and mouse, offered only once this phone has shown it can be one.
+     */
     private fun showMoreWays() {
-        showChoices(
-            ui.string(R.string.more_ways),
-            view,
-            listOf(
+        val choices =
+            mutableListOf(
                 Choice(ui.string(R.string.scan_qr), icon = Glyph.Shape.SCAN_QR) { onScanQr() },
                 Choice(ui.string(R.string.add_by_address), icon = Glyph.Shape.LAPTOP) { onAddAddress() },
                 Choice(ui.string(R.string.usb_tethering), icon = Glyph.Shape.PHONE) { onUsbHelp() },
@@ -460,8 +463,9 @@ class PickerScreen(
                     ui.string(R.string.open_bluetooth_settings),
                     icon = Glyph.Shape.BLUETOOTH,
                 ) { onBluetoothSettings() },
-            ),
-        )
+            )
+        if (hidOffered()) choices += Choice(ui.string(R.string.hid_entry), icon = Glyph.Shape.KEYBOARD) { onHid() }
+        showChoices(ui.string(R.string.more_ways), view, choices)
     }
 
     /** One line of a [showChoices] dialog: its name and an optional icon. */

@@ -3,6 +3,7 @@ package me.akshitbansal.edgepad
 import android.content.pm.PackageManager
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_BLUETOOTH
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_CAMERA
+import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_HID
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_LOCAL_NETWORK
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.link.LocalNetwork
@@ -27,6 +28,13 @@ internal fun MainActivity.permissionsResult(
         } else {
             picker.setMessage(getString(R.string.camera_denied))
         }
+        return
+    }
+    if (requestCode == REQUEST_HID) {
+        // Empty when the request was interrupted rather than answered.
+        if (grantResults.isEmpty()) return
+        hidRefused = grantResults.any { it != PackageManager.PERMISSION_GRANTED }
+        hidPage?.start()
         return
     }
     if (requestCode != REQUEST_BLUETOOTH && requestCode != REQUEST_LOCAL_NETWORK) return

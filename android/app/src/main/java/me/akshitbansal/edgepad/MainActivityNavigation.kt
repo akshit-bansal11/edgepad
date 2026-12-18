@@ -25,6 +25,7 @@ import me.akshitbansal.edgepad.MainActivity.Companion.showsRtt
 import me.akshitbansal.edgepad.MainActivity.Companion.tripStarts
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.gamepad.GamepadLayout
+import me.akshitbansal.edgepad.hid.HidPairing
 import me.akshitbansal.edgepad.link.CaptureInbox
 import me.akshitbansal.edgepad.link.Target
 import me.akshitbansal.edgepad.protocol.ActionId
@@ -50,6 +51,7 @@ import me.akshitbansal.edgepad.screens.GamepadScreen
 import me.akshitbansal.edgepad.screens.GamepadSettingsScreen
 import me.akshitbansal.edgepad.screens.GestureScreen
 import me.akshitbansal.edgepad.screens.GuideScreen
+import me.akshitbansal.edgepad.screens.HidScreen
 import me.akshitbansal.edgepad.screens.KeyboardScreen
 import me.akshitbansal.edgepad.screens.KeyboardSettingsScreen
 import me.akshitbansal.edgepad.screens.MacroSettingsScreen
@@ -138,6 +140,9 @@ internal fun MainActivity.goTo(next: Screen) {
     annotate = null
     presenter = null
     reconnecting = null
+    // The phone stops being a keyboard and mouse the moment its page is left, by any route.
+    hidPage?.stop()
+    hidPage = null
     macros = null
     macroList?.stop()
     macroList = null
@@ -153,6 +158,8 @@ internal fun MainActivity.goTo(next: Screen) {
     shapeBack = null
     handler.removeCallbacks(ticker)
     if (next == Screen.PAIRING) startScan() else stopScan()
+    // Whether More ways offers the keyboard and mouse page; asked here, never at app start.
+    if (next == Screen.PAIRING) HidPairing.probe(this)
     val send = boundSend()
     val sendKey = { code: Int, down: Boolean -> send(Frame.Key(code, down)) }
     val view: View =
@@ -190,6 +197,22 @@ internal fun MainActivity.goTo(next: Screen) {
 
             Screen.PAIRING -> {
                 picker.view.also { refreshPicker() }
+            }
+
+            Screen.HID -> {
+                val page =
+                    HidScreen(
+                        ui,
+                        settings,
+                        onAsk = this@goTo::askHid,
+                        onDiscoverable = this@goTo::askDiscoverable,
+                        onBluetoothSettings = this@goTo::openBluetoothSettings,
+                    ) { navigateBack() }
+                hidPage = page
+                page.start()
+                // Asked on the way in, and only here: never at app start. Once refused, only the page's Allow asks.
+                if (!HidPairing.granted(this) && !hidRefused) askHid()
+                page.view
             }
 
             Screen.SHARING -> {
@@ -876,6 +899,11 @@ internal fun MainActivity.stepBack(): Boolean {
 
         Screen.GUIDE -> {
             goTo(childFrom ?: Screen.SETTINGS)
+        }
+
+        // Opened from the Devices list's More ways.
+        Screen.HID -> {
+            goTo(Screen.PAIRING)
         }
 
         // Reached from the first run's guide, or from Settings once that is over.

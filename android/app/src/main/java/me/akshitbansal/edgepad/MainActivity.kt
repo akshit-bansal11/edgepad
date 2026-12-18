@@ -16,6 +16,7 @@ import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import android.widget.TextView
 import me.akshitbansal.edgepad.gamepad.GamepadStore
+import me.akshitbansal.edgepad.hid.HidPairing
 import me.akshitbansal.edgepad.link.AppLinks
 import me.akshitbansal.edgepad.link.BlobRoutes
 import me.akshitbansal.edgepad.link.ClipboardShare
@@ -60,6 +61,7 @@ import me.akshitbansal.edgepad.screens.ControlsPopup
 import me.akshitbansal.edgepad.screens.DeviceRef
 import me.akshitbansal.edgepad.screens.DeviceSource
 import me.akshitbansal.edgepad.screens.GamepadScreen
+import me.akshitbansal.edgepad.screens.HidScreen
 import me.akshitbansal.edgepad.screens.LiveBatteries
 import me.akshitbansal.edgepad.screens.MacroListScreen
 import me.akshitbansal.edgepad.screens.MacroScreen
@@ -173,6 +175,7 @@ class MainActivity :
         RECONNECTING,
         PIN,
         PAIR_CODE,
+        HID,
     }
 
     /**
@@ -259,6 +262,12 @@ class MainActivity :
 
     /** The Presenter screen while it is the screen: the volume keys step its slides, and only while it is. */
     internal var presenter: PresenterScreen? = null
+
+    /** The Bluetooth keyboard and mouse page while it is the screen: registered with the system only then. */
+    internal var hidPage: HidScreen? = null
+
+    /** The page's permissions were refused once: Allow then opens the app's system settings instead. */
+    internal var hidRefused = false
 
     /** The System and Developer pages while they are the screen, so a new sample or list can be handed to them. */
     internal var systemHub: SystemHub? = null
@@ -499,6 +508,8 @@ class MainActivity :
                 onAddAddress = this::askAddress,
                 onScanQr = this::askScan,
                 onUsbHelp = this::openTetherSettings,
+                hidOffered = { HidPairing.supported },
+                onHid = { goTo(Screen.HID) },
                 onDisconnectAll = this::disconnectAll,
                 onUpdate = this::openUpdate,
                 onSkip = {
@@ -940,6 +951,8 @@ class MainActivity :
         const val REQUEST_CAMERA = 6
         const val REQUEST_SPEECH = 7
         const val REQUEST_FOLDER = 8
+        const val REQUEST_HID = 9
+        const val REQUEST_DISCOVERABLE = 10
 
         /** Most files one pick queues. */
         const val MAX_FILES = 100

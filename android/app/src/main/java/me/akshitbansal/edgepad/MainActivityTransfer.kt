@@ -10,6 +10,7 @@ import me.akshitbansal.edgepad.MainActivity.Companion.BYTES_PER_MB
 import me.akshitbansal.edgepad.MainActivity.Companion.MAX_FILES
 import me.akshitbansal.edgepad.MainActivity.Companion.MAX_IMAGE_MB
 import me.akshitbansal.edgepad.MainActivity.Companion.PART_SUFFIX
+import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_DISCOVERABLE
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_FILE
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_FOLDER
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_IMAGE
@@ -137,6 +138,11 @@ internal fun MainActivity.activityResult(
     resultCode: Int,
     data: Intent?,
 ) {
+    // Its result code is the seconds Android made the phone discoverable for, or cancelled when the user said no.
+    if (requestCode == REQUEST_DISCOVERABLE) {
+        if (resultCode > 0) hidPage?.discoverable(resultCode)
+        return
+    }
     if (requestCode == REQUEST_SPEECH) {
         // Cancelled, or heard nothing: the box stays as it was.
         if (resultCode == Activity.RESULT_OK) Dictation.finish(data) else Dictation.cancel()

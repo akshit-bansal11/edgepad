@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="hid_entry">Als Bluetooth-Tastatur und -Maus verwenden</string>
+  <string name="hid_title">Tastatur und Maus</string>
+  <string name="hid_target_tv">Fernseher</string>
+  <string name="hid_steps_windows">Tippe auf „Sichtbar machen“. Öffne am PC Einstellungen, Bluetooth und Geräte, Gerät hinzufügen, Bluetooth, und wähle dieses Handy.</string>
+  <string name="hid_steps_mac">Tippe auf „Sichtbar machen“. Öffne am Mac Systemeinstellungen, Bluetooth, und klicke neben diesem Handy auf „Verbinden“.</string>
+  <string name="hid_steps_tv">Tippe auf „Sichtbar machen“. Öffne am Fernseher die Einstellungen für Bluetooth oder für Fernbedienungen und Zubehör, und wähle dieses Handy.</string>
+  <string name="hid_discoverable">Sichtbar machen</string>
+  <string name="hid_discoverable_left">Sichtbar %1$s</string>
+  <string name="hid_connected">Verbunden mit %1$s</string>
+  <string name="hid_skipped">Nicht getippt, keine Taste auf einer US-Tastatur: %1$d</string>
+  <string name="hid_permission">Edgepad braucht die Berechtigung „Geräte in der Nähe“, um als Tastatur und Maus zu dienen.</string>
+  <string name="hid_bluetooth_off">Bluetooth ist aus. Schalte es ein, um das Handy als Tastatur und Maus zu verwenden.</string>
+  <string name="hid_unsupported">Dieses Handy kann nicht als Bluetooth-Tastatur und -Maus dienen.</string>
+  <string name="uses_perm_advertise_title">Geräte in der Nähe (sichtbar)</string>
+  <string name="uses_perm_advertise_body">Lässt das Handy zwei Minuten lang finden, wenn du auf „Sichtbar machen“ tippst, damit ein Computer oder Fernseher es als Tastatur und Maus koppeln kann. Wird beim ersten Öffnen dieser Seite gefragt.</string>
+</resources>

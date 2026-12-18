@@ -30,6 +30,7 @@ object DataUses {
         listOf(
             Permission("BLUETOOTH", R.string.uses_perm_bluetooth_title, R.string.uses_perm_bluetooth_body),
             Permission("BLUETOOTH_CONNECT", R.string.uses_perm_bluetooth_title, R.string.uses_perm_bluetooth_body),
+            Permission("BLUETOOTH_ADVERTISE", R.string.uses_perm_advertise_title, R.string.uses_perm_advertise_body),
             Permission("ACCESS_LOCAL_NETWORK", R.string.uses_perm_localnet_title, R.string.uses_perm_localnet_body),
             Permission("ACCESS_NETWORK_STATE", R.string.uses_perm_netstate_title, R.string.uses_perm_netstate_body),
             Permission(

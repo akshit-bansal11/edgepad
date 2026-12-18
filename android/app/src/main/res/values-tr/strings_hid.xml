@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="hid_entry">Bluetooth klavye ve fare olarak kullan</string>
+  <string name="hid_title">Klavye ve fare</string>
+  <string name="hid_target_tv">TV</string>
+  <string name="hid_steps_windows">Görünür yap’a dokun. Bilgisayarda Ayarlar, Bluetooth ve cihazlar, Cihaz ekle, Bluetooth yolunu aç ve bu telefonu seç.</string>
+  <string name="hid_steps_mac">Görünür yap’a dokun. Mac’te Sistem Ayarları, Bluetooth’u aç ve bu telefonun yanındaki Bağlan’ı tıkla.</string>
+  <string name="hid_steps_tv">Görünür yap’a dokun. TV’de Bluetooth ya da uzaktan kumanda ve aksesuar ayarlarını aç ve bu telefonu seç.</string>
+  <string name="hid_discoverable">Görünür yap</string>
+  <string name="hid_discoverable_left">Görünür %1$s</string>
+  <string name="hid_connected">Bağlı: %1$s</string>
+  <string name="hid_skipped">Yazılmadı, ABD klavyesinde tuşu yok: %1$d</string>
+  <string name="hid_permission">Edgepad’in klavye ve fare olarak çalışması için Yakındaki cihazlar iznine ihtiyacı var.</string>
+  <string name="hid_bluetooth_off">Bluetooth kapalı. Telefonu klavye ve fare olarak kullanmak için aç.</string>
+  <string name="hid_unsupported">Bu telefon Bluetooth klavye ve fare olarak çalışamaz.</string>
+  <string name="uses_perm_advertise_title">Yakındaki cihazlar (görünürlük)</string>
+  <string name="uses_perm_advertise_body">Görünür yap’a dokunduğunda telefonun iki dakika boyunca bulunmasını sağlar; böylece bir bilgisayar ya da TV onu klavye ve fare olarak eşleyebilir. O sayfayı ilk açtığında sorulur.</string>
+</resources>
