@@ -689,6 +689,9 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Este notebook não tem endereço de rede. Conecte-o ao Wi-Fi e tente novamente.</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>Subpastas exigem o Edgepad 5.5 nos dois aparelhos.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
     <value>{0} ignorado: vazio, ausente ou acima de 2 GB.</value>
   </data>

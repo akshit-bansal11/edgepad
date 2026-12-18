@@ -329,7 +329,7 @@ internal sealed class Session(
     };
 
     /// <summary>Sends <paramref name="path"/> to the phone and blocks until it ends; never call it on the read thread.</summary>
-    internal XferCode SendFile(string path, CancellationToken cancel, Action<ulong>? progress = null)
+    internal XferCode SendFile(string path, CancellationToken cancel, Action<ulong>? progress = null, string? wireName = null)
     {
         if (sender is not { } current)
         {
@@ -337,8 +337,14 @@ internal sealed class Session(
         }
 
         var id = (byte)((uint)Interlocked.Increment(ref transferId) % 255 + 1);
-        return current.Send(path, id, progress, cancel);
+        return current.Send(path, id, progress, cancel, wireName);
     }
+
+    /// <summary>Whether the phone named FEATURE folders, so a folder may be sent and received.</summary>
+    internal bool FoldersOn => dispatcher.FoldersOn;
+
+    /// <summary>TEXT 50, down the socket the folder's files go on, before the first of them.</summary>
+    internal void AnnounceFolder(string announcement) => Guarded(() => SendTransfer(new Text((byte)TextKind.XferFolder, announcement)));
 
     /// <summary>Holds the file moving in the given direction. False when none moves or it is held already.</summary>
     internal bool PauseTransfer(bool sending) => sending ? sender?.Pause() == true : receiver?.Pause() == true;
@@ -446,7 +452,7 @@ internal sealed class Session(
 
         // Files, both ways, one at a time each. A part is kept when the session ends, for the next BEGIN of the same file.
         var incoming = new TransferReceiver(
-            WindowsTransfers.Destination(), WindowsTransfers.PartialFolder(), status => Guarded(() => SendTransfer(status)), onFileArrived, beforeSave: WindowsTransfers.MarkFromWeb, progress: onFileProgress, failed: onFileFailed, pausedChanged: held => onTransferPaused?.Invoke(false, held), bigFiles: () => dispatcher.BigFilesOn, bluetooth: link.Kind == LinkKind.Bluetooth);
+            WindowsTransfers.Destination(), WindowsTransfers.PartialFolder(), status => Guarded(() => SendTransfer(status)), onFileArrived, beforeSave: WindowsTransfers.MarkFromWeb, progress: onFileProgress, failed: onFileFailed, pausedChanged: held => onTransferPaused?.Invoke(false, held), bigFiles: () => dispatcher.BigFilesOn, bluetooth: link.Kind == LinkKind.Bluetooth, folders: () => dispatcher.FoldersOn);
         Keep(incoming);
         dispatcher.Transfers = incoming;
         receiver = incoming;
@@ -473,7 +479,7 @@ internal sealed class Session(
         }
 
         // Eraser and laser pen, the media card's player switch, and the screen picture.
-        features.AddRange([Feature.Annotate2, Feature.MediaSwitch, Feature.ScreenPeek, Feature.BigFiles]);
+        features.AddRange([Feature.Annotate2, Feature.MediaSwitch, Feature.ScreenPeek, Feature.BigFiles, Feature.Folders]);
 
         // The tray's "Pair a phone" shows a QR code a phone can pair by.
         features.Add(Feature.QrPair);

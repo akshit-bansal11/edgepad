@@ -689,6 +689,9 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Ten laptop nie ma adresu sieciowego. Połącz go z Wi-Fi i spróbuj ponownie.</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>Podfoldery wymagają Edgepad 5.5 na obu urządzeniach.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
     <value>Pominięto {0}: pusty, brakujący lub większy niż 2 GB.</value>
   </data>

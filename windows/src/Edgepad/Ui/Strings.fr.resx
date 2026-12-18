@@ -689,6 +689,9 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Cet ordinateur n’a pas d’adresse réseau. Connectez-le au Wi-Fi et réessayez.</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>Les sous-dossiers demandent Edgepad 5.5 sur les deux appareils.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
     <value>{0} ignoré : vide, introuvable ou de plus de 2 Go.</value>
   </data>

@@ -689,6 +689,9 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>此笔记本电脑没有网络地址。请连接 Wi-Fi 后重试。</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>子文件夹需要两台设备都安装 Edgepad 5.5。</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
     <value>已跳过 {0}：为空、缺失或超过 2 GB。</value>
   </data>

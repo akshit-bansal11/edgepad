@@ -290,7 +290,7 @@ internal sealed class SessionHost(
     /// Sends a file to the connected phone, on a pool thread. Null when no phone is connected; otherwise how it ended
     /// (<see cref="XferCode.Saved"/> is a file the phone has whole and checked). A file that cannot be read faults the task.
     /// </summary>
-    public Task<XferCode?> SendFile(string path, Action<ulong>? progress = null, CancellationToken cancel = default)
+    public Task<XferCode?> SendFile(string path, Action<ulong>? progress = null, CancellationToken cancel = default, string? wireName = null)
     {
         Session? session;
         lock (gate)
@@ -300,7 +300,21 @@ internal sealed class SessionHost(
 
         return session is null
             ? Task.FromResult<XferCode?>(null)
-            : Task.Run(() => (XferCode?)session.SendFile(path, cancel, progress), CancellationToken.None);
+            : Task.Run(() => (XferCode?)session.SendFile(path, cancel, progress, wireName), CancellationToken.None);
+    }
+
+    /// <summary>True when the connected phone named FEATURE folders; false with no phone.</summary>
+    public bool FoldersOn => Live()?.FoldersOn == true;
+
+    /// <summary>Tells the connected phone a folder's files follow (TEXT 50). Nothing when no phone is connected.</summary>
+    public void AnnounceFolder(string announcement) => Live()?.AnnounceFolder(announcement);
+
+    private Session? Live()
+    {
+        lock (gate)
+        {
+            return connected;
+        }
     }
 
     /// <summary>Raised, on the thread the session ended on, when the connected phone's session ends.</summary>

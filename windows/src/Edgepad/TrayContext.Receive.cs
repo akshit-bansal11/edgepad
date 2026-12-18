@@ -23,7 +23,44 @@ internal sealed partial class TrayContext
     /// <summary>Queues files for the phone; a second call while one batch runs adds to it. UI thread.</summary>
     private void SendFiles(IReadOnlyList<string> paths, int skipped)
     {
-        if (paths.Count == 0)
+        if (paths.Count > 0 && NoPhone())
+        {
+            return;
+        }
+
+        // ponytail: a folder is walked on the UI thread; 20,000 files is the ceiling and takes well under a second.
+        var items = new List<SendItem>();
+        var refused = false;
+        foreach (var path in paths)
+        {
+            if (!Directory.Exists(path))
+            {
+                items.Add(SendItem.Of(path));
+            }
+            else if (host.FoldersOn)
+            {
+                var plan = FolderWalker.Walk(path);
+                items.AddRange(plan.Items);
+                skipped += plan.Skipped + (plan.TooMany || plan.Items.Count == 0 ? 1 : 0);
+            }
+            else
+            {
+                refused = true;
+            }
+        }
+
+        if (refused)
+        {
+            overlay.ShowNotice(Strings.Xfer_FoldersNeedBoth, dropped: true);
+        }
+
+        SendItems(items, skipped);
+    }
+
+    /// <summary>Queues items for the phone, each folder announced (TEXT 50) just before its first file goes. UI thread.</summary>
+    private void SendItems(IReadOnlyList<SendItem> items, int skipped)
+    {
+        if (items.Count == 0)
         {
             // Every file picked was refused: say why rather than nothing.
             if (skipped > 0)
@@ -39,7 +76,35 @@ internal sealed partial class TrayContext
             return;
         }
 
-        queue.Enqueue(paths, skipped);
+        foreach (var folder in items.Where(i => i.WireName.Contains('/')).GroupBy(i => i.WireName.Split('/')[0]))
+        {
+            folderAnnouncements[folder.Key] = new FolderAnnouncement(folder.Count(), folder.Aggregate(0UL, (sum, i) => sum + SizeOf(i.Path)), folder.Key);
+        }
+
+        queue.Enqueue(items, skipped);
+    }
+
+    private static ulong SizeOf(string path)
+    {
+        try
+        {
+            return (ulong)new FileInfo(path).Length;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return 0;
+        }
+    }
+
+    // Queue thread, one file at a time. A folder's first file announces it, once: the entry is taken out as it is used.
+    private Task<XferCode?> SendOneItem(SendItem item, CancellationToken cancel)
+    {
+        if (item.WireName.Contains('/') && folderAnnouncements.TryRemove(item.WireName.Split('/')[0], out var announced))
+        {
+            host.AnnounceFolder(announced.Format());
+        }
+
+        return host.SendFile(item.Path, sent => feed.Bytes(sent), cancel, item.WireName);
     }
 
     /// <summary>No phone: the queue would end at once with every file unsent; a notice is kinder than a toast flash.</summary>

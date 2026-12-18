@@ -689,6 +689,9 @@
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>इस लैपटॉप का कोई नेटवर्क पता नहीं है। इसे Wi-Fi से जोड़ें और फिर कोशिश करें।</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>सबफ़ोल्डर के लिए दोनों डिवाइस पर Edgepad 5.5 चाहिए।</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
     <value>{0} छोड़ा गया: खाली, गायब या 2 GB से बड़ा।</value>
   </data>

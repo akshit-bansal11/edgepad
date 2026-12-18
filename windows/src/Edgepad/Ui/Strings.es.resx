@@ -689,6 +689,9 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Este portátil no tiene dirección de red. Conéctalo a una red Wi-Fi e inténtalo de nuevo.</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>Las subcarpetas necesitan Edgepad 5.5 en ambos dispositivos.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
     <value>{0} omitido: vacío, inexistente o de más de 2 GB.</value>
   </data>

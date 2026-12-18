@@ -670,6 +670,9 @@
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Deze laptop heeft geen netwerkadres. Verbind hem met wifi en probeer het opnieuw.</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>Submappen vragen Edgepad 5.5 op beide apparaten.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
     <value>{0} overgeslagen: leeg, ontbreekt of groter dan 2 GB.</value>
   </data>

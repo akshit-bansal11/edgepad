@@ -139,6 +139,7 @@ internal sealed partial class TrayContext : ApplicationContext
     // Receive progress from the session thread: the update not yet shown, which a newer one for the same file overwrites, so
     // the UI thread gets one post per update it shows, not one per chunk. An arrival or a failure closes it. Under receiveGate.
     private readonly Lock receiveGate = new();
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, FolderAnnouncement> folderAnnouncements = new();
     private ReceiveTick? openTick;
     private readonly MenuRow checkUpdates = new(Strings.Menu_CheckUpdates, Icons.Download) { CheckOnClick = true, Switch = true };
     private readonly MenuRow openLog = new(Strings.Menu_OpenLog, Icons.FileText);
@@ -484,7 +485,8 @@ internal sealed partial class TrayContext : ApplicationContext
             feed,
             path => File.Exists(path) ? new FileInfo(path).Length : null,
             () => host.PauseTransfer(sending: true),
-            () => host.ResumeTransfer(sending: true));
+            () => host.ResumeTransfer(sending: true),
+            sendItem: (item, _, ct) => SendOneItem(item, ct));
         SendPipe.EnsureShortcut();
         sendPipe = new SendPipe((paths, skipped) => ui.Post(_ => SendFiles(paths, skipped), null));
         server = new RfcommServer(SetStatus, host);

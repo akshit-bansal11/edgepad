@@ -11,7 +11,7 @@ namespace Edgepad.Transfer;
 /// <summary>
 /// Explorer's Send to › Edgepad starts <c>Edgepad.exe --send &lt;path&gt;...</c>, which hands the paths to the running copy through
 /// this pipe and exits. The pipe is closed to every other user (<see cref="PipeOptions.CurrentUserOnly"/>) and a line read
-/// from it is trusted no further than <see cref="Validate"/>: an existing regular file under the transfer cap.
+/// from it is trusted no further than <see cref="Validate"/>: an existing folder, or a regular file under the transfer cap.
 /// </summary>
 internal sealed class SendPipe : IDisposable
 {
@@ -68,7 +68,7 @@ internal sealed class SendPipe : IDisposable
         return (valid, skipped);
     }
 
-    /// <summary>The full path when <paramref name="line"/> names an existing file (not a folder, not empty, not over 2 GiB); else null.</summary>
+    /// <summary>The full path when <paramref name="line"/> names an existing folder, or an existing file (not empty, not over 2 GiB); else null. A folder's files are listed later, by <see cref="FolderWalker"/>.</summary>
     internal static string? Validate(string? line)
     {
         if (string.IsNullOrWhiteSpace(line) || line.Length > MaxLine || line.Contains('\0'))
@@ -79,6 +79,11 @@ internal sealed class SendPipe : IDisposable
         try
         {
             var full = Path.GetFullPath(line.Trim());
+            if (Directory.Exists(full))
+            {
+                return full;
+            }
+
             if (!File.Exists(full))
             {
                 return null;

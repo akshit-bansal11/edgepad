@@ -689,6 +689,9 @@
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>ليس لهذا الحاسوب عنوان شبكة. اتصل بشبكة Wi-Fi وحاول مرة أخرى.</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>المجلدات الفرعية تتطلب Edgepad 5.5 على الجهازين.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
     <value>تم تخطي {0}: فارغ أو مفقود أو أكبر من 2 غيغابايت.</value>
   </data>

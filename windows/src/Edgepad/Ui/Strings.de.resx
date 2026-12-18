@@ -689,6 +689,9 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Dieser Laptop hat keine Netzwerkadresse. Verbinde ihn mit dem WLAN und versuche es erneut.</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>Unterordner brauchen Edgepad 5.5 auf beiden Geräten.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
     <value>{0} übersprungen: leer, fehlt oder größer als 2 GB.</value>
   </data>

@@ -689,6 +689,9 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>このノートPCにはネットワークアドレスがありません。Wi-Fi に接続して、もう一度お試しください。</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>サブフォルダーには、両方の端末で Edgepad 5.5 が必要です。</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
     <value>{0} をスキップしました: 空、見つからない、または 2 GB を超えています。</value>
   </data>
