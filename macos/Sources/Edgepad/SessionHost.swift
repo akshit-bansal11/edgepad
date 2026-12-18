@@ -236,10 +236,13 @@ final class SessionHost {
         let fileReceiver = TransferReceiver(
             destination: MacTransfers.destination, partialFolder: MacTransfers.partialFolder,
             arrived: { [weak self] path in self?.onFileArrived?(path) },
-            mark: MacTransfers.markDownloaded)
+            mark: MacTransfers.markDownloaded,
+            bigFiles: { [weak dispatcher] in dispatcher?.bigFilesOn ?? false },
+            bluetooth: link == "Bluetooth")
         let fileSender = TransferSender(
             link: link == "Bluetooth" ? .bluetooth : .network,
-            lastInput: { [weak dispatcher] in dispatcher?.lastInput ?? 0 })
+            lastInput: { [weak dispatcher] in dispatcher?.lastInput ?? 0 },
+            bigFiles: { [weak dispatcher] in dispatcher?.bigFilesOn ?? false })
         // The panel hears both directions; a session that is not the phone in use stays silent.
         fileReceiver.changed = { [weak self] name, done, size, active in
             self?.transferTick(address, sending: false, name, done, size, active)

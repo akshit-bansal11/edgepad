@@ -30,6 +30,14 @@ public enum TransferLimits {
     public static let maxBytes: UInt64 = 2 * 1024 * 1024 * 1024
     /// Free space that must remain after the file, so a transfer cannot fill the disk.
     public static let freeSpaceMargin: Int64 = 64 * 1024 * 1024
+    /// The smallest file a FAT or FAT32 volume cannot hold: 4 GiB.
+    public static let fatLimit: UInt64 = 4 * 1024 * 1024 * 1024
+
+    /// The most one file may be. `maxBytes`, unless `bigfiles` is in force on a network link: then no cap but the
+    /// receiver's free space, which it checks on BEGIN. Bluetooth keeps `maxBytes`.
+    public static func capFor(bigFiles: Bool, bluetooth: Bool) -> UInt64 {
+        bigFiles && !bluetooth ? UInt64(Int64.max - freeSpaceMargin) : maxBytes
+    }
     /// The receiver answers PROGRESS each time this many more bytes are held.
     public static let progressEveryBytes: UInt64 = 256 * 1024
     /// A partial file older than this is deleted when the receiver is created.

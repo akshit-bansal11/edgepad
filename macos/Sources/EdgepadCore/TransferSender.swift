@@ -58,14 +58,26 @@ public final class TransferSender {
         var holdToken = 0
         /// A hold ended and the receiver's READY at the bytes it holds is awaited before sending goes on.
         var resuming = false
+        /// The block scheme (`bigfiles` in force): END carries `digest`, taken on a background thread, and nothing is
+        /// hashed here.
+        let blocks: Bool
+        let stop = Cancellation()
+        var digest: [UInt8]?
+        var digestDone = false
+        /// Every chunk went and END waits for the background digest.
+        var awaitingDigest = false
 
         var held: Bool { paused || peerPaused }
 
-        init(id: UInt8, size: UInt64, name: String, file: FileHandle, finished: @escaping (XferCode) -> Void) {
+        init(
+            id: UInt8, size: UInt64, name: String, file: FileHandle, blocks: Bool,
+            finished: @escaping (XferCode) -> Void
+        ) {
             self.id = id
             self.size = size
             self.name = name
             self.file = file
+            self.blocks = blocks
             self.finished = finished
         }
     }
@@ -74,6 +86,13 @@ public final class TransferSender {
     private let clock: () -> TimeInterval
     private let schedule: (TimeInterval, @escaping () -> Void) -> Void
     private let lastInput: () -> TimeInterval
+    private let bigFiles: () -> Bool
+    private let blockBytes: Int
+    private let background: (@escaping () -> Void) -> Void
+
+    /// Whether the frames go on the phone's transfer socket. Set by the session along with `output`: a network link's
+    /// transfer socket with no fresh input gets the bulk budget.
+    public var onBulkSocket: () -> Bool = { false }
 
     private var ended = false
     private var current: Run?
@@ -89,12 +108,20 @@ public final class TransferSender {
         schedule: @escaping (TimeInterval, @escaping () -> Void) -> Void = { delay, work in
             DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
         },
-        lastInput: @escaping () -> TimeInterval
+        lastInput: @escaping () -> TimeInterval,
+        bigFiles: @escaping () -> Bool = { false },
+        blockBytes: Int = BlockDigest.blockBytes,
+        background: @escaping (@escaping () -> Void) -> Void = { work in
+            DispatchQueue.global(qos: .utility).async(execute: work)
+        }
     ) {
         self.link = link
         self.clock = clock
         self.schedule = schedule
         self.lastInput = lastInput
+        self.bigFiles = bigFiles
+        self.blockBytes = blockBytes
+        self.background = background
     }
 
     /// Sends the file at `path`. `finished` is told `.saved` when the phone has it whole and checked; any other
@@ -210,7 +237,8 @@ public final class TransferSender {
             next()
             return
         }
-        guard size <= TransferLimits.maxBytes else {
+        let blocks = bigFiles()
+        guard size <= TransferLimits.capFor(bigFiles: blocks, bluetooth: link == .bluetooth) else {
             try? file.close()
             job.finished(.rejected)
             next()
@@ -218,8 +246,11 @@ public final class TransferSender {
         }
         lastId = lastId % 255 + 1
         let name = URL(fileURLWithPath: job.path).lastPathComponent
-        let run = Run(id: lastId, size: size, name: name, file: file, finished: job.finished)
+        let run = Run(id: lastId, size: size, name: name, file: file, blocks: blocks, finished: job.finished)
         current = run
+        if blocks {
+            takeDigest(run, path: job.path)
+        }
         changed?(name, 0, size, true)
         guard emit(.xferBegin(id: run.id, size: size, name: name), run) else { return }
         armTimeout(run)
@@ -232,11 +263,41 @@ public final class TransferSender {
             finish(.rejected)
             return
         }
+        // The block scheme starts at the offset at once; the plain one hashes the bytes before it first, from 0.
+        if run.blocks {
+            guard (try? run.file.seek(toOffset: offset)) != nil else {
+                finish(.writeFailed)
+                return
+            }
+        }
         run.started = true
         run.phase = .sending
         run.start = offset
         run.at = offset
         step(run)
+    }
+
+    /// The block scheme: the file's digest is taken on a background thread from its own read of the file, while the
+    /// chunks go from READY's offset at once, and is waited for only at END. Finishing the run in any way stops it.
+    private func takeDigest(_ run: Run, path: String) {
+        // ponytail: the background read hashes the whole file, a second read of every byte, not only the blocks before
+        // a resume offset; a disk outruns the link many times over. Hash only the head blocks if DT3 shows the disk is
+        // the bottleneck.
+        let size = self.blockBytes
+        let deliver = schedule
+        let stop = run.stop
+        background {
+            let digest = BlockDigest.of(path: path, blockBytes: size, stop: stop)
+            deliver(0) { [weak self] in
+                guard let self, self.current === run else { return }
+                run.digest = digest
+                run.digestDone = true
+                if run.awaitingDigest {
+                    run.awaitingDigest = false
+                    self.step(run)
+                }
+            }
+        }
     }
 
     /// The file started or stopped being held by either end. A hold stops the answer timeout and ticks, and is ended
@@ -278,10 +339,12 @@ public final class TransferSender {
     }
 
     /// Sends again from `offset`: the digest starts over and the bytes before it are hashed from disk, as at a resume.
+    /// The block scheme only seeks, its digest is the background one.
     private func rewind(_ run: Run, to offset: UInt64) {
         generation += 1
         run.epoch += 1
-        guard (try? run.file.seek(toOffset: 0)) != nil else {
+        run.awaitingDigest = false
+        guard (try? run.file.seek(toOffset: run.blocks ? offset : 0)) != nil else {
             finish(.writeFailed)
             return
         }
@@ -308,7 +371,7 @@ public final class TransferSender {
     private func step(_ run: Run) {
         guard current === run, run.phase == .sending, !run.held else { return }
         var rehashed = 0
-        while run.hashed < run.start {
+        while !run.blocks, run.hashed < run.start {
             let count = Int(min(UInt64(64 * 1024), run.start - run.hashed))
             guard let block = try? run.file.read(upToCount: count), !block.isEmpty else {
                 finish(.writeFailed)
@@ -335,7 +398,9 @@ public final class TransferSender {
                 finish(.writeFailed)
                 return
             }
-            run.hash.update(data: block)
+            if !run.blocks {
+                run.hash.update(data: block)
+            }
             guard emit(.xferChunk(id: run.id, offset: run.at, data: Array(block)), run) else { return }
             run.at += UInt64(block.count)
             sent += 1
@@ -344,21 +409,31 @@ public final class TransferSender {
                 return
             }
         }
-        guard emit(.xferEnd(id: run.id, sha256: Array(run.hash.finalize())), run) else { return }
+        let sum: [UInt8]
+        if !run.blocks {
+            sum = Array(run.hash.finalize())
+        } else {
+            // The background digest is still reading: it steps this run again when it is done.
+            guard run.digestDone else {
+                run.awaitingDigest = true
+                return
+            }
+            guard let digest = run.digest else {
+                // The file could not be read a second time.
+                _ = output?(.xferStatus(id: run.id, status: XferCode.cancelled.rawValue, offset: run.at))
+                finish(.writeFailed)
+                return
+            }
+            sum = digest
+        }
+        guard emit(.xferEnd(id: run.id, sha256: sum), run) else { return }
         run.phase = .awaitingFinal
         armTimeout(run)
     }
 
     private func budget() -> Int {
-        if clock() - lastInput() < BlobSender.inputQuiet {
-            return BlobSender.busyChunksPerTick
-        }
-        switch link {
-        case .bluetooth:
-            return BlobSender.bluetoothChunksPerTick
-        case .network:
-            return BlobSender.networkChunksPerTick
-        }
+        BlobSender.chunksPerTick(
+            link: link, bulk: onBulkSocket(), inputFresh: clock() - lastInput() < BlobSender.inputQuiet)
     }
 
     /// The phone has `answerTimeout` to answer READY, and again to answer END.
@@ -388,6 +463,7 @@ public final class TransferSender {
         guard let run = current else { return }
         current = nil
         generation += 1
+        run.stop.cancel()
         if run.notifiedHeld {
             pausedChanged?(false)
         }

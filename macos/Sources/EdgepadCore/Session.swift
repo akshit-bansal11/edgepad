@@ -637,6 +637,7 @@ public final class Session {
         dispatcher.transfers?.reply = { [weak self] frame in _ = self?.sendTransfer(frame) }
         dispatcher.sending?.output = { [weak self] frame in self?.sendTransfer(frame) ?? false }
         dispatcher.sending?.backlog = { [weak self] in self?.bulk?.backlog ?? self?.transport.backlog ?? 0 }
+        dispatcher.sending?.onBulkSocket = { [weak self] in self?.bulk != nil }
         dispatcher.padStatusReply = { [weak self] status in
             self?.send(.text(kind: TextKind.padStatus.rawValue, value: status))
         }
@@ -784,6 +785,10 @@ public final class Session {
         }
         if dispatcher.macros != nil {
             features.append(Feature.macroFolders.rawValue)
+        }
+        // Files past 2 GiB on Wi-Fi and USB, checked a block at a time; in force only when the phone names it too.
+        if dispatcher.transfers != nil {
+            features.append(Feature.bigFiles.rawValue)
         }
         if dispatcher.media?.switchesPlayers == true {
             features.append(Feature.mediaSwitch.rawValue)

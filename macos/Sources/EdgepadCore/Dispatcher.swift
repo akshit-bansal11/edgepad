@@ -51,6 +51,10 @@ public final class Dispatcher {
     /// MACRO_ICONS_ASK) and is no longer sent the old grid's TEXT MACRO_INFO. Off, those three are dropped and counted.
     public var macroListOn: Bool { offersMacroList && phoneFeatures.contains(Feature.macroList.rawValue) }
 
+    /// FEATURE bigfiles is in force: a Mac with file transfers always names it, so it is the phone's say. The link kind
+    /// then decides the cap.
+    public var bigFilesOn: Bool { phoneFeatures.contains(Feature.bigFiles.rawValue) }
+
     /// Answers a TEXT MACRO_LIST_ASK (start, query) with one TEXT MACRO_PAGE. Set by the session, which holds the
     /// list, like `openApps`; without one the ask is dropped and counted.
     public var macroListAsk: ((Int, String) -> Void)?
