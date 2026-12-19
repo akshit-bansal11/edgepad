@@ -10,7 +10,7 @@ The wire protocol stays at version 6 and every new id is additive: a 5.4 half wo
 
 - **Files of any size over Wi-Fi and USB.** A cut-off transfer resumes without checking the whole file again. Bluetooth keeps 2 GB. While a big file is hashed, the sender sends a keep-alive so the link stays open.
 - **Send whole folders between phone and laptop**, sub-folders kept; the transfer card counts files. On Windows, Send to works on a folder.
-- **A drop circle on the laptop** that appears at the left edge while you drag a file and sends it to the phone when you drop it on it. Windows and Mac; not on Linux.
+- **A drop circle on the laptop** that appears at the left edge while you drag a file and sends it to the phone when you drop it on it. Windows, Mac, and Linux in an X11 session; Wayland does not let an app see another app's drag.
 - **Voice typing.** A mic button in Type text and on the keyboard bar, using the phone's own speech recogniser.
 - **Notifications both ways.** Phone notifications show on the laptop, with a reply where the phone offers one (Windows, Mac and Linux), and laptop notifications show on the phone (Windows and Linux; the Mac only receives). One switch on each side, off by default, nothing stored or logged.
 - **The laptop locks itself after a 30 second countdown** when the connection is lost without the phone saying goodbye, over Bluetooth, Wi-Fi and USB. Off by default; the switch is **Lock laptop when the phone drops**. Disconnect and closing the app never lock.

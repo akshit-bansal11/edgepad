@@ -148,7 +148,7 @@ A **folder** goes with its sub-folders, from **Controls › Send a file** on the
 
 #### The drop circle
 
-On Windows and Mac, **Drop circle** in the tray or menu-bar menu shows a circle at the left edge of the screen while you drag a file. Drop the file on it and it goes to the phone. It has its own switch in that menu. It is not on Linux. On Windows it starts when Windows announces that a drag began; if Explorer's drags do not show it, it does not appear. Over Wi-Fi or USB the bytes use a second socket that can only attach to a phone that is already connected. It needs a connected laptop.
+On Windows, Mac and Linux (X11 sessions), **Drop circle** in the tray or menu-bar menu shows a circle at the left edge of the screen while you drag a file. Drop the file on it and it goes to the phone. It has its own switch in that menu. On Linux it is not there under Wayland, which does not let an app see another app's drag. On Windows it starts when Windows announces that a drag began; if Explorer's drags do not show it, it does not appear. Over Wi-Fi or USB the bytes use a second socket that can only attach to a phone that is already connected. It needs a connected laptop.
 
 The phone shows a card with the file name, "2 of 5", a progress bar with percent and speed, and **Cancel**. At the end it says "Sent N files", or which files failed and why, with **Try again**, which re-sends only the failed ones. Windows shows the same as a toast near the tray; the Mac and Linux transfer cards have pause, stop and close. A file that fails does not stop the rest; **Cancel** or a lost link does.
 
