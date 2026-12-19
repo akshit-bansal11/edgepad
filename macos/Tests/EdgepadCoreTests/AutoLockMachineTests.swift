@@ -130,6 +130,26 @@ final class AutoLockWatchTests: XCTestCase {
         XCTAssertFalse(watch.machine.enabled)
     }
 
+    func testTheSamePhoneBackOverAnotherKindOfLinkCancels() {
+        let network = "link:00112233445566778899aabbccddeeff"
+
+        // Bluetooth to Wi-Fi: it had said its network address.
+        watch.named(network)
+        _ = watch.ended(address: Self.phone, live: true, current: true, goodbye: false, nowMs: Self.now)
+        watch.admitted(address: network)
+        XCTAssertEqual(watch.machine.state, .idle)
+
+        // Wi-Fi to Bluetooth: it says it once connected.
+        watch.machine.enabled = true
+        _ = watch.ended(address: network, live: true, current: true, goodbye: false, nowMs: Self.now)
+        watch.admitted(address: Self.phone)
+        XCTAssertEqual(watch.machine.state, .counting)
+        watch.named("link:ffffffffffffffffffffffffffffffff")
+        XCTAssertEqual(watch.machine.state, .counting)
+        watch.named(network)
+        XCTAssertEqual(watch.machine.state, .idle)
+    }
+
     func testAnotherPhoneLeavesTheCountdownRunningAndTheSwitchOff() {
         _ = watch.ended(address: Self.phone, live: true, current: true, goodbye: false, nowMs: Self.now)
         watch.admitted(address: "11:22:33:44:55:66")
@@ -168,6 +188,18 @@ final class AutoLockDispatchTests: XCTestCase {
         XCTAssertEqual(dispatcher.dropped, 2)
         XCTAssertEqual(seen, [true, false])
         XCTAssertEqual(input.calls, [])
+    }
+
+    func testALinkIdReachesTheAppAsAnAddressAndAMalformedOneIsDropped() {
+        var seen: [String] = []
+        let id = "00112233445566778899aabbccddeeff"
+        dispatcher.handle(.text(kind: TextKind.linkId.rawValue, value: id))
+        dispatcher.phoneNamed = { seen.append($0) }
+        dispatcher.handle(.text(kind: TextKind.linkId.rawValue, value: id))
+        dispatcher.handle(.text(kind: TextKind.linkId.rawValue, value: id.uppercased()))
+
+        XCTAssertEqual(dispatcher.dropped, 2)
+        XCTAssertEqual(seen, ["link:" + id])
     }
 
     func testGoodbyeReachesTheAppAndNeverTheInput() {

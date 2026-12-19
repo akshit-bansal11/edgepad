@@ -370,6 +370,10 @@ final class SessionHost {
             guard let self, let session, self.current === session else { return }
             self.autoLock.setEnabled(on)
         }
+        dispatcher.phoneNamed = { [weak self, weak session] address in
+            guard let self, let session, self.current === session else { return }
+            self.autoLock.named(address)
+        }
         // Set here, not before the session is made: each card it shows is tied to this session.
         dispatcher.showPhoneNotification = phoneNotificationHandler(session)
         dispatcher.goodbye = { [weak self, weak session] in

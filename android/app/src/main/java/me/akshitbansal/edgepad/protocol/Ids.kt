@@ -424,6 +424,9 @@ enum class TextKind(
 
     /** Laptop to phone: "start/states", [MACRO_OPEN] for the macros from index start on, past the 255 it holds. */
     MACRO_OPEN_MORE(57),
+
+    /** Phone to laptop, over Bluetooth only: this phone's link id, which is its address on a network link. */
+    LINK_ID(58),
     ;
 
     fun frame(text: String): Frame = Frame.Text(id, text)

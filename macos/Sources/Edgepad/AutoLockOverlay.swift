@@ -56,10 +56,16 @@ final class AutoLockOverlay: NSObject {
     }
 
     /// A phone was admitted; only the lost one cancels the countdown by coming back. Any other cancels it by being
-    /// used, `lastUsed` after the countdown began: the same phone has another address on another kind of link.
+    /// used, `lastUsed` after the countdown began.
     func admitted(_ address: String, lastUsed: @escaping () -> TimeInterval) {
         phoneUsed = lastUsed
         watch.admitted(address: address)
+        update()
+    }
+
+    /// The phone in use said its address on a network link; the lost one cancels the countdown.
+    func named(_ address: String) {
+        watch.named(address)
         update()
     }
 

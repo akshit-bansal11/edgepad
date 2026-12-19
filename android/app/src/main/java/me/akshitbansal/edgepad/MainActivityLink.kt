@@ -535,7 +535,7 @@ internal fun transports(app: Context): (Target) -> LinkTransport {
     return { target ->
         when (target) {
             is Target.Bluetooth -> {
-                BluetoothTransport(target.device)
+                BluetoothTransport(target.device) { keys.phoneId }
             }
 
             is Target.Network -> {

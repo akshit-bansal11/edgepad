@@ -24,6 +24,10 @@ internal sealed class AutoLock : IDisposable
     // The phone whose link was lost; only that phone coming back cancels the countdown.
     private volatile string? lost;
 
+    // The address the connected phone has on a network link, by its TEXT 58, and that of the lost one.
+    private volatile string? named;
+    private volatile string? lostNamed;
+
     // Windows' own lock screen is up, so a lost link starts nothing.
     private volatile bool screenLocked;
 
@@ -44,7 +48,8 @@ internal sealed class AutoLock : IDisposable
     /// </summary>
     public void Admitted(string address)
     {
-        if (machine.State != AutoLockState.Counting || string.Equals(address, lost, StringComparison.OrdinalIgnoreCase))
+        named = null;
+        if (machine.State != AutoLockState.Counting || IsLost(address))
         {
             machine.OnLinkBack();
         }
@@ -53,6 +58,22 @@ internal sealed class AutoLock : IDisposable
             machine.Enabled = false;
         }
     }
+
+    /// <summary>
+    /// The connected phone, on Bluetooth, says what its address is on a network link. The lost phone back over another kind of
+    /// link cancels its countdown; the switch stays as this phone set it.
+    /// </summary>
+    public void Named(string address)
+    {
+        named = address;
+        if (machine.State == AutoLockState.Counting && IsLost(address))
+        {
+            machine.OnMouseMoved();
+        }
+    }
+
+    private bool IsLost(string address) =>
+        string.Equals(address, lost, StringComparison.OrdinalIgnoreCase) || string.Equals(address, lostNamed, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>A session ended; only <see cref="SessionEnd.Lost"/> with the switch on starts the countdown.</summary>
     public void Ended(string address, SessionEnd cause)
@@ -63,6 +84,7 @@ internal sealed class AutoLock : IDisposable
         }
 
         lost = address;
+        lostNamed = named;
         machine.OnSessionEnded(cause, Now);
         if (machine.State == AutoLockState.Counting)
         {

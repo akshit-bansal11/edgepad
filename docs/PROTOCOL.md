@@ -343,6 +343,7 @@ Protocol version 6, additive: no new frame type, no changed meaning. Every id be
 | TEXT | 55 | MACRO_RUN | phone to laptop | `i` runs macro i, `xi` closes its windows; i is the index in the unfiltered list |
 | TEXT | 56 | MACRO_ICONS_ASK | phone to laptop | `side/i,i,...`, at most 40 indexes; the icons come back through the existing icon blob path |
 | TEXT | 57 | MACRO_OPEN_MORE | laptop to phone | `start/states`, TEXT 16's characters for the macros from index start on, at most 250; start is 255, 505 or 755; sent after TEXT 16 only when the laptop keeps more than 255 macros, and each part only when it changed; a part under 250 characters is the last |
+| TEXT | 58 | LINK_ID | phone to laptop | the phone's link id, 32 lowercase hex characters: what its `link:` address is on Wi-Fi and USB; sent once after HELLO_ACK on a Bluetooth link, so auto-lock knows the phone it lost when it comes back over another kind of link. It grants nothing: trust still goes by the link's own address; anything else is dropped and counted |
 | BLOB | 9 | PHONE_NOTIFICATION | phone to laptop | label `id/flags` (`r` = has a reply action); body `app`, `title` and `body` joined by line feeds, at most 1024 bytes |
 
 New FEATURE tokens:

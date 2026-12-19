@@ -57,6 +57,28 @@ public sealed class LinuxAutoLockTests
     }
 
     [Fact]
+    public void TheSamePhoneBackOverAnotherKindOfLinkCancels()
+    {
+        const string network = "link:00112233445566778899aabbccddeeff";
+
+        // Bluetooth to Wi-Fi: it had said its network address.
+        autoLock.Named(network);
+        autoLock.Ended(SessionEnd.Lost, Phone);
+        autoLock.Admitted(network);
+        Assert.Equal(AutoLockState.Idle, machine.State);
+
+        // Wi-Fi to Bluetooth: it says it once connected.
+        autoLock.SetEnabled(true);
+        autoLock.Ended(SessionEnd.Lost, network);
+        autoLock.Admitted(Phone);
+        Assert.Equal(AutoLockState.Counting, machine.State);
+        autoLock.Named("link:ffffffffffffffffffffffffffffffff");
+        Assert.Equal(AutoLockState.Counting, machine.State);
+        autoLock.Named(network);
+        Assert.Equal(AutoLockState.Idle, machine.State);
+    }
+
+    [Fact]
     public void OnlyInputAfterTheCountdownBeganCountsAsThePhoneInUse()
     {
         Assert.False(autoLock.PhoneUsedSince(100));

@@ -250,7 +250,8 @@ internal sealed class TransferReceiver : IDisposable
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
-                // A full disk is not a bad file: the part and its sidecar stay, for a resume once there is room.
+                // A full disk is not a bad file: the part and its sidecar stay, for a resume once there is room. Bytes this write
+                // did land are the file's own next ones, and a resume hashes the part from disk, as long as it then is.
                 Finish(deletePart: false);
                 Fail(chunk.Id, a.Name, XferCode.WriteFailed);
                 return true;
@@ -676,7 +677,16 @@ internal sealed class TransferReceiver : IDisposable
 
         active = null;
         a.Watch?.Dispose();
-        a.File.Dispose();
+        try
+        {
+            a.File.Dispose();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Closing writes the buffer once more, and a full disk refuses it again. The file is closed all the same, and the part
+            // is whatever reached the disk; let out, this would read as a dead link and drop the phone.
+        }
+
         a.Hash.Dispose();
         a.Blocks?.Dispose();
 

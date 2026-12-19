@@ -253,6 +253,9 @@ public enum TextKind: UInt8, CaseIterable {
     case macroIconsAsk = 56
     /// Computer to phone: "start/states", `macroOpen` for the macros from index start on, past the 255 it holds.
     case macroOpenMore = 57
+    /// Phone to computer, over Bluetooth only: the phone's link id, which is its address on a network link. Auto-lock's
+    /// alone.
+    case linkId = 58
 }
 
 /// The whole vocabulary of `TextKind.features`: tokens the phone matches on, never prose. The raw value is

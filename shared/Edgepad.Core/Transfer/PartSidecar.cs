@@ -147,7 +147,15 @@ internal sealed class PartSidecar : IDisposable
 
     public void Dispose()
     {
-        file?.Dispose();
+        try
+        {
+            file?.Dispose();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // A full disk refused the last of the buffer; the file is closed all the same.
+        }
+
         file = null;
     }
 }

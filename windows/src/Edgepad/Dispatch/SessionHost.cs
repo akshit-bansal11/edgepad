@@ -196,6 +196,13 @@ internal sealed class SessionHost(
                     autoLock.SetEnabled(on);
                 }
             };
+            dispatcher.PhoneNamed = address =>
+            {
+                if (ReferenceEquals(Live(), own))
+                {
+                    autoLock.Named(address);
+                }
+            };
 
             // A dedicated thread, not the thread pool: the read loop blocks for the life of the connection,
             // and input is injected from this thread directly, so nothing queues behind other work.

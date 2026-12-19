@@ -145,6 +145,13 @@ internal sealed class SessionHost(
                         LinuxAutoLock.Shared.SetEnabled(on);
                     }
                 };
+                dispatcher.PhoneNamed = address =>
+                {
+                    if (ReferenceEquals(Live(), own))
+                    {
+                        LinuxAutoLock.Shared.Named(address);
+                    }
+                };
             }
         }
         catch

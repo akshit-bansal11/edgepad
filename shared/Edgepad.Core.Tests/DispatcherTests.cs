@@ -1035,6 +1035,21 @@ public sealed class DispatcherTests : IDisposable
     }
 
     [Fact]
+    public void ALinkIdReachesTheHostAsAnAddressAndAMalformedOneIsDropped()
+    {
+        List<string> seen = [];
+        const string id = "00112233445566778899aabbccddeeff";
+        dispatcher.Handle(new Text((byte)TextKind.LinkId, id));
+        dispatcher.PhoneNamed = seen.Add;
+        dispatcher.Handle(new Text((byte)TextKind.LinkId, id));
+        dispatcher.Handle(new Text((byte)TextKind.LinkId, id.ToUpperInvariant()));
+        dispatcher.Handle(new Text((byte)TextKind.LinkId, id[1..]));
+
+        Assert.Equal(3, dispatcher.Dropped);
+        Assert.Equal(["link:" + id], seen);
+    }
+
+    [Fact]
     public void TheAutoLockValueReachesTheHostAndAnythingElseIsDropped()
     {
         List<bool> seen = [];

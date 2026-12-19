@@ -164,6 +164,11 @@ public final class Dispatcher {
     /// without one, or for a larger value, AUTO_LOCK is dropped and counted.
     public var autoLock: ((Bool) -> Void)?
 
+    /// Told the `link:` address a phone on Bluetooth says it has on a network link (TEXT LINK_ID). Set by the app;
+    /// without one, or for a malformed id, the frame is dropped and counted. The phone's own word, so it is never used
+    /// for trust.
+    public var phoneNamed: ((String) -> Void)?
+
     /// Told when the phone sends GOODBYE, so its session ends as a goodbye and never as a lost link. Set by the app;
     /// without one, GOODBYE is dropped and counted.
     public var goodbye: (() -> Void)?
@@ -262,6 +267,11 @@ public final class Dispatcher {
             }
             if kind == TextKind.phoneFeatures.rawValue {
                 phoneFeatures = Set(value.split(separator: "/").map(String.init))
+                return true
+            }
+            if kind == TextKind.linkId.rawValue {
+                guard let phoneNamed, PairedLinks.isDeviceId(value) else { return false }
+                phoneNamed(PairedLinks.addressOf(value))
                 return true
             }
             if kind == TextKind.xferFolder.rawValue {

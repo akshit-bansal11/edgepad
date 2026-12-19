@@ -20,6 +20,10 @@ internal sealed class LinuxAutoLock(AutoLockMachine machine, Action showCountdow
     // The phone whose lost link started the countdown: only that phone, admitted again, cancels it. Under gate.
     private string? lost;
 
+    // The address the connected phone has on a network link, by its TEXT 58, and that of the lost one. Under gate.
+    private string? named;
+    private string? lostNamed;
+
     // When the admitted phone was last used, on Environment.TickCount64.
     private volatile Func<long>? phoneUsed;
 
@@ -45,9 +49,11 @@ internal sealed class LinuxAutoLock(AutoLockMachine machine, Action showCountdow
         phoneUsed = lastUsedMs;
         lock (gate)
         {
-            if (string.Equals(address, lost, StringComparison.OrdinalIgnoreCase) || machine.State == AutoLockState.Locked)
+            named = null;
+            if (IsLost(address) || machine.State == AutoLockState.Locked)
             {
                 lost = null;
+                lostNamed = null;
                 machine.OnLinkBack();
             }
             else
@@ -58,8 +64,27 @@ internal sealed class LinuxAutoLock(AutoLockMachine machine, Action showCountdow
     }
 
     /// <summary>
+    /// The connected phone, on Bluetooth, says what its address is on a network link. The lost phone back over another kind of
+    /// link cancels its countdown; the switch stays as this phone set it.
+    /// </summary>
+    public void Named(string address)
+    {
+        lock (gate)
+        {
+            named = address;
+            if (machine.State == AutoLockState.Counting && IsLost(address))
+            {
+                machine.OnMouseMoved();
+            }
+        }
+    }
+
+    private bool IsLost(string address) =>
+        string.Equals(address, lost, StringComparison.OrdinalIgnoreCase) || string.Equals(address, lostNamed, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
     /// Whether the admitted phone was used after <paramref name="ms"/>. Someone is at the controls then, as with the laptop's own
-    /// mouse, and it may be the lost phone itself: it has another address on another kind of link.
+    /// mouse.
     /// </summary>
     public bool PhoneUsedSince(long ms) => phoneUsed?.Invoke() > ms;
 
@@ -75,6 +100,7 @@ internal sealed class LinuxAutoLock(AutoLockMachine machine, Action showCountdow
             }
 
             lost = address;
+            lostNamed = named;
         }
 
         showCountdown();

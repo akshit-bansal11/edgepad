@@ -9,6 +9,7 @@ using Edgepad.Notify;
 using Edgepad.Power;
 using Edgepad.Protocol;
 using Edgepad.Transfer;
+using Edgepad.Trust;
 
 namespace Edgepad.Dispatch;
 
@@ -79,6 +80,12 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
 
     /// <summary>Told the phone's AUTO_LOCK (true on); set by the session; without one, or for a value above 1, the frame is dropped and counted.</summary>
     public Action<bool>? AutoLock { get; set; }
+
+    /// <summary>
+    /// Told the <c>link:</c> address a phone on Bluetooth says it has on a network link (TEXT 58); set by the host; without one, or
+    /// for a malformed id, the frame is dropped and counted. The phone's own word, so it is never used for trust.
+    /// </summary>
+    public Action<string>? PhoneNamed { get; set; }
 
     /// <summary>Told when the phone sends GOODBYE, so its session ends as a goodbye and never as a lost link; without one, the action is dropped and counted.</summary>
     public Action? Goodbye { get; set; }
@@ -290,6 +297,8 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         // A scene by its folder number, 1..12, and nothing else: what the scene opens is this laptop's list.
         Text t when t.Kind == (byte)TextKind.SceneRun => MacroWire.TryParseScene(t.Value, out var folder) && macros.LaunchScene(folder),
         Text t when t.Kind == (byte)TextKind.PhoneFeatures => Do(() => PhoneFeatures = t.Value.Split('/').ToHashSet(StringComparer.Ordinal)),
+        Text t when t.Kind == (byte)TextKind.LinkId =>
+            PhoneNamed is { } named && PairedLinks.IsDeviceId(t.Value) && Do(() => named(PairedLinks.AddressOf(t.Value))),
         // What the sender promises about the folder whose files follow; the receiver checks it against its own caps.
         Text t when t.Kind == (byte)TextKind.XferFolder => Transfers?.TakeFolder(t.Value) ?? false,
         // The paged list: a macro by its index in the whole list, and only once both sides named macrolist.

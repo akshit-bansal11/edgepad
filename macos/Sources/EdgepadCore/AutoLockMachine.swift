@@ -117,6 +117,9 @@ public final class AutoLockMachine {
 public final class AutoLockWatch {
     public let machine = AutoLockMachine()
     private var lostAddress: String?
+    /// The address the phone in use has on a network link, by its TEXT LINK_ID, and that of the lost one.
+    private var networkAddress: String?
+    private var lostNetworkAddress: String?
 
     public init() {}
 
@@ -126,6 +129,7 @@ public final class AutoLockWatch {
         machine.onSessionEnded(SessionEnd.of(live: live, current: current, goodbye: goodbye), nowMs: nowMs)
         if !wasCounting, machine.state == .counting {
             lostAddress = address
+            lostNetworkAddress = networkAddress
         }
         return machine.state == .counting
     }
@@ -133,12 +137,26 @@ public final class AutoLockWatch {
     /// A phone was admitted. The lost phone coming back cancels the countdown; another phone leaves it running. Either
     /// way the switch goes off until the new phone sends its own CONTROL AUTO_LOCK.
     public func admitted(address: String) {
-        let other = lostAddress.map { $0.caseInsensitiveCompare(address) != .orderedSame } ?? false
-        if machine.state == .counting, other {
+        networkAddress = nil
+        if machine.state == .counting, !isLost(address) {
             machine.enabled = false
         } else {
             machine.onLinkBack()
             lostAddress = nil
+            lostNetworkAddress = nil
         }
+    }
+
+    /// The phone in use, on Bluetooth, says what its address is on a network link. The lost phone back over another
+    /// kind of link cancels its countdown; the switch stays as this phone set it.
+    public func named(_ address: String) {
+        networkAddress = address
+        if machine.state == .counting, isLost(address) {
+            machine.onLocalInput()
+        }
+    }
+
+    private func isLost(_ address: String) -> Bool {
+        [lostAddress, lostNetworkAddress].contains { $0?.caseInsensitiveCompare(address) == .orderedSame }
     }
 }

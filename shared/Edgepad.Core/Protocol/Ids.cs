@@ -378,6 +378,9 @@ internal enum TextKind : byte
 
     /// <summary>Laptop to phone: "start/states", <see cref="MacroOpen"/> for the macros from index start on, past the 255 it holds.</summary>
     MacroOpenMore = 57,
+
+    /// <summary>Phone to laptop, over Bluetooth only: the phone's link id, which is its address on a network link. Auto-lock's alone.</summary>
+    LinkId = 58,
 }
 
 /// <summary>
