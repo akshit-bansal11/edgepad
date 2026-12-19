@@ -69,13 +69,13 @@ The `store` flavor is the same app with no updater: no Updates row, no check, no
 
 ```sh
 cd android
-./gradlew assembleStoreRelease -PversionName=5.5.0 -PversionCode=1234
+./gradlew assembleStoreRelease -PversionName=5.5.0
 ```
 
 - Needs JDK 17 and the Android SDK from Prerequisites. The Gradle wrapper is pinned to one Gradle version with a SHA-256 in `android/gradle/wrapper/gradle-wrapper.properties`, and `android/gradle/verification-metadata.xml` pins the checksum of every dependency and plugin, so a changed artifact fails the build.
 - The output is `android/app/build/outputs/apk/store/release/app-store-release-unsigned.apk`. A release build is always unsigned; the release workflow signs it afterwards with `apksigner`, in a job of its own.
 - The store build and the direct build share the application id and the version code, so either installs over the other.
-- To compare your build with the release: take `Edgepad-<version>-store.apk` from the release, remove its signature (or compare the two with `apksigner verify --print-certs` for the signer and `unzip -l` for the entries), and compare the unsigned build's contents entry by entry. Pass the release's own `versionName` and `versionCode` (from `aapt2 dump badging`), or the manifests differ. This comparison has not been run yet, so a match is not promised.
+- To compare your build with the release: take `Edgepad-<version>-store.apk` from the release, remove its signature (or compare the two with `apksigner verify --print-certs` for the signer and `unzip -l` for the entries), and compare the unsigned build's contents entry by entry. Pass the release's own `versionName`, or the manifests differ; the version code is worked out from it (5.5.0 is 50500). This comparison has not been run yet, so a match is not promised.
 
 ### Tests
 

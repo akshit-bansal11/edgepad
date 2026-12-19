@@ -6,6 +6,16 @@ plugins {
 // A release build is always unsigned. .github/workflows/release.yml signs it afterwards with apksigner, in a
 // job of its own, so the key is never on a machine where Gradle and the plugins it downloads are running.
 
+/**
+ * 5.5.0 is 50500, and so are its drafts ("5.5.0-draft.130"), so a draft and the release install over each other. It
+ * comes from the version alone, never a CI run number, so a store that builds from source arrives at the same code.
+ */
+fun versionCodeOf(name: String): Int {
+    val (major, minor, patch) = name.substringBefore('-').split('.').map(String::toInt)
+    require(minor < 100 && patch < 100) { "$name does not fit the version code" }
+    return maxOf(1, major * 10_000 + minor * 100 + patch)
+}
+
 android {
     namespace = "me.akshitbansal.edgepad"
     compileSdk = 37
@@ -15,9 +25,9 @@ android {
         // Android 10: the Bluetooth permission split (BLUETOOTH below 12, BLUETOOTH_CONNECT from 12) is handled in code.
         minSdk = 29
         targetSdk = 37
-        // The release workflow passes both from the tag and its run number, which only ever increases.
-        versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
+        // The release workflow passes the name from the tag.
         versionName = providers.gradleProperty("versionName").orNull ?: "0.0.0-dev"
+        versionCode = versionCodeOf(versionName.orEmpty())
         // Settings shows it; a generated string avoids PackageManager's API-33 split for reading it back.
         resValue("string", "app_version", versionName ?: "")
     }

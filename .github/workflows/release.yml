@@ -95,7 +95,7 @@ jobs:
         working-directory: android
         run: >
           ./gradlew --no-daemon assembleDirectRelease assembleStoreRelease
-          -PversionName="${VERSION:-${GITHUB_REF_NAME#v}}" -PversionCode="${{ github.run_number }}"
+          -PversionName="${VERSION:-${GITHUB_REF_NAME#v}}"
       # The store build updates through its store: neither install permission may survive the manifest merge.
       - name: The store manifest has no install permission
         working-directory: android/app/build/intermediates
