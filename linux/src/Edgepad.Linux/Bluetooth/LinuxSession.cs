@@ -601,6 +601,9 @@ internal sealed class LinuxSession : IDisposable
         return current.Send(item.Path, id, progress, item.WireName, cancel);
     }
 
+    /// <summary>When the phone last sent pointer, key or pad input, on Environment.TickCount64.</summary>
+    internal long LastInputMs => dispatcher.LastInputMs;
+
     /// <summary>
     /// Adds files and folders to the batch going to the phone. A folder goes only when the phone named FEATURE folders; otherwise
     /// the owner is told and nothing of it is sent. False before the handshake has built the queue.
@@ -627,15 +630,23 @@ internal sealed class LinuxSession : IDisposable
             {
                 Notifier.Send(LinuxStrings.App_Name, Say.Format(LinuxStrings.Send_FolderTooMany, WirePath.MaxFiles));
             }
-            else if (plan.Items.Count > 0)
+            else
             {
-                var top = plan.Items[0].WireName.Split('/')[0];
-                lock (announcements)
+                if (plan.Skipped > 0)
                 {
-                    announcements[top] = new FolderAnnouncement(plan.Items.Count, plan.Bytes, top);
+                    Notifier.Send(LinuxStrings.App_Name, Say.Format(LinuxStrings.Send_FolderSkipped, plan.Skipped));
                 }
 
-                items.AddRange(plan.Items);
+                if (plan.Items.Count > 0)
+                {
+                    var top = plan.Items[0].WireName.Split('/')[0];
+                    lock (announcements)
+                    {
+                        announcements[top] = new FolderAnnouncement(plan.Items.Count, plan.Bytes, top);
+                    }
+
+                    items.AddRange(plan.Items);
+                }
             }
         }
 

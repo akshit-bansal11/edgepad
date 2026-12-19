@@ -206,7 +206,7 @@ When more than one player is open on the laptop, swipe the media card on the sur
 
 #### Lock the laptop when the phone drops
 
-**Settings › Lock laptop when the phone drops**, off until you turn it on. When the link is lost without the phone saying goodbye (the phone went out of range, switched off or died), the laptop shows a 30 second countdown and then locks. Tapping Disconnect or closing Edgepad on the phone never locks it. It works over Bluetooth, Wi-Fi and USB. **Cancel** in the countdown stops it. If the same phone comes back over a different link, the countdown keeps going. On Linux under X11 any key or pointer input also cancels it; on Wayland Edgepad has no input check, so only **Cancel** stops it. If the countdown window cannot open, the laptop locks at once.
+**Settings › Lock laptop when the phone drops**, off until you turn it on. When the link is lost without the phone saying goodbye (the phone went out of range, switched off or died), the laptop shows a 30 second countdown and then locks. Tapping Disconnect or closing Edgepad on the phone never locks it. With **Stay connected** off, the phone lets go of the link 30 seconds after Edgepad leaves the screen, and that counts as losing it, so the laptop still locks when you walk away with the phone in your pocket; moving the laptop's mouse stops the countdown. It works over Bluetooth, Wi-Fi and USB. **Cancel** in the countdown stops it. If the same phone comes back over a different link, the countdown keeps going until you use the phone or the laptop. On Linux under Wayland Edgepad cannot see the laptop's own keys or pointer, so only **Cancel** or using the phone stops it. If the countdown window cannot open, the laptop locks at once.
 
 #### Wake the laptop
 

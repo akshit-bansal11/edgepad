@@ -264,6 +264,9 @@
   <data name="Status_FolderTooMany" xml:space="preserve">
     <value>このフォルダーには 20,000 個を超えるファイルがあります</value>
   </data>
+  <data name="Status_FolderSkipped" xml:space="preserve">
+    <value>このフォルダーから送信されなかった項目: %1$@</value>
+  </data>
   <data name="Status_FolderEmpty" xml:space="preserve">
     <value>このフォルダーには送信できるファイルがありません</value>
   </data>

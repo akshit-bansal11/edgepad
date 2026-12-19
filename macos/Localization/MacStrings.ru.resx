@@ -264,6 +264,9 @@
   <data name="Status_FolderTooMany" xml:space="preserve">
     <value>В этой папке больше 20 000 файлов</value>
   </data>
+  <data name="Status_FolderSkipped" xml:space="preserve">
+    <value>Не отправлено из этой папки: %1$@</value>
+  </data>
   <data name="Status_FolderEmpty" xml:space="preserve">
     <value>В этой папке нет файлов для отправки</value>
   </data>

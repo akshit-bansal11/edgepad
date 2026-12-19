@@ -568,6 +568,7 @@
   <string name="xfer_send_folder">Send a folder</string>
   <string name="xfer_folders_need_both">Sub-folders need Edgepad 5.5 on both devices.</string>
   <string name="xfer_folder_too_many">This folder has too many files to send</string>
+  <string name="xfer_folder_skipped">Not sent from this folder: %1$d</string>
   <string name="xfer_folder_empty">This folder has no files to send</string>
   <string name="xfer_sending">Sending %1$s · %2$d%%</string>
   <string name="xfer_receiving">Receiving %1$s · %2$d%%</string>

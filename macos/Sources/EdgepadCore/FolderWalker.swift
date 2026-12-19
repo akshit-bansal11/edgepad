@@ -36,8 +36,8 @@ public enum FolderWalker {
     }
 
     /// Every file under `root`, in byte order of its name, so a retry sends the same order. Empty folders, symbolic
-    /// links and anything that is not a plain file or folder are skipped, and so is a path `WirePath.clean` refuses.
-    /// More than `maxFiles` files is refused whole.
+    /// links and anything that is not a plain file or folder are skipped, and so is a path `WirePath.clean` refuses
+    /// once each name is cleaned. More than `maxFiles` files is refused whole.
     public static func walk(_ root: String, maxFiles: Int = WirePath.maxFiles) -> FolderPlan {
         let top = SafeFileName.clean((root as NSString).lastPathComponent)
         var state = State()
@@ -65,7 +65,9 @@ public enum FolderWalker {
                 continue
             }
             guard type == .typeRegular || type == .typeDirectory else { continue }
-            guard let child = WirePath.clean("\(wire)/\(name)") else {
+            // Cleaned here as the receiver cleans a single file's name: "/" in a Finder name is ":" on disk, and the
+            // path check refuses a colon whole, for the drive letter it could be.
+            guard let clean = SafeFileName.clean(name), let child = WirePath.clean("\(wire)/\(clean)") else {
                 state.skipped += 1
                 continue
             }

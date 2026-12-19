@@ -252,6 +252,9 @@
   <data name="Send_FolderTooMany" xml:space="preserve">
     <value>Een map mag maximaal {0} bestanden bevatten.</value>
   </data>
+  <data name="Send_FolderSkipped" xml:space="preserve">
+    <value>Niet verzonden uit deze map: {0}</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>{0} is naar de telefoon gestuurd.</value>
   </data>

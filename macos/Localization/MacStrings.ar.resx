@@ -264,6 +264,9 @@
   <data name="Status_FolderTooMany" xml:space="preserve">
     <value>يحتوي هذا المجلد على أكثر من 20,000 ملف</value>
   </data>
+  <data name="Status_FolderSkipped" xml:space="preserve">
+    <value>لم يُرسل من هذا المجلد: %1$@</value>
+  </data>
   <data name="Status_FolderEmpty" xml:space="preserve">
     <value>لا توجد ملفات للإرسال في هذا المجلد</value>
   </data>

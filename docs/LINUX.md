@@ -202,6 +202,6 @@ None of this has run on a Linux laptop with a phone. Each item names what decide
 ## New in 5.5.0 (built, not run on a Linux laptop)
 
 - **Phone notifications** show as desktop notifications, through the same notification service as the rest. A **Reply** action appears only on a desktop whose notification service supports actions; without one the notification shows with no reply.
-- **Lock when the phone drops.** The 30 second countdown cancels on any key or pointer input under X11, read from the X screensaver idle time. Wayland has no input check here, so only **Cancel** in the countdown stops it. If the countdown window cannot open, the laptop locks at once. The same phone coming back over a different link does not cancel it.
+- **Lock when the phone drops.** The 30 second countdown cancels on any key or pointer input under X11, read from the X screensaver idle time. Wayland has no input check here, so only **Cancel** in the countdown or using the phone stops it. If the countdown window cannot open, the laptop locks at once. The same phone coming back over a different link does not cancel it until you use that phone.
 - **Wake.** Edgepad does not change the adapter's wake setting. With the tray option ticked and Wake-on-LAN off for the adapter, it shows the command to run once in a terminal.
 - **Folders and big files** work as on Windows. The drop circle works in an X11 session only: Wayland does not let an app see another app's drag. Its switch is **Settings › Drop circle** in the tray menu. It has not been tried on a real Linux desktop yet.

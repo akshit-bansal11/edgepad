@@ -560,6 +560,7 @@
   <string name="xfer_send_folder">Envoyer un dossier</string>
   <string name="xfer_folders_need_both">Les sous-dossiers demandent Edgepad 5.5 sur les deux appareils.</string>
   <string name="xfer_folder_too_many">Ce dossier contient trop de fichiers à envoyer</string>
+  <string name="xfer_folder_skipped">Non envoyés depuis ce dossier : %1$d</string>
   <string name="xfer_folder_empty">Ce dossier ne contient aucun fichier à envoyer</string>
   <string name="xfer_sending">Envoi de %1$s · %2$d%%</string>
   <string name="xfer_receiving">Réception de %1$s · %2$d%%</string>

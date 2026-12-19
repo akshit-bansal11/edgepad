@@ -9,9 +9,9 @@ namespace Edgepad.Ui;
 
 /// <summary>
 /// The 30 s before auto-lock, shown topmost without taking focus. Cancel, a click or a key on the window, or closing it
-/// cancels; on X11 so does any key or pointer input anywhere (XScreenSaver's idle time, else the pointer and modifiers),
-/// polled at 4 Hz only while it counts.
-/// Wayland shows no pointer outside this app's own windows, so there only the window itself cancels. Nothing runs
+/// cancels, and so does using a connected phone; on X11 so does any key or pointer input anywhere (XScreenSaver's idle time,
+/// else the pointer and modifiers), polled at 4 Hz only while it counts.
+/// Wayland shows no pointer outside this app's own windows, so there only the window itself and the phone cancel. Nothing runs
 /// outside the countdown.
 /// </summary>
 internal static class AutoLockOverlay
@@ -65,8 +65,9 @@ internal static class AutoLockOverlay
         timer.Tick += (_, _) =>
         {
             var now = Environment.TickCount64;
-            if (display != 0
-                && Touched(idleSource ? X11.IdleMs(display) : null, now - opened, !idleSource && X11.Pointer(display) != pointer))
+            if (LinuxAutoLock.Shared.PhoneUsedSince(opened)
+                || (display != 0
+                    && Touched(idleSource ? X11.IdleMs(display) : null, now - opened, !idleSource && X11.Pointer(display) != pointer)))
             {
                 machine.OnMouseMoved();
             }

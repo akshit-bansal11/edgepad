@@ -264,6 +264,9 @@
   <data name="Status_FolderTooMany" xml:space="preserve">
     <value>इस फ़ोल्डर में 20,000 से ज़्यादा फ़ाइलें हैं</value>
   </data>
+  <data name="Status_FolderSkipped" xml:space="preserve">
+    <value>इस फ़ोल्डर से नहीं भेजे गए: %1$@</value>
+  </data>
   <data name="Status_FolderEmpty" xml:space="preserve">
     <value>इस फ़ोल्डर में भेजने के लिए कोई फ़ाइल नहीं है</value>
   </data>

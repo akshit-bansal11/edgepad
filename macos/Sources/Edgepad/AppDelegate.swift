@@ -712,6 +712,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         let name = StatusText.middleTruncated(top)
         transfers.expect(files: plan.items.count)
+        if plan.skipped > 0 {
+            setStatus(tr("Status_FolderSkipped", "Not sent from this folder: %1$@", "\(plan.skipped)"))
+        }
         host?.sendFolder(plan) { [weak self] index, code in
             guard code != .saved || index == plan.items.count - 1 else { return }
             self?.transfers.finished(Self.sentLine(name, code), failed: code != .saved)

@@ -259,6 +259,9 @@
   <data name="Send_FolderTooMany" xml:space="preserve">
     <value>A folder can hold at most {0} files.</value>
   </data>
+  <data name="Send_FolderSkipped" xml:space="preserve">
+    <value>Not sent from this folder: {0}</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>Sent {0} to the phone.</value>
   </data>

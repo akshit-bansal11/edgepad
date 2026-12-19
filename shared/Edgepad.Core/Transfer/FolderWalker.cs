@@ -12,8 +12,8 @@ internal static class FolderWalker
 {
     /// <summary>
     /// Every file under <paramref name="root"/>, in ordinal name order, so a retry sends the same order. Empty folders, symbolic
-    /// links and junctions (anything reparse-pointed) are skipped, and so is a path <see cref="WirePath.Clean"/> refuses. More than
-    /// <paramref name="maxFiles"/> files is refused whole.
+    /// links and junctions (anything reparse-pointed) are skipped, and so is a path <see cref="WirePath.Clean"/> refuses once each
+    /// name is cleaned. More than <paramref name="maxFiles"/> files is refused whole.
     /// </summary>
     public static FolderPlan Walk(string root, int maxFiles = WirePath.MaxFiles)
     {
@@ -55,7 +55,9 @@ internal static class FolderWalker
                     continue;
                 }
 
-                if (WirePath.Clean($"{wire}/{entry.Name}") is not { } child)
+                // Cleaned here as the receiver cleans a single file's name: "10:30" is a fine name on Linux and a Mac, and the
+                // path check refuses a colon whole, for the drive letter it could be.
+                if (SafeFileName.Clean(entry.Name) is not { } name || WirePath.Clean($"{wire}/{name}") is not { } child)
                 {
                     skipped++;
                     continue;

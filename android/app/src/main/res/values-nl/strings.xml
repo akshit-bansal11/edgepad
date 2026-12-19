@@ -553,6 +553,7 @@
   <string name="xfer_send_folder">Map verzenden</string>
   <string name="xfer_folders_need_both">Submappen vragen Edgepad 5.5 op beide apparaten.</string>
   <string name="xfer_folder_too_many">Deze map heeft te veel bestanden om te verzenden</string>
+  <string name="xfer_folder_skipped">Niet verzonden uit deze map: %1$d</string>
   <string name="xfer_folder_empty">Deze map heeft geen bestanden om te verzenden</string>
   <string name="xfer_sending">%1$s wordt verzonden · %2$d%%</string>
   <string name="xfer_receiving">%1$s wordt ontvangen · %2$d%%</string>

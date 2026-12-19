@@ -264,6 +264,9 @@
   <data name="Status_FolderTooMany" xml:space="preserve">
     <value>Die map bevat meer dan 20.000 bestanden</value>
   </data>
+  <data name="Status_FolderSkipped" xml:space="preserve">
+    <value>Niet verzonden uit deze map: %1$@</value>
+  </data>
   <data name="Status_FolderEmpty" xml:space="preserve">
     <value>Die map bevat geen bestanden om te verzenden</value>
   </data>

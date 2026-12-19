@@ -111,6 +111,20 @@ public sealed class FolderTests : IDisposable
     }
 
     [Fact]
+    public void TheWalkerCleansANameOnlyThisSystemAllowsInsteadOfLeavingItOut()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Skip("Windows has no file name with a colon.");
+        }
+
+        var plan = FolderWalker.Walk(Tree("Top", "notes 10:30.txt", "a:b/c.txt"));
+
+        Assert.Equal(["Top/a_b/c.txt", "Top/notes 10_30.txt"], plan.Items.Select(i => i.WireName));
+        Assert.Equal(0, plan.Skipped);
+    }
+
+    [Fact]
     public void TheWalkerSkipsSymbolicLinks()
     {
         var root = Tree("Top", "real.txt", "sub/c.txt");

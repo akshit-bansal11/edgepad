@@ -548,6 +548,7 @@
   <string name="xfer_send_folder">Klasör gönder</string>
   <string name="xfer_folders_need_both">Alt klasörler için iki cihazda da Edgepad 5.5 gerekir.</string>
   <string name="xfer_folder_too_many">Bu klasörde gönderilecek çok fazla dosya var</string>
+  <string name="xfer_folder_skipped">Bu klasörden gönderilmeyen: %1$d</string>
   <string name="xfer_folder_empty">Bu klasörde gönderilecek dosya yok</string>
   <string name="xfer_sending">%1$s gönderiliyor · %2$d%%</string>
   <string name="xfer_receiving">%1$s alınıyor · %2$d%%</string>

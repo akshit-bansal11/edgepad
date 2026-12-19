@@ -91,7 +91,8 @@ object FolderWalk {
                 }
             for (entry in entries) {
                 if (tooMany) return
-                val child = WirePath.clean("$wire/${entry.name}")
+                // Cleaned as the laptop cleans a single file's name: [WirePath] refuses a colon or a backslash whole.
+                val child = SafeName.clean(entry.name)?.let { WirePath.clean("$wire/$it") }
                 when {
                     child == null -> {
                         skipped++

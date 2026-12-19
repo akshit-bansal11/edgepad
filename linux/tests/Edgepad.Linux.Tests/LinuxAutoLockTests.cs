@@ -57,6 +57,18 @@ public sealed class LinuxAutoLockTests
     }
 
     [Fact]
+    public void OnlyInputAfterTheCountdownBeganCountsAsThePhoneInUse()
+    {
+        Assert.False(autoLock.PhoneUsedSince(100));
+        var last = 100L;
+        autoLock.Admitted("link:00112233445566778899aabbccddeeff", () => last);
+
+        Assert.False(autoLock.PhoneUsedSince(100));
+        last = 101;
+        Assert.True(autoLock.PhoneUsedSince(100));
+    }
+
+    [Fact]
     public void AnotherPhoneDoesNotCancelAndStartsWithAutoLockOff()
     {
         autoLock.Ended(SessionEnd.Lost, Phone);

@@ -3,8 +3,9 @@ import ApplicationServices
 import EdgepadCore
 
 /// Auto-lock: when the phone has switched it on and its link is lost without a GOODBYE, a card at the top of the main
-/// screen counts down 30 seconds, then this Mac locks. Any mouse or keyboard input on this Mac, Cancel, or the same
-/// phone coming back stops it. The card never takes focus and does not animate. Its timer runs only while it counts.
+/// screen counts down 30 seconds, then this Mac locks. Any mouse or keyboard input on this Mac or from a connected
+/// phone, Cancel, or the same phone coming back stops it. The card never takes focus and does not animate. Its timer
+/// runs only while it counts.
 final class AutoLockOverlay: NSObject {
     private static let tick: TimeInterval = 0.25
     private static let width: CGFloat = 300
@@ -16,6 +17,8 @@ final class AutoLockOverlay: NSObject {
     /// Uptime when the countdown began: input older than this was the phone's or the owner's before the loss.
     private var startedAt: TimeInterval = 0
     private var sleepObserver: NSObjectProtocol?
+    /// When the phone in use last sent input.
+    private var phoneInput: () -> TimeInterval = { 0 }
 
     private let panel = NSPanel(
         contentRect: NSRect(x: 0, y: 0, width: AutoLockOverlay.width, height: AutoLockOverlay.height),
@@ -52,8 +55,10 @@ final class AutoLockOverlay: NSObject {
         watch.machine.enabled = on
     }
 
-    /// A phone was admitted; only the lost one cancels the countdown.
-    func admitted(_ address: String) {
+    /// A phone was admitted; only the lost one cancels the countdown by coming back. Any other cancels it by being
+    /// used, `lastInput` after the countdown began: the same phone has another address on another kind of link.
+    func admitted(_ address: String, lastInput: @escaping () -> TimeInterval) {
+        phoneInput = lastInput
         watch.admitted(address: address)
         update()
     }
@@ -106,7 +111,9 @@ final class AutoLockOverlay: NSObject {
 
     /// One tick: the owner's input or a lock screen already up cancels; zero locks.
     private func step() {
-        if Self.inputWithin(ProcessInfo.processInfo.systemUptime - startedAt) || Self.screenLocked() {
+        if Self.inputWithin(ProcessInfo.processInfo.systemUptime - startedAt) || phoneInput() > startedAt
+            || Self.screenLocked()
+        {
             watch.machine.onLocalInput()
         }
         if watch.machine.poll(nowMs: Self.nowMs()) == .lock {

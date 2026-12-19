@@ -264,6 +264,9 @@
   <data name="Status_FolderTooMany" xml:space="preserve">
     <value>Ten folder zawiera ponad 20 000 plików</value>
   </data>
+  <data name="Status_FolderSkipped" xml:space="preserve">
+    <value>Niewysłane z tego folderu: %1$@</value>
+  </data>
   <data name="Status_FolderEmpty" xml:space="preserve">
     <value>Ten folder nie zawiera plików do wysłania</value>
   </data>

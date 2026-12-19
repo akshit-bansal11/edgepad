@@ -548,6 +548,7 @@
   <string name="xfer_send_folder">发送文件夹</string>
   <string name="xfer_folders_need_both">子文件夹需要两台设备都安装 Edgepad 5.5。</string>
   <string name="xfer_folder_too_many">此文件夹中的文件太多，无法发送</string>
+  <string name="xfer_folder_skipped">此文件夹中未发送的项目：%1$d</string>
   <string name="xfer_folder_empty">此文件夹中没有可发送的文件</string>
   <string name="xfer_sending">正在发送 %1$s · %2$d%%</string>
   <string name="xfer_receiving">正在接收 %1$s · %2$d%%</string>

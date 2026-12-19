@@ -562,6 +562,7 @@
   <string name="xfer_send_folder">Enviar una carpeta</string>
   <string name="xfer_folders_need_both">Las subcarpetas necesitan Edgepad 5.5 en ambos dispositivos.</string>
   <string name="xfer_folder_too_many">Esta carpeta tiene demasiados archivos para enviar</string>
+  <string name="xfer_folder_skipped">No enviados de esta carpeta: %1$d</string>
   <string name="xfer_folder_empty">Esta carpeta no tiene archivos para enviar</string>
   <string name="xfer_sending">Enviando %1$s · %2$d%%</string>
   <string name="xfer_receiving">Recibiendo %1$s · %2$d%%</string>

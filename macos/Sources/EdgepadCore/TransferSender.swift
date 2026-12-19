@@ -96,7 +96,7 @@ public final class TransferSender {
 
     private var ended = false
     private var current: Run?
-    private var queue: [(path: String, name: String?, finished: (XferCode) -> Void)] = []
+    private var queue: [(path: String, name: String?, announce: FolderAnnouncement?, finished: (XferCode) -> Void)] = []
     private var lastId: UInt8 = 0
     /// Moves on whenever a timeout is armed or disarmed, so a timeout armed for an earlier wait cannot end a later
     /// one.
@@ -127,13 +127,18 @@ public final class TransferSender {
     /// Sends the file at `path`, named `name` on the wire (`Top/sub/file` in a folder; its own name when nil). `finished`
     /// is told `.saved` when the phone has it whole and checked; any other
     /// code is how it ended: the phone's own answer, `.cancelled` when `cancel` was called, `.timedOut`,
-    /// `.sessionEnded`, or `.writeFailed` for a file that cannot be read.
-    public func send(path: String, name: String? = nil, finished: @escaping (XferCode) -> Void) {
+    /// `.sessionEnded`, or `.writeFailed` for a file that cannot be read. `announce`, on a folder's first file, goes as
+    /// TEXT XFER_FOLDER when that file's turn comes: the phone starts a new folder at it, so one sent while an earlier
+    /// folder's files were still waiting would split that folder in two.
+    public func send(
+        path: String, name: String? = nil, announce: FolderAnnouncement? = nil,
+        finished: @escaping (XferCode) -> Void
+    ) {
         guard !ended else {
             finished(.sessionEnded)
             return
         }
-        queue.append((path, name, finished))
+        queue.append((path, name, announce, finished))
         next()
     }
 
@@ -231,6 +236,10 @@ public final class TransferSender {
     private func next() {
         guard current == nil, !ended, !queue.isEmpty else { return }
         let job = queue.removeFirst()
+        // Before the file is opened: the folder's other files need it even when this one cannot be read.
+        if let announce = job.announce {
+            _ = output?(.text(kind: TextKind.xferFolder.rawValue, value: announce.format))
+        }
         guard let file = try? FileHandle(forReadingFrom: URL(fileURLWithPath: job.path)),
             let size = try? file.seekToEnd(), (try? file.seek(toOffset: 0)) != nil
         else {

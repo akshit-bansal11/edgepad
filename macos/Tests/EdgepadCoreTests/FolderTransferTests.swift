@@ -75,6 +75,14 @@ final class FolderTransferTests: XCTestCase {
         XCTAssertFalse(plan.tooMany)
     }
 
+    func testTheWalkerCleansANameWithAColonInsteadOfLeavingItOut() throws {
+        try write("notes 10:30.txt")
+        try write("a:b/c.txt")
+        let plan = FolderWalker.walk(root.appendingPathComponent("In").path)
+        XCTAssertEqual(plan.items.map(\.wireName), ["In/a_b/c.txt", "In/notes 10_30.txt"])
+        XCTAssertEqual(plan.skipped, 0)
+    }
+
     func testTheWalkerRefusesAFolderOverTheFileLimitWhole() throws {
         try write("1.txt")
         try write("2.txt")
@@ -136,6 +144,31 @@ final class FolderTransferTests: XCTestCase {
     }
 
     // MARK: Sending
+
+    func testASecondFolderIsAnnouncedOnlyWhenItsFirstFileStarts() throws {
+        let path = root.appendingPathComponent("a.txt").path
+        try Data("a".utf8).write(to: URL(fileURLWithPath: path))
+        let outgoing = TransferSender(link: .network, schedule: { _, _ in }, lastInput: { -.infinity })
+        outgoing.output = { [unowned self] in
+            self.sent.append($0)
+            return true
+        }
+        let one = FolderAnnouncement(files: 1, bytes: 1, name: "One")
+        let two = FolderAnnouncement(files: 1, bytes: 1, name: "Two")
+        outgoing.send(path: path, name: "One/a.txt", announce: one) { _ in }
+        outgoing.send(path: path, name: "Two/a.txt", announce: two) { _ in }
+        let first: [Frame] = [
+            .text(kind: TextKind.xferFolder.rawValue, value: "1/1/One"), .xferBegin(id: 1, size: 1, name: "One/a.txt"),
+        ]
+        XCTAssertEqual(sent, first)
+        XCTAssertTrue(outgoing.take(status: XferCode.saved.rawValue, id: 1, offset: 1))
+        XCTAssertEqual(
+            sent,
+            first + [
+                .text(kind: TextKind.xferFolder.rawValue, value: "1/1/Two"),
+                .xferBegin(id: 2, size: 1, name: "Two/a.txt"),
+            ])
+    }
 
     func testAFileOfAFolderGoesOutUnderItsWireNameAndTheCardShowsItsOwn() throws {
         let path = root.appendingPathComponent("a.txt").path

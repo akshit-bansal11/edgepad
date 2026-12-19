@@ -552,6 +552,7 @@
   <string name="xfer_send_folder">Ordner senden</string>
   <string name="xfer_folders_need_both">Unterordner brauchen Edgepad 5.5 auf beiden Geräten.</string>
   <string name="xfer_folder_too_many">Dieser Ordner hat zu viele Dateien zum Senden</string>
+  <string name="xfer_folder_skipped">Aus diesem Ordner nicht gesendet: %1$d</string>
   <string name="xfer_folder_empty">Dieser Ordner hat keine Dateien zum Senden</string>
   <string name="xfer_sending">%1$s wird gesendet · %2$d%%</string>
   <string name="xfer_receiving">%1$s wird empfangen · %2$d%%</string>

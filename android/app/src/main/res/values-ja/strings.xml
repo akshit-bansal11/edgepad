@@ -551,6 +551,7 @@
   <string name="xfer_send_folder">フォルダーを送信</string>
   <string name="xfer_folders_need_both">サブフォルダーには、両方の端末で Edgepad 5.5 が必要です。</string>
   <string name="xfer_folder_too_many">このフォルダーはファイルが多すぎて送信できません</string>
+  <string name="xfer_folder_skipped">このフォルダーから送信されなかった項目: %1$d</string>
   <string name="xfer_folder_empty">このフォルダーには送信できるファイルがありません</string>
   <string name="xfer_sending">%1$s を送信中 · %2$d%%</string>
   <string name="xfer_receiving">%1$s を受信中 · %2$d%%</string>
