@@ -328,7 +328,9 @@ class XferReceiver(
             try {
                 a.file.write(frame.data)
             } catch (e: IOException) {
-                // A full disk is not a bad file: the part and its sidecar stay, for a resume once there is room.
+                // A full disk is not a bad file: the part and its sidecar stay, for a resume once there is room. Bytes
+                // this write did land are the file's own next ones, and a resume hashes the part from disk, as long as
+                // it then is.
                 finish(deletePart = false)
                 say(frame.id, XferCode.WRITE_FAILED, 0)
                 failed(a.name, XferCode.WRITE_FAILED)

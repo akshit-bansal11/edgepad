@@ -439,7 +439,8 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
             return false;
         }
 
-        AppAddReply?.Invoke(apps.Add(token));
+        // A phone with only the old grid would never show a macro past it, so to that phone the list is full there.
+        AppAddReply?.Invoke(apps.Add(token, MacroListOn ? IMacroRunner.MaxMacros : IMacroRunner.LegacySlots));
         return true;
     }
 

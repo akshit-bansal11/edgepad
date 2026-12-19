@@ -250,7 +250,8 @@ public final class TransferReceiver {
         do {
             try a.file.write(contentsOf: Data(data))
         } catch {
-            // A full disk is not a bad file: the part and its sidecar stay, for a resume once there is room.
+            // A full disk is not a bad file: the part and its sidecar stay, for a resume once there is room. Bytes this
+            // write did land are the file's own next ones: a resume hashes the part from disk, as long as it then is.
             finish(deletePart: false, as: .writeFailed)
             status(id, .writeFailed, 0)
             return true

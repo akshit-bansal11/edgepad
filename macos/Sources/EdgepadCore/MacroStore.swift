@@ -204,13 +204,14 @@ public final class MacroStore {
     }
 
     /// Appends one macro from the phone's pick, as an `AppAddStatus`. Only `added` changed anything; every other answer
-    /// leaves the file and the list alone. The target is never the phone's: see the type's comment.
-    public func tryAdd(_ macro: Macro) -> AppAddStatus {
+    /// leaves the file and the list alone. The target is never the phone's: see the type's comment. `cap` is how many
+    /// macros the phone that picked it can show.
+    public func tryAdd(_ macro: Macro, cap: Int = MacroStore.maxMacros) -> AppAddStatus {
         writing.lock()
         defer { writing.unlock() }
         let current = macros
         let currentFolders = folders
-        guard current.count < MacroStore.maxMacros else { return .full }
+        guard current.count < cap else { return .full }
         guard let clean = MacroStore.clean([macro], folders: currentFolders).first else { return .failed }
         // After `clean`, so the comparison is between what would be stored and what is. Only an open can be the same
         // twice: two shortcuts or texts alike are the owner's to have.

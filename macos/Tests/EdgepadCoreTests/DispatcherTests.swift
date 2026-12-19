@@ -111,6 +111,21 @@ final class DispatcherTests: XCTestCase {
         picker.end()
     }
 
+    func testAPhoneWithOnlyTheOldGridAddsNoMacroItCouldNotShow() {
+        let (picker, store) = appPicker()
+        store.save((0..<MacroStore.legacySlots).map { Macro(name: "M\($0)", target: "m\($0).app") })
+        dispatcher.offersMacroList = true
+        dispatcher.handle(.runAction(id: ActionId.appsList.rawValue))
+
+        dispatcher.handle(.text(kind: TextKind.appAdd.rawValue, value: "1.0"))
+        dispatcher.handle(.text(kind: TextKind.phoneFeatures.rawValue, value: Feature.macroList.rawValue))
+        dispatcher.handle(.text(kind: TextKind.appAdd.rawValue, value: "1.0"))
+
+        XCTAssertEqual(appAnswers, [AppAddStatus.full.rawValue, AppAddStatus.added.rawValue])
+        XCTAssertEqual(store.macros.count, MacroStore.legacySlots + 1)
+        picker.end()
+    }
+
     func testNoTextFromThePhoneBecomesATarget() {
         let hostile = "/System/Applications/Utilities/Terminal.app"
         let (picker, store) = appPicker()

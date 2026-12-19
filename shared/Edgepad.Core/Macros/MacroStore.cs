@@ -202,13 +202,14 @@ internal sealed class MacroStore : IMacroRunner
     /// Appends one macro from the phone's pick, as an <see cref="AppAddStatus"/> token. The list is checked and written
     /// under one lock, so an editor saving at the same moment cannot be raced past the cap. Only
     /// <see cref="AppAddStatus.Added"/> changed anything; every other answer leaves the file and the list alone.
+    /// <paramref name="cap"/> is how many macros the phone that picked it can show.
     /// </summary>
-    public string TryAdd(Macro macro)
+    public string TryAdd(Macro macro, int cap = MaxMacros)
     {
         lock (gate)
         {
             var current = macros;
-            if (current.Count >= MaxMacros)
+            if (current.Count >= cap)
             {
                 return AppAddStatus.Full;
             }

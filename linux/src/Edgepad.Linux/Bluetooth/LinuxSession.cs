@@ -68,7 +68,6 @@ internal sealed class LinuxSession : IDisposable
     private volatile TransferSender? fileSender;
     private volatile SendQueue? queue;
     private int transferId;
-    private readonly Dictionary<string, FolderAnnouncement> announcements = [];
 
     // The transfer socket this session holds, or is about to: set when it asks, cleared when it ends. Under bulkGate.
     private readonly Lock bulkGate = new();
@@ -571,17 +570,7 @@ internal sealed class LinuxSession : IDisposable
     /// <summary>Announces a folder to the phone before its first file (TEXT 50), then sends the file under its wire name on a worker thread.</summary>
     private Task<XferCode?> SendQueued(SendItem item, ulong size, CancellationToken cancel)
     {
-        FolderAnnouncement? announce = null;
-        var slash = item.WireName.IndexOf('/');
-        if (slash > 0)
-        {
-            lock (announcements)
-            {
-                _ = announcements.Remove(item.WireName[..slash], out announce);
-            }
-        }
-
-        if (announce is not null)
+        if (item.Announce is { } announce)
         {
             SendTransfer(new Text((byte)TextKind.XferFolder, announce.Format()));
         }
@@ -637,16 +626,7 @@ internal sealed class LinuxSession : IDisposable
                     Notifier.Send(LinuxStrings.App_Name, Say.Format(LinuxStrings.Send_FolderSkipped, plan.Skipped));
                 }
 
-                if (plan.Items.Count > 0)
-                {
-                    var top = plan.Items[0].WireName.Split('/')[0];
-                    lock (announcements)
-                    {
-                        announcements[top] = new FolderAnnouncement(plan.Items.Count, plan.Bytes, top);
-                    }
-
-                    items.AddRange(plan.Items);
-                }
+                items.AddRange(plan.Items);
             }
         }
 

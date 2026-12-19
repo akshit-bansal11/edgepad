@@ -73,7 +73,7 @@ internal sealed partial class TrayContext
         SendItems(items, skipped);
     }
 
-    /// <summary>Queues items for the phone, each folder announced (TEXT 50) just before its first file goes. UI thread.</summary>
+    /// <summary>Queues items for the phone. UI thread.</summary>
     private void SendItems(List<SendItem> items, int skipped)
     {
         if (items.Count == 0)
@@ -92,30 +92,13 @@ internal sealed partial class TrayContext
             return;
         }
 
-        foreach (var folder in items.Where(i => i.WireName.Contains('/')).GroupBy(i => i.WireName.Split('/')[0]))
-        {
-            folderAnnouncements[folder.Key] = new FolderAnnouncement(folder.Count(), folder.Aggregate(0UL, (sum, i) => sum + SizeOf(i.Path)), folder.Key);
-        }
-
         queue.Enqueue(items, skipped);
     }
 
-    private static ulong SizeOf(string path)
-    {
-        try
-        {
-            return (ulong)new FileInfo(path).Length;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            return 0;
-        }
-    }
-
-    // Queue thread, one file at a time. A folder's first file announces it, once: the entry is taken out as it is used.
+    // Queue thread, one file at a time. A folder's first file announces it (TEXT 50).
     private Task<XferCode?> SendOneItem(SendItem item, CancellationToken cancel)
     {
-        if (item.WireName.Contains('/') && folderAnnouncements.TryRemove(item.WireName.Split('/')[0], out var announced))
+        if (item.Announce is { } announced)
         {
             host.AnnounceFolder(announced.Format());
         }

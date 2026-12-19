@@ -79,7 +79,7 @@ internal sealed class AppPicker(
     }
 
     /// <summary>APP_ADD: adds the row <paramref name="token"/> names, as an <see cref="AppAddStatus"/> token.</summary>
-    public string Add(string token)
+    public string Add(string token, int cap = IMacroRunner.MaxMacros)
     {
         AppEntry app;
         lock (gate)
@@ -92,7 +92,7 @@ internal sealed class AppPicker(
             app = apps[index];
         }
 
-        return store.TryAdd(new Macro(app.Name, app.Target, app.Arguments, app.IconPath));
+        return store.TryAdd(new Macro(app.Name, app.Target, app.Arguments, app.IconPath), cap);
     }
 
     private static string Token(int epoch, int index) => string.Create(CultureInfo.InvariantCulture, $"{epoch}.{index}");

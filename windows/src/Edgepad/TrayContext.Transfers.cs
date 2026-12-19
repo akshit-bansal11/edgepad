@@ -6,14 +6,14 @@ namespace Edgepad;
 internal sealed partial class TrayContext
 {
     // Methods, not lambdas over the field: the toast is built in the constructor before the queue is assigned.
-    // Only a send's failures, kept as items so a folder's files keep their names; none is an empty batch. Queued as they are: the
-    // phone starts a new folder at each announcement, so a folder announced again would split in two. One that never got to its
-    // first file still has its announcement waiting.
+    // Only a send's failures, kept as items so a folder's files keep their names; none is an empty batch. A folder is not
+    // announced again: the phone starts a new one at each announcement, and the missing files belong in the first.
     private void Retry()
     {
         if (queue.FailedItems is { Count: > 0 } failed && !NoPhone())
         {
-            queue.Enqueue(failed);
+            List<SendItem> again = [.. failed.Select(item => item with { Announce = null })];
+            queue.Enqueue(again);
         }
     }
 

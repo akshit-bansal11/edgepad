@@ -715,9 +715,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if plan.skipped > 0 {
             setStatus(tr("Status_FolderSkipped", "Not sent from this folder: %1$@", "\(plan.skipped)"))
         }
+        // The last file's line is the one that stays, so it says how the folder went and not only that file.
+        var failure: XferCode?
         host?.sendFolder(plan) { [weak self] index, code in
+            if code != .saved { failure = code }
             guard code != .saved || index == plan.items.count - 1 else { return }
-            self?.transfers.finished(Self.sentLine(name, code), failed: code != .saved)
+            let outcome = failure ?? code
+            self?.transfers.finished(Self.sentLine(name, outcome), failed: outcome != .saved)
         }
     }
 

@@ -253,6 +253,29 @@ public sealed class DispatcherTests : IDisposable
     }
 
     [Fact]
+    public void APhoneWithOnlyTheOldGridAddsNoMacroItCouldNotShow()
+    {
+        var store = TempStore();
+        for (var i = 0; i < IMacroRunner.LegacySlots; i++)
+        {
+            Assert.Equal(AppAddStatus.Added, store.TryAdd(new Macro($"M{i}", $"m{i}.exe", null)));
+        }
+
+        var answers = new List<string>();
+        dispatcher.Apps = PickerOver(store, []);
+        dispatcher.AppAddReply = answers.Add;
+        dispatcher.OffersMacroList = true;
+        dispatcher.Handle(new RunAction((byte)ActionId.AppsList));
+
+        dispatcher.Handle(new Text((byte)TextKind.AppAdd, "1.0"));
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, Feature.MacroList));
+        dispatcher.Handle(new Text((byte)TextKind.AppAdd, "1.0"));
+
+        Assert.Equal([AppAddStatus.Full, AppAddStatus.Added], answers);
+        Assert.Equal(IMacroRunner.LegacySlots + 1, store.Macros.Count);
+    }
+
+    [Fact]
     public void NoTextFromThePhoneBecomesATarget()
     {
         const string Hostile = "C:\\Windows\\System32\\cmd.exe";

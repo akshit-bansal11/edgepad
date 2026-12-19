@@ -26,6 +26,10 @@ internal static class FolderWalker
         if (top is not null && start.Exists)
         {
             Visit(start, top);
+            if (items.Count > 0)
+            {
+                items[0] = items[0] with { Announce = new FolderAnnouncement(items.Count, bytes, top) };
+            }
         }
 
         return tooMany ? new FolderPlan([], 0, skipped, true) : new FolderPlan(items, bytes, skipped, false);

@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import me.akshitbansal.edgepad.link.savedAddress
 import java.io.IOException
 import java.net.DatagramPacket
 import java.net.DatagramSocket
@@ -37,9 +38,8 @@ class Waker(
         if (link != null) {
             val own = link.address.address
             targets += InetAddress.getByAddress(MagicPacket.broadcast(own, link.prefixLength))
-            // Only literals are saved, so this never looks a name up.
             hosts
-                .map(InetAddress::getByName)
+                .mapNotNull(::savedAddress)
                 .filter { it is Inet4Address && MagicPacket.sameNetwork(own, it.address, link.prefixLength) }
                 .forEach(targets::add)
         }

@@ -28,19 +28,21 @@ data class SavedLaptop(
     /** Where to reach it over the network, or null when it has no laptop id or no address to try. */
     fun networkTarget(): Target.Network? {
         val laptopId = id.takeIf { it.startsWith(NET_KEY) }?.let { parseHex(it.removePrefix(NET_KEY)) } ?: return null
-        val addresses =
-            hosts.mapNotNull { host ->
-                try {
-                    // Only literals get here, so this never touches DNS: see [isLiteral].
-                    InetAddress.getByName(host)
-                } catch (e: UnknownHostException) {
-                    // "fe80::1%rndis0" once that interface is gone: the laptop's other addresses still count.
-                    null
-                }
-            }
+        val addresses = hosts.mapNotNull(::savedAddress)
         return if (addresses.isEmpty()) null else Target.Network(laptopId, name, addresses, port)
     }
 }
+
+/**
+ * A saved host as an address, or null when it cannot be used now: "fe80::1%rndis0" once that interface is gone. Only
+ * literals are saved, so this never touches DNS: see [isLiteral].
+ */
+internal fun savedAddress(host: String): InetAddress? =
+    try {
+        InetAddress.getByName(host)
+    } catch (e: UnknownHostException) {
+        null
+    }
 
 /**
  * One line a laptop: `id, kind, name, Bluetooth address, hosts, port, auto-connect` separated by tabs, then `mac`

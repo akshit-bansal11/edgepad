@@ -59,6 +59,13 @@ internal sealed class PhoneToast : IDisposable
             return;
         }
 
+        // Someone is answering the one shown: a new one would take the box over, and the rest of what they type would go to
+        // the wrong person. The new one is still on the phone.
+        if (card is { Replying: true })
+        {
+            return;
+        }
+
         endsWith.Dispose();
         shownFrom = sessionEnded;
         endsWith = sessionEnded.Register(() =>
@@ -157,6 +164,9 @@ internal sealed class PhoneToast : IDisposable
         }
 
         public Palette Palette { get; }
+
+        /// <summary>The card has the keyboard, which it never takes by itself.</summary>
+        public bool Replying => Visible && ContainsFocus;
 
         // Not WS_EX_NOACTIVATE: the reply box has to be able to take the keyboard when clicked.
         protected override CreateParams CreateParams

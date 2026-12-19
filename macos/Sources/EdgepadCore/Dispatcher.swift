@@ -348,7 +348,9 @@ public final class Dispatcher {
     /// Hands the phone's token to the picker, which answers it. Dropped and counted with no picker.
     private func addApp(_ token: String) -> Bool {
         guard let apps else { return false }
-        appAddReply?(apps.add(token).rawValue)
+        // A phone with only the old grid would never show a macro past it, so to that phone the list is full there.
+        let cap = macroListOn ? MacroStore.maxMacros : MacroStore.legacySlots
+        appAddReply?(apps.add(token, cap: cap).rawValue)
         return true
     }
 
