@@ -271,7 +271,7 @@
     <value>That folder holds more than 20,000 files</value>
   </data>
   <data name="Status_FolderSkipped" xml:space="preserve">
-    <value>Not sent from this folder: %1$@</value>
+    <value>Not sent from this folder: {0}</value>
   </data>
   <data name="Status_FolderEmpty" xml:space="preserve">
     <value>That folder has no files to send</value>

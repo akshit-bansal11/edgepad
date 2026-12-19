@@ -265,7 +265,7 @@
     <value>该文件夹包含超过 20,000 个文件</value>
   </data>
   <data name="Status_FolderSkipped" xml:space="preserve">
-    <value>此文件夹中未发送的项目：%1$@</value>
+    <value>此文件夹中未发送的项目：{0}</value>
   </data>
   <data name="Status_FolderEmpty" xml:space="preserve">
     <value>该文件夹中没有可发送的文件</value>

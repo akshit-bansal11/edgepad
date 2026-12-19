@@ -265,7 +265,7 @@
     <value>Bu klasörde 20.000'den fazla dosya var</value>
   </data>
   <data name="Status_FolderSkipped" xml:space="preserve">
-    <value>Bu klasörden gönderilmeyen: %1$@</value>
+    <value>Bu klasörden gönderilmeyen: {0}</value>
   </data>
   <data name="Status_FolderEmpty" xml:space="preserve">
     <value>Bu klasörde gönderilecek dosya yok</value>

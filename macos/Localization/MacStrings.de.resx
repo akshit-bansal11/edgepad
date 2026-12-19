@@ -265,7 +265,7 @@
     <value>Dieser Ordner enthält mehr als 20.000 Dateien</value>
   </data>
   <data name="Status_FolderSkipped" xml:space="preserve">
-    <value>Aus diesem Ordner nicht gesendet: %1$@</value>
+    <value>Aus diesem Ordner nicht gesendet: {0}</value>
   </data>
   <data name="Status_FolderEmpty" xml:space="preserve">
     <value>Dieser Ordner enthält keine Dateien zum Senden</value>

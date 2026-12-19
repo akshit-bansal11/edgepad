@@ -265,7 +265,7 @@
     <value>이 폴더에는 파일이 20,000개가 넘습니다</value>
   </data>
   <data name="Status_FolderSkipped" xml:space="preserve">
-    <value>이 폴더에서 보내지 않은 항목: %1$@</value>
+    <value>이 폴더에서 보내지 않은 항목: {0}</value>
   </data>
   <data name="Status_FolderEmpty" xml:space="preserve">
     <value>이 폴더에는 보낼 파일이 없습니다</value>

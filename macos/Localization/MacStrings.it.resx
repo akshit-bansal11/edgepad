@@ -265,7 +265,7 @@
     <value>Quella cartella contiene più di 20.000 file</value>
   </data>
   <data name="Status_FolderSkipped" xml:space="preserve">
-    <value>Non inviati da questa cartella: %1$@</value>
+    <value>Non inviati da questa cartella: {0}</value>
   </data>
   <data name="Status_FolderEmpty" xml:space="preserve">
     <value>Quella cartella non contiene file da inviare</value>
