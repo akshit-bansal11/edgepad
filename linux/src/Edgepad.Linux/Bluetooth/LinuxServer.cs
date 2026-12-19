@@ -269,6 +269,9 @@ internal sealed class LinuxServer : IDisposable
     /// </summary>
     public void HoldOff() => host.HoldOff();
 
+    /// <summary>Hangs up on the connected phone if it is on Wi-Fi or USB, before the network server closes its link.</summary>
+    public void HangUpNetwork() => host.HangUpNetwork();
+
     /// <summary>Whether a hold or a quiet period refuses new connections right now; no pairing may start then.</summary>
     public bool IsRefusing => host.IsRefusing;
 

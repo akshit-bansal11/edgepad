@@ -73,7 +73,8 @@ final class SessionHost {
     private let autoLock = AutoLockOverlay()
     /// The sessions whose phone sent GOODBYE: their end is never a lost link.
     private var saidGoodbye: Set<ObjectIdentifier> = []
-    /// True while this Mac ends its own sessions (quit, a hold, Forget): the owner is here, so nothing counts down.
+    /// True while this Mac ends its own sessions (quit, a hold, Forget, Wi-Fi off): the owner is here, so nothing
+    /// counts down.
     private var endingLocally = false
     /// Whether macOS is discarding this Mac's input (no Accessibility trust); set by the app, read for TEXT 18.
     var inputBlocked: () -> Bool = { false }
@@ -435,6 +436,15 @@ final class SessionHost {
         for candidate in candidates {
             candidate.session.end()
         }
+    }
+
+    /// Ends the phone in use if it is on Wi-Fi or USB, before the network server stops or starts again: that closes the
+    /// link a moment later, and by then auto-lock would take it for a lost phone.
+    func endNetwork() {
+        guard let current, links[current.address] == "Wi-Fi" else { return }
+        endingLocally = true
+        defer { endingLocally = false }
+        current.end()
     }
 
     private func endActivity() {

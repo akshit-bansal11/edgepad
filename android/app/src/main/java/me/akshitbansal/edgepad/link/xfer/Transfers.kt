@@ -36,6 +36,9 @@ object Transfers {
     private val links = IdentityHashMap<ManagedLink, Link>()
     private val main = Handler(Looper.getMainLooper())
 
+    // By the address the laptop is reached at, so a link lost and made again goes on filling the same folder.
+    private val folderPlaces = HashMap<String, FolderPlaces>()
+
     /** The one batch running, in either direction, for the card. */
     val progress = XferProgress(post = { work -> main.post(work) })
 
@@ -85,6 +88,7 @@ object Transfers {
                     notice(app),
                     laptopBigFiles = { bigFilesWith(state.features) },
                     laptopFolders = { PhoneFeatures.on(Feature.FOLDERS, state.features) },
+                    places = folderPlaces.getOrPut(laptop.address) { FolderPlaces() },
                 )
             managed.xfer = made::take
             links[managed] = made
@@ -269,6 +273,7 @@ object Transfers {
         private val notice: XferNotification,
         private val laptopBigFiles: () -> Boolean,
         private val laptopFolders: () -> Boolean,
+        private val places: FolderPlaces,
     ) {
         @Volatile private var bulk: ((Frame) -> Unit)? = null
 
@@ -353,6 +358,7 @@ object Transfers {
                     bigFiles = bigFiles,
                     bluetooth = bluetooth,
                     folders = laptopFolders,
+                    places = places,
                     folderAnnounced = ::expectReceive,
                 )
             }
@@ -418,11 +424,11 @@ object Transfers {
         }
 
         /**
-         * Sends again the files of the last batch that did not arrive. A folder is not announced again, so its files
-         * join the folder the laptop already made for it.
+         * Sends again the files of the last batch that did not arrive. A folder already announced is not announced
+         * again, so its files join the folder the laptop made for it.
          */
         fun retryFailed() {
-            enqueue(batcher.failed.map { it.copy(announce = null) })
+            enqueue(batcher.failed)
         }
 
         private fun labelOf(uri: Uri) = uri.lastPathSegment ?: uri.toString()
@@ -438,7 +444,10 @@ object Transfers {
                 socket = openBulk()
                 // TEXT 50 goes down the stream the file does (the transfer socket when there is one), so one
                 // stream orders it ahead of the BEGIN.
-                item.announce?.let { (bulk ?: link::send)(TextKind.XFER_FOLDER.frame(it)) }
+                item.announce?.takeUnless { it.sent }?.let {
+                    (bulk ?: link::send)(TextKind.XFER_FOLDER.frame(it.text))
+                    it.sent = true
+                }
                 return socket?.background { sendOn(uri, name, size) } ?: sendOn(uri, name, size)
             } finally {
                 bulk = null

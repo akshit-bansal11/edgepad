@@ -37,6 +37,7 @@ import kotlin.concurrent.thread
  * @param folders True while `folders` is in force with the laptop: a `/` in a BEGIN name is then a file of a folder,
  * made safe by [WirePath] and saved under that folder, and TEXT 50 XFER_FOLDER is taken. Before that a name is cut to
  * its last segment, as always.
+ * @param places Where the folder arriving goes, kept by the caller for the laptop and not for one link.
  * @param folderAnnounced Takes the file count a TEXT 50 promises, for the card; never for a folder it refuses.
  */
 class XferReceiver(
@@ -54,17 +55,11 @@ class XferReceiver(
     private val bluetooth: Boolean = false,
     private val blockBytes: Int = BlockDigest.BLOCK_BYTES,
     private val folders: () -> Boolean = { false },
+    private val places: FolderPlaces = FolderPlaces(),
     private val folderAnnounced: (files: Int) -> Unit = {},
 ) {
     private val lock = Any()
     private var active: Active? = null
-
-    // The folder whose files are arriving: its name on the wire (the first segment), the name it was given here, and
-    // the files taken. Under the lock.
-    private var folderTop: FolderTop? = null
-
-    // A folder announced over a cap: its files are refused. Under the lock.
-    private var refusedTop: String? = null
 
     init {
         store.purge(now() - XferLimits.PARTIAL_KEPT_MS)
@@ -102,9 +97,9 @@ class XferReceiver(
         val refused =
             synchronized(lock) {
                 val cap = XferLimits.capFor(bigFiles(), bluetooth)
-                folderTop = null
-                refusedTop = announced.name.takeIf { announced.files > WirePath.MAX_FILES || announced.bytes > cap }
-                refusedTop != null
+                places.top = null
+                places.refused = announced.name.takeIf { announced.files > WirePath.MAX_FILES || announced.bytes > cap }
+                places.refused != null
             }
         if (!refused) folderAnnounced(announced.files)
         return true
@@ -117,12 +112,12 @@ class XferReceiver(
      */
     private fun place(relative: String): String? {
         val parts = relative.split('/')
-        if (parts[0] == refusedTop) return null
-        val top = folderTop?.takeIf { it.wire == parts[0] }
+        if (parts[0] == places.refused) return null
+        val top = places.top?.takeIf { it.wire == parts[0] }
         val files = top?.files ?: 0
         if (files >= WirePath.MAX_FILES) return null
         val local = top?.local ?: SafeName.unique(parts[0], store::folderTaken)
-        folderTop = FolderTop(parts[0], local, files + 1)
+        places.top = FolderPlaces.Top(parts[0], local, files + 1)
         return (listOf(local) + parts.subList(1, parts.size - 1)).joinToString("/")
     }
 
@@ -524,12 +519,6 @@ class XferReceiver(
         val hash = MessageDigest.getInstance("SHA-256").digest(relative.toByteArray(Charsets.UTF_8))
         return "folder-" + hash.joinToString("") { "%02x".format(it) }.take(PART_KEY_HEX)
     }
-
-    private class FolderTop(
-        val wire: String,
-        val local: String,
-        val files: Int,
-    )
 
     private class Active(
         val id: Int,

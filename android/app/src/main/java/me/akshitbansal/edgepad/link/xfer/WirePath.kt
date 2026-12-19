@@ -36,6 +36,25 @@ object WirePath {
 }
 
 /**
+ * Where the folder arriving from one laptop goes. Kept past the link: the laptop's Try again after a lost link does not
+ * announce the folder a second time, and its files belong in the folder already made here.
+ */
+class FolderPlaces {
+    /** The folder whose files are arriving, or null before its first one. */
+    @Volatile internal var top: Top? = null
+
+    /** The name on the wire of a folder announced over a cap: its files are refused. */
+    @Volatile internal var refused: String? = null
+
+    /** A folder's name on the wire (the first segment), the name it was given here, and the files taken. */
+    internal class Top(
+        val wire: String,
+        val local: String,
+        val files: Int,
+    )
+}
+
+/**
  * TEXT 50 XFER_FOLDER, `files/bytes/name`: what a sender promises about the folder whose files follow. The counts are
  * a promise; the receiver enforces its own caps. [name] is the top folder's name, a safe single segment.
  */

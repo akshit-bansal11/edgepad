@@ -95,12 +95,13 @@ internal sealed partial class TrayContext
         queue.Enqueue(items, skipped);
     }
 
-    // Queue thread, one file at a time. A folder's first file announces it (TEXT 50).
+    // Queue thread, one file at a time. A folder's first file announces it (TEXT 50), once: the phone starts a new folder at each
+    // announcement, and what Try again sends belongs in the first.
     private Task<XferCode?> SendOneItem(SendItem item, CancellationToken cancel)
     {
-        if (item.Announce is { } announced)
+        if (item.Announce is { Sent: false } announced)
         {
-            host.AnnounceFolder(announced.Format());
+            announced.Sent = host.AnnounceFolder(announced.Format());
         }
 
         return host.SendFile(item.Path, sent => feed.Bytes(sent), item.WireName, cancel);

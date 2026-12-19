@@ -119,7 +119,10 @@ internal sealed class Session(
     /// <summary>This laptop ended the session on purpose (<see cref="HangUp"/>), so its end is never a lost link.</summary>
     internal bool HungUp => hungUp;
 
-    /// <summary>Ends the session from this side: a forgotten phone, a hold, or quitting.</summary>
+    /// <summary>Wi-Fi or USB carries the session, not Bluetooth.</summary>
+    internal bool OnNetwork => link.Kind == LinkKind.Network;
+
+    /// <summary>Ends the session from this side: a forgotten phone, a hold, Wi-Fi switched off, or quitting.</summary>
     internal void HangUp()
     {
         hungUp = true;

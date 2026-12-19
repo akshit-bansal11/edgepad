@@ -156,6 +156,7 @@ extension AppDelegate {
     /// Listens or stops as network.txt says, and words the row's hint for it.
     func applyNetwork() {
         guard let network else { return }
+        host?.endNetwork()
         let config = networkSettings.load()
         guard config.enabled else {
             network.stop()

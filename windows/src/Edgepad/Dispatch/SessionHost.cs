@@ -314,8 +314,17 @@ internal sealed class SessionHost(
     /// <summary>True when the connected phone named FEATURE folders; false with no phone.</summary>
     public bool FoldersOn => Live()?.FoldersOn == true;
 
-    /// <summary>Tells the connected phone a folder's files follow (TEXT 50). Nothing when no phone is connected.</summary>
-    public void AnnounceFolder(string announcement) => Live()?.AnnounceFolder(announcement);
+    /// <summary>Tells the connected phone a folder's files follow (TEXT 50). False when no phone is connected.</summary>
+    public bool AnnounceFolder(string announcement)
+    {
+        if (Live() is not { } session)
+        {
+            return false;
+        }
+
+        session.AnnounceFolder(announcement);
+        return true;
+    }
 
     private Session? Live()
     {
@@ -448,6 +457,18 @@ internal sealed class SessionHost(
     /// by <see cref="HangUp"/> runs on.
     /// </summary>
     public void Resume() => admission.Resume();
+
+    /// <summary>
+    /// Hangs up on the connected phone if Wi-Fi or USB carries it. Called before the network server stops or starts again, which
+    /// closes those links: from here the owner is at this laptop, and auto-lock must not take it for a lost phone.
+    /// </summary>
+    public void HangUpNetwork()
+    {
+        if (Live() is { OnNetwork: true } session)
+        {
+            session.HangUp();
+        }
+    }
 
     // Outside the admission lock. Not cleared here: each session's own exit does that, and posts the status when
     // it does.

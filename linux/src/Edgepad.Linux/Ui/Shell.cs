@@ -819,6 +819,7 @@ internal sealed partial class Shell : IDisposable
     private void ApplyNetwork()
     {
         var net = network ?? throw new InvalidOperationException("The network server was never created");
+        Server.HangUpNetwork();
         var config = networkSettings.Load();
         if (!config.Enabled)
         {

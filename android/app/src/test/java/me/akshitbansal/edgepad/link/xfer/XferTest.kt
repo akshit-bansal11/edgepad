@@ -165,6 +165,17 @@ class XferTest {
     }
 
     @Test
+    fun aFolderTriedAgainAfterALostLinkGoesOnFillingTheSameFolder() {
+        val places = FolderPlaces()
+        val before = receiver(folders = true, places = places)
+        assertTrue(before.take(Frame.Text(TextKind.XFER_FOLDER.id, "2/20/Top")))
+        deliver(before, 1, "Top/a.txt", bytes(10))
+        deliver(receiver(folders = true, places = places), 1, "Top/b.txt", bytes(10))
+        assertEquals(listOf("Top"), dest.list()!!.toList())
+        assertEquals(setOf("a.txt", "b.txt"), File(dest, "Top").list()!!.toSet())
+    }
+
+    @Test
     fun withFoldersAnUnsafePathIsRejectedBeforeAnythingIsCreated() {
         val receiver = receiver(folders = true)
         for (name in listOf("Top/../x", "/etc/passwd", "Top//x", "Top/C:x", "Top/CON")) {
@@ -830,15 +841,18 @@ class XferTest {
 
     private var replyTo: XferSender? = null
 
-    private fun receiver(folders: Boolean = false) =
-        XferReceiver(
-            store,
-            { replies += it },
-            { arrived += it },
-            runner = { it() },
-            folders = { folders },
-            folderAnnounced = { announced += it },
-        )
+    private fun receiver(
+        folders: Boolean = false,
+        places: FolderPlaces = FolderPlaces(),
+    ) = XferReceiver(
+        store,
+        { replies += it },
+        { arrived += it },
+        runner = { it() },
+        folders = { folders },
+        places = places,
+        folderAnnounced = { announced += it },
+    )
 
     private fun sender() = XferSender({ wire += it }, Transport.WIFI, { 0L }, { false }, pause = { true })
 

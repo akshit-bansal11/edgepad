@@ -12,8 +12,15 @@ import android.provider.DocumentsContract.Document
 data class SendItem(
     val uri: Uri,
     val wireName: String? = null,
-    val announce: String? = null,
+    val announce: FolderNotice? = null,
 )
+
+/** The TEXT 50 payload of one folder. [sent] once it has gone out: the laptop starts a new folder at each one. */
+class FolderNotice(
+    val text: String,
+) {
+    @Volatile var sent = false
+}
 
 /** What [FolderWalk.walk] found: the files, and how many entries were left out. [items] is empty when [tooMany]. */
 data class FolderPlan(
@@ -55,7 +62,7 @@ object FolderWalk {
         if (walk.tooMany) return FolderPlan(emptyList(), walk.skipped, true)
         val items = walk.items
         if (items.isNotEmpty()) {
-            items[0] = items[0].copy(announce = FolderAnnouncement(items.size, walk.bytes, top).format())
+            items[0] = items[0].copy(announce = FolderNotice(FolderAnnouncement(items.size, walk.bytes, top).format()))
         }
         return FolderPlan(items, walk.skipped, false)
     }

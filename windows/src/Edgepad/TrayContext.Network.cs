@@ -225,6 +225,7 @@ internal sealed partial class TrayContext
             return;
         }
 
+        host.HangUpNetwork();
         var config = networkSettings.Load();
         if (!config.Enabled)
         {

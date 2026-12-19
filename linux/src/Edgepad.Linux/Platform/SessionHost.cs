@@ -307,6 +307,18 @@ internal sealed class SessionHost(
     /// <summary>Hangs up on every phone and refuses new connections for <paramref name="quiet"/>.</summary>
     public void HangUp(TimeSpan quiet) => End(admission.HangUp(quiet), SessionEnd.Goodbye);
 
+    /// <summary>
+    /// Hangs up on the connected phone if Wi-Fi or USB carries it. Called before the network server stops or starts again, which
+    /// closes those links: the owner is at this laptop, and auto-lock must not take it for a lost phone.
+    /// </summary>
+    public void HangUpNetwork()
+    {
+        if (Live() is { OnNetwork: true } session)
+        {
+            session.End(SessionEnd.Goodbye);
+        }
+    }
+
     // Outside the admission lock: each session's exit calls OnSessionEnded. A hang-up the owner made here is a
     // goodbye for auto-lock: the owner is at this laptop.
     private static void End(List<LinuxSession> sessions, SessionEnd cause)

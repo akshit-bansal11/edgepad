@@ -66,6 +66,9 @@ internal static class WirePath
 /// <param name="Name">The top folder's name, already a safe single segment.</param>
 internal sealed record FolderAnnouncement(int Files, ulong Bytes, string Name)
 {
+    /// <summary>The sender's own note that this has gone out, so a folder tried again joins the one the phone already made.</summary>
+    public bool Sent { get; set; }
+
     /// <summary>The payload of the TEXT frame.</summary>
     public string Format() => Invariant($"{Files}/{Bytes}/{Name}");
 
