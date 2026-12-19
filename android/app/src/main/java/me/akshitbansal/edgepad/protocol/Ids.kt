@@ -421,6 +421,9 @@ enum class TextKind(
 
     /** Phone to laptop: "side/i,i,...", at most 40 indexes. */
     MACRO_ICONS_ASK(56),
+
+    /** Laptop to phone: "start/states", [MACRO_OPEN] for the macros from index start on, past the 255 it holds. */
+    MACRO_OPEN_MORE(57),
     ;
 
     fun frame(text: String): Frame = Frame.Text(id, text)

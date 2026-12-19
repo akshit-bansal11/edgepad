@@ -10,7 +10,7 @@ public sealed class MacroOpenWatcherTests
     private readonly List<string> sent = [];
     private readonly FakeWindows windows = new();
 
-    private MacroOpenWatcher NewWatcher() => new(() => macros, windows, sent.Add, TimeSpan.FromHours(1));
+    private MacroOpenWatcher NewWatcher() => new(() => macros, windows, frame => sent.Add(frame.Value), TimeSpan.FromHours(1));
 
     [Fact]
     public void TheFirstPollSendsOneCharacterPerSlot()
@@ -39,6 +39,29 @@ public sealed class MacroOpenWatcherTests
         watcher.Poll();
 
         Assert.Equal(["-012"], sent);
+    }
+
+    [Fact]
+    public void MacrosPastOneFrameAreSentInParts()
+    {
+        var states = new string('0', 600);
+
+        var all = MacroWire.OpenFrames(states, null);
+
+        Assert.Equal([16, 57, 57], all.Select(frame => (int)frame.Kind));
+        Assert.Equal([new string('0', 255), "255/" + new string('0', 250), "505/" + new string('0', 95)], all.Select(frame => frame.Value));
+    }
+
+    [Fact]
+    public void OnlyThePartThatChangedIsSentAgain()
+    {
+        var before = new string('0', 600);
+        var after = before[..300] + "2" + before[301..];
+
+        var frame = Assert.Single(MacroWire.OpenFrames(after, before));
+
+        Assert.Equal("255/" + new string('0', 45) + "2" + new string('0', 204), frame.Value);
+        Assert.Empty(MacroWire.OpenFrames(after, after));
     }
 
     [Fact]

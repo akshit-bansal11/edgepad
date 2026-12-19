@@ -18,6 +18,9 @@ internal static class MacroWire
     /// <summary>The most indexes one TEXT 56 asks icons for; the rest of a longer ask is ignored.</summary>
     public const int MaxIconsAsked = 40;
 
+    /// <summary>The most states one TEXT 57 carries, after its "start/".</summary>
+    private const int OpenMore = 250;
+
     /// <summary>
     /// TEXT 44 <see cref="TextKind.MacroInfo"/> for the first <paramref name="count"/> macros (the ones TEXT 5 names): per
     /// macro the kind letter (<c>a</c> open, <c>k</c> shortcut, <c>t</c> text, <c>c</c> command) and the folder number (0 for none, else
@@ -149,6 +152,35 @@ internal static class MacroWire
         indexes = asked;
         return true;
     }
+
+    /// <summary>
+    /// The frames that tell the phone which macro apps are open: <paramref name="states"/> is one character per macro, the
+    /// first 255 in TEXT 16 <see cref="TextKind.MacroOpen"/> and the rest in TEXT 57 <see cref="TextKind.MacroOpenMore"/>, each
+    /// only where it differs from <paramref name="previous"/>, what the phone was last told (null for nothing yet).
+    /// </summary>
+    public static IReadOnlyList<Text> OpenFrames(string states, string? previous)
+    {
+        var frames = new List<Text>();
+        var first = Cut(states, 0, FrameCodec.MaxTextBytes);
+        if (previous is null || first != Cut(previous, 0, FrameCodec.MaxTextBytes))
+        {
+            frames.Add(new Text((byte)TextKind.MacroOpen, first));
+        }
+
+        for (var start = FrameCodec.MaxTextBytes; start < states.Length; start += OpenMore)
+        {
+            var part = Cut(states, start, OpenMore);
+            if (previous is null || part != Cut(previous, start, OpenMore))
+            {
+                frames.Add(new Text((byte)TextKind.MacroOpenMore, string.Create(CultureInfo.InvariantCulture, $"{start}/{part}")));
+            }
+        }
+
+        return frames;
+    }
+
+    private static string Cut(string states, int start, int length) =>
+        start >= states.Length ? string.Empty : states.Substring(start, Math.Min(length, states.Length - start));
 
     /// <summary>A macro's index on the wire: a plain decimal under <see cref="IMacroRunner.MaxMacros"/>.</summary>
     private static bool TryIndex(string text, out int index)

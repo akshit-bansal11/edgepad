@@ -251,6 +251,8 @@ public enum TextKind: UInt8, CaseIterable {
     case macroRun = 55
     /// Phone to computer: "side/i,i,...", at most 40 indexes.
     case macroIconsAsk = 56
+    /// Computer to phone: "start/states", `macroOpen` for the macros from index start on, past the 255 it holds.
+    case macroOpenMore = 57
 }
 
 /// The whole vocabulary of `TextKind.features`: tokens the phone matches on, never prose. The raw value is

@@ -935,9 +935,10 @@ public final class Session {
     private func surveyMacroApps(run: Int) {
         guard !isEnded, run == macroSurveyRun, let macros = dispatcher.macros else { return }
         let states = macros.openStates()
-        if states != lastMacroOpen {
-            lastMacroOpen = states
-            send(.text(kind: TextKind.macroOpen.rawValue, value: states))
+        let texts = MacroWire.openTexts(states, previous: lastMacroOpen)
+        lastMacroOpen = states
+        for text in texts {
+            send(.text(kind: text.kind.rawValue, value: text.value))
         }
         scheduleAfter(Session.macroSurveySeconds) { [weak self] in self?.surveyMacroApps(run: run) }
     }

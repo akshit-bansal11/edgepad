@@ -342,6 +342,7 @@ Protocol version 6, additive: no new frame type, no changed meaning. Every id be
 | TEXT | 54 | MACRO_PAGE | laptop to phone | `start/total/entry`, entries joined by line feeds, an entry being `kf/i`, a tab and the name, k one of `a`, `k`, `t`, `c`, f the folder (0 for none), i the macro's index in the unfiltered list, which TEXT 55 and 56 take; `total` is the count after the folder and query filters; as many entries as fit the TEXT payload limit (see [Frames](#frames)) |
 | TEXT | 55 | MACRO_RUN | phone to laptop | `i` runs macro i, `xi` closes its windows; i is the index in the unfiltered list |
 | TEXT | 56 | MACRO_ICONS_ASK | phone to laptop | `side/i,i,...`, at most 40 indexes; the icons come back through the existing icon blob path |
+| TEXT | 57 | MACRO_OPEN_MORE | laptop to phone | `start/states`, TEXT 16's characters for the macros from index start on, at most 250; start is 255, 505 or 755; sent after TEXT 16 only when the laptop keeps more than 255 macros, and each part only when it changed; a part under 250 characters is the last |
 | BLOB | 9 | PHONE_NOTIFICATION | phone to laptop | label `id/flags` (`r` = has a reply action); body `app`, `title` and `body` joined by line feeds, at most 1024 bytes |
 
 New FEATURE tokens:

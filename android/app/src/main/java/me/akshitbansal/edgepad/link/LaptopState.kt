@@ -352,6 +352,28 @@ class LaptopState(
      */
     fun macroIcon(slot: Int): ByteArray? = icons[slot]
 
+    /** TEXT 57: "start/states", for the macros past the 255 that TEXT 16 holds. */
+    private fun openMore(text: String): Boolean {
+        val start = text.substringBefore('/').toIntOrNull()?.takeIf { it in OPEN_FIRST until MACRO_SLOTS_MAX }
+        if (start == null || '/' !in text) return false
+        heardOpen(start, text.substringAfter('/').take(MACRO_SLOTS_MAX - start), OPEN_MORE)
+        return true
+    }
+
+    /**
+     * [states] are the macros from [start] on. The laptop sends only the part that changed, so the rest of [macroOpen]
+     * stays; a part shorter than the [full] one it could be is the last, and nothing after it is left.
+     */
+    private fun heardOpen(
+        start: Int,
+        states: String,
+        full: Int,
+    ) {
+        val before = List(start) { macroOpen.getOrElse(it) { OpenState.UNTRACKED } }
+        val after = if (states.length == full) macroOpen.drop(start + full) else emptyList()
+        macroOpen = before + states.map(OpenState::of) + after
+    }
+
     /** Whether the laptop last said the app of macro slot [slot] is open, in front or not. */
     fun isOpen(slot: Int): Boolean = macroOpen.getOrNull(slot)?.isOpen == true
 
@@ -378,7 +400,8 @@ class LaptopState(
                     TextKind.TIMELINE -> timeline(frame.text)
                     TextKind.REFRESH_RATES -> refreshRates = rates(frame.text)
                     TextKind.MACROS -> heardMacros(frame.text)
-                    TextKind.MACRO_OPEN -> macroOpen = frame.text.map(OpenState::of)
+                    TextKind.MACRO_OPEN -> heardOpen(0, frame.text, OPEN_FIRST)
+                    TextKind.MACRO_OPEN_MORE -> return openMore(frame.text)
                     TextKind.MACRO_ICON -> return iconChunk(frame.text)
                     TextKind.PAD_STATUS -> padStatus = PadStatus.of(frame.text)
                     TextKind.FEATURES -> features = features(frame.text)
@@ -614,6 +637,10 @@ class LaptopState(
          * paged list reaches them, by the index TEXT 54 to 56 and an icon chunk carry.
          */
         const val MACRO_SLOTS_MAX = 1000
+
+        /** The macros one TEXT 16 covers, and one TEXT 57. */
+        private const val OPEN_FIRST = 255
+        private const val OPEN_MORE = 250
 
         /** Pictures kept at most: the first [MACRO_SLOTS] for good, then a few pages of the paged list's. */
         private const val MAX_ICONS = 90

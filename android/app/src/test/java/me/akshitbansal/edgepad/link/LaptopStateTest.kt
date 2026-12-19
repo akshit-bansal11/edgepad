@@ -173,6 +173,30 @@ class LaptopStateTest {
     }
 
     @Test
+    fun macrosPastTheFirstFrameKeepTheirOwnPart() {
+        state.take(Frame.Text(TextKind.MACRO_OPEN.id, "0".repeat(255)))
+        assertTrue(state.take(Frame.Text(TextKind.MACRO_OPEN_MORE.id, "255/" + "0".repeat(249) + "1")))
+        assertTrue(state.take(Frame.Text(TextKind.MACRO_OPEN_MORE.id, "505/02")))
+        assertEquals(listOf(504, 506), (0..600).filter(state::isOpen))
+
+        // Only the first part changed, so the others are not sent again and must stay.
+        state.take(Frame.Text(TextKind.MACRO_OPEN.id, "1" + "0".repeat(254)))
+        assertEquals(listOf(0, 504, 506), (0..600).filter(state::isOpen))
+
+        // A short part is the end of the list.
+        state.take(Frame.Text(TextKind.MACRO_OPEN_MORE.id, "255/1"))
+        assertEquals(256, state.macroOpen.size)
+    }
+
+    @Test
+    fun aBadOpenPartIsDropped() {
+        for (bad in listOf("", "255", "x/1", "0/1", "1000/1", "-5/1")) {
+            assertFalse(bad, state.take(Frame.Text(TextKind.MACRO_OPEN_MORE.id, bad)))
+        }
+        assertEquals(emptyList<OpenState>(), state.macroOpen)
+    }
+
+    @Test
     fun anUnknownOpenCharacterReadsAsUntracked() {
         state.take(Frame.Text(TextKind.MACRO_OPEN.id, "1x"))
         assertEquals(listOf(OpenState.OPEN, OpenState.UNTRACKED), state.macroOpen)

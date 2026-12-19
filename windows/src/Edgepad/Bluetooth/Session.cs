@@ -405,7 +405,7 @@ internal sealed class Session(
         Keep(capture);
 
         // The phone starts and stops this as its macro grid opens and closes. Set before FEATURES names it.
-        var open = macros.CreateWatcher(states => Guarded(() => Send(new Text((byte)TextKind.MacroOpen, states))));
+        var open = macros.CreateWatcher(frame => Guarded(() => Send(frame)));
         if (open is not null)
         {
             Keep(open);

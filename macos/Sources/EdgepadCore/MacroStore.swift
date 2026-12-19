@@ -384,9 +384,7 @@ public final class MacroStore {
 
     /// One character per macro, in order, as the phone reads them. Empty where this Mac cannot see apps.
     public func openStates() -> String {
-        // ponytail: one character per macro, so only the first 255 fill a TEXT payload; a macro past them reads as not
-        // tracked (no cross, closing it does nothing). Lift with a paged MACRO_OPEN if the owner keeps that many apps.
-        String((windows?.survey(Array(macros.prefix(FrameCodec.maxTextBytes))) ?? []).map(\.rawValue))
+        String((windows?.survey(macros) ?? []).map(\.rawValue))
     }
 
     /// A command's line, through the launcher. The log names the slot and never the line: an argument can be a secret.

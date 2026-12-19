@@ -375,6 +375,9 @@ internal enum TextKind : byte
 
     /// <summary>Phone to laptop: "side/i,i,...", at most 40 indexes.</summary>
     MacroIconsAsk = 56,
+
+    /// <summary>Laptop to phone: "start/states", <see cref="MacroOpen"/> for the macros from index start on, past the 255 it holds.</summary>
+    MacroOpenMore = 57,
 }
 
 /// <summary>

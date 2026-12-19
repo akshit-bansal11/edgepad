@@ -476,7 +476,7 @@ internal sealed class MacroStore : IMacroRunner
     }
 
     /// <summary>The running-apps reporter for one session, or null where this laptop cannot see windows.</summary>
-    public MacroOpenWatcher? CreateWatcher(Action<string> send) => windows is { Available: true } seen
+    public MacroOpenWatcher? CreateWatcher(Action<Text> send) => windows is { Available: true } seen
         ? new MacroOpenWatcher(() => macros, seen, send, TimeSpan.FromSeconds(1))
         : null;
 

@@ -344,6 +344,9 @@ TEXT 54 MACRO_PAGE
 TEXT 55 MACRO_RUN
 # Phone to laptop: "<side>/<i>,<i>...", at most 40 indexes. The icons come back through the existing icon blob path. Added in 5.5.0.
 TEXT 56 MACRO_ICONS_ASK
+# Laptop to phone: "<start>/<states>", TEXT 16's characters for the macros from index start on: 255, 505, 755, at most 250 each. Sent
+# only when the laptop keeps more than 255 macros, after TEXT 16, and only the parts that changed. Added in 5.5.0.
+TEXT 57 MACRO_OPEN_MORE
 
 # The bitmask a PAD_STATE frame's "buttons" field carries. These are XInput's own wButtons values, unchanged
 # and in decimal, because the laptop copies the field straight into an XINPUT_GAMEPAD rather than remapping

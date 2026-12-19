@@ -305,7 +305,7 @@ internal sealed class LinuxPlatform : IPlatform, IMacroRunner, IDisposable
     public Action<bool>? StartReporting(Action<Frame> send, Func<long> lastInputMs)
     {
         // A failed survey or send stays inside the watcher, so nothing here can cost a macro its launch.
-        var open = macros.CreateWatcher(states => send(new Text((byte)TextKind.MacroOpen, states)));
+        var open = macros.CreateWatcher(send);
 
         // On the reader, before the reporter's thread: the features and the screen size go out first.
         annotator.Start(send, open is not null);

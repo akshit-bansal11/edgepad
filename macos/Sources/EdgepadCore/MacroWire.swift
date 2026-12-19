@@ -11,6 +11,9 @@ public enum MacroWire {
     /// The most indexes one TEXT MACRO_ICONS_ASK asks icons for; the rest of a longer ask is ignored.
     public static let maxIconsAsked = 40
 
+    /// The most states one TEXT MACRO_OPEN_MORE carries, after its "start/".
+    private static let openMore = 250
+
     /// TEXT MACRO_INFO for the first `count` macros, the ones TEXT MACROS names: per macro its kind letter and folder
     /// number (0 for none, else 1 to 12), joined by "/", such as "a0/k2/t12".
     public static func info(_ macros: [Macro], folders: [MacroFolder], count: Int) -> String {
@@ -77,6 +80,29 @@ public enum MacroWire {
             if asked.count < maxIconsAsked { asked.append(found) }
         }
         return (side, asked)
+    }
+
+    /// The TEXT payloads that tell the phone which macro apps are open: `states` is one character per macro, the first
+    /// 255 in TEXT MACRO_OPEN and the rest in TEXT MACRO_OPEN_MORE, each only where it differs from `previous`, what
+    /// the phone was last told (nil for nothing yet).
+    public static func openTexts(_ states: String, previous: String?) -> [(kind: TextKind, value: String)] {
+        let now = Array(states.utf8)
+        let before = previous.map { Array($0.utf8) }
+        func cut(_ from: [UInt8], _ start: Int, _ length: Int) -> ArraySlice<UInt8> {
+            from.dropFirst(start).prefix(length)
+        }
+        var texts: [(kind: TextKind, value: String)] = []
+        let first = cut(now, 0, FrameCodec.maxTextBytes)
+        if before.map({ cut($0, 0, FrameCodec.maxTextBytes) != first }) ?? true {
+            texts.append((.macroOpen, String(decoding: first, as: UTF8.self)))
+        }
+        for start in stride(from: FrameCodec.maxTextBytes, to: now.count, by: openMore) {
+            let part = cut(now, start, openMore)
+            if before.map({ cut($0, start, openMore) != part }) ?? true {
+                texts.append((.macroOpenMore, "\(start)/" + String(decoding: part, as: UTF8.self)))
+            }
+        }
+        return texts
     }
 
     /// A macro's index on the wire: a plain decimal under `MacroStore.maxMacros`.
