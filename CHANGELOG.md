@@ -1571,6 +1571,23 @@ Superseded by 0.4.0 before it was tagged; its fixes are listed there.
 - CI for both apps and a tag-triggered release with a signed APK and a self-contained exe.
 
 [Unreleased]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.4...HEAD
+[5.4.4]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.3...v5.4.4
+[5.4.3]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.2...v5.4.3
+[5.4.2]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.1...v5.4.2
+[5.4.1]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.0...v5.4.1
+[5.4.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.3.1...v5.4.0
+[5.3.1]: https://github.com/akshit-bansal11/edgepad/compare/v5.3.0...v5.3.1
+[5.3.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.2.9...v5.3.0
+[5.2.9]: https://github.com/akshit-bansal11/edgepad/compare/v5.2.8...v5.2.9
+[5.2.8]: https://github.com/akshit-bansal11/edgepad/compare/v5.2.7...v5.2.8
+[5.2.7]: https://github.com/akshit-bansal11/edgepad/compare/v5.2.6...v5.2.7
+[5.2.6]: https://github.com/akshit-bansal11/edgepad/compare/v5.2.5...v5.2.6
+[5.2.5]: https://github.com/akshit-bansal11/edgepad/compare/v5.2.4...v5.2.5
+[5.2.4]: https://github.com/akshit-bansal11/edgepad/compare/v5.2.3...v5.2.4
+[5.2.3]: https://github.com/akshit-bansal11/edgepad/compare/v5.2.2...v5.2.3
+[5.2.2]: https://github.com/akshit-bansal11/edgepad/compare/v5.2.1...v5.2.2
+[5.2.1]: https://github.com/akshit-bansal11/edgepad/compare/v5.2.0...v5.2.1
+[5.2.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.1.0...v5.2.0
 [5.1.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.0.1...v5.1.0
 [5.0.1]: https://github.com/akshit-bansal11/edgepad/compare/v5.0.0...v5.0.1
 [5.0.0]: https://github.com/akshit-bansal11/edgepad/compare/v4.2.1...v5.0.0
