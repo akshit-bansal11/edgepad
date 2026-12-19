@@ -28,7 +28,8 @@ internal static class FolderWalker
             Visit(start, top);
             if (items.Count > 0)
             {
-                items[0] = items[0] with { Announce = new FolderAnnouncement(items.Count, bytes, top) };
+                var announce = new FolderAnnouncement(items.Count, bytes, top);
+                items = [.. items.Select(item => item with { Announce = announce })];
             }
         }
 

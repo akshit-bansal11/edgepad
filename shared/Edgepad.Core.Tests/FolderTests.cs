@@ -106,7 +106,8 @@ public sealed class FolderTests : IDisposable
         Assert.Equal(["Top/a.txt", "Top/b.txt", "Top/sub/c.txt"], plan.Items.Select(i => i.WireName));
         Assert.Equal([Path.Combine(root, "a.txt"), Path.Combine(root, "b.txt"), Path.Combine(root, "sub", "c.txt")], plan.Items.Select(i => i.Path));
         Assert.Equal(3UL * 4, plan.Bytes);
-        Assert.Equal([new FolderAnnouncement(3, 12, "Top"), null, null], plan.Items.Select(i => i.Announce));
+        Assert.Equal(new FolderAnnouncement(3, 12, "Top"), plan.Items[0].Announce);
+        Assert.All(plan.Items, item => Assert.Same(plan.Items[0].Announce, item.Announce));
         Assert.Equal(0, plan.Skipped);
         Assert.False(plan.TooMany);
     }

@@ -32,9 +32,6 @@ internal sealed class DropDrag
     /// <summary>How long the circle outlives the button, so a drop on it still lands.</summary>
     public const long GraceMs = 500;
 
-    /// <summary>The longest one drag keeps the circle up, as on Windows.</summary>
-    public const long TimeoutMs = 30_000;
-
     private long since;
 
     public DragPhase Phase { get; private set; }
@@ -54,7 +51,7 @@ internal sealed class DropDrag
         }
     }
 
-    /// <summary>The buttons as they are now, while the circle shows.</summary>
+    /// <summary>The buttons as they are now, while the circle shows. It stays as long as one is down, however long the drag.</summary>
     public void Tick(bool held, long now)
     {
         if (Phase == DragPhase.Up && !held)
@@ -62,7 +59,7 @@ internal sealed class DropDrag
             Phase = DragPhase.Released;
             since = now;
         }
-        else if (Shown && now - since >= (Phase == DragPhase.Up ? TimeoutMs : GraceMs))
+        else if (Phase == DragPhase.Released && now - since >= GraceMs)
         {
             Phase = DragPhase.Idle;
         }

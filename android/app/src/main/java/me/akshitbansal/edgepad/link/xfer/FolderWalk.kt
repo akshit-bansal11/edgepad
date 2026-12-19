@@ -6,8 +6,9 @@ import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 
 /**
- * One file to send: its document and, for a file of a folder, the name the laptop gets (`Top/sub/file`). The first
- * file of a folder carries [announce], the TEXT 50 XFER_FOLDER that goes just before it.
+ * One file to send: its document and, for a file of a folder, the name the laptop gets (`Top/sub/file`). The files
+ * of one folder share one [announce], the TEXT 50 XFER_FOLDER that goes just before whichever of them goes first: the
+ * first in the list may be too big or unreadable.
  */
 data class SendItem(
     val uri: Uri,
@@ -60,11 +61,8 @@ object FolderWalk {
         val walk = Walk(resolver, tree, maxFiles)
         walk.visit(rootId, top)
         if (walk.tooMany) return FolderPlan(emptyList(), walk.skipped, true)
-        val items = walk.items
-        if (items.isNotEmpty()) {
-            items[0] = items[0].copy(announce = FolderNotice(FolderAnnouncement(items.size, walk.bytes, top).format()))
-        }
-        return FolderPlan(items, walk.skipped, false)
+        val notice = FolderNotice(FolderAnnouncement(walk.items.size, walk.bytes, top).format())
+        return FolderPlan(walk.items.map { it.copy(announce = notice) }, walk.skipped, false)
     }
 
     private class Entry(

@@ -23,7 +23,7 @@ The phone and the laptop pair once, the way a headset does, and after that they 
 <ul>
 <li>Shared clipboard and clipboard history between the laptop and the phone.</li>
 <li>Share to Edgepad from any Android app, after a confirm screen that names the laptop.</li>
-<li>Send files either way, up to 2 GB each, checked by SHA-256, and an interrupted transfer resumes.</li>
+<li>Send files and folders either way, any size over Wi-Fi and USB and up to 2 GB over Bluetooth, checked by SHA-256, and an interrupted transfer resumes.</li>
 </ul>
 
 <b>Presenting and moving</b>

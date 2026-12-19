@@ -67,13 +67,14 @@ public sealed class DropCircleTests
     }
 
     [Fact]
-    public void ADragWhoseEndWasMissedGoesAfterTheTimeout()
+    public void ALongDragKeepsTheCircleUntilTheButtonIsLetGo()
     {
         var drag = Up(0);
 
-        drag.Tick(held: true, DropDrag.TimeoutMs - 1);
+        drag.Tick(held: true, 600_000);
         Assert.True(drag.Shown);
-        drag.Tick(held: true, DropDrag.TimeoutMs);
+        drag.Tick(held: false, 600_001);
+        drag.Tick(held: false, 600_001 + DropDrag.GraceMs);
         Assert.False(drag.Shown);
     }
 
