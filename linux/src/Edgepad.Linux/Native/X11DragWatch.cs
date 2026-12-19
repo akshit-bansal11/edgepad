@@ -177,8 +177,8 @@ internal sealed partial class X11DragWatch : IDisposable
         var type = BitConverter.ToInt32(message, 0);
         if (type == ownerEvent)
         {
-            owner = (nuint)BitConverter.ToUInt64(message, OwnerOffset);
-            claimTime = (nuint)BitConverter.ToUInt64(message, ClaimTimeOffset);
+            owner = MemoryMarshal.Read<nuint>(message.AsSpan(OwnerOffset));
+            claimTime = MemoryMarshal.Read<nuint>(message.AsSpan(ClaimTimeOffset));
             drag.Claimed(owner != 0, Held(X11.Pointer(display).Mask));
             if (drag.Phase == DragPhase.Asked)
             {

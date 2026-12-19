@@ -106,7 +106,7 @@ internal sealed class DropCircle(Action<List<string>> onDrop)
         var look = Look.Current;
 
         // Only the disc takes drops: the square around it does not.
-        var disc = new Disc { Fill = look.Accent };
+        var disc = new Disc { Width = Size, Height = Size, Fill = look.Accent };
         var circle = new Panel
         {
             Width = Size,
