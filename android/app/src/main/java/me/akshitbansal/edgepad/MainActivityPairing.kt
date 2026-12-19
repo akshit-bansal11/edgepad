@@ -644,6 +644,8 @@ internal fun MainActivity.remember(laptop: Laptop) {
             port = network?.port ?: 0,
         )
     saved = rememberLaptop(saved, entry, first = laptop === selected)
+    // A retry goes to every address this laptop is known by, not only the one that just went away with its network.
+    if (network != null) saved.firstOrNull { it.isIn(entry.keys) }?.networkTarget()?.let { laptop.target = it }
 }
 
 /** Devices follows every laptop's state, the selected one's or not. */

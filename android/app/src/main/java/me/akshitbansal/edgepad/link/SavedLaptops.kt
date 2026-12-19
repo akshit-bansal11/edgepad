@@ -29,11 +29,14 @@ data class SavedLaptop(
     fun networkTarget(): Target.Network? {
         val laptopId = id.takeIf { it.startsWith(NET_KEY) }?.let { parseHex(it.removePrefix(NET_KEY)) } ?: return null
         val addresses =
-            try {
-                // Only literals get here, so this never touches DNS: see [isLiteral].
-                hosts.map(InetAddress::getByName)
-            } catch (e: UnknownHostException) {
-                emptyList()
+            hosts.mapNotNull { host ->
+                try {
+                    // Only literals get here, so this never touches DNS: see [isLiteral].
+                    InetAddress.getByName(host)
+                } catch (e: UnknownHostException) {
+                    // "fe80::1%rndis0" once that interface is gone: the laptop's other addresses still count.
+                    null
+                }
             }
         return if (addresses.isEmpty()) null else Target.Network(laptopId, name, addresses, port)
     }
@@ -137,6 +140,7 @@ internal fun migrateSaved(
 /**
  * [entry] added, or folded into every line that is the same laptop: what it does not know, they do, and a new name is
  * how a rename lands. [first] puts it at the front, the order laptops connect in, so the active one is selected again.
+ * Addresses add up, the newest first: one reached over USB tethering is still found on Wi-Fi once the cable is out.
  */
 internal fun rememberLaptop(
     list: List<SavedLaptop>,
@@ -150,7 +154,7 @@ internal fun rememberLaptop(
             into.copy(
                 id = if (into.id.startsWith(NET_KEY)) into.id else old.id,
                 btAddress = into.btAddress.ifEmpty { old.btAddress },
-                hosts = into.hosts.ifEmpty { old.hosts },
+                hosts = (into.hosts + old.hosts).distinct().take(MAX_HOSTS),
                 port = if (into.port != 0) into.port else old.port,
                 mac = into.mac.ifEmpty { old.mac },
             )
@@ -297,6 +301,9 @@ internal fun laptopRows(
 private val LINE_BREAKERS = Regex("[\t\r\n]")
 private const val SAVED_FIELDS = 7
 private const val MAX_PORT = 65_535
+
+/** The addresses kept for one laptop. Each dead one can cost a retry three seconds, so not many. */
+internal const val MAX_HOSTS = 6
 
 /**
  * [rows] with one laptop's Bluetooth row and network row made one, for the list only: they are joined when one is

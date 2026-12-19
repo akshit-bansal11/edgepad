@@ -23,12 +23,15 @@ The wire protocol stays at version 6 and every new id is additive: a 5.4 half wo
 ### Changed
 
 - **Windows release build:** the exe is signed through SignPath when the project has it set up; without it the exe goes out unsigned, as before.
+- **The phone app's version code comes from its version** (5.5.0 is 50500) instead of a build counter, so a store that builds from source gets the same code.
 - **Node 26.15.1** for CI and the site.
 - **Android Gradle tasks** are now `testDirectDebugUnitTest` and `assembleDirectDebug`, because the app has a `direct` and a `store` flavor.
 
 ### Fixed
 
 - **Windows: a microphone or speakers plugged in after the phone connects are now followed.** With none present at connect, the level dial never picked one up until the phone reconnected.
+- **Phone: the laptop is found on Wi-Fi again after USB tethering.** The phone remembered only the last address it connected to, so once the cable was out it kept trying the tether. It now keeps the laptop's earlier addresses too and tries them all.
+- **Phone: one saved address that cannot be used no longer hides the laptop's others.** A link-local address whose network is gone dropped every saved address with it. ([#129](https://github.com/akshit-bansal11/edgepad/issues/129))
 
 ### Documentation
 
