@@ -48,6 +48,7 @@ class XferSender(
     private val onBulkSocket: () -> Boolean = { false },
     private val bigFiles: () -> Boolean = { false },
     private val blockBytes: Int = BlockDigest.BLOCK_BYTES,
+    private val keepAliveMs: Long = XferLimits.KEEP_ALIVE_MS,
 ) {
     private val lane = Any()
     private val guard = ReentrantLock()
@@ -325,11 +326,14 @@ class XferSender(
                 continue
             }
             // A resume near the end of a big file waits long for the background digest. Meanwhile a chunk at an offset
-            // no part can hold goes every KEEP_ALIVE_MS: the laptop answers it with PROGRESS and counts it as a chunk,
+            // no part can hold goes every [keepAliveMs]: the laptop answers it with PROGRESS and counts it as a chunk,
             // so it never drops the file as idle. A cancel or a lost link ends the wait the way it ends any other.
-            while (digest != null && !digest.done(XferLimits.KEEP_ALIVE_MS)) {
+            // Each is pushed out: the writer gathers chunks, and nothing else follows to carry these along.
+            if (digest != null) flush()
+            while (digest != null && !digest.done(keepAliveMs)) {
                 if (cancelled() || ended()) return await({ true }, id, size, cancelled) ?: XferCode.CANCELLED
                 write(Frame.XferChunk(id, ULong.MAX_VALUE, byteArrayOf(0)))
+                flush()
             }
             val sum = if (digest == null) reader.digest() else digest.await()
             if (sum == null) {

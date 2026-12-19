@@ -17,6 +17,8 @@ import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.concurrent.thread
@@ -716,6 +718,47 @@ class XferTest {
         assertArrayEquals(BlockDigest.of(data.inputStream(), blockBytes), ends.last().sha256)
         assertArrayEquals(data, File(dest, "whole.bin").readBytes())
         assertEquals(0, parts.listFiles()!!.size)
+    }
+
+    @Test
+    fun whileTheDigestIsStillRunningAKeepAliveReachesTheLaptopThroughAWriterThatGathersChunks() {
+        val blockBytes = 2 * CHUNK
+        val (_, receiver) = blockLoopback(blockBytes)
+        val gathered = mutableListOf<Frame>()
+        val keptAlive = CountDownLatch(1)
+        var heard = false
+        val push = {
+            val out = gathered.toList()
+            gathered.clear()
+            for (frame in out) {
+                if (frame is Frame.XferChunk && frame.offset == ULong.MAX_VALUE) keptAlive.countDown()
+                receiver.take(frame)
+            }
+        }
+        val sender =
+            XferSender(
+                { frame ->
+                    gathered += frame
+                    if (frame !is Frame.XferChunk) push()
+                },
+                Transport.WIFI,
+                { 0L },
+                { false },
+                pause = { true },
+                flush = push,
+                bigFiles = { true },
+                blockBytes = blockBytes,
+                keepAliveMs = 10,
+            )
+        replyTo = sender
+        val data = bytes(10)
+        val open = {
+            // The digest's own read of the file, held until the laptop has heard from the phone.
+            if (Thread.currentThread().name == "edgepad-xfer-digest") heard = keptAlive.await(5, TimeUnit.SECONDS)
+            data.inputStream()
+        }
+        assertEquals(XferCode.SAVED, sender.send(open, "a.bin", 10, 1))
+        assertTrue(heard)
     }
 
     @Test
