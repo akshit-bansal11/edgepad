@@ -17,8 +17,8 @@ final class AutoLockOverlay: NSObject {
     /// Uptime when the countdown began: input older than this was the phone's or the owner's before the loss.
     private var startedAt: TimeInterval = 0
     private var sleepObserver: NSObjectProtocol?
-    /// When the phone in use last sent input.
-    private var phoneInput: () -> TimeInterval = { 0 }
+    /// When the phone in use was last used.
+    private var phoneUsed: () -> TimeInterval = { 0 }
 
     private let panel = NSPanel(
         contentRect: NSRect(x: 0, y: 0, width: AutoLockOverlay.width, height: AutoLockOverlay.height),
@@ -56,9 +56,9 @@ final class AutoLockOverlay: NSObject {
     }
 
     /// A phone was admitted; only the lost one cancels the countdown by coming back. Any other cancels it by being
-    /// used, `lastInput` after the countdown began: the same phone has another address on another kind of link.
-    func admitted(_ address: String, lastInput: @escaping () -> TimeInterval) {
-        phoneInput = lastInput
+    /// used, `lastUsed` after the countdown began: the same phone has another address on another kind of link.
+    func admitted(_ address: String, lastUsed: @escaping () -> TimeInterval) {
+        phoneUsed = lastUsed
         watch.admitted(address: address)
         update()
     }
@@ -111,7 +111,7 @@ final class AutoLockOverlay: NSObject {
 
     /// One tick: the owner's input or a lock screen already up cancels; zero locks.
     private func step() {
-        if Self.inputWithin(ProcessInfo.processInfo.systemUptime - startedAt) || phoneInput() > startedAt
+        if Self.inputWithin(ProcessInfo.processInfo.systemUptime - startedAt) || phoneUsed() > startedAt
             || Self.screenLocked()
         {
             watch.machine.onLocalInput()

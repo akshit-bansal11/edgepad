@@ -601,8 +601,8 @@ internal sealed class LinuxSession : IDisposable
         return current.Send(item.Path, id, progress, item.WireName, cancel);
     }
 
-    /// <summary>When the phone last sent pointer, key or pad input, on Environment.TickCount64.</summary>
-    internal long LastInputMs => dispatcher.LastInputMs;
+    /// <summary>When someone last used the phone's pointer, keys or pad, on Environment.TickCount64.</summary>
+    internal long LastUsedMs => dispatcher.LastUsedMs;
 
     /// <summary>
     /// Adds files and folders to the batch going to the phone. A folder goes only when the phone named FEATURE folders; otherwise

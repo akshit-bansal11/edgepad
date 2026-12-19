@@ -23,6 +23,17 @@ final class DispatcherTests: XCTestCase {
         AppPicker.resetEpochs()
     }
 
+    // TEXT 49 goes by itself at connect, and must not read as someone holding the phone: auto-lock's countdown stops
+    // on use.
+    func testTextIsInputButNotAPhoneInUse() {
+        dispatcher.handle(.text(kind: TextKind.phoneFeatures.rawValue, value: "folders"))
+        XCTAssertGreaterThan(dispatcher.lastInput, 0)
+        XCTAssertEqual(dispatcher.lastUsed, 0)
+
+        dispatcher.handle(.move(dx: 1, dy: 1))
+        XCTAssertGreaterThan(dispatcher.lastUsed, 0)
+    }
+
     func testAnUnknownActionIsDroppedAndCounted() {
         dispatcher.handle(.runAction(id: 99))
 

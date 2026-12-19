@@ -183,6 +183,10 @@ public final class Dispatcher {
     /// When the phone last sent input, by system uptime: a capture on its way slows down for it.
     public private(set) var lastInput: TimeInterval = 0
 
+    /// When someone last used the phone's pointer or keys, by system uptime; zero before any. Text does not count, as it
+    /// does for `lastInput`: the phone sends some on its own, as soon as it connects.
+    public private(set) var lastUsed: TimeInterval = 0
+
     public init(
         input: InputSink,
         speakers: LevelControl,
@@ -199,7 +203,10 @@ public final class Dispatcher {
 
     public func handle(_ frame: Frame) {
         switch frame {
-        case .move, .scroll, .pointerButton, .zoom, .key, .pen, .text:
+        case .move, .scroll, .pointerButton, .zoom, .key, .pen:
+            lastInput = ProcessInfo.processInfo.systemUptime
+            lastUsed = lastInput
+        case .text:
             lastInput = ProcessInfo.processInfo.systemUptime
         default:
             break

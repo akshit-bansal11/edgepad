@@ -36,6 +36,18 @@ public sealed class DispatcherTests : IDisposable
         }
     }
 
+    // TEXT 49 goes by itself at connect, and must not read as someone holding the phone: auto-lock's countdown stops on use.
+    [Fact]
+    public void TextIsInputButNotAPhoneInUse()
+    {
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "folders"));
+        Assert.NotEqual(0, dispatcher.LastInputMs);
+        Assert.Equal(0, dispatcher.LastUsedMs);
+
+        dispatcher.Handle(new Move(1, 1));
+        Assert.NotEqual(0, dispatcher.LastUsedMs);
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(19)]

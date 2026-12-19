@@ -520,7 +520,7 @@ final class SessionHost {
                 reason: "A phone is controlling this Mac")
         }
         previous?.end()
-        autoLock.admitted(candidate.address, lastInput: { [weak candidate] in candidate?.lastInput ?? 0 })
+        autoLock.admitted(candidate.address, lastUsed: { [weak candidate] in candidate?.lastUsed ?? 0 })
         // Once per connection: the phone has proved itself and been admitted.
         onVerified?(candidate.address)
         return true

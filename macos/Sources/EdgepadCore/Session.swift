@@ -1061,8 +1061,8 @@ public final class Session {
         sending.send(path: path, finished: finished)
     }
 
-    /// When the phone last sent pointer, key or pad input, in system uptime.
-    public var lastInput: TimeInterval { dispatcher.lastInput }
+    /// When someone last used the phone's pointer or keys, in system uptime.
+    public var lastUsed: TimeInterval { dispatcher.lastUsed }
 
     /// Whether the phone named FEATURE folders too, so a folder may be sent.
     public var foldersOn: Bool { dispatcher.foldersOn }

@@ -276,7 +276,7 @@ internal sealed class SessionHost(
             return false;
         }
 
-        LinuxAutoLock.Shared.Admitted(session.Address, () => session.LastInputMs);
+        LinuxAutoLock.Shared.Admitted(session.Address, () => session.LastUsedMs);
 
         // Outside the admission lock: the replaced session's exit calls OnSessionEnded.
         if (replaced is not null)

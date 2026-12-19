@@ -216,6 +216,14 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
 
     private long lastInput;
 
+    /// <summary>
+    /// When someone last used the phone's pointer, keys or pad, by <see cref="Environment.TickCount64"/>; zero before any. Text does
+    /// not count, as it does for <see cref="LastInputMs"/>: the phone sends some on its own, as soon as it connects.
+    /// </summary>
+    public long LastUsedMs => Interlocked.Read(ref lastUsed);
+
+    private long lastUsed;
+
     /// <summary>How evenly this session's Move frames arrived; the session logs it when it ends.</summary>
     public PointerCadence Cadence { get; } = new();
 
@@ -229,7 +237,12 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
     {
         if (frame is Move or PointerButton or Scroll or Zoom or Key or PadState or Pen or Text)
         {
-            Interlocked.Exchange(ref lastInput, Environment.TickCount64);
+            var now = Environment.TickCount64;
+            Interlocked.Exchange(ref lastInput, now);
+            if (frame is not Text)
+            {
+                Interlocked.Exchange(ref lastUsed, now);
+            }
         }
 
         if (frame is Move)

@@ -20,8 +20,8 @@ internal sealed class LinuxAutoLock(AutoLockMachine machine, Action showCountdow
     // The phone whose lost link started the countdown: only that phone, admitted again, cancels it. Under gate.
     private string? lost;
 
-    // When the admitted phone last sent input, on Environment.TickCount64.
-    private volatile Func<long>? phoneInput;
+    // When the admitted phone was last used, on Environment.TickCount64.
+    private volatile Func<long>? phoneUsed;
 
     /// <summary>The app's own, with <see cref="AutoLockOverlay"/> as the countdown.</summary>
     public static LinuxAutoLock Shared { get; } = new(SharedMachine, () => AutoLockOverlay.Show(SharedMachine));
@@ -38,11 +38,11 @@ internal sealed class LinuxAutoLock(AutoLockMachine machine, Action showCountdow
     /// <summary>
     /// A phone was admitted. The phone whose link was lost cancels its countdown. Any other phone starts with auto-lock
     /// off until its own CONTROL 15, and never cancels a countdown it did not cause; after a lock it lets the next lost
-    /// link count again. Using it does cancel, by <paramref name="lastInputMs"/>: see <see cref="PhoneUsedSince"/>.
+    /// link count again. Using it does cancel, by <paramref name="lastUsedMs"/>: see <see cref="PhoneUsedSince"/>.
     /// </summary>
-    public void Admitted(string address, Func<long>? lastInputMs = null)
+    public void Admitted(string address, Func<long>? lastUsedMs = null)
     {
-        phoneInput = lastInputMs;
+        phoneUsed = lastUsedMs;
         lock (gate)
         {
             if (string.Equals(address, lost, StringComparison.OrdinalIgnoreCase) || machine.State == AutoLockState.Locked)
@@ -61,7 +61,7 @@ internal sealed class LinuxAutoLock(AutoLockMachine machine, Action showCountdow
     /// Whether the admitted phone was used after <paramref name="ms"/>. Someone is at the controls then, as with the laptop's own
     /// mouse, and it may be the lost phone itself: it has another address on another kind of link.
     /// </summary>
-    public bool PhoneUsedSince(long ms) => phoneInput?.Invoke() > ms;
+    public bool PhoneUsedSince(long ms) => phoneUsed?.Invoke() > ms;
 
     /// <summary>The admitted phone's session ended as <paramref name="cause"/>. Never called for a refused, replaced or never-admitted one.</summary>
     public void Ended(SessionEnd cause, string address)
