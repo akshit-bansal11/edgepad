@@ -7,6 +7,8 @@ public final class Dispatcher {
     private static let maxButton: UInt8 = 2
     private static let zoomStep = Int(ScrollAccumulator.wireUnitsPerNotch)
     private static let brightnessStep = 10
+    /// Lock Screen, for the phone's LOCK and for the app's auto-lock alike.
+    public static let lockChord: [MacKey] = [.control, .command, .q]
 
     private let input: InputSink
     private let speakers: LevelControl
@@ -39,6 +41,61 @@ public final class Dispatcher {
     /// Told when the phone's macro grid opens (true) and closes (false). Set by the session on a Mac that can see
     /// apps, like `padStatusReply`; without one, MACROS_WATCH and MACROS_UNWATCH are dropped and counted.
     public var macroWatch: ((Bool) -> Void)?
+
+    /// The FEATURE tokens the phone named in TEXT PHONE_FEATURES. Empty for a phone that never sent it, an old phone.
+    public private(set) var phoneFeatures: Set<String> = []
+
+    /// Whether this Mac names FEATURE macrolist in its FEATURES. Set by the session that names it; until then the paged
+    /// list stays off whatever the phone says.
+    public var offersMacroList = false
+
+    /// FEATURE macrolist is in force: both sides named it. The phone then pages the list (TEXT MACRO_LIST_ASK to
+    /// MACRO_ICONS_ASK) and is no longer sent the old grid's TEXT MACRO_INFO. Off, those three are dropped and counted.
+    public var macroListOn: Bool { offersMacroList && phoneFeatures.contains(Feature.macroList.rawValue) }
+
+    /// FEATURE bigfiles is in force: a Mac with file transfers always names it, so it is the phone's say. The link kind
+    /// then decides the cap.
+    public var bigFilesOn: Bool { phoneFeatures.contains(Feature.bigFiles.rawValue) }
+
+    /// FEATURE folders is in force: a Mac with file transfers always names it, so it is the phone's say.
+    public var foldersOn: Bool { phoneFeatures.contains(Feature.folders.rawValue) }
+
+    /// Shows a phone notification (BLOB PHONE_NOTIFICATION). Set by the session only while this Mac's own switch is
+    /// on, which is also when it names FEATURE phonenotify; the blob is taken only once the phone named it too.
+    /// Otherwise it is drained, dropped and counted.
+    public var showPhoneNotification: ((PhoneNotification) -> Void)?
+
+    /// FEATURE phonenotify is in force: this Mac's switch is on (`showPhoneNotification` is set) and the phone named
+    /// it.
+    public var phoneNotifyOn: Bool {
+        showPhoneNotification != nil && phoneFeatures.contains(Feature.phoneNotify.rawValue)
+    }
+
+    /// Phone notification blobs, kept apart from the clipboard's. The cap is nil while phonenotify is not in force, so
+    /// such a blob is drained before a byte of it is kept.
+    private lazy var notifications = BlobReceiver(
+        cap: { [unowned self] _ in self.phoneNotifyOn ? PhoneNotification.maxBytes : nil },
+        completed: { [unowned self] _, data, _ in
+            guard self.phoneNotifyOn, let show = self.showPhoneNotification,
+                let notification = PhoneNotification.decode(label: self.notificationLabel, data: data)
+            else { return false }
+            show(notification)
+            return true
+        })
+
+    /// The blob in progress is a phone notification, so its chunks and end go to `notifications`.
+    private var notificationBlob = false
+
+    /// The label of the notification blob in progress, held only until its end.
+    private var notificationLabel = ""
+
+    /// Answers a TEXT MACRO_LIST_ASK (start, folder, query) with one TEXT MACRO_PAGE. Set by the session, which holds
+    /// the list, like `openApps`; without one the ask is dropped and counted.
+    public var macroListAsk: ((Int, Int, String) -> Void)?
+
+    /// Sends the icons a TEXT MACRO_ICONS_ASK asked for (side, macro indexes), through the same chunks as WANT_ICONS.
+    /// Set by the session; without one the ask is dropped and counted.
+    public var macroIconsAsk: ((Int, [Int]) -> Void)?
 
     /// Says which app is in front. Set by the app on a Mac that can tell, like `macros`; without one, FOREGROUND_WATCH is
     /// dropped and counted and the feature is not listed.
@@ -103,6 +160,19 @@ public final class Dispatcher {
     /// without one, or for a larger value, SPEED_TEST is dropped and counted.
     public var speedTest: ((Bool) -> Void)?
 
+    /// Told the phone's AUTO_LOCK, true for 1 and false for 0. Set by the app, which then names FEATURE autolock;
+    /// without one, or for a larger value, AUTO_LOCK is dropped and counted.
+    public var autoLock: ((Bool) -> Void)?
+
+    /// Told the `link:` address a phone on Bluetooth says it has on a network link (TEXT LINK_ID). Set by the app;
+    /// without one, or for a malformed id, the frame is dropped and counted. The phone's own word, so it is never used
+    /// for trust.
+    public var phoneNamed: ((String) -> Void)?
+
+    /// Told when the phone sends GOODBYE, so its session ends as a goodbye and never as a lost link. Set by the app;
+    /// without one, GOODBYE is dropped and counted.
+    public var goodbye: (() -> Void)?
+
     /// Told the phone's DASH_WATCH, 0 to 63. Set by the session once it names a dashboard feature; without one, or for
     /// a larger value, DASH_WATCH is dropped and counted.
     public var dashWatch: ((Int) -> Void)?
@@ -117,6 +187,10 @@ public final class Dispatcher {
 
     /// When the phone last sent input, by system uptime: a capture on its way slows down for it.
     public private(set) var lastInput: TimeInterval = 0
+
+    /// When someone last used the phone's pointer or keys, by system uptime; zero before any. Text does not count, as
+    /// it does for `lastInput`: the phone sends some on its own, as soon as it connects.
+    public private(set) var lastUsed: TimeInterval = 0
 
     public init(
         input: InputSink,
@@ -134,7 +208,10 @@ public final class Dispatcher {
 
     public func handle(_ frame: Frame) {
         switch frame {
-        case .move, .scroll, .pointerButton, .zoom, .key, .pen, .text:
+        case .move, .scroll, .pointerButton, .zoom, .key, .pen:
+            lastInput = ProcessInfo.processInfo.systemUptime
+            lastUsed = lastInput
+        case .text:
             lastInput = ProcessInfo.processInfo.systemUptime
         default:
             break
@@ -188,6 +265,34 @@ public final class Dispatcher {
                 guard let folder = MacroWire.parseScene(value) else { return false }
                 return macros?.launchScene(folder) ?? false
             }
+            if kind == TextKind.phoneFeatures.rawValue {
+                phoneFeatures = Set(value.split(separator: "/").map(String.init))
+                return true
+            }
+            if kind == TextKind.linkId.rawValue {
+                guard let phoneNamed, PairedLinks.isDeviceId(value) else { return false }
+                phoneNamed(PairedLinks.addressOf(value))
+                return true
+            }
+            if kind == TextKind.xferFolder.rawValue {
+                // What the sender promises about the folder whose files follow; the receiver holds to its own caps.
+                return transfers?.takeFolder(value) ?? false
+            }
+            if kind == TextKind.macroRun.rawValue {
+                // A macro by its index in the whole list, and only once both sides named macrolist.
+                guard macroListOn, let macros, let asked = MacroWire.parseRun(value) else { return false }
+                return asked.close ? macros.close(asked.index) : macros.run(asked.index, input: input)
+            }
+            if kind == TextKind.macroListAsk.rawValue {
+                guard macroListOn, let macroListAsk, let asked = MacroWire.parseAsk(value) else { return false }
+                macroListAsk(asked.start, asked.folder, asked.query)
+                return true
+            }
+            if kind == TextKind.macroIconsAsk.rawValue {
+                guard macroListOn, let macroIconsAsk, let asked = MacroWire.parseIconsAsk(value) else { return false }
+                macroIconsAsk(asked.side, asked.indexes)
+                return true
+            }
             if kind == TextKind.mediaSwitch.rawValue {
                 // Only "+" or "-".
                 guard value == "+" || value == "-", let mediaSwitch else { return false }
@@ -204,11 +309,23 @@ public final class Dispatcher {
             // The phone's answer to a capture this Mac sent it. Only the transfer waiting for one takes it.
             return capture?.take(status: status) ?? false
         case .blobBegin(let kind, let size, let label):
-            return clipboard?.take(kind: kind, size: size, label: label) ?? false
+            // A new blob ends any notification blob in progress, as `BlobReceiver` does; this one goes apart from the
+            // clipboard.
+            notifications.reset()
+            notificationBlob = kind == BlobKind.phoneNotification.rawValue
+            notificationLabel = notificationBlob ? label : ""
+            return notificationBlob
+                ? notifications.take(kind: kind, size: size, label: label)
+                : clipboard?.take(kind: kind, size: size, label: label) ?? false
         case .blobChunk(let seq, let data):
-            return clipboard?.take(seq: seq, data: data) ?? false
+            return notificationBlob
+                ? notifications.take(seq: seq, data: data) : clipboard?.take(seq: seq, data: data) ?? false
         case .blobEnd(let sha256):
-            return clipboard?.take(sha256: sha256) ?? false
+            guard notificationBlob else { return clipboard?.take(sha256: sha256) ?? false }
+            notificationBlob = false
+            let taken = notifications.take(sha256: sha256)
+            notificationLabel = ""
+            return taken
         case .xferBegin(let id, let size, let name):
             return transfers?.take(begin: id, size: size, name: name) ?? false
         case .xferChunk(let id, let offset, let data):
@@ -231,7 +348,9 @@ public final class Dispatcher {
     /// Hands the phone's token to the picker, which answers it. Dropped and counted with no picker.
     private func addApp(_ token: String) -> Bool {
         guard let apps else { return false }
-        appAddReply?(apps.add(token).rawValue)
+        // A phone with only the old grid would never show a macro past it, so to that phone the list is full there.
+        let cap = macroListOn ? MacroStore.maxMacros : MacroStore.legacySlots
+        appAddReply?(apps.add(token, cap: cap).rawValue)
         return true
     }
 
@@ -270,14 +389,15 @@ public final class Dispatcher {
     private func run(_ id: UInt8) -> Bool {
         // Macros are a block of ids, not one each. The slot is all that is taken from the frame: what it launches
         // is the store's, so a slot past the list, or no store, is dropped and counted like any unknown id.
+        // The block reaches the old grid only; a macro past it is run by TEXT MACRO_RUN.
         let macroStart = Int(ActionId.macroBase.rawValue)
-        if (macroStart..<(macroStart + ActionId.macroSlots)).contains(Int(id)) {
+        if (macroStart..<(macroStart + MacroStore.legacySlots)).contains(Int(id)) {
             // The session's own keyboard, for a Shortcut or Text macro.
             return macros?.run(Int(id) - macroStart, input: input) ?? false
         }
         // The close block on the same terms: a slot, and this Mac decides what that slot is.
         let closing = Int(id) - Int(ActionId.macroCloseBase.rawValue)
-        if (0..<MacroStore.maxMacros).contains(closing) {
+        if (0..<MacroStore.legacySlots).contains(closing) {
             return macros?.close(closing) ?? false
         }
         guard let action = ActionId(rawValue: id) else { return false }
@@ -294,7 +414,7 @@ public final class Dispatcher {
         case .micMuteToggle:
             return microphone.toggleMute()
         case .lock:
-            input.chord([.control, .command, .q])
+            input.chord(Self.lockChord)
         case .taskView:
             // Mission Control.
             input.chord([.control, .upArrow])
@@ -328,6 +448,9 @@ public final class Dispatcher {
             return annotation?.run(action) ?? false
         case .screenPeek:
             return screenPeek?() ?? false
+        case .goodbye:
+            guard let goodbye else { return false }
+            goodbye()
         case .navBack:
             // The mouse's Back button: browsers, Finder and most apps read Command+[ as Back.
             input.chord([.command, .leftBracket])
@@ -461,6 +584,10 @@ public final class Dispatcher {
         case .speedTest:
             guard let speedTest, value <= 1 else { return false }
             speedTest(value == 1)
+            return true
+        case .autoLock:
+            guard let autoLock, value <= 1 else { return false }
+            autoLock(value == 1)
             return true
         }
     }

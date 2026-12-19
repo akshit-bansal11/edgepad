@@ -170,6 +170,15 @@ class XferProgress(
     /** Grows a running batch by [more] files. A batch of unknown size stays unknown. */
     fun addToBatch(more: Int) = change { if (it.total > 0) it.copy(total = it.total + more) else it }
 
+    /**
+     * A running receive learns from TEXT 50 that a folder of [files] comes next: counted on from its total, or from the
+     * files already begun while it had none.
+     */
+    fun expect(files: Int) =
+        change {
+            if (it.phase == XferPhase.RUNNING && !it.sending) it.copy(total = maxOf(it.total, it.index) + files) else it
+        }
+
     fun startFile(
         name: String,
         size: Long,

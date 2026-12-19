@@ -58,6 +58,8 @@ On Wayland, the layer annotate draws on runs under XWayland and the compositor m
 
 ### Phone (Android 10 or later)
 
+The store build, `Edgepad-<version>-store.apk` (the one F-Droid and IzzyOnDroid serve), is the same app without the updater and without the install permissions; the store updates it.
+
 1. Download `Edgepad-<version>.apk` on the phone and open it. Allow installing from this source if asked.
 2. On first run, allow the **Nearby devices** permission (Android 12 and later; on Android 10 and 11 Bluetooth is granted with the app). Edgepad uses it to see the laptops already paired over Bluetooth and, if you turn Wi-Fi and USB on, to find laptops on your network.
 3. Every later release installs over the previous one; settings are kept. From 3.3.0 the app fetches them itself: **Settings › About and updates** says when a newer release exists, and a tap downloads and installs it. Update the laptop app to the same release.
@@ -140,13 +142,19 @@ Capture presses the laptop's own screenshot shortcut; the phone has a trackpad u
 
 #### Send files
 
-On the phone, **Controls › Send a file** picks one or several files, and the Android share sheet takes several. On the laptop, use the tray or menu-bar **Send a file** row (it picks several on Windows and Linux), Windows' Send to menu (several files), a file dropped on the Mac app, or on Linux `edgepad --send FILE` and the Send to phone desktop entry. Files go one after another, up to 2 GB each. The name is made safe, the SHA-256 is checked, an interrupted transfer resumes, and one file moves at a time per direction. Over Wi-Fi or USB the bytes use a second socket that can only attach to a phone that is already connected. It needs a connected laptop.
+On the phone, **Controls › Send a file** picks one or several files, and the Android share sheet takes several. On the laptop, use the tray or menu-bar **Send a file** row (it picks several on Windows and Linux), Windows' Send to menu (several files), a file dropped on the Mac app, or on Linux `edgepad --send FILE` and the Send to phone desktop entry. Files go one after another. Over Wi-Fi and USB there is no size limit; over Bluetooth a file can be up to 2 GB. A big file takes a while to check at the end, and the transfer waits for it. The name is made safe, the SHA-256 is checked, an interrupted transfer resumes where it stopped, and one file moves at a time per direction.
+
+A **folder** goes with its sub-folders, from **Controls › Send a file** on the phone and from the laptop's Send a file row; on Windows, Send to works on a folder too. The card counts files. The folder arrives under its own name. Folders need Edgepad 5.5 on both sides.
+
+#### The drop circle
+
+On Windows, Mac and Linux (X11 sessions), **Drop circle** in the tray or menu-bar menu shows a circle at the left edge of the screen while you drag a file. Drop the file on it and it goes to the phone. It has its own switch in that menu. On Linux it is not there under Wayland, which does not let an app see another app's drag. On Windows it starts when Windows announces that a drag began; if Explorer's drags do not show it, it does not appear. Over Wi-Fi or USB the bytes use a second socket that can only attach to a phone that is already connected. It needs a connected laptop.
 
 The phone shows a card with the file name, "2 of 5", a progress bar with percent and speed, and **Cancel**. At the end it says "Sent N files", or which files failed and why, with **Try again**, which re-sends only the failed ones. Windows shows the same as a toast near the tray; the Mac and Linux transfer cards have pause, stop and close. A file that fails does not stop the rest; **Cancel** or a lost link does.
 
 #### Macros
 
-**Controls › Macros** runs up to 15 macros made in the laptop's macro editor. A macro opens an app, file, folder or web address (shown with the site's own icon), presses a shortcut you record, types a text you write, or runs a command such as `pwsh` as the Windows Run box would (a shell on Mac and Linux); the keys, text and command stay on the laptop. In the editor's **Folders**, group macros into up to 12 folders, which the phone shows as chips above the grid. A folder can be a **scene**: on the phone, tap its chip to open or bring forward every app in it, 1.5 seconds apart, and with **Close the other scenes' apps** on it closes those first. Hold a scene's chip to see its macros.
+**Controls › Macros** runs up to 1000 macros made in the laptop's macro editor. The phone loads them a page at a time and has a search box that finds a macro by name; the macro editor has one too on Windows and Linux, not yet on the Mac. Each side must be on 5.5; with an older laptop the phone shows the first 15. Closing a macro's windows works only for the first 255 macros. A macro opens an app, file, folder or web address (shown with the site's own icon), presses a shortcut you record, types a text you write, or runs a command such as `pwsh` as the Windows Run box would (a shell on Mac and Linux); the keys, text and command stay on the laptop. In the editor's **Folders**, group macros into up to 12 folders, which the phone shows as chips above the grid. A folder can be a **scene**: on the phone, tap its chip to open or bring forward every app in it, 1.5 seconds apart, and with **Close the other scenes' apps** on it closes those first. Hold a scene's chip to see its macros.
 
 When more than one player is open on the laptop, swipe the media card on the surface to move between them; each player is a card of its own, and the arrows at its sides show which way there is another. When another player starts playing, its card slides in. On Android 12 and later a home-screen widget shows what plays and the media keys.
 
@@ -191,6 +199,26 @@ When more than one player is open on the laptop, swipe the media card on the sur
 #### Laptop notifications
 
 **Settings › Show laptop notifications** on the phone, and the **Forward notifications to phone** row in the Linux tray. Off until both sides turn it on, sent only while connected, and never logged. Linux only: Windows waits for a check of its notification listener, and macOS has no public way to do it.
+
+#### Phone notifications on the laptop
+
+**Settings › Send phone notifications to laptop** on the phone, and **Show phone notifications** in the laptop's tray or menu-bar menu (on Windows, in its own Notifications submenu). Both are off until you turn them on, and the phone asks Android for Notification access. Each notification shows on the laptop as its app, title and short text, and is not stored or logged. Where the phone offers a reply, the laptop shows a reply box. Windows, Mac and Linux show them; on Linux the reply needs a desktop that supports notification actions, and without one the notification shows with no reply. On a Mac the banners stay in Notification Center after the phone disconnects. The Mac cannot send its own notifications to the phone.
+
+#### Lock the laptop when the phone drops
+
+**Settings › Lock laptop when the phone drops**, off until you turn it on. When the link is lost without the phone saying goodbye (the phone went out of range, switched off or died), the laptop shows a 30 second countdown and then locks. Tapping Disconnect or closing Edgepad on the phone never locks it. With **Stay connected** off, the phone lets go of the link 30 seconds after Edgepad leaves the screen, and that counts as losing it, so the laptop still locks when you walk away with the phone in your pocket; moving the laptop's mouse stops the countdown. It works over Bluetooth, Wi-Fi and USB. **Cancel** in the countdown stops it, and so does the phone coming back, over the same link or another, and using the phone or the laptop. On Linux under Wayland Edgepad cannot see the laptop's own keys or pointer. If the countdown window cannot open, the laptop locks at once.
+
+#### Wake the laptop
+
+Tick **Let your phone wake this laptop from sleep** in the laptop's menu. On Windows this changes the network adapters' wake setting once, behind Windows' administrator prompt, and un-ticking it puts the setting back. On a Mac, turn on "Wake for network access" in System Settings. On Linux Edgepad shows the command to run once. Then, with the laptop asleep and the phone on the same Wi-Fi, **Wake laptop** on the phone's lost-link page sends the wake signal. The laptop shares its hardware address with the phone over Wi-Fi or USB while the option is on; Forget removes it.
+
+#### Voice typing
+
+A mic button in **Type text** and on the keyboard bar uses the phone's own speech recogniser. Edgepad asks for no microphone permission. The recogniser may send the audio to its provider.
+
+#### Bluetooth keyboard and mouse
+
+In the laptop picker, **Use as Bluetooth keyboard and mouse** makes the phone a standard keyboard, mouse and media remote for a PC, Mac or TV that does not run Edgepad. Tap **Make discoverable**, then pair from that device's Bluetooth settings; the phone asks for Nearby devices the first time. A character with no key on a US keyboard is skipped, and the phone says how many.
 
 #### Quick Settings tile
 

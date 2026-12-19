@@ -4,7 +4,11 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import me.akshitbansal.edgepad.link.net.Sas
+import me.akshitbansal.edgepad.link.notify.PhoneNotificationRelay
+import me.akshitbansal.edgepad.protocol.ControlId
+import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
+import me.akshitbansal.edgepad.protocol.TextKind
 
 /** Time and delayed work, apart so the manager's tests can wind the clock by hand. */
 interface Scheduler {
@@ -178,6 +182,18 @@ class LaptopConnections(
             refreshRetries()
         }
 
+    /**
+     * The "Lock laptop when the phone drops" setting, as CONTROL 15 to every laptop that names autolock: after each of
+     * its TEXT 9, and to every connected one when it changes. Only a drop with no GOODBYE ever locks; a phone killed
+     * by the system or put into doze sends none, so the laptop counts that as a drop too.
+     */
+    var autoLock = false
+        set(value) {
+            if (value == field) return
+            field = value
+            all.forEach(::sendAutoLock)
+        }
+
     /** A screen showing the round trip is up: [selected] is pinged every [PING_FAST_MS], not [PING_SLOW_MS]. */
     var fastPing = false
         set(value) {
@@ -295,10 +311,13 @@ class LaptopConnections(
 
     /**
      * Closes every link with [cause], for the linger and for the app going away. A laptop already lost and waiting is
-     * left as it is, so coming back still tries it.
+     * left as it is, so coming back still tries it. [goodbye] false is the linger's: see [LaptopLink.Closure.goodbye].
      */
-    fun closeAll(cause: LaptopLink.Cause) {
-        all.forEach { it.link?.close(LaptopLink.Closure(cause)) }
+    fun closeAll(
+        cause: LaptopLink.Cause,
+        goodbye: Boolean = true,
+    ) {
+        all.forEach { it.link?.close(LaptopLink.Closure(cause, goodbye = goodbye)) }
     }
 
     /**
@@ -327,6 +346,11 @@ class LaptopConnections(
     }
 
     private fun find(id: String): Laptop? = all.firstOrNull { it.id == id }
+
+    private fun sendAutoLock(laptop: Laptop) {
+        if (!laptop.connected || !PhoneFeatures.on(Feature.AUTO_LOCK, laptop.state.features)) return
+        laptop.link?.send(ControlId.AUTO_LOCK.set(if (autoLock) 1 else 0))
+    }
 
     /** The only place [selected] moves. */
     private fun change(laptop: Laptop?) {
@@ -632,7 +656,18 @@ class LaptopConnections(
         }
 
         override fun onFrame(frame: Frame) {
-            if (live && laptop.state.take(frame)) events.onFrame(laptop, frame)
+            if (!live) return
+            // TEXT 52 answers one of this phone's notifications: the relay's alone, never state, and only from a
+            // laptop phonenotify is in force with. Here and not in the activity, so a reply works with none.
+            if (frame is Frame.Text && frame.kind == TextKind.NOTIFY_REPLY.id) {
+                if (PhoneFeatures.on(Feature.PHONE_NOTIFY, laptop.state.features)) {
+                    PhoneNotificationRelay.shared.reply(frame.text)
+                }
+                return
+            }
+            val kept = laptop.state.take(frame)
+            if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) sendAutoLock(laptop)
+            if (kept) events.onFrame(laptop, frame)
         }
 
         override fun onRoundTrip(ms: Double) {

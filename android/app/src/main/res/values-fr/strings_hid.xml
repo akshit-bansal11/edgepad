@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="hid_entry">Utiliser comme clavier et souris Bluetooth</string>
+  <string name="hid_title">Clavier et souris</string>
+  <string name="hid_target_tv">TV</string>
+  <string name="hid_steps_windows">Touchez Rendre visible. Sur le PC, ouvrez Paramètres, Bluetooth et appareils, Ajouter un appareil, Bluetooth, puis choisissez ce téléphone.</string>
+  <string name="hid_steps_mac">Touchez Rendre visible. Sur le Mac, ouvrez Réglages Système, Bluetooth, puis cliquez sur Se connecter à côté de ce téléphone.</string>
+  <string name="hid_steps_tv">Touchez Rendre visible. Sur la TV, ouvrez les réglages Bluetooth ou Télécommandes et accessoires, puis choisissez ce téléphone.</string>
+  <string name="hid_discoverable">Rendre visible</string>
+  <string name="hid_discoverable_left">Visible %1$s</string>
+  <string name="hid_connected">Connecté à %1$s</string>
+  <string name="hid_skipped">Non saisis, sans touche sur un clavier américain : %1$d</string>
+  <string name="hid_permission">Edgepad a besoin de l’autorisation « Appareils à proximité » pour servir de clavier et de souris.</string>
+  <string name="hid_bluetooth_off">Le Bluetooth est désactivé. Activez-le pour utiliser le téléphone comme clavier et souris.</string>
+  <string name="hid_unsupported">Ce téléphone ne peut pas servir de clavier et de souris Bluetooth.</string>
+  <string name="uses_perm_advertise_title">Appareils à proximité (visible)</string>
+  <string name="uses_perm_advertise_body">Permet au téléphone d’être trouvé pendant deux minutes quand vous touchez Rendre visible, pour qu’un ordinateur ou une TV l’associe comme clavier et souris. Demandée la première fois que vous ouvrez cette page.</string>
+</resources>

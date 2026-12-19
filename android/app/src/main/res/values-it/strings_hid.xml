@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="hid_entry">Usa come tastiera e mouse Bluetooth</string>
+  <string name="hid_title">Tastiera e mouse</string>
+  <string name="hid_target_tv">TV</string>
+  <string name="hid_steps_windows">Tocca Rendi visibile. Sul PC, apri Impostazioni, Bluetooth e dispositivi, Aggiungi dispositivo, Bluetooth, e scegli questo telefono.</string>
+  <string name="hid_steps_mac">Tocca Rendi visibile. Sul Mac, apri Impostazioni di Sistema, Bluetooth, e fai clic su Connetti accanto a questo telefono.</string>
+  <string name="hid_steps_tv">Tocca Rendi visibile. Sulla TV, apri le impostazioni Bluetooth o di telecomandi e accessori, e scegli questo telefono.</string>
+  <string name="hid_discoverable">Rendi visibile</string>
+  <string name="hid_discoverable_left">Visibile %1$s</string>
+  <string name="hid_connected">Connesso a %1$s</string>
+  <string name="hid_skipped">Non digitati, senza tasto su una tastiera USA: %1$d</string>
+  <string name="hid_permission">Edgepad ha bisogno dell’autorizzazione Dispositivi nelle vicinanze per fare da tastiera e mouse.</string>
+  <string name="hid_bluetooth_off">Il Bluetooth è spento. Accendilo per usare il telefono come tastiera e mouse.</string>
+  <string name="hid_unsupported">Questo telefono non può fare da tastiera e mouse Bluetooth.</string>
+  <string name="uses_perm_advertise_title">Dispositivi nelle vicinanze (visibile)</string>
+  <string name="uses_perm_advertise_body">Permette di trovare il telefono per due minuti quando tocchi Rendi visibile, così un computer o una TV può associarlo come tastiera e mouse. Viene chiesta la prima volta che apri quella pagina.</string>
+</resources>

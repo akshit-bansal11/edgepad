@@ -68,7 +68,7 @@ class AppListScreen(
                 backLabel = ui.string(R.string.macros_title),
             ),
         ) {
-            card { add(searchField()) }
+            card { add(searchField(ui, ui.string(R.string.apps_search_hint), ::searched)) }
             list = card(Space.M) {}
             message = body("", Space.L).apply { gravity = Gravity.CENTER }
         }
@@ -190,25 +190,10 @@ class AppListScreen(
         ) { onAdd(app) }
     }
 
-    /** The platform's own field, bare inside a card: nothing in [Ui] draws one, and the card is its frame. */
-    private fun searchField(): EditText =
-        EditText(ui.context).apply {
-            setSingleLine()
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-            imeOptions = EditorInfo.IME_ACTION_DONE
-            hint = ui.string(R.string.apps_search_hint)
-            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
-            background = null
-            typeface = Type.face
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, Type.BODY)
-            setTextColor(ui.palette.ink)
-            setHintTextColor(ui.palette.dim)
-            minimumHeight = ui.dp(Space.ROW)
-            onEdited { text ->
-                query = text?.toString().orEmpty()
-                applyFilter()
-            }
-        }
+    private fun searched(text: String) {
+        query = text
+        applyFilter()
+    }
 
     private companion object {
         const val TILE_DP = 36f
@@ -216,3 +201,27 @@ class AppListScreen(
         const val FULL_ALPHA = 0.45f
     }
 }
+
+/**
+ * The platform's own search field, bare inside a card: nothing in [Ui] draws one, and the card is its frame. [onText]
+ * hears every edit. Shared by the app list and the paged macro list.
+ */
+internal fun searchField(
+    ui: Ui,
+    hint: String,
+    onText: (String) -> Unit,
+): EditText =
+    EditText(ui.context).apply {
+        setSingleLine()
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        imeOptions = EditorInfo.IME_ACTION_DONE
+        this.hint = hint
+        importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+        background = null
+        typeface = Type.face
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, Type.BODY)
+        setTextColor(ui.palette.ink)
+        setHintTextColor(ui.palette.dim)
+        minimumHeight = ui.dp(Space.ROW)
+        onEdited { text -> onText(text?.toString().orEmpty()) }
+    }

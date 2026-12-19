@@ -156,6 +156,9 @@
   <data name="Menu_DailyUpdates" xml:space="preserve">
     <value>التحقق من التحديثات يوميًا</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>إظهار إشعارات الهاتف</value>
+  </data>
   <data name="Menu_SendFile" xml:space="preserve">
     <value>إرسال ملف…</value>
   </data>
@@ -255,8 +258,17 @@
   <data name="Status_Received" xml:space="preserve">
     <value>تم استلام {0} في Downloads/Edgepad</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>يمكن إرسال الملفات فقط، وليس المجلدات</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>المجلدات الفرعية تتطلب Edgepad 5.5 على الجهازين.</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>يحتوي هذا المجلد على أكثر من 20,000 ملف</value>
+  </data>
+  <data name="Status_FolderSkipped" xml:space="preserve">
+    <value>لم يُرسل من هذا المجلد: {0}</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>لا توجد ملفات للإرسال في هذا المجلد</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>تم نسيان الهواتف الموثوقة؛ جاهز لهاتف جديد خلال {0} ثانية</value>
@@ -604,6 +616,9 @@
   <data name="Macro_Count" xml:space="preserve">
     <value>{0} من {1}</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>البحث في الماكرو</value>
+  </data>
   <data name="Macro_NameLeft" xml:space="preserve">
     <value>الاسم · متبقٍ {0}</value>
   </data>
@@ -791,6 +806,12 @@
   <data name="Note_PairAgain" xml:space="preserve">
     <value>يجب إقران {0} مرة أخرى. ابدأ الإقران من الهاتف.</value>
   </data>
+  <data name="Note_Reply" xml:space="preserve">
+    <value>رد</value>
+  </data>
+  <data name="AutoLock_Countdown" xml:space="preserve">
+    <value>سيتم قفل جهاز Mac هذا خلال {0} ث</value>
+  </data>
   <data name="Macro_Kind" xml:space="preserve">
     <value>النوع</value>
   </data>
@@ -844,5 +865,17 @@
   </data>
   <data name="Macro_NothingToDo" xml:space="preserve">
     <value>لا يحتوي {0} على مفاتيح أو نص.</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>دائرة الإفلات</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>إرسال إلى {0}</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>السماح للهاتف بإيقاظ هذا الـ Mac من السكون</value>
+  </data>
+  <data name="Wake_Mac" xml:space="preserve">
+    <value>لكي يتمكن هاتفك من إيقاظ هذا الـ Mac، شغّل "التنبيه للوصول إلى الشبكة" في إعدادات النظام: البطارية > الخيارات في الحاسوب المحمول، أو الطاقة في الحاسوب المكتبي.</value>
   </data>
 </root>

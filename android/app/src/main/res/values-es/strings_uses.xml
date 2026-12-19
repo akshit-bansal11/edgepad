@@ -46,6 +46,7 @@
     <item>Tus respuestas</item>
     <item>Tus interruptores</item>
     <item>ID del dispositivo</item>
+    <item>Notificaciones del teléfono</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>Toques, teclas, texto que escribes, trazos del gamepad y del lápiz, y botones como volumen y brillo. Solo mientras hay una laptop conectada.</item>
@@ -55,6 +56,7 @@
     <item>El PIN que escribes, y Aprobar o Denegar para una solicitud de permiso de una herramienta de IA.</item>
     <item>Notificaciones, modo desarrollador, dónde se guardan las capturas, tamaño y color del lápiz, y si se informa de la app que está en primer plano.</item>
     <item>Un ID distinto para cada portátil, así que emparejar de nuevo reemplaza el emparejamiento anterior.</item>
+    <item>El nombre de la app, el título y el texto breve de las notificaciones nuevas, solo si activas Enviar notificaciones del teléfono al portátil y el interruptor del portátil también está activado. Nunca se guardan ni se registran.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Lo que hace la laptop</item>
@@ -74,6 +76,8 @@
   </string-array>
   <string name="uses_local_key">Las cifras de este teléfono</string>
   <string name="uses_local_value">La batería, la memoria, el almacenamiento y las cifras de conexión de la página Sistema se leen en este teléfono, solo mientras esa página está abierta, y nunca se envían a ningún sitio.</string>
+  <string name="uses_speech_key">Reconocimiento de voz</string>
+  <string name="uses_speech_value">El reconocimiento de voz lo hace el reconocedor de tu teléfono; Edgepad no tiene permiso de micrófono.</string>
 
   <string-array name="uses_net_keys">
     <item>Comprobación de actualizaciones</item>

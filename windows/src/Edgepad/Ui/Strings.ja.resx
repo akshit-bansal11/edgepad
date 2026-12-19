@@ -419,6 +419,12 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Macro_AddButton" xml:space="preserve">
     <value>マクロを追加</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>マクロを検索</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
   <data name="Macro_Full" xml:space="preserve">
     <value>マクロ：{0} / {0}</value>
   </data>
@@ -689,8 +695,11 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>このノートPCにはネットワークアドレスがありません。Wi-Fi に接続して、もう一度お試しください。</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>サブフォルダーには、両方の端末で Edgepad 5.5 が必要です。</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>{0} をスキップしました: 空、見つからない、または 2 GB を超えています。</value>
+    <value>{0} をスキップしました: 空、または見つかりません。</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>スマートフォンが拒否しました。空き容量が不足している可能性があります。</value>
@@ -730,6 +739,9 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   </data>
   <data name="Menu_Group_Clipboard" xml:space="preserve">
     <value>クリップボード(&amp;C)</value>
+  </data>
+  <data name="Menu_Group_Notifications" xml:space="preserve">
+    <value>通知(&amp;O)</value>
   </data>
   <data name="Menu_Group_Connections" xml:space="preserve">
     <value>接続(&amp;T)</value>
@@ -920,5 +932,35 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   </data>
   <data name="Menu_QrPairing" xml:space="preserve">
     <value>QRコードでペアリング(&amp;Q)</value>
+  </data>
+  <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
+    <value>スマートフォンの通知を表示(&amp;N)</value>
+  </data>
+  <data name="Menu_SendLaptopNotifications" xml:space="preserve">
+    <value>ノートPCの通知をスマートフォンに送信(&amp;L)</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>返信</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>送信</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>このノート PC は {0} 秒後にロックされます。</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>ドロップサークル(&amp;R)</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>{0} に送信</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>スマートフォンからこのノートPCをスリープ解除(&amp;L)</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>スマートフォンから Wi-Fi または Ethernet 経由でこのノートPCをスリープから復帰できるようになります。このノートPCのネットワークアダプターで Wake on Magic Packet をオンにするため、Windows が管理者権限を求めます。オフにすると元の設定に戻ります。</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>ネットワークアダプターの復帰設定を変更できませんでした。</value>
   </data>
 </root>

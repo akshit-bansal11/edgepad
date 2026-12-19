@@ -156,6 +156,9 @@
   <data name="Menu_DailyUpdates" xml:space="preserve">
     <value>Проверять обновления ежедневно</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Показывать уведомления телефона</value>
+  </data>
   <data name="Menu_SendFile" xml:space="preserve">
     <value>Отправить файл…</value>
   </data>
@@ -255,8 +258,17 @@
   <data name="Status_Received" xml:space="preserve">
     <value>Получен {0} в Downloads/Edgepad</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>Можно отправлять только файлы, не папки</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>Для вложенных папок нужен Edgepad 5.5 на обоих устройствах.</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>В этой папке больше 20 000 файлов</value>
+  </data>
+  <data name="Status_FolderSkipped" xml:space="preserve">
+    <value>Не отправлено из этой папки: {0}</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>В этой папке нет файлов для отправки</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Доверенные телефоны забыты; новый можно подключить через {0} с</value>
@@ -604,6 +616,9 @@
   <data name="Macro_Count" xml:space="preserve">
     <value>{0} из {1}</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Поиск макросов</value>
+  </data>
   <data name="Macro_NameLeft" xml:space="preserve">
     <value>Имя · осталось {0}</value>
   </data>
@@ -791,6 +806,12 @@
   <data name="Note_PairAgain" xml:space="preserve">
     <value>{0} нужно снова сопрячь. Выполните сопряжение с телефона.</value>
   </data>
+  <data name="Note_Reply" xml:space="preserve">
+    <value>Ответить</value>
+  </data>
+  <data name="AutoLock_Countdown" xml:space="preserve">
+    <value>Этот Mac заблокируется через {0} с</value>
+  </data>
   <data name="Macro_Kind" xml:space="preserve">
     <value>Тип</value>
   </data>
@@ -844,5 +865,17 @@
   </data>
   <data name="Macro_NothingToDo" xml:space="preserve">
     <value>У {0} нет клавиш или текста.</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Круг для перетаскивания</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Отправить на {0}</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Разрешить телефону будить этот Mac</value>
+  </data>
+  <data name="Wake_Mac" xml:space="preserve">
+    <value>Чтобы телефон мог будить этот Mac, включите «Выводить из режима сна для доступа к сети» в Системных настройках: «Аккумулятор» > «Параметры» на ноутбуке, «Энергия» на настольном Mac.</value>
   </data>
 </root>

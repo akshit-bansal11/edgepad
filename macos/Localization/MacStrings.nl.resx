@@ -156,6 +156,9 @@
   <data name="Menu_DailyUpdates" xml:space="preserve">
     <value>Dagelijks controleren op updates</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Telefoonmeldingen tonen</value>
+  </data>
   <data name="Menu_SendFile" xml:space="preserve">
     <value>Bestand verzenden…</value>
   </data>
@@ -255,8 +258,17 @@
   <data name="Status_Received" xml:space="preserve">
     <value>{0} ontvangen in Downloads/Edgepad</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>Alleen bestanden kunnen worden verzonden, geen mappen</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>Submappen vereisen Edgepad 5.5 op beide apparaten.</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>Die map bevat meer dan 20.000 bestanden</value>
+  </data>
+  <data name="Status_FolderSkipped" xml:space="preserve">
+    <value>Niet verzonden uit deze map: {0}</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>Die map bevat geen bestanden om te verzenden</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Vertrouwde telefoons vergeten; over {0} seconden klaar voor een nieuwe</value>
@@ -604,6 +616,9 @@
   <data name="Macro_Count" xml:space="preserve">
     <value>{0} van {1}</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Macro’s zoeken</value>
+  </data>
   <data name="Macro_NameLeft" xml:space="preserve">
     <value>Naam · nog {0}</value>
   </data>
@@ -791,6 +806,12 @@
   <data name="Note_PairAgain" xml:space="preserve">
     <value>{0} moet opnieuw koppelen. Koppel vanaf de telefoon.</value>
   </data>
+  <data name="Note_Reply" xml:space="preserve">
+    <value>Beantwoorden</value>
+  </data>
+  <data name="AutoLock_Countdown" xml:space="preserve">
+    <value>Deze Mac wordt over {0} s vergrendeld</value>
+  </data>
   <data name="Macro_Kind" xml:space="preserve">
     <value>Soort</value>
   </data>
@@ -844,5 +865,17 @@
   </data>
   <data name="Macro_NothingToDo" xml:space="preserve">
     <value>{0} heeft geen toetsen of tekst.</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Neerzetcirkel</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Naar {0} sturen</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Laat de telefoon deze Mac uit de sluimerstand wekken</value>
+  </data>
+  <data name="Wake_Mac" xml:space="preserve">
+    <value>Zet "Activeer voor netwerktoegang" aan in Systeeminstellingen zodat de telefoon deze Mac kan wekken: Batterij > Opties op een laptop, Energie op een desktop.</value>
   </data>
 </root>

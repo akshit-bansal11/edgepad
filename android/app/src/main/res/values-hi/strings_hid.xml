@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="hid_entry">ब्लूटूथ कीबोर्ड और माउस की तरह इस्तेमाल करें</string>
+  <string name="hid_title">कीबोर्ड और माउस</string>
+  <string name="hid_target_tv">टीवी</string>
+  <string name="hid_steps_windows">“दिखने योग्य बनाएं” पर टैप करें। पीसी पर सेटिंग्स, ब्लूटूथ और डिवाइस, डिवाइस जोड़ें, ब्लूटूथ खोलें और यह फ़ोन चुनें।</string>
+  <string name="hid_steps_mac">“दिखने योग्य बनाएं” पर टैप करें। Mac पर सिस्टम सेटिंग्स, ब्लूटूथ खोलें और इस फ़ोन के पास कनेक्ट पर क्लिक करें।</string>
+  <string name="hid_steps_tv">“दिखने योग्य बनाएं” पर टैप करें। टीवी पर ब्लूटूथ या रिमोट और एक्सेसरी की सेटिंग्स खोलें और यह फ़ोन चुनें।</string>
+  <string name="hid_discoverable">दिखने योग्य बनाएं</string>
+  <string name="hid_discoverable_left">दिख रहा है %1$s</string>
+  <string name="hid_connected">%1$s से कनेक्ट है</string>
+  <string name="hid_skipped">टाइप नहीं हुए, US कीबोर्ड पर कुंजी नहीं: %1$d</string>
+  <string name="hid_permission">कीबोर्ड और माउस की तरह काम करने के लिए Edgepad को “आस-पास के डिवाइस” की अनुमति चाहिए।</string>
+  <string name="hid_bluetooth_off">ब्लूटूथ बंद है। फ़ोन को कीबोर्ड और माउस की तरह इस्तेमाल करने के लिए इसे चालू करें।</string>
+  <string name="hid_unsupported">यह फ़ोन ब्लूटूथ कीबोर्ड और माउस की तरह काम नहीं कर सकता।</string>
+  <string name="uses_perm_advertise_title">आस-पास के डिवाइस (दिखना)</string>
+  <string name="uses_perm_advertise_body">“दिखने योग्य बनाएं” पर टैप करने पर फ़ोन दो मिनट तक ढूंढा जा सकता है, ताकि कोई कंप्यूटर या टीवी इसे कीबोर्ड और माउस की तरह जोड़ सके। वह पेज पहली बार खोलने पर पूछा जाता है।</string>
+</resources>

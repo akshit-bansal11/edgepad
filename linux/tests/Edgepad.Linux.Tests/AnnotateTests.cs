@@ -173,6 +173,27 @@ public sealed class AnnotateTests
     }
 
     [Fact]
+    public void ThePhoneNotifyTokenIsOfferedOnlyWhenAsked()
+    {
+        Assert.DoesNotContain("phonenotify", Annotator.Features(annotate: true, bigFiles: true));
+        Assert.Equal("capture/bigfiles/phonenotify", Annotator.Features(annotate: false, bigFiles: true, phoneNotify: true));
+    }
+
+    [Fact]
+    public void TheWakeTokenIsOfferedOnlyWhileTheSwitchIsOn()
+    {
+        Assert.DoesNotContain("wake", Annotator.Features(annotate: false, macroList: true));
+        Assert.Equal("capture/macrolist/wake", Annotator.Features(annotate: false, macroList: true, wake: true));
+    }
+
+    [Fact]
+    public void TheAutoLockTokenIsOfferedOnlyWhereTheLaptopCanLock()
+    {
+        Assert.DoesNotContain("autolock", Annotator.Features(annotate: true, bigFiles: true));
+        Assert.Equal("capture/bigfiles/autolock", Annotator.Features(annotate: false, bigFiles: true, autoLock: true));
+    }
+
+    [Fact]
     public void TheForegroundTokenIsOfferedOnlyWhenAsked()
     {
         Assert.DoesNotContain("foreground", Annotator.Features(annotate: true));

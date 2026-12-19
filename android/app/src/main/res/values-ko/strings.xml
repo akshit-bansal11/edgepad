@@ -531,6 +531,11 @@
   <string name="unavailable_no_permission">노트북이 아직 허용하지 않았습니다.</string>
   <string name="capture_recording_laptop">노트북에서 녹화 중</string>
   <string name="xfer_send">파일 보내기</string>
+  <string name="xfer_send_folder">폴더 보내기</string>
+  <string name="xfer_folders_need_both">하위 폴더는 두 기기 모두 Edgepad 5.5가 필요합니다.</string>
+  <string name="xfer_folder_too_many">이 폴더는 파일이 너무 많아 보낼 수 없습니다</string>
+  <string name="xfer_folder_skipped">이 폴더에서 보내지 않은 항목: %1$d</string>
+  <string name="xfer_folder_empty">이 폴더에 보낼 파일이 없습니다</string>
   <string name="xfer_sending">%1$s 보내는 중 · %2$d%%</string>
   <string name="xfer_receiving">%1$s 받는 중 · %2$d%%</string>
   <string name="xfer_done">%1$s 저장됨</string>
@@ -565,6 +570,9 @@
   <string name="notify_channel">노트북 알림</string>
   <string name="notify_setting">노트북 알림 표시</string>
   <string name="notify_setting_hint">노트북 알림은 노트북의 Edgepad 메뉴에서도 같은 스위치를 켜야 합니다.</string>
+  <string name="phone_notify_setting">휴대전화 알림을 노트북으로 보내기</string>
+  <string name="phone_notify_access">Edgepad에 알림 접근 권한이 필요하며, Android가 막으면 Edgepad 앱 정보에서 ⋮를 탭하고 “제한된 설정 허용”을 선택하세요.</string>
+  <string name="auto_lock">휴대전화 연결이 끊기면 노트북 잠그기</string>
   <string name="whats_new_title">새로운 기능</string>
   <string name="whats_new_done">닫기</string>
   <string name="whats_new_542_looks">모든 오버레이에 새 스타일이 생겼습니다. 글꼴, 크기, 레이아웃, 색을 각각 정할 수 있어요.</string>
@@ -573,6 +581,8 @@
   <string name="macros_all">전체</string>
   <string name="macros_scene_launch">모두 실행</string>
   <string name="macros_scene_chip">장면 %1$s</string>
+  <string name="macros_search_hint">매크로 검색</string>
+  <string name="macros_no_match">일치하는 매크로가 없어요</string>
   <string name="surface_next_player">다음 플레이어</string>
   <string name="surface_previous_player">이전 플레이어</string>
   <string name="annotate_tool_shapes">도형</string>

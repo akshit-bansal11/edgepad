@@ -42,7 +42,7 @@ Two rules in `biome.json` encode project rules rather than defaults: `noExplicit
 
 **Stylelint is not used.** With Tailwind 4 nearly all styling lives in `className` attributes; the site has one CSS file of about 170 lines, so Stylelint would guard almost nothing. Biome's CSS formatter and linter are also disabled, because Tailwind 4's `@theme`, `@custom-variant` and `@layer` at-rules are not something an untested CSS parser should be let loose on. `app/globals.css` is formatted by hand.
 
-Node 24 or later (Active LTS; Node 20 and 18 are past end of security support). Verified on Node 24.19.0.
+Node 26.15.1 or later (Active LTS; Node 20 and 18 are past end of security support). CI builds on Node 26.15.1.
 
 ### About `.editorconfig`
 

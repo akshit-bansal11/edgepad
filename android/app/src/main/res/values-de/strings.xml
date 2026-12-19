@@ -549,6 +549,11 @@
   <string name="unavailable_no_permission">Der Laptop hat das noch nicht erlaubt.</string>
   <string name="capture_recording_laptop">Aufnahme auf dem Laptop</string>
   <string name="xfer_send">Datei senden</string>
+  <string name="xfer_send_folder">Ordner senden</string>
+  <string name="xfer_folders_need_both">Unterordner brauchen Edgepad 5.5 auf beiden Geräten.</string>
+  <string name="xfer_folder_too_many">Dieser Ordner hat zu viele Dateien zum Senden</string>
+  <string name="xfer_folder_skipped">Aus diesem Ordner nicht gesendet: %1$d</string>
+  <string name="xfer_folder_empty">Dieser Ordner hat keine Dateien zum Senden</string>
   <string name="xfer_sending">%1$s wird gesendet · %2$d%%</string>
   <string name="xfer_receiving">%1$s wird empfangen · %2$d%%</string>
   <string name="xfer_done">%1$s gespeichert</string>
@@ -590,6 +595,9 @@
   <string name="notify_channel">Laptop-Benachrichtigungen</string>
   <string name="notify_setting">Laptop-Benachrichtigungen anzeigen</string>
   <string name="notify_setting_hint">Laptop-Benachrichtigungen brauchen denselben Schalter im Edgepad-Menü des Laptops.</string>
+  <string name="phone_notify_setting">Handy-Benachrichtigungen an Laptop senden</string>
+  <string name="phone_notify_access">Edgepad braucht Benachrichtigungszugriff; wenn Android ihn sperrt, tippe in den App-Infos von Edgepad auf ⋮ und wähle „Eingeschränkte Einstellungen zulassen“.</string>
+  <string name="auto_lock">Laptop sperren, wenn das Handy die Verbindung verliert</string>
   <string name="whats_new_title">Neuigkeiten</string>
   <string name="whats_new_done">Schließen</string>
   <string name="whats_new_542_looks">Jedes Overlay hat neue Stile, mit eigener Schrift, Größe, Anordnung und Farben.</string>
@@ -598,6 +606,8 @@
   <string name="macros_all">Alle</string>
   <string name="macros_scene_launch">Alle starten</string>
   <string name="macros_scene_chip">Szene %1$s</string>
+  <string name="macros_search_hint">Makros durchsuchen</string>
+  <string name="macros_no_match">Keine passenden Makros</string>
   <string name="surface_next_player">Nächster Player</string>
   <string name="surface_previous_player">Vorheriger Player</string>
   <string name="annotate_tool_shapes">Formen</string>

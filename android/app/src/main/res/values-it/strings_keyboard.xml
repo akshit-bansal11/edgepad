@@ -3,6 +3,7 @@
   <string name="keyboard_title">Tastiera</string>
   <string name="keyboard_type_text">Digita testo</string>
   <string name="keyboard_type_send">Digita</string>
+  <string name="keyboard_dictate">Detta</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->
   <string name="back_to_surface">Controlli</string>
   <string name="macros_title">Macro</string>

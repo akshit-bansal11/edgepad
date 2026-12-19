@@ -173,6 +173,30 @@ class LaptopStateTest {
     }
 
     @Test
+    fun macrosPastTheFirstFrameKeepTheirOwnPart() {
+        state.take(Frame.Text(TextKind.MACRO_OPEN.id, "0".repeat(255)))
+        assertTrue(state.take(Frame.Text(TextKind.MACRO_OPEN_MORE.id, "255/" + "0".repeat(249) + "1")))
+        assertTrue(state.take(Frame.Text(TextKind.MACRO_OPEN_MORE.id, "505/02")))
+        assertEquals(listOf(504, 506), (0..600).filter(state::isOpen))
+
+        // Only the first part changed, so the others are not sent again and must stay.
+        state.take(Frame.Text(TextKind.MACRO_OPEN.id, "1" + "0".repeat(254)))
+        assertEquals(listOf(0, 504, 506), (0..600).filter(state::isOpen))
+
+        // A short part is the end of the list.
+        state.take(Frame.Text(TextKind.MACRO_OPEN_MORE.id, "255/1"))
+        assertEquals(256, state.macroOpen.size)
+    }
+
+    @Test
+    fun aBadOpenPartIsDropped() {
+        for (bad in listOf("", "255", "x/1", "0/1", "1000/1", "-5/1")) {
+            assertFalse(bad, state.take(Frame.Text(TextKind.MACRO_OPEN_MORE.id, bad)))
+        }
+        assertEquals(emptyList<OpenState>(), state.macroOpen)
+    }
+
+    @Test
     fun anUnknownOpenCharacterReadsAsUntracked() {
         state.take(Frame.Text(TextKind.MACRO_OPEN.id, "1x"))
         assertEquals(listOf(OpenState.OPEN, OpenState.UNTRACKED), state.macroOpen)
@@ -302,7 +326,7 @@ class LaptopStateTest {
                 "2/x/1/QUFB",
                 "2/0/x/QUFB",
                 // A slot past the grid, a count of none, and a piece numbered past its own count.
-                "99/0/1/QUFB",
+                "1000/0/1/QUFB",
                 "2/0/0/QUFB",
                 "2/5/2/QUFB",
                 // A count no icon could need. The guard is what stops a corrupted number sizing an array.
@@ -401,6 +425,28 @@ class LaptopStateTest {
         assertArrayEquals(png, state.macroIcon(1))
     }
 
+    @Test
+    fun thePagedListsIconsReachSlot999() {
+        val png = bytes(30)
+
+        chunks(slot = 999, png = png).forEach { state.take(Frame.Text(TextKind.MACRO_ICON.id, it)) }
+
+        assertArrayEquals(png, state.macroIcon(999))
+    }
+
+    @Test
+    fun pastNinetyIconsThePagedListsOldestGoesAndTheFirstFifteenStay() {
+        val png = bytes(30)
+        (0 until 91).forEach { slot ->
+            chunks(slot = slot, png = png).forEach { state.take(Frame.Text(TextKind.MACRO_ICON.id, it)) }
+        }
+
+        assertArrayEquals(png, state.macroIcon(0))
+        assertArrayEquals(png, state.macroIcon(14))
+        assertNull("the oldest of the paged list's went", state.macroIcon(15))
+        assertArrayEquals(png, state.macroIcon(90))
+    }
+
     /** Bytes that do not repeat, so a wrongly joined icon cannot happen to equal the right one. */
     private fun bytes(size: Int): ByteArray = ByteArray(size) { (it * 31 % 251).toByte() }
 
@@ -464,7 +510,7 @@ class LaptopStateTest {
     @Test
     fun takesTheFiveBatchATextKinds() {
         assertEquals(LaptopState.MACRO_SLOTS, state.macroCap)
-        state.take(Frame.Text(TextKind.MACRO_CAP.id, "99"))
+        state.take(Frame.Text(TextKind.MACRO_CAP.id, "5000"))
         assertEquals(LaptopState.MACRO_SLOTS_MAX, state.macroCap)
         state.take(Frame.Text(TextKind.MACRO_CAP.id, "0"))
         assertEquals(1, state.macroCap)

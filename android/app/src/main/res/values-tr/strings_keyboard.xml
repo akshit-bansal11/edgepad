@@ -3,6 +3,7 @@
   <string name="keyboard_title">Klavye</string>
   <string name="keyboard_type_text">Metin yaz</string>
   <string name="keyboard_type_send">Yaz</string>
+  <string name="keyboard_dictate">Konuş</string>
   <string name="back_to_surface">Kontroller</string>
   <string name="macros_title">Makrolar</string>
   <string name="keyboard_key_on">Basılı</string>

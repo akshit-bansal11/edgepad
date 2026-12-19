@@ -419,6 +419,12 @@
   <data name="Macro_AddButton" xml:space="preserve">
     <value>मैक्रो जोड़ें</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>मैक्रो खोजें</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{1} में से {0}</value>
+  </data>
   <data name="Macro_Full" xml:space="preserve">
     <value>मैक्रो: {0} में से {0}</value>
   </data>
@@ -689,8 +695,11 @@
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>इस लैपटॉप का कोई नेटवर्क पता नहीं है। इसे Wi-Fi से जोड़ें और फिर कोशिश करें।</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>सबफ़ोल्डर के लिए दोनों डिवाइस पर Edgepad 5.5 चाहिए।</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>{0} छोड़ा गया: खाली, गायब या 2 GB से बड़ा।</value>
+    <value>{0} छोड़ा गया: खाली या गायब।</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>फ़ोन ने इसे अस्वीकार कर दिया। जगह कम हो सकती है।</value>
@@ -730,6 +739,9 @@
   </data>
   <data name="Menu_Group_Clipboard" xml:space="preserve">
     <value>क्लिपबोर्ड (&amp;C)</value>
+  </data>
+  <data name="Menu_Group_Notifications" xml:space="preserve">
+    <value>सूचनाएँ (&amp;O)</value>
   </data>
   <data name="Menu_Group_Connections" xml:space="preserve">
     <value>कनेक्शन (&amp;T)</value>
@@ -920,5 +932,35 @@
   </data>
   <data name="Menu_QrPairing" xml:space="preserve">
     <value>QR कोड से पेयर करें (&amp;Q)</value>
+  </data>
+  <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
+    <value>फ़ोन की सूचनाएँ दिखाएँ (&amp;N)</value>
+  </data>
+  <data name="Menu_SendLaptopNotifications" xml:space="preserve">
+    <value>लैपटॉप की सूचनाएँ फ़ोन पर भेजें (&amp;L)</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>जवाब दें</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>भेजें</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>यह लैपटॉप {0} सेकंड में लॉक हो जाएगा।</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>ड्रॉप सर्कल (&amp;R)</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>{0} को भेजें</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>फ़ोन को इस लैपटॉप को स्लीप से जगाने दें (&amp;L)</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>आपका फ़ोन Wi-Fi या Ethernet से इस लैपटॉप को स्लीप से जगा सकेगा। इस लैपटॉप के नेटवर्क एडैप्टर के लिए Wake on Magic Packet चालू करने के लिए Windows व्यवस्थापक अनुमति माँगेगा। इसे बंद करने पर वे पहले जैसे हो जाते हैं।</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>नेटवर्क एडैप्टर की जगाने की सेटिंग नहीं बदली जा सकी।</value>
   </data>
 </root>

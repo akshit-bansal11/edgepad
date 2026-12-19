@@ -66,7 +66,7 @@ final class SessionTests: SessionTestCase {
                 .state(control: ControlId.refreshRate.rawValue, value: 1, flags: 0),
                 .text(kind: TextKind.padStatus.rawValue, value: "no-driver"),
                 .text(kind: TextKind.features.rawValue, value: "capture/qrpair"),
-                .text(kind: TextKind.macroCap.rawValue, value: "15"),
+                .text(kind: TextKind.macroCap.rawValue, value: "1000"),
                 .text(kind: TextKind.captureState.rawValue, value: "idle"),
                 .text(kind: TextKind.macros.rawValue, value: ""),
             ]
@@ -310,6 +310,32 @@ final class SessionTests: SessionTestCase {
         blocked = false
         session.sendInputState()
         XCTAssertEqual(transport.frames().last, .text(kind: TextKind.inputState.rawValue, value: "ok"))
+    }
+
+    func testAutoLockIsNamedOnlyWhileInputWorksAndAChangeIsAdvertised() {
+        var blocked = true
+        dispatcher.autoLock = { _ in }
+        let session = makeSession(inputBlocked: { blocked })
+        session.receive(FrameCodec.encode(.hello(version: ProtocolConstants.version)))
+        XCTAssertFalse(lastFeatures().contains(Substring(Feature.autoLock.rawValue)))
+
+        blocked = false
+        session.sendInputState()
+        XCTAssertTrue(lastFeatures().contains(Substring(Feature.autoLock.rawValue)))
+
+        blocked = true
+        session.sendInputState()
+        XCTAssertFalse(lastFeatures().contains(Substring(Feature.autoLock.rawValue)))
+    }
+
+    /// The tokens of the newest FEATURES the session sent.
+    private func lastFeatures() -> [Substring] {
+        for frame in transport.frames().reversed() {
+            if case .text(let kind, let value) = frame, kind == TextKind.features.rawValue {
+                return value.split(separator: "/")
+            }
+        }
+        return []
     }
 
     func testALiveSessionEndsOnTheSixtiethPollWithNoFrame() {

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="hid_entry">用作蓝牙键盘和鼠标</string>
+  <string name="hid_title">键盘和鼠标</string>
+  <string name="hid_target_tv">电视</string>
+  <string name="hid_steps_windows">点按“设为可见”。在电脑上打开“设置”、“蓝牙和其他设备”、“添加设备”、“蓝牙”，然后选择这部手机。</string>
+  <string name="hid_steps_mac">点按“设为可见”。在 Mac 上打开“系统设置”、“蓝牙”，然后点按这部手机旁边的“连接”。</string>
+  <string name="hid_steps_tv">点按“设为可见”。在电视上打开蓝牙或遥控器和配件设置，然后选择这部手机。</string>
+  <string name="hid_discoverable">设为可见</string>
+  <string name="hid_discoverable_left">可见 %1$s</string>
+  <string name="hid_connected">已连接到 %1$s</string>
+  <string name="hid_skipped">美式键盘上没有对应按键，未输入的字符：%1$d</string>
+  <string name="hid_permission">Edgepad 需要“附近的设备”权限，才能用作键盘和鼠标。</string>
+  <string name="hid_bluetooth_off">蓝牙已关闭。请打开蓝牙，才能把手机用作键盘和鼠标。</string>
+  <string name="hid_unsupported">这部手机无法用作蓝牙键盘和鼠标。</string>
+  <string name="uses_perm_advertise_title">附近的设备（可见）</string>
+  <string name="uses_perm_advertise_body">点按“设为可见”后，手机在两分钟内可被找到，让电脑或电视将其配对为键盘和鼠标。第一次打开该页面时询问。</string>
+</resources>

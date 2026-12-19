@@ -64,6 +64,9 @@ ACTION 14 TOOL_LASER_PEN
 # Phone to laptop: send one still picture of the screen, answered by BLOB_KIND 8 SCREEN_PEEK. One ask, one answer; the laptop drops an
 # ask while one is still being made. Sent only while Annotate is open, only to a laptop that sent FEATURES "screenpeek". Added in 5.4.0.
 ACTION 15 SCREEN_PEEK
+# Phone to laptop, no payload: sent on the user's Disconnect and on app exit, before the socket closes. It means "do not auto-lock".
+# Added in 5.5.0, no protocol change.
+ACTION 16 GOODBYE
 # Annotating the screen and signing, which the laptop draws and the phone only steers. BEGIN shows the laptop's
 # overlay and END removes it (and discards the strokes); UNDO and CLEAR edit the strokes; the six TOOL ids pick
 # what the next PEN stroke draws. SIGN_BEGIN opens a signing pad that shows nothing on the laptop and accepts
@@ -158,6 +161,9 @@ CONTROL 13 DEVELOPER
 # Phone to laptop: 1 starts one speed test against Cloudflare (ignored while one runs), 0 cancels the running one. Anything else is
 # dropped and counted. The phone offers it only for a laptop that sent FEATURES "netinfo". The answer is TEXT 37.
 CONTROL 14 SPEED_TEST
+# Phone to laptop: 1 or 0, the laptop locks when the link drops without a GOODBYE. Sent after the handshake and on every change, only
+# to a laptop that sent FEATURES "autolock". Any other value is dropped and counted. Added in 5.5.0, no protocol change.
+CONTROL 15 AUTO_LOCK
 
 TEXT 0 NOW_PLAYING
 TEXT 1 APP
@@ -231,8 +237,8 @@ TEXT 20 OUTPUT
 # lower-cased exe file name; Linux X11: the lower-cased WM_CLASS class; Mac: the bundle id). Name: control characters and "|" turned
 # to a space, trimmed, cut to 40 code points. Empty means nothing known. Sent only after CONTROL 11 is 1, on change, never logged.
 TEXT 21 FOREGROUND_APP
-# Laptop to phone: how many macro slots the laptop keeps, decimal ASCII such as "15". Empty or never sent means the phone's
-# own default.
+# Laptop to phone: how many macro slots the laptop keeps, decimal ASCII such as "15" ("1000" from 5.5.0). Empty or never sent means the
+# phone's own default. An older phone reads 1000 and keeps showing the first 15.
 TEXT 22 MACRO_CAP
 # Laptop to phone: a CAPTURE_STATE_TOKEN, "idle" or "recording". Best effort: a laptop that cannot tell sends nothing.
 TEXT 23 CAPTURE_STATE
@@ -316,6 +322,34 @@ TEXT 47 MEDIA_PLAYERS
 # Phone to laptop: "+" shows the next open player, "-" the previous, wrapping. The choice holds until another player starts playing or
 # the chosen one closes; then the laptop picks as before. Anything else is dropped and counted. Added in 5.4.0.
 TEXT 48 MEDIA_SWITCH
+# Phone to laptop: the phone's own FEATURE tokens joined by "/", same grammar as TEXT 9. Sent once after the handshake. Tokens: bigfiles,
+# folders, macrolist, phonenotify. A phone that never sends it is an old phone. Added in 5.5.0, no protocol change.
+TEXT 49 PHONE_FEATURES
+# Either way: "<files>/<bytes>/<name>", sent before the first file of a folder. name is the top folder name, "/" free. The counts are the
+# sender's promise; the receiver still enforces its own caps. Also accepted on the bulk socket, so it is ordered ahead of the folder's first
+# file. Added in 5.5.0, no protocol change.
+TEXT 50 XFER_FOLDER
+# Laptop to phone: the laptop's network adapter address, 12 lowercase hex digits. Never logged. Network links only. Added in 5.5.0.
+TEXT 51 MAC_ADDRESS
+# Laptop to phone: the answer to a phone notification's reply, "<id>TAB<text>", text at most 200 code points. Added in 5.5.0.
+TEXT 52 NOTIFY_REPLY
+# Phone to laptop: "<start>/<f>/<query>", f empty or 0 for all or n for folder n as TEXT 45 numbers it (1 up), query at most 40
+# characters, may be empty. Asks for one page of the macro list, filtered by folder then query. Added in 5.5.0.
+TEXT 53 MACRO_LIST_ASK
+# Laptop to phone: "<start>/<total>/<entry>LF<entry>...", entry "<k><f>/<i>TAB<name>", k one of a, k, t, c, f the folder (0 = none),
+# i the macro's index in the UNFILTERED list (what TEXT 55 and 56 take). total is the count after the folder and query filters.
+# As many entries as fit the TEXT payload limit. Added in 5.5.0.
+TEXT 54 MACRO_PAGE
+# Phone to laptop: "<i>" runs macro i, "x<i>" closes its windows. i is the index in the UNFILTERED list. Added in 5.5.0.
+TEXT 55 MACRO_RUN
+# Phone to laptop: "<side>/<i>,<i>...", at most 40 indexes. The icons come back through the existing icon blob path. Added in 5.5.0.
+TEXT 56 MACRO_ICONS_ASK
+# Laptop to phone: "<start>/<states>", TEXT 16's characters for the macros from index start on: 255, 505, 755, at most 250 each. Sent
+# only when the laptop keeps more than 255 macros, after TEXT 16, and only the parts that changed. Added in 5.5.0.
+TEXT 57 MACRO_OPEN_MORE
+# Phone to laptop, over Bluetooth only: the phone's link id, the 32 lowercase hex characters of its "link:" address on Wi-Fi and USB,
+# so auto-lock knows the phone it lost when it comes back over another kind of link. Added in 5.5.0.
+TEXT 58 LINK_ID
 
 # The bitmask a PAD_STATE frame's "buttons" field carries. These are XInput's own wButtons values, unchanged
 # and in decimal, because the laptop copies the field straight into an XINPUT_GAMEPAD rather than remapping
@@ -396,6 +430,21 @@ FEATURE annotate2 ANNOTATE2
 FEATURE screenpeek SCREEN_PEEK
 # The laptop shows a pairing QR code and accepts the phone's QR proof during pairing.
 FEATURE qrpair QR_PAIR
+# Both ways, in force only when the laptop names it in TEXT 9 and the phone in TEXT 49: files over 2 GiB on network links, block digests.
+# While a sender hashes a big file it sends a 1-byte XFER_CHUNK at offset 2^64-1 every 10 s; the receiver answers XFER_STATUS PROGRESS.
+FEATURE bigfiles BIG_FILES
+# Both ways, same rule: whole folders, TEXT 50.
+FEATURE folders FOLDERS
+# Both ways, same rule: the paged macro list, TEXT 53 to 56. When on, the laptop stops sending the legacy first-15 TEXT 44 to that phone.
+FEATURE macrolist MACRO_LIST
+# The laptop handles CONTROL 15 and ACTION 16. Named on all three laptops.
+FEATURE autolock AUTO_LOCK
+# Named by the laptop in TEXT 9, and only while its wake option is ticked; named by the phone in TEXT 49. The laptop sends TEXT 51 only
+# when it names this, and only on a network link.
+FEATURE wake WAKE
+# Laptop and phone: phone notifications flow (BLOB_KIND 9, TEXT 52). The laptop names it only while its own "Show phone notifications"
+# switch is on; the phone names it only while its own switch is on and access is granted. In force only when both name it.
+FEATURE phonenotify PHONE_NOTIFY
 
 # The whole vocabulary of TEXT kind 13's second field, as "<token on the wire> <the name both apps call it>". The phone
 # uses it only to word hints that differ by OS; an unknown token reads as no OS known.
@@ -445,6 +494,9 @@ BLOB_KIND 6 PERM_ASK
 # Laptop to phone, the answer to ACTION 15: one JPEG of the screen, long side at most 1280 px, with the laptop's own annotation ink
 # included (the phone draws over it). Label empty. 7 stays reserved (was GIT). Added in 5.4.0.
 BLOB_KIND 8 SCREEN_PEEK
+# Phone to laptop: a notification on the phone. Label "<id>/<flags>" (flags "r" = has a reply action); body UTF-8 "app", "title" and
+# "body" joined by line feeds, at most 1024 bytes, capped at 40, 60 and 200 code points. Added in 5.5.0.
+BLOB_KIND 9 PHONE_NOTIFICATION
 
 # The whole vocabulary of TEXT kind 24's reason, as "<token on the wire> <the name both apps call it>". Tokens for the reason
 # PAD_STATUS is. An unknown token reads as UNSUPPORTED.

@@ -27,12 +27,12 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      # The tasks ci.yml's android job runs (scripts/check.ps1 -Ci -Only android, then assembleDebug).
+      # The tasks ci.yml's android job runs (scripts/check.ps1 -Ci -Only android, then both debug APKs).
       - name: Write verification metadata
         working-directory: android
         run: >
           ./gradlew --no-daemon --continue --write-verification-metadata sha256
-          ktlintCheck lint testDebugUnitTest assembleDebug
+          ktlintCheck lint testDirectDebugUnitTest lintStoreDebug assembleDirectDebug assembleStoreDebug
       # Uploaded even when a task fails: the hashes are written for everything resolved, and a lint or test failure
       # is the branch's own to fix, not a reason to withhold the file.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -400,6 +400,12 @@
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Macro toevoegen</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Macro’s zoeken</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} van {1}</value>
+  </data>
   <data name="Macro_Full" xml:space="preserve">
     <value>Macro’s: {0} van {0}</value>
   </data>
@@ -670,8 +676,11 @@
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Deze laptop heeft geen netwerkadres. Verbind hem met wifi en probeer het opnieuw.</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>Submappen vragen Edgepad 5.5 op beide apparaten.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>{0} overgeslagen: leeg, ontbreekt of groter dan 2 GB.</value>
+    <value>{0} overgeslagen: leeg of ontbreekt.</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>De telefoon weigerde het. Mogelijk is er geen ruimte meer.</value>
@@ -711,6 +720,9 @@
   </data>
   <data name="Menu_Group_Clipboard" xml:space="preserve">
     <value>&amp;Klembord</value>
+  </data>
+  <data name="Menu_Group_Notifications" xml:space="preserve">
+    <value>Meldin&amp;gen</value>
   </data>
   <data name="Menu_Group_Connections" xml:space="preserve">
     <value>&amp;Verbindingen</value>
@@ -901,5 +913,35 @@
   </data>
   <data name="Menu_QrPairing" xml:space="preserve">
     <value>Koppelen met een &amp;QR-code</value>
+  </data>
+  <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
+    <value>&amp;Meldingen van telefoon tonen</value>
+  </data>
+  <data name="Menu_SendLaptopNotifications" xml:space="preserve">
+    <value>Meldingen van &amp;laptop naar telefoon sturen</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Beantwoorden</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Versturen</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Deze laptop wordt over {0} seconden vergrendeld.</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Neerzet&amp;cirkel</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Naar {0} sturen</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Laat de &amp;telefoon deze laptop uit slaapstand wekken</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>De telefoon kan deze laptop dan via wifi of ethernet uit de slaapstand wekken. Windows vraagt om beheerdersrechten om Wake on Magic Packet aan te zetten voor de netwerkadapters van deze laptop. Uitzetten zet ze terug zoals ze waren.</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>De wekinstelling van de netwerkadapters kon niet worden gewijzigd.</value>
   </data>
 </root>

@@ -12,10 +12,13 @@ import android.provider.OpenableColumns
 import me.akshitbansal.edgepad.link.Laptop
 import me.akshitbansal.edgepad.link.LinkHooks
 import me.akshitbansal.edgepad.link.ManagedLink
+import me.akshitbansal.edgepad.link.PhoneFeatures
 import me.akshitbansal.edgepad.link.Target
 import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.net.LinkKeys
+import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
+import me.akshitbansal.edgepad.protocol.TextKind
 import java.io.IOException
 import java.lang.ref.WeakReference
 import java.util.IdentityHashMap
@@ -33,6 +36,9 @@ object Transfers {
     private val links = IdentityHashMap<ManagedLink, Link>()
     private val main = Handler(Looper.getMainLooper())
 
+    // By the address the laptop is reached at, so a link lost and made again goes on filling the same folder.
+    private val folderPlaces = HashMap<String, FolderPlaces>()
+
     /** The one batch running, in either direction, for the card. */
     val progress = XferProgress(post = { work -> main.post(work) })
 
@@ -41,6 +47,9 @@ object Transfers {
     private var receiveOpen = false
     private var receiveName: String? = null
     private var receiveArmedAt = 0L
+
+    // The files a TEXT 50 promised before the receiving batch opened, which it then counts to. Under receiveLock.
+    private var receiveExpected = 0
 
     // Under receiveLock, so a receive never opens over a send that has just begun.
     private var sendBatches = 0
@@ -69,11 +78,26 @@ object Transfers {
         for (laptop in live) {
             val managed = laptop.link ?: continue
             if (links.containsKey(managed)) continue
-            val made = Link(app, managed, laptop.kind, laptop.target as? Target.Network, notice(app))
+            val state = laptop.state
+            val made =
+                Link(
+                    app,
+                    managed,
+                    laptop.kind,
+                    laptop.target as? Target.Network,
+                    notice(app),
+                    laptopBigFiles = { bigFilesWith(state.features) },
+                    laptopFolders = { PhoneFeatures.on(Feature.FOLDERS, state.features) },
+                    places = folderPlaces.getOrPut(laptop.address) { FolderPlaces() },
+                )
             managed.xfer = made::take
             links[managed] = made
         }
     }
+
+    /** Whether `bigfiles` is in force with a laptop that named [laptopFeatures]: only when both ends name it. */
+    internal fun bigFilesWith(laptopFeatures: Set<Feature>): Boolean =
+        PhoneFeatures.on(Feature.BIG_FILES, laptopFeatures)
 
     /** The transfers of [laptop]'s current link, or null when it has none. */
     fun link(laptop: Laptop): Link? = laptop.link?.let { links[it] }
@@ -95,7 +119,11 @@ object Transfers {
     /** Lets go of this end's hold on whatever is held. True when a link had one to let go. Main thread. */
     fun resume(): Boolean = links.values.toList().fold(false) { taken, link -> link.resume() || taken }
 
-    /** Try again: the failed files of the last send batch, on the link that ran it. False when it is not connected. */
+    /**
+     * Try again: the failed files of the last send batch, on the link that ran it. False when it is not connected. A
+     * dropped link never connects again, since a reconnect makes a new one, so the rest of a folder never reaches a
+     * laptop over another link than its TEXT 50 did: the laptops place folders per session and count on this.
+     */
     fun retryLast(): Boolean {
         val link = lastSender?.get()?.takeIf { it.connected } ?: return false
         link.retryFailed()
@@ -146,6 +174,7 @@ object Transfers {
             sendBatches++
             receiveOpen = false
             receiveName = null
+            receiveExpected = 0
             main.removeCallbacks(endReceive)
         }
     }
@@ -165,7 +194,8 @@ object Transfers {
             if (!receiveOpen) {
                 if (!receiveMayOpen(sendBatches, progress)) return
                 receiveOpen = true
-                progress.beginBatch(sending = false, total = 0)
+                progress.beginBatch(sending = false, total = receiveExpected)
+                receiveExpected = 0
             }
             val now = SystemClock.uptimeMillis()
             if (name != receiveName) {
@@ -177,6 +207,17 @@ object Transfers {
             }
         }
         progress.bytes(held)
+    }
+
+    // A folder of [files] is coming: the card counts them, in the receiving batch open or in the one they open.
+    private fun expectReceive(files: Int) {
+        synchronized(receiveLock) {
+            if (receiveOpen) {
+                progress.expect(files)
+            } else if (receiveMayOpen(sendBatches, progress)) {
+                receiveExpected = files
+            }
+        }
     }
 
     private fun received(name: String) {
@@ -224,18 +265,32 @@ object Transfers {
         }
     }
 
-    /** One link's two directions. */
+    /**
+     * One link's two directions. [laptopBigFiles] and [laptopFolders] say whether `bigfiles` and `folders` are in force
+     * with the laptop.
+     */
     class Link internal constructor(
         private val app: Context,
         private val link: ManagedLink,
         private val transport: Transport,
         private val network: Target.Network?,
         private val notice: XferNotification,
+        private val laptopBigFiles: () -> Boolean,
+        private val laptopFolders: () -> Boolean,
+        private val places: FolderPlaces,
     ) {
         @Volatile private var bulk: ((Frame) -> Unit)? = null
 
         // Pushes out what the second socket has gathered; nothing while there is no second socket.
         @Volatile private var flushBulk: () -> Unit = {}
+
+        // Whether the second socket is up and carrying the chunks, which earns them the bulk budget.
+        @Volatile private var bulkOpen: () -> Boolean = { false }
+
+        private val bluetooth = transport == Transport.BLUETOOTH
+
+        // `bigfiles` lifts the cap on a network link only; on Bluetooth the plain scheme and 2 GiB stay.
+        private val bigFiles = { !bluetooth && laptopBigFiles() }
 
         // The receiver's idle check: one delayed post while a file is arriving, none otherwise.
         private val idle = Handler(Looper.getMainLooper())
@@ -243,14 +298,20 @@ object Transfers {
         private var nextId = 0
 
         private val batcher =
-            XferBatcher<Uri>(
+            XferBatcher<SendItem>(
                 progress = progress,
                 sharing = LinkHooks.sharing,
-                describe = { uri -> query(app, uri) },
-                label = ::labelOf,
+                // A file of a folder goes by its wire name, `Top/sub/file`; any other by its own name alone.
+                describe = { item ->
+                    query(app, item.uri)?.let { (name, size) ->
+                        (item.wireName ?: name.substringAfterLast('/')) to size
+                    }
+                },
+                label = { item -> labelOf(item.uri) },
                 sendOne = ::sendOne,
                 began = { sendBegan(this) },
                 finished = ::finished,
+                cap = { XferLimits.capFor(bigFiles(), bluetooth) },
             )
 
         private val sender =
@@ -265,6 +326,8 @@ object Transfers {
                     notice.held(held)
                 },
                 flush = { flushBulk() },
+                onBulkSocket = { bulkOpen() },
+                bigFiles = bigFiles,
             )
 
         // Built on the first XFER frame: its start purges old parts, which is file work the main thread must not do.
@@ -296,14 +359,19 @@ object Transfers {
                         notice.held(held)
                     },
                     sendingId = { sender.sendingId },
+                    bigFiles = bigFiles,
+                    bluetooth = bluetooth,
+                    folders = laptopFolders,
+                    places = places,
+                    folderAnnounced = ::expectReceive,
                 )
             }
         private val receiver by receiverOnce
 
         internal val connected: Boolean get() = link.connected
 
-        /** The files of the last batch that did not arrive, failed or not sent, for Try again. */
-        val failedUris: List<Uri> get() = batcher.failed
+        /** Whether `folders` is in force with the laptop, so a folder may be sent. */
+        val foldersOn: Boolean get() = laptopFolders()
 
         /** Takes an XFER frame on the link's reading thread: the laptop's answer to a file sent, else a file arriving. */
         internal fun take(frame: Frame) {
@@ -351,33 +419,44 @@ object Transfers {
          * breaks, they go on the control link. Every file BUSY when a batch is already going out.
          */
         fun sendAll(uris: List<Uri>): XferBatchResult =
-            batcher.run(uris)
+            batcher.run(uris.map { SendItem(it) })
                 ?: XferBatchResult(0, uris.map { XferFailed(labelOf(it), XferFailure.BUSY) })
 
-        /** Sends [uris] on a worker of its own, or adds them to the batch already going out. Returns at once. */
-        fun enqueue(uris: List<Uri>) {
-            batcher.enqueue(uris) { work -> thread(name = "edgepad-send-files", block = work) }
+        /** Sends [items] on a worker of its own, or adds them to the batch already going out. Returns at once. */
+        fun enqueue(items: List<SendItem>) {
+            batcher.enqueue(items) { work -> thread(name = "edgepad-send-files", block = work) }
         }
 
-        /** Sends again the files of the last batch that did not arrive. */
+        /**
+         * Sends again the files of the last batch that did not arrive. A folder already announced is not announced
+         * again, so its files join the folder the laptop made for it.
+         */
         fun retryFailed() {
-            enqueue(failedUris)
+            enqueue(batcher.failed)
         }
 
         private fun labelOf(uri: Uri) = uri.lastPathSegment ?: uri.toString()
 
         private fun sendOne(
-            uri: Uri,
+            item: SendItem,
             name: String,
             size: Long,
         ): XferCode {
+            val uri = item.uri
             var socket: BulkSocket? = null
             try {
                 socket = openBulk()
+                // TEXT 50 goes down the stream the file does (the transfer socket when there is one), so one
+                // stream orders it ahead of the BEGIN.
+                item.announce?.takeUnless { it.sent }?.let {
+                    (bulk ?: link::send)(TextKind.XFER_FOLDER.frame(it.text))
+                    it.sent = true
+                }
                 return socket?.background { sendOn(uri, name, size) } ?: sendOn(uri, name, size)
             } finally {
                 bulk = null
                 flushBulk = {}
+                bulkOpen = { false }
                 socket?.close()
             }
         }
@@ -430,6 +509,7 @@ object Transfers {
             if (!socket.open()) return null
             bulk = socket.writer(link::send)
             flushBulk = socket::flush
+            bulkOpen = { socket.isOpen }
             return socket
         }
     }
@@ -467,6 +547,7 @@ internal fun receiveMayOpen(
  * @param sendOne Sends one item and blocks for the laptop's answer. May throw when the item cannot be read.
  * @param began Called once a batch has begun, under the queue's lock.
  * @param finished Called once a batch has ended, on the thread that ran it.
+ * @param cap The most one file may be now; a bigger one is TOO_BIG and never begun.
  */
 internal class XferBatcher<T>(
     private val progress: XferProgress,
@@ -476,6 +557,7 @@ internal class XferBatcher<T>(
     private val sendOne: (T, String, Long) -> XferCode,
     private val began: () -> Unit = {},
     private val finished: (XferBatchResult) -> Unit = {},
+    private val cap: () -> Long = { XferLimits.MAX_BYTES },
 ) {
     private val lock = Any()
     private val pending = ArrayDeque<T>()
@@ -563,7 +645,7 @@ internal class XferBatcher<T>(
                     failure =
                         when {
                             info == null -> XferFailure.UNREADABLE
-                            info.second > XferLimits.MAX_BYTES -> XferFailure.TOO_BIG
+                            info.second > cap() -> XferFailure.TOO_BIG
                             else -> sent(item, name, info.second)
                         }
                 }

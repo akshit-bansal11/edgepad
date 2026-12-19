@@ -156,6 +156,9 @@
   <data name="Menu_DailyUpdates" xml:space="preserve">
     <value>Täglich nach Updates suchen</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Handy-Benachrichtigungen anzeigen</value>
+  </data>
   <data name="Menu_SendFile" xml:space="preserve">
     <value>Datei senden …</value>
   </data>
@@ -255,8 +258,17 @@
   <data name="Status_Received" xml:space="preserve">
     <value>{0} empfangen in Downloads/Edgepad</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>Es lassen sich nur Dateien senden, keine Ordner</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>Unterordner brauchen Edgepad 5.5 auf beiden Geräten.</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>Dieser Ordner enthält mehr als 20.000 Dateien</value>
+  </data>
+  <data name="Status_FolderSkipped" xml:space="preserve">
+    <value>Aus diesem Ordner nicht gesendet: {0}</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>Dieser Ordner enthält keine Dateien zum Senden</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Vertraute Handys vergessen; bereit für ein neues in {0} Sekunden</value>
@@ -604,6 +616,9 @@
   <data name="Macro_Count" xml:space="preserve">
     <value>{0} von {1}</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Makros durchsuchen</value>
+  </data>
   <data name="Macro_NameLeft" xml:space="preserve">
     <value>Name · noch {0}</value>
   </data>
@@ -791,6 +806,12 @@
   <data name="Note_PairAgain" xml:space="preserve">
     <value>{0} muss neu gekoppelt werden. Starte die Kopplung auf dem Telefon.</value>
   </data>
+  <data name="Note_Reply" xml:space="preserve">
+    <value>Antworten</value>
+  </data>
+  <data name="AutoLock_Countdown" xml:space="preserve">
+    <value>Dieser Mac wird in {0} s gesperrt</value>
+  </data>
   <data name="Macro_Kind" xml:space="preserve">
     <value>Art</value>
   </data>
@@ -844,5 +865,17 @@
   </data>
   <data name="Macro_NothingToDo" xml:space="preserve">
     <value>{0} hat keine Tasten und keinen Text.</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Ablagekreis</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>An {0} senden</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Mac vom Handy aus dem Ruhezustand wecken lassen</value>
+  </data>
+  <data name="Wake_Mac" xml:space="preserve">
+    <value>Damit das Handy diesen Mac wecken kann, „Bei Netzwerkzugriff aufwachen“ in den Systemeinstellungen einschalten: Batterie > Optionen bei einem Laptop, Energie bei einem Desktop-Mac.</value>
   </data>
 </root>

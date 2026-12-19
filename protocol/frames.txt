@@ -133,6 +133,8 @@ TEXT 14 7.12 = 41 0e 04 37 2e 31 32
 TEXT 15 added = 41 0f 05 61 64 64 65 64
 # TEXT 16 MACRO_OPEN, laptop to phone: one state character per macro slot.
 TEXT 16 -012 = 41 10 04 2d 30 31 32
+# TEXT 57 MACRO_OPEN_MORE, laptop to phone: the same characters for the macros from an index on.
+TEXT 57 255/-012 = 41 39 08 32 35 35 2f 2d 30 31 32
 # CONTROL 7 CLIPBOARD, phone to laptop: 1 the link shares the clipboard, 0 it does not.
 SET 7 1 = 21 07 01
 SET 7 0 = 21 07 00

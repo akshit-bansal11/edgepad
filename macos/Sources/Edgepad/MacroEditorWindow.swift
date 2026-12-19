@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 /// It edits a working copy and hands it to the one shared `MacroStore` on Save, which is what publishes the new
 /// names to a connected phone; Cancel therefore has nothing to undo. The phone never edits this list: it only sends
 /// a slot number, so every target here was typed or browsed to by the owner, in front of this Mac.
-final class MacroEditorWindow: NSObject, NSTextFieldDelegate, NSTableViewDataSource, NSTableViewDelegate {
+final class MacroEditorWindow: NSObject, NSSearchFieldDelegate, NSTableViewDataSource, NSTableViewDelegate {
     private static let width: CGFloat = 520
     private static let kinds: [MacroKind] = [.open, .shortcut, .text, .command]
 
@@ -17,6 +17,7 @@ final class MacroEditorWindow: NSObject, NSTextFieldDelegate, NSTableViewDataSou
     private var folders: [MacroFolder]
 
     private let table = NSTableView()
+    private let search = NSSearchField()
     private let name = NSTextField()
     private let target = NSTextField()
     private let arguments = NSTextField()
@@ -118,6 +119,11 @@ final class MacroEditorWindow: NSObject, NSTextFieldDelegate, NSTableViewDataSou
         scroll.translatesAutoresizingMaskIntoConstraints = false
         scroll.widthAnchor.constraint(equalToConstant: 170).isActive = true
         scroll.heightAnchor.constraint(equalToConstant: 200).isActive = true
+        search.placeholderString = tr("Macro_Search", "Search macros")
+        search.setAccessibilityLabel(tr("Macro_Search", "Search macros"))
+        search.delegate = self
+        search.translatesAutoresizingMaskIntoConstraints = false
+        search.widthAnchor.constraint(equalToConstant: 170).isActive = true
 
         let labels = [
             (name, tr("Macro_Name", "Name")), (target, tr("Macro_Opens", "Opens")),
@@ -157,7 +163,7 @@ final class MacroEditorWindow: NSObject, NSTextFieldDelegate, NSTableViewDataSou
         wire(ownIconButton, #selector(useOwnIcon))
 
         let order = NSStackView(views: [upButton, downButton])
-        let listColumn = NSStackView(views: [scroll, count, addButton, removeButton, order, foldersButton])
+        let listColumn = NSStackView(views: [search, scroll, count, addButton, removeButton, order, foldersButton])
         listColumn.orientation = .vertical
         listColumn.alignment = .leading
         listColumn.spacing = 8
@@ -322,6 +328,10 @@ final class MacroEditorWindow: NSObject, NSTextFieldDelegate, NSTableViewDataSou
     /// Keeps the name to what survives the trip to the phone as the owner types, rather than letting the store cut
     /// a name they watched themselves type. Every field is written back to the list as it changes.
     func controlTextDidChange(_ notification: Notification) {
+        if notification.object as? NSSearchField === search {
+            find()
+            return
+        }
         guard !filling, let row = selected else { return }
         while name.stringValue.utf8.count > MacroStore.maxNameBytes {
             name.stringValue = String(name.stringValue.dropLast())
@@ -334,6 +344,17 @@ final class MacroEditorWindow: NSObject, NSTextFieldDelegate, NSTableViewDataSou
         replace(row, name: name.stringValue, target: typed, arguments: .some(extra), icon: .some(own))
         table.reloadData(forRowIndexes: IndexSet(integer: row), columnIndexes: IndexSet(integer: 0))
         ownIconButton.isEnabled = own != nil
+    }
+
+    /// The search selects the first macro whose name holds what is typed, ignoring case, so the list keeps its order
+    /// while the owner jumps through a long one.
+    private func find() {
+        let query = search.stringValue
+        guard !query.isEmpty,
+            let found = working.firstIndex(where: { $0.name.range(of: query, options: .caseInsensitive) != nil })
+        else { return }
+        select(found)
+        table.scrollRowToVisible(found)
     }
 
     /// A new kind starts with nothing to do: a path is not a combination, and neither is typed text.

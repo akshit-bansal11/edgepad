@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Text;
 using Edgepad.Protocol;
 using static System.FormattableString;
 
@@ -30,7 +31,21 @@ internal sealed class TransferReceiver : IDisposable
     private readonly Action<string, XferCode>? failed;
     private readonly Action<bool>? pausedChanged;
     private readonly TimeSpan holdWatch;
+    private readonly Func<bool> bigFiles;
+    private readonly bool bluetooth;
+    private readonly int blockBytes;
+    private readonly Func<string, string?> volumeFormat;
+    private readonly Func<bool> folders;
+    private readonly Action<FolderAnnouncement>? folderAnnounced;
     private Active? active;
+
+    // The folder whose files are arriving: its name on the wire (the first segment), the name it was given here, the files taken.
+    // For this session only, and that is enough: the phone's Try again runs only on the link that sent the batch,
+    // and a reconnect is a new link there (Transfers.retryLast).
+    private (string Wire, string Local, int Files)? folderTop;
+
+    // A folder announced over a cap: its files are refused.
+    private string? refusedTop;
 
     /// <summary>The name the failed hook gives a file whose own name could not be made safe; language-neutral.</summary>
     internal const string UnnamedFile = "…";
@@ -46,8 +61,20 @@ internal sealed class TransferReceiver : IDisposable
         Action<string, ulong, ulong>? progress = null,
         Action<string, XferCode>? failed = null,
         Action<bool>? pausedChanged = null,
-        TimeSpan? holdWatch = null)
+        TimeSpan? holdWatch = null,
+        Func<bool>? bigFiles = null,
+        bool bluetooth = false,
+        int blockBytes = BlockDigest.BlockBytes,
+        Func<string, string?>? volumeFormat = null,
+        Func<bool>? folders = null,
+        Action<FolderAnnouncement>? folderAnnounced = null)
     {
+        this.folders = folders ?? (() => false);
+        this.folderAnnounced = folderAnnounced;
+        this.bigFiles = bigFiles ?? (() => false);
+        this.bluetooth = bluetooth;
+        this.blockBytes = blockBytes;
+        this.volumeFormat = volumeFormat ?? FormatOf;
         this.pausedChanged = pausedChanged;
         this.holdWatch = holdWatch ?? TimeSpan.FromSeconds(5);
         this.destination = destination;
@@ -80,12 +107,17 @@ internal sealed class TransferReceiver : IDisposable
         lock (gate)
         {
             DropIfIdle();
-            var name = SafeFileName.Clean(begin.Name);
+            // A "/" in the name is a file of a folder once FEATURE folders is in force (before that the name is cut to its last
+            // segment, as always). The part's key is then a hash of the whole path, so two files of one name never share a part.
+            var inFolder = begin.Name.Contains('/') && folders();
+            var relative = inFolder ? WirePath.Clean(begin.Name) : null;
+            var name = inFolder ? relative?[(relative.LastIndexOf('/') + 1)..] : SafeFileName.Clean(begin.Name);
+            var key = relative is null ? name : "folder-" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(relative)))[..32];
             if (active is { } current)
             {
                 // The same file begun again while held: the sender gave up first (its cap runs out before ours) and is
                 // back. The held transfer is let go, its part kept, and the begin resumes from it.
-                if (current.HeldSince is null || name is null || name != current.Name || begin.Size != current.Size)
+                if (current.HeldSince is null || name is null || key != current.Key || begin.Size != current.Size)
                 {
                     Reply(begin.Id, XferCode.Busy, 0);
                     return true;
@@ -96,7 +128,10 @@ internal sealed class TransferReceiver : IDisposable
 
             // The phone's raw name (control, format, bidi characters) never reaches the UI: the cleaned one or a stand-in.
             var shown = name ?? UnnamedFile;
-            if (name is null || begin.Size > TransferLimits.MaxBytes)
+            var blocks = bigFiles() && !bluetooth;
+            var folder = relative is null ? null : Place(relative);
+            if (name is null || key is null || begin.Size > TransferLimits.CapFor(blocks, bluetooth)
+                || (relative is not null && folder is null))
             {
                 Fail(begin.Id, shown, XferCode.Rejected);
                 return true;
@@ -107,14 +142,20 @@ internal sealed class TransferReceiver : IDisposable
                 Directory.CreateDirectory(destination);
                 Directory.CreateDirectory(partialFolder);
                 // The part file grows in partialFolder, which can be another volume than the destination it is renamed into.
-                var need = (long)begin.Size + TransferLimits.FreeSpaceMargin;
-                if (freeSpace(destination) < need || freeSpace(partialFolder) < need)
+                // A part held for a resume already has its bytes on disk: only the rest needs room.
+                // ponytail: a destination on another volume than partialFolder is checked for the rest too, not the whole
+                // file; the move then fails as WRITE_FAILED with the part kept. Check it for the full size if that bites.
+                var part = new FileInfo(PartPathOf(key, begin.Size));
+                var held = part.Exists && (ulong)part.Length <= begin.Size ? part.Length : 0;
+                var need = (long)begin.Size - held + TransferLimits.FreeSpaceMargin;
+                if (freeSpace(destination) < need || freeSpace(partialFolder) < need
+                    || (begin.Size >= TransferLimits.FatLimit && (IsFat(destination) || IsFat(partialFolder))))
                 {
                     Fail(begin.Id, shown, XferCode.Rejected);
                     return true;
                 }
 
-                Open(begin, name);
+                Open(begin, name, key, blocks, folder);
             }
             catch (ArgumentException)
             {
@@ -128,6 +169,57 @@ internal sealed class TransferReceiver : IDisposable
 
             return true;
         }
+    }
+
+    /// <summary>
+    /// TEXT 50 XFER_FOLDER, sent before the first file of a folder: starts a new folder here, so a second folder of the same name
+    /// becomes <c>Name (2)</c>. The counts are the sender's promise and only shown (<c>folderAnnounced</c>); a folder announced over
+    /// the file limit or the byte cap has its files refused. False, and dropped, when folders are off or the text is malformed.
+    /// </summary>
+    public bool TakeFolder(string value)
+    {
+        if (!folders() || !FolderAnnouncement.TryParse(value, out var announced))
+        {
+            return false;
+        }
+
+        lock (gate)
+        {
+            folderTop = null;
+            refusedTop = announced.Files > WirePath.MaxFiles || announced.Bytes > TransferLimits.CapFor(bigFiles(), bluetooth) ? announced.Name : null;
+        }
+
+        if (refusedTop is null)
+        {
+            folderAnnounced?.Invoke(announced);
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Places a file of a folder: the folder under <c>destination</c> that holds <paramref name="relative"/>, the top folder as it is
+    /// named here, or null when its folder was announced too big or already holds <see cref="WirePath.MaxFiles"/> files. The first file
+    /// of a folder gives it a name no file or folder holds. Called with the gate held.
+    /// </summary>
+    private string? Place(string relative)
+    {
+        var parts = relative.Split('/');
+        if (parts[0] == refusedTop)
+        {
+            return null;
+        }
+
+        var (files, kept) = folderTop is { } top && top.Wire == parts[0] ? (top.Files, top.Local) : (0, null);
+        if (files >= WirePath.MaxFiles)
+        {
+            return null;
+        }
+
+        var local = kept ?? SafeFileName.Unique(parts[0], n => Taken(Path.Combine(destination, n)));
+        folderTop = (parts[0], local, files + 1);
+        parts[0] = local;
+        return Path.Combine(parts[..^1]);
     }
 
     public bool Take(XferChunk chunk)
@@ -160,12 +252,22 @@ internal sealed class TransferReceiver : IDisposable
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
-                Finish(deletePart: true);
+                // A full disk is not a bad file: the part and its sidecar stay, for a resume once there is room. Bytes this write
+                // did land are the file's own next ones, and a resume hashes the part from disk, as long as it then is.
+                Finish(deletePart: false);
                 Fail(chunk.Id, a.Name, XferCode.WriteFailed);
                 return true;
             }
 
-            a.Hash.AppendData(chunk.Data);
+            if (a.Blocks is { } blocks)
+            {
+                blocks.Append(chunk.Data, a.Sidecar is { } sidecar ? sidecar.Add : null);
+            }
+            else
+            {
+                a.Hash.AppendData(chunk.Data);
+            }
+
             a.Held += (ulong)chunk.Data.Length;
             progress?.Invoke(a.Name, a.Held, a.Size);
             if (a.Held - a.Reported >= TransferLimits.ProgressEveryBytes)
@@ -194,7 +296,7 @@ internal sealed class TransferReceiver : IDisposable
                 return true;
             }
 
-            if (!CryptographicOperations.FixedTimeEquals(a.Hash.GetCurrentHash(), end.Sha256))
+            if (!CryptographicOperations.FixedTimeEquals(a.Blocks?.Final() ?? a.Hash.GetCurrentHash(), end.Sha256))
             {
                 Finish(deletePart: true);
                 Fail(end.Id, a.Name, XferCode.BadHash);
@@ -346,21 +448,51 @@ internal sealed class TransferReceiver : IDisposable
     /// </summary>
     internal static long FreeSpaceFor(string folder, IReadOnlyList<(string Root, Func<long> Free)> mounts)
     {
+        var best = MountOf(folder, [.. mounts.Select(m => m.Root)]);
+        return best < 0 ? -1 : mounts[best].Free();
+    }
+
+    /// <summary>The index of the root that is the longest prefix of <paramref name="folder"/> at a separator, or -1 when none is.</summary>
+    private static int MountOf(string folder, IReadOnlyList<string> roots)
+    {
         var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         var best = -1;
-        for (var i = 0; i < mounts.Count; i++)
+        for (var i = 0; i < roots.Count; i++)
         {
-            var root = mounts[i].Root;
+            var root = roots[i];
             var holds = folder.StartsWith(root, comparison)
                 && (folder.Length == root.Length || root[^1] == Path.DirectorySeparatorChar || folder[root.Length] == Path.DirectorySeparatorChar);
-            if (holds && (best < 0 || root.Length > mounts[best].Root.Length))
+            if (holds && (best < 0 || root.Length > roots[best].Length))
             {
                 best = i;
             }
         }
 
-        return best < 0 ? -1 : mounts[best].Free();
+        return best;
     }
+
+    /// <summary>The file system of the volume that holds <paramref name="folder"/> (FAT32, NTFS, vfat, ext4...), or null when unknown.</summary>
+    private static string? FormatOf(string folder)
+    {
+        try
+        {
+            var drives = DriveInfo.GetDrives();
+            var best = MountOf(Path.GetFullPath(folder), [.. drives.Select(d => d.RootDirectory.FullName)]);
+            return best >= 0 && drives[best].IsReady ? drives[best].DriveFormat : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Whether <paramref name="folder"/> is on a FAT volume, which cannot hold a file of <see cref="TransferLimits.FatLimit"/>.</summary>
+    private bool IsFat(string folder) =>
+        volumeFormat(folder) is { } format
+        && (format.Equals("FAT", StringComparison.OrdinalIgnoreCase)
+            || format.Equals("FAT32", StringComparison.OrdinalIgnoreCase)
+            || format.Equals("vfat", StringComparison.OrdinalIgnoreCase)
+            || format.Equals("msdos", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// A transfer that has had no chunk for <see cref="TransferLimits.IdleDrop"/> is let go (its part stays, for a resume), so a
@@ -424,17 +556,32 @@ internal sealed class TransferReceiver : IDisposable
         }
     }
 
-    private void Open(XferBegin begin, string name)
+    /// <summary>
+    /// Opens the part, new or held. With <paramref name="blocks"/> (<c>bigfiles</c> in force) the digest is per block: a sealed
+    /// sidecar that matches the part gives the whole blocks' digests and only the tail after them is read; without one the whole
+    /// part is read once, as in the plain scheme, and a new sidecar is built from that read.
+    /// </summary>
+    private void Open(XferBegin begin, string name, string key, bool blocks, string? folder)
     {
-        var partPath = Path.Combine(partialFolder, Invariant($"{name}.{begin.Size}{TransferLimits.PartialExtension}"));
+        var partPath = PartPathOf(key, begin.Size);
+        var known = blocks ? PartSidecar.Load(partPath, blockBytes) : null;
         var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        var hasher = blocks ? new BlockHasher(blockBytes) : null;
         FileStream? file = null;
+        PartSidecar? sidecar = null;
         try
         {
             file = new FileStream(partPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
             if ((ulong)file.Length > begin.Size)
             {
                 file.SetLength(0);
+                known = null;
+            }
+
+            if (hasher is not null && known is not null)
+            {
+                hasher.Done.AddRange(known);
+                file.Position = (long)known.Count * blockBytes;
             }
 
             // What is held is hashed again from disk: the digest at the far end is of the whole file, not of this run.
@@ -442,21 +589,43 @@ internal sealed class TransferReceiver : IDisposable
             int read;
             while ((read = file.Read(buffer)) > 0)
             {
-                hash.AppendData(buffer.AsSpan(0, read));
+                if (hasher is null)
+                {
+                    hash.AppendData(buffer.AsSpan(0, read));
+                }
+                else
+                {
+                    hasher.Append(buffer.AsSpan(0, read));
+                }
             }
 
+            sidecar = hasher is null ? null : PartSidecar.Create(partPath, hasher.Done);
             var held = (ulong)file.Length;
-            active = new Active(begin.Id, begin.Size, name, partPath, file, hash) { Held = held, Reported = held, LastChunk = clock() };
+            active = new Active(begin.Id, begin.Size, name, partPath, file, hash)
+            {
+                Key = key,
+                Folder = folder,
+                Held = held,
+                Reported = held,
+                LastChunk = clock(),
+                Blocks = hasher,
+                Sidecar = sidecar,
+            };
             Reply(begin.Id, XferCode.Ready, held);
         }
         catch
         {
             file?.Dispose();
             hash.Dispose();
+            hasher?.Dispose();
+            sidecar?.Dispose();
             active = null;
             throw;
         }
     }
+
+    private string PartPathOf(string key, ulong size) =>
+        Path.Combine(partialFolder, Invariant($"{key}.{size}{TransferLimits.PartialExtension}"));
 
     private void Save(Active a)
     {
@@ -468,12 +637,12 @@ internal sealed class TransferReceiver : IDisposable
             a.File.Flush(flushToDisk: true);
             a.File.Dispose();
             beforeSave?.Invoke(a.PartPath);
+            var folder = a.Folder is null ? destination : Path.Combine(destination, a.Folder);
+            Directory.CreateDirectory(folder);
             while (finalPath is null)
             {
                 // A folder of that name is as much in the way as a file: the move would fail, and keep failing.
-                var candidate = Path.Combine(
-                    destination,
-                    SafeFileName.Unique(a.Name, n => Taken(Path.Combine(destination, n))));
+                var candidate = Path.Combine(folder, SafeFileName.Unique(a.Name, n => Taken(Path.Combine(folder, n))));
 
                 // Move without overwrite: a file that appeared since the check makes this throw, and the loop names around it.
                 try
@@ -510,8 +679,29 @@ internal sealed class TransferReceiver : IDisposable
 
         active = null;
         a.Watch?.Dispose();
-        a.File.Dispose();
+        try
+        {
+            a.File.Dispose();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Closing writes the buffer once more, and a full disk refuses it again. The file is closed all the same, and the part
+            // is whatever reached the disk; let out, this would read as a dead link and drop the phone.
+        }
+
         a.Hash.Dispose();
+        a.Blocks?.Dispose();
+
+        // A part kept for a resume gets its sidecar sealed; a part saved (moved away) or deleted takes its sidecar with it.
+        if (!deletePart && File.Exists(a.PartPath))
+        {
+            a.Sidecar?.Seal();
+        }
+        else
+        {
+            a.Sidecar?.Delete();
+        }
+
         if (a.HeldSince is not null)
         {
             pausedChanged?.Invoke(false);
@@ -536,7 +726,8 @@ internal sealed class TransferReceiver : IDisposable
     {
         try
         {
-            foreach (var path in Directory.EnumerateFiles(partialFolder, "*" + TransferLimits.PartialExtension))
+            // Parts and their sidecars (name.size.part.blocks).
+            foreach (var path in Directory.EnumerateFiles(partialFolder, "*" + TransferLimits.PartialExtension + "*"))
             {
                 if (now - File.GetLastWriteTimeUtc(path) > TransferLimits.PartialKept)
                 {
@@ -572,6 +763,18 @@ internal sealed class TransferReceiver : IDisposable
         public FileStream File { get; } = file;
 
         public IncrementalHash Hash { get; } = hash;
+
+        /// <summary>What names the part and tells a begin of the same file from another: the file name, or a hash of a folder file's whole path.</summary>
+        public required string Key { get; init; }
+
+        /// <summary>For a file of a folder, where it is saved under <c>destination</c> (made when it is saved); null for a single file.</summary>
+        public string? Folder { get; init; }
+
+        /// <summary>With <c>bigfiles</c> in force, the per-block digest that replaces <see cref="Hash"/>; null otherwise.</summary>
+        public BlockHasher? Blocks { get; init; }
+
+        /// <summary>Where the finished blocks' digests are kept for a resume; null in the plain scheme or when it could not be written.</summary>
+        public PartSidecar? Sidecar { get; init; }
 
         public ulong Held { get; set; }
 

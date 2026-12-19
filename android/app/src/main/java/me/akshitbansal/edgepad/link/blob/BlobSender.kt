@@ -24,6 +24,7 @@ import java.security.MessageDigest
  * @param clock Milliseconds, for tests.
  * @param pause Waits that long, and answers false when the link ended. For tests.
  * @param backlog The frames [write] has queued and not written yet.
+ * @param lock Held for a whole blob. Senders on one link share the link's, so the chunks of two blobs never mix.
  */
 class BlobSender(
     private val write: (Frame) -> Unit,
@@ -33,33 +34,35 @@ class BlobSender(
     private val clock: () -> Long = { System.nanoTime() / NANOS_PER_MS },
     private val pause: (Int) -> Boolean = { ms -> pauseUnless(ended, ms) },
     private val backlog: () -> Int = { 0 },
+    private val lock: Any = Any(),
 ) {
     /**
      * Sends one blob. False when the link ended or [abandoned] said so part way: no BLOB_END goes, and the next
      * BLOB_BEGIN clears what the far end was holding.
      */
-    @Synchronized
     fun send(
         kind: BlobKind,
         label: String,
         data: ByteArray,
         abandoned: () -> Boolean = { false },
     ): Boolean {
-        write(Frame.BlobBegin(kind.id, data.size.toLong(), label))
-        var seq = 0
-        var sent = 0
-        for (at in data.indices step FrameCodec.MAX_CHUNK_BYTES) {
-            if (abandoned()) return false
-            val next = at + FrameCodec.MAX_CHUNK_BYTES
-            write(Frame.BlobChunk(seq, data.copyOfRange(at, minOf(next, data.size))))
-            seq = (seq + 1) and SEQ_MASK
-            if (++sent >= budget() && next < data.size) {
-                sent = 0
-                if (!tick(abandoned)) return false
+        synchronized(lock) {
+            write(Frame.BlobBegin(kind.id, data.size.toLong(), label))
+            var seq = 0
+            var sent = 0
+            for (at in data.indices step FrameCodec.MAX_CHUNK_BYTES) {
+                if (abandoned()) return false
+                val next = at + FrameCodec.MAX_CHUNK_BYTES
+                write(Frame.BlobChunk(seq, data.copyOfRange(at, minOf(next, data.size))))
+                seq = (seq + 1) and SEQ_MASK
+                if (++sent >= budget() && next < data.size) {
+                    sent = 0
+                    if (!tick(abandoned)) return false
+                }
             }
+            write(Frame.BlobEnd(sha256(data)))
+            return true
         }
-        write(Frame.BlobEnd(sha256(data)))
-        return true
     }
 
     // One tick, and more while the writer is behind. An abandoned transfer stops waiting and its next chunk stops it.
@@ -71,20 +74,31 @@ class BlobSender(
         const val TICK_MS = 20
         const val BLUETOOTH_CHUNKS_PER_TICK = 16
         const val NETWORK_CHUNKS_PER_TICK = 128
+
+        // ponytail: about 12 MB/s (1024 chunks of about 250 bytes every 20 ms) is the ceiling without a larger chunk
+        // frame, which would be a new frame type and a protocol bump. DT3 on real devices checks it reaches half the
+        // link's rate.
+        const val BULK_CHUNKS_PER_TICK = 1024
         const val BUSY_CHUNKS_PER_TICK = 2
         const val INPUT_QUIET_MS = 250L
 
         /** One Bluetooth tick's worth: a key press queued behind this goes out soon after a working link catches up. */
         const val MAX_BACKLOG = BLUETOOTH_CHUNKS_PER_TICK
 
-        /** How many chunks one tick may send: few while the phone is sending input, then by what carries the link. */
+        /**
+         * How many chunks one tick may send: few while the phone is sending input, on every link and socket, so input
+         * never competes with more than it did; then by what carries the link. Only the transfer socket of a network
+         * link ([bulk]) gets [BULK_CHUNKS_PER_TICK]; Bluetooth and the control link keep theirs.
+         */
         fun budget(
             transport: Transport,
             sinceInputMs: Long,
+            bulk: Boolean = false,
         ): Int =
             when {
                 sinceInputMs < INPUT_QUIET_MS -> BUSY_CHUNKS_PER_TICK
                 transport == Transport.BLUETOOTH -> BLUETOOTH_CHUNKS_PER_TICK
+                bulk -> BULK_CHUNKS_PER_TICK
                 else -> NETWORK_CHUNKS_PER_TICK
             }
 

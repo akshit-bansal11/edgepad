@@ -1,3 +1,4 @@
+using System.Net.NetworkInformation;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -30,7 +31,7 @@ internal sealed partial class Shell : IDisposable
     /// </summary>
     private static readonly TimeSpan QuietAfterForget = TimeSpan.FromSeconds(30);
 
-    /// <summary>The most files one "Send a file" pick sends, as on Windows and Android.</summary>
+    /// <summary>The most files one "Send a file" pick or one drop sends, as on Windows and Android.</summary>
     private const int MaxSendFiles = 100;
 
     /// <summary>How long a desktop with no tray host at start gets for one to appear before the window is shown.</summary>
@@ -51,6 +52,7 @@ internal sealed partial class Shell : IDisposable
     private NetworkServer? network;
     private Tray? tray;
     private TransferCard? card;
+    private DropCircle? dropCircle;
     private FallbackWindow? fallback;
     private Timer? updateTimer;
     private volatile IClassicDesktopStyleApplicationLifetime? lifetime;
@@ -240,6 +242,7 @@ internal sealed partial class Shell : IDisposable
                 tray?.SetStatus(now);
                 fallback?.SetStatus(now);
                 ShowProblem();
+                ArmDropCircle();
             });
         }
     }
@@ -316,16 +319,20 @@ internal sealed partial class Shell : IDisposable
             () => networkHint,
             () => ClipboardSetting.Enabled,
             () => NotifySetting.Enabled,
+            () => PhoneNotifySetting.Shared.Enabled,
             () => LinuxDashboard.Shared?.Settings.Flag(IntegrationSettings.Developer) == true,
             () => autostart.Enabled,
             () => updateSetting.Enabled,
             () => qrSetting.Enabled,
+            () => WakeSetting.Shared.Enabled,
+            () => DropCircleSetting.Shared.Enabled,
             () => _ = Guard(ShowSecurityAsync),
             () => _ = Guard(ShowMacrosAsync),
             () => _ = Guard(PickAndSendAsync),
             () => _ = Guard(ToggleNetworkAsync),
             () => _ = Guard(ToggleClipboardAsync),
             () => _ = Guard(ToggleNotifyAsync),
+            () => _ = Guard(TogglePhoneNotifyAsync),
             () => _ = Guard(ToggleDeveloperAsync),
             () => LinuxDashboard.Shared?.ShowWindow(developer: true),
             () => _ = Guard(ToggleAutostartAsync),
@@ -336,6 +343,8 @@ internal sealed partial class Shell : IDisposable
             () => card?.ShowAgain(),
             PairPhone,
             () => _ = Guard(ToggleQrAsync),
+            () => _ = Guard(ToggleWakeAsync),
+            () => _ = Guard(ToggleDropCircleAsync),
             () => _ = Guard(QuitFromMenuAsync));
         if (LinuxDashboard.Shared is { } shared)
         {
@@ -351,11 +360,16 @@ internal sealed partial class Shell : IDisposable
             sending => server?.ResumeTransfer(sending) == true,
             sending => server?.StopTransfer(sending));
         LinuxTransfers.Feed.Changed += view => Dispatcher.UIThread.Post(() => tray?.SetTransfers(view.Phase == TransferPhase.Running));
+        dropCircle = new DropCircle(paths => _ = Task.Run(() => SendCapped(paths)));
         menu.SetStatus(status);
         menu.Attach(app);
         if (lifetime is not null)
         {
-            lifetime.Exit += (_, _) => menu.Dispose();
+            lifetime.Exit += (_, _) =>
+            {
+                dropCircle?.Arm(null);
+                menu.Dispose();
+            };
         }
 
         ready = true;
@@ -364,6 +378,7 @@ internal sealed partial class Shell : IDisposable
         Step(CheckInput, "Input check");
         Step(ApplyNetwork, "Wi-Fi and USB");
         Step(ShowProblem, "Problem row");
+        Step(ArmDropCircle, "Drop circle");
         _ = Guard(() => ShowFallbackIfNoTrayAsync(hooks));
 
         // Once now and then daily, as on Windows and the Mac, unless the owner turned it off.
@@ -556,6 +571,79 @@ internal sealed partial class Shell : IDisposable
         RefreshViews();
     }
 
+    /// <summary>The Show phone notifications switch. Default off; sessions follow it and phones are told, since phonenotify follows it.</summary>
+    private async Task TogglePhoneNotifyAsync()
+    {
+        var saved = PhoneNotifySetting.Shared.Flip();
+        Annotator.FeaturesChanged();
+        if (!saved)
+        {
+            await Dialogs.Inform(null, LinuxStrings.Error_NotSavedAfterRestart);
+        }
+
+        RefreshViews();
+    }
+
+    /// <summary>
+    /// The wake switch: it only decides whether phones are told this laptop's hardware address (TEXT 51) and named wake.
+    /// Turned on, it says when a wired adapter's Wake-on-LAN is off, or could not be read, with the command to run; Edgepad
+    /// never changes the adapter itself.
+    /// </summary>
+    private async Task ToggleWakeAsync()
+    {
+        var saved = WakeSetting.Shared.Flip();
+        Annotator.FeaturesChanged();
+        RefreshViews();
+        if (!saved)
+        {
+            await Dialogs.Inform(null, LinuxStrings.Error_NotSavedAfterRestart);
+        }
+
+        if (WakeSetting.Shared.Enabled && await Task.Run(WakeAdvice) is { } advice)
+        {
+            await Dialogs.Inform(null, advice);
+        }
+    }
+
+    /// <summary>The drop circle's watch follows the phone and the switch. UI thread.</summary>
+    private void ArmDropCircle() =>
+        dropCircle?.Arm(DropCircleSetting.Shared.Enabled && server?.ConnectedPhone is { Length: > 0 } phone ? phone : null);
+
+    /// <summary>The Drop circle switch. It acts at once, whether or not it could be saved.</summary>
+    private async Task ToggleDropCircleAsync()
+    {
+        var saved = DropCircleSetting.Shared.Flip();
+        ArmDropCircle();
+        RefreshViews();
+        if (!saved)
+        {
+            await Dialogs.Inform(null, LinuxStrings.Error_NotSavedAfterRestart);
+        }
+    }
+
+    /// <summary>What to tell the owner about each wired adapter, or null when all wake on a magic packet. Runs ethtool: off the UI thread.</summary>
+    private static string? WakeAdvice()
+    {
+        var wired = NetworkInterface.GetAllNetworkInterfaces()
+            .Where(n => n.NetworkInterfaceType == NetworkInterfaceType.Ethernet && n.GetPhysicalAddress().GetAddressBytes().Any(b => b != 0))
+            .Select(n => n.Name);
+        foreach (var adapter in wired)
+        {
+            var on = Proc.Run("ethtool", [adapter]) is { } result ? WakeSetting.MagicPacketOn(result.Output) : null;
+            if (on == false)
+            {
+                return Say.Format(LinuxStrings.Wake_Off, adapter, WakeSetting.Command(adapter));
+            }
+
+            if (on is null)
+            {
+                return Say.Format(LinuxStrings.Wake_Check, WakeSetting.Command(adapter));
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Start at login: writes or removes the autostart entry, and says so when it could not.</summary>
     private Task ToggleAutostartAsync() => ApplyAutostartAsync(!autostart.Enabled);
 
@@ -731,6 +819,7 @@ internal sealed partial class Shell : IDisposable
     private void ApplyNetwork()
     {
         var net = network ?? throw new InvalidOperationException("The network server was never created");
+        Server.HangUpNetwork();
         var config = networkSettings.Load();
         if (!config.Enabled)
         {
@@ -779,9 +868,15 @@ internal sealed partial class Shell : IDisposable
             owner.Close();
         }
 
+        SendCapped(paths);
+    }
+
+    /// <summary>Sends what the owner picked or dropped, up to the limit. Any thread; a folder is walked on it.</summary>
+    private void SendCapped(List<string> paths)
+    {
         if (paths.Count > MaxSendFiles)
         {
-            Log.Write($"{paths.Count - MaxSendFiles} picked files were left out: at most {MaxSendFiles} go in one send.");
+            Log.Write($"{paths.Count - MaxSendFiles} picked or dropped files were left out: at most {MaxSendFiles} go in one send.");
         }
 
         Send(paths.Take(MaxSendFiles).ToList());

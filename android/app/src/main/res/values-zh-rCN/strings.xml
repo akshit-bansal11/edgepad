@@ -545,6 +545,11 @@
   <string name="unavailable_no_permission">笔记本尚未允许此操作。</string>
   <string name="capture_recording_laptop">正在笔记本上录制</string>
   <string name="xfer_send">发送文件</string>
+  <string name="xfer_send_folder">发送文件夹</string>
+  <string name="xfer_folders_need_both">子文件夹需要两台设备都安装 Edgepad 5.5。</string>
+  <string name="xfer_folder_too_many">此文件夹中的文件太多，无法发送</string>
+  <string name="xfer_folder_skipped">此文件夹中未发送的项目：%1$d</string>
+  <string name="xfer_folder_empty">此文件夹中没有可发送的文件</string>
   <string name="xfer_sending">正在发送 %1$s · %2$d%%</string>
   <string name="xfer_receiving">正在接收 %1$s · %2$d%%</string>
   <string name="xfer_done">已保存 %1$s</string>
@@ -579,6 +584,9 @@
   <string name="notify_channel">笔记本通知</string>
   <string name="notify_setting">显示笔记本通知</string>
   <string name="notify_setting_hint">笔记本通知需要在笔记本的 Edgepad 菜单中打开同一开关。</string>
+  <string name="phone_notify_setting">将手机通知发送到笔记本</string>
+  <string name="phone_notify_access">Edgepad 需要通知使用权；如果 Android 阻止，请在 Edgepad 的应用信息页点按 ⋮，然后选择“允许受限制的设置”。</string>
+  <string name="auto_lock">手机断开时锁定笔记本</string>
   <string name="whats_new_title">新功能</string>
   <string name="whats_new_done">关闭</string>
   <string name="whats_new_542_looks">每个浮层都有了新样式，可分别设置字体、大小、布局和颜色。</string>
@@ -587,6 +595,8 @@
   <string name="macros_all">全部</string>
   <string name="macros_scene_launch">全部启动</string>
   <string name="macros_scene_chip">场景 %1$s</string>
+  <string name="macros_search_hint">搜索宏</string>
+  <string name="macros_no_match">没有匹配的宏</string>
   <string name="surface_next_player">下一个播放器</string>
   <string name="surface_previous_player">上一个播放器</string>
   <string name="annotate_tool_shapes">形状</string>

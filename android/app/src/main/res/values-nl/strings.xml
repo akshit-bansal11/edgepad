@@ -550,6 +550,11 @@
   <string name="unavailable_no_permission">De laptop heeft dit nog niet toegestaan.</string>
   <string name="capture_recording_laptop">Opnemen op de laptop</string>
   <string name="xfer_send">Bestand verzenden</string>
+  <string name="xfer_send_folder">Map verzenden</string>
+  <string name="xfer_folders_need_both">Submappen vragen Edgepad 5.5 op beide apparaten.</string>
+  <string name="xfer_folder_too_many">Deze map heeft te veel bestanden om te verzenden</string>
+  <string name="xfer_folder_skipped">Niet verzonden uit deze map: %1$d</string>
+  <string name="xfer_folder_empty">Deze map heeft geen bestanden om te verzenden</string>
   <string name="xfer_sending">%1$s wordt verzonden · %2$d%%</string>
   <string name="xfer_receiving">%1$s wordt ontvangen · %2$d%%</string>
   <string name="xfer_done">%1$s opgeslagen</string>
@@ -591,6 +596,9 @@
   <string name="notify_channel">Laptopmeldingen</string>
   <string name="notify_setting">Laptopmeldingen tonen</string>
   <string name="notify_setting_hint">Laptopmeldingen hebben dezelfde schakelaar nodig in het Edgepad-menu van de laptop.</string>
+  <string name="phone_notify_setting">Telefoonmeldingen naar laptop sturen</string>
+  <string name="phone_notify_access">Edgepad heeft meldingstoegang nodig; als Android die blokkeert, tik je in de app-info van Edgepad op ⋮ en kies je Beperkte instellingen toestaan.</string>
+  <string name="auto_lock">Laptop vergrendelen als de telefoon wegvalt</string>
   <string name="whats_new_title">Nieuw</string>
   <string name="whats_new_done">Sluiten</string>
   <string name="whats_new_542_looks">Elke overlay heeft nieuwe stijlen, met een eigen lettertype, grootte, indeling en kleuren.</string>
@@ -599,6 +607,8 @@
   <string name="macros_all">Alle</string>
   <string name="macros_scene_launch">Alles starten</string>
   <string name="macros_scene_chip">Scène %1$s</string>
+  <string name="macros_search_hint">Macro’s zoeken</string>
+  <string name="macros_no_match">Geen macro’s gevonden</string>
   <string name="surface_next_player">Volgende speler</string>
   <string name="surface_previous_player">Vorige speler</string>
   <string name="annotate_tool_shapes">Vormen</string>

@@ -11,6 +11,8 @@ using Edgepad.Gamepad;
 using Edgepad.Injection;
 using Edgepad.Macros;
 using Edgepad.Net;
+using Edgepad.Notify;
+using Edgepad.Security;
 using Edgepad.Transfer;
 using Edgepad.Trust;
 
@@ -45,7 +47,9 @@ internal sealed class SessionHost(
     Action<string, ulong, ulong>? onFileProgress = null,
     Action<string, XferCode>? onFileFailed = null,
     WindowsIntegrations? integrations = null,
-    Action<bool, bool>? onTransferPaused = null) : IDisposable
+    Action<bool, bool>? onTransferPaused = null,
+    NotifyHooks? notify = null,
+    Func<bool>? wakeOn = null) : IDisposable
 {
     // Joined at exit so the session's own cleanup, which releases held keys and buttons, gets to run.
     private static readonly TimeSpan ExitGrace = TimeSpan.FromSeconds(2);
@@ -67,6 +71,9 @@ internal sealed class SessionHost(
     // phone's address. They are bounded like TcpLinkListener's unauthenticated sockets, whose count ends once the link layer
     // has proved the phone's key, before this host sees the socket.
     private readonly ConcurrentDictionary<Session, string> awaiting = new();
+
+    // Laptop-level, not per session: a lost link's countdown outlives the session that lost it.
+    private readonly AutoLock autoLock = new();
 
     /// <summary>The connected phone's address, or null.</summary>
     public string? CurrentAddress => admission.CurrentAddress;
@@ -177,7 +184,25 @@ internal sealed class SessionHost(
             var platform = new WindowsPlatform(injector, pad, speakers, microphone, brightness, media, display, overlay, annotator);
             var dispatcher = new Dispatcher(platform, macros);
             session = new Session(
-                link, trust, pin, askTrust, injector, pad, dispatcher, annotator, speakers, microphone, brightness, media, display, macros, foreground, identity, clipboard, shareClipboard, onMacroAdded, StatusFor(link), OnAdmitted, OnSessionEnded, LiveFor, path => onFileArrived?.Invoke(path), onFileProgress, onFileFailed, integrations, onTransferPaused);
+                link, trust, pin, askTrust, injector, pad, dispatcher, annotator, speakers, microphone, brightness, media, display, macros, foreground, identity, clipboard, shareClipboard, onMacroAdded, StatusFor(link), OnAdmitted, OnSessionEnded, LiveFor, path => onFileArrived?.Invoke(path), onFileProgress, onFileFailed, integrations, onTransferPaused, notify, wakeOn);
+            platform.NotifyRequested = session.SetNotify;
+
+            // CONTROL 15 counts only from the connected phone, never from a candidate or a replaced one still unwinding.
+            var own = session;
+            dispatcher.AutoLock = on =>
+            {
+                if (ReferenceEquals(Live(), own))
+                {
+                    autoLock.SetEnabled(on);
+                }
+            };
+            dispatcher.PhoneNamed = address =>
+            {
+                if (ReferenceEquals(Live(), own))
+                {
+                    autoLock.Named(address);
+                }
+            };
 
             // A dedicated thread, not the thread pool: the read loop blocks for the life of the connection,
             // and input is injected from this thread directly, so nothing queues behind other work.
@@ -273,7 +298,7 @@ internal sealed class SessionHost(
     /// Sends a file to the connected phone, on a pool thread. Null when no phone is connected; otherwise how it ended
     /// (<see cref="XferCode.Saved"/> is a file the phone has whole and checked). A file that cannot be read faults the task.
     /// </summary>
-    public Task<XferCode?> SendFile(string path, Action<ulong>? progress = null, CancellationToken cancel = default)
+    public Task<XferCode?> SendFile(string path, Action<ulong>? progress = null, string? wireName = null, CancellationToken cancel = default)
     {
         Session? session;
         lock (gate)
@@ -283,11 +308,23 @@ internal sealed class SessionHost(
 
         return session is null
             ? Task.FromResult<XferCode?>(null)
-            : Task.Run(() => (XferCode?)session.SendFile(path, cancel, progress), CancellationToken.None);
+            : Task.Run(() => (XferCode?)session.SendFile(path, cancel, progress, wireName), CancellationToken.None);
     }
 
-    /// <summary>Raised, on the thread the session ended on, when the connected phone's session ends.</summary>
-    public event Action? ConnectedEnded;
+    /// <summary>True when the connected phone named FEATURE folders; false with no phone.</summary>
+    public bool FoldersOn => Live()?.FoldersOn == true;
+
+    /// <summary>Tells the connected phone a folder's files follow (TEXT 50). False when no phone is connected.</summary>
+    public bool AnnounceFolder(string announcement)
+    {
+        if (Live() is not { } session)
+        {
+            return false;
+        }
+
+        session.AnnounceFolder(announcement);
+        return true;
+    }
 
     private Session? Live()
     {
@@ -296,6 +333,9 @@ internal sealed class SessionHost(
             return connected;
         }
     }
+
+    /// <summary>Raised, on the thread the session ended on, when the connected phone's session ends.</summary>
+    public event Action? ConnectedEnded;
 
     /// <summary>Holds the file moving in this direction; false when none moves, it is held, or no phone is connected.</summary>
     public bool PauseTransfer(bool sending) => Live()?.PauseTransfer(sending) == true;
@@ -355,6 +395,7 @@ internal sealed class SessionHost(
             previous.Dispose();
         }
 
+        autoLock.Admitted(session.Address);
         return true;
     }
 
@@ -365,7 +406,7 @@ internal sealed class SessionHost(
     /// </summary>
     private void OnSessionEnded(Session session)
     {
-        sessionThreads.TryRemove(session, out _);
+        var admitted = sessionThreads.TryRemove(session, out _);
         _ = awaiting.TryRemove(session, out _);
         var wasConnected = false;
         lock (gate)
@@ -377,12 +418,24 @@ internal sealed class SessionHost(
             }
         }
 
+        autoLock.Ended(session.Address, EndOf(admitted, wasConnected, session.SaidGoodbye, session.HungUp));
         onEnded(() => admission.Ended(session));
         if (wasConnected)
         {
             ConnectedEnded?.Invoke();
         }
     }
+
+    /// <summary>
+    /// How a session ended, for auto-lock. Only the connected phone's link dropping with no GOODBYE and no hang-up from this
+    /// laptop is <see cref="SessionEnd.Lost"/>. A hang-up (a forgotten phone, a hold, quitting) counts as refused.
+    /// </summary>
+    internal static SessionEnd EndOf(bool admitted, bool wasConnected, bool saidGoodbye, bool hungUp) =>
+        !admitted ? SessionEnd.NoHandshake
+        : !wasConnected ? SessionEnd.Replaced
+        : saidGoodbye ? SessionEnd.Goodbye
+        : hungUp ? SessionEnd.Refused
+        : SessionEnd.Lost;
 
     /// <summary>
     /// Hangs up on the connected phone and refuses every new connection for <paramref name="quiet"/>, never
@@ -405,13 +458,25 @@ internal sealed class SessionHost(
     /// </summary>
     public void Resume() => admission.Resume();
 
+    /// <summary>
+    /// Hangs up on the connected phone if Wi-Fi or USB carries it. Called before the network server stops or starts again, which
+    /// closes those links: from here the owner is at this laptop, and auto-lock must not take it for a lost phone.
+    /// </summary>
+    public void HangUpNetwork()
+    {
+        if (Live() is { OnNetwork: true } session)
+        {
+            session.HangUp();
+        }
+    }
+
     // Outside the admission lock. Not cleared here: each session's own exit does that, and posts the status when
     // it does.
     private static void End(List<Session> sessions)
     {
         foreach (var session in sessions)
         {
-            session.Dispose();
+            session.HangUp();
         }
     }
 
@@ -429,6 +494,7 @@ internal sealed class SessionHost(
         // released in Session.Run's finally on those background threads, and the process can exit before it runs,
         // leaving Alt or a mouse button held down in Windows. One budget for all of them, not one each.
         End(ending);
+        autoLock.Dispose();
         var waited = Stopwatch.StartNew();
         foreach (var thread in threads)
         {

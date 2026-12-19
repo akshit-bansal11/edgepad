@@ -419,6 +419,12 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Añadir macro</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Buscar macros</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
   <data name="Macro_Full" xml:space="preserve">
     <value>Macros: {0} de {0}</value>
   </data>
@@ -689,8 +695,11 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Este portátil no tiene dirección de red. Conéctalo a una red Wi-Fi e inténtalo de nuevo.</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>Las subcarpetas necesitan Edgepad 5.5 en ambos dispositivos.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>{0} omitido: vacío, inexistente o de más de 2 GB.</value>
+    <value>{0} omitido: vacío o inexistente.</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>El teléfono lo rechazó. Puede que no tenga espacio.</value>
@@ -730,6 +739,9 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   </data>
   <data name="Menu_Group_Clipboard" xml:space="preserve">
     <value>&amp;Portapapeles</value>
+  </data>
+  <data name="Menu_Group_Notifications" xml:space="preserve">
+    <value>&amp;Notificaciones</value>
   </data>
   <data name="Menu_Group_Connections" xml:space="preserve">
     <value>Cone&amp;xiones</value>
@@ -920,5 +932,35 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   </data>
   <data name="Menu_QrPairing" xml:space="preserve">
     <value>Vincular con código &amp;QR</value>
+  </data>
+  <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
+    <value>Mostrar &amp;notificaciones del teléfono</value>
+  </data>
+  <data name="Menu_SendLaptopNotifications" xml:space="preserve">
+    <value>Enviar notificaciones del portátil al &amp;teléfono</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Responder</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Enviar</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Este portátil se bloquea en {0} segundos.</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>&amp;Círculo para soltar</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Enviar a {0}</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Permitir que el teléfono &amp;despierte este portátil</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>El teléfono podrá activar este portátil desde la suspensión por Wi-Fi o Ethernet. Windows pedirá permisos de administrador para activar Wake on Magic Packet en los adaptadores de red de este portátil. Al desactivarlo, vuelven a como estaban.</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>No se pudo cambiar el ajuste de activación de los adaptadores de red.</value>
   </data>
 </root>

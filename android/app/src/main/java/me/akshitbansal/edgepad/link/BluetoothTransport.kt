@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.link
 
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothSocket
+import me.akshitbansal.edgepad.link.net.LinkKeys
 import me.akshitbansal.edgepad.link.net.Sas
 import me.akshitbansal.edgepad.protocol.ProtocolConstants
 import java.io.IOException
@@ -16,12 +17,21 @@ private const val BLUETOOTH_PACE_MS = 8
  */
 class BluetoothTransport(
     private val device: BluetoothDevice,
+    private val phoneId: () -> ByteArray,
 ) : LinkTransport {
     @Volatile private var socket: BluetoothSocket? = null
 
     @Volatile private var closed = false
 
     override val writePaceMs: Int get() = BLUETOOTH_PACE_MS
+
+    // An id that cannot be saved costs only this link's TEXT 58, never the link.
+    override fun linkId(): String? =
+        try {
+            LinkKeys.hex(phoneId())
+        } catch (e: IOException) {
+            null
+        }
 
     override fun open(
         showCode: (Sas) -> Unit,

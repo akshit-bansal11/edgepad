@@ -75,6 +75,21 @@
   <data name="Menu_Notifications" xml:space="preserve">
     <value>Bildirimleri telefonda göster</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Telefon bildirimlerini göster</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Yanıtla</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Gönder</value>
+  </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>Telefon bağlantısı kesildi</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Bu dizüstü bilgisayar {0} saniye içinde kilitlenecek.</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>Telefonlar bu bilgisayarı bulabilsin mi?</value>
   </data>
@@ -231,6 +246,15 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>Bağlı telefon yok. Telefonu bağlayın, sonra dosyayı yeniden gönderin.</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>Alt klasörler için iki cihazda da Edgepad 5.5 gerekir.</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>Bir klasör en fazla {0} dosya içerebilir.</value>
+  </data>
+  <data name="Send_FolderSkipped" xml:space="preserve">
+    <value>Bu klasörden gönderilmeyen: {0}</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>{0} telefona gönderildi.</value>
   </data>
@@ -363,6 +387,12 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   </data>
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Makro ekle</value>
+  </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Makro ara</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} / {1}</value>
   </data>
   <data name="Macro_New" xml:space="preserve">
     <value>Yeni makro</value>
@@ -676,5 +706,20 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>Diğer sahnelerin uygulamalarını kapat</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Telefonun bu dizüstünü uyandırmasına izin ver</value>
+  </data>
+  <data name="Wake_Off" xml:space="preserve">
+    <value>{0} için Wake-on-LAN kapalı. Açmak için terminalde şunu çalıştırın: {1}</value>
+  </data>
+  <data name="Wake_Check" xml:space="preserve">
+    <value>Telefon bu dizüstünü uyandıramıyorsa terminalde şunu çalıştırın: {0}</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Bırakma dairesi</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>{0} cihazına gönder</value>
   </data>
 </root>

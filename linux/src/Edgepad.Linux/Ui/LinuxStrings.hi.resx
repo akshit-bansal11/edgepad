@@ -75,6 +75,21 @@
   <data name="Menu_Notifications" xml:space="preserve">
     <value>फ़ोन पर सूचनाएँ दिखाएँ</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>फ़ोन की सूचनाएँ दिखाएँ</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>जवाब दें</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>भेजें</value>
+  </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>फ़ोन डिस्कनेक्ट हो गया</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>यह लैपटॉप {0} सेकंड में लॉक होगा।</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>फ़ोन को यह लैपटॉप ढूंढने दें?</value>
   </data>
@@ -231,6 +246,15 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>कोई फ़ोन कनेक्ट नहीं है। उसे कनेक्ट करें, फिर फ़ाइल दोबारा भेजें।</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>सब-फ़ोल्डर के लिए दोनों डिवाइस पर Edgepad 5.5 चाहिए।</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>एक फ़ोल्डर में अधिकतम {0} फ़ाइलें हो सकती हैं।</value>
+  </data>
+  <data name="Send_FolderSkipped" xml:space="preserve">
+    <value>इस फ़ोल्डर से नहीं भेजे गए: {0}</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>{0} फ़ोन पर भेज दी गई।</value>
   </data>
@@ -367,6 +391,12 @@
   </data>
   <data name="Macro_AddButton" xml:space="preserve">
     <value>मैक्रो जोड़ें</value>
+  </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>मैक्रो खोजें</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{1} में से {0}</value>
   </data>
   <data name="Macro_New" xml:space="preserve">
     <value>नया मैक्रो</value>
@@ -680,5 +710,20 @@
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>दूसरे सीन के ऐप बंद करें</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>फ़ोन को इस लैपटॉप को स्लीप से जगाने दें</value>
+  </data>
+  <data name="Wake_Off" xml:space="preserve">
+    <value>{0} के लिए Wake-on-LAN बंद है। इसे चालू करने के लिए टर्मिनल में यह चलाएँ: {1}</value>
+  </data>
+  <data name="Wake_Check" xml:space="preserve">
+    <value>अगर आपका फ़ोन इस लैपटॉप को नहीं जगा पाता, तो टर्मिनल में यह चलाएँ: {0}</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>ड्रॉप सर्कल</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>{0} को भेजें</value>
   </data>
 </root>

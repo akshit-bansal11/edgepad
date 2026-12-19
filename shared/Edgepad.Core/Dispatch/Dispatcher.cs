@@ -5,9 +5,11 @@ using Edgepad.Blob;
 using Edgepad.Capture;
 using Edgepad.Macros;
 using Edgepad.Media;
+using Edgepad.Notify;
 using Edgepad.Power;
 using Edgepad.Protocol;
 using Edgepad.Transfer;
+using Edgepad.Trust;
 
 namespace Edgepad.Dispatch;
 
@@ -76,6 +78,18 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
     /// <summary>Told when the phone starts (true) or cancels (false) a speed test; set by the session; without one, or for a value above 1, the frame is dropped and counted.</summary>
     public Action<bool>? SpeedTest { get; set; }
 
+    /// <summary>Told the phone's AUTO_LOCK (true on); set by the session; without one, or for a value above 1, the frame is dropped and counted.</summary>
+    public Action<bool>? AutoLock { get; set; }
+
+    /// <summary>
+    /// Told the <c>link:</c> address a phone on Bluetooth says it has on a network link (TEXT 58); set by the host; without one, or
+    /// for a malformed id, the frame is dropped and counted. The phone's own word, so it is never used for trust.
+    /// </summary>
+    public Action<string>? PhoneNamed { get; set; }
+
+    /// <summary>Told when the phone sends GOODBYE, so its session ends as a goodbye and never as a lost link; without one, the action is dropped and counted.</summary>
+    public Action? Goodbye { get; set; }
+
     /// <summary>
     /// Takes a TEXT PERM_ANSWER (<c>id/a</c> or <c>id/d</c>) and says whether it answered an approval that waits. Set by the session
     /// (the permission broker's <c>Answer</c>); without one, or when it returns false, the frame is dropped and counted.
@@ -121,6 +135,48 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
     /// </summary>
     public Action<int>? MediaSwitch { get; set; }
 
+    /// <summary>The FEATURE tokens the phone named in TEXT 49 PHONE_FEATURES. Empty for a phone that never sent it, an old phone.</summary>
+    public IReadOnlySet<string> PhoneFeatures { get; private set; } = new HashSet<string>();
+
+    /// <summary>FEATURE bigfiles is in force: this laptop always names it, so it is the phone's say. The link kind then decides the cap.</summary>
+    public bool BigFilesOn => PhoneFeatures.Contains(Feature.BigFiles);
+
+    /// <summary>The phone named FEATURE folders. The session passes this to <see cref="TransferReceiver"/> as its own folders check once it names the feature in TEXT 9 too; until then folders stay dark.</summary>
+    public bool FoldersOn => PhoneFeatures.Contains(Feature.Folders);
+
+    /// <summary>
+    /// Whether this laptop names FEATURE macrolist in its TEXT 9. Set by the session that names it; until then the paged
+    /// list stays off whatever the phone says.
+    /// </summary>
+    public bool OffersMacroList { get; set; }
+
+    /// <summary>
+    /// FEATURE macrolist is in force: both sides named it. The phone then pages the list (TEXT 53 to 56) and the session no
+    /// longer sends it the old grid's TEXT 44. Off, TEXT 53, 55 and 56 are dropped and counted.
+    /// </summary>
+    public bool MacroListOn => OffersMacroList && PhoneFeatures.Contains(Feature.MacroList);
+
+    /// <summary>
+    /// Shows a phone notification (BLOB 9). Set by the session only while this laptop's own switch is on, which is also when it
+    /// names FEATURE phonenotify; the blob is taken only once the phone named it too. Otherwise it is drained, dropped and counted.
+    /// </summary>
+    public Action<PhoneNotification>? ShowPhoneNotification { get; set; }
+
+    /// <summary>FEATURE phonenotify is in force: this laptop's switch is on (<see cref="ShowPhoneNotification"/> is set) and the phone named it.</summary>
+    public bool PhoneNotifyOn => ShowPhoneNotification is not null && PhoneFeatures.Contains(Feature.PhoneNotify);
+
+    /// <summary>
+    /// Answers a TEXT 53 ask (start, folder, query) with one TEXT 54 page. Set by the session, which holds the list, like
+    /// <see cref="OpenApps"/>; without one the ask is dropped and counted.
+    /// </summary>
+    public Action<int, int, string>? MacroListAsk { get; set; }
+
+    /// <summary>
+    /// Sends the icons a TEXT 56 asked for (side, macro indexes), through the same chunks as WANT_ICONS. Set by the session;
+    /// without one the ask is dropped and counted.
+    /// </summary>
+    public Action<int, IReadOnlyList<int>>? MacroIconsAsk { get; set; }
+
     /// <summary>
     /// Answers SCREEN_PEEK with one picture of the screen; false when one is already on its way. Set by the session on a
     /// laptop that can; without one, the action is dropped and counted.
@@ -153,10 +209,27 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
     private bool recording;
     private long recordingSince;
 
+    /// <summary>Phone notification blobs, kept apart from the clipboard's; made on the first one.</summary>
+    private BlobReceiver? notifications;
+
+    /// <summary>The blob in progress is a phone notification, so its chunks and end go to <see cref="notifications"/>.</summary>
+    private bool notificationBlob;
+
+    /// <summary>The label of the notification blob in progress, held only until its end.</summary>
+    private string notificationLabel = "";
+
     /// <summary>When the phone last sent input, by <see cref="Environment.TickCount64"/>: a capture on its way slows down for it.</summary>
     public long LastInputMs => Interlocked.Read(ref lastInput);
 
     private long lastInput;
+
+    /// <summary>
+    /// When someone last used the phone's pointer, keys or pad, by <see cref="Environment.TickCount64"/>; zero before any. Text does
+    /// not count, as it does for <see cref="LastInputMs"/>: the phone sends some on its own, as soon as it connects.
+    /// </summary>
+    public long LastUsedMs => Interlocked.Read(ref lastUsed);
+
+    private long lastUsed;
 
     /// <summary>How evenly this session's Move frames arrived; the session logs it when it ends.</summary>
     public PointerCadence Cadence { get; } = new();
@@ -171,7 +244,12 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
     {
         if (frame is Move or PointerButton or Scroll or Zoom or Key or PadState or Pen or Text)
         {
-            Interlocked.Exchange(ref lastInput, Environment.TickCount64);
+            var now = Environment.TickCount64;
+            Interlocked.Exchange(ref lastInput, now);
+            if (frame is not Text)
+            {
+                Interlocked.Exchange(ref lastUsed, now);
+            }
         }
 
         if (frame is Move)
@@ -218,6 +296,18 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         Text t when t.Kind == (byte)TextKind.AppAdd => AddApp(t.Value),
         // A scene by its folder number, 1..12, and nothing else: what the scene opens is this laptop's list.
         Text t when t.Kind == (byte)TextKind.SceneRun => MacroWire.TryParseScene(t.Value, out var folder) && macros.LaunchScene(folder),
+        Text t when t.Kind == (byte)TextKind.PhoneFeatures => Do(() => PhoneFeatures = t.Value.Split('/').ToHashSet(StringComparer.Ordinal)),
+        Text t when t.Kind == (byte)TextKind.LinkId =>
+            PhoneNamed is { } named && PairedLinks.IsDeviceId(t.Value) && Do(() => named(PairedLinks.AddressOf(t.Value))),
+        // What the sender promises about the folder whose files follow; the receiver checks it against its own caps.
+        Text t when t.Kind == (byte)TextKind.XferFolder => Transfers?.TakeFolder(t.Value) ?? false,
+        // The paged list: a macro by its index in the whole list, and only once both sides named macrolist.
+        Text t when t.Kind == (byte)TextKind.MacroRun =>
+            MacroListOn && MacroWire.TryParseRun(t.Value, out var close, out var index) && (close ? macros.Close(index) : macros.Run(index)),
+        Text t when t.Kind == (byte)TextKind.MacroListAsk =>
+            MacroListOn && MacroListAsk is { } ask && MacroWire.TryParseAsk(t.Value, out var start, out var folder, out var query) && Do(() => ask(start, folder, query)),
+        Text t when t.Kind == (byte)TextKind.MacroIconsAsk =>
+            MacroListOn && MacroIconsAsk is { } icons && MacroWire.TryParseIconsAsk(t.Value, out var side, out var indexes) && Do(() => icons(side, indexes)),
         // Only ever "id/a" or "id/d" for an approval that waits; the broker refuses anything else.
         Text t when t.Kind == (byte)TextKind.PermAnswer => PermAnswer?.Invoke(t.Value) ?? false,
         // Seconds from "+10" or "-15", 1..600; the platform seeks the session it already reports, or drops it.
@@ -234,9 +324,9 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         Pen p => platform.Pen(p),
         // The phone's answer to a capture this laptop sent it. Only the transfer waiting for one takes it.
         FileResult r => Capture?.Take(r) ?? false,
-        BlobBegin b => Clipboard?.Take(b) ?? false,
-        BlobChunk c => Clipboard?.Take(c) ?? false,
-        BlobEnd e => Clipboard?.Take(e) ?? false,
+        BlobBegin b => TakeBlob(b),
+        BlobChunk c => notificationBlob ? Notifications.Take(c) : Clipboard?.Take(c) ?? false,
+        BlobEnd e => notificationBlob ? EndNotification(e) : Clipboard?.Take(e) ?? false,
         XferBegin x => Transfers?.Take(x) ?? false,
         XferChunk x => Transfers?.Take(x) ?? false,
         XferEnd x => Transfers?.Take(x) ?? false,
@@ -245,20 +335,46 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         _ => false,
     };
 
+    /// <summary>The cap is null while phonenotify is not in force, so such a blob is drained before a byte of it is kept.</summary>
+    private BlobReceiver Notifications => notifications ??= new BlobReceiver(
+        _ => PhoneNotifyOn ? NotifyMessage.MaxBytes : null,
+        (_, data, _) => PhoneNotifyOn
+            && ShowPhoneNotification is { } show
+            && PhoneNotification.TryDecode(notificationLabel, data, out var notification)
+            && Do(() => show(notification)));
+
+    /// <summary>A new blob ends any notification blob in progress, as <see cref="BlobReceiver"/> does; BLOB 9 goes apart from the clipboard.</summary>
+    private bool TakeBlob(BlobBegin begin)
+    {
+        notifications?.Reset();
+        notificationBlob = begin.Kind == (byte)BlobKind.PhoneNotification;
+        notificationLabel = notificationBlob ? begin.Label : "";
+        return notificationBlob ? Notifications.Take(begin) : Clipboard?.Take(begin) ?? false;
+    }
+
+    private bool EndNotification(BlobEnd end)
+    {
+        notificationBlob = false;
+        var taken = Notifications.Take(end);
+        notificationLabel = "";
+        return taken;
+    }
+
     private bool Run(byte id)
     {
         // Macros are a block of ids, not one each, so they are checked before the table. The phone names a
         // slot and nothing else: what that slot opens was put there on this laptop, by its own editor or from
         // its own app list, which is the whole reason a phone can be trusted with the button at all.
+        // The block reaches the old grid only; a macro past it is run by TEXT 55.
         var slot = id - (byte)ActionId.MacroBase;
-        if (slot >= 0 && slot < IMacroRunner.MaxMacros)
+        if (slot >= 0 && slot < IMacroRunner.LegacySlots)
         {
             return macros.Run(slot);
         }
 
         // The close block on the same terms: a slot, and the laptop decides what that slot is.
         var closing = id - (byte)ActionId.MacroCloseBase;
-        if (closing >= 0 && closing < IMacroRunner.MaxMacros)
+        if (closing >= 0 && closing < IMacroRunner.LegacySlots)
         {
             return macros.Close(closing);
         }
@@ -296,6 +412,7 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
             ActionId.AppsCancel => Apps?.Cancel() ?? false,
             ActionId.OpenAppsList => OpenApps?.Invoke() ?? false,
             ActionId.ScreenPeek => Annotating?.Invoke() == true && (ScreenPeek?.Invoke() ?? false),
+            ActionId.Goodbye => Goodbye is { } goodbye && Do(goodbye),
             _ => platform.Run(action),
         };
 
@@ -322,7 +439,8 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
             return false;
         }
 
-        AppAddReply?.Invoke(apps.Add(token));
+        // A phone with only the old grid would never show a macro past it, so to that phone the list is full there.
+        AppAddReply?.Invoke(apps.Add(token, MacroListOn ? IMacroRunner.MaxMacros : IMacroRunner.LegacySlots));
         return true;
     }
 
@@ -345,6 +463,7 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         ControlId.DashWatch => DashWatch is { } dash && percent <= MaxDashWatch && Do(() => dash(percent)),
         ControlId.Developer => Developer is { } developer && percent <= 1 && Do(() => developer(percent == 1)),
         ControlId.SpeedTest => SpeedTest is { } speed && percent <= 1 && Do(() => speed(percent == 1)),
+        ControlId.AutoLock => AutoLock is { } autoLock && percent <= 1 && Do(() => autoLock(percent == 1)),
         var id => Enum.IsDefined(id) && platform.Set(id, percent),
     };
 

@@ -565,6 +565,11 @@
   <string name="unavailable_no_permission">The laptop has not allowed this yet.</string>
   <string name="capture_recording_laptop">Recording on the laptop</string>
   <string name="xfer_send">Send a file</string>
+  <string name="xfer_send_folder">Send a folder</string>
+  <string name="xfer_folders_need_both">Sub-folders need Edgepad 5.5 on both devices.</string>
+  <string name="xfer_folder_too_many">This folder has too many files to send</string>
+  <string name="xfer_folder_skipped">Not sent from this folder: %1$d</string>
+  <string name="xfer_folder_empty">This folder has no files to send</string>
   <string name="xfer_sending">Sending %1$s · %2$d%%</string>
   <string name="xfer_receiving">Receiving %1$s · %2$d%%</string>
   <string name="xfer_done">Saved %1$s</string>
@@ -606,6 +611,9 @@
   <string name="notify_channel">Laptop notifications</string>
   <string name="notify_setting">Show laptop notifications</string>
   <string name="notify_setting_hint">Laptop notifications need the same switch turned on in the laptop’s Edgepad menu.</string>
+  <string name="phone_notify_setting">Send phone notifications to laptop</string>
+  <string name="phone_notify_access">Edgepad needs notification access; if Android blocks it, tap ⋮ on Edgepad’s App info page and choose Allow restricted settings.</string>
+  <string name="auto_lock">Lock laptop when the phone drops</string>
   <string name="whats_new_title">What’s new</string>
   <string name="whats_new_done">Close</string>
   <string name="whats_new_542_looks">Every overlay has new styles, with its own font, size, layout and colours.</string>
@@ -615,6 +623,8 @@
   <string name="macros_all">All</string>
   <string name="macros_scene_launch">Launch all</string>
   <string name="macros_scene_chip">Scene %1$s</string>
+  <string name="macros_search_hint">Search macros</string>
+  <string name="macros_no_match">No macros match</string>
   <string name="surface_next_player">Next player</string>
   <string name="surface_previous_player">Previous player</string>
   <string name="annotate_tool_shapes">Shapes</string>

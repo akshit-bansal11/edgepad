@@ -16,6 +16,7 @@ import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import android.widget.TextView
 import me.akshitbansal.edgepad.gamepad.GamepadStore
+import me.akshitbansal.edgepad.hid.HidPairing
 import me.akshitbansal.edgepad.link.AppLinks
 import me.akshitbansal.edgepad.link.BlobRoutes
 import me.akshitbansal.edgepad.link.ClipboardShare
@@ -60,7 +61,9 @@ import me.akshitbansal.edgepad.screens.ControlsPopup
 import me.akshitbansal.edgepad.screens.DeviceRef
 import me.akshitbansal.edgepad.screens.DeviceSource
 import me.akshitbansal.edgepad.screens.GamepadScreen
+import me.akshitbansal.edgepad.screens.HidScreen
 import me.akshitbansal.edgepad.screens.LiveBatteries
+import me.akshitbansal.edgepad.screens.MacroListScreen
 import me.akshitbansal.edgepad.screens.MacroScreen
 import me.akshitbansal.edgepad.screens.PermissionSheet
 import me.akshitbansal.edgepad.screens.PickerScreen
@@ -172,6 +175,7 @@ class MainActivity :
         RECONNECTING,
         PIN,
         PAIR_CODE,
+        HID,
     }
 
     /**
@@ -259,6 +263,12 @@ class MainActivity :
     /** The Presenter screen while it is the screen: the volume keys step its slides, and only while it is. */
     internal var presenter: PresenterScreen? = null
 
+    /** The Bluetooth keyboard and mouse page while it is the screen: registered with the system only then. */
+    internal var hidPage: HidScreen? = null
+
+    /** The page's permissions were refused once: Allow then opens the app's system settings instead. */
+    internal var hidRefused = false
+
     /** The System and Developer pages while they are the screen, so a new sample or list can be handed to them. */
     internal var systemHub: SystemHub? = null
     internal var systemScreen: SystemScreen? = null
@@ -284,6 +294,9 @@ class MainActivity :
 
     /** The macro grid while it is the screen, so a new list or a finished icon can be handed to it. */
     internal var macros: MacroScreen? = null
+
+    /** The paged macro list while it is the screen, for a laptop that pages it (FEATURE macrolist on both ends). */
+    internal var macroList: MacroListScreen? = null
 
     /** True from MACROS_WATCH until the one MACROS_UNWATCH that answers it, however the grid is left. */
     internal var watchingMacros = false
@@ -435,7 +448,7 @@ class MainActivity :
             override fun run() {
                 when (lingerAction(LinkHooks.sharing.get())) {
                     LingerAction.WAIT -> handler.postDelayed(this, SHARE_RECHECK_MS)
-                    LingerAction.CLOSE -> manager.closeAll(LaptopLink.Cause.ENDED)
+                    LingerAction.CLOSE -> manager.closeAll(LaptopLink.Cause.ENDED, goodbye = false)
                 }
             }
         }
@@ -495,6 +508,8 @@ class MainActivity :
                 onAddAddress = this::askAddress,
                 onScanQr = this::askScan,
                 onUsbHelp = this::openTetherSettings,
+                hidOffered = { HidPairing.supported },
+                onHid = { goTo(Screen.HID) },
                 onDisconnectAll = this::disconnectAll,
                 onUpdate = this::openUpdate,
                 onSkip = {
@@ -637,7 +652,7 @@ class MainActivity :
     internal fun checkForUpdateIfDue() {
         val sinceCheck = System.currentTimeMillis() - settings.lastUpdateCheck
         val due = settings.autoUpdateCheck && sinceCheck >= Updates.CHECK_EVERY_MS
-        if (!inIntro() && due) checkForUpdate()
+        if (!inIntro() && due && resources.getBoolean(R.bool.updater_enabled)) checkForUpdate()
     }
 
     override fun onPause() {
@@ -934,6 +949,10 @@ class MainActivity :
         const val REQUEST_NOTIFICATIONS = 4
         const val REQUEST_FILE = 5
         const val REQUEST_CAMERA = 6
+        const val REQUEST_SPEECH = 7
+        const val REQUEST_FOLDER = 8
+        const val REQUEST_HID = 9
+        const val REQUEST_DISCOVERABLE = 10
 
         /** Most files one pick queues. */
         const val MAX_FILES = 100

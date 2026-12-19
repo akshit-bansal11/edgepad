@@ -3,6 +3,7 @@
   <string name="keyboard_title">키보드</string>
   <string name="keyboard_type_text">텍스트 입력</string>
   <string name="keyboard_type_send">입력</string>
+  <string name="keyboard_dictate">음성 입력</string>
   <string name="back_to_surface">컨트롤</string>
   <string name="macros_title">매크로</string>
   <string name="keyboard_key_on">눌림</string>

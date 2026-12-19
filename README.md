@@ -64,7 +64,7 @@ It is for the times the laptop is across the room rather than under your hands: 
 - **Shared clipboard.** Text and images copied on the laptop arrive on the phone; the phone's copy is sent when you return to Edgepad.
 - **Clipboard history.** Controls > Clipboard lists the last copies from the laptop and the phone; tap one to send it again. On Windows, Win+Alt+V opens the same history as a panel.
 - **Share > Edgepad.** Send one text or image from any Android app, after a confirm screen that names the laptop.
-- **Send files.** Move one or many files, up to 2 GB each, either way: Controls > Send a file on the phone, the tray or menu-bar row on the laptop. Checked by SHA-256, and an interrupted transfer resumes.
+- **Send files.** Move one or many files, or a whole folder, either way: Controls > Send a file on the phone, the tray or menu-bar row on the laptop. No size limit over Wi-Fi and USB, 2 GB over Bluetooth. Checked by SHA-256, and an interrupted transfer resumes.
 - **Update in place.** The phone and the laptop apps update themselves from a signed release. See [docs/UPDATES.md](docs/UPDATES.md).
 
 **Presenting and moving**
@@ -260,7 +260,7 @@ Only a phone that is paired with the laptop can connect, and only a phone you an
 
 ## Develop
 
-You need JDK 17 and the Android SDK for the phone, the .NET SDK pinned in `global.json` for Windows and Linux, a Mac with Xcode for the Mac app, Node 24 or later for the site, and PowerShell 7 for the gate. Install only what the part you are changing needs. One command checks everything it can run:
+You need JDK 17 and the Android SDK for the phone, the .NET SDK pinned in `global.json` for Windows and Linux, a Mac with Xcode for the Mac app, Node 26.15.1 or later for the site, and PowerShell 7 for the gate. Install only what the part you are changing needs. One command checks everything it can run:
 
 ```powershell
 pwsh scripts/check.ps1                  # formats in place, then checks everything

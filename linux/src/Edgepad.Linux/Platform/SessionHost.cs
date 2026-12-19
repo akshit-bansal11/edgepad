@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using Edgepad.Bluetooth;
 using Edgepad.Dispatch;
 using Edgepad.Net;
+using Edgepad.Security;
 using Edgepad.Trust;
 
 namespace Edgepad.Platform;
@@ -106,12 +107,13 @@ internal sealed class SessionHost(
         LinuxSession session;
         try
         {
+            var dispatcher = new Dispatcher(platform, platform) { MediaSwitch = platform.SwitchMedia, Annotating = () => platform.Annotating };
             session = new LinuxSession(
                 link,
                 trust,
                 pin,
                 askTrust,
-                new Dispatcher(platform, platform) { MediaSwitch = platform.SwitchMedia, Annotating = () => platform.Annotating },
+                dispatcher,
                 platform.Dispose,
                 platform.ProbePad,
                 platform.StartReporting,
@@ -130,6 +132,27 @@ internal sealed class SessionHost(
                 },
                 OnSessionEnded,
                 LiveFor);
+
+            // CONTROL 15, only where this laptop can lock, and only from the connected phone: never from a candidate or a
+            // replaced one still unwinding.
+            if (LinuxAutoLock.Available)
+            {
+                var own = session;
+                dispatcher.AutoLock = on =>
+                {
+                    if (ReferenceEquals(Live(), own))
+                    {
+                        LinuxAutoLock.Shared.SetEnabled(on);
+                    }
+                };
+                dispatcher.PhoneNamed = address =>
+                {
+                    if (ReferenceEquals(Live(), own))
+                    {
+                        LinuxAutoLock.Shared.Named(address);
+                    }
+                };
+            }
         }
         catch
         {
@@ -229,8 +252,11 @@ internal sealed class SessionHost(
     /// <summary>The connected phone's name as the owner knows it, or empty.</summary>
     public string ConnectedPhone => admission.CurrentAddress is { } address ? Connected(address).Detail : "";
 
-    /// <summary>Ends every session of the phone at <paramref name="address"/>, the connected one and its candidates.</summary>
-    public void Disconnect(string address) => End(admission.Sessions(address));
+    /// <summary>
+    /// Ends every session of the phone at <paramref name="address"/>, the connected one and its candidates. Only bluetoothd
+    /// asks, and this laptop's owner may not have, so it counts as a lost link for auto-lock.
+    /// </summary>
+    public void Disconnect(string address) => End(admission.Sessions(address), SessionEnd.Lost);
 
     /// <summary>
     /// Called by a session once trust and the PIN have said yes, just before it answers HELLO_ACK: the moment a
@@ -257,6 +283,8 @@ internal sealed class SessionHost(
             return false;
         }
 
+        LinuxAutoLock.Shared.Admitted(session.Address, () => session.LastUsedMs);
+
         // Outside the admission lock: the replaced session's exit calls OnSessionEnded.
         if (replaced is not null)
         {
@@ -271,32 +299,53 @@ internal sealed class SessionHost(
     /// Hangs up on every phone and refuses new connections until <see cref="Resume"/>. For an owner dialog that
     /// changes security: a connected phone is a keyboard, and a trusted one reconnects within seconds.
     /// </summary>
-    public void HoldOff() => End(admission.HoldOff());
+    public void HoldOff() => End(admission.HoldOff(), SessionEnd.Goodbye);
 
     /// <summary>Ends one <see cref="HoldOff"/>.</summary>
     public void Resume() => admission.Resume();
 
     /// <summary>Hangs up on every phone and refuses new connections for <paramref name="quiet"/>.</summary>
-    public void HangUp(TimeSpan quiet) => End(admission.HangUp(quiet));
+    public void HangUp(TimeSpan quiet) => End(admission.HangUp(quiet), SessionEnd.Goodbye);
 
-    // Outside the admission lock: each session's exit calls OnSessionEnded.
-    private static void End(List<LinuxSession> sessions)
+    /// <summary>
+    /// Hangs up on the connected phone if Wi-Fi or USB carries it. Called before the network server stops or starts again, which
+    /// closes those links: the owner is at this laptop, and auto-lock must not take it for a lost phone.
+    /// </summary>
+    public void HangUpNetwork()
+    {
+        if (Live() is { OnNetwork: true } session)
+        {
+            session.End(SessionEnd.Goodbye);
+        }
+    }
+
+    // Outside the admission lock: each session's exit calls OnSessionEnded. A hang-up the owner made here is a
+    // goodbye for auto-lock: the owner is at this laptop.
+    private static void End(List<LinuxSession> sessions, SessionEnd cause)
     {
         foreach (var session in sessions)
         {
-            session.Dispose();
+            session.End(cause);
         }
     }
 
     private void OnSessionEnded(LinuxSession session)
     {
         Forget(session);
+        bool wasConnected;
         lock (gate)
         {
-            if (ReferenceEquals(connected, session))
+            wasConnected = ReferenceEquals(connected, session);
+            if (wasConnected)
             {
                 connected = null;
             }
+        }
+
+        // Only the admitted phone's end counts: a refused, replaced or never-admitted session is never connected here.
+        if (wasConnected)
+        {
+            LinuxAutoLock.Shared.Ended(session.EndedAs, session.Address);
         }
 
         admission.Ended(session);
@@ -306,9 +355,9 @@ internal sealed class SessionHost(
     public void Dispose()
     {
         // Outside any lock, because each session's exit calls OnSessionEnded. Held keys and buttons are released
-        // in the session's own finally on its thread, and the process can exit before that runs.
+        // in the session's own finally on its thread, and the process can exit before that runs. Quitting is a goodbye.
         var ending = admission.Close();
-        End(ending);
+        End(ending, SessionEnd.Goodbye);
         foreach (var session in ending)
         {
             session.Join(ExitGrace);

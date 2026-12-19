@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.screens
 
 import android.animation.ValueAnimator
 import android.graphics.drawable.GradientDrawable
+import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -26,10 +27,16 @@ class ReconnectingScreen(
     private val ui: Ui,
     laptop: String,
     private val address: String,
+    private val onWake: (() -> Unit)?,
     onRetry: () -> Unit,
     onStop: () -> Unit,
 ) {
     enum class State { TRYING, STOPPED, OFF }
+
+    // Only when the laptop shared a hardware address and the phone is on Wi-Fi: see [startWake].
+    private var wake: TextView? = null
+    private var wakeNote: TextView? = null
+    private var wakeAt = 0L
 
     private val dot =
         View(ui.context).apply {
@@ -74,6 +81,19 @@ class ReconnectingScreen(
                     addView(progress, FrameLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT))
                 }
             add(track, BODY_GAP_DP, height = ui.dp(TRACK_DP), width = ui.dp(TRACK_WIDTH_DP))
+            val buttonTop = if (sideways) BUTTON_TOP_SIDEWAYS_DP else BUTTON_TOP_DP
+            val buttonWidth = if (sideways) ui.dp(BUTTONS_SIDEWAYS_DP) else ViewGroup.LayoutParams.MATCH_PARENT
+            if (onWake != null) {
+                val button = ui.button(ui.string(R.string.wake_laptop), Ui.Style.OUTLINED, ::startWake)
+                wake = add(button, buttonTop, width = buttonWidth)
+                wakeNote =
+                    secondary("", Type.SMALL, topDp = Space.S).apply {
+                        gravity = Gravity.CENTER
+                        visibility = View.GONE
+                        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+                    }
+            }
+            val retryTop = if (onWake != null) Space.S else buttonTop
             val retry = ui.button(ui.string(R.string.retry_now), Ui.Style.FILLED, onRetry)
             stop = ui.button(ui.string(R.string.lost_stop), Ui.Style.QUIET, onStop)
             if (sideways) {
@@ -87,9 +107,9 @@ class ReconnectingScreen(
                             },
                         )
                     }
-                add(pair, BUTTON_TOP_SIDEWAYS_DP, width = ui.dp(BUTTONS_SIDEWAYS_DP))
+                add(pair, retryTop, width = buttonWidth)
             } else {
-                add(retry, BUTTON_TOP_DP)
+                add(retry, retryTop)
                 add(stop, Space.S)
             }
             grow()
@@ -124,6 +144,12 @@ class ReconnectingScreen(
         // This runs every second for the last-seen clock. Setting the same text again would still count as a
         // change to the live region, and a screen reader would read the attempt out once a second.
         if (this.attempt.text.toString() != line) this.attempt.text = line
+        if (wakeAt != 0L && SystemClock.elapsedRealtime() - wakeAt >= WAKE_WAIT_MS) {
+            wakeAt = 0L
+            wake?.text = ui.string(R.string.wake_laptop)
+            wakeNote?.text = ui.string(R.string.wake_no_answer)
+            wakeNote?.visibility = View.VISIBLE
+        }
         // Trying, the way out is to stop; stopped or off there is nothing left to stop, only Devices to go to.
         stop.text = ui.string(if (state == State.TRYING) R.string.lost_stop else R.string.lost_devices)
         progress.layoutParams.width = ui.dp(TRACK_WIDTH_DP) * attempt.coerceIn(0, max) / max
@@ -131,6 +157,15 @@ class ReconnectingScreen(
         lastSeen.text = ui.string(R.string.lost_last_seen, Clock.ago(ui.context, secondsSinceSeen.toInt()), address)
         trying = state == State.TRYING
         updateBlink()
+    }
+
+    /** Sends the wake packet once per wait; the retries carry on, and [update] says so if a minute brings nothing. */
+    private fun startWake() {
+        if (wakeAt != 0L) return
+        wakeAt = SystemClock.elapsedRealtime()
+        wake?.text = ui.string(R.string.wake_waking)
+        wakeNote?.visibility = View.GONE
+        onWake?.invoke()
     }
 
     private fun updateBlink() {
@@ -169,6 +204,9 @@ class ReconnectingScreen(
         /** Sideways the pair of buttons is held to this width rather than stretched across the whole screen. */
         const val BUTTONS_SIDEWAYS_DP = 520f
         const val BLINK_MS = 1400L
+
+        /** How long a woken laptop has to answer before the page says it did not. */
+        const val WAKE_WAIT_MS = 60_000L
         const val HALF = 0.5f
         const val DIM_ALPHA = 0.15f
     }

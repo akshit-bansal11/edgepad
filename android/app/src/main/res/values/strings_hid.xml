@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="hid_entry">Use as Bluetooth keyboard and mouse</string>
+  <string name="hid_title">Keyboard and mouse</string>
+  <string name="hid_target_tv">TV</string>
+  <string name="hid_steps_windows">Tap Make discoverable. On the PC, open Settings, Bluetooth &amp; devices, Add device, Bluetooth, and pick this phone.</string>
+  <string name="hid_steps_mac">Tap Make discoverable. On the Mac, open System Settings, Bluetooth, and click Connect beside this phone.</string>
+  <string name="hid_steps_tv">Tap Make discoverable. On the TV, open the Bluetooth or remotes and accessories settings, and pick this phone.</string>
+  <string name="hid_discoverable">Make discoverable</string>
+  <string name="hid_discoverable_left">Discoverable %1$s</string>
+  <string name="hid_connected">Connected to %1$s</string>
+  <string name="hid_skipped">Not typed, no key on a US keyboard: %1$d</string>
+  <string name="hid_permission">Edgepad needs the Nearby devices permission to act as a keyboard and mouse.</string>
+  <string name="hid_bluetooth_off">Bluetooth is off. Turn it on to use the phone as a keyboard and mouse.</string>
+  <string name="hid_unsupported">This phone cannot act as a Bluetooth keyboard and mouse.</string>
+  <string name="uses_perm_advertise_title">Nearby devices (discoverable)</string>
+  <string name="uses_perm_advertise_body">Lets the phone be found for two minutes when you tap Make discoverable, so a computer or TV can pair with it as a keyboard and mouse. Asked the first time you open that page.</string>
+</resources>

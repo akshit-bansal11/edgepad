@@ -545,6 +545,11 @@
   <string name="unavailable_no_permission">Dizüstü buna henüz izin vermedi.</string>
   <string name="capture_recording_laptop">Dizüstünde kayıt yapılıyor</string>
   <string name="xfer_send">Dosya gönder</string>
+  <string name="xfer_send_folder">Klasör gönder</string>
+  <string name="xfer_folders_need_both">Alt klasörler için iki cihazda da Edgepad 5.5 gerekir.</string>
+  <string name="xfer_folder_too_many">Bu klasörde gönderilecek çok fazla dosya var</string>
+  <string name="xfer_folder_skipped">Bu klasörden gönderilmeyen: %1$d</string>
+  <string name="xfer_folder_empty">Bu klasörde gönderilecek dosya yok</string>
   <string name="xfer_sending">%1$s gönderiliyor · %2$d%%</string>
   <string name="xfer_receiving">%1$s alınıyor · %2$d%%</string>
   <string name="xfer_done">%1$s kaydedildi</string>
@@ -586,6 +591,9 @@
   <string name="notify_channel">Dizüstü bildirimleri</string>
   <string name="notify_setting">Dizüstü bildirimlerini göster</string>
   <string name="notify_setting_hint">Dizüstü bildirimleri için dizüstündeki Edgepad menüsünde de aynı anahtarın açık olması gerekir.</string>
+  <string name="phone_notify_setting">Telefon bildirimlerini dizüstüne gönder</string>
+  <string name="phone_notify_access">Edgepad’in bildirim erişimine ihtiyacı var; Android engellerse Edgepad’in uygulama bilgileri sayfasında ⋮ simgesine dokunup Kısıtlanmış ayarlara izin ver’i seçin.</string>
+  <string name="auto_lock">Telefon bağlantısı koparsa dizüstünü kilitle</string>
   <string name="whats_new_title">Yenilikler</string>
   <string name="whats_new_done">Kapat</string>
   <string name="whats_new_542_looks">Her katmanın kendi yazı tipi, boyutu, düzeni ve renkleriyle yeni stilleri var.</string>
@@ -594,6 +602,8 @@
   <string name="macros_all">Tümü</string>
   <string name="macros_scene_launch">Tümünü başlat</string>
   <string name="macros_scene_chip">Sahne %1$s</string>
+  <string name="macros_search_hint">Makro ara</string>
+  <string name="macros_no_match">Eşleşen makro yok</string>
   <string name="surface_next_player">Sonraki oynatıcı</string>
   <string name="surface_previous_player">Önceki oynatıcı</string>
   <string name="annotate_tool_shapes">Şekiller</string>

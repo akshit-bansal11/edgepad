@@ -438,7 +438,8 @@ final class NetworkServer {
         _ link: NetworkTransport, _ secure: SecureTransport, address: String, shownAs: String, first: [UInt8]
     ) {
         let session = host.accept(
-            address: address, phone: shownAs, shownAs: shownAs, link: "Wi-Fi", transport: secure)
+            address: address, phone: shownAs, shownAs: shownAs, link: "Wi-Fi", transport: secure,
+            local: link.localAddress)
         link.onBytes = { [weak session, weak secure] bytes in
             guard let session, let secure else { return }
             guard let plain = secure.open(bytes) else {
@@ -511,6 +512,19 @@ final class NetworkTransport: Transport {
 
     init(connection: NWConnection) {
         self.connection = connection
+    }
+
+    /// This Mac's own address on the link as raw bytes, an IPv4-mapped address as its IPv4 four; nil when unknown.
+    var localAddress: [UInt8]? {
+        guard case .hostPort(let host, _)? = connection.currentPath?.localEndpoint else { return nil }
+        switch host {
+        case .ipv4(let v4):
+            return Array(v4.rawValue)
+        case .ipv6(let v6):
+            return Array(v6.asIPv4?.rawValue ?? v6.rawValue)
+        default:
+            return nil
+        }
     }
 
     func start() {

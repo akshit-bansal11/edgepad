@@ -46,6 +46,7 @@
     <item>Twoje odpowiedzi</item>
     <item>Twoje przełączniki</item>
     <item>Identyfikator urządzenia</item>
+    <item>Powiadomienia z telefonu</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>Dotknięcia, klawisze, wpisywany tekst, gesty gamepada i pisaka oraz przyciski, takie jak głośność i jasność. Tylko gdy laptop jest połączony.</item>
@@ -55,6 +56,7 @@
     <item>PIN, który wpisujesz, oraz Zatwierdź lub Odmów dla prośby o uprawnienia narzędzia AI.</item>
     <item>Powiadomienia, Tryb programisty, miejsce zapisu nagrań, rozmiar i kolor pisaka oraz to, czy aplikacja ma być zgłaszana jako otwarta.</item>
     <item>Inny identyfikator dla każdego laptopa, więc ponowne parowanie zastępuje stare.</item>
+    <item>Nazwa aplikacji, tytuł i krótki tekst nowych powiadomień, tylko gdy włączysz Wysyłaj powiadomienia z telefonu do laptopa i przełącznik na laptopie też jest włączony. Nigdy nie są zapisywane ani logowane.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Co robi laptop</item>
@@ -74,6 +76,8 @@
   </string-array>
   <string name="uses_local_key">Dane tego telefonu</string>
   <string name="uses_local_value">Dane o baterii, pamięci, pamięci masowej i połączeniu na stronie System są odczytywane na tym telefonie, tylko gdy ta strona jest otwarta, i nigdzie nie są wysyłane.</string>
+  <string name="uses_speech_key">Rozpoznawanie mowy</string>
+  <string name="uses_speech_value">Mowę rozpoznaje własny moduł telefonu; Edgepad nie ma uprawnień do mikrofonu.</string>
 
   <string-array name="uses_net_keys">
     <item>Sprawdzanie aktualizacji</item>

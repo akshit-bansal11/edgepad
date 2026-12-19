@@ -75,6 +75,21 @@
   <data name="Menu_Notifications" xml:space="preserve">
     <value>Mostrar notificaciones en el teléfono</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Mostrar notificaciones del teléfono</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Responder</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Enviar</value>
+  </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>Teléfono desconectado</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Este portátil se bloqueará en {0} segundos.</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>¿Dejar que los teléfonos encuentren esta laptop?</value>
   </data>
@@ -231,6 +246,15 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>No hay ningún teléfono conectado. Conéctalo y vuelve a enviar el archivo.</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>Las subcarpetas necesitan Edgepad 5.5 en ambos dispositivos.</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>Una carpeta puede tener como máximo {0} archivos.</value>
+  </data>
+  <data name="Send_FolderSkipped" xml:space="preserve">
+    <value>No enviados de esta carpeta: {0}</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>Se envió {0} al teléfono.</value>
   </data>
@@ -367,6 +391,12 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   </data>
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Añadir macro</value>
+  </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Buscar macros</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} de {1}</value>
   </data>
   <data name="Macro_New" xml:space="preserve">
     <value>Macro nueva</value>
@@ -680,5 +710,20 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>Cerrar las apps de las otras escenas</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Permitir que el teléfono despierte este portátil</value>
+  </data>
+  <data name="Wake_Off" xml:space="preserve">
+    <value>Wake-on-LAN está desactivado en {0}. Para activarlo, ejecuta esto en una terminal: {1}</value>
+  </data>
+  <data name="Wake_Check" xml:space="preserve">
+    <value>Si el teléfono no puede despertar este portátil, ejecuta esto en una terminal: {0}</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Círculo para soltar</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Enviar a {0}</value>
   </data>
 </root>

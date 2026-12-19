@@ -564,6 +564,11 @@
   <string name="unavailable_no_permission">Laptop jeszcze tego nie zezwolił.</string>
   <string name="capture_recording_laptop">Nagrywanie na laptopie</string>
   <string name="xfer_send">Wyślij plik</string>
+  <string name="xfer_send_folder">Wyślij folder</string>
+  <string name="xfer_folders_need_both">Podfoldery wymagają Edgepad 5.5 na obu urządzeniach.</string>
+  <string name="xfer_folder_too_many">Ten folder ma za dużo plików do wysłania</string>
+  <string name="xfer_folder_skipped">Niewysłane z tego folderu: %1$d</string>
+  <string name="xfer_folder_empty">Ten folder nie ma plików do wysłania</string>
   <string name="xfer_sending">Wysyłanie: %1$s · %2$d%%</string>
   <string name="xfer_receiving">Odbieranie: %1$s · %2$d%%</string>
   <string name="xfer_done">Zapisano: %1$s</string>
@@ -619,6 +624,9 @@
   <string name="notify_channel">Powiadomienia z laptopa</string>
   <string name="notify_setting">Pokazuj powiadomienia z laptopa</string>
   <string name="notify_setting_hint">Powiadomienia z laptopa wymagają włączenia tego samego przełącznika w menu Edgepad na laptopie.</string>
+  <string name="phone_notify_setting">Wysyłaj powiadomienia z telefonu do laptopa</string>
+  <string name="phone_notify_access">Edgepad potrzebuje dostępu do powiadomień; jeśli Android go blokuje, dotknij ⋮ w informacjach o aplikacji Edgepad i wybierz Zezwól na ustawienia z ograniczonym dostępem.</string>
+  <string name="auto_lock">Blokuj laptopa, gdy telefon się rozłączy</string>
   <string name="whats_new_title">Co nowego</string>
   <string name="whats_new_done">Zamknij</string>
   <string name="whats_new_542_looks">Każda nakładka ma nowe style, z własną czcionką, rozmiarem, układem i kolorami.</string>
@@ -627,6 +635,8 @@
   <string name="macros_all">Wszystkie</string>
   <string name="macros_scene_launch">Uruchom wszystkie</string>
   <string name="macros_scene_chip">Scena %1$s</string>
+  <string name="macros_search_hint">Szukaj makr</string>
+  <string name="macros_no_match">Brak pasujących makr</string>
   <string name="surface_next_player">Następny odtwarzacz</string>
   <string name="surface_previous_player">Poprzedni odtwarzacz</string>
   <string name="annotate_tool_shapes">Kształty</string>

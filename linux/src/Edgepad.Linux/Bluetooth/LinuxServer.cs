@@ -100,6 +100,12 @@ internal sealed class LinuxServer : IDisposable
             static (Message m, object? _) => m.GetBodyReader().ReadBool(),
             (Notification<bool> sleeping) =>
             {
+                // Going to sleep: the lock screen is already coming, so the link it drops must not start auto-lock.
+                if (sleeping is { HasValue: true, Value: true })
+                {
+                    LinuxAutoLock.Shared.Suspending();
+                }
+
                 if (sleeping is { HasValue: true, Value: false })
                 {
                     Log.Write("The laptop woke from sleep; checking the Bluetooth profile");
@@ -262,6 +268,9 @@ internal sealed class LinuxServer : IDisposable
     /// changes security: a connected phone is a keyboard, and a trusted one reconnects within seconds.
     /// </summary>
     public void HoldOff() => host.HoldOff();
+
+    /// <summary>Hangs up on the connected phone if it is on Wi-Fi or USB, before the network server closes its link.</summary>
+    public void HangUpNetwork() => host.HangUpNetwork();
 
     /// <summary>Whether a hold or a quiet period refuses new connections right now; no pairing may start then.</summary>
     public bool IsRefusing => host.IsRefusing;

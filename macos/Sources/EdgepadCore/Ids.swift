@@ -42,6 +42,8 @@ public enum ActionId: UInt8, CaseIterable {
     case toolLaserPen = 14
     /// Asks for one still picture of the screen, answered by `BlobKind.screenPeek`. Only with `Feature.screenPeek`.
     case screenPeek = 15
+    /// Phone to computer, no payload: the user disconnected or the app is exiting. Means "do not auto-lock".
+    case goodbye = 16
     /// Annotating the screen and signing, which the laptop draws and the phone only steers: begin and end
     /// show and remove the overlay, undo and clear edit the strokes, and the tools pick what the next `pen`
     /// stroke draws. `signBegin` opens a surface that shows nothing and takes only the pen tool, and `signSave`
@@ -126,6 +128,8 @@ public enum ControlId: UInt8, CaseIterable {
     case developer = 13
     /// Phone to computer: 1 starts one speed test, 0 cancels the running one. Anything above 1 is dropped and counted.
     case speedTest = 14
+    /// Phone to computer: 1 or 0, lock the computer when the link drops without an `ActionId.goodbye`. Only with `Feature.autoLock`.
+    case autoLock = 15
 }
 
 /// What a TEXT frame carries. Only `type` goes phone to computer; the rest go the other way.
@@ -231,6 +235,27 @@ public enum TextKind: UInt8, CaseIterable {
     case mediaPlayers = 47
     /// Phone to computer: "+" shows the next player, "-" the previous, wrapping.
     case mediaSwitch = 48
+    /// Phone to computer: the phone's own feature tokens joined by "/", sent once after the handshake.
+    case phoneFeatures = 49
+    /// Either way: "files/bytes/name", sent before the first file of a folder.
+    case xferFolder = 50
+    /// Computer to phone: 12 lowercase hex digits. Never logged. Network links only.
+    case macAddress = 51
+    /// Computer to phone: "id", a tab, then the reply text, at most 200 code points.
+    case notifyReply = 52
+    /// Phone to computer: "start/query", query at most 40 characters, may be empty.
+    case macroListAsk = 53
+    /// Computer to phone: "start/total/" then entries "kf", a tab and the name, joined by line feeds.
+    case macroPage = 54
+    /// Phone to computer: "i" runs macro i, "xi" closes its windows; i indexes the unfiltered list.
+    case macroRun = 55
+    /// Phone to computer: "side/i,i,...", at most 40 indexes.
+    case macroIconsAsk = 56
+    /// Computer to phone: "start/states", `macroOpen` for the macros from index start on, past the 255 it holds.
+    case macroOpenMore = 57
+    /// Phone to computer, over Bluetooth only: the phone's link id, which is its address on a network link. Auto-lock's
+    /// alone.
+    case linkId = 58
 }
 
 /// The whole vocabulary of `TextKind.features`: tokens the phone matches on, never prose. The raw value is
@@ -264,6 +289,12 @@ public enum Feature: String, CaseIterable {
     case annotate2 = "annotate2"
     case screenPeek = "screenpeek"
     case qrPair = "qrpair"
+    case bigFiles = "bigfiles"
+    case folders = "folders"
+    case macroList = "macrolist"
+    case autoLock = "autolock"
+    case wake = "wake"
+    case phoneNotify = "phonenotify"
 }
 
 /// The first field of a `TextKind.netInfo`: a token the phone matches on, never prose. The raw value is literally the
@@ -447,6 +478,8 @@ public enum BlobKind: UInt8, CaseIterable {
     // 7 is reserved, never reuse (was GIT, removed in 5.2.5).
     /// Computer to phone: one JPEG of the screen, long side at most 1280 px, the computer's own annotation ink included (the phone draws over it).
     case screenPeek = 8
+    /// Phone to computer: a phone notification. The label is "id/flags" ("r" = has a reply action); the body is "app", "title" and "body" joined by line feeds.
+    case phoneNotification = 9
 }
 
 /// The reason token of `TextKind.unavailable`: a token the phone matches on, never prose. The raw value is literally

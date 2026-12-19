@@ -75,6 +75,21 @@
   <data name="Menu_Notifications" xml:space="preserve">
     <value>Показывать уведомления на телефоне</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Показывать уведомления с телефона</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Ответить</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Отправить</value>
+  </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>Телефон отключён</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Этот ноутбук заблокируется через {0} с.</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>Разрешить телефонам находить этот ноутбук?</value>
   </data>
@@ -231,6 +246,15 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>Телефон не подключён. Подключите его и отправьте файл снова.</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>Для вложенных папок нужен Edgepad 5.5 на обоих устройствах.</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>В папке может быть не более {0} файлов.</value>
+  </data>
+  <data name="Send_FolderSkipped" xml:space="preserve">
+    <value>Не отправлено из этой папки: {0}</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>{0} отправлен на телефон.</value>
   </data>
@@ -367,6 +391,12 @@
   </data>
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Добавить макрос</value>
+  </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Поиск макросов</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} из {1}</value>
   </data>
   <data name="Macro_New" xml:space="preserve">
     <value>Новый макрос</value>
@@ -680,5 +710,20 @@
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>Закрыть приложения других сцен</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Разрешить телефону будить этот ноутбук</value>
+  </data>
+  <data name="Wake_Off" xml:space="preserve">
+    <value>Wake-on-LAN для {0} выключен. Чтобы включить, выполните в терминале: {1}</value>
+  </data>
+  <data name="Wake_Check" xml:space="preserve">
+    <value>Если телефон не может разбудить этот ноутбук, выполните в терминале: {0}</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Круг для перетаскивания</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Отправить на {0}</value>
   </data>
 </root>

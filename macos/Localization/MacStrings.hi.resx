@@ -156,6 +156,9 @@
   <data name="Menu_DailyUpdates" xml:space="preserve">
     <value>रोज़ अपडेट जांचें</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>फ़ोन की सूचनाएँ दिखाएँ</value>
+  </data>
   <data name="Menu_SendFile" xml:space="preserve">
     <value>फ़ाइल भेजें…</value>
   </data>
@@ -255,8 +258,17 @@
   <data name="Status_Received" xml:space="preserve">
     <value>{0} Downloads/Edgepad में मिला</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>केवल फ़ाइलें भेजी जा सकती हैं, फ़ोल्डर नहीं</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>सब-फ़ोल्डर के लिए दोनों डिवाइस पर Edgepad 5.5 चाहिए।</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>इस फ़ोल्डर में 20,000 से ज़्यादा फ़ाइलें हैं</value>
+  </data>
+  <data name="Status_FolderSkipped" xml:space="preserve">
+    <value>इस फ़ोल्डर से नहीं भेजे गए: {0}</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>इस फ़ोल्डर में भेजने के लिए कोई फ़ाइल नहीं है</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>भरोसेमंद फ़ोन भुला दिए गए; {0} सेकंड में नया फ़ोन जोड़ने के लिए तैयार</value>
@@ -604,6 +616,9 @@
   <data name="Macro_Count" xml:space="preserve">
     <value>{1} में से {0}</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>मैक्रो खोजें</value>
+  </data>
   <data name="Macro_NameLeft" xml:space="preserve">
     <value>नाम · {0} शेष</value>
   </data>
@@ -791,6 +806,12 @@
   <data name="Note_PairAgain" xml:space="preserve">
     <value>{0} को फिर से पेयर करना होगा। फ़ोन से पेयर करें।</value>
   </data>
+  <data name="Note_Reply" xml:space="preserve">
+    <value>जवाब दें</value>
+  </data>
+  <data name="AutoLock_Countdown" xml:space="preserve">
+    <value>यह Mac {0} सेकंड में लॉक होगा</value>
+  </data>
   <data name="Macro_Kind" xml:space="preserve">
     <value>प्रकार</value>
   </data>
@@ -844,5 +865,17 @@
   </data>
   <data name="Macro_NothingToDo" xml:space="preserve">
     <value>{0} में न कुंजियाँ हैं न टेक्स्ट।</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>ड्रॉप सर्कल</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>{0} को भेजें</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>फ़ोन को इस Mac को स्लीप से जगाने दें</value>
+  </data>
+  <data name="Wake_Mac" xml:space="preserve">
+    <value>फ़ोन को इस Mac को जगाने देने के लिए, सिस्टम सेटिंग्स में "नेटवर्क ऐक्सेस के लिए जगाएँ" चालू करें: लैपटॉप पर बैटरी > विकल्प, डेस्कटॉप पर ऊर्जा।</value>
   </data>
 </root>

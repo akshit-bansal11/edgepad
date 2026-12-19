@@ -11,8 +11,9 @@ namespace Edgepad.Transfer;
 /// on that read thread. One per session: a second call waits for the first.
 /// <para>
 /// It starts where the peer says (READY's offset), hashing the bytes before that from disk without sending them. Pacing is
-/// <see cref="BlobSender"/>'s: each chunk is its own send, so a PONG gets between any two, a tick's budget by link kind and
-/// the smaller busy budget while the phone is sending input. Called again for the same file after a cut link, it resumes.
+/// <see cref="BlobSender.ChunksPerTick"/>: each chunk is its own send, so a PONG gets between any two, a tick's budget by link
+/// kind and socket (<c>onBulkSocket</c> says when the frames go on the transfer socket), and the smaller busy
+/// budget while the phone is sending input. Called again for the same file after a cut link, it resumes.
 /// </para>
 /// </summary>
 internal sealed class TransferSender(
@@ -23,7 +24,10 @@ internal sealed class TransferSender(
     TimeSpan? answerTimeout = null,
     Func<long>? clock = null,
     Func<int, bool>? pause = null,
-    Action<bool>? pausedChanged = null)
+    Action<bool>? pausedChanged = null,
+    Func<bool>? onBulkSocket = null,
+    Func<bool>? bigFiles = null,
+    int blockBytes = BlockDigest.BlockBytes)
 {
     private const int SliceMs = 50;
 
@@ -122,9 +126,10 @@ internal sealed class TransferSender(
     /// Sends <paramref name="path"/> as transfer <paramref name="id"/> (1..255). Returns <see cref="XferCode.Saved"/> when the peer
     /// has the file whole and checked; any other code is how it ended: the peer's own answer, <see cref="XferCode.Cancelled"/> when
     /// <paramref name="cancel"/> fired (the peer is told), <see cref="XferCode.TimedOut"/> or <see cref="XferCode.SessionEnded"/>.
+    /// <paramref name="wireName"/> is the name the peer gets, <c>Top/sub/file</c> for a file of a folder; the file's own name when null.
     /// A file that cannot be read, or a send that fails, throws.
     /// </summary>
-    public XferCode Send(string path, byte id, Action<ulong>? progress = null, CancellationToken cancel = default)
+    public XferCode Send(string path, byte id, Action<ulong>? progress = null, string? wireName = null, CancellationToken cancel = default)
     {
         lock (lane)
         {
@@ -152,7 +157,9 @@ internal sealed class TransferSender(
             Notify();
             try
             {
-                return Run(file, Path.GetFileName(path), id, progress, cancel);
+                return link != LinkKind.Bluetooth && bigFiles?.Invoke() == true
+                    ? RunBlocks(file, path, wireName ?? Path.GetFileName(path), id, progress, cancel)
+                    : Run(file, wireName ?? Path.GetFileName(path), id, progress, null, cancel);
             }
             finally
             {
@@ -273,10 +280,69 @@ internal sealed class TransferSender(
         }
     }
 
-    private XferCode Run(FileStream file, string name, byte id, Action<ulong>? progress, CancellationToken cancel)
+    /// <summary>
+    /// <see cref="Run"/> in the block scheme (<c>bigfiles</c> in force): the file's block digest is taken on a background
+    /// thread from its own read of the file, while the chunks go from READY's offset at once, and is waited for only at END.
+    /// A cancel, the session ending or any other way out stops it.
+    /// </summary>
+    private XferCode RunBlocks(FileStream file, string path, string name, byte id, Action<ulong>? progress, CancellationToken cancel)
+    {
+        // ponytail: the background read hashes the whole file, a second read of every byte, not only the blocks before a
+        // resume offset; a disk outruns the link many times over. Hash only the head blocks if DT3 shows the disk is the bottleneck.
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancel, ended);
+        var size = file.Length;
+        var digest = Task.Factory.StartNew(
+            () => DigestOf(path, size, blockBytes, stop.Token),
+            CancellationToken.None,
+            TaskCreationOptions.LongRunning,
+            TaskScheduler.Default);
+        try
+        {
+            return Run(file, name, id, progress, digest, cancel);
+        }
+        finally
+        {
+            stop.Cancel();
+            digest.Wait(CancellationToken.None);
+        }
+    }
+
+    /// <summary>
+    /// The block digest of the first <paramref name="size"/> bytes of the file at <paramref name="path"/>, the bytes that are
+    /// sent; null when it cannot be read or <paramref name="stop"/> fired.
+    /// </summary>
+    private static byte[]? DigestOf(string path, long size, int blockBytes, CancellationToken stop)
+    {
+        try
+        {
+            using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            List<byte[]> digests = [];
+            foreach (var digest in BlockDigest.Of(file, blockBytes, size))
+            {
+                if (stop.IsCancellationRequested)
+                {
+                    return null;
+                }
+
+                digests.Add(digest);
+            }
+
+            return BlockDigest.Combine(digests);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Sends the file. With <paramref name="digest"/> (the block scheme) END carries its result and nothing is hashed here;
+    /// without it the bytes are hashed as they go, the head before READY's offset first, from disk.
+    /// </summary>
+    private XferCode Run(FileStream file, string name, byte id, Action<ulong>? progress, Task<byte[]?>? digest, CancellationToken cancel)
     {
         var size = (ulong)file.Length;
-        if (size > TransferLimits.MaxBytes)
+        if (size > TransferLimits.CapFor(digest is not null, link == LinkKind.Bluetooth))
         {
             return XferCode.Rejected;
         }
@@ -296,7 +362,22 @@ internal sealed class TransferSender(
 
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var buffer = new byte[FrameCodec.MaxXferChunkBytes];
-        if (!HashHead(file, hash, buffer, offset))
+
+        // Puts the file at `to`: the block scheme seeks, the plain one hashes the head from the start. False when the file is shorter.
+        bool Head(ulong to)
+        {
+            file.Position = 0;
+            hash.GetHashAndReset();
+            if (digest is null)
+            {
+                return HashHead(file, hash, buffer, to);
+            }
+
+            file.Position = (long)to;
+            return true;
+        }
+
+        if (!Head(offset))
         {
             return XferCode.WriteFailed;
         }
@@ -315,9 +396,7 @@ internal sealed class TransferSender(
             // The receiver said, twice or after END, that it holds less than was sent: a chunk was lost. Go back to what it holds.
             if (TakeResend() is { } from)
             {
-                file.Position = 0;
-                hash.GetHashAndReset();
-                if (!HashHead(file, hash, buffer, from))
+                if (!Head(from))
                 {
                     return XferCode.WriteFailed;
                 }
@@ -327,8 +406,21 @@ internal sealed class TransferSender(
 
             if (at >= size)
             {
+                var sum = digest is null ? hash.GetHashAndReset() : AwaitDigest(digest, id);
+                if (sum is null)
+                {
+                    // The background read was stopped by a cancel or the session ending, reported as always; or it failed.
+                    if (cancel.IsCancellationRequested || ended.IsCancellationRequested)
+                    {
+                        return Await(() => true, id, at, cancel) ?? XferCode.Cancelled;
+                    }
+
+                    send(new XferStatus(id, (byte)XferCode.Cancelled, at));
+                    return XferCode.WriteFailed;
+                }
+
                 SetEndSent(true);
-                send(new XferEnd(id, hash.GetHashAndReset()));
+                send(new XferEnd(id, sum));
                 if (Await(() => resendAt is not null, id, size, cancel) is { } done)
                 {
                     return done;
@@ -345,7 +437,11 @@ internal sealed class TransferSender(
                 return XferCode.WriteFailed;
             }
 
-            hash.AppendData(buffer.AsSpan(0, count));
+            if (digest is null)
+            {
+                hash.AppendData(buffer.AsSpan(0, count));
+            }
+
             SetSentTo(at + (ulong)count);
             send(new XferChunk(id, at, buffer[..count]));
             at += (ulong)count;
@@ -359,6 +455,21 @@ internal sealed class TransferSender(
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// The background digest, once it is done. A resume near the end of a big file sends its last chunk long before the
+    /// whole file is hashed, so meanwhile a chunk at an offset no part can hold goes every <see cref="TransferLimits.KeepAlive"/>:
+    /// the receiver answers it with PROGRESS at the bytes it holds and counts it as a chunk, so it never drops the file as idle.
+    /// </summary>
+    private byte[]? AwaitDigest(Task<byte[]?> digest, byte id)
+    {
+        while (!digest.Wait(TransferLimits.KeepAlive))
+        {
+            send(new XferChunk(id, ulong.MaxValue, [0]));
+        }
+
+        return digest.Result;
     }
 
     /// <summary>
@@ -563,13 +674,6 @@ internal sealed class TransferSender(
         return timedOut ? XferCode.TimedOut : XferCode.Cancelled;
     }
 
-    private int Budget()
-    {
-        if (now() - lastInputMs() < BlobSender.InputQuietMs)
-        {
-            return BlobSender.BusyChunksPerTick;
-        }
-
-        return link == LinkKind.Bluetooth ? BlobSender.BluetoothChunksPerTick : BlobSender.NetworkChunksPerTick;
-    }
+    private int Budget() =>
+        BlobSender.ChunksPerTick(link, onBulkSocket?.Invoke() == true, now() - lastInputMs() < BlobSender.InputQuietMs);
 }

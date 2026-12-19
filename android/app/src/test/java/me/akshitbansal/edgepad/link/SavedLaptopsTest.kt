@@ -132,6 +132,30 @@ class SavedLaptopsTest {
     }
 
     @Test
+    fun aLaptopReachedOverATetherKeepsItsWifiAddress() {
+        val overUsb = wifi(hosts = listOf("192.168.42.10")).copy(kind = Transport.USB)
+        val merged = rememberLaptop(listOf(wifi()), overUsb, first = false).single()
+        assertEquals(listOf("192.168.42.10", "192.168.1.5"), merged.hosts)
+        assertEquals(2, merged.networkTarget()?.hosts?.size)
+        assertEquals(merged, rememberLaptop(listOf(merged), overUsb, first = false).single())
+    }
+
+    @Test
+    fun theOldestAddressesAreLetGo() {
+        val old = wifi(hosts = (1..MAX_HOSTS).map { "10.0.0.$it" })
+        val merged = rememberLaptop(listOf(old), wifi(), first = false).single()
+        assertEquals(MAX_HOSTS, merged.hosts.size)
+        assertEquals("192.168.1.5", merged.hosts.first())
+        assertFalse("10.0.0.$MAX_HOSTS" in merged.hosts)
+    }
+
+    @Test
+    fun anAddressOnAnInterfaceThatIsGoneDoesNotHideTheOthers() {
+        val target = wifi(hosts = listOf("fe80::1%nosuchif", "10.0.0.1")).networkTarget()
+        assertTrue(InetAddress.getByName("10.0.0.1") in target!!.hosts)
+    }
+
+    @Test
     fun rememberingANewLaptopAddsItAtTheEndOrTheFront() {
         val other = SavedLaptop(bluetooth, Transport.BLUETOOTH, "Old", btAddress = bluetooth)
         assertEquals(listOf(wifi(), other), rememberLaptop(listOf(wifi()), other, first = false))

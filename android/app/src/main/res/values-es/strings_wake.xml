@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="wake_laptop">Activar portátil</string>
+  <string name="wake_waking">Activando…</string>
+  <string name="wake_no_answer">El portátil no respondió. Activa el encendido desde el teléfono en Edgepad en el portátil; la guía de usuario explica cómo.</string>
+  <string name="uses_wake_key">Dirección física de un portátil</string>
+  <string name="uses_wake_value">Cuando un portátil permite que este teléfono lo active, su dirección física se guarda con ese portátil y solo se usa para la señal de activación en tu Wi-Fi. Olvidar la elimina.</string>
+</resources>

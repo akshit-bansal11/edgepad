@@ -409,6 +409,12 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Makro ekle</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Makro ara</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
   <data name="Macro_Full" xml:space="preserve">
     <value>Makrolar: {0} / {0}</value>
   </data>
@@ -679,8 +685,11 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Bu dizüstü bilgisayarın ağ adresi yok. Wi-Fi'ye bağlayıp yeniden deneyin.</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>Alt klasörler için iki cihazda da Edgepad 5.5 gerekir.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>{0} atlandı: boş, eksik veya 2 GB’tan büyük.</value>
+    <value>{0} atlandı: boş veya eksik.</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>Telefon reddetti. Yeri kalmamış olabilir.</value>
@@ -720,6 +729,9 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   </data>
   <data name="Menu_Group_Clipboard" xml:space="preserve">
     <value>&amp;Pano</value>
+  </data>
+  <data name="Menu_Group_Notifications" xml:space="preserve">
+    <value>Bildirimle&amp;r</value>
   </data>
   <data name="Menu_Group_Connections" xml:space="preserve">
     <value>Bağ&amp;lantılar</value>
@@ -910,5 +922,35 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   </data>
   <data name="Menu_QrPairing" xml:space="preserve">
     <value>&amp;QR koduyla eşleştir</value>
+  </data>
+  <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
+    <value>Telefon &amp;bildirimlerini göster</value>
+  </data>
+  <data name="Menu_SendLaptopNotifications" xml:space="preserve">
+    <value>&amp;Dizüstü bildirimlerini telefona gönder</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Yanıtla</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Gönder</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Bu dizüstü bilgisayar {0} saniye içinde kilitlenecek.</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>&amp;Bırakma dairesi</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>{0} cihazına gönder</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Telefonun bu dizüstünü &amp;uyandırmasına izin ver</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>Telefon bu dizüstünü Wi-Fi veya Ethernet üzerinden uykudan uyandırabilecek. Windows, bu dizüstünün ağ bağdaştırıcılarında Wake on Magic Packet'i açmak için yönetici izni ister. Kapatınca eski ayarlar geri gelir.</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>Ağ bağdaştırıcılarının uyandırma ayarı değiştirilemedi.</value>
   </data>
 </root>

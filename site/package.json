@@ -4,7 +4,7 @@
   "private": true,
   "description": "Documentation site for Edgepad.",
   "engines": {
-    "node": ">=24"
+    "node": ">=26.15.1"
   },
   "scripts": {
     "dev": "next dev",

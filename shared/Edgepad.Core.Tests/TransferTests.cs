@@ -515,7 +515,7 @@ public sealed class TransferTests : IDisposable
         var path = Source("prog.bin", RandomNumberGenerator.GetBytes(size));
         var seen = new List<ulong>();
 
-        Assert.Equal(XferCode.Saved, sender.Send(path, 1, seen.Add, TestContext.Current.CancellationToken));
+        Assert.Equal(XferCode.Saved, sender.Send(path, 1, seen.Add, cancel: TestContext.Current.CancellationToken));
 
         Assert.NotEmpty(seen);
         Assert.Equal(seen.Order(), seen);

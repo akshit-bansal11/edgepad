@@ -75,6 +75,21 @@
   <data name="Menu_Notifications" xml:space="preserve">
     <value>Mostrar notificações no celular</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Mostrar notificações do celular</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Responder</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Enviar</value>
+  </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>Celular desconectado</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Este notebook será bloqueado em {0} segundos.</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>Deixar os celulares encontrarem este notebook?</value>
   </data>
@@ -231,6 +246,15 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>Nenhum celular conectado. Conecte-o e envie o arquivo de novo.</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>Subpastas precisam do Edgepad 5.5 nos dois dispositivos.</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>Uma pasta pode ter no máximo {0} arquivos.</value>
+  </data>
+  <data name="Send_FolderSkipped" xml:space="preserve">
+    <value>Não enviados desta pasta: {0}</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>{0} foi enviado ao celular.</value>
   </data>
@@ -367,6 +391,12 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   </data>
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Adicionar macro</value>
+  </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Pesquisar macros</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} de {1}</value>
   </data>
   <data name="Macro_New" xml:space="preserve">
     <value>Nova macro</value>
@@ -680,5 +710,20 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>Fechar os apps das outras cenas</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Permitir que o telefone desperte este notebook</value>
+  </data>
+  <data name="Wake_Off" xml:space="preserve">
+    <value>O Wake-on-LAN está desativado em {0}. Para ativar, execute isto em um terminal: {1}</value>
+  </data>
+  <data name="Wake_Check" xml:space="preserve">
+    <value>Se o telefone não conseguir despertar este notebook, execute isto em um terminal: {0}</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Círculo para soltar</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Enviar para {0}</value>
   </data>
 </root>

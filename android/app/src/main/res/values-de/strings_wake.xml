@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="wake_laptop">Laptop aufwecken</string>
+  <string name="wake_waking">Wird aufgeweckt…</string>
+  <string name="wake_no_answer">Der Laptop hat nicht geantwortet. Schalte in Edgepad auf dem Laptop das Aufwecken vom Handy ein; im Benutzerhandbuch steht, wie.</string>
+  <string name="uses_wake_key">Hardwareadresse eines Laptops</string>
+  <string name="uses_wake_value">Erlaubt ein Laptop diesem Handy, ihn aufzuwecken, wird seine Hardwareadresse bei diesem Laptop gespeichert und nur für das Wecksignal in deinem WLAN verwendet. Vergessen entfernt sie.</string>
+</resources>

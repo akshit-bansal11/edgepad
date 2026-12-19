@@ -20,7 +20,6 @@ internal sealed class NotificationMonitor : IPathMethodHandler, IDisposable
 
     private const string ObjectPath = "/org/freedesktop/Notifications";
     private const string NotifySignature = "susssasa{sv}i";
-    private const string OwnApp = "Edgepad";
 
     private static int refused;
 
@@ -77,10 +76,10 @@ internal sealed class NotificationMonitor : IPathMethodHandler, IDisposable
                 var reader = request.GetBodyReader();
                 var app = reader.ReadString();
                 _ = reader.ReadUInt32();
-                _ = reader.ReadString();
+                var icon = reader.ReadString();
                 var title = reader.ReadString();
                 var body = reader.ReadString();
-                Deliver(app, title, body);
+                Deliver(app, icon, title, body);
             }
         }
         catch (Exception e)
@@ -91,10 +90,14 @@ internal sealed class NotificationMonitor : IPathMethodHandler, IDisposable
         return ValueTask.CompletedTask;
     }
 
-    /// <summary>Sends one notification if switch and phone both allow it and it passes the encoder and the limiter.</summary>
-    internal void Deliver(string app, string title, string body)
+    /// <summary>
+    /// Sends one notification if switch and phone both allow it and it passes the encoder and the limiter. Edgepad's own
+    /// are known by their icon, not their app name: a phone notification is posted under the phone app's name, and
+    /// sending it back would bounce it between the two.
+    /// </summary>
+    internal void Deliver(string app, string icon, string title, string body)
     {
-        if (disposed || !PhoneOn || !setting() || app == OwnApp)
+        if (disposed || !PhoneOn || !setting() || icon == Notifier.OwnIcon)
         {
             return;
         }

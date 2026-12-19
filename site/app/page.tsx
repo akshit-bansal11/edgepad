@@ -83,7 +83,7 @@ const FEATURES: { title: string; Icon: LucideIcon; body: string }[] = [
   {
     title: "Send files",
     Icon: Send,
-    body: "Move a file either way, up to 2 GB, from Controls › Send a file, the share sheet, or the laptop’s tray and Send to. Many files go one after another, and a broken transfer resumes.",
+    body: "Move a file or a folder either way, any size over Wi-Fi and USB and up to 2 GB over Bluetooth, from Controls › Send a file, the share sheet, or the laptop’s tray and Send to. Many files go one after another, and a broken transfer resumes.",
   },
   {
     title: "Presenter and laser pointer",

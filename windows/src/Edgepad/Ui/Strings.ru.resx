@@ -419,6 +419,12 @@
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Добавить макрос</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Поиск макросов</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} из {1}</value>
+  </data>
   <data name="Macro_Full" xml:space="preserve">
     <value>Макросы: {0} из {0}</value>
   </data>
@@ -689,8 +695,11 @@
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>У этого ноутбука нет сетевого адреса. Подключите его к Wi-Fi и повторите попытку.</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>Для вложенных папок нужен Edgepad 5.5 на обоих устройствах.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>Пропущено {0}: пустой, отсутствует или больше 2 ГБ.</value>
+    <value>Пропущено {0}: пустой или отсутствует.</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>Телефон отклонил файл. Возможно, не хватает места.</value>
@@ -730,6 +739,9 @@
   </data>
   <data name="Menu_Group_Clipboard" xml:space="preserve">
     <value>Бу&amp;фер обмена</value>
+  </data>
+  <data name="Menu_Group_Notifications" xml:space="preserve">
+    <value>&amp;Уведомления</value>
   </data>
   <data name="Menu_Group_Connections" xml:space="preserve">
     <value>&amp;Подключения</value>
@@ -920,5 +932,35 @@
   </data>
   <data name="Menu_QrPairing" xml:space="preserve">
     <value>Сопряжение по &amp;QR-коду</value>
+  </data>
+  <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
+    <value>&amp;Показывать уведомления телефона</value>
+  </data>
+  <data name="Menu_SendLaptopNotifications" xml:space="preserve">
+    <value>&amp;Отправлять уведомления ноутбука на телефон</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Ответить</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Отправить</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Ноутбук заблокируется через {0} с.</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>&amp;Круг для перетаскивания</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Отправить на {0}</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Разрешить телефону &amp;будить этот ноутбук</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>Телефон сможет выводить этот ноутбук из сна по Wi-Fi или Ethernet. Windows запросит права администратора, чтобы включить Wake on Magic Packet для сетевых адаптеров ноутбука. Если выключить, прежние настройки вернутся.</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>Не удалось изменить настройку пробуждения сетевых адаптеров.</value>
   </data>
 </root>

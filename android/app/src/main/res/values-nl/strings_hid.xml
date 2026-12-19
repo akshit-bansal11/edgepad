@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="hid_entry">Gebruiken als bluetooth-toetsenbord en -muis</string>
+  <string name="hid_title">Toetsenbord en muis</string>
+  <string name="hid_target_tv">Tv</string>
+  <string name="hid_steps_windows">Tik op Zichtbaar maken. Open op de pc Instellingen, Bluetooth en apparaten, Apparaat toevoegen, Bluetooth, en kies deze telefoon.</string>
+  <string name="hid_steps_mac">Tik op Zichtbaar maken. Open op de Mac Systeeminstellingen, Bluetooth, en klik op Verbind naast deze telefoon.</string>
+  <string name="hid_steps_tv">Tik op Zichtbaar maken. Open op de tv de instellingen voor Bluetooth of voor afstandsbedieningen en accessoires, en kies deze telefoon.</string>
+  <string name="hid_discoverable">Zichtbaar maken</string>
+  <string name="hid_discoverable_left">Zichtbaar %1$s</string>
+  <string name="hid_connected">Verbonden met %1$s</string>
+  <string name="hid_skipped">Niet getypt, geen toets op een Amerikaans toetsenbord: %1$d</string>
+  <string name="hid_permission">Edgepad heeft de toestemming Apparaten in de buurt nodig om als toetsenbord en muis te werken.</string>
+  <string name="hid_bluetooth_off">Bluetooth staat uit. Zet het aan om de telefoon als toetsenbord en muis te gebruiken.</string>
+  <string name="hid_unsupported">Deze telefoon kan niet werken als bluetooth-toetsenbord en -muis.</string>
+  <string name="uses_perm_advertise_title">Apparaten in de buurt (zichtbaar)</string>
+  <string name="uses_perm_advertise_body">Laat de telefoon twee minuten vindbaar zijn als je op Zichtbaar maken tikt, zodat een computer of tv hem als toetsenbord en muis kan koppelen. Gevraagd de eerste keer dat je die pagina opent.</string>
+</resources>

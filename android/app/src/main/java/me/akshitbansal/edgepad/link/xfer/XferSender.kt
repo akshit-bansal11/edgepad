@@ -6,10 +6,12 @@ import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.FrameCodec
 import java.io.BufferedInputStream
 import java.io.Closeable
+import java.io.IOException
 import java.io.InputStream
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.thread
 import kotlin.concurrent.withLock
 
 /**
@@ -19,13 +21,18 @@ import kotlin.concurrent.withLock
  *
  * It starts where the laptop says (READY's offset), hashing the bytes before that without sending them. A PROGRESS
  * that reports a gap sends it back to that offset: the file is reopened, rehashed up to there and sent on from it.
- * Pacing is [BlobSender]'s: each chunk is its own [write], a tick's budget by transport, the smaller busy budget while
- * the phone is sending input, and no more chunks while [backlog] is full.
+ * Pacing is [BlobSender.budget]'s: each chunk is its own [write], a tick's budget by transport and socket, the smaller
+ * busy budget while the phone is sending input, and no more chunks while [backlog] is full.
+ *
+ * With `bigfiles` in force ([bigFiles]) END carries the [BlockDigest], taken on a thread of its own from its own read
+ * of the file while the chunks go, so a resume sends from READY's offset at once and nothing is hashed on this thread.
  *
  * @param write Takes one frame; a throw ends the transfer and reaches the caller.
  * @param ended True once the link is gone.
  * @param pause Waits that long, and answers false when the link ended. For tests.
  * @param flush Pushes out chunks the writer has gathered; called before every wait, so none sits unsent.
+ * @param onBulkSocket True while the frames go on the transfer socket of a network link, which sets the budget.
+ * @param bigFiles True while `bigfiles` is in force with the laptop: both ends named it.
  */
 class XferSender(
     private val write: (Frame) -> Unit,
@@ -38,6 +45,10 @@ class XferSender(
     private val backlog: () -> Int = { 0 },
     private val pausedChanged: (Boolean) -> Unit = {},
     private val flush: () -> Unit = {},
+    private val onBulkSocket: () -> Boolean = { false },
+    private val bigFiles: () -> Boolean = { false },
+    private val blockBytes: Int = BlockDigest.BLOCK_BYTES,
+    private val keepAliveMs: Long = XferLimits.KEEP_ALIVE_MS,
 ) {
     private val lane = Any()
     private val guard = ReentrantLock()
@@ -132,8 +143,12 @@ class XferSender(
         progress: (Long) -> Unit = {},
     ): XferCode =
         synchronized(lane) {
-            val clean = SafeName.clean(name)
-            if (clean == null || size > XferLimits.MAX_BYTES) return XferCode.REJECTED
+            // A "/" is a file of a folder, `Top/sub/file`: each segment made safe, as the receiver does.
+            val clean = if ('/' in name) WirePath.clean(name) else SafeName.clean(name)
+            val blocks = bigFiles()
+            if (clean == null || size > XferLimits.capFor(blocks, transport == Transport.BLUETOOTH)) {
+                return XferCode.REJECTED
+            }
             guard.withLock {
                 activeId = id
                 sending = true
@@ -152,9 +167,15 @@ class XferSender(
                 }
             }
             notifyOwner()
+            var digest: BackgroundDigest? = null
             try {
-                Reader(open).use { run(it, clean, size, id, cancelled, progress) }
+                // ponytail: the background read hashes the whole file, a second read of every byte, not only the blocks
+                // before a resume offset; a disk outruns the link many times over. Hash only the head blocks if DT3
+                // shows the disk is the bottleneck.
+                if (blocks) digest = BackgroundDigest(open, blockBytes, size)
+                Reader(open, hashing = !blocks).use { run(it, digest, clean, size, id, cancelled, progress) }
             } finally {
+                digest?.stop()
                 guard.withLock {
                     sending = false
                     resetPause()
@@ -252,8 +273,10 @@ class XferSender(
         return mine
     }
 
+    // With [digest] (the block scheme) END carries its result and [reader] hashes nothing.
     private fun run(
         reader: Reader,
+        digest: BackgroundDigest?,
         name: String,
         size: Long,
         id: Int,
@@ -302,8 +325,24 @@ class XferSender(
                 at = pending
                 continue
             }
+            // A resume near the end of a big file waits long for the background digest. Meanwhile a chunk at an offset
+            // no part can hold goes every [keepAliveMs]: the laptop answers it with PROGRESS and counts it as a chunk,
+            // so it never drops the file as idle. A cancel or a lost link ends the wait the way it ends any other.
+            // Each is pushed out: the writer gathers chunks, and nothing else follows to carry these along.
+            if (digest != null) flush()
+            while (digest != null && !digest.done(keepAliveMs)) {
+                if (cancelled() || ended()) return await({ true }, id, size, cancelled) ?: XferCode.CANCELLED
+                write(Frame.XferChunk(id, ULong.MAX_VALUE, byteArrayOf(0)))
+                flush()
+            }
+            val sum = if (digest == null) reader.digest() else digest.await()
+            if (sum == null) {
+                // The background read failed: the file cannot be vouched for.
+                write(Frame.XferStatus(id, XferCode.CANCELLED.value, size.toULong()))
+                return XferCode.WRITE_FAILED
+            }
             guard.withLock { ending = true }
-            write(Frame.XferEnd(id, reader.digest()))
+            write(Frame.XferEnd(id, sum))
             // Only the laptop's final answer, a gap it reports, or the timeout ends this wait.
             await({ rewindTo >= 0 }, id, size, cancelled)?.let { return it }
             at = takeRewind()
@@ -419,11 +458,15 @@ class XferSender(
         return if (late) XferCode.TIMED_OUT else XferCode.CANCELLED
     }
 
-    private fun budget(): Int = BlobSender.budget(transport, clock() - lastInputMs())
+    private fun budget(): Int = BlobSender.budget(transport, clock() - lastInputMs(), onBulkSocket())
 
-    // The file as the sender reads it. Going back reopens it and rehashes from the start.
+    /**
+     * The file as the sender reads it. Going back reopens it; with [hashing] (the plain scheme) it rehashes from the
+     * start, and without it (the block scheme) it skips to the offset, hashing nothing.
+     */
     private class Reader(
         private val open: () -> InputStream,
+        private val hashing: Boolean,
     ) : Closeable {
         private var input = BufferedInputStream(open(), XferLimits.BUFFER_BYTES)
         private var sha = MessageDigest.getInstance("SHA-256")
@@ -435,13 +478,13 @@ class XferSender(
         ): Int {
             val read = input.read(buffer, 0, count)
             if (read > 0) {
-                sha.update(buffer, 0, read)
+                if (hashing) sha.update(buffer, 0, read)
                 position += read
             }
             return read
         }
 
-        /** Positions at [to], hashing what is passed over. False when the file ends first. */
+        /** Positions at [to], hashing what is passed over when [hashing]. False when the file ends first. */
         fun seek(to: Long): Boolean {
             if (to < position) {
                 input.close()
@@ -451,7 +494,12 @@ class XferSender(
             }
             val skip = ByteArray(XferLimits.BUFFER_BYTES)
             while (position < to) {
-                if (read(skip, minOf(skip.size.toLong(), to - position).toInt()) <= 0) return false
+                val skipped = if (hashing) 0L else input.skip(to - position)
+                if (skipped > 0) {
+                    position += skipped
+                } else if (read(skip, minOf(skip.size.toLong(), to - position).toInt()) <= 0) {
+                    return false
+                }
             }
             return true
         }
@@ -459,6 +507,61 @@ class XferSender(
         fun digest(): ByteArray = sha.digest()
 
         override fun close() = input.close()
+    }
+
+    /**
+     * The [BlockDigest] of the file, taken on a thread of its own, at background priority, from its own read of [open],
+     * while the chunks go, of the first [size] bytes, the ones sent. It runs only while one file is being sent, and
+     * [stop] ends it.
+     */
+    private class BackgroundDigest(
+        open: () -> InputStream,
+        blockBytes: Int,
+        size: Long,
+    ) {
+        @Volatile private var stopped = false
+
+        @Volatile private var result: ByteArray? = null
+
+        private val worker =
+            thread(name = "edgepad-xfer-digest", priority = Thread.MIN_PRIORITY) {
+                result =
+                    try {
+                        open().use { BlockDigest.of(it, blockBytes, size) { stopped } }
+                    } catch (e: IOException) {
+                        null
+                    } catch (e: RuntimeException) {
+                        // A revoked grant or a dead provider throws across binder: the file cannot be read.
+                        null
+                    }
+            }
+
+        /** Whether the read is over, after waiting up to [ms] for it. */
+        fun done(ms: Long): Boolean {
+            try {
+                worker.join(ms)
+            } catch (e: InterruptedException) {
+                Thread.currentThread().interrupt()
+                return true
+            }
+            return !worker.isAlive
+        }
+
+        /** The digest once the whole file is read; null when it could not be, or [stop] came first. */
+        fun await(): ByteArray? {
+            try {
+                worker.join()
+            } catch (e: InterruptedException) {
+                Thread.currentThread().interrupt()
+                return null
+            }
+            return result
+        }
+
+        fun stop() {
+            stopped = true
+            await()
+        }
     }
 
     private companion object {

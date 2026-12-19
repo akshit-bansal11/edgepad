@@ -419,6 +419,12 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Macro_AddButton" xml:space="preserve">
     <value>添加宏</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>搜索宏</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
   <data name="Macro_Full" xml:space="preserve">
     <value>宏：{0} / {0}</value>
   </data>
@@ -689,8 +695,11 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>此笔记本电脑没有网络地址。请连接 Wi-Fi 后重试。</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>子文件夹需要两台设备都安装 Edgepad 5.5。</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>已跳过 {0}：为空、缺失或超过 2 GB。</value>
+    <value>已跳过 {0}：为空或缺失。</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>手机拒绝了它，可能是空间不足。</value>
@@ -730,6 +739,9 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   </data>
   <data name="Menu_Group_Clipboard" xml:space="preserve">
     <value>剪贴板(&amp;C)</value>
+  </data>
+  <data name="Menu_Group_Notifications" xml:space="preserve">
+    <value>通知(&amp;O)</value>
   </data>
   <data name="Menu_Group_Connections" xml:space="preserve">
     <value>连接(&amp;T)</value>
@@ -920,5 +932,35 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   </data>
   <data name="Menu_QrPairing" xml:space="preserve">
     <value>使用二维码配对(&amp;Q)</value>
+  </data>
+  <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
+    <value>显示手机通知(&amp;N)</value>
+  </data>
+  <data name="Menu_SendLaptopNotifications" xml:space="preserve">
+    <value>将笔记本通知发送到手机(&amp;L)</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>回复</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>发送</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>这台笔记本将在 {0} 秒后锁定。</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>拖放圆圈(&amp;R)</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>发送到 {0}</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>允许手机将此笔记本从睡眠中唤醒(&amp;L)</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>手机将可以通过 Wi-Fi 或以太网把这台笔记本从睡眠中唤醒。Windows 会请求管理员权限，为这台笔记本的网络适配器打开“Wake on Magic Packet”。关闭后会恢复原来的设置。</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>无法更改网络适配器的唤醒设置。</value>
   </data>
 </root>
