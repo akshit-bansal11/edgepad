@@ -119,7 +119,11 @@ object Transfers {
     /** Lets go of this end's hold on whatever is held. True when a link had one to let go. Main thread. */
     fun resume(): Boolean = links.values.toList().fold(false) { taken, link -> link.resume() || taken }
 
-    /** Try again: the failed files of the last send batch, on the link that ran it. False when it is not connected. */
+    /**
+     * Try again: the failed files of the last send batch, on the link that ran it. False when it is not connected. A
+     * dropped link never connects again, since a reconnect makes a new one, so the rest of a folder never reaches a
+     * laptop over another link than its TEXT 50 did: the laptops place folders per session and count on this.
+     */
     fun retryLast(): Boolean {
         val link = lastSender?.get()?.takeIf { it.connected } ?: return false
         link.retryFailed()

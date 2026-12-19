@@ -90,7 +90,7 @@ public final class TransferReceiver {
     private var active: Active?
     /// The folder whose files are arriving: its name on the wire (the first segment), the name it was given here, and
     /// the files taken. For this session only, and that is enough: the phone's Try again runs only on the link that
-    /// sent the batch.
+    /// sent the batch, and a reconnect is a new link there (`Transfers.retryLast`).
     private var folderTop: (wire: String, local: String, files: Int)?
     /// A folder announced over a cap: its files are refused.
     private var refusedTop: String?

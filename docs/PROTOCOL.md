@@ -334,7 +334,7 @@ Protocol version 6, additive: no new frame type, no changed meaning. Every id be
 | --- | --- | --- | --- | --- |
 | ACTION | 16 | GOODBYE | phone to laptop | none; sent on the user's Disconnect and on app exit, before the socket closes; means "do not auto-lock" |
 | CONTROL | 15 | AUTO_LOCK | phone to laptop | 1 or 0; sent after the handshake and on every change, only if the laptop named `autolock` |
-| TEXT | 49 | PHONE_FEATURES | phone to laptop | tokens joined by `/`, the grammar of TEXT 9; sent once after the handshake; tokens `bigfiles`, `folders`, `macrolist`, `phonenotify`; a phone that never sends it is an old phone |
+| TEXT | 49 | PHONE_FEATURES | phone to laptop | tokens joined by `/`, the grammar of TEXT 9; sent after the handshake, and again when `phonenotify` changes; tokens `bigfiles`, `folders`, `macrolist`, `autolock`, `wake`, `phonenotify`; a phone that never sends it is an old phone |
 | TEXT | 50 | XFER_FOLDER | either way | `files/bytes/name`, sent before the first file of a folder; `name` is the top folder's name with no `/` in it; the counts are the sender's promise and the receiver still enforces its own caps |
 | TEXT | 51 | MAC_ADDRESS | laptop to phone | 12 lowercase hex digits; never logged; network links only |
 | TEXT | 52 | NOTIFY_REPLY | laptop to phone | `id`, a tab, then the text, at most 200 code points |
@@ -368,6 +368,7 @@ The digest is known only once the whole file is hashed, and a resume near the en
 ### Folders
 
 TEXT 50 is accepted on the bulk socket as well as on the control link, so it arrives in order ahead of the first file of its folder.
+
 ### Wake
 
 `wake` is named by the laptop in TEXT 9, only while its wake option is ticked, and by the phone in TEXT 49. A laptop that names it sends TEXT 51 with its adapter address on a network link, never over Bluetooth. The phone keeps the address beside the saved laptop and uses it for the wake signal.
