@@ -1,4 +1,5 @@
 using System.Drawing.Drawing2D;
+using Edgepad.Injection;
 using Edgepad.Trust;
 using Edgepad.Ui;
 
@@ -67,7 +68,9 @@ internal sealed class DropCircle : Form
     private const int RestSize = 56;
     private const int EdgeGap = 12;
     private const int IconSize = 22;
+    // For a drag whose end never arrives: after this long, the circle goes as soon as no mouse button is down.
     private const int TimeoutMs = 30_000;
+    private const int RecheckMs = 1000;
     private const int FrameMs = 25;
     private const int WsExToolWindow = 0x00000080;
     private const int WsExNoActivate = 0x08000000;
@@ -220,7 +223,7 @@ internal sealed class DropCircle : Form
     {
         var now = Environment.TickCount64;
         var up = now - shownAt;
-        if (up >= TimeoutMs)
+        if (up >= TimeoutMs && !ButtonDown())
         {
             Apply(DropEvent.End);
             return;
@@ -243,9 +246,13 @@ internal sealed class DropCircle : Form
 
         if (fade >= 1 && progress >= 1)
         {
-            clock.Interval = (int)(TimeoutMs - up);
+            clock.Interval = up < TimeoutMs ? (int)(TimeoutMs - up) : RecheckMs;
         }
     }
+
+    // Either button: a drag can be made with the right one, and the two can be swapped.
+    private static bool ButtonDown() =>
+        NativeMethods.GetAsyncKeyState((int)Keys.LButton) < 0 || NativeMethods.GetAsyncKeyState((int)Keys.RButton) < 0;
 
     /// <summary>On the screen under the pointer, sized for its dpi, with room to grow.</summary>
     private void Relayout()
