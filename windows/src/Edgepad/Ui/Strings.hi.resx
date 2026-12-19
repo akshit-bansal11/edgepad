@@ -699,7 +699,7 @@
     <value>सबफ़ोल्डर के लिए दोनों डिवाइस पर Edgepad 5.5 चाहिए।</value>
   </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>{0} छोड़ा गया: खाली, गायब या 2 GB से बड़ा।</value>
+    <value>{0} छोड़ा गया: खाली या गायब।</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>फ़ोन ने इसे अस्वीकार कर दिया। जगह कम हो सकती है।</value>

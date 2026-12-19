@@ -699,7 +699,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
     <value>Las subcarpetas necesitan Edgepad 5.5 en ambos dispositivos.</value>
   </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>{0} omitido: vacío, inexistente o de más de 2 GB.</value>
+    <value>{0} omitido: vacío o inexistente.</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>El teléfono lo rechazó. Puede que no tenga espacio.</value>

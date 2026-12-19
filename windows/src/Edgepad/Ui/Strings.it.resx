@@ -699,7 +699,7 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
     <value>Le sottocartelle richiedono Edgepad 5.5 su entrambi i dispositivi.</value>
   </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>{0} saltato: vuoto, mancante o oltre 2 GB.</value>
+    <value>{0} saltato: vuoto o mancante.</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>Il telefono lo ha rifiutato. Potrebbe aver finito lo spazio.</value>

@@ -699,7 +699,7 @@
     <value>المجلدات الفرعية تتطلب Edgepad 5.5 على الجهازين.</value>
   </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>تم تخطي {0}: فارغ أو مفقود أو أكبر من 2 غيغابايت.</value>
+    <value>تم تخطي {0}: فارغ أو مفقود.</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>رفضه الهاتف. قد تكون المساحة ممتلئة.</value>

@@ -699,7 +699,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
     <value>子文件夹需要两台设备都安装 Edgepad 5.5。</value>
   </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>已跳过 {0}：为空、缺失或超过 2 GB。</value>
+    <value>已跳过 {0}：为空或缺失。</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>手机拒绝了它，可能是空间不足。</value>

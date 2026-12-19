@@ -680,7 +680,7 @@
     <value>Submappen vragen Edgepad 5.5 op beide apparaten.</value>
   </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>{0} overgeslagen: leeg, ontbreekt of groter dan 2 GB.</value>
+    <value>{0} overgeslagen: leeg of ontbreekt.</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>De telefoon weigerde het. Mogelijk is er geen ruimte meer.</value>

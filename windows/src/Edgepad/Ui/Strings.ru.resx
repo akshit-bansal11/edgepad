@@ -699,7 +699,7 @@
     <value>Для вложенных папок нужен Edgepad 5.5 на обоих устройствах.</value>
   </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>Пропущено {0}: пустой, отсутствует или больше 2 ГБ.</value>
+    <value>Пропущено {0}: пустой или отсутствует.</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>Телефон отклонил файл. Возможно, не хватает места.</value>

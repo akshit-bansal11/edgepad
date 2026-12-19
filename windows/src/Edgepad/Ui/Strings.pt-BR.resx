@@ -699,7 +699,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
     <value>Subpastas exigem o Edgepad 5.5 nos dois aparelhos.</value>
   </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>{0} ignorado: vazio, ausente ou acima de 2 GB.</value>
+    <value>{0} ignorado: vazio ou ausente.</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>O celular recusou. Pode estar sem espaço.</value>

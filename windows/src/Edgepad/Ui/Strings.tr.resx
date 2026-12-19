@@ -689,7 +689,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
     <value>Alt klasörler için iki cihazda da Edgepad 5.5 gerekir.</value>
   </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>{0} atlandı: boş, eksik veya 2 GB’tan büyük.</value>
+    <value>{0} atlandı: boş veya eksik.</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>Telefon reddetti. Yeri kalmamış olabilir.</value>

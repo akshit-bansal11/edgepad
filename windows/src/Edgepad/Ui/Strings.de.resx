@@ -699,7 +699,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
     <value>Unterordner brauchen Edgepad 5.5 auf beiden Geräten.</value>
   </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>{0} übersprungen: leer, fehlt oder größer als 2 GB.</value>
+    <value>{0} übersprungen: leer oder fehlt.</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>Das Handy hat die Datei abgelehnt. Eventuell ist der Speicher voll.</value>

@@ -699,7 +699,7 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
     <value>Les sous-dossiers demandent Edgepad 5.5 sur les deux appareils.</value>
   </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>{0} ignoré : vide, introuvable ou de plus de 2 Go.</value>
+    <value>{0} ignoré : vide ou introuvable.</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>Le téléphone l’a refusé. Il manque peut-être d’espace.</value>

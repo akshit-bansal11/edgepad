@@ -699,7 +699,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
     <value>Podfoldery wymagają Edgepad 5.5 na obu urządzeniach.</value>
   </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>Pominięto {0}: pusty, brakujący lub większy niż 2 GB.</value>
+    <value>Pominięto {0}: pusty lub brakujący.</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>Telefon go odrzucił. Może brakować miejsca.</value>

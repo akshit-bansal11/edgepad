@@ -699,7 +699,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
     <value>サブフォルダーには、両方の端末で Edgepad 5.5 が必要です。</value>
   </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>{0} をスキップしました: 空、見つからない、または 2 GB を超えています。</value>
+    <value>{0} をスキップしました: 空、または見つかりません。</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>スマートフォンが拒否しました。空き容量が不足している可能性があります。</value>
