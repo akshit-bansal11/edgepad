@@ -74,7 +74,7 @@ internal sealed partial class TrayContext
     }
 
     /// <summary>Queues items for the phone, each folder announced (TEXT 50) just before its first file goes. UI thread.</summary>
-    private void SendItems(IReadOnlyList<SendItem> items, int skipped)
+    private void SendItems(List<SendItem> items, int skipped)
     {
         if (items.Count == 0)
         {
