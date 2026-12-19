@@ -709,4 +709,10 @@
   <data name="Wake_Check" xml:space="preserve">
     <value>Kan de telefoon deze laptop niet wekken, voer dit dan uit in een terminal: {0}</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Neerzetcirkel</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Naar {0} sturen</value>
+  </data>
 </root>

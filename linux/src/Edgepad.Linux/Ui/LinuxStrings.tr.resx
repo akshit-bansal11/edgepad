@@ -713,4 +713,10 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Wake_Check" xml:space="preserve">
     <value>Telefon bu dizüstünü uyandıramıyorsa terminalde şunu çalıştırın: {0}</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Bırakma dairesi</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>{0} cihazına gönder</value>
+  </data>
 </root>

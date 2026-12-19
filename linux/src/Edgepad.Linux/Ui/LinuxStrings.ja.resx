@@ -717,4 +717,10 @@
   <data name="Wake_Check" xml:space="preserve">
     <value>スマートフォンからこのノートPCを復帰できない場合は、ターミナルで次を実行してください: {0}</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>ドロップサークル</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>{0} に送信</value>
+  </data>
 </root>

@@ -717,4 +717,10 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Wake_Check" xml:space="preserve">
     <value>Jeśli telefon nie może wybudzić tego laptopa, uruchom w terminalu: {0}</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Koło upuszczania</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Wyślij do {0}</value>
+  </data>
 </root>

@@ -717,4 +717,10 @@
   <data name="Wake_Check" xml:space="preserve">
     <value>휴대폰으로 이 노트북을 깨울 수 없으면 터미널에서 다음을 실행하세요: {0}</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>드롭 원</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>{0}(으)로 보내기</value>
+  </data>
 </root>

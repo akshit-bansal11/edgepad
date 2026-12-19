@@ -717,4 +717,10 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Wake_Check" xml:space="preserve">
     <value>Si le téléphone ne parvient pas à réveiller ce portable, exécutez ceci dans un terminal : {0}</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Cercle de dépôt</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Envoyer à {0}</value>
+  </data>
 </root>

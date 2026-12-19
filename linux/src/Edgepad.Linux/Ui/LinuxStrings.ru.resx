@@ -717,4 +717,10 @@
   <data name="Wake_Check" xml:space="preserve">
     <value>Если телефон не может разбудить этот ноутбук, выполните в терминале: {0}</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Круг для перетаскивания</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Отправить на {0}</value>
+  </data>
 </root>

@@ -717,4 +717,10 @@
   <data name="Wake_Check" xml:space="preserve">
     <value>अगर आपका फ़ोन इस लैपटॉप को नहीं जगा पाता, तो टर्मिनल में यह चलाएँ: {0}</value>
   </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>ड्रॉप सर्कल</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>{0} को भेजें</value>
+  </data>
 </root>
