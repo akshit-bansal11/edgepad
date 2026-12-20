@@ -5,6 +5,9 @@ namespace Edgepad;
 
 internal sealed partial class TrayContext
 {
+    // The names the folders of the batch running were sent under. UI thread.
+    private readonly HashSet<string> folderNames = new(StringComparer.OrdinalIgnoreCase);
+
     private void PickAndSendFile()
     {
         if (NoPhone())
@@ -47,6 +50,11 @@ internal sealed partial class TrayContext
         // ponytail: a folder is walked on the UI thread; 20,000 files is the ceiling and takes well under a second.
         var items = new List<SendItem>();
         var refused = false;
+        if (!queue.IsRunning)
+        {
+            folderNames.Clear();
+        }
+
         foreach (var path in paths)
         {
             if (!Directory.Exists(path))
@@ -55,7 +63,7 @@ internal sealed partial class TrayContext
             }
             else if (host.FoldersOn)
             {
-                var plan = FolderWalker.Walk(path);
+                var plan = FolderWalker.Walk(path, nameTop: NameFolder);
                 items.AddRange(plan.Items);
                 skipped += plan.Skipped + (plan.TooMany || plan.Items.Count == 0 ? 1 : 0);
             }
@@ -71,6 +79,14 @@ internal sealed partial class TrayContext
         }
 
         SendItems(items, skipped);
+    }
+
+    // Two folders of one name in a batch would be one to the phone: Try again for a file of the first could not say which it belongs to.
+    private string NameFolder(string top)
+    {
+        var name = SafeFileName.Unique(top, folderNames.Contains);
+        folderNames.Add(name);
+        return name;
     }
 
     /// <summary>Queues items for the phone. UI thread.</summary>

@@ -117,7 +117,7 @@ internal fun MainActivity.sendFolder(tree: Uri) {
     thread(name = "edgepad-folder-walk") {
         val plan =
             try {
-                FolderWalk.walk(app.contentResolver, tree)
+                FolderWalk.walk(app.contentResolver, tree, nameTop = link::folderName)
             } catch (e: RuntimeException) {
                 // Not a tree after all, or a provider that failed or took back its grant: nothing could be listed.
                 FolderPlan(emptyList(), 1, false)

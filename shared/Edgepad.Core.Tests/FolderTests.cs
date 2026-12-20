@@ -113,6 +113,15 @@ public sealed class FolderTests : IDisposable
     }
 
     [Fact]
+    public void TheWalkerSendsAFolderUnderTheNameItIsGiven()
+    {
+        var plan = FolderWalker.Walk(Tree("Top", "a.txt"), nameTop: top => top + " (1)");
+
+        Assert.Equal(["Top (1)/a.txt"], plan.Items.Select(i => i.WireName));
+        Assert.Equal("Top (1)", plan.Items[0].Announce?.Name);
+    }
+
+    [Fact]
     public void TheWalkerCleansANameOnlyThisSystemAllowsInsteadOfLeavingItOut()
     {
         if (OperatingSystem.IsWindows())

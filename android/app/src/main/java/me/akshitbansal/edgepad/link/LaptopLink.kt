@@ -142,10 +142,10 @@ class LaptopLink(
         val cause: Cause,
         val detail: String = "",
         /**
-         * For [Cause.ENDED]: false when the user did not choose it (the screen went off and the app sat idle), so no
-         * GOODBYE goes and an auto-lock laptop treats it as a lost link: a phone carried off in a pocket closes this way
-         * before it is out of range, and a goodbye there would mean the laptop never locks. Otherwise it closes as any
-         * [Cause.ENDED].
+         * For [Cause.ENDED]: false when the user did not choose it (Edgepad was off the screen for 30 seconds with Stay
+         * connected off), so no GOODBYE goes and an auto-lock laptop treats it as a lost link: a phone carried off in a
+         * pocket closes this way before it is out of range, and a goodbye there would mean the laptop never locks.
+         * Otherwise it closes as any [Cause.ENDED].
          */
         val goodbye: Boolean = true,
     )

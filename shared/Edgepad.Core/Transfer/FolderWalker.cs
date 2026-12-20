@@ -13,9 +13,10 @@ internal static class FolderWalker
     /// <summary>
     /// Every file under <paramref name="root"/>, in ordinal name order, so a retry sends the same order. Empty folders, symbolic
     /// links and junctions (anything reparse-pointed) are skipped, and so is a path <see cref="WirePath.Clean"/> refuses once each
-    /// name is cleaned. More than <paramref name="maxFiles"/> files is refused whole.
+    /// name is cleaned. More than <paramref name="maxFiles"/> files is refused whole. <paramref name="nameTop"/> may give the top folder
+    /// another name on the wire, for a second folder of one name in the same batch.
     /// </summary>
-    public static FolderPlan Walk(string root, int maxFiles = WirePath.MaxFiles)
+    public static FolderPlan Walk(string root, int maxFiles = WirePath.MaxFiles, Func<string, string>? nameTop = null)
     {
         var items = new List<SendItem>();
         var bytes = 0UL;
@@ -25,6 +26,7 @@ internal static class FolderWalker
         var start = new DirectoryInfo(root);
         if (top is not null && start.Exists)
         {
+            top = nameTop?.Invoke(top) ?? top;
             Visit(start, top);
             if (items.Count > 0)
             {

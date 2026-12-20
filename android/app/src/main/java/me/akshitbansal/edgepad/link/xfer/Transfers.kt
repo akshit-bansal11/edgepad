@@ -422,6 +422,11 @@ object Transfers {
             batcher.run(uris.map { SendItem(it) })
                 ?: XferBatchResult(0, uris.map { XferFailed(labelOf(it), XferFailure.BUSY) })
 
+        private val folderNames = FolderNames()
+
+        /** The name a folder called [name] goes out under, apart from the others of the batch going out. */
+        fun folderName(name: String): String = folderNames.take(name, sending = batcher.busy)
+
         /** Sends [items] on a worker of its own, or adds them to the batch already going out. Returns at once. */
         fun enqueue(items: List<SendItem>) {
             batcher.enqueue(items) { work -> thread(name = "edgepad-send-files", block = work) }

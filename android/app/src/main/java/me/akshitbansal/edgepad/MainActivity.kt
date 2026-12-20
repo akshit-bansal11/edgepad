@@ -443,6 +443,10 @@ class MainActivity :
         }
 
     // A share still going over the link holds it until the transfer ends; the transfer is paced and has an end.
+    // No GOODBYE goes out, on purpose, whatever took Edgepad off the screen: the phone cannot tell another app from a
+    // pocket, so an auto-lock laptop counts it as a lost link (docs/USER-GUIDE.md, Lock laptop when the phone drops).
+    // The laptop does not lock at once: it shows a 30 second countdown that its own mouse stops, and Stay connected
+    // avoids it.
     internal val linger =
         object : Runnable {
             override fun run() {

@@ -193,6 +193,14 @@ class XferTest {
     }
 
     @Test
+    fun aSecondFolderOfOneNameInABatchGoesOutUnderItsOwn() {
+        val names = FolderNames()
+        assertEquals("Pics", names.take("Pics", sending = false))
+        assertEquals("Pics (1)", names.take("Pics", sending = true))
+        assertEquals("Pics", names.take("Pics", sending = false))
+    }
+
+    @Test
     fun withFoldersAnUnsafePathIsRejectedBeforeAnythingIsCreated() {
         val receiver = receiver(folders = true)
         for (name in listOf("Top/../x", "/etc/passwd", "Top//x", "Top/C:x", "Top/CON")) {

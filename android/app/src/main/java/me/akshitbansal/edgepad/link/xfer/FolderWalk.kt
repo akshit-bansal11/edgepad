@@ -31,10 +31,29 @@ data class FolderPlan(
 )
 
 /**
+ * The names the folders of the batch going out were sent under. Two of one name would be one to the laptop: Try again
+ * for a file of the first could not say which it belongs to, so the second goes out as `Name (1)`.
+ */
+class FolderNames {
+    private val taken = HashSet<String>()
+
+    /** The name for a folder called [name]; with nothing [sending] the names of the last batch are free again. */
+    @Synchronized
+    fun take(
+        name: String,
+        sending: Boolean,
+    ): String {
+        if (!sending) taken.clear()
+        return SafeName.unique(name) { it in taken }.also { taken += it }
+    }
+}
+
+/**
  * Lists the files of a folder the user picked with ACTION_OPEN_DOCUMENT_TREE, through its documents provider: names
  * and sizes only, never a byte of a file. Ordinal name order in each folder, so Try again sends the same order. An
  * empty folder sends nothing, and an entry whose path [WirePath] refuses (too deep, too long) is skipped. The provider
- * shows no symbolic links. Blocks on the provider: never the main thread.
+ * shows no symbolic links. [nameTop] may give the top folder another name on the wire, for a second folder of one
+ * name in the same batch. Blocks on the provider: never the main thread.
  */
 object FolderWalk {
     private val columns =
@@ -49,6 +68,7 @@ object FolderWalk {
         resolver: ContentResolver,
         tree: Uri,
         maxFiles: Int = WirePath.MAX_FILES,
+        nameTop: (String) -> String = { it },
     ): FolderPlan {
         val rootId = DocumentsContract.getTreeDocumentId(tree)
         val root = DocumentsContract.buildDocumentUriUsingTree(tree, rootId)
@@ -57,7 +77,7 @@ object FolderWalk {
                 resolver
                     .query(root, arrayOf(Document.COLUMN_DISPLAY_NAME), null, null, null)
                     ?.use { if (it.moveToFirst()) it.getString(0) else null },
-            ) ?: return FolderPlan(emptyList(), 1, false)
+            )?.let(nameTop) ?: return FolderPlan(emptyList(), 1, false)
         val walk = Walk(resolver, tree, maxFiles)
         walk.visit(rootId, top)
         if (walk.tooMany) return FolderPlan(emptyList(), walk.skipped, true)
