@@ -238,6 +238,22 @@ public sealed class FolderTests : IDisposable
     }
 
     [Fact]
+    public void AFileTriedAgainAfterALaterFolderStillJoinsItsOwn()
+    {
+        receiver.TakeFolder("2/8/Pics");
+        Put("Pics/a.txt", "aaaa");
+        receiver.TakeFolder("20001/10/Big");
+        receiver.TakeFolder("1/4/Docs");
+        Put("Docs/c.txt", "cccc");
+
+        Assert.Equal(XferCode.Saved, Put("Pics/b.txt", "bbbb"));
+        Assert.Equal(XferCode.Rejected, Put("Big/a.txt", "aaaa"));
+
+        Assert.Equal("bbbb", File.ReadAllText(Path.Combine(Destination, "Pics", "b.txt")));
+        Assert.Equal(2, Directory.GetDirectories(Destination).Length);
+    }
+
+    [Fact]
     public void TwoFilesOfOneNameInDifferentFoldersBothArrive()
     {
         Assert.Equal(XferCode.Saved, Put("T/a/x.txt", "1111"));

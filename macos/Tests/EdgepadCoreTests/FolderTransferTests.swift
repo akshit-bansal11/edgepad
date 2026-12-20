@@ -121,6 +121,19 @@ final class FolderTransferTests: XCTestCase {
         XCTAssertEqual(arrived.last, destination + "/Top (1)/a.txt")
     }
 
+    func testAFileTriedAgainAfterALaterFolderStillJoinsItsOwn() {
+        let incoming = receiver(folders: true)
+        XCTAssertTrue(incoming.takeFolder("2/2/Top"))
+        receive(incoming, name: "Top/a.txt", body: "a")
+        XCTAssertTrue(incoming.takeFolder("20001/5/Big"))
+        XCTAssertTrue(incoming.takeFolder("1/1/Other"))
+        receive(incoming, name: "Other/c.txt", body: "c")
+        receive(incoming, name: "Top/b.txt", body: "b")
+        XCTAssertEqual(arrived.last, destination + "/Top/b.txt")
+        receive(incoming, name: "Big/a.txt", body: "a")
+        XCTAssertEqual(arrived.count, 3)
+    }
+
     func testABadPathIsRejectedAndNothingIsWritten() {
         let incoming = receiver(folders: true)
         receive(incoming, name: "Top/../../x.txt", body: "x")

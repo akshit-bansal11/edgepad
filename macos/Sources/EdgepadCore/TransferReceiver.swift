@@ -88,12 +88,12 @@ public final class TransferReceiver {
     private let volumeFormat: (String) -> String?
     private let folders: () -> Bool
     private var active: Active?
-    /// The folder whose files are arriving: its name on the wire (the first segment), the name it was given here, and
-    /// the files taken. For this session only, and that is enough: the phone's Try again runs only on the link that
-    /// sent the batch, and a reconnect is a new link there (`Transfers.retryLast`).
-    private var folderTop: (wire: String, local: String, files: Int)?
-    /// A folder announced over a cap: its files are refused.
-    private var refusedTop: String?
+    /// The folders taken, by their name on the wire (the first segment): the name each was given here and the files
+    /// taken. Every one is kept, not only the last: Try again can send a file of an earlier folder after a later one
+    /// was announced. A folder announced over a cap is kept as full, so its files are refused. For this session only,
+    /// and that is enough: the phone's Try again runs only on the link that sent the batch, and a reconnect is a new
+    /// link there (`Transfers.retryLast`).
+    private var folderTops: [String: (local: String, files: Int)] = [:]
 
     /// - Parameters:
     ///   - destination: Where a saved file lands.
@@ -204,10 +204,11 @@ public final class TransferReceiver {
     /// text is malformed.
     public func takeFolder(_ value: String) -> Bool {
         guard folders(), let announced = FolderAnnouncement.parse(value) else { return false }
-        folderTop = nil
         let cap = TransferLimits.capFor(bigFiles: bigFiles(), bluetooth: bluetooth)
-        refusedTop = announced.files > WirePath.maxFiles || announced.bytes > cap ? announced.name : nil
-        if refusedTop == nil {
+        if announced.files > WirePath.maxFiles || announced.bytes > cap {
+            folderTops[announced.name] = (announced.name, WirePath.maxFiles)
+        } else {
+            folderTops[announced.name] = nil
             folderAnnounced?(announced)
         }
         return true
@@ -218,16 +219,13 @@ public final class TransferReceiver {
     /// of a folder gives it a name no file or folder holds.
     private func place(_ relative: String) -> String? {
         var parts = relative.split(separator: "/").map(String.init)
-        guard let wire = parts.first, wire != refusedTop else { return nil }
-        var files = 0
-        var kept: String?
-        if let top = folderTop, top.wire == wire {
-            files = top.files
-            kept = top.local
-        }
+        guard let wire = parts.first else { return nil }
+        let top = folderTops[wire]
+        let files = top?.files ?? 0
         guard files < WirePath.maxFiles else { return nil }
-        let local = kept ?? SafeFileName.unique(wire) { FileManager.default.fileExists(atPath: "\(destination)/\($0)") }
-        folderTop = (wire, local, files + 1)
+        let local =
+            top?.local ?? SafeFileName.unique(wire) { FileManager.default.fileExists(atPath: "\(destination)/\($0)") }
+        folderTops[wire] = (local, files + 1)
         parts[0] = local
         return parts.dropLast().joined(separator: "/")
     }

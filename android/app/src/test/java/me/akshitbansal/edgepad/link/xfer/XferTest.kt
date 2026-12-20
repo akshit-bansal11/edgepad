@@ -178,6 +178,21 @@ class XferTest {
     }
 
     @Test
+    fun aFileTriedAgainAfterALaterFolderStillJoinsItsOwn() {
+        val receiver = receiver(folders = true)
+        assertTrue(receiver.take(Frame.Text(TextKind.XFER_FOLDER.id, "2/20/Top")))
+        deliver(receiver, 1, "Top/a.txt", bytes(10))
+        assertTrue(receiver.take(Frame.Text(TextKind.XFER_FOLDER.id, "${WirePath.MAX_FILES + 1}/10/Big")))
+        assertTrue(receiver.take(Frame.Text(TextKind.XFER_FOLDER.id, "1/10/Other")))
+        deliver(receiver, 2, "Other/c.txt", bytes(10))
+        deliver(receiver, 3, "Top/b.txt", bytes(10))
+        assertEquals(setOf("Top", "Other"), dest.list()!!.toSet())
+        assertEquals(setOf("a.txt", "b.txt"), File(dest, "Top").list()!!.toSet())
+        receiver.take(Frame.XferBegin(4, 5uL, "Big/a.txt"))
+        assertEquals(XferCode.REJECTED.value, replies.last().status)
+    }
+
+    @Test
     fun withFoldersAnUnsafePathIsRejectedBeforeAnythingIsCreated() {
         val receiver = receiver(folders = true)
         for (name in listOf("Top/../x", "/etc/passwd", "Top//x", "Top/C:x", "Top/CON")) {

@@ -39,13 +39,12 @@ internal sealed class TransferReceiver : IDisposable
     private readonly Action<FolderAnnouncement>? folderAnnounced;
     private Active? active;
 
-    // The folder whose files are arriving: its name on the wire (the first segment), the name it was given here, the files taken.
+    // The folders taken, by their name on the wire (the first segment): the name each was given here and the files taken. Every one
+    // is kept, not only the last: Try again can send a file of an earlier folder after a later one was announced. A folder
+    // announced over a cap is kept as full, so its files are refused.
     // For this session only, and that is enough: the phone's Try again runs only on the link that sent the batch,
     // and a reconnect is a new link there (Transfers.retryLast).
-    private (string Wire, string Local, int Files)? folderTop;
-
-    // A folder announced over a cap: its files are refused.
-    private string? refusedTop;
+    private readonly Dictionary<string, (string Local, int Files)> folderTops = new(StringComparer.Ordinal);
 
     /// <summary>The name the failed hook gives a file whose own name could not be made safe; language-neutral.</summary>
     internal const string UnnamedFile = "…";
@@ -183,13 +182,17 @@ internal sealed class TransferReceiver : IDisposable
             return false;
         }
 
+        var refused = announced.Files > WirePath.MaxFiles || announced.Bytes > TransferLimits.CapFor(bigFiles(), bluetooth);
         lock (gate)
         {
-            folderTop = null;
-            refusedTop = announced.Files > WirePath.MaxFiles || announced.Bytes > TransferLimits.CapFor(bigFiles(), bluetooth) ? announced.Name : null;
+            folderTops.Remove(announced.Name);
+            if (refused)
+            {
+                folderTops[announced.Name] = (announced.Name, WirePath.MaxFiles);
+            }
         }
 
-        if (refusedTop is null)
+        if (!refused)
         {
             folderAnnounced?.Invoke(announced);
         }
@@ -205,19 +208,14 @@ internal sealed class TransferReceiver : IDisposable
     private string? Place(string relative)
     {
         var parts = relative.Split('/');
-        if (parts[0] == refusedTop)
+        var known = folderTops.TryGetValue(parts[0], out var top);
+        if (known && top.Files >= WirePath.MaxFiles)
         {
             return null;
         }
 
-        var (files, kept) = folderTop is { } top && top.Wire == parts[0] ? (top.Files, top.Local) : (0, null);
-        if (files >= WirePath.MaxFiles)
-        {
-            return null;
-        }
-
-        var local = kept ?? SafeFileName.Unique(parts[0], n => Taken(Path.Combine(destination, n)));
-        folderTop = (parts[0], local, files + 1);
+        var local = known ? top.Local : SafeFileName.Unique(parts[0], n => Taken(Path.Combine(destination, n)));
+        folderTops[parts[0]] = (local, top.Files + 1);
         parts[0] = local;
         return Path.Combine(parts[..^1]);
     }

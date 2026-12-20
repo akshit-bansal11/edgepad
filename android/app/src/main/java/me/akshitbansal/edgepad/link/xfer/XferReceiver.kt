@@ -94,13 +94,11 @@ class XferReceiver(
     private fun takeFolder(value: String): Boolean {
         if (!folders()) return false
         val announced = FolderAnnouncement.parse(value) ?: return false
-        val refused =
-            synchronized(lock) {
-                val cap = XferLimits.capFor(bigFiles(), bluetooth)
-                places.top = null
-                places.refused = announced.name.takeIf { announced.files > WirePath.MAX_FILES || announced.bytes > cap }
-                places.refused != null
-            }
+        val refused = announced.files > WirePath.MAX_FILES || announced.bytes > XferLimits.capFor(bigFiles(), bluetooth)
+        synchronized(lock) {
+            places.tops.remove(announced.name)
+            if (refused) places.tops[announced.name] = FolderPlaces.Top(announced.name, WirePath.MAX_FILES)
+        }
         if (!refused) folderAnnounced(announced.files)
         return true
     }
@@ -112,12 +110,11 @@ class XferReceiver(
      */
     private fun place(relative: String): String? {
         val parts = relative.split('/')
-        if (parts[0] == places.refused) return null
-        val top = places.top?.takeIf { it.wire == parts[0] }
+        val top = places.tops[parts[0]]
         val files = top?.files ?: 0
         if (files >= WirePath.MAX_FILES) return null
         val local = top?.local ?: SafeName.unique(parts[0], store::folderTaken)
-        places.top = FolderPlaces.Top(parts[0], local, files + 1)
+        places.tops[parts[0]] = FolderPlaces.Top(local, files + 1)
         return (listOf(local) + parts.subList(1, parts.size - 1)).joinToString("/")
     }
 

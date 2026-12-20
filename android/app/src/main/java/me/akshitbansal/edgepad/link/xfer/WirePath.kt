@@ -1,5 +1,7 @@
 package me.akshitbansal.edgepad.link.xfer
 
+import java.util.concurrent.ConcurrentHashMap
+
 /**
  * The relative path of a file inside a folder the other device sends: `Top/sub/file.txt` in the XFER_BEGIN name. It
  * comes from the other device, so it is untrusted; this is the one place it is made safe. The WIREPATH cases of
@@ -36,19 +38,16 @@ object WirePath {
 }
 
 /**
- * Where the folder arriving from one laptop goes. Kept past the link: the laptop's Try again after a lost link does not
- * announce the folder a second time, and its files belong in the folder already made here.
+ * Where the folders arriving from one laptop go. Kept past the link: the laptop's Try again after a lost link does not
+ * announce a folder a second time, and its files belong in the folder already made here. Every folder is kept, not only
+ * the last: Try again can send a file of an earlier one after a later one was announced.
  */
 class FolderPlaces {
-    /** The folder whose files are arriving, or null before its first one. */
-    @Volatile internal var top: Top? = null
+    /** By the name on the wire (the first segment). A folder announced over a cap is kept as full, so refused. */
+    internal val tops = ConcurrentHashMap<String, Top>()
 
-    /** The name on the wire of a folder announced over a cap: its files are refused. */
-    @Volatile internal var refused: String? = null
-
-    /** A folder's name on the wire (the first segment), the name it was given here, and the files taken. */
+    /** The name a folder was given here, and the files taken. */
     internal class Top(
-        val wire: String,
         val local: String,
         val files: Int,
     )
