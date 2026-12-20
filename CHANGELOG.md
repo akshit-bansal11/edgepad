@@ -4,6 +4,8 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [5.5.0] - 2026-12-20
+
 The wire protocol stays at version 6 and every new id is additive: a 5.4 half works with a 5.5 half, without the new features.
 
 ### Added
@@ -1570,7 +1572,8 @@ Superseded by 0.4.0 before it was tagged; its fixes are listed there.
 - The laptop's action layer: a dispatcher for every frame, input injection that releases held keys when a session ends, Core Audio volume and microphone, WMI brightness, trust on first use, start with Windows.
 - CI for both apps and a tag-triggered release with a signed APK and a self-contained exe.
 
-[Unreleased]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.4...HEAD
+[Unreleased]: https://github.com/akshit-bansal11/edgepad/compare/v5.5.0...HEAD
+[5.5.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.4...v5.5.0
 [5.4.4]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.3...v5.4.4
 [5.4.3]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.2...v5.4.3
 [5.4.2]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.1...v5.4.2
