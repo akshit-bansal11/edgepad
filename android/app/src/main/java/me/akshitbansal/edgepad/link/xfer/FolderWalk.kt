@@ -72,12 +72,13 @@ object FolderWalk {
     ): FolderPlan {
         val rootId = DocumentsContract.getTreeDocumentId(tree)
         val root = DocumentsContract.buildDocumentUriUsingTree(tree, rootId)
-        val top =
+        val cleaned =
             SafeName.clean(
                 resolver
                     .query(root, arrayOf(Document.COLUMN_DISPLAY_NAME), null, null, null)
                     ?.use { if (it.moveToFirst()) it.getString(0) else null },
-            )?.let(nameTop) ?: return FolderPlan(emptyList(), 1, false)
+            ) ?: return FolderPlan(emptyList(), 1, false)
+        val top = nameTop(cleaned)
         val walk = Walk(resolver, tree, maxFiles)
         walk.visit(rootId, top)
         if (walk.tooMany) return FolderPlan(emptyList(), walk.skipped, true)
