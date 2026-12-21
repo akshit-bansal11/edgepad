@@ -105,13 +105,13 @@ public enum MacroWire {
         return texts
     }
 
-
     /// A name as the wire carries it: every control character (a line feed, a tab) a space, so a name never adds an
     /// entry or a field.
     private static func printable(_ name: String) -> String {
         let scalars = name.unicodeScalars.map { $0.properties.generalCategory == .control ? " " : $0 }
         return String(String.UnicodeScalarView(scalars))
     }
+
     /// A macro's index on the wire: a plain decimal under `MacroStore.maxMacros`.
     private static func index(_ text: Substring) -> Int? {
         guard text.count <= 3, let found = plain(text), found < MacroStore.maxMacros else { return nil }
