@@ -4,7 +4,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
-## [5.5.0] - 2026-12-20
+## [5.5.0] - 2026-12-21
 
 The wire protocol stays at version 6 and every new id is additive: a 5.4 half works with a 5.5 half, without the new features.
 
@@ -34,6 +34,12 @@ The wire protocol stays at version 6 and every new id is additive: a 5.4 half wo
 - **Windows: a microphone or speakers plugged in after the phone connects are now followed.** With none present at connect, the level dial never picked one up until the phone reconnected.
 - **Phone: the laptop is found on Wi-Fi again after USB tethering.** The phone remembered only the last address it connected to, so once the cable was out it kept trying the tether. It now keeps the laptop's earlier addresses too and tries them all.
 - **Phone: one saved address that cannot be used no longer hides the laptop's others.** A link-local address whose network is gone dropped every saved address with it. ([#129](https://github.com/akshit-bansal11/edgepad/issues/129))
+- **Try again keeps a file in its own folder.** A file sent again after a failure goes back into the folder it came from, even when another folder was sent after it, and two folders with the same name in one send now arrive as `Name` and `Name (1)`.
+- **A file sent again no longer counts twice against a folder's file limit**, so a folder of exactly 20,000 files with one retried file is accepted whole.
+- **A network error while finding the wake address no longer stops Wi-Fi connections.** With wake on, the phone could fail to connect every time; now the laptop just skips the wake address.
+- **Mac: a long reply to a phone notification is cut on a whole character** to what fits in one message, instead of in the middle of one.
+- **Mac: Browse in the macro editor** writes only into the macro it was opened for, and drops the result if that macro is gone.
+- **A macro list that shrinks leaves no old open-app marks on the phone**, so they cannot come back when the list grows again.
 
 ### Documentation
 

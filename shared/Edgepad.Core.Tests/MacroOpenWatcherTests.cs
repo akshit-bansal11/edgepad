@@ -53,6 +53,14 @@ public sealed class MacroOpenWatcherTests
     }
 
     [Fact]
+    public void AListThatShrinksToAPartBoundaryClearsTheRestOnThePhone()
+    {
+        var frames = MacroWire.OpenFrames(new string('0', 505), new string('0', 600));
+
+        Assert.Equal(["505/"], frames.Select(frame => frame.Value));
+    }
+
+    [Fact]
     public void OnlyThePartThatChangedIsSentAgain()
     {
         var before = new string('0', 600);

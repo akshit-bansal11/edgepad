@@ -176,6 +176,14 @@ internal static class MacroWire
             }
         }
 
+        // A list that now ends exactly where a part would start: no part is left to say so, and an empty one tells the phone
+        // the rest is gone (a shorter part is the last), so a mark past the end cannot come back when the list grows.
+        if (previous is not null && states.Length >= FrameCodec.MaxTextBytes && previous.Length > states.Length
+            && (states.Length - FrameCodec.MaxTextBytes) % OpenMore == 0)
+        {
+            frames.Add(new Text((byte)TextKind.MacroOpenMore, string.Create(CultureInfo.InvariantCulture, $"{states.Length}/")));
+        }
+
         return frames;
     }
 
