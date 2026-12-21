@@ -429,7 +429,11 @@ final class MacroEditorWindow: NSObject, NSSearchFieldDelegate, NSTableViewDataS
     }
 
     @objc private func browse() {
-        guard let row = selected, let path = choose(files: true, applications: true, types: []) else { return }
+        guard let target = selected.map({ working[$0] }), let path = choose(files: true, applications: true, types: [])
+        else { return }
+        // The macro that was selected when the panel opened, found again by value: a list that changed meanwhile
+        // gets nothing written into whatever macro is selected now.
+        guard let row = working.firstIndex(of: target) else { return }
         // A name left blank takes the app's name, so a browse alone gives a usable button.
         let fallback = working[row].name.isEmpty ? Self.label(for: path) : working[row].name
         replace(row, name: fallback, target: path)
@@ -437,7 +441,10 @@ final class MacroEditorWindow: NSObject, NSSearchFieldDelegate, NSTableViewDataS
     }
 
     @objc private func chooseIcon() {
-        guard let row = selected, let path = choose(files: true, applications: false, types: [.image]) else { return }
+        guard let target = selected.map({ working[$0] }),
+            let path = choose(files: true, applications: false, types: [.image])
+        else { return }
+        guard let row = working.firstIndex(of: target) else { return }
         replace(row, icon: .some(path))
         select(row)
     }
