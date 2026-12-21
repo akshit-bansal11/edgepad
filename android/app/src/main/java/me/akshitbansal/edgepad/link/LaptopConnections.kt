@@ -331,15 +331,19 @@ class LaptopConnections(
         for (laptop in all.toList()) stopRetrying(laptop.id)
     }
 
-    /** The app is going away: every link closes and no event follows, for an activity that is no longer there. */
-    fun shutDown() {
+    /**
+     * The app is going away: every link closes and no event follows, for an activity that is no longer there. [goodbye]
+     * false is for the system destroying the activity: nobody chose to leave, so it counts as a lost link, as the
+     * linger does.
+     */
+    fun shutDown(goodbye: Boolean = true) {
         for (laptop in all) {
             stopRetry(laptop)
             stopPinger(laptop)
             val link = laptop.link
             // Cleared first, as in [open]: this link's own close is then an event for a closed link.
             laptop.link = null
-            link?.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
+            link?.close(LaptopLink.Closure(LaptopLink.Cause.ENDED, goodbye = goodbye))
         }
         all.clear()
         selected = null

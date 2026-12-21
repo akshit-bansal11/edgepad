@@ -274,6 +274,7 @@ internal sealed class SessionHost(
             if (admitted)
             {
                 connected = session;
+                WatchNetwork();
             }
         }
 
@@ -306,6 +307,28 @@ internal sealed class SessionHost(
 
     /// <summary>Hangs up on every phone and refuses new connections for <paramref name="quiet"/>.</summary>
     public void HangUp(TimeSpan quiet) => End(admission.HangUp(quiet), SessionEnd.Goodbye);
+
+    // Subscribed on the first admission, under gate. The OS says the laptop's own network went down (Wi-Fi switched off in the
+    // desktop's menu, a cable out): the phone's network link then drops with no GOODBYE, and auto-lock must not take that for a
+    // lost phone, as it does not for the tray's own switch (HangUpNetwork).
+    private bool watchingNetwork;
+
+    private void WatchNetwork()
+    {
+        if (watchingNetwork)
+        {
+            return;
+        }
+
+        watchingNetwork = true;
+        System.Net.NetworkInformation.NetworkChange.NetworkAvailabilityChanged += (_, e) =>
+        {
+            if (!e.IsAvailable)
+            {
+                HangUpNetwork();
+            }
+        };
+    }
 
     /// <summary>
     /// Hangs up on the connected phone if Wi-Fi or USB carries it. Called before the network server stops or starts again, which

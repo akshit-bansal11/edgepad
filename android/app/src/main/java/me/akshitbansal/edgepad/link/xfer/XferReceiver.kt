@@ -114,10 +114,13 @@ class XferReceiver(
         val top = places.tops[parts[0]]
         val files = top?.files ?: 0
         if (files >= WirePath.MAX_FILES) return null
-        val local = top?.local ?: SafeName.unique(parts[0], store::folderTaken)
+        val local = top?.local ?: SafeName.unique(parts[0]) { store.folderTaken(it) || reserved(it) }
         if (top == null) places.tops[parts[0]] = FolderPlaces.Top(local, files)
         return (listOf(local) + parts.subList(1, parts.size - 1)).joinToString("/")
     }
+
+    /** A name a folder was given here and has not made yet: no other folder takes it. Under the lock. */
+    private fun reserved(name: String): Boolean = places.tops.values.any { it.local.equals(name, ignoreCase = true) }
 
     /** Stops the file arriving, deletes its part and tells the laptop. False when none is, or it is being saved. */
     fun cancel(): Boolean =

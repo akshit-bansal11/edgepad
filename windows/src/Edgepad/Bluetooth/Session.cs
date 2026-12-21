@@ -349,8 +349,19 @@ internal sealed class Session(
     /// <summary>Whether the phone named FEATURE folders, so a folder may be sent and received.</summary>
     internal bool FoldersOn => dispatcher.FoldersOn;
 
-    /// <summary>TEXT 50, down the socket the folder's files go on, before the first of them.</summary>
-    internal void AnnounceFolder(string announcement) => Guarded(() => SendTransfer(new Text((byte)TextKind.XferFolder, announcement)));
+    /// <summary>Sends TEXT 50, down the socket the folder's files go on, before the first of them; false when the write failed (the read loop will end the session), so the announcement stays owed.</summary>
+    internal bool AnnounceFolder(string announcement)
+    {
+        try
+        {
+            SendTransfer(new Text((byte)TextKind.XferFolder, announcement));
+            return true;
+        }
+        catch (Exception e) when (e is IOException or ObjectDisposedException or COMException or OperationCanceledException)
+        {
+            return false;
+        }
+    }
 
     /// <summary>Holds the file moving in the given direction. False when none moves or it is held already.</summary>
     internal bool PauseTransfer(bool sending) => sending ? sender?.Pause() == true : receiver?.Pause() == true;

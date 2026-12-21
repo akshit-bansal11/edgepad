@@ -228,12 +228,21 @@ public final class TransferReceiver {
         let files = top?.files ?? 0
         guard files < WirePath.maxFiles else { return nil }
         let local =
-            top?.local ?? SafeFileName.unique(wire) { FileManager.default.fileExists(atPath: "\(destination)/\($0)") }
+            top?.local
+            ?? SafeFileName.unique(wire) {
+                FileManager.default.fileExists(atPath: "\(destination)/\($0)") || reserved($0)
+            }
         if top == nil {
             folderTops[wire] = (local, 0)
         }
         parts[0] = local
         return parts.dropLast().joined(separator: "/")
+    }
+
+    /// A name a folder was given here and has not made yet (it is made when its first file saves): no other file or
+    /// folder takes it.
+    private func reserved(_ name: String) -> Bool {
+        folderTops.values.contains { $0.local.caseInsensitiveCompare(name) == .orderedSame }
     }
 
     private static func digest(of path: String) -> String {
@@ -485,7 +494,9 @@ public final class TransferReceiver {
             let folder = a.folder.map { "\(destination)/\($0)" } ?? destination
             try manager.createDirectory(atPath: folder, withIntermediateDirectories: true)
             while finalPath == nil {
-                let name = SafeFileName.unique(a.name) { manager.fileExists(atPath: "\(folder)/\($0)") }
+                let name = SafeFileName.unique(a.name) {
+                    manager.fileExists(atPath: "\(folder)/\($0)") || (a.folder == nil && reserved($0))
+                }
                 let candidate = "\(folder)/\(name)"
                 // moveItem will not replace: a file that appeared since the check makes it throw, and the loop names
                 // around it.

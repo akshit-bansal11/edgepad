@@ -314,7 +314,7 @@ internal sealed class SessionHost(
     /// <summary>True when the connected phone named FEATURE folders; false with no phone.</summary>
     public bool FoldersOn => Live()?.FoldersOn == true;
 
-    /// <summary>Tells the connected phone a folder's files follow (TEXT 50). False when no phone is connected.</summary>
+    /// <summary>Tells the connected phone a folder's files follow (TEXT 50). False when no phone is connected or the write failed.</summary>
     public bool AnnounceFolder(string announcement)
     {
         if (Live() is not { } session)
@@ -322,8 +322,7 @@ internal sealed class SessionHost(
             return false;
         }
 
-        session.AnnounceFolder(announcement);
-        return true;
+        return session.AnnounceFolder(announcement);
     }
 
     private Session? Live()

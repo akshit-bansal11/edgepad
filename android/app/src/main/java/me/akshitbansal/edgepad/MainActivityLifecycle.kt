@@ -126,7 +126,7 @@ internal fun MainActivity.afterDestroy() {
         LinkHooks.tileStatus = null
         LinkHooks.selectedState = null
         ScreenWatch.stop(applicationContext, manager)
-        manager.shutDown()
+        manager.shutDown(goodbye = isFinishing)
         LinkService.stop(applicationContext)
         OverlayWidgetHub.onSelectionOrLinkChanged(applicationContext)
     }

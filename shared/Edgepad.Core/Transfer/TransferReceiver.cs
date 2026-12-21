@@ -217,7 +217,7 @@ internal sealed class TransferReceiver : IDisposable
             return null;
         }
 
-        var local = known ? top.Local : SafeFileName.Unique(parts[0], n => Taken(Path.Combine(destination, n)));
+        var local = known ? top.Local : SafeFileName.Unique(parts[0], n => Taken(Path.Combine(destination, n)) || Reserved(n));
         if (!known)
         {
             folderTops[parts[0]] = (local, 0);
@@ -226,6 +226,9 @@ internal sealed class TransferReceiver : IDisposable
         parts[0] = local;
         return Path.Combine(parts[..^1]);
     }
+
+    // A name a folder was given here but has no directory for yet (it is made when its first file saves): no other file or folder takes it.
+    private bool Reserved(string name) => folderTops.Values.Any(top => string.Equals(top.Local, name, StringComparison.OrdinalIgnoreCase));
 
     public bool Take(XferChunk chunk)
     {
@@ -648,7 +651,7 @@ internal sealed class TransferReceiver : IDisposable
             while (finalPath is null)
             {
                 // A folder of that name is as much in the way as a file: the move would fail, and keep failing.
-                var candidate = Path.Combine(folder, SafeFileName.Unique(a.Name, n => Taken(Path.Combine(folder, n))));
+                var candidate = Path.Combine(folder, SafeFileName.Unique(a.Name, n => Taken(Path.Combine(folder, n)) || (a.Folder is null && Reserved(n))));
 
                 // Move without overwrite: a file that appeared since the check makes this throw, and the loop names around it.
                 try

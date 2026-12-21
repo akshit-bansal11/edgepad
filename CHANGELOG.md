@@ -40,6 +40,11 @@ The wire protocol stays at version 6 and every new id is additive: a 5.4 half wo
 - **Mac: a long reply to a phone notification is cut on a whole character** to what fits in one message, instead of in the middle of one.
 - **Mac: Browse in the macro editor** writes only into the macro it was opened for, and drops the result if that macro is gone.
 - **Linux: dragging a file from a file manager that writes `file://localhost/…` shows the drop circle**, as one that writes `file:///…` already did.
+- **Windows: a folder whose announcement could not be sent is announced again on Try again**, instead of its files landing in the wrong folder.
+- **Linux: the wake address reaches a phone that is already connected** when you turn the wake switch on, without reconnecting.
+- **Linux: switching Wi-Fi off from the desktop's network menu no longer starts the auto-lock countdown**, as the tray's own Wi-Fi switch already did not.
+- **Phone: Android closing the app by itself while Stay connected is off counts as a lost link**, so an auto-lock laptop locks, as the guide says; leaving the app yourself still says goodbye.
+- **A file that arrives while a folder's name is still waiting for its first file no longer breaks that folder.**
 - **A macro list that shrinks leaves no old open-app marks on the phone**, so they cannot come back when the list grows again.
 
 ### Documentation
