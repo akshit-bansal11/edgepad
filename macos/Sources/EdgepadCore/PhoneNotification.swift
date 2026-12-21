@@ -55,9 +55,19 @@ public struct PhoneNotification: Equatable {
     }
 
     /// The TEXT NOTIFY_REPLY value for the notification `id`: the id, a tab, then the text cut to the body's cap with
-    /// control characters as spaces.
+    /// control characters as spaces, and to what a frame holds, on a whole character, so what goes out is what fits.
     public static func reply(id: String, text: String) -> String {
-        "\(id)\t\(fold(text, Self.maxBodyCodePoints))"
+        let head = "\(id)\t"
+        var room = FrameCodec.maxTextBytes - head.utf8.count
+        var kept = ""
+        for character in fold(text, Self.maxBodyCodePoints) {
+            room -= character.utf8.count
+            if room < 0 {
+                break
+            }
+            kept.append(character)
+        }
+        return head + kept
     }
 
     /// The first `maxCodePoints` code points, with control characters as spaces.

@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using System.Text.Unicode;
+using Edgepad.Protocol;
 
 namespace Edgepad.Notify;
 
@@ -59,6 +60,29 @@ internal sealed record PhoneNotification(string Id, bool CanReply, string App, s
         return true;
     }
 
-    /// <summary>The TEXT 52 NOTIFY_REPLY value for this notification: the id, a tab, then the text cut to the body's cap with control characters as spaces.</summary>
-    public string Reply(string text) => $"{Id}\t{NotifyMessage.Fold(text, NotifyMessage.MaxBodyCodePoints)}";
+    /// <summary>
+    /// The TEXT 52 NOTIFY_REPLY value for this notification: the id, a tab, then the text cut to the body's cap with control characters as
+    /// spaces, and to what a frame holds, on a whole character (grapheme), so what goes out is what fits and never half a character.
+    /// </summary>
+    public string Reply(string text)
+    {
+        var head = $"{Id}\t";
+        var room = FrameCodec.MaxTextBytes - Encoding.UTF8.GetByteCount(head);
+        var kept = new StringBuilder();
+        var bytes = 0;
+        var elements = System.Globalization.StringInfo.GetTextElementEnumerator(NotifyMessage.Fold(text, NotifyMessage.MaxBodyCodePoints));
+        while (elements.MoveNext())
+        {
+            var element = (string)elements.Current;
+            bytes += Encoding.UTF8.GetByteCount(element);
+            if (bytes > room)
+            {
+                break;
+            }
+
+            kept.Append(element);
+        }
+
+        return head + kept;
+    }
 }
