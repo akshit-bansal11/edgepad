@@ -71,8 +71,9 @@ internal static class UriList
 {
     /// <summary>
     /// Whether the list names a file of this laptop. A link dragged from a browser is a text/uri-list too, and a
-    /// file:// URI with a host is another machine's. Avalonia reads the paths themselves when the files are dropped.
+    /// file:// URI with a host other than localhost is another machine's. Avalonia reads the paths themselves when the files are dropped.
     /// </summary>
     public static bool HasLocalFile(string list) => list.Split('\n').Any(line =>
-        Uri.TryCreate(line.Trim('\r', '\0', ' '), UriKind.Absolute, out var uri) && uri.IsFile && uri.Host.Length == 0);
+        Uri.TryCreate(line.Trim('\r', '\0', ' '), UriKind.Absolute, out var uri) && uri.IsFile
+        && (uri.Host.Length == 0 || uri.Host.Equals("localhost", StringComparison.OrdinalIgnoreCase)));
 }

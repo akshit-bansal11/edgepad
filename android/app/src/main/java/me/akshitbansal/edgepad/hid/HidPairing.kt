@@ -54,11 +54,12 @@ object HidPairing {
 
     /**
      * Asks once for the profile's proxy and lets it go as soon as it arrives, which is all [supported] needs. With
-     * Bluetooth off no proxy can come, so nothing is asked then, and one probe at a time: a proxy that never comes
+     * Bluetooth off, or Nearby devices not granted (the proxy needs it on Android 12 and up), no proxy can come, so
+     * nothing is asked then, and one probe at a time: a proxy that never comes
      * cannot be let go of.
      */
     fun probe(context: Context) {
-        if (supported || probing) return
+        if (supported || probing || !granted(context)) return
         val adapter = adapter(context)?.takeIf { it.isEnabled } ?: return
         probing = true
         val listener =

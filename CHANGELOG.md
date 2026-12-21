@@ -39,6 +39,7 @@ The wire protocol stays at version 6 and every new id is additive: a 5.4 half wo
 - **A network error while finding the wake address no longer stops Wi-Fi connections.** With wake on, the phone could fail to connect every time; now the laptop just skips the wake address.
 - **Mac: a long reply to a phone notification is cut on a whole character** to what fits in one message, instead of in the middle of one.
 - **Mac: Browse in the macro editor** writes only into the macro it was opened for, and drops the result if that macro is gone.
+- **Linux: dragging a file from a file manager that writes `file://localhost/…` shows the drop circle**, as one that writes `file:///…` already did.
 - **A macro list that shrinks leaves no old open-app marks on the phone**, so they cannot come back when the list grows again.
 
 ### Documentation

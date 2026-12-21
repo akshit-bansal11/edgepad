@@ -575,8 +575,8 @@ internal sealed class LinuxSession : IDisposable
     {
         if (item.Announce is { Sent: false } announce)
         {
-            announce.Sent = true;
             SendTransfer(new Text((byte)TextKind.XferFolder, announce.Format()));
+            announce.Sent = true;
         }
 
         return Task.Run(() => (XferCode?)SendFile(item, LinuxTransfers.Feed.Bytes, cancel), CancellationToken.None);

@@ -93,6 +93,8 @@ public sealed class DropCircleTests
     [InlineData("file:///home/ada/My%20notes%20%C3%A9.txt")]
     [InlineData("# a comment\r\nhttps://example.com/a\r\nfile:///home/ada/folder/\r\n")]
     [InlineData("file:///home/ada/a\nfile:///home/ada/b\n\0")]
+    [InlineData("file://localhost/home/ada/notes.txt\r\n")]
+    [InlineData("file://LocalHost/home/ada/notes.txt")]
     public void AListWithALocalFileIsAFileDrag(string list) => Assert.True(UriList.HasLocalFile(list));
 
     [Theory]

@@ -112,7 +112,8 @@ internal sealed partial class TrayContext
     }
 
     // Queue thread, one file at a time. The first file of a folder to go announces it (TEXT 50), once: the phone starts a new folder at each
-    // announcement, and what Try again sends belongs in the first.
+    // announcement, and what Try again sends belongs in the first. A retried file carries an announcement already Sent on
+    // purpose: the phone keeps its folder map per laptop across links, so announcing again would make a second folder.
     private Task<XferCode?> SendOneItem(SendItem item, CancellationToken cancel)
     {
         if (item.Announce is { Sent: false } announced)
