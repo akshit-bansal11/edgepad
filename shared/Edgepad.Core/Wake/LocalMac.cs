@@ -39,14 +39,22 @@ internal static class LocalMac
             ? new Text((byte)TextKind.MacAddress, mac)
             : null;
 
-    private static IEnumerable<Adapter> Adapters()
+    // Listed whole here, not lazily: the OS can fail midway (an adapter vanishing, no network stack), and that is "no MAC found".
+    private static List<Adapter> Adapters()
     {
-        foreach (var nic in NetworkInterface.GetAllNetworkInterfaces())
+        try
         {
-            yield return new Adapter(
-                nic.GetPhysicalAddress().GetAddressBytes(),
-                [.. nic.GetIPProperties().UnicastAddresses.Select(u => u.Address)],
-                nic.NetworkInterfaceType == NetworkInterfaceType.Loopback);
+            return
+            [
+                .. NetworkInterface.GetAllNetworkInterfaces().Select(nic => new Adapter(
+                    nic.GetPhysicalAddress().GetAddressBytes(),
+                    [.. nic.GetIPProperties().UnicastAddresses.Select(u => u.Address)],
+                    nic.NetworkInterfaceType == NetworkInterfaceType.Loopback)),
+            ];
+        }
+        catch (Exception e) when (e is NetworkInformationException or InvalidOperationException or PlatformNotSupportedException)
+        {
+            return [];
         }
     }
 
