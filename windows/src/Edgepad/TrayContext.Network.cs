@@ -205,6 +205,11 @@ internal sealed partial class TrayContext
             if (done == true)
             {
                 SaveSwitch(wakeSetting, on);
+                if (on)
+                {
+                    host.AnnounceWake();
+                }
+
                 return;
             }
 

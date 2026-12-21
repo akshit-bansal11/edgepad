@@ -36,7 +36,7 @@ public enum MacroWire {
         var bytes = page.utf8.count
         for at in start..<max(start, matches.count) {
             let index = matches[at]
-            let entry = "\(kindAndFolder(macros[index], folders))/\(index)\t\(macros[index].name)"
+            let entry = "\(kindAndFolder(macros[index], folders))/\(index)\t\(printable(macros[index].name))"
             let size = entry.utf8.count + (at == start ? 0 : 1)
             if bytes + size > FrameCodec.maxTextBytes { break }
             page += at == start ? entry : "\n" + entry
@@ -105,6 +105,13 @@ public enum MacroWire {
         return texts
     }
 
+
+    /// A name as the wire carries it: every control character (a line feed, a tab) a space, so a name never adds an
+    /// entry or a field.
+    private static func printable(_ name: String) -> String {
+        let scalars = name.unicodeScalars.map { $0.properties.generalCategory == .control ? " " : $0 }
+        return String(String.UnicodeScalarView(scalars))
+    }
     /// A macro's index on the wire: a plain decimal under `MacroStore.maxMacros`.
     private static func index(_ text: Substring) -> Int? {
         guard text.count <= 3, let found = plain(text), found < MacroStore.maxMacros else { return nil }
@@ -131,7 +138,7 @@ public enum MacroWire {
 
     /// TEXT MACRO_FOLDERS: one line per folder, "f" and its name, or "s" and its name for a scene. Empty for none.
     public static func folders(_ folders: [MacroFolder]) -> String {
-        folders.map { ($0.scene ? "s" : "f") + $0.name }.joined(separator: "\n")
+        folders.map { ($0.scene ? "s" : "f") + printable($0.name) }.joined(separator: "\n")
     }
 
     /// TEXT SCENE_RUN: a folder number, 1 to 12, in plain ASCII digits with no sign or leading zero; nil for

@@ -349,6 +349,15 @@ internal sealed class Session(
     /// <summary>Whether the phone named FEATURE folders, so a folder may be sent and received.</summary>
     internal bool FoldersOn => dispatcher.FoldersOn;
 
+    /// <summary>TEXT 51 on this session's network link, when the wake switch is on; for a switch turned on while linked.</summary>
+    internal void AnnounceWake()
+    {
+        if (LocalMac.Announce(link, wakeOn?.Invoke() == true) is { } mac)
+        {
+            Guarded(() => Send(mac));
+        }
+    }
+
     /// <summary>Sends TEXT 50, down the socket the folder's files go on, before the first of them; false when the write failed (the read loop will end the session), so the announcement stays owed.</summary>
     internal bool AnnounceFolder(string announcement)
     {

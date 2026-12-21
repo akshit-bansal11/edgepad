@@ -378,6 +378,7 @@ internal sealed class SessionHost(
                 connected = session;
                 // The handshake asks from the session's own thread, the one Dispose waits for.
                 sessionThreads[session] = Thread.CurrentThread;
+                WatchNetwork();
             }
         }
 
@@ -457,6 +458,30 @@ internal sealed class SessionHost(
     /// </summary>
     public void Resume() => admission.Resume();
 
+    // Subscribed on the first admission. The OS says the laptop's own network went down (Wi-Fi switched off, a cable out): the
+    // phone's network link then drops with no GOODBYE, and auto-lock must not take that for a lost phone, as it does not for
+    // the tray's own switch (HangUpNetwork).
+    private bool watchingNetwork;
+
+    private void WatchNetwork()
+    {
+        if (watchingNetwork)
+        {
+            return;
+        }
+
+        watchingNetwork = true;
+        System.Net.NetworkInformation.NetworkChange.NetworkAvailabilityChanged += (_, e) =>
+        {
+            if (!e.IsAvailable)
+            {
+                HangUpNetwork();
+            }
+        };
+    }
+
+    /// <summary>Tells the connected phone this laptop's wake address (TEXT 51) now, after the wake switch was turned on while it was linked.</summary>
+    public void AnnounceWake() => Live()?.AnnounceWake();
     /// <summary>
     /// Hangs up on the connected phone if Wi-Fi or USB carries it. Called before the network server stops or starts again, which
     /// closes those links: from here the owner is at this laptop, and auto-lock must not take it for a lost phone.

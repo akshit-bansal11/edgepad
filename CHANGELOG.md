@@ -45,6 +45,9 @@ The wire protocol stays at version 6 and every new id is additive: a 5.4 half wo
 - **Linux: switching Wi-Fi off from the desktop's network menu no longer starts the auto-lock countdown**, as the tray's own Wi-Fi switch already did not.
 - **Phone: Android closing the app by itself while Stay connected is off counts as a lost link**, so an auto-lock laptop locks, as the guide says; leaving the app yourself still says goodbye.
 - **A file that arrives while a folder's name is still waiting for its first file no longer breaks that folder.**
+- **Windows and Mac: turning the wake switch on while the phone is connected** gives the phone the wake address at once, as Linux does.
+- **Windows and Mac: switching the laptop's own network off no longer starts the auto-lock countdown**, as on Linux.
+- **A macro name with a line break or other control character no longer breaks the phone's macro list**, and the phone stops asking for a page it cannot read.
 - **A macro list that shrinks leaves no old open-app marks on the phone**, so they cannot come back when the list grows again.
 
 ### Documentation

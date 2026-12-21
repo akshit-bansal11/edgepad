@@ -854,6 +854,12 @@ public final class Session {
         send(.text(kind: TextKind.features.rawValue, value: liveFeatures().joined(separator: "/")))
     }
 
+    /// TEXT 51 now, for a wake switch turned on while this phone is linked: a network link only, never logged.
+    public func announceWake() {
+        guard isLive, !isEnded, wakeOn(), let mac = macAddress() else { return }
+        send(.text(kind: TextKind.macAddress.rawValue, value: mac))
+    }
+
     /// Sends the owner's reply to the phone's notification `id` as TEXT NOTIFY_REPLY, only while phonenotify is in
     /// force; the phone drops an id it no longer holds.
     public func replyToPhone(id: String, text: String) {

@@ -62,7 +62,7 @@ internal static class MacroWire
         for (var at = start; at < matches.Count; at++)
         {
             var index = matches[at];
-            var entry = string.Create(CultureInfo.InvariantCulture, $"{KindAndFolder(macros[index], folders)}/{index}\t{macros[index].Name}");
+            var entry = string.Create(CultureInfo.InvariantCulture, $"{KindAndFolder(macros[index], folders)}/{index}\t{Printable(macros[index].Name)}");
             var size = Encoding.UTF8.GetByteCount(entry) + (at == start ? 0 : 1);
             if (bytes + size > FrameCodec.MaxTextBytes)
             {
@@ -187,6 +187,10 @@ internal static class MacroWire
         return frames;
     }
 
+    /// <summary>A name as the wire carries it: every control character (a line feed, a tab) a space, so a name never adds an entry or a field.</summary>
+    private static string Printable(string name) =>
+        name.Any(char.IsControl) ? string.Concat(name.Select(c => char.IsControl(c) ? ' ' : c)) : name;
+
     private static string Cut(string states, int start, int length) =>
         start >= states.Length ? string.Empty : states.Substring(start, Math.Min(length, states.Length - start));
 
@@ -225,7 +229,7 @@ internal static class MacroWire
     /// by line feeds. Empty when there are none. Twelve names of 16 bytes are 215 bytes, inside one frame.
     /// </summary>
     public static string Folders(IReadOnlyList<MacroFolder> folders) =>
-        string.Join('\n', folders.Select(folder => (folder.Scene ? "s" : "f") + folder.Name));
+        string.Join('\n', folders.Select(folder => (folder.Scene ? "s" : "f") + Printable(folder.Name)));
 
     /// <summary>TEXT 46 <see cref="TextKind.SceneRun"/>: exactly a decimal 1..12 with no sign, space or leading zero.</summary>
     public static bool TryParseScene(string value, out int folder)

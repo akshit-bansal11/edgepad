@@ -33,6 +33,9 @@ class MacroPages {
     // was for another filter is told apart and dropped.
     private val waiting = ArrayDeque<String>()
 
+    // The filter whose last page could not be read; nothing more is asked for it.
+    private var unreadable: String? = null
+
     /** What tells one ask's filter from another's. */
     private val filter
         get() = "$folder/$query"
@@ -44,6 +47,7 @@ class MacroPages {
         entries.clear()
         total = -1
         waiting.clear()
+        unreadable = null
     }
 
     /** A new search, cut to what TEXT 53 carries. False when it is the one already shown. */
@@ -51,6 +55,7 @@ class MacroPages {
         val cut = capped(text)
         if (cut == query) return false
         query = cut
+        unreadable = null
         entries.clear()
         total = -1
         return true
@@ -60,6 +65,7 @@ class MacroPages {
     fun choose(number: Int): Boolean {
         if (number == folder) return false
         folder = number
+        unreadable = null
         entries.clear()
         total = -1
         return true
@@ -70,7 +76,7 @@ class MacroPages {
      * the end, or an ask for this search is still out. Places far from [places] are let go first.
      */
     fun ask(places: IntRange): String? {
-        if (filter in waiting) return null
+        if (filter in waiting || filter == unreadable) return null
         entries.keys.removeAll { it < places.first - KEEP_AROUND || it > places.last + KEEP_AROUND }
         val start = places.firstOrNull { it !in entries && (total < 0 || it < total) } ?: return null
         waiting.addLast(filter)
@@ -81,6 +87,13 @@ class MacroPages {
     fun take(text: String): Boolean {
         val asked = waiting.removeFirstOrNull() ?: return false
         if (asked != filter) return false
+        if (read(text)) return true
+        // An unreadable page would be asked for again at once, for ever: this search is let be until it changes.
+        unreadable = filter
+        return false
+    }
+
+    private fun read(text: String): Boolean {
         val parts = text.split('/', limit = PAGE_FIELDS)
         if (parts.size != PAGE_FIELDS) return false
         val start = parts[0].toIntOrNull()?.takeIf { it in 0 until LaptopState.MACRO_SLOTS_MAX } ?: return false

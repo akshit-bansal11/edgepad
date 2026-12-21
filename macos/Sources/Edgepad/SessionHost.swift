@@ -1,5 +1,6 @@
 import EdgepadCore
 import Foundation
+import Network
 
 /// Every phone's session, however it came: over Bluetooth from `RfcommServer`, or over Wi-Fi or USB from
 /// `NetworkServer` once its link has proved itself. One Mac serves one phone, so the phone in use, the connections
@@ -45,6 +46,9 @@ final class SessionHost {
     private let pasteboard = PasteboardSurface()
     private let clipboards = NSHashTable<ClipboardSync>.weakObjects()
     private var pollTimer: Timer?
+    /// The Mac's own network going away (Wi-Fi off, a cable out) drops the phone's link with no goodbye: it ends here as
+    /// the owner's doing, so auto-lock does not take it for a lost phone, as for the menu's own Wi-Fi switch.
+    private let pathMonitor = NWPathMonitor()
     private var quietUntil: TimeInterval?
     /// How many owner dialogs (Forget, Security) are open; separate from the quiet period so that ending one cannot
     /// end the other. A count rather than a flag: with two dialogs open, closing the first must not let a phone in
@@ -219,6 +223,11 @@ final class SessionHost {
         self.askTrust = askTrust
         self.identity = identity
         self.onStatus = onStatus
+        pathMonitor.pathUpdateHandler = { [weak self] path in
+            guard path.status == .unsatisfied else { return }
+            DispatchQueue.main.async { self?.endNetwork() }
+        }
+        pathMonitor.start(queue: DispatchQueue(label: "edgepad.network-path"))
         pollTimer = Timer.scheduledTimer(withTimeInterval: Self.pollInterval, repeats: true) { [weak self] _ in
             guard let self else { return }
             self.current?.poll()
@@ -437,6 +446,9 @@ final class SessionHost {
             candidate.session.end()
         }
     }
+
+    /// Tells the phone in use this Mac's wake address (TEXT 51) now: the wake switch was turned on while it was linked.
+    func announceWake() { current?.announceWake() }
 
     /// Ends the phone in use if it is on Wi-Fi or USB, before the network server stops or starts again: that closes the
     /// link a moment later, and by then auto-lock would take it for a lost phone.

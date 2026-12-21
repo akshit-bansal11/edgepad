@@ -46,6 +46,7 @@ extension AppDelegate {
         let on = !WakeSetting.isOn()
         WakeSetting.set(on)
         if on {
+            host?.announceWake()
             tell(
                 tr("Menu_Wake", "Let your phone wake this Mac from sleep"),
                 tr(
