@@ -37,11 +37,12 @@ internal sealed class TransferReceiver : IDisposable
     private readonly Func<string, string?> volumeFormat;
     private readonly Func<bool> folders;
     private readonly Action<FolderAnnouncement>? folderAnnounced;
+    private readonly int maxFolderFiles;
     private Active? active;
 
     // The folders taken, by their name on the wire (the first segment): the name each was given here and the files taken. Every one
     // is kept, not only the last: Try again can send a file of an earlier folder after a later one was announced. A folder
-    // announced over a cap is kept as full, so its files are refused.
+    // announced over a cap is kept as full, so its files are refused. The count is of files saved, so a file tried again is not counted twice.
     // For this session only, and that is enough: the phone's Try again runs only on the link that sent the batch,
     // and a reconnect is a new link there (Transfers.retryLast).
     private readonly Dictionary<string, (string Local, int Files)> folderTops = new(StringComparer.Ordinal);
@@ -66,10 +67,12 @@ internal sealed class TransferReceiver : IDisposable
         int blockBytes = BlockDigest.BlockBytes,
         Func<string, string?>? volumeFormat = null,
         Func<bool>? folders = null,
-        Action<FolderAnnouncement>? folderAnnounced = null)
+        Action<FolderAnnouncement>? folderAnnounced = null,
+        int maxFolderFiles = WirePath.MaxFiles)
     {
         this.folders = folders ?? (() => false);
         this.folderAnnounced = folderAnnounced;
+        this.maxFolderFiles = maxFolderFiles;
         this.bigFiles = bigFiles ?? (() => false);
         this.bluetooth = bluetooth;
         this.blockBytes = blockBytes;
@@ -154,7 +157,7 @@ internal sealed class TransferReceiver : IDisposable
                     return true;
                 }
 
-                Open(begin, name, key, blocks, folder);
+                Open(begin, name, key, blocks, folder, relative?.Split('/')[0]);
             }
             catch (ArgumentException)
             {
@@ -202,20 +205,24 @@ internal sealed class TransferReceiver : IDisposable
 
     /// <summary>
     /// Places a file of a folder: the folder under <c>destination</c> that holds <paramref name="relative"/>, the top folder as it is
-    /// named here, or null when its folder was announced too big or already holds <see cref="WirePath.MaxFiles"/> files. The first file
+    /// named here, or null when its folder was announced too big or already holds <see cref="WirePath.MaxFiles"/> files saved (a file tried again is not counted twice). The first file
     /// of a folder gives it a name no file or folder holds. Called with the gate held.
     /// </summary>
     private string? Place(string relative)
     {
         var parts = relative.Split('/');
         var known = folderTops.TryGetValue(parts[0], out var top);
-        if (known && top.Files >= WirePath.MaxFiles)
+        if (known && top.Files >= maxFolderFiles)
         {
             return null;
         }
 
         var local = known ? top.Local : SafeFileName.Unique(parts[0], n => Taken(Path.Combine(destination, n)));
-        folderTops[parts[0]] = (local, top.Files + 1);
+        if (!known)
+        {
+            folderTops[parts[0]] = (local, 0);
+        }
+
         parts[0] = local;
         return Path.Combine(parts[..^1]);
     }
@@ -559,7 +566,7 @@ internal sealed class TransferReceiver : IDisposable
     /// sidecar that matches the part gives the whole blocks' digests and only the tail after them is read; without one the whole
     /// part is read once, as in the plain scheme, and a new sidecar is built from that read.
     /// </summary>
-    private void Open(XferBegin begin, string name, string key, bool blocks, string? folder)
+    private void Open(XferBegin begin, string name, string key, bool blocks, string? folder, string? top)
     {
         var partPath = PartPathOf(key, begin.Size);
         var known = blocks ? PartSidecar.Load(partPath, blockBytes) : null;
@@ -603,6 +610,7 @@ internal sealed class TransferReceiver : IDisposable
             {
                 Key = key,
                 Folder = folder,
+                Top = top,
                 Held = held,
                 Reported = held,
                 LastChunk = clock(),
@@ -662,6 +670,11 @@ internal sealed class TransferReceiver : IDisposable
         }
 
         Finish(deletePart: false);
+        if (a.Top is { } wire && folderTops.TryGetValue(wire, out var taken))
+        {
+            folderTops[wire] = (taken.Local, taken.Files + 1);
+        }
+
         Reply(id, XferCode.Saved, size);
         arrived?.Invoke(finalPath);
     }
@@ -767,6 +780,9 @@ internal sealed class TransferReceiver : IDisposable
 
         /// <summary>For a file of a folder, where it is saved under <c>destination</c> (made when it is saved); null for a single file.</summary>
         public string? Folder { get; init; }
+
+        /// <summary>For a file of a folder, the folder's name on the wire (its first segment), to count the file against it once saved; null for a single file.</summary>
+        public string? Top { get; init; }
 
         /// <summary>With <c>bigfiles</c> in force, the per-block digest that replaces <see cref="Hash"/>; null otherwise.</summary>
         public BlockHasher? Blocks { get; init; }

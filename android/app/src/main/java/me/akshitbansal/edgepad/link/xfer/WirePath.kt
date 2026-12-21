@@ -43,7 +43,10 @@ object WirePath {
  * the last: Try again can send a file of an earlier one after a later one was announced.
  */
 class FolderPlaces {
-    /** By the name on the wire (the first segment). A folder announced over a cap is kept as full, so refused. */
+    /**
+     * By the name on the wire (the first segment). A folder announced over a cap is kept as full, so refused. The files
+     * are counted when saved, so one tried again is not counted twice.
+     */
     internal val tops = ConcurrentHashMap<String, Top>()
 
     /** The name a folder was given here, and the files taken. */

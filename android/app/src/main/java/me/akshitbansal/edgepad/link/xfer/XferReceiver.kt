@@ -105,8 +105,9 @@ class XferReceiver(
 
     /**
      * Places a file of a folder: the folder path under the save location that holds [relative], its top folder as it is
-     * named here, or null when its folder was announced too big or already holds [WirePath.MAX_FILES] files. The first
-     * file of a folder gives it a name no file or folder holds. Under the lock.
+     * named here, or null when its folder was announced too big or already holds [WirePath.MAX_FILES] files saved (a
+     * file tried again is not counted twice). The first file of a folder gives it a name no file or folder holds. Under
+     * the lock.
      */
     private fun place(relative: String): String? {
         val parts = relative.split('/')
@@ -114,7 +115,7 @@ class XferReceiver(
         val files = top?.files ?: 0
         if (files >= WirePath.MAX_FILES) return null
         val local = top?.local ?: SafeName.unique(parts[0], store::folderTaken)
-        places.tops[parts[0]] = FolderPlaces.Top(local, files + 1)
+        if (top == null) places.tops[parts[0]] = FolderPlaces.Top(local, files)
         return (listOf(local) + parts.subList(1, parts.size - 1)).joinToString("/")
     }
 
@@ -211,7 +212,7 @@ class XferReceiver(
                 if (store.freeBytes() < need || (relative != null && folder == null)) {
                     say(frame.id, XferCode.REJECTED, 0)
                 } else {
-                    open(frame.id, size, name, key, folder, blocks)
+                    open(frame.id, size, name, key, folder, blocks, relative?.substringBefore('/'))
                 }
             } catch (e: IOException) {
                 say(frame.id, XferCode.WRITE_FAILED, 0)
@@ -233,6 +234,7 @@ class XferReceiver(
         key: String,
         folder: String?,
         blocks: Boolean,
+        top: String?,
     ) {
         val part = store.part(key, size)
         var known = if (blocks) PartSidecar.load(part, blockBytes) else null
@@ -249,7 +251,7 @@ class XferReceiver(
                 hasher.done += known
                 file.seek(known.size.toLong() * blockBytes)
             }
-            val a = Active(id, size, name, part, file, digest, held, hasher, key, folder)
+            val a = Active(id, size, name, part, file, digest, held, hasher, key, folder, top)
             a.lastChunkAt = now()
             // What is held is hashed again from disk, as the digest at the far end is of the whole file, not of this
             // run. That can be gigabytes, so it runs off the link's reading thread; READY waits for it.
@@ -441,6 +443,8 @@ class XferReceiver(
                 say(a.id, XferCode.WRITE_FAILED, 0)
                 failed(a.name, XferCode.WRITE_FAILED)
             } else {
+                val counted = a.top?.let { places.tops[it] }
+                if (counted != null) places.tops[a.top] = FolderPlaces.Top(counted.local, counted.files + 1)
                 say(a.id, XferCode.SAVED, a.size)
             }
         }
@@ -528,6 +532,7 @@ class XferReceiver(
         val blocks: BlockHasher?,
         val key: String,
         val folder: String?,
+        val top: String?,
     ) {
         // [blocks] is the per-block digest that replaces [digest] while `bigfiles` is in force, null otherwise;
         // [sidecar] keeps the finished blocks' digests for a resume, null in the plain scheme or when not written.

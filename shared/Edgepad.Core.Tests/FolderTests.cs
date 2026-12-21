@@ -247,6 +247,32 @@ public sealed class FolderTests : IDisposable
     }
 
     [Fact]
+    public void AFileTriedAgainIsNotCountedTwiceAgainstTheFolderLimit()
+    {
+        var limited = new TransferReceiver(
+            Destination,
+            Partial,
+            replies.Add,
+            freeSpace: _ => long.MaxValue / 2,
+            volumeFormat: _ => "NTFS",
+            folders: () => foldersOn,
+            maxFolderFiles: 2);
+        limited.TakeFolder("2/8/Pics");
+        limited.Take(new XferBegin(1, 4, "Pics/a.txt"));
+        limited.Cancel();
+
+        foreach (var name in new[] { "Pics/a.txt", "Pics/b.txt" })
+        {
+            var data = System.Text.Encoding.UTF8.GetBytes("data");
+            replies.Clear();
+            limited.Take(new XferBegin(1, 4, name));
+            limited.Take(new XferChunk(1, 0, data));
+            limited.Take(new XferEnd(1, SHA256.HashData(data)));
+            Assert.Equal((byte)XferCode.Saved, replies[^1].Status);
+        }
+    }
+
+    [Fact]
     public void AFileTriedAgainAfterALaterFolderStillJoinsItsOwn()
     {
         receiver.TakeFolder("2/8/Pics");

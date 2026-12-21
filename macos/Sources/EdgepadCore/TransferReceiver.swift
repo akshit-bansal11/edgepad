@@ -34,6 +34,8 @@ public final class TransferReceiver {
         let key: String
         /// For a file of a folder, where it is saved under `destination` (made on saving); nil for a single file.
         let folder: String?
+        /// For a file of a folder, the folder's name on the wire (its first segment), to count the file once saved.
+        var top: String?
         let partPath: String
         let file: FileHandle
         var hash: SHA256
@@ -90,7 +92,8 @@ public final class TransferReceiver {
     private var active: Active?
     /// The folders taken, by their name on the wire (the first segment): the name each was given here and the files
     /// taken. Every one is kept, not only the last: Try again can send a file of an earlier folder after a later one
-    /// was announced. A folder announced over a cap is kept as full, so its files are refused. For this session only,
+    /// was announced. A folder announced over a cap is kept as full, so its files are refused. Files are counted when
+    /// saved, so one tried again is not counted twice. For this session only,
     /// and that is enough: the phone's Try again runs only on the link that sent the batch, and a reconnect is a new
     /// link there (`Transfers.retryLast`).
     private var folderTops: [String: (local: String, files: Int)] = [:]
@@ -190,7 +193,8 @@ public final class TransferReceiver {
                 status(id, .rejected, 0)
                 return true
             }
-            try open(id: id, size: size, name: name, key: key, folder: folder, blocks: blocks)
+            let top = relative?.split(separator: "/").first.map(String.init)
+            try open(id: id, size: size, name: name, key: key, folder: folder, blocks: blocks, top: top)
         } catch {
             Log.write("A file from the phone could not be started: \(error.localizedDescription)")
             status(id, .writeFailed, 0)
@@ -215,8 +219,8 @@ public final class TransferReceiver {
     }
 
     /// Places a file of a folder: the folder under `destination` that holds `relative`, the top folder as it is named
-    /// here, or nil when its folder was announced too big or already holds `WirePath.maxFiles` files. The first file
-    /// of a folder gives it a name no file or folder holds.
+    /// here, or nil when its folder was announced too big or already holds `WirePath.maxFiles` files saved (a file
+    /// tried again is not counted twice). The first file of a folder gives it a name no file or folder holds.
     private func place(_ relative: String) -> String? {
         var parts = relative.split(separator: "/").map(String.init)
         guard let wire = parts.first else { return nil }
@@ -225,7 +229,9 @@ public final class TransferReceiver {
         guard files < WirePath.maxFiles else { return nil }
         let local =
             top?.local ?? SafeFileName.unique(wire) { FileManager.default.fileExists(atPath: "\(destination)/\($0)") }
-        folderTops[wire] = (local, files + 1)
+        if top == nil {
+            folderTops[wire] = (local, 0)
+        }
         parts[0] = local
         return parts.dropLast().joined(separator: "/")
     }
@@ -417,7 +423,9 @@ public final class TransferReceiver {
     /// Opens the part, new or held. With `blocks` (`bigfiles` in force) the digest is per block: a sealed sidecar that
     /// matches the part gives the whole blocks' digests and only the tail after them is read; without one the whole
     /// part is read once, as in the plain scheme, and a new sidecar is built from that read.
-    private func open(id: UInt8, size: UInt64, name: String, key: String, folder: String?, blocks: Bool) throws {
+    private func open(
+        id: UInt8, size: UInt64, name: String, key: String, folder: String?, blocks: Bool, top: String?
+    ) throws {
         let partPath = partPathOf(key, size)
         var known = blocks ? PartSidecar.load(partPath, blockBytes: blockBytes) : nil
         if !FileManager.default.fileExists(atPath: partPath) {
@@ -453,6 +461,7 @@ public final class TransferReceiver {
             let made = Active(
                 id: id, size: size, name: name, key: key, folder: folder, partPath: partPath, file: file, hash: hash,
                 held: held, lastActive: clock())
+            made.top = top
             made.blocks = hasher
             made.sidecar = hasher.flatMap { PartSidecar.create(partPath, digests: $0.done) }
             active = made
@@ -492,6 +501,9 @@ public final class TransferReceiver {
             finish(deletePart: false, as: .writeFailed)
             status(a.id, .writeFailed, 0)
             return
+        }
+        if let wire = a.top, let counted = folderTops[wire] {
+            folderTops[wire] = (counted.local, counted.files + 1)
         }
         finish(deletePart: false, as: .saved)
         status(a.id, .saved, a.size)
