@@ -143,6 +143,9 @@ internal sealed class LinuxSession : IDisposable
     /// <summary>Wi-Fi or USB carries the session, not Bluetooth.</summary>
     internal bool OnNetwork => link.Kind == LinkKind.Network;
 
+    /// <summary>The laptop address a network link came in on; null on Bluetooth.</summary>
+    internal System.Net.IPAddress? LocalAddress => (link as NetworkLink)?.LocalAddress;
+
     /// <summary>Ends the session as <paramref name="cause"/>, unless it already has one.</summary>
     internal void End(SessionEnd cause)
     {

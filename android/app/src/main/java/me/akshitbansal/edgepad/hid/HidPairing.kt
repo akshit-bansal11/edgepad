@@ -45,6 +45,11 @@ object HidPairing {
     fun granted(context: Context): Boolean =
         permissions().all { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
 
+    /** The proxy needs only Nearby devices' connect permission (Android 12 and up), not the advertise one. */
+    private fun canProbe(context: Context): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            context.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED
+
     fun enabled(context: Context): Boolean = adapter(context)?.isEnabled == true
 
     /** The system's request to be discoverable for [DISCOVERABLE_S]; its result code is the seconds granted. */
@@ -59,7 +64,7 @@ object HidPairing {
      * cannot be let go of.
      */
     fun probe(context: Context) {
-        if (supported || !granted(context)) return
+        if (supported || !canProbe(context)) return
         val adapter = adapter(context)?.takeIf { it.isEnabled }
         // Bluetooth went off while a proxy was awaited: none will come, so the next probe may ask again.
         if (adapter == null) probing = false

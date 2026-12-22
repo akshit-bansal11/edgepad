@@ -328,6 +328,32 @@ internal sealed class SessionHost(
                 HangUpNetwork();
             }
         };
+        System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged += (_, _) => HangUpIfAddressGone();
+    }
+
+    // With a wired network still up, switching Wi-Fi off is no "network down": the phone's own address is what has to be gone.
+    private void HangUpIfAddressGone()
+    {
+        if (Live() is not { OnNetwork: true, LocalAddress: { } address })
+        {
+            return;
+        }
+
+        try
+        {
+            var wanted = address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address;
+            var up = System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
+                .Where(nic => nic.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up)
+                .Any(nic => nic.GetIPProperties().UnicastAddresses.Any(u => u.Address.Equals(wanted)));
+            if (!up)
+            {
+                HangUpNetwork();
+            }
+        }
+        catch (System.Net.NetworkInformation.NetworkInformationException)
+        {
+            // The OS could not say: leave the session to its own watch.
+        }
     }
 
     /// <summary>

@@ -50,6 +50,7 @@ The wire protocol stays at version 6 and every new id is additive: a 5.4 half wo
 - **A macro name with a line break or other control character no longer breaks the phone's macro list**, and the phone stops asking for a page it cannot read.
 - **Linux: a laptop running without a display locks at once when the phone is lost**, instead of the app stopping while it tries to show the countdown.
 - **Phone: the Bluetooth keyboard page is offered again** after Bluetooth was switched off while it was being checked, without restarting the app.
+- **Linux: switching Wi-Fi off while a cable is still connected no longer starts the auto-lock countdown**, because the laptop now checks that the address the phone connected on is gone.
 - **A macro list that shrinks leaves no old open-app marks on the phone**, so they cannot come back when the list grows again.
 
 ### Documentation
