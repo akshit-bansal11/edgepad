@@ -6,6 +6,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
+- **Windows: open Claude Code sessions no longer show hook errors after Edgepad updates itself.** The replaced program is now removed after the next Windows restart, not at once.
 - **Windows: the drop circle now appears.** It waited for a signal File Explorer never sends.
 - **Floating dials take touches only where their ticks are drawn**, as the edge dials already did.
 

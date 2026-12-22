@@ -158,13 +158,6 @@ internal static partial class Program
             return 0;
         }
 
-        // Started by an in-place update: the copy it replaced is removed once it has handed over, if the rules allow.
-        if (UpdatePaths.ReplacesArgument(args) is { } replaced
-            && Environment.ProcessPath is { } self
-            && System.Version.TryParse(Version.Split('-')[0], out var selfVersion))
-        {
-            _ = WindowsUpdater.DeleteReplacedAsync(replaced, self, selfVersion);
-        }
 
         try
         {
@@ -178,6 +171,13 @@ internal static partial class Program
             // Up to 4.2.0 the files lived in Roaming. Moved before TrayContext builds the stores that read them, and
             // only once this copy holds the lock, so the copy that handed over is no longer writing them.
             UserFolder.Migrate(UserFolder.Legacy, UserFolder.Current, Log.Write);
+
+            // The exe an update replaced stays until Windows restarts, for agent sessions whose hooks still name it.
+            if (Environment.ProcessPath is { } self && System.Version.TryParse(Version.Split('-')[0], out var selfVersion))
+            {
+                _ = WindowsUpdater.CleanReplacedAsync(
+                    UpdatePaths.ReplacesArgument(args), Path.Combine(UserFolder.Current, "replaced.txt"), self, selfVersion);
+            }
 
             // Each release is its own file, Edgepad-<version>.exe, so the Run key can still name whichever copy
             // was running when Start with Windows was ticked. Point it at this one: the version last run is the
