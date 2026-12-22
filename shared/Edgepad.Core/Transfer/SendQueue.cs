@@ -87,6 +87,14 @@ internal sealed class SendQueue(
     /// </summary>
     public void Enqueue(IReadOnlyList<SendItem> items, int skipped = 0)
     {
+        // Sizes now, for one bar over the whole batch. A file that cannot be read counts as nothing and fails in its turn.
+        ulong bytes = 0;
+        foreach (var item in items)
+        {
+            bytes += (ulong)Math.Max(0, Probe(item.Path) ?? 0);
+        }
+
+        var folder = items.Count > 0 && items[0].Announce is { } first && items.All(i => i.Announce == first) ? first.Name : "";
         lock (gate)
         {
             foreach (var item in items)

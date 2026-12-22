@@ -288,8 +288,7 @@ class XferProgress(
     }
 
     /** A file of the running receive was saved in [top]; two different folders open the save folder itself. */
-    fun savedIn(top: String) =
-        change { it.copy(savedTop = if (it.savedTop == null || it.savedTop == top) top else "") }
+    fun savedIn(top: String) = change { it.copy(savedTop = if (it.savedTop == null || it.savedTop == top) top else "") }
 
     /** The end of file [name]: arrived when [failure] is null. */
     fun fileDone(

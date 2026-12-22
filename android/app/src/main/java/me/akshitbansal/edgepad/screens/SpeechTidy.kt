@@ -5,6 +5,7 @@ object SpeechTidy {
     private const val ENDINGS = ".?!…\n"
 
     private val spaces = Regex("\\s+")
+
     // A recogniser that punctuates may have put a mark beside the spoken one: that one goes with it. A line break keeps
     // the mark before it.
     private val marks =
