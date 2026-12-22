@@ -57,11 +57,8 @@ internal static class LinuxTransfers
     private static volatile OpenTarget? received;
     private static volatile OpenTarget? sentFrom;
 
-    /// <summary>
-    /// A new batch goes out, the first of it picked at <paramref name="path"/>. A sent folder too is picked out in the folder it
-    /// came from, not opened: "Open folder" after a send shows where the item came from.
-    /// </summary>
-    internal static void SentFrom(string path) => sentFrom = new OpenTarget(path, Select: true);
+    /// <summary>A new batch goes out, the first of it picked at <paramref name="path"/>.</summary>
+    internal static void SentFrom(string path) => sentFrom = OpenTarget.Sent(path);
 
     /// <summary>What "Open folder" shows for the last send or receive.</summary>
     internal static OpenTarget? Target(bool sending) => sending ? sentFrom : received;

@@ -1,3 +1,5 @@
+import Foundation
+
 /// What "Open folder" shows once a transfer ends: `path` itself, or with `select` the folder holding it, with it picked
 /// out. Pure.
 public struct OpenTarget: Equatable {
@@ -7,6 +9,13 @@ public struct OpenTarget: Equatable {
     public init(path: String, select: Bool) {
         self.path = path
         self.select = select
+    }
+
+    /// What a send that began with `path` shows: a folder itself, a file picked out in its folder.
+    public static func sent(_ path: String) -> OpenTarget {
+        var isFolder: ObjCBool = false
+        let exists = FileManager.default.fileExists(atPath: path, isDirectory: &isFolder)
+        return OpenTarget(path: path, select: !(exists && isFolder.boolValue))
     }
 
     /// The received folder a saved file belongs to, or the file picked out in the save folder; nil for anything that is

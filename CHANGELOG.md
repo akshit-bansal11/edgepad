@@ -12,7 +12,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
-- **Open folder when a transfer finishes.** The finished card or notification has an **Open folder** action. A laptop opens the folder it received into, with a single file picked out, or the folder a sent item came from; a phone opens the received folder in the Files app.
+- **Open folder when a transfer finishes.** The finished card or notification has an **Open folder** action. A laptop opens the folder it received into, with a single file picked out, and after a send it opens the folder sent, or shows where a sent file came from; a phone opens the received folder in the Files app.
 
 ### Changed
 

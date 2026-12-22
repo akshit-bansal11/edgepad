@@ -60,7 +60,7 @@ internal sealed partial class TrayContext
         if (!queue.IsRunning)
         {
             folderNames.Clear();
-            sentFrom = paths.Count > 0 ? new OpenTarget(paths[0], Select: true) : null;
+            sentFrom = paths.Count > 0 ? OpenTarget.Sent(paths[0]) : null;
         }
 
         foreach (var path in paths)
