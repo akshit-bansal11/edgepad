@@ -405,7 +405,6 @@ object RulerGeometry {
     /** A minor notch's dot, which sits just inside [INSET_DP]. */
     fun dotDiameter(height: Float): Float = DOT_DP + DOT_PER_HEIGHT_DP * height
 
-
     /** The lowest notch a level ruler of [rulerLengthDp] draws, counted from the indicator's own notch 0 downwards. */
     fun lowestNotch(rulerLengthDp: Float): Int = -floor(rulerLengthDp / Dial.NOTCH_DP).toInt()
 
@@ -425,8 +424,9 @@ object RulerGeometry {
         rulerDp: Float,
         rulerLengthDp: Float,
         mirror: Boolean,
-    ): Float = maxOf(0f, if (mirror) -rulerDp else -(rulerDp + lowestNotch(rulerLengthDp) * Dial.NOTCH_DP))
+    ): Float = maxOf(0f, if (mirror) rulerDp else -(rulerDp + lowestNotch(rulerLengthDp) * Dial.NOTCH_DP))
     /** The furthest any mark reaches at [height]: the indicator, armed. */
+
     fun reach(height: Float): Float = indicatorEnd(height, armed = true)
 
     /**

@@ -482,7 +482,6 @@ internal fun ControlSurface.transportAt(
         else -> null
     }
 
-
 /**
  * How far from its centre a dial takes a touch, on one side: the room its ruler could have ([room]), cut to the
  * notches actually drawn for a level dial, which stops at level 0 and at its maximum. A stepper's ruler has no ends.
@@ -502,6 +501,7 @@ private fun ControlSurface.reachOf(
         }
     return minOf(room, dp(run))
 }
+
 /** The dial under ([x], [y]), or -1. Leaves the nearest point on the edge in [hit]. */
 internal fun ControlSurface.dialAt(
     x: Float,
