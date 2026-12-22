@@ -582,6 +582,9 @@ internal class XferBatcher<T>(
     private val read = IdentityHashMap<Any, Pair<String, Long>?>()
     private val lock = Any()
     private val pending = ArrayDeque<T>()
+
+    // Joined the batch and not yet sized, so no item is looked at twice.
+    private val unsized = ArrayDeque<T>()
     private var running = false
     private var lastFailed: List<T> = emptyList()
 
@@ -619,6 +622,7 @@ internal class XferBatcher<T>(
         synchronized(lock) {
             if (running) {
                 pending.addAll(items)
+                unsized.addAll(items)
                 progress.addToBatch(items.size, commonFolder(items))
                 return
             }
@@ -641,18 +645,21 @@ internal class XferBatcher<T>(
         lastFailed = emptyList()
         pending.clear()
         pending.addAll(items)
+        unsized.clear()
+        unsized.addAll(items)
         progress.beginBatch(sending = true, total = items.size, folder = commonFolder(items))
         began()
     }
 
     private fun commonFolder(items: List<T>): String = items.map(folderOf).distinct().singleOrNull() ?: ""
 
-    // Reads the size of [first] and of every item waiting that has not been read, for one bar over the whole batch.
-    private fun sizeUp(first: T) {
-        val fresh = synchronized(lock) { (listOf(first) + pending).filter { !read.containsKey(it as Any) } }
+    // Reads the size of every item that joined since the last call, for one bar over the whole batch.
+    private fun sizeUp() {
+        val fresh = synchronized(lock) { unsized.toList().also { unsized.clear() } }
         var bytes = 0L
         for (item in fresh) {
             if (stop) break
+            if (read.containsKey(item as Any)) continue
             val info = described(item)
             read[item as Any] = info
             bytes += info?.second ?: 0
@@ -670,7 +677,7 @@ internal class XferBatcher<T>(
             while (true) {
                 val item = next(failedItems) ?: break
                 if (stop) stopped = true
-                if (!stopped) sizeUp(item)
+                if (!stopped) sizeUp()
                 val failure: XferFailure?
                 val name: String
                 if (stopped) {
