@@ -15,7 +15,7 @@ using Edgepad.Updates;
 namespace Edgepad;
 
 /// <summary>
-/// The entry point. An agent's hook command and Explorer's Send to are answered and leave at once; otherwise it settles
+/// The entry point. An agent's hook command and Explorer's context menu are answered and leave at once; otherwise it settles
 /// which copy runs (a second launch, an update taking over, a restart as administrator) before the tray starts.
 /// </summary>
 internal static partial class Program
@@ -87,11 +87,10 @@ internal static partial class Program
         var launch = SingleInstance.Parse(args);
         if (launch.SendPaths is { Count: > 0 } paths)
         {
-            // Explorer's Send to: pass the paths to the running copy and leave; a word only when none answered.
+            // Explorer's context menu: pass the paths to the running copy and leave; a word only when none answered.
             if (!SendPipe.Send(paths))
             {
-                ApplicationConfiguration.Initialize();
-                Ask.Message(null, Strings.SendTo_NotRunning, "Edgepad", MessageBoxIcon.Information);
+                SayNotRunning();
             }
 
             return 0;
@@ -158,13 +157,6 @@ internal static partial class Program
             return 0;
         }
 
-        // Started by an in-place update: the copy it replaced is removed once it has handed over, if the rules allow.
-        if (UpdatePaths.ReplacesArgument(args) is { } replaced
-            && Environment.ProcessPath is { } self
-            && System.Version.TryParse(Version.Split('-')[0], out var selfVersion))
-        {
-            _ = WindowsUpdater.DeleteReplacedAsync(replaced, self, selfVersion);
-        }
 
         try
         {
@@ -178,6 +170,13 @@ internal static partial class Program
             // Up to 4.2.0 the files lived in Roaming. Moved before TrayContext builds the stores that read them, and
             // only once this copy holds the lock, so the copy that handed over is no longer writing them.
             UserFolder.Migrate(UserFolder.Legacy, UserFolder.Current, Log.Write);
+
+            // The exe an update replaced stays until Windows restarts, for agent sessions whose hooks still name it.
+            if (Environment.ProcessPath is { } self && System.Version.TryParse(Version.Split('-')[0], out var selfVersion))
+            {
+                _ = WindowsUpdater.CleanReplacedAsync(
+                    UpdatePaths.ReplacesArgument(args), Path.Combine(UserFolder.Current, "replaced.txt"), self, selfVersion);
+            }
 
             // Each release is its own file, Edgepad-<version>.exe, so the Run key can still name whichever copy
             // was running when Start with Windows was ticked. Point it at this one: the version last run is the
@@ -212,6 +211,26 @@ internal static partial class Program
         }
 
         return 0;
+    }
+
+    // Explorer starts one process per selected item: the first to get here says it, the rest leave quietly.
+    private static void SayNotRunning()
+    {
+        using var notice = new Mutex(initiallyOwned: false, @"Local\Edgepad.SendNotice");
+        if (!Acquire(notice))
+        {
+            return;
+        }
+
+        try
+        {
+            ApplicationConfiguration.Initialize();
+            Ask.Message(null, Strings.SendTo_NotRunning, "Edgepad", MessageBoxIcon.Information);
+        }
+        finally
+        {
+            notice.ReleaseMutex();
+        }
     }
 
     /// <summary>True when nothing else holds the single-instance lock, and this copy now does.</summary>

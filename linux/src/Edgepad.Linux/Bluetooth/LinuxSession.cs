@@ -251,7 +251,8 @@ internal sealed class LinuxSession : IDisposable
                 pausedChanged: LinuxTransfers.OnPaused,
                 bigFiles: () => dispatcher.BigFilesOn,
                 bluetooth: link.Kind == LinkKind.Bluetooth,
-                folders: () => dispatcher.FoldersOn);
+                folders: () => dispatcher.FoldersOn,
+                folderAnnounced: LinuxTransfers.OnFolder);
             dispatcher.Transfers = incoming;
             receiver = incoming;
             var outgoing = new TransferSender(SendTransfer, link.Kind, () => dispatcher.LastInputMs, ended.Token, pausedChanged: LinuxTransfers.OnPaused, onBulkSocket: OnBulkSocket, bigFiles: () => dispatcher.BigFilesOn);
@@ -486,6 +487,11 @@ internal sealed class LinuxSession : IDisposable
                     // Stops counting this phone, then ends its host: asks that waited on it go back to the agent's own prompt.
                     dashboard?.Dispose();
                     receiver?.Dispose();
+                    if (receiver is not null)
+                    {
+                        LinuxTransfers.OnLinkEnded();
+                    }
+
                     dispatcher.Capture?.Dispose();
                     if (dispatcher.Cadence.Summary() is { } cadence)
                     {
@@ -644,6 +650,11 @@ internal sealed class LinuxSession : IDisposable
 
         if (items.Count > 0)
         {
+            if (!current.IsRunning)
+            {
+                LinuxTransfers.SentFrom(paths[0]);
+            }
+
             current.Enqueue(items);
         }
 

@@ -878,4 +878,10 @@
   <data name="Wake_Mac" xml:space="preserve">
     <value>Damit das Handy diesen Mac wecken kann, „Bei Netzwerkzugriff aufwachen“ in den Systemeinstellungen einschalten: Batterie > Optionen bei einem Laptop, Energie bei einem Desktop-Mac.</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>Dateien: {0}</value>
+  </data>
+  <data name="Xfer_OpenFolder" xml:space="preserve">
+    <value>Ordner öffnen</value>
+  </data>
 </root>

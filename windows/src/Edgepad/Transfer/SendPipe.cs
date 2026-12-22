@@ -1,7 +1,4 @@
-using System.Globalization;
 using System.IO.Pipes;
-using System.Reflection;
-using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text;
 using Edgepad.Startup;
@@ -9,21 +6,26 @@ using Edgepad.Startup;
 namespace Edgepad.Transfer;
 
 /// <summary>
-/// Explorer's Send to › Edgepad starts <c>Edgepad.exe --send &lt;path&gt;...</c>, which hands the paths to the running copy through
+/// Explorer's context menu item (<see cref="ShellMenu"/>) starts <c>Edgepad.exe --send &lt;path&gt;...</c>, which hands the paths to the running copy through
 /// this pipe and exits. The pipe is closed to every other user (<see cref="PipeOptions.CurrentUserOnly"/>) and a line read
 /// from it is trusted no further than <see cref="Validate"/>: an existing folder, or a regular file under the transfer cap.
 /// </summary>
 internal sealed class SendPipe : IDisposable
 {
-    private const string ShortcutName = "Edgepad.lnk";
     private const int MaxLine = 32 * 1024;
     private const int MaxTotal = 256 * 1024;
     internal const int MaxFiles = 100;
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(2);
+
+    // A selection starts a process for each item, and they queue for the one pipe.
+    private static readonly TimeSpan ConnectPatience = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan RetryAfter = TimeSpan.FromSeconds(5);
 
     private readonly Action<IReadOnlyList<string>, int> onPaths;
     private readonly CancellationTokenSource stop = new();
+    private readonly Lock gatherGate = new();
+    private readonly SendGather gather = new();
+    private readonly System.Threading.Timer flush;
     private int disposed;
 
     /// <summary>
@@ -35,6 +37,7 @@ internal sealed class SendPipe : IDisposable
     public SendPipe(Action<IReadOnlyList<string>, int> onPaths)
     {
         this.onPaths = onPaths;
+        flush = new System.Threading.Timer(_ => Flush(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         _ = Task.Run(() => ServeAsync(stop.Token), CancellationToken.None);
     }
 
@@ -104,7 +107,7 @@ internal sealed class SendPipe : IDisposable
         try
         {
             using var client = new NamedPipeClientStream(".", PipeName, PipeDirection.Out, PipeOptions.CurrentUserOnly);
-            client.Connect((int)Patience.TotalMilliseconds);
+            client.Connect((int)ConnectPatience.TotalMilliseconds);
             using var writer = new StreamWriter(client, new UTF8Encoding(false));
             foreach (var path in paths)
             {
@@ -118,59 +121,6 @@ internal sealed class SendPipe : IDisposable
         {
             Log.Write($"Send to: no running copy answered: {e.Message}");
             return false;
-        }
-    }
-
-    /// <summary>
-    /// Makes the per-user Send to shortcut, or repoints it when an update moved the exe. Late-bound WScript.Shell, so no
-    /// reference and no admin rights; the SendTo folder is the user's own.
-    /// </summary>
-    public static void EnsureShortcut()
-    {
-        object? shell = null;
-        object? link = null;
-        try
-        {
-            if (Environment.ProcessPath is not { } exe
-                || Type.GetTypeFromProgID("WScript.Shell") is not { } type)
-            {
-                return;
-            }
-
-            var file = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.SendTo), ShortcutName);
-            shell = Activator.CreateInstance(type);
-            link = type.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, [file], CultureInfo.InvariantCulture);
-            if (link is null)
-            {
-                return;
-            }
-
-            var linkType = link.GetType();
-            var target = linkType.InvokeMember(
-                "TargetPath", BindingFlags.GetProperty, null, link, null, CultureInfo.InvariantCulture) as string;
-            if (File.Exists(file) && string.Equals(target, exe, StringComparison.OrdinalIgnoreCase))
-            {
-                return;
-            }
-
-            _ = linkType.InvokeMember("TargetPath", BindingFlags.SetProperty, null, link, [exe], CultureInfo.InvariantCulture);
-            _ = linkType.InvokeMember("Arguments", BindingFlags.SetProperty, null, link, [SingleInstance.SendOption], CultureInfo.InvariantCulture);
-            _ = linkType.InvokeMember("Save", BindingFlags.InvokeMethod, null, link, null, CultureInfo.InvariantCulture);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or TargetInvocationException or COMException
-            or MissingMemberException or InvalidCastException or NotSupportedException)
-        {
-            Log.Write($"Send to shortcut not written: {e.Message}");
-        }
-        finally
-        {
-            foreach (var com in new[] { link, shell })
-            {
-                if (com is not null && Marshal.IsComObject(com))
-                {
-                    _ = Marshal.ReleaseComObject(com);
-                }
-            }
         }
     }
 
@@ -206,7 +156,7 @@ internal sealed class SendPipe : IDisposable
                 // Only refused files still reach SendFiles, which says why they were not sent.
                 if (valid.Count > 0 || skipped > 0)
                 {
-                    onPaths(valid, skipped);
+                    Gather(valid, skipped);
                 }
             }
             catch (OperationCanceledException)
@@ -227,6 +177,49 @@ internal sealed class SendPipe : IDisposable
                     // Stopping.
                 }
             }
+        }
+    }
+
+    private void Gather(IReadOnlyList<string> paths, int skipped)
+    {
+        lock (gatherGate)
+        {
+            var now = DateTimeOffset.UtcNow;
+            gather.Add(paths, skipped, now);
+            Arm(now);
+        }
+    }
+
+    private void Flush()
+    {
+        IReadOnlyList<string> paths;
+        int skipped;
+        lock (gatherGate)
+        {
+            var now = DateTimeOffset.UtcNow;
+            if (disposed != 0 || gather.Due(now) is not { } wait)
+            {
+                return;
+            }
+
+            if (wait > TimeSpan.Zero)
+            {
+                Arm(now);
+                return;
+            }
+
+            (paths, skipped) = gather.Take();
+        }
+
+        onPaths(paths, skipped);
+    }
+
+    // Under gatherGate.
+    private void Arm(DateTimeOffset now)
+    {
+        if (disposed == 0 && gather.Due(now) is { } wait)
+        {
+            _ = flush.Change(wait, Timeout.InfiniteTimeSpan);
         }
     }
 
@@ -269,5 +262,10 @@ internal sealed class SendPipe : IDisposable
 
         stop.Cancel();
         stop.Dispose();
+
+        lock (gatherGate)
+        {
+            flush.Dispose();
+        }
     }
 }

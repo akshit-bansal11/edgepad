@@ -97,16 +97,54 @@ internal static class WindowsUpdater
     }
 
     /// <summary>
-    /// After hand-over the new copy removes the exe it replaced, if <see cref="UpdatePaths.IsReplaceable"/> says it may:
-    /// five tries a second apart, since the old process may still be exiting.
+    /// Every start: remembers the exe an update just replaced, and deletes the remembered ones once Windows has restarted
+    /// (<see cref="ReplacedExe"/>), each only if <see cref="UpdatePaths.IsReplaceable"/> says it may.
     /// </summary>
-    public static async Task DeleteReplacedAsync(string? candidate, string selfPath, Version self)
+    public static async Task CleanReplacedAsync(string? justReplaced, string record, string selfPath, Version self)
     {
-        if (candidate is null || !UpdatePaths.IsReplaceable(candidate, selfPath, self))
+        IReadOnlyList<string> delete;
+        try
         {
+            var remembered = File.Exists(record) ? ReplacedExe.Parse(File.ReadAllText(record)) : null;
+            if (justReplaced is not null && !UpdatePaths.IsReplaceable(justReplaced, selfPath, self))
+            {
+                justReplaced = null;
+            }
+
+            var boot = DateTimeOffset.UtcNow - TimeSpan.FromMilliseconds(Environment.TickCount64);
+            (delete, var keep) = ReplacedExe.Plan(remembered, justReplaced, boot);
+            if (keep is null)
+            {
+                File.Delete(record);
+            }
+            else if (keep != remembered)
+            {
+                if (Path.GetDirectoryName(record) is { } folder)
+                {
+                    Directory.CreateDirectory(folder);
+                }
+
+                File.WriteAllText(record, keep.Format());
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Nothing remembered, nothing deleted: a leftover exe does no harm.
+            Log.Write($"The replaced Edgepad's record could not be kept: {e.GetType().Name}");
             return;
         }
 
+        foreach (var old in delete)
+        {
+            if (File.Exists(old) && UpdatePaths.IsReplaceable(old, selfPath, self))
+            {
+                await DeleteAsync(old);
+            }
+        }
+    }
+
+    private static async Task DeleteAsync(string candidate)
+    {
         const int tries = 5;
         for (var i = 0; i < tries; i++)
         {

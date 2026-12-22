@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -8,6 +9,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Edgepad.Platform;
 using Edgepad.Transfer;
 using GlyphPath = Avalonia.Controls.Shapes.Path;
 
@@ -19,8 +21,17 @@ namespace Edgepad.Ui;
 /// </summary>
 internal static class TransferCardText
 {
-    public static string Title(TransferView view, string phone) =>
-        Say.Format(view.Sending ? LinuxStrings.Xfer_PanelSending : LinuxStrings.Xfer_PanelReceiving, phone);
+    public static string Title(TransferView view, string phone)
+    {
+        if (view.Folder.Length > 0)
+        {
+            return Say.MiddleTruncate(view.Folder);
+        }
+
+        return view.Several
+            ? Say.Format(LinuxStrings.Xfer_Files, view.Total.ToString("N0", CultureInfo.CurrentCulture))
+            : Say.Format(view.Sending ? LinuxStrings.Xfer_PanelSending : LinuxStrings.Xfer_PanelReceiving, phone);
+    }
 
     /// <summary>"file · 2 of 5 · 4.2 MB/s"; the count only when the batch has more than one file, the speed only once it is known.</summary>
     public static string Detail(TransferView view)
@@ -34,10 +45,12 @@ internal static class TransferCardText
         // Receiving has no file count: the running index is all there is to show.
         var total = Math.Max(view.Total, view.Index);
         var speed = view.BytesPerSecond > 0 ? ByteSize.Format((ulong)view.BytesPerSecond) : null;
+        var at = view.Index.ToString("N0", CultureInfo.CurrentCulture);
+        var of = total.ToString("N0", CultureInfo.CurrentCulture);
         return (total > 1, speed) switch
         {
-            (true, { } rate) => Say.Format(LinuxStrings.Xfer_PanelDetail, file, view.Index, total, rate),
-            (true, null) => Say.Format(LinuxStrings.Xfer_PanelCount, file, view.Index, total),
+            (true, { } rate) => Say.Format(LinuxStrings.Xfer_PanelDetail, file, at, of, rate),
+            (true, null) => Say.Format(LinuxStrings.Xfer_PanelCount, file, at, of),
             (false, { } rate) => Say.Format(LinuxStrings.Xfer_PanelSpeed, file, rate),
             _ => file,
         };
@@ -65,7 +78,7 @@ internal static class TransferCardText
         _ => LinuxStrings.Xfer_ReasonNotSent,
     };
 
-    /// <summary>Share of the file moved, 0 to 1; a finished batch with no failure is full.</summary>
+    /// <summary>Share moved, 0 to 1, of the batch when it is one; a finished batch with no failure is full.</summary>
     public static double Fraction(TransferView view)
     {
         if (view.Phase == TransferPhase.Finished && view.Failed.Count == 0)
@@ -73,7 +86,7 @@ internal static class TransferCardText
             return 1;
         }
 
-        return view.Size == 0 ? 0 : Math.Min(1.0, (double)view.Sent / view.Size);
+        return view.Percent / 100.0;
     }
 }
 
@@ -95,6 +108,9 @@ internal sealed class TransferCard
     private const string CloseGlyph = "M3,3 L11,11 M11,3 L3,11";
 
     private static readonly TimeSpan LingerDone = TimeSpan.FromSeconds(3);
+
+    // Longer when there is something to press.
+    private static readonly TimeSpan LingerWithOpen = TimeSpan.FromSeconds(8);
 
     /// <summary>False once a window could not be shown, so the arrival notification speaks instead.</summary>
     internal static volatile bool CanShow = true;
@@ -118,6 +134,7 @@ internal sealed class TransferCard
     private Border? fill;
     private Button? pauseButton;
     private Button? stopButton;
+    private Button? openButton;
 
     public TransferCard(TransferFeed feed, Func<string> phoneName, Func<bool, bool> pause, Func<bool, bool> resume, Action<bool> stop)
     {
@@ -176,7 +193,7 @@ internal sealed class TransferCard
         Render();
         if (next.Phase == TransferPhase.Finished && next.Failed.Count == 0)
         {
-            StartLinger(LingerDone);
+            StartLinger(openButton is { IsVisible: true } ? LingerWithOpen : LingerDone);
         }
     }
 
@@ -203,6 +220,11 @@ internal sealed class TransferCard
         title.Text = finished ? TransferCardText.Result(view) : TransferCardText.Title(view, phone);
         detail.Text = finished ? "" : TransferCardText.Detail(view);
         detail.IsVisible = !finished;
+        if (openButton is not null)
+        {
+            openButton.IsVisible = finished && view.Done > 0 && LinuxTransfers.Target(view.Sending) is not null;
+        }
+
         pauseButton.IsVisible = !finished;
         stopButton.IsVisible = !finished;
         fill.Background = failed ? Look.Current.Danger : Look.Current.Accent;
@@ -250,6 +272,7 @@ internal sealed class TransferCard
         fill = null;
         pauseButton = null;
         stopButton = null;
+        openButton = null;
         closing?.Close();
     }
 
@@ -295,7 +318,19 @@ internal sealed class TransferCard
         bar.Children.Add(fill);
         Grid.SetColumnSpan(bar.Children[0], 2);
 
-        var lines = new StackPanel { Margin = new Thickness(0, 12, 8, 0), Spacing = 2, Children = { title, detail } };
+        openButton = new Button
+        {
+            Content = LinuxStrings.Xfer_OpenFolder,
+            Padding = new Thickness(0),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Foreground = look.Accent,
+            FontSize = 12,
+            FontWeight = FontWeight.SemiBold,
+            IsVisible = false,
+        };
+        openButton.Click += (_, _) => OpenFolder();
+        var lines = new StackPanel { Margin = new Thickness(0, 12, 8, 0), Spacing = 2, Children = { title, detail, openButton } };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Margin = new Thickness(0, 8, 8, 0), VerticalAlignment = VerticalAlignment.Top, Children = { pauseButton, stopButton, close } };
         var grid = new Grid
         {
@@ -342,6 +377,16 @@ internal sealed class TransferCard
         };
         Motion.RevealWindow(card);
         return card;
+    }
+
+    // xdg-open cannot pick a file out, so a file's folder is opened.
+    private void OpenFolder()
+    {
+        if (LinuxTransfers.Target(view.Sending) is { } target
+            && (target.Select ? System.IO.Path.GetDirectoryName(target.Path) : target.Path) is { } folder)
+        {
+            Tray.OpenWithDesktop(folder, LinuxStrings.Xfer_OpenFolder);
+        }
     }
 
     private void CloseTapped()

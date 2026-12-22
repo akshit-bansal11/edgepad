@@ -153,6 +153,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // inputReady, not Accessibility alone: with event posting denied every tap is dropped, so the phone must hear it.
         host.inputBlocked = { [weak self] in !(self?.inputReady ?? true) }
         host.onFileArrived = { [weak self] path in
+            self?.transfers.received = OpenTarget.received(destination: MacTransfers.destination, saved: path)
             self?.transfers.finished(
                 tr(
                     "Status_Received", "Received %1$@ in Downloads/Edgepad",
@@ -167,7 +168,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard let failure = TransferFailure.receive(code) else { return }
             self?.transfers.finished(Self.notReceivedLine(failure), failed: true)
         }
-        host.onFolderAnnounced = { [weak self] files in self?.transfers.expect(files: files) }
+        host.onFolderAnnounced = { [weak self] folder in
+            self?.transfers.announced(files: folder.files, bytes: folder.bytes, folder: folder.name)
+        }
+        host.onLinkEnded = { [weak self] in self?.transfers.linkEnded() }
         host.onTransferHeld = { [weak self] held in self?.transfers.held(held) }
         host.onPhoneNotification = { [weak self] notification, card in
             self?.notifier?.showPhone(notification, card: card)
@@ -679,6 +683,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// Queues each file, and each file of a folder, for the phone in use; the sender takes them one at a time.
     private func send(_ paths: [String]) {
+        if !transfers.running, let first = paths.first {
+            transfers.sentFrom = OpenTarget.sent(first)
+        }
         for path in paths {
             var isFolder: ObjCBool = false
             guard FileManager.default.fileExists(atPath: path, isDirectory: &isFolder) else { continue }
@@ -687,8 +694,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 continue
             }
             let name = StatusText.middleTruncated((path as NSString).lastPathComponent)
-            transfers.expect(files: 1)
+            let size = (try? FileManager.default.attributesOfItem(atPath: path))?[.size] as? UInt64
+            transfers.expect(files: 1, bytes: size ?? 0)
+            transfers.queued(1)
             host?.sendFile(path) { [weak self] code in
+                self?.transfers.answered()
                 self?.transfers.finished(Self.sentLine(name, code), failed: code != .saved)
             }
         }
@@ -711,13 +721,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
         let name = StatusText.middleTruncated(top)
-        transfers.expect(files: plan.items.count)
+        transfers.expect(files: plan.items.count, bytes: plan.bytes, folder: top)
         if plan.skipped > 0 {
             setStatus(tr("Status_FolderSkipped", "Not sent from this folder: %1$@", "\(plan.skipped)"))
         }
         // The last file's line is the one that stays, so it says how the folder went and not only that file.
         var failure: XferCode?
+        transfers.queued(plan.items.count)
         host?.sendFolder(plan) { [weak self] index, code in
+            self?.transfers.answered()
             if code != .saved { failure = code }
             guard code != .saved || index == plan.items.count - 1 else { return }
             let outcome = failure ?? code

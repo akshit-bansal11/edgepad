@@ -54,6 +54,15 @@ internal static class LinuxTransfers
 
     private static readonly ReceiveBatch Receiving = new(Feed);
 
+    private static volatile OpenTarget? received;
+    private static volatile OpenTarget? sentFrom;
+
+    /// <summary>A new batch goes out, the first of it picked at <paramref name="path"/>.</summary>
+    internal static void SentFrom(string path) => sentFrom = OpenTarget.Sent(path);
+
+    /// <summary>What "Open folder" shows for the last send or receive.</summary>
+    internal static OpenTarget? Target(bool sending) => sending ? sentFrom : received;
+
     /// <summary>The receiver's tick: <paramref name="held"/> of <paramref name="size"/> bytes of <paramref name="name"/> are in.</summary>
     internal static void OnProgress(string name, ulong held, ulong size) => Receiving.Progress(name, held, size);
 
@@ -63,6 +72,12 @@ internal static class LinuxTransfers
         Log.Write($"Receive from phone: {code}");
         Receiving.Failed(name, code);
     }
+
+    /// <summary>The phone promised a folder, whose files follow.</summary>
+    internal static void OnFolder(FolderAnnouncement folder) => Receiving.Expect(folder);
+
+    /// <summary>The phone's link ended: a folder it promised has no files coming.</summary>
+    internal static void OnLinkEnded() => Receiving.Forget();
 
     /// <summary>Either end held or released the file in flight.</summary>
     internal static void OnPaused(bool held)
@@ -81,6 +96,7 @@ internal static class LinuxTransfers
     public static void Arrived(string file)
     {
         Restrict(file);
+        received = OpenTarget.Received(Destination(), file);
         Receiving.Arrived(Path.GetFileName(file));
 
         if (!TransferCard.CanShow)
@@ -104,6 +120,7 @@ internal sealed class ReceiveBatch : IDisposable
     private readonly Timer end;
     private bool open;
     private string? current;
+    private FolderAnnouncement? promised;
 
     public ReceiveBatch(TransferFeed feed)
     {
@@ -112,6 +129,36 @@ internal sealed class ReceiveBatch : IDisposable
     }
 
     public void Dispose() => end.Dispose();
+
+    /// <summary>TEXT 50 comes before its folder's first file: held until that file opens the batch, or counted into the one open.</summary>
+    public void Expect(FolderAnnouncement folder)
+    {
+        lock (gate)
+        {
+            if (Sending())
+            {
+                return;
+            }
+
+            if (open)
+            {
+                feed.Expect(folder.Files, folder.Bytes, folder.Name);
+            }
+            else
+            {
+                promised = folder;
+            }
+        }
+    }
+
+    /// <summary>Drops a promised folder whose first file never opened a batch.</summary>
+    public void Forget()
+    {
+        lock (gate)
+        {
+            promised = null;
+        }
+    }
 
     public void Progress(string name, ulong held, ulong size)
     {
@@ -170,6 +217,11 @@ internal sealed class ReceiveBatch : IDisposable
         {
             open = true;
             feed.BeginBatch(sending: false, 0);
+            if (promised is { } folder)
+            {
+                feed.Expect(folder.Files, folder.Bytes, folder.Name);
+                promised = null;
+            }
         }
 
         if (current is null || (incoming && current != name))

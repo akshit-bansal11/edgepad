@@ -46,7 +46,8 @@ class XferCard(
             owner.removeCallbacks(autoDone)
             if (s.phase == XferPhase.FINISHED) {
                 val ok = titleKind(s) == CardTitle.DONE_ALL
-                owner.postDelayed(autoDone, if (ok) DONE_MS else FAILED_MS)
+                // Longer when there is something to press.
+                owner.postDelayed(autoDone, if (ok && !buttonsOf(s).open) DONE_MS else FAILED_MS)
             }
         }
         if (hidden) return

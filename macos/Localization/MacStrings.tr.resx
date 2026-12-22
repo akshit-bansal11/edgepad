@@ -878,4 +878,10 @@
   <data name="Wake_Mac" xml:space="preserve">
     <value>Telefonun bu Mac'i uyandırabilmesi için Sistem Ayarları'nda "Ağ erişimi için uyandır" seçeneğini açın: dizüstünde Pil > Seçenekler, masaüstünde Enerji.</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>{0} dosya</value>
+  </data>
+  <data name="Xfer_OpenFolder" xml:space="preserve">
+    <value>Klasörü aç</value>
+  </data>
 </root>

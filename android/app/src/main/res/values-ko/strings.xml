@@ -544,6 +544,10 @@
     <item quantity="other">처음 %1$d개 파일만 대기열에 추가했습니다</item>
   </plurals>
   <string name="xfer_sending_n">%1$s 보내는 중 (%3$d개 중 %2$d번째) · %4$d%%</string>
+  <string name="xfer_open_folder">폴더 열기</string>
+  <plurals name="xfer_files">
+    <item quantity="other">파일 %1$,d개</item>
+  </plurals>
   <plurals name="xfer_card_sent">
     <item quantity="other">파일 %1$d개를 보냈습니다</item>
   </plurals>

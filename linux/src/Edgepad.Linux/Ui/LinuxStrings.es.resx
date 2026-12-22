@@ -726,4 +726,10 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Enviar a {0}</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>Archivos: {0}</value>
+  </data>
+  <data name="Xfer_OpenFolder" xml:space="preserve">
+    <value>Abrir carpeta</value>
+  </data>
 </root>

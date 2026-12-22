@@ -91,6 +91,19 @@ public sealed class TransferCardModelTests
     }
 
     [Fact]
+    public void APromiseForgottenWithItsLinkDoesNotCountIntoTheNextReceive()
+    {
+        var feed = new TransferFeed();
+        using var batch = new ReceiveBatch(feed);
+        batch.Expect(new FolderAnnouncement(3, 300, "Trip"));
+        batch.Forget();
+        batch.Progress("a.txt", 1, 10);
+
+        Assert.Equal(0, feed.View.Total);
+        Assert.Equal("", feed.View.Folder);
+    }
+
+    [Fact]
     public void AFailedReceiveIsListedWithItsReason()
     {
         var feed = new TransferFeed();

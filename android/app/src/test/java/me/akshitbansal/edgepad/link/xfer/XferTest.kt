@@ -917,7 +917,7 @@ class XferTest {
         runner = { it() },
         folders = { folders },
         places = places,
-        folderAnnounced = { announced += it },
+        folderAnnounced = { announced += it.files },
     )
 
     private fun sender() = XferSender({ wire += it }, Transport.WIFI, { 0L }, { false }, pause = { true })
@@ -949,7 +949,7 @@ class XferTest {
                 { arrived += it },
                 runner = { it() },
                 folders = { folders },
-                folderAnnounced = { announced += it },
+                folderAnnounced = { announced += it.files },
             )
         val sender =
             XferSender(

@@ -963,4 +963,13 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Wake_Failed" xml:space="preserve">
     <value>ネットワークアダプターの復帰設定を変更できませんでした。</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>{0} 個のファイル</value>
+  </data>
+  <data name="Xfer_OpenFolder" xml:space="preserve">
+    <value>フォルダーを開く</value>
+  </data>
+  <data name="Shell_SendToPhone" xml:space="preserve">
+    <value>Edgepad でスマートフォンに送信</value>
+  </data>
 </root>

@@ -963,4 +963,13 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Wake_Failed" xml:space="preserve">
     <value>Die Weck-Einstellung der Netzwerkadapter konnte nicht geändert werden.</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>Dateien: {0}</value>
+  </data>
+  <data name="Xfer_OpenFolder" xml:space="preserve">
+    <value>Ordner öffnen</value>
+  </data>
+  <data name="Shell_SendToPhone" xml:space="preserve">
+    <value>Mit Edgepad an das Handy senden</value>
+  </data>
 </root>

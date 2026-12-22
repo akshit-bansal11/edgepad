@@ -1,5 +1,6 @@
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
+using System.Globalization;
 using Edgepad.Controls;
 using Edgepad.Transfer;
 
@@ -13,17 +14,26 @@ internal static class ToastText
 {
     private const int NameMax = 32;
 
-    /// <summary>The share of the current file moved so far, 0-100.</summary>
-    public static int Percent(TransferView view) =>
-        view.Size == 0 ? 0 : (int)Math.Min(100UL, view.Sent * 100 / view.Size);
+    /// <summary>The share moved so far, 0-100: of the batch when it is one, else of the file.</summary>
+    public static int Percent(TransferView view) => view.Percent;
 
-    /// <summary>"Sending to Pixel 8" while it runs; what a finished batch came to otherwise.</summary>
+    /// <summary>"Sending to Pixel 8" while one file runs, the folder's name or "N files" while several do; what a finished batch came to otherwise.</summary>
     public static string Title(TransferView view, string phone)
     {
         if (view.Phase == TransferPhase.Running)
         {
-            return view.Cancelling
-                ? Strings.Xfer_Cancelling
+            if (view.Cancelling)
+            {
+                return Strings.Xfer_Cancelling;
+            }
+
+            if (view.Folder.Length > 0)
+            {
+                return FileNames.Middle(view.Folder, NameMax);
+            }
+
+            return view.Several
+                ? Strings.Xfer_Files.Fill(view.Total.ToString("N0", CultureInfo.CurrentCulture))
                 : (view.Sending ? Strings.Xfer_PanelSending : Strings.Xfer_PanelReceiving).Fill(phone);
         }
 
@@ -64,10 +74,12 @@ internal static class ToastText
 
             var total = Math.Max(view.Total, view.Index);
             var speed = view.BytesPerSecond > 0 ? ByteSize.Format((ulong)view.BytesPerSecond) : null;
+            var at = view.Index.ToString("N0", CultureInfo.CurrentCulture);
+            var of = total.ToString("N0", CultureInfo.CurrentCulture);
             return (total > 1, speed) switch
             {
-                (true, { } rate) => Strings.Xfer_PanelDetail.Fill(file, view.Index, total, rate),
-                (true, null) => Strings.Xfer_PanelCount.Fill(file, view.Index, total),
+                (true, { } rate) => Strings.Xfer_PanelDetail.Fill(file, at, of, rate),
+                (true, null) => Strings.Xfer_PanelCount.Fill(file, at, of),
                 (false, { } rate) => Strings.Xfer_PanelSpeed.Fill(file, rate),
                 _ => file,
             };
@@ -143,6 +155,9 @@ internal sealed class TransferToast : IDisposable
     public Action? OnRetry { get; set; }
 
     public Action? OnClose { get; set; }
+
+    /// <summary>What a finished batch's "Open folder" shows, told whether it was a send; null when there is nothing.</summary>
+    public Func<bool, OpenTarget?> Target { get; set; } = static _ => null;
 
     /// <summary>The phone's name as the owner knows it, for the title. UI thread.</summary>
     public Func<string> PhoneName { get; set; } = static () => string.Empty;
@@ -249,6 +264,9 @@ internal sealed class TransferToast : IDisposable
         private const int BarHeight = 4;
         private const int HideAfterMs = 4000;
 
+        // Longer when there is something to press.
+        private const int HideWithLinkMs = 8000;
+
         // 14 x 14 glyphs, filled: the transport icons the Linux card and the Mac panel draw.
         private const string PauseGlyph = "M3,2 H6 V12 H3 Z M8,2 H11 V12 H8 Z";
         private const string PlayGlyph = "M3,1.5 L12,7 L3,12.5 Z";
@@ -280,7 +298,8 @@ internal sealed class TransferToast : IDisposable
 
         // Hit areas in client coordinates, laid out with the card, in Tab order; only what the view offers.
         private readonly List<(Button Kind, Rectangle Area)> buttons = [];
-        private Rectangle retryArea;
+        // The text links under a result: Try again, Open folder.
+        private readonly List<(string Text, Rectangle Area, Action Go)> links = [];
 
         public ToastWindow(TransferToast owner)
         {
@@ -389,7 +408,7 @@ internal sealed class TransferToast : IDisposable
             {
                 if (was != mode)
                 {
-                    hideAt = Environment.TickCount64 + HideAfterMs;
+                    hideAt = Environment.TickCount64 + (links.Count > 0 ? HideWithLinkMs : HideAfterMs);
                 }
 
                 clock.Start();
@@ -437,10 +456,13 @@ internal sealed class TransferToast : IDisposable
             }
         }
 
+        private int LinkAt(Point where) => links.FindIndex(link => link.Area.Contains(where));
+
         private void Relayout()
         {
             var dpi = DeviceDpi;
-            var height = Theme.Scale(mode switch { Mode.Running => RunningHeight, Mode.Done => DoneHeight, _ => FailedHeight }, dpi);
+            var target = mode != Mode.Running && view.Done > 0 ? owner.Target(view.Sending) : null;
+            var height = Theme.Scale(mode switch { Mode.Running => RunningHeight, Mode.Done when target is null => DoneHeight, _ => FailedHeight }, dpi);
             var size = new Size(Theme.Scale(CardWidth, dpi), height);
 
             // The primary screen's work area: above the taskbar, in the bottom-right corner.
@@ -482,13 +504,24 @@ internal sealed class TransferToast : IDisposable
 
             textWidth = Math.Max(0, first - Theme.Scale(8, dpi) - Theme.Scale(TextLeft, dpi));
 
-            retryArea = Rectangle.Empty;
-            if (mode == Mode.Failed && view.Sending && owner.OnRetry is not null)
+            links.Clear();
+            var left = Theme.Scale(TextLeft, dpi);
+            using var linkFont = Theme.Font(Theme.Scale(12, dpi), Weight.Bold);
+            void Link(string text, Action go)
             {
-                using var font = Theme.Font(Theme.Scale(12, dpi), Weight.Bold);
-                var wide = TextRenderer.MeasureText(Strings.Xfer_Retry, font, Size.Empty, Line | TextFormatFlags.NoClipping).Width;
-                retryArea = Theme.Flip(
-                    new Rectangle(Theme.Scale(TextLeft, dpi), height - Theme.Scale(28, dpi), wide, Theme.Scale(20, dpi)), all);
+                var wide = TextRenderer.MeasureText(text, linkFont, Size.Empty, Line | TextFormatFlags.NoClipping).Width;
+                links.Add((text, Theme.Flip(new Rectangle(left, height - Theme.Scale(28, dpi), wide, Theme.Scale(20, dpi)), all), go));
+                left += wide + Theme.Scale(16, dpi);
+            }
+
+            if (mode == Mode.Failed && view.Sending && owner.OnRetry is { } retry)
+            {
+                Link(Strings.Xfer_Retry, retry);
+            }
+
+            if (target is { } open)
+            {
+                Link(Strings.Xfer_OpenFolder, () => FolderOpener.Open(open));
             }
 
             if (focused >= FocusSlots)
@@ -566,7 +599,7 @@ internal sealed class TransferToast : IDisposable
         {
             base.OnMouseMove(e);
             var over = ButtonAt(e.Location);
-            Cursor = over >= 0 || retryArea.Contains(e.Location) ? Cursors.Hand : Cursors.Default;
+            Cursor = over >= 0 || LinkAt(e.Location) >= 0 ? Cursors.Hand : Cursors.Default;
             if (over != hot)
             {
                 hot = over;
@@ -596,22 +629,21 @@ internal sealed class TransferToast : IDisposable
             {
                 Press(index);
             }
-            else if (retryArea.Contains(e.Location))
+            else if (LinkAt(e.Location) is var link and >= 0)
             {
-                owner.OnRetry?.Invoke();
+                links[link].Go();
             }
         }
 
-        // Where the keyboard can stop: each button, then the Retry link when the card has one, so Retry is no
-        // mouse-only control.
-        private int FocusSlots => buttons.Count + (retryArea.IsEmpty ? 0 : 1);
+        // Where the keyboard can stop: each button, then each link, so none is a mouse-only control.
+        private int FocusSlots => buttons.Count + links.Count;
 
         /// <summary>What a button does. Pause toggles, Stop works for sends and receives, Close only hides a running card.</summary>
         private void Press(int index)
         {
-            if (index == buttons.Count && !retryArea.IsEmpty)
+            if (index >= buttons.Count && index < FocusSlots)
             {
-                owner.OnRetry?.Invoke();
+                links[index - buttons.Count].Go();
                 return;
             }
 
@@ -752,7 +784,7 @@ internal sealed class TransferToast : IDisposable
                     PaintTrack(g, new RectangleF(S(TextLeft), S(58), Width - S(TextLeft) - S(LogoLeft), S(BarHeight)), all);
                     break;
                 case Mode.Done:
-                    if (subtitle.Length == 0)
+                    if (subtitle.Length == 0 && links.Count == 0)
                     {
                         Draw(title, titleFont, palette.Ink, (Height - S(20)) / 2, S(20));
                     }
@@ -762,22 +794,27 @@ internal sealed class TransferToast : IDisposable
                         Draw(subtitle, smallFont, palette.Dim, S(Pad + 20), S(16));
                     }
 
+                    PaintLinks(g, S(2), S(1));
                     break;
                 default:
                     Draw(title, titleFont, palette.Ink, S(Pad), S(20));
                     Draw(subtitle, smallFont, palette.Dim, S(Pad + 20), S(16));
-                    if (!retryArea.IsEmpty)
-                    {
-                        using var bold = Theme.Font(S(12), Weight.Bold);
-                        TextRenderer.DrawText(g, Strings.Xfer_Retry, bold, retryArea, palette.Accent, Line | TextFormatFlags.NoClipping | Theme.Start);
-                        if (focused == buttons.Count)
-                        {
-                            using var ring = new Pen(palette.Accent, Math.Max(1, S(2)));
-                            g.DrawRectangle(ring, Rectangle.Inflate(retryArea, S(2), S(1)));
-                        }
-                    }
-
+                    PaintLinks(g, S(2), S(1));
                     break;
+            }
+        }
+
+        private void PaintLinks(Graphics g, int wide, int tall)
+        {
+            using var bold = Theme.Font(Theme.Scale(12, DeviceDpi), Weight.Bold);
+            for (var i = 0; i < links.Count; i++)
+            {
+                TextRenderer.DrawText(g, links[i].Text, bold, links[i].Area, palette.Accent, Line | TextFormatFlags.NoClipping | Theme.Start);
+                if (focused == buttons.Count + i)
+                {
+                    using var ring = new Pen(palette.Accent, Math.Max(1, wide));
+                    g.DrawRectangle(ring, Rectangle.Inflate(links[i].Area, wide, tall));
+                }
             }
         }
 

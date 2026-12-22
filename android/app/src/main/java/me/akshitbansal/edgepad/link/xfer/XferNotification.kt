@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.graphics.drawable.Icon
 import android.text.format.Formatter
 import me.akshitbansal.edgepad.Notifications
@@ -71,12 +72,15 @@ class XferNotification(
     private var gateIndex = 0
     private var paused = false
     private var lastTitle: String? = null
+    private var lastText: String? = null
+    private var lastPercent = 0
     private var lastDone = 0L
     private var lastTotal = 0L
 
     /**
      * Shows [done] of [total] bytes of [name] if that is a new percent; [name] is file [index] of [count] in a batch
-     * sent. Safe on any thread, one transfer at a time.
+     * sent. With [batch] of several files, the bar and the percent are the batch's and [name] stands under its title.
+     * Posted no more often than for one file. Safe on any thread, one transfer at a time.
      */
     fun progress(
         name: String,
@@ -85,6 +89,7 @@ class XferNotification(
         sending: Boolean,
         index: Int = 1,
         count: Int = 1,
+        batch: XferSnapshot? = null,
     ) {
         if (index != gateIndex) {
             gate = PercentGate()
@@ -93,16 +98,24 @@ class XferNotification(
         if (!gate.pass(done, total)) return
         val percent = if (total <= 0) 100 else (done * 100 / total).toInt()
         val shown = middleTruncated(name)
+        val several = batch?.takeIf { it.several }
         val title =
             when {
+                several != null -> batchTitle(context, several)
                 sending && count > 1 -> context.getString(R.string.xfer_sending_n, shown, index, count, percent)
                 sending -> context.getString(R.string.xfer_sending, shown, percent)
                 else -> context.getString(R.string.xfer_receiving, shown, percent)
             }
         lastTitle = title
-        lastDone = done
-        lastTotal = total
-        post(title, ongoing = true, percent = percent)
+        lastPercent = several?.percent ?: percent
+        lastText =
+            several?.let {
+                val of = maxOf(it.total, it.index)
+                "$shown · " + context.getString(R.string.xfer_detail_count, it.index, of, "${it.percent}%")
+            }
+        lastDone = several?.figures?.first ?: done
+        lastTotal = several?.figures?.second ?: total
+        post(title, ongoing = true, percent = lastPercent)
     }
 
     /** The transfer was held or let go: rebuilds the notification now, so its action and text follow. No timer. */
@@ -110,8 +123,7 @@ class XferNotification(
         if (held == paused) return
         paused = held
         val title = lastTitle ?: return
-        val percent = if (lastTotal <= 0) 100 else (lastDone * 100 / lastTotal).toInt()
-        post(title, ongoing = true, percent = percent)
+        post(title, ongoing = true, percent = lastPercent)
     }
 
     /** Replaces the bar with the outcome of a batch of several files: all [sent], or how many [failed]. */
@@ -128,19 +140,21 @@ class XferNotification(
         post(title, ongoing = false)
     }
 
-    /** Replaces the bar with the outcome: saved, or failed. */
+    /** Replaces the bar with the outcome: saved, or failed. A file received names its [openTop] folder, to open. */
     fun finish(
         name: String,
         saved: Boolean,
+        openTop: String? = null,
     ) {
         val title = context.getString(if (saved) R.string.xfer_done else R.string.xfer_failed, middleTruncated(name))
-        post(title, ongoing = false)
+        post(title, ongoing = false, openTop = openTop)
     }
 
     private fun post(
         title: String,
         ongoing: Boolean,
         percent: Int = 0,
+        openTop: String? = null,
     ) {
         // The end of a batch lets go of any hold.
         if (!ongoing) paused = false
@@ -161,8 +175,22 @@ class XferNotification(
             val open = PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE)
             builder.setContentIntent(open)
         }
+        openTop?.let { top ->
+            val intent = Intent(context, OpenFolderActivity::class.java).putExtra(OpenFolderActivity.TOP, top)
+            val open =
+                PendingIntent.getActivity(
+                    context,
+                    2,
+                    intent,
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+            val icon = Icon.createWithResource(context, R.drawable.ic_file)
+            val label = context.getString(R.string.xfer_open_folder)
+            builder.addAction(Notification.Action.Builder(icon, label, open).build())
+        }
         if (ongoing) {
             builder.setProgress(100, percent, false)
+            lastText?.let(builder::setContentText)
             if (paused) {
                 val sent = Formatter.formatFileSize(context, lastDone)
                 val size = Formatter.formatFileSize(context, lastTotal)
@@ -190,3 +218,14 @@ class XferNotification(
         const val NOTICE_ID = 5
     }
 }
+
+/** What a batch of several files goes by: its folder's name, or "N files". */
+internal fun batchTitle(
+    context: Context,
+    s: XferSnapshot,
+): String =
+    if (s.folder.isNotEmpty()) {
+        middleTruncated(s.folder)
+    } else {
+        context.resources.getQuantityString(R.plurals.xfer_files, s.total, s.total)
+    }

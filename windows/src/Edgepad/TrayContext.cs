@@ -481,11 +481,17 @@ internal sealed partial class TrayContext : ApplicationContext
             integrations: integrations,
             onTransferPaused: OnTransferPaused,
             notify: new NotifyHooks(() => phoneNotifySetting.Enabled, phoneToast.Show, () => laptopNotifySetting.Enabled && WindowsNotificationMonitor.Offered),
-            wakeOn: () => wakeSetting.Enabled);
+            wakeOn: () => wakeSetting.Enabled,
+            onFolder: folder => PostReceiveEnd(() => OnFolderAnnounced(folder)));
         AskNotificationAccessAtStart();
 
         // A paused batch held between files would wait out its cap when the phone is gone; ending it is what the session ending does.
-        host.ConnectedEnded += () => PostToUi(EndPausedBatch);
+        host.ConnectedEnded += () => PostToUi(() =>
+        {
+            // A folder promised on that link has no files coming.
+            promised = null;
+            EndPausedBatch();
+        });
 
         // Handlers run under the queue's lock: they only post to the toast, and never call back into the queue.
         toast = new TransferToast
@@ -496,6 +502,7 @@ internal sealed partial class TrayContext : ApplicationContext
             OnRetry = Retry,
             OnClose = () => feed.Dismiss(),
             PhoneName = PhoneLabel,
+            Target = sending => sending ? sentFrom : receivedAt,
         };
         feed.Changed += toast.Show;
         receiveEnd.Tick += (_, _) => EndReceiveBatch();
@@ -506,7 +513,7 @@ internal sealed partial class TrayContext : ApplicationContext
             () => host.PauseTransfer(sending: true),
             () => host.ResumeTransfer(sending: true),
             sendItem: (item, _, ct) => SendOneItem(item, ct));
-        SendPipe.EnsureShortcut();
+        ShellMenu.Ensure();
         sendPipe = new SendPipe((paths, skipped) => ui.Post(_ => SendFiles(paths, skipped), null));
         server = new RfcommServer(SetStatus, host);
         _ = StartServerAsync();

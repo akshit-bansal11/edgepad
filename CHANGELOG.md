@@ -4,6 +4,24 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [5.5.1] - 2026-12-22
+
+### Fixed
+
+- **Windows: open Claude Code sessions no longer show hook errors after Edgepad updates itself.** The replaced program is now removed after the next Windows restart, not at once.
+- **Windows: the drop circle now appears.** It waited for a signal File Explorer never sends.
+- **Floating dials take touches only where their ticks are drawn**, as the edge dials already did.
+
+### Added
+
+- **Open folder when a transfer finishes.** The finished card or notification has an **Open folder** action. A laptop opens the folder it received into, with a single file picked out, and after a send it opens the folder sent, or shows where a sent file came from; a phone opens the received folder in the Files app.
+
+### Changed
+
+- **Voice typing asks the phone's speech service to add punctuation, on Android 13 and later.**
+- **Windows: "Send to phone with Edgepad" is in the right-click menu** of files and folders, in place of the entry under Send to, which is removed. Several selected items go as one transfer. On Windows 11 it is under **Show more options**.
+- **One progress for a folder or several files.** Instead of a fresh 0 to 100% for each file, the card and the phone's notification show the folder's name (or "N files"), the file moving now with its place in the batch, and one bar over all the bytes. The receiving side does this for folders; loose files arriving still show per file, since no total is sent for them.
+
 ## [5.5.0] - 2026-12-22
 
 The wire protocol stays at version 6 and every new id is additive: a 5.4 half works with a 5.5 half, without the new features.

@@ -878,4 +878,10 @@
   <data name="Wake_Mac" xml:space="preserve">
     <value>لكي يتمكن هاتفك من إيقاظ هذا الـ Mac، شغّل "التنبيه للوصول إلى الشبكة" في إعدادات النظام: البطارية > الخيارات في الحاسوب المحمول، أو الطاقة في الحاسوب المكتبي.</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>الملفات: {0}</value>
+  </data>
+  <data name="Xfer_OpenFolder" xml:space="preserve">
+    <value>فتح المجلد</value>
+  </data>
 </root>

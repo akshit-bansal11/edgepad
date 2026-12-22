@@ -16,6 +16,85 @@ public sealed class TransferFeedTests
         feed.Changed += raised.Add;
     }
 
+    [Theory]
+    [InlineData(100UL, 50UL, 25UL, 50UL, 2, 2, 75)]
+    [InlineData(100UL, 90UL, 50UL, 50UL, 3, 2, 100)]
+    [InlineData(0UL, 0UL, 5UL, 10UL, 2, 4, 37)]
+    [InlineData(0UL, 0UL, 0UL, 0UL, 1, 1, 0)]
+    [InlineData(0UL, 0UL, 5UL, 10UL, 7, 0, 50)]
+    [InlineData(ulong.MaxValue, ulong.MaxValue, 0UL, 0UL, 1, 1, 100)]
+    public void OnePercentForTheWholeBatch(ulong batch, ulong done, ulong sent, ulong size, int index, int count, int percent) =>
+        Assert.Equal(percent, BatchProgress.Percent(batch, done, sent, size, index, count));
+
+    [Fact]
+    public void AFoldersBarNeverGoesBackAndCountsWhatIsPassedOver()
+    {
+        feed.BeginBatch(sending: true, total: 3, bytes: 100, folder: "Trip");
+        feed.StartFile("a", 40);
+        feed.Bytes(40);
+        feed.FileDone("a", TransferFailure.Refused);
+        Assert.Equal(40, feed.View.Percent);
+        feed.StartFile("b", 0);
+        Assert.Equal(40, feed.View.Percent);
+        feed.FileDone("b", null);
+        feed.StartFile("c", 60);
+        Assert.Equal(40, feed.View.Percent);
+        feed.FileDone("c", null);
+        Assert.Equal(100, feed.View.Percent);
+        feed.AddToBatch(1, bytes: 100);
+        Assert.Equal(50, feed.View.Percent);
+        Assert.Equal("", feed.View.Folder);
+    }
+
+    [Fact]
+    public void AFolderAnnouncedAfterAnotherReachedItsEndMovesTheBarAgain()
+    {
+        feed.BeginBatch(sending: false, total: 0);
+        feed.Expect(1, 100, "A");
+        feed.StartFile("a", 100);
+        feed.FileDone("a", null);
+        Assert.Equal(100, feed.View.Percent);
+        feed.Expect(1, 900, "B");
+        Assert.Equal(10, feed.View.Percent);
+        feed.StartFile("b", 900);
+        feed.Bytes(450);
+        Assert.Equal(55, feed.View.Percent);
+    }
+
+    [Fact]
+    public void AFolderAddedMidSendLowersTheBarToTheNewShare()
+    {
+        feed.BeginBatch(sending: true, total: 1, bytes: 100);
+        feed.StartFile("a", 100);
+        feed.Bytes(90);
+        Assert.Equal(90, feed.View.Percent);
+        feed.AddToBatch(2, bytes: 900, folder: "B");
+        Assert.Equal(9, feed.View.Percent);
+    }
+
+    [Fact]
+    public void AReceivedFolderTakesItsTotalsFromThePromise()
+    {
+        feed.BeginBatch(sending: false, total: 0);
+        feed.Expect(2, 100, "Trip");
+        feed.StartFile("a", 25);
+        feed.FileDone("a", null);
+        Assert.Equal(25, feed.View.Percent);
+        Assert.Equal(2, feed.View.Total);
+        Assert.Equal("Trip", feed.View.Folder);
+    }
+
+    [Fact]
+    public void AFolderAfterALooseFileDoesNotStartAtThatFilesPercent()
+    {
+        feed.BeginBatch(sending: false, total: 0);
+        feed.StartFile("a", 10);
+        feed.Bytes(10);
+        feed.FileDone("a", null);
+        feed.Expect(1, 990, "Trip");
+        Assert.Equal(1, feed.View.Percent);
+    }
+
     [Fact]
     public void IdleUntilABatchBegins()
     {

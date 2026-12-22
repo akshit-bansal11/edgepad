@@ -345,7 +345,7 @@ internal sealed class Tray : IDisposable
     /// </summary>
     internal static void OpenWithDesktop(string target, string what)
     {
-        if (!target.StartsWith("https://", StringComparison.Ordinal) && !target.StartsWith("mailto:", StringComparison.Ordinal) && !File.Exists(target))
+        if (!target.StartsWith("https://", StringComparison.Ordinal) && !target.StartsWith("mailto:", StringComparison.Ordinal) && !File.Exists(target) && !Directory.Exists(target))
         {
             Notifier.Send(LinuxStrings.App_Name, Say.Format(LinuxStrings.Open_Nothing, what, target));
             return;

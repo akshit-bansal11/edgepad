@@ -7,7 +7,7 @@ namespace Edgepad.Tests;
 /// <summary>The toast's words and sizes. The window needs a desktop, so painting is not covered.</summary>
 public sealed class TransferToastTests
 {
-    private static TransferView Running(bool sending = true, int index = 2, int total = 5, bool cancelling = false, bool paused = false) =>
+    private static TransferView Running(bool sending = true, int index = 1, int total = 1, bool cancelling = false, bool paused = false) =>
         new(TransferPhase.Running, sending, index, total, "a.pdf", 37, 100, 4096, 1, [], 0, cancelling, paused);
 
     private static TransferView Finished(int done, params TransferFailed[] failed) =>
@@ -24,9 +24,9 @@ public sealed class TransferToastTests
     [Fact]
     public void RunningSubtitleCountsOnlyWhenThereIsMoreThanOneFile()
     {
-        Assert.StartsWith(Strings.Xfer_PanelDetail.Fill("a.pdf", 2, 5, ByteSize.Format(4096)), ToastText.Subtitle(Running()));
+        Assert.StartsWith(Strings.Xfer_PanelDetail.Fill("a.pdf", 2, 5, ByteSize.Format(4096)), ToastText.Subtitle(Running(index: 2, total: 5)));
         Assert.Equal(Strings.Xfer_PanelSpeed.Fill("a.pdf", ByteSize.Format(4096)), ToastText.Subtitle(Running(total: 1, index: 1)));
-        Assert.Equal(Strings.Xfer_PanelCount.Fill("a.pdf", 2, 5), ToastText.Subtitle(Running() with { BytesPerSecond = 0 }));
+        Assert.Equal(Strings.Xfer_PanelCount.Fill("a.pdf", 2, 5), ToastText.Subtitle(Running(index: 2, total: 5) with { BytesPerSecond = 0 }));
         Assert.Equal("a.pdf", ToastText.Subtitle(Running(total: 0, index: 1) with { BytesPerSecond = 0 }));
     }
 

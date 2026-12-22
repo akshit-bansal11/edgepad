@@ -15,7 +15,9 @@ import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.xfer.XferPhase
 import me.akshitbansal.edgepad.link.xfer.XferSnapshot
+import me.akshitbansal.edgepad.link.xfer.batchTitle
 import me.akshitbansal.edgepad.link.xfer.middleTruncated
+import me.akshitbansal.edgepad.link.xfer.openReceivedFolder
 import java.util.Locale
 
 /** What the card's title says, from the snapshot alone. */
@@ -40,6 +42,7 @@ internal data class CardButtons(
     val resume: Boolean,
     val stop: Boolean,
     val retry: Boolean,
+    val open: Boolean = false,
 )
 
 private val UNITS = arrayOf("B", "KB", "MB", "GB", "TB")
@@ -88,7 +91,9 @@ internal fun showsCount(s: XferSnapshot) = s.total > 1 && s.index > 0
 /** Which of the card's buttons show for [s]: Pause or Resume and Stop while it runs, Retry once a send has failures. */
 internal fun buttonsOf(s: XferSnapshot): CardButtons {
     val running = s.phase != XferPhase.FINISHED
-    return CardButtons(running, running && s.paused, running, !running && s.sending && s.failed.isNotEmpty())
+    val retry = !running && s.sending && s.failed.isNotEmpty()
+    val open = !running && !s.sending && s.savedTop != null
+    return CardButtons(running, running && s.paused, running, retry, open)
 }
 
 /**
@@ -129,6 +134,9 @@ class XferCardView(
             addView(View(ui.context).apply { background = fill }, matchBoth())
         }
     private val retry = ui.button(ui.string(R.string.xfer_retry), Ui.Style.QUIET, onRetry)
+    private var savedTop = ""
+    private val open =
+        ui.button(ui.string(R.string.xfer_open_folder), Ui.Style.QUIET) { openReceivedFolder(ui.context, savedTop) }
     private var held = false
     private val pause = iconButton(R.drawable.ic_pause, p.ink, ICON_DP) { if (held) onResume() else onPause() }
     private val stop =
@@ -155,6 +163,7 @@ class XferCardView(
                 barParams.topMargin = ui.dp(Space.XS)
                 addView(bar, barParams)
                 addView(retry)
+                addView(open)
             }
         addView(
             words,
@@ -201,6 +210,8 @@ class XferCardView(
         show(pause, buttons.hold)
         show(stop, buttons.stop)
         show(retry, buttons.retry)
+        savedTop = s.savedTop.orEmpty()
+        show(open, buttons.open)
         pause.isEnabled = !s.cancelling
         stop.isEnabled = !s.cancelling
         if (running) fill.level = s.percent * LEVEL_PER_PERCENT
@@ -210,14 +221,17 @@ class XferCardView(
         s: XferSnapshot,
         hold: Boolean,
     ): String {
-        val (sent, size) = sizesOf(s.sent, s.size)
+        val (moved, whole) = s.figures
+        val (sent, size) = sizesOf(moved, whole)
         val figures =
             if (hold) {
                 ui.string(R.string.xfer_detail_paused, sent, size)
             } else {
                 ui.string(R.string.xfer_detail, sent, size, Formatter.formatShortFileSize(ui.context, s.bytesPerSecond))
             }
-        return if (showsCount(s)) ui.string(R.string.xfer_detail_count, s.index, s.total, figures) else figures
+        val counted = if (showsCount(s)) ui.string(R.string.xfer_detail_count, s.index, s.total, figures) else figures
+        // The title is the batch's, so the file moving is named here.
+        return if (s.several && s.name.isNotEmpty()) "${middleTruncated(s.name)} · $counted" else counted
     }
 
     /** A button 48 dp wide in a 48 dp tall touch target, its [icon] [sizeDp] square in [color]. */
@@ -248,6 +262,7 @@ class XferCardView(
             CardTitle.RUNNING_SEND, CardTitle.RUNNING_RECEIVE -> {
                 // The name alone: the figures are the line under it. Before a file is named, the old words.
                 val send = kind == CardTitle.RUNNING_SEND
+                if (s.several) return batchTitle(ui.context, s)
                 name.ifEmpty {
                     ui.string(
                         if (send) R.string.xfer_sending else R.string.xfer_receiving,

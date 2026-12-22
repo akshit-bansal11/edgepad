@@ -65,6 +65,12 @@
          target must be; it handles one ACTION_SEND or one ACTION_SEND_MULTIPLE and finishes on anything it cannot send.
          A rotation must not rebuild it: its batch reads through the sharing app's grants, which die when it finishes. -->
     <activity
+      android:name=".link.xfer.OpenFolderActivity"
+      android:excludeFromRecents="true"
+      android:exported="false"
+      android:taskAffinity=""
+      android:theme="@android:style/Theme.NoDisplay" />
+    <activity
       android:name=".ShareActivity"
       android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
       android:excludeFromRecents="true"

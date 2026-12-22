@@ -878,4 +878,10 @@
   <data name="Wake_Mac" xml:space="preserve">
     <value>Zet "Activeer voor netwerktoegang" aan in Systeeminstellingen zodat de telefoon deze Mac kan wekken: Batterij > Opties op een laptop, Energie op een desktop.</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>Bestanden: {0}</value>
+  </data>
+  <data name="Xfer_OpenFolder" xml:space="preserve">
+    <value>Map openen</value>
+  </data>
 </root>

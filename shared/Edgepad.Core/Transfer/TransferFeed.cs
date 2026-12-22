@@ -37,6 +37,9 @@ internal sealed record TransferFailed(string Name, TransferFailure Why);
 /// <summary>
 /// One moment of a batch, for a progress card or toast. <paramref name="Total"/> is 0 when it is not known (receiving: the
 /// protocol has no file count), and <paramref name="Index"/> is then a running count. <paramref name="Index"/> is 1-based.
+/// <paramref name="BatchSize"/> is the bytes of every file of the batch (0 = not known), <paramref name="BatchDone"/> those of the
+/// files before this one, <paramref name="Folder"/> the folder all of them come from, and <paramref name="Floor"/> the
+/// highest percent the batch has shown since its total last changed, so the bar does not go back.
 /// </summary>
 internal sealed record TransferView(
     TransferPhase Phase,
@@ -51,9 +54,36 @@ internal sealed record TransferView(
     IReadOnlyList<TransferFailed> Failed,
     int Skipped,
     bool Cancelling,
-    bool Paused = false)
+    bool Paused = false,
+    ulong BatchSize = 0,
+    ulong BatchDone = 0,
+    string Folder = "",
+    int Floor = 0)
 {
+    /// <summary>Whether this is shown as one batch of several files, under one title and one bar.</summary>
+    public bool Several => Total > 1 || Folder.Length > 0;
+
+    /// <summary>0-100: of the whole batch when its bytes or its file count are known, else of the current file.</summary>
+    public int Percent => Math.Max(Floor, BatchProgress.Percent(BatchSize, BatchDone, Sent, Size, Index, Total));
+
     public static readonly TransferView Idle = new(TransferPhase.Idle, false, 0, 0, "", 0, 0, 0, 0, [], 0, false);
+}
+
+/// <summary>The arithmetic of one bar over a whole batch. Pure. The totals may be a peer's promise, so the answer is clamped.</summary>
+internal static class BatchProgress
+{
+    /// <summary>
+    /// Bytes done over <paramref name="batchSize"/>; with that unknown, files done over <paramref name="count"/>; with neither,
+    /// the current file alone. 0-100.
+    /// </summary>
+    public static int Percent(ulong batchSize, ulong done, ulong sent, ulong size, int index, int count)
+    {
+        var file = size == 0 ? 0 : (double)Math.Min(sent, size) / size;
+        var share = batchSize > 0 ? ((double)done + Math.Min(sent, size)) / batchSize
+            : count > 1 ? (Math.Max(index, 1) - 1 + file) / count
+            : file;
+        return (int)Math.Clamp(share * 100, 0, 100);
+    }
 }
 
 /// <summary>
@@ -133,6 +163,11 @@ internal sealed class TransferFeed(Func<long>? clock = null)
     private int skipped;
     private bool cancelling;
     private bool paused;
+    private ulong batchSize;
+    private ulong batchDone;
+    private string folder = "";
+    private int floor;
+    private bool counted;
     private long? raisedAt;
 
     public event Action<TransferView>? Changed;
@@ -149,31 +184,79 @@ internal sealed class TransferFeed(Func<long>? clock = null)
     }
 
     /// <summary>Starts a batch, clearing whatever the last one left. <paramref name="total"/> 0 = not known (receiving).</summary>
-    public void BeginBatch(bool sending, int total, int skipped = 0) => Change(() =>
+    public void BeginBatch(bool sending, int total, int skipped = 0, ulong bytes = 0, string folder = "") => Change(() =>
     {
         Clear();
         phase = TransferPhase.Running;
         this.sending = sending;
         this.total = total;
         this.skipped = skipped;
+        batchSize = bytes;
+        this.folder = folder;
         return true;
     });
 
     /// <summary>More files joined the running batch (Send to again while it runs). Ignored when no batch runs.</summary>
-    public void AddToBatch(int more, int skipped = 0) => Change(() =>
+    public void AddToBatch(int more, int skipped = 0, ulong bytes = 0, string folder = "") => Change(() =>
     {
         if (phase != TransferPhase.Running)
         {
             return false;
         }
 
+        // More to do: the share shown so far was of a smaller total.
+        if (more > 0 || bytes > 0)
+        {
+            floor = 0;
+        }
+
         total += more;
         this.skipped += skipped;
+        batchSize = Add(batchSize, bytes);
+        if (this.folder != folder)
+        {
+            this.folder = "";
+        }
+
+        return true;
+    });
+
+    /// <summary>
+    /// A folder of <paramref name="files"/> and <paramref name="bytes"/> comes into the running receive, as its sender promised.
+    /// Ignored for a send. The numbers are only shown.
+    /// </summary>
+    public void Expect(int files, ulong bytes, string name) => Change(() =>
+    {
+        if (phase != TransferPhase.Running || sending)
+        {
+            return false;
+        }
+
+        var first = index == 0 && total == 0;
+
+        // The share shown so far was of a smaller batch, or a loose file's own.
+        floor = 0;
+
+        batchSize = Add(batchSize > 0 ? batchSize : Add(batchDone, counted ? size : 0), bytes);
+        total = (int)Math.Min(int.MaxValue, (long)Math.Max(total, index) + files);
+        folder = first ? name : "";
         return true;
     });
 
     public void StartFile(string name, ulong size) => Change(() =>
     {
+        if (counted)
+        {
+            batchDone = Add(batchDone, this.size);
+            counted = false;
+        }
+
+        // Nothing known of the batch: the bar is this file's own, from 0.
+        if (batchSize == 0 && total <= 1)
+        {
+            floor = 0;
+        }
+
         index++;
         this.name = name;
         this.size = size;
@@ -210,6 +293,14 @@ internal sealed class TransferFeed(Func<long>? clock = null)
     {
         // A file that ended is not held, whatever ended it.
         paused = false;
+
+        // Its bytes are behind the batch, saved or passed over. A failure that stops the batch leaves the bar where it was.
+        counted = failure is not { } end || TransferOutcome.ContinuesAfter(end);
+        if (counted && (batchSize > 0 || total > 1))
+        {
+            sent = size;
+        }
+
         if (failure is { } why)
         {
             failed.Add(new TransferFailed(name, why));
@@ -299,11 +390,28 @@ internal sealed class TransferFeed(Func<long>? clock = null)
         skipped = 0;
         cancelling = false;
         paused = false;
+        batchSize = 0;
+        batchDone = 0;
+        folder = "";
+        floor = 0;
+        counted = false;
         failed.Clear();
         meter.Reset();
     }
 
-    private TransferView Snapshot() => phase == TransferPhase.Idle
-        ? TransferView.Idle
-        : new(phase, sending, index, total, name, sent, size, meter.BytesPerSecond, done, failed.ToArray(), skipped, cancelling, paused);
+    private static ulong Add(ulong a, ulong b) => a > ulong.MaxValue - b ? ulong.MaxValue : a + b;
+
+    private TransferView Snapshot()
+    {
+        if (phase == TransferPhase.Idle)
+        {
+            return TransferView.Idle;
+        }
+
+        var view = new TransferView(
+            phase, sending, index, total, name, sent, size, meter.BytesPerSecond, done, failed.ToArray(), skipped, cancelling, paused,
+            batchSize, batchDone, folder, floor);
+        floor = view.Percent;
+        return view;
+    }
 }

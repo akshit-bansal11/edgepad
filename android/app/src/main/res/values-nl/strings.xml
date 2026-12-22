@@ -564,6 +564,11 @@
     <item quantity="other">Alleen de eerste %1$d bestanden zijn in de wachtrij gezet</item>
   </plurals>
   <string name="xfer_sending_n">%1$s wordt verzonden (%2$d van %3$d) · %4$d%%</string>
+  <string name="xfer_open_folder">Map openen</string>
+  <plurals name="xfer_files">
+    <item quantity="one">Bestanden: %1$,d</item>
+    <item quantity="other">Bestanden: %1$,d</item>
+  </plurals>
   <plurals name="xfer_card_sent">
     <item quantity="one">%1$d bestand verzonden</item>
     <item quantity="other">%1$d bestanden verzonden</item>

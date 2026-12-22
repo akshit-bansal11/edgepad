@@ -963,4 +963,13 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Wake_Failed" xml:space="preserve">
     <value>Não foi possível alterar a configuração de despertar dos adaptadores de rede.</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>Arquivos: {0}</value>
+  </data>
+  <data name="Xfer_OpenFolder" xml:space="preserve">
+    <value>Abrir pasta</value>
+  </data>
+  <data name="Shell_SendToPhone" xml:space="preserve">
+    <value>Enviar para o celular com o Edgepad</value>
+  </data>
 </root>

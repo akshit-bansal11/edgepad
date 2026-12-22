@@ -5,6 +5,13 @@ namespace Edgepad;
 
 internal sealed partial class TrayContext
 {
+    // What "Open folder" shows for the last receive and the last send. UI thread.
+    private OpenTarget? receivedAt;
+    private OpenTarget? sentFrom;
+
+    // A folder the phone promised before its receive opened. UI thread.
+    private FolderAnnouncement? promised;
+
     // The names the folders of the batch running were sent under. UI thread.
     private readonly HashSet<string> folderNames = new(StringComparer.OrdinalIgnoreCase);
 
@@ -53,6 +60,7 @@ internal sealed partial class TrayContext
         if (!queue.IsRunning)
         {
             folderNames.Clear();
+            sentFrom = paths.Count > 0 ? OpenTarget.Sent(paths[0]) : null;
         }
 
         foreach (var path in paths)
@@ -211,7 +219,13 @@ internal sealed partial class TrayContext
         if (!receiving)
         {
             receiving = true;
+            receivedAt = null;
             feed.BeginBatch(sending: false, 0);
+            if (promised is { } folder)
+            {
+                feed.Expect(folder.Files, folder.Bytes, folder.Name);
+                promised = null;
+            }
         }
 
         if (receivingName is null || (incoming && receivingName != name))
@@ -230,6 +244,24 @@ internal sealed partial class TrayContext
             ? ReceiveLingerMs
             : (int)TransferLimits.IdleDrop.TotalMilliseconds + ReceiveLingerMs;
         receiveEnd.Start();
+    }
+
+    // TEXT 50 comes before its folder's first file: held until that file opens the batch, or counted into the one open.
+    private void OnFolderAnnounced(FolderAnnouncement folder)
+    {
+        if (ReceiveHidden())
+        {
+            return;
+        }
+
+        if (receiving)
+        {
+            feed.Expect(folder.Files, folder.Bytes, folder.Name);
+        }
+        else
+        {
+            promised = folder;
+        }
     }
 
     private void OnReceiveProgress(string name, ulong held, ulong size)
@@ -256,6 +288,7 @@ internal sealed partial class TrayContext
         }
 
         OpenReceiveBatch(name, 0, incoming: false);
+        receivedAt = OpenTarget.Received(WindowsTransfers.Destination(), path);
         feed.FileDone(receivingName ?? name, null);
         receivingName = null;
         RestartReceiveEnd();

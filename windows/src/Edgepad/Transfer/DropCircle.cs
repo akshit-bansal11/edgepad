@@ -22,6 +22,42 @@ internal enum DropEvent
     End,
 }
 
+/// <summary>
+/// When a drag is over, told from the mouse buttons and Escape on the circle's clock, since no event says it reliably.
+/// A release is given a grace, or the window would be gone before OLE delivers the drop on it; with files over the circle
+/// the drop or the leave is waited for, a little longer. Pure.
+/// </summary>
+internal sealed class DropEnd
+{
+    public const int GraceMs = 300;
+    public const int OverGraceMs = 1000;
+
+    private long? releasedAt;
+
+    /// <summary>Escape was pressed with the button still down: the circle stays away until it is let go.</summary>
+    public bool Cancelled { get; private set; }
+
+    public void Reset()
+    {
+        releasedAt = null;
+        Cancelled = false;
+    }
+
+    /// <summary>Whether the circle should go now.</summary>
+    public bool IsOver(DropPhase phase, bool buttonDown, bool escape, long now)
+    {
+        if (buttonDown)
+        {
+            releasedAt = null;
+            Cancelled |= escape;
+            return Cancelled;
+        }
+
+        releasedAt ??= now;
+        return now - releasedAt >= (phase == DropPhase.Over ? OverGraceMs : GraceMs);
+    }
+}
+
 /// <summary>The drop circle's show and hide rules and its size and place. Pure, so a test needs no desktop.</summary>
 internal static class DropRules
 {
@@ -68,18 +104,19 @@ internal sealed class DropCircle : Form
     private const int RestSize = 56;
     private const int EdgeGap = 12;
     private const int IconSize = 22;
-    // For a drag whose end never arrives: after this long, the circle goes as soon as no mouse button is down.
-    private const int TimeoutMs = 30_000;
-    private const int RecheckMs = 1000;
     private const int FrameMs = 25;
+
+    // How often a settled circle looks for the drag's end.
+    private const int WatchMs = 50;
     private const int WsExToolWindow = 0x00000080;
     private const int WsExNoActivate = 0x08000000;
 
     private readonly Action<IReadOnlyList<string>> onDrop;
 
     // Known limit (UX-D25): WinForms has no interpolator, so the fade and the grow are stepped by hand. Runs only while the
-    // circle is up; once both settle it waits out the 30 s that hides a circle whose drag end was missed.
+    // circle is up, or until the button of a drag cancelled with Escape is let go.
     private readonly System.Windows.Forms.Timer clock = new() { Interval = FrameMs };
+    private readonly DropEnd end = new();
 
     private DropPhase phase; // Hidden
     private long shownAt;
@@ -119,9 +156,27 @@ internal sealed class DropCircle : Form
     /// <summary>The other half of not stealing focus: WinForms shows this with SW_SHOWNOACTIVATE.</summary>
     protected override bool ShowWithoutActivation => true;
 
-    public void DragStarted() => Apply(DropEvent.DragStart);
+    /// <summary>A drag was seen. True when that put the circle up; a repeat within one drag does nothing.</summary>
+    public bool DragStarted()
+    {
+        if (phase != DropPhase.Hidden || end.Cancelled)
+        {
+            return false;
+        }
 
-    public void DragEnded() => Apply(DropEvent.End);
+        // Read once, so an Escape pressed before this drag is not taken for one during it.
+        _ = NativeMethods.GetAsyncKeyState((int)Keys.Escape);
+        end.Reset();
+        Apply(DropEvent.DragStart);
+        return true;
+    }
+
+    public void DragEnded()
+    {
+        end.Reset();
+        clock.Stop();
+        Apply(DropEvent.End);
+    }
 
     protected override void OnDragEnter(DragEventArgs drgevent)
     {
@@ -194,7 +249,15 @@ internal sealed class DropCircle : Form
         phase = next;
         if (next == DropPhase.Hidden)
         {
-            clock.Stop();
+            if (end.Cancelled)
+            {
+                clock.Interval = WatchMs;
+            }
+            else
+            {
+                clock.Stop();
+            }
+
             Hide();
             return;
         }
@@ -221,15 +284,26 @@ internal sealed class DropCircle : Form
 
     private void Step()
     {
+        if (phase == DropPhase.Hidden)
+        {
+            // Only after Escape: waiting for the button to be let go.
+            if (!ButtonDown())
+            {
+                end.Reset();
+                clock.Stop();
+            }
+
+            return;
+        }
+
         var now = Environment.TickCount64;
-        var up = now - shownAt;
-        if (up >= TimeoutMs && !ButtonDown())
+        if (end.IsOver(phase, ButtonDown(), NativeMethods.GetAsyncKeyState((int)Keys.Escape) != 0, now))
         {
             Apply(DropEvent.End);
             return;
         }
 
-        var fade = Progress.Of(up, Theme.Motion.Reveal);
+        var fade = Progress.Of(now - shownAt, Theme.Motion.Reveal);
         if (fade != Opacity)
         {
             Opacity = fade;
@@ -246,12 +320,12 @@ internal sealed class DropCircle : Form
 
         if (fade >= 1 && progress >= 1)
         {
-            clock.Interval = up < TimeoutMs ? (int)(TimeoutMs - up) : RecheckMs;
+            clock.Interval = WatchMs;
         }
     }
 
     // Either button: a drag can be made with the right one, and the two can be swapped.
-    private static bool ButtonDown() =>
+    internal static bool ButtonDown() =>
         NativeMethods.GetAsyncKeyState((int)Keys.LButton) < 0 || NativeMethods.GetAsyncKeyState((int)Keys.RButton) < 0;
 
     /// <summary>On the screen under the pointer, sized for its dpi, with room to grow.</summary>

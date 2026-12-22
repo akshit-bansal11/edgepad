@@ -878,4 +878,10 @@
   <data name="Wake_Mac" xml:space="preserve">
     <value>Чтобы телефон мог будить этот Mac, включите «Выводить из режима сна для доступа к сети» в Системных настройках: «Аккумулятор» > «Параметры» на ноутбуке, «Энергия» на настольном Mac.</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>Файлов: {0}</value>
+  </data>
+  <data name="Xfer_OpenFolder" xml:space="preserve">
+    <value>Открыть папку</value>
+  </data>
 </root>

@@ -726,4 +726,10 @@
   <data name="Drop_SendTo" xml:space="preserve">
     <value>{0} को भेजें</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>फ़ाइलें: {0}</value>
+  </data>
+  <data name="Xfer_OpenFolder" xml:space="preserve">
+    <value>फ़ोल्डर खोलें</value>
+  </data>
 </root>

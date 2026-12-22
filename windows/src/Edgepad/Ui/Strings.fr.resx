@@ -963,4 +963,13 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Wake_Failed" xml:space="preserve">
     <value>Le réglage de réveil des cartes réseau n'a pas pu être modifié.</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>Fichiers : {0}</value>
+  </data>
+  <data name="Xfer_OpenFolder" xml:space="preserve">
+    <value>Ouvrir le dossier</value>
+  </data>
+  <data name="Shell_SendToPhone" xml:space="preserve">
+    <value>Envoyer au téléphone avec Edgepad</value>
+  </data>
 </root>

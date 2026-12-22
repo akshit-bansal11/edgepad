@@ -29,6 +29,13 @@ final class TransferPanel: NSObject {
     private var phone = ""
     private var result: String?
     private var resultFailed = false
+    /// What "Open folder" shows for the last receive and the last send.
+    var received: OpenTarget?
+    var sentFrom: OpenTarget?
+    private let openButton = NSButton()
+    private static let lingerWithOpenSeconds: TimeInterval = 8
+
+    private var target: OpenTarget? { model.sending ? sentFrom : received }
     /// The owner pressed Close; the card stays away until the batch is over or the menu asks for it.
     private var dismissed = false
     /// Moves on with every tick and every result, so a timer armed for an earlier state cannot act on a later one.
@@ -62,8 +69,36 @@ final class TransferPanel: NSObject {
     // MARK: Fed by the session
 
     /// `count` more files are on their way to the phone.
-    func expect(files count: Int) {
-        model.expect(files: count)
+    /// Files asked of the sender and not answered yet; at none, the send's batch is over.
+    private var unanswered = 0
+
+    /// `count` files were handed to the sender.
+    func queued(_ count: Int) {
+        unanswered += count
+    }
+
+    /// The sender answered for one of them, however it ended.
+    func answered() {
+        unanswered -= 1
+        if unanswered <= 0 {
+            unanswered = 0
+            model.batchOver()
+        }
+    }
+
+    func expect(files count: Int, bytes: UInt64 = 0, folder: String = "") {
+        model.expect(files: count, bytes: bytes, folder: folder)
+    }
+
+    /// The phone promised a folder.
+    func announced(files count: Int, bytes: UInt64, folder: String) {
+        model.announced(files: count, bytes: bytes, folder: folder)
+    }
+
+    /// The phone's link ended: what was promised or queued on it is not coming.
+    func linkEnded() {
+        unanswered = 0
+        model.batchOver()
     }
 
     /// One tick from the sender or receiver; `active` false is the file ending.
@@ -118,7 +153,8 @@ final class TransferPanel: NSObject {
             }
             self.render(force: true)
             guard !self.resultFailed else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + Self.lingerSeconds) { [weak self] in
+            let linger = self.target == nil ? Self.lingerSeconds : Self.lingerWithOpenSeconds
+            DispatchQueue.main.asyncAfter(deadline: .now() + linger) { [weak self] in
                 guard let self, self.token == mine, !self.model.running else { return }
                 self.finishBatch()
             }
@@ -137,6 +173,7 @@ final class TransferPanel: NSObject {
         let now = ProcessInfo.processInfo.systemUptime
         guard !dismissed, force || now - lastRender >= Self.renderEvery else { return }
         lastRender = now
+        openButton.isHidden = result == nil || resultFailed || target == nil
         if let result {
             title.stringValue = result
             detail.stringValue = ""
@@ -146,10 +183,15 @@ final class TransferPanel: NSObject {
             pauseButton.isHidden = true
             stopButton.isHidden = true
         } else {
-            title.stringValue =
-                model.sending
-                ? tr("Xfer_PanelSending", "Sending to %1$@", phone)
-                : tr("Xfer_PanelReceiving", "Receiving from %1$@", phone)
+            if !model.folder.isEmpty {
+                title.stringValue = StatusText.middleTruncated(model.folder)
+            } else if model.several {
+                title.stringValue = tr("Xfer_Files", "%1$@ files", Self.count(model.total))
+            } else if model.sending {
+                title.stringValue = tr("Xfer_PanelSending", "Sending to %1$@", phone)
+            } else {
+                title.stringValue = tr("Xfer_PanelReceiving", "Receiving from %1$@", phone)
+            }
             detail.stringValue = detailLine()
             detail.isHidden = false
             bar.fraction = model.fraction
@@ -174,14 +216,20 @@ final class TransferPanel: NSObject {
         switch (count, speed) {
         case (true, let speed?):
             return tr(
-                "Xfer_PanelDetail", "%1$@ · %2$@ of %3$@ · %4$@/s", file, "\(model.number)", "\(model.total)", speed)
+                "Xfer_PanelDetail", "%1$@ · %2$@ of %3$@ · %4$@/s", file, Self.count(model.number),
+                Self.count(model.total), speed)
         case (true, nil):
-            return tr("Xfer_PanelCount", "%1$@ · %2$@ of %3$@", file, "\(model.number)", "\(model.total)")
+            return tr(
+                "Xfer_PanelCount", "%1$@ · %2$@ of %3$@", file, Self.count(model.number), Self.count(model.total))
         case (false, let speed?):
             return tr("Xfer_PanelSpeed", "%1$@ · %2$@/s", file, speed)
         case (false, nil):
             return file
         }
+    }
+
+    private static func count(_ value: Int) -> String {
+        NumberFormatter.localizedString(from: NSNumber(value: value), number: .decimal)
     }
 
     private static func bytes(_ count: Int64) -> String {
@@ -231,6 +279,16 @@ final class TransferPanel: NSObject {
 
     @objc private func stopTapped() {
         onStop(model.sending)
+    }
+
+    @objc private func openTapped() {
+        guard let target else { return }
+        // Neither call launches anything: a folder the phone named like an app is only shown.
+        if target.select {
+            NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: target.path)])
+        } else {
+            NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: target.path)
+        }
     }
 
     @objc private func closeTapped() {
@@ -288,11 +346,19 @@ final class TransferPanel: NSObject {
             closeButton, symbol: "xmark", label: tr("Common_Close", "Close"), tint: .secondaryLabelColor,
             action: #selector(closeTapped))
 
+        openButton.title = tr("Xfer_OpenFolder", "Open folder")
+        openButton.isBordered = false
+        openButton.contentTintColor = TransferColors.accent
+        openButton.font = .systemFont(ofSize: 11, weight: .semibold)
+        openButton.target = self
+        openButton.action = #selector(openTapped)
+        openButton.isHidden = true
+
         let buttons = NSStackView(views: [pauseButton, stopButton, closeButton])
         buttons.orientation = .horizontal
         buttons.spacing = 2
 
-        for view in [mark, title, detail, buttons, bar] {
+        for view in [mark, title, detail, openButton, buttons, bar] {
             view.translatesAutoresizingMaskIntoConstraints = false
             card.addSubview(view)
         }
@@ -310,6 +376,8 @@ final class TransferPanel: NSObject {
             detail.leadingAnchor.constraint(equalTo: title.leadingAnchor),
             detail.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 2),
             detail.trailingAnchor.constraint(lessThanOrEqualTo: buttons.leadingAnchor, constant: -8),
+            openButton.leadingAnchor.constraint(equalTo: title.leadingAnchor),
+            openButton.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 2),
             buttons.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -8),
             buttons.topAnchor.constraint(equalTo: card.topAnchor, constant: 8),
             bar.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 14),

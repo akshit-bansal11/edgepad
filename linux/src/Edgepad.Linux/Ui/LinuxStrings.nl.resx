@@ -718,4 +718,10 @@
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Naar {0} sturen</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>Bestanden: {0}</value>
+  </data>
+  <data name="Xfer_OpenFolder" xml:space="preserve">
+    <value>Map openen</value>
+  </data>
 </root>

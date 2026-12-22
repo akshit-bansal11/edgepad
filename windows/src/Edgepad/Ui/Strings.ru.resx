@@ -963,4 +963,13 @@
   <data name="Wake_Failed" xml:space="preserve">
     <value>Не удалось изменить настройку пробуждения сетевых адаптеров.</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>Файлов: {0}</value>
+  </data>
+  <data name="Xfer_OpenFolder" xml:space="preserve">
+    <value>Открыть папку</value>
+  </data>
+  <data name="Shell_SendToPhone" xml:space="preserve">
+    <value>Отправить на телефон через Edgepad</value>
+  </data>
 </root>

@@ -580,6 +580,13 @@
     <item quantity="other">Dodano do kolejki tylko pierwsze %1$d plików</item>
   </plurals>
   <string name="xfer_sending_n">Wysyłanie: %1$s (%2$d z %3$d) · %4$d%%</string>
+  <string name="xfer_open_folder">Otwórz folder</string>
+  <plurals name="xfer_files">
+    <item quantity="one">Pliki: %1$,d</item>
+    <item quantity="few">Pliki: %1$,d</item>
+    <item quantity="many">Pliki: %1$,d</item>
+    <item quantity="other">Pliki: %1$,d</item>
+  </plurals>
   <plurals name="xfer_card_sent">
     <item quantity="one">Wysłano %1$d plik</item>
     <item quantity="few">Wysłano %1$d pliki</item>

@@ -11,6 +11,7 @@ import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.surface.Dial
 import me.akshitbansal.edgepad.surface.DialSlide
 import me.akshitbansal.edgepad.surface.Perimeter
+import me.akshitbansal.edgepad.surface.RulerGeometry
 import me.akshitbansal.edgepad.surface.RulerPainter
 import me.akshitbansal.edgepad.surface.TrackpadRecognizer
 import kotlin.math.abs
@@ -188,8 +189,21 @@ class DialWindow(
     ): Boolean {
         perimeter.project(x, y, hit)
         val delta = perimeter.delta(centre, hit[0])
-        val reach = if (delta >= 0) after else before
-        return abs(delta) < reach + HIT_SLACK_DP * density
+        val room = if (delta >= 0) after else before
+        return abs(delta) < minOf(room, drawn(delta >= 0)) + HIT_SLACK_DP * density
+    }
+
+    // A level dial's notches stop at 0 and at its maximum, and so does its touch; a stepper's ruler has no ends.
+    private fun drawn(clockwise: Boolean): Float {
+        if (dial.control == null) return Float.MAX_VALUE
+        val mirror = dial.sign < 0
+        val run =
+            if (clockwise) {
+                RulerGeometry.runAfter(dial.rulerDp, dial.rulerLengthDp, mirror)
+            } else {
+                RulerGeometry.runBefore(dial.rulerDp, dial.rulerLengthDp, mirror)
+            }
+        return run * density
     }
 
     private companion object {

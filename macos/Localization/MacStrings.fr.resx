@@ -878,4 +878,10 @@
   <data name="Wake_Mac" xml:space="preserve">
     <value>Pour que le téléphone puisse réveiller ce Mac, activez « Réactiver pour l'accès au réseau » dans Réglages Système : Batterie > Options sur un portable, Énergie sur un Mac de bureau.</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>Fichiers : {0}</value>
+  </data>
+  <data name="Xfer_OpenFolder" xml:space="preserve">
+    <value>Ouvrir le dossier</value>
+  </data>
 </root>
