@@ -144,7 +144,7 @@ internal sealed class LinuxSession : IDisposable
     internal bool OnNetwork => link.Kind == LinkKind.Network;
 
     /// <summary>The laptop address a network link came in on; null on Bluetooth.</summary>
-    internal System.Net.IPAddress? LocalAddress => (link as NetworkLink)?.LocalAddress;
+    internal System.Net.IPAddress? LocalAddress => (link as Edgepad.Network.NetworkLink)?.LocalAddress;
 
     /// <summary>Ends the session as <paramref name="cause"/>, unless it already has one.</summary>
     internal void End(SessionEnd cause)
