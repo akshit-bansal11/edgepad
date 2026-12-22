@@ -34,6 +34,7 @@ class RulerRunTest {
         assertEquals(before, RulerGeometry.runAfter(mid, length, mirror = true), 0.001f)
         assertEquals(after, RulerGeometry.runBefore(mid, length, mirror = true), 0.001f)
     }
+
     @Test
     fun aRunShorterThanBothSidesIsWhatTheTouchGetsWhenRoomIsLarger() {
         val room = 500f
