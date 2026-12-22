@@ -26,7 +26,18 @@ internal static class AutoLockOverlay
     {
         if (Interlocked.CompareExchange(ref claimed, 1, 0) == 0)
         {
-            Dispatcher.UIThread.Post(() => Open(machine));
+            try
+            {
+                Dispatcher.UIThread.Post(() => Open(machine));
+            }
+            catch (InvalidOperationException e)
+            {
+                // No display (the process keeps serving without one): a countdown nobody can see cannot be cancelled, so the laptop locks now.
+                Log.Write($"Could not open the auto-lock countdown, so the laptop locks now: {e.Message}");
+                machine.OnMouseMoved();
+                Volatile.Write(ref claimed, 0);
+                _ = Task.Run(LinuxAutoLock.LockNow);
+            }
         }
     }
 

@@ -4,7 +4,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
-## [5.5.0] - 2026-12-21
+## [5.5.0] - 2026-12-22
 
 The wire protocol stays at version 6 and every new id is additive: a 5.4 half works with a 5.5 half, without the new features.
 
@@ -48,6 +48,8 @@ The wire protocol stays at version 6 and every new id is additive: a 5.4 half wo
 - **Windows and Mac: turning the wake switch on while the phone is connected** gives the phone the wake address at once, as Linux does.
 - **Windows and Mac: switching the laptop's own network off no longer starts the auto-lock countdown**, as on Linux.
 - **A macro name with a line break or other control character no longer breaks the phone's macro list**, and the phone stops asking for a page it cannot read.
+- **Linux: a laptop running without a display locks at once when the phone is lost**, instead of the app stopping while it tries to show the countdown.
+- **Phone: the Bluetooth keyboard page is offered again** after Bluetooth was switched off while it was being checked, without restarting the app.
 - **A macro list that shrinks leaves no old open-app marks on the phone**, so they cannot come back when the list grows again.
 
 ### Documentation

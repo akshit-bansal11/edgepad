@@ -59,8 +59,11 @@ object HidPairing {
      * cannot be let go of.
      */
     fun probe(context: Context) {
-        if (supported || probing || !granted(context)) return
-        val adapter = adapter(context)?.takeIf { it.isEnabled } ?: return
+        if (supported || !granted(context)) return
+        val adapter = adapter(context)?.takeIf { it.isEnabled }
+        // Bluetooth went off while a proxy was awaited: none will come, so the next probe may ask again.
+        if (adapter == null) probing = false
+        if (adapter == null || probing) return
         probing = true
         val listener =
             object : BluetoothProfile.ServiceListener {
