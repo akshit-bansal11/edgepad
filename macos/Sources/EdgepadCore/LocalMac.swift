@@ -33,6 +33,17 @@ public enum LocalMac {
             .first
     }
 
+
+    /// Whether a non-loopback interface in `adapters` still holds `local`: false once its interface is gone, as with Wi-Fi
+    /// switched off while a cable is up.
+    public static func holds(_ adapters: [Adapter], local: [UInt8]) -> Bool {
+        adapters.contains { !$0.loopback && $0.addresses.contains(local) }
+    }
+
+    /// `holds` for this Mac's interfaces now.
+    public static func isHeld(local: [UInt8]) -> Bool {
+        holds(current(), local: local)
+    }
     /// The MAC for a link whose local end is `local` (raw bytes, an IPv4-mapped address as its IPv4 four).
     public static func forLocal(_ local: [UInt8]) -> String? {
         pick(current(), local: local)

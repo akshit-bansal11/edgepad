@@ -205,7 +205,9 @@ public final class TransferReceiver {
     /// TEXT XFER_FOLDER, sent before the first file of a folder: starts a new folder here, so a second folder of the
     /// same name is named around the first. The counts are the sender's promise and only shown (`folderAnnounced`); a
     /// folder announced over the file limit or the byte cap has its files refused. False when folders are off or the
-    /// text is malformed.
+    /// text is malformed. An earlier folder of the same wire name loses its entry here, on purpose: the phone's batch
+    /// starts with no failures to retry, so Try again never sends a file of an earlier folder, and a second folder of
+    /// that name sent while the first is still going out gets another wire name.
     public func takeFolder(_ value: String) -> Bool {
         guard folders(), let announced = FolderAnnouncement.parse(value) else { return false }
         let cap = TransferLimits.capFor(bigFiles: bigFiles(), bluetooth: bluetooth)

@@ -177,6 +177,9 @@ internal sealed class TransferReceiver : IDisposable
     /// TEXT 50 XFER_FOLDER, sent before the first file of a folder: starts a new folder here, so a second folder of the same name
     /// becomes <c>Name (2)</c>. The counts are the sender's promise and only shown (<c>folderAnnounced</c>); a folder announced over
     /// the file limit or the byte cap has its files refused. False, and dropped, when folders are off or the text is malformed.
+    /// An earlier folder of the same wire name loses its entry here, on purpose: the phone's batch starts with no failures to retry,
+    /// so Try again never sends a file of an earlier folder, and a second folder of that name sent while the first is still going
+    /// out gets another wire name.
     /// </summary>
     public bool TakeFolder(string value)
     {

@@ -122,6 +122,9 @@ internal sealed class Session(
     /// <summary>Wi-Fi or USB carries the session, not Bluetooth.</summary>
     internal bool OnNetwork => link.Kind == LinkKind.Network;
 
+    /// <summary>The laptop address a network link came in on; null on Bluetooth.</summary>
+    internal System.Net.IPAddress? LocalAddress => (link as Edgepad.Network.NetworkLink)?.LocalAddress;
+
     /// <summary>Ends the session from this side: a forgotten phone, a hold, Wi-Fi switched off, or quitting.</summary>
     internal void HangUp()
     {

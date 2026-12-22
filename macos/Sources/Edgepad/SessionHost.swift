@@ -58,11 +58,14 @@ final class SessionHost {
     /// Held for as long as its session is current: an RFCOMM channel only keeps its delegate weakly, and a network
     /// connection is kept by nothing else.
     private var currentTransport: Transport?
+    /// The Mac address the phone in use connected on (a network link only), to tell when that interface is gone.
+    private var currentLocal: [UInt8]?
     /// Connections still in their handshake, held the same way. None is current until trust has admitted it, so a
     /// phone that merely connects never disturbs the one in use.
     /// With the name and the way each came, which reach `names` and `links` only once trust admits it: a candidate
     /// refused over another link must not relabel the phone in use.
-    private var candidates: [(session: Session, transport: Transport, shownAs: String?, link: String)] = []
+    private var candidates:
+        [(session: Session, transport: Transport, shownAs: String?, link: String, local: [UInt8]?)] = []
     /// Every phone that lost this Mac to another one within the quiet period, by lowercased address, and the uptime
     /// at which it may connect again. One entry each, so three trusted phones cannot take turns displacing each other.
     private var handedOff: [String: TimeInterval] = [:]
@@ -224,8 +227,13 @@ final class SessionHost {
         self.identity = identity
         self.onStatus = onStatus
         pathMonitor.pathUpdateHandler = { [weak self] path in
-            guard path.status == .unsatisfied else { return }
-            DispatchQueue.main.async { self?.endNetwork() }
+            // The whole network is gone, or only the interface the phone came in on (Wi-Fi off with a cable still up).
+            DispatchQueue.main.async {
+                guard let self else { return }
+                if path.status == .unsatisfied || self.currentLocal.map({ !LocalMac.isHeld(local: $0) }) == true {
+                    self.endNetwork()
+                }
+            }
         }
         pathMonitor.start(queue: DispatchQueue(label: "edgepad.network-path"))
         pollTimer = Timer.scheduledTimer(withTimeInterval: Self.pollInterval, repeats: true) { [weak self] _ in
@@ -390,7 +398,7 @@ final class SessionHost {
             guard let session else { return }
             self?.saidGoodbye.insert(ObjectIdentifier(session))
         }
-        candidates.append((session: session, transport: transport, shownAs: shownAs, link: link))
+        candidates.append((session: session, transport: transport, shownAs: shownAs, link: link, local: local))
         fileTransfers[ObjectIdentifier(session)] = (fileSender, fileReceiver)
 
         let helloTimeout = Timer(timeInterval: Session.helloTimeoutSeconds, repeats: false) { [weak session] _ in
@@ -534,6 +542,7 @@ final class SessionHost {
         let previous = current
         current = candidate
         currentTransport = transport
+        currentLocal = admitted.local
         // The same address is the phone replacing its own link: after a drop it reconnects before the old channel
         // has noticed it is dead, and there is no other phone to keep out.
         if let previous, previous.address.caseInsensitiveCompare(candidate.address) != .orderedSame {
@@ -569,6 +578,7 @@ final class SessionHost {
             current = nil
             endActivity()
             currentTransport = nil
+            currentLocal = nil
             onStatus(Self.waiting)
             return
         }

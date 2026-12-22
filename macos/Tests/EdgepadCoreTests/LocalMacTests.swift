@@ -24,6 +24,12 @@ final class LocalMacTests: XCTestCase {
         XCTAssertEqual(LocalMac.pick(adapters, local: [192, 168, 42, 129]), "001a2b3c4d5e")
     }
 
+    func testAnAddressStillOnAnInterfaceIsHeldAndOneThatIsGoneIsNot() {
+        XCTAssertTrue(LocalMac.holds(adapters, local: [192, 168, 1, 10]))
+        XCTAssertFalse(LocalMac.holds(adapters, local: [10, 8, 0, 2]))
+        XCTAssertFalse(LocalMac.holds(adapters, local: [127, 0, 0, 1]))
+    }
+
     func testNilWhenNoAdapterWithHardwareOwnsIt() {
         XCTAssertNil(LocalMac.pick(adapters, local: [192, 168, 1, 11]))
         XCTAssertNil(LocalMac.pick(adapters, local: [127, 0, 0, 1]))
