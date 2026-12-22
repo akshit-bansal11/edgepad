@@ -48,6 +48,25 @@ final class TransferPanelModelTests: XCTestCase {
         XCTAssertEqual(model.folder, "Trip")
     }
 
+    func testAFolderJoiningAfterAnotherReachedItsEndMovesTheBarAgain() {
+        var model = TransferPanelModel()
+        model.expect(files: 2, bytes: 100, folder: "A")
+        model.update(sending: false, name: "a", done: 100, size: 100, active: true, now: 0)
+        model.update(sending: false, name: "a", done: 100, size: 100, active: false, now: 1)
+        XCTAssertEqual(model.fraction, 1, accuracy: 0.0001)
+        model.expect(files: 1, bytes: 900, folder: "B")
+        XCTAssertEqual(model.fraction, 0.1, accuracy: 0.0001)
+    }
+
+    func testAFolderAddedMidSendLowersTheBarToTheNewShare() {
+        var model = TransferPanelModel()
+        model.expect(files: 2, bytes: 100, folder: "A")
+        model.update(sending: true, name: "a", done: 90, size: 100, active: true, now: 0)
+        XCTAssertEqual(model.fraction, 0.9, accuracy: 0.0001)
+        model.expect(files: 1, bytes: 900, folder: "B")
+        XCTAssertEqual(model.fraction, 0.09, accuracy: 0.0001)
+    }
+
     func testASendStoppedShortDoesNotLeakIntoTheNextOne() {
         var model = TransferPanelModel()
         model.expect(files: 3, bytes: 30, folder: "Trip")

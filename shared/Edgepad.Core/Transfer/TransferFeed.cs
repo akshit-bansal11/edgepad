@@ -39,7 +39,7 @@ internal sealed record TransferFailed(string Name, TransferFailure Why);
 /// protocol has no file count), and <paramref name="Index"/> is then a running count. <paramref name="Index"/> is 1-based.
 /// <paramref name="BatchSize"/> is the bytes of every file of the batch (0 = not known), <paramref name="BatchDone"/> those of the
 /// files before this one, <paramref name="Folder"/> the folder all of them come from, and <paramref name="Floor"/> the
-/// highest percent the batch has shown, so the bar never goes back.
+/// highest percent the batch has shown since its total last changed, so the bar does not go back.
 /// </summary>
 internal sealed record TransferView(
     TransferPhase Phase,
@@ -204,6 +204,12 @@ internal sealed class TransferFeed(Func<long>? clock = null)
             return false;
         }
 
+        // More to do: the share shown so far was of a smaller total.
+        if (more > 0 || bytes > 0)
+        {
+            floor = 0;
+        }
+
         total += more;
         this.skipped += skipped;
         batchSize = Add(batchSize, bytes);
@@ -228,11 +234,8 @@ internal sealed class TransferFeed(Func<long>? clock = null)
 
         var first = index == 0 && total == 0;
 
-        // What a loose file showed was its own share, not this batch's.
-        if (batchSize == 0)
-        {
-            floor = 0;
-        }
+        // The share shown so far was of a smaller batch, or a loose file's own.
+        floor = 0;
 
         batchSize = Add(batchSize > 0 ? batchSize : Add(batchDone, counted ? size : 0), bytes);
         total = (int)Math.Min(int.MaxValue, (long)Math.Max(total, index) + files);

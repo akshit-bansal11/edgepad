@@ -28,7 +28,7 @@ public struct TransferPanelModel: Equatable {
     public private(set) var folder = ""
     /// The count was given ahead by `expect`, not just counted from what arrived.
     private var expected = false
-    /// The highest share the batch has shown, so the bar never goes back.
+    /// The highest share shown since the batch's total last changed, so the bar does not go back.
     private var floor: Double = 0
     /// Every file of the send has been answered, so the next one starts a new batch.
     private var over = false
@@ -79,6 +79,7 @@ public struct TransferPanelModel: Equatable {
         batchBytes = Self.add(batchBytes, bytes)
         folder = first || folder == name ? name : ""
         expected = true
+        floor = 0
     }
 
     /// Every file of the send has been answered. Files never ticked (stopped, or refused before they began) leave

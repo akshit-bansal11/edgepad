@@ -42,8 +42,34 @@ public sealed class TransferFeedTests
         feed.FileDone("c", null);
         Assert.Equal(100, feed.View.Percent);
         feed.AddToBatch(1, bytes: 100);
-        Assert.Equal(100, feed.View.Percent);
+        Assert.Equal(50, feed.View.Percent);
         Assert.Equal("", feed.View.Folder);
+    }
+
+    [Fact]
+    public void AFolderAnnouncedAfterAnotherReachedItsEndMovesTheBarAgain()
+    {
+        feed.BeginBatch(sending: false, total: 0);
+        feed.Expect(1, 100, "A");
+        feed.StartFile("a", 100);
+        feed.FileDone("a", null);
+        Assert.Equal(100, feed.View.Percent);
+        feed.Expect(1, 900, "B");
+        Assert.Equal(10, feed.View.Percent);
+        feed.StartFile("b", 900);
+        feed.Bytes(450);
+        Assert.Equal(55, feed.View.Percent);
+    }
+
+    [Fact]
+    public void AFolderAddedMidSendLowersTheBarToTheNewShare()
+    {
+        feed.BeginBatch(sending: true, total: 1, bytes: 100);
+        feed.StartFile("a", 100);
+        feed.Bytes(90);
+        Assert.Equal(90, feed.View.Percent);
+        feed.AddToBatch(2, bytes: 900, folder: "B");
+        Assert.Equal(9, feed.View.Percent);
     }
 
     [Fact]

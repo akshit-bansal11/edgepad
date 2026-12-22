@@ -80,7 +80,7 @@ data class XferSnapshot(
     val batchDone: Long = 0,
     /** The folder every file of the batch comes from; empty for loose files or more than one folder. */
     val folder: String = "",
-    /** The highest percent the batch has shown, so the bar never goes back. */
+    /** The highest percent shown since the batch's total last changed, so the bar does not go back. */
     val floor: Int = 0,
     /** Where a receive saved, for "Open folder": its top folder, "" for the save folder itself, null before a save. */
     val savedTop: String? = null,
@@ -228,14 +228,15 @@ class XferProgress(
         folder: String = "",
     ) = change {
         if (it.total > 0) {
-            it.copy(total = it.total + more, folder = if (it.folder == folder) folder else "")
+            it.copy(total = it.total + more, folder = if (it.folder == folder) folder else "", floor = 0)
         } else {
             it
         }
     }
 
     /** The bytes of files of the running batch, told once their sizes are read. */
-    fun addBytes(bytes: Long) = change { it.copy(batchBytes = added(it.batchBytes, bytes)) }
+    fun addBytes(bytes: Long) =
+        change { it.copy(batchBytes = added(it.batchBytes, bytes), floor = if (bytes > 0) 0 else it.floor) }
 
     /**
      * A running receive learns from TEXT 50 that a folder of [files] and [bytes], named [folder], comes next: counted
@@ -254,6 +255,7 @@ class XferProgress(
                 total = maxOf(it.total, it.index) + files,
                 batchBytes = added(before, bytes),
                 folder = if (it.total == 0 && it.index == 0) folder else "",
+                floor = 0,
             )
         }
     }
