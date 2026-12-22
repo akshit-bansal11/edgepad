@@ -10,6 +10,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Changed
 
+- **Windows: "Send to phone with Edgepad" is in the right-click menu** of files and folders, in place of the entry under Send to, which is removed. Several selected items go as one transfer. On Windows 11 it is under **Show more options**.
 - **One progress for a folder or several files.** Instead of a fresh 0 to 100% for each file, the card and the phone's notification show the folder's name (or "N files"), the file moving now with its place in the batch, and one bar over all the bytes. The receiving side does this for folders; loose files arriving still show per file, since no total is sent for them.
 
 ## [5.5.0] - 2026-12-22

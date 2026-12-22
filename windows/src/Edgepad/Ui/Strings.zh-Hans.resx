@@ -969,4 +969,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>打开文件夹</value>
   </data>
+  <data name="Shell_SendToPhone" xml:space="preserve">
+    <value>用 Edgepad 发送到手机</value>
+  </data>
 </root>

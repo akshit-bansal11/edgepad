@@ -20,7 +20,7 @@ internal enum LaunchChoice
 /// <param name="Send">The arguments after <c>--send</c>, or null when there are none (so a launch without it still compares equal).</param>
 internal readonly record struct LaunchArgs(string? RestartSid, IReadOnlyList<string>? Send = null)
 {
-    /// <summary>Every argument after <c>--send</c> up to the next option (Explorer's Send to appends all selected files), empty when none.</summary>
+    /// <summary>Every argument after <c>--send</c> up to the next option (one from each of the context menu item's processes), empty when none.</summary>
     public IReadOnlyList<string> SendPaths => Send ?? [];
 }
 
@@ -33,7 +33,7 @@ internal static class SingleInstance
     /// <summary>The Win32 error for a UAC prompt the owner declined.</summary>
     public const int UacDeclined = 1223;
 
-    /// <summary>The option the Send to shortcut passes; Explorer appends the chosen file after it.</summary>
+    /// <summary>The option the context menu item passes, with the chosen file after it.</summary>
     public const string SendOption = "--send";
 
     /// <summary>

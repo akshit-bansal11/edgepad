@@ -950,4 +950,7 @@
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>Map openen</value>
   </data>
+  <data name="Shell_SendToPhone" xml:space="preserve">
+    <value>Naar telefoon sturen met Edgepad</value>
+  </data>
 </root>

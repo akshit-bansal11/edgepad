@@ -969,4 +969,7 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>폴더 열기</value>
   </data>
+  <data name="Shell_SendToPhone" xml:space="preserve">
+    <value>Edgepad로 휴대전화에 보내기</value>
+  </data>
 </root>

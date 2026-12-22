@@ -969,4 +969,7 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>Ouvrir le dossier</value>
   </data>
+  <data name="Shell_SendToPhone" xml:space="preserve">
+    <value>Envoyer au téléphone avec Edgepad</value>
+  </data>
 </root>

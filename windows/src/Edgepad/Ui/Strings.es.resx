@@ -969,4 +969,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>Abrir carpeta</value>
   </data>
+  <data name="Shell_SendToPhone" xml:space="preserve">
+    <value>Enviar al teléfono con Edgepad</value>
+  </data>
 </root>

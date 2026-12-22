@@ -969,4 +969,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>フォルダーを開く</value>
   </data>
+  <data name="Shell_SendToPhone" xml:space="preserve">
+    <value>Edgepad でスマートフォンに送信</value>
+  </data>
 </root>

@@ -15,7 +15,7 @@ using Edgepad.Updates;
 namespace Edgepad;
 
 /// <summary>
-/// The entry point. An agent's hook command and Explorer's Send to are answered and leave at once; otherwise it settles
+/// The entry point. An agent's hook command and Explorer's context menu are answered and leave at once; otherwise it settles
 /// which copy runs (a second launch, an update taking over, a restart as administrator) before the tray starts.
 /// </summary>
 internal static partial class Program
@@ -87,7 +87,7 @@ internal static partial class Program
         var launch = SingleInstance.Parse(args);
         if (launch.SendPaths is { Count: > 0 } paths)
         {
-            // Explorer's Send to: pass the paths to the running copy and leave; a word only when none answered.
+            // Explorer's context menu: pass the paths to the running copy and leave; a word only when none answered.
             if (!SendPipe.Send(paths))
             {
                 ApplicationConfiguration.Initialize();

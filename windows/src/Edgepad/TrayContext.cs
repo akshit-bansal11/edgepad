@@ -508,7 +508,7 @@ internal sealed partial class TrayContext : ApplicationContext
             () => host.PauseTransfer(sending: true),
             () => host.ResumeTransfer(sending: true),
             sendItem: (item, _, ct) => SendOneItem(item, ct));
-        SendPipe.EnsureShortcut();
+        ShellMenu.Ensure();
         sendPipe = new SendPipe((paths, skipped) => ui.Post(_ => SendFiles(paths, skipped), null));
         server = new RfcommServer(SetStatus, host);
         _ = StartServerAsync();

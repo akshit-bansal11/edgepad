@@ -969,4 +969,7 @@
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>فتح المجلد</value>
   </data>
+  <data name="Shell_SendToPhone" xml:space="preserve">
+    <value>إرسال إلى الهاتف عبر Edgepad</value>
+  </data>
 </root>

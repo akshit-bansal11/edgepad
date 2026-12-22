@@ -969,4 +969,7 @@
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>फ़ोल्डर खोलें</value>
   </data>
+  <data name="Shell_SendToPhone" xml:space="preserve">
+    <value>Edgepad से फ़ोन पर भेजें</value>
+  </data>
 </root>

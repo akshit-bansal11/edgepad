@@ -969,4 +969,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>Otwórz folder</value>
   </data>
+  <data name="Shell_SendToPhone" xml:space="preserve">
+    <value>Wyślij na telefon przez Edgepad</value>
+  </data>
 </root>
