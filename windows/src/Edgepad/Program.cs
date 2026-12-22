@@ -90,8 +90,7 @@ internal static partial class Program
             // Explorer's context menu: pass the paths to the running copy and leave; a word only when none answered.
             if (!SendPipe.Send(paths))
             {
-                ApplicationConfiguration.Initialize();
-                Ask.Message(null, Strings.SendTo_NotRunning, "Edgepad", MessageBoxIcon.Information);
+                SayNotRunning();
             }
 
             return 0;
@@ -212,6 +211,26 @@ internal static partial class Program
         }
 
         return 0;
+    }
+
+    // Explorer starts one process per selected item: the first to get here says it, the rest leave quietly.
+    private static void SayNotRunning()
+    {
+        using var notice = new Mutex(initiallyOwned: false, @"Local\Edgepad.SendNotice");
+        if (!Acquire(notice))
+        {
+            return;
+        }
+
+        try
+        {
+            ApplicationConfiguration.Initialize();
+            Ask.Message(null, Strings.SendTo_NotRunning, "Edgepad", MessageBoxIcon.Information);
+        }
+        finally
+        {
+            notice.ReleaseMutex();
+        }
     }
 
     /// <summary>True when nothing else holds the single-instance lock, and this copy now does.</summary>
