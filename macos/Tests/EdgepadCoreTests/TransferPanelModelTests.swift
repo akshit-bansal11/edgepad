@@ -67,6 +67,23 @@ final class TransferPanelModelTests: XCTestCase {
         XCTAssertEqual(model.fraction, 0.09, accuracy: 0.0001)
     }
 
+    func testAPromiseThatNeverStartedIsReplacedByTheNext() {
+        var model = TransferPanelModel()
+        model.announced(files: 3, bytes: 300, folder: "A")
+        model.announced(files: 1, bytes: 10, folder: "B")
+        XCTAssertEqual(model.total, 1)
+        XCTAssertEqual(model.folder, "B")
+    }
+
+    func testAPromiseDroppedWithItsLinkDoesNotCountIntoTheNextFile() {
+        var model = TransferPanelModel()
+        model.announced(files: 3, bytes: 300, folder: "A")
+        model.batchOver()
+        model.update(sending: false, name: "a", done: 0, size: 10, active: true, now: 0)
+        XCTAssertEqual(model.total, 1)
+        XCTAssertEqual(model.folder, "")
+    }
+
     func testASendStoppedShortDoesNotLeakIntoTheNextOne() {
         var model = TransferPanelModel()
         model.expect(files: 3, bytes: 30, folder: "Trip")

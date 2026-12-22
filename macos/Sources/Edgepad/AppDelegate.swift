@@ -169,8 +169,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self?.transfers.finished(Self.notReceivedLine(failure), failed: true)
         }
         host.onFolderAnnounced = { [weak self] folder in
-            self?.transfers.expect(files: folder.files, bytes: folder.bytes, folder: folder.name)
+            self?.transfers.announced(files: folder.files, bytes: folder.bytes, folder: folder.name)
         }
+        host.onLinkEnded = { [weak self] in self?.transfers.linkEnded() }
         host.onTransferHeld = { [weak self] held in self?.transfers.held(held) }
         host.onPhoneNotification = { [weak self] notification, card in
             self?.notifier?.showPhone(notification, card: card)

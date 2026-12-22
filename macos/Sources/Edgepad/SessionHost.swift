@@ -99,6 +99,8 @@ final class SessionHost {
 
     /// Told how many files the phone says the folder it starts sending holds.
     var onFolderAnnounced: ((_ folder: FolderAnnouncement) -> Void)?
+    /// The phone in use left.
+    var onLinkEnded: (() -> Void)?
 
     /// Told when either end starts or stops holding the file in flight.
     var onTransferHeld: ((Bool) -> Void)?
@@ -576,6 +578,7 @@ final class SessionHost {
         }
         if current === ended {
             current = nil
+            onLinkEnded?()
             endActivity()
             currentTransport = nil
             currentLocal = nil

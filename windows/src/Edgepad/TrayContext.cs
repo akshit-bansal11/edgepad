@@ -486,7 +486,12 @@ internal sealed partial class TrayContext : ApplicationContext
         AskNotificationAccessAtStart();
 
         // A paused batch held between files would wait out its cap when the phone is gone; ending it is what the session ending does.
-        host.ConnectedEnded += () => PostToUi(EndPausedBatch);
+        host.ConnectedEnded += () => PostToUi(() =>
+        {
+            // A folder promised on that link has no files coming.
+            promised = null;
+            EndPausedBatch();
+        });
 
         // Handlers run under the queue's lock: they only post to the toast, and never call back into the queue.
         toast = new TransferToast

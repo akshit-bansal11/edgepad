@@ -32,6 +32,8 @@ public struct TransferPanelModel: Equatable {
     private var floor: Double = 0
     /// Every file of the send has been answered, so the next one starts a new batch.
     private var over = false
+    /// A folder the phone announced, none of whose files has started.
+    private var promised = false
 
     /// A speed needs at least this long a window.
     private static let sampleWindow: TimeInterval = 0.5
@@ -82,7 +84,16 @@ public struct TransferPanelModel: Equatable {
         floor = 0
     }
 
-    /// Every file of the send has been answered. Files never ticked (stopped, or refused before they began) leave
+    /// The phone promised a folder, whose files follow. It replaces a promise whose files never started.
+    public mutating func announced(files count: Int, bytes: UInt64, folder name: String) {
+        if promised {
+            restart()
+        }
+        expect(files: count, bytes: bytes, folder: name)
+        promised = !running && number == 0
+    }
+
+    /// Every file of the send has been answered, or the link dropped. Files never ticked (stopped, or refused before they began) leave
     /// `number` short of `total`, so the count alone cannot tell.
     public mutating func batchOver() {
         over = true
@@ -90,6 +101,7 @@ public struct TransferPanelModel: Equatable {
 
     private mutating func restart() {
         over = false
+        promised = false
         number = 0
         total = 0
         done = 0
@@ -135,6 +147,7 @@ public struct TransferPanelModel: Equatable {
                 restart()
             }
             number += 1
+            promised = false
             total = max(total, number)
             bytesPerSecond = 0
             sampleAt = now

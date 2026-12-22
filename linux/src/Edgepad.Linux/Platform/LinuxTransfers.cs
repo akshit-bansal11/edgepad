@@ -79,6 +79,9 @@ internal static class LinuxTransfers
     /// <summary>The phone promised a folder, whose files follow.</summary>
     internal static void OnFolder(FolderAnnouncement folder) => Receiving.Expect(folder);
 
+    /// <summary>The phone's link ended: a folder it promised has no files coming.</summary>
+    internal static void OnLinkEnded() => Receiving.Forget();
+
     /// <summary>Either end held or released the file in flight.</summary>
     internal static void OnPaused(bool held)
     {
@@ -148,6 +151,15 @@ internal sealed class ReceiveBatch : IDisposable
             {
                 promised = folder;
             }
+        }
+    }
+
+    /// <summary>Drops a promised folder whose first file never opened a batch.</summary>
+    public void Forget()
+    {
+        lock (gate)
+        {
+            promised = null;
         }
     }
 

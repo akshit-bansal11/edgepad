@@ -487,6 +487,11 @@ internal sealed class LinuxSession : IDisposable
                     // Stops counting this phone, then ends its host: asks that waited on it go back to the agent's own prompt.
                     dashboard?.Dispose();
                     receiver?.Dispose();
+                    if (receiver is not null)
+                    {
+                        LinuxTransfers.OnLinkEnded();
+                    }
+
                     dispatcher.Capture?.Dispose();
                     if (dispatcher.Cadence.Summary() is { } cadence)
                     {

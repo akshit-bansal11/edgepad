@@ -90,6 +90,17 @@ final class TransferPanel: NSObject {
         model.expect(files: count, bytes: bytes, folder: folder)
     }
 
+    /// The phone promised a folder.
+    func announced(files count: Int, bytes: UInt64, folder: String) {
+        model.announced(files: count, bytes: bytes, folder: folder)
+    }
+
+    /// The phone's link ended: what was promised or queued on it is not coming.
+    func linkEnded() {
+        unanswered = 0
+        model.batchOver()
+    }
+
     /// One tick from the sender or receiver; `active` false is the file ending.
     func progress(sending: Bool, phone: String, name: String, done: UInt64, size: UInt64, active: Bool) {
         let now = ProcessInfo.processInfo.systemUptime
