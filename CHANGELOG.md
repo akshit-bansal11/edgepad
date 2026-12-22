@@ -4,6 +4,8 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [5.5.1] - 2026-12-22
+
 ### Fixed
 
 - **Windows: open Claude Code sessions no longer show hook errors after Edgepad updates itself.** The replaced program is now removed after the next Windows restart, not at once.
