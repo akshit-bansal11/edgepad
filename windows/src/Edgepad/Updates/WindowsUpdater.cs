@@ -97,12 +97,12 @@ internal static class WindowsUpdater
     }
 
     /// <summary>
-    /// Every start: remembers the exe an update just replaced, and deletes the remembered one once Windows has restarted
+    /// Every start: remembers the exe an update just replaced, and deletes the remembered ones once Windows has restarted
     /// (<see cref="ReplacedExe"/>), each only if <see cref="UpdatePaths.IsReplaceable"/> says it may.
     /// </summary>
     public static async Task CleanReplacedAsync(string? justReplaced, string record, string selfPath, Version self)
     {
-        string? delete;
+        IReadOnlyList<string> delete;
         try
         {
             var remembered = File.Exists(record) ? ReplacedExe.Parse(File.ReadAllText(record)) : null;
@@ -134,9 +134,12 @@ internal static class WindowsUpdater
             return;
         }
 
-        if (delete is not null && File.Exists(delete) && UpdatePaths.IsReplaceable(delete, selfPath, self))
+        foreach (var old in delete)
         {
-            await DeleteAsync(delete);
+            if (File.Exists(old) && UpdatePaths.IsReplaceable(old, selfPath, self))
+            {
+                await DeleteAsync(old);
+            }
         }
     }
 
