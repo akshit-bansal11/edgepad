@@ -50,6 +50,7 @@ The wire protocol stays at version 6 and every new id is additive: a 5.4 half wo
 - **Linux: a laptop running without a display locks at once when the phone is lost**, instead of the app stopping while it tries to show the countdown.
 - **Phone: the Bluetooth keyboard page is offered again** after Bluetooth was switched off while it was being checked, without restarting the app.
 - **A macro list that shrinks leaves no old open-app marks on the phone**, so they cannot come back when the list grows again.
+- **Phone: a dial takes touches only on its ticks**, so the trackpad works right beside it, instead of the dial claiming the whole strip along its edge.
 
 ### Documentation
 

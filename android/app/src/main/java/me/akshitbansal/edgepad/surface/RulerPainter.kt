@@ -87,7 +87,7 @@ class RulerPainter(
         var first = ceil((-(if (mirror) after else before) - ruler) / notch).toInt()
         var last = floor(((if (mirror) before else after) - ruler) / notch).toInt()
         if (rulerLengthDp != null) {
-            first = maxOf(first, -floor(rulerLengthDp / Dial.NOTCH_DP).toInt())
+            first = maxOf(first, RulerGeometry.lowestNotch(rulerLengthDp))
             last = minOf(last, 0)
         }
         val inset = dp(RulerGeometry.INSET_DP)
@@ -405,6 +405,27 @@ object RulerGeometry {
     /** A minor notch's dot, which sits just inside [INSET_DP]. */
     fun dotDiameter(height: Float): Float = DOT_DP + DOT_PER_HEIGHT_DP * height
 
+
+    /** The lowest notch a level ruler of [rulerLengthDp] draws, counted from the indicator's own notch 0 downwards. */
+    fun lowestNotch(rulerLengthDp: Float): Int = -floor(rulerLengthDp / Dial.NOTCH_DP).toInt()
+
+    /**
+     * How far, in dp along the edge, a level dial's drawn notches run on its clockwise side: its notches sit at
+     * `rulerDp + n * NOTCH_DP` for n from [lowestNotch] to 0, flipped for a [mirror]ed dial. Never below 0. What the
+     * painter draws and what takes a touch both come from here, so the two cannot drift apart.
+     */
+    fun runAfter(
+        rulerDp: Float,
+        rulerLengthDp: Float,
+        mirror: Boolean,
+    ): Float = maxOf(0f, if (mirror) -(rulerDp + lowestNotch(rulerLengthDp) * Dial.NOTCH_DP) else rulerDp)
+
+    /** The same on the anticlockwise side. */
+    fun runBefore(
+        rulerDp: Float,
+        rulerLengthDp: Float,
+        mirror: Boolean,
+    ): Float = maxOf(0f, if (mirror) -rulerDp else -(rulerDp + lowestNotch(rulerLengthDp) * Dial.NOTCH_DP))
     /** The furthest any mark reaches at [height]: the indicator, armed. */
     fun reach(height: Float): Float = indicatorEnd(height, armed = true)
 

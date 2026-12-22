@@ -33,11 +33,11 @@ private val CORNER_POSITIONS =
         CornerPosition.BOTTOM_LEFT,
     )
 
-private const val CORNER_HIT_DP = 96f
-private const val CORNER_HIT_NEAR_DP = 56f
+/** The least a dial's touch strip is deep, in dp: a thumb's edge, whatever the marks' height. */
+private const val MIN_HIT_DEPTH_DP = 24f
 
-/** Corners 0 and 1 are the top two, where the hit zone may reach further down the screen. */
-private const val FIRST_BOTTOM_CORNER = 2
+/** How deep the system back gesture is kept off a dial, in dp: wider than the edge strip Android reads it from. */
+private const val GESTURE_EXCLUDE_DEPTH_DP = 56f
 
 private const val SAMPLE_DP = 8f
 
@@ -137,11 +137,8 @@ internal fun ControlSurface.layoutSurface(
             }
         // Set here as well as on a touch, so a ruler at rest is drawn the way its dial turns.
         dial.sign = dialSign(settings, perimeter, dial.kind, centres[i])
-        // Upright, only the top corners have the screen to themselves and keep the deep zone: the
-        // bottom ones sit near the media pieces, an edge midpoint sits where the thumb swipes, and
-        // sideways every slot is near the middle. The rest grab less of the trackpad.
-        val roomy = dial.corner < FIRST_BOTTOM_CORNER
-        depths[i] = dp(if (w > h || !roomy) CORNER_HIT_NEAR_DP else CORNER_HIT_DP)
+        // The strip a dial takes from the trackpad is as deep as its marks reach, no more.
+        depths[i] = dp(maxOf(MIN_HIT_DEPTH_DP, RulerGeometry.indicatorEnd(settings.dialHeight, armed = false)))
     }
     backdrop.resize(w, h)
     // A punch-hole or notch over the middle of the top edge pushes the strip below it, and the button row
@@ -292,7 +289,7 @@ internal fun ControlSurface.excludeBackGesture() {
             rect.union(pt[0].toInt(), pt[1].toInt())
             s += step
         }
-        val depth = depths[i].toInt()
+        val depth = dp(GESTURE_EXCLUDE_DEPTH_DP).toInt()
         rect.inset(-depth, -depth)
     }
     systemGestureExclusionRects = exclusions

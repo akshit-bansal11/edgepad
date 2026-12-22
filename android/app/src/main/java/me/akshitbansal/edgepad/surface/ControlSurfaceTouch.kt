@@ -482,6 +482,26 @@ internal fun ControlSurface.transportAt(
         else -> null
     }
 
+
+/**
+ * How far from its centre a dial takes a touch, on one side: the room its ruler could have ([room]), cut to the
+ * notches actually drawn for a level dial, which stops at level 0 and at its maximum. A stepper's ruler has no ends.
+ */
+private fun ControlSurface.reachOf(
+    dial: Dial,
+    clockwise: Boolean,
+    room: Float,
+): Float {
+    if (dial.control == null) return room
+    val mirror = dial.sign < 0
+    val run =
+        if (clockwise) {
+            RulerGeometry.runAfter(dial.rulerDp, dial.rulerLengthDp, mirror)
+        } else {
+            RulerGeometry.runBefore(dial.rulerDp, dial.rulerLengthDp, mirror)
+        }
+    return minOf(room, dp(run))
+}
 /** The dial under ([x], [y]), or -1. Leaves the nearest point on the edge in [hit]. */
 internal fun ControlSurface.dialAt(
     x: Float,
@@ -495,7 +515,7 @@ internal fun ControlSurface.dialAt(
     for (i in dials.indices) {
         if (hit[1] > depths[i]) continue
         val delta = perimeter.delta(centres[i], hit[0])
-        val reach = if (delta >= 0) after[i] else before[i]
+        val reach = reachOf(dials[i], delta >= 0, if (delta >= 0) after[i] else before[i])
         val gap = abs(delta)
         if (gap < reach + dp(HIT_SLACK_DP) && gap < bestGap) {
             best = i
