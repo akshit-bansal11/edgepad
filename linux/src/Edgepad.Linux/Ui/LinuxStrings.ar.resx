@@ -726,4 +726,7 @@
   <data name="Drop_SendTo" xml:space="preserve">
     <value>إرسال إلى {0}</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>الملفات: {0}</value>
+  </data>
 </root>

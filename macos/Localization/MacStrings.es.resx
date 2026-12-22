@@ -878,4 +878,7 @@
   <data name="Wake_Mac" xml:space="preserve">
     <value>Para que el teléfono pueda despertar este Mac, activa «Reactivar para acceder a la red» en Ajustes del Sistema: Batería > Opciones en un portátil, Energía en un Mac de escritorio.</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>Archivos: {0}</value>
+  </data>
 </root>

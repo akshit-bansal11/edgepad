@@ -953,4 +953,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Wake_Failed" xml:space="preserve">
     <value>Ağ bağdaştırıcılarının uyandırma ayarı değiştirilemedi.</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>{0} dosya</value>
+  </data>
 </root>

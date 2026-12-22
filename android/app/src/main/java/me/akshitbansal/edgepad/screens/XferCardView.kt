@@ -15,6 +15,7 @@ import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.xfer.XferPhase
 import me.akshitbansal.edgepad.link.xfer.XferSnapshot
+import me.akshitbansal.edgepad.link.xfer.batchTitle
 import me.akshitbansal.edgepad.link.xfer.middleTruncated
 import java.util.Locale
 
@@ -210,14 +211,17 @@ class XferCardView(
         s: XferSnapshot,
         hold: Boolean,
     ): String {
-        val (sent, size) = sizesOf(s.sent, s.size)
+        val (moved, whole) = s.figures
+        val (sent, size) = sizesOf(moved, whole)
         val figures =
             if (hold) {
                 ui.string(R.string.xfer_detail_paused, sent, size)
             } else {
                 ui.string(R.string.xfer_detail, sent, size, Formatter.formatShortFileSize(ui.context, s.bytesPerSecond))
             }
-        return if (showsCount(s)) ui.string(R.string.xfer_detail_count, s.index, s.total, figures) else figures
+        val counted = if (showsCount(s)) ui.string(R.string.xfer_detail_count, s.index, s.total, figures) else figures
+        // The title is the batch's, so the file moving is named here.
+        return if (s.several && s.name.isNotEmpty()) "${middleTruncated(s.name)} · $counted" else counted
     }
 
     /** A button 48 dp wide in a 48 dp tall touch target, its [icon] [sizeDp] square in [color]. */
@@ -248,6 +252,7 @@ class XferCardView(
             CardTitle.RUNNING_SEND, CardTitle.RUNNING_RECEIVE -> {
                 // The name alone: the figures are the line under it. Before a file is named, the old words.
                 val send = kind == CardTitle.RUNNING_SEND
+                if (s.several) return batchTitle(ui.context, s)
                 name.ifEmpty {
                     ui.string(
                         if (send) R.string.xfer_sending else R.string.xfer_receiving,

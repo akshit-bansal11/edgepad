@@ -270,4 +270,41 @@ class XferProgressTest {
         assertEquals(7L, p.snapshot.sent)
         assertEquals(70, p.snapshot.percent)
     }
+
+    @Test
+    fun onePercentForTheWholeBatch() {
+        assertEquals(75, batchPercent(100, 50, 25, 50, 2, 2))
+        assertEquals(100, batchPercent(100, 90, 50, 50, 3, 2))
+        assertEquals(37, batchPercent(0, 0, 5, 10, 2, 4))
+        assertEquals(0, batchPercent(0, 0, 0, 0, 1, 1))
+        assertEquals(100, batchPercent(Long.MAX_VALUE, Long.MAX_VALUE, 0, 0, 1, 1))
+    }
+
+    @Test
+    fun aFoldersBarNeverGoesBackAndCountsWhatIsPassedOver() {
+        val p = XferProgress(clock = { 0 }, post = { it() })
+        p.beginBatch(sending = true, total = 3, folder = "Trip")
+        p.addBytes(100)
+        p.startFile("a", 40)
+        p.fileDone("a", XferFailure.REFUSED)
+        assertEquals(40, p.snapshot.percent)
+        p.startFile("b", 0)
+        assertEquals(40, p.snapshot.percent)
+        p.fileDone("b", null)
+        p.startFile("c", 60)
+        assertEquals(40, p.snapshot.percent)
+        p.fileDone("c", null)
+        assertEquals(100, p.snapshot.percent)
+    }
+
+    @Test
+    fun aReceivedFolderTakesItsTotalsFromThePromise() {
+        val p = XferProgress(clock = { 0 }, post = { it() })
+        p.beginBatch(sending = false, total = 0)
+        p.expect(2, 100, "Trip")
+        p.startFile("a", 25)
+        p.fileDone("a", null)
+        assertEquals(25, p.snapshot.percent)
+        assertEquals("Trip", p.snapshot.folder)
+    }
 }

@@ -726,4 +726,7 @@
   <data name="Drop_SendTo" xml:space="preserve">
     <value>{0} に送信</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>{0} 個のファイル</value>
+  </data>
 </root>

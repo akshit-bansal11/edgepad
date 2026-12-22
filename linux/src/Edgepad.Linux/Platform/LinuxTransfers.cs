@@ -64,6 +64,9 @@ internal static class LinuxTransfers
         Receiving.Failed(name, code);
     }
 
+    /// <summary>The phone promised a folder, whose files follow.</summary>
+    internal static void OnFolder(FolderAnnouncement folder) => Receiving.Expect(folder);
+
     /// <summary>Either end held or released the file in flight.</summary>
     internal static void OnPaused(bool held)
     {
@@ -104,6 +107,7 @@ internal sealed class ReceiveBatch : IDisposable
     private readonly Timer end;
     private bool open;
     private string? current;
+    private FolderAnnouncement? promised;
 
     public ReceiveBatch(TransferFeed feed)
     {
@@ -112,6 +116,27 @@ internal sealed class ReceiveBatch : IDisposable
     }
 
     public void Dispose() => end.Dispose();
+
+    /// <summary>TEXT 50 comes before its folder's first file: held until that file opens the batch, or counted into the one open.</summary>
+    public void Expect(FolderAnnouncement folder)
+    {
+        lock (gate)
+        {
+            if (Sending())
+            {
+                return;
+            }
+
+            if (open)
+            {
+                feed.Expect(folder.Files, folder.Bytes, folder.Name);
+            }
+            else
+            {
+                promised = folder;
+            }
+        }
+    }
 
     public void Progress(string name, ulong held, ulong size)
     {
@@ -170,6 +195,11 @@ internal sealed class ReceiveBatch : IDisposable
         {
             open = true;
             feed.BeginBatch(sending: false, 0);
+            if (promised is { } folder)
+            {
+                feed.Expect(folder.Files, folder.Bytes, folder.Name);
+                promised = null;
+            }
         }
 
         if (current is null || (incoming && current != name))

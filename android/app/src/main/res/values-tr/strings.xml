@@ -559,6 +559,10 @@
     <item quantity="other">Yalnızca ilk %1$d dosya sıraya alındı</item>
   </plurals>
   <string name="xfer_sending_n">%1$s gönderiliyor (%2$d / %3$d) · %4$d%%</string>
+  <plurals name="xfer_files">
+    <item quantity="one">%1$,d dosya</item>
+    <item quantity="other">%1$,d dosya</item>
+  </plurals>
   <plurals name="xfer_card_sent">
     <item quantity="one">%1$d dosya gönderildi</item>
     <item quantity="other">%1$d dosya gönderildi</item>

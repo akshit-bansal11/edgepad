@@ -58,7 +58,8 @@ internal sealed class Session(
     WindowsIntegrations? integrations = null,
     Action<bool, bool>? onTransferPaused = null,
     NotifyHooks? notify = null,
-    Func<bool>? wakeOn = null) : IDisposable
+    Func<bool>? wakeOn = null,
+    Action<FolderAnnouncement>? onFolder = null) : IDisposable
 {
     private const byte MutedFlag = 1;
     private const byte PlayingFlag = 1;
@@ -481,7 +482,7 @@ internal sealed class Session(
 
         // Files, both ways, one at a time each. A part is kept when the session ends, for the next BEGIN of the same file.
         var incoming = new TransferReceiver(
-            WindowsTransfers.Destination(), WindowsTransfers.PartialFolder(), status => Guarded(() => SendTransfer(status)), onFileArrived, beforeSave: WindowsTransfers.MarkFromWeb, progress: onFileProgress, failed: onFileFailed, pausedChanged: held => onTransferPaused?.Invoke(false, held), bigFiles: () => dispatcher.BigFilesOn, bluetooth: link.Kind == LinkKind.Bluetooth, folders: () => dispatcher.FoldersOn);
+            WindowsTransfers.Destination(), WindowsTransfers.PartialFolder(), status => Guarded(() => SendTransfer(status)), onFileArrived, beforeSave: WindowsTransfers.MarkFromWeb, progress: onFileProgress, failed: onFileFailed, pausedChanged: held => onTransferPaused?.Invoke(false, held), bigFiles: () => dispatcher.BigFilesOn, bluetooth: link.Kind == LinkKind.Bluetooth, folders: () => dispatcher.FoldersOn, folderAnnounced: onFolder);
         Keep(incoming);
         dispatcher.Transfers = incoming;
         receiver = incoming;

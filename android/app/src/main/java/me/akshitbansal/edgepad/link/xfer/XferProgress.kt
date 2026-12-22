@@ -75,13 +75,61 @@ data class XferSnapshot(
     val cancelling: Boolean,
     /** Either end holds the current file (or a hold waits for the next one). */
     val paused: Boolean = false,
+    /** The bytes of every file of the batch (0 = not known), and of those already behind it. */
+    val batchBytes: Long = 0,
+    val batchDone: Long = 0,
+    /** The folder every file of the batch comes from; empty for loose files or more than one folder. */
+    val folder: String = "",
+    /** The highest percent the batch has shown, so the bar never goes back. */
+    val floor: Int = 0,
 ) {
-    /** The current file's percent; an empty file is whole. */
-    val percent: Int get() = if (size <= 0) 100 else (sent * 100 / size).toInt().coerceIn(0, 100)
+    /** Whether this is shown as one batch of several files, under one title and one bar. */
+    val several: Boolean get() = total > 1 || folder.isNotEmpty()
+
+    /** 0-100: of the batch when it is one, else of the current file; an empty single file is whole. */
+    val percent: Int
+        get() =
+            when {
+                several -> maxOf(floor, batchPercent(batchBytes, batchDone, sent, size, index, total))
+                size <= 0 -> 100
+                else -> batchPercent(0, 0, sent, size, 1, 1)
+            }
+
+    /** Bytes moved and to move, for the figures: the batch's when known, else the file's. */
+    val figures: Pair<Long, Long>
+        get() =
+            if (several && batchBytes > 0) {
+                minOf(batchDone + minOf(sent, size), batchBytes) to batchBytes
+            } else {
+                sent to size
+            }
 
     companion object {
         val IDLE = XferSnapshot(XferPhase.IDLE, false, 0, 0, "", 0, 0, 0, 0, emptyList(), false)
     }
+}
+
+/**
+ * One percent for a whole batch: bytes done over [batchBytes]; with that unknown, files done over [count]; with
+ * neither, the current file alone. 0-100. The totals may be a peer's promise, so the answer is clamped.
+ */
+internal fun batchPercent(
+    batchBytes: Long,
+    batchDone: Long,
+    sent: Long,
+    size: Long,
+    index: Int,
+    count: Int,
+): Int {
+    val moved = sent.coerceIn(0, maxOf(size, 0))
+    val file = if (size <= 0) 0.0 else moved.toDouble() / size
+    val share =
+        when {
+            batchBytes > 0 -> (batchDone.toDouble() + moved) / batchBytes
+            count > 1 -> (maxOf(index, 1) - 1 + file) / count
+            else -> file
+        }
+    return (share * 100).toInt().coerceIn(0, 100)
 }
 
 /**
@@ -140,6 +188,9 @@ class XferProgress(
     private var sent = 0L
     private var lastPublish = Long.MIN_VALUE / 2
 
+    // Whether the file just ended counts into the batch's bytes, once the next one starts.
+    private var counted = false
+
     // Copy on write: a listener removed while the others are told is safe, and each activity owns only its own.
     private val listeners = CopyOnWriteArrayList<(XferSnapshot) -> Unit>()
 
@@ -159,25 +210,56 @@ class XferProgress(
     fun beginBatch(
         sending: Boolean,
         total: Int,
+        folder: String = "",
     ) {
         change {
             speed.reset()
             sent = 0
-            XferSnapshot.IDLE.copy(phase = XferPhase.RUNNING, sending = sending, total = total)
+            counted = false
+            XferSnapshot.IDLE.copy(phase = XferPhase.RUNNING, sending = sending, total = total, folder = folder)
         }
     }
 
-    /** Grows a running batch by [more] files. A batch of unknown size stays unknown. */
-    fun addToBatch(more: Int) = change { if (it.total > 0) it.copy(total = it.total + more) else it }
+    /** Grows a running batch by [more] files from [folder]. A batch of unknown size stays unknown. */
+    fun addToBatch(
+        more: Int,
+        folder: String = "",
+    ) = change {
+        if (it.total > 0) {
+            it.copy(total = it.total + more, folder = if (it.folder == folder) folder else "")
+        } else {
+            it
+        }
+    }
+
+    /** The bytes of files of the running batch, told once their sizes are read. */
+    fun addBytes(bytes: Long) = change { it.copy(batchBytes = added(it.batchBytes, bytes)) }
 
     /**
-     * A running receive learns from TEXT 50 that a folder of [files] comes next: counted on from its total, or from the
-     * files already begun while it had none.
+     * A running receive learns from TEXT 50 that a folder of [files] and [bytes], named [folder], comes next: counted
+     * on from its totals, or from the files already begun while it had none.
      */
-    fun expect(files: Int) =
-        change {
-            if (it.phase == XferPhase.RUNNING && !it.sending) it.copy(total = maxOf(it.total, it.index) + files) else it
+    fun expect(
+        files: Int,
+        bytes: Long = 0,
+        folder: String = "",
+    ) = change {
+        if (it.phase != XferPhase.RUNNING || it.sending) {
+            it
+        } else {
+            val before = if (it.batchBytes > 0) it.batchBytes else added(it.batchDone, if (counted) it.size else 0)
+            it.copy(
+                total = maxOf(it.total, it.index) + files,
+                batchBytes = added(before, bytes),
+                folder = if (it.total == 0 && it.index == 0) folder else "",
+            )
         }
+    }
+
+    private fun added(
+        a: Long,
+        b: Long,
+    ): Long = if (b > Long.MAX_VALUE - a) Long.MAX_VALUE else a + maxOf(b, 0)
 
     fun startFile(
         name: String,
@@ -186,7 +268,9 @@ class XferProgress(
         change {
             speed.reset()
             sent = 0
-            it.copy(index = it.index + 1, name = name, size = size)
+            val done = if (counted) added(it.batchDone, it.size) else it.batchDone
+            counted = false
+            it.copy(index = it.index + 1, name = name, size = size, batchDone = done)
         }
     }
 
@@ -207,6 +291,9 @@ class XferProgress(
         failure: XferFailure?,
     ) {
         change {
+            // Its bytes are behind the batch, saved or passed over; a failure that stops the batch leaves the bar.
+            counted = failure == null || continuesAfter(failure)
+            if (counted && it.several) sent = it.size
             if (failure == null) {
                 it.copy(done = it.done + 1)
             } else {
@@ -251,7 +338,12 @@ class XferProgress(
         post { for (heard in listeners) heard(shown) }
     }
 
-    private fun view() = state.copy(sent = sent, bytesPerSecond = speed.bytesPerSecond)
+    private fun view(): XferSnapshot {
+        val now = state.copy(sent = sent, bytesPerSecond = speed.bytesPerSecond)
+        if (!now.several) return now
+        state = state.copy(floor = now.percent)
+        return now.copy(floor = state.floor)
+    }
 }
 
 /** The least time between two publishes, and between two speed samples. */

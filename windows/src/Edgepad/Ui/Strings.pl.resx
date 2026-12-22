@@ -963,4 +963,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Wake_Failed" xml:space="preserve">
     <value>Nie udało się zmienić ustawienia wybudzania kart sieciowych.</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>Pliki: {0}</value>
+  </data>
 </root>

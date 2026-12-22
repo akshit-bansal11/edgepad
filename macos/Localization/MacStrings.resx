@@ -884,4 +884,7 @@
   <data name="Wake_Mac" xml:space="preserve">
     <value>To let your phone wake this Mac, turn on "Wake for network access" in System Settings: Battery > Options on a laptop, Energy on a desktop.</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>{0} files</value>
+  </data>
 </root>

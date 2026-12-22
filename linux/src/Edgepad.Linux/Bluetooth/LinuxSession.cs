@@ -251,7 +251,8 @@ internal sealed class LinuxSession : IDisposable
                 pausedChanged: LinuxTransfers.OnPaused,
                 bigFiles: () => dispatcher.BigFilesOn,
                 bluetooth: link.Kind == LinkKind.Bluetooth,
-                folders: () => dispatcher.FoldersOn);
+                folders: () => dispatcher.FoldersOn,
+                folderAnnounced: LinuxTransfers.OnFolder);
             dispatcher.Transfers = incoming;
             receiver = incoming;
             var outgoing = new TransferSender(SendTransfer, link.Kind, () => dispatcher.LastInputMs, ended.Token, pausedChanged: LinuxTransfers.OnPaused, onBulkSocket: OnBulkSocket, bigFiles: () => dispatcher.BigFilesOn);

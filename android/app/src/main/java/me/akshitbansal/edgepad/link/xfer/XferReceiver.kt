@@ -38,7 +38,7 @@ import kotlin.concurrent.thread
  * made safe by [WirePath] and saved under that folder, and TEXT 50 XFER_FOLDER is taken. Before that a name is cut to
  * its last segment, as always.
  * @param places Where the folder arriving goes, kept by the caller for the laptop and not for one link.
- * @param folderAnnounced Takes the file count a TEXT 50 promises, for the card; never for a folder it refuses.
+ * @param folderAnnounced Takes what a TEXT 50 promises, for the card; never for a folder it refuses.
  */
 class XferReceiver(
     private val store: XferStore,
@@ -56,7 +56,7 @@ class XferReceiver(
     private val blockBytes: Int = BlockDigest.BLOCK_BYTES,
     private val folders: () -> Boolean = { false },
     private val places: FolderPlaces = FolderPlaces(),
-    private val folderAnnounced: (files: Int) -> Unit = {},
+    private val folderAnnounced: (FolderAnnouncement) -> Unit = {},
 ) {
     private val lock = Any()
     private var active: Active? = null
@@ -99,7 +99,7 @@ class XferReceiver(
             places.tops.remove(announced.name)
             if (refused) places.tops[announced.name] = FolderPlaces.Top(announced.name, WirePath.MAX_FILES)
         }
-        if (!refused) folderAnnounced(announced.files)
+        if (!refused) folderAnnounced(announced)
         return true
     }
 

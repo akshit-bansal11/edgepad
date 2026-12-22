@@ -62,8 +62,8 @@ final class TransferPanel: NSObject {
     // MARK: Fed by the session
 
     /// `count` more files are on their way to the phone.
-    func expect(files count: Int) {
-        model.expect(files: count)
+    func expect(files count: Int, bytes: UInt64 = 0, folder: String = "") {
+        model.expect(files: count, bytes: bytes, folder: folder)
     }
 
     /// One tick from the sender or receiver; `active` false is the file ending.
@@ -146,10 +146,15 @@ final class TransferPanel: NSObject {
             pauseButton.isHidden = true
             stopButton.isHidden = true
         } else {
-            title.stringValue =
-                model.sending
-                ? tr("Xfer_PanelSending", "Sending to %1$@", phone)
-                : tr("Xfer_PanelReceiving", "Receiving from %1$@", phone)
+            if !model.folder.isEmpty {
+                title.stringValue = StatusText.middleTruncated(model.folder)
+            } else if model.several {
+                title.stringValue = tr("Xfer_Files", "%1$@ files", Self.count(model.total))
+            } else if model.sending {
+                title.stringValue = tr("Xfer_PanelSending", "Sending to %1$@", phone)
+            } else {
+                title.stringValue = tr("Xfer_PanelReceiving", "Receiving from %1$@", phone)
+            }
             detail.stringValue = detailLine()
             detail.isHidden = false
             bar.fraction = model.fraction
@@ -174,14 +179,20 @@ final class TransferPanel: NSObject {
         switch (count, speed) {
         case (true, let speed?):
             return tr(
-                "Xfer_PanelDetail", "%1$@ · %2$@ of %3$@ · %4$@/s", file, "\(model.number)", "\(model.total)", speed)
+                "Xfer_PanelDetail", "%1$@ · %2$@ of %3$@ · %4$@/s", file, Self.count(model.number),
+                Self.count(model.total), speed)
         case (true, nil):
-            return tr("Xfer_PanelCount", "%1$@ · %2$@ of %3$@", file, "\(model.number)", "\(model.total)")
+            return tr(
+                "Xfer_PanelCount", "%1$@ · %2$@ of %3$@", file, Self.count(model.number), Self.count(model.total))
         case (false, let speed?):
             return tr("Xfer_PanelSpeed", "%1$@ · %2$@/s", file, speed)
         case (false, nil):
             return file
         }
+    }
+
+    private static func count(_ value: Int) -> String {
+        NumberFormatter.localizedString(from: NSNumber(value: value), number: .decimal)
     }
 
     private static func bytes(_ count: Int64) -> String {

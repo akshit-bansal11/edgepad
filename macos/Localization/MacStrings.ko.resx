@@ -878,4 +878,7 @@
   <data name="Wake_Mac" xml:space="preserve">
     <value>휴대폰으로 이 Mac을 깨우려면 시스템 설정에서 '네트워크 접근 시 깨우기'를 켜세요. 노트북은 배터리 > 옵션, 데스크탑은 에너지에 있습니다.</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>파일 {0}개</value>
+  </data>
 </root>

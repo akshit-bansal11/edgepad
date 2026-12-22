@@ -32,6 +32,33 @@ final class TransferPanelModelTests: XCTestCase {
         XCTAssertEqual(model.total, 1)
     }
 
+    func testAFolderHasOneBarThatNeverGoesBack() {
+        var model = TransferPanelModel()
+        model.expect(files: 2, bytes: 40, folder: "Trip")
+        model.update(sending: true, name: "a", done: 0, size: 10, active: true, now: 0)
+        model.update(sending: true, name: "a", done: 10, size: 10, active: true, now: 1)
+        XCTAssertEqual(model.fraction, 0.25, accuracy: 0.0001)
+        model.update(sending: true, name: "a", done: 10, size: 10, active: false, now: 1)
+        XCTAssertEqual(model.fraction, 0.25, accuracy: 0.0001)
+        model.update(sending: true, name: "b", done: 0, size: 30, active: true, now: 2)
+        XCTAssertEqual(model.fraction, 0.25, accuracy: 0.0001)
+        model.update(sending: true, name: "b", done: 30, size: 30, active: true, now: 3)
+        XCTAssertEqual(model.fraction, 1, accuracy: 0.0001)
+        XCTAssertTrue(model.several)
+        XCTAssertEqual(model.folder, "Trip")
+    }
+
+    func testShareFallsBackToFilesThenToTheFile() {
+        XCTAssertEqual(
+            TransferPanelModel.share(batchBytes: 0, batchDone: 0, done: 5, size: 10, number: 2, count: 4), 0.375,
+            accuracy: 0.0001)
+        XCTAssertEqual(
+            TransferPanelModel.share(batchBytes: 0, batchDone: 0, done: 5, size: 10, number: 2, count: 0), 0.5,
+            accuracy: 0.0001)
+        XCTAssertEqual(
+            TransferPanelModel.share(batchBytes: 10, batchDone: 50, done: 0, size: 0, number: 1, count: 1), 1)
+    }
+
     func testSpeedNeedsAWindowThenSmooths() {
         var model = TransferPanelModel()
         model.update(sending: true, name: "a", done: 0, size: 10_000, active: true, now: 0)

@@ -98,7 +98,7 @@ final class SessionHost {
     var onReceiveEnded: ((_ name: String, _ code: XferCode) -> Void)?
 
     /// Told how many files the phone says the folder it starts sending holds.
-    var onFolderAnnounced: ((_ files: Int) -> Void)?
+    var onFolderAnnounced: ((_ folder: FolderAnnouncement) -> Void)?
 
     /// Told when either end starts or stops holding the file in flight.
     var onTransferHeld: ((Bool) -> Void)?
@@ -333,7 +333,7 @@ final class SessionHost {
             self?.transferTick(address, sending: true, name, done, size, active)
         }
         fileReceiver.ended = { [weak self] name, code in self?.onReceiveEnded?(name, code) }
-        fileReceiver.folderAnnounced = { [weak self] folder in self?.onFolderAnnounced?(folder.files) }
+        fileReceiver.folderAnnounced = { [weak self] folder in self?.onFolderAnnounced?(folder) }
         fileReceiver.pausedChanged = { [weak self] held in self?.onTransferHeld?(held) }
         fileSender.pausedChanged = { [weak self] held in self?.onTransferHeld?(held) }
         dispatcher.transfers = fileReceiver

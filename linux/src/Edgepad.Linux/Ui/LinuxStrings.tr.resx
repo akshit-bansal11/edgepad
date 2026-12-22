@@ -722,4 +722,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Drop_SendTo" xml:space="preserve">
     <value>{0} cihazına gönder</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>{0} dosya</value>
+  </data>
 </root>

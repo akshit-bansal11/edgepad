@@ -1,5 +1,6 @@
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
+using System.Globalization;
 using Edgepad.Controls;
 using Edgepad.Transfer;
 
@@ -13,17 +14,26 @@ internal static class ToastText
 {
     private const int NameMax = 32;
 
-    /// <summary>The share of the current file moved so far, 0-100.</summary>
-    public static int Percent(TransferView view) =>
-        view.Size == 0 ? 0 : (int)Math.Min(100UL, view.Sent * 100 / view.Size);
+    /// <summary>The share moved so far, 0-100: of the batch when it is one, else of the file.</summary>
+    public static int Percent(TransferView view) => view.Percent;
 
-    /// <summary>"Sending to Pixel 8" while it runs; what a finished batch came to otherwise.</summary>
+    /// <summary>"Sending to Pixel 8" while one file runs, the folder's name or "N files" while several do; what a finished batch came to otherwise.</summary>
     public static string Title(TransferView view, string phone)
     {
         if (view.Phase == TransferPhase.Running)
         {
-            return view.Cancelling
-                ? Strings.Xfer_Cancelling
+            if (view.Cancelling)
+            {
+                return Strings.Xfer_Cancelling;
+            }
+
+            if (view.Folder.Length > 0)
+            {
+                return FileNames.Middle(view.Folder, NameMax);
+            }
+
+            return view.Several
+                ? Strings.Xfer_Files.Fill(view.Total.ToString("N0", CultureInfo.CurrentCulture))
                 : (view.Sending ? Strings.Xfer_PanelSending : Strings.Xfer_PanelReceiving).Fill(phone);
         }
 
@@ -64,10 +74,12 @@ internal static class ToastText
 
             var total = Math.Max(view.Total, view.Index);
             var speed = view.BytesPerSecond > 0 ? ByteSize.Format((ulong)view.BytesPerSecond) : null;
+            var at = view.Index.ToString("N0", CultureInfo.CurrentCulture);
+            var of = total.ToString("N0", CultureInfo.CurrentCulture);
             return (total > 1, speed) switch
             {
-                (true, { } rate) => Strings.Xfer_PanelDetail.Fill(file, view.Index, total, rate),
-                (true, null) => Strings.Xfer_PanelCount.Fill(file, view.Index, total),
+                (true, { } rate) => Strings.Xfer_PanelDetail.Fill(file, at, of, rate),
+                (true, null) => Strings.Xfer_PanelCount.Fill(file, at, of),
                 (false, { } rate) => Strings.Xfer_PanelSpeed.Fill(file, rate),
                 _ => file,
             };

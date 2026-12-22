@@ -726,4 +726,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Enviar para {0}</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>Arquivos: {0}</value>
+  </data>
 </root>

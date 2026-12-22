@@ -878,4 +878,7 @@
   <data name="Wake_Mac" xml:space="preserve">
     <value>スマートフォンからこのMacを復帰させるには、システム設定で「ネットワークアクセスによるスリープ解除」をオンにしてください。ノートブックでは「バッテリー」>「オプション」、デスクトップでは「エネルギー」にあります。</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>{0} 個のファイル</value>
+  </data>
 </root>

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
@@ -19,8 +20,17 @@ namespace Edgepad.Ui;
 /// </summary>
 internal static class TransferCardText
 {
-    public static string Title(TransferView view, string phone) =>
-        Say.Format(view.Sending ? LinuxStrings.Xfer_PanelSending : LinuxStrings.Xfer_PanelReceiving, phone);
+    public static string Title(TransferView view, string phone)
+    {
+        if (view.Folder.Length > 0)
+        {
+            return Say.MiddleTruncate(view.Folder);
+        }
+
+        return view.Several
+            ? Say.Format(LinuxStrings.Xfer_Files, view.Total.ToString("N0", CultureInfo.CurrentCulture))
+            : Say.Format(view.Sending ? LinuxStrings.Xfer_PanelSending : LinuxStrings.Xfer_PanelReceiving, phone);
+    }
 
     /// <summary>"file · 2 of 5 · 4.2 MB/s"; the count only when the batch has more than one file, the speed only once it is known.</summary>
     public static string Detail(TransferView view)
@@ -34,10 +44,12 @@ internal static class TransferCardText
         // Receiving has no file count: the running index is all there is to show.
         var total = Math.Max(view.Total, view.Index);
         var speed = view.BytesPerSecond > 0 ? ByteSize.Format((ulong)view.BytesPerSecond) : null;
+        var at = view.Index.ToString("N0", CultureInfo.CurrentCulture);
+        var of = total.ToString("N0", CultureInfo.CurrentCulture);
         return (total > 1, speed) switch
         {
-            (true, { } rate) => Say.Format(LinuxStrings.Xfer_PanelDetail, file, view.Index, total, rate),
-            (true, null) => Say.Format(LinuxStrings.Xfer_PanelCount, file, view.Index, total),
+            (true, { } rate) => Say.Format(LinuxStrings.Xfer_PanelDetail, file, at, of, rate),
+            (true, null) => Say.Format(LinuxStrings.Xfer_PanelCount, file, at, of),
             (false, { } rate) => Say.Format(LinuxStrings.Xfer_PanelSpeed, file, rate),
             _ => file,
         };
@@ -65,7 +77,7 @@ internal static class TransferCardText
         _ => LinuxStrings.Xfer_ReasonNotSent,
     };
 
-    /// <summary>Share of the file moved, 0 to 1; a finished batch with no failure is full.</summary>
+    /// <summary>Share moved, 0 to 1, of the batch when it is one; a finished batch with no failure is full.</summary>
     public static double Fraction(TransferView view)
     {
         if (view.Phase == TransferPhase.Finished && view.Failed.Count == 0)
@@ -73,7 +85,7 @@ internal static class TransferCardText
             return 1;
         }
 
-        return view.Size == 0 ? 0 : Math.Min(1.0, (double)view.Sent / view.Size);
+        return view.Percent / 100.0;
     }
 }
 

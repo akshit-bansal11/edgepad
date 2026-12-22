@@ -878,4 +878,7 @@
   <data name="Wake_Mac" xml:space="preserve">
     <value>Per permettere al telefono di riattivare questo Mac, attiva "Riattiva per l'accesso alla rete" in Impostazioni di Sistema: Batteria > Opzioni su un portatile, Energia su un Mac desktop.</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>File: {0}</value>
+  </data>
 </root>

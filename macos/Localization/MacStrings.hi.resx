@@ -878,4 +878,7 @@
   <data name="Wake_Mac" xml:space="preserve">
     <value>फ़ोन को इस Mac को जगाने देने के लिए, सिस्टम सेटिंग्स में "नेटवर्क ऐक्सेस के लिए जगाएँ" चालू करें: लैपटॉप पर बैटरी > विकल्प, डेस्कटॉप पर ऊर्जा।</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>फ़ाइलें: {0}</value>
+  </data>
 </root>

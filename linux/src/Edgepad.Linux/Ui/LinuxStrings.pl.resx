@@ -726,4 +726,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Wyślij do {0}</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>Pliki: {0}</value>
+  </data>
 </root>

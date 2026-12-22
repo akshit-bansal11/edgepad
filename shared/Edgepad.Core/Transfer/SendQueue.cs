@@ -96,14 +96,14 @@ internal sealed class SendQueue(
 
             if (running)
             {
-                feed.AddToBatch(items.Count, skipped);
+                feed.AddToBatch(items.Count, skipped, bytes, folder);
                 return;
             }
 
             running = true;
             cancelled = false;
             failedItems.Clear();
-            feed.BeginBatch(sending: true, items.Count, skipped);
+            feed.BeginBatch(sending: true, items.Count, skipped, bytes, folder);
             completion = Task.Run(Run, CancellationToken.None);
         }
     }
@@ -297,21 +297,7 @@ internal sealed class SendQueue(
     private async Task<TransferFailure?> SendOne(SendItem item, string name, CancellationToken cancel)
     {
         // A file can go between the Exists and the Length: that is this file unreadable, not the batch broken.
-        long? known;
-        try
-        {
-            known = sizeOf(item.Path);
-        }
-        catch (Exception e)
-        {
-            // Any fault of the probe is this one file's; the type alone is logged, never the path.
-            if (e is not (IOException or UnauthorizedAccessException))
-            {
-                Log.Write($"Send queue: size of a file: {e.GetType().Name}");
-            }
-
-            known = null;
-        }
+        var known = Probe(item.Path);
 
         // Started even when unreadable, so the index still counts every file of the batch.
         if (known is not { } length || length < 0)
@@ -335,6 +321,24 @@ internal sealed class SendQueue(
         catch (OperationCanceledException) when (cancel.IsCancellationRequested)
         {
             return TransferFailure.Cancelled;
+        }
+    }
+
+    private long? Probe(string path)
+    {
+        try
+        {
+            return sizeOf(path);
+        }
+        catch (Exception e)
+        {
+            // Any fault of the probe is this one file's; the type alone is logged, never the path.
+            if (e is not (IOException or UnauthorizedAccessException))
+            {
+                Log.Write($"Send queue: size of a file: {e.GetType().Name}");
+            }
+
+            return null;
         }
     }
 

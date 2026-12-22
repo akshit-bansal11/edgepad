@@ -963,4 +963,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Wake_Failed" xml:space="preserve">
     <value>ネットワークアダプターの復帰設定を変更できませんでした。</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>{0} 個のファイル</value>
+  </data>
 </root>

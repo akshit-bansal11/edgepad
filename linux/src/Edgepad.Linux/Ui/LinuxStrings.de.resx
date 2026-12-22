@@ -726,4 +726,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Drop_SendTo" xml:space="preserve">
     <value>An {0} senden</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>Dateien: {0}</value>
+  </data>
 </root>

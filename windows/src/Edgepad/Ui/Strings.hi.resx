@@ -963,4 +963,7 @@
   <data name="Wake_Failed" xml:space="preserve">
     <value>नेटवर्क एडैप्टर की जगाने की सेटिंग नहीं बदली जा सकी।</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>फ़ाइलें: {0}</value>
+  </data>
 </root>

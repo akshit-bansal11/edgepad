@@ -481,7 +481,8 @@ internal sealed partial class TrayContext : ApplicationContext
             integrations: integrations,
             onTransferPaused: OnTransferPaused,
             notify: new NotifyHooks(() => phoneNotifySetting.Enabled, phoneToast.Show, () => laptopNotifySetting.Enabled && WindowsNotificationMonitor.Offered),
-            wakeOn: () => wakeSetting.Enabled);
+            wakeOn: () => wakeSetting.Enabled,
+            onFolder: folder => PostReceiveEnd(() => OnFolderAnnounced(folder)));
         AskNotificationAccessAtStart();
 
         // A paused batch held between files would wait out its cap when the phone is gone; ending it is what the session ending does.

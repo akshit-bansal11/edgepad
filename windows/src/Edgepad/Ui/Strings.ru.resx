@@ -963,4 +963,7 @@
   <data name="Wake_Failed" xml:space="preserve">
     <value>Не удалось изменить настройку пробуждения сетевых адаптеров.</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>Файлов: {0}</value>
+  </data>
 </root>

@@ -48,8 +48,8 @@ object Transfers {
     private var receiveName: String? = null
     private var receiveArmedAt = 0L
 
-    // The files a TEXT 50 promised before the receiving batch opened, which it then counts to. Under receiveLock.
-    private var receiveExpected = 0
+    // What a TEXT 50 promised before the receiving batch opened, which it then counts to. Under receiveLock.
+    private var receiveExpected: FolderAnnouncement? = null
 
     // Under receiveLock, so a receive never opens over a send that has just begun.
     private var sendBatches = 0
@@ -174,7 +174,7 @@ object Transfers {
             sendBatches++
             receiveOpen = false
             receiveName = null
-            receiveExpected = 0
+            receiveExpected = null
             main.removeCallbacks(endReceive)
         }
     }
@@ -194,8 +194,9 @@ object Transfers {
             if (!receiveOpen) {
                 if (!receiveMayOpen(sendBatches, progress)) return
                 receiveOpen = true
-                progress.beginBatch(sending = false, total = receiveExpected)
-                receiveExpected = 0
+                progress.beginBatch(sending = false, total = 0)
+                receiveExpected?.let { progress.expect(it.files, it.bytes, it.name) }
+                receiveExpected = null
             }
             val now = SystemClock.uptimeMillis()
             if (name != receiveName) {
@@ -209,13 +210,13 @@ object Transfers {
         progress.bytes(held)
     }
 
-    // A folder of [files] is coming: the card counts them, in the receiving batch open or in the one they open.
-    private fun expectReceive(files: Int) {
+    // A folder is coming: the card counts to its totals, in the receiving batch open or in the one its files open.
+    private fun expectReceive(folder: FolderAnnouncement) {
         synchronized(receiveLock) {
             if (receiveOpen) {
-                progress.expect(files)
+                progress.expect(folder.files, folder.bytes, folder.name)
             } else if (receiveMayOpen(sendBatches, progress)) {
-                receiveExpected = files
+                receiveExpected = folder
             }
         }
     }
@@ -308,6 +309,7 @@ object Transfers {
                     }
                 },
                 label = { item -> labelOf(item.uri) },
+                folderOf = { item -> item.announce?.let { FolderAnnouncement.parse(it.text)?.name } },
                 sendOne = ::sendOne,
                 began = { sendBegan(this) },
                 finished = ::finished,
@@ -341,8 +343,10 @@ object Transfers {
                         received(name)
                     },
                     progress = { name, held, size ->
-                        notice.progress(name, held, size, false)
                         receiving(name, held, size)
+                        // The batch only when the card is this receive's: a send running keeps its own.
+                        val batch = progress.snapshot.takeIf { !it.sending && it.name == name }
+                        notice.progress(name, held, size, false, batch = batch)
                     },
                     failed = { name, code ->
                         notice.finish(name, false)
@@ -474,7 +478,6 @@ object Transfers {
             nextId = nextId % MAX_ID + 1
             // Not the id of the file arriving the other way: a status names only an id.
             if (receiverOnce.isInitialized() && receiver.arrivingId == nextId) nextId = nextId % MAX_ID + 1
-            val at = progress.snapshot
             return sender.send(
                 open = { app.contentResolver.openInputStream(uri) ?: throw IOException("No stream for $uri") },
                 name = name,
@@ -482,8 +485,9 @@ object Transfers {
                 id = nextId,
                 cancelled = batcher::cancelled,
                 progress = { sent ->
-                    notice.progress(name, sent, size, true, at.index, at.total)
                     progress.bytes(sent)
+                    val at = progress.snapshot
+                    notice.progress(name, sent, size, true, at.index, at.total, at)
                 },
             )
         }
@@ -563,7 +567,11 @@ internal class XferBatcher<T>(
     private val began: () -> Unit = {},
     private val finished: (XferBatchResult) -> Unit = {},
     private val cap: () -> Long = { XferLimits.MAX_BYTES },
+    private val folderOf: (T) -> String? = { null },
 ) {
+    // What describe said, kept so each item is read once: the sizes are summed before the first file goes. Only the
+    // batch's own thread touches it.
+    private val read = IdentityHashMap<Any, Pair<String, Long>?>()
     private val lock = Any()
     private val pending = ArrayDeque<T>()
     private var running = false
@@ -603,7 +611,7 @@ internal class XferBatcher<T>(
         synchronized(lock) {
             if (running) {
                 pending.addAll(items)
-                progress.addToBatch(items.size)
+                progress.addToBatch(items.size, commonFolder(items))
                 return
             }
             begin(items)
@@ -625,8 +633,23 @@ internal class XferBatcher<T>(
         lastFailed = emptyList()
         pending.clear()
         pending.addAll(items)
-        progress.beginBatch(sending = true, total = items.size)
+        progress.beginBatch(sending = true, total = items.size, folder = commonFolder(items))
         began()
+    }
+
+    private fun commonFolder(items: List<T>): String = items.map(folderOf).distinct().singleOrNull() ?: ""
+
+    // Reads the size of [first] and of every item waiting that has not been read, for one bar over the whole batch.
+    private fun sizeUp(first: T) {
+        val fresh = synchronized(lock) { (listOf(first) + pending).filter { !read.containsKey(it as Any) } }
+        var bytes = 0L
+        for (item in fresh) {
+            if (stop) break
+            val info = described(item)
+            read[item as Any] = info
+            bytes += info?.second ?: 0
+        }
+        if (bytes > 0) progress.addBytes(bytes)
     }
 
     private fun drain(): XferBatchResult {
@@ -634,17 +657,19 @@ internal class XferBatcher<T>(
         val failures = mutableListOf<XferFailed>()
         val failedItems = mutableListOf<T>()
         var stopped = false
+        read.clear()
         try {
             while (true) {
                 val item = next(failedItems) ?: break
                 if (stop) stopped = true
+                if (!stopped) sizeUp(item)
                 val failure: XferFailure?
                 val name: String
                 if (stopped) {
                     name = label(item)
                     failure = XferFailure.NOT_SENT
                 } else {
-                    val info = described(item)
+                    val info = if (read.containsKey(item as Any)) read[item as Any] else described(item)
                     name = info?.first ?: label(item)
                     progress.startFile(name, info?.second ?: 0)
                     failure =

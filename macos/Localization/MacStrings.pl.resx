@@ -878,4 +878,7 @@
   <data name="Wake_Mac" xml:space="preserve">
     <value>Aby telefon mógł budzić tego Maca, włącz „Budź w celu uzyskania dostępu do sieci” w Ustawieniach systemowych: Bateria > Opcje w laptopie, Energia w komputerze stacjonarnym.</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>Pliki: {0}</value>
+  </data>
 </root>

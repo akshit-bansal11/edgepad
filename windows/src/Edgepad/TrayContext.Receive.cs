@@ -5,6 +5,9 @@ namespace Edgepad;
 
 internal sealed partial class TrayContext
 {
+    // A folder the phone promised before its receive opened. UI thread.
+    private FolderAnnouncement? promised;
+
     // The names the folders of the batch running were sent under. UI thread.
     private readonly HashSet<string> folderNames = new(StringComparer.OrdinalIgnoreCase);
 
@@ -212,6 +215,11 @@ internal sealed partial class TrayContext
         {
             receiving = true;
             feed.BeginBatch(sending: false, 0);
+            if (promised is { } folder)
+            {
+                feed.Expect(folder.Files, folder.Bytes, folder.Name);
+                promised = null;
+            }
         }
 
         if (receivingName is null || (incoming && receivingName != name))
@@ -230,6 +238,24 @@ internal sealed partial class TrayContext
             ? ReceiveLingerMs
             : (int)TransferLimits.IdleDrop.TotalMilliseconds + ReceiveLingerMs;
         receiveEnd.Start();
+    }
+
+    // TEXT 50 comes before its folder's first file: held until that file opens the batch, or counted into the one open.
+    private void OnFolderAnnounced(FolderAnnouncement folder)
+    {
+        if (ReceiveHidden())
+        {
+            return;
+        }
+
+        if (receiving)
+        {
+            feed.Expect(folder.Files, folder.Bytes, folder.Name);
+        }
+        else
+        {
+            promised = folder;
+        }
     }
 
     private void OnReceiveProgress(string name, ulong held, ulong size)

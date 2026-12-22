@@ -878,4 +878,7 @@
   <data name="Wake_Mac" xml:space="preserve">
     <value>要让手机唤醒这台 Mac，请在“系统设置”中打开“唤醒以供网络访问”：笔记本在“电池”>“选项”中，台式机在“能量”中。</value>
   </data>
+  <data name="Xfer_Files" xml:space="preserve">
+    <value>{0} 个文件</value>
+  </data>
 </root>

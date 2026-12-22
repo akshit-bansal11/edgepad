@@ -167,7 +167,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard let failure = TransferFailure.receive(code) else { return }
             self?.transfers.finished(Self.notReceivedLine(failure), failed: true)
         }
-        host.onFolderAnnounced = { [weak self] files in self?.transfers.expect(files: files) }
+        host.onFolderAnnounced = { [weak self] folder in
+            self?.transfers.expect(files: folder.files, bytes: folder.bytes, folder: folder.name)
+        }
         host.onTransferHeld = { [weak self] held in self?.transfers.held(held) }
         host.onPhoneNotification = { [weak self] notification, card in
             self?.notifier?.showPhone(notification, card: card)
@@ -687,7 +689,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 continue
             }
             let name = StatusText.middleTruncated((path as NSString).lastPathComponent)
-            transfers.expect(files: 1)
+            let size = (try? FileManager.default.attributesOfItem(atPath: path))?[.size] as? UInt64
+            transfers.expect(files: 1, bytes: size ?? 0)
             host?.sendFile(path) { [weak self] code in
                 self?.transfers.finished(Self.sentLine(name, code), failed: code != .saved)
             }
@@ -711,7 +714,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
         let name = StatusText.middleTruncated(top)
-        transfers.expect(files: plan.items.count)
+        transfers.expect(files: plan.items.count, bytes: plan.bytes, folder: top)
         if plan.skipped > 0 {
             setStatus(tr("Status_FolderSkipped", "Not sent from this folder: %1$@", "\(plan.skipped)"))
         }

@@ -564,6 +564,10 @@
     <item quantity="other">केवल पहली %1$d फ़ाइलें कतार में जोड़ी गईं</item>
   </plurals>
   <string name="xfer_sending_n">%1$s भेजी जा रही है (%3$d में से %2$d) · %4$d%%</string>
+  <plurals name="xfer_files">
+    <item quantity="one">फ़ाइलें: %1$,d</item>
+    <item quantity="other">फ़ाइलें: %1$,d</item>
+  </plurals>
   <plurals name="xfer_card_sent">
     <item quantity="one">%1$d फ़ाइल भेजी गई</item>
     <item quantity="other">%1$d फ़ाइलें भेजी गईं</item>

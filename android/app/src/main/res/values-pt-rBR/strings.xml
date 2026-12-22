@@ -572,6 +572,11 @@
     <item quantity="other">Apenas os primeiros %1$d arquivos foram colocados na fila</item>
   </plurals>
   <string name="xfer_sending_n">Enviando %1$s (%2$d de %3$d) · %4$d%%</string>
+  <plurals name="xfer_files">
+    <item quantity="one">Arquivos: %1$,d</item>
+    <item quantity="many">Arquivos: %1$,d</item>
+    <item quantity="other">Arquivos: %1$,d</item>
+  </plurals>
   <plurals name="xfer_card_sent">
     <item quantity="one">%1$d arquivo enviado</item>
     <item quantity="many">%1$d arquivos enviados</item>
