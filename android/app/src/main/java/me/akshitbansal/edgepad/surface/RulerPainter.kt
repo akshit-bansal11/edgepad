@@ -425,8 +425,8 @@ object RulerGeometry {
         rulerLengthDp: Float,
         mirror: Boolean,
     ): Float = maxOf(0f, if (mirror) rulerDp else -(rulerDp + lowestNotch(rulerLengthDp) * Dial.NOTCH_DP))
-    /** The furthest any mark reaches at [height]: the indicator, armed. */
 
+    /** The furthest any mark reaches at [height]: the indicator, armed. */
     fun reach(height: Float): Float = indicatorEnd(height, armed = true)
 
     /**
