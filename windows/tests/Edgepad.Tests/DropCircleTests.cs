@@ -50,6 +50,48 @@ public sealed class DropCircleTests
         Assert.Equal(new Rectangle(100, 100, 73, 73), DropRules.Frame(work, 73, 12));
     }
 
+    [Fact]
+    public void ADragHeldForAMinuteKeepsTheCircle()
+    {
+        var end = new DropEnd();
+        Assert.False(end.IsOver(DropPhase.Up, true, false, 0));
+        Assert.False(end.IsOver(DropPhase.Up, true, false, 60_000));
+    }
+
+    [Fact]
+    public void AReleaseWaitsForTheDropBeforeHiding()
+    {
+        var end = new DropEnd();
+        Assert.False(end.IsOver(DropPhase.Up, false, false, 1000));
+        Assert.False(end.IsOver(DropPhase.Up, false, false, 1000 + DropEnd.GraceMs - 1));
+        Assert.True(end.IsOver(DropPhase.Up, false, false, 1000 + DropEnd.GraceMs));
+    }
+
+    [Fact]
+    public void FilesOverTheCircleAreWaitedForLonger()
+    {
+        var end = new DropEnd();
+        Assert.False(end.IsOver(DropPhase.Over, false, false, 0));
+        Assert.False(end.IsOver(DropPhase.Over, false, false, DropEnd.GraceMs));
+        Assert.True(end.IsOver(DropPhase.Over, false, false, DropEnd.OverGraceMs));
+    }
+
+    [Fact]
+    public void EscapeHidesItUntilTheButtonIsLetGo()
+    {
+        var end = new DropEnd();
+        Assert.True(end.IsOver(DropPhase.Up, true, true, 0));
+        Assert.True(end.Cancelled);
+        end.Reset();
+        Assert.False(end.Cancelled);
+    }
+
+    [Theory]
+    [InlineData("SysDragImage", true)]
+    [InlineData("DragVisualWindow", true)]
+    [InlineData("CabinetWClass", false)]
+    public void OnlyTheDraggedPictureStartsIt(string className, bool drag) => Assert.Equal(drag, DragWatch.IsDragImage(className));
+
     [Theory]
     [InlineData(0, 56)]
     [InlineData(1, 73)]
