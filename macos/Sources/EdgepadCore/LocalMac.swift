@@ -33,7 +33,6 @@ public enum LocalMac {
             .first
     }
 
-
     /// Whether a non-loopback interface in `adapters` still holds `local`: false once its interface is gone, as with Wi-Fi
     /// switched off while a cable is up.
     public static func holds(_ adapters: [Adapter], local: [UInt8]) -> Bool {

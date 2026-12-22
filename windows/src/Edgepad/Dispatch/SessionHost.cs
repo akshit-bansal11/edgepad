@@ -477,10 +477,9 @@ internal sealed class SessionHost(
             {
                 HangUpNetwork();
             }
-        System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged += (_, _) => HangUpIfAddressGone();
         };
+        System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged += (_, _) => HangUpIfAddressGone();
     }
-
 
     // With a wired network still up, switching Wi-Fi off is no "network down": the phone's own address is what has to be gone.
     private void HangUpIfAddressGone()
