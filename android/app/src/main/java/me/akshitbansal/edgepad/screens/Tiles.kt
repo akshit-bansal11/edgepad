@@ -57,6 +57,7 @@ object Tiles {
     val HAPTICS = Tile(R.drawable.ic_set_vibrate, Tone.PURPLE)
     val HINTS = Tile(R.drawable.ic_set_bulb, Tone.AMBER)
     val REDUCE_MOTION = Tile(R.drawable.ic_set_wind, Tone.TEAL)
+    val AUTO_LOCK = Tile(R.drawable.ic_lock, Tone.GREEN)
 
     // Guide & help, Advanced and About.
     val DOCUMENTATION = Tile(R.drawable.ic_file, Tone.BLUE)

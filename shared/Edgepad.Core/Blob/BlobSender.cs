@@ -25,6 +25,10 @@ internal sealed class BlobSender(
     public const int TickMs = CaptureToPhone.TickMs;
     public const int BluetoothChunksPerTick = CaptureToPhone.ChunksPerTick;
     public const int NetworkChunksPerTick = 128;
+
+    // ponytail: about 12 MB/s (1024 chunks of about 250 bytes every 20 ms) is the ceiling without a larger chunk frame,
+    // which would be a new frame type and a protocol bump. DT3 on real devices checks it reaches half the link's rate.
+    public const int BulkChunksPerTick = 1024;
     public const int BusyChunksPerTick = CaptureToPhone.BusyChunksPerTick;
     public const long InputQuietMs = CaptureToPhone.InputQuietMs;
 
@@ -70,13 +74,25 @@ internal sealed class BlobSender(
         }
     }
 
-    private int Budget(bool urgent)
+    /// <summary>
+    /// Chunks one tick may carry. While the phone is sending input it is the busy budget on every link and socket, so input
+    /// never competes with more than it does today. Only the transfer socket of a network link, with no fresh input, gets the
+    /// bulk budget; Bluetooth and the session's own socket keep theirs.
+    /// </summary>
+    internal static int ChunksPerTick(LinkKind link, bool bulk, bool inputFresh)
     {
-        if (!urgent && now() - lastInputMs() < InputQuietMs)
+        if (inputFresh)
         {
             return BusyChunksPerTick;
         }
 
-        return link == LinkKind.Bluetooth ? BluetoothChunksPerTick : NetworkChunksPerTick;
+        if (link == LinkKind.Bluetooth)
+        {
+            return BluetoothChunksPerTick;
+        }
+
+        return bulk ? BulkChunksPerTick : NetworkChunksPerTick;
     }
+
+    private int Budget(bool urgent) => ChunksPerTick(link, bulk: false, inputFresh: !urgent && now() - lastInputMs() < InputQuietMs);
 }

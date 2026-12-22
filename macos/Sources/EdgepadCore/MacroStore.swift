@@ -91,10 +91,15 @@ public struct MacroFolder: Equatable {
 ///
 /// Reads fail closed: a file that cannot be read gives an empty list, never a guess.
 public final class MacroStore {
-    /// A 5x3 grid on the phone. Fifteen is also exactly what one TEXT frame can name: 15 x `maxNameBytes` plus 14
-    /// separators is 254 of the 255 a payload holds, so a full list always reaches the phone labelled. The number
-    /// is not a coincidence and must not be raised without cutting the name budget to match.
-    public static let maxMacros = 15
+    /// The most macros kept. A phone that pages (FEATURE macrolist) reaches every one by its index through TEXT 53 to
+    /// 56; an older phone sees the first `legacySlots`. Three digits, so an icon chunk's header stays inside
+    /// `MacroIconChunks.chunkBytes`' margin.
+    public static let maxMacros = 1000
+
+    /// The old 5x3 grid: the macros TEXT MACROS names and the ACTION macro blocks reach. Fifteen is exactly what one
+    /// TEXT frame can name: 15 x `maxNameBytes` plus 14 separators is 254 of the 255 a payload holds, so a full grid
+    /// always reaches the phone labelled. It must not be raised without cutting the name budget to match.
+    public static let legacySlots = 15
 
     /// A name's budget in UTF-8 bytes rather than characters. Bytes are what the frame's single length byte
     /// counts, and sixteen accented or emoji characters weigh far more than sixteen letters, so a cap in
@@ -199,13 +204,14 @@ public final class MacroStore {
     }
 
     /// Appends one macro from the phone's pick, as an `AppAddStatus`. Only `added` changed anything; every other answer
-    /// leaves the file and the list alone. The target is never the phone's: see the type's comment.
-    public func tryAdd(_ macro: Macro) -> AppAddStatus {
+    /// leaves the file and the list alone. The target is never the phone's: see the type's comment. `cap` is how many
+    /// macros the phone that picked it can show.
+    public func tryAdd(_ macro: Macro, cap: Int = MacroStore.maxMacros) -> AppAddStatus {
         writing.lock()
         defer { writing.unlock() }
         let current = macros
         let currentFolders = folders
-        guard current.count < MacroStore.maxMacros else { return .full }
+        guard current.count < cap else { return .full }
         guard let clean = MacroStore.clean([macro], folders: currentFolders).first else { return .failed }
         // After `clean`, so the comparison is between what would be stored and what is. Only an open can be the same
         // twice: two shortcuts or texts alike are the owner's to have.
@@ -460,9 +466,10 @@ public final class MacroStore {
     public func names() -> String {
         var text = ""
         var bytes = 0
-        for macro in macros {
+        for macro in macros.prefix(MacroStore.legacySlots) {
             // Whole names only, counted in UTF-8 bytes: the length byte counts encoded bytes, and a frame that
-            // stopped mid-character would be a protocol error, not a short list.
+            // stopped mid-character would be a protocol error, not a short list. The old grid only: a phone that
+            // pages asks for the rest by TEXT 53.
             let size = macro.name.utf8.count + (text.isEmpty ? 0 : 1)
             if bytes + size > MacroStore.maxNamesBytes {
                 break
@@ -775,9 +782,19 @@ public enum MacroIconChunks {
     /// The side to render for a WANT_ICONS payload: decimal text, anything else is the default, clamped to `max`
     /// and rounded up to a tier.
     public static func snap(_ payload: String, max: Int) -> Int {
-        let asked = Int(payload).flatMap { $0 > 0 ? $0 : nil } ?? defaultSize
-        let capped = min(asked, max)
+        snap(Int(payload) ?? 0, max: max)
+    }
+
+    /// `snap` for a side already read; 0 or less means `defaultSize`.
+    public static func snap(_ side: Int, max: Int) -> Int {
+        let capped = min(side > 0 ? side : defaultSize, max)
         return tiers.first { $0 >= capped } ?? tiers[tiers.count - 1]
+    }
+
+    /// The slots an icon run sends, of a list of `count`: those a TEXT 56 `asked` for, or for a WANT_ICONS (nil) the
+    /// old grid's first `MacroStore.legacySlots`, the only ones an older phone draws. A slot past the list is left out.
+    public static func slots(count: Int, asked: [Int]?) -> [Int] {
+        (asked ?? Array(0..<MacroStore.legacySlots)).filter { $0 < count }
     }
 
     /// The most an icon of this side may weigh on the wire: 24 KiB up to 128 px, growing with the side above that
@@ -793,8 +810,9 @@ public enum MacroIconChunks {
     }
 
     /// How much base64 rides in one frame. A payload is 255 bytes and the rest is the "slot/chunk/chunks/" header:
-    /// two digits of slot and three of chunk count at most is eleven characters, so 240 leaves four to spare. If
-    /// the count or this number moves, check them together; a header that outgrew the margin costs a truncated icon.
+    /// three digits of slot and three of chunk count at most is twelve characters, so 240 leaves three to spare. If
+    /// the slot, the count or this number moves, check them together; a header that outgrew the margin costs a
+    /// truncated icon.
     public static let chunkBytes = 240
 
     /// Empty for no bytes, rather than one empty frame, which would reach the phone as a finished icon of nothing.

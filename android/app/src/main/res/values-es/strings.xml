@@ -559,6 +559,11 @@
   <string name="unavailable_no_permission">El portátil aún no lo ha permitido.</string>
   <string name="capture_recording_laptop">Grabando en el portátil</string>
   <string name="xfer_send">Enviar un archivo</string>
+  <string name="xfer_send_folder">Enviar una carpeta</string>
+  <string name="xfer_folders_need_both">Las subcarpetas necesitan Edgepad 5.5 en ambos dispositivos.</string>
+  <string name="xfer_folder_too_many">Esta carpeta tiene demasiados archivos para enviar</string>
+  <string name="xfer_folder_skipped">No enviados de esta carpeta: %1$d</string>
+  <string name="xfer_folder_empty">Esta carpeta no tiene archivos para enviar</string>
   <string name="xfer_sending">Enviando %1$s · %2$d%%</string>
   <string name="xfer_receiving">Recibiendo %1$s · %2$d%%</string>
   <string name="xfer_done">Guardado %1$s</string>
@@ -607,6 +612,9 @@
   <string name="notify_channel">Notificaciones del portátil</string>
   <string name="notify_setting">Mostrar notificaciones del portátil</string>
   <string name="notify_setting_hint">Las notificaciones del portátil necesitan el mismo interruptor activado en el menú de Edgepad del portátil.</string>
+  <string name="phone_notify_setting">Enviar notificaciones del teléfono al portátil</string>
+  <string name="phone_notify_access">Edgepad necesita acceso a las notificaciones; si Android lo bloquea, toca ⋮ en la información de la app de Edgepad y elige Permitir ajustes restringidos.</string>
+  <string name="auto_lock">Bloquear el portátil si el teléfono se desconecta</string>
   <string name="whats_new_title">Novedades</string>
   <string name="whats_new_done">Cerrar</string>
   <string name="whats_new_542_looks">Cada superposición tiene estilos nuevos, con su propia fuente, tamaño, diseño y colores.</string>
@@ -615,6 +623,8 @@
   <string name="macros_all">Todas</string>
   <string name="macros_scene_launch">Abrir todas</string>
   <string name="macros_scene_chip">Escena %1$s</string>
+  <string name="macros_search_hint">Buscar macros</string>
+  <string name="macros_no_match">Ninguna macro coincide</string>
   <string name="surface_next_player">Reproductor siguiente</string>
   <string name="surface_previous_player">Reproductor anterior</string>
   <string name="annotate_tool_shapes">Formas</string>

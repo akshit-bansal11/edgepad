@@ -296,12 +296,12 @@ else
   tail -n 40 "$OUT/build-linux.txt" >&2 || true
   rec FAIL build-linux "dotnet publish failed, see build-linux.txt"
 fi
-APK="$REPO_ROOT/android/app/build/outputs/apk/debug/app-debug.apk"
-if (cd android && ./gradlew --no-daemon assembleDebug) >"$OUT/build-apk.txt" 2>&1 && [ -f "$APK" ]; then
+APK="$REPO_ROOT/android/app/build/outputs/apk/direct/debug/app-direct-debug.apk"
+if (cd android && ./gradlew --no-daemon assembleDirectDebug) >"$OUT/build-apk.txt" 2>&1 && [ -f "$APK" ]; then
   rec PASS build-apk
 else
   tail -n 40 "$OUT/build-apk.txt" >&2 || true
-  rec FAIL build-apk "gradle assembleDebug failed, see build-apk.txt"
+  rec FAIL build-apk "gradle assembleDirectDebug failed, see build-apk.txt"
 fi
 
 # ---- 5. old build ----

@@ -6,12 +6,15 @@ using Edgepad.Foreground;
 using Edgepad.Macros;
 using Edgepad.Media;
 using Edgepad.Net;
+using Edgepad.Notify;
 using Edgepad.Platform;
 using Edgepad.Power;
 using Edgepad.Protocol;
+using Edgepad.Security;
 using Edgepad.Transfer;
 using Edgepad.Trust;
 using Edgepad.Ui;
+using Edgepad.Wake;
 
 namespace Edgepad.Bluetooth;
 
@@ -40,6 +43,9 @@ internal sealed class LinuxSession : IDisposable
     private readonly Action<LinuxSession> onEnded;
     private readonly Func<LinuxSession, LinuxSession?> liveFor;
     private int disposed;
+
+    // How this session ended as a SessionEnd, or -1 for a lost link: the first of GOODBYE and this laptop's own hang-up wins.
+    private int endedAs = -1;
     private Action<bool>? inputState;
     private Action<string?>? playingObserver;
     private Action<string>? sendPower;
@@ -47,6 +53,7 @@ internal sealed class LinuxSession : IDisposable
     private PowerReporter? power;
     private ForegroundReporter? foreground;
     private volatile NotificationMonitor? notifications;
+    private Action? phoneNotify;
     private DashboardLink? dashboard;
 
     // Which icon run may still send: each WANT_ICONS and Dispose move it on, and a run that sees it moved stops.
@@ -122,6 +129,31 @@ internal sealed class LinuxSession : IDisposable
     public string Address { get; }
 
     public void Start() => thread.Start();
+
+    /// <summary>How the session ended: <see cref="SessionEnd.Lost"/> unless the phone said GOODBYE or <see cref="End"/> named another cause.</summary>
+    internal SessionEnd EndedAs
+    {
+        get
+        {
+            var cause = Volatile.Read(ref endedAs);
+            return cause >= 0 ? (SessionEnd)cause : SessionEnd.Lost;
+        }
+    }
+
+    /// <summary>Wi-Fi or USB carries the session, not Bluetooth.</summary>
+    internal bool OnNetwork => link.Kind == LinkKind.Network;
+
+    /// <summary>The laptop address a network link came in on; null on Bluetooth.</summary>
+    internal System.Net.IPAddress? LocalAddress => (link as Edgepad.Network.NetworkLink)?.LocalAddress;
+
+    /// <summary>Ends the session as <paramref name="cause"/>, unless it already has one.</summary>
+    internal void End(SessionEnd cause)
+    {
+        Mark(cause);
+        Dispose();
+    }
+
+    private void Mark(SessionEnd cause) => _ = Interlocked.CompareExchange(ref endedAs, (int)cause, -1);
 
     /// <summary>The phone's SET NOTIFY. Nothing before the handshake: the monitor does not exist yet.</summary>
     public void SetNotify(bool on) => notifications?.SetPhone(on);
@@ -216,20 +248,24 @@ internal sealed class LinuxSession : IDisposable
                 LinuxTransfers.Arrived,
                 progress: LinuxTransfers.OnProgress,
                 failed: LinuxTransfers.OnFailed,
-                pausedChanged: LinuxTransfers.OnPaused);
+                pausedChanged: LinuxTransfers.OnPaused,
+                bigFiles: () => dispatcher.BigFilesOn,
+                bluetooth: link.Kind == LinkKind.Bluetooth,
+                folders: () => dispatcher.FoldersOn);
             dispatcher.Transfers = incoming;
             receiver = incoming;
-            var outgoing = new TransferSender(SendTransfer, link.Kind, () => dispatcher.LastInputMs, ended.Token, pausedChanged: LinuxTransfers.OnPaused);
+            var outgoing = new TransferSender(SendTransfer, link.Kind, () => dispatcher.LastInputMs, ended.Token, pausedChanged: LinuxTransfers.OnPaused, onBulkSocket: OnBulkSocket, bigFiles: () => dispatcher.BigFilesOn);
             dispatcher.Sending = outgoing;
             fileSender = outgoing;
 
             // The files the owner sends go through one queue per session, so the session ending ends a held batch too.
             queue = new SendQueue(
-                (path, _, cancel) => Task.Run(() => (XferCode?)SendFile(path, LinuxTransfers.Feed.Bytes, cancel), CancellationToken.None),
+                (path, size, cancel) => SendQueued(Edgepad.Transfer.SendItem.Of(path), size, cancel),
                 LinuxTransfers.Feed,
                 path => File.Exists(path) ? new FileInfo(path).Length : null,
                 outgoing.Pause,
                 outgoing.Resume,
+                SendQueued,
                 ended.Token);
 
             dispatcher.PadStatusReply = status => frames.Send(new Text((byte)TextKind.PadStatus, status));
@@ -253,6 +289,33 @@ internal sealed class LinuxSession : IDisposable
                 report = frame => frames.Send(dash.Annotate(frame));
             }
 
+            // A phone that pages the list (FEATURE macrolist) is not sent the old grid's TEXT 44; it asks by TEXT 53 and 56.
+            var reportAll = report;
+            report = frame =>
+            {
+                if (frame is not Text { Kind: (byte)TextKind.MacroInfo } || !dispatcher.MacroListOn)
+                {
+                    reportAll(frame);
+                }
+            };
+            // TEXT 51 follows every TEXT 9, so a wake switch turned on while linked gives the phone the address at once. Only
+            // while the switch is on, only to this admitted phone's network link, never logged.
+            var reportFeatures = report;
+            report = frame =>
+            {
+                reportFeatures(frame);
+                if (frame is Text { Kind: (byte)TextKind.Features } && LocalMac.Announce(link, WakeSetting.Shared.Enabled) is { } mac)
+                {
+                    reportFeatures(mac);
+                }
+            };
+            dispatcher.OffersMacroList = true;
+            dispatcher.MacroListAsk = (start, folder, query) =>
+            {
+                var store = macros();
+                frames.Send(new Text((byte)TextKind.MacroPage, MacroWire.Page(store.Macros, store.Folders, start, folder, query)));
+            };
+            dispatcher.MacroIconsAsk = (side, indexes) => StartIcons(MacroIconChunks.Snap(side, LinuxMacroIcons.MaxSize), indexes);
             dispatcher.MacroWatch = startReporting(report, () => dispatcher.LastInputMs);
             dashboard?.Start();
 
@@ -307,6 +370,14 @@ internal sealed class LinuxSession : IDisposable
             // Notification forwarding: no bus connection until the tray switch is on and the phone sent SET NOTIFY 1.
             notifications = new NotificationMonitor((label, data) => sender.Send(BlobKind.Notification, label, data));
 
+            // Phone notifications (BLOB 9): taken only while the tray switch is on, which is also when TEXT 9 names phonenotify.
+            phoneNotify = () => dispatcher.ShowPhoneNotification = PhoneNotifySetting.Shared.Enabled ? ShowPhoneNotification : null;
+            PhoneNotifySetting.Changed += phoneNotify;
+            phoneNotify();
+
+            // Auto-lock: GOODBYE marks this end as meant, so it never locks. CONTROL 15 is the host's (dispatcher.AutoLock).
+            dispatcher.Goodbye = () => Mark(SessionEnd.Goodbye);
+
             // The apps the phone may pick from: a pick is a token into a list built here, never a path from the phone.
             dispatcher.Apps = new AppPicker(new DesktopEntryCatalog(), macros(), sender, ended.Token);
 
@@ -339,7 +410,7 @@ internal sealed class LinuxSession : IDisposable
                 {
                     // Answered here rather than in the dispatcher, for the same reason PONG is: the reply goes back
                     // down this socket, and the dispatcher holds no reference to it.
-                    StartIcons(MacroIconChunks.Snap(want.Value, LinuxMacroIcons.MaxSize));
+                    StartIcons(MacroIconChunks.Snap(want.Value, LinuxMacroIcons.MaxSize), null);
                 }
                 else
                 {
@@ -378,6 +449,11 @@ internal sealed class LinuxSession : IDisposable
                 if (inputState is { } handler)
                 {
                     UinputAccess.Changed -= handler;
+                }
+
+                if (phoneNotify is { } follow)
+                {
+                    PhoneNotifySetting.Changed -= follow;
                 }
 
                 if (playingObserver is { } observer)
@@ -491,9 +567,10 @@ internal sealed class LinuxSession : IDisposable
         }
     }
 
-    /// <summary>A file-transfer frame from either socket. Only these four reach here, and the receiver and sender hold their own locks.</summary>
+    /// <summary>A file-transfer frame from either socket. Only these four and TEXT 50 reach here, and the receiver and sender hold their own locks.</summary>
     internal void TakeTransfer(Frame frame) => _ = frame switch
     {
+        Text f => receiver?.TakeFolder(f.Value) ?? false,
         XferBegin f => receiver?.Take(f) ?? false,
         XferChunk f => receiver?.Take(f) ?? false,
         XferEnd f => receiver?.Take(f) ?? false,
@@ -501,8 +578,20 @@ internal sealed class LinuxSession : IDisposable
         _ => false,
     };
 
-    /// <summary>Sends <paramref name="path"/> to the phone and blocks until it ends; never call it on the read thread.</summary>
-    private XferCode SendFile(string path, Action<ulong> progress, CancellationToken cancel)
+    /// <summary>Announces a folder to the phone before its first file (TEXT 50), then sends the file under its wire name on a worker thread.</summary>
+    private Task<XferCode?> SendQueued(SendItem item, ulong size, CancellationToken cancel)
+    {
+        if (item.Announce is { Sent: false } announce)
+        {
+            SendTransfer(new Text((byte)TextKind.XferFolder, announce.Format()));
+            announce.Sent = true;
+        }
+
+        return Task.Run(() => (XferCode?)SendFile(item, LinuxTransfers.Feed.Bytes, cancel), CancellationToken.None);
+    }
+
+    /// <summary>Sends <paramref name="item"/> to the phone and blocks until it ends; never call it on the read thread.</summary>
+    private XferCode SendFile(SendItem item, Action<ulong> progress, CancellationToken cancel)
     {
         if (fileSender is not { } current)
         {
@@ -510,10 +599,16 @@ internal sealed class LinuxSession : IDisposable
         }
 
         var id = (byte)((uint)Interlocked.Increment(ref transferId) % 255 + 1);
-        return current.Send(path, id, progress, cancel);
+        return current.Send(item.Path, id, progress, item.WireName, cancel);
     }
 
-    /// <summary>Adds files to the batch going to the phone. False before the handshake has built the queue.</summary>
+    /// <summary>When someone last used the phone's pointer, keys or pad, on Environment.TickCount64.</summary>
+    internal long LastUsedMs => dispatcher.LastUsedMs;
+
+    /// <summary>
+    /// Adds files and folders to the batch going to the phone. A folder goes only when the phone named FEATURE folders; otherwise
+    /// the owner is told and nothing of it is sent. False before the handshake has built the queue.
+    /// </summary>
     internal bool Enqueue(IReadOnlyList<string> paths)
     {
         if (queue is not { } current)
@@ -521,7 +616,37 @@ internal sealed class LinuxSession : IDisposable
             return false;
         }
 
-        current.Enqueue(paths);
+        List<SendItem> items = [];
+        foreach (var path in paths)
+        {
+            if (!Directory.Exists(path))
+            {
+                items.Add(SendItem.Of(path));
+            }
+            else if (!dispatcher.FoldersOn)
+            {
+                Notifier.Send(LinuxStrings.App_Name, LinuxStrings.Send_FoldersNeedUpdate);
+            }
+            else if (FolderWalker.Walk(path) is var plan && plan.TooMany)
+            {
+                Notifier.Send(LinuxStrings.App_Name, Say.Format(LinuxStrings.Send_FolderTooMany, WirePath.MaxFiles));
+            }
+            else
+            {
+                if (plan.Skipped > 0)
+                {
+                    Notifier.Send(LinuxStrings.App_Name, Say.Format(LinuxStrings.Send_FolderSkipped, plan.Skipped));
+                }
+
+                items.AddRange(plan.Items);
+            }
+        }
+
+        if (items.Count > 0)
+        {
+            current.Enqueue(items);
+        }
+
         return true;
     }
 
@@ -554,6 +679,37 @@ internal sealed class LinuxSession : IDisposable
         }
 
         (bulk is { bulkLive: true } ? bulk.frames : frames).Send(frame);
+    }
+
+    private bool OnBulkSocket()
+    {
+        lock (bulkGate)
+        {
+            return bulkOwner is { bulkLive: true };
+        }
+    }
+
+    /// <summary>Shows one phone notification. Its Reply keeps only the phone's id for it, never what was shown.</summary>
+    private void ShowPhoneNotification(PhoneNotification notification)
+    {
+        var bare = notification with { App = "", Title = "", Body = "" };
+        Notifier.ShowPhone(
+            notification,
+            notification.CanReply ? () => Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = ReplyAsync(bare)) : null,
+            ended.Token);
+    }
+
+    /// <summary>
+    /// On the UI thread: asks for the reply and sends it as TEXT 52 only when Send is pressed, and only to this session
+    /// while it lasts: a reply to an ended one is dropped, never sent to whichever phone came next.
+    /// </summary>
+    private async Task ReplyAsync(PhoneNotification bare)
+    {
+        if (await Dialogs.Ask(LinuxStrings.Notify_Reply, LinuxStrings.Notify_Send, NotifyMessage.MaxBodyCodePoints) is { } text
+            && !ended.IsCancellationRequested)
+        {
+            Guarded(() => frames.Send(new Text((byte)TextKind.NotifyReply, bare.Reply(text))));
+        }
     }
 
     private static void Guarded(Action send)
@@ -620,9 +776,10 @@ internal sealed class LinuxSession : IDisposable
     /// Sends the icons from a pool thread, never the read loop: the phone asks as soon as it connects and whenever
     /// the list changes, so a macro tapped then would otherwise wait behind every icon's rendering. A newer
     /// WANT_ICONS supersedes this run, and Dispose ends it. Not the platform's worker thread: a long icon run would
-    /// hold up the volume and mute jobs queued behind it.
+    /// hold up the volume and mute jobs queued behind it. A TEXT 56 supersedes a run too; <paramref name="asked"/> is its
+    /// indexes, or null for WANT_ICONS (the old grid).
     /// </summary>
-    private void StartIcons(int size)
+    private void StartIcons(int size, IReadOnlyList<int>? asked)
     {
         var run = Interlocked.Increment(ref iconRun);
         _ = Task.Run(async () =>
@@ -630,8 +787,8 @@ internal sealed class LinuxSession : IDisposable
             // Nothing may escape a pool thread.
             try
             {
-                SendIcons(run, size);
-                await SendSiteIcons(run, size).ConfigureAwait(false);
+                SendIcons(run, size, asked);
+                await SendSiteIcons(run, size, asked).ConfigureAwait(false);
             }
             catch (Exception e) when (e is IOException or ObjectDisposedException or OperationCanceledException)
             {
@@ -649,11 +806,11 @@ internal sealed class LinuxSession : IDisposable
     /// <paramref name="run"/> is the current run. An icon that cannot be read is not sent, and its button keeps its name.
     /// A link macro's site icon is sent here when it was fetched before.
     /// </summary>
-    private void SendIcons(int run, int size)
+    private void SendIcons(int run, int size, IReadOnlyList<int>? asked)
     {
         var store = macros();
         var current = store.Macros;
-        for (var slot = 0; slot < current.Count; slot++)
+        foreach (var slot in MacroIconChunks.Slots(current.Count, asked))
         {
             // Before each render too, so a superseded run stops reading icons nobody will be sent.
             if (Volatile.Read(ref iconRun) != run)
@@ -680,11 +837,11 @@ internal sealed class LinuxSession : IDisposable
     /// The second pass, after every icon already on this laptop went: the site icons of link macros not fetched yet, one
     /// request at a time, each sent as it arrives. Off the read loop like the first pass, and ended by the same run.
     /// </summary>
-    private async Task SendSiteIcons(int run, int size)
+    private async Task SendSiteIcons(int run, int size, IReadOnlyList<int>? asked)
     {
         var store = macros();
         var current = store.Macros;
-        for (var slot = 0; slot < current.Count; slot++)
+        foreach (var slot in MacroIconChunks.Slots(current.Count, asked))
         {
             var macro = current[slot];
             if (Volatile.Read(ref iconRun) != run)

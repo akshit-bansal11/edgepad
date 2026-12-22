@@ -322,8 +322,8 @@ final class TransferPanel: NSObject {
 }
 
 /// The three palettes of the card: the laptop's dark (card `#1B1C20`, line `#2B2D33`, accent `#4DA3FF`) and, in a
-/// light appearance, the system's own colours with the accent `#0068D6`.
-private enum TransferColors {
+/// light appearance, the system's own colours with the accent `#0068D6`. The drop circle fills with the accent too.
+enum TransferColors {
     static func rgb(_ value: UInt32) -> NSColor {
         NSColor(
             srgbRed: CGFloat((value >> 16) & 0xFF) / 255, green: CGFloat((value >> 8) & 0xFF) / 255,

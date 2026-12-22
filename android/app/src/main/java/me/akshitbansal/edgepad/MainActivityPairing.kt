@@ -19,8 +19,11 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_BLUETOOTH
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_CAMERA
+import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_DISCOVERABLE
+import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_HID
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_LOCAL_NETWORK
 import me.akshitbansal.edgepad.MainActivity.Screen
+import me.akshitbansal.edgepad.hid.HidPairing
 import me.akshitbansal.edgepad.link.AddressProblem
 import me.akshitbansal.edgepad.link.BluetoothAccess
 import me.akshitbansal.edgepad.link.BluetoothTapHint
@@ -225,6 +228,34 @@ internal fun MainActivity.askPermission() {
     permissionReason = R.string.permission_needed
     picker.setMessage(getString(permissionReason))
     requestPermissions(arrayOf(permission), REQUEST_BLUETOOTH)
+}
+
+/**
+ * The keyboard and mouse page's permissions, asked only from that page. Once refused, Android stops asking, so the
+ * page's Allow opens the app's system settings instead, where they still can be granted.
+ */
+internal fun MainActivity.askHid() {
+    val wanted = HidPairing.permissions()
+    if (wanted.isEmpty()) return
+    if (hidRefused) {
+        openAppSettings()
+    } else {
+        requestPermissions(wanted, REQUEST_HID)
+    }
+}
+
+/** Asks Android to make the phone discoverable; the seconds it granted come back to [activityResult]. */
+internal fun MainActivity.askDiscoverable() {
+    try {
+        @Suppress("DEPRECATION")
+        startActivityForResult(HidPairing.discoverable(), REQUEST_DISCOVERABLE)
+    } catch (e: ActivityNotFoundException) {
+        Log.w("Edgepad", "No activity to make the phone discoverable", e)
+        openBluetoothSettings()
+    } catch (e: SecurityException) {
+        Log.w("Edgepad", "Not allowed to make the phone discoverable", e)
+        askHid()
+    }
 }
 
 /** Some builds have no Bluetooth page to open; the app's own page is the nearest thing. */
@@ -613,6 +644,8 @@ internal fun MainActivity.remember(laptop: Laptop) {
             port = network?.port ?: 0,
         )
     saved = rememberLaptop(saved, entry, first = laptop === selected)
+    // A retry goes to every address this laptop is known by, not only the one that just went away with its network.
+    if (network != null) saved.firstOrNull { it.isIn(entry.keys) }?.networkTarget()?.let { laptop.target = it }
 }
 
 /** Devices follows every laptop's state, the selected one's or not. */

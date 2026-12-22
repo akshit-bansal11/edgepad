@@ -196,6 +196,12 @@ class Settings(
     /** Forward the laptop's notifications to this phone, when the laptop offers to. */
     var notifyForward by flag("notifyForward", false)
 
+    /** Send this phone's notifications to a laptop that shows them. Needs notification access too. */
+    var phoneNotify by flag("phoneNotify", false)
+
+    /** Ask a laptop that names autolock to lock itself when this phone's link drops without a goodbye. */
+    var autoLock by flag("autoLock", false)
+
     /** Round volume, brightness and mic to a multiple of 5 when the finger lifts. */
     var snap by flag("snap", false)
 

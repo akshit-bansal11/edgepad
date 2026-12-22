@@ -85,7 +85,9 @@ class ClipboardLinks(
         val link = laptop.link ?: return null
         shares.firstOrNull { it.link === link }?.let { return it }
         val ended = { !link.connected }
-        val sender = BlobSender(link::send, laptop.kind, link::lastInputMs, ended, backlog = link::queued)
+        // The link's own lock, which a phone notification's blob takes too.
+        val sender =
+            BlobSender(link::send, laptop.kind, link::lastInputMs, ended, backlog = link::queued, lock = link.id)
         val sync = syncFor(surface, sender, allowed, ended)
         routes.attach(link, BlobRoutes.Lane.CLIPBOARD) { frame -> sync.take(frame) }
         return Share(link, sync).also { shares.add(it) }

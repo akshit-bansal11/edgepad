@@ -46,6 +46,7 @@
     <item>Suas respostas</item>
     <item>Seus interruptores</item>
     <item>ID do dispositivo</item>
+    <item>Notificações do celular</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>Toques, teclas, texto que você digita, traços do gamepad e da caneta, e botões como volume e brilho. Somente enquanto um notebook estiver conectado.</item>
@@ -55,6 +56,7 @@
     <item>O PIN que você digita, e Aprovar ou Negar para um pedido de permissão de uma ferramenta de IA.</item>
     <item>Notificações, Modo desenvolvedor, onde as capturas são salvas, tamanho e cor da caneta, e se o app em primeiro plano deve ser informado.</item>
     <item>Um ID diferente para cada notebook, então parear de novo substitui o pareamento antigo.</item>
+    <item>O nome do app, o título e um texto curto das notificações novas, somente se você ativar Enviar notificações do celular para o notebook e a chave do notebook também estiver ativada. Nunca salvos nem registrados.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>O que o notebook está fazendo</item>
@@ -74,6 +76,8 @@
   </string-array>
   <string name="uses_local_key">Dados deste próprio celular</string>
   <string name="uses_local_value">Os dados de bateria, memória, armazenamento e conexão na página Sistema são lidos neste celular, somente enquanto essa página estiver aberta, e nunca são enviados a lugar algum.</string>
+  <string name="uses_speech_key">Reconhecimento de voz</string>
+  <string name="uses_speech_value">O reconhecimento de voz é feito pelo reconhecedor do próprio celular; o Edgepad não tem permissão de microfone.</string>
 
   <string-array name="uses_net_keys">
     <item>Verificação de atualização</item>

@@ -1,0 +1,56 @@
+# Transfer wire vectors (5.5.0), read by the C#, Kotlin and Swift suites. One line per case:
+#
+#     CODEC arguments => expected
+#
+# Lines starting with # and blank lines are ignored. The line is cut at the FIRST " => ". Everything after "CODEC " up to
+# that is the arguments; everything after it is the expected text, compared exactly. The escapes and markers are those of
+# macro-vectors.txt.
+
+# BLOCKDIGEST blockBytes data => digest: the file digest with bigfiles in force. The data (hex, "-" for none) is cut into
+# blocks of blockBytes, the last one short; the digest is SHA-256 over the SHA-256 of each block, joined in order. No data
+# is no blocks, so its digest is SHA-256 of nothing. Real transfers use 8 MiB blocks; 4 keeps the cases small.
+BLOCKDIGEST 4 - => e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+BLOCKDIGEST 4 616263 => 4f8b42c22dd3729b519ba6f68d2da7cc5b2d606d05daed5ad5128cc03e6c6358
+BLOCKDIGEST 4 61626364 => 7e9c158ecd919fa439a7a214c9fc58b85c3177fb1613bdae41ee695060e11bc6
+BLOCKDIGEST 4 6162636465 => bafb9e4a16b0f3da98f78d6e1e0ff1a9e086515e1539943e12fb2ef872d7c7f5
+BLOCKDIGEST 4 6162636465666768696a6b6c => 7219cf750a39d22297eb7b9f18777f6f3ca997a713af8427409fdcee612e42eb
+
+# WIREPATH input => output: the safe relative path of a file inside a folder the other device sends (the XFER_BEGIN name), or
+# <none> when it is refused. Escapes and markers are those of macro-vectors.txt. Segments split on "/"; each goes through the
+# file-name rules of filenames.txt (invalid characters become "_", trailing dots and spaces go). Refused: empty input; more
+# than 247 UTF-8 bytes; more than 16 segments; an empty, "." or ".." segment (so a leading, trailing or doubled "/"); a segment
+# with a colon, a backslash or a control character; a segment that is a Windows device name (CON, NUL, COM1, with or without
+# an extension) or empty once cleaned. A file name alone is allowed.
+WIREPATH a.txt => a.txt
+WIREPATH Photos/2026/trip.jpg => Photos/2026/trip.jpg
+WIREPATH Top/sub/deeper/file.tar.gz => Top/sub/deeper/file.tar.gz
+WIREPATH Ünï cödé/日本語.txt => Ünï cödé/日本語.txt
+WIREPATH Top/na<me?.txt => Top/na_me_.txt
+WIREPATH Top/trailing. => Top/trailing
+WIREPATH <empty> => <none>
+WIREPATH Top/../x => <none>
+WIREPATH ../x => <none>
+WIREPATH Top/./x => <none>
+WIREPATH Top/.. => <none>
+WIREPATH /etc/passwd => <none>
+WIREPATH Top/ => <none>
+WIREPATH Top//x => <none>
+WIREPATH Top\\x => <none>
+WIREPATH C:/x => <none>
+WIREPATH Top/C:x => <none>
+WIREPATH Top/a\u{7}b => <none>
+WIREPATH Top/a\nb => <none>
+WIREPATH Top/... => <none>
+WIREPATH Top/CON => <none>
+WIREPATH Top/con.txt => <none>
+WIREPATH Top/Nul.tar.gz => <none>
+WIREPATH COM1/x => <none>
+WIREPATH Top/CONSOLE => Top/CONSOLE
+# 16 segments are the most.
+WIREPATH a/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p => a/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p
+WIREPATH a/b/c/d/e/f/g/h/i/j/k/l/m/n/o/p/q => <none>
+# 247 bytes are the most: 100 + 1 + 100 + 1 + 45, then one more.
+WIREPATH aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+WIREPATH aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa => <none>
+# Each segment is cut to 120 bytes by the file-name rules.
+WIREPATH aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/x => aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/x

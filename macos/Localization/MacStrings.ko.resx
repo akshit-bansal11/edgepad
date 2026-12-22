@@ -156,6 +156,9 @@
   <data name="Menu_DailyUpdates" xml:space="preserve">
     <value>매일 업데이트 확인</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>휴대전화 알림 표시</value>
+  </data>
   <data name="Menu_SendFile" xml:space="preserve">
     <value>파일 보내기…</value>
   </data>
@@ -255,8 +258,17 @@
   <data name="Status_Received" xml:space="preserve">
     <value>{0}을(를) Downloads/Edgepad에 받았습니다</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>파일만 보낼 수 있으며 폴더는 보낼 수 없습니다</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>하위 폴더는 두 기기 모두 Edgepad 5.5가 필요합니다.</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>이 폴더에는 파일이 20,000개가 넘습니다</value>
+  </data>
+  <data name="Status_FolderSkipped" xml:space="preserve">
+    <value>이 폴더에서 보내지 않은 항목: {0}</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>이 폴더에는 보낼 파일이 없습니다</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>신뢰한 휴대전화를 등록 해제했습니다. {0}초 후 새 휴대전화를 받을 수 있습니다</value>
@@ -604,6 +616,9 @@
   <data name="Macro_Count" xml:space="preserve">
     <value>{1}개 중 {0}개</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>매크로 검색</value>
+  </data>
   <data name="Macro_NameLeft" xml:space="preserve">
     <value>이름 · {0} 남음</value>
   </data>
@@ -791,6 +806,12 @@
   <data name="Note_PairAgain" xml:space="preserve">
     <value>{0}을(를) 다시 페어링해야 해요. 휴대전화에서 페어링하세요.</value>
   </data>
+  <data name="Note_Reply" xml:space="preserve">
+    <value>답장</value>
+  </data>
+  <data name="AutoLock_Countdown" xml:space="preserve">
+    <value>{0}초 후 이 Mac이 잠깁니다</value>
+  </data>
   <data name="Macro_Kind" xml:space="preserve">
     <value>종류</value>
   </data>
@@ -844,5 +865,17 @@
   </data>
   <data name="Macro_NothingToDo" xml:space="preserve">
     <value>{0}에 키나 텍스트가 없습니다.</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>드롭 원</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>{0}(으)로 보내기</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>휴대폰으로 이 Mac을 잠자기에서 깨우기</value>
+  </data>
+  <data name="Wake_Mac" xml:space="preserve">
+    <value>휴대폰으로 이 Mac을 깨우려면 시스템 설정에서 '네트워크 접근 시 깨우기'를 켜세요. 노트북은 배터리 > 옵션, 데스크탑은 에너지에 있습니다.</value>
   </data>
 </root>

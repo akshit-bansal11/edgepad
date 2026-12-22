@@ -42,6 +42,12 @@ interface LinkTransport {
     /** The device id to send as TEXT 43 once the laptop has taken this phone; null on a link that sends none. */
     val deviceId: String? get() = null
 
+    /**
+     * The link id to send as TEXT 58, so auto-lock knows this phone when it changes to another kind of link; null on a
+     * network link, whose address already is that id. Read on the link thread: the first one ever is written to disk.
+     */
+    fun linkId(): String? = null
+
     fun close()
 }
 

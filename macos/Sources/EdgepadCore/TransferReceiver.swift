@@ -22,10 +22,20 @@ public final class TransferReceiver {
     /// `.rejected`, `.cancelled` by either end, `.timedOut` for a silent or over-held sender, `.sessionEnded`).
     public var ended: ((_ name: String, _ code: XferCode) -> Void)?
 
+    /// Told the sender's promise about a folder whose files follow (TEXT XFER_FOLDER), unless it is over a cap.
+    public var folderAnnounced: ((FolderAnnouncement) -> Void)?
+
     private final class Active {
         let id: UInt8
         let size: UInt64
         let name: String
+        /// What names the part and tells a begin of the same file from another: the file name, or a hash of a folder
+        /// file's whole path.
+        let key: String
+        /// For a file of a folder, where it is saved under `destination` (made on saving); nil for a single file.
+        let folder: String?
+        /// For a file of a folder, the folder's name on the wire (its first segment), to count the file once saved.
+        var top: String?
         let partPath: String
         let file: FileHandle
         var hash: SHA256
@@ -37,11 +47,18 @@ public final class TransferReceiver {
         var paused = false
         var peerPaused = false
         var heldSince: TimeInterval?
+        /// With `bigfiles` in force, the per-block digest that replaces `hash`; nil otherwise.
+        var blocks: BlockHasher?
+        /// Where the finished blocks' digests are kept for a resume; nil in the plain scheme or when it could not be
+        /// written.
+        var sidecar: PartSidecar?
 
         init(
-            id: UInt8, size: UInt64, name: String, partPath: String, file: FileHandle, hash: SHA256, held: UInt64,
-            lastActive: TimeInterval
+            id: UInt8, size: UInt64, name: String, key: String, folder: String?, partPath: String, file: FileHandle,
+            hash: SHA256, held: UInt64, lastActive: TimeInterval
         ) {
+            self.key = key
+            self.folder = folder
             self.lastActive = lastActive
             self.id = id
             self.size = size
@@ -67,7 +84,19 @@ public final class TransferReceiver {
     private let freeSpace: (String) -> Int64
     private let clock: () -> TimeInterval
     private let schedule: (TimeInterval, @escaping () -> Void) -> Void
+    private let bigFiles: () -> Bool
+    private let bluetooth: Bool
+    private let blockBytes: Int
+    private let volumeFormat: (String) -> String?
+    private let folders: () -> Bool
     private var active: Active?
+    /// The folders taken, by their name on the wire (the first segment): the name each was given here and the files
+    /// taken. Every one is kept, not only the last: Try again can send a file of an earlier folder after a later one
+    /// was announced. A folder announced over a cap is kept as full, so its files are refused. Files are counted when
+    /// saved, so one tried again is not counted twice. For this session only,
+    /// and that is enough: the phone's Try again runs only on the link that sent the batch, and a reconnect is a new
+    /// link there (`Transfers.retryLast`).
+    private var folderTops: [String: (local: String, files: Int)] = [:]
 
     /// - Parameters:
     ///   - destination: Where a saved file lands.
@@ -79,6 +108,12 @@ public final class TransferReceiver {
     ///   - clock: Seconds, for the idle timeout.
     ///   - schedule: Runs work after a delay, for the idle timeout.
     ///   - now: For tests, the time parts are aged against.
+    ///   - bigFiles: Whether FEATURE bigfiles is in force, read at each BEGIN: the digest is per block and the cap
+    ///     lifts on a network link.
+    ///   - bluetooth: The link is Bluetooth, which keeps the 2 GiB cap.
+    ///   - blockBytes: The block size of the per-block digest; tests make it small.
+    ///   - volumeFormat: The file system of the volume holding a folder; nil reads the real one.
+    ///   - folders: Whether FEATURE folders is in force: a `/` in a name is then a file of a folder.
     public init(
         destination: String,
         partialFolder: String,
@@ -89,8 +124,18 @@ public final class TransferReceiver {
         schedule: @escaping (TimeInterval, @escaping () -> Void) -> Void = { delay, work in
             DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
         },
-        now: Date = Date()
+        now: Date = Date(),
+        bigFiles: @escaping () -> Bool = { false },
+        bluetooth: Bool = false,
+        blockBytes: Int = BlockDigest.blockBytes,
+        volumeFormat: ((String) -> String?)? = nil,
+        folders: @escaping () -> Bool = { false }
     ) {
+        self.folders = folders
+        self.bigFiles = bigFiles
+        self.bluetooth = bluetooth
+        self.blockBytes = blockBytes
+        self.volumeFormat = volumeFormat ?? TransferReceiver.formatOf
         self.destination = destination
         self.partialFolder = partialFolder
         self.arrived = arrived
@@ -105,36 +150,105 @@ public final class TransferReceiver {
     public var busy: Bool { active != nil }
 
     public func take(begin id: UInt8, size: UInt64, name raw: String) -> Bool {
+        // A "/" in the name is a file of a folder once FEATURE folders is in force (before that the name is cut to its
+        // last segment, as always). The part's key is then a hash of the whole path, so two files of one name never
+        // share a part.
+        let inFolder = raw.contains("/") && folders()
+        let relative = inFolder ? WirePath.clean(raw) : nil
+        let name = inFolder ? relative.map { ($0 as NSString).lastPathComponent } : SafeFileName.clean(raw)
+        let key = relative.map { "folder-" + Self.digest(of: $0) } ?? name
         // A held file begun again under the same name and size (the sender came back) is replaced: its part is kept
         // and the new begin resumes from it.
-        if let a = active, a.heldSince != nil, a.size == size, SafeFileName.clean(raw) == a.name {
+        if let a = active, a.heldSince != nil, a.size == size, key == a.key {
             finish(deletePart: false)
         }
         guard active == nil else {
             status(id, .busy, 0)
             return true
         }
-        guard let name = SafeFileName.clean(raw), size <= TransferLimits.maxBytes else {
+        let blocks = !bluetooth && bigFiles()
+        let folder = relative.flatMap(place)
+        guard let name, let key, size <= TransferLimits.capFor(bigFiles: blocks, bluetooth: bluetooth),
+            relative == nil || folder != nil
+        else {
             status(id, .rejected, 0)
             return true
         }
-        let folders = FileManager.default
+        let manager = FileManager.default
         do {
-            try folders.createDirectory(atPath: destination, withIntermediateDirectories: true)
-            try folders.createDirectory(
+            try manager.createDirectory(atPath: destination, withIntermediateDirectories: true)
+            try manager.createDirectory(
                 atPath: partialFolder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
             // The part file grows in partialFolder, which can be another volume than the destination it moves into.
-            let need = Int64(size) + TransferLimits.freeSpaceMargin
-            guard freeSpace(destination) >= need, freeSpace(partialFolder) >= need else {
+            // A part held for a resume already has its bytes on disk: only the rest needs room.
+            // ponytail: a destination on another volume is checked for the rest too, not the whole file; the move then
+            // fails as WRITE_FAILED with the part kept. Check it for the full size if that bites.
+            let part = try? manager.attributesOfItem(atPath: partPathOf(key, size))
+            let partSize = (part?[.size] as? NSNumber)?.uint64Value ?? 0
+            let held = partSize <= size ? partSize : 0
+            let need = Int64(size - held) + TransferLimits.freeSpaceMargin
+            guard freeSpace(destination) >= need, freeSpace(partialFolder) >= need,
+                size < TransferLimits.fatLimit || (!isFat(destination) && !isFat(partialFolder))
+            else {
                 status(id, .rejected, 0)
                 return true
             }
-            try open(id: id, size: size, name: name)
+            let top = relative?.split(separator: "/").first.map(String.init)
+            try open(id: id, size: size, name: name, key: key, folder: folder, blocks: blocks, top: top)
         } catch {
             Log.write("A file from the phone could not be started: \(error.localizedDescription)")
             status(id, .writeFailed, 0)
         }
         return true
+    }
+
+    /// TEXT XFER_FOLDER, sent before the first file of a folder: starts a new folder here, so a second folder of the
+    /// same name is named around the first. The counts are the sender's promise and only shown (`folderAnnounced`); a
+    /// folder announced over the file limit or the byte cap has its files refused. False when folders are off or the
+    /// text is malformed. An earlier folder of the same wire name loses its entry here, on purpose: the phone's batch
+    /// starts with no failures to retry, so Try again never sends a file of an earlier folder, and a second folder of
+    /// that name sent while the first is still going out gets another wire name.
+    public func takeFolder(_ value: String) -> Bool {
+        guard folders(), let announced = FolderAnnouncement.parse(value) else { return false }
+        let cap = TransferLimits.capFor(bigFiles: bigFiles(), bluetooth: bluetooth)
+        if announced.files > WirePath.maxFiles || announced.bytes > cap {
+            folderTops[announced.name] = (announced.name, WirePath.maxFiles)
+        } else {
+            folderTops[announced.name] = nil
+            folderAnnounced?(announced)
+        }
+        return true
+    }
+
+    /// Places a file of a folder: the folder under `destination` that holds `relative`, the top folder as it is named
+    /// here, or nil when its folder was announced too big or already holds `WirePath.maxFiles` files saved (a file
+    /// tried again is not counted twice). The first file of a folder gives it a name no file or folder holds.
+    private func place(_ relative: String) -> String? {
+        var parts = relative.split(separator: "/").map(String.init)
+        guard let wire = parts.first else { return nil }
+        let top = folderTops[wire]
+        let files = top?.files ?? 0
+        guard files < WirePath.maxFiles else { return nil }
+        let local =
+            top?.local
+            ?? SafeFileName.unique(wire) {
+                FileManager.default.fileExists(atPath: "\(destination)/\($0)") || reserved($0)
+            }
+        if top == nil {
+            folderTops[wire] = (local, 0)
+        }
+        parts[0] = local
+        return parts.dropLast().joined(separator: "/")
+    }
+
+    /// A name a folder was given here and has not made yet (it is made when its first file saves): no other file or
+    /// folder takes it.
+    private func reserved(_ name: String) -> Bool {
+        folderTops.values.contains { $0.local.caseInsensitiveCompare(name) == .orderedSame }
+    }
+
+    private static func digest(of path: String) -> String {
+        SHA256.hash(data: Data(path.utf8)).prefix(16).map { String(format: "%02x", $0) }.joined()
     }
 
     public func take(chunk id: UInt8, offset: UInt64, data: [UInt8]) -> Bool {
@@ -152,11 +266,17 @@ public final class TransferReceiver {
         do {
             try a.file.write(contentsOf: Data(data))
         } catch {
-            finish(deletePart: true, as: .writeFailed)
+            // A full disk is not a bad file: the part and its sidecar stay, for a resume once there is room. Bytes this
+            // write did land are the file's own next ones: a resume hashes the part from disk, as long as it then is.
+            finish(deletePart: false, as: .writeFailed)
             status(id, .writeFailed, 0)
             return true
         }
-        a.hash.update(data: data)
+        if let blocks = a.blocks {
+            blocks.append(Data(data), finished: a.sidecar.map { sidecar in sidecar.add })
+        } else {
+            a.hash.update(data: data)
+        }
         a.held += UInt64(data.count)
         changed?(a.name, a.held, a.size, true)
         if a.held - a.reported >= TransferLimits.progressEveryBytes {
@@ -173,7 +293,7 @@ public final class TransferReceiver {
             status(id, .progress, a.held)
             return true
         }
-        guard Array(a.hash.finalize()) == sha256 else {
+        guard (a.blocks?.digest() ?? Array(a.hash.finalize())) == sha256 else {
             finish(deletePart: true, as: .badHash)
             status(id, .badHash, 0)
             return true
@@ -251,6 +371,22 @@ public final class TransferReceiver {
         return (attributes?[.systemFreeSize] as? NSNumber)?.int64Value ?? -1
     }
 
+    /// The file system of the volume holding `folder` (apfs, hfs, msdos, exfat...), or nil when it cannot be read.
+    static func formatOf(_ folder: String) -> String? {
+        var info = statfs()
+        guard statfs(folder, &info) == 0 else { return nil }
+        let capacity = MemoryLayout.size(ofValue: info.f_fstypename)
+        return withUnsafePointer(to: &info.f_fstypename) { name in
+            name.withMemoryRebound(to: CChar.self, capacity: capacity) { String(cString: $0) }
+        }
+    }
+
+    /// Whether `folder` is on a FAT volume, which cannot hold a file of `TransferLimits.fatLimit`.
+    private func isFat(_ folder: String) -> Bool {
+        guard let format = volumeFormat(folder)?.lowercased() else { return false }
+        return ["fat", "fat32", "vfat", "msdos"].contains(format)
+    }
+
     /// Drops the file when no chunk has come for `idleTimeout`, keeping its part. One timer per file: when it fires
     /// early because chunks came, it sets itself again for what is left.
     private func watchIdle(_ a: Active, after delay: TimeInterval = TransferLimits.idleTimeout) {
@@ -291,8 +427,18 @@ public final class TransferReceiver {
         }
     }
 
-    private func open(id: UInt8, size: UInt64, name: String) throws {
-        let partPath = "\(partialFolder)/\(name).\(size)\(TransferLimits.partialExtension)"
+    private func partPathOf(_ key: String, _ size: UInt64) -> String {
+        "\(partialFolder)/\(key).\(size)\(TransferLimits.partialExtension)"
+    }
+
+    /// Opens the part, new or held. With `blocks` (`bigfiles` in force) the digest is per block: a sealed sidecar that
+    /// matches the part gives the whole blocks' digests and only the tail after them is read; without one the whole
+    /// part is read once, as in the plain scheme, and a new sidecar is built from that read.
+    private func open(
+        id: UInt8, size: UInt64, name: String, key: String, folder: String?, blocks: Bool, top: String?
+    ) throws {
+        let partPath = partPathOf(key, size)
+        var known = blocks ? PartSidecar.load(partPath, blockBytes: blockBytes) : nil
         if !FileManager.default.fileExists(atPath: partPath) {
             let made = FileManager.default.createFile(
                 atPath: partPath, contents: nil, attributes: [.posixPermissions: 0o600])
@@ -304,18 +450,31 @@ public final class TransferReceiver {
             if held > size {
                 try file.truncate(atOffset: 0)
                 held = 0
+                known = nil
             }
             // What is held is hashed again from disk: the digest at the far end is of the whole file, not of this run.
+            // With a matching sidecar, only the tail after its whole blocks is.
             var hash = SHA256()
-            try file.seek(toOffset: 0)
+            let hasher = blocks ? BlockHasher(blockBytes: blockBytes) : nil
+            if let hasher, let known {
+                hasher.done = known
+            }
+            try file.seek(toOffset: UInt64((hasher?.done.count ?? 0) * blockBytes))
             // read(upToCount:) answers nil at the end of the file, and an empty Data is treated the same.
             while let block = try file.read(upToCount: 64 * 1024), !block.isEmpty {
-                hash.update(data: block)
+                if let hasher {
+                    hasher.append(block)
+                } else {
+                    hash.update(data: block)
+                }
             }
             try file.seek(toOffset: held)
             let made = Active(
-                id: id, size: size, name: name, partPath: partPath, file: file, hash: hash, held: held,
-                lastActive: clock())
+                id: id, size: size, name: name, key: key, folder: folder, partPath: partPath, file: file, hash: hash,
+                held: held, lastActive: clock())
+            made.top = top
+            made.blocks = hasher
+            made.sidecar = hasher.flatMap { PartSidecar.create(partPath, digests: $0.done) }
             active = made
             changed?(name, held, size, true)
             watchIdle(made)
@@ -334,9 +493,13 @@ public final class TransferReceiver {
             try a.file.synchronize()
             a.close()
             mark?(a.partPath)
+            let folder = a.folder.map { "\(destination)/\($0)" } ?? destination
+            try manager.createDirectory(atPath: folder, withIntermediateDirectories: true)
             while finalPath == nil {
-                let name = SafeFileName.unique(a.name) { manager.fileExists(atPath: "\(destination)/\($0)") }
-                let candidate = "\(destination)/\(name)"
+                let name = SafeFileName.unique(a.name) {
+                    manager.fileExists(atPath: "\(folder)/\($0)") || (a.folder == nil && reserved($0))
+                }
+                let candidate = "\(folder)/\(name)"
                 // moveItem will not replace: a file that appeared since the check makes it throw, and the loop names
                 // around it.
                 do {
@@ -352,6 +515,9 @@ public final class TransferReceiver {
             status(a.id, .writeFailed, 0)
             return
         }
+        if let wire = a.top, let counted = folderTops[wire] {
+            folderTops[wire] = (counted.local, counted.files + 1)
+        }
         finish(deletePart: false, as: .saved)
         status(a.id, .saved, a.size)
         if let finalPath {
@@ -363,6 +529,12 @@ public final class TransferReceiver {
         guard let a = active else { return }
         active = nil
         a.close()
+        // A part kept for a resume gets its sidecar sealed; a part saved (moved away) or deleted takes its sidecar.
+        if !deletePart, FileManager.default.fileExists(atPath: a.partPath) {
+            a.sidecar?.seal()
+        } else {
+            a.sidecar?.delete()
+        }
         changed?(a.name, a.held, a.size, false)
         if let code {
             ended?(a.name, code)
@@ -379,7 +551,9 @@ public final class TransferReceiver {
     private func purge(_ now: Date) {
         let manager = FileManager.default
         guard let names = try? manager.contentsOfDirectory(atPath: partialFolder) else { return }
-        for name in names where name.hasSuffix(TransferLimits.partialExtension) {
+        // Parts and their sidecars (name.size.part.blocks).
+        let sidecar = TransferLimits.partialExtension + PartSidecar.fileExtension
+        for name in names where name.hasSuffix(TransferLimits.partialExtension) || name.hasSuffix(sidecar) {
             let path = "\(partialFolder)/\(name)"
             let modified = (try? manager.attributesOfItem(atPath: path))?[.modificationDate] as? Date
             if let modified, now.timeIntervalSince(modified) > TransferLimits.partialKept {

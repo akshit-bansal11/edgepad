@@ -46,6 +46,7 @@
     <item>Le tue risposte</item>
     <item>I tuoi interruttori</item>
     <item>ID del dispositivo</item>
+    <item>Notifiche del telefono</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>Tocchi, tasti, testo che scrivi, tratti di gamepad e penna, e pulsanti come volume e luminosità. Solo mentre un portatile è collegato.</item>
@@ -55,6 +56,7 @@
     <item>Il PIN che digiti, e Approva o Nega per una richiesta di autorizzazione di uno strumento AI.</item>
     <item>Notifiche, Modalità sviluppatore, dove vengono salvate le catture, dimensione e colore della penna, e se segnalare l’app in primo piano.</item>
     <item>Un ID diverso per ogni portatile, così un nuovo abbinamento sostituisce il vecchio.</item>
+    <item>Il nome dell’app, il titolo e un breve testo delle nuove notifiche, solo se attivi Invia le notifiche del telefono al portatile e anche l’interruttore del portatile è attivo. Mai salvati né registrati.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Cosa sta facendo il portatile</item>
@@ -74,6 +76,8 @@
   </string-array>
   <string name="uses_local_key">Dati di questo telefono</string>
   <string name="uses_local_value">Batteria, memoria, archiviazione e dati di connessione nella pagina Sistema sono letti su questo telefono, solo mentre quella pagina è aperta, e non vengono mai inviati.</string>
+  <string name="uses_speech_key">Riconoscimento vocale</string>
+  <string name="uses_speech_value">Il riconoscimento vocale è eseguito dal riconoscitore del tuo telefono; Edgepad non ha il permesso del microfono.</string>
 
   <string-array name="uses_net_keys">
     <item>Controllo aggiornamenti</item>

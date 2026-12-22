@@ -75,6 +75,21 @@
   <data name="Menu_Notifications" xml:space="preserve">
     <value>Afficher les notifications sur le téléphone</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Afficher les notifications du téléphone</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Répondre</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Envoyer</value>
+  </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>Téléphone déconnecté</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Cet ordinateur se verrouille dans {0} secondes.</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>Laisser les téléphones trouver cet ordinateur ?</value>
   </data>
@@ -231,6 +246,15 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>Aucun téléphone n’est connecté. Connectez-le, puis renvoyez le fichier.</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>Les sous-dossiers nécessitent Edgepad 5.5 sur les deux appareils.</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>Un dossier peut contenir au plus {0} fichiers.</value>
+  </data>
+  <data name="Send_FolderSkipped" xml:space="preserve">
+    <value>Non envoyés depuis ce dossier : {0}</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>{0} a été envoyé au téléphone.</value>
   </data>
@@ -367,6 +391,12 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   </data>
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Ajouter une macro</value>
+  </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Rechercher des macros</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} sur {1}</value>
   </data>
   <data name="Macro_New" xml:space="preserve">
     <value>Nouvelle macro</value>
@@ -680,5 +710,20 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>Fermer les applis des autres scènes</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Autoriser le téléphone à réveiller ce portable</value>
+  </data>
+  <data name="Wake_Off" xml:space="preserve">
+    <value>Wake-on-LAN est désactivé pour {0}. Pour l'activer, exécutez ceci dans un terminal : {1}</value>
+  </data>
+  <data name="Wake_Check" xml:space="preserve">
+    <value>Si le téléphone ne parvient pas à réveiller ce portable, exécutez ceci dans un terminal : {0}</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Cercle de dépôt</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Envoyer à {0}</value>
   </data>
 </root>

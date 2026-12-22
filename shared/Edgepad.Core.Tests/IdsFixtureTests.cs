@@ -86,6 +86,12 @@ public sealed partial class IdsFixtureTests
             ["ANNOTATE2"] = Feature.Annotate2,
             ["SCREEN_PEEK"] = Feature.ScreenPeek,
             ["QR_PAIR"] = Feature.QrPair,
+            ["BIG_FILES"] = Feature.BigFiles,
+            ["FOLDERS"] = Feature.Folders,
+            ["MACRO_LIST"] = Feature.MacroList,
+            ["AUTO_LOCK"] = Feature.AutoLock,
+            ["WAKE"] = Feature.Wake,
+            ["PHONE_NOTIFY"] = Feature.PhoneNotify,
         };
 
         Assert.Equal(expected, actual);

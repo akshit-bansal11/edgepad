@@ -11,6 +11,8 @@ using Edgepad.Injection;
 using Edgepad.Macros;
 using Edgepad.Net;
 using Edgepad.Network;
+using Edgepad.Notify;
+using Edgepad.Power;
 using Edgepad.Startup;
 using Edgepad.Transfer;
 using Edgepad.Trust;
@@ -57,6 +59,12 @@ internal sealed partial class TrayContext : ApplicationContext
 
     // An ampersand marks the row's access key (Windows menu convention); each letter is used once.
     private readonly MenuRow startWithWindows = new(Strings.Menu_StartWithWindows, Icons.Power) { CheckOnClick = true, Switch = true };
+
+    // Drop circle, on by default: armed only while a phone is connected (M9).
+    private readonly MenuRow dropCircleRow = new(Strings.Menu_DropCircle, Icons.Download) { CheckOnClick = true, Switch = true };
+    private readonly DropCircleSetting dropCircleSetting;
+    private readonly DragWatch dragWatch;
+
     private readonly MenuRow macrosRow = new(Strings.Menu_Macros, Icons.Macro);
     private readonly MenuRow securityRow = new(Strings.Menu_Security, Icons.Smartphone);
     private readonly MenuRow integrationsRow = new(Strings.Menu_Stats, Icons.ChartColumn);
@@ -90,6 +98,13 @@ internal sealed partial class TrayContext : ApplicationContext
         ToolTipText = Strings.Menu_ShareClipboardTip,
     };
 
+    // Notifications, one switch each way, both off by default. The laptop's row is shown only where Windows lets this exe read them.
+    private readonly MenuRow phoneNotifyRow = new(Strings.Menu_ShowPhoneNotifications, Icons.Bell) { CheckOnClick = true, Switch = true };
+    private readonly MenuRow laptopNotifyRow = new(Strings.Menu_SendLaptopNotifications, Icons.Bell) { CheckOnClick = true, Switch = true, Available = false };
+    private readonly PhoneNotifySetting phoneNotifySetting;
+    private readonly LaptopNotifySetting laptopNotifySetting;
+    private readonly PhoneToast phoneToast;
+
     private readonly MenuRow clipHistoryRow = new(Strings.Menu_ClipboardHistory, Icons.Clipboard) { ToolTipText = Strings.Menu_ClipboardHistoryTip };
     private readonly MenuRow hotkeyRow = new(Strings.Macro_KindShortcut, Icons.Sliders);
 
@@ -108,6 +123,10 @@ internal sealed partial class TrayContext : ApplicationContext
     // "Pair with a QR code", off by default (5.4.2): while off, Pair a phone is gone and the laptop refuses QR pairings.
     private readonly MenuRow qrPairRow = new(Strings.Menu_QrPairing, Icons.Smartphone) { CheckOnClick = true, Switch = true };
     private readonly QrSetting qrSetting;
+
+    // "Let your phone wake this laptop from sleep", off by default: ticking asks Windows (UAC) to turn on the adapters' wake.
+    private readonly MenuRow wakeRow = new(Strings.Menu_Wake, Icons.Power) { CheckOnClick = true, Switch = true };
+    private readonly WakeSetting wakeSetting;
     private readonly SendPipe? sendPipe;
 
     // Brings the transfer card back after Close; in the menu only while a batch runs.
@@ -138,9 +157,11 @@ internal sealed partial class TrayContext : ApplicationContext
 
     // The groups one level down (owner-approved structure, 2026-11-22); each reuses the Settings submenu mechanism.
     private readonly TrayMenu clipboardMenu = new(withHeader: false);
+    private readonly TrayMenu notificationsMenu = new(withHeader: false);
     private readonly TrayMenu connectionsMenu = new(withHeader: false);
     private readonly TrayMenu integrationsMenu = new(withHeader: false);
     private readonly MenuRow clipboardGroup = new(Strings.Menu_Group_Clipboard, Icons.Clipboard);
+    private readonly MenuRow notificationsGroup = new(Strings.Menu_Group_Notifications, Icons.Bell);
     private readonly MenuRow connectionsGroup = new(Strings.Menu_Group_Connections, Icons.Wifi);
     private readonly MenuRow integrationsGroup = new(Strings.Menu_Group_Integrations, Icons.Plug);
     private readonly MenuRow documentationRow = new(Strings.Menu_Documentation, Icons.BookOpen);
@@ -230,6 +251,11 @@ internal sealed partial class TrayContext : ApplicationContext
         firewallMemory = FirewallMemory.ForCurrentUser(pin.Folder);
         clipboardSetting = ClipboardSetting.ForCurrentUser(pin.Folder);
         hotkeySetting = ClipboardHotkeySetting.ForCurrentUser(pin.Folder);
+        phoneNotifySetting = PhoneNotifySetting.In(pin.Folder);
+        laptopNotifySetting = LaptopNotifySetting.In(pin.Folder);
+        dropCircleSetting = DropCircleSetting.In(pin.Folder);
+        wakeSetting = WakeSetting.In(pin.Folder);
+        dragWatch = new DragWatch(SendDropped);
         updateSetting = UpdateSetting.ForCurrentUser(pin.Folder);
         updateChoice = new UpdateChoice(Path.Combine(pin.Folder, "update-choice.txt"));
 
@@ -246,6 +272,7 @@ internal sealed partial class TrayContext : ApplicationContext
         // Click, not CheckedChanged: the menu sets Checked from the registry each time it opens, and that must
         // read the key without writing it back — least of all deleting it after a failed read.
         startWithWindows.Click += (_, _) => SaveStartWithWindows(startWithWindows.Checked);
+        dropCircleRow.Click += (_, _) => SaveDropCircle(dropCircleRow.Checked);
         sendFileRow.Click += (_, _) => PickAndSendFile();
         transfersRow.Click += (_, _) => RevealTransfers();
         macrosRow.Click += (_, _) => MacroEditor.Show(macros);
@@ -259,6 +286,8 @@ internal sealed partial class TrayContext : ApplicationContext
         restartAdminSettingsRow.Click += (_, _) => RestartAsAdministrator();
         clipboardRow.Click += (_, _) => SaveClipboard(clipboardRow.Checked);
         clipHistoryRow.Click += (_, _) => ShowClipboardPanel(paste: false);
+        phoneNotifyRow.Click += (_, _) => SaveSwitch(phoneNotifySetting, phoneNotifyRow.Checked);
+        laptopNotifyRow.Click += (_, _) => _ = SaveLaptopNotifyAsync(laptopNotifyRow.Checked);
         hotkeyRow.Click += (_, _) => ShowHotkeyWindow();
         checkUpdates.Click += (_, _) => SaveCheckUpdates(checkUpdates.Checked);
         documentationRow.Click += (_, _) => Open(DocumentationUrl, Strings.What_Documentation);
@@ -288,6 +317,7 @@ internal sealed partial class TrayContext : ApplicationContext
         // The rows set once and left alone live one level down, so the menu itself is the things used every day.
         // Three groups: the switches, the update rows, the links; then, only when it can be used, the elevation row.
         settingsMenu.Items.Add(startWithWindows);
+        settingsMenu.Items.Add(dropCircleRow);
         settingsMenu.Items.Add(new MenuSeparator());
         settingsMenu.Items.Add(checkUpdates);
         settingsMenu.Items.Add(Row(Strings.Menu_CheckUpdatesNow, Icons.Refresh, () => _ = CheckNowAsync()));
@@ -307,9 +337,15 @@ internal sealed partial class TrayContext : ApplicationContext
         clipboardGroup.DropDown = clipboardMenu;
         clipboardMenu.Opening += (_, _) => clipboardMenu.Restyle();
 
+        notificationsMenu.Items.Add(phoneNotifyRow);
+        notificationsMenu.Items.Add(laptopNotifyRow);
+        notificationsGroup.DropDown = notificationsMenu;
+        notificationsMenu.Opening += (_, _) => notificationsMenu.Restyle();
+
         connectionsMenu.Items.Add(networkRow);
         connectionsMenu.Items.Add(securityRow);
         connectionsMenu.Items.Add(qrPairRow);
+        connectionsMenu.Items.Add(wakeRow);
         connectionsGroup.DropDown = connectionsMenu;
         connectionsMenu.Opening += (_, _) => connectionsMenu.Restyle();
 
@@ -337,6 +373,7 @@ internal sealed partial class TrayContext : ApplicationContext
         menu.Items.Add(pairPhoneRow);
         menu.Items.Add(macrosRow);
         menu.Items.Add(clipboardGroup);
+        menu.Items.Add(notificationsGroup);
         menu.Items.Add(new MenuSeparator());
         menu.Items.Add(connectionsGroup);
         menu.Items.Add(integrationsGroup);
@@ -348,6 +385,8 @@ internal sealed partial class TrayContext : ApplicationContext
         menu.Opening += (_, _) =>
         {
             startWithWindows.Checked = RunAtLogin.IsEnabled;
+            dropCircleRow.Checked = dropCircleSetting.Enabled;
+            wakeRow.Checked = wakeSetting.Enabled;
             transfersRow.Available = feed.View.Phase == TransferPhase.Running;
             developerRow.Checked = integrations.Settings.Flag(IntegrationSettings.Developer);
             securityRow.Hint = SecurityWindow.LevelName(pin.Level);
@@ -355,6 +394,7 @@ internal sealed partial class TrayContext : ApplicationContext
             RefreshNetworkRows();
             bluetoothRow.Available = trust.TrustedPhones.Count == 0;
             RefreshClipboardRows();
+            RefreshNotifyRows();
             checkUpdates.Checked = updateSetting.Enabled;
             openLog.Enabled = File.Exists(Log.FilePath);
             macrosRow.Hint = Strings.Menu_MacrosCount.Fill(macros.Macros.Count, MacroStore.MaxMacros);
@@ -413,6 +453,9 @@ internal sealed partial class TrayContext : ApplicationContext
         {
             EnsureIntegrationsCurrent();
         }
+
+        // Here, for the same reason as the clipboard: its card belongs to this thread.
+        phoneToast = new PhoneToast();
         host = new SessionHost(
             SetStatus,
             trust,
@@ -436,7 +479,10 @@ internal sealed partial class TrayContext : ApplicationContext
             onFileProgress: PostReceiveProgress,
             onFileFailed: (name, code) => PostReceiveEnd(() => OnReceiveFailed(name, code)),
             integrations: integrations,
-            onTransferPaused: OnTransferPaused);
+            onTransferPaused: OnTransferPaused,
+            notify: new NotifyHooks(() => phoneNotifySetting.Enabled, phoneToast.Show, () => laptopNotifySetting.Enabled && WindowsNotificationMonitor.Offered),
+            wakeOn: () => wakeSetting.Enabled);
+        AskNotificationAccessAtStart();
 
         // A paused batch held between files would wait out its cap when the phone is gone; ending it is what the session ending does.
         host.ConnectedEnded += () => PostToUi(EndPausedBatch);
@@ -454,11 +500,12 @@ internal sealed partial class TrayContext : ApplicationContext
         feed.Changed += toast.Show;
         receiveEnd.Tick += (_, _) => EndReceiveBatch();
         queue = new SendQueue(
-            (path, _, ct) => host.SendFile(path, sent => feed.Bytes(sent), ct),
+            (path, _, ct) => host.SendFile(path, sent => feed.Bytes(sent), cancel: ct),
             feed,
             path => File.Exists(path) ? new FileInfo(path).Length : null,
             () => host.PauseTransfer(sending: true),
-            () => host.ResumeTransfer(sending: true));
+            () => host.ResumeTransfer(sending: true),
+            sendItem: (item, _, ct) => SendOneItem(item, ct));
         SendPipe.EnsureShortcut();
         sendPipe = new SendPipe((paths, skipped) => ui.Post(_ => SendFiles(paths, skipped), null));
         server = new RfcommServer(SetStatus, host);
@@ -477,6 +524,7 @@ internal sealed partial class TrayContext : ApplicationContext
         qrSetting = QrSetting.In(pin.Folder);
         network.Qr.Allowed = qrSetting.Enabled;
         qrPairRow.Click += (_, _) => SaveQrPairing(qrPairRow.Checked);
+        wakeRow.Click += (_, _) => ToggleWake(wakeRow.Checked);
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
 
         // An update is a new exe with no rule. Held before the first listen, or Windows' own alert would come first.
@@ -661,6 +709,7 @@ internal sealed partial class TrayContext : ApplicationContext
         }
 
         wasConnected = connected;
+        ArmDropCircle();
         if (!connected && inputBlocked)
         {
             // The refusal belonged to the session that just ended.
@@ -910,9 +959,12 @@ internal sealed partial class TrayContext : ApplicationContext
 
             menu.Dispose();
             startWithWindows.Dispose();
+            dropCircleRow.Dispose();
+            dragWatch.Dispose();
             sendFileRow.Dispose();
             pairPhoneRow.Dispose();
             qrPairRow.Dispose();
+            wakeRow.Dispose();
             transfersRow.Dispose();
             sendPipe?.Dispose();
             macrosRow.Dispose();
@@ -930,6 +982,8 @@ internal sealed partial class TrayContext : ApplicationContext
             restartSeparator.Dispose();
             bluetoothRow.Dispose();
             clipboardRow.Dispose();
+            phoneNotifyRow.Dispose();
+            laptopNotifyRow.Dispose();
             checkUpdates.Dispose();
             openLog.Dispose();
             update.Dispose();
@@ -939,6 +993,7 @@ internal sealed partial class TrayContext : ApplicationContext
             updateTimer.Dispose();
             receiveEnd.Dispose();
             toast.Dispose();
+            phoneToast.Dispose();
             server.Dispose();
             network.Dispose();
 

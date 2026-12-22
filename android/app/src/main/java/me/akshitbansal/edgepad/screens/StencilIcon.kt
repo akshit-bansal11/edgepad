@@ -33,6 +33,7 @@ class StencilIcon(
         SYSTEM,
         AI,
         SEND,
+        FOLDER,
         DEVELOPER,
         POWER,
     }
@@ -157,6 +158,25 @@ class StencilIcon(
                 outline.lineTo(22f, 28f)
                 outline.close()
                 detail.line(42f, 7f, 22f, 28f)
+            }
+
+            Kind.FOLDER -> {
+                // A folder with its tab up and left, and an arrow rising out of it in the accent.
+                outline.moveTo(5f, 12f)
+                outline.quadTo(5f, 8f, 9f, 8f)
+                outline.lineTo(18f, 8f)
+                outline.lineTo(22f, 13f)
+                outline.lineTo(39f, 13f)
+                outline.quadTo(43f, 13f, 43f, 17f)
+                outline.lineTo(43f, 36f)
+                outline.quadTo(43f, 40f, 39f, 40f)
+                outline.lineTo(9f, 40f)
+                outline.quadTo(5f, 40f, 5f, 36f)
+                outline.close()
+                detail.line(24f, 34f, 24f, 21f)
+                detail.moveTo(19f, 26f)
+                detail.lineTo(24f, 21f)
+                detail.lineTo(29f, 26f)
             }
 
             Kind.SYSTEM -> {

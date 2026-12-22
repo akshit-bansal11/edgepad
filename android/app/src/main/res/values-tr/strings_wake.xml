@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="wake_laptop">Dizüstünü uyandır</string>
+  <string name="wake_waking">Uyandırılıyor…</string>
+  <string name="wake_no_answer">Dizüstü yanıt vermedi. Dizüstündeki Edgepad’de telefondan uyandırmayı açın; nasıl yapılacağı kullanım kılavuzunda anlatılıyor.</string>
+  <string name="uses_wake_key">Dizüstünün donanım adresi</string>
+  <string name="uses_wake_value">Bir dizüstü bu telefonun kendisini uyandırmasına izin verdiğinde, donanım adresi o dizüstüyle birlikte saklanır ve yalnızca Wi-Fi ağınızdaki uyandırma sinyali için kullanılır. Unut onu siler.</string>
+</resources>

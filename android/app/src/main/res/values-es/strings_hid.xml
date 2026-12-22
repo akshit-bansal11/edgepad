@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="hid_entry">Usar como teclado y ratón Bluetooth</string>
+  <string name="hid_title">Teclado y ratón</string>
+  <string name="hid_target_tv">TV</string>
+  <string name="hid_steps_windows">Toca Hacer visible. En el PC, abre Configuración, Bluetooth y dispositivos, Agregar dispositivo, Bluetooth, y elige este teléfono.</string>
+  <string name="hid_steps_mac">Toca Hacer visible. En el Mac, abre Ajustes del Sistema, Bluetooth, y haz clic en Conectar junto a este teléfono.</string>
+  <string name="hid_steps_tv">Toca Hacer visible. En la TV, abre los ajustes de Bluetooth o de controles remotos y accesorios, y elige este teléfono.</string>
+  <string name="hid_discoverable">Hacer visible</string>
+  <string name="hid_discoverable_left">Visible %1$s</string>
+  <string name="hid_connected">Conectado a %1$s</string>
+  <string name="hid_skipped">Sin escribir, sin tecla en un teclado de EE. UU.: %1$d</string>
+  <string name="hid_permission">Edgepad necesita el permiso de Dispositivos cercanos para funcionar como teclado y ratón.</string>
+  <string name="hid_bluetooth_off">El Bluetooth está desactivado. Actívalo para usar el teléfono como teclado y ratón.</string>
+  <string name="hid_unsupported">Este teléfono no puede funcionar como teclado y ratón Bluetooth.</string>
+  <string name="uses_perm_advertise_title">Dispositivos cercanos (visible)</string>
+  <string name="uses_perm_advertise_body">Permite que el teléfono se encuentre durante dos minutos cuando tocas Hacer visible, para que un ordenador o una TV lo vincule como teclado y ratón. Se pide la primera vez que abres esa página.</string>
+</resources>

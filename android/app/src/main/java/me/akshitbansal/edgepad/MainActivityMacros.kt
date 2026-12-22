@@ -1,11 +1,16 @@
 package me.akshitbansal.edgepad
 
+import android.view.View
 import me.akshitbansal.edgepad.MainActivity.Screen
+import me.akshitbansal.edgepad.link.MacroPages
+import me.akshitbansal.edgepad.link.PhoneFeatures
 import me.akshitbansal.edgepad.link.snapUp
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.TextKind
+import me.akshitbansal.edgepad.screens.MacroListScreen
+import me.akshitbansal.edgepad.screens.MacroScreen
 
 // What the screens send to the selected laptop, the macros among it, as extensions on the activity.
 
@@ -55,9 +60,68 @@ internal fun MainActivity.closeMacro(index: Int) {
 /** Whether the selected laptop keeps macro kinds, folders and scenes (FEATURE macrofolders). */
 internal fun MainActivity.macroFolders() = Feature.MACRO_FOLDERS in state.features
 
+/** The folders the chips show: the laptop's, or none from a laptop without them. */
+private fun MainActivity.shownFolders() = if (macroFolders()) state.macroFolders else emptyList()
+
 /** Launches every macro of scene [folder], 1 up. As in [runMacro], only the number crosses the link. */
 internal fun MainActivity.runScene(folder: Int) {
     if (macroFolders()) manager.send(TextKind.SCENE_RUN.frame(folder.toString()))
+}
+
+/** Whether the selected laptop pages its macro list: FEATURE macrolist named by both ends. Else the first-15 grid. */
+internal fun MainActivity.macroListOn() = PhoneFeatures.on(Feature.MACRO_LIST, state.features)
+
+/** The first-15 grid, for a laptop that does not page its list. */
+internal fun MainActivity.macroScreen(): View =
+    MacroScreen(
+        ui,
+        settings,
+        state.macros,
+        state.macrosHeard,
+        icon = state::macroIcon,
+        isOpen = state::isOpen,
+        labels = settings.macroLabels,
+        onRun = this::runMacro,
+        onClose = this::closeMacro,
+        onSettings = { goTo(Screen.MACRO_SETTINGS) },
+        onIconSide = this::requestIcons,
+        onAddFromLaptop = addFromLaptop(),
+        info = { slot -> state.macroInfo.getOrNull(slot)?.takeIf { macroFolders() } },
+        folders = this::shownFolders,
+        onScene = this::runScene,
+    ) { navigateBack() }.also { macros = it }.view
+
+/**
+ * The paged list. As in [runMacro], only an index crosses the link: TEXT 55 names the macro's place in the laptop's
+ * whole list, and the laptop alone decides what that place runs.
+ */
+internal fun MainActivity.macroListScreen(): View {
+    val send = boundSend()
+    return MacroListScreen(
+        ui,
+        settings,
+        state.macroPages,
+        icon = state::macroIcon,
+        isOpen = state::isOpen,
+        labels = settings.macroLabels,
+        ask = { payload -> send(TextKind.MACRO_LIST_ASK.frame(payload)) },
+        askIcons = { indexes -> askMacroIcons(send, indexes) },
+        onRun = { index -> send(TextKind.MACRO_RUN.frame(MacroPages.runText(index, false))) },
+        onClose = { index -> send(TextKind.MACRO_RUN.frame(MacroPages.runText(index, true))) },
+        onSettings = { goTo(Screen.MACRO_SETTINGS) },
+        onIconSide = this::requestIcons,
+        folders = this::shownFolders,
+        onScene = this::runScene,
+    ) { navigateBack() }.also { macroList = it }.view
+}
+
+/** TEXT 56: the pictures of macros [indexes] of the paged list, at the size the grid already asked for. */
+private fun MainActivity.askMacroIcons(
+    send: (Frame) -> Unit,
+    indexes: List<Int>,
+) {
+    val side = selected?.link?.iconPx ?: return
+    send(TextKind.MACRO_ICONS_ASK.frame(MacroPages.iconsText(side, indexes)))
 }
 
 /** Opens the macro grid. Its pictures are already cached: the link asks for them as each macro list arrives. */

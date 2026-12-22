@@ -56,9 +56,8 @@ namespace Edgepad.Macros;
 internal sealed class MacroStore : IMacroRunner
 {
     /// <summary>
-    /// The phone's grid. Defined with the dispatcher's seam, because the dispatcher checks a slot against it before
-    /// the slot ever reaches this store; why it is fifteen is explained there, and it is tied to
-    /// <see cref="MaxNameBytes"/>.
+    /// The most macros kept. Defined with the dispatcher's seam, beside <see cref="IMacroRunner.LegacySlots"/>, the
+    /// old grid TEXT 5 names, which is tied to <see cref="MaxNameBytes"/>.
     /// </summary>
     public const int MaxMacros = IMacroRunner.MaxMacros;
 
@@ -203,13 +202,14 @@ internal sealed class MacroStore : IMacroRunner
     /// Appends one macro from the phone's pick, as an <see cref="AppAddStatus"/> token. The list is checked and written
     /// under one lock, so an editor saving at the same moment cannot be raced past the cap. Only
     /// <see cref="AppAddStatus.Added"/> changed anything; every other answer leaves the file and the list alone.
+    /// <paramref name="cap"/> is how many macros the phone that picked it can show.
     /// </summary>
-    public string TryAdd(Macro macro)
+    public string TryAdd(Macro macro, int cap = MaxMacros)
     {
         lock (gate)
         {
             var current = macros;
-            if (current.Count >= MaxMacros)
+            if (current.Count >= cap)
             {
                 return AppAddStatus.Full;
             }
@@ -477,7 +477,7 @@ internal sealed class MacroStore : IMacroRunner
     }
 
     /// <summary>The running-apps reporter for one session, or null where this laptop cannot see windows.</summary>
-    public MacroOpenWatcher? CreateWatcher(Action<string> send) => windows is { Available: true } seen
+    public MacroOpenWatcher? CreateWatcher(Action<Text> send) => windows is { Available: true } seen
         ? new MacroOpenWatcher(() => macros, seen, send, TimeSpan.FromSeconds(1))
         : null;
 
@@ -639,8 +639,9 @@ internal sealed class MacroStore : IMacroRunner
         {
             // Whole names only, and the count is in UTF-8 bytes rather than characters: the length byte counts
             // encoded bytes, and a frame that stopped mid-character would be a protocol error, not a short list.
+            // The old grid only: a phone that pages asks for the rest by TEXT 53.
             var size = Encoding.UTF8.GetByteCount(macro.Name) + (text.Length == 0 ? 0 : 1);
-            if (bytes + size > MaxNamesBytes)
+            if (count == IMacroRunner.LegacySlots || bytes + size > MaxNamesBytes)
             {
                 break;
             }

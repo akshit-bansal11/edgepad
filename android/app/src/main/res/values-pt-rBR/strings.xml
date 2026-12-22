@@ -557,6 +557,11 @@
   <string name="unavailable_no_permission">O notebook ainda não permitiu isso.</string>
   <string name="capture_recording_laptop">Gravando no notebook</string>
   <string name="xfer_send">Enviar um arquivo</string>
+  <string name="xfer_send_folder">Enviar uma pasta</string>
+  <string name="xfer_folders_need_both">Subpastas exigem o Edgepad 5.5 nos dois aparelhos.</string>
+  <string name="xfer_folder_too_many">Esta pasta tem arquivos demais para enviar</string>
+  <string name="xfer_folder_skipped">Não enviados desta pasta: %1$d</string>
+  <string name="xfer_folder_empty">Esta pasta não tem arquivos para enviar</string>
   <string name="xfer_sending">Enviando %1$s · %2$d%%</string>
   <string name="xfer_receiving">Recebendo %1$s · %2$d%%</string>
   <string name="xfer_done">%1$s salvo</string>
@@ -605,6 +610,9 @@
   <string name="notify_channel">Notificações do notebook</string>
   <string name="notify_setting">Mostrar notificações do notebook</string>
   <string name="notify_setting_hint">As notificações do notebook exigem a mesma chave ativada no menu do Edgepad no notebook.</string>
+  <string name="phone_notify_setting">Enviar notificações do celular para o notebook</string>
+  <string name="phone_notify_access">O Edgepad precisa de acesso às notificações; se o Android bloquear, toque em ⋮ nas informações do app Edgepad e escolha Permitir configurações restritas.</string>
+  <string name="auto_lock">Bloquear o notebook se o celular se desconectar</string>
   <string name="whats_new_title">Novidades</string>
   <string name="whats_new_done">Fechar</string>
   <string name="whats_new_542_looks">Cada sobreposição tem novos estilos, com fonte, tamanho, layout e cores próprios.</string>
@@ -613,6 +621,8 @@
   <string name="macros_all">Todas</string>
   <string name="macros_scene_launch">Abrir todas</string>
   <string name="macros_scene_chip">Cena %1$s</string>
+  <string name="macros_search_hint">Pesquisar macros</string>
+  <string name="macros_no_match">Nenhuma macro corresponde</string>
   <string name="surface_next_player">Próximo player</string>
   <string name="surface_previous_player">Player anterior</string>
   <string name="annotate_tool_shapes">Formas</string>

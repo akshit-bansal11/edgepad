@@ -80,6 +80,9 @@ enum class ActionId(
     /** Asks for one still picture of the laptop's screen, answered by [BlobKind.SCREEN_PEEK]. Only with [Feature.SCREEN_PEEK]. */
     SCREEN_PEEK(15),
 
+    /** Phone to laptop, no payload: the user disconnected or the app is exiting. Means "do not auto-lock". */
+    GOODBYE(16),
+
     SIGN_BEGIN(50),
     SIGN_SAVE(51),
 
@@ -204,6 +207,9 @@ enum class ControlId(
 
     /** Phone to laptop: 1 starts one speed test, 0 cancels it. The laptop answers with [TextKind.SPEED_RESULT]. */
     SPEED_TEST(14),
+
+    /** Phone to laptop: 1 or 0, lock the laptop when the link drops without a GOODBYE. Only with [Feature.AUTO_LOCK]. */
+    AUTO_LOCK(15),
     ;
 
     fun set(value: Int): Frame = Frame.SetValue(id, value)
@@ -391,6 +397,36 @@ enum class TextKind(
 
     /** Phone to laptop: "+" shows the next player, "-" the previous, wrapping. */
     MEDIA_SWITCH(48),
+
+    /** Phone to laptop: the phone's own feature tokens joined by "/", sent once after the handshake. */
+    PHONE_FEATURES(49),
+
+    /** Either way: "files/bytes/name", sent before the first file of a folder. */
+    XFER_FOLDER(50),
+
+    /** Laptop to phone: 12 lowercase hex digits. Never logged. Network links only. */
+    MAC_ADDRESS(51),
+
+    /** Laptop to phone: "id", a tab, then the reply text, at most 200 code points. */
+    NOTIFY_REPLY(52),
+
+    /** Phone to laptop: "start/query", query at most 40 characters, may be empty. */
+    MACRO_LIST_ASK(53),
+
+    /** Laptop to phone: "start/total/" then entries "kf", a tab and the name, joined by line feeds. */
+    MACRO_PAGE(54),
+
+    /** Phone to laptop: "i" runs macro i, "xi" closes its windows; i indexes the unfiltered list. */
+    MACRO_RUN(55),
+
+    /** Phone to laptop: "side/i,i,...", at most 40 indexes. */
+    MACRO_ICONS_ASK(56),
+
+    /** Laptop to phone: "start/states", [MACRO_OPEN] for the macros from index start on, past the 255 it holds. */
+    MACRO_OPEN_MORE(57),
+
+    /** Phone to laptop, over Bluetooth only: this phone's link id, which is its address on a network link. */
+    LINK_ID(58),
     ;
 
     fun frame(text: String): Frame = Frame.Text(id, text)
@@ -545,6 +581,24 @@ enum class Feature(
 
     /** The laptop shows a pairing QR code and accepts a phone's QR proof. */
     QR_PAIR("qrpair"),
+
+    /** Both ways: files over 2 GiB on network links, block digests. In force only when the laptop and the phone both name it. */
+    BIG_FILES("bigfiles"),
+
+    /** Both ways: whole folders, [TextKind.XFER_FOLDER]. Same rule. */
+    FOLDERS("folders"),
+
+    /** Both ways: the paged macro list. Same rule. */
+    MACRO_LIST("macrolist"),
+
+    /** The laptop handles [ControlId.AUTO_LOCK] and [ActionId.GOODBYE]. */
+    AUTO_LOCK("autolock"),
+
+    /** Laptop only: named while its wake option is ticked. */
+    WAKE("wake"),
+
+    /** Laptop and phone: phone notifications flow when both name it. */
+    PHONE_NOTIFY("phonenotify"),
     ;
 
     companion object {
@@ -816,6 +870,9 @@ enum class BlobKind(
 
     /** Laptop to phone: one JPEG of the laptop's screen, long side at most 1280 px, the laptop's own annotation ink included (the phone draws over it). */
     SCREEN_PEEK(8),
+
+    /** Phone to laptop: a phone notification. The label is "id/flags" ("r" = has a reply action); the body is "app", "title" and "body" joined by line feeds. */
+    PHONE_NOTIFICATION(9),
     ;
 
     companion object {

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Edgepad.Net;
 using Edgepad.Network;
+using Edgepad.Power;
 using Edgepad.Ui;
 using Microsoft.Win32;
 
@@ -184,6 +185,42 @@ internal sealed partial class TrayContext
         RefreshNetworkRows();
     }
 
+    /// <summary>
+    /// The wake switch. Turning it on says what it does and asks once, then Windows asks for administrator rights; turning
+    /// it off puts the adapters back, behind the same prompt. A refusal or a failure leaves the switch where it was.
+    /// Nothing is elevated without the owner's click.
+    /// </summary>
+    private void ToggleWake(bool on)
+    {
+        if (on && !Ask.Confirm(null, Strings.Wake_Explain, "Edgepad", MessageBoxIcon.Information, Strings.Dialog_TurnOn, Strings.Common_Cancel))
+        {
+            wakeRow.Checked = false;
+            return;
+        }
+
+        wakeRow.Enabled = false;
+        WakeAdapters.Apply(on, pin.Folder, done =>
+        {
+            wakeRow.Enabled = true;
+            if (done == true)
+            {
+                SaveSwitch(wakeSetting, on);
+                if (on)
+                {
+                    host.AnnounceWake();
+                }
+
+                return;
+            }
+
+            wakeRow.Checked = !on;
+            if (done == false)
+            {
+                Balloon(Strings.Wake_Failed, ToolTipIcon.Warning);
+            }
+        });
+    }
+
     /// <summary>Listens or stops as network.txt says, and notes why not if it cannot. On the UI thread only.</summary>
     private void ApplyNetwork()
     {
@@ -193,6 +230,7 @@ internal sealed partial class TrayContext
             return;
         }
 
+        host.HangUpNetwork();
         var config = networkSettings.Load();
         if (!config.Enabled)
         {

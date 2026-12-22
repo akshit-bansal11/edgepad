@@ -558,6 +558,11 @@
   <string name="unavailable_no_permission">Il portatile non l’ha ancora consentito.</string>
   <string name="capture_recording_laptop">Registrazione sul portatile</string>
   <string name="xfer_send">Invia un file</string>
+  <string name="xfer_send_folder">Invia una cartella</string>
+  <string name="xfer_folders_need_both">Le sottocartelle richiedono Edgepad 5.5 su entrambi i dispositivi.</string>
+  <string name="xfer_folder_too_many">Questa cartella ha troppi file da inviare</string>
+  <string name="xfer_folder_skipped">Non inviati da questa cartella: %1$d</string>
+  <string name="xfer_folder_empty">Questa cartella non ha file da inviare</string>
   <string name="xfer_sending">Invio di %1$s · %2$d%%</string>
   <string name="xfer_receiving">Ricezione di %1$s · %2$d%%</string>
   <string name="xfer_done">%1$s salvato</string>
@@ -606,6 +611,9 @@
   <string name="notify_channel">Notifiche del portatile</string>
   <string name="notify_setting">Mostra le notifiche del portatile</string>
   <string name="notify_setting_hint">Le notifiche del portatile richiedono lo stesso interruttore attivo nel menu Edgepad del portatile.</string>
+  <string name="phone_notify_setting">Invia le notifiche del telefono al portatile</string>
+  <string name="phone_notify_access">Edgepad ha bisogno dell’accesso alle notifiche; se Android lo blocca, tocca ⋮ nelle informazioni app di Edgepad e scegli Consenti impostazioni con limitazioni.</string>
+  <string name="auto_lock">Blocca il portatile se il telefono si disconnette</string>
   <string name="whats_new_title">Novità</string>
   <string name="whats_new_done">Chiudi</string>
   <string name="whats_new_542_looks">Ogni overlay ha nuovi stili, con un proprio carattere, dimensione, layout e colori.</string>
@@ -614,6 +622,8 @@
   <string name="macros_all">Tutte</string>
   <string name="macros_scene_launch">Avvia tutte</string>
   <string name="macros_scene_chip">Scena %1$s</string>
+  <string name="macros_search_hint">Cerca macro</string>
+  <string name="macros_no_match">Nessuna macro corrisponde</string>
   <string name="surface_next_player">Lettore successivo</string>
   <string name="surface_previous_player">Lettore precedente</string>
   <string name="annotate_tool_shapes">Forme</string>

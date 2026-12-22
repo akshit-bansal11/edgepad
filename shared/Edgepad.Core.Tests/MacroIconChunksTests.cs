@@ -133,13 +133,22 @@ public sealed class MacroIconChunksTests
     [Fact]
     public void TheHeaderStaysInsideTheMarginAtTheHeaviestTier()
     {
-        // The margin ChunkBytes leaves: past eleven characters, a chunk of the heaviest icon is a truncated icon.
+        // The margin ChunkBytes leaves: past twelve characters (slot 999), a chunk of the heaviest icon is a truncated icon.
         var chunks = MacroIconChunks.Chunks(MacroStore.MaxMacros - 1, Bytes(MacroIconChunks.MaxBytes(512)));
 
         Assert.True(chunks.Count < 1000, $"{chunks.Count} chunks");
         Assert.All(chunks, chunk => Assert.True(
-            chunk.Length - chunk.Split('/', 4)[3].Length <= 11,
-            $"the header of {chunk[..16]} is past eleven characters"));
+            chunk.Length - chunk.Split('/', 4)[3].Length <= 12,
+            $"the header of {chunk[..16]} is past twelve characters"));
+    }
+
+    [Fact]
+    public void AnOldPhonesIconRunCoversTheOldGridAndAnAskOnlyWhatItNamed()
+    {
+        Assert.Equal(Enumerable.Range(0, IMacroRunner.LegacySlots), MacroIconChunks.Slots(1000, null));
+        Assert.Equal(Enumerable.Range(0, 3), MacroIconChunks.Slots(3, null));
+        Assert.Equal([999, 4], MacroIconChunks.Slots(1000, [999, 4]).ToList());
+        Assert.Equal([4], MacroIconChunks.Slots(5, [999, 4]).ToList());
     }
 
     /// <summary>Bytes that do not compress to nothing, so a size asked for is a size encoded.</summary>

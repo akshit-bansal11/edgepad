@@ -68,6 +68,8 @@ object SettingsPages {
         onClipboard: () -> Unit,
         onStayConnected: () -> Unit,
         onNotify: (Boolean) -> Unit,
+        phoneNotifyAccess: Boolean,
+        onPhoneNotify: (Boolean) -> Unit,
         back: () -> Unit,
     ): View =
         page(ui, R.string.settings_connection, back) {
@@ -98,9 +100,17 @@ object SettingsPages {
                         onNotify(it)
                     },
                 )
+                hairline()
+                add(
+                    ui.toggle(ui.string(R.string.phone_notify_setting), settings.phoneNotify, Tiles.PHONE) {
+                        settings.phoneNotify = it
+                        onPhoneNotify(it)
+                    },
+                )
             }
             footnote(ui.string(R.string.clipboard_share_caption))
             footnote(ui.string(R.string.notify_setting_hint))
+            if (settings.phoneNotify && !phoneNotifyAccess) footnote(ui.string(R.string.phone_notify_access))
         }
 
     /**
@@ -232,22 +242,25 @@ object SettingsPages {
                 whatsNew = ui.link(ui.string(R.string.whats_new_title), null, open, tile = Tiles.WHATS_NEW)
                 add(whatsNew)
                 hairline()
-                add(
-                    ui.link(
-                        ui.string(R.string.updates_title),
-                        update.summary,
-                        routes.update,
-                        tile = Tiles.UPDATES,
-                        onSummary = update.onSummary,
-                    ),
-                )
-                hairline()
-                add(
-                    ui.toggle(ui.string(R.string.updates_auto), settings.autoUpdateCheck, Tiles.AUTO_UPDATE) {
-                        settings.autoUpdateCheck = it
-                    },
-                )
-                hairline()
+                // The store build has no updater: its store updates it.
+                if (ui.context.resources.getBoolean(R.bool.updater_enabled)) {
+                    add(
+                        ui.link(
+                            ui.string(R.string.updates_title),
+                            update.summary,
+                            routes.update,
+                            tile = Tiles.UPDATES,
+                            onSummary = update.onSummary,
+                        ),
+                    )
+                    hairline()
+                    add(
+                        ui.toggle(ui.string(R.string.updates_auto), settings.autoUpdateCheck, Tiles.AUTO_UPDATE) {
+                            settings.autoUpdateCheck = it
+                        },
+                    )
+                    hairline()
+                }
                 add(ui.link(ui.string(R.string.uses_title), null, routes.uses, tile = Tiles.DATA_USES))
                 hairline()
                 add(ui.link(ui.string(R.string.licences_title), null, routes.licences, tile = Tiles.LICENCES))

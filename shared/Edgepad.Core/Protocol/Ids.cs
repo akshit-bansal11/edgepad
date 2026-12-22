@@ -87,6 +87,9 @@ internal enum ActionId : byte
     /// <summary>Asks for one still picture of the laptop's screen, answered by <see cref="BlobKind.ScreenPeek"/>. Only for a laptop that sent <see cref="Feature.ScreenPeek"/>.</summary>
     ScreenPeek = 15,
 
+    /// <summary>Phone to laptop, no payload: the user disconnected or the app is exiting. Means "do not auto-lock".</summary>
+    Goodbye = 16,
+
     /// <summary>
     /// Screen capture, which is this laptop's own tool: a region (a drag), the whole screen, and a recording.
     /// Actions because the phone only asks; what each one presses is decided here. A laptop too old to know
@@ -348,6 +351,36 @@ internal enum TextKind : byte
 
     /// <summary>Phone to laptop: "+" shows the next player, "-" the previous, wrapping.</summary>
     MediaSwitch = 48,
+
+    /// <summary>Phone to laptop: the phone's own feature tokens joined by "/", sent once after the handshake.</summary>
+    PhoneFeatures = 49,
+
+    /// <summary>Either way: "files/bytes/name", sent before the first file of a folder.</summary>
+    XferFolder = 50,
+
+    /// <summary>Laptop to phone: 12 lowercase hex digits. Never logged. Network links only.</summary>
+    MacAddress = 51,
+
+    /// <summary>Laptop to phone: "id", a tab, then the reply text, at most 200 code points.</summary>
+    NotifyReply = 52,
+
+    /// <summary>Phone to laptop: "start/query", query at most 40 characters, may be empty.</summary>
+    MacroListAsk = 53,
+
+    /// <summary>Laptop to phone: "start/total/" then entries "kf/i" (i the unfiltered index), a tab and the name, joined by line feeds.</summary>
+    MacroPage = 54,
+
+    /// <summary>Phone to laptop: "i" runs macro i, "xi" closes its windows; i indexes the unfiltered list.</summary>
+    MacroRun = 55,
+
+    /// <summary>Phone to laptop: "side/i,i,...", at most 40 indexes.</summary>
+    MacroIconsAsk = 56,
+
+    /// <summary>Laptop to phone: "start/states", <see cref="MacroOpen"/> for the macros from index start on, past the 255 it holds.</summary>
+    MacroOpenMore = 57,
+
+    /// <summary>Phone to laptop, over Bluetooth only: the phone's link id, which is its address on a network link. Auto-lock's alone.</summary>
+    LinkId = 58,
 }
 
 /// <summary>
@@ -494,6 +527,24 @@ internal static class Feature
 
     /// <summary>This laptop shows a pairing QR code and accepts a phone's QR proof.</summary>
     public const string QrPair = "qrpair";
+
+    /// <summary>Both ways: files over 2 GiB on network links, block digests. In force only when the laptop and the phone both name it.</summary>
+    public const string BigFiles = "bigfiles";
+
+    /// <summary>Both ways: whole folders, <see cref="TextKind.XferFolder"/>. Same rule.</summary>
+    public const string Folders = "folders";
+
+    /// <summary>Both ways: the paged macro list. Same rule.</summary>
+    public const string MacroList = "macrolist";
+
+    /// <summary>This laptop handles <see cref="ControlId.AutoLock"/> and <see cref="ActionId.Goodbye"/>.</summary>
+    public const string AutoLock = "autolock";
+
+    /// <summary>Laptop only: named while its wake option is ticked.</summary>
+    public const string Wake = "wake";
+
+    /// <summary>Laptop and phone: phone notifications flow when both name it.</summary>
+    public const string PhoneNotify = "phonenotify";
 }
 
 /// <summary>The first field of a <see cref="TextKind.NetInfo"/>. Tokens, never prose. Mirrors docs/PROTOCOL.md.</summary>
@@ -611,6 +662,9 @@ internal enum ControlId : byte
 
     /// <summary>Phone to laptop: 1 starts one speed test, 0 cancels the running one. Anything else is dropped and counted. See <see cref="TextKind.SpeedResult"/>.</summary>
     SpeedTest = 14,
+
+    /// <summary>Phone to laptop: 1 or 0, lock the laptop when the link drops without a <see cref="ActionId.Goodbye"/>. Only to a laptop that sent <see cref="Feature.AutoLock"/>.</summary>
+    AutoLock = 15,
 }
 
 /// <summary>
@@ -835,6 +889,9 @@ internal enum BlobKind : byte
 
     /// <summary>Laptop to phone: one JPEG of the laptop's screen, long side at most 1280 px, the laptop's own annotation ink included (the phone draws over it). The label is empty.</summary>
     ScreenPeek = 8,
+
+    /// <summary>Phone to laptop: a phone notification. The label is "id/flags" ("r" = has a reply action); the body is "app", "title" and "body" joined by line feeds.</summary>
+    PhoneNotification = 9,
 }
 
 /// <summary>

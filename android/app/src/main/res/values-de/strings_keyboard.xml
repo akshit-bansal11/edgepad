@@ -3,6 +3,7 @@
   <string name="keyboard_title">Tastatur</string>
   <string name="keyboard_type_text">Text eingeben</string>
   <string name="keyboard_type_send">Tippen</string>
+  <string name="keyboard_dictate">Sprechen</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->
   <string name="back_to_surface">Steuerung</string>
   <string name="macros_title">Makros</string>

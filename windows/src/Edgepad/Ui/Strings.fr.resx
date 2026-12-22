@@ -419,6 +419,12 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Ajouter une macro</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Rechercher des macros</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} sur {1}</value>
+  </data>
   <data name="Macro_Full" xml:space="preserve">
     <value>Macros : {0} sur {0}</value>
   </data>
@@ -689,8 +695,11 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Cet ordinateur n’a pas d’adresse réseau. Connectez-le au Wi-Fi et réessayez.</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>Les sous-dossiers demandent Edgepad 5.5 sur les deux appareils.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>{0} ignoré : vide, introuvable ou de plus de 2 Go.</value>
+    <value>{0} ignoré : vide ou introuvable.</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>Le téléphone l’a refusé. Il manque peut-être d’espace.</value>
@@ -730,6 +739,9 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   </data>
   <data name="Menu_Group_Clipboard" xml:space="preserve">
     <value>&amp;Presse-papiers</value>
+  </data>
+  <data name="Menu_Group_Notifications" xml:space="preserve">
+    <value>&amp;Notifications</value>
   </data>
   <data name="Menu_Group_Connections" xml:space="preserve">
     <value>&amp;Connexions</value>
@@ -920,5 +932,35 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   </data>
   <data name="Menu_QrPairing" xml:space="preserve">
     <value>Associer avec un code &amp;QR</value>
+  </data>
+  <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
+    <value>Afficher les &amp;notifications du téléphone</value>
+  </data>
+  <data name="Menu_SendLaptopNotifications" xml:space="preserve">
+    <value>Envoyer les notifications de l'&amp;ordinateur au téléphone</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Répondre</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Envoyer</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Cet ordinateur se verrouille dans {0} secondes.</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>&amp;Cercle de dépôt</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Envoyer à {0}</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Autoriser le téléphone à &amp;réveiller ce portable</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>Le téléphone pourra sortir ce portable de la veille par Wi-Fi ou Ethernet. Windows demande les droits d'administrateur pour activer Wake on Magic Packet sur les cartes réseau de ce portable. Désactiver cette option rétablit leur état précédent.</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>Le réglage de réveil des cartes réseau n'a pas pu être modifié.</value>
   </data>
 </root>

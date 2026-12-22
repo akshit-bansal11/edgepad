@@ -90,6 +90,8 @@ public final class Session {
         let macros: MacroStore
         let revision: Int
         let size: Int
+        /// The macro indexes to send, in order; `from` in the send turns is a position in this list.
+        let slots: [Int]
         /// The second pass, after every icon there was: site icons fetched for link macros, one at a time.
         var fetching = false
     }
@@ -140,6 +142,10 @@ public final class Session {
     private let makeDashboard: ((@escaping (Frame) -> Void) -> DashboardLink)?
     /// Turns developer mode on or off when the phone asks (CONTROL 13); nil where the app has no dashboard.
     private let setDeveloper: ((Bool) -> Void)?
+    /// The wake switch, read when the phone goes live: on, TEXT 9 names wake.
+    private let wakeOn: () -> Bool
+    /// This Mac's hardware address on a network link, nil on Bluetooth or when none is found. Sent as TEXT 51.
+    private let macAddress: () -> String?
     private var dashboard: DashboardLink?
     /// The FEATURES tokens of this build, without the dashboard's, so a switch that moves can send the list again.
     private var baseFeatures: [String] = []
@@ -169,7 +175,9 @@ public final class Session {
             DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
         },
         makeDashboard: ((@escaping (Frame) -> Void) -> DashboardLink)? = nil,
-        setDeveloper: ((Bool) -> Void)? = nil
+        setDeveloper: ((Bool) -> Void)? = nil,
+        wakeOn: @escaping () -> Bool = { false },
+        macAddress: @escaping () -> String? = { nil }
     ) {
         self.address = address
         self.link = link
@@ -194,6 +202,8 @@ public final class Session {
         self.scheduleAfter = scheduleAfter
         self.makeDashboard = makeDashboard
         self.setDeveloper = setDeveloper
+        self.wakeOn = wakeOn
+        self.macAddress = macAddress
     }
 
     /// Bytes from the phone, in arrival order.
@@ -321,6 +331,8 @@ public final class Session {
         input.releaseAll()
         dispatcher.padStatusReply = nil
         dispatcher.macroWatch = nil
+        dispatcher.macroListAsk = nil
+        dispatcher.macroIconsAsk = nil
         dispatcher.foregroundWatch = nil
         dispatcher.openApps = nil
         dispatcher.mediaSwitch = nil
@@ -561,7 +573,7 @@ public final class Session {
             send(.pong(time: time))
         case .text(let kind, let value) where kind == TextKind.wantIcons.rawValue:
             // Not a frame the dispatcher should count as dropped, whether or not there is anything to send.
-            startIcons(size: MacroIconChunks.snap(value, max: MacroIconChunks.largestSize))
+            startIcons(size: MacroIconChunks.snap(value, max: MacroIconChunks.largestSize), asked: nil)
         case .text(let kind, let value) where kind == TextKind.deviceId.rawValue:
             // The link's business, not the dispatcher's.
             guard let take = onDeviceId, !deviceIdTaken, PairedLinks.isDeviceId(value) else {
@@ -581,9 +593,18 @@ public final class Session {
         guard let inputBlocked, !isEnded, stage == .live else { return }
         let state = inputBlocked() ? "blocked" : "ok"
         guard state != lastInputState else { return }
+        let changed = lastInputState != nil
         lastInputState = state
         send(.text(kind: TextKind.inputState.rawValue, value: state))
+        // Auto-lock types the lock shortcut, so a grant or a revoke changes whether autolock is named.
+        if changed, dispatcher.autoLock != nil, !isEnded {
+            send(.text(kind: TextKind.features.rawValue, value: liveFeatures().joined(separator: "/")))
+        }
     }
+
+    /// FEATURE autolock: the app's auto-lock takes CONTROL 15 and this Mac can type the lock shortcut now. Without
+    /// Accessibility or event posting the lock would silently not happen, so the phone is not offered the switch.
+    private var canAutoLock: Bool { dispatcher.autoLock != nil && !(inputBlocked?() ?? false) }
 
     /// What the phone's dials start from, in the order docs/PROTOCOL.md describes.
     private func reportState() {
@@ -633,6 +654,7 @@ public final class Session {
         dispatcher.transfers?.reply = { [weak self] frame in _ = self?.sendTransfer(frame) }
         dispatcher.sending?.output = { [weak self] frame in self?.sendTransfer(frame) ?? false }
         dispatcher.sending?.backlog = { [weak self] in self?.bulk?.backlog ?? self?.transport.backlog ?? 0 }
+        dispatcher.sending?.onBulkSocket = { [weak self] in self?.bulk != nil }
         dispatcher.padStatusReply = { [weak self] status in
             self?.send(.text(kind: TextKind.padStatus.rawValue, value: status))
         }
@@ -698,6 +720,10 @@ public final class Session {
             dispatcher.permAnswer = { [weak link] wire in link?.answer(wire) ?? false }
         }
         send(.text(kind: TextKind.features.rawValue, value: features.joined(separator: "/")))
+        // TEXT 51, once: this admitted phone, a network link only (nil on Bluetooth), never logged.
+        if features.contains(Feature.wake.rawValue), let mac = macAddress() {
+            send(.text(kind: TextKind.macAddress.rawValue, value: mac))
+        }
         if let state = dispatcher.power?.currentState(), !state.isEmpty {
             send(.text(kind: TextKind.powerState.rawValue, value: state))
         }
@@ -728,9 +754,19 @@ public final class Session {
                 guard let macros, !self.isEnded else { return }
                 let folders = macros.folders
                 self.send(.text(kind: TextKind.macroFolders.rawValue, value: MacroWire.folders(folders)))
-                guard !self.isEnded else { return }
+                // A phone that pages the list (FEATURE macrolist) is not sent the old grid's kinds; it asks by TEXT 53.
+                guard !self.isEnded, !self.dispatcher.macroListOn else { return }
                 let info = MacroWire.info(macros.macros, folders: folders, count: MacroWire.count(ofNames: names))
                 self.send(.text(kind: TextKind.macroInfo.rawValue, value: info))
+            }
+            dispatcher.macroListAsk = { [weak self, weak macros] start, folder, query in
+                guard let self, let macros, !self.isEnded else { return }
+                let page = MacroWire.page(
+                    macros.macros, folders: macros.folders, start: start, folder: folder, query: query)
+                self.send(.text(kind: TextKind.macroPage.rawValue, value: page))
+            }
+            dispatcher.macroIconsAsk = { [weak self] side, indexes in
+                self?.startIcons(size: MacroIconChunks.snap(side, max: MacroIconChunks.largestSize), asked: indexes)
             }
         } else {
             send(.text(kind: TextKind.macros.rawValue, value: ""))
@@ -771,6 +807,18 @@ public final class Session {
         }
         if dispatcher.macros != nil {
             features.append(Feature.macroFolders.rawValue)
+            // Up to 1000 macros, paged by TEXT 53 to 56 when the phone names it too; else the first-15 grid.
+            features.append(Feature.macroList.rawValue)
+            dispatcher.offersMacroList = true
+        }
+        // The phone sends AUTO_LOCK only to a Mac that names it, and only the app's auto-lock can take it.
+        if canAutoLock {
+            features.append(Feature.autoLock.rawValue)
+        }
+        // Files past 2 GiB on Wi-Fi and USB, checked a block at a time; in force only when the phone names it too.
+        if dispatcher.transfers != nil {
+            features.append(Feature.bigFiles.rawValue)
+            features.append(Feature.folders.rawValue)
         }
         if dispatcher.media?.switchesPlayers == true {
             features.append(Feature.mediaSwitch.rawValue)
@@ -783,7 +831,49 @@ public final class Session {
         }
         // The menu's "Pair a phone" shows a QR code a phone can pair by.
         features.append(Feature.qrPair.rawValue)
+        // Only while "Show phone notifications" is on: the app sets the handler then and clears it when it goes off.
+        if dispatcher.showPhoneNotification != nil {
+            features.append(Feature.phoneNotify.rawValue)
+        }
+        // Wake-on-LAN, only while the menu's wake switch is on; a switch moved while linked counts next time.
+        if wakeOn() {
+            features.append(Feature.wake.rawValue)
+        }
         return features
+    }
+
+    /// "Show phone notifications" moved: `show` is the handler while it is on, nil while off. A live phone is sent
+    /// FEATURES afresh, so it starts or stops sending without a reconnect.
+    public func phoneNotifyChanged(_ show: ((PhoneNotification) -> Void)?) {
+        dispatcher.showPhoneNotification = show
+        guard isLive, !isEnded else { return }
+        baseFeatures.removeAll { $0 == Feature.phoneNotify.rawValue }
+        if show != nil {
+            baseFeatures.append(Feature.phoneNotify.rawValue)
+        }
+        send(.text(kind: TextKind.features.rawValue, value: liveFeatures().joined(separator: "/")))
+    }
+
+    /// TEXT 51 now, for a wake switch turned on while this phone is linked: a network link only, never logged.
+    public func announceWake() {
+        guard isLive, !isEnded, wakeOn(), let mac = macAddress() else { return }
+        send(.text(kind: TextKind.macAddress.rawValue, value: mac))
+    }
+
+    /// Sends the owner's reply to the phone's notification `id` as TEXT NOTIFY_REPLY, only while phonenotify is in
+    /// force; the phone drops an id it no longer holds.
+    public func replyToPhone(id: String, text: String) {
+        guard isLive, !isEnded, dispatcher.phoneNotifyOn else { return }
+        send(.text(kind: TextKind.notifyReply.rawValue, value: PhoneNotification.reply(id: id, text: text)))
+    }
+
+    /// FEATURES as they stand now: the power tokens follow what is allowed now (a denied restart or shutdown goes), not
+    /// what HELLO said, and the dashboard's are added.
+    private func liveFeatures() -> [String] {
+        let power = Set(PowerControl.features([.sleep, .hibernate, .restart, .shutDown]))
+        let autoLock = Feature.autoLock.rawValue
+        return baseFeatures.filter { !power.contains($0) && $0 != autoLock } + (canAutoLock ? [autoLock] : [])
+            + PowerControl.features(dispatcher.power?.caps ?? []) + (dashboard?.features() ?? [])
     }
 
     /// An Integrations switch moved: the dashboard is made again on what is on now, and the phone is sent FEATURES and
@@ -791,12 +881,7 @@ public final class Session {
     public func dashboardChanged() {
         guard isLive, !isEnded, let link = dashboard else { return }
         link.rebuild()
-        // The power tokens follow what is allowed now (a denied restart or shutdown goes), not what HELLO said.
-        let power = Set(PowerControl.features([.sleep, .hibernate, .restart, .shutDown]))
-        let features =
-            baseFeatures.filter { !power.contains($0) } + PowerControl.features(dispatcher.power?.caps ?? [])
-            + link.features()
-        send(.text(kind: TextKind.features.rawValue, value: features.joined(separator: "/")))
+        send(.text(kind: TextKind.features.rawValue, value: liveFeatures().joined(separator: "/")))
         guard !isEnded else { return }
         send(.text(kind: TextKind.unavailable.rawValue, value: link.unavailable().joined(separator: "/")))
     }
@@ -856,9 +941,10 @@ public final class Session {
     private func surveyMacroApps(run: Int) {
         guard !isEnded, run == macroSurveyRun, let macros = dispatcher.macros else { return }
         let states = macros.openStates()
-        if states != lastMacroOpen {
-            lastMacroOpen = states
-            send(.text(kind: TextKind.macroOpen.rawValue, value: states))
+        let texts = MacroWire.openTexts(states, previous: lastMacroOpen)
+        lastMacroOpen = states
+        for text in texts {
+            send(.text(kind: text.kind.rawValue, value: text.value))
         }
         scheduleAfter(Session.macroSurveySeconds) { [weak self] in self?.surveyMacroApps(run: run) }
     }
@@ -866,10 +952,12 @@ public final class Session {
     /// Every macro icon the app can supply, one icon per scheduled turn and none inline: the phone asks as soon as
     /// it connects and whenever the list changes, so a macro tapped then would otherwise wait behind every icon. A
     /// newer WANT_ICONS supersedes this run, and `end()` stops it.
-    private func startIcons(size: Int) {
+    /// `asked` is a TEXT MACRO_ICONS_ASK's indexes, or nil for WANT_ICONS (the old grid).
+    private func startIcons(size: Int, asked: [Int]?) {
         guard let macros = dispatcher.macros else { return }
         iconRun += 1
-        sendIcons(from: 0, IconRun(id: iconRun, macros: macros, revision: macros.revision, size: size))
+        let slots = MacroIconChunks.slots(count: macros.macros.count, asked: asked)
+        sendIcons(from: 0, IconRun(id: iconRun, macros: macros, revision: macros.revision, size: size, slots: slots))
     }
 
     /// False once the session ended, a newer WANT_ICONS came, or a save swapped the list: a chunk of the old list would
@@ -878,57 +966,59 @@ public final class Session {
         !isEnded && iconRun == run.id && run.macros.revision == run.revision
     }
 
-    /// The icon in `slot`, then the next slot's turn. An icon that cannot be had is simply not sent and its button
-    /// keeps its label.
-    private func sendIcons(from slot: Int, _ run: IconRun) {
+    /// The icon at `position` in the run's slots, then the next one's turn. An icon that cannot be had is simply not
+    /// sent and its button keeps its label.
+    private func sendIcons(from position: Int, _ run: IconRun) {
         schedule { [weak self] in
             guard let self, self.mayContinue(run) else { return }
-            guard slot < run.macros.macros.count else {
+            guard position < run.slots.count else {
                 var second = run
                 second.fetching = true
                 self.fetchIcons(from: 0, second)
                 return
             }
+            let slot = run.slots[position]
             let png = run.macros.icon(at: slot, size: run.size)
             let chunks = png.map { MacroIconChunks.chunks(slot: slot, png: $0) } ?? []
-            self.sendIconChunks(chunks, from: 0, slot: slot, run)
+            self.sendIconChunks(chunks, from: 0, position: position, run)
         }
     }
 
     /// The second pass: a link macro whose site icon is not kept yet has it fetched, and sent once it is; the next
     /// slot waits for that, so one site at a time is asked. Never blocks the read loop: the fetch answers later.
-    private func fetchIcons(from slot: Int, _ run: IconRun) {
-        guard mayContinue(run), slot < run.macros.macros.count else { return }
+    private func fetchIcons(from position: Int, _ run: IconRun) {
+        guard mayContinue(run), position < run.slots.count else { return }
+        let slot = run.slots[position]
         let started = run.macros.fetchIcon(at: slot) { [weak self] fetched in
             self?.schedule { [weak self] in
                 guard let self, self.mayContinue(run) else { return }
                 let png = fetched ? run.macros.icon(at: slot, size: run.size) : nil
                 let chunks = png.map { MacroIconChunks.chunks(slot: slot, png: $0) } ?? []
-                self.sendIconChunks(chunks, from: 0, slot: slot, run)
+                self.sendIconChunks(chunks, from: 0, position: position, run)
             }
         }
         if !started {
-            fetchIcons(from: slot + 1, run)
+            fetchIcons(from: position + 1, run)
         }
     }
 
     /// One icon's pieces from `first` on. An icon can outweigh the transport's outbox, which drains only on later turns
     /// of the main queue, so the rest waits for a tick whenever the link holds `maxBacklog`.
-    private func sendIconChunks(_ chunks: [String], from first: Int, slot: Int, _ run: IconRun) {
+    private func sendIconChunks(_ chunks: [String], from first: Int, position: Int, _ run: IconRun) {
         for index in first..<chunks.count {
             guard mayContinue(run) else { return }
             guard transport.backlog < CaptureToPhone.maxBacklog else {
                 scheduleAfter(CaptureToPhone.tick) { [weak self] in
-                    self?.sendIconChunks(chunks, from: index, slot: slot, run)
+                    self?.sendIconChunks(chunks, from: index, position: position, run)
                 }
                 return
             }
             send(.text(kind: TextKind.macroIcon.rawValue, value: chunks[index]))
         }
         if run.fetching {
-            fetchIcons(from: slot + 1, run)
+            fetchIcons(from: position + 1, run)
         } else {
-            sendIcons(from: slot + 1, run)
+            sendIcons(from: position + 1, run)
         }
     }
 
@@ -975,6 +1065,29 @@ public final class Session {
             return
         }
         sending.send(path: path, finished: finished)
+    }
+
+    /// When someone last used the phone's pointer or keys, in system uptime.
+    public var lastUsed: TimeInterval { dispatcher.lastUsed }
+
+    /// Whether the phone named FEATURE folders too, so a folder may be sent.
+    public var foldersOn: Bool { dispatcher.foldersOn }
+
+    /// Sends the files of `plan` to the phone, TEXT XFER_FOLDER just before the first, one at a time; `finished` is
+    /// told the index of each file and how it ended. Only when `foldersOn`: otherwise every file ends as rejected.
+    public func sendFolder(_ plan: FolderPlan, finished: @escaping (Int, XferCode) -> Void) {
+        guard isLive, !isEnded, foldersOn, let sending = dispatcher.sending, let top = plan.top else {
+            for index in plan.items.indices {
+                finished(index, .rejected)
+            }
+            return
+        }
+        let announced = FolderAnnouncement(files: plan.items.count, bytes: plan.bytes, name: top)
+        for (index, item) in plan.items.enumerated() {
+            sending.send(path: item.path, name: item.wireName, announce: index == 0 ? announced : nil) {
+                finished(index, $0)
+            }
+        }
     }
 
     /// Everything this Mac says about a file goes down the transfer socket while one is attached, else the control one.

@@ -162,7 +162,8 @@ final class MacroStoreTests: XCTestCase {
         let names = store.names()
         let parts = names.split(separator: "/").map(String.init)
 
-        XCTAssertEqual(parts.count, MacroStore.maxMacros)
+        // A longer list still names only the old grid; a phone that pages asks for the rest.
+        XCTAssertEqual(parts.count, MacroStore.legacySlots)
         XCTAssertTrue(parts.allSatisfy { $0 == full })
         XCTAssertLessThanOrEqual(names.utf8.count, MacroStore.maxNamesBytes)
     }
@@ -189,8 +190,8 @@ final class MacroStoreTests: XCTestCase {
         XCTAssertEqual(store.macros, [cut, spaced])
     }
 
-    func testAFileOfAThousandLinesIsStillCappedAtFifteen() throws {
-        try writeFile((0..<1000).map { "M\($0)\tone.app" })
+    func testAFileOfMoreLinesThanTheCapIsCappedAtIt() throws {
+        try writeFile((0..<(MacroStore.maxMacros + 100)).map { "M\($0)\tone.app" })
 
         XCTAssertEqual(newStore().macros.count, MacroStore.maxMacros)
     }
@@ -558,6 +559,24 @@ final class MacroStoreTests: XCTestCase {
         store.save(["One", "Two", "Three", "Four"].map { Macro(name: $0, target: $0 + ".app") })
 
         XCTAssertEqual(store.openStates(), "-012")
+    }
+
+    func testMacrosPastOneFrameAreSentInPartsAndOnlyWhereTheyChanged() {
+        let before = String(repeating: "0", count: 600)
+        let all = MacroWire.openTexts(before, previous: nil)
+        XCTAssertEqual(all.map { $0.kind }, [.macroOpen, .macroOpenMore, .macroOpenMore])
+        XCTAssertEqual(
+            all.map { $0.value },
+            [
+                String(repeating: "0", count: 255), "255/" + String(repeating: "0", count: 250),
+                "505/" + String(repeating: "0", count: 95),
+            ])
+
+        let after = String(repeating: "0", count: 599) + "2"
+        XCTAssertEqual(
+            MacroWire.openTexts(after, previous: before).map { $0.value },
+            ["505/" + String(repeating: "0", count: 94) + "2"])
+        XCTAssertTrue(MacroWire.openTexts(after, previous: after).isEmpty)
     }
 
     func testOnlyAnAppBundleWithNoArgumentsIsFollowed() {

@@ -75,6 +75,21 @@
   <data name="Menu_Notifications" xml:space="preserve">
     <value>عرض الإشعارات على الهاتف</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>عرض إشعارات الهاتف</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>رد</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>إرسال</value>
+  </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>انقطع اتصال الهاتف</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>سيتم قفل هذا الكمبيوتر المحمول خلال {0} ثانية.</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>السماح للهواتف بالعثور على هذا اللابتوب؟</value>
   </data>
@@ -231,6 +246,15 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>لا يوجد هاتف متصل. صِل الهاتف ثم أرسل الملف مجددًا.</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>تحتاج المجلدات الفرعية إلى Edgepad 5.5 على الجهازين.</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>يمكن أن يحتوي المجلد على {0} ملف كحد أقصى.</value>
+  </data>
+  <data name="Send_FolderSkipped" xml:space="preserve">
+    <value>لم يُرسل من هذا المجلد: {0}</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>تم إرسال {0} إلى الهاتف.</value>
   </data>
@@ -367,6 +391,12 @@
   </data>
   <data name="Macro_AddButton" xml:space="preserve">
     <value>إضافة ماكرو</value>
+  </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>البحث في الماكرو</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} من {1}</value>
   </data>
   <data name="Macro_New" xml:space="preserve">
     <value>ماكرو جديد</value>
@@ -680,5 +710,20 @@
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>إغلاق تطبيقات المشاهد الأخرى</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>السماح للهاتف بإيقاظ هذا الحاسوب من السكون</value>
+  </data>
+  <data name="Wake_Off" xml:space="preserve">
+    <value>ميزة Wake-on-LAN متوقفة لـ {0}. لتشغيلها، شغّل هذا الأمر في الطرفية: {1}</value>
+  </data>
+  <data name="Wake_Check" xml:space="preserve">
+    <value>إذا لم يتمكن هاتفك من إيقاظ هذا الحاسوب، شغّل هذا الأمر في الطرفية: {0}</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>دائرة الإفلات</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>إرسال إلى {0}</value>
   </data>
 </root>

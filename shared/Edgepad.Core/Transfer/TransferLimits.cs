@@ -41,6 +41,16 @@ internal static class TransferLimits
     /// <summary>Free space that must remain after the file, so a transfer cannot fill the disk.</summary>
     public const long FreeSpaceMargin = 64L * 1024 * 1024;
 
+    /// <summary>The smallest file a FAT or FAT32 volume cannot hold: 4 GiB.</summary>
+    public const ulong FatLimit = 4UL * 1024 * 1024 * 1024;
+
+    /// <summary>
+    /// The most one file may be. <see cref="MaxBytes"/>, unless <c>bigfiles</c> is in force on a network link: then no cap but
+    /// the receiver's free space, which it checks on BEGIN. Bluetooth keeps <see cref="MaxBytes"/>.
+    /// </summary>
+    public static ulong CapFor(bool bigFiles, bool bluetooth) =>
+        bigFiles && !bluetooth ? (ulong)(long.MaxValue - FreeSpaceMargin) : MaxBytes;
+
     /// <summary>The receiver answers PROGRESS each time this many more bytes are held.</summary>
     public const ulong ProgressEveryBytes = 256 * 1024;
 
@@ -52,6 +62,9 @@ internal static class TransferLimits
 
     /// <summary>A receiver lets go of a transfer that has had no chunk for this long; the part stays for a resume.</summary>
     public static readonly TimeSpan IdleDrop = TimeSpan.FromSeconds(30);
+
+    /// <summary>How often a sender still hashing after its last chunk shows the receiver it is there, well inside <see cref="IdleDrop"/>.</summary>
+    public static readonly TimeSpan KeepAlive = TimeSpan.FromSeconds(10);
 
     /// <summary>
     /// A transfer held this long (by either side) ends as CANCELLED, the part kept. While held, the answer timeout and

@@ -416,10 +416,13 @@ bash macos/bundle.sh 0.0.0-dev out`}
         <Sub>Phone</Sub>
         <CodeBlock
           title="Install a debug build on a connected device"
-          code={`cd android && ./gradlew installDebug`}
+          code={`cd android && ./gradlew installDirectDebug`}
           caption="Uninstall any release build first: debug builds are versioned 0.0.0-dev and signed with the debug key, so they will not install over a release."
         />
-        <CodeBlock title="Build only" code={`cd android && ./gradlew assembleDebug`} />
+        <CodeBlock
+          title="Build only"
+          code={`cd android && ./gradlew assembleDirectDebug   # or assembleStoreDebug`}
+        />
 
         <Sub>Together</Sub>
         <ol className="text-dim max-w-[68ch] list-decimal space-y-2 pl-5 text-[0.9375rem] leading-relaxed">
@@ -456,7 +459,7 @@ npm run check:ci   # the same, non-mutating`}
       >
         <CodeBlock
           title="Run them"
-          code={`cd android && ./gradlew testDebugUnitTest
+          code={`cd android && ./gradlew testDirectDebugUnitTest
 cd shared && dotnet test --solution Edgepad.Core.slnx
 cd windows && dotnet test --solution Edgepad.slnx
 cd linux && dotnet test --solution Edgepad.Linux.slnx

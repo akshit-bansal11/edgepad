@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="wake_laptop">Réveiller l’ordinateur</string>
+  <string name="wake_waking">Réveil…</string>
+  <string name="wake_no_answer">L’ordinateur n’a pas répondu. Activez le réveil depuis le téléphone dans Edgepad sur l’ordinateur ; le guide d’utilisation explique comment.</string>
+  <string name="uses_wake_key">Adresse matérielle d’un ordinateur</string>
+  <string name="uses_wake_value">Quand un ordinateur autorise ce téléphone à le réveiller, son adresse matérielle est conservée avec cet ordinateur et sert uniquement au signal de réveil sur votre Wi-Fi. Oublier la supprime.</string>
+</resources>

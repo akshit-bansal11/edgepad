@@ -557,6 +557,11 @@
   <string name="unavailable_no_permission">L’ordinateur ne l’a pas encore autorisé.</string>
   <string name="capture_recording_laptop">Enregistrement sur l’ordinateur</string>
   <string name="xfer_send">Envoyer un fichier</string>
+  <string name="xfer_send_folder">Envoyer un dossier</string>
+  <string name="xfer_folders_need_both">Les sous-dossiers demandent Edgepad 5.5 sur les deux appareils.</string>
+  <string name="xfer_folder_too_many">Ce dossier contient trop de fichiers à envoyer</string>
+  <string name="xfer_folder_skipped">Non envoyés depuis ce dossier : %1$d</string>
+  <string name="xfer_folder_empty">Ce dossier ne contient aucun fichier à envoyer</string>
   <string name="xfer_sending">Envoi de %1$s · %2$d%%</string>
   <string name="xfer_receiving">Réception de %1$s · %2$d%%</string>
   <string name="xfer_done">%1$s enregistré</string>
@@ -605,6 +610,9 @@
   <string name="notify_channel">Notifications de l’ordinateur</string>
   <string name="notify_setting">Afficher les notifications de l’ordinateur</string>
   <string name="notify_setting_hint">Les notifications de l’ordinateur nécessitent le même réglage activé dans le menu Edgepad de l’ordinateur.</string>
+  <string name="phone_notify_setting">Envoyer les notifications du téléphone à l’ordinateur</string>
+  <string name="phone_notify_access">Edgepad a besoin de l’accès aux notifications ; si Android le bloque, touchez ⋮ dans les infos de l’appli Edgepad et choisissez Autoriser les paramètres restreints.</string>
+  <string name="auto_lock">Verrouiller l’ordinateur si le téléphone se déconnecte</string>
   <string name="whats_new_title">Nouveautés</string>
   <string name="whats_new_done">Fermer</string>
   <string name="whats_new_542_looks">Chaque superposition a de nouveaux styles, avec sa propre police, taille, mise en page et couleurs.</string>
@@ -613,6 +621,8 @@
   <string name="macros_all">Toutes</string>
   <string name="macros_scene_launch">Tout lancer</string>
   <string name="macros_scene_chip">Scène %1$s</string>
+  <string name="macros_search_hint">Rechercher des macros</string>
+  <string name="macros_no_match">Aucune macro ne correspond</string>
   <string name="surface_next_player">Lecteur suivant</string>
   <string name="surface_previous_player">Lecteur précédent</string>
   <string name="annotate_tool_shapes">Formes</string>

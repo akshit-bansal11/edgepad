@@ -82,6 +82,21 @@
   <data name="Menu_Notifications" xml:space="preserve">
     <value>Show notifications on the phone</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Show phone notifications</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Reply</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>Phone disconnected</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>This laptop locks in {0} seconds.</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>Let phones find this laptop?</value>
   </data>
@@ -238,6 +253,15 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>No phone is connected. Connect it, then send the file again.</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>Sub-folders need Edgepad 5.5 on both devices.</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>A folder can hold at most {0} files.</value>
+  </data>
+  <data name="Send_FolderSkipped" xml:space="preserve">
+    <value>Not sent from this folder: {0}</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>Sent {0} to the phone.</value>
   </data>
@@ -374,6 +398,12 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
   </data>
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Add macro</value>
+  </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Search macros</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} of {1}</value>
   </data>
   <data name="Macro_New" xml:space="preserve">
     <value>New macro</value>
@@ -687,5 +717,20 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>Close the other scenes' apps</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Let your phone wake this laptop from sleep</value>
+  </data>
+  <data name="Wake_Off" xml:space="preserve">
+    <value>Wake-on-LAN is off for {0}. To turn it on, run this in a terminal: {1}</value>
+  </data>
+  <data name="Wake_Check" xml:space="preserve">
+    <value>If your phone cannot wake this laptop, run this in a terminal: {0}</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Drop circle</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Send to {0}</value>
   </data>
 </root>

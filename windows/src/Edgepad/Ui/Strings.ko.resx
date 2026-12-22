@@ -419,6 +419,12 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Macro_AddButton" xml:space="preserve">
     <value>매크로 추가</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>매크로 검색</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{1}개 중 {0}개</value>
+  </data>
   <data name="Macro_Full" xml:space="preserve">
     <value>매크로: {0}개 중 {0}개</value>
   </data>
@@ -689,8 +695,11 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>이 노트북에 네트워크 주소가 없습니다. Wi-Fi에 연결한 뒤 다시 시도하세요.</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>하위 폴더는 두 기기 모두 Edgepad 5.5가 필요합니다.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>{0} 건너뜀: 비어 있거나, 없거나, 2GB를 넘습니다.</value>
+    <value>{0} 건너뜀: 비어 있거나 없습니다.</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>휴대폰이 거부했습니다. 저장 공간이 부족할 수 있습니다.</value>
@@ -730,6 +739,9 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   </data>
   <data name="Menu_Group_Clipboard" xml:space="preserve">
     <value>클립보드(&amp;C)</value>
+  </data>
+  <data name="Menu_Group_Notifications" xml:space="preserve">
+    <value>알림(&amp;O)</value>
   </data>
   <data name="Menu_Group_Connections" xml:space="preserve">
     <value>연결(&amp;T)</value>
@@ -920,5 +932,35 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   </data>
   <data name="Menu_QrPairing" xml:space="preserve">
     <value>QR 코드로 페어링(&amp;Q)</value>
+  </data>
+  <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
+    <value>휴대폰 알림 표시(&amp;N)</value>
+  </data>
+  <data name="Menu_SendLaptopNotifications" xml:space="preserve">
+    <value>노트북 알림을 휴대폰으로 보내기(&amp;L)</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>답장</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>보내기</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>이 노트북은 {0}초 후에 잠깁니다.</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>드롭 원(&amp;R)</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>{0}(으)로 보내기</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>휴대폰으로 이 노트북을 절전 모드에서 깨우기(&amp;L)</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>휴대폰이 Wi-Fi 또는 이더넷으로 이 노트북을 절전 모드에서 깨울 수 있게 됩니다. 이 노트북의 네트워크 어댑터에서 Wake on Magic Packet을 켜기 위해 Windows가 관리자 권한을 요청합니다. 끄면 원래 설정으로 돌아갑니다.</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>네트워크 어댑터의 깨우기 설정을 변경할 수 없습니다.</value>
   </data>
 </root>

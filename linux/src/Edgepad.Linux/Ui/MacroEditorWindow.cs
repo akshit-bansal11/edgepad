@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -15,32 +16,68 @@ namespace Edgepad.Ui;
 /// open a program, a document, a folder or a link (with optional arguments), press a keyboard shortcut, or type a text.
 /// It can sit in a folder, and the Folders… window makes the folders. Nothing is saved until Save; the store checks the list
 /// again and tells every connected phone. Call on the UI thread.
+///
+/// Up to <see cref="MacroStore.MaxMacros"/> macros: the names sit in a virtualised list (only the rows on screen get
+/// controls) and one editor beside it shows the macro chosen, so a long list never builds a control tree per macro.
 /// </summary>
 internal sealed class MacroEditorWindow
 {
     private readonly MacroStore store;
     private readonly Look look = Look.Current;
     private readonly Window window;
-    private readonly StackPanel rowsPanel = new() { Spacing = 10 };
     private readonly TextBlock empty;
+    private readonly TextBlock count;
     private readonly Button add;
-    private readonly List<Row> rows = [];
+    private readonly TextBox search = new() { PlaceholderText = LinuxStrings.Macro_Search };
+    private readonly ListBox list = new() { Height = 380, FontFamily = Look.Lato };
+    private readonly Row editor;
+    private readonly List<Macro> working;
     private readonly List<MacroFolder> folders;
     private readonly TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>The list's rows: the indexes in <see cref="working"/> of the macros the search matches, and their names.</summary>
+    private readonly List<int> shown = [];
+    private readonly ObservableCollection<string> labels = [];
+
+    /// <summary>The macro in the editor, by its index in <see cref="working"/>; -1 for none.</summary>
+    private int current = -1;
+
+    /// <summary>Set while the list is refilled, so its selection changes are not taken for the owner's.</summary>
+    private bool rebuilding;
 
     public MacroEditorWindow(MacroStore store)
     {
         this.store = store;
+        working = [.. store.Macros];
         folders = [.. store.Folders];
         var body = new StackPanel { Margin = new Thickness(24), Spacing = 12 };
         body.Children.Add(look.Text(LinuxStrings.Macro_Title, 18, FontWeight.Bold));
         body.Children.Add(look.Text(Say.Format(LinuxStrings.Macro_Intro, MacroStore.MaxMacros), 14, dim: true));
+        count = look.Text(string.Empty, 14, dim: true);
+        body.Children.Add(count);
         empty = look.Text(LinuxStrings.Macro_EmptyHeadline, 14, dim: true);
         body.Children.Add(empty);
-        body.Children.Add(new ScrollViewer { MaxHeight = 380, Content = rowsPanel });
+
+        Style(search);
+        search.TextChanged += (_, _) => Guard(() =>
+        {
+            Commit();
+            Rebuild(current);
+        });
+        list.ItemsSource = labels;
+        list.SelectionChanged += (_, _) => Guard(Picked);
+        editor = MakeEditor();
+        var names = new StackPanel { Spacing = 8 };
+        names.Children.Add(search);
+        names.Children.Add(list);
+        var columns = new Grid { ColumnDefinitions = new ColumnDefinitions("240,*"), ColumnSpacing = 16 };
+        columns.Children.Add(names);
+        Grid.SetColumn(editor.View!, 1);
+        columns.Children.Add(editor.View!);
+        body.Children.Add(columns);
 
         add = look.Button(LinuxStrings.Macro_AddButton);
-        add.Click += (_, _) => Guard(() => AddRow(new Macro("", "", null)));
+        add.Click += (_, _) => Guard(() => Add(new Macro("", "", null)));
         var choose = look.Button(LinuxStrings.Macro_AddApp);
         choose.Click += (_, _) => _ = GuardAsync(ChooseAsync);
         var manage = look.Button(LinuxStrings.Macro_Folders);
@@ -57,7 +94,7 @@ internal sealed class MacroEditorWindow
         save.Click += (_, _) => _ = GuardAsync(SaveAsync);
         body.Children.Add(Look.Footer(cancel, save));
 
-        window = look.Dialog(LinuxStrings.Macro_Title, 640, body);
+        window = look.Dialog(LinuxStrings.Macro_Title, 820, body);
         cancel.Click += (_, _) => window.Close();
         window.KeyDown += (_, e) =>
         {
@@ -67,12 +104,7 @@ internal sealed class MacroEditorWindow
             }
         };
         window.Closed += (_, _) => closed.TrySetResult();
-        foreach (var macro in store.Macros)
-        {
-            AddRow(macro);
-        }
-
-        Refresh();
+        Rebuild(working.Count > 0 ? 0 : -1);
     }
 
     /// <summary>Completes when the window has closed, however it closed.</summary>
@@ -98,38 +130,25 @@ internal sealed class MacroEditorWindow
         HorizontalAlignment = HorizontalAlignment.Stretch,
     };
 
-    private void AddRow(Macro macro)
+    /// <summary>The one editor, made once: what the chosen macro does, in the fields of its kind.</summary>
+    private Row MakeEditor()
     {
-        if (rows.Count >= MacroStore.MaxMacros)
+        var row = new Row
         {
-            return;
-        }
-
-        var row = new Row(macro.Icon, macro.Folder)
-        {
-            Kind = Choice([LinuxStrings.Macro_KindOpen, LinuxStrings.Macro_KindShortcut, LinuxStrings.Macro_KindText, LinuxStrings.Macro_KindCommand], (int)macro.Kind),
+            Kind = Choice([LinuxStrings.Macro_KindOpen, LinuxStrings.Macro_KindShortcut, LinuxStrings.Macro_KindText, LinuxStrings.Macro_KindCommand], 0),
             Folder = Choice([], 0),
         };
-        row.Name.Text = macro.Name;
         row.Name.PlaceholderText = LinuxStrings.Macro_Name;
         row.Name.MaxLength = MacroStore.MaxNameBytes;
-        row.Target.Text = macro.Kind == MacroKind.Open ? macro.Target : string.Empty;
         row.Target.PlaceholderText = LinuxStrings.Macro_TargetHint;
-        row.Arguments.Text = macro.Arguments;
         row.Arguments.PlaceholderText = $"{LinuxStrings.Macro_Arguments} ({LinuxStrings.Macro_ArgumentsOptional})";
-        row.Text.Text = macro.Kind is MacroKind.Text or MacroKind.Command ? macro.Target : string.Empty;
         row.Recorder.IsReadOnly = true;
         row.Recorder.PlaceholderText = LinuxStrings.Macro_PressKeys;
-        if (macro.Kind == MacroKind.Shortcut && ShortcutKeys.TryParse(macro.Target, out var chord))
-        {
-            row.SetChord(chord);
-        }
-
         row.Recorder.AddHandler(InputElement.KeyDownEvent, (object? _, KeyEventArgs e) => Record(row, e), RoutingStrategies.Tunnel);
         Style(row.Name, row.Target, row.Arguments, row.Text, row.Recorder);
 
         var remove = look.Button(LinuxStrings.Macro_Remove, danger: true);
-        remove.Click += (_, _) => Guard(() => Remove(row));
+        remove.Click += (_, _) => Guard(Remove);
         var browse = look.Button(LinuxStrings.Macro_Browse);
         browse.Click += (_, _) => _ = GuardAsync(() => BrowseAsync(row));
         row.Kind.SelectionChanged += (_, _) => Show(row);
@@ -168,11 +187,114 @@ internal sealed class MacroEditorWindow
             BorderBrush = look.Line,
             BorderThickness = new Thickness(1),
         };
-        rows.Add(row);
-        rowsPanel.Children.Add(row.View);
-        FillFolders(row);
-        Show(row);
+        return row;
+    }
+
+    /// <summary>What a row of the list reads as. A macro being filled in has neither yet, and a blank row looks broken.</summary>
+    private static string Label(Macro macro) =>
+        macro.Name.Length > 0 ? macro.Name : macro.Target.Length > 0 ? macro.Target : LinuxStrings.Macro_New;
+
+    /// <summary>Writes macro <paramref name="index"/> of <see cref="working"/> into the editor, or hides it for -1.</summary>
+    private void Load(int index)
+    {
+        current = index;
+        editor.View!.IsVisible = index >= 0;
+        if (index < 0)
+        {
+            return;
+        }
+
+        var macro = working[index];
+        editor.Icon = macro.Icon;
+        editor.FolderName = macro.Folder;
+        editor.Name.Text = macro.Name;
+        editor.Kind.SelectedIndex = (int)macro.Kind;
+        editor.Target.Text = macro.Kind == MacroKind.Open ? macro.Target : string.Empty;
+        editor.Arguments.Text = macro.Arguments;
+        editor.Text.Text = macro.Kind is MacroKind.Text or MacroKind.Command ? macro.Target : string.Empty;
+        editor.Recorder.Text = string.Empty;
+        if (macro.Kind == MacroKind.Shortcut && ShortcutKeys.TryParse(macro.Target, out var chord))
+        {
+            editor.SetChord(chord);
+        }
+
+        FillFolders(editor);
+        Show(editor);
+    }
+
+    /// <summary>The editor's fields back into the macro they show, before anything else reads the list.</summary>
+    private void Commit()
+    {
+        if (current >= 0)
+        {
+            working[current] = Collect(editor);
+        }
+    }
+
+    /// <summary>A row of the list was chosen: the macro shown is kept and the chosen one shown, its old name refreshed.</summary>
+    private void Picked()
+    {
+        if (rebuilding)
+        {
+            return;
+        }
+
+        Commit();
+        var was = shown.IndexOf(current);
+        if (was >= 0 && labels[was] != Label(working[current]))
+        {
+            labels[was] = Label(working[current]);
+        }
+
+        Load(list.SelectedIndex >= 0 && list.SelectedIndex < shown.Count ? shown[list.SelectedIndex] : -1);
+    }
+
+    /// <summary>
+    /// Fills the list with the macros whose name holds the search, ignoring case, in their order, and shows macro
+    /// <paramref name="select"/> when it is among them, else the first. Call <see cref="Commit"/> first.
+    /// </summary>
+    private void Rebuild(int select)
+    {
+        var query = search.Text ?? string.Empty;
+        rebuilding = true;
+        shown.Clear();
+        labels.Clear();
+        for (var index = 0; index < working.Count; index++)
+        {
+            if (Label(working[index]).Contains(query, StringComparison.CurrentCultureIgnoreCase))
+            {
+                shown.Add(index);
+                labels.Add(Label(working[index]));
+            }
+        }
+
+        var at = shown.IndexOf(select);
+        at = at < 0 && shown.Count > 0 ? 0 : at;
+        list.SelectedIndex = at;
+        rebuilding = false;
+        Load(at >= 0 ? shown[at] : -1);
+        if (at >= 0)
+        {
+            list.ScrollIntoView(at);
+        }
+
         Refresh();
+    }
+
+    private void Add(Macro macro)
+    {
+        Commit();
+        if (working.Count >= MacroStore.MaxMacros)
+        {
+            return;
+        }
+
+        working.Add(macro);
+        current = -1;
+
+        // A new macro has no name to match yet: the search is cleared so it shows.
+        search.Text = string.Empty;
+        Rebuild(working.Count - 1);
     }
 
     /// <summary>Shows the fields of the row's kind and hides the others.</summary>
@@ -214,17 +336,24 @@ internal sealed class MacroEditorWindow
         row.Filling = false;
     }
 
-    private void Remove(Row row)
+    private void Remove()
     {
-        rows.Remove(row);
-        rowsPanel.Children.Remove(row.View!);
-        Refresh();
+        if (current < 0)
+        {
+            return;
+        }
+
+        var next = current;
+        working.RemoveAt(current);
+        current = -1;
+        Rebuild(Math.Min(next, working.Count - 1));
     }
 
     private void Refresh()
     {
-        empty.IsVisible = rows.Count == 0;
-        add.IsEnabled = rows.Count < MacroStore.MaxMacros;
+        empty.IsVisible = working.Count == 0;
+        add.IsEnabled = working.Count < MacroStore.MaxMacros;
+        count.Text = Say.Format(LinuxStrings.Macro_Count, working.Count, MacroStore.MaxMacros);
     }
 
     private async Task BrowseAsync(Row row)
@@ -260,7 +389,7 @@ internal sealed class MacroEditorWindow
             if (list.SelectedIndex is >= 0 and var index && index < apps.Count)
             {
                 var app = apps[index];
-                AddRow(new Macro(app.Name, app.Target, app.Arguments, app.IconPath));
+                Add(new Macro(app.Name, app.Target, app.Arguments, app.IconPath));
             }
 
             picker.Close();
@@ -368,17 +497,18 @@ internal sealed class MacroEditorWindow
             }
         }
 
+        Commit();
         folders.Clear();
         folders.AddRange(result);
-        foreach (var row in rows)
+        for (var index = 0; index < working.Count; index++)
         {
-            if (row.FolderName is { } inFolder)
+            if (working[index].Folder is { } inFolder)
             {
-                row.FolderName = renames.GetValueOrDefault(inFolder);
+                working[index] = working[index] with { Folder = renames.GetValueOrDefault(inFolder) };
             }
-
-            FillFolders(row);
         }
+
+        Load(current);
     }
 
     /// <summary>"New folder", or "New folder 2" and on when that is taken.</summary>
@@ -396,14 +526,14 @@ internal sealed class MacroEditorWindow
 
     private async Task SaveAsync()
     {
-        var macros = rows.Select(Collect).ToList();
-        if (MacroStore.WithoutTarget(macros) is var missing and >= 0)
+        Commit();
+        if (MacroStore.WithoutTarget(working) is var missing and >= 0)
         {
-            await Dialogs.Inform(window, Say.Format(LinuxStrings.Macro_NothingToOpen, string.IsNullOrWhiteSpace(rows[missing].Name.Text) ? LinuxStrings.Macro_New : rows[missing].Name.Text));
+            await Dialogs.Inform(window, Say.Format(LinuxStrings.Macro_NothingToOpen, string.IsNullOrWhiteSpace(working[missing].Name) ? LinuxStrings.Macro_New : working[missing].Name));
             return;
         }
 
-        if (store.Save(macros, folders) is { } failure)
+        if (store.Save(working, folders) is { } failure)
         {
             await Dialogs.Inform(window, Say.Format(LinuxStrings.Macro_SaveFailed, store.FilePath, failure));
             return;
@@ -456,7 +586,7 @@ internal sealed class MacroEditorWindow
         }
     }
 
-    private sealed class Row(string? icon, string? folder)
+    private sealed class Row
     {
         public TextBox Name { get; } = new();
 
@@ -475,10 +605,10 @@ internal sealed class MacroEditorWindow
         /// <summary>The fields that only an Open macro has: the target line and the arguments.</summary>
         public Control[] OpenFields { get; set; } = [];
 
-        public string? Icon { get; set; } = icon;
+        public string? Icon { get; set; }
 
         /// <summary>The folder the macro is in, by name; the drop-down shows it.</summary>
-        public string? FolderName { get; set; } = folder;
+        public string? FolderName { get; set; }
 
         /// <summary>Set while the folder drop-down is refilled, so its changes are not taken for the owner's.</summary>
         public bool Filling { get; set; }

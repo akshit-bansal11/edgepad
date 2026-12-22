@@ -3,6 +3,7 @@
   <string name="keyboard_title">Клавиатура</string>
   <string name="keyboard_type_text">Ввести текст</string>
   <string name="keyboard_type_send">Напечатать</string>
+  <string name="keyboard_dictate">Диктовать</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->
   <string name="back_to_surface">Управление</string>
   <string name="macros_title">Макросы</string>

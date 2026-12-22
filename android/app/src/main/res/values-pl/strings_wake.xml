@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="wake_laptop">Wybudź laptopa</string>
+  <string name="wake_waking">Wybudzanie…</string>
+  <string name="wake_no_answer">Laptop nie odpowiedział. Włącz wybudzanie z telefonu w Edgepad na laptopie; instrukcja obsługi wyjaśnia, jak to zrobić.</string>
+  <string name="uses_wake_key">Adres sprzętowy laptopa</string>
+  <string name="uses_wake_value">Gdy laptop pozwala temu telefonowi się wybudzać, jego adres sprzętowy jest przechowywany razem z tym laptopem i używany tylko do sygnału wybudzenia w Twojej sieci Wi-Fi. Zapomnij go usuwa.</string>
+</resources>

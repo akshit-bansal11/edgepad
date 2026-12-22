@@ -3,6 +3,7 @@
   <string name="keyboard_title">Teclado</string>
   <string name="keyboard_type_text">Escribir texto</string>
   <string name="keyboard_type_send">Escribir</string>
+  <string name="keyboard_dictate">Hablar</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->
   <string name="back_to_surface">Controles</string>
   <string name="macros_title">Macros</string>

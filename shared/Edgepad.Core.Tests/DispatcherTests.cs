@@ -1,10 +1,12 @@
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Text;
 using Edgepad.Blob;
 using Edgepad.Dispatch;
 using Edgepad.Macros;
 using Edgepad.Media;
 using Edgepad.Net;
+using Edgepad.Notify;
 using Edgepad.Power;
 using Edgepad.Protocol;
 using Xunit;
@@ -32,6 +34,18 @@ public sealed class DispatcherTests : IDisposable
         {
             Directory.Delete(dir, recursive: true);
         }
+    }
+
+    // TEXT 49 goes by itself at connect, and must not read as someone holding the phone: auto-lock's countdown stops on use.
+    [Fact]
+    public void TextIsInputButNotAPhoneInUse()
+    {
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "folders"));
+        Assert.NotEqual(0, dispatcher.LastInputMs);
+        Assert.Equal(0, dispatcher.LastUsedMs);
+
+        dispatcher.Handle(new Move(1, 1));
+        Assert.NotEqual(0, dispatcher.LastUsedMs);
     }
 
     [Theory]
@@ -239,6 +253,29 @@ public sealed class DispatcherTests : IDisposable
     }
 
     [Fact]
+    public void APhoneWithOnlyTheOldGridAddsNoMacroItCouldNotShow()
+    {
+        var store = TempStore();
+        for (var i = 0; i < IMacroRunner.LegacySlots; i++)
+        {
+            Assert.Equal(AppAddStatus.Added, store.TryAdd(new Macro($"M{i}", $"m{i}.exe", null)));
+        }
+
+        var answers = new List<string>();
+        dispatcher.Apps = PickerOver(store, []);
+        dispatcher.AppAddReply = answers.Add;
+        dispatcher.OffersMacroList = true;
+        dispatcher.Handle(new RunAction((byte)ActionId.AppsList));
+
+        dispatcher.Handle(new Text((byte)TextKind.AppAdd, "1.0"));
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, Feature.MacroList));
+        dispatcher.Handle(new Text((byte)TextKind.AppAdd, "1.0"));
+
+        Assert.Equal([AppAddStatus.Full, AppAddStatus.Added], answers);
+        Assert.Equal(IMacroRunner.LegacySlots + 1, store.Macros.Count);
+    }
+
+    [Fact]
     public void NoTextFromThePhoneBecomesATarget()
     {
         const string Hostile = "C:\\Windows\\System32\\cmd.exe";
@@ -338,6 +375,140 @@ public sealed class DispatcherTests : IDisposable
 
         Assert.Equal(1, dispatcher.Dropped);
         Assert.Equal(2, Assert.Single(macros.Scenes));
+    }
+
+    /// <summary>Both sides named macrolist: this laptop offers it and the phone said so in TEXT 49.</summary>
+    private void PagedList()
+    {
+        dispatcher.OffersMacroList = true;
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "bigfiles/macrolist"));
+    }
+
+    [Fact]
+    public void ThePagedListIsOnOnlyWhenBothSidesNameIt()
+    {
+        Assert.False(dispatcher.MacroListOn);
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "macrolist"));
+        Assert.False(dispatcher.MacroListOn);
+        dispatcher.OffersMacroList = true;
+        Assert.True(dispatcher.MacroListOn);
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "folders"));
+        Assert.False(dispatcher.MacroListOn);
+        Assert.Equal(0, dispatcher.Dropped);
+    }
+
+    [Fact]
+    public void BigFilesIsOnOnlyWhenThePhoneNamesIt()
+    {
+        Assert.False(dispatcher.BigFilesOn);
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "folders/macrolist"));
+        Assert.False(dispatcher.BigFilesOn);
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "folders/bigfiles"));
+        Assert.True(dispatcher.BigFilesOn);
+    }
+
+    [Theory]
+    [InlineData("0", 0, false)]
+    [InlineData("999", 999, false)]
+    [InlineData("x7", 7, true)]
+    public void AMacroRunReachesTheStoreAsAnIndexOnly(string payload, int index, bool close)
+    {
+        PagedList();
+        macros.Answer = true;
+
+        dispatcher.Handle(new Text((byte)TextKind.MacroRun, payload));
+
+        Assert.Equal(0, dispatcher.Dropped);
+        Assert.Equal(index, Assert.Single(close ? macros.Closed : macros.Slots));
+        Assert.Empty(close ? macros.Slots : macros.Closed);
+    }
+
+    [Theory]
+    [InlineData("1000")]
+    [InlineData("-1")]
+    [InlineData("07")]
+    [InlineData("x")]
+    public void AMacroRunOutOfRangeIsDroppedAndCounted(string payload)
+    {
+        PagedList();
+        macros.Answer = true;
+
+        dispatcher.Handle(new Text((byte)TextKind.MacroRun, payload));
+
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Empty(macros.Slots);
+        Assert.Empty(macros.Closed);
+    }
+
+    [Fact]
+    public void AMacroTheStoreRefusesIsDroppedAndCounted()
+    {
+        PagedList();
+
+        dispatcher.Handle(new Text((byte)TextKind.MacroRun, "40"));
+
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Equal(40, Assert.Single(macros.Slots));
+    }
+
+    [Fact]
+    public void WithoutThePagedListItsFramesAreDroppedAndCounted()
+    {
+        // FEATURE macrolist off, which is every phone until it ships: the three asks reach nothing.
+        macros.Answer = true;
+        List<string> asks = [];
+        dispatcher.MacroListAsk = (_, _, query) => asks.Add(query);
+        dispatcher.MacroIconsAsk = (_, _) => asks.Add("icons");
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "macrolist"));
+
+        dispatcher.Handle(new Text((byte)TextKind.MacroRun, "1"));
+        dispatcher.Handle(new Text((byte)TextKind.MacroListAsk, "0//"));
+        dispatcher.Handle(new Text((byte)TextKind.MacroIconsAsk, "128/1"));
+
+        Assert.Equal(3, dispatcher.Dropped);
+        Assert.Empty(macros.Slots);
+        Assert.Empty(asks);
+    }
+
+    [Fact]
+    public void AListAskReachesTheSessionAsAStartAFolderAndAQuery()
+    {
+        PagedList();
+        List<(int Start, int Folder, string Query)> asks = [];
+        dispatcher.MacroListAsk = (start, folder, query) => asks.Add((start, folder, query));
+
+        dispatcher.Handle(new Text((byte)TextKind.MacroListAsk, "20/3/a/b"));
+        dispatcher.Handle(new Text((byte)TextKind.MacroListAsk, "1000//x"));
+
+        Assert.Equal((20, 3, "a/b"), Assert.Single(asks));
+        Assert.Equal(1, dispatcher.Dropped);
+    }
+
+    [Fact]
+    public void AnIconsAskReachesTheSessionAsASideAndIndexes()
+    {
+        PagedList();
+        List<(int Side, IReadOnlyList<int> Indexes)> asks = [];
+        dispatcher.MacroIconsAsk = (side, indexes) => asks.Add((side, indexes));
+
+        dispatcher.Handle(new Text((byte)TextKind.MacroIconsAsk, "128/3,999"));
+        dispatcher.Handle(new Text((byte)TextKind.MacroIconsAsk, "128/3,1000"));
+
+        var ask = Assert.Single(asks);
+        Assert.Equal(128, ask.Side);
+        Assert.Equal([3, 999], ask.Indexes.ToList());
+        Assert.Equal(1, dispatcher.Dropped);
+    }
+
+    [Fact]
+    public void WithNoSessionTheAsksAreDroppedAndCounted()
+    {
+        PagedList();
+
+        dispatcher.Handle(new Text((byte)TextKind.MacroListAsk, "0//"));
+        dispatcher.Handle(new Text((byte)TextKind.MacroIconsAsk, "128/1"));
+
+        Assert.Equal(2, dispatcher.Dropped);
     }
 
     [Theory]
@@ -887,6 +1058,49 @@ public sealed class DispatcherTests : IDisposable
     }
 
     [Fact]
+    public void ALinkIdReachesTheHostAsAnAddressAndAMalformedOneIsDropped()
+    {
+        List<string> seen = [];
+        const string id = "00112233445566778899aabbccddeeff";
+        dispatcher.Handle(new Text((byte)TextKind.LinkId, id));
+        dispatcher.PhoneNamed = seen.Add;
+        dispatcher.Handle(new Text((byte)TextKind.LinkId, id));
+        dispatcher.Handle(new Text((byte)TextKind.LinkId, id.ToUpperInvariant()));
+        dispatcher.Handle(new Text((byte)TextKind.LinkId, id[1..]));
+
+        Assert.Equal(3, dispatcher.Dropped);
+        Assert.Equal(["link:" + id], seen);
+    }
+
+    [Fact]
+    public void TheAutoLockValueReachesTheHostAndAnythingElseIsDropped()
+    {
+        List<bool> seen = [];
+        dispatcher.Handle(new SetValue((byte)ControlId.AutoLock, 1));
+        dispatcher.AutoLock = seen.Add;
+        dispatcher.Handle(new SetValue((byte)ControlId.AutoLock, 1));
+        dispatcher.Handle(new SetValue((byte)ControlId.AutoLock, 0));
+        dispatcher.Handle(new SetValue((byte)ControlId.AutoLock, 2));
+
+        Assert.Equal(2, dispatcher.Dropped);
+        Assert.Equal([true, false], seen);
+        Assert.Empty(platform.Calls);
+    }
+
+    [Fact]
+    public void GoodbyeReachesTheHostAndNeverThePlatform()
+    {
+        var goodbyes = 0;
+        dispatcher.Handle(new RunAction((byte)ActionId.Goodbye));
+        dispatcher.Goodbye = () => goodbyes++;
+        dispatcher.Handle(new RunAction((byte)ActionId.Goodbye));
+
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Equal(1, goodbyes);
+        Assert.Empty(platform.Calls);
+    }
+
+    [Fact]
     public void APermAnswerTheBrokerTakesIsHandledAndOneItRefusesIsDropped()
     {
         List<string> seen = [];
@@ -902,5 +1116,76 @@ public sealed class DispatcherTests : IDisposable
         Assert.Equal(2, dispatcher.Dropped);
         Assert.Equal(["0123456789ab/a", "garbage"], seen);
         Assert.Empty(platform.Calls);
+    }
+
+    private void SendNotification(string label, byte[] data, uint? claimed = null)
+    {
+        dispatcher.Handle(new BlobBegin((byte)BlobKind.PhoneNotification, claimed ?? (uint)data.Length, label));
+        dispatcher.Handle(new BlobChunk(0, data));
+        dispatcher.Handle(new BlobEnd(SHA256.HashData(data)));
+    }
+
+    [Fact]
+    public void APhoneNotificationIsShownOnlyWhenBothSidesNamedPhonenotify()
+    {
+        List<PhoneNotification> shown = [];
+        var data = NotifyMessage.Encode("Chat", "Asha", "Hi")!;
+
+        dispatcher.ShowPhoneNotification = shown.Add;
+        SendNotification("7/r", data);
+        Assert.Equal(1, dispatcher.Dropped);
+
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "phonenotify"));
+        SendNotification("7/r", data);
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Equal([new PhoneNotification("7", true, "Chat", "Asha", "Hi")], shown);
+
+        dispatcher.ShowPhoneNotification = null;
+        SendNotification("7/r", data);
+        Assert.Equal(2, dispatcher.Dropped);
+        Assert.Single(shown);
+        Assert.Empty(platform.Calls);
+    }
+
+    [Theory]
+    [InlineData("bad label/r")]
+    [InlineData("7")]
+    public void APhoneNotificationWithAMalformedLabelIsDroppedAndCounted(string label)
+    {
+        List<PhoneNotification> shown = [];
+        dispatcher.ShowPhoneNotification = shown.Add;
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "phonenotify"));
+
+        SendNotification(label, NotifyMessage.Encode("Chat", "Asha", "Hi")!);
+
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Empty(shown);
+    }
+
+    [Fact]
+    public void APhoneNotificationOverTheByteCapIsDrainedAndCounted()
+    {
+        List<PhoneNotification> shown = [];
+        dispatcher.ShowPhoneNotification = shown.Add;
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "phonenotify"));
+
+        SendNotification("7/", Encoding.UTF8.GetBytes("A\nT\nbody"), claimed: NotifyMessage.MaxBytes + 1);
+        SendNotification("8/", Encoding.UTF8.GetBytes("A\nT\nbody"));
+
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Equal("8", Assert.Single(shown).Id);
+    }
+
+    [Fact]
+    public void APhoneNotificationWithNoLineFeedIsDroppedAndCounted()
+    {
+        List<PhoneNotification> shown = [];
+        dispatcher.ShowPhoneNotification = shown.Add;
+        dispatcher.Handle(new Text((byte)TextKind.PhoneFeatures, "phonenotify"));
+
+        SendNotification("7/", Encoding.UTF8.GetBytes("no line feed"));
+
+        Assert.Equal(1, dispatcher.Dropped);
+        Assert.Empty(shown);
     }
 }

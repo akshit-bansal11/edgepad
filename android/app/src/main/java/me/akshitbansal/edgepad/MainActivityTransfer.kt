@@ -10,13 +10,20 @@ import me.akshitbansal.edgepad.MainActivity.Companion.BYTES_PER_MB
 import me.akshitbansal.edgepad.MainActivity.Companion.MAX_FILES
 import me.akshitbansal.edgepad.MainActivity.Companion.MAX_IMAGE_MB
 import me.akshitbansal.edgepad.MainActivity.Companion.PART_SUFFIX
+import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_DISCOVERABLE
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_FILE
+import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_FOLDER
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_IMAGE
+import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_SPEECH
 import me.akshitbansal.edgepad.MainActivity.Screen
+import me.akshitbansal.edgepad.link.xfer.FolderPlan
+import me.akshitbansal.edgepad.link.xfer.FolderWalk
+import me.akshitbansal.edgepad.link.xfer.SendItem
 import me.akshitbansal.edgepad.link.xfer.Transfers
 import me.akshitbansal.edgepad.link.xfer.XferSnapshot
 import me.akshitbansal.edgepad.protocol.AppAddStatus
 import me.akshitbansal.edgepad.protocol.SignStatus
+import me.akshitbansal.edgepad.screens.Dictation
 import me.akshitbansal.edgepad.screens.XferCard
 import me.akshitbansal.edgepad.surface.BackgroundImage
 import java.io.File
@@ -51,6 +58,21 @@ internal fun MainActivity.pickFile() {
     startActivityForResult(intent, REQUEST_FILE)
 }
 
+/**
+ * Asks the system's picker for a folder to send. The pick grants reading that folder alone, for this run only: no
+ * storage permission, and nothing is kept.
+ */
+internal fun MainActivity.pickFolder() {
+    @Suppress("DEPRECATION")
+    startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQUEST_FOLDER)
+}
+
+/** Opens the phone's speech recogniser; [Dictation] takes the answer from [activityResult]. */
+internal fun MainActivity.startSpeech(intent: Intent) {
+    @Suppress("DEPRECATION")
+    startActivityForResult(intent, REQUEST_SPEECH)
+}
+
 /** The documents the picker returned: every item of a multiple pick, else the single one. */
 internal fun pickedFiles(data: Intent?): List<Uri>? {
     val clip = data?.clipData
@@ -73,7 +95,44 @@ internal fun MainActivity.sendPicked(picked: List<Uri>) {
         val tooMany = resources.getQuantityString(R.plurals.xfer_too_many, MAX_FILES, MAX_FILES)
         Toast.makeText(this, tooMany, Toast.LENGTH_SHORT).show()
     }
-    link.enqueue(picked.take(MAX_FILES))
+    link.enqueue(picked.take(MAX_FILES).map { SendItem(it) })
+}
+
+/**
+ * Lists the folder the user picked, off the main thread (a provider may be slow), and queues its files for the selected
+ * laptop under their `Top/sub/file` names, the first one announcing the folder. Only names and sizes are held, never
+ * a file's bytes. Without `folders` in force with the laptop nothing is read, and the reason is shown.
+ */
+internal fun MainActivity.sendFolder(tree: Uri) {
+    val link = selected?.takeIf { it.connected }?.let(Transfers::link)
+    if (link == null) {
+        Toast.makeText(this, R.string.xfer_no_laptop, Toast.LENGTH_SHORT).show()
+        return
+    }
+    if (!link.foldersOn) {
+        Toast.makeText(this, R.string.xfer_folders_need_both, Toast.LENGTH_LONG).show()
+        return
+    }
+    val app = applicationContext
+    thread(name = "edgepad-folder-walk") {
+        val plan =
+            try {
+                FolderWalk.walk(app.contentResolver, tree, nameTop = link::folderName)
+            } catch (e: RuntimeException) {
+                // Not a tree after all, or a provider that failed or took back its grant: nothing could be listed.
+                FolderPlan(emptyList(), 1, false)
+            }
+        runOnUiThread {
+            when {
+                plan.tooMany -> Toast.makeText(app, R.string.xfer_folder_too_many, Toast.LENGTH_LONG).show()
+                plan.items.isEmpty() -> Toast.makeText(app, R.string.xfer_folder_empty, Toast.LENGTH_LONG).show()
+                else -> link.enqueue(plan.items)
+            }
+            if (!plan.tooMany && plan.items.isNotEmpty() && plan.skipped > 0) {
+                Toast.makeText(app, getString(R.string.xfer_folder_skipped, plan.skipped), Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 }
 
 /** What the system's pickers answered; [MainActivity.onActivityResult] hands it here after the platform's own part. */
@@ -82,14 +141,36 @@ internal fun MainActivity.activityResult(
     resultCode: Int,
     data: Intent?,
 ) {
+    // Its result code is the seconds Android made the phone discoverable for, or cancelled when the user said no.
+    if (requestCode == REQUEST_DISCOVERABLE) {
+        if (resultCode > 0) hidPage?.discoverable(resultCode)
+        return
+    }
+    if (requestCode == REQUEST_SPEECH) {
+        // Cancelled, or heard nothing: the box stays as it was.
+        if (resultCode == Activity.RESULT_OK) Dictation.finish(data) else Dictation.cancel()
+        return
+    }
     // A cancelled picker is the user changing their mind, and needs no answer.
     if (resultCode != Activity.RESULT_OK) {
-        // Back from the file picker returns to the Controls popup it was opened from, as Capture and Keyboard do.
-        if (requestCode == REQUEST_FILE && screen == Screen.SURFACE) handler.post { openControls() }
+        // Back from the file or folder picker returns to the Controls popup it was opened from, as Capture and
+        // Keyboard do.
+        val picker = requestCode == REQUEST_FILE || requestCode == REQUEST_FOLDER
+        if (picker && screen == Screen.SURFACE) handler.post { openControls() }
         return
     }
     if (requestCode == REQUEST_FILE) {
         pickedFiles(data)?.let(this::sendPicked)
+        return
+    }
+    if (requestCode == REQUEST_FOLDER) {
+        // Only a tree the system's folder picker vouches for; anything else is a folder with nothing to send.
+        val tree = data?.data?.takeIf { DocumentsContract.isTreeUri(it) }
+        if (tree == null) {
+            Toast.makeText(this, R.string.xfer_folder_empty, Toast.LENGTH_LONG).show()
+        } else {
+            sendFolder(tree)
+        }
         return
     }
     if (requestCode != REQUEST_IMAGE) return

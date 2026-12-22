@@ -75,6 +75,21 @@
   <data name="Menu_Notifications" xml:space="preserve">
     <value>通知をスマートフォンに表示</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>スマートフォンの通知を表示</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>返信</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>送信</value>
+  </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>スマートフォンの接続が切れました</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>このノートパソコンは {0} 秒後にロックされます。</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>スマホがこのノートPCを見つけられるようにしますか？</value>
   </data>
@@ -231,6 +246,15 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>スマホが接続されていません。接続してから、もう一度ファイルを送信してください。</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>サブフォルダーは両方の端末で Edgepad 5.5 が必要です。</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>フォルダーに入れられるのは最大 {0} ファイルです。</value>
+  </data>
+  <data name="Send_FolderSkipped" xml:space="preserve">
+    <value>このフォルダーから送信されなかった項目: {0}</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>{0} をスマホに送信しました。</value>
   </data>
@@ -367,6 +391,12 @@
   </data>
   <data name="Macro_AddButton" xml:space="preserve">
     <value>マクロを追加</value>
+  </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>マクロを検索</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} / {1}</value>
   </data>
   <data name="Macro_New" xml:space="preserve">
     <value>新しいマクロ</value>
@@ -680,5 +710,20 @@
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>他のシーンのアプリを閉じる</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>スマートフォンからこのノートPCをスリープ解除</value>
+  </data>
+  <data name="Wake_Off" xml:space="preserve">
+    <value>{0} の Wake-on-LAN はオフです。オンにするには、ターミナルで次を実行してください: {1}</value>
+  </data>
+  <data name="Wake_Check" xml:space="preserve">
+    <value>スマートフォンからこのノートPCを復帰できない場合は、ターミナルで次を実行してください: {0}</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>ドロップサークル</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>{0} に送信</value>
   </data>
 </root>

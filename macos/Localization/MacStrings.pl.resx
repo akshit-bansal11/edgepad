@@ -156,6 +156,9 @@
   <data name="Menu_DailyUpdates" xml:space="preserve">
     <value>Sprawdzaj aktualizacje codziennie</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Pokazuj powiadomienia z telefonu</value>
+  </data>
   <data name="Menu_SendFile" xml:space="preserve">
     <value>Wyślij plik…</value>
   </data>
@@ -255,8 +258,17 @@
   <data name="Status_Received" xml:space="preserve">
     <value>Odebrano {0} w Downloads/Edgepad</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>Można wysyłać tylko pliki, nie foldery</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>Podfoldery wymagają Edgepad 5.5 na obu urządzeniach.</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>Ten folder zawiera ponad 20 000 plików</value>
+  </data>
+  <data name="Status_FolderSkipped" xml:space="preserve">
+    <value>Niewysłane z tego folderu: {0}</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>Ten folder nie zawiera plików do wysłania</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Zapomniano zaufane telefony; gotowe na nowy za {0} s</value>
@@ -604,6 +616,9 @@
   <data name="Macro_Count" xml:space="preserve">
     <value>{0} z {1}</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Szukaj makr</value>
+  </data>
   <data name="Macro_NameLeft" xml:space="preserve">
     <value>Nazwa · zostało {0}</value>
   </data>
@@ -791,6 +806,12 @@
   <data name="Note_PairAgain" xml:space="preserve">
     <value>{0} musi zostać ponownie sparowany. Sparuj go z telefonu.</value>
   </data>
+  <data name="Note_Reply" xml:space="preserve">
+    <value>Odpowiedz</value>
+  </data>
+  <data name="AutoLock_Countdown" xml:space="preserve">
+    <value>Ten Mac zostanie zablokowany za {0} s</value>
+  </data>
   <data name="Macro_Kind" xml:space="preserve">
     <value>Rodzaj</value>
   </data>
@@ -844,5 +865,17 @@
   </data>
   <data name="Macro_NothingToDo" xml:space="preserve">
     <value>{0} nie ma klawiszy ani tekstu.</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Koło upuszczania</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Wyślij do {0}</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Pozwól telefonowi budzić tego Maca z uśpienia</value>
+  </data>
+  <data name="Wake_Mac" xml:space="preserve">
+    <value>Aby telefon mógł budzić tego Maca, włącz „Budź w celu uzyskania dostępu do sieci” w Ustawieniach systemowych: Bateria > Opcje w laptopie, Energia w komputerze stacjonarnym.</value>
   </data>
 </root>

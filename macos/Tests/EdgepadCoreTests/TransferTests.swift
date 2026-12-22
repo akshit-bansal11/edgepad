@@ -812,6 +812,8 @@ final class TransferTests: XCTestCase {
         XCTAssertTrue(BulkLink.isLegal(.xferChunk(id: 1, offset: 0, data: [1])))
         XCTAssertTrue(BulkLink.isLegal(.xferEnd(id: 1, sha256: [UInt8](repeating: 0, count: 32))))
         XCTAssertTrue(BulkLink.isLegal(status(1, .ready)))
+        XCTAssertTrue(BulkLink.isLegal(.text(kind: TextKind.xferFolder.rawValue, value: "1/1/a")))
+        XCTAssertFalse(BulkLink.isLegal(.text(kind: TextKind.penRgb.rawValue, value: "ff0000")))
         XCTAssertFalse(BulkLink.isLegal(.bulkHello(version: ProtocolConstants.version)))
         XCTAssertFalse(BulkLink.isLegal(.hello(version: ProtocolConstants.version)))
         XCTAssertFalse(BulkLink.isLegal(.ping(time: 1)))

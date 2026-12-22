@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.link
 
+import me.akshitbansal.edgepad.link.wake.MagicPacket
 import java.net.InetAddress
 import java.net.UnknownHostException
 
@@ -7,7 +8,8 @@ import java.net.UnknownHostException
  * A laptop this phone remembers across launches. [id] is the [Target.key] it was reached by: never the id a Bluetooth
  * laptop claims in TEXT DEVICE, which nothing proves. So a laptop used over Bluetooth and the network is two lines and
  * two rows. [kind] is the transport last used. [autoConnect] says it connects when the app opens: a connect turns it
- * on, Disconnect off.
+ * on, Disconnect off. [mac] is the hardware address TEXT 51 MAC_ADDRESS last gave over Wi-Fi, 12 lowercase hex digits,
+ * empty when the laptop shares none; Forget takes it with the line.
  */
 data class SavedLaptop(
     val id: String,
@@ -17,6 +19,7 @@ data class SavedLaptop(
     val hosts: List<String> = emptyList(),
     val port: Int = 0,
     val autoConnect: Boolean = true,
+    val mac: String = "",
 ) {
     val keys: Set<String> get() = setOf(id, btAddress) - ""
 
@@ -25,32 +28,39 @@ data class SavedLaptop(
     /** Where to reach it over the network, or null when it has no laptop id or no address to try. */
     fun networkTarget(): Target.Network? {
         val laptopId = id.takeIf { it.startsWith(NET_KEY) }?.let { parseHex(it.removePrefix(NET_KEY)) } ?: return null
-        val addresses =
-            try {
-                // Only literals get here, so this never touches DNS: see [isLiteral].
-                hosts.map(InetAddress::getByName)
-            } catch (e: UnknownHostException) {
-                emptyList()
-            }
+        val addresses = hosts.mapNotNull(::savedAddress)
         return if (addresses.isEmpty()) null else Target.Network(laptopId, name, addresses, port)
     }
 }
 
 /**
- * One line a laptop: `id, kind, name, Bluetooth address, hosts, port, auto-connect` separated by tabs; hosts are
- * comma-separated.
+ * A saved host as an address, or null when it cannot be used now: "fe80::1%rndis0" once that interface is gone. Only
+ * literals are saved, so this never touches DNS: see [isLiteral].
+ */
+internal fun savedAddress(host: String): InetAddress? =
+    try {
+        InetAddress.getByName(host)
+    } catch (e: UnknownHostException) {
+        null
+    }
+
+/**
+ * One line a laptop: `id, kind, name, Bluetooth address, hosts, port, auto-connect` separated by tabs, then `mac`
+ * only when there is one, so a line without it still reads in an older build; hosts are comma-separated.
  */
 internal fun encodeSaved(list: List<SavedLaptop>): String =
     list.joinToString("\n") { laptop ->
-        listOf(
-            laptop.id,
-            laptop.kind.name,
-            laptop.name.replace(LINE_BREAKERS, " "),
-            laptop.btAddress,
-            laptop.hosts.joinToString(","),
-            laptop.port.toString(),
-            if (laptop.autoConnect) "1" else "0",
-        ).joinToString("\t")
+        val fields =
+            listOf(
+                laptop.id,
+                laptop.kind.name,
+                laptop.name.replace(LINE_BREAKERS, " "),
+                laptop.btAddress,
+                laptop.hosts.joinToString(","),
+                laptop.port.toString(),
+                if (laptop.autoConnect) "1" else "0",
+            )
+        (if (laptop.mac.isEmpty()) fields else fields + laptop.mac).joinToString("\t")
     }
 
 /** A line that does not read is skipped: losing one laptop beats losing them all, or failing to open. */
@@ -58,11 +68,12 @@ internal fun decodeSaved(text: String): List<SavedLaptop> = text.lineSequence().
 
 private fun decodeLine(line: String): SavedLaptop? {
     val fields = line.split('\t')
-    if (fields.size != SAVED_FIELDS || fields[0].isEmpty()) return null
+    if (fields.size !in SAVED_FIELDS..SAVED_FIELDS + 1 || fields[0].isEmpty()) return null
     val kind = Transport.entries.firstOrNull { it.name == fields[1] } ?: return null
     val port = fields[5].toIntOrNull()?.takeIf { it in 0..MAX_PORT } ?: return null
     val hosts = fields[4].split(',').filter(::isLiteral)
-    return SavedLaptop(fields[0], kind, fields[2], fields[3], hosts, port, fields[6] == "1")
+    val mac = fields.getOrNull(SAVED_FIELDS)?.let(MagicPacket::mac).orEmpty()
+    return SavedLaptop(fields[0], kind, fields[2], fields[3], hosts, port, fields[6] == "1", mac)
 }
 
 /**
@@ -131,6 +142,7 @@ internal fun migrateSaved(
 /**
  * [entry] added, or folded into every line that is the same laptop: what it does not know, they do, and a new name is
  * how a rename lands. [first] puts it at the front, the order laptops connect in, so the active one is selected again.
+ * Addresses add up, the newest first: one reached over USB tethering is still found on Wi-Fi once the cable is out.
  */
 internal fun rememberLaptop(
     list: List<SavedLaptop>,
@@ -144,8 +156,9 @@ internal fun rememberLaptop(
             into.copy(
                 id = if (into.id.startsWith(NET_KEY)) into.id else old.id,
                 btAddress = into.btAddress.ifEmpty { old.btAddress },
-                hosts = into.hosts.ifEmpty { old.hosts },
+                hosts = (into.hosts + old.hosts).distinct().take(MAX_HOSTS),
                 port = if (into.port != 0) into.port else old.port,
+                mac = into.mac.ifEmpty { old.mac },
             )
         }
     val rest = list - same.toSet()
@@ -290,6 +303,9 @@ internal fun laptopRows(
 private val LINE_BREAKERS = Regex("[\t\r\n]")
 private const val SAVED_FIELDS = 7
 private const val MAX_PORT = 65_535
+
+/** The addresses kept for one laptop. Each dead one can cost a retry three seconds, so not many. */
+internal const val MAX_HOSTS = 6
 
 /**
  * [rows] with one laptop's Bluetooth row and network row made one, for the list only: they are joined when one is

@@ -9,13 +9,16 @@ import me.akshitbansal.edgepad.Sounds
 
 /**
  * The single-switch features, together, as the Feedback & input page: Sounds, Haptic feedback, Show gesture hints and
- * Remove animations, then Air mouse (with its tuning, which shows while it is on). Each switch edits the value its old
- * page did, under the same stored key.
+ * Remove animations, Lock laptop when the phone drops (only while a connected laptop names autolock), then Air mouse
+ * (with its tuning, which shows while it is on). Each switch edits the value its old page did, under the same stored
+ * key.
  */
 object AccessibilityScreen {
     fun build(
         ui: Ui,
         settings: Settings,
+        autoLockShown: Boolean,
+        onAutoLock: (Boolean) -> Unit,
         onBack: () -> Unit,
     ): View =
         ui.page(ui.bar("", onBack, backLabel = ui.string(R.string.settings_system))) {
@@ -49,6 +52,15 @@ object AccessibilityScreen {
                         Motion.removed = it
                     },
                 )
+                if (autoLockShown) {
+                    hairline()
+                    add(
+                        ui.toggle(ui.string(R.string.auto_lock), settings.autoLock, Tiles.AUTO_LOCK) {
+                            settings.autoLock = it
+                            onAutoLock(it)
+                        },
+                    )
+                }
             }
             with(GestureScreen) { airMouse(ui, settings) }
         }

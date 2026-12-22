@@ -73,12 +73,14 @@ internal sealed partial class MacroWindow : Form
     private readonly HashSet<string> reading = [];
 
     private readonly ListBox list = new() { DrawMode = DrawMode.OwnerDrawFixed, BorderStyle = BorderStyle.None, IntegralHeight = false };
+    private readonly TextBox search = new() { BorderStyle = BorderStyle.None, AccessibleName = Strings.Macro_Search, PlaceholderText = Strings.Macro_Search };
     private readonly TextBox name = new() { BorderStyle = BorderStyle.None, AccessibleName = Strings.Macro_Name };
     private readonly TextBox target = new() { BorderStyle = BorderStyle.None, AccessibleName = Strings.Macro_Opens };
     private readonly TextBox arguments = new() { BorderStyle = BorderStyle.None, AccessibleName = Strings.Macro_Arguments, PlaceholderText = Strings.Macro_ArgumentsNone };
     private readonly Dropdown kind = Choice(Strings.Macro_KindOpen, Strings.Macro_KindShortcut, Strings.Macro_KindText, Strings.Macro_KindCommand);
     private readonly Dropdown folder = Choice();
     private readonly KeyRecorder recorder = new();
+    private readonly Framed searchFrame;
     private readonly Framed listFrame;
     private readonly Framed kindFrame;
     private readonly Framed folderFrame;
@@ -140,6 +142,7 @@ internal sealed partial class MacroWindow : Form
         BackColor = palette.Card;
         DoubleBuffered = true;
 
+        searchFrame = new Framed(search, palette, radius: 8, inset: 12);
         listFrame = new Framed(list, palette, radius: 10, inset: 4);
         kindFrame = new Framed(kind, palette, radius: 8, inset: 4);
         folderFrame = new Framed(folder, palette, radius: 8, inset: 4);
@@ -157,7 +160,7 @@ internal sealed partial class MacroWindow : Form
         cancel = new FlatButton(Strings.Common_Cancel, ButtonKind.Outline, palette) { DialogResult = DialogResult.Cancel };
         save = new FlatButton(Strings.Common_Save, ButtonKind.Primary, palette) { DialogResult = DialogResult.OK };
         empty = new EmptyState(palette);
-        full = [listFrame, add, kindFrame, folderFrame, nameFrame, targetFrame, browse, argumentsFrame, preview, chooseIcon, ownIcon, remove];
+        full = [searchFrame, listFrame, add, kindFrame, folderFrame, nameFrame, targetFrame, browse, argumentsFrame, preview, chooseIcon, ownIcon, remove];
 
         kind.SelectedIndex = 0;
         folder.AccessibleName = Strings.Macro_Folders;
@@ -209,6 +212,7 @@ internal sealed partial class MacroWindow : Form
         folder.SelectedIndexChanged += (_, _) => Edited();
         kind.SelectedIndexChanged += (_, _) => KindChanged();
         manageFolders.Click += (_, _) => ManageFolders();
+        search.TextChanged += (_, _) => Find();
 
         // The row's picture follows the target once the typing stops, not on every keystroke; see pictures.
         name.Leave += (_, _) => Relabel();
@@ -225,7 +229,7 @@ internal sealed partial class MacroWindow : Form
         CancelButton = cancel;
 
         // Added in tab order: the list, then down the form, then the footer from left to right.
-        Controls.AddRange([listFrame, add, kindFrame, folderFrame, nameFrame, targetFrame, recorderFrame, browse, argumentsFrame, chooseIcon, ownIcon, preview, empty, manageFolders, remove, save, cancel, backdrop]);
+        Controls.AddRange([searchFrame, listFrame, add, kindFrame, folderFrame, nameFrame, targetFrame, recorderFrame, browse, argumentsFrame, chooseIcon, ownIcon, preview, empty, manageFolders, remove, save, cancel, backdrop]);
 
         foreach (var macro in working)
         {
@@ -310,7 +314,9 @@ internal sealed partial class MacroWindow : Form
         description = new Rectangle(left, title.Bottom + S(6), width, wrapped.Height);
 
         var top = description.Bottom + S(18);
-        listFrame.Place(new Rectangle(left, top, S(ListWidth), S(BodyHeight - Box - 8)), DeviceDpi);
+        search.Font = Theme.Font(Theme.Scale(14f, DeviceDpi), Weight.Regular);
+        searchFrame.Place(new Rectangle(left, top, S(ListWidth), S(Box)), DeviceDpi);
+        listFrame.Place(new Rectangle(left, top + S(Box + 8), S(ListWidth), S(BodyHeight - (Box * 2) - 16)), DeviceDpi);
         add.SetBounds(left, top + S(BodyHeight - Box), S(ListWidth), S(Box));
         list.ItemHeight = Math.Min(255, S(RowHeight));
 
@@ -410,6 +416,10 @@ internal sealed partial class MacroWindow : Form
 
         var bold = Theme.Font(Theme.Scale(14f, DeviceDpi), Weight.Bold);
         var regular = Theme.Font(Theme.Scale(14f, DeviceDpi), Weight.Regular);
+
+        // How many there are against the ceiling, at the end of the title line.
+        var count = Strings.Macro_Count.Fill(working.Count, MacroStore.MaxMacros);
+        TextRenderer.DrawText(graphics, count, regular, Theme.Flip(title, page), palette.Dim, flags | TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter | Theme.End);
         foreach (var (slot, text, note) in captions)
         {
             var box = Theme.Flip(slot, page);
@@ -517,6 +527,19 @@ internal sealed partial class MacroWindow : Form
         // Assigning the selection outside the guard so the fields follow it; -1 is a valid answer and clears them.
         list.SelectedIndex = working.Count == 0 ? -1 : Math.Clamp(select, 0, working.Count - 1);
         Fill();
+    }
+
+    /// <summary>
+    /// The search box selects the first macro whose name holds what is typed, ignoring case, so the list keeps its
+    /// order and every row its slot number while the owner jumps through a long list.
+    /// </summary>
+    private void Find()
+    {
+        var found = search.Text.Length == 0 ? -1 : working.FindIndex(macro => Label(macro).Contains(search.Text, StringComparison.CurrentCultureIgnoreCase));
+        if (found >= 0)
+        {
+            list.SelectedIndex = found;
+        }
     }
 
     /// <summary>Writes the selected macro into the fields, and settles what shows and what can be clicked.</summary>

@@ -3,6 +3,7 @@
   <string name="keyboard_title">Toetsenbord</string>
   <string name="keyboard_type_text">Tekst typen</string>
   <string name="keyboard_type_send">Typen</string>
+  <string name="keyboard_dictate">Inspreken</string>
   <!-- The back links: the macros go back to the surface, the keyboard to Controls. -->
   <string name="back_to_surface">Bediening</string>
   <string name="macros_title">Macro’s</string>

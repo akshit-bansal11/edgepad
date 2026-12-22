@@ -3,16 +3,22 @@ package me.akshitbansal.edgepad.link.xfer
 import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.FrameCodec
+import me.akshitbansal.edgepad.protocol.TextKind
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.io.IOException
+import java.security.MessageDigest
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.concurrent.thread
@@ -25,6 +31,7 @@ class XferTest {
     private val replies = ArrayList<Frame.XferStatus>()
     private val arrived = ArrayList<String>()
     private val wire = ArrayList<Frame>()
+    private val announced = ArrayList<Int>()
 
     private val parts by lazy { folder.newFolder("parts") }
     private val dest by lazy { folder.newFolder("dest") }
@@ -134,10 +141,91 @@ class XferTest {
 
     @Test
     fun aPathInTheNameNeverEscapesTheFolder() {
-        val data = bytes(10)
-        val (sender, _) = loopback()
-        assertEquals(XferCode.SAVED, sender.send({ data.inputStream() }, "../../etc/passwd", 10, 1))
+        deliver(receiver(), 1, "../../etc/passwd", bytes(10))
+        assertEquals(XferCode.SAVED.value, replies.last().status)
         assertEquals(listOf("passwd"), dest.list()!!.toList())
+    }
+
+    @Test
+    fun theSenderRefusesAFolderPathTheWireRules() {
+        val sender = sender()
+        assertEquals(XferCode.REJECTED, sender.send({ bytes(1).inputStream() }, "Top/../x", 1, 1))
+        assertTrue(wire.isEmpty())
+    }
+
+    @Test
+    fun withFoldersAFolderLandsWholeAndASecondOfTheSameNameIsNamedAroundTheFirst() {
+        File(dest, "Top").mkdir()
+        val (sender, receiver) = loopback(folders = true)
+        assertTrue(receiver.take(Frame.Text(TextKind.XFER_FOLDER.id, "2/20/Top")))
+        assertEquals(XferCode.SAVED, sender.send({ bytes(10).inputStream() }, "Top/sub/a.txt", 10, 1))
+        assertEquals(XferCode.SAVED, sender.send({ bytes(10).inputStream() }, "Top/b.txt", 10, 2))
+        assertArrayEquals(bytes(10), File(dest, "Top (1)/sub/a.txt").readBytes())
+        assertArrayEquals(bytes(10), File(dest, "Top (1)/b.txt").readBytes())
+        assertEquals(listOf(2), announced)
+        assertEquals(listOf("a.txt", "b.txt"), arrived)
+    }
+
+    @Test
+    fun aFolderTriedAgainAfterALostLinkGoesOnFillingTheSameFolder() {
+        val places = FolderPlaces()
+        val before = receiver(folders = true, places = places)
+        assertTrue(before.take(Frame.Text(TextKind.XFER_FOLDER.id, "2/20/Top")))
+        deliver(before, 1, "Top/a.txt", bytes(10))
+        deliver(receiver(folders = true, places = places), 1, "Top/b.txt", bytes(10))
+        assertEquals(listOf("Top"), dest.list()!!.toList())
+        assertEquals(setOf("a.txt", "b.txt"), File(dest, "Top").list()!!.toSet())
+    }
+
+    @Test
+    fun aFileTriedAgainAfterALaterFolderStillJoinsItsOwn() {
+        val receiver = receiver(folders = true)
+        assertTrue(receiver.take(Frame.Text(TextKind.XFER_FOLDER.id, "2/20/Top")))
+        deliver(receiver, 1, "Top/a.txt", bytes(10))
+        assertTrue(receiver.take(Frame.Text(TextKind.XFER_FOLDER.id, "${WirePath.MAX_FILES + 1}/10/Big")))
+        assertTrue(receiver.take(Frame.Text(TextKind.XFER_FOLDER.id, "1/10/Other")))
+        deliver(receiver, 2, "Other/c.txt", bytes(10))
+        deliver(receiver, 3, "Top/b.txt", bytes(10))
+        assertEquals(setOf("Top", "Other"), dest.list()!!.toSet())
+        assertEquals(setOf("a.txt", "b.txt"), File(dest, "Top").list()!!.toSet())
+        receiver.take(Frame.XferBegin(4, 5uL, "Big/a.txt"))
+        assertEquals(XferCode.REJECTED.value, replies.last().status)
+    }
+
+    @Test
+    fun aSecondFolderOfOneNameInABatchGoesOutUnderItsOwn() {
+        val names = FolderNames()
+        assertEquals("Pics", names.take("Pics", sending = false))
+        assertEquals("Pics (1)", names.take("Pics", sending = true))
+        assertEquals("Pics", names.take("Pics", sending = false))
+    }
+
+    @Test
+    fun withFoldersAnUnsafePathIsRejectedBeforeAnythingIsCreated() {
+        val receiver = receiver(folders = true)
+        for (name in listOf("Top/../x", "/etc/passwd", "Top//x", "Top/C:x", "Top/CON")) {
+            receiver.take(Frame.XferBegin(1, 5uL, name))
+            assertEquals(name, XferCode.REJECTED.value, replies.last().status)
+        }
+        assertEquals(0, parts.listFiles()!!.size)
+        assertEquals(0, dest.listFiles()!!.size)
+    }
+
+    @Test
+    fun aFolderAnnouncedOverTheFileLimitHasItsFilesRefused() {
+        val receiver = receiver(folders = true)
+        assertTrue(receiver.take(Frame.Text(TextKind.XFER_FOLDER.id, "${WirePath.MAX_FILES + 1}/10/Top")))
+        receiver.take(Frame.XferBegin(1, 5uL, "Top/a.txt"))
+        assertEquals(XferCode.REJECTED.value, replies.last().status)
+        assertTrue(announced.isEmpty())
+    }
+
+    @Test
+    fun withoutFoldersTheAnnouncementIsDroppedAndAPathIsCutToItsName() {
+        val receiver = receiver()
+        assertFalse(receiver.take(Frame.Text(TextKind.XFER_FOLDER.id, "1/10/Top")))
+        deliver(receiver, 1, "Top/sub/a.txt", bytes(10))
+        assertEquals(listOf("a.txt"), dest.list()!!.toList())
     }
 
     @Test
@@ -643,6 +731,172 @@ class XferTest {
         fun statuses() = frames.filterIsInstance<Frame.XferStatus>().map { it.status }
     }
 
+    @Test
+    fun withBigFilesAnUninterruptedFileEndsWithTheBlockDigest() {
+        val blockBytes = 2 * CHUNK
+        val data = bytes(5 * CHUNK + 17)
+        val ends = ArrayList<Frame.XferEnd>()
+        val (sender, _) = blockLoopback(blockBytes) { frame -> frame.also { if (it is Frame.XferEnd) ends += it } }
+        assertEquals(XferCode.SAVED, sender.send({ data.inputStream() }, "whole.bin", data.size.toLong(), 1))
+        assertArrayEquals(BlockDigest.of(data.inputStream(), blockBytes), ends.last().sha256)
+        assertArrayEquals(data, File(dest, "whole.bin").readBytes())
+        assertEquals(0, parts.listFiles()!!.size)
+    }
+
+    @Test
+    fun whileTheDigestIsStillRunningAKeepAliveReachesTheLaptopThroughAWriterThatGathersChunks() {
+        val blockBytes = 2 * CHUNK
+        val (_, receiver) = blockLoopback(blockBytes)
+        val gathered = mutableListOf<Frame>()
+        val keptAlive = CountDownLatch(1)
+        var heard = false
+        val push = {
+            val out = gathered.toList()
+            gathered.clear()
+            for (frame in out) {
+                if (frame is Frame.XferChunk && frame.offset == ULong.MAX_VALUE) keptAlive.countDown()
+                receiver.take(frame)
+            }
+        }
+        val sender =
+            XferSender(
+                { frame ->
+                    gathered += frame
+                    if (frame !is Frame.XferChunk) push()
+                },
+                Transport.WIFI,
+                { 0L },
+                { false },
+                pause = { true },
+                flush = push,
+                bigFiles = { true },
+                blockBytes = blockBytes,
+                keepAliveMs = 10,
+            )
+        replyTo = sender
+        val data = bytes(10)
+        val open = {
+            // The digest's own read of the file, held until the laptop has heard from the phone.
+            if (Thread.currentThread().name == "edgepad-xfer-digest") heard = keptAlive.await(5, TimeUnit.SECONDS)
+            data.inputStream()
+        }
+        assertEquals(XferCode.SAVED, sender.send(open, "a.bin", 10, 1))
+        assertTrue(heard)
+    }
+
+    @Test
+    fun aResumeAfterACutAtABlockBoundaryGivesTheSameBlockDigest() = resumeAfterACut(chunksPerBlock = 2)
+
+    @Test
+    fun aResumeAfterACutMidBlockGivesTheSameBlockDigest() = resumeAfterACut(chunksPerBlock = 3)
+
+    // Four chunks are held when the fifth cuts: two whole blocks of two chunks, or one block of three and a chunk of
+    // the next. The resume starts at once from what is held, and only the tail after the sidecar's blocks is read again.
+    private fun resumeAfterACut(chunksPerBlock: Int) {
+        val blockBytes = chunksPerBlock * CHUNK
+        val data = bytes(7 * CHUNK + 5)
+        cutAtTheFifthChunk(data, "cut.bin", blockBytes)
+        assertTrue(File(parts, "cut.bin.${data.size}.part${PartSidecar.EXTENSION}").isFile)
+
+        replies.clear()
+        val ends = ArrayList<Frame.XferEnd>()
+        val (sender, _) = blockLoopback(blockBytes) { frame -> frame.also { if (it is Frame.XferEnd) ends += it } }
+        assertEquals(XferCode.SAVED, sender.send({ data.inputStream() }, "cut.bin", data.size.toLong(), 2))
+        assertEquals(XferCode.READY.value, replies.first().status)
+        assertEquals((4L * CHUNK).toULong(), replies.first().offset)
+        assertArrayEquals(BlockDigest.of(data.inputStream(), blockBytes), ends.last().sha256)
+        assertArrayEquals(data, File(dest, "cut.bin").readBytes())
+        assertEquals(0, parts.listFiles()!!.size)
+    }
+
+    @Test
+    fun aTamperedHeadWithItsSidecarGoneIsHashedAgainAndRefused() {
+        val blockBytes = 2 * CHUNK
+        val data = bytes(7 * CHUNK)
+        cutAtTheFifthChunk(data, "t.bin", blockBytes)
+        val part = File(parts, "t.bin.${data.size}.part")
+        assertTrue(File(part.path + PartSidecar.EXTENSION).delete())
+        val held = part.readBytes()
+        held[0] = (held[0].toInt() xor 0xFF).toByte()
+        part.writeBytes(held)
+
+        val (sender, _) = blockLoopback(blockBytes)
+        assertEquals(XferCode.BAD_HASH, sender.send({ data.inputStream() }, "t.bin", data.size.toLong(), 2))
+        assertFalse(File(dest, "t.bin").exists())
+        assertEquals(0, parts.listFiles()!!.size)
+    }
+
+    @Test
+    fun bigFilesLetsAFileOverTwoGibBeginOnANetworkLink() {
+        val receiver = XferReceiver(store, { replies += it }, runner = { it() }, bigFiles = { true })
+        receiver.take(Frame.XferBegin(1, (3L * 1024 * 1024 * 1024).toULong(), "big.iso"))
+        assertEquals(XferCode.READY.value, replies.last().status)
+    }
+
+    @Test
+    fun bigFilesOverBluetoothRefusesAFileOverTwoGib() {
+        val receiver = XferReceiver(store, { replies += it }, runner = { it() }, bigFiles = { true }, bluetooth = true)
+        receiver.take(Frame.XferBegin(1, (XferLimits.MAX_BYTES + 1).toULong(), "big.iso"))
+        assertEquals(XferCode.REJECTED.value, replies.last().status)
+    }
+
+    @Test
+    fun aTebibyteDeclaredOnASmallDiskIsRefused() {
+        store.free = 10L * 1024 * 1024 * 1024
+        val receiver = XferReceiver(store, { replies += it }, runner = { it() }, bigFiles = { true })
+        receiver.take(Frame.XferBegin(1, (1L shl 40).toULong(), "huge.bin"))
+        assertEquals(XferCode.REJECTED.value, replies.last().status)
+        assertEquals(0, parts.listFiles()!!.size)
+    }
+
+    // Sends [data] with `bigfiles` in force and cuts the link at the fifth chunk; the receiver keeps the part, and its
+    // sidecar, for a resume.
+    private fun cutAtTheFifthChunk(
+        data: ByteArray,
+        name: String,
+        blockBytes: Int,
+    ) {
+        var chunks = 0
+        val (sender, receiver) =
+            blockLoopback(blockBytes) { frame ->
+                if (frame is Frame.XferChunk && ++chunks == 5) throw IOException("cut")
+                frame
+            }
+        assertThrows(IOException::class.java) { sender.send({ data.inputStream() }, name, data.size.toLong(), 1) }
+        receiver.close()
+    }
+
+    // [loopback] with `bigfiles` in force and [blockBytes] blocks; [wire] sees, and may cut, each frame sent.
+    private fun blockLoopback(
+        blockBytes: Int,
+        wire: (Frame) -> Frame = { it },
+    ): Pair<XferSender, XferReceiver> {
+        val receiver =
+            XferReceiver(
+                store,
+                { status ->
+                    replies += status
+                    replyTo?.take(status)
+                },
+                { arrived += it },
+                runner = { it() },
+                bigFiles = { true },
+                blockBytes = blockBytes,
+            )
+        val sender =
+            XferSender(
+                { frame -> receiver.take(wire(frame)) },
+                Transport.WIFI,
+                { 0L },
+                { false },
+                pause = { true },
+                bigFiles = { true },
+                blockBytes = blockBytes,
+            )
+        replyTo = sender
+        return sender to receiver
+    }
+
     private fun waitFor(what: () -> Boolean) {
         val end = System.nanoTime() + 5_000_000_000L
         while (!what()) {
@@ -653,12 +907,38 @@ class XferTest {
 
     private var replyTo: XferSender? = null
 
-    private fun receiver() = XferReceiver(store, { replies += it }, { arrived += it }, runner = { it() })
+    private fun receiver(
+        folders: Boolean = false,
+        places: FolderPlaces = FolderPlaces(),
+    ) = XferReceiver(
+        store,
+        { replies += it },
+        { arrived += it },
+        runner = { it() },
+        folders = { folders },
+        places = places,
+        folderAnnounced = { announced += it },
+    )
 
     private fun sender() = XferSender({ wire += it }, Transport.WIFI, { 0L }, { false }, pause = { true })
 
+    // A file sent by hand, frame by frame, with its true digest.
+    private fun deliver(
+        receiver: XferReceiver,
+        id: Int,
+        name: String,
+        data: ByteArray,
+    ) {
+        receiver.take(Frame.XferBegin(id, data.size.toULong(), name))
+        receiver.take(Frame.XferChunk(id, 0uL, data))
+        receiver.take(Frame.XferEnd(id, MessageDigest.getInstance("SHA-256").digest(data)))
+    }
+
     // A sender and a receiver whose frames go straight to each other on the calling thread.
-    private fun loopback(pause: (Int) -> Boolean = { true }): Pair<XferSender, XferReceiver> {
+    private fun loopback(
+        folders: Boolean = false,
+        pause: (Int) -> Boolean = { true },
+    ): Pair<XferSender, XferReceiver> {
         val receiver =
             XferReceiver(
                 store,
@@ -668,6 +948,8 @@ class XferTest {
                 },
                 { arrived += it },
                 runner = { it() },
+                folders = { folders },
+                folderAnnounced = { announced += it },
             )
         val sender =
             XferSender(
@@ -702,11 +984,19 @@ class XferTest {
         override fun publish(
             part: File,
             name: String,
+            folder: String?,
         ): String {
-            val final = SafeName.unique(name) { File(dest, it).exists() }
-            part.copyTo(File(dest, final))
+            val into = if (folder == null) dest else File(dest, folder)
+            val final = SafeName.unique(name) { File(into, it).exists() }
+            part.copyTo(File(into, final))
             part.delete()
             return final
         }
+
+        override fun folderTaken(name: String) = File(dest, name).exists()
+    }
+
+    private companion object {
+        const val CHUNK = FrameCodec.MAX_XFER_CHUNK_BYTES
     }
 }

@@ -35,10 +35,23 @@ enum class XferCode(
 object XferLimits {
     const val MAX_BYTES = 2L * 1024 * 1024 * 1024
     const val FREE_SPACE_MARGIN = 64L * 1024 * 1024
+
+    /**
+     * The most one file may be: [MAX_BYTES], unless `bigfiles` is in force on a network link, when only the receiver's
+     * free space caps it, which it checks on BEGIN. Bluetooth keeps [MAX_BYTES].
+     */
+    fun capFor(
+        bigFiles: Boolean,
+        bluetooth: Boolean,
+    ): Long = if (bigFiles && !bluetooth) Long.MAX_VALUE - FREE_SPACE_MARGIN else MAX_BYTES
+
     const val PROGRESS_EVERY_BYTES = 256L * 1024
     const val PARTIAL_KEPT_MS = 7L * 24 * 60 * 60 * 1000
     const val ANSWER_TIMEOUT_MS = 30_000L
     const val IDLE_MS = 30_000L
+
+    /** How often a sender still hashing after its last chunk shows the receiver it is there, well inside [IDLE_MS]. */
+    const val KEEP_ALIVE_MS = 10_000L
 
     /** A transfer held this long by either side ends as CANCELLED, the part kept. No other timeout runs while held. */
     const val PAUSE_CAP_MS = 10L * 60 * 1000

@@ -5,6 +5,9 @@ namespace Edgepad;
 
 internal sealed partial class TrayContext
 {
+    // The names the folders of the batch running were sent under. UI thread.
+    private readonly HashSet<string> folderNames = new(StringComparer.OrdinalIgnoreCase);
+
     private void PickAndSendFile()
     {
         if (NoPhone())
@@ -20,10 +23,76 @@ internal sealed partial class TrayContext
         }
     }
 
+    /// <summary>Files and folders dropped on the drop circle: the same checks and queue as Send a file.</summary>
+    private void SendDropped(IReadOnlyList<string> paths)
+    {
+        var (valid, skipped) = SendPipe.ValidateAll(paths);
+        SendFiles(valid, skipped);
+    }
+
+    /// <summary>The drop circle's watch follows the phone and the switch. UI thread.</summary>
+    private void ArmDropCircle() => dragWatch.Arm(wasConnected && dropCircleSetting.Enabled ? PhoneLabel() : null);
+
+    private void SaveDropCircle(bool on)
+    {
+        SaveSwitch(dropCircleSetting, on);
+        ArmDropCircle();
+    }
+
     /// <summary>Queues files for the phone; a second call while one batch runs adds to it. UI thread.</summary>
     private void SendFiles(IReadOnlyList<string> paths, int skipped)
     {
-        if (paths.Count == 0)
+        if (paths.Count > 0 && NoPhone())
+        {
+            return;
+        }
+
+        // ponytail: a folder is walked on the UI thread; 20,000 files is the ceiling and takes well under a second.
+        var items = new List<SendItem>();
+        var refused = false;
+        if (!queue.IsRunning)
+        {
+            folderNames.Clear();
+        }
+
+        foreach (var path in paths)
+        {
+            if (!Directory.Exists(path))
+            {
+                items.Add(SendItem.Of(path));
+            }
+            else if (host.FoldersOn)
+            {
+                var plan = FolderWalker.Walk(path, nameTop: NameFolder);
+                items.AddRange(plan.Items);
+                skipped += plan.Skipped + (plan.TooMany || plan.Items.Count == 0 ? 1 : 0);
+            }
+            else
+            {
+                refused = true;
+            }
+        }
+
+        if (refused)
+        {
+            overlay.ShowNotice(Strings.Xfer_FoldersNeedBoth, dropped: true);
+        }
+
+        SendItems(items, skipped);
+    }
+
+    // Two folders of one name in a batch would be one to the phone: Try again for a file of the first could not say which it belongs to.
+    private string NameFolder(string top)
+    {
+        var name = SafeFileName.Unique(top, folderNames.Contains);
+        folderNames.Add(name);
+        return name;
+    }
+
+    /// <summary>Queues items for the phone. UI thread.</summary>
+    private void SendItems(List<SendItem> items, int skipped)
+    {
+        if (items.Count == 0)
         {
             // Every file picked was refused: say why rather than nothing.
             if (skipped > 0)
@@ -39,7 +108,20 @@ internal sealed partial class TrayContext
             return;
         }
 
-        queue.Enqueue(paths, skipped);
+        queue.Enqueue(items, skipped);
+    }
+
+    // Queue thread, one file at a time. The first file of a folder to go announces it (TEXT 50), once: the phone starts a new folder at each
+    // announcement, and what Try again sends belongs in the first. A retried file carries an announcement already Sent on
+    // purpose: the phone keeps its folder map per laptop across links, so announcing again would make a second folder.
+    private Task<XferCode?> SendOneItem(SendItem item, CancellationToken cancel)
+    {
+        if (item.Announce is { Sent: false } announced)
+        {
+            announced.Sent = host.AnnounceFolder(announced.Format());
+        }
+
+        return host.SendFile(item.Path, sent => feed.Bytes(sent), item.WireName, cancel);
     }
 
     /// <summary>No phone: the queue would end at once with every file unsent; a notice is kinder than a toast flash.</summary>

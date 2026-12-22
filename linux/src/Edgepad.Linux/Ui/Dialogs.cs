@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 
@@ -39,6 +40,39 @@ internal static class Dialogs
         ok.Click += (_, _) => Finish(window, closed, true);
         Present(window, owner, closed, false, ok);
         return closed.Task;
+    }
+
+    /// <summary>
+    /// Asks for one line of text, at most <paramref name="maxLength"/> characters. Null unless <paramref name="send"/>
+    /// was pressed with something typed.
+    /// </summary>
+    public static Task<string?> Ask(string title, string send, int maxLength)
+    {
+        var look = Look.Current;
+        var answer = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var box = new TextBox
+        {
+            MaxLength = maxLength,
+            FontFamily = Look.Lato,
+            FontSize = 14,
+            Foreground = look.Ink,
+            Padding = new Thickness(12, 8),
+        };
+        AutomationProperties.SetName(box, title);
+        var sendButton = look.Button(send, primary: true);
+        sendButton.IsDefault = true;
+        var cancel = look.Button(LinuxStrings.Common_Cancel);
+        var window = look.Dialog(title, 440, new StackPanel
+        {
+            Margin = new Thickness(24),
+            Spacing = 18,
+            Children = { box, Look.Footer(cancel, sendButton) },
+        });
+        window.Topmost = true;
+        sendButton.Click += (_, _) => Finish(window, answer, string.IsNullOrWhiteSpace(box.Text) ? null : box.Text);
+        cancel.Click += (_, _) => Finish(window, answer, null);
+        Present(window, null, answer, null, box);
+        return answer.Task;
     }
 
     private static StackPanel Body(Look look, string text, Control footer) => new()

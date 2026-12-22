@@ -23,9 +23,11 @@ import me.akshitbansal.edgepad.link.LinkTransport
 import me.akshitbansal.edgepad.link.OlderHalf
 import me.akshitbansal.edgepad.link.Target
 import me.akshitbansal.edgepad.link.TcpTransport
+import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.net.LinkKeys
 import me.akshitbansal.edgepad.link.olderHalf
 import me.akshitbansal.edgepad.link.promoted
+import me.akshitbansal.edgepad.link.wake.Waker
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
@@ -123,6 +125,13 @@ internal fun MainActivity.linkFrame(
         remember(laptop)
         refreshDevices()
     }
+    // The address to wake a laptop by is kept only from one reached over Wi-Fi that names wake: over USB it is the
+    // tether adapter's, which nothing wakes. A TEXT 9 without wake takes it away again.
+    val wakeNews = frame is Frame.Text && (frame.kind == TextKind.MAC_ADDRESS.id || frame.kind == TextKind.FEATURES.id)
+    if (wakeNews && laptop.kind == Transport.WIFI) {
+        val mac = if (Feature.WAKE in laptop.state.features) laptop.state.mac.orEmpty() else ""
+        saved = saved.map { if (it.id == laptop.target.key) it.copy(mac = mac) else it }
+    }
     if (frame is Frame.Text &&
         (
             frame.kind == TextKind.BATTERIES.id ||
@@ -218,6 +227,17 @@ internal fun MainActivity.linkFrame(
             TextKind.MACRO_INFO.id, TextKind.MACRO_FOLDERS.id -> {
                 grid.infoChanged()
             }
+        }
+    }
+    // The paged list the same way: a page fills the tiles showing, a new list starts the pages over.
+    val list = macroList
+    if (list != null && frame is Frame.Text) {
+        when (frame.kind) {
+            TextKind.MACRO_PAGE.id -> list.pageArrived()
+            TextKind.MACROS.id -> list.listChanged()
+            TextKind.MACRO_ICON.id -> list.iconArrived(state.lastIcon)
+            TextKind.MACRO_OPEN.id, TextKind.MACRO_OPEN_MORE.id -> list.openChanged()
+            TextKind.MACRO_FOLDERS.id -> list.foldersChanged()
         }
     }
 }
@@ -433,6 +453,21 @@ internal fun MainActivity.retryNow() {
     updateReconnecting()
 }
 
+/**
+ * What the lost-link page's Wake button does, or null for no button: the selected laptop shared its hardware address
+ * and the phone is on Wi-Fi. It sends the magic packet, then tries again at once; the retries carry on from there.
+ */
+internal fun MainActivity.wakeAction(): (() -> Unit)? {
+    val key = selected?.target?.key ?: return null
+    val laptop = saved.firstOrNull { it.id == key && it.mac.isNotEmpty() } ?: return null
+    val waker = Waker(this)
+    val wifi = waker.wifi() ?: return null
+    return {
+        waker.wake(wifi, laptop.mac, laptop.hosts)
+        retryNow()
+    }
+}
+
 internal fun MainActivity.stopRetrying() {
     selected?.let { manager.stopRetrying(it.id) }
 }
@@ -500,7 +535,7 @@ internal fun transports(app: Context): (Target) -> LinkTransport {
     return { target ->
         when (target) {
             is Target.Bluetooth -> {
-                BluetoothTransport(target.device)
+                BluetoothTransport(target.device) { keys.phoneId }
             }
 
             is Target.Network -> {

@@ -38,7 +38,7 @@ public sealed class SendPipeTests
     public void AMissingOrEmptyPathIsRefused(string? line) => Assert.Null(SendPipe.Validate(line));
 
     [Fact]
-    public void AFolderIsRefused() => Assert.Null(SendPipe.Validate(Path.GetTempPath()));
+    public void AFolderIsAccepted() => Assert.Equal(Path.GetFullPath(Path.GetTempPath()), SendPipe.Validate(Path.GetTempPath()));
 
     [Fact]
     public void AnEmptyFileIsRefused()

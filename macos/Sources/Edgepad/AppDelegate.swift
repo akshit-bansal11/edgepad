@@ -60,6 +60,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var status = StatusText.starting
     /// The card for the file moving to or from the phone; the menu's Transfers row brings it back after Close.
     private lazy var transfers = TransferPanel()
+    /// The drop circle: files dragged onto it go to the phone in use. Armed only while a phone is connected.
+    private lazy var dragWatch = DragWatch { [weak self] paths in self?.send(paths) }
     /// The menu's "Pair a phone" QR code.
     let qrPanel = QrPanel()
     /// The "allow Edgepad again" line while it is still the status, so a grant clears it whatever language it is in.
@@ -165,7 +167,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard let failure = TransferFailure.receive(code) else { return }
             self?.transfers.finished(Self.notReceivedLine(failure), failed: true)
         }
+        host.onFolderAnnounced = { [weak self] files in self?.transfers.expect(files: files) }
         host.onTransferHeld = { [weak self] held in self?.transfers.held(held) }
+        host.onPhoneNotification = { [weak self] notification, card in
+            self?.notifier?.showPhone(notification, card: card)
+        }
+        host.onPhoneCardsGone = { [weak self] cards in self?.notifier?.withdrawPhone(cards: cards) }
+        notifier?.onReply = { [weak host] card, text in
+            guard !text.isEmpty else { return }
+            host?.replyToPhone(card: card, text: text)
+        }
         transfers.onPause = { [weak host] sending in host?.pauseTransfer(sending: sending) ?? false }
         transfers.onResume = { [weak host] sending in host?.resumeTransfer(sending: sending) ?? false }
         transfers.onStop = { [weak host] sending in host?.stopTransfer(sending: sending) }
@@ -403,6 +414,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         // Before the host stops: stopping the watch ends any hold it started.
         sessionWatch?.stop()
+        dragWatch.disarm()
         network?.stop()
         server?.stop()
         host?.stop()
@@ -460,6 +472,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let qrSwitch = item(QrPairing.settingName, #selector(toggleQrPairing))
         qrSwitch.state = qrOn ? .on : .off
         connectionsMenu.addItem(qrSwitch)
+        let wake = item(tr("Menu_Wake", "Let your phone wake this Mac from sleep"), #selector(toggleWake))
+        wake.state = WakeSetting.isOn() ? .on : .off
+        connectionsMenu.addItem(wake)
         menu.addItem(group(tr("Menu_Group_Connections", "Connections"), connectionsMenu))
         let integrationsMenu = NSMenu()
         integrationsMenu.addItem(item(tr("Menu_Stats", "Stats…"), #selector(showIntegrations)))
@@ -477,6 +492,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let updates = item(tr("Menu_DailyUpdates", "Check for updates daily"), #selector(toggleDailyUpdates))
         updates.state = checksDaily ? .on : .off
         settingsMenu.addItem(updates)
+        let phoneNotify = item(
+            tr("Menu_PhoneNotifications", "Show phone notifications"), #selector(togglePhoneNotifications))
+        phoneNotify.state = PhoneNotifySetting.isOn() ? .on : .off
+        settingsMenu.addItem(phoneNotify)
+        let dropCircle = item(tr("Menu_DropCircle", "Drop circle"), #selector(toggleDropCircle))
+        dropCircle.state = DragWatch.enabled ? .on : .off
+        settingsMenu.addItem(dropCircle)
         settingsMenu.addItem(item(tr("Menu_Documentation", "Documentation"), #selector(openDocumentation)))
         settingsMenu.addItem(item(tr("Menu_Support", "Email support"), #selector(openSupport)))
         settingsMenu.addItem(item(tr("Menu_OpenLog", "Open log"), #selector(openLog)))
@@ -503,6 +525,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         status =
             text == StatusText.waiting && bluetoothOff ? StatusText.bluetoothProblem(denied: false, off: true) : text
         refreshButton()
+        // Every connect and disconnect sets the status, so the drop circle's watch follows the phone from here.
+        dragWatch.arm(phone: host?.phoneShown)
         if host?.hasPhone == true {
             DispatchQueue.main.async { [weak self] in self?.askFirstRunIfDue() }
         }
@@ -600,6 +624,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         ClipboardSetting.enabled.toggle()
     }
 
+    @objc private func togglePhoneNotifications() {
+        PhoneNotifySetting.set(!PhoneNotifySetting.isOn())
+        host?.phoneNotifyChanged()
+    }
+
+    @objc private func toggleDropCircle() {
+        DragWatch.enabled.toggle()
+        dragWatch.arm(phone: host?.phoneShown)
+    }
+
     @objc private func openLog() {
         Log.write("Log opened")
         NSWorkspace.shared.open(URL(fileURLWithPath: Log.filePath))
@@ -630,7 +664,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func sendFile() {
         let panel = NSOpenPanel()
         panel.canChooseFiles = true
-        panel.canChooseDirectories = false
+        panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
         panel.message = tr("Alert_ChooseFiles", "Choose files to send to the phone")
         panel.prompt = tr("Common_Send", "Send")
@@ -643,12 +677,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         transfers.showAgain()
     }
 
-    /// Queues each regular file for the phone in use; the sender takes them one at a time.
+    /// Queues each file, and each file of a folder, for the phone in use; the sender takes them one at a time.
     private func send(_ paths: [String]) {
         for path in paths {
             var isFolder: ObjCBool = false
-            guard FileManager.default.fileExists(atPath: path, isDirectory: &isFolder), !isFolder.boolValue else {
-                setStatus(tr("Status_OnlyFiles", "Only files can be sent, not folders"))
+            guard FileManager.default.fileExists(atPath: path, isDirectory: &isFolder) else { continue }
+            if isFolder.boolValue {
+                sendFolder(path)
                 continue
             }
             let name = StatusText.middleTruncated((path as NSString).lastPathComponent)
@@ -656,6 +691,37 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             host?.sendFile(path) { [weak self] code in
                 self?.transfers.finished(Self.sentLine(name, code), failed: code != .saved)
             }
+        }
+    }
+
+    /// A folder goes file by file, named `Top/sub/file`, once the phone names FEATURE folders too. The card counts its
+    /// files, says how it ended at the last one, and reports a file that failed at once.
+    private func sendFolder(_ path: String) {
+        guard host?.foldersOn == true else {
+            setStatus(tr("Status_FoldersNeedBoth", "Sub-folders need Edgepad 5.5 on both devices."))
+            return
+        }
+        let plan = FolderWalker.walk(path)
+        guard !plan.tooMany else {
+            setStatus(tr("Status_FolderTooMany", "That folder holds more than 20,000 files"))
+            return
+        }
+        guard let top = plan.top, !plan.items.isEmpty else {
+            setStatus(tr("Status_FolderEmpty", "That folder has no files to send"))
+            return
+        }
+        let name = StatusText.middleTruncated(top)
+        transfers.expect(files: plan.items.count)
+        if plan.skipped > 0 {
+            setStatus(tr("Status_FolderSkipped", "Not sent from this folder: %1$@", "\(plan.skipped)"))
+        }
+        // The last file's line is the one that stays, so it says how the folder went and not only that file.
+        var failure: XferCode?
+        host?.sendFolder(plan) { [weak self] index, code in
+            if code != .saved { failure = code }
+            guard code != .saved || index == plan.items.count - 1 else { return }
+            let outcome = failure ?? code
+            self?.transfers.finished(Self.sentLine(name, outcome), failed: outcome != .saved)
         }
     }
 

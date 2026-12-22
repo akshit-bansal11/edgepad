@@ -162,6 +162,9 @@
   <data name="Menu_DailyUpdates" xml:space="preserve">
     <value>Check for updates daily</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Show phone notifications</value>
+  </data>
   <data name="Menu_SendFile" xml:space="preserve">
     <value>Send a file…</value>
   </data>
@@ -261,8 +264,17 @@
   <data name="Status_Received" xml:space="preserve">
     <value>Received {0} in Downloads/Edgepad</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>Only files can be sent, not folders</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>Sub-folders need Edgepad 5.5 on both devices.</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>That folder holds more than 20,000 files</value>
+  </data>
+  <data name="Status_FolderSkipped" xml:space="preserve">
+    <value>Not sent from this folder: {0}</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>That folder has no files to send</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Forgot the trusted phones; ready for a new one in {0} seconds</value>
@@ -610,6 +622,9 @@
   <data name="Macro_Count" xml:space="preserve">
     <value>{0} of {1}</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Search macros</value>
+  </data>
   <data name="Macro_NameLeft" xml:space="preserve">
     <value>Name · {0} left</value>
   </data>
@@ -797,6 +812,12 @@
   <data name="Note_PairAgain" xml:space="preserve">
     <value>{0} has to pair again. Pair it from the phone.</value>
   </data>
+  <data name="Note_Reply" xml:space="preserve">
+    <value>Reply</value>
+  </data>
+  <data name="AutoLock_Countdown" xml:space="preserve">
+    <value>Locking this Mac in {0} s</value>
+  </data>
   <data name="Macro_Kind" xml:space="preserve">
     <value>Kind</value>
   </data>
@@ -850,5 +871,17 @@
   </data>
   <data name="Macro_NothingToDo" xml:space="preserve">
     <value>{0} has no keys or text.</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Drop circle</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Send to {0}</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Let your phone wake this Mac from sleep</value>
+  </data>
+  <data name="Wake_Mac" xml:space="preserve">
+    <value>To let your phone wake this Mac, turn on "Wake for network access" in System Settings: Battery > Options on a laptop, Energy on a desktop.</value>
   </data>
 </root>

@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Sockets;
 using Edgepad.Net;
 
@@ -14,6 +15,22 @@ internal sealed class NetworkLink(Socket socket, LinkResult result) : IPhoneLink
     public string Label => result.PhoneName;
 
     public LinkKind Kind => LinkKind.Network;
+
+    /// <summary>This laptop's own address on the link, or null once the socket is gone.</summary>
+    public IPAddress? LocalAddress
+    {
+        get
+        {
+            try
+            {
+                return (socket.LocalEndPoint as IPEndPoint)?.Address;
+            }
+            catch (ObjectDisposedException)
+            {
+                return null;
+            }
+        }
+    }
 
     // One stream both ways, as the socket is: SecureStream reads and writes under separate locks.
     public Stream Input => result.Secure;

@@ -75,6 +75,21 @@
   <data name="Menu_Notifications" xml:space="preserve">
     <value>Pokazuj powiadomienia na telefonie</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Pokazuj powiadomienia z telefonu</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Odpowiedz</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Wyślij</value>
+  </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>Telefon rozłączony</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Ten laptop zablokuje się za {0} s.</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>Pozwolić telefonom znajdować ten laptop?</value>
   </data>
@@ -231,6 +246,15 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>Żaden telefon nie jest połączony. Połącz go i wyślij plik ponownie.</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>Podfoldery wymagają Edgepad 5.5 na obu urządzeniach.</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>Folder może zawierać najwyżej {0} plików.</value>
+  </data>
+  <data name="Send_FolderSkipped" xml:space="preserve">
+    <value>Niewysłane z tego folderu: {0}</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>Wysłano {0} na telefon.</value>
   </data>
@@ -367,6 +391,12 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   </data>
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Dodaj makro</value>
+  </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Szukaj makr</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} z {1}</value>
   </data>
   <data name="Macro_New" xml:space="preserve">
     <value>Nowe makro</value>
@@ -680,5 +710,20 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>Zamknij aplikacje innych scen</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Pozwól telefonowi budzić ten laptop z uśpienia</value>
+  </data>
+  <data name="Wake_Off" xml:space="preserve">
+    <value>Wake-on-LAN jest wyłączone dla {0}. Aby je włączyć, uruchom w terminalu: {1}</value>
+  </data>
+  <data name="Wake_Check" xml:space="preserve">
+    <value>Jeśli telefon nie może wybudzić tego laptopa, uruchom w terminalu: {0}</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Koło upuszczania</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Wyślij do {0}</value>
   </data>
 </root>

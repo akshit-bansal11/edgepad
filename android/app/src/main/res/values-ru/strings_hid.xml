@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="hid_entry">Использовать как Bluetooth-клавиатуру и мышь</string>
+  <string name="hid_title">Клавиатура и мышь</string>
+  <string name="hid_target_tv">Телевизор</string>
+  <string name="hid_steps_windows">Нажмите «Сделать видимым». На ПК откройте «Параметры», «Bluetooth и устройства», «Добавить устройство», «Bluetooth» и выберите этот телефон.</string>
+  <string name="hid_steps_mac">Нажмите «Сделать видимым». На Mac откройте «Системные настройки», «Bluetooth» и нажмите «Подключить» рядом с этим телефоном.</string>
+  <string name="hid_steps_tv">Нажмите «Сделать видимым». На телевизоре откройте настройки Bluetooth или пультов и аксессуаров и выберите этот телефон.</string>
+  <string name="hid_discoverable">Сделать видимым</string>
+  <string name="hid_discoverable_left">Виден %1$s</string>
+  <string name="hid_connected">Подключено: %1$s</string>
+  <string name="hid_skipped">Не напечатано, нет клавиши на клавиатуре США: %1$d</string>
+  <string name="hid_permission">Чтобы работать как клавиатура и мышь, Edgepad нужно разрешение «Устройства поблизости».</string>
+  <string name="hid_bluetooth_off">Bluetooth выключен. Включите его, чтобы использовать телефон как клавиатуру и мышь.</string>
+  <string name="hid_unsupported">Этот телефон не может работать как Bluetooth-клавиатура и мышь.</string>
+  <string name="uses_perm_advertise_title">Устройства поблизости (видимость)</string>
+  <string name="uses_perm_advertise_body">Позволяет найти телефон в течение двух минут после нажатия «Сделать видимым», чтобы компьютер или телевизор связал его как клавиатуру и мышь. Запрашивается при первом открытии этой страницы.</string>
+</resources>

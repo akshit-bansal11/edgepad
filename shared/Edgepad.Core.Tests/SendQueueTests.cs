@@ -307,7 +307,7 @@ public sealed class SendQueueTests
     {
         using var session = new CancellationTokenSource();
         var resumed = 0;
-        var held = new SendQueue(SendOne, feed, SizeOf, () => true, () => Interlocked.Increment(ref resumed) > 0, session.Token);
+        var held = new SendQueue(SendOne, feed, SizeOf, () => true, () => Interlocked.Increment(ref resumed) > 0, sessionEnded: session.Token);
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource<XferCode?>(TaskCreationOptions.RunContinuationsAsynchronously);
         script["a.txt"] = _ =>

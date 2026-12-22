@@ -1,5 +1,6 @@
 import EdgepadCore
 import Foundation
+import Network
 
 /// Every phone's session, however it came: over Bluetooth from `RfcommServer`, or over Wi-Fi or USB from
 /// `NetworkServer` once its link has proved itself. One Mac serves one phone, so the phone in use, the connections
@@ -45,6 +46,9 @@ final class SessionHost {
     private let pasteboard = PasteboardSurface()
     private let clipboards = NSHashTable<ClipboardSync>.weakObjects()
     private var pollTimer: Timer?
+    /// The Mac's own network going away (Wi-Fi off, a cable out) drops the phone's link with no goodbye: it ends here as
+    /// the owner's doing, so auto-lock does not take it for a lost phone, as for the menu's own Wi-Fi switch.
+    private let pathMonitor = NWPathMonitor()
     private var quietUntil: TimeInterval?
     /// How many owner dialogs (Forget, Security) are open; separate from the quiet period so that ending one cannot
     /// end the other. A count rather than a flag: with two dialogs open, closing the first must not let a phone in
@@ -54,11 +58,14 @@ final class SessionHost {
     /// Held for as long as its session is current: an RFCOMM channel only keeps its delegate weakly, and a network
     /// connection is kept by nothing else.
     private var currentTransport: Transport?
+    /// The Mac address the phone in use connected on (a network link only), to tell when that interface is gone.
+    private var currentLocal: [UInt8]?
     /// Connections still in their handshake, held the same way. None is current until trust has admitted it, so a
     /// phone that merely connects never disturbs the one in use.
     /// With the name and the way each came, which reach `names` and `links` only once trust admits it: a candidate
     /// refused over another link must not relabel the phone in use.
-    private var candidates: [(session: Session, transport: Transport, shownAs: String?, link: String)] = []
+    private var candidates:
+        [(session: Session, transport: Transport, shownAs: String?, link: String, local: [UInt8]?)] = []
     /// Every phone that lost this Mac to another one within the quiet period, by lowercased address, and the uptime
     /// at which it may connect again. One entry each, so three trusted phones cannot take turns displacing each other.
     private var handedOff: [String: TimeInterval] = [:]
@@ -69,6 +76,13 @@ final class SessionHost {
     private var names: [String: String] = [:]
     /// The way each admitted phone came, for the status line.
     private var links: [String: String] = [:]
+    /// The countdown to locking this Mac after the phone's link is lost, which outlives the session that started it.
+    private let autoLock = AutoLockOverlay()
+    /// The sessions whose phone sent GOODBYE: their end is never a lost link.
+    private var saidGoodbye: Set<ObjectIdentifier> = []
+    /// True while this Mac ends its own sessions (quit, a hold, Forget, Wi-Fi off): the owner is here, so nothing
+    /// counts down.
+    private var endingLocally = false
     /// Whether macOS is discarding this Mac's input (no Accessibility trust); set by the app, read for TEXT 18.
     var inputBlocked: () -> Bool = { false }
 
@@ -82,6 +96,9 @@ final class SessionHost {
 
     /// Told the name and how a file from the phone ended, saved or not.
     var onReceiveEnded: ((_ name: String, _ code: XferCode) -> Void)?
+
+    /// Told how many files the phone says the folder it starts sending holds.
+    var onFolderAnnounced: ((_ files: Int) -> Void)?
 
     /// Told when either end starts or stops holding the file in flight.
     var onTransferHeld: ((Bool) -> Void)?
@@ -120,6 +137,9 @@ final class SessionHost {
     /// Whether a phone is connected and admitted.
     var hasPhone: Bool { current != nil }
 
+    /// The phone in use as the owner reads it; nil with none.
+    var phoneShown: String? { current.map { shown($0.address) } }
+
     /// The permission changed: tells the phone in use (TEXT 18).
     func inputStateChanged() {
         current?.sendInputState()
@@ -143,6 +163,55 @@ final class SessionHost {
         current?.dashboardChanged()
     }
 
+    /// Shows a phone's notification as `card`, the key its reply comes back by. Handed to a session only while "Show
+    /// phone notifications" is on.
+    var onPhoneNotification: ((PhoneNotification, String) -> Void)?
+
+    /// Takes down the cards of a session that ended: their replies could no longer reach the phone that sent them.
+    var onPhoneCardsGone: (([String]) -> Void)?
+
+    /// Most phone cards kept answerable; past it the oldest goes.
+    private static let maxPhoneCards = 20
+
+    /// Each phone card on screen, by its key: the phone's own id and the session that sent it. A reply goes only to
+    /// that session, and only while it is the phone in use, so an old card never answers another phone's chat.
+    private var phoneCards: [UInt64: (id: String, from: ObjectIdentifier)] = [:]
+    private var nextPhoneCard: UInt64 = 0
+
+    /// The handler `session` gets for the switch as it stands: nil while it is off, so the feature is not named.
+    private func phoneNotificationHandler(_ session: Session) -> ((PhoneNotification) -> Void)? {
+        guard PhoneNotifySetting.isOn() else { return nil }
+        return { [weak self, weak session] notification in
+            guard let self, let session else { return }
+            let card = self.nextPhoneCard
+            self.nextPhoneCard += 1
+            self.phoneCards[card] = (notification.id, ObjectIdentifier(session))
+            if self.phoneCards.count > Self.maxPhoneCards, let oldest = self.phoneCards.keys.min() {
+                self.phoneCards[oldest] = nil
+                self.onPhoneCardsGone?([String(oldest)])
+            }
+            self.onPhoneNotification?(notification, String(card))
+        }
+    }
+
+    /// "Show phone notifications" moved: every session hears it, and a live phone is sent FEATURES afresh.
+    func phoneNotifyChanged() {
+        if let current {
+            current.phoneNotifyChanged(phoneNotificationHandler(current))
+        }
+        for candidate in candidates {
+            candidate.session.phoneNotifyChanged(phoneNotificationHandler(candidate.session))
+        }
+    }
+
+    /// The owner's reply on phone card `card`: sent only to the session that showed it, while it is the phone in use.
+    func replyToPhone(card: String, text: String) {
+        guard let key = UInt64(card), let shown = phoneCards.removeValue(forKey: key), let current,
+            ObjectIdentifier(current) == shown.from
+        else { return }
+        current.replyToPhone(id: shown.id, text: text)
+    }
+
     /// `pin` is the store the owner's Security panel changes, so the lockout counts and the check that a PIN changed
     /// mid-answer see one another.
     init(
@@ -157,6 +226,16 @@ final class SessionHost {
         self.askTrust = askTrust
         self.identity = identity
         self.onStatus = onStatus
+        pathMonitor.pathUpdateHandler = { [weak self] path in
+            // The whole network is gone, or only the interface the phone came in on (Wi-Fi off with a cable still up).
+            DispatchQueue.main.async {
+                guard let self else { return }
+                if path.status == .unsatisfied || self.currentLocal.map({ !LocalMac.isHeld(local: $0) }) == true {
+                    self.endNetwork()
+                }
+            }
+        }
+        pathMonitor.start(queue: DispatchQueue(label: "edgepad.network-path"))
         pollTimer = Timer.scheduledTimer(withTimeInterval: Self.pollInterval, repeats: true) { [weak self] _ in
             guard let self else { return }
             self.current?.poll()
@@ -208,7 +287,9 @@ final class SessionHost {
     /// Starts the handshake for a phone on `transport`, which delivers its bytes to the session returned. `phone` is
     /// how the owner's trust question names it; `shownAs`, given for a network phone, replaces its address in the
     /// status line. The phone in use is left alone until trust has admitted this one.
-    func accept(address: String, phone: String, shownAs: String?, link: String, transport: Transport) -> Session {
+    func accept(
+        address: String, phone: String, shownAs: String?, link: String, transport: Transport, local: [UInt8]? = nil
+    ) -> Session {
         let injector = InputInjector()
         let dispatcher = Dispatcher(
             input: injector, speakers: speakers, microphone: microphone, brightness: brightness, display: display)
@@ -236,10 +317,14 @@ final class SessionHost {
         let fileReceiver = TransferReceiver(
             destination: MacTransfers.destination, partialFolder: MacTransfers.partialFolder,
             arrived: { [weak self] path in self?.onFileArrived?(path) },
-            mark: MacTransfers.markDownloaded)
+            mark: MacTransfers.markDownloaded,
+            bigFiles: { [weak dispatcher] in dispatcher?.bigFilesOn ?? false },
+            bluetooth: link == "Bluetooth",
+            folders: { [weak dispatcher] in dispatcher?.foldersOn ?? false })
         let fileSender = TransferSender(
             link: link == "Bluetooth" ? .bluetooth : .network,
-            lastInput: { [weak dispatcher] in dispatcher?.lastInput ?? 0 })
+            lastInput: { [weak dispatcher] in dispatcher?.lastInput ?? 0 },
+            bigFiles: { [weak dispatcher] in dispatcher?.bigFilesOn ?? false })
         // The panel hears both directions; a session that is not the phone in use stays silent.
         fileReceiver.changed = { [weak self] name, done, size, active in
             self?.transferTick(address, sending: false, name, done, size, active)
@@ -248,6 +333,7 @@ final class SessionHost {
             self?.transferTick(address, sending: true, name, done, size, active)
         }
         fileReceiver.ended = { [weak self] name, code in self?.onReceiveEnded?(name, code) }
+        fileReceiver.folderAnnounced = { [weak self] folder in self?.onFolderAnnounced?(folder.files) }
         fileReceiver.pausedChanged = { [weak self] held in self?.onTransferHeld?(held) }
         fileSender.pausedChanged = { [weak self] held in self?.onTransferHeld?(held) }
         dispatcher.transfers = fileReceiver
@@ -293,8 +379,26 @@ final class SessionHost {
             onAdmitted: { [weak self] admitted in self?.admit(admitted) ?? false },
             onEnded: { [weak self] ended in self?.sessionEnded(ended) },
             makeDashboard: makeDashboard,
-            setDeveloper: setDeveloper)
-        candidates.append((session: session, transport: transport, shownAs: shownAs, link: link))
+            setDeveloper: setDeveloper,
+            wakeOn: { WakeSetting.isOn() },
+            // Only a network link has a local address; Bluetooth gives nil, so no MAC goes over it.
+            macAddress: { local.flatMap(LocalMac.forLocal) })
+        // Set here, so the session names FEATURE autolock; only the phone in use moves the switch.
+        dispatcher.autoLock = { [weak self, weak session] on in
+            guard let self, let session, self.current === session else { return }
+            self.autoLock.setEnabled(on)
+        }
+        dispatcher.phoneNamed = { [weak self, weak session] address in
+            guard let self, let session, self.current === session else { return }
+            self.autoLock.named(address)
+        }
+        // Set here, not before the session is made: each card it shows is tied to this session.
+        dispatcher.showPhoneNotification = phoneNotificationHandler(session)
+        dispatcher.goodbye = { [weak self, weak session] in
+            guard let session else { return }
+            self?.saidGoodbye.insert(ObjectIdentifier(session))
+        }
+        candidates.append((session: session, transport: transport, shownAs: shownAs, link: link, local: local))
         fileTransfers[ObjectIdentifier(session)] = (fileSender, fileReceiver)
 
         let helloTimeout = Timer(timeInterval: Session.helloTimeoutSeconds, repeats: false) { [weak session] _ in
@@ -319,6 +423,20 @@ final class SessionHost {
         current.sendFile(path, finished: finished)
     }
 
+    /// Whether the phone in use named FEATURE folders too.
+    var foldersOn: Bool { current?.foldersOn ?? false }
+
+    /// Sends the files of `plan` to the phone in use and says how each ended, by its index in the plan.
+    func sendFolder(_ plan: FolderPlan, finished: @escaping (Int, XferCode) -> Void) {
+        guard let current else {
+            for index in plan.items.indices {
+                finished(index, .sessionEnded)
+            }
+            return
+        }
+        current.sendFolder(plan, finished: finished)
+    }
+
     /// Ends the phone in use and every connection still in its handshake, and stops polling. On quit.
     func stop() {
         pollTimer?.invalidate()
@@ -329,10 +447,24 @@ final class SessionHost {
 
     /// Ends the phone in use and every connection still in its handshake.
     private func endAll() {
+        endingLocally = true
+        defer { endingLocally = false }
         current?.end()
         for candidate in candidates {
             candidate.session.end()
         }
+    }
+
+    /// Tells the phone in use this Mac's wake address (TEXT 51) now: the wake switch was turned on while it was linked.
+    func announceWake() { current?.announceWake() }
+
+    /// Ends the phone in use if it is on Wi-Fi or USB, before the network server stops or starts again: that closes the
+    /// link a moment later, and by then auto-lock would take it for a lost phone.
+    func endNetwork() {
+        guard let current, links[current.address] == "Wi-Fi" else { return }
+        endingLocally = true
+        defer { endingLocally = false }
+        current.end()
     }
 
     private func endActivity() {
@@ -410,6 +542,7 @@ final class SessionHost {
         let previous = current
         current = candidate
         currentTransport = transport
+        currentLocal = admitted.local
         // The same address is the phone replacing its own link: after a drop it reconnects before the old channel
         // has noticed it is dead, and there is no other phone to keep out.
         if let previous, previous.address.caseInsensitiveCompare(candidate.address) != .orderedSame {
@@ -422,6 +555,7 @@ final class SessionHost {
                 reason: "A phone is controlling this Mac")
         }
         previous?.end()
+        autoLock.admitted(candidate.address, lastUsed: { [weak candidate] in candidate?.lastUsed ?? 0 })
         // Once per connection: the phone has proved itself and been admitted.
         onVerified?(candidate.address)
         return true
@@ -431,10 +565,20 @@ final class SessionHost {
     /// in use, which the candidate's question or refusal replaced.
     private func sessionEnded(_ ended: Session) {
         fileTransfers[ObjectIdentifier(ended)] = nil
+        let cards = phoneCards.filter { $0.value.from == ObjectIdentifier(ended) }.map(\.key)
+        if !cards.isEmpty {
+            for card in cards { phoneCards[card] = nil }
+            onPhoneCardsGone?(cards.map { String($0) })
+        }
+        let goodbye = saidGoodbye.remove(ObjectIdentifier(ended)) != nil
+        if !endingLocally {
+            autoLock.ended(address: ended.address, live: ended.isLive, current: current === ended, goodbye: goodbye)
+        }
         if current === ended {
             current = nil
             endActivity()
             currentTransport = nil
+            currentLocal = nil
             onStatus(Self.waiting)
             return
         }

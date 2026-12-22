@@ -217,11 +217,11 @@ internal static partial class X11Windows
     private static int IgnoreError(nint display, nint error) => 0;
 
     /// <summary>A format 32 property. Xlib hands those over as an array of long, so eight bytes each here.</summary>
-    private static ReadOnlySpan<nuint> Longs(nint display, nuint window, nuint property) =>
+    internal static ReadOnlySpan<nuint> Longs(nint display, nuint window, nuint property) =>
         MemoryMarshal.Cast<byte, nuint>(Property(display, window, property, 32));
 
     /// <summary>The property's bytes, or none when it is missing, of another format, or the window has gone.</summary>
-    private static byte[] Property(nint display, nuint window, nuint property, int format)
+    internal static byte[] Property(nint display, nuint window, nuint property, int format)
     {
         // Type 0 is AnyPropertyType.
         if (XGetWindowProperty(display, window, property, 0, MaxUnits, 0, 0, out _, out var actual, out var items, out _, out var data) != 0)

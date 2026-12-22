@@ -51,6 +51,9 @@ class BulkSocket(
     // waits, so nothing sits here while the laptop is waiting for it.
     @Volatile private var buffered: BufferedOutputStream? = null
 
+    /** True between an [open] that worked and the socket closing or breaking: [writer] then sends on this socket. */
+    val isOpen: Boolean get() = buffered != null
+
     /** Opens the socket and waits up to [ACK_TIMEOUT_MS] for HELLO_ACK. Blocks: never on the main thread. */
     fun open(): Boolean {
         if (transport == Transport.BLUETOOTH) return false

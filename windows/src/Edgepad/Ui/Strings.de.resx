@@ -419,6 +419,12 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Makro hinzufügen</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Makros durchsuchen</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} von {1}</value>
+  </data>
   <data name="Macro_Full" xml:space="preserve">
     <value>Makros: {0} von {0}</value>
   </data>
@@ -689,8 +695,11 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Dieser Laptop hat keine Netzwerkadresse. Verbinde ihn mit dem WLAN und versuche es erneut.</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>Unterordner brauchen Edgepad 5.5 auf beiden Geräten.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>{0} übersprungen: leer, fehlt oder größer als 2 GB.</value>
+    <value>{0} übersprungen: leer oder fehlt.</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>Das Handy hat die Datei abgelehnt. Eventuell ist der Speicher voll.</value>
@@ -730,6 +739,9 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   </data>
   <data name="Menu_Group_Clipboard" xml:space="preserve">
     <value>&amp;Zwischenablage</value>
+  </data>
+  <data name="Menu_Group_Notifications" xml:space="preserve">
+    <value>Benachric&amp;htigungen</value>
   </data>
   <data name="Menu_Group_Connections" xml:space="preserve">
     <value>&amp;Verbindungen</value>
@@ -920,5 +932,35 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   </data>
   <data name="Menu_QrPairing" xml:space="preserve">
     <value>Mit &amp;QR-Code koppeln</value>
+  </data>
+  <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
+    <value>&amp;Benachrichtigungen vom Handy anzeigen</value>
+  </data>
+  <data name="Menu_SendLaptopNotifications" xml:space="preserve">
+    <value>&amp;Laptop-Benachrichtigungen ans Handy senden</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Antworten</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Senden</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Dieser Laptop wird in {0} Sekunden gesperrt.</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Ablage&amp;kreis</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>An {0} senden</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Laptop vom &amp;Handy aus dem Ruhezustand wecken lassen</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>Das Handy kann diesen Laptop dann über WLAN oder Ethernet aus dem Ruhezustand wecken. Windows fragt nach Administratorrechten, um „Wake on Magic Packet“ für die Netzwerkadapter dieses Laptops einzuschalten. Beim Ausschalten wird der vorherige Zustand wiederhergestellt.</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>Die Weck-Einstellung der Netzwerkadapter konnte nicht geändert werden.</value>
   </data>
 </root>

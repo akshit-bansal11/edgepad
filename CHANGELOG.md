@@ -4,12 +4,57 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [5.5.0] - 2026-12-22
+
+The wire protocol stays at version 6 and every new id is additive: a 5.4 half works with a 5.5 half, without the new features.
+
+### Added
+
+- **Files of any size over Wi-Fi and USB.** A cut-off transfer resumes without checking the whole file again. Bluetooth keeps 2 GB. While a big file is hashed, the sender sends a keep-alive so the link stays open.
+- **Send whole folders between phone and laptop**, sub-folders kept; the transfer card counts files. On Windows, Send to works on a folder.
+- **A drop circle on the laptop** that appears at the left edge while you drag a file and sends it to the phone when you drop it on it. Windows, Mac, and Linux in an X11 session; Wayland does not let an app see another app's drag.
+- **Voice typing.** A mic button in Type text and on the keyboard bar, using the phone's own speech recogniser.
+- **Notifications both ways.** Phone notifications show on the laptop, with a reply where the phone offers one (Windows, Mac and Linux), and laptop notifications show on the phone (Windows and Linux; the Mac only receives). One switch on each side, off by default, nothing stored or logged.
+- **The laptop locks itself after a 30 second countdown** when the connection is lost without the phone saying goodbye, over Bluetooth, Wi-Fi and USB. Off by default; the switch is **Lock laptop when the phone drops**. Disconnect and closing the app never lock.
+- **Wake the laptop from sleep** from the phone over Wi-Fi, from the lost-link page. The laptop has to allow it first.
+- **Bluetooth keyboard and mouse mode.** The phone acts as a standard Bluetooth keyboard, mouse and media remote for a PC, Mac or TV that does not run Edgepad. It needs the Nearby devices permission to be found.
+- **Up to 1000 macros, with search**, up from 15. The phone loads them a page at a time and filters by folder and text.
+- **A store build** of the phone app with no updater and without the install permissions, for F-Droid and IzzyOnDroid.
+- **A planned-features page** on getedgepad.com, with a link to vote on Discord.
+
+### Changed
+
+- **Windows release build:** the exe is signed through SignPath when the project has it set up; without it the exe goes out unsigned, as before.
+- **The phone app's version code comes from its version** (5.5.0 is 50500) instead of a build counter, so a store that builds from source gets the same code.
+- **Node 26.15.1** for CI and the site.
+- **Android Gradle tasks** are now `testDirectDebugUnitTest` and `assembleDirectDebug`, because the app has a `direct` and a `store` flavor.
+
 ### Fixed
 
 - **Windows: a microphone or speakers plugged in after the phone connects are now followed.** With none present at connect, the level dial never picked one up until the phone reconnected.
+- **Phone: the laptop is found on Wi-Fi again after USB tethering.** The phone remembered only the last address it connected to, so once the cable was out it kept trying the tether. It now keeps the laptop's earlier addresses too and tries them all.
+- **Phone: one saved address that cannot be used no longer hides the laptop's others.** A link-local address whose network is gone dropped every saved address with it. ([#129](https://github.com/akshit-bansal11/edgepad/issues/129))
+- **Try again keeps a file in its own folder.** A file sent again after a failure goes back into the folder it came from, even when another folder was sent after it, and two folders with the same name in one send now arrive as `Name` and `Name (1)`.
+- **A file sent again no longer counts twice against a folder's file limit**, so a folder of exactly 20,000 files with one retried file is accepted whole.
+- **A network error while finding the wake address no longer stops Wi-Fi connections.** With wake on, the phone could fail to connect every time; now the laptop just skips the wake address.
+- **Mac: a long reply to a phone notification is cut on a whole character** to what fits in one message, instead of in the middle of one.
+- **Mac: Browse in the macro editor** writes only into the macro it was opened for, and drops the result if that macro is gone.
+- **Linux: dragging a file from a file manager that writes `file://localhost/…` shows the drop circle**, as one that writes `file:///…` already did.
+- **Windows: a folder whose announcement could not be sent is announced again on Try again**, instead of its files landing in the wrong folder.
+- **Linux: the wake address reaches a phone that is already connected** when you turn the wake switch on, without reconnecting.
+- **Linux, Windows and Mac: switching Wi-Fi off from the desktop, or the laptop's own network going down, even with a cable still connected, no longer starts the auto-lock countdown**, as the tray's own Wi-Fi switch already did not.
+- **Phone: Android closing the app by itself while Stay connected is off counts as a lost link**, so an auto-lock laptop locks, as the guide says; leaving the app yourself still says goodbye.
+- **A file that arrives while a folder's name is still waiting for its first file no longer breaks that folder.**
+- **Windows and Mac: turning the wake switch on while the phone is connected** gives the phone the wake address at once, as Linux does.
+- **A macro name with a line break or other control character no longer breaks the phone's macro list**, and the phone stops asking for a page it cannot read.
+- **Linux: a laptop running without a display locks at once when the phone is lost**, instead of the app stopping while it tries to show the countdown.
+- **Phone: the Bluetooth keyboard page is offered again** after Bluetooth was switched off while it was being checked, without restarting the app.
+- **A macro list that shrinks leaves no old open-app marks on the phone**, so they cannot come back when the list grows again.
+- **Phone: a dial takes touches only on its ticks**, so the trackpad works right beside it, instead of the dial claiming the whole strip along its edge.
 
 ### Documentation
 
+- What Edgepad uses and the user guide cover the new features.
 - The docs page now states measured round trips, read from the app's own readout on one Android 13 phone and one Windows laptop: about 8 ms over USB, 15 ms over Wi-Fi and 36 ms over Bluetooth. No app change.
 
 ## [5.4.4] - 2026-12-17
@@ -1544,7 +1589,25 @@ Superseded by 0.4.0 before it was tagged; its fixes are listed there.
 - The laptop's action layer: a dispatcher for every frame, input injection that releases held keys when a session ends, Core Audio volume and microphone, WMI brightness, trust on first use, start with Windows.
 - CI for both apps and a tag-triggered release with a signed APK and a self-contained exe.
 
-[Unreleased]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.4...HEAD
+[Unreleased]: https://github.com/akshit-bansal11/edgepad/compare/v5.5.0...HEAD
+[5.5.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.4...v5.5.0
+[5.4.4]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.3...v5.4.4
+[5.4.3]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.2...v5.4.3
+[5.4.2]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.1...v5.4.2
+[5.4.1]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.0...v5.4.1
+[5.4.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.3.1...v5.4.0
+[5.3.1]: https://github.com/akshit-bansal11/edgepad/compare/v5.3.0...v5.3.1
+[5.3.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.2.9...v5.3.0
+[5.2.9]: https://github.com/akshit-bansal11/edgepad/compare/v5.2.8...v5.2.9
+[5.2.8]: https://github.com/akshit-bansal11/edgepad/compare/v5.2.7...v5.2.8
+[5.2.7]: https://github.com/akshit-bansal11/edgepad/compare/v5.2.6...v5.2.7
+[5.2.6]: https://github.com/akshit-bansal11/edgepad/compare/v5.2.5...v5.2.6
+[5.2.5]: https://github.com/akshit-bansal11/edgepad/compare/v5.2.4...v5.2.5
+[5.2.4]: https://github.com/akshit-bansal11/edgepad/compare/v5.2.3...v5.2.4
+[5.2.3]: https://github.com/akshit-bansal11/edgepad/compare/v5.2.2...v5.2.3
+[5.2.2]: https://github.com/akshit-bansal11/edgepad/compare/v5.2.1...v5.2.2
+[5.2.1]: https://github.com/akshit-bansal11/edgepad/compare/v5.2.0...v5.2.1
+[5.2.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.1.0...v5.2.0
 [5.1.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.0.1...v5.1.0
 [5.0.1]: https://github.com/akshit-bansal11/edgepad/compare/v5.0.0...v5.0.1
 [5.0.0]: https://github.com/akshit-bansal11/edgepad/compare/v4.2.1...v5.0.0

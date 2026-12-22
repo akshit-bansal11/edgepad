@@ -75,6 +75,21 @@
   <data name="Menu_Notifications" xml:space="preserve">
     <value>Meldingen op de telefoon tonen</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Meldingen van de telefoon tonen</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Beantwoorden</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Verzenden</value>
+  </data>
+  <data name="AutoLock_Title" xml:space="preserve">
+    <value>Telefoon losgekoppeld</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Deze laptop wordt over {0} seconden vergrendeld.</value>
+  </data>
   <data name="Dialog_NetworkFirstHeading" xml:space="preserve">
     <value>Telefoons deze laptop laten vinden?</value>
   </data>
@@ -231,6 +246,15 @@
   <data name="Send_NoPhone" xml:space="preserve">
     <value>Er is geen telefoon verbonden. Verbind hem en stuur het bestand opnieuw.</value>
   </data>
+  <data name="Send_FoldersNeedUpdate" xml:space="preserve">
+    <value>Submappen hebben Edgepad 5.5 op beide apparaten nodig.</value>
+  </data>
+  <data name="Send_FolderTooMany" xml:space="preserve">
+    <value>Een map mag maximaal {0} bestanden bevatten.</value>
+  </data>
+  <data name="Send_FolderSkipped" xml:space="preserve">
+    <value>Niet verzonden uit deze map: {0}</value>
+  </data>
   <data name="Send_Sent" xml:space="preserve">
     <value>{0} is naar de telefoon gestuurd.</value>
   </data>
@@ -359,6 +383,12 @@
   </data>
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Macro toevoegen</value>
+  </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Macro’s zoeken</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} van {1}</value>
   </data>
   <data name="Macro_New" xml:space="preserve">
     <value>Nieuwe macro</value>
@@ -672,5 +702,20 @@
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>Apps van de andere scènes sluiten</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Laat de telefoon deze laptop uit slaapstand wekken</value>
+  </data>
+  <data name="Wake_Off" xml:space="preserve">
+    <value>Wake-on-LAN staat uit voor {0}. Voer dit uit in een terminal om het aan te zetten: {1}</value>
+  </data>
+  <data name="Wake_Check" xml:space="preserve">
+    <value>Kan de telefoon deze laptop niet wekken, voer dit dan uit in een terminal: {0}</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Neerzetcirkel</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Naar {0} sturen</value>
   </data>
 </root>

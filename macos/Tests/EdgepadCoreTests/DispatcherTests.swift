@@ -23,6 +23,17 @@ final class DispatcherTests: XCTestCase {
         AppPicker.resetEpochs()
     }
 
+    // TEXT 49 goes by itself at connect, and must not read as someone holding the phone: auto-lock's countdown stops
+    // on use.
+    func testTextIsInputButNotAPhoneInUse() {
+        dispatcher.handle(.text(kind: TextKind.phoneFeatures.rawValue, value: "folders"))
+        XCTAssertGreaterThan(dispatcher.lastInput, 0)
+        XCTAssertEqual(dispatcher.lastUsed, 0)
+
+        dispatcher.handle(.move(dx: 1, dy: 1))
+        XCTAssertGreaterThan(dispatcher.lastUsed, 0)
+    }
+
     func testAnUnknownActionIsDroppedAndCounted() {
         dispatcher.handle(.runAction(id: 99))
 
@@ -100,6 +111,21 @@ final class DispatcherTests: XCTestCase {
         picker.end()
     }
 
+    func testAPhoneWithOnlyTheOldGridAddsNoMacroItCouldNotShow() {
+        let (picker, store) = appPicker()
+        store.save((0..<MacroStore.legacySlots).map { Macro(name: "M\($0)", target: "m\($0).app") })
+        dispatcher.offersMacroList = true
+        dispatcher.handle(.runAction(id: ActionId.appsList.rawValue))
+
+        dispatcher.handle(.text(kind: TextKind.appAdd.rawValue, value: "1.0"))
+        dispatcher.handle(.text(kind: TextKind.phoneFeatures.rawValue, value: Feature.macroList.rawValue))
+        dispatcher.handle(.text(kind: TextKind.appAdd.rawValue, value: "1.0"))
+
+        XCTAssertEqual(appAnswers, [AppAddStatus.full.rawValue, AppAddStatus.added.rawValue])
+        XCTAssertEqual(store.macros.count, MacroStore.legacySlots + 1)
+        picker.end()
+    }
+
     func testNoTextFromThePhoneBecomesATarget() {
         let hostile = "/System/Applications/Utilities/Terminal.app"
         let (picker, store) = appPicker()
@@ -142,7 +168,7 @@ final class DispatcherTests: XCTestCase {
     }
 
     func testTheLastMacroSlotIsDropped() {
-        dispatcher.handle(.runAction(id: ActionId.macroBase.rawValue + UInt8(ActionId.macroSlots) - 1))
+        dispatcher.handle(.runAction(id: ActionId.macroBase.rawValue + UInt8(MacroStore.legacySlots) - 1))
 
         XCTAssertEqual(dispatcher.dropped, 1)
     }
@@ -171,7 +197,7 @@ final class DispatcherTests: XCTestCase {
         dispatcher.macros = macroStore(launcher: launcher, names: ["Mail"])
 
         dispatcher.handle(.runAction(id: ActionId.macroBase.rawValue + 1))
-        dispatcher.handle(.runAction(id: ActionId.macroBase.rawValue + UInt8(ActionId.macroSlots) - 1))
+        dispatcher.handle(.runAction(id: ActionId.macroBase.rawValue + UInt8(MacroStore.legacySlots) - 1))
 
         XCTAssertEqual(launcher.launched, [])
         XCTAssertEqual(dispatcher.dropped, 2)
@@ -199,7 +225,7 @@ final class DispatcherTests: XCTestCase {
         let windows = FakeWindows()
         let names = (0..<MacroStore.maxMacros).map { "M\($0)" }
         dispatcher.macros = macroStore(launcher: FakeLauncher(), names: names, windows: windows)
-        let last = ActionId.macroCloseBase.rawValue + UInt8(MacroStore.maxMacros) - 1
+        let last = ActionId.macroCloseBase.rawValue + UInt8(MacroStore.legacySlots) - 1
 
         dispatcher.handle(.runAction(id: last))
         dispatcher.handle(.runAction(id: last + 1))

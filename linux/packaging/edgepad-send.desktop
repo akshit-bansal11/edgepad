@@ -6,6 +6,6 @@ Exec=edgepad --send %F
 Icon=edgepad
 Terminal=false
 NoDisplay=true
-MimeType=application/octet-stream;
+MimeType=application/octet-stream;inode/directory;
 StartupNotify=false
 Categories=Utility;

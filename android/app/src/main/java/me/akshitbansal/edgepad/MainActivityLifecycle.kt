@@ -19,9 +19,13 @@ internal fun MainActivity.afterStart() {
     refreshPowerBanner()
     clipboard.bridge.start()
     manager.reconnect = settings.reconnect
+    manager.autoLock = settings.autoLock
     // This also starts a lost laptop's retries at once, which is what the reconnect screen wants.
     manager.foreground = true
     syncService()
+    // Notification access may have been granted or taken away in the system settings while the app was away.
+    syncPhoneNotify()
+    if (screen == Screen.SETTINGS_CONNECTION && settings.phoneNotify) goTo(Screen.SETTINGS_CONNECTION)
     phoneWatch?.close()
     phoneWatch = phoneBattery.watch(this::refreshBatteries)
     // Rising, so the tick waiting, which may be a slow one from the background, does not hold it up.
@@ -33,6 +37,8 @@ internal fun MainActivity.afterStart() {
     // The same for the macro grid: onStop told the laptop to stop looking.
     if (screen == Screen.MACROS) watchMacros()
     systemHub?.setActive(true)
+    // Back on screen with the keyboard and mouse page showing: it registers again, and the last host is asked back.
+    hidPage?.start()
     syncDashWatch()
     // Its "updated" times and expired windows moved while the app was away, with no frame to redraw them.
     aiScreen?.refresh()
@@ -69,6 +75,8 @@ internal fun MainActivity.afterStop() {
     unwatchMacros()
     cancelApps()
     systemHub?.setActive(false)
+    // Out of sight, which includes the screen going off: the host loses its keyboard and mouse until the page is back.
+    hidPage?.stop()
     syncDashWatch()
     permSheet.dismiss()
     permNotifier.sync(permSheet.waiting, started)
@@ -118,7 +126,7 @@ internal fun MainActivity.afterDestroy() {
         LinkHooks.tileStatus = null
         LinkHooks.selectedState = null
         ScreenWatch.stop(applicationContext, manager)
-        manager.shutDown()
+        manager.shutDown(goodbye = isFinishing)
         LinkService.stop(applicationContext)
         OverlayWidgetHub.onSelectionOrLinkChanged(applicationContext)
     }

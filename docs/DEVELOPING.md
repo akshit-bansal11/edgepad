@@ -34,7 +34,7 @@ Either half can be worked on alone, so install only what the part you are changi
 - **Windows:** the .NET SDK 11.0.100 (`global.json` pins exactly that version and roll-forward is off, so an older or newer SDK fails with "SDK not found"). Windows 10 version 2004 or later, because the app builds against the Windows SDK projection for Bluetooth.
 - **Linux:** the .NET SDK, as for Windows. The Linux app and the shared core build and test on Linux.
 - **Mac:** a Mac with Xcode (Swift 5.9 or later). The gate for this half runs only on a Mac.
-- **Site:** Node 24 or later.
+- **Site:** Node 26.15.1 or later.
 - **The gate:** PowerShell 7 (`pwsh`), which runs `scripts/check.ps1`.
 
 ### Quality gate
@@ -57,11 +57,25 @@ A plain `check.ps1` on Windows or Linux skips the Mac half. The site has its own
 
 - **Laptop:** `dotnet run --project windows/src/Edgepad` starts the tray app. A self-contained single-file build, the same shape as a release, is `dotnet publish windows/src/Edgepad -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true`.
 - **Mac:** `swift run` from `macos/` starts the app unbundled; `bash macos/bundle.sh 0.0.0-dev out` builds `Edgepad.app` into `out`.
-- **Phone:** `cd android && ./gradlew installDebug` installs a debug build on a connected device. Debug builds are versioned `0.0.0-dev` and signed with the debug key, so they do not install over a release build; uninstall the release first.
+- **Phone:** `cd android && ./gradlew installDirectDebug` installs a debug build on a connected device. Debug builds are versioned `0.0.0-dev` and signed with the debug key, so they do not install over a release build; uninstall the release first.
 - **Site:** `cd site && npm run dev` serves it at `http://localhost:3000`.
-- **Tests only:** `cd android && ./gradlew testDebugUnitTest` and `cd windows && dotnet test --solution Edgepad.slnx`, and `swift test` from `macos/` on a Mac.
+- **Tests only:** `cd android && ./gradlew testDirectDebugUnitTest` and `cd windows && dotnet test --solution Edgepad.slnx`, and `swift test` from `macos/` on a Mac.
 
 Running the apps against each other needs a Windows laptop or a Mac and an Android phone already paired over Bluetooth. [CONTRIBUTING.md](../CONTRIBUTING.md) says what can still be tested without them.
+
+### Building without the updater
+
+The `store` flavor is the same app with no updater: no Updates row, no check, no notice, and neither `REQUEST_INSTALL_PACKAGES` nor `UPDATE_PACKAGES_WITHOUT_USER_ACTION` in its manifest. F-Droid and IzzyOnDroid build and serve it. The release attaches it as `Edgepad-<version>-store.apk`.
+
+```sh
+cd android
+./gradlew assembleStoreRelease -PversionName=5.5.0
+```
+
+- Needs JDK 17 and the Android SDK from Prerequisites. The Gradle wrapper is pinned to one Gradle version with a SHA-256 in `android/gradle/wrapper/gradle-wrapper.properties`, and `android/gradle/verification-metadata.xml` pins the checksum of every dependency and plugin, so a changed artifact fails the build.
+- The output is `android/app/build/outputs/apk/store/release/app-store-release-unsigned.apk`. A release build is always unsigned; the release workflow signs it afterwards with `apksigner`, in a job of its own.
+- The store build and the direct build share the application id and the version code, so either installs over the other.
+- To compare your build with the release: take `Edgepad-<version>-store.apk` from the release, remove its signature (or compare the two with `apksigner verify --print-certs` for the signer and `unzip -l` for the entries), and compare the unsigned build's contents entry by entry. Pass the release's own `versionName`, or the manifests differ; the version code is worked out from it (5.5.0 is 50500). This comparison has not been run yet, so a match is not promised.
 
 ### Tests
 

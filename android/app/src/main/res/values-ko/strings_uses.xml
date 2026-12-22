@@ -46,6 +46,7 @@
     <item>내 응답</item>
     <item>내 스위치</item>
     <item>기기 ID</item>
+    <item>휴대전화 알림</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>터치, 키, 입력한 텍스트, 게임패드와 펜 스트로크, 그리고 볼륨이나 밝기 같은 버튼. 노트북이 연결된 동안에만.</item>
@@ -55,6 +56,7 @@
     <item>내가 입력한 PIN, 그리고 AI 도구의 권한 요청에 대한 승인 또는 거부.</item>
     <item>알림, 개발자 모드, 캡처가 저장되는 위치, 펜 크기와 색상, 그리고 앞에 있는 앱을 보고할지 여부.</item>
     <item>노트북마다 다른 ID라서, 다시 페어링하면 이전 페어링이 대체됩니다.</item>
+    <item>새 알림의 앱 이름, 제목, 짧은 텍스트. 휴대전화 알림을 노트북으로 보내기를 켜고 노트북의 스위치도 켜져 있을 때만. 저장하거나 기록하지 않습니다.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>노트북이 하고 있는 일</item>
@@ -74,6 +76,8 @@
   </string-array>
   <string name="uses_local_key">이 휴대전화의 수치</string>
   <string name="uses_local_value">시스템 페이지의 배터리, 메모리, 저장 공간과 연결 수치는 이 휴대전화에서만 읽히고, 그 페이지가 열려 있을 때만 읽으며, 어디로도 보내지 않아요.</string>
+  <string name="uses_speech_key">음성 인식</string>
+  <string name="uses_speech_value">음성 인식은 휴대전화의 자체 인식기에서 처리돼요. Edgepad에는 마이크 권한이 없어요.</string>
 
   <string-array name="uses_net_keys">
     <item>업데이트 확인</item>

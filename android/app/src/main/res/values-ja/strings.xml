@@ -548,6 +548,11 @@
   <string name="unavailable_no_permission">ノートPCがまだ許可していません。</string>
   <string name="capture_recording_laptop">ノートPCで録画中</string>
   <string name="xfer_send">ファイルを送信</string>
+  <string name="xfer_send_folder">フォルダーを送信</string>
+  <string name="xfer_folders_need_both">サブフォルダーには、両方の端末で Edgepad 5.5 が必要です。</string>
+  <string name="xfer_folder_too_many">このフォルダーはファイルが多すぎて送信できません</string>
+  <string name="xfer_folder_skipped">このフォルダーから送信されなかった項目: %1$d</string>
+  <string name="xfer_folder_empty">このフォルダーには送信できるファイルがありません</string>
   <string name="xfer_sending">%1$s を送信中 · %2$d%%</string>
   <string name="xfer_receiving">%1$s を受信中 · %2$d%%</string>
   <string name="xfer_done">%1$s を保存しました</string>
@@ -582,6 +587,9 @@
   <string name="notify_channel">ノートPCの通知</string>
   <string name="notify_setting">ノートPCの通知を表示</string>
   <string name="notify_setting_hint">ノートPCの通知には、ノートPCのEdgepadメニューでも同じスイッチをオンにする必要があります。</string>
+  <string name="phone_notify_setting">スマホの通知をノートPCに送る</string>
+  <string name="phone_notify_access">Edgepadには通知へのアクセスが必要で、Androidにブロックされた場合はEdgepadのアプリ情報で⋮をタップし「制限付き設定を許可」を選びます。</string>
+  <string name="auto_lock">スマホの接続が切れたらノートPCをロック</string>
   <string name="whats_new_title">新機能</string>
   <string name="whats_new_done">閉じる</string>
   <string name="whats_new_542_looks">すべてのオーバーレイに新しいスタイルが加わりました。フォント、サイズ、レイアウト、色をそれぞれ設定できます。</string>
@@ -590,6 +598,8 @@
   <string name="macros_all">すべて</string>
   <string name="macros_scene_launch">すべて起動</string>
   <string name="macros_scene_chip">シーン %1$s</string>
+  <string name="macros_search_hint">マクロを検索</string>
+  <string name="macros_no_match">一致するマクロはありません</string>
   <string name="surface_next_player">次のプレーヤー</string>
   <string name="surface_previous_player">前のプレーヤー</string>
   <string name="annotate_tool_shapes">図形</string>

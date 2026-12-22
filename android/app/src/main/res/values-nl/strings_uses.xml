@@ -46,6 +46,7 @@
     <item>Jouw antwoorden</item>
     <item>Jouw schakelaars</item>
     <item>Apparaat-ID</item>
+    <item>Telefoonmeldingen</item>
   </string-array>
   <string-array name="uses_out_values">
     <item>Aanrakingen, toetsen, getypte tekst, gamepad- en penstreken, en knoppen zoals volume en helderheid. Alleen als er een laptop is verbonden.</item>
@@ -55,6 +56,7 @@
     <item>De pincode die je typt, en Goedkeuren of Weigeren voor het verzoek om rechten van een AI-tool.</item>
     <item>Meldingen, Ontwikkelaarsmodus, waar opnames worden opgeslagen, penformaat en -kleur, en of de app op de voorgrond wordt gemeld.</item>
     <item>Een ander ID voor elke laptop, zodat opnieuw koppelen de oude koppeling vervangt.</item>
+    <item>De appnaam, titel en korte tekst van nieuwe meldingen, alleen als je Telefoonmeldingen naar laptop sturen aanzet en de schakelaar op de laptop ook aan staat. Nooit opgeslagen of gelogd.</item>
   </string-array>
   <string-array name="uses_in_keys">
     <item>Wat de laptop doet</item>
@@ -74,6 +76,8 @@
   </string-array>
   <string name="uses_local_key">Eigen gegevens van deze telefoon</string>
   <string name="uses_local_value">De batterij-, geheugen-, opslag- en verbindingsgegevens op de pagina Systeem worden op deze telefoon gelezen, alleen zolang die pagina openstaat, en nooit ergens naartoe gestuurd.</string>
+  <string name="uses_speech_key">Spraakherkenning</string>
+  <string name="uses_speech_value">Spraakherkenning draait op de eigen herkenner van je telefoon; Edgepad heeft geen microfoonrechten.</string>
 
   <string-array name="uses_net_keys">
     <item>Updatecontrole</item>

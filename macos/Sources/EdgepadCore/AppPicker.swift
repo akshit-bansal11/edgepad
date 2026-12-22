@@ -102,12 +102,13 @@ public final class AppPicker {
     }
 
     /// APP_ADD: adds the row `token` names. Anything that names no row of the latest list is stale and changes nothing.
-    public func add(_ token: String) -> AppAddStatus {
+    public func add(_ token: String, cap: Int = MacroStore.maxMacros) -> AppAddStatus {
         guard let named = AppPicker.parse(token), named.epoch == epoch, apps.indices.contains(named.index) else {
             return .stale
         }
         let app = apps[named.index]
-        return store.tryAdd(Macro(name: app.name, target: app.target, arguments: app.arguments, icon: app.iconPath))
+        return store.tryAdd(
+            Macro(name: app.name, target: app.target, arguments: app.arguments, icon: app.iconPath), cap: cap)
     }
 
     private static func token(_ epoch: Int, _ index: Int) -> String {

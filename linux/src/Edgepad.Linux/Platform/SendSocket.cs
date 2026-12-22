@@ -8,7 +8,7 @@ namespace Edgepad.Platform;
 /// <summary>
 /// How <c>edgepad --send FILE</c> (the "Send to phone" desktop entry) reaches the running copy: a Unix socket in
 /// <c>$XDG_RUNTIME_DIR</c>, a folder only its owner can enter, with the socket itself mode 0600. A connection carries absolute file
-/// paths, one per line; each that names a regular file is handed to <c>onPath</c>. The file goes to the connected phone and
+/// paths, one per line; each that names a regular file or a folder is handed to <c>onPath</c>. The file goes to the connected phone and
 /// to nobody else; nothing here reads it.
 /// </summary>
 internal sealed class SendSocket : IDisposable
@@ -139,7 +139,7 @@ internal sealed class SendSocket : IDisposable
                     length += read;
                 }
 
-                foreach (var file in ParsePaths(Encoding.UTF8.GetString(buffer, 0, length)).Where(File.Exists))
+                foreach (var file in ParsePaths(Encoding.UTF8.GetString(buffer, 0, length)).Where(p => File.Exists(p) || Directory.Exists(p)))
                 {
                     onPath(file);
                 }

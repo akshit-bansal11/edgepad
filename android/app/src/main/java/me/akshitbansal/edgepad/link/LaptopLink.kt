@@ -5,6 +5,7 @@ import android.os.Looper
 import android.util.Log
 import me.akshitbansal.edgepad.link.blob.isBlob
 import me.akshitbansal.edgepad.link.net.Sas
+import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.FrameCodec
 import me.akshitbansal.edgepad.protocol.Pin
@@ -140,6 +141,13 @@ class LaptopLink(
     class Closure(
         val cause: Cause,
         val detail: String = "",
+        /**
+         * For [Cause.ENDED]: false when the user did not choose it (Edgepad was off the screen for 30 seconds with Stay
+         * connected off), so no GOODBYE goes and an auto-lock laptop treats it as a lost link: a phone carried off in a
+         * pocket closes this way before it is out of range, and a goodbye there would mean the laptop never locks.
+         * Otherwise it closes as any [Cause.ENDED].
+         */
+        val goodbye: Boolean = true,
     )
 
     /**
@@ -282,6 +290,10 @@ class LaptopLink(
             // TEXT 43, once per network link: only now, past the key proof and HELLO_ACK, so an older laptop that
             // does not know it drops it rather than refusing the HELLO.
             transport.deviceId?.let { send(TextKind.DEVICE_ID.frame(it)) }
+            // TEXT 58, once per Bluetooth link, before CONTROL 15 goes: an older laptop drops it too.
+            transport.linkId()?.let { send(TextKind.LINK_ID.frame(it)) }
+            // TEXT 49, once per link of every kind: what this phone can do. An older laptop drops it.
+            send(PhoneFeatures.frame())
             val w = thread(name = "edgepad-writer", priority = Thread.MAX_PRIORITY) { writeLoop(output) }
             writer = w
             // A close() that raced the line above found no writer to interrupt.
@@ -363,6 +375,13 @@ class LaptopLink(
         }
     }
 
+    /**
+     * Ends the link. A [Cause.ENDED] of a link the laptop accepted is this phone's own choice (Disconnect, a switch,
+     * the app going away), so ACTION 16 GOODBYE goes out first and an auto-lock laptop knows not to lock; every other
+     * cause, and an ENDED with [Closure.goodbye] false, sends nothing. The goodbye is written on a short thread once
+     * the writer has stopped, bounded by [GOODBYE_MS], and the transport closes after it: the caller and its events
+     * never wait for it.
+     */
     fun close(closure: Closure) {
         synchronized(lock) {
             if (closed) return
@@ -370,9 +389,18 @@ class LaptopLink(
         }
         main.removeCallbacks(slowAnswer)
         main.removeCallbacks(noAnswer)
-        transport.close()
-        pairingAnswer.offer(false)
         writer?.interrupt()
+        val s = streams
+        if (closure.cause == Cause.ENDED && closure.goodbye && handshakeDone && s != null) {
+            thread(name = "edgepad-goodbye") {
+                // Read again here: a writer open() started as this close ran is interrupted there, and waited for here.
+                sayGoodbye(writer, s.output)
+                transport.close()
+            }
+        } else {
+            transport.close()
+        }
+        pairingAnswer.offer(false)
         outbox.clear()
         CaptureInbox.abort(id)
         deliver { it.onClosed(this, closure) }
@@ -505,6 +533,34 @@ internal fun closureFor(request: Frame.PinRequest): LaptopLink.Closure? =
         null
     }
 
+/** How long a goodbye waits for the writer to stop: a link still busy after this is stalled and is just closed. */
+internal const val GOODBYE_MS = 500L
+
+/**
+ * Writes ACTION 16 GOODBYE onto [output] once [writer] has stopped, so the two never interleave; true when it went
+ * out. A writer still in a write after [GOODBYE_MS] is a stalled link: nothing is written, and the laptop sees the
+ * close as a drop. Blocking, for [LaptopLink.close]'s short thread and for a test.
+ */
+internal fun sayGoodbye(
+    writer: Thread?,
+    output: OutputStream,
+): Boolean =
+    try {
+        writer?.join(GOODBYE_MS)
+        if (writer?.isAlive == true) {
+            false
+        } else {
+            output.write(FrameCodec.encode(ActionId.GOODBYE.frame()))
+            output.flush()
+            true
+        }
+    } catch (e: IOException) {
+        // The link broke first: the laptop sees a drop, which is all a broken link can give it.
+        false
+    } catch (e: InterruptedException) {
+        false
+    }
+
 /**
  * True for a macro list with at least one name in it: the cue to ask the laptop for the icons. The list
  * arrives once the handshake is done and again whenever a macro is added or edited, so asking on every one
@@ -519,6 +575,10 @@ private val ICON_TIERS = intArrayOf(128, 256, 384, 512)
 /** The smallest icon size the laptop offers that is at least [px], or the largest when none is. */
 internal fun snapUp(px: Int): Int = ICON_TIERS.firstOrNull { it >= px } ?: ICON_TIERS.last()
 
-/** A frame of a file transfer, which [LaptopLink.xfer] takes. */
+/** A frame of a file transfer, which [LaptopLink.xfer] takes; TEXT 50 XFER_FOLDER too, as it heads a folder's files. */
 private fun isXfer(frame: Frame): Boolean =
-    frame is Frame.XferBegin || frame is Frame.XferChunk || frame is Frame.XferEnd || frame is Frame.XferStatus
+    frame is Frame.XferBegin ||
+        frame is Frame.XferChunk ||
+        frame is Frame.XferEnd ||
+        frame is Frame.XferStatus ||
+        (frame is Frame.Text && frame.kind == TextKind.XFER_FOLDER.id)

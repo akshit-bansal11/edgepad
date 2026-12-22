@@ -40,6 +40,23 @@ extension AppDelegate {
         }
     }
 
+    /// The wake switch: it only decides whether phones are told this Mac's hardware address (TEXT 51) and named wake.
+    /// Turned on, it points to "Wake for network access" in System Settings, which Edgepad never changes.
+    @objc func toggleWake() {
+        let on = !WakeSetting.isOn()
+        WakeSetting.set(on)
+        if on {
+            host?.announceWake()
+            tell(
+                tr("Menu_Wake", "Let your phone wake this Mac from sleep"),
+                tr(
+                    "Wake_Mac",
+                    "To let your phone wake this Mac, turn on \"Wake for network access\" in System Settings: "
+                        + "Battery > Options on a laptop, Energy on a desktop."),
+                style: .informational)
+        }
+    }
+
     /// The Wi-Fi switch. Turning it on says first what will happen, since macOS may ask about it; a no there leaves
     /// it off.
     @objc func toggleNetwork() {
@@ -140,6 +157,7 @@ extension AppDelegate {
     /// Listens or stops as network.txt says, and words the row's hint for it.
     func applyNetwork() {
         guard let network else { return }
+        host?.endNetwork()
         let config = networkSettings.load()
         guard config.enabled else {
             network.stop()

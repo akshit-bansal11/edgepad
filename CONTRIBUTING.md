@@ -23,7 +23,7 @@ You need JDK 17 and the Android SDK (platform 37, build tools 37.0.0; the Gradle
 Build each half directly, without the gate, while iterating:
 
 ```powershell
-cd android && ./gradlew assembleDebug      # phone: builds a debug APK
+cd android && ./gradlew assembleDirectDebug # phone: builds a debug APK
 cd windows && dotnet build Edgepad.slnx -c Release  # Windows laptop: builds the tray app
 cd linux && dotnet build Edgepad.Linux.slnx -c Release  # Linux laptop: builds the tray app
 cd shared && dotnet test --solution Edgepad.Core.slnx   # the shared core's tests
@@ -35,7 +35,7 @@ cd macos && swift build                    # Mac: builds the menu-bar app (swift
 This needs a Windows, Mac or Linux laptop and an Android phone, already paired over Bluetooth in the laptop's settings, and it is the one part of the repo you cannot verify from a PR alone:
 
 1. `dotnet run --project windows/src/Edgepad` starts the tray app on a Windows laptop (on a Mac, `swift run` from `macos/`; on Linux, `dotnet run --project linux/src/Edgepad.Linux`, after the one-time uinput setup in [docs/LINUX.md](docs/LINUX.md)). It must already be running before the phone tries to connect: there is no discovery or retry on the laptop side, only the phone reconnects.
-2. `cd android && ./gradlew installDebug` installs a debug build on the paired phone (uninstall any release build first: debug builds are versioned `0.0.0-dev` and signed with the debug key, so they will not install over a release build).
+2. `cd android && ./gradlew installDirectDebug` installs a debug build on the paired phone (uninstall any release build first: debug builds are versioned `0.0.0-dev` and signed with the debug key, so they will not install over a release build).
 3. Open Edgepad on the phone and tap the laptop.
 
 Without both devices, you cannot exercise the Bluetooth handshake, trust-on-first-use, input injection, brightness/volume control, or media session reading. See "Where to start without a device" below for what you can still test.

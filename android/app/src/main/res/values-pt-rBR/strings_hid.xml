@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="hid_entry">Usar como teclado e mouse Bluetooth</string>
+  <string name="hid_title">Teclado e mouse</string>
+  <string name="hid_target_tv">TV</string>
+  <string name="hid_steps_windows">Toque em Ficar visível. No PC, abra Configurações, Bluetooth e dispositivos, Adicionar dispositivo, Bluetooth, e escolha este celular.</string>
+  <string name="hid_steps_mac">Toque em Ficar visível. No Mac, abra Ajustes do Sistema, Bluetooth, e clique em Conectar ao lado deste celular.</string>
+  <string name="hid_steps_tv">Toque em Ficar visível. Na TV, abra as configurações de Bluetooth ou de controles remotos e acessórios, e escolha este celular.</string>
+  <string name="hid_discoverable">Ficar visível</string>
+  <string name="hid_discoverable_left">Visível %1$s</string>
+  <string name="hid_connected">Conectado a %1$s</string>
+  <string name="hid_skipped">Não digitados, sem tecla num teclado americano: %1$d</string>
+  <string name="hid_permission">O Edgepad precisa da permissão Dispositivos por perto para funcionar como teclado e mouse.</string>
+  <string name="hid_bluetooth_off">O Bluetooth está desativado. Ative-o para usar o celular como teclado e mouse.</string>
+  <string name="hid_unsupported">Este celular não pode funcionar como teclado e mouse Bluetooth.</string>
+  <string name="uses_perm_advertise_title">Dispositivos por perto (visível)</string>
+  <string name="uses_perm_advertise_body">Deixa o celular ser encontrado por dois minutos quando você toca em Ficar visível, para que um computador ou uma TV o pareie como teclado e mouse. Pedida na primeira vez que você abre essa página.</string>
+</resources>

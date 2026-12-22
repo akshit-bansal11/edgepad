@@ -1,12 +1,14 @@
+using Edgepad.Protocol;
+
 namespace Edgepad.Macros;
 
 /// <summary>
 /// Tells the phone which macro apps are running while its grid is open: one survey every <paramref name="every"/>,
-/// and one character per slot, sent only when the string changes. It runs on a timer thread, where an escape ends
-/// the process, so <see cref="Poll"/> never throws.
+/// and one character per slot, sent only where it changed (<see cref="MacroWire.OpenFrames"/>). It runs on a timer
+/// thread, where an escape ends the process, so <see cref="Poll"/> never throws.
 /// </summary>
 internal sealed class MacroOpenWatcher(
-    Func<IReadOnlyList<Macro>> macros, IMacroWindows windows, Action<string> send, TimeSpan every) : IDisposable
+    Func<IReadOnlyList<Macro>> macros, IMacroWindows windows, Action<Text> send, TimeSpan every) : IDisposable
 {
     private readonly Lock gate = new();
     private readonly Lock polling = new();
@@ -77,14 +79,11 @@ internal sealed class MacroOpenWatcher(
 
         try
         {
-            string text;
+            IReadOnlyList<Text> frames;
             lock (polling)
             {
-                text = Survey();
-                if (text == last)
-                {
-                    return;
-                }
+                var text = Survey();
+                frames = MacroWire.OpenFrames(text, last);
 
                 // Noted before the send: a dead link would otherwise be retried, and logged, on every tick.
                 last = text;
@@ -92,7 +91,10 @@ internal sealed class MacroOpenWatcher(
 
             // Outside the polling lock, which Start takes under gate: a send blocked on a dead peer must not hold
             // up Start, Stop or teardown.
-            send(text);
+            foreach (var frame in frames)
+            {
+                send(frame);
+            }
         }
         catch (Exception e)
         {

@@ -97,6 +97,9 @@ class XferFailureTest {
         override fun publish(
             part: File,
             name: String,
+            folder: String?,
         ): String? = thrown?.let { throw it } ?: name
+
+        override fun folderTaken(name: String) = false
     }
 }

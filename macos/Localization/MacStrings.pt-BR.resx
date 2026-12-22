@@ -156,6 +156,9 @@
   <data name="Menu_DailyUpdates" xml:space="preserve">
     <value>Verificar atualizações diariamente</value>
   </data>
+  <data name="Menu_PhoneNotifications" xml:space="preserve">
+    <value>Mostrar notificações do celular</value>
+  </data>
   <data name="Menu_SendFile" xml:space="preserve">
     <value>Enviar um arquivo…</value>
   </data>
@@ -255,8 +258,17 @@
   <data name="Status_Received" xml:space="preserve">
     <value>{0} recebido em Downloads/Edgepad</value>
   </data>
-  <data name="Status_OnlyFiles" xml:space="preserve">
-    <value>Só é possível enviar arquivos, não pastas</value>
+  <data name="Status_FoldersNeedBoth" xml:space="preserve">
+    <value>Subpastas exigem o Edgepad 5.5 nos dois dispositivos.</value>
+  </data>
+  <data name="Status_FolderTooMany" xml:space="preserve">
+    <value>Essa pasta tem mais de 20.000 arquivos</value>
+  </data>
+  <data name="Status_FolderSkipped" xml:space="preserve">
+    <value>Não enviados desta pasta: {0}</value>
+  </data>
+  <data name="Status_FolderEmpty" xml:space="preserve">
+    <value>Essa pasta não tem arquivos para enviar</value>
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Celulares confiáveis esquecidos; pronto para um novo em {0} segundos</value>
@@ -604,6 +616,9 @@
   <data name="Macro_Count" xml:space="preserve">
     <value>{0} de {1}</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Pesquisar macros</value>
+  </data>
   <data name="Macro_NameLeft" xml:space="preserve">
     <value>Nome · restam {0}</value>
   </data>
@@ -791,6 +806,12 @@
   <data name="Note_PairAgain" xml:space="preserve">
     <value>{0} precisa parear de novo. Pareie pelo celular.</value>
   </data>
+  <data name="Note_Reply" xml:space="preserve">
+    <value>Responder</value>
+  </data>
+  <data name="AutoLock_Countdown" xml:space="preserve">
+    <value>Este Mac será bloqueado em {0} s</value>
+  </data>
   <data name="Macro_Kind" xml:space="preserve">
     <value>Tipo</value>
   </data>
@@ -844,5 +865,17 @@
   </data>
   <data name="Macro_NothingToDo" xml:space="preserve">
     <value>{0} não tem teclas nem texto.</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>Círculo para soltar</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Enviar para {0}</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Permitir que o telefone desperte este Mac</value>
+  </data>
+  <data name="Wake_Mac" xml:space="preserve">
+    <value>Para o telefone poder despertar este Mac, ative "Despertar para acesso à rede" em Ajustes do Sistema: Bateria > Opções em um notebook, Energia em um Mac de mesa.</value>
   </data>
 </root>

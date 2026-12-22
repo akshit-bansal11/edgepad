@@ -8,6 +8,7 @@ const PAGES = [
   // `output: "export"` without trailingSlash writes each route as <route>.html.
   { file: "out/docs.html", path: "/docs" },
   { file: "out/docs/developers.html", path: "/docs/developers" },
+  { file: "out/planned.html", path: "/planned" },
 ];
 const MAX_TEXT = 1500;
 const ENTITIES = {

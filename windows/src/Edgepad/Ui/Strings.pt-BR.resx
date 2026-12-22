@@ -419,6 +419,12 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Macro_AddButton" xml:space="preserve">
     <value>Adicionar macro</value>
   </data>
+  <data name="Macro_Search" xml:space="preserve">
+    <value>Pesquisar macros</value>
+  </data>
+  <data name="Macro_Count" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
   <data name="Macro_Full" xml:space="preserve">
     <value>Macros: {0} de {0}</value>
   </data>
@@ -689,8 +695,11 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Este notebook não tem endereço de rede. Conecte-o ao Wi-Fi e tente novamente.</value>
   </data>
+  <data name="Xfer_FoldersNeedBoth" xml:space="preserve">
+    <value>Subpastas exigem o Edgepad 5.5 nos dois aparelhos.</value>
+  </data>
   <data name="Xfer_SkippedNote" xml:space="preserve">
-    <value>{0} ignorado: vazio, ausente ou acima de 2 GB.</value>
+    <value>{0} ignorado: vazio ou ausente.</value>
   </data>
   <data name="Xfer_WhyRefused" xml:space="preserve">
     <value>O celular recusou. Pode estar sem espaço.</value>
@@ -730,6 +739,9 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   </data>
   <data name="Menu_Group_Clipboard" xml:space="preserve">
     <value>Área de &amp;transferência</value>
+  </data>
+  <data name="Menu_Group_Notifications" xml:space="preserve">
+    <value>A&amp;visos</value>
   </data>
   <data name="Menu_Group_Connections" xml:space="preserve">
     <value>C&amp;onexões</value>
@@ -920,5 +932,35 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   </data>
   <data name="Menu_QrPairing" xml:space="preserve">
     <value>Parear com código &amp;QR</value>
+  </data>
+  <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
+    <value>Mostrar &amp;notificações do celular</value>
+  </data>
+  <data name="Menu_SendLaptopNotifications" xml:space="preserve">
+    <value>&amp;Enviar notificações do notebook para o celular</value>
+  </data>
+  <data name="Notify_Reply" xml:space="preserve">
+    <value>Responder</value>
+  </data>
+  <data name="Notify_Send" xml:space="preserve">
+    <value>Enviar</value>
+  </data>
+  <data name="AutoLock_Text" xml:space="preserve">
+    <value>Este notebook será bloqueado em {0} segundos.</value>
+  </data>
+  <data name="Menu_DropCircle" xml:space="preserve">
+    <value>&amp;Círculo para soltar</value>
+  </data>
+  <data name="Drop_SendTo" xml:space="preserve">
+    <value>Enviar para {0}</value>
+  </data>
+  <data name="Menu_Wake" xml:space="preserve">
+    <value>Permitir que o telefone &amp;desperte este notebook</value>
+  </data>
+  <data name="Wake_Explain" xml:space="preserve">
+    <value>O telefone poderá despertar este notebook da suspensão por Wi-Fi ou Ethernet. O Windows pede permissão de administrador para ativar o Wake on Magic Packet nos adaptadores de rede deste notebook. Desativar restaura o que estava antes.</value>
+  </data>
+  <data name="Wake_Failed" xml:space="preserve">
+    <value>Não foi possível alterar a configuração de despertar dos adaptadores de rede.</value>
   </data>
 </root>
