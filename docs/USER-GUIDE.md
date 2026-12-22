@@ -142,9 +142,15 @@ Capture presses the laptop's own screenshot shortcut; the phone has a trackpad u
 
 #### Send files
 
-On the phone, **Controls › Send a file** picks one or several files, and the Android share sheet takes several. On the laptop, use the tray or menu-bar **Send a file** row (it picks several on Windows and Linux), Windows' Send to menu (several files), a file dropped on the Mac app, or on Linux `edgepad --send FILE` and the Send to phone desktop entry. Files go one after another. Over Wi-Fi and USB there is no size limit; over Bluetooth a file can be up to 2 GB. A big file takes a while to check at the end, and the transfer waits for it. The name is made safe, the SHA-256 is checked, an interrupted transfer resumes where it stopped, and one file moves at a time per direction.
+On the phone, **Controls › Send a file** picks one or several files, and the Android share sheet takes several. On the laptop, use the tray or menu-bar **Send a file** row (it picks several on Windows and Linux), **Send to phone with Edgepad** in Windows' right-click menu (several files or folders), a file dropped on the Mac app, or on Linux `edgepad --send FILE` and the Send to phone desktop entry. Files go one after another. Over Wi-Fi and USB there is no size limit; over Bluetooth a file can be up to 2 GB. A big file takes a while to check at the end, and the transfer waits for it. The name is made safe, the SHA-256 is checked, an interrupted transfer resumes where it stopped, and one file moves at a time per direction.
 
-A **folder** goes with its sub-folders, from **Controls › Send a file** on the phone and from the laptop's Send a file row; on Windows, Send to works on a folder too. The card counts files. The folder arrives under its own name. Folders need Edgepad 5.5 on both sides.
+A **folder** goes with its sub-folders, from **Controls › Send a file** on the phone and from the laptop's Send a file row; on Windows, the right-click item works on a folder too. The folder arrives under its own name. Folders need Edgepad 5.5 on both sides.
+
+On Windows 11 the right-click item is under **Show more options** (or Shift+right-click): a program that is not a signed package can only add to the classic menu.
+
+A folder, or several files sent together, shows as one transfer: the folder's name or the number of files, the file moving now with its place in the batch, and one bar over all the bytes. Loose files arriving on the other device still show one by one, because no total is sent for them.
+
+When a transfer finishes, **Open folder** on the card or notification shows what arrived; on the laptop that sent it, it shows where the item came from. Linux opens the folder without picking the file out. A phone that sent files has no such action.
 
 #### The drop circle
 
@@ -198,7 +204,7 @@ When more than one player is open on the laptop, swipe the media card on the sur
 
 #### Laptop notifications
 
-**Settings › Show laptop notifications** on the phone, and the **Forward notifications to phone** row in the Linux tray. Off until both sides turn it on, sent only while connected, and never logged. Linux only: Windows waits for a check of its notification listener, and macOS has no public way to do it.
+**Settings › Show laptop notifications** on the phone, plus **Notifications › Send laptop notifications to phone** in the Windows tray menu or the **Forward notifications to phone** row in the Linux tray. Off until both sides turn it on, sent only while connected, and never logged. Windows and Linux only: macOS has no public way to do it.
 
 #### Phone notifications on the laptop
 
