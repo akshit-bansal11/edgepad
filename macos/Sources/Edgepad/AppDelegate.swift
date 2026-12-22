@@ -695,7 +695,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let name = StatusText.middleTruncated((path as NSString).lastPathComponent)
             let size = (try? FileManager.default.attributesOfItem(atPath: path))?[.size] as? UInt64
             transfers.expect(files: 1, bytes: size ?? 0)
+            transfers.queued(1)
             host?.sendFile(path) { [weak self] code in
+                self?.transfers.answered()
                 self?.transfers.finished(Self.sentLine(name, code), failed: code != .saved)
             }
         }
@@ -724,7 +726,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         // The last file's line is the one that stays, so it says how the folder went and not only that file.
         var failure: XferCode?
+        transfers.queued(plan.items.count)
         host?.sendFolder(plan) { [weak self] index, code in
+            self?.transfers.answered()
             if code != .saved { failure = code }
             guard code != .saved || index == plan.items.count - 1 else { return }
             let outcome = failure ?? code

@@ -227,6 +227,13 @@ internal sealed class TransferFeed(Func<long>? clock = null)
         }
 
         var first = index == 0 && total == 0;
+
+        // What a loose file showed was its own share, not this batch's.
+        if (batchSize == 0)
+        {
+            floor = 0;
+        }
+
         batchSize = Add(batchSize > 0 ? batchSize : Add(batchDone, counted ? size : 0), bytes);
         total = (int)Math.Min(int.MaxValue, (long)Math.Max(total, index) + files);
         folder = first ? name : "";

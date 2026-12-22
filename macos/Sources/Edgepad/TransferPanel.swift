@@ -69,6 +69,23 @@ final class TransferPanel: NSObject {
     // MARK: Fed by the session
 
     /// `count` more files are on their way to the phone.
+    /// Files asked of the sender and not answered yet; at none, the send's batch is over.
+    private var unanswered = 0
+
+    /// `count` files were handed to the sender.
+    func queued(_ count: Int) {
+        unanswered += count
+    }
+
+    /// The sender answered for one of them, however it ended.
+    func answered() {
+        unanswered -= 1
+        if unanswered <= 0 {
+            unanswered = 0
+            model.batchOver()
+        }
+    }
+
     func expect(files count: Int, bytes: UInt64 = 0, folder: String = "") {
         model.expect(files: count, bytes: bytes, folder: folder)
     }

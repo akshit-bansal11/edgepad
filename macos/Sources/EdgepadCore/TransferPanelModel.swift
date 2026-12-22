@@ -30,6 +30,8 @@ public struct TransferPanelModel: Equatable {
     private var expected = false
     /// The highest share the batch has shown, so the bar never goes back.
     private var floor: Double = 0
+    /// Every file of the send has been answered, so the next one starts a new batch.
+    private var over = false
 
     /// A speed needs at least this long a window.
     private static let sampleWindow: TimeInterval = 0.5
@@ -69,7 +71,7 @@ public struct TransferPanelModel: Equatable {
     /// `count` more files of `bytes` are on their way, from the folder `name` when all are of one. A batch that is over
     /// starts a new one.
     public mutating func expect(files count: Int, bytes: UInt64 = 0, folder name: String = "") {
-        if !running, number >= total {
+        if over || (!running && number >= total) {
             restart()
         }
         let first = number == 0 && total == 0
@@ -79,7 +81,14 @@ public struct TransferPanelModel: Equatable {
         expected = true
     }
 
+    /// Every file of the send has been answered. Files never ticked (stopped, or refused before they began) leave
+    /// `number` short of `total`, so the count alone cannot tell.
+    public mutating func batchOver() {
+        over = true
+    }
+
     private mutating func restart() {
+        over = false
         number = 0
         total = 0
         done = 0
@@ -121,7 +130,7 @@ public struct TransferPanelModel: Equatable {
             return
         }
         if !running || fileName != name || isSending != sending {
-            if !running, number >= total {
+            if over || (!running && number >= total) {
                 restart()
             }
             number += 1

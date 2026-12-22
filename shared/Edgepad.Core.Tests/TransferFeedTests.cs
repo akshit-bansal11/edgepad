@@ -59,6 +59,17 @@ public sealed class TransferFeedTests
     }
 
     [Fact]
+    public void AFolderAfterALooseFileDoesNotStartAtThatFilesPercent()
+    {
+        feed.BeginBatch(sending: false, total: 0);
+        feed.StartFile("a", 10);
+        feed.Bytes(10);
+        feed.FileDone("a", null);
+        feed.Expect(1, 990, "Trip");
+        Assert.Equal(1, feed.View.Percent);
+    }
+
+    [Fact]
     public void IdleUntilABatchBegins()
     {
         Assert.Same(TransferView.Idle, feed.View);

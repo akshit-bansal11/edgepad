@@ -48,6 +48,18 @@ final class TransferPanelModelTests: XCTestCase {
         XCTAssertEqual(model.folder, "Trip")
     }
 
+    func testASendStoppedShortDoesNotLeakIntoTheNextOne() {
+        var model = TransferPanelModel()
+        model.expect(files: 3, bytes: 30, folder: "Trip")
+        model.update(sending: true, name: "a", done: 0, size: 10, active: true, now: 0)
+        model.update(sending: true, name: "a", done: 0, size: 10, active: false, now: 1)
+        model.batchOver()
+        model.expect(files: 1, bytes: 5)
+        XCTAssertEqual(model.total, 1)
+        XCTAssertEqual(model.folder, "")
+        XCTAssertFalse(model.several)
+    }
+
     func testShareFallsBackToFilesThenToTheFile() {
         XCTAssertEqual(
             TransferPanelModel.share(batchBytes: 0, batchDone: 0, done: 5, size: 10, number: 2, count: 4), 0.375,
