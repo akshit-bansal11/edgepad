@@ -881,4 +881,7 @@
   <data name="Xfer_Files" xml:space="preserve">
     <value>파일 {0}개</value>
   </data>
+  <data name="Xfer_OpenFolder" xml:space="preserve">
+    <value>폴더 열기</value>
+  </data>
 </root>

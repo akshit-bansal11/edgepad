@@ -29,6 +29,13 @@ final class TransferPanel: NSObject {
     private var phone = ""
     private var result: String?
     private var resultFailed = false
+    /// What "Open folder" shows for the last receive and the last send.
+    var received: OpenTarget?
+    var sentFrom: OpenTarget?
+    private let openButton = NSButton()
+    private static let lingerWithOpenSeconds: TimeInterval = 8
+
+    private var target: OpenTarget? { model.sending ? sentFrom : received }
     /// The owner pressed Close; the card stays away until the batch is over or the menu asks for it.
     private var dismissed = false
     /// Moves on with every tick and every result, so a timer armed for an earlier state cannot act on a later one.
@@ -118,7 +125,8 @@ final class TransferPanel: NSObject {
             }
             self.render(force: true)
             guard !self.resultFailed else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + Self.lingerSeconds) { [weak self] in
+            let linger = self.target == nil ? Self.lingerSeconds : Self.lingerWithOpenSeconds
+            DispatchQueue.main.asyncAfter(deadline: .now() + linger) { [weak self] in
                 guard let self, self.token == mine, !self.model.running else { return }
                 self.finishBatch()
             }
@@ -137,6 +145,7 @@ final class TransferPanel: NSObject {
         let now = ProcessInfo.processInfo.systemUptime
         guard !dismissed, force || now - lastRender >= Self.renderEvery else { return }
         lastRender = now
+        openButton.isHidden = result == nil || resultFailed || target == nil
         if let result {
             title.stringValue = result
             detail.stringValue = ""
@@ -244,6 +253,16 @@ final class TransferPanel: NSObject {
         onStop(model.sending)
     }
 
+    @objc private func openTapped() {
+        guard let target else { return }
+        // Neither call launches anything: a folder the phone named like an app is only shown.
+        if target.select {
+            NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: target.path)])
+        } else {
+            NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: target.path)
+        }
+    }
+
     @objc private func closeTapped() {
         if result != nil, resultFailed, !model.running {
             finishBatch()
@@ -299,11 +318,19 @@ final class TransferPanel: NSObject {
             closeButton, symbol: "xmark", label: tr("Common_Close", "Close"), tint: .secondaryLabelColor,
             action: #selector(closeTapped))
 
+        openButton.title = tr("Xfer_OpenFolder", "Open folder")
+        openButton.isBordered = false
+        openButton.contentTintColor = TransferColors.accent
+        openButton.font = .systemFont(ofSize: 11, weight: .semibold)
+        openButton.target = self
+        openButton.action = #selector(openTapped)
+        openButton.isHidden = true
+
         let buttons = NSStackView(views: [pauseButton, stopButton, closeButton])
         buttons.orientation = .horizontal
         buttons.spacing = 2
 
-        for view in [mark, title, detail, buttons, bar] {
+        for view in [mark, title, detail, openButton, buttons, bar] {
             view.translatesAutoresizingMaskIntoConstraints = false
             card.addSubview(view)
         }
@@ -321,6 +348,8 @@ final class TransferPanel: NSObject {
             detail.leadingAnchor.constraint(equalTo: title.leadingAnchor),
             detail.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 2),
             detail.trailingAnchor.constraint(lessThanOrEqualTo: buttons.leadingAnchor, constant: -8),
+            openButton.leadingAnchor.constraint(equalTo: title.leadingAnchor),
+            openButton.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 2),
             buttons.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -8),
             buttons.topAnchor.constraint(equalTo: card.topAnchor, constant: 8),
             bar.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 14),

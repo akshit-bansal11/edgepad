@@ -82,6 +82,8 @@ data class XferSnapshot(
     val folder: String = "",
     /** The highest percent the batch has shown, so the bar never goes back. */
     val floor: Int = 0,
+    /** Where a receive saved, for "Open folder": its top folder, "" for the save folder itself, null before a save. */
+    val savedTop: String? = null,
 ) {
     /** Whether this is shown as one batch of several files, under one title and one bar. */
     val several: Boolean get() = total > 1 || folder.isNotEmpty()
@@ -284,6 +286,10 @@ class XferProgress(
             publish(now)
         }
     }
+
+    /** A file of the running receive was saved in [top]; two different folders open the save folder itself. */
+    fun savedIn(top: String) =
+        change { it.copy(savedTop = if (it.savedTop == null || it.savedTop == top) top else "") }
 
     /** The end of file [name]: arrived when [failure] is null. */
     fun fileDone(

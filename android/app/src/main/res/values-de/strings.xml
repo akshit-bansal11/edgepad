@@ -563,6 +563,7 @@
     <item quantity="other">Nur die ersten %1$d Dateien wurden eingereiht</item>
   </plurals>
   <string name="xfer_sending_n">%1$s wird gesendet (%2$d von %3$d) · %4$d%%</string>
+  <string name="xfer_open_folder">Ordner öffnen</string>
   <plurals name="xfer_files">
     <item quantity="one">Dateien: %1$,d</item>
     <item quantity="other">Dateien: %1$,d</item>

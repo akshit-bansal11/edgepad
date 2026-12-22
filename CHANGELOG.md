@@ -4,6 +4,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- **Open folder when a transfer finishes.** The finished card or notification has an **Open folder** action. A laptop opens the folder it received into, with a single file picked out, or the folder a sent item came from; a phone opens the received folder in the Files app.
+
 ### Changed
 
 - **One progress for a folder or several files.** Instead of a fresh 0 to 100% for each file, the card and the phone's notification show the folder's name (or "N files"), the file moving now with its place in the batch, and one bar over all the bytes. The receiving side does this for folders; loose files arriving still show per file, since no total is sent for them.

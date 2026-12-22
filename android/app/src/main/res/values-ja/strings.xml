@@ -561,6 +561,7 @@
     <item quantity="other">最初の%1$d個のファイルだけを送信待ちにしました</item>
   </plurals>
   <string name="xfer_sending_n">%1$s を送信中（%3$d 件中 %2$d 件目） · %4$d%%</string>
+  <string name="xfer_open_folder">フォルダーを開く</string>
   <plurals name="xfer_files">
     <item quantity="other">%1$,d 個のファイル</item>
   </plurals>

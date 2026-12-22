@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.graphics.drawable.Icon
 import android.text.format.Formatter
 import me.akshitbansal.edgepad.Notifications
@@ -139,19 +140,21 @@ class XferNotification(
         post(title, ongoing = false)
     }
 
-    /** Replaces the bar with the outcome: saved, or failed. */
+    /** Replaces the bar with the outcome: saved, or failed. A file received names its [openTop] folder, to open. */
     fun finish(
         name: String,
         saved: Boolean,
+        openTop: String? = null,
     ) {
         val title = context.getString(if (saved) R.string.xfer_done else R.string.xfer_failed, middleTruncated(name))
-        post(title, ongoing = false)
+        post(title, ongoing = false, openTop = openTop)
     }
 
     private fun post(
         title: String,
         ongoing: Boolean,
         percent: Int = 0,
+        openTop: String? = null,
     ) {
         // The end of a batch lets go of any hold.
         if (!ongoing) paused = false
@@ -171,6 +174,19 @@ class XferNotification(
         context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
             val open = PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE)
             builder.setContentIntent(open)
+        }
+        openTop?.let { top ->
+            val intent = Intent(context, OpenFolderActivity::class.java).putExtra(OpenFolderActivity.TOP, top)
+            val open =
+                PendingIntent.getActivity(
+                    context,
+                    2,
+                    intent,
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                )
+            val icon = Icon.createWithResource(context, R.drawable.ic_file)
+            val label = context.getString(R.string.xfer_open_folder)
+            builder.addAction(Notification.Action.Builder(icon, label, open).build())
         }
         if (ongoing) {
             builder.setProgress(100, percent, false)

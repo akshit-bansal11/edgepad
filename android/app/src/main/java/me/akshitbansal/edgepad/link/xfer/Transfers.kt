@@ -221,10 +221,14 @@ object Transfers {
         }
     }
 
-    private fun received(name: String) {
+    private fun received(
+        name: String,
+        top: String,
+    ) {
         synchronized(receiveLock) {
             if (!receiveOpen) return
             receiveName = null
+            progress.savedIn(top)
             progress.fileDone(name, null)
             arm(SystemClock.uptimeMillis(), RECEIVE_END_MS)
         }
@@ -333,14 +337,18 @@ object Transfers {
             )
 
         // Built on the first XFER frame: its start purges old parts, which is file work the main thread must not do.
+        // The top folder of the file saved last, for "Open folder"; set just before `arrived`, on the same thread.
+        @Volatile private var lastTop = ""
+
         private val receiverOnce =
             lazy {
                 XferReceiver(
                     store = AndroidXferStore(app),
                     reply = { link.send(it) },
+                    savedIn = { top -> lastTop = top },
                     arrived = { name ->
-                        notice.finish(name, true)
-                        received(name)
+                        notice.finish(name, true, lastTop)
+                        received(name, lastTop)
                     },
                     progress = { name, held, size ->
                         receiving(name, held, size)

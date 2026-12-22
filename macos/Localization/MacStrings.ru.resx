@@ -881,4 +881,7 @@
   <data name="Xfer_Files" xml:space="preserve">
     <value>Файлов: {0}</value>
   </data>
+  <data name="Xfer_OpenFolder" xml:space="preserve">
+    <value>Открыть папку</value>
+  </data>
 </root>

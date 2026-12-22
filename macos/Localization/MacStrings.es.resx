@@ -881,4 +881,7 @@
   <data name="Xfer_Files" xml:space="preserve">
     <value>Archivos: {0}</value>
   </data>
+  <data name="Xfer_OpenFolder" xml:space="preserve">
+    <value>Abrir carpeta</value>
+  </data>
 </root>

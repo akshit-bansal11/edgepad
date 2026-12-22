@@ -153,6 +153,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // inputReady, not Accessibility alone: with event posting denied every tap is dropped, so the phone must hear it.
         host.inputBlocked = { [weak self] in !(self?.inputReady ?? true) }
         host.onFileArrived = { [weak self] path in
+            self?.transfers.received = OpenTarget.received(destination: MacTransfers.destination, saved: path)
             self?.transfers.finished(
                 tr(
                     "Status_Received", "Received %1$@ in Downloads/Edgepad",
@@ -681,6 +682,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// Queues each file, and each file of a folder, for the phone in use; the sender takes them one at a time.
     private func send(_ paths: [String]) {
+        if !transfers.running, let first = paths.first {
+            transfers.sentFrom = OpenTarget(path: first, select: true)
+        }
         for path in paths {
             var isFolder: ObjCBool = false
             guard FileManager.default.fileExists(atPath: path, isDirectory: &isFolder) else { continue }

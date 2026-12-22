@@ -645,6 +645,11 @@ internal sealed class LinuxSession : IDisposable
 
         if (items.Count > 0)
         {
+            if (!current.IsRunning)
+            {
+                LinuxTransfers.SentFrom(paths[0]);
+            }
+
             current.Enqueue(items);
         }
 

@@ -729,4 +729,7 @@
   <data name="Xfer_Files" xml:space="preserve">
     <value>{0} 个文件</value>
   </data>
+  <data name="Xfer_OpenFolder" xml:space="preserve">
+    <value>打开文件夹</value>
+  </data>
 </root>

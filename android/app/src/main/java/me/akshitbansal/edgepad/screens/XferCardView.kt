@@ -17,6 +17,7 @@ import me.akshitbansal.edgepad.link.xfer.XferPhase
 import me.akshitbansal.edgepad.link.xfer.XferSnapshot
 import me.akshitbansal.edgepad.link.xfer.batchTitle
 import me.akshitbansal.edgepad.link.xfer.middleTruncated
+import me.akshitbansal.edgepad.link.xfer.openReceivedFolder
 import java.util.Locale
 
 /** What the card's title says, from the snapshot alone. */
@@ -41,6 +42,7 @@ internal data class CardButtons(
     val resume: Boolean,
     val stop: Boolean,
     val retry: Boolean,
+    val open: Boolean = false,
 )
 
 private val UNITS = arrayOf("B", "KB", "MB", "GB", "TB")
@@ -89,7 +91,9 @@ internal fun showsCount(s: XferSnapshot) = s.total > 1 && s.index > 0
 /** Which of the card's buttons show for [s]: Pause or Resume and Stop while it runs, Retry once a send has failures. */
 internal fun buttonsOf(s: XferSnapshot): CardButtons {
     val running = s.phase != XferPhase.FINISHED
-    return CardButtons(running, running && s.paused, running, !running && s.sending && s.failed.isNotEmpty())
+    val retry = !running && s.sending && s.failed.isNotEmpty()
+    val open = !running && !s.sending && s.savedTop != null
+    return CardButtons(running, running && s.paused, running, retry, open)
 }
 
 /**
@@ -130,6 +134,9 @@ class XferCardView(
             addView(View(ui.context).apply { background = fill }, matchBoth())
         }
     private val retry = ui.button(ui.string(R.string.xfer_retry), Ui.Style.QUIET, onRetry)
+    private var savedTop = ""
+    private val open =
+        ui.button(ui.string(R.string.xfer_open_folder), Ui.Style.QUIET) { openReceivedFolder(ui.context, savedTop) }
     private var held = false
     private val pause = iconButton(R.drawable.ic_pause, p.ink, ICON_DP) { if (held) onResume() else onPause() }
     private val stop =
@@ -156,6 +163,7 @@ class XferCardView(
                 barParams.topMargin = ui.dp(Space.XS)
                 addView(bar, barParams)
                 addView(retry)
+                addView(open)
             }
         addView(
             words,
@@ -202,6 +210,8 @@ class XferCardView(
         show(pause, buttons.hold)
         show(stop, buttons.stop)
         show(retry, buttons.retry)
+        savedTop = s.savedTop.orEmpty()
+        show(open, buttons.open)
         pause.isEnabled = !s.cancelling
         stop.isEnabled = !s.cancelling
         if (running) fill.level = s.percent * LEVEL_PER_PERCENT

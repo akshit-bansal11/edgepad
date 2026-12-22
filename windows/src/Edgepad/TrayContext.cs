@@ -497,6 +497,7 @@ internal sealed partial class TrayContext : ApplicationContext
             OnRetry = Retry,
             OnClose = () => feed.Dismiss(),
             PhoneName = PhoneLabel,
+            Target = sending => sending ? sentFrom : receivedAt,
         };
         feed.Changed += toast.Show;
         receiveEnd.Tick += (_, _) => EndReceiveBatch();

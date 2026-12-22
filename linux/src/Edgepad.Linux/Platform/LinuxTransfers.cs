@@ -54,6 +54,15 @@ internal static class LinuxTransfers
 
     private static readonly ReceiveBatch Receiving = new(Feed);
 
+    private static volatile OpenTarget? received;
+    private static volatile OpenTarget? sentFrom;
+
+    /// <summary>A new batch goes out, the first of it picked at <paramref name="path"/>.</summary>
+    internal static void SentFrom(string path) => sentFrom = new OpenTarget(path, Select: true);
+
+    /// <summary>What "Open folder" shows for the last send or receive.</summary>
+    internal static OpenTarget? Target(bool sending) => sending ? sentFrom : received;
+
     /// <summary>The receiver's tick: <paramref name="held"/> of <paramref name="size"/> bytes of <paramref name="name"/> are in.</summary>
     internal static void OnProgress(string name, ulong held, ulong size) => Receiving.Progress(name, held, size);
 
@@ -84,6 +93,7 @@ internal static class LinuxTransfers
     public static void Arrived(string file)
     {
         Restrict(file);
+        received = OpenTarget.Received(Destination(), file);
         Receiving.Arrived(Path.GetFileName(file));
 
         if (!TransferCard.CanShow)

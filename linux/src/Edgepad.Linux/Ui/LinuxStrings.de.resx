@@ -729,4 +729,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Xfer_Files" xml:space="preserve">
     <value>Dateien: {0}</value>
   </data>
+  <data name="Xfer_OpenFolder" xml:space="preserve">
+    <value>Ordner öffnen</value>
+  </data>
 </root>

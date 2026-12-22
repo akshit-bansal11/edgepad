@@ -9,6 +9,7 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Edgepad.Platform;
 using Edgepad.Transfer;
 using GlyphPath = Avalonia.Controls.Shapes.Path;
 
@@ -108,6 +109,9 @@ internal sealed class TransferCard
 
     private static readonly TimeSpan LingerDone = TimeSpan.FromSeconds(3);
 
+    // Longer when there is something to press.
+    private static readonly TimeSpan LingerWithOpen = TimeSpan.FromSeconds(8);
+
     /// <summary>False once a window could not be shown, so the arrival notification speaks instead.</summary>
     internal static volatile bool CanShow = true;
 
@@ -130,6 +134,7 @@ internal sealed class TransferCard
     private Border? fill;
     private Button? pauseButton;
     private Button? stopButton;
+    private Button? openButton;
 
     public TransferCard(TransferFeed feed, Func<string> phoneName, Func<bool, bool> pause, Func<bool, bool> resume, Action<bool> stop)
     {
@@ -188,7 +193,7 @@ internal sealed class TransferCard
         Render();
         if (next.Phase == TransferPhase.Finished && next.Failed.Count == 0)
         {
-            StartLinger(LingerDone);
+            StartLinger(openButton is { IsVisible: true } ? LingerWithOpen : LingerDone);
         }
     }
 
@@ -215,6 +220,11 @@ internal sealed class TransferCard
         title.Text = finished ? TransferCardText.Result(view) : TransferCardText.Title(view, phone);
         detail.Text = finished ? "" : TransferCardText.Detail(view);
         detail.IsVisible = !finished;
+        if (openButton is not null)
+        {
+            openButton.IsVisible = finished && view.Done > 0 && LinuxTransfers.Target(view.Sending) is not null;
+        }
+
         pauseButton.IsVisible = !finished;
         stopButton.IsVisible = !finished;
         fill.Background = failed ? Look.Current.Danger : Look.Current.Accent;
@@ -262,6 +272,7 @@ internal sealed class TransferCard
         fill = null;
         pauseButton = null;
         stopButton = null;
+        openButton = null;
         closing?.Close();
     }
 
@@ -307,7 +318,19 @@ internal sealed class TransferCard
         bar.Children.Add(fill);
         Grid.SetColumnSpan(bar.Children[0], 2);
 
-        var lines = new StackPanel { Margin = new Thickness(0, 12, 8, 0), Spacing = 2, Children = { title, detail } };
+        openButton = new Button
+        {
+            Content = LinuxStrings.Xfer_OpenFolder,
+            Padding = new Thickness(0),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Foreground = look.Accent,
+            FontSize = 12,
+            FontWeight = FontWeight.SemiBold,
+            IsVisible = false,
+        };
+        openButton.Click += (_, _) => OpenFolder();
+        var lines = new StackPanel { Margin = new Thickness(0, 12, 8, 0), Spacing = 2, Children = { title, detail, openButton } };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Margin = new Thickness(0, 8, 8, 0), VerticalAlignment = VerticalAlignment.Top, Children = { pauseButton, stopButton, close } };
         var grid = new Grid
         {
@@ -354,6 +377,16 @@ internal sealed class TransferCard
         };
         Motion.RevealWindow(card);
         return card;
+    }
+
+    // xdg-open cannot pick a file out, so a file's folder is opened.
+    private void OpenFolder()
+    {
+        if (LinuxTransfers.Target(view.Sending) is { } target
+            && (target.Select ? System.IO.Path.GetDirectoryName(target.Path) : target.Path) is { } folder)
+        {
+            Tray.OpenWithDesktop(folder, LinuxStrings.Xfer_OpenFolder);
+        }
     }
 
     private void CloseTapped()

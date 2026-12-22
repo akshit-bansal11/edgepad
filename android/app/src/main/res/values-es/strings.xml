@@ -574,6 +574,7 @@
     <item quantity="other">Solo se pusieron en cola los primeros %1$d archivos</item>
   </plurals>
   <string name="xfer_sending_n">Enviando %1$s (%2$d de %3$d) · %4$d%%</string>
+  <string name="xfer_open_folder">Abrir carpeta</string>
   <plurals name="xfer_files">
     <item quantity="one">Archivos: %1$,d</item>
     <item quantity="many">Archivos: %1$,d</item>

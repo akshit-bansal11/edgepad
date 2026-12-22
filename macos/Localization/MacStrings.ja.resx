@@ -881,4 +881,7 @@
   <data name="Xfer_Files" xml:space="preserve">
     <value>{0} 個のファイル</value>
   </data>
+  <data name="Xfer_OpenFolder" xml:space="preserve">
+    <value>フォルダーを開く</value>
+  </data>
 </root>

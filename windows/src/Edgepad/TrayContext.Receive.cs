@@ -5,6 +5,10 @@ namespace Edgepad;
 
 internal sealed partial class TrayContext
 {
+    // What "Open folder" shows for the last receive and the last send. UI thread.
+    private OpenTarget? receivedAt;
+    private OpenTarget? sentFrom;
+
     // A folder the phone promised before its receive opened. UI thread.
     private FolderAnnouncement? promised;
 
@@ -56,6 +60,7 @@ internal sealed partial class TrayContext
         if (!queue.IsRunning)
         {
             folderNames.Clear();
+            sentFrom = paths.Count > 0 ? new OpenTarget(paths[0], Select: true) : null;
         }
 
         foreach (var path in paths)
@@ -214,6 +219,7 @@ internal sealed partial class TrayContext
         if (!receiving)
         {
             receiving = true;
+            receivedAt = null;
             feed.BeginBatch(sending: false, 0);
             if (promised is { } folder)
             {
@@ -282,6 +288,7 @@ internal sealed partial class TrayContext
         }
 
         OpenReceiveBatch(name, 0, incoming: false);
+        receivedAt = OpenTarget.Received(WindowsTransfers.Destination(), path);
         feed.FileDone(receivingName ?? name, null);
         receivingName = null;
         RestartReceiveEnd();
