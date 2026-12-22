@@ -334,7 +334,7 @@ internal sealed class SessionHost(
     // With a wired network still up, switching Wi-Fi off is no "network down": the phone's own address is what has to be gone.
     private void HangUpIfAddressGone()
     {
-        if (Live() is { OnNetwork: true, LocalAddress: { } address } && !LocalNetwork.IsUp(address))
+        if (Live() is { OnNetwork: true, LocalAddress: { } address } && !UpAddresses.IsUp(address))
         {
             HangUpNetwork();
         }
