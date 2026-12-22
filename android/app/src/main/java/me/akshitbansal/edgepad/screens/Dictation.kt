@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.screens
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.speech.RecognizerIntent
 import me.akshitbansal.edgepad.MainActivity
 import me.akshitbansal.edgepad.startSpeech
@@ -13,10 +14,20 @@ import me.akshitbansal.edgepad.startSpeech
 object Dictation {
     private var waiting: ((String) -> Unit)? = null
 
-    private fun intent() =
-        Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+    private fun intent(): Intent {
+        val intent =
+            Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        // Asks for punctuation; a recogniser may ignore it.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            intent.putExtra(
+                RecognizerIntent.EXTRA_ENABLE_FORMATTING,
+                RecognizerIntent.FORMATTING_OPTIMIZE_QUALITY,
+            )
+        }
+        return intent
+    }
 
     /** True when a recogniser answers and [context] can ask it; the mic buttons are only drawn then. */
     fun available(context: Context): Boolean =

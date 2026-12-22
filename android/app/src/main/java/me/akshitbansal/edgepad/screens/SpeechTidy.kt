@@ -2,12 +2,14 @@ package me.akshitbansal.edgepad.screens
 
 /** Turns what a speech recogniser heard into the sentence the user meant, before it lands in the Type text box. */
 object SpeechTidy {
-    private const val ENDINGS = ".?!\n"
+    private const val ENDINGS = ".?!…\n"
 
     private val spaces = Regex("\\s+")
+    // A recogniser that punctuates may have put a mark beside the spoken one: that one goes with it. A line break keeps
+    // the mark before it.
     private val marks =
         Regex(
-            " ?\\b(comma|full stop|question mark|exclamation mark|new line|newline)\\b",
+            "(?: ?[,.?!]? ?\\b(comma|full stop|question mark|exclamation mark)| ?\\b(new line|newline))\\b[,.?!]?",
             RegexOption.IGNORE_CASE,
         )
     private val sentenceStart = Regex("(^|[.?!]\\s+|\n)(\\p{L})")
@@ -34,7 +36,7 @@ object SpeechTidy {
         if (heard.isEmpty()) return ""
         val marked =
             heard
-                .replace(marks) { spoken.getValue(it.groupValues[1].lowercase()) }
+                .replace(marks) { spoken.getValue(it.groupValues[1].ifEmpty { it.groupValues[2] }.lowercase()) }
                 .replace("\n ", "\n")
         val capitalised = marked.replace(sentenceStart) { it.groupValues[1] + it.groupValues[2].uppercase() }
         return if (capitalised.last() in ENDINGS) capitalised else "$capitalised."

@@ -48,4 +48,17 @@ class SpeechTidyTest {
     fun theWordPeriodIsNotAMark() {
         assertEquals("A period of time.", SpeechTidy.tidy("a period of time"))
     }
+
+    @Test
+    fun aTextTheRecogniserPunctuatedIsLeftAsItIs() {
+        val heard = "Hello, how are you? I am fine. Great! Wait…"
+        assertEquals(heard, SpeechTidy.tidy(heard))
+    }
+
+    @Test
+    fun aSpokenMarkBesideAnAddedOneIsNotDoubled() {
+        assertEquals("Hello, friend.", SpeechTidy.tidy("Hello, comma friend."))
+        assertEquals("How are you?", SpeechTidy.tidy("How are you. Question mark."))
+        assertEquals("Done.\nNext.", SpeechTidy.tidy("done. new line next"))
+    }
 }
