@@ -74,7 +74,7 @@ public sealed class SendPipeTests
         try
         {
             File.WriteAllText(file, "x");
-            var (valid, skipped) = SendPipe.ValidateAll([file, "", "C:\\definitely\\not\\here.txt", file, null, "   "]);
+            var (valid, skipped, _) = SendPipe.ValidateAll([file, "", "C:\\definitely\\not\\here.txt", file, null, "   "]);
             Assert.Equal([file], valid);
             Assert.Equal(1, skipped);
         }
@@ -95,9 +95,10 @@ public sealed class SendPipeTests
                 File.WriteAllText(f, "x");
             }
 
-            var (valid, skipped) = SendPipe.ValidateAll(files);
+            var (valid, skipped, over) = SendPipe.ValidateAll(files);
             Assert.Equal(SendPipe.MaxFiles, valid.Count);
-            Assert.Equal(20, skipped);
+            Assert.Equal(0, skipped);
+            Assert.Equal(20, over);
         }
         finally
         {

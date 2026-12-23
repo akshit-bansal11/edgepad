@@ -962,4 +962,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Edgepad ile telefona gönder</value>
   </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>Bir klasör en fazla {0} dosya içerebilir.</value>
+  </data>
 </root>

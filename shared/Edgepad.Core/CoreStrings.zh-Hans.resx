@@ -113,4 +113,7 @@
 • 二维码会显示此笔记本的名称和网络地址。
 只扫描你亲眼看到出现在自己笔记本上的二维码。</value>
   </data>
+  <data name="Send_TooManyItems" xml:space="preserve">
+    <value>一次只发送前 {0} 项。其余请稍后发送。</value>
+  </data>
 </root>

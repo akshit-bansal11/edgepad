@@ -972,4 +972,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Enviar para o celular com o Edgepad</value>
   </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>Uma pasta pode ter no máximo {0} arquivos.</value>
+  </data>
 </root>

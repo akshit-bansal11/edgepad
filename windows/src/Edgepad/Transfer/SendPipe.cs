@@ -21,7 +21,7 @@ internal sealed class SendPipe : IDisposable
     private static readonly TimeSpan ConnectPatience = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan RetryAfter = TimeSpan.FromSeconds(5);
 
-    private readonly Action<IReadOnlyList<string>, int> onPaths;
+    private readonly Action<IReadOnlyList<string>, int, int> onPaths;
     private readonly CancellationTokenSource stop = new();
     private readonly Lock gatherGate = new();
     private readonly SendGather gather = new();
@@ -34,7 +34,7 @@ internal sealed class SendPipe : IDisposable
     /// </summary>
     internal static string PipeName { get; } = "Edgepad.Send." + (WindowsIdentity.GetCurrent().User?.Value ?? "user");
 
-    public SendPipe(Action<IReadOnlyList<string>, int> onPaths)
+    public SendPipe(Action<IReadOnlyList<string>, int, int> onPaths)
     {
         this.onPaths = onPaths;
         flush = new System.Threading.Timer(_ => Flush(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
@@ -43,13 +43,14 @@ internal sealed class SendPipe : IDisposable
 
     /// <summary>
     /// <see cref="Validate"/> for every line: blank lines are ignored, a repeat counts once, at most <see cref="MaxFiles"/> are
-    /// kept and the rest are dropped. Skipped is the number of non-blank lines that were not usable files or past the cap.
+    /// kept and the rest are dropped. Skipped is the number of non-blank lines that were not usable files; Over the number past the cap.
     /// </summary>
-    internal static (IReadOnlyList<string> Valid, int Skipped) ValidateAll(IEnumerable<string?> lines)
+    internal static (IReadOnlyList<string> Valid, int Skipped, int Over) ValidateAll(IEnumerable<string?> lines)
     {
         var valid = new List<string>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var skipped = 0;
+        var over = 0;
         foreach (var line in lines)
         {
             if (string.IsNullOrWhiteSpace(line))
@@ -58,7 +59,11 @@ internal sealed class SendPipe : IDisposable
             }
 
             // Past the cap a line is not even looked at, but it still counts, so the toast says files were left out.
-            if (valid.Count >= MaxFiles || Validate(line) is not { } path)
+            if (valid.Count >= MaxFiles)
+            {
+                over++;
+            }
+            else if (Validate(line) is not { } path)
             {
                 skipped++;
             }
@@ -68,7 +73,7 @@ internal sealed class SendPipe : IDisposable
             }
         }
 
-        return (valid, skipped);
+        return (valid, skipped, over);
     }
 
     /// <summary>The full path when <paramref name="line"/> names an existing folder, or an existing file (not empty; its size is the sender's to check, by the link it goes on); else null. A folder's files are listed later, by <see cref="FolderWalker"/>.</summary>
@@ -144,7 +149,7 @@ internal sealed class SendPipe : IDisposable
                     total += line.Length + 1;
                 }
 
-                var (valid, skipped) = ValidateAll(lines);
+                var (valid, skipped, over) = ValidateAll(lines);
 
                 // Stopped on a cap: what was left unread is not counted (reading on could block), so at least one is said
                 // to be left out. ponytail: a list that ends exactly on a cap also reports one skipped.
@@ -156,7 +161,7 @@ internal sealed class SendPipe : IDisposable
                 // Only refused files still reach SendFiles, which says why they were not sent.
                 if (valid.Count > 0 || skipped > 0)
                 {
-                    Gather(valid, skipped);
+                    Gather(valid, skipped, over);
                 }
             }
             catch (OperationCanceledException)
@@ -180,12 +185,12 @@ internal sealed class SendPipe : IDisposable
         }
     }
 
-    private void Gather(IReadOnlyList<string> paths, int skipped)
+    private void Gather(IReadOnlyList<string> paths, int skipped, int over)
     {
         lock (gatherGate)
         {
             var now = DateTimeOffset.UtcNow;
-            gather.Add(paths, skipped, now);
+            gather.Add(paths, skipped, now, over);
             Arm(now);
         }
     }
@@ -208,10 +213,10 @@ internal sealed class SendPipe : IDisposable
                 return;
             }
 
-            (paths, skipped) = gather.Take();
+            (paths, skipped, over) = gather.Take();
         }
 
-        onPaths(paths, skipped);
+        onPaths(paths, skipped, over);
     }
 
     // Under gatherGate.

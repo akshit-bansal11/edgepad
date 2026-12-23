@@ -113,4 +113,7 @@
 • Il codice mostra il nome e gli indirizzi di rete di questo portatile.
 Scansiona solo un codice che hai visto comparire sul tuo portatile.</value>
   </data>
+  <data name="Send_TooManyItems" xml:space="preserve">
+    <value>Vengono inviati solo i primi {0} elementi alla volta. Invia gli altri dopo.</value>
+  </data>
 </root>

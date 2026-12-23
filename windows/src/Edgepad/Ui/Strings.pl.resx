@@ -972,4 +972,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Wyślij na telefon przez Edgepad</value>
   </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>Folder może zawierać najwyżej {0} plików.</value>
+  </data>
 </root>

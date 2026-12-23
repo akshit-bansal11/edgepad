@@ -972,4 +972,7 @@
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Edgepad से फ़ोन पर भेजें</value>
   </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>एक फ़ोल्डर में अधिकतम {0} फ़ाइलें हो सकती हैं।</value>
+  </data>
 </root>

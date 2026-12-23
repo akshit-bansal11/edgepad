@@ -113,4 +113,7 @@
 • O código mostra o nome e os endereços de rede deste notebook.
 Só escaneie um código que você viu aparecer no seu próprio notebook.</value>
   </data>
+  <data name="Send_TooManyItems" xml:space="preserve">
+    <value>Só os primeiros {0} itens são enviados de uma vez. Envie o restante depois.</value>
+  </data>
 </root>

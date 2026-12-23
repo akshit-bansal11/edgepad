@@ -972,4 +972,7 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Envoyer au téléphone avec Edgepad</value>
   </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>Un dossier peut contenir au plus {0} fichiers.</value>
+  </data>
 </root>

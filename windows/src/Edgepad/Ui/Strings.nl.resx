@@ -953,4 +953,7 @@
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Naar telefoon sturen met Edgepad</value>
   </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>Een map mag maximaal {0} bestanden bevatten.</value>
+  </data>
 </root>

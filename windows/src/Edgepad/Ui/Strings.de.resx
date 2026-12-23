@@ -972,4 +972,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Mit Edgepad an das Handy senden</value>
   </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>Ein Ordner darf höchstens {0} Dateien enthalten.</value>
+  </data>
 </root>

@@ -113,4 +113,7 @@
 • Le code indique le nom et les adresses réseau de cet ordinateur.
 Ne scannez qu’un code que vous avez vu apparaître sur votre propre ordinateur.</value>
   </data>
+  <data name="Send_TooManyItems" xml:space="preserve">
+    <value>Seuls les {0} premiers éléments sont envoyés à la fois. Envoyez le reste ensuite.</value>
+  </data>
 </root>

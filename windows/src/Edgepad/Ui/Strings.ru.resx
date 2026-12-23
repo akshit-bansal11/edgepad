@@ -972,4 +972,7 @@
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Отправить на телефон через Edgepad</value>
   </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>В папке может быть не более {0} файлов.</value>
+  </data>
 </root>

@@ -972,4 +972,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Enviar al teléfono con Edgepad</value>
   </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>Una carpeta puede tener como máximo {0} archivos.</value>
+  </data>
 </root>

@@ -14,12 +14,13 @@ internal sealed class SendGather
     private readonly List<string> paths = [];
     private readonly HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
     private int skipped;
+    private int over;
     private DateTimeOffset first;
     private DateTimeOffset last;
 
-    public bool Empty => paths.Count == 0 && skipped == 0;
+    public bool Empty => paths.Count == 0 && skipped == 0 && over == 0;
 
-    public void Add(IReadOnlyList<string> more, int alsoSkipped, DateTimeOffset now)
+    public void Add(IReadOnlyList<string> more, int alsoSkipped, DateTimeOffset now, int alsoOver = 0)
     {
         if (Empty)
         {
@@ -28,11 +29,12 @@ internal sealed class SendGather
 
         last = now;
         skipped += alsoSkipped;
+        over += alsoOver;
         foreach (var path in more)
         {
             if (paths.Count >= SendPipe.MaxFiles)
             {
-                skipped++;
+                over++;
             }
             else if (seen.Add(path))
             {
@@ -56,12 +58,13 @@ internal sealed class SendGather
     }
 
     /// <summary>What is held, leaving nothing.</summary>
-    public (IReadOnlyList<string> Paths, int Skipped) Take()
+    public (IReadOnlyList<string> Paths, int Skipped, int Over) Take()
     {
-        var taken = (paths.ToArray(), skipped);
+        var taken = (paths.ToArray(), skipped, over);
         paths.Clear();
         seen.Clear();
         skipped = 0;
+        over = 0;
         return taken;
     }
 }

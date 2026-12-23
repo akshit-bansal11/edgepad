@@ -972,4 +972,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Edgepad でスマートフォンに送信</value>
   </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>フォルダーに入れられるのは最大 {0} ファイルです。</value>
+  </data>
 </root>

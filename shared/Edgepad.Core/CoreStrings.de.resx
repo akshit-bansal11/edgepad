@@ -113,4 +113,7 @@
 • Der Code zeigt den Namen und die Netzwerkadressen dieses Laptops.
 Scanne nur einen Code, den du auf deinem eigenen Laptop hast erscheinen sehen.</value>
   </data>
+  <data name="Send_TooManyItems" xml:space="preserve">
+    <value>Auf einmal werden nur die ersten {0} Elemente gesendet. Sende den Rest danach.</value>
+  </data>
 </root>
