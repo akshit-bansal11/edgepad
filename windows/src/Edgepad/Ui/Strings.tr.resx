@@ -186,6 +186,9 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>Ayar kaydedilemedi, bu yüzden hiçbir şey değişmedi. Nedeni günlükte yazıyor.</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>Windows, Edgepad’in sağ tık öğesini kaldırmasına izin vermedi. Nedeni günlükte yazıyor.</value>
+  </data>
   <data name="Error_NotifyRefused" xml:space="preserve">
     <value>Windows, Edgepad’in bildirimleri okumasına izin vermedi, bu yüzden bildirimler telefona gönderilmiyor.</value>
   </data>

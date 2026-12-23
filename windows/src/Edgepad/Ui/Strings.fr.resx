@@ -186,6 +186,9 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>Le paramètre n’a pas pu être enregistré, donc rien n’a été modifié. Le journal en donne la raison.</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>Windows n’a pas laissé Edgepad retirer l’élément du menu clic droit. Le journal en donne la raison.</value>
+  </data>
   <data name="Error_NotifyRefused" xml:space="preserve">
     <value>Windows n’a pas autorisé Edgepad à lire les notifications : elles ne sont pas envoyées au téléphone.</value>
   </data>

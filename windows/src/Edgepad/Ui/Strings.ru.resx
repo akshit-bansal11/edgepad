@@ -186,6 +186,9 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>Не удалось сохранить параметр, ничего не изменено. Причина указана в журнале.</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>Windows не позволила Edgepad удалить пункт контекстного меню. Причина указана в журнале.</value>
+  </data>
   <data name="Error_NotifyRefused" xml:space="preserve">
     <value>Windows не разрешила Edgepad читать уведомления, поэтому они не отправляются на телефон.</value>
   </data>

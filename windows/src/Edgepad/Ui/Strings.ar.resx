@@ -186,6 +186,9 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>تعذّر حفظ الإعداد، لذا لم يتغير شيء. السبب في السجل.</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>لم يسمح Windows لـ Edgepad بإزالة عنصر النقر الأيمن. السبب في السجل.</value>
+  </data>
   <data name="Error_NotifyRefused" xml:space="preserve">
     <value>لم يسمح Windows لتطبيق Edgepad بقراءة الإشعارات، لذلك لا تُرسل إلى الهاتف.</value>
   </data>

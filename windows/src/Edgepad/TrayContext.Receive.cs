@@ -57,7 +57,7 @@ internal sealed partial class TrayContext
         }
         else if (!ShellMenu.Remove())
         {
-            Balloon(Strings.Error_SettingNotSaved, ToolTipIcon.Warning);
+            Balloon(Strings.Error_SendMenuNotRemoved, ToolTipIcon.Warning);
         }
     }
 

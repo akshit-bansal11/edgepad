@@ -186,6 +186,9 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>无法保存该设置，所以没有做任何更改。原因见日志。</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>Windows 未允许 Edgepad 删除右键菜单项。原因见日志。</value>
+  </data>
   <data name="Error_NotifyRefused" xml:space="preserve">
     <value>Windows 不允许 Edgepad 读取通知，因此通知不会发送到手机。</value>
   </data>

@@ -192,6 +192,9 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>The setting could not be saved, so nothing was changed. The log has the reason.</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>Windows did not let Edgepad remove the right-click item. The log has the reason.</value>
+  </data>
   <data name="Error_NotifyRefused" xml:space="preserve">
     <value>Windows did not let Edgepad read notifications, so they are not sent to the phone.</value>
   </data>

@@ -186,6 +186,9 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>Não foi possível salvar a configuração, então nada foi alterado. O registro tem o motivo.</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>O Windows não deixou o Edgepad remover o item do menu do botão direito. O log mostra o motivo.</value>
+  </data>
   <data name="Error_NotifyRefused" xml:space="preserve">
     <value>O Windows não permitiu que o Edgepad lesse as notificações, então elas não são enviadas ao telefone.</value>
   </data>

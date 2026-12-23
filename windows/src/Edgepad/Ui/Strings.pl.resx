@@ -186,6 +186,9 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>Nie udało się zapisać ustawienia, więc nic nie zmieniono. Przyczyna jest w dzienniku.</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>System Windows nie pozwolił programowi Edgepad usunąć pozycji z menu kontekstowego. Przyczyna jest w dzienniku.</value>
+  </data>
   <data name="Error_NotifyRefused" xml:space="preserve">
     <value>System Windows nie pozwolił aplikacji Edgepad czytać powiadomień, więc nie są wysyłane na telefon.</value>
   </data>

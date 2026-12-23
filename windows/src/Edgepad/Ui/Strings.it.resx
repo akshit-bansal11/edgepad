@@ -186,6 +186,9 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>Impossibile salvare l’impostazione, quindi non è stato modificato nulla. Il motivo è nel log.</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>Windows non ha permesso a Edgepad di rimuovere la voce dal menu del tasto destro. Il motivo è nel registro.</value>
+  </data>
   <data name="Error_NotifyRefused" xml:space="preserve">
     <value>Windows non ha consentito a Edgepad di leggere le notifiche, quindi non vengono inviate al telefono.</value>
   </data>

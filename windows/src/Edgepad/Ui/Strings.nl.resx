@@ -187,6 +187,9 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>De instelling kon niet worden opgeslagen, dus er is niets gewijzigd. In het logboek staat de reden.</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>Windows liet Edgepad het item in het rechtsklikmenu niet verwijderen. De reden staat in het logboek.</value>
+  </data>
   <data name="Error_NotifyRefused" xml:space="preserve">
     <value>Windows heeft Edgepad geen toegang tot meldingen gegeven, dus worden ze niet naar de telefoon gestuurd.</value>
   </data>
