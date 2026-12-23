@@ -704,7 +704,7 @@ class MainActivity :
         keyCode: Int,
         event: KeyEvent?,
     ): Boolean {
-        if (keyCode == KeyEvent.KEYCODE_BACK && navigateBack()) return true
+        if (keyCode == KeyEvent.KEYCODE_BACK && systemBack()) return true
         // The volume keys turn slides on the Presenter screen alone; everywhere else they keep the system's job.
         val volume = keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
         if (screen == Screen.PRESENTER && volume && settings.presenterVolumeKeys) {
@@ -810,6 +810,7 @@ class MainActivity :
     ) {
         saved = forgotten(saved, keys)
         laptops.forEach { manager.forget(it.id) }
+        keys.forEach(settings.sceneIcons::forget)
         dropPairingKeys(keys)
         syncService()
         refreshDevices()

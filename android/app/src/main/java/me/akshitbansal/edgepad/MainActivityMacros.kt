@@ -76,6 +76,7 @@ internal fun MainActivity.macroScreen(): View =
     MacroScreen(
         ui,
         settings,
+        selected?.address.orEmpty(),
         state.macros,
         state.macrosHeard,
         icon = state::macroIcon,
@@ -100,6 +101,7 @@ internal fun MainActivity.macroListScreen(): View {
     return MacroListScreen(
         ui,
         settings,
+        selected?.address.orEmpty(),
         state.macroPages,
         icon = state::macroIcon,
         isOpen = state::isOpen,

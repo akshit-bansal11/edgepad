@@ -671,6 +671,11 @@
   <string name="macros_scene_launch">تشغيل الكل</string>
   <string name="macros_scene_chip">مشهد %1$s</string>
   <string name="macros_search_hint">البحث في الماكرو</string>
+  <string name="macros_scene_icon">تغيير الأيقونة</string>
+  <string name="scene_icon_code">برمجة</string>
+  <string name="scene_icon_music">موسيقى</string>
+  <string name="scene_icon_camera">كاميرا</string>
+  <string name="scene_icon_mail">بريد</string>
   <string name="macros_no_match">لا يوجد ماكرو مطابق</string>
   <string name="surface_next_player">المشغّل التالي</string>
   <string name="surface_previous_player">المشغّل السابق</string>

@@ -613,6 +613,11 @@
   <string name="macros_scene_launch">सभी चलाएँ</string>
   <string name="macros_scene_chip">सीन %1$s</string>
   <string name="macros_search_hint">मैक्रो खोजें</string>
+  <string name="macros_scene_icon">आइकन बदलें</string>
+  <string name="scene_icon_code">कोड</string>
+  <string name="scene_icon_music">संगीत</string>
+  <string name="scene_icon_camera">कैमरा</string>
+  <string name="scene_icon_mail">मेल</string>
   <string name="macros_no_match">कोई मैक्रो मेल नहीं खाता</string>
   <string name="surface_next_player">अगला प्लेयर</string>
   <string name="surface_previous_player">पिछला प्लेयर</string>

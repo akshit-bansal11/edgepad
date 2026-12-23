@@ -12,6 +12,8 @@ import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.barsAndCutout
+import me.akshitbansal.edgepad.imeBottom
+import me.akshitbansal.edgepad.legacyImeBottom
 import me.akshitbansal.edgepad.stateDescriptionCompat
 import kotlin.math.abs
 
@@ -48,6 +50,8 @@ class DeckPage(
     private val onIconSide: (Int) -> Unit = {},
     /** [showLazy]'s: the places of the page now showing, each time it is drawn. */
     private val onPageShown: (IntRange) -> Unit = {},
+    /** The grid is planned in the room over an open keyboard, and sideways the bar goes to make some. */
+    private val fitsKeyboard: Boolean = false,
     private val onClose: (DeckTile) -> Unit,
     private val onTap: (DeckTile) -> Unit,
 ) {
@@ -55,6 +59,7 @@ class DeckPage(
 
     /** The room the grid has, across and down, once the window has said how much of it the bars take. */
     private var room: Pair<Int, Int>? = null
+    private var keyboardUp = false
 
     // The nav bar every sub-screen has, back with the name centred. It costs the grid no row: the title sits
     // in the bar's own height, which [measureRoom] takes off the page.
@@ -98,7 +103,10 @@ class DeckPage(
             if (measured != null && measured != room) {
                 room = measured
                 // Not inside the layout pass that reported it: views added there would wait a frame anyway.
-                view.post { render() }
+                view.post {
+                    bar.visibility = if (keyboardUp && ui.landscape) View.GONE else View.VISIBLE
+                    render()
+                }
             }
         }
     }
@@ -294,7 +302,7 @@ class DeckPage(
                 onMove = { _, _ -> fillNear() },
                 onTap = onTap,
                 slots = perPage ?: lazyCount,
-                rows = rows,
+                rows = rows.takeUnless { keyboardUp },
                 onClose = onClose,
                 iconZoom = settings.macroIconZoom,
             )
@@ -329,7 +337,10 @@ class DeckPage(
         val bars = insets.barsAndCutout()
         val across = view.width - bars.left - bars.right - 2 * ui.dp(Space.PAGE)
         val above = header?.takeIf { it.visibility == View.VISIBLE }?.height ?: 0
-        val down = view.height - bars.top - bars.bottom - bar.height - above - ui.dp(Space.XL)
+        val ime = if (fitsKeyboard) maxOf(insets.imeBottom(), view.legacyImeBottom()) - bars.bottom else 0
+        keyboardUp = ime > 0
+        val barHeight = if (keyboardUp && ui.landscape) 0 else bar.height
+        val down = view.height - bars.top - bars.bottom - barHeight - above - ui.dp(Space.XL) - ime.coerceAtLeast(0)
         return if (across > 0 && down > 0) across to down else null
     }
 }

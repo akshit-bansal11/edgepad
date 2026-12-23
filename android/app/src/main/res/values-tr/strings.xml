@@ -608,6 +608,11 @@
   <string name="macros_scene_launch">Tümünü başlat</string>
   <string name="macros_scene_chip">Sahne %1$s</string>
   <string name="macros_search_hint">Makro ara</string>
+  <string name="macros_scene_icon">Simgeyi değiştir</string>
+  <string name="scene_icon_code">Kod</string>
+  <string name="scene_icon_music">Müzik</string>
+  <string name="scene_icon_camera">Kamera</string>
+  <string name="scene_icon_mail">E-posta</string>
   <string name="macros_no_match">Eşleşen makro yok</string>
   <string name="surface_next_player">Sonraki oynatıcı</string>
   <string name="surface_previous_player">Önceki oynatıcı</string>
