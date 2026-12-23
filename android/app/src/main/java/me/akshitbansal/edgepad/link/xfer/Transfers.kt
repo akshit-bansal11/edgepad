@@ -829,6 +829,29 @@ internal fun <T> announceAgain(
 }
 
 /**
+ * Who a link's handshake proved the laptop to be: the pinned id whose pairing key it holds on a network link, the
+ * bonded device's address on Bluetooth. The id a laptop sends in TEXT DEVICE is its own claim, so it is never used to
+ * pick where files go or whose part they resume. One laptop over Wi-Fi and over Bluetooth is therefore two.
+ */
+internal fun provenIdentity(laptop: Laptop): String = laptop.address
+
+/**
+ * The link Try again sends on: [last] while it is connected, else the only connected one of the same identity, else
+ * none.
+ */
+internal fun <L> retryLink(
+    last: L,
+    links: Collection<L>,
+    identity: (L) -> String,
+    connected: (L) -> Boolean,
+): L? =
+    if (connected(last)) {
+        last
+    } else {
+        links.filter { connected(it) && identity(it) == identity(last) }.singleOrNull()
+    }
+
+/**
  * Where an XFER frame goes: a status that answers the file being sent to [sender], anything else to the receiver, which
  * is built only now. The control link and the bulk socket both come through here.
  */
