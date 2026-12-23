@@ -4,6 +4,16 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [5.5.2] - 2026-12-23
+
+### Changed
+
+- **Macro search is now a button beside the folder chips.** The search bar grows out of it, and the macros get the row back.
+
+### Added
+
+- **Scene icons.** Hold a scene's chip and choose **Change icon** to tell your scenes apart.
+
 ## [5.5.1] - 2026-12-22
 
 ### Fixed
@@ -1607,7 +1617,9 @@ Superseded by 0.4.0 before it was tagged; its fixes are listed there.
 - The laptop's action layer: a dispatcher for every frame, input injection that releases held keys when a session ends, Core Audio volume and microphone, WMI brightness, trust on first use, start with Windows.
 - CI for both apps and a tag-triggered release with a signed APK and a self-contained exe.
 
-[Unreleased]: https://github.com/akshit-bansal11/edgepad/compare/v5.5.0...HEAD
+[Unreleased]: https://github.com/akshit-bansal11/edgepad/compare/v5.5.2...HEAD
+[5.5.2]: https://github.com/akshit-bansal11/edgepad/compare/v5.5.1...v5.5.2
+[5.5.1]: https://github.com/akshit-bansal11/edgepad/compare/v5.5.0...v5.5.1
 [5.5.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.4...v5.5.0
 [5.4.4]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.3...v5.4.4
 [5.4.3]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.2...v5.4.3
