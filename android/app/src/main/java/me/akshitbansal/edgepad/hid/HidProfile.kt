@@ -2,7 +2,7 @@ package me.akshitbansal.edgepad.hid
 
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.surface.TrackpadRecognizer
-import kotlin.concurrent.thread
+import java.util.concurrent.Executors
 
 /**
  * The phone as one host's Bluetooth keyboard and mouse, for as long as the page that made it is open. Separate from
@@ -52,6 +52,9 @@ class HidProfile(
     @Volatile private var host: String? = null
 
     @Volatile private var closed = false
+
+    // One worker, so texts sent close together are typed whole and in order. Its thread starts with the first text.
+    private val typist = Executors.newSingleThreadExecutor { Thread(it, "edgepad-hid-type") }
     private var buttons = 0
     private val dx = AxisCarry()
     private val dy = AxisCarry()
@@ -137,7 +140,7 @@ class HidProfile(
     }
 
     /**
-     * Types [text] on the host, key by key on a short-lived thread paced at [KEY_MS], and returns how many characters
+     * Types [text] on the host, key by key on one worker thread paced at [KEY_MS], and returns how many characters
      * a US keyboard cannot type, which are skipped. Stops at once if the page closes or the host goes.
      */
     fun type(text: String): Int {
@@ -146,7 +149,7 @@ class HidProfile(
         // The host typing started on: a different host connecting mid-text gets none of the rest.
         val target = host
         if (keys.isNotEmpty() && target != null) {
-            thread(name = "edgepad-hid-type") {
+            typist.execute {
                 for ((usage, shift) in keys) {
                     if (closed || host != target) break
                     send(HidReports.KEYBOARD, HidReports.keyDown(usage, shift), target)
@@ -164,6 +167,7 @@ class HidProfile(
         if (closed) return
         closed = true
         host = null
+        typist.shutdown()
         port.unregister()
         port.close()
     }

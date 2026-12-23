@@ -9,6 +9,7 @@ class HidProfileTest {
     private class FakePort : HidProfile.Port {
         var events: HidProfile.Events? = null
         val sent = mutableListOf<Pair<String, Int>>()
+        val reports = java.util.concurrent.CopyOnWriteArrayList<ByteArray>()
         val disconnected = mutableListOf<String>()
         var unregistered = false
         var closed = false
@@ -30,6 +31,7 @@ class HidProfileTest {
             report: ByteArray,
         ) {
             sent += host to id
+            reports += report
         }
 
         override fun name(host: String): String? = null
@@ -86,6 +88,21 @@ class HidProfileTest {
         assertEquals(listOf("B"), port.disconnected)
         profile.media(HidReports.PLAY_PAUSE)
         assertEquals(listOf("A" to HidReports.CONSUMER, "A" to HidReports.CONSUMER), port.sent)
+    }
+
+    @Test
+    fun textsSentTogetherAreTypedOneAfterTheOther() {
+        val port = FakePort()
+        val profile = connected(port)
+        profile.type("aaaa")
+        profile.type("bbbb")
+        val deadline = System.currentTimeMillis() + 5_000
+        while (port.reports.size < 16 && System.currentTimeMillis() < deadline) Thread.sleep(10)
+        profile.close()
+        val downs = port.reports.filterIndexed { i, _ -> i % 2 == 0 }.map { it.toList() }
+        assertEquals(8, downs.size)
+        assertEquals(List(4) { downs[0] } + List(4) { downs[4] }, downs)
+        assertTrue(downs[0] != downs[4])
     }
 
     @Test
