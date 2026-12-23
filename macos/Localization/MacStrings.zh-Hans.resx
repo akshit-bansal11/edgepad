@@ -565,6 +565,12 @@
   <data name="Macro_SaveFailed" xml:space="preserve">
     <value>无法将宏保存到 {0}：{1}。</value>
   </data>
+  <data name="Macro_UnsavedText" xml:space="preserve">
+    <value>如果不保存，你的更改将会丢失。</value>
+  </data>
+  <data name="Macro_DontSave" xml:space="preserve">
+    <value>不保存</value>
+  </data>
   <data name="Macro_SaveFailedTitle" xml:space="preserve">
     <value>无法保存宏</value>
   </data>

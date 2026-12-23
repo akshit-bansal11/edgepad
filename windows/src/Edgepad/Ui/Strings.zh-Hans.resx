@@ -357,7 +357,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
     <value>两次输入的 PIN 不一致。</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>手机宏界面上的按钮，最多 15 个。手机发送的只是按钮的编号，而不是程序，所以它只能运行你在这里添加的内容。按 Alt+上箭头 和 Alt+下箭头可调整按钮顺序。</value>
+    <value>手机宏界面上的按钮，最多 {0} 个。手机发送的只是按钮的编号，而不是程序，所以它只能运行你在这里添加的内容。按 Alt+上箭头 和 Alt+下箭头可调整按钮顺序。</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>还没有宏</value>

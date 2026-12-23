@@ -65,7 +65,7 @@ internal sealed partial class MacroWindow : Form
     /// also type and press keys through the keyboard screen, so a claim that it can never run anything else
     /// would be false; see <see cref="MacroStore"/>.
     /// </summary>
-    private static readonly string Description = Strings.Macro_Description;
+    private static readonly string Description = Strings.Macro_Description.Fill(MacroStore.MaxMacros);
 
     private readonly List<Macro> working;
 
@@ -309,6 +309,10 @@ internal sealed partial class MacroWindow : Form
     {
         switch (keyData)
         {
+            // Enter in the search box searches; it is not the dialog's Save.
+            case Keys.Enter when search.Focused:
+                Find();
+                return true;
             case Keys.Alt | Keys.Up:
                 Reorder(list.SelectedIndex, list.SelectedIndex - 1);
                 return true;
@@ -532,12 +536,20 @@ internal sealed partial class MacroWindow : Form
     private void Rebuild(int select)
     {
         filling = true;
+
+        // Refilling would jump to the top: a drag or a move keeps the rows where they are.
+        var top = list.TopIndex;
         list.BeginUpdate();
         list.Items.Clear();
         foreach (var macro in working)
         {
             // The text is what a screen reader reads out for the row; the painting does not use it.
             list.Items.Add(Label(macro));
+        }
+
+        if (list.Items.Count > 0)
+        {
+            list.TopIndex = Math.Clamp(top, 0, list.Items.Count - 1);
         }
 
         list.EndUpdate();

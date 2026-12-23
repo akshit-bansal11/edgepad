@@ -407,6 +407,12 @@
   <data name="Macro_SaveFailed" xml:space="preserve">
     <value>マクロを{0}に保存できませんでした：{1}</value>
   </data>
+  <data name="Macro_UnsavedText" xml:space="preserve">
+    <value>保存しないと、変更は失われます。</value>
+  </data>
+  <data name="Macro_DontSave" xml:space="preserve">
+    <value>保存しない</value>
+  </data>
   <data name="Macro_ChooseTarget" xml:space="preserve">
     <value>このボタンで開く対象を選択</value>
   </data>

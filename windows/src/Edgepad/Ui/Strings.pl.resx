@@ -357,7 +357,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
     <value>Oba kody PIN są różne.</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>Przyciski na ekranie makr w telefonie, do 15. Telefon wysyła numer przycisku, nigdy program, więc może uruchomić tylko to, co tu dodasz. Alt+Strzałka w górę i Alt+Strzałka w dół zmieniają kolejność przycisków.</value>
+    <value>Przyciski na ekranie makr w telefonie, do {0}. Telefon wysyła numer przycisku, nigdy program, więc może uruchomić tylko to, co tu dodasz. Alt+Strzałka w górę i Alt+Strzałka w dół zmieniają kolejność przycisków.</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>Brak makr</value>

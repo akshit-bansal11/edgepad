@@ -571,6 +571,12 @@
   <data name="Macro_SaveFailed" xml:space="preserve">
     <value>The macros could not be saved to {0}: {1}.</value>
   </data>
+  <data name="Macro_UnsavedText" xml:space="preserve">
+    <value>Your changes will be lost if you do not save them.</value>
+  </data>
+  <data name="Macro_DontSave" xml:space="preserve">
+    <value>Don’t save</value>
+  </data>
   <data name="Macro_SaveFailedTitle" xml:space="preserve">
     <value>Could not save the macros</value>
   </data>

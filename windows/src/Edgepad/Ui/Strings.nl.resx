@@ -338,7 +338,7 @@
     <value>De twee pincodes zijn niet gelijk.</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>Knoppen op het macroscherm van je telefoon, maximaal 15. De telefoon stuurt het nummer van een knop, nooit een programma, dus hij kan alleen uitvoeren wat je hier toevoegt. Met Alt+Pijl-omhoog en Alt+Pijl-omlaag wijzig je de volgorde van de knoppen.</value>
+    <value>Knoppen op het macroscherm van je telefoon, maximaal {0}. De telefoon stuurt het nummer van een knop, nooit een programma, dus hij kan alleen uitvoeren wat je hier toevoegt. Met Alt+Pijl-omhoog en Alt+Pijl-omlaag wijzig je de volgorde van de knoppen.</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>Nog geen macro’s</value>

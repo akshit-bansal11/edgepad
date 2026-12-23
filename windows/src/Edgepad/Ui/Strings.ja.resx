@@ -357,7 +357,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
     <value>2つのPINが一致しません。</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>スマホのマクロ画面に表示されるボタンです。最大15個まで登録できます。スマホが送るのはボタンの番号だけでプログラムではないため、ここで追加したものしか実行できません。Alt+↑とAlt+↓でボタンを並べ替えられます。</value>
+    <value>スマホのマクロ画面に表示されるボタンです。最大{0}個まで登録できます。スマホが送るのはボタンの番号だけでプログラムではないため、ここで追加したものしか実行できません。Alt+↑とAlt+↓でボタンを並べ替えられます。</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>まだマクロがありません</value>

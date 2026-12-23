@@ -357,7 +357,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
     <value>Os dois PINs não são iguais.</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>Botões na tela de macros do seu celular, até 15. O celular envia o número de um botão, nunca um programa, então só pode executar o que você adicionar aqui. Alt+↑ e Alt+↓ reordenam os botões.</value>
+    <value>Botões na tela de macros do seu celular, até {0}. O celular envia o número de um botão, nunca um programa, então só pode executar o que você adicionar aqui. Alt+↑ e Alt+↓ reordenam os botões.</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>Nenhuma macro ainda</value>

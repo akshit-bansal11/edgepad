@@ -357,7 +357,7 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
     <value>I due PIN non coincidono.</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>Pulsanti nella schermata delle macro del tuo telefono, fino a 15. Il telefono invia il numero di un pulsante, mai un programma, quindi può eseguire solo ciò che aggiungi qui. Alt+Freccia su e Alt+Freccia giù riordinano i pulsanti.</value>
+    <value>Pulsanti nella schermata delle macro del tuo telefono, fino a {0}. Il telefono invia il numero di un pulsante, mai un programma, quindi può eseguire solo ciò che aggiungi qui. Alt+Freccia su e Alt+Freccia giù riordinano i pulsanti.</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>Ancora nessuna macro</value>

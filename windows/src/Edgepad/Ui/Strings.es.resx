@@ -357,7 +357,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
     <value>Los dos PIN no coinciden.</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>Botones de la pantalla de macros de tu teléfono, hasta 15. El teléfono envía el número de un botón, nunca un programa, así que solo puede ejecutar lo que añadas aquí. Alt+Arriba y Alt+Abajo reordenan los botones.</value>
+    <value>Botones de la pantalla de macros de tu teléfono, hasta {0}. El teléfono envía el número de un botón, nunca un programa, así que solo puede ejecutar lo que añadas aquí. Alt+Arriba y Alt+Abajo reordenan los botones.</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>Aún no hay macros</value>

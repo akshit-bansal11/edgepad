@@ -407,6 +407,12 @@
   <data name="Macro_SaveFailed" xml:space="preserve">
     <value>Не удалось сохранить макросы в {0}: {1}</value>
   </data>
+  <data name="Macro_UnsavedText" xml:space="preserve">
+    <value>Если не сохранить, изменения будут потеряны.</value>
+  </data>
+  <data name="Macro_DontSave" xml:space="preserve">
+    <value>Не сохранять</value>
+  </data>
   <data name="Macro_ChooseTarget" xml:space="preserve">
     <value>Выберите, что открывает эта кнопка</value>
   </data>

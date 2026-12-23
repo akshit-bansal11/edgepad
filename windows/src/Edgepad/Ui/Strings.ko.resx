@@ -357,7 +357,7 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
     <value>두 PIN이 같지 않아요.</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>휴대전화의 매크로 화면에 표시되는 버튼이에요. 최대 15개까지 만들 수 있어요. 휴대전화는 버튼 번호만 보내고 프로그램은 보내지 않으므로, 여기에 추가한 것만 실행할 수 있어요. Alt+↑와 Alt+↓로 버튼 순서를 바꿔요.</value>
+    <value>휴대전화의 매크로 화면에 표시되는 버튼이에요. 최대 {0}개까지 만들 수 있어요. 휴대전화는 버튼 번호만 보내고 프로그램은 보내지 않으므로, 여기에 추가한 것만 실행할 수 있어요. Alt+↑와 Alt+↓로 버튼 순서를 바꿔요.</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>아직 매크로가 없어요</value>

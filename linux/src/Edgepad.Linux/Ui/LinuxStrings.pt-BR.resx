@@ -407,6 +407,12 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Macro_SaveFailed" xml:space="preserve">
     <value>Não foi possível salvar as macros em {0}: {1}</value>
   </data>
+  <data name="Macro_UnsavedText" xml:space="preserve">
+    <value>Suas alterações serão perdidas se você não as salvar.</value>
+  </data>
+  <data name="Macro_DontSave" xml:space="preserve">
+    <value>Não salvar</value>
+  </data>
   <data name="Macro_ChooseTarget" xml:space="preserve">
     <value>Escolha o que este botão abre</value>
   </data>

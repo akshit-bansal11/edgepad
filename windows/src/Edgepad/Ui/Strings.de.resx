@@ -357,7 +357,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
     <value>Die beiden PINs sind nicht gleich.</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>Tasten auf dem Makrobildschirm deines Handys, bis zu 15. Das Handy sendet die Nummer einer Taste, nie ein Programm, und kann so nur ausführen, was du hier hinzufügst. Mit Alt+Pfeil nach oben und Alt+Pfeil nach unten ordnest du die Tasten neu.</value>
+    <value>Tasten auf dem Makrobildschirm deines Handys, bis zu {0}. Das Handy sendet die Nummer einer Taste, nie ein Programm, und kann so nur ausführen, was du hier hinzufügst. Mit Alt+Pfeil nach oben und Alt+Pfeil nach unten ordnest du die Tasten neu.</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>Noch keine Makros</value>

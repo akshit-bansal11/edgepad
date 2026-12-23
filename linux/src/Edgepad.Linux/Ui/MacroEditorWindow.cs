@@ -33,6 +33,10 @@ internal sealed class MacroEditorWindow
     private readonly Row editor;
     private readonly List<Macro> working;
     private readonly List<MacroFolder> folders;
+
+    // The list as the window opened: what differs from it is what closing would lose.
+    private readonly Macro[] opened;
+    private readonly MacroFolder[] openedFolders;
     private readonly TaskCompletionSource closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     /// <summary>The list's rows: the indexes in <see cref="working"/> of the macros the search matches, and their names.</summary>
@@ -45,11 +49,19 @@ internal sealed class MacroEditorWindow
     /// <summary>Set while the list is refilled, so its selection changes are not taken for the owner's.</summary>
     private bool rebuilding;
 
+    /// <summary>What the editor read when it loaded, so only a macro the owner changed is written back.</summary>
+    private Macro? loaded;
+
+    /// <summary>Set once the edits are saved or given up, so closing asks nothing.</summary>
+    private bool leaving;
+
     public MacroEditorWindow(MacroStore store)
     {
         this.store = store;
         working = [.. store.Macros];
         folders = [.. store.Folders];
+        opened = [.. working];
+        openedFolders = [.. folders];
         var body = new StackPanel { Margin = new Thickness(24), Spacing = 12 };
         body.Children.Add(look.Text(LinuxStrings.Macro_Title, 18, FontWeight.Bold));
         body.Children.Add(look.Text(Say.Format(LinuxStrings.Macro_Intro, MacroStore.MaxMacros), 14, dim: true));
@@ -64,6 +76,8 @@ internal sealed class MacroEditorWindow
             Commit();
             Rebuild(current);
         });
+        // Enter in the search box searches, as typing does; handled, so it is not the window's Save.
+        search.KeyDown += (_, e) => e.Handled |= e.Key == Key.Enter;
         list.ItemsSource = labels;
         list.SelectionChanged += (_, _) => Guard(Picked);
         editor = MakeEditor();
@@ -105,6 +119,33 @@ internal sealed class MacroEditorWindow
         };
         window.Closed += (_, _) => closed.TrySetResult();
         Rebuild(working.Count > 0 ? 0 : -1);
+
+        // Closing any other way than Save (Cancel, Esc, the close box) asks first when there are edits to lose.
+        window.Closing += (_, e) =>
+        {
+            if (leaving || e.CloseReason != WindowCloseReason.WindowClosing)
+            {
+                return;
+            }
+
+            Guard(Commit);
+            if (working.SequenceEqual(opened) && folders.SequenceEqual(openedFolders))
+            {
+                return;
+            }
+
+            e.Cancel = true;
+            _ = GuardAsync(DiscardAsync);
+        };
+    }
+
+    private async Task DiscardAsync()
+    {
+        if (await Dialogs.Confirm(window, LinuxStrings.Macro_UnsavedText, LinuxStrings.Macro_DontSave, LinuxStrings.Common_Cancel, dangerous: true))
+        {
+            leaving = true;
+            window.Close();
+        }
     }
 
     /// <summary>Completes when the window has closed, however it closed.</summary>
@@ -220,14 +261,15 @@ internal sealed class MacroEditorWindow
 
         FillFolders(editor);
         Show(editor);
+        loaded = Collect(editor);
     }
 
     /// <summary>The editor's fields back into the macro they show, before anything else reads the list.</summary>
     private void Commit()
     {
-        if (current >= 0)
+        if (current >= 0 && Collect(editor) is var edited && edited != loaded)
         {
-            working[current] = Collect(editor);
+            working[current] = edited;
         }
     }
 
@@ -539,6 +581,7 @@ internal sealed class MacroEditorWindow
             return;
         }
 
+        leaving = true;
         window.Close();
     }
 

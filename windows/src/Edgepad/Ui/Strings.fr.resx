@@ -357,7 +357,7 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
     <value>Les deux codes PIN ne sont pas identiques.</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>Boutons de l’écran des macros de votre téléphone, 15 au maximum. Le téléphone envoie le numéro d’un bouton, jamais un programme, il ne peut donc lancer que ce que vous ajoutez ici. Alt+Haut et Alt+Bas réorganisent les boutons.</value>
+    <value>Boutons de l’écran des macros de votre téléphone, {0} au maximum. Le téléphone envoie le numéro d’un bouton, jamais un programme, il ne peut donc lancer que ce que vous ajoutez ici. Alt+Haut et Alt+Bas réorganisent les boutons.</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>Aucune macro</value>

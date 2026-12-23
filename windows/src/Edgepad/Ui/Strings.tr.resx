@@ -347,7 +347,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
     <value>İki PIN aynı değil.</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>Telefonunuzun makro ekranındaki düğmeler, en fazla 15. Telefon bir düğmenin numarasını gönderir, hiçbir zaman bir program göndermez; bu yüzden yalnızca burada eklediğinizi çalıştırabilir. Alt+Yukarı ok ve Alt+Aşağı ok düğmelerin sırasını değiştirir.</value>
+    <value>Telefonunuzun makro ekranındaki düğmeler, en fazla {0}. Telefon bir düğmenin numarasını gönderir, hiçbir zaman bir program göndermez; bu yüzden yalnızca burada eklediğinizi çalıştırabilir. Alt+Yukarı ok ve Alt+Aşağı ok düğmelerin sırasını değiştirir.</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>Henüz makro yok</value>

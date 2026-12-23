@@ -407,6 +407,12 @@
   <data name="Macro_SaveFailed" xml:space="preserve">
     <value>मैक्रो {0} में सेव नहीं हो सके: {1}</value>
   </data>
+  <data name="Macro_UnsavedText" xml:space="preserve">
+    <value>सेव न करने पर आपके बदलाव खो जाएंगे।</value>
+  </data>
+  <data name="Macro_DontSave" xml:space="preserve">
+    <value>सेव न करें</value>
+  </data>
   <data name="Macro_ChooseTarget" xml:space="preserve">
     <value>चुनें कि यह बटन क्या खोले</value>
   </data>

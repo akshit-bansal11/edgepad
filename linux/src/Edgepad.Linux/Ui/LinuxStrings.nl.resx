@@ -399,6 +399,12 @@
   <data name="Macro_SaveFailed" xml:space="preserve">
     <value>De macro’s konden niet worden opgeslagen in {0}: {1}</value>
   </data>
+  <data name="Macro_UnsavedText" xml:space="preserve">
+    <value>Je wijzigingen gaan verloren als je ze niet opslaat.</value>
+  </data>
+  <data name="Macro_DontSave" xml:space="preserve">
+    <value>Niet opslaan</value>
+  </data>
   <data name="Macro_ChooseTarget" xml:space="preserve">
     <value>Kies wat deze knop opent</value>
   </data>

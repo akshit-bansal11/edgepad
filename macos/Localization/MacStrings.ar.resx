@@ -565,6 +565,12 @@
   <data name="Macro_SaveFailed" xml:space="preserve">
     <value>تعذّر حفظ الماكرو في {0}: {1}.</value>
   </data>
+  <data name="Macro_UnsavedText" xml:space="preserve">
+    <value>ستضيع تغييراتك إذا لم تحفظها.</value>
+  </data>
+  <data name="Macro_DontSave" xml:space="preserve">
+    <value>عدم الحفظ</value>
+  </data>
   <data name="Macro_SaveFailedTitle" xml:space="preserve">
     <value>تعذّر حفظ الماكرو</value>
   </data>
