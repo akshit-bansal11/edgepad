@@ -344,7 +344,7 @@ class XferSender(
             guard.withLock { ending = true }
             write(Frame.XferEnd(id, sum))
             // Only the laptop's final answer, a gap it reports, or the timeout ends this wait.
-            await({ rewindTo >= 0 }, id, size, cancelled)?.let { return it }
+            await({ rewindTo >= 0 }, id, size, cancelled, XferLimits.saveAllowanceMs(size))?.let { return it }
             at = takeRewind()
             guard.withLock { ending = false }
             if (!reader.seek(at)) return XferCode.WRITE_FAILED
@@ -433,8 +433,10 @@ class XferSender(
         id: Int,
         at: Long,
         cancelled: () -> Boolean,
+        extraMs: Long = 0,
     ): XferCode? {
-        var deadline = clock() + answerTimeoutMs
+        val wait = answerTimeoutMs + extraMs
+        var deadline = clock() + wait
         val late =
             guard.withLock {
                 var timedOut = false
@@ -446,7 +448,7 @@ class XferSender(
                     // ends CANCELLED without telling the laptop, whose CANCELLED would delete the part.
                     if (heldSince >= 0) {
                         if (clock() - heldSince >= XferLimits.PAUSE_CAP_MS) return XferCode.CANCELLED
-                        deadline = clock() + answerTimeoutMs
+                        deadline = clock() + wait
                     }
                     timedOut = clock() >= deadline
                     if (!timedOut) changed.await(SLICE_MS, TimeUnit.MILLISECONDS)

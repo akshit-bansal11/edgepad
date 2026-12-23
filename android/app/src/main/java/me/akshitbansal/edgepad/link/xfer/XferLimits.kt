@@ -50,6 +50,12 @@ object XferLimits {
     const val ANSWER_TIMEOUT_MS = 30_000L
     const val IDLE_MS = 30_000L
 
+    /**
+     * How much longer than [ANSWER_TIMEOUT_MS] the answer to END may take for a file of [size] bytes: the receiver
+     * says nothing while it saves it. Slow storage, 10 MB/s, and never more than 30 minutes.
+     */
+    fun saveAllowanceMs(size: Long): Long = minOf(size / 10_000, 30L * 60 * 1000)
+
     /** How often a sender still hashing after its last chunk shows the receiver it is there, well inside [IDLE_MS]. */
     const val KEEP_ALIVE_MS = 10_000L
 

@@ -39,6 +39,7 @@ import kotlin.concurrent.thread
  * its last segment, as always.
  * @param places Where the folder arriving goes, kept by the caller for the laptop and not for one link.
  * @param folderAnnounced Takes what a TEXT 50 promises, for the card; never for a folder it refuses.
+ * @param savingStarted Told, under the receiver's lock, when the file is all here and its saving begins.
  * @param savedIn Takes, just before [arrived], the top folder the file was saved in; empty for the save folder itself.
  */
 class XferReceiver(
@@ -59,6 +60,7 @@ class XferReceiver(
     private val places: FolderPlaces = FolderPlaces(),
     private val folderAnnounced: (FolderAnnouncement) -> Unit = {},
     private val savedIn: (topFolder: String) -> Unit = {},
+    private val savingStarted: () -> Unit = {},
 ) {
     private val lock = Any()
     private var active: Active? = null
@@ -365,6 +367,7 @@ class XferReceiver(
                 return true
             }
             a.saving = true
+            savingStarted()
             runner { save(a) }
             true
         }

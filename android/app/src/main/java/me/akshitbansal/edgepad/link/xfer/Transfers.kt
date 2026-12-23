@@ -234,6 +234,11 @@ object Transfers {
         }
     }
 
+    // The file is all here. The laptop is silent while it is saved, so the stall check stops; the save's end arms it.
+    private fun receiveSaving() {
+        synchronized(receiveLock) { if (receiveOpen) main.removeCallbacks(endReceive) }
+    }
+
     // The receiver's file started or stopped being held, called in order under the receiver's lock. Held, the stall
     // check stops (the receiver's own cap is the only timer); let go, it starts over. Only a receive on the card shows it.
     private fun receiveHeld(held: Boolean) {
@@ -346,6 +351,7 @@ object Transfers {
                     store = AndroidXferStore(app),
                     reply = { link.send(it) },
                     savedIn = { top -> lastTop = top },
+                    savingStarted = ::receiveSaving,
                     arrived = { name ->
                         notice.finish(name, true, lastTop)
                         received(name, lastTop)

@@ -44,6 +44,9 @@ public enum TransferLimits {
     public static let partialKept: TimeInterval = 7 * 24 * 60 * 60
     /// How long a sender waits for READY, and for the last answer after END.
     public static let answerTimeout: TimeInterval = 30
+    /// How much longer than `answerTimeout` the answer to END may take for a file of `size` bytes: the phone says
+    /// nothing while it saves it. Slow storage, 10 MB/s, and never more than 30 minutes.
+    public static func saveAllowance(_ size: UInt64) -> TimeInterval { min(Double(size) / 10_000_000, 30 * 60) }
     /// A receiver drops a transfer that has had no chunk for this long, keeping the part for a resume.
     public static let idleTimeout: TimeInterval = 30
     /// How often a sender still hashing after its last chunk shows the receiver it is there, well inside `idleTimeout`.
