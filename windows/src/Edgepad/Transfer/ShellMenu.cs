@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using Edgepad.Startup;
+using Edgepad.Trust;
 using Edgepad.Ui;
 using Microsoft.Win32;
 
@@ -15,7 +16,9 @@ namespace Edgepad.Transfer;
 internal static class ShellMenu
 {
     /// <summary>The owner's switch for the item, on unless they turned it off.</summary>
-    public static SwitchFile SettingIn(string directory) => new(Path.Combine(directory, "send-menu.txt"), "send menu", whenUnset: true);
+    public static SwitchFile SettingIn(string directory) => new Setting(Path.Combine(directory, "send-menu.txt"));
+
+    private sealed class Setting(string path) : SwitchFile(path, "send menu", whenUnset: true);
 
     private const string ShortcutName = "Edgepad.lnk";
     private static readonly string[] Keys = [@"Software\Classes\*\shell\Edgepad", @"Software\Classes\Directory\shell\Edgepad"];
