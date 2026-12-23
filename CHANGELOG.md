@@ -18,6 +18,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 - **The scene menu on the phone is no longer as narrow as the chip you held.**
+- **Windows: the transfer card no longer disappears after a transfer ends**, taking **Open folder** and **Try again** with it.
 
 ## [5.5.1] - 2026-12-22
 

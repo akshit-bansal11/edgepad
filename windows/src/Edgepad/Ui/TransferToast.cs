@@ -506,7 +506,7 @@ internal sealed class TransferToast : IDisposable
 
             links.Clear();
             var left = Theme.Scale(TextLeft, dpi);
-            using var linkFont = Theme.Font(Theme.Scale(12, dpi), Weight.Bold);
+            var linkFont = Theme.Font(Theme.Scale(12, dpi), Weight.Bold);
             void Link(string text, Action go)
             {
                 var wide = TextRenderer.MeasureText(text, linkFont, Size.Empty, Line | TextFormatFlags.NoClipping).Width;
@@ -806,7 +806,7 @@ internal sealed class TransferToast : IDisposable
 
         private void PaintLinks(Graphics g, int wide, int tall)
         {
-            using var bold = Theme.Font(Theme.Scale(12, DeviceDpi), Weight.Bold);
+            var bold = Theme.Font(Theme.Scale(12, DeviceDpi), Weight.Bold);
             for (var i = 0; i < links.Count; i++)
             {
                 TextRenderer.DrawText(g, links[i].Text, bold, links[i].Area, palette.Accent, Line | TextFormatFlags.NoClipping | Theme.Start);
