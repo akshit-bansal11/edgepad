@@ -186,6 +186,9 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>सेटिंग सेव नहीं हो सकी, इसलिए कुछ नहीं बदला। वजह लॉग में है।</value>
   </data>
+  <data name="Error_NotifyRefused" xml:space="preserve">
+    <value>Windows ने Edgepad को सूचनाएँ पढ़ने नहीं दीं, इसलिए वे फ़ोन पर नहीं भेजी जातीं।</value>
+  </data>
   <data name="Security_Title" xml:space="preserve">
     <value>सुरक्षा</value>
   </data>

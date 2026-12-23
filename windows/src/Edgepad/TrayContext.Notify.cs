@@ -33,6 +33,9 @@ internal sealed partial class TrayContext
         {
             laptopNotifyRow.Checked = false;
             laptopNotifyRow.Available = false;
+
+            // The row the owner just clicked is gone, so say why.
+            Balloon(Strings.Error_NotifyRefused, ToolTipIcon.Warning);
             return;
         }
 

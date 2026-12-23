@@ -186,6 +186,9 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>Die Einstellung konnte nicht gespeichert werden, deshalb wurde nichts geändert. Den Grund nennt das Protokoll.</value>
   </data>
+  <data name="Error_NotifyRefused" xml:space="preserve">
+    <value>Windows hat Edgepad nicht erlaubt, Benachrichtigungen zu lesen. Sie werden nicht an das Telefon gesendet.</value>
+  </data>
   <data name="Security_Title" xml:space="preserve">
     <value>Sicherheit</value>
   </data>

@@ -186,6 +186,9 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>설정을 저장하지 못해서 아무것도 바뀌지 않았어요. 자세한 이유는 로그에 있어요.</value>
   </data>
+  <data name="Error_NotifyRefused" xml:space="preserve">
+    <value>Windows에서 Edgepad의 알림 읽기를 허용하지 않아 알림이 휴대전화로 전송되지 않습니다.</value>
+  </data>
   <data name="Security_Title" xml:space="preserve">
     <value>보안</value>
   </data>

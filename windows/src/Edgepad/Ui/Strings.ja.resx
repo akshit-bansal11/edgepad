@@ -186,6 +186,9 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>設定を保存できなかったため、何も変更されていません。理由はログに記録されています。</value>
   </data>
+  <data name="Error_NotifyRefused" xml:space="preserve">
+    <value>Windows が Edgepad による通知の読み取りを許可しなかったため、通知はスマートフォンに送信されません。</value>
+  </data>
   <data name="Security_Title" xml:space="preserve">
     <value>セキュリティ</value>
   </data>

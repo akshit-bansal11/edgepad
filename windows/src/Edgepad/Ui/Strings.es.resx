@@ -186,6 +186,9 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>No se pudo guardar la configuración, así que no se cambió nada. El registro indica el motivo.</value>
   </data>
+  <data name="Error_NotifyRefused" xml:space="preserve">
+    <value>Windows no permitió que Edgepad lea las notificaciones, así que no se envían al teléfono.</value>
+  </data>
   <data name="Security_Title" xml:space="preserve">
     <value>Seguridad</value>
   </data>
