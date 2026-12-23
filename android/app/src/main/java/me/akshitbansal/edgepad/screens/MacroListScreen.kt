@@ -5,6 +5,7 @@ import android.os.Looper
 import android.widget.LinearLayout
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
+import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.link.MacroFolder
 import me.akshitbansal.edgepad.link.MacroPages
 import me.akshitbansal.edgepad.link.SearchDebounce
@@ -38,6 +39,8 @@ class MacroListScreen(
     private val folders: () -> List<MacroFolder>,
     /** Launch all on a scene: its folder number, 1 up. */
     onScene: (Int) -> Unit,
+    /** Null unless the laptop can list its apps; the empty state then offers it, as the first-15 grid's does. */
+    private val onAddFromLaptop: (() -> Unit)? = null,
     onBack: () -> Unit,
 ) {
     private val perPage = settings.macrosPerPage
@@ -178,6 +181,10 @@ class MacroListScreen(
                 pages.query.isNotEmpty() || pages.folder != 0 -> R.string.macros_no_match
                 else -> R.string.macros_empty_title
             }
-        macroEmpty(ui, holder, title)
+        val column = macroEmpty(ui, holder, title)
+        if (title != R.string.macros_empty_title) return
+        onAddFromLaptop?.let { open ->
+            column.add(ui.button(ui.string(R.string.apps_add_from_laptop), Ui.Style.FILLED, open), Space.XL)
+        }
     }
 }
