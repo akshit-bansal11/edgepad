@@ -176,6 +176,8 @@ internal fun MainActivity.goTo(next: Screen) {
 
             Screen.ONBOARDING -> {
                 GuideScreen.build(ui, settings, intro = true, onFinish = {
+                    // Stored before `onboarded`, or the next launch takes this install for an old one; see [SharingMigration].
+                    settings.sharingAsked = settings.sharingAsked
                     settings.onboarded = true
                     goTo(Screen.PAIRING)
                     if (settings.reconnect) connectSaved()
@@ -224,7 +226,7 @@ internal fun MainActivity.goTo(next: Screen) {
                         syncService()
                     },
                     onContinue = {
-                        // Written even if untouched, and first: see [StayConnectedMigration].
+                        // Written even if untouched, and first: see [SharingMigration].
                         settings.stayConnected = settings.stayConnected
                         settings.sharingAsked = true
                         goTo(if (connected) Screen.SURFACE else Screen.PAIRING)
