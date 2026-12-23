@@ -9,7 +9,7 @@ public sealed class SendPipeTests
     [Fact]
     public void DisposingTwiceDoesNotThrow()
     {
-        var pipe = new SendPipe(static (_, _) => { });
+        var pipe = new SendPipe(static (_, _, _) => { });
         pipe.Dispose();
         pipe.Dispose();
     }
