@@ -21,7 +21,7 @@ internal sealed record Look(IBrush Card, IBrush Line, IBrush Ink, IBrush Dim, IB
         Hex(0x1B1C20), Alpha(0xF2F3F5, 0x24), Hex(0xF2F3F5), Hex(0x9A9CA3), Hex(0x4DA3FF), Hex(0x0B1A2E), Hex(0xFF6961));
 
     private static readonly Look Light = new(
-        Hex(0xFFFFFF), Alpha(0x16171A, 0x1F), Hex(0x16171A), Hex(0x6B6E76), Hex(0x0068D6), Hex(0xFFFFFF), Hex(0xD70015));
+        Hex(0xFFFFFF), Alpha(0x16171A, 0x1F), Hex(0x16171A), Hex(0x686B73), Hex(0x0068D6), Hex(0xFFFFFF), Hex(0xD70015));
 
     /// <summary>The set for the desktop's light or dark mode right now. Call on the UI thread.</summary>
     public static Look Current => Application.Current?.ActualThemeVariant == ThemeVariant.Dark ? Dark : Light;

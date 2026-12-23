@@ -616,6 +616,7 @@
   <string name="scene_icon_music">음악</string>
   <string name="scene_icon_camera">카메라</string>
   <string name="scene_icon_mail">메일</string>
+  <string name="scene_icon_day">낮</string>
   <string name="macros_no_match">일치하는 매크로가 없어요</string>
   <string name="surface_next_player">다음 플레이어</string>
   <string name="surface_previous_player">이전 플레이어</string>

@@ -645,6 +645,7 @@
   <string name="scene_icon_music">Musik</string>
   <string name="scene_icon_camera">Kamera</string>
   <string name="scene_icon_mail">E-Mail</string>
+  <string name="scene_icon_day">Tag</string>
   <string name="macros_no_match">Keine passenden Makros</string>
   <string name="surface_next_player">Nächster Player</string>
   <string name="surface_previous_player">Vorheriger Player</string>

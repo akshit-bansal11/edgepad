@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="wake_laptop">唤醒笔记本电脑</string>
-  <string name="wake_waking">正在唤醒…</string>
-  <string name="wake_no_answer">笔记本电脑没有响应。请在笔记本电脑上的 Edgepad 中开启从手机唤醒，用户指南中有说明。</string>
+  <string name="wake_waking">已发送唤醒信号…</string>
+  <string name="wake_no_answer">暂无响应。请点按“重试”。仅能在同一网络中从睡眠状态唤醒；详见用户指南。</string>
   <string name="uses_wake_key">笔记本电脑的硬件地址</string>
   <string name="uses_wake_value">当笔记本电脑允许此手机唤醒它时，其硬件地址会与该笔记本电脑一起保存，且仅用于你的 Wi-Fi 上的唤醒信号。“忘记”会将其删除。</string>
 </resources>

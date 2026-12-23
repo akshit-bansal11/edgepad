@@ -681,6 +681,7 @@
   <string name="scene_icon_music">Музыка</string>
   <string name="scene_icon_camera">Камера</string>
   <string name="scene_icon_mail">Почта</string>
+  <string name="scene_icon_day">День</string>
   <string name="macros_no_match">Нет подходящих макросов</string>
   <string name="surface_next_player">Следующий плеер</string>
   <string name="surface_previous_player">Предыдущий плеер</string>

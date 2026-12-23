@@ -21,6 +21,7 @@ import me.akshitbansal.edgepad.link.xfer.batchTitle
 import me.akshitbansal.edgepad.link.xfer.middleTruncated
 import me.akshitbansal.edgepad.link.xfer.openReceivedFolder
 import java.util.Locale
+import java.util.Formatter as NumberFormatter
 
 /** What the card's title says, from the snapshot alone. */
 enum class CardTitle { RUNNING_SEND, RUNNING_RECEIVE, DONE_ALL, DONE_SOME, FAILED_ONE, FAILED_MANY }
@@ -64,6 +65,10 @@ internal fun reasonOf(why: XferFailure): Int =
 
 private val UNITS = arrayOf("B", "KB", "MB", "GB", "TB")
 
+// One Formatter for every update of the card, which is drawn on the main thread.
+private val digits = StringBuilder()
+private val numbers = NumberFormatter(digits)
+
 private fun unitOf(bytes: Long): Int {
     var unit = 0
     var left = bytes
@@ -83,7 +88,9 @@ private fun scaled(
     repeat(unit) { value /= 1000 }
     // One decimal below 100, none above or when whole: "12.4", "48", "980".
     val text = if (value >= 100 || value == Math.rint(value)) "%.0f" else "%.1f"
-    return String.format(locale, text, value)
+    digits.setLength(0)
+    numbers.format(locale, text, value)
+    return digits.toString()
 }
 
 /**

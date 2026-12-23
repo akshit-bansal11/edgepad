@@ -15,8 +15,8 @@
            accent/ground 4.8  accent/accent-soft 4.6  accent/faint 4.5  white/accent 5.3
     dark   ink/ground 17.3  dim/card 6.2  dim/faint 5.5  accent/card 6.5  accent/ground 7.3
            accent/accent-soft 5.5  on-accent/accent 6.7
-  Two pairs that do NOT pass, so never use them: dim on faint and dim on accent-soft,
-  both in light (4.35 and 4.43). Text on a faint or tinted fill is ink or accent.
+  dim on faint is 4.55 in light. dim on a tinted (accent-soft) fill is not measured:
+  text on a tinted fill is ink or accent.
 
   The shadcn variable names (background, card, primary, muted, border, ring…) are
   mapped onto those values, so a component installed with the shadcn CLI picks them up
@@ -29,7 +29,7 @@
   --line: #e3e5ea;
   --faint: #ebedf2;
   --ink: #16171a;
-  --dim: #6b6e76;
+  --dim: #686b73;
   --blue: #0068d6;
   --on-blue: #ffffff;
   --blue-soft: #e6f0fc;

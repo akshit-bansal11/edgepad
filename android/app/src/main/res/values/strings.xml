@@ -662,6 +662,7 @@
   <string name="scene_icon_music">Music</string>
   <string name="scene_icon_camera">Camera</string>
   <string name="scene_icon_mail">Mail</string>
+  <string name="scene_icon_day">Day</string>
   <string name="macros_no_match">No macros match</string>
   <string name="surface_next_player">Next player</string>
   <string name="surface_previous_player">Previous player</string>

@@ -633,6 +633,7 @@
   <string name="scene_icon_music">音楽</string>
   <string name="scene_icon_camera">カメラ</string>
   <string name="scene_icon_mail">メール</string>
+  <string name="scene_icon_day">昼</string>
   <string name="macros_no_match">一致するマクロはありません</string>
   <string name="surface_next_player">次のプレーヤー</string>
   <string name="surface_previous_player">前のプレーヤー</string>

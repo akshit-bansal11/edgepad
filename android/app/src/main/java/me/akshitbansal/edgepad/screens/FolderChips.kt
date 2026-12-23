@@ -7,9 +7,11 @@ import android.graphics.drawable.LayerDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.Sounds
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.hapticConfirm
@@ -62,11 +64,17 @@ internal class FolderChips(
 
     private fun draw(list: List<MacroFolder>) {
         shown = list
+        // A chip tapped draws the row again: the keyboard's focus and the screen reader's stay on the same place.
+        val row = (0 until chips.childCount).map(chips::getChildAt)
+        val focused = row.indexOfFirst { it.isFocused }
+        val read = row.indexOfFirst { it.isAccessibilityFocused }
         chips.removeAllViews()
         view.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
         if (list.isEmpty()) return
         addChip(ui.string(R.string.macros_all), null, 0)
         list.forEachIndexed { at, folder -> addChip(folder.name, folder, at + 1) }
+        chips.getChildAt(focused)?.requestFocus()
+        chips.getChildAt(read)?.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
     }
 
     private fun addChip(
@@ -85,6 +93,8 @@ internal class FolderChips(
             chip.contentDescription = ui.string(R.string.macros_scene_chip, folder.name)
             // A tap runs the scene, every macro in it; a hold offers the rest ([SceneSheet]).
             chip.setOnClickListener {
+                // This listener replaced the chip's own, which played the click.
+                Sounds.click(chip.context)
                 chip.buzz(hapticConfirm)
                 onScene(number)
             }

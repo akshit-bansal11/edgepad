@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="wake_laptop">Laptop wekken</string>
-  <string name="wake_waking">Wekken…</string>
-  <string name="wake_no_answer">De laptop antwoordde niet. Zet in Edgepad op de laptop wekken vanaf de telefoon aan; de gebruikershandleiding legt uit hoe.</string>
+  <string name="wake_waking">Weksignaal verzonden…</string>
+  <string name="wake_no_answer">Nog geen antwoord. Tik op Opnieuw proberen. Wekken werkt vanuit de slaapstand op hetzelfde netwerk; meer staat in de gebruikershandleiding.</string>
   <string name="uses_wake_key">Hardwareadres van een laptop</string>
   <string name="uses_wake_value">Als een laptop deze telefoon toestaat hem te wekken, wordt zijn hardwareadres bij die laptop bewaard en alleen gebruikt voor het weksignaal op je wifi. Vergeten verwijdert het.</string>
 </resources>

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="wake_laptop">ノートPCを起動</string>
-  <string name="wake_waking">起動中…</string>
-  <string name="wake_no_answer">ノートPCが応答しませんでした。ノートPCのEdgepadでスマートフォンからの起動をオンにしてください。方法はユーザーガイドにあります。</string>
+  <string name="wake_waking">起動信号を送信しました…</string>
+  <string name="wake_no_answer">まだ応答がありません。「もう一度試す」をタップしてください。起動できるのはスリープ中で同じネットワーク上にある場合です。詳しくはユーザーガイドをご覧ください。</string>
   <string name="uses_wake_key">ノートPCのハードウェアアドレス</string>
   <string name="uses_wake_value">ノートPCがこのスマートフォンからの起動を許可すると、そのハードウェアアドレスがそのノートPCとともに保存され、Wi-Fiでの起動信号にのみ使われます。「登録解除」で削除されます。</string>
 </resources>

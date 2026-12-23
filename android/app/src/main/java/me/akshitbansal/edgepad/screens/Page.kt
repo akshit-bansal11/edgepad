@@ -7,8 +7,8 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.StateListDrawable
 import android.text.TextUtils
 import android.util.TypedValue
@@ -507,6 +507,20 @@ class Ui(
         onClick: () -> Unit,
     ) = tappable(view, 0f, onClick)
 
+    // Two rings: the accent one shows on a plain ground, the one inside it, in the colour drawn on the accent, shows on a
+    // control filled with the accent, where the outer one cannot.
+    private fun focusRing(corner: Float): Drawable {
+        val width = dp(FOCUS_RING_DP)
+        val rings =
+            listOf(palette.accent, palette.onAccent).mapIndexed { at, colour ->
+                GradientDrawable().apply {
+                    setStroke(width, colour)
+                    cornerRadius = maxOf(corner - at * width, 0f)
+                }
+            }
+        return LayerDrawable(rings.toTypedArray()).apply { setLayerInset(1, width, width, width, width) }
+    }
+
     /** As [tappable], with the press and the focus ring rounded to [radius] dp to match the shape they land on. */
     fun tappable(
         view: View,
@@ -526,13 +540,7 @@ class Ui(
                         cornerRadius = corner
                     },
                 )
-                addState(
-                    intArrayOf(android.R.attr.state_focused),
-                    GradientDrawable().apply {
-                        setStroke(dp(FOCUS_RING_DP), palette.accent)
-                        cornerRadius = corner
-                    },
-                )
+                addState(intArrayOf(android.R.attr.state_focused), focusRing(corner))
             }
         // The platform's own click would play whenever the phone's touch sounds are on; the Sounds switch decides.
         view.isSoundEffectsEnabled = false

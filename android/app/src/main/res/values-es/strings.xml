@@ -666,6 +666,7 @@
   <string name="scene_icon_music">Música</string>
   <string name="scene_icon_camera">Cámara</string>
   <string name="scene_icon_mail">Correo</string>
+  <string name="scene_icon_day">Día</string>
   <string name="macros_no_match">Ninguna macro coincide</string>
   <string name="surface_next_player">Reproductor siguiente</string>
   <string name="surface_previous_player">Reproductor anterior</string>

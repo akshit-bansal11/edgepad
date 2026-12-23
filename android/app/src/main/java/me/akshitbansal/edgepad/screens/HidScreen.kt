@@ -203,7 +203,11 @@ class HidScreen(
             }
         column.add(line)
         column.add(Pad(ui.context, trackpad()), Space.S, ui.dp(PAD_DP)).apply {
-            background = ui.rounded(ui.palette.card, Space.CARD_RADIUS)
+            // Outlined, so where the pad ends shows against the page.
+            background =
+                ui.rounded(ui.palette.card, Space.CARD_RADIUS).apply {
+                    setStroke(ui.dp(Space.HAIR), ui.palette.dim)
+                }
             contentDescription = ui.string(R.string.guide_art_trackpad)
         }
         column.add(mediaRow(MEDIA_TOP), Space.M)
