@@ -396,7 +396,7 @@ internal sealed partial class TrayContext : ApplicationContext
             startWithWindows.Checked = RunAtLogin.IsEnabled;
             dropCircleRow.Checked = dropCircleSetting.Enabled;
             wakeRow.Checked = wakeSetting.Enabled;
-            transfersRow.Available = feed.View.Phase == TransferPhase.Running;
+            transfersRow.Available = toast.CanReveal;
             developerRow.Checked = integrations.Settings.Flag(IntegrationSettings.Developer);
             securityRow.Hint = SecurityWindow.LevelName(pin.Level);
             RefreshAdminRows();
