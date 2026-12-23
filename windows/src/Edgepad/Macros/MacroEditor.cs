@@ -11,11 +11,30 @@ namespace Edgepad.Macros;
 /// </summary>
 internal static class MacroEditor
 {
-    /// <summary>Opens the editor modally and saves on Save. Does nothing on Cancel.</summary>
+    private static MacroWindow? open;
+
+    /// <summary>
+    /// Opens the editor modally and saves on Save. Does nothing on Cancel. While it is open, the menu row brings it
+    /// to the front: two editors would each save their own copy of the list.
+    /// </summary>
     public static void Show(MacroStore store)
     {
+        if (open is { } shown)
+        {
+            shown.Activate();
+            return;
+        }
+
         using var window = new MacroWindow(store);
-        window.ShowDialog();
+        open = window;
+        try
+        {
+            window.ShowDialog();
+        }
+        finally
+        {
+            open = null;
+        }
     }
 }
 

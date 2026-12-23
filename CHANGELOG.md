@@ -24,6 +24,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Bluetooth keyboard mode keeps your text when the computer has dropped**, and says so.
 - **A big file is no longer reported failed while the other side is still saving it.**
 - **Sending more than 100 items, or a folder over 20,000 files, now says so** instead of "empty or missing".
+- **Windows: Macros… and Security… bring the open window to the front** instead of opening a second one or doing nothing.
 
 ## [5.5.1] - 2026-12-22
 

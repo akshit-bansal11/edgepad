@@ -243,6 +243,7 @@ internal sealed partial class TrayContext : ApplicationContext
     // The menu stays clickable under the Security window, and a second one would lift the hold while the first was
     // still open. All of this runs on the UI thread, so a plain bool is enough.
     private bool securing;
+    private SecurityWindow? securityWindow;
 
     public TrayContext(EventWaitHandle quit)
     {
