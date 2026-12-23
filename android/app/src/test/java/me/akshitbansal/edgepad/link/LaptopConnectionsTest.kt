@@ -540,7 +540,8 @@ class LaptopConnectionsTest {
         val claimed = lost.removePrefix("net:")
         other.events.onFrame(Frame.Text(TextKind.DEVICE.id, "$claimed/windows/Impostor"))
 
-        val pick = retryLink(lost to false, lost, listOf(provenIdentity(laptop(2)) to true), { it.first }, { it.second })
+        val others = listOf(provenIdentity(laptop(2)) to true)
+        val pick = retryLink(lost to false, lost, others, { it.first }, { it.second })
 
         assertNull(pick)
     }
