@@ -531,6 +531,17 @@ class LaptopConnectionsTest {
     }
 
     @Test
+    fun keptLinksGetTheWorkOfAScreenForALinkMadeAgain() {
+        val told = mutableListOf<Laptop?>()
+        manager.events = KeptEvents(manager, onLinks = { told += it }) {}
+        val link = up(1)
+
+        link.events.onFrame(Frame.Text(TextKind.FEATURES.id, "files"))
+
+        assertTrue(laptop(1) in told)
+    }
+
+    @Test
     fun keptLinksStopTheServiceOnlyWhenTheLastOneCloses() {
         val a = up(1)
         val b = up(2)

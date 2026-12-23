@@ -163,9 +163,12 @@ internal fun MainActivity.refreshBlobLinks() {
 }
 
 /** Whether the owner has let [PhoneNotificationService] read this phone's notifications. */
-internal fun MainActivity.phoneNotifyAccess(): Boolean {
-    val notifications = getSystemService(NotificationManager::class.java) ?: return false
-    return notifications.isNotificationListenerAccessGranted(ComponentName(this, PhoneNotificationService::class.java))
+internal fun MainActivity.phoneNotifyAccess(): Boolean = phoneNotifyAccess(this)
+
+private fun phoneNotifyAccess(context: Context): Boolean {
+    val notifications = context.getSystemService(NotificationManager::class.java) ?: return false
+    val service = ComponentName(context, PhoneNotificationService::class.java)
+    return notifications.isNotificationListenerAccessGranted(service)
 }
 
 /**
@@ -188,8 +191,15 @@ internal fun MainActivity.phoneNotifyChanged(on: Boolean) {
  * Brings phonenotify in line with the switch and the access: every connected laptop hears TEXT 49 again when it
  * changes, and the relay sends to the connected laptops that named it too, and to none otherwise.
  */
-internal fun MainActivity.syncPhoneNotify() {
-    val on = settings.phoneNotify && phoneNotifyAccess()
+internal fun MainActivity.syncPhoneNotify() = syncPhoneNotify(applicationContext, settings, manager)
+
+/** [syncPhoneNotify] with no activity, for links made again while none exists. */
+internal fun syncPhoneNotify(
+    context: Context,
+    settings: Settings,
+    manager: LaptopConnections,
+) {
+    val on = settings.phoneNotify && phoneNotifyAccess(context)
     if (on != PhoneFeatures.phoneNotify) {
         PhoneFeatures.phoneNotify = on
         for (laptop in manager.laptops) {

@@ -3,6 +3,8 @@ package me.akshitbansal.edgepad
 import me.akshitbansal.edgepad.MainActivity.Companion.showsRtt
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.link.KeptEvents
+import me.akshitbansal.edgepad.protocol.ControlId
+import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.link.LinkHooks
 import me.akshitbansal.edgepad.link.LinkService
 import me.akshitbansal.edgepad.link.LinkSession
@@ -111,8 +113,20 @@ internal fun MainActivity.afterDestroy() {
         // Locals only, so nothing kept holds this activity.
         val app = applicationContext
         val links = manager
+        val shared = clipboard
+        val appLinks = apps
+        val prefs = Settings(app)
         links.events =
-            KeptEvents(links) {
+            KeptEvents(links, onLinks = { named ->
+                // The same as refreshBlobLinks, over pieces that hold no activity.
+                if (named != null && Feature.NOTIFY in named.state.features) {
+                    named.link?.send(ControlId.NOTIFY.set(if (prefs.notifyForward) 1 else 0))
+                }
+                shared.links.refresh(links.laptops, links.selected)
+                appLinks.refresh(links.laptops)
+                Transfers.attach(app, links.laptops)
+                syncPhoneNotify(app, prefs, links)
+            }) {
                 links.keepAlive = false
                 ScreenWatch.stop(app, links)
                 LinkSession.kept = null
