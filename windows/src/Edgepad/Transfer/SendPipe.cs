@@ -199,6 +199,7 @@ internal sealed class SendPipe : IDisposable
     {
         IReadOnlyList<string> paths;
         int skipped;
+        int over;
         lock (gatherGate)
         {
             var now = DateTimeOffset.UtcNow;
