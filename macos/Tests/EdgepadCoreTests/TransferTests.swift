@@ -318,6 +318,7 @@ final class TransferTests: XCTestCase {
         guard case .xferChunk(_, let first, _)? = sent.dropFirst().first else { return XCTFail("No chunk") }
         XCTAssertEqual(first, 300)
         XCTAssertEqual(sent.last, .xferEnd(id: 1, sha256: sha(body)))
+        XCTAssertTrue(outgoing.holding)
     }
 
     func testAnAnswerForAnotherFileIsNotTaken() throws {

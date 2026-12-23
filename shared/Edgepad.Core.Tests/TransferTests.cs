@@ -231,6 +231,23 @@ public sealed class TransferTests : IDisposable
     }
 
     [Fact]
+    public void ASendWaitingForTheSaveSaysItIsHeld()
+    {
+        var path = Source("saved.bin", RandomNumberGenerator.GetBytes(3000));
+        var held = false;
+        wire = frame =>
+        {
+            held |= frame is XferEnd && sender.Held;
+            return frame;
+        };
+
+        Send(path);
+
+        Assert.True(held);
+        Assert.False(sender.Held);
+    }
+
+    [Fact]
     public void TheSenderCancellingStopsTheReceiver()
     {
         var path = Source("sc.bin", RandomNumberGenerator.GetBytes(3000));

@@ -245,14 +245,14 @@ internal sealed class TransferSender(
         return true;
     }
 
-    /// <summary>Whether the file being sent is held by either end, so its transfer socket is quiet on purpose.</summary>
+    /// <summary>Whether the transfer socket is quiet on purpose: the file is held by either end, or END has gone and the phone is saving.</summary>
     public bool Held
     {
         get
         {
             lock (gate)
             {
-                return sending && heldSince is not null;
+                return sending && (heldSince is not null || endSent);
             }
         }
     }
