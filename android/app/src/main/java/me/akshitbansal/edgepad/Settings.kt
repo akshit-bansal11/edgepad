@@ -104,7 +104,8 @@ class Settings(
             }
             edit.apply()
         }
-        val sharing = SharingMigration.plan(prefs.getBoolean("onboarded", false), prefs::contains) { prefs.getBoolean(it, false) }
+        val onboardedBefore = prefs.getBoolean("onboarded", false)
+        val sharing = SharingMigration.plan(onboardedBefore, prefs::contains) { prefs.getBoolean(it, false) }
         if (sharing.isNotEmpty()) {
             val edit = prefs.edit()
             for ((key, value) in sharing) edit.putBoolean(key, value)
