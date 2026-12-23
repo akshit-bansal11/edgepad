@@ -624,6 +624,7 @@
   <string name="whats_new_542_qr">QRコードでペアリングするには、まずノートPCで「QRコードでペアリング」をオンにしてください。</string>
   <string name="macros_all">すべて</string>
   <string name="macros_scene_launch">すべて起動</string>
+  <string name="macros_scene_show">マクロを表示</string>
   <string name="macros_scene_chip">シーン %1$s</string>
   <string name="macros_search_hint">マクロを検索</string>
   <string name="macros_scene_icon">アイコンを変更</string>

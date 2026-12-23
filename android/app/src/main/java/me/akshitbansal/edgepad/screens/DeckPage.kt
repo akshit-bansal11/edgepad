@@ -299,7 +299,8 @@ class DeckPage(
                 down - ui.dp(Space.XL),
                 range.mapNotNull(tileAt),
                 labels,
-                onMove = { _, _ -> fillNear() },
+                // The paged list is in the laptop's order: no drag and no Move here.
+                onMove = null,
                 onTap = onTap,
                 slots = perPage ?: lazyCount,
                 rows = rows.takeUnless { keyboardUp },

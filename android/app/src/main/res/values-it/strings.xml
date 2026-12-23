@@ -656,6 +656,7 @@
   <string name="whats_new_542_qr">Per associare con codice QR, attiva prima “Associa con codice QR” sul portatile.</string>
   <string name="macros_all">Tutte</string>
   <string name="macros_scene_launch">Avvia tutte</string>
+  <string name="macros_scene_show">Mostra macro</string>
   <string name="macros_scene_chip">Scena %1$s</string>
   <string name="macros_search_hint">Cerca macro</string>
   <string name="macros_scene_icon">Cambia icona</string>

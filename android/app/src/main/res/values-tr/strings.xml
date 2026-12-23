@@ -632,6 +632,7 @@
   <string name="whats_new_542_qr">QR kodla eşleştirmek için önce dizüstü bilgisayarda “QR koduyla eşleştir” seçeneğini açın.</string>
   <string name="macros_all">Tümü</string>
   <string name="macros_scene_launch">Tümünü başlat</string>
+  <string name="macros_scene_show">Makroları göster</string>
   <string name="macros_scene_chip">Sahne %1$s</string>
   <string name="macros_search_hint">Makro ara</string>
   <string name="macros_scene_icon">Simgeyi değiştir</string>

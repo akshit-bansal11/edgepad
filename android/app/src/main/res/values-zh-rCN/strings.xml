@@ -621,6 +621,7 @@
   <string name="whats_new_542_qr">要用二维码配对，请先在笔记本电脑上打开「使用二维码配对」。</string>
   <string name="macros_all">全部</string>
   <string name="macros_scene_launch">全部启动</string>
+  <string name="macros_scene_show">显示宏</string>
   <string name="macros_scene_chip">场景 %1$s</string>
   <string name="macros_search_hint">搜索宏</string>
   <string name="macros_scene_icon">更换图标</string>

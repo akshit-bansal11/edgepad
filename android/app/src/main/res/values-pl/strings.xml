@@ -673,6 +673,7 @@
   <string name="whats_new_542_qr">Aby sparować kodem QR, najpierw włącz na laptopie „Parowanie kodem QR”.</string>
   <string name="macros_all">Wszystkie</string>
   <string name="macros_scene_launch">Uruchom wszystkie</string>
+  <string name="macros_scene_show">Pokaż makra</string>
   <string name="macros_scene_chip">Scena %1$s</string>
   <string name="macros_search_hint">Szukaj makr</string>
   <string name="macros_scene_icon">Zmień ikonę</string>

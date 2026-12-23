@@ -636,6 +636,7 @@
   <string name="whats_new_542_qr">Um per QR-Code zu koppeln, schalte zuerst am Laptop „Mit QR-Code koppeln“ ein.</string>
   <string name="macros_all">Alle</string>
   <string name="macros_scene_launch">Alle starten</string>
+  <string name="macros_scene_show">Makros anzeigen</string>
   <string name="macros_scene_chip">Szene %1$s</string>
   <string name="macros_search_hint">Makros durchsuchen</string>
   <string name="macros_scene_icon">Symbol ändern</string>

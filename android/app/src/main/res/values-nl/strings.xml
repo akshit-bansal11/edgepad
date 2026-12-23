@@ -637,6 +637,7 @@
   <string name="whats_new_542_qr">Om te koppelen met een QR-code, zet je eerst op de laptop “Koppelen met een QR-code” aan.</string>
   <string name="macros_all">Alle</string>
   <string name="macros_scene_launch">Alles starten</string>
+  <string name="macros_scene_show">Macro’s tonen</string>
   <string name="macros_scene_chip">Scène %1$s</string>
   <string name="macros_search_hint">Macro’s zoeken</string>
   <string name="macros_scene_icon">Pictogram wijzigen</string>

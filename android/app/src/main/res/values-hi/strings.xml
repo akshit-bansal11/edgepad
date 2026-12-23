@@ -637,6 +637,7 @@
   <string name="whats_new_542_qr">QR कोड से पेयर करने के लिए, पहले लैपटॉप पर “QR कोड से पेयर करें” चालू करें।</string>
   <string name="macros_all">सभी</string>
   <string name="macros_scene_launch">सभी चलाएँ</string>
+  <string name="macros_scene_show">मैक्रो दिखाएँ</string>
   <string name="macros_scene_chip">सीन %1$s</string>
   <string name="macros_search_hint">मैक्रो खोजें</string>
   <string name="macros_scene_icon">आइकन बदलें</string>

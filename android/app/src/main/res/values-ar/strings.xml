@@ -707,6 +707,7 @@
   <string name="whats_new_542_qr">للإقران برمز QR، فعّل أولًا “الإقران برمز QR” على اللابتوب.</string>
   <string name="macros_all">الكل</string>
   <string name="macros_scene_launch">تشغيل الكل</string>
+  <string name="macros_scene_show">عرض وحدات الماكرو</string>
   <string name="macros_scene_chip">مشهد %1$s</string>
   <string name="macros_search_hint">البحث في الماكرو</string>
   <string name="macros_scene_icon">تغيير الأيقونة</string>

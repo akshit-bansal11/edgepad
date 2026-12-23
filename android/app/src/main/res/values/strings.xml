@@ -653,6 +653,7 @@
   <!-- 5.4.0: macro folders and scenes, the player swipe on the card, the home-screen widget. -->
   <string name="macros_all">All</string>
   <string name="macros_scene_launch">Launch all</string>
+  <string name="macros_scene_show">Show macros</string>
   <string name="macros_scene_chip">Scene %1$s</string>
   <string name="macros_search_hint">Search macros</string>
   <string name="macros_scene_icon">Change icon</string>

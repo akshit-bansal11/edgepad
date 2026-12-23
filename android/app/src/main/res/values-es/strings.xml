@@ -657,6 +657,7 @@
   <string name="whats_new_542_qr">Para vincular con código QR, primero activa “Vincular con código QR” en la laptop.</string>
   <string name="macros_all">Todas</string>
   <string name="macros_scene_launch">Abrir todas</string>
+  <string name="macros_scene_show">Ver macros</string>
   <string name="macros_scene_chip">Escena %1$s</string>
   <string name="macros_search_hint">Buscar macros</string>
   <string name="macros_scene_icon">Cambiar icono</string>

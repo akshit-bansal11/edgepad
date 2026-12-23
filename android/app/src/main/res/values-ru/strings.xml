@@ -672,6 +672,7 @@
   <string name="whats_new_542_qr">Чтобы сопрячь по QR-коду, сначала включите «Сопряжение по QR-коду» на ноутбуке.</string>
   <string name="macros_all">Все</string>
   <string name="macros_scene_launch">Запустить все</string>
+  <string name="macros_scene_show">Показать макросы</string>
   <string name="macros_scene_chip">Сцена %1$s</string>
   <string name="macros_search_hint">Поиск макросов</string>
   <string name="macros_scene_icon">Сменить значок</string>

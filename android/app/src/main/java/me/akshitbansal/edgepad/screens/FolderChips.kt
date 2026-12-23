@@ -24,7 +24,7 @@ private const val SCENE_PLAY_INSET = 0.24f
  * All, then each folder in the laptop's order, a scene's with a play button. Gone while the laptop names no folder,
  * so a laptop without them draws the grid exactly as before. A tap on a folder chip chooses it and tells [onSelect]
  * its number, 0 for All; a tap on a scene chip runs the scene by [onScene], and a hold offers Launch all, Change icon
- * or Edit, which chooses it. A scene with a chosen [SceneIcon] wears that in place of the play button.
+ * or Show macros, which chooses it. A scene with a chosen [SceneIcon] wears that in place of the play button.
  */
 internal class FolderChips(
     private val ui: Ui,
@@ -106,7 +106,7 @@ internal class FolderChips(
         onSelect(number)
     }
 
-    /** A scene chip held: Launch all, or Edit, which opens the folder's tiles to be held and moved. */
+    /** A scene chip held: Launch all, or Show macros, which chooses the folder. */
     private fun openScene(
         owner: View,
         name: String,
@@ -119,7 +119,7 @@ internal class FolderChips(
                 name,
                 icons.of(laptop, name),
                 onLaunch = { onScene(number) },
-                onEdit = { select(number) },
+                onShow = { select(number) },
                 onIcon = {
                     icons.set(laptop, name, it)
                     shown?.let(::draw)

@@ -655,6 +655,7 @@
   <string name="whats_new_542_qr">Pour associer par code QR, activez d’abord « Associer avec un code QR » sur l’ordinateur.</string>
   <string name="macros_all">Toutes</string>
   <string name="macros_scene_launch">Tout lancer</string>
+  <string name="macros_scene_show">Afficher les macros</string>
   <string name="macros_scene_chip">Scène %1$s</string>
   <string name="macros_search_hint">Rechercher des macros</string>
   <string name="macros_scene_icon">Changer l’icône</string>

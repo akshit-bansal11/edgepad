@@ -607,6 +607,7 @@
   <string name="whats_new_542_qr">QR 코드로 페어링하려면 먼저 노트북에서 “QR 코드로 페어링”을 켜세요.</string>
   <string name="macros_all">전체</string>
   <string name="macros_scene_launch">모두 실행</string>
+  <string name="macros_scene_show">매크로 보기</string>
   <string name="macros_scene_chip">장면 %1$s</string>
   <string name="macros_search_hint">매크로 검색</string>
   <string name="macros_scene_icon">아이콘 변경</string>
