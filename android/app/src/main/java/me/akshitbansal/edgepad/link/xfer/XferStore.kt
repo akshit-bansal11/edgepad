@@ -36,11 +36,16 @@ interface XferStore {
     fun folderTaken(name: String): Boolean
 }
 
-/** Parts in the app-private `incoming` folder; the file itself in Download/Edgepad through MediaStore, at the end. */
+/**
+ * Parts in the app-private `incoming` folder, one subfolder a laptop ([from]), so two laptops sending a file of one
+ * name and size never write into one part; the file itself in Download/Edgepad through MediaStore, at the end.
+ */
 class AndroidXferStore(
     private val context: Context,
+    from: String,
 ) : XferStore {
     private val incoming = File(context.filesDir, "incoming")
+    private val parts = File(incoming, from.filter { it.isLetterOrDigit() })
 
     override fun freeBytes(): Long = StatFs(context.filesDir.path).availableBytes / 2
 
@@ -48,17 +53,19 @@ class AndroidXferStore(
         name: String,
         size: Long,
     ): File {
-        if (!incoming.isDirectory && !incoming.mkdirs()) throw IOException("No incoming folder")
-        return File(incoming, "$name.$size${XferLimits.PARTIAL_EXTENSION}")
+        if (!parts.isDirectory && !parts.mkdirs()) throw IOException("No incoming folder")
+        return File(parts, "$name.$size${XferLimits.PARTIAL_EXTENSION}")
     }
 
     override fun purge(cutoffMs: Long) {
         val sidecar = XferLimits.PARTIAL_EXTENSION + PartSidecar.EXTENSION
+        // Every laptop's, and what an earlier version left beside them.
         incoming
-            .listFiles { f ->
-                val kept = f.name.endsWith(XferLimits.PARTIAL_EXTENSION) || f.name.endsWith(sidecar)
-                kept && f.lastModified() < cutoffMs
-            }?.forEach { it.delete() }
+            .walkTopDown()
+            .maxDepth(2)
+            .filter { it.isFile && (it.name.endsWith(XferLimits.PARTIAL_EXTENSION) || it.name.endsWith(sidecar)) }
+            .filter { it.lastModified() < cutoffMs }
+            .forEach { it.delete() }
     }
 
     override fun publish(

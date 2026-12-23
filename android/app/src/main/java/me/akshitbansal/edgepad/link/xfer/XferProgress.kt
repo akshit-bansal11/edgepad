@@ -209,12 +209,20 @@ class XferProgress(
     /** The state now. Safe on any thread. */
     val snapshot: XferSnapshot get() = synchronized(lock) { view() }
 
+    /** Counts the batches begun, so a thread left over from an earlier one can tell. */
+    @Volatile var batch = 0
+        private set
+
+    /** Tells the listeners the state again, for what they draw from elsewhere. */
+    fun republish() = change { it }
+
     fun beginBatch(
         sending: Boolean,
         total: Int,
         folder: String = "",
     ) {
         change {
+            batch++
             speed.reset()
             sent = 0
             counted = false

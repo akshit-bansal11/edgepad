@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad.link.xfer
 
 import me.akshitbansal.edgepad.link.LINK_PORT
+import me.akshitbansal.edgepad.link.TcpTransport
 import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.net.LinkInitiator
 import me.akshitbansal.edgepad.link.net.LinkWire
@@ -13,6 +14,7 @@ import java.io.BufferedOutputStream
 import java.io.Closeable
 import java.io.DataInputStream
 import java.io.IOException
+import java.io.OutputStream
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -64,6 +66,9 @@ class BulkSocket(
             socket = s
             s.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)
             s.tcpNoDelay = true
+            // As on the control link, so a laptop that sleeps fails a blocked write instead of holding it for minutes.
+            s.keepAlive = true
+            TcpTransport.shortenKeepAlive(s)
             s.soTimeout = ACK_TIMEOUT_MS
             val input = s.getInputStream()
             val output = s.getOutputStream()
@@ -136,11 +141,19 @@ class BulkSocket(
         }
     }
 
+    /** Takes a socket already open, for tests. */
+    internal fun adopt(
+        open: Socket,
+        output: OutputStream,
+    ) {
+        socket = open
+        buffered = BufferedOutputStream(output, WRITE_BUFFER_BYTES)
+    }
+
+    // Never under [lock]: a blocked write holds it, and closing the socket is what ends that write.
     override fun close() {
-        synchronized(lock) {
-            channel = null
-            buffered = null
-        }
+        channel = null
+        buffered = null
         socket?.let {
             try {
                 it.close()

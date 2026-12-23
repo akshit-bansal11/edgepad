@@ -206,7 +206,7 @@ class TcpTransport(
      * existing read-failure path then reports the drop. The wire protocol is untouched. A device that refuses
      * the timers keeps the system's slower plain keep-alive.
      */
-    private companion object {
+    internal companion object {
         fun shortenKeepAlive(s: Socket) {
             try {
                 // The Socket has no public descriptor; a dup of it shares the socket and its options.

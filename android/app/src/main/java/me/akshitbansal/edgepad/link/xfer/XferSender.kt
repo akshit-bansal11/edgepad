@@ -453,6 +453,8 @@ class XferSender(
                     timedOut = clock() >= deadline
                     if (!timedOut) changed.await(SLICE_MS, TimeUnit.MILLISECONDS)
                 }
+                // A link lost is said as that, never as a cancel or a timeout.
+                if (ended()) return XferCode.SESSION_ENDED
                 timedOut
             }
         // Outside the lock: a queued write must not keep the reading thread from delivering statuses.
