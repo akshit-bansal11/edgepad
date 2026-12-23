@@ -53,9 +53,9 @@ object Transfers {
     // Under receiveLock, so a receive never opens over a send that has just begun.
     private var sendBatches = 0
 
-    // The link that ran the last send batch and the laptop it reached, for Try again. Kept after the link is let go:
-    // its failed files go out again on that laptop's next link.
-    @Volatile private var lastSender: Pair<Link, String>? = null
+    // The link that ran the last send batch, for Try again. Kept after the link is let go: its failed files go out
+    // again on that laptop's next link.
+    @Volatile private var lastSender: Link? = null
     private val endReceive = Runnable { closeReceive(XferFailure.TIMED_OUT) }
 
     /** Brings the links in line with the laptops: a link that is gone is let go, a new connected one is taken. */
@@ -88,7 +88,7 @@ object Transfers {
                     laptopBigFiles = { bigFilesWith(state.features) },
                     laptopFolders = { PhoneFeatures.on(Feature.FOLDERS, state.features) },
                     places = folderPlaces.getOrPut(laptop.address) { FolderPlaces() },
-                    identity = { state.laptopId ?: laptop.address },
+                    identity = provenIdentity(laptop),
                 )
             managed.xfer = made::take
             links[managed] = made
@@ -136,8 +136,8 @@ object Transfers {
 
     // The laptops place folders per session, so a folder's files on a new link go behind a new TEXT 50.
     private fun retryTarget(): Pair<Link, List<SendItem>>? {
-        val (last, laptop) = lastSender ?: return null
-        val now = links.values.firstOrNull { it.connected && it.identity() == laptop } ?: return null
+        val last = lastSender ?: return null
+        val now = retryLink(last, links.values, { it.identity }, { it.connected }) ?: return null
         val failed = last.failed
         val items =
             if (now === last) {
@@ -187,7 +187,7 @@ object Transfers {
 
     // A send batch took the card: a receive running alongside stops feeding it.
     private fun sendBegan(link: Link) {
-        lastSender = link to link.identity()
+        lastSender = link
         synchronized(receiveLock) {
             sendBatches++
             receiveOpen = false
@@ -311,8 +311,8 @@ object Transfers {
         private val laptopBigFiles: () -> Boolean,
         private val laptopFolders: () -> Boolean,
         private val places: FolderPlaces,
-        // The laptop's own id, the same over Wi-Fi and Bluetooth; the address until it has said it.
-        internal val identity: () -> String,
+        // What the link proved about the laptop; see [provenIdentity]. Never anything the laptop says about itself.
+        internal val identity: String,
     ) {
         @Volatile private var bulk: ((Frame) -> Unit)? = null
 
@@ -375,7 +375,7 @@ object Transfers {
         private val receiverOnce =
             lazy {
                 XferReceiver(
-                    store = AndroidXferStore(app, identity()),
+                    store = AndroidXferStore(app, identity),
                     reply = { link.send(it) },
                     savedIn = { top -> lastTop = top },
                     savingStarted = ::receiveSaving,
