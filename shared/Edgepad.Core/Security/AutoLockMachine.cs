@@ -67,8 +67,14 @@ internal sealed class AutoLockMachine
     private readonly Func<TimeSpan, Action, Action> after;
     private Action? cancelWait;
 
-    public AutoLockMachine(Func<long>? clock = null, Func<TimeSpan, Action, Action>? after = null)
+    // Milliseconds this laptop has spent asleep, from any starting point: what the clock that runs through a sleep gains on
+    // the one that stops. The default suits Linux, where the tick count stops; Windows passes its own.
+    private readonly Func<long> asleep;
+    private long asleepAtWait;
+
+    public AutoLockMachine(Func<long>? clock = null, Func<TimeSpan, Action, Action>? after = null, Func<long>? asleep = null)
     {
+        this.asleep = asleep ?? (() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - Environment.TickCount64);
         this.clock = clock ?? (() => Environment.TickCount64);
         this.after = after ?? OnTimer;
     }
@@ -116,6 +122,15 @@ internal sealed class AutoLockMachine
         {
             if (State != AutoLockState.Waiting)
             {
+                return;
+            }
+
+            // The laptop slept during the wait, so the time left over is stale and the lock screen has already been: the
+            // same guard the countdown has, for a wake whose power event has not arrived. A later lost link counts again.
+            if (asleep() - asleepAtWait >= 5_000)
+            {
+                Disarm();
+                State = AutoLockState.Idle;
                 return;
             }
 
@@ -188,6 +203,13 @@ internal sealed class AutoLockMachine
         lock (gate)
         {
             suspendedAt = nowMs;
+
+            // A silent phone's wait ends here: it must not count on after the wake.
+            if (State == AutoLockState.Waiting)
+            {
+                Disarm();
+                State = AutoLockState.Idle;
+            }
         }
     }
 
@@ -217,6 +239,7 @@ internal sealed class AutoLockMachine
             case (AutoLockState.Idle, Trigger.Silent):
                 deadline = nowMs + SilentWaitMs;
                 State = AutoLockState.Waiting;
+                asleepAtWait = asleep();
                 Arm(SilentWaitMs);
                 return AutoLockVerdict.None;
             case (AutoLockState.Idle or AutoLockState.Waiting, Trigger.Lost):

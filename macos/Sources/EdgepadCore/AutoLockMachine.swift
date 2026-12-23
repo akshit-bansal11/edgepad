@@ -81,7 +81,14 @@ public final class AutoLockMachine {
     /// A wait over a silent phone ran out and the countdown has started: show it.
     public var waitOver: (() -> Void)?
 
+    /// Milliseconds this Mac has spent asleep, from any starting point: what the wall clock gains on the uptime.
+    private let asleep: () -> Int64
+    private var asleepAtWait: Int64 = 0
+
     public init(
+        asleep: @escaping () -> Int64 = {
+            Int64((Date().timeIntervalSince1970 - ProcessInfo.processInfo.systemUptime) * 1000)
+        },
         clock: @escaping () -> Int64 = { Int64(ProcessInfo.processInfo.systemUptime * 1000) },
         after: @escaping After = { seconds, work in
             let item = DispatchWorkItem(block: work)
@@ -89,6 +96,7 @@ public final class AutoLockMachine {
             return { item.cancel() }
         }
     ) {
+        self.asleep = asleep
         self.clock = clock
         self.after = after
     }
@@ -106,6 +114,13 @@ public final class AutoLockMachine {
     /// `waiting` to `counting`, and nothing else.
     private func elapsed() {
         guard state == .waiting else { return }
+        // The Mac slept during the wait, so the time left over is stale and the lock screen has already been. A later
+        // lost link counts again.
+        guard asleep() - asleepAtWait < 5_000 else {
+            disarm()
+            state = .idle
+            return
+        }
         // A timer can run a little ahead of the clock; giving up here would leave the Mac unlocked for good.
         let now = clock()
         guard now >= deadline else {
@@ -140,6 +155,11 @@ public final class AutoLockMachine {
 
     public func onSuspend(nowMs: Int64) {
         suspendedAt = nowMs
+        // A silent phone's wait ends here: it must not count on after the wake.
+        if state == .waiting {
+            disarm()
+            state = .idle
+        }
     }
 
     /// `.lock` exactly once, when the countdown reaches zero.
@@ -158,6 +178,7 @@ public final class AutoLockMachine {
         case (.idle, .silent):
             deadline = nowMs + Self.silentWaitMs
             state = .waiting
+            asleepAtWait = asleep()
             arm(Self.silentWaitMs)
         case (.idle, .lost), (.waiting, .lost):
             disarm()

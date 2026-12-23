@@ -158,6 +158,27 @@ final class AutoLockWatchTests: XCTestCase {
         XCTAssertEqual(quiet.state, .counting)
     }
 
+    func testASuspendOrASleepDuringTheWaitEndsIt() {
+        var slept: Int64 = 0
+        var timers: [() -> Void] = []
+        let waiting = AutoLockMachine(
+            asleep: { slept },
+            clock: { Self.now + AutoLockMachine.silentWaitMs },
+            after: { _, work in
+                timers.append(work)
+                return {}
+            })
+        waiting.enabled = true
+        waiting.onSessionEnded(.silent, nowMs: Self.now)
+        waiting.onSuspend(nowMs: Self.now)
+        XCTAssertEqual(waiting.state, .idle)
+
+        waiting.onSessionEnded(.silent, nowMs: Self.now + AutoLockMachine.suspendWindowMs)
+        slept = 5_000
+        timers[1]()
+        XCTAssertEqual(waiting.state, .idle)
+    }
+
     func testTheSamePhoneComingBackCancelsWhateverItsCase() {
         _ = watch.ended(address: Self.phone, live: true, current: true, goodbye: false, nowMs: Self.now)
         watch.admitted(address: Self.phone.lowercased())

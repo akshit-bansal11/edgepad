@@ -23,11 +23,14 @@ public sealed class AutoLockMachineTests
                     var cancelled = new bool[1];
                     armed.Add((run, cancelled));
                     return () => cancelled[0] = true;
-                })
+                },
+                () => Asleep)
             { Enabled = true, WaitOver = () => Over++ };
         }
 
         public long Now { get; set; } = Start;
+
+        public long Asleep { get; set; }
 
         public int Over { get; private set; }
 
@@ -37,6 +40,34 @@ public sealed class AutoLockMachineTests
 
         // Run even when cancelled: a timer can fire just as it is cancelled.
         public void Fire(int index) => armed[index].Run();
+    }
+
+    [Fact]
+    public void ASuspendDuringTheWaitEndsItAndALaterLostLinkStillLocks()
+    {
+        var waits = new Waits();
+        waits.Machine.OnSessionEnded(SessionEnd.Silent, Start);
+        waits.Machine.OnSuspend(Start + 1000);
+
+        Assert.Equal(AutoLockState.Idle, waits.Machine.State);
+        Assert.Equal(0, waits.Live);
+
+        var later = Start + 1000 + AutoLockMachine.SuspendWindowMs;
+        waits.Machine.OnSessionEnded(SessionEnd.Lost, later);
+        Assert.Equal(AutoLockVerdict.Lock, waits.Machine.Poll(later + AutoLockMachine.CountdownMs));
+    }
+
+    [Fact]
+    public void ASleepNoEventReportedEndsTheWait()
+    {
+        var waits = new Waits();
+        waits.Machine.OnSessionEnded(SessionEnd.Silent, Start);
+        waits.Asleep = 5000;
+        waits.Now = Start + AutoLockMachine.SilentWaitMs;
+        waits.Fire(0);
+
+        Assert.Equal(AutoLockState.Idle, waits.Machine.State);
+        Assert.Equal(0, waits.Over);
     }
 
     [Fact]
