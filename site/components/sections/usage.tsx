@@ -262,13 +262,14 @@ export function UsageSections() {
         <Sub>Macro buttons</Sub>
         <P>
           Up to 1000 macros, named from the laptop&apos;s tray or menu-bar menu, or on
-          Linux from a text file. A phone on 5.5 or later loads them a page at a time. An
-          older phone gets the first 15, which is what one frame can name: fifteen names
-          at sixteen bytes with fourteen separators is 254 of the 255 bytes a{" "}
-          <C>TEXT</C> frame carries. A macro saved in the Windows or Mac editor while the phone is
-          connected appears at once. Until the laptop has sent its list the screen is
-          empty: add macros from Edgepad&apos;s Macros… menu in the tray on the laptop
-          (in the menu bar on a Mac), and they appear as soon as it sends the list.
+          Linux from a text file. A phone on 5.5 or later loads them a page at a time.
+          An older phone gets the first 15, which is what one frame can name: fifteen
+          names at sixteen bytes with fourteen separators is 254 of the 255 bytes a{" "}
+          <C>TEXT</C> frame carries. A macro saved in the Windows or Mac editor while
+          the phone is connected appears at once. Until the laptop has sent its list the
+          screen is empty: add macros from Edgepad&apos;s Macros… menu in the tray on
+          the laptop (in the menu bar on a Mac), and they appear as soon as it sends the
+          list.
         </P>
         <P>
           The screen shows 2 to 10 macros at a time, set with{" "}
