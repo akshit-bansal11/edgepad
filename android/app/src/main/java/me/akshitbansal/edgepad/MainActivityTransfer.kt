@@ -148,8 +148,13 @@ internal fun MainActivity.sendFolder(tree: Uri) {
                     Toast.makeText(app, text, Toast.LENGTH_LONG).show()
                 }
 
-                plan.items.isEmpty() -> Toast.makeText(app, R.string.xfer_folder_empty, Toast.LENGTH_LONG).show()
-                else -> link.enqueue(plan.items)
+                plan.items.isEmpty() -> {
+                    Toast.makeText(app, R.string.xfer_folder_empty, Toast.LENGTH_LONG).show()
+                }
+
+                else -> {
+                    link.enqueue(plan.items)
+                }
             }
             if (!plan.tooMany && plan.items.isNotEmpty() && plan.skipped > 0) {
                 Toast.makeText(app, getString(R.string.xfer_folder_skipped, plan.skipped), Toast.LENGTH_LONG).show()

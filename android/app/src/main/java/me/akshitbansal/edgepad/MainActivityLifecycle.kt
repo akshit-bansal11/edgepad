@@ -3,13 +3,13 @@ package me.akshitbansal.edgepad
 import me.akshitbansal.edgepad.MainActivity.Companion.showsRtt
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.link.KeptEvents
-import me.akshitbansal.edgepad.protocol.ControlId
-import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.link.LinkHooks
 import me.akshitbansal.edgepad.link.LinkService
 import me.akshitbansal.edgepad.link.LinkSession
 import me.akshitbansal.edgepad.link.xfer.Transfers
 import me.akshitbansal.edgepad.link.xfer.XferPhase
+import me.akshitbansal.edgepad.protocol.ControlId
+import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.update.UpdateJob
 import me.akshitbansal.edgepad.widget.OverlayWidgetHub
 
