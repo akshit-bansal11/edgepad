@@ -351,6 +351,8 @@ internal sealed class MacroEditorWindow
         row.Recorder.IsVisible = kind == MacroKind.Shortcut;
         row.Text.IsVisible = kind is MacroKind.Text or MacroKind.Command;
         row.Text.PlaceholderText = kind == MacroKind.Command ? LinuxStrings.Macro_KindCommand : LinuxStrings.Macro_TextHint;
+        // The store cuts a longer text, so the box says so by taking no more. 0 is no limit.
+        row.Text.MaxLength = kind == MacroKind.Text ? MacroStore.MaxTextChars : 0;
     }
 
     /// <summary>Takes the combination pressed in the box. Tab, Esc and Enter on their own keep their usual jobs.</summary>

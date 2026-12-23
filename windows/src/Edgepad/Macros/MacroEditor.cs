@@ -683,6 +683,8 @@ internal sealed partial class MacroWindow : Form
             MacroKind.Command => "pwsh",
             _ => string.Empty,
         };
+        // The store cuts a longer text, so the box says so by taking no more.
+        target.MaxLength = current == MacroKind.Text ? MacroStore.MaxTextChars : short.MaxValue;
         if (laidKind != current)
         {
             laidKind = current;

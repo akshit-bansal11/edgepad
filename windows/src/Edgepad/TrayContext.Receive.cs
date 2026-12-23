@@ -48,6 +48,19 @@ internal sealed partial class TrayContext
         ArmDropCircle();
     }
 
+    private void SaveSendMenu(bool on)
+    {
+        SaveSwitch(sendMenuSetting, on);
+        if (on)
+        {
+            ShellMenu.Ensure();
+        }
+        else if (!ShellMenu.Remove())
+        {
+            Balloon(Strings.Error_SettingNotSaved, ToolTipIcon.Warning);
+        }
+    }
+
     /// <summary>Queues files for the phone; a second call while one batch runs adds to it. UI thread.</summary>
     private void SendFiles(IReadOnlyList<string> paths, int skipped, int over)
     {

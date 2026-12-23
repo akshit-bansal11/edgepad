@@ -966,6 +966,9 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>&amp;Koło upuszczania</value>
   </data>
+  <data name="Menu_SendToPhoneMenu" xml:space="preserve">
+    <value>Wyślij na telefon w menu kontekstowym</value>
+  </data>
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Wyślij do {0}</value>
   </data>

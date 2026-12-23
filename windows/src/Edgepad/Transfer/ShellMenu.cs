@@ -14,6 +14,9 @@ namespace Edgepad.Transfer;
 /// </summary>
 internal static class ShellMenu
 {
+    /// <summary>The owner's switch for the item, on unless they turned it off.</summary>
+    public static SwitchFile SettingIn(string directory) => new(Path.Combine(directory, "send-menu.txt"), "send menu", whenUnset: true);
+
     private const string ShortcutName = "Edgepad.lnk";
     private static readonly string[] Keys = [@"Software\Classes\*\shell\Edgepad", @"Software\Classes\Directory\shell\Edgepad"];
 
@@ -26,6 +29,27 @@ internal static class ShellMenu
         && Path.GetFileName(target) is { } name
         && name.StartsWith("Edgepad", StringComparison.OrdinalIgnoreCase)
         && name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Takes the two verbs away, and the old shortcut: what the owner's switch does before the exe is deleted.</summary>
+    /// <returns>False when Windows refused.</returns>
+    public static bool Remove()
+    {
+        try
+        {
+            foreach (var path in Keys)
+            {
+                Registry.CurrentUser.DeleteSubKeyTree(path, throwOnMissingSubKey: false);
+            }
+        }
+        catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+        {
+            Log.Write($"Context menu item not removed: {e.Message}");
+            return false;
+        }
+
+        RemoveShortcut();
+        return true;
+    }
 
     /// <summary>Writes the two verbs, or repoints them when an update moved the exe, and takes the old shortcut away.</summary>
     public static void Ensure()

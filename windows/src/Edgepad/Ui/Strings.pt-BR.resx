@@ -966,6 +966,9 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>&amp;Círculo para soltar</value>
   </data>
+  <data name="Menu_SendToPhoneMenu" xml:space="preserve">
+    <value>Enviar para o celular no menu do botão direito</value>
+  </data>
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Enviar para {0}</value>
   </data>

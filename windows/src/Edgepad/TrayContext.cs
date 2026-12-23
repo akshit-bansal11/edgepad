@@ -64,6 +64,8 @@ internal sealed partial class TrayContext : ApplicationContext
     // Drop circle, on by default: armed only while a phone is connected (M9).
     private readonly MenuRow dropCircleRow = new(Strings.Menu_DropCircle, Icons.Download) { CheckOnClick = true, Switch = true };
     private readonly DropCircleSetting dropCircleSetting;
+    private readonly MenuRow sendMenuRow = new(Strings.Menu_SendToPhoneMenu, Icons.FileText) { CheckOnClick = true, Switch = true };
+    private readonly SwitchFile sendMenuSetting;
     private readonly DragWatch dragWatch;
 
     private readonly MenuRow macrosRow = new(Strings.Menu_Macros, Icons.Macro);
@@ -263,6 +265,7 @@ internal sealed partial class TrayContext : ApplicationContext
         phoneNotifySetting = PhoneNotifySetting.In(pin.Folder);
         laptopNotifySetting = LaptopNotifySetting.In(pin.Folder);
         dropCircleSetting = DropCircleSetting.In(pin.Folder);
+        sendMenuSetting = ShellMenu.SettingIn(pin.Folder);
         wakeSetting = WakeSetting.In(pin.Folder);
         dragWatch = new DragWatch(SendDropped);
         updateSetting = UpdateSetting.ForCurrentUser(pin.Folder);
@@ -282,6 +285,7 @@ internal sealed partial class TrayContext : ApplicationContext
         // read the key without writing it back — least of all deleting it after a failed read.
         startWithWindows.Click += (_, _) => SaveStartWithWindows(startWithWindows.Checked);
         dropCircleRow.Click += (_, _) => SaveDropCircle(dropCircleRow.Checked);
+        sendMenuRow.Click += (_, _) => SaveSendMenu(sendMenuRow.Checked);
         sendFileRow.Click += (_, _) => PickAndSendFile();
         transfersRow.Click += (_, _) => RevealTransfers();
         macrosRow.Click += (_, _) => MacroEditor.Show(macros);
@@ -327,6 +331,7 @@ internal sealed partial class TrayContext : ApplicationContext
         // Three groups: the switches, the update rows, the links; then, only when it can be used, the elevation row.
         settingsMenu.Items.Add(startWithWindows);
         settingsMenu.Items.Add(dropCircleRow);
+        settingsMenu.Items.Add(sendMenuRow);
         settingsMenu.Items.Add(new MenuSeparator());
         settingsMenu.Items.Add(checkUpdates);
         settingsMenu.Items.Add(Row(Strings.Menu_CheckUpdatesNow, Icons.Refresh, () => _ = CheckNowAsync()));
@@ -395,6 +400,7 @@ internal sealed partial class TrayContext : ApplicationContext
         {
             startWithWindows.Checked = RunAtLogin.IsEnabled;
             dropCircleRow.Checked = dropCircleSetting.Enabled;
+            sendMenuRow.Checked = sendMenuSetting.Enabled;
             wakeRow.Checked = wakeSetting.Enabled;
             transfersRow.Available = toast.CanReveal;
             developerRow.Checked = integrations.Settings.Flag(IntegrationSettings.Developer);
@@ -523,7 +529,15 @@ internal sealed partial class TrayContext : ApplicationContext
             () => host.PauseTransfer(sending: true),
             () => host.ResumeTransfer(sending: true),
             sendItem: (item, _, ct) => SendOneItem(item, ct));
-        ShellMenu.Ensure();
+        if (sendMenuSetting.Enabled)
+        {
+            ShellMenu.Ensure();
+        }
+        else
+        {
+            ShellMenu.Remove();
+        }
+
         sendPipe = new SendPipe((paths, skipped, over) => ui.Post(_ => SendFiles(paths, skipped, over), null));
         server = new RfcommServer(SetStatus, host);
         _ = StartServerAsync();
@@ -977,6 +991,7 @@ internal sealed partial class TrayContext : ApplicationContext
             menu.Dispose();
             startWithWindows.Dispose();
             dropCircleRow.Dispose();
+            sendMenuRow.Dispose();
             dragWatch.Dispose();
             sendFileRow.Dispose();
             pairPhoneRow.Dispose();

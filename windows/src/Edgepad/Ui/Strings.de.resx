@@ -966,6 +966,9 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>Ablage&amp;kreis</value>
   </data>
+  <data name="Menu_SendToPhoneMenu" xml:space="preserve">
+    <value>„An das Handy senden“ im Rechtsklickmenü</value>
+  </data>
   <data name="Drop_SendTo" xml:space="preserve">
     <value>An {0} senden</value>
   </data>

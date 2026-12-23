@@ -966,6 +966,9 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>드롭 원(&amp;R)</value>
   </data>
+  <data name="Menu_SendToPhoneMenu" xml:space="preserve">
+    <value>오른쪽 클릭 메뉴에 휴대전화로 보내기</value>
+  </data>
   <data name="Drop_SendTo" xml:space="preserve">
     <value>{0}(으)로 보내기</value>
   </data>

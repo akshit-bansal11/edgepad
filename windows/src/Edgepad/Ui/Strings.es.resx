@@ -966,6 +966,9 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>&amp;Círculo para soltar</value>
   </data>
+  <data name="Menu_SendToPhoneMenu" xml:space="preserve">
+    <value>Enviar al teléfono en el menú contextual</value>
+  </data>
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Enviar a {0}</value>
   </data>
