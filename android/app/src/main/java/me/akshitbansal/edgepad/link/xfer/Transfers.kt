@@ -53,9 +53,11 @@ object Transfers {
     // Under receiveLock, so a receive never opens over a send that has just begun.
     private var sendBatches = 0
 
-    // The link that ran the last send batch, for Try again. Kept after the link is let go: its failed files go out
-    // again on that laptop's next link.
-    @Volatile private var lastSender: Link? = null
+    // The last send batch and the laptop it went to, for Try again. Kept after the link is let go: its failed files
+    // go out again on that laptop's next link.
+    @Volatile private var lastBatch: XferBatcher<SendItem>? = null
+
+    @Volatile private var lastIdentity = ""
     private val endReceive = Runnable { closeReceive(XferFailure.TIMED_OUT) }
 
     /** Brings the links in line with the laptops: a link that is gone is let go, a new connected one is taken. */
@@ -94,7 +96,7 @@ object Transfers {
             links[managed] = made
         }
         // A card with failures on it may gain or lose Try again as its laptop comes and goes.
-        if (lastSender != null) progress.republish()
+        if (lastBatch != null) progress.republish()
     }
 
     /** Whether `bigfiles` is in force with a laptop that named [laptopFeatures]: only when both ends name it. */
@@ -136,9 +138,10 @@ object Transfers {
 
     // The laptops place folders per session, so a folder's files on a new link go behind a new TEXT 50.
     private fun retryTarget(): Pair<Link, List<SendItem>>? {
-        val last = lastSender ?: return null
-        val now = retryLink(last, links.values, { it.identity }, { it.connected }) ?: return null
-        val failed = last.failed
+        val batch = lastBatch ?: return null
+        val last = links.values.firstOrNull { it.batch === batch }
+        val now = retryLink(last, lastIdentity, links.values, { it.identity }, { it.connected }) ?: return null
+        val failed = batch.failed
         val items =
             if (now === last) {
                 failed
@@ -187,7 +190,8 @@ object Transfers {
 
     // A send batch took the card: a receive running alongside stops feeding it.
     private fun sendBegan(link: Link) {
-        lastSender = link
+        lastBatch = link.batch
+        lastIdentity = link.identity
         synchronized(receiveLock) {
             sendBatches++
             receiveOpen = false
@@ -480,7 +484,7 @@ object Transfers {
         }
 
         /** The files of the last batch of this link that did not arrive. */
-        internal val failed: List<SendItem> get() = batcher.failed
+        internal val batch: XferBatcher<SendItem> get() = batcher
 
         private fun labelOf(uri: Uri) = uri.lastPathSegment ?: uri.toString()
 
@@ -822,7 +826,8 @@ internal fun <T> announceAgain(
             again.getOrPut(old) {
                 val told = FolderAnnouncement.parse(old.text)
                 // The bytes left are not known without reading every size again; 0 counts the files instead.
-                FolderNotice(if (told == null) old.text else FolderAnnouncement(left.getValue(old), 0, told.name).format())
+                val counted = told?.let { FolderAnnouncement(left.getValue(old), 0, it.name) }
+                FolderNotice(counted?.format() ?: old.text)
             }
         with(item, notice)
     }
@@ -836,19 +841,20 @@ internal fun <T> announceAgain(
 internal fun provenIdentity(laptop: Laptop): String = laptop.address
 
 /**
- * The link Try again sends on: [last] while it is connected, else the only connected one of the same identity, else
- * none.
+ * The link Try again sends on: [last], the one that ran the batch, while it is connected, else the only connected one
+ * of [lastIdentity], else none.
  */
 internal fun <L> retryLink(
-    last: L,
+    last: L?,
+    lastIdentity: String,
     links: Collection<L>,
     identity: (L) -> String,
     connected: (L) -> Boolean,
 ): L? =
-    if (connected(last)) {
+    if (last != null && connected(last)) {
         last
     } else {
-        links.filter { connected(it) && identity(it) == identity(last) }.singleOrNull()
+        links.filter { connected(it) && identity(it) == lastIdentity }.singleOrNull()
     }
 
 /**
