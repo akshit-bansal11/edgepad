@@ -17,6 +17,12 @@ internal enum SessionEnd
 
     /// <summary>The handshake never completed.</summary>
     NoHandshake,
+
+    /// <summary>
+    /// The phone only went quiet and this laptop ended the session: maybe lost, maybe lying idle with its screen off, so the
+    /// countdown waits <see cref="AutoLockMachine.SilentWaitMs"/> before it starts.
+    /// </summary>
+    Silent,
 }
 
 internal enum AutoLockState
@@ -24,6 +30,9 @@ internal enum AutoLockState
     Idle,
     Counting,
     Locked,
+
+    /// <summary>A silent phone, given time to be heard again before the countdown.</summary>
+    Waiting,
 }
 
 internal enum AutoLockVerdict
@@ -41,6 +50,9 @@ internal sealed class AutoLockMachine
 {
     public const long CountdownMs = 30_000;
 
+    /// <summary>With the 30 s of silence before it and <see cref="CountdownMs"/> after it, 2 minutes from the last word to the lock.</summary>
+    public const long SilentWaitMs = 60_000;
+
     /// <summary>A suspend this recent means the OS lock screen is already coming, so a lost link starts nothing.</summary>
     public const long SuspendWindowMs = 60_000;
 
@@ -50,6 +62,7 @@ internal sealed class AutoLockMachine
 
     private enum Trigger
     {
+        Silent,
         Lost,
         Cancel,
         Admitted,
@@ -61,15 +74,18 @@ internal sealed class AutoLockMachine
     /// <summary>The phone's CONTROL 15. Cleared on every admitted session, so a phone that never sends it never inherits another's.</summary>
     public bool Enabled { get; set; }
 
-    /// <summary>Only <see cref="SessionEnd.Lost"/>, with <see cref="Enabled"/> on and no suspend in the last minute, starts the countdown.</summary>
+    /// <summary>
+    /// Only <see cref="SessionEnd.Lost"/> and <see cref="SessionEnd.Silent"/>, with <see cref="Enabled"/> on and no suspend in the last
+    /// minute, start anything: the countdown for a lost link, the wait before it for a silent one.
+    /// </summary>
     public void OnSessionEnded(SessionEnd cause, long nowMs)
     {
         lock (gate)
         {
             var suspended = suspendedAt is { } at && nowMs - at < SuspendWindowMs;
-            if (cause == SessionEnd.Lost && Enabled && !suspended)
+            if (cause is SessionEnd.Lost or SessionEnd.Silent && Enabled && !suspended)
             {
-                Step(Trigger.Lost, nowMs);
+                Step(cause == SessionEnd.Lost ? Trigger.Lost : Trigger.Silent, nowMs);
             }
         }
     }
@@ -123,11 +139,16 @@ internal sealed class AutoLockMachine
     {
         switch (State, trigger)
         {
-            case (AutoLockState.Idle, Trigger.Lost):
+            case (AutoLockState.Idle, Trigger.Silent):
+                deadline = nowMs + SilentWaitMs;
+                State = AutoLockState.Waiting;
+                return AutoLockVerdict.None;
+            case (AutoLockState.Idle or AutoLockState.Waiting, Trigger.Lost):
+            case (AutoLockState.Waiting, Trigger.Tick) when nowMs >= deadline:
                 deadline = nowMs + CountdownMs;
                 State = AutoLockState.Counting;
                 return AutoLockVerdict.None;
-            case (AutoLockState.Counting, Trigger.Cancel or Trigger.Admitted):
+            case (AutoLockState.Counting or AutoLockState.Waiting, Trigger.Cancel or Trigger.Admitted):
             case (AutoLockState.Locked, Trigger.Admitted):
                 State = AutoLockState.Idle;
                 return AutoLockVerdict.None;

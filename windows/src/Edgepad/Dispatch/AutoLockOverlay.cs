@@ -49,7 +49,7 @@ internal sealed class AutoLock : IDisposable
     public void Admitted(string address)
     {
         named = null;
-        if (machine.State != AutoLockState.Counting || IsLost(address))
+        if (machine.State is not (AutoLockState.Counting or AutoLockState.Waiting) || IsLost(address))
         {
             machine.OnLinkBack();
         }
@@ -66,7 +66,7 @@ internal sealed class AutoLock : IDisposable
     public void Named(string address)
     {
         named = address;
-        if (machine.State == AutoLockState.Counting && IsLost(address))
+        if (machine.State is AutoLockState.Counting or AutoLockState.Waiting && IsLost(address))
         {
             machine.OnMouseMoved();
         }
@@ -78,7 +78,7 @@ internal sealed class AutoLock : IDisposable
     /// <summary>A session ended; only <see cref="SessionEnd.Lost"/> with the switch on starts the countdown.</summary>
     public void Ended(string address, SessionEnd cause)
     {
-        if (screenLocked || cause != SessionEnd.Lost)
+        if (screenLocked || cause is not (SessionEnd.Lost or SessionEnd.Silent))
         {
             return;
         }
@@ -91,6 +91,24 @@ internal sealed class AutoLock : IDisposable
             Log.Write("Auto-lock: the phone's link was lost, locking in 30 s unless cancelled");
             ShowIfCounting();
         }
+        else if (machine.State == AutoLockState.Waiting)
+        {
+            Log.Write("Auto-lock: the phone went quiet; the countdown starts in 60 s unless it is heard again");
+            _ = Task.Delay(TimeSpan.FromMilliseconds(AutoLockMachine.SilentWaitMs + 100)).ContinueWith(_ => AfterSilence(), TaskScheduler.Default);
+        }
+    }
+
+    // The wait over a silent phone ran out. A timer left from an earlier wait finds a later deadline, or nothing, and does nothing.
+    private void AfterSilence()
+    {
+        if (screenLocked)
+        {
+            machine.OnMouseMoved();
+            return;
+        }
+
+        _ = machine.Poll(Now);
+        ShowIfCounting();
     }
 
     /// <summary>

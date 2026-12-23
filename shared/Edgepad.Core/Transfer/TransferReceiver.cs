@@ -39,6 +39,8 @@ internal sealed class TransferReceiver : IDisposable
     private readonly Action<FolderAnnouncement>? folderAnnounced;
     private readonly int maxFolderFiles;
     private Active? active;
+    private readonly long inlineHashBytes;
+    private readonly Action<Action> background;
 
     // The folders taken, by their name on the wire (the first segment): the name each was given here and the files taken. Every one
     // is kept, not only the last: Try again can send a file of an earlier folder after a later one was announced. A folder
@@ -68,8 +70,12 @@ internal sealed class TransferReceiver : IDisposable
         Func<string, string?>? volumeFormat = null,
         Func<bool>? folders = null,
         Action<FolderAnnouncement>? folderAnnounced = null,
-        int maxFolderFiles = WirePath.MaxFiles)
+        int maxFolderFiles = WirePath.MaxFiles,
+        long inlineHashBytes = 32L * 1024 * 1024,
+        Action<Action>? background = null)
     {
+        this.inlineHashBytes = inlineHashBytes;
+        this.background = background ?? (work => _ = Task.Run(work));
         this.folders = folders ?? (() => false);
         this.folderAnnounced = folderAnnounced;
         this.maxFolderFiles = maxFolderFiles;
@@ -89,6 +95,20 @@ internal sealed class TransferReceiver : IDisposable
         this.failed = failed;
         clock = now ?? (() => DateTimeOffset.UtcNow);
         Purge(clock());
+    }
+
+    /// <summary>
+    /// Whether the file arriving is quiet on purpose: held by either end, or its part is still being read for a resume.
+    /// </summary>
+    public bool Held
+    {
+        get
+        {
+            lock (gate)
+            {
+                return active is { } a && (a.HeldSince is not null || a.Preparing);
+            }
+        }
     }
 
     /// <summary>Whether a file is arriving.</summary>
@@ -301,6 +321,11 @@ internal sealed class TransferReceiver : IDisposable
             }
 
             // Short of the size is not a bad file, it is not all of it yet: say where it stands and let the sender go on.
+            if (a.Preparing)
+            {
+                return true;
+            }
+
             if (a.Held != a.Size)
             {
                 Reply(a.Id, XferCode.Progress, a.Held);
@@ -345,7 +370,7 @@ internal sealed class TransferReceiver : IDisposable
                 case (byte)XferCode.Resume:
                     SetHold(a, peer: false);
                     a.LastChunk = clock();
-                    if (!a.Paused)
+                    if (!a.Paused && !a.Preparing)
                     {
                         Reply(a.Id, XferCode.Ready, a.Held);
                     }
@@ -393,6 +418,13 @@ internal sealed class TransferReceiver : IDisposable
 
             SetHold(a, own: false);
             a.LastChunk = clock();
+
+            // The part is still being read: its end says RESUME and READY.
+            if (a.Preparing)
+            {
+                return true;
+            }
+
             Reply(a.Id, XferCode.Resume, a.Held);
             if (!a.PeerPaused)
             {
@@ -513,7 +545,7 @@ internal sealed class TransferReceiver : IDisposable
     /// </summary>
     private void DropIfIdle()
     {
-        if (active is not { } a)
+        if (active is not { } a || a.Preparing)
         {
             return;
         }
@@ -595,24 +627,10 @@ internal sealed class TransferReceiver : IDisposable
                 file.Position = (long)known.Count * blockBytes;
             }
 
-            // What is held is hashed again from disk: the digest at the far end is of the whole file, not of this run.
-            var buffer = new byte[64 * 1024];
-            int read;
-            while ((read = file.Read(buffer)) > 0)
-            {
-                if (hasher is null)
-                {
-                    hash.AppendData(buffer.AsSpan(0, read));
-                }
-                else
-                {
-                    hasher.Append(buffer.AsSpan(0, read));
-                }
-            }
-
-            sidecar = hasher is null ? null : PartSidecar.Create(partPath, hasher.Done);
+            // What is held is hashed again from disk: the digest at the far end is of the whole file, not of this run. That
+            // can be gigabytes, so a big read runs off the session's read thread, which must go on answering the phone.
             var held = (ulong)file.Length;
-            active = new Active(begin.Id, begin.Size, name, partPath, file, hash)
+            var made = new Active(begin.Id, begin.Size, name, partPath, file, hash)
             {
                 Key = key,
                 Folder = folder,
@@ -621,8 +639,25 @@ internal sealed class TransferReceiver : IDisposable
                 Reported = held,
                 LastChunk = clock(),
                 Blocks = hasher,
-                Sidecar = sidecar,
+                Preparing = file.Length - file.Position > inlineHashBytes,
             };
+            if (made.Preparing)
+            {
+                active = made;
+
+                // PAUSED stops the phone's wait for READY from running out; RESUME and READY follow the read.
+                Reply(begin.Id, XferCode.Paused, held);
+                background(() => Prepare(made));
+                return;
+            }
+
+            while (made.ReadHeld())
+            {
+            }
+
+            sidecar = hasher is null ? null : PartSidecar.Create(partPath, hasher.Done);
+            made.Sidecar = sidecar;
+            active = made;
             Reply(begin.Id, XferCode.Ready, held);
         }
         catch
@@ -633,6 +668,47 @@ internal sealed class TransferReceiver : IDisposable
             sidecar?.Dispose();
             active = null;
             throw;
+        }
+    }
+
+    // Reads the part held into the digest, then answers. A cancel or an ended session abandons it between two reads.
+    private void Prepare(Active a)
+    {
+        try
+        {
+            while (a.ReadHeld())
+            {
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            lock (gate)
+            {
+                if (ReferenceEquals(active, a))
+                {
+                    Finish(deletePart: false);
+                    Fail(a.Id, a.Name, XferCode.WriteFailed);
+                }
+            }
+
+            return;
+        }
+
+        lock (gate)
+        {
+            if (!ReferenceEquals(active, a))
+            {
+                return;
+            }
+
+            a.Preparing = false;
+            a.Sidecar = a.Blocks is null ? null : PartSidecar.Create(a.PartPath, a.Blocks.Done);
+            a.LastChunk = clock();
+            if (!a.Paused)
+            {
+                Reply(a.Id, XferCode.Resume, a.Held);
+                Reply(a.Id, XferCode.Ready, a.Held);
+            }
         }
     }
 
@@ -695,6 +771,7 @@ internal sealed class TransferReceiver : IDisposable
         }
 
         active = null;
+        a.Abandon();
         a.Watch?.Dispose();
         try
         {
@@ -794,7 +871,52 @@ internal sealed class TransferReceiver : IDisposable
         public BlockHasher? Blocks { get; init; }
 
         /// <summary>Where the finished blocks' digests are kept for a resume; null in the plain scheme or when it could not be written.</summary>
-        public PartSidecar? Sidecar { get; init; }
+        public PartSidecar? Sidecar { get; set; }
+
+        /// <summary>The part is still being read for a resume: no chunk is taken and READY is owed. Under the receiver's gate.</summary>
+        public bool Preparing { get; set; }
+
+        private readonly Lock reading = new();
+        private readonly byte[] buffer = new byte[64 * 1024];
+        private bool abandoned;
+
+        /// <summary>Takes one buffer of what is held into the digest; false at its end, or once abandoned.</summary>
+        public bool ReadHeld()
+        {
+            lock (reading)
+            {
+                if (abandoned)
+                {
+                    return false;
+                }
+
+                var read = File.Read(buffer);
+                if (read <= 0)
+                {
+                    return false;
+                }
+
+                if (Blocks is null)
+                {
+                    Hash.AppendData(buffer.AsSpan(0, read));
+                }
+                else
+                {
+                    Blocks.Append(buffer.AsSpan(0, read));
+                }
+
+                return true;
+            }
+        }
+
+        /// <summary>No read after this returns, so the file and the digests may be closed.</summary>
+        public void Abandon()
+        {
+            lock (reading)
+            {
+                abandoned = true;
+            }
+        }
 
         public ulong Held { get; set; }
 

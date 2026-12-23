@@ -616,6 +616,45 @@ public sealed class TransferTests : IDisposable
         Assert.Equal([("c.bin", XferCode.Cancelled)], failed);
     }
 
+    [Fact]
+    public void ABigPartIsReadOffTheReadThreadWithTheSenderHeld()
+    {
+        var work = new List<Action>();
+        using var slow = SlowReceiver(work);
+
+        slow.Take(new XferBegin(1, 1000, "big.bin"));
+
+        Assert.Equal([new XferStatus(1, (byte)XferCode.Paused, 100)], replies);
+        Assert.True(slow.Held);
+        work.ForEach(run => run());
+        Assert.False(slow.Held);
+        Assert.Equal(
+            [new XferStatus(1, (byte)XferCode.Resume, 100), new XferStatus(1, (byte)XferCode.Ready, 100)],
+            replies.Skip(1));
+    }
+
+    [Fact]
+    public void ACancelWhileThePartIsReadEndsIt()
+    {
+        var work = new List<Action>();
+        using var slow = SlowReceiver(work);
+        slow.Take(new XferBegin(1, 1000, "big.bin"));
+
+        slow.Take(new XferStatus(1, (byte)XferCode.Cancelled, 0));
+        work.ForEach(run => run());
+
+        Assert.Single(replies);
+        Assert.False(slow.Busy);
+    }
+
+    // Every part counts as big, and its read waits in the list.
+    private TransferReceiver SlowReceiver(List<Action> work)
+    {
+        Directory.CreateDirectory(Partial);
+        File.WriteAllBytes(Path.Combine(Partial, "big.bin.1000.part"), new byte[100]);
+        return new TransferReceiver(Destination, Partial, replies.Add, freeSpace: _ => Plenty, inlineHashBytes: 0, background: work.Add);
+    }
+
     private TransferReceiver NewReceiver(Func<string, long>? freeSpace = null) =>
         new(
             Destination,

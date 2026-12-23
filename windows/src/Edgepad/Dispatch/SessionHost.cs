@@ -419,7 +419,7 @@ internal sealed class SessionHost(
             }
         }
 
-        autoLock.Ended(session.Address, EndOf(admitted, wasConnected, session.SaidGoodbye, session.HungUp));
+        autoLock.Ended(session.Address, EndOf(admitted, wasConnected, session.SaidGoodbye, session.HungUp, session.WentSilent));
         onEnded(() => admission.Ended(session));
         if (wasConnected)
         {
@@ -431,11 +431,12 @@ internal sealed class SessionHost(
     /// How a session ended, for auto-lock. Only the connected phone's link dropping with no GOODBYE and no hang-up from this
     /// laptop is <see cref="SessionEnd.Lost"/>. A hang-up (a forgotten phone, a hold, quitting) counts as refused.
     /// </summary>
-    internal static SessionEnd EndOf(bool admitted, bool wasConnected, bool saidGoodbye, bool hungUp) =>
+    internal static SessionEnd EndOf(bool admitted, bool wasConnected, bool saidGoodbye, bool hungUp, bool silent = false) =>
         !admitted ? SessionEnd.NoHandshake
         : !wasConnected ? SessionEnd.Replaced
         : saidGoodbye ? SessionEnd.Goodbye
         : hungUp ? SessionEnd.Refused
+        : silent ? SessionEnd.Silent
         : SessionEnd.Lost;
 
     /// <summary>

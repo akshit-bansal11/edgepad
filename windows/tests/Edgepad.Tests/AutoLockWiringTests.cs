@@ -21,6 +21,15 @@ public sealed class AutoLockWiringTests
     }
 
     [Fact]
+    public void ASilentPhoneIsWaitedForAndABrokenLinkIsNot()
+    {
+        var silent = SessionHost.EndOf(admitted: true, wasConnected: true, saidGoodbye: false, hungUp: false, silent: true);
+
+        Assert.Equal(SessionEnd.Silent, silent);
+        Assert.Equal(SessionEnd.Lost, SessionHost.EndOf(admitted: true, wasConnected: true, saidGoodbye: false, hungUp: false));
+    }
+
+    [Fact]
     public void AGoodbyeNeverCounts()
     {
         Assert.Equal(SessionEnd.Goodbye, SessionHost.EndOf(admitted: true, wasConnected: true, saidGoodbye: true, hungUp: false));

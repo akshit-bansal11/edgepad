@@ -10,6 +10,39 @@ public sealed class AutoLockMachineTests
     private readonly AutoLockMachine machine = new() { Enabled = true };
 
     [Fact]
+    public void ASilentPhoneIsWaitedForBeforeTheCountdown()
+    {
+        machine.OnSessionEnded(SessionEnd.Silent, Start);
+
+        Assert.Equal(AutoLockState.Waiting, machine.State);
+        Assert.Equal(AutoLockVerdict.None, machine.Poll(Start + AutoLockMachine.SilentWaitMs - 1));
+        Assert.Equal(AutoLockState.Waiting, machine.State);
+        var counting = Start + AutoLockMachine.SilentWaitMs;
+        Assert.Equal(AutoLockVerdict.None, machine.Poll(counting));
+        Assert.Equal(30, machine.SecondsLeft(counting));
+        Assert.Equal(AutoLockVerdict.Lock, machine.Poll(counting + AutoLockMachine.CountdownMs));
+    }
+
+    [Fact]
+    public void ASilentPhoneHeardAgainNeverLocks()
+    {
+        machine.OnSessionEnded(SessionEnd.Silent, Start);
+        machine.OnLinkBack();
+
+        Assert.Equal(AutoLockState.Idle, machine.State);
+        Assert.Equal(AutoLockVerdict.None, machine.Poll(Start + AutoLockMachine.SilentWaitMs));
+    }
+
+    [Fact]
+    public void ALinkThatBreaksWhileWaitingCountsAtOnce()
+    {
+        machine.OnSessionEnded(SessionEnd.Silent, Start);
+        machine.OnSessionEnded(SessionEnd.Lost, Start + 1);
+
+        Assert.Equal(AutoLockState.Counting, machine.State);
+    }
+
+    [Fact]
     public void GoodbyeNeverCounts()
     {
         machine.OnSessionEnded(SessionEnd.Goodbye, Start);

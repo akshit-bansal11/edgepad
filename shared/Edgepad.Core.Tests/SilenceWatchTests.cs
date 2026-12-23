@@ -38,6 +38,33 @@ public sealed class SilenceWatchTests
     }
 
     [Fact]
+    public void AHeldTransferMayBeQuietUpToItsBound()
+    {
+        long now = 0;
+        var fired = 0;
+        var held = true;
+        using var watch = new SilenceWatch(Limit, () => fired++, () => now, held: () => held, heldLimit: TimeSpan.FromMinutes(10));
+        now = 300_000;
+        Assert.False(watch.Check());
+
+        // Let go: the limit starts again, so the sender has time to go on.
+        held = false;
+        now = 330_000;
+        Assert.False(watch.Check());
+        now = 330_001;
+        Assert.True(watch.Check());
+    }
+
+    [Fact]
+    public void AHoldPastItsBoundFires()
+    {
+        long now = 0;
+        using var watch = new SilenceWatch(Limit, () => { }, () => now, held: () => true, heldLimit: TimeSpan.FromMinutes(10));
+        now = 600_001;
+        Assert.True(watch.Check());
+    }
+
+    [Fact]
     public void DisposeStopsTheTimer()
     {
         var fired = 0;

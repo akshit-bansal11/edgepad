@@ -117,6 +117,11 @@ internal sealed class Session(
     /// <summary>The phone sent GOODBYE: the user disconnected or the app is closing, so its end is never a lost link.</summary>
     internal bool SaidGoodbye => saidGoodbye;
 
+    /// <summary>The phone stopped sending and this end closed the session: not the same as a link that broke, see auto-lock.</summary>
+    internal bool WentSilent => wentSilent;
+
+    private volatile bool wentSilent;
+
     /// <summary>This laptop ended the session on purpose (<see cref="HangUp"/>), so its end is never a lost link.</summary>
     internal bool HungUp => hungUp;
 
@@ -174,7 +179,7 @@ internal sealed class Session(
 
             // A vanished peer holds the blocked read for minutes; Dispose from the timer's thread closes the link and wakes it.
             // Started before the first sends, so a phone gone already cannot hold them up either.
-            using var silence = new SilenceWatch(SilenceWatch.PhoneSilence, () => { Log.Write($"Session with {address} ended: no frame for 30 s"); Dispose(); }, every: TimeSpan.FromSeconds(5));
+            using var silence = new SilenceWatch(SilenceWatch.PhoneSilence, () => { Log.Write($"Session with {address} ended: no frame for 30 s"); wentSilent = true; Dispose(); }, every: TimeSpan.FromSeconds(5));
 
             // The injector runs on this read thread, the one that sends PONG, so the frames stay in order. No first
             // message: a phone that never hears INPUT_STATE reads "ok".
@@ -286,7 +291,9 @@ internal sealed class Session(
                 Log.Write($"Transfer socket of {address} closed: no frame for 30 s");
                 Dispose();
             },
-            every: TimeSpan.FromSeconds(5));
+            every: TimeSpan.FromSeconds(5),
+            held: () => live.ReceiveHeld,
+            heldLimit: TransferLimits.PauseCap + Handshake.BulkSilenceLimit);
         while (true)
         {
             var frame = frames.ReadFrame();
@@ -326,6 +333,9 @@ internal sealed class Session(
             }
         }
     }
+
+    /// <summary>A file arriving is held, by either end or while its part is read, so its transfer socket is quiet on purpose.</summary>
+    private bool ReceiveHeld => receiver?.Held == true;
 
     /// <summary>A file-transfer frame from either socket. Only these four and TEXT 50 reach here, and the receiver and sender hold their own locks.</summary>
     internal void TakeTransfer(Frame frame) => _ = frame switch
