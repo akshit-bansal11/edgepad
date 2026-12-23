@@ -81,14 +81,21 @@ public final class AutoLockMachine {
     /// A wait over a silent phone ran out and the countdown has started: show it.
     public var waitOver: (() -> Void)?
 
-    /// Milliseconds this Mac has spent asleep, from any starting point: what the wall clock gains on the uptime.
-    private let asleep: () -> Int64
-    private var asleepAtWait: Int64 = 0
+    /// Milliseconds this Mac has spent asleep, from any starting point, never by the wall clock, which is set and synced.
+    /// Nil when the clocks cannot be read, which counts as no sleep, so the lock still happens.
+    private let asleep: () -> Int64?
+    private var asleepAtWait: Int64?
+
+    /// CLOCK_MONOTONIC_RAW, which advances during sleep, less CLOCK_UPTIME_RAW, which does not (clock_gettime(3)).
+    public static func systemAsleepMs() -> Int64? {
+        let all = clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)
+        let awake = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
+        guard all != 0, awake != 0 else { return nil }
+        return (Int64(clamping: all) - Int64(clamping: awake)) / 1_000_000
+    }
 
     public init(
-        asleep: @escaping () -> Int64 = {
-            Int64((Date().timeIntervalSince1970 - ProcessInfo.processInfo.systemUptime) * 1000)
-        },
+        asleep: @escaping () -> Int64?,
         clock: @escaping () -> Int64 = { Int64(ProcessInfo.processInfo.systemUptime * 1000) },
         after: @escaping After = { seconds, work in
             let item = DispatchWorkItem(block: work)
@@ -116,7 +123,7 @@ public final class AutoLockMachine {
         guard state == .waiting else { return }
         // The Mac slept during the wait, so the time left over is stale and the lock screen has already been. A later
         // lost link counts again.
-        guard asleep() - asleepAtWait < 5_000 else {
+        if let before = asleepAtWait, let after = asleep(), after - before >= 5_000 {
             disarm()
             state = .idle
             return
@@ -201,7 +208,7 @@ public final class AutoLockMachine {
 /// The app's side of the machine: which phone was lost, so only that phone coming back cancels the countdown, and the
 /// cause each session's end is given.
 public final class AutoLockWatch {
-    public let machine = AutoLockMachine()
+    public let machine = AutoLockMachine(asleep: AutoLockMachine.systemAsleepMs)
     private var lostAddress: String?
     /// The address the phone in use has on a network link, by its TEXT LINK_ID, and that of the lost one.
     private var networkAddress: String?

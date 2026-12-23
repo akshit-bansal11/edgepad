@@ -15,7 +15,7 @@ namespace Edgepad.Dispatch;
 /// </summary>
 internal sealed class AutoLock : IDisposable
 {
-    private readonly AutoLockMachine machine = new(asleep: () => Environment.TickCount64 - ShutdownCountdown.AwakeMs());
+    private readonly AutoLockMachine machine = new(ShutdownCountdown.AsleepMs);
     private readonly Lock gate = new();
 
     // Under gate: an overlay thread is up.

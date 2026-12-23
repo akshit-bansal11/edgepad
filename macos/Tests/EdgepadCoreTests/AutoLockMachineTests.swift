@@ -6,7 +6,7 @@ final class AutoLockMachineTests: XCTestCase {
     private static let start: Int64 = 1_000_000
     private static let countdown = AutoLockMachine.countdownMs
 
-    private let machine = AutoLockMachine()
+    private let machine = AutoLockMachine(asleep: { 0 })
 
     override func setUp() {
         super.setUp()
@@ -125,6 +125,7 @@ final class AutoLockWatchTests: XCTestCase {
         var timers: [() -> Void] = []
         var live = 0
         let quiet = AutoLockMachine(
+            asleep: { 0 },
             clock: { now },
             after: { _, work in
                 timers.append(work)
@@ -177,6 +178,24 @@ final class AutoLockWatchTests: XCTestCase {
         slept = 5_000
         timers[1]()
         XCTAssertEqual(waiting.state, .idle)
+    }
+
+    func testAClockThatCannotBeReadOrAJumpWithNoSleepStillLocks() {
+        for slept: Int64? in [nil, 7_000] {
+            var timers: [() -> Void] = []
+            let late = Self.now + AutoLockMachine.silentWaitMs + 3_600_000
+            let waiting = AutoLockMachine(
+                asleep: { slept },
+                clock: { late },
+                after: { _, work in
+                    timers.append(work)
+                    return {}
+                })
+            waiting.enabled = true
+            waiting.onSessionEnded(.silent, nowMs: Self.now)
+            timers[0]()
+            XCTAssertEqual(waiting.poll(nowMs: late + AutoLockMachine.countdownMs), .lock)
+        }
     }
 
     func testTheSamePhoneComingBackCancelsWhateverItsCase() {

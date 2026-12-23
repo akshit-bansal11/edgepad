@@ -67,14 +67,15 @@ internal sealed class AutoLockMachine
     private readonly Func<TimeSpan, Action, Action> after;
     private Action? cancelWait;
 
-    // Milliseconds this laptop has spent asleep, from any starting point: what the clock that runs through a sleep gains on
-    // the one that stops. The default suits Linux, where the tick count stops; Windows passes its own.
-    private readonly Func<long> asleep;
-    private long asleepAtWait;
+    // Milliseconds this laptop has spent asleep, from any starting point: what a monotonic clock that runs through a sleep
+    // gains on one that stops, never the wall clock, which is set and synced. Null when the clocks cannot be read, which
+    // counts as no sleep, so the lock still happens.
+    private readonly Func<long?> asleep;
+    private long? asleepAtWait;
 
-    public AutoLockMachine(Func<long>? clock = null, Func<TimeSpan, Action, Action>? after = null, Func<long>? asleep = null)
+    public AutoLockMachine(Func<long?> asleep, Func<long>? clock = null, Func<TimeSpan, Action, Action>? after = null)
     {
-        this.asleep = asleep ?? (() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - Environment.TickCount64);
+        this.asleep = asleep;
         this.clock = clock ?? (() => Environment.TickCount64);
         this.after = after ?? OnTimer;
     }

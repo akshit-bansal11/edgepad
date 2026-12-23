@@ -7,7 +7,7 @@ public sealed class AutoLockMachineTests
 {
     private const long Start = 1_000_000;
 
-    private readonly AutoLockMachine machine = new() { Enabled = true };
+    private readonly AutoLockMachine machine = new(() => 0L) { Enabled = true };
 
     // A machine whose wait is run by hand: each armed timer, and whether it was cancelled.
     private sealed class Waits
@@ -17,20 +17,20 @@ public sealed class AutoLockMachineTests
         public Waits()
         {
             Machine = new AutoLockMachine(
+                () => Asleep,
                 () => Now,
                 (_, run) =>
                 {
                     var cancelled = new bool[1];
                     armed.Add((run, cancelled));
                     return () => cancelled[0] = true;
-                },
-                () => Asleep)
+                })
             { Enabled = true, WaitOver = () => Over++ };
         }
 
         public long Now { get; set; } = Start;
 
-        public long Asleep { get; set; }
+        public long? Asleep { get; set; } = 0;
 
         public int Over { get; private set; }
 
@@ -68,6 +68,32 @@ public sealed class AutoLockMachineTests
 
         Assert.Equal(AutoLockState.Idle, waits.Machine.State);
         Assert.Equal(0, waits.Over);
+    }
+
+    // The wall clock is no input: however late the timer is by the other clock, only time asleep ends the wait.
+    [Fact]
+    public void AClockJumpWithNoSleepStillEndsInALock()
+    {
+        var waits = new Waits { Asleep = 7000 };
+        waits.Machine.OnSessionEnded(SessionEnd.Silent, Start);
+        waits.Now = Start + AutoLockMachine.SilentWaitMs + 3_600_000;
+        waits.Fire(0);
+
+        Assert.Equal(AutoLockVerdict.Lock, waits.Machine.Poll(waits.Now + AutoLockMachine.CountdownMs));
+    }
+
+    [Theory]
+    [InlineData(null, 9000L)]
+    [InlineData(9000L, null)]
+    public void AClockThatCannotBeReadStillLocks(long? atWait, long? atEnd)
+    {
+        var waits = new Waits { Asleep = atWait };
+        waits.Machine.OnSessionEnded(SessionEnd.Silent, Start);
+        waits.Asleep = atEnd;
+        waits.Now = Start + AutoLockMachine.SilentWaitMs;
+        waits.Fire(0);
+
+        Assert.Equal(AutoLockVerdict.Lock, waits.Machine.Poll(waits.Now + AutoLockMachine.CountdownMs));
     }
 
     [Fact]

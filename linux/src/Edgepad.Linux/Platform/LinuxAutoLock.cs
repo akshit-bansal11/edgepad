@@ -1,3 +1,4 @@
+using Edgepad.Native;
 using Edgepad.Security;
 using Edgepad.Ui;
 
@@ -10,7 +11,7 @@ namespace Edgepad.Platform;
 /// </summary>
 internal sealed class LinuxAutoLock(AutoLockMachine machine, Action showCountdown)
 {
-    private static readonly AutoLockMachine SharedMachine = new();
+    private static readonly AutoLockMachine SharedMachine = new(Libc.AsleepMs);
 
     // Locking is logind's: without loginctl nothing can lock, and autolock is not offered.
     private static readonly Lazy<bool> CanLock = new(() => Proc.Run("loginctl", ["--version"]) is { ExitCode: 0 });

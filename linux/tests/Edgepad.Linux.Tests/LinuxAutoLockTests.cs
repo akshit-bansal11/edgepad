@@ -10,7 +10,7 @@ public sealed class LinuxAutoLockTests
 {
     private const string Phone = "AA:BB:CC:DD:EE:FF";
 
-    private readonly AutoLockMachine machine = new() { Enabled = true };
+    private readonly AutoLockMachine machine = new(() => 0L) { Enabled = true };
     private readonly LinuxAutoLock autoLock;
     private int shown;
 

@@ -9,7 +9,7 @@ public sealed class AutoLockWiringTests
 {
     private static AutoLockState After(bool admitted, bool wasConnected, bool saidGoodbye, bool hungUp)
     {
-        var machine = new AutoLockMachine { Enabled = true };
+        var machine = new AutoLockMachine(() => 0L) { Enabled = true };
         machine.OnSessionEnded(SessionHost.EndOf(admitted, wasConnected, saidGoodbye, hungUp), 0);
         return machine.State;
     }
