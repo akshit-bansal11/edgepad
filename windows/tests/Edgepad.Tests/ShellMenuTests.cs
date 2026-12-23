@@ -48,6 +48,6 @@ public sealed class ShellMenuTests
         Assert.Equal(TimeSpan.Zero, gather.Due(Start + SendGather.Longest));
         var (paths, skipped, over) = gather.Take();
         Assert.Equal(SendPipe.MaxFiles, paths.Count);
-        Assert.Equal(5, skipped);
+        Assert.Equal(5, over);
     }
 }
