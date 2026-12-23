@@ -49,7 +49,6 @@ object AccessibilityScreen {
                         Motion.removed = it
                     },
                 )
-
             }
             with(GestureScreen) { airMouse(ui, settings) }
         }

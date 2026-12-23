@@ -7,9 +7,9 @@ import android.graphics.drawable.LayerDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import android.widget.TextView
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Sounds
 import me.akshitbansal.edgepad.Space
@@ -64,17 +64,29 @@ internal class FolderChips(
 
     private fun draw(list: List<MacroFolder>) {
         shown = list
-        // A chip tapped draws the row again: the keyboard's focus and the screen reader's stay on the same place.
-        val row = (0 until chips.childCount).map(chips::getChildAt)
-        val focused = row.indexOfFirst { it.isFocused }
-        val read = row.indexOfFirst { it.isAccessibilityFocused }
         chips.removeAllViews()
         view.visibility = if (list.isEmpty()) View.GONE else View.VISIBLE
         if (list.isEmpty()) return
         addChip(ui.string(R.string.macros_all), null, 0)
         list.forEachIndexed { at, folder -> addChip(folder.name, folder, at + 1) }
-        chips.getChildAt(focused)?.requestFocus()
-        chips.getChildAt(read)?.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
+        dress()
+    }
+
+    /** Shows which chip is chosen, on the chips already there: the keyboard's and a screen reader's focus stay. */
+    private fun dress() {
+        val list = shown ?: return
+        for (number in 0 until chips.childCount) {
+            val chip = chips.getChildAt(number) as TextView
+            val on = number == selected
+            ui.fillChip(chip, false, on)
+            chip.isSelected = on
+            val folder = list.getOrNull(number - 1)
+            if (folder?.scene == true) {
+                val icon = SceneIcon.of(icons.of(laptop, folder.name))
+                val play = icon?.let { sceneGlyph(it, on) } ?: scenePlay(on)
+                chip.setCompoundDrawablesRelative(play, null, null, null)
+            }
+        }
     }
 
     private fun addChip(
@@ -82,13 +94,8 @@ internal class FolderChips(
         folder: MacroFolder?,
         number: Int,
     ) {
-        val on = number == selected
-        val chip = ui.chip(label, false, on) { select(number) }
-        chip.isSelected = on
+        val chip = ui.chip(label) { select(number) }
         if (folder?.scene == true) {
-            val icon = SceneIcon.of(icons.of(laptop, folder.name))
-            val play = icon?.let { sceneGlyph(it, on) } ?: scenePlay(on)
-            chip.setCompoundDrawablesRelative(play, null, null, null)
             chip.compoundDrawablePadding = ui.dp(Space.XS)
             chip.contentDescription = ui.string(R.string.macros_scene_chip, folder.name)
             // A tap runs the scene, every macro in it; a hold offers the rest ([SceneSheet]).
@@ -112,7 +119,7 @@ internal class FolderChips(
     /** A chip was tapped: it shows as chosen and the grid is told. */
     private fun select(number: Int) {
         selected = number
-        shown?.let(::draw)
+        dress()
         onSelect(number)
     }
 
@@ -132,7 +139,7 @@ internal class FolderChips(
                 onShow = { select(number) },
                 onIcon = {
                     icons.set(laptop, name, it)
-                    shown?.let(::draw)
+                    dress()
                 },
             ).also { it.show(owner) }
     }

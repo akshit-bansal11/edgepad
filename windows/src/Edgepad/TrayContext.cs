@@ -402,7 +402,7 @@ internal sealed partial class TrayContext : ApplicationContext
             dropCircleRow.Checked = dropCircleSetting.Enabled;
             sendMenuRow.Checked = sendMenuSetting.Enabled;
             wakeRow.Checked = wakeSetting.Enabled;
-            transfersRow.Available = toast.CanReveal;
+            transfersRow.Available = toast?.CanReveal == true;
             developerRow.Checked = integrations.Settings.Flag(IntegrationSettings.Developer);
             securityRow.Hint = SecurityWindow.LevelName(pin.Level);
             RefreshAdminRows();

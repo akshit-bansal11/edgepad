@@ -399,23 +399,32 @@ class Ui(
         danger: Boolean,
         accent: Boolean,
         onClick: () -> Unit,
-    ): TextView {
-        val ink =
+    ): TextView =
+        text(label, Type.VALUE, palette.ink, face = Type.bold).apply {
+            gravity = Gravity.CENTER
+            minHeight = dp(Space.TOUCH)
+            fillChip(this, danger, accent)
+            tappable(this, CHIP_DP / 2, onClick)
+        }
+
+    /** Gives a [chip] its colours, again when what it shows changes, so the view and the focus on it stay. */
+    fun fillChip(
+        chip: TextView,
+        danger: Boolean,
+        accent: Boolean,
+    ) {
+        chip.setTextColor(
             when {
                 accent -> palette.onAccent
                 danger -> palette.danger
                 else -> palette.ink
-            }
+            },
+        )
         val fill = if (accent) palette.accent else palette.faint
-        return text(label, Type.VALUE, ink, face = Type.bold).apply {
-            gravity = Gravity.CENTER
-            minHeight = dp(Space.TOUCH)
-            val inset = (dp(Space.TOUCH) - dp(CHIP_DP)) / 2
-            background = InsetDrawable(rounded(fill, CHIP_DP / 2), 0, inset, 0, inset)
-            // After the background: a drawable with insets resets the view's padding to those insets.
-            setPadding(dp(Space.L), 0, dp(Space.L), 0)
-            tappable(this, CHIP_DP / 2, onClick)
-        }
+        val inset = (dp(Space.TOUCH) - dp(CHIP_DP)) / 2
+        chip.background = InsetDrawable(rounded(fill, CHIP_DP / 2), 0, inset, 0, inset)
+        // After the background: a drawable with insets resets the view's padding to those insets.
+        chip.setPadding(dp(Space.L), 0, dp(Space.L), 0)
     }
 
     /**
