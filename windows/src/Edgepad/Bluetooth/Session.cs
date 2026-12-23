@@ -397,6 +397,18 @@ internal sealed class Session(
     /// <summary>Stops the file arriving and tells the phone. False when none arrives.</summary>
     internal bool StopReceive() => receiver?.Cancel() == true;
 
+    // Sends FEATURES again; null until the first one went.
+    private volatile Action? resendFeatures;
+
+    /// <summary>A notification switch moved in the tray. From the UI thread, which a slow link must not hold.</summary>
+    internal void NotifyChanged()
+    {
+        if (resendFeatures is { } resend)
+        {
+            _ = Task.Run(resend);
+        }
+    }
+
     /// <summary>The phone's SET NOTIFY: forwards this laptop's notifications while it is 1.</summary>
     internal void SetNotify(bool on) => notifications?.SetPhone(on);
 
@@ -549,40 +561,35 @@ internal sealed class Session(
             features.Add(Feature.Clipboard);
         }
 
-        // Notifications, both ways, each behind its own tray switch, named only while it is on; a switch turned on while
-        // linked reaches FEATURES at the next connection, as the clipboard's does. Each switch is read again for every
-        // notification, so turning one off holds at once. Nothing from a notification is logged.
+        // Notifications, both ways, each behind its own tray switch, named only while it is on: a switch moved while linked
+        // sends FEATURES again, and is read again for every notification. Nothing from a notification is logged.
         if (notify is not null)
         {
-            if (notify.ShowPhone())
+            dispatcher.ShowPhoneNotification = shown =>
             {
-                features.Add(Feature.PhoneNotify);
-                dispatcher.ShowPhoneNotification = shown =>
+                if (notify.ShowPhone())
                 {
-                    if (notify.ShowPhone())
-                    {
-                        // The card is tied to this session: its reply goes only here, never once it ended, and its end
-                        // takes the card down. The reply leaves the UI thread first: a slow link must not hold the card up.
-                        notify.Show(
-                            shown,
-                            text =>
+                    // The card is tied to this session: its reply goes only here, never once it ended, and its end
+                    // takes the card down. The reply leaves the UI thread first: a slow link must not hold the card up.
+                    notify.Show(
+                        shown,
+                        text =>
+                        {
+                            if (!ended.IsCancellationRequested)
                             {
-                                if (!ended.IsCancellationRequested)
-                                {
-                                    Task.Run(() => Guarded(() => Send(new Text((byte)TextKind.NotifyReply, FrameCodec.Truncate(shown.Reply(text))))));
-                                }
-                            },
-                            ended.Token);
-                    }
-                };
-            }
+                                Task.Run(() => Guarded(() => Send(new Text((byte)TextKind.NotifyReply, FrameCodec.Truncate(shown.Reply(text))))));
+                            }
+                        },
+                        ended.Token);
+                }
+            };
 
-            if (notify.Forward())
+            // Idle until the phone's SET NOTIFY, and reads nothing while the switch is off.
+            if (WindowsNotificationMonitor.Offered)
             {
                 var monitor = new WindowsNotificationMonitor((label, data) => blobs.Send(BlobKind.Notification, label, data, () => ended.IsCancellationRequested), notify.Forward);
                 Keep(monitor);
                 notifications = monitor;
-                features.Add(Feature.Notify);
             }
         }
 
@@ -600,14 +607,39 @@ internal sealed class Session(
             dispatcher.PermAnswer = dash.Answer;
             dispatcher.Developer = on => integrations?.SetDeveloper(on);
 
-            // An agent that starts working with Edgepad while linked (first hook heard, Codex trusted) is named at once.
-            var own = features.ToArray();
-            dash.FeaturesChanged = () => Guarded(() => Send(new Text((byte)TextKind.Features, string.Join('/', own.Concat(dash.Host.Features())))));
-            features.AddRange(dash.Host.Features());
             unavailable = dash.Host.Unavailable();
         }
 
-        Send(new Text((byte)TextKind.Features, string.Join('/', features)));
+        void SendFeatures()
+        {
+            List<string> named = [.. features];
+            if (notify?.ShowPhone() == true)
+            {
+                named.Add(Feature.PhoneNotify);
+            }
+
+            if (notify?.Forward() == true)
+            {
+                named.Add(Feature.Notify);
+            }
+
+            if (dash is not null)
+            {
+                named.AddRange(dash.Host.Features());
+            }
+
+            Send(new Text((byte)TextKind.Features, string.Join('/', named)));
+        }
+
+        SendFeatures();
+
+        // From here a notification switch moved in the tray, or an agent that starts working with Edgepad (first hook
+        // heard, Codex trusted), is named at once.
+        resendFeatures = () => Guarded(SendFeatures);
+        if (dash is not null)
+        {
+            dash.FeaturesChanged = resendFeatures;
+        }
 
         // TEXT 51: this admitted phone's network link only, never Bluetooth, and never logged.
         if (LocalMac.Announce(link, wake) is { } mac)

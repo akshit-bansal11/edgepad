@@ -326,6 +326,9 @@ internal sealed class SessionHost(
         return session.AnnounceFolder(announcement);
     }
 
+    /// <summary>A notification switch moved: the connected phone is told now.</summary>
+    public void NotifyChanged() => Live()?.NotifyChanged();
+
     private Session? Live()
     {
         lock (gate)
