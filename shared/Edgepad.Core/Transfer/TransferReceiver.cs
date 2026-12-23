@@ -98,7 +98,8 @@ internal sealed class TransferReceiver : IDisposable
     }
 
     /// <summary>
-    /// Whether the file arriving is quiet on purpose: held by either end, or its part is still being read for a resume.
+    /// Whether the file arriving is quiet on purpose: held by either end, its part is still being read for a resume, or it
+    /// is being saved.
     /// </summary>
     public bool Held
     {
@@ -106,7 +107,7 @@ internal sealed class TransferReceiver : IDisposable
         {
             lock (gate)
             {
-                return active is { } a && (a.HeldSince is not null || a.Preparing);
+                return active is { } a && (a.HeldSince is not null || a.Preparing || a.Saving);
             }
         }
     }
@@ -139,7 +140,7 @@ internal sealed class TransferReceiver : IDisposable
             {
                 // The same file begun again while held: the sender gave up first (its cap runs out before ours) and is
                 // back. The held transfer is let go, its part kept, and the begin resumes from it.
-                if (current.HeldSince is null || name is null || key != current.Key || begin.Size != current.Size)
+                if (current.Saving || current.HeldSince is null || name is null || key != current.Key || begin.Size != current.Size)
                 {
                     Reply(begin.Id, XferCode.Busy, 0);
                     return true;
@@ -264,8 +265,8 @@ internal sealed class TransferReceiver : IDisposable
 
             a.LastChunk = clock();
 
-            // The part is being read on another thread, with the same file and digest: nothing is written or hashed here.
-            if (a.Preparing)
+            // The part is being read or saved on another thread: nothing is written or hashed here.
+            if (a.Preparing || a.Saving)
             {
                 return true;
             }
@@ -327,7 +328,7 @@ internal sealed class TransferReceiver : IDisposable
             }
 
             // Short of the size is not a bad file, it is not all of it yet: say where it stands and let the sender go on.
-            if (a.Preparing)
+            if (a.Preparing || a.Saving)
             {
                 return true;
             }
@@ -342,6 +343,15 @@ internal sealed class TransferReceiver : IDisposable
             {
                 Finish(deletePart: true);
                 Fail(end.Id, a.Name, XferCode.BadHash);
+                return true;
+            }
+
+            // A save can take longer than the phone's silence limit (a destination on another volume is a copy), so a big one
+            // leaves the read thread, as a big part's read does.
+            if (a.Size > (ulong)inlineHashBytes)
+            {
+                a.Saving = true;
+                background(() => Save(a));
                 return true;
             }
 
@@ -362,6 +372,12 @@ internal sealed class TransferReceiver : IDisposable
             if (active is not { } a || a.Id != status.Id)
             {
                 return false;
+            }
+
+            // The file is all here and on its way to its place: a late status changes nothing.
+            if (a.Saving)
+            {
+                return true;
             }
 
             switch (status.Status)
@@ -397,7 +413,7 @@ internal sealed class TransferReceiver : IDisposable
         lock (gate)
         {
             DropIfIdle();
-            if (active is not { } a || a.Paused)
+            if (active is not { Saving: false } a || a.Paused)
             {
                 return false;
             }
@@ -441,12 +457,12 @@ internal sealed class TransferReceiver : IDisposable
         }
     }
 
-    /// <summary>Stops the file arriving, deletes its part and tells the sender. False when none is.</summary>
+    /// <summary>Stops the file arriving, deletes its part and tells the sender. False when none is, or it is being saved.</summary>
     public bool Cancel()
     {
         lock (gate)
         {
-            if (active is not { } a)
+            if (active is not { Saving: false } a)
             {
                 return false;
             }
@@ -459,13 +475,13 @@ internal sealed class TransferReceiver : IDisposable
 
     /// <summary>
     /// The session is over: the part stays, for the next BEGIN of the same name and size. A file still arriving is reported
-    /// to the failed hook as SESSION_ENDED.
+    /// to the failed hook as SESSION_ENDED; one already being saved goes on to be saved.
     /// </summary>
     public void Dispose()
     {
         lock (gate)
         {
-            if (active is { } a)
+            if (active is { Saving: false } a)
             {
                 Finish(deletePart: false);
                 failed?.Invoke(a.Name, XferCode.SessionEnded);
@@ -551,7 +567,7 @@ internal sealed class TransferReceiver : IDisposable
     /// </summary>
     private void DropIfIdle()
     {
-        if (active is not { } a || a.Preparing)
+        if (active is not { } a || a.Preparing || a.Saving)
         {
             return;
         }
@@ -728,6 +744,7 @@ internal sealed class TransferReceiver : IDisposable
         string? finalPath = null;
         try
         {
+            // Without the gate when this runs in the background: a frame or the silence watch must not wait on the disk.
             a.File.Flush(flushToDisk: true);
             a.File.Dispose();
             beforeSave?.Invoke(a.PartPath);
@@ -736,7 +753,7 @@ internal sealed class TransferReceiver : IDisposable
             while (finalPath is null)
             {
                 // A folder of that name is as much in the way as a file: the move would fail, and keep failing.
-                var candidate = Path.Combine(folder, SafeFileName.Unique(a.Name, n => Taken(Path.Combine(folder, n)) || (a.Folder is null && Reserved(n))));
+                var candidate = Path.Combine(folder, SafeFileName.Unique(a.Name, n => Taken(Path.Combine(folder, n)) || (a.Folder is null && ReservedNow(n))));
 
                 // Move without overwrite: a file that appeared since the check makes this throw, and the loop names around it.
                 try
@@ -750,21 +767,39 @@ internal sealed class TransferReceiver : IDisposable
                 }
             }
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (Exception e)
         {
-            Finish(deletePart: false);
-            Fail(id, a.Name, XferCode.WriteFailed);
+            // Whatever it was: the transfer must not stay saving for good, and an exception on this thread is nobody else's.
+            Log.Write($"A received file could not be saved: {e}");
+            lock (gate)
+            {
+                Finish(deletePart: false);
+                Fail(id, a.Name, XferCode.WriteFailed);
+            }
+
             return;
         }
 
-        Finish(deletePart: false);
-        if (a.Top is { } wire && folderTops.TryGetValue(wire, out var taken))
+        lock (gate)
         {
-            folderTops[wire] = (taken.Local, taken.Files + 1);
+            Finish(deletePart: false);
+            if (a.Top is { } wire && folderTops.TryGetValue(wire, out var taken))
+            {
+                folderTops[wire] = (taken.Local, taken.Files + 1);
+            }
+
+            Reply(id, XferCode.Saved, size);
         }
 
-        Reply(id, XferCode.Saved, size);
         arrived?.Invoke(finalPath);
+    }
+
+    private bool ReservedNow(string name)
+    {
+        lock (gate)
+        {
+            return Reserved(name);
+        }
     }
 
     private static bool Taken(string path) => File.Exists(path) || Directory.Exists(path);
@@ -881,6 +916,9 @@ internal sealed class TransferReceiver : IDisposable
 
         /// <summary>The part is still being read for a resume: no chunk is taken and READY is owed. Under the receiver's gate.</summary>
         public bool Preparing { get; set; }
+
+        /// <summary>The file is whole and on its way to its place; nothing else touches it. Under the receiver's gate.</summary>
+        public bool Saving { get; set; }
 
         private readonly Lock reading = new();
         private readonly byte[] buffer = new byte[64 * 1024];

@@ -55,6 +55,8 @@ public final class TransferReceiver {
         /// The part is still being read for a resume, `unread` bytes to go: no chunk is taken and READY is owed.
         var preparing = false
         var unread: UInt64 = 0
+        /// The file is whole and on its way to its place off the main thread: nothing else touches it.
+        var saving = false
 
         init(
             id: UInt8, size: UInt64, name: String, key: String, folder: String?, partPath: String, file: FileHandle,
@@ -91,6 +93,9 @@ public final class TransferReceiver {
     private let bluetooth: Bool
     private let blockBytes: Int
     private let inlineHashBytes: UInt64
+    /// Runs a big file's save off the main thread, and `foreground` brings its result back.
+    private let background: (@escaping () -> Void) -> Void
+    private let foreground: (@escaping () -> Void) -> Void
     /// What one turn of the main loop reads of a big part, so the link is still answered between turns.
     private static let hashSliceBytes = 4 * 1024 * 1024
     private let volumeFormat: (String) -> String?
@@ -136,9 +141,15 @@ public final class TransferReceiver {
         blockBytes: Int = BlockDigest.blockBytes,
         volumeFormat: ((String) -> String?)? = nil,
         folders: @escaping () -> Bool = { false },
-        inlineHashBytes: UInt64 = 32 * 1024 * 1024
+        inlineHashBytes: UInt64 = 32 * 1024 * 1024,
+        background: @escaping (@escaping () -> Void) -> Void = { work in
+            DispatchQueue.global(qos: .utility).async(execute: work)
+        },
+        foreground: @escaping (@escaping () -> Void) -> Void = { work in DispatchQueue.main.async(execute: work) }
     ) {
         self.inlineHashBytes = inlineHashBytes
+        self.background = background
+        self.foreground = foreground
         self.folders = folders
         self.bigFiles = bigFiles
         self.bluetooth = bluetooth
@@ -157,8 +168,9 @@ public final class TransferReceiver {
     /// Whether a file is arriving.
     public var busy: Bool { active != nil }
 
-    /// Whether the file arriving is quiet on purpose: held by either end, or its part is still being read.
-    public var holding: Bool { active.map { $0.heldSince != nil || $0.preparing } ?? false }
+    /// Whether the file arriving is quiet on purpose: held by either end, its part is still being read, or it is being
+    /// saved.
+    public var holding: Bool { active.map { $0.heldSince != nil || $0.preparing || $0.saving } ?? false }
 
     public func take(begin id: UInt8, size: UInt64, name raw: String) -> Bool {
         // A "/" in the name is a file of a folder once FEATURE folders is in force (before that the name is cut to its
@@ -170,7 +182,7 @@ public final class TransferReceiver {
         let key = relative.map { "folder-" + Self.digest(of: $0) } ?? name
         // A held file begun again under the same name and size (the sender came back) is replaced: its part is kept
         // and the new begin resumes from it.
-        if let a = active, a.heldSince != nil, a.size == size, key == a.key {
+        if let a = active, !a.saving, a.heldSince != nil, a.size == size, key == a.key {
             finish(deletePart: false)
         }
         guard active == nil else {
@@ -265,7 +277,7 @@ public final class TransferReceiver {
     public func take(chunk id: UInt8, offset: UInt64, data: [UInt8]) -> Bool {
         guard let a = active, a.id == id else { return false }
         a.lastActive = clock()
-        guard !a.preparing else { return true }
+        guard !a.preparing, !a.saving else { return true }
         guard offset == a.held else {
             status(id, .progress, a.held)
             return true
@@ -300,7 +312,7 @@ public final class TransferReceiver {
 
     public func take(end id: UInt8, sha256: [UInt8]) -> Bool {
         guard let a = active, a.id == id else { return false }
-        guard !a.preparing else { return true }
+        guard !a.preparing, !a.saving else { return true }
         // Short of the size is not a bad file, it is not all of it yet: say where it stands and let the sender go on.
         guard a.held == a.size else {
             status(id, .progress, a.held)
@@ -320,6 +332,8 @@ public final class TransferReceiver {
     /// holds it as well, when `resume` answers.
     public func take(status code: UInt8, id: UInt8) -> Bool {
         guard let a = active, a.id == id else { return false }
+        // The file is all here and on its way to its place: a late status changes nothing.
+        guard !a.saving else { return true }
         switch code {
         case XferCode.cancelled.rawValue:
             finish(deletePart: true, as: .cancelled)
@@ -343,7 +357,7 @@ public final class TransferReceiver {
     /// taken; the idle drop stops until `resume`. False when none arrives or it is held already.
     @discardableResult
     public func pause() -> Bool {
-        guard let a = active, !a.paused else { return false }
+        guard let a = active, !a.paused, !a.saving else { return false }
         setHold(a, own: true)
         status(a.id, .paused, a.held)
         return true
@@ -366,10 +380,10 @@ public final class TransferReceiver {
         return true
     }
 
-    /// Stops the file arriving, deletes its part and tells the sender. False when none is.
+    /// Stops the file arriving, deletes its part and tells the sender. False when none is, or it is being saved.
     @discardableResult
     public func cancel() -> Bool {
-        guard let a = active else { return false }
+        guard let a = active, !a.saving else { return false }
         finish(deletePart: true, as: .cancelled)
         status(a.id, .cancelled, 0)
         return true
@@ -377,6 +391,11 @@ public final class TransferReceiver {
 
     /// The session is over: the part stays, for the next BEGIN of the same name and size.
     public func end() {
+        // A save under way goes on to the end; only its progress is taken down now.
+        if let a = active, a.saving {
+            changed?(a.name, a.held, a.size, false)
+            return
+        }
         finish(deletePart: false, as: .sessionEnded)
     }
 
@@ -407,7 +426,7 @@ public final class TransferReceiver {
     private func watchIdle(_ a: Active, after delay: TimeInterval = TransferLimits.idleTimeout) {
         schedule(delay) { [weak self] in
             guard let self, self.active === a else { return }
-            guard !a.preparing else {
+            guard !a.preparing, !a.saving else {
                 self.watchIdle(a)
                 return
             }
@@ -553,30 +572,59 @@ public final class TransferReceiver {
     }
 
     private func save(_ a: Active) {
+        // Read here, on the main thread: the move may run off it.
+        let taken = a.folder == nil ? Set(folderTops.values.map { $0.local.lowercased() }) : []
+        let folder = a.folder.map { "\(destination)/\($0)" } ?? destination
+        let (part, name, file, stamp) = (a.partPath, a.name, a.file, self.mark)
+        let move = { Self.moveIntoPlace(file, part, folder, name, taken, stamp) }
+        // A save can take longer than the phone's silence limit (a destination on another volume is a copy).
+        guard a.size > inlineHashBytes else {
+            saved(a, move())
+            return
+        }
+        a.saving = true
+        // Held strongly: the save finishes even when the session ends meanwhile.
+        let back = foreground
+        background {
+            let path = move()
+            back { self.saved(a, path) }
+        }
+    }
+
+    /// Flushes, marks and moves the part into `folder`; the path it got, or nil when it could not.
+    private static func moveIntoPlace(
+        _ file: FileHandle, _ part: String, _ folder: String, _ name: String, _ taken: Set<String>,
+        _ mark: ((String) -> Void)?
+    ) -> String? {
         let manager = FileManager.default
-        var finalPath: String?
         do {
-            try a.file.synchronize()
-            a.close()
-            mark?(a.partPath)
-            let folder = a.folder.map { "\(destination)/\($0)" } ?? destination
+            try file.synchronize()
+            try? file.close()
+            mark?(part)
             try manager.createDirectory(atPath: folder, withIntermediateDirectories: true)
-            while finalPath == nil {
-                let name = SafeFileName.unique(a.name) {
-                    manager.fileExists(atPath: "\(folder)/\($0)") || (a.folder == nil && reserved($0))
+            while true {
+                let free = SafeFileName.unique(name) {
+                    manager.fileExists(atPath: "\(folder)/\($0)") || taken.contains($0.lowercased())
                 }
-                let candidate = "\(folder)/\(name)"
+                let candidate = "\(folder)/\(free)"
                 // moveItem will not replace: a file that appeared since the check makes it throw, and the loop names
                 // around it.
                 do {
-                    try manager.moveItem(atPath: a.partPath, toPath: candidate)
-                    finalPath = candidate
+                    try manager.moveItem(atPath: part, toPath: candidate)
+                    return candidate
                 } catch {
                     guard manager.fileExists(atPath: candidate) else { throw error }
                 }
             }
         } catch {
             Log.write("A file from the phone could not be saved: \(error.localizedDescription)")
+            return nil
+        }
+    }
+
+    private func saved(_ a: Active, _ finalPath: String?) {
+        guard active === a else { return }
+        guard let finalPath else {
             finish(deletePart: false, as: .writeFailed)
             status(a.id, .writeFailed, 0)
             return
@@ -586,9 +634,7 @@ public final class TransferReceiver {
         }
         finish(deletePart: false, as: .saved)
         status(a.id, .saved, a.size)
-        if let finalPath {
-            arrived?(finalPath)
-        }
+        arrived?(finalPath)
     }
 
     private func finish(deletePart: Bool, as code: XferCode? = nil) {

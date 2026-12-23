@@ -723,6 +723,35 @@ public sealed class TransferTests : IDisposable
         Assert.False(slow.Busy);
     }
 
+    [Fact]
+    public void ABigFileIsSavedOffTheReadThreadAndNothingStopsItThere()
+    {
+        var work = new List<Action>();
+        using var slow = SlowReceiver(work);
+        slow.Take(new XferBegin(1, 1000, "big.bin"));
+        work[0]();
+        var rest = RandomNumberGenerator.GetBytes(900);
+        slow.Take(new XferChunk(1, 100, rest));
+        replies.Clear();
+
+        slow.Take(new XferEnd(1, SHA256.HashData([.. new byte[100], .. rest])));
+
+        Assert.True(slow.Held);
+        Assert.True(slow.Busy);
+        Assert.False(slow.Cancel());
+        Assert.False(slow.Pause());
+        slow.Take(new XferStatus(1, (byte)XferCode.Cancelled, 0));
+        slow.Take(new XferBegin(2, 1000, "big.bin"));
+        slow.Dispose();
+        Assert.Equal([new XferStatus(2, (byte)XferCode.Busy, 0)], replies);
+
+        work[1]();
+
+        Assert.Equal(new XferStatus(1, (byte)XferCode.Saved, 1000), replies[^1]);
+        Assert.False(slow.Busy);
+        Assert.Equal(1000, new FileInfo(Path.Combine(Destination, "big.bin")).Length);
+    }
+
     // Every part counts as big, and its read waits in the list.
     private TransferReceiver SlowReceiver(List<Action> work, Action<XferStatus>? reply = null)
     {

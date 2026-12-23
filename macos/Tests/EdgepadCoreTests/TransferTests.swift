@@ -68,6 +68,29 @@ final class TransferTests: XCTestCase {
         XCTAssertFalse(incoming.holding)
     }
 
+    func testABigFileIsSavedOffTheMainThreadAndNothingStopsItThere() throws {
+        var saves: [() -> Void] = []
+        let incoming = TransferReceiver(
+            destination: destination, partialFolder: partial, freeSpace: { _ in Int64.max / 2 },
+            schedule: { _, _ in }, inlineHashBytes: 0, background: { saves.append($0) }, foreground: { $0() })
+        incoming.reply = { [unowned self] in self.replies.append($0) }
+        let body = Array("hello".utf8)
+        _ = incoming.take(begin: 1, size: 5, name: "a.txt")
+        _ = incoming.take(chunk: 1, offset: 0, data: body)
+        _ = incoming.take(end: 1, sha256: sha(body))
+
+        XCTAssertTrue(incoming.holding)
+        XCTAssertFalse(incoming.cancel())
+        XCTAssertFalse(incoming.pause())
+        incoming.end()
+        XCTAssertEqual(replies, [status(1, .ready)])
+
+        saves.removeFirst()()
+
+        XCTAssertEqual(replies.last, status(1, .saved, 5))
+        XCTAssertFalse(incoming.busy)
+    }
+
     func testAFileArrivesWholeIsCheckedAndSavedUnderItsOwnName() throws {
         let body = Array("hello".utf8)
         let incoming = receiver()
