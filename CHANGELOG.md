@@ -38,6 +38,24 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Windows: after Restart as administrator, Send to says why it cannot send** instead of asking you to start Edgepad. Send files from the tray menu, or restart Edgepad normally. The drop circle is off then, because Windows does not allow the drop.
 - **Windows: files arriving while the transfer card is busy are told in one notice**, failures included.
 - **Auto-lock no longer locks the laptop because the phone lay idle with its screen off.** When the phone only goes quiet, the laptop locks 2 minutes after it was last heard; a broken connection locks after 30 seconds, as before.
+- **Auto-lock no longer locks a laptop that just woke, or waits through sleep on a silent phone.**
+- **A big received file no longer stalls the connection while it is saved.**
+- **Voice typing adds a full stop only after Latin letters.**
+- **Notification switches say when Android is blocking them**, with a tap to the setting that fixes it.
+- **Windows: the notification switches apply to a connected phone at once**, and say why the laptop one goes away when Windows refuses access.
+- **Windows: a reply you are typing is kept when another phone notification arrives.**
+- **Macro editors: Enter in search only searches**, the list stays where you dragged it, and Mac and Linux ask before discarding changes.
+- **The paged macro list no longer offers dragging it cannot do**, offers **Add from laptop** when empty, stops flashing "Loading" and tells a screen reader what a search found.
+- **Phone notifications marked for the phone only stay off the laptop.**
+- **Lock laptop when the phone drops is now under Settings › Connection**, and says why when it cannot be used.
+- **Keyboard and screen reader focus is easier to see and is kept** on macro folder chips; scene chips click, and the sun scene icon is named correctly.
+- **The wake button says a signal was sent**, and what to try when there is no answer.
+- **Transfer sizes are written in your phone's language.**
+- **The Bluetooth touchpad has a border, and grey text in light mode is a little darker.**
+- **Windows: Narrator reads a finished transfer card's links, and Transfers in the tray reaches the card** so the keyboard works on it.
+- **Windows: a new switch takes "Send to phone with Edgepad" out of the right-click menu.** Switch it off before deleting Edgepad.
+- **A Text macro box stops at the 1,000 characters that are kept** (Windows and Linux).
+- **If you never chose clipboard sharing, check it:** an earlier version could turn it on during setup. You can switch it off in Settings.
 
 ## [5.5.1] - 2026-12-22
 
