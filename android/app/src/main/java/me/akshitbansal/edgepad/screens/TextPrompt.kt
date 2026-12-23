@@ -24,6 +24,8 @@ fun askText(
     context: Context,
     owner: View,
     send: (Frame) -> Unit,
+    // Why Send cannot go now, or null when it can; with a reason the box stays open and keeps the text.
+    blocked: () -> String? = { null },
 ) {
     val field =
         EditText(context).apply {
@@ -59,26 +61,35 @@ fun askText(
                 addView(mic, LinearLayout.LayoutParams(side, side))
             }
         }
-    AlertDialog
-        .Builder(context)
-        .setTitle(R.string.keyboard_type_text)
-        .setView(row)
-        .setPositiveButton(R.string.keyboard_type_send) { _, _ ->
-            TextDraft.text = ""
-            TextChunks.split(field.text.toString()).forEach { send(Frame.Text(TextKind.TYPE.id, it)) }
-        }.setNegativeButton(android.R.string.cancel) { _, _ -> TextDraft.text = "" }
-        .setOnCancelListener { TextDraft.text = "" }
-        .openOver(owner)
-        .window
-        ?.setSoftInputMode(
-            WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE or
-                // Keep openOver's resize on Android 10 (see WindowDialogs); setting the state alone clears it.
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-                    WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
-                } else {
-                    0
-                },
-        )
+    val dialog =
+        AlertDialog
+            .Builder(context)
+            .setTitle(R.string.keyboard_type_text)
+            .setView(row)
+            .setPositiveButton(R.string.keyboard_type_send, null)
+            .setNegativeButton(android.R.string.cancel) { _, _ -> TextDraft.text = "" }
+            .setOnCancelListener { TextDraft.text = "" }
+            .openOver(owner)
+    // Set on the button itself: a listener given to the builder always closes the box.
+    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+        val reason = blocked()
+        if (reason != null) {
+            field.error = reason
+            return@setOnClickListener
+        }
+        TextDraft.text = ""
+        TextChunks.split(field.text.toString()).forEach { send(Frame.Text(TextKind.TYPE.id, it)) }
+        dialog.dismiss()
+    }
+    dialog.window?.setSoftInputMode(
+        WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE or
+            // Keep openOver's resize on Android 10 (see WindowDialogs); setting the state alone clears it.
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE
+            } else {
+                0
+            },
+    )
     // The box is only there to be typed in, so it opens with the keyboard up (#65). The window flag's request is an
     // implicit one, which a keyboard running full screen (landscape) refuses: Samsung Keyboard logged
     // "onShowInputRequested: false ... FullscreenMode" (Galaxy M42, 5.4.3). An explicit request works, but only once

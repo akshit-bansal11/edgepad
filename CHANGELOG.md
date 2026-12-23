@@ -21,6 +21,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Windows: the transfer card no longer disappears after a transfer ends**, taking **Open folder** and **Try again** with it.
 - **Clipboard sharing no longer turns itself on for a new install** that was closed between the guide and its first connection.
 - **Long text typed over Bluetooth keyboard mode is no longer scrambled.**
+- **Bluetooth keyboard mode keeps your text when the computer has dropped**, and says so.
 
 ## [5.5.1] - 2026-12-22
 

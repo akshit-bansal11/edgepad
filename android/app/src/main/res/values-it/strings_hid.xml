@@ -15,4 +15,5 @@
   <string name="hid_unsupported">Questo telefono non può fare da tastiera e mouse Bluetooth.</string>
   <string name="uses_perm_advertise_title">Dispositivi nelle vicinanze (visibile)</string>
   <string name="uses_perm_advertise_body">Permette di trovare il telefono per due minuti quando tocchi Rendi visibile, così un computer o una TV può associarlo come tastiera e mouse. Viene chiesta la prima volta che apri quella pagina.</string>
+  <string name="hid_no_host">Non connesso. Il testo resta qui.</string>
 </resources>

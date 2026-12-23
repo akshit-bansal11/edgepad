@@ -15,4 +15,5 @@
   <string name="hid_unsupported">This phone cannot act as a Bluetooth keyboard and mouse.</string>
   <string name="uses_perm_advertise_title">Nearby devices (discoverable)</string>
   <string name="uses_perm_advertise_body">Lets the phone be found for two minutes when you tap Make discoverable, so a computer or TV can pair with it as a keyboard and mouse. Asked the first time you open that page.</string>
+  <string name="hid_no_host">Not connected. Your text is kept.</string>
 </resources>

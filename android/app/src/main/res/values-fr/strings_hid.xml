@@ -15,4 +15,5 @@
   <string name="hid_unsupported">Ce téléphone ne peut pas servir de clavier et de souris Bluetooth.</string>
   <string name="uses_perm_advertise_title">Appareils à proximité (visible)</string>
   <string name="uses_perm_advertise_body">Permet au téléphone d’être trouvé pendant deux minutes quand vous touchez Rendre visible, pour qu’un ordinateur ou une TV l’associe comme clavier et souris. Demandée la première fois que vous ouvrez cette page.</string>
+  <string name="hid_no_host">Non connecté. Votre texte est conservé.</string>
 </resources>

@@ -15,4 +15,5 @@
   <string name="hid_unsupported">Bu telefon Bluetooth klavye ve fare olarak çalışamaz.</string>
   <string name="uses_perm_advertise_title">Yakındaki cihazlar (görünürlük)</string>
   <string name="uses_perm_advertise_body">Görünür yap’a dokunduğunda telefonun iki dakika boyunca bulunmasını sağlar; böylece bir bilgisayar ya da TV onu klavye ve fare olarak eşleyebilir. O sayfayı ilk açtığında sorulur.</string>
+  <string name="hid_no_host">Bağlı değil. Metniniz korunuyor.</string>
 </resources>

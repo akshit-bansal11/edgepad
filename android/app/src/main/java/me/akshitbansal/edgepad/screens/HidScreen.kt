@@ -212,10 +212,15 @@ class HidScreen(
             ui.button(ui.string(R.string.keyboard_type_text), Ui.Style.OUTLINED) {
                 skipped = 0
                 showSkipped()
-                askText(ui.context, view) { frame ->
-                    if (frame is Frame.Text) skipped += profile?.type(frame.text) ?: 0
-                    showSkipped()
-                }
+                askText(
+                    ui.context,
+                    view,
+                    send = { frame ->
+                        if (frame is Frame.Text) skipped += profile?.type(frame.text) ?: 0
+                        showSkipped()
+                    },
+                    blocked = { if (profile?.hasHost == true) null else ui.string(R.string.hid_no_host) },
+                )
             },
             Space.M,
         )

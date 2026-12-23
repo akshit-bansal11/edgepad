@@ -15,4 +15,5 @@
   <string name="hid_unsupported">Deze telefoon kan niet werken als bluetooth-toetsenbord en -muis.</string>
   <string name="uses_perm_advertise_title">Apparaten in de buurt (zichtbaar)</string>
   <string name="uses_perm_advertise_body">Laat de telefoon twee minuten vindbaar zijn als je op Zichtbaar maken tikt, zodat een computer of tv hem als toetsenbord en muis kan koppelen. Gevraagd de eerste keer dat je die pagina opent.</string>
+  <string name="hid_no_host">Niet verbonden. Je tekst blijft staan.</string>
 </resources>

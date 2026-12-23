@@ -92,6 +92,9 @@ class HidProfile(
 
     fun name(): String? = host?.let(port::name)
 
+    /** False with no host: [type] would drop the text. */
+    val hasHost: Boolean get() = host != null
+
     fun disconnect() {
         host?.let(port::disconnect)
         lastHost = null
