@@ -581,6 +581,15 @@
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>وصل {0} من الهاتف.</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>الملفات المستلمة من الهاتف: {0}.</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>لم يُستلم {0} من الهاتف.</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>ملفات من الهاتف لم تُستلم: {0}.</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>تثبيت</value>
   </data>

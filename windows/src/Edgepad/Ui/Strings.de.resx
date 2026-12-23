@@ -581,6 +581,15 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} ist vom Handy angekommen.</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>Vom Telefon empfangene Dateien: {0}.</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>{0} vom Telefon wurde nicht empfangen.</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>Nicht empfangene Dateien vom Telefon: {0}.</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Installieren</value>
   </data>

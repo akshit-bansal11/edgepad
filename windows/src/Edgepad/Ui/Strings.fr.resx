@@ -581,6 +581,15 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} est arrivé depuis le téléphone.</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>Fichiers reçus du téléphone : {0}.</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>{0} n’a pas été reçu du téléphone.</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>Fichiers du téléphone non reçus : {0}.</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Installer</value>
   </data>

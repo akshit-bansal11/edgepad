@@ -38,7 +38,9 @@ internal sealed partial class TrayContext
     }
 
     /// <summary>The drop circle's watch follows the phone and the switch. UI thread.</summary>
-    private void ArmDropCircle() => dragWatch.Arm(wasConnected && dropCircleSetting.Enabled ? PhoneLabel() : null);
+    // Explorer cannot drop into an elevated window, so an elevated copy shows no circle.
+    private void ArmDropCircle() =>
+        dragWatch.Arm(wasConnected && dropCircleSetting.Enabled && !Environment.IsPrivilegedProcess ? PhoneLabel() : null);
 
     private void SaveDropCircle(bool on)
     {
@@ -279,6 +281,12 @@ internal sealed partial class TrayContext
 
     private void OnReceiveProgress(string name, ulong held, ulong size)
     {
+        // A long file still arriving keeps the count open.
+        if (hiddenReceived + hiddenFailed > 0)
+        {
+            RestartHiddenEnd((int)TransferLimits.IdleDrop.TotalMilliseconds + HiddenLingerMs);
+        }
+
         if (ReceiveHidden())
         {
             return;
@@ -293,7 +301,9 @@ internal sealed partial class TrayContext
         var name = Path.GetFileName(path);
         if (ReceiveHidden() || toast.Stopped)
         {
-            Balloon(Strings.Balloon_FileReceived.Fill(FileNames.Middle(name, 32)), ToolTipIcon.Info);
+            hiddenReceived++;
+            hiddenName = name;
+            RestartHiddenEnd(HiddenLingerMs);
             if (ReceiveHidden())
             {
                 return;
@@ -312,6 +322,9 @@ internal sealed partial class TrayContext
         Log.Write($"Receive from phone: {code}");
         if (ReceiveHidden())
         {
+            hiddenFailed++;
+            hiddenFailedName = name;
+            RestartHiddenEnd(HiddenLingerMs);
             return;
         }
 
@@ -319,6 +332,35 @@ internal sealed partial class TrayContext
         feed.FileDone(receivingName ?? name, TransferOutcome.Of(code) ?? TransferFailure.LinkLost);
         receivingName = null;
         RestartReceiveEnd();
+    }
+
+    private void RestartHiddenEnd(int after)
+    {
+        hiddenEnd.Stop();
+        hiddenEnd.Interval = after;
+        hiddenEnd.Start();
+    }
+
+    private void TellHidden()
+    {
+        hiddenEnd.Stop();
+        if (hiddenReceived > 0)
+        {
+            var text = hiddenReceived == 1
+                ? Strings.Balloon_FileReceived.Fill(FileNames.Middle(hiddenName, 32))
+                : Strings.Balloon_FilesReceived.Fill(hiddenReceived);
+            Balloon(text, ToolTipIcon.Info);
+        }
+
+        if (hiddenFailed > 0)
+        {
+            var text = hiddenFailed == 1
+                ? Strings.Balloon_FileNotReceived.Fill(FileNames.Middle(hiddenFailedName, 32))
+                : Strings.Balloon_FilesNotReceived.Fill(hiddenFailed);
+            Balloon(text, ToolTipIcon.Warning);
+        }
+
+        hiddenReceived = hiddenFailed = 0;
     }
 
     private void EndReceiveBatch()

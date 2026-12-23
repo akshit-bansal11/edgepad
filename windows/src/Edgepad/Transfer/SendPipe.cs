@@ -1,4 +1,5 @@
 using System.IO.Pipes;
+using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text;
 using Edgepad.Startup;
@@ -7,7 +8,7 @@ namespace Edgepad.Transfer;
 
 /// <summary>
 /// Explorer's context menu item (<see cref="ShellMenu"/>) starts <c>Edgepad.exe --send &lt;path&gt;...</c>, which hands the paths to the running copy through
-/// this pipe and exits. The pipe is closed to every other user (<see cref="PipeOptions.CurrentUserOnly"/>) and a line read
+/// this pipe and exits. The pipe is closed to every other user (<see cref="Access"/>) and a line read
 /// from it is trusted no further than <see cref="Validate"/>: an existing folder, or a regular file under the transfer cap.
 /// </summary>
 internal sealed class SendPipe : IDisposable
@@ -111,8 +112,16 @@ internal sealed class SendPipe : IDisposable
     {
         try
         {
-            using var client = new NamedPipeClientStream(".", PipeName, PipeDirection.Out, PipeOptions.CurrentUserOnly);
+            using var client = new NamedPipeClientStream(".", PipeName, PipeDirection.Out);
             client.Connect((int)ConnectPatience.TotalMilliseconds);
+
+            // CurrentUserOnly would compare the token's default owner, which is Administrators when elevated: compare the user.
+            if (!User.Equals(client.GetAccessControl().GetOwner(typeof(SecurityIdentifier))))
+            {
+                Log.Write("Send to: the pipe belongs to another account, nothing was sent");
+                return false;
+            }
+
             using var writer = new StreamWriter(client, new UTF8Encoding(false));
             foreach (var path in paths)
             {
@@ -129,14 +138,29 @@ internal sealed class SendPipe : IDisposable
         }
     }
 
+    /// <summary>
+    /// The pipe's access: this account alone, as owner and in the only rule, so an elevated copy still takes the paths of the
+    /// same user's Explorer, which runs with normal rights.
+    /// </summary>
+    internal static PipeSecurity Access(SecurityIdentifier user)
+    {
+        var security = new PipeSecurity();
+        security.SetOwner(user);
+        security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
+        security.AddAccessRule(new PipeAccessRule(user, PipeAccessRights.FullControl, AccessControlType.Allow));
+        return security;
+    }
+
+    private static SecurityIdentifier User => WindowsIdentity.GetCurrent().User!;
+
     private async Task ServeAsync(CancellationToken cancel)
     {
         while (!cancel.IsCancellationRequested)
         {
             try
             {
-                await using var server = new NamedPipeServerStream(
-                    PipeName, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous | PipeOptions.CurrentUserOnly);
+                await using var server = NamedPipeServerStreamAcl.Create(
+                    PipeName, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 0, 0, Access(User));
                 await server.WaitForConnectionAsync(cancel);
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
                 timeout.CancelAfter(Patience);

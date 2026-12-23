@@ -581,6 +581,15 @@
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} फ़ोन से आ गई।</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>फ़ोन से प्राप्त फ़ाइलें: {0}।</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>फ़ोन से {0} प्राप्त नहीं हुई।</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>फ़ोन से प्राप्त न हुई फ़ाइलें: {0}।</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>इंस्टॉल करें</value>
   </data>

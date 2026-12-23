@@ -581,6 +581,15 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} llegó desde el teléfono.</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>Archivos recibidos del teléfono: {0}.</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>No se recibió {0} del teléfono.</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>Archivos del teléfono no recibidos: {0}.</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Instalar</value>
   </data>

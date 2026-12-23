@@ -571,6 +571,15 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} telefondan geldi.</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>Telefondan alınan dosya sayısı: {0}.</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>Telefondan {0} alınamadı.</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>Telefondan alınamayan dosya sayısı: {0}.</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Yükle</value>
   </data>

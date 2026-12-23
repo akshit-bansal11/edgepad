@@ -581,6 +581,15 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} chegou do celular.</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>Arquivos recebidos do telefone: {0}.</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>{0} do telefone não foi recebido.</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>Arquivos do telefone não recebidos: {0}.</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Instalar</value>
   </data>

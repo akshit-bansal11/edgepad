@@ -562,6 +562,15 @@
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} is van de telefoon aangekomen.</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>Van de telefoon ontvangen bestanden: {0}.</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>{0} van de telefoon is niet ontvangen.</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>Niet ontvangen bestanden van de telefoon: {0}.</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Installeren</value>
   </data>

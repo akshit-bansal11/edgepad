@@ -43,6 +43,7 @@ internal sealed partial class TrayContext : ApplicationContext
 
     // How long a receive batch stays open after its last file.
     private const int ReceiveLingerMs = 2000;
+    private const int HiddenLingerMs = 5000;
 
     /// <summary>
     /// How long the question about a new phone waits for the owner. No answer is a no: a laptop left alone must
@@ -143,6 +144,13 @@ internal sealed partial class TrayContext : ApplicationContext
     // A receive batch stays open until 2 s after its last file or, while a file is open, until 2 s past the receiver's idle
     // drop, which reports a stalled file first. The timer runs only while a batch is open. UI thread only.
     private readonly System.Windows.Forms.Timer receiveEnd = new() { Interval = ReceiveLingerMs };
+
+    // Arrivals and failures the toast is not showing are counted and told once, when they stop coming. UI thread.
+    private readonly System.Windows.Forms.Timer hiddenEnd = new();
+    private int hiddenReceived;
+    private int hiddenFailed;
+    private string hiddenName = string.Empty;
+    private string hiddenFailedName = string.Empty;
     private bool receiving;
     private bool disposed;
     private string? receivingName;
@@ -507,6 +515,7 @@ internal sealed partial class TrayContext : ApplicationContext
         };
         feed.Changed += toast.Show;
         receiveEnd.Tick += (_, _) => EndReceiveBatch();
+        hiddenEnd.Tick += (_, _) => TellHidden();
         queue = new SendQueue(
             (path, _, ct) => host.SendFile(path, sent => feed.Bytes(sent), cancel: ct),
             feed,
@@ -1000,6 +1009,7 @@ internal sealed partial class TrayContext : ApplicationContext
             skipRow.Dispose();
             updateTimer.Dispose();
             receiveEnd.Dispose();
+            hiddenEnd.Dispose();
             toast.Dispose();
             phoneToast.Dispose();
             server.Dispose();

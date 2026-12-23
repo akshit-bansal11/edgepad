@@ -581,6 +581,15 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0}을(를) 휴대폰에서 받았습니다.</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>휴대전화에서 받은 파일: {0}개.</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>휴대전화의 {0}을(를) 받지 못했습니다.</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>휴대전화에서 받지 못한 파일: {0}개.</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>설치</value>
   </data>

@@ -581,6 +581,15 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>已从手机收到 {0}。</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>从手机收到的文件：{0} 个。</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>未收到手机发来的 {0}。</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>未收到手机发来的文件：{0} 个。</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>安装</value>
   </data>

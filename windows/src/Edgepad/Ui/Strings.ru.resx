@@ -581,6 +581,15 @@
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>Файл {0} получен с телефона.</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>Получено файлов с телефона: {0}.</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>Файл {0} с телефона не получен.</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>Не получено файлов с телефона: {0}.</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Установить</value>
   </data>

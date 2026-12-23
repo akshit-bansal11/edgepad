@@ -581,6 +581,15 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>Plik {0} dotarł z telefonu.</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>Pliki odebrane z telefonu: {0}.</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>Nie odebrano z telefonu: {0}.</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>Nieodebrane pliki z telefonu: {0}.</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Zainstaluj</value>
   </data>
