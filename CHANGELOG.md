@@ -16,6 +16,9 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **A note in Settings when Stay connected is off:** file transfers may fail when you leave the app.
 - **Scene icons.** Hold a scene's chip and choose **Change icon** to tell your scenes apart.
 
+### Fixed
+- **The scene menu on the phone is no longer as narrow as the chip you held.**
+
 ## [5.5.1] - 2026-12-22
 
 ### Fixed
