@@ -138,6 +138,13 @@ class DeckPage(
         render()
     }
 
+    /** Has a screen reader say [words] through the bar, which is a polite live region and outlives every rebuild. */
+    fun say(words: String) {
+        // Cleared first, so the same words twice running are still a change, and are read out again.
+        bar.stateDescriptionCompat = null
+        bar.stateDescriptionCompat = words
+    }
+
     /** Draws the pages near the one showing again, from the same tiles: places that arrived since show up. */
     fun refreshLazy() = fillNear()
 

@@ -700,6 +700,7 @@
   <string name="phone_notify_setting">إرسال إشعارات الهاتف إلى اللابتوب</string>
   <string name="phone_notify_access">يحتاج Edgepad إلى الوصول إلى الإشعارات؛ إذا منعه Android، فانقر على ⋮ في صفحة معلومات تطبيق Edgepad واختر «السماح بالإعدادات المقيدة».</string>
   <string name="auto_lock">قفل اللابتوب عند انقطاع الهاتف</string>
+  <string name="macros_results">وحدات الماكرو التي عُثر عليها: %1$d</string>
   <string name="auto_lock_unavailable">اتصل بحاسوب يمكنه قفل نفسه.</string>
   <string name="whats_new_title">ما الجديد</string>
   <string name="whats_new_done">إغلاق</string>

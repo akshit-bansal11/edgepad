@@ -630,6 +630,7 @@
   <string name="phone_notify_setting">फ़ोन की सूचनाएँ लैपटॉप पर भेजें</string>
   <string name="phone_notify_access">Edgepad को सूचना ऐक्सेस चाहिए; अगर Android इसे रोके, तो Edgepad के ऐप जानकारी पेज पर ⋮ टैप करें और प्रतिबंधित सेटिंग की अनुमति दें चुनें।</string>
   <string name="auto_lock">फ़ोन का कनेक्शन टूटने पर लैपटॉप लॉक करें</string>
+  <string name="macros_results">मिले मैक्रो: %1$d</string>
   <string name="auto_lock_unavailable">ऐसा लैपटॉप कनेक्ट करें जो खुद लॉक हो सके।</string>
   <string name="whats_new_title">नया क्या है</string>
   <string name="whats_new_done">बंद करें</string>

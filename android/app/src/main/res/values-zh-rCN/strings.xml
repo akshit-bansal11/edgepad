@@ -614,6 +614,7 @@
   <string name="phone_notify_setting">将手机通知发送到笔记本</string>
   <string name="phone_notify_access">Edgepad 需要通知使用权；如果 Android 阻止，请在 Edgepad 的应用信息页点按 ⋮，然后选择“允许受限制的设置”。</string>
   <string name="auto_lock">手机断开时锁定笔记本</string>
+  <string name="macros_results">找到的宏：%1$d</string>
   <string name="auto_lock_unavailable">请连接可以自行锁定的笔记本电脑。</string>
   <string name="whats_new_title">新功能</string>
   <string name="whats_new_done">关闭</string>

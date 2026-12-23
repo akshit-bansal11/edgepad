@@ -645,6 +645,7 @@
   <string name="phone_notify_setting">Send phone notifications to laptop</string>
   <string name="phone_notify_access">Edgepad needs notification access; if Android blocks it, tap ⋮ on Edgepad’s App info page and choose Allow restricted settings.</string>
   <string name="auto_lock">Lock laptop when the phone drops</string>
+  <string name="macros_results">Macros found: %1$d</string>
   <string name="auto_lock_unavailable">Connect a laptop that can lock itself.</string>
   <string name="whats_new_title">What’s new</string>
   <string name="whats_new_done">Close</string>

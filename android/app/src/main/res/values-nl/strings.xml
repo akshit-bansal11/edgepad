@@ -630,6 +630,7 @@
   <string name="phone_notify_setting">Telefoonmeldingen naar laptop sturen</string>
   <string name="phone_notify_access">Edgepad heeft meldingstoegang nodig; als Android die blokkeert, tik je in de app-info van Edgepad op ⋮ en kies je Beperkte instellingen toestaan.</string>
   <string name="auto_lock">Laptop vergrendelen als de telefoon wegvalt</string>
+  <string name="macros_results">Gevonden macro’s: %1$d</string>
   <string name="auto_lock_unavailable">Verbind een laptop die zichzelf kan vergrendelen.</string>
   <string name="whats_new_title">Nieuw</string>
   <string name="whats_new_done">Sluiten</string>

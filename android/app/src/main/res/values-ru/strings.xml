@@ -665,6 +665,7 @@
   <string name="phone_notify_setting">Отправлять уведомления телефона на ноутбук</string>
   <string name="phone_notify_access">Edgepad нужен доступ к уведомлениям; если Android его блокирует, нажмите ⋮ на странице «О приложении» Edgepad и выберите «Разрешить доступ к ограниченным настройкам».</string>
   <string name="auto_lock">Блокировать ноутбук при обрыве связи с телефоном</string>
+  <string name="macros_results">Найдено макросов: %1$d</string>
   <string name="auto_lock_unavailable">Подключите ноутбук, который умеет блокироваться.</string>
   <string name="whats_new_title">Что нового</string>
   <string name="whats_new_done">Закрыть</string>
