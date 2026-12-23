@@ -79,7 +79,10 @@ import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.Perimeter
 
 // Screen routing: building each screen, the way back, and the window it sits in.
-internal fun MainActivity.goTo(next: Screen) {
+internal fun MainActivity.goTo(asked: Screen) {
+    val next = if (asked == Screen.SURFACE && sharingDue && connected) Screen.SHARING else asked
+    // Once: leaving the question unanswered goes on to the controls.
+    if (next == Screen.SHARING) sharingDue = false
     // The virtual controller is plugged in for exactly as long as the gamepad is on screen. Asked for
     // here rather than inside the screen because leaving it is also a way of arriving somewhere else,
     // and because a preset change rebuilds the same screen: that is not a trip out and back.

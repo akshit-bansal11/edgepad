@@ -92,12 +92,14 @@ internal fun MainActivity.linkConnected(laptop: Laptop) {
 
         // Opened from Devices, back now leads to the surface the connect would have gone to.
         Screen.SETTINGS -> {
+            sharingDue = !settings.sharingAsked
             if (settingsReturn == Screen.PAIRING) settingsReturn = Screen.SURFACE
             refreshDevices()
         }
 
         // What is connected, and which pages are dimmed, changed under the page.
         Screen.SETTINGS_SCREENS, Screen.SETTINGS_ADVANCED -> {
+            sharingDue = !settings.sharingAsked
             goTo(screen)
         }
 

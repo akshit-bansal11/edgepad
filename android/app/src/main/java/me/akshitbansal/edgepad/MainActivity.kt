@@ -246,6 +246,9 @@ class MainActivity :
     /** The control screen that was up when the link dropped, to return to on reconnect; null otherwise. */
     internal var resumeScreen: Screen? = null
 
+    // A first connection that landed on a settings page skipped the sharing question: it comes with the controls.
+    internal var sharingDue = false
+
     /** The annotate screen while it is the screen, so a changed laptop display can redraw its pad. */
     internal var annotate: AnnotateScreen? = null
 
