@@ -647,12 +647,47 @@ public sealed class TransferTests : IDisposable
         Assert.False(slow.Busy);
     }
 
+    [Fact]
+    public void AChunkWhileThePartIsReadIsNotTaken()
+    {
+        var work = new List<Action>();
+        using var slow = SlowReceiver(work);
+        slow.Take(new XferBegin(1, 1000, "big.bin"));
+
+        slow.Take(new XferChunk(1, 100, new byte[10]));
+        work.ForEach(run => run());
+
+        Assert.Equal(new XferStatus(1, (byte)XferCode.Ready, 100), replies[^1]);
+        Assert.Equal(3, replies.Count);
+    }
+
+    [Fact]
+    public void AFailureWhilePreparingEndsTheTransfer()
+    {
+        var work = new List<Action>();
+        using var slow = SlowReceiver(work, status =>
+        {
+            replies.Add(status);
+            if (status.Status == (byte)XferCode.Resume)
+            {
+                throw new InvalidOperationException();
+            }
+        });
+        slow.Take(new XferBegin(1, 1000, "big.bin"));
+
+        work.ForEach(run => run());
+
+        Assert.Equal(new XferStatus(1, (byte)XferCode.WriteFailed, 0), replies[^1]);
+        Assert.False(slow.Held);
+        Assert.False(slow.Busy);
+    }
+
     // Every part counts as big, and its read waits in the list.
-    private TransferReceiver SlowReceiver(List<Action> work)
+    private TransferReceiver SlowReceiver(List<Action> work, Action<XferStatus>? reply = null)
     {
         Directory.CreateDirectory(Partial);
         File.WriteAllBytes(Path.Combine(Partial, "big.bin.1000.part"), new byte[100]);
-        return new TransferReceiver(Destination, Partial, replies.Add, freeSpace: _ => Plenty, inlineHashBytes: 0, background: work.Add);
+        return new TransferReceiver(Destination, Partial, reply ?? replies.Add, freeSpace: _ => Plenty, inlineHashBytes: 0, background: work.Add);
     }
 
     private TransferReceiver NewReceiver(Func<string, long>? freeSpace = null) =>

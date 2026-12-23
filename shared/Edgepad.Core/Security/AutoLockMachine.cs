@@ -60,6 +60,81 @@ internal sealed class AutoLockMachine
     private long deadline;
     private long? suspendedAt;
 
+    private readonly Func<long> clock;
+
+    // The one timer of a wait: armed on entering Waiting, cancelled on leaving it. It only starts the countdown, so it can
+    // neither lock nor swallow the lock: that verdict is Poll's alone, which the countdown's own tick calls.
+    private readonly Func<TimeSpan, Action, Action> after;
+    private Action? cancelWait;
+
+    public AutoLockMachine(Func<long>? clock = null, Func<TimeSpan, Action, Action>? after = null)
+    {
+        this.clock = clock ?? (() => Environment.TickCount64);
+        this.after = after ?? OnTimer;
+    }
+
+    /// <summary>A wait over a silent phone ran out and the countdown has started: show it. Raised on the timer's thread.</summary>
+    public Action? WaitOver { get; set; }
+
+    private static Action OnTimer(TimeSpan wait, Action run)
+    {
+        var timer = new Timer(
+            _ =>
+            {
+                // An exception on a timer thread ends the process.
+                try
+                {
+                    run();
+                }
+                catch (Exception e)
+                {
+                    Log.Write($"The wait before auto-lock failed: {e}");
+                }
+            },
+            null,
+            wait,
+            Timeout.InfiniteTimeSpan);
+        return timer.Dispose;
+    }
+
+    private void Arm(long waitMs)
+    {
+        cancelWait?.Invoke();
+        cancelWait = after(TimeSpan.FromMilliseconds(waitMs), Elapsed);
+    }
+
+    private void Disarm()
+    {
+        cancelWait?.Invoke();
+        cancelWait = null;
+    }
+
+    // Waiting to Counting, and nothing else.
+    private void Elapsed()
+    {
+        lock (gate)
+        {
+            if (State != AutoLockState.Waiting)
+            {
+                return;
+            }
+
+            // A timer can run a little ahead of the clock; giving up here would leave the laptop unlocked for good.
+            var now = clock();
+            if (now < deadline)
+            {
+                Arm(deadline - now);
+                return;
+            }
+
+            Disarm();
+            deadline = now + CountdownMs;
+            State = AutoLockState.Counting;
+        }
+
+        WaitOver?.Invoke();
+    }
+
     private enum Trigger
     {
         Silent,
@@ -142,14 +217,16 @@ internal sealed class AutoLockMachine
             case (AutoLockState.Idle, Trigger.Silent):
                 deadline = nowMs + SilentWaitMs;
                 State = AutoLockState.Waiting;
+                Arm(SilentWaitMs);
                 return AutoLockVerdict.None;
             case (AutoLockState.Idle or AutoLockState.Waiting, Trigger.Lost):
-            case (AutoLockState.Waiting, Trigger.Tick) when nowMs >= deadline:
+                Disarm();
                 deadline = nowMs + CountdownMs;
                 State = AutoLockState.Counting;
                 return AutoLockVerdict.None;
             case (AutoLockState.Counting or AutoLockState.Waiting, Trigger.Cancel or Trigger.Admitted):
             case (AutoLockState.Locked, Trigger.Admitted):
+                Disarm();
                 State = AutoLockState.Idle;
                 return AutoLockVerdict.None;
             case (AutoLockState.Counting, Trigger.Tick) when nowMs >= deadline:

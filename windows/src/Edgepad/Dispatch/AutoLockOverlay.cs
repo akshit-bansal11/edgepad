@@ -33,6 +33,7 @@ internal sealed class AutoLock : IDisposable
 
     public AutoLock()
     {
+        machine.WaitOver = OnWaitOver;
         SystemEvents.PowerModeChanged += OnPower;
         SystemEvents.SessionSwitch += OnSwitch;
     }
@@ -94,12 +95,11 @@ internal sealed class AutoLock : IDisposable
         else if (machine.State == AutoLockState.Waiting)
         {
             Log.Write("Auto-lock: the phone went quiet; the countdown starts in 60 s unless it is heard again");
-            _ = Task.Delay(TimeSpan.FromMilliseconds(AutoLockMachine.SilentWaitMs + 100)).ContinueWith(_ => AfterSilence(), TaskScheduler.Default);
         }
     }
 
-    // The wait over a silent phone ran out. A timer left from an earlier wait finds a later deadline, or nothing, and does nothing.
-    private void AfterSilence()
+    // The wait over a silent phone ran out and the countdown has started.
+    private void OnWaitOver()
     {
         if (screenLocked)
         {
@@ -107,7 +107,6 @@ internal sealed class AutoLock : IDisposable
             return;
         }
 
-        _ = machine.Poll(Now);
         ShowIfCounting();
     }
 

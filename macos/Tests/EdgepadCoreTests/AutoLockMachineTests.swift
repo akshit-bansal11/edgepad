@@ -121,11 +121,40 @@ final class AutoLockWatchTests: XCTestCase {
         XCTAssertFalse(watch.ended(address: Self.phone, live: false, current: false, goodbye: false, nowMs: Self.now))
         XCTAssertEqual(SessionEnd.of(live: false, current: true, goodbye: false), .noHandshake)
         XCTAssertEqual(SessionEnd.of(live: true, current: true, goodbye: false, silent: true), .silent)
-        let quiet = AutoLockMachine()
+        var now = Self.now
+        var timers: [() -> Void] = []
+        var live = 0
+        let quiet = AutoLockMachine(
+            clock: { now },
+            after: { _, work in
+                timers.append(work)
+                live += 1
+                return { live -= 1 }
+            })
         quiet.enabled = true
-        quiet.onSessionEnded(.silent, nowMs: Self.now)
+        // Silent, heard, then a real loss: the first wait's timer must not take the countdown's lock.
+        quiet.onSessionEnded(.silent, nowMs: now)
         XCTAssertEqual(quiet.state, .waiting)
-        _ = quiet.poll(nowMs: Self.now + AutoLockMachine.silentWaitMs)
+        quiet.onLinkBack()
+        XCTAssertEqual(live, 0)
+        quiet.enabled = true
+        quiet.onSessionEnded(.lost, nowMs: now)
+        now += AutoLockMachine.countdownMs
+        timers[0]()
+        XCTAssertEqual(quiet.state, .counting)
+        XCTAssertEqual(quiet.poll(nowMs: now), .lock)
+        // Silent, heard, silent again still locks.
+        quiet.onLinkBack()
+        quiet.enabled = true
+        quiet.onSessionEnded(.silent, nowMs: now)
+        now += AutoLockMachine.silentWaitMs
+        timers[1]()
+        XCTAssertEqual(quiet.poll(nowMs: now + AutoLockMachine.countdownMs), .lock)
+        // A real close during a wait counts at once.
+        quiet.onLinkBack()
+        quiet.enabled = true
+        quiet.onSessionEnded(.silent, nowMs: now)
+        quiet.onSessionEnded(.lost, nowMs: now)
         XCTAssertEqual(quiet.state, .counting)
     }
 

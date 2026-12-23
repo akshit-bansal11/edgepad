@@ -60,6 +60,8 @@ final class TransferTests: XCTestCase {
         XCTAssertTrue(incoming.take(begin: 1, size: 1000, name: "big.bin"))
         XCTAssertEqual(replies.count, 1)
         XCTAssertTrue(incoming.holding)
+        XCTAssertTrue(incoming.take(chunk: 1, offset: 100, data: [1, 2, 3]))
+        XCTAssertEqual(replies.count, 1)
         while !turns.isEmpty { turns.removeFirst()() }
 
         XCTAssertEqual(replies.count, 3)

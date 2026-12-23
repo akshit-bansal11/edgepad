@@ -9,18 +9,87 @@ public sealed class AutoLockMachineTests
 
     private readonly AutoLockMachine machine = new() { Enabled = true };
 
+    // A machine whose wait is run by hand: each armed timer, and whether it was cancelled.
+    private sealed class Waits
+    {
+        private readonly List<(Action Run, bool[] Cancelled)> armed = [];
+
+        public Waits()
+        {
+            Machine = new AutoLockMachine(
+                () => Now,
+                (_, run) =>
+                {
+                    var cancelled = new bool[1];
+                    armed.Add((run, cancelled));
+                    return () => cancelled[0] = true;
+                })
+            { Enabled = true, WaitOver = () => Over++ };
+        }
+
+        public long Now { get; set; } = Start;
+
+        public int Over { get; private set; }
+
+        public AutoLockMachine Machine { get; }
+
+        public int Live => armed.Count(a => !a.Cancelled[0]);
+
+        // Run even when cancelled: a timer can fire just as it is cancelled.
+        public void Fire(int index) => armed[index].Run();
+    }
+
     [Fact]
     public void ASilentPhoneIsWaitedForBeforeTheCountdown()
     {
-        machine.OnSessionEnded(SessionEnd.Silent, Start);
+        var waits = new Waits();
+        waits.Machine.OnSessionEnded(SessionEnd.Silent, Start);
 
-        Assert.Equal(AutoLockState.Waiting, machine.State);
-        Assert.Equal(AutoLockVerdict.None, machine.Poll(Start + AutoLockMachine.SilentWaitMs - 1));
-        Assert.Equal(AutoLockState.Waiting, machine.State);
-        var counting = Start + AutoLockMachine.SilentWaitMs;
-        Assert.Equal(AutoLockVerdict.None, machine.Poll(counting));
-        Assert.Equal(30, machine.SecondsLeft(counting));
-        Assert.Equal(AutoLockVerdict.Lock, machine.Poll(counting + AutoLockMachine.CountdownMs));
+        // Early: armed again, not forgotten.
+        waits.Now = Start + AutoLockMachine.SilentWaitMs - 1;
+        waits.Fire(0);
+        Assert.Equal(AutoLockState.Waiting, waits.Machine.State);
+        Assert.Equal(1, waits.Live);
+
+        waits.Now++;
+        waits.Fire(1);
+        Assert.Equal(1, waits.Over);
+        Assert.Equal(0, waits.Live);
+        Assert.Equal(30, waits.Machine.SecondsLeft(waits.Now));
+        Assert.Equal(AutoLockVerdict.Lock, waits.Machine.Poll(waits.Now + AutoLockMachine.CountdownMs));
+    }
+
+    [Fact]
+    public void SilentThenHeardThenSilentStillLocks()
+    {
+        var waits = new Waits();
+        waits.Machine.OnSessionEnded(SessionEnd.Silent, Start);
+        waits.Machine.OnLinkBack();
+        Assert.Equal(0, waits.Live);
+
+        waits.Machine.Enabled = true;
+        waits.Machine.OnSessionEnded(SessionEnd.Silent, Start + 1000);
+        Assert.Equal(1, waits.Live);
+        waits.Now = Start + 1000 + AutoLockMachine.SilentWaitMs;
+        waits.Fire(1);
+
+        Assert.Equal(AutoLockVerdict.Lock, waits.Machine.Poll(waits.Now + AutoLockMachine.CountdownMs));
+    }
+
+    [Fact]
+    public void AStaleTimerDuringTheCountdownDoesNotSwallowTheLock()
+    {
+        var waits = new Waits();
+        waits.Machine.OnSessionEnded(SessionEnd.Silent, Start);
+        waits.Machine.OnLinkBack();
+        waits.Machine.Enabled = true;
+        waits.Machine.OnSessionEnded(SessionEnd.Lost, Start + 1000);
+        waits.Now = Start + 1000 + AutoLockMachine.CountdownMs;
+
+        waits.Fire(0);
+
+        Assert.Equal(AutoLockState.Counting, waits.Machine.State);
+        Assert.Equal(AutoLockVerdict.Lock, waits.Machine.Poll(waits.Now));
     }
 
     [Fact]

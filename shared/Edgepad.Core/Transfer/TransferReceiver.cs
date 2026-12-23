@@ -264,6 +264,12 @@ internal sealed class TransferReceiver : IDisposable
 
             a.LastChunk = clock();
 
+            // The part is being read on another thread, with the same file and digest: nothing is written or hashed here.
+            if (a.Preparing)
+            {
+                return true;
+            }
+
             if (chunk.Offset != a.Held)
             {
                 Reply(a.Id, XferCode.Progress, a.Held);
@@ -679,9 +685,28 @@ internal sealed class TransferReceiver : IDisposable
             while (a.ReadHeld())
             {
             }
+
+            lock (gate)
+            {
+                if (!ReferenceEquals(active, a))
+                {
+                    return;
+                }
+
+                a.Sidecar = a.Blocks is null ? null : PartSidecar.Create(a.PartPath, a.Blocks.Done);
+                a.Preparing = false;
+                a.LastChunk = clock();
+                if (!a.Paused)
+                {
+                    Reply(a.Id, XferCode.Resume, a.Held);
+                    Reply(a.Id, XferCode.Ready, a.Held);
+                }
+            }
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (Exception e)
         {
+            // Whatever it was, the file must not stay preparing for good, and an exception on this thread is nobody else's.
+            Log.Write($"A part could not be read for a resume: {e}");
             lock (gate)
             {
                 if (ReferenceEquals(active, a))
@@ -689,25 +714,6 @@ internal sealed class TransferReceiver : IDisposable
                     Finish(deletePart: false);
                     Fail(a.Id, a.Name, XferCode.WriteFailed);
                 }
-            }
-
-            return;
-        }
-
-        lock (gate)
-        {
-            if (!ReferenceEquals(active, a))
-            {
-                return;
-            }
-
-            a.Preparing = false;
-            a.Sidecar = a.Blocks is null ? null : PartSidecar.Create(a.PartPath, a.Blocks.Done);
-            a.LastChunk = clock();
-            if (!a.Paused)
-            {
-                Reply(a.Id, XferCode.Resume, a.Held);
-                Reply(a.Id, XferCode.Ready, a.Held);
             }
         }
     }

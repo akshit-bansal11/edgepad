@@ -27,6 +27,7 @@ final class AutoLockOverlay: NSObject {
 
     override init() {
         super.init()
+        watch.machine.waitOver = { [weak self] in self?.waitOver() }
         panel.isFloatingPanel = true
         panel.level = .statusBar
         panel.hidesOnDeactivate = false
@@ -75,17 +76,13 @@ final class AutoLockOverlay: NSObject {
         _ = watch.ended(
             address: address, live: live, current: current, goodbye: goodbye, silent: silent, nowMs: Self.nowMs())
         update()
-        guard watch.machine.state == .waiting else { return }
-        // A silent phone: the countdown waits. A timer left from an earlier wait finds a later deadline.
-        let wait = TimeInterval(AutoLockMachine.silentWaitMs) / 1000 + 0.1
-        DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self] in self?.afterSilence() }
     }
 
-    private func afterSilence() {
+    /// The wait over a silent phone ran out and the countdown has started.
+    private func waitOver() {
         if Self.screenLocked() {
             watch.machine.onLocalInput()
         }
-        _ = watch.machine.poll(nowMs: Self.nowMs())
         update()
     }
 

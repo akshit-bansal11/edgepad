@@ -69,7 +69,54 @@ public final class AutoLockMachine {
     private var deadline: Int64 = 0
     private var suspendedAt: Int64?
 
-    public init() {}
+    /// Runs `work` after `seconds`; the closure returned cancels it.
+    public typealias After = (_ seconds: TimeInterval, _ work: @escaping () -> Void) -> () -> Void
+
+    private let clock: () -> Int64
+    /// The one timer of a wait: armed on entering `waiting`, cancelled on leaving it. It only starts the countdown, so
+    /// it can neither lock nor swallow the lock: that verdict is `poll`'s alone, which the countdown's own tick calls.
+    private let after: After
+    private var cancelWait: (() -> Void)?
+
+    /// A wait over a silent phone ran out and the countdown has started: show it.
+    public var waitOver: (() -> Void)?
+
+    public init(
+        clock: @escaping () -> Int64 = { Int64(ProcessInfo.processInfo.systemUptime * 1000) },
+        after: @escaping After = { seconds, work in
+            let item = DispatchWorkItem(block: work)
+            DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: item)
+            return { item.cancel() }
+        }
+    ) {
+        self.clock = clock
+        self.after = after
+    }
+
+    private func arm(_ waitMs: Int64) {
+        cancelWait?()
+        cancelWait = after(TimeInterval(waitMs) / 1000) { [weak self] in self?.elapsed() }
+    }
+
+    private func disarm() {
+        cancelWait?()
+        cancelWait = nil
+    }
+
+    /// `waiting` to `counting`, and nothing else.
+    private func elapsed() {
+        guard state == .waiting else { return }
+        // A timer can run a little ahead of the clock; giving up here would leave the Mac unlocked for good.
+        let now = clock()
+        guard now >= deadline else {
+            arm(deadline - now)
+            return
+        }
+        disarm()
+        deadline = now + Self.countdownMs
+        state = .counting
+        waitOver?()
+    }
 
     /// Only `.lost` and `.silent`, with `enabled` on and no suspend in the last minute, start anything: the countdown
     /// for a lost link, the wait before it for a silent one.
@@ -111,14 +158,14 @@ public final class AutoLockMachine {
         case (.idle, .silent):
             deadline = nowMs + Self.silentWaitMs
             state = .waiting
+            arm(Self.silentWaitMs)
         case (.idle, .lost), (.waiting, .lost):
-            deadline = nowMs + Self.countdownMs
-            state = .counting
-        case (.waiting, .tick) where nowMs >= deadline:
+            disarm()
             deadline = nowMs + Self.countdownMs
             state = .counting
         case (.counting, .cancel), (.counting, .admitted), (.locked, .admitted), (.waiting, .cancel),
             (.waiting, .admitted):
+            disarm()
             state = .idle
         case (.counting, .tick) where nowMs >= deadline:
             state = .locked

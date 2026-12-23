@@ -93,6 +93,8 @@ internal sealed class LinuxAutoLock(AutoLockMachine machine, Action showCountdow
     {
         lock (gate)
         {
+            // The countdown of a silent phone is shown when its wait, which the machine keeps, runs out.
+            machine.WaitOver = showCountdown;
             machine.OnSessionEnded(cause, Environment.TickCount64);
             if (cause is not (SessionEnd.Lost or SessionEnd.Silent)
                 || machine.State is not (AutoLockState.Counting or AutoLockState.Waiting))
@@ -107,20 +109,7 @@ internal sealed class LinuxAutoLock(AutoLockMachine machine, Action showCountdow
         if (machine.State == AutoLockState.Counting)
         {
             showCountdown();
-            return;
         }
-
-        // A silent phone: the countdown waits. A timer left from an earlier wait finds a later deadline and does nothing.
-        _ = Task.Delay(TimeSpan.FromMilliseconds(AutoLockMachine.SilentWaitMs + 100)).ContinueWith(
-            _ =>
-            {
-                _ = machine.Poll(Environment.TickCount64);
-                if (machine.State == AutoLockState.Counting)
-                {
-                    showCountdown();
-                }
-            },
-            TaskScheduler.Default);
     }
 
     /// <summary>Locks this session's screen through logind; the desktop's own locker answers. Off the UI thread.</summary>
