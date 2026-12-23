@@ -566,8 +566,7 @@
   <string name="xfer_send">Отправить файл</string>
   <string name="xfer_send_folder">Отправить папку</string>
   <string name="xfer_folders_need_both">Для вложенных папок нужен Edgepad 5.5 на обоих устройствах.</string>
-  <string name="xfer_folder_too_many">В этой папке слишком много файлов для отправки</string>
-  <string name="xfer_folder_skipped">Не отправлено из этой папки: %1$d</string>
+  <string name="xfer_folder_skipped">Не отправлено из этой папки: %1$d (не читается или слишком длинный путь)</string>
   <string name="xfer_folder_empty">В этой папке нет файлов для отправки</string>
   <string name="xfer_sending">Отправка: %1$s · %2$d%%</string>
   <string name="xfer_receiving">Получение: %1$s · %2$d%%</string>
@@ -628,6 +627,37 @@
   <string name="xfer_card_a11y">Передача файлов</string>
   <string name="xfer_no_laptop">Сначала подключитесь к ноутбуку</string>
   <string name="xfer_channel">Передача файлов</string>
+  <string name="xfer_reading_folder">Чтение папки…</string>
+  <string name="xfer_receive_failed">Не удалось получить: %1$s</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">Отклонено: слишком большой или не хватает места</string>
+  <string name="xfer_why_damaged">Получен повреждённым</string>
+  <string name="xfer_why_write_failed">Не удалось сохранить; проверьте свободное место</string>
+  <string name="xfer_why_busy">Идёт другая передача файлов</string>
+  <string name="xfer_why_timed_out">Нет ответа вовремя</string>
+  <string name="xfer_why_link_lost">Соединение потеряно</string>
+  <string name="xfer_why_unreadable">Не читается</string>
+  <string name="xfer_why_too_big">Слишком большой для этого соединения</string>
+  <string name="xfer_why_cancelled">Остановлено</string>
+  <string name="xfer_why_not_sent">Не начато</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="one">В этой папке больше %1$d файла, это слишком много для отправки</item>
+    <item quantity="few">В этой папке больше %1$d файлов, это слишком много для отправки</item>
+    <item quantity="many">В этой папке больше %1$d файлов, это слишком много для отправки</item>
+    <item quantity="other">В этой папке больше %1$d файлов, это слишком много для отправки</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="one">Получено %1$d из %2$d файла</item>
+    <item quantity="few">Получено %1$d из %2$d файлов</item>
+    <item quantity="many">Получено %1$d из %2$d файлов</item>
+    <item quantity="other">Получено %1$d из %2$d файлов</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="one">%1$d файл не получен</item>
+    <item quantity="few">%1$d файла не получены</item>
+    <item quantity="many">%1$d файлов не получены</item>
+    <item quantity="other">%1$d файла не получены</item>
+  </plurals>
   <string name="notify_channel">Уведомления ноутбука</string>
   <string name="notify_setting">Показывать уведомления ноутбука</string>
   <string name="notify_setting_hint">Уведомления ноутбука требуют, чтобы тот же переключатель был включён в меню Edgepad на ноутбуке.</string>

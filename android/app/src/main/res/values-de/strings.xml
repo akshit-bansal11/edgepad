@@ -552,8 +552,7 @@
   <string name="xfer_send">Datei senden</string>
   <string name="xfer_send_folder">Ordner senden</string>
   <string name="xfer_folders_need_both">Unterordner brauchen Edgepad 5.5 auf beiden Geräten.</string>
-  <string name="xfer_folder_too_many">Dieser Ordner hat zu viele Dateien zum Senden</string>
-  <string name="xfer_folder_skipped">Aus diesem Ordner nicht gesendet: %1$d</string>
+  <string name="xfer_folder_skipped">Aus diesem Ordner nicht gesendet: %1$d (nicht lesbar oder Pfad zu lang)</string>
   <string name="xfer_folder_empty">Dieser Ordner hat keine Dateien zum Senden</string>
   <string name="xfer_sending">%1$s wird gesendet · %2$d%%</string>
   <string name="xfer_receiving">%1$s wird empfangen · %2$d%%</string>
@@ -598,6 +597,31 @@
   <string name="xfer_card_a11y">Dateiübertragung</string>
   <string name="xfer_no_laptop">Verbinde zuerst einen Laptop</string>
   <string name="xfer_channel">Dateiübertragungen</string>
+  <string name="xfer_reading_folder">Ordner wird gelesen…</string>
+  <string name="xfer_receive_failed">%1$s konnte nicht empfangen werden</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">Abgelehnt: zu groß oder nicht genug Platz</string>
+  <string name="xfer_why_damaged">Beschädigt angekommen</string>
+  <string name="xfer_why_write_failed">Konnte nicht gespeichert werden; freien Speicher prüfen</string>
+  <string name="xfer_why_busy">Eine andere Dateiübertragung läuft</string>
+  <string name="xfer_why_timed_out">Keine Antwort in der Zeit</string>
+  <string name="xfer_why_link_lost">Die Verbindung wurde getrennt</string>
+  <string name="xfer_why_unreadable">Nicht lesbar</string>
+  <string name="xfer_why_too_big">Zu groß für diese Verbindung</string>
+  <string name="xfer_why_cancelled">Angehalten</string>
+  <string name="xfer_why_not_sent">Nicht begonnen</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="one">Dieser Ordner enthält mehr als %1$d Datei, zu viele zum Senden</item>
+    <item quantity="other">Dieser Ordner enthält mehr als %1$d Dateien, zu viele zum Senden</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="one">%1$d von %2$d Datei empfangen</item>
+    <item quantity="other">%1$d von %2$d Dateien empfangen</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="one">%1$d Datei wurde nicht empfangen</item>
+    <item quantity="other">%1$d Dateien wurden nicht empfangen</item>
+  </plurals>
   <string name="notify_channel">Laptop-Benachrichtigungen</string>
   <string name="notify_setting">Laptop-Benachrichtigungen anzeigen</string>
   <string name="notify_setting_hint">Laptop-Benachrichtigungen brauchen denselben Schalter im Edgepad-Menü des Laptops.</string>

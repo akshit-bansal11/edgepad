@@ -562,8 +562,7 @@
   <string name="xfer_send">Enviar un archivo</string>
   <string name="xfer_send_folder">Enviar una carpeta</string>
   <string name="xfer_folders_need_both">Las subcarpetas necesitan Edgepad 5.5 en ambos dispositivos.</string>
-  <string name="xfer_folder_too_many">Esta carpeta tiene demasiados archivos para enviar</string>
-  <string name="xfer_folder_skipped">No enviados de esta carpeta: %1$d</string>
+  <string name="xfer_folder_skipped">No enviados de esta carpeta: %1$d (no se pueden leer o la ruta es demasiado larga)</string>
   <string name="xfer_folder_empty">Esta carpeta no tiene archivos para enviar</string>
   <string name="xfer_sending">Enviando %1$s · %2$d%%</string>
   <string name="xfer_receiving">Recibiendo %1$s · %2$d%%</string>
@@ -616,6 +615,34 @@
   <string name="xfer_card_a11y">Transferencia de archivos</string>
   <string name="xfer_no_laptop">Conéctate primero a un portátil</string>
   <string name="xfer_channel">Transferencias de archivos</string>
+  <string name="xfer_reading_folder">Leyendo la carpeta…</string>
+  <string name="xfer_receive_failed">No se pudo recibir %1$s</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">Rechazado: demasiado grande o sin espacio suficiente</string>
+  <string name="xfer_why_damaged">Llegó dañado</string>
+  <string name="xfer_why_write_failed">No se pudo guardar; comprueba el espacio libre</string>
+  <string name="xfer_why_busy">Hay otra transferencia de archivos en curso</string>
+  <string name="xfer_why_timed_out">No hubo respuesta a tiempo</string>
+  <string name="xfer_why_link_lost">Se perdió la conexión</string>
+  <string name="xfer_why_unreadable">No se puede leer</string>
+  <string name="xfer_why_too_big">Demasiado grande para esta conexión</string>
+  <string name="xfer_why_cancelled">Detenido</string>
+  <string name="xfer_why_not_sent">No se empezó</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="one">Esta carpeta tiene más de %1$d archivo, demasiados para enviar</item>
+    <item quantity="many">Esta carpeta tiene más de %1$d archivos, demasiados para enviar</item>
+    <item quantity="other">Esta carpeta tiene más de %1$d archivos, demasiados para enviar</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="one">Recibido %1$d de %2$d archivo</item>
+    <item quantity="many">Recibidos %1$d de %2$d archivos</item>
+    <item quantity="other">Recibidos %1$d de %2$d archivos</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="one">No se recibió %1$d archivo</item>
+    <item quantity="many">No se recibieron %1$d archivos</item>
+    <item quantity="other">No se recibieron %1$d archivos</item>
+  </plurals>
   <string name="notify_channel">Notificaciones del portátil</string>
   <string name="notify_setting">Mostrar notificaciones del portátil</string>
   <string name="notify_setting_hint">Las notificaciones del portátil necesitan el mismo interruptor activado en el menú de Edgepad del portátil.</string>

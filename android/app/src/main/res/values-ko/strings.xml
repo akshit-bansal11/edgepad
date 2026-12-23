@@ -534,8 +534,7 @@
   <string name="xfer_send">파일 보내기</string>
   <string name="xfer_send_folder">폴더 보내기</string>
   <string name="xfer_folders_need_both">하위 폴더는 두 기기 모두 Edgepad 5.5가 필요합니다.</string>
-  <string name="xfer_folder_too_many">이 폴더는 파일이 너무 많아 보낼 수 없습니다</string>
-  <string name="xfer_folder_skipped">이 폴더에서 보내지 않은 항목: %1$d</string>
+  <string name="xfer_folder_skipped">이 폴더에서 보내지 않은 항목: %1$d(읽을 수 없거나 경로가 너무 김)</string>
   <string name="xfer_folder_empty">이 폴더에 보낼 파일이 없습니다</string>
   <string name="xfer_sending">%1$s 보내는 중 · %2$d%%</string>
   <string name="xfer_receiving">%1$s 받는 중 · %2$d%%</string>
@@ -572,6 +571,28 @@
   <string name="xfer_card_a11y">파일 전송</string>
   <string name="xfer_no_laptop">먼저 노트북에 연결하세요</string>
   <string name="xfer_channel">파일 전송</string>
+  <string name="xfer_reading_folder">폴더를 읽는 중…</string>
+  <string name="xfer_receive_failed">%1$s을(를) 받지 못했습니다</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">거부됨: 너무 크거나 공간이 부족합니다</string>
+  <string name="xfer_why_damaged">손상되어 도착했습니다</string>
+  <string name="xfer_why_write_failed">저장하지 못했습니다. 남은 공간을 확인하세요</string>
+  <string name="xfer_why_busy">다른 파일 전송이 진행 중입니다</string>
+  <string name="xfer_why_timed_out">제때 응답이 없었습니다</string>
+  <string name="xfer_why_link_lost">연결이 끊어졌습니다</string>
+  <string name="xfer_why_unreadable">읽을 수 없습니다</string>
+  <string name="xfer_why_too_big">이 연결에는 너무 큽니다</string>
+  <string name="xfer_why_cancelled">중지됨</string>
+  <string name="xfer_why_not_sent">시작되지 않음</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="other">이 폴더에는 파일이 %1$d개를 넘어 너무 많아 보낼 수 없습니다</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="other">%2$d개 중 %1$d개를 받았습니다</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="other">파일 %1$d개를 받지 못했습니다</item>
+  </plurals>
   <string name="notify_channel">노트북 알림</string>
   <string name="notify_setting">노트북 알림 표시</string>
   <string name="notify_setting_hint">노트북 알림은 노트북의 Edgepad 메뉴에서도 같은 스위치를 켜야 합니다.</string>

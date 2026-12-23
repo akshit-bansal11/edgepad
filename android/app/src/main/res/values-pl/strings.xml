@@ -567,8 +567,7 @@
   <string name="xfer_send">Wyślij plik</string>
   <string name="xfer_send_folder">Wyślij folder</string>
   <string name="xfer_folders_need_both">Podfoldery wymagają Edgepad 5.5 na obu urządzeniach.</string>
-  <string name="xfer_folder_too_many">Ten folder ma za dużo plików do wysłania</string>
-  <string name="xfer_folder_skipped">Niewysłane z tego folderu: %1$d</string>
+  <string name="xfer_folder_skipped">Niewysłane z tego folderu: %1$d (nie można odczytać lub zbyt długa ścieżka)</string>
   <string name="xfer_folder_empty">Ten folder nie ma plików do wysłania</string>
   <string name="xfer_sending">Wysyłanie: %1$s · %2$d%%</string>
   <string name="xfer_receiving">Odbieranie: %1$s · %2$d%%</string>
@@ -629,6 +628,37 @@
   <string name="xfer_card_a11y">Przesyłanie plików</string>
   <string name="xfer_no_laptop">Najpierw połącz z laptopem</string>
   <string name="xfer_channel">Przesyłanie plików</string>
+  <string name="xfer_reading_folder">Odczytywanie folderu…</string>
+  <string name="xfer_receive_failed">Nie udało się odebrać: %1$s</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">Odrzucono: za duży lub za mało miejsca</string>
+  <string name="xfer_why_damaged">Dotarł uszkodzony</string>
+  <string name="xfer_why_write_failed">Nie udało się zapisać; sprawdź wolne miejsce</string>
+  <string name="xfer_why_busy">Trwa inne przesyłanie plików</string>
+  <string name="xfer_why_timed_out">Brak odpowiedzi na czas</string>
+  <string name="xfer_why_link_lost">Utracono połączenie</string>
+  <string name="xfer_why_unreadable">Nie można odczytać</string>
+  <string name="xfer_why_too_big">Za duży dla tego połączenia</string>
+  <string name="xfer_why_cancelled">Zatrzymano</string>
+  <string name="xfer_why_not_sent">Nie rozpoczęto</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="one">Ten folder zawiera więcej niż %1$d plików, za dużo, by wysłać</item>
+    <item quantity="few">Ten folder zawiera więcej niż %1$d plików, za dużo, by wysłać</item>
+    <item quantity="many">Ten folder zawiera więcej niż %1$d plików, za dużo, by wysłać</item>
+    <item quantity="other">Ten folder zawiera więcej niż %1$d plików, za dużo, by wysłać</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="one">Odebrano %1$d z %2$d pliku</item>
+    <item quantity="few">Odebrano %1$d z %2$d plików</item>
+    <item quantity="many">Odebrano %1$d z %2$d plików</item>
+    <item quantity="other">Odebrano %1$d z %2$d plików</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="one">Nie odebrano %1$d pliku</item>
+    <item quantity="few">Nie odebrano %1$d plików</item>
+    <item quantity="many">Nie odebrano %1$d plików</item>
+    <item quantity="other">Nie odebrano %1$d plików</item>
+  </plurals>
   <string name="notify_channel">Powiadomienia z laptopa</string>
   <string name="notify_setting">Pokazuj powiadomienia z laptopa</string>
   <string name="notify_setting_hint">Powiadomienia z laptopa wymagają włączenia tego samego przełącznika w menu Edgepad na laptopie.</string>

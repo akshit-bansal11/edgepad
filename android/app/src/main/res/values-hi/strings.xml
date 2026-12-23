@@ -553,8 +553,7 @@
   <string name="xfer_send">फ़ाइल भेजें</string>
   <string name="xfer_send_folder">फ़ोल्डर भेजें</string>
   <string name="xfer_folders_need_both">सबफ़ोल्डर के लिए दोनों डिवाइस पर Edgepad 5.5 चाहिए।</string>
-  <string name="xfer_folder_too_many">इस फ़ोल्डर में भेजने के लिए बहुत ज़्यादा फ़ाइलें हैं</string>
-  <string name="xfer_folder_skipped">इस फ़ोल्डर से नहीं भेजे गए: %1$d</string>
+  <string name="xfer_folder_skipped">इस फ़ोल्डर से नहीं भेजे गए: %1$d (पढ़े नहीं जा सकते या पाथ बहुत लंबा है)</string>
   <string name="xfer_folder_empty">इस फ़ोल्डर में भेजने लायक कोई फ़ाइल नहीं है</string>
   <string name="xfer_sending">%1$s भेजी जा रही है · %2$d%%</string>
   <string name="xfer_receiving">%1$s मिल रही है · %2$d%%</string>
@@ -599,6 +598,31 @@
   <string name="xfer_card_a11y">फ़ाइल ट्रांसफ़र</string>
   <string name="xfer_no_laptop">पहले लैपटॉप से कनेक्ट करें</string>
   <string name="xfer_channel">फ़ाइल ट्रांसफ़र</string>
+  <string name="xfer_reading_folder">फ़ोल्डर पढ़ा जा रहा है…</string>
+  <string name="xfer_receive_failed">%1$s प्राप्त नहीं हो सकी</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">अस्वीकृत: बहुत बड़ी है या जगह कम है</string>
+  <string name="xfer_why_damaged">ख़राब होकर पहुँची</string>
+  <string name="xfer_why_write_failed">सेव नहीं हो सकी; खाली जगह जाँचें</string>
+  <string name="xfer_why_busy">कोई और फ़ाइल ट्रांसफ़र चल रहा है</string>
+  <string name="xfer_why_timed_out">समय पर जवाब नहीं मिला</string>
+  <string name="xfer_why_link_lost">कनेक्शन टूट गया</string>
+  <string name="xfer_why_unreadable">पढ़ी नहीं जा सकती</string>
+  <string name="xfer_why_too_big">इस कनेक्शन के लिए बहुत बड़ी</string>
+  <string name="xfer_why_cancelled">रोका गया</string>
+  <string name="xfer_why_not_sent">शुरू नहीं हुई</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="one">इस फ़ोल्डर में %1$d से ज़्यादा फ़ाइल है, भेजने के लिए बहुत ज़्यादा</item>
+    <item quantity="other">इस फ़ोल्डर में %1$d से ज़्यादा फ़ाइलें हैं, भेजने के लिए बहुत ज़्यादा</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="one">%2$d में से %1$d फ़ाइल प्राप्त हुई</item>
+    <item quantity="other">%2$d में से %1$d फ़ाइलें प्राप्त हुईं</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="one">%1$d फ़ाइल प्राप्त नहीं हुई</item>
+    <item quantity="other">%1$d फ़ाइलें प्राप्त नहीं हुईं</item>
+  </plurals>
   <string name="notify_channel">लैपटॉप सूचनाएँ</string>
   <string name="notify_setting">लैपटॉप सूचनाएँ दिखाएँ</string>
   <string name="notify_setting_hint">लैपटॉप की सूचनाओं के लिए लैपटॉप के Edgepad मेनू में यही स्विच चालू होना चाहिए।</string>

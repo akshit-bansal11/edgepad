@@ -579,8 +579,7 @@
   <string name="xfer_send">إرسال ملف</string>
   <string name="xfer_send_folder">إرسال مجلد</string>
   <string name="xfer_folders_need_both">المجلدات الفرعية تتطلب Edgepad 5.5 على الجهازين.</string>
-  <string name="xfer_folder_too_many">يحتوي هذا المجلد على ملفات كثيرة جدًا للإرسال</string>
-  <string name="xfer_folder_skipped">لم يُرسل من هذا المجلد: %1$d</string>
+  <string name="xfer_folder_skipped">لم يُرسل من هذا المجلد: %1$d (تتعذر قراءته أو مساره طويل جدًا)</string>
   <string name="xfer_folder_empty">لا يحتوي هذا المجلد على ملفات لإرسالها</string>
   <string name="xfer_sending">جارٍ إرسال %1$s · %2$d%%</string>
   <string name="xfer_receiving">جارٍ استلام %1$s · %2$d%%</string>
@@ -657,6 +656,43 @@
   <string name="xfer_card_a11y">نقل الملفات</string>
   <string name="xfer_no_laptop">اتصل بلابتوب أولًا</string>
   <string name="xfer_channel">نقل الملفات</string>
+  <string name="xfer_reading_folder">تجري قراءة المجلد…</string>
+  <string name="xfer_receive_failed">تعذر استلام %1$s</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">مرفوض: كبير جدًا أو لا توجد مساحة كافية</string>
+  <string name="xfer_why_damaged">وصل تالفًا</string>
+  <string name="xfer_why_write_failed">تعذر الحفظ؛ تحقق من المساحة الفارغة</string>
+  <string name="xfer_why_busy">يوجد نقل ملفات آخر قيد التشغيل</string>
+  <string name="xfer_why_timed_out">لا رد في الوقت المحدد</string>
+  <string name="xfer_why_link_lost">انقطع الاتصال</string>
+  <string name="xfer_why_unreadable">تتعذر قراءته</string>
+  <string name="xfer_why_too_big">كبير جدًا على هذا الاتصال</string>
+  <string name="xfer_why_cancelled">أُوقف</string>
+  <string name="xfer_why_not_sent">لم يبدأ</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="zero">يحتوي هذا المجلد على أكثر من %1$d ملف، وهو عدد أكبر من أن يُرسل</item>
+    <item quantity="one">يحتوي هذا المجلد على أكثر من %1$d ملف، وهو عدد أكبر من أن يُرسل</item>
+    <item quantity="two">يحتوي هذا المجلد على أكثر من %1$d ملف، وهو عدد أكبر من أن يُرسل</item>
+    <item quantity="few">يحتوي هذا المجلد على أكثر من %1$d ملف، وهو عدد أكبر من أن يُرسل</item>
+    <item quantity="many">يحتوي هذا المجلد على أكثر من %1$d ملف، وهو عدد أكبر من أن يُرسل</item>
+    <item quantity="other">يحتوي هذا المجلد على أكثر من %1$d ملف، وهو عدد أكبر من أن يُرسل</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="zero">استُلم %1$d من %2$d ملف</item>
+    <item quantity="one">استُلم %1$d من %2$d ملف</item>
+    <item quantity="two">استُلم %1$d من %2$d ملف</item>
+    <item quantity="few">استُلم %1$d من %2$d ملفات</item>
+    <item quantity="many">استُلم %1$d من %2$d ملفًا</item>
+    <item quantity="other">استُلم %1$d من %2$d ملف</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="zero">تعذر استلام %1$d ملف</item>
+    <item quantity="one">تعذر استلام ملف واحد (%1$d)</item>
+    <item quantity="two">تعذر استلام ملفين (%1$d)</item>
+    <item quantity="few">تعذر استلام %1$d ملفات</item>
+    <item quantity="many">تعذر استلام %1$d ملفًا</item>
+    <item quantity="other">تعذر استلام %1$d ملف</item>
+  </plurals>
   <string name="notify_channel">إشعارات اللابتوب</string>
   <string name="notify_setting">عرض إشعارات اللابتوب</string>
   <string name="notify_setting_hint">تتطلب إشعارات اللابتوب تشغيل المفتاح نفسه في قائمة Edgepad على اللابتوب.</string>

@@ -548,8 +548,7 @@
   <string name="xfer_send">Dosya gönder</string>
   <string name="xfer_send_folder">Klasör gönder</string>
   <string name="xfer_folders_need_both">Alt klasörler için iki cihazda da Edgepad 5.5 gerekir.</string>
-  <string name="xfer_folder_too_many">Bu klasörde gönderilecek çok fazla dosya var</string>
-  <string name="xfer_folder_skipped">Bu klasörden gönderilmeyen: %1$d</string>
+  <string name="xfer_folder_skipped">Bu klasörden gönderilmeyen: %1$d (okunamıyor veya yol çok uzun)</string>
   <string name="xfer_folder_empty">Bu klasörde gönderilecek dosya yok</string>
   <string name="xfer_sending">%1$s gönderiliyor · %2$d%%</string>
   <string name="xfer_receiving">%1$s alınıyor · %2$d%%</string>
@@ -594,6 +593,31 @@
   <string name="xfer_card_a11y">Dosya aktarımı</string>
   <string name="xfer_no_laptop">Önce bir dizüstüne bağlanın</string>
   <string name="xfer_channel">Dosya aktarımları</string>
+  <string name="xfer_reading_folder">Klasör okunuyor…</string>
+  <string name="xfer_receive_failed">%1$s alınamadı</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">Reddedildi: çok büyük veya yeterli yer yok</string>
+  <string name="xfer_why_damaged">Bozuk ulaştı</string>
+  <string name="xfer_why_write_failed">Kaydedilemedi; boş alanı kontrol edin</string>
+  <string name="xfer_why_busy">Başka bir dosya aktarımı sürüyor</string>
+  <string name="xfer_why_timed_out">Zamanında yanıt gelmedi</string>
+  <string name="xfer_why_link_lost">Bağlantı koptu</string>
+  <string name="xfer_why_unreadable">Okunamıyor</string>
+  <string name="xfer_why_too_big">Bu bağlantı için çok büyük</string>
+  <string name="xfer_why_cancelled">Durduruldu</string>
+  <string name="xfer_why_not_sent">Başlatılmadı</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="one">Bu klasörde %1$d dosyadan fazlası var, göndermek için çok fazla</item>
+    <item quantity="other">Bu klasörde %1$d dosyadan fazlası var, göndermek için çok fazla</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="one">%2$d dosyadan %1$d tanesi alındı</item>
+    <item quantity="other">%2$d dosyadan %1$d tanesi alındı</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="one">%1$d dosya alınamadı</item>
+    <item quantity="other">%1$d dosya alınamadı</item>
+  </plurals>
   <string name="notify_channel">Dizüstü bildirimleri</string>
   <string name="notify_setting">Dizüstü bildirimlerini göster</string>
   <string name="notify_setting_hint">Dizüstü bildirimleri için dizüstündeki Edgepad menüsünde de aynı anahtarın açık olması gerekir.</string>

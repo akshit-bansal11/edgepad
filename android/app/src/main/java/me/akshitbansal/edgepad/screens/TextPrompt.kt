@@ -127,8 +127,13 @@ fun askSpokenText(
 }
 
 /** What the Type text box held when it last closed unsent. Process memory only: never stored, never logged. */
-private object TextDraft {
+internal object TextDraft {
     @Volatile var text: String = ""
+
+    /** Keeps [heard] after what is already there, for the next time the box opens. */
+    fun keep(heard: String) {
+        text = joined(text, heard)
+    }
 
     /** [added] after what is already typed, one space between. */
     fun joined(

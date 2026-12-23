@@ -6,13 +6,15 @@ import android.os.Build
 import android.speech.RecognizerIntent
 import me.akshitbansal.edgepad.MainActivity
 import me.akshitbansal.edgepad.startSpeech
+import java.lang.ref.WeakReference
 
 /**
  * Speech to text through the phone's own recogniser: Edgepad opens the system's dialog and takes its first answer, so
  * it never touches the microphone and needs no permission. Process memory only; nothing heard is stored or logged.
  */
 object Dictation {
-    private var waiting: ((String) -> Unit)? = null
+    // Weak: an activity Android rebuilt meanwhile is not held, and its screen is never called.
+    private var waiting: Pair<WeakReference<Context>, (String) -> Unit>? = null
 
     private fun intent(): Intent {
         val intent =
@@ -39,16 +41,24 @@ object Dictation {
         onText: (String) -> Unit,
     ) {
         val activity = context as? MainActivity ?: return
-        waiting = onText
+        waiting = WeakReference<Context>(activity) to onText
         activity.startSpeech(intent())
     }
 
-    /** The recogniser answered: [data] holds its transcripts, or is null when it heard nothing. */
-    fun finish(data: Intent?) {
+    /**
+     * The recogniser answered [context]: [data] holds its transcripts, or is null when it heard nothing. When the
+     * screen that asked is gone, the words wait in the Type text box.
+     */
+    fun finish(
+        context: Context,
+        data: Intent?,
+    ) {
         val text = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty()
-        val onText = waiting
+        val asked = waiting
         waiting = null
-        if (text.isNotBlank()) onText?.invoke(SpeechTidy.tidy(text))
+        if (text.isBlank()) return
+        val heard = SpeechTidy.tidy(text)
+        if (asked != null && asked.first.get() === context) asked.second(heard) else TextDraft.keep(heard)
     }
 
     /** The recogniser was cancelled. */

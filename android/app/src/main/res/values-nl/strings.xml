@@ -553,8 +553,7 @@
   <string name="xfer_send">Bestand verzenden</string>
   <string name="xfer_send_folder">Map verzenden</string>
   <string name="xfer_folders_need_both">Submappen vragen Edgepad 5.5 op beide apparaten.</string>
-  <string name="xfer_folder_too_many">Deze map heeft te veel bestanden om te verzenden</string>
-  <string name="xfer_folder_skipped">Niet verzonden uit deze map: %1$d</string>
+  <string name="xfer_folder_skipped">Niet verzonden uit deze map: %1$d (niet te lezen of pad te lang)</string>
   <string name="xfer_folder_empty">Deze map heeft geen bestanden om te verzenden</string>
   <string name="xfer_sending">%1$s wordt verzonden · %2$d%%</string>
   <string name="xfer_receiving">%1$s wordt ontvangen · %2$d%%</string>
@@ -599,6 +598,31 @@
   <string name="xfer_card_a11y">Bestandsoverdracht</string>
   <string name="xfer_no_laptop">Verbind eerst met een laptop</string>
   <string name="xfer_channel">Bestandsoverdrachten</string>
+  <string name="xfer_reading_folder">Map wordt gelezen…</string>
+  <string name="xfer_receive_failed">%1$s kon niet worden ontvangen</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">Geweigerd: te groot of niet genoeg ruimte</string>
+  <string name="xfer_why_damaged">Beschadigd aangekomen</string>
+  <string name="xfer_why_write_failed">Opslaan mislukt; controleer de vrije ruimte</string>
+  <string name="xfer_why_busy">Er loopt al een andere bestandsoverdracht</string>
+  <string name="xfer_why_timed_out">Geen antwoord op tijd</string>
+  <string name="xfer_why_link_lost">De verbinding is verbroken</string>
+  <string name="xfer_why_unreadable">Kan niet worden gelezen</string>
+  <string name="xfer_why_too_big">Te groot voor deze verbinding</string>
+  <string name="xfer_why_cancelled">Gestopt</string>
+  <string name="xfer_why_not_sent">Niet gestart</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="one">Deze map bevat meer dan %1$d bestand, te veel om te verzenden</item>
+    <item quantity="other">Deze map bevat meer dan %1$d bestanden, te veel om te verzenden</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="one">%1$d van %2$d bestand ontvangen</item>
+    <item quantity="other">%1$d van %2$d bestanden ontvangen</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="one">%1$d bestand is niet ontvangen</item>
+    <item quantity="other">%1$d bestanden zijn niet ontvangen</item>
+  </plurals>
   <string name="notify_channel">Laptopmeldingen</string>
   <string name="notify_setting">Laptopmeldingen tonen</string>
   <string name="notify_setting_hint">Laptopmeldingen hebben dezelfde schakelaar nodig in het Edgepad-menu van de laptop.</string>

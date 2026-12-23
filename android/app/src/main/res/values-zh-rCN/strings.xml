@@ -548,8 +548,7 @@
   <string name="xfer_send">发送文件</string>
   <string name="xfer_send_folder">发送文件夹</string>
   <string name="xfer_folders_need_both">子文件夹需要两台设备都安装 Edgepad 5.5。</string>
-  <string name="xfer_folder_too_many">此文件夹中的文件太多，无法发送</string>
-  <string name="xfer_folder_skipped">此文件夹中未发送的项目：%1$d</string>
+  <string name="xfer_folder_skipped">此文件夹中未发送的项目：%1$d（无法读取或路径过长）</string>
   <string name="xfer_folder_empty">此文件夹中没有可发送的文件</string>
   <string name="xfer_sending">正在发送 %1$s · %2$d%%</string>
   <string name="xfer_receiving">正在接收 %1$s · %2$d%%</string>
@@ -586,6 +585,28 @@
   <string name="xfer_card_a11y">文件传输</string>
   <string name="xfer_no_laptop">请先连接笔记本</string>
   <string name="xfer_channel">文件传输</string>
+  <string name="xfer_reading_folder">正在读取文件夹…</string>
+  <string name="xfer_receive_failed">无法接收 %1$s</string>
+  <string name="xfer_why_named">%1$s：%2$s</string>
+  <string name="xfer_why_refused">已拒绝：文件过大或空间不足</string>
+  <string name="xfer_why_damaged">到达时已损坏</string>
+  <string name="xfer_why_write_failed">无法保存；请检查可用空间</string>
+  <string name="xfer_why_busy">另一个文件传输正在进行</string>
+  <string name="xfer_why_timed_out">未及时收到回应</string>
+  <string name="xfer_why_link_lost">连接已断开</string>
+  <string name="xfer_why_unreadable">无法读取</string>
+  <string name="xfer_why_too_big">对此连接而言过大</string>
+  <string name="xfer_why_cancelled">已停止</string>
+  <string name="xfer_why_not_sent">未开始</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="other">此文件夹中的文件超过 %1$d 个，数量过多，无法发送</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="other">已接收 %1$d/%2$d 个文件</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="other">%1$d 个文件未接收</item>
+  </plurals>
   <string name="notify_channel">笔记本通知</string>
   <string name="notify_setting">显示笔记本通知</string>
   <string name="notify_setting_hint">笔记本通知需要在笔记本的 Edgepad 菜单中打开同一开关。</string>
