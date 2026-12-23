@@ -69,7 +69,7 @@ export function ProductSections() {
             },
             {
               title: "Macro buttons",
-              body: "Fifteen slots the laptop fills in its tray or menu-bar menu (a text file on Linux): open an app, a document, a folder or a URL, press a recorded shortcut, type a text or run a command. The phone sends the slot number and never what it runs. Up to 12 folders show as chips on the phone, and a folder can be a scene: one tap opens or brings forward every app in it, and can close the other scenes’ apps first. The screen shows 2 to 10 at a time and the rest sit on pages you slide to. Press and hold a button to drag it into the order you want, or add one from the phone by picking from the laptop’s apps.",
+              body: "Up to 1,000 macros the laptop fills in its tray or menu-bar menu (a text file on Linux; a phone older than 5.5 shows the first 15): open an app, a document, a folder or a URL, press a recorded shortcut, type a text or run a command. The phone sends the slot number and never what it runs. Up to 12 folders show as chips on the phone, and a folder can be a scene: one tap opens or brings forward every app in it, and can close the other scenes’ apps first. The screen shows 2 to 10 at a time and the rest sit on pages you slide to. Press and hold a button to drag it into the order you want, or add one from the phone by picking from the laptop’s apps.",
             },
             {
               title: "Controls",
