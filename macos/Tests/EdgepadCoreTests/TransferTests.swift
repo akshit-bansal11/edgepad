@@ -491,6 +491,7 @@ final class TransferTests: XCTestCase {
         XCTAssertTrue(outgoing.pause())
         XCTAssertEqual(sent.last, status(1, .paused, 0))
         XCTAssertEqual(senderHeld, [true])
+        XCTAssertTrue(outgoing.holding)
         backlog = 0
         runTicks()
         XCTAssertTrue(chunkOffsets().isEmpty)

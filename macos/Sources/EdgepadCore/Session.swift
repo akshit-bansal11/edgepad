@@ -236,7 +236,7 @@ public final class Session {
     /// The app calls this twice a second. A change made on the Mac itself reaches the phone's dials here.
     public func poll() {
         guard isLive, !isEnded else { return }
-        bulk?.tick(held: dispatcher.transfers?.holding == true)
+        bulk?.tick(held: dispatcher.transfers?.holding == true || dispatcher.sending?.holding == true)
         pollsSinceFrame += 1
         if pollsSinceFrame >= Session.pollsBeforeSilence {
             Log.write("Session with \(address) ended: no frame for 30 s")

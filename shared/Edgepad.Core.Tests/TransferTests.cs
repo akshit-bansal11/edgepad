@@ -207,6 +207,30 @@ public sealed class TransferTests : IDisposable
     }
 
     [Fact]
+    public void AHeldSendSaysItIsHeld()
+    {
+        var path = Source("held.bin", RandomNumberGenerator.GetBytes(3000));
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var held = false;
+        wire = frame =>
+        {
+            if (frame is XferChunk && !held)
+            {
+                sender.Pause();
+                held = sender.Held;
+                cancel.Cancel();
+            }
+
+            return frame;
+        };
+
+        sender.Send(path, 1, cancel: cancel.Token);
+
+        Assert.True(held);
+        Assert.False(sender.Held);
+    }
+
+    [Fact]
     public void TheSenderCancellingStopsTheReceiver()
     {
         var path = Source("sc.bin", RandomNumberGenerator.GetBytes(3000));

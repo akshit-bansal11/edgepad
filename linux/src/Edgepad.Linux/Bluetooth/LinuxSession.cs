@@ -533,7 +533,7 @@ internal sealed class LinuxSession : IDisposable
                 Dispose();
             },
             every: TimeSpan.FromSeconds(5),
-            held: () => live.ReceiveHeld,
+            held: () => live.ReceiveHeld || live.SendHeld,
             heldLimit: TransferLimits.PauseCap + Handshake.BulkSilenceLimit);
         while (true)
         {
@@ -577,6 +577,8 @@ internal sealed class LinuxSession : IDisposable
 
     /// <summary>A file arriving is held, by either end or while its part is read, so its transfer socket is quiet on purpose.</summary>
     private bool ReceiveHeld => receiver?.Held == true;
+
+    private bool SendHeld => fileSender?.Held == true;
 
     /// <summary>A file-transfer frame from either socket. Only these four and TEXT 50 reach here, and the receiver and sender hold their own locks.</summary>
     internal void TakeTransfer(Frame frame) => _ = frame switch

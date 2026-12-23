@@ -245,6 +245,18 @@ internal sealed class TransferSender(
         return true;
     }
 
+    /// <summary>Whether the file being sent is held by either end, so its transfer socket is quiet on purpose.</summary>
+    public bool Held
+    {
+        get
+        {
+            lock (gate)
+            {
+                return sending && heldSince is not null;
+            }
+        }
+    }
+
     // Under the gate: when a hold began, or null when none holds.
     private void Touch() => heldSince = paused || peerPaused ? heldSince ?? now() : null;
 

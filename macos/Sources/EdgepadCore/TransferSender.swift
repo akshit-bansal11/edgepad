@@ -184,6 +184,9 @@ public final class TransferSender {
         return true
     }
 
+    /// Whether the file being sent is held by either end, so its transfer socket is quiet on purpose.
+    public var holding: Bool { current?.held ?? false }
+
     /// Holds the file after the chunk in flight: the phone is told with PAUSED and nothing more is sent, and the answer
     /// timeout stops, until `resume`. False when no file is being sent, it is held already, or END has gone (the answer
     /// is then only waited for).
