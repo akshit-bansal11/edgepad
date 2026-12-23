@@ -47,6 +47,7 @@ class SceneIconStoreTest {
 
     @Test
     fun `stored keys are all different`() {
-        assertEquals(SceneIcon.entries.size, SceneIcon.entries.map { it.key }.toSet().size)
+        val keys = HashSet(SceneIcon.entries.map { it.key })
+        assertEquals(SceneIcon.entries.size, keys.size)
     }
 }
