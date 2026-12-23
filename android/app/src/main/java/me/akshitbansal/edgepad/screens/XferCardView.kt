@@ -20,8 +20,6 @@ import me.akshitbansal.edgepad.link.xfer.XferSnapshot
 import me.akshitbansal.edgepad.link.xfer.batchTitle
 import me.akshitbansal.edgepad.link.xfer.middleTruncated
 import me.akshitbansal.edgepad.link.xfer.openReceivedFolder
-import java.util.Locale
-import java.util.Formatter as NumberFormatter
 
 /** What the card's title says, from the snapshot alone. */
 enum class CardTitle { RUNNING_SEND, RUNNING_RECEIVE, DONE_ALL, DONE_SOME, FAILED_ONE, FAILED_MANY }
@@ -62,52 +60,6 @@ internal fun reasonOf(why: XferFailure): Int =
         XferFailure.CANCELLED -> R.string.xfer_why_cancelled
         XferFailure.NOT_SENT -> R.string.xfer_why_not_sent
     }
-
-private val UNITS = arrayOf("B", "KB", "MB", "GB", "TB")
-
-// One Formatter for every update of the card, which is drawn on the main thread.
-private val digits = StringBuilder()
-private val numbers = NumberFormatter(digits)
-
-private fun unitOf(bytes: Long): Int {
-    var unit = 0
-    var left = bytes
-    while (left >= 1000 && unit < UNITS.size - 1) {
-        left /= 1000
-        unit++
-    }
-    return unit
-}
-
-private fun scaled(
-    bytes: Long,
-    unit: Int,
-    locale: Locale,
-): String {
-    var value = bytes.toDouble()
-    repeat(unit) { value /= 1000 }
-    // One decimal below 100, none above or when whole: "12.4", "48", "980".
-    val text = if (value >= 100 || value == Math.rint(value)) "%.0f" else "%.1f"
-    digits.setLength(0)
-    numbers.format(locale, text, value)
-    return digits.toString()
-}
-
-/**
- * [sent] and [size] bytes as the two words of "12.4 of 48 MB": the unit once, on the end, when both share it; each with
- * its own ("980 KB" of "1.2 GB") when not. Units are 1000 steps, like the system's.
- */
-internal fun sizesOf(
-    sent: Long,
-    size: Long,
-    locale: Locale = Locale.getDefault(),
-): Pair<String, String> {
-    val unit = unitOf(size)
-    val sentUnit = unitOf(sent)
-    val end = scaled(size, unit, locale) + " " + UNITS[unit]
-    if (sentUnit == unit) return scaled(sent, unit, locale) to end
-    return (scaled(sent, sentUnit, locale) + " " + UNITS[sentUnit]) to end
-}
 
 /** Whether the figures start with "file 2 of 5": a batch of several files, one of them begun. */
 internal fun showsCount(s: XferSnapshot) = s.total > 1 && s.index > 0
@@ -262,7 +214,8 @@ class XferCardView(
         hold: Boolean,
     ): String {
         val (moved, whole) = s.figures
-        val (sent, size) = sizesOf(moved, whole)
+        val sent = Formatter.formatShortFileSize(ui.context, moved)
+        val size = Formatter.formatShortFileSize(ui.context, whole)
         val figures =
             if (hold) {
                 ui.string(R.string.xfer_detail_paused, sent, size)
