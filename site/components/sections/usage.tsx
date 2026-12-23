@@ -571,9 +571,9 @@ export function UsageSections() {
           Edgepad opens and tries again when a connection drops.{" "}
           <strong>Stay connected in the background</strong> keeps your laptops connected
           while Edgepad is minimized, with a notification to disconnect; the laptops
-          stay connected when you leave, and you disconnect from that notification. It is
-          on by default. Off, they disconnect shortly after you leave the app, and file
-          transfers may fail.
+          stay connected when you leave, and you disconnect from that notification. It
+          is on by default. Off, they disconnect shortly after you leave the app, and
+          file transfers may fail.
         </P>
         <P>
           When a laptop stops answering, the phone says it is out of reach, every

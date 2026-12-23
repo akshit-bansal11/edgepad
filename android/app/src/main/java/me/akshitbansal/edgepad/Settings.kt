@@ -115,8 +115,8 @@ class Settings(
         }
         // After the block above, which writes both keys for an install that had them on without choosing.
         StayConnectedMigration
-            .backfill(sharingAsked, prefs.contains("stayConnected"))
-            ?.let { stayConnected = it }
+            .backfill(prefs.getBoolean(KEY_SHARING_ASKED, false), prefs.contains("stayConnected"))
+            ?.let { prefs.edit().putBoolean("stayConnected", it).apply() }
         // One remembered laptop until the phone could hold several. One edit, so neither key changes without the other.
         prefs.getString(KEY_LAPTOP, null)?.let { old ->
             prefs
