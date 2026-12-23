@@ -506,6 +506,8 @@ final class TransferTests: XCTestCase {
         XCTAssertEqual(XferCode.paused.rawValue, 8)
         XCTAssertEqual(XferCode.resume.rawValue, 9)
         XCTAssertEqual(XferCode.timedOut.rawValue, 0xF0)
+        XCTAssertGreaterThan(
+            Double(BulkLink.heldPollsLimit) / 2, TransferLimits.answerTimeout + TransferLimits.saveAllowance(.max))
         XCTAssertEqual(XferCode.sessionEnded.rawValue, 0xF1)
         XCTAssertEqual(TransferLimits.pauseCap, 600)
     }

@@ -64,7 +64,16 @@ internal static class TransferLimits
     /// How much longer than <see cref="AnswerTimeout"/> the answer to END may take for a file of <paramref name="size"/> bytes:
     /// the receiver says nothing while it saves it. Slow storage, 10 MB/s, and never more than 30 minutes.
     /// </summary>
-    public static TimeSpan SaveAllowance(ulong size) => TimeSpan.FromSeconds(Math.Min(size / 10_000_000d, 1800));
+    public static TimeSpan SaveAllowance(ulong size) => TimeSpan.FromSeconds(Math.Min(size / 10_000_000d, MaxSaveAllowance.TotalSeconds));
+
+    /// <summary>The most <see cref="SaveAllowance"/> gives.</summary>
+    public static readonly TimeSpan MaxSaveAllowance = TimeSpan.FromMinutes(30);
+
+    /// <summary>
+    /// How long a transfer socket may stay quiet while its file is held or being saved: past the longest answer to END, so the
+    /// socket never ends a wait the sender still allows. A pause ends the transfer itself at its own, shorter cap.
+    /// </summary>
+    public static readonly TimeSpan HeldSocketCap = MaxSaveAllowance + AnswerTimeout + AnswerTimeout;
 
     /// <summary>A receiver lets go of a transfer that has had no chunk for this long; the part stays for a resume.</summary>
     public static readonly TimeSpan IdleDrop = TimeSpan.FromSeconds(30);

@@ -1,4 +1,5 @@
 using Edgepad.Net;
+using Edgepad.Transfer;
 using Xunit;
 
 namespace Edgepad.Tests;
@@ -54,6 +55,10 @@ public sealed class SilenceWatchTests
         now = 330_001;
         Assert.True(watch.Check());
     }
+
+    [Fact]
+    public void TheHeldCapOutlastsTheLongestAnswerToEnd() =>
+        Assert.True(TransferLimits.HeldSocketCap > TransferLimits.AnswerTimeout + TransferLimits.SaveAllowance(ulong.MaxValue));
 
     [Fact]
     public void AHoldPastItsBoundFires()

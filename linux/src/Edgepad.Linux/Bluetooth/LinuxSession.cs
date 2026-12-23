@@ -534,7 +534,7 @@ internal sealed class LinuxSession : IDisposable
             },
             every: TimeSpan.FromSeconds(5),
             held: () => live.ReceiveHeld || live.SendHeld,
-            heldLimit: TransferLimits.PauseCap + Handshake.BulkSilenceLimit);
+            heldLimit: TransferLimits.HeldSocketCap);
         while (true)
         {
             var frame = frames.ReadFrame();

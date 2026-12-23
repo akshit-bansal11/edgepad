@@ -33,8 +33,8 @@ public final class BulkLink {
     /// 30 s at the session's two polls a second, matching `Handshake.BulkSilenceLimit` in the shared core.
     public static let silentPollsLimit = 60
 
-    /// While the file is held: `TransferLimits.pauseCap` and the 30 s on top, at two polls a second.
-    public static let heldPollsLimit = Int(TransferLimits.pauseCap * 2) + silentPollsLimit
+    /// While the file is held or being saved: `TransferLimits.heldSocketCap`, at two polls a second.
+    public static let heldPollsLimit = Int(TransferLimits.heldSocketCap * 2)
 
     private let address: String
     private let transport: Transport
