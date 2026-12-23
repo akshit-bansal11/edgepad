@@ -144,7 +144,7 @@ class PhoneNotificationRelay(
 
         /**
          * Whether a notification is one to send: not ongoing (music, calls, Edgepad's own link), not a group's
-         * summary, not Edgepad's own, and not one its app marked secret.
+         * summary, not Edgepad's own, not one its app marked secret, and not one it kept to this device.
          */
         fun relayable(
             ongoing: Boolean,
@@ -154,7 +154,7 @@ class PhoneNotificationRelay(
         ): Boolean =
             !ongoing &&
                 !own &&
-                (flags and Notification.FLAG_GROUP_SUMMARY) == 0 &&
+                (flags and (Notification.FLAG_GROUP_SUMMARY or Notification.FLAG_LOCAL_ONLY)) == 0 &&
                 visibility != Notification.VISIBILITY_SECRET
     }
 }

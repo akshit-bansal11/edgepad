@@ -197,6 +197,8 @@ class PhoneNotificationRelayTest {
         assertFalse(PhoneNotificationRelay.relayable(ongoing = false, own = true, flags = 0, visibility = shown))
         val summary = Notification.FLAG_GROUP_SUMMARY
         assertFalse(PhoneNotificationRelay.relayable(ongoing = false, own = false, flags = summary, visibility = 0))
+        val local = Notification.FLAG_LOCAL_ONLY
+        assertFalse(PhoneNotificationRelay.relayable(ongoing = false, own = false, flags = local, visibility = shown))
         val secret = Notification.VISIBILITY_SECRET
         assertFalse(PhoneNotificationRelay.relayable(ongoing = false, own = false, flags = 0, visibility = secret))
     }
