@@ -27,6 +27,8 @@ public final class Session {
     /// True once HELLO_ACK was sent.
     public var isLive: Bool { stage == .live }
     public private(set) var isEnded = false
+    /// The phone stopped sending and this end closed the session: not the same as a link that broke, see auto-lock.
+    public private(set) var wentSilent = false
     /// Takes TEXT 43 DEVICE_ID on a network link: the network server sets it, since only it knows the pairing this link
     /// proved. Only the first one after HELLO_ACK counts; nil (Bluetooth) or any later one, or a malformed one, is
     /// dropped silently and counted in `droppedDeviceIds`. Never logged.
@@ -234,10 +236,11 @@ public final class Session {
     /// The app calls this twice a second. A change made on the Mac itself reaches the phone's dials here.
     public func poll() {
         guard isLive, !isEnded else { return }
-        bulk?.tick()
+        bulk?.tick(held: dispatcher.transfers?.holding == true)
         pollsSinceFrame += 1
         if pollsSinceFrame >= Session.pollsBeforeSilence {
             Log.write("Session with \(address) ended: no frame for 30 s")
+            wentSilent = true
             end()
             return
         }

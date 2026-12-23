@@ -574,7 +574,9 @@ final class SessionHost {
         }
         let goodbye = saidGoodbye.remove(ObjectIdentifier(ended)) != nil
         if !endingLocally {
-            autoLock.ended(address: ended.address, live: ended.isLive, current: current === ended, goodbye: goodbye)
+            autoLock.ended(
+                address: ended.address, live: ended.isLive, current: current === ended, goodbye: goodbye,
+                silent: ended.wentSilent)
         }
         if current === ended {
             current = nil

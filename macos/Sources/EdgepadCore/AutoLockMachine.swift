@@ -12,14 +12,18 @@ public enum SessionEnd: Equatable {
     case replaced
     /// The handshake never completed.
     case noHandshake
+    /// The phone only went quiet and this Mac ended the session: maybe lost, maybe lying idle with its screen off, so
+    /// the countdown waits `AutoLockMachine.silentWaitMs` before it starts.
+    case silent
 
     /// The cause as the app can tell it: a session that never went live never completed the handshake (a refusal
     /// included), a live one that is no longer the phone in use was replaced, and the phone in use either said GOODBYE
     /// or was lost.
-    public static func of(live: Bool, current: Bool, goodbye: Bool) -> SessionEnd {
+    public static func of(live: Bool, current: Bool, goodbye: Bool, silent: Bool = false) -> SessionEnd {
         guard live else { return .noHandshake }
         guard current else { return .replaced }
-        return goodbye ? .goodbye : .lost
+        if goodbye { return .goodbye }
+        return silent ? .silent : .lost
     }
 }
 
@@ -27,6 +31,8 @@ public enum AutoLockState: Equatable {
     case idle
     case counting
     case locked
+    /// A silent phone, given time to be heard again before the countdown.
+    case waiting
 }
 
 public enum AutoLockVerdict: Equatable {
@@ -40,10 +46,14 @@ public enum AutoLockVerdict: Equatable {
 public final class AutoLockMachine {
     public static let countdownMs: Int64 = 30_000
 
+    /// With the 30 s of silence before it and `countdownMs` after it, 2 minutes from the last word to the lock.
+    public static let silentWaitMs: Int64 = 60_000
+
     /// A suspend this recent means the lock screen is already coming, so a lost link starts nothing.
     public static let suspendWindowMs: Int64 = 60_000
 
     private enum Trigger {
+        case silent
         case lost
         case cancel
         case admitted
@@ -61,11 +71,12 @@ public final class AutoLockMachine {
 
     public init() {}
 
-    /// Only `.lost`, with `enabled` on and no suspend in the last minute, starts the countdown.
+    /// Only `.lost` and `.silent`, with `enabled` on and no suspend in the last minute, start anything: the countdown
+    /// for a lost link, the wait before it for a silent one.
     public func onSessionEnded(_ cause: SessionEnd, nowMs: Int64) {
         let suspended = suspendedAt.map { nowMs - $0 < Self.suspendWindowMs } ?? false
-        if cause == .lost, enabled, !suspended {
-            _ = step(.lost, nowMs: nowMs)
+        if cause == .lost || cause == .silent, enabled, !suspended {
+            _ = step(cause == .lost ? .lost : .silent, nowMs: nowMs)
         }
     }
 
@@ -97,10 +108,17 @@ public final class AutoLockMachine {
     /// Every transition. A trigger not listed for the current state is rejected and changes nothing.
     private func step(_ trigger: Trigger, nowMs: Int64) -> AutoLockVerdict {
         switch (state, trigger) {
-        case (.idle, .lost):
+        case (.idle, .silent):
+            deadline = nowMs + Self.silentWaitMs
+            state = .waiting
+        case (.idle, .lost), (.waiting, .lost):
             deadline = nowMs + Self.countdownMs
             state = .counting
-        case (.counting, .cancel), (.counting, .admitted), (.locked, .admitted):
+        case (.waiting, .tick) where nowMs >= deadline:
+            deadline = nowMs + Self.countdownMs
+            state = .counting
+        case (.counting, .cancel), (.counting, .admitted), (.locked, .admitted), (.waiting, .cancel),
+            (.waiting, .admitted):
             state = .idle
         case (.counting, .tick) where nowMs >= deadline:
             state = .locked
@@ -124,10 +142,13 @@ public final class AutoLockWatch {
     public init() {}
 
     /// A session ended. True when the countdown is running after it, for the app to show it.
-    public func ended(address: String, live: Bool, current: Bool, goodbye: Bool, nowMs: Int64) -> Bool {
-        let wasCounting = machine.state == .counting
-        machine.onSessionEnded(SessionEnd.of(live: live, current: current, goodbye: goodbye), nowMs: nowMs)
-        if !wasCounting, machine.state == .counting {
+    public func ended(
+        address: String, live: Bool, current: Bool, goodbye: Bool, silent: Bool = false, nowMs: Int64
+    ) -> Bool {
+        let was = machine.state
+        machine.onSessionEnded(
+            SessionEnd.of(live: live, current: current, goodbye: goodbye, silent: silent), nowMs: nowMs)
+        if was == .idle, machine.state == .counting || machine.state == .waiting {
             lostAddress = address
             lostNetworkAddress = networkAddress
         }
@@ -138,7 +159,7 @@ public final class AutoLockWatch {
     /// way the switch goes off until the new phone sends its own CONTROL AUTO_LOCK.
     public func admitted(address: String) {
         networkAddress = nil
-        if machine.state == .counting, !isLost(address) {
+        if machine.state == .counting || machine.state == .waiting, !isLost(address) {
             machine.enabled = false
         } else {
             machine.onLinkBack()
@@ -151,7 +172,7 @@ public final class AutoLockWatch {
     /// kind of link cancels its countdown; the switch stays as this phone set it.
     public func named(_ address: String) {
         networkAddress = address
-        if machine.state == .counting, isLost(address) {
+        if machine.state == .counting || machine.state == .waiting, isLost(address) {
             machine.onLocalInput()
         }
     }

@@ -47,6 +47,25 @@ final class TransferTests: XCTestCase {
 
     // MARK: Receiving
 
+    func testABigPartIsReadInLaterTurnsWithTheSenderHeld() throws {
+        try FileManager.default.createDirectory(atPath: partial, withIntermediateDirectories: true)
+        XCTAssertTrue(
+            FileManager.default.createFile(atPath: "\(partial)/big.bin.1000.part", contents: Data(count: 100)))
+        var turns: [() -> Void] = []
+        let incoming = TransferReceiver(
+            destination: destination, partialFolder: partial, freeSpace: { _ in Int64.max / 2 },
+            schedule: { delay, work in if delay == 0 { turns.append(work) } }, inlineHashBytes: 0)
+        incoming.reply = { [unowned self] in self.replies.append($0) }
+
+        XCTAssertTrue(incoming.take(begin: 1, size: 1000, name: "big.bin"))
+        XCTAssertEqual(replies.count, 1)
+        XCTAssertTrue(incoming.holding)
+        while !turns.isEmpty { turns.removeFirst()() }
+
+        XCTAssertEqual(replies.count, 3)
+        XCTAssertFalse(incoming.holding)
+    }
+
     func testAFileArrivesWholeIsCheckedAndSavedUnderItsOwnName() throws {
         let body = Array("hello".utf8)
         let incoming = receiver()

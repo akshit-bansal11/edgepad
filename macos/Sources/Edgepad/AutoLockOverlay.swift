@@ -70,9 +70,22 @@ final class AutoLockOverlay: NSObject {
     }
 
     /// A session ended on its own (never by this Mac's quit, hold or Forget). Nothing starts on a Mac already locked.
-    func ended(address: String, live: Bool, current: Bool, goodbye: Bool) {
+    func ended(address: String, live: Bool, current: Bool, goodbye: Bool, silent: Bool) {
         guard !Self.screenLocked() else { return }
-        _ = watch.ended(address: address, live: live, current: current, goodbye: goodbye, nowMs: Self.nowMs())
+        _ = watch.ended(
+            address: address, live: live, current: current, goodbye: goodbye, silent: silent, nowMs: Self.nowMs())
+        update()
+        guard watch.machine.state == .waiting else { return }
+        // A silent phone: the countdown waits. A timer left from an earlier wait finds a later deadline.
+        let wait = TimeInterval(AutoLockMachine.silentWaitMs) / 1000 + 0.1
+        DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self] in self?.afterSilence() }
+    }
+
+    private func afterSilence() {
+        if Self.screenLocked() {
+            watch.machine.onLocalInput()
+        }
+        _ = watch.machine.poll(nowMs: Self.nowMs())
         update()
     }
 

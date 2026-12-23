@@ -52,6 +52,9 @@ public final class TransferReceiver {
         /// Where the finished blocks' digests are kept for a resume; nil in the plain scheme or when it could not be
         /// written.
         var sidecar: PartSidecar?
+        /// The part is still being read for a resume, `unread` bytes to go: no chunk is taken and READY is owed.
+        var preparing = false
+        var unread: UInt64 = 0
 
         init(
             id: UInt8, size: UInt64, name: String, key: String, folder: String?, partPath: String, file: FileHandle,
@@ -87,6 +90,9 @@ public final class TransferReceiver {
     private let bigFiles: () -> Bool
     private let bluetooth: Bool
     private let blockBytes: Int
+    private let inlineHashBytes: UInt64
+    /// What one turn of the main loop reads of a big part, so the link is still answered between turns.
+    private static let hashSliceBytes = 4 * 1024 * 1024
     private let volumeFormat: (String) -> String?
     private let folders: () -> Bool
     private var active: Active?
@@ -129,8 +135,10 @@ public final class TransferReceiver {
         bluetooth: Bool = false,
         blockBytes: Int = BlockDigest.blockBytes,
         volumeFormat: ((String) -> String?)? = nil,
-        folders: @escaping () -> Bool = { false }
+        folders: @escaping () -> Bool = { false },
+        inlineHashBytes: UInt64 = 32 * 1024 * 1024
     ) {
+        self.inlineHashBytes = inlineHashBytes
         self.folders = folders
         self.bigFiles = bigFiles
         self.bluetooth = bluetooth
@@ -148,6 +156,9 @@ public final class TransferReceiver {
 
     /// Whether a file is arriving.
     public var busy: Bool { active != nil }
+
+    /// Whether the file arriving is quiet on purpose: held by either end, or its part is still being read.
+    public var holding: Bool { active.map { $0.heldSince != nil || $0.preparing } ?? false }
 
     public func take(begin id: UInt8, size: UInt64, name raw: String) -> Bool {
         // A "/" in the name is a file of a folder once FEATURE folders is in force (before that the name is cut to its
@@ -254,6 +265,7 @@ public final class TransferReceiver {
     public func take(chunk id: UInt8, offset: UInt64, data: [UInt8]) -> Bool {
         guard let a = active, a.id == id else { return false }
         a.lastActive = clock()
+        guard !a.preparing else { return true }
         guard offset == a.held else {
             status(id, .progress, a.held)
             return true
@@ -288,6 +300,7 @@ public final class TransferReceiver {
 
     public func take(end id: UInt8, sha256: [UInt8]) -> Bool {
         guard let a = active, a.id == id else { return false }
+        guard !a.preparing else { return true }
         // Short of the size is not a bad file, it is not all of it yet: say where it stands and let the sender go on.
         guard a.held == a.size else {
             status(id, .progress, a.held)
@@ -317,7 +330,7 @@ public final class TransferReceiver {
         case XferCode.resume.rawValue:
             setHold(a, peer: false)
             a.lastActive = clock()
-            if !a.paused {
+            if !a.paused && !a.preparing {
                 status(a.id, .ready, a.held)
             }
             return true
@@ -344,6 +357,8 @@ public final class TransferReceiver {
         guard let a = active, a.paused else { return false }
         setHold(a, own: false)
         a.lastActive = clock()
+        // The part is still being read: its end says RESUME and READY.
+        guard !a.preparing else { return true }
         status(a.id, .resume, a.held)
         if !a.peerPaused {
             status(a.id, .ready, a.held)
@@ -392,6 +407,10 @@ public final class TransferReceiver {
     private func watchIdle(_ a: Active, after delay: TimeInterval = TransferLimits.idleTimeout) {
         schedule(delay) { [weak self] in
             guard let self, self.active === a else { return }
+            guard !a.preparing else {
+                self.watchIdle(a)
+                return
+            }
             // Held by either end: no idle drop, only the cap, and that ends it as CANCELLED, the part kept. Looked at
             // each idle period, so a release is back under the idle rule within one.
             if let since = a.heldSince {
@@ -454,35 +473,82 @@ public final class TransferReceiver {
             }
             // What is held is hashed again from disk: the digest at the far end is of the whole file, not of this run.
             // With a matching sidecar, only the tail after its whole blocks is.
-            var hash = SHA256()
+            let hash = SHA256()
             let hasher = blocks ? BlockHasher(blockBytes: blockBytes) : nil
             if let hasher, let known {
                 hasher.done = known
             }
-            try file.seek(toOffset: UInt64((hasher?.done.count ?? 0) * blockBytes))
-            // read(upToCount:) answers nil at the end of the file, and an empty Data is treated the same.
-            while let block = try file.read(upToCount: 64 * 1024), !block.isEmpty {
-                if let hasher {
-                    hasher.append(block)
-                } else {
-                    hash.update(data: block)
-                }
-            }
-            try file.seek(toOffset: held)
+            let start = UInt64((hasher?.done.count ?? 0) * blockBytes)
+            try file.seek(toOffset: start)
             let made = Active(
                 id: id, size: size, name: name, key: key, folder: folder, partPath: partPath, file: file, hash: hash,
                 held: held, lastActive: clock())
             made.top = top
             made.blocks = hasher
-            made.sidecar = hasher.flatMap { PartSidecar.create(partPath, digests: $0.done) }
+            made.unread = held > start ? held - start : 0
+            made.preparing = made.unread > inlineHashBytes
+            if !made.preparing {
+                while try readHeld(made) {}
+                try ready(made)
+            }
             active = made
             changed?(name, held, size, true)
             watchIdle(made)
-            status(id, .ready, held)
+            if made.preparing {
+                // PAUSED stops the phone's wait for READY from running out; RESUME and READY follow the read.
+                status(id, .paused, held)
+                schedule(0) { [weak self] in self?.prepare(made) }
+            } else {
+                status(id, .ready, held)
+            }
         } catch {
             try? file.close()
             active = nil
             throw error
+        }
+    }
+
+    /// Takes one block of what is held into the digest; false at its end. read(upToCount:) answers nil at the end of
+    /// the file, and an empty Data is treated the same.
+    private func readHeld(_ a: Active) throws -> Bool {
+        guard let block = try a.file.read(upToCount: 64 * 1024), !block.isEmpty else { return false }
+        if let blocks = a.blocks {
+            blocks.append(block)
+        } else {
+            a.hash.update(data: block)
+        }
+        return true
+    }
+
+    /// What is held is hashed: the file goes to its end for the chunks, and the block scheme starts its sidecar.
+    private func ready(_ a: Active) throws {
+        try a.file.seek(toOffset: a.held)
+        a.sidecar = a.blocks.flatMap { PartSidecar.create(a.partPath, digests: $0.done) }
+    }
+
+    /// One slice of a big part, then the next in a later turn of the main loop. A file finished meanwhile ends it.
+    private func prepare(_ a: Active) {
+        guard active === a else { return }
+        do {
+            var read = 0
+            while read < Self.hashSliceBytes {
+                guard try readHeld(a) else {
+                    try ready(a)
+                    a.preparing = false
+                    a.lastActive = clock()
+                    if !a.paused {
+                        status(a.id, .resume, a.held)
+                        status(a.id, .ready, a.held)
+                    }
+                    return
+                }
+                read += 64 * 1024
+            }
+            schedule(0) { [weak self] in self?.prepare(a) }
+        } catch {
+            Log.write("A part from the phone could not be read: \(error.localizedDescription)")
+            finish(deletePart: false, as: .writeFailed)
+            status(a.id, .writeFailed, 0)
         }
     }
 

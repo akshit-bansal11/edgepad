@@ -48,7 +48,7 @@ The handshake has deadlines on both sides, and none of them is a change to the p
 
 After HELLO_ACK the laptop sends a STATE for volume, microphone and brightness, then TEXT 0, 1 and 2 and a STATE for media position, then TEXT 4 and a STATE for the refresh rate, then TEXT 5 and TEXT 9, and thereafter every change as it happens. Media position is refreshed once a second while playing. Icons are not part of that sequence: the laptop sends TEXT 6 only in answer to TEXT 7.
 
-Silence is also a behaviour and not a frame. The phone sends PING every 5 seconds while connected, and every 0.5 seconds while a screen shows the round trip; the laptop answers each with PONG. A laptop ends a session after 30 seconds with no frame from the phone, which releases every key, button, pad and ink stroke the phone held, and fails a send to a network phone after 30 seconds. A phone that sends no PING for 30 seconds is treated as gone. The phone closes a link as lost after 15 seconds with no frame from the laptop (any frame counts, not only PONG), and on the network also sets `TCP_USER_TIMEOUT` to 20 seconds.
+Silence is also a behaviour and not a frame. The phone sends PING every 5 seconds while connected, and every 0.5 seconds while a screen shows the round trip; the laptop answers each with PONG. A laptop ends a session after 30 seconds with no frame from the phone, which releases every key, button, pad and ink stroke the phone held, and fails a send to a network phone after 30 seconds. A phone that sends no PING for 30 seconds is treated as gone; for auto-lock that silence is not yet a lost link, and the laptop waits a further 60 seconds before the countdown. The phone closes a link as lost after 15 seconds with no frame from the laptop (any frame counts, not only PONG), and on the network also sets `TCP_USER_TIMEOUT` to 20 seconds.
 
 ## Batteries and audio output
 
@@ -407,7 +407,8 @@ Policy, which is the receiver's and not the sender's:
 - Files land in an `Edgepad` folder inside the Downloads folder and never over an existing file: a taken name becomes `name (1).ext`, `name (2).ext`. The laptop marks the file as downloaded (Mark of the Web on Windows, the quarantine attribute on a Mac).
 - While arriving, the file is a `name.size.part` file in a partial folder, hashed as it comes. Only a matching SHA-256 renames it into place.
 - Resume: a session that ends keeps the part. A later XFER_BEGIN with the same name and size continues from the bytes held, which are hashed again from disk because the digest covers the whole file. The final SHA-256 is the guard, so a part that was damaged ends as BAD_HASH and not as a bad file. Parts older than 7 days are deleted.
-- The sender waits 30 seconds for READY and for the last answer. Nothing arriving for 30 seconds on the second socket ends it.
+- The sender waits 30 seconds for READY and for the last answer. Nothing arriving for 30 seconds on the second socket ends it, except while the file is held, up to the pause limit.
+- A laptop that must read a large part before it can answer XFER_BEGIN sends PAUSED, then RESUME and READY when it has.
 
 ### Pause
 

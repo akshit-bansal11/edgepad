@@ -25,6 +25,19 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **A big file is no longer reported failed while the other side is still saving it.**
 - **Sending more than 100 items, or a folder over 20,000 files, now says so** instead of "empty or missing".
 - **Windows: Macros… and Security… bring the open window to the front** instead of opening a second one or doing nothing.
+- **Try again works after a lost connection**, once the same laptop is back over the same kind of link (network or Bluetooth), and is not offered when it cannot work.
+- **A failed transfer says why** and stays on screen until you close it; a receive is worded as a receive.
+- **Losing one laptop no longer marks a transfer to another as cancelled**, and a lost connection is no longer shown as a cancel.
+- **Files, the clipboard and notifications work again when the link comes back** while Android has closed the app's screen.
+- **Stop now works on a send stuck because the laptop went to sleep.**
+- **A long pause no longer drops the transfer's second connection**, and resending a very large file after the laptop app was closed no longer drops the link.
+- **Empty files in a folder are counted once**, a short gap between received files no longer splits the batch, and two laptops sending the same file no longer mix it up.
+- **Dictated words are kept in the Type text box** when the screen was rebuilt while you spoke.
+- **The phone says it is reading a large folder**, and why files of a folder were left out.
+- **The first-connection sharing question is no longer put off** when you connect from Settings.
+- **Windows: Send to works after Restart as administrator.** The drop circle is off while running as administrator, because Windows does not allow the drop.
+- **Windows: files arriving while the transfer card is busy are told in one notice**, failures included.
+- **Auto-lock no longer locks the laptop because the phone lay idle with its screen off.** When the phone only goes quiet, the laptop locks 2 minutes after it was last heard; a broken connection locks after 30 seconds, as before.
 
 ## [5.5.1] - 2026-12-22
 

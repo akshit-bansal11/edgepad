@@ -120,6 +120,13 @@ final class AutoLockWatchTests: XCTestCase {
         XCTAssertFalse(watch.ended(address: Self.phone, live: true, current: false, goodbye: false, nowMs: Self.now))
         XCTAssertFalse(watch.ended(address: Self.phone, live: false, current: false, goodbye: false, nowMs: Self.now))
         XCTAssertEqual(SessionEnd.of(live: false, current: true, goodbye: false), .noHandshake)
+        XCTAssertEqual(SessionEnd.of(live: true, current: true, goodbye: false, silent: true), .silent)
+        let quiet = AutoLockMachine()
+        quiet.enabled = true
+        quiet.onSessionEnded(.silent, nowMs: Self.now)
+        XCTAssertEqual(quiet.state, .waiting)
+        _ = quiet.poll(nowMs: Self.now + AutoLockMachine.silentWaitMs)
+        XCTAssertEqual(quiet.state, .counting)
     }
 
     func testTheSamePhoneComingBackCancelsWhateverItsCase() {

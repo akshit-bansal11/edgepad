@@ -33,12 +33,16 @@ public final class BulkLink {
     /// 30 s at the session's two polls a second, matching `Handshake.BulkSilenceLimit` in the shared core.
     public static let silentPollsLimit = 60
 
+    /// While the file is held: `TransferLimits.pauseCap` and the 30 s on top, at two polls a second.
+    public static let heldPollsLimit = Int(TransferLimits.pauseCap * 2) + silentPollsLimit
+
     private let address: String
     private let transport: Transport
     private let onFrame: (Frame) -> Void
     private var onClosed: (() -> Void)?
     private var reader = FrameReader()
     private var silentPolls = 0
+    private var heldPolls = 0
 
     /// True once HELLO_ACK went out, so the session may send on it.
     public private(set) var isLive = false
@@ -94,6 +98,7 @@ public final class BulkLink {
     public func receive(_ bytes: [UInt8]) {
         guard !isClosed else { return }
         silentPolls = 0
+        heldPolls = 0
         let frames: [Frame]
         do {
             frames = try reader.append(bytes)
@@ -113,11 +118,18 @@ public final class BulkLink {
         }
     }
 
-    /// Called with the session's poll, twice a second: no timer of its own.
-    public func tick() {
+    /// Called with the session's poll, twice a second: no timer of its own. `held` is whether the file is quiet on
+    /// purpose; the 30 s start again once it is not.
+    public func tick(held: Bool = false) {
         guard !isClosed else { return }
         silentPolls += 1
-        if silentPolls >= BulkLink.silentPollsLimit {
+        if held {
+            heldPolls += 1
+            if heldPolls < BulkLink.heldPollsLimit {
+                silentPolls = 0
+            }
+        }
+        if silentPolls >= BulkLink.silentPollsLimit || heldPolls >= BulkLink.heldPollsLimit {
             Log.write("Transfer socket of \(address) closed: no frame for 30 s")
             close()
         }
