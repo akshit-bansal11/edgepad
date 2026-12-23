@@ -173,18 +173,36 @@ private fun phoneNotifyAccess(context: Context): Boolean {
 
 /**
  * The Send phone notifications switch. Turned on without access, the system's Notification access page opens; on the
- * way back [afterStart] syncs again. Turned off, the page is drawn again so a note about access goes.
+ * way back [afterStart] syncs again.
  */
 internal fun MainActivity.phoneNotifyChanged(on: Boolean) {
-    if (on && !phoneNotifyAccess()) {
-        try {
-            startActivity(Intent(SystemSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-        } catch (e: ActivityNotFoundException) {
-            openAppSettings()
-        }
-    }
+    if (on && !phoneNotifyAccess()) openListenerSettings()
     syncPhoneNotify()
-    if (!on) goTo(Screen.SETTINGS_CONNECTION)
+}
+
+internal fun MainActivity.openListenerSettings() {
+    try {
+        startActivity(Intent(SystemSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+    } catch (e: ActivityNotFoundException) {
+        openAppSettings()
+    }
+}
+
+/** Whether Android keeps this app from posting notifications, whatever the app's own switches say. */
+internal fun MainActivity.notificationsBlocked(): Boolean {
+    val notifications = getSystemService(NotificationManager::class.java) ?: return false
+    return !Notifications.canPost(this, notifications)
+}
+
+internal fun MainActivity.openNotificationSettings() {
+    val intent =
+        Intent(SystemSettings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(SystemSettings.EXTRA_APP_PACKAGE, packageName)
+    try {
+        startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        openAppSettings()
+    }
 }
 
 /**

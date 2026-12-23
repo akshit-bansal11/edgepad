@@ -626,6 +626,7 @@
   <string name="notify_channel">Laptopmeldingen</string>
   <string name="notify_setting">Laptopmeldingen tonen</string>
   <string name="notify_setting_hint">Laptopmeldingen hebben dezelfde schakelaar nodig in het Edgepad-menu van de laptop.</string>
+  <string name="notify_blocked">Android blokkeert meldingen. Tik om ze toe te staan.</string>
   <string name="phone_notify_setting">Telefoonmeldingen naar laptop sturen</string>
   <string name="phone_notify_access">Edgepad heeft meldingstoegang nodig; als Android die blokkeert, tik je in de app-info van Edgepad op ⋮ en kies je Beperkte instellingen toestaan.</string>
   <string name="auto_lock">Laptop vergrendelen als de telefoon wegvalt</string>

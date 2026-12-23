@@ -661,6 +661,7 @@
   <string name="notify_channel">Уведомления ноутбука</string>
   <string name="notify_setting">Показывать уведомления ноутбука</string>
   <string name="notify_setting_hint">Уведомления ноутбука требуют, чтобы тот же переключатель был включён в меню Edgepad на ноутбуке.</string>
+  <string name="notify_blocked">Android блокирует уведомления. Нажмите, чтобы разрешить их.</string>
   <string name="phone_notify_setting">Отправлять уведомления телефона на ноутбук</string>
   <string name="phone_notify_access">Edgepad нужен доступ к уведомлениям; если Android его блокирует, нажмите ⋮ на странице «О приложении» Edgepad и выберите «Разрешить доступ к ограниченным настройкам».</string>
   <string name="auto_lock">Блокировать ноутбук при обрыве связи с телефоном</string>

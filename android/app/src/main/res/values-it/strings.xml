@@ -645,6 +645,7 @@
   <string name="notify_channel">Notifiche del portatile</string>
   <string name="notify_setting">Mostra le notifiche del portatile</string>
   <string name="notify_setting_hint">Le notifiche del portatile richiedono lo stesso interruttore attivo nel menu Edgepad del portatile.</string>
+  <string name="notify_blocked">Android sta bloccando le notifiche. Tocca per consentirle.</string>
   <string name="phone_notify_setting">Invia le notifiche del telefono al portatile</string>
   <string name="phone_notify_access">Edgepad ha bisogno dell’accesso alle notifiche; se Android lo blocca, tocca ⋮ nelle informazioni app di Edgepad e scegli Consenti impostazioni con limitazioni.</string>
   <string name="auto_lock">Blocca il portatile se il telefono si disconnette</string>

@@ -696,6 +696,7 @@
   <string name="notify_channel">إشعارات اللابتوب</string>
   <string name="notify_setting">عرض إشعارات اللابتوب</string>
   <string name="notify_setting_hint">تتطلب إشعارات اللابتوب تشغيل المفتاح نفسه في قائمة Edgepad على اللابتوب.</string>
+  <string name="notify_blocked">يحظر Android الإشعارات. انقر للسماح بها.</string>
   <string name="phone_notify_setting">إرسال إشعارات الهاتف إلى اللابتوب</string>
   <string name="phone_notify_access">يحتاج Edgepad إلى الوصول إلى الإشعارات؛ إذا منعه Android، فانقر على ⋮ في صفحة معلومات تطبيق Edgepad واختر «السماح بالإعدادات المقيدة».</string>
   <string name="auto_lock">قفل اللابتوب عند انقطاع الهاتف</string>

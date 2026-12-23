@@ -626,6 +626,7 @@
   <string name="notify_channel">लैपटॉप सूचनाएँ</string>
   <string name="notify_setting">लैपटॉप सूचनाएँ दिखाएँ</string>
   <string name="notify_setting_hint">लैपटॉप की सूचनाओं के लिए लैपटॉप के Edgepad मेनू में यही स्विच चालू होना चाहिए।</string>
+  <string name="notify_blocked">Android सूचनाएँ रोक रहा है। अनुमति देने के लिए टैप करें।</string>
   <string name="phone_notify_setting">फ़ोन की सूचनाएँ लैपटॉप पर भेजें</string>
   <string name="phone_notify_access">Edgepad को सूचना ऐक्सेस चाहिए; अगर Android इसे रोके, तो Edgepad के ऐप जानकारी पेज पर ⋮ टैप करें और प्रतिबंधित सेटिंग की अनुमति दें चुनें।</string>
   <string name="auto_lock">फ़ोन का कनेक्शन टूटने पर लैपटॉप लॉक करें</string>

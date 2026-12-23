@@ -641,6 +641,7 @@
   <string name="notify_channel">Laptop notifications</string>
   <string name="notify_setting">Show laptop notifications</string>
   <string name="notify_setting_hint">Laptop notifications need the same switch turned on in the laptop’s Edgepad menu.</string>
+  <string name="notify_blocked">Android is blocking notifications. Tap to allow them.</string>
   <string name="phone_notify_setting">Send phone notifications to laptop</string>
   <string name="phone_notify_access">Edgepad needs notification access; if Android blocks it, tap ⋮ on Edgepad’s App info page and choose Allow restricted settings.</string>
   <string name="auto_lock">Lock laptop when the phone drops</string>

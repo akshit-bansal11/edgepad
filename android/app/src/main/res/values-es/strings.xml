@@ -646,6 +646,7 @@
   <string name="notify_channel">Notificaciones del portátil</string>
   <string name="notify_setting">Mostrar notificaciones del portátil</string>
   <string name="notify_setting_hint">Las notificaciones del portátil necesitan el mismo interruptor activado en el menú de Edgepad del portátil.</string>
+  <string name="notify_blocked">Android está bloqueando las notificaciones. Toca para permitirlas.</string>
   <string name="phone_notify_setting">Enviar notificaciones del teléfono al portátil</string>
   <string name="phone_notify_access">Edgepad necesita acceso a las notificaciones; si Android lo bloquea, toca ⋮ en la información de la app de Edgepad y elige Permitir ajustes restringidos.</string>
   <string name="auto_lock">Bloquear el portátil si el teléfono se desconecta</string>

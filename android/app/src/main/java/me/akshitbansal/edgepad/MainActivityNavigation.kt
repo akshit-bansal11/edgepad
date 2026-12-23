@@ -288,8 +288,11 @@ internal fun MainActivity.goTo(asked: Screen) {
                     },
                     onStayConnected = this@goTo::syncService,
                     onNotify = this@goTo::notifyChanged,
-                    phoneNotifyAccess = phoneNotifyAccess(),
+                    phoneNotifyAccess = this@goTo::phoneNotifyAccess,
                     onPhoneNotify = this@goTo::phoneNotifyChanged,
+                    notificationsBlocked = this@goTo::notificationsBlocked,
+                    onNotificationSettings = this@goTo::openNotificationSettings,
+                    onListenerSettings = this@goTo::openListenerSettings,
                 ) { navigateBack() }
             }
 

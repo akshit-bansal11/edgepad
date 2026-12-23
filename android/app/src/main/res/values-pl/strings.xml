@@ -662,6 +662,7 @@
   <string name="notify_channel">Powiadomienia z laptopa</string>
   <string name="notify_setting">Pokazuj powiadomienia z laptopa</string>
   <string name="notify_setting_hint">Powiadomienia z laptopa wymagają włączenia tego samego przełącznika w menu Edgepad na laptopie.</string>
+  <string name="notify_blocked">Android blokuje powiadomienia. Dotknij, aby na nie zezwolić.</string>
   <string name="phone_notify_setting">Wysyłaj powiadomienia z telefonu do laptopa</string>
   <string name="phone_notify_access">Edgepad potrzebuje dostępu do powiadomień; jeśli Android go blokuje, dotknij ⋮ w informacjach o aplikacji Edgepad i wybierz Zezwól na ustawienia z ograniczonym dostępem.</string>
   <string name="auto_lock">Blokuj laptopa, gdy telefon się rozłączy</string>
