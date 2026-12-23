@@ -629,6 +629,7 @@
   <string name="phone_notify_setting">Handy-Benachrichtigungen an Laptop senden</string>
   <string name="phone_notify_access">Edgepad braucht Benachrichtigungszugriff; wenn Android ihn sperrt, tippe in den App-Infos von Edgepad auf ⋮ und wähle „Eingeschränkte Einstellungen zulassen“.</string>
   <string name="auto_lock">Laptop sperren, wenn das Handy die Verbindung verliert</string>
+  <string name="auto_lock_unavailable">Verbinde einen Laptop, der sich selbst sperren kann.</string>
   <string name="whats_new_title">Neuigkeiten</string>
   <string name="whats_new_done">Schließen</string>
   <string name="whats_new_542_looks">Jedes Overlay hat neue Stile, mit eigener Schrift, Größe, Anordnung und Farben.</string>

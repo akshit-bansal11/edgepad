@@ -293,6 +293,8 @@ internal fun MainActivity.goTo(asked: Screen) {
                     notificationsBlocked = this@goTo::notificationsBlocked,
                     onNotificationSettings = this@goTo::openNotificationSettings,
                     onListenerSettings = this@goTo::openListenerSettings,
+                    autoLockAvailable = manager.laptops.any { it.connected && Feature.AUTO_LOCK in it.state.features },
+                    onAutoLock = { manager.autoLock = it },
                 ) { navigateBack() }
             }
 
@@ -581,8 +583,6 @@ internal fun MainActivity.goTo(asked: Screen) {
                 AccessibilityScreen.build(
                     ui,
                     settings,
-                    autoLockShown = manager.laptops.any { it.connected && Feature.AUTO_LOCK in it.state.features },
-                    onAutoLock = { manager.autoLock = it },
                 ) { navigateBack() }
             }
 

@@ -649,6 +649,7 @@
   <string name="phone_notify_setting">Invia le notifiche del telefono al portatile</string>
   <string name="phone_notify_access">Edgepad ha bisogno dell’accesso alle notifiche; se Android lo blocca, tocca ⋮ nelle informazioni app di Edgepad e scegli Consenti impostazioni con limitazioni.</string>
   <string name="auto_lock">Blocca il portatile se il telefono si disconnette</string>
+  <string name="auto_lock_unavailable">Collega un portatile che possa bloccarsi da solo.</string>
   <string name="whats_new_title">Novità</string>
   <string name="whats_new_done">Chiudi</string>
   <string name="whats_new_542_looks">Ogni overlay ha nuovi stili, con un proprio carattere, dimensione, layout e colori.</string>

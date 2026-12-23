@@ -650,6 +650,7 @@
   <string name="phone_notify_setting">Enviar notificaciones del teléfono al portátil</string>
   <string name="phone_notify_access">Edgepad necesita acceso a las notificaciones; si Android lo bloquea, toca ⋮ en la información de la app de Edgepad y elige Permitir ajustes restringidos.</string>
   <string name="auto_lock">Bloquear el portátil si el teléfono se desconecta</string>
+  <string name="auto_lock_unavailable">Conecta un portátil que pueda bloquearse solo.</string>
   <string name="whats_new_title">Novedades</string>
   <string name="whats_new_done">Cerrar</string>
   <string name="whats_new_542_looks">Cada superposición tiene estilos nuevos, con su propia fuente, tamaño, diseño y colores.</string>

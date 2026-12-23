@@ -648,6 +648,7 @@
   <string name="phone_notify_setting">Enviar notificações do celular para o notebook</string>
   <string name="phone_notify_access">O Edgepad precisa de acesso às notificações; se o Android bloquear, toque em ⋮ nas informações do app Edgepad e escolha Permitir configurações restritas.</string>
   <string name="auto_lock">Bloquear o notebook se o celular se desconectar</string>
+  <string name="auto_lock_unavailable">Conecte um notebook que consiga se bloquear.</string>
   <string name="whats_new_title">Novidades</string>
   <string name="whats_new_done">Fechar</string>
   <string name="whats_new_542_looks">Cada sobreposição tem novos estilos, com fonte, tamanho, layout e cores próprios.</string>

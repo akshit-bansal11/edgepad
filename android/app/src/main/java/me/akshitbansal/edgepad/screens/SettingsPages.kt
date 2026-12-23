@@ -76,6 +76,9 @@ object SettingsPages {
         notificationsBlocked: () -> Boolean,
         onNotificationSettings: () -> Unit,
         onListenerSettings: () -> Unit,
+        /** A connected laptop names autolock; without one the switch is off limits and a line says why. */
+        autoLockAvailable: Boolean,
+        onAutoLock: (Boolean) -> Unit,
         back: () -> Unit,
     ): View =
         page(ui, R.string.settings_connection, back) {
@@ -100,6 +103,21 @@ object SettingsPages {
                     },
                 )
                 add(offNote)
+                hairline()
+                val autoLock =
+                    ui.toggle(ui.string(R.string.auto_lock), settings.autoLock, Tiles.AUTO_LOCK) {
+                        settings.autoLock = it
+                        onAutoLock(it)
+                    }
+                ui.enable(autoLock, autoLockAvailable)
+                add(autoLock)
+                if (!autoLockAvailable) {
+                    add(
+                        ui.secondary(ui.string(R.string.auto_lock_unavailable)).apply {
+                            setPadding(0, 0, 0, ui.dp(Space.S))
+                        },
+                    )
+                }
                 hairline()
                 add(
                     ui.toggle(ui.string(R.string.clipboard_share), settings.clipboardSync, Tiles.CLIPBOARD) {
