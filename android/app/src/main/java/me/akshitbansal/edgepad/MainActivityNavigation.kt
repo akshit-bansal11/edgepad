@@ -176,7 +176,7 @@ internal fun MainActivity.goTo(next: Screen) {
 
             Screen.ONBOARDING -> {
                 GuideScreen.build(ui, settings, intro = true, onFinish = {
-                    // Stored before `onboarded`, or the next launch takes this install for an old one; see [SharingMigration].
+                    // Before `onboarded`, or the next launch takes this for an old install; see [SharingMigration].
                     settings.sharingAsked = settings.sharingAsked
                     settings.onboarded = true
                     goTo(Screen.PAIRING)
