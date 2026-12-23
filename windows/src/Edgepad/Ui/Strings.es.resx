@@ -701,6 +701,9 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>Abre Edgepad primero y vuelve a enviar los archivos.</value>
   </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad se está ejecutando como administrador: envía los archivos desde su menú de la bandeja (Enviar un archivo al teléfono) o reinícialo de forma normal.</value>
+  </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Este portátil no tiene dirección de red. Conéctalo a una red Wi-Fi e inténtalo de nuevo.</value>
   </data>

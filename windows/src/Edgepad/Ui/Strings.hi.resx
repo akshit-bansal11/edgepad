@@ -701,6 +701,9 @@
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>पहले Edgepad शुरू करें, फिर फ़ाइलें दोबारा भेजें।</value>
   </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad व्यवस्थापक के रूप में चल रहा है, इसलिए उसके ट्रे मेनू से फ़ाइलें भेजें (फ़ोन पर फ़ाइल भेजें) या उसे सामान्य रूप से फिर शुरू करें।</value>
+  </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>इस लैपटॉप का कोई नेटवर्क पता नहीं है। इसे Wi-Fi से जोड़ें और फिर कोशिश करें।</value>
   </data>

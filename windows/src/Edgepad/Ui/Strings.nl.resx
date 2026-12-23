@@ -682,6 +682,9 @@
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>Start eerst Edgepad en stuur de bestanden daarna opnieuw.</value>
   </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad draait als administrator. Stuur bestanden via het menu in het systeemvak (Een bestand naar de telefoon sturen) of start het normaal opnieuw.</value>
+  </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Deze laptop heeft geen netwerkadres. Verbind hem met wifi en probeer het opnieuw.</value>
   </data>

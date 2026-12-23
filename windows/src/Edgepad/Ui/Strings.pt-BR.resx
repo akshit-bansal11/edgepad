@@ -701,6 +701,9 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>Abra o Edgepad primeiro e envie os arquivos de novo.</value>
   </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>O Edgepad está sendo executado como administrador. Envie arquivos pelo menu na bandeja (Enviar um arquivo para o celular) ou reinicie-o normalmente.</value>
+  </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Este notebook não tem endereço de rede. Conecte-o ao Wi-Fi e tente novamente.</value>
   </data>

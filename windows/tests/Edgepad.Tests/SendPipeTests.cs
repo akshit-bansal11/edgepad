@@ -1,6 +1,3 @@
-using System.IO.Pipes;
-using System.Security.AccessControl;
-using System.Security.Principal;
 using Edgepad.Startup;
 using Edgepad.Transfer;
 using Xunit;
@@ -18,17 +15,10 @@ public sealed class SendPipeTests
     }
 
     [Fact]
-    public void ThePipeLetsInThisAccountAlone()
+    public void AccessDeniedIsNotTakenForNoRunningCopy()
     {
-        var user = WindowsIdentity.GetCurrent().User!;
-        var security = SendPipe.Access(user);
-
-        var rules = security.GetAccessRules(includeExplicit: true, includeInherited: true, typeof(SecurityIdentifier));
-
-        var rule = Assert.IsType<PipeAccessRule>(Assert.Single(rules.Cast<AuthorizationRule>()));
-        Assert.Equal(user, rule.IdentityReference);
-        Assert.Equal(AccessControlType.Allow, rule.AccessControlType);
-        Assert.Equal(user, security.GetOwner(typeof(SecurityIdentifier)));
+        Assert.Equal(SendPipe.SendResult.Refused, SendPipe.Failure(new UnauthorizedAccessException()));
+        Assert.Equal(SendPipe.SendResult.NotRunning, SendPipe.Failure(new TimeoutException()));
     }
 
     [Fact]

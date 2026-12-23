@@ -707,6 +707,9 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>Start Edgepad first, then send the files again.</value>
   </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad is running as administrator, so send files from its tray menu (Send a file) or restart it normally.</value>
+  </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>This laptop has no network address. Connect it to Wi-Fi and try again.</value>
   </data>

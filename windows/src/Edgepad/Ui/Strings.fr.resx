@@ -701,6 +701,9 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>Lancez d’abord Edgepad, puis renvoyez les fichiers.</value>
   </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad s'exécute en tant qu'administrateur : envoyez les fichiers depuis son menu dans la zone de notification (Envoyer un fichier au téléphone) ou redémarrez-le normalement.</value>
+  </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Cet ordinateur n’a pas d’adresse réseau. Connectez-le au Wi-Fi et réessayez.</value>
   </data>

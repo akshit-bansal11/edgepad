@@ -701,6 +701,9 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>Starte zuerst Edgepad und sende die Dateien dann erneut.</value>
   </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad läuft als Administrator. Sende Dateien über sein Menü im Infobereich (Datei an das Handy senden) oder starte es normal neu.</value>
+  </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Dieser Laptop hat keine Netzwerkadresse. Verbinde ihn mit dem WLAN und versuche es erneut.</value>
   </data>

@@ -701,6 +701,9 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>Najpierw uruchom Edgepad, a potem wyślij pliki ponownie.</value>
   </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad działa jako administrator, więc wysyłaj pliki z jego menu w zasobniku (Wyślij plik na telefon) albo uruchom go ponownie normalnie.</value>
+  </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Ten laptop nie ma adresu sieciowego. Połącz go z Wi-Fi i spróbuj ponownie.</value>
   </data>

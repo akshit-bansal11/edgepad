@@ -701,6 +701,9 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>请先启动 Edgepad，然后重新发送文件。</value>
   </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad 正在以管理员身份运行，请从其托盘菜单发送文件（向手机发送文件），或以普通方式重新启动它。</value>
+  </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>此笔记本电脑没有网络地址。请连接 Wi-Fi 后重试。</value>
   </data>

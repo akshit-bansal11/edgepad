@@ -701,6 +701,9 @@
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>شغّل Edgepad أولًا، ثم أرسل الملفات مرة أخرى.</value>
   </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>يعمل Edgepad بصلاحيات المسؤول، لذا أرسل الملفات من قائمته في منطقة الإشعارات (إرسال ملف إلى الهاتف) أو أعد تشغيله بشكل عادي.</value>
+  </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>ليس لهذا الحاسوب عنوان شبكة. اتصل بشبكة Wi-Fi وحاول مرة أخرى.</value>
   </data>

@@ -35,7 +35,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Dictated words are kept in the Type text box** when the screen was rebuilt while you spoke.
 - **The phone says it is reading a large folder**, and why files of a folder were left out.
 - **The first-connection sharing question is no longer put off** when you connect from Settings.
-- **Windows: Send to works after Restart as administrator.** The drop circle is off while running as administrator, because Windows does not allow the drop.
+- **Windows: after Restart as administrator, Send to says why it cannot send** instead of asking you to start Edgepad. Send files from the tray menu, or restart Edgepad normally. The drop circle is off then, because Windows does not allow the drop.
 - **Windows: files arriving while the transfer card is busy are told in one notice**, failures included.
 - **Auto-lock no longer locks the laptop because the phone lay idle with its screen off.** When the phone only goes quiet, the laptop locks 2 minutes after it was last heard; a broken connection locks after 30 seconds, as before.
 

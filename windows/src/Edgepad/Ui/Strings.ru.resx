@@ -701,6 +701,9 @@
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>Сначала запустите Edgepad, затем отправьте файлы снова.</value>
   </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad запущен от имени администратора: отправляйте файлы из его меню в области уведомлений (Отправить файл на телефон) или перезапустите его обычным образом.</value>
+  </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>У этого ноутбука нет сетевого адреса. Подключите его к Wi-Fi и повторите попытку.</value>
   </data>

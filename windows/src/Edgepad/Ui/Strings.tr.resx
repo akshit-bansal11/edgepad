@@ -691,6 +691,9 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>Önce Edgepad'i başlatın, sonra dosyaları yeniden gönderin.</value>
   </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad yönetici olarak çalışıyor; dosyaları tepsi menüsünden (Telefona dosya gönder) gönderin veya normal şekilde yeniden başlatın.</value>
+  </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Bu dizüstü bilgisayarın ağ adresi yok. Wi-Fi'ye bağlayıp yeniden deneyin.</value>
   </data>

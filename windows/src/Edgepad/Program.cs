@@ -88,9 +88,10 @@ internal static partial class Program
         if (launch.SendPaths is { Count: > 0 } paths)
         {
             // Explorer's context menu: pass the paths to the running copy and leave; a word only when none answered.
-            if (!SendPipe.Send(paths))
+            var sent = SendPipe.Send(paths);
+            if (sent != SendPipe.SendResult.Sent)
             {
-                SayNotRunning();
+                SayNotSent(sent);
             }
 
             return 0;
@@ -214,7 +215,7 @@ internal static partial class Program
     }
 
     // Explorer starts one process per selected item: the first to get here says it, the rest leave quietly.
-    private static void SayNotRunning()
+    private static void SayNotSent(SendPipe.SendResult why)
     {
         using var notice = new Mutex(initiallyOwned: false, @"Local\Edgepad.SendNotice");
         if (!Acquire(notice))
@@ -225,7 +226,8 @@ internal static partial class Program
         try
         {
             ApplicationConfiguration.Initialize();
-            Ask.Message(null, Strings.SendTo_NotRunning, "Edgepad", MessageBoxIcon.Information);
+            var text = why == SendPipe.SendResult.Refused ? Strings.SendTo_Elevated : Strings.SendTo_NotRunning;
+            Ask.Message(null, text, "Edgepad", MessageBoxIcon.Information);
         }
         finally
         {

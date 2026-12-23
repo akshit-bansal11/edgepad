@@ -701,6 +701,9 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>先に Edgepad を起動してから、もう一度ファイルを送ってください。</value>
   </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad は管理者として実行されています。通知領域のメニュー（スマートフォンにファイルを送信）から送るか、通常の権限で再起動してください。</value>
+  </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>このノートPCにはネットワークアドレスがありません。Wi-Fi に接続して、もう一度お試しください。</value>
   </data>
