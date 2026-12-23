@@ -123,6 +123,7 @@
   <string name="forget_key_failed">ペアリングコードを消去できませんでした。</string>
   <string name="reconnect_automatically">自動で再接続</string>
   <string name="stay_connected">バックグラウンドでも接続を維持</string>
+  <string name="stay_connected_off_note">アプリを離れると、ファイル転送に失敗することがあります。</string>
   <string name="link_channel">接続</string>
   <string name="link_notice">%1$sに接続中</string>
   <plurals name="link_notice_more">
@@ -135,7 +136,7 @@
   <string name="clipboard_share">クリップボードを共有</string>
   <string name="clipboard_share_caption">一方でコピーして、もう一方で貼り付けます。テキストと画像に対応しています。このスマホから送るには、コピーしてからEdgepadに戻ってください。</string>
   <string name="sharing_title">はじめに</string>
-  <string name="sharing_body">どちらも、選ぶまではオフです。あとからシステム設定で変更できます。</string>
+  <string name="sharing_body">クリップボードの共有はオフ、接続の維持はオンです。あとからシステム設定で変更できます。</string>
   <string name="sharing_continue">開始</string>
   <string name="corner_top_left">左上</string>
   <string name="corner_top_right">右上</string>

@@ -131,6 +131,7 @@
   <string name="forget_key_failed">Не удалось стереть код сопряжения.</string>
   <string name="reconnect_automatically">Подключаться автоматически</string>
   <string name="stay_connected">Не отключаться в фоне</string>
+  <string name="stay_connected_off_note">Передача файлов может прерваться, если выйти из приложения.</string>
   <string name="link_channel">Подключение</string>
   <string name="link_notice">Подключено: %1$s</string>
   <plurals name="link_notice_more">
@@ -146,7 +147,7 @@
   <string name="clipboard_share">Общий буфер обмена</string>
   <string name="clipboard_share_caption">Копируйте на одном устройстве, вставляйте на другом: текст и изображения. Чтобы отправить с телефона, скопируйте и вернитесь в Edgepad.</string>
   <string name="sharing_title">Прежде чем начать</string>
-  <string name="sharing_body">Обе функции выключены, пока вы их не включите. Позже это можно изменить в системных настройках.</string>
+  <string name="sharing_body">Общий буфер обмена выключен, а подключение в фоне включено. Позже это можно изменить в системных настройках.</string>
   <string name="sharing_continue">Начать</string>
   <string name="corner_top_left">Вверху слева</string>
   <string name="corner_top_right">Вверху справа</string>

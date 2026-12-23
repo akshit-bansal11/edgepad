@@ -122,6 +122,7 @@
   <string name="forget_key_failed">无法删除配对码。</string>
   <string name="reconnect_automatically">自动重新连接</string>
   <string name="stay_connected">在后台保持连接</string>
+  <string name="stay_connected_off_note">离开应用后，文件传输可能会失败。</string>
   <string name="link_channel">连接</string>
   <string name="link_notice">已连接到%1$s</string>
   <plurals name="link_notice_more">
@@ -134,7 +135,7 @@
   <string name="clipboard_share">共享剪贴板</string>
   <string name="clipboard_share_caption">在一台设备上复制，在另一台上粘贴，支持文字和图片。要从这部手机发送，请先复制，再回到 Edgepad。</string>
   <string name="sharing_title">开始之前</string>
-  <string name="sharing_body">两项默认都是关闭的，由你决定。之后可在系统设置中更改。</string>
+  <string name="sharing_body">剪贴板共享已关闭，保持连接已开启。之后可在系统设置中更改。</string>
   <string name="sharing_continue">开始</string>
   <string name="corner_top_left">左上</string>
   <string name="corner_top_right">右上</string>

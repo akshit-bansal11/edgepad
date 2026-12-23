@@ -116,6 +116,7 @@
   <string name="forget_key_failed">페어링 코드를 지우지 못했어요.</string>
   <string name="reconnect_automatically">자동으로 다시 연결</string>
   <string name="stay_connected">백그라운드에서 연결 유지</string>
+  <string name="stay_connected_off_note">앱을 벗어나면 파일 전송이 실패할 수 있어요.</string>
   <string name="link_channel">연결</string>
   <string name="link_notice">%1$s에 연결됨</string>
   <plurals name="link_notice_more">
@@ -128,7 +129,7 @@
   <string name="clipboard_share">클립보드 공유</string>
   <string name="clipboard_share_caption">한쪽에서 복사해 다른 쪽에 붙여넣어요. 텍스트와 이미지를 지원해요. 이 휴대전화에서 보내려면 복사한 뒤 Edgepad로 돌아오세요.</string>
   <string name="sharing_title">시작하기 전에</string>
-  <string name="sharing_body">두 가지 모두 선택하기 전까지 꺼져 있어요. 나중에 시스템 설정에서 바꿀 수 있어요.</string>
+  <string name="sharing_body">클립보드 공유는 꺼져 있고 연결 유지는 켜져 있어요. 나중에 시스템 설정에서 바꿀 수 있어요.</string>
   <string name="sharing_continue">시작</string>
   <string name="corner_top_left">왼쪽 위</string>
   <string name="corner_top_right">오른쪽 위</string>

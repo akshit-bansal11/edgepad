@@ -131,6 +131,7 @@
   <string name="forget_key_failed">Nie udało się usunąć kodu parowania.</string>
   <string name="reconnect_automatically">Łącz automatycznie</string>
   <string name="stay_connected">Utrzymuj połączenie w tle</string>
+  <string name="stay_connected_off_note">Przesyłanie plików może się nie udać po wyjściu z aplikacji.</string>
   <string name="link_channel">Połączenie</string>
   <string name="link_notice">Połączono z: %1$s</string>
   <plurals name="link_notice_more">
@@ -146,7 +147,7 @@
   <string name="clipboard_share">Udostępnij schowek</string>
   <string name="clipboard_share_caption">Kopiuj na jednym urządzeniu, wklejaj na drugim: tekst i obrazy. Aby wysłać z tego telefonu, skopiuj, a potem wróć do Edgepad.</string>
   <string name="sharing_title">Zanim zaczniesz</string>
-  <string name="sharing_body">Obie opcje są wyłączone, dopóki ich nie wybierzesz. Możesz to później zmienić w ustawieniach systemu.</string>
+  <string name="sharing_body">Udostępnianie schowka jest wyłączone, a utrzymywanie połączenia włączone. Możesz to później zmienić w ustawieniach systemu.</string>
   <string name="sharing_continue">Zacznij</string>
   <string name="corner_top_left">Lewy górny róg</string>
   <string name="corner_top_right">Prawy górny róg</string>

@@ -8,10 +8,12 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Changed
 
+- **Stay connected in the background is on by default for new installs.** Existing choices are kept.
 - **Macro search is now a button beside the folder chips.** The search bar grows out of it, and the macros get the row back.
 
 ### Added
 
+- **A note in Settings when Stay connected is off:** file transfers may fail when you leave the app.
 - **Scene icons.** Hold a scene's chip and choose **Change icon** to tell your scenes apart.
 
 ## [5.5.1] - 2026-12-22

@@ -224,8 +224,12 @@ internal fun MainActivity.goTo(next: Screen) {
                         syncService()
                     },
                     onContinue = {
+                        // Written even if untouched, and first: see [StayConnectedMigration].
+                        settings.stayConnected = settings.stayConnected
                         settings.sharingAsked = true
                         goTo(if (connected) Screen.SURFACE else Screen.PAIRING)
+                        // Held back until the question was answered; see askNotifications.
+                        if (serviceUp) askNotifications()
                     },
                 )
             }

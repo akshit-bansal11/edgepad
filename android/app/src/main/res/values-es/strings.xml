@@ -128,6 +128,7 @@
   <string name="forget_key_failed">No se pudo borrar el código de vinculación.</string>
   <string name="reconnect_automatically">Reconectar automáticamente</string>
   <string name="stay_connected">Mantener la conexión en segundo plano</string>
+  <string name="stay_connected_off_note">Las transferencias de archivos pueden fallar al salir de la app.</string>
   <string name="link_channel">Conexión</string>
   <string name="link_notice">Conectado a %1$s</string>
   <plurals name="link_notice_more">
@@ -142,7 +143,7 @@
   <string name="clipboard_share">Compartir portapapeles</string>
   <string name="clipboard_share_caption">Copia en uno y pega en el otro: texto e imágenes. Para enviar desde este teléfono, copia y vuelve a Edgepad.</string>
   <string name="sharing_title">Antes de empezar</string>
-  <string name="sharing_body">Las dos opciones están desactivadas hasta que elijas. Puedes cambiarlas más tarde en la configuración del sistema.</string>
+  <string name="sharing_body">Compartir portapapeles está desactivado y mantener la conexión está activado. Puedes cambiarlos más tarde en la configuración del sistema.</string>
   <string name="sharing_continue">Empezar</string>
   <string name="corner_top_left">Arriba a la izquierda</string>
   <string name="corner_top_right">Arriba a la derecha</string>

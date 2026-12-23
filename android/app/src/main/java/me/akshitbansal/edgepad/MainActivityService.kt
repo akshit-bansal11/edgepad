@@ -141,8 +141,9 @@ internal fun MainActivity.askNotifications(forced: Boolean = false) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
     val granted = checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
     // One system prompt at a time: while another is up this waits for the next time the service is needed.
-    // Not over the guide; onFinish asks once it is over.
-    if (granted || (askedNotifications && !forced) || permissionPending || inIntro()) return
+    // Not over the guide or the question after the first connection; onFinish and Continue ask once each is over.
+    val unanswered = !forced && !settings.sharingAsked
+    if (granted || (askedNotifications && !forced) || permissionPending || inIntro() || unanswered) return
     askedNotifications = true
     requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
 }

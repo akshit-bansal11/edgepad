@@ -15,7 +15,7 @@ Everything Edgepad takes or needs, however big or small, so you know what access
 | `INTERNET` | Carries the link to your laptop over Wi-Fi or USB. Edgepad itself uses the internet only to ask github.com for the newest version and to download an update you chose. | No |
 | `REQUEST_INSTALL_PACKAGES` | Install an Edgepad update you chose to download. The store build (`Edgepad-<version>-store.apk`, for F-Droid and IzzyOnDroid) does not have it. | Yes, the first time: allow installs from Edgepad |
 | `UPDATE_PACKAGES_WITHOUT_USER_ACTION` | Android 12 and later: install that update without a second question. Edgepad only. The store build does not have it. | No |
-| `FOREGROUND_SERVICE` | Keep the link alive while Edgepad is minimized, with a notification (Stay connected in Settings). | No |
+| `FOREGROUND_SERVICE` | Keep the link alive while Edgepad is minimized, with a notification (Stay connected in Settings, on by default). | No |
 | `FOREGROUND_SERVICE_CONNECTED_DEVICE` | Marks that service as one that keeps a connection to a device, your laptop. | No |
 | `POST_NOTIFICATIONS` | The connection notice, file transfers, AI permission requests and, if you turn it on, your laptop's notifications. | Yes, once, Android 13 and later, after the introduction |
 | `SYSTEM_ALERT_WINDOW` | Only for the floating dials you switch on yourself. | Android sends you to its settings page; Edgepad never asks otherwise |

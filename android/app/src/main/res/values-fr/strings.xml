@@ -128,6 +128,7 @@
   <string name="forget_key_failed">Le code d’association n’a pas pu être supprimé.</string>
   <string name="reconnect_automatically">Reconnexion automatique</string>
   <string name="stay_connected">Rester connecté en arrière-plan</string>
+  <string name="stay_connected_off_note">Les transferts de fichiers peuvent échouer si vous quittez l’application.</string>
   <string name="link_channel">Connexion</string>
   <string name="link_notice">Connecté à %1$s</string>
   <plurals name="link_notice_more">
@@ -142,7 +143,7 @@
   <string name="clipboard_share">Partager le presse-papiers</string>
   <string name="clipboard_share_caption">Copiez sur l’un, collez sur l’autre : texte et images. Pour envoyer depuis ce téléphone, copiez, puis revenez dans Edgepad.</string>
   <string name="sharing_title">Avant de commencer</string>
-  <string name="sharing_body">Les deux sont désactivés jusqu’à ce que vous choisissiez. Vous pourrez les modifier plus tard dans les paramètres système.</string>
+  <string name="sharing_body">Le partage du presse-papiers est désactivé et Rester connecté est activé. Vous pourrez les modifier plus tard dans les paramètres système.</string>
   <string name="sharing_continue">Commencer</string>
   <string name="corner_top_left">En haut à gauche</string>
   <string name="corner_top_right">En haut à droite</string>

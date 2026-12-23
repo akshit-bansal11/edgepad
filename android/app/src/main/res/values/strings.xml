@@ -131,6 +131,7 @@
   <string name="forget_key_failed">The pairing code could not be deleted.</string>
   <string name="reconnect_automatically">Reconnect automatically</string>
   <string name="stay_connected">Stay connected in the background</string>
+  <string name="stay_connected_off_note">File transfers may fail when you leave the app.</string>
   <string name="link_channel">Connection</string>
   <string name="link_notice">Connected to %1$s</string>
   <plurals name="link_notice_more">
@@ -144,7 +145,7 @@
   <string name="clipboard_share">Share clipboard</string>
   <string name="clipboard_share_caption">Copy on one, paste on the other: text and images. To send from this phone, copy, then return to Edgepad.</string>
   <string name="sharing_title">Before you start</string>
-  <string name="sharing_body">Both are off until you choose. You can change them later in System settings.</string>
+  <string name="sharing_body">Clipboard sharing is off and Stay connected is on. You can change them later in System settings.</string>
   <string name="sharing_continue">Start</string>
   <string name="corner_top_left">Top left</string>
   <string name="corner_top_right">Top right</string>

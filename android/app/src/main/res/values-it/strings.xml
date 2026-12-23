@@ -128,6 +128,7 @@
   <string name="forget_key_failed">Impossibile eliminare il codice di associazione.</string>
   <string name="reconnect_automatically">Riconnetti automaticamente</string>
   <string name="stay_connected">Resta connesso in background</string>
+  <string name="stay_connected_off_note">I trasferimenti di file potrebbero non riuscire se esci dall’app.</string>
   <string name="link_channel">Connessione</string>
   <string name="link_notice">Connesso a %1$s</string>
   <plurals name="link_notice_more">
@@ -142,7 +143,7 @@
   <string name="clipboard_share">Condividi appunti</string>
   <string name="clipboard_share_caption">Copia su un dispositivo, incolla sull’altro: testo e immagini. Per inviare da questo telefono, copia e poi torna su Edgepad.</string>
   <string name="sharing_title">Prima di iniziare</string>
-  <string name="sharing_body">Entrambe sono disattivate finché non scegli. Puoi cambiarle in seguito in Impostazioni di sistema.</string>
+  <string name="sharing_body">La condivisione degli appunti è disattivata e Resta connesso è attivato. Puoi cambiarle in seguito in Impostazioni di sistema.</string>
   <string name="sharing_continue">Inizia</string>
   <string name="corner_top_left">In alto a sinistra</string>
   <string name="corner_top_right">In alto a destra</string>

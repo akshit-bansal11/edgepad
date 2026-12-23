@@ -128,6 +128,7 @@
   <string name="forget_key_failed">Não foi possível apagar o código de pareamento.</string>
   <string name="reconnect_automatically">Reconectar automaticamente</string>
   <string name="stay_connected">Manter conectado em segundo plano</string>
+  <string name="stay_connected_off_note">As transferências de arquivos podem falhar quando você sai do app.</string>
   <string name="link_channel">Conexão</string>
   <string name="link_notice">Conectado a %1$s</string>
   <plurals name="link_notice_more">
@@ -142,7 +143,7 @@
   <string name="clipboard_share">Compartilhar área de transferência</string>
   <string name="clipboard_share_caption">Copie em um e cole no outro: texto e imagens. Para enviar deste celular, copie e volte ao Edgepad.</string>
   <string name="sharing_title">Antes de começar</string>
-  <string name="sharing_body">Os dois ficam desativados até você escolher. Você pode mudar depois nas Configurações do sistema.</string>
+  <string name="sharing_body">O compartilhamento da área de transferência fica desativado e a conexão em segundo plano, ativada. Você pode mudar depois nas Configurações do sistema.</string>
   <string name="sharing_continue">Começar</string>
   <string name="corner_top_left">Superior esquerdo</string>
   <string name="corner_top_right">Superior direito</string>

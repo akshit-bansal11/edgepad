@@ -124,6 +124,7 @@
   <string name="forget_key_failed">Der Kopplungscode konnte nicht gelöscht werden.</string>
   <string name="reconnect_automatically">Automatisch verbinden</string>
   <string name="stay_connected">Im Hintergrund verbunden bleiben</string>
+  <string name="stay_connected_off_note">Dateiübertragungen können fehlschlagen, wenn du die App verlässt.</string>
   <string name="link_channel">Verbindung</string>
   <string name="link_notice">Verbunden mit %1$s</string>
   <plurals name="link_notice_more">
@@ -137,7 +138,7 @@
   <string name="clipboard_share">Zwischenablage teilen</string>
   <string name="clipboard_share_caption">Auf dem einen Gerät kopieren, auf dem anderen einfügen: Text und Bilder. Um vom Handy zu senden, kopiere und kehre dann zu Edgepad zurück.</string>
   <string name="sharing_title">Vor dem Start</string>
-  <string name="sharing_body">Beides ist aus, bis du es einschaltest. Du kannst es später in den Systemeinstellungen ändern.</string>
+  <string name="sharing_body">Das Teilen der Zwischenablage ist aus, Verbunden bleiben ist an. Du kannst beides später in den Systemeinstellungen ändern.</string>
   <string name="sharing_continue">Starten</string>
   <string name="corner_top_left">Oben links</string>
   <string name="corner_top_right">Oben rechts</string>

@@ -124,6 +124,7 @@
   <string name="forget_key_failed">पेयरिंग कोड हटाया नहीं जा सका।</string>
   <string name="reconnect_automatically">अपने-आप दोबारा कनेक्ट करें</string>
   <string name="stay_connected">बैकग्राउंड में कनेक्ट रखें</string>
+  <string name="stay_connected_off_note">ऐप से बाहर जाने पर फ़ाइल ट्रांसफ़र विफल हो सकते हैं।</string>
   <string name="link_channel">कनेक्शन</string>
   <string name="link_notice">%1$s से कनेक्टेड</string>
   <plurals name="link_notice_more">
@@ -137,7 +138,7 @@
   <string name="clipboard_share">क्लिपबोर्ड शेयर करें</string>
   <string name="clipboard_share_caption">एक पर कॉपी करें, दूसरे पर पेस्ट करें: टेक्स्ट और इमेज। इस फ़ोन से भेजने के लिए कॉपी करें, फिर Edgepad में लौटें।</string>
   <string name="sharing_title">शुरू करने से पहले</string>
-  <string name="sharing_body">आपके चुनने तक दोनों बंद रहते हैं। इन्हें बाद में सिस्टम सेटिंग्स में बदल सकते हैं।</string>
+  <string name="sharing_body">क्लिपबोर्ड शेयरिंग बंद है और कनेक्ट रखना चालू है। इन्हें बाद में सिस्टम सेटिंग्स में बदल सकते हैं।</string>
   <string name="sharing_continue">शुरू करें</string>
   <string name="corner_top_left">ऊपर बाएं</string>
   <string name="corner_top_right">ऊपर दाएं</string>

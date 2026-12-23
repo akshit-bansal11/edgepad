@@ -495,8 +495,8 @@ sudo ./install.sh`}
             to every laptop you connect and you choose which one you control; with Stay
             connected on, a notification holds the link, and keeps retrying with
             &ldquo;Reconnecting to NAME…&rdquo;, while Edgepad is minimized. Share
-            clipboard and Stay connected are asked about on first run and stay off until
-            you choose.
+            clipboard starts off and Stay connected starts on; both are shown on first
+            run.
           </li>
         </ol>
 

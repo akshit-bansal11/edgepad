@@ -122,6 +122,7 @@
   <string name="forget_key_failed">Eşleştirme kodu silinemedi.</string>
   <string name="reconnect_automatically">Otomatik yeniden bağlan</string>
   <string name="stay_connected">Arka planda bağlı kal</string>
+  <string name="stay_connected_off_note">Uygulamadan çıkarsanız dosya aktarımları başarısız olabilir.</string>
   <string name="link_channel">Bağlantı</string>
   <string name="link_notice">Bağlı: %1$s</string>
   <plurals name="link_notice_more">
@@ -135,7 +136,7 @@
   <string name="clipboard_share">Panoyu paylaş</string>
   <string name="clipboard_share_caption">Birinde kopyalayın, ötekine yapıştırın: metin ve resimler. Bu telefondan göndermek için kopyalayın, sonra Edgepad’e dönün.</string>
   <string name="sharing_title">Başlamadan önce</string>
-  <string name="sharing_body">İkisi de siz seçene kadar kapalıdır. Daha sonra Sistem ayarlarından değiştirebilirsiniz.</string>
+  <string name="sharing_body">Pano paylaşımı kapalı, bağlı kalma açık. Daha sonra Sistem ayarlarından değiştirebilirsiniz.</string>
   <string name="sharing_continue">Başla</string>
   <string name="corner_top_left">Sol üst</string>
   <string name="corner_top_right">Sağ üst</string>

@@ -13,6 +13,7 @@ import android.view.View
 import android.widget.TextView
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
+import me.akshitbansal.edgepad.Space
 
 /**
  * The pages one level under [SettingsScreen]: Connection, Screens, Appearance, Guide & help, Advanced and About. They
@@ -80,12 +81,20 @@ object SettingsPages {
                     },
                 )
                 hairline()
+                val offNote =
+                    ui.secondary(ui.string(R.string.stay_connected_off_note)).apply {
+                        setPadding(0, 0, 0, ui.dp(Space.S))
+                        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+                        visibility = if (settings.stayConnected) View.GONE else View.VISIBLE
+                    }
                 add(
                     ui.toggle(ui.string(R.string.stay_connected), settings.stayConnected, Tiles.STAY) {
                         settings.stayConnected = it
+                        offNote.visibility = if (it) View.GONE else View.VISIBLE
                         onStayConnected()
                     },
                 )
+                add(offNote)
                 hairline()
                 add(
                     ui.toggle(ui.string(R.string.clipboard_share), settings.clipboardSync, Tiles.CLIPBOARD) {
