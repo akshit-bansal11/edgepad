@@ -75,7 +75,7 @@ internal sealed class LinuxAutoLock(AutoLockMachine machine, Action showCountdow
             named = address;
             if (machine.State is AutoLockState.Counting or AutoLockState.Waiting && IsLost(address))
             {
-                machine.OnMouseMoved();
+                machine.Cancel();
             }
         }
     }

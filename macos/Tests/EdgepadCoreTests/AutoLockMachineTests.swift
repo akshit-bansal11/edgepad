@@ -159,12 +159,47 @@ final class AutoLockWatchTests: XCTestCase {
         XCTAssertEqual(quiet.state, .counting)
     }
 
-    func testASuspendOrASleepDuringTheWaitEndsIt() {
+    func testASleepDuringTheWaitStartsItAgainAndStillLocks() {
+        for suspendEvent in [false, true] {
+            var slept: Int64 = 0
+            var now = Self.now
+            var timers: [() -> Void] = []
+            let waiting = AutoLockMachine(
+                asleep: { slept },
+                clock: { now },
+                after: { _, work in
+                    timers.append(work)
+                    return {}
+                })
+            waiting.enabled = true
+            waiting.onSessionEnded(.silent, nowMs: now)
+            if suspendEvent {
+                waiting.onSuspend(nowMs: now)
+            }
+            XCTAssertEqual(waiting.state, .waiting)
+
+            // Two sleeps in a row, each starting the wait again.
+            for total: Int64 in [5_000, 10_000] {
+                slept = total
+                now += 3_600_000
+                timers[timers.count - 1]()
+                XCTAssertEqual(waiting.state, .waiting)
+            }
+            waiting.onLocalInput()
+            XCTAssertEqual(waiting.state, .waiting)
+
+            now += AutoLockMachine.silentWaitMs
+            timers[2]()
+            XCTAssertEqual(waiting.poll(nowMs: now + AutoLockMachine.countdownMs), .lock)
+        }
+    }
+
+    func testAPhoneBackAfterASleepNeverLocks() {
         var slept: Int64 = 0
         var timers: [() -> Void] = []
         let waiting = AutoLockMachine(
             asleep: { slept },
-            clock: { Self.now + AutoLockMachine.silentWaitMs },
+            clock: { Self.now },
             after: { _, work in
                 timers.append(work)
                 return {}
@@ -172,11 +207,9 @@ final class AutoLockWatchTests: XCTestCase {
         waiting.enabled = true
         waiting.onSessionEnded(.silent, nowMs: Self.now)
         waiting.onSuspend(nowMs: Self.now)
-        XCTAssertEqual(waiting.state, .idle)
-
-        waiting.onSessionEnded(.silent, nowMs: Self.now + AutoLockMachine.suspendWindowMs)
         slept = 5_000
-        timers[1]()
+        timers[0]()
+        waiting.onLinkBack()
         XCTAssertEqual(waiting.state, .idle)
     }
 

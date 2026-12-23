@@ -42,32 +42,98 @@ public sealed class AutoLockMachineTests
         public void Fire(int index) => armed[index].Run();
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ASleepDuringTheWaitStartsItAgainAndStillLocks(bool suspendEvent)
+    {
+        var waits = new Waits();
+        waits.Machine.OnSessionEnded(SessionEnd.Silent, Start);
+        if (suspendEvent)
+        {
+            waits.Machine.OnSuspend(Start + 1000);
+        }
+
+        var woke = Start + 3_600_000;
+        waits.Asleep = 5000;
+        waits.Now = woke;
+        waits.Fire(0);
+        Assert.Equal(AutoLockState.Waiting, waits.Machine.State);
+        Assert.Equal(0, waits.Over);
+        Assert.Equal(1, waits.Live);
+
+        waits.Now = woke + AutoLockMachine.SilentWaitMs;
+        waits.Fire(1);
+        Assert.Equal(1, waits.Over);
+        Assert.Equal(AutoLockVerdict.Lock, waits.Machine.Poll(waits.Now + AutoLockMachine.CountdownMs));
+    }
+
+    // A sleep too short for the clocks to show: the wait runs on to the countdown.
     [Fact]
-    public void ASuspendDuringTheWaitEndsItAndALaterLostLinkStillLocks()
+    public void ASuspendWithNoTimeAsleepLeavesTheWaitRunning()
     {
         var waits = new Waits();
         waits.Machine.OnSessionEnded(SessionEnd.Silent, Start);
         waits.Machine.OnSuspend(Start + 1000);
+        Assert.Equal(AutoLockState.Waiting, waits.Machine.State);
 
-        Assert.Equal(AutoLockState.Idle, waits.Machine.State);
-        Assert.Equal(0, waits.Live);
-
-        var later = Start + 1000 + AutoLockMachine.SuspendWindowMs;
-        waits.Machine.OnSessionEnded(SessionEnd.Lost, later);
-        Assert.Equal(AutoLockVerdict.Lock, waits.Machine.Poll(later + AutoLockMachine.CountdownMs));
+        waits.Now = Start + AutoLockMachine.SilentWaitMs;
+        waits.Fire(0);
+        Assert.Equal(AutoLockVerdict.Lock, waits.Machine.Poll(waits.Now + AutoLockMachine.CountdownMs));
     }
 
     [Fact]
-    public void ASleepNoEventReportedEndsTheWait()
+    public void APhoneBackAfterASleepNeverLocks()
+    {
+        var waits = new Waits();
+        waits.Machine.OnSessionEnded(SessionEnd.Silent, Start);
+        waits.Machine.OnSuspend(Start + 1000);
+        waits.Asleep = 5000;
+        waits.Fire(0);
+        waits.Machine.OnLinkBack();
+
+        Assert.Equal(AutoLockState.Idle, waits.Machine.State);
+        Assert.Equal(0, waits.Live);
+    }
+
+    [Fact]
+    public void TwoSleepsInARowStillLock()
     {
         var waits = new Waits();
         waits.Machine.OnSessionEnded(SessionEnd.Silent, Start);
         waits.Asleep = 5000;
+        waits.Fire(0);
+        waits.Asleep = 10_000;
+        waits.Fire(1);
+        Assert.Equal(AutoLockState.Waiting, waits.Machine.State);
+
+        waits.Now = Start + AutoLockMachine.SilentWaitMs;
+        waits.Fire(2);
+        Assert.Equal(AutoLockVerdict.Lock, waits.Machine.Poll(waits.Now + AutoLockMachine.CountdownMs));
+    }
+
+    [Fact]
+    public void MovingTheMouseDuringTheWaitDoesNotCancelIt()
+    {
+        var waits = new Waits();
+        waits.Machine.OnSessionEnded(SessionEnd.Silent, Start);
+        waits.Machine.OnMouseMoved();
+        Assert.Equal(AutoLockState.Waiting, waits.Machine.State);
+
         waits.Now = Start + AutoLockMachine.SilentWaitMs;
         waits.Fire(0);
+        Assert.Equal(AutoLockVerdict.Lock, waits.Machine.Poll(waits.Now + AutoLockMachine.CountdownMs));
+    }
+
+    [Fact]
+    public void CancelEndsAWait()
+    {
+        var waits = new Waits();
+        waits.Machine.OnSessionEnded(SessionEnd.Silent, Start);
+        waits.Machine.Cancel();
 
         Assert.Equal(AutoLockState.Idle, waits.Machine.State);
-        Assert.Equal(0, waits.Over);
+        Assert.Equal(0, waits.Live);
     }
 
     // The wall clock is no input: however late the timer is by the other clock, only time asleep ends the wait.

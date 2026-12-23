@@ -69,7 +69,7 @@ internal sealed class AutoLock : IDisposable
         named = address;
         if (machine.State is AutoLockState.Counting or AutoLockState.Waiting && IsLost(address))
         {
-            machine.OnMouseMoved();
+            machine.Cancel();
         }
     }
 
@@ -103,7 +103,7 @@ internal sealed class AutoLock : IDisposable
     {
         if (screenLocked)
         {
-            machine.OnMouseMoved();
+            machine.Cancel();
             return;
         }
 
@@ -141,7 +141,7 @@ internal sealed class AutoLock : IDisposable
         SystemEvents.PowerModeChanged -= OnPower;
         SystemEvents.SessionSwitch -= OnSwitch;
         machine.Enabled = false;
-        machine.OnMouseMoved();
+        machine.Cancel();
     }
 
     // On its own STA thread, as the power countdown is, because the caller is a session's thread.
@@ -180,7 +180,7 @@ internal sealed class AutoLock : IDisposable
         }
     }
 
-    // A laptop going to sleep or waking never locks: the lock screen is already coming, and a link lost in sleep is not lost.
+    // A countdown never survives a sleep or a wake, and a link lost just after one starts nothing. A silent phone's wait goes on.
     private void OnPower(object? sender, PowerModeChangedEventArgs e)
     {
         if (e.Mode is PowerModes.Suspend or PowerModes.Resume)
@@ -195,7 +195,7 @@ internal sealed class AutoLock : IDisposable
         if (e.Reason == SessionSwitchReason.SessionLock)
         {
             screenLocked = true;
-            machine.OnMouseMoved();
+            machine.Cancel();
         }
         else if (e.Reason == SessionSwitchReason.SessionUnlock)
         {

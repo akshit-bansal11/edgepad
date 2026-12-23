@@ -62,7 +62,7 @@ internal sealed class AutoLockMachine
 
     private readonly Func<long> clock;
 
-    // The one timer of a wait: armed on entering Waiting, cancelled on leaving it. It only starts the countdown, so it can
+    // The one timer of a wait: armed on entering Waiting and again after a sleep, cancelled on leaving it. It only starts the countdown, so it can
     // neither lock nor swallow the lock: that verdict is Poll's alone, which the countdown's own tick calls.
     private readonly Func<TimeSpan, Action, Action> after;
     private Action? cancelWait;
@@ -116,7 +116,7 @@ internal sealed class AutoLockMachine
         cancelWait = null;
     }
 
-    // Waiting to Counting, and nothing else.
+    // Waiting to Counting, or a fresh wait after a sleep.
     private void Elapsed()
     {
         lock (gate)
@@ -126,12 +126,14 @@ internal sealed class AutoLockMachine
                 return;
             }
 
-            // The laptop slept during the wait, so the time left over is stale and the lock screen has already been: the
-            // same guard the countdown has, for a wake whose power event has not arrived. A later lost link counts again.
-            if (asleep() - asleepAtWait >= 5_000)
+            // The laptop slept during the wait, so the time left over is stale: a full wait starts again from the wake.
+            // Giving up instead would let the laptop wake unlocked, with the phone gone, and stay that way.
+            var slept = asleep();
+            if (slept - asleepAtWait >= 5_000)
             {
-                Disarm();
-                State = AutoLockState.Idle;
+                asleepAtWait = slept;
+                deadline = clock() + SilentWaitMs;
+                Arm(SilentWaitMs);
                 return;
             }
 
@@ -191,7 +193,20 @@ internal sealed class AutoLockMachine
         }
     }
 
+    /// <summary>Input on this laptop: cancels only a countdown, which is on screen. A wait shows nothing, so input leaves it.</summary>
     public void OnMouseMoved()
+    {
+        lock (gate)
+        {
+            if (State == AutoLockState.Counting)
+            {
+                Step(Trigger.Cancel, 0);
+            }
+        }
+    }
+
+    /// <summary>Ends a wait or a countdown: the lost phone is back, this laptop is already locked, or the app is exiting.</summary>
+    public void Cancel()
     {
         lock (gate)
         {
@@ -203,14 +218,8 @@ internal sealed class AutoLockMachine
     {
         lock (gate)
         {
+            // A silent phone's wait goes on: its timer sees the sleep and starts it again.
             suspendedAt = nowMs;
-
-            // A silent phone's wait ends here: it must not count on after the wake.
-            if (State == AutoLockState.Waiting)
-            {
-                Disarm();
-                State = AutoLockState.Idle;
-            }
         }
     }
 

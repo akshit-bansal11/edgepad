@@ -81,7 +81,7 @@ final class AutoLockOverlay: NSObject {
     /// The wait over a silent phone ran out and the countdown has started.
     private func waitOver() {
         if Self.screenLocked() {
-            watch.machine.onLocalInput()
+            watch.machine.cancel()
         }
         update()
     }

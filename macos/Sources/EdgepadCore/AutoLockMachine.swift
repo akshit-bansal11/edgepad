@@ -73,8 +73,9 @@ public final class AutoLockMachine {
     public typealias After = (_ seconds: TimeInterval, _ work: @escaping () -> Void) -> () -> Void
 
     private let clock: () -> Int64
-    /// The one timer of a wait: armed on entering `waiting`, cancelled on leaving it. It only starts the countdown, so
-    /// it can neither lock nor swallow the lock: that verdict is `poll`'s alone, which the countdown's own tick calls.
+    /// The one timer of a wait: armed on entering `waiting` and again after a sleep, cancelled on leaving it. It only
+    /// starts the countdown, so it can neither lock nor swallow the lock: that verdict is `poll`'s alone, which the
+    /// countdown's own tick calls.
     private let after: After
     private var cancelWait: (() -> Void)?
 
@@ -118,14 +119,15 @@ public final class AutoLockMachine {
         cancelWait = nil
     }
 
-    /// `waiting` to `counting`, and nothing else.
+    /// `waiting` to `counting`, or a fresh wait after a sleep.
     private func elapsed() {
         guard state == .waiting else { return }
-        // The Mac slept during the wait, so the time left over is stale and the lock screen has already been. A later
-        // lost link counts again.
-        if let before = asleepAtWait, let after = asleep(), after - before >= 5_000 {
-            disarm()
-            state = .idle
+        // The Mac slept during the wait, so the time left over is stale: a full wait starts again from the wake. Giving
+        // up instead would let the Mac wake unlocked, with the phone gone, and stay that way.
+        if let before = asleepAtWait, let slept = asleep(), slept - before >= 5_000 {
+            asleepAtWait = slept
+            deadline = clock() + Self.silentWaitMs
+            arm(Self.silentWaitMs)
             return
         }
         // A timer can run a little ahead of the clock; giving up here would leave the Mac unlocked for good.
@@ -155,18 +157,22 @@ public final class AutoLockMachine {
         _ = step(.admitted, nowMs: 0)
     }
 
-    /// The owner moved the mouse, pressed a key or pressed Cancel on this Mac.
+    /// The owner moved the mouse, pressed a key or pressed Cancel on this Mac: cancels only a countdown, which is on
+    /// screen. A wait shows nothing, so input leaves it.
     public func onLocalInput() {
+        if state == .counting {
+            _ = step(.cancel, nowMs: 0)
+        }
+    }
+
+    /// Ends a wait or a countdown: the lost phone is back, or this Mac is already locked.
+    public func cancel() {
         _ = step(.cancel, nowMs: 0)
     }
 
     public func onSuspend(nowMs: Int64) {
+        // A silent phone's wait goes on: its timer sees the sleep and starts it again.
         suspendedAt = nowMs
-        // A silent phone's wait ends here: it must not count on after the wake.
-        if state == .waiting {
-            disarm()
-            state = .idle
-        }
     }
 
     /// `.lock` exactly once, when the countdown reaches zero.
@@ -248,7 +254,7 @@ public final class AutoLockWatch {
     public func named(_ address: String) {
         networkAddress = address
         if machine.state == .counting || machine.state == .waiting, isLost(address) {
-            machine.onLocalInput()
+            machine.cancel()
         }
     }
 
