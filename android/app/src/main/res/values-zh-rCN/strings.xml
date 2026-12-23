@@ -600,6 +600,11 @@
   <string name="macros_scene_launch">全部启动</string>
   <string name="macros_scene_chip">场景 %1$s</string>
   <string name="macros_search_hint">搜索宏</string>
+  <string name="macros_scene_icon">更换图标</string>
+  <string name="scene_icon_code">代码</string>
+  <string name="scene_icon_music">音乐</string>
+  <string name="scene_icon_camera">相机</string>
+  <string name="scene_icon_mail">邮件</string>
   <string name="macros_no_match">没有匹配的宏</string>
   <string name="surface_next_player">下一个播放器</string>
   <string name="surface_previous_player">上一个播放器</string>

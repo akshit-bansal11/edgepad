@@ -822,12 +822,15 @@ internal fun MainActivity.updateBack() {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) return
     val callback =
         backCallback as? OnBackInvokedCallback
-            ?: OnBackInvokedCallback { navigateBack() }.also { backCallback = it }
+            ?: OnBackInvokedCallback { systemBack() }.also { backCallback = it }
     onBackInvokedDispatcher.unregisterOnBackInvokedCallback(callback)
     if ((screen != Screen.PAIRING || devicesFromSettings) && screen != Screen.ONBOARDING) {
         onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
     }
 }
+
+/** The system's Back, not a bar's: an open macro search closes first. */
+internal fun MainActivity.systemBack(): Boolean = macroList?.closeSearch() == true || navigateBack()
 
 /** One step back through the app. False at the first screen, where back leaves the app as usual. */
 internal fun MainActivity.navigateBack(): Boolean {

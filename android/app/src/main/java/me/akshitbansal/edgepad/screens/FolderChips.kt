@@ -23,13 +23,16 @@ private const val SCENE_PLAY_INSET = 0.24f
  * The folder chips over a macro grid, the first-15 one ([MacroScreen]) and the paged one ([MacroListScreen]) alike:
  * All, then each folder in the laptop's order, a scene's with a play button. Gone while the laptop names no folder,
  * so a laptop without them draws the grid exactly as before. A tap on a folder chip chooses it and tells [onSelect]
- * its number, 0 for All; a tap on a scene chip runs the scene by [onScene], and a hold offers Launch all or Edit,
- * which chooses it.
+ * its number, 0 for All; a tap on a scene chip runs the scene by [onScene], and a hold offers Launch all, Change icon
+ * or Edit, which chooses it. A scene with a chosen [SceneIcon] wears that in place of the play button.
  */
 internal class FolderChips(
     private val ui: Ui,
     private val onSelect: (Int) -> Unit,
     private val onScene: (Int) -> Unit,
+    /** Where each scene's chosen icon is kept, and the laptop these folders are. */
+    private val icons: SceneIconStore,
+    private val laptop: String,
     /** The chip chosen at first: a paged list keeps its folder from one visit to the next. */
     selected: Int = 0,
 ) {
@@ -75,11 +78,12 @@ internal class FolderChips(
         val chip = ui.chip(label, false, on) { select(number) }
         chip.isSelected = on
         if (folder?.scene == true) {
-            val play = scenePlay(on)
+            val icon = SceneIcon.of(icons.of(laptop, folder.name))
+            val play = icon?.let { sceneGlyph(it, on) } ?: scenePlay(on)
             chip.setCompoundDrawablesRelative(play, null, null, null)
             chip.compoundDrawablePadding = ui.dp(Space.XS)
             chip.contentDescription = ui.string(R.string.macros_scene_chip, folder.name)
-            // A tap runs the scene, every macro in it; a hold offers Launch all or Edit, which shows its tiles.
+            // A tap runs the scene, every macro in it; a hold offers the rest ([SceneSheet]).
             chip.setOnClickListener {
                 chip.buzz(hapticConfirm)
                 onScene(number)
@@ -113,8 +117,13 @@ internal class FolderChips(
             SceneSheet(
                 ui,
                 name,
+                icons.of(laptop, name),
                 onLaunch = { onScene(number) },
                 onEdit = { select(number) },
+                onIcon = {
+                    icons.set(laptop, name, it)
+                    shown?.let(::draw)
+                },
             ).also { it.show(owner) }
     }
 
@@ -133,5 +142,16 @@ internal class FolderChips(
         val triangle = InsetDrawable(glyph, SCENE_PLAY_INSET)
         val side = ui.dp(SCENE_PLAY_DP)
         return LayerDrawable(arrayOf(disc, triangle)).apply { setBounds(0, 0, side, side) }
+    }
+
+    /** A scene's chosen icon, on its own: accent, or on the chosen chip, filled with the accent, the other colour. */
+    private fun sceneGlyph(
+        icon: SceneIcon,
+        chosen: Boolean,
+    ): Drawable {
+        val glyph = checkNotNull(ui.context.getDrawable(icon.icon)).mutate()
+        glyph.setTint(if (chosen) ui.palette.onAccent else ui.palette.accent)
+        val side = ui.dp(SCENE_PLAY_DP)
+        return glyph.apply { setBounds(0, 0, side, side) }
     }
 }

@@ -63,6 +63,8 @@ private const val GLYPH_INSET = 0.28f
 class MacroScreen(
     private val ui: Ui,
     settings: Settings,
+    /** The laptop's key, for what is kept per laptop. */
+    laptop: String,
     names: List<String>,
     heard: Boolean,
     private val icon: (Int) -> ByteArray?,
@@ -86,7 +88,8 @@ class MacroScreen(
     private var names = names
 
     /** The folder chips; a choice draws that folder's tiles. */
-    private val chips = FolderChips(ui, onSelect = { applyFilter() }, onScene = onScene)
+    private val chips =
+        FolderChips(ui, onSelect = { applyFilter() }, onScene = onScene, icons = settings.sceneIcons, laptop = laptop)
 
     private val page =
         DeckPage(

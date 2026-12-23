@@ -2,25 +2,26 @@ package me.akshitbansal.edgepad.screens
 
 import android.os.Handler
 import android.os.Looper
-import android.view.ViewGroup
 import android.widget.LinearLayout
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
-import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.link.MacroFolder
 import me.akshitbansal.edgepad.link.MacroPages
 import me.akshitbansal.edgepad.link.SearchDebounce
 
 /**
  * The macro grid of a laptop that pages its list (FEATURE macrolist on both ends), up to a thousand macros: a search
- * field over [DeckPage.showLazy]'s pages. The laptop filters by the search and sends a page at a time, so only the page
- * showing and the next are asked for, and only the pictures of the tiles showing. A tile's tag is the macro's index in
+ * button beside the folder chips ([MacroSearch]) over [DeckPage.showLazy]'s pages. The laptop filters by the search
+ * and sends a page at a time, so only the page showing and the next are asked for, and only the pictures of the tiles
+ * showing. A tile's tag is the macro's index in
  * the laptop's whole list, which is all a tap sends. The folder chips are the first-15 grid's ([FolderChips]), but here
  * the laptop filters by the folder chosen too. The stored order is the first-15 grid's; here the order is the laptop's.
  */
 class MacroListScreen(
     private val ui: Ui,
     settings: Settings,
+    /** The laptop's key, for what is kept per laptop. */
+    laptop: String,
     private val pages: MacroPages,
     private val icon: (Int) -> ByteArray?,
     private val isOpen: (Int) -> Boolean,
@@ -51,19 +52,12 @@ class MacroListScreen(
     private val debounce =
         SearchDebounce({ run, ms -> handler.postDelayed(run, ms) }, handler::removeCallbacks, ::searched)
 
-    private val chips = FolderChips(ui, ::chosen, onScene, pages.folder)
+    private val chips = FolderChips(ui, ::chosen, onScene, settings.sceneIcons, laptop, pages.folder)
 
-    private val header =
-        LinearLayout(ui.context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, 0, 0, ui.dp(Space.M))
-            val below =
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            below.bottomMargin = ui.dp(Space.S)
-            addView(chips.view, below)
-            val field = searchField(ui, ui.string(R.string.macros_search_hint), debounce::typed)
-            if (pages.query.isNotEmpty()) field.setText(pages.query)
-            Column(ui, this).card { add(field) }
+    private val search =
+        MacroSearch(ui, chips.view, pages.query, debounce::typed) {
+            debounce.stop()
+            searched("")
         }
 
     private val page =
@@ -79,7 +73,8 @@ class MacroListScreen(
             onSettings = onSettings,
             perPage = perPage,
             rows = settings.macroRows.takeIf { it != Settings.AUTO_MACRO_ROWS },
-            header = header,
+            header = search.view,
+            fitsKeyboard = true,
             onIconSide = onIconSide,
             onPageShown = ::pageShown,
             onTap = { tile -> onRun(tile.tag) },
@@ -120,7 +115,13 @@ class MacroListScreen(
     fun openChanged() = page.refreshLazy()
 
     /** The screen is going: a search still waiting is not sent. */
-    fun stop() = debounce.stop()
+    fun stop() {
+        debounce.stop()
+        search.stop()
+    }
+
+    /** System Back: closes an open search first. False when there was none. */
+    fun closeSearch(): Boolean = search.close()
 
     private fun draw() {
         drawnCount = pages.total

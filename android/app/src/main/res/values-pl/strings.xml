@@ -643,6 +643,11 @@
   <string name="macros_scene_launch">Uruchom wszystkie</string>
   <string name="macros_scene_chip">Scena %1$s</string>
   <string name="macros_search_hint">Szukaj makr</string>
+  <string name="macros_scene_icon">Zmień ikonę</string>
+  <string name="scene_icon_code">Kod</string>
+  <string name="scene_icon_music">Muzyka</string>
+  <string name="scene_icon_camera">Aparat</string>
+  <string name="scene_icon_mail">Poczta</string>
   <string name="macros_no_match">Brak pasujących makr</string>
   <string name="surface_next_player">Następny odtwarzacz</string>
   <string name="surface_previous_player">Poprzedni odtwarzacz</string>

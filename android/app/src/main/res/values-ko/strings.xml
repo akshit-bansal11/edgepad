@@ -586,6 +586,11 @@
   <string name="macros_scene_launch">모두 실행</string>
   <string name="macros_scene_chip">장면 %1$s</string>
   <string name="macros_search_hint">매크로 검색</string>
+  <string name="macros_scene_icon">아이콘 변경</string>
+  <string name="scene_icon_code">코드</string>
+  <string name="scene_icon_music">음악</string>
+  <string name="scene_icon_camera">카메라</string>
+  <string name="scene_icon_mail">메일</string>
   <string name="macros_no_match">일치하는 매크로가 없어요</string>
   <string name="surface_next_player">다음 플레이어</string>
   <string name="surface_previous_player">이전 플레이어</string>

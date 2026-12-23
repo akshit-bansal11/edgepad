@@ -7,6 +7,7 @@ import me.akshitbansal.edgepad.link.migrateSaved
 import me.akshitbansal.edgepad.screens.ControlsPlan
 import me.akshitbansal.edgepad.screens.FnMode
 import me.akshitbansal.edgepad.screens.KeyboardSize
+import me.akshitbansal.edgepad.screens.SceneIconStore
 import me.akshitbansal.edgepad.surface.CornerSlots
 import me.akshitbansal.edgepad.surface.DialKind
 import me.akshitbansal.edgepad.surface.Gesture
@@ -57,6 +58,14 @@ class Settings(
                 d: Float,
             ): Float = prefs.getFloat(k, d)
         }
+
+    /** The icon chosen for each scene chip, per laptop. */
+    val sceneIcons =
+        SceneIconStore(
+            get = { prefs.getString(it, null) },
+            put = { key, value -> prefs.edit().putString(key, value).apply() },
+            keys = { prefs.all.keys.toSet() },
+        )
 
     /** Where an imported background image is kept; absent until one has been imported. */
     val backgroundImage: File = File(context.filesDir, IMAGE_FILE)

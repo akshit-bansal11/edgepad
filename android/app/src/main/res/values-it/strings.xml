@@ -629,6 +629,11 @@
   <string name="macros_scene_launch">Avvia tutte</string>
   <string name="macros_scene_chip">Scena %1$s</string>
   <string name="macros_search_hint">Cerca macro</string>
+  <string name="macros_scene_icon">Cambia icona</string>
+  <string name="scene_icon_code">Codice</string>
+  <string name="scene_icon_music">Musica</string>
+  <string name="scene_icon_camera">Fotocamera</string>
+  <string name="scene_icon_mail">Posta</string>
   <string name="macros_no_match">Nessuna macro corrisponde</string>
   <string name="surface_next_player">Lettore successivo</string>
   <string name="surface_previous_player">Lettore precedente</string>
