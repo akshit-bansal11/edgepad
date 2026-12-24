@@ -63,6 +63,23 @@ public sealed class SendAgainTests
     }
 
     [Fact]
+    public void AStopAsTheLinkComesBackSendsNothingMore()
+    {
+        using var stop = new CancellationTokenSource();
+        var code = Run(
+            _ => (XferCode.SessionEnded, true),
+            _ =>
+            {
+                stop.Cancel();
+                return "second";
+            },
+            stop.Token);
+
+        Assert.Equal(XferCode.Cancelled, code);
+        Assert.Equal(["first"], sent);
+    }
+
+    [Fact]
     public void AnAnsweredFileNeverWaits()
     {
         Assert.Equal(XferCode.SessionEnded, Run(_ => (XferCode.SessionEnded, false), _ => "second", TestContext.Current.CancellationToken));

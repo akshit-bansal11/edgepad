@@ -33,6 +33,8 @@ internal fun <L : Any> sendAgain(
             pause(SEND_AGAIN_POLL_MS)
             to = next(last)
         }
+        // A Stop pressed just as the link came back: nothing is sent.
+        if (cancelled()) return XferCode.CANCELLED
         last = to
         code = send(to)
     }

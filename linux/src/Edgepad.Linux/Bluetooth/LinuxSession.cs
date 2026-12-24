@@ -68,8 +68,8 @@ internal sealed class LinuxSession : IDisposable
     private volatile TransferSender? fileSender;
     private volatile SendQueue? queue;
 
-    // The batch of an ended session that waits for, or sends on, its successor.
-    private static volatile SendQueue? waiting;
+    // The batch whose file may wait for, or be sent on, its session's successor. Internal for the Stop test.
+    internal static volatile SendQueue? Waiting;
     private int transferId;
 
     // The transfer socket this session holds, or is about to: set when it asks, cleared when it ends. Under bulkGate.
@@ -671,6 +671,9 @@ internal sealed class LinuxSession : IDisposable
     private XferCode SendFileAgain(SendItem item, CancellationToken cancel)
     {
         var mine = queue;
+
+        // Stop must reach it whether or not a session is live by then (Stop below).
+        Waiting = mine;
         try
         {
             return SendAgain.Run(
@@ -678,17 +681,15 @@ internal sealed class LinuxSession : IDisposable
                 on => (on.SendFile(item, LinuxTransfers.Feed.Bytes, cancel), on.fileSender?.Unanswered == true),
                 old =>
                 {
-                    // Stop is pressed on the new session, whose own queue does not hold this batch.
-                    waiting = mine;
                     return Current?.Invoke() is { } now && now != old && now.Address == old.Address && now.PhoneTakesStop ? now : null;
                 },
                 cancel);
         }
         finally
         {
-            if (waiting == mine)
+            if (Waiting == mine)
             {
-                waiting = null;
+                Waiting = null;
             }
         }
     }
@@ -774,13 +775,26 @@ internal sealed class LinuxSession : IDisposable
         return sending ? queue?.Resume() == true : receiver?.Resume() == true;
     }
 
+    /// <summary>The card's Stop. With no session live, a batch waiting for its phone is still stopped.</summary>
+    internal static void Stop(LinuxSession? live, bool sending)
+    {
+        if (live is not null)
+        {
+            live.StopTransfer(sending);
+        }
+        else if (sending)
+        {
+            Waiting?.Cancel();
+        }
+    }
+
     /// <summary>Stops what moves in the given direction: the rest of the batch going out, or the file coming in.</summary>
     internal void StopTransfer(bool sending)
     {
         if (sending)
         {
             fileSender?.StopByOwner();
-            (waiting ?? queue)?.Cancel();
+            (Waiting ?? queue)?.Cancel();
         }
         else
         {

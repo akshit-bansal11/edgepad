@@ -42,6 +42,12 @@ internal static class SendAgain
                 }
             }
 
+            // A Stop pressed just as the link came back: nothing is sent.
+            if (cancel.IsCancellationRequested)
+            {
+                return XferCode.Cancelled;
+            }
+
             link = to;
             (code, _) = send(link);
 
