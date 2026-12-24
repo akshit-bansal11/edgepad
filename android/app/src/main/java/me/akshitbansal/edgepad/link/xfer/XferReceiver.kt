@@ -524,6 +524,9 @@ class XferReceiver(
     }
 
     private fun save(a: Active) {
+        // A new thread takes its maker's priority, which on the second socket is the lowest, and the copy into the
+        // save folder then crawls. Normal is below the threads that carry touches and keys.
+        Thread.currentThread().priority = Thread.NORM_PRIORITY
         val published =
             try {
                 a.file.close()
