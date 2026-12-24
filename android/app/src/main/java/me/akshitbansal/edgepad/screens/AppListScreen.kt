@@ -146,7 +146,8 @@ class AppListScreen(
                 addView(picture, FrameLayout.LayoutParams(match, match))
             }
         val name =
-            ui.text(app.name, Type.BODY, ui.palette.ink).onLayoutSide().apply {
+            ui.text(app.name, Type.BODY, ui.palette.ink).apply {
+                onLayoutSide()
                 maxLines = 1
                 ellipsize = TextUtils.TruncateAt.END
             }
