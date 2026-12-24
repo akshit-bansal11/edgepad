@@ -50,9 +50,9 @@ internal interface IMFMediaType
     void CompareItem();
     void Compare();
     void GetUINT32();
-    void GetUINT64();
+    [PreserveSig] int GetUINT64(in Guid key, out ulong value);
     void GetDouble();
-    void GetGUID();
+    [PreserveSig] int GetGUID(in Guid key, out Guid value);
     void GetStringLength();
     void GetString();
     void GetAllocatedString();
@@ -241,7 +241,7 @@ internal interface IMFTransform
     void DeleteInputStream();
     void AddInputStreams();
     void GetInputAvailableType();
-    void GetOutputAvailableType(uint stream, uint index, out IMFMediaType type);
+    [PreserveSig] int GetOutputAvailableType(uint stream, uint index, out IMFMediaType? type);
     void SetInputType(uint stream, IMFMediaType type, uint flags);
     void SetOutputType(uint stream, IMFMediaType type, uint flags);
     void GetInputCurrentType();
@@ -296,12 +296,14 @@ internal static class MediaFoundation
     public const uint Version = 0x00020070;
     public const uint StartupLite = 1;
 
+    public const uint EnumSync = 0x01;
     public const uint EnumHardware = 0x04;
     public const uint EnumSortAndFilter = 0x40;
 
     public const uint MessageBeginStreaming = 0x10000000;
     public const uint MessageEndStreaming = 0x10000001;
     public const uint MessageStartOfStream = 0x10000003;
+    public const uint MessageSetD3DManager = 2;
 
     public const uint ProvidesSamples = 0x100;
     public const uint CanProvideSamples = 0x200;
@@ -316,6 +318,9 @@ internal static class MediaFoundation
 
     public static readonly Guid CategoryVideoEncoder = new("f79eac7d-e545-4387-bdee-d647d7bde42a");
     public static readonly Guid SoftwareH264Encoder = new("6ca50344-051a-4ded-9779-a43305165e35");
+    public static readonly Guid CategoryVideoDecoder = new("d6c02d4b-6833-45b4-971a-05a4b04bab91");
+    public static readonly Guid D3D11Aware = new("206b4fc8-fcf9-4c51-afe3-9764369e33a0");
+    public static readonly Guid DxgiBuffer = new("e7174cfa-1c9e-48b1-8866-626226bfc258");
     public static readonly Guid MediaTypeVideo = new("73646976-0000-0010-8000-00aa00389b71");
 
     // DEFINE_MEDIATYPE_GUID: the FourCC in the first field of MFVideoFormat_Base.
@@ -368,4 +373,33 @@ internal static class MediaFoundation
     [DllImport("mfplat.dll", PreserveSig = false)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     public static extern void MFCreateMemoryBuffer(uint maxLength, out IMFMediaBuffer buffer);
+
+    [DllImport("mfplat.dll", EntryPoint = "MFTEnumEx", PreserveSig = false)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    public static extern void MFTEnumExByInput(Guid category, uint flags, in RegisterTypeInfo inputType, nint outputType, out nint activates, out uint count);
+
+    [DllImport("mfplat.dll", PreserveSig = false)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    public static extern void MFCreateDXGIDeviceManager(out uint resetToken, out IMFDXGIDeviceManager manager);
+}
+
+[ComImport, Guid("eb533d5d-2db6-40f8-97a9-494692014f07"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+internal interface IMFDXGIDeviceManager
+{
+    void CloseDeviceHandle();
+    void GetVideoService();
+    void LockDevice();
+    void OpenDeviceHandle();
+    void ResetDevice([MarshalAs(UnmanagedType.IUnknown)] object device, uint resetToken);
+    void TestDevice();
+    void UnlockDevice();
+}
+
+[ComImport, Guid("9B7E4E00-342C-4106-A19F-4F2704F689F0"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+internal interface ID3D10Multithread
+{
+    void Enter();
+    void Leave();
+    [PreserveSig] int SetMultithreadProtected(int protect);
+    void GetMultithreadProtected();
 }

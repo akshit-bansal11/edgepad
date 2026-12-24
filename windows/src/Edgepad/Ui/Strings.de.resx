@@ -78,6 +78,27 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>Support per &amp;E-Mail</value>
   </data>
+  <data name="Menu_Window" xml:space="preserve">
+    <value>Fenster &amp;öffnen</value>
+  </data>
+  <data name="Window_NoPhone" xml:space="preserve">
+    <value>Kein Telefon verbunden</value>
+  </data>
+  <data name="Window_Waiting" xml:space="preserve">
+    <value>Warten, bis das Telefon seinen Bildschirm teilt</value>
+  </data>
+  <data name="Window_Locked" xml:space="preserve">
+    <value>Das Telefon ist gesperrt</value>
+  </data>
+  <data name="Window_Lost" xml:space="preserve">
+    <value>Verbindung verloren</value>
+  </data>
+  <data name="Window_NoDecoder" xml:space="preserve">
+    <value>Dieser Laptop kann den Bildschirm des Telefons nicht anzeigen</value>
+  </data>
+  <data name="Window_Picture" xml:space="preserve">
+    <value>Telefonbildschirm</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad &amp;beenden</value>
   </data>

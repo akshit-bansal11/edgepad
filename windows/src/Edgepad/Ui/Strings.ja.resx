@@ -78,6 +78,27 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>サポートにメール(&amp;E)</value>
   </data>
+  <data name="Menu_Window" xml:space="preserve">
+    <value>ウィンドウを開く(&amp;W)</value>
+  </data>
+  <data name="Window_NoPhone" xml:space="preserve">
+    <value>接続中のスマートフォンはありません</value>
+  </data>
+  <data name="Window_Waiting" xml:space="preserve">
+    <value>スマートフォンの画面共有を待っています</value>
+  </data>
+  <data name="Window_Locked" xml:space="preserve">
+    <value>スマートフォンはロックされています</value>
+  </data>
+  <data name="Window_Lost" xml:space="preserve">
+    <value>接続が切れました</value>
+  </data>
+  <data name="Window_NoDecoder" xml:space="preserve">
+    <value>このパソコンではスマートフォンの画面を表示できません</value>
+  </data>
+  <data name="Window_Picture" xml:space="preserve">
+    <value>スマートフォンの画面</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepadを終了(&amp;Q)</value>
   </data>

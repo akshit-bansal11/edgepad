@@ -78,6 +78,27 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>Desteğe e-&amp;posta gönder</value>
   </data>
+  <data name="Menu_Window" xml:space="preserve">
+    <value>Pen&amp;cereyi aç</value>
+  </data>
+  <data name="Window_NoPhone" xml:space="preserve">
+    <value>Bağlı telefon yok</value>
+  </data>
+  <data name="Window_Waiting" xml:space="preserve">
+    <value>Telefonun ekranını paylaşması bekleniyor</value>
+  </data>
+  <data name="Window_Locked" xml:space="preserve">
+    <value>Telefon kilitli</value>
+  </data>
+  <data name="Window_Lost" xml:space="preserve">
+    <value>Bağlantı kesildi</value>
+  </data>
+  <data name="Window_NoDecoder" xml:space="preserve">
+    <value>Bu dizüstü bilgisayar telefonun ekranını gösteremiyor</value>
+  </data>
+  <data name="Window_Picture" xml:space="preserve">
+    <value>Telefon ekranı</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad’den &amp;çık</value>
   </data>

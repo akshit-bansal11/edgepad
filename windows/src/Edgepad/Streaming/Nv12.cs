@@ -73,4 +73,45 @@ internal static class Nv12
         var lower = (below[left] * (256 - fx)) + (below[right] * fx);
         return ((upper * (256 - fy)) + (lower * fy) + 32768) >> 16;
     }
+
+    /// <summary>
+    /// The top left <paramref name="width"/> by <paramref name="height"/> of an NV12 picture whose planes are
+    /// <paramref name="stride"/> wide and <paramref name="rows"/> high, as tightly packed BGRA. The same matrices as
+    /// <see cref="FromBgra"/>.
+    /// </summary>
+    public static unsafe void ToBgra(ReadOnlySpan<byte> nv12, int stride, int rows, Span<byte> bgra, int width, int height)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(width, stride);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(height, rows);
+        ArgumentOutOfRangeException.ThrowIfNotEqual((width | height) & 1, 0);
+        ArgumentOutOfRangeException.ThrowIfLessThan(nv12.Length, stride * rows * 3 / 2);
+        ArgumentOutOfRangeException.ThrowIfLessThan(bgra.Length, width * height * 4);
+
+        // V to red, U and V to green, U to blue, times 65536; luma is 1.164.
+        var (redV, greenU, greenV, blueU) = height >= 720 ? (117489, 13975, 34925, 138438) : (104597, 25675, 53279, 132201);
+
+        fixed (byte* source = nv12)
+        fixed (byte* target = bgra)
+        {
+            for (var y = 0; y < height; y++)
+            {
+                var luma = source + (y * stride);
+                var chroma = source + (rows * stride) + (y / 2 * stride);
+                var pixel = target + (y * width * 4);
+                for (var x = 0; x < width; x++)
+                {
+                    var l = (76309 * (luma[x] - 16)) + 32768;
+                    var u = chroma[x & ~1] - 128;
+                    var v = chroma[(x & ~1) + 1] - 128;
+                    pixel[0] = Clamp((l + (blueU * u)) >> 16);
+                    pixel[1] = Clamp((l - (greenU * u) - (greenV * v)) >> 16);
+                    pixel[2] = Clamp((l + (redV * v)) >> 16);
+                    pixel[3] = 255;
+                    pixel += 4;
+                }
+            }
+        }
+
+        static byte Clamp(int value) => (byte)Math.Clamp(value, 0, 255);
+    }
 }

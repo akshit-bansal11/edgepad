@@ -6,7 +6,7 @@ namespace Edgepad.Bluetooth;
 
 /// <summary>
 /// The media sockets of a connected phone: one per stream, held by its session and ended with it. Stream 1, this
-/// screen on the phone, is the one served.
+/// screen on the phone, and stream 2, the phone's screen here, are served.
 /// </summary>
 internal sealed partial class Session
 {
@@ -51,12 +51,14 @@ internal sealed partial class Session
     }
 
     private const byte ScreenStream = 1;
+    private const byte PhoneStream = 2;
     private static readonly TimeSpan RefusalPatience = TimeSpan.FromSeconds(3);
 
     // The owner pressed Stop: this session is shown the screen no more. A viewer that asks again is told so.
     private volatile bool viewBlocked;
 
-    private bool Offers(byte kind) => kind == ScreenStream && OnNetwork && ScreenCapture.Supported;
+    private bool Offers(byte kind) =>
+        OnNetwork && ((kind == ScreenStream && ScreenCapture.Supported) || (kind == PhoneStream && Ui is not null));
 
     // False once another socket took the stream, or this session ended.
     private bool Holds(Session socket, byte kind)
@@ -97,6 +99,12 @@ internal sealed partial class Session
     // On the live session, run on the media socket's thread until either ends.
     private void ServeMedia(Session socket, byte kind)
     {
+        if (kind == PhoneStream && Ui is { } window)
+        {
+            PhoneViewer.Run(socket.frames, window, socket.Dispose, socket.ended.Token);
+            return;
+        }
+
         // With nowhere to show the bar there is no view.
         if (kind != ScreenStream || Ui is not { } ui)
         {

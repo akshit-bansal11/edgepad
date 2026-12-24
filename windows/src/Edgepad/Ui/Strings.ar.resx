@@ -78,6 +78,27 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>مراسلة الدعم (&amp;E)</value>
   </data>
+  <data name="Menu_Window" xml:space="preserve">
+    <value>فتح النافذة (&amp;W)</value>
+  </data>
+  <data name="Window_NoPhone" xml:space="preserve">
+    <value>لا يوجد هاتف متصل</value>
+  </data>
+  <data name="Window_Waiting" xml:space="preserve">
+    <value>في انتظار أن يشارك الهاتف شاشته</value>
+  </data>
+  <data name="Window_Locked" xml:space="preserve">
+    <value>الهاتف مقفل</value>
+  </data>
+  <data name="Window_Lost" xml:space="preserve">
+    <value>انقطع الاتصال</value>
+  </data>
+  <data name="Window_NoDecoder" xml:space="preserve">
+    <value>لا يمكن لهذا الحاسوب عرض شاشة الهاتف</value>
+  </data>
+  <data name="Window_Picture" xml:space="preserve">
+    <value>شاشة الهاتف</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>إنهاء Edgepad (&amp;Q)</value>
   </data>

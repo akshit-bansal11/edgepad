@@ -14,6 +14,7 @@ using Edgepad.Protocol;
 using Edgepad.Streaming;
 using Edgepad.Transfer;
 using Edgepad.Trust;
+using Edgepad.Ui;
 using Edgepad.Wake;
 using Microsoft.Win32;
 
@@ -120,6 +121,13 @@ internal sealed partial class Session
 
         // Eraser and laser pen, the media card's player switch, and the screen picture.
         features.AddRange([Feature.Annotate2, Feature.MediaSwitch, Feature.ScreenPeek, Feature.BigFiles, Feature.Folders]);
+
+        // The phone's screen in a window here, a media socket too. The window's note follows whether a phone is linked.
+        if (OnNetwork && Ui is { } ui)
+        {
+            features.Add(Feature.PhoneScreen);
+            Keep(DesktopWindow.PhoneLinked(ui));
+        }
 
         // This screen on the phone: a media socket, so a network link only.
         if (OnNetwork && ScreenCapture.Supported)

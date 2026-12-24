@@ -160,6 +160,7 @@ internal sealed partial class TrayContext
         menu.Items.Add(connectionsGroup);
         menu.Items.Add(integrationsGroup);
         menu.Items.Add(settingsRow);
+        menu.Items.Add(Row(Strings.Menu_Window, Icons.Smartphone, () => DesktopWindow.Open(activate: true)));
         menu.Items.Add(new MenuSeparator());
         menu.Items.Add(Row(Strings.Menu_Quit, Icons.Close, QuitFromMenu));
 
