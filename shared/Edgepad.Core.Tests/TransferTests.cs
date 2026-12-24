@@ -590,10 +590,15 @@ public sealed class TransferTests : IDisposable
         Assert.Equal(XferCode.SessionEnded, Send(path));
         Assert.True(sender.Unanswered);
 
+        // The link went, so its receiver did too: the part is all that is left.
+        receiver.Dispose();
+        receiver = NewReceiver();
         tellsStop = false;
         Assert.Equal(XferCode.SessionEnded, Send(path));
         Assert.False(sender.Unanswered);
 
+        receiver.Dispose();
+        receiver = NewReceiver();
         wire = frame => frame;
         Assert.Equal(XferCode.Saved, Send(path));
         Assert.Equal(data, File.ReadAllBytes(Path.Combine(Destination, "end.bin")));

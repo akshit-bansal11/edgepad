@@ -99,7 +99,7 @@ public sealed class TransferBlockTests : IDisposable
         var chunks = 0;
         wire = frame => frame is XferChunk && ++chunks == 5 ? throw new IOException("cut") : frame;
 
-        Assert.Throws<IOException>(() => Send(path));
+        Assert.Equal(XferCode.SessionEnded, Send(path));
         receiver.Dispose();
         Assert.True(File.Exists(PartPath("cut.bin", data) + PartSidecar.Extension));
 
@@ -121,7 +121,7 @@ public sealed class TransferBlockTests : IDisposable
         var path = Source("tampered.bin", data);
         var chunks = 0;
         wire = frame => frame is XferChunk && ++chunks == 5 ? throw new IOException("cut") : frame;
-        Assert.Throws<IOException>(() => Send(path));
+        Assert.Equal(XferCode.SessionEnded, Send(path));
         receiver.Dispose();
 
         var part = PartPath("tampered.bin", data);
