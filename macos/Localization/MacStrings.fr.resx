@@ -559,6 +559,15 @@
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>{0} n’a rien à ouvrir. Parcourez pour choisir une app ou un fichier, ou saisissez une adresse web.</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>{0} n’a aucune combinaison de touches. Appuyez sur ses touches ou supprimez-la.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>{0} n’a aucun texte. Saisissez ce qu’elle doit taper ou supprimez-la.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>{0} n’a aucune commande. Saisissez la commande ou supprimez-la.</value>
+  </data>
   <data name="Macro_AMacro" xml:space="preserve">
     <value>Une macro</value>
   </data>
@@ -868,9 +877,6 @@
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>Fermer les apps des autres scènes</value>
-  </data>
-  <data name="Macro_NothingToDo" xml:space="preserve">
-    <value>{0} n’a ni touches ni texte.</value>
   </data>
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>Cercle de dépôt</value>

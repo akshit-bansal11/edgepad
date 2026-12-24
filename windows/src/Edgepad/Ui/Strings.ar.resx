@@ -443,6 +443,15 @@
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>لا يوجد ما يفتحه «{0}». اختر ما يفتحه، أو أزله.</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>لا يحتوي «{0}» على اختصار مفاتيح. اضغط مفاتيحه، أو أزله.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>لا يحتوي «{0}» على نص. أدخل ما يكتبه، أو أزله.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>لا يحتوي «{0}» على أمر. أدخل الأمر، أو أزله.</value>
+  </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>حفظ</value>
   </data>

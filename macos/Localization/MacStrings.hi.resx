@@ -559,6 +559,15 @@
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>{0} के पास खोलने के लिए कुछ नहीं है। कोई ऐप या फ़ाइल ब्राउज़ करें, या वेब पता लिखें।</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>{0} में कोई कुंजी संयोजन नहीं है। उसकी कुंजियाँ दबाएँ, या उसे हटा दें।</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>{0} में कोई टेक्स्ट नहीं है। लिखें कि वह क्या टाइप करे, या उसे हटा दें।</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>{0} में कोई कमांड नहीं है। कमांड लिखें, या उसे हटा दें।</value>
+  </data>
   <data name="Macro_AMacro" xml:space="preserve">
     <value>एक मैक्रो</value>
   </data>
@@ -868,9 +877,6 @@
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>दूसरे सीन के ऐप बंद करें</value>
-  </data>
-  <data name="Macro_NothingToDo" xml:space="preserve">
-    <value>{0} में न कुंजियाँ हैं न टेक्स्ट।</value>
   </data>
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>ड्रॉप सर्कल</value>

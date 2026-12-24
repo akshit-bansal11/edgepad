@@ -247,9 +247,16 @@ internal sealed partial class MacroWindow
         // Save is the dialog's OK button, which has already set the result that closes it.
         DialogResult = DialogResult.None;
         list.SelectedIndex = missing;
+        var gap = working[missing].Kind switch
+        {
+            MacroKind.Shortcut => Strings.Macro_NoKeys,
+            MacroKind.Text => Strings.Macro_NoText,
+            MacroKind.Command => Strings.Macro_NoCommand,
+            _ => Strings.Macro_NothingToOpen,
+        };
         Ask.Message(
             this,
-            Strings.Macro_NothingToOpen.Fill(Label(working[missing])),
+            gap.Fill(Label(working[missing])),
             Strings.Macro_Title,
             MessageBoxIcon.Warning);
         if (working[missing].Kind == MacroKind.Shortcut)

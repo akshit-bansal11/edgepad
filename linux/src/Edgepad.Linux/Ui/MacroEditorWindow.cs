@@ -573,7 +573,14 @@ internal sealed class MacroEditorWindow
         Commit();
         if (MacroStore.WithoutTarget(working) is var missing and >= 0)
         {
-            await Dialogs.Inform(window, Say.Format(LinuxStrings.Macro_NothingToOpen, string.IsNullOrWhiteSpace(working[missing].Name) ? LinuxStrings.Macro_New : working[missing].Name));
+            var gap = working[missing].Kind switch
+            {
+                MacroKind.Shortcut => LinuxStrings.Macro_NoKeys,
+                MacroKind.Text => LinuxStrings.Macro_NoText,
+                MacroKind.Command => LinuxStrings.Macro_NoCommand,
+                _ => LinuxStrings.Macro_NothingToOpen,
+            };
+            await Dialogs.Inform(window, Say.Format(gap, string.IsNullOrWhiteSpace(working[missing].Name) ? LinuxStrings.Macro_New : working[missing].Name));
             return;
         }
 

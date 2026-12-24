@@ -443,6 +443,15 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>«{0}» no tiene nada que abrir. Elige lo que abre o quítala.</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>«{0}» no tiene ninguna combinación de teclas. Pulsa sus teclas o quítala.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>«{0}» no tiene texto. Escribe lo que debe teclear o quítala.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>«{0}» no tiene ningún comando. Escribe el comando o quítala.</value>
+  </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>Guardar</value>
   </data>

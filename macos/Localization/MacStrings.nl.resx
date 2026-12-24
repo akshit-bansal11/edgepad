@@ -559,6 +559,15 @@
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>{0} heeft niets om te openen. Blader naar een app of bestand, of typ een webadres.</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>{0} heeft geen toetsencombinatie. Druk op de toetsen of verwijder het.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>{0} heeft geen tekst. Voer in wat het moet typen, of verwijder het.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>{0} heeft geen opdracht. Voer de opdracht in of verwijder het.</value>
+  </data>
   <data name="Macro_AMacro" xml:space="preserve">
     <value>Een macro</value>
   </data>
@@ -868,9 +877,6 @@
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>Apps van de andere scènes sluiten</value>
-  </data>
-  <data name="Macro_NothingToDo" xml:space="preserve">
-    <value>{0} heeft geen toetsen of tekst.</value>
   </data>
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>Neerzetcirkel</value>

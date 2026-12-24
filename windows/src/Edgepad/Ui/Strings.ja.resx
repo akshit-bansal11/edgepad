@@ -443,6 +443,15 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>「{0}」には開く対象がありません。開く対象を選ぶか、削除してください。</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>「{0}」にはキーの組み合わせがありません。キーを押すか、削除してください。</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>「{0}」にはテキストがありません。入力する内容を指定するか、削除してください。</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>「{0}」にはコマンドがありません。コマンドを入力するか、削除してください。</value>
+  </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>保存</value>
   </data>

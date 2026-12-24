@@ -565,6 +565,15 @@
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>{0} has nothing to open. Browse to an app or file, or type a web address.</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>{0} has no key combination. Press the keys for it, or remove it.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>{0} has no text. Enter what it types, or remove it.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>{0} has no command. Enter the command, or remove it.</value>
+  </data>
   <data name="Macro_AMacro" xml:space="preserve">
     <value>A macro</value>
   </data>
@@ -874,9 +883,6 @@
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>Close the other scenes’ apps</value>
-  </data>
-  <data name="Macro_NothingToDo" xml:space="preserve">
-    <value>{0} has no keys or text.</value>
   </data>
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>Drop circle</value>

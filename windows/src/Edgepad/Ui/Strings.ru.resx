@@ -443,6 +443,15 @@
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>Макрос «{0}»: нечего открывать. Укажите, что он открывает, или удалите его.</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>«{0}»: нет сочетания клавиш. Нажмите нужные клавиши или удалите макрос.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>«{0}»: нет текста. Введите, что печатать, или удалите макрос.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>«{0}»: нет команды. Введите команду или удалите макрос.</value>
+  </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>Сохранить</value>
   </data>
