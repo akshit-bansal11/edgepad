@@ -24,7 +24,7 @@ namespace Edgepad.Bluetooth;
 /// that turns each frame straight into input, as the Windows session does. The platform reports state (volume,
 /// brightness, media, macros) through the sink the session hands it after the handshake, from threads of its own.
 /// </summary>
-internal sealed class LinuxSession : IDisposable
+internal sealed partial class LinuxSession : IDisposable
 {
     private readonly IPhoneLink link;
     private readonly FrameStream frames;
@@ -208,6 +208,7 @@ internal sealed class LinuxSession : IDisposable
     private void Run()
     {
         LinuxSession? live = null;
+        byte stream = 0;
         try
         {
             // A refusal comes back here and the finally below closes the socket; a phone gone silent mid-handshake
@@ -225,7 +226,8 @@ internal sealed class LinuxSession : IDisposable
                 Dispose,
                 ended.Token,
                 hasLiveSession: () => (live = liveFor(this)) is not null,
-                linkKind: link.Kind);
+                linkKind: link.Kind,
+                attachMedia: kind => (live = LiveForMedia?.Invoke(this, stream = kind)) is not null);
             if (outcome == HandshakeOutcome.Refused)
             {
                 return;
@@ -234,6 +236,17 @@ internal sealed class LinuxSession : IDisposable
             if (outcome == HandshakeOutcome.Bulk)
             {
                 RunBulk(live!);
+                return;
+            }
+
+            if (outcome == HandshakeOutcome.Media)
+            {
+                // ReserveMedia lets only the screen in.
+                if (stream == ScreenStream)
+                {
+                    live!.ServeMedia(this);
+                }
+
                 return;
             }
 
@@ -356,6 +369,8 @@ internal sealed class LinuxSession : IDisposable
                 dispatcher.Developer = shared.SetDeveloper;
                 report = frame => Put(dash.Annotate(frame));
             }
+
+            report = OfferScreen(report);
 
             // A phone that pages the list (FEATURE macrolist) is not sent the old grid's TEXT 44; it asks by TEXT 53 and 56.
             var reportAll = report;
@@ -509,6 +524,7 @@ internal sealed class LinuxSession : IDisposable
         {
             // A transfer socket gives its place back to the session it was attached to, ended or never attached.
             live?.ReleaseBulk(this);
+            live?.ReleaseMedia(this);
 
             // Releases anything still held down: Alt in the middle of an app switch, a button mid-drag. Unplugs the
             // pad too, so a phone that drops mid-game does not leave a stick pushed forward.
@@ -1058,6 +1074,7 @@ internal sealed class LinuxSession : IDisposable
 
         // The transfer socket goes with the session it belongs to.
         transferSocket?.Dispose();
+        DisposeMedia();
 
         // Closed first, and outside the send lock: a Send blocked in a write to a phone that has stopped
         // reading holds that lock for as long as the write blocks. Closing the link fails that write and

@@ -768,4 +768,10 @@
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{1} पर {0} भेजी जा रही है</value>
   </data>
+  <data name="Viewing_Now" xml:space="preserve">
+    <value>{0} यह स्क्रीन देख रहा है</value>
+  </data>
+  <data name="Viewing_Stop" xml:space="preserve">
+    <value>रोकें</value>
+  </data>
 </root>

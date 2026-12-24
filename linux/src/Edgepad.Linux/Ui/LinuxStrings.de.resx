@@ -768,4 +768,10 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{0} wird an {1} gesendet</value>
   </data>
+  <data name="Viewing_Now" xml:space="preserve">
+    <value>{0} sieht diesen Bildschirm</value>
+  </data>
+  <data name="Viewing_Stop" xml:space="preserve">
+    <value>Stoppen</value>
+  </data>
 </root>

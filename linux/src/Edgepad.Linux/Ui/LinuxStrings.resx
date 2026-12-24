@@ -775,4 +775,10 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>Sending {0} to {1}</value>
   </data>
+  <data name="Viewing_Now" xml:space="preserve">
+    <value>{0} is viewing this screen</value>
+  </data>
+  <data name="Viewing_Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
 </root>
