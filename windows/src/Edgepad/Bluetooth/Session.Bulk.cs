@@ -260,8 +260,10 @@ internal sealed partial class Session
             bulk = bulkOwner;
         }
 
-        return bulk?.link is Edgepad.Network.NetworkLink network ? network.SendBuffer(bytes) : -1;
+        return bulk?.OwnSendBuffer(bytes) ?? -1;
     }
+
+    private int OwnSendBuffer(int bytes) => link is Edgepad.Network.NetworkLink network ? network.SendBuffer(bytes) : -1;
 
     /// <summary>Whether the phone named FEATURE folders, so a folder may be sent and received.</summary>
     internal bool FoldersOn => dispatcher.FoldersOn;
