@@ -48,6 +48,12 @@ public sealed class ClipPanelPlacementTests
     }
 
     [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void FindsTheSameTextInTheColumnItWasSelectedIn(int from) =>
+        Assert.Equal((from, 0), ClipColumns.Find<string>([["x"], ["x"]], from, text => text == "x"));
+
+    [Theory]
     [InlineData(8)]
     [InlineData(20)]
     public void KeepsTheMarginFromTheEdges(int margin) =>
