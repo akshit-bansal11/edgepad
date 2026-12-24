@@ -37,7 +37,7 @@ internal sealed class WindowsDirectRadio : IDirectRadio
             legacy.IsEnabled = true;
             legacy.Ssid = ssid;
             legacy.Passphrase = new PasswordCredential { Password = passphrase };
-            made.StatusChanged += (_, change) =>
+            made.StatusChanged += (sender, change) =>
             {
                 if (change.Status is WiFiDirectAdvertisementPublisherStatus.Started or WiFiDirectAdvertisementPublisherStatus.Aborted)
                 {
