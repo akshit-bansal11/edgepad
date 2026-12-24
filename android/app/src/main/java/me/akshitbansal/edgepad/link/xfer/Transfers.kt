@@ -16,10 +16,12 @@ import me.akshitbansal.edgepad.link.PhoneFeatures
 import me.akshitbansal.edgepad.link.Target
 import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.net.LinkKeys
+import me.akshitbansal.edgepad.protocol.DeviceOs
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.TextKind
 import java.io.IOException
+import java.net.InetAddress
 import java.util.IdentityHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
@@ -94,6 +96,7 @@ object Transfers {
                     laptopFolders = { PhoneFeatures.on(Feature.FOLDERS, state.features) },
                     places = folderPlaces.getOrPut(laptop.address) { FolderPlaces() },
                     identity = provenIdentity(laptop),
+                    laptopWindows = { state.os == DeviceOs.WINDOWS },
                 )
             managed.xfer = made::take
             links[managed] = made
@@ -351,7 +354,14 @@ object Transfers {
         private val places: FolderPlaces,
         // What the link proved about the laptop; see [provenIdentity]. Never anything the laptop says about itself.
         internal val identity: String,
+        private val laptopWindows: () -> Boolean,
     ) {
+        // The laptop's direct link for a big batch, on a network link only; it holds nothing until one asks.
+        private val direct =
+            network?.let { DirectRoute({ link.send(TextKind.DIRECT_ASK.frame("")) }, { P2pJoiner(app) }) }
+
+        private val releaseDirect = Runnable { direct?.close() }
+
         @Volatile private var bulk: ((Frame) -> Unit)? = null
 
         // Pushes out what the second socket has gathered; nothing while there is no second socket.
@@ -385,7 +395,10 @@ object Transfers {
                 label = { item -> labelOf(item.uri) },
                 folderOf = { item -> item.announce?.let { FolderAnnouncement.parse(it.text)?.name } },
                 sendOne = ::sendOne,
-                began = { sendBegan(this) },
+                began = {
+                    idle.removeCallbacks(releaseDirect)
+                    sendBegan(this)
+                },
                 finished = ::finished,
                 cap = { XferLimits.capFor(bigFiles(), bluetooth) },
             )
@@ -469,6 +482,10 @@ object Transfers {
 
         /** Takes an XFER frame on the link's reading thread: the laptop's answer to a file sent, else a file arriving. */
         internal fun take(frame: Frame) {
+            if (frame is Frame.Text && frame.kind == TextKind.DIRECT_OFFER.id) {
+                direct?.offered(frame.text)
+                return
+            }
             routeXfer(frame, sender) { receiver }
         }
 
@@ -478,6 +495,8 @@ object Transfers {
             // A send on this link finds out by itself and says the link was lost; only a write stuck in its socket
             // needs waking.
             bulkSocket?.close()
+            idle.removeCallbacks(releaseDirect)
+            direct?.close()
             // A file already being saved finishes on its own and is reported as arrived: no failure for it.
             // Between files too, the card is let go at once, so this laptop's next link can take it.
             if (receiverOnce.isInitialized() && (!receiver.busy || receiver.close())) {
@@ -542,10 +561,37 @@ object Transfers {
             name: String,
             size: Long,
         ): XferCode {
+            val via = directHost(size)
+            val code = sendVia(item, name, size, via)
+            // A direct link that died under the file: the laptop kept what came, so the router path goes on from there.
+            val stalled = code == XferCode.TIMED_OUT || code == XferCode.BUSY
+            if (via == null || !stalled || batcher.cancelled()) return code
+            direct?.fail()
+            return sendVia(item, name, size, null)
+        }
+
+        // The laptop's address on a direct link for this file, or null for the router path. A batch over
+        // [DirectRoute.ASK_BYTES] asks; only a file worth it waits for the answer.
+        private fun directHost(size: Long): InetAddress? {
+            val route = direct ?: return null
+            val peer = link.peer ?: return null
+            val batch = maxOf(size, if (batcher.owns) progress.snapshot.batchBytes else 0L)
+            if (batch > DirectRoute.ASK_BYTES && laptopWindows() && P2pJoiner.usable(app, peer)) route.ask()
+            if (size >= DirectRoute.HOLD_BYTES) route.await(batcher::cancelled)
+            // A validated dotted quad, so this looks nothing up.
+            return route.host?.let { InetAddress.getByName(it) }
+        }
+
+        private fun sendVia(
+            item: SendItem,
+            name: String,
+            size: Long,
+            via: InetAddress?,
+        ): XferCode {
             val uri = item.uri
             var socket: BulkSocket? = null
             try {
-                socket = openBulk()
+                socket = openBulk(via)
                 // TEXT 50 goes down the stream the file does (the transfer socket when there is one), so one
                 // stream orders it ahead of the BEGIN.
                 item.announce?.takeUnless { it.sent }?.let {
@@ -590,6 +636,7 @@ object Transfers {
 
         private fun finished(result: XferBatchResult) {
             sendEnded()
+            idle.postDelayed(releaseDirect, DIRECT_IDLE_MS)
             sender.clearPending()
             // A batch that lost the card leaves the newer notification alone, but still tells its failures.
             if (!batcher.owns) {
@@ -604,9 +651,19 @@ object Transfers {
         }
 
         // The second socket, when this link is a network one and the laptop accepts it; null means the control link.
-        private fun openBulk(): BulkSocket? {
+        private fun openBulk(via: InetAddress?): BulkSocket? {
             val target = network ?: return null
-            val host = link.peer ?: return null
+            if (via != null) {
+                connectBulk(via, target)?.let { return it }
+                direct?.fail()
+            }
+            return connectBulk(link.peer ?: return null, target)
+        }
+
+        private fun connectBulk(
+            host: InetAddress,
+            target: Target.Network,
+        ): BulkSocket? {
             val keys = LinkKeys.open(app)
             val socket =
                 BulkSocket(
@@ -632,6 +689,9 @@ object Transfers {
     private const val MAX_ID = 255
     private const val RECEIVE_END_MS = 5_000L
     private const val REARM_MS = 1_000L
+
+    // How long the direct link is kept after a batch, for the next one.
+    private const val DIRECT_IDLE_MS = 10_000L
 }
 
 /** How a batch ended: [sent] files arrived, [failed] did not, in order. */

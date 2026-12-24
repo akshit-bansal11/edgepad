@@ -424,6 +424,21 @@ A phone on the network may open a second TCP connection to the laptop for file t
 
 **The rule: BULK_HELLO can only attach.** It never creates a session, never replaces one and never admits a phone. It asks no trust question and no PIN, and it does not change the connected phone or the laptop's status. The laptop answers HELLO_ACK only when a phone session is live right now, over the same link, and otherwise closes the socket without a word; it also closes on a version it does not speak. Trust and the PIN were passed by the session it attaches to. After the HELLO_ACK the socket carries XFER_BEGIN, XFER_CHUNK, XFER_END and XFER_STATUS and nothing else: any other frame, and a second BULK_HELLO, close it. It ends with the session it belongs to. A phone with no second socket (Bluetooth has none) sends the same four frames on its first stream, where they are paced as the blob frames are so input still goes out between chunks.
 
+## The direct link
+
+For a big transfer from phone to laptop, a Windows laptop can host a Wi-Fi Direct group and take the second socket over it. Protocol version 6, additive: two TEXT kinds on the control link, and nothing new on the socket. `protocol/direct-vectors.txt` pins the offer and both apps read it.
+
+| Kind | Id | Name | Direction | Payload |
+| --- | --- | --- | --- | --- |
+| TEXT | 59 | DIRECT_ASK | phone to laptop | empty; sent before a batch over 50 MB, on Android 13 and later, only when the control link is on the Wi-Fi's own subnet (never Bluetooth, USB tethering or a phone hotspot), to a Windows laptop, with Nearby devices already granted |
+| TEXT | 60 | DIRECT_OFFER | laptop to phone | `ssid`, `passphrase` and `ip` joined by line feeds, or empty when it cannot (radio off, Mobile hotspot on, unsupported, asked again within 10 seconds, any error) |
+
+`ssid` is `DIRECT-`, two letters or digits, `-ep` and up to 20 more; `passphrase` is 8 to 63 letters or digits, from a cryptographic random source and new at every start; `ip` is the laptop's private IPv4 address in the group. A phone refuses anything else and takes only an offer it asked for in the last 3 seconds. The passphrase is never logged or stored.
+
+The phone joins the group beside its router Wi-Fi and opens [the second socket](#the-second-socket) to `ip`, on the same port, with the same handshake and encryption; the control link stays on the router. A file of 200 MB or more waits for the link for at most 6 seconds; a smaller one starts on the router path, and a later file of the batch uses the link once it is up. With no offer, no join or a broken socket the file goes the router way, from the bytes the laptop holds, and nothing is shown.
+
+The laptop hosts one group at a time, for the session that asked, and takes it down when that session ends, when the app quits, and after 30 seconds with no transfer socket. The phone leaves 10 seconds after its batch. Mac and Linux laptops do not answer, and an older build drops both kinds.
+
 ## Update verification
 
 The apps check for a newer release, and where they can they replace themselves. The signature scheme, the order of checks and what they do and do not protect against are in [UPDATES.md](UPDATES.md). None of it is part of the wire protocol above: it runs between an app and GitHub.
