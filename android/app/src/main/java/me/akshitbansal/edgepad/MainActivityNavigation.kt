@@ -115,6 +115,7 @@ private fun MainActivity.mediaSocket(kind: Int): () -> MediaSocket? {
         }
     }
 }
+
 internal fun MainActivity.goTo(asked: Screen) {
     val next = if (asked == Screen.SURFACE && sharingDue && connected) Screen.SHARING else asked
     // Once: leaving the question unanswered goes on to the controls.
