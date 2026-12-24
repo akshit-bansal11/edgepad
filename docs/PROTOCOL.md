@@ -400,7 +400,7 @@ A status this build does not know is dropped and counted, not an error. Chunks m
 
 Policy, which is the receiver's and not the sender's:
 
-- One transfer per direction at a time; a second XFER_BEGIN is answered BUSY.
+- One transfer per direction at a time; a second XFER_BEGIN is answered BUSY. One exception, on a laptop: after a CANCELLED that arrives while the file is being saved, the file is not kept unless the save had already renamed it, and an XFER_BEGIN arriving before the save ends is held: it is answered PAUSED at once, then RESUME and the usual answer when the save ends; its CANCELLED or the end of the link drops it.
 - At most 2 GiB. A larger size is REJECTED, and so is a file that would leave less than 64 MiB free.
 - Both directions are accepted without a prompt from the connected, trusted peer, and nothing is ever opened.
 - The name is the last path segment only. Control characters are dropped, and the characters `< > : " / \\ | ? *` become `_`. Trailing dots and spaces are removed. A name is cut to 120 UTF-8 bytes keeping an extension of up to 20. A name that is empty afterwards, or a Windows device name (`CON`, `NUL`, `COM1`, `COM¹`, `CONIN$` and the rest, with or without an extension), is REJECTED. `protocol/filenames.txt` pins these rules and all three implementations read it.

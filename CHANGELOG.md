@@ -48,6 +48,9 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **A big received file no longer stalls the connection while it is saved.**
 - **A file over about 6 GB no longer fails while the phone is still saving it.**
 - **A received file that takes long to save on the laptop no longer shows as failed first** (Windows and Linux).
+- **Cancelling a file while the laptop is saving it now keeps it out**, unless it had already been saved, and the next file waits for the save instead of failing.
+- **The result of saving a received file is no longer lost when a file is sent to the phone meanwhile** (Windows and Linux).
+- **Android: a file saved from a second laptop is now counted in a notification** while the first one's transfer is on screen.
 - **Closing or updating the laptop app while it saves a file to another drive no longer leaves a cut-off file under the file's name.**
 - **Voice typing adds a full stop only after Latin letters.**
 - **Notification switches say when Android is blocking them**, with a tap to the setting that fixes it.
