@@ -1,8 +1,12 @@
+using Edgepad.Dispatch;
+using Edgepad.Protocol;
+using Edgepad.Streaming;
+
 namespace Edgepad.Bluetooth;
 
 /// <summary>
-/// The media sockets of a connected phone: one per stream, held by its session and ended with it. No stream is offered
-/// yet, so none is ever reserved.
+/// The media sockets of a connected phone: one per stream, held by its session and ended with it. Stream 1, this
+/// screen on the phone, is the one served.
 /// </summary>
 internal sealed partial class Session
 {
@@ -46,7 +50,22 @@ internal sealed partial class Session
         }
     }
 
-    private static bool Offers(byte kind) => false;
+    private const byte ScreenStream = 1;
+    private static readonly TimeSpan RefusalPatience = TimeSpan.FromSeconds(3);
+
+    // The owner pressed Stop: this session is shown the screen no more. A viewer that asks again is told so.
+    private volatile bool viewBlocked;
+
+    private bool Offers(byte kind) => kind == ScreenStream && OnNetwork && ScreenCapture.Supported;
+
+    // False once another socket took the stream, or this session ended.
+    private bool Holds(Session socket, byte kind)
+    {
+        lock (watchGate)
+        {
+            return mediaOwners[kind] == socket;
+        }
+    }
 
     // Off the caller's thread, as a transfer socket is dropped.
     private static void DropMedia(Session? socket)
@@ -75,5 +94,31 @@ internal sealed partial class Session
     // A media socket's whole life after HELLO_ACK, run on its own session's thread.
     private void RunMedia(Session live, byte kind) => live.ServeMedia(this, kind);
 
-    private void ServeMedia(Session socket, byte kind) => Log.Write($"Media socket of {socket.address}: stream {kind} has no server for {address}");
+    // On the live session, run on the media socket's thread until either ends.
+    private void ServeMedia(Session socket, byte kind)
+    {
+        // With nowhere to show the bar there is no view.
+        if (kind != ScreenStream || Ui is not { } ui)
+        {
+            Log.Write($"Media socket of {socket.address}: stream {kind} has no server for {address}");
+            return;
+        }
+
+        if (viewBlocked)
+        {
+            MediaRefusal.Answer(socket.frames, MediaCode.Stopped, RefusalPatience, socket.Dispose);
+            return;
+        }
+
+        new ScreenStreamer(
+            socket.frames,
+            link.Label,
+            ui,
+            dispatcher.Platform as WindowsPlatform,
+            () => viewBlocked = true,
+            () => viewBlocked,
+            () => !Holds(socket, kind),
+            socket.Dispose,
+            socket.ended.Token).Run();
+    }
 }

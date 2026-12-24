@@ -81,6 +81,12 @@
   <data name="Menu_Quit" xml:space="preserve">
     <value>Sair do &amp;Edgepad</value>
   </data>
+  <data name="Viewing_Now" xml:space="preserve">
+    <value>{0} está vendo esta tela</value>
+  </data>
+  <data name="Viewing_Stop" xml:space="preserve">
+    <value>Parar</value>
+  </data>
   <data name="Menu_MacrosCount" xml:space="preserve">
     <value>{0} de {1}</value>
   </data>

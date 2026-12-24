@@ -30,6 +30,34 @@ internal sealed class WindowsPlatform(
     /// <summary>The phone's SET NOTIFY (1 or 0), for the session that forwards this laptop's notifications. Set by the host.</summary>
     public Action<bool>? NotifyRequested { get; set; }
 
+    // Boxed, so the streaming thread can swap it under the read thread.
+    private volatile object? viewedScreen;
+
+    /// <summary>The bounds of the screen the phone is watching now, set by the streamer; POINT lands on it.</summary>
+    public Rectangle? ViewedScreen
+    {
+        get => (Rectangle?)viewedScreen;
+        set => viewedScreen = value;
+    }
+
+    /// <summary>A view ended or was blocked: touch lands nowhere, and no button stays down.</summary>
+    public void EndView()
+    {
+        ViewedScreen = null;
+        input.ReleaseButtons();
+    }
+
+    public bool PointAt(ushort x, ushort y)
+    {
+        if (ViewedScreen is not { } screen)
+        {
+            return false;
+        }
+
+        input.MoveTo(screen.Left + (int)((long)x * (screen.Width - 1) / ushort.MaxValue), screen.Top + (int)((long)y * (screen.Height - 1) / ushort.MaxValue));
+        return true;
+    }
+
     public void Move(int dx, int dy) => input.Move(dx, dy);
 
     public void Button(byte id, bool down) => input.Button(id, down);

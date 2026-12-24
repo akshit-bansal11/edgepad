@@ -1,0 +1,233 @@
+using System.Buffers.Binary;
+using System.Drawing;
+using Edgepad.Net;
+using Edgepad.Protocol;
+using Edgepad.Security;
+using Edgepad.Streaming;
+using Edgepad.Trust;
+using Xunit;
+
+namespace Edgepad.Tests;
+
+/// <summary>The screen stream's platform-free half, and one media socket from HELLO to its end.</summary>
+public sealed class StreamingTests
+{
+    [Theory]
+    [InlineData(1920, 1080, 4096, 4096, 1920, 1080)]
+    [InlineData(2560, 1440, 4096, 4096, 1920, 1080)]
+    [InlineData(1280, 720, 1920, 1080, 1280, 720)]
+    [InlineData(1366, 767, 1920, 1080, 1366, 766)]
+    [InlineData(1920, 1080, 1280, 1280, 1280, 720)]
+    public void FitNeverEnlargesAndKeepsSidesEven(int sw, int sh, int maxW, int maxH, int w, int h) =>
+        Assert.Equal((w, h), FrameFit.Fit(sw, sh, maxW, maxH));
+
+    [Fact]
+    public void AFourthFrameWaitsForAnAck()
+    {
+        var window = new SendWindow();
+        var first = window.Sent(0);
+        window.Sent(10);
+        window.Sent(20);
+        Assert.False(window.CanSend);
+
+        Assert.False(window.Ack(99, 30, out _));
+        Assert.False(window.CanSend);
+
+        Assert.True(window.Ack(first, 45, out var delay));
+        Assert.Equal(45, delay);
+        Assert.True(window.CanSend);
+        Assert.False(window.Ack(first, 46, out _));
+    }
+
+    [Fact]
+    public void TheRateFallsWhileTheWindowStaysFullAndStopsAtTheFloor()
+    {
+        var window = new SendWindow();
+        Assert.Equal(SendWindow.StartBitrate, window.NextBitrate(0));
+        for (var i = 0; i < SendWindow.Size; i++)
+        {
+            window.Sent(0);
+        }
+
+        Assert.Equal(4_500_000, window.NextBitrate(2000));
+        for (var now = 4000L; now <= 40_000; now += 2000)
+        {
+            window.NextBitrate(now);
+        }
+
+        Assert.Equal(SendWindow.MinBitrate, window.NextBitrate(42_000));
+    }
+
+    [Fact]
+    public void TheRateRisesAfterFourCalmSecondsAndStopsAtTheCeiling()
+    {
+        var window = new SendWindow();
+        window.NextBitrate(0);
+        Assert.Equal(SendWindow.StartBitrate, window.NextBitrate(2000));
+        Assert.Equal(6_600_000, window.NextBitrate(4000));
+        for (var now = 6000L; now <= 100_000; now += 2000)
+        {
+            window.NextBitrate(now);
+        }
+
+        Assert.Equal(SendWindow.MaxBitrate, window.NextBitrate(102_000));
+    }
+
+    private static readonly CapturedScreen Primary = new(@"\\.\DISPLAY1", new Rectangle(0, 0, 1920, 1080));
+    private static readonly BarState Seen = new(Created: true, Visible: true, Iconic: false, Cloaked: false, OnShownScreen: true);
+
+    [Fact]
+    public void AFrameLeavesOnlyWithTheBarOnTheScreenAndNothingAgainstIt()
+    {
+        Assert.True(ViewGate.MayLeave(stopped: false, replaced: false, locked: false, Primary, Seen));
+        Assert.False(ViewGate.MayLeave(stopped: true, replaced: false, locked: false, Primary, Seen));
+        Assert.False(ViewGate.MayLeave(stopped: false, replaced: true, locked: false, Primary, Seen));
+        Assert.False(ViewGate.MayLeave(stopped: false, replaced: false, locked: true, Primary, Seen));
+        Assert.False(ViewGate.MayLeave(stopped: false, replaced: false, locked: false, null, Seen));
+    }
+
+    [Theory]
+    [InlineData(false, true, false, false, true)]
+    [InlineData(true, false, false, false, true)]
+    [InlineData(true, true, true, false, true)]
+    [InlineData(true, true, false, true, true)]
+    [InlineData(true, true, false, false, false)]
+    public void ABarThatIsNotReallyThereStopsTheFrames(bool created, bool visible, bool iconic, bool cloaked, bool onScreen) =>
+        Assert.False(ViewGate.MayLeave(false, false, false, Primary, new BarState(created, visible, iconic, cloaked, onScreen)));
+
+    [Fact]
+    public void AnotherMonitorOrOtherBoundsIsAnotherScreen()
+    {
+        Assert.Equal(Primary, new CapturedScreen(@"\\.\DISPLAY1", new Rectangle(0, 0, 1920, 1080)));
+        Assert.NotEqual(Primary, Primary with { Device = @"\\.\DISPLAY2" });
+        Assert.NotEqual(Primary, Primary with { Bounds = new Rectangle(0, 0, 1280, 720) });
+    }
+
+    // Windows' default timer wakes every 15.6 ms; waiting a whole period from each picture would give about 21 a second.
+    [Fact]
+    public void CoarseTicksStillGiveThirtyPicturesASecond()
+    {
+        var pacer = new FramePacer(1000.0 / 30);
+        var taken = 0;
+        for (var now = 0.0; now < 3000; now += 15.6)
+        {
+            if (pacer.Due(now))
+            {
+                pacer.Took(now);
+                taken++;
+            }
+        }
+
+        Assert.InRange(taken, 88, 91);
+    }
+
+    [Fact]
+    public void APauseEarnsNoBurst()
+    {
+        var pacer = new FramePacer(33);
+        pacer.Took(0);
+        pacer.Took(1000);
+
+        Assert.False(pacer.Due(1001));
+        Assert.True(pacer.Due(1033));
+    }
+
+    [Fact]
+    public void AnEncoderThatGivesNothingForThreeSecondsIsHung()
+    {
+        var stall = new Stall(TimeSpan.FromSeconds(3));
+        stall.Waited(TimeSpan.FromSeconds(2));
+        stall.Progressed();
+        stall.Waited(TimeSpan.FromSeconds(2));
+
+        Assert.Throws<TimeoutException>(() => stall.Waited(TimeSpan.FromSeconds(1)));
+    }
+
+    [Fact]
+    public async Task AMediaSocketAttachesStreamsAFrameAndEndsWhenTheSessionDoes()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "edgepad-tests-" + Guid.NewGuid().ToString("N"));
+        var (phone, laptop) = Duplex.Create();
+        var window = new SendWindow();
+        var test = TestContext.Current.CancellationToken;
+
+        // The laptop as the source: the handshake, then what a streamer says, with the window the streamer uses.
+        var source = Task.Run(
+            () =>
+            {
+                var frames = new FrameStream(laptop, laptop);
+                var outcome = Handshake.Open(
+                    frames,
+                    "(AA:BB:CC:DD:EE:FF)",
+                    new TrustStore(Path.Combine(dir, "trusted-phone.txt")),
+                    new PinStore(dir, () => 0, 1),
+                    (_, _) => throw new InvalidOperationException("asked about trust"),
+                    () => throw new InvalidOperationException("admitted"),
+                    _ => { },
+                    _ => { },
+                    () => { },
+                    test,
+                    linkKind: LinkKind.Network,
+                    attachMedia: stream => stream == 1);
+                Assert.Equal(HandshakeOutcome.Media, outcome);
+                Assert.Equal(MediaType.Request, MediaWire.Read(laptop, fromSink: true).Type);
+
+                frames.SendRaw(MediaWire.Encode(MediaType.Config, [0, 5, 0xD0, 2, 30]));
+                var sequence = window.Sent(0);
+                byte[] frame = [0, 0, 0, 0, 1, 0xFF, 0xFF, 0, 0, 0, 1, 0x65];
+                BinaryPrimitives.WriteUInt32LittleEndian(frame, sequence);
+                frames.SendRaw(MediaWire.Encode(MediaType.Frame, frame));
+
+                var (type, payload) = MediaWire.Read(laptop, fromSink: true);
+                Assert.Equal(MediaType.Ack, type);
+                Assert.True(window.Ack(BinaryPrimitives.ReadUInt32LittleEndian(payload), 40, out var delay));
+                Assert.Equal(40, delay);
+
+                // The session is disposed: its media socket closes.
+                laptop.Dispose();
+            },
+            test);
+
+        var sink = new FrameStream(phone, phone);
+        sink.Send(new MediaHello(ProtocolConstants.Version, 1));
+        Assert.Equal(new HelloAck(ProtocolConstants.Version), sink.ReadFrame());
+        sink.SendRaw(MediaWire.Encode(MediaType.Request, [0x80, 7, 0x38, 4]));
+
+        Assert.Equal(MediaType.Config, MediaWire.Read(phone, fromSink: false).Type);
+        var (got, unit) = MediaWire.Read(phone, fromSink: false);
+        Assert.Equal(MediaType.Frame, got);
+        sink.SendRaw(MediaWire.Encode(MediaType.Ack, unit.AsSpan(0, 4)));
+
+        await source;
+        Assert.Throws<EndOfStreamException>(() => MediaWire.Read(phone, fromSink: false));
+        if (Directory.Exists(dir))
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task AStoppedViewerIsToldSoAfterItsRequest()
+    {
+        var (phone, laptop) = Duplex.Create();
+        var refusing = Task.Run(
+            () => MediaRefusal.Answer(new FrameStream(laptop, laptop), MediaCode.Stopped, TimeSpan.FromSeconds(5), laptop.Dispose),
+            TestContext.Current.CancellationToken);
+
+        new FrameStream(phone, phone).SendRaw(MediaWire.Encode(MediaType.Request, [0x80, 7, 0x38, 4]));
+        var (type, payload) = MediaWire.Read(phone, fromSink: false);
+
+        Assert.Equal(MediaType.State, type);
+        Assert.Equal((byte)MediaCode.Stopped, payload[0]);
+        await refusing;
+    }
+
+    [Fact]
+    public void ARefusedViewerThatSaysNothingIsClosed()
+    {
+        var (_, laptop) = Duplex.Create();
+
+        Assert.Throws<EndOfStreamException>(() =>
+            MediaRefusal.Answer(new FrameStream(laptop, laptop), MediaCode.Stopped, TimeSpan.FromMilliseconds(100), laptop.Dispose));
+    }
+}
