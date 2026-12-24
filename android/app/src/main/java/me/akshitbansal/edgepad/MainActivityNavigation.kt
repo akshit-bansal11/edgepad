@@ -88,6 +88,7 @@ import java.net.Socket
 
 /** MEDIA_HELLO's stream number for the laptop's screen. */
 private const val SCREEN_STREAM = 1
+
 private const val MEDIA_CONNECT_MS = 10_000
 
 /**

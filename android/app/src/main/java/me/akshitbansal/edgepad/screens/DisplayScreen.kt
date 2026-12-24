@@ -346,7 +346,8 @@ class DisplayScreen(
             try {
                 if (socket.open()) {
                     val request = ByteBuffer.allocate(2 * Short.SIZE_BYTES).order(ByteOrder.LITTLE_ENDIAN)
-                    request.putShort(width.toShort()).putShort(height.toShort())
+                    request.putShort(width.toShort())
+                    request.putShort(height.toShort())
                     socket.send(MediaWire.REQUEST, request.array())
                     while (true) take(socket.read(fromSink = false))
                 }
