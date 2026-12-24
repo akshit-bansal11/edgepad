@@ -193,6 +193,7 @@ class MainActivity :
         val devicesFromSettings: Boolean,
         val dialsHidden: Boolean,
         val mediaHidden: Boolean,
+        val mediaFromFocus: Boolean,
     )
 
     internal val handler = Handler(Looper.getMainLooper())
@@ -285,6 +286,9 @@ class MainActivity :
     /** The surface's Hide dials switch, kept here because the surface is rebuilt and the switch is on Dials. */
     internal var dialsHidden = false
     internal var mediaHidden = false
+
+    /** Whether the Focus gesture hid the media, so that bringing the dials back brings it back too. */
+    internal var mediaFromFocus = false
 
     /** Whether Stats looks at this phone, which needs nothing from the laptop. */
     internal var statsPhone = false
@@ -616,6 +620,7 @@ class MainActivity :
             devicesFromSettings = retained.devicesFromSettings
             dialsHidden = retained.dialsHidden
             mediaHidden = retained.mediaHidden
+            mediaFromFocus = retained.mediaFromFocus
             // Or a rotation on Reconnecting forgets the screen to go back to, and returns to the surface instead.
             resumeScreen = retained.resumeScreen
             // Carried over, or the readout would stand blank after a rotation and then restart from one sample.
@@ -663,6 +668,7 @@ class MainActivity :
             devicesFromSettings,
             dialsHidden,
             mediaHidden,
+            mediaFromFocus,
         )
 
     override fun onStart() {

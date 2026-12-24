@@ -734,8 +734,14 @@ internal fun MainActivity.goTo(asked: Screen) {
                     surface = it
                     handler.postDelayed({ showWhatsNew() }, WHATS_NEW_DELAY_MS)
                     if (dialsHidden) it.setDialsHidden(true)
-                    it.onDialsRestored = { dialsHidden = false }
                     if (mediaHidden) it.setMediaHidden(true)
+                    // After setMediaHidden, which takes the pill as hidden by its own switch.
+                    it.mediaFromFocus = mediaFromFocus
+                    it.onHiddenChanged = {
+                        dialsHidden = it.userHidden
+                        mediaHidden = it.mediaHidden
+                        mediaFromFocus = it.mediaFromFocus
+                    }
                 }
             }
         }
