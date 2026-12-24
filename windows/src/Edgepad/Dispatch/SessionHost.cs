@@ -384,6 +384,8 @@ internal sealed class SessionHost(
                 // The handshake asks from the session's own thread, the one Dispose waits for.
                 sessionThreads[session] = Thread.CurrentThread;
                 WatchNetwork();
+                // With the admission, so no other session's end can come between the two.
+                autoLock.Admitted(session.Address);
             }
         }
 
@@ -400,7 +402,6 @@ internal sealed class SessionHost(
             previous.Dispose();
         }
 
-        autoLock.Admitted(session.Address);
         return true;
     }
 
@@ -420,10 +421,12 @@ internal sealed class SessionHost(
             {
                 connected = null;
                 wasConnected = true;
+                // Under the lock, so the next phone's admission cannot change whose end this is. A replaced or
+                // never-admitted session starts nothing.
+                autoLock.Ended(session.Address, EndOf(admitted, wasConnected, session.SaidGoodbye, session.HungUp, session.WentSilent));
             }
         }
 
-        autoLock.Ended(session.Address, EndOf(admitted, wasConnected, session.SaidGoodbye, session.HungUp, session.WentSilent));
         onEnded(() => admission.Ended(session));
         if (wasConnected)
         {

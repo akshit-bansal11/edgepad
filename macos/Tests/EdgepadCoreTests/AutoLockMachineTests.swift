@@ -41,7 +41,7 @@ final class AutoLockMachineTests: XCTestCase {
 
     func testTheLinkComingBackCancelsAndClearsTheSwitch() {
         machine.onSessionEnded(.lost, nowMs: Self.start)
-        machine.onLinkBack()
+        machine.admitted("")
 
         XCTAssertEqual(machine.state, .idle)
         XCTAssertFalse(machine.enabled)
@@ -88,7 +88,7 @@ final class AutoLockMachineTests: XCTestCase {
         machine.onSessionEnded(.lost, nowMs: Self.start + Self.countdown)
         XCTAssertEqual(machine.state, .locked)
 
-        machine.onLinkBack()
+        machine.admitted("")
         machine.enabled = true
         machine.onSessionEnded(.lost, nowMs: Self.start + Self.countdown)
         XCTAssertEqual(machine.state, .counting)
@@ -136,7 +136,7 @@ final class AutoLockWatchTests: XCTestCase {
         // Silent, heard, then a real loss: the first wait's timer must not take the countdown's lock.
         quiet.onSessionEnded(.silent, nowMs: now)
         XCTAssertEqual(quiet.state, .waiting)
-        quiet.onLinkBack()
+        quiet.admitted("")
         XCTAssertEqual(live, 0)
         quiet.enabled = true
         quiet.onSessionEnded(.lost, nowMs: now)
@@ -145,14 +145,14 @@ final class AutoLockWatchTests: XCTestCase {
         XCTAssertEqual(quiet.state, .counting)
         XCTAssertEqual(quiet.poll(nowMs: now), .lock)
         // Silent, heard, silent again still locks.
-        quiet.onLinkBack()
+        quiet.admitted("")
         quiet.enabled = true
         quiet.onSessionEnded(.silent, nowMs: now)
         now += AutoLockMachine.silentWaitMs
         timers[1]()
         XCTAssertEqual(quiet.poll(nowMs: now + AutoLockMachine.countdownMs), .lock)
         // A real close during a wait counts at once.
-        quiet.onLinkBack()
+        quiet.admitted("")
         quiet.enabled = true
         quiet.onSessionEnded(.silent, nowMs: now)
         quiet.onSessionEnded(.lost, nowMs: now)
@@ -194,6 +194,98 @@ final class AutoLockWatchTests: XCTestCase {
         }
     }
 
+    func testASuspendDuringTheCountdownWaitsAgainThenLocks() {
+        var slept: Int64 = 0
+        var now = Self.now
+        var timers: [() -> Void] = []
+        let machine = AutoLockMachine(
+            asleep: { slept },
+            clock: { now },
+            after: { _, work in
+                timers.append(work)
+                return {}
+            })
+        machine.enabled = true
+        machine.onSessionEnded(.lost, nowMs: now)
+        machine.onSuspend(nowMs: now)
+        XCTAssertEqual(machine.state, .waiting)
+
+        now += 3_600_000
+        slept = 3_600_000
+        XCTAssertEqual(machine.poll(nowMs: now), .none)
+        timers[0]()
+        XCTAssertEqual(machine.state, .waiting)
+
+        // A second sleep, during the new wait, starts it once more.
+        machine.onSuspend(nowMs: now)
+        now += 3_600_000
+        slept = 7_200_000
+        timers[1]()
+        XCTAssertEqual(machine.state, .waiting)
+
+        now += AutoLockMachine.silentWaitMs
+        timers[2]()
+        XCTAssertEqual(machine.poll(nowMs: now + AutoLockMachine.countdownMs), .lock)
+    }
+
+    func testALossBeforeTheReconnectedPhoneSpeaksGoesByWhatItLastSaid() {
+        for stillOn in [true, false] {
+            let machine = AutoLockMachine(asleep: { 0 })
+            machine.admitted("A")
+            machine.setEnabled(true)
+            machine.setEnabled(stillOn)
+            machine.admitted("a")
+
+            XCTAssertEqual(machine.onSessionEnded(.lost, nowMs: Self.now, address: "a"), stillOn)
+            XCTAssertEqual(machine.state, stillOn ? .counting : .idle)
+        }
+    }
+
+    func testAnotherPhoneInAndOutLeavesTheWaitForTheLostOne() {
+        let machine = AutoLockMachine(asleep: { 0 }, after: { _, _ in {} })
+        machine.admitted("A")
+        machine.setEnabled(true)
+        machine.onSessionEnded(.silent, nowMs: Self.now, address: "A")
+
+        machine.admitted("B")
+        machine.setEnabled(false)
+        XCTAssertFalse(machine.onSessionEnded(.lost, nowMs: Self.now + 1, address: "B"))
+        machine.admitted("B")
+        XCTAssertEqual(machine.state, .waiting)
+
+        machine.admitted("A")
+        XCTAssertEqual(machine.state, .idle)
+        XCTAssertTrue(machine.enabled)
+        XCTAssertEqual(machine.poll(nowMs: Self.now + 3_600_000), .none)
+    }
+
+    func testTwoLostPhonesMustBothComeBack() {
+        let machine = AutoLockMachine(asleep: { 0 }, after: { _, _ in {} })
+        machine.admitted("A")
+        machine.setEnabled(true)
+        machine.onSessionEnded(.silent, nowMs: Self.now, address: "A")
+        machine.admitted("B")
+        machine.setEnabled(true)
+        machine.onSessionEnded(.lost, nowMs: Self.now + 1, address: "B")
+
+        machine.admitted("B")
+        XCTAssertEqual(machine.state, .counting)
+        machine.admitted("A")
+        XCTAssertEqual(machine.state, .idle)
+    }
+
+    func testBackOverAnotherLinkThenLostBeforeItSpeaksStillCounts() {
+        let machine = AutoLockMachine(asleep: { 0 }, after: { _, _ in {} })
+        machine.admitted("net")
+        machine.setEnabled(true)
+        machine.onSessionEnded(.silent, nowMs: Self.now, address: "net")
+
+        machine.admitted("bt")
+        machine.named("net")
+        XCTAssertEqual(machine.state, .idle)
+        XCTAssertTrue(machine.onSessionEnded(.lost, nowMs: Self.now + 1, address: "bt"))
+    }
+
     func testAPhoneBackAfterASleepNeverLocks() {
         var slept: Int64 = 0
         var timers: [() -> Void] = []
@@ -209,7 +301,7 @@ final class AutoLockWatchTests: XCTestCase {
         waiting.onSuspend(nowMs: Self.now)
         slept = 5_000
         timers[0]()
-        waiting.onLinkBack()
+        waiting.admitted("")
         XCTAssertEqual(waiting.state, .idle)
     }
 

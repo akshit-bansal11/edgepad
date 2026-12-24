@@ -60,6 +60,18 @@ internal sealed class AutoLockMachine
     private long deadline;
     private long? suspendedAt;
 
+    // The connected phone and the address it has on a network link, by its TEXT 58; the phones that switched auto-lock on,
+    // so one reconnecting keeps it until its CONTROL says otherwise; the two addresses one phone goes by; and the lost
+    // phones a wait or a countdown is running for, all of which must come back to end it.
+    private readonly HashSet<string> on = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, string> alias = new(StringComparer.OrdinalIgnoreCase);
+    private readonly List<(string Address, string? Named)> lost = [];
+    private string? current;
+    private string? networkAddress;
+
+    // The connected phone has sent its CONTROL 15 since it was admitted.
+    private bool said;
+
     private readonly Func<long> clock;
 
     // The one timer of a wait: armed on entering Waiting and again after a sleep, cancelled on leaving it. It only starts the countdown, so it can
@@ -164,32 +176,126 @@ internal sealed class AutoLockMachine
 
     public AutoLockState State { get; private set; }
 
-    /// <summary>The phone's CONTROL 15. Cleared on every admitted session, so a phone that never sends it never inherits another's.</summary>
+    /// <summary>Whether the connected phone has auto-lock on.</summary>
     public bool Enabled { get; set; }
 
-    /// <summary>
-    /// Only <see cref="SessionEnd.Lost"/> and <see cref="SessionEnd.Silent"/>, with <see cref="Enabled"/> on and no suspend in the last
-    /// minute, start anything: the countdown for a lost link, the wait before it for a silent one.
-    /// </summary>
-    public void OnSessionEnded(SessionEnd cause, long nowMs)
+    /// <summary>The connected phone's CONTROL 15.</summary>
+    public void SetEnabled(bool value)
     {
         lock (gate)
         {
-            var suspended = suspendedAt is { } at && nowMs - at < SuspendWindowMs;
-            if (cause is SessionEnd.Lost or SessionEnd.Silent && Enabled && !suspended)
+            Enabled = value;
+            said = true;
+            foreach (var address in new[] { current, networkAddress, current is null ? null : alias.GetValueOrDefault(current) })
             {
-                Step(cause == SessionEnd.Lost ? Trigger.Lost : Trigger.Silent, nowMs);
+                if (address is null)
+                {
+                    continue;
+                }
+
+                if (value)
+                {
+                    on.Add(address);
+                }
+                else
+                {
+                    on.Remove(address);
+                }
             }
         }
     }
 
-    /// <summary>A phone's session was admitted: the caller checks it is the same phone. Cancels a countdown, and ends Locked.</summary>
-    public void OnLinkBack()
+    /// <summary>
+    /// Only <see cref="SessionEnd.Lost"/> and <see cref="SessionEnd.Silent"/>, with <see cref="Enabled"/> on and no suspend in the last
+    /// minute, start anything: the countdown for a lost link, the wait before it for a silent one. True when
+    /// <paramref name="address"/> is now one of the lost phones a wait or a countdown is running for.
+    /// </summary>
+    public bool OnSessionEnded(SessionEnd cause, long nowMs, string address = "")
     {
         lock (gate)
         {
-            Enabled = false;
-            Step(Trigger.Admitted, 0);
+            var suspended = suspendedAt is { } at && nowMs - at < SuspendWindowMs;
+            if (cause is not (SessionEnd.Lost or SessionEnd.Silent) || !Enabled || suspended)
+            {
+                return false;
+            }
+
+            Step(cause == SessionEnd.Lost ? Trigger.Lost : Trigger.Silent, nowMs);
+            if (State is not (AutoLockState.Waiting or AutoLockState.Counting))
+            {
+                return false;
+            }
+
+            lost.Add((address, networkAddress));
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// A phone's session was admitted. A lost phone coming back ends its wait or countdown; another leaves it running.
+    /// Either ends Locked. Auto-lock is on for it only if it had switched it on itself.
+    /// </summary>
+    public void Admitted(string address)
+    {
+        lock (gate)
+        {
+            current = address;
+            networkAddress = null;
+            said = false;
+            Enabled = on.Contains(address);
+            if (State == AutoLockState.Locked)
+            {
+                Step(Trigger.Admitted, 0);
+            }
+            else
+            {
+                Back(address);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The connected phone, on Bluetooth, says what its address is on a network link. A lost phone back over another kind of
+    /// link ends its wait or countdown.
+    /// </summary>
+    public void Named(string address)
+    {
+        lock (gate)
+        {
+            networkAddress = address;
+            if (current is not null)
+            {
+                alias[current] = address;
+                alias[address] = current;
+                if (!said && on.Contains(address))
+                {
+                    Enabled = true;
+                }
+
+                if (Enabled)
+                {
+                    on.Add(current);
+                }
+            }
+
+            if (Enabled)
+            {
+                on.Add(address);
+            }
+
+            Back(address);
+        }
+    }
+
+    // The phone at this address is here again. The wait or the countdown ends once no lost phone is left.
+    private void Back(string address)
+    {
+        var found = lost.RemoveAll(phone =>
+            string.Equals(address, phone.Address, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(address, phone.Named, StringComparison.OrdinalIgnoreCase));
+        if (found > 0 && lost.Count == 0)
+        {
+            Step(Trigger.Cancel, 0);
         }
     }
 
@@ -218,8 +324,13 @@ internal sealed class AutoLockMachine
     {
         lock (gate)
         {
-            // A silent phone's wait goes on: its timer sees the sleep and starts it again.
+            // A wait goes on: its timer sees the sleep and starts it again. A countdown goes back to a full wait, so the
+            // laptop never wakes unlocked with nothing left to lock it.
             suspendedAt = nowMs;
+            if (State == AutoLockState.Counting)
+            {
+                Wait(nowMs);
+            }
         }
     }
 
@@ -241,16 +352,21 @@ internal sealed class AutoLockMachine
         }
     }
 
+    private void Wait(long nowMs)
+    {
+        deadline = nowMs + SilentWaitMs;
+        State = AutoLockState.Waiting;
+        asleepAtWait = asleep();
+        Arm(SilentWaitMs);
+    }
+
     /// <summary>Every transition. A trigger not listed for the current state is rejected and changes nothing.</summary>
     private AutoLockVerdict Step(Trigger trigger, long nowMs)
     {
         switch (State, trigger)
         {
             case (AutoLockState.Idle, Trigger.Silent):
-                deadline = nowMs + SilentWaitMs;
-                State = AutoLockState.Waiting;
-                asleepAtWait = asleep();
-                Arm(SilentWaitMs);
+                Wait(nowMs);
                 return AutoLockVerdict.None;
             case (AutoLockState.Idle or AutoLockState.Waiting, Trigger.Lost):
                 Disarm();
@@ -260,9 +376,11 @@ internal sealed class AutoLockMachine
             case (AutoLockState.Counting or AutoLockState.Waiting, Trigger.Cancel or Trigger.Admitted):
             case (AutoLockState.Locked, Trigger.Admitted):
                 Disarm();
+                lost.Clear();
                 State = AutoLockState.Idle;
                 return AutoLockVerdict.None;
             case (AutoLockState.Counting, Trigger.Tick) when nowMs >= deadline:
+                lost.Clear();
                 State = AutoLockState.Locked;
                 return AutoLockVerdict.Lock;
             default:

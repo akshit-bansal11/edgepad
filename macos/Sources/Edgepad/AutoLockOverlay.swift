@@ -37,10 +37,14 @@ final class AutoLockOverlay: NSObject {
         panel.hasShadow = true
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         panel.contentView = buildContent()
-        // A Mac going to sleep is about to show its own lock screen: a link lost now starts nothing.
+        // A Mac going to sleep is about to show its own lock screen: a link lost now starts nothing. A countdown goes
+        // back to a wait, so its card leaves the screen.
         sleepObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.willSleepNotification, object: nil, queue: .main
-        ) { [weak self] _ in self?.watch.machine.onSuspend(nowMs: Self.nowMs()) }
+        ) { [weak self] _ in
+            self?.watch.machine.onSuspend(nowMs: Self.nowMs())
+            self?.update()
+        }
     }
 
     deinit {
@@ -53,7 +57,7 @@ final class AutoLockOverlay: NSObject {
 
     /// The phone in use's CONTROL AUTO_LOCK.
     func setEnabled(_ on: Bool) {
-        watch.machine.enabled = on
+        watch.machine.setEnabled(on)
     }
 
     /// A phone was admitted; only the lost one cancels the countdown by coming back. Any other cancels it by being

@@ -90,7 +90,7 @@ public sealed class AutoLockMachineTests
         waits.Machine.OnSuspend(Start + 1000);
         waits.Asleep = 5000;
         waits.Fire(0);
-        waits.Machine.OnLinkBack();
+        waits.Machine.Admitted("");
 
         Assert.Equal(AutoLockState.Idle, waits.Machine.State);
         Assert.Equal(0, waits.Live);
@@ -123,6 +123,112 @@ public sealed class AutoLockMachineTests
         waits.Now = Start + AutoLockMachine.SilentWaitMs;
         waits.Fire(0);
         Assert.Equal(AutoLockVerdict.Lock, waits.Machine.Poll(waits.Now + AutoLockMachine.CountdownMs));
+    }
+
+    [Theory]
+    [InlineData((int)SessionEnd.Lost)]
+    [InlineData((int)SessionEnd.Silent)]
+    public void ASuspendDuringTheCountdownWaitsAgainThenLocks(int end)
+    {
+        var cause = (SessionEnd)end;
+        var waits = new Waits();
+        waits.Machine.OnSessionEnded(cause, Start);
+        if (cause == SessionEnd.Silent)
+        {
+            waits.Now = Start + AutoLockMachine.SilentWaitMs;
+            waits.Fire(0);
+        }
+
+        waits.Machine.OnSuspend(waits.Now);
+        Assert.Equal(AutoLockState.Waiting, waits.Machine.State);
+        Assert.Equal(AutoLockVerdict.None, waits.Machine.Poll(waits.Now + 3_600_000));
+
+        waits.Now += 3_600_000;
+        waits.Asleep = 3_600_000;
+        var armed = cause == SessionEnd.Silent ? 1 : 0;
+        waits.Fire(armed);
+        Assert.Equal(AutoLockState.Waiting, waits.Machine.State);
+
+        // A second sleep, during the new wait, starts it once more.
+        waits.Machine.OnSuspend(waits.Now);
+        waits.Now += 3_600_000;
+        waits.Asleep = 7_200_000;
+        waits.Fire(armed + 1);
+        Assert.Equal(AutoLockState.Waiting, waits.Machine.State);
+
+        waits.Now += AutoLockMachine.SilentWaitMs;
+        waits.Fire(armed + 2);
+        Assert.Equal(AutoLockVerdict.Lock, waits.Machine.Poll(waits.Now + AutoLockMachine.CountdownMs));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ALossBeforeTheReconnectedPhoneSpeaksGoesByWhatItLastSaid(bool stillOn)
+    {
+        var waits = new Waits();
+        waits.Machine.Admitted("A");
+        waits.Machine.SetEnabled(true);
+        waits.Machine.SetEnabled(stillOn);
+        waits.Machine.Admitted("a");
+
+        Assert.Equal(stillOn, waits.Machine.OnSessionEnded(SessionEnd.Lost, Start, "a"));
+        Assert.Equal(stillOn ? AutoLockState.Counting : AutoLockState.Idle, waits.Machine.State);
+    }
+
+    [Fact]
+    public void AnotherPhoneInAndOutLeavesTheWaitForTheLostOne()
+    {
+        var waits = new Waits();
+        waits.Machine.Admitted("A");
+        waits.Machine.SetEnabled(true);
+        waits.Machine.OnSessionEnded(SessionEnd.Silent, Start, "A");
+
+        waits.Machine.Admitted("B");
+        waits.Machine.SetEnabled(false);
+        Assert.False(waits.Machine.OnSessionEnded(SessionEnd.Lost, Start + 1, "B"));
+        waits.Machine.Admitted("B");
+        Assert.Equal(AutoLockState.Waiting, waits.Machine.State);
+
+        waits.Now = Start + AutoLockMachine.SilentWaitMs;
+        waits.Fire(0);
+        Assert.Equal(AutoLockState.Counting, waits.Machine.State);
+
+        waits.Machine.Admitted("A");
+        Assert.Equal(AutoLockState.Idle, waits.Machine.State);
+        Assert.True(waits.Machine.Enabled);
+        Assert.Equal(AutoLockVerdict.None, waits.Machine.Poll(waits.Now + 3_600_000));
+    }
+
+    [Fact]
+    public void TwoLostPhonesMustBothComeBack()
+    {
+        var waits = new Waits();
+        waits.Machine.Admitted("A");
+        waits.Machine.SetEnabled(true);
+        waits.Machine.OnSessionEnded(SessionEnd.Silent, Start, "A");
+        waits.Machine.Admitted("B");
+        waits.Machine.SetEnabled(true);
+        waits.Machine.OnSessionEnded(SessionEnd.Lost, Start + 1, "B");
+
+        waits.Machine.Admitted("B");
+        Assert.Equal(AutoLockState.Counting, waits.Machine.State);
+        waits.Machine.Admitted("A");
+        Assert.Equal(AutoLockState.Idle, waits.Machine.State);
+    }
+
+    [Fact]
+    public void BackOverAnotherLinkThenLostBeforeItSpeaksStillCounts()
+    {
+        var waits = new Waits();
+        waits.Machine.Admitted("net");
+        waits.Machine.SetEnabled(true);
+        waits.Machine.OnSessionEnded(SessionEnd.Silent, Start, "net");
+
+        waits.Machine.Admitted("bt");
+        waits.Machine.Named("net");
+        Assert.Equal(AutoLockState.Idle, waits.Machine.State);
+        Assert.True(waits.Machine.OnSessionEnded(SessionEnd.Lost, Start + 1, "bt"));
     }
 
     [Fact]
@@ -187,7 +293,7 @@ public sealed class AutoLockMachineTests
     {
         var waits = new Waits();
         waits.Machine.OnSessionEnded(SessionEnd.Silent, Start);
-        waits.Machine.OnLinkBack();
+        waits.Machine.Admitted("");
         Assert.Equal(0, waits.Live);
 
         waits.Machine.Enabled = true;
@@ -204,7 +310,7 @@ public sealed class AutoLockMachineTests
     {
         var waits = new Waits();
         waits.Machine.OnSessionEnded(SessionEnd.Silent, Start);
-        waits.Machine.OnLinkBack();
+        waits.Machine.Admitted("");
         waits.Machine.Enabled = true;
         waits.Machine.OnSessionEnded(SessionEnd.Lost, Start + 1000);
         waits.Now = Start + 1000 + AutoLockMachine.CountdownMs;
@@ -219,7 +325,7 @@ public sealed class AutoLockMachineTests
     public void ASilentPhoneHeardAgainNeverLocks()
     {
         machine.OnSessionEnded(SessionEnd.Silent, Start);
-        machine.OnLinkBack();
+        machine.Admitted("");
 
         Assert.Equal(AutoLockState.Idle, machine.State);
         Assert.Equal(AutoLockVerdict.None, machine.Poll(Start + AutoLockMachine.SilentWaitMs));
@@ -270,7 +376,7 @@ public sealed class AutoLockMachineTests
     public void TheLinkComingBackCancelsAndClearsTheSwitch()
     {
         machine.OnSessionEnded(SessionEnd.Lost, Start);
-        machine.OnLinkBack();
+        machine.Admitted("");
 
         Assert.Equal(AutoLockState.Idle, machine.State);
         Assert.False(machine.Enabled);
@@ -327,7 +433,7 @@ public sealed class AutoLockMachineTests
         machine.OnSessionEnded(SessionEnd.Lost, Start + AutoLockMachine.CountdownMs);
         Assert.Equal(AutoLockState.Locked, machine.State);
 
-        machine.OnLinkBack();
+        machine.Admitted("");
         machine.Enabled = true;
         machine.OnSessionEnded(SessionEnd.Lost, Start + AutoLockMachine.CountdownMs);
         Assert.Equal(AutoLockState.Counting, machine.State);

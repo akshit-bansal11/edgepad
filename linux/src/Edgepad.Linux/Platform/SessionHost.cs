@@ -275,6 +275,8 @@ internal sealed class SessionHost(
             {
                 connected = session;
                 WatchNetwork();
+                // With the admission, so no other session's end can come between the two.
+                LinuxAutoLock.Shared.Admitted(session.Address, () => session.LastUsedMs);
             }
         }
 
@@ -283,8 +285,6 @@ internal sealed class SessionHost(
             Log.Write($"Refused {session.Address}: {refusal}");
             return false;
         }
-
-        LinuxAutoLock.Shared.Admitted(session.Address, () => session.LastUsedMs);
 
         // Outside the admission lock: the replaced session's exit calls OnSessionEnded.
         if (replaced is not null)
@@ -372,13 +372,10 @@ internal sealed class SessionHost(
             if (wasConnected)
             {
                 connected = null;
+                // Only the admitted phone's end counts: a refused, replaced or never-admitted session is never connected
+                // here. Under the lock, so the next phone's admission cannot change whose end this is.
+                LinuxAutoLock.Shared.Ended(session.EndedAs, session.Address);
             }
-        }
-
-        // Only the admitted phone's end counts: a refused, replaced or never-admitted session is never connected here.
-        if (wasConnected)
-        {
-            LinuxAutoLock.Shared.Ended(session.EndedAs, session.Address);
         }
 
         admission.Ended(session);

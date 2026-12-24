@@ -62,9 +62,20 @@ public final class AutoLockMachine {
 
     public private(set) var state = AutoLockState.idle
 
-    /// The phone's CONTROL AUTO_LOCK. Cleared on every admitted session, so a phone that never sends it never inherits
-    /// another's.
+    /// Whether the connected phone has auto-lock on.
     public var enabled = false
+
+    /// The connected phone and the address it has on a network link, by its TEXT LINK_ID; the phones that switched
+    /// auto-lock on, so one reconnecting keeps it until its CONTROL says otherwise; the two addresses one phone goes
+    /// by; and the lost phones a wait or a countdown is running for, all of which must come back to end it. All
+    /// lowercased.
+    private var on: Set<String> = []
+    private var alias: [String: String] = [:]
+    private var lost: [(address: String, named: String?)] = []
+    private var current: String?
+    private var networkAddress: String?
+    /// The connected phone has sent its CONTROL AUTO_LOCK since it was admitted.
+    private var said = false
 
     private var deadline: Int64 = 0
     private var suspendedAt: Int64?
@@ -142,19 +153,75 @@ public final class AutoLockMachine {
         waitOver?()
     }
 
-    /// Only `.lost` and `.silent`, with `enabled` on and no suspend in the last minute, start anything: the countdown
-    /// for a lost link, the wait before it for a silent one.
-    public func onSessionEnded(_ cause: SessionEnd, nowMs: Int64) {
-        let suspended = suspendedAt.map { nowMs - $0 < Self.suspendWindowMs } ?? false
-        if cause == .lost || cause == .silent, enabled, !suspended {
-            _ = step(cause == .lost ? .lost : .silent, nowMs: nowMs)
+    /// The connected phone's CONTROL AUTO_LOCK.
+    public func setEnabled(_ value: Bool) {
+        enabled = value
+        said = true
+        for address in [current, networkAddress, current.flatMap { alias[$0] }].compactMap({ $0 }) {
+            if value {
+                on.insert(address)
+            } else {
+                on.remove(address)
+            }
         }
     }
 
-    /// A phone's session was admitted: the caller checks it is the same phone. Cancels a countdown, and ends Locked.
-    public func onLinkBack() {
-        enabled = false
-        _ = step(.admitted, nowMs: 0)
+    /// Only `.lost` and `.silent`, with `enabled` on and no suspend in the last minute, start anything: the countdown
+    /// for a lost link, the wait before it for a silent one. True when `address` is now one of the lost phones a wait
+    /// or a countdown is running for.
+    @discardableResult
+    public func onSessionEnded(_ cause: SessionEnd, nowMs: Int64, address: String = "") -> Bool {
+        let suspended = suspendedAt.map { nowMs - $0 < Self.suspendWindowMs } ?? false
+        guard cause == .lost || cause == .silent, enabled, !suspended else { return false }
+        _ = step(cause == .lost ? .lost : .silent, nowMs: nowMs)
+        guard state == .waiting || state == .counting else { return false }
+        lost.append((address: address.lowercased(), named: networkAddress))
+        return true
+    }
+
+    /// A phone's session was admitted. A lost phone coming back ends its wait or countdown; another leaves it running.
+    /// Either ends Locked. Auto-lock is on for it only if it had switched it on itself.
+    public func admitted(_ address: String) {
+        let key = address.lowercased()
+        current = key
+        networkAddress = nil
+        said = false
+        enabled = on.contains(key)
+        if state == .locked {
+            _ = step(.admitted, nowMs: 0)
+        } else {
+            back(key)
+        }
+    }
+
+    /// The connected phone, on Bluetooth, says what its address is on a network link. A lost phone back over another
+    /// kind of link ends its wait or countdown.
+    public func named(_ address: String) {
+        let key = address.lowercased()
+        networkAddress = key
+        if let current {
+            alias[current] = key
+            alias[key] = current
+            if !said, on.contains(key) {
+                enabled = true
+            }
+            if enabled {
+                on.insert(current)
+            }
+        }
+        if enabled {
+            on.insert(key)
+        }
+        back(key)
+    }
+
+    /// The phone at this address is here again. The wait or the countdown ends once no lost phone is left.
+    private func back(_ key: String) {
+        let before = lost.count
+        lost.removeAll { $0.address == key || $0.named == key }
+        if lost.count < before, lost.isEmpty {
+            _ = step(.cancel, nowMs: 0)
+        }
     }
 
     /// The owner moved the mouse, pressed a key or pressed Cancel on this Mac: cancels only a countdown, which is on
@@ -165,14 +232,18 @@ public final class AutoLockMachine {
         }
     }
 
-    /// Ends a wait or a countdown: the lost phone is back, or this Mac is already locked.
+    /// Ends a wait or a countdown: this Mac is already locked.
     public func cancel() {
         _ = step(.cancel, nowMs: 0)
     }
 
     public func onSuspend(nowMs: Int64) {
-        // A silent phone's wait goes on: its timer sees the sleep and starts it again.
+        // A wait goes on: its timer sees the sleep and starts it again. A countdown goes back to a full wait, so the
+        // Mac never wakes unlocked with nothing left to lock it.
         suspendedAt = nowMs
+        if state == .counting {
+            wait(nowMs)
+        }
     }
 
     /// `.lock` exactly once, when the countdown reaches zero.
@@ -185,14 +256,18 @@ public final class AutoLockMachine {
         state == .counting ? Int(max(0, (deadline - nowMs + 999) / 1000)) : 0
     }
 
+    private func wait(_ nowMs: Int64) {
+        deadline = nowMs + Self.silentWaitMs
+        state = .waiting
+        asleepAtWait = asleep()
+        arm(Self.silentWaitMs)
+    }
+
     /// Every transition. A trigger not listed for the current state is rejected and changes nothing.
     private func step(_ trigger: Trigger, nowMs: Int64) -> AutoLockVerdict {
         switch (state, trigger) {
         case (.idle, .silent):
-            deadline = nowMs + Self.silentWaitMs
-            state = .waiting
-            asleepAtWait = asleep()
-            arm(Self.silentWaitMs)
+            wait(nowMs)
         case (.idle, .lost), (.waiting, .lost):
             disarm()
             deadline = nowMs + Self.countdownMs
@@ -200,8 +275,10 @@ public final class AutoLockMachine {
         case (.counting, .cancel), (.counting, .admitted), (.locked, .admitted), (.waiting, .cancel),
             (.waiting, .admitted):
             disarm()
+            lost.removeAll()
             state = .idle
         case (.counting, .tick) where nowMs >= deadline:
+            lost = []
             state = .locked
             return .lock
         default:
@@ -211,14 +288,9 @@ public final class AutoLockMachine {
     }
 }
 
-/// The app's side of the machine: which phone was lost, so only that phone coming back cancels the countdown, and the
-/// cause each session's end is given.
+/// The app's side of the machine: the cause each session's end is given.
 public final class AutoLockWatch {
     public let machine = AutoLockMachine(asleep: AutoLockMachine.systemAsleepMs)
-    private var lostAddress: String?
-    /// The address the phone in use has on a network link, by its TEXT LINK_ID, and that of the lost one.
-    private var networkAddress: String?
-    private var lostNetworkAddress: String?
 
     public init() {}
 
@@ -226,39 +298,17 @@ public final class AutoLockWatch {
     public func ended(
         address: String, live: Bool, current: Bool, goodbye: Bool, silent: Bool = false, nowMs: Int64
     ) -> Bool {
-        let was = machine.state
         machine.onSessionEnded(
-            SessionEnd.of(live: live, current: current, goodbye: goodbye, silent: silent), nowMs: nowMs)
-        if was == .idle, machine.state == .counting || machine.state == .waiting {
-            lostAddress = address
-            lostNetworkAddress = networkAddress
-        }
+            SessionEnd.of(live: live, current: current, goodbye: goodbye, silent: silent), nowMs: nowMs,
+            address: address)
         return machine.state == .counting
     }
 
-    /// A phone was admitted. The lost phone coming back cancels the countdown; another phone leaves it running. Either
-    /// way the switch goes off until the new phone sends its own CONTROL AUTO_LOCK.
     public func admitted(address: String) {
-        networkAddress = nil
-        if machine.state == .counting || machine.state == .waiting, !isLost(address) {
-            machine.enabled = false
-        } else {
-            machine.onLinkBack()
-            lostAddress = nil
-            lostNetworkAddress = nil
-        }
+        machine.admitted(address)
     }
 
-    /// The phone in use, on Bluetooth, says what its address is on a network link. The lost phone back over another
-    /// kind of link cancels its countdown; the switch stays as this phone set it.
     public func named(_ address: String) {
-        networkAddress = address
-        if machine.state == .counting || machine.state == .waiting, isLost(address) {
-            machine.cancel()
-        }
-    }
-
-    private func isLost(_ address: String) -> Bool {
-        [lostAddress, lostNetworkAddress].contains { $0?.caseInsensitiveCompare(address) == .orderedSame }
+        machine.named(address)
     }
 }
