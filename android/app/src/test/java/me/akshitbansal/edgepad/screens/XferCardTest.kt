@@ -57,6 +57,19 @@ class XferCardTest {
     }
 
     @Test
+    fun aClosedCardComesBackForTheNextFileAfterSavedAndForAFailure() {
+        val running = base.copy(phase = XferPhase.RUNNING)
+        val saved = running.copy(between = true, done = 1)
+        // Closed while running: stays closed, between files too.
+        assertEquals(true, staysHidden(saved, closedSettled = false, failedAtClose = 0))
+        assertEquals(true, staysHidden(running, closedSettled = false, failedAtClose = 0))
+        assertEquals(true, staysHidden(saved, closedSettled = true, failedAtClose = 0))
+        assertEquals(false, staysHidden(running, closedSettled = true, failedAtClose = 0))
+        val bad = saved.copy(failed = failed(1))
+        assertEquals(false, staysHidden(bad, closedSettled = false, failedAtClose = 0))
+    }
+
+    @Test
     fun countShowsOnlyForABatchOfSeveral() {
         val running = base.copy(phase = XferPhase.RUNNING, sending = true, index = 2, total = 5)
         assertEquals(true, showsCount(running))

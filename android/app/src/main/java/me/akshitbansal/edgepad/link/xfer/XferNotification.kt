@@ -6,6 +6,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.Handler
+import android.os.Looper
 import android.graphics.drawable.Icon
 import android.text.format.Formatter
 import me.akshitbansal.edgepad.Notifications
@@ -71,6 +73,8 @@ class XferNotification(
     private var gate = PercentGate()
     private var gateIndex = 0
     private val pace = PaceGate()
+    private val main = Handler(Looper.getMainLooper())
+    private var pending: Runnable? = null
     private var paused = false
     private var lastTitle: String? = null
     private var lastText: String? = null
@@ -146,7 +150,10 @@ class XferNotification(
     /** Takes the notification down: a person stopped the transfer, so there is nothing to say. */
     fun clear() {
         paused = false
-        pace.open()
+        synchronized(this) {
+            dropPending()
+            pace.open()
+        }
         context.getSystemService(NotificationManager::class.java)?.cancel(TAG, NOTICE_ID)
     }
 
@@ -180,10 +187,7 @@ class XferNotification(
         tag: String = TAG,
     ) {
         // The end of a batch lets go of any hold.
-        if (!ongoing && tag == TAG) {
-            paused = false
-            pace.open()
-        }
+        if (!ongoing && tag == TAG) paused = false
         val notifications = context.getSystemService(NotificationManager::class.java) ?: return
         if (!Notifications.canPost(context, notifications)) return
         notifications.createNotificationChannel(
@@ -233,7 +237,43 @@ class XferNotification(
                 builder.addAction(Notification.Action.Builder(icon, label, it).build())
             }
         }
-        notifications.notify(tag, NOTICE_ID, builder.build())
+        send(notifications, tag, builder.build(), ongoing)
+    }
+
+    // The batch's own notification shows the newest state only: an outcome that is too early waits, and whatever comes
+    // after it takes its place. Progress is paced by its caller, and a Pause or Resume goes at once.
+    @Synchronized
+    private fun send(
+        notifications: NotificationManager,
+        tag: String,
+        notification: Notification,
+        ongoing: Boolean,
+    ) {
+        if (tag != TAG) {
+            notifications.notify(tag, NOTICE_ID, notification)
+            return
+        }
+        dropPending()
+        val wait = if (ongoing) 0L else pace.wait()
+        if (wait == 0L) {
+            notifications.notify(tag, NOTICE_ID, notification)
+            return
+        }
+        val later =
+            Runnable {
+                synchronized(this) {
+                    pending = null
+                    pace.mark()
+                    notifications.notify(tag, NOTICE_ID, notification)
+                }
+            }
+        pending = later
+        main.postDelayed(later, wait)
+    }
+
+    private fun dropPending() {
+        pending?.let(main::removeCallbacks)
+        pending = null
     }
 
     private companion object {
