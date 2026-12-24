@@ -3,6 +3,7 @@ using System.Text;
 using System.Threading.Channels;
 using Edgepad.Net;
 using Edgepad.Trust;
+using Xunit;
 
 namespace Edgepad.Tests;
 

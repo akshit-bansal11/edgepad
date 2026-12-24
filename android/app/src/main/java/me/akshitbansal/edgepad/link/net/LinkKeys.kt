@@ -144,8 +144,9 @@ class LinkKeys(
         pairingKey: ByteArray,
     ) = commit(prefs.edit().putString(entry(laptopId), seal(wrapper, laptopId, pairingKey)))
 
-    override fun forget(laptopId: ByteArray) =
+    override fun forget(laptopId: ByteArray) {
         commit(prefs.edit().remove(entry(laptopId)).remove(relayEntry(laptopId)))
+    }
 
     override fun relayAddress(laptopId: ByteArray): String? =
         unseal(wrapper, relayAad(laptopId), prefs.getString(relayEntry(laptopId), null))?.toString(Charsets.US_ASCII)
