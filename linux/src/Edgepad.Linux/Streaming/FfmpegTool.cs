@@ -51,7 +51,12 @@ internal static class FfmpegTool
             Environment.GetEnvironmentVariable,
             name => OnPath(Environment.GetEnvironmentVariable("PATH"), name, File.Exists),
             (file, arguments) => Proc.Run(file, arguments, ProbeLimit),
-            Directory.Exists("/dev/dri") ? [.. Directory.EnumerateFiles("/dev/dri", "renderD*").Order()] : []);
+            Directory.Exists("/dev/dri") ? [.. Directory.EnumerateFiles("/dev/dri", "renderD*").Order()] : [],
+            () =>
+            {
+                using var state = new ScreenLock();
+                return state.Known();
+            });
         Log.Write(offer.Unavailable is null ? $"The screen view uses ffmpeg's {offer.Encoder!.Name}" : $"No screen view: {offer.Unavailable}");
         return offer;
     }
@@ -71,9 +76,11 @@ internal static class FfmpegTool
         Func<string, string?> env,
         Func<string, string?> find,
         Func<string, IReadOnlyList<string>, ProcResult?> run,
-        IReadOnlyList<string> renderNodes)
+        IReadOnlyList<string> renderNodes,
+        Func<bool> lockKnown)
     {
-        if (!OnX11(env))
+        // Without logind's word on the lock every view would only ever say "locked".
+        if (!OnX11(env) || !lockKnown())
         {
             return ScreenOffer.Unsupported;
         }
@@ -134,16 +141,20 @@ internal static class FfmpegTool
 
     private static string Upload(FfmpegEncoder encoder) => encoder.Name == Vaapi ? ",hwupload" : "";
 
-    // No B-frames, a key frame every 10 s, a delimiter before every access unit.
+    // Baseline, no B-frames, a key frame every 10 s.
     private static string[] Encode(FfmpegEncoder encoder, int bitrate) =>
     [
         "-c:v", encoder.Name,
+        "-profile:v", encoder.Name == Vaapi ? "constrained_baseline" : "baseline",
         "-bf", "0",
         "-g", Number(Fps * 10),
         "-b:v", Number(bitrate),
         "-maxrate", Number(bitrate),
         "-bufsize", Number(bitrate / 2),
-        "-aud", "1",
+
+        // A delimiter before every access unit. Added here, not by the encoder (-aud), as some drivers write none, and
+        // FFmpeg 6 and later insert one even where there is one.
+        "-bsf:v", "h264_metadata=aud=insert",
 
         // NVENC otherwise holds pictures back.
         .. encoder.Name == Nvenc ? new[] { "-rc", "cbr", "-delay", "0", "-zerolatency", "1" } : [],

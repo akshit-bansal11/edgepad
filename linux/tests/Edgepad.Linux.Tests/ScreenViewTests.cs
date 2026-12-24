@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.Drawing;
+using Avalonia.Controls;
+using Edgepad.Ui;
 using Edgepad.Bluetooth;
 using Edgepad.Native;
 using Edgepad.Platform;
@@ -73,17 +75,17 @@ public sealed class ScreenViewTests
     [Fact]
     public void WaylandIsUnsupportedWithoutRunningAnything() => Assert.Equal(
         ScreenOffer.Unsupported,
-        FfmpegTool.Probe(Env(":0", "wayland-0", null), _ => throw new InvalidOperationException(), (_, _) => throw new InvalidOperationException(), []));
+        FfmpegTool.Probe(Env(":0", "wayland-0", null), _ => throw new InvalidOperationException(), (_, _) => throw new InvalidOperationException(), [], () => true));
 
     [Fact]
     public void NoFfmpegNoCaptureDeviceAndNoWorkingEncoderAreAllNoTool()
     {
         var x11 = Env(":0", null, "x11");
-        Assert.Equal(ScreenOffer.NoTool, FfmpegTool.Probe(x11, _ => null, (_, _) => null, []));
-        Assert.Equal(ScreenOffer.NoTool, FfmpegTool.Probe(x11, n => "/bin/" + n, (_, _) => new ProcResult(0, " D lavfi"), []));
+        Assert.Equal(ScreenOffer.NoTool, FfmpegTool.Probe(x11, _ => null, (_, _) => null, [], () => true));
+        Assert.Equal(ScreenOffer.NoTool, FfmpegTool.Probe(x11, n => "/bin/" + n, (_, _) => new ProcResult(0, " D lavfi"), [], () => true));
         Assert.Equal(
             ScreenOffer.NoTool,
-            FfmpegTool.Probe(x11, n => "/bin/" + n, (_, a) => new ProcResult(a.Contains("-devices") ? 0 : 1, " D x11grab"), ["/dev/dri/renderD128"]));
+            FfmpegTool.Probe(x11, n => "/bin/" + n, (_, a) => new ProcResult(a.Contains("-devices") ? 0 : 1, " D x11grab"), ["/dev/dri/renderD128"], () => true));
     }
 
     [Theory]
@@ -97,7 +99,8 @@ public sealed class ScreenViewTests
             (_, a) => new ProcResult(
                 a.Contains("-devices") || a.Contains("-version") || a.Contains(working ?? "h264_nvenc") ? 0 : 1,
                 " D x11grab"),
-            ["/dev/dri/renderD128", "/dev/dri/renderD129"]);
+            ["/dev/dri/renderD128", "/dev/dri/renderD129"],
+            () => true);
 
         Assert.Equal(new ScreenOffer(null, "/bin/ffmpeg", "/bin/setpriv", new FfmpegEncoder(name, device)), offer);
     }
@@ -110,8 +113,8 @@ public sealed class ScreenViewTests
 
         Assert.Equal(
             "-hide_banner -nostdin -loglevel error -vaapi_device /dev/dri/renderD128 -f x11grab -framerate 30 -video_size 2560x1440 -i :0+1920,0 "
-            + "-vf scale=w=1920:h=1080:out_color_matrix=bt709:out_range=tv,format=nv12,hwupload -c:v h264_vaapi -bf 0 -g 300 "
-            + "-b:v 6000000 -maxrate 6000000 -bufsize 3000000 -aud 1 -colorspace bt709 -color_range tv -flush_packets 1 -f h264 pipe:1",
+            + "-vf scale=w=1920:h=1080:out_color_matrix=bt709:out_range=tv,format=nv12,hwupload -c:v h264_vaapi -profile:v constrained_baseline -bf 0 -g 300 "
+            + "-b:v 6000000 -maxrate 6000000 -bufsize 3000000 -bsf:v h264_metadata=aud=insert -colorspace bt709 -color_range tv -flush_packets 1 -f h264 pipe:1",
             args);
     }
 
@@ -122,24 +125,74 @@ public sealed class ScreenViewTests
             new FfmpegEncoder("h264_nvenc", null), ":1", new Rectangle(0, 0, 1280, 700), (1280, 700), 1_500_000));
 
         Assert.Contains("-rc cbr -delay 0 -zerolatency 1", args, StringComparison.Ordinal);
+        Assert.Contains("-profile:v baseline ", args, StringComparison.Ordinal);
+        Assert.DoesNotContain("-aud", args, StringComparison.Ordinal);
         Assert.Contains("out_color_matrix=bt601", args, StringComparison.Ordinal);
         Assert.DoesNotContain("hwupload", args, StringComparison.Ordinal);
         Assert.DoesNotContain("vaapi", args, StringComparison.Ordinal);
     }
 
     [Fact]
-    public void AFullScreenOverrideRedirectWindowAboveTheBarHidesIt()
+    public void AnyMappedWindowAboveTheBarThatCoversItHidesIt()
     {
         var screen = new Rectangle(0, 0, 1920, 1080);
-        var bar = new StackedWindow(2, true, false, new Rectangle(800, 36, 300, 50));
-        var below = new StackedWindow(1, true, true, screen);
-        var menu = new StackedWindow(3, true, true, new Rectangle(0, 0, 200, 400));
-        var locker = new StackedWindow(4, true, true, screen);
+        var box = new Rectangle(800, 36, 300, 50);
+        var bar = new StackedWindow(2, true, box);
+        var below = new StackedWindow(1, true, screen);
+        var menu = new StackedWindow(3, true, new Rectangle(0, 0, 900, 400));
+        var fullScreen = new StackedWindow(4, true, screen);
+        var overlay = new StackedWindow(5, true, screen);
 
-        Assert.False(X11.Covered([below, bar, menu], 2, screen));
-        Assert.True(X11.Covered([below, bar, menu, locker], 2, screen));
-        Assert.False(X11.Covered([bar, locker with { Viewable = false }], 2, screen));
-        Assert.True(X11.Covered([below, menu], 2, screen));
+        Assert.False(X11.Covered([below, bar, menu], 2, box, 0));
+        Assert.True(X11.Covered([below, bar, menu, fullScreen], 2, box, 5));
+        Assert.False(X11.Covered([bar, fullScreen with { Viewable = false }], 2, box, 0));
+        Assert.False(X11.Covered([bar, overlay], 2, box, 5));
+        Assert.True(X11.Covered([bar, overlay], 2, box, 0));
+        Assert.True(X11.Covered([below, menu], 2, box, 0));
+    }
+
+    [Fact]
+    public void PicturesHeldBackAreTimedByTheirCount()
+    {
+        var clock = new CaptureClock(30);
+
+        Assert.Equal(1000, clock.Captured(1000));
+        Assert.Equal(1033, clock.Captured(1200));
+        Assert.Equal(1066, clock.Captured(1600));
+    }
+
+    [Fact]
+    public void AnEarlyPictureMovesTheCountBack()
+    {
+        var clock = new CaptureClock(30);
+
+        Assert.Equal(1300, clock.Captured(1300));
+        Assert.Equal(1310, clock.Captured(1310));
+        Assert.Equal(1343, clock.Captured(1400));
+    }
+
+    [Theory]
+    [InlineData(WindowCloseReason.WindowClosing, true)]
+    [InlineData(WindowCloseReason.Undefined, true)]
+    [InlineData(WindowCloseReason.ApplicationShutdown, false)]
+    [InlineData(WindowCloseReason.OSShutdown, false)]
+    public void ALogoutIsNotHeldUpByTheBar(WindowCloseReason reason, bool stop) =>
+        Assert.Equal(stop, ViewingBar.CloseIsStop(reason));
+
+    [Fact]
+    public void WithoutLogindsAnswerThereIsNoView() => Assert.Equal(
+        ScreenOffer.Unsupported,
+        FfmpegTool.Probe(Env(":0", null, null), _ => throw new InvalidOperationException(), (_, _) => throw new InvalidOperationException(), [], () => false));
+
+    [Fact]
+    public void ASecondDelimiterDoesNotMakeAUnitOfItsOwn()
+    {
+        byte[] doubled = [0, 0, 0, 1, 0x09, 0x10, .. Key, .. Delta, .. Short];
+        var units = new AccessUnits(1024);
+
+        byte[][] got = [.. units.Push(doubled)];
+
+        Assert.Equal([[0, 0, 0, 1, 0x09, 0x10, .. Key], Delta], got);
     }
 
     [Fact]

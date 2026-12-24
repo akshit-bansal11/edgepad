@@ -5,7 +5,7 @@ using Edgepad.Streaming;
 namespace Edgepad.Native;
 
 /// <summary>A child of the root window, bottom to top in the server's order.</summary>
-internal readonly record struct StackedWindow(nuint Id, bool Viewable, bool OverrideRedirect, Rectangle Box);
+internal readonly record struct StackedWindow(nuint Id, bool Viewable, Rectangle Box);
 
 /// <summary>What the screen view asks of the X server: whether its bar is in front of the owner, and pointer moves.</summary>
 internal static partial class X11
@@ -14,7 +14,7 @@ internal static partial class X11
     private const int InputOutput = 1;
     private const long AllDesktops = 0xFFFFFFFF;
 
-    public static BarState Probe(nint display, nuint window, Rectangle screen)
+    public static BarState Probe(nint display, nuint window, Rectangle screen, nuint overlay)
     {
         if (XGetWindowAttributes(display, window, out var bar) == 0)
         {
@@ -31,15 +31,19 @@ internal static partial class X11
         var own = X11Windows.Longs(display, window, XInternAtom(display, "_NET_WM_DESKTOP", 0));
         var elsewhere = current is [var shown, ..]
             && !(own is [var its, ..] && (its == shown || (long)(ulong)its == AllDesktops));
-        var clear = bar.MapState == Viewable && !Covered(Stack(display, root), TopLevel(display, root, window), screen);
+        _ = XTranslateCoordinates(display, window, root, 0, 0, out var left, out var top, out _);
+        var exempt = overlay == 0 ? 0 : TopLevel(display, root, overlay);
+        var clear = bar.MapState == Viewable
+            && !Covered(Stack(display, root), TopLevel(display, root, window), new Rectangle(left, top, bar.Width, bar.Height), exempt);
         return new BarState(true, clear, iconic, elsewhere, screen.Contains(x, y));
     }
 
     /// <summary>
-    /// Whether a full-screen override-redirect window stands above <paramref name="bar"/>, as a screen locker's does; true
-    /// too when the bar is not in the stack at all.
+    /// Whether a window above the bar's covers all of it: a screen locker, or a focused full-screen window, which KWin and
+    /// Xfwm stack over a window kept above. Edgepad's own see-through annotation layer does not count. True too when the
+    /// bar is not in the stack at all.
     /// </summary>
-    internal static bool Covered(IReadOnlyList<StackedWindow> stack, nuint bar, Rectangle screen)
+    internal static bool Covered(IReadOnlyList<StackedWindow> stack, nuint bar, Rectangle box, nuint exempt)
     {
         var at = 0;
         while (at < stack.Count && stack[at].Id != bar)
@@ -47,14 +51,16 @@ internal static partial class X11
             at++;
         }
 
-        return at == stack.Count || stack.Skip(at + 1).Any(w => w.Viewable && w.OverrideRedirect && w.Box.Contains(screen));
+        return at == stack.Count || stack.Skip(at + 1).Any(w => w.Viewable && w.Id != exempt && w.Box.Contains(box));
     }
 
     /// <summary>Puts the pointer at this pixel of the whole X screen.</summary>
     public static void WarpPointer(nint display, int x, int y)
     {
         _ = XWarpPointer(display, 0, XDefaultRootWindow(display), 0, 0, 0, 0, x, y);
-        _ = XFlush(display);
+
+        // A click sent through uinput must not reach the server before the move.
+        _ = XSync(display, 0);
     }
 
     private static List<StackedWindow> Stack(nint display, nuint root)
@@ -72,7 +78,7 @@ internal static partial class X11
                 var id = (nuint)Marshal.ReadIntPtr(children, i * IntPtr.Size);
                 if (XGetWindowAttributes(display, id, out var w) != 0)
                 {
-                    stack.Add(new StackedWindow(id, w.MapState == Viewable && w.Class == InputOutput, w.OverrideRedirect != 0, new Rectangle(w.X, w.Y, w.Width, w.Height)));
+                    stack.Add(new StackedWindow(id, w.MapState == Viewable && w.Class == InputOutput, new Rectangle(w.X, w.Y, w.Width, w.Height)));
                 }
             }
         }
@@ -129,9 +135,6 @@ internal static partial class X11
 
         [FieldOffset(92)]
         public int MapState;
-
-        [FieldOffset(120)]
-        public int OverrideRedirect;
     }
 
     [LibraryImport(Xlib)]
@@ -146,7 +149,7 @@ internal static partial class X11
         nint display, nuint source, nuint destination, int sourceX, int sourceY, uint sourceWidth, uint sourceHeight, int x, int y);
 
     [LibraryImport(Xlib)]
-    private static partial int XFlush(nint display);
+    private static partial int XSync(nint display, int discard);
 
     [LibraryImport(Xlib, StringMarshalling = StringMarshalling.Utf8)]
     private static partial nuint XInternAtom(nint display, string name, int onlyIfExists);

@@ -37,6 +37,13 @@ internal sealed class AccessUnits(int maxLength)
 
             // A four byte start code's leading zero belongs to the unit that begins here.
             var at = scanned > 0 && buffer[scanned - 1] == 0 ? scanned - 1 : scanned;
+            // A delimiter right after a delimiter, before any slice, is part of the same unit.
+            if (started && !Holds(buffer.AsSpan(0, at), 1, Idr))
+            {
+                scanned += 3;
+                continue;
+            }
+
             if (started && at > 0)
             {
                 units.Add(buffer[..at]);
@@ -57,11 +64,13 @@ internal sealed class AccessUnits(int maxLength)
     }
 
     /// <summary>Whether the unit holds an IDR slice, so a decoder can start at it.</summary>
-    public static bool IsKeyframe(ReadOnlySpan<byte> unit)
+    public static bool IsKeyframe(ReadOnlySpan<byte> unit) => Holds(unit, Idr, Idr);
+
+    private static bool Holds(ReadOnlySpan<byte> unit, int type, int or)
     {
         for (var i = 0; i + 3 < unit.Length; i++)
         {
-            if (unit[i] == 0 && unit[i + 1] == 0 && unit[i + 2] == 1 && (unit[i + 3] & 0x1F) == Idr)
+            if (unit[i] == 0 && unit[i + 1] == 0 && unit[i + 2] == 1 && ((unit[i + 3] & 0x1F) == type || (unit[i + 3] & 0x1F) == or))
             {
                 return true;
             }

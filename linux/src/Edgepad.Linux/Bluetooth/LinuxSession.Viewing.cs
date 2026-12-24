@@ -12,6 +12,7 @@ namespace Edgepad.Bluetooth;
 internal sealed partial class LinuxSession
 {
     private const byte ScreenStream = 1;
+    private static readonly TimeSpan RefusalPatience = TimeSpan.FromSeconds(3);
 
     // Under mediaGate: the screen's socket, and the view running on it.
     private readonly Lock mediaGate = new();
@@ -83,6 +84,12 @@ internal sealed partial class LinuxSession
     {
         if (FfmpegTool.Found is not { Unavailable: null } offer)
         {
+            return;
+        }
+
+        if (viewBlocked)
+        {
+            MediaRefusal.Answer(socket.frames, MediaCode.Stopped, RefusalPatience, socket.Dispose);
             return;
         }
 

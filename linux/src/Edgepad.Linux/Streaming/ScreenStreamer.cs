@@ -33,6 +33,8 @@ internal sealed class ScreenStreamer(
     private const int HoldMs = 200;
     private const int StopGraceMs = 1000;
     private const int MaxFailedStarts = 3;
+    private const int RestartMs = 2000;
+    private const int MaxBehindMs = 500;
     private const int FrameHeader = 7;
     private const int UnknownDelay = ushort.MaxValue;
 
@@ -57,13 +59,6 @@ internal sealed class ScreenStreamer(
         }
 
         (maxWidth, maxHeight) = FrameFit.ParseRequest(payload);
-        if (stopped())
-        {
-            // Stop holds for the session: told so, and nothing is started.
-            TrySendState(MediaCode.Stopped);
-            close();
-            return;
-        }
 
         var sender = new Thread(Send) { IsBackground = true, Name = "edgepad-screen" };
         sender.Start();
@@ -176,7 +171,8 @@ internal sealed class ScreenStreamer(
         Rectangle? screen = null;
         var size = (W: 0, H: 0);
         var bitrate = SendWindow.StartBitrate;
-        long nextAlive = 0, lastUnit = 0;
+        long nextAlive = 0, lastUnit = 0, lastStart = 0;
+        var clock = new CaptureClock(FfmpegTool.Fps);
         var failedStarts = 0;
         bool blocked = false, live = false, delivered = false;
 
@@ -194,6 +190,7 @@ internal sealed class ScreenStreamer(
             {
                 source?.Dispose();
                 source = child = null;
+                delivered = false;
             }
         }
 
@@ -201,7 +198,7 @@ internal sealed class ScreenStreamer(
         void Drop()
         {
             Restart();
-            (live, size) = (false, default);
+            (live, size, lastStart) = (false, default, 0);
             platform?.EndView();
         }
 
@@ -255,20 +252,19 @@ internal sealed class ScreenStreamer(
                 }
 
                 blocked = false;
-                var next = window.NextBitrate(now);
+                // ffmpeg started again is a key frame and a new rate, so whatever the phone asks does it only this often.
+                var mayRestart = now - lastStart >= RestartMs;
 
-                // ponytail: a restart costs a key frame, so only a quarter's change is worth one.
-                if (Math.Abs(next - bitrate) >= bitrate / 4)
+                // A higher rate waits for a start that happens anyway.
+                if (source is not null && mayRestart && window.NextBitrate(now) < bitrate)
                 {
-                    bitrate = next;
                     Restart();
                 }
 
-                if (keyAsked)
+                // A capture that has sent nothing yet begins with a key frame anyway.
+                if (keyAsked && (!delivered || mayRestart))
                 {
                     keyAsked = false;
-
-                    // A capture that has sent nothing yet begins with a key frame anyway.
                     if (delivered)
                     {
                         Restart();
@@ -278,7 +274,7 @@ internal sealed class ScreenStreamer(
                 var bounds = screen!.Value;
                 if (source is null)
                 {
-                    if (!window.CanSend)
+                    if (!window.CanSend || now - lastStart < RestartMs)
                     {
                         Thread.Sleep(PollMs);
                         continue;
@@ -295,6 +291,7 @@ internal sealed class ScreenStreamer(
                         SendRecord(MediaType.Config, config);
                     }
 
+                    bitrate = window.NextBitrate(now);
                     var arguments = FfmpegTool.CaptureArguments(offer.Encoder!, Environment.GetEnvironmentVariable("DISPLAY")!, bounds, size, bitrate);
                     lock (childGate)
                     {
@@ -316,8 +313,8 @@ internal sealed class ScreenStreamer(
                     }
 
                     units = new AccessUnits(MediaWire.MaxLength - FrameHeader);
-                    lastUnit = Environment.TickCount64;
-                    delivered = false;
+                    lastUnit = lastStart = Environment.TickCount64;
+                    clock = new CaptureClock(FfmpegTool.Fps);
                 }
 
                 // Every time round, so a view that replaced this one and ended it cannot leave touch with nowhere to go.
@@ -328,15 +325,18 @@ internal sealed class ScreenStreamer(
 
                 foreach (var unit in units.Push(source.Read(TimeSpan.FromMilliseconds(PollMs))))
                 {
-                    var captured = lastUnit = Environment.TickCount64;
+                    var arrived = lastUnit = Environment.TickCount64;
+                    var captured = clock.Captured(arrived);
                     failedStarts = 0;
-                    while (!window.CanSend && !Over && !stopped() && Environment.TickCount64 - captured < HoldMs)
+                    while (!window.CanSend && !Over && !stopped() && Environment.TickCount64 - arrived < HoldMs)
                     {
                         Thread.Sleep(4);
                     }
 
                     // A unit left out breaks every later one up to a key frame: start again once there is room.
-                    if (!window.CanSend || Over || !MayLeave())
+                    // Too far behind the screen (acknowledgements slow, ffmpeg held back): only a new start catches up.
+                    var behind = arrived - captured > MaxBehindMs && arrived - lastStart >= RestartMs;
+                    if (behind || !window.CanSend || Over || !MayLeave())
                     {
                         Restart();
                         break;

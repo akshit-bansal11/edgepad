@@ -61,7 +61,7 @@ internal sealed class ViewingBar(string phone, Action onStop)
         AutomationProperties.SetName(made, watching);
         made.Closing += (_, e) =>
         {
-            if (!dismissed)
+            if (!dismissed && CloseIsStop(e.CloseReason))
             {
                 e.Cancel = true;
                 onStop();
@@ -75,6 +75,10 @@ internal sealed class ViewingBar(string phone, Action onStop)
             Volatile.Write(ref id, (nuint)handle.Handle);
         }
     }
+
+    /// <summary>A close by the owner is Stop; the desktop logging out or the app quitting is let through.</summary>
+    internal static bool CloseIsStop(WindowCloseReason reason) =>
+        reason is not (WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown);
 
     /// <summary>Moves the bar to the screen now being shown.</summary>
     public void Place(Rectangle screen) => Post(() =>
@@ -102,7 +106,7 @@ internal sealed class ViewingBar(string phone, Action onStop)
         }
 
         var bar = Volatile.Read(ref id);
-        return display == 0 || bar == 0 ? default : X11.Probe(display, bar, screen);
+        return display == 0 || bar == 0 ? default : X11.Probe(display, bar, screen, Annotator.OverlayWindow);
     }
 
     /// <summary>Takes the bar down because the viewing ended; from the sending thread, after its last probe.</summary>
