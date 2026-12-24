@@ -7,17 +7,22 @@ import { seconds } from "@/lib/motion";
 
 type CopyState = "idle" | "copied" | "failed";
 
-const MESSAGE: Record<CopyState, string> = {
-  idle: "",
-  copied: "Copied",
-  failed: "Copy failed. Select the text instead.",
-};
-
 /**
  * A button that copies `text` and says how it went: a tick for 1.5 s, or an error icon
  * and message for 4 s, shown and spoken. `label` is its accessible name.
  */
-export function CopyButton({ text, label }: { text: string; label: string }) {
+export function CopyButton({
+  text,
+  label,
+  copied,
+  failed,
+}: {
+  text: string;
+  label: string;
+  copied: string;
+  failed: string;
+}) {
+  const message: Record<CopyState, string> = { idle: "", copied, failed };
   const [state, setState] = useState<CopyState>("idle");
 
   useEffect(() => {
@@ -48,12 +53,12 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
         role="status"
         className={state === "failed" ? "text-destructive text-[0.8125rem]" : "sr-only"}
       >
-        {MESSAGE[state]}
+        {message[state]}
       </span>
       <button
         type="button"
         onClick={() => void copy()}
-        aria-label={`Copy ${label}`}
+        aria-label={label}
         className="press text-dim hover:text-foreground hover:bg-faint grid size-11 place-items-center rounded-xl transition-colors"
       >
         <AnimatePresence mode="wait" initial={false}>

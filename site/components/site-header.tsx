@@ -7,7 +7,7 @@ import { GithubMark } from "@/components/icons/github";
 import { LanguageMenu } from "@/components/language-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { getDictionary } from "@/i18n/dictionaries";
+import { getDictionary, getDocs } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/languages";
 import { type LocalizedPath, localeHref } from "@/i18n/routing";
 import { DISCORD, type NavGroup, REPO } from "@/lib/nav";
@@ -63,6 +63,8 @@ export function SiteHeader({
 }) {
   const docs = variant === "docs";
   const t = getDictionary(lang);
+  // The search dialog speaks the page's language; an English-only page's is English.
+  const d = getDocs(lang);
   const home = localeHref(lang, "/");
   const get = localeHref(lang, "/#get");
   const other = docs ? home : localeHref(lang, "/docs");
@@ -117,7 +119,22 @@ export function SiteHeader({
             </nav>
           )}
 
-          {docs ? <DocsSearch /> : null}
+          {docs ? (
+            <DocsSearch
+              lang={lang}
+              text={{
+                button: d["docs.shell.search"],
+                title: d["docs.shell.searchTitle"],
+                placeholder: d["docs.shell.searchPlaceholder"],
+                idle: d["docs.shell.searchIdle"],
+                loading: d["docs.shell.searchLoading"],
+                unavailable: d["docs.shell.searchUnavailable"],
+                none: d["docs.shell.searchNone"],
+                count: d["docs.shell.searchCount"],
+                close: d["docs.shell.searchClose"],
+              }}
+            />
+          ) : null}
 
           <Button asChild size="sm" variant="ghost" className="hidden sm:inline-flex">
             <Link href={other}>{docs ? t["header.home"] : t["header.docs"]}</Link>

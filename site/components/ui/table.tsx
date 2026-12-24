@@ -5,7 +5,14 @@ import { cn } from "@/lib/utils";
  * A table is the one thing allowed to be wider than the page, so each one carries its
  * own horizontal scroll container rather than letting the body scroll sideways.
  */
-export function Table({ className, ...props }: ComponentProps<"table">) {
+export function Table({
+  className,
+  label,
+  ...props
+}: ComponentProps<"table"> & {
+  /** The name of the region that scrolls. */
+  label: string;
+}) {
   return (
     // A named section is a region; focusable so a keyboard can scroll it. biome.json
     // allows the tabIndex for this file only. The card surface sits on the wrapper so
@@ -13,7 +20,7 @@ export function Table({ className, ...props }: ComponentProps<"table">) {
     <div className="bg-card shadow-card w-full overflow-hidden rounded-[var(--radius-card)]">
       <section
         tabIndex={0}
-        aria-label="Table, scrolls sideways"
+        aria-label={label}
         className="scroll-fade-x w-full overflow-x-auto"
       >
         <table
