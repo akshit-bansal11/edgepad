@@ -18,6 +18,18 @@ const PATTERNS = [
   ["Anthropic key", /\bsk-ant-[A-Za-z0-9_-]{20,}\b/],
 ];
 
+// Writes a line for each pattern the text holds, "<subject> like a <name>", and returns how many it wrote.
+function report(text, subject) {
+  let found = 0;
+  for (const [name, pattern] of PATTERNS) {
+    if (pattern.test(text)) {
+      process.stderr.write(`${subject} like a ${name}\n`);
+      found += 1;
+    }
+  }
+  return found;
+}
+
 function scanTracked() {
   const files = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
     .split("\0")
@@ -33,12 +45,7 @@ function scanTracked() {
     }
     // A binary file has no readable secrets worth a regex: skip what holds NUL.
     if (text.includes("\0")) continue;
-    for (const [name, pattern] of PATTERNS) {
-      if (pattern.test(text)) {
-        process.stderr.write(`${file}: looks like a ${name}\n`);
-        found += 1;
-      }
-    }
+    found += report(text, `${file}: looks`);
   }
 
   if (found > 0) process.exit(1);
@@ -67,12 +74,7 @@ async function scanHistory() {
     if (line.startsWith("diff ")) inHunk = false;
     else if (line.startsWith("@@")) inHunk = true;
     if (!inHunk || !line.startsWith("+")) continue;
-    for (const [name, pattern] of PATTERNS) {
-      if (pattern.test(line)) {
-        process.stderr.write(`commit ${commit}: an added line looks like a ${name}\n`);
-        found += 1;
-      }
-    }
+    found += report(line, `commit ${commit}: an added line looks`);
   }
   const code = await new Promise((resolve) => git.on("close", resolve));
   if (code !== 0) {
