@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "check": "biome check --write . && eslint . && tsc --noEmit",
     "check:ci": "biome ci . && eslint . && tsc --noEmit",
+    "i18n:check": "node scripts/i18n-check.mjs",
     "preview": "npx --yes serve out"
   },
   "dependencies": {

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { DocsShell } from "@/components/docs-shell";
+import { socialImage } from "@/components/root-document";
 import { DevelopingSections } from "@/components/sections/developing";
 import { InternalsSections } from "@/components/sections/internals";
-import { DEV_NAV, SOCIAL_IMAGE } from "@/lib/nav";
+import { DEV_NAV } from "@/lib/nav";
 import { loadProtocol } from "@/lib/protocol";
 
 const TITLE = "Edgepad developer documentation";
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
     type: "website",
     url: "/docs/developers",
     siteName: "Edgepad",
-    images: [SOCIAL_IMAGE],
+    images: [socialImage("en")],
   },
 };
 
