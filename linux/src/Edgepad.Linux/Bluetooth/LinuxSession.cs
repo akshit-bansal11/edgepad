@@ -147,8 +147,8 @@ internal sealed partial class LinuxSession : IDisposable
     /// <summary>The phone's address, as the log and the trust file name it.</summary>
     public string Address { get; }
 
-    /// <summary>The connected phone's session, which may have taken this one's place.</summary>
-    public Func<LinuxSession?>? Current { get; set; }
+    /// <summary>The connected phone's session if the address is its phone, never a guest's (<see cref="Admission{T}.Primary"/>).</summary>
+    public Func<string, LinuxSession?>? Primary { get; set; }
 
     public void Start() => thread.Start();
 
@@ -755,7 +755,7 @@ internal sealed partial class LinuxSession : IDisposable
                 {
                     // Stop is pressed on the new session, whose own queue does not hold this batch.
                     waiting = mine;
-                    return Current?.Invoke() is { } now && now != old && now.Address == old.Address && now.PhoneTakesStop ? now : null;
+                    return Primary?.Invoke(old.Address) is { } now && now != old && now.PhoneTakesStop ? now : null;
                 },
                 cancel);
         }

@@ -138,7 +138,7 @@ internal sealed partial class SessionHost(
                 },
                 OnSessionEnded,
                 LiveFor);
-            session.Current = Live;
+            session.Primary = admission.Primary;
 
             // CONTROL 15, only where this laptop can lock, and only from the connected phone: never from a candidate or a
             // replaced one still unwinding.

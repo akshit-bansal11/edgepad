@@ -346,11 +346,11 @@ internal sealed class SessionHost(
                 CancellationToken.None);
     }
 
-    // The same phone's link after `old`, once it has said what it takes.
+    // The same phone's link after `old`, once it has said what it takes. Primary, so never a guest's: a guest gets no file.
     private Session? Successor(Session old)
     {
-        var now = Live();
-        return now is not null && now != old && now.Address == old.Address && now.PhoneTakesStop ? now : null;
+        var now = admission.Primary(old.Address);
+        return now is not null && now != old && now.PhoneTakesStop ? now : null;
     }
 
     /// <summary>True when the connected phone named FEATURE folders; false with no phone.</summary>
