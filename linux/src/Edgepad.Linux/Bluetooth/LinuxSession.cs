@@ -256,7 +256,7 @@ internal sealed class LinuxSession : IDisposable
                 folderAnnounced: LinuxTransfers.OnFolder);
             dispatcher.Transfers = incoming;
             receiver = incoming;
-            var outgoing = new TransferSender(SendTransfer, link.Kind, () => dispatcher.LastInputMs, ended.Token, pausedChanged: LinuxTransfers.OnPaused, onBulkSocket: OnBulkSocket, bigFiles: () => dispatcher.BigFilesOn);
+            var outgoing = new TransferSender(SendTransfer, link.Kind, () => dispatcher.LastInputMs, ended.Token, pausedChanged: LinuxTransfers.OnPaused, onBulkSocket: OnBulkSocket, bigFiles: () => dispatcher.BigFilesOn, sendBulk: SendTransferBytes);
             dispatcher.Sending = outgoing;
             fileSender = outgoing;
 
@@ -536,9 +536,10 @@ internal sealed class LinuxSession : IDisposable
             every: TimeSpan.FromSeconds(5),
             held: () => live.ReceiveHeld || live.SendHeld,
             heldLimit: TransferLimits.HeldSocketCap);
+        var reader = new TransferReader(frames.Input);
         while (true)
         {
-            var frame = frames.ReadFrame();
+            var frame = reader.Read();
             silence.Touch();
             if (!Handshake.IsLegalOnBulk(frame))
             {
@@ -697,7 +698,26 @@ internal sealed class LinuxSession : IDisposable
             bulk = bulkOwner;
         }
 
-        (bulk is { bulkLive: true } ? bulk.frames : frames).Send(frame);
+        BulkFallback.Send(bulk is { bulkLive: true } ? bulk.frames : null, frames, to => to.Send(frame), () => DropBulk(bulk!));
+    }
+
+    // A transfer socket that would not take a write: no more goes on it, and closing it ends its read loop.
+    private static void DropBulk(LinuxSession bulk)
+    {
+        bulk.bulkLive = false;
+        bulk.Dispose();
+    }
+
+    // A batch of chunks, the way SendTransfer goes.
+    private void SendTransferBytes(ReadOnlyMemory<byte> bytes)
+    {
+        LinuxSession? bulk;
+        lock (bulkGate)
+        {
+            bulk = bulkOwner;
+        }
+
+        BulkFallback.Send(bulk is { bulkLive: true } ? bulk.frames : null, frames, to => to.SendRaw(bytes.Span), () => DropBulk(bulk!));
     }
 
     private bool OnBulkSocket()

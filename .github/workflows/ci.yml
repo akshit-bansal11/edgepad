@@ -30,6 +30,8 @@ jobs:
     if: needs.changes.outputs.apps == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      EDGEPAD_THROUGHPUT_LOG: ${{ github.workspace }}/throughput.log
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,6 +45,10 @@ jobs:
       # The same script as the local gate, in its non-mutating mode.
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only android
+      - name: Transfer throughput
+        if: always()
+        shell: bash
+        run: cat "$EDGEPAD_THROUGHPUT_LOG"
       - name: Build APKs
         working-directory: android
         run: ./gradlew --no-daemon assembleDirectDebug assembleStoreDebug
@@ -72,6 +78,8 @@ jobs:
     if: needs.changes.outputs.apps == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      EDGEPAD_THROUGHPUT_LOG: ${{ github.workspace }}/throughput.log
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -84,6 +92,10 @@ jobs:
           cache-dependency-path: '**/packages.lock.json'
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only core
+      - name: Transfer throughput
+        if: always()
+        shell: bash
+        run: cat "$EDGEPAD_THROUGHPUT_LOG"
       # The tests pin their culture, so a desktop in another language must not change a result (issue #126). Running them
       # once in a French locale is what keeps that true.
       - name: Tests in a French locale
@@ -255,6 +267,8 @@ jobs:
     if: needs.changes.outputs.apps == 'true'
     runs-on: macos-latest
     timeout-minutes: 25
+    env:
+      EDGEPAD_THROUGHPUT_LOG: ${{ github.workspace }}/throughput.log
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -264,6 +278,10 @@ jobs:
         run: pwsh scripts/resx-to-lproj.ps1
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only macos
+      - name: Transfer throughput
+        if: always()
+        shell: bash
+        run: cat "$EDGEPAD_THROUGHPUT_LOG"
       # Nobody working on this repo from Windows or Linux can run swift format, so a red lint step hands
       # back the fix: what the formatter would have changed, as a patch to apply with `git apply`.
       - name: Write the formatting fix as a patch

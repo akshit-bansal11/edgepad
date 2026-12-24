@@ -27,9 +27,10 @@ internal sealed partial class Session
             every: TimeSpan.FromSeconds(5),
             held: () => live.ReceiveHeld || live.SendHeld,
             heldLimit: TransferLimits.HeldSocketCap);
+        var reader = new TransferReader(frames.Input);
         while (true)
         {
-            var frame = frames.ReadFrame();
+            var frame = reader.Read();
             silence.Touch();
             if (!Handshake.IsLegalOnBulk(frame))
             {
@@ -158,7 +159,26 @@ internal sealed partial class Session
             bulk = bulkOwner;
         }
 
-        (bulk is { bulkLive: true } ? bulk.frames : frames).Send(frame);
+        BulkFallback.Send(bulk is { bulkLive: true } ? bulk.frames : null, frames, to => to.Send(frame), () => DropBulk(bulk!));
+    }
+
+    // A transfer socket that would not take a write: no more goes on it, and closing it ends its read loop.
+    private static void DropBulk(Session bulk)
+    {
+        bulk.bulkLive = false;
+        bulk.Dispose();
+    }
+
+    // A batch of chunks, the way SendTransfer goes.
+    private void SendTransferBytes(ReadOnlyMemory<byte> bytes)
+    {
+        Session? bulk;
+        lock (watchGate)
+        {
+            bulk = bulkOwner;
+        }
+
+        BulkFallback.Send(bulk is { bulkLive: true } ? bulk.frames : null, frames, to => to.SendRaw(bytes.Span), () => DropBulk(bulk!));
     }
 
     private bool OnBulkSocket()

@@ -95,7 +95,7 @@ internal sealed partial class Session
         dispatcher.Transfers = incoming;
         receiver = incoming;
         var outgoing = new TransferSender(
-            SendTransfer, link.Kind, () => dispatcher.LastInputMs, ended.Token, pausedChanged: held => onTransferPaused?.Invoke(true, held), onBulkSocket: OnBulkSocket, bigFiles: () => dispatcher.BigFilesOn);
+            SendTransfer, link.Kind, () => dispatcher.LastInputMs, ended.Token, pausedChanged: held => onTransferPaused?.Invoke(true, held), onBulkSocket: OnBulkSocket, bigFiles: () => dispatcher.BigFilesOn, sendBulk: SendTransferBytes);
         dispatcher.Sending = outgoing;
         sender = outgoing;
 

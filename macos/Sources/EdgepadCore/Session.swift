@@ -658,6 +658,7 @@ public final class Session {
         dispatcher.sending?.output = { [weak self] frame in self?.sendTransfer(frame) ?? false }
         dispatcher.sending?.backlog = { [weak self] in self?.bulk?.backlog ?? self?.transport.backlog ?? 0 }
         dispatcher.sending?.onBulkSocket = { [weak self] in self?.bulk != nil }
+        dispatcher.sending?.outputBulk = { [weak self] bytes in self?.sendTransfer(bytes: bytes) ?? false }
         dispatcher.padStatusReply = { [weak self] status in
             self?.send(.text(kind: TextKind.padStatus.rawValue, value: status))
         }
@@ -1095,18 +1096,28 @@ public final class Session {
 
     /// Everything this Mac says about a file goes down the transfer socket while one is attached, else the control one.
     private func sendTransfer(_ frame: Frame) -> Bool {
-        if let bulk {
-            return bulk.send(frame)
+        sendTransfer(bytes: FrameCodec.encode(frame))
+    }
+
+    /// Whole encoded frames, as `sendTransfer`. A transfer socket that will not take them closes, and they go on the
+    /// control link: the phone takes chunks from either by their offset.
+    private func sendTransfer(bytes: [UInt8]) -> Bool {
+        if let bulk, bulk.sendRaw(bytes) {
+            return true
         }
         guard !isEnded else { return false }
-        send(frame)
+        write(bytes)
         return !isEnded
     }
 
     /// A send that finds the link dead ends the session, so nothing after it writes to a closed link.
     private func send(_ frame: Frame) {
+        write(FrameCodec.encode(frame))
+    }
+
+    private func write(_ bytes: [UInt8]) {
         guard !isEnded else { return }
-        if !transport.send(FrameCodec.encode(frame)) {
+        if !transport.send(bytes) {
             Log.write("Session with \(address) ended: the link stopped taking data")
             end()
         }

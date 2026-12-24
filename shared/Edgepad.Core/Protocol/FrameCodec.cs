@@ -101,6 +101,50 @@ internal static class FrameCodec
         return buffer[..Encode(frame, buffer)];
     }
 
+    /// <summary>
+    /// One XFER_CHUNK written straight into <paramref name="dest"/>, with no frame or array of its own, the bytes
+    /// <see cref="Encode(Frame, Span{byte})"/> writes. Returns the length written.
+    /// </summary>
+    public static int PutXferChunk(Span<byte> dest, byte id, ulong offset, ReadOnlySpan<byte> data)
+    {
+        RequireXferId(id);
+        if (data.Length is < 1 or > MaxXferChunkBytes)
+        {
+            throw new ArgumentException($"A transfer chunk is 1 to {MaxXferChunkBytes} bytes", nameof(data));
+        }
+
+        dest[0] = XferChunkType;
+        dest[1] = id;
+        dest[2] = (byte)(XferNumberBytes + data.Length);
+        BinaryPrimitives.WriteUInt64LittleEndian(dest[(1 + TextHeaderLength)..], offset);
+        data.CopyTo(dest[(1 + TextHeaderLength + XferNumberBytes)..]);
+        return 1 + TextHeaderLength + XferNumberBytes + data.Length;
+    }
+
+    /// <summary>
+    /// Whether <paramref name="bytes"/> starts with a whole, well-formed XFER_CHUNK, read without decoding it into a
+    /// frame: <paramref name="data"/> points into <paramref name="bytes"/> and <paramref name="size"/> is the frame's length.
+    /// False for anything else, which <see cref="Decode"/> then takes or refuses.
+    /// </summary>
+    public static bool TryXferChunk(ReadOnlySpan<byte> bytes, out byte id, out ulong offset, out ReadOnlySpan<byte> data, out int size)
+    {
+        id = 0;
+        offset = 0;
+        data = default;
+        size = 0;
+        const int Head = 1 + TextHeaderLength;
+        if (bytes.Length < Head || bytes[0] != XferChunkType || bytes[1] == 0 || bytes[2] <= XferNumberBytes || bytes.Length < Head + bytes[2])
+        {
+            return false;
+        }
+
+        id = bytes[1];
+        size = Head + bytes[2];
+        offset = BinaryPrimitives.ReadUInt64LittleEndian(bytes[Head..]);
+        data = bytes[(Head + XferNumberBytes)..size];
+        return true;
+    }
+
     /// <summary>Writes the frame into <paramref name="dest"/> and returns the number of bytes written.</summary>
     public static int Encode(Frame frame, Span<byte> dest)
     {
@@ -251,18 +295,7 @@ internal static class FrameCodec
                 BinaryPrimitives.WriteUInt64LittleEndian(dest[(1 + TextHeaderLength)..], f.Size);
                 return 1 + TextHeaderLength + XferNumberBytes + xferNameBytes;
             case XferChunk f:
-                RequireXferId(f.Id);
-                if (f.Data.Length is < 1 or > MaxXferChunkBytes)
-                {
-                    throw new ArgumentException($"A transfer chunk is 1 to {MaxXferChunkBytes} bytes", nameof(frame));
-                }
-
-                dest[0] = XferChunkType;
-                dest[1] = f.Id;
-                dest[2] = (byte)(XferNumberBytes + f.Data.Length);
-                BinaryPrimitives.WriteUInt64LittleEndian(dest[(1 + TextHeaderLength)..], f.Offset);
-                f.Data.CopyTo(dest[(1 + TextHeaderLength + XferNumberBytes)..]);
-                return 1 + TextHeaderLength + XferNumberBytes + f.Data.Length;
+                return PutXferChunk(dest, f.Id, f.Offset, f.Data);
             case XferEnd f:
                 RequireXferId(f.Id);
                 if (f.Sha256.Length != Sha256Bytes)

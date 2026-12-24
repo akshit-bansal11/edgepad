@@ -41,10 +41,16 @@ class BulkSocket(
     private val onFrame: (Frame) -> Unit,
     private val port: Int = LINK_PORT,
     private val initiator: LinkInitiator = LinkInitiator(),
+    private val connectTimeoutMs: Int = CONNECT_TIMEOUT_MS,
+    private val ackTimeoutMs: Int = ACK_TIMEOUT_MS,
+    // Told on the reading thread once the socket has ended, however it did.
+    private val onClosed: () -> Unit = {},
 ) : Closeable {
     private val lock = Any()
 
     @Volatile private var socket: Socket? = null
+
+    @Volatile private var wroteAt = 0L
 
     // What [writer] writes through: chunks gather here and go out in one record of up to [WRITE_BUFFER_BYTES], not one
     // record and one system call each. Anything else flushes it, and so does [flush], which the sender calls before it
@@ -54,7 +60,10 @@ class BulkSocket(
     /** True between an [open] that worked and the socket closing or breaking: [writer] then sends on this socket. */
     val isOpen: Boolean get() = buffered != null
 
-    /** Opens the socket and waits up to [ACK_TIMEOUT_MS] for HELLO_ACK. Blocks: never on the main thread. */
+    /** Open, and written to lately enough that the laptop, which closes a silent socket after 30 s, still has it. */
+    val isFresh: Boolean get() = isOpen && System.nanoTime() - wroteAt < FRESH_NANOS
+
+    /** Opens the socket and waits up to [ackTimeoutMs] for HELLO_ACK. Blocks: never on the main thread. */
     fun open(): Boolean {
         if (transport == Transport.BLUETOOTH) return false
         val stored = keys()
@@ -62,12 +71,12 @@ class BulkSocket(
         val s = Socket()
         try {
             socket = s
-            s.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)
+            s.connect(InetSocketAddress(host, port), connectTimeoutMs)
             s.tcpNoDelay = true
             // As on the control link, so a laptop that sleeps fails a blocked write instead of holding it for minutes.
             s.keepAlive = true
             TcpTransport.shortenKeepAlive(s)
-            s.soTimeout = ACK_TIMEOUT_MS
+            s.soTimeout = ackTimeoutMs
             val input = s.getInputStream()
             val output = s.getOutputStream()
             val result =
@@ -80,10 +89,12 @@ class BulkSocket(
             if (result.status != LinkWire.STATUS_OK || opened == null) return fail()
             opened.output.write(FrameCodec.encode(Frame.BulkHello(ProtocolConstants.VERSION)))
             opened.output.flush()
-            val reader = DataInputStream(opened.input)
-            if (readFrame(reader) !is Frame.HelloAck) return fail()
+            val answer = FrameCodec.read(DataInputStream(opened.input), CLOSED)
+            if (answer !is Frame.HelloAck) return fail()
             s.soTimeout = 0
+            wroteAt = System.nanoTime()
             buffered = BufferedOutputStream(opened.output, WRITE_BUFFER_BYTES)
+            val reader = ChunkReader(opened.input, CLOSED)
             thread(name = "edgepad-bulk", priority = Thread.MIN_PRIORITY) { readLoop(reader) }
             return true
         } catch (e: IOException) {
@@ -107,6 +118,7 @@ class BulkSocket(
                             out.write(FrameCodec.encode(frame))
                             // A chunk waits for the next one; every other frame, and every wait, pushes the lot out.
                             if (frame !is Frame.XferChunk) out.flush()
+                            wroteAt = System.nanoTime()
                         }
                         true
                     } catch (e: IOException) {
@@ -115,6 +127,26 @@ class BulkSocket(
                     }
             if (!sent) fallback(frame)
         }
+
+    /**
+     * Writes [length] bytes of whole frames, built by the caller, and pushes them out; blocks while the socket is full,
+     * which paces the sender. Nothing is written when the socket is not up, and a failed write closes it.
+     */
+    fun writeRaw(
+        frames: ByteArray,
+        length: Int,
+    ) {
+        val out = synchronized(lock) { buffered } ?: return
+        try {
+            synchronized(lock) {
+                out.write(frames, 0, length)
+                out.flush()
+                wroteAt = System.nanoTime()
+            }
+        } catch (e: IOException) {
+            close()
+        }
+    }
 
     /** Sends what [writer] has gathered. Safe when nothing is open or nothing waits. */
     fun flush() {
@@ -144,6 +176,7 @@ class BulkSocket(
         output: OutputStream,
     ) {
         socket = open
+        wroteAt = System.nanoTime()
         buffered = BufferedOutputStream(output, WRITE_BUFFER_BYTES)
     }
 
@@ -165,9 +198,9 @@ class BulkSocket(
         return false
     }
 
-    private fun readLoop(input: DataInputStream) {
+    private fun readLoop(reader: ChunkReader) {
         try {
-            while (true) onFrame(readFrame(input))
+            while (true) onFrame(reader.read())
         } catch (e: IOException) {
             // The transfer's end, or a socket that broke: the next write falls back to the control link.
             close()
@@ -176,14 +209,14 @@ class BulkSocket(
             // process dying on a thread nothing watches.
             close()
         }
+        onClosed()
     }
-
-    private fun readFrame(input: DataInputStream): Frame =
-        FrameCodec.read(input, "The laptop closed the transfer socket")
 
     private companion object {
         const val CONNECT_TIMEOUT_MS = 3_000
         const val ACK_TIMEOUT_MS = 10_000
         const val WRITE_BUFFER_BYTES = 16 * 1024
+        const val FRESH_NANOS = 25_000_000_000L
+        const val CLOSED = "The laptop closed the transfer socket"
     }
 }

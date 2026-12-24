@@ -420,9 +420,11 @@ A transfer held for 10 minutes ends as CANCELLED, the part kept: the receiver se
 
 ## The second socket
 
-A phone on the network may open a second TCP connection to the laptop for file transfers, so a large file does not queue behind input on the first. It runs the same link layer (EDGL1, below) and its first frame is BULK_HELLO, `0x05`, HELLO's shape: the magic `EDGP` and the protocol version.
+A phone on the network may open a second TCP connection to the laptop for file transfers, so a large file does not queue behind input on the first. It opens it to send, and, when an XFER_BEGIN arrives on the first connection, before it answers READY, so that READY and every later status of that file go on the second and the sender sends the chunks there. It runs the same link layer (EDGL1, below) and its first frame is BULK_HELLO, `0x05`, HELLO's shape: the magic `EDGP` and the protocol version.
 
 **The rule: BULK_HELLO can only attach.** It never creates a session, never replaces one and never admits a phone. It asks no trust question and no PIN, and it does not change the connected phone or the laptop's status. The laptop answers HELLO_ACK only when a phone session is live right now, over the same link, and otherwise closes the socket without a word; it also closes on a version it does not speak. Trust and the PIN were passed by the session it attaches to. After the HELLO_ACK the socket carries XFER_BEGIN, XFER_CHUNK, XFER_END and XFER_STATUS and nothing else: any other frame, and a second BULK_HELLO, close it. It ends with the session it belongs to. A phone with no second socket (Bluetooth has none) sends the same four frames on its first stream, where they are paced as the blob frames are so input still goes out between chunks.
+
+Each end sends what it says about a file on the second socket while one is attached, else on the first; a file may move from one to the other in the middle. A second socket that will not take a write is closed, and the frame goes on the first. A receiver that loses the socket in the middle of a file sends XFER_STATUS PROGRESS with the bytes it holds on the first, and the sender goes back there. A phone does not close a socket it has received a file on: the laptop does, by the 30 second rule.
 
 ## Update verification
 
