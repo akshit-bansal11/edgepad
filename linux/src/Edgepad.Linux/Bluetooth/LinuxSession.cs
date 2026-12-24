@@ -326,7 +326,25 @@ internal sealed class LinuxSession : IDisposable
 
             // The dashboard: one host per phone, which samples, reads or polls nothing until the phone's DASH_WATCH asks, and with
             // every integration off adds nothing to what is sent.
-            Action<Frame> report = frames.Send;
+            // TEXT 9 leaves as its pair, TEXT 64 first, held together so that two threads cannot cross their pairs.
+            void Put(Frame frame)
+            {
+                if (frame is not Text { Kind: (byte)TextKind.Features } named)
+                {
+                    frames.Send(frame);
+                    return;
+                }
+
+                lock (frames.SendGate)
+                {
+                    foreach (var part in FeatureList.Frames(named.Value))
+                    {
+                        frames.Send(part);
+                    }
+                }
+            }
+
+            Action<Frame> report = Put;
             if (LinuxDashboard.Shared is { } shared)
             {
                 var dash = new DashboardLink(shared, frames.Send, sender);
@@ -335,7 +353,7 @@ internal sealed class LinuxSession : IDisposable
                 dispatcher.SpeedTest = dash.OnSpeedTest;
                 dispatcher.PermAnswer = dash.Answer;
                 dispatcher.Developer = shared.SetDeveloper;
-                report = frame => frames.Send(dash.Annotate(frame));
+                report = frame => Put(dash.Annotate(frame));
             }
 
             // A phone that pages the list (FEATURE macrolist) is not sent the old grid's TEXT 44; it asks by TEXT 53 and 56.

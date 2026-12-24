@@ -145,6 +145,9 @@ class LaptopState(
     var features: Set<Feature> = emptySet()
         private set
 
+    // TEXT 64: what did not fit the TEXT 9 that follows it.
+    private var moreFeatures: Set<Feature> = emptySet()
+
     /**
      * Forgets [features] for a new connection. They are said once a connection and never withdrawn, so the same
      * laptop updated to a build without one, or older than TEXT 9, would otherwise keep offering what it last had.
@@ -152,6 +155,7 @@ class LaptopState(
     fun forgetFeatures() {
         features = emptySet()
         guest = false
+        moreFeatures = emptySet()
         padStatus = null
         macroCap = MACRO_SLOTS
         macroPages.forget()
@@ -409,7 +413,8 @@ class LaptopState(
                     TextKind.MACRO_OPEN_MORE -> return openMore(frame.text)
                     TextKind.MACRO_ICON -> return iconChunk(frame.text)
                     TextKind.PAD_STATUS -> padStatus = PadStatus.of(frame.text)
-                    TextKind.FEATURES -> features = features(frame.text)
+                    TextKind.FEATURES_MORE -> moreFeatures = features(frame.text)
+                    TextKind.FEATURES -> features = features(frame.text) + moreFeatures
                     TextKind.SCREEN_SIZE -> screenSize = size(frame.text) ?: return false
                     TextKind.SIGN_STATUS -> signStatus = SignStatus.of(frame.text)
                     TextKind.DEVICE -> return device(frame.text)
