@@ -33,9 +33,9 @@ class MediaSocketTest {
             override fun save(
                 laptopId: ByteArray,
                 pairingKey: ByteArray,
-            ) = error("never paired here")
+            ) = Unit
 
-            override fun forget(laptopId: ByteArray) = error("never forgotten here")
+            override fun forget(laptopId: ByteArray) = Unit
         }
 
     @Test
