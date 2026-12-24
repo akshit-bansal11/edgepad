@@ -1,0 +1,470 @@
+package me.akshitbansal.edgepad.screens
+
+import android.content.Context
+import android.graphics.Color
+import android.os.Handler
+import android.os.HandlerThread
+import android.os.Looper
+import android.os.SystemClock
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.Surface
+import android.view.SurfaceHolder
+import android.view.SurfaceView
+import android.view.View
+import android.view.ViewConfiguration
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.Space
+import me.akshitbansal.edgepad.ThemeColours
+import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.link.media.MediaSocket
+import me.akshitbansal.edgepad.protocol.Frame
+import me.akshitbansal.edgepad.protocol.MediaWire
+import me.akshitbansal.edgepad.surface.Letterbox
+import me.akshitbansal.edgepad.surface.ScreenTouch
+import me.akshitbansal.edgepad.surface.TrackpadRecognizer
+import me.akshitbansal.edgepad.video.LatestFrame
+import me.akshitbansal.edgepad.video.NewestWins
+import me.akshitbansal.edgepad.video.ScreenDecoder
+import me.akshitbansal.edgepad.video.VideoConfig
+import java.io.IOException
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.concurrent.Semaphore
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
+
+private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
+private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
+private const val LONG_PRESS_MS = 500L
+private const val DELAY_EVERY_MS = 500L
+private const val UNKNOWN_DELAY = 0xFFFF
+private const val U16 = 0xFFFF
+private const val ASK_WIDTH = 1920
+private const val ASK_HEIGHT = 1080
+
+/** Frames on their way to the video thread. The source keeps 3 unacknowledged; this bounds one that does not. */
+private const val MAX_POSTED = 4
+
+/** Black at 70 %: what keeps the back button and the delay readable over a white picture. */
+private const val BACKING = 0xB3000000.toInt()
+private const val POSTED_WAIT_S = 5L
+
+/**
+ * The laptop's screen, live, with touch. [connect] makes the media socket, unopened, or null when there is no
+ * network link to open it beside. Nothing exists before [start] or after [stop]: the socket, its reading thread, the
+ * video thread and the decoder all belong to one [Session].
+ *
+ * A note lies over the picture whenever it is not live, so an old picture is never taken for the screen now.
+ */
+class DisplayScreen(
+    private val ui: Ui,
+    private val connect: () -> MediaSocket?,
+    private val send: (Frame) -> Unit,
+    onBack: () -> Unit,
+) {
+    private val main = Handler(Looper.getMainLooper())
+    private var session: Session? = null
+    private var surface: Surface? = null
+    private var frameWidth = 0
+    private var frameHeight = 0
+    private var live = false
+
+    private val touch =
+        ScreenTouch(
+            ViewConfiguration.get(ui.context).scaledTouchSlop.toFloat(),
+            LONG_PRESS_MS,
+            TrackpadRecognizer.SCROLL_UNITS_PER_DP / ui.context.resources.displayMetrics.density,
+            send,
+        )
+    private val longPress = Runnable { touch.tick(SystemClock.uptimeMillis()) }
+
+    private val picture = SurfaceView(ui.context)
+    private val pane =
+        TouchPane(ui.context).apply {
+            contentDescription = ui.string(R.string.display_screen)
+            addView(picture, FrameLayout.LayoutParams(MATCH, MATCH, Gravity.CENTER))
+        }
+
+    private val message =
+        ui.text("", Type.LABEL, ThemeColours.DARK_INK).apply {
+            gravity = Gravity.CENTER
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+    private val retry =
+        ui.button(ui.string(R.string.retry_now), Ui.Style.FILLED) {
+            stop()
+            start()
+        }
+    private val note =
+        LinearLayout(ui.context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.BLACK)
+            val side = ui.dp(Space.XL)
+            setPadding(side, side, side, side)
+            // Touches stop here rather than reaching the picture under it.
+            isClickable = true
+            addView(message, LinearLayout.LayoutParams(MATCH, WRAP))
+            addView(retry, LinearLayout.LayoutParams(WRAP, WRAP).apply { topMargin = ui.dp(Space.L) })
+        }
+
+    private val delay: TextView =
+        ui.secondary("", color = ThemeColours.DARK_INK).apply {
+            background = ui.rounded(BACKING, Space.CARD_RADIUS)
+            val side = ui.dp(Space.S)
+            setPadding(side, ui.dp(Space.XS), side, ui.dp(Space.XS))
+            visibility = View.GONE
+        }
+
+    val view: View =
+        FrameLayout(ui.context).apply {
+            setBackgroundColor(Color.BLACK)
+            addView(pane, FrameLayout.LayoutParams(MATCH, MATCH))
+            addView(note, FrameLayout.LayoutParams(MATCH, MATCH))
+            val name = ui.string(R.string.back_to_surface)
+            val back = ui.icon(Glyph.Shape.CHEVRON_LEFT, name, ThemeColours.DARK_ACCENT, onBack)
+            back.background = ui.rounded(BACKING, Space.CARD_RADIUS)
+            val corner = ui.dp(Space.S)
+            addView(
+                back,
+                FrameLayout.LayoutParams(ui.dp(Space.TOUCH), ui.dp(Space.TOUCH), Gravity.TOP or Gravity.START).apply {
+                    setMargins(corner, corner, corner, corner)
+                },
+            )
+            addView(
+                delay,
+                FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
+                    setMargins(corner, corner, corner, corner)
+                },
+            )
+            addOnAttachStateChangeListener(
+                object : View.OnAttachStateChangeListener {
+                    override fun onViewAttachedToWindow(v: View) = Unit
+
+                    override fun onViewDetachedFromWindow(v: View) = stop()
+                },
+            )
+            ui.padToBars(this)
+        }
+
+    init {
+        show(R.string.display_connecting)
+        pane.onTouch = ::touched
+        pane.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> v.post(::fit) }
+        picture.holder.addCallback(
+            object : SurfaceHolder.Callback {
+                override fun surfaceCreated(holder: SurfaceHolder) = surfaceIs(holder.surface)
+
+                override fun surfaceChanged(
+                    holder: SurfaceHolder,
+                    format: Int,
+                    width: Int,
+                    height: Int,
+                ) = Unit
+
+                override fun surfaceDestroyed(holder: SurfaceHolder) {
+                    surfaceIs(null)
+                    // The next surface starts empty, so it is covered until a picture reaches it.
+                    if (live) show(R.string.display_connecting)
+                }
+            },
+        )
+    }
+
+    /** Opens the view; nothing to do while one is open. */
+    fun start() {
+        if (session != null) return
+        show(R.string.display_connecting)
+        val socket = connect()
+        if (socket == null) {
+            show(R.string.display_lost, again = true)
+            return
+        }
+        session = Session(socket).also { it.open(surface) }
+    }
+
+    /** Lets go of a held button, closes the socket and ends both threads. */
+    fun stop() {
+        pane.removeCallbacks(longPress)
+        touch.cancel()
+        session?.close()
+        session = null
+    }
+
+    private fun surfaceIs(next: Surface?) {
+        surface = next
+        session?.surface(next)
+    }
+
+    /** A note over the picture, which is then not live: nothing is touched and the screen may sleep. */
+    private fun show(
+        line: Int,
+        again: Boolean = false,
+    ) {
+        live = false
+        pane.removeCallbacks(longPress)
+        touch.cancel()
+        pane.keepScreenOn = false
+        message.text = ui.string(line)
+        retry.visibility = if (again) View.VISIBLE else View.GONE
+        note.visibility = View.VISIBLE
+        delay.visibility = View.GONE
+    }
+
+    private fun shown() {
+        // Said before the surface went, and arriving after: there is no picture to uncover.
+        if (surface == null) return
+        live = true
+        pane.keepScreenOn = true
+        note.visibility = View.GONE
+    }
+
+    private fun size(
+        width: Int,
+        height: Int,
+    ) {
+        touch.cancel()
+        frameWidth = width
+        frameHeight = height
+        fit()
+    }
+
+    private fun fit() {
+        val box = Letterbox.fit(pane.width.toFloat(), pane.height.toFloat(), frameWidth, frameHeight)
+        touch.box = box
+        if (box == null) return
+        val params = picture.layoutParams
+        val width = box.width.toInt()
+        val height = box.height.toInt()
+        if (params.width == width && params.height == height) return
+        params.width = width
+        params.height = height
+        picture.layoutParams = params
+    }
+
+    private fun touched(event: MotionEvent) {
+        val action = event.actionMasked
+        if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_CANCEL) {
+            pane.removeCallbacks(longPress)
+            touch.cancel()
+        }
+        if (!live) return
+        val at = event.actionIndex
+        when (action) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                touch.down(event.getPointerId(at), event.getX(at), event.getY(at), SystemClock.uptimeMillis())
+                if (action == MotionEvent.ACTION_DOWN) pane.postDelayed(longPress, LONG_PRESS_MS)
+            }
+
+            MotionEvent.ACTION_MOVE -> {
+                for (i in 0 until event.pointerCount) {
+                    touch.move(event.getPointerId(i), event.getX(i), event.getY(i))
+                }
+            }
+
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                if (action == MotionEvent.ACTION_UP) pane.removeCallbacks(longPress)
+                touch.up(event.getPointerId(at), event.getX(at), event.getY(at))
+            }
+        }
+    }
+
+    /**
+     * One viewing, from its socket to its decoder. The reading thread only reads; the decoder and every other write
+     * to the socket are the video thread's. What either says to the screen is dropped once this is not [session].
+     */
+    private inner class Session(
+        private val socket: MediaSocket,
+    ) {
+        private val video = HandlerThread("edgepad-video").apply { start() }
+        private val handler = Handler(video.looper)
+        private val posted = Semaphore(MAX_POSTED)
+        private val configs = NewestWins()
+        private val states = NewestWins()
+        private val decoder =
+            ScreenDecoder(
+                handler,
+                ack = ::acknowledge,
+                askKeyframe = { write(MediaWire.KEYFRAME) },
+                onShown = { tell { shown() } },
+                onFailed = { unplayable ->
+                    ended = true
+                    val line = if (unplayable) R.string.display_no_decoder else R.string.display_lost
+                    tell { show(line, again = !unplayable) }
+                    socket.close()
+                },
+            )
+
+        /** Set by a STATE that says why the view ends, so the socket closing after it does not replace the reason. */
+        @Volatile private var ended = false
+
+        private var delayAt = 0L
+
+        fun open(first: Surface?) {
+            surface(first)
+            val metrics = ui.context.resources.displayMetrics
+            val long = maxOf(metrics.widthPixels, metrics.heightPixels).coerceIn(VideoConfig.MIN_SIDE, ASK_WIDTH)
+            val short = minOf(metrics.widthPixels, metrics.heightPixels).coerceIn(VideoConfig.MIN_SIDE, ASK_HEIGHT)
+            thread(name = "edgepad-display") { run(long, short) }
+        }
+
+        private fun acknowledge(seq: Int) {
+            val number = ByteBuffer.allocate(Int.SIZE_BYTES).order(ByteOrder.LITTLE_ENDIAN)
+            number.putInt(seq)
+            write(MediaWire.ACK, number.array())
+        }
+
+        fun surface(next: Surface?) {
+            handler.post { decoder.surface(next) }
+        }
+
+        fun close() {
+            ended = true
+            socket.close()
+            handler.post { decoder.release() }
+            video.quitSafely()
+        }
+
+        private fun tell(block: () -> Unit) {
+            main.post { if (session === this) block() }
+        }
+
+        private fun write(
+            type: Int,
+            payload: ByteArray = ByteArray(0),
+        ) {
+            try {
+                socket.send(type, payload)
+            } catch (e: IOException) {
+                // Broken: closing ends the read, which says so.
+                socket.close()
+            }
+        }
+
+        private fun run(
+            width: Int,
+            height: Int,
+        ) {
+            if (ScreenDecoder.hardwareAvc == null) {
+                tell { show(R.string.display_no_decoder) }
+                return
+            }
+            try {
+                if (socket.open()) {
+                    val request = ByteBuffer.allocate(2 * Short.SIZE_BYTES).order(ByteOrder.LITTLE_ENDIAN)
+                    request.putShort(width.toShort())
+                    request.putShort(height.toShort())
+                    socket.send(MediaWire.REQUEST, request.array())
+                    while (true) take(socket.read(fromSink = false))
+                }
+            } catch (e: IOException) {
+                // The end of the view, however it came: the note below says so.
+                socket.close()
+            }
+            // Through the video thread, so a "shown" it said earlier cannot land on top of this note.
+            if (!ended) {
+                handler.post {
+                    decoder.block(true)
+                    tell { show(R.string.display_lost, again = true) }
+                }
+            }
+        }
+
+        /** Room for one more message to the video thread; a source that floods it is left waiting. */
+        private fun room() {
+            if (!posted.tryAcquire(POSTED_WAIT_S, TimeUnit.SECONDS)) throw IOException("The decoder stopped")
+        }
+
+        private fun take(record: MediaWire.Record) {
+            val payload = record.payload
+            val bytes = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN)
+            when (record.type) {
+                MediaWire.CONFIG -> {
+                    val config = VideoConfig.parse(payload) ?: throw IOException("Bad video size")
+                    room()
+                    val newest = configs.arrived()
+                    handler.post {
+                        if (newest()) {
+                            decoder.config(config.width, config.height)
+                            tell { size(config.width, config.height) }
+                        }
+                        posted.release()
+                    }
+                }
+
+                MediaWire.FRAME -> {
+                    val seq = bytes.int
+                    val key = bytes.get().toInt() and 1 != 0
+                    readDelay(bytes.short.toInt() and U16)
+                    room()
+                    val next = LatestFrame.Picture(seq, key, payload)
+                    handler.post {
+                        decoder.offer(next)
+                        posted.release()
+                    }
+                }
+
+                MediaWire.STATE -> {
+                    state(payload[0].toInt())
+                }
+            }
+        }
+
+        private fun readDelay(ms: Int) {
+            val now = SystemClock.elapsedRealtime()
+            if (ms == UNKNOWN_DELAY || now - delayAt < DELAY_EVERY_MS) return
+            delayAt = now
+            tell {
+                delay.text = ui.string(R.string.net_ms, ms)
+                delay.visibility = if (live) View.VISIBLE else View.GONE
+            }
+        }
+
+        private fun state(code: Int) {
+            // Live again says nothing: the note from before stays until a new picture is drawn.
+            val line =
+                when (code) {
+                    MediaWire.STATE_LIVE -> null
+                    MediaWire.STATE_BLOCKED -> R.string.display_locked
+                    MediaWire.STATE_NO_ENCODER -> R.string.display_no_encoder
+                    MediaWire.STATE_STOPPED -> R.string.display_stopped
+                    MediaWire.STATE_BUSY -> R.string.display_busy
+                    else -> R.string.display_lost
+                }
+            // Locked passes by itself; a failure offers Try again; the other three are the laptop's last word.
+            val last =
+                code == MediaWire.STATE_NO_ENCODER || code == MediaWire.STATE_STOPPED || code == MediaWire.STATE_BUSY
+            if (last) ended = true
+            room()
+            val newest = states.arrived(always = line != null)
+            // Drawing is blocked first and the note said from there, so no "shown" from before can uncover it.
+            handler.post {
+                if (newest()) {
+                    decoder.block(line != null)
+                    if (line != null) tell { show(line, again = line == R.string.display_lost) }
+                }
+                posted.release()
+            }
+        }
+    }
+
+    /** The picture's frame, taking the touches on it. */
+    private class TouchPane(
+        context: Context,
+    ) : FrameLayout(context) {
+        var onTouch: ((MotionEvent) -> Unit)? = null
+
+        override fun onTouchEvent(event: MotionEvent): Boolean {
+            onTouch?.invoke(event)
+            if (event.actionMasked == MotionEvent.ACTION_UP) performClick()
+            return true
+        }
+
+        override fun performClick(): Boolean = super.performClick()
+    }
+}

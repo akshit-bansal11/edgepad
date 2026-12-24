@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_displays">ディスプレイ</string>
+  <string name="display_needs_network">Wi-Fi または USB が必要です</string>
+  <string name="display_screen">ノートパソコンの画面</string>
+  <string name="display_connecting">接続中…</string>
+  <string name="display_locked">ノートパソコンはロックされています</string>
+  <string name="display_no_encoder">このノートパソコンは動画をエンコードできません</string>
+  <string name="display_no_decoder">このスマートフォンはこの動画を再生できません</string>
+  <string name="display_stopped">ノートパソコン側で停止されました</string>
+  <string name="display_busy">別のスマートフォンが表示中です</string>
+  <string name="display_lost">接続が切れました</string>
+</resources>
