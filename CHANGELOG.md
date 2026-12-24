@@ -6,6 +6,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [5.6.1] - 2026-12-24
 
+### Changed
+
+- **File transfers on Wi-Fi and USB no longer wait on a fixed pace**, cost less processor time, and send a batch of files over one connection.
+
 ### Fixed
 
 - **Windows: the card for a finished transfer now closes by itself** even when the mouse is resting where it appears.
