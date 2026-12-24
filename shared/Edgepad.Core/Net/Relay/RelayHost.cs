@@ -41,6 +41,17 @@ internal sealed class RelayHost(
     private readonly Dictionary<string, Phone> phones = [];
     private RelayAddress? address;
 
+    // Phones the owner stopped, until the address is saved again or Edgepad starts again.
+    private readonly HashSet<string> refused = [];
+    private Task changes = Task.CompletedTask;
+    private bool disposed;
+
+    /// <summary>
+    /// A phone's first link from away opened, with its name, or its last one closed, with null. Called under this
+    /// host's lock, in that order: it must only post the news on.
+    /// </summary>
+    public Action<string, string?>? Away { get; set; }
+
     /// <summary>The address in use, as TEXT 62 sends it: empty when remote access is off.</summary>
     public string AddressText => address?.Text ?? "";
 
@@ -49,6 +60,12 @@ internal sealed class RelayHost(
     {
         lock (gate)
         {
+            if (disposed)
+            {
+                return;
+            }
+
+            refused.Clear();
             StopAll();
             address = next;
         }
@@ -56,8 +73,51 @@ internal sealed class RelayHost(
         Reconcile();
     }
 
+    /// <summary>
+    /// Runs <paramref name="tell"/> and then <see cref="Use"/>, off the caller's thread and one change at a time, so the
+    /// last one asked for is the one left. Called from one thread.
+    /// </summary>
+    public Task Change(Action tell, RelayAddress? next) => changes = changes.ContinueWith(
+        _ =>
+        {
+            try
+            {
+                tell();
+            }
+            catch (Exception e)
+            {
+                log($"The phone was not told of the new remote address: {e.GetType().Name}");
+            }
+
+            Use(next);
+        },
+        CancellationToken.None,
+        TaskContinuationOptions.None,
+        TaskScheduler.Default);
+
+    /// <summary>Ends this phone's waits and links and starts no new one until the address is saved again.</summary>
+    public void Refuse(string id)
+    {
+        lock (gate)
+        {
+            _ = refused.Add(id);
+            if (phones.Remove(id, out var phone))
+            {
+                phone.Stop();
+            }
+        }
+    }
+
     /// <summary>Starts afresh, for after a sleep: a connection made before it may be dead without knowing.</summary>
-    public void Restart() => Use(address);
+    public void Restart()
+    {
+        lock (gate)
+        {
+            StopAll();
+        }
+
+        Reconcile();
+    }
 
     /// <summary>Brings the waits in line with the pairings: a forgotten or re-paired phone's end at once.</summary>
     public void Reconcile()
@@ -69,7 +129,7 @@ internal sealed class RelayHost(
             {
                 foreach (var (id, _) in paired.List())
                 {
-                    if (paired.TryGet(id, out var key, out _))
+                    if (!refused.Contains(id) && paired.TryGet(id, out var key, out _))
                     {
                         wanted[id] = RelayKeys.Token(key);
                         CryptographicOperations.ZeroMemory(key);
@@ -98,7 +158,15 @@ internal sealed class RelayHost(
         }
     }
 
-    public void Dispose() => Use(null);
+    public void Dispose()
+    {
+        lock (gate)
+        {
+            disposed = true;
+            StopAll();
+            address = null;
+        }
+    }
 
     private void StopAll()
     {
@@ -230,6 +298,7 @@ internal sealed class RelayHost(
                 phone.Session = CancellationTokenSource.CreateLinkedTokenSource(phone.Ended.Token);
                 Start(to, phone, "bulk", phone.Session.Token);
                 Start(to, phone, "media", phone.Session.Token);
+                Away?.Invoke(phone.Id, result.PhoneName);
             }
         }
 
@@ -255,6 +324,7 @@ internal sealed class RelayHost(
             {
                 phone.Session?.Cancel();
                 phone.Session = null;
+                Away?.Invoke(phone.Id, null);
             }
         }
     }

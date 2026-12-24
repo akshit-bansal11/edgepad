@@ -545,9 +545,9 @@ internal sealed class SessionHost(
     /// Hangs up on a phone connected through the relay, before the owner changes or clears its address: ended from this
     /// side, so auto-lock does not take it for a lost phone.
     /// </summary>
-    public void HangUpRemote()
+    public void HangUpRemote(string? address = null)
     {
-        if (Live() is { Remote: true } session)
+        if (Live() is { Remote: true } session && (address is null || session.Address == address))
         {
             session.HangUp();
         }

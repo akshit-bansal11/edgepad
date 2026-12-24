@@ -67,6 +67,9 @@
   <data name="Remote_Invalid" xml:space="preserve">
     <value>Voer het hele adres in, van https:// tot en met je sleutel.</value>
   </data>
+  <data name="Remote_Connected" xml:space="preserve">
+    <value>{0} is van buitenaf verbonden</value>
+  </data>
   <data name="Remote_Show" xml:space="preserve">
     <value>Adres tonen</value>
   </data>

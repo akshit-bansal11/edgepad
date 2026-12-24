@@ -66,6 +66,9 @@
   <data name="Remote_Invalid" xml:space="preserve">
     <value>Escribe la dirección completa, desde https:// hasta tu clave.</value>
   </data>
+  <data name="Remote_Connected" xml:space="preserve">
+    <value>{0} está conectado desde fuera</value>
+  </data>
   <data name="Remote_Show" xml:space="preserve">
     <value>Mostrar la dirección</value>
   </data>

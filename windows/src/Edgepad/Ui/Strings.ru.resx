@@ -66,6 +66,9 @@
   <data name="Remote_Invalid" xml:space="preserve">
     <value>Введите адрес целиком: от https:// до вашего ключа.</value>
   </data>
+  <data name="Remote_Connected" xml:space="preserve">
+    <value>{0} подключён извне</value>
+  </data>
   <data name="Remote_Show" xml:space="preserve">
     <value>Показать адрес</value>
   </data>

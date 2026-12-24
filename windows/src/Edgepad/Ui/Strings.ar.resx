@@ -66,6 +66,9 @@
   <data name="Remote_Invalid" xml:space="preserve">
     <value>أدخل العنوان كاملاً، بدءاً من https:// وحتى المفتاح.</value>
   </data>
+  <data name="Remote_Connected" xml:space="preserve">
+    <value>{0} متصل من بعيد</value>
+  </data>
   <data name="Remote_Show" xml:space="preserve">
     <value>إظهار العنوان</value>
   </data>

@@ -66,6 +66,9 @@
   <data name="Remote_Invalid" xml:space="preserve">
     <value>https://부터 키까지 전체 주소를 입력하세요.</value>
   </data>
+  <data name="Remote_Connected" xml:space="preserve">
+    <value>{0}이(가) 외부에서 연결되어 있습니다</value>
+  </data>
   <data name="Remote_Show" xml:space="preserve">
     <value>주소 표시</value>
   </data>

@@ -72,6 +72,9 @@
   <data name="Remote_Invalid" xml:space="preserve">
     <value>Enter the whole address, starting with https:// and ending with your key.</value>
   </data>
+  <data name="Remote_Connected" xml:space="preserve">
+    <value>{0} is connected from away</value>
+  </data>
   <data name="Remote_Show" xml:space="preserve">
     <value>Show address</value>
   </data>

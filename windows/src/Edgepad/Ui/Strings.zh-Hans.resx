@@ -66,6 +66,9 @@
   <data name="Remote_Invalid" xml:space="preserve">
     <value>请输入完整地址,从 https:// 开始,到密钥结束。</value>
   </data>
+  <data name="Remote_Connected" xml:space="preserve">
+    <value>{0} 正在从外部连接</value>
+  </data>
   <data name="Remote_Show" xml:space="preserve">
     <value>显示地址</value>
   </data>

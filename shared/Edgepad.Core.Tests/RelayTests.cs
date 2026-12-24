@@ -261,6 +261,53 @@ public sealed class RelayTests : IDisposable
     }
 
     [Fact]
+    public async Task AStoppedPhoneIsNotWaitedForAgainUntilTheAddressIsSaved()
+    {
+        Pair(PhoneId, PhoneKey);
+        using var host = Host();
+        var news = new ConcurrentQueue<string?>();
+        host.Away = (_, name) => news.Enqueue(name);
+        host.Use(RelayAddress.Parse(Url));
+        var main = await Dial();
+        _ = await Join(main);
+        _ = await Task.Run(() => LinkInitiator.Resume(main.Relay, PhoneId, LaptopId, PhoneKey), TestContext.Current.CancellationToken);
+        _ = await Accepted();
+        Dialled[] waits = [await Dial(), await Dial(), await Dial()];
+
+        host.Refuse(Convert.ToHexStringLower(PhoneId));
+
+        await Until(() => main.Aborted && waits.All(wait => wait.Aborted));
+        Assert.Equal(["Phone", null], news);
+
+        // A wake and a change to the pairings bring nothing back.
+        var after = dialled;
+        host.Restart();
+        host.Reconcile();
+        await Task.Delay(100, TestContext.Current.CancellationToken);
+        Assert.Equal(after, dialled);
+
+        host.Use(RelayAddress.Parse(Url));
+        _ = await Dial();
+    }
+
+    [Fact]
+    public async Task TheLastAddressAskedForIsTheOneLeft()
+    {
+        using var host = Host();
+        using var held = new ManualResetEventSlim();
+
+        var first = host.Change(() => held.Wait(Patience), RelayAddress.Parse(Url));
+        var second = host.Change(() => { }, null);
+        // The caller was not held up, and the second change waits for the first.
+        Assert.False(first.IsCompleted);
+        Assert.False(second.IsCompleted);
+        held.Set();
+        await second.WaitAsync(Patience, TestContext.Current.CancellationToken);
+
+        Assert.Equal("", host.AddressText);
+    }
+
+    [Fact]
     public async Task NothingSecretIsLogged()
     {
         Pair(PhoneId, PhoneKey);

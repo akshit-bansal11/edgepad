@@ -66,6 +66,9 @@
   <data name="Remote_Invalid" xml:space="preserve">
     <value>https:// ile başlayıp anahtarınızla biten adresin tamamını girin.</value>
   </data>
+  <data name="Remote_Connected" xml:space="preserve">
+    <value>{0} dışarıdan bağlı</value>
+  </data>
   <data name="Remote_Show" xml:space="preserve">
     <value>Adresi göster</value>
   </data>
