@@ -452,6 +452,16 @@ class Deck(
         onClose(tile)
     }
 
+    /** The wait after a tap or a Close is over: the tile looks and reads as it now stands, if it is still there. */
+    private fun settle(
+        tag: Int,
+        view: View?,
+    ) {
+        val now = tiles.firstOrNull { it.tag == tag } ?: return
+        view?.alpha = if (now.note == null) 1f else DIMMED_ALPHA
+        view?.stateDescriptionCompat = now.note
+    }
+
     /**
      * AND-A-13: a tap ticks, dims the tile and says "Opening" for a moment, and a second tap in that moment is
      * ignored, so a laptop that is slow to open the app is not asked twice.
