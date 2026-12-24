@@ -43,12 +43,12 @@ Text that stays English: protocol, logs, error codes, registry and file names, g
 
 ### The website
 
-getedgepad.com is translated too, into the same languages: the home page and the user documentation, at `/de`, `/pt-br`, `/zh-hans` and so on, with English at `/`. Version history, `/docs/developers` and `/planned` stay English. So far only the home page, header and footer have strings to translate; the documentation text is not in the dictionaries yet, and no language besides English is published.
+getedgepad.com is translated too, into the same languages: the home page and the user documentation, at `/de`, `/pt-br`, `/zh-hans` and so on, with English at `/`. Version history, `/docs/developers` and `/planned` stay English. So far only the home page, header, footer and metadata have strings; they are translated into all 14 languages (machine translation with a second-model pass, not checked by native speakers). The documentation text is not in the dictionaries yet, and no language besides English is published.
 
 - English is `site/i18n/en/*.ts`; a language is `site/i18n/<url segment>/*.ts` with the same file names, each ending `satisfies Record<keyof typeof the English file, string>` (with `import type`, nothing imported at run time).
-- To publish one: add the files, list the dictionary in `site/i18n/dictionaries.ts`, add the code to `TRANSLATED` in `site/i18n/languages.ts`, then run `node scripts/i18n-check.mjs --stamp <code>` in `site/`.
+- To publish one: check its files are complete (all 14 are written and listed in `site/i18n/dictionaries.ts`), add the code to `TRANSLATED` in `site/i18n/languages.ts`, then run `node scripts/i18n-check.mjs --stamp <code>` in `site/`.
 - CI runs `npm run i18n:check`: it fails on a missing key, different `{placeholders}`, or English changed since the stamp.
-- Unlike the apps, an English change does not have to ship with translations in the same change for a language that is not published yet; for a published one it does, because the check fails.
+- The check covers every language folder, published or not, so an English change ships with its translations in the same change.
 
 ## 2. Fonts
 
