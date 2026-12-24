@@ -86,11 +86,14 @@ internal sealed class SessionHost(
     public string? CurrentAddress => admission.CurrentAddress;
 
     /// <summary>
-    /// The connected phone's address when it came over Bluetooth, the only link a restart of the RFCOMM service cuts;
-    /// null when no phone is connected or it came over Wi-Fi or USB.
+    /// The address of a phone on Bluetooth, the only link a restart of the RFCOMM service cuts: the connected one, else
+    /// the guest;
+    /// null when neither is on Bluetooth.
     /// </summary>
-    public string? CurrentBluetoothAddress =>
-        CurrentAddress is { } live && ShouldDefer(shown.TryGetValue(live, out var phone) ? phone.Way : null) ? live : null;
+    public string? CurrentBluetoothAddress => OverBluetooth(CurrentAddress) ?? OverBluetooth(admission.GuestAddress);
+
+    private string? OverBluetooth(string? address) =>
+        address is not null && ShouldDefer(shown.TryGetValue(address, out var phone) ? phone.Way : null) ? address : null;
 
     /// <summary>Whether a restart of the Bluetooth service waits for a phone connected this way.</summary>
     internal static bool ShouldDefer(PhoneWay? way) => way == PhoneWay.Bluetooth;
@@ -458,7 +461,13 @@ internal sealed class SessionHost(
             }
         }
 
-        onEnded(() => admission.Ended(session));
+        // A Bluetooth guest's end frees a restart put off for it as the connected phone's does; the restart then looks
+        // again for whoever else is still on Bluetooth.
+        onEnded(() =>
+        {
+            var bluetoothGuest = admission.IsGuest(session) && !session.OnNetwork;
+            return admission.Ended(session, session.SaidGoodbye) || bluetoothGuest;
+        });
         if (wasConnected)
         {
             ConnectedEnded?.Invoke();
