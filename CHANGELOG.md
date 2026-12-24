@@ -4,7 +4,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
-## [5.6.2] - 2026-12-25
+## [5.6.1] - 2026-12-25
 
 ### Added
 
@@ -12,31 +12,33 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Changed
 
+- **File transfers on Wi-Fi and USB no longer wait on a fixed pace**, cost less processor time, and send a batch of files over one connection.
+- **Files from the laptop to the phone on Wi-Fi and USB now use the second connection**, so they arrive much faster, also from a laptop that has not been updated.
 - **The transfer card is only as tall as what it says**, with no empty rows, and the same space above and below (Windows, Mac and Linux).
 - **A finished send no longer offers "Open folder"**, which only opened the folder the file came from. A received file still does, directly under its name.
 
 ### Fixed
 
-- **A transfer you stop yourself no longer pops up as if it had failed**, on the laptop or on the phone, whichever side you stopped it from. Both need 5.6.2; with an older version on one side, a stop made on the other still shows as cancelled. A real failure still shows, and the phone still offers Try again.
+- **A file that arrived is no longer reported as failed** on the laptop or the phone when the connection drops just as it finishes.
+- **Try again after a lost connection no longer saves a second copy** of a file that had already arrived.
+- **A transfer you stop yourself no longer pops up as if it had failed**, on the laptop or on the phone, whichever side you stopped it from. Both need 5.6.1; with an older version on one side, a stop made on the other still shows as cancelled. A real failure still shows, and the phone still offers Try again.
 - **A folder sent with some files left out says so even with transfer notifications off.**
-- **A file is not saved twice** when the link drops just after it arrives.
-
-## [5.6.1] - 2026-12-24
-
-### Changed
-
-- **File transfers on Wi-Fi and USB no longer wait on a fixed pace**, cost less processor time, and send a batch of files over one connection.
-- **Files from the laptop to the phone on Wi-Fi and USB now use the second connection**, so they arrive much faster, also from a laptop that has not been updated.
-
-### Fixed
-
 - **Windows: the card for a finished transfer now closes by itself** even when the mouse is resting where it appears.
 - **Windows: the transfer card no longer cuts file names and reasons short with "…".**
 - **Windows: the transfer card no longer draws a focus ring on Close when you have not moved to it.**
 - **Windows: "Open folder" is written whole, not "O...".**
 - **Android: the transfer card's title takes a second line instead of cutting off what happened.** A very long file name is shortened in its middle.
-- **Android: a file sent to the laptop no longer times out when the second connection drops as it finishes**; it finishes on the main connection.
-- **Mac: a file from the phone no longer shows as failed after the Mac saved it**, when the second connection drops as it finishes, so trying again does not save a second copy.
+- **Android: the transfer card says "Saved" as soon as the files are in**, not some seconds later.
+- **Android: the transfer notification updates a few times a second, not dozens**, so it keeps up.
+- **Android: a file from the laptop is copied into its folder at normal priority** instead of the lowest.
+- **Android: text in the Type text box is kept** when you tap outside it or press Back.
+- **Android: Add by address remembers what you typed last.**
+- **Android: sharing to Edgepad accepts only content addresses** from other apps.
+- **Android, Arabic: laptop, device and app names sit on the same side as the rest of their row**, and the graphics card figures are labelled GPU and VRAM.
+- **Linux: screen readers now read a name for each box in the macro editor.**
+- **Mac: Cmd+X, C, V, A and Z now work in text fields.**
+- **Mac: Cancel is the default in the QR pairing question.**
+- **The update check fetches the signed list and its signature at the same time.**
 
 ## [5.6.0] - 2026-12-24
 
