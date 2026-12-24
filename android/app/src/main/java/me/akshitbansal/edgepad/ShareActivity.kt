@@ -3,6 +3,7 @@ package me.akshitbansal.edgepad
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
+import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -70,7 +71,7 @@ class ShareActivity : Activity() {
         val file: Uri?
         val files: List<Uri>
         try {
-            files = if (many) limitShared(streamsOf(intent)) else emptyList()
+            files = if (many) limitShared(streamsOf(intent)?.filter { isShareable(it.scheme) }) else emptyList()
             text = if (!many && type == TEXT_TYPE) intent.getCharSequenceExtra(Intent.EXTRA_TEXT) else null
             image = if (!many && type.startsWith(IMAGE_PREFIX)) streamOf(intent) else null
             // Anything else with a stream: a document, a recording, a text file.
@@ -372,7 +373,9 @@ class ShareActivity : Activity() {
             intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM)
         }
 
-    private fun streamOf(intent: Intent): Uri? =
+    private fun streamOf(intent: Intent): Uri? = sentStream(intent)?.takeIf { isShareable(it.scheme) }
+
+    private fun sentStream(intent: Intent): Uri? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
         } else {
@@ -387,6 +390,12 @@ class ShareActivity : Activity() {
         const val KEY_TARGET = "watching"
     }
 }
+
+/**
+ * BE-01: whether a stream another app sent may be opened. Only `content`: a `file` address would be read with
+ * Edgepad's own rights, its private files included, and Android 7 and later stop apps sharing one anyway.
+ */
+internal fun isShareable(scheme: String?): Boolean = scheme == ContentResolver.SCHEME_CONTENT
 
 /** The documents a multiple share carries: none for null, no repeats, at most [max], in the order given. */
 internal fun <T> limitShared(

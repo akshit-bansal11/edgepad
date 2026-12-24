@@ -1,9 +1,19 @@
 package me.akshitbansal.edgepad
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ShareFilesTest {
+    @Test
+    fun onlyContentStreamsAreOpened() {
+        assertTrue(isShareable("content"))
+        assertFalse(isShareable("file"))
+        assertFalse(isShareable("android.resource"))
+        assertFalse(isShareable(null))
+    }
+
     @Test
     fun nothingSharedIsEmpty() {
         assertEquals(emptyList<String>(), limitShared<String>(null))
