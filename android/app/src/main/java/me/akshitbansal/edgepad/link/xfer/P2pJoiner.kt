@@ -118,14 +118,14 @@ class P2pJoiner(
             }
 
             Leave.CANCEL_THEN_REMOVE -> {
-            wifi.cancelConnect(
-                open,
-                object : WifiP2pManager.ActionListener {
-                    override fun onSuccess() = removeOwn(wifi, open, name)
+                wifi.cancelConnect(
+                    open,
+                    object : WifiP2pManager.ActionListener {
+                        override fun onSuccess() = removeOwn(wifi, open, name)
 
-                    override fun onFailure(reason: Int) = removeOwn(wifi, open, name)
-                },
-            )
+                        override fun onFailure(reason: Int) = removeOwn(wifi, open, name)
+                    },
+                )
             }
         }
     }
