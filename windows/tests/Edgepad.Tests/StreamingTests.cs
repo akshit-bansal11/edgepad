@@ -99,4 +99,19 @@ public sealed class StreamingTests
 
         Assert.Equal((dx, dy), (mouse.Dx, mouse.Dy));
     }
+
+    [Fact]
+    public void ARequestOfAllowedSizesIsRead() =>
+        Assert.Equal((160, 4096), ScreenStreamer.ParseRequest([160, 0, 0, 16]));
+
+    [Theory]
+    [InlineData(159, 1080)]
+    [InlineData(1920, 4097)]
+    [InlineData(0, 0)]
+    public void ARequestOutsideTheAllowedSizesIsRefused(int width, int height)
+    {
+        byte[] payload = [(byte)width, (byte)(width >> 8), (byte)height, (byte)(height >> 8)];
+
+        Assert.Throws<InvalidDataException>(() => ScreenStreamer.ParseRequest(payload));
+    }
 }

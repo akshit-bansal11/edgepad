@@ -54,12 +54,7 @@ internal sealed partial class ScreenStreamer(
             throw new InvalidDataException("A viewer's first record is not REQUEST");
         }
 
-        maxWidth = BinaryPrimitives.ReadUInt16LittleEndian(payload);
-        maxHeight = BinaryPrimitives.ReadUInt16LittleEndian(payload.AsSpan(2));
-        if (maxWidth is < MinAsked or > MaxAsked || maxHeight is < MinAsked or > MaxAsked)
-        {
-            throw new InvalidDataException($"A viewer asked for {maxWidth}x{maxHeight}");
-        }
+        (maxWidth, maxHeight) = ParseRequest(payload);
 
         var sender = new Thread(Send) { IsBackground = true, Name = "edgepad-screen" };
         sender.SetApartmentState(ApartmentState.MTA);
@@ -91,6 +86,19 @@ internal sealed partial class ScreenStreamer(
             readerDone = true;
             sender.Join(TimeSpan.FromSeconds(1));
         }
+    }
+
+    /// <summary>The viewer's largest picture from its REQUEST; a side outside 160..4096 closes the socket.</summary>
+    internal static (int W, int H) ParseRequest(ReadOnlySpan<byte> payload)
+    {
+        var width = BinaryPrimitives.ReadUInt16LittleEndian(payload);
+        var height = BinaryPrimitives.ReadUInt16LittleEndian(payload[2..]);
+        if (width is < MinAsked or > MaxAsked || height is < MinAsked or > MaxAsked)
+        {
+            throw new InvalidDataException($"A viewer asked for {width}x{height}");
+        }
+
+        return (width, height);
     }
 
     private void Send()
