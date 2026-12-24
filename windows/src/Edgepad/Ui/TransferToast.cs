@@ -722,7 +722,7 @@ internal sealed class TransferToast : IDisposable
 
             var wides = words.ConvertAll(word => LinkWidth(word.Text, linkFont));
             var wordsWidth = words.Count == 0 ? 0 : wides.Sum() + ((words.Count - 1) * between);
-            var statusWidth = lineRows.Count == 1 ? Measure(lineRows[0] + Separator, LineFont(dpi)) : int.MaxValue;
+            var statusWidth = lineRows.Count == 1 ? Measure(lineRows[0].TrimEnd('.', '\u3002') + Separator, LineFont(dpi)) : int.MaxValue;
             var ownRow = words.Count > 0 && (lineRows.Count > 1 || statusWidth + wordsWidth > lineWidth);
             if (words.Count > 0 && !ownRow)
             {
