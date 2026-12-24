@@ -4,6 +4,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- **Displays**, a tile on the phone that shows the laptop's screen live over Wi-Fi or USB. Tap to click, hold to right-click, drag to drag, two fingers to scroll.
+
 ### Changed
 
 - **The wire protocol is version 7.** The phone and the laptop must both be 6.0.0 or later; an older half is refused and told which side to update.
