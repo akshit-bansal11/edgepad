@@ -85,11 +85,15 @@ internal sealed class AutoLockMachine
     private readonly Func<long?> asleep;
     private long? asleepAtWait;
 
+    // How long this laptop had spent asleep when a suspend or wake was last taken in.
+    private long? asleepSeen;
+
     public AutoLockMachine(Func<long?> asleep, Func<long>? clock = null, Func<TimeSpan, Action, Action>? after = null)
     {
         this.asleep = asleep;
         this.clock = clock ?? (() => Environment.TickCount64);
         this.after = after ?? OnTimer;
+        asleepSeen = asleep();
     }
 
     /// <summary>A wait over a silent phone ran out and the countdown has started: show it. Raised on the timer's thread.</summary>
@@ -333,10 +337,30 @@ internal sealed class AutoLockMachine
             // A wait goes on: its timer sees the sleep and starts it again. A countdown goes back to a full wait, so the
             // laptop never wakes unlocked with nothing left to lock it.
             suspendedAt = nowMs;
+            asleepSeen = asleep();
             if (State == AutoLockState.Counting)
             {
                 Wait(nowMs);
             }
+        }
+    }
+
+    /// <summary>
+    /// Whether a suspend or wake is at most <see cref="SuspendWindowMs"/> old: a network that goes down then is the sleep's
+    /// doing, not the owner's. A sleep the clocks show but no event has told of yet counts as a wake now.
+    /// </summary>
+    public bool AroundSleep(long nowMs)
+    {
+        lock (gate)
+        {
+            var slept = asleep();
+            if (slept - asleepSeen >= 5_000)
+            {
+                asleepSeen = slept;
+                suspendedAt = nowMs;
+            }
+
+            return suspendedAt is { } at && nowMs - at < SuspendWindowMs;
         }
     }
 

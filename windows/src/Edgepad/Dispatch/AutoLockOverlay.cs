@@ -42,6 +42,9 @@ internal sealed class AutoLock : IDisposable
     /// <summary>The connected phone's address on a network link: see <see cref="AutoLockMachine.Named"/>.</summary>
     public void Named(string address) => machine.Named(address);
 
+    /// <summary>See <see cref="AutoLockMachine.AroundSleep"/>.</summary>
+    public bool AroundSleep() => machine.AroundSleep(Now);
+
     /// <summary>A session ended; only a lost or silent one with the switch on starts anything.</summary>
     public void Ended(string address, SessionEnd cause)
     {

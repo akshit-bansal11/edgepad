@@ -42,6 +42,22 @@ public sealed class AutoLockMachineTests
         public void Fire(int index) => armed[index].Run();
     }
 
+    [Fact]
+    public void ANetworkDropIsTheSleepsForAMinuteAfterASuspendOrAWakeOnlyTheClocksShow()
+    {
+        var waits = new Waits();
+        Assert.False(waits.Machine.AroundSleep(Start));
+
+        waits.Machine.OnSuspend(Start);
+        Assert.True(waits.Machine.AroundSleep(Start + AutoLockMachine.SuspendWindowMs - 1));
+        Assert.False(waits.Machine.AroundSleep(Start + AutoLockMachine.SuspendWindowMs));
+
+        var woke = Start + 3_600_000;
+        waits.Asleep = 3_000_000;
+        Assert.True(waits.Machine.AroundSleep(woke));
+        Assert.False(waits.Machine.AroundSleep(woke + AutoLockMachine.SuspendWindowMs));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

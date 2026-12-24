@@ -68,6 +68,11 @@ final class AutoLockOverlay: NSObject {
 
     // MARK: Fed by the host
 
+    /// See `AutoLockMachine.aroundSleep`.
+    var aroundSleep: Bool {
+        watch.machine.aroundSleep(nowMs: Self.nowMs())
+    }
+
     /// The phone in use's CONTROL AUTO_LOCK.
     func setEnabled(_ on: Bool) {
         watch.machine.setEnabled(on)

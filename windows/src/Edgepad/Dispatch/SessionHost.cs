@@ -484,7 +484,7 @@ internal sealed class SessionHost(
         {
             if (!e.IsAvailable)
             {
-                HangUpNetwork();
+                HangUpForNetworkChange();
             }
         };
         System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged += (_, _) => HangUpIfAddressGone();
@@ -494,6 +494,15 @@ internal sealed class SessionHost(
     private void HangUpIfAddressGone()
     {
         if (Live() is { OnNetwork: true, LocalAddress: { } address } && !UpAddresses.IsUp(address))
+        {
+            HangUpForNetworkChange();
+        }
+    }
+
+    // Around a sleep the network goes down by itself: the phone is left to the silence watch, so auto-lock still waits for it.
+    private void HangUpForNetworkChange()
+    {
+        if (!autoLock.AroundSleep())
         {
             HangUpNetwork();
         }

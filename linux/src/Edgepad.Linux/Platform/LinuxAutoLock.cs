@@ -35,6 +35,9 @@ internal sealed class LinuxAutoLock(AutoLockMachine machine, Action showCountdow
     /// <summary>A suspend is starting: a countdown goes back to a wait, and a link it drops starts nothing.</summary>
     public void Suspending() => machine.OnSuspend(Environment.TickCount64);
 
+    /// <summary>See <see cref="AutoLockMachine.AroundSleep"/>.</summary>
+    public bool AroundSleep() => machine.AroundSleep(Environment.TickCount64);
+
     /// <summary>
     /// A phone was admitted: see <see cref="AutoLockMachine.Admitted"/>. Using it cancels a countdown, by
     /// <paramref name="lastUsedMs"/>: see <see cref="PhoneUsedSince"/>.

@@ -175,7 +175,7 @@ public final class AutoLockMachine {
     /// wait or a countdown is running for.
     @discardableResult
     public func onSessionEnded(_ cause: SessionEnd, nowMs: Int64, address: String = "") -> Bool {
-        let suspended = suspendedAt.map { nowMs - $0 < Self.suspendWindowMs } ?? false
+        let suspended = aroundSleep(nowMs: nowMs)
         guard cause == .lost || cause == .silent, enabled, seesInput || !suspended else { return false }
         _ = step(cause == .lost && !suspended ? .lost : .silent, nowMs: nowMs)
         guard state == .waiting || state == .counting else { return false }
@@ -250,6 +250,12 @@ public final class AutoLockMachine {
         if state == .counting {
             wait(nowMs)
         }
+    }
+
+    /// Whether a sleep is at most `suspendWindowMs` old: a network that goes down then is the sleep's doing, not the
+    /// owner's. The clock stops while the Mac sleeps, so this covers the wake too.
+    public func aroundSleep(nowMs: Int64) -> Bool {
+        suspendedAt.map { nowMs - $0 < Self.suspendWindowMs } ?? false
     }
 
     /// `.lock` exactly once, when the countdown reaches zero.

@@ -233,7 +233,11 @@ final class SessionHost {
             DispatchQueue.main.async {
                 guard let self else { return }
                 if path.status == .unsatisfied || self.currentLocal.map({ !LocalMac.isHeld(local: $0) }) == true {
-                    self.endNetwork()
+                    // Around a sleep the network goes down by itself: the phone is left to the silence check, so
+                    // auto-lock still waits for it.
+                    if !self.autoLock.aroundSleep {
+                        self.endNetwork()
+                    }
                 }
             }
         }
