@@ -12,7 +12,7 @@ namespace Edgepad.Net;
 /// the trust question is then never put, or is withdrawn if it is open.
 ///
 /// <see cref="HandshakeOutcome.Live"/> means HELLO_ACK went out and the session is live; <see cref="HandshakeOutcome.Bulk"/> that a
-/// transfer socket was answered (see <see cref="Attach"/>). Refused, or any exception, means the caller closes the
+/// transfer socket was answered (see <see cref="Attach"/>), <see cref="HandshakeOutcome.Media"/> a media socket. Refused, or any exception, means the caller closes the
 /// link: nothing that comes after HELLO_ACK is reachable without it.
 /// </summary>
 internal static class Handshake
@@ -37,7 +37,8 @@ internal static class Handshake
         TimeSpan? helloTimeout = null,
         TimeSpan? pinTimeout = null,
         Func<bool>? hasLiveSession = null,
-        LinkKind linkKind = LinkKind.Bluetooth)
+        LinkKind linkKind = LinkKind.Bluetooth,
+        Func<byte, bool>? attachMedia = null)
     {
         var helloWait = helloTimeout ?? HelloTimeout;
 
@@ -52,6 +53,11 @@ internal static class Handshake
         if (first is BulkHello bulk)
         {
             return Attach(frames, address, bulk, hasLiveSession, linkKind, log);
+        }
+
+        if (first is MediaHello media)
+        {
+            return AttachMedia(frames, address, media, attachMedia, linkKind, log);
         }
 
         if (first is not Hello hello)
@@ -188,6 +194,35 @@ internal static class Handshake
         frames.Send(new HelloAck(ProtocolConstants.Version));
         return HandshakeOutcome.Bulk;
     }
+
+    /// <summary>
+    /// A media socket's whole handshake, held to a transfer socket's rules: this version, the network, and no trust or PIN
+    /// question. <c>attachMedia</c> is the live-session test: true only when a connected phone of this address holds a place
+    /// for this stream, which this laptop offers.
+    /// </summary>
+    private static HandshakeOutcome AttachMedia(FrameStream frames, string address, MediaHello hello, Func<byte, bool>? attachMedia, LinkKind linkKind, Action<string> log)
+    {
+        if (hello.Version != ProtocolConstants.Version)
+        {
+            log($"Refused {address}: its media socket speaks protocol {hello.Version}, this laptop {ProtocolConstants.Version}");
+            return HandshakeOutcome.Refused;
+        }
+
+        if (linkKind != LinkKind.Network)
+        {
+            log($"Refused {address}: a media socket only attaches over the network");
+            return HandshakeOutcome.Refused;
+        }
+
+        if (attachMedia?.Invoke(hello.Kind) != true)
+        {
+            log($"Refused {address}: no connected phone or no such stream for its media socket");
+            return HandshakeOutcome.Refused;
+        }
+
+        frames.Send(new HelloAck(ProtocolConstants.Version));
+        return HandshakeOutcome.Media;
+    }
 }
 
 /// <summary>How <see cref="Handshake.Open"/> ended. Only <see cref="Live"/> is a phone connected; the caller closes the link on <see cref="Refused"/>.</summary>
@@ -203,4 +238,7 @@ internal enum HandshakeOutcome
     /// when there is none or that session already holds one; it is never a session of its own.
     /// </summary>
     Bulk,
+
+    /// <summary>HELLO_ACK went out to a media socket; from here it carries media records, not frames.</summary>
+    Media,
 }

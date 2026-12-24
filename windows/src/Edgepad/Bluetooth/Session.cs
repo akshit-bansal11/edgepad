@@ -62,7 +62,8 @@ internal sealed partial class Session(
     Func<bool>? wakeOn = null,
     Action<FolderAnnouncement>? onFolder = null,
     Action? onFileSaving = null,
-    DirectHost? direct = null) : IDisposable
+    DirectHost? direct = null,
+    Func<Session, byte, Session?>? liveForMedia = null) : IDisposable
 {
     private const byte MutedFlag = 1;
     private const byte PlayingFlag = 1;
@@ -153,6 +154,7 @@ internal sealed partial class Session(
     public void Run()
     {
         Session? live = null;
+        byte stream = 0;
         try
         {
             // A refusal comes back here and the finally below closes the socket; a phone gone silent mid-handshake
@@ -171,7 +173,8 @@ internal sealed partial class Session(
                 Dispose,
                 ended.Token,
                 hasLiveSession: () => (live = liveFor(this)) is not null,
-                linkKind: link.Kind);
+                linkKind: link.Kind,
+                attachMedia: kind => (live = liveForMedia?.Invoke(this, stream = kind)) is not null);
             if (outcome == HandshakeOutcome.Refused)
             {
                 return;
@@ -180,6 +183,12 @@ internal sealed partial class Session(
             if (outcome == HandshakeOutcome.Bulk)
             {
                 RunBulk(live!);
+                return;
+            }
+
+            if (outcome == HandshakeOutcome.Media)
+            {
+                RunMedia(live!, stream);
                 return;
             }
 
@@ -248,6 +257,7 @@ internal sealed partial class Session(
         {
             // A transfer socket gives its place back to the session it was attached to, ended or never attached.
             live?.ReleaseBulk(this);
+            live?.ReleaseMedia(this);
 
             // Nested, so a pad or an annotation layer that throws on the way down still leaves the keys released, the
             // link closed and the host told: a session that never reported its end would hold its phone's place.
@@ -329,6 +339,7 @@ internal sealed partial class Session(
 
         // The transfer socket goes with the session it belongs to.
         transferSocket?.Dispose();
+        DisposeMedia();
         foreach (var watch in ending)
         {
             // One watch that throws must not leave the others running or skip the release below.

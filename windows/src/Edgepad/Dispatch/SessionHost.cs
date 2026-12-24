@@ -190,7 +190,8 @@ internal sealed class SessionHost(
             var platform = new WindowsPlatform(injector, pad, speakers, microphone, brightness, media, display, overlay, annotator);
             var dispatcher = new Dispatcher(platform, macros);
             session = new Session(
-                link, trust, pin, askTrust, injector, pad, dispatcher, annotator, speakers, microphone, brightness, media, display, macros, foreground, identity, clipboard, shareClipboard, onMacroAdded, StatusFor(link), OnAdmitted, OnSessionEnded, LiveFor, path => onFileArrived?.Invoke(path), onFileProgress, onFileFailed, integrations, onTransferPaused, notify, wakeOn, onFolder, onFileSaving, direct);
+                link, trust, pin, askTrust, injector, pad, dispatcher, annotator, speakers, microphone, brightness, media, display, macros, foreground, identity, clipboard, shareClipboard, onMacroAdded, StatusFor(link), OnAdmitted, OnSessionEnded, LiveFor, path => onFileArrived?.Invoke(path), onFileProgress, onFileFailed, integrations, onTransferPaused, notify, wakeOn, onFolder, onFileSaving, direct, LiveForMedia);
+            session.Ui = ui;
             platform.NotifyRequested = session.SetNotify;
 
             // CONTROL 15 counts only from the connected phone, never from a candidate or a replaced one still unwinding.
@@ -298,6 +299,25 @@ internal sealed class SessionHost(
 
         // A session that ended is disposed before it is cleared here, and a disposed one refuses.
         return live.ReserveBulk(bulk) ? live : null;
+    }
+
+    /// <summary>The session a media socket may attach to, found as <see cref="LiveFor"/> finds one; that session holds the stream for the caller.</summary>
+    private Session? LiveForMedia(Session socket, byte kind)
+    {
+        _ = awaiting.TryRemove(socket, out _);
+        Session? live;
+        lock (gate)
+        {
+            live = connected;
+            if (live is null
+                || !string.Equals(admission.CurrentAddress, socket.Address, StringComparison.OrdinalIgnoreCase)
+                || !string.Equals(live.Address, socket.Address, StringComparison.OrdinalIgnoreCase))
+            {
+                return null;
+            }
+        }
+
+        return live.ReserveMedia(socket, kind) ? live : null;
     }
 
     /// <summary>
