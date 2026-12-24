@@ -385,7 +385,7 @@ class GamepadScreen(
                     }
                     if (pointerId < MAX_POINTERS) {
                         val controlIndex = hitTest(event.getX(idx), event.getY(idx))
-                        if (controlIndex != NONE) {
+                        if (controlIndex != NONE && takes(controlIndex)) {
                             pointerToControl[pointerId] = controlIndex
                             press(controlIndex, event.getX(idx), event.getY(idx))
                         }
@@ -436,6 +436,10 @@ class GamepadScreen(
             invalidate()
             return true
         }
+
+        /** Whether a new finger on control [i] counts. */
+        private fun takes(i: Int): Boolean =
+            accepts(controls[i].kind, isHeld(i), controls[i].binding is Binding.Trigger)
 
         /** The last (topmost-added) control whose hit area, plus a little slack, contains the point. */
         private fun hitTest(
@@ -964,3 +968,13 @@ internal fun spokenName(
         },
     )
 }
+
+/**
+ * Whether a control takes another finger. A D-pad, a stick or a trigger follows one finger: a second one would
+ * overwrite where the first is, and leave it there after lifting. A button, or a bumper, is only held or not.
+ */
+internal fun accepts(
+    kind: ControlKind,
+    held: Boolean,
+    trigger: Boolean = false,
+): Boolean = !held || kind == ControlKind.BUTTON || (kind == ControlKind.SHOULDER && !trigger)

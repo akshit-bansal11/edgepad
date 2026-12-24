@@ -73,7 +73,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Windows: the clipboard panel keeps your selection in its column** when both columns hold the same text.
 - **Phone notifications no longer stop reaching the laptop** after the phone's clock is set back.
 - **Changing tool in the middle of a laser stroke no longer leaves its glow behind.**
-- **Gamepad: with two fingers on one button or D-pad, lifting one no longer releases it.**
+- **Gamepad: with two fingers on one button, lifting one no longer releases it,** and a held D-pad, stick or trigger ignores a second finger.
 - **Saving an empty macro now says what is missing** for its kind.
 - **The whole Test speed chip takes taps**, down to its bottom edge.
 
