@@ -73,7 +73,7 @@ class AndroidXferStore(
         name: String,
         folder: String?,
     ): String? {
-        val lab = SpeedLab.rx
+        val lab = SpeedLab.saving.get()
         val from = System.nanoTime()
         val resolver = context.contentResolver
         // MediaStore makes the folders of a relative path as it inserts, and only ever under Download.

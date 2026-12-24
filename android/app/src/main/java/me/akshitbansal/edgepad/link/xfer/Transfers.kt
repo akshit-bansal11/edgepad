@@ -606,7 +606,7 @@ object Transfers {
 
         // The speed lab: a measured file's socket is let go, so the next file opens one with its own variant.
         private fun closeMeasured() {
-            if (!batcher.busy && SpeedLab.rx == null && !receiver.busy) closeBulk(bulkSocket)
+            if (!batcher.busy && !receiver.busy) closeBulk(bulkSocket)
         }
 
         // A BEGIN on the control link means the laptop holds no second socket of this phone's, so one still open here
@@ -616,6 +616,7 @@ object Transfers {
             // Never waited for: the sending thread may be opening one, and this is the thread that reads the link.
             if (!bulkLock.tryLock()) return
             try {
+                SpeedLab.forget()
                 closeBulk(bulkSocket)
                 val began = SystemClock.uptimeMillis()
                 if (began < noBulkUntil) return
@@ -624,7 +625,7 @@ object Transfers {
                 // The router's socket only: a file arriving never starts a direct link.
                 val opened = openBulk(via = null, timeoutMs = OPEN_FOR_RECEIVE_MS)
                 // No socket, nothing to time: the file comes on the control link.
-                if (opened == null) SpeedLab.rx = null
+                if (opened == null) SpeedLab.forget()
                 if (opened == null && SystemClock.uptimeMillis() - began >= OPEN_SLOW_MS) {
                     noBulkUntil = SystemClock.uptimeMillis() + OPEN_RETRY_MS
                 }

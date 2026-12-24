@@ -47,15 +47,9 @@ internal class ReceiveRoute(
 
     // The speed lab's one line, once a file's last answer has gone.
     private fun answered(status: Frame) {
-        val lab = SpeedLab.rx ?: return
         if (status !is Frame.XferStatus) return
-        val code = status.status
-        val open =
-            listOf(XferCode.READY, XferCode.PROGRESS, XferCode.PAUSED, XferCode.RESUME, XferCode.BUSY)
-                .any { it.value == code }
-        if (open || lab.bytes == 0L) return
-        SpeedLab.rx = null
-        SpeedLab.Trace.out(lab.line(code))
+        val lab = SpeedLab.answers.remove(status) ?: return
+        SpeedLab.Trace.out(lab.line(status.status))
         finished()
     }
 

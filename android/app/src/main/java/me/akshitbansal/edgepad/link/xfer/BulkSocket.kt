@@ -81,7 +81,7 @@ class BulkSocket(
         val s = Socket()
         try {
             socket = s
-            val receiving = SpeedLab.rx
+            val receiving = SpeedLab.opening()
             receiving?.prepare(s)
             s.connect(InetSocketAddress(host, port), connectTimeoutMs)
             SpeedLab.Trace.lap("connect")
@@ -113,7 +113,7 @@ class BulkSocket(
             val reader = ChunkReader(opened.input, CLOSED)
             receiving?.connected()
             thread(name = "edgepad-bulk", priority = receiving?.priority() ?: SpeedLab.priority()) {
-                receiving?.reader = Thread.currentThread()
+                SpeedLab.readingFor(receiving)
                 readLoop(reader)
             }
             SpeedLab.Trace.lap("readThread")

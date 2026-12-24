@@ -3,6 +3,8 @@ package me.akshitbansal.edgepad.link.xfer
 import java.io.IOException
 import java.io.OutputStream
 import java.net.Socket
+import java.util.Collections
+import java.util.IdentityHashMap
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
@@ -45,7 +47,7 @@ object SpeedLab {
      * The receiving variants, the next one for each file the laptop sends on a new socket; nobody is told. R1 is today.
      * R2: the reading thread (and the save thread it starts) at normal priority. R3: also a large receive buffer, set
      * before connecting. R4: also hashes on a thread of its own. R5: as R4 here; the laptop changes its sender. R6: as
-     * R5, but what is decrypted is dropped and the file is answered as not saved.
+     * R5, but a file named edgepad-bench-* is decrypted, dropped and answered as not saved.
      */
     enum class Receiving {
         R1,
@@ -59,24 +61,51 @@ object SpeedLab {
     const val RECEIVE_BYTES = 4 * 1024 * 1024
     private val received = AtomicInteger()
 
-    /** The file arriving on a new transfer socket, from the socket's opening to its answer; else null. */
-    @Volatile var rx: Rx? = null
+    /** Only a file with such a name is ever dropped instead of kept. */
+    private const val BENCH_PREFIX = "edgepad-bench-"
 
-    fun beginReceive(): Rx {
+    // All per thread, so two links or two files never share one file's state. A link's reading thread holds [pending]
+    // from the socket's opening to the BEGIN it was opened for.
+    private val pending = ThreadLocal<Rx>()
+    private val reader = ThreadLocal<Rx>()
+
+    /** The file being saved on this thread. */
+    val saving = ThreadLocal<Rx>()
+
+    /** Each file's last answer, by the very frame, until it has been sent. */
+    val answers: MutableMap<Any, Rx> = Collections.synchronizedMap(IdentityHashMap())
+
+    /** Before a new transfer socket is opened for the file whose BEGIN this thread is about to take. */
+    fun beginReceive() {
         val n = received.getAndIncrement()
-        return Rx(Receiving.entries[n % Receiving.entries.size], n + 1).also { rx = it }
+        pending.set(Rx(Receiving.entries[n % Receiving.entries.size], n + 1))
     }
 
-    /** [rx] on its socket's reading thread, null on every other, so the control link's records are not counted. */
-    fun reading(): Rx? = rx?.takeIf { it.reader === Thread.currentThread() }
+    fun forget() = pending.remove()
+
+    /** The state of the socket this thread is opening. */
+    fun opening(): Rx? = pending.get()
+
+    /** The state for the file [name], accepted now on this thread: handed out once. */
+    fun claim(name: String): Rx? =
+        pending.get()?.also {
+            pending.remove()
+            it.discards = it.variant == Receiving.R6 && name.startsWith(BENCH_PREFIX)
+        }
+
+    /** Called on a socket's reading thread, which then counts its records for [rx]. */
+    fun readingFor(rx: Rx?) {
+        if (rx != null) reader.set(rx)
+    }
+
+    /** The socket's state on its reading thread, null on every other, so the control link's records are not counted. */
+    fun reading(): Rx? = reader.get()
 
     class Rx(
         val variant: Receiving,
         private val n: Int,
     ) {
         private val started = System.nanoTime()
-
-        @Volatile var reader: Thread? = null
 
         @Volatile private var socket: Socket? = null
         var opened = 0L
@@ -99,7 +128,7 @@ object SpeedLab {
         private var hashing: ExecutorService? = null
         private val room = Semaphore(HASH_QUEUE)
 
-        val discards: Boolean get() = variant == Receiving.R6
+        var discards = false
 
         fun priority(): Int = if (variant == Receiving.R1) Thread.MIN_PRIORITY else Thread.NORM_PRIORITY
 
