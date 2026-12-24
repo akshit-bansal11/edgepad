@@ -714,6 +714,9 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Menu_Wake" xml:space="preserve">
     <value>Autoriser le téléphone à réveiller ce portable</value>
   </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>Le second téléphone devient le joueur 2</value>
+  </data>
   <data name="Wake_Off" xml:space="preserve">
     <value>Wake-on-LAN est désactivé pour {0}. Pour l'activer, exécutez ceci dans un terminal : {1}</value>
   </data>
@@ -764,5 +767,11 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   </data>
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>Envoi de {0} vers {1}</value>
+  </data>
+  <data name="Viewing_Now" xml:space="preserve">
+    <value>{0} regarde cet écran</value>
+  </data>
+  <data name="Viewing_Stop" xml:space="preserve">
+    <value>Arrêter</value>
   </data>
 </root>

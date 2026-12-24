@@ -1020,6 +1020,9 @@
   <data name="Menu_Wake" xml:space="preserve">
     <value>السماح للهاتف بإيقاظ هذا الحاسوب من السكون (&amp;L)</value>
   </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>الهاتف الثاني ينضم باعتباره اللاعب 2 (&amp;P)</value>
+  </data>
   <data name="Wake_Explain" xml:space="preserve">
     <value>سيتمكن هاتفك من إيقاظ هذا الحاسوب من السكون عبر Wi-Fi أو Ethernet. سيطلب Windows صلاحيات المسؤول لتشغيل Wake on Magic Packet لمحولات الشبكة في هذا الحاسوب. إيقاف هذا الخيار يعيدها كما كانت.</value>
   </data>

@@ -41,7 +41,7 @@ public sealed class StreamingTests
 
     [Fact]
     public void ARequestOfAllowedSizesIsRead() =>
-        Assert.Equal((160, 4096), ScreenStreamer.ParseRequest([160, 0, 0, 16]));
+        Assert.Equal((160, 4096), FrameFit.ParseRequest([160, 0, 0, 16]));
 
     [Theory]
     [InlineData(159, 1080)]
@@ -51,6 +51,6 @@ public sealed class StreamingTests
     {
         byte[] payload = [(byte)width, (byte)(width >> 8), (byte)height, (byte)(height >> 8)];
 
-        Assert.Throws<InvalidDataException>(() => ScreenStreamer.ParseRequest(payload));
+        Assert.Throws<InvalidDataException>(() => FrameFit.ParseRequest(payload));
     }
 }

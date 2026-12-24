@@ -18,7 +18,7 @@ namespace Edgepad.Platform;
 /// effort (docs/LINUX.md). Disposing releases whatever the phone still holds down, unplugs the pad, takes the overlay
 /// down and stops the threads.
 /// </summary>
-internal sealed class LinuxPlatform : IPlatform, IMacroRunner, IDisposable
+internal sealed partial class LinuxPlatform : IPlatform, IMacroRunner, IDisposable
 {
     private const int BrightnessStep = 10;
 
@@ -348,6 +348,7 @@ internal sealed class LinuxPlatform : IPlatform, IMacroRunner, IDisposable
             ended = true;
         }
 
+        EndView();
         input?.Dispose();
         pad.Dispose();
         annotator.Dispose();
