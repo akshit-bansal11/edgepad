@@ -46,8 +46,6 @@ class BulkSocket(
 
     @Volatile private var socket: Socket? = null
 
-    @Volatile private var channel: SecureChannel? = null
-
     // What [writer] writes through: chunks gather here and go out in one record of up to [WRITE_BUFFER_BYTES], not one
     // record and one system call each. Anything else flushes it, and so does [flush], which the sender calls before it
     // waits, so nothing sits here while the laptop is waiting for it.
@@ -85,7 +83,6 @@ class BulkSocket(
             val reader = DataInputStream(opened.input)
             if (readFrame(reader) !is Frame.HelloAck) return fail()
             s.soTimeout = 0
-            channel = opened
             buffered = BufferedOutputStream(opened.output, WRITE_BUFFER_BYTES)
             thread(name = "edgepad-bulk", priority = Thread.MIN_PRIORITY) { readLoop(reader) }
             return true
@@ -152,7 +149,6 @@ class BulkSocket(
 
     // Never under [lock]: a blocked write holds it, and closing the socket is what ends that write.
     override fun close() {
-        channel = null
         buffered = null
         socket?.let {
             try {
