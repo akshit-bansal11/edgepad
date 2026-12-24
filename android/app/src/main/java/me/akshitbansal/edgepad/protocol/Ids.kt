@@ -442,6 +442,9 @@ enum class TextKind(
 
     /** Laptop to phone: "guest", the first frame after HELLO_ACK to a phone admitted as a guest. */
     ROLE(63),
+
+    /** Laptop to phone, before every TEXT 9 and also when empty: the features that do not fit it, in its form. */
+    FEATURES_MORE(64),
     ;
 
     fun frame(text: String): Frame = Frame.Text(id, text)

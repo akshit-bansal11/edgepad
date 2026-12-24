@@ -11,6 +11,7 @@ using Edgepad.Net;
 using Edgepad.Notify;
 using Edgepad.Power;
 using Edgepad.Protocol;
+using Edgepad.Streaming;
 using Edgepad.Transfer;
 using Edgepad.Trust;
 using Edgepad.Wake;
@@ -120,6 +121,12 @@ internal sealed partial class Session
         // Eraser and laser pen, the media card's player switch, and the screen picture.
         features.AddRange([Feature.Annotate2, Feature.MediaSwitch, Feature.ScreenPeek, Feature.BigFiles, Feature.Folders]);
 
+        // This screen on the phone: a media socket, so a network link only.
+        if (OnNetwork && ScreenCapture.Supported)
+        {
+            features.Add(Feature.Screen);
+        }
+
         // Up to 1000 macros, paged by TEXT 53 to 56 when the phone names it too; else the first-15 grid.
         features.Add(Feature.MacroList);
         dispatcher.OffersMacroList = true;
@@ -213,7 +220,14 @@ internal sealed partial class Session
                 named.AddRange(dash.Host.Features());
             }
 
-            Send(new Text((byte)TextKind.Features, FeatureList.Fit(string.Join('/', named))));
+            // Held together, so two threads naming features cannot cross their pairs.
+            lock (frames.SendGate)
+            {
+                foreach (var part in FeatureList.Frames(string.Join('/', named)))
+                {
+                    Send(part);
+                }
+            }
         }
 
         SendFeatures();

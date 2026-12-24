@@ -7,6 +7,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 ### Added
 
 - **Remote access**, off by default: a phone paired in person reaches its Windows laptop from another network through a relay you run yourself. Set the relay's address in the laptop's menu under Connections.
+- **See the Windows laptop's screen on the phone** over Wi-Fi or USB, with touch. A bar on the laptop says who is watching and has Stop; nothing is sent while the laptop is locked.
 
 ### Changed
 

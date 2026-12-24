@@ -99,6 +99,12 @@
   <data name="Menu_Quit" xml:space="preserve">
     <value>&amp;Quit Edgepad</value>
   </data>
+  <data name="Viewing_Now" xml:space="preserve">
+    <value>{0} is viewing this screen</value>
+  </data>
+  <data name="Viewing_Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
   <data name="Menu_MacrosCount" xml:space="preserve">
     <value>{0} of {1}</value>
   </data>
