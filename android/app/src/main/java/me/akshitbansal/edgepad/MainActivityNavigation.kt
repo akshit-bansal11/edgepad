@@ -553,7 +553,9 @@ internal fun MainActivity.goTo(asked: Screen) {
             Screen.DISPLAY -> {
                 val watch = if (Feature.SCREEN in state.features) mediaSocket(SCREEN_STREAM) else null
                 val share: (() -> Unit)? = if (canShare() || ShareService.running) ({ toggleShare() }) else null
-                val page = DisplayScreen(ui, watch, share, send) { navigateBack() }
+                val laptopState = state
+                val why = { laptopState.unavailable[Feature.SCREEN.token] }
+                val page = DisplayScreen(ui, watch, share, why, send) { navigateBack() }
                 displayPage = page
                 // Not while out of sight: onStart opens it then.
                 if (started) page.start()

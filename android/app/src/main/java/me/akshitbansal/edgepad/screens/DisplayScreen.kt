@@ -24,6 +24,7 @@ import me.akshitbansal.edgepad.Type
 import me.akshitbansal.edgepad.link.media.MediaSocket
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.MediaWire
+import me.akshitbansal.edgepad.protocol.UnavailableReason
 import me.akshitbansal.edgepad.surface.Letterbox
 import me.akshitbansal.edgepad.surface.ScreenTouch
 import me.akshitbansal.edgepad.surface.TrackpadRecognizer
@@ -51,6 +52,10 @@ private const val ASK_HEIGHT = 1080
 /** Frames on their way to the video thread. The source keeps 3 unacknowledged; this bounds one that does not. */
 private const val MAX_POSTED = 4
 
+/** How long, in steps, a failure waits for the laptop to say why: its reason comes on the other link. */
+private const val REASON_TRIES = 6
+private const val REASON_EVERY_MS = 500L
+
 /** Black at 70 %: what keeps the back button and the delay readable over a white picture. */
 private const val BACKING = 0xB3000000.toInt()
 private const val POSTED_WAIT_S = 5L
@@ -67,6 +72,7 @@ class DisplayScreen(
     private val ui: Ui,
     private val connect: (() -> MediaSocket?)?,
     private val onShare: (() -> Unit)?,
+    private val reason: () -> UnavailableReason?,
     private val send: (Frame) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -76,6 +82,8 @@ class DisplayScreen(
     private var frameWidth = 0
     private var frameHeight = 0
     private var live = false
+    private var reasonTries = 0
+    private val reasonCheck = Runnable { sayWhy() }
 
     private val touch =
         ScreenTouch(
@@ -221,6 +229,7 @@ class DisplayScreen(
     /** Lets go of a held button, closes the socket and ends both threads. */
     fun stop() {
         pane.removeCallbacks(longPress)
+        pane.removeCallbacks(reasonCheck)
         touch.cancel()
         session?.close()
         session = null
@@ -237,6 +246,7 @@ class DisplayScreen(
         again: Boolean = false,
     ) {
         live = false
+        pane.removeCallbacks(reasonCheck)
         pane.removeCallbacks(longPress)
         touch.cancel()
         pane.keepScreenOn = false
@@ -244,6 +254,22 @@ class DisplayScreen(
         retry.visibility = if (again) View.VISIBLE else View.GONE
         note.visibility = View.VISIBLE
         delay.visibility = View.GONE
+    }
+
+    /** The laptop failed: its own reason for not sending its screen says more than "lost", once it has named one. */
+    private fun failed() {
+        show(R.string.display_lost, again = true)
+        reasonTries = REASON_TRIES
+        sayWhy()
+    }
+
+    private fun sayWhy() {
+        val why = reason()
+        if (why != null) {
+            show(reasonText(why), again = true)
+        } else if (--reasonTries > 0) {
+            pane.postDelayed(reasonCheck, REASON_EVERY_MS)
+        }
     }
 
     private fun shown() {
@@ -466,9 +492,10 @@ class DisplayScreen(
                     MediaWire.STATE_BUSY -> R.string.display_busy
                     else -> R.string.display_lost
                 }
-            // Locked passes by itself; a failure offers Try again; the other three are the laptop's last word.
+            // Locked passes by itself. The rest are the laptop's last word, a failure among them, which offers Try again.
             val last =
-                code == MediaWire.STATE_NO_ENCODER || code == MediaWire.STATE_STOPPED || code == MediaWire.STATE_BUSY
+                code == MediaWire.STATE_NO_ENCODER || code == MediaWire.STATE_STOPPED ||
+                    code == MediaWire.STATE_BUSY || code == MediaWire.STATE_FAILED
             if (last) ended = true
             room()
             val newest = states.arrived(always = line != null)
@@ -476,7 +503,11 @@ class DisplayScreen(
             handler.post {
                 if (newest()) {
                     decoder.block(line != null)
-                    if (line != null) tell { show(line, again = line == R.string.display_lost) }
+                    if (code == MediaWire.STATE_FAILED) {
+                        tell { failed() }
+                    } else if (line != null) {
+                        tell { show(line, again = line == R.string.display_lost) }
+                    }
                 }
                 posted.release()
             }
