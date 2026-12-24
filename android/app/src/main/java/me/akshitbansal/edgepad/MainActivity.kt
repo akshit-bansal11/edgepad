@@ -191,6 +191,8 @@ class MainActivity :
         val resumeScreen: Screen?,
         val childFrom: Screen?,
         val devicesFromSettings: Boolean,
+        val dialsHidden: Boolean,
+        val mediaHidden: Boolean,
     )
 
     internal val handler = Handler(Looper.getMainLooper())
@@ -648,7 +650,18 @@ class MainActivity :
     }
 
     override fun onRetainNonConfigurationInstance(): Any =
-        Retained(manager, clipboard, apps, screen, settingsReturn, resumeScreen, childFrom, devicesFromSettings)
+        Retained(
+            manager,
+            clipboard,
+            apps,
+            screen,
+            settingsReturn,
+            resumeScreen,
+            childFrom,
+            devicesFromSettings,
+            dialsHidden,
+            mediaHidden,
+        )
 
     override fun onStart() {
         super.onStart()
