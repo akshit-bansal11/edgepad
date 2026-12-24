@@ -246,6 +246,9 @@ jobs:
       - uses: ./.github/actions/test-plugin
       - name: Quality gate
         run: pwsh scripts/check.ps1 -Ci -Only windows
+      # CD-31: the tag is tested as built, the shared library included.
+      - name: Shared core gate
+        run: pwsh scripts/check.ps1 -Ci -Only core
       # The quality gate has restored every package into the cache; the exe embeds the file.
       - name: Write the licence notices
         shell: bash
