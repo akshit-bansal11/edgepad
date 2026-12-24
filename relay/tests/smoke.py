@@ -50,7 +50,8 @@ def ready():
 
 ready()
 waiting = connect(REQUEST.format("wait"))
-time.sleep(1)
+# Longer than Caddy's own timeouts, which must not cut a waiting connection.
+time.sleep(35)
 joining = connect(REQUEST.format("join"))
 for side in (waiting, joining):
     answer = head(side)
@@ -60,4 +61,6 @@ waiting.sendall(b"there")
 assert exactly(joining, 5) == b"there"
 joining.sendall(b"back")
 assert exactly(waiting, 4) == b"back"
+waiting.close()
+assert joining.recv(1) == b"", "one side leaving did not end the other"
 print("relay: joined through Caddy")
