@@ -18,7 +18,6 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import me.akshitbansal.edgepad.R
-import me.akshitbansal.edgepad.SHADE
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.ThemeColours
 import me.akshitbansal.edgepad.Type
@@ -29,6 +28,7 @@ import me.akshitbansal.edgepad.surface.Letterbox
 import me.akshitbansal.edgepad.surface.ScreenTouch
 import me.akshitbansal.edgepad.surface.TrackpadRecognizer
 import me.akshitbansal.edgepad.video.LatestFrame
+import me.akshitbansal.edgepad.video.NewestWins
 import me.akshitbansal.edgepad.video.ScreenDecoder
 import me.akshitbansal.edgepad.video.VideoConfig
 import java.io.IOException
@@ -49,6 +49,9 @@ private const val ASK_HEIGHT = 1080
 
 /** Frames on their way to the video thread. The source keeps 3 unacknowledged; this bounds one that does not. */
 private const val MAX_POSTED = 4
+
+/** Black at 70 %: what keeps the back button and the delay readable over a white picture. */
+private const val BACKING = 0xB3000000.toInt()
 private const val POSTED_WAIT_S = 5L
 
 /**
@@ -112,7 +115,7 @@ class DisplayScreen(
 
     private val delay: TextView =
         ui.secondary("", color = ThemeColours.DARK_INK).apply {
-            background = ui.rounded(SHADE, Space.S)
+            background = ui.rounded(BACKING, Space.CARD_RADIUS)
             val side = ui.dp(Space.S)
             setPadding(side, ui.dp(Space.XS), side, ui.dp(Space.XS))
             visibility = View.GONE
@@ -125,7 +128,7 @@ class DisplayScreen(
             addView(note, FrameLayout.LayoutParams(MATCH, MATCH))
             val name = ui.string(R.string.back_to_surface)
             val back = ui.icon(Glyph.Shape.CHEVRON_LEFT, name, ThemeColours.DARK_ACCENT, onBack)
-            back.background = ui.rounded(SHADE, Space.TOUCH / 2)
+            back.background = ui.rounded(BACKING, Space.CARD_RADIUS)
             val corner = ui.dp(Space.S)
             addView(
                 back,
@@ -214,6 +217,8 @@ class DisplayScreen(
     }
 
     private fun shown() {
+        // Said before the surface went, and arriving after: there is no picture to uncover.
+        if (surface == null) return
         live = true
         pane.keepScreenOn = true
         note.visibility = View.GONE
@@ -279,14 +284,18 @@ class DisplayScreen(
         private val video = HandlerThread("edgepad-video").apply { start() }
         private val handler = Handler(video.looper)
         private val posted = Semaphore(MAX_POSTED)
+        private val configs = NewestWins()
+        private val states = NewestWins()
         private val decoder =
             ScreenDecoder(
                 handler,
                 ack = ::acknowledge,
                 askKeyframe = { write(MediaWire.KEYFRAME) },
                 onShown = { tell { shown() } },
-                onFailed = {
-                    tell { show(R.string.display_lost, again = true) }
+                onFailed = { unplayable ->
+                    ended = true
+                    val line = if (unplayable) R.string.display_no_decoder else R.string.display_lost
+                    tell { show(line, again = !unplayable) }
                     socket.close()
                 },
             )
@@ -357,7 +366,18 @@ class DisplayScreen(
                 // The end of the view, however it came: the note below says so.
                 socket.close()
             }
-            if (!ended) tell { show(R.string.display_lost, again = true) }
+            // Through the video thread, so a "shown" it said earlier cannot land on top of this note.
+            if (!ended) {
+                handler.post {
+                    decoder.block(true)
+                    tell { show(R.string.display_lost, again = true) }
+                }
+            }
+        }
+
+        /** Room for one more message to the video thread; a source that floods it is left waiting. */
+        private fun room() {
+            if (!posted.tryAcquire(POSTED_WAIT_S, TimeUnit.SECONDS)) throw IOException("The decoder stopped")
         }
 
         private fun take(record: MediaWire.Record) {
@@ -366,15 +386,22 @@ class DisplayScreen(
             when (record.type) {
                 MediaWire.CONFIG -> {
                     val config = VideoConfig.parse(payload) ?: throw IOException("Bad video size")
-                    handler.post { decoder.config(config.width, config.height) }
-                    tell { size(config.width, config.height) }
+                    room()
+                    val newest = configs.arrived()
+                    handler.post {
+                        if (newest()) {
+                            decoder.config(config.width, config.height)
+                            tell { size(config.width, config.height) }
+                        }
+                        posted.release()
+                    }
                 }
 
                 MediaWire.FRAME -> {
                     val seq = bytes.int
                     val key = bytes.get().toInt() and 1 != 0
                     readDelay(bytes.short.toInt() and U16)
-                    if (!posted.tryAcquire(POSTED_WAIT_S, TimeUnit.SECONDS)) throw IOException("The decoder stopped")
+                    room()
                     val next = LatestFrame.Picture(seq, key, payload)
                     handler.post {
                         decoder.offer(next)
@@ -399,11 +426,10 @@ class DisplayScreen(
         }
 
         private fun state(code: Int) {
-            handler.post { decoder.block(code != MediaWire.STATE_LIVE) }
             // Live again says nothing: the note from before stays until a new picture is drawn.
             val line =
                 when (code) {
-                    MediaWire.STATE_LIVE -> return
+                    MediaWire.STATE_LIVE -> null
                     MediaWire.STATE_BLOCKED -> R.string.display_locked
                     MediaWire.STATE_NO_ENCODER -> R.string.display_no_encoder
                     MediaWire.STATE_STOPPED -> R.string.display_stopped
@@ -414,7 +440,16 @@ class DisplayScreen(
             val last =
                 code == MediaWire.STATE_NO_ENCODER || code == MediaWire.STATE_STOPPED || code == MediaWire.STATE_BUSY
             if (last) ended = true
-            tell { show(line, again = line == R.string.display_lost) }
+            room()
+            val newest = states.arrived(always = line != null)
+            // Drawing is blocked first and the note said from there, so no "shown" from before can uncover it.
+            handler.post {
+                if (newest()) {
+                    decoder.block(line != null)
+                    if (line != null) tell { show(line, again = line == R.string.display_lost) }
+                }
+                posted.release()
+            }
         }
     }
 
