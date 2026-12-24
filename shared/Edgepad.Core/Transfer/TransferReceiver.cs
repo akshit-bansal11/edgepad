@@ -48,6 +48,9 @@ internal sealed class TransferReceiver : IDisposable
     private readonly UnconfirmedSaves? unconfirmed;
     private bool closed;
 
+    // Names this link in the unconfirmed saves without keeping it alive.
+    private readonly object token = new();
+
     // The BEGIN that came while a file whose sender cancelled was still being saved. Under the gate.
     private XferBegin? next;
 
@@ -160,13 +163,13 @@ internal sealed class TransferReceiver : IDisposable
     /// Something came from the peer on the session's own socket, of any kind: what a saved file's SAVED needed to be
     /// confirmed (<see cref="UnconfirmedSaves"/>).
     /// </summary>
-    public void Heard() => unconfirmed?.Heard(this, clock());
+    public void Heard() => unconfirmed?.Heard(token, clock());
 
     public bool Take(XferBegin begin)
     {
         lock (gate)
         {
-            unconfirmed?.WentOn(this);
+            unconfirmed?.WentOn(token);
             DropIfIdle();
             answered = null;
             // A "/" in the name is a file of a folder once FEATURE folders is in force (before that the name is cut to its last
@@ -747,7 +750,7 @@ internal sealed class TransferReceiver : IDisposable
             // The same file as one saved whose SAVED was never confirmed, and nothing held of it since: answered as all
             // here but its last byte, so that END brings the digest to check the saved file against. The byte left over
             // lets a mismatch be answered with PROGRESS 0, which every sender takes as a rewind of the whole file.
-            var copy = held == 0 && begin.Size > 0 ? unconfirmed?.Find(peer, key, begin.Size, this, clock()) : null;
+            var copy = held == 0 && begin.Size > 0 ? unconfirmed?.Find(peer, key, begin.Size, token, clock()) : null;
             if (copy is not null && (!copy.Unchanged || copy.Path != Path.Combine(destination, folder ?? "", Path.GetFileName(copy.Path))))
             {
                 copy = null;
@@ -937,7 +940,7 @@ internal sealed class TransferReceiver : IDisposable
 
         try
         {
-            unconfirmed?.Add(new(peer, a.Key, a.Size, path, File.GetLastWriteTimeUtc(path), clock(), this));
+            unconfirmed?.Add(new(peer, a.Key, a.Size, path, File.GetLastWriteTimeUtc(path), clock(), token));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

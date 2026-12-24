@@ -69,6 +69,9 @@ class XferReceiver(
     private var active: Active? = null
     private var gone = false
 
+    // Names this link in the unconfirmed saves without keeping it alive.
+    private val token = Any()
+
     init {
         store.purge(now() - XferLimits.PARTIAL_KEPT_MS)
     }
@@ -87,7 +90,7 @@ class XferReceiver(
      * ([UnconfirmedSaves]).
      */
     fun heard() {
-        unconfirmed?.heard(this, now())
+        unconfirmed?.heard(token, now())
     }
 
     /** Takes any XFER frame. False when it is not for the file arriving, or is not this side's to take. */
@@ -213,7 +216,7 @@ class XferReceiver(
 
     private fun beginFile(frame: Frame.XferBegin): Boolean =
         synchronized(lock) {
-            unconfirmed?.wentOn(this)
+            unconfirmed?.wentOn(token)
             // A "/" in the name is a file of a folder once `folders` is in force. Its part is then named by a hash of
             // the whole path, so two files of one name in different folders never share a part.
             val inFolder = '/' in frame.name && folders()
@@ -318,7 +321,7 @@ class XferReceiver(
         size: Long,
         folder: String?,
     ): UnconfirmedSaves.Save? {
-        val save = unconfirmed?.find(peer, key, size, this, now()) ?: return null
+        val save = unconfirmed?.find(peer, key, size, token, now()) ?: return null
         return save.takeIf { it.folder == folder && unchanged(it) != null }
     }
 
@@ -557,7 +560,7 @@ class XferReceiver(
                     null
                 }
             if (modified != null) {
-                val save = UnconfirmedSaves.Save(peer, a.key, a.size, folder, name, modified, now(), this)
+                val save = UnconfirmedSaves.Save(peer, a.key, a.size, folder, name, modified, now(), token)
                 unconfirmed.add(save)
             }
         }
