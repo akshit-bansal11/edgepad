@@ -20,7 +20,7 @@ internal enum MediaType : byte
     /// <summary>Sink: asks for a keyframe.</summary>
     Keyframe,
 
-    /// <summary>Source: one <see cref="MediaState"/>.</summary>
+    /// <summary>Source: one <see cref="MediaCode"/>.</summary>
     State,
 
     /// <summary>Source, every second.</summary>
@@ -28,7 +28,7 @@ internal enum MediaType : byte
 }
 
 /// <summary>The code of a <see cref="MediaType.State"/> record.</summary>
-internal enum MediaState : byte
+internal enum MediaCode : byte
 {
     Live = 1,
     Blocked,
