@@ -104,6 +104,82 @@ class XferTest {
     }
 
     @Test
+    fun aResumeSaysPausedBeforeTheReadAndResumeAndReadyAfterIt() {
+        val (receiver, work) = resumingAfter(700)
+        assertEquals(listOf(XferCode.PAUSED.value), replies.map { it.status })
+        work.single()()
+        assertEquals(
+            listOf(XferCode.PAUSED.value, XferCode.RESUME.value, XferCode.READY.value),
+            replies.map { it.status },
+        )
+        assertTrue(receiver.busy)
+    }
+
+    @Test
+    fun theLaptopsPauseOverTheReadIsAnsweredWithReadyOnlyAtItsResume() {
+        val (receiver, work) = resumingAfter(700)
+        receiver.take(Frame.XferStatus(1, XferCode.PAUSED.value, 0uL))
+        work.single()()
+        assertEquals(XferCode.RESUME.value, replies.last().status)
+        receiver.take(Frame.XferStatus(1, XferCode.RESUME.value, 0uL))
+        assertEquals(XferCode.READY.value, replies.last().status)
+    }
+
+    @Test
+    fun aHoldLetGoDuringTheReadSaysNothingUntilTheReadEnds() {
+        val (receiver, work) = resumingAfter(700)
+        assertTrue(receiver.pause())
+        val before = replies.size
+        assertTrue(receiver.resume())
+        assertEquals(before, replies.size)
+        work.single()()
+        assertEquals(XferCode.READY.value, replies.last().status)
+    }
+
+    @Test
+    fun aCancelOrALinkEndDuringTheReadEndsItAndNothingFollows() {
+        val ends =
+            listOf<(XferReceiver) -> Unit>(
+                { it.take(Frame.XferStatus(1, XferCode.CANCELLED.value, 0uL)) },
+                { it.close() },
+            )
+        for (end in ends) {
+            val (receiver, work) = resumingAfter(700)
+            end(receiver)
+            work.single()()
+            assertFalse(receiver.busy)
+            assertEquals(listOf(XferCode.PAUSED.value), replies.map { it.status })
+        }
+    }
+
+    @Test
+    fun anEndDuringTheReadIsIgnoredAndASecondBeginOfTheFileStartsTheReadAgain() {
+        val (receiver, work) = resumingAfter(700)
+        assertFalse(receiver.take(Frame.XferEnd(1, ByteArray(32))))
+        receiver.take(Frame.XferBegin(2, 9uL, "other.bin"))
+        assertEquals(XferCode.BUSY.value, replies.last().status)
+        receiver.take(Frame.XferBegin(3, 2000uL, "p.bin"))
+        replies.clear()
+        work.forEach { it() }
+        assertEquals(listOf(XferCode.RESUME.value, XferCode.READY.value), replies.map { it.status })
+        assertEquals(3, replies.last().id)
+    }
+
+    // A receiver reading [held] bytes of a 2000-byte part again, the read not yet run.
+    private fun resumingAfter(held: Int): Pair<XferReceiver, List<() -> Unit>> {
+        parts.listFiles()?.forEach { it.delete() }
+        val first = XferReceiver(store, {}, runner = { it() })
+        first.take(Frame.XferBegin(1, 2000uL, "p.bin"))
+        first.take(Frame.XferChunk(1, 0uL, bytes(held)))
+        first.close()
+        replies.clear()
+        val work = ArrayList<() -> Unit>()
+        val receiver = XferReceiver(store, { replies += it }, runner = { work += it })
+        receiver.take(Frame.XferBegin(1, 2000uL, "p.bin"))
+        return receiver to work
+    }
+
+    @Test
     fun aWrongHashDeletesThePartAndSaysSo() {
         val receiver = receiver()
         receiver.take(Frame.XferBegin(1, 5uL, "h.bin"))
@@ -802,8 +878,8 @@ class XferTest {
         val ends = ArrayList<Frame.XferEnd>()
         val (sender, _) = blockLoopback(blockBytes) { frame -> frame.also { if (it is Frame.XferEnd) ends += it } }
         assertEquals(XferCode.SAVED, sender.send({ data.inputStream() }, "cut.bin", data.size.toLong(), 2))
-        assertEquals(XferCode.READY.value, replies.first().status)
-        assertEquals((4L * CHUNK).toULong(), replies.first().offset)
+        val ready = replies.first { it.status == XferCode.READY.value }
+        assertEquals((4L * CHUNK).toULong(), ready.offset)
         assertArrayEquals(BlockDigest.of(data.inputStream(), blockBytes), ends.last().sha256)
         assertArrayEquals(data, File(dest, "cut.bin").readBytes())
         assertEquals(0, parts.listFiles()!!.size)
