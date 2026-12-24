@@ -363,9 +363,11 @@ object Transfers {
         private val direct =
             network?.let {
                 DirectRoute(
-                    { link.send(TextKind.DIRECT_ASK.frame("")) },
-                    { P2pJoiner(app) },
+                    { link.send(TextKind.DIRECT_ASK.frame(it)) },
+                    { labJoiner(app, it) },
                     log = { Log.i(TAG_DIRECT, "Direct link: $it") },
+                    ways = DirectWay.entries,
+                    pause = { Thread.sleep(BETWEEN_WAYS_MS) },
                 )
             }
 
@@ -480,7 +482,8 @@ object Transfers {
 
         private fun releaseIfIdle() {
             batcher.ifIdle {
-                if (laptopOnDirect()) {
+                // A lab round still trying runs to its end, so one big file is enough to try every way.
+                if (laptopOnDirect() || direct?.trying == true) {
                     idle.postDelayed(releaseDirect, DIRECT_IDLE_MS)
                 } else {
                     // Closed, not cleared: the next transfer finds it shut and opens one on the router.
@@ -707,7 +710,8 @@ object Transfers {
             if (via != null || movedDirect) {
                 // Over the whole file, its hashing and saving included: what the user waits for.
                 val tenths = size * 10_000 / (System.nanoTime() - started).coerceAtLeast(1)
-                Log.i(TAG_DIRECT, "Direct link: file ended $code at ${tenths / 10}.${tenths % 10} MB/s")
+                val way = direct?.way?.name
+                Log.i(TAG_DIRECT, "Direct link: way $way, file ended $code at ${tenths / 10}.${tenths % 10} MB/s")
             }
             // A direct link that died under the file: the laptop kept what came, so the router path goes on from there.
             val stalled = code == XferCode.TIMED_OUT || code == XferCode.BUSY
@@ -864,6 +868,7 @@ object Transfers {
                     connectTimeoutMs = timeoutMs ?: BULK_CONNECT_MS,
                     ackTimeoutMs = timeoutMs ?: BULK_ACK_MS,
                     onClosed = ::socketEnded,
+                    sockets = direct?.takeIf { host != link.peer }?.sockets,
                 )
             // Known before it connects, so a Stop or a lost link can close it at any point.
             bulkSocket = socket
@@ -892,6 +897,9 @@ object Transfers {
 
     // How long the direct link is kept after a batch, for the next one.
     private const val DIRECT_IDLE_MS = 10_000L
+
+    // Longer than the laptop takes to drop its group.
+    private const val BETWEEN_WAYS_MS = 3_000L
     private const val REOPEN_MS = 300L
     private const val TAG_DIRECT = "Transfers"
     private const val STALL_MS = 8_000L

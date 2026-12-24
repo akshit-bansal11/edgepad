@@ -6,8 +6,11 @@ namespace Edgepad.Network;
 /// <summary>The radio half of the direct link; a fake in tests.</summary>
 internal interface IDirectRadio
 {
-    /// <summary>Starts a group under these credentials and returns this laptop's address in it; null when it cannot. Blocks.</summary>
-    string? Start(string ssid, string passphrase);
+    /// <summary>
+    /// Brings up the lab's <paramref name="way"/> and returns this laptop's address in the group; null when it cannot.
+    /// <paramref name="peer"/> is the linked phone's Wi-Fi Direct name, never logged. Blocks.
+    /// </summary>
+    string? Start(string ssid, string passphrase, int way, string peer);
 
     /// <summary>The group's frequency in MHz, or 0 and why it is not known. Asked once the group is up.</summary>
     (int Mhz, string Why) Frequency();
@@ -27,7 +30,7 @@ internal interface IDirectRadio
 internal sealed class DirectHost(IDirectRadio radio, Func<long>? clock = null) : IDisposable
 {
     /// <summary>How long the group stays up with no transfer socket, so a join or the next batch finds it.</summary>
-    internal static readonly TimeSpan IdleLimit = TimeSpan.FromSeconds(30);
+    internal static readonly TimeSpan IdleLimit = TimeSpan.FromSeconds(60);
 
     /// <summary>The least time between two starts, however often a phone asks.</summary>
     internal static readonly TimeSpan StartSpacing = TimeSpan.FromSeconds(10);
@@ -40,6 +43,7 @@ internal sealed class DirectHost(IDirectRadio radio, Func<long>? clock = null) :
 
     private object? owner;
     private string offer = "";
+    private int ownerWay;
     private bool starting;
     private long? lastStart;
     private long? idleSince;
@@ -52,8 +56,28 @@ internal sealed class DirectHost(IDirectRadio radio, Func<long>? clock = null) :
     /// </summary>
     /// <param name="alive">False once the asker has ended.</param>
     /// <param name="busy">Whether a transfer socket is attached to the asker now.</param>
-    public string Ask(object asker, Func<bool> alive, Func<bool> busy)
+    /// <param name="ask">TEXT 59's payload, <c>way\nphone name</c>; empty is way 1.</param>
+    public string Ask(object asker, Func<bool> alive, Func<bool> busy, string ask = "")
     {
+        var parts = ask.Split('\n');
+        var way = int.TryParse(parts[0], out var named) ? named : 1;
+        var peer = parts.Length > 1 ? parts[1] : "";
+        bool another;
+        lock (gate)
+        {
+            another = ReferenceEquals(owner, asker) && ownerWay != way;
+        }
+
+        // The phone went on to its next way: the last one goes first, and the spacing is not for this.
+        if (another)
+        {
+            Stop(asker);
+            lock (gate)
+            {
+                lastStart = null;
+            }
+        }
+
         var held = false;
         lock (gate)
         {
@@ -82,6 +106,7 @@ internal sealed class DirectHost(IDirectRadio radio, Func<long>? clock = null) :
             }
 
             owner = asker;
+            ownerWay = way;
             inUse = busy;
             starting = true;
             lastStart = now();
@@ -95,7 +120,7 @@ internal sealed class DirectHost(IDirectRadio radio, Func<long>? clock = null) :
         {
             lock (radioGate)
             {
-                ip = radio.Start(ssid, passphrase);
+                ip = radio.Start(ssid, passphrase, way, peer);
                 if (ip is not null)
                 {
                     group = radio.Frequency();
@@ -111,6 +136,11 @@ internal sealed class DirectHost(IDirectRadio radio, Func<long>? clock = null) :
                 {
                     // Held to the phone's own rule, so a strange adapter address is never offered.
                     offer = DirectOffer.Parse(DirectOffer.Format(ssid, passphrase, ip, group.Mhz))?.Format() ?? "";
+                    // Way 2 pairs by device name, so the phone must know which peer is this laptop.
+                    if (way == 2 && offer.Length > 0)
+                    {
+                        offer = $"{offer}\n{System.Net.Dns.GetHostName()}";
+                    }
                 }
 
                 if (offer.Length > 0)

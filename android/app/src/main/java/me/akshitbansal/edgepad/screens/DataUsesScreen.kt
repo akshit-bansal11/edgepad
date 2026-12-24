@@ -41,6 +41,7 @@ object DataUses {
             Permission("NEARBY_WIFI_DEVICES", R.string.uses_perm_direct_title, R.string.uses_perm_direct_body),
             Permission("ACCESS_WIFI_STATE", R.string.uses_perm_direct_title, R.string.uses_perm_direct_body),
             Permission("CHANGE_WIFI_STATE", R.string.uses_perm_direct_title, R.string.uses_perm_direct_body),
+            Permission("CHANGE_NETWORK_STATE", R.string.uses_perm_direct_title, R.string.uses_perm_direct_body),
             Permission("INTERNET", R.string.uses_perm_internet_title, R.string.uses_perm_internet_body),
             Permission("REQUEST_INSTALL_PACKAGES", R.string.uses_perm_install_title, R.string.uses_perm_install_body),
             Permission(

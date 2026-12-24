@@ -19,6 +19,7 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.security.GeneralSecurityException
+import javax.net.SocketFactory
 import kotlin.concurrent.thread
 
 /**
@@ -45,6 +46,8 @@ class BulkSocket(
     private val ackTimeoutMs: Int = ACK_TIMEOUT_MS,
     // Told on the reading thread once the socket has ended, however it did.
     private val onClosed: () -> Unit = {},
+    // Where the socket is made, when the default network's route will not reach [host].
+    private val sockets: SocketFactory? = null,
 ) : Closeable {
     private val lock = Any()
 
@@ -74,8 +77,8 @@ class BulkSocket(
         if (transport == Transport.BLUETOOTH) return false
         val stored = keys()
         val key = stored.pairingKey(laptopId) ?: return false
-        val s = Socket()
         try {
+            val s = sockets?.createSocket() ?: Socket()
             socket = s
             s.connect(InetSocketAddress(host, port), connectTimeoutMs)
             s.tcpNoDelay = true

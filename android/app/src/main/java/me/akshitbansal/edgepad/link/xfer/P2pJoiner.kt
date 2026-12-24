@@ -53,6 +53,12 @@ class P2pJoiner(
                 channel = opened
                 ssid = offer.ssid
             }
+            missed = watchConnection(started)
+            app.registerReceiver(
+                missed,
+                IntentFilter(WifiP2pManager.WIFI_P2P_CONNECTION_CHANGED_ACTION),
+                Context.RECEIVER_NOT_EXPORTED,
+            )
             // One channel to scan when the laptop named it; a try that fails on it is followed by one of them all.
             val tries = if (offer.frequency > 0) listOf(offer.frequency, 0) else listOf(0)
             for (frequency in tries) {
@@ -65,8 +71,9 @@ class P2pJoiner(
                 val on = if (frequency > 0) "on $frequency MHz" else "on every channel"
                 val asked = System.nanoTime()
                 val answered = CountDownLatch(1)
-                // A join that could not be made is said only by broadcast: the connection changed, with no group.
                 val failed = AtomicBoolean(false)
+                // Each try has its share of the deadline.
+                val until = minOf(deadline, asked + TimeUnit.MILLISECONDS.toNanos(JOIN_MS / tries.size))
                 synchronized(lock) {
                     if (left) return false
                     connect = Connect.PENDING
@@ -87,36 +94,22 @@ class P2pJoiner(
                         }
                     },
                 )
-                if (!answered.await(deadline - System.nanoTime(), TimeUnit.NANOSECONDS)) return false
-                // Only the try with a frequency has another behind it, so only it listens.
-                if (frequency > 0) {
-                    missed =
-                        object : BroadcastReceiver() {
-                            override fun onReceive(
-                                context: Context,
-                                intent: Intent,
-                            ) {
-                                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-                                val info =
-                                    intent.getParcelableExtra(
-                                        WifiP2pManager.EXTRA_WIFI_P2P_INFO,
-                                        WifiP2pInfo::class.java,
-                                    )
-                                if (info?.groupFormed == false) failed.set(true)
-                            }
-                        }
-                    app.registerReceiver(
-                        missed,
-                        IntentFilter(WifiP2pManager.WIFI_P2P_CONNECTION_CHANGED_ACTION),
-                        Context.RECEIVER_NOT_EXPORTED,
-                    )
-                }
+                if (!answered.await(until - System.nanoTime(), TimeUnit.NANOSECONDS)) return false
+                Log.i(TAG, "Way 1 $on: connect answered after ${millis(System.nanoTime() - asked)} ms")
                 // Joined once DHCP has given the group's interface an address beside the laptop's.
                 val laptop = InetAddress.getByName(offer.ip)
                 var found = 0L
-                while (!left && !failed.get() && System.nanoTime() < deadline) {
-                    // The group's own interface is made once the search has found the laptop.
-                    if (found == 0L && hasGroupInterface()) found = System.nanoTime()
+                while (!left && !failed.get() && System.nanoTime() < until) {
+                    // The group's own interface is made once the search has found the laptop. Gone again, the join
+                    // failed: a connection broadcast with no group also arrives while it is only starting.
+                    val made = hasGroupInterface()
+                    if (found == 0L && made) {
+                        found = System.nanoTime()
+                        Log.i(TAG, "Way 1 $on: group interface after ${millis(found - asked)} ms")
+                    } else if (found != 0L && !made) {
+                        Log.i(TAG, "Way 1 $on: group interface gone, the join failed")
+                        failed.set(true)
+                    }
                     if (hasGroupAddress(laptop)) {
                         synchronized(lock) { connect = Connect.JOINED }
                         val searched = if (found == 0L) "unknown" else "${millis(found - asked)} ms"
@@ -130,9 +123,8 @@ class P2pJoiner(
                     Thread.sleep(POLL_MS)
                 }
                 Log.i(TAG, "Direct link $on: no group after ${millis(System.nanoTime() - asked)} ms")
-                if (!failed.get()) return false
-                missed?.let { app.unregisterReceiver(it) }
-                missed = null
+                // The pending connect is given up, and its answer waited for, before another is asked.
+                if (left || !cancelled(wifi, opened)) return false
             }
         } catch (e: SecurityException) {
             Log.i(TAG, "Joining the direct link is not permitted", e)
@@ -146,12 +138,48 @@ class P2pJoiner(
 
     private fun millis(nanos: Long) = TimeUnit.NANOSECONDS.toMillis(nanos)
 
-    private fun hasGroupInterface(): Boolean =
-        NetworkInterface
-            .getNetworkInterfaces()
-            ?.toList()
-            .orEmpty()
-            .any { it.name.startsWith("p2p-") }
+    private fun watchConnection(started: Long) =
+        object : BroadcastReceiver() {
+            override fun onReceive(
+                context: Context,
+                intent: Intent,
+            ) {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+                val info =
+                    intent.getParcelableExtra(
+                        WifiP2pManager.EXTRA_WIFI_P2P_INFO,
+                        WifiP2pInfo::class.java,
+                    )
+                val after = millis(System.nanoTime() - started)
+                Log.i(TAG, "Way 1: connection changed after $after ms, group formed ${info?.groupFormed}")
+            }
+        }
+
+    // True once nothing is pending, so another connect may be asked.
+    private fun cancelled(
+        wifi: WifiP2pManager,
+        open: WifiP2pManager.Channel,
+    ): Boolean {
+        val answered = CountDownLatch(1)
+        wifi.cancelConnect(
+            open,
+            object : WifiP2pManager.ActionListener {
+                override fun onSuccess() {
+                    Log.i(TAG, "Way 1: pending connect cancelled")
+                    answered.countDown()
+                }
+
+                override fun onFailure(reason: Int) {
+                    Log.i(TAG, "Way 1: nothing to cancel, reason $reason")
+                    answered.countDown()
+                }
+            },
+        )
+        val done = answered.await(CANCEL_MS, TimeUnit.MILLISECONDS)
+        if (done) synchronized(lock) { connect = Connect.NOT_ASKED }
+        Thread.sleep(SETTLE_MS)
+        return done
+    }
 
     override fun leave() {
         left = true
@@ -212,16 +240,12 @@ class P2pJoiner(
             override fun onFailure(reason: Int) = open.close()
         }
 
-    private fun hasGroupAddress(laptop: InetAddress): Boolean =
-        NetworkInterface.getNetworkInterfaces()?.toList().orEmpty().any { nic ->
-            nic.name.startsWith("p2p") &&
-                nic.interfaceAddresses.any { samePrefix(it.address, laptop, it.networkPrefixLength.toInt()) }
-        }
-
     companion object {
         private const val TAG = "P2pJoiner"
         private const val JOIN_MS = 20_000L
         private const val POLL_MS = 200L
+        private const val CANCEL_MS = 3_000L
+        private const val SETTLE_MS = 1_000L
 
         /**
          * Whether a transfer to [laptop] may ask for a direct link: Android 13 or later, the nearby-devices
@@ -244,6 +268,19 @@ class P2pJoiner(
         }
     }
 }
+
+internal fun hasGroupInterface(): Boolean =
+    NetworkInterface
+        .getNetworkInterfaces()
+        ?.toList()
+        .orEmpty()
+        .any { it.name.startsWith("p2p-") }
+
+internal fun hasGroupAddress(laptop: InetAddress): Boolean =
+    NetworkInterface.getNetworkInterfaces()?.toList().orEmpty().any { nic ->
+        nic.name.startsWith("p2p") &&
+            nic.interfaceAddresses.any { samePrefix(it.address, laptop, it.networkPrefixLength.toInt()) }
+    }
 
 /** How far an attempt's `connect` got. */
 internal enum class Connect { NOT_ASKED, PENDING, REFUSED, JOINED }

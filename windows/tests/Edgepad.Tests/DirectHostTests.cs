@@ -16,7 +16,7 @@ public sealed class DirectHostTests
 
         public int Stops { get; private set; }
 
-        public string? Start(string ssid, string passphrase)
+        public string? Start(string ssid, string passphrase, int way, string peer)
         {
             Starts++;
             WhileStarting?.Invoke();
@@ -137,6 +137,18 @@ public sealed class DirectHostTests
     [InlineData(20u, 0)]
     [InlineData(233u, 0)]
     public void AChannelNumberNamesItsFrequency(uint channel, int mhz) => Assert.Equal(mhz, StationChannel.Megahertz(channel));
+
+    [Fact]
+    public void TheNextWayTakesTheLastOneDownFirst()
+    {
+        using var host = Host();
+        var owner = new object();
+        _ = host.Ask(owner, () => true, () => false, "1\n");
+        var paired = host.Ask(owner, () => true, () => false, "2\nPhone");
+        Assert.Equal(5, paired.Split('\n').Length);
+        Assert.Equal(2, radio.Starts);
+        Assert.Equal(1, radio.Stops);
+    }
 
     [Fact]
     public void QuittingStopsIt()

@@ -103,6 +103,27 @@ class DirectRouteTest {
     }
 
     @Test
+    fun eachWayFollowsTheLastOneThatGaveNoAddress() {
+        val sent = mutableListOf<String>()
+        val ladder =
+            DirectRoute(
+                { sent += it },
+                { joiner },
+                { now },
+                { work -> work() },
+                ways = listOf(DirectWay.JOIN, DirectWay.PAIRED),
+            )
+        joiner.works = false
+        ladder.ask()
+        ladder.offered(offer)
+        joiner.works = true
+        ladder.offered(offer)
+        assertEquals(listOf("1\n", "0", "2\n"), sent)
+        assertEquals("192.168.137.1", ladder.host)
+        assertEquals(DirectWay.PAIRED, ladder.way)
+    }
+
+    @Test
     fun leavingNeverCancelsWhatThisAttemptDidNotStart() {
         assertEquals(Leave.CLOSE, leaveStep(Connect.NOT_ASKED))
         assertEquals(Leave.CLOSE, leaveStep(Connect.REFUSED))

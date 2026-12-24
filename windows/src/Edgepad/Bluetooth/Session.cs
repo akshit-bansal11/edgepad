@@ -217,7 +217,7 @@ internal sealed partial class Session(
                 }
                 else if (frame is Text { Kind: (byte)TextKind.DirectAsk })
                 {
-                    AnswerDirectAsk();
+                    AnswerDirectAsk(((Text)frame).Value);
                 }
                 else if (frame is XferBegin or XferChunk or XferEnd)
                 {

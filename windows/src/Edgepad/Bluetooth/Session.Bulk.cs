@@ -125,17 +125,26 @@ internal sealed partial class Session
 
     // TEXT 59, from the admitted phone's own read loop. The radio takes a moment, so not on that thread, which answers
     // PING. Only a network link is answered: over Bluetooth the offer is never made.
-    private void AnswerDirectAsk()
+    private void AnswerDirectAsk(string ask)
     {
         if (direct is null || !OnNetwork)
         {
             return;
         }
 
-        Log.Write("Direct link: asked");
+        // The phone's way number only: the rest of the payload is its device name.
+        var way = ask.Split('\n')[0];
+        Log.Write($"Direct link: asked, way {(way.Length == 1 ? way : "1")}");
         _ = Task.Run(() =>
         {
-            var offer = direct.Ask(this, () => !IsDisposed, () => HasTransferSocket);
+            // The phone gave up a way: down it comes, with nothing to answer.
+            if (way == "0")
+            {
+                direct.Stop(this);
+                return;
+            }
+
+            var offer = direct.Ask(this, () => !IsDisposed, () => HasTransferSocket, ask);
             Log.Write(offer.Length > 0 ? "Direct link: offer sent" : "Direct link: no offer, the router path stays");
             Guarded(() => Send(new Text((byte)TextKind.DirectOffer, offer)));
         });
