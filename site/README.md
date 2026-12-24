@@ -178,9 +178,14 @@ allows only this origin for everything, and nothing may frame the site. One part
 is loose on purpose: `style-src` allows `'unsafe-inline'` because React writes `style`
 attributes (the entrance animations, the beams, Radix's accordion heights), and a static
 export has no server to issue a nonce. `script-src` has no `'unsafe-inline'`: it lists a
-sha256 hash for each inline script the build emits (next-themes' no-flash theme script and
-the React Server Components payload). `npm run build` regenerates them with
-`scripts/csp-hashes.mjs`, and CI fails when the committed `vercel.json` differs. No script
+sha256 hash for each inline script left in the pages: next-themes' no-flash theme script,
+Turbopack's chunk list and the line that creates the React Server Components queue. The payload
+itself is not inline: `scripts/flight.mjs` moves each page's `self.__next_f.push` scripts into
+`/_next/static/flight/<sha256>.js`, loaded by one parser-blocking `<script src>` where they were,
+so the header does not grow with the number of pages. The build fails on a page with no payload,
+on an inline script it does not know, and on a header over 16 KB. `npm run build` regenerates
+the hashes with `scripts/csp-hashes.mjs`, CI fails when the committed `vercel.json` differs, and
+`scripts/browser-check.mjs` then loads the pages under that header in Chrome. No script
 comes from anywhere but this origin, and the site fetches nothing from any other.
 `vercel.json` also sends Strict-Transport-Security itself. The CSP is hash-based and has no `strict-dynamic`, unlike the nonce-based CSP the house rules (SEC-15) ask for, because a static export has no server to issue a fresh nonce per response; JSON cannot carry a comment, so the reason is recorded here.
 A new external resource (a font, an embed, an analytics script) has to be added to
