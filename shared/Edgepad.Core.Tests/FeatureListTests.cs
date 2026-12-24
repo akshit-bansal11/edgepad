@@ -6,8 +6,9 @@ namespace Edgepad.Tests;
 
 public sealed class FeatureListTests
 {
+    // Every token a laptop may name: xferstop is the phone's alone.
     private static readonly string[] All =
-        [.. typeof(Feature).GetFields(BindingFlags.Public | BindingFlags.Static).Select(field => (string)field.GetRawConstantValue()!)];
+        [.. typeof(Feature).GetFields(BindingFlags.Public | BindingFlags.Static).Select(field => (string)field.GetRawConstantValue()!).Where(token => token != Feature.XferStop)];
 
     [Fact]
     public void AListThatFitsIsLeftAsItIs() => Assert.Equal("qrpair/capture", FeatureList.Fit("qrpair/capture"));

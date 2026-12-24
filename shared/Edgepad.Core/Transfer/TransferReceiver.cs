@@ -44,6 +44,13 @@ internal sealed class TransferReceiver : IDisposable
     private readonly Action<FolderAnnouncement>? folderAnnounced;
     private readonly int maxFolderFiles;
     private Active? active;
+    private readonly string peer;
+    private readonly Action<byte>? tellStop;
+    private readonly UnconfirmedSaves? unconfirmed;
+    private bool closed;
+
+    // Names this link in the unconfirmed saves without keeping it alive.
+    private readonly object token = new();
 
     // The BEGIN that came while a file whose sender cancelled was still being saved. Under the gate.
     private XferBegin? next;
@@ -87,8 +94,14 @@ internal sealed class TransferReceiver : IDisposable
         Action<Action>? background = null,
         Action? savingStarted = null,
         Func<string, string, bool>? rename = null,
-        Action<string, string>? copy = null)
+        Action<string, string>? copy = null,
+        string peer = "",
+        UnconfirmedSaves? unconfirmed = null,
+        Action<byte>? tellStop = null)
     {
+        this.tellStop = tellStop;
+        this.peer = peer;
+        this.unconfirmed = unconfirmed;
         this.savingStarted = savingStarted;
         this.rename = rename ?? PartMove.Rename;
         this.copy = copy ?? PartMove.Copy;
@@ -149,11 +162,19 @@ internal sealed class TransferReceiver : IDisposable
         }
     }
 
+    /// <summary>
+    /// Something came from the peer on the session's own socket, of any kind: what a saved file's SAVED needed to be
+    /// confirmed (<see cref="UnconfirmedSaves"/>).
+    /// </summary>
+    public void Heard() => unconfirmed?.Heard(token, clock());
+
     public bool Take(XferBegin begin)
     {
         lock (gate)
         {
+            unconfirmed?.WentOn(token);
             DropIfIdle();
+            answered = null;
             // A "/" in the name is a file of a folder once FEATURE folders is in force (before that the name is cut to its last
             // segment, as always). The part's key is then a hash of the whole path, so two files of one name never share a part.
             var inFolder = begin.Name.Contains('/') && folders();
@@ -292,6 +313,14 @@ internal sealed class TransferReceiver : IDisposable
         {
             if (active is not { } a || a.Id != chunk.Id)
             {
+                // A sender whose transfer socket broke after END asks with a chunk no part can hold: the last answer is
+                // said again, in case it went down with the socket.
+                if (active is null && chunk.Offset == ulong.MaxValue && answered is { } last && last.Id == chunk.Id)
+                {
+                    reply(last);
+                    return true;
+                }
+
                 return false;
             }
 
@@ -306,6 +335,14 @@ internal sealed class TransferReceiver : IDisposable
             if (chunk.Offset != a.Held)
             {
                 Reply(a.Id, XferCode.Progress, a.Held);
+                return true;
+            }
+
+            // The file is held already, saved: what comes is only counted, and END is checked against it.
+            if (a.Copy is not null && a.Held + (ulong)chunk.Data.Length <= a.Size)
+            {
+                a.Held += (ulong)chunk.Data.Length;
+                progress?.Invoke(a.Name, a.Held, a.Size);
                 return true;
             }
 
@@ -371,6 +408,20 @@ internal sealed class TransferReceiver : IDisposable
                 return true;
             }
 
+            if (a.Copy is { } copy)
+            {
+                savingStarted?.Invoke();
+                if (a.Size > (ulong)inlineHashBytes)
+                {
+                    a.Saving = true;
+                    background(() => Verify(a, copy, end.Sha256));
+                    return true;
+                }
+
+                Verify(a, copy, end.Sha256);
+                return true;
+            }
+
             if (!CryptographicOperations.FixedTimeEquals(a.Blocks?.Final() ?? a.Hash.GetCurrentHash(), end.Sha256))
             {
                 Finish(deletePart: true);
@@ -429,7 +480,7 @@ internal sealed class TransferReceiver : IDisposable
             {
                 case (byte)XferCode.Cancelled:
                     Finish(deletePart: true);
-                    failed?.Invoke(a.Name, XferCode.Cancelled);
+                    failed?.Invoke(a.Name, a.StoppedByPeer ? XferCode.Stopped : XferCode.Cancelled);
                     return true;
                 case (byte)XferCode.Paused:
                     SetHold(a, peer: true);
@@ -513,7 +564,23 @@ internal sealed class TransferReceiver : IDisposable
             }
 
             Finish(deletePart: true);
+            tellStop?.Invoke(a.Id);
             Fail(a.Id, a.Name, XferCode.Cancelled);
+            return true;
+        }
+    }
+
+    /// <summary>TEXT XFER_STOP from the sender. False when <paramref name="id"/> is not the file arriving.</summary>
+    public bool TakeStop(byte id)
+    {
+        lock (gate)
+        {
+            if (active is not { Saving: false } a || a.Id != id)
+            {
+                return false;
+            }
+
+            a.StoppedByPeer = true;
             return true;
         }
     }
@@ -527,6 +594,7 @@ internal sealed class TransferReceiver : IDisposable
         lock (gate)
         {
             next = null;
+            closed = true;
             if (active is { Saving: false } a)
             {
                 Finish(deletePart: false);
@@ -698,6 +766,16 @@ internal sealed class TransferReceiver : IDisposable
             // What is held is hashed again from disk: the digest at the far end is of the whole file, not of this run. That
             // can be gigabytes, so a big read runs off the session's read thread, which must go on answering the phone.
             var held = (ulong)file.Length;
+            // The same file as one saved whose SAVED was never confirmed, and nothing held of it since: answered as all
+            // here but its last byte, so that END brings the digest to check the saved file against. The byte left over
+            // lets a mismatch be answered with PROGRESS 0, which every sender takes as a rewind of the whole file.
+            var copy = held == 0 && begin.Size > 0 ? unconfirmed?.Find(peer, key, begin.Size, token, clock()) : null;
+            if (copy is not null && (!copy.Unchanged || copy.Path != Path.Combine(destination, folder ?? "", Path.GetFileName(copy.Path))))
+            {
+                copy = null;
+            }
+
+            held = copy is null ? held : begin.Size - 1;
             var made = new Active(begin.Id, begin.Size, name, partPath, file, hash)
             {
                 Key = key,
@@ -707,6 +785,7 @@ internal sealed class TransferReceiver : IDisposable
                 Reported = held,
                 LastChunk = clock(),
                 Blocks = hasher,
+                Copy = copy,
                 Preparing = file.Length - file.Position > inlineHashBytes,
             };
             if (made.Preparing)
@@ -863,15 +942,89 @@ internal sealed class TransferReceiver : IDisposable
         lock (gate)
         {
             Finish(deletePart: false);
-            if (a.Top is { } wire && folderTops.TryGetValue(wire, out var taken))
-            {
-                folderTops[wire] = (taken.Local, taken.Files + 1);
-            }
-
-            Reply(id, XferCode.Saved, size);
+            Saved(a, finalPath);
         }
 
         arrived?.Invoke(finalPath);
+        TakeHeldBegin();
+    }
+
+    // Under the gate, the file at `path`: counts it, keeps it as unconfirmed and says SAVED.
+    private void Saved(Active a, string path)
+    {
+        if (a.Top is { } wire && folderTops.TryGetValue(wire, out var taken))
+        {
+            folderTops[wire] = (taken.Local, taken.Files + 1);
+        }
+
+        try
+        {
+            unconfirmed?.Add(new(peer, a.Key, a.Size, path, File.GetLastWriteTimeUtc(path), clock(), token));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Not remembered: a second send of it is saved again.
+        }
+
+        Reply(a.Id, XferCode.Saved, a.Size);
+    }
+
+    /// <summary>
+    /// END of a file answered as held: SAVED, with nothing written, when the saved file is still as it was and has the
+    /// sender's digest. Else the file is taken from its start, as any other.
+    /// </summary>
+    private void Verify(Active a, UnconfirmedSaves.Save copy, byte[] sha256)
+    {
+        var same = false;
+        try
+        {
+            using var file = new FileStream(copy.Path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            var digest = a.Blocks is null ? SHA256.HashData(file) : BlockDigest.Combine(BlockDigest.Of(file, blockBytes));
+            same = copy.Unchanged && CryptographicOperations.FixedTimeEquals(digest, sha256);
+        }
+        catch (Exception e)
+        {
+            // Whatever it was: unread is not the same file.
+            Log.Write($"A saved file could not be checked: {e.Message}");
+        }
+
+        lock (gate)
+        {
+            if (!ReferenceEquals(active, a))
+            {
+                return;
+            }
+
+            if (same)
+            {
+                Finish(deletePart: true);
+                Saved(a, copy.Path);
+            }
+            else
+            {
+                unconfirmed?.Forget(copy);
+                if (closed || a.Cancelled)
+                {
+                    Finish(deletePart: true);
+                    failed?.Invoke(a.Name, closed ? XferCode.SessionEnded : XferCode.Cancelled);
+                }
+                else
+                {
+                    a.Copy = null;
+                    a.Saving = false;
+                    a.Held = 0;
+                    a.Reported = 0;
+                    a.LastChunk = clock();
+                    Reply(a.Id, XferCode.Progress, 0);
+                }
+            }
+        }
+
+        if (same)
+        {
+            arrived?.Invoke(copy.Path);
+        }
+
         TakeHeldBegin();
     }
 
@@ -1014,7 +1167,19 @@ internal sealed class TransferReceiver : IDisposable
         failed?.Invoke(name, code);
     }
 
-    private void Reply(byte id, XferCode code, ulong offset) => reply(new XferStatus(id, (byte)code, offset));
+    // The last answer that ended a file, for a sender that asks again. Cleared by the next BEGIN.
+    private XferStatus? answered;
+
+    private void Reply(byte id, XferCode code, ulong offset)
+    {
+        var status = new XferStatus(id, (byte)code, offset);
+        if (code is XferCode.Saved or XferCode.BadHash or XferCode.Rejected or XferCode.WriteFailed or XferCode.Cancelled)
+        {
+            answered = status;
+        }
+
+        reply(status);
+    }
 
     private sealed class Active(byte id, ulong size, string name, string partPath, FileStream file, IncrementalHash hash)
     {
@@ -1051,8 +1216,13 @@ internal sealed class TransferReceiver : IDisposable
         /// <summary>The file is whole and on its way to its place; nothing else touches it. Under the receiver's gate.</summary>
         public bool Saving { get; set; }
 
+        /// <summary>The saved file this one is answered as holding; null for a file taken as usual. Under the receiver's gate.</summary>
+        public UnconfirmedSaves.Save? Copy { get; set; }
+
         /// <summary>The sender cancelled while it was being saved. Under the receiver's gate.</summary>
         public bool Cancelled;
+
+        public bool StoppedByPeer { get; set; }
 
         private readonly Lock reading = new();
         private readonly byte[] buffer = new byte[64 * 1024];

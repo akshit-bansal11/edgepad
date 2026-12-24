@@ -140,6 +140,12 @@ class XferNotification(
         post(title, ongoing = false)
     }
 
+    /** Takes the notification down: a person stopped the transfer, so there is nothing to say. */
+    fun clear() {
+        paused = false
+        context.getSystemService(NotificationManager::class.java)?.cancel(TAG, NOTICE_ID)
+    }
+
     /** Says [failed] files of an older batch did not go, beside the newer batch's notification and not over it. */
     fun missed(failed: Int) {
         val title = context.resources.getQuantityString(R.plurals.xfer_card_not_sent, failed, failed)

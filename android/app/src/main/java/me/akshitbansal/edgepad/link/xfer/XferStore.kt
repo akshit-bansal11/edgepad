@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.link.xfer
 
+import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
@@ -7,6 +8,14 @@ import android.os.StatFs
 import android.provider.MediaStore
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
+
+/** A published file as it is now: its length, when it was last written, and its bytes. */
+class SavedFile(
+    val size: Long,
+    val modified: Long,
+    val open: () -> InputStream?,
+)
 
 /** Where a transfer's bytes wait and where they end up. A fake in the tests, [AndroidXferStore] on a phone. */
 interface XferStore {
@@ -31,6 +40,12 @@ interface XferStore {
         name: String,
         folder: String?,
     ): String?
+
+    /** The file [publish] left as [name] in [folder], or null when it is not there. */
+    fun saved(
+        name: String,
+        folder: String?,
+    ): SavedFile? = null
 
     /** Whether a file or a folder called [name] is in the save location already, so a new folder is named around it. */
     fun folderTaken(name: String): Boolean
@@ -104,6 +119,29 @@ class AndroidXferStore(
         context.contentResolver
             .query(uri, arrayOf(MediaStore.MediaColumns.DISPLAY_NAME), null, null, null)
             ?.use { if (it.moveToFirst()) it.getString(0) else null }
+
+    override fun saved(
+        name: String,
+        folder: String?,
+    ): SavedFile? {
+        val path = if (folder == null) FOLDER else "$FOLDER/$folder"
+        return context.contentResolver
+            .query(
+                MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                arrayOf(
+                    MediaStore.MediaColumns._ID,
+                    MediaStore.MediaColumns.SIZE,
+                    MediaStore.MediaColumns.DATE_MODIFIED,
+                ),
+                "${MediaStore.MediaColumns.DISPLAY_NAME}=? AND ${MediaStore.MediaColumns.RELATIVE_PATH}=?",
+                arrayOf(name, "$path/"),
+                null,
+            )?.use {
+                if (!it.moveToFirst()) return null
+                val uri = ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, it.getLong(0))
+                SavedFile(it.getLong(1), it.getLong(2)) { context.contentResolver.openInputStream(uri) }
+            }
+    }
 
     override fun folderTaken(name: String): Boolean = taken(name, FOLDER) || anyUnder("$FOLDER/$name/")
 

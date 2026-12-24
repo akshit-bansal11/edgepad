@@ -88,6 +88,7 @@ public sealed partial class IdsFixtureTests
             ["QR_PAIR"] = Feature.QrPair,
             ["BIG_FILES"] = Feature.BigFiles,
             ["FOLDERS"] = Feature.Folders,
+            ["XFER_STOP"] = Feature.XferStop,
             ["MACRO_LIST"] = Feature.MacroList,
             ["AUTO_LOCK"] = Feature.AutoLock,
             ["WAKE"] = Feature.Wake,

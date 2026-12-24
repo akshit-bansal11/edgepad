@@ -78,6 +78,9 @@
   <data name="Menu_PhoneNotifications" xml:space="preserve">
     <value>Meldingen van de telefoon tonen</value>
   </data>
+  <data name="Menu_TransferNotifications" xml:space="preserve">
+    <value>Meldingen van bestandsoverdracht tonen</value>
+  </data>
   <data name="Notify_Reply" xml:space="preserve">
     <value>Beantwoorden</value>
   </data>
@@ -586,24 +589,6 @@
   <data name="Menu_Transfers" xml:space="preserve">
     <value>Overdrachten</value>
   </data>
-  <data name="Xfer_PanelSending" xml:space="preserve">
-    <value>Verzenden naar {0}</value>
-  </data>
-  <data name="Xfer_PanelReceiving" xml:space="preserve">
-    <value>Ontvangen van {0}</value>
-  </data>
-  <data name="Xfer_PanelDetail" xml:space="preserve">
-    <value>{0} · {1} van {2} · {3}/s</value>
-  </data>
-  <data name="Xfer_PanelCount" xml:space="preserve">
-    <value>{0} · {1} van {2}</value>
-  </data>
-  <data name="Xfer_PanelSpeed" xml:space="preserve">
-    <value>{0} · {1}/s</value>
-  </data>
-  <data name="Xfer_PanelHeld" xml:space="preserve">
-    <value>{0} · Gepauzeerd</value>
-  </data>
   <data name="Xfer_Pause" xml:space="preserve">
     <value>Pauzeren</value>
   </data>
@@ -738,5 +723,38 @@
   </data>
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>Map openen</value>
+  </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>Ontvangen</value>
+  </data>
+  <data name="Xfer_Sent" xml:space="preserve">
+    <value>Verzonden</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} van {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} van {1} · {2}/s</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>Gepauzeerd · {0} van {1}</value>
+  </data>
+  <data name="Xfer_Receiving" xml:space="preserve">
+    <value>Ontvangen…</value>
+  </data>
+  <data name="Xfer_Sending" xml:space="preserve">
+    <value>Verzenden…</value>
+  </data>
+  <data name="Xfer_ReceivingAt" xml:space="preserve">
+    <value>Ontvangen {0} van {1}</value>
+  </data>
+  <data name="Xfer_SendingAt" xml:space="preserve">
+    <value>Verzenden {0} van {1}</value>
+  </data>
+  <data name="Xfer_ReadReceiving" xml:space="preserve">
+    <value>{0} ontvangen van {1}</value>
+  </data>
+  <data name="Xfer_ReadSending" xml:space="preserve">
+    <value>{0} verzenden naar {1}</value>
   </data>
 </root>

@@ -28,6 +28,7 @@ internal sealed partial class TrayContext
         clipboardSetting = ClipboardSetting.ForCurrentUser(pin.Folder);
         hotkeySetting = ClipboardHotkeySetting.ForCurrentUser(pin.Folder);
         phoneNotifySetting = PhoneNotifySetting.In(pin.Folder);
+        transferNotifySetting = TransferNotifySetting.In(pin.Folder);
         laptopNotifySetting = LaptopNotifySetting.In(pin.Folder);
         dropCircleSetting = DropCircleSetting.In(pin.Folder);
         sendMenuSetting = ShellMenu.SettingIn(pin.Folder);
@@ -65,6 +66,7 @@ internal sealed partial class TrayContext
         clipboardRow.Click += (_, _) => SaveClipboard(clipboardRow.Checked);
         clipHistoryRow.Click += (_, _) => ShowClipboardPanel(paste: false);
         phoneNotifyRow.Click += (_, _) => SaveSwitch(phoneNotifySetting, phoneNotifyRow.Checked);
+        transferNotifyRow.Click += (_, _) => SaveSwitch(transferNotifySetting, transferNotifyRow.Checked);
         laptopNotifyRow.Click += (_, _) => _ = SaveLaptopNotifyAsync(laptopNotifyRow.Checked);
         hotkeyRow.Click += (_, _) => ShowHotkeyWindow();
         checkUpdates.Click += (_, _) => SaveCheckUpdates(checkUpdates.Checked);
@@ -117,6 +119,7 @@ internal sealed partial class TrayContext
         clipboardMenu.Opening += (_, _) => clipboardMenu.Restyle();
 
         notificationsMenu.Items.Add(phoneNotifyRow);
+        notificationsMenu.Items.Add(transferNotifyRow);
         notificationsMenu.Items.Add(laptopNotifyRow);
         notificationsGroup.DropDown = notificationsMenu;
         notificationsMenu.Opening += (_, _) => notificationsMenu.Restyle();
@@ -283,7 +286,8 @@ internal sealed partial class TrayContext
             OnRetry = Retry,
             OnClose = () => feed.Dismiss(),
             PhoneName = PhoneLabel,
-            Target = sending => sending ? sentFrom : receivedAt,
+            Notices = () => transferNotifySetting.Enabled,
+            Target = () => receivedAt,
         };
         feed.Changed += toast.Show;
         receiveEnd.Tick += (_, _) => EndReceiveBatch();

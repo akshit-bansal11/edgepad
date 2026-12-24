@@ -348,4 +348,43 @@ public sealed class TransferFeedTests
     [InlineData((int)TransferFailure.NotSent, false)]
     public void OnlyAFileFaultLetsTheBatchGoOn(int failure, bool goesOn) =>
         Assert.Equal(goesOn, TransferOutcome.ContinuesAfter((TransferFailure)failure));
+
+    [Theory]
+    [InlineData((int)TransferPhase.Running, null, false, true, true)]
+    [InlineData((int)TransferPhase.Running, null, false, false, false)]
+    [InlineData((int)TransferPhase.Finished, null, false, true, true)]
+    [InlineData((int)TransferPhase.Finished, null, false, false, false)]
+    [InlineData((int)TransferPhase.Finished, (int)TransferFailure.LinkLost, false, true, true)]
+    [InlineData((int)TransferPhase.Finished, (int)TransferFailure.LinkLost, false, false, true)]
+    [InlineData((int)TransferPhase.Finished, (int)TransferFailure.Cancelled, false, false, true)]
+    [InlineData((int)TransferPhase.Finished, (int)TransferFailure.Cancelled, true, true, false)]
+    [InlineData((int)TransferPhase.Finished, (int)TransferFailure.Cancelled, true, false, false)]
+    [InlineData((int)TransferPhase.Finished, (int)TransferFailure.NotSent, true, true, false)]
+    [InlineData((int)TransferPhase.Finished, (int)TransferFailure.LinkLost, true, false, true)]
+    [InlineData((int)TransferPhase.Finished, (int)TransferFailure.Stopped, false, true, false)]
+    [InlineData((int)TransferPhase.Finished, (int)TransferFailure.Stopped, false, false, false)]
+    [InlineData((int)TransferPhase.Finished, (int)TransferFailure.TimedOut, true, false, true)]
+    public void TheCardShowsFailuresWhateverTheSwitchSaysAndNothingForAStopAPersonMade(int phase, int? why, bool stoppedHere, bool on, bool shows)
+    {
+        TransferFailed[] failed = why is { } reason ? [new TransferFailed("a.txt", (TransferFailure)reason)] : [];
+        var view = TransferView.Idle with { Phase = (TransferPhase)phase, Failed = failed };
+
+        Assert.Equal(shows, TransferNotice.Shows(view, on, stoppedHere));
+    }
+
+    [Fact]
+    public void ASuccessThatLeftFilesOutShowsWithTheSwitchOff() =>
+        Assert.True(TransferNotice.Shows(TransferView.Idle with { Phase = TransferPhase.Finished, Skipped = 1 }, on: false, stoppedHere: false));
+
+    [Fact]
+    public void APhoneStopDoesNotHideAnotherFilesFailure()
+    {
+        var view = TransferView.Idle with
+        {
+            Phase = TransferPhase.Finished,
+            Failed = [new TransferFailed("a", TransferFailure.Damaged), new TransferFailed("b", TransferFailure.Stopped)],
+        };
+
+        Assert.True(TransferNotice.Shows(view, on: false, stoppedHere: false));
+    }
 }

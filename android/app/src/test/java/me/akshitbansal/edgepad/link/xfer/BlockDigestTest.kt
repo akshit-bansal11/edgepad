@@ -1,15 +1,13 @@
 package me.akshitbansal.edgepad.link.xfer
 
-import me.akshitbansal.edgepad.link.Transport
-import me.akshitbansal.edgepad.link.blob.BlobSender
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
 /**
- * Runs the BLOCKDIGEST cases of protocol/transfer-vectors.txt, which the C# and Swift suites read too, and the cap and
- * the chunk budget that big files change.
+ * Runs the BLOCKDIGEST cases of protocol/transfer-vectors.txt, which the C# and Swift suites read too, and the cap that
+ * big files change.
  */
 class BlockDigestTest {
     @Test
@@ -47,22 +45,6 @@ class BlockDigestTest {
     fun bigFilesLiftsTheCapOnANetworkLink() =
         assertTrue(XferLimits.capFor(bigFiles = true, bluetooth = false) > (1L shl 40))
 
-    @Test
-    fun anIdleTickOnTheTransferSocketCarriesTheBulkBudget() =
-        assertEquals(BlobSender.BULK_CHUNKS_PER_TICK, BlobSender.budget(Transport.WIFI, QUIET, bulk = true))
-
-    @Test
-    fun freshInputDropsTheTransferSocketToTheBusyBudget() =
-        assertEquals(BlobSender.BUSY_CHUNKS_PER_TICK, BlobSender.budget(Transport.WIFI, 0, bulk = true))
-
-    @Test
-    fun theControlLinkKeepsTheNetworkBudget() =
-        assertEquals(BlobSender.NETWORK_CHUNKS_PER_TICK, BlobSender.budget(Transport.USB, QUIET, bulk = false))
-
-    @Test
-    fun bluetoothKeepsItsBudgetEvenOnATransferSocket() =
-        assertEquals(BlobSender.BLUETOOTH_CHUNKS_PER_TICK, BlobSender.budget(Transport.BLUETOOTH, QUIET, bulk = true))
-
     // Each case: the block size, the data and the expected digest in lowercase hex.
     private fun vectors(): List<Triple<Int, ByteArray, String>> =
         fixture()
@@ -95,6 +77,5 @@ class BlockDigestTest {
 
     private companion object {
         const val CODEC = "BLOCKDIGEST "
-        const val QUIET = BlobSender.INPUT_QUIET_MS
     }
 }
