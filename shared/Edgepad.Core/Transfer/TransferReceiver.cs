@@ -9,7 +9,8 @@ namespace Edgepad.Transfer;
 /// Takes one file at a time from the peer, in either direction of a session: XFER_BEGIN, XFER_CHUNKs and XFER_END in, XFER_STATUS
 /// out. Chunks must arrive contiguously; one that does not is answered with the bytes held, and the sender restarts there. The
 /// file grows as <c>name.size.part</c> in <c>partialFolder</c>, hashed as it arrives, and is only renamed into
-/// <c>destination</c> (never over a file, never opened) when the peer's SHA-256 matches. A session that ends keeps the part,
+/// <c>destination</c> (never over a file, never opened) when the peer's SHA-256 matches; to another volume it is copied under a
+/// temporary name there first, so a cut-off file never has the real name. A session that ends keeps the part,
 /// and a begin for the same name and size resumes it; parts older than <see cref="TransferLimits.PartialKept"/> go when this
 /// is created. Called on the session's read thread; <see cref="Cancel"/> may come from any other.
 /// <para>
@@ -27,6 +28,9 @@ internal sealed class TransferReceiver : IDisposable
     private readonly Func<string, long> freeSpace;
     private readonly Func<DateTimeOffset> clock;
     private readonly Action<string>? beforeSave;
+    private readonly Action? savingStarted;
+    private readonly Func<string, string, bool> rename;
+    private readonly Action<string, string> copy;
     private readonly Action<string, ulong, ulong>? progress;
     private readonly Action<string, XferCode>? failed;
     private readonly Action<bool>? pausedChanged;
@@ -72,8 +76,14 @@ internal sealed class TransferReceiver : IDisposable
         Action<FolderAnnouncement>? folderAnnounced = null,
         int maxFolderFiles = WirePath.MaxFiles,
         long inlineHashBytes = 32L * 1024 * 1024,
-        Action<Action>? background = null)
+        Action<Action>? background = null,
+        Action? savingStarted = null,
+        Func<string, string, bool>? rename = null,
+        Action<string, string>? copy = null)
     {
+        this.savingStarted = savingStarted;
+        this.rename = rename ?? PartMove.Rename;
+        this.copy = copy ?? PartMove.Copy;
         this.inlineHashBytes = inlineHashBytes;
         this.background = background ?? (work => _ = Task.Run(work));
         this.folders = folders ?? (() => false);
@@ -347,7 +357,8 @@ internal sealed class TransferReceiver : IDisposable
             }
 
             // A save can take longer than the phone's silence limit (a destination on another volume is a copy), so a big one
-            // leaves the read thread, as a big part's read does.
+            // leaves the read thread, as a big part's read does. The owner's stall clock stops until the save has ended.
+            savingStarted?.Invoke();
             if (a.Size > (ulong)inlineHashBytes)
             {
                 a.Saving = true;
@@ -742,6 +753,8 @@ internal sealed class TransferReceiver : IDisposable
         var id = a.Id;
         var size = a.Size;
         string? finalPath = null;
+        var source = a.PartPath;
+        string? temporary = null;
         try
         {
             // Without the gate when this runs in the background: a frame or the silence watch must not wait on the disk.
@@ -755,11 +768,24 @@ internal sealed class TransferReceiver : IDisposable
                 // A folder of that name is as much in the way as a file: the move would fail, and keep failing.
                 var candidate = Path.Combine(folder, SafeFileName.Unique(a.Name, n => Taken(Path.Combine(folder, n)) || (a.Folder is null && ReservedNow(n))));
 
-                // Move without overwrite: a file that appeared since the check makes this throw, and the loop names around it.
+                // A rename never overwrites: a file that appeared since the check makes it throw, and the loop names around it.
                 try
                 {
-                    File.Move(a.PartPath, candidate, overwrite: false);
-                    finalPath = candidate;
+                    if (rename(source, candidate))
+                    {
+                        finalPath = candidate;
+                    }
+                    else if (temporary is null)
+                    {
+                        // Another volume: the copy is made beside its place, and only a whole one is renamed. The part stays.
+                        temporary = Path.Combine(folder, Guid.NewGuid().ToString("N") + PartMove.TemporaryExtension);
+                        copy(a.PartPath, temporary);
+                        source = temporary;
+                    }
+                    else
+                    {
+                        throw new IOException("The copy could not be renamed where it was made.");
+                    }
                 }
                 catch (IOException) when (Taken(candidate))
                 {
@@ -771,6 +797,11 @@ internal sealed class TransferReceiver : IDisposable
         {
             // Whatever it was: the transfer must not stay saving for good, and an exception on this thread is nobody else's.
             Log.Write($"A received file could not be saved: {e}");
+            if (temporary is not null)
+            {
+                Discard(temporary);
+            }
+
             lock (gate)
             {
                 Finish(deletePart: false);
@@ -778,6 +809,11 @@ internal sealed class TransferReceiver : IDisposable
             }
 
             return;
+        }
+
+        if (temporary is not null)
+        {
+            Discard(a.PartPath);
         }
 
         lock (gate)
@@ -792,6 +828,19 @@ internal sealed class TransferReceiver : IDisposable
         }
 
         arrived?.Invoke(finalPath);
+    }
+
+    // A part or copy that will not delete is purged by age.
+    private static void Discard(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Write($"A temporary file could not be deleted: {e.Message}");
+        }
     }
 
     private bool ReservedNow(string name)
@@ -873,6 +922,24 @@ internal sealed class TransferReceiver : IDisposable
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             // No folder yet, or one in use: nothing to purge, or it is purged next time.
+        }
+
+        // Copies an app that quit mid-save left in the destination: ours by their suffix, and nothing else there is touched.
+        try
+        {
+            // Hidden files are not skipped, as a dot name counts as one on Linux; links are not followed.
+            var everywhere = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
+            foreach (var path in Directory.EnumerateFiles(destination, "*" + PartMove.TemporaryExtension, everywhere))
+            {
+                if (now - File.GetLastWriteTimeUtc(path) > TransferLimits.PartialKept)
+                {
+                    File.Delete(path);
+                }
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // As above.
         }
     }
 

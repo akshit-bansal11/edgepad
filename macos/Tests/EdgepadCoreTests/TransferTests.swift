@@ -91,6 +91,51 @@ final class TransferTests: XCTestCase {
         XCTAssertFalse(incoming.busy)
     }
 
+    /// A receiver whose part is "on another volume" than the destination; the copy's own rename is the real one.
+    private func acrossVolumes(copy: ((String, String) throws -> Void)? = nil) -> TransferReceiver {
+        let parts = partial
+        let incoming = TransferReceiver(
+            destination: destination, partialFolder: partial, freeSpace: { _ in Int64.max / 2 },
+            schedule: { _, _ in },
+            rename: { from, to in
+                try !from.hasPrefix(parts) && TransferReceiver.renameWithoutCopy(from, to)
+            },
+            copy: copy)
+        incoming.reply = { [unowned self] in self.replies.append($0) }
+        return incoming
+    }
+
+    func testACopyToAnotherVolumeThatFailsLeavesNoNameAndKeepsThePart() throws {
+        let body = Array("hello".utf8)
+        let incoming = acrossVolumes { _, to in
+            _ = FileManager.default.createFile(atPath: to, contents: Data([1]))
+            throw CocoaError(.fileWriteOutOfSpace)
+        }
+        _ = incoming.take(begin: 1, size: 5, name: "a.txt")
+        _ = incoming.take(chunk: 1, offset: 0, data: body)
+        _ = incoming.take(end: 1, sha256: sha(body))
+
+        XCTAssertEqual(replies.last, status(1, .writeFailed))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: destination), [])
+        XCTAssertEqual(FileManager.default.contents(atPath: "\(partial)/a.txt.5.part"), Data(body))
+    }
+
+    func testACopyToAnotherVolumeNeverOverwritesAndRemovesThePart() throws {
+        let body = Array("hello".utf8)
+        try FileManager.default.createDirectory(atPath: destination, withIntermediateDirectories: true)
+        XCTAssertTrue(FileManager.default.createFile(atPath: "\(destination)/a.txt", contents: Data("mine".utf8)))
+        let incoming = acrossVolumes()
+        _ = incoming.take(begin: 1, size: 5, name: "a.txt")
+        _ = incoming.take(chunk: 1, offset: 0, data: body)
+        _ = incoming.take(end: 1, sha256: sha(body))
+
+        XCTAssertEqual(replies.last, status(1, .saved, 5))
+        XCTAssertEqual(FileManager.default.contents(atPath: "\(destination)/a.txt"), Data("mine".utf8))
+        XCTAssertEqual(FileManager.default.contents(atPath: "\(destination)/a (2).txt"), Data(body))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: destination).count, 2)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: partial), [])
+    }
+
     func testAFileArrivesWholeIsCheckedAndSavedUnderItsOwnName() throws {
         let body = Array("hello".utf8)
         let incoming = receiver()

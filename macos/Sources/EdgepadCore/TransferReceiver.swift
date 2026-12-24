@@ -93,6 +93,10 @@ public final class TransferReceiver {
     private let bluetooth: Bool
     private let blockBytes: Int
     private let inlineHashBytes: UInt64
+    private let rename: (String, String) throws -> Bool
+    private let copy: (String, String) throws -> Void
+    /// Ends the name of a copy still being made in the destination; nothing else is named so.
+    static let temporaryExtension = ".edgepad-saving"
     /// Runs a big file's save off the main thread, and `foreground` brings its result back.
     private let background: (@escaping () -> Void) -> Void
     private let foreground: (@escaping () -> Void) -> Void
@@ -145,8 +149,12 @@ public final class TransferReceiver {
         background: @escaping (@escaping () -> Void) -> Void = { work in
             DispatchQueue.global(qos: .utility).async(execute: work)
         },
-        foreground: @escaping (@escaping () -> Void) -> Void = { work in DispatchQueue.main.async(execute: work) }
+        foreground: @escaping (@escaping () -> Void) -> Void = { work in DispatchQueue.main.async(execute: work) },
+        rename: ((String, String) throws -> Bool)? = nil,
+        copy: ((String, String) throws -> Void)? = nil
     ) {
+        self.rename = rename ?? TransferReceiver.renameWithoutCopy
+        self.copy = copy ?? TransferReceiver.copyAndFlush
         self.inlineHashBytes = inlineHashBytes
         self.background = background
         self.foreground = foreground
@@ -576,7 +584,8 @@ public final class TransferReceiver {
         let taken = a.folder == nil ? Set(folderTops.values.map { $0.local.lowercased() }) : []
         let folder = a.folder.map { "\(destination)/\($0)" } ?? destination
         let (part, name, file, stamp) = (a.partPath, a.name, a.file, self.mark)
-        let move = { Self.moveIntoPlace(file, part, folder, name, taken, stamp) }
+        let (rename, copy) = (self.rename, self.copy)
+        let move = { Self.moveIntoPlace(file, part, folder, name, taken, stamp, rename, copy) }
         // A save can take longer than the phone's silence limit (a destination on another volume is a copy).
         guard a.size > inlineHashBytes else {
             saved(a, move())
@@ -594,9 +603,12 @@ public final class TransferReceiver {
     /// Flushes, marks and moves the part into `folder`; the path it got, or nil when it could not.
     private static func moveIntoPlace(
         _ file: FileHandle, _ part: String, _ folder: String, _ name: String, _ taken: Set<String>,
-        _ mark: ((String) -> Void)?
+        _ mark: ((String) -> Void)?, _ rename: (String, String) throws -> Bool,
+        _ copy: (String, String) throws -> Void
     ) -> String? {
         let manager = FileManager.default
+        var source = part
+        var temporary: String?
         do {
             try file.synchronize()
             try? file.close()
@@ -607,19 +619,52 @@ public final class TransferReceiver {
                     manager.fileExists(atPath: "\(folder)/\($0)") || taken.contains($0.lowercased())
                 }
                 let candidate = "\(folder)/\(free)"
-                // moveItem will not replace: a file that appeared since the check makes it throw, and the loop names
+                // A rename never replaces: a file that appeared since the check makes it throw, and the loop names
                 // around it.
                 do {
-                    try manager.moveItem(atPath: part, toPath: candidate)
-                    return candidate
+                    if try rename(source, candidate) {
+                        // A part that will not delete is purged by age.
+                        if temporary != nil { try? manager.removeItem(atPath: part) }
+                        return candidate
+                    }
+                    guard temporary == nil else { throw CocoaError(.fileWriteUnknown) }
+                    // Another volume: the copy is made beside its place, and only a whole one is renamed. The part
+                    // stays until then.
+                    let beside = "\(folder)/\(UUID().uuidString)\(temporaryExtension)"
+                    temporary = beside
+                    try copy(part, beside)
+                    source = beside
                 } catch {
                     guard manager.fileExists(atPath: candidate) else { throw error }
                 }
             }
         } catch {
+            if let temporary { try? manager.removeItem(atPath: temporary) }
             Log.write("A file from the phone could not be saved: \(error.localizedDescription)")
             return nil
         }
+    }
+
+    /// Renames without ever copying or replacing. False when `to` is on another volume; throws when the name is taken
+    /// or the rename fails.
+    static func renameWithoutCopy(_ from: String, _ to: String) throws -> Bool {
+        if renamex_np(from, to, UInt32(RENAME_EXCL)) == 0 { return true }
+        var failure = errno
+        // A file system without the exclusive rename: a plain one, after a look, as it would replace.
+        if failure == ENOTSUP, !FileManager.default.fileExists(atPath: to) {
+            if Darwin.rename(from, to) == 0 { return true }
+            failure = errno
+        }
+        if failure == EXDEV { return false }
+        throw NSError(domain: NSPOSIXErrorDomain, code: Int(failure))
+    }
+
+    /// Copies to a new file, with its quarantine attribute and permissions, and flushes it to disk.
+    static func copyAndFlush(_ from: String, _ to: String) throws {
+        try FileManager.default.copyItem(atPath: from, toPath: to)
+        let file = try FileHandle(forUpdating: URL(fileURLWithPath: to))
+        defer { try? file.close() }
+        try file.synchronize()
     }
 
     private func saved(_ a: Active, _ finalPath: String?) {
@@ -662,6 +707,17 @@ public final class TransferReceiver {
 
     private func purge(_ now: Date) {
         let manager = FileManager.default
+        // Copies an app that quit mid-save left in the destination: ours by their suffix, and nothing else there is
+        // touched.
+        if let found = manager.enumerator(atPath: destination) {
+            for case let name as String in found where name.hasSuffix(Self.temporaryExtension) {
+                let path = "\(destination)/\(name)"
+                let modified = (try? manager.attributesOfItem(atPath: path))?[.modificationDate] as? Date
+                if let modified, now.timeIntervalSince(modified) > TransferLimits.partialKept {
+                    try? manager.removeItem(atPath: path)
+                }
+            }
+        }
         guard let names = try? manager.contentsOfDirectory(atPath: partialFolder) else { return }
         // Parts and their sidecars (name.size.part.blocks).
         let sidecar = TransferLimits.partialExtension + PartSidecar.fileExtension

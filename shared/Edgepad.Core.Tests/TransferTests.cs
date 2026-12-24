@@ -65,6 +65,83 @@ public sealed class TransferTests : IDisposable
     }
 
     [Fact]
+    public void ACopyToAnotherVolumeThatFailsLeavesNoNameAndKeepsThePart()
+    {
+        var data = RandomNumberGenerator.GetBytes(2000);
+        receiver.Dispose();
+        receiver = NewReceiver(
+            rename: OtherVolume,
+            copy: (_, to) =>
+            {
+                File.WriteAllBytes(to, new byte[10]);
+                throw new IOException("cut");
+            });
+
+        Assert.Equal(XferCode.WriteFailed, Send(Source("big.bin", data)));
+
+        Assert.Empty(Directory.GetFiles(Destination));
+        Assert.Equal(data, File.ReadAllBytes(Assert.Single(Directory.GetFiles(Partial))));
+    }
+
+    [Fact]
+    public void ACopyToAnotherVolumeNeverOverwritesAndRemovesThePart()
+    {
+        var data = RandomNumberGenerator.GetBytes(2000);
+        Directory.CreateDirectory(Destination);
+        File.WriteAllText(Path.Combine(Destination, "big.bin"), "mine");
+        var saving = 0;
+        receiver.Dispose();
+        receiver = NewReceiver(rename: OtherVolume, savingStarted: () => saving = arrived.Count == 0 ? 1 : -1);
+
+        Assert.Equal(XferCode.Saved, Send(Source("big.bin", data)));
+
+        Assert.Equal(1, saving);
+        Assert.Equal("mine", File.ReadAllText(Path.Combine(Destination, "big.bin")));
+        Assert.Equal(data, File.ReadAllBytes(Path.Combine(Destination, "big (2).bin")));
+        Assert.Equal(2, Directory.GetFiles(Destination).Length);
+        Assert.Empty(Directory.GetFiles(Partial));
+    }
+
+    [Fact]
+    public void ARenameNeverReplacesAFile()
+    {
+        var from = Source("from.txt", [1]);
+        var to = Source("to.txt", [2]);
+
+        Assert.Throws<IOException>(() => PartMove.Rename(from, to));
+
+        Assert.Equal([2], File.ReadAllBytes(to));
+        Assert.True(File.Exists(from));
+    }
+
+    [Fact]
+    public void OnlyOurOwnStaleCopiesAreCleared()
+    {
+        Directory.CreateDirectory(Path.Combine(Destination, "folder"));
+        var stale = Path.Combine(Destination, "folder", "a" + PartMove.TemporaryExtension);
+        var fresh = Path.Combine(Destination, "b" + PartMove.TemporaryExtension);
+        var theirs = Path.Combine(Destination, "c.part");
+        foreach (var path in new[] { stale, fresh, theirs })
+        {
+            File.WriteAllText(path, "x");
+        }
+
+        var old = DateTime.UtcNow - TransferLimits.PartialKept - TimeSpan.FromHours(1);
+        File.SetLastWriteTimeUtc(stale, old);
+        File.SetLastWriteTimeUtc(theirs, old);
+        receiver.Dispose();
+        receiver = NewReceiver();
+
+        Assert.False(File.Exists(stale));
+        Assert.True(File.Exists(fresh));
+        Assert.True(File.Exists(theirs));
+    }
+
+    // The part is "on another volume" than the destination; the copy's own rename beside it is the real one.
+    private bool OtherVolume(string from, string to) =>
+        !from.StartsWith(Partial, StringComparison.Ordinal) && PartMove.Rename(from, to);
+
+    [Fact]
     public void AnEmptyFileArrives()
     {
         Assert.Equal(XferCode.Saved, Send(Source("empty.txt", [])));
@@ -760,7 +837,11 @@ public sealed class TransferTests : IDisposable
         return new TransferReceiver(Destination, Partial, reply ?? replies.Add, freeSpace: _ => Plenty, inlineHashBytes: 0, background: work.Add);
     }
 
-    private TransferReceiver NewReceiver(Func<string, long>? freeSpace = null) =>
+    private TransferReceiver NewReceiver(
+        Func<string, long>? freeSpace = null,
+        Func<string, string, bool>? rename = null,
+        Action<string, string>? copy = null,
+        Action? savingStarted = null) =>
         new(
             Destination,
             Partial,
@@ -773,7 +854,10 @@ public sealed class TransferTests : IDisposable
             freeSpace ?? (_ => Plenty),
             () => clockAt,
             progress: (name, held, size) => progressed.Add((name, held, size)),
-            failed: (name, code) => failed.Add((name, code)));
+            failed: (name, code) => failed.Add((name, code)),
+            savingStarted: savingStarted,
+            rename: rename,
+            copy: copy);
 
     private XferCode Send(string path) => sender.Send(path, 1, cancel: TestContext.Current.CancellationToken);
 
