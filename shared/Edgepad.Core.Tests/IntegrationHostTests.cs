@@ -101,6 +101,19 @@ public sealed class IntegrationHostTests : IDisposable
         Assert.Equal([$"{Feature.Stats}:{UnavailableReason.Unsupported}"], noStats.Unavailable());
     }
 
+    // TEXT 24 is one frame. Windows sends the host's entries; the three media ones are counted at their longest reason.
+    [Fact]
+    public void TheLongestUnavailableListOnWindowsFitsOneFrame()
+    {
+        AllOn();
+        using var host = New(withStats: false);
+        string[] media = [Feature.Screen, Feature.PhoneScreen, Feature.Camera];
+
+        var longest = string.Join('/', host.Unavailable().Concat(media.Select(feature => $"{feature}:{UnavailableReason.NoPermission}")));
+
+        Assert.InRange(System.Text.Encoding.UTF8.GetByteCount(longest), 1, FrameCodec.MaxTextBytes);
+    }
+
     [Fact]
     public void TheRemovedSwitchesAreNeverNamedEvenWhenAnOlderVersionLeftThemOn()
     {
