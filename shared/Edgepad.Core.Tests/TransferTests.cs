@@ -97,7 +97,7 @@ public sealed class TransferTests : IDisposable
 
         Assert.Equal(1, saving);
         Assert.Equal("mine", File.ReadAllText(Path.Combine(Destination, "big.bin")));
-        Assert.Equal(data, File.ReadAllBytes(Path.Combine(Destination, "big (2).bin")));
+        Assert.Equal(data, File.ReadAllBytes(Path.Combine(Destination, "big (1).bin")));
         Assert.Equal(2, Directory.GetFiles(Destination).Length);
         Assert.Empty(Directory.GetFiles(Partial));
     }
