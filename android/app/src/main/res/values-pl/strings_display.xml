@@ -10,4 +10,12 @@
   <string name="display_stopped">Zatrzymano na laptopie</string>
   <string name="display_busy">Inny telefon wyświetla ekran</string>
   <string name="display_lost">Utracono połączenie</string>
+  <string name="display_share_phone">Pokaż ten telefon na laptopie</string>
+  <string name="display_share_stop">Zakończ udostępnianie</string>
+  <string name="display_sharing">Ten telefon jest pokazywany na laptopie</string>
+  <string name="display_share_channel">Udostępnianie ekranu</string>
+  <string name="display_share_denied">Nie zezwolono na udostępnianie ekranu</string>
+  <string name="display_share_failed">Nie udało się udostępnić ekranu tego telefonu</string>
+  <string name="display_share_no_encoder">Ten telefon nie może kodować swojego ekranu</string>
+  <string name="display_share_notifications">Zezwól na powiadomienia, aby udostępnić ten telefon</string>
 </resources>

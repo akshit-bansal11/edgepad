@@ -10,4 +10,12 @@
   <string name="display_stopped">Stopped on the laptop</string>
   <string name="display_busy">Another phone is viewing</string>
   <string name="display_lost">Connection lost</string>
+  <string name="display_share_phone">Show this phone on the laptop</string>
+  <string name="display_share_stop">Stop sharing</string>
+  <string name="display_sharing">Showing this phone on the laptop</string>
+  <string name="display_share_channel">Screen sharing</string>
+  <string name="display_share_denied">Screen sharing was not allowed</string>
+  <string name="display_share_failed">Could not share this phone’s screen</string>
+  <string name="display_share_no_encoder">This phone cannot encode its screen</string>
+  <string name="display_share_notifications">Allow notifications to share this phone</string>
 </resources>

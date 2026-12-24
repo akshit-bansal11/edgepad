@@ -10,4 +10,12 @@
   <string name="display_stopped">노트북에서 중지했습니다</string>
   <string name="display_busy">다른 휴대전화가 보고 있습니다</string>
   <string name="display_lost">연결이 끊어졌습니다</string>
+  <string name="display_share_phone">이 휴대전화를 노트북에 표시</string>
+  <string name="display_share_stop">공유 중지</string>
+  <string name="display_sharing">이 휴대전화를 노트북에 표시하는 중</string>
+  <string name="display_share_channel">화면 공유</string>
+  <string name="display_share_denied">화면 공유가 허용되지 않았습니다</string>
+  <string name="display_share_failed">이 휴대전화의 화면을 공유할 수 없습니다</string>
+  <string name="display_share_no_encoder">이 휴대전화는 화면을 인코딩할 수 없습니다</string>
+  <string name="display_share_notifications">이 휴대전화를 공유하려면 알림을 허용하세요</string>
 </resources>

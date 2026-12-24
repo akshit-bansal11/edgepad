@@ -10,4 +10,12 @@
   <string name="display_stopped">已在笔记本上停止</string>
   <string name="display_busy">另一部手机正在查看</string>
   <string name="display_lost">连接已断开</string>
+  <string name="display_share_phone">在笔记本上显示这部手机</string>
+  <string name="display_share_stop">停止共享</string>
+  <string name="display_sharing">正在笔记本上显示这部手机</string>
+  <string name="display_share_channel">屏幕共享</string>
+  <string name="display_share_denied">未允许屏幕共享</string>
+  <string name="display_share_failed">无法共享这部手机的屏幕</string>
+  <string name="display_share_no_encoder">这部手机无法编码自己的屏幕</string>
+  <string name="display_share_notifications">请允许通知以共享这部手机</string>
 </resources>

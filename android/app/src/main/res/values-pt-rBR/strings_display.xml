@@ -10,4 +10,12 @@
   <string name="display_stopped">Interrompido no notebook</string>
   <string name="display_busy">Outro telefone está vendo a tela</string>
   <string name="display_lost">Conexão perdida</string>
+  <string name="display_share_phone">Mostrar este telefone no notebook</string>
+  <string name="display_share_stop">Parar de compartilhar</string>
+  <string name="display_sharing">Mostrando este telefone no notebook</string>
+  <string name="display_share_channel">Compartilhamento de tela</string>
+  <string name="display_share_denied">O compartilhamento de tela não foi permitido</string>
+  <string name="display_share_failed">Não foi possível compartilhar a tela deste telefone</string>
+  <string name="display_share_no_encoder">Este telefone não consegue codificar a própria tela</string>
+  <string name="display_share_notifications">Permita as notificações para compartilhar este telefone</string>
 </resources>

@@ -10,4 +10,12 @@
   <string name="display_stopped">ノートパソコン側で停止されました</string>
   <string name="display_busy">別のスマートフォンが表示中です</string>
   <string name="display_lost">接続が切れました</string>
+  <string name="display_share_phone">このスマートフォンをノートパソコンに表示</string>
+  <string name="display_share_stop">共有を停止</string>
+  <string name="display_sharing">このスマートフォンをノートパソコンに表示しています</string>
+  <string name="display_share_channel">画面共有</string>
+  <string name="display_share_denied">画面共有は許可されませんでした</string>
+  <string name="display_share_failed">このスマートフォンの画面を共有できませんでした</string>
+  <string name="display_share_no_encoder">このスマートフォンは画面をエンコードできません</string>
+  <string name="display_share_notifications">このスマートフォンを共有するには通知を許可してください</string>
 </resources>

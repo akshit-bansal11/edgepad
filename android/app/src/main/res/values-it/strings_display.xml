@@ -10,4 +10,12 @@
   <string name="display_stopped">Interrotto dal portatile</string>
   <string name="display_busy">Un altro telefono sta guardando</string>
   <string name="display_lost">Connessione persa</string>
+  <string name="display_share_phone">Mostra questo telefono sul portatile</string>
+  <string name="display_share_stop">Interrompi condivisione</string>
+  <string name="display_sharing">Questo telefono è mostrato sul portatile</string>
+  <string name="display_share_channel">Condivisione schermo</string>
+  <string name="display_share_denied">Condivisione dello schermo non consentita</string>
+  <string name="display_share_failed">Impossibile condividere lo schermo di questo telefono</string>
+  <string name="display_share_no_encoder">Questo telefono non può codificare il proprio schermo</string>
+  <string name="display_share_notifications">Consenti le notifiche per condividere questo telefono</string>
 </resources>
