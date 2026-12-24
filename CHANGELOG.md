@@ -4,12 +4,13 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
-## [5.5.2] - 2026-12-23
+## [5.5.2] - 2026-12-24
 
 ### Changed
 
 - **Stay connected in the background is on by default for new installs.** Existing choices are kept.
 - **Macro search is now a button beside the folder chips.** The search bar grows out of it, and the macros get the row back.
+- **Holding a scene's chip offers Show macros** in place of Edit.
 
 ### Added
 
@@ -17,7 +18,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Scene icons.** Hold a scene's chip and choose **Change icon** to tell your scenes apart.
 
 ### Fixed
+
 - **The scene menu on the phone is no longer as narrow as the chip you held.**
+- **Windows: the macro editor no longer says up to 15 macros**; it says 1000.
+- **Android's notification question waits** until you answer the first-connection one.
 - **Windows: the transfer card no longer disappears after a transfer ends**, taking **Open folder** and **Try again** with it.
 - **Clipboard sharing no longer turns itself on for a new install** that was closed between the guide and its first connection.
 - **Long text typed over Bluetooth keyboard mode is no longer scrambled.**
