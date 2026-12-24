@@ -96,6 +96,30 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>&amp;Enviar e-mail ao suporte</value>
   </data>
+  <data name="Menu_Window" xml:space="preserve">
+    <value>Abrir &amp;janela</value>
+  </data>
+  <data name="Window_NoPhone" xml:space="preserve">
+    <value>Nenhum telefone conectado</value>
+  </data>
+  <data name="Window_NeedsNetwork" xml:space="preserve">
+    <value>Requer Wi-Fi ou USB</value>
+  </data>
+  <data name="Window_Waiting" xml:space="preserve">
+    <value>Aguardando a tela ou a câmera do telefone</value>
+  </data>
+  <data name="Window_Locked" xml:space="preserve">
+    <value>O telefone está bloqueado</value>
+  </data>
+  <data name="Window_Lost" xml:space="preserve">
+    <value>Conexão perdida</value>
+  </data>
+  <data name="Window_NoDecoder" xml:space="preserve">
+    <value>Este notebook não consegue mostrar a imagem do telefone</value>
+  </data>
+  <data name="Window_Picture" xml:space="preserve">
+    <value>Imagem do telefone</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Sair do &amp;Edgepad</value>
   </data>

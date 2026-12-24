@@ -96,6 +96,30 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>&amp;Scrivi all’assistenza</value>
   </data>
+  <data name="Menu_Window" xml:space="preserve">
+    <value>Apri fine&amp;stra</value>
+  </data>
+  <data name="Window_NoPhone" xml:space="preserve">
+    <value>Nessun telefono connesso</value>
+  </data>
+  <data name="Window_NeedsNetwork" xml:space="preserve">
+    <value>Richiede Wi-Fi o USB</value>
+  </data>
+  <data name="Window_Waiting" xml:space="preserve">
+    <value>In attesa dello schermo o della fotocamera del telefono</value>
+  </data>
+  <data name="Window_Locked" xml:space="preserve">
+    <value>Il telefono è bloccato</value>
+  </data>
+  <data name="Window_Lost" xml:space="preserve">
+    <value>Connessione persa</value>
+  </data>
+  <data name="Window_NoDecoder" xml:space="preserve">
+    <value>Questo computer non può mostrare l’immagine del telefono</value>
+  </data>
+  <data name="Window_Picture" xml:space="preserve">
+    <value>Immagine del telefono</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>&amp;Esci da Edgepad</value>
   </data>

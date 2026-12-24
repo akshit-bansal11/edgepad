@@ -96,6 +96,30 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>सहायता को ईमेल करें (&amp;E)</value>
   </data>
+  <data name="Menu_Window" xml:space="preserve">
+    <value>विंडो खोलें (&amp;W)</value>
+  </data>
+  <data name="Window_NoPhone" xml:space="preserve">
+    <value>कोई फ़ोन कनेक्ट नहीं है</value>
+  </data>
+  <data name="Window_NeedsNetwork" xml:space="preserve">
+    <value>Wi-Fi या USB चाहिए</value>
+  </data>
+  <data name="Window_Waiting" xml:space="preserve">
+    <value>फ़ोन की स्क्रीन या कैमरे की प्रतीक्षा है</value>
+  </data>
+  <data name="Window_Locked" xml:space="preserve">
+    <value>फ़ोन लॉक है</value>
+  </data>
+  <data name="Window_Lost" xml:space="preserve">
+    <value>कनेक्शन टूट गया</value>
+  </data>
+  <data name="Window_NoDecoder" xml:space="preserve">
+    <value>यह लैपटॉप फ़ोन की तस्वीर नहीं दिखा सकता</value>
+  </data>
+  <data name="Window_Picture" xml:space="preserve">
+    <value>फ़ोन की तस्वीर</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad बंद करें (&amp;Q)</value>
   </data>

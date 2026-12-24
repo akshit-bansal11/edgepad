@@ -102,6 +102,30 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>&amp;Email support</value>
   </data>
+  <data name="Menu_Window" xml:space="preserve">
+    <value>Open &amp;window</value>
+  </data>
+  <data name="Window_NoPhone" xml:space="preserve">
+    <value>No phone connected</value>
+  </data>
+  <data name="Window_NeedsNetwork" xml:space="preserve">
+    <value>Needs Wi-Fi or USB</value>
+  </data>
+  <data name="Window_Waiting" xml:space="preserve">
+    <value>Waiting for the phone’s screen or camera</value>
+  </data>
+  <data name="Window_Locked" xml:space="preserve">
+    <value>The phone is locked</value>
+  </data>
+  <data name="Window_Lost" xml:space="preserve">
+    <value>Connection lost</value>
+  </data>
+  <data name="Window_NoDecoder" xml:space="preserve">
+    <value>This laptop cannot show the phone’s picture</value>
+  </data>
+  <data name="Window_Picture" xml:space="preserve">
+    <value>Phone picture</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>&amp;Quit Edgepad</value>
   </data>

@@ -97,6 +97,30 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>&amp;Mail de support</value>
   </data>
+  <data name="Menu_Window" xml:space="preserve">
+    <value>Venster &amp;openen</value>
+  </data>
+  <data name="Window_NoPhone" xml:space="preserve">
+    <value>Geen telefoon verbonden</value>
+  </data>
+  <data name="Window_NeedsNetwork" xml:space="preserve">
+    <value>Wifi of USB nodig</value>
+  </data>
+  <data name="Window_Waiting" xml:space="preserve">
+    <value>Wachten op het scherm of de camera van de telefoon</value>
+  </data>
+  <data name="Window_Locked" xml:space="preserve">
+    <value>De telefoon is vergrendeld</value>
+  </data>
+  <data name="Window_Lost" xml:space="preserve">
+    <value>Verbinding verbroken</value>
+  </data>
+  <data name="Window_NoDecoder" xml:space="preserve">
+    <value>Deze laptop kan het beeld van de telefoon niet tonen</value>
+  </data>
+  <data name="Window_Picture" xml:space="preserve">
+    <value>Telefoonbeeld</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad &amp;afsluiten</value>
   </data>

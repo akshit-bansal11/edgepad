@@ -96,6 +96,30 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>&amp;Escribir a soporte</value>
   </data>
+  <data name="Menu_Window" xml:space="preserve">
+    <value>Abrir &amp;ventana</value>
+  </data>
+  <data name="Window_NoPhone" xml:space="preserve">
+    <value>No hay ningún teléfono conectado</value>
+  </data>
+  <data name="Window_NeedsNetwork" xml:space="preserve">
+    <value>Requiere Wi-Fi o USB</value>
+  </data>
+  <data name="Window_Waiting" xml:space="preserve">
+    <value>Esperando la pantalla o la cámara del teléfono</value>
+  </data>
+  <data name="Window_Locked" xml:space="preserve">
+    <value>El teléfono está bloqueado</value>
+  </data>
+  <data name="Window_Lost" xml:space="preserve">
+    <value>Conexión perdida</value>
+  </data>
+  <data name="Window_NoDecoder" xml:space="preserve">
+    <value>Este portátil no puede mostrar la imagen del teléfono</value>
+  </data>
+  <data name="Window_Picture" xml:space="preserve">
+    <value>Imagen del teléfono</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Sa&amp;lir de Edgepad</value>
   </data>

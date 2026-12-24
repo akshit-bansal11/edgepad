@@ -96,6 +96,30 @@
   <data name="Menu_Support" xml:space="preserve">
     <value>&amp;Написать в поддержку</value>
   </data>
+  <data name="Menu_Window" xml:space="preserve">
+    <value>Открыть о&amp;кно</value>
+  </data>
+  <data name="Window_NoPhone" xml:space="preserve">
+    <value>Телефон не подключён</value>
+  </data>
+  <data name="Window_NeedsNetwork" xml:space="preserve">
+    <value>Нужен Wi-Fi или USB</value>
+  </data>
+  <data name="Window_Waiting" xml:space="preserve">
+    <value>Ожидание экрана или камеры телефона</value>
+  </data>
+  <data name="Window_Locked" xml:space="preserve">
+    <value>Телефон заблокирован</value>
+  </data>
+  <data name="Window_Lost" xml:space="preserve">
+    <value>Соединение потеряно</value>
+  </data>
+  <data name="Window_NoDecoder" xml:space="preserve">
+    <value>Этот ноутбук не может показать изображение с телефона</value>
+  </data>
+  <data name="Window_Picture" xml:space="preserve">
+    <value>Изображение с телефона</value>
+  </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>&amp;Выйти из Edgepad</value>
   </data>

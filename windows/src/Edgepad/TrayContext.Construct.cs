@@ -10,6 +10,7 @@ using Edgepad.Network;
 using Edgepad.Notify;
 using Edgepad.Power;
 using Edgepad.Startup;
+using Edgepad.Streaming;
 using Edgepad.Transfer;
 using Edgepad.Trust;
 using Edgepad.Ui;
@@ -162,6 +163,11 @@ internal sealed partial class TrayContext
         menu.Items.Add(connectionsGroup);
         menu.Items.Add(integrationsGroup);
         menu.Items.Add(settingsRow);
+        menu.Items.Add(Row(Strings.Menu_Window, Icons.Smartphone, () =>
+        {
+            PhoneViewer.Lift();
+            DesktopWindow.Open(activate: true);
+        }));
         menu.Items.Add(new MenuSeparator());
         menu.Items.Add(Row(Strings.Menu_Quit, Icons.Close, QuitFromMenu));
 

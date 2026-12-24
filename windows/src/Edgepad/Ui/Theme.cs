@@ -110,6 +110,7 @@ internal static partial class Theme
     /// <summary>Every measurement in the UI is written for 96 dpi and scaled from it, as the design is drawn.</summary>
     private const double BaselineDpi = 96.0;
 
+    private const int DwmForceIconic = 7; // DWMWA_FORCE_ICONIC_REPRESENTATION
     private const int DwmUseImmersiveDarkMode = 20;
     private const int DwmWindowCornerPreference = 33;
     private const int DwmBorderColour = 34;
@@ -352,6 +353,13 @@ internal static partial class Theme
 
     /// <summary>Frees an icon handle made with GetHicon, which the Icon built from it does not own.</summary>
     public static void DestroyIcon(nint handle) => _ = Native.DestroyIcon(handle);
+
+    /// <summary>The taskbar shows this window's icon, never a picture of what is in it.</summary>
+    public static void IconicOnly(nint window)
+    {
+        var on = 1;
+        _ = Native.DwmSetWindowAttribute(window, DwmForceIconic, ref on, sizeof(int));
+    }
 
     /// <summary>Dark scroll bars for a list in a dark dialog, from the theme Explorer uses for the same thing.</summary>
     public static void DarkScrollbars(nint window) => _ = Native.SetWindowTheme(window, "DarkMode_Explorer", null);
