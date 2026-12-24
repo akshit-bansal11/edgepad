@@ -135,6 +135,13 @@ internal static class ToastHold
             : ToastHeld.No;
         return (held == ToastHeld.No ? hideAt : now + linger, held);
     }
+
+    /// <summary>
+    /// The control the ring is on, -1 for none: only a card that is the foreground window has one. A card that never
+    /// takes focus can still be its thread's active window and be told it was activated.
+    /// </summary>
+    public static int Focus(int focused, bool foreground, int slots) =>
+        !foreground || slots == 0 ? -1 : Math.Max(focused, 0);
 }
 
 /// <summary>Where a card's rows go, in pixels at its own DPI. Pure: the widths of text come from the caller's measure.</summary>
@@ -574,6 +581,8 @@ internal sealed class TransferToast : IDisposable
             }
 
             Activate();
+            // A card that is already its thread's active window is not told it was activated again.
+            SyncFocus();
             Announce();
             Invalidate();
         }
@@ -648,7 +657,7 @@ internal sealed class TransferToast : IDisposable
             var linkFont = Theme.Font(Theme.Scale(12, dpi), Weight.Bold);
             void Link(string text, Action go)
             {
-                var wide = TextRenderer.MeasureText(text, linkFont, Size.Empty, Line | TextFormatFlags.NoClipping).Width;
+                var wide = LinkWidth(text, linkFont);
                 links.Add((text, Theme.Flip(new Rectangle(left, height - Theme.Scale(28, dpi), wide, Theme.Scale(20, dpi)), all), go));
                 left += wide + Theme.Scale(16, dpi);
             }
@@ -675,6 +684,10 @@ internal sealed class TransferToast : IDisposable
                 Region = new Region(shape);
             }
         }
+
+        // An empty proposed size would let EndEllipsis measure the text as already cut to "O...".
+        private static int LinkWidth(string text, Font font) => TextRenderer.MeasureText(
+            text, font, new Size(int.MaxValue, int.MaxValue), Line | TextFormatFlags.NoClipping).Width;
 
         private static Font TitleFont(int dpi) => Theme.Font(Theme.Scale(14, dpi), Weight.Bold);
 
@@ -898,9 +911,16 @@ internal sealed class TransferToast : IDisposable
         protected override void OnActivated(EventArgs e)
         {
             base.OnActivated(e);
-            if (focused < 0 && buttons.Count > 0)
+            SyncFocus();
+        }
+
+        // ActiveForm is the foreground window's form (GetForegroundWindow), not the thread's active one.
+        private void SyncFocus()
+        {
+            var next = ToastHold.Focus(focused, ActiveForm == this, FocusSlots);
+            if (next != focused)
             {
-                focused = 0;
+                focused = next;
                 Invalidate();
             }
         }
