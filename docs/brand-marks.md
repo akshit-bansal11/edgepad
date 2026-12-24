@@ -20,9 +20,9 @@ No official download was reachable. Save each file at the path shown, then tell 
 
 | Brand | Get it from | Save at |
 | --- | --- | --- |
-| Claude | marketing@anthropic.com (no public download; see https://www.anthropic.com/legal/trademark-guidelines) | `F:\projects\edgepad\android\app\src\main\res\drawable\logo_claude.xml` |
-| Codex / OpenAI | https://openai.com/brand/ | `F:\projects\edgepad\android\app\src\main\res\drawable\logo_openai.xml` |
-| Gemini | Google brand terms, formal approval needed | `F:\projects\edgepad\android\app\src\main\res\drawable\logo_gemini.xml` |
+| Claude | marketing@anthropic.com (no public download; see https://www.anthropic.com/legal/trademark-guidelines) | `android/app/src/main/res/drawable/logo_claude.xml` |
+| Codex / OpenAI | https://openai.com/brand/ | `android/app/src/main/res/drawable/logo_openai.xml` |
+| Gemini | Google brand terms, formal approval needed | `android/app/src/main/res/drawable/logo_gemini.xml` |
 
-Save the original SVG too, at `F:\projects\edgepad\assets\brand\logos\<id>.svg`. Android needs a VectorDrawable, so a
+Save the original SVG too, at `assets/brand/logos/<id>.svg`. Android needs a VectorDrawable, so a
 session converts it.
