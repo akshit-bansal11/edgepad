@@ -11,7 +11,7 @@ class NotificationSinkTest {
     private val got = ArrayList<List<String>>()
     private var on = true
     private val sink =
-        NotificationSink({ on }, NotifyLimiter()) { id, app, title, body -> got.add(listOf(id, app, title, body)) }
+        NotificationSink({ on }, NotifyLimiter { 0L }) { id, app, title, body -> got.add(listOf(id, app, title, body)) }
 
     private fun send(
         text: String,

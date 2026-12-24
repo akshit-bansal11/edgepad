@@ -17,6 +17,7 @@ final class AutoLockOverlay: NSObject {
     /// Uptime when the countdown began: input older than this was the phone's or the owner's before the loss.
     private var startedAt: TimeInterval = 0
     private var sleepObserver: NSObjectProtocol?
+    private var lockObservers: [NSObjectProtocol] = []
     /// When the phone in use was last used.
     private var phoneUsed: () -> TimeInterval = { 0 }
 
@@ -27,6 +28,7 @@ final class AutoLockOverlay: NSObject {
 
     override init() {
         super.init()
+        watch.machine.waitOver = { [weak self] in self?.waitOver() }
         panel.isFloatingPanel = true
         panel.level = .statusBar
         panel.hidesOnDeactivate = false
@@ -36,23 +38,44 @@ final class AutoLockOverlay: NSObject {
         panel.hasShadow = true
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         panel.contentView = buildContent()
-        // A Mac going to sleep is about to show its own lock screen: a link lost now starts nothing.
+        // A Mac going to sleep is about to show its own lock screen: a link lost now starts nothing. A countdown goes
+        // back to a wait, so its card leaves the screen.
         sleepObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.willSleepNotification, object: nil, queue: .main
-        ) { [weak self] _ in self?.watch.machine.onSuspend(nowMs: Self.nowMs()) }
+        ) { [weak self] _ in
+            self?.watch.machine.onSuspend(nowMs: Self.nowMs())
+            self?.update()
+        }
+        // The system locking the screen, or the owner unlocking it, ends a wait or a countdown.
+        lockObservers = ["com.apple.screenIsLocked", "com.apple.screenIsUnlocked"].map { name in
+            DistributedNotificationCenter.default().addObserver(
+                forName: Notification.Name(name), object: nil, queue: .main
+            ) { [weak self] _ in
+                self?.watch.machine.cancel()
+                self?.update()
+            }
+        }
     }
 
     deinit {
         if let sleepObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(sleepObserver)
         }
+        for observer in lockObservers {
+            DistributedNotificationCenter.default().removeObserver(observer)
+        }
     }
 
     // MARK: Fed by the host
 
+    /// See `AutoLockMachine.aroundSleep`.
+    var aroundSleep: Bool {
+        watch.machine.aroundSleep(nowMs: Self.nowMs())
+    }
+
     /// The phone in use's CONTROL AUTO_LOCK.
     func setEnabled(_ on: Bool) {
-        watch.machine.enabled = on
+        watch.machine.setEnabled(on)
     }
 
     /// A phone was admitted; only the lost one cancels the countdown by coming back. Any other cancels it by being
@@ -70,9 +93,18 @@ final class AutoLockOverlay: NSObject {
     }
 
     /// A session ended on its own (never by this Mac's quit, hold or Forget). Nothing starts on a Mac already locked.
-    func ended(address: String, live: Bool, current: Bool, goodbye: Bool) {
+    func ended(address: String, live: Bool, current: Bool, goodbye: Bool, silent: Bool) {
         guard !Self.screenLocked() else { return }
-        _ = watch.ended(address: address, live: live, current: current, goodbye: goodbye, nowMs: Self.nowMs())
+        _ = watch.ended(
+            address: address, live: live, current: current, goodbye: goodbye, silent: silent, nowMs: Self.nowMs())
+        update()
+    }
+
+    /// The wait over a silent phone ran out and the countdown has started.
+    private func waitOver() {
+        if Self.screenLocked() {
+            watch.machine.cancel()
+        }
         update()
     }
 

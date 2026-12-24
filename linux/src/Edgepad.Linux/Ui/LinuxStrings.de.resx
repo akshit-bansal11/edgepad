@@ -404,8 +404,23 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>„{0}“ hat nichts zu öffnen. Wähle, was es öffnet, oder entferne es.</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>„{0}“ hat keine Tastenkombination. Drücke die Tasten dafür oder entferne es.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>„{0}“ hat keinen Text. Gib ein, was es schreibt, oder entferne es.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>„{0}“ hat keinen Befehl. Gib den Befehl ein oder entferne es.</value>
+  </data>
   <data name="Macro_SaveFailed" xml:space="preserve">
     <value>Die Makros konnten nicht in {0} gespeichert werden: {1}</value>
+  </data>
+  <data name="Macro_UnsavedText" xml:space="preserve">
+    <value>Deine Änderungen gehen verloren, wenn du sie nicht speicherst.</value>
+  </data>
+  <data name="Macro_DontSave" xml:space="preserve">
+    <value>Nicht speichern</value>
   </data>
   <data name="Macro_ChooseTarget" xml:space="preserve">
     <value>Wähle, was diese Taste öffnet</value>

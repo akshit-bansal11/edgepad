@@ -15,6 +15,8 @@ final class MacroEditorWindow: NSObject, NSSearchFieldDelegate, NSTableViewDataS
     private let store: MacroStore
     private var working: [Macro]
     private var folders: [MacroFolder]
+    /// The list as the window opened: what differs from it is what closing would lose.
+    private let opened: (macros: [Macro], folders: [MacroFolder])
 
     private let table = NSTableView()
     private let search = NSSearchField()
@@ -47,6 +49,7 @@ final class MacroEditorWindow: NSObject, NSSearchFieldDelegate, NSTableViewDataS
         self.store = store
         working = store.macros
         folders = store.folders
+        opened = (store.macros, store.folders)
         super.init()
     }
 
@@ -66,9 +69,26 @@ final class MacroEditorWindow: NSObject, NSSearchFieldDelegate, NSTableViewDataS
         while true {
             let answer = alert.runModal()
             alert.window.orderOut(nil)
-            guard answer == .alertFirstButtonReturn else { return }
-            if save() { return }
+            if answer == .alertFirstButtonReturn {
+                if save() { return }
+            } else if mayDiscard() {
+                return
+            }
         }
+    }
+
+    /// Cancel or Escape: true when there is nothing to lose, or the owner gives the edits up.
+    private func mayDiscard() -> Bool {
+        guard working != opened.macros || folders != opened.folders else { return true }
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = tr("Macro_UnsavedText", "Your changes will be lost if you do not save them.")
+        // Cancel is first, so Return keeps editing.
+        alert.addButton(withTitle: tr("Common_Cancel", "Cancel"))
+        alert.addButton(withTitle: tr("Macro_DontSave", "Don’t save"))
+        let answer = alert.runModal()
+        alert.window.orderOut(nil)
+        return answer == .alertSecondButtonReturn
     }
 
     /// True when the list was handed to the store. The store drops a row with nothing to do without a word, so a
@@ -78,12 +98,20 @@ final class MacroEditorWindow: NSObject, NSSearchFieldDelegate, NSTableViewDataS
         if missing >= 0 {
             select(missing)
             let label = working[missing].name.isEmpty ? tr("Macro_AMacro", "A macro") : "“\(working[missing].name)”"
-            warn(
-                working[missing].kind == .open
-                    ? tr(
+            let gap =
+                switch working[missing].kind {
+                case .open:
+                    tr(
                         "Macro_NothingToOpen",
                         "%1$@ has nothing to open. Browse to an app or file, or type a web address.", label)
-                    : tr("Macro_NothingToDo", "%1$@ has no keys or text.", label))
+                case .shortcut:
+                    tr("Macro_NoKeys", "%1$@ has no key combination. Press the keys for it, or remove it.", label)
+                case .text:
+                    tr("Macro_NoText", "%1$@ has no text. Enter what it types, or remove it.", label)
+                case .command:
+                    tr("Macro_NoCommand", "%1$@ has no command. Enter the command, or remove it.", label)
+                }
+            warn(gap)
             return false
         }
         if let failure = store.save(working, folders: folders) {
@@ -327,6 +355,13 @@ final class MacroEditorWindow: NSObject, NSSearchFieldDelegate, NSTableViewDataS
 
     /// Keeps the name to what survives the trip to the phone as the owner types, rather than letting the store cut
     /// a name they watched themselves type. Every field is written back to the list as it changes.
+    /// Return in the search box searches, as typing does; it is not the alert's Save.
+    func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector) -> Bool {
+        guard control === search, commandSelector == #selector(NSResponder.insertNewline(_:)) else { return false }
+        find()
+        return true
+    }
+
     func controlTextDidChange(_ notification: Notification) {
         if notification.object as? NSSearchField === search {
             find()

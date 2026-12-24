@@ -25,20 +25,22 @@ internal sealed partial class TrayContext
         using var dialog = new OpenFileDialog { CheckFileExists = true, Multiselect = true };
         if (dialog.ShowDialog() == DialogResult.OK)
         {
-            var (valid, skipped) = SendPipe.ValidateAll(dialog.FileNames);
-            SendFiles(valid, skipped);
+            var (valid, skipped, over) = SendPipe.ValidateAll(dialog.FileNames);
+            SendFiles(valid, skipped, over);
         }
     }
 
     /// <summary>Files and folders dropped on the drop circle: the same checks and queue as Send a file.</summary>
     private void SendDropped(IReadOnlyList<string> paths)
     {
-        var (valid, skipped) = SendPipe.ValidateAll(paths);
-        SendFiles(valid, skipped);
+        var (valid, skipped, over) = SendPipe.ValidateAll(paths);
+        SendFiles(valid, skipped, over);
     }
 
     /// <summary>The drop circle's watch follows the phone and the switch. UI thread.</summary>
-    private void ArmDropCircle() => dragWatch.Arm(wasConnected && dropCircleSetting.Enabled ? PhoneLabel() : null);
+    // Explorer cannot drop into an elevated window, so an elevated copy shows no circle.
+    private void ArmDropCircle() =>
+        dragWatch.Arm(wasConnected && dropCircleSetting.Enabled && !Environment.IsPrivilegedProcess ? PhoneLabel() : null);
 
     private void SaveDropCircle(bool on)
     {
@@ -46,8 +48,21 @@ internal sealed partial class TrayContext
         ArmDropCircle();
     }
 
+    private void SaveSendMenu(bool on)
+    {
+        SaveSwitch(sendMenuSetting, on);
+        if (on)
+        {
+            ShellMenu.Ensure();
+        }
+        else if (!ShellMenu.Remove())
+        {
+            Balloon(Strings.Error_SendMenuNotRemoved, ToolTipIcon.Warning);
+        }
+    }
+
     /// <summary>Queues files for the phone; a second call while one batch runs adds to it. UI thread.</summary>
-    private void SendFiles(IReadOnlyList<string> paths, int skipped)
+    private void SendFiles(IReadOnlyList<string> paths, int skipped, int over)
     {
         if (paths.Count > 0 && NoPhone())
         {
@@ -57,6 +72,7 @@ internal sealed partial class TrayContext
         // ponytail: a folder is walked on the UI thread; 20,000 files is the ceiling and takes well under a second.
         var items = new List<SendItem>();
         var refused = false;
+        var tooBig = false;
         if (!queue.IsRunning)
         {
             folderNames.Clear();
@@ -73,7 +89,8 @@ internal sealed partial class TrayContext
             {
                 var plan = FolderWalker.Walk(path, nameTop: NameFolder);
                 items.AddRange(plan.Items);
-                skipped += plan.Skipped + (plan.TooMany || plan.Items.Count == 0 ? 1 : 0);
+                skipped += plan.Skipped + (!plan.TooMany && plan.Items.Count == 0 ? 1 : 0);
+                tooBig |= plan.TooMany;
             }
             else
             {
@@ -84,6 +101,17 @@ internal sealed partial class TrayContext
         if (refused)
         {
             overlay.ShowNotice(Strings.Xfer_FoldersNeedBoth, dropped: true);
+        }
+
+        // A limit is said as a limit, never counted as "empty or missing".
+        if (over > 0)
+        {
+            overlay.ShowNotice(CoreStrings.Send_TooManyItems.Fill(SendPipe.MaxFiles), dropped: true);
+        }
+
+        if (tooBig)
+        {
+            overlay.ShowNotice(Strings.Xfer_FolderTooMany.Fill(WirePath.MaxFiles), dropped: true);
         }
 
         SendItems(items, skipped);
@@ -212,13 +240,17 @@ internal sealed partial class TrayContext
         OnReceiveProgress(tick.Name, held, size);
     }
 
+    // A send can start and finish, or be closed, while a file is saved: the batch is then gone from the card.
+    private bool ReceiveOpen() => receiving && feed.View is { Phase: TransferPhase.Running, Sending: false };
+
     // `incoming` is the name the phone sends under, and a new one there is a new file. An arrival's name can differ (a
     // numbered copy), so it only starts a file when none is open.
     private void OpenReceiveBatch(string name, ulong size, bool incoming)
     {
-        if (!receiving)
+        if (!ReceiveOpen())
         {
             receiving = true;
+            receivingName = null;
             receivedAt = null;
             feed.BeginBatch(sending: false, 0);
             if (promised is { } folder)
@@ -254,7 +286,7 @@ internal sealed partial class TrayContext
             return;
         }
 
-        if (receiving)
+        if (ReceiveOpen())
         {
             feed.Expect(folder.Files, folder.Bytes, folder.Name);
         }
@@ -266,6 +298,12 @@ internal sealed partial class TrayContext
 
     private void OnReceiveProgress(string name, ulong held, ulong size)
     {
+        // A long file still arriving keeps the count open.
+        if (hiddenReceived + hiddenFailed > 0)
+        {
+            RestartHiddenEnd((int)TransferLimits.IdleDrop.TotalMilliseconds + HiddenLingerMs);
+        }
+
         if (ReceiveHidden())
         {
             return;
@@ -275,14 +313,37 @@ internal sealed partial class TrayContext
         feed.Bytes(held);
     }
 
+    // The file is all here. The phone is silent while it is saved, so the stall check stops; the save's end arms it.
+    private void OnReceiveSaving()
+    {
+        if (receiving && !ReceiveHidden())
+        {
+            receiveEnd.Stop();
+        }
+    }
+
+    // A send took the card while a file was saved: the receive batch is gone with it, and its stopped clock with it.
+    private void DropHiddenBatch()
+    {
+        if (receiving)
+        {
+            receiveEnd.Stop();
+            receiving = false;
+            receivingName = null;
+        }
+    }
+
     private void OnReceived(string path)
     {
         var name = Path.GetFileName(path);
         if (ReceiveHidden() || toast.Stopped)
         {
-            Balloon(Strings.Balloon_FileReceived.Fill(FileNames.Middle(name, 32)), ToolTipIcon.Info);
+            hiddenReceived++;
+            hiddenName = name;
+            RestartHiddenEnd(HiddenLingerMs);
             if (ReceiveHidden())
             {
+                DropHiddenBatch();
                 return;
             }
         }
@@ -299,6 +360,10 @@ internal sealed partial class TrayContext
         Log.Write($"Receive from phone: {code}");
         if (ReceiveHidden())
         {
+            hiddenFailed++;
+            hiddenFailedName = name;
+            RestartHiddenEnd(HiddenLingerMs);
+            DropHiddenBatch();
             return;
         }
 
@@ -306,6 +371,35 @@ internal sealed partial class TrayContext
         feed.FileDone(receivingName ?? name, TransferOutcome.Of(code) ?? TransferFailure.LinkLost);
         receivingName = null;
         RestartReceiveEnd();
+    }
+
+    private void RestartHiddenEnd(int after)
+    {
+        hiddenEnd.Stop();
+        hiddenEnd.Interval = after;
+        hiddenEnd.Start();
+    }
+
+    private void TellHidden()
+    {
+        hiddenEnd.Stop();
+        if (hiddenReceived > 0)
+        {
+            var text = hiddenReceived == 1
+                ? Strings.Balloon_FileReceived.Fill(FileNames.Middle(hiddenName, 32))
+                : Strings.Balloon_FilesReceived.Fill(hiddenReceived);
+            Balloon(text, ToolTipIcon.Info);
+        }
+
+        if (hiddenFailed > 0)
+        {
+            var text = hiddenFailed == 1
+                ? Strings.Balloon_FileNotReceived.Fill(FileNames.Middle(hiddenFailedName, 32))
+                : Strings.Balloon_FilesNotReceived.Fill(hiddenFailed);
+            Balloon(text, ToolTipIcon.Warning);
+        }
+
+        hiddenReceived = hiddenFailed = 0;
     }
 
     private void EndReceiveBatch()
@@ -326,7 +420,7 @@ internal sealed partial class TrayContext
         receiving = false;
 
         // A file still open went quiet past the receiver's idle drop with no word from it: it did not arrive.
-        if (receivingName is { } stalled && !ReceiveHidden())
+        if (receivingName is { } stalled && feed.View is { Phase: TransferPhase.Running, Sending: false })
         {
             feed.FileDone(stalled, TransferFailure.TimedOut);
         }

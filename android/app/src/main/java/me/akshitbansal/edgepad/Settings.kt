@@ -104,13 +104,11 @@ class Settings(
             }
             edit.apply()
         }
-        // Stay connected and Share clipboard used to come on by themselves; they are asked for now and start off.
-        // An install that already used the app keeps what it had, which for a key never written was on.
-        if (!prefs.contains(KEY_SHARING_ASKED) && prefs.getBoolean("onboarded", false)) {
-            val edit = prefs.edit().putBoolean(KEY_SHARING_ASKED, true)
-            for (key in listOf("stayConnected", "clipboardSync")) {
-                if (!prefs.contains(key)) edit.putBoolean(key, true)
-            }
+        val onboardedBefore = prefs.getBoolean("onboarded", false)
+        val sharing = SharingMigration.plan(onboardedBefore, prefs::contains) { prefs.getBoolean(it, false) }
+        if (sharing.isNotEmpty()) {
+            val edit = prefs.edit()
+            for ((key, value) in sharing) edit.putBoolean(key, value)
             edit.apply()
         }
         // One remembered laptop until the phone could hold several. One edit, so neither key changes without the other.
@@ -181,9 +179,10 @@ class Settings(
 
     /**
      * Keep the links up while the app is minimized, through a foreground service and its notification. Off, they close
-     * after a short linger once the app leaves the screen, as before the service existed.
+     * after a short linger once the app leaves the screen, as before the service existed. On by default since 5.6.0;
+     * a choice already made is kept, see [SharingMigration].
      */
-    var stayConnected by flag("stayConnected", false)
+    var stayConnected by flag("stayConnected", SharingMigration.STAY_DEFAULT)
 
     /** Every buzz in the app (the Accessibility page); [Haptics.on] mirrors it. */
     var haptics by flag("haptics", true)

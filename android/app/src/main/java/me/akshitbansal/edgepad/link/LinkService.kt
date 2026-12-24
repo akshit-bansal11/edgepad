@@ -11,8 +11,8 @@ import android.content.pm.ServiceInfo
 import android.graphics.drawable.Icon
 import android.os.IBinder
 import android.util.Log
-import me.akshitbansal.edgepad.MainActivity
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.openAppIntent
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.Frame
 
@@ -139,13 +139,7 @@ class LinkService : Service() {
                         context.getString(R.string.link_notice, notice.name)
                     }
                 }
-            val open =
-                PendingIntent.getActivity(
-                    context,
-                    0,
-                    Intent(context, MainActivity::class.java),
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                )
+            val open = openAppIntent(context)
             // The Disconnect button ends every link, and a laptop being won back too, so it says all of that.
             val disconnectLabel =
                 when {

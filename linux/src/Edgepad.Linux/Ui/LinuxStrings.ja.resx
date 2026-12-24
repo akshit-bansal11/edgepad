@@ -404,8 +404,23 @@
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>「{0}」には開く対象がありません。開く対象を選ぶか、削除してください。</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>「{0}」にはキーの組み合わせがありません。キーを押すか、削除してください。</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>「{0}」にはテキストがありません。入力する内容を指定するか、削除してください。</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>「{0}」にはコマンドがありません。コマンドを入力するか、削除してください。</value>
+  </data>
   <data name="Macro_SaveFailed" xml:space="preserve">
     <value>マクロを{0}に保存できませんでした：{1}</value>
+  </data>
+  <data name="Macro_UnsavedText" xml:space="preserve">
+    <value>保存しないと、変更は失われます。</value>
+  </data>
+  <data name="Macro_DontSave" xml:space="preserve">
+    <value>保存しない</value>
   </data>
   <data name="Macro_ChooseTarget" xml:space="preserve">
     <value>このボタンで開く対象を選択</value>

@@ -186,6 +186,12 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>Não foi possível salvar a configuração, então nada foi alterado. O registro tem o motivo.</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>O Windows não deixou o Edgepad remover o item do menu do botão direito. O log mostra o motivo.</value>
+  </data>
+  <data name="Error_NotifyRefused" xml:space="preserve">
+    <value>O Windows não permitiu que o Edgepad lesse as notificações, então elas não são enviadas ao telefone.</value>
+  </data>
   <data name="Security_Title" xml:space="preserve">
     <value>Segurança</value>
   </data>
@@ -354,7 +360,7 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
     <value>Os dois PINs não são iguais.</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>Botões na tela de macros do seu celular, até 15. O celular envia o número de um botão, nunca um programa, então só pode executar o que você adicionar aqui. Alt+↑ e Alt+↓ reordenam os botões.</value>
+    <value>Botões na tela de macros do seu celular, até {0}. O celular envia o número de um botão, nunca um programa, então só pode executar o que você adicionar aqui. Alt+↑ e Alt+↓ reordenam os botões.</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>Nenhuma macro ainda</value>
@@ -436,6 +442,15 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   </data>
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>“{0}” não tem nada para abrir. Escolha o que ela abre ou remova-a.</value>
+  </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>“{0}” não tem combinação de teclas. Pressione as teclas ou remova-a.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>“{0}” não tem texto. Digite o que ela escreve ou remova-a.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>“{0}” não tem comando. Digite o comando ou remova-a.</value>
   </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>Salvar</value>
@@ -581,6 +596,15 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} chegou do celular.</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>Arquivos recebidos do telefone: {0}.</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>{0} do telefone não foi recebido.</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>Arquivos do telefone não recebidos: {0}.</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Instalar</value>
   </data>
@@ -691,6 +715,9 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   </data>
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>Abra o Edgepad primeiro e envie os arquivos de novo.</value>
+  </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>O Edgepad está sendo executado como administrador. Envie arquivos pelo menu na bandeja (Enviar um arquivo para o celular) ou reinicie-o normalmente.</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Este notebook não tem endereço de rede. Conecte-o ao Wi-Fi e tente novamente.</value>
@@ -951,6 +978,9 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>&amp;Círculo para soltar</value>
   </data>
+  <data name="Menu_SendToPhoneMenu" xml:space="preserve">
+    <value>Enviar para o celular no menu do botão direito</value>
+  </data>
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Enviar para {0}</value>
   </data>
@@ -971,5 +1001,8 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   </data>
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Enviar para o celular com o Edgepad</value>
+  </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>Uma pasta pode ter no máximo {0} arquivos.</value>
   </data>
 </root>

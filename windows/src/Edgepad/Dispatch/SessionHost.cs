@@ -45,6 +45,7 @@ internal sealed class SessionHost(
     Action<Func<bool>> onEnded,
     Action<string>? onFileArrived = null,
     Action<string, ulong, ulong>? onFileProgress = null,
+    Action? onFileSaving = null,
     Action<string, XferCode>? onFileFailed = null,
     WindowsIntegrations? integrations = null,
     Action<bool, bool>? onTransferPaused = null,
@@ -185,7 +186,7 @@ internal sealed class SessionHost(
             var platform = new WindowsPlatform(injector, pad, speakers, microphone, brightness, media, display, overlay, annotator);
             var dispatcher = new Dispatcher(platform, macros);
             session = new Session(
-                link, trust, pin, askTrust, injector, pad, dispatcher, annotator, speakers, microphone, brightness, media, display, macros, foreground, identity, clipboard, shareClipboard, onMacroAdded, StatusFor(link), OnAdmitted, OnSessionEnded, LiveFor, path => onFileArrived?.Invoke(path), onFileProgress, onFileFailed, integrations, onTransferPaused, notify, wakeOn, onFolder);
+                link, trust, pin, askTrust, injector, pad, dispatcher, annotator, speakers, microphone, brightness, media, display, macros, foreground, identity, clipboard, shareClipboard, onMacroAdded, StatusFor(link), OnAdmitted, OnSessionEnded, LiveFor, path => onFileArrived?.Invoke(path), onFileProgress, onFileFailed, integrations, onTransferPaused, notify, wakeOn, onFolder, onFileSaving);
             platform.NotifyRequested = session.SetNotify;
 
             // CONTROL 15 counts only from the connected phone, never from a candidate or a replaced one still unwinding.
@@ -326,6 +327,9 @@ internal sealed class SessionHost(
         return session.AnnounceFolder(announcement);
     }
 
+    /// <summary>A notification switch moved: the connected phone is told now.</summary>
+    public void NotifyChanged() => Live()?.NotifyChanged();
+
     private Session? Live()
     {
         lock (gate)
@@ -380,6 +384,8 @@ internal sealed class SessionHost(
                 // The handshake asks from the session's own thread, the one Dispose waits for.
                 sessionThreads[session] = Thread.CurrentThread;
                 WatchNetwork();
+                // With the admission, so no other session's end can come between the two.
+                autoLock.Admitted(session.Address);
             }
         }
 
@@ -396,7 +402,6 @@ internal sealed class SessionHost(
             previous.Dispose();
         }
 
-        autoLock.Admitted(session.Address);
         return true;
     }
 
@@ -416,10 +421,12 @@ internal sealed class SessionHost(
             {
                 connected = null;
                 wasConnected = true;
+                // Under the lock, so the next phone's admission cannot change whose end this is. A replaced or
+                // never-admitted session starts nothing.
+                autoLock.Ended(session.Address, EndOf(admitted, wasConnected, session.SaidGoodbye, session.HungUp, session.WentSilent));
             }
         }
 
-        autoLock.Ended(session.Address, EndOf(admitted, wasConnected, session.SaidGoodbye, session.HungUp));
         onEnded(() => admission.Ended(session));
         if (wasConnected)
         {
@@ -431,11 +438,12 @@ internal sealed class SessionHost(
     /// How a session ended, for auto-lock. Only the connected phone's link dropping with no GOODBYE and no hang-up from this
     /// laptop is <see cref="SessionEnd.Lost"/>. A hang-up (a forgotten phone, a hold, quitting) counts as refused.
     /// </summary>
-    internal static SessionEnd EndOf(bool admitted, bool wasConnected, bool saidGoodbye, bool hungUp) =>
+    internal static SessionEnd EndOf(bool admitted, bool wasConnected, bool saidGoodbye, bool hungUp, bool silent = false) =>
         !admitted ? SessionEnd.NoHandshake
         : !wasConnected ? SessionEnd.Replaced
         : saidGoodbye ? SessionEnd.Goodbye
         : hungUp ? SessionEnd.Refused
+        : silent ? SessionEnd.Silent
         : SessionEnd.Lost;
 
     /// <summary>
@@ -476,7 +484,7 @@ internal sealed class SessionHost(
         {
             if (!e.IsAvailable)
             {
-                HangUpNetwork();
+                HangUpForNetworkChange();
             }
         };
         System.Net.NetworkInformation.NetworkChange.NetworkAddressChanged += (_, _) => HangUpIfAddressGone();
@@ -486,6 +494,15 @@ internal sealed class SessionHost(
     private void HangUpIfAddressGone()
     {
         if (Live() is { OnNetwork: true, LocalAddress: { } address } && !UpAddresses.IsUp(address))
+        {
+            HangUpForNetworkChange();
+        }
+    }
+
+    // Around a sleep the network goes down by itself: the phone is left to the silence watch, so auto-lock still waits for it.
+    private void HangUpForNetworkChange()
+    {
+        if (!autoLock.AroundSleep())
         {
             HangUpNetwork();
         }

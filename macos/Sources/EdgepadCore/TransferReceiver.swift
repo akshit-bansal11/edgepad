@@ -52,6 +52,13 @@ public final class TransferReceiver {
         /// Where the finished blocks' digests are kept for a resume; nil in the plain scheme or when it could not be
         /// written.
         var sidecar: PartSidecar?
+        /// The part is still being read for a resume, `unread` bytes to go: no chunk is taken and READY is owed.
+        var preparing = false
+        var unread: UInt64 = 0
+        /// The file is whole and on its way to its place off the main thread: nothing else touches it.
+        var saving = false
+        /// The sender cancelled while it was being saved.
+        var cancelled = false
 
         init(
             id: UInt8, size: UInt64, name: String, key: String, folder: String?, partPath: String, file: FileHandle,
@@ -87,9 +94,35 @@ public final class TransferReceiver {
     private let bigFiles: () -> Bool
     private let bluetooth: Bool
     private let blockBytes: Int
+    private let inlineHashBytes: UInt64
+    private let rename: (String, String) throws -> Bool
+    private let copy: (String, String) throws -> Void
+    /// Ends the name of a copy still being made in the destination; nothing else is named so.
+    static let temporaryExtension = ".edgepad-saving"
+    /// Runs a big file's save off the main thread, and `foreground` brings its result back.
+    private let background: (@escaping () -> Void) -> Void
+    private let foreground: (@escaping () -> Void) -> Void
+    /// What one turn of the main loop reads of a big part, so the link is still answered between turns.
+    private static let hashSliceBytes = 4 * 1024 * 1024
     private let volumeFormat: (String) -> String?
     private let folders: () -> Bool
     private var active: Active?
+    /// The BEGIN that came while a file whose sender cancelled was still being saved.
+    private var heldBegin: (id: UInt8, size: UInt64, name: String)?
+
+    /// Paths shared by every receiver of the app: the destinations whose left-over copies were cleared, and the copies
+    /// being written now.
+    private final class Paths: @unchecked Sendable {
+        private let lock = NSLock()
+        private var paths: Set<String> = []
+        @discardableResult
+        func add(_ path: String) -> Bool { lock.withLock { paths.insert(path).inserted } }
+        func remove(_ path: String) { lock.withLock { _ = paths.remove(path) } }
+        func has(_ path: String) -> Bool { lock.withLock { paths.contains(path) } }
+    }
+
+    private static let purged = Paths()
+    private static let writing = Paths()
     /// The folders taken, by their name on the wire (the first segment): the name each was given here and the files
     /// taken. Every one is kept, not only the last: Try again can send a file of an earlier folder after a later one
     /// was announced. A folder announced over a cap is kept as full, so its files are refused. Files are counted when
@@ -129,8 +162,20 @@ public final class TransferReceiver {
         bluetooth: Bool = false,
         blockBytes: Int = BlockDigest.blockBytes,
         volumeFormat: ((String) -> String?)? = nil,
-        folders: @escaping () -> Bool = { false }
+        folders: @escaping () -> Bool = { false },
+        inlineHashBytes: UInt64 = 32 * 1024 * 1024,
+        background: @escaping (@escaping () -> Void) -> Void = { work in
+            DispatchQueue.global(qos: .utility).async(execute: work)
+        },
+        foreground: @escaping (@escaping () -> Void) -> Void = { work in DispatchQueue.main.async(execute: work) },
+        rename: ((String, String) throws -> Bool)? = nil,
+        copy: ((String, String) throws -> Void)? = nil
     ) {
+        self.rename = rename ?? TransferReceiver.renameWithoutCopy
+        self.copy = copy ?? TransferReceiver.copyAndFlush
+        self.inlineHashBytes = inlineHashBytes
+        self.background = background
+        self.foreground = foreground
         self.folders = folders
         self.bigFiles = bigFiles
         self.bluetooth = bluetooth
@@ -144,10 +189,18 @@ public final class TransferReceiver {
         self.schedule = schedule
         self.freeSpace = freeSpace ?? TransferReceiver.freeSpaceOf
         purge(now)
+        // The whole destination is walked, which can take long: off the main thread, once per app start.
+        if FileManager.default.fileExists(atPath: destination), Self.purged.add(destination) {
+            background { Self.purgeCopies(destination, now) }
+        }
     }
 
     /// Whether a file is arriving.
     public var busy: Bool { active != nil }
+
+    /// Whether the file arriving is quiet on purpose: held by either end, its part is still being read, or it is being
+    /// saved.
+    public var holding: Bool { active.map { $0.heldSince != nil || $0.preparing || $0.saving } ?? false }
 
     public func take(begin id: UInt8, size: UInt64, name raw: String) -> Bool {
         // A "/" in the name is a file of a folder once FEATURE folders is in force (before that the name is cut to its
@@ -159,8 +212,14 @@ public final class TransferReceiver {
         let key = relative.map { "folder-" + Self.digest(of: $0) } ?? name
         // A held file begun again under the same name and size (the sender came back) is replaced: its part is kept
         // and the new begin resumes from it.
-        if let a = active, a.heldSince != nil, a.size == size, key == a.key {
+        if let a = active, !a.saving, a.heldSince != nil, a.size == size, key == a.key {
             finish(deletePart: false)
+        }
+        if let a = active, a.saving, a.cancelled {
+            // Held until the save has ended: the sender waits out a PAUSED, then RESUME and READY.
+            heldBegin = (id, size, raw)
+            status(id, .paused, 0)
+            return true
         }
         guard active == nil else {
             status(id, .busy, 0)
@@ -254,6 +313,7 @@ public final class TransferReceiver {
     public func take(chunk id: UInt8, offset: UInt64, data: [UInt8]) -> Bool {
         guard let a = active, a.id == id else { return false }
         a.lastActive = clock()
+        guard !a.preparing, !a.saving else { return true }
         guard offset == a.held else {
             status(id, .progress, a.held)
             return true
@@ -288,6 +348,7 @@ public final class TransferReceiver {
 
     public func take(end id: UInt8, sha256: [UInt8]) -> Bool {
         guard let a = active, a.id == id else { return false }
+        guard !a.preparing, !a.saving else { return true }
         // Short of the size is not a bad file, it is not all of it yet: say where it stands and let the sender go on.
         guard a.held == a.size else {
             status(id, .progress, a.held)
@@ -306,7 +367,17 @@ public final class TransferReceiver {
     /// holds the transfer here too (no idle drop). RESUME is answered with READY at the bytes held, unless this end
     /// holds it as well, when `resume` answers.
     public func take(status code: UInt8, id: UInt8) -> Bool {
+        if let held = heldBegin, held.id == id {
+            if code == XferCode.cancelled.rawValue { heldBegin = nil }
+            return true
+        }
         guard let a = active, a.id == id else { return false }
+        // The file is all here and on its way to its place, so it is kept: a cancel now only says the sender gave up
+        // waiting, and its next BEGIN is held until the save has ended.
+        guard !a.saving else {
+            if code == XferCode.cancelled.rawValue { a.cancelled = true }
+            return true
+        }
         switch code {
         case XferCode.cancelled.rawValue:
             finish(deletePart: true, as: .cancelled)
@@ -317,7 +388,7 @@ public final class TransferReceiver {
         case XferCode.resume.rawValue:
             setHold(a, peer: false)
             a.lastActive = clock()
-            if !a.paused {
+            if !a.paused && !a.preparing {
                 status(a.id, .ready, a.held)
             }
             return true
@@ -330,7 +401,7 @@ public final class TransferReceiver {
     /// taken; the idle drop stops until `resume`. False when none arrives or it is held already.
     @discardableResult
     public func pause() -> Bool {
-        guard let a = active, !a.paused else { return false }
+        guard let a = active, !a.paused, !a.saving else { return false }
         setHold(a, own: true)
         status(a.id, .paused, a.held)
         return true
@@ -344,6 +415,8 @@ public final class TransferReceiver {
         guard let a = active, a.paused else { return false }
         setHold(a, own: false)
         a.lastActive = clock()
+        // The part is still being read: its end says RESUME and READY.
+        guard !a.preparing else { return true }
         status(a.id, .resume, a.held)
         if !a.peerPaused {
             status(a.id, .ready, a.held)
@@ -351,10 +424,10 @@ public final class TransferReceiver {
         return true
     }
 
-    /// Stops the file arriving, deletes its part and tells the sender. False when none is.
+    /// Stops the file arriving, deletes its part and tells the sender. False when none is, or it is being saved.
     @discardableResult
     public func cancel() -> Bool {
-        guard let a = active else { return false }
+        guard let a = active, !a.saving else { return false }
         finish(deletePart: true, as: .cancelled)
         status(a.id, .cancelled, 0)
         return true
@@ -362,6 +435,12 @@ public final class TransferReceiver {
 
     /// The session is over: the part stays, for the next BEGIN of the same name and size.
     public func end() {
+        heldBegin = nil
+        // A save under way goes on to the end; only its progress is taken down now.
+        if let a = active, a.saving {
+            changed?(a.name, a.held, a.size, false)
+            return
+        }
         finish(deletePart: false, as: .sessionEnded)
     }
 
@@ -392,6 +471,10 @@ public final class TransferReceiver {
     private func watchIdle(_ a: Active, after delay: TimeInterval = TransferLimits.idleTimeout) {
         schedule(delay) { [weak self] in
             guard let self, self.active === a else { return }
+            guard !a.preparing, !a.saving else {
+                self.watchIdle(a)
+                return
+            }
             // Held by either end: no idle drop, only the cap, and that ends it as CANCELLED, the part kept. Looked at
             // each idle period, so a release is back under the idle rule within one.
             if let since = a.heldSince {
@@ -454,31 +537,34 @@ public final class TransferReceiver {
             }
             // What is held is hashed again from disk: the digest at the far end is of the whole file, not of this run.
             // With a matching sidecar, only the tail after its whole blocks is.
-            var hash = SHA256()
+            let hash = SHA256()
             let hasher = blocks ? BlockHasher(blockBytes: blockBytes) : nil
             if let hasher, let known {
                 hasher.done = known
             }
-            try file.seek(toOffset: UInt64((hasher?.done.count ?? 0) * blockBytes))
-            // read(upToCount:) answers nil at the end of the file, and an empty Data is treated the same.
-            while let block = try file.read(upToCount: 64 * 1024), !block.isEmpty {
-                if let hasher {
-                    hasher.append(block)
-                } else {
-                    hash.update(data: block)
-                }
-            }
-            try file.seek(toOffset: held)
+            let start = UInt64((hasher?.done.count ?? 0) * blockBytes)
+            try file.seek(toOffset: start)
             let made = Active(
                 id: id, size: size, name: name, key: key, folder: folder, partPath: partPath, file: file, hash: hash,
                 held: held, lastActive: clock())
             made.top = top
             made.blocks = hasher
-            made.sidecar = hasher.flatMap { PartSidecar.create(partPath, digests: $0.done) }
+            made.unread = held > start ? held - start : 0
+            made.preparing = made.unread > inlineHashBytes
+            if !made.preparing {
+                while try readHeld(made) {}
+                try ready(made)
+            }
             active = made
             changed?(name, held, size, true)
             watchIdle(made)
-            status(id, .ready, held)
+            if made.preparing {
+                // PAUSED stops the phone's wait for READY from running out; RESUME and READY follow the read.
+                status(id, .paused, held)
+                schedule(0) { [weak self] in self?.prepare(made) }
+            } else {
+                status(id, .ready, held)
+            }
         } catch {
             try? file.close()
             active = nil
@@ -486,31 +572,145 @@ public final class TransferReceiver {
         }
     }
 
-    private func save(_ a: Active) {
-        let manager = FileManager.default
-        var finalPath: String?
+    /// Takes one block of what is held into the digest; false at its end. read(upToCount:) answers nil at the end of
+    /// the file, and an empty Data is treated the same.
+    private func readHeld(_ a: Active) throws -> Bool {
+        guard let block = try a.file.read(upToCount: 64 * 1024), !block.isEmpty else { return false }
+        if let blocks = a.blocks {
+            blocks.append(block)
+        } else {
+            a.hash.update(data: block)
+        }
+        return true
+    }
+
+    /// What is held is hashed: the file goes to its end for the chunks, and the block scheme starts its sidecar.
+    private func ready(_ a: Active) throws {
+        try a.file.seek(toOffset: a.held)
+        a.sidecar = a.blocks.flatMap { PartSidecar.create(a.partPath, digests: $0.done) }
+    }
+
+    /// One slice of a big part, then the next in a later turn of the main loop. A file finished meanwhile ends it.
+    private func prepare(_ a: Active) {
+        guard active === a else { return }
         do {
-            try a.file.synchronize()
-            a.close()
-            mark?(a.partPath)
-            let folder = a.folder.map { "\(destination)/\($0)" } ?? destination
-            try manager.createDirectory(atPath: folder, withIntermediateDirectories: true)
-            while finalPath == nil {
-                let name = SafeFileName.unique(a.name) {
-                    manager.fileExists(atPath: "\(folder)/\($0)") || (a.folder == nil && reserved($0))
+            var read = 0
+            while read < Self.hashSliceBytes {
+                guard try readHeld(a) else {
+                    try ready(a)
+                    a.preparing = false
+                    a.lastActive = clock()
+                    if !a.paused {
+                        status(a.id, .resume, a.held)
+                        status(a.id, .ready, a.held)
+                    }
+                    return
                 }
-                let candidate = "\(folder)/\(name)"
-                // moveItem will not replace: a file that appeared since the check makes it throw, and the loop names
+                read += 64 * 1024
+            }
+            schedule(0) { [weak self] in self?.prepare(a) }
+        } catch {
+            Log.write("A part from the phone could not be read: \(error.localizedDescription)")
+            finish(deletePart: false, as: .writeFailed)
+            status(a.id, .writeFailed, 0)
+        }
+    }
+
+    private func save(_ a: Active) {
+        // Read here, on the main thread: the move may run off it.
+        let taken = a.folder == nil ? Set(folderTops.values.map { $0.local.lowercased() }) : []
+        let folder = a.folder.map { "\(destination)/\($0)" } ?? destination
+        let (part, name, file, stamp) = (a.partPath, a.name, a.file, self.mark)
+        let (rename, copy) = (self.rename, self.copy)
+        let move = { Self.moveIntoPlace(file, part, folder, name, taken, stamp, rename, copy) }
+        // A save can take longer than the phone's silence limit (a destination on another volume is a copy).
+        guard a.size > inlineHashBytes else {
+            saved(a, move())
+            return
+        }
+        a.saving = true
+        // Held strongly: the save finishes even when the session ends meanwhile.
+        let back = foreground
+        background {
+            let path = move()
+            back { self.saved(a, path) }
+        }
+    }
+
+    /// Flushes, marks and moves the part into `folder`; the path it got, or nil when it could not.
+    private static func moveIntoPlace(
+        _ file: FileHandle, _ part: String, _ folder: String, _ name: String, _ taken: Set<String>,
+        _ mark: ((String) -> Void)?, _ rename: (String, String) throws -> Bool,
+        _ copy: (String, String) throws -> Void
+    ) -> String? {
+        let manager = FileManager.default
+        var source = part
+        var temporary: String?
+        defer { if let temporary { writing.remove(temporary) } }
+        do {
+            try file.synchronize()
+            try? file.close()
+            mark?(part)
+            try manager.createDirectory(atPath: folder, withIntermediateDirectories: true)
+            while true {
+                let free = SafeFileName.unique(name) {
+                    manager.fileExists(atPath: "\(folder)/\($0)") || taken.contains($0.lowercased())
+                }
+                let candidate = "\(folder)/\(free)"
+                // A rename never replaces: a file that appeared since the check makes it throw, and the loop names
                 // around it.
                 do {
-                    try manager.moveItem(atPath: a.partPath, toPath: candidate)
-                    finalPath = candidate
+                    if try rename(source, candidate) {
+                        // A part that will not delete is purged by age.
+                        if temporary != nil { try? manager.removeItem(atPath: part) }
+                        return candidate
+                    }
+                    guard temporary == nil else { throw CocoaError(.fileWriteUnknown) }
+                    // Another volume: the copy is made beside its place, and only a whole one is renamed. The part
+                    // stays until then.
+                    let beside = "\(folder)/\(UUID().uuidString)\(temporaryExtension)"
+                    temporary = beside
+                    writing.add(beside)
+                    try copy(part, beside)
+                    source = beside
                 } catch {
                     guard manager.fileExists(atPath: candidate) else { throw error }
                 }
             }
         } catch {
+            if let temporary { try? manager.removeItem(atPath: temporary) }
             Log.write("A file from the phone could not be saved: \(error.localizedDescription)")
+            return nil
+        }
+    }
+
+    /// Renames without ever copying or replacing. False when `to` is on another volume; throws when the name is taken
+    /// or the rename fails.
+    static func renameWithoutCopy(_ from: String, _ to: String) throws -> Bool {
+        if renamex_np(from, to, UInt32(RENAME_EXCL)) == 0 { return true }
+        var failure = errno
+        // A file system without the exclusive rename: a plain one, after a look, as it would replace.
+        if failure == ENOTSUP, !FileManager.default.fileExists(atPath: to) {
+            if Darwin.rename(from, to) == 0 { return true }
+            failure = errno
+        }
+        if failure == EXDEV { return false }
+        throw NSError(domain: NSPOSIXErrorDomain, code: Int(failure))
+    }
+
+    /// Copies to a new file, with its quarantine attribute and permissions, and flushes it to disk.
+    static func copyAndFlush(_ from: String, _ to: String) throws {
+        try FileManager.default.copyItem(atPath: from, toPath: to)
+        let file = try FileHandle(forUpdating: URL(fileURLWithPath: to))
+        defer { try? file.close() }
+        try file.synchronize()
+    }
+
+    private func saved(_ a: Active, _ finalPath: String?) {
+        guard active === a else { return }
+        // After the owner has heard how this file ended, so the next file's progress never comes before it.
+        defer { takeHeldBegin() }
+        guard let finalPath else {
             finish(deletePart: false, as: .writeFailed)
             status(a.id, .writeFailed, 0)
             return
@@ -520,9 +720,14 @@ public final class TransferReceiver {
         }
         finish(deletePart: false, as: .saved)
         status(a.id, .saved, a.size)
-        if let finalPath {
-            arrived?(finalPath)
-        }
+        arrived?(finalPath)
+    }
+
+    private func takeHeldBegin() {
+        guard let held = heldBegin else { return }
+        heldBegin = nil
+        status(held.id, .resume, 0)
+        _ = take(begin: held.id, size: held.size, name: held.name)
     }
 
     private func finish(deletePart: Bool, as code: XferCode? = nil) {
@@ -545,6 +750,20 @@ public final class TransferReceiver {
         if deletePart {
             // A part that will not delete is purged by age.
             try? FileManager.default.removeItem(atPath: a.partPath)
+        }
+    }
+
+    /// Copies an app that quit mid-save left in the destination: ours by their suffix, and nothing else there is
+    /// touched, nor one being written now.
+    private static func purgeCopies(_ destination: String, _ now: Date) {
+        let manager = FileManager.default
+        guard let found = manager.enumerator(atPath: destination) else { return }
+        for case let name as String in found where name.hasSuffix(temporaryExtension) {
+            let path = "\(destination)/\(name)"
+            let modified = (try? manager.attributesOfItem(atPath: path))?[.modificationDate] as? Date
+            if !writing.has(path), let modified, now.timeIntervalSince(modified) > TransferLimits.partialKept {
+                try? manager.removeItem(atPath: path)
+            }
         }
     }
 

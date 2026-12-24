@@ -95,20 +95,19 @@ class CaptureScreen(
                     backLabel = ui.string(R.string.back_to_surface),
                 ),
             )
-            val match = ViewGroup.LayoutParams.MATCH_PARENT
             val actions = actions()
             if (landscape) {
                 // The pad takes the width and the actions stand in a column beside it, so the pad keeps its height.
                 addView(
                     LinearLayout(ui.context).apply {
-                        addView(pad, LinearLayout.LayoutParams(0, match, 1f))
-                        addView(actions, LinearLayout.LayoutParams(ui.dp(SIDE_DP), match))
+                        addView(pad, LinearLayout.LayoutParams(0, MATCH, 1f))
+                        addView(actions, LinearLayout.LayoutParams(ui.dp(SIDE_DP), MATCH))
                     },
-                    LinearLayout.LayoutParams(match, 0, 1f),
+                    LinearLayout.LayoutParams(MATCH, 0, 1f),
                 )
             } else {
-                addView(pad, LinearLayout.LayoutParams(match, 0, 1f))
-                addView(actions, LinearLayout.LayoutParams(match, ViewGroup.LayoutParams.WRAP_CONTENT))
+                addView(pad, LinearLayout.LayoutParams(MATCH, 0, 1f))
+                addView(actions, LinearLayout.LayoutParams(MATCH, ViewGroup.LayoutParams.WRAP_CONTENT))
             }
             // Leaving the screen, by any route, closes a capture overlay the laptop may still have open. A view hook
             // and not the caller's back handler, so every way out is covered; the laptop presses Escape only if

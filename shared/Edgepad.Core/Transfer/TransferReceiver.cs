@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 using Edgepad.Protocol;
@@ -9,7 +10,8 @@ namespace Edgepad.Transfer;
 /// Takes one file at a time from the peer, in either direction of a session: XFER_BEGIN, XFER_CHUNKs and XFER_END in, XFER_STATUS
 /// out. Chunks must arrive contiguously; one that does not is answered with the bytes held, and the sender restarts there. The
 /// file grows as <c>name.size.part</c> in <c>partialFolder</c>, hashed as it arrives, and is only renamed into
-/// <c>destination</c> (never over a file, never opened) when the peer's SHA-256 matches. A session that ends keeps the part,
+/// <c>destination</c> (never over a file, never opened) when the peer's SHA-256 matches; to another volume it is copied under a
+/// temporary name there first, so a cut-off file never has the real name. A session that ends keeps the part,
 /// and a begin for the same name and size resumes it; parts older than <see cref="TransferLimits.PartialKept"/> go when this
 /// is created. Called on the session's read thread; <see cref="Cancel"/> may come from any other.
 /// <para>
@@ -27,6 +29,9 @@ internal sealed class TransferReceiver : IDisposable
     private readonly Func<string, long> freeSpace;
     private readonly Func<DateTimeOffset> clock;
     private readonly Action<string>? beforeSave;
+    private readonly Action? savingStarted;
+    private readonly Func<string, string, bool> rename;
+    private readonly Action<string, string> copy;
     private readonly Action<string, ulong, ulong>? progress;
     private readonly Action<string, XferCode>? failed;
     private readonly Action<bool>? pausedChanged;
@@ -39,6 +44,15 @@ internal sealed class TransferReceiver : IDisposable
     private readonly Action<FolderAnnouncement>? folderAnnounced;
     private readonly int maxFolderFiles;
     private Active? active;
+
+    // The BEGIN that came while a file whose sender cancelled was still being saved. Under the gate.
+    private XferBegin? next;
+
+    // For the whole app: the destinations whose left-over copies were cleared, and the copies being written now.
+    private static readonly ConcurrentDictionary<string, bool> Purged = new(StringComparer.Ordinal);
+    private static readonly ConcurrentDictionary<string, bool> Writing = new(StringComparer.Ordinal);
+    private readonly long inlineHashBytes;
+    private readonly Action<Action> background;
 
     // The folders taken, by their name on the wire (the first segment): the name each was given here and the files taken. Every one
     // is kept, not only the last: Try again can send a file of an earlier folder after a later one was announced. A folder
@@ -68,8 +82,18 @@ internal sealed class TransferReceiver : IDisposable
         Func<string, string?>? volumeFormat = null,
         Func<bool>? folders = null,
         Action<FolderAnnouncement>? folderAnnounced = null,
-        int maxFolderFiles = WirePath.MaxFiles)
+        int maxFolderFiles = WirePath.MaxFiles,
+        long inlineHashBytes = 32L * 1024 * 1024,
+        Action<Action>? background = null,
+        Action? savingStarted = null,
+        Func<string, string, bool>? rename = null,
+        Action<string, string>? copy = null)
     {
+        this.savingStarted = savingStarted;
+        this.rename = rename ?? PartMove.Rename;
+        this.copy = copy ?? PartMove.Copy;
+        this.inlineHashBytes = inlineHashBytes;
+        this.background = background ?? (work => _ = Task.Run(work));
         this.folders = folders ?? (() => false);
         this.folderAnnounced = folderAnnounced;
         this.maxFolderFiles = maxFolderFiles;
@@ -89,6 +113,27 @@ internal sealed class TransferReceiver : IDisposable
         this.failed = failed;
         clock = now ?? (() => DateTimeOffset.UtcNow);
         Purge(clock());
+
+        // The whole destination is walked, which can take long: off this thread, once per app start.
+        if (Directory.Exists(destination) && Purged.TryAdd(destination, true))
+        {
+            this.background(PurgeCopies);
+        }
+    }
+
+    /// <summary>
+    /// Whether the file arriving is quiet on purpose: held by either end, its part is still being read for a resume, or it
+    /// is being saved.
+    /// </summary>
+    public bool Held
+    {
+        get
+        {
+            lock (gate)
+            {
+                return active is { } a && (a.HeldSince is not null || a.Preparing || a.Saving);
+            }
+        }
     }
 
     /// <summary>Whether a file is arriving.</summary>
@@ -115,11 +160,19 @@ internal sealed class TransferReceiver : IDisposable
             var relative = inFolder ? WirePath.Clean(begin.Name) : null;
             var name = inFolder ? relative?[(relative.LastIndexOf('/') + 1)..] : SafeFileName.Clean(begin.Name);
             var key = relative is null ? name : "folder-" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(relative)))[..32];
+            if (active is { Saving: true, Cancelled: true })
+            {
+                // Held until the save has ended: the sender waits out a PAUSED, then RESUME and READY.
+                next = begin;
+                Reply(begin.Id, XferCode.Paused, 0);
+                return true;
+            }
+
             if (active is { } current)
             {
                 // The same file begun again while held: the sender gave up first (its cap runs out before ours) and is
                 // back. The held transfer is let go, its part kept, and the begin resumes from it.
-                if (current.HeldSince is null || name is null || key != current.Key || begin.Size != current.Size)
+                if (current.Saving || current.HeldSince is null || name is null || key != current.Key || begin.Size != current.Size)
                 {
                     Reply(begin.Id, XferCode.Busy, 0);
                     return true;
@@ -244,6 +297,12 @@ internal sealed class TransferReceiver : IDisposable
 
             a.LastChunk = clock();
 
+            // The part is being read or saved on another thread: nothing is written or hashed here.
+            if (a.Preparing || a.Saving)
+            {
+                return true;
+            }
+
             if (chunk.Offset != a.Held)
             {
                 Reply(a.Id, XferCode.Progress, a.Held);
@@ -301,6 +360,11 @@ internal sealed class TransferReceiver : IDisposable
             }
 
             // Short of the size is not a bad file, it is not all of it yet: say where it stands and let the sender go on.
+            if (a.Preparing || a.Saving)
+            {
+                return true;
+            }
+
             if (a.Held != a.Size)
             {
                 Reply(a.Id, XferCode.Progress, a.Held);
@@ -311,6 +375,16 @@ internal sealed class TransferReceiver : IDisposable
             {
                 Finish(deletePart: true);
                 Fail(end.Id, a.Name, XferCode.BadHash);
+                return true;
+            }
+
+            // A save can take longer than the phone's silence limit (a destination on another volume is a copy), so a big one
+            // leaves the read thread, as a big part's read does. The owner's stall clock stops until the save has ended.
+            savingStarted?.Invoke();
+            if (a.Size > (ulong)inlineHashBytes)
+            {
+                a.Saving = true;
+                background(() => Save(a));
                 return true;
             }
 
@@ -328,9 +402,27 @@ internal sealed class TransferReceiver : IDisposable
     {
         lock (gate)
         {
+            if (next is { } waiting && waiting.Id == status.Id)
+            {
+                if (status.Status == (byte)XferCode.Cancelled)
+                {
+                    next = null;
+                }
+
+                return true;
+            }
+
             if (active is not { } a || a.Id != status.Id)
             {
                 return false;
+            }
+
+            // The file is all here and on its way to its place, so it is kept: a cancel now only says the sender gave up
+            // waiting, and its next BEGIN is held until the save has ended.
+            if (a.Saving)
+            {
+                a.Cancelled |= status.Status == (byte)XferCode.Cancelled;
+                return true;
             }
 
             switch (status.Status)
@@ -345,7 +437,7 @@ internal sealed class TransferReceiver : IDisposable
                 case (byte)XferCode.Resume:
                     SetHold(a, peer: false);
                     a.LastChunk = clock();
-                    if (!a.Paused)
+                    if (!a.Paused && !a.Preparing)
                     {
                         Reply(a.Id, XferCode.Ready, a.Held);
                     }
@@ -366,7 +458,7 @@ internal sealed class TransferReceiver : IDisposable
         lock (gate)
         {
             DropIfIdle();
-            if (active is not { } a || a.Paused)
+            if (active is not { Saving: false } a || a.Paused)
             {
                 return false;
             }
@@ -393,6 +485,13 @@ internal sealed class TransferReceiver : IDisposable
 
             SetHold(a, own: false);
             a.LastChunk = clock();
+
+            // The part is still being read: its end says RESUME and READY.
+            if (a.Preparing)
+            {
+                return true;
+            }
+
             Reply(a.Id, XferCode.Resume, a.Held);
             if (!a.PeerPaused)
             {
@@ -403,12 +502,12 @@ internal sealed class TransferReceiver : IDisposable
         }
     }
 
-    /// <summary>Stops the file arriving, deletes its part and tells the sender. False when none is.</summary>
+    /// <summary>Stops the file arriving, deletes its part and tells the sender. False when none is, or it is being saved.</summary>
     public bool Cancel()
     {
         lock (gate)
         {
-            if (active is not { } a)
+            if (active is not { Saving: false } a)
             {
                 return false;
             }
@@ -421,13 +520,14 @@ internal sealed class TransferReceiver : IDisposable
 
     /// <summary>
     /// The session is over: the part stays, for the next BEGIN of the same name and size. A file still arriving is reported
-    /// to the failed hook as SESSION_ENDED.
+    /// to the failed hook as SESSION_ENDED; one already being saved goes on to be saved.
     /// </summary>
     public void Dispose()
     {
         lock (gate)
         {
-            if (active is { } a)
+            next = null;
+            if (active is { Saving: false } a)
             {
                 Finish(deletePart: false);
                 failed?.Invoke(a.Name, XferCode.SessionEnded);
@@ -513,7 +613,7 @@ internal sealed class TransferReceiver : IDisposable
     /// </summary>
     private void DropIfIdle()
     {
-        if (active is not { } a)
+        if (active is not { } a || a.Preparing || a.Saving)
         {
             return;
         }
@@ -595,24 +695,10 @@ internal sealed class TransferReceiver : IDisposable
                 file.Position = (long)known.Count * blockBytes;
             }
 
-            // What is held is hashed again from disk: the digest at the far end is of the whole file, not of this run.
-            var buffer = new byte[64 * 1024];
-            int read;
-            while ((read = file.Read(buffer)) > 0)
-            {
-                if (hasher is null)
-                {
-                    hash.AppendData(buffer.AsSpan(0, read));
-                }
-                else
-                {
-                    hasher.Append(buffer.AsSpan(0, read));
-                }
-            }
-
-            sidecar = hasher is null ? null : PartSidecar.Create(partPath, hasher.Done);
+            // What is held is hashed again from disk: the digest at the far end is of the whole file, not of this run. That
+            // can be gigabytes, so a big read runs off the session's read thread, which must go on answering the phone.
             var held = (ulong)file.Length;
-            active = new Active(begin.Id, begin.Size, name, partPath, file, hash)
+            var made = new Active(begin.Id, begin.Size, name, partPath, file, hash)
             {
                 Key = key,
                 Folder = folder,
@@ -621,8 +707,25 @@ internal sealed class TransferReceiver : IDisposable
                 Reported = held,
                 LastChunk = clock(),
                 Blocks = hasher,
-                Sidecar = sidecar,
+                Preparing = file.Length - file.Position > inlineHashBytes,
             };
+            if (made.Preparing)
+            {
+                active = made;
+
+                // PAUSED stops the phone's wait for READY from running out; RESUME and READY follow the read.
+                Reply(begin.Id, XferCode.Paused, held);
+                background(() => Prepare(made));
+                return;
+            }
+
+            while (made.ReadHeld())
+            {
+            }
+
+            sidecar = hasher is null ? null : PartSidecar.Create(partPath, hasher.Done);
+            made.Sidecar = sidecar;
+            active = made;
             Reply(begin.Id, XferCode.Ready, held);
         }
         catch
@@ -636,6 +739,47 @@ internal sealed class TransferReceiver : IDisposable
         }
     }
 
+    // Reads the part held into the digest, then answers. A cancel or an ended session abandons it between two reads.
+    private void Prepare(Active a)
+    {
+        try
+        {
+            while (a.ReadHeld())
+            {
+            }
+
+            lock (gate)
+            {
+                if (!ReferenceEquals(active, a))
+                {
+                    return;
+                }
+
+                a.Sidecar = a.Blocks is null ? null : PartSidecar.Create(a.PartPath, a.Blocks.Done);
+                a.Preparing = false;
+                a.LastChunk = clock();
+                if (!a.Paused)
+                {
+                    Reply(a.Id, XferCode.Resume, a.Held);
+                    Reply(a.Id, XferCode.Ready, a.Held);
+                }
+            }
+        }
+        catch (Exception e)
+        {
+            // Whatever it was, the file must not stay preparing for good, and an exception on this thread is nobody else's.
+            Log.Write($"A part could not be read for a resume: {e}");
+            lock (gate)
+            {
+                if (ReferenceEquals(active, a))
+                {
+                    Finish(deletePart: false);
+                    Fail(a.Id, a.Name, XferCode.WriteFailed);
+                }
+            }
+        }
+    }
+
     private string PartPathOf(string key, ulong size) =>
         Path.Combine(partialFolder, Invariant($"{key}.{size}{TransferLimits.PartialExtension}"));
 
@@ -644,8 +788,11 @@ internal sealed class TransferReceiver : IDisposable
         var id = a.Id;
         var size = a.Size;
         string? finalPath = null;
+        var source = a.PartPath;
+        string? temporary = null;
         try
         {
+            // Without the gate when this runs in the background: a frame or the silence watch must not wait on the disk.
             a.File.Flush(flushToDisk: true);
             a.File.Dispose();
             beforeSave?.Invoke(a.PartPath);
@@ -654,13 +801,27 @@ internal sealed class TransferReceiver : IDisposable
             while (finalPath is null)
             {
                 // A folder of that name is as much in the way as a file: the move would fail, and keep failing.
-                var candidate = Path.Combine(folder, SafeFileName.Unique(a.Name, n => Taken(Path.Combine(folder, n)) || (a.Folder is null && Reserved(n))));
+                var candidate = Path.Combine(folder, SafeFileName.Unique(a.Name, n => Taken(Path.Combine(folder, n)) || (a.Folder is null && ReservedNow(n))));
 
-                // Move without overwrite: a file that appeared since the check makes this throw, and the loop names around it.
+                // A rename never overwrites: a file that appeared since the check makes it throw, and the loop names around it.
                 try
                 {
-                    File.Move(a.PartPath, candidate, overwrite: false);
-                    finalPath = candidate;
+                    if (rename(source, candidate))
+                    {
+                        finalPath = candidate;
+                    }
+                    else if (temporary is null)
+                    {
+                        // Another volume: the copy is made beside its place, and only a whole one is renamed. The part stays.
+                        temporary = Path.Combine(folder, Guid.NewGuid().ToString("N") + PartMove.TemporaryExtension);
+                        Writing[temporary] = true;
+                        copy(a.PartPath, temporary);
+                        source = temporary;
+                    }
+                    else
+                    {
+                        throw new IOException("The copy could not be renamed where it was made.");
+                    }
                 }
                 catch (IOException) when (Taken(candidate))
                 {
@@ -668,21 +829,85 @@ internal sealed class TransferReceiver : IDisposable
                 }
             }
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (Exception e)
         {
-            Finish(deletePart: false);
-            Fail(id, a.Name, XferCode.WriteFailed);
+            // Whatever it was: the transfer must not stay saving for good, and an exception on this thread is nobody else's.
+            Log.Write($"A received file could not be saved: {e}");
+            finalPath = null;
+        }
+
+        if (finalPath is null)
+        {
+            if (temporary is not null)
+            {
+                Discard(temporary);
+                Writing.TryRemove(temporary, out _);
+            }
+
+            lock (gate)
+            {
+                Finish(deletePart: false);
+                Fail(id, a.Name, XferCode.WriteFailed);
+            }
+
+            TakeHeldBegin();
             return;
         }
 
-        Finish(deletePart: false);
-        if (a.Top is { } wire && folderTops.TryGetValue(wire, out var taken))
+        if (temporary is not null)
         {
-            folderTops[wire] = (taken.Local, taken.Files + 1);
+            Writing.TryRemove(temporary, out _);
+            Discard(a.PartPath);
         }
 
-        Reply(id, XferCode.Saved, size);
+        lock (gate)
+        {
+            Finish(deletePart: false);
+            if (a.Top is { } wire && folderTops.TryGetValue(wire, out var taken))
+            {
+                folderTops[wire] = (taken.Local, taken.Files + 1);
+            }
+
+            Reply(id, XferCode.Saved, size);
+        }
+
         arrived?.Invoke(finalPath);
+        TakeHeldBegin();
+    }
+
+    // After the owner has heard how the saved file ended, so the next file's progress never comes before it.
+    private void TakeHeldBegin()
+    {
+        lock (gate)
+        {
+            if (next is { } begin)
+            {
+                next = null;
+                Reply(begin.Id, XferCode.Resume, 0);
+                _ = Take(begin);
+            }
+        }
+    }
+
+    // A part or copy that will not delete is purged by age.
+    private static void Discard(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Write($"A temporary file could not be deleted: {e.Message}");
+        }
+    }
+
+    private bool ReservedNow(string name)
+    {
+        lock (gate)
+        {
+            return Reserved(name);
+        }
     }
 
     private static bool Taken(string path) => File.Exists(path) || Directory.Exists(path);
@@ -695,6 +920,7 @@ internal sealed class TransferReceiver : IDisposable
         }
 
         active = null;
+        a.Abandon();
         a.Watch?.Dispose();
         try
         {
@@ -758,6 +984,29 @@ internal sealed class TransferReceiver : IDisposable
         }
     }
 
+    private void PurgeCopies()
+    {
+        var now = clock();
+
+        // Copies an app that quit mid-save left in the destination: ours by their suffix, and nothing else there is touched.
+        try
+        {
+            // Hidden files are not skipped, as a dot name counts as one on Linux; links are not followed.
+            var everywhere = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
+            foreach (var path in Directory.EnumerateFiles(destination, "*" + PartMove.TemporaryExtension, everywhere))
+            {
+                if (!Writing.ContainsKey(path) && now - File.GetLastWriteTimeUtc(path) > TransferLimits.PartialKept)
+                {
+                    File.Delete(path);
+                }
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // As above.
+        }
+    }
+
     /// <summary>Tells the sender and the owner's UI that a file ended badly. Called with the gate held, so the callee only enqueues.</summary>
     private void Fail(byte id, string name, XferCode code)
     {
@@ -794,7 +1043,58 @@ internal sealed class TransferReceiver : IDisposable
         public BlockHasher? Blocks { get; init; }
 
         /// <summary>Where the finished blocks' digests are kept for a resume; null in the plain scheme or when it could not be written.</summary>
-        public PartSidecar? Sidecar { get; init; }
+        public PartSidecar? Sidecar { get; set; }
+
+        /// <summary>The part is still being read for a resume: no chunk is taken and READY is owed. Under the receiver's gate.</summary>
+        public bool Preparing { get; set; }
+
+        /// <summary>The file is whole and on its way to its place; nothing else touches it. Under the receiver's gate.</summary>
+        public bool Saving { get; set; }
+
+        /// <summary>The sender cancelled while it was being saved. Under the receiver's gate.</summary>
+        public bool Cancelled;
+
+        private readonly Lock reading = new();
+        private readonly byte[] buffer = new byte[64 * 1024];
+        private bool abandoned;
+
+        /// <summary>Takes one buffer of what is held into the digest; false at its end, or once abandoned.</summary>
+        public bool ReadHeld()
+        {
+            lock (reading)
+            {
+                if (abandoned)
+                {
+                    return false;
+                }
+
+                var read = File.Read(buffer);
+                if (read <= 0)
+                {
+                    return false;
+                }
+
+                if (Blocks is null)
+                {
+                    Hash.AppendData(buffer.AsSpan(0, read));
+                }
+                else
+                {
+                    Blocks.Append(buffer.AsSpan(0, read));
+                }
+
+                return true;
+            }
+        }
+
+        /// <summary>No read after this returns, so the file and the digests may be closed.</summary>
+        public void Abandon()
+        {
+            lock (reading)
+            {
+                abandoned = true;
+            }
+        }
 
         public ulong Held { get; set; }
 

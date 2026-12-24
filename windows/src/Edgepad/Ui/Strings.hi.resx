@@ -186,6 +186,12 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>सेटिंग सेव नहीं हो सकी, इसलिए कुछ नहीं बदला। वजह लॉग में है।</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>Windows ने Edgepad को राइट-क्लिक आइटम हटाने नहीं दिया। कारण लॉग में है।</value>
+  </data>
+  <data name="Error_NotifyRefused" xml:space="preserve">
+    <value>Windows ने Edgepad को सूचनाएँ पढ़ने नहीं दीं, इसलिए वे फ़ोन पर नहीं भेजी जातीं।</value>
+  </data>
   <data name="Security_Title" xml:space="preserve">
     <value>सुरक्षा</value>
   </data>
@@ -354,7 +360,7 @@
     <value>दोनों पिन एक जैसे नहीं हैं।</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>आपके फ़ोन की मैक्रो स्क्रीन के बटन, 15 तक। फ़ोन सिर्फ़ बटन का नंबर भेजता है, कोई प्रोग्राम नहीं, इसलिए वह सिर्फ़ वही चला सकता है जो आपने यहां जोड़ा है। Alt+ऊपर और Alt+नीचे से बटनों का क्रम बदलता है।</value>
+    <value>आपके फ़ोन की मैक्रो स्क्रीन के बटन, {0} तक। फ़ोन सिर्फ़ बटन का नंबर भेजता है, कोई प्रोग्राम नहीं, इसलिए वह सिर्फ़ वही चला सकता है जो आपने यहां जोड़ा है। Alt+ऊपर और Alt+नीचे से बटनों का क्रम बदलता है।</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>अभी कोई मैक्रो नहीं</value>
@@ -436,6 +442,15 @@
   </data>
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>“{0}” में खोलने के लिए कुछ नहीं है। चुनें कि वह क्या खोले, या उसे हटा दें।</value>
+  </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>“{0}” में कोई कुंजी संयोजन नहीं है। उसकी कुंजियाँ दबाएँ, या उसे हटा दें।</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>“{0}” में कोई टेक्स्ट नहीं है। लिखें कि वह क्या टाइप करे, या उसे हटा दें।</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>“{0}” में कोई कमांड नहीं है। कमांड लिखें, या उसे हटा दें।</value>
   </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>सेव करें</value>
@@ -581,6 +596,15 @@
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} फ़ोन से आ गई।</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>फ़ोन से प्राप्त फ़ाइलें: {0}।</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>फ़ोन से {0} प्राप्त नहीं हुई।</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>फ़ोन से प्राप्त न हुई फ़ाइलें: {0}।</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>इंस्टॉल करें</value>
   </data>
@@ -691,6 +715,9 @@
   </data>
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>पहले Edgepad शुरू करें, फिर फ़ाइलें दोबारा भेजें।</value>
+  </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad व्यवस्थापक के रूप में चल रहा है, इसलिए उसके ट्रे मेनू से फ़ाइलें भेजें (फ़ोन पर फ़ाइल भेजें) या उसे सामान्य रूप से फिर शुरू करें।</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>इस लैपटॉप का कोई नेटवर्क पता नहीं है। इसे Wi-Fi से जोड़ें और फिर कोशिश करें।</value>
@@ -951,6 +978,9 @@
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>ड्रॉप सर्कल (&amp;R)</value>
   </data>
+  <data name="Menu_SendToPhoneMenu" xml:space="preserve">
+    <value>राइट-क्लिक मेनू में फ़ोन पर भेजें</value>
+  </data>
   <data name="Drop_SendTo" xml:space="preserve">
     <value>{0} को भेजें</value>
   </data>
@@ -971,5 +1001,8 @@
   </data>
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Edgepad से फ़ोन पर भेजें</value>
+  </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>एक फ़ोल्डर में अधिकतम {0} फ़ाइलें हो सकती हैं।</value>
   </data>
 </root>

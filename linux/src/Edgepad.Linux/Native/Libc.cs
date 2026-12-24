@@ -75,6 +75,25 @@ internal static partial class Libc
     [LibraryImport(Library, EntryPoint = "kill", SetLastError = true)]
     private static partial int Kill(int pid, int signal);
 
+    /// <summary>
+    /// Milliseconds asleep since boot: CLOCK_BOOTTIME, which counts a suspend, less CLOCK_MONOTONIC, which does not. Null
+    /// when either cannot be read.
+    /// </summary>
+    public static long? AsleepMs() =>
+        ClockGettime(7, out var boot) == 0 && ClockGettime(1, out var monotonic) == 0 ? Milliseconds(boot) - Milliseconds(monotonic) : null;
+
+    private static long Milliseconds(Timespec time) => ((long)time.Seconds * 1000) + ((long)time.Nanoseconds / 1_000_000);
+
+    // time_t and long are both the native word on the 64-bit targets this ships for.
+    private struct Timespec
+    {
+        public nint Seconds;
+        public nint Nanoseconds;
+    }
+
+    [LibraryImport(Library, EntryPoint = "clock_gettime", SetLastError = true)]
+    private static partial int ClockGettime(int clock, out Timespec time);
+
     [LibraryImport(Library, EntryPoint = "shutdown", SetLastError = true)]
     private static partial int ShutdownSocket(int fd, int how);
 }

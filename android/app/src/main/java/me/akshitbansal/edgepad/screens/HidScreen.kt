@@ -203,7 +203,11 @@ class HidScreen(
             }
         column.add(line)
         column.add(Pad(ui.context, trackpad()), Space.S, ui.dp(PAD_DP)).apply {
-            background = ui.rounded(ui.palette.card, Space.CARD_RADIUS)
+            // Outlined, so where the pad ends shows against the page.
+            background =
+                ui.rounded(ui.palette.card, Space.CARD_RADIUS).apply {
+                    setStroke(ui.dp(Space.HAIR), ui.palette.dim)
+                }
             contentDescription = ui.string(R.string.guide_art_trackpad)
         }
         column.add(mediaRow(MEDIA_TOP), Space.M)
@@ -212,10 +216,15 @@ class HidScreen(
             ui.button(ui.string(R.string.keyboard_type_text), Ui.Style.OUTLINED) {
                 skipped = 0
                 showSkipped()
-                askText(ui.context, view) { frame ->
-                    if (frame is Frame.Text) skipped += profile?.type(frame.text) ?: 0
-                    showSkipped()
-                }
+                askText(
+                    ui.context,
+                    view,
+                    send = { frame ->
+                        if (frame is Frame.Text) skipped += profile?.type(frame.text) ?: 0
+                        showSkipped()
+                    },
+                    blocked = { if (profile?.hasHost == true) null else ui.string(R.string.hid_no_host) },
+                )
             },
             Space.M,
         )

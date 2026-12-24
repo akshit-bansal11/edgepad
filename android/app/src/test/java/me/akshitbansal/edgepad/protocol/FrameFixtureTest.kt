@@ -2,6 +2,7 @@ package me.akshitbansal.edgepad.protocol
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -138,6 +139,11 @@ class FrameFixtureTest {
             Frame.FileChunk(7, ByteArray(FrameCodec.MAX_CHUNK_BYTES) { it.toByte() }),
             FrameCodec.decode(bytes[0].toInt() and 0xFF, bytes.copyOfRange(1, bytes.size)),
         )
+    }
+
+    @Test
+    fun aFileChunkAndABlobChunkWithTheSameContentAreNotEqual() {
+        assertNotEquals(Frame.FileChunk(0, byteArrayOf(1)), Frame.BlobChunk(0, byteArrayOf(1)))
     }
 
     @Test

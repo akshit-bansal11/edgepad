@@ -186,6 +186,12 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>설정을 저장하지 못해서 아무것도 바뀌지 않았어요. 자세한 이유는 로그에 있어요.</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>Windows에서 Edgepad가 오른쪽 클릭 항목을 제거하지 못하게 했습니다. 이유는 로그에 있습니다.</value>
+  </data>
+  <data name="Error_NotifyRefused" xml:space="preserve">
+    <value>Windows에서 Edgepad의 알림 읽기를 허용하지 않아 알림이 휴대전화로 전송되지 않습니다.</value>
+  </data>
   <data name="Security_Title" xml:space="preserve">
     <value>보안</value>
   </data>
@@ -354,7 +360,7 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
     <value>두 PIN이 같지 않아요.</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>휴대전화의 매크로 화면에 표시되는 버튼이에요. 최대 15개까지 만들 수 있어요. 휴대전화는 버튼 번호만 보내고 프로그램은 보내지 않으므로, 여기에 추가한 것만 실행할 수 있어요. Alt+↑와 Alt+↓로 버튼 순서를 바꿔요.</value>
+    <value>휴대전화의 매크로 화면에 표시되는 버튼이에요. 최대 {0}개까지 만들 수 있어요. 휴대전화는 버튼 번호만 보내고 프로그램은 보내지 않으므로, 여기에 추가한 것만 실행할 수 있어요. Alt+↑와 Alt+↓로 버튼 순서를 바꿔요.</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>아직 매크로가 없어요</value>
@@ -436,6 +442,15 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   </data>
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>“{0}”에는 열 대상이 없어요. 열 대상을 선택하거나 삭제하세요.</value>
+  </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>“{0}”에 키 조합이 없어요. 키를 누르거나 삭제하세요.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>“{0}”에 텍스트가 없어요. 입력할 내용을 적거나 삭제하세요.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>“{0}”에 명령이 없어요. 명령을 입력하거나 삭제하세요.</value>
   </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>저장</value>
@@ -581,6 +596,15 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0}을(를) 휴대폰에서 받았습니다.</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>휴대전화에서 받은 파일: {0}개.</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>휴대전화의 {0}을(를) 받지 못했습니다.</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>휴대전화에서 받지 못한 파일: {0}개.</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>설치</value>
   </data>
@@ -691,6 +715,9 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   </data>
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>먼저 Edgepad를 실행한 다음 파일을 다시 보내세요.</value>
+  </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad가 관리자 권한으로 실행 중입니다. 트레이 메뉴(휴대폰으로 파일 보내기)에서 보내거나 일반 권한으로 다시 시작하세요.</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>이 노트북에 네트워크 주소가 없습니다. Wi-Fi에 연결한 뒤 다시 시도하세요.</value>
@@ -951,6 +978,9 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>드롭 원(&amp;R)</value>
   </data>
+  <data name="Menu_SendToPhoneMenu" xml:space="preserve">
+    <value>오른쪽 클릭 메뉴에 휴대전화로 보내기</value>
+  </data>
   <data name="Drop_SendTo" xml:space="preserve">
     <value>{0}(으)로 보내기</value>
   </data>
@@ -971,5 +1001,8 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   </data>
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Edgepad로 휴대전화에 보내기</value>
+  </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>폴더에는 파일을 최대 {0}개까지 넣을 수 있습니다.</value>
   </data>
 </root>

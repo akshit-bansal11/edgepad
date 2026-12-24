@@ -186,6 +186,12 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>Impossibile salvare l’impostazione, quindi non è stato modificato nulla. Il motivo è nel log.</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>Windows non ha permesso a Edgepad di rimuovere la voce dal menu del tasto destro. Il motivo è nel registro.</value>
+  </data>
+  <data name="Error_NotifyRefused" xml:space="preserve">
+    <value>Windows non ha consentito a Edgepad di leggere le notifiche, quindi non vengono inviate al telefono.</value>
+  </data>
   <data name="Security_Title" xml:space="preserve">
     <value>Sicurezza</value>
   </data>
@@ -354,7 +360,7 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
     <value>I due PIN non coincidono.</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>Pulsanti nella schermata delle macro del tuo telefono, fino a 15. Il telefono invia il numero di un pulsante, mai un programma, quindi può eseguire solo ciò che aggiungi qui. Alt+Freccia su e Alt+Freccia giù riordinano i pulsanti.</value>
+    <value>Pulsanti nella schermata delle macro del tuo telefono, fino a {0}. Il telefono invia il numero di un pulsante, mai un programma, quindi può eseguire solo ciò che aggiungi qui. Alt+Freccia su e Alt+Freccia giù riordinano i pulsanti.</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>Ancora nessuna macro</value>
@@ -436,6 +442,15 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
   </data>
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>«{0}» non ha nulla da aprire. Scegli cosa apre, oppure rimuovila.</value>
+  </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>«{0}» non ha una combinazione di tasti. Premi i tasti oppure rimuovila.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>«{0}» non ha alcun testo. Scrivi cosa deve digitare oppure rimuovila.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>«{0}» non ha alcun comando. Inserisci il comando oppure rimuovila.</value>
   </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>Salva</value>
@@ -581,6 +596,15 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} è arrivato dal telefono.</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>File ricevuti dal telefono: {0}.</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>{0} dal telefono non è stato ricevuto.</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>File del telefono non ricevuti: {0}.</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Installa</value>
   </data>
@@ -691,6 +715,9 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
   </data>
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>Avvia prima Edgepad, poi invia di nuovo i file.</value>
+  </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad è in esecuzione come amministratore: invia i file dal suo menu nell'area di notifica (Invia un file al telefono) o riavvialo normalmente.</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Questo portatile non ha un indirizzo di rete. Collegalo al Wi-Fi e riprova.</value>
@@ -951,6 +978,9 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>Cerchio di &amp;rilascio</value>
   </data>
+  <data name="Menu_SendToPhoneMenu" xml:space="preserve">
+    <value>Invia al telefono nel menu del tasto destro</value>
+  </data>
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Invia a {0}</value>
   </data>
@@ -971,5 +1001,8 @@ I telefoni autorizzati sono stati dimenticati, ma non è stato possibile reimpos
   </data>
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Invia al telefono con Edgepad</value>
+  </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>Una cartella può contenere al massimo {0} file.</value>
   </data>
 </root>

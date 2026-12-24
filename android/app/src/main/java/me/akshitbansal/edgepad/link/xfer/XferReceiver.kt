@@ -13,7 +13,8 @@ import kotlin.concurrent.thread
  * arrive contiguously; one that does not is answered with the bytes held, and the sender restarts there. The file
  * grows as `name.size.part` in the store, hashed as it arrives, and is published (never over a file, never opened)
  * only when the laptop's SHA-256 matches. A session that ends keeps the part, and a BEGIN for the same name and size
- * resumes it, re-hashing what is held. Frames come in on the link's reading thread; the publish, the one long copy,
+ * resumes it, re-hashing what is held; PAUSED goes first, so the sender's wait for READY cannot run out over a long
+ * read, and RESUME and READY follow it. Frames come in on the link's reading thread; the publish, the one long copy,
  * runs on [runner]'s own thread so the link keeps being read. [cancel] may come from any thread.
  *
  * @param reply Takes one status for the laptop.
@@ -39,6 +40,7 @@ import kotlin.concurrent.thread
  * its last segment, as always.
  * @param places Where the folder arriving goes, kept by the caller for the laptop and not for one link.
  * @param folderAnnounced Takes what a TEXT 50 promises, for the card; never for a folder it refuses.
+ * @param savingStarted Told, under the receiver's lock, when the file is all here and its saving begins.
  * @param savedIn Takes, just before [arrived], the top folder the file was saved in; empty for the save folder itself.
  */
 class XferReceiver(
@@ -59,6 +61,7 @@ class XferReceiver(
     private val places: FolderPlaces = FolderPlaces(),
     private val folderAnnounced: (FolderAnnouncement) -> Unit = {},
     private val savedIn: (topFolder: String) -> Unit = {},
+    private val savingStarted: () -> Unit = {},
 ) {
     private val lock = Any()
     private var active: Active? = null
@@ -156,8 +159,11 @@ class XferReceiver(
             val a = active?.takeUnless { it.saving || !it.paused } ?: return false
             a.lastChunkAt = now()
             setHold(a, own = false)
-            say(a.id, XferCode.RESUME, a.held)
-            if (!a.peerPaused && !a.hashing) say(a.id, XferCode.READY, a.held)
+            // While the part is read the laptop stays held: a RESUME now would start its wait for READY.
+            if (!a.hashing) {
+                say(a.id, XferCode.RESUME, a.held)
+                if (!a.peerPaused) say(a.id, XferCode.READY, a.held)
+            }
             true
         }
 
@@ -192,9 +198,10 @@ class XferReceiver(
             val key = relative?.let(this::partKey) ?: name
             active?.let { current ->
                 // The same file begun again while held: the sender gave up first (its cap runs out before ours) and
-                // is back. The held transfer is let go, its part kept, and the begin resumes from it.
+                // is back. The held transfer is let go, its part kept, and the begin resumes from it. So is one whose
+                // part is still being read: its sender gave up too.
                 val sameFile = key == current.key && frame.size == current.size.toULong()
-                val same = current.heldSince >= 0 && !current.saving && sameFile
+                val same = (current.heldSince >= 0 || current.hashing) && !current.saving && sameFile
                 if (!same) {
                     say(frame.id, XferCode.BUSY, 0)
                     return true
@@ -264,6 +271,7 @@ class XferReceiver(
             active = a
             arm(a, XferLimits.IDLE_MS)
             if (a.hashing) {
+                say(id, XferCode.PAUSED, held)
                 runner { rehash(a) }
             } else {
                 keepBlocks(a)
@@ -280,8 +288,8 @@ class XferReceiver(
         a.sidecar = a.blocks?.let { PartSidecar.create(a.part, it.done) }
     }
 
-    // Reads the part held into the digest, then answers READY. The file may be closed under it by a cancel: the
-    // read fails or the file is no longer the active one, and either way there is nothing left to answer.
+    // Reads the part held into the digest, then answers RESUME and READY. The file may be closed under it by a cancel:
+    // the read fails or the file is no longer the active one, and either way there is nothing left to answer.
     private fun rehash(a: Active) {
         try {
             val buffer = ByteArray(XferLimits.BUFFER_BYTES)
@@ -292,12 +300,11 @@ class XferReceiver(
                 read = a.file.read(buffer)
             }
         } catch (e: IOException) {
-            synchronized(lock) {
-                if (active !== a) return
-                finish(deletePart = false)
-                say(a.id, XferCode.WRITE_FAILED, 0)
-                failed(a.name, XferCode.WRITE_FAILED)
-            }
+            unread(a)
+            return
+        } catch (e: RuntimeException) {
+            // Whatever it was, the file must not stay being read for good, and this thread has nobody to tell.
+            unread(a)
             return
         }
         synchronized(lock) {
@@ -305,8 +312,21 @@ class XferReceiver(
             a.hashing = false
             keepBlocks(a)
             a.lastChunkAt = now()
-            // A hold that came in while the part was being read stays: the RESUME that ends it answers READY.
-            if (!a.paused && !a.peerPaused) say(a.id, XferCode.READY, a.held)
+            // This end's hold stays, for [resume]. The laptop's stays too, but the one set here over the read is
+            // lifted either way, and its own RESUME is then answered with the READY.
+            if (a.paused) return
+            say(a.id, XferCode.RESUME, a.held)
+            if (!a.peerPaused) say(a.id, XferCode.READY, a.held)
+        }
+    }
+
+    // The part held could not be read: it stays, and the transfer ends.
+    private fun unread(a: Active) {
+        synchronized(lock) {
+            if (active !== a) return
+            finish(deletePart = false)
+            say(a.id, XferCode.WRITE_FAILED, 0)
+            failed(a.name, XferCode.WRITE_FAILED)
         }
     }
 
@@ -352,7 +372,7 @@ class XferReceiver(
 
     private fun end(frame: Frame.XferEnd): Boolean =
         synchronized(lock) {
-            val a = active?.takeIf { it.id == frame.id && !it.saving } ?: return false
+            val a = active?.takeIf { it.id == frame.id && !it.saving && !it.hashing } ?: return false
             // Short of the size is not a bad file, it is not all of it yet: say where it stands.
             if (a.held != a.size) {
                 say(a.id, XferCode.PROGRESS, a.held)
@@ -365,6 +385,7 @@ class XferReceiver(
                 return true
             }
             a.saving = true
+            savingStarted()
             runner { save(a) }
             true
         }

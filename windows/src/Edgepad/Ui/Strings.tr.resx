@@ -186,6 +186,12 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>Ayar kaydedilemedi, bu yüzden hiçbir şey değişmedi. Nedeni günlükte yazıyor.</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>Windows, Edgepad’in sağ tık öğesini kaldırmasına izin vermedi. Nedeni günlükte yazıyor.</value>
+  </data>
+  <data name="Error_NotifyRefused" xml:space="preserve">
+    <value>Windows, Edgepad’in bildirimleri okumasına izin vermedi, bu yüzden bildirimler telefona gönderilmiyor.</value>
+  </data>
   <data name="Security_Title" xml:space="preserve">
     <value>Güvenlik</value>
   </data>
@@ -344,7 +350,7 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
     <value>İki PIN aynı değil.</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>Telefonunuzun makro ekranındaki düğmeler, en fazla 15. Telefon bir düğmenin numarasını gönderir, hiçbir zaman bir program göndermez; bu yüzden yalnızca burada eklediğinizi çalıştırabilir. Alt+Yukarı ok ve Alt+Aşağı ok düğmelerin sırasını değiştirir.</value>
+    <value>Telefonunuzun makro ekranındaki düğmeler, en fazla {0}. Telefon bir düğmenin numarasını gönderir, hiçbir zaman bir program göndermez; bu yüzden yalnızca burada eklediğinizi çalıştırabilir. Alt+Yukarı ok ve Alt+Aşağı ok düğmelerin sırasını değiştirir.</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>Henüz makro yok</value>
@@ -426,6 +432,15 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   </data>
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>“{0}” için açılacak bir şey yok. Neyi açacağını seçin ya da kaldırın.</value>
+  </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>“{0}” için tuş bileşimi yok. Tuşlarına basın ya da kaldırın.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>“{0}” için metin yok. Ne yazacağını girin ya da kaldırın.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>“{0}” için komut yok. Komutu girin ya da kaldırın.</value>
   </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>Kaydet</value>
@@ -571,6 +586,15 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} telefondan geldi.</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>Telefondan alınan dosya sayısı: {0}.</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>Telefondan {0} alınamadı.</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>Telefondan alınamayan dosya sayısı: {0}.</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Yükle</value>
   </data>
@@ -681,6 +705,9 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   </data>
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>Önce Edgepad'i başlatın, sonra dosyaları yeniden gönderin.</value>
+  </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad yönetici olarak çalışıyor; dosyaları tepsi menüsünden (Telefona dosya gönder) gönderin veya normal şekilde yeniden başlatın.</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Bu dizüstü bilgisayarın ağ adresi yok. Wi-Fi'ye bağlayıp yeniden deneyin.</value>
@@ -941,6 +968,9 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>&amp;Bırakma dairesi</value>
   </data>
+  <data name="Menu_SendToPhoneMenu" xml:space="preserve">
+    <value>Sağ tık menüsünde telefona gönder</value>
+  </data>
   <data name="Drop_SendTo" xml:space="preserve">
     <value>{0} cihazına gönder</value>
   </data>
@@ -961,5 +991,8 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   </data>
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Edgepad ile telefona gönder</value>
+  </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>Bir klasör en fazla {0} dosya içerebilir.</value>
   </data>
 </root>

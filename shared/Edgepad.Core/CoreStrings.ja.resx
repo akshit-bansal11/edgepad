@@ -113,4 +113,7 @@
 • コードにはこのノートPCの名前とネットワークアドレスが含まれます。
 自分のノートPCに表示されるのを見たコードだけをスキャンしてください。</value>
   </data>
+  <data name="Send_TooManyItems" xml:space="preserve">
+    <value>一度に送れるのは最初の {0} 件だけです。残りはこの後に送ってください。</value>
+  </data>
 </root>

@@ -160,6 +160,8 @@ class SystemScreen(
         test.translationY = ui.dp((Space.TOUCH - StatGridView.NET_ROW_DP) / 2).toFloat()
         val frame =
             FrameLayout(ui.context).apply {
+                // Room for the chip's own shift down: a touch outside the frame never reaches it.
+                setPadding(0, 0, 0, ui.dp((Space.TOUCH - StatGridView.NET_ROW_DP) / 2))
                 addView(grid)
                 addView(
                     test,

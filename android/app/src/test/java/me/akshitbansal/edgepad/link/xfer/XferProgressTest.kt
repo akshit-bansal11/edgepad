@@ -262,6 +262,32 @@ class XferProgressTest {
     }
 
     @Test
+    fun oneLinkOwnsTheReceiveCardUntilItIsReleased() {
+        val owner = ReceiveOwner()
+        val first = Any()
+        val second = Any()
+        assertFalse(owner.heldByAnother(second))
+        assertTrue(owner.claim(first))
+        assertTrue(owner.claim(first))
+        assertFalse(owner.claim(second))
+        assertTrue(owner.heldByAnother(second))
+        assertFalse(owner.heldByAnother(first))
+        owner.release()
+        assertTrue(owner.claim(second))
+        assertTrue(owner.heldByAnother(first))
+    }
+
+    @Test
+    fun filesSavedBesideTheOwnerAreCountedUntilItIsReleased() {
+        val owner = ReceiveOwner()
+        owner.claim(Any())
+        assertEquals(1, owner.countBeside())
+        assertEquals(2, owner.countBeside())
+        owner.release()
+        assertEquals(1, owner.countBeside())
+    }
+
+    @Test
     fun theSnapshotCarriesTheLatestBytes() {
         val p = progress()
         p.beginBatch(sending = true, total = 1)

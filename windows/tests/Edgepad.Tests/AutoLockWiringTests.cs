@@ -9,7 +9,7 @@ public sealed class AutoLockWiringTests
 {
     private static AutoLockState After(bool admitted, bool wasConnected, bool saidGoodbye, bool hungUp)
     {
-        var machine = new AutoLockMachine { Enabled = true };
+        var machine = new AutoLockMachine(() => 0L) { Enabled = true };
         machine.OnSessionEnded(SessionHost.EndOf(admitted, wasConnected, saidGoodbye, hungUp), 0);
         return machine.State;
     }
@@ -18,6 +18,15 @@ public sealed class AutoLockWiringTests
     public void TheConnectedPhonesLinkDroppingCounts()
     {
         Assert.Equal(AutoLockState.Counting, After(admitted: true, wasConnected: true, saidGoodbye: false, hungUp: false));
+    }
+
+    [Fact]
+    public void ASilentPhoneIsWaitedForAndABrokenLinkIsNot()
+    {
+        var silent = SessionHost.EndOf(admitted: true, wasConnected: true, saidGoodbye: false, hungUp: false, silent: true);
+
+        Assert.Equal(SessionEnd.Silent, silent);
+        Assert.Equal(SessionEnd.Lost, SessionHost.EndOf(admitted: true, wasConnected: true, saidGoodbye: false, hungUp: false));
     }
 
     [Fact]

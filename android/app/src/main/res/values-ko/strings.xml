@@ -116,6 +116,7 @@
   <string name="forget_key_failed">페어링 코드를 지우지 못했어요.</string>
   <string name="reconnect_automatically">자동으로 다시 연결</string>
   <string name="stay_connected">백그라운드에서 연결 유지</string>
+  <string name="stay_connected_off_note">앱을 벗어나면 파일 전송이 실패할 수 있어요.</string>
   <string name="link_channel">연결</string>
   <string name="link_notice">%1$s에 연결됨</string>
   <plurals name="link_notice_more">
@@ -128,7 +129,7 @@
   <string name="clipboard_share">클립보드 공유</string>
   <string name="clipboard_share_caption">한쪽에서 복사해 다른 쪽에 붙여넣어요. 텍스트와 이미지를 지원해요. 이 휴대전화에서 보내려면 복사한 뒤 Edgepad로 돌아오세요.</string>
   <string name="sharing_title">시작하기 전에</string>
-  <string name="sharing_body">두 가지 모두 선택하기 전까지 꺼져 있어요. 나중에 시스템 설정에서 바꿀 수 있어요.</string>
+  <string name="sharing_body">클립보드 공유는 꺼져 있고 연결 유지는 켜져 있어요. 나중에 시스템 설정에서 바꿀 수 있어요.</string>
   <string name="sharing_continue">시작</string>
   <string name="corner_top_left">왼쪽 위</string>
   <string name="corner_top_right">오른쪽 위</string>
@@ -533,8 +534,7 @@
   <string name="xfer_send">파일 보내기</string>
   <string name="xfer_send_folder">폴더 보내기</string>
   <string name="xfer_folders_need_both">하위 폴더는 두 기기 모두 Edgepad 5.5가 필요합니다.</string>
-  <string name="xfer_folder_too_many">이 폴더는 파일이 너무 많아 보낼 수 없습니다</string>
-  <string name="xfer_folder_skipped">이 폴더에서 보내지 않은 항목: %1$d</string>
+  <string name="xfer_folder_skipped">이 폴더에서 보내지 않은 항목: %1$d(읽을 수 없거나 경로가 너무 김)</string>
   <string name="xfer_folder_empty">이 폴더에 보낼 파일이 없습니다</string>
   <string name="xfer_sending">%1$s 보내는 중 · %2$d%%</string>
   <string name="xfer_receiving">%1$s 받는 중 · %2$d%%</string>
@@ -571,12 +571,37 @@
   <string name="xfer_card_a11y">파일 전송</string>
   <string name="xfer_no_laptop">먼저 노트북에 연결하세요</string>
   <string name="xfer_channel">파일 전송</string>
+  <string name="xfer_reading_folder">폴더를 읽는 중…</string>
+  <string name="xfer_receive_failed">%1$s을(를) 받지 못했습니다</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">거부됨: 너무 크거나 공간이 부족합니다</string>
+  <string name="xfer_why_damaged">손상되어 도착했습니다</string>
+  <string name="xfer_why_write_failed">저장하지 못했습니다. 남은 공간을 확인하세요</string>
+  <string name="xfer_why_busy">다른 파일 전송이 진행 중입니다</string>
+  <string name="xfer_why_timed_out">제때 응답이 없었습니다</string>
+  <string name="xfer_why_link_lost">연결이 끊어졌습니다</string>
+  <string name="xfer_why_unreadable">읽을 수 없습니다</string>
+  <string name="xfer_why_too_big">이 연결에는 너무 큽니다</string>
+  <string name="xfer_why_cancelled">중지됨</string>
+  <string name="xfer_why_not_sent">시작되지 않음</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="other">이 폴더에는 파일이 %1$d개를 넘어 너무 많아 보낼 수 없습니다</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="other">%2$d개 중 %1$d개를 받았습니다</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="other">파일 %1$d개를 받지 못했습니다</item>
+  </plurals>
   <string name="notify_channel">노트북 알림</string>
   <string name="notify_setting">노트북 알림 표시</string>
   <string name="notify_setting_hint">노트북 알림은 노트북의 Edgepad 메뉴에서도 같은 스위치를 켜야 합니다.</string>
+  <string name="notify_blocked">Android에서 알림을 차단하고 있습니다. 탭하여 허용하세요.</string>
   <string name="phone_notify_setting">휴대전화 알림을 노트북으로 보내기</string>
   <string name="phone_notify_access">Edgepad에 알림 접근 권한이 필요하며, Android가 막으면 Edgepad 앱 정보에서 ⋮를 탭하고 “제한된 설정 허용”을 선택하세요.</string>
   <string name="auto_lock">휴대전화 연결이 끊기면 노트북 잠그기</string>
+  <string name="macros_results">찾은 매크로: %1$d</string>
+  <string name="auto_lock_unavailable">스스로 잠글 수 있는 노트북을 연결하세요.</string>
   <string name="whats_new_title">새로운 기능</string>
   <string name="whats_new_done">닫기</string>
   <string name="whats_new_542_looks">모든 오버레이에 새 스타일이 생겼습니다. 글꼴, 크기, 레이아웃, 색을 각각 정할 수 있어요.</string>
@@ -584,6 +609,7 @@
   <string name="whats_new_542_qr">QR 코드로 페어링하려면 먼저 노트북에서 “QR 코드로 페어링”을 켜세요.</string>
   <string name="macros_all">전체</string>
   <string name="macros_scene_launch">모두 실행</string>
+  <string name="macros_scene_show">매크로 보기</string>
   <string name="macros_scene_chip">장면 %1$s</string>
   <string name="macros_search_hint">매크로 검색</string>
   <string name="macros_scene_icon">아이콘 변경</string>
@@ -591,6 +617,7 @@
   <string name="scene_icon_music">음악</string>
   <string name="scene_icon_camera">카메라</string>
   <string name="scene_icon_mail">메일</string>
+  <string name="scene_icon_day">낮</string>
   <string name="macros_no_match">일치하는 매크로가 없어요</string>
   <string name="surface_next_player">다음 플레이어</string>
   <string name="surface_previous_player">이전 플레이어</string>

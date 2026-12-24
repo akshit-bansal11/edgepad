@@ -133,19 +133,25 @@ sealed interface Frame {
         val name: String,
     ) : Frame
 
+    /** A numbered run of bytes. Two are equal when they are the same frame with the same number and bytes. */
+    sealed class Piece(
+        val seq: Int,
+        val data: ByteArray,
+    ) : Frame {
+        final override fun equals(other: Any?): Boolean =
+            other is Piece && other.javaClass == javaClass && other.seq == seq && other.data.contentEquals(data)
+
+        final override fun hashCode(): Int = 31 * seq + data.contentHashCode()
+    }
+
     /**
      * One piece of the file, 255 bytes at most. [seq] is the piece's index mod 256, so a lost or repeated piece
      * shows. Not a data class: an array compares by identity, and two chunks of the same bytes must be equal.
      */
     class FileChunk(
-        val seq: Int,
-        val data: ByteArray,
-    ) : Frame {
-        override fun equals(other: Any?): Boolean =
-            other is FileChunk && other.seq == seq && other.data.contentEquals(data)
-
-        override fun hashCode(): Int = 31 * seq + data.contentHashCode()
-
+        seq: Int,
+        data: ByteArray,
+    ) : Piece(seq, data) {
         override fun toString(): String = "FileChunk(seq=$seq, ${data.size} bytes)"
     }
 
@@ -173,14 +179,9 @@ sealed interface Frame {
 
     /** One piece of the blob, 255 bytes at most. Not a data class, for the reason [FileChunk] is not. */
     class BlobChunk(
-        val seq: Int,
-        val data: ByteArray,
-    ) : Frame {
-        override fun equals(other: Any?): Boolean =
-            other is BlobChunk && other.seq == seq && other.data.contentEquals(data)
-
-        override fun hashCode(): Int = 31 * seq + data.contentHashCode()
-
+        seq: Int,
+        data: ByteArray,
+    ) : Piece(seq, data) {
         override fun toString(): String = "BlobChunk(seq=$seq, ${data.size} bytes)"
     }
 

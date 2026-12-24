@@ -113,4 +113,7 @@
 • 코드에는 이 노트북의 이름과 네트워크 주소가 담겨 있습니다.
 자신의 노트북에 나타나는 것을 직접 본 코드만 스캔하세요.</value>
   </data>
+  <data name="Send_TooManyItems" xml:space="preserve">
+    <value>한 번에 처음 {0}개 항목만 보냅니다. 나머지는 그다음에 보내세요.</value>
+  </data>
 </root>

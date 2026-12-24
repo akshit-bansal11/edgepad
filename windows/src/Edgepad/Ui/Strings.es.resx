@@ -186,6 +186,12 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>No se pudo guardar la configuración, así que no se cambió nada. El registro indica el motivo.</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>Windows no permitió que Edgepad quitara el elemento del menú contextual. El registro indica el motivo.</value>
+  </data>
+  <data name="Error_NotifyRefused" xml:space="preserve">
+    <value>Windows no permitió que Edgepad lea las notificaciones, así que no se envían al teléfono.</value>
+  </data>
   <data name="Security_Title" xml:space="preserve">
     <value>Seguridad</value>
   </data>
@@ -354,7 +360,7 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
     <value>Los dos PIN no coinciden.</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>Botones de la pantalla de macros de tu teléfono, hasta 15. El teléfono envía el número de un botón, nunca un programa, así que solo puede ejecutar lo que añadas aquí. Alt+Arriba y Alt+Abajo reordenan los botones.</value>
+    <value>Botones de la pantalla de macros de tu teléfono, hasta {0}. El teléfono envía el número de un botón, nunca un programa, así que solo puede ejecutar lo que añadas aquí. Alt+Arriba y Alt+Abajo reordenan los botones.</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>Aún no hay macros</value>
@@ -436,6 +442,15 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   </data>
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>«{0}» no tiene nada que abrir. Elige lo que abre o quítala.</value>
+  </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>«{0}» no tiene ninguna combinación de teclas. Pulsa sus teclas o quítala.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>«{0}» no tiene texto. Escribe lo que debe teclear o quítala.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>«{0}» no tiene ningún comando. Escribe el comando o quítala.</value>
   </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>Guardar</value>
@@ -581,6 +596,15 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} llegó desde el teléfono.</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>Archivos recibidos del teléfono: {0}.</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>No se recibió {0} del teléfono.</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>Archivos del teléfono no recibidos: {0}.</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Instalar</value>
   </data>
@@ -691,6 +715,9 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   </data>
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>Abre Edgepad primero y vuelve a enviar los archivos.</value>
+  </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad se está ejecutando como administrador: envía los archivos desde su menú de la bandeja (Enviar un archivo al teléfono) o reinícialo de forma normal.</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Este portátil no tiene dirección de red. Conéctalo a una red Wi-Fi e inténtalo de nuevo.</value>
@@ -951,6 +978,9 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>&amp;Círculo para soltar</value>
   </data>
+  <data name="Menu_SendToPhoneMenu" xml:space="preserve">
+    <value>Enviar al teléfono en el menú contextual</value>
+  </data>
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Enviar a {0}</value>
   </data>
@@ -971,5 +1001,8 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   </data>
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Enviar al teléfono con Edgepad</value>
+  </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>Una carpeta puede tener como máximo {0} archivos.</value>
   </data>
 </root>

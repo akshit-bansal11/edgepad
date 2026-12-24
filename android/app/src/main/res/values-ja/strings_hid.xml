@@ -15,4 +15,5 @@
   <string name="hid_unsupported">このスマートフォンはBluetoothキーボードとマウスとして使えません。</string>
   <string name="uses_perm_advertise_title">付近のデバイス（検出可能）</string>
   <string name="uses_perm_advertise_body">「検出可能にする」をタップすると、スマートフォンが2分間見つけられるようになり、パソコンやテレビがキーボードとマウスとしてペア設定できます。そのページを初めて開いたときに確認されます。</string>
+  <string name="hid_no_host">未接続です。テキストは保持されます。</string>
 </resources>

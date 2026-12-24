@@ -23,5 +23,9 @@ public sealed class LinuxForegroundTests
 
     [Fact]
     public void ATokenWithIllegalCharactersGivesNone() =>
-        Assert.Equal(ForegroundApp.None, LinuxForeground.ParseWmClass("inst\0My App\0"));
+        Assert.Equal(ForegroundApp.None, LinuxForeground.ParseWmClass("inst\0My|App\0"));
+
+    [Fact]
+    public void AClassWithASpaceIsReportedWithAnUnderscore() =>
+        Assert.Equal("my_app/My App", ForegroundApp.Encode(LinuxForeground.ParseWmClass("inst\0My App\0")));
 }

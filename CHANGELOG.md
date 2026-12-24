@@ -4,15 +4,81 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
-## [5.5.2] - 2026-12-23
+## [5.6.0] - 2026-12-24
 
 ### Changed
 
+- **Stay connected in the background is on by default for new installs.** Existing choices are kept.
 - **Macro search is now a button beside the folder chips.** The search bar grows out of it, and the macros get the row back.
+- **Holding a scene's chip offers Show macros** in place of Edit.
 
 ### Added
 
+- **A note in Settings when Stay connected is off:** file transfers may fail when you leave the app.
+- **Mac: a media card for Instagram reels and Facebook reels and Watch** in the browser in front, with play and pause.
 - **Scene icons.** Hold a scene's chip and choose **Change icon** to tell your scenes apart.
+
+### Fixed
+
+- **The scene menu on the phone is no longer as narrow as the chip you held.**
+- **Windows and Linux: apps with a space in their program name, such as Premiere Pro, now get app profiles.**
+- **A laptop with every integration on no longer cuts the end off the feature list it sends the phone.**
+- **Windows: the macro editor no longer says up to 15 macros**; it says 1000.
+- **Android's notification question waits** until you answer the first-connection one.
+- **Windows: the transfer card no longer disappears after a transfer ends**, taking **Open folder** and **Try again** with it.
+- **Clipboard sharing no longer turns itself on for a new install** that was closed between the guide and its first connection.
+- **Long text typed over Bluetooth keyboard mode is no longer scrambled.**
+- **Bluetooth keyboard mode keeps your text when the computer has dropped**, and says so.
+- **A big file is no longer reported failed while the other side is still saving it.**
+- **Sending more than 100 items, or a folder over 20,000 files, now says so** instead of "empty or missing".
+- **Windows: Macros… and Security… bring the open window to the front** instead of opening a second one or doing nothing.
+- **Try again works after a lost connection**, once the same laptop is back over the same kind of link (network or Bluetooth), and is not offered when it cannot work.
+- **A failed transfer says why** and stays on screen until you close it; a receive is worded as a receive.
+- **Losing one laptop no longer marks a transfer to another as cancelled**, and a lost connection is no longer shown as a cancel.
+- **Files, the clipboard and notifications work again when the link comes back** while Android has closed the app's screen.
+- **Stop now works on a send stuck because the laptop went to sleep.**
+- **A long pause no longer drops the transfer's second connection**, and resending a very large file after the laptop app was closed no longer drops the link.
+- **Empty files in a folder are counted once**, a short gap between received files no longer splits the batch, and two laptops sending the same file no longer mix it up.
+- **Dictated words are kept in the Type text box** when the screen was rebuilt while you spoke.
+- **The phone says it is reading a large folder**, and why files of a folder were left out.
+- **The first-connection sharing question is no longer put off** when you connect from Settings.
+- **Windows: after Restart as administrator, Send to says why it cannot send** instead of asking you to start Edgepad. Send files from the tray menu, or restart Edgepad normally. The drop circle is off then, because Windows does not allow the drop.
+- **Windows: files arriving while the transfer card is busy are told in one notice**, failures included.
+- **Auto-lock no longer locks the laptop because the phone lay idle with its screen off.** When the phone only goes quiet, the laptop locks 2 minutes after it was last heard; a broken connection locks after 30 seconds, as before.
+- **Auto-lock no longer leaves the laptop unlocked** when it sleeps during the wait or the countdown, when the phone comes back and drops again, or when a second phone connects during them. A connection lost just after a sleep or wake, also when the laptop's own network drops with it, now waits 60 seconds and then counts down, except on Linux under Wayland, where Edgepad cannot see your input. Unlocking or locking the laptop stops it.
+- **Android: resuming a large half-received file** no longer times out and loses it.
+- **Android: two laptops sending at once** no longer scramble the progress card or blame the wrong file.
+- **A big received file no longer stalls the connection while it is saved.**
+- **A file over about 6 GB no longer fails while the phone is still saving it.**
+- **A received file that takes long to save on the laptop no longer shows as failed first** (Windows and Linux).
+- **A file the laptop is already saving is kept when the phone gives up waiting**, and the next file waits for the save instead of failing.
+- **The result of saving a received file is no longer lost when a file is sent to the phone meanwhile** (Windows and Linux).
+- **Android: a file saved from a second laptop is now counted in a notification** while the first one's transfer is on screen.
+- **Closing or updating the laptop app while it saves a file to another drive no longer leaves a cut-off file under the file's name.**
+- **Voice typing adds a full stop only after Latin letters.**
+- **Notification switches say when Android is blocking them**, with a tap to the setting that fixes it.
+- **Windows: the notification switches apply to a connected phone at once**, and say why the laptop one goes away when Windows refuses access.
+- **Windows: a reply you are typing is kept when another phone notification arrives.**
+- **Macro editors: Enter in search only searches**, the list stays where you dragged it, and Mac and Linux ask before discarding changes.
+- **The paged macro list no longer offers dragging it cannot do**, offers **Add from laptop** when empty, stops flashing "Loading" and tells a screen reader what a search found.
+- **Phone notifications marked for the phone only stay off the laptop.**
+- **Lock laptop when the phone drops is now under Settings › Connection**, and says why when it cannot be used.
+- **Keyboard and screen reader focus is easier to see and is kept** on macro folder chips; scene chips click, and the sun scene icon is named correctly.
+- **The wake button says a signal was sent**, and what to try when there is no answer.
+- **Transfer sizes are written in your phone's language.**
+- **The Bluetooth touchpad has a border, and grey text in light mode is a little darker.**
+- **Windows: Narrator reads a finished transfer card's links, and Transfers in the tray reaches the card** so the keyboard works on it.
+- **Windows: a new switch takes "Send to phone with Edgepad" out of the right-click menu.** Switch it off before deleting Edgepad.
+- **A Text macro box stops at the 1,000 characters that are kept** (Windows and Linux).
+- **If you never chose clipboard sharing, check it:** an earlier version could turn it on during setup. You can switch it off in Settings.
+- **Hide dials and Hide media stay on** after the phone is turned or the theme changes.
+- **Corners and Gestures no longer show an app's profile as the default** when the app in front changes while they are open.
+- **Windows: the clipboard panel keeps your selection in its column** when both columns hold the same text.
+- **Phone notifications no longer stop reaching the laptop** after the phone's clock is set back.
+- **Changing tool in the middle of a laser stroke no longer leaves its glow behind.**
+- **Gamepad: with two fingers on one button, lifting one no longer releases it,** and a held D-pad, stick or trigger ignores a second finger.
+- **Saving an empty macro now says what is missing** for its kind.
+- **The whole Test speed chip takes taps**, down to its bottom edge.
 
 ## [5.5.1] - 2026-12-22
 
@@ -1617,8 +1683,8 @@ Superseded by 0.4.0 before it was tagged; its fixes are listed there.
 - The laptop's action layer: a dispatcher for every frame, input injection that releases held keys when a session ends, Core Audio volume and microphone, WMI brightness, trust on first use, start with Windows.
 - CI for both apps and a tag-triggered release with a signed APK and a self-contained exe.
 
-[Unreleased]: https://github.com/akshit-bansal11/edgepad/compare/v5.5.2...HEAD
-[5.5.2]: https://github.com/akshit-bansal11/edgepad/compare/v5.5.1...v5.5.2
+[Unreleased]: https://github.com/akshit-bansal11/edgepad/compare/v5.6.0...HEAD
+[5.6.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.5.1...v5.6.0
 [5.5.1]: https://github.com/akshit-bansal11/edgepad/compare/v5.5.0...v5.5.1
 [5.5.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.4...v5.5.0
 [5.4.4]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.3...v5.4.4

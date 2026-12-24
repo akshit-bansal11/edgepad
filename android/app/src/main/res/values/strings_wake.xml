@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="wake_laptop">Wake laptop</string>
-  <string name="wake_waking">Waking…</string>
-  <string name="wake_no_answer">The laptop did not answer. Turn on waking from the phone in Edgepad on the laptop; the user guide says how.</string>
+  <string name="wake_waking">Wake signal sent…</string>
+  <string name="wake_no_answer">No answer yet. Tap Try again. Waking works from sleep, on the same network; the user guide says more.</string>
   <string name="uses_wake_key">A laptop’s hardware address</string>
   <string name="uses_wake_value">When a laptop lets this phone wake it, its hardware address is kept with that laptop and used only for the wake signal on your Wi-Fi. Forget removes it.</string>
 </resources>

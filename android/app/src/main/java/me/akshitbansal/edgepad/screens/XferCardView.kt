@@ -13,12 +13,13 @@ import android.widget.LinearLayout
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.Type
+import me.akshitbansal.edgepad.link.xfer.Transfers
+import me.akshitbansal.edgepad.link.xfer.XferFailure
 import me.akshitbansal.edgepad.link.xfer.XferPhase
 import me.akshitbansal.edgepad.link.xfer.XferSnapshot
 import me.akshitbansal.edgepad.link.xfer.batchTitle
 import me.akshitbansal.edgepad.link.xfer.middleTruncated
 import me.akshitbansal.edgepad.link.xfer.openReceivedFolder
-import java.util.Locale
 
 /** What the card's title says, from the snapshot alone. */
 enum class CardTitle { RUNNING_SEND, RUNNING_RECEIVE, DONE_ALL, DONE_SOME, FAILED_ONE, FAILED_MANY }
@@ -45,53 +46,32 @@ internal data class CardButtons(
     val open: Boolean = false,
 )
 
-private val UNITS = arrayOf("B", "KB", "MB", "GB", "TB")
-
-private fun unitOf(bytes: Long): Int {
-    var unit = 0
-    var left = bytes
-    while (left >= 1000 && unit < UNITS.size - 1) {
-        left /= 1000
-        unit++
+/** The one short line that says why a file did not go. */
+internal fun reasonOf(why: XferFailure): Int =
+    when (why) {
+        XferFailure.REFUSED -> R.string.xfer_why_refused
+        XferFailure.DAMAGED -> R.string.xfer_why_damaged
+        XferFailure.WRITE_FAILED -> R.string.xfer_why_write_failed
+        XferFailure.BUSY -> R.string.xfer_why_busy
+        XferFailure.TIMED_OUT -> R.string.xfer_why_timed_out
+        XferFailure.LINK_LOST -> R.string.xfer_why_link_lost
+        XferFailure.UNREADABLE -> R.string.xfer_why_unreadable
+        XferFailure.TOO_BIG -> R.string.xfer_why_too_big
+        XferFailure.CANCELLED -> R.string.xfer_why_cancelled
+        XferFailure.NOT_SENT -> R.string.xfer_why_not_sent
     }
-    return unit
-}
-
-private fun scaled(
-    bytes: Long,
-    unit: Int,
-    locale: Locale,
-): String {
-    var value = bytes.toDouble()
-    repeat(unit) { value /= 1000 }
-    // One decimal below 100, none above or when whole: "12.4", "48", "980".
-    val text = if (value >= 100 || value == Math.rint(value)) "%.0f" else "%.1f"
-    return String.format(locale, text, value)
-}
-
-/**
- * [sent] and [size] bytes as the two words of "12.4 of 48 MB": the unit once, on the end, when both share it; each with
- * its own ("980 KB" of "1.2 GB") when not. Units are 1000 steps, like the system's.
- */
-internal fun sizesOf(
-    sent: Long,
-    size: Long,
-    locale: Locale = Locale.getDefault(),
-): Pair<String, String> {
-    val unit = unitOf(size)
-    val sentUnit = unitOf(sent)
-    val end = scaled(size, unit, locale) + " " + UNITS[unit]
-    if (sentUnit == unit) return scaled(sent, unit, locale) to end
-    return (scaled(sent, sentUnit, locale) + " " + UNITS[sentUnit]) to end
-}
 
 /** Whether the figures start with "file 2 of 5": a batch of several files, one of them begun. */
 internal fun showsCount(s: XferSnapshot) = s.total > 1 && s.index > 0
 
 /** Which of the card's buttons show for [s]: Pause or Resume and Stop while it runs, Retry once a send has failures. */
-internal fun buttonsOf(s: XferSnapshot): CardButtons {
+internal fun buttonsOf(
+    s: XferSnapshot,
+    canRetry: Boolean = true,
+): CardButtons {
     val running = s.phase != XferPhase.FINISHED
-    val retry = !running && s.sending && s.failed.isNotEmpty()
+    // A file too big stays too big, so a batch of only those offers nothing.
+    val retry = !running && s.sending && canRetry && s.failed.any { it.why != XferFailure.TOO_BIG }
     val open = !running && !s.sending && s.savedTop != null
     return CardButtons(running, running && s.paused, running, retry, open)
 }
@@ -178,7 +158,8 @@ class XferCardView(
     fun bind(s: XferSnapshot) {
         val kind = titleKind(s)
         val running = kind == CardTitle.RUNNING_SEND || kind == CardTitle.RUNNING_RECEIVE
-        val buttons = buttonsOf(s)
+        // Asked only when there is something to retry: most binds are a running batch.
+        val buttons = buttonsOf(s, canRetry = s.phase == XferPhase.FINISHED && Transfers.canRetry())
         val hold = buttons.resume
         if (kind != lastKind || hold != lastHeld) {
             lastKind = kind
@@ -203,9 +184,9 @@ class XferCardView(
             if (running) View.ACCESSIBILITY_LIVE_REGION_NONE else View.ACCESSIBILITY_LIVE_REGION_POLITE
         val text = if (running && s.cancelling) ui.string(R.string.xfer_card_cancelling) else lineOf(kind, s)
         if (line.text.toString() != text) line.text = text
-        val figures = if (running) detailOf(s, hold) else ""
+        val figures = if (running) detailOf(s, hold) else whyOf(kind, s)
         if (detail.text.toString() != figures) detail.text = figures
-        show(detail, running)
+        show(detail, figures.isNotEmpty())
         show(bar, running)
         show(pause, buttons.hold)
         show(stop, buttons.stop)
@@ -217,12 +198,24 @@ class XferCardView(
         if (running) fill.level = s.percent * LEVEL_PER_PERCENT
     }
 
+    // Why the batch's failures happened, in one line: the file is named too when the title does not.
+    private fun whyOf(
+        kind: CardTitle,
+        s: XferSnapshot,
+    ): String {
+        val failed = s.failed.firstOrNull { it.why != XferFailure.NOT_SENT } ?: s.failed.firstOrNull() ?: return ""
+        val why = ui.string(reasonOf(failed.why))
+        if (kind == CardTitle.FAILED_ONE) return why
+        return ui.context.getString(R.string.xfer_why_named, middleTruncated(failed.name), why)
+    }
+
     private fun detailOf(
         s: XferSnapshot,
         hold: Boolean,
     ): String {
         val (moved, whole) = s.figures
-        val (sent, size) = sizesOf(moved, whole)
+        val sent = Formatter.formatShortFileSize(ui.context, moved)
+        val size = Formatter.formatShortFileSize(ui.context, whole)
         val figures =
             if (hold) {
                 ui.string(R.string.xfer_detail_paused, sent, size)
@@ -283,15 +276,18 @@ class XferCardView(
 
             CardTitle.DONE_SOME -> {
                 val total = s.done + s.failed.size
-                res.getQuantityString(R.plurals.xfer_card_partial, total, s.done, total)
+                val plural = if (s.sending) R.plurals.xfer_card_partial else R.plurals.xfer_card_partly_received
+                res.getQuantityString(plural, total, s.done, total)
             }
 
             CardTitle.FAILED_ONE -> {
-                ui.string(R.string.xfer_failed, middleTruncated(s.failed[0].name))
+                val one = if (s.sending) R.string.xfer_failed else R.string.xfer_receive_failed
+                ui.string(one, middleTruncated(s.failed[0].name))
             }
 
             CardTitle.FAILED_MANY -> {
-                res.getQuantityString(R.plurals.xfer_card_not_sent, s.failed.size, s.failed.size)
+                val plural = if (s.sending) R.plurals.xfer_card_not_sent else R.plurals.xfer_card_not_received
+                res.getQuantityString(plural, s.failed.size, s.failed.size)
             }
         }
     }

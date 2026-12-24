@@ -228,6 +228,7 @@ internal sealed partial class TrayContext
     {
         if (securing)
         {
+            securityWindow?.Activate();
             return;
         }
 
@@ -238,10 +239,12 @@ internal sealed partial class TrayContext
         {
             var phones = new PhoneActions(TrustedPhones, ForgetPhone, ForgetAllPhones);
             using var window = new SecurityWindow(pin, trust, phones, ForgetPairedLinks, HangUpForgotten);
+            securityWindow = window;
             window.ShowDialog();
         }
         finally
         {
+            securityWindow = null;
             host.Resume();
             securing = false;
         }

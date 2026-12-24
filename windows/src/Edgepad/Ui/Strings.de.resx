@@ -186,6 +186,12 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>Die Einstellung konnte nicht gespeichert werden, deshalb wurde nichts geändert. Den Grund nennt das Protokoll.</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>Windows hat Edgepad den Rechtsklick-Eintrag nicht entfernen lassen. Den Grund nennt das Protokoll.</value>
+  </data>
+  <data name="Error_NotifyRefused" xml:space="preserve">
+    <value>Windows hat Edgepad nicht erlaubt, Benachrichtigungen zu lesen. Sie werden nicht an das Telefon gesendet.</value>
+  </data>
   <data name="Security_Title" xml:space="preserve">
     <value>Sicherheit</value>
   </data>
@@ -354,7 +360,7 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
     <value>Die beiden PINs sind nicht gleich.</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>Tasten auf dem Makrobildschirm deines Handys, bis zu 15. Das Handy sendet die Nummer einer Taste, nie ein Programm, und kann so nur ausführen, was du hier hinzufügst. Mit Alt+Pfeil nach oben und Alt+Pfeil nach unten ordnest du die Tasten neu.</value>
+    <value>Tasten auf dem Makrobildschirm deines Handys, bis zu {0}. Das Handy sendet die Nummer einer Taste, nie ein Programm, und kann so nur ausführen, was du hier hinzufügst. Mit Alt+Pfeil nach oben und Alt+Pfeil nach unten ordnest du die Tasten neu.</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>Noch keine Makros</value>
@@ -436,6 +442,15 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   </data>
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>„{0}“ hat nichts zu öffnen. Wähle, was es öffnet, oder entferne es.</value>
+  </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>„{0}“ hat keine Tastenkombination. Drücke die Tasten dafür oder entferne es.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>„{0}“ hat keinen Text. Gib ein, was es schreibt, oder entferne es.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>„{0}“ hat keinen Befehl. Gib den Befehl ein oder entferne es.</value>
   </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>Speichern</value>
@@ -581,6 +596,15 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} ist vom Handy angekommen.</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>Vom Telefon empfangene Dateien: {0}.</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>{0} vom Telefon wurde nicht empfangen.</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>Nicht empfangene Dateien vom Telefon: {0}.</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Installieren</value>
   </data>
@@ -691,6 +715,9 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   </data>
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>Starte zuerst Edgepad und sende die Dateien dann erneut.</value>
+  </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad läuft als Administrator. Sende Dateien über sein Menü im Infobereich (Datei an das Handy senden) oder starte es normal neu.</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Dieser Laptop hat keine Netzwerkadresse. Verbinde ihn mit dem WLAN und versuche es erneut.</value>
@@ -951,6 +978,9 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>Ablage&amp;kreis</value>
   </data>
+  <data name="Menu_SendToPhoneMenu" xml:space="preserve">
+    <value>„An das Handy senden“ im Rechtsklickmenü</value>
+  </data>
   <data name="Drop_SendTo" xml:space="preserve">
     <value>An {0} senden</value>
   </data>
@@ -971,5 +1001,8 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   </data>
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Mit Edgepad an das Handy senden</value>
+  </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>Ein Ordner darf höchstens {0} Dateien enthalten.</value>
   </data>
 </root>

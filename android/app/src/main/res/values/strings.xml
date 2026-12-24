@@ -131,6 +131,7 @@
   <string name="forget_key_failed">The pairing code could not be deleted.</string>
   <string name="reconnect_automatically">Reconnect automatically</string>
   <string name="stay_connected">Stay connected in the background</string>
+  <string name="stay_connected_off_note">File transfers may fail when you leave the app.</string>
   <string name="link_channel">Connection</string>
   <string name="link_notice">Connected to %1$s</string>
   <plurals name="link_notice_more">
@@ -144,7 +145,7 @@
   <string name="clipboard_share">Share clipboard</string>
   <string name="clipboard_share_caption">Copy on one, paste on the other: text and images. To send from this phone, copy, then return to Edgepad.</string>
   <string name="sharing_title">Before you start</string>
-  <string name="sharing_body">Both are off until you choose. You can change them later in System settings.</string>
+  <string name="sharing_body">Clipboard sharing is off and Stay connected is on. You can change them later in System settings.</string>
   <string name="sharing_continue">Start</string>
   <string name="corner_top_left">Top left</string>
   <string name="corner_top_right">Top right</string>
@@ -567,8 +568,7 @@
   <string name="xfer_send">Send a file</string>
   <string name="xfer_send_folder">Send a folder</string>
   <string name="xfer_folders_need_both">Sub-folders need Edgepad 5.5 on both devices.</string>
-  <string name="xfer_folder_too_many">This folder has too many files to send</string>
-  <string name="xfer_folder_skipped">Not sent from this folder: %1$d</string>
+  <string name="xfer_folder_skipped">Not sent from this folder: %1$d (cannot be read, or a path too long)</string>
   <string name="xfer_folder_empty">This folder has no files to send</string>
   <string name="xfer_sending">Sending %1$s · %2$d%%</string>
   <string name="xfer_receiving">Receiving %1$s · %2$d%%</string>
@@ -613,12 +613,40 @@
   <string name="xfer_card_a11y">File transfer</string>
   <string name="xfer_no_laptop">Connect to a laptop first</string>
   <string name="xfer_channel">File transfers</string>
+  <string name="xfer_reading_folder">Reading the folder…</string>
+  <string name="xfer_receive_failed">%1$s could not be received</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">Refused: too big, or not enough room</string>
+  <string name="xfer_why_damaged">Arrived damaged</string>
+  <string name="xfer_why_write_failed">Could not be saved; check the free space</string>
+  <string name="xfer_why_busy">Another file transfer is running</string>
+  <string name="xfer_why_timed_out">No answer in time</string>
+  <string name="xfer_why_link_lost">The connection was lost</string>
+  <string name="xfer_why_unreadable">Cannot be read</string>
+  <string name="xfer_why_too_big">Too big for this connection</string>
+  <string name="xfer_why_cancelled">Stopped</string>
+  <string name="xfer_why_not_sent">Not started</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="one">This folder has more than %1$d file, too many to send</item>
+    <item quantity="other">This folder has more than %1$d files, too many to send</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="one">Received %1$d of %2$d file</item>
+    <item quantity="other">Received %1$d of %2$d files</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="one">%1$d file was not received</item>
+    <item quantity="other">%1$d files were not received</item>
+  </plurals>
   <string name="notify_channel">Laptop notifications</string>
   <string name="notify_setting">Show laptop notifications</string>
   <string name="notify_setting_hint">Laptop notifications need the same switch turned on in the laptop’s Edgepad menu.</string>
+  <string name="notify_blocked">Android is blocking notifications. Tap to allow them.</string>
   <string name="phone_notify_setting">Send phone notifications to laptop</string>
   <string name="phone_notify_access">Edgepad needs notification access; if Android blocks it, tap ⋮ on Edgepad’s App info page and choose Allow restricted settings.</string>
   <string name="auto_lock">Lock laptop when the phone drops</string>
+  <string name="macros_results">Macros found: %1$d</string>
+  <string name="auto_lock_unavailable">Connect a laptop that can lock itself.</string>
   <string name="whats_new_title">What’s new</string>
   <string name="whats_new_done">Close</string>
   <string name="whats_new_542_looks">Every overlay has new styles, with its own font, size, layout and colours.</string>
@@ -627,6 +655,7 @@
   <!-- 5.4.0: macro folders and scenes, the player swipe on the card, the home-screen widget. -->
   <string name="macros_all">All</string>
   <string name="macros_scene_launch">Launch all</string>
+  <string name="macros_scene_show">Show macros</string>
   <string name="macros_scene_chip">Scene %1$s</string>
   <string name="macros_search_hint">Search macros</string>
   <string name="macros_scene_icon">Change icon</string>
@@ -634,6 +663,7 @@
   <string name="scene_icon_music">Music</string>
   <string name="scene_icon_camera">Camera</string>
   <string name="scene_icon_mail">Mail</string>
+  <string name="scene_icon_day">Day</string>
   <string name="macros_no_match">No macros match</string>
   <string name="surface_next_player">Next player</string>
   <string name="surface_previous_player">Previous player</string>

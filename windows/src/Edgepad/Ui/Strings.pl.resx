@@ -186,6 +186,12 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>Nie udało się zapisać ustawienia, więc nic nie zmieniono. Przyczyna jest w dzienniku.</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>System Windows nie pozwolił programowi Edgepad usunąć pozycji z menu kontekstowego. Przyczyna jest w dzienniku.</value>
+  </data>
+  <data name="Error_NotifyRefused" xml:space="preserve">
+    <value>System Windows nie pozwolił aplikacji Edgepad czytać powiadomień, więc nie są wysyłane na telefon.</value>
+  </data>
   <data name="Security_Title" xml:space="preserve">
     <value>Zabezpieczenia</value>
   </data>
@@ -354,7 +360,7 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
     <value>Oba kody PIN są różne.</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>Przyciski na ekranie makr w telefonie, do 15. Telefon wysyła numer przycisku, nigdy program, więc może uruchomić tylko to, co tu dodasz. Alt+Strzałka w górę i Alt+Strzałka w dół zmieniają kolejność przycisków.</value>
+    <value>Przyciski na ekranie makr w telefonie, do {0}. Telefon wysyła numer przycisku, nigdy program, więc może uruchomić tylko to, co tu dodasz. Alt+Strzałka w górę i Alt+Strzałka w dół zmieniają kolejność przycisków.</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>Brak makr</value>
@@ -436,6 +442,15 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   </data>
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>„{0}” nie ma nic do otwarcia. Wskaż, co ma otwierać, albo usuń to makro.</value>
+  </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>„{0}” nie ma skrótu klawiszowego. Naciśnij jego klawisze albo usuń to makro.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>„{0}” nie ma tekstu. Wpisz, co ma pisać, albo usuń to makro.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>„{0}” nie ma polecenia. Wpisz polecenie albo usuń to makro.</value>
   </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>Zapisz</value>
@@ -581,6 +596,15 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>Plik {0} dotarł z telefonu.</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>Pliki odebrane z telefonu: {0}.</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>Nie odebrano z telefonu: {0}.</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>Nieodebrane pliki z telefonu: {0}.</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Zainstaluj</value>
   </data>
@@ -691,6 +715,9 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   </data>
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>Najpierw uruchom Edgepad, a potem wyślij pliki ponownie.</value>
+  </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad działa jako administrator, więc wysyłaj pliki z jego menu w zasobniku (Wyślij plik na telefon) albo uruchom go ponownie normalnie.</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Ten laptop nie ma adresu sieciowego. Połącz go z Wi-Fi i spróbuj ponownie.</value>
@@ -951,6 +978,9 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>&amp;Koło upuszczania</value>
   </data>
+  <data name="Menu_SendToPhoneMenu" xml:space="preserve">
+    <value>Wyślij na telefon w menu kontekstowym</value>
+  </data>
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Wyślij do {0}</value>
   </data>
@@ -971,5 +1001,8 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   </data>
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Wyślij na telefon przez Edgepad</value>
+  </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>Folder może zawierać najwyżej {0} plików.</value>
   </data>
 </root>

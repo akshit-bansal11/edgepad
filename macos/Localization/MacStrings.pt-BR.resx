@@ -559,11 +559,26 @@
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>{0} não tem nada para abrir. Procure um app ou arquivo, ou digite um endereço web.</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>{0} não tem combinação de teclas. Pressione as teclas ou remova-a.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>{0} não tem texto. Digite o que ela escreve ou remova-a.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>{0} não tem comando. Digite o comando ou remova-a.</value>
+  </data>
   <data name="Macro_AMacro" xml:space="preserve">
     <value>Uma macro</value>
   </data>
   <data name="Macro_SaveFailed" xml:space="preserve">
     <value>Não foi possível salvar as macros em {0}: {1}.</value>
+  </data>
+  <data name="Macro_UnsavedText" xml:space="preserve">
+    <value>Suas alterações serão perdidas se você não as salvar.</value>
+  </data>
+  <data name="Macro_DontSave" xml:space="preserve">
+    <value>Não salvar</value>
   </data>
   <data name="Macro_SaveFailedTitle" xml:space="preserve">
     <value>Não foi possível salvar as macros</value>
@@ -862,9 +877,6 @@
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>Fechar os apps das outras cenas</value>
-  </data>
-  <data name="Macro_NothingToDo" xml:space="preserve">
-    <value>{0} não tem teclas nem texto.</value>
   </data>
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>Círculo para soltar</value>

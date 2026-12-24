@@ -183,6 +183,9 @@ internal sealed class TransferToast : IDisposable
     /// <summary>Brings back a card the owner closed while its batch still runs. UI thread.</summary>
     public void Reveal() => window?.Reveal();
 
+    /// <summary>Whether there is a card for <see cref="Reveal"/> to show: a batch running, or a result still up.</summary>
+    public bool CanReveal => window?.Built == true;
+
     private void Drain()
     {
         Interlocked.Exchange(ref posted, 0);
@@ -288,6 +291,9 @@ internal sealed class TransferToast : IDisposable
         private TransferView view = TransferView.Idle;
         private Mode mode;
         private bool built;
+
+        public bool Built => built;
+
         private bool cancelClicked;
         private bool userHidden;
         private long hideAt;
@@ -422,10 +428,13 @@ internal sealed class TransferToast : IDisposable
             Invalidate();
         }
 
-        /// <summary>Shows a card the owner closed, and asks for the keyboard so Tab, Enter and Space work on it.</summary>
+        /// <summary>
+        /// Shows the card, closed or not, and asks for the keyboard so Tab, Enter and Space work on it: a result's links
+        /// have no other way in from the keyboard.
+        /// </summary>
         public void Reveal()
         {
-            if (!built || mode != Mode.Running)
+            if (!built)
             {
                 return;
             }
@@ -506,7 +515,7 @@ internal sealed class TransferToast : IDisposable
 
             links.Clear();
             var left = Theme.Scale(TextLeft, dpi);
-            using var linkFont = Theme.Font(Theme.Scale(12, dpi), Weight.Bold);
+            var linkFont = Theme.Font(Theme.Scale(12, dpi), Weight.Bold);
             void Link(string text, Action go)
             {
                 var wide = TextRenderer.MeasureText(text, linkFont, Size.Empty, Line | TextFormatFlags.NoClipping).Width;
@@ -806,7 +815,7 @@ internal sealed class TransferToast : IDisposable
 
         private void PaintLinks(Graphics g, int wide, int tall)
         {
-            using var bold = Theme.Font(Theme.Scale(12, DeviceDpi), Weight.Bold);
+            var bold = Theme.Font(Theme.Scale(12, DeviceDpi), Weight.Bold);
             for (var i = 0; i < links.Count; i++)
             {
                 TextRenderer.DrawText(g, links[i].Text, bold, links[i].Area, palette.Accent, Line | TextFormatFlags.NoClipping | Theme.Start);
@@ -902,27 +911,32 @@ internal sealed class TransferToast : IDisposable
             base.Dispose(disposing);
         }
 
-        // The card is drawn, not made of controls, so a screen reader is given its three buttons here: a name, a role, and
-        // the same press a click makes.
+        // The card is drawn, not made of controls, so a screen reader is given its buttons and links here: a name, a role,
+        // and the same press a click makes.
         private sealed class CardAccessible(ToastWindow card) : ControlAccessibleObject(card)
         {
-            public override int GetChildCount() => card.buttons.Count;
+            public override int GetChildCount() => card.FocusSlots;
 
             public override AccessibleObject? GetChild(int index) =>
-                index >= 0 && index < card.buttons.Count ? new ButtonAccessible(card, this, index) : null;
+                index >= 0 && index < card.FocusSlots ? new ButtonAccessible(card, this, index) : null;
         }
 
         private sealed class ButtonAccessible(ToastWindow card, AccessibleObject parent, int index) : AccessibleObject
         {
-            private bool Live => index < card.buttons.Count;
+            private bool Live => index < card.FocusSlots;
 
-            public override string? Name => Live ? card.NameOf(card.buttons[index].Kind) : string.Empty;
+            private bool IsLink => index >= card.buttons.Count;
 
-            public override AccessibleRole Role => AccessibleRole.PushButton;
+            public override string? Name =>
+                !Live ? string.Empty : IsLink ? card.links[index - card.buttons.Count].Text : card.NameOf(card.buttons[index].Kind);
+
+            public override AccessibleRole Role => IsLink ? AccessibleRole.Link : AccessibleRole.PushButton;
 
             public override AccessibleObject? Parent => parent;
 
-            public override Rectangle Bounds => Live ? card.RectangleToScreen(card.buttons[index].Area) : Rectangle.Empty;
+            public override Rectangle Bounds => !Live
+                ? Rectangle.Empty
+                : card.RectangleToScreen(IsLink ? card.links[index - card.buttons.Count].Area : card.buttons[index].Area);
 
             public override string? DefaultAction => Name;
 

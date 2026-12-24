@@ -247,6 +247,7 @@ internal sealed class LinuxSession : IDisposable
                 status => Guarded(() => SendTransfer(status)),
                 LinuxTransfers.Arrived,
                 progress: LinuxTransfers.OnProgress,
+                savingStarted: LinuxTransfers.OnSaving,
                 failed: LinuxTransfers.OnFailed,
                 pausedChanged: LinuxTransfers.OnPaused,
                 bigFiles: () => dispatcher.BigFilesOn,
@@ -397,7 +398,7 @@ internal sealed class LinuxSession : IDisposable
             };
 
             // A vanished peer holds the blocked read for minutes; Dispose from the timer's thread closes the link and wakes it.
-            using var silence = new SilenceWatch(SilenceWatch.PhoneSilence, () => { Log.Write($"Session with {Address} ended: no frame for 30 s"); Dispose(); }, every: TimeSpan.FromSeconds(5));
+            using var silence = new SilenceWatch(SilenceWatch.PhoneSilence, () => { Log.Write($"Session with {Address} ended: no frame for 30 s"); Mark(SessionEnd.Silent); Dispose(); }, every: TimeSpan.FromSeconds(5));
 
             while (true)
             {
@@ -532,7 +533,9 @@ internal sealed class LinuxSession : IDisposable
                 Log.Write($"Transfer socket of {Address} closed: no frame for 30 s");
                 Dispose();
             },
-            every: TimeSpan.FromSeconds(5));
+            every: TimeSpan.FromSeconds(5),
+            held: () => live.ReceiveHeld || live.SendHeld,
+            heldLimit: TransferLimits.HeldSocketCap);
         while (true)
         {
             var frame = frames.ReadFrame();
@@ -572,6 +575,11 @@ internal sealed class LinuxSession : IDisposable
             }
         }
     }
+
+    /// <summary>A file arriving is held, by either end or while its part is read, so its transfer socket is quiet on purpose.</summary>
+    private bool ReceiveHeld => receiver?.Held == true;
+
+    private bool SendHeld => fileSender?.Held == true;
 
     /// <summary>A file-transfer frame from either socket. Only these four and TEXT 50 reach here, and the receiver and sender hold their own locks.</summary>
     internal void TakeTransfer(Frame frame) => _ = frame switch

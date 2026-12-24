@@ -15,15 +15,20 @@ internal readonly record struct ForegroundApp(string Token, string Name)
     /// <summary>Nothing is known: an empty token, which <see cref="Encode"/> writes as empty text.</summary>
     public static ForegroundApp None { get; } = new("", "");
 
+    /// <summary>The one way a program's name is written as a token: a space becomes "_".</summary>
+    public static string AsToken(string program) => program.Replace(' ', '_');
+
     /// <summary>"token/name", split by the phone on the first "/"; empty for <see cref="None"/>.</summary>
     public static string Encode(ForegroundApp app) => app.Token.Length == 0 ? "" : $"{app.Token}/{app.Name}";
 
     /// <summary>
-    /// A token of 1 to 64 of A-Z a-z 0-9 . _ - or <see cref="None"/>. A name has control characters and "|" turned to a space, is
+    /// A token of 1 to 64 of A-Z a-z 0-9 . _ - or <see cref="None"/>; a space in it becomes "_" first, since a program's file name
+    /// may hold one and the phone refuses it. A name has control characters and "|" turned to a space, is
     /// trimmed and is cut to 40 code points, never inside a surrogate pair.
     /// </summary>
     public static ForegroundApp Clean(string token, string? name)
     {
+        token = AsToken(token);
         if (token is not { Length: > 0 and <= MaxToken } || !token.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '_' or '-'))
         {
             return None;

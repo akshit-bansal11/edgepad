@@ -27,6 +27,8 @@ public final class Session {
     /// True once HELLO_ACK was sent.
     public var isLive: Bool { stage == .live }
     public private(set) var isEnded = false
+    /// The phone stopped sending and this end closed the session: not the same as a link that broke, see auto-lock.
+    public private(set) var wentSilent = false
     /// Takes TEXT 43 DEVICE_ID on a network link: the network server sets it, since only it knows the pairing this link
     /// proved. Only the first one after HELLO_ACK counts; nil (Bluetooth) or any later one, or a malformed one, is
     /// dropped silently and counted in `droppedDeviceIds`. Never logged.
@@ -234,10 +236,11 @@ public final class Session {
     /// The app calls this twice a second. A change made on the Mac itself reaches the phone's dials here.
     public func poll() {
         guard isLive, !isEnded else { return }
-        bulk?.tick()
+        bulk?.tick(held: dispatcher.transfers?.holding == true || dispatcher.sending?.holding == true)
         pollsSinceFrame += 1
         if pollsSinceFrame >= Session.pollsBeforeSilence {
             Log.write("Session with \(address) ended: no frame for 30 s")
+            wentSilent = true
             end()
             return
         }
@@ -598,7 +601,7 @@ public final class Session {
         send(.text(kind: TextKind.inputState.rawValue, value: state))
         // Auto-lock types the lock shortcut, so a grant or a revoke changes whether autolock is named.
         if changed, dispatcher.autoLock != nil, !isEnded {
-            send(.text(kind: TextKind.features.rawValue, value: liveFeatures().joined(separator: "/")))
+            send(.text(kind: TextKind.features.rawValue, value: FeatureList.fit(liveFeatures())))
         }
     }
 
@@ -719,7 +722,7 @@ public final class Session {
             dispatcher.developer = setDeveloper
             dispatcher.permAnswer = { [weak link] wire in link?.answer(wire) ?? false }
         }
-        send(.text(kind: TextKind.features.rawValue, value: features.joined(separator: "/")))
+        send(.text(kind: TextKind.features.rawValue, value: FeatureList.fit(features)))
         // TEXT 51, once: this admitted phone, a network link only (nil on Bluetooth), never logged.
         if features.contains(Feature.wake.rawValue), let mac = macAddress() {
             send(.text(kind: TextKind.macAddress.rawValue, value: mac))
@@ -851,7 +854,7 @@ public final class Session {
         if show != nil {
             baseFeatures.append(Feature.phoneNotify.rawValue)
         }
-        send(.text(kind: TextKind.features.rawValue, value: liveFeatures().joined(separator: "/")))
+        send(.text(kind: TextKind.features.rawValue, value: FeatureList.fit(liveFeatures())))
     }
 
     /// TEXT 51 now, for a wake switch turned on while this phone is linked: a network link only, never logged.
@@ -881,7 +884,7 @@ public final class Session {
     public func dashboardChanged() {
         guard isLive, !isEnded, let link = dashboard else { return }
         link.rebuild()
-        send(.text(kind: TextKind.features.rawValue, value: liveFeatures().joined(separator: "/")))
+        send(.text(kind: TextKind.features.rawValue, value: FeatureList.fit(liveFeatures())))
         guard !isEnded else { return }
         send(.text(kind: TextKind.unavailable.rawValue, value: link.unavailable().joined(separator: "/")))
     }

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="wake_laptop">Разбудить ноутбук</string>
-  <string name="wake_waking">Пробуждение…</string>
-  <string name="wake_no_answer">Ноутбук не ответил. Включите пробуждение с телефона в Edgepad на ноутбуке; как это сделать, описано в руководстве пользователя.</string>
+  <string name="wake_waking">Сигнал пробуждения отправлен…</string>
+  <string name="wake_no_answer">Ответа пока нет. Нажмите «Повторить». Пробуждение работает из режима сна в той же сети; подробнее в руководстве пользователя.</string>
   <string name="uses_wake_key">Аппаратный адрес ноутбука</string>
   <string name="uses_wake_value">Если ноутбук разрешает этому телефону будить его, его аппаратный адрес хранится вместе с этим ноутбуком и используется только для сигнала пробуждения в вашей сети Wi-Fi. «Забыть» удаляет его.</string>
 </resources>

@@ -186,6 +186,12 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>設定を保存できなかったため、何も変更されていません。理由はログに記録されています。</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>Windows により、右クリックメニューの項目を削除できませんでした。理由はログに記録されています。</value>
+  </data>
+  <data name="Error_NotifyRefused" xml:space="preserve">
+    <value>Windows が Edgepad による通知の読み取りを許可しなかったため、通知はスマートフォンに送信されません。</value>
+  </data>
   <data name="Security_Title" xml:space="preserve">
     <value>セキュリティ</value>
   </data>
@@ -354,7 +360,7 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
     <value>2つのPINが一致しません。</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>スマホのマクロ画面に表示されるボタンです。最大15個まで登録できます。スマホが送るのはボタンの番号だけでプログラムではないため、ここで追加したものしか実行できません。Alt+↑とAlt+↓でボタンを並べ替えられます。</value>
+    <value>スマホのマクロ画面に表示されるボタンです。最大{0}個まで登録できます。スマホが送るのはボタンの番号だけでプログラムではないため、ここで追加したものしか実行できません。Alt+↑とAlt+↓でボタンを並べ替えられます。</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>まだマクロがありません</value>
@@ -436,6 +442,15 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   </data>
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>「{0}」には開く対象がありません。開く対象を選ぶか、削除してください。</value>
+  </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>「{0}」にはキーの組み合わせがありません。キーを押すか、削除してください。</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>「{0}」にはテキストがありません。入力する内容を指定するか、削除してください。</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>「{0}」にはコマンドがありません。コマンドを入力するか、削除してください。</value>
   </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>保存</value>
@@ -581,6 +596,15 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} をスマートフォンから受信しました。</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>スマートフォンから受信したファイル: {0}。</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>スマートフォンからの {0} を受信できませんでした。</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>受信できなかったファイル: {0}。</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>インストール</value>
   </data>
@@ -691,6 +715,9 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   </data>
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>先に Edgepad を起動してから、もう一度ファイルを送ってください。</value>
+  </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad は管理者として実行されています。通知領域のメニュー（スマートフォンにファイルを送信）から送るか、通常の権限で再起動してください。</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>このノートPCにはネットワークアドレスがありません。Wi-Fi に接続して、もう一度お試しください。</value>
@@ -951,6 +978,9 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>ドロップサークル(&amp;R)</value>
   </data>
+  <data name="Menu_SendToPhoneMenu" xml:space="preserve">
+    <value>右クリックメニューに「スマートフォンに送信」</value>
+  </data>
   <data name="Drop_SendTo" xml:space="preserve">
     <value>{0} に送信</value>
   </data>
@@ -971,5 +1001,8 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   </data>
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Edgepad でスマートフォンに送信</value>
+  </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>フォルダーに入れられるのは最大 {0} ファイルです。</value>
   </data>
 </root>

@@ -137,7 +137,7 @@ class Deck(
     val iconSide: Int get() = grid?.icon ?: 0
     private var across = 0
     private var down = 0
-    private var onMove: (from: Int, to: Int) -> Unit = { _, _ -> }
+    private var onMove: ((from: Int, to: Int) -> Unit)? = null
     private var onTap: (DeckTile) -> Unit = {}
     private var onClose: (DeckTile) -> Unit = {}
     private var grid: Grid? = null
@@ -196,7 +196,7 @@ class Deck(
      *
      * A tap runs the tile through [onTap], which is how the owner reaches its [DeckTile.tag]. Pressing and holding
      * one starts a drag (or a TalkBack action moves it) to another tile's place, reporting the two display
-     * positions through [onMove]. [slots] is how many cells the grid is planned for when that is more than
+     * positions through [onMove]; null offers neither, for a list whose order is not this phone's. [slots] is how many cells the grid is planned for when that is more than
      * the tiles it holds, so that a short last page of a pager keeps the tile size of the full ones. [rows] asks
      * for that many rows; null, a count the grid cannot be split into, or one that does not fit in [down], leaves
      * the choice to [plan]. A tap on the Close of a held, closable tile goes to [onClose], never to [onTap]. [opens]
@@ -208,7 +208,7 @@ class Deck(
         down: Int,
         tiles: List<DeckTile>,
         labels: Boolean,
-        onMove: (from: Int, to: Int) -> Unit,
+        onMove: ((from: Int, to: Int) -> Unit)?,
         onTap: (DeckTile) -> Unit,
         slots: Int = tiles.size,
         rows: Int? = null,
@@ -445,13 +445,21 @@ class Deck(
         holder.postDelayed(
             {
                 closing.remove(tag)
-                val now = tiles.firstOrNull { it.tag == tag } ?: return@postDelayed
-                view?.alpha = if (now.note == null) 1f else DIMMED_ALPHA
-                view?.stateDescriptionCompat = now.note
+                settle(tag, view)
             },
             CLOSE_WAIT_MS,
         )
         onClose(tile)
+    }
+
+    /** The wait after a tap or a Close is over: the tile looks and reads as it now stands, if it is still there. */
+    private fun settle(
+        tag: Int,
+        view: View?,
+    ) {
+        val now = tiles.firstOrNull { it.tag == tag } ?: return
+        view?.alpha = if (now.note == null) 1f else DIMMED_ALPHA
+        view?.stateDescriptionCompat = now.note
     }
 
     /**
@@ -475,9 +483,7 @@ class Deck(
         holder.postDelayed(
             {
                 launching.remove(tile.tag)
-                val now = tiles.firstOrNull { it.tag == tile.tag } ?: return@postDelayed
-                view.alpha = if (now.note == null) 1f else DIMMED_ALPHA
-                view.stateDescriptionCompat = now.note
+                settle(tile.tag, view)
             },
             LAUNCH_WAIT_MS,
         )
@@ -538,7 +544,8 @@ class Deck(
         tile: DeckTile,
         position: Int,
     ) {
-        button.setOnLongClickListener { pickUp(it, position) }
+        // With nothing to move or close, the long press is not taken and the release runs the tile.
+        button.setOnLongClickListener { (onMove != null || isClosable(tile.tag)) && pickUp(it, position) }
         val earlier =
             AccessibilityNodeInfo.AccessibilityAction(
                 R.id.action_move_earlier,
@@ -562,8 +569,8 @@ class Deck(
                 ) {
                     super.onInitializeAccessibilityNodeInfo(host, info)
                     info.className = Button::class.java.name
-                    if (position > 0) info.addAction(earlier)
-                    if (position < tiles.size - 1) info.addAction(later)
+                    if (onMove != null && position > 0) info.addAction(earlier)
+                    if (onMove != null && position < tiles.size - 1) info.addAction(later)
                     if (isClosable(tile.tag)) info.addAction(dismiss)
                 }
 
@@ -582,7 +589,7 @@ class Deck(
                             R.id.action_move_later -> position + 1
                             else -> return super.performAccessibilityAction(host, action, args)
                         }
-                    if (to in tiles.indices) onMove(position, to)
+                    if (to in tiles.indices) onMove?.invoke(position, to)
                     return true
                 }
             }
@@ -606,7 +613,7 @@ class Deck(
         // A cancel from above (a call coming in, the window losing focus) sends everything back home.
         when (event.actionMasked) {
             MotionEvent.ACTION_MOVE -> {
-                follow(held, event.x, event.y)
+                if (onMove != null) follow(held, event.x, event.y)
             }
 
             MotionEvent.ACTION_UP -> {
@@ -777,7 +784,7 @@ class Deck(
             .withEndAction {
                 view.background = null
                 (view.parent as? View)?.translationZ = 0f
-                if (to != held.home) onMove(held.home, to)
+                if (to != held.home) onMove?.invoke(held.home, to)
             }
     }
 

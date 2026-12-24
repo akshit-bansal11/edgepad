@@ -187,8 +187,8 @@ class ControlSurface(
     internal val captionHit = RectF()
     internal var pressedCaption = false
 
-    /** Told when a tap on the pill brought the dials back, so the Controls switch that hid them reads off. */
-    var onDialsRestored: (() -> Unit)? = null
+    /** Told when the Focus gesture or a tap on the pill hid or showed things, so the activity's switches match. */
+    var onHiddenChanged: (() -> Unit)? = null
 
     /** How much of the dials, top row and media shows: easing from 0 to 1 when Air mouse ends. */
     internal var chromeAlpha = 1f

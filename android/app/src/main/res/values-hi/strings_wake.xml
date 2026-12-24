@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="wake_laptop">लैपटॉप जगाएँ</string>
-  <string name="wake_waking">जगाया जा रहा है…</string>
-  <string name="wake_no_answer">लैपटॉप ने जवाब नहीं दिया। लैपटॉप पर Edgepad में फ़ोन से जगाना चालू करें; यूज़र गाइड में तरीका दिया है।</string>
+  <string name="wake_waking">जगाने का सिग्नल भेजा गया…</string>
+  <string name="wake_no_answer">अभी कोई जवाब नहीं। फिर कोशिश करें पर टैप करें। लैपटॉप स्लीप से और उसी नेटवर्क पर जागता है; ज़्यादा जानकारी उपयोगकर्ता गाइड में है।</string>
   <string name="uses_wake_key">लैपटॉप का हार्डवेयर पता</string>
   <string name="uses_wake_value">जब कोई लैपटॉप इस फ़ोन को उसे जगाने देता है, तो उसका हार्डवेयर पता उसी लैपटॉप के साथ रखा जाता है और सिर्फ़ आपके Wi-Fi पर जगाने के सिग्नल के लिए इस्तेमाल होता है। «भूल जाएं» इसे हटा देता है।</string>
 </resources>

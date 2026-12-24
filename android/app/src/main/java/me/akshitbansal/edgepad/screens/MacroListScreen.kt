@@ -5,6 +5,7 @@ import android.os.Looper
 import android.widget.LinearLayout
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
+import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.link.MacroFolder
 import me.akshitbansal.edgepad.link.MacroPages
 import me.akshitbansal.edgepad.link.SearchDebounce
@@ -38,6 +39,8 @@ class MacroListScreen(
     private val folders: () -> List<MacroFolder>,
     /** Launch all on a scene: its folder number, 1 up. */
     onScene: (Int) -> Unit,
+    /** Null unless the laptop can list its apps; the empty state then offers it, as the first-15 grid's does. */
+    private val onAddFromLaptop: (() -> Unit)? = null,
     onBack: () -> Unit,
 ) {
     private val perPage = settings.macrosPerPage
@@ -97,7 +100,18 @@ class MacroListScreen(
 
     /** TEXT 54 for the search shown arrived. */
     fun pageArrived() {
-        if (pages.total != drawnCount) draw() else page.refreshLazy()
+        if (pages.total == drawnCount) return page.refreshLazy()
+        draw()
+        // What a search or a folder found is nowhere a screen reader would look by itself.
+        if (pages.query.isNotEmpty() || pages.folder != 0) {
+            page.say(
+                if (pages.total == 0) {
+                    ui.string(R.string.macros_no_match)
+                } else {
+                    ui.string(R.string.macros_results, pages.total)
+                },
+            )
+        }
     }
 
     /** TEXT 5: the laptop's list changed, and its places were let go with it. */
@@ -178,6 +192,22 @@ class MacroListScreen(
                 pages.query.isNotEmpty() || pages.folder != 0 -> R.string.macros_no_match
                 else -> R.string.macros_empty_title
             }
-        macroEmpty(ui, holder, title)
+        val column = macroEmpty(ui, holder, title)
+        // A quick answer replaces "Loading" before it shows, so a search does not flash it on every keystroke.
+        if (title == R.string.macros_loading) {
+            for (at in 0 until holder.childCount) {
+                val part = holder.getChildAt(at)
+                part.alpha = 0f
+                part.postDelayed({ part.alpha = 1f }, LOADING_AFTER_MS)
+            }
+        }
+        if (title != R.string.macros_empty_title) return
+        onAddFromLaptop?.let { open ->
+            column.add(ui.button(ui.string(R.string.apps_add_from_laptop), Ui.Style.FILLED, open), Space.XL)
+        }
+    }
+
+    private companion object {
+        const val LOADING_AFTER_MS = 300L
     }
 }

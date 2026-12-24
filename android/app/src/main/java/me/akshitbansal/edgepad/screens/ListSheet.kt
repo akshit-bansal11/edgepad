@@ -40,7 +40,7 @@ abstract class ListSheet(
             owner.rootWindowInsets?.barsAndCutout()
         val width =
             minOf(
-                owner.width - (bars?.left ?: 0) - (bars?.right ?: 0) - 2 * ui.dp(Space.PAGE),
+                owner.rootView.width - (bars?.left ?: 0) - (bars?.right ?: 0) - 2 * ui.dp(Space.PAGE),
                 ui.dp(MAX_WIDTH_DP),
             )
         val pad = ui.dp(Space.L)

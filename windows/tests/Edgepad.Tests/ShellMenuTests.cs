@@ -30,7 +30,7 @@ public sealed class ShellMenuTests
         gather.Add(["b", "A"], 1, Start.AddMilliseconds(300));
         Assert.Equal(SendGather.Quiet, gather.Due(Start.AddMilliseconds(300)));
         Assert.Equal(TimeSpan.Zero, gather.Due(Start.AddMilliseconds(700)));
-        var (paths, skipped) = gather.Take();
+        var (paths, skipped, over) = gather.Take();
         Assert.Equal(["a", "b"], paths);
         Assert.Equal(1, skipped);
         Assert.True(gather.Empty);
@@ -46,8 +46,8 @@ public sealed class ShellMenuTests
         }
 
         Assert.Equal(TimeSpan.Zero, gather.Due(Start + SendGather.Longest));
-        var (paths, skipped) = gather.Take();
+        var (paths, skipped, over) = gather.Take();
         Assert.Equal(SendPipe.MaxFiles, paths.Count);
-        Assert.Equal(5, skipped);
+        Assert.Equal(5, over);
     }
 }

@@ -273,21 +273,12 @@ public sealed class TransferBlockTests : IDisposable
 
     private void Deliver(Frame sent)
     {
-        switch (wire(sent))
+        var frame = wire(sent);
+        if (frame is XferEnd end)
         {
-            case XferBegin f:
-                receiver.Take(f);
-                break;
-            case XferChunk f:
-                receiver.Take(f);
-                break;
-            case XferEnd f:
-                ends.Add(f);
-                receiver.Take(f);
-                break;
-            case XferStatus f:
-                receiver.Take(f);
-                break;
+            ends.Add(end);
         }
+
+        receiver.Deliver(frame);
     }
 }

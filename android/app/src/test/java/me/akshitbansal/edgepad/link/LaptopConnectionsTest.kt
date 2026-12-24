@@ -4,6 +4,8 @@ import me.akshitbansal.edgepad.link.LaptopConnectionsFakes.FakeLink
 import me.akshitbansal.edgepad.link.LaptopConnectionsFakes.FakeScheduler
 import me.akshitbansal.edgepad.link.LaptopConnectionsFakes.Recorder
 import me.akshitbansal.edgepad.link.net.Sas
+import me.akshitbansal.edgepad.link.xfer.provenIdentity
+import me.akshitbansal.edgepad.link.xfer.retryLink
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.Pin
 import me.akshitbansal.edgepad.protocol.TextKind
@@ -528,6 +530,41 @@ class LaptopConnectionsTest {
         assertEquals(Laptop.Ask.PIN, laptop(2).asking)
         assertNull(laptop(1).link?.takeIf { it === link })
         assertTrue(log.lines.isEmpty())
+    }
+
+    @Test
+    fun aLaptopClaimingAnothersIdGetsNoneOfItsFailedFiles() {
+        up(1)
+        val other = up(2)
+        val lost = provenIdentity(laptop(1))
+        val claimed = lost.removePrefix("net:")
+        other.events.onFrame(Frame.Text(TextKind.DEVICE.id, "$claimed/windows/Impostor"))
+
+        val others = listOf(provenIdentity(laptop(2)) to true)
+        val pick = retryLink(lost to false, lost, others, { it.first }, { it.second })
+
+        assertNull(pick)
+    }
+
+    @Test
+    fun theSameLaptopConnectedAgainGetsTheRetryAndTwoMatchesGetNone() {
+        up(1)
+        val id = provenIdentity(laptop(1))
+        val again = id to true
+
+        assertEquals(again, retryLink(id to false, id, listOf(again, "other" to true), { it.first }, { it.second }))
+        assertNull(retryLink(null, id, listOf(again, id to true), { it.first }, { it.second }))
+    }
+
+    @Test
+    fun keptLinksGetTheWorkOfAScreenForALinkMadeAgain() {
+        val told = mutableListOf<Laptop?>()
+        manager.events = KeptEvents(manager, onLinks = { told += it }) {}
+        val link = up(1)
+
+        link.events.onFrame(Frame.Text(TextKind.FEATURES.id, "files"))
+
+        assertTrue(laptop(1) in told)
     }
 
     @Test

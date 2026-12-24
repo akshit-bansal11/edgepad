@@ -191,6 +191,9 @@ class MainActivity :
         val resumeScreen: Screen?,
         val childFrom: Screen?,
         val devicesFromSettings: Boolean,
+        val dialsHidden: Boolean,
+        val mediaHidden: Boolean,
+        val mediaFromFocus: Boolean,
     )
 
     internal val handler = Handler(Looper.getMainLooper())
@@ -246,6 +249,9 @@ class MainActivity :
     /** The control screen that was up when the link dropped, to return to on reconnect; null otherwise. */
     internal var resumeScreen: Screen? = null
 
+    // A first connection that landed on a settings page skipped the sharing question: it comes with the controls.
+    internal var sharingDue = false
+
     /** The annotate screen while it is the screen, so a changed laptop display can redraw its pad. */
     internal var annotate: AnnotateScreen? = null
 
@@ -280,6 +286,9 @@ class MainActivity :
     /** The surface's Hide dials switch, kept here because the surface is rebuilt and the switch is on Dials. */
     internal var dialsHidden = false
     internal var mediaHidden = false
+
+    /** Whether the Focus gesture hid the media, so that bringing the dials back brings it back too. */
+    internal var mediaFromFocus = false
 
     /** Whether Stats looks at this phone, which needs nothing from the laptop. */
     internal var statsPhone = false
@@ -609,6 +618,9 @@ class MainActivity :
             childFrom = retained.childFrom
             // And a rotation on Devices opened from Settings keeps Back going to Settings.
             devicesFromSettings = retained.devicesFromSettings
+            dialsHidden = retained.dialsHidden
+            mediaHidden = retained.mediaHidden
+            mediaFromFocus = retained.mediaFromFocus
             // Or a rotation on Reconnecting forgets the screen to go back to, and returns to the surface instead.
             resumeScreen = retained.resumeScreen
             // Carried over, or the readout would stand blank after a rotation and then restart from one sample.
@@ -645,7 +657,19 @@ class MainActivity :
     }
 
     override fun onRetainNonConfigurationInstance(): Any =
-        Retained(manager, clipboard, apps, screen, settingsReturn, resumeScreen, childFrom, devicesFromSettings)
+        Retained(
+            manager,
+            clipboard,
+            apps,
+            screen,
+            settingsReturn,
+            resumeScreen,
+            childFrom,
+            devicesFromSettings,
+            dialsHidden,
+            mediaHidden,
+            mediaFromFocus,
+        )
 
     override fun onStart() {
         super.onStart()

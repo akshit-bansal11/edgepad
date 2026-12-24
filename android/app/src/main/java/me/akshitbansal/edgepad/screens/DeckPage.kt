@@ -138,6 +138,13 @@ class DeckPage(
         render()
     }
 
+    /** Has a screen reader say [words] through the bar, which is a polite live region and outlives every rebuild. */
+    fun say(words: String) {
+        // Cleared first, so the same words twice running are still a change, and are read out again.
+        bar.stateDescriptionCompat = null
+        bar.stateDescriptionCompat = words
+    }
+
     /** Draws the pages near the one showing again, from the same tiles: places that arrived since show up. */
     fun refreshLazy() = fillNear()
 
@@ -183,7 +190,7 @@ class DeckPage(
             return
         }
         holder.gravity = Gravity.NO_GRAVITY
-        val (across, down) = room ?: return
+        val across = room?.first ?: return
         if (lazy) {
             drawLazy(across)
             return
@@ -299,7 +306,8 @@ class DeckPage(
                 down - ui.dp(Space.XL),
                 range.mapNotNull(tileAt),
                 labels,
-                onMove = { _, _ -> fillNear() },
+                // The paged list is in the laptop's order: no drag and no Move here.
+                onMove = null,
                 onTap = onTap,
                 slots = perPage ?: lazyCount,
                 rows = rows.takeUnless { keyboardUp },

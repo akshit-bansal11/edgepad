@@ -5,8 +5,8 @@ import me.akshitbansal.edgepad.link.xfer.XferFailure
 import me.akshitbansal.edgepad.link.xfer.XferPhase
 import me.akshitbansal.edgepad.link.xfer.XferSnapshot
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
-import java.util.Locale
 
 class XferCardTest {
     private val base = XferSnapshot.IDLE
@@ -33,6 +33,10 @@ class XferCardTest {
         assertEquals(held, buttonsOf(running.copy(paused = true)))
         val failedSend = running.copy(phase = XferPhase.FINISHED, failed = failed(1))
         assertEquals(CardButtons(hold = false, resume = false, stop = false, retry = true), buttonsOf(failedSend))
+        // No laptop to send to, or only files that are too big: no button that cannot work.
+        assertFalse(buttonsOf(failedSend, canRetry = false).retry)
+        val tooBig = failedSend.copy(failed = listOf(XferFailed("a", XferFailure.TOO_BIG)))
+        assertFalse(buttonsOf(tooBig).retry)
         val received = failedSend.copy(sending = false)
         assertEquals(CardButtons(hold = false, resume = false, stop = false, retry = false), buttonsOf(received))
     }
@@ -43,20 +47,6 @@ class XferCardTest {
         assertEquals(true, showsCount(running))
         assertEquals(false, showsCount(running.copy(total = 1)))
         assertEquals(false, showsCount(running.copy(index = 0)))
-    }
-
-    @Test
-    fun sizesShowTheUnitOnceWhenShared() {
-        assertEquals("12.4" to "48 MB", sizesOf(12_400_000, 48_000_000, Locale.US))
-        assertEquals("980 KB" to "1.2 GB", sizesOf(980_000, 1_200_000_000, Locale.US))
-        assertEquals("0" to "512 B", sizesOf(0, 512, Locale.US))
-    }
-
-    @Test
-    fun batchFormMatchesTheDetail() {
-        // "2 of 5 · 12.4 of 48 MB": the count is the pattern's, the figures are sizesOf's.
-        val (sent, size) = sizesOf(12_400_000, 48_000_000, Locale.US)
-        assertEquals("2 of 5 · $sent of $size", "%1\$d of %2\$d · %3\$s".format(2, 5, "$sent of $size"))
     }
 
     @Test

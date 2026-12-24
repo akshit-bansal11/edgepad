@@ -124,6 +124,7 @@
   <string name="forget_key_failed">Der Kopplungscode konnte nicht gelöscht werden.</string>
   <string name="reconnect_automatically">Automatisch verbinden</string>
   <string name="stay_connected">Im Hintergrund verbunden bleiben</string>
+  <string name="stay_connected_off_note">Dateiübertragungen können fehlschlagen, wenn du die App verlässt.</string>
   <string name="link_channel">Verbindung</string>
   <string name="link_notice">Verbunden mit %1$s</string>
   <plurals name="link_notice_more">
@@ -137,7 +138,7 @@
   <string name="clipboard_share">Zwischenablage teilen</string>
   <string name="clipboard_share_caption">Auf dem einen Gerät kopieren, auf dem anderen einfügen: Text und Bilder. Um vom Handy zu senden, kopiere und kehre dann zu Edgepad zurück.</string>
   <string name="sharing_title">Vor dem Start</string>
-  <string name="sharing_body">Beides ist aus, bis du es einschaltest. Du kannst es später in den Systemeinstellungen ändern.</string>
+  <string name="sharing_body">Das Teilen der Zwischenablage ist aus, Verbunden bleiben ist an. Du kannst beides später in den Systemeinstellungen ändern.</string>
   <string name="sharing_continue">Starten</string>
   <string name="corner_top_left">Oben links</string>
   <string name="corner_top_right">Oben rechts</string>
@@ -551,8 +552,7 @@
   <string name="xfer_send">Datei senden</string>
   <string name="xfer_send_folder">Ordner senden</string>
   <string name="xfer_folders_need_both">Unterordner brauchen Edgepad 5.5 auf beiden Geräten.</string>
-  <string name="xfer_folder_too_many">Dieser Ordner hat zu viele Dateien zum Senden</string>
-  <string name="xfer_folder_skipped">Aus diesem Ordner nicht gesendet: %1$d</string>
+  <string name="xfer_folder_skipped">Aus diesem Ordner nicht gesendet: %1$d (nicht lesbar oder Pfad zu lang)</string>
   <string name="xfer_folder_empty">Dieser Ordner hat keine Dateien zum Senden</string>
   <string name="xfer_sending">%1$s wird gesendet · %2$d%%</string>
   <string name="xfer_receiving">%1$s wird empfangen · %2$d%%</string>
@@ -597,12 +597,40 @@
   <string name="xfer_card_a11y">Dateiübertragung</string>
   <string name="xfer_no_laptop">Verbinde zuerst einen Laptop</string>
   <string name="xfer_channel">Dateiübertragungen</string>
+  <string name="xfer_reading_folder">Ordner wird gelesen…</string>
+  <string name="xfer_receive_failed">%1$s konnte nicht empfangen werden</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">Abgelehnt: zu groß oder nicht genug Platz</string>
+  <string name="xfer_why_damaged">Beschädigt angekommen</string>
+  <string name="xfer_why_write_failed">Konnte nicht gespeichert werden; freien Speicher prüfen</string>
+  <string name="xfer_why_busy">Eine andere Dateiübertragung läuft</string>
+  <string name="xfer_why_timed_out">Keine Antwort in der Zeit</string>
+  <string name="xfer_why_link_lost">Die Verbindung wurde getrennt</string>
+  <string name="xfer_why_unreadable">Nicht lesbar</string>
+  <string name="xfer_why_too_big">Zu groß für diese Verbindung</string>
+  <string name="xfer_why_cancelled">Angehalten</string>
+  <string name="xfer_why_not_sent">Nicht begonnen</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="one">Dieser Ordner enthält mehr als %1$d Datei, zu viele zum Senden</item>
+    <item quantity="other">Dieser Ordner enthält mehr als %1$d Dateien, zu viele zum Senden</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="one">%1$d von %2$d Datei empfangen</item>
+    <item quantity="other">%1$d von %2$d Dateien empfangen</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="one">%1$d Datei wurde nicht empfangen</item>
+    <item quantity="other">%1$d Dateien wurden nicht empfangen</item>
+  </plurals>
   <string name="notify_channel">Laptop-Benachrichtigungen</string>
   <string name="notify_setting">Laptop-Benachrichtigungen anzeigen</string>
   <string name="notify_setting_hint">Laptop-Benachrichtigungen brauchen denselben Schalter im Edgepad-Menü des Laptops.</string>
+  <string name="notify_blocked">Android blockiert Benachrichtigungen. Zum Zulassen tippen.</string>
   <string name="phone_notify_setting">Handy-Benachrichtigungen an Laptop senden</string>
   <string name="phone_notify_access">Edgepad braucht Benachrichtigungszugriff; wenn Android ihn sperrt, tippe in den App-Infos von Edgepad auf ⋮ und wähle „Eingeschränkte Einstellungen zulassen“.</string>
   <string name="auto_lock">Laptop sperren, wenn das Handy die Verbindung verliert</string>
+  <string name="macros_results">Gefundene Makros: %1$d</string>
+  <string name="auto_lock_unavailable">Verbinde einen Laptop, der sich selbst sperren kann.</string>
   <string name="whats_new_title">Neuigkeiten</string>
   <string name="whats_new_done">Schließen</string>
   <string name="whats_new_542_looks">Jedes Overlay hat neue Stile, mit eigener Schrift, Größe, Anordnung und Farben.</string>
@@ -610,6 +638,7 @@
   <string name="whats_new_542_qr">Um per QR-Code zu koppeln, schalte zuerst am Laptop „Mit QR-Code koppeln“ ein.</string>
   <string name="macros_all">Alle</string>
   <string name="macros_scene_launch">Alle starten</string>
+  <string name="macros_scene_show">Makros anzeigen</string>
   <string name="macros_scene_chip">Szene %1$s</string>
   <string name="macros_search_hint">Makros durchsuchen</string>
   <string name="macros_scene_icon">Symbol ändern</string>
@@ -617,6 +646,7 @@
   <string name="scene_icon_music">Musik</string>
   <string name="scene_icon_camera">Kamera</string>
   <string name="scene_icon_mail">E-Mail</string>
+  <string name="scene_icon_day">Tag</string>
   <string name="macros_no_match">Keine passenden Makros</string>
   <string name="surface_next_player">Nächster Player</string>
   <string name="surface_previous_player">Vorheriger Player</string>

@@ -44,6 +44,16 @@ class PaletteContrastTest {
     }
 
     @Test
+    fun dimTextPassesOnEveryNeutralFillInBothThemes() {
+        for (folder in listOf("values", "values-night")) {
+            for (ground in listOf("panel", "card", "faint")) {
+                val r = ratio(colour(folder, "dim"), colour(folder, ground))
+                assertTrue("  ", r >= 4.5)
+            }
+        }
+    }
+
+    @Test
     fun theWhiteGlyphPassesOnEverySettingsTileInBothThemes() {
         val white = 0xFFFFFF
         for (folder in listOf("values", "values-night")) {

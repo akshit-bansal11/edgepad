@@ -9,6 +9,7 @@ public sealed class ForegroundNamingTests
     [InlineData(@"C:\Program Files\Google\Chrome\Application\Chrome.EXE", "chrome.exe")]
     [InlineData("notepad.exe", "notepad.exe")]
     [InlineData(@"D:\apps\Code-Insiders_1.exe", "code-insiders_1.exe")]
+    [InlineData(@"C:\Program Files\Adobe\Adobe Premiere Pro.exe", "adobe_premiere_pro.exe")]
     public void TheTokenIsTheLowerCasedFileNameWithoutItsDirectory(string path, string expected) =>
         Assert.Equal(expected, ForegroundNaming.Token(path));
 
@@ -17,11 +18,12 @@ public sealed class ForegroundNamingTests
     [InlineData("chrome.exe", "Chrome", true)] // HW: verify on device
     [InlineData("spotify.exe", "SpotifyAB.SpotifyMusic_x!Spotify", true)]
     [InlineData("chrome.exe", "Spotify.exe", false)]
+    [InlineData("my_player.exe", "My Player.exe", true)]
     public void SameWindowsComparesTheTokenWithThePlayersProgram(string token, string aumid, bool expected) =>
         Assert.Equal(expected, Bluetooth.Session.SameWindows(token, aumid));
 
     [Theory]
-    [InlineData(@"C:\apps\my app.exe")]
+    [InlineData(@"C:\apps\a|b.exe")]
     [InlineData("C:\\apps\\caf\u00e9.exe")]
     [InlineData("")]
     public void AFileNameThatIsNotALegalTokenGivesNone(string path) =>

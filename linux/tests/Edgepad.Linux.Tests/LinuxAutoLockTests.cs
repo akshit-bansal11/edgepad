@@ -10,7 +10,7 @@ public sealed class LinuxAutoLockTests
 {
     private const string Phone = "AA:BB:CC:DD:EE:FF";
 
-    private readonly AutoLockMachine machine = new() { Enabled = true };
+    private readonly AutoLockMachine machine = new(() => 0L) { Enabled = true };
     private readonly LinuxAutoLock autoLock;
     private int shown;
 
@@ -115,12 +115,34 @@ public sealed class LinuxAutoLockTests
     }
 
     [Fact]
-    public void ASuspendJustBeforeSkips()
+    public void ASuspendJustBeforeWaitsAndAnUnlockEndsIt()
     {
         autoLock.Suspending();
         autoLock.Ended(SessionEnd.Lost, Phone);
+        Assert.Equal(AutoLockState.Waiting, machine.State);
+
+        autoLock.ScreenLocked(false);
+        Assert.Equal(AutoLockState.Idle, machine.State);
+    }
+
+    [Fact]
+    public void WithoutSeeingInputASuspendStartsNothing()
+    {
+        var blind = new LinuxAutoLock(machine, () => shown++, () => false);
+        blind.Suspending();
+        blind.Ended(SessionEnd.Lost, Phone);
 
         Assert.Equal(AutoLockState.Idle, machine.State);
+    }
+
+    [Fact]
+    public void ALockedScreenGetsNoCountdown()
+    {
+        autoLock.ScreenLocked(true);
+        autoLock.Ended(SessionEnd.Lost, Phone);
+
+        Assert.Equal(AutoLockState.Idle, machine.State);
+        Assert.Equal(0, shown);
     }
 
     [Fact]

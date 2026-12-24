@@ -15,4 +15,5 @@
   <string name="hid_unsupported">Dieses Handy kann nicht als Bluetooth-Tastatur und -Maus dienen.</string>
   <string name="uses_perm_advertise_title">Geräte in der Nähe (sichtbar)</string>
   <string name="uses_perm_advertise_body">Lässt das Handy zwei Minuten lang finden, wenn du auf „Sichtbar machen“ tippst, damit ein Computer oder Fernseher es als Tastatur und Maus koppeln kann. Wird beim ersten Öffnen dieser Seite gefragt.</string>
+  <string name="hid_no_host">Nicht verbunden. Dein Text bleibt erhalten.</string>
 </resources>

@@ -15,4 +15,5 @@
   <string name="hid_unsupported">이 휴대전화는 블루투스 키보드와 마우스로 작동할 수 없어요.</string>
   <string name="uses_perm_advertise_title">근처 기기 (검색 허용)</string>
   <string name="uses_perm_advertise_body">검색 허용을 탭하면 2분 동안 휴대전화가 검색되어 컴퓨터나 TV가 키보드와 마우스로 페어링할 수 있어요. 그 페이지를 처음 열 때 묻습니다.</string>
+  <string name="hid_no_host">연결되어 있지 않아요. 입력한 텍스트는 그대로 있어요.</string>
 </resources>

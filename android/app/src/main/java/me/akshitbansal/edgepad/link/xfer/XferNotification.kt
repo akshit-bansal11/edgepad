@@ -140,6 +140,18 @@ class XferNotification(
         post(title, ongoing = false)
     }
 
+    /** Says [failed] files of an older batch did not go, beside the newer batch's notification and not over it. */
+    fun missed(failed: Int) {
+        val title = context.resources.getQuantityString(R.plurals.xfer_card_not_sent, failed, failed)
+        post(title, ongoing = false, tag = MISSED_TAG)
+    }
+
+    /** Says how many files arrived beside another laptop's batch, in one notification updated in place. */
+    fun gotBeside(count: Int) {
+        val title = context.resources.getQuantityString(R.plurals.xfer_card_received, count, count)
+        post(title, ongoing = false, tag = RECEIVED_TAG)
+    }
+
     /** Replaces the bar with the outcome: saved, or failed. A file received names its [openTop] folder, to open. */
     fun finish(
         name: String,
@@ -155,9 +167,10 @@ class XferNotification(
         ongoing: Boolean,
         percent: Int = 0,
         openTop: String? = null,
+        tag: String = TAG,
     ) {
         // The end of a batch lets go of any hold.
-        if (!ongoing) paused = false
+        if (!ongoing && tag == TAG) paused = false
         val notifications = context.getSystemService(NotificationManager::class.java) ?: return
         if (!Notifications.canPost(context, notifications)) return
         notifications.createNotificationChannel(
@@ -207,12 +220,14 @@ class XferNotification(
                 builder.addAction(Notification.Action.Builder(icon, label, it).build())
             }
         }
-        notifications.notify(TAG, NOTICE_ID, builder.build())
+        notifications.notify(tag, NOTICE_ID, builder.build())
     }
 
     private companion object {
         const val CHANNEL = "xfer"
         const val TAG = "xfer"
+        const val MISSED_TAG = "xfer-missed"
+        const val RECEIVED_TAG = "xfer-received"
 
         /** With a tag of its own, so the same id as another notice cannot collide. */
         const val NOTICE_ID = 5

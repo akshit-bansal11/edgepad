@@ -187,6 +187,12 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>De instelling kon niet worden opgeslagen, dus er is niets gewijzigd. In het logboek staat de reden.</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>Windows liet Edgepad het item in het rechtsklikmenu niet verwijderen. De reden staat in het logboek.</value>
+  </data>
+  <data name="Error_NotifyRefused" xml:space="preserve">
+    <value>Windows heeft Edgepad geen toegang tot meldingen gegeven, dus worden ze niet naar de telefoon gestuurd.</value>
+  </data>
   <data name="Security_Title" xml:space="preserve">
     <value>Beveiliging</value>
   </data>
@@ -335,7 +341,7 @@
     <value>De twee pincodes zijn niet gelijk.</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>Knoppen op het macroscherm van je telefoon, maximaal 15. De telefoon stuurt het nummer van een knop, nooit een programma, dus hij kan alleen uitvoeren wat je hier toevoegt. Met Alt+Pijl-omhoog en Alt+Pijl-omlaag wijzig je de volgorde van de knoppen.</value>
+    <value>Knoppen op het macroscherm van je telefoon, maximaal {0}. De telefoon stuurt het nummer van een knop, nooit een programma, dus hij kan alleen uitvoeren wat je hier toevoegt. Met Alt+Pijl-omhoog en Alt+Pijl-omlaag wijzig je de volgorde van de knoppen.</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>Nog geen macro’s</value>
@@ -417,6 +423,15 @@
   </data>
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>“{0}” heeft niets om te openen. Kies wat het opent, of verwijder het.</value>
+  </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>“{0}” heeft geen toetsencombinatie. Druk op de toetsen of verwijder het.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>“{0}” heeft geen tekst. Voer in wat het moet typen, of verwijder het.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>“{0}” heeft geen opdracht. Voer de opdracht in of verwijder het.</value>
   </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>Opslaan</value>
@@ -562,6 +577,15 @@
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} is van de telefoon aangekomen.</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>Van de telefoon ontvangen bestanden: {0}.</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>{0} van de telefoon is niet ontvangen.</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>Niet ontvangen bestanden van de telefoon: {0}.</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Installeren</value>
   </data>
@@ -672,6 +696,9 @@
   </data>
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>Start eerst Edgepad en stuur de bestanden daarna opnieuw.</value>
+  </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad draait als administrator. Stuur bestanden via het menu in het systeemvak (Een bestand naar de telefoon sturen) of start het normaal opnieuw.</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Deze laptop heeft geen netwerkadres. Verbind hem met wifi en probeer het opnieuw.</value>
@@ -932,6 +959,9 @@
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>Neerzet&amp;cirkel</value>
   </data>
+  <data name="Menu_SendToPhoneMenu" xml:space="preserve">
+    <value>Naar telefoon sturen in rechtsklikmenu</value>
+  </data>
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Naar {0} sturen</value>
   </data>
@@ -952,5 +982,8 @@
   </data>
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Naar telefoon sturen met Edgepad</value>
+  </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>Een map mag maximaal {0} bestanden bevatten.</value>
   </data>
 </root>

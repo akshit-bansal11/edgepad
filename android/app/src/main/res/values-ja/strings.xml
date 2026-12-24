@@ -123,6 +123,7 @@
   <string name="forget_key_failed">ペアリングコードを消去できませんでした。</string>
   <string name="reconnect_automatically">自動で再接続</string>
   <string name="stay_connected">バックグラウンドでも接続を維持</string>
+  <string name="stay_connected_off_note">アプリを離れると、ファイル転送に失敗することがあります。</string>
   <string name="link_channel">接続</string>
   <string name="link_notice">%1$sに接続中</string>
   <plurals name="link_notice_more">
@@ -135,7 +136,7 @@
   <string name="clipboard_share">クリップボードを共有</string>
   <string name="clipboard_share_caption">一方でコピーして、もう一方で貼り付けます。テキストと画像に対応しています。このスマホから送るには、コピーしてからEdgepadに戻ってください。</string>
   <string name="sharing_title">はじめに</string>
-  <string name="sharing_body">どちらも、選ぶまではオフです。あとからシステム設定で変更できます。</string>
+  <string name="sharing_body">クリップボードの共有はオフ、接続の維持はオンです。あとからシステム設定で変更できます。</string>
   <string name="sharing_continue">開始</string>
   <string name="corner_top_left">左上</string>
   <string name="corner_top_right">右上</string>
@@ -550,8 +551,7 @@
   <string name="xfer_send">ファイルを送信</string>
   <string name="xfer_send_folder">フォルダーを送信</string>
   <string name="xfer_folders_need_both">サブフォルダーには、両方の端末で Edgepad 5.5 が必要です。</string>
-  <string name="xfer_folder_too_many">このフォルダーはファイルが多すぎて送信できません</string>
-  <string name="xfer_folder_skipped">このフォルダーから送信されなかった項目: %1$d</string>
+  <string name="xfer_folder_skipped">このフォルダーから送信されなかった項目: %1$d（読み取れないか、パスが長すぎます）</string>
   <string name="xfer_folder_empty">このフォルダーには送信できるファイルがありません</string>
   <string name="xfer_sending">%1$s を送信中 · %2$d%%</string>
   <string name="xfer_receiving">%1$s を受信中 · %2$d%%</string>
@@ -588,12 +588,37 @@
   <string name="xfer_card_a11y">ファイル転送</string>
   <string name="xfer_no_laptop">先にノートPCに接続してください</string>
   <string name="xfer_channel">ファイル転送</string>
+  <string name="xfer_reading_folder">フォルダーを読み込んでいます…</string>
+  <string name="xfer_receive_failed">%1$s を受信できませんでした</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">拒否されました: 大きすぎるか、空き容量が足りません</string>
+  <string name="xfer_why_damaged">破損して届きました</string>
+  <string name="xfer_why_write_failed">保存できませんでした。空き容量を確認してください</string>
+  <string name="xfer_why_busy">別のファイル転送を実行中です</string>
+  <string name="xfer_why_timed_out">時間内に応答がありませんでした</string>
+  <string name="xfer_why_link_lost">接続が切れました</string>
+  <string name="xfer_why_unreadable">読み取れません</string>
+  <string name="xfer_why_too_big">この接続には大きすぎます</string>
+  <string name="xfer_why_cancelled">停止しました</string>
+  <string name="xfer_why_not_sent">開始されませんでした</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="other">このフォルダーには %1$d 個を超えるファイルがあり、多すぎて送信できません</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="other">%2$d 件中 %1$d 件を受信しました</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="other">%1$d 件のファイルを受信できませんでした</item>
+  </plurals>
   <string name="notify_channel">ノートPCの通知</string>
   <string name="notify_setting">ノートPCの通知を表示</string>
   <string name="notify_setting_hint">ノートPCの通知には、ノートPCのEdgepadメニューでも同じスイッチをオンにする必要があります。</string>
+  <string name="notify_blocked">Android が通知をブロックしています。タップして許可してください。</string>
   <string name="phone_notify_setting">スマホの通知をノートPCに送る</string>
   <string name="phone_notify_access">Edgepadには通知へのアクセスが必要で、Androidにブロックされた場合はEdgepadのアプリ情報で⋮をタップし「制限付き設定を許可」を選びます。</string>
   <string name="auto_lock">スマホの接続が切れたらノートPCをロック</string>
+  <string name="macros_results">見つかったマクロ: %1$d</string>
+  <string name="auto_lock_unavailable">自分でロックできるノートパソコンに接続してください。</string>
   <string name="whats_new_title">新機能</string>
   <string name="whats_new_done">閉じる</string>
   <string name="whats_new_542_looks">すべてのオーバーレイに新しいスタイルが加わりました。フォント、サイズ、レイアウト、色をそれぞれ設定できます。</string>
@@ -601,6 +626,7 @@
   <string name="whats_new_542_qr">QRコードでペアリングするには、まずノートPCで「QRコードでペアリング」をオンにしてください。</string>
   <string name="macros_all">すべて</string>
   <string name="macros_scene_launch">すべて起動</string>
+  <string name="macros_scene_show">マクロを表示</string>
   <string name="macros_scene_chip">シーン %1$s</string>
   <string name="macros_search_hint">マクロを検索</string>
   <string name="macros_scene_icon">アイコンを変更</string>
@@ -608,6 +634,7 @@
   <string name="scene_icon_music">音楽</string>
   <string name="scene_icon_camera">カメラ</string>
   <string name="scene_icon_mail">メール</string>
+  <string name="scene_icon_day">昼</string>
   <string name="macros_no_match">一致するマクロはありません</string>
   <string name="surface_next_player">次のプレーヤー</string>
   <string name="surface_previous_player">前のプレーヤー</string>

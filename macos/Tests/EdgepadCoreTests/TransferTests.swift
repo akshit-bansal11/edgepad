@@ -47,6 +47,156 @@ final class TransferTests: XCTestCase {
 
     // MARK: Receiving
 
+    func testABigPartIsReadInLaterTurnsWithTheSenderHeld() throws {
+        try FileManager.default.createDirectory(atPath: partial, withIntermediateDirectories: true)
+        XCTAssertTrue(
+            FileManager.default.createFile(atPath: "\(partial)/big.bin.1000.part", contents: Data(count: 100)))
+        var turns: [() -> Void] = []
+        let incoming = TransferReceiver(
+            destination: destination, partialFolder: partial, freeSpace: { _ in Int64.max / 2 },
+            schedule: { delay, work in if delay == 0 { turns.append(work) } }, inlineHashBytes: 0)
+        incoming.reply = { [unowned self] in self.replies.append($0) }
+
+        XCTAssertTrue(incoming.take(begin: 1, size: 1000, name: "big.bin"))
+        XCTAssertEqual(replies.count, 1)
+        XCTAssertTrue(incoming.holding)
+        XCTAssertTrue(incoming.take(chunk: 1, offset: 100, data: [1, 2, 3]))
+        XCTAssertEqual(replies.count, 1)
+        while !turns.isEmpty { turns.removeFirst()() }
+
+        XCTAssertEqual(replies.count, 3)
+        XCTAssertFalse(incoming.holding)
+    }
+
+    func testABigFileIsSavedOffTheMainThreadAndNothingStopsItThere() throws {
+        var saves: [() -> Void] = []
+        let incoming = TransferReceiver(
+            destination: destination, partialFolder: partial, freeSpace: { _ in Int64.max / 2 },
+            schedule: { _, _ in }, inlineHashBytes: 0, background: { saves.append($0) }, foreground: { $0() })
+        incoming.reply = { [unowned self] in self.replies.append($0) }
+        let body = Array("hello".utf8)
+        _ = incoming.take(begin: 1, size: 5, name: "a.txt")
+        _ = incoming.take(chunk: 1, offset: 0, data: body)
+        _ = incoming.take(end: 1, sha256: sha(body))
+
+        XCTAssertTrue(incoming.holding)
+        XCTAssertFalse(incoming.cancel())
+        XCTAssertFalse(incoming.pause())
+        incoming.end()
+        XCTAssertEqual(replies, [status(1, .ready)])
+
+        saves.removeFirst()()
+
+        XCTAssertEqual(replies.last, status(1, .saved, 5))
+        XCTAssertFalse(incoming.busy)
+    }
+
+    func testACancelDuringTheSaveKeepsTheFileAndTheNextBeginWaitsForItsEnd() throws {
+        for (begin, linkEnds) in [(false, false), (true, false), (true, true)] {
+            var saves: [() -> Void] = []
+            let incoming = TransferReceiver(
+                destination: destination, partialFolder: partial, freeSpace: { _ in Int64.max / 2 },
+                schedule: { _, _ in }, inlineHashBytes: 0, background: { saves.append($0) }, foreground: { $0() })
+            incoming.reply = { [unowned self] in self.replies.append($0) }
+            let body = Array("hello".utf8)
+            _ = incoming.take(begin: 1, size: 5, name: "c.txt")
+            _ = incoming.take(chunk: 1, offset: 0, data: body)
+            _ = incoming.take(end: 1, sha256: sha(body))
+            replies = []
+
+            _ = incoming.take(status: XferCode.cancelled.rawValue, id: 1)
+            if begin {
+                _ = incoming.take(begin: 2, size: 10, name: "next.txt")
+                XCTAssertEqual(replies, [status(2, .paused)])
+            }
+            if linkEnds {
+                incoming.end()
+            }
+            replies = []
+            // The save is the last work handed over: the purge of an existing destination can come first.
+            saves.removeLast()()
+
+            XCTAssertTrue(FileManager.default.fileExists(atPath: "\(destination)/c.txt"))
+            let held = begin && !linkEnds ? [status(2, .resume), status(2, .ready)] : []
+            XCTAssertEqual(replies, [status(1, .saved, 5)] + held)
+            if begin && !linkEnds {
+                let next = Array("0123456789".utf8)
+                _ = incoming.take(chunk: 2, offset: 0, data: next)
+                _ = incoming.take(end: 2, sha256: sha(next))
+                saves.removeLast()()
+                XCTAssertTrue(FileManager.default.fileExists(atPath: "\(destination)/next.txt"))
+            }
+            incoming.end()
+        }
+    }
+
+    func testOnlyOurOwnStaleCopiesAreClearedInTheBackground() throws {
+        let folder = root.appendingPathComponent("left-over").path
+        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        let stale = "\(folder)/a\(TransferReceiver.temporaryExtension)"
+        let theirs = "\(folder)/c.part"
+        let old = Date(timeIntervalSinceNow: -TransferLimits.partialKept - 3600)
+        for path in [stale, theirs] {
+            XCTAssertTrue(FileManager.default.createFile(atPath: path, contents: Data([1])))
+            try FileManager.default.setAttributes([.modificationDate: old], ofItemAtPath: path)
+        }
+        var work: [() -> Void] = []
+
+        _ = TransferReceiver(destination: folder, partialFolder: partial, background: { work.append($0) })
+        XCTAssertTrue(FileManager.default.fileExists(atPath: stale))
+        work.removeFirst()()
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: stale))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: theirs))
+        _ = TransferReceiver(destination: folder, partialFolder: partial, background: { work.append($0) })
+        XCTAssertTrue(work.isEmpty)
+    }
+
+    /// A receiver whose part is "on another volume" than the destination; the copy's own rename is the real one.
+    private func acrossVolumes(copy: ((String, String) throws -> Void)? = nil) -> TransferReceiver {
+        let parts = partial
+        let incoming = TransferReceiver(
+            destination: destination, partialFolder: partial, freeSpace: { _ in Int64.max / 2 },
+            schedule: { _, _ in },
+            rename: { from, to in
+                try !from.hasPrefix(parts) && TransferReceiver.renameWithoutCopy(from, to)
+            },
+            copy: copy)
+        incoming.reply = { [unowned self] in self.replies.append($0) }
+        return incoming
+    }
+
+    func testACopyToAnotherVolumeThatFailsLeavesNoNameAndKeepsThePart() throws {
+        let body = Array("hello".utf8)
+        let incoming = acrossVolumes { _, to in
+            _ = FileManager.default.createFile(atPath: to, contents: Data([1]))
+            throw CocoaError(.fileWriteOutOfSpace)
+        }
+        _ = incoming.take(begin: 1, size: 5, name: "a.txt")
+        _ = incoming.take(chunk: 1, offset: 0, data: body)
+        _ = incoming.take(end: 1, sha256: sha(body))
+
+        XCTAssertEqual(replies.last, status(1, .writeFailed))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: destination), [])
+        XCTAssertEqual(FileManager.default.contents(atPath: "\(partial)/a.txt.5.part"), Data(body))
+    }
+
+    func testACopyToAnotherVolumeNeverOverwritesAndRemovesThePart() throws {
+        let body = Array("hello".utf8)
+        try FileManager.default.createDirectory(atPath: destination, withIntermediateDirectories: true)
+        XCTAssertTrue(FileManager.default.createFile(atPath: "\(destination)/a.txt", contents: Data("mine".utf8)))
+        let incoming = acrossVolumes()
+        _ = incoming.take(begin: 1, size: 5, name: "a.txt")
+        _ = incoming.take(chunk: 1, offset: 0, data: body)
+        _ = incoming.take(end: 1, sha256: sha(body))
+
+        XCTAssertEqual(replies.last, status(1, .saved, 5))
+        XCTAssertEqual(FileManager.default.contents(atPath: "\(destination)/a.txt"), Data("mine".utf8))
+        XCTAssertEqual(FileManager.default.contents(atPath: "\(destination)/a (1).txt"), Data(body))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: destination).count, 2)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: partial), [])
+    }
+
     func testAFileArrivesWholeIsCheckedAndSavedUnderItsOwnName() throws {
         let body = Array("hello".utf8)
         let incoming = receiver()
@@ -297,6 +447,7 @@ final class TransferTests: XCTestCase {
         guard case .xferChunk(_, let first, _)? = sent.dropFirst().first else { return XCTFail("No chunk") }
         XCTAssertEqual(first, 300)
         XCTAssertEqual(sent.last, .xferEnd(id: 1, sha256: sha(body)))
+        XCTAssertTrue(outgoing.holding)
     }
 
     func testAnAnswerForAnotherFileIsNotTaken() throws {
@@ -461,6 +612,8 @@ final class TransferTests: XCTestCase {
         XCTAssertEqual(XferCode.paused.rawValue, 8)
         XCTAssertEqual(XferCode.resume.rawValue, 9)
         XCTAssertEqual(XferCode.timedOut.rawValue, 0xF0)
+        XCTAssertGreaterThan(
+            Double(BulkLink.heldPollsLimit) / 2, TransferLimits.answerTimeout + TransferLimits.saveAllowance(.max))
         XCTAssertEqual(XferCode.sessionEnded.rawValue, 0xF1)
         XCTAssertEqual(TransferLimits.pauseCap, 600)
     }
@@ -470,6 +623,7 @@ final class TransferTests: XCTestCase {
         XCTAssertTrue(outgoing.pause())
         XCTAssertEqual(sent.last, status(1, .paused, 0))
         XCTAssertEqual(senderHeld, [true])
+        XCTAssertTrue(outgoing.holding)
         backlog = 0
         runTicks()
         XCTAssertTrue(chunkOffsets().isEmpty)

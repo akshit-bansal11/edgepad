@@ -113,4 +113,7 @@
 • Kod, bu dizüstünün adını ve ağ adreslerini gösterir.
 Yalnızca kendi dizüstünüzde belirdiğini gördüğünüz bir kodu tarayın.</value>
   </data>
+  <data name="Send_TooManyItems" xml:space="preserve">
+    <value>Bir seferde yalnızca ilk {0} öğe gönderilir. Kalanları bunlardan sonra gönderin.</value>
+  </data>
 </root>

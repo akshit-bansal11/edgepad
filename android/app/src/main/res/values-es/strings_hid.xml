@@ -15,4 +15,5 @@
   <string name="hid_unsupported">Este teléfono no puede funcionar como teclado y ratón Bluetooth.</string>
   <string name="uses_perm_advertise_title">Dispositivos cercanos (visible)</string>
   <string name="uses_perm_advertise_body">Permite que el teléfono se encuentre durante dos minutos cuando tocas Hacer visible, para que un ordenador o una TV lo vincule como teclado y ratón. Se pide la primera vez que abres esa página.</string>
+  <string name="hid_no_host">Sin conexión. Tu texto se conserva.</string>
 </resources>

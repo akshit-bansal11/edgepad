@@ -125,6 +125,7 @@
   <string name="forget_key_failed">De koppelcode kon niet worden gewist.</string>
   <string name="reconnect_automatically">Automatisch opnieuw verbinden</string>
   <string name="stay_connected">Op de achtergrond verbonden blijven</string>
+  <string name="stay_connected_off_note">Bestandsoverdrachten kunnen mislukken als je de app verlaat.</string>
   <string name="link_channel">Verbinding</string>
   <string name="link_notice">Verbonden met %1$s</string>
   <plurals name="link_notice_more">
@@ -138,7 +139,7 @@
   <string name="clipboard_share">Klembord delen</string>
   <string name="clipboard_share_caption">Kopieer op het ene apparaat, plak op het andere: tekst en afbeeldingen. Om vanaf deze telefoon te versturen kopieer je en ga je terug naar Edgepad.</string>
   <string name="sharing_title">Voor je begint</string>
-  <string name="sharing_body">Beide staan uit tot je ze aanzet. Je kunt dit later wijzigen in Systeeminstellingen.</string>
+  <string name="sharing_body">Klembord delen staat uit en verbonden blijven staat aan. Je kunt dit later wijzigen in Systeeminstellingen.</string>
   <string name="sharing_continue">Starten</string>
   <string name="corner_top_left">Linksboven</string>
   <string name="corner_top_right">Rechtsboven</string>
@@ -552,8 +553,7 @@
   <string name="xfer_send">Bestand verzenden</string>
   <string name="xfer_send_folder">Map verzenden</string>
   <string name="xfer_folders_need_both">Submappen vragen Edgepad 5.5 op beide apparaten.</string>
-  <string name="xfer_folder_too_many">Deze map heeft te veel bestanden om te verzenden</string>
-  <string name="xfer_folder_skipped">Niet verzonden uit deze map: %1$d</string>
+  <string name="xfer_folder_skipped">Niet verzonden uit deze map: %1$d (niet te lezen of pad te lang)</string>
   <string name="xfer_folder_empty">Deze map heeft geen bestanden om te verzenden</string>
   <string name="xfer_sending">%1$s wordt verzonden · %2$d%%</string>
   <string name="xfer_receiving">%1$s wordt ontvangen · %2$d%%</string>
@@ -598,12 +598,40 @@
   <string name="xfer_card_a11y">Bestandsoverdracht</string>
   <string name="xfer_no_laptop">Verbind eerst met een laptop</string>
   <string name="xfer_channel">Bestandsoverdrachten</string>
+  <string name="xfer_reading_folder">Map wordt gelezen…</string>
+  <string name="xfer_receive_failed">%1$s kon niet worden ontvangen</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">Geweigerd: te groot of niet genoeg ruimte</string>
+  <string name="xfer_why_damaged">Beschadigd aangekomen</string>
+  <string name="xfer_why_write_failed">Opslaan mislukt; controleer de vrije ruimte</string>
+  <string name="xfer_why_busy">Er loopt al een andere bestandsoverdracht</string>
+  <string name="xfer_why_timed_out">Geen antwoord op tijd</string>
+  <string name="xfer_why_link_lost">De verbinding is verbroken</string>
+  <string name="xfer_why_unreadable">Kan niet worden gelezen</string>
+  <string name="xfer_why_too_big">Te groot voor deze verbinding</string>
+  <string name="xfer_why_cancelled">Gestopt</string>
+  <string name="xfer_why_not_sent">Niet gestart</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="one">Deze map bevat meer dan %1$d bestand, te veel om te verzenden</item>
+    <item quantity="other">Deze map bevat meer dan %1$d bestanden, te veel om te verzenden</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="one">%1$d van %2$d bestand ontvangen</item>
+    <item quantity="other">%1$d van %2$d bestanden ontvangen</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="one">%1$d bestand is niet ontvangen</item>
+    <item quantity="other">%1$d bestanden zijn niet ontvangen</item>
+  </plurals>
   <string name="notify_channel">Laptopmeldingen</string>
   <string name="notify_setting">Laptopmeldingen tonen</string>
   <string name="notify_setting_hint">Laptopmeldingen hebben dezelfde schakelaar nodig in het Edgepad-menu van de laptop.</string>
+  <string name="notify_blocked">Android blokkeert meldingen. Tik om ze toe te staan.</string>
   <string name="phone_notify_setting">Telefoonmeldingen naar laptop sturen</string>
   <string name="phone_notify_access">Edgepad heeft meldingstoegang nodig; als Android die blokkeert, tik je in de app-info van Edgepad op ⋮ en kies je Beperkte instellingen toestaan.</string>
   <string name="auto_lock">Laptop vergrendelen als de telefoon wegvalt</string>
+  <string name="macros_results">Gevonden macro’s: %1$d</string>
+  <string name="auto_lock_unavailable">Verbind een laptop die zichzelf kan vergrendelen.</string>
   <string name="whats_new_title">Nieuw</string>
   <string name="whats_new_done">Sluiten</string>
   <string name="whats_new_542_looks">Elke overlay heeft nieuwe stijlen, met een eigen lettertype, grootte, indeling en kleuren.</string>
@@ -611,6 +639,7 @@
   <string name="whats_new_542_qr">Om te koppelen met een QR-code, zet je eerst op de laptop “Koppelen met een QR-code” aan.</string>
   <string name="macros_all">Alle</string>
   <string name="macros_scene_launch">Alles starten</string>
+  <string name="macros_scene_show">Macro’s tonen</string>
   <string name="macros_scene_chip">Scène %1$s</string>
   <string name="macros_search_hint">Macro’s zoeken</string>
   <string name="macros_scene_icon">Pictogram wijzigen</string>
@@ -618,6 +647,7 @@
   <string name="scene_icon_music">Muziek</string>
   <string name="scene_icon_camera">Camera</string>
   <string name="scene_icon_mail">E-mail</string>
+  <string name="scene_icon_day">Dag</string>
   <string name="macros_no_match">Geen macro’s gevonden</string>
   <string name="surface_next_player">Volgende speler</string>
   <string name="surface_previous_player">Vorige speler</string>

@@ -245,6 +245,18 @@ internal sealed class TransferSender(
         return true;
     }
 
+    /// <summary>Whether the transfer socket is quiet on purpose: the file is held by either end, or END has gone and the phone is saving.</summary>
+    public bool Held
+    {
+        get
+        {
+            lock (gate)
+            {
+                return sending && (heldSince is not null || endSent);
+            }
+        }
+    }
+
     // Under the gate: when a hold began, or null when none holds.
     private void Touch() => heldSince = paused || peerPaused ? heldSince ?? now() : null;
 
@@ -421,7 +433,7 @@ internal sealed class TransferSender(
 
                 SetEndSent(true);
                 send(new XferEnd(id, sum));
-                if (Await(() => resendAt is not null, id, size, cancel) is { } done)
+                if (Await(() => resendAt is not null, id, size, cancel, TransferLimits.SaveAllowance(size)) is { } done)
                 {
                     return done;
                 }
@@ -621,9 +633,10 @@ internal sealed class TransferSender(
     /// Null when <paramref name="ready"/> holds and nothing has ended the transfer; otherwise how it ended. With a condition
     /// that never holds this waits for the peer's final answer, or the timeout.
     /// </summary>
-    private XferCode? Await(Func<bool> ready, byte id, ulong at, CancellationToken cancel)
+    private XferCode? Await(Func<bool> ready, byte id, ulong at, CancellationToken cancel, TimeSpan extra = default)
     {
-        var deadline = now() + (long)timeout.TotalMilliseconds;
+        var wait = (long)(timeout + extra).TotalMilliseconds;
+        var deadline = now() + wait;
         var timedOut = false;
         lock (gate)
         {
@@ -655,7 +668,7 @@ internal sealed class TransferSender(
                         return XferCode.Cancelled;
                     }
 
-                    deadline = tick + (long)timeout.TotalMilliseconds;
+                    deadline = tick + wait;
                 }
 
                 if (tick >= deadline)

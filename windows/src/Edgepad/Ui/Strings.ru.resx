@@ -186,6 +186,12 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>Не удалось сохранить параметр, ничего не изменено. Причина указана в журнале.</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>Windows не позволила Edgepad удалить пункт контекстного меню. Причина указана в журнале.</value>
+  </data>
+  <data name="Error_NotifyRefused" xml:space="preserve">
+    <value>Windows не разрешила Edgepad читать уведомления, поэтому они не отправляются на телефон.</value>
+  </data>
   <data name="Security_Title" xml:space="preserve">
     <value>Безопасность</value>
   </data>
@@ -354,7 +360,7 @@
     <value>PIN-коды не совпадают.</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>Кнопки на экране макросов вашего телефона, до 15. Телефон отправляет номер кнопки, а не программу, поэтому может запустить только то, что вы добавили здесь. Alt+↑ и Alt+↓ меняют порядок кнопок.</value>
+    <value>Кнопки на экране макросов вашего телефона, до {0}. Телефон отправляет номер кнопки, а не программу, поэтому может запустить только то, что вы добавили здесь. Alt+↑ и Alt+↓ меняют порядок кнопок.</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>Макросов пока нет</value>
@@ -436,6 +442,15 @@
   </data>
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>Макрос «{0}»: нечего открывать. Укажите, что он открывает, или удалите его.</value>
+  </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>«{0}»: нет сочетания клавиш. Нажмите нужные клавиши или удалите макрос.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>«{0}»: нет текста. Введите, что печатать, или удалите макрос.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>«{0}»: нет команды. Введите команду или удалите макрос.</value>
   </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>Сохранить</value>
@@ -581,6 +596,15 @@
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>Файл {0} получен с телефона.</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>Получено файлов с телефона: {0}.</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>Файл {0} с телефона не получен.</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>Не получено файлов с телефона: {0}.</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Установить</value>
   </data>
@@ -691,6 +715,9 @@
   </data>
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>Сначала запустите Edgepad, затем отправьте файлы снова.</value>
+  </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad запущен от имени администратора: отправляйте файлы из его меню в области уведомлений (Отправить файл на телефон) или перезапустите его обычным образом.</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>У этого ноутбука нет сетевого адреса. Подключите его к Wi-Fi и повторите попытку.</value>
@@ -951,6 +978,9 @@
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>&amp;Круг для перетаскивания</value>
   </data>
+  <data name="Menu_SendToPhoneMenu" xml:space="preserve">
+    <value>«Отправить на телефон» в контекстном меню</value>
+  </data>
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Отправить на {0}</value>
   </data>
@@ -971,5 +1001,8 @@
   </data>
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Отправить на телефон через Edgepad</value>
+  </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>В папке может быть не более {0} файлов.</value>
   </data>
 </root>

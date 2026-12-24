@@ -186,6 +186,12 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>Le paramètre n’a pas pu être enregistré, donc rien n’a été modifié. Le journal en donne la raison.</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>Windows n’a pas laissé Edgepad retirer l’élément du menu clic droit. Le journal en donne la raison.</value>
+  </data>
+  <data name="Error_NotifyRefused" xml:space="preserve">
+    <value>Windows n’a pas autorisé Edgepad à lire les notifications : elles ne sont pas envoyées au téléphone.</value>
+  </data>
   <data name="Security_Title" xml:space="preserve">
     <value>Sécurité</value>
   </data>
@@ -354,7 +360,7 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
     <value>Les deux codes PIN ne sont pas identiques.</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>Boutons de l’écran des macros de votre téléphone, 15 au maximum. Le téléphone envoie le numéro d’un bouton, jamais un programme, il ne peut donc lancer que ce que vous ajoutez ici. Alt+Haut et Alt+Bas réorganisent les boutons.</value>
+    <value>Boutons de l’écran des macros de votre téléphone, {0} au maximum. Le téléphone envoie le numéro d’un bouton, jamais un programme, il ne peut donc lancer que ce que vous ajoutez ici. Alt+Haut et Alt+Bas réorganisent les boutons.</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>Aucune macro</value>
@@ -436,6 +442,15 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   </data>
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>« {0} » n’ouvre rien. Choisissez ce qu’elle ouvre, ou supprimez-la.</value>
+  </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>« {0} » n’a aucune combinaison de touches. Appuyez sur ses touches ou supprimez-la.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>« {0} » n’a aucun texte. Saisissez ce qu’elle doit taper ou supprimez-la.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>« {0} » n’a aucune commande. Saisissez la commande ou supprimez-la.</value>
   </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>Enregistrer</value>
@@ -581,6 +596,15 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>{0} est arrivé depuis le téléphone.</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>Fichiers reçus du téléphone : {0}.</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>{0} n’a pas été reçu du téléphone.</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>Fichiers du téléphone non reçus : {0}.</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>Installer</value>
   </data>
@@ -691,6 +715,9 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   </data>
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>Lancez d’abord Edgepad, puis renvoyez les fichiers.</value>
+  </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad s'exécute en tant qu'administrateur : envoyez les fichiers depuis son menu dans la zone de notification (Envoyer un fichier au téléphone) ou redémarrez-le normalement.</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>Cet ordinateur n’a pas d’adresse réseau. Connectez-le au Wi-Fi et réessayez.</value>
@@ -951,6 +978,9 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>&amp;Cercle de dépôt</value>
   </data>
+  <data name="Menu_SendToPhoneMenu" xml:space="preserve">
+    <value>Envoyer au téléphone dans le menu clic droit</value>
+  </data>
   <data name="Drop_SendTo" xml:space="preserve">
     <value>Envoyer à {0}</value>
   </data>
@@ -971,5 +1001,8 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   </data>
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>Envoyer au téléphone avec Edgepad</value>
+  </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>Un dossier peut contenir au plus {0} fichiers.</value>
   </data>
 </root>

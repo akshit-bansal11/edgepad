@@ -30,10 +30,26 @@ final class MediaServicesTests: XCTestCase {
         XCTAssertEqual(MediaServices.name(host: "example.org", title: "Netflix trailer"), "Netflix")
     }
 
-    func testASocialSiteNeverNamesATab() {
-        XCTAssertEqual(MediaServices.streamingName(host: "www.netflix.com", title: ""), "Netflix")
-        for host in ["www.instagram.com", "facebook.com", "www.linkedin.com", "x.com"] {
-            XCTAssertNil(MediaServices.streamingName(host: host, title: "Netflix"), host)
+    func testASocialSiteNamesATabOnlyOnAVideoPage() {
+        func name(_ host: String, _ path: String, title: String = "Netflix") -> String? {
+            MediaServices.streamingName(host: host, path: path, title: title)
+        }
+        XCTAssertEqual(name("www.netflix.com", "/watch/1", title: ""), "Netflix")
+        for path in ["/reel/abc", "/reels/", "/reels", "/Reel/abc/"] {
+            XCTAssertEqual(name("www.instagram.com", path), "Instagram", path)
+        }
+        for path in ["/reel/1", "/watch", "/watch/"] {
+            XCTAssertEqual(name("WWW.Facebook.com", path), "Facebook", path)
+        }
+        for path in ["", "/", "/p/abc", "/reelz/1", "/myreel", "/someone/reel/1", "/watchparty"] {
+            XCTAssertNil(name("www.instagram.com", path), path)
+            XCTAssertNil(name("facebook.com", path), path)
+        }
+        for host in ["www.linkedin.com", "x.com"] {
+            XCTAssertNil(name(host, "/reel/1"), host)
+        }
+        for host in ["instagram.com.evil.example", "notinstagram.com", "example.org"] {
+            XCTAssertNil(name(host, "/reel/1", title: "Instagram"), host)
         }
         XCTAssertEqual(MediaServices.name(bundleId: "com.burbn.instagram"), "Instagram")
     }

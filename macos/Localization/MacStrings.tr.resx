@@ -559,11 +559,26 @@
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>{0} için açılacak bir şey yok. Bir uygulama veya dosya seçin ya da bir web adresi yazın.</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>{0} için tuş bileşimi yok. Tuşlarına basın ya da kaldırın.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>{0} için metin yok. Ne yazacağını girin ya da kaldırın.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>{0} için komut yok. Komutu girin ya da kaldırın.</value>
+  </data>
   <data name="Macro_AMacro" xml:space="preserve">
     <value>Bir makro</value>
   </data>
   <data name="Macro_SaveFailed" xml:space="preserve">
     <value>Makrolar {0} konumuna kaydedilemedi: {1}.</value>
+  </data>
+  <data name="Macro_UnsavedText" xml:space="preserve">
+    <value>Kaydetmezseniz değişiklikleriniz kaybolur.</value>
+  </data>
+  <data name="Macro_DontSave" xml:space="preserve">
+    <value>Kaydetme</value>
   </data>
   <data name="Macro_SaveFailedTitle" xml:space="preserve">
     <value>Makrolar kaydedilemedi</value>
@@ -862,9 +877,6 @@
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>Diğer sahnelerin uygulamalarını kapat</value>
-  </data>
-  <data name="Macro_NothingToDo" xml:space="preserve">
-    <value>{0} için tuş ya da metin yok.</value>
   </data>
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>Bırakma dairesi</value>

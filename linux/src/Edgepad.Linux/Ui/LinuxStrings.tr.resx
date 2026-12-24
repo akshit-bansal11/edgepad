@@ -400,8 +400,23 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>“{0}” için açılacak bir şey yok. Neyi açacağını seçin ya da kaldırın.</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>“{0}” için tuş bileşimi yok. Tuşlarına basın ya da kaldırın.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>“{0}” için metin yok. Ne yazacağını girin ya da kaldırın.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>“{0}” için komut yok. Komutu girin ya da kaldırın.</value>
+  </data>
   <data name="Macro_SaveFailed" xml:space="preserve">
     <value>Makrolar {0} konumuna kaydedilemedi: {1}</value>
+  </data>
+  <data name="Macro_UnsavedText" xml:space="preserve">
+    <value>Kaydetmezseniz değişiklikleriniz kaybolur.</value>
+  </data>
+  <data name="Macro_DontSave" xml:space="preserve">
+    <value>Kaydetme</value>
   </data>
   <data name="Macro_ChooseTarget" xml:space="preserve">
     <value>Bu düğmenin neyi açacağını seçin</value>

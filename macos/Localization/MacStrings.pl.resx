@@ -559,11 +559,26 @@
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>{0} nie ma nic do otwarcia. Wskaż aplikację lub plik albo wpisz adres internetowy.</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>{0} nie ma skrótu klawiszowego. Naciśnij jego klawisze albo usuń to makro.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>{0} nie ma tekstu. Wpisz, co ma pisać, albo usuń to makro.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>{0} nie ma polecenia. Wpisz polecenie albo usuń to makro.</value>
+  </data>
   <data name="Macro_AMacro" xml:space="preserve">
     <value>Makro</value>
   </data>
   <data name="Macro_SaveFailed" xml:space="preserve">
     <value>Nie udało się zapisać makr w {0}: {1}.</value>
+  </data>
+  <data name="Macro_UnsavedText" xml:space="preserve">
+    <value>Zmiany zostaną utracone, jeśli ich nie zapiszesz.</value>
+  </data>
+  <data name="Macro_DontSave" xml:space="preserve">
+    <value>Nie zapisuj</value>
   </data>
   <data name="Macro_SaveFailedTitle" xml:space="preserve">
     <value>Nie udało się zapisać makr</value>
@@ -862,9 +877,6 @@
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>Zamknij aplikacje innych scen</value>
-  </data>
-  <data name="Macro_NothingToDo" xml:space="preserve">
-    <value>{0} nie ma klawiszy ani tekstu.</value>
   </data>
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>Koło upuszczania</value>

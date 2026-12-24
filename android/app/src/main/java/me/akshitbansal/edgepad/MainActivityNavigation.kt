@@ -79,7 +79,10 @@ import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.Perimeter
 
 // Screen routing: building each screen, the way back, and the window it sits in.
-internal fun MainActivity.goTo(next: Screen) {
+internal fun MainActivity.goTo(asked: Screen) {
+    val next = if (asked == Screen.SURFACE && sharingDue && connected) Screen.SHARING else asked
+    // Once: leaving the question unanswered goes on to the controls.
+    if (next == Screen.SHARING) sharingDue = false
     // The virtual controller is plugged in for exactly as long as the gamepad is on screen. Asked for
     // here rather than inside the screen because leaving it is also a way of arriving somewhere else,
     // and because a preset change rebuilds the same screen: that is not a trip out and back.
@@ -176,6 +179,8 @@ internal fun MainActivity.goTo(next: Screen) {
 
             Screen.ONBOARDING -> {
                 GuideScreen.build(ui, settings, intro = true, onFinish = {
+                    // Before `onboarded`, or the next launch takes this for an old install; see [SharingMigration].
+                    settings.sharingAsked = settings.sharingAsked
                     settings.onboarded = true
                     goTo(Screen.PAIRING)
                     if (settings.reconnect) connectSaved()
@@ -224,8 +229,12 @@ internal fun MainActivity.goTo(next: Screen) {
                         syncService()
                     },
                     onContinue = {
+                        // Written even if untouched, and first: see [SharingMigration].
+                        settings.stayConnected = settings.stayConnected
                         settings.sharingAsked = true
                         goTo(if (connected) Screen.SURFACE else Screen.PAIRING)
+                        // Held back until the question was answered; see askNotifications.
+                        if (serviceUp) askNotifications()
                     },
                 )
             }
@@ -279,8 +288,13 @@ internal fun MainActivity.goTo(next: Screen) {
                     },
                     onStayConnected = this@goTo::syncService,
                     onNotify = this@goTo::notifyChanged,
-                    phoneNotifyAccess = phoneNotifyAccess(),
+                    phoneNotifyAccess = this@goTo::phoneNotifyAccess,
                     onPhoneNotify = this@goTo::phoneNotifyChanged,
+                    notificationsBlocked = this@goTo::notificationsBlocked,
+                    onNotificationSettings = this@goTo::openNotificationSettings,
+                    onListenerSettings = this@goTo::openListenerSettings,
+                    autoLockAvailable = manager.laptops.any { it.connected && Feature.AUTO_LOCK in it.state.features },
+                    onAutoLock = { manager.autoLock = it },
                 ) { navigateBack() }
             }
 
@@ -569,8 +583,6 @@ internal fun MainActivity.goTo(next: Screen) {
                 AccessibilityScreen.build(
                     ui,
                     settings,
-                    autoLockShown = manager.laptops.any { it.connected && Feature.AUTO_LOCK in it.state.features },
-                    onAutoLock = { manager.autoLock = it },
                 ) { navigateBack() }
             }
 
@@ -722,8 +734,14 @@ internal fun MainActivity.goTo(next: Screen) {
                     surface = it
                     handler.postDelayed({ showWhatsNew() }, WHATS_NEW_DELAY_MS)
                     if (dialsHidden) it.setDialsHidden(true)
-                    it.onDialsRestored = { dialsHidden = false }
                     if (mediaHidden) it.setMediaHidden(true)
+                    // After setMediaHidden, which takes the pill as hidden by its own switch.
+                    it.mediaFromFocus = mediaFromFocus
+                    it.onHiddenChanged = {
+                        dialsHidden = it.userHidden
+                        mediaHidden = it.mediaHidden
+                        mediaFromFocus = it.mediaFromFocus
+                    }
                 }
             }
         }

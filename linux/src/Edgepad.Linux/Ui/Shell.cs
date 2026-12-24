@@ -877,6 +877,7 @@ internal sealed partial class Shell : IDisposable
         if (paths.Count > MaxSendFiles)
         {
             Log.Write($"{paths.Count - MaxSendFiles} picked or dropped files were left out: at most {MaxSendFiles} go in one send.");
+            Notifier.Send(LinuxStrings.App_Name, Say.Format(CoreStrings.Send_TooManyItems, MaxSendFiles));
         }
 
         Send(paths.Take(MaxSendFiles).ToList());

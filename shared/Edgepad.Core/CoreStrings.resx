@@ -119,4 +119,7 @@
 • The code shows this laptop's name and network addresses.
 Only scan a code you watched appear on your own laptop.</value>
   </data>
+  <data name="Send_TooManyItems" xml:space="preserve">
+    <value>Only the first {0} items are sent at once. Send the rest after these.</value>
+  </data>
 </root>

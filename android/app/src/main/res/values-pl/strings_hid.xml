@@ -15,4 +15,5 @@
   <string name="hid_unsupported">Ten telefon nie może działać jako klawiatura i mysz Bluetooth.</string>
   <string name="uses_perm_advertise_title">Urządzenia w pobliżu (widoczność)</string>
   <string name="uses_perm_advertise_body">Pozwala znaleźć telefon przez dwie minuty po kliknięciu Włącz widoczność, aby komputer lub telewizor mógł go sparować jako klawiaturę i mysz. Pytanie pojawia się przy pierwszym otwarciu tej strony.</string>
+  <string name="hid_no_host">Brak połączenia. Tekst został zachowany.</string>
 </resources>

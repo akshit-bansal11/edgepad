@@ -15,4 +15,5 @@
   <string name="hid_unsupported">Este celular não pode funcionar como teclado e mouse Bluetooth.</string>
   <string name="uses_perm_advertise_title">Dispositivos por perto (visível)</string>
   <string name="uses_perm_advertise_body">Deixa o celular ser encontrado por dois minutos quando você toca em Ficar visível, para que um computador ou uma TV o pareie como teclado e mouse. Pedida na primeira vez que você abre essa página.</string>
+  <string name="hid_no_host">Sem conexão. Seu texto foi mantido.</string>
 </resources>

@@ -137,6 +137,7 @@
   <string name="forget_key_failed">تعذّر حذف رمز الإقران.</string>
   <string name="reconnect_automatically">إعادة الاتصال تلقائيًا</string>
   <string name="stay_connected">البقاء متصلًا في الخلفية</string>
+  <string name="stay_connected_off_note">قد يفشل نقل الملفات عند مغادرة التطبيق.</string>
   <string name="link_channel">الاتصال</string>
   <string name="link_notice">متصل بـ %1$s</string>
   <plurals name="link_notice_more">
@@ -154,7 +155,7 @@
   <string name="clipboard_share">مشاركة الحافظة</string>
   <string name="clipboard_share_caption">انسخ على أحد الجهازين والصق على الآخر: نصوصًا وصورًا. للإرسال من هذا الهاتف، انسخ ثم عُد إلى Edgepad.</string>
   <string name="sharing_title">قبل أن تبدأ</string>
-  <string name="sharing_body">الخياران متوقفان إلى أن تختار. يمكنك تغييرهما لاحقًا من إعدادات النظام.</string>
+  <string name="sharing_body">مشاركة الحافظة متوقفة والبقاء متصلًا مفعّل. يمكنك تغييرهما لاحقًا من إعدادات النظام.</string>
   <string name="sharing_continue">ابدأ</string>
   <string name="corner_top_left">أعلى اليسار</string>
   <string name="corner_top_right">أعلى اليمين</string>
@@ -578,8 +579,7 @@
   <string name="xfer_send">إرسال ملف</string>
   <string name="xfer_send_folder">إرسال مجلد</string>
   <string name="xfer_folders_need_both">المجلدات الفرعية تتطلب Edgepad 5.5 على الجهازين.</string>
-  <string name="xfer_folder_too_many">يحتوي هذا المجلد على ملفات كثيرة جدًا للإرسال</string>
-  <string name="xfer_folder_skipped">لم يُرسل من هذا المجلد: %1$d</string>
+  <string name="xfer_folder_skipped">لم يُرسل من هذا المجلد: %1$d (تتعذر قراءته أو مساره طويل جدًا)</string>
   <string name="xfer_folder_empty">لا يحتوي هذا المجلد على ملفات لإرسالها</string>
   <string name="xfer_sending">جارٍ إرسال %1$s · %2$d%%</string>
   <string name="xfer_receiving">جارٍ استلام %1$s · %2$d%%</string>
@@ -656,12 +656,52 @@
   <string name="xfer_card_a11y">نقل الملفات</string>
   <string name="xfer_no_laptop">اتصل بلابتوب أولًا</string>
   <string name="xfer_channel">نقل الملفات</string>
+  <string name="xfer_reading_folder">تجري قراءة المجلد…</string>
+  <string name="xfer_receive_failed">تعذر استلام %1$s</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">مرفوض: كبير جدًا أو لا توجد مساحة كافية</string>
+  <string name="xfer_why_damaged">وصل تالفًا</string>
+  <string name="xfer_why_write_failed">تعذر الحفظ؛ تحقق من المساحة الفارغة</string>
+  <string name="xfer_why_busy">يوجد نقل ملفات آخر قيد التشغيل</string>
+  <string name="xfer_why_timed_out">لا رد في الوقت المحدد</string>
+  <string name="xfer_why_link_lost">انقطع الاتصال</string>
+  <string name="xfer_why_unreadable">تتعذر قراءته</string>
+  <string name="xfer_why_too_big">كبير جدًا على هذا الاتصال</string>
+  <string name="xfer_why_cancelled">أُوقف</string>
+  <string name="xfer_why_not_sent">لم يبدأ</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="zero">يحتوي هذا المجلد على أكثر من %1$d ملف، وهو عدد أكبر من أن يُرسل</item>
+    <item quantity="one">يحتوي هذا المجلد على أكثر من %1$d ملف، وهو عدد أكبر من أن يُرسل</item>
+    <item quantity="two">يحتوي هذا المجلد على أكثر من %1$d ملف، وهو عدد أكبر من أن يُرسل</item>
+    <item quantity="few">يحتوي هذا المجلد على أكثر من %1$d ملف، وهو عدد أكبر من أن يُرسل</item>
+    <item quantity="many">يحتوي هذا المجلد على أكثر من %1$d ملف، وهو عدد أكبر من أن يُرسل</item>
+    <item quantity="other">يحتوي هذا المجلد على أكثر من %1$d ملف، وهو عدد أكبر من أن يُرسل</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="zero">استُلم %1$d من %2$d ملف</item>
+    <item quantity="one">استُلم %1$d من %2$d ملف</item>
+    <item quantity="two">استُلم %1$d من %2$d ملف</item>
+    <item quantity="few">استُلم %1$d من %2$d ملفات</item>
+    <item quantity="many">استُلم %1$d من %2$d ملفًا</item>
+    <item quantity="other">استُلم %1$d من %2$d ملف</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="zero">تعذر استلام %1$d ملف</item>
+    <item quantity="one">تعذر استلام ملف واحد (%1$d)</item>
+    <item quantity="two">تعذر استلام ملفين (%1$d)</item>
+    <item quantity="few">تعذر استلام %1$d ملفات</item>
+    <item quantity="many">تعذر استلام %1$d ملفًا</item>
+    <item quantity="other">تعذر استلام %1$d ملف</item>
+  </plurals>
   <string name="notify_channel">إشعارات اللابتوب</string>
   <string name="notify_setting">عرض إشعارات اللابتوب</string>
   <string name="notify_setting_hint">تتطلب إشعارات اللابتوب تشغيل المفتاح نفسه في قائمة Edgepad على اللابتوب.</string>
+  <string name="notify_blocked">يحظر Android الإشعارات. انقر للسماح بها.</string>
   <string name="phone_notify_setting">إرسال إشعارات الهاتف إلى اللابتوب</string>
   <string name="phone_notify_access">يحتاج Edgepad إلى الوصول إلى الإشعارات؛ إذا منعه Android، فانقر على ⋮ في صفحة معلومات تطبيق Edgepad واختر «السماح بالإعدادات المقيدة».</string>
   <string name="auto_lock">قفل اللابتوب عند انقطاع الهاتف</string>
+  <string name="macros_results">وحدات الماكرو التي عُثر عليها: %1$d</string>
+  <string name="auto_lock_unavailable">اتصل بحاسوب يمكنه قفل نفسه.</string>
   <string name="whats_new_title">ما الجديد</string>
   <string name="whats_new_done">إغلاق</string>
   <string name="whats_new_542_looks">لكل تراكب أنماط جديدة، بخط وحجم وتخطيط وألوان خاصة به.</string>
@@ -669,6 +709,7 @@
   <string name="whats_new_542_qr">للإقران برمز QR، فعّل أولًا “الإقران برمز QR” على اللابتوب.</string>
   <string name="macros_all">الكل</string>
   <string name="macros_scene_launch">تشغيل الكل</string>
+  <string name="macros_scene_show">عرض وحدات الماكرو</string>
   <string name="macros_scene_chip">مشهد %1$s</string>
   <string name="macros_search_hint">البحث في الماكرو</string>
   <string name="macros_scene_icon">تغيير الأيقونة</string>
@@ -676,6 +717,7 @@
   <string name="scene_icon_music">موسيقى</string>
   <string name="scene_icon_camera">كاميرا</string>
   <string name="scene_icon_mail">بريد</string>
+  <string name="scene_icon_day">النهار</string>
   <string name="macros_no_match">لا يوجد ماكرو مطابق</string>
   <string name="surface_next_player">المشغّل التالي</string>
   <string name="surface_previous_player">المشغّل السابق</string>

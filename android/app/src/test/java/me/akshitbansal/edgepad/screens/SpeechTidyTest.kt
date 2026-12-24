@@ -30,6 +30,14 @@ class SpeechTidyTest {
     }
 
     @Test
+    fun onlyALatinLetterGetsTheFullStop() {
+        assertEquals("नमस्ते", SpeechTidy.tidy("नमस्ते"))
+        assertEquals("你好。", SpeechTidy.tidy("你好。"))
+        assertEquals("مرحبا؟", SpeechTidy.tidy("مرحبا؟"))
+        assertEquals("Café.", SpeechTidy.tidy("café"))
+    }
+
+    @Test
     fun blankStaysBlank() {
         assertEquals("", SpeechTidy.tidy("   "))
     }

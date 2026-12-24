@@ -24,11 +24,16 @@ internal fun MainActivity.surfaceRoutes() =
         dialsHidden = dialsHidden,
         onHideDials = { on ->
             dialsHidden = on
+            if (!on && mediaFromFocus) {
+                mediaFromFocus = false
+                mediaHidden = false
+            }
             surface?.setDialsHidden(on)
         },
         mediaHidden = mediaHidden,
         onHideMedia = { on ->
             mediaHidden = on
+            mediaFromFocus = false
             surface?.setMediaHidden(on)
         },
         laptopConnected = { connected },

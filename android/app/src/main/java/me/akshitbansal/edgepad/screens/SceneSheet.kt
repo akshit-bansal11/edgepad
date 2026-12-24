@@ -15,7 +15,7 @@ private const val ICONS_ACROSS = 5
 private const val ICON_PAD_DP = 12f
 
 /**
- * A held scene chip: Launch all, which opens every macro of the scene on the laptop, Edit, which opens the scene's
+ * A held scene chip: Launch all, which opens every macro of the scene on the laptop, Show macros, which opens the scene's
  * tiles to be held and moved, and Change icon, which turns the sheet into a grid of the icons the chip can wear. Same
  * card and window as [ClipboardSheet], growing from the chip. A choice closes it.
  */
@@ -25,7 +25,7 @@ class SceneSheet(
     /** The stored icon key, null for the play button. */
     private val icon: String?,
     private val onLaunch: () -> Unit,
-    private val onEdit: () -> Unit,
+    private val onShow: () -> Unit,
     private val onIcon: (String?) -> Unit,
 ) : ListSheet(ui, R.string.macros_scene_launch, reveal = true) {
     private var picking = false
@@ -44,9 +44,9 @@ class SceneSheet(
             },
         )
         list.addView(
-            row(R.drawable.ic_tool_pen, R.string.controls_edit) {
+            row(R.drawable.ic_set_grid, R.string.macros_scene_show) {
                 dismiss()
-                onEdit()
+                onShow()
             },
         )
         list.addView(

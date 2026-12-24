@@ -14,12 +14,19 @@ public sealed class ForegroundAppTests
 
     [Theory]
     [InlineData("")]
-    [InlineData("has space")]
+    [InlineData("has\ttab")]
+    [InlineData("my app\n.exe")]
     [InlineData("a/b")]
     [InlineData("a|b")]
     [InlineData("café")]
     public void ATokenOutsideTheRuleBecomesNone(string token) =>
         Assert.Equal(ForegroundApp.None, ForegroundApp.Clean(token, "Name"));
+
+    [Fact]
+    public void ASpaceInATokenBecomesAnUnderscoreAndTheNameKeepsIts() =>
+        Assert.Equal(
+            "adobe_premiere_pro.exe/Adobe Premiere Pro",
+            ForegroundApp.Encode(ForegroundApp.Clean("adobe premiere pro.exe", "Adobe Premiere Pro")));
 
     [Fact]
     public void ATokenOver64CharactersBecomesNone()

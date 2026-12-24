@@ -559,11 +559,26 @@
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>{0} no tiene nada que abrir. Busca una app o un archivo, o escribe una dirección web.</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>{0} no tiene ninguna combinación de teclas. Pulsa sus teclas o quítala.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>{0} no tiene texto. Escribe lo que debe teclear o quítala.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>{0} no tiene ningún comando. Escribe el comando o quítala.</value>
+  </data>
   <data name="Macro_AMacro" xml:space="preserve">
     <value>Una macro</value>
   </data>
   <data name="Macro_SaveFailed" xml:space="preserve">
     <value>No se pudieron guardar las macros en {0}: {1}.</value>
+  </data>
+  <data name="Macro_UnsavedText" xml:space="preserve">
+    <value>Si no los guardas, se perderán.</value>
+  </data>
+  <data name="Macro_DontSave" xml:space="preserve">
+    <value>No guardar</value>
   </data>
   <data name="Macro_SaveFailedTitle" xml:space="preserve">
     <value>No se pudieron guardar las macros</value>
@@ -862,9 +877,6 @@
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>Cerrar las apps de las otras escenas</value>
-  </data>
-  <data name="Macro_NothingToDo" xml:space="preserve">
-    <value>{0} no tiene teclas ni texto.</value>
   </data>
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>Círculo para soltar</value>

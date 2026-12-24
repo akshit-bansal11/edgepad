@@ -15,10 +15,19 @@ internal sealed class SilenceWatch : IDisposable
     private readonly Func<long> clock;
     private readonly Timer? timer;
     private long last;
+    private long lastHeld;
     private int fired;
+    private readonly Func<bool>? held;
+    private readonly long heldLimitMs;
 
-    public SilenceWatch(TimeSpan limit, Action onSilent, Func<long>? clock = null, TimeSpan? every = null)
+    /// <summary>
+    /// While <paramref name="held"/> answers true the silence is allowed up to <paramref name="heldLimit"/>, and the limit starts
+    /// again once it is let go.
+    /// </summary>
+    public SilenceWatch(TimeSpan limit, Action onSilent, Func<long>? clock = null, TimeSpan? every = null, Func<bool>? held = null, TimeSpan? heldLimit = null)
     {
+        this.held = held;
+        heldLimitMs = (long)(heldLimit ?? limit).TotalMilliseconds;
         limitMs = (long)limit.TotalMilliseconds;
         this.onSilent = onSilent;
         this.clock = clock ?? (() => Environment.TickCount64);
@@ -48,7 +57,22 @@ internal sealed class SilenceWatch : IDisposable
 
     internal bool Check()
     {
-        if (clock() - Volatile.Read(ref last) <= limitMs || Interlocked.Exchange(ref fired, 1) != 0)
+        var now = clock();
+        var heard = Volatile.Read(ref last);
+        if (held?.Invoke() == true)
+        {
+            if (now - heard <= heldLimitMs)
+            {
+                lastHeld = now;
+                return false;
+            }
+        }
+        else if (now - Math.Max(heard, lastHeld) <= limitMs)
+        {
+            return false;
+        }
+
+        if (Interlocked.Exchange(ref fired, 1) != 0)
         {
             return false;
         }

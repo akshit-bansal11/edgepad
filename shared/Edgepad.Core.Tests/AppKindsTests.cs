@@ -31,6 +31,12 @@ public sealed class AppKindsTests
     }
 
     [Theory]
+    [InlineData("adobe premiere pro.exe")]
+    [InlineData("ableton live 12 suite.exe")]
+    public void AProgramWithSpacesInItsNameMatchesItsRow(string program) =>
+        Assert.Equal("timeline", AppKinds.Of("windows", ForegroundApp.Clean(program, null).Token));
+
+    [Theory]
     [InlineData("timeline", true, "timeline")]
     [InlineData("media", false, "media")]
     [InlineData(null, true, "media")]

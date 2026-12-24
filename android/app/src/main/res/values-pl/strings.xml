@@ -131,6 +131,7 @@
   <string name="forget_key_failed">Nie udało się usunąć kodu parowania.</string>
   <string name="reconnect_automatically">Łącz automatycznie</string>
   <string name="stay_connected">Utrzymuj połączenie w tle</string>
+  <string name="stay_connected_off_note">Przesyłanie plików może się nie udać po wyjściu z aplikacji.</string>
   <string name="link_channel">Połączenie</string>
   <string name="link_notice">Połączono z: %1$s</string>
   <plurals name="link_notice_more">
@@ -146,7 +147,7 @@
   <string name="clipboard_share">Udostępnij schowek</string>
   <string name="clipboard_share_caption">Kopiuj na jednym urządzeniu, wklejaj na drugim: tekst i obrazy. Aby wysłać z tego telefonu, skopiuj, a potem wróć do Edgepad.</string>
   <string name="sharing_title">Zanim zaczniesz</string>
-  <string name="sharing_body">Obie opcje są wyłączone, dopóki ich nie wybierzesz. Możesz to później zmienić w ustawieniach systemu.</string>
+  <string name="sharing_body">Udostępnianie schowka jest wyłączone, a utrzymywanie połączenia włączone. Możesz to później zmienić w ustawieniach systemu.</string>
   <string name="sharing_continue">Zacznij</string>
   <string name="corner_top_left">Lewy górny róg</string>
   <string name="corner_top_right">Prawy górny róg</string>
@@ -566,8 +567,7 @@
   <string name="xfer_send">Wyślij plik</string>
   <string name="xfer_send_folder">Wyślij folder</string>
   <string name="xfer_folders_need_both">Podfoldery wymagają Edgepad 5.5 na obu urządzeniach.</string>
-  <string name="xfer_folder_too_many">Ten folder ma za dużo plików do wysłania</string>
-  <string name="xfer_folder_skipped">Niewysłane z tego folderu: %1$d</string>
+  <string name="xfer_folder_skipped">Niewysłane z tego folderu: %1$d (nie można odczytać lub zbyt długa ścieżka)</string>
   <string name="xfer_folder_empty">Ten folder nie ma plików do wysłania</string>
   <string name="xfer_sending">Wysyłanie: %1$s · %2$d%%</string>
   <string name="xfer_receiving">Odbieranie: %1$s · %2$d%%</string>
@@ -628,12 +628,46 @@
   <string name="xfer_card_a11y">Przesyłanie plików</string>
   <string name="xfer_no_laptop">Najpierw połącz z laptopem</string>
   <string name="xfer_channel">Przesyłanie plików</string>
+  <string name="xfer_reading_folder">Odczytywanie folderu…</string>
+  <string name="xfer_receive_failed">Nie udało się odebrać: %1$s</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">Odrzucono: za duży lub za mało miejsca</string>
+  <string name="xfer_why_damaged">Dotarł uszkodzony</string>
+  <string name="xfer_why_write_failed">Nie udało się zapisać; sprawdź wolne miejsce</string>
+  <string name="xfer_why_busy">Trwa inne przesyłanie plików</string>
+  <string name="xfer_why_timed_out">Brak odpowiedzi na czas</string>
+  <string name="xfer_why_link_lost">Utracono połączenie</string>
+  <string name="xfer_why_unreadable">Nie można odczytać</string>
+  <string name="xfer_why_too_big">Za duży dla tego połączenia</string>
+  <string name="xfer_why_cancelled">Zatrzymano</string>
+  <string name="xfer_why_not_sent">Nie rozpoczęto</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="one">Ten folder zawiera więcej niż %1$d plików, za dużo, by wysłać</item>
+    <item quantity="few">Ten folder zawiera więcej niż %1$d plików, za dużo, by wysłać</item>
+    <item quantity="many">Ten folder zawiera więcej niż %1$d plików, za dużo, by wysłać</item>
+    <item quantity="other">Ten folder zawiera więcej niż %1$d plików, za dużo, by wysłać</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="one">Odebrano %1$d z %2$d pliku</item>
+    <item quantity="few">Odebrano %1$d z %2$d plików</item>
+    <item quantity="many">Odebrano %1$d z %2$d plików</item>
+    <item quantity="other">Odebrano %1$d z %2$d plików</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="one">Nie odebrano %1$d pliku</item>
+    <item quantity="few">Nie odebrano %1$d plików</item>
+    <item quantity="many">Nie odebrano %1$d plików</item>
+    <item quantity="other">Nie odebrano %1$d plików</item>
+  </plurals>
   <string name="notify_channel">Powiadomienia z laptopa</string>
   <string name="notify_setting">Pokazuj powiadomienia z laptopa</string>
   <string name="notify_setting_hint">Powiadomienia z laptopa wymagają włączenia tego samego przełącznika w menu Edgepad na laptopie.</string>
+  <string name="notify_blocked">Android blokuje powiadomienia. Dotknij, aby na nie zezwolić.</string>
   <string name="phone_notify_setting">Wysyłaj powiadomienia z telefonu do laptopa</string>
   <string name="phone_notify_access">Edgepad potrzebuje dostępu do powiadomień; jeśli Android go blokuje, dotknij ⋮ w informacjach o aplikacji Edgepad i wybierz Zezwól na ustawienia z ograniczonym dostępem.</string>
   <string name="auto_lock">Blokuj laptopa, gdy telefon się rozłączy</string>
+  <string name="macros_results">Znalezione makra: %1$d</string>
+  <string name="auto_lock_unavailable">Połącz laptop, który potrafi sam się zablokować.</string>
   <string name="whats_new_title">Co nowego</string>
   <string name="whats_new_done">Zamknij</string>
   <string name="whats_new_542_looks">Każda nakładka ma nowe style, z własną czcionką, rozmiarem, układem i kolorami.</string>
@@ -641,6 +675,7 @@
   <string name="whats_new_542_qr">Aby sparować kodem QR, najpierw włącz na laptopie „Parowanie kodem QR”.</string>
   <string name="macros_all">Wszystkie</string>
   <string name="macros_scene_launch">Uruchom wszystkie</string>
+  <string name="macros_scene_show">Pokaż makra</string>
   <string name="macros_scene_chip">Scena %1$s</string>
   <string name="macros_search_hint">Szukaj makr</string>
   <string name="macros_scene_icon">Zmień ikonę</string>
@@ -648,6 +683,7 @@
   <string name="scene_icon_music">Muzyka</string>
   <string name="scene_icon_camera">Aparat</string>
   <string name="scene_icon_mail">Poczta</string>
+  <string name="scene_icon_day">Dzień</string>
   <string name="macros_no_match">Brak pasujących makr</string>
   <string name="surface_next_player">Następny odtwarzacz</string>
   <string name="surface_previous_player">Poprzedni odtwarzacz</string>

@@ -21,7 +21,7 @@ internal enum class SceneIcon(
     BROWSER("web", R.drawable.ic_set_globe, R.string.auto_kind_browser),
     MAIL("mail", R.drawable.ic_set_mail, R.string.scene_icon_mail),
     NOTIFICATIONS("bell", R.drawable.ic_set_bell, R.string.action_notifications),
-    DAY("day", R.drawable.ic_set_sun, R.string.part_day),
+    DAY("day", R.drawable.ic_set_sun, R.string.scene_icon_day),
     NIGHT("night", R.drawable.ic_set_moon, R.string.theme_dark),
     KEYBOARD("keyboard", R.drawable.ic_set_keyboard, R.string.controls_keyboard),
     AI("ai", R.drawable.ic_set_sparkles, R.string.dev_ai),

@@ -128,6 +128,7 @@
   <string name="forget_key_failed">Não foi possível apagar o código de pareamento.</string>
   <string name="reconnect_automatically">Reconectar automaticamente</string>
   <string name="stay_connected">Manter conectado em segundo plano</string>
+  <string name="stay_connected_off_note">As transferências de arquivos podem falhar quando você sai do app.</string>
   <string name="link_channel">Conexão</string>
   <string name="link_notice">Conectado a %1$s</string>
   <plurals name="link_notice_more">
@@ -142,7 +143,7 @@
   <string name="clipboard_share">Compartilhar área de transferência</string>
   <string name="clipboard_share_caption">Copie em um e cole no outro: texto e imagens. Para enviar deste celular, copie e volte ao Edgepad.</string>
   <string name="sharing_title">Antes de começar</string>
-  <string name="sharing_body">Os dois ficam desativados até você escolher. Você pode mudar depois nas Configurações do sistema.</string>
+  <string name="sharing_body">O compartilhamento da área de transferência fica desativado e a conexão em segundo plano, ativada. Você pode mudar depois nas Configurações do sistema.</string>
   <string name="sharing_continue">Começar</string>
   <string name="corner_top_left">Superior esquerdo</string>
   <string name="corner_top_right">Superior direito</string>
@@ -559,8 +560,7 @@
   <string name="xfer_send">Enviar um arquivo</string>
   <string name="xfer_send_folder">Enviar uma pasta</string>
   <string name="xfer_folders_need_both">Subpastas exigem o Edgepad 5.5 nos dois aparelhos.</string>
-  <string name="xfer_folder_too_many">Esta pasta tem arquivos demais para enviar</string>
-  <string name="xfer_folder_skipped">Não enviados desta pasta: %1$d</string>
+  <string name="xfer_folder_skipped">Não enviados desta pasta: %1$d (ilegíveis ou caminho longo demais)</string>
   <string name="xfer_folder_empty">Esta pasta não tem arquivos para enviar</string>
   <string name="xfer_sending">Enviando %1$s · %2$d%%</string>
   <string name="xfer_receiving">Recebendo %1$s · %2$d%%</string>
@@ -613,12 +613,43 @@
   <string name="xfer_card_a11y">Transferência de arquivos</string>
   <string name="xfer_no_laptop">Conecte-se a um notebook primeiro</string>
   <string name="xfer_channel">Transferências de arquivos</string>
+  <string name="xfer_reading_folder">Lendo a pasta…</string>
+  <string name="xfer_receive_failed">Não foi possível receber %1$s</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">Recusado: grande demais ou sem espaço suficiente</string>
+  <string name="xfer_why_damaged">Chegou danificado</string>
+  <string name="xfer_why_write_failed">Não foi possível salvar; verifique o espaço livre</string>
+  <string name="xfer_why_busy">Outra transferência de arquivos está em andamento</string>
+  <string name="xfer_why_timed_out">Sem resposta a tempo</string>
+  <string name="xfer_why_link_lost">A conexão foi perdida</string>
+  <string name="xfer_why_unreadable">Não pode ser lido</string>
+  <string name="xfer_why_too_big">Grande demais para esta conexão</string>
+  <string name="xfer_why_cancelled">Interrompido</string>
+  <string name="xfer_why_not_sent">Não iniciado</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="one">Esta pasta tem mais de %1$d arquivo, demais para enviar</item>
+    <item quantity="many">Esta pasta tem mais de %1$d arquivos, demais para enviar</item>
+    <item quantity="other">Esta pasta tem mais de %1$d arquivos, demais para enviar</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="one">Recebido %1$d de %2$d arquivo</item>
+    <item quantity="many">Recebidos %1$d de %2$d arquivos</item>
+    <item quantity="other">Recebidos %1$d de %2$d arquivos</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="one">%1$d arquivo não foi recebido</item>
+    <item quantity="many">%1$d arquivos não foram recebidos</item>
+    <item quantity="other">%1$d arquivos não foram recebidos</item>
+  </plurals>
   <string name="notify_channel">Notificações do notebook</string>
   <string name="notify_setting">Mostrar notificações do notebook</string>
   <string name="notify_setting_hint">As notificações do notebook exigem a mesma chave ativada no menu do Edgepad no notebook.</string>
+  <string name="notify_blocked">O Android está bloqueando as notificações. Toque para permitir.</string>
   <string name="phone_notify_setting">Enviar notificações do celular para o notebook</string>
   <string name="phone_notify_access">O Edgepad precisa de acesso às notificações; se o Android bloquear, toque em ⋮ nas informações do app Edgepad e escolha Permitir configurações restritas.</string>
   <string name="auto_lock">Bloquear o notebook se o celular se desconectar</string>
+  <string name="macros_results">Macros encontradas: %1$d</string>
+  <string name="auto_lock_unavailable">Conecte um notebook que consiga se bloquear.</string>
   <string name="whats_new_title">Novidades</string>
   <string name="whats_new_done">Fechar</string>
   <string name="whats_new_542_looks">Cada sobreposição tem novos estilos, com fonte, tamanho, layout e cores próprios.</string>
@@ -626,6 +657,7 @@
   <string name="whats_new_542_qr">Para parear por código QR, primeiro ative “Parear com código QR” no laptop.</string>
   <string name="macros_all">Todas</string>
   <string name="macros_scene_launch">Abrir todas</string>
+  <string name="macros_scene_show">Mostrar macros</string>
   <string name="macros_scene_chip">Cena %1$s</string>
   <string name="macros_search_hint">Pesquisar macros</string>
   <string name="macros_scene_icon">Mudar ícone</string>
@@ -633,6 +665,7 @@
   <string name="scene_icon_music">Música</string>
   <string name="scene_icon_camera">Câmera</string>
   <string name="scene_icon_mail">E-mail</string>
+  <string name="scene_icon_day">Dia</string>
   <string name="macros_no_match">Nenhuma macro corresponde</string>
   <string name="surface_next_player">Próximo player</string>
   <string name="surface_previous_player">Player anterior</string>

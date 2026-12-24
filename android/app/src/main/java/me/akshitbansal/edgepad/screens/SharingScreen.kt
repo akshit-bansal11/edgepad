@@ -7,8 +7,8 @@ import me.akshitbansal.edgepad.Space
 
 /**
  * The one short question after the first connection: whether to share the clipboard with laptops, and whether to
- * keep them connected while Edgepad is minimized. Both start off, and nothing is shared or kept until the person
- * says so. Each switch writes its setting as it is moved, so that [onChanged] can bring the links in line with it
+ * keep them connected while Edgepad is minimized. The clipboard starts off; Stay connected starts on. Each switch
+ * writes its setting as it is moved, so that [onChanged] can bring the links in line with it
  * at once; [onContinue] ends the question for good and goes on to the controls.
  */
 object SharingScreen {

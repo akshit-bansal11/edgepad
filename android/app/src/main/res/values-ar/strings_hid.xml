@@ -15,4 +15,5 @@
   <string name="hid_unsupported">لا يمكن لهذا الهاتف أن يعمل كلوحة مفاتيح وماوس عبر البلوتوث.</string>
   <string name="uses_perm_advertise_title">الأجهزة المجاورة (الظهور)</string>
   <string name="uses_perm_advertise_body">يتيح العثور على الهاتف لمدة دقيقتين عند الضغط على «جعله مرئيًا»، ليقترن به كمبيوتر أو تلفزيون كلوحة مفاتيح وماوس. يُطلب أول مرة تفتح فيها تلك الصفحة.</string>
+  <string name="hid_no_host">غير متصل. النص محفوظ.</string>
 </resources>

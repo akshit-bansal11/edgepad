@@ -124,6 +124,7 @@
   <string name="forget_key_failed">पेयरिंग कोड हटाया नहीं जा सका।</string>
   <string name="reconnect_automatically">अपने-आप दोबारा कनेक्ट करें</string>
   <string name="stay_connected">बैकग्राउंड में कनेक्ट रखें</string>
+  <string name="stay_connected_off_note">ऐप से बाहर जाने पर फ़ाइल ट्रांसफ़र विफल हो सकते हैं।</string>
   <string name="link_channel">कनेक्शन</string>
   <string name="link_notice">%1$s से कनेक्टेड</string>
   <plurals name="link_notice_more">
@@ -137,7 +138,7 @@
   <string name="clipboard_share">क्लिपबोर्ड शेयर करें</string>
   <string name="clipboard_share_caption">एक पर कॉपी करें, दूसरे पर पेस्ट करें: टेक्स्ट और इमेज। इस फ़ोन से भेजने के लिए कॉपी करें, फिर Edgepad में लौटें।</string>
   <string name="sharing_title">शुरू करने से पहले</string>
-  <string name="sharing_body">आपके चुनने तक दोनों बंद रहते हैं। इन्हें बाद में सिस्टम सेटिंग्स में बदल सकते हैं।</string>
+  <string name="sharing_body">क्लिपबोर्ड शेयरिंग बंद है और कनेक्ट रखना चालू है। इन्हें बाद में सिस्टम सेटिंग्स में बदल सकते हैं।</string>
   <string name="sharing_continue">शुरू करें</string>
   <string name="corner_top_left">ऊपर बाएं</string>
   <string name="corner_top_right">ऊपर दाएं</string>
@@ -552,8 +553,7 @@
   <string name="xfer_send">फ़ाइल भेजें</string>
   <string name="xfer_send_folder">फ़ोल्डर भेजें</string>
   <string name="xfer_folders_need_both">सबफ़ोल्डर के लिए दोनों डिवाइस पर Edgepad 5.5 चाहिए।</string>
-  <string name="xfer_folder_too_many">इस फ़ोल्डर में भेजने के लिए बहुत ज़्यादा फ़ाइलें हैं</string>
-  <string name="xfer_folder_skipped">इस फ़ोल्डर से नहीं भेजे गए: %1$d</string>
+  <string name="xfer_folder_skipped">इस फ़ोल्डर से नहीं भेजे गए: %1$d (पढ़े नहीं जा सकते या पाथ बहुत लंबा है)</string>
   <string name="xfer_folder_empty">इस फ़ोल्डर में भेजने लायक कोई फ़ाइल नहीं है</string>
   <string name="xfer_sending">%1$s भेजी जा रही है · %2$d%%</string>
   <string name="xfer_receiving">%1$s मिल रही है · %2$d%%</string>
@@ -598,12 +598,40 @@
   <string name="xfer_card_a11y">फ़ाइल ट्रांसफ़र</string>
   <string name="xfer_no_laptop">पहले लैपटॉप से कनेक्ट करें</string>
   <string name="xfer_channel">फ़ाइल ट्रांसफ़र</string>
+  <string name="xfer_reading_folder">फ़ोल्डर पढ़ा जा रहा है…</string>
+  <string name="xfer_receive_failed">%1$s प्राप्त नहीं हो सकी</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">अस्वीकृत: बहुत बड़ी है या जगह कम है</string>
+  <string name="xfer_why_damaged">ख़राब होकर पहुँची</string>
+  <string name="xfer_why_write_failed">सेव नहीं हो सकी; खाली जगह जाँचें</string>
+  <string name="xfer_why_busy">कोई और फ़ाइल ट्रांसफ़र चल रहा है</string>
+  <string name="xfer_why_timed_out">समय पर जवाब नहीं मिला</string>
+  <string name="xfer_why_link_lost">कनेक्शन टूट गया</string>
+  <string name="xfer_why_unreadable">पढ़ी नहीं जा सकती</string>
+  <string name="xfer_why_too_big">इस कनेक्शन के लिए बहुत बड़ी</string>
+  <string name="xfer_why_cancelled">रोका गया</string>
+  <string name="xfer_why_not_sent">शुरू नहीं हुई</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="one">इस फ़ोल्डर में %1$d से ज़्यादा फ़ाइल है, भेजने के लिए बहुत ज़्यादा</item>
+    <item quantity="other">इस फ़ोल्डर में %1$d से ज़्यादा फ़ाइलें हैं, भेजने के लिए बहुत ज़्यादा</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="one">%2$d में से %1$d फ़ाइल प्राप्त हुई</item>
+    <item quantity="other">%2$d में से %1$d फ़ाइलें प्राप्त हुईं</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="one">%1$d फ़ाइल प्राप्त नहीं हुई</item>
+    <item quantity="other">%1$d फ़ाइलें प्राप्त नहीं हुईं</item>
+  </plurals>
   <string name="notify_channel">लैपटॉप सूचनाएँ</string>
   <string name="notify_setting">लैपटॉप सूचनाएँ दिखाएँ</string>
   <string name="notify_setting_hint">लैपटॉप की सूचनाओं के लिए लैपटॉप के Edgepad मेनू में यही स्विच चालू होना चाहिए।</string>
+  <string name="notify_blocked">Android सूचनाएँ रोक रहा है। अनुमति देने के लिए टैप करें।</string>
   <string name="phone_notify_setting">फ़ोन की सूचनाएँ लैपटॉप पर भेजें</string>
   <string name="phone_notify_access">Edgepad को सूचना ऐक्सेस चाहिए; अगर Android इसे रोके, तो Edgepad के ऐप जानकारी पेज पर ⋮ टैप करें और प्रतिबंधित सेटिंग की अनुमति दें चुनें।</string>
   <string name="auto_lock">फ़ोन का कनेक्शन टूटने पर लैपटॉप लॉक करें</string>
+  <string name="macros_results">मिले मैक्रो: %1$d</string>
+  <string name="auto_lock_unavailable">ऐसा लैपटॉप कनेक्ट करें जो खुद लॉक हो सके।</string>
   <string name="whats_new_title">नया क्या है</string>
   <string name="whats_new_done">बंद करें</string>
   <string name="whats_new_542_looks">हर ओवरले में नए स्टाइल हैं, जिनका अपना फ़ॉन्ट, आकार, लेआउट और रंग है।</string>
@@ -611,6 +639,7 @@
   <string name="whats_new_542_qr">QR कोड से पेयर करने के लिए, पहले लैपटॉप पर “QR कोड से पेयर करें” चालू करें।</string>
   <string name="macros_all">सभी</string>
   <string name="macros_scene_launch">सभी चलाएँ</string>
+  <string name="macros_scene_show">मैक्रो दिखाएँ</string>
   <string name="macros_scene_chip">सीन %1$s</string>
   <string name="macros_search_hint">मैक्रो खोजें</string>
   <string name="macros_scene_icon">आइकन बदलें</string>
@@ -618,6 +647,7 @@
   <string name="scene_icon_music">संगीत</string>
   <string name="scene_icon_camera">कैमरा</string>
   <string name="scene_icon_mail">मेल</string>
+  <string name="scene_icon_day">दिन</string>
   <string name="macros_no_match">कोई मैक्रो मेल नहीं खाता</string>
   <string name="surface_next_player">अगला प्लेयर</string>
   <string name="surface_previous_player">पिछला प्लेयर</string>

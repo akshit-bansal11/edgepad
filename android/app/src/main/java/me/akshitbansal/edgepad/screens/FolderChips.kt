@@ -9,7 +9,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import android.widget.TextView
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.Sounds
 import me.akshitbansal.edgepad.Space
 import me.akshitbansal.edgepad.buzz
 import me.akshitbansal.edgepad.hapticConfirm
@@ -24,7 +26,7 @@ private const val SCENE_PLAY_INSET = 0.24f
  * All, then each folder in the laptop's order, a scene's with a play button. Gone while the laptop names no folder,
  * so a laptop without them draws the grid exactly as before. A tap on a folder chip chooses it and tells [onSelect]
  * its number, 0 for All; a tap on a scene chip runs the scene by [onScene], and a hold offers Launch all, Change icon
- * or Edit, which chooses it. A scene with a chosen [SceneIcon] wears that in place of the play button.
+ * or Show macros, which chooses it. A scene with a chosen [SceneIcon] wears that in place of the play button.
  */
 internal class FolderChips(
     private val ui: Ui,
@@ -67,6 +69,24 @@ internal class FolderChips(
         if (list.isEmpty()) return
         addChip(ui.string(R.string.macros_all), null, 0)
         list.forEachIndexed { at, folder -> addChip(folder.name, folder, at + 1) }
+        dress()
+    }
+
+    /** Shows which chip is chosen, on the chips already there: the keyboard's and a screen reader's focus stay. */
+    private fun dress() {
+        val list = shown ?: return
+        for (number in 0 until chips.childCount) {
+            val chip = chips.getChildAt(number) as TextView
+            val on = number == selected
+            ui.fillChip(chip, false, on)
+            chip.isSelected = on
+            val folder = list.getOrNull(number - 1)
+            if (folder?.scene == true) {
+                val icon = SceneIcon.of(icons.of(laptop, folder.name))
+                val play = icon?.let { sceneGlyph(it, on) } ?: scenePlay(on)
+                chip.setCompoundDrawablesRelative(play, null, null, null)
+            }
+        }
     }
 
     private fun addChip(
@@ -74,17 +94,14 @@ internal class FolderChips(
         folder: MacroFolder?,
         number: Int,
     ) {
-        val on = number == selected
-        val chip = ui.chip(label, false, on) { select(number) }
-        chip.isSelected = on
+        val chip = ui.chip(label) { select(number) }
         if (folder?.scene == true) {
-            val icon = SceneIcon.of(icons.of(laptop, folder.name))
-            val play = icon?.let { sceneGlyph(it, on) } ?: scenePlay(on)
-            chip.setCompoundDrawablesRelative(play, null, null, null)
             chip.compoundDrawablePadding = ui.dp(Space.XS)
             chip.contentDescription = ui.string(R.string.macros_scene_chip, folder.name)
             // A tap runs the scene, every macro in it; a hold offers the rest ([SceneSheet]).
             chip.setOnClickListener {
+                // This listener replaced the chip's own, which played the click.
+                Sounds.click(chip.context)
                 chip.buzz(hapticConfirm)
                 onScene(number)
             }
@@ -102,11 +119,11 @@ internal class FolderChips(
     /** A chip was tapped: it shows as chosen and the grid is told. */
     private fun select(number: Int) {
         selected = number
-        shown?.let(::draw)
+        dress()
         onSelect(number)
     }
 
-    /** A scene chip held: Launch all, or Edit, which opens the folder's tiles to be held and moved. */
+    /** A scene chip held: Launch all, or Show macros, which chooses the folder. */
     private fun openScene(
         owner: View,
         name: String,
@@ -119,10 +136,10 @@ internal class FolderChips(
                 name,
                 icons.of(laptop, name),
                 onLaunch = { onScene(number) },
-                onEdit = { select(number) },
+                onShow = { select(number) },
                 onIcon = {
                     icons.set(laptop, name, it)
-                    shown?.let(::draw)
+                    dress()
                 },
             ).also { it.show(owner) }
     }

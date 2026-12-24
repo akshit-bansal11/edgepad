@@ -15,13 +15,15 @@ internal sealed partial class TrayContext
         laptopNotifyRow.Checked = laptopNotifySetting.Enabled;
     }
 
-    /// <summary>Holds from this moment whether or not it could be saved; a phone already connected hears of it when it next connects.</summary>
+    /// <summary>Holds from this moment whether or not it could be saved, and a phone already connected hears of it now.</summary>
     private void SaveSwitch(SwitchFile setting, bool on)
     {
         if (!setting.Set(on))
         {
             Balloon(Strings.Error_SettingNotSaved, ToolTipIcon.Warning);
         }
+
+        host.NotifyChanged();
     }
 
     /// <summary>Turning it on asks Windows for access first; a refusal leaves it off and hides the row.</summary>
@@ -31,6 +33,9 @@ internal sealed partial class TrayContext
         {
             laptopNotifyRow.Checked = false;
             laptopNotifyRow.Available = false;
+
+            // The row the owner just clicked is gone, so say why.
+            Balloon(Strings.Error_NotifyRefused, ToolTipIcon.Warning);
             return;
         }
 

@@ -18,9 +18,13 @@ public sealed class OpenAppsTests
     }
 
     [Fact]
+    public void AnAppWithSpacesInItsProgramNameIsListed() =>
+        Assert.Equal("my_app.exe\tMy App", OpenApps.Build([ForegroundApp.Clean("my app.exe", "My App")], []));
+
+    [Fact]
     public void ABadTokenIsSkippedAndANameNeverCarriesATabOrLineBreak()
     {
-        var body = OpenApps.Build([ForegroundApp.Clean("bad token", "x"), ForegroundApp.Clean("a.exe", "A\tB\nC")], []);
+        var body = OpenApps.Build([ForegroundApp.Clean("bad/token", "x"), ForegroundApp.Clean("a.exe", "A\tB\nC")], []);
 
         Assert.Equal("a.exe\tA B C", body);
     }

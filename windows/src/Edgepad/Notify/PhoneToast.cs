@@ -5,7 +5,8 @@ namespace Edgepad.Notify;
 /// <summary>
 /// A phone's notification as a card in the bottom-right corner, like the transfer card: the app, the title, the body and
 /// Close, plus a reply box and Send only when the phone's notification takes a reply. It is topmost and shown without taking
-/// the foreground; a click into the box activates it, so it can be typed in. The newest notification replaces the one shown.
+/// the foreground; a click into the box activates it, so it can be typed in. The newest notification replaces the one shown,
+/// unless the owner is in it or has typed a reply: then the newest waits for the card to close.
 /// It hides itself after <see cref="Card.HideAfterMs"/> unless the owner is in it or has typed a reply. Nothing is kept once
 /// it is replaced or hidden, and nothing is logged. <see cref="Show"/> may be called from any thread; it only posts.
 /// </summary>
@@ -15,11 +16,21 @@ internal sealed class PhoneToast : IDisposable
     private Card? card;
     private volatile bool disposed;
 
+    // The newest notification that arrived while a reply was being written; shown when that card closes. UI thread.
+    private (PhoneNotification Notification, Action<string> Reply, CancellationToken SessionEnded)? waiting;
+
     // The session the card on screen came from; its end takes the card down, since a reply could no longer reach that phone.
     private CancellationToken shownFrom;
     private CancellationTokenRegistration endsWith;
 
-    public PhoneToast() => ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
+    private readonly Func<bool> enabled;
+
+    /// <param name="enabled">The owner's switch for phone notifications, asked again before a waiting one is shown.</param>
+    public PhoneToast(Func<bool> enabled)
+    {
+        this.enabled = enabled;
+        ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
+    }
 
     /// <param name="notification">What the phone sent.</param>
     /// <param name="reply">Sends the typed text as the reply; called on the UI thread.</param>
@@ -59,10 +70,11 @@ internal sealed class PhoneToast : IDisposable
             return;
         }
 
-        // Someone is answering the one shown: a new one would take the box over, and the rest of what they type would go to
-        // the wrong person. The new one is still on the phone.
+        // Someone is answering the one shown: a new one would take the box over, erasing what they typed or sending the rest
+        // to the wrong person.
         if (card is { Replying: true })
         {
+            waiting = (notification, reply, sessionEnded);
             return;
         }
 
@@ -85,7 +97,14 @@ internal sealed class PhoneToast : IDisposable
 
         try
         {
-            card ??= new Card(Palette.Current);
+            if (card is null)
+            {
+                card = new Card(Palette.Current);
+
+                // Posted: the card is still closing when it says so.
+                card.Cleared += () => ui.Post(_ => ShowWaiting(), null);
+            }
+
             card.Present(notification, reply);
         }
         catch (Exception e) when (e is InvalidOperationException or ArgumentException or ObjectDisposedException or System.ComponentModel.Win32Exception)
@@ -95,6 +114,18 @@ internal sealed class PhoneToast : IDisposable
             var broken = card;
             card = null;
             broken?.Dispose();
+        }
+    }
+
+    private void ShowWaiting()
+    {
+        if (waiting is { } next)
+        {
+            waiting = null;
+            if (enabled())
+            {
+                Present(next.Notification, next.Reply, next.SessionEnded);
+            }
         }
     }
 
@@ -165,8 +196,11 @@ internal sealed class PhoneToast : IDisposable
 
         public Palette Palette { get; }
 
-        /// <summary>The card has the keyboard, which it never takes by itself.</summary>
-        public bool Replying => Visible && ContainsFocus;
+        /// <summary>The card has the keyboard, which it never takes by itself, or holds a typed reply.</summary>
+        public bool Replying => Visible && (ContainsFocus || replyBox.TextLength > 0);
+
+        /// <summary>The card was closed, sent from, hidden or withdrawn.</summary>
+        public event Action? Cleared;
 
         // Not WS_EX_NOACTIVATE: the reply box has to be able to take the keyboard when clicked.
         protected override CreateParams CreateParams
@@ -287,6 +321,7 @@ internal sealed class PhoneToast : IDisposable
             body.Text = "";
             replyBox.Text = "";
             Hide();
+            Cleared?.Invoke();
         }
     }
 }

@@ -247,6 +247,7 @@ internal fun ControlSurface.runShape(
                     mediaFromFocus = mediaFromFocus || !mediaHidden
                     mediaHidden = true
                     userHidden = true
+                    onHiddenChanged?.invoke()
                 }
 
                 PadMode.PAD_LOCKED -> {
@@ -408,7 +409,7 @@ internal fun ControlSurface.undoCaption() {
         tapLock()
     } else {
         setDialsHidden(false)
-        onDialsRestored?.invoke()
+        onHiddenChanged?.invoke()
     }
 }
 

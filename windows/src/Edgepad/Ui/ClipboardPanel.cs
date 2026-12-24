@@ -56,6 +56,22 @@ internal static class ClipColumns
     /// <summary>What each end copied, in the order given (newest first): this laptop's, then the phone's.</summary>
     public static (List<ClipEntry> Laptop, List<ClipEntry> Phone) Split(IReadOnlyList<ClipEntry> items) =>
         ([.. items.Where(entry => entry.Side == ClipSide.Laptop)], [.. items.Where(entry => entry.Side == ClipSide.Phone)]);
+
+    /// <summary>The first matching row, looking in column <paramref name="from"/> first: the same text may stand in both.</summary>
+    public static (int Side, int Row)? Find<T>(List<T>[] columns, int from, Predicate<T> match)
+    {
+        for (var step = 0; step < columns.Length; step++)
+        {
+            var side = (from + step) % columns.Length;
+            var row = columns[side].FindIndex(match);
+            if (row >= 0)
+            {
+                return (side, row);
+            }
+        }
+
+        return null;
+    }
 }
 
 /// <summary>
@@ -267,6 +283,7 @@ internal sealed class ClipboardPanel : Form
         }
 
         var keep = CurrentEntry?.Text;
+        var from = column;
         var known = items.GroupBy(entry => entry.Text).ToDictionary(group => group.Key, group => group.First().At);
         var scrolls = new[] { -bodies[0].AutoScrollPosition.Y, -bodies[1].AutoScrollPosition.Y };
 
@@ -274,16 +291,9 @@ internal sealed class ClipboardPanel : Form
         items.AddRange(latest);
         Build();
 
-        if (keep is not null)
+        if (keep is not null && ClipColumns.Find(rows, from, candidate => candidate.Entry.Text == keep) is { } kept)
         {
-            for (var side = 0; side < rows.Length; side++)
-            {
-                var kept = rows[side].FindIndex(candidate => candidate.Entry.Text == keep);
-                if (kept >= 0)
-                {
-                    SelectRow(side, kept);
-                }
-            }
+            SelectRow(kept.Side, kept.Row);
         }
 
         for (var side = 0; side < bodies.Length; side++)

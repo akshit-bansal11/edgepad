@@ -186,6 +186,12 @@
   <data name="Error_SettingNotSaved" xml:space="preserve">
     <value>无法保存该设置，所以没有做任何更改。原因见日志。</value>
   </data>
+  <data name="Error_SendMenuNotRemoved" xml:space="preserve">
+    <value>Windows 未允许 Edgepad 删除右键菜单项。原因见日志。</value>
+  </data>
+  <data name="Error_NotifyRefused" xml:space="preserve">
+    <value>Windows 不允许 Edgepad 读取通知，因此通知不会发送到手机。</value>
+  </data>
   <data name="Security_Title" xml:space="preserve">
     <value>安全</value>
   </data>
@@ -354,7 +360,7 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
     <value>两次输入的 PIN 不一致。</value>
   </data>
   <data name="Macro_Description" xml:space="preserve">
-    <value>手机宏界面上的按钮，最多 15 个。手机发送的只是按钮的编号，而不是程序，所以它只能运行你在这里添加的内容。按 Alt+上箭头 和 Alt+下箭头可调整按钮顺序。</value>
+    <value>手机宏界面上的按钮，最多 {0} 个。手机发送的只是按钮的编号，而不是程序，所以它只能运行你在这里添加的内容。按 Alt+上箭头 和 Alt+下箭头可调整按钮顺序。</value>
   </data>
   <data name="Macro_EmptyHeadline" xml:space="preserve">
     <value>还没有宏</value>
@@ -436,6 +442,15 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   </data>
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>“{0}”没有可打开的内容。请选择它要打开什么，或将其移除。</value>
+  </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>“{0}”没有按键组合。请按下它的按键，或将其移除。</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>“{0}”没有文本。请输入它要键入的内容，或将其移除。</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>“{0}”没有命令。请输入命令，或将其移除。</value>
   </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>保存</value>
@@ -581,6 +596,15 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Balloon_FileReceived" xml:space="preserve">
     <value>已从手机收到 {0}。</value>
   </data>
+  <data name="Balloon_FilesReceived" xml:space="preserve">
+    <value>从手机收到的文件：{0} 个。</value>
+  </data>
+  <data name="Balloon_FileNotReceived" xml:space="preserve">
+    <value>未收到手机发来的 {0}。</value>
+  </data>
+  <data name="Balloon_FilesNotReceived" xml:space="preserve">
+    <value>未收到手机发来的文件：{0} 个。</value>
+  </data>
   <data name="Update_Install" xml:space="preserve">
     <value>安装</value>
   </data>
@@ -691,6 +715,9 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   </data>
   <data name="SendTo_NotRunning" xml:space="preserve">
     <value>请先启动 Edgepad，然后重新发送文件。</value>
+  </data>
+  <data name="SendTo_Elevated" xml:space="preserve">
+    <value>Edgepad 正在以管理员身份运行，请从其托盘菜单发送文件（向手机发送文件），或以普通方式重新启动它。</value>
   </data>
   <data name="Pair_NoAddress" xml:space="preserve">
     <value>此笔记本电脑没有网络地址。请连接 Wi-Fi 后重试。</value>
@@ -951,6 +978,9 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>拖放圆圈(&amp;R)</value>
   </data>
+  <data name="Menu_SendToPhoneMenu" xml:space="preserve">
+    <value>右键菜单中显示“发送到手机”</value>
+  </data>
   <data name="Drop_SendTo" xml:space="preserve">
     <value>发送到 {0}</value>
   </data>
@@ -971,5 +1001,8 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   </data>
   <data name="Shell_SendToPhone" xml:space="preserve">
     <value>用 Edgepad 发送到手机</value>
+  </data>
+  <data name="Xfer_FolderTooMany" xml:space="preserve">
+    <value>一个文件夹最多包含 {0} 个文件。</value>
   </data>
 </root>

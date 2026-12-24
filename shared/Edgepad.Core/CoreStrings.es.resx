@@ -113,4 +113,7 @@
 • El código muestra el nombre y las direcciones de red de este portátil.
 Escanea solo un código que hayas visto aparecer en tu propio portátil.</value>
   </data>
+  <data name="Send_TooManyItems" xml:space="preserve">
+    <value>Solo se envían los primeros {0} elementos a la vez. Envía el resto después.</value>
+  </data>
 </root>

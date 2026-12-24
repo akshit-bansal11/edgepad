@@ -261,14 +261,15 @@ export function UsageSections() {
 
         <Sub>Macro buttons</Sub>
         <P>
-          Fifteen slots, named from the laptop&apos;s tray or menu-bar menu, or on Linux
-          from a text file. Fifteen is what one frame can name: fifteen names at sixteen
-          bytes with fourteen separators is 254 of the 255 bytes a <C>TEXT</C> frame
-          carries, so a full grid always arrives labelled rather than trailing off into
-          blank buttons. A macro saved in the Windows or Mac editor while the phone is
-          connected appears at once. Until the laptop has sent its list the screen is
-          empty: add macros from Edgepad&apos;s Macros… menu in the tray on the laptop
-          (in the menu bar on a Mac), and they appear as soon as it sends the list.
+          Up to 1000 macros, named from the laptop&apos;s tray or menu-bar menu, or on
+          Linux from a text file. A phone on 5.5 or later loads them a page at a time.
+          An older phone gets the first 15, which is what one frame can name: fifteen
+          names at sixteen bytes with fourteen separators is 254 of the 255 bytes a{" "}
+          <C>TEXT</C> frame carries. A macro saved in the Windows or Mac editor while
+          the phone is connected appears at once. Until the laptop has sent its list the
+          screen is empty: add macros from Edgepad&apos;s Macros… menu in the tray on
+          the laptop (in the menu bar on a Mac), and they appear as soon as it sends the
+          list.
         </P>
         <P>
           The screen shows 2 to 10 macros at a time, set with{" "}
@@ -571,8 +572,9 @@ export function UsageSections() {
           Edgepad opens and tries again when a connection drops.{" "}
           <strong>Stay connected in the background</strong> keeps your laptops connected
           while Edgepad is minimized, with a notification to disconnect; the laptops
-          stay connected when you leave, and you disconnect from that notification. Off,
-          they disconnect shortly after you leave the app.
+          stay connected when you leave, and you disconnect from that notification. It
+          is on by default. Off, they disconnect shortly after you leave the app, and
+          file transfers may fail.
         </P>
         <P>
           When a laptop stops answering, the phone says it is out of reach, every

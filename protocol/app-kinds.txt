@@ -4,8 +4,8 @@
 # Format:  APP_KIND <kind> <os> <token>
 # kind is an APP_KIND_TOKEN; os is windows, linux or macos. The token is exactly what that OS's foreground reporter emits for
 # the app, matched case-insensitively: Windows the exe file name with .exe, Linux the WM_CLASS class (X11 only), macOS the
-# bundle id. A token has only A-Za-z0-9._-, so an exe name with a space (Adobe Premiere Pro.exe, Ableton Live 12 Suite.exe,
-# Adobe After Effects) can never be emitted and is left out.
+# bundle id. A token has only A-Za-z0-9._-; Windows and Linux write a space as "_", so Adobe Premiere Pro.exe is the token
+# adobe_premiere_pro.exe.
 # Order of the check: this table, then a playing media session, then a browser. macOS follows only Music and Spotify, so a
 # browser in front is "browser" there, never "media".
 # A row not seen on a real device ends in "# unverified"; the owner reviews them.
@@ -35,6 +35,8 @@ APP_KIND timeline windows audacity.exe # unverified
 APP_KIND timeline windows fl64.exe # unverified
 APP_KIND timeline windows shotcut.exe # unverified
 APP_KIND timeline windows kdenlive.exe # unverified
+APP_KIND timeline windows adobe_premiere_pro.exe # unverified
+APP_KIND timeline windows ableton_live_12_suite.exe # unverified
 APP_KIND timeline linux blender # unverified
 APP_KIND timeline linux kdenlive # unverified
 APP_KIND timeline linux shotcut # unverified

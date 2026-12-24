@@ -9,10 +9,13 @@ import android.content.res.Resources
 import android.net.Uri
 import android.os.Build
 import android.os.LocaleList
+import android.view.Gravity
 import android.view.View
+import android.view.ViewTreeObserver
 import android.widget.TextView
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
+import me.akshitbansal.edgepad.Space
 
 /**
  * The pages one level under [SettingsScreen]: Connection, Screens, Appearance, Guide & help, Advanced and About. They
@@ -68,8 +71,14 @@ object SettingsPages {
         onClipboard: () -> Unit,
         onStayConnected: () -> Unit,
         onNotify: (Boolean) -> Unit,
-        phoneNotifyAccess: Boolean,
+        phoneNotifyAccess: () -> Boolean,
         onPhoneNotify: (Boolean) -> Unit,
+        notificationsBlocked: () -> Boolean,
+        onNotificationSettings: () -> Unit,
+        onListenerSettings: () -> Unit,
+        /** A connected laptop names autolock; without one the switch is off limits and a line says why. */
+        autoLockAvailable: Boolean,
+        onAutoLock: (Boolean) -> Unit,
         back: () -> Unit,
     ): View =
         page(ui, R.string.settings_connection, back) {
@@ -80,12 +89,35 @@ object SettingsPages {
                     },
                 )
                 hairline()
+                val offNote =
+                    ui.secondary(ui.string(R.string.stay_connected_off_note)).apply {
+                        setPadding(0, 0, 0, ui.dp(Space.S))
+                        accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+                        visibility = if (settings.stayConnected) View.GONE else View.VISIBLE
+                    }
                 add(
                     ui.toggle(ui.string(R.string.stay_connected), settings.stayConnected, Tiles.STAY) {
                         settings.stayConnected = it
+                        offNote.visibility = if (it) View.GONE else View.VISIBLE
                         onStayConnected()
                     },
                 )
+                add(offNote)
+                hairline()
+                val autoLock =
+                    ui.toggle(ui.string(R.string.auto_lock), settings.autoLock, Tiles.AUTO_LOCK) {
+                        settings.autoLock = it
+                        onAutoLock(it)
+                    }
+                ui.enable(autoLock, autoLockAvailable)
+                add(autoLock)
+                if (!autoLockAvailable) {
+                    add(
+                        ui.secondary(ui.string(R.string.auto_lock_unavailable)).apply {
+                            setPadding(0, 0, 0, ui.dp(Space.S))
+                        },
+                    )
+                }
                 hairline()
                 add(
                     ui.toggle(ui.string(R.string.clipboard_share), settings.clipboardSync, Tiles.CLIPBOARD) {
@@ -94,24 +126,71 @@ object SettingsPages {
                     },
                 )
                 hairline()
+                val blocked =
+                    blockedLine(ui, R.string.notify_blocked, onNotificationSettings) {
+                        settings.notifyForward && notificationsBlocked()
+                    }
                 add(
                     ui.toggle(ui.string(R.string.notify_setting), settings.notifyForward, Tiles.NOTIFY) {
                         settings.notifyForward = it
                         onNotify(it)
+                        blocked.refresh()
                     },
                 )
+                add(blocked.view)
                 hairline()
+                val noAccess =
+                    blockedLine(ui, R.string.phone_notify_access, onListenerSettings) {
+                        settings.phoneNotify && !phoneNotifyAccess()
+                    }
                 add(
                     ui.toggle(ui.string(R.string.phone_notify_setting), settings.phoneNotify, Tiles.PHONE) {
                         settings.phoneNotify = it
                         onPhoneNotify(it)
+                        noAccess.refresh()
                     },
                 )
+                add(noAccess.view)
             }
             footnote(ui.string(R.string.clipboard_share_caption))
             footnote(ui.string(R.string.notify_setting_hint))
-            if (settings.phoneNotify && !phoneNotifyAccess) footnote(ui.string(R.string.phone_notify_access))
         }
+
+    private class BlockedLine(
+        val view: TextView,
+        val refresh: () -> Unit,
+    )
+
+    /**
+     * A line under a switch that looks on while Android stands in its way, shown while [isBlocked] and opening the
+     * system setting when tapped. It looks again when the window has the focus back, from that setting or a prompt.
+     */
+    private fun blockedLine(
+        ui: Ui,
+        text: Int,
+        onTap: () -> Unit,
+        isBlocked: () -> Boolean,
+    ): BlockedLine {
+        val line =
+            ui.secondary(ui.string(text)).apply {
+                minimumHeight = ui.dp(Space.ROW)
+                gravity = Gravity.CENTER_VERTICAL
+                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            }
+        ui.tappable(line, onTap)
+        val refresh = { line.visibility = if (isBlocked()) View.VISIBLE else View.GONE }
+        val focus = ViewTreeObserver.OnWindowFocusChangeListener { if (it) refresh() }
+        line.addOnAttachStateChangeListener(
+            object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) = v.viewTreeObserver.addOnWindowFocusChangeListener(focus)
+
+                override fun onViewDetachedFromWindow(v: View) =
+                    v.viewTreeObserver.removeOnWindowFocusChangeListener(focus)
+            },
+        )
+        refresh()
+        return BlockedLine(line, refresh)
+    }
 
     /**
      * A row to each screen's own settings. A row that needs a laptop is dimmed and does not open without one, and a

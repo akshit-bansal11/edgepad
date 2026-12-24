@@ -15,24 +15,18 @@ namespace Edgepad.Dispatch;
 /// </summary>
 internal sealed class AutoLock : IDisposable
 {
-    private readonly AutoLockMachine machine = new();
+    private readonly AutoLockMachine machine = new(ShutdownCountdown.AsleepMs);
     private readonly Lock gate = new();
 
     // Under gate: an overlay thread is up.
     private bool showing;
-
-    // The phone whose link was lost; only that phone coming back cancels the countdown.
-    private volatile string? lost;
-
-    // The address the connected phone has on a network link, by its TEXT 58, and that of the lost one.
-    private volatile string? named;
-    private volatile string? lostNamed;
 
     // Windows' own lock screen is up, so a lost link starts nothing.
     private volatile bool screenLocked;
 
     public AutoLock()
     {
+        machine.WaitOver = OnWaitOver;
         SystemEvents.PowerModeChanged += OnPower;
         SystemEvents.SessionSwitch += OnSwitch;
     }
@@ -40,57 +34,46 @@ internal sealed class AutoLock : IDisposable
     private static long Now => Environment.TickCount64;
 
     /// <summary>The connected phone's CONTROL 15.</summary>
-    public void SetEnabled(bool on) => machine.Enabled = on;
+    public void SetEnabled(bool on) => machine.SetEnabled(on);
 
-    /// <summary>
-    /// A phone was admitted. The phone whose link was lost cancels its countdown; another phone leaves it running. Either
-    /// way the switch starts off until this phone sends its own CONTROL 15.
-    /// </summary>
-    public void Admitted(string address)
-    {
-        named = null;
-        if (machine.State != AutoLockState.Counting || IsLost(address))
-        {
-            machine.OnLinkBack();
-        }
-        else
-        {
-            machine.Enabled = false;
-        }
-    }
+    /// <summary>A phone was admitted: see <see cref="AutoLockMachine.Admitted"/>.</summary>
+    public void Admitted(string address) => machine.Admitted(address);
 
-    /// <summary>
-    /// The connected phone, on Bluetooth, says what its address is on a network link. The lost phone back over another kind of
-    /// link cancels its countdown; the switch stays as this phone set it.
-    /// </summary>
-    public void Named(string address)
-    {
-        named = address;
-        if (machine.State == AutoLockState.Counting && IsLost(address))
-        {
-            machine.OnMouseMoved();
-        }
-    }
+    /// <summary>The connected phone's address on a network link: see <see cref="AutoLockMachine.Named"/>.</summary>
+    public void Named(string address) => machine.Named(address);
 
-    private bool IsLost(string address) =>
-        string.Equals(address, lost, StringComparison.OrdinalIgnoreCase) || string.Equals(address, lostNamed, StringComparison.OrdinalIgnoreCase);
+    /// <summary>See <see cref="AutoLockMachine.AroundSleep"/>.</summary>
+    public bool AroundSleep() => machine.AroundSleep(Now);
 
-    /// <summary>A session ended; only <see cref="SessionEnd.Lost"/> with the switch on starts the countdown.</summary>
+    /// <summary>A session ended; only a lost or silent one with the switch on starts anything.</summary>
     public void Ended(string address, SessionEnd cause)
     {
-        if (screenLocked || cause != SessionEnd.Lost)
+        if (screenLocked || !machine.OnSessionEnded(cause, Now, address))
         {
             return;
         }
 
-        lost = address;
-        lostNamed = named;
-        machine.OnSessionEnded(cause, Now);
         if (machine.State == AutoLockState.Counting)
         {
             Log.Write("Auto-lock: the phone's link was lost, locking in 30 s unless cancelled");
             ShowIfCounting();
         }
+        else if (machine.State == AutoLockState.Waiting)
+        {
+            Log.Write("Auto-lock: the phone went quiet, or its link dropped around a sleep; the countdown starts in 60 s unless it is heard again");
+        }
+    }
+
+    // The wait over a silent phone ran out and the countdown has started.
+    private void OnWaitOver()
+    {
+        if (screenLocked)
+        {
+            machine.Cancel();
+            return;
+        }
+
+        ShowIfCounting();
     }
 
     /// <summary>
@@ -105,7 +88,7 @@ internal sealed class AutoLock : IDisposable
             machine.OnSuspend(now);
         }
 
-        if (input || slept)
+        if (input)
         {
             machine.OnMouseMoved();
         }
@@ -124,7 +107,7 @@ internal sealed class AutoLock : IDisposable
         SystemEvents.PowerModeChanged -= OnPower;
         SystemEvents.SessionSwitch -= OnSwitch;
         machine.Enabled = false;
-        machine.OnMouseMoved();
+        machine.Cancel();
     }
 
     // On its own STA thread, as the power countdown is, because the caller is a session's thread.
@@ -163,13 +146,12 @@ internal sealed class AutoLock : IDisposable
         }
     }
 
-    // A laptop going to sleep or waking never locks: the lock screen is already coming, and a link lost in sleep is not lost.
+    // A sleep or a wake takes a countdown back to a full wait, and a link lost just after one starts nothing.
     private void OnPower(object? sender, PowerModeChangedEventArgs e)
     {
         if (e.Mode is PowerModes.Suspend or PowerModes.Resume)
         {
             machine.OnSuspend(Now);
-            machine.OnMouseMoved();
         }
     }
 
@@ -178,11 +160,13 @@ internal sealed class AutoLock : IDisposable
         if (e.Reason == SessionSwitchReason.SessionLock)
         {
             screenLocked = true;
-            machine.OnMouseMoved();
+            machine.Cancel();
         }
         else if (e.Reason == SessionSwitchReason.SessionUnlock)
         {
+            // The owner is here: a wait started while this laptop slept ends.
             screenLocked = false;
+            machine.Cancel();
         }
     }
 }

@@ -15,4 +15,5 @@
   <string name="hid_unsupported">यह फ़ोन ब्लूटूथ कीबोर्ड और माउस की तरह काम नहीं कर सकता।</string>
   <string name="uses_perm_advertise_title">आस-पास के डिवाइस (दिखना)</string>
   <string name="uses_perm_advertise_body">“दिखने योग्य बनाएं” पर टैप करने पर फ़ोन दो मिनट तक ढूंढा जा सकता है, ताकि कोई कंप्यूटर या टीवी इसे कीबोर्ड और माउस की तरह जोड़ सके। वह पेज पहली बार खोलने पर पूछा जाता है।</string>
+  <string name="hid_no_host">कनेक्ट नहीं है। आपका टेक्स्ट बना हुआ है।</string>
 </resources>

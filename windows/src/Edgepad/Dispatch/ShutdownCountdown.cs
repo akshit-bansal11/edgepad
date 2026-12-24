@@ -167,9 +167,27 @@ internal sealed partial class ShutdownCountdown : Form
     internal static long AwakeMs() =>
         QueryUnbiasedInterruptTime(out var hundredNs) ? (long)(hundredNs / 10_000) : Environment.TickCount64;
 
+    /// <summary>
+    /// Milliseconds asleep since boot: interrupt time, which counts sleep and hibernation, less the unbiased one, which does
+    /// not. Null when it cannot be read.
+    /// </summary>
+    internal static long? AsleepMs()
+    {
+        if (!QueryUnbiasedInterruptTime(out var awake))
+        {
+            return null;
+        }
+
+        QueryInterruptTime(out var all);
+        return ((long)all - (long)awake) / 10_000;
+    }
+
     [LibraryImport("kernel32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool QueryUnbiasedInterruptTime(out ulong unbiasedTime);
+
+    [LibraryImport("kernelbase.dll")]
+    private static partial void QueryInterruptTime(out ulong interruptTime);
 
     private static void Run(PowerKind kind, CountdownClock clock, Action<bool> ended)
     {

@@ -70,6 +70,45 @@ class XferQueueTest {
     }
 
     @Test
+    fun aBatchLeftOverFromALostLinkDoesNotWriteOverANewerOne() {
+        answer = {
+            // Another link's batch takes the card while this one is still waiting.
+            progress.beginBatch(sending = true, total = 7)
+            XferCode.SESSION_ENDED
+        }
+        batcher.run(listOf("a", "b"))
+        assertFalse(batcher.owns)
+        assertEquals(XferPhase.RUNNING, progress.snapshot.phase)
+        assertEquals(7, progress.snapshot.total)
+        assertTrue(progress.snapshot.failed.isEmpty())
+    }
+
+    @Test
+    fun tryAgainOnANewLinkAnnouncesWhatIsLeftOfEachFolder() {
+        val folder = FolderNotice(FolderAnnouncement(9, 900, "Trip").format()).apply { sent = true }
+        val failed = listOf("loose" to null, "a" to folder, "b" to folder)
+
+        val again = announceAgain(failed, true, { it.second }) { item, notice -> item.first to notice }
+
+        assertEquals(listOf("loose", "a", "b"), again.map { it.first })
+        assertNull(again[0].second)
+        val notice = again[1].second!!
+        assertTrue(notice === again[2].second)
+        assertFalse(notice.sent)
+        assertEquals(FolderAnnouncement(2, 0, "Trip").format(), notice.text)
+    }
+
+    @Test
+    fun tryAgainOnALaptopWithoutFoldersSendsTheLooseFilesAlone() {
+        val folder = FolderNotice(FolderAnnouncement(1, 1, "Trip").format())
+        val failed = listOf("loose" to null, "a" to folder)
+
+        val again = announceAgain(failed, false, { it.second }) { item, notice -> item.first to notice }
+
+        assertEquals(listOf("loose"), again.map { it.first })
+    }
+
+    @Test
     fun aTimeOutStopsTheBatch() {
         answer = { XferCode.TIMED_OUT }
         val result = batcher.run(listOf("a", "b"))!!

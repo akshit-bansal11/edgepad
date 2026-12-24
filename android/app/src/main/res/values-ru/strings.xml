@@ -131,6 +131,7 @@
   <string name="forget_key_failed">Не удалось стереть код сопряжения.</string>
   <string name="reconnect_automatically">Подключаться автоматически</string>
   <string name="stay_connected">Не отключаться в фоне</string>
+  <string name="stay_connected_off_note">Передача файлов может прерваться, если выйти из приложения.</string>
   <string name="link_channel">Подключение</string>
   <string name="link_notice">Подключено: %1$s</string>
   <plurals name="link_notice_more">
@@ -146,7 +147,7 @@
   <string name="clipboard_share">Общий буфер обмена</string>
   <string name="clipboard_share_caption">Копируйте на одном устройстве, вставляйте на другом: текст и изображения. Чтобы отправить с телефона, скопируйте и вернитесь в Edgepad.</string>
   <string name="sharing_title">Прежде чем начать</string>
-  <string name="sharing_body">Обе функции выключены, пока вы их не включите. Позже это можно изменить в системных настройках.</string>
+  <string name="sharing_body">Общий буфер обмена выключен, а подключение в фоне включено. Позже это можно изменить в системных настройках.</string>
   <string name="sharing_continue">Начать</string>
   <string name="corner_top_left">Вверху слева</string>
   <string name="corner_top_right">Вверху справа</string>
@@ -565,8 +566,7 @@
   <string name="xfer_send">Отправить файл</string>
   <string name="xfer_send_folder">Отправить папку</string>
   <string name="xfer_folders_need_both">Для вложенных папок нужен Edgepad 5.5 на обоих устройствах.</string>
-  <string name="xfer_folder_too_many">В этой папке слишком много файлов для отправки</string>
-  <string name="xfer_folder_skipped">Не отправлено из этой папки: %1$d</string>
+  <string name="xfer_folder_skipped">Не отправлено из этой папки: %1$d (не читается или слишком длинный путь)</string>
   <string name="xfer_folder_empty">В этой папке нет файлов для отправки</string>
   <string name="xfer_sending">Отправка: %1$s · %2$d%%</string>
   <string name="xfer_receiving">Получение: %1$s · %2$d%%</string>
@@ -627,12 +627,46 @@
   <string name="xfer_card_a11y">Передача файлов</string>
   <string name="xfer_no_laptop">Сначала подключитесь к ноутбуку</string>
   <string name="xfer_channel">Передача файлов</string>
+  <string name="xfer_reading_folder">Чтение папки…</string>
+  <string name="xfer_receive_failed">Не удалось получить: %1$s</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">Отклонено: слишком большой или не хватает места</string>
+  <string name="xfer_why_damaged">Получен повреждённым</string>
+  <string name="xfer_why_write_failed">Не удалось сохранить; проверьте свободное место</string>
+  <string name="xfer_why_busy">Идёт другая передача файлов</string>
+  <string name="xfer_why_timed_out">Нет ответа вовремя</string>
+  <string name="xfer_why_link_lost">Соединение потеряно</string>
+  <string name="xfer_why_unreadable">Не читается</string>
+  <string name="xfer_why_too_big">Слишком большой для этого соединения</string>
+  <string name="xfer_why_cancelled">Остановлено</string>
+  <string name="xfer_why_not_sent">Не начато</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="one">В этой папке больше %1$d файла, это слишком много для отправки</item>
+    <item quantity="few">В этой папке больше %1$d файлов, это слишком много для отправки</item>
+    <item quantity="many">В этой папке больше %1$d файлов, это слишком много для отправки</item>
+    <item quantity="other">В этой папке больше %1$d файлов, это слишком много для отправки</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="one">Получено %1$d из %2$d файла</item>
+    <item quantity="few">Получено %1$d из %2$d файлов</item>
+    <item quantity="many">Получено %1$d из %2$d файлов</item>
+    <item quantity="other">Получено %1$d из %2$d файлов</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="one">%1$d файл не получен</item>
+    <item quantity="few">%1$d файла не получены</item>
+    <item quantity="many">%1$d файлов не получены</item>
+    <item quantity="other">%1$d файла не получены</item>
+  </plurals>
   <string name="notify_channel">Уведомления ноутбука</string>
   <string name="notify_setting">Показывать уведомления ноутбука</string>
   <string name="notify_setting_hint">Уведомления ноутбука требуют, чтобы тот же переключатель был включён в меню Edgepad на ноутбуке.</string>
+  <string name="notify_blocked">Android блокирует уведомления. Нажмите, чтобы разрешить их.</string>
   <string name="phone_notify_setting">Отправлять уведомления телефона на ноутбук</string>
   <string name="phone_notify_access">Edgepad нужен доступ к уведомлениям; если Android его блокирует, нажмите ⋮ на странице «О приложении» Edgepad и выберите «Разрешить доступ к ограниченным настройкам».</string>
   <string name="auto_lock">Блокировать ноутбук при обрыве связи с телефоном</string>
+  <string name="macros_results">Найдено макросов: %1$d</string>
+  <string name="auto_lock_unavailable">Подключите ноутбук, который умеет блокироваться.</string>
   <string name="whats_new_title">Что нового</string>
   <string name="whats_new_done">Закрыть</string>
   <string name="whats_new_542_looks">У каждого оверлея появились новые стили, со своим шрифтом, размером, раскладкой и цветами.</string>
@@ -640,6 +674,7 @@
   <string name="whats_new_542_qr">Чтобы сопрячь по QR-коду, сначала включите «Сопряжение по QR-коду» на ноутбуке.</string>
   <string name="macros_all">Все</string>
   <string name="macros_scene_launch">Запустить все</string>
+  <string name="macros_scene_show">Показать макросы</string>
   <string name="macros_scene_chip">Сцена %1$s</string>
   <string name="macros_search_hint">Поиск макросов</string>
   <string name="macros_scene_icon">Сменить значок</string>
@@ -647,6 +682,7 @@
   <string name="scene_icon_music">Музыка</string>
   <string name="scene_icon_camera">Камера</string>
   <string name="scene_icon_mail">Почта</string>
+  <string name="scene_icon_day">День</string>
   <string name="macros_no_match">Нет подходящих макросов</string>
   <string name="surface_next_player">Следующий плеер</string>
   <string name="surface_previous_player">Предыдущий плеер</string>

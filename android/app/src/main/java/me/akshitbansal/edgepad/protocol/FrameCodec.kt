@@ -205,14 +205,7 @@ object FrameCodec {
 
             // TEXT's shape: the type id, then one length byte counting the size and the name together.
             is Frame.FileBegin -> {
-                require(frame.size in 0..MAX_U32) { "u32 out of range: ${frame.size}" }
-                val name = truncate(frame.name, MAX_FILE_NAME_BYTES).toByteArray(Charsets.UTF_8)
-                b
-                    .type(FILE_BEGIN)
-                    .u8(frame.type)
-                    .u8(FILE_SIZE_BYTES + name.size)
-                    .putInt(frame.size.toInt())
-                    .put(name)
+                b.type(FILE_BEGIN).begin(frame.type, frame.size, frame.name)
             }
 
             is Frame.FileChunk -> {
@@ -235,14 +228,7 @@ object FrameCodec {
 
             // The same three shapes as the file frames, under their own type bytes.
             is Frame.BlobBegin -> {
-                require(frame.size in 0..MAX_U32) { "u32 out of range: ${frame.size}" }
-                val label = truncate(frame.label, MAX_FILE_NAME_BYTES).toByteArray(Charsets.UTF_8)
-                b
-                    .type(BLOB_BEGIN)
-                    .u8(frame.kind)
-                    .u8(FILE_SIZE_BYTES + label.size)
-                    .putInt(frame.size.toInt())
-                    .put(label)
+                b.type(BLOB_BEGIN).begin(frame.kind, frame.size, frame.label)
             }
 
             is Frame.BlobChunk -> {
@@ -441,11 +427,8 @@ object FrameCodec {
         type: Int,
         payload: ByteArray,
     ): Frame.FileBegin {
-        if (payload.size < TEXT_HEADER_LENGTH + FILE_SIZE_BYTES) {
-            throw StreamCorruptedException("FILE_BEGIN is too short to hold a size")
-        }
-        val size = ByteBuffer.wrap(payload, TEXT_HEADER_LENGTH, FILE_SIZE_BYTES).order(ByteOrder.LITTLE_ENDIAN).int
-        return Frame.FileBegin(type, size.toLong() and MAX_U32, utf8(payload, TEXT_HEADER_LENGTH + FILE_SIZE_BYTES))
+        val size = beginSize(payload, "FILE_BEGIN")
+        return Frame.FileBegin(type, size, utf8(payload, TEXT_HEADER_LENGTH + FILE_SIZE_BYTES))
     }
 
     /** The size, then the label, as FILE_BEGIN. Shorter than the size field is malformed; the kind is not checked. */
@@ -453,11 +436,20 @@ object FrameCodec {
         kind: Int,
         payload: ByteArray,
     ): Frame.BlobBegin {
+        val size = beginSize(payload, "BLOB_BEGIN")
+        return Frame.BlobBegin(kind, size, utf8(payload, TEXT_HEADER_LENGTH + FILE_SIZE_BYTES))
+    }
+
+    /** The u32 size at the head of a FILE_BEGIN or BLOB_BEGIN, [name] saying which in the refusal. */
+    private fun beginSize(
+        payload: ByteArray,
+        name: String,
+    ): Long {
         if (payload.size < TEXT_HEADER_LENGTH + FILE_SIZE_BYTES) {
-            throw StreamCorruptedException("BLOB_BEGIN is too short to hold a size")
+            throw StreamCorruptedException("$name is too short to hold a size")
         }
         val size = ByteBuffer.wrap(payload, TEXT_HEADER_LENGTH, FILE_SIZE_BYTES).order(ByteOrder.LITTLE_ENDIAN).int
-        return Frame.BlobBegin(kind, size.toLong() and MAX_U32, utf8(payload, TEXT_HEADER_LENGTH + FILE_SIZE_BYTES))
+        return size.toLong() and MAX_U32
     }
 
     /** The u64 size, then the name. Shorter than the size is malformed. */
@@ -539,6 +531,18 @@ object FrameCodec {
         }
 
     private fun ByteBuffer.type(type: Int): ByteBuffer = put(type.toByte())
+
+    // What follows the type byte of FILE_BEGIN and BLOB_BEGIN: an id, one length byte for the size and the name
+    // together, the u32 size and the name.
+    private fun ByteBuffer.begin(
+        id: Int,
+        size: Long,
+        name: String,
+    ) {
+        require(size in 0..MAX_U32) { "u32 out of range: $size" }
+        val bytes = truncate(name, MAX_FILE_NAME_BYTES).toByteArray(Charsets.UTF_8)
+        u8(id).u8(FILE_SIZE_BYTES + bytes.size).putInt(size.toInt()).put(bytes)
+    }
 
     private fun ByteBuffer.u8(value: Int): ByteBuffer {
         require(value in 0..0xFF) { "u8 out of range: $value" }

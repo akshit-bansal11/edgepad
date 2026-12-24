@@ -108,6 +108,7 @@ internal sealed class LinuxServer : IDisposable
 
                 if (sleeping is { HasValue: true, Value: false })
                 {
+                    LinuxAutoLock.Shared.Suspending();
                     Log.Write("The laptop woke from sleep; checking the Bluetooth profile");
                     nudge.Release();
                 }

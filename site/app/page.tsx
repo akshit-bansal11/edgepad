@@ -193,7 +193,7 @@ const FEATURES: { title: string; Icon: LucideIcon; body: string }[] = [
   {
     title: "Stay connected",
     Icon: Link2,
-    body: "A notification keeps the link while Edgepad is minimized. Off until you choose it on first run.",
+    body: "A notification keeps the link while Edgepad is minimized. On by default; turn it off in Settings.",
   },
   {
     title: "Security levels and a PIN",

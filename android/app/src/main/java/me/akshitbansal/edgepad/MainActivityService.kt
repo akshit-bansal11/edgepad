@@ -141,8 +141,9 @@ internal fun MainActivity.askNotifications(forced: Boolean = false) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
     val granted = checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
     // One system prompt at a time: while another is up this waits for the next time the service is needed.
-    // Not over the guide; onFinish asks once it is over.
-    if (granted || (askedNotifications && !forced) || permissionPending || inIntro()) return
+    // Not over the guide or the question after the first connection; onFinish and Continue ask once each is over.
+    val unanswered = !forced && !settings.sharingAsked
+    if (granted || (askedNotifications && !forced) || permissionPending || inIntro() || unanswered) return
     askedNotifications = true
     requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
 }
@@ -162,33 +163,61 @@ internal fun MainActivity.refreshBlobLinks() {
 }
 
 /** Whether the owner has let [PhoneNotificationService] read this phone's notifications. */
-internal fun MainActivity.phoneNotifyAccess(): Boolean {
-    val notifications = getSystemService(NotificationManager::class.java) ?: return false
-    return notifications.isNotificationListenerAccessGranted(ComponentName(this, PhoneNotificationService::class.java))
+internal fun MainActivity.phoneNotifyAccess(): Boolean = phoneNotifyAccess(this)
+
+private fun phoneNotifyAccess(context: Context): Boolean {
+    val notifications = context.getSystemService(NotificationManager::class.java) ?: return false
+    val service = ComponentName(context, PhoneNotificationService::class.java)
+    return notifications.isNotificationListenerAccessGranted(service)
 }
 
 /**
  * The Send phone notifications switch. Turned on without access, the system's Notification access page opens; on the
- * way back [afterStart] syncs again. Turned off, the page is drawn again so a note about access goes.
+ * way back [afterStart] syncs again.
  */
 internal fun MainActivity.phoneNotifyChanged(on: Boolean) {
-    if (on && !phoneNotifyAccess()) {
-        try {
-            startActivity(Intent(SystemSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-        } catch (e: ActivityNotFoundException) {
-            openAppSettings()
-        }
-    }
+    if (on && !phoneNotifyAccess()) openListenerSettings()
     syncPhoneNotify()
-    if (!on) goTo(Screen.SETTINGS_CONNECTION)
+}
+
+internal fun MainActivity.openListenerSettings() {
+    try {
+        startActivity(Intent(SystemSettings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+    } catch (e: ActivityNotFoundException) {
+        openAppSettings()
+    }
+}
+
+/** Whether Android keeps this app from posting notifications, whatever the app's own switches say. */
+internal fun MainActivity.notificationsBlocked(): Boolean {
+    val notifications = getSystemService(NotificationManager::class.java) ?: return false
+    return !Notifications.canPost(this, notifications)
+}
+
+internal fun MainActivity.openNotificationSettings() {
+    val intent =
+        Intent(SystemSettings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(SystemSettings.EXTRA_APP_PACKAGE, packageName)
+    try {
+        startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        openAppSettings()
+    }
 }
 
 /**
  * Brings phonenotify in line with the switch and the access: every connected laptop hears TEXT 49 again when it
  * changes, and the relay sends to the connected laptops that named it too, and to none otherwise.
  */
-internal fun MainActivity.syncPhoneNotify() {
-    val on = settings.phoneNotify && phoneNotifyAccess()
+internal fun MainActivity.syncPhoneNotify() = syncPhoneNotify(applicationContext, settings, manager)
+
+/** [syncPhoneNotify] with no activity, for links made again while none exists. */
+internal fun syncPhoneNotify(
+    context: Context,
+    settings: Settings,
+    manager: LaptopConnections,
+) {
+    val on = settings.phoneNotify && phoneNotifyAccess(context)
     if (on != PhoneFeatures.phoneNotify) {
         PhoneFeatures.phoneNotify = on
         for (laptop in manager.laptops) {

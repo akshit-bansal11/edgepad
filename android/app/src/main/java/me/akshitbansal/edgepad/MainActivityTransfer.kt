@@ -3,6 +3,8 @@ package me.akshitbansal.edgepad
 import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.provider.DocumentsContract
 import android.util.Log
 import android.widget.Toast
@@ -20,6 +22,7 @@ import me.akshitbansal.edgepad.link.xfer.FolderPlan
 import me.akshitbansal.edgepad.link.xfer.FolderWalk
 import me.akshitbansal.edgepad.link.xfer.SendItem
 import me.akshitbansal.edgepad.link.xfer.Transfers
+import me.akshitbansal.edgepad.link.xfer.WirePath
 import me.akshitbansal.edgepad.link.xfer.XferSnapshot
 import me.akshitbansal.edgepad.protocol.AppAddStatus
 import me.akshitbansal.edgepad.protocol.SignStatus
@@ -34,6 +37,9 @@ import kotlin.concurrent.thread
 
 // The pickers, the files and images they hand back, and the toasts for the laptop's answers, as extensions on the
 // activity.
+
+private const val READING_AFTER_MS = 500L
+private const val READING_AGAIN_MS = 2_500L
 
 /** Asks the system's picker for an image; the copy lands in app storage so the surface can read it any time. */
 internal fun MainActivity.pickImage() {
@@ -114,6 +120,17 @@ internal fun MainActivity.sendFolder(tree: Uri) {
         return
     }
     val app = applicationContext
+    // A large folder takes a while to list: said again for as long as it does, as a toast goes by itself.
+    val main = Handler(Looper.getMainLooper())
+    val reading =
+        object : Runnable {
+            override fun run() {
+                Toast.makeText(app, R.string.xfer_reading_folder, Toast.LENGTH_SHORT).show()
+                main.postDelayed(this, READING_AGAIN_MS)
+            }
+        }
+    // A small folder is listed before anything needs saying.
+    main.postDelayed(reading, READING_AFTER_MS)
     thread(name = "edgepad-folder-walk") {
         val plan =
             try {
@@ -123,10 +140,21 @@ internal fun MainActivity.sendFolder(tree: Uri) {
                 FolderPlan(emptyList(), 1, false)
             }
         runOnUiThread {
+            main.removeCallbacks(reading)
             when {
-                plan.tooMany -> Toast.makeText(app, R.string.xfer_folder_too_many, Toast.LENGTH_LONG).show()
-                plan.items.isEmpty() -> Toast.makeText(app, R.string.xfer_folder_empty, Toast.LENGTH_LONG).show()
-                else -> link.enqueue(plan.items)
+                plan.tooMany -> {
+                    val most = WirePath.MAX_FILES
+                    val text = app.resources.getQuantityString(R.plurals.xfer_folder_over, most, most)
+                    Toast.makeText(app, text, Toast.LENGTH_LONG).show()
+                }
+
+                plan.items.isEmpty() -> {
+                    Toast.makeText(app, R.string.xfer_folder_empty, Toast.LENGTH_LONG).show()
+                }
+
+                else -> {
+                    link.enqueue(plan.items)
+                }
             }
             if (!plan.tooMany && plan.items.isNotEmpty() && plan.skipped > 0) {
                 Toast.makeText(app, getString(R.string.xfer_folder_skipped, plan.skipped), Toast.LENGTH_LONG).show()
@@ -148,7 +176,7 @@ internal fun MainActivity.activityResult(
     }
     if (requestCode == REQUEST_SPEECH) {
         // Cancelled, or heard nothing: the box stays as it was.
-        if (resultCode == Activity.RESULT_OK) Dictation.finish(data) else Dictation.cancel()
+        if (resultCode == Activity.RESULT_OK) Dictation.finish(this, data) else Dictation.cancel()
         return
     }
     // A cancelled picker is the user changing their mind, and needs no answer.

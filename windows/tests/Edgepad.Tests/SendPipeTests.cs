@@ -9,9 +9,16 @@ public sealed class SendPipeTests
     [Fact]
     public void DisposingTwiceDoesNotThrow()
     {
-        var pipe = new SendPipe(static (_, _) => { });
+        var pipe = new SendPipe(static (_, _, _) => { });
         pipe.Dispose();
         pipe.Dispose();
+    }
+
+    [Fact]
+    public void AccessDeniedIsNotTakenForNoRunningCopy()
+    {
+        Assert.Equal(SendPipe.SendResult.Refused, SendPipe.Failure(new UnauthorizedAccessException()));
+        Assert.Equal(SendPipe.SendResult.NotRunning, SendPipe.Failure(new TimeoutException()));
     }
 
     [Fact]
@@ -74,7 +81,7 @@ public sealed class SendPipeTests
         try
         {
             File.WriteAllText(file, "x");
-            var (valid, skipped) = SendPipe.ValidateAll([file, "", "C:\\definitely\\not\\here.txt", file, null, "   "]);
+            var (valid, skipped, _) = SendPipe.ValidateAll([file, "", "C:\\definitely\\not\\here.txt", file, null, "   "]);
             Assert.Equal([file], valid);
             Assert.Equal(1, skipped);
         }
@@ -95,9 +102,10 @@ public sealed class SendPipeTests
                 File.WriteAllText(f, "x");
             }
 
-            var (valid, skipped) = SendPipe.ValidateAll(files);
+            var (valid, skipped, over) = SendPipe.ValidateAll(files);
             Assert.Equal(SendPipe.MaxFiles, valid.Count);
-            Assert.Equal(20, skipped);
+            Assert.Equal(0, skipped);
+            Assert.Equal(20, over);
         }
         finally
         {

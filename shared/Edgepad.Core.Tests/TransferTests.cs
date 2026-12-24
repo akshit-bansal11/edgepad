@@ -65,6 +65,92 @@ public sealed class TransferTests : IDisposable
     }
 
     [Fact]
+    public void ACopyToAnotherVolumeThatFailsLeavesNoNameAndKeepsThePart()
+    {
+        var data = RandomNumberGenerator.GetBytes(2000);
+        receiver.Dispose();
+        receiver = NewReceiver(
+            rename: OtherVolume,
+            copy: (_, to) =>
+            {
+                File.WriteAllBytes(to, new byte[10]);
+                throw new IOException("cut");
+            });
+
+        Assert.Equal(XferCode.WriteFailed, Send(Source("big.bin", data)));
+
+        Assert.Empty(Directory.GetFiles(Destination));
+        Assert.Equal(data, File.ReadAllBytes(Assert.Single(Directory.GetFiles(Partial))));
+    }
+
+    [Fact]
+    public void ACopyToAnotherVolumeNeverOverwritesAndRemovesThePart()
+    {
+        var data = RandomNumberGenerator.GetBytes(2000);
+        Directory.CreateDirectory(Destination);
+        File.WriteAllText(Path.Combine(Destination, "big.bin"), "mine");
+        var saving = 0;
+        receiver.Dispose();
+        receiver = NewReceiver(rename: OtherVolume, savingStarted: () => saving = arrived.Count == 0 ? 1 : -1);
+
+        Assert.Equal(XferCode.Saved, Send(Source("big.bin", data)));
+
+        Assert.Equal(1, saving);
+        Assert.Equal("mine", File.ReadAllText(Path.Combine(Destination, "big.bin")));
+        Assert.Equal(data, File.ReadAllBytes(Path.Combine(Destination, "big (1).bin")));
+        Assert.Equal(2, Directory.GetFiles(Destination).Length);
+        Assert.Empty(Directory.GetFiles(Partial));
+    }
+
+    [Fact]
+    public void ARenameNeverReplacesAFile()
+    {
+        var from = Source("from.txt", [1]);
+        var to = Source("to.txt", [2]);
+
+        Assert.Throws<IOException>(() => PartMove.Rename(from, to));
+
+        Assert.Equal([2], File.ReadAllBytes(to));
+        Assert.True(File.Exists(from));
+    }
+
+    [Fact]
+    public void OnlyOurOwnStaleCopiesAreCleared()
+    {
+        // A destination of its own: the copies are cleared once per destination per app start.
+        var destination = Path.Combine(dir, "left-over");
+        Directory.CreateDirectory(Path.Combine(destination, "folder"));
+        var stale = Path.Combine(destination, "folder", "a" + PartMove.TemporaryExtension);
+        var fresh = Path.Combine(destination, "b" + PartMove.TemporaryExtension);
+        var theirs = Path.Combine(destination, "c.part");
+        foreach (var path in new[] { stale, fresh, theirs })
+        {
+            File.WriteAllText(path, "x");
+        }
+
+        var old = DateTime.UtcNow - TransferLimits.PartialKept - TimeSpan.FromHours(1);
+        File.SetLastWriteTimeUtc(stale, old);
+        File.SetLastWriteTimeUtc(theirs, old);
+        var work = new List<Action>();
+        TransferReceiver Start() => new(destination, Partial, replies.Add, background: work.Add);
+
+        using var first = Start();
+        Assert.True(File.Exists(stale));
+        Assert.Single(work)();
+
+        Assert.False(File.Exists(stale));
+        Assert.True(File.Exists(fresh));
+        Assert.True(File.Exists(theirs));
+
+        using var second = Start();
+        Assert.Single(work);
+    }
+
+    // The part is "on another volume" than the destination; the copy's own rename beside it is the real one.
+    private bool OtherVolume(string from, string to) =>
+        !from.StartsWith(Partial, StringComparison.Ordinal) && PartMove.Rename(from, to);
+
+    [Fact]
     public void AnEmptyFileArrives()
     {
         Assert.Equal(XferCode.Saved, Send(Source("empty.txt", [])));
@@ -204,6 +290,47 @@ public sealed class TransferTests : IDisposable
         Assert.Equal(XferCode.Cancelled, Send(path));
         Assert.False(receiver.Busy);
         Assert.Empty(Directory.GetFiles(Partial));
+    }
+
+    [Fact]
+    public void AHeldSendSaysItIsHeld()
+    {
+        var path = Source("held.bin", RandomNumberGenerator.GetBytes(3000));
+        using var cancel = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var held = false;
+        wire = frame =>
+        {
+            if (frame is XferChunk && !held)
+            {
+                sender.Pause();
+                held = sender.Held;
+                cancel.Cancel();
+            }
+
+            return frame;
+        };
+
+        sender.Send(path, 1, cancel: cancel.Token);
+
+        Assert.True(held);
+        Assert.False(sender.Held);
+    }
+
+    [Fact]
+    public void ASendWaitingForTheSaveSaysItIsHeld()
+    {
+        var path = Source("saved.bin", RandomNumberGenerator.GetBytes(3000));
+        var held = false;
+        wire = frame =>
+        {
+            held |= frame is XferEnd && sender.Held;
+            return frame;
+        };
+
+        Send(path);
+
+        Assert.True(held);
+        Assert.False(sender.Held);
     }
 
     [Fact]
@@ -616,7 +743,184 @@ public sealed class TransferTests : IDisposable
         Assert.Equal([("c.bin", XferCode.Cancelled)], failed);
     }
 
-    private TransferReceiver NewReceiver(Func<string, long>? freeSpace = null) =>
+    [Fact]
+    public void ABigPartIsReadOffTheReadThreadWithTheSenderHeld()
+    {
+        var work = new List<Action>();
+        using var slow = SlowReceiver(work);
+
+        slow.Take(new XferBegin(1, 1000, "big.bin"));
+
+        Assert.Equal([new XferStatus(1, (byte)XferCode.Paused, 100)], replies);
+        Assert.True(slow.Held);
+        work.ForEach(run => run());
+        Assert.False(slow.Held);
+        Assert.Equal(
+            [new XferStatus(1, (byte)XferCode.Resume, 100), new XferStatus(1, (byte)XferCode.Ready, 100)],
+            replies.Skip(1));
+    }
+
+    [Fact]
+    public void ACancelWhileThePartIsReadEndsIt()
+    {
+        var work = new List<Action>();
+        using var slow = SlowReceiver(work);
+        slow.Take(new XferBegin(1, 1000, "big.bin"));
+
+        slow.Take(new XferStatus(1, (byte)XferCode.Cancelled, 0));
+        work.ForEach(run => run());
+
+        Assert.Single(replies);
+        Assert.False(slow.Busy);
+    }
+
+    [Fact]
+    public void AChunkWhileThePartIsReadIsNotTaken()
+    {
+        var work = new List<Action>();
+        using var slow = SlowReceiver(work);
+        slow.Take(new XferBegin(1, 1000, "big.bin"));
+
+        slow.Take(new XferChunk(1, 100, new byte[10]));
+        work.ForEach(run => run());
+
+        Assert.Equal(new XferStatus(1, (byte)XferCode.Ready, 100), replies[^1]);
+        Assert.Equal(3, replies.Count);
+    }
+
+    [Fact]
+    public void AFailureWhilePreparingEndsTheTransfer()
+    {
+        var work = new List<Action>();
+        using var slow = SlowReceiver(work, status =>
+        {
+            replies.Add(status);
+            if (status.Status == (byte)XferCode.Resume)
+            {
+                throw new InvalidOperationException();
+            }
+        });
+        slow.Take(new XferBegin(1, 1000, "big.bin"));
+
+        work.ForEach(run => run());
+
+        Assert.Equal(new XferStatus(1, (byte)XferCode.WriteFailed, 0), replies[^1]);
+        Assert.False(slow.Held);
+        Assert.False(slow.Busy);
+    }
+
+    [Fact]
+    public void ABigFileIsSavedOffTheReadThreadAndNothingStopsItThere()
+    {
+        var work = new List<Action>();
+        using var slow = SlowReceiver(work);
+        slow.Take(new XferBegin(1, 1000, "big.bin"));
+        work[0]();
+        var rest = RandomNumberGenerator.GetBytes(900);
+        slow.Take(new XferChunk(1, 100, rest));
+        replies.Clear();
+
+        slow.Take(new XferEnd(1, SHA256.HashData([.. new byte[100], .. rest])));
+
+        Assert.True(slow.Held);
+        Assert.True(slow.Busy);
+        Assert.False(slow.Cancel());
+        Assert.False(slow.Pause());
+        slow.Take(new XferBegin(2, 1000, "big.bin"));
+        slow.Dispose();
+        Assert.Equal([new XferStatus(2, (byte)XferCode.Busy, 0)], replies);
+
+        work[1]();
+
+        Assert.Equal(new XferStatus(1, (byte)XferCode.Saved, 1000), replies[^1]);
+        Assert.False(slow.Busy);
+        Assert.Equal(1000, new FileInfo(Path.Combine(Destination, "big.bin")).Length);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void ACancelDuringTheSaveKeepsTheFileAndTheNextBeginWaitsForItsEnd(bool begin, bool linkEnds)
+    {
+        var work = new List<Action>();
+        using var slow = SlowReceiver(work);
+        slow.Take(new XferBegin(1, 1000, "big.bin"));
+        work[0]();
+        var rest = RandomNumberGenerator.GetBytes(900);
+        slow.Take(new XferChunk(1, 100, rest));
+        slow.Take(new XferEnd(1, SHA256.HashData([.. new byte[100], .. rest])));
+        replies.Clear();
+
+        slow.Take(new XferStatus(1, (byte)XferCode.Cancelled, 0));
+        if (begin)
+        {
+            slow.Take(new XferBegin(2, 10, "next.bin"));
+            Assert.Equal([new XferStatus(2, (byte)XferCode.Paused, 0)], replies);
+        }
+
+        if (linkEnds)
+        {
+            slow.Dispose();
+        }
+
+        replies.Clear();
+        work[1]();
+
+        Assert.True(File.Exists(Path.Combine(Destination, "big.bin")));
+        var saved = new XferStatus(1, (byte)XferCode.Saved, 1000);
+        XferStatus[] expected = begin && !linkEnds
+            ? [saved, new XferStatus(2, (byte)XferCode.Resume, 0), new XferStatus(2, (byte)XferCode.Ready, 0)]
+            : [saved];
+        Assert.Equal(expected, replies);
+        if (begin && !linkEnds)
+        {
+            var next = RandomNumberGenerator.GetBytes(10);
+            slow.Take(new XferChunk(2, 0, next));
+            slow.Take(new XferEnd(2, SHA256.HashData(next)));
+            foreach (var more in work.Skip(2).ToList())
+            {
+                more();
+            }
+
+            Assert.True(File.Exists(Path.Combine(Destination, "next.bin")));
+        }
+    }
+
+    [Fact]
+    public void ACancelOfTheHeldBeginDropsIt()
+    {
+        var work = new List<Action>();
+        using var slow = SlowReceiver(work);
+        slow.Take(new XferBegin(1, 1000, "big.bin"));
+        work[0]();
+        var rest = RandomNumberGenerator.GetBytes(900);
+        slow.Take(new XferChunk(1, 100, rest));
+        slow.Take(new XferEnd(1, SHA256.HashData([.. new byte[100], .. rest])));
+        slow.Take(new XferStatus(1, (byte)XferCode.Cancelled, 0));
+        slow.Take(new XferBegin(2, 10, "next.bin"));
+        slow.Take(new XferStatus(2, (byte)XferCode.Cancelled, 0));
+        replies.Clear();
+
+        work[1]();
+
+        Assert.Equal([new XferStatus(1, (byte)XferCode.Saved, 1000)], replies);
+        Assert.False(slow.Busy);
+    }
+
+    // Every part counts as big, and its read waits in the list.
+    private TransferReceiver SlowReceiver(List<Action> work, Action<XferStatus>? reply = null)
+    {
+        Directory.CreateDirectory(Partial);
+        File.WriteAllBytes(Path.Combine(Partial, "big.bin.1000.part"), new byte[100]);
+        return new TransferReceiver(Destination, Partial, reply ?? replies.Add, freeSpace: _ => Plenty, inlineHashBytes: 0, background: work.Add);
+    }
+
+    private TransferReceiver NewReceiver(
+        Func<string, long>? freeSpace = null,
+        Func<string, string, bool>? rename = null,
+        Action<string, string>? copy = null,
+        Action? savingStarted = null) =>
         new(
             Destination,
             Partial,
@@ -629,7 +933,10 @@ public sealed class TransferTests : IDisposable
             freeSpace ?? (_ => Plenty),
             () => clockAt,
             progress: (name, held, size) => progressed.Add((name, held, size)),
-            failed: (name, code) => failed.Add((name, code)));
+            failed: (name, code) => failed.Add((name, code)),
+            savingStarted: savingStarted,
+            rename: rename,
+            copy: copy);
 
     private XferCode Send(string path) => sender.Send(path, 1, cancel: TestContext.Current.CancellationToken);
 

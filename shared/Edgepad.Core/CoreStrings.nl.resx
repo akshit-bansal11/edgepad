@@ -114,4 +114,7 @@
 • De code toont de naam en netwerkadressen van deze laptop.
 Scan alleen een code die je op je eigen laptop zag verschijnen.</value>
   </data>
+  <data name="Send_TooManyItems" xml:space="preserve">
+    <value>Alleen de eerste {0} items worden in één keer verzonden. Verstuur de rest daarna.</value>
+  </data>
 </root>

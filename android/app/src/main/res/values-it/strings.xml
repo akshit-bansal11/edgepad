@@ -128,6 +128,7 @@
   <string name="forget_key_failed">Impossibile eliminare il codice di associazione.</string>
   <string name="reconnect_automatically">Riconnetti automaticamente</string>
   <string name="stay_connected">Resta connesso in background</string>
+  <string name="stay_connected_off_note">I trasferimenti di file potrebbero non riuscire se esci dall’app.</string>
   <string name="link_channel">Connessione</string>
   <string name="link_notice">Connesso a %1$s</string>
   <plurals name="link_notice_more">
@@ -142,7 +143,7 @@
   <string name="clipboard_share">Condividi appunti</string>
   <string name="clipboard_share_caption">Copia su un dispositivo, incolla sull’altro: testo e immagini. Per inviare da questo telefono, copia e poi torna su Edgepad.</string>
   <string name="sharing_title">Prima di iniziare</string>
-  <string name="sharing_body">Entrambe sono disattivate finché non scegli. Puoi cambiarle in seguito in Impostazioni di sistema.</string>
+  <string name="sharing_body">La condivisione degli appunti è disattivata e Resta connesso è attivato. Puoi cambiarle in seguito in Impostazioni di sistema.</string>
   <string name="sharing_continue">Inizia</string>
   <string name="corner_top_left">In alto a sinistra</string>
   <string name="corner_top_right">In alto a destra</string>
@@ -560,8 +561,7 @@
   <string name="xfer_send">Invia un file</string>
   <string name="xfer_send_folder">Invia una cartella</string>
   <string name="xfer_folders_need_both">Le sottocartelle richiedono Edgepad 5.5 su entrambi i dispositivi.</string>
-  <string name="xfer_folder_too_many">Questa cartella ha troppi file da inviare</string>
-  <string name="xfer_folder_skipped">Non inviati da questa cartella: %1$d</string>
+  <string name="xfer_folder_skipped">Non inviati da questa cartella: %1$d (illeggibili o percorso troppo lungo)</string>
   <string name="xfer_folder_empty">Questa cartella non ha file da inviare</string>
   <string name="xfer_sending">Invio di %1$s · %2$d%%</string>
   <string name="xfer_receiving">Ricezione di %1$s · %2$d%%</string>
@@ -614,12 +614,43 @@
   <string name="xfer_card_a11y">Trasferimento file</string>
   <string name="xfer_no_laptop">Collegati prima a un portatile</string>
   <string name="xfer_channel">Trasferimenti di file</string>
+  <string name="xfer_reading_folder">Lettura della cartella…</string>
+  <string name="xfer_receive_failed">Impossibile ricevere %1$s</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">Rifiutato: troppo grande o spazio insufficiente</string>
+  <string name="xfer_why_damaged">Arrivato danneggiato</string>
+  <string name="xfer_why_write_failed">Impossibile salvare; controlla lo spazio libero</string>
+  <string name="xfer_why_busy">È in corso un altro trasferimento di file</string>
+  <string name="xfer_why_timed_out">Nessuna risposta in tempo</string>
+  <string name="xfer_why_link_lost">La connessione si è interrotta</string>
+  <string name="xfer_why_unreadable">Illeggibile</string>
+  <string name="xfer_why_too_big">Troppo grande per questa connessione</string>
+  <string name="xfer_why_cancelled">Interrotto</string>
+  <string name="xfer_why_not_sent">Non avviato</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="one">Questa cartella contiene più di %1$d file, troppi da inviare</item>
+    <item quantity="many">Questa cartella contiene più di %1$d file, troppi da inviare</item>
+    <item quantity="other">Questa cartella contiene più di %1$d file, troppi da inviare</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="one">Ricevuto %1$d di %2$d file</item>
+    <item quantity="many">Ricevuti %1$d di %2$d file</item>
+    <item quantity="other">Ricevuti %1$d di %2$d file</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="one">%1$d file non ricevuto</item>
+    <item quantity="many">%1$d file non ricevuti</item>
+    <item quantity="other">%1$d file non ricevuti</item>
+  </plurals>
   <string name="notify_channel">Notifiche del portatile</string>
   <string name="notify_setting">Mostra le notifiche del portatile</string>
   <string name="notify_setting_hint">Le notifiche del portatile richiedono lo stesso interruttore attivo nel menu Edgepad del portatile.</string>
+  <string name="notify_blocked">Android sta bloccando le notifiche. Tocca per consentirle.</string>
   <string name="phone_notify_setting">Invia le notifiche del telefono al portatile</string>
   <string name="phone_notify_access">Edgepad ha bisogno dell’accesso alle notifiche; se Android lo blocca, tocca ⋮ nelle informazioni app di Edgepad e scegli Consenti impostazioni con limitazioni.</string>
   <string name="auto_lock">Blocca il portatile se il telefono si disconnette</string>
+  <string name="macros_results">Macro trovate: %1$d</string>
+  <string name="auto_lock_unavailable">Collega un portatile che possa bloccarsi da solo.</string>
   <string name="whats_new_title">Novità</string>
   <string name="whats_new_done">Chiudi</string>
   <string name="whats_new_542_looks">Ogni overlay ha nuovi stili, con un proprio carattere, dimensione, layout e colori.</string>
@@ -627,6 +658,7 @@
   <string name="whats_new_542_qr">Per associare con codice QR, attiva prima “Associa con codice QR” sul portatile.</string>
   <string name="macros_all">Tutte</string>
   <string name="macros_scene_launch">Avvia tutte</string>
+  <string name="macros_scene_show">Mostra macro</string>
   <string name="macros_scene_chip">Scena %1$s</string>
   <string name="macros_search_hint">Cerca macro</string>
   <string name="macros_scene_icon">Cambia icona</string>
@@ -634,6 +666,7 @@
   <string name="scene_icon_music">Musica</string>
   <string name="scene_icon_camera">Fotocamera</string>
   <string name="scene_icon_mail">Posta</string>
+  <string name="scene_icon_day">Giorno</string>
   <string name="macros_no_match">Nessuna macro corrisponde</string>
   <string name="surface_next_player">Lettore successivo</string>
   <string name="surface_previous_player">Lettore precedente</string>

@@ -8,7 +8,6 @@ import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import me.akshitbansal.edgepad.Palette
@@ -177,7 +176,7 @@ object AppearanceScreen {
             }
             val modes = listOf(ui.string(R.string.control_color_auto), ui.string(R.string.control_color_custom))
             addView(
-                pills(ui, modes, if (settings.controlColor == null) 0 else 1, full = true) { i ->
+                pills(ui, modes, if (settings.controlColor == null) 0 else 1) { i ->
                     settings.controlColor = if (i == 0) null else ui.palette.ink
                     fill()
                 },
@@ -199,7 +198,7 @@ object AppearanceScreen {
             val names = kinds.map { ui.string(backgroundNames.getValue(it)) }
             val details = block(ui)
             addView(
-                pills(ui, names, kinds.indexOf(settings.background), full = true) { i ->
+                pills(ui, names, kinds.indexOf(settings.background)) { i ->
                     settings.background = kinds[i]
                     preview.update()
                     backgroundRows(ui, settings, preview, onPickImage, details)
@@ -288,7 +287,7 @@ object AppearanceScreen {
             val names = patterns.map { ui.string(patternNames.getValue(it)) }
             val details = block(ui)
             addView(
-                pills(ui, names, patterns.indexOf(settings.pattern), full = true) { i ->
+                pills(ui, names, patterns.indexOf(settings.pattern)) { i ->
                     settings.pattern = patterns[i]
                     preview.update()
                     patternRows(ui, settings, preview, details)
@@ -343,31 +342,22 @@ object AppearanceScreen {
     }
 
     /**
-     * One segment per option, the chosen one on the raised thumb, scrolling sideways if they outgrow the card.
+     * One segment per option, the chosen one on the raised thumb.
      * Until 3.2 this was a row of chips of its own, a second control for the job Settings' segmented control
      * already did; the segmented control moves its own thumb, so [onPick] only has the rows under it to redo.
-     * [full] spans the whole card instead, its options sharing the width, and then has no need to scroll.
+     * It spans the whole card, its options sharing the width.
      */
     private fun pills(
         ui: Ui,
         names: List<CharSequence>,
         chosen: Int,
-        full: Boolean = false,
         onPick: (Int) -> Unit,
-    ): View {
-        if (full) {
-            return FrameLayout(ui.context).apply {
-                setPadding(0, ui.dp(Space.S), 0, ui.dp(Space.S))
-                val at = FrameLayout.LayoutParams(MATCH, ViewGroup.LayoutParams.WRAP_CONTENT)
-                addView(ui.segmentedFull(names, chosen, onPick), at)
-            }
-        }
-        return HorizontalScrollView(ui.context).apply {
-            isHorizontalScrollBarEnabled = false
+    ): View =
+        FrameLayout(ui.context).apply {
             setPadding(0, ui.dp(Space.S), 0, ui.dp(Space.S))
-            addView(ui.segmented(names, chosen, onPick))
+            val at = FrameLayout.LayoutParams(MATCH, ViewGroup.LayoutParams.WRAP_CONTENT)
+            addView(ui.segmentedFull(names, chosen, onPick), at)
         }
-    }
 
     /** An empty run of rows, filled and refilled by the block it sits in. */
     private fun block(ui: Ui): LinearLayout = LinearLayout(ui.context).apply { orientation = LinearLayout.VERTICAL }

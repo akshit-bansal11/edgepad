@@ -6,6 +6,14 @@ namespace Edgepad.Tests;
 
 public sealed class SessionWatchTests
 {
+    [Fact]
+    public void TheScreenLockIsReadFromLockedHint()
+    {
+        Assert.True(SessionWatch.LockedOf(new Dictionary<string, VariantValue> { ["LockedHint"] = VariantValue.Bool(true) }));
+        Assert.Null(SessionWatch.LockedOf(new Dictionary<string, VariantValue>()));
+        Assert.Null(SessionWatch.LockedOf(null));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

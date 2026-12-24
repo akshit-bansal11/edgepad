@@ -13,7 +13,7 @@ import me.akshitbansal.edgepad.link.xfer.XferSnapshot
 /**
  * Holds [XferCardView] in a floating window at the bottom of [owner], above the navigation bar: it never takes focus
  * or the touches outside it, so the app stays usable while a long file moves. A batch that all arrived closes itself
- * after 4 s, one with failures after 8 s; Try again is on the card while it is open. It sits at the end edge. Close on
+ * after 4 s, or 8 s with "Open folder" on it; one with failures stays until closed. It sits at the end edge. Close on
  * a batch still moving hides the card alone: the transfer goes on, and the card comes back with the next batch or when
  * the app is opened again (the notification does that).
  */
@@ -45,9 +45,8 @@ class XferCard(
             lastPhase = s.phase
             owner.removeCallbacks(autoDone)
             if (s.phase == XferPhase.FINISHED) {
-                val ok = titleKind(s) == CardTitle.DONE_ALL
-                // Longer when there is something to press.
-                owner.postDelayed(autoDone, if (ok && !buttonsOf(s).open) DONE_MS else FAILED_MS)
+                // Longer when there is something to press; failures stay until the card is closed.
+                if (s.failed.isEmpty()) owner.postDelayed(autoDone, if (buttonsOf(s).open) OPEN_MS else DONE_MS)
             }
         }
         if (hidden) return
@@ -108,6 +107,6 @@ class XferCard(
         const val MAX_WIDTH_DP = 352f
         const val ELEVATION_DP = 8f
         const val DONE_MS = 4_000L
-        const val FAILED_MS = 8_000L
+        const val OPEN_MS = 8_000L
     }
 }

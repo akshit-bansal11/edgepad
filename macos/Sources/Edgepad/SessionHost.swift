@@ -233,7 +233,11 @@ final class SessionHost {
             DispatchQueue.main.async {
                 guard let self else { return }
                 if path.status == .unsatisfied || self.currentLocal.map({ !LocalMac.isHeld(local: $0) }) == true {
-                    self.endNetwork()
+                    // Around a sleep the network goes down by itself: the phone is left to the silence check, so
+                    // auto-lock still waits for it.
+                    if !self.autoLock.aroundSleep {
+                        self.endNetwork()
+                    }
                 }
             }
         }
@@ -574,7 +578,9 @@ final class SessionHost {
         }
         let goodbye = saidGoodbye.remove(ObjectIdentifier(ended)) != nil
         if !endingLocally {
-            autoLock.ended(address: ended.address, live: ended.isLive, current: current === ended, goodbye: goodbye)
+            autoLock.ended(
+                address: ended.address, live: ended.isLive, current: current === ended, goodbye: goodbye,
+                silent: ended.wentSilent)
         }
         if current === ended {
             current = nil

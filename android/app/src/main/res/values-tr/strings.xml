@@ -122,6 +122,7 @@
   <string name="forget_key_failed">Eşleştirme kodu silinemedi.</string>
   <string name="reconnect_automatically">Otomatik yeniden bağlan</string>
   <string name="stay_connected">Arka planda bağlı kal</string>
+  <string name="stay_connected_off_note">Uygulamadan çıkarsanız dosya aktarımları başarısız olabilir.</string>
   <string name="link_channel">Bağlantı</string>
   <string name="link_notice">Bağlı: %1$s</string>
   <plurals name="link_notice_more">
@@ -135,7 +136,7 @@
   <string name="clipboard_share">Panoyu paylaş</string>
   <string name="clipboard_share_caption">Birinde kopyalayın, ötekine yapıştırın: metin ve resimler. Bu telefondan göndermek için kopyalayın, sonra Edgepad’e dönün.</string>
   <string name="sharing_title">Başlamadan önce</string>
-  <string name="sharing_body">İkisi de siz seçene kadar kapalıdır. Daha sonra Sistem ayarlarından değiştirebilirsiniz.</string>
+  <string name="sharing_body">Pano paylaşımı kapalı, bağlı kalma açık. Daha sonra Sistem ayarlarından değiştirebilirsiniz.</string>
   <string name="sharing_continue">Başla</string>
   <string name="corner_top_left">Sol üst</string>
   <string name="corner_top_right">Sağ üst</string>
@@ -547,8 +548,7 @@
   <string name="xfer_send">Dosya gönder</string>
   <string name="xfer_send_folder">Klasör gönder</string>
   <string name="xfer_folders_need_both">Alt klasörler için iki cihazda da Edgepad 5.5 gerekir.</string>
-  <string name="xfer_folder_too_many">Bu klasörde gönderilecek çok fazla dosya var</string>
-  <string name="xfer_folder_skipped">Bu klasörden gönderilmeyen: %1$d</string>
+  <string name="xfer_folder_skipped">Bu klasörden gönderilmeyen: %1$d (okunamıyor veya yol çok uzun)</string>
   <string name="xfer_folder_empty">Bu klasörde gönderilecek dosya yok</string>
   <string name="xfer_sending">%1$s gönderiliyor · %2$d%%</string>
   <string name="xfer_receiving">%1$s alınıyor · %2$d%%</string>
@@ -593,12 +593,40 @@
   <string name="xfer_card_a11y">Dosya aktarımı</string>
   <string name="xfer_no_laptop">Önce bir dizüstüne bağlanın</string>
   <string name="xfer_channel">Dosya aktarımları</string>
+  <string name="xfer_reading_folder">Klasör okunuyor…</string>
+  <string name="xfer_receive_failed">%1$s alınamadı</string>
+  <string name="xfer_why_named">%1$s: %2$s</string>
+  <string name="xfer_why_refused">Reddedildi: çok büyük veya yeterli yer yok</string>
+  <string name="xfer_why_damaged">Bozuk ulaştı</string>
+  <string name="xfer_why_write_failed">Kaydedilemedi; boş alanı kontrol edin</string>
+  <string name="xfer_why_busy">Başka bir dosya aktarımı sürüyor</string>
+  <string name="xfer_why_timed_out">Zamanında yanıt gelmedi</string>
+  <string name="xfer_why_link_lost">Bağlantı koptu</string>
+  <string name="xfer_why_unreadable">Okunamıyor</string>
+  <string name="xfer_why_too_big">Bu bağlantı için çok büyük</string>
+  <string name="xfer_why_cancelled">Durduruldu</string>
+  <string name="xfer_why_not_sent">Başlatılmadı</string>
+  <plurals name="xfer_folder_over">
+    <item quantity="one">Bu klasörde %1$d dosyadan fazlası var, göndermek için çok fazla</item>
+    <item quantity="other">Bu klasörde %1$d dosyadan fazlası var, göndermek için çok fazla</item>
+  </plurals>
+  <plurals name="xfer_card_partly_received">
+    <item quantity="one">%2$d dosyadan %1$d tanesi alındı</item>
+    <item quantity="other">%2$d dosyadan %1$d tanesi alındı</item>
+  </plurals>
+  <plurals name="xfer_card_not_received">
+    <item quantity="one">%1$d dosya alınamadı</item>
+    <item quantity="other">%1$d dosya alınamadı</item>
+  </plurals>
   <string name="notify_channel">Dizüstü bildirimleri</string>
   <string name="notify_setting">Dizüstü bildirimlerini göster</string>
   <string name="notify_setting_hint">Dizüstü bildirimleri için dizüstündeki Edgepad menüsünde de aynı anahtarın açık olması gerekir.</string>
+  <string name="notify_blocked">Android bildirimleri engelliyor. İzin vermek için dokunun.</string>
   <string name="phone_notify_setting">Telefon bildirimlerini dizüstüne gönder</string>
   <string name="phone_notify_access">Edgepad’in bildirim erişimine ihtiyacı var; Android engellerse Edgepad’in uygulama bilgileri sayfasında ⋮ simgesine dokunup Kısıtlanmış ayarlara izin ver’i seçin.</string>
   <string name="auto_lock">Telefon bağlantısı koparsa dizüstünü kilitle</string>
+  <string name="macros_results">Bulunan makro: %1$d</string>
+  <string name="auto_lock_unavailable">Kendini kilitleyebilen bir dizüstü bilgisayar bağlayın.</string>
   <string name="whats_new_title">Yenilikler</string>
   <string name="whats_new_done">Kapat</string>
   <string name="whats_new_542_looks">Her katmanın kendi yazı tipi, boyutu, düzeni ve renkleriyle yeni stilleri var.</string>
@@ -606,6 +634,7 @@
   <string name="whats_new_542_qr">QR kodla eşleştirmek için önce dizüstü bilgisayarda “QR koduyla eşleştir” seçeneğini açın.</string>
   <string name="macros_all">Tümü</string>
   <string name="macros_scene_launch">Tümünü başlat</string>
+  <string name="macros_scene_show">Makroları göster</string>
   <string name="macros_scene_chip">Sahne %1$s</string>
   <string name="macros_search_hint">Makro ara</string>
   <string name="macros_scene_icon">Simgeyi değiştir</string>
@@ -613,6 +642,7 @@
   <string name="scene_icon_music">Müzik</string>
   <string name="scene_icon_camera">Kamera</string>
   <string name="scene_icon_mail">E-posta</string>
+  <string name="scene_icon_day">Gündüz</string>
   <string name="macros_no_match">Eşleşen makro yok</string>
   <string name="surface_next_player">Sonraki oynatıcı</string>
   <string name="surface_previous_player">Önceki oynatıcı</string>

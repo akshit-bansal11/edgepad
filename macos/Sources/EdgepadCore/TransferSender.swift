@@ -184,6 +184,10 @@ public final class TransferSender {
         return true
     }
 
+    /// Whether the transfer socket is quiet on purpose: the file is held by either end, or END has gone and the phone
+    /// is saving.
+    public var holding: Bool { current.map { $0.held || $0.phase == .awaitingFinal } ?? false }
+
     /// Holds the file after the chunk in flight: the phone is told with PAUSED and nothing more is sent, and the answer
     /// timeout stops, until `resume`. False when no file is being sent, it is held already, or END has gone (the answer
     /// is then only waited for).
@@ -446,7 +450,7 @@ public final class TransferSender {
         }
         guard emit(.xferEnd(id: run.id, sha256: sum), run) else { return }
         run.phase = .awaitingFinal
-        armTimeout(run)
+        armTimeout(run, extra: TransferLimits.saveAllowance(run.size))
     }
 
     private func budget() -> Int {
@@ -455,10 +459,10 @@ public final class TransferSender {
     }
 
     /// The phone has `answerTimeout` to answer READY, and again to answer END.
-    private func armTimeout(_ run: Run) {
+    private func armTimeout(_ run: Run, extra: TimeInterval = 0) {
         generation += 1
         let armed = generation
-        schedule(TransferLimits.answerTimeout) { [weak self] in
+        schedule(TransferLimits.answerTimeout + extra) { [weak self] in
             guard let self, self.generation == armed, self.current === run else { return }
             // Tell the phone, or it holds the file and answers BUSY until the link is made again.
             _ = self.output?(.xferStatus(id: run.id, status: XferCode.cancelled.rawValue, offset: run.at))
