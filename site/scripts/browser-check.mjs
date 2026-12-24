@@ -218,6 +218,22 @@ async function check(path, { search = false, copy = false, status = 200 } = {}) 
         .querySelector('[role="status"]').textContent === "Copied"`,
     );
   }
+  // Neither beam loops: the hero's has faded out, and the three on the link figure rest past their paths.
+  if (path === "/") {
+    await page.until(
+      "the hero beam coming to rest",
+      `getComputedStyle(document.querySelector('[style*="offset-path"]')).opacity === "0"`,
+    );
+    await page.evaluate(`document.querySelector("#how figure").scrollIntoView()`);
+    await page.until(
+      "the link beams coming to rest",
+      `(() => {
+        const beams = [...document.querySelectorAll("#how linearGradient")];
+        return beams.length === 3 &&
+          beams.every((beam) => [110, -10].includes(parseFloat(beam.getAttribute("x1"))));
+      })()`,
+    );
+  }
   await sleep(1000);
   // The 404 page's own response is logged as a failed load; that one is expected.
   const bad = errors.filter((each) => !(status === 404 && each.url === origin + path));

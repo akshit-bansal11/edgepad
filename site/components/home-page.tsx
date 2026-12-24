@@ -343,7 +343,7 @@ export function HomePage({ lang }: { lang: Lang }) {
                 />
                 <BorderBeam
                   size={140}
-                  duration={9}
+                  duration={5}
                   borderWidth={2}
                   colorFrom="var(--blue)"
                   colorTo="var(--blue-soft)"
