@@ -23,7 +23,7 @@
   <string name="uses_perm_multicast_title">Wi-Fi multicast</string>
   <string name="uses_perm_multicast_body">Needed to find laptops on the Wi-Fi. Android also accepts it as a reason to let the connection service run in the background. Android does not ask.</string>
   <string name="uses_perm_direct_title">Direct Wi-Fi link</string>
-  <string name="uses_perm_direct_body">Joins a short-lived Wi-Fi network your Windows laptop makes, so a big file goes straight to it. Never used to find your location. Edgepad does not ask; it works only once Nearby devices is allowed.</string>
+  <string name="uses_perm_direct_body">Not used in this version.</string>
   <string name="uses_perm_internet_title">Internet</string>
   <string name="uses_perm_internet_body">Carries the link to your laptop over Wi-Fi or USB. Edgepad itself uses the internet only to ask github.com for the newest version and to download an update you chose. Android does not ask.</string>
   <string name="uses_perm_install_title">Install apps</string>

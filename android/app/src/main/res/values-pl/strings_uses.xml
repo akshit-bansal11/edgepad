@@ -20,7 +20,7 @@
   <string name="uses_perm_multicast_title">Multicast Wi-Fi</string>
   <string name="uses_perm_multicast_body">Potrzebne do znajdowania laptopów w Wi-Fi. Android przyjmuje to także jako powód, by pozwolić usłudze połączenia działać w tle. Android nie pyta.</string>
   <string name="uses_perm_direct_title">Bezpośrednie łącze Wi-Fi</string>
-  <string name="uses_perm_direct_body">Dołącza do tymczasowej sieci Wi-Fi tworzonej przez laptop z Windows, aby duży plik trafił prosto do niego. Nigdy nie służy do ustalania lokalizacji. Edgepad o to nie prosi; działa tylko wtedy, gdy dostęp do urządzeń w pobliżu jest już przyznany.</string>
+  <string name="uses_perm_direct_body">Nieużywane w tej wersji.</string>
   <string name="uses_perm_internet_title">Internet</string>
   <string name="uses_perm_internet_body">Przenosi połączenie z laptopem przez Wi-Fi lub USB. Sam Edgepad korzysta z internetu tylko po to, by zapytać github.com o najnowszą wersję i pobrać aktualizację, którą wybrano. Android nie pyta.</string>
   <string name="uses_perm_install_title">Instalowanie aplikacji</string>

@@ -4,10 +4,6 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
-### Added
-
-- **Big files from phone to Windows laptop can go over a direct Wi-Fi link** the laptop makes for the transfer, instead of through the router. The transfer starts on the router at once and moves to the direct link part way, when that is ready. Android 13 and later, with Nearby devices allowed for Edgepad. Anything that goes wrong leaves the transfer on the router, without a message. Speed on real devices has not been measured yet.
-
 ## [5.6.1] - 2026-12-24
 
 ### Changed

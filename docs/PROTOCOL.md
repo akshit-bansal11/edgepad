@@ -426,6 +426,8 @@ A phone on the network may open a second TCP connection to the laptop for file t
 
 ## The direct link
 
+**Not used yet: the message format only. Both apps have it switched off, so neither kind is sent.**
+
 For a big transfer from phone to laptop, a Windows laptop can host a Wi-Fi Direct group and take the second socket over it. Protocol version 6, additive: two TEXT kinds on the control link, and nothing new on the socket. `protocol/direct-vectors.txt` pins the offer and both apps read it.
 
 | Kind | Id | Name | Direction | Payload |

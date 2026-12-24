@@ -20,7 +20,7 @@
   <string name="uses_perm_multicast_title">वाई-फ़ाई मल्टीकास्ट</string>
   <string name="uses_perm_multicast_body">वाई-फ़ाई पर लैपटॉप खोजने के लिए ज़रूरी है। Android इसे कनेक्शन सेवा को बैकग्राउंड में चलाने की वजह के रूप में भी मानता है। Android नहीं पूछता।</string>
   <string name="uses_perm_direct_title">सीधा वाई-फ़ाई लिंक</string>
-  <string name="uses_perm_direct_body">आपके Windows लैपटॉप के बनाए अस्थायी वाई-फ़ाई नेटवर्क से जुड़ता है, ताकि बड़ी फ़ाइल सीधे उस तक पहुँचे। आपका स्थान जानने के लिए कभी इस्तेमाल नहीं होता। Edgepad इसके लिए पूछता नहीं; यह तभी काम करता है जब आस-पास के डिवाइस की अनुमति पहले से हो।</string>
+  <string name="uses_perm_direct_body">इस संस्करण में इस्तेमाल नहीं होता।</string>
   <string name="uses_perm_internet_title">इंटरनेट</string>
   <string name="uses_perm_internet_body">वाई-फ़ाई या USB पर लैपटॉप तक का लिंक ले जाता है। Edgepad खुद इंटरनेट का इस्तेमाल सिर्फ़ github.com से नया वर्ज़न पूछने और आपकी चुनी हुई अपडेट डाउनलोड करने के लिए करता है। Android नहीं पूछता।</string>
   <string name="uses_perm_install_title">ऐप्स इंस्टॉल करना</string>

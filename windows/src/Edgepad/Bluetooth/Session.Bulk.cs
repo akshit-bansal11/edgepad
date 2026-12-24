@@ -123,11 +123,15 @@ internal sealed partial class Session
         }
     }
 
+    // Off: on the test devices Windows refuses the phone's join (status 12). No ask is answered, so no Wi-Fi group is
+    // ever started; DirectHost and its tests stay for the version that turns it on.
+    private static bool DirectLinkOn => false;
+
     // TEXT 59, from the admitted phone's own read loop. The radio takes a moment, so not on that thread, which answers
     // PING. Only a network link is answered: over Bluetooth the offer is never made.
     private void AnswerDirectAsk()
     {
-        if (direct is null || !OnNetwork)
+        if (!DirectLinkOn || direct is null || !OnNetwork)
         {
             return;
         }

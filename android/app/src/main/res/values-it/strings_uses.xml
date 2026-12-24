@@ -20,7 +20,7 @@
   <string name="uses_perm_multicast_title">Multicast Wi-Fi</string>
   <string name="uses_perm_multicast_body">Necessario per trovare i portatili sul Wi-Fi. Android lo accetta anche come motivo per far funzionare il servizio di connessione in background. Android non lo chiede.</string>
   <string name="uses_perm_direct_title">Collegamento Wi-Fi diretto</string>
-  <string name="uses_perm_direct_body">Si unisce a una rete Wi-Fi temporanea creata dal tuo portatile Windows, così un file grande gli arriva direttamente. Non serve mai a trovare la tua posizione. Edgepad non lo chiede; funziona solo se Dispositivi nelle vicinanze è già consentito.</string>
+  <string name="uses_perm_direct_body">Non usato in questa versione.</string>
   <string name="uses_perm_internet_title">Internet</string>
   <string name="uses_perm_internet_body">Porta il collegamento al portatile su Wi-Fi o USB. Edgepad usa internet solo per chiedere a github.com la versione più recente e per scaricare un aggiornamento che hai scelto. Android non lo chiede.</string>
   <string name="uses_perm_install_title">Installare app</string>

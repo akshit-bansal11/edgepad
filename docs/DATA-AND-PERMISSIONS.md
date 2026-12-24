@@ -12,9 +12,9 @@ Everything Edgepad takes or needs, however big or small, so you know what access
 | `ACCESS_LOCAL_NETWORK` | Find laptops on your own Wi-Fi and talk to them. | Yes, before the first Wi-Fi search |
 | `ACCESS_NETWORK_STATE` | Tell Wi-Fi, USB tethering and mobile data apart, to find laptops. | No |
 | `CHANGE_WIFI_MULTICAST_STATE` | Needed to find laptops on the Wi-Fi; Android also accepts it as a reason to let the connection service run in the background. | No |
-| `NEARBY_WIFI_DEVICES` | Android 13 and later: join a short-lived Wi-Fi network your Windows laptop makes, so a big file goes straight to it. Declared as never used for location. | No: Edgepad does not ask. It works only once Nearby devices is allowed for Edgepad |
-| `ACCESS_WIFI_STATE` | Part of the same direct link. | No |
-| `CHANGE_WIFI_STATE` | Part of the same direct link: join that network and leave it. | No |
+| `NEARBY_WIFI_DEVICES` | Not used in this version. | No |
+| `ACCESS_WIFI_STATE` | Not used in this version. | No |
+| `CHANGE_WIFI_STATE` | Not used in this version. | No |
 | `INTERNET` | Carries the link to your laptop over Wi-Fi or USB. Edgepad itself uses the internet only to ask github.com for the newest version and to download an update you chose. | No |
 | `REQUEST_INSTALL_PACKAGES` | Install an Edgepad update you chose to download. The store build (`Edgepad-<version>-store.apk`, for F-Droid and IzzyOnDroid) does not have it. | Yes, the first time: allow installs from Edgepad |
 | `UPDATE_PACKAGES_WITHOUT_USER_ACTION` | Android 12 and later: install that update without a second question. Edgepad only. The store build does not have it. | No |
@@ -81,7 +81,6 @@ There is no account, no analytics, no crash reporting and no advertising.
 
 - *Restart as administrator*: an optional tray row, behind Windows' own prompt, so Edgepad can type into windows that run as administrator.
 - *Firewall rule*: one inbound allow rule for `Edgepad.exe`, so phones can connect over Wi-Fi or USB, added behind Windows' prompt. A no is not asked again at the next start.
-- *Direct Wi-Fi link*: when your phone sends a big file over Wi-Fi, a temporary Wi-Fi Direct network beside your own, with a new name and passphrase. No administrator rights. It goes when the transfer is done.
 - *Start at sign-in*: a per-user entry, only when you turn it on in the tray menu. No administrator rights.
 - *Send to*: a shortcut in your own Send to folder.
 - *Notification access*: only if you forward notifications; Windows asks.

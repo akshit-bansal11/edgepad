@@ -361,7 +361,7 @@ object Transfers {
     ) {
         // The laptop's direct link for a big batch, on a network link only; it holds nothing until one asks.
         private val direct =
-            network?.let {
+            network?.takeIf { DIRECT_LINK_ON }?.let {
                 DirectRoute(
                     { link.send(TextKind.DIRECT_ASK.frame("")) },
                     { P2pJoiner(app) },

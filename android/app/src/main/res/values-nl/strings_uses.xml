@@ -20,7 +20,7 @@
   <string name="uses_perm_multicast_title">Wi-Fi-multicast</string>
   <string name="uses_perm_multicast_body">Nodig om laptops op het Wi-Fi-netwerk te vinden. Android accepteert het ook als reden om de verbindingsdienst op de achtergrond te laten draaien. Android vraagt niet.</string>
   <string name="uses_perm_direct_title">Directe wifiverbinding</string>
-  <string name="uses_perm_direct_body">Maakt verbinding met een tijdelijk wifinetwerk van je Windows-laptop, zodat een groot bestand er rechtstreeks naartoe gaat. Wordt nooit gebruikt om je locatie te bepalen. Edgepad vraagt er niet om; het werkt alleen als Apparaten in de buurt al is toegestaan.</string>
+  <string name="uses_perm_direct_body">Niet gebruikt in deze versie.</string>
   <string name="uses_perm_internet_title">Internet</string>
   <string name="uses_perm_internet_body">Draagt de verbinding met je laptop over Wi-Fi of USB. Edgepad zelf gebruikt het internet alleen om github.com naar de nieuwste versie te vragen en om een update te downloaden die je hebt gekozen. Android vraagt niet.</string>
   <string name="uses_perm_install_title">Apps installeren</string>

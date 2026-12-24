@@ -20,7 +20,7 @@
   <string name="uses_perm_multicast_title">Multidiffusion Wi-Fi</string>
   <string name="uses_perm_multicast_body">Nécessaire pour trouver les ordinateurs sur le Wi-Fi. Android l’accepte aussi comme raison de laisser le service de connexion tourner en arrière-plan. Android ne le demande pas.</string>
   <string name="uses_perm_direct_title">Liaison Wi-Fi directe</string>
-  <string name="uses_perm_direct_body">Rejoint un réseau Wi-Fi temporaire créé par votre ordinateur Windows, pour qu’un gros fichier lui parvienne directement. Ne sert jamais à vous localiser. Edgepad ne le demande pas ; cela ne fonctionne que si Appareils à proximité est autorisé.</string>
+  <string name="uses_perm_direct_body">Non utilisé dans cette version.</string>
   <string name="uses_perm_internet_title">Internet</string>
   <string name="uses_perm_internet_body">Transporte la liaison avec votre ordinateur en Wi-Fi ou par USB. Edgepad n’utilise internet que pour demander à github.com la version la plus récente et pour télécharger une mise à jour que vous avez choisie. Android ne le demande pas.</string>
   <string name="uses_perm_install_title">Installer des applications</string>

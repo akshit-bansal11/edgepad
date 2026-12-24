@@ -54,6 +54,7 @@ import me.akshitbansal.edgepad.link.parseHostPort
 import me.akshitbansal.edgepad.link.pickerHint
 import me.akshitbansal.edgepad.link.probeAddress
 import me.akshitbansal.edgepad.link.rememberLaptop
+import me.akshitbansal.edgepad.link.xfer.DIRECT_LINK_ON
 import me.akshitbansal.edgepad.link.xfer.Transfers
 import me.akshitbansal.edgepad.link.xfer.XferPhase
 import me.akshitbansal.edgepad.screens.PickerScreen
@@ -238,7 +239,8 @@ internal fun MainActivity.askPermission() {
  * this one with no question; without it nothing is asked. Once ever, and never while a transfer runs.
  */
 internal fun MainActivity.askNearbyOnce() {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || permissionPending || settings.askedNearby) return
+    if (!DIRECT_LINK_ON || permissionPending || settings.askedNearby) return
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
     if (!BluetoothAccess.granted(this) || Transfers.progress.snapshot.phase == XferPhase.RUNNING) return
     if (checkSelfPermission(Manifest.permission.NEARBY_WIFI_DEVICES) == PackageManager.PERMISSION_GRANTED) return
     settings.askedNearby = true
