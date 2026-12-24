@@ -58,7 +58,7 @@ object SpeedLab {
             if (from == 0L) return
             val now = System.nanoTime()
             val ms = (now - from) / NANOS_PER_MS - (last - from) / NANOS_PER_MS
-            steps.append(' ').append(name).append('=').append(ms)
+            steps.append(" $name=$ms")
             last = now
         }
 

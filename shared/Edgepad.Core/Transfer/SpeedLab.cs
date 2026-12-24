@@ -22,6 +22,8 @@ internal sealed class SpeedLab(string variant, int receiveBuffer, long accepted)
 
     private readonly StringBuilder steps = new();
 
+    private readonly long origin = accepted;
+
     private long last = accepted;
 
     internal long LastByteAt { get; set; }
@@ -46,12 +48,12 @@ internal sealed class SpeedLab(string variant, int receiveBuffer, long accepted)
     internal void Lap(string name, long at = 0)
     {
         var now = at == 0 ? Stopwatch.GetTimestamp() : at;
-        steps.Append(Invariant($" {name}={Ms(now - accepted) - Ms(last - accepted)}"));
+        steps.Append(Invariant($" {name}={Ms(now - origin) - Ms(last - origin)}"));
         last = now;
     }
 
     /// <summary>The steps in order and their sum.</summary>
-    internal string Steps() => Invariant($"steps total={Ms(last - accepted)}{steps}");
+    internal string Steps() => Invariant($"steps total={Ms(last - origin)}{steps}");
 
     internal string Line()
     {
