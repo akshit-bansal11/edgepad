@@ -9,6 +9,10 @@ import java.util.concurrent.TimeUnit
  * How a file arriving uses the second socket. [beforeBegin] opens it before the receiver answers, so READY and every
  * later status go down it and the laptop, which sends on whichever socket is attached, sends the chunks there too.
  *
+ * The answers that end a file (SAVED, BAD_HASH, REJECTED, WRITE_FAILED, CANCELLED, BUSY) go on the control link, as
+ * before there was a second socket: one lost with that socket would leave the laptop saying a saved file failed. One
+ * may pass a status still on its way down the other socket, which the laptop then ignores, the file being over.
+ *
  * A status for the second socket is handed to a thread of its own and never written by the caller: the thread reading
  * the socket must not wait behind a write (a file going the other way fills the same socket, and both ends would stop),
  * and the main thread, which pauses and cancels, may not write to a socket at all. One thread keeps their order; it
@@ -31,14 +35,20 @@ internal class ReceiveRoute(
 
     /** Takes one status for the laptop. */
     fun reply(status: Frame) {
-        if (second() == null) {
+        // An answer that ends a file is never trusted to the second socket: nothing would say it again.
+        if (second() == null || endsTheFile(status)) {
             control(status)
         } else {
             post(Runnable { (second() ?: control)(status) })
         }
     }
 
+    private fun endsTheFile(status: Frame): Boolean = status is Frame.XferStatus && status.status !in GOING
+
     private companion object {
+        val GOING =
+            listOf(XferCode.PROGRESS, XferCode.READY, XferCode.PAUSED, XferCode.RESUME).map { it.value }
+
         fun statusThread(): (Runnable) -> Unit {
             val pool = ThreadPoolExecutor(1, 1, 1L, TimeUnit.SECONDS, LinkedBlockingQueue<Runnable>())
             pool.allowCoreThreadTimeOut(true)

@@ -1292,6 +1292,14 @@ class XferTest {
             return final
         }
 
+        override fun saved(
+            name: String,
+            folder: String?,
+        ): SavedFile? {
+            val file = File(if (folder == null) dest else File(dest, folder), name)
+            return if (file.isFile) SavedFile(file.length(), file.lastModified()) { file.inputStream() } else null
+        }
+
         override fun folderTaken(name: String) = File(dest, name).exists()
     }
 

@@ -326,7 +326,8 @@ final class SessionHost {
             mark: MacTransfers.markDownloaded,
             bigFiles: { [weak dispatcher] in dispatcher?.bigFilesOn ?? false },
             bluetooth: link == "Bluetooth",
-            folders: { [weak dispatcher] in dispatcher?.foldersOn ?? false })
+            folders: { [weak dispatcher] in dispatcher?.foldersOn ?? false },
+            peer: address, unconfirmed: .shared)
         let fileSender = TransferSender(
             link: link == "Bluetooth" ? .bluetooth : .network,
             lastInput: { [weak dispatcher] in dispatcher?.lastInput ?? 0 },

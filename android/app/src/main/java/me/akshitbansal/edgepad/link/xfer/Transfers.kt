@@ -81,6 +81,7 @@ object Transfers {
             if (live.none { it.link === held.key }) {
                 held.value.end()
                 held.key.xfer = null
+                held.key.heard = null
                 iterator.remove()
             }
         }
@@ -102,6 +103,7 @@ object Transfers {
                     laptopWindows = { state.os == DeviceOs.WINDOWS },
                 )
             managed.xfer = made::take
+            managed.heard = made::heard
             links[managed] = made
         }
         // A card with failures on it may gain or lose Try again as its laptop comes and goes.
@@ -517,6 +519,8 @@ object Transfers {
                     reply = route::reply,
                     savedIn = { top -> lastTop = top },
                     savingStarted = { receiveSaving(this) },
+                    peer = identity,
+                    unconfirmed = UnconfirmedSaves.shared,
                     arrived = { name ->
                         if (!otherReceives(this)) {
                             notice.finish(name, true, lastTop)
@@ -563,6 +567,11 @@ object Transfers {
         private val receiver by receiverOnce
 
         internal val connected: Boolean get() = link.connected
+
+        /** Any frame from the laptop, on the link's reading thread. A receiver not built yet has saved nothing. */
+        internal fun heard() {
+            if (receiverOnce.isInitialized()) receiver.heard()
+        }
 
         /** Whether `folders` is in force with the laptop, so a folder may be sent. */
         val foldersOn: Boolean get() = laptopFolders()
