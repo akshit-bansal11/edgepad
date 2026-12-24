@@ -359,15 +359,9 @@ object Transfers {
         internal val identity: String,
         private val laptopWindows: () -> Boolean,
     ) {
-        // The laptop's direct link for a big batch, on a network link only; it holds nothing until one asks.
-        private val direct =
-            network?.takeIf { DIRECT_LINK_ON }?.let {
-                DirectRoute(
-                    { link.send(TextKind.DIRECT_ASK.frame("")) },
-                    { P2pJoiner(app) },
-                    log = { Log.i(TAG_DIRECT, "Direct link: $it") },
-                )
-            }
+        // The direct link is not in this version: nothing here joins the laptop's group, so no route is built and every file
+        // goes the router's way.
+        private val direct: DirectRoute? = null
 
         // Not under a batch that began while this waited, or while an older one was finishing.
         private val releaseDirect = Runnable { releaseIfIdle() }
@@ -721,9 +715,8 @@ object Transfers {
         // [DirectRoute.ASK_BYTES] asks, and nothing waits: a link that becomes ready takes the file over part way.
         private fun directHost(size: Long): InetAddress? {
             val route = direct ?: return null
-            val peer = link.peer ?: return null
             val batch = maxOf(size, if (batcher.owns) progress.snapshot.batchBytes else 0L)
-            if (batch > DirectRoute.ASK_BYTES && laptopWindows() && P2pJoiner.usable(app, peer)) route.ask()
+            if (batch > DirectRoute.ASK_BYTES && laptopWindows()) route.ask()
             // A validated dotted quad, so this looks nothing up.
             return route.host?.let { InetAddress.getByName(it) }
         }

@@ -12,9 +12,6 @@ Everything Edgepad takes or needs, however big or small, so you know what access
 | `ACCESS_LOCAL_NETWORK` | Find laptops on your own Wi-Fi and talk to them. | Yes, before the first Wi-Fi search |
 | `ACCESS_NETWORK_STATE` | Tell Wi-Fi, USB tethering and mobile data apart, to find laptops. | No |
 | `CHANGE_WIFI_MULTICAST_STATE` | Needed to find laptops on the Wi-Fi; Android also accepts it as a reason to let the connection service run in the background. | No |
-| `NEARBY_WIFI_DEVICES` | Not used in this version. | No |
-| `ACCESS_WIFI_STATE` | Not used in this version. | No |
-| `CHANGE_WIFI_STATE` | Not used in this version. | No |
 | `INTERNET` | Carries the link to your laptop over Wi-Fi or USB. Edgepad itself uses the internet only to ask github.com for the newest version and to download an update you chose. | No |
 | `REQUEST_INSTALL_PACKAGES` | Install an Edgepad update you chose to download. The store build (`Edgepad-<version>-store.apk`, for F-Droid and IzzyOnDroid) does not have it. | Yes, the first time: allow installs from Edgepad |
 | `UPDATE_PACKAGES_WITHOUT_USER_ACTION` | Android 12 and later: install that update without a second question. Edgepad only. The store build does not have it. | No |

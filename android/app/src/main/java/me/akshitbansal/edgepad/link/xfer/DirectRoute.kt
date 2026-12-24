@@ -4,12 +4,6 @@ import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.thread
 import kotlin.concurrent.withLock
 
-/**
- * Off: on the test devices Windows refuses the phone's join (status 12). While false the phone asks for no direct
- * link and no nearby-devices permission; the code and its tests stay for the version that turns it on.
- */
-internal val DIRECT_LINK_ON = false
-
 /** One attempt at joining a laptop's group. */
 interface DirectJoiner {
     /** Joins [offer]'s group and answers once this phone has an address in it. Blocks; false when it could not. */

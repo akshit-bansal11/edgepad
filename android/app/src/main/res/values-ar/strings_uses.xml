@@ -19,8 +19,6 @@
   <string name="uses_perm_netstate_body">يخبر Edgepad ما إذا كنت على Wi-Fi أو توصيل USB أو بيانات الهاتف المحمول، ليعثر على أجهزة اللابتوب. لا يسأل Android.</string>
   <string name="uses_perm_multicast_title">بث Wi-Fi المتعدد</string>
   <string name="uses_perm_multicast_body">مطلوب للعثور على أجهزة اللابتوب عبر Wi-Fi. ويقبله Android أيضًا سببًا للسماح لخدمة الاتصال بالعمل في الخلفية. لا يسأل Android.</string>
-  <string name="uses_perm_direct_title">رابط Wi-Fi مباشر</string>
-  <string name="uses_perm_direct_body">غير مستخدم في هذا الإصدار.</string>
   <string name="uses_perm_internet_title">الإنترنت</string>
   <string name="uses_perm_internet_body">ينقل الاتصال بلابتوبك عبر Wi-Fi أو USB. يستخدم Edgepad الإنترنت فقط لطلب أحدث إصدار من github.com ولتنزيل تحديث تختاره. لا يسأل Android.</string>
   <string name="uses_perm_install_title">تثبيت التطبيقات</string>

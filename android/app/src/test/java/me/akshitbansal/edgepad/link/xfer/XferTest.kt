@@ -1028,11 +1028,11 @@ class XferTest {
         var ends = 0
         var resent = 0
         val receiver =
-            receiver(onStatus = {
+            receiver {
                 if (it.status == XferCode.SAVED.value) saved = it
                 // The answer goes down the socket with the rest of it.
                 if (lost != Lost.ANSWER || it.status != XferCode.SAVED.value) answer(it)
-            })
+            }
         val sender =
             XferSender(
                 { frame ->

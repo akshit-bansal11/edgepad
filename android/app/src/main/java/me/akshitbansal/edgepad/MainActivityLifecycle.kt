@@ -61,7 +61,6 @@ internal fun MainActivity.afterStart() {
     Transfers.progress.addListener(cardListener)
     val snapshot = Transfers.progress.snapshot
     if (snapshot.phase != XferPhase.IDLE) showCard(snapshot)
-    askNearbyOnce()
 }
 
 internal fun MainActivity.afterStop() {

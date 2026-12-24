@@ -19,8 +19,6 @@
   <string name="uses_perm_netstate_body">告诉 Edgepad 你当前使用的是 Wi-Fi、USB 网络共享还是移动数据，以便查找电脑。Android 不会询问。</string>
   <string name="uses_perm_multicast_title">Wi-Fi 组播</string>
   <string name="uses_perm_multicast_body">用于在 Wi-Fi 上查找电脑。Android 也将其视为让连接服务在后台运行的理由。Android 不会询问。</string>
-  <string name="uses_perm_direct_title">Wi-Fi 直连</string>
-  <string name="uses_perm_direct_body">此版本未使用。</string>
   <string name="uses_perm_internet_title">互联网</string>
   <string name="uses_perm_internet_body">通过 Wi-Fi 或 USB 承载与电脑的连接。Edgepad 本身仅在向 github.com 查询最新版本以及下载你选择的更新时使用互联网。Android 不会询问。</string>
   <string name="uses_perm_install_title">安装应用</string>

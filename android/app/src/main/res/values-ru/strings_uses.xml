@@ -19,8 +19,6 @@
   <string name="uses_perm_netstate_body">Сообщает Edgepad, подключены ли вы к Wi-Fi, USB-модему или мобильной сети, чтобы находить ноутбуки. Android не спрашивает.</string>
   <string name="uses_perm_multicast_title">Многоадресная передача Wi-Fi</string>
   <string name="uses_perm_multicast_body">Нужна, чтобы находить ноутбуки в Wi-Fi. Android также принимает её как причину разрешить службе подключения работать в фоне. Android не спрашивает.</string>
-  <string name="uses_perm_direct_title">Прямое соединение Wi-Fi</string>
-  <string name="uses_perm_direct_body">В этой версии не используется.</string>
   <string name="uses_perm_internet_title">Интернет</string>
   <string name="uses_perm_internet_body">Передаёт соединение с вашим ноутбуком по Wi-Fi или USB. Сам Edgepad использует интернет только чтобы запросить у github.com самую новую версию и скачать обновление, которое вы выбрали. Android не спрашивает.</string>
   <string name="uses_perm_install_title">Установка приложений</string>

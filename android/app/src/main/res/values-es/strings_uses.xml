@@ -19,8 +19,6 @@
   <string name="uses_perm_netstate_body">Indica a Edgepad si estás en Wi-Fi, en compartir conexión por USB o en datos móviles, para encontrar laptops. Android no lo pide.</string>
   <string name="uses_perm_multicast_title">Multidifusión Wi-Fi</string>
   <string name="uses_perm_multicast_body">Necesaria para encontrar laptops en el Wi-Fi. Android también la acepta como motivo para dejar que el servicio de conexión funcione en segundo plano. Android no lo pide.</string>
-  <string name="uses_perm_direct_title">Enlace Wi-Fi directo</string>
-  <string name="uses_perm_direct_body">No se usa en esta versión.</string>
   <string name="uses_perm_internet_title">Internet</string>
   <string name="uses_perm_internet_body">Transporta el enlace con tu laptop por Wi-Fi o USB. Edgepad usa internet solo para pedir a github.com la versión más reciente y para descargar una actualización que tú elijas. Android no lo pide.</string>
   <string name="uses_perm_install_title">Instalar apps</string>

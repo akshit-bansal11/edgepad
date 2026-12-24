@@ -19,8 +19,6 @@
   <string name="uses_perm_netstate_body">Informa ao Edgepad se você está no Wi-Fi, em tethering USB ou em dados móveis, para encontrar notebooks. O Android não pergunta.</string>
   <string name="uses_perm_multicast_title">Multicast Wi-Fi</string>
   <string name="uses_perm_multicast_body">Necessário para encontrar notebooks no Wi-Fi. O Android também aceita isso como motivo para deixar o serviço de conexão rodar em segundo plano. O Android não pergunta.</string>
-  <string name="uses_perm_direct_title">Conexão Wi-Fi direta</string>
-  <string name="uses_perm_direct_body">Não é usada nesta versão.</string>
   <string name="uses_perm_internet_title">Internet</string>
   <string name="uses_perm_internet_body">Transporta a conexão com seu notebook por Wi-Fi ou USB. O próprio Edgepad usa a internet só para pedir ao github.com a versão mais nova e baixar uma atualização que você escolheu. O Android não pergunta.</string>
   <string name="uses_perm_install_title">Instalar apps</string>

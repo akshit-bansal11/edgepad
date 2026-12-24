@@ -19,8 +19,6 @@
   <string name="uses_perm_netstate_body">Wi-Fi、USBテザリング、モバイルデータのどれを使っているかをEdgepadに伝えます。ノートPCを見つけるためです。Androidは確認しません。</string>
   <string name="uses_perm_multicast_title">Wi-Fiマルチキャスト</string>
   <string name="uses_perm_multicast_body">Wi-Fi上でノートPCを見つけるために必要です。Androidは、接続サービスをバックグラウンドで動かす理由としてもこれを受け付けます。Androidは確認しません。</string>
-  <string name="uses_perm_direct_title">Wi-Fi直接接続</string>
-  <string name="uses_perm_direct_body">このバージョンでは使用しません。</string>
   <string name="uses_perm_internet_title">インターネット</string>
   <string name="uses_perm_internet_body">Wi-FiまたはUSBで、ノートPCへのリンクを運びます。Edgepad自体がインターネットを使うのは、github.comに最新バージョンを問い合わせることと、選んだアップデートをダウンロードすることだけです。Androidは確認しません。</string>
   <string name="uses_perm_install_title">アプリのインストール</string>

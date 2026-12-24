@@ -19,8 +19,6 @@
   <string name="uses_perm_netstate_body">Wi-Fi, USB 테더링 또는 모바일 데이터 중 어디에 연결되어 있는지 Edgepad에 알려 줘요. 노트북을 찾기 위해서예요. Android는 묻지 않아요.</string>
   <string name="uses_perm_multicast_title">Wi-Fi 멀티캐스트</string>
   <string name="uses_perm_multicast_body">Wi-Fi에서 노트북을 찾는 데 필요해요. Android는 연결 서비스를 백그라운드에서 실행하는 이유로도 이를 받아들여요. Android는 묻지 않아요.</string>
-  <string name="uses_perm_direct_title">Wi-Fi 직접 연결</string>
-  <string name="uses_perm_direct_body">이 버전에서는 사용하지 않습니다.</string>
   <string name="uses_perm_internet_title">인터넷</string>
   <string name="uses_perm_internet_body">Wi-Fi 또는 USB로 노트북과의 연결을 전달해요. Edgepad 자체는 최신 버전을 확인하고 내가 선택한 업데이트를 내려받기 위해서만 github.com에 접속해요. Android는 묻지 않아요.</string>
   <string name="uses_perm_install_title">앱 설치</string>

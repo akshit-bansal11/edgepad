@@ -428,8 +428,7 @@ class XferSender(
             // along: ask on what is left where the file stands, and say END again. Once for each socket that broke.
             while (true) {
                 val lost = { rewindTo >= 0 || (overBulk && !onBulkSocket()) }
-                await(lost, id, size, cancelled, XferLimits.saveAllowanceMs(size))
-                    ?.let { return it }
+                await(lost, id, size, cancelled, XferLimits.saveAllowanceMs(size))?.let { return it }
                 if (guard.withLock { rewindTo >= 0 }) break
                 offDirectIfNeeded()
                 overBulk = onBulkSocket()
