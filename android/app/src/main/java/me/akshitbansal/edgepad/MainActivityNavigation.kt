@@ -101,12 +101,14 @@ private fun MainActivity.mediaSocket(kind: Int): () -> MediaSocket? {
     return {
         val target = laptop?.target as? Target.Network
         val host = laptop?.link?.peer
-        if (target == null || host == null) {
+        // Only a relayed link has a dial of its own; it has no address to connect to.
+        val away = laptop?.link?.relayDial
+        if (target == null || (host == null && away == null)) {
             null
         } else {
             MediaSocket(target.laptopId, { LinkKeys.open(app) }, kind, {
-                Socket().apply {
-                    connect(InetSocketAddress(host, target.port), MEDIA_CONNECT_MS)
+                away?.invoke("media") {} ?: Socket().apply {
+                    connect(InetSocketAddress(checkNotNull(host), target.port), MEDIA_CONNECT_MS)
                     // As on the control link, so a laptop that sleeps fails a blocked write.
                     keepAlive = true
                     TcpTransport.shortenKeepAlive(this)

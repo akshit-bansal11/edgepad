@@ -52,7 +52,8 @@ internal sealed class SessionHost(
     Action<bool, bool>? onTransferPaused = null,
     NotifyHooks? notify = null,
     Func<bool>? wakeOn = null,
-    Action<FolderAnnouncement>? onFolder = null) : IDisposable
+    Action<FolderAnnouncement>? onFolder = null,
+    Func<string>? relayAddress = null) : IDisposable
 {
     // Joined at exit so the session's own cleanup, which releases held keys and buttons, gets to run.
     private static readonly TimeSpan ExitGrace = TimeSpan.FromSeconds(2);
@@ -190,7 +191,7 @@ internal sealed class SessionHost(
             var platform = new WindowsPlatform(injector, pad, speakers, microphone, brightness, media, display, overlay, annotator);
             var dispatcher = new Dispatcher(platform, macros);
             session = new Session(
-                link, trust, pin, askTrust, injector, pad, dispatcher, annotator, speakers, microphone, brightness, media, display, macros, foreground, identity, clipboard, shareClipboard, onMacroAdded, StatusFor(link), OnAdmitted, OnSessionEnded, LiveFor, path => onFileArrived?.Invoke(path), onFileProgress, onFileFailed, integrations, onTransferPaused, notify, wakeOn, onFolder, onFileSaving, direct, LiveForMedia);
+                link, trust, pin, askTrust, injector, pad, dispatcher, annotator, speakers, microphone, brightness, media, display, macros, foreground, identity, clipboard, shareClipboard, onMacroAdded, StatusFor(link), OnAdmitted, OnSessionEnded, LiveFor, path => onFileArrived?.Invoke(path), onFileProgress, onFileFailed, integrations, onTransferPaused, notify, wakeOn, onFolder, onFileSaving, direct, LiveForMedia, relayAddress);
             session.Ui = ui;
             platform.NotifyRequested = session.SetNotify;
 
@@ -536,6 +537,21 @@ internal sealed class SessionHost(
     }
     /// <summary>Tells the connected phone this laptop's wake address (TEXT 51) now, after the wake switch was turned on while it was linked.</summary>
     public void AnnounceWake() => Live()?.AnnounceWake();
+
+    /// <summary>Tells the connected phone the relay address (TEXT 62) the owner is about to switch to.</summary>
+    public void AnnounceRelay(string next) => Live()?.AnnounceRelay(next);
+
+    /// <summary>
+    /// Hangs up on a phone connected through the relay, before the owner changes or clears its address: ended from this
+    /// side, so auto-lock does not take it for a lost phone.
+    /// </summary>
+    public void HangUpRemote(string? address = null)
+    {
+        if (Live() is { Remote: true } session && (address is null || session.Address == address))
+        {
+            session.HangUp();
+        }
+    }
     /// <summary>
     /// Hangs up on the connected phone if Wi-Fi or USB carries it. Called before the network server stops or starts again, which
     /// closes those links: from here the owner is at this laptop, and auto-lock must not take it for a lost phone.

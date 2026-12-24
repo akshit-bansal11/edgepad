@@ -59,6 +59,8 @@ Every core type is `internal`, with `InternalsVisibleTo` naming the two apps and
 
 Bluetooth Classic RFCOMM is the default transport: one service UUID both sides know, with the socket bound at `BluetoothEncryptionWithAuthentication`. That means only a device already paired with the laptop can connect, the stream is encrypted by the link layer, and there is no discovery or server. Wi-Fi and USB connections are an optional second transport on Windows, Linux and the Mac, off until the owner turns it on; see [PROTOCOL.md](PROTOCOL.md). On a Mac the same RFCOMM service is offered through IOBluetooth, which has no equivalent of that protection level; see **The Mac app** below for what stands in for it. On Linux BlueZ's `RegisterProfile` is called with `RequireAuthentication`, the analogue of the Windows protection level; see **The Linux app**.
 
+A paired phone can also reach a Windows laptop from away through a relay the owner runs, off until its address is set; see **Remote access** in [PROTOCOL.md](PROTOCOL.md).
+
 Rejected on the way here: BLE GATT (Windows as a GATT server is unreliable across adapters, and GATT is datagram-shaped where an ordered stream is wanted), Wi-Fi as the default (it needs a shared network and a discovery step, so it is an optional extra instead), and making the phone a Bluetooth HID touchpad (Windows only runs its multi-finger gestures for certified Precision Touchpad hardware, so the gestures would have to be emulated anyway).
 
 ## Frames

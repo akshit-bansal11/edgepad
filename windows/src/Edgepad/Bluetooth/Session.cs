@@ -63,7 +63,8 @@ internal sealed partial class Session(
     Action<FolderAnnouncement>? onFolder = null,
     Action? onFileSaving = null,
     DirectHost? direct = null,
-    Func<Session, byte, Session?>? liveForMedia = null) : IDisposable
+    Func<Session, byte, Session?>? liveForMedia = null,
+    Func<string>? relayAddress = null) : IDisposable
 {
     private const byte MutedFlag = 1;
     private const byte PlayingFlag = 1;
@@ -134,6 +135,9 @@ internal sealed partial class Session(
 
     /// <summary>Wi-Fi or USB carries the session, not Bluetooth.</summary>
     internal bool OnNetwork => link.Kind == LinkKind.Network;
+
+    /// <summary>The session came through the relay.</summary>
+    internal bool Remote => link is RelayLink;
 
     /// <summary>The laptop address a network link came in on; null on Bluetooth.</summary>
     internal System.Net.IPAddress? LocalAddress => (link as Edgepad.Network.NetworkLink)?.LocalAddress;
