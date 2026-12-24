@@ -121,6 +121,7 @@ class XferCardView(
             setImageResource(R.drawable.ic_file)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         }
+
     // No line limit and no ellipsis: onMeasure shortens the name instead, so the words after it are never cut.
     private val line = ui.text("", Type.VALUE, p.ink, face = Type.bold)
     private var title = ""
@@ -237,7 +238,8 @@ class XferCardView(
         fittedWidth = width
         val fitted =
             fittedTitle(title, titleName) {
-                StaticLayout.Builder.obtain(it, 0, it.length, line.paint, width).build().lineCount <= TITLE_LINES
+                val rows = StaticLayout.Builder.obtain(it, 0, it.length, line.paint, width)
+                rows.build().lineCount <= TITLE_LINES
             }
         if (line.text.toString() != fitted) {
             line.text = fitted
