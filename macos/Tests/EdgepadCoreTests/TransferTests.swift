@@ -47,6 +47,31 @@ final class TransferTests: XCTestCase {
 
     // MARK: Receiving
 
+    func testAskingAgainAfterALostAnswerSaysSavedAgainAndKeepsOneCopy() throws {
+        let incoming = receiver(freeSpace: { _ in Int64.max / 2 })
+        let body = Array("hello".utf8)
+        _ = incoming.take(begin: 1, size: 5, name: "a.txt")
+        _ = incoming.take(chunk: 1, offset: 0, data: body)
+        _ = incoming.take(end: 1, sha256: sha(body))
+        replies = []
+
+        XCTAssertFalse(incoming.take(chunk: 2, offset: UInt64.max, data: [0]))
+        XCTAssertFalse(incoming.take(chunk: 1, offset: 0, data: body))
+        XCTAssertTrue(incoming.take(chunk: 1, offset: UInt64.max, data: [0]))
+        XCTAssertFalse(incoming.take(end: 1, sha256: sha(body)))
+
+        XCTAssertEqual(replies, [status(1, .saved, 5)])
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: destination), ["a.txt"])
+
+        // The next file, under the same id, is never answered with this one's end.
+        _ = incoming.take(begin: 1, size: 5, name: "b.txt")
+        XCTAssertEqual(replies.last, status(1, .ready))
+        incoming.end()
+        replies = []
+        XCTAssertFalse(incoming.take(chunk: 1, offset: UInt64.max, data: [0]))
+        XCTAssertTrue(replies.isEmpty)
+    }
+
     func testABigPartIsReadInLaterTurnsWithTheSenderHeld() throws {
         try FileManager.default.createDirectory(atPath: partial, withIntermediateDirectories: true)
         XCTAssertTrue(

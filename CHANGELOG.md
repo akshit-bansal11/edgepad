@@ -6,10 +6,20 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [5.6.1] - 2026-12-24
 
+### Changed
+
+- **File transfers on Wi-Fi and USB no longer wait on a fixed pace**, cost less processor time, and send a batch of files over one connection.
+- **Files from the laptop to the phone on Wi-Fi and USB now use the second connection**, so they arrive much faster, also from a laptop that has not been updated.
+
 ### Fixed
 
 - **Windows: the card for a finished transfer now closes by itself** even when the mouse is resting where it appears.
 - **Windows: the transfer card no longer cuts file names and reasons short with "…".**
+- **Windows: the transfer card no longer draws a focus ring on Close when you have not moved to it.**
+- **Windows: "Open folder" is written whole, not "O...".**
+- **Android: the transfer card's title takes a second line instead of cutting off what happened.** A very long file name is shortened in its middle.
+- **Android: a file sent to the laptop no longer times out when the second connection drops as it finishes**; it finishes on the main connection.
+- **Mac: a file from the phone no longer shows as failed after the Mac saved it**, when the second connection drops as it finishes, so trying again does not save a second copy.
 
 ## [5.6.0] - 2026-12-24
 

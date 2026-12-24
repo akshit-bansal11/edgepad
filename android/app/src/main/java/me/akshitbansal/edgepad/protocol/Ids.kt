@@ -427,6 +427,12 @@ enum class TextKind(
 
     /** Phone to laptop, over Bluetooth only: this phone's link id, which is its address on a network link. */
     LINK_ID(58),
+
+    /** Phone to laptop, on Wi-Fi only: asks for a direct link for a big transfer. Empty payload. */
+    DIRECT_ASK(59),
+
+    /** Laptop to phone: "ssid\npassphrase\nip" of the group it hosts, or empty when it cannot. */
+    DIRECT_OFFER(60),
     ;
 
     fun frame(text: String): Frame = Frame.Text(id, text)

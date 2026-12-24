@@ -49,6 +49,11 @@ interface ManagedLink {
         get() = null
         set(_) {}
 
+    /** [LaptopLink.heard]. A link without transfers ignores it. */
+    var heard: (() -> Unit)?
+        get() = null
+        set(_) {}
+
     /** [LaptopLink.peer]. */
     val peer: InetAddress? get() = null
 
@@ -112,6 +117,11 @@ private class TransportLink(
         get() = laptopLink.xfer
         set(value) {
             laptopLink.xfer = value
+        }
+    override var heard: (() -> Unit)?
+        get() = laptopLink.heard
+        set(value) {
+            laptopLink.heard = value
         }
     override val peer: InetAddress? get() = laptopLink.peer
     override val queued: Int get() = laptopLink.queued

@@ -59,6 +59,8 @@ public final class TransferReceiver {
         var saving = false
         /// The sender cancelled while it was being saved.
         var cancelled = false
+        /// The saved file this one is answered as holding; nil for a file taken as usual.
+        var copy: UnconfirmedSaves.Save?
 
         init(
             id: UInt8, size: UInt64, name: String, key: String, folder: String?, partPath: String, file: FileHandle,
@@ -107,6 +109,14 @@ public final class TransferReceiver {
     private let volumeFormat: (String) -> String?
     private let folders: () -> Bool
     private var active: Active?
+    private let peer: String
+    private let unconfirmed: UnconfirmedSaves?
+    /// Names this link in the unconfirmed saves.
+    private let token = UUID()
+    /// The session is over.
+    private var gone = false
+    /// The last answer that ended a file, for a sender that asks again. Cleared by the next BEGIN.
+    private var answered: (id: UInt8, code: XferCode, offset: UInt64)?
     /// The BEGIN that came while a file whose sender cancelled was still being saved.
     private var heldBegin: (id: UInt8, size: UInt64, name: String)?
 
@@ -169,8 +179,12 @@ public final class TransferReceiver {
         },
         foreground: @escaping (@escaping () -> Void) -> Void = { work in DispatchQueue.main.async(execute: work) },
         rename: ((String, String) throws -> Bool)? = nil,
-        copy: ((String, String) throws -> Void)? = nil
+        copy: ((String, String) throws -> Void)? = nil,
+        peer: String = "",
+        unconfirmed: UnconfirmedSaves? = nil
     ) {
+        self.peer = peer
+        self.unconfirmed = unconfirmed
         self.rename = rename ?? TransferReceiver.renameWithoutCopy
         self.copy = copy ?? TransferReceiver.copyAndFlush
         self.inlineHashBytes = inlineHashBytes
@@ -202,7 +216,15 @@ public final class TransferReceiver {
     /// saved.
     public var holding: Bool { active.map { $0.heldSince != nil || $0.preparing || $0.saving } ?? false }
 
+    /// Something came from the phone on the session's own socket, of any kind: what a saved file's SAVED needed to be
+    /// confirmed (`UnconfirmedSaves`).
+    public func heard() {
+        unconfirmed?.heard(token, at: clock())
+    }
+
     public func take(begin id: UInt8, size: UInt64, name raw: String) -> Bool {
+        answered = nil
+        unconfirmed?.wentOn(token)
         // A "/" in the name is a file of a folder once FEATURE folders is in force (before that the name is cut to its
         // last segment, as always). The part's key is then a hash of the whole path, so two files of one name never
         // share a part.
@@ -311,11 +333,23 @@ public final class TransferReceiver {
     }
 
     public func take(chunk id: UInt8, offset: UInt64, data: [UInt8]) -> Bool {
-        guard let a = active, a.id == id else { return false }
+        guard let a = active, a.id == id else {
+            // A sender whose transfer socket broke after END asks with a chunk no part can hold: the last answer is
+            // said again, in case it went down with the socket.
+            guard active == nil, offset == UInt64.max, let last = answered, last.id == id else { return false }
+            status(last.id, last.code, last.offset)
+            return true
+        }
         a.lastActive = clock()
         guard !a.preparing, !a.saving else { return true }
         guard offset == a.held else {
             status(id, .progress, a.held)
+            return true
+        }
+        // The file is held already, saved: what comes is only counted, and END is checked against it.
+        if a.copy != nil, a.held + UInt64(data.count) <= a.size {
+            a.held += UInt64(data.count)
+            changed?(a.name, a.held, a.size, true)
             return true
         }
         guard a.held + UInt64(data.count) <= a.size else {
@@ -352,6 +386,10 @@ public final class TransferReceiver {
         // Short of the size is not a bad file, it is not all of it yet: say where it stands and let the sender go on.
         guard a.held == a.size else {
             status(id, .progress, a.held)
+            return true
+        }
+        if let copy = a.copy {
+            verify(a, copy, sha256)
             return true
         }
         guard (a.blocks?.digest() ?? Array(a.hash.finalize())) == sha256 else {
@@ -436,6 +474,7 @@ public final class TransferReceiver {
     /// The session is over: the part stays, for the next BEGIN of the same name and size.
     public func end() {
         heldBegin = nil
+        gone = true
         // A save under way goes on to the end; only its progress is taken down now.
         if let a = active, a.saving {
             changed?(a.name, a.held, a.size, false)
@@ -544,12 +583,18 @@ public final class TransferReceiver {
             }
             let start = UInt64((hasher?.done.count ?? 0) * blockBytes)
             try file.seek(toOffset: start)
+            // The same file as one saved whose SAVED was never confirmed: answered as all here but its last byte, so
+            // that END brings the digest to check the saved file against. The byte left over lets a mismatch be
+            // answered with PROGRESS 0, which every sender takes as a rewind of the whole file.
+            let copy = held == 0 && size > 0 ? savedBefore(key, size, folder) : nil
+            if copy != nil { held = size - 1 }
             let made = Active(
                 id: id, size: size, name: name, key: key, folder: folder, partPath: partPath, file: file, hash: hash,
                 held: held, lastActive: clock())
             made.top = top
             made.blocks = hasher
-            made.unread = held > start ? held - start : 0
+            made.copy = copy
+            made.unread = copy == nil && held > start ? held - start : 0
             made.preparing = made.unread > inlineHashBytes
             if !made.preparing {
                 while try readHeld(made) {}
@@ -569,6 +614,96 @@ public final class TransferReceiver {
             try? file.close()
             active = nil
             throw error
+        }
+    }
+
+    /// The unconfirmed save this file may be again, when that file is still where this one would go, as it was saved.
+    private func savedBefore(_ key: String, _ size: UInt64, _ folder: String?) -> UnconfirmedSaves.Save? {
+        guard let save = unconfirmed?.find(peer: peer, key: key, size: size, link: token, at: clock()) else {
+            return nil
+        }
+        let into = folder.map { "\(destination)/\($0)" } ?? destination
+        let there = save.path == "\(into)/\((save.path as NSString).lastPathComponent)"
+        return there && save.unchanged ? save : nil
+    }
+
+    /// END of a file answered as held: the saved file is read again, off the main thread when it is big.
+    private func verify(_ a: Active, _ copy: UnconfirmedSaves.Save, _ sha256: [UInt8]) {
+        let blockBytes = a.blocks == nil ? nil : self.blockBytes
+        let check = { Self.contentDigest(copy.path, blockBytes) == sha256 }
+        guard a.size > inlineHashBytes else {
+            verified(a, copy, check())
+            return
+        }
+        a.saving = true
+        let back = foreground
+        background {
+            let same = check()
+            back { self.verified(a, copy, same) }
+        }
+    }
+
+    /// SAVED, with nothing written, when the saved file is still as it was and has the sender's digest. Else the file
+    /// is taken from its start, as any other.
+    private func verified(_ a: Active, _ copy: UnconfirmedSaves.Save, _ same: Bool) {
+        guard active === a else { return }
+        defer { takeHeldBegin() }
+        if same, copy.unchanged {
+            finish(deletePart: true, as: .saved)
+            keep(a, copy.path)
+            status(a.id, .saved, a.size)
+            arrived?(copy.path)
+            return
+        }
+        unconfirmed?.forget(copy)
+        guard !gone, !a.cancelled else {
+            finish(deletePart: true, as: gone ? .sessionEnded : .cancelled)
+            return
+        }
+        a.copy = nil
+        a.saving = false
+        a.held = 0
+        a.reported = 0
+        a.lastActive = clock()
+        do {
+            try a.file.seek(toOffset: 0)
+        } catch {
+            finish(deletePart: true, as: .writeFailed)
+            status(a.id, .writeFailed, 0)
+            return
+        }
+        status(a.id, .progress, 0)
+    }
+
+    /// The digest of the file at `path` as the sender takes it: per block when `blockBytes` is given. Nil when it
+    /// cannot be read.
+    private static func contentDigest(_ path: String, _ blockBytes: Int?) -> [UInt8]? {
+        if let blockBytes {
+            return BlockDigest.of(path: path, blockBytes: blockBytes, stop: Cancellation())
+        }
+        guard let file = try? FileHandle(forReadingFrom: URL(fileURLWithPath: path)) else { return nil }
+        defer { try? file.close() }
+        var hash = SHA256()
+        do {
+            while let block = try file.read(upToCount: 64 * 1024), !block.isEmpty {
+                hash.update(data: block)
+            }
+        } catch {
+            return nil
+        }
+        return Array(hash.finalize())
+    }
+
+    /// The file at `path` is saved: counts it and keeps it as unconfirmed.
+    private func keep(_ a: Active, _ path: String) {
+        if let wire = a.top, let counted = folderTops[wire] {
+            folderTops[wire] = (counted.local, counted.files + 1)
+        }
+        let found = try? FileManager.default.attributesOfItem(atPath: path)
+        if let modified = found?[.modificationDate] as? Date {
+            unconfirmed?.add(
+                UnconfirmedSaves.Save(
+                    peer: peer, key: a.key, size: a.size, path: path, modified: modified, at: clock(), link: token))
         }
     }
 
@@ -715,10 +850,8 @@ public final class TransferReceiver {
             status(a.id, .writeFailed, 0)
             return
         }
-        if let wire = a.top, let counted = folderTops[wire] {
-            folderTops[wire] = (counted.local, counted.files + 1)
-        }
         finish(deletePart: false, as: .saved)
+        keep(a, finalPath)
         status(a.id, .saved, a.size)
         arrived?(finalPath)
     }
@@ -782,6 +915,12 @@ public final class TransferReceiver {
     }
 
     private func status(_ id: UInt8, _ code: XferCode, _ offset: UInt64) {
+        switch code {
+        case .saved, .badHash, .rejected, .writeFailed, .cancelled:
+            answered = (id, code, offset)
+        default:
+            break
+        }
         reply(.xferStatus(id: id, status: code.rawValue, offset: offset))
     }
 }

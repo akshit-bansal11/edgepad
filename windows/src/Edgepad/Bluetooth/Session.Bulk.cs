@@ -27,32 +27,88 @@ internal sealed partial class Session
             every: TimeSpan.FromSeconds(5),
             held: () => live.ReceiveHeld || live.SendHeld,
             heldLimit: TransferLimits.HeldSocketCap);
-        while (true)
+        var reader = new TransferReader(frames.Input);
+        var onDirect = direct?.Serves(LocalAddress) == true;
+        if (onDirect)
         {
-            var frame = frames.ReadFrame();
-            silence.Touch();
-            if (!Handshake.IsLegalOnBulk(frame))
-            {
-                Log.Write($"Transfer socket of {address} closed: it sent a frame that is not part of a file transfer");
-                return;
-            }
+            Log.Write("Direct link: transfer socket opened on it");
+        }
 
-            live.TakeTransfer(frame);
+        long bytes = 0, first = 0, last = 0;
+        try
+        {
+            while (true)
+            {
+                var frame = reader.Read();
+                silence.Touch();
+                if (!Handshake.IsLegalOnBulk(frame))
+                {
+                    Log.Write($"Transfer socket of {address} closed: it sent a frame that is not part of a file transfer");
+                    return;
+                }
+
+                if (frame is XferChunk chunk)
+                {
+                    last = Environment.TickCount64;
+                    first = bytes == 0 ? last : first;
+                    bytes += chunk.Data.Length;
+                }
+
+                live.TakeTransfer(frame);
+            }
+        }
+        finally
+        {
+            if (onDirect && last > first)
+            {
+                Log.Write($"Direct link: received {bytes / 1e6:F0} MB at {bytes / 1e3 / (last - first):F1} MB/s");
+            }
         }
     }
 
-    /// <summary>Reserves this session's one transfer socket for <paramref name="bulk"/>; false when it already has one or has ended.</summary>
+    /// <summary>
+    /// Makes <paramref name="bulk"/> this session's one transfer socket; false when the session has ended. One already held
+    /// is closed: the phone, which passed the same handshake, opens another only when that one is dead to it.
+    /// </summary>
     internal bool ReserveBulk(Session bulk)
     {
+        Session? replaced;
         lock (watchGate)
         {
-            if (disposed || bulkOwner is not null)
+            if (disposed)
             {
                 return false;
             }
 
+            replaced = bulkOwner;
             bulkOwner = bulk;
-            return true;
+        }
+
+        Drop(replaced, "a new one replaced it");
+        return true;
+    }
+
+    // The phone sends a file's frames on the control link only once it has no transfer socket, so one still held here is
+    // dead: answers must not go into it.
+    private void DropTransferSocket()
+    {
+        Session? stale;
+        lock (watchGate)
+        {
+            stale = bulkOwner;
+            bulkOwner = null;
+        }
+
+        Drop(stale, "the phone sends on the control link");
+    }
+
+    // Off the caller's thread: Dispose takes the send lock, which a write to a dead socket holds until the close aborts it.
+    private static void Drop(Session? socket, string why)
+    {
+        if (socket is not null)
+        {
+            Log.Write($"Transfer socket of {socket.address} dropped: {why}");
+            _ = Task.Run(socket.Dispose);
         }
     }
 
@@ -63,6 +119,50 @@ internal sealed partial class Session
             if (ReferenceEquals(bulkOwner, bulk))
             {
                 bulkOwner = null;
+            }
+        }
+    }
+
+    // Off: on the test devices Windows refuses the phone's join (status 12). No ask is answered, so no Wi-Fi group is
+    // ever started; DirectHost and its tests stay for the version that turns it on.
+    private static bool DirectLinkOn => false;
+
+    // TEXT 59, from the admitted phone's own read loop. The radio takes a moment, so not on that thread, which answers
+    // PING. Only a network link is answered: over Bluetooth the offer is never made.
+    private void AnswerDirectAsk()
+    {
+        if (!DirectLinkOn || direct is null || !OnNetwork)
+        {
+            return;
+        }
+
+        Log.Write("Direct link: asked");
+        _ = Task.Run(() =>
+        {
+            var offer = direct.Ask(this, () => !IsDisposed, () => HasTransferSocket);
+            Log.Write(offer.Length > 0 ? "Direct link: offer sent" : "Direct link: no offer, the router path stays");
+            Guarded(() => Send(new Text((byte)TextKind.DirectOffer, offer)));
+        });
+    }
+
+    private bool IsDisposed
+    {
+        get
+        {
+            lock (watchGate)
+            {
+                return disposed;
+            }
+        }
+    }
+
+    private bool HasTransferSocket
+    {
+        get
+        {
+            lock (watchGate)
+            {
+                return bulkOwner is not null;
             }
         }
     }
@@ -150,15 +250,35 @@ internal sealed partial class Session
         clipboardSync?.SendNow(BlobKind.ClipText, System.Text.Encoding.UTF8.GetBytes(text)) == true;
 
     // Everything this laptop says about a file goes down the transfer socket while one is attached, else the control one.
-    private void SendTransfer(Frame frame)
+    // Locks: watchGate only guards who owns the transfer socket and a FrameStream's SendGate only orders its writes;
+    // neither is held while the other is taken, and watchGate is never held across a write.
+    private void SendTransfer(Frame frame) => OnTransferStream(to => to.Send(frame));
+
+    // A batch of chunks, the way SendTransfer goes.
+    private void SendTransferBytes(ReadOnlyMemory<byte> bytes) => OnTransferStream(to => to.SendRaw(bytes.Span));
+
+    // The socket attached now is looked up for each write, so one that replaced a dead one takes over a running send.
+    // The control read thread answers on its own link and never writes to the transfer socket: a write to a dead one blocks,
+    // and that thread is the one that answers PING. watchGate is let go before the write.
+    private void OnTransferStream(Action<FrameStream> write)
     {
-        Session? bulk;
-        lock (watchGate)
+        Session? bulk = null;
+        if (Environment.CurrentManagedThreadId != readThread)
         {
-            bulk = bulkOwner;
+            lock (watchGate)
+            {
+                bulk = bulkOwner;
+            }
         }
 
-        (bulk is { bulkLive: true } ? bulk.frames : frames).Send(frame);
+        BulkFallback.Send(bulk is { bulkLive: true } ? bulk.frames : null, frames, write, () => DropBulk(bulk!));
+    }
+
+    // A transfer socket that would not take a write: no more goes on it, and closing it ends its read loop.
+    private static void DropBulk(Session bulk)
+    {
+        bulk.bulkLive = false;
+        bulk.Dispose();
     }
 
     private bool OnBulkSocket()

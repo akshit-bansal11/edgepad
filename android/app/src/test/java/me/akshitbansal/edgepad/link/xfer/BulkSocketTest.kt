@@ -4,6 +4,7 @@ import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.protocol.Frame
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
 import java.io.OutputStream
@@ -14,6 +15,15 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 class BulkSocketTest {
+    @Test
+    fun aSocketTheLaptopSendsOnIsNeverReplaced() {
+        assertTrue(keepsSocket(open = true, fresh = false, sameHost = false, laptopSending = true))
+        assertFalse(keepsSocket(open = false, fresh = true, sameHost = true, laptopSending = true))
+        assertTrue(keepsSocket(open = true, fresh = true, sameHost = true, laptopSending = false))
+        assertFalse(keepsSocket(open = true, fresh = true, sameHost = false, laptopSending = false))
+        assertFalse(keepsSocket(open = true, fresh = false, sameHost = true, laptopSending = false))
+    }
+
     @Test
     fun closeEndsAWriteThatIsStuckAndTheFrameGoesTheOtherWay() {
         val bulk =
