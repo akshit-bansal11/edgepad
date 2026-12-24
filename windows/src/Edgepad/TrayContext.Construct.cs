@@ -235,7 +235,7 @@ internal sealed partial class TrayContext
         }
 
         // Here, for the same reason as the clipboard: its card belongs to this thread.
-        phoneToast = new PhoneToast();
+        phoneToast = new PhoneToast(() => phoneNotifySetting.Enabled);
         host = new SessionHost(
             SetStatus,
             trust,

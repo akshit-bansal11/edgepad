@@ -23,7 +23,14 @@ internal sealed class PhoneToast : IDisposable
     private CancellationToken shownFrom;
     private CancellationTokenRegistration endsWith;
 
-    public PhoneToast() => ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
+    private readonly Func<bool> enabled;
+
+    /// <param name="enabled">The owner's switch for phone notifications, asked again before a waiting one is shown.</param>
+    public PhoneToast(Func<bool> enabled)
+    {
+        this.enabled = enabled;
+        ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
+    }
 
     /// <param name="notification">What the phone sent.</param>
     /// <param name="reply">Sends the typed text as the reply; called on the UI thread.</param>
@@ -115,7 +122,10 @@ internal sealed class PhoneToast : IDisposable
         if (waiting is { } next)
         {
             waiting = null;
-            Present(next.Notification, next.Reply, next.SessionEnded);
+            if (enabled())
+            {
+                Present(next.Notification, next.Reply, next.SessionEnded);
+            }
         }
     }
 
