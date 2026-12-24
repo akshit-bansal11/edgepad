@@ -91,6 +91,59 @@ final class TransferTests: XCTestCase {
         XCTAssertFalse(incoming.busy)
     }
 
+    func testACancelDuringTheSaveKeepsNoFileAndTheNextBeginWaitsForItsEnd() throws {
+        for (begin, linkEnds) in [(false, false), (true, false), (true, true)] {
+            var saves: [() -> Void] = []
+            let incoming = TransferReceiver(
+                destination: destination, partialFolder: partial, freeSpace: { _ in Int64.max / 2 },
+                schedule: { _, _ in }, inlineHashBytes: 0, background: { saves.append($0) }, foreground: { $0() })
+            incoming.reply = { [unowned self] in self.replies.append($0) }
+            let body = Array("hello".utf8)
+            _ = incoming.take(begin: 1, size: 5, name: "c.txt")
+            _ = incoming.take(chunk: 1, offset: 0, data: body)
+            _ = incoming.take(end: 1, sha256: sha(body))
+            replies = []
+
+            _ = incoming.take(status: XferCode.cancelled.rawValue, id: 1)
+            if begin {
+                _ = incoming.take(begin: 2, size: 10, name: "next.txt")
+                XCTAssertEqual(replies, [status(2, .paused)])
+            }
+            if linkEnds {
+                incoming.end()
+            }
+            replies = []
+            // The save is the last work handed over: the purge of an existing destination can come first.
+            saves.removeLast()()
+
+            XCTAssertFalse(FileManager.default.fileExists(atPath: "\(destination)/c.txt"))
+            XCTAssertEqual(replies, begin && !linkEnds ? [status(2, .resume), status(2, .ready)] : [])
+            incoming.end()
+        }
+    }
+
+    func testOnlyOurOwnStaleCopiesAreClearedInTheBackground() throws {
+        let folder = root.appendingPathComponent("left-over").path
+        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        let stale = "\(folder)/a\(TransferReceiver.temporaryExtension)"
+        let theirs = "\(folder)/c.part"
+        let old = Date(timeIntervalSinceNow: -TransferLimits.partialKept - 3600)
+        for path in [stale, theirs] {
+            XCTAssertTrue(FileManager.default.createFile(atPath: path, contents: Data([1])))
+            try FileManager.default.setAttributes([.modificationDate: old], ofItemAtPath: path)
+        }
+        var work: [() -> Void] = []
+
+        _ = TransferReceiver(destination: folder, partialFolder: partial, background: { work.append($0) })
+        XCTAssertTrue(FileManager.default.fileExists(atPath: stale))
+        work.removeFirst()()
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: stale))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: theirs))
+        _ = TransferReceiver(destination: folder, partialFolder: partial, background: { work.append($0) })
+        XCTAssertTrue(work.isEmpty)
+    }
+
     /// A receiver whose part is "on another volume" than the destination; the copy's own rename is the real one.
     private func acrossVolumes(copy: ((String, String) throws -> Void)? = nil) -> TransferReceiver {
         let parts = partial
