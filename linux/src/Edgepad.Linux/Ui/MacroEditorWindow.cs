@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -187,6 +188,12 @@ internal sealed class MacroEditorWindow
         row.Recorder.PlaceholderText = LinuxStrings.Macro_PressKeys;
         row.Recorder.AddHandler(InputElement.KeyDownEvent, (object? _, KeyEventArgs e) => Record(row, e), RoutingStrategies.Tunnel);
         Style(row.Name, row.Target, row.Arguments, row.Text, row.Recorder);
+        // UI-12: a placeholder is not a name, and it goes once the box holds text. The text box is named in Show.
+        AutomationProperties.SetName(row.Name, LinuxStrings.Macro_Name);
+        AutomationProperties.SetName(row.Target, LinuxStrings.Macro_TargetHint);
+        AutomationProperties.SetName(row.Arguments, LinuxStrings.Macro_Arguments);
+        AutomationProperties.SetName(row.Recorder, LinuxStrings.Macro_PressKeys);
+        AutomationProperties.SetName(row.Folder, LinuxStrings.Macro_Folders);
 
         var remove = look.Button(LinuxStrings.Macro_Remove, danger: true);
         remove.Click += (_, _) => Guard(Remove);
@@ -351,6 +358,7 @@ internal sealed class MacroEditorWindow
         row.Recorder.IsVisible = kind == MacroKind.Shortcut;
         row.Text.IsVisible = kind is MacroKind.Text or MacroKind.Command;
         row.Text.PlaceholderText = kind == MacroKind.Command ? LinuxStrings.Macro_KindCommand : LinuxStrings.Macro_TextHint;
+        AutomationProperties.SetName(row.Text, row.Text.PlaceholderText);
         // The store cuts a longer text, so the box says so by taking no more. 0 is no limit.
         row.Text.MaxLength = kind == MacroKind.Text ? MacroStore.MaxTextChars : 0;
     }
@@ -464,6 +472,7 @@ internal sealed class MacroEditorWindow
                 more.IsEnabled = entries.Count < IMacroRunner.MaxFolders;
             };
             entry.Name.PlaceholderText = LinuxStrings.Macro_FolderName;
+            AutomationProperties.SetName(entry.Name, LinuxStrings.Macro_FolderName);
             entry.Name.MaxLength = 16;
             Style(entry.Name);
             foreach (var box in new[] { entry.Scene, entry.CloseOthers })
