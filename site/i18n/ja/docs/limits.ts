@@ -11,7 +11,7 @@ const limits = {
   "docs.limits.kindAccepted": "許容",
   "docs.limits.rttTitle": "往復時間は1組のデバイスでしか測っていない",
   "docs.limits.rttBody":
-    "2026年12月17日、アプリ自身の表示では、Android 13のスマホ1台とWindowsのノートPC1台の間で、USB経由が約8ms、Wi-Fi経由が15ms、Bluetooth経由が36msでした。これはメッセージの往復時間で、タッチしてからポインターが動くまでの時間ではなく、ほかのデバイスでは値が変わります。",
+    "2026年12月24日、アプリ自身の表示では、Android 13のスマホ1台とWindowsのノートPC1台の間で、USB経由が約7ms、Wi-Fi経由が11ms、Bluetooth経由が33msでした。これはメッセージの往復時間で、タッチしてからポインターが動くまでの時間ではなく、ほかのデバイスでは値が変わります。",
   "docs.limits.feelTitle": "操作感の定数は最初の推測にすぎない",
   "docs.limits.feelBody":
     "TrackpadRecognizerのポインターゲイン、dpあたりのスクロール単位、ズームと切り替えのステップ幅。Dialのdpあたりの基本単位、ステップあたりの単位、触覚の刻みの大きさ。ControlSurfaceの目盛りのサイズと当たり判定の深さ。PadAxisのスティックのデッドゾーンです。測定ではなく感覚で調整した値なので、感度の設定は好みに合わせて調整するものと考えてください。",

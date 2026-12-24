@@ -11,7 +11,7 @@ const limits = {
   "docs.limits.kindAccepted": "zaakceptowane",
   "docs.limits.rttTitle": "Czasy odpowiedzi zmierzono na jednej parze urządzeń",
   "docs.limits.rttBody":
-    "17 grudnia 2026 r. własny odczyt aplikacji pokazywał około 8 ms przez USB, 15 ms przez Wi-Fi i 36 ms przez Bluetooth między jednym telefonem z Androidem 13 i jednym laptopem z Windows. To czas podróży wiadomości w obie strony, a nie czas od dotknięcia do ruchu wskaźnika; na innych urządzeniach wyniki będą inne.",
+    "24 grudnia 2026 r. własny odczyt aplikacji pokazywał około 7 ms przez USB, 11 ms przez Wi-Fi i 33 ms przez Bluetooth między jednym telefonem z Androidem 13 i jednym laptopem z Windows. To czas podróży wiadomości w obie strony, a nie czas od dotknięcia do ruchu wskaźnika; na innych urządzeniach wyniki będą inne.",
   "docs.limits.feelTitle": "Stałe wyczucia sterowania to pierwsze przybliżenia",
   "docs.limits.feelBody":
     "Wzmocnienie wskaźnika, jednostki przewijania na dp, wielkości kroków powiększenia i przełączania w TrackpadRecognizer; bazowe jednostki na dp, jednostki na krok i rozmiar podziałki haptycznej w Dial; rozmiary suwaków i strefy dotyku w ControlSurface; martwa strefa gałki w PadAxis. Wartości te dobrano na wyczucie zamiast pomiarów, więc dostosuj ustawienia czułości do swoich preferencji.",

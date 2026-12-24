@@ -208,6 +208,19 @@ const home = {
   "proof.title": "De recensie van een gebruiker en een video.",
   "proof.video": "Video op YouTube",
   "proof.videoLanguage": "In het Portugees",
+  "proof.numbers": "Gemeten cijfers",
+  "proof.measure": "Meting",
+  "proof.response": "Reactietijd heen en terug (mediaan en bereik)",
+  "proof.reconnect": "Opnieuw verbinden na een tik (3 pogingen)",
+  "proof.wifi": "Wi-Fi",
+  "proof.bluetooth": "Bluetooth",
+  "proof.about11": "ongeveer 11 ms",
+  "proof.underHalf": "onder 0,5 s",
+  "proof.aboutHalf": "ongeveer 0,5 s",
+  "proof.app":
+    "De telefoon-app opent in ongeveer 0,22 s (3 starts) en gebruikte 51–65 MB geheugen terwijl hij verbonden was.",
+  "proof.conditions":
+    "Eén telefoon (Samsung Galaxy M42 5G, Android 13) op 2,4 GHz-wifi, één laptop met Windows 11, een testbuild van 5.6.1, 24 december 2026. Je apparaten en wifi zullen verschillen.",
   "review.label": "Van een gebruiker",
   "review.stars": "5 van de 5",
   "review.credit":

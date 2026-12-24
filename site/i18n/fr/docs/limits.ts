@@ -12,7 +12,7 @@ const limits = {
   "docs.limits.rttTitle":
     "Les temps de réponse sont mesurés sur une seule paire d'appareils",
   "docs.limits.rttBody":
-    "Le 17 décembre 2026, le relevé de l'appli elle-même indiquait environ 8 ms par USB, 15 ms par Wi-Fi et 36 ms par Bluetooth, entre un téléphone Android 13 et un ordinateur Windows. C'est un message aller-retour, pas le temps entre un contact et le mouvement du pointeur, et d'autres appareils différeront.",
+    "Le 24 décembre 2026, le relevé de l'appli elle-même indiquait environ 7 ms par USB, 11 ms par Wi-Fi et 33 ms par Bluetooth, entre un téléphone Android 13 et un ordinateur Windows. C'est un message aller-retour, pas le temps entre un contact et le mouvement du pointeur, et d'autres appareils différeront.",
   "docs.limits.feelTitle": "Les constantes de ressenti sont des premières estimations",
   "docs.limits.feelBody":
     "Le gain du pointeur, les unités de défilement par dp, les pas de zoom et de changement d'appli dans TrackpadRecognizer ; les unités de base par dp, les unités par cran et la taille du cran haptique dans Dial ; les tailles de règle et les profondeurs de prise dans ControlSurface ; la zone morte du joystick dans PadAxis. Ils sont réglés au ressenti plutôt que mesurés, alors attendez-vous à ajuster les paramètres de sensibilité à votre goût.",

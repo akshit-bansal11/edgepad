@@ -11,7 +11,7 @@ const limits = {
 
   "docs.limits.rttTitle": "Round trips are measured on one pair of devices",
   "docs.limits.rttBody":
-    "On 17 December 2026 the app’s own readout showed about 8 ms over USB, 15 ms over Wi-Fi and 36 ms over Bluetooth, between one Android 13 phone and one Windows laptop. That is a message there and back, not the time from a touch to the pointer moving, and other devices will differ.",
+    "On 24 December 2026 the app’s own readout showed about 7 ms over USB, 11 ms over Wi-Fi and 33 ms over Bluetooth, between one Android 13 phone and one Windows laptop. That is a message there and back, not the time from a touch to the pointer moving, and other devices will differ.",
 
   "docs.limits.feelTitle": "The feel constants are first guesses",
   "docs.limits.feelBody":

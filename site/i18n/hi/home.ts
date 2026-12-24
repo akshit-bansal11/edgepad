@@ -207,6 +207,19 @@ const home = {
   "proof.title": "एक उपयोगकर्ता की समीक्षा और एक वीडियो.",
   "proof.video": "YouTube पर वीडियो",
   "proof.videoLanguage": "पुर्तगाली में",
+  "proof.numbers": "नापे गए आंकड़े",
+  "proof.measure": "माप",
+  "proof.response": "जाने-आने का रिस्पॉन्स समय (माध्यिका और सीमा)",
+  "proof.reconnect": "टैप के बाद दोबारा जुड़ना (3 बार)",
+  "proof.wifi": "वाई-फ़ाई",
+  "proof.bluetooth": "ब्लूटूथ",
+  "proof.about11": "लगभग 11 ms",
+  "proof.underHalf": "0.5 s से कम",
+  "proof.aboutHalf": "लगभग 0.5 s",
+  "proof.app":
+    "फ़ोन ऐप लगभग 0.22 s में खुलता है (3 बार) और जुड़े रहने पर उसने 51–65 MB मेमोरी ली.",
+  "proof.conditions":
+    "2.4 GHz वाई-फ़ाई पर एक फ़ोन (Samsung Galaxy M42 5G, Android 13), एक Windows 11 लैपटॉप, 5.6.1 का टेस्ट बिल्ड, 24 दिसंबर 2026. आपके डिवाइस और वाई-फ़ाई पर आंकड़े अलग होंगे.",
   "review.label": "एक उपयोगकर्ता की ओर से",
   "review.stars": "5 में से 5",
   "review.credit":

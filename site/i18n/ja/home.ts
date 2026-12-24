@@ -208,6 +208,19 @@ const home = {
   "proof.title": "ユーザーのレビューと動画。",
   "proof.video": "YouTubeの動画",
   "proof.videoLanguage": "ポルトガル語",
+  "proof.numbers": "実測値",
+  "proof.measure": "項目",
+  "proof.response": "往復の応答時間（中央値と範囲）",
+  "proof.reconnect": "タップ後の再接続（3回）",
+  "proof.wifi": "Wi-Fi",
+  "proof.bluetooth": "Bluetooth",
+  "proof.about11": "約11 ms",
+  "proof.underHalf": "0.5 s未満",
+  "proof.aboutHalf": "約0.5 s",
+  "proof.app":
+    "スマホアプリは約0.22 sで起動し（3回）、接続中のメモリ使用量は51〜65 MBでした。",
+  "proof.conditions":
+    "2.4 GHzのWi-Fiに接続したスマホ1台（Samsung Galaxy M42 5G、Android 13）、Windows 11のノートPC1台、5.6.1のテストビルド、2026年12月24日。お使いの機器やWi-Fiでは値が変わります。",
   "review.label": "ユーザーの声",
   "review.stars": "5点満点中5点",
   "review.credit":

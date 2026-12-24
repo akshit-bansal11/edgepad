@@ -390,7 +390,7 @@ export function InternalsSections({ protocol }: { protocol: ProtocolTables }) {
           The touchscreen samples at a fixed rate and Bluetooth Classic schedules
           traffic in fixed time slots, before any processing at all. The answer was the
           list above plus a live readout, so the real number on real hardware is
-          measured rather than quoted: about 36 ms there and back over Bluetooth.
+          measured rather than quoted: about 33 ms there and back over Bluetooth.
         </Note>
       </Section>
 

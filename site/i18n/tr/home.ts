@@ -208,6 +208,19 @@ const home = {
   "proof.title": "Bir kullanıcının yorumu ve bir video.",
   "proof.video": "YouTube’da video",
   "proof.videoLanguage": "Portekizce",
+  "proof.numbers": "Ölçülen değerler",
+  "proof.measure": "Ölçüm",
+  "proof.response": "Gidiş dönüş yanıt süresi (ortanca ve aralık)",
+  "proof.reconnect": "Dokunduktan sonra yeniden bağlanma (3 deneme)",
+  "proof.wifi": "Wi-Fi",
+  "proof.bluetooth": "Bluetooth",
+  "proof.about11": "yaklaşık 11 ms",
+  "proof.underHalf": "0,5 s’nin altında",
+  "proof.aboutHalf": "yaklaşık 0,5 s",
+  "proof.app":
+    "Telefon uygulaması yaklaşık 0,22 s’de açılıyor (3 açılış) ve bağlıyken 51–65 MB bellek kullandı.",
+  "proof.conditions":
+    "2,4 GHz Wi-Fi’deki bir telefon (Samsung Galaxy M42 5G, Android 13), Windows 11’li bir bilgisayar, 5.6.1 test sürümü, 24 Aralık 2026. Sizin cihazlarınızda ve ağınızda değerler farklı olacaktır.",
   "review.label": "Bir kullanıcıdan",
   "review.stars": "5 üzerinden 5",
   "review.credit":

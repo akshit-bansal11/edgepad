@@ -207,6 +207,19 @@ const home = {
   "proof.title": "사용자 후기와 영상.",
   "proof.video": "YouTube 영상",
   "proof.videoLanguage": "포르투갈어",
+  "proof.numbers": "측정값",
+  "proof.measure": "측정 항목",
+  "proof.response": "왕복 응답 시간(중앙값과 범위)",
+  "proof.reconnect": "탭한 뒤 다시 연결(3회)",
+  "proof.wifi": "Wi-Fi",
+  "proof.bluetooth": "블루투스",
+  "proof.about11": "약 11 ms",
+  "proof.underHalf": "0.5 s 미만",
+  "proof.aboutHalf": "약 0.5 s",
+  "proof.app":
+    "휴대전화 앱은 약 0.22 s 만에 열리고(3회), 연결 중에는 메모리를 51–65 MB 사용했어요.",
+  "proof.conditions":
+    "2.4 GHz Wi-Fi에 연결한 휴대전화 한 대(Samsung Galaxy M42 5G, Android 13), Windows 11 노트북 한 대, 5.6.1 테스트 빌드, 2026년 12월 24일. 기기와 Wi-Fi에 따라 달라져요.",
   "review.label": "사용자 후기",
   "review.stars": "5점 만점에 5점",
   "review.credit":

@@ -99,7 +99,7 @@ const overview = {
     "앱이 요청하는 모든 권한과 모든 네트워크 대상, 그리고 각각의 용도를 나열한 페이지예요. 휴대전화에서는 설정 > 정보 및 업데이트에서 열 수 있어요.",
   "docs.overview.speedNoteLabel": "속도에 관해",
   "docs.overview.speedNote":
-    "지연 시간은 정확성 다음으로 중요한 설계 우선순위이며, 앱에는 `PING`/`PONG`으로 만든 실시간 왕복 시간 표시가 있어 실제 하드웨어에서 실제 수치를 잴 수 있어요. Android 휴대전화 하나와 Windows 노트북 하나에서 USB로는 약 8 ms, Wi-Fi로는 15 ms, 블루투스로는 36 ms로, 왕복 시간이 측정됐어요.",
+    "지연 시간은 정확성 다음으로 중요한 설계 우선순위이며, 앱에는 `PING`/`PONG`으로 만든 실시간 왕복 시간 표시가 있어 실제 하드웨어에서 실제 수치를 잴 수 있어요. Android 휴대전화 하나와 Windows 노트북 하나에서 USB로는 약 7 ms, Wi-Fi로는 11 ms, 블루투스로는 33 ms로, 왕복 시간이 측정됐어요.",
 } satisfies Record<keyof typeof en, string>;
 
 export default overview;

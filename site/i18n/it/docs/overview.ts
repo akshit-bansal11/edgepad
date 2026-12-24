@@ -99,7 +99,7 @@ const overview = {
     "Una pagina che elenca ogni autorizzazione richiesta dalle app e ogni destinazione di rete, con lo scopo di ciascuna. Aprila da Impostazioni > Informazioni e aggiornamenti sul telefono.",
   "docs.overview.speedNoteLabel": "Sulla velocità",
   "docs.overview.speedNote":
-    "La latenza è la priorità di progetto dopo la correttezza, e l’app include un valore di andata e ritorno in tempo reale costruito da `PING`/`PONG`, così il numero reale può essere misurato su hardware reale. Su un telefono Android e un portatile Windows ha letto circa 8 ms via USB, 15 ms via Wi-Fi e 36 ms via Bluetooth, andata e ritorno.",
+    "La latenza è la priorità di progetto dopo la correttezza, e l’app include un valore di andata e ritorno in tempo reale costruito da `PING`/`PONG`, così il numero reale può essere misurato su hardware reale. Su un telefono Android e un portatile Windows ha letto circa 7 ms via USB, 11 ms via Wi-Fi e 33 ms via Bluetooth, andata e ritorno.",
 } satisfies Record<keyof typeof en, string>;
 
 export default overview;

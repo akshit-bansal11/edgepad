@@ -12,7 +12,7 @@ const limits = {
   "docs.limits.rttTitle":
     "Los tiempos de respuesta se miden en un solo par de dispositivos",
   "docs.limits.rttBody":
-    "El 17 de diciembre de 2026, la propia lectura de la app mostró unos 8 ms por USB, 15 ms por Wi-Fi y 36 ms por Bluetooth, entre un teléfono Android 13 y una laptop Windows. Eso es un mensaje de ida y vuelta, no el tiempo desde un toque hasta que el puntero se mueve, y otros dispositivos serán distintos.",
+    "El 24 de diciembre de 2026, la propia lectura de la app mostró unos 7 ms por USB, 11 ms por Wi-Fi y 33 ms por Bluetooth, entre un teléfono Android 13 y una laptop Windows. Eso es un mensaje de ida y vuelta, no el tiempo desde un toque hasta que el puntero se mueve, y otros dispositivos serán distintos.",
   "docs.limits.feelTitle": "Las constantes de tacto son suposiciones iniciales",
   "docs.limits.feelBody":
     "La ganancia del puntero, las unidades de desplazamiento por dp, y los tamaños de paso del zoom y del cambio en TrackpadRecognizer; las unidades base por dp, las unidades por paso y el tamaño de la muesca háptica en Dial; los tamaños de la regla y las profundidades de acierto en ControlSurface; la zona muerta del stick en PadAxis. Están ajustados a ojo en lugar de medidos, así que cuenta con ajustar la configuración de sensibilidad a tu gusto.",

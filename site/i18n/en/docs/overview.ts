@@ -101,7 +101,7 @@ const overview = {
 
   "docs.overview.speedNoteLabel": "On speed",
   "docs.overview.speedNote":
-    "Latency is the design priority after correctness, and the app carries a live round-trip readout built from `PING`/`PONG` so the real number can be measured on real hardware. On one Android phone and one Windows laptop it read about 8 ms over USB, 15 ms over Wi-Fi and 36 ms over Bluetooth, there and back.",
+    "Latency is the design priority after correctness, and the app carries a live round-trip readout built from `PING`/`PONG` so the real number can be measured on real hardware. On one Android phone and one Windows laptop it read about 7 ms over USB, 11 ms over Wi-Fi and 33 ms over Bluetooth, there and back.",
 };
 
 export default overview;

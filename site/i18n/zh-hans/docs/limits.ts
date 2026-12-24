@@ -11,7 +11,7 @@ const limits = {
   "docs.limits.kindAccepted": "已接受",
   "docs.limits.rttTitle": "往返时延仅在一对设备上测量过",
   "docs.limits.rttBody":
-    "2026 年 12 月 17 日，在一部 Android 13 手机和一台 Windows 电脑之间，应用自带读数显示：通过 USB 约 8 ms，通过 Wi-Fi 约 15 ms，通过蓝牙约 36 ms。这只是消息往返一次的时间，而非从触控到指针移动的总耗时，其他设备结果也会有所不同。",
+    "2026 年 12 月 24 日，在一部 Android 13 手机和一台 Windows 电脑之间，应用自带读数显示：通过 USB 约 7 ms，通过 Wi-Fi 约 11 ms，通过蓝牙约 33 ms。这只是消息往返一次的时间，而非从触控到指针移动的总耗时，其他设备结果也会有所不同。",
   "docs.limits.feelTitle": "手感参数均为经验初值",
   "docs.limits.feelBody":
     "TrackpadRecognizer 中的指针增益、每 dp 滚动单位数、缩放与切换步长；Dial 中的每 dp 基础单位数、每步单位数和触感刻度大小；ControlSurface 中的标尺尺寸与点击深度；PadAxis 中的摇杆死区。这些数值都是凭手感调整而非测量所得，因此你可以按喜好自行调整灵敏度设置。",

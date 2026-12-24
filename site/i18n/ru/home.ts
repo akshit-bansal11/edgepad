@@ -208,6 +208,19 @@ const home = {
   "proof.title": "Отзыв пользователя и видео.",
   "proof.video": "Видео на YouTube",
   "proof.videoLanguage": "На португальском",
+  "proof.numbers": "Измеренные значения",
+  "proof.measure": "Что измерено",
+  "proof.response": "Время отклика туда и обратно (медиана и разброс)",
+  "proof.reconnect": "Повторное подключение после касания (3 попытки)",
+  "proof.wifi": "Wi-Fi",
+  "proof.bluetooth": "Bluetooth",
+  "proof.about11": "около 11 ms",
+  "proof.underHalf": "меньше 0,5 s",
+  "proof.aboutHalf": "около 0,5 s",
+  "proof.app":
+    "Приложение на телефоне открывается примерно за 0,22 s (3 запуска) и при подключении занимало 51–65 MB памяти.",
+  "proof.conditions":
+    "Один телефон (Samsung Galaxy M42 5G, Android 13) в сети Wi-Fi 2,4 ГГц, один ноутбук с Windows 11, тестовая сборка 5.6.1, 24 декабря 2026 года. На ваших устройствах и в вашей сети значения будут другими.",
   "review.label": "Отзыв пользователя",
   "review.stars": "5 из 5",
   "review.credit":

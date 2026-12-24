@@ -99,7 +99,7 @@ const overview = {
     "Strona wymieniająca każde uprawnienie, o które proszą aplikacje, i każdy cel sieciowy, wraz z tym, do czego służy. Otwórz ją z Ustawienia > O aplikacji i aktualizacje na telefonie.",
   "docs.overview.speedNoteLabel": "O szybkości",
   "docs.overview.speedNote":
-    "Opóźnienie to priorytet projektu zaraz po poprawności, a aplikacja ma odczyt czasu odpowiedzi na żywo, zbudowany z `PING`/`PONG`, dzięki czemu prawdziwą liczbę można zmierzyć na prawdziwym sprzęcie. Na jednym telefonie z Androidem i jednym laptopie z Windowsem odczyt pokazał około 8 ms przez USB, 15 ms przez Wi-Fi i 36 ms przez Bluetooth, tam i z powrotem.",
+    "Opóźnienie to priorytet projektu zaraz po poprawności, a aplikacja ma odczyt czasu odpowiedzi na żywo, zbudowany z `PING`/`PONG`, dzięki czemu prawdziwą liczbę można zmierzyć na prawdziwym sprzęcie. Na jednym telefonie z Androidem i jednym laptopie z Windowsem odczyt pokazał około 7 ms przez USB, 11 ms przez Wi-Fi i 33 ms przez Bluetooth, tam i z powrotem.",
 } satisfies Record<keyof typeof en, string>;
 
 export default overview;

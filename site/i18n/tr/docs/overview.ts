@@ -99,7 +99,7 @@ const overview = {
     "Uygulamaların istediği tüm izinleri ve her ağ hedefini, her birinin ne amaçla kullanıldığıyla birlikte listeleyen bir sayfadır. Telefonda Ayarlar > Hakkında ve güncellemeler bölümünden açın.",
   "docs.overview.speedNoteLabel": "Hız hakkında",
   "docs.overview.speedNote":
-    "Doğruluktan sonraki tasarım önceliği gecikmedir ve uygulama, gerçek donanımda ölçüm yapılabilmesi için `PING`/`PONG` tabanlı canlı bir gidiş dönüş göstergesi içerir. Bir Android telefon ve bir Windows bilgisayarda gidiş dönüş süresi USB üzerinden yaklaşık 8 ms, Wi-Fi üzerinden 15 ms ve Bluetooth üzerinden 36 ms olarak ölçüldü.",
+    "Doğruluktan sonraki tasarım önceliği gecikmedir ve uygulama, gerçek donanımda ölçüm yapılabilmesi için `PING`/`PONG` tabanlı canlı bir gidiş dönüş göstergesi içerir. Bir Android telefon ve bir Windows bilgisayarda gidiş dönüş süresi USB üzerinden yaklaşık 7 ms, Wi-Fi üzerinden 11 ms ve Bluetooth üzerinden 33 ms olarak ölçüldü.",
 } satisfies Record<keyof typeof en, string>;
 
 export default overview;

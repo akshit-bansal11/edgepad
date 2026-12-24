@@ -11,7 +11,7 @@ const limits = {
   "docs.limits.kindAccepted": "kabul edildi",
   "docs.limits.rttTitle": "Gidiş dönüş süreleri tek bir cihaz çiftinde ölçüldü",
   "docs.limits.rttBody":
-    "17 Aralık 2026’da bir Android 13 telefon ile bir Windows bilgisayar arasında uygulamanın kendi göstergesi USB üzerinden yaklaşık 8 ms, Wi-Fi üzerinden 15 ms ve Bluetooth üzerinden 36 ms gösterdi. Bu, bir mesajın gidip gelme süresidir; dokunuştan işaretçinin hareketine kadar geçen süre değildir ve diğer cihazlarda farklılık gösterir.",
+    "24 Aralık 2026’da bir Android 13 telefon ile bir Windows bilgisayar arasında uygulamanın kendi göstergesi USB üzerinden yaklaşık 7 ms, Wi-Fi üzerinden 11 ms ve Bluetooth üzerinden 33 ms gösterdi. Bu, bir mesajın gidip gelme süresidir; dokunuştan işaretçinin hareketine kadar geçen süre değildir ve diğer cihazlarda farklılık gösterir.",
   "docs.limits.feelTitle": "His sabitleri ilk tahminlerdir",
   "docs.limits.feelBody":
     "TrackpadRecognizer’da işaretçi kazancı, dp başına kaydırma birimi, yakınlaştırma ve geçiş adım boyutları; Dial’da dp başına temel birim, adım başına birim ve dokunsal çentik boyutu; ControlSurface’de kadran boyutları ve dokunma derinlikleri; PadAxis’te çubuk ölü bölgesi. Bunlar ölçülmek yerine hisse göre ayarlanmıştır; bu nedenle hassasiyet ayarlarını zevkinize göre değiştirmeniz gerekebilir.",

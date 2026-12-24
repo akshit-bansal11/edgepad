@@ -208,6 +208,19 @@ const home = {
   "proof.title": "A avaliação de um usuário e um vídeo.",
   "proof.video": "Vídeo no YouTube",
   "proof.videoLanguage": "Em português",
+  "proof.numbers": "Números medidos",
+  "proof.measure": "Medida",
+  "proof.response": "Tempo de resposta de ida e volta (mediana e faixa)",
+  "proof.reconnect": "Reconexão após um toque (3 tentativas)",
+  "proof.wifi": "Wi-Fi",
+  "proof.bluetooth": "Bluetooth",
+  "proof.about11": "cerca de 11 ms",
+  "proof.underHalf": "menos de 0,5 s",
+  "proof.aboutHalf": "cerca de 0,5 s",
+  "proof.app":
+    "O app do celular abre em cerca de 0,22 s (3 inicializações) e usou de 51 a 65 MB de memória enquanto conectado.",
+  "proof.conditions":
+    "Um celular (Samsung Galaxy M42 5G, Android 13) no Wi-Fi de 2,4 GHz, um notebook com Windows 11, uma versão de teste 5.6.1, 24 de dezembro de 2026. Seus aparelhos e seu Wi-Fi vão variar.",
   "review.label": "De um usuário",
   "review.stars": "5 de 5",
   "review.credit":

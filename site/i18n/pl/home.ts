@@ -208,6 +208,19 @@ const home = {
   "proof.title": "Opinia użytkownika i film.",
   "proof.video": "Film na YouTube",
   "proof.videoLanguage": "Po portugalsku",
+  "proof.numbers": "Zmierzone wartości",
+  "proof.measure": "Pomiar",
+  "proof.response": "Czas odpowiedzi w obie strony (mediana i zakres)",
+  "proof.reconnect": "Ponowne łączenie po dotknięciu (3 próby)",
+  "proof.wifi": "Wi-Fi",
+  "proof.bluetooth": "Bluetooth",
+  "proof.about11": "około 11 ms",
+  "proof.underHalf": "poniżej 0,5 s",
+  "proof.aboutHalf": "około 0,5 s",
+  "proof.app":
+    "Aplikacja na telefonie otwiera się w około 0,22 s (3 uruchomienia), a po połączeniu zajmowała 51–65 MB pamięci.",
+  "proof.conditions":
+    "Jeden telefon (Samsung Galaxy M42 5G, Android 13) w sieci Wi-Fi 2,4 GHz, jeden laptop z Windows 11, testowa wersja 5.6.1, 24 grudnia 2026. Na Twoich urządzeniach i w Twojej sieci będzie inaczej.",
   "review.label": "Opinia użytkownika",
   "review.stars": "5 na 5",
   "review.credit":

@@ -12,7 +12,7 @@ const limits = {
   "docs.limits.rttTitle":
     "I tempi di andata e ritorno sono misurati su un solo paio di dispositivi",
   "docs.limits.rttBody":
-    "Il 17 dicembre 2026 la lettura dell’app stessa mostrava circa 8 ms via USB, 15 ms via Wi-Fi e 36 ms via Bluetooth, tra un telefono con Android 13 e un portatile Windows. È il tempo di un messaggio di andata e ritorno, non quello da un tocco al movimento del puntatore, e altri dispositivi daranno valori diversi.",
+    "Il 24 dicembre 2026 la lettura dell’app stessa mostrava circa 7 ms via USB, 11 ms via Wi-Fi e 33 ms via Bluetooth, tra un telefono con Android 13 e un portatile Windows. È il tempo di un messaggio di andata e ritorno, non quello da un tocco al movimento del puntatore, e altri dispositivi daranno valori diversi.",
   "docs.limits.feelTitle": "Le costanti della sensazione sono solo prime stime",
   "docs.limits.feelBody":
     "Il guadagno del puntatore, le unità di scorrimento per dp, le dimensioni dei passi di zoom e di cambio app in TrackpadRecognizer; le unità di base per dp, le unità per passo e la dimensione della tacca aptica in Dial; le dimensioni dei righelli e la profondità della zona di tocco in ControlSurface; la zona morta dello stick in PadAxis. Sono tarati a occhio invece che misurati, quindi aspettati di regolare le impostazioni di sensibilità secondo i tuoi gusti.",

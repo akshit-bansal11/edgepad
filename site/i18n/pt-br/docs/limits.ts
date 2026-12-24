@@ -12,7 +12,7 @@ const limits = {
   "docs.limits.rttTitle":
     "Tempos de resposta foram medidos em um único par de dispositivos",
   "docs.limits.rttBody":
-    "Em 17 de dezembro de 2026, a própria leitura do app mostrou cerca de 8 ms por USB, 15 ms por Wi-Fi e 36 ms por Bluetooth, entre um celular Android 13 e um notebook Windows. Isso é uma mensagem ida e volta, não o tempo do toque até o ponteiro se mover, e outros dispositivos vão variar.",
+    "Em 24 de dezembro de 2026, a própria leitura do app mostrou cerca de 7 ms por USB, 11 ms por Wi-Fi e 33 ms por Bluetooth, entre um celular Android 13 e um notebook Windows. Isso é uma mensagem ida e volta, não o tempo do toque até o ponteiro se mover, e outros dispositivos vão variar.",
   "docs.limits.feelTitle": "As constantes de sensação são chutes iniciais",
   "docs.limits.feelBody":
     "Ganho do ponteiro, unidades de rolagem por dp, passos de zoom e alternância em TrackpadRecognizer; unidades base por dp, unidades por passo e tamanho do toque tátil em Dial; tamanhos das réguas e profundidades de toque em ControlSurface; zona morta do analógico em PadAxis. Eles foram ajustados por sensação em vez de medidos, então espere ajustar a sensibilidade ao seu gosto.",

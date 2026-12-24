@@ -99,7 +99,7 @@ const overview = {
     "Eine Seite, die jede Berechtigung auflistet, die die Apps verlangen, und jedes Ziel im Netzwerk, jeweils mit dem, wofür es ist. Öffne sie auf dem Handy unter Einstellungen > Info und Updates.",
   "docs.overview.speedNoteLabel": "Zur Geschwindigkeit",
   "docs.overview.speedNote":
-    "Latenz ist nach der Korrektheit die oberste Priorität im Entwurf, und die App zeigt die Laufzeit laufend an, berechnet aus `PING`/`PONG`, damit die echte Zahl auf echter Hardware gemessen werden kann. Auf einem Android-Handy und einem Windows-Laptop zeigte sie etwa 8 ms über USB, 15 ms über WLAN und 36 ms über Bluetooth, hin und zurück.",
+    "Latenz ist nach der Korrektheit die oberste Priorität im Entwurf, und die App zeigt die Laufzeit laufend an, berechnet aus `PING`/`PONG`, damit die echte Zahl auf echter Hardware gemessen werden kann. Auf einem Android-Handy und einem Windows-Laptop zeigte sie etwa 7 ms über USB, 11 ms über WLAN und 33 ms über Bluetooth, hin und zurück.",
 } satisfies Record<keyof typeof en, string>;
 
 export default overview;

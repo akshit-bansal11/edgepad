@@ -11,7 +11,7 @@ const limits = {
   "docs.limits.kindAccepted": "받아들임",
   "docs.limits.rttTitle": "응답 시간은 한 쌍의 기기에서만 측정했어요",
   "docs.limits.rttBody":
-    "2026년 12월 17일에 앱 자체의 표시로 Android 13 휴대전화 한 대와 Windows 노트북 한 대 사이에서 USB를 통해 약 8 ms, Wi-Fi를 통해 15 ms, 블루투스로 36 ms가 나왔어요. 이는 메시지가 갔다가 돌아오는 시간이고, 터치한 순간부터 포인터가 움직일 때까지의 시간이 아니며, 다른 기기에서는 달라요.",
+    "2026년 12월 24일에 앱 자체의 표시로 Android 13 휴대전화 한 대와 Windows 노트북 한 대 사이에서 USB를 통해 약 7 ms, Wi-Fi를 통해 11 ms, 블루투스로 33 ms가 나왔어요. 이는 메시지가 갔다가 돌아오는 시간이고, 터치한 순간부터 포인터가 움직일 때까지의 시간이 아니며, 다른 기기에서는 달라요.",
   "docs.limits.feelTitle": "조작감 상수는 처음 잡은 어림값이에요",
   "docs.limits.feelBody":
     "TrackpadRecognizer의 포인터 게인, dp당 스크롤 단위, 확대/축소와 전환의 단계 크기, Dial의 dp당 기본 단위, 단계당 단위, 햅틱 눈금 크기, ControlSurface의 눈금자 크기와 터치 판정 깊이, PadAxis의 스틱 데드 존이에요. 측정한 값이 아니라 감으로 맞춘 값이므로, 민감도 설정을 입맛에 맞게 조정하게 될 거예요.",

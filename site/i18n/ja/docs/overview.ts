@@ -99,7 +99,7 @@ const overview = {
     "アプリが求めるすべての許可と、すべてのネットワーク接続先を、それぞれの目的とともに一覧するページです。スマホでは「設定」>「アプリ情報とアップデート」から開けます。",
   "docs.overview.speedNoteLabel": "速度について",
   "docs.overview.speedNote":
-    "遅延は正確さに次ぐ設計上の優先事項で、アプリには`PING`/`PONG`から作られた往復時間のライブ表示があり、実機で実際の数値を測れます。あるAndroidスマホとWindowsノートPCの組み合わせでは、往復でUSB経由が約8ms、Wi-Fi経由が15ms、Bluetooth経由が36msでした。",
+    "遅延は正確さに次ぐ設計上の優先事項で、アプリには`PING`/`PONG`から作られた往復時間のライブ表示があり、実機で実際の数値を測れます。あるAndroidスマホとWindowsノートPCの組み合わせでは、往復でUSB経由が約7ms、Wi-Fi経由が11ms、Bluetooth経由が33msでした。",
 } satisfies Record<keyof typeof en, string>;
 
 export default overview;

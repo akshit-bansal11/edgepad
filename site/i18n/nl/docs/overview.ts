@@ -99,7 +99,7 @@ const overview = {
     "Een pagina met elke machtiging die de apps vragen en elke netwerkbestemming, met waarvoor elk dient. Je opent hem via Instellingen > Over en updates op de telefoon.",
   "docs.overview.speedNoteLabel": "Over snelheid",
   "docs.overview.speedNote":
-    "Latentie is na correctheid de prioriteit van het ontwerp, en de app heeft een live uitlezing van de heen-en-terug-tijd op basis van `PING`/`PONG`, zodat het echte getal op echte hardware te meten is. Op één Android-telefoon en één Windows-laptop las die ongeveer 8 ms via USB, 15 ms via Wi-Fi en 36 ms via Bluetooth, heen en terug.",
+    "Latentie is na correctheid de prioriteit van het ontwerp, en de app heeft een live uitlezing van de heen-en-terug-tijd op basis van `PING`/`PONG`, zodat het echte getal op echte hardware te meten is. Op één Android-telefoon en één Windows-laptop las die ongeveer 7 ms via USB, 11 ms via Wi-Fi en 33 ms via Bluetooth, heen en terug.",
 } satisfies Record<keyof typeof en, string>;
 
 export default overview;

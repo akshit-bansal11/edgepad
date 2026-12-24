@@ -11,7 +11,7 @@ const limits = {
   "docs.limits.kindAccepted": "akzeptiert",
   "docs.limits.rttTitle": "Laufzeiten sind auf einem einzigen Gerätepaar gemessen",
   "docs.limits.rttBody":
-    "Am 17. Dezember 2026 zeigte die Anzeige der App etwa 8 ms über USB, 15 ms über WLAN und 36 ms über Bluetooth, zwischen einem Handy mit Android 13 und einem Windows-Laptop. Das ist eine Nachricht hin und zurück, nicht die Zeit von einer Berührung bis zur Bewegung des Mauszeigers, und andere Geräte werden abweichen.",
+    "Am 24. Dezember 2026 zeigte die Anzeige der App etwa 7 ms über USB, 11 ms über WLAN und 33 ms über Bluetooth, zwischen einem Handy mit Android 13 und einem Windows-Laptop. Das ist eine Nachricht hin und zurück, nicht die Zeit von einer Berührung bis zur Bewegung des Mauszeigers, und andere Geräte werden abweichen.",
   "docs.limits.feelTitle": "Die Gefühlskonstanten sind erste Schätzungen",
   "docs.limits.feelBody":
     "Mauszeiger-Verstärkung, Scroll-Einheiten pro dp sowie die Schrittweiten für Zoom und App-Wechsler in TrackpadRecognizer; Basiseinheiten pro dp, Einheiten pro Schritt und die Schrittweite des haptischen Tickens in Dial; die Skalengrößen und Treffertiefen in ControlSurface; die Totzone des Sticks in PadAxis. Sie sind nach Gefühl eingestellt und nicht gemessen, rechne also damit, die Empfindlichkeitseinstellungen nach Geschmack anzupassen.",

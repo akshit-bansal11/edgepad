@@ -11,7 +11,7 @@ const limits = {
   "docs.limits.kindAccepted": "geaccepteerd",
   "docs.limits.rttTitle": "Heen-en-terugtijden zijn gemeten op één paar apparaten",
   "docs.limits.rttBody":
-    "Op 17 december 2026 toonde de eigen uitlezing van de app ongeveer 8 ms via USB, 15 ms via Wi-Fi en 36 ms via Bluetooth, tussen één Android 13-telefoon en één Windows-laptop. Dat is één bericht heen en terug, niet de tijd van een aanraking tot het bewegen van de aanwijzer, en andere apparaten zullen verschillen.",
+    "Op 24 december 2026 toonde de eigen uitlezing van de app ongeveer 7 ms via USB, 11 ms via Wi-Fi en 33 ms via Bluetooth, tussen één Android 13-telefoon en één Windows-laptop. Dat is één bericht heen en terug, niet de tijd van een aanraking tot het bewegen van de aanwijzer, en andere apparaten zullen verschillen.",
   "docs.limits.feelTitle": "De gevoelsconstanten zijn eerste schattingen",
   "docs.limits.feelBody":
     "Aanwijzerversterking, scrolleenheden per dp, stapgroottes voor zoomen en wisselen in TrackpadRecognizer; basiseenheden per dp, eenheden per stap en de grootte van het haptische streepje in Dial; de schaalgroottes en raakdieptes in ControlSurface; de dode zone van de stick in PadAxis. Ze zijn op gevoel afgesteld in plaats van gemeten, dus verwacht dat je de gevoeligheidsinstellingen naar smaak moet aanpassen.",

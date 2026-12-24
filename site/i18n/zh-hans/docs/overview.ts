@@ -99,7 +99,7 @@ const overview = {
     "该页面列出应用请求的每项权限和每个网络目标，并说明各自用途。可在手机的“设置 > 关于和更新”中打开。",
   "docs.overview.speedNoteLabel": "关于速度",
   "docs.overview.speedNote":
-    "延迟是仅次于正确性的设计优先级，应用内置基于 `PING`/`PONG` 的实时往返时延读数，便于在真实硬件上实测。在一部 Android 手机和一台 Windows 电脑上，实测往返时延约为：通过 USB 约 8 ms，通过 Wi-Fi 约 15 ms，通过蓝牙约 36 ms。",
+    "延迟是仅次于正确性的设计优先级，应用内置基于 `PING`/`PONG` 的实时往返时延读数，便于在真实硬件上实测。在一部 Android 手机和一台 Windows 电脑上，实测往返时延约为：通过 USB 约 7 ms，通过 Wi-Fi 约 11 ms，通过蓝牙约 33 ms。",
 } satisfies Record<keyof typeof en, string>;
 
 export default overview;

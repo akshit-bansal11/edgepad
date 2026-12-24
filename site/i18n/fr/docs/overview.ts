@@ -99,7 +99,7 @@ const overview = {
     "Une page qui liste chaque autorisation demandée par les applis et chaque destination réseau, avec ce à quoi sert chacune. Ouvrez-la depuis Paramètres > À propos et mises à jour sur le téléphone.",
   "docs.overview.speedNoteLabel": "Sur la vitesse",
   "docs.overview.speedNote":
-    "La latence est la priorité de conception après la justesse, et l'appli porte un relevé du temps de réponse en direct, construit sur `PING`/`PONG`, pour que le chiffre réel puisse être mesuré sur du vrai matériel. Sur un téléphone Android et un ordinateur Windows, il indiquait environ 8 ms par USB, 15 ms par Wi-Fi et 36 ms par Bluetooth, aller et retour.",
+    "La latence est la priorité de conception après la justesse, et l'appli porte un relevé du temps de réponse en direct, construit sur `PING`/`PONG`, pour que le chiffre réel puisse être mesuré sur du vrai matériel. Sur un téléphone Android et un ordinateur Windows, il indiquait environ 7 ms par USB, 11 ms par Wi-Fi et 33 ms par Bluetooth, aller et retour.",
 } satisfies Record<keyof typeof en, string>;
 
 export default overview;

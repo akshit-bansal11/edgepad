@@ -99,7 +99,7 @@ const overview = {
     "Uma página que lista todas as permissões que os apps pedem e todos os destinos de rede, com a finalidade de cada um. Abra-a em Configurações > Sobre e atualizações no celular.",
   "docs.overview.speedNoteLabel": "Sobre a velocidade",
   "docs.overview.speedNote":
-    "A latência é a prioridade de design depois da correção, e o app traz uma leitura de tempo de resposta ao vivo montada a partir de `PING`/`PONG`, para que o número real possa ser medido em hardware real. Em um celular Android e um notebook Windows, ela leu cerca de 8 ms por USB, 15 ms por Wi-Fi e 36 ms por Bluetooth, ida e volta.",
+    "A latência é a prioridade de design depois da correção, e o app traz uma leitura de tempo de resposta ao vivo montada a partir de `PING`/`PONG`, para que o número real possa ser medido em hardware real. Em um celular Android e um notebook Windows, ela leu cerca de 7 ms por USB, 11 ms por Wi-Fi e 33 ms por Bluetooth, ida e volta.",
 } satisfies Record<keyof typeof en, string>;
 
 export default overview;

@@ -206,6 +206,19 @@ const home = {
   "proof.title": "A user's review and a video.",
   "proof.video": "Video on YouTube",
   "proof.videoLanguage": "In Portuguese",
+  "proof.numbers": "Measured numbers",
+  "proof.measure": "Measure",
+  "proof.response": "Response time there and back (median and range)",
+  "proof.reconnect": "Reconnecting after a tap (3 tries)",
+  "proof.wifi": "Wi-Fi",
+  "proof.bluetooth": "Bluetooth",
+  "proof.about11": "about 11 ms",
+  "proof.underHalf": "under 0.5 s",
+  "proof.aboutHalf": "about 0.5 s",
+  "proof.app":
+    "The phone app opens in about 0.22 s (3 starts) and used 51–65 MB of memory while connected.",
+  "proof.conditions":
+    "One phone (Samsung Galaxy M42 5G, Android 13) on 2.4 GHz Wi-Fi, one Windows 11 laptop, a 5.6.1 test build, 24 December 2026. Your devices and Wi-Fi will differ.",
   "review.label": "From a user",
   "review.stars": "5 out of 5",
   "review.credit":

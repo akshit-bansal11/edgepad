@@ -49,6 +49,14 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GridPattern } from "@/components/ui/grid-pattern";
 import { Reveal } from "@/components/ui/reveal";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { type Dictionary, getDictionary } from "@/i18n/dictionaries";
 import { fill, rich } from "@/i18n/fill";
 import type { Lang } from "@/i18n/languages";
@@ -208,6 +216,20 @@ function MoreLink({
       {children}
       <ArrowRight aria-hidden className="size-4 rtl:-scale-x-100" />
     </Link>
+  );
+}
+
+/** One measured value in the Proof table, with the spread of its readings under it. */
+function Reading({ value, range }: { value: string; range?: string }) {
+  return (
+    <TableCell className="font-bold">
+      {value}
+      {range ? (
+        <span dir="ltr" className="text-dim block text-[0.8125rem] font-normal">
+          {range}
+        </span>
+      ) : null}
+    </TableCell>
   );
 }
 
@@ -534,7 +556,7 @@ export function HomePage({ lang }: { lang: Lang }) {
         {/* Proof: one real review, quoted verbatim, given with permission (issue 63), and
             another channel's video as a plain link, so the page loads nothing from
             YouTube. The quote and the video's title stay in English. No review structured
-            data. A table of measured numbers goes after the two cards. */}
+            data. The table below holds our own readings. */}
         <section id="proof" className={SECTION}>
           <Heading eyebrow={t["proof.eyebrow"]} title={t["proof.title"]} />
 
@@ -612,6 +634,38 @@ export function HomePage({ lang }: { lang: Lang }) {
                 </p>
               </Card>
             </div>
+          </Reveal>
+
+          <Reveal className="mt-10">
+            <h3 className="mb-4 text-lg font-bold">{t["proof.numbers"]}</h3>
+            <Table label={t["proof.numbers"]}>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>{t["proof.measure"]}</TableHead>
+                  <TableHead>USB</TableHead>
+                  <TableHead>{t["proof.wifi"]}</TableHead>
+                  <TableHead>{t["proof.bluetooth"]}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow>
+                  <TableCell>{t["proof.response"]}</TableCell>
+                  <Reading value="7 ms" range="6–7" />
+                  <Reading value={t["proof.about11"]} range="5–27" />
+                  <Reading value="33 ms" range="29–44" />
+                </TableRow>
+                <TableRow>
+                  <TableCell>{t["proof.reconnect"]}</TableCell>
+                  <Reading value={t["proof.underHalf"]} />
+                  <Reading value={t["proof.underHalf"]} />
+                  <Reading value={t["proof.aboutHalf"]} range="0.31–0.56" />
+                </TableRow>
+              </TableBody>
+            </Table>
+            <p className="mt-4 text-[0.9375rem] leading-relaxed">{t["proof.app"]}</p>
+            <p className="text-dim mt-2 text-[0.9375rem] leading-relaxed">
+              {t["proof.conditions"]}
+            </p>
           </Reveal>
         </section>
 

@@ -208,6 +208,19 @@ const home = {
   "proof.title": "Die Bewertung eines Nutzers und ein Video.",
   "proof.video": "Video auf YouTube",
   "proof.videoLanguage": "Auf Portugiesisch",
+  "proof.numbers": "Gemessene Werte",
+  "proof.measure": "Messung",
+  "proof.response": "Antwortzeit hin und zurück (Median und Spanne)",
+  "proof.reconnect": "Erneut verbinden nach einem Tippen (3 Versuche)",
+  "proof.wifi": "WLAN",
+  "proof.bluetooth": "Bluetooth",
+  "proof.about11": "etwa 11 ms",
+  "proof.underHalf": "unter 0,5 s",
+  "proof.aboutHalf": "etwa 0,5 s",
+  "proof.app":
+    "Die Handy-App öffnet sich in etwa 0,22 s (3 Starts) und belegte im verbundenen Zustand 51–65 MB Speicher.",
+  "proof.conditions":
+    "Ein Handy (Samsung Galaxy M42 5G, Android 13) im 2,4-GHz-WLAN, ein Laptop mit Windows 11, ein Test-Build 5.6.1, 24. Dezember 2026. Deine Geräte und dein WLAN werden abweichen.",
   "review.label": "Von einem Nutzer",
   "review.stars": "5 von 5",
   "review.credit":
