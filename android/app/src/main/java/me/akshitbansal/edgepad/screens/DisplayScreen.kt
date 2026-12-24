@@ -30,6 +30,7 @@ import me.akshitbansal.edgepad.surface.ScreenTouch
 import me.akshitbansal.edgepad.surface.TrackpadRecognizer
 import me.akshitbansal.edgepad.video.LatestFrame
 import me.akshitbansal.edgepad.video.ScreenDecoder
+import me.akshitbansal.edgepad.video.VideoConfig
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -43,11 +44,8 @@ private const val LONG_PRESS_MS = 500L
 private const val DELAY_EVERY_MS = 500L
 private const val UNKNOWN_DELAY = 0xFFFF
 private const val U16 = 0xFFFF
-private const val MIN_SIDE = 160
-private const val MAX_SIDE = 4096
 private const val ASK_WIDTH = 1920
 private const val ASK_HEIGHT = 1080
-private const val MAX_FPS = 60
 
 /** Frames on their way to the video thread. The source keeps 3 unacknowledged; this bounds one that does not. */
 private const val MAX_POSTED = 4
@@ -301,8 +299,8 @@ class DisplayScreen(
         fun open(first: Surface?) {
             surface(first)
             val metrics = ui.context.resources.displayMetrics
-            val long = maxOf(metrics.widthPixels, metrics.heightPixels).coerceIn(MIN_SIDE, ASK_WIDTH)
-            val short = minOf(metrics.widthPixels, metrics.heightPixels).coerceIn(MIN_SIDE, ASK_HEIGHT)
+            val long = maxOf(metrics.widthPixels, metrics.heightPixels).coerceIn(VideoConfig.MIN_SIDE, ASK_WIDTH)
+            val short = minOf(metrics.widthPixels, metrics.heightPixels).coerceIn(VideoConfig.MIN_SIDE, ASK_HEIGHT)
             thread(name = "edgepad-display") { run(long, short) }
         }
 
@@ -364,12 +362,9 @@ class DisplayScreen(
             val bytes = ByteBuffer.wrap(payload).order(ByteOrder.LITTLE_ENDIAN)
             when (record.type) {
                 MediaWire.CONFIG -> {
-                    val width = bytes.short.toInt() and U16
-                    val height = bytes.short.toInt() and U16
-                    val fps = bytes.get().toInt()
-                    if (!side(width) || !side(height) || fps !in 1..MAX_FPS) throw IOException("Bad video size")
-                    handler.post { decoder.config(width, height) }
-                    tell { size(width, height) }
+                    val config = VideoConfig.parse(payload) ?: throw IOException("Bad video size")
+                    handler.post { decoder.config(config.width, config.height) }
+                    tell { size(config.width, config.height) }
                 }
 
                 MediaWire.FRAME -> {
@@ -389,8 +384,6 @@ class DisplayScreen(
                 }
             }
         }
-
-        private fun side(length: Int): Boolean = length in MIN_SIDE..MAX_SIDE && length % 2 == 0
 
         private fun readDelay(ms: Int) {
             val now = SystemClock.elapsedRealtime()
