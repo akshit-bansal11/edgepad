@@ -436,6 +436,12 @@ enum class TextKind(
 
     /** Both ways: a person stopped the transfer it names; empty from the laptop, it understands that. */
     XFER_STOP(61),
+
+    /** Laptop to phone, network links only: the relay as "https://host[:port]", at most 200 ASCII bytes; empty means remote is off. */
+    RELAY_ADDRESS(62),
+
+    /** Laptop to phone: "guest", the first frame after HELLO_ACK to a phone admitted as a guest. */
+    ROLE(63),
     ;
 
     fun frame(text: String): Frame = Frame.Text(id, text)
@@ -611,6 +617,15 @@ enum class Feature(
 
     /** Laptop and phone: phone notifications flow when both name it. */
     PHONE_NOTIFY("phonenotify"),
+
+    /** Network links only: the laptop can show its screen on the phone. */
+    SCREEN("screen"),
+
+    /** Network links only: the laptop can show the phone's screen. */
+    PHONE_SCREEN("pscreen"),
+
+    /** Network links only: the laptop can show the phone's camera. */
+    CAMERA("cam"),
     ;
 
     companion object {

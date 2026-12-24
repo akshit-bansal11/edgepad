@@ -393,6 +393,12 @@ internal enum TextKind : byte
     /// the same stream. From the laptop, empty: it understands the first form. Only between two that named <see cref="Feature.XferStop"/>.
     /// </summary>
     XferStop = 61,
+
+    /// <summary>Laptop to phone, network links only: the relay as "https://host[:port]", at most 200 ASCII bytes; empty means remote is off.</summary>
+    RelayAddress = 62,
+
+    /// <summary>Laptop to phone: "guest", the first frame after HELLO_ACK to a phone admitted as a guest.</summary>
+    Role = 63,
 }
 
 /// <summary>
@@ -560,6 +566,15 @@ internal static class Feature
 
     /// <summary>Laptop and phone: phone notifications flow when both name it.</summary>
     public const string PhoneNotify = "phonenotify";
+
+    /// <summary>Network links only: this laptop can show its screen on the phone.</summary>
+    public const string Screen = "screen";
+
+    /// <summary>Network links only: this laptop can show the phone's screen.</summary>
+    public const string PhoneScreen = "pscreen";
+
+    /// <summary>Network links only: this laptop can show the phone's camera.</summary>
+    public const string Camera = "cam";
 }
 
 /// <summary>The first field of a <see cref="TextKind.NetInfo"/>. Tokens, never prose. Mirrors docs/PROTOCOL.md.</summary>

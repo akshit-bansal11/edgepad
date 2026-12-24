@@ -349,7 +349,7 @@ public final class Dispatcher {
             let cancelled = transfers?.take(status: status, id: id) ?? false
             return answered || cancelled
         case .hello, .helloAck, .ping, .pong, .state, .padState, .pinRequest, .pinAnswer, .fileBegin, .fileChunk,
-            .fileEnd, .bulkHello:
+            .fileEnd, .bulkHello, .mediaHello, .pointAt:
             // A Mac has no virtual controller to give a pad frame to, and the rest are not the phone's to send
             // once the session is live.
             return false
