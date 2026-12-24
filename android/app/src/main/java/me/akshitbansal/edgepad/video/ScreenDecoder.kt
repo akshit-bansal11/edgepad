@@ -36,6 +36,11 @@ class ScreenDecoder(
     private var shown = false
     private var errors = 0
     private var givenUp = false
+
+    // What the first device test asks of this phone's decoder; counts only, said once when the view ends.
+    private var inside = 0
+    private var held = 0
+    private var timedOut = false
     private val stall = Runnable { stalled() }
 
     fun surface(next: Surface?) {
@@ -76,6 +81,7 @@ class ScreenDecoder(
     fun release() {
         surface = null
         close()
+        Log.i(TAG, "Decoder held back $held pictures; timeout fired: $timedOut")
     }
 
     private fun open(): Boolean {
@@ -119,7 +125,13 @@ class ScreenDecoder(
     }
 
     private fun stalled() {
-        when (ledger.tick(SystemClock.uptimeMillis())) {
+        val verdict = ledger.tick(SystemClock.uptimeMillis())
+        if (verdict != AckLedger.Stall.NONE) {
+            timedOut = true
+            // Still inside after half a second of nothing coming out: the decoder is holding them.
+            held = maxOf(held, inside)
+        }
+        when (verdict) {
             AckLedger.Stall.ASK_KEYFRAME -> askKeyframe()
             AckLedger.Stall.GIVE_UP -> giveUp(unplayable = false)
             AckLedger.Stall.NONE -> watch()
@@ -131,6 +143,7 @@ class ScreenDecoder(
         codec = null
         shown = false
         inputs.clear()
+        inside = 0
         latest.reset()
         ledger.flush()
         handler.removeCallbacks(stall)
@@ -156,6 +169,7 @@ class ScreenDecoder(
             buffer.put(picture.payload, VIDEO_AT, length)
             val flags = if (picture.key) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0
             current.queueInputBuffer(index, 0, length, picture.seq.toLong(), flags)
+            inside++
         } catch (e: IllegalStateException) {
             broke(e)
         }
@@ -198,6 +212,7 @@ class ScreenDecoder(
                     return
                 }
                 ledger.output(info.presentationTimeUs.toInt(), SystemClock.uptimeMillis())
+                inside--
                 watch()
                 errors = 0
                 if (!shown) {

@@ -73,6 +73,15 @@ class ScreenTouchTest {
     }
 
     @Test
+    fun aSecondFingerOnABarStillScrolls() {
+        touch.box = Letterbox.fit(1000f, 1000f, 1000, 500)
+        touch.down(1, 100f, 300f, 0)
+        touch.down(2, 200f, 100f, 1)
+        touch.move(1, 100f, 340f)
+        assertEquals(listOf(at(150f, 200f), Frame.Scroll(0, 40)), sent)
+    }
+
+    @Test
     fun cancelLetsAHeldButtonGo() {
         touch.down(1, 100f, 100f, 0)
         touch.move(1, 200f, 100f)

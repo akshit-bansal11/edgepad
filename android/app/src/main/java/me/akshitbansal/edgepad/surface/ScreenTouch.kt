@@ -51,10 +51,10 @@ class ScreenTouch(
         y: Float,
         t: Long,
     ) {
-        // The black around the picture does nothing. A drag that began inside may leave it, clamped to the edge.
-        val area = box ?: return
-        if (x !in area.left..area.left + area.width || y !in area.top..area.top + area.height) return
         if (mode == Mode.IDLE) {
+            // The black around the picture starts nothing. A gesture begun inside may use it, clamped to the edge.
+            val area = box ?: return
+            if (x !in area.left..area.left + area.width || y !in area.top..area.top + area.height) return
             first.set(pointer, x, y)
             startX = x
             startY = y

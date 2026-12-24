@@ -33,14 +33,17 @@ class AckLedgerTest {
     }
 
     @Test
-    fun aDecoderThreeFramesBehindKeepsTheSourceGoing() {
+    fun aDecoderThatHoldsAWindowIsAnsweredOnArrivalOnceItShows() {
         for (seq in 1..3) ledger.arrived(seq, 0)
-        assertEquals(AckLedger.Stall.ASK_KEYFRAME, ledger.tick(500))
-        assertEquals(listOf(1, 2, 3), acked)
-        for (seq in 4..6) ledger.arrived(seq, 600)
-        ledger.output(1, 610)
-        ledger.output(4, 620)
+        ledger.tick(500)
+        ledger.arrived(4, 510)
+        ledger.output(1, 520)
         assertEquals(listOf(1, 2, 3, 4), acked)
+        ledger.arrived(5, 530)
+        assertEquals(listOf(1, 2, 3, 4, 5), acked)
+        // Nothing out after that still times out.
+        assertEquals(AckLedger.Stall.ASK_KEYFRAME, ledger.tick(1_030))
+        assertEquals(listOf(1, 2, 3, 4, 5), acked)
     }
 
     @Test
