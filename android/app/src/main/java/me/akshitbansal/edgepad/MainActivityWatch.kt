@@ -149,10 +149,12 @@ internal fun MainActivity.frontProfile(): Profile? =
 internal fun MainActivity.followForeground() {
     // The Profiles screen names the app in front, so it is drawn again when that changes.
     if (screen == Screen.PROFILES && state.foreground?.token != profilesBuiltFor) goTo(Screen.PROFILES)
+    // Elsewhere the profile is the default: Corners and Gestures edit it, and Surface resolves its own on the way in.
+    if (screen != Screen.SURFACE) return
     val next = frontProfile()
     if (next == settings.activeProfile) return
     settings.activeProfile = next
-    if (screen == Screen.SURFACE) goTo(Screen.SURFACE)
+    goTo(Screen.SURFACE)
 }
 
 /** A frame of the selected laptop: the dashboard screens redraw from the kinds they show, and a gone ask leaves. */
