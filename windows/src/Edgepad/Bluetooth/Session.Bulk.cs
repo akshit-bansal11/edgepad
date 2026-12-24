@@ -54,15 +54,53 @@ internal sealed partial class Session
                     bytes += chunk.Data.Length;
                 }
 
+                if (frame is Text { Kind: (byte)TextKind.XferFolder } mark && mark.Value.StartsWith(SpeedLab.Mark, StringComparison.Ordinal))
+                {
+                    LabMark(mark.Value, reader, silence.Touch);
+                    continue;
+                }
+
+                var began = frame is XferBegin ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
                 live.TakeTransfer(frame);
+                if (began != 0 && SpeedLab.Current is { } lab)
+                {
+                    lab.ReadyTicks = System.Diagnostics.Stopwatch.GetTimestamp() - began;
+                }
             }
         }
         finally
         {
+            SpeedLab.Current = null;
             if (onDirect && last > first)
             {
                 Log.Write($"Direct link: received {bytes / 1e6:F0} MB at {bytes / 1e3 / (last - first):F1} MB/s");
             }
+        }
+    }
+
+    // The speed lab's word before a file, `lab:<variant>:<size>`, from the admitted phone's transfer socket only. From C on
+    // the receive buffer is larger. F is that many raw bytes, read, decrypted and dropped.
+    private void LabMark(string value, TransferReader reader, Action alive)
+    {
+        var parts = value.Split(':');
+        if (parts is not [_, "A" or "B" or "C" or "D" or "E" or "F", var sizeText]
+            || !long.TryParse(sizeText, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var size))
+        {
+            return;
+        }
+
+        var variant = parts[1];
+        var wanted = string.CompareOrdinal(variant, "C") >= 0 ? SpeedLab.SocketBytes : 0;
+        var buffer = link is Edgepad.Network.NetworkLink network ? network.ReceiveBuffer(wanted) : -1;
+        var lab = new SpeedLab(variant, buffer);
+        SpeedLab.Current = lab;
+        if (variant == "F")
+        {
+            reader.Skip(size, alive);
+            lab.Bytes = size;
+            Log.Write(lab.Line());
+            SpeedLab.Current = null;
+            frames.Send(new Text((byte)TextKind.XferFolder, SpeedLab.Done));
         }
     }
 

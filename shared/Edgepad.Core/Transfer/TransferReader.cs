@@ -34,6 +34,23 @@ internal sealed class TransferReader(Stream input)
         }
     }
 
+    /// <summary>The speed lab's F: takes <paramref name="count"/> raw bytes off the stream and drops them.</summary>
+    public void Skip(long count, Action alive)
+    {
+        while (count > 0)
+        {
+            if (end == start)
+            {
+                Fill();
+                alive();
+            }
+
+            var take = (int)Math.Min(count, end - start);
+            start += take;
+            count -= take;
+        }
+    }
+
     private XferChunk? TryChunks()
     {
         byte first = 0;

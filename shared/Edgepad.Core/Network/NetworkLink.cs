@@ -32,6 +32,24 @@ internal sealed class NetworkLink(Socket socket, LinkResult result) : IPhoneLink
         }
     }
 
+    /// <summary>The speed lab: the socket's receive buffer, set first when <paramref name="bytes"/> is above 0.</summary>
+    public int ReceiveBuffer(int bytes)
+    {
+        try
+        {
+            if (bytes > 0)
+            {
+                socket.ReceiveBufferSize = bytes;
+            }
+
+            return socket.ReceiveBufferSize;
+        }
+        catch (Exception e) when (e is SocketException or ObjectDisposedException)
+        {
+            return -1;
+        }
+    }
+
     // One stream both ways, as the socket is: SecureStream reads and writes under separate locks.
     public Stream Input => result.Secure;
 
