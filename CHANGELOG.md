@@ -10,6 +10,11 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 - **Show file transfer notifications**, a switch in the laptop's menu on Windows, Mac and Linux. On by default. Off hides the card for a transfer in progress or finished; a transfer that fails still shows why.
 
+### Changed
+
+- **The transfer card is only as tall as what it says**, with no empty rows, and the same space above and below (Windows, Mac and Linux).
+- **A finished send no longer offers "Open folder"**, which only opened the folder the file came from. A received file still does, directly under its name.
+
 ### Fixed
 
 - **A transfer you stop with the laptop's own Stop button no longer pops up as if it had failed.** A stop made on the phone still shows as cancelled.

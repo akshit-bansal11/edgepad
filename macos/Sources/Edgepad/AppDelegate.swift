@@ -693,9 +693,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     /// Queues each file, and each file of a folder, for the phone in use; the sender takes them one at a time.
     private func send(_ paths: [String]) {
-        if !transfers.running, let first = paths.first {
-            transfers.sentFrom = OpenTarget.sent(first)
-        }
         for path in paths {
             var isFolder: ObjCBool = false
             guard FileManager.default.fileExists(atPath: path, isDirectory: &isFolder) else { continue }

@@ -9,7 +9,10 @@ import EdgepadCore
 /// Reduce Motion keeps the fade (nothing here ever slides) and shortens it.
 final class TransferPanel: NSObject {
     private static let width: CGFloat = 380
-    private static let height: CGFloat = 78
+    /// Title and detail, then the bar; the title alone; the title and Open folder.
+    private static let height: CGFloat = 72
+    private static let shortHeight: CGFloat = 58
+    private static let linkHeight: CGFloat = 76
     private static let margin: CGFloat = 16
     /// A file that ended is waited on this long before the card says so, so the next file of a batch replaces it
     /// without a flash.
@@ -29,13 +32,13 @@ final class TransferPanel: NSObject {
     private var phone = ""
     private var result: String?
     private var resultFailed = false
-    /// What "Open folder" shows for the last receive and the last send.
+    /// What "Open folder" shows for the last receive.
     var received: OpenTarget?
-    var sentFrom: OpenTarget?
     private let openButton = NSButton()
     private static let lingerWithOpenSeconds: TimeInterval = 8
 
-    private var target: OpenTarget? { model.sending ? sentFrom : received }
+    /// A sent file has no folder to show: it would be the one it came from.
+    private var target: OpenTarget? { model.sending ? nil : received }
     /// The owner pressed Close; the card stays away until the batch is over or the menu asks for it.
     private var dismissed = false
     /// The owner asked for the card from the menu, so it shows with the switch off too.
@@ -220,7 +223,16 @@ final class TransferPanel: NSObject {
             pauseButton.toolTip = label
             pauseButton.setAccessibilityLabel(label)
         }
+        resize()
         show()
+    }
+
+    /// As tall as what it says: an empty line takes no height. It stays anchored at its bottom corner.
+    private func resize() {
+        let height: CGFloat = !openButton.isHidden ? Self.linkHeight : detail.isHidden ? Self.shortHeight : Self.height
+        guard panel.frame.height != height else { return }
+        panel.setContentSize(NSSize(width: Self.width, height: height))
+        place()
     }
 
     private func detailLine() -> String {
@@ -390,13 +402,14 @@ final class TransferPanel: NSObject {
             mark.widthAnchor.constraint(equalToConstant: 18),
             mark.heightAnchor.constraint(equalToConstant: 18),
             title.leadingAnchor.constraint(equalTo: mark.trailingAnchor, constant: 10),
-            title.topAnchor.constraint(equalTo: card.topAnchor, constant: 12),
+            title.topAnchor.constraint(equalTo: card.topAnchor, constant: 14),
             title.trailingAnchor.constraint(lessThanOrEqualTo: buttons.leadingAnchor, constant: -8),
             detail.leadingAnchor.constraint(equalTo: title.leadingAnchor),
             detail.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 2),
             detail.trailingAnchor.constraint(lessThanOrEqualTo: buttons.leadingAnchor, constant: -8),
             openButton.leadingAnchor.constraint(equalTo: title.leadingAnchor),
-            openButton.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 2),
+            openButton.topAnchor.constraint(equalTo: title.bottomAnchor),
+            openButton.heightAnchor.constraint(equalToConstant: 24),
             buttons.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -8),
             buttons.topAnchor.constraint(equalTo: card.topAnchor, constant: 8),
             bar.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 14),

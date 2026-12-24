@@ -150,7 +150,7 @@ On Windows 11 the right-click item is under **Show more options** (or Shift+righ
 
 A folder, or several files sent together, shows as one transfer: the folder's name or the number of files, the file moving now with its place in the batch, and one bar over all the bytes. Loose files arriving on the other device still show one by one, because no total is sent for them.
 
-When a transfer finishes, **Open folder** on the card or notification shows what arrived; on the laptop that sent it, it shows where the item came from. Linux opens the folder without picking the file out. A phone that sent files has no such action.
+When a transfer finishes, **Open folder** on the card or notification shows what arrived; the laptop that sent it has no such action. Linux opens the folder without picking the file out. A phone that sent files has no such action.
 
 #### The drop circle
 

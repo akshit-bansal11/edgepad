@@ -125,8 +125,7 @@ public sealed class TransferToastTests
     public void SizingConstantsAreSet()
     {
         Assert.True(TransferToast.CardWidth > 0);
-        Assert.True(TransferToast.DoneHeight > 0);
-        Assert.True(TransferToast.FailedHeight > TransferToast.DoneHeight);
+        Assert.True(TransferToast.BarHeight > 0);
     }
 
     // A pointer that only rests where the card appeared holds nothing; one that moved there holds for 30 s.
@@ -185,13 +184,30 @@ public sealed class TransferToastTests
     public void TheCardGrowsByItsExtraRows(int dpi)
     {
         int S(int v) => Theme.Scale(v, dpi);
-        var one = ToastLayout.Of(dpi, running: true, tall: false, 1, S(20), 1, S(16));
-        var two = ToastLayout.Of(dpi, running: true, tall: false, 1, S(20), 2, S(16));
+        var one = ToastLayout.Of(dpi, running: true, links: false, 1, S(20), 1, S(16));
+        var two = ToastLayout.Of(dpi, running: true, links: false, 1, S(20), 2, S(16));
 
-        Assert.Equal(S(46), one.SubtitleTop);
+        Assert.Equal(S(14) + ((S(20) + S(32)) / 2), one.SubtitleTop);
         Assert.Equal(one.Height + S(16), two.Height);
-        Assert.Equal(S(64), ToastLayout.Of(dpi, running: false, tall: false, 1, S(20), 0, S(16)).Height);
-        Assert.Equal(S(84), ToastLayout.Of(dpi, running: false, tall: true, 1, S(20), 1, S(16)).Height);
-        Assert.Equal(S(84) + S(20), ToastLayout.Of(dpi, running: false, tall: true, 2, S(20), 0, S(16)).Height);
+    }
+
+    // One line: the text is in the middle of the card. More: the rows follow each other, with the same padding above and below.
+    [Theory]
+    [InlineData(96, 1, 0, false)]
+    [InlineData(96, 1, 0, true)]
+    [InlineData(96, 1, 1, true)]
+    [InlineData(96, 2, 1, false)]
+    [InlineData(144, 1, 0, false)]
+    [InlineData(144, 1, 1, true)]
+    public void AResultIsAsTallAsItsRows(int dpi, int titleRows, int lineRows, bool links)
+    {
+        int S(int v) => Theme.Scale(v, dpi);
+        var card = ToastLayout.Of(dpi, running: false, links, titleRows, S(20), lineRows, S(16));
+        var block = (titleRows * S(20)) + (lineRows * S(16)) + (links ? S(ToastLayout.LinkHeight) : 0);
+
+        Assert.Equal(Math.Max(block, S(32)) + (2 * S(14)), card.Height);
+        Assert.Equal((card.Height - block) / 2, card.TitleTop);
+        Assert.Equal(card.TitleTop + (titleRows * S(20)), card.SubtitleTop);
+        Assert.Equal(card.SubtitleTop + (lineRows * S(16)), card.LinkTop);
     }
 }

@@ -145,33 +145,40 @@ internal static class ToastHold
 }
 
 /// <summary>Where a card's rows go, in pixels at its own DPI. Pure: the widths of text come from the caller's measure.</summary>
-internal readonly record struct ToastLayout(int Height, int TitleTop, int SubtitleTop, int BarTop)
+internal readonly record struct ToastLayout(int Height, int TitleTop, int SubtitleTop, int BarTop, int LinkTop)
 {
     private const int Pad = 14;
     private const int ButtonSize = 32;
     private const int Rows = 2;
     private const int ShortestName = 8;
 
+    /// <summary>The row a text link is drawn in; a click is taken <see cref="LinkReach"/> above and below it, 24 in all.</summary>
+    public const int LinkHeight = 20;
+    public const int LinkReach = 2;
+
     /// <summary>
-    /// A running card: the title beside the buttons, the file line on its own row below them, then the bar. A result: title and
-    /// line beside Close, and room under them for links when <paramref name="tall"/>. Each row past the first grows the card.
+    /// A running card: the title level with the buttons, the file line below them, then the bar. A result: title, line and the
+    /// row of links, each directly under the other. A row with nothing in it takes no height, and the padding above and below
+    /// is the same.
     /// </summary>
-    public static ToastLayout Of(int dpi, bool running, bool tall, int titleRows, int titleLine, int lineRows, int lineHeight)
+    public static ToastLayout Of(int dpi, bool running, bool links, int titleRows, int titleLine, int lineRows, int lineHeight)
     {
         int S(int v) => Theme.Scale(v, dpi);
         var title = titleRows * titleLine;
         var line = lineRows * lineHeight;
         if (running)
         {
-            var below = Math.Max(S(Pad) + title, S(Pad + ButtonSize));
+            // The buttons are centred on the title's first row, so they can end below the title.
+            var below = Math.Max(S(Pad) + title, S(Pad) + ((titleLine + S(ButtonSize)) / 2));
             var bar = below + line + S(8);
-            return new ToastLayout(bar + S(TransferToast.BarHeight) + S(Pad), S(Pad), below, bar);
+            return new ToastLayout(bar + S(TransferToast.BarHeight) + S(Pad), S(Pad), below, bar, 0);
         }
 
-        var height = S(tall ? TransferToast.FailedHeight : TransferToast.DoneHeight)
-            + (title - S(20)) + (lineRows > 0 ? line - S(16) : 0);
-        var top = lineRows == 0 && !tall ? (height - title) / 2 : S(Pad);
-        return new ToastLayout(height, top, top + title, 0);
+        // The mark and Close are as tall as a button, so a shorter block of text is centred beside them.
+        var block = title + line + (links ? S(LinkHeight) : 0);
+        var height = Math.Max(block, S(ButtonSize)) + (2 * S(Pad));
+        var top = (height - block) / 2;
+        return new ToastLayout(height, top, top + title, 0, top + title + line);
     }
 
     /// <summary><paramref name="text"/> in rows of at most <paramref name="width"/>: broken at a space, else inside the word.</summary>
@@ -237,8 +244,6 @@ internal sealed class TransferToast : IDisposable
 {
     // Measurements at 96 dpi.
     internal const int CardWidth = 420;
-    internal const int DoneHeight = 64;
-    internal const int FailedHeight = 84;
     internal const int BarHeight = 4;
 
     private const int MaxFailures = 3;
@@ -264,8 +269,8 @@ internal sealed class TransferToast : IDisposable
 
     public Action? OnClose { get; set; }
 
-    /// <summary>What a finished batch's "Open folder" shows, told whether it was a send; null when there is nothing.</summary>
-    public Func<bool, OpenTarget?> Target { get; set; } = static _ => null;
+    /// <summary>What a finished receive's "Open folder" shows; null when there is nothing.</summary>
+    public Func<OpenTarget?> Target { get; set; } = static () => null;
 
     /// <summary>The phone's name as the owner knows it, for the title. UI thread.</summary>
     public Func<string> PhoneName { get; set; } = static () => string.Empty;
@@ -617,16 +622,20 @@ internal sealed class TransferToast : IDisposable
 
         private int CardDpi => owner.Dpi ?? DeviceDpi;
 
-        private int LinkAt(Point where) => links.FindIndex(link => link.Area.Contains(where));
+        private int LinkAt(Point where)
+        {
+            var reach = Theme.Scale(ToastLayout.LinkReach, CardDpi);
+            return links.FindIndex(link => Rectangle.Inflate(link.Area, 0, reach).Contains(where));
+        }
 
         private void Relayout()
         {
             var dpi = CardDpi;
-            var target = mode != Mode.Running && view.Done > 0 ? owner.Target(view.Sending) : null;
+            var target = mode != Mode.Running && !view.Sending && view.Done > 0 ? owner.Target() : null;
+            var retry = mode == Mode.Failed && view.Sending ? owner.OnRetry : null;
             var width = Theme.Scale(CardWidth, dpi);
             var box = Theme.Scale(ButtonSize, dpi);
             var gap = Theme.Scale(ButtonGap, dpi);
-            var top = Theme.Scale(Pad, dpi);
             var wants = ToastButtons.Of(view);
 
             // Built from the trailing edge in: Close, then Stop, then Pause, so Tab runs Pause, Stop, Close.
@@ -651,8 +660,8 @@ internal sealed class TransferToast : IDisposable
             lineWidth = mode == Mode.Running ? width - Theme.Scale(TextLeft, dpi) - Theme.Scale(LogoLeft, dpi) : titleWidth;
             MeasureRows(dpi);
 
-            var tall = mode == Mode.Failed || target is not null;
-            layout = ToastLayout.Of(dpi, mode == Mode.Running, tall, mostTitleRows, titleHeight, mostLineRows, lineHeight);
+            layout = ToastLayout.Of(
+                dpi, mode == Mode.Running, retry is not null || target is not null, mostTitleRows, titleHeight, mostLineRows, lineHeight);
             var height = layout.Height;
             var size = new Size(width, height);
 
@@ -662,6 +671,8 @@ internal sealed class TransferToast : IDisposable
             var where = new Rectangle(new Point(work.Right - size.Width - margin, work.Bottom - size.Height - margin), size);
             var all = new Rectangle(Point.Empty, size);
 
+            // Centred on the title's first row, which on a one-line card is the card's middle.
+            var top = layout.TitleTop + ((titleHeight - box) / 2);
             buttons.Clear();
             foreach (var kind in kinds)
             {
@@ -675,11 +686,11 @@ internal sealed class TransferToast : IDisposable
             void Link(string text, Action go)
             {
                 var wide = LinkWidth(text, linkFont);
-                links.Add((text, Theme.Flip(new Rectangle(left, height - Theme.Scale(28, dpi), wide, Theme.Scale(20, dpi)), all), go));
+                links.Add((text, Theme.Flip(new Rectangle(left, layout.LinkTop, wide, Theme.Scale(ToastLayout.LinkHeight, dpi)), all), go));
                 left += wide + Theme.Scale(16, dpi);
             }
 
-            if (mode == Mode.Failed && view.Sending && owner.OnRetry is { } retry)
+            if (retry is not null)
             {
                 Link(Strings.Xfer_Retry, retry);
             }
@@ -979,7 +990,8 @@ internal sealed class TransferToast : IDisposable
 
             int S(int v) => Theme.Scale(v, dpi);
 
-            PaintMark(g, Theme.Flip(new Rectangle(S(LogoLeft), S(Pad), S(LogoSize), S(LogoSize)), all), S(8));
+            var markTop = mode != Mode.Running && lineRows.Count == 0 && links.Count == 0 ? (Height - S(LogoSize)) / 2 : S(Pad);
+            PaintMark(g, Theme.Flip(new Rectangle(S(LogoLeft), markTop, S(LogoSize), S(LogoSize)), all), S(8));
             for (var i = 0; i < buttons.Count; i++)
             {
                 PaintButton(g, i, S(ButtonRadius));

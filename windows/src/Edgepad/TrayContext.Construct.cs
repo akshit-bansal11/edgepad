@@ -287,7 +287,7 @@ internal sealed partial class TrayContext
             OnClose = () => feed.Dismiss(),
             PhoneName = PhoneLabel,
             Notices = () => transferNotifySetting.Enabled,
-            Target = sending => sending ? sentFrom : receivedAt,
+            Target = () => receivedAt,
         };
         feed.Changed += toast.Show;
         receiveEnd.Tick += (_, _) => EndReceiveBatch();

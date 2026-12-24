@@ -99,7 +99,6 @@ internal static class TransferCardText
 internal sealed class TransferCard
 {
     private const double Width = 380;
-    private const double Height = 78;
     private const double Margin = 16;
 
     private const string PauseGlyph = "M3,2 H6 V12 H3 Z M8,2 H11 V12 H8 Z";
@@ -248,7 +247,7 @@ internal sealed class TransferCard
         detail.IsVisible = !finished;
         if (openButton is not null)
         {
-            openButton.IsVisible = finished && view.Done > 0 && LinuxTransfers.Target(view.Sending) is not null;
+            openButton.IsVisible = finished && !view.Sending && view.Done > 0 && LinuxTransfers.Target() is not null;
         }
 
         pauseButton.IsVisible = !finished;
@@ -274,6 +273,8 @@ internal sealed class TransferCard
         try
         {
             window = Build();
+            // The card is as tall as what it says, so it is placed again whenever that changes.
+            window.SizeChanged += (sender, _) => Place((Window)sender!);
             window.Show();
             Place(window);
             return true;
@@ -312,7 +313,7 @@ internal sealed class TransferCard
         var area = screen.WorkingArea;
         card.Position = new PixelPoint(
             area.Right - (int)Math.Round((Width + Margin) * screen.Scaling),
-            area.Bottom - (int)Math.Round((Height + Margin) * screen.Scaling));
+            area.Bottom - (int)Math.Round((card.ClientSize.Height + Margin) * screen.Scaling));
     }
 
     private Window Build()
@@ -352,6 +353,7 @@ internal sealed class TransferCard
         {
             Content = LinuxStrings.Xfer_OpenFolder,
             Padding = new Thickness(0),
+            MinHeight = 24,
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
             Foreground = look.Accent,
@@ -360,7 +362,7 @@ internal sealed class TransferCard
             IsVisible = false,
         };
         openButton.Click += (_, _) => OpenFolder();
-        var lines = new StackPanel { Margin = new Thickness(0, 12, 8, 0), Spacing = 2, Children = { title, detail, openButton } };
+        var lines = new StackPanel { Margin = new Thickness(0, 14, 8, 8), Spacing = 2, VerticalAlignment = VerticalAlignment.Center, Children = { title, detail, openButton } };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Margin = new Thickness(0, 8, 8, 0), VerticalAlignment = VerticalAlignment.Top, Children = { pauseButton, stopButton, close } };
         var grid = new Grid
         {
@@ -385,7 +387,7 @@ internal sealed class TransferCard
         {
             FlowDirection = Look.Direction,
             Width = Width,
-            Height = Height,
+            SizeToContent = SizeToContent.Height,
             CanResize = false,
             ShowInTaskbar = false,
             ShowActivated = false,
@@ -412,7 +414,7 @@ internal sealed class TransferCard
     // xdg-open cannot pick a file out, so a file's folder is opened.
     private void OpenFolder()
     {
-        if (LinuxTransfers.Target(view.Sending) is { } target
+        if (LinuxTransfers.Target() is { } target
             && (target.Select ? System.IO.Path.GetDirectoryName(target.Path) : target.Path) is { } folder)
         {
             Tray.OpenWithDesktop(folder, LinuxStrings.Xfer_OpenFolder);

@@ -88,7 +88,7 @@ public sealed class DesignGallery
                 OnStop = _ => { },
                 OnRetry = () => { },
                 PhoneName = () => "Pixel 8",
-                Target = _ => new OpenTarget(Path.GetTempPath(), false),
+                Target = () => new OpenTarget(Path.GetTempPath(), false),
                 Dpi = dpi,
             };
             Save(folder, $"toast-run-{percent}", toast, running);

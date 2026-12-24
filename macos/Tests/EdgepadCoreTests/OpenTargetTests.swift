@@ -4,12 +4,6 @@ import XCTest
 @testable import EdgepadCore
 
 final class OpenTargetTests: XCTestCase {
-    func testASentFolderIsOpenedAndASentFilePickedOut() {
-        let folder = NSTemporaryDirectory()
-        XCTAssertEqual(OpenTarget.sent(folder), OpenTarget(path: folder, select: false))
-        XCTAssertEqual(OpenTarget.sent(folder + "none.pdf"), OpenTarget(path: folder + "none.pdf", select: true))
-    }
-
     func testAFileIsPickedOutAndAFolderIsOpened() {
         XCTAssertEqual(
             OpenTarget.received(destination: "/d/Edgepad", saved: "/d/Edgepad/a.pdf"),
