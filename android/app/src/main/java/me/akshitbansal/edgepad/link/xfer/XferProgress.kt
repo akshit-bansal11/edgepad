@@ -96,6 +96,8 @@ data class XferSnapshot(
     val cancelling: Boolean,
     /** Either end holds the current file (or a hold waits for the next one). */
     val paused: Boolean = false,
+    /** This phone's own hold is among them: only then does a Resume here do anything. */
+    val heldHere: Boolean = false,
     /** The bytes of every file of the batch (0 = not known), and of those already behind it. */
     val batchBytes: Long = 0,
     val batchDone: Long = 0,
@@ -350,6 +352,8 @@ class XferProgress(
     }
 
     fun requestCancel() = change { if (it.phase == XferPhase.RUNNING) it.copy(cancelling = true) else it }
+
+    fun setHeldHere(held: Boolean) = change { it.copy(heldHere = held) }
 
     /** Whether either end holds the transfer now. Called in the order the holds changed; only a running batch shows it. */
     fun setPaused(held: Boolean) = change { if (it.phase == XferPhase.RUNNING) it.copy(paused = held) else it }

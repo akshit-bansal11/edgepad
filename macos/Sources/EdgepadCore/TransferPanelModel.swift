@@ -9,6 +9,8 @@ public struct TransferPanelModel: Equatable {
     public private(set) var size: UInt64 = 0
     /// Either end holds the file.
     public private(set) var held = false
+    /// This Mac's own hold is among what holds the file: only then does a Resume here do anything.
+    public private(set) var heldHere = false
     /// A file is in flight now.
     public private(set) var running = false
     /// Which file of the batch this is (1-based) and how many the batch has. A received batch's size is unknown, so
@@ -138,6 +140,7 @@ public struct TransferPanelModel: Equatable {
             }
             running = false
             held = false
+            heldHere = false
             bytesPerSecond = 0
             sampleAt = nil
             return
@@ -153,6 +156,7 @@ public struct TransferPanelModel: Equatable {
             sampleAt = now
             sampleDone = moved
             held = false
+            heldHere = false
         }
         running = true
         sending = isSending
@@ -161,6 +165,10 @@ public struct TransferPanelModel: Equatable {
         size = fileSize
         floor = several ? fraction : 0
         measure(now)
+    }
+
+    public mutating func setHeldHere(_ value: Bool) {
+        heldHere = value
     }
 
     /// Either end started or stopped holding the file.

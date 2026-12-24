@@ -303,7 +303,8 @@ internal sealed class TransferCard
 
         bar.IsVisible = !finished;
 
-        pauseButton.IsVisible = !finished;
+        // The phone's hold is the phone's to lift.
+        pauseButton.IsVisible = !finished && (!view.Paused || view.HeldHere);
         stopButton.IsVisible = !finished;
         fill.Background = failed ? Look.Current.Danger : Look.Current.Accent;
         var share = Math.Clamp(TransferCardText.Fraction(view), 0, 1);

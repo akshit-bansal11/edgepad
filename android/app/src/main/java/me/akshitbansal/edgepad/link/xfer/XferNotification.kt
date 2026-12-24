@@ -133,6 +133,13 @@ class XferNotification(
         post(title, ongoing = true, percent = lastPercent)
     }
 
+    /** Rebuilds a held notification: which buttons it may offer has changed. */
+    fun repost() {
+        if (!paused) return
+        val title = lastTitle ?: return
+        post(title, ongoing = true, percent = lastPercent)
+    }
+
     /** Replaces the bar with the outcome of a batch of several files: all [sent], or how many [failed]. */
     fun finishBatch(
         sent: Int,
@@ -161,6 +168,15 @@ class XferNotification(
     fun missed(failed: Int) {
         val title = context.resources.getQuantityString(R.plurals.xfer_card_not_sent, failed, failed)
         post(title, ongoing = false, tag = MISSED_TAG)
+    }
+
+    /** Says how many files of this batch arrived, with its [openTop] folder to open. */
+    fun gotBatch(
+        count: Int,
+        openTop: String,
+    ) {
+        val title = context.resources.getQuantityString(R.plurals.xfer_card_received, count, count)
+        post(title, ongoing = false, openTop = openTop)
     }
 
     /** Says how many files arrived beside another laptop's batch, in one notification updated in place. */
@@ -226,7 +242,7 @@ class XferNotification(
                 val size = Formatter.formatFileSize(context, lastTotal)
                 builder.setContentText(context.getString(R.string.xfer_detail_paused, sent, size))
             }
-            pause?.let {
+            pause?.takeIf { !paused || Transfers.progress.snapshot.heldHere }?.let {
                 val icon = Icon.createWithResource(context, if (paused) R.drawable.ic_play else R.drawable.ic_pause)
                 val label = context.getString(if (paused) R.string.xfer_resume else R.string.xfer_pause)
                 builder.addAction(Notification.Action.Builder(icon, label, it).build())

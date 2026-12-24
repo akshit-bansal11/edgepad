@@ -185,3 +185,15 @@ final class StopPressTests: XCTestCase {
         }
     }
 }
+
+final class HeldHereTests: XCTestCase {
+    func testThisMacsHoldIsForgottenWithItsFile() {
+        var model = TransferPanelModel()
+        model.update(sending: true, name: "a", done: 0, size: 10, active: true, now: 0)
+        model.setHeldHere(true)
+        model.setHeld(true, now: 1)
+        XCTAssertTrue(model.heldHere)
+        model.update(sending: true, name: "a", done: 5, size: 10, active: false, now: 2)
+        XCTAssertFalse(model.heldHere)
+    }
+}

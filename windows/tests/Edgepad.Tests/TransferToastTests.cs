@@ -54,8 +54,14 @@ public sealed class TransferToastTests
     public void ButtonsFollowThePhase(bool sending, bool paused, bool cancelling, bool actions)
     {
         var offered = ToastButtons.Of(Running(sending, paused: paused, cancelling: cancelling));
-        Assert.Equal(new ToastButtons(actions, actions, true), offered);
+        Assert.Equal(new ToastButtons(actions && !paused, actions, true), offered);
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AHoldMadeHereOffersResume(bool sending) =>
+        Assert.True(ToastButtons.Of(Running(sending, paused: true) with { HeldHere = true }).Pause);
 
     [Fact]
     public void AFinishedBatchOffersOnlyClose()

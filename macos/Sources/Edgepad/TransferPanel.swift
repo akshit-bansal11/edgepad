@@ -239,7 +239,8 @@ final class TransferPanel: NSObject {
             bar.isHidden = false
             bar.fraction = model.fraction
             bar.failed = false
-            pauseButton.isHidden = false
+            // The phone's hold is the phone's to lift.
+            pauseButton.isHidden = model.held && !model.heldHere
             stopButton.isHidden = false
             let label = model.held ? tr("Xfer_Resume", "Resume") : tr("Xfer_Pause", "Pause")
             pauseButton.image = Self.symbol(model.held ? "play.fill" : "pause.fill")
@@ -354,7 +355,17 @@ final class TransferPanel: NSObject {
 
     @objc private func pauseTapped() {
         let sending = model.sending
-        _ = model.held ? onResume(sending) : onPause(sending)
+        if model.held {
+            model.setHeldHere(false)
+            _ = onResume(sending)
+        } else {
+            // Said first: the hold redraws the card from inside the call.
+            model.setHeldHere(true)
+            if !onPause(sending) {
+                model.setHeldHere(false)
+            }
+        }
+        render(force: true)
     }
 
     @objc private func stopTapped() {

@@ -159,7 +159,8 @@ internal readonly record struct ToastButtons(bool Pause, bool Stop, bool Close)
     public static ToastButtons Of(TransferView view)
     {
         var live = view.Phase == TransferPhase.Running && !view.Cancelling;
-        return new ToastButtons(live, live, view.Phase != TransferPhase.Idle);
+        // The phone's hold is the phone's to lift.
+        return new ToastButtons(live && (!view.Paused || view.HeldHere), live, view.Phase != TransferPhase.Idle);
     }
 }
 

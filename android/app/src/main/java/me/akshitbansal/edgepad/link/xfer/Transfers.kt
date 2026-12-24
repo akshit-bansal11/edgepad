@@ -136,10 +136,22 @@ object Transfers {
      * Holds whatever is moving, in either direction, after the chunk in flight; the receiving side keeps its part.
      * Asked between the files of a batch it holds the next one. True when a link took it. Main thread, like [cancel].
      */
-    fun pause(): Boolean = links.values.toList().fold(false) { taken, link -> link.pause() || taken }
+    fun pause(): Boolean {
+        // Said first: the hold rebuilds the notification, which reads it.
+        progress.setHeldHere(true)
+        val taken = links.values.toList().fold(false) { taken, link -> link.pause() || taken }
+        if (!taken) progress.setHeldHere(false)
+        return taken
+    }
 
     /** Lets go of this end's hold on whatever is held. True when a link had one to let go. Main thread. */
-    fun resume(): Boolean = links.values.toList().fold(false) { taken, link -> link.resume() || taken }
+    fun resume(): Boolean {
+        progress.setHeldHere(false)
+        val done = links.values.toList().fold(false) { taken, link -> link.resume() || taken }
+        // Still held by the laptop: the notification drops its button.
+        links.values.forEach { it.repost() }
+        return done
+    }
 
     /** Whether [retryLast] has a laptop to send to and something it can send there. Main thread. */
     fun canRetry(): Boolean = retryTarget() != null
@@ -281,8 +293,9 @@ object Transfers {
         name: String,
         top: String,
     ) {
-        // An empty file has no chunk, so it starts here, or it would count the file before it twice.
-        if (synchronized(receiveLock) { name != receiveName }) receiving(link, name, 0, 0)
+        // An empty file has no chunk, so it starts here, or it would count the file before it twice. Only with none
+        // open: an arrival's name can differ from the one it came under (a numbered copy).
+        if (synchronized(receiveLock) { receiveName == null }) receiving(link, name, 0, 0)
         synchronized(receiveLock) {
             if (receiveOwner.heldByAnother(link)) return
             // With no card there is no batch to hold on to.
@@ -531,8 +544,14 @@ object Transfers {
                     unconfirmed = UnconfirmedSaves.shared,
                     arrived = { name ->
                         if (!otherReceives(this)) {
-                            notice.finish(name, true, lastTop)
                             received(this, name, lastTop)
+                            // A group says how many, as the card does, not the last name.
+                            val batch = progress.snapshot.takeIf { !it.sending }
+                            if (batch != null && batch.done > 1) {
+                                notice.gotBatch(batch.done, lastTop)
+                            } else {
+                                notice.finish(name, true, lastTop)
+                            }
                         } else {
                             // Another laptop's receive keeps the card: this one is counted beside it.
                             notice.gotBeside(besideCount())
@@ -678,6 +697,8 @@ object Transfers {
             // Only what the card shows: a hold on another laptop's file would have no Resume to end it.
             return receiverOnce.isInitialized() && !otherReceives(this) && receiver.pause()
         }
+
+        internal fun repost() = notice.repost()
 
         /** Lets go of this end's hold. True when one was let go. */
         internal fun resume(): Boolean {

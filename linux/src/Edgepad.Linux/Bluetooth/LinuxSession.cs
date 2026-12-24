@@ -651,7 +651,16 @@ internal sealed class LinuxSession : IDisposable
     {
         if (item.Announce is { Sent: false } announce)
         {
-            SendTransfer(new Text((byte)TextKind.XferFolder, announce.Format()));
+            try
+            {
+                SendTransfer(new Text((byte)TextKind.XferFolder, announce.Format()));
+            }
+            catch (Exception e) when (e is IOException or ObjectDisposedException)
+            {
+                // The link, not the file: the queue would call a thrown write unreadable.
+                return Task.FromResult<XferCode?>(XferCode.SessionEnded);
+            }
+
             announce.Sent = true;
         }
 
@@ -745,10 +754,25 @@ internal sealed class LinuxSession : IDisposable
     }
 
     /// <summary>Holds the file moving in the given direction. False when none moves or it is held already.</summary>
-    internal bool PauseTransfer(bool sending) => sending ? queue?.Pause() == true : receiver?.Pause() == true;
+    internal bool PauseTransfer(bool sending)
+    {
+        // Said first: the hold shows as the card is redrawn.
+        LinuxTransfers.Feed.SetHeldHere(true);
+        var taken = sending ? queue?.Pause() == true : receiver?.Pause() == true;
+        if (!taken)
+        {
+            LinuxTransfers.Feed.SetHeldHere(false);
+        }
+
+        return taken;
+    }
 
     /// <summary>Lets go of a hold of this end.</summary>
-    internal bool ResumeTransfer(bool sending) => sending ? queue?.Resume() == true : receiver?.Resume() == true;
+    internal bool ResumeTransfer(bool sending)
+    {
+        LinuxTransfers.Feed.SetHeldHere(false);
+        return sending ? queue?.Resume() == true : receiver?.Resume() == true;
+    }
 
     /// <summary>Stops what moves in the given direction: the rest of the batch going out, or the file coming in.</summary>
     internal void StopTransfer(bool sending)
