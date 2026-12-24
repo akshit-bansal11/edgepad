@@ -985,4 +985,5 @@ internal fun accepts(
 ): Boolean = !held || kind == ControlKind.BUTTON || (kind == ControlKind.SHOULDER && !trigger)
 
 /** A mode line without its "Keyboard mode · " opening. Every language has the separator, which a test holds them to. */
-internal fun withoutKeyboardMode(line: String): String = line.substringAfter(" · ").replaceFirstChar(Char::uppercaseChar)
+internal fun withoutKeyboardMode(line: String): String =
+    line.substringAfter(" · ").replaceFirstChar(Char::uppercaseChar)
