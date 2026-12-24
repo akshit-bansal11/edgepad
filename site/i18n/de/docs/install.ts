@@ -82,7 +82,7 @@ const install = {
     "Das Handy merkt sich den Laptop und verbindet sich neu, wenn die App geöffnet wird. Bricht die Verbindung nach einem abgeschlossenen Handshake ab, versucht es das Handy bis zu zehnmal im Abstand von zwei Sekunden und sagt es auch; eine Schaltfläche **Stoppen** beendet das früher. Ein absichtliches Trennen führt zu keinem neuen Versuch. Das Handy bleibt mit jedem Laptop verbunden, mit dem du dich verbindest, und du wählst, welchen du steuerst; ist Im Hintergrund verbunden bleiben an, hält eine Benachrichtigung die Verbindung und versucht es weiter mit „Verbinde erneut mit NAME…“, während Edgepad minimiert ist. Zwischenablage teilen ist anfangs aus und Im Hintergrund verbunden bleiben anfangs an; beides wird beim ersten Start angezeigt.",
   "docs.install.wifiHeading": "WLAN- und USB-Verbindungen",
   "docs.install.wifiIntro":
-    "Optional, aus, bis du sie einschaltest. Die Handy-Hälfte von WLAN und USB wurde noch nicht auf echten Handys ausprobiert, rechne also mit Ecken und Kanten.",
+    "Optional, aus, bis du sie einschaltest. WLAN und USB wurden mit einem Android-Handy und einem Windows-Laptop ausprobiert, nicht mit einem Mac- oder Linux-Laptop, rechne dort also mit Ecken und Kanten.",
   "docs.install.wifiStep1":
     "Schalte auf dem Laptop **WLAN- und USB-Verbindungen** im Menü im Infobereich ein (auf einem Mac **WLAN-Verbindungen**; USB wird dort nicht unterstützt). Beim ersten Start fragt der Laptop **Handys diesen Laptop finden lassen?**: Wähle **Erlauben**.",
   "docs.install.wifiStep2":

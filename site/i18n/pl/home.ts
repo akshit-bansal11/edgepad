@@ -187,7 +187,7 @@ const home = {
   "limits.lede":
     "Ograniczenia samego domyślnego połączenia Bluetooth to cena za brak serwera pośrodku. Nic nie jest tu ukrywane tylko dlatego, że bywa niewygodne.",
   "limits.link":
-    "Domyślnym połączeniem jest Bluetooth, więc oba urządzenia muszą go mieć, a zasięg nie obejmuje innego pokoju ani internetu. Połączenia Wi-Fi i USB są opcjonalne, a ich część po stronie telefonu nie była jeszcze sprawdzana na prawdziwych urządzeniach.",
+    "Domyślnym połączeniem jest Bluetooth, więc oba urządzenia muszą go mieć, a zasięg nie obejmuje innego pokoju ani internetu. Połączenia Wi-Fi i USB są opcjonalne, sprawdzone z jednym telefonem z Androidem i jednym laptopem z Windows, nie z komputerem Mac ani laptopem z Linuksem.",
   "limits.testing":
     "Wersje na Mac i Linux są nadal w fazie testów. Korzystasz z nich na własne ryzyko. Wersja 5.0.0 była sprawdzona na telefonie z Androidem i laptopie z Windows; aplikacje na Mac i Linux przechodzą testy automatyczne w CI i nie zostały potwierdzone na fizycznym urządzeniu, a kompilacja Linux arm64 nigdy nie była na takim uruchomiona.",
   "limits.release":
@@ -207,6 +207,7 @@ const home = {
   "proof.eyebrow": "Dowody",
   "proof.title": "Opinia użytkownika i film.",
   "proof.video": "Film na YouTube",
+  "proof.videoLanguage": "Po portugalsku",
   "review.label": "Opinia użytkownika",
   "review.stars": "5 na 5",
   "review.credit":

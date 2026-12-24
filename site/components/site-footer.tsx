@@ -15,7 +15,7 @@ const FEATURED = [
     href: "https://www.scrolllaunch.com/products/edgepad?ref=badge",
   },
   {
-    name: "WINchester Channel (YouTube)",
+    name: "Canal WINchester (YouTube)",
     href: "https://www.youtube.com/watch?v=WMgWtFNndXM",
   },
 ];

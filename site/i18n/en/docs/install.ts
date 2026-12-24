@@ -88,7 +88,7 @@ const install = {
 
   "docs.install.wifiHeading": "Wi-Fi and USB connections",
   "docs.install.wifiIntro":
-    "Optional, off until you turn them on. The phone's half of Wi-Fi and USB has not been tried on real phones yet, so expect rough edges.",
+    "Optional, off until you turn them on. Wi-Fi and USB have been tried with one Android phone and one Windows laptop, not with a Mac or Linux laptop, so expect rough edges there.",
   "docs.install.wifiStep1":
     "On the laptop, turn on **Wi-Fi and USB connections** in the tray menu (on a Mac, **Wi-Fi connections**; USB is not supported there). On first run the laptop asks **Let phones find this laptop?**: choose **Allow**.",
   "docs.install.wifiStep2":

@@ -11,7 +11,7 @@ const overview = {
   "docs.overview.p2":
     "De alternatieven zijn een afstandsbedieningsapp die alleen mediatoetsen stuurt, of een app voor extern bureaublad die het hele scherm streamt en voor het wijzigen van het volume een account en een heen-en-terug over het netwerk nodig heeft. Edgepad is geen van beide. De telefoon en de laptop koppelen één keer, zoals een headset doet, en daarna praten ze rechtstreeks: geen account, geen dienst ertussen die traag of offline kan zijn.",
   "docs.overview.p3":
-    "De prijs van de standaardverbinding is die van Bluetooth zelf. Beide kanten hebben het nodig, en het reikt niet tot een andere kamer of het internet. Wi-Fi- en USB-verbindingen zijn optioneel, uit tot je ze aanzet in het menu van de laptop, en de helft op de telefoon is nog niet op echte apparaten geprobeerd.",
+    "De prijs van de standaardverbinding is die van Bluetooth zelf. Beide kanten hebben het nodig, en het reikt niet tot een andere kamer of het internet. Wi-Fi- en USB-verbindingen zijn optioneel, uit tot je ze aanzet in het menu van de laptop, en ze zijn geprobeerd met één Android-telefoon en één Windows-laptop, niet met een Mac- of Linux-laptop.",
   "docs.overview.featuresHeading": "Wat het doet",
   "docs.overview.featureCornerRulersTitle": "Hoekschalen",
   "docs.overview.featureCornerRulersBody":

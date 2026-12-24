@@ -345,7 +345,7 @@ export function ReferenceSections({ lang }: { lang: Lang }) {
                 {decision.rejected ? (
                   <p className="mt-3">
                     <span className="label">{t["docs.decisions.rejected"]}</span>{" "}
-                    <span className="ml-1">{t[decision.rejected]}</span>
+                    <span className="ms-1">{t[decision.rejected]}</span>
                   </p>
                 ) : null}
               </AccordionContent>
@@ -421,7 +421,7 @@ export function ReferenceSections({ lang }: { lang: Lang }) {
         title={t["docs.credits.title"]}
         lede={t["docs.credits.lede"]}
       >
-        <ul className="text-dim max-w-[70ch] list-disc space-y-2 pl-5 text-[0.9375rem] leading-relaxed">
+        <ul className="text-dim max-w-[70ch] list-disc space-y-2 ps-5 text-[0.9375rem] leading-relaxed">
           <li>
             {md(t["docs.credits.icons"], {
               lucide: (

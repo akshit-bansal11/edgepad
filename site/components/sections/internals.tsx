@@ -156,7 +156,7 @@ export function InternalsSections({ protocol }: { protocol: ProtocolTables }) {
             },
             {
               title: "Wi-Fi / LAN",
-              body: "Needs a shared network and a discovery step, so it was not the default. Bluetooth was also the requirement. Since 4.0.0 Wi-Fi and USB connections are an optional extra: off until you turn them on, a one-time six-digit code to pair, and the phone’s half is not yet tried on real devices.",
+              body: "Needs a shared network and a discovery step, so it was not the default. Bluetooth was also the requirement. Since 4.0.0 Wi-Fi and USB connections are an optional extra: off until you turn them on, a one-time six-digit code to pair, tried with one Android phone and one Windows laptop, not with a Mac or Linux laptop.",
             },
             {
               title: "Phone as a Bluetooth HID touchpad",
@@ -338,7 +338,7 @@ export function InternalsSections({ protocol }: { protocol: ProtocolTables }) {
         </P>
 
         <Sub>The four things that make it feel immediate</Sub>
-        <ol className="text-dim max-w-[70ch] list-decimal space-y-3 pl-5 text-[0.9375rem] leading-relaxed">
+        <ol className="text-dim max-w-[70ch] list-decimal space-y-3 ps-5 text-[0.9375rem] leading-relaxed">
           <li>
             <strong className="text-foreground">Unbuffered touch.</strong>{" "}
             <C>View.requestUnbufferedDispatch</C>, with every historical sample read
@@ -819,7 +819,7 @@ TEXT 6, the macro icons, arrive only after the phone asks with TEXT 7.`}
         </P>
 
         <Sub>Known limits</Sub>
-        <ul className="text-dim max-w-[70ch] list-disc space-y-2 pl-5 text-[0.9375rem] leading-relaxed">
+        <ul className="text-dim max-w-[70ch] list-disc space-y-2 ps-5 text-[0.9375rem] leading-relaxed">
           <li>
             The trusted phones&apos; Bluetooth addresses sit in plain text in{" "}
             <C>trusted-phone.txt</C>: under <C>%APPDATA%\Edgepad</C> on Windows, under{" "}

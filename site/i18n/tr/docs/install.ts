@@ -83,7 +83,7 @@ const install = {
     "Telefon bilgisayarı hatırlar ve uygulama açıldığında yeniden bağlanır. Tamamlanmış bir el sıkışmadan sonra bağlantı koparsa telefon iki saniye arayla en fazla on kez yeniden dener ve bunu bildirir; **Denemeyi bırak** düğmesi bunu daha erken sonlandırır. Bilerek bağlantıyı kesmek yeniden denemeye yol açmaz. Telefon bağlandığınız her bilgisayara bağlı kalır ve hangisini kontrol edeceğinizi siz seçersiniz; Bağlı kal açıkken Edgepad küçültüldüğünde bir bildirim bağlantıyı tutar ve “NAME bilgisayarına yeniden bağlanılıyor…” mesajıyla yeniden denemeyi sürdürür. Panoyu paylaş kapalı, Bağlı kal ise açık başlar; ikisi de ilk çalıştırmada gösterilir.",
   "docs.install.wifiHeading": "Wi-Fi ve USB bağlantıları",
   "docs.install.wifiIntro":
-    "İsteğe bağlıdır, siz açana kadar kapalıdır. Wi-Fi ve USB’nin telefon tarafı henüz gerçek telefonlarda denenmedi; bu yüzden pürüzlere hazırlıklı olun.",
+    "İsteğe bağlıdır, siz açana kadar kapalıdır. Wi-Fi ve USB bir Android telefon ile bir Windows bilgisayarda denendi, Mac veya Linux bilgisayarda denenmedi; oralarda pürüzlere hazırlıklı olun.",
   "docs.install.wifiStep1":
     "Bilgisayarda bildirim alanı menüsünden **Wi-Fi ve USB bağlantıları** seçeneğini açın (Mac’te **Wi-Fi bağlantıları**; orada USB desteklenmez). İlk çalıştırmada bilgisayar **Telefonlar bu bilgisayarı bulabilsin mi?** diye sorar: **İzin ver** seçeneğini seçin.",
   "docs.install.wifiStep2":

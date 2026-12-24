@@ -194,7 +194,7 @@ export function ProductSections({ lang }: { lang: Lang }) {
               <Badge variant="outline">{t["docs.install.windowsArchBadge"]}</Badge>
               <Badge variant="outline">{DOWNLOADS.windows.file}</Badge>
             </div>
-            <ol className="text-dim max-w-[68ch] list-decimal space-y-3 pl-5 text-[0.9375rem] leading-relaxed">
+            <ol className="text-dim max-w-[68ch] list-decimal space-y-3 ps-5 text-[0.9375rem] leading-relaxed">
               <li>
                 {md(t["docs.install.windowsStep1"], {
                   file: (
@@ -236,7 +236,7 @@ export function ProductSections({ lang }: { lang: Lang }) {
               <Badge variant="outline">{t["docs.install.macArchBadge"]}</Badge>
               <Badge variant="outline">{DOWNLOADS.mac.file}</Badge>
             </div>
-            <ol className="text-dim max-w-[68ch] list-decimal space-y-3 pl-5 text-[0.9375rem] leading-relaxed">
+            <ol className="text-dim max-w-[68ch] list-decimal space-y-3 ps-5 text-[0.9375rem] leading-relaxed">
               <li>
                 {md(t["docs.install.macStep1"], {
                   file: (
@@ -266,7 +266,7 @@ export function ProductSections({ lang }: { lang: Lang }) {
                 <Badge variant="outline">{DOWNLOADS.linuxArm.file}</Badge>
               )}
             </div>
-            <ol className="text-dim max-w-[68ch] list-decimal space-y-3 pl-5 text-[0.9375rem] leading-relaxed">
+            <ol className="text-dim max-w-[68ch] list-decimal space-y-3 ps-5 text-[0.9375rem] leading-relaxed">
               <li>
                 {DOWNLOADS.linuxArm
                   ? md(t["docs.install.linuxStep1WithArm"], {
@@ -324,7 +324,7 @@ sudo ./install.sh`}
               <Badge variant="solid">{t["docs.install.phoneVersionBadge"]}</Badge>
               <Badge variant="outline">{DOWNLOADS.phone.file}</Badge>
             </div>
-            <ol className="text-dim max-w-[68ch] list-decimal space-y-3 pl-5 text-[0.9375rem] leading-relaxed">
+            <ol className="text-dim max-w-[68ch] list-decimal space-y-3 ps-5 text-[0.9375rem] leading-relaxed">
               <li>
                 {md(t["docs.install.phoneStep1"], {
                   file: (
@@ -342,7 +342,7 @@ sudo ./install.sh`}
         </Tabs>
 
         <Sub id="pairing-and-first-connection">{t["docs.install.pairingHeading"]}</Sub>
-        <ol className="text-dim max-w-[68ch] list-decimal space-y-3 pl-5 text-[0.9375rem] leading-relaxed">
+        <ol className="text-dim max-w-[68ch] list-decimal space-y-3 ps-5 text-[0.9375rem] leading-relaxed">
           <li>{md(t["docs.install.pairingStep1"])}</li>
           <li>{t["docs.install.pairingStep2"]}</li>
           <li>{md(t["docs.install.pairingStep3"])}</li>
@@ -351,7 +351,7 @@ sudo ./install.sh`}
 
         <Sub id="wi-fi-and-usb-connections">{t["docs.install.wifiHeading"]}</Sub>
         <P>{t["docs.install.wifiIntro"]}</P>
-        <ol className="text-dim max-w-[68ch] list-decimal space-y-3 pl-5 text-[0.9375rem] leading-relaxed">
+        <ol className="text-dim max-w-[68ch] list-decimal space-y-3 ps-5 text-[0.9375rem] leading-relaxed">
           <li>{md(t["docs.install.wifiStep1"])}</li>
           <li>{md(t["docs.install.wifiStep2"])}</li>
           <li>{md(t["docs.install.wifiStep3"])}</li>

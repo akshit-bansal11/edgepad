@@ -560,12 +560,12 @@ export function HomePage({ lang }: { lang: Lang }) {
                     className="mt-4 text-lg leading-relaxed md:text-xl"
                   >
                     <p>
-                      For years I looked for a way to sync the clipboard between my phone
-                      and my laptop over Bluetooth, and never found one I was happy with —
-                      until Edgepad. It treats the Bluetooth link as a first-class part of
-                      the product, and the features built on top of it are inventive,
-                      genuinely useful, and put together in a way that feels coherent and
-                      looks good. It went far beyond what I expected.
+                      For years I looked for a way to sync the clipboard between my
+                      phone and my laptop over Bluetooth, and never found one I was
+                      happy with — until Edgepad. It treats the Bluetooth link as a
+                      first-class part of the product, and the features built on top of
+                      it are inventive, genuinely useful, and put together in a way that
+                      feels coherent and looks good. It went far beyond what I expected.
                     </p>
                   </blockquote>
                   <figcaption className="text-dim mt-4 text-[0.9375rem]">
@@ -598,15 +598,17 @@ export function HomePage({ lang }: { lang: Lang }) {
                     href="https://www.youtube.com/watch?v=WMgWtFNndXM"
                     newTab={t["link.newTab"]}
                   >
-                    <span lang="en" dir="ltr">
-                      I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!
+                    <span lang="pt-BR" dir="ltr">
+                      MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!
                     </span>
                   </ExternalLink>
                 </p>
                 <p className="text-dim mt-4 text-[0.9375rem]">
-                  <span lang="en" dir="ltr">
-                    WINchester Channel
+                  <span lang="pt-BR" dir="ltr">
+                    Canal WINchester
                   </span>
+                  {" · "}
+                  {t["proof.videoLanguage"]}
                 </p>
               </Card>
             </div>

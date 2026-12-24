@@ -11,7 +11,7 @@ const overview = {
   "docs.overview.p2":
     "Die Alternativen sind eine Fernbedienungs-App, die nur Medientasten sendet, oder eine Remote-Desktop-App, die den ganzen Bildschirm überträgt und ein Konto und eine Laufzeit über das Netzwerk verlangt, um die Lautstärke zu ändern. Edgepad ist keins von beiden. Handy und Laptop koppeln sich einmal, so wie ein Headset, und danach reden sie direkt miteinander: kein Konto, kein Dienst dazwischen, der langsam oder ausgefallen sein kann.",
   "docs.overview.p3":
-    "Der Preis für die Standardverbindung ist der von Bluetooth selbst. Beide Enden brauchen es, und es reicht nicht in einen anderen Raum oder ins Internet. WLAN- und USB-Verbindungen sind optional, aus, bis du sie im Menü des Laptops einschaltest, und die Handy-Hälfte davon wurde noch nicht auf echten Geräten ausprobiert.",
+    "Der Preis für die Standardverbindung ist der von Bluetooth selbst. Beide Enden brauchen es, und es reicht nicht in einen anderen Raum oder ins Internet. WLAN- und USB-Verbindungen sind optional, aus, bis du sie im Menü des Laptops einschaltest, und wurden mit einem Android-Handy und einem Windows-Laptop ausprobiert, nicht mit einem Mac- oder Linux-Laptop.",
   "docs.overview.featuresHeading": "Was es tut",
   "docs.overview.featureCornerRulersTitle": "Skalen in den Ecken",
   "docs.overview.featureCornerRulersBody":

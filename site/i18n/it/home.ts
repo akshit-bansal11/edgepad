@@ -187,7 +187,7 @@ const home = {
   "limits.lede":
     "I limiti stessi del collegamento Bluetooth predefinito sono il prezzo da pagare per non avere un server in mezzo. Qui nulla viene nascosto perché scomodo.",
   "limits.link":
-    "Il collegamento predefinito è il Bluetooth, quindi serve su entrambi i lati e non raggiunge un'altra stanza né internet. Le connessioni Wi-Fi e USB sono facoltative e la parte telefono non è ancora stata provata su dispositivi reali.",
+    "Il collegamento predefinito è il Bluetooth, quindi serve su entrambi i lati e non raggiunge un'altra stanza né internet. Le connessioni Wi-Fi e USB sono facoltative provate con un telefono Android e un portatile Windows, non con un Mac né con un portatile Linux.",
   "limits.testing":
     "Mac e Linux sono ancora in fase di test. Usali a tuo rischio. La versione 5.0.0 è stata provata su un telefono Android e un portatile Windows; le app Mac e Linux sono verificate da test automatici in CI e non sono confermate su un dispositivo reale, e la build Linux arm64 non è mai stata eseguita su uno.",
   "limits.release":
@@ -207,6 +207,7 @@ const home = {
   "proof.eyebrow": "Prove",
   "proof.title": "La recensione di un utente e un video.",
   "proof.video": "Video su YouTube",
+  "proof.videoLanguage": "In portoghese",
   "review.label": "Da un utente",
   "review.stars": "5 su 5",
   "review.credit":

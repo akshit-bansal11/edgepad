@@ -11,7 +11,7 @@ const overview = {
   "docs.overview.p2":
     "Alternatifler ya yalnızca medya tuşları gönderen bir kumanda uygulamasıdır ya da tüm ekranı akıtan ve sesi değiştirmek için bile hesap ile ağ gidiş dönüşü isteyen bir uzak masaüstü uygulamasıdır. Edgepad ikisi de değildir. Telefon ve bilgisayar bir kulaklık gibi bir kez eşleşir ve ondan sonra doğrudan konuşur: hesap yok, yavaşlayabilecek veya çökebilecek ara bir hizmet yok.",
   "docs.overview.p3":
-    "Varsayılan bağlantının bedeli Bluetooth’un kendi sınırlarıdır. İki uçta da Bluetooth gerekir ve başka bir odaya ya da internete ulaşmaz. Wi-Fi ve USB bağlantıları isteğe bağlıdır, siz bilgisayarın menüsünden açana kadar kapalıdır ve telefon tarafı henüz gerçek cihazlarda denenmemiştir.",
+    "Varsayılan bağlantının bedeli Bluetooth’un kendi sınırlarıdır. İki uçta da Bluetooth gerekir ve başka bir odaya ya da internete ulaşmaz. Wi-Fi ve USB bağlantıları isteğe bağlıdır, siz bilgisayarın menüsünden açana kadar kapalıdır ve bir Android telefon ile bir Windows bilgisayarda denenmiştir; Mac veya Linux bilgisayarda denenmemiştir.",
   "docs.overview.featuresHeading": "Neler yapar",
   "docs.overview.featureCornerRulersTitle": "Köşe kadranları",
   "docs.overview.featureCornerRulersBody":

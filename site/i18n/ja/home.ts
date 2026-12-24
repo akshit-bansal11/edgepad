@@ -187,7 +187,7 @@ const home = {
   "limits.lede":
     "既定のBluetooth接続が持つ制約は、間にサーバーを置かないことによるトレードオフです。都合が悪いからといって隠すことはしません。",
   "limits.link":
-    "既定の接続はBluetoothのため、双方の端末にBluetoothが必要で、別の部屋やインターネット越しには届きません。Wi-FiおよびUSB接続は任意機能ですが、スマホ側の実装はまだ実機で試せていません。",
+    "既定の接続はBluetoothのため、双方の端末にBluetoothが必要で、別の部屋やインターネット越しには届きません。Wi-FiおよびUSB接続は任意機能で、Androidスマホ1台とWindowsノートPC1台では試していますが、MacやLinuxのノートPCでは試していません。",
   "limits.testing":
     "Mac版とLinux版はまだテスト中です。ご自身の責任でお使いください。5.0.0はAndroidスマホとWindowsノートPCで動作確認済みですが、Mac版とLinux版はCIの自動テストで検証しているのみで実機確認はできておらず、Linux arm64ビルドは実機で一度も実行されていません。",
   "limits.release":
@@ -207,6 +207,7 @@ const home = {
   "proof.eyebrow": "実績",
   "proof.title": "ユーザーのレビューと動画。",
   "proof.video": "YouTubeの動画",
+  "proof.videoLanguage": "ポルトガル語",
   "review.label": "ユーザーの声",
   "review.stars": "5点満点中5点",
   "review.credit":

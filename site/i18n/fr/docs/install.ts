@@ -82,7 +82,7 @@ const install = {
     "Le téléphone se souvient de l'ordinateur et se reconnecte à l'ouverture de l'application. Si la connexion tombe après un échange initial terminé, le téléphone réessaie jusqu'à dix fois, à deux secondes d'intervalle, et le signale ; un bouton **Arrêter** y met fin plus tôt. Une déconnexion volontaire ne réessaie pas. Le téléphone reste connecté à chaque ordinateur auquel vous vous connectez et vous choisissez celui que vous pilotez ; avec Rester connecté en arrière-plan activé, une notification maintient la connexion et continue de réessayer avec « Reconnexion à NAME… » pendant qu'Edgepad est réduit. Partager le presse-papiers est désactivé au départ et Rester connecté en arrière-plan est activé ; les deux sont affichés au premier lancement.",
   "docs.install.wifiHeading": "Connexions Wi-Fi et USB",
   "docs.install.wifiIntro":
-    "Facultatif : ces connexions restent désactivées tant que vous ne les activez pas. La moitié téléphone du Wi-Fi et de l'USB n'a pas encore été essayée sur de vrais téléphones, donc attendez-vous à des imperfections.",
+    "Facultatif : ces connexions restent désactivées tant que vous ne les activez pas. Le Wi-Fi et l'USB ont été essayés avec un téléphone Android et un ordinateur portable Windows, pas avec un Mac ni un portable Linux ; attendez-vous-y à des imperfections.",
   "docs.install.wifiStep1":
     "Sur l'ordinateur, activez **Connexions Wi-Fi et USB** dans le menu de la zone de notification (sur un Mac, **Connexions Wi-Fi** ; l'USB n'y est pas pris en charge). Au premier lancement, l'ordinateur demande **Laisser les téléphones trouver cet ordinateur ?** : choisissez **Autoriser**.",
   "docs.install.wifiStep2":

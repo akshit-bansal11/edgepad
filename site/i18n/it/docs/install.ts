@@ -82,7 +82,7 @@ const install = {
     "Il telefono ricorda il portatile e si riconnette quando l’app si apre. Se il collegamento cade dopo uno scambio iniziale completato, il telefono riprova fino a dieci volte, a due secondi di distanza, e lo dice; un pulsante **Smetti di riprovare** lo chiude prima del previsto. Disconnettersi di proposito non fa riprovare. Il telefono resta connesso a ogni portatile a cui ti colleghi e scegli tu quale controllare; con Rimani connesso attivo, una notifica tiene il collegamento e continua a riprovare con «Riconnessione a NAME…» mentre Edgepad è ridotta a icona. Condividi appunti parte disattivato e Rimani connesso parte attivo; entrambi sono mostrati al primo avvio.",
   "docs.install.wifiHeading": "Connessioni Wi-Fi e USB",
   "docs.install.wifiIntro":
-    "Facoltative, disattivate finché non le attivi. La metà del telefono delle connessioni Wi-Fi e USB non è ancora stata provata su telefoni veri, quindi aspettati qualche spigolo.",
+    "Facoltative, disattivate finché non le attivi. Wi-Fi e USB sono state provate con un telefono Android e un portatile Windows, non con un Mac né con un portatile Linux, quindi lì aspettati qualche spigolo.",
   "docs.install.wifiStep1":
     "Sul portatile, attiva **Connessioni Wi-Fi e USB** nel menu dell’area di notifica (su un Mac, **Connessioni Wi-Fi**; l’USB non è supportato lì). Al primo avvio il portatile chiede **Permettere ai telefoni di trovare questo portatile?**: scegli **Consenti**.",
   "docs.install.wifiStep2":

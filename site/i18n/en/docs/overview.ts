@@ -10,7 +10,7 @@ const overview = {
   "docs.overview.p2":
     "The alternatives are a remote app that only sends media keys, or a remote-desktop app that streams the whole screen and wants an account and a network round trip to change the volume. Edgepad is neither. The phone and the laptop pair once, the way a headset does, and after that they talk directly: no account, no service in between that can be slow or down.",
   "docs.overview.p3":
-    "The cost of the default link is Bluetooth's own. Both ends need it, and it does not reach another room or the internet. Wi-Fi and USB connections are optional, off until you turn them on in the laptop's menu, and the phone's half of them has not been tried on real devices yet.",
+    "The cost of the default link is Bluetooth's own. Both ends need it, and it does not reach another room or the internet. Wi-Fi and USB connections are optional, off until you turn them on in the laptop's menu, tried with one Android phone and one Windows laptop, not with a Mac or Linux laptop.",
 
   "docs.overview.featuresHeading": "What it does",
 

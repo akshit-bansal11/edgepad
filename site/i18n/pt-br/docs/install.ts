@@ -82,7 +82,7 @@ const install = {
     "O celular lembra o notebook e se reconecta quando o app abre. Se o vínculo cair depois de uma verificação inicial concluída, o celular tenta de novo até dez vezes, com dois segundos de intervalo, e avisa; um botão **Parar de tentar** encerra antes. Desconectar de propósito não tenta de novo. O celular fica conectado a cada notebook que você conectar, e você escolhe qual controla; com Manter conectado ativo, uma notificação segura o vínculo e continua tentando com “Reconectando a NAME…”, enquanto o Edgepad está minimizado. Compartilhar área de transferência começa desligado e Manter conectado começa ligado; os dois aparecem na primeira execução.",
   "docs.install.wifiHeading": "Conexões Wi-Fi e USB",
   "docs.install.wifiIntro":
-    "Opcional, desligado até você ativar. A metade do celular no Wi-Fi e no USB ainda não foi testada em celulares de verdade, então espere imperfeições.",
+    "Opcional, desligado até você ativar. O Wi-Fi e o USB foram testados com um celular Android e um notebook Windows, não com um Mac nem um notebook Linux, então espere imperfeições neles.",
   "docs.install.wifiStep1":
     "No notebook, ative **Conexões Wi-Fi e USB** no menu da bandeja (em um Mac, **Conexões Wi-Fi**; USB não é suportado nele). Na primeira execução o notebook pergunta **Deixar os celulares encontrarem este notebook?**: escolha **Permitir**.",
   "docs.install.wifiStep2":

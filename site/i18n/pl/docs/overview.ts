@@ -11,7 +11,7 @@ const overview = {
   "docs.overview.p2":
     "Alternatywy to aplikacja-pilot, która tylko wysyła klawisze multimediów, albo aplikacja do zdalnego pulpitu, która przesyła cały ekran i żąda konta oraz czasu odpowiedzi sieci, żeby zmienić głośność. Edgepad nie jest ani jednym, ani drugim. Telefon i laptop parują się raz, tak jak zestaw słuchawkowy, a potem rozmawiają bezpośrednio: bez konta, bez usługi pośrodku, która może być wolna albo niedostępna.",
   "docs.overview.p3":
-    "Koszt domyślnego połączenia jest taki jak samego Bluetootha. Oba końce go potrzebują, a ono nie sięga do innego pokoju ani do internetu. Połączenia Wi-Fi i USB są opcjonalne, wyłączone, dopóki nie włączysz ich w menu laptopa, a ich połowa po stronie telefonu nie była jeszcze sprawdzana na prawdziwych urządzeniach.",
+    "Koszt domyślnego połączenia jest taki jak samego Bluetootha. Oba końce go potrzebują, a ono nie sięga do innego pokoju ani do internetu. Połączenia Wi-Fi i USB są opcjonalne, wyłączone, dopóki nie włączysz ich w menu laptopa, a sprawdzono je z jednym telefonem z Androidem i jednym laptopem z Windows, nie z komputerem Mac ani laptopem z Linuksem.",
   "docs.overview.featuresHeading": "Co robi",
   "docs.overview.featureCornerRulersTitle": "Suwaki w rogach",
   "docs.overview.featureCornerRulersBody":

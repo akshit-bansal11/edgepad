@@ -186,7 +186,7 @@ const home = {
   "limits.lede":
     "기본 블루투스 연결 자체가 가진 한계는 중간 서버가 없는 대가예요. 불편한 점이라고 해서 숨기는 것은 없어요.",
   "limits.link":
-    "기본 연결이 블루투스이므로 양쪽 모두 블루투스가 필요하고, 다른 방이나 인터넷 너머까지는 닿지 않아요. Wi-Fi 및 USB 연결은 선택 사항이며, 휴대전화 쪽 기능은 아직 실제 기기에서 테스트해 보지 않았어요.",
+    "기본 연결이 블루투스이므로 양쪽 모두 블루투스가 필요하고, 다른 방이나 인터넷 너머까지는 닿지 않아요. Wi-Fi 및 USB 연결은 선택 사항이며, Android 휴대전화 한 대와 Windows 노트북 한 대로는 시험했지만, Mac이나 Linux 노트북으로는 시험하지 않았어요.",
   "limits.testing":
     "Mac과 Linux는 아직 테스트 중이에요. 사용에 따른 책임은 본인에게 있어요. 5.0.0은 Android 휴대전화와 Windows 노트북에서 실행해 보았고, Mac과 Linux 앱은 CI의 자동화 테스트로만 확인했으며 실제 기기에서는 확인하지 못했어요. Linux arm64 빌드는 실제 기기에서 한 번도 실행해 본 적이 없어요.",
   "limits.release":
@@ -206,6 +206,7 @@ const home = {
   "proof.eyebrow": "증거",
   "proof.title": "사용자 후기와 영상.",
   "proof.video": "YouTube 영상",
+  "proof.videoLanguage": "포르투갈어",
   "review.label": "사용자 후기",
   "review.stars": "5점 만점에 5점",
   "review.credit":

@@ -187,7 +187,7 @@ const home = {
   "limits.lede":
     "Os limites da própria conexão Bluetooth padrão são o preço de não ter nenhum servidor no meio. Nada aqui é escondido por ser inconveniente.",
   "limits.link":
-    "A conexão padrão é Bluetooth, então os dois lados precisam dele, e ele não alcança outro cômodo nem a internet. As conexões por Wi-Fi e USB são opcionais, e a parte do celular ainda não foi testada em aparelhos reais.",
+    "A conexão padrão é Bluetooth, então os dois lados precisam dele, e ele não alcança outro cômodo nem a internet. As conexões por Wi-Fi e USB são opcionais, testadas com um celular Android e um notebook Windows, não com um Mac nem um notebook Linux.",
   "limits.testing":
     "Mac e Linux ainda estão em testes. Use por sua conta e risco. A versão 5.0.0 foi testada em um celular Android e em um notebook Windows; os apps de Mac e Linux são verificados por testes automatizados no CI e não foram confirmados em um aparelho real, e a compilação arm64 do Linux nunca foi executada em um.",
   "limits.release":
@@ -207,6 +207,7 @@ const home = {
   "proof.eyebrow": "Provas",
   "proof.title": "A avaliação de um usuário e um vídeo.",
   "proof.video": "Vídeo no YouTube",
+  "proof.videoLanguage": "Em português",
   "review.label": "De um usuário",
   "review.stars": "5 de 5",
   "review.credit":

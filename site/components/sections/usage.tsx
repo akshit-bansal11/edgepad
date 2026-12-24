@@ -406,7 +406,7 @@ export function UsageSections({ lang }: { lang: Lang }) {
         <P>{md(t["docs.troubleshooting.macInputP"], {}, "plain")}</P>
 
         <Sub id="remove-edgepad">{t["docs.troubleshooting.removeHeading"]}</Sub>
-        <ul className="text-dim max-w-[68ch] list-disc space-y-2 pl-5 text-[0.9375rem] leading-relaxed">
+        <ul className="text-dim max-w-[68ch] list-disc space-y-2 ps-5 text-[0.9375rem] leading-relaxed">
           <li>{md(t["docs.troubleshooting.removeWindows"])}</li>
           <li>{md(t["docs.troubleshooting.removeMac"])}</li>
           <li>{md(t["docs.troubleshooting.removeLinux"])}</li>

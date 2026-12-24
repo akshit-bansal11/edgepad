@@ -11,7 +11,7 @@ const overview = {
   "docs.overview.p2":
     "Las alternativas son una app de mando que solo envía teclas multimedia, o una app de escritorio remoto que transmite toda la pantalla y pide una cuenta y un tiempo de respuesta de red para cambiar el volumen. Edgepad no es ninguna de las dos. El teléfono y la laptop se vinculan una vez, como lo hace un auricular, y después hablan directamente: sin cuenta, sin un servicio en medio que pueda ir lento o caerse.",
   "docs.overview.p3":
-    "El costo de la conexión predeterminada es el propio del Bluetooth. Ambos extremos lo necesitan, y no alcanza otra habitación ni internet. Las conexiones Wi-Fi y USB son opcionales, están desactivadas hasta que las actives en el menú de la laptop, y la mitad que corresponde al teléfono aún no se ha probado en dispositivos reales.",
+    "El costo de la conexión predeterminada es el propio del Bluetooth. Ambos extremos lo necesitan, y no alcanza otra habitación ni internet. Las conexiones Wi-Fi y USB son opcionales, están desactivadas hasta que las actives en el menú de la laptop, y se han probado con un teléfono Android y una laptop con Windows, no con una Mac ni con una laptop Linux.",
   "docs.overview.featuresHeading": "Lo que hace",
   "docs.overview.featureCornerRulersTitle": "Reglas de las esquinas",
   "docs.overview.featureCornerRulersBody":

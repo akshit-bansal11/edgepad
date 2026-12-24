@@ -187,7 +187,7 @@ const home = {
   "limits.lede":
     "Los límites propios de la conexión Bluetooth por defecto son el precio de no tener un servidor en medio. Aquí no se oculta nada porque resulte incómodo.",
   "limits.link":
-    "La conexión por defecto es Bluetooth, así que ambos extremos lo necesitan, y no llega a otra habitación ni a internet. Las conexiones Wi-Fi y USB son opcionales, y la parte del teléfono todavía no se ha probado en dispositivos reales.",
+    "La conexión por defecto es Bluetooth, así que ambos extremos lo necesitan, y no llega a otra habitación ni a internet. Las conexiones Wi-Fi y USB son opcionales, probadas con un teléfono Android y una laptop con Windows, no con una Mac ni con una laptop Linux.",
   "limits.testing":
     "Mac y Linux siguen en pruebas. Úsalos bajo tu propia responsabilidad. La versión 5.0.0 se probó en un teléfono Android y una laptop con Windows; las apps de Mac y Linux se comprueban con pruebas automatizadas en CI y no están confirmadas en un equipo real, y la compilación de Linux arm64 nunca se ha ejecutado en uno.",
   "limits.release":
@@ -207,6 +207,7 @@ const home = {
   "proof.eyebrow": "Pruebas",
   "proof.title": "La opinión de un usuario y un vídeo.",
   "proof.video": "Vídeo en YouTube",
+  "proof.videoLanguage": "En portugués",
   "review.label": "De un usuario",
   "review.stars": "5 de 5",
   "review.credit":

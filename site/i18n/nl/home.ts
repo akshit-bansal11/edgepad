@@ -187,7 +187,7 @@ const home = {
   "limits.lede":
     "De eigen beperkingen van de standaard Bluetooth-verbinding zijn de prijs voor het ontbreken van een server ertussen. Niets hier wordt verzwegen omdat het ongemakkelijk is.",
   "limits.link":
-    "De standaardverbinding is Bluetooth, dus beide kanten hebben het nodig en het reikt niet tot een andere kamer of over internet. Wi-Fi- en USB-verbindingen zijn optioneel, en het telefoongedeelte ervan is nog niet op echte apparaten getest.",
+    "De standaardverbinding is Bluetooth, dus beide kanten hebben het nodig en het reikt niet tot een andere kamer of over internet. Wi-Fi- en USB-verbindingen zijn optioneel, getest met één Android-telefoon en één Windows-laptop, niet met een Mac- of Linux-laptop.",
   "limits.testing":
     "Mac en Linux worden nog getest. Gebruik ze op eigen risico. 5.0.0 is getest op een Android-telefoon en een Windows-laptop; de Mac- en Linux-apps zijn gecontroleerd door geautomatiseerde tests in CI en niet bevestigd op een apparaat, en de Linux arm64-build is nog nooit op een apparaat uitgevoerd.",
   "limits.release":
@@ -207,6 +207,7 @@ const home = {
   "proof.eyebrow": "Bewijs",
   "proof.title": "De recensie van een gebruiker en een video.",
   "proof.video": "Video op YouTube",
+  "proof.videoLanguage": "In het Portugees",
   "review.label": "Van een gebruiker",
   "review.stars": "5 van de 5",
   "review.credit":

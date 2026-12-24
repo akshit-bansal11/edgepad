@@ -11,7 +11,7 @@ const overview = {
   "docs.overview.p2":
     "常见替代方案要么是只能发媒体键的遥控应用，要么是串流整个屏幕、需要账号且调个音量都要绕一圈网络的远程桌面应用。Edgepad 两者都不是。手机和电脑像耳机一样配对一次，之后就直连通信：无需账号，也没有会变慢或宕机的中间服务。",
   "docs.overview.p3":
-    "默认连接的代价来自蓝牙本身：两端都需要支持蓝牙，且无法跨房间远距离或经由互联网连接。Wi-Fi 和 USB 连接是可选的，在电脑菜单中开启前保持关闭，且手机端这两项功能尚未在真机上测试。",
+    "默认连接的代价来自蓝牙本身：两端都需要支持蓝牙，且无法跨房间远距离或经由互联网连接。Wi-Fi 和 USB 连接是可选的，在电脑菜单中开启前保持关闭，目前已用一部 Android 手机和一台 Windows 电脑测试过，尚未在 Mac 或 Linux 电脑上测试。",
   "docs.overview.featuresHeading": "功能一览",
   "docs.overview.featureCornerRulersTitle": "边角标尺",
   "docs.overview.featureCornerRulersBody":

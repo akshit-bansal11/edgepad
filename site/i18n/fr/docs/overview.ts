@@ -11,7 +11,7 @@ const overview = {
   "docs.overview.p2":
     "Les solutions de rechange sont une appli de télécommande qui n'envoie que des touches média, ou une appli de bureau à distance qui diffuse tout l'écran et réclame un compte et un aller-retour réseau pour changer le volume. Edgepad n'est ni l'une ni l'autre. Le téléphone et l'ordinateur s'associent une fois, comme un casque, et ensuite ils se parlent directement : pas de compte, pas de service entre les deux qui puisse être lent ou en panne.",
   "docs.overview.p3":
-    "La connexion par défaut coûte ce que coûte le Bluetooth : les deux bouts en ont besoin, et elle ne porte ni jusqu'à une autre pièce ni jusqu'à Internet. Les connexions Wi-Fi et USB sont facultatives, désactivées tant que vous ne les activez pas dans le menu de l'ordinateur, et la part qui revient au téléphone n'a pas encore été essayée sur de vrais appareils.",
+    "La connexion par défaut coûte ce que coûte le Bluetooth : les deux bouts en ont besoin, et elle ne porte ni jusqu'à une autre pièce ni jusqu'à Internet. Les connexions Wi-Fi et USB sont facultatives, désactivées tant que vous ne les activez pas dans le menu de l'ordinateur, et elles ont été essayées avec un téléphone Android et un ordinateur portable Windows, pas avec un Mac ni un portable Linux.",
   "docs.overview.featuresHeading": "Ce qu'il fait",
   "docs.overview.featureCornerRulersTitle": "Règles d'angle",
   "docs.overview.featureCornerRulersBody":

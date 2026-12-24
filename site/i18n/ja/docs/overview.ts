@@ -11,7 +11,7 @@ const overview = {
   "docs.overview.p2":
     "代わりになるのは、メディアキーを送るだけのリモートアプリか、画面全体をストリーミングし、音量を変えるのにアカウントとネットワークの往復を必要とするリモートデスクトップアプリです。Edgepadはどちらでもありません。スマホとノートPCはヘッドセットのように一度ペアリングすれば、あとは直接やり取りします。アカウントは不要で、遅くなったり停止したりする中間サービスもありません。",
   "docs.overview.p3":
-    "既定のリンクの代償は、Bluetooth自体のものです。両端にBluetoothが必要で、別の部屋やインターネットには届きません。Wi-FiおよびUSB接続は任意で、ノートPCのメニューでオンにするまでオフのままで、そのうちのスマホ側は実機ではまだ試されていません。",
+    "既定のリンクの代償は、Bluetooth自体のものです。両端にBluetoothが必要で、別の部屋やインターネットには届きません。Wi-FiおよびUSB接続は任意で、ノートPCのメニューでオンにするまでオフのままで、Androidスマホ1台とWindowsノートPC1台では試していますが、MacやLinuxのノートPCでは試していません。",
   "docs.overview.featuresHeading": "できること",
   "docs.overview.featureCornerRulersTitle": "コーナーの目盛り",
   "docs.overview.featureCornerRulersBody":

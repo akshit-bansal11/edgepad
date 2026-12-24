@@ -185,7 +185,7 @@ const home = {
   "limits.lede":
     "The default Bluetooth link's own limits are the price of having no server in the middle. Nothing here is hidden because it is inconvenient.",
   "limits.link":
-    "The default link is Bluetooth, so both ends need it, and it does not reach another room or the internet. Wi-Fi and USB connections are optional, and the phone’s half of them has not been tried on real devices yet.",
+    "The default link is Bluetooth, so both ends need it, and it does not reach another room or the internet. Wi-Fi and USB connections are optional, tried with one Android phone and one Windows laptop, not with a Mac or Linux laptop.",
   "limits.testing":
     "Mac and Linux are still in testing. Please use them at your own risk. 5.0.0 was tried on an Android phone and a Windows laptop; the Mac and Linux apps are checked by automated tests in CI and are not confirmed on a device, and the Linux arm64 build has never been run on one.",
   "limits.release":
@@ -205,6 +205,7 @@ const home = {
   "proof.eyebrow": "Proof",
   "proof.title": "A user's review and a video.",
   "proof.video": "Video on YouTube",
+  "proof.videoLanguage": "In Portuguese",
   "review.label": "From a user",
   "review.stars": "5 out of 5",
   "review.credit":

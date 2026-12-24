@@ -1,12 +1,13 @@
 import { Languages } from "lucide-react";
+import { EscapeDetails } from "@/components/escape-details";
 import { getDictionary } from "@/i18n/dictionaries";
 import { LANGUAGES, type Lang, PUBLISHED } from "@/i18n/languages";
 import { type LocalizedPath, localeHref } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 
 /**
- * The language switcher: a native <details> of plain links, so it needs no script and
- * works from the keyboard. Each name is written in its own language. Renders nothing
+ * The language switcher: a native <details> of plain links, so it opens with no script and
+ * works from the keyboard; the script only adds Escape. Each name is written in its own language. Renders nothing
  * while only English is published. Plain <a>, because each language is its own root
  * layout and so a full page load.
  */
@@ -26,7 +27,7 @@ export function LanguageMenu({
   const label = getDictionary(lang)["language.label"];
 
   return (
-    <details className={cn("relative", className)}>
+    <EscapeDetails className={cn("relative", className)}>
       <summary className="press bg-faint text-foreground flex h-11 min-w-11 cursor-pointer list-none items-center justify-center gap-1.5 rounded-full px-3 text-[0.9375rem] font-bold [&::-webkit-details-marker]:hidden">
         <Languages aria-hidden className="size-4" />
         <span className="sr-only">{label}: </span>
@@ -52,6 +53,6 @@ export function LanguageMenu({
           </li>
         ))}
       </ul>
-    </details>
+    </EscapeDetails>
   );
 }

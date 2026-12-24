@@ -11,7 +11,7 @@ const overview = {
   "docs.overview.p2":
     "As alternativas são um app de controle remoto que só envia teclas de mídia, ou um app de área de trabalho remota que transmite a tela inteira e exige uma conta e um tempo de resposta pela rede para mudar o volume. O Edgepad não é nenhum dos dois. O celular e o notebook fazem o pareamento uma vez, como um fone faz, e depois disso falam direto: sem conta, sem serviço no meio que possa ficar lento ou fora do ar.",
   "docs.overview.p3":
-    "O custo do vínculo padrão é o do próprio Bluetooth. As duas pontas precisam dele, e ele não alcança outro cômodo nem a internet. As Conexões Wi-Fi e USB são opcionais, desligadas até você ativá-las no menu do notebook, e a metade delas no celular ainda não foi testada em aparelhos reais.",
+    "O custo do vínculo padrão é o do próprio Bluetooth. As duas pontas precisam dele, e ele não alcança outro cômodo nem a internet. As Conexões Wi-Fi e USB são opcionais, desligadas até você ativá-las no menu do notebook, e foram testadas com um celular Android e um notebook Windows, não com um Mac nem um notebook Linux.",
   "docs.overview.featuresHeading": "O que ele faz",
   "docs.overview.featureCornerRulersTitle": "Réguas dos cantos",
   "docs.overview.featureCornerRulersBody":

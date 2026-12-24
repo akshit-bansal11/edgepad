@@ -82,7 +82,7 @@ const install = {
     "El teléfono recuerda la laptop y se reconecta cuando se abre la app. Si la conexión se cae después de un saludo inicial completo, el teléfono reintenta hasta diez veces, con dos segundos de diferencia, y lo dice; un botón **Dejar de intentar** lo termina antes. Desconectar a propósito no reintenta. El teléfono sigue conectado a cada laptop que conectes y tú eliges cuál controlas; con Seguir conectado activado, una notificación mantiene la conexión y sigue reintentando con «Reconectando con NOMBRE…» mientras Edgepad está minimizada. Compartir portapapeles empieza desactivado y Seguir conectado empieza activado; ambos se muestran en el primer arranque.",
   "docs.install.wifiHeading": "Conexiones Wi-Fi y USB",
   "docs.install.wifiIntro":
-    "Opcionales, desactivadas hasta que las actives. La mitad del teléfono de Wi-Fi y USB aún no se ha probado en teléfonos reales, así que cuenta con asperezas.",
+    "Opcionales, desactivadas hasta que las actives. Wi-Fi y USB se han probado con un teléfono Android y una laptop con Windows, no con una Mac ni con una laptop Linux, así que allí cuenta con asperezas.",
   "docs.install.wifiStep1":
     "En la laptop, activa **Conexiones Wi-Fi y USB** en el menú del área de notificaciones (en un Mac, **Conexiones Wi-Fi**; ahí no se admite USB). En el primer arranque, la laptop pregunta **¿Dejar que los teléfonos encuentren esta laptop?**: elige **Permitir**.",
   "docs.install.wifiStep2":

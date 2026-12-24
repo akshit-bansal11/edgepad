@@ -22,7 +22,7 @@ export function CodeBlock({
   const t = getDocs(lang);
   return (
     <figure className="bg-card shadow-card overflow-hidden rounded-[var(--radius-card)]">
-      <figcaption className="border-line flex items-center justify-between gap-3 border-b py-1.5 pr-1.5 pl-4">
+      <figcaption className="border-line flex items-center justify-between gap-3 border-b py-1.5 ps-4 pe-1.5">
         <span className="truncate text-[0.8125rem] font-bold">{title}</span>
         <CopyButton
           text={code}

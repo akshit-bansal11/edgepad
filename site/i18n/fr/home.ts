@@ -187,7 +187,7 @@ const home = {
   "limits.lede":
     "Les limites propres à la connexion Bluetooth par défaut sont le prix à payer pour n’avoir aucun serveur entre les deux. Rien ici n’est caché parce que ce serait gênant.",
   "limits.link":
-    "La connexion par défaut est le Bluetooth, donc les deux appareils doivent en disposer, et elle ne porte ni dans une autre pièce ni par Internet. Les connexions Wi-Fi et USB sont facultatives, et leur partie téléphone n’a pas encore été testée sur de vrais appareils.",
+    "La connexion par défaut est le Bluetooth, donc les deux appareils doivent en disposer, et elle ne porte ni dans une autre pièce ni par Internet. Les connexions Wi-Fi et USB sont facultatives, testées avec un téléphone Android et un ordinateur portable Windows, pas avec un Mac ni un portable Linux.",
   "limits.testing":
     "Mac et Linux sont encore en phase de test. Utilisez-les à vos risques et périls. La version 5.0.0 a été testée sur un téléphone Android et un ordinateur Windows ; les applis Mac et Linux sont vérifiées par des tests automatisés en CI et ne sont pas confirmées sur un appareil, et la version Linux arm64 n’y a jamais été exécutée.",
   "limits.release":
@@ -207,6 +207,7 @@ const home = {
   "proof.eyebrow": "Preuves",
   "proof.title": "L’avis d’un utilisateur et une vidéo.",
   "proof.video": "Vidéo sur YouTube",
+  "proof.videoLanguage": "En portugais",
   "review.label": "Avis d’un utilisateur",
   "review.stars": "5 sur 5",
   "review.credit":

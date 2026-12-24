@@ -295,6 +295,27 @@ try {
             });
           })()`,
         );
+        await page.until(
+          `Escape closing the language menu ${what}`,
+          `(() => {
+            const menu = document.querySelector("details[open]");
+            if (!menu) return true;
+            const link = menu.querySelector("a[hreflang]");
+            link.focus();
+            link.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+            return !menu.open && document.activeElement === menu.querySelector("summary");
+          })()`,
+        );
+        if (!path.endsWith("/docs")) {
+          await page.until(
+            `the Proof section fitting ${what}`,
+            `[...document.querySelectorAll("#proof, #proof *:not(.sr-only)")].length > 1 &&
+              [...document.querySelectorAll("#proof, #proof [data-slot=card]")].every((each) => {
+                const box = each.getBoundingClientRect();
+                return box.left >= 0 && box.right <= ${width};
+              })`,
+          );
+        }
         await page.evaluate(
           `document.querySelectorAll("details[open]").forEach((each) => { each.open = false; })`,
         );

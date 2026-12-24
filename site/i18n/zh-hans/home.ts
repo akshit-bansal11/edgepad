@@ -182,7 +182,7 @@ const home = {
   "limits.lede":
     "没有中转服务器，代价就是必须受限于默认蓝牙连接本身的物理限制。这里不会因为不好听就藏着掖着。",
   "limits.link":
-    "默认通过蓝牙连接，因此两端都必须有蓝牙，也无法跨房间或跨互联网使用。Wi-Fi 和 USB 连接为可选项，其中手机端部分尚未在真机上实测过。",
+    "默认通过蓝牙连接，因此两端都必须有蓝牙，也无法跨房间或跨互联网使用。Wi-Fi 和 USB 连接为可选项，已用一部 Android 手机和一台 Windows 笔记本实测过，尚未在 Mac 或 Linux 笔记本上测试。",
   "limits.testing":
     "Mac 和 Linux 版本仍在测试中，请自行评估风险后使用。5.0.0 版本已在 Android 手机和 Windows 电脑上实测；Mac 和 Linux 应用通过了 CI 自动化测试，但尚未在真机上确认，其中 Linux arm64 构建版本也从未在实机上运行过。",
   "limits.release":
@@ -202,6 +202,7 @@ const home = {
   "proof.eyebrow": "实证",
   "proof.title": "一条用户评价和一段视频。",
   "proof.video": "YouTube 视频",
+  "proof.videoLanguage": "葡萄牙语",
   "review.label": "用户评价",
   "review.stars": "满分 5 星",
   "review.credit": "{author}，日常用户，来自 GitHub，已获授权分享。{source}",

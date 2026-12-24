@@ -11,7 +11,7 @@ const overview = {
   "docs.overview.p2":
     "Le alternative sono un’app telecomando che invia solo i tasti dei media, oppure un’app di desktop remoto che trasmette l’intero schermo e pretende un account e un’andata e ritorno in rete per cambiare il volume. Edgepad non è nessuna delle due. Il telefono e il portatile si associano una volta, come fa un auricolare, e dopo parlano direttamente: nessun account, nessun servizio in mezzo che possa essere lento o non disponibile.",
   "docs.overview.p3":
-    "Il prezzo del collegamento predefinito è quello del Bluetooth stesso. Servono entrambe le estremità, e non arriva in un’altra stanza né su internet. Le connessioni Wi-Fi e USB sono facoltative, disattivate finché non le attivi nel menu del portatile, e la parte del telefono non è ancora stata provata su dispositivi reali.",
+    "Il prezzo del collegamento predefinito è quello del Bluetooth stesso. Servono entrambe le estremità, e non arriva in un’altra stanza né su internet. Le connessioni Wi-Fi e USB sono facoltative, disattivate finché non le attivi nel menu del portatile, e sono state provate con un telefono Android e un portatile Windows, non con un Mac né con un portatile Linux.",
   "docs.overview.featuresHeading": "Cosa fa",
   "docs.overview.featureCornerRulersTitle": "Righelli agli angoli",
   "docs.overview.featureCornerRulersBody":

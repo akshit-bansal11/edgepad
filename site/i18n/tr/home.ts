@@ -187,7 +187,7 @@ const home = {
   "limits.lede":
     "Varsayılan Bluetooth bağlantısının kendi sınırları, arada sunucu olmamasının bedelidir. Rahatsız edici diye burada hiçbir şey gizlenmez.",
   "limits.link":
-    "Varsayılan bağlantı Bluetooth’tur, bu nedenle iki uçta da olması gerekir ve başka bir odaya ya da internete ulaşmaz. Wi-Fi ve USB bağlantıları isteğe bağlıdır ve bunların telefon tarafı henüz gerçek cihazlarda denenmemiştir.",
+    "Varsayılan bağlantı Bluetooth’tur, bu nedenle iki uçta da olması gerekir ve başka bir odaya ya da internete ulaşmaz. Wi-Fi ve USB bağlantıları isteğe bağlıdır ve bir Android telefon ile bir Windows bilgisayarda denenmiştir; Mac veya Linux bilgisayarda denenmemiştir.",
   "limits.testing":
     "Mac ve Linux sürümleri hâlâ test aşamasındadır. Lütfen kendi sorumluluğunuzda kullanın. 5.0.0 sürümü bir Android telefon ve bir Windows bilgisayarda denenmiştir; Mac ve Linux uygulamaları CI’daki otomatik testlerle doğrulanmıştır ancak gerçek bir cihazda onaylanmamıştır ve Linux arm64 derlemesi hiçbir cihazda çalıştırılmamıştır.",
   "limits.release":
@@ -207,6 +207,7 @@ const home = {
   "proof.eyebrow": "Kanıt",
   "proof.title": "Bir kullanıcının yorumu ve bir video.",
   "proof.video": "YouTube’da video",
+  "proof.videoLanguage": "Portekizce",
   "review.label": "Bir kullanıcıdan",
   "review.stars": "5 üzerinden 5",
   "review.credit":

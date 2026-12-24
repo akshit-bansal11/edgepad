@@ -83,7 +83,7 @@ const install = {
     "De telefoon onthoudt de laptop en maakt opnieuw verbinding wanneer de app opent. Als de verbinding wegvalt na een voltooide handshake, probeert de telefoon het tot tien keer opnieuw, met twee seconden ertussen, en zegt dat; een knop **Stoppen met proberen** maakt er eerder een eind aan. Bij opzettelijk verbreken wordt niet opnieuw geprobeerd. De telefoon blijft verbonden met elke laptop waarmee je verbinding maakt, en je kiest welke je bedient; met Verbonden blijven aan houdt een melding de verbinding vast, en blijft hij het opnieuw proberen met “Opnieuw verbinden met NAME…”, terwijl Edgepad is geminimaliseerd. Klembord delen staat standaard uit en Verbonden blijven staat standaard aan; beide worden bij de eerste start getoond.",
   "docs.install.wifiHeading": "Wi-Fi- en USB-verbindingen",
   "docs.install.wifiIntro":
-    "Optioneel, uit tot je ze aanzet. De telefoonkant van Wi-Fi en USB is nog niet op echte telefoons geprobeerd, dus verwacht ruwe kantjes.",
+    "Optioneel, uit tot je ze aanzet. Wi-Fi en USB zijn geprobeerd met één Android-telefoon en één Windows-laptop, niet met een Mac- of Linux-laptop, dus verwacht daar ruwe kantjes.",
   "docs.install.wifiStep1":
     "Zet op de laptop **Wi-Fi- en USB-verbindingen** aan in het meldingsgebiedmenu (op een Mac **Wifi-verbindingen**; USB wordt daar niet ondersteund). Bij de eerste start vraagt de laptop **Telefoons deze laptop laten vinden?**: kies **Toestaan**.",
   "docs.install.wifiStep2":

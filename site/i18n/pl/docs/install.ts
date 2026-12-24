@@ -83,7 +83,7 @@ const install = {
     "Telefon zapamiętuje laptop i łączy się ponownie po otwarciu aplikacji. Jeśli połączenie zerwie się po zakończonym uzgodnieniu połączenia, telefon ponawia próbę do dziesięciu razy co dwie sekundy i informuje o tym; przycisk **Przestań próbować** kończy próby wcześniej. Celowe rozłączenie nie uruchamia ponawiania. Telefon pozostaje połączony z każdym połączonym laptopem, a Ty wybierasz, którym sterujesz; gdy opcja „Utrzymuj połączenie w tle” jest włączona, powiadomienie utrzymuje połączenie i ponawia je z komunikatem „Ponowne łączenie z: NAME…”, gdy Edgepad jest zminimalizowany. Udostępnianie schowka jest domyślnie wyłączone, a utrzymywanie połączenia w tle jest domyślnie włączone; obie opcje pojawiają się przy pierwszym uruchomieniu.",
   "docs.install.wifiHeading": "Połączenia Wi-Fi i USB",
   "docs.install.wifiIntro":
-    "Opcjonalne, domyślnie wyłączone. Połowa obsługi Wi-Fi i USB na telefonie nie była jeszcze testowana na prawdziwych telefonach, więc spodziewaj się niedociągnięć.",
+    "Opcjonalne, domyślnie wyłączone. Wi-Fi i USB sprawdzono z jednym telefonem z Androidem i jednym laptopem z Windows, nie z komputerem Mac ani laptopem z Linuksem, więc tam spodziewaj się niedociągnięć.",
   "docs.install.wifiStep1":
     "Na laptopie włącz **Połączenia Wi-Fi i USB** w menu w obszarze powiadomień (na Macu **Połączenia Wi-Fi**; USB nie jest tam obsługiwane). Przy pierwszym uruchomieniu laptop zapyta **Pozwolić telefonom znajdować ten laptop?**: wybierz **Zezwól**.",
   "docs.install.wifiStep2":
