@@ -24,7 +24,10 @@ class ModeLineTest {
         for (file in files) {
             val modes = line.findAll(file.readText()).toList()
             assertEquals(file.path, 6, modes.size)
-            for (mode in modes) assertEquals("${file.path} ${mode.groupValues[1]}", 2, mode.groupValues[2].split(" · ").size)
+            for (mode in modes) {
+                val (name, text) = mode.destructured
+                assertEquals("${file.path} $name", 2, text.split(" · ").size)
+            }
         }
     }
 }

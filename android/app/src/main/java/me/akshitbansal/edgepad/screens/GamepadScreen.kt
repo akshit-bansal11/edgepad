@@ -133,7 +133,8 @@ class GamepadScreen(
         private val onPill: () -> Unit,
     ) : View(context) {
         /** Android lint requires a (Context) constructor on every custom View; nothing inflates this one. */
-        constructor(context: Context) : this(context, GamepadLayout("", emptyList()), null, false, { _, _ -> }, { }, { })
+        constructor(context: Context) :
+            this(context, GamepadLayout("", emptyList()), null, false, { _, _ -> }, { }, { })
 
         private val density = resources.displayMetrics.density
         private val palette = Palette.of(context)
