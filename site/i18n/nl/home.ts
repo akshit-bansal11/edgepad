@@ -1,0 +1,246 @@
+import type en from "../en/home";
+
+/** The landing page, its demo video and its two figures. */
+const home = {
+  "hero.pill": "Telefoon · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
+  "hero.title": "Je laptop, vanaf de andere kant van de kamer.",
+  "hero.lede":
+    "Edgepad maakt van een Android-telefoon een touchpad, een media-afstandsbediening en een bedieningspaneel voor een Windows-, Mac- of Linux-laptop, via een rechtstreekse Bluetooth-verbinding zonder iets ertussen; Wi-Fi en USB zijn optioneel. De twee koppelen één keer, net als een headset, en praten daarna rechtstreeks met elkaar.",
+  "hero.download": "Download",
+  "hero.docs": "Lees de documentatie",
+  "hero.source": "Broncode",
+  "hero.without": "Wat het niet nodig heeft",
+  "hero.noAccount": "Geen account",
+  "hero.noServer": "Geen server",
+  "hero.noTelemetry": "Geen telemetrie",
+  "hero.mit": "MIT-licentie",
+
+  "facts.transport": "Verbinding",
+  "facts.transportValue": "Bluetooth, Wi-Fi en USB",
+  "facts.protocol": "Protocol",
+  "facts.protocolValue": "Versie {protocol}",
+  "facts.phone": "Telefoon",
+  "facts.phoneValue": "Kotlin, Android 10+",
+  "facts.laptop": "Laptop",
+  "facts.laptopValue": "Windows, Mac en Linux",
+
+  "demo.eyebrow": "Demo, 2:35",
+  "demo.title": "Elke functie, in minder dan drie minuten.",
+  "demo.captions": "Engels (gelijk aan de ondertiteling in beeld)",
+  "demo.fallback": "Demovideo downloaden",
+  "demo.chaptersNav": "Demohoofdstukken",
+  "demo.chapters": "Hoofdstukken",
+  "demo.download": "Download de demo (MP4, 13 MB)",
+  "demo.chapter.what": "Wat het is",
+  "demo.chapter.surface": "Het bedieningsvlak",
+  "demo.chapter.type": "Typen en afspelen",
+  "demo.chapter.present": "Presenteren en vastleggen",
+  "demo.chapter.move": "Dingen verplaatsen",
+  "demo.chapter.developers": "Voor ontwikkelaars",
+  "demo.chapter.small": "Kleine details",
+  "demo.chapter.straight": "Eerlijk verhaal",
+  "demo.chapter.next": "Verder",
+  "demo.chapter.get": "Downloaden",
+
+  "setup.eyebrow": "Opstelling van de ontwikkelaar",
+  "setup.title": "Het bureau waar Edgepad wordt gebouwd.",
+  "setup.lede":
+    "De telefoon staat in de sleuf van het toetsenbord met het volume, het nummer dat speelt, de belasting van de laptop, de netwerksnelheid en de AI-gebruikslimieten op één scherm.",
+  "setup.deskAlt":
+    "Een donker bureau met een monitor, een laptop, een toetsenbord en een muis. Een telefoon met Edgepad staat in de sleuf boven het toetsenbord.",
+  "setup.phoneAlt":
+    "De telefoon van dichtbij, met de hoekregelaars van Edgepad, de klok, gebruiksringen, netwerksnelheid, CPU- en geheugenringen en mediaknoppen.",
+  "setup.screenAlt":
+    "Een schermafbeelding van hetzelfde Edgepad-scherm: volume 35, regelaars voor zoom, apps en tabbladen in de hoeken en een nummer dat in het midden speelt.",
+
+  "features.eyebrow": "Wat het doet",
+  "features.title": "Het hele telefoonscherm is het bedieningsvlak.",
+  "features.lede":
+    "Een aanraking wordt ingedeeld op de plek waar hij begint: binnen een hoekzone hoort hij zolang je vinger op het scherm ligt bij die regelaar, op een media-onderdeel of een knop bovenaan is het een druk op een knop, en overal elders is het het touchpad.",
+  "features.more": "Meer functies",
+  "feature.dials.title": "Hoekregelaars",
+  "feature.dials.body":
+    "Schuif langs een schaal in een van de hoeken om volume, helderheid, zoom en meer aan te passen. Met de klok mee verhoogt de waarde.",
+  "feature.trackpad.title": "Touchpad",
+  "feature.trackpad.body":
+    "Alles tussen de hoeken verplaatst de aanwijzer. Eén vinger klikt, twee scrollen en rechtsklikken, drie en vier doen wat jij toewijst.",
+  "feature.media.title": "Media",
+  "feature.media.body":
+    "Zie wat er speelt en waar het nummer is. Vorige, afspelen/pauzeren en volgende staan waar jij ze zet. Als er meer dan één speler openstaat, veeg je over de kaart om te wisselen.",
+  "feature.keyboard.title": "Toetsenbord",
+  "feature.keyboard.body":
+    "Een volledig schermtoetsenbord. Houd de modificatietoetsen ingedrukt of tik erop. Het opent liggend.",
+  "feature.files.title": "Bestanden verzenden",
+  "feature.files.body":
+    "Zet een bestand of een map beide kanten op, zonder limiet via Wi-Fi en USB en tot 2 GB via Bluetooth, vanuit Bediening › Bestand verzenden, het deelmenu of het meldingsgebied en Verzenden naar op de laptop. Meerdere bestanden gaan één voor één en een onderbroken overdracht wordt hervat.",
+  "feature.presenter.title": "Presentator en laserpen",
+  "feature.presenter.body":
+    "Volgende en vorige dia vanaf de telefoon, ook met de volumeknoppen. Het laserveld tekent een rode stip op de laptop en laat niets achter.",
+  "feature.stats.title": "Statistieken",
+  "feature.stats.body":
+    "Bediening › Statistieken toont de processor, het geheugen, de schijven en de accu van een laptop of deze telefoon, plus de netwerksnelheid en een snelheidstest die je zelf start. Zet Systeemstatistieken aan in het venster Integraties op de laptop.",
+  "feature.history.title": "Klembordhistorie",
+  "feature.history.body":
+    "De laatste kopieën van de laptop en de telefoon. Tik op een item om het opnieuw te versturen. Windows heeft ook een klembordpaneel via Win+Alt+V.",
+  "feature.overlays.title": "Overlays",
+  "feature.overlays.body":
+    "Klok, statistieken, netwerk en nu aan het spelen staan achter het touchpad en vangen nooit een aanraking op, elk in 10 of meer stijlen. Instellingen voor bedieningsvlak › Weergave › Overlays.",
+  "feature.profiles.title": "App-profielen",
+  "feature.profiles.body":
+    "Regelaars en gebaren schakelen mee met de app die op de laptop vooraan staat. Staat standaard uit. Windows, Mac en Linux met X11.",
+  "feature.airMouse.title": "Luchtmuis",
+  "feature.airMouse.body":
+    "Kantel de telefoon om de aanwijzer te verplaatsen terwijl een vinger op het touchpad rust. Het stopt zodra je je vinger optilt.",
+  "feature.floating.title": "Zwevende draaiknoppen",
+  "feature.floating.body":
+    "Houd de regelaars over andere apps op de telefoon heen. Vereist Androids toestemming om over andere apps te tekenen en Verbonden blijven.",
+  "feature.power.title": "Voeding",
+  "feature.power.body":
+    "Vergrendel, zet in slaapstand of in sluimerstand, start opnieuw op of sluit de laptop af vanuit het pop-upvenster Bediening. Opnieuw opstarten en afsluiten wachten 60 seconden en je kunt annuleren op de telefoon of de laptop. Elke laptop toont alleen wat hij kan.",
+  "feature.tile.title": "Tegel in Snelle instellingen",
+  "feature.tile.body":
+    "Een tegel in de Snelle instellingen van Android en knoppen voor afspelen/pauzeren en volume in de melding van Verbonden blijven.",
+  "feature.update.title": "Ter plekke bijwerken",
+  "feature.update.body":
+    "De telefoon biedt Later en Deze versie overslaan. Windows, Mac en Linux controleren een ondertekende lijst met bestandshashes voordat ze zichzelf vervangen.",
+  "feature.notifications.title": "Laptopmeldingen",
+  "feature.notifications.body":
+    "Toon de meldingen van de laptop op de telefoon. Staat standaard uit, en voorlopig alleen voor Linux.",
+  "feature.ai.title": "Voor ontwikkelaars: AI-scherm",
+  "feature.ai.body":
+    "Optioneel, staat uit tot je het koppelt in het venster Integraties op de laptop. Bekijk limieten en uitgaven voor Claude Code-, Codex-, Gemini CLI- en OpenCode-sessies en keur hun verzoeken goed vanaf de telefoon.",
+  "feature.uses.title": "Wat Edgepad gebruikt",
+  "feature.uses.body":
+    "Een pagina met elke toestemming die de apps vragen en elke netwerkbestemming, en waarvoor ze dienen. Instellingen › Over en updates.",
+  "feature.gamepad.title": "Gamepad",
+  "feature.gamepad.body":
+    "Speel games vanaf de andere kant van de kamer. Met ViGEmBus op Windows is het een echte Xbox-controller; zonder ViGEmBus stuurt hij toetsaanslagen en geeft hij dat aan.",
+  "feature.bindings.title": "Jouw pad, jouw toewijzingen",
+  "feature.bindings.body":
+    "Plaats, schaal, label en wijs elke knop of stick toe. Indelingen worden per spel bewaard.",
+  "feature.shapes.title": "Vormen",
+  "feature.shapes.body":
+    "Houd ingedrukt en teken daarna een vorm om een actie of een macro uit te voeren. Een streek die nergens bij past, doet niets.",
+  "feature.macros.title": "Macro’s",
+  "feature.macros.body":
+    "Knoppen die een app, een document, een map of een webadres openen, een sneltoets indrukken, tekst typen of een opdracht uitvoeren. Groepeer ze in mappen, of maak van een map een scène die al zijn apps met één tik opent. Jij kiest ze op de laptop; de telefoon drukt ze alleen in.",
+  "feature.annotate.title": "Annoteren en ondertekenen",
+  "feature.annotate.body":
+    "Teken op het laptopscherm met de telefoon als pen, wis, of wijs aan met een vervagende laserpen over een afbeelding van het scherm. Of onderteken en sla een transparante PNG op.",
+  "feature.capture.title": "Vastleggen",
+  "feature.capture.body":
+    "Maak een schermafbeelding of start een opname met de eigen sneltoets van de laptop en sleep het gebied uit vanaf de telefoon.",
+  "feature.clipboard.title": "Klembord delen",
+  "feature.clipboard.body":
+    "Kopieer op de ene, plak op de andere: tekst en afbeeldingen. Staat uit tot je het kiest bij het eerste gebruik.",
+  "feature.laptops.title": "Meerdere laptops",
+  "feature.laptops.body":
+    "Blijf met meer dan één laptop verbonden en wissel met de regelaar Laptop wisselen.",
+  "feature.connected.title": "Verbonden blijven",
+  "feature.connected.body":
+    "Een melding houdt de verbinding open terwijl Edgepad geminimaliseerd is. Staat standaard aan; zet het uit in Instellingen.",
+  "feature.security.title": "Beveiligingsniveaus en een pincode",
+  "feature.security.body":
+    "Vertrouw een telefoon eenmalig, of vraag ook om een pincode: eenmalig per telefoon, of bij elke verbinding.",
+  "feature.live.title": "Live status",
+  "feature.live.body":
+    "De regelaars tonen het echte volume, de dempstatus en de helderheid van de laptop, en volgen wijzigingen die op de laptop worden gemaakt.",
+
+  "how.eyebrow": "Hoe het werkt",
+  "how.title": "Twee programma’s, één naad, niets ertussen.",
+  "how.lede":
+    "De alternatieven zijn een afstandsbedieningsapp die alleen mediatoetsen stuurt, of een app voor extern bureaublad die het hele scherm streamt en een account en een omweg over het netwerk vraagt om het volume aan te passen. Edgepad is geen van beide.",
+  "how.pair.title": "Koppel één keer, net als een headset",
+  "how.pair.body":
+    "Koppel de telefoon in de eigen Bluetooth-instellingen van de laptop en bevestig de code aan beide kanten. Er is geen account. Wi-Fi en USB zijn optioneel, staan uit tot je ze aanzet in het menu van de laptop en gebruiken een eenmalige koppelcode. De laptop vraagt één keer NAAM vertrouwen?; je kunt een telefoon later vergeten in Beveiliging….",
+  "how.send.title": "De telefoon stuurt aanrakingen, de laptop handelt",
+  "how.send.body":
+    "De telefoon zet een aanraking om in een klein bericht zoals verplaatsen, klikken of scrollen. De laptop bepaalt wat elk bericht doet, zodat een telefoon om een actie kan vragen maar er nooit zelf een kan verzinnen. Een gekoppelde telefoon is een vertrouwd invoerapparaat: vertrouw alleen je eigen telefoon.",
+  "how.report.title": "De laptop meldt terug",
+  "how.report.body":
+    "Volume, helderheid en wat er speelt komen terug, zodat de regelaars gelijk blijven lopen met de laptop. De details van het protocol staan in de documentatie.",
+  "how.transport.title": "De verbinding",
+  "how.transport.body":
+    "Standaard Bluetooth Classic RFCOMM: een geordende, versleutelde bytestream tussen twee al gekoppelde apparaten, zonder server en zonder zoeken. De optionele Wi-Fi- en USB-verbindingen luisteren op poort 47321 en koppelen één keer met een zescijferige code. Kaders zijn 2 tot 258 bytes groot en gaan er in één schrijfbewerking per batch uit; een wachtrij van aanwijzerbewegingen wordt vóór verzending samengevoegd tot één beweging, zodat een trage verbinding bijblijft in plaats van achter te lopen.",
+  "how.protocol": "Het protocol, byte voor byte",
+
+  "beam.phone": "Telefoon",
+  "beam.phoneDetail": "Herkent de aanraking",
+  "beam.link": "Verbinding",
+  "beam.linkDetail": "Bluetooth, of Wi-Fi en USB indien ingeschakeld",
+  "beam.laptop": "Laptop",
+  "beam.laptopDetail": "Voert de actie uit",
+  "beam.caption":
+    "Kaders gaan naar de laptop. Volume, dempen, helderheid en wat er speelt komen terug.",
+
+  "figure.label":
+    "Het bedieningsvlak van de telefoon: een regelaar om elk van de vier hoeken, drie knoppen bovenaan, de media-onderdelen in het midden en het touchpad dat de rest vult.",
+  "figure.title": "Het bedieningsvlak van de telefoon",
+  "figure.volume": "VOL",
+  "figure.brightness": "HELD",
+  "figure.scrub": "SPOEL",
+  "figure.zoom": "ZOOM",
+  "figure.trackpad": "Touchpad",
+
+  "limits.eyebrow": "De prijs",
+  "limits.title": "Wat het niet doet.",
+  "limits.lede":
+    "De eigen beperkingen van de standaard Bluetooth-verbinding zijn de prijs voor het ontbreken van een server ertussen. Niets hier wordt verzwegen omdat het ongemakkelijk is.",
+  "limits.link":
+    "De standaardverbinding is Bluetooth, dus beide kanten hebben het nodig en het reikt niet tot een andere kamer of over internet. Wi-Fi- en USB-verbindingen zijn optioneel, en het telefoongedeelte ervan is nog niet op echte apparaten getest.",
+  "limits.testing":
+    "Mac en Linux worden nog getest. Gebruik ze op eigen risico. 5.0.0 is getest op een Android-telefoon en een Windows-laptop; de Mac- en Linux-apps zijn gecontroleerd door geautomatiseerde tests in CI en niet bevestigd op een apparaat, en de Linux arm64-build is nog nooit op een apparaat uitgevoerd.",
+  "limits.release":
+    "Telefoon en laptop moeten uit dezelfde release komen. Een 5.x-helft weigert een 4.x-helft en geeft aan welke kant moet worden bijgewerkt.",
+  "limits.system":
+    "Sommige functies zijn afhankelijk van het systeem: laptopmeldingen werken alleen op Linux, app-profielen op Windows, Mac en Linux met X11, en het klembordpaneel Win+Alt+V op Windows.",
+  "limits.requirements":
+    "Het laptopgedeelte vereist Windows 10 versie 2004 of nieuwer (64-bit), macOS 13 of nieuwer, of een 64-bit Linux-laptop met BlueZ. Het telefoongedeelte vereist Android 10 of nieuwer.",
+  "limits.unsigned":
+    "Edgepad.exe is niet ondertekend met een codecertificaat, dus SmartScreen geeft de eerste keer dat je het uitvoert een waarschuwing.",
+  "limits.gamepad":
+    "De virtuele controller van de gamepad vereist ViGEmBus, een door een derde partij ondertekend kernelstuurprogramma dat je zelf installeert. Het is in november 2023 door de maker gearchiveerd en krijgt geen updates meer, al blijft het ondertekend en werkt het nog. Zonder dit stuurprogramma stuurt de gamepad toetsaanslagen in plaats daarvan, en de laptop geeft aan de telefoon door in welke van de twee modi hij staat.",
+  "limits.elevated":
+    "Taakbeheer en alles wat als administrator wordt uitgevoerd, negeert de telefoon tenzij Edgepad ook als administrator wordt uitgevoerd. Het vergrendelingsscherm, UAC-meldingen en Ctrl+Alt+Del zijn helemaal niet bereikbaar.",
+  "limits.all": "Elke bekende beperking, benoemd",
+
+  "review.label": "Van een gebruiker",
+  "review.stars": "5 van de 5",
+  "review.credit": "{author}, op GitHub, gedeeld met toestemming. {source}",
+  "review.source": "Bron",
+
+  "get.eyebrow": "Downloaden",
+  "get.title": "Beide helften, uit release {version}.",
+  "get.lede":
+    "Installeer altijd beide uit dezelfde release: de twee weigeren elkaar bij de handshake als hun protocolversies verschillen, en melden dat ook. Protocolversie {protocol} is wat deze release spreekt.",
+  "get.laptop": "Laptop",
+  "get.laptopRequirement": "Windows 10 2004+",
+  "get.laptopStep1":
+    "Download het. Eén los, compleet 64-bit bestand; de laptop heeft geen .NET nodig.",
+  "get.laptopStep2":
+    "Voer het uit. SmartScreen vraagt eerst: Meer informatie, daarna Toch uitvoeren.",
+  "get.laptopStep3":
+    "Het staat in het meldingsgebied. Zet daar Wi-Fi- en USB-verbindingen aan als je die wilt gebruiken: de stappen voor Wi-Fi en USB staan in de installatiehandleiding.",
+  "get.laptopStep4":
+    "Optioneel: installeer ViGEmBus als je wilt dat de gamepad een echte controller aanstuurt. Al het andere werkt ook zonder.",
+  "get.phone": "Telefoon",
+  "get.phoneRequirement": "Android 10+",
+  "get.phoneStep1":
+    "Download en open het. Als de browser of Android waarschuwt, sta het dan toe: Toch downloaden, daarna Instellingen om installeren toe te staan, en vervolgens Toch installeren als Play Protect erom vraagt.",
+  "get.phoneStep2":
+    "Sta Apparaten in de buurt toe bij het eerste gebruik. Het toont de laptops die al via Bluetooth zijn gekoppeld en vindt, als je Wi-Fi en USB aanzet, laptops in je netwerk.",
+  "get.phoneStep3": "Open het, tik op de laptop en het bedieningsvlak verschijnt.",
+  "get.testingTitle": "Mac en Linux worden nog getest. Gebruik ze op eigen risico.",
+  "get.testingBody":
+    "De Windows-app is de app die op een echte laptop is uitgevoerd. De Mac-app is in CI gecompileerd en met unit-tests getest, en de Linux-app is nog niet werkend op een Linux-laptop gezien. Reken op ruwe randjes en meld wat je tegenkomt. Op een Mac is het laptopgedeelte {mac}; macOS weigert het eerst, dus kies Toch openen onder Systeeminstellingen > Privacy en beveiliging. Op Linux is het {linux}{arm}, geïnstalleerd met sudo ./install.sh.",
+  "get.testingArm": "(of {file} op een ARM-machine)",
+  "get.testingSteps": "Installatiestappen voor Mac en Linux",
+  "get.windows": "Downloaden voor Windows",
+  "get.android": "Downloaden voor Android",
+  "get.all": "Alle downloads",
+  "get.guide": "Volledige installatiehandleiding",
+  "get.free":
+    "Gratis en onder MIT-licentie. Je hoeft geen account aan te maken, er is geen server nodig en er wordt niets teruggestuurd: beide helften staan in de repository en de release wordt daaruit gebouwd door GitHub Actions.",
+} satisfies Record<keyof typeof en, string>;
+
+export default home;

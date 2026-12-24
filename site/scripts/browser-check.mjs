@@ -169,8 +169,8 @@ async function check(path, { search = false, copy = false, status = 200 } = {}) 
   await page.until(
     "the theme toggle changing the theme",
     `(() => {
-      const button = document.querySelector('button[aria-label^="Colour theme"]');
-      if (button?.ariaLabel.startsWith("Colour theme: Light")) return true;
+      const button = document.querySelector("button[data-theme-choice]");
+      if (button?.dataset.themeChoice === "light") return true;
       button?.click();
       return false;
     })()`,
@@ -223,14 +223,15 @@ try {
   await check("/planned");
   await check("/no-such-page", { status: 404 });
 
-  // The test-only language build (EDGEPAD_I18N_TEST="ar,pl"): each route serves, under the same policy,
+  // The test-only language build (EDGEPAD_I18N_TEST, every unpublished language): each route serves, under the same policy,
   // says which language and direction it is, and offers the language menu.
   for (const code of process.env.EDGEPAD_I18N_TEST?.split(",") ?? []) {
     for (const path of [`/${code}`, `/${code}/docs`]) {
       await check(path);
       const html = await (await fetch(origin + path)).text();
       const dir = code === "ar" ? "rtl" : "ltr";
-      if (!html.includes(`<html lang="${code}" dir="${dir}"`)) {
+      // The tag is cased (pt-BR, zh-Hans); the address is not.
+      if (!html.toLowerCase().includes(`<html lang="${code}" dir="${dir}"`)) {
         throw new Error(`${path}: <html> does not say lang="${code}" dir="${dir}"`);
       }
       if (!html.includes(`hrefLang="x-default"`) || !html.includes("<details")) {
