@@ -5,7 +5,8 @@ using Edgepad.Ui;
 namespace Edgepad.Streaming;
 
 /// <summary>
-/// The phone's screen arriving on its media socket, shown in the desktop window. Run on the socket's own thread. The
+/// The phone's screen or camera arriving on its media socket, shown in the desktop window, one at a time: the newest
+/// replaces the other, which is told BUSY; closing the window tells it STOPPED. Run on the socket's own thread. The
 /// window and the decoder live only while it runs or the owner keeps the window open; closing the window closes the
 /// socket. Nothing about the picture is logged.
 /// </summary>
@@ -15,8 +16,11 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
     private const int MaxHeight = 1080;
     private const int WindowWaitMs = 5000;
     private static readonly TimeSpan Silence = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan DecoderWait = TimeSpan.FromSeconds(2);
+    private static readonly PictureSlot Slot = new();
 
     private readonly DesktopWindow window;
+    private PictureSlot.Turn? turn;
     private H264Decoder? decoder;
     private byte[] bgra = [];
     private int width;
@@ -31,7 +35,9 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
     public static void Run(FrameStream frames, SynchronizationContext ui, Action close, CancellationToken ended)
     {
         var opened = new TaskCompletionSource<DesktopWindow>(TaskCreationOptions.RunContinuationsAsynchronously);
-        FormClosedEventHandler closed = (_, _) => close();
+        // Off the thread that asks: a socket that stalls must hold up neither the window nor the stream that replaces this one.
+        void Leave(MediaCode why) => Task.Run(() => Tell(frames, why, close));
+        FormClosedEventHandler closed = (_, _) => Leave(MediaCode.Stopped);
         ui.Post(
             _ =>
             {
@@ -53,6 +59,11 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
         }
 
         using var viewer = new PhoneViewer(opened.Task.Result);
+        using var turn = Slot.Take(() => Tell(frames, MediaCode.Busy, close));
+        viewer.turn = turn;
+
+        // The other stream's last picture goes at once.
+        viewer.window.Rest();
         try
         {
             MediaSink.Run(frames, viewer, MaxWidth, MaxHeight, Silence, close);
@@ -60,7 +71,11 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
         finally
         {
             ui.Post(_ => viewer.window.FormClosed -= closed, null);
-            viewer.window.Note(viewer.left);
+            viewer.Forget();
+            if (!turn.Replaced)
+            {
+                viewer.window.Note(viewer.left);
+            }
         }
     }
 
@@ -73,6 +88,11 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
 
     public void Show(byte[] unit)
     {
+        if (turn!.Replaced || !turn.Enter(DecoderWait))
+        {
+            return;
+        }
+
         if (decoder is null)
         {
             decoder = H264Decoder.TryCreate(width, height);
@@ -86,7 +106,10 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
         {
             if (decoder!.Decode(unit, pictures++ * (TimeSpan.TicksPerSecond / 30), width, height, bgra))
             {
-                window.Present(bgra, width, height);
+                if (!turn.Replaced)
+                {
+                    window.Present(bgra, width, height);
+                }
             }
         }
         catch (NotSupportedException e)
@@ -111,10 +134,27 @@ internal sealed class PhoneViewer : ISinkPicture, IDisposable
             MediaCode.Stopped => Strings.Window_Waiting,
             _ => Strings.Window_Lost,
         };
-        window.Note(left);
+        if (!turn!.Replaced)
+        {
+            window.Note(left);
+        }
     }
 
     public void Dispose() => Forget();
+
+    private static void Tell(FrameStream frames, MediaCode why, Action close)
+    {
+        try
+        {
+            frames.SendRaw(MediaWire.Encode(MediaType.State, [(byte)why]));
+        }
+        catch (Exception e) when (e is IOException or ObjectDisposedException or System.Runtime.InteropServices.COMException or OperationCanceledException)
+        {
+            Log.Write($"A media socket closed before it could be told why: {e.Message}");
+        }
+
+        close();
+    }
 
     private void Forget()
     {

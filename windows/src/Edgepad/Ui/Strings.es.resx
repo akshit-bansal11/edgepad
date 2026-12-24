@@ -85,7 +85,7 @@
     <value>No hay ningún teléfono conectado</value>
   </data>
   <data name="Window_Waiting" xml:space="preserve">
-    <value>Esperando a que el teléfono comparta su pantalla</value>
+    <value>Esperando la pantalla o la cámara del teléfono</value>
   </data>
   <data name="Window_Locked" xml:space="preserve">
     <value>El teléfono está bloqueado</value>
@@ -94,10 +94,10 @@
     <value>Conexión perdida</value>
   </data>
   <data name="Window_NoDecoder" xml:space="preserve">
-    <value>Este portátil no puede mostrar la pantalla del teléfono</value>
+    <value>Este portátil no puede mostrar la imagen del teléfono</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
-    <value>Pantalla del teléfono</value>
+    <value>Imagen del teléfono</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Sa&amp;lir de Edgepad</value>

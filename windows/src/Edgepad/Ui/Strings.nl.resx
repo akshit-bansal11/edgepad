@@ -86,7 +86,7 @@
     <value>Geen telefoon verbonden</value>
   </data>
   <data name="Window_Waiting" xml:space="preserve">
-    <value>Wachten tot de telefoon zijn scherm deelt</value>
+    <value>Wachten op het scherm of de camera van de telefoon</value>
   </data>
   <data name="Window_Locked" xml:space="preserve">
     <value>De telefoon is vergrendeld</value>
@@ -95,10 +95,10 @@
     <value>Verbinding verbroken</value>
   </data>
   <data name="Window_NoDecoder" xml:space="preserve">
-    <value>Deze laptop kan het scherm van de telefoon niet tonen</value>
+    <value>Deze laptop kan het beeld van de telefoon niet tonen</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
-    <value>Telefoonscherm</value>
+    <value>Telefoonbeeld</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad &amp;afsluiten</value>

@@ -8,6 +8,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 - **See the Windows laptop's screen on the phone** over Wi-Fi or USB, with touch. A bar on the laptop says who is watching and has Stop; nothing is sent while the laptop is locked.
 - **See the phone's screen in a window on the Windows laptop** ("Open window" in the menu). The window only shows: nothing typed or clicked there reaches the phone.
+- **Use the phone's camera in that window**, to capture in a meeting or recording app. One picture at a time: the newest replaces the other. No virtual webcam and nothing installed in Windows.
 
 ### Changed
 

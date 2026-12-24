@@ -297,4 +297,32 @@ public sealed class StreamingTests
         var alive = MediaWire.Encode(MediaType.Alive, []);
         Assert.IsType<InvalidDataException>(Sink([.. Enumerable.Repeat(alive, MediaSink.MaxRecordsPerSecond + 1)]).End);
     }
+
+    [Fact]
+    public async Task ANewPictureReplacesTheOldAndWaitsForItsDecoder()
+    {
+        var slot = new PictureSlot();
+        var told = new TaskCompletionSource();
+        var screen = slot.Take(told.SetResult);
+        Assert.True(screen.Enter(TimeSpan.Zero));
+
+        using var camera = slot.Take(() => { });
+        await told.Task;
+        Assert.True(screen.Replaced);
+        Assert.False(camera.Replaced);
+        Assert.False(camera.Enter(TimeSpan.Zero));
+
+        screen.Dispose();
+        Assert.True(camera.Enter(TimeSpan.Zero));
+    }
+
+    [Fact]
+    public void ASinkMayTellItsSourceAState()
+    {
+        using var said = new MemoryStream(MediaWire.Encode(MediaType.State, [(byte)MediaCode.Busy]));
+
+        var (type, payload) = MediaWire.Read(said, fromSink: true);
+
+        Assert.Equal((MediaType.State, (byte)MediaCode.Busy), (type, payload[0]));
+    }
 }

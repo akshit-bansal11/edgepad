@@ -91,7 +91,7 @@
     <value>No phone connected</value>
   </data>
   <data name="Window_Waiting" xml:space="preserve">
-    <value>Waiting for the phone to share its screen</value>
+    <value>Waiting for the phone’s screen or camera</value>
   </data>
   <data name="Window_Locked" xml:space="preserve">
     <value>The phone is locked</value>
@@ -100,10 +100,10 @@
     <value>Connection lost</value>
   </data>
   <data name="Window_NoDecoder" xml:space="preserve">
-    <value>This laptop cannot show the phone’s screen</value>
+    <value>This laptop cannot show the phone’s picture</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
-    <value>Phone screen</value>
+    <value>Phone picture</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>&amp;Quit Edgepad</value>

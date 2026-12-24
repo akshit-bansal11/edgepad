@@ -130,7 +130,7 @@ A phone on Wi-Fi or USB opens media stream 1 and the laptop sends its primary sc
 
 ## The phone's screen on the laptop (Windows)
 
-Stream 2 is the other way round: the phone is the source and `Ui/DesktopWindow` shows what `Streaming/H264Decoder` decodes on the video card (no processor fallback). The sink (`shared/Edgepad.Core/Streaming/MediaSink`) checks every record for order, size and rate. No input goes to the phone.
+Stream 2 is the other way round: the phone is the source and `Ui/DesktopWindow` shows what `Streaming/H264Decoder` decodes on the video card (no processor fallback). The sink (`shared/Edgepad.Core/Streaming/MediaSink`) checks every record for order, size and rate. No input goes to the phone. Stream 3, the camera, takes the same path; `PictureSlot` keeps one stream and one decoder, and the laptop tells a source it drops with STATE (4 the window was closed, 5 another stream took it).
 
 ## Controls and the annotation overlay
 

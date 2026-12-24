@@ -85,7 +85,7 @@
     <value>Brak połączonego telefonu</value>
   </data>
   <data name="Window_Waiting" xml:space="preserve">
-    <value>Oczekiwanie, aż telefon udostępni ekran</value>
+    <value>Oczekiwanie na ekran lub aparat telefonu</value>
   </data>
   <data name="Window_Locked" xml:space="preserve">
     <value>Telefon jest zablokowany</value>
@@ -94,10 +94,10 @@
     <value>Utracono połączenie</value>
   </data>
   <data name="Window_NoDecoder" xml:space="preserve">
-    <value>Ten laptop nie może wyświetlić ekranu telefonu</value>
+    <value>Ten laptop nie może wyświetlić obrazu z telefonu</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
-    <value>Ekran telefonu</value>
+    <value>Obraz z telefonu</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Zakoń&amp;cz Edgepad</value>

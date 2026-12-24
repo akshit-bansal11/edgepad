@@ -85,7 +85,7 @@
     <value>Kein Telefon verbunden</value>
   </data>
   <data name="Window_Waiting" xml:space="preserve">
-    <value>Warten, bis das Telefon seinen Bildschirm teilt</value>
+    <value>Warten auf Bildschirm oder Kamera des Telefons</value>
   </data>
   <data name="Window_Locked" xml:space="preserve">
     <value>Das Telefon ist gesperrt</value>
@@ -94,10 +94,10 @@
     <value>Verbindung verloren</value>
   </data>
   <data name="Window_NoDecoder" xml:space="preserve">
-    <value>Dieser Laptop kann den Bildschirm des Telefons nicht anzeigen</value>
+    <value>Dieser Laptop kann das Bild des Telefons nicht anzeigen</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
-    <value>Telefonbildschirm</value>
+    <value>Telefonbild</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad &amp;beenden</value>

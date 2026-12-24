@@ -85,7 +85,7 @@
     <value>没有已连接的手机</value>
   </data>
   <data name="Window_Waiting" xml:space="preserve">
-    <value>正在等待手机共享屏幕</value>
+    <value>正在等待手机屏幕或摄像头</value>
   </data>
   <data name="Window_Locked" xml:space="preserve">
     <value>手机已锁定</value>
@@ -94,10 +94,10 @@
     <value>连接已断开</value>
   </data>
   <data name="Window_NoDecoder" xml:space="preserve">
-    <value>此电脑无法显示手机屏幕</value>
+    <value>此电脑无法显示手机画面</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
-    <value>手机屏幕</value>
+    <value>手机画面</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>退出 Edgepad(&amp;Q)</value>

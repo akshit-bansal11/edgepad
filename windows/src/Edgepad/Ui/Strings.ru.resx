@@ -85,7 +85,7 @@
     <value>Телефон не подключён</value>
   </data>
   <data name="Window_Waiting" xml:space="preserve">
-    <value>Ожидание, пока телефон начнёт показывать экран</value>
+    <value>Ожидание экрана или камеры телефона</value>
   </data>
   <data name="Window_Locked" xml:space="preserve">
     <value>Телефон заблокирован</value>
@@ -94,10 +94,10 @@
     <value>Соединение потеряно</value>
   </data>
   <data name="Window_NoDecoder" xml:space="preserve">
-    <value>Этот ноутбук не может показать экран телефона</value>
+    <value>Этот ноутбук не может показать изображение с телефона</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
-    <value>Экран телефона</value>
+    <value>Изображение с телефона</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>&amp;Выйти из Edgepad</value>

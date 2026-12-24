@@ -85,7 +85,7 @@
     <value>연결된 휴대전화가 없습니다</value>
   </data>
   <data name="Window_Waiting" xml:space="preserve">
-    <value>휴대전화의 화면 공유를 기다리는 중</value>
+    <value>휴대전화 화면 또는 카메라를 기다리는 중</value>
   </data>
   <data name="Window_Locked" xml:space="preserve">
     <value>휴대전화가 잠겨 있습니다</value>
@@ -94,10 +94,10 @@
     <value>연결이 끊어졌습니다</value>
   </data>
   <data name="Window_NoDecoder" xml:space="preserve">
-    <value>이 노트북에서는 휴대전화 화면을 표시할 수 없습니다</value>
+    <value>이 노트북에서는 휴대전화 영상을 표시할 수 없습니다</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
-    <value>휴대전화 화면</value>
+    <value>휴대전화 영상</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad 종료(&amp;Q)</value>

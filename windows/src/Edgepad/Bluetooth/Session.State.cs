@@ -126,6 +126,7 @@ internal sealed partial class Session
         if (OnNetwork && Ui is { } ui)
         {
             features.Add(Feature.PhoneScreen);
+            features.Add(Feature.Camera);
             Keep(DesktopWindow.PhoneLinked(ui));
         }
 

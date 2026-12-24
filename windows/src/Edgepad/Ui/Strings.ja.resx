@@ -85,7 +85,7 @@
     <value>接続中のスマートフォンはありません</value>
   </data>
   <data name="Window_Waiting" xml:space="preserve">
-    <value>スマートフォンの画面共有を待っています</value>
+    <value>スマートフォンの画面またはカメラを待っています</value>
   </data>
   <data name="Window_Locked" xml:space="preserve">
     <value>スマートフォンはロックされています</value>
@@ -94,10 +94,10 @@
     <value>接続が切れました</value>
   </data>
   <data name="Window_NoDecoder" xml:space="preserve">
-    <value>このパソコンではスマートフォンの画面を表示できません</value>
+    <value>このパソコンではスマートフォンの映像を表示できません</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
-    <value>スマートフォンの画面</value>
+    <value>スマートフォンの映像</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepadを終了(&amp;Q)</value>

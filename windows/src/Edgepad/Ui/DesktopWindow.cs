@@ -5,7 +5,8 @@ using Edgepad.Controls;
 namespace Edgepad.Ui;
 
 /// <summary>
-/// The phone's screen in a window of its own, letterboxed, or a note saying why there is none. It only shows: nothing
+/// The phone's screen or camera in a window of its own, or a note saying why there is none. While a picture is live the
+/// client area holds nothing else, and the title never changes, so another app can find and capture it. It only shows: nothing
 /// typed or clicked in it goes to the phone. One at a time; closing it ends the sharing and frees it, and the tray
 /// stays. Made and closed on the UI thread; <see cref="Present"/> and <see cref="Note"/> may come from any.
 /// </summary>
@@ -26,6 +27,9 @@ internal sealed class DesktopWindow : Form
     // Under gate.
     private Bitmap? picture;
     private bool gone;
+
+    // UI thread only: the picture size the window was last shaped to.
+    private Size shaped;
 
     private DesktopWindow()
     {
@@ -93,6 +97,7 @@ internal sealed class DesktopWindow : Form
                     return;
                 }
 
+                shaped = default;
                 note.Text = text;
                 note.Visible = true;
                 AccessibleName = text;
@@ -131,19 +136,39 @@ internal sealed class DesktopWindow : Form
                 }
 
                 // A note posted after this picture has already taken it away.
+                Size size;
                 lock (gate)
                 {
                     if (picture is null)
                     {
                         return;
                     }
+
+                    size = picture.Size;
                 }
 
+                Shape(size);
                 note.Visible = false;
                 AccessibleName = Strings.Window_Picture;
                 Invalidate();
             },
             null);
+    }
+
+    // The window takes the picture's shape once for each new size, so an app capturing it gets the picture and no bars;
+    // the owner may resize it after.
+    private void Shape(Size size)
+    {
+        if (size == shaped || WindowState != FormWindowState.Normal)
+        {
+            return;
+        }
+
+        shaped = size;
+        var work = Screen.FromControl(this).WorkingArea;
+        var longSide = Theme.Scale(StartHeight, DeviceDpi);
+        var scale = Math.Min((float)longSide / Math.Max(size.Width, size.Height), Math.Min((float)work.Width * 4 / 5 / size.Width, (float)work.Height * 4 / 5 / size.Height));
+        ClientSize = new Size((int)(size.Width * scale), (int)(size.Height * scale));
     }
 
     protected override void OnHandleCreated(EventArgs e)
@@ -187,6 +212,8 @@ internal sealed class DesktopWindow : Form
                 return;
             }
 
+            // Bars the owner's own resizing leaves are black, whatever the theme.
+            e.Graphics.Clear(Color.Black);
             var scale = Math.Min((float)ClientSize.Width / picture.Width, (float)ClientSize.Height / picture.Height);
             var size = new SizeF(picture.Width * scale, picture.Height * scale);
             e.Graphics.DrawImage(picture, (ClientSize.Width - size.Width) / 2, (ClientSize.Height - size.Height) / 2, size.Width, size.Height);

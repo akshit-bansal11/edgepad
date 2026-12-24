@@ -85,7 +85,7 @@
     <value>Aucun téléphone connecté</value>
   </data>
   <data name="Window_Waiting" xml:space="preserve">
-    <value>En attente du partage d’écran du téléphone</value>
+    <value>En attente de l’écran ou de la caméra du téléphone</value>
   </data>
   <data name="Window_Locked" xml:space="preserve">
     <value>Le téléphone est verrouillé</value>
@@ -94,10 +94,10 @@
     <value>Connexion perdue</value>
   </data>
   <data name="Window_NoDecoder" xml:space="preserve">
-    <value>Cet ordinateur ne peut pas afficher l’écran du téléphone</value>
+    <value>Cet ordinateur ne peut pas afficher l’image du téléphone</value>
   </data>
   <data name="Window_Picture" xml:space="preserve">
-    <value>Écran du téléphone</value>
+    <value>Image du téléphone</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>&amp;Quitter Edgepad</value>
