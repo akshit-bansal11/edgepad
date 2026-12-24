@@ -601,7 +601,7 @@ public final class Session {
         send(.text(kind: TextKind.inputState.rawValue, value: state))
         // Auto-lock types the lock shortcut, so a grant or a revoke changes whether autolock is named.
         if changed, dispatcher.autoLock != nil, !isEnded {
-            send(.text(kind: TextKind.features.rawValue, value: liveFeatures().joined(separator: "/")))
+            send(.text(kind: TextKind.features.rawValue, value: FeatureList.fit(liveFeatures())))
         }
     }
 
@@ -722,7 +722,7 @@ public final class Session {
             dispatcher.developer = setDeveloper
             dispatcher.permAnswer = { [weak link] wire in link?.answer(wire) ?? false }
         }
-        send(.text(kind: TextKind.features.rawValue, value: features.joined(separator: "/")))
+        send(.text(kind: TextKind.features.rawValue, value: FeatureList.fit(features)))
         // TEXT 51, once: this admitted phone, a network link only (nil on Bluetooth), never logged.
         if features.contains(Feature.wake.rawValue), let mac = macAddress() {
             send(.text(kind: TextKind.macAddress.rawValue, value: mac))
@@ -854,7 +854,7 @@ public final class Session {
         if show != nil {
             baseFeatures.append(Feature.phoneNotify.rawValue)
         }
-        send(.text(kind: TextKind.features.rawValue, value: liveFeatures().joined(separator: "/")))
+        send(.text(kind: TextKind.features.rawValue, value: FeatureList.fit(liveFeatures())))
     }
 
     /// TEXT 51 now, for a wake switch turned on while this phone is linked: a network link only, never logged.
@@ -884,7 +884,7 @@ public final class Session {
     public func dashboardChanged() {
         guard isLive, !isEnded, let link = dashboard else { return }
         link.rebuild()
-        send(.text(kind: TextKind.features.rawValue, value: liveFeatures().joined(separator: "/")))
+        send(.text(kind: TextKind.features.rawValue, value: FeatureList.fit(liveFeatures())))
         guard !isEnded else { return }
         send(.text(kind: TextKind.unavailable.rawValue, value: link.unavailable().joined(separator: "/")))
     }

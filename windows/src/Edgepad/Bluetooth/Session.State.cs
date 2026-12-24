@@ -212,7 +212,7 @@ internal sealed partial class Session
                 named.AddRange(dash.Host.Features());
             }
 
-            Send(new Text((byte)TextKind.Features, string.Join('/', named)));
+            Send(new Text((byte)TextKind.Features, FeatureList.Fit(string.Join('/', named))));
         }
 
         SendFeatures();

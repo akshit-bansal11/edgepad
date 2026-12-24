@@ -560,7 +560,7 @@ internal sealed class DashboardLink : IDisposable
         switch (frame)
         {
             case Text { Kind: (byte)TextKind.Features } t:
-                return t with { Value = Join(t.Value, Host.Features()) };
+                return t with { Value = FeatureList.Fit(Join(t.Value, Host.Features())) };
             case Text { Kind: (byte)TextKind.Unavailable } t:
                 lock (gate)
                 {
