@@ -132,6 +132,11 @@ internal sealed partial class TrayContext : ApplicationContext
     // "Let your phone wake this laptop from sleep", off by default: ticking asks Windows (UAC) to turn on the adapters' wake.
     private readonly MenuRow wakeRow = new(Strings.Menu_Wake, Icons.Power) { CheckOnClick = true, Switch = true };
     private readonly WakeSetting wakeSetting;
+
+    // Remote access, through the owner's own relay: off until an address is typed.
+    private readonly MenuRow remoteRow = new(Strings.Menu_Remote, Icons.Wifi);
+    private readonly RelaySetting relaySetting;
+    private readonly RelayHost relay;
     private readonly SendPipe? sendPipe;
 
     // Brings the transfer card back after Close; in the menu only while a batch runs.
@@ -300,6 +305,7 @@ internal sealed partial class TrayContext : ApplicationContext
             pairPhoneRow.Dispose();
             qrPairRow.Dispose();
             wakeRow.Dispose();
+            remoteRow.Dispose();
             transfersRow.Dispose();
             sendPipe?.Dispose();
             macrosRow.Dispose();
@@ -333,6 +339,7 @@ internal sealed partial class TrayContext : ApplicationContext
             phoneToast.Dispose();
             server.Dispose();
             network.Dispose();
+            relay.Dispose();
 
             // After both servers, so no connection arrives once the sessions are ended.
             host.Dispose();

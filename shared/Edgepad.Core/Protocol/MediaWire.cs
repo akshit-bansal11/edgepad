@@ -83,7 +83,8 @@ internal static class MediaWire
             MediaType.Frame => (false, MinFrameLength, MaxLength),
             MediaType.Ack => (true, 4, 4),
             MediaType.Keyframe => (true, 0, 0),
-            MediaType.State => (false, 1, 1),
+            // Either end: a sink says why it is ending the stream.
+            MediaType.State => (fromSink, 1, 1),
             MediaType.Alive => (false, 0, 0),
             _ => throw new InvalidDataException($"Unknown media record {header[0]}"),
         };

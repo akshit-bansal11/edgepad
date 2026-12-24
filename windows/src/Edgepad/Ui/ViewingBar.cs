@@ -6,7 +6,7 @@ using Edgepad.Streaming;
 namespace Edgepad.Ui;
 
 /// <summary>
-/// Says who is watching this screen, with Stop. Topmost at the top of the primary screen, shown without taking the
+/// Says who is watching this screen, or is connected from away (then at the bottom, clear of the other), with Stop. Topmost at the top of the primary screen, shown without taking the
 /// keyboard, and reachable by it from the taskbar. Closing it is Stop: it never goes while the picture is still sent.
 /// Made, used and closed on the UI thread.
 /// </summary>
@@ -14,6 +14,9 @@ internal sealed partial class ViewingBar : Form
 {
     private static readonly CompositeFormat Watching = CompositeFormat.Parse(Strings.Viewing_Now);
 
+    private static readonly CompositeFormat Connected = CompositeFormat.Parse(Strings.Remote_Connected);
+
+    private readonly bool away;
     private readonly Label text = new() { AutoSize = true, UseMnemonic = false };
     private readonly FlatButton stop;
     private readonly Action onStop;
@@ -21,11 +24,12 @@ internal sealed partial class ViewingBar : Form
     private volatile nint window;
     private Rectangle? shownOn;
 
-    public ViewingBar(string phone, Action onStop)
+    public ViewingBar(string phone, Action onStop, bool away = false)
     {
         this.onStop = onStop;
+        this.away = away;
         var palette = Palette.Current;
-        var watching = string.Format(CultureInfo.CurrentCulture, Watching, phone);
+        var watching = string.Format(CultureInfo.CurrentCulture, away ? Connected : Watching, phone);
 
         RightToLeft = Theme.Direction;
         RightToLeftLayout = Theme.IsRtl;
@@ -144,7 +148,7 @@ internal sealed partial class ViewingBar : Form
         stop.Bounds = new Rectangle(new Point(gap + label.Width + gap, (height - button.Height) / 2), button);
 
         var work = shownOn is { } screen ? Screen.FromRectangle(screen).WorkingArea : Screen.PrimaryScreen?.WorkingArea ?? SystemInformation.WorkingArea;
-        Location = new Point(work.Left + ((work.Width - Width) / 2), work.Top + edge);
+        Location = new Point(work.Left + ((work.Width - Width) / 2), away ? work.Bottom - height - edge : work.Top + edge);
     }
 
     [LibraryImport("user32.dll")]

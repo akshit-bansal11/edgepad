@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_displays">الشاشات</string>
+  <string name="display_needs_network">يتطلب Wi-Fi أو USB</string>
+  <string name="display_screen">شاشة الحاسوب</string>
+  <string name="display_connecting">جارٍ الاتصال…</string>
+  <string name="display_locked">الحاسوب مقفل</string>
+  <string name="display_no_encoder">لا يستطيع هذا الحاسوب ترميز الفيديو</string>
+  <string name="display_no_decoder">لا يستطيع هذا الهاتف تشغيل هذا الفيديو</string>
+  <string name="display_stopped">أُوقف من الحاسوب</string>
+  <string name="display_busy">هاتف آخر يعرض الشاشة</string>
+  <string name="display_lost">انقطع الاتصال</string>
+</resources>

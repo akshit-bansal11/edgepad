@@ -17,7 +17,9 @@ public sealed class MediaWireTests
     public void RoundTripsTheGoldenBytes(string line)
     {
         var (fields, bytes) = Split(line);
-        var (type, payload, fromSink) = Parse(fields);
+        var bySink = fields[0] == "SINK";
+        var (type, payload, fromSink) = Parse(bySink ? fields[1..] : fields);
+        fromSink |= bySink;
 
         Assert.Equal(bytes, MediaWire.Encode(type, payload));
         var read = MediaWire.Read(new MemoryStream(bytes), fromSink);

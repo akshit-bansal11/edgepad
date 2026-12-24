@@ -107,6 +107,12 @@ internal fun MainActivity.linkConnected(laptop: Laptop) {
     }
 }
 
+/** Whether what this link says of the wake address is kept: only Wi-Fi's, and not from a laptop reached from away. */
+internal fun keepsWakeAddress(
+    kind: Transport,
+    relayed: Boolean,
+): Boolean = kind == Transport.WIFI && !relayed
+
 internal fun MainActivity.linkFrame(
     laptop: Laptop,
     frame: Frame,
@@ -129,8 +135,9 @@ internal fun MainActivity.linkFrame(
     }
     // The address to wake a laptop by is kept only from one reached over Wi-Fi that names wake: over USB it is the
     // tether adapter's, which nothing wakes. A TEXT 9 without wake takes it away again.
+    // Through the relay the laptop sends none, so what was saved at home stays.
     val wakeNews = frame is Frame.Text && (frame.kind == TextKind.MAC_ADDRESS.id || frame.kind == TextKind.FEATURES.id)
-    if (wakeNews && laptop.kind == Transport.WIFI) {
+    if (wakeNews && keepsWakeAddress(laptop.kind, relayed = laptop.link?.relayDial != null)) {
         val mac = if (Feature.WAKE in laptop.state.features) laptop.state.mac.orEmpty() else ""
         saved = saved.map { if (it.id == laptop.target.key) it.copy(mac = mac) else it }
     }

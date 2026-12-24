@@ -205,4 +205,159 @@ public sealed class StreamingTests
             Directory.Delete(dir, recursive: true);
         }
     }
+
+    [Fact]
+    public async Task AStoppedViewerIsToldSoAfterItsRequest()
+    {
+        var (phone, laptop) = Duplex.Create();
+        var refusing = Task.Run(
+            () => MediaRefusal.Answer(new FrameStream(laptop, laptop), MediaCode.Stopped, TimeSpan.FromSeconds(5), laptop.Dispose),
+            TestContext.Current.CancellationToken);
+
+        new FrameStream(phone, phone).SendRaw(MediaWire.Encode(MediaType.Request, [0x80, 7, 0x38, 4]));
+        var (type, payload) = MediaWire.Read(phone, fromSink: false);
+
+        Assert.Equal(MediaType.State, type);
+        Assert.Equal((byte)MediaCode.Stopped, payload[0]);
+        await refusing;
+    }
+
+    [Fact]
+    public void ARefusedViewerThatSaysNothingIsClosed()
+    {
+        var (_, laptop) = Duplex.Create();
+
+        Assert.Throws<EndOfStreamException>(() =>
+            MediaRefusal.Answer(new FrameStream(laptop, laptop), MediaCode.Stopped, TimeSpan.FromMilliseconds(100), laptop.Dispose));
+    }
+
+    private sealed class Picture : ISinkPicture
+    {
+        public List<string> Said { get; } = [];
+
+        public void Configure(int width, int height) => Said.Add($"config {width}x{height}");
+
+        public void Show(byte[] unit) => Said.Add($"show {unit.Length}");
+
+        public void State(MediaCode code) => Said.Add($"state {code}");
+    }
+
+    private static readonly byte[] Config = MediaWire.Encode(MediaType.Config, [0xD0, 2, 0, 5, 30]);
+
+    private static byte[] Frame(byte sequence, bool key) =>
+        MediaWire.Encode(MediaType.Frame, [sequence, 0, 0, 0, key ? (byte)1 : (byte)0, 0xFF, 0xFF, 0, 0, 0, 1, 0x65]);
+
+    // Everything the source says is written first; the sink then reads it until the socket runs out.
+    private static (Picture Shown, List<MediaType> Answered, Exception End) Sink(params byte[][] said)
+    {
+        using var input = new MemoryStream([.. said.SelectMany(record => record)]);
+        using var output = new MemoryStream();
+        var picture = new Picture();
+        var end = Record.Exception(() => MediaSink.Run(new FrameStream(input, output), picture, 1920, 1080, TimeSpan.FromMinutes(1), () => { }));
+
+        using var sent = new MemoryStream(output.ToArray());
+        var answered = new List<MediaType>();
+        while (sent.Position < sent.Length)
+        {
+            answered.Add(MediaWire.Read(sent, fromSink: true).Type);
+        }
+
+        return (picture, answered, end!);
+    }
+
+    [Fact]
+    public void ASinkAsksShowsFromAKeyFrameAndAcknowledgesEveryFrame()
+    {
+        var (shown, answered, end) = Sink(Config, Frame(1, key: false), Frame(2, key: true), MediaWire.Encode(MediaType.State, [2]), Frame(3, key: false));
+
+        Assert.IsType<EndOfStreamException>(end);
+        Assert.Equal(["config 720x1280", "show 5", "state Blocked"], shown.Said);
+        Assert.Equal([MediaType.Request, MediaType.Keyframe, MediaType.Ack, MediaType.Ack, MediaType.Keyframe, MediaType.Ack], answered);
+    }
+
+    [Theory]
+    [InlineData(159, 1280, 30)]
+    [InlineData(721, 1280, 30)]
+    [InlineData(720, 4098, 30)]
+    [InlineData(720, 1280, 0)]
+    [InlineData(720, 1280, 61)]
+    public void ASinkRefusesAConfigOutOfRange(int width, int height, byte fps)
+    {
+        var (shown, _, end) = Sink(MediaWire.Encode(MediaType.Config, [(byte)width, (byte)(width >> 8), (byte)height, (byte)(height >> 8), fps]));
+
+        Assert.IsType<InvalidDataException>(end);
+        Assert.Empty(shown.Said);
+    }
+
+    [Fact]
+    public void ASinkRefusesAFrameBeforeConfigAndASourceThatFloods()
+    {
+        Assert.IsType<InvalidDataException>(Sink(Frame(1, key: true)).End);
+
+        var alive = MediaWire.Encode(MediaType.Alive, []);
+        Assert.IsType<InvalidDataException>(Sink([.. Enumerable.Repeat(alive, MediaSink.MaxRecordsPerSecond + 1)]).End);
+    }
+
+    [Fact]
+    public async Task ANewPictureReplacesTheOldAndWaitsForItsDecoder()
+    {
+        using var slot = new PictureSlot();
+        var told = new TaskCompletionSource();
+        var screen = slot.Take(told.SetResult);
+        Assert.True(screen.Enter(TimeSpan.Zero));
+
+        using var camera = slot.Take(() => { });
+        await told.Task;
+        Assert.True(screen.Replaced);
+        Assert.False(camera.Replaced);
+        Assert.False(camera.Enter(TimeSpan.Zero));
+
+        screen.Dispose();
+        Assert.True(camera.Enter(TimeSpan.Zero));
+    }
+
+    [Fact]
+    public void ASinkMayTellItsSourceAState()
+    {
+        using var said = new MemoryStream(MediaWire.Encode(MediaType.State, [(byte)MediaCode.Busy]));
+
+        var (type, payload) = MediaWire.Read(said, fromSink: true);
+
+        Assert.Equal((MediaType.State, (byte)MediaCode.Busy), (type, payload[0]));
+    }
+
+    [Theory]
+    [InlineData(1922, 1080)]
+    [InlineData(1920, 1082)]
+    [InlineData(1080, 2160)]
+    public void ASinkRefusesAPictureLargerThanItAskedFor(int width, int height)
+    {
+        var (_, _, end) = Sink(MediaWire.Encode(MediaType.Config, [(byte)width, (byte)(width >> 8), (byte)height, (byte)(height >> 8), 30]));
+
+        Assert.IsType<InvalidDataException>(end);
+    }
+
+    [Fact]
+    public void ASinkRefusesASourceThatKeepsStartingOver()
+    {
+        var (shown, _, end) = Sink([.. Enumerable.Repeat(Config, MediaSink.MaxRestartsPerSecond + 1)]);
+
+        Assert.IsType<InvalidDataException>(end);
+        Assert.Equal(MediaSink.MaxRestartsPerSecond, shown.Said.Count);
+    }
+
+    [Fact]
+    public void AClosedWindowKeepsThatPhoneOutForHalfAMinuteUnlessLifted()
+    {
+        var cooldown = new ShareCooldown();
+        cooldown.Closed("phone", 1000);
+
+        Assert.True(cooldown.Refused("PHONE", 30_999));
+        Assert.False(cooldown.Refused("another", 2000));
+        Assert.False(cooldown.Refused("phone", 31_000));
+
+        cooldown.Closed("phone", 40_000);
+        cooldown.Lift();
+        Assert.False(cooldown.Refused("phone", 40_001));
+    }
 }

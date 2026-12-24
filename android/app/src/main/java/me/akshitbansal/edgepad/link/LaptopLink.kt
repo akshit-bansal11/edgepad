@@ -4,6 +4,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import me.akshitbansal.edgepad.link.blob.isBlob
+import me.akshitbansal.edgepad.link.net.RelayDial
 import me.akshitbansal.edgepad.link.net.Sas
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.Frame
@@ -194,6 +195,9 @@ class LaptopLink(
     /** The laptop's address on a network link, for the transfer's second socket; null on Bluetooth. */
     val peer: InetAddress? get() = transport.peer
 
+    /** [LinkTransport.relayDial]. */
+    val relayDial: RelayDial? get() = transport.relayDial
+
     /** The frames [send] has queued and the writer has not taken yet. */
     val queued: Int get() = outbox.size
 
@@ -312,6 +316,9 @@ class LaptopLink(
                 if (frame is Frame.Pong) {
                     val ms = (System.nanoTime() - frame.time) / NANOS_PER_MS
                     deliver { it.onRoundTrip(ms) }
+                } else if (frame is Frame.Text && frame.kind == TextKind.RELAY_ADDRESS.id) {
+                    // Kept here, off the main thread, and never handed to a screen: it is a secret.
+                    transport.relayAddress(frame.text)
                 } else if (isBlob(frame)) {
                     blobs?.invoke(frame)
                 } else if (frame is Frame.Text && frame.kind == TextKind.XFER_STOP.id && frame.text.isEmpty()) {
