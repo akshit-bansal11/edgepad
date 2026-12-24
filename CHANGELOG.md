@@ -15,6 +15,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **File transfers on Wi-Fi and USB no longer wait on a fixed pace**, cost less processor time, and send a batch of files over one connection.
 - **Files from the laptop to the phone on Wi-Fi and USB now use the second connection**, so they arrive much faster, also from a laptop that has not been updated.
 - **The transfer card is only as tall as what it says**, with no empty rows, and the same space above and below (Windows, Mac and Linux).
+- **The transfer card names the file, then says what became of it**, and the name and buttons stay in one place while it runs (Windows, Mac and Linux).
 - **A finished send no longer offers "Open folder"**, which only opened the folder the file came from. A received file still does, directly under its name.
 
 ### Fixed
