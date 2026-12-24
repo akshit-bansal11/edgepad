@@ -53,10 +53,11 @@ class XferThroughputTest {
             XferSender(
                 write = bulk.writer { error("the transfer socket broke") },
                 transport = Transport.WIFI,
-                lastInputMs = { -10_000L },
+                lastInputMs = { Long.MIN_VALUE / 2 },
                 ended = { false },
                 flush = bulk::flush,
                 onBulkSocket = { true },
+                writeBulk = bulk::writeRaw,
             )
         val receiver = XferReceiver(store, { sender.take(it) }, runner = { it() })
         val reading =
@@ -84,6 +85,38 @@ class XferThroughputTest {
         println(line)
         System.getenv("EDGEPAD_THROUGHPUT_LOG")?.let { File(it).appendText(line + "\n") }
         assertTrue(line, speed > FLOOR_MB_PER_SECOND)
+    }
+
+    @Test
+    fun anIdleSendOnTheTransferSocketNeverPauses() = assertEquals(0, pauses(lastInput = -10_000L))
+
+    @Test
+    fun freshInputPausesTheTransferSocketAfterEverySmallBatch() = assertEquals(1, pauses(lastInput = NOW))
+
+    // The waits of a two-record file, the first of which ends the send.
+    private fun pauses(lastInput: Long): Int {
+        var waits = 0
+        var replies: (Frame) -> Unit = {}
+        val sender =
+            XferSender(
+                write = { replies(it) },
+                transport = Transport.WIFI,
+                lastInputMs = { lastInput },
+                ended = { false },
+                clock = { NOW },
+                pause = {
+                    waits++
+                    false
+                },
+                onBulkSocket = { true },
+                writeBulk = { _, _ -> },
+            )
+        replies = { frame ->
+            if (frame is Frame.XferBegin) sender.take(Frame.XferStatus(frame.id, XferCode.READY.value, 0uL))
+            if (frame is Frame.XferEnd) sender.take(Frame.XferStatus(frame.id, XferCode.SAVED.value, 0uL))
+        }
+        sender.send({ ByteArray(TWO_RECORDS).inputStream() }, "p.bin", TWO_RECORDS.toLong(), 1)
+        return waits
     }
 
     private class Store(
@@ -114,5 +147,7 @@ class XferThroughputTest {
     private companion object {
         const val SIZE = 200_000_000
         const val FLOOR_MB_PER_SECOND = 1.0
+        const val NOW = 10_000L
+        const val TWO_RECORDS = 32_000
     }
 }

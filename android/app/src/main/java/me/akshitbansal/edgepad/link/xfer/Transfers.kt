@@ -359,8 +359,10 @@ object Transfers {
 
         @Volatile private var bulkSocket: BulkSocket? = null
 
-        // Whether the second socket is up and carrying the chunks, which earns them the bulk budget.
+        // Whether the second socket is up and carrying the chunks, which lifts the fixed pace.
         @Volatile private var bulkOpen: () -> Boolean = { false }
+
+        @Volatile private var writeBulk: (ByteArray, Int) -> Unit = { _, _ -> }
 
         private val bluetooth = transport == Transport.BLUETOOTH
 
@@ -403,6 +405,7 @@ object Transfers {
                 },
                 flush = { flushBulk() },
                 onBulkSocket = { bulkOpen() },
+                writeBulk = { frames, length -> writeBulk(frames, length) },
                 bigFiles = bigFiles,
             )
 
@@ -543,26 +546,35 @@ object Transfers {
             size: Long,
         ): XferCode {
             val uri = item.uri
-            var socket: BulkSocket? = null
+            // One second socket for a whole batch: its connect and handshake are paid once, not for every file.
+            val socket = bulkSocket?.takeIf { it.isOpen } ?: openBulk()
+            var code: XferCode? = null
             try {
-                socket = openBulk()
                 // TEXT 50 goes down the stream the file does (the transfer socket when there is one), so one
                 // stream orders it ahead of the BEGIN.
                 item.announce?.takeUnless { it.sent }?.let {
                     (bulk ?: link::send)(TextKind.XFER_FOLDER.frame(it.text))
                     it.sent = true
                 }
-                return socket?.background { sendOn(uri, name, size) } ?: sendOn(uri, name, size)
+                val result = socket?.background { sendOn(uri, name, size) } ?: sendOn(uri, name, size)
+                code = result
+                return result
             } finally {
-                // Not a newer batch's socket: this thread may be a late one.
-                if (bulkSocket === socket) {
-                    bulk = null
-                    flushBulk = {}
-                    bulkOpen = { false }
-                    bulkSocket = null
-                }
-                socket?.close()
+                // A file that did not arrive may have left bytes queued on the socket: the next one gets a new one.
+                if (code != XferCode.SAVED) closeBulk(socket)
             }
+        }
+
+        private fun closeBulk(socket: BulkSocket?) {
+            // Not a newer batch's socket: this thread may be a late one.
+            if (bulkSocket === socket) {
+                bulk = null
+                flushBulk = {}
+                bulkOpen = { false }
+                writeBulk = { _, _ -> }
+                bulkSocket = null
+            }
+            socket?.close()
         }
 
         private fun sendOn(
@@ -590,6 +602,7 @@ object Transfers {
 
         private fun finished(result: XferBatchResult) {
             sendEnded()
+            if (!batcher.busy) closeBulk(bulkSocket)
             sender.clearPending()
             // A batch that lost the card leaves the newer notification alone, but still tells its failures.
             if (!batcher.owns) {
@@ -624,6 +637,7 @@ object Transfers {
             }
             bulk = socket.writer(link::send)
             flushBulk = socket::flush
+            writeBulk = socket::writeRaw
             bulkOpen = { socket.isOpen }
             return socket
         }

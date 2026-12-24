@@ -295,6 +295,31 @@ object FrameCodec {
     }
 
     /**
+     * Writes one XFER_CHUNK straight into [out] at [at] from [count] bytes of [data] at [from], with no [Frame] and no
+     * array of its own, and returns where the next frame goes. The same bytes [encode] writes.
+     */
+    fun putXferChunk(
+        out: ByteArray,
+        at: Int,
+        id: Int,
+        offset: Long,
+        data: ByteArray,
+        from: Int,
+        count: Int,
+    ): Int {
+        require(id in 1..0xFF && count in 1..MAX_XFER_CHUNK_BYTES) { "Transfer chunk of $count bytes, id $id" }
+        out[at] = XFER_CHUNK.toByte()
+        out[at + 1] = id.toByte()
+        out[at + 2] = (XFER_NUMBER_BYTES + count).toByte()
+        for (i in 0 until XFER_NUMBER_BYTES) {
+            out[at + 1 + TEXT_HEADER_LENGTH + i] = (offset ushr (i * Byte.SIZE_BITS)).toByte()
+        }
+        val start = at + 1 + TEXT_HEADER_LENGTH + XFER_NUMBER_BYTES
+        data.copyInto(out, start, from, from + count)
+        return start + count
+    }
+
+    /**
      * Reads one whole frame off [input] and decodes it: the type byte, then a fixed payload, or for a
      * [LENGTH_PREFIXED] type the two header bytes and as many bytes as they say. Blocks until the frame is in.
      *
