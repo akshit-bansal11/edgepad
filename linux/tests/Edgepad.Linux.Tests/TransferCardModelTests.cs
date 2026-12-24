@@ -49,6 +49,13 @@ public sealed class TransferCardModelTests
     }
 
     [Fact]
+    public void APartlyFailedBatchNamesTheFileThatFailed()
+    {
+        var view = new TransferView(TransferPhase.Finished, true, 5, 5, "e.txt", 0, 0, 0, 4, [new TransferFailed("b.txt", TransferFailure.Damaged)], 0, false);
+        Assert.Equal("b.txt", TransferCardText.Name(view));
+    }
+
+    [Fact]
     public void TheBarIsFullOnlyWhenTheBatchEndedWithNoFailure()
     {
         Assert.Equal(0.1, TransferCardText.Fraction(Running(true, 1, 1)));

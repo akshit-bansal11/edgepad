@@ -105,6 +105,9 @@ public final class TransferSender {
 
     /// Whether the phone understands TEXT XFER_STOP.
     public var tellsStop: () -> Bool = { false }
+    /// Read in a `finished`: every byte had gone when the link was lost, and the phone remembers a file it saved (it
+    /// takes XFER_STOP, as new as that memory). Only its answer was missing: sending the file again asks for it.
+    public private(set) var unanswered = false
 
     /// Takes whole encoded frames for the transfer socket, false when the link is dead. Set by the session along with
     /// `output`: with it, a file on that socket goes a record at a time for as long as the socket takes it.
@@ -266,6 +269,8 @@ public final class TransferSender {
         let waiting = queue
         queue.removeAll()
         finish(.sessionEnded)
+        // What was waiting never went.
+        unanswered = false
         for job in waiting {
             job.finished(.sessionEnded)
         }
@@ -563,6 +568,7 @@ public final class TransferSender {
 
     private func finish(_ code: XferCode) {
         guard let run = current else { return }
+        unanswered = code == .sessionEnded && run.started && run.at >= run.size && tellsStop()
         current = nil
         generation += 1
         run.stop.cancel()
@@ -571,7 +577,17 @@ public final class TransferSender {
         }
         changed?(run.name, run.at, run.size, false)
         try? run.file.close()
+        // A person's Stop on the phone ends the batch, as on the other laptops: what waited is stopped too.
+        var waiting = queue
+        if code == .stopped {
+            queue.removeAll()
+        } else {
+            waiting.removeAll()
+        }
         run.finished(code)
+        for job in waiting {
+            job.finished(.stopped)
+        }
         next()
     }
 }

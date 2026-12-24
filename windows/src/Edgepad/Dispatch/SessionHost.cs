@@ -337,7 +337,20 @@ internal sealed class SessionHost(
 
         return session is null
             ? Task.FromResult<XferCode?>(null)
-            : Task.Run(() => (XferCode?)session.SendFile(path, cancel, progress, wireName), CancellationToken.None);
+            : Task.Run(
+                () => (XferCode?)SendAgain.Run(
+                    session,
+                    on => (on.SendFile(path, cancel, progress, wireName), on.SendUnanswered),
+                    Successor,
+                    cancel),
+                CancellationToken.None);
+    }
+
+    // The same phone's link after `old`, once it has said what it takes.
+    private Session? Successor(Session old)
+    {
+        var now = Live();
+        return now is not null && now != old && now.Address == old.Address && now.PhoneTakesStop ? now : null;
     }
 
     /// <summary>True when the connected phone named FEATURE folders; false with no phone.</summary>

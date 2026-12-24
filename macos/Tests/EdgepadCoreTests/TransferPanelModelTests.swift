@@ -159,3 +159,41 @@ final class TransferFailureTests: XCTestCase {
         }
     }
 }
+
+final class BatchFailureTests: XCTestCase {
+    func testTheFirstFailureStaysUntilTheCardHasSaidIt() {
+        var failure = BatchFailure()
+        failure.note("Not sent: it arrived damaged", name: "b")
+        failure.fileStarted()
+        failure.note("Not sent: it was cancelled", name: "d")
+        XCTAssertEqual(failure.name, "b")
+        failure.shown()
+        failure.fileStarted()
+        XCTAssertNil(failure.line)
+    }
+}
+
+final class StopPressTests: XCTestCase {
+    func testANewFileOfThatDirectionForgetsThePress() {
+        for sending in [true, false] {
+            var press = StopPress()
+            press.pressed(sending: sending)
+            press.fileStarted(sending: !sending)
+            XCTAssertTrue(press.matches(sending: sending))
+            press.fileStarted(sending: sending)
+            XCTAssertFalse(press.matches(sending: sending))
+        }
+    }
+}
+
+final class HeldHereTests: XCTestCase {
+    func testThisMacsHoldIsForgottenWithItsFile() {
+        var model = TransferPanelModel()
+        model.update(sending: true, name: "a", done: 0, size: 10, active: true, now: 0)
+        model.setHeldHere(true)
+        model.setHeld(true, now: 1)
+        XCTAssertTrue(model.heldHere)
+        model.update(sending: true, name: "a", done: 5, size: 10, active: false, now: 2)
+        XCTAssertFalse(model.heldHere)
+    }
+}

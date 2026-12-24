@@ -9,6 +9,8 @@ public struct TransferPanelModel: Equatable {
     public private(set) var size: UInt64 = 0
     /// Either end holds the file.
     public private(set) var held = false
+    /// This Mac's own hold is among what holds the file: only then does a Resume here do anything.
+    public private(set) var heldHere = false
     /// A file is in flight now.
     public private(set) var running = false
     /// Which file of the batch this is (1-based) and how many the batch has. A received batch's size is unknown, so
@@ -138,6 +140,7 @@ public struct TransferPanelModel: Equatable {
             }
             running = false
             held = false
+            heldHere = false
             bytesPerSecond = 0
             sampleAt = nil
             return
@@ -153,6 +156,7 @@ public struct TransferPanelModel: Equatable {
             sampleAt = now
             sampleDone = moved
             held = false
+            heldHere = false
         }
         running = true
         sending = isSending
@@ -161,6 +165,10 @@ public struct TransferPanelModel: Equatable {
         size = fileSize
         floor = several ? fraction : 0
         measure(now)
+    }
+
+    public mutating func setHeldHere(_ value: Bool) {
+        heldHere = value
     }
 
     /// Either end started or stopped holding the file.
@@ -227,5 +235,55 @@ public enum TransferFailure: Equatable {
         case .sessionEnded: return .linkLost
         case .saved, .ready, .progress, .busy, .paused, .resume: return nil
         }
+    }
+}
+
+/// The first real failure of a batch, kept until the card has said it: a later file's progress or success does not hide
+/// it.
+public struct BatchFailure: Equatable {
+    public private(set) var line: String?
+    public private(set) var name = ""
+    private var said = false
+
+    public init() {}
+
+    public mutating func note(_ text: String, name file: String) {
+        fileStarted()
+        guard line == nil else { return }
+        line = text
+        name = file
+    }
+
+    /// The card shows it and the batch is over: what comes next is another batch.
+    public mutating func shown() {
+        said = true
+    }
+
+    public mutating func fileStarted() {
+        if said {
+            self = BatchFailure()
+        }
+    }
+}
+
+/// The direction the owner pressed Stop in, until that direction starts a new file or the batch is over.
+public struct StopPress: Equatable {
+    private var direction: Bool?
+
+    public init() {}
+
+    public mutating func pressed(sending: Bool) {
+        direction = sending
+    }
+
+    /// A batch that ends on a failure card stays on it, so the next file is what forgets the press.
+    public mutating func fileStarted(sending: Bool) {
+        if direction == sending {
+            direction = nil
+        }
+    }
+
+    public func matches(sending: Bool) -> Bool {
+        direction == sending
     }
 }

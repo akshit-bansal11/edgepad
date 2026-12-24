@@ -54,8 +54,14 @@ public sealed class TransferToastTests
     public void ButtonsFollowThePhase(bool sending, bool paused, bool cancelling, bool actions)
     {
         var offered = ToastButtons.Of(Running(sending, paused: paused, cancelling: cancelling));
-        Assert.Equal(new ToastButtons(actions, actions, true), offered);
+        Assert.Equal(new ToastButtons(actions && !paused, actions, true), offered);
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AHoldMadeHereOffersResume(bool sending) =>
+        Assert.True(ToastButtons.Of(Running(sending, paused: true) with { HeldHere = true }).Pause);
 
     [Fact]
     public void AFinishedBatchOffersOnlyClose()
@@ -85,6 +91,7 @@ public sealed class TransferToastTests
         Assert.Equal(Strings.Xfer_Sent, ToastText.Status(Finished(1)));
         Assert.Equal(Strings.Xfer_Received, ToastText.Status(Finished(1) with { Sending = false }));
         Assert.Equal("b.pdf", ToastText.Name(Finished(0, lost)));
+        Assert.Equal("b.pdf", ToastText.Name(Finished(3, lost)));
         Assert.Equal(Strings.Xfer_NotSent.Fill(Strings.Xfer_WhyLost), ToastText.Status(Finished(0, lost)));
         Assert.Equal(Strings.Xfer_Files.Fill("3"), ToastText.Name(Finished(3)));
     }

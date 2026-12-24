@@ -82,6 +82,31 @@ class XferSender(
     private var sending = false
     private var activeId = 0
 
+    /**
+     * After a [send]: every byte had gone when the link was lost, and the laptop remembers a file it saved (it takes
+     * XFER_STOP, as new as that memory). Only its answer was missing: sending the file again asks for it.
+     */
+    @Volatile var unanswered = false
+        private set
+
+    // Every byte of the file running has been handed to the link.
+    @Volatile private var allSent = false
+
+    // A write that fails is the link gone, never a file that cannot be read.
+    private class LinkCut(
+        cause: IOException,
+    ) : RuntimeException(cause)
+
+    private inline fun cut(block: () -> Unit) {
+        try {
+            block()
+        } catch (e: IOException) {
+            throw LinkCut(e)
+        }
+    }
+
+    private fun emit(frame: Frame) = cut { write(frame) }
+
     /** The id of the file going out now, or -1 when none is: the receiving end must not answer to it. */
     val sendingId: Int get() = guard.withLock { if (sending) activeId else -1 }
     private var readyAt = -1L
@@ -163,7 +188,8 @@ class XferSender(
      * Sends [name] (opened through [open], [size] bytes) as transfer [id] (1 to 255). [XferCode.SAVED] when the laptop
      * has the file whole and checked; any other code is how it ended: the laptop's own answer, [XferCode.CANCELLED]
      * when [cancelled] turned true, [XferCode.TIMED_OUT] or [XferCode.SESSION_ENDED]; the laptop is told of the first
-     * two, so it is not left holding the file. A file that cannot be read throws. [progress] takes the bytes sent so
+     * two, so it is not left holding the file. A file that cannot be read throws;
+     * a write that fails is [XferCode.SESSION_ENDED]. [progress] takes the bytes sent so
      * far after each chunk.
      */
     fun send(
@@ -192,6 +218,8 @@ class XferSender(
                 ending = false
                 staying = false
                 sentTo = 0
+                allSent = false
+                unanswered = false
                 stoppedByLaptop = false
                 resetPause()
                 if (pausePending) {
@@ -208,7 +236,12 @@ class XferSender(
                 // shows the disk is the bottleneck.
                 if (blocks) digest = BackgroundDigest(open, blockBytes, size)
                 val code =
-                    Reader(open, hashing = !blocks).use { run(it, digest, clean, size, id, cancelled, progress) }
+                    try {
+                        Reader(open, hashing = !blocks).use { run(it, digest, clean, size, id, cancelled, progress) }
+                    } catch (e: LinkCut) {
+                        XferCode.SESSION_ENDED
+                    }
+                unanswered = code == XferCode.SESSION_ENDED && allSent && tellsStop()
                 val stopped = guard.withLock { stoppedByLaptop }
                 if (code == XferCode.CANCELLED && stopped) XferCode.STOPPED else code
             } finally {
@@ -339,11 +372,11 @@ class XferSender(
         cancelled: () -> Boolean,
         progress: (Long) -> Unit,
     ): XferCode {
-        write(Frame.XferBegin(id, size.toULong(), name))
+        emit(Frame.XferBegin(id, size.toULong(), name))
         await({ readyAt >= 0 }, id, 0, cancelled)?.let { return it }
         val offset = readyAt
         if (offset > size) {
-            write(Frame.XferStatus(id, XferCode.CANCELLED.value, 0uL))
+            emit(Frame.XferStatus(id, XferCode.CANCELLED.value, 0uL))
             return XferCode.REJECTED
         }
         if (!reader.seek(offset)) return XferCode.WRITE_FAILED
@@ -376,7 +409,7 @@ class XferSender(
                     val chunks = if (busy) BUSY_BATCH_CHUNKS else BATCH_CHUNKS
                     val want = minOf(chunks.toLong() * buffer.size, size - at).toInt()
                     if (!reader.fill(block, want)) {
-                        write(Frame.XferStatus(id, XferCode.CANCELLED.value, at.toULong()))
+                        emit(Frame.XferStatus(id, XferCode.CANCELLED.value, at.toULong()))
                         return XferCode.WRITE_FAILED
                     }
                     var out = 0
@@ -389,7 +422,7 @@ class XferSender(
                     at += want
                     sentTo = at
                     // A socket that broke takes nothing: the next batch goes the other way and the laptop names the gap.
-                    fast(batch, out)
+                    cut { fast(batch, out) }
                     // A batch paced for input says nothing about the link.
                     if (!busy && onDirect()) {
                         directBytes += want
@@ -401,10 +434,10 @@ class XferSender(
                 }
                 val count = reader.read(buffer, minOf(buffer.size.toLong(), size - at).toInt())
                 if (count <= 0) {
-                    write(Frame.XferStatus(id, XferCode.CANCELLED.value, at.toULong()))
+                    emit(Frame.XferStatus(id, XferCode.CANCELLED.value, at.toULong()))
                     return XferCode.WRITE_FAILED
                 }
-                write(Frame.XferChunk(id, at.toULong(), buffer.copyOf(count)))
+                emit(Frame.XferChunk(id, at.toULong(), buffer.copyOf(count)))
                 at += count
                 sentTo = at
                 progress(at)
@@ -413,6 +446,7 @@ class XferSender(
                     if (!tick(cancelled)) return XferCode.SESSION_ENDED
                 }
             }
+            allSent = true
             // A gap reported on the last chunk is resent now, not after an END the laptop would only answer with it.
             val pending = takeRewind()
             if (pending >= 0) {
@@ -424,22 +458,22 @@ class XferSender(
             // no part can hold goes every [keepAliveMs]: the laptop answers it with PROGRESS and counts it as a chunk,
             // so it never drops the file as idle. A cancel or a lost link ends the wait the way it ends any other.
             // Each is pushed out: the writer gathers chunks, and nothing else follows to carry these along.
-            if (digest != null) flush()
+            if (digest != null) cut(flush)
             while (digest != null && !digest.done(keepAliveMs)) {
                 if (cancelled() || ended()) return await({ true }, id, size, cancelled) ?: XferCode.CANCELLED
-                write(Frame.XferChunk(id, ULong.MAX_VALUE, byteArrayOf(0)))
-                flush()
+                emit(Frame.XferChunk(id, ULong.MAX_VALUE, byteArrayOf(0)))
+                cut(flush)
             }
             val sum = if (digest == null) reader.digest() else digest.await()
             if (sum == null) {
                 // The background read failed: the file cannot be vouched for.
-                write(Frame.XferStatus(id, XferCode.CANCELLED.value, size.toULong()))
+                emit(Frame.XferStatus(id, XferCode.CANCELLED.value, size.toULong()))
                 return XferCode.WRITE_FAILED
             }
             offDirectIfNeeded()
             guard.withLock { ending = true }
             var overBulk = onBulkSocket()
-            write(Frame.XferEnd(id, sum))
+            emit(Frame.XferEnd(id, sum))
             // Only the laptop's final answer, a gap it reports, or the timeout ends this wait. A transfer socket, the
             // router's or the direct link's, that breaks under it may have taken the END, the last chunks or the answer
             // along: ask on what is left where the file stands, and say END again. Once for each socket that broke.
@@ -449,9 +483,9 @@ class XferSender(
                 if (guard.withLock { rewindTo >= 0 }) break
                 offDirectIfNeeded()
                 overBulk = onBulkSocket()
-                write(Frame.XferChunk(id, ULong.MAX_VALUE, byteArrayOf(0)))
-                write(Frame.XferEnd(id, sum))
-                flush()
+                emit(Frame.XferChunk(id, ULong.MAX_VALUE, byteArrayOf(0)))
+                emit(Frame.XferEnd(id, sum))
+                cut(flush)
             }
             at = takeRewind()
             guard.withLock { ending = false }
@@ -481,8 +515,8 @@ class XferSender(
         cancelled: () -> Boolean,
     ): Boolean {
         guard.withLock { confirmed = -1 }
-        write(Frame.XferChunk(id, ULong.MAX_VALUE, byteArrayOf(0)))
-        flush()
+        emit(Frame.XferChunk(id, ULong.MAX_VALUE, byteArrayOf(0)))
+        cut(flush)
         val deadline = clock() + DRAIN_MS
         guard.withLock {
             while (confirmed < at) {
@@ -522,7 +556,7 @@ class XferSender(
             if (!paused && !peerPaused && !resumeOwed) return null
             readyAt = -1
         }
-        flush()
+        cut(flush)
         var cancel = false
         var release = false
         while (!cancel && !release) {
@@ -549,7 +583,7 @@ class XferSender(
                 }
             }
             // Outside the lock: a queued write must not keep the reading thread from delivering statuses.
-            tell?.let { write(it) }
+            tell?.let { emit(it) }
         }
         // Cancelled: a cancel goes the way a cancel always does, and tells the laptop.
         if (cancel) return await({ true }, id, at, cancelled)
@@ -566,7 +600,7 @@ class XferSender(
 
     // One tick, and more while the writer is behind. A cancelled transfer stops waiting and its next wait ends it.
     private fun tick(cancelled: () -> Boolean): Boolean {
-        flush()
+        cut(flush)
         return BlobSender.tick(pause, backlog, cancelled)
     }
 
@@ -605,8 +639,8 @@ class XferSender(
             }
         // Outside the lock: a queued write must not keep the reading thread from delivering statuses.
         // Only the owner's Stop says so, just ahead of the CANCELLED and on the same stream.
-        if (!late && cancelled() && tellsStop()) write(TextKind.XFER_STOP.frame(id.toString()))
-        write(Frame.XferStatus(id, XferCode.CANCELLED.value, at.toULong()))
+        if (!late && cancelled() && tellsStop()) emit(TextKind.XFER_STOP.frame(id.toString()))
+        emit(Frame.XferStatus(id, XferCode.CANCELLED.value, at.toULong()))
         return if (late) XferCode.TIMED_OUT else XferCode.CANCELLED
     }
 

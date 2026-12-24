@@ -71,6 +71,12 @@ internal static class ToastText
             return FileNames.Middle(view.Name, nameMax);
         }
 
+        // Part of the batch arrived, so the reason under this line is about one file: name it, not the batch.
+        if (view.Failed.Count > 0 && view.Done > 0)
+        {
+            return FileNames.Middle(view.Failed[^1].Name, nameMax);
+        }
+
         if (view.Folder.Length > 0)
         {
             return FileNames.Middle(view.Folder, nameMax);
@@ -153,7 +159,8 @@ internal readonly record struct ToastButtons(bool Pause, bool Stop, bool Close)
     public static ToastButtons Of(TransferView view)
     {
         var live = view.Phase == TransferPhase.Running && !view.Cancelling;
-        return new ToastButtons(live, live, view.Phase != TransferPhase.Idle);
+        // The phone's hold is the phone's to lift.
+        return new ToastButtons(live && (!view.Paused || view.HeldHere), live, view.Phase != TransferPhase.Idle);
     }
 }
 

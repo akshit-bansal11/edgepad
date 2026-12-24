@@ -30,7 +30,9 @@ class XferCardTest {
         val running = base.copy(phase = XferPhase.RUNNING, sending = true)
         assertEquals(CardButtons(hold = true, resume = false, stop = true, retry = false), buttonsOf(running))
         val held = CardButtons(hold = true, resume = true, stop = true, retry = false)
-        assertEquals(held, buttonsOf(running.copy(paused = true)))
+        assertEquals(held, buttonsOf(running.copy(paused = true, heldHere = true)))
+        val theirs = CardButtons(hold = false, resume = true, stop = true, retry = false)
+        assertEquals(theirs, buttonsOf(running.copy(paused = true)))
         val failedSend = running.copy(phase = XferPhase.FINISHED, failed = failed(1))
         assertEquals(CardButtons(hold = false, resume = false, stop = false, retry = true), buttonsOf(failedSend))
         // No laptop to send to, or only files that are too big: no button that cannot work.
@@ -54,6 +56,19 @@ class XferCardTest {
         // A file following late, and a send, wait for their own end.
         assertEquals(CardTitle.RUNNING_RECEIVE, titleKind(receiving.copy(between = false)))
         assertEquals(CardTitle.RUNNING_SEND, titleKind(receiving.copy(sending = true)))
+    }
+
+    @Test
+    fun aClosedCardComesBackForTheNextFileAfterSavedAndForAFailure() {
+        val running = base.copy(phase = XferPhase.RUNNING)
+        val saved = running.copy(between = true, done = 1)
+        // Closed while running: stays closed, between files too.
+        assertEquals(true, staysHidden(saved, closedSettled = false, failedAtClose = 0))
+        assertEquals(true, staysHidden(running, closedSettled = false, failedAtClose = 0))
+        assertEquals(true, staysHidden(saved, closedSettled = true, failedAtClose = 0))
+        assertEquals(false, staysHidden(running, closedSettled = true, failedAtClose = 0))
+        val bad = saved.copy(failed = failed(1))
+        assertEquals(false, staysHidden(bad, closedSettled = false, failedAtClose = 0))
     }
 
     @Test
