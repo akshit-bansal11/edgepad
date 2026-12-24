@@ -56,6 +56,8 @@ class AnnotateCanvas(
     /** Set by the toolbar along with the tool it sends the laptop. */
     var mode = if (laser) Mode.LASER else Mode.INK
         set(value) {
+            // A stroke still under a finger ends as the tool it began with, or its laser glow never fades.
+            if (value != field) endStroke()
             field = value
             invalidate()
         }
@@ -460,6 +462,13 @@ class AnnotateCanvas(
             }
         }
         return true
+    }
+
+    private fun endStroke() {
+        if (!fingerDown) return
+        fingerDown = false
+        removeCallbacks(beat)
+        lastSent?.let { emit(it.x to it.y, Strokes.STATE_UP, force = true) }
     }
 
     private fun emit(
