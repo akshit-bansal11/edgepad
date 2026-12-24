@@ -106,6 +106,7 @@ class ShareService : Service() {
     override fun onDestroy() {
         share?.end(null)
         share = null
+        changed(false)
         super.onDestroy()
     }
 
@@ -463,6 +464,11 @@ class ShareService : Service() {
             // Nothing of a lock screen or a PIN entry leaves, even if the screen-off broadcast is still on its way.
             if (locked()) {
                 over(MediaWire.STATE_BLOCKED, null)
+                return
+            }
+            // More than a record may hold: left out, and the pictures after it wait for a keyframe.
+            if (payload.size > MediaWire.MAX_LENGTH) {
+                window.restart()
                 return
             }
             val seq = window.take(key, SystemClock.elapsedRealtime()) ?: return
