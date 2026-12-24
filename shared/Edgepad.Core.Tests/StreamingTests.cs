@@ -325,4 +325,39 @@ public sealed class StreamingTests
 
         Assert.Equal((MediaType.State, (byte)MediaCode.Busy), (type, payload[0]));
     }
+
+    [Theory]
+    [InlineData(1922, 1080)]
+    [InlineData(1920, 1082)]
+    [InlineData(1080, 2160)]
+    public void ASinkRefusesAPictureLargerThanItAskedFor(int width, int height)
+    {
+        var (_, _, end) = Sink(MediaWire.Encode(MediaType.Config, [(byte)width, (byte)(width >> 8), (byte)height, (byte)(height >> 8), 30]));
+
+        Assert.IsType<InvalidDataException>(end);
+    }
+
+    [Fact]
+    public void ASinkRefusesASourceThatKeepsStartingOver()
+    {
+        var (shown, _, end) = Sink([.. Enumerable.Repeat(Config, MediaSink.MaxRestartsPerSecond + 1)]);
+
+        Assert.IsType<InvalidDataException>(end);
+        Assert.Equal(MediaSink.MaxRestartsPerSecond, shown.Said.Count);
+    }
+
+    [Fact]
+    public void AClosedWindowKeepsThatPhoneOutForHalfAMinuteUnlessLifted()
+    {
+        var cooldown = new ShareCooldown();
+        cooldown.Closed("phone", 1000);
+
+        Assert.True(cooldown.Refused("PHONE", 30_999));
+        Assert.False(cooldown.Refused("another", 2000));
+        Assert.False(cooldown.Refused("phone", 31_000));
+
+        cooldown.Closed("phone", 40_000);
+        cooldown.Lift();
+        Assert.False(cooldown.Refused("phone", 40_001));
+    }
 }

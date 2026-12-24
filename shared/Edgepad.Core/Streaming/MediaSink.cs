@@ -30,6 +30,9 @@ internal static class MediaSink
     /// <summary>Sixty pictures, the once-a-second ALIVE and the odd CONFIG or STATE fit well under it.</summary>
     internal const int MaxRecordsPerSecond = 200;
 
+    /// <summary>Each CONFIG and each state but live costs a new decoder.</summary>
+    internal const int MaxRestartsPerSecond = 4;
+
     private const int FrameHeader = 7;
 
     public static void Run(FrameStream frames, ISinkPicture picture, int maxWidth, int maxHeight, TimeSpan patience, Action close)
@@ -43,14 +46,14 @@ internal static class MediaSink
         var configured = false;
         var needKey = true;
         var asked = false;
-        var (second, records) = (Environment.TickCount64, 0);
+        var (second, records, restarts) = (Environment.TickCount64, 0, 0);
         while (true)
         {
             var (type, payload) = MediaWire.Read(frames.Input, fromSink: false);
             silence.Change(patience, Timeout.InfiniteTimeSpan);
             if (Environment.TickCount64 - second >= 1000)
             {
-                (second, records) = (Environment.TickCount64, 0);
+                (second, records, restarts) = (Environment.TickCount64, 0, 0);
             }
 
             if (++records > MaxRecordsPerSecond)
@@ -63,11 +66,14 @@ internal static class MediaSink
                 case MediaType.Config:
                     var width = BinaryPrimitives.ReadUInt16LittleEndian(payload);
                     var height = BinaryPrimitives.ReadUInt16LittleEndian(payload.AsSpan(2));
-                    if (!Allowed(width) || !Allowed(height) || payload[4] is 0 or > MaxFps)
+                    // Either way up: a phone held upright is as tall as the asked width.
+                    if (!Allowed(width) || !Allowed(height) || payload[4] is 0 or > MaxFps
+                        || Math.Max(width, height) > Math.Max(maxWidth, maxHeight) || Math.Min(width, height) > Math.Min(maxWidth, maxHeight))
                     {
                         throw new InvalidDataException("A media source's CONFIG is out of range");
                     }
 
+                    Restarted(ref restarts);
                     picture.Configure(width, height);
                     (configured, needKey, asked) = (true, true, false);
                     break;
@@ -100,6 +106,11 @@ internal static class MediaSink
                         throw new InvalidDataException("A media source's STATE is unknown");
                     }
 
+                    if (code != MediaCode.Live)
+                    {
+                        Restarted(ref restarts);
+                    }
+
                     needKey |= code != MediaCode.Live;
                     picture.State(code);
                     break;
@@ -107,6 +118,14 @@ internal static class MediaSink
         }
 
         static bool Allowed(int side) => side is >= MinSide and <= MaxSide && (side & 1) == 0;
+
+        static void Restarted(ref int restarts)
+        {
+            if (++restarts > MaxRestartsPerSecond)
+            {
+                throw new InvalidDataException("A media source starts over too often");
+            }
+        }
 
         static bool IsAnnexB(ReadOnlySpan<byte> unit) => unit is [0, 0, 1, ..] or [0, 0, 0, 1, ..];
     }

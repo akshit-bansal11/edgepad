@@ -85,6 +85,9 @@
   <data name="Window_NoPhone" xml:space="preserve">
     <value>Geen telefoon verbonden</value>
   </data>
+  <data name="Window_NeedsNetwork" xml:space="preserve">
+    <value>Wifi of USB nodig</value>
+  </data>
   <data name="Window_Waiting" xml:space="preserve">
     <value>Wachten op het scherm of de camera van de telefoon</value>
   </data>

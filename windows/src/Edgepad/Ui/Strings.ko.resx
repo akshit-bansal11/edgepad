@@ -84,6 +84,9 @@
   <data name="Window_NoPhone" xml:space="preserve">
     <value>연결된 휴대전화가 없습니다</value>
   </data>
+  <data name="Window_NeedsNetwork" xml:space="preserve">
+    <value>Wi-Fi 또는 USB가 필요합니다</value>
+  </data>
   <data name="Window_Waiting" xml:space="preserve">
     <value>휴대전화 화면 또는 카메라를 기다리는 중</value>
   </data>

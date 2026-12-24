@@ -84,6 +84,9 @@
   <data name="Window_NoPhone" xml:space="preserve">
     <value>没有已连接的手机</value>
   </data>
+  <data name="Window_NeedsNetwork" xml:space="preserve">
+    <value>需要 Wi-Fi 或 USB</value>
+  </data>
   <data name="Window_Waiting" xml:space="preserve">
     <value>正在等待手机屏幕或摄像头</value>
   </data>

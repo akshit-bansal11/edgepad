@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 
 namespace Edgepad.Streaming;
@@ -25,6 +26,15 @@ internal sealed class H264Decoder : IDisposable
     private int stride;
     private byte[] nv12 = [];
 
+    /// <summary>The last picture's layout and times, for the log.</summary>
+    public int Stride => stride;
+
+    public int Rows { get; private set; }
+
+    public double DecodeMs { get; private set; }
+
+    public double ConvertMs { get; private set; }
+
     private H264Decoder(bool hardware) => this.hardware = hardware;
 
     /// <summary>
@@ -44,16 +54,25 @@ internal sealed class H264Decoder : IDisposable
         }
 
         var decoder = new H264Decoder(!software);
+        var started = false;
         try
         {
             decoder.Start(width, height);
+            started = true;
             return decoder;
         }
         catch (Exception e) when (IsMediaError(e))
         {
             Log.Write($"The video decoder did not start: 0x{e.HResult:X8} {e.Message}");
-            decoder.Dispose();
             return null;
+        }
+        finally
+        {
+            // Whatever was thrown, nothing made on the way stays.
+            if (!started)
+            {
+                decoder.Dispose();
+            }
         }
     }
 
@@ -63,6 +82,8 @@ internal sealed class H264Decoder : IDisposable
     /// </summary>
     public bool Decode(byte[] unit, long time100ns, int width, int height, byte[] bgra)
     {
+        var clock = Stopwatch.StartNew();
+        ConvertMs = 0;
         var sample = NewSample((uint)unit.Length, out var buffer);
         buffer.Lock(out var data, out _, out _);
         Marshal.Copy(unit, 0, data, unit.Length);
@@ -90,6 +111,7 @@ internal sealed class H264Decoder : IDisposable
             }
         }
 
+        DecodeMs = clock.Elapsed.TotalMilliseconds - ConvertMs;
         return shown;
     }
 
@@ -189,12 +211,19 @@ internal sealed class H264Decoder : IDisposable
     {
         ScreenCapture.D3D11CreateDevice(0, HardwareDriver, 0, DeviceFlags, 0, 0, SdkVersion, out device, 0, 0);
         var direct3d = Marshal.GetObjectForIUnknown(device);
+        try
+        {
+            // The decoder calls the device from its own threads.
+            _ = ((ID3D10Multithread)direct3d).SetMultithreadProtected(1);
+            MediaFoundation.MFCreateDXGIDeviceManager(out var token, out var created);
+            manager = created;
+            manager.ResetDevice(direct3d, token);
+        }
+        finally
+        {
+            Marshal.ReleaseComObject(direct3d);
+        }
 
-        // The decoder calls the device from its own threads.
-        _ = ((ID3D10Multithread)direct3d).SetMultithreadProtected(1);
-        MediaFoundation.MFCreateDXGIDeviceManager(out var token, out var created);
-        manager = created;
-        manager.ResetDevice(direct3d, token);
         var pointer = Marshal.GetComInterfaceForObject<IMFDXGIDeviceManager, IMFDXGIDeviceManager>(manager);
         try
         {
@@ -334,6 +363,9 @@ internal sealed class H264Decoder : IDisposable
             throw new InvalidDataException("The video is smaller than it was announced");
         }
 
+        Rows = rows;
+        var convert = Stopwatch.StartNew();
         Nv12.ToBgra(nv12.AsSpan(0, (int)length), stride, rows, bgra, width, height);
+        ConvertMs += convert.Elapsed.TotalMilliseconds;
     }
 }

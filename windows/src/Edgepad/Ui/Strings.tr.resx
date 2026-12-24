@@ -84,6 +84,9 @@
   <data name="Window_NoPhone" xml:space="preserve">
     <value>Bağlı telefon yok</value>
   </data>
+  <data name="Window_NeedsNetwork" xml:space="preserve">
+    <value>Wi-Fi veya USB gerekli</value>
+  </data>
   <data name="Window_Waiting" xml:space="preserve">
     <value>Telefonun ekranı veya kamerası bekleniyor</value>
   </data>

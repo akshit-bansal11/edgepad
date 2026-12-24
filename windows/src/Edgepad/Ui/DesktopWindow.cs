@@ -1,14 +1,18 @@
+using System.Diagnostics;
+using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
+using System.Windows.Forms.Automation;
 using Edgepad.Controls;
 
 namespace Edgepad.Ui;
 
 /// <summary>
 /// The phone's screen or camera in a window of its own, or a note saying why there is none. While a picture is live the
-/// client area holds nothing else, and the title never changes, so another app can find and capture it. It only shows: nothing
-/// typed or clicked in it goes to the phone. One at a time; closing it ends the sharing and frees it, and the tray
-/// stays. Made and closed on the UI thread; <see cref="Present"/> and <see cref="Note"/> may come from any.
+/// client area holds nothing else, and the title never changes, so another app can find and capture it. It only shows:
+/// nothing typed or clicked in it goes to the phone. One at a time; closing it ends the sharing and frees it, and the
+/// tray stays. Made and closed on the UI thread; <see cref="Present"/>, <see cref="Note"/> and <see cref="Rest"/> may
+/// come from any.
 /// </summary>
 internal sealed class DesktopWindow : Form
 {
@@ -19,14 +23,21 @@ internal sealed class DesktopWindow : Form
     // UI thread only.
     private static DesktopWindow? current;
     private static int phones;
+    private static int networkPhones;
 
     private readonly Lock gate = new();
     private readonly Label note = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, UseMnemonic = false };
+    private readonly Canvas canvas;
     private readonly SynchronizationContext ui;
+
+    // 1 while a picture waits to be painted: newer ones replace it and queue nothing.
+    private int pending;
 
     // Under gate.
     private Bitmap? picture;
     private bool gone;
+    private double paintMs;
+    private int paints;
 
     // UI thread only: the picture size the window was last shaped to.
     private Size shaped;
@@ -38,16 +49,21 @@ internal sealed class DesktopWindow : Form
         RightToLeft = Theme.Direction;
         RightToLeftLayout = Theme.IsRtl;
         Text = "Edgepad";
+        if (Environment.ProcessPath is { } exe)
+        {
+            Icon = System.Drawing.Icon.ExtractAssociatedIcon(exe);
+        }
+
         BackColor = palette.Card;
         note.ForeColor = palette.Ink;
         note.BackColor = palette.Card;
-        DoubleBuffered = true;
-        ResizeRedraw = true;
         KeyPreview = true;
         StartPosition = FormStartPosition.CenterScreen;
         AccessibleRole = AccessibleRole.Window;
+        canvas = new Canvas(this) { Dock = DockStyle.Fill, Visible = false };
         Controls.Add(note);
-        Rest();
+        Controls.Add(canvas);
+        Settle(Resting);
     }
 
     /// <summary>The window now open, made if there is none. <paramref name="activate"/> false leaves the keyboard where it is.</summary>
@@ -61,7 +77,11 @@ internal sealed class DesktopWindow : Form
 
         if (activate)
         {
-            current.WindowState = FormWindowState.Normal;
+            if (current.WindowState == FormWindowState.Minimized)
+            {
+                current.WindowState = FormWindowState.Normal;
+            }
+
             current.Activate();
         }
 
@@ -69,42 +89,20 @@ internal sealed class DesktopWindow : Form
     }
 
     /// <summary>A phone is connected until the result is disposed; an open window's note follows.</summary>
-    public static IDisposable PhoneLinked(SynchronizationContext ui)
+    public static IDisposable PhoneLinked(SynchronizationContext ui, bool onNetwork)
     {
-        ui.Post(_ => Count(1), null);
-        return new Subscription(() => ui.Post(_ => Count(-1), null));
+        var network = onNetwork ? 1 : 0;
+        ui.Post(_ => Count(1, network), null);
+        return new Subscription(() => ui.Post(_ => Count(-1, -network), null));
     }
 
     protected override bool ShowWithoutActivation => true;
 
     /// <summary>The note of a window with no sharing going on.</summary>
-    public void Rest() => Note(phones > 0 ? Strings.Window_Waiting : Strings.Window_NoPhone);
+    public void Rest() => Replace(Resting);
 
     /// <summary>Takes the picture away at once and says <paramref name="text"/> instead.</summary>
-    public void Note(string text)
-    {
-        lock (gate)
-        {
-            picture?.Dispose();
-            picture = null;
-        }
-
-        ui.Post(
-            _ =>
-            {
-                if (IsDisposed)
-                {
-                    return;
-                }
-
-                shaped = default;
-                note.Text = text;
-                note.Visible = true;
-                AccessibleName = text;
-                Invalidate();
-            },
-            null);
-    }
+    public void Note(string text) => Replace(() => text);
 
     /// <summary>Shows one tightly packed BGRA picture.</summary>
     public void Present(byte[] bgra, int width, int height)
@@ -127,54 +125,30 @@ internal sealed class DesktopWindow : Form
             picture.UnlockBits(bits);
         }
 
-        ui.Post(
-            _ =>
-            {
-                if (IsDisposed)
-                {
-                    return;
-                }
-
-                // A note posted after this picture has already taken it away.
-                Size size;
-                lock (gate)
-                {
-                    if (picture is null)
-                    {
-                        return;
-                    }
-
-                    size = picture.Size;
-                }
-
-                Shape(size);
-                note.Visible = false;
-                AccessibleName = Strings.Window_Picture;
-                Invalidate();
-            },
-            null);
+        if (Interlocked.Exchange(ref pending, 1) == 0)
+        {
+            ui.Post(_ => Reveal(), null);
+        }
     }
 
-    // The window takes the picture's shape once for each new size, so an app capturing it gets the picture and no bars;
-    // the owner may resize it after.
-    private void Shape(Size size)
+    /// <summary>The average time a paint took since the last call.</summary>
+    public double TakePaintMs()
     {
-        if (size == shaped || WindowState != FormWindowState.Normal)
+        lock (gate)
         {
-            return;
+            var average = paints == 0 ? 0 : paintMs / paints;
+            (paintMs, paints) = (0, 0);
+            return average;
         }
-
-        shaped = size;
-        var work = Screen.FromControl(this).WorkingArea;
-        var longSide = Theme.Scale(StartHeight, DeviceDpi);
-        var scale = Math.Min((float)longSide / Math.Max(size.Width, size.Height), Math.Min((float)work.Width * 4 / 5 / size.Width, (float)work.Height * 4 / 5 / size.Height));
-        ClientSize = new Size((int)(size.Width * scale), (int)(size.Height * scale));
     }
 
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
         Theme.DarkTitleBar(Handle, Palette.Current.IsDark);
+
+        // Windows would keep the last picture as the taskbar's thumbnail of a minimised window; it shows the icon instead.
+        Theme.IconicOnly(Handle);
     }
 
     protected override void OnLoad(EventArgs e)
@@ -202,24 +176,6 @@ internal sealed class DesktopWindow : Form
         }
     }
 
-    protected override void OnPaint(PaintEventArgs e)
-    {
-        base.OnPaint(e);
-        lock (gate)
-        {
-            if (picture is null)
-            {
-                return;
-            }
-
-            // Bars the owner's own resizing leaves are black, whatever the theme.
-            e.Graphics.Clear(Color.Black);
-            var scale = Math.Min((float)ClientSize.Width / picture.Width, (float)ClientSize.Height / picture.Height);
-            var size = new SizeF(picture.Width * scale, picture.Height * scale);
-            e.Graphics.DrawImage(picture, (ClientSize.Width - size.Width) / 2, (ClientSize.Height - size.Height) / 2, size.Width, size.Height);
-        }
-    }
-
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
         lock (gate)
@@ -237,15 +193,136 @@ internal sealed class DesktopWindow : Form
         base.OnFormClosed(e);
     }
 
-    private static void Count(int change)
+    private static string Resting() =>
+        networkPhones > 0 ? Strings.Window_Waiting : phones > 0 ? Strings.Window_NeedsNetwork : Strings.Window_NoPhone;
+
+    private static void Count(int change, int network)
     {
         phones += change;
+        networkPhones += network;
 
-        // A picture or a note about one stays; only the resting note says whether a phone is there.
+        // A picture or a note about one stays; only a resting note says which phone there is.
         if (current is { } window && window.note.Visible
-            && (window.note.Text == Strings.Window_NoPhone || window.note.Text == Strings.Window_Waiting))
+            && (window.note.Text == Strings.Window_NoPhone || window.note.Text == Strings.Window_Waiting || window.note.Text == Strings.Window_NeedsNetwork))
         {
-            window.Rest();
+            window.Settle(Resting);
         }
+    }
+
+    private void Replace(Func<string> text)
+    {
+        lock (gate)
+        {
+            picture?.Dispose();
+            picture = null;
+        }
+
+        ui.Post(_ => Settle(text), null);
+    }
+
+    private void Settle(Func<string> text)
+    {
+        if (IsDisposed)
+        {
+            return;
+        }
+
+        var said = text();
+        var changed = note.Text != said;
+        shaped = default;
+        note.Text = said;
+        note.Visible = true;
+        canvas.Visible = false;
+        Interlocked.Exchange(ref pending, 0);
+        AccessibleName = said;
+
+        // A screen reader is told as it lands: a label changing its text says nothing on its own.
+        if (changed && note.IsHandleCreated)
+        {
+            _ = note.AccessibilityObject.RaiseAutomationNotification(
+                AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.ImportantMostRecent, said);
+        }
+    }
+
+    private void Reveal()
+    {
+        if (IsDisposed)
+        {
+            return;
+        }
+
+        Size size;
+        lock (gate)
+        {
+            // A note that came after this picture has already taken it away.
+            if (picture is null)
+            {
+                Interlocked.Exchange(ref pending, 0);
+                return;
+            }
+
+            size = picture.Size;
+        }
+
+        Shape(size);
+        note.Visible = false;
+        canvas.Visible = true;
+        AccessibleName = Strings.Window_Picture;
+        canvas.Invalidate();
+    }
+
+    // The window takes the picture's shape once for each new size, so an app capturing it gets the picture and no bars;
+    // the owner may resize it after.
+    private void Shape(Size size)
+    {
+        if (size == shaped || WindowState != FormWindowState.Normal)
+        {
+            return;
+        }
+
+        shaped = size;
+        var work = Screen.FromControl(this).WorkingArea;
+        var longSide = Theme.Scale(StartHeight, DeviceDpi);
+        var scale = Math.Min((float)longSide / Math.Max(size.Width, size.Height), Math.Min((float)work.Width * 4 / 5 / size.Width, (float)work.Height * 4 / 5 / size.Height));
+        ClientSize = new Size((int)(size.Width * scale), (int)(size.Height * scale));
+    }
+
+    private void Paint(Graphics graphics, Size area)
+    {
+        var clock = Stopwatch.StartNew();
+        Interlocked.Exchange(ref pending, 0);
+        lock (gate)
+        {
+            // Bars the owner's own resizing leaves are black, whatever the theme.
+            graphics.Clear(Color.Black);
+            if (picture is null)
+            {
+                return;
+            }
+
+            var scale = Math.Min((float)area.Width / picture.Width, (float)area.Height / picture.Height);
+            var size = new SizeF(picture.Width * scale, picture.Height * scale);
+            graphics.InterpolationMode = InterpolationMode.Bilinear;
+            graphics.DrawImage(picture, (area.Width - size.Width) / 2, (area.Height - size.Height) / 2, size.Width, size.Height);
+            paintMs += clock.Elapsed.TotalMilliseconds;
+            paints++;
+        }
+    }
+
+    // A child is left to right whatever its form is (see MacroWindow.Backdrop), so Arabic never flips the picture.
+    private sealed class Canvas : System.Windows.Forms.Control
+    {
+        private readonly DesktopWindow window;
+
+        public Canvas(DesktopWindow window)
+        {
+            this.window = window;
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+            SetStyle(ControlStyles.Selectable, false);
+            TabStop = false;
+            RightToLeft = RightToLeft.No;
+        }
+
+        protected override void OnPaint(PaintEventArgs e) => window.Paint(e.Graphics, ClientSize);
     }
 }

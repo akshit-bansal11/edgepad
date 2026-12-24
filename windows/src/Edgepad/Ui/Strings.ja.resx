@@ -84,6 +84,9 @@
   <data name="Window_NoPhone" xml:space="preserve">
     <value>接続中のスマートフォンはありません</value>
   </data>
+  <data name="Window_NeedsNetwork" xml:space="preserve">
+    <value>Wi-Fi または USB が必要です</value>
+  </data>
   <data name="Window_Waiting" xml:space="preserve">
     <value>スマートフォンの画面またはカメラを待っています</value>
   </data>
