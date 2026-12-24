@@ -13,6 +13,7 @@ import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
+import android.media.MediaFormat
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
@@ -394,10 +395,8 @@ class ShareService : Service() {
         private fun noEncoder() = over(MediaWire.STATE_NO_ENCODER, R.string.display_share_no_encoder)
 
         private fun encoderFor(): ScreenEncoder? {
-            val video =
-                ScreenEncoder.hardwareAvc
-                    ?.getCapabilitiesForType(android.media.MediaFormat.MIMETYPE_VIDEO_AVC)
-                    ?.videoCapabilities ?: return null
+            val info = ScreenEncoder.hardwareAvc ?: return null
+            val video = info.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC).videoCapabilities ?: return null
             val (width, height) =
                 shareSize(
                     sourceWidth,

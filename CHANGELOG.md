@@ -6,6 +6,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
+- **See the phone's screen on the Windows laptop** over Wi-Fi or USB, to look at only. It starts from the Displays tile and Android's own prompt, shows a notification with Stop, and ends when the phone locks.
 - **See the Windows laptop's screen on the phone** over Wi-Fi or USB, on the new Displays tile. Tap to click, hold to right-click, drag to drag, two fingers to scroll. A bar on the laptop says who is watching and has Stop; nothing is sent while the laptop is locked.
 
 ### Changed

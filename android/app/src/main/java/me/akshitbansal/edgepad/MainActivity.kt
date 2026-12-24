@@ -755,7 +755,11 @@ class MainActivity :
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        permissionsResult(requestCode, grantResults)
+        if (requestCode == REQUEST_SHARE_NOTIFICATIONS) {
+            shareNotificationsAnswered()
+        } else {
+            permissionsResult(requestCode, grantResults)
+        }
     }
 
     @Deprecated("The platform result API; the app has no library that wraps it.")
@@ -766,7 +770,11 @@ class MainActivity :
     ) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
-        activityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_SCREEN_SHARE) {
+            captureAnswered(resultCode, data)
+        } else {
+            activityResult(requestCode, resultCode, data)
+        }
     }
 
     override fun onConnecting(laptop: Laptop) {
@@ -990,6 +998,8 @@ class MainActivity :
         const val REQUEST_FOLDER = 8
         const val REQUEST_HID = 9
         const val REQUEST_DISCOVERABLE = 10
+        const val REQUEST_SCREEN_SHARE = 11
+        const val REQUEST_SHARE_NOTIFICATIONS = 12
 
         /** Most files one pick queues. */
         const val MAX_FILES = 100
