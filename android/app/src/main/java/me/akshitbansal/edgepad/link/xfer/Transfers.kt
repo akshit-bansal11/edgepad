@@ -70,7 +70,7 @@ object Transfers {
     // The links as [attach] last left them, for a sending thread; and the one whose batch waits for its next link.
     @Volatile private var linksNow = emptyList<Link>()
 
-    @Volatile private var waiting: Link? = null
+    @Volatile private var waiting: XferBatcher<SendItem>? = null
     private val endReceive = Runnable { closeReceive(null, XferFailure.TIMED_OUT) }
 
     /** Brings the links in line with the laptops: a link that is gone is let go, a new connected one is taken. */
@@ -730,7 +730,7 @@ object Transfers {
             // ponytail: a folder's file is not asked again: the laptop names folders per session, so it would be saved
             // twice. Lift this when its receiver finds a saved copy across sessions.
             if (code != XferCode.SESSION_ENDED || !sender.unanswered || item.announce != null) return code
-            waiting = this
+            waiting = batcher
             try {
                 return sendAgain(
                     first = this,
