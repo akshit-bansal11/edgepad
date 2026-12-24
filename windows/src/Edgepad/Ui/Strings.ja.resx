@@ -972,6 +972,9 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Menu_Wake" xml:space="preserve">
     <value>スマートフォンからこのノートPCをスリープ解除(&amp;L)</value>
   </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>2台目のスマートフォンはプレーヤー2として参加(&amp;P)</value>
+  </data>
   <data name="Wake_Explain" xml:space="preserve">
     <value>スマートフォンから Wi-Fi または Ethernet 経由でこのノートPCをスリープから復帰できるようになります。このノートPCのネットワークアダプターで Wake on Magic Packet をオンにするため、Windows が管理者権限を求めます。オフにすると元の設定に戻ります。</value>
   </data>

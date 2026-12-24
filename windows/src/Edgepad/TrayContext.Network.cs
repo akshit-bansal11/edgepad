@@ -159,6 +159,17 @@ internal sealed partial class TrayContext
         RestyleIfOpen();
     }
 
+    /// <summary>The second-player switch. It holds from this moment whether or not it could be saved; off ends the guest.</summary>
+    private void SaveGuest(bool on)
+    {
+        // The setting first: an admission that ran before it is found by EndGuest, one after it reads it.
+        SaveSwitch(guestSetting, on);
+        if (!on)
+        {
+            host.EndGuest();
+        }
+    }
+
     /// <summary>
     /// The Pair with a QR code switch. Turning it on first shows the risks and asks once; Cancel leaves it off. Off takes
     /// effect at once: the code on screen dies with its window and the laptop refuses QR pairings. Phones already paired

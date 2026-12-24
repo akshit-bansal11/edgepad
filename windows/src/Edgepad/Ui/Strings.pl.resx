@@ -972,6 +972,9 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Menu_Wake" xml:space="preserve">
     <value>Pozwól telefonowi &amp;budzić ten laptop z uśpienia</value>
   </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>Drugi telefon dołącza jako &amp;gracz 2</value>
+  </data>
   <data name="Wake_Explain" xml:space="preserve">
     <value>Telefon będzie mógł wybudzać ten laptop z uśpienia przez Wi-Fi lub Ethernet. Windows poprosi o uprawnienia administratora, aby włączyć Wake on Magic Packet dla kart sieciowych tego laptopa. Wyłączenie przywraca poprzednie ustawienia.</value>
   </data>

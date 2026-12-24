@@ -972,6 +972,9 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Menu_Wake" xml:space="preserve">
     <value>Laptop vom &amp;Handy aus dem Ruhezustand wecken lassen</value>
   </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>Zweites Handy tritt als S&amp;pieler 2 bei</value>
+  </data>
   <data name="Wake_Explain" xml:space="preserve">
     <value>Das Handy kann diesen Laptop dann über WLAN oder Ethernet aus dem Ruhezustand wecken. Windows fragt nach Administratorrechten, um „Wake on Magic Packet“ für die Netzwerkadapter dieses Laptops einzuschalten. Beim Ausschalten wird der vorherige Zustand wiederhergestellt.</value>
   </data>

@@ -4,6 +4,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- **Two phones, two gamepads** (Windows and Linux): with **Second phone joins as player 2** on in the laptop's Connections menu, a second trusted phone becomes a second gamepad and nothing else, instead of taking over from the first. Off by default.
+
 ### Changed
 
 - **The wire protocol is version 7.** The phone and the laptop must both be 6.0.0 or later; an older half is refused and told which side to update.

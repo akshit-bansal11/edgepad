@@ -953,6 +953,9 @@
   <data name="Menu_Wake" xml:space="preserve">
     <value>Laat de &amp;telefoon deze laptop uit slaapstand wekken</value>
   </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>Tweede telefoon doet mee als &amp;speler 2</value>
+  </data>
   <data name="Wake_Explain" xml:space="preserve">
     <value>De telefoon kan deze laptop dan via wifi of ethernet uit de slaapstand wekken. Windows vraagt om beheerdersrechten om Wake on Magic Packet aan te zetten voor de netwerkadapters van deze laptop. Uitzetten zet ze terug zoals ze waren.</value>
   </data>

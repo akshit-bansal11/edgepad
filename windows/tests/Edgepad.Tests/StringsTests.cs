@@ -82,7 +82,7 @@ public sealed partial class StringsTests
         [nameof(Strings.Menu_StartWithWindows), nameof(Strings.Menu_DropCircle), nameof(Strings.Menu_CheckUpdates), nameof(Strings.Menu_CheckUpdatesNow), nameof(Strings.Menu_OpenLog), nameof(Strings.Menu_Documentation), nameof(Strings.Menu_Discord), nameof(Strings.Menu_Support), nameof(Strings.Menu_RestartAdmin)],
         [nameof(Strings.Menu_ShareClipboard), nameof(Strings.Menu_ClipboardHistory)],
         [nameof(Strings.Menu_ShowPhoneNotifications), nameof(Strings.Menu_ShowTransferNotifications), nameof(Strings.Menu_SendLaptopNotifications)],
-        [nameof(Strings.Menu_Network), nameof(Strings.Menu_Security), nameof(Strings.Menu_QrPairing), nameof(Strings.Menu_Wake)],
+        [nameof(Strings.Menu_Network), nameof(Strings.Menu_Security), nameof(Strings.Menu_QrPairing), nameof(Strings.Menu_Wake), nameof(Strings.Menu_SecondPlayer)],
         [nameof(Strings.Menu_Stats), nameof(Strings.Menu_DeveloperMode), nameof(Strings.Menu_ForDevelopers)],
         [nameof(Strings.Menu_UpdateInstall), nameof(Strings.Menu_UpdateLater), nameof(Strings.Menu_UpdateSkip)],
         [nameof(Strings.Menu_UpdateOpenPage), nameof(Strings.Menu_UpdateLater), nameof(Strings.Menu_UpdateSkip)],

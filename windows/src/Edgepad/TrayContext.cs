@@ -132,6 +132,10 @@ internal sealed partial class TrayContext : ApplicationContext
     // "Let your phone wake this laptop from sleep", off by default: ticking asks Windows (UAC) to turn on the adapters' wake.
     private readonly MenuRow wakeRow = new(Strings.Menu_Wake, Icons.Power) { CheckOnClick = true, Switch = true };
     private readonly WakeSetting wakeSetting;
+
+    // "Second phone joins as player 2", off by default.
+    private readonly MenuRow guestRow = new(Strings.Menu_SecondPlayer, Icons.Smartphone) { CheckOnClick = true, Switch = true };
+    private readonly GuestSetting guestSetting;
     private readonly SendPipe? sendPipe;
 
     // Brings the transfer card back after Close; in the menu only while a batch runs.
@@ -300,6 +304,7 @@ internal sealed partial class TrayContext : ApplicationContext
             pairPhoneRow.Dispose();
             qrPairRow.Dispose();
             wakeRow.Dispose();
+            guestRow.Dispose();
             transfersRow.Dispose();
             sendPipe?.Dispose();
             macrosRow.Dispose();

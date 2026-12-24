@@ -52,12 +52,13 @@ internal sealed class SessionHost(
     Action<bool, bool>? onTransferPaused = null,
     NotifyHooks? notify = null,
     Func<bool>? wakeOn = null,
-    Action<FolderAnnouncement>? onFolder = null) : IDisposable
+    Action<FolderAnnouncement>? onFolder = null,
+    Func<bool>? takesGuest = null) : IDisposable
 {
     // Joined at exit so the session's own cleanup, which releases held keys and buttons, gets to run.
     private static readonly TimeSpan ExitGrace = TimeSpan.FromSeconds(2);
 
-    private readonly Admission<Session> admission = new();
+    private readonly Admission<Session> admission = new() { TakesGuest = takesGuest ?? (() => false) };
 
     // The one Wi-Fi Direct group this laptop hosts for a big transfer. Holds nothing until a phone asks.
     private readonly DirectHost direct = new(new WindowsDirectRadio());
@@ -289,9 +290,8 @@ internal sealed class SessionHost(
         lock (gate)
         {
             live = connected;
-            if (live is null
-                || !string.Equals(admission.CurrentAddress, bulk.Address, StringComparison.OrdinalIgnoreCase)
-                || !string.Equals(live.Address, bulk.Address, StringComparison.OrdinalIgnoreCase))
+            // Primary, so a socket from the guest's phone attaches to nothing.
+            if (live is null || !ReferenceEquals(admission.Primary(bulk.Address), live))
             {
                 return null;
             }
@@ -309,9 +309,8 @@ internal sealed class SessionHost(
         lock (gate)
         {
             live = connected;
-            if (live is null
-                || !string.Equals(admission.CurrentAddress, socket.Address, StringComparison.OrdinalIgnoreCase)
-                || !string.Equals(live.Address, socket.Address, StringComparison.OrdinalIgnoreCase))
+            // Primary, so a socket from the guest's phone attaches to nothing.
+            if (live is null || !ReferenceEquals(admission.Primary(socket.Address), live))
             {
                 return null;
             }
@@ -407,12 +406,17 @@ internal sealed class SessionHost(
             admitted = admission.Admit(session, out replaced, out refusal);
             if (admitted)
             {
-                connected = session;
+                session.Guest = admission.IsGuest(session);
                 // The handshake asks from the session's own thread, the one Dispose waits for.
                 sessionThreads[session] = Thread.CurrentThread;
-                WatchNetwork();
-                // With the admission, so no other session's end can come between the two.
-                autoLock.Admitted(session.Address);
+                // A guest is never the connected phone: no transfer or media socket, no auto-lock, nothing the owner sends.
+                if (!session.Guest)
+                {
+                    connected = session;
+                    WatchNetwork();
+                    // With the admission, so no other session's end can come between the two.
+                    autoLock.Admitted(session.Address);
+                }
             }
         }
 
@@ -472,6 +476,9 @@ internal sealed class SessionHost(
         : hungUp ? SessionEnd.Refused
         : silent ? SessionEnd.Silent
         : SessionEnd.Lost;
+
+    /// <summary>Ends the guest, if there is one: the second-player switch was turned off.</summary>
+    public void EndGuest() => admission.GuestToEnd()?.HangUp();
 
     /// <summary>
     /// Hangs up on the connected phone and refuses every new connection for <paramref name="quiet"/>, never
