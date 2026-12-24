@@ -375,6 +375,9 @@ object Transfers {
         // Whether the second socket now set goes over the direct link.
         @Volatile private var bulkDirect = false
 
+        // Whether the file going out moved onto the direct link part way. The sending thread's.
+        private var movedDirect = false
+
         // A direct link that vanished leaves a write blocked for minutes: closing the socket ends it.
         private val watchDirect =
             object : Runnable {
@@ -470,6 +473,9 @@ object Transfers {
                 bigFiles = bigFiles,
                 onDirect = { bulkDirect },
                 leaveDirect = ::leaveDirect,
+                // Not while the laptop sends on the socket there now: it would lose what is in flight.
+                directReady = { !bulkDirect && direct?.host != null && !laptopSending() },
+                moveDirect = ::moveDirect,
             )
 
         private fun releaseIfIdle() {
@@ -495,6 +501,15 @@ object Transfers {
                 if (!batcher.cancelled()) openBulk(via = null)
             }
             return true
+        }
+
+        // The laptop holds all of the file sent so far: its socket goes to the direct link, or back to the router's.
+        private fun moveDirect() {
+            val via = direct?.host?.let { InetAddress.getByName(it) } ?: return
+            bulkLock.withLock<Unit> { if (!batcher.cancelled() && !laptopSending()) openBulk(via) }
+            if (!bulkDirect) return
+            movedDirect = true
+            Log.i(TAG_DIRECT, "Direct link: the file moved onto it")
         }
 
         // Built on the first XFER frame: its start purges old parts, which is file work the main thread must not do.
@@ -686,29 +701,29 @@ object Transfers {
             size: Long,
         ): XferCode {
             val via = directHost(size)
+            movedDirect = false
             val started = System.nanoTime()
             val code = sendVia(item, name, size, via)
-            if (bulkDirect || via != null) {
+            if (via != null || movedDirect) {
                 // Over the whole file, its hashing and saving included: what the user waits for.
                 val tenths = size * 10_000 / (System.nanoTime() - started).coerceAtLeast(1)
                 Log.i(TAG_DIRECT, "Direct link: file ended $code at ${tenths / 10}.${tenths % 10} MB/s")
             }
             // A direct link that died under the file: the laptop kept what came, so the router path goes on from there.
             val stalled = code == XferCode.TIMED_OUT || code == XferCode.BUSY
-            if (via == null || !stalled || batcher.cancelled()) return code
+            if ((via == null && !movedDirect) || !stalled || batcher.cancelled()) return code
             // A group the laptop is sending on is not torn down, whatever became of this file.
             if (!laptopOnDirect()) direct?.fail()
             return sendVia(item, name, size, null)
         }
 
-        // The laptop's address on a direct link for this file, or null for the router path. A batch over
-        // [DirectRoute.ASK_BYTES] asks; only a file worth it waits for the answer.
+        // The laptop's address on a direct link ready for this file, or null for the router path. A batch over
+        // [DirectRoute.ASK_BYTES] asks, and nothing waits: a link that becomes ready takes the file over part way.
         private fun directHost(size: Long): InetAddress? {
             val route = direct ?: return null
             val peer = link.peer ?: return null
             val batch = maxOf(size, if (batcher.owns) progress.snapshot.batchBytes else 0L)
             if (batch > DirectRoute.ASK_BYTES && laptopWindows() && P2pJoiner.usable(app, peer)) route.ask()
-            if (size >= DirectRoute.HOLD_BYTES) route.await(batcher::cancelled)
             // A validated dotted quad, so this looks nothing up.
             return route.host?.let { InetAddress.getByName(it) }
         }

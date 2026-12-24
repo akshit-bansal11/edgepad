@@ -41,6 +41,9 @@ import kotlin.concurrent.withLock
  * @param leaveDirect Moves off the direct link, to the router's transfer socket when one opens; `slow` when it is up
  * and under [DIRECT_FLOOR_BYTES_PER_MS], else it broke. True once it has, and [onDirect] is then false; false when a
  * slow link is kept because the laptop is sending on it. On the sending thread.
+ * @param directReady True once a file going another way may move to the direct link.
+ * @param moveDirect Puts the transfer socket on the direct link, when it can. Called only after the laptop has said
+ * it holds every byte sent, on the sending thread.
  */
 class XferSender(
     private val write: (Frame) -> Unit,
@@ -60,6 +63,8 @@ class XferSender(
     private val writeBulk: ((ByteArray, Int) -> Unit)? = null,
     private val onDirect: () -> Boolean = { false },
     private val leaveDirect: (slow: Boolean) -> Boolean = { true },
+    private val directReady: () -> Boolean = { false },
+    private val moveDirect: () -> Unit = {},
 ) {
     // The unpaced batches sent on the direct link: their bytes and the time they took. The sending thread's own.
     private var directBytes = 0L
@@ -82,6 +87,10 @@ class XferSender(
 
     // The offset the laptop named last (READY's before any PROGRESS), for [behind].
     private var reported = 0L
+
+    // The offset of the latest PROGRESS, for [drained]; and whether this file gave up waiting for one.
+    private var confirmed = -1L
+    private var staying = false
     private var ending = false
 
     // Pause, all under [guard]: this end's own hold, whether the laptop has been told of it, a RESUME still owed to it,
@@ -176,6 +185,7 @@ class XferSender(
                 lastProgress = -1
                 rewoundAt = -1
                 ending = false
+                staying = false
                 sentTo = 0
                 resetPause()
                 if (pausePending) {
@@ -251,6 +261,7 @@ class XferSender(
 
                 XferCode.PROGRESS -> {
                     val offset = status.offset.toLong()
+                    confirmed = offset
                     // Answers to chunks sent before a rewind are still in flight: they must not rewind it again.
                     if (offset <= rewoundAt) return true
                     rewoundAt = -1
@@ -336,6 +347,11 @@ class XferSender(
                     continue
                 }
                 offDirectIfNeeded()
+                // What ends or holds a file may have come while this waited, so round again.
+                if (size - at >= MOVE_MIN_BYTES && !staying && directReady()) {
+                    if (drained(id, at, cancelled)) moveDirect()
+                    continue
+                }
                 val fast = writeBulk?.takeIf { onBulkSocket() }
                 if (fast != null) {
                     val started = clock()
@@ -437,6 +453,31 @@ class XferSender(
         if (!left) return
         // What the old socket held is gone: a short answer to END is a gap now, not bytes still queued.
         guard.withLock { reported = sentTo }
+    }
+
+    // True once the laptop holds every byte below [at]: a new transfer socket makes it drop the old one with whatever
+    // it has not read. It is asked with the chunk no part can hold, behind the others on the same stream. A laptop
+    // that does not answer in [DRAIN_MS] leaves this file where it is.
+    private fun drained(
+        id: Int,
+        at: Long,
+        cancelled: () -> Boolean,
+    ): Boolean {
+        guard.withLock { confirmed = -1 }
+        write(Frame.XferChunk(id, ULong.MAX_VALUE, byteArrayOf(0)))
+        flush()
+        val deadline = clock() + DRAIN_MS
+        guard.withLock {
+            while (confirmed < at) {
+                if (final != null || rewindTo >= 0 || paused || peerPaused || cancelled() || ended()) return false
+                if (clock() >= deadline) {
+                    staying = true
+                    return false
+                }
+                changed.await(SLICE_MS, TimeUnit.MILLISECONDS)
+            }
+            return true
+        }
     }
 
     private fun takeRewind(): Long =
@@ -679,6 +720,10 @@ class XferSender(
          */
         const val DIRECT_FLOOR_BYTES_PER_MS = 3_000L
         private const val DIRECT_PROOF_MS = 5_000L
+
+        /** The least left of a file that is worth moving to a direct link part way. */
+        const val MOVE_MIN_BYTES = 30L * 1024 * 1024
+        private const val DRAIN_MS = 5_000L
 
         // Chunks to a write on the transfer socket: 63 KiB, four records, about 16 ms of a 4 MB/s link.
         private const val BATCH_CHUNKS = 254

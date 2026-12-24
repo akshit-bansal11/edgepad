@@ -23,6 +23,10 @@ public sealed class DirectHostTests
             return Ip;
         }
 
+        public int Mhz { get; set; } = 5745;
+
+        public (int Mhz, string Why) Frequency() => (Mhz, Mhz > 0 ? "" : "Wi-Fi is not connected");
+
         public void Stop() => Stops++;
 
         public bool Up { get; set; } = true;
@@ -109,6 +113,30 @@ public sealed class DirectHostTests
         host.Tick();
         Assert.Equal(1, radio.Stops);
     }
+
+    [Theory]
+    [InlineData(5745)]
+    [InlineData(0)]
+    public void TheOfferCarriesTheGroupsFrequencyWhenKnown(int mhz)
+    {
+        using var host = Host();
+        radio.Mhz = mhz;
+        var offer = DirectOffer.Parse(host.Ask(new object(), () => true, () => false));
+        Assert.Equal(mhz, offer?.Frequency);
+        Assert.True(host.Serves(System.Net.IPAddress.Parse("192.168.137.1")));
+        Assert.False(host.Serves(System.Net.IPAddress.Parse("192.168.137.2")));
+    }
+
+    [Theory]
+    [InlineData(1u, 2412)]
+    [InlineData(13u, 2472)]
+    [InlineData(14u, 2484)]
+    [InlineData(36u, 5180)]
+    [InlineData(149u, 5745)]
+    [InlineData(0u, 0)]
+    [InlineData(20u, 0)]
+    [InlineData(233u, 0)]
+    public void AChannelNumberNamesItsFrequency(uint channel, int mhz) => Assert.Equal(mhz, StationChannel.Megahertz(channel));
 
     [Fact]
     public void QuittingStopsIt()

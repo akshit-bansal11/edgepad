@@ -1,6 +1,5 @@
 package me.akshitbansal.edgepad.link.xfer
 
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.thread
 import kotlin.concurrent.withLock
@@ -31,7 +30,6 @@ class DirectRoute(
     private enum class State { IDLE, ASKING, JOINING, READY, FAILED }
 
     private val lock = ReentrantLock()
-    private val changed = lock.newCondition()
     private var state = State.IDLE
     private var askedAt = 0L
     private var current: DirectJoiner? = null
@@ -74,7 +72,8 @@ class DirectRoute(
                 move(State.FAILED)
                 return
             }
-            log("offer received after ${clock() - askedAt} ms")
+            val at = if (offer.frequency > 0) "at ${offer.frequency} MHz" else "with no frequency"
+            log("offer received after ${clock() - askedAt} ms, $at")
             val made = joiner()
             current = made
             move(State.JOINING)
@@ -106,22 +105,6 @@ class DirectRoute(
         if (!keep) made.leave()
     }
 
-    /**
-     * Holds the caller, at most [HOLD_MS] from the [ask], for a link on its way; [host] is then the answer. A join
-     * slower than that goes on, for the next file.
-     */
-    fun await(cancelled: () -> Boolean) {
-        lock.withLock {
-            while (!cancelled()) {
-                val waited = clock() - askedAt
-                if (state == State.ASKING && waited >= OFFER_MS) move(State.FAILED)
-                val coming = state == State.ASKING || state == State.JOINING
-                if (!coming || waited >= HOLD_MS) return
-                changed.await(STEP_MS, TimeUnit.MILLISECONDS)
-            }
-        }
-    }
-
     /** The link broke: back to the router path until [close]. */
     fun fail() = end(State.FAILED)
 
@@ -143,19 +126,13 @@ class DirectRoute(
     // Under the lock.
     private fun move(next: State) {
         state = next
-        changed.signalAll()
     }
 
     companion object {
         /** A batch over this asks for a link. */
         const val ASK_BYTES = 50L * 1024 * 1024
 
-        /** A file this big waits for the link; a smaller one starts on the router path at once. */
-        const val HOLD_BYTES = 200L * 1024 * 1024
-
         const val OFFER_MS = 3_000L
-        const val HOLD_MS = 6_000L
-        private const val STEP_MS = 100L
         private const val NANOS_PER_MS = 1_000_000L
     }
 }

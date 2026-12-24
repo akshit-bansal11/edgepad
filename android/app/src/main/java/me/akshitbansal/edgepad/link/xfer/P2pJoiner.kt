@@ -1,11 +1,15 @@
 package me.akshitbansal.edgepad.link.xfer
 
 import android.Manifest
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.wifi.p2p.WifiP2pConfig
+import android.net.wifi.p2p.WifiP2pInfo
 import android.net.wifi.p2p.WifiP2pManager
 import android.os.Build
 import android.os.Looper
@@ -15,6 +19,7 @@ import java.net.InetAddress
 import java.net.NetworkInterface
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Joins a laptop's Wi-Fi Direct group by name and passphrase, keeping the phone on its router Wi-Fi. Nothing is held
@@ -34,7 +39,9 @@ class P2pJoiner(
     override fun join(offer: DirectOffer): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
         val wifi = app.getSystemService(WifiP2pManager::class.java) ?: return false
-        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(JOIN_MS)
+        val started = System.nanoTime()
+        val deadline = started + TimeUnit.MILLISECONDS.toNanos(JOIN_MS)
+        var missed: BroadcastReceiver? = null
         try {
             val opened = wifi.initialize(app, Looper.getMainLooper(), null) ?: return false
             synchronized(lock) {
@@ -44,55 +51,103 @@ class P2pJoiner(
                 }
                 manager = wifi
                 channel = opened
-            }
-            val config =
-                WifiP2pConfig
-                    .Builder()
-                    .setNetworkName(offer.ssid)
-                    .setPassphrase(offer.passphrase)
-                    .build()
-            val answered = CountDownLatch(1)
-            synchronized(lock) {
-                if (left) return false
                 ssid = offer.ssid
-                connect = Connect.PENDING
             }
-            wifi.connect(
-                opened,
-                config,
-                object : WifiP2pManager.ActionListener {
-                    override fun onSuccess() {
-                        answered.countDown()
-                    }
-
-                    override fun onFailure(reason: Int) {
-                        synchronized(lock) { connect = Connect.REFUSED }
-                        Log.i(TAG, "Joining the direct link was refused: $reason")
-                        answered.countDown()
-                    }
-                },
-            )
-            val inTime = answered.await(JOIN_MS, TimeUnit.MILLISECONDS)
-            if (!inTime || synchronized(lock) { connect } == Connect.REFUSED) return false
-            // Joined once DHCP has given the group's interface an address beside the laptop's.
-            val laptop = InetAddress.getByName(offer.ip)
-            while (!left && System.nanoTime() < deadline) {
-                if (hasGroupAddress(laptop)) {
-                    synchronized(lock) { connect = Connect.JOINED }
-                    wifi.requestGroupInfo(opened) { group ->
-                        if (group != null) Log.i(TAG, "Direct link on ${group.frequency} MHz")
-                    }
-                    return true
+            // One channel to scan when the laptop named it; a try that fails on it is followed by one of them all.
+            val tries = if (offer.frequency > 0) listOf(offer.frequency, 0) else listOf(0)
+            for (frequency in tries) {
+                val builder =
+                    WifiP2pConfig
+                        .Builder()
+                        .setNetworkName(offer.ssid)
+                        .setPassphrase(offer.passphrase)
+                if (frequency > 0) builder.setGroupOperatingFrequency(frequency)
+                val on = if (frequency > 0) "on $frequency MHz" else "on every channel"
+                val asked = System.nanoTime()
+                val answered = CountDownLatch(1)
+                // A join that could not be made is said only by broadcast: the connection changed, with no group.
+                val failed = AtomicBoolean(false)
+                synchronized(lock) {
+                    if (left) return false
+                    connect = Connect.PENDING
                 }
-                Thread.sleep(POLL_MS)
+                wifi.connect(
+                    opened,
+                    builder.build(),
+                    object : WifiP2pManager.ActionListener {
+                        override fun onSuccess() {
+                            answered.countDown()
+                        }
+
+                        override fun onFailure(reason: Int) {
+                            synchronized(lock) { connect = Connect.REFUSED }
+                            failed.set(true)
+                            Log.i(TAG, "Joining the direct link $on was refused: $reason")
+                            answered.countDown()
+                        }
+                    },
+                )
+                if (!answered.await(deadline - System.nanoTime(), TimeUnit.NANOSECONDS)) return false
+                // Only the try with a frequency has another behind it, so only it listens.
+                if (frequency > 0) {
+                    missed =
+                        object : BroadcastReceiver() {
+                            override fun onReceive(
+                                context: Context,
+                                intent: Intent,
+                            ) {
+                                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+                                val info =
+                                    intent.getParcelableExtra(
+                                        WifiP2pManager.EXTRA_WIFI_P2P_INFO,
+                                        WifiP2pInfo::class.java,
+                                    )
+                                if (info?.groupFormed == false) failed.set(true)
+                            }
+                        }
+                    app.registerReceiver(
+                        missed,
+                        IntentFilter(WifiP2pManager.WIFI_P2P_CONNECTION_CHANGED_ACTION),
+                        Context.RECEIVER_NOT_EXPORTED,
+                    )
+                }
+                // Joined once DHCP has given the group's interface an address beside the laptop's.
+                val laptop = InetAddress.getByName(offer.ip)
+                var found = 0L
+                while (!left && !failed.get() && System.nanoTime() < deadline) {
+                    // The group's own interface is made once the search has found the laptop.
+                    if (found == 0L && hasGroupInterface()) found = System.nanoTime()
+                    if (hasGroupAddress(laptop)) {
+                        synchronized(lock) { connect = Connect.JOINED }
+                        val searched = if (found == 0L) "unknown" else "${millis(found - asked)} ms"
+                        val took = millis(System.nanoTime() - started)
+                        Log.i(TAG, "Direct link $on: search $searched, joined after $took ms")
+                        wifi.requestGroupInfo(opened) { group ->
+                            if (group != null) Log.i(TAG, "Direct link on ${group.frequency} MHz")
+                        }
+                        return true
+                    }
+                    Thread.sleep(POLL_MS)
+                }
+                Log.i(TAG, "Direct link $on: no group after ${millis(System.nanoTime() - asked)} ms")
+                if (!failed.get()) return false
+                missed?.let { app.unregisterReceiver(it) }
+                missed = null
             }
         } catch (e: SecurityException) {
             Log.i(TAG, "Joining the direct link is not permitted", e)
         } catch (e: IOException) {
             Log.i(TAG, "The network interfaces could not be read", e)
+        } finally {
+            missed?.let { app.unregisterReceiver(it) }
         }
         return false
     }
+
+    private fun millis(nanos: Long) = TimeUnit.NANOSECONDS.toMillis(nanos)
+
+    private fun hasGroupInterface(): Boolean =
+        NetworkInterface.getNetworkInterfaces()?.toList().orEmpty().any { it.name.startsWith("p2p-") }
 
     override fun leave() {
         left = true
@@ -161,7 +216,7 @@ class P2pJoiner(
 
     companion object {
         private const val TAG = "P2pJoiner"
-        private const val JOIN_MS = 8_000L
+        private const val JOIN_MS = 20_000L
         private const val POLL_MS = 200L
 
         /**

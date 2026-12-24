@@ -75,6 +75,9 @@ internal sealed class WindowsDirectRadio : IDirectRadio
         }
     }
 
+    // The group goes on the channel the laptop's own Wi-Fi is on.
+    public (int Mhz, string Why) Frequency() => StationChannel.Read();
+
     public void Stop()
     {
         WiFiDirectAdvertisementPublisher? stopping;

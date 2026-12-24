@@ -9,6 +9,9 @@ internal interface IDirectRadio
     /// <summary>Starts a group under these credentials and returns this laptop's address in it; null when it cannot. Blocks.</summary>
     string? Start(string ssid, string passphrase);
 
+    /// <summary>The group's frequency in MHz, or 0 and why it is not known. Asked once the group is up.</summary>
+    (int Mhz, string Why) Frequency();
+
     /// <summary>Takes the group down. Safe when none is up.</summary>
     void Stop();
 
@@ -86,12 +89,17 @@ internal sealed class DirectHost(IDirectRadio radio, Func<long>? clock = null) :
 
         var (ssid, passphrase) = DirectOffer.NewCredentials();
         string? ip = null;
+        (int Mhz, string Why) group = (0, "");
         var failed = false;
         try
         {
             lock (radioGate)
             {
                 ip = radio.Start(ssid, passphrase);
+                if (ip is not null)
+                {
+                    group = radio.Frequency();
+                }
             }
         }
         finally
@@ -102,7 +110,7 @@ internal sealed class DirectHost(IDirectRadio radio, Func<long>? clock = null) :
                 if (ip is not null && ReferenceEquals(owner, asker) && alive())
                 {
                     // Held to the phone's own rule, so a strange adapter address is never offered.
-                    offer = DirectOffer.Parse($"{ssid}\n{passphrase}\n{ip}")?.Format() ?? "";
+                    offer = DirectOffer.Parse(DirectOffer.Format(ssid, passphrase, ip, group.Mhz))?.Format() ?? "";
                 }
 
                 if (offer.Length > 0)
@@ -110,7 +118,9 @@ internal sealed class DirectHost(IDirectRadio radio, Func<long>? clock = null) :
                     idleSince = null;
                     var every = TimeSpan.FromSeconds(5);
                     watch = new System.Threading.Timer(_ => Tick(), null, every, every);
-                    Log.Write("Direct link started");
+                    Log.Write(group.Mhz > 0
+                        ? $"Direct link started, offering {group.Mhz} MHz"
+                        : $"Direct link started, no frequency to offer: {group.Why}");
                 }
                 else
                 {
@@ -139,7 +149,7 @@ internal sealed class DirectHost(IDirectRadio radio, Func<long>? clock = null) :
         var address = local.IsIPv4MappedToIPv6 ? local.MapToIPv4() : local;
         lock (gate)
         {
-            return offer.EndsWith($"\n{address}", StringComparison.Ordinal);
+            return offer.Contains($"\n{address}\n", StringComparison.Ordinal);
         }
     }
 

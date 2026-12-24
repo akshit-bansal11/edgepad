@@ -1067,6 +1067,93 @@ class XferTest {
         assertEquals(listOf(slow), if (keeps) left.distinct() else left)
     }
 
+    @Test
+    fun aFileMovesToADirectLinkPartWayWithEveryByteSentOnce() = movesToDirect()
+
+    @Test
+    fun aLaptopThatDoesNotAnswerKeepsTheFileWhereItIs() = movesToDirect(answers = false)
+
+    @Test
+    fun aFileNearItsEndStaysWhereItIs() = movesToDirect(spare = -1)
+
+    @Test
+    fun aPauseWhileAskingHoldsTheFileAndItMovesAfter() = movesToDirect(during = Interrupt.PAUSE)
+
+    @Test
+    fun aCancelWhileAskingEndsTheFileAndMovesNothing() = movesToDirect(during = Interrupt.CANCEL)
+
+    private enum class Interrupt { NONE, PAUSE, CANCEL }
+
+    // A file on the router whose direct link is ready from the start; [spare] is what it has over the least worth moving.
+    private fun movesToDirect(
+        answers: Boolean = true,
+        spare: Int = 1_000_000,
+        during: Interrupt = Interrupt.NONE,
+    ) {
+        val data = bytes(XferSender.MOVE_MIN_BYTES.toInt() + spare)
+        val receiver = receiver(onStatus = ::answer)
+        var moved = 0
+        var probes = 0
+        var sentBytes = 0L
+        var cancel = false
+        var extra = 0L
+        lateinit var sender: XferSender
+        sender =
+            XferSender(
+                { frame ->
+                    if (frame is Frame.XferChunk && frame.offset == ULong.MAX_VALUE) {
+                        probes++
+                        if (during == Interrupt.CANCEL) cancel = true
+                        if (during == Interrupt.PAUSE && probes == 1) {
+                            sender.pause()
+                            thread {
+                                Thread.sleep(100)
+                                sender.resume()
+                            }
+                        } else if (answers && !cancel) {
+                            receiver.take(frame)
+                        }
+                    } else {
+                        receiver.take(frame)
+                    }
+                },
+                Transport.WIFI,
+                { -1_000_000L },
+                { false },
+                // An unanswered wait is run out by the clock, a second at each look.
+                clock = {
+                    if (!answers) extra += 1_000
+                    System.nanoTime() / 1_000_000 + extra
+                },
+                pause = { true },
+                onBulkSocket = { true },
+                writeBulk = { frames, length ->
+                    val input = DataInputStream(ByteArrayInputStream(frames, 0, length))
+                    while (input.available() > 0) {
+                        val frame = FrameCodec.read(input, "cut")
+                        sentBytes += (frame as Frame.XferChunk).data.size
+                        receiver.take(frame)
+                    }
+                },
+                directReady = { moved == 0 && sentBytes > 0 },
+                moveDirect = { moved++ },
+            )
+        replyTo = sender
+
+        val code = sender.send({ data.inputStream() }, "m.bin", data.size.toLong(), 1, { cancel })
+
+        if (during == Interrupt.CANCEL) {
+            assertEquals(XferCode.CANCELLED, code)
+            assertEquals(0, moved)
+            return
+        }
+        assertEquals(XferCode.SAVED, code)
+        assertArrayEquals(data, File(dest, "m.bin").readBytes())
+        assertEquals(data.size.toLong(), sentBytes)
+        assertEquals(if (answers && spare >= 0) 1 else 0, moved)
+        if (spare < 0) assertEquals(0, probes)
+    }
+
     // A file sent by hand, frame by frame, with its true digest.
     private fun deliver(
         receiver: XferReceiver,

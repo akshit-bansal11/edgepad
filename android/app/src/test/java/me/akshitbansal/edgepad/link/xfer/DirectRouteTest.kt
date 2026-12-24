@@ -24,7 +24,7 @@ class DirectRouteTest {
         }
     }
 
-    private val offer = "DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n192.168.137.1"
+    private val offer = "DIRECT-a1-epZ9\nAbc123Def456Ghi789Jk\n192.168.137.1\n5745"
     private val joiner = FakeJoiner()
     private var asks = 0
     private var now = 0L
@@ -58,16 +58,6 @@ class DirectRouteTest {
         now += DirectRoute.OFFER_MS + 1
         route.offered(offer)
         assertNull(route.host)
-        assertEquals(0, joiner.joins)
-    }
-
-    @Test
-    fun noOfferStopsTheWaitAtItsLimit() {
-        route.ask()
-        now += DirectRoute.OFFER_MS
-        route.await { false }
-        assertNull(route.host)
-        route.offered(offer)
         assertEquals(0, joiner.joins)
     }
 

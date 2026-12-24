@@ -16,7 +16,8 @@ class DirectOfferTest {
             val payload = line.substringAfter(' ').replace("\\n", "\n")
             val offer = DirectOffer.parse(payload)
             if (line.startsWith("ok ")) {
-                assertEquals(line, payload, offer?.let { "${it.ssid}\n${it.passphrase}\n${it.ip}" })
+                val mhz = offer?.frequency?.takeIf { it > 0 }?.toString().orEmpty()
+                assertEquals(line, payload, offer?.let { "${it.ssid}\n${it.passphrase}\n${it.ip}\n$mhz" })
             } else {
                 assertNull(line, offer)
             }

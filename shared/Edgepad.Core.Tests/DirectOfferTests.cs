@@ -30,7 +30,8 @@ public sealed class DirectOfferTests
     public void NewCredentialsMakeAValidOfferAndAreNewEveryTime()
     {
         var (ssid, passphrase) = DirectOffer.NewCredentials();
-        Assert.NotNull(DirectOffer.Parse($"{ssid}\n{passphrase}\n192.168.137.1"));
+        Assert.Equal(0, DirectOffer.Parse(DirectOffer.Format(ssid, passphrase, "192.168.137.1", 0))?.Frequency);
+        Assert.Equal(5745, DirectOffer.Parse(DirectOffer.Format(ssid, passphrase, "192.168.137.1", 5745))?.Frequency);
         Assert.NotEqual(passphrase, DirectOffer.NewCredentials().Passphrase);
     }
 }
