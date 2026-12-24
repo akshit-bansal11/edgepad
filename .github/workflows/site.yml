@@ -78,6 +78,12 @@ jobs:
         working-directory: site
         run: test -s out/search-index.json
 
+      # The built pages under vercel.json's headers, in the runner's Chrome: no CSP violation or console error,
+      # hydration works, and a wrong address gets the 404 page.
+      - name: Browser check
+        working-directory: site
+        run: node scripts/browser-check.mjs
+
       # site-release.yml deploys with these; a lockfile that no longer installs fails here, not mid-release.
       - name: Deploy tools install from their lockfile
         run: bash .github/deploy-tools/install.sh

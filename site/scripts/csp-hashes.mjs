@@ -11,8 +11,10 @@ import process from "node:process";
 
 const OUT = "out";
 const CONFIG = "../vercel.json";
+// Far under the 32,768 characters Vercel's schema allows; reaching it means the hashes are piling up again.
+const MAX_HEADER = 16 * 1024;
 
-function pages(dir) {
+export function pages(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) return pages(path);
@@ -71,6 +73,11 @@ function main() {
   if (!header) throw new Error("vercel.json has no Content-Security-Policy header");
   const sources = hashes(pages(OUT));
   const next = withHashes(header.value, sources);
+  if (next.length > MAX_HEADER) {
+    throw new Error(
+      `Content-Security-Policy is ${next.length} characters, over ${MAX_HEADER}`,
+    );
+  }
   if (next === header.value) return;
   if (process.argv.includes("--check")) {
     console.error(
