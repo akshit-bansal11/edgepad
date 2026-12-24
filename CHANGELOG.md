@@ -20,6 +20,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 ### Fixed
 
 - **The scene menu on the phone is no longer as narrow as the chip you held.**
+- **Windows and Linux: apps with a space in their program name, such as Premiere Pro, now get app profiles.**
 - **Windows: the macro editor no longer says up to 15 macros**; it says 1000.
 - **Android's notification question waits** until you answer the first-connection one.
 - **Windows: the transfer card no longer disappears after a transfer ends**, taking **Open folder** and **Try again** with it.

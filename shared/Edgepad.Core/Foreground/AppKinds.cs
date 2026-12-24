@@ -30,6 +30,8 @@ internal static class AppKinds
         ["windows/fl64.exe"] = "timeline",
         ["windows/shotcut.exe"] = "timeline",
         ["windows/kdenlive.exe"] = "timeline",
+        ["windows/adobe_premiere_pro.exe"] = "timeline",
+        ["windows/ableton_live_12_suite.exe"] = "timeline",
         ["linux/blender"] = "timeline",
         ["linux/kdenlive"] = "timeline",
         ["linux/shotcut"] = "timeline",

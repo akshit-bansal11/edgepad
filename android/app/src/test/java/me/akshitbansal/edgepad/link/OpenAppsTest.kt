@@ -1,5 +1,7 @@
 package me.akshitbansal.edgepad.link
 
+import me.akshitbansal.edgepad.surface.Profile
+import me.akshitbansal.edgepad.surface.Profiles
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -9,6 +11,16 @@ class OpenAppsTest {
         val apps = parseOpenApps("code.exe\tCode\nspotify.exe\tSpotify\ncode.exe\tCode again")
 
         assertEquals(listOf(ForegroundApp("code.exe", "Code"), ForegroundApp("spotify.exe", "Spotify")), apps)
+    }
+
+    @Test
+    fun aProgramNameWithSpacesArrivesAsUnderscoresAndKeepsItsReadableName() {
+        val app = ForegroundApp("adobe_premiere_pro.exe", "Adobe Premiere Pro")
+
+        assertEquals(listOf(app), parseOpenApps("adobe_premiere_pro.exe\tAdobe Premiere Pro"))
+        assertEquals(app, ForegroundApp.parse("adobe_premiere_pro.exe/Adobe Premiere Pro"))
+        val saved = Profiles().with(app.token, app.name, Profile())
+        assertEquals(listOf(app), Profiles(saved.encode()).all.map { it.first })
     }
 
     @Test

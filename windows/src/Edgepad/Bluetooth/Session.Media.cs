@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using Edgepad.Controls;
 using Edgepad.Dashboard;
+using Edgepad.Foreground;
 using Edgepad.Macros;
 using Edgepad.Net;
 using Edgepad.Protocol;
@@ -126,7 +127,7 @@ internal sealed partial class Session
     internal static bool SameWindows(string token, string aumid)
     {
         var name = token.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? token[..^4] : token;
-        return name.Equals(MediaSessions.Executable(aumid), StringComparison.OrdinalIgnoreCase);
+        return name.Equals(ForegroundApp.Token(MediaSessions.Executable(aumid)), StringComparison.OrdinalIgnoreCase);
     }
 
     private void SendMedia(MediaState state)

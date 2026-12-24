@@ -1,5 +1,6 @@
 using System.Globalization;
 using Edgepad.Dispatch;
+using Edgepad.Foreground;
 using Edgepad.Media;
 using Edgepad.Native;
 using Edgepad.Protocol;
@@ -137,10 +138,13 @@ internal static class MprisMap
     /// ("Firefox", "Chromium") are the same app: equal ignoring case, or the token is the name and a "-suffix".
     /// </summary>
     // HW: verify on device (WM_CLASS against the MPRIS bus name of Firefox, Chromium, Spotify and VLC).
-    public static bool SameLinux(string token, string appName) =>
-        appName.Length > 0
-        && (string.Equals(token, appName, StringComparison.OrdinalIgnoreCase)
-            || token.StartsWith(appName + "-", StringComparison.OrdinalIgnoreCase));
+    public static bool SameLinux(string token, string appName)
+    {
+        var name = ForegroundApp.Token(appName);
+        return name.Length > 0
+            && (string.Equals(token, name, StringComparison.OrdinalIgnoreCase)
+                || token.StartsWith(name + "-", StringComparison.OrdinalIgnoreCase));
+    }
 
     /// <summary>The track's <c>mpris:trackid</c> for SetPosition, or null when there is none to seek in.</summary>
     public static string? TrackId(PlayerSnapshot player) =>
