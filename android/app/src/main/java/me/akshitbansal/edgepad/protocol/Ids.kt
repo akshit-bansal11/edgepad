@@ -431,7 +431,7 @@ enum class TextKind(
     /** Phone to laptop, on Wi-Fi only: asks for a direct link for a big transfer. Empty payload. */
     DIRECT_ASK(59),
 
-    /** Laptop to phone: "ssid\npassphrase\nip" of the group it hosts, or empty when it cannot. */
+    /** Laptop to phone: "ssid\npassphrase\nip\nfrequency" of the group it hosts, or empty when it cannot. */
     DIRECT_OFFER(60),
     ;
 

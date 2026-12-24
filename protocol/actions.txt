@@ -352,8 +352,8 @@ TEXT 57 MACRO_OPEN_MORE
 TEXT 58 LINK_ID
 # Phone to laptop, on Wi-Fi only, before a batch over 50 MB: asks for a direct link. Empty payload. Only Windows answers.
 TEXT 59 DIRECT_ASK
-# Laptop to phone: the Wi-Fi Direct group it hosts as its name, passphrase and address on three lines, or empty when it
-# cannot. The passphrase is a secret and never logged. See docs/PROTOCOL.md.
+# Laptop to phone: the Wi-Fi Direct group it hosts as its name, passphrase, address and frequency on four lines (the
+# frequency line empty when unknown), or empty when it cannot. The passphrase is a secret and never logged. See docs/PROTOCOL.md.
 TEXT 60 DIRECT_OFFER
 
 # The bitmask a PAD_STATE frame's "buttons" field carries. These are XInput's own wButtons values, unchanged
