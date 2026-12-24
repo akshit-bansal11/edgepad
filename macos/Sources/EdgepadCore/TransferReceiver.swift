@@ -107,6 +107,8 @@ public final class TransferReceiver {
     private let volumeFormat: (String) -> String?
     private let folders: () -> Bool
     private var active: Active?
+    /// The last answer that ended a file, for a sender that asks again. Cleared by the next BEGIN.
+    private var answered: (id: UInt8, code: XferCode, offset: UInt64)?
     /// The BEGIN that came while a file whose sender cancelled was still being saved.
     private var heldBegin: (id: UInt8, size: UInt64, name: String)?
 
@@ -203,6 +205,7 @@ public final class TransferReceiver {
     public var holding: Bool { active.map { $0.heldSince != nil || $0.preparing || $0.saving } ?? false }
 
     public func take(begin id: UInt8, size: UInt64, name raw: String) -> Bool {
+        answered = nil
         // A "/" in the name is a file of a folder once FEATURE folders is in force (before that the name is cut to its
         // last segment, as always). The part's key is then a hash of the whole path, so two files of one name never
         // share a part.
@@ -311,7 +314,13 @@ public final class TransferReceiver {
     }
 
     public func take(chunk id: UInt8, offset: UInt64, data: [UInt8]) -> Bool {
-        guard let a = active, a.id == id else { return false }
+        guard let a = active, a.id == id else {
+            // A sender whose transfer socket broke after END asks with a chunk no part can hold: the last answer is
+            // said again, in case it went down with the socket.
+            guard active == nil, offset == UInt64.max, let last = answered, last.id == id else { return false }
+            status(last.id, last.code, last.offset)
+            return true
+        }
         a.lastActive = clock()
         guard !a.preparing, !a.saving else { return true }
         guard offset == a.held else {
@@ -782,6 +791,12 @@ public final class TransferReceiver {
     }
 
     private func status(_ id: UInt8, _ code: XferCode, _ offset: UInt64) {
+        switch code {
+        case .saved, .badHash, .rejected, .writeFailed, .cancelled:
+            answered = (id, code, offset)
+        default:
+            break
+        }
         reply(.xferStatus(id: id, status: code.rawValue, offset: offset))
     }
 }

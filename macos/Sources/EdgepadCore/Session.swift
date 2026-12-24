@@ -585,6 +585,11 @@ public final class Session {
             }
             deviceIdTaken = true
             take(value)
+        case .xferBegin, .xferChunk, .xferEnd:
+            // The phone sends a file here only once it has no transfer socket: the one held is dead to it, and an
+            // answer written there would be lost.
+            bulk?.close()
+            dispatcher.handle(frame)
         default:
             dispatcher.handle(frame)
         }
