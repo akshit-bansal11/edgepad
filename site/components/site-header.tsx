@@ -1,3 +1,4 @@
+import { Download } from "lucide-react";
 import Link from "next/link";
 import { DocsSearch } from "@/components/docs-search";
 import { HeaderMenu } from "@/components/header-menu";
@@ -86,7 +87,7 @@ export function SiteHeader({
         {t["header.skip"]}
       </a>
       <header className="border-line bg-background sticky top-0 z-40 border-b">
-        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-2 px-4 md:gap-3 md:px-6">
+        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-1.5 px-4 sm:gap-2 md:gap-3 md:px-6">
           <Link
             href={home}
             className="flex min-h-11 items-center gap-2 rounded-lg text-xl font-black tracking-[-0.01em]"
@@ -169,7 +170,17 @@ export function SiteHeader({
           />
 
           <Button asChild size="sm" className="px-3 sm:px-4">
-            <Link href={get}>{t["header.download"]}</Link>
+            <Link href={get}>
+              {lang === "en" ? (
+                t["header.download"]
+              ) : (
+                <>
+                  {/* A longer word than "Download" does not fit a 360px screen. */}
+                  <Download aria-hidden className="size-4 sm:hidden" />
+                  <span className="sr-only sm:not-sr-only">{t["header.download"]}</span>
+                </>
+              )}
+            </Link>
           </Button>
 
           <HeaderMenu label={docs ? t["header.contents"] : t["header.menu"]}>
