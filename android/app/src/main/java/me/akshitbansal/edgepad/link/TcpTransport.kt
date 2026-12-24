@@ -53,6 +53,7 @@ class TcpTransport(
         RelayConnect.open(address, key, kind, tuneSocket, opened)
     },
     private val ownAddresses: () -> List<InetAddress> = ::localAddresses,
+    private val homeBudgetMs: Int = HOME_BUDGET_MS,
 ) : LinkTransport {
     @Volatile private var socket: Socket? = null
 
@@ -110,18 +111,23 @@ class TcpTransport(
     private fun openAny(
         showCode: (Sas) -> Unit,
         confirmed: () -> Boolean,
-    ): Streams =
-        try {
-            openHome(showCode, confirmed, homeDeadline())
+    ): Streams {
+        val order = orderHosts(hosts, ownAddresses())
+        // The addresses the short home budget skipped or cut off.
+        val cut = mutableListOf<InetAddress>()
+        return try {
+            openHome(showCode, confirmed, homeDeadline(), order, cut)
         } catch (e: IOException) {
-            openAway() ?: throw e
+            // With no relay link after all, they get their full time, or a slow laptop at home is never reached.
+            openAway() ?: if (cut.isEmpty()) throw e else openHome(showCode, confirmed, null, cut, mutableListOf())
         }
+    }
 
     // With a relay to fall back to, the whole home attempt is short: the phone that is away must not wait out every
     // address on every retry. Null without one, where each address keeps its own limits.
     private fun homeDeadline(): Long? {
         if (forcePair || qrSecret != null || keys().relayAddress(laptopId) == null) return null
-        return System.nanoTime() + HOME_BUDGET_MS * NANOS_PER_MS
+        return System.nanoTime() + homeBudgetMs * NANOS_PER_MS
     }
 
     private fun openAway(): Streams? {
@@ -181,16 +187,22 @@ class TcpTransport(
         showCode: (Sas) -> Unit,
         confirmed: () -> Boolean,
         deadline: Long?,
+        order: List<InetAddress>,
+        cut: MutableList<InetAddress>,
     ): Streams {
         var last = IOException("The laptop has no address to connect to")
-        for (host in orderHosts(hosts, ownAddresses())) {
+        for ((index, host) in order.withIndex()) {
             val left = deadline?.let { ((it - System.nanoTime()) / NANOS_PER_MS).toInt() }
-            if (left != null && left <= 0) break
+            if (left != null && left <= 0) {
+                cut += order.drop(index)
+                break
+            }
             val s =
                 try {
                     connect(host, left)
                 } catch (e: IOException) {
                     if (closed) throw e
+                    if (left != null && left < CONNECT_TIMEOUT_MS) cut += host
                     last = e
                     continue
                 }

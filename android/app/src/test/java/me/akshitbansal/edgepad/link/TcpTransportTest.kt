@@ -274,6 +274,22 @@ class TcpTransportTest {
     }
 
     @Test(timeout = TIMEOUT_MS)
+    fun homeAddressesTheBudgetSkippedAreTriedInFullOnceTheRelayFails() {
+        val keys = relayed()
+        ServerSocket(0, 1, loopback).use { server ->
+            val laptopDone = respond { server.accept().use(::answerResume) }
+            var dialled = 0
+            // A budget already spent stands in for silent addresses that used it all up.
+            resumeAndExchange(server.localPort, keys, listOf(loopback), { _, _, _, _ ->
+                dialled++
+                throw IOException("No relay here")
+            }, budgetMs = 0)
+            laptopDone()
+            assertEquals(1, dialled)
+        }
+    }
+
+    @Test(timeout = TIMEOUT_MS)
     fun withNoRelayAddressNothingElseIsDialled() {
         val keys = FakeKeys().apply { save(laptopId, Vectors.bytes("RESUME_INPUT", "pk")) }
         val closedPort = ServerSocket(0, 1, loopback).use { it.localPort }
@@ -389,9 +405,10 @@ class TcpTransportTest {
         keys: FakeKeys,
         hosts: List<InetAddress>,
         relay: (String, ByteArray, String, (Socket) -> Unit) -> Socket = noRelay,
+        budgetMs: Int = 5_000,
     ) {
         val resumer = LinkInitiator({ phone }, { Vectors.bytes("RESUME_INPUT", "nP") })
-        val transport = transport(port, keys, resumer, hosts = hosts, relay = relay)
+        val transport = transport(port, keys, resumer, hosts = hosts, relay = relay, budgetMs = budgetMs)
         val streams =
             transport.open(
                 showCode = { fail("A resume shows no code") },
@@ -438,9 +455,21 @@ class TcpTransportTest {
         forcePair: Boolean = false,
         hosts: List<InetAddress> = listOf(loopback),
         relay: (String, ByteArray, String, (Socket) -> Unit) -> Socket = noRelay,
-    ) = TcpTransport(hosts, port, expected, { keys }, { "Phone" }, forcePair, null, initiator, {}, relay) {
-        emptyList()
-    }
+        budgetMs: Int = 5_000,
+    ) = TcpTransport(
+        hosts,
+        port,
+        expected,
+        { keys },
+        { "Phone" },
+        forcePair,
+        null,
+        initiator,
+        {},
+        relay,
+        { emptyList() },
+        budgetMs,
+    )
 
     private fun laptopChannel(
         input: DataInputStream,
