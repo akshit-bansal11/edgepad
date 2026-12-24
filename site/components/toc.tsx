@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
  * viewport, so the highlight moves with reading rather than with the section's top
  * edge crossing zero.
  */
-export function Toc({ groups }: { groups: NavGroup[] }) {
+export function Toc({ groups, label }: { groups: NavGroup[]; label: string }) {
   const [active, setActive] = useState<string>(groups[0]?.items[0]?.id ?? "");
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export function Toc({ groups }: { groups: NavGroup[] }) {
   }, [groups]);
 
   return (
-    <nav aria-label="On this page" className="space-y-6">
+    <nav aria-label={label} className="space-y-6">
       {groups.map((group) => (
         <div key={group.label}>
           <p className="label mb-1.5 px-3">{group.label}</p>

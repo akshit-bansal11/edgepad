@@ -4,16 +4,13 @@ import { HeaderMenu } from "@/components/header-menu";
 import { DiscordMark } from "@/components/icons/discord";
 import { EdgepadLogo } from "@/components/icons/edgepad-logo";
 import { GithubMark } from "@/components/icons/github";
+import { LanguageMenu } from "@/components/language-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { getDictionary, getDocs } from "@/i18n/dictionaries";
+import type { Lang } from "@/i18n/languages";
+import { type LocalizedPath, localeHref } from "@/i18n/routing";
 import { DISCORD, type NavGroup, REPO } from "@/lib/nav";
-
-/** The landing page's own anchors. The docs page uses NAV instead. */
-const LANDING_LINKS: { href: string; label: string }[] = [
-  { href: "/#features", label: "What it does" },
-  { href: "/#how", label: "How it works" },
-  { href: "/#get", label: "Get it" },
-];
 
 const MENU_LINK =
   "press text-foreground hover:bg-faint flex min-h-11 items-center rounded-xl px-3 text-[0.9375rem]";
@@ -49,16 +46,34 @@ function MenuLink({
  * without JavaScript; it closes on Escape, outside press and a followed link. It carries the table of
  * contents on the documentation page and the landing page's own anchors on the
  * landing page, plus whichever buttons the width has dropped. Below `sm` its summary
- * is an icon alone, so the header fits a 360px screen with the theme toggle in it.
+ * is an icon alone, so the header fits a 360px screen with the theme toggle in it. The
+ * language menu is in the header from `sm` up, and in the footer at every width.
  */
 export function SiteHeader({
   variant = "landing",
   groups = [],
+  lang = "en",
+  path = variant === "landing" ? "/" : undefined,
 }: {
   variant?: "landing" | "docs";
   groups?: NavGroup[];
+  lang?: Lang;
+  /** Unset on an English-only page, which then has no language menu. */
+  path?: LocalizedPath;
 }) {
   const docs = variant === "docs";
+  const t = getDictionary(lang);
+  // The search dialog speaks the page's language; an English-only page's is English.
+  const d = getDocs(lang);
+  const home = localeHref(lang, "/");
+  const get = localeHref(lang, "/#get");
+  const other = docs ? home : localeHref(lang, "/docs");
+  // The landing page's own anchors. The docs page uses NAV instead.
+  const landingLinks = [
+    { href: localeHref(lang, "/#features"), label: t["header.features"] },
+    { href: localeHref(lang, "/#how"), label: t["header.how"] },
+    { href: get, label: t["header.get"] },
+  ];
 
   return (
     <>
@@ -66,21 +81,21 @@ export function SiteHeader({
           own <main id="main">. Hidden until focused. */}
       <a
         href="#main"
-        className="bg-card text-foreground shadow-lift sr-only z-50 rounded-xl px-4 font-bold focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:flex focus:min-h-11 focus:items-center"
+        className="bg-card text-foreground shadow-lift sr-only z-50 rounded-xl px-4 font-bold focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:flex focus:min-h-11 focus:items-center"
       >
-        Skip to content
+        {t["header.skip"]}
       </a>
       <header className="border-line bg-background sticky top-0 z-40 border-b">
         <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-2 px-4 md:gap-3 md:px-6">
           <Link
-            href="/"
+            href={home}
             className="flex min-h-11 items-center gap-2 rounded-lg text-xl font-black tracking-[-0.01em]"
           >
             <EdgepadLogo className="size-7 shrink-0" />
             <span translate="no">Edgepad</span>
             {docs ? (
               <span className="text-dim hidden text-[0.9375rem] font-bold sm:inline">
-                Docs
+                {t["header.docsBadge"]}
               </span>
             ) : null}
           </Link>
@@ -88,8 +103,11 @@ export function SiteHeader({
           <div className="flex-1" />
 
           {docs ? null : (
-            <nav aria-label="Sections" className="hidden items-center gap-1 lg:flex">
-              {LANDING_LINKS.map((link) => (
+            <nav
+              aria-label={t["header.sections"]}
+              className="hidden items-center gap-1 lg:flex"
+            >
+              {landingLinks.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
@@ -101,10 +119,25 @@ export function SiteHeader({
             </nav>
           )}
 
-          {docs ? <DocsSearch /> : null}
+          {docs ? (
+            <DocsSearch
+              lang={lang}
+              text={{
+                button: d["docs.shell.search"],
+                title: d["docs.shell.searchTitle"],
+                placeholder: d["docs.shell.searchPlaceholder"],
+                idle: d["docs.shell.searchIdle"],
+                loading: d["docs.shell.searchLoading"],
+                unavailable: d["docs.shell.searchUnavailable"],
+                none: d["docs.shell.searchNone"],
+                count: d["docs.shell.searchCount"],
+                close: d["docs.shell.searchClose"],
+              }}
+            />
+          ) : null}
 
           <Button asChild size="sm" variant="ghost" className="hidden sm:inline-flex">
-            <Link href={docs ? "/" : "/docs"}>{docs ? "Home" : "Docs"}</Link>
+            <Link href={other}>{docs ? t["header.home"] : t["header.docs"]}</Link>
           </Button>
 
           <Button asChild size="sm" variant="ghost" className="hidden md:inline-flex">
@@ -121,13 +154,25 @@ export function SiteHeader({
             </a>
           </Button>
 
-          <ThemeToggle />
+          {path ? (
+            <LanguageMenu lang={lang} path={path} className="hidden sm:block" />
+          ) : null}
+
+          <ThemeToggle
+            text={{
+              system: t["theme.system"],
+              light: t["theme.light"],
+              dark: t["theme.dark"],
+              title: t["theme.title"],
+              label: t["theme.label"],
+            }}
+          />
 
           <Button asChild size="sm" className="px-3 sm:px-4">
-            <Link href="/#get">Download</Link>
+            <Link href={get}>{t["header.download"]}</Link>
           </Button>
 
-          <HeaderMenu label={docs ? "Contents" : "Menu"}>
+          <HeaderMenu label={docs ? t["header.contents"] : t["header.menu"]}>
             {docs ? (
               groups.map((group) => (
                 <div key={group.label} className="mb-2">
@@ -143,9 +188,9 @@ export function SiteHeader({
               ))
             ) : (
               <div className="mb-2">
-                <p className="label px-3 pt-2 pb-1">This page</p>
+                <p className="label px-3 pt-2 pb-1">{t["header.thisPage"]}</p>
                 <ul>
-                  {LANDING_LINKS.map((link) => (
+                  {landingLinks.map((link) => (
                     <MenuLink key={link.href} href={link.href}>
                       {link.label}
                     </MenuLink>
@@ -155,11 +200,11 @@ export function SiteHeader({
             )}
 
             <div>
-              <p className="label px-3 pt-2 pb-1">Elsewhere</p>
+              <p className="label px-3 pt-2 pb-1">{t["header.elsewhere"]}</p>
               <ul>
                 <li>
-                  <Link href={docs ? "/" : "/docs"} className={MENU_LINK}>
-                    {docs ? "Home" : "Documentation"}
+                  <Link href={other} className={MENU_LINK}>
+                    {docs ? t["header.home"] : t["header.documentation"]}
                   </Link>
                 </li>
                 <MenuLink href={REPO} external>
@@ -168,7 +213,7 @@ export function SiteHeader({
                 <MenuLink href={DISCORD} external>
                   Discord
                 </MenuLink>
-                <MenuLink href="/#get">Download</MenuLink>
+                <MenuLink href={get}>{t["header.download"]}</MenuLink>
               </ul>
             </div>
           </HeaderMenu>

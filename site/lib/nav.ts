@@ -8,27 +8,20 @@ export type NavItem = { id: string; label: string };
 /** One heading of a docs sidebar and the sections under it. */
 export type NavGroup = { label: string; items: NavItem[] };
 
-/** /docs: the user guide, plus the reference list (limits and licence are for users too). */
-export const DOCS_NAV: NavGroup[] = [
-  {
-    label: "Start here",
-    items: [
-      { id: "overview", label: "What Edgepad is" },
-      { id: "install", label: "Download and install" },
-      { id: "using", label: "Using it" },
-      { id: "settings", label: "Settings" },
-      { id: "troubleshooting", label: "Troubleshooting" },
-    ],
-  },
-  {
-    label: "Reference",
-    items: [
-      { id: "decisions", label: "Design decisions" },
-      { id: "limits", label: "Known limits" },
-      { id: "history", label: "Version history" },
-      { id: "credits", label: "Licence and credits" },
-    ],
-  },
+/**
+ * /docs: the user guide, plus the reference list (limits and licence are for users too). Only
+ * the ids: the labels are translated, so components/docs-page.tsx puts the two together.
+ */
+export const DOCS_NAV_IDS: string[] = [
+  "overview",
+  "install",
+  "using",
+  "settings",
+  "troubleshooting",
+  "decisions",
+  "limits",
+  "history",
+  "credits",
 ];
 
 /** /docs/developers: protocol, architecture and the quality gate. */
@@ -68,10 +61,9 @@ const ids = (groups: NavGroup[]): string[] =>
   groups.flatMap((group) => group.items.map((item) => item.id));
 
 /**
- * Every section id on /docs and on /docs/developers, so an old landing-page hash can be
- * sent to the right page.
+ * Every section id on /docs/developers, as DOCS_NAV_IDS is for /docs, so an old landing-page
+ * hash can be sent to the right page.
  */
-export const DOCS_NAV_IDS: string[] = ids(DOCS_NAV);
 export const DEV_NAV_IDS: string[] = ids(DEV_NAV);
 
 /** The repository, and the page of its newest release. */
@@ -90,5 +82,4 @@ export const SOCIAL_IMAGE = {
   url: "/social-preview.png",
   width: 1280,
   height: 640,
-  alt: "Edgepad: your phone as a trackpad, media remote and control panel for a Windows, Mac or Linux laptop. No account, no server, no cloud.",
 };
