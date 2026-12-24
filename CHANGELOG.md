@@ -4,12 +4,24 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- **Big files from phone to Windows laptop can go over a direct Wi-Fi link** the laptop makes for the transfer, instead of through the router. The transfer starts on the router at once and moves to the direct link part way, when that is ready. Android 13 and later, with Nearby devices allowed for Edgepad. Anything that goes wrong leaves the transfer on the router, without a message. Speed on real devices has not been measured yet.
+
 ## [5.6.1] - 2026-12-24
+
+### Changed
+
+- **File transfers on Wi-Fi and USB no longer wait on a fixed pace**, cost less processor time, and send a batch of files over one connection.
+- **Files from the laptop to the phone on Wi-Fi and USB now use the second connection**, so they arrive much faster, also from a laptop that has not been updated.
 
 ### Fixed
 
 - **Windows: the card for a finished transfer now closes by itself** even when the mouse is resting where it appears.
 - **Windows: the transfer card no longer cuts file names and reasons short with "…".**
+- **Windows: the transfer card no longer draws a focus ring on Close when you have not moved to it.**
+- **Windows: "Open folder" is written whole, not "O...".**
+- **Android: the transfer card's title takes a second line instead of cutting off what happened.** A very long file name is shortened in its middle.
 
 ## [5.6.0] - 2026-12-24
 

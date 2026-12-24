@@ -11,6 +11,7 @@ using Edgepad.Gamepad;
 using Edgepad.Injection;
 using Edgepad.Macros;
 using Edgepad.Net;
+using Edgepad.Network;
 using Edgepad.Notify;
 using Edgepad.Power;
 using Edgepad.Protocol;
@@ -60,7 +61,8 @@ internal sealed partial class Session(
     NotifyHooks? notify = null,
     Func<bool>? wakeOn = null,
     Action<FolderAnnouncement>? onFolder = null,
-    Action? onFileSaving = null) : IDisposable
+    Action? onFileSaving = null,
+    DirectHost? direct = null) : IDisposable
 {
     private const byte MutedFlag = 1;
     private const byte PlayingFlag = 1;
@@ -107,6 +109,9 @@ internal sealed partial class Session(
 
     // On a transfer socket's own session: HELLO_ACK went out, so the live session may send on it.
     private volatile bool bulkLive;
+
+    // The managed id of the thread reading the control link; 0 until the phone is admitted.
+    private volatile int readThread;
 
     // How the session ended, for auto-lock: the phone said GOODBYE first, or this laptop hung up on purpose.
     private volatile bool saidGoodbye;
@@ -195,6 +200,7 @@ internal sealed partial class Session(
 
             ReportState();
 
+            readThread = Environment.CurrentManagedThreadId;
             while (true)
             {
                 var frame = frames.ReadFrame();
@@ -208,6 +214,15 @@ internal sealed partial class Session(
                     // Answered here rather than in the dispatcher, for the same reason PONG is: the reply
                     // goes back down this socket, and the dispatcher deliberately holds no reference to it.
                     StartIcons(MacroIconChunks.Snap(want.Value, MacroIcons.MaxSize), null);
+                }
+                else if (frame is Text { Kind: (byte)TextKind.DirectAsk })
+                {
+                    AnswerDirectAsk(((Text)frame).Value);
+                }
+                else if (frame is XferBegin or XferChunk or XferEnd)
+                {
+                    DropTransferSocket();
+                    dispatcher.Handle(frame);
                 }
                 else
                 {
@@ -307,6 +322,9 @@ internal sealed partial class Session(
         // thread, and with it the new phone's session. Closing the link aborts the write, the Send throws and lets
         // go, and only then are the watches stopped and the streams disposed, never under a writer's feet.
         link.Close();
+
+        // The direct link, if this session asked for one, goes with it.
+        direct?.Stop(this);
 
         // The transfer socket goes with the session it belongs to.
         transferSocket?.Dispose();

@@ -22,6 +22,7 @@ import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_CAMERA
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_DISCOVERABLE
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_HID
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_LOCAL_NETWORK
+import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_NEARBY
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.hid.HidPairing
 import me.akshitbansal.edgepad.link.AddressProblem
@@ -53,6 +54,8 @@ import me.akshitbansal.edgepad.link.parseHostPort
 import me.akshitbansal.edgepad.link.pickerHint
 import me.akshitbansal.edgepad.link.probeAddress
 import me.akshitbansal.edgepad.link.rememberLaptop
+import me.akshitbansal.edgepad.link.xfer.Transfers
+import me.akshitbansal.edgepad.link.xfer.XferPhase
 import me.akshitbansal.edgepad.screens.PickerScreen
 import me.akshitbansal.edgepad.screens.QrScanScreen
 import me.akshitbansal.edgepad.screens.onEdited
@@ -228,6 +231,18 @@ internal fun MainActivity.askPermission() {
     permissionReason = R.string.permission_needed
     picker.setMessage(getString(permissionReason))
     requestPermissions(arrayOf(permission), REQUEST_BLUETOOTH)
+}
+
+/**
+ * Nearby devices, for the direct link. It is in the permission group of Bluetooth, so with that granted Android grants
+ * this one with no question; without it nothing is asked. Once ever, and never while a transfer runs.
+ */
+internal fun MainActivity.askNearbyOnce() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || permissionPending || settings.askedNearby) return
+    if (!BluetoothAccess.granted(this) || Transfers.progress.snapshot.phase == XferPhase.RUNNING) return
+    if (checkSelfPermission(Manifest.permission.NEARBY_WIFI_DEVICES) == PackageManager.PERMISSION_GRANTED) return
+    settings.askedNearby = true
+    requestPermissions(arrayOf(Manifest.permission.NEARBY_WIFI_DEVICES), REQUEST_NEARBY)
 }
 
 /**

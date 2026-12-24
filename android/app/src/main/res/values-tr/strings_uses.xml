@@ -19,6 +19,8 @@
   <string name="uses_perm_netstate_body">Bilgisayarları bulmak için Edgepad’in Wi-Fi, USB ile internet paylaşımı ya da mobil veri kullanıp kullanmadığınızı bilmesini sağlar. Android sormaz.</string>
   <string name="uses_perm_multicast_title">Wi-Fi çoklu yayını</string>
   <string name="uses_perm_multicast_body">Wi-Fi üzerinde bilgisayarları bulmak için gerekir. Android bunu, bağlantı hizmetinin arka planda çalışması için de bir neden olarak kabul eder. Android sormaz.</string>
+  <string name="uses_perm_direct_title">Doğrudan Wi-Fi bağlantısı</string>
+  <string name="uses_perm_direct_body">Büyük bir dosya doğrudan gitsin diye Windows dizüstünüzün kurduğu geçici Wi-Fi ağına katılır. Konumunuzu bulmak için asla kullanılmaz. Edgepad izin istemez; yalnızca Yakındaki cihazlar izni verilmişse çalışır.</string>
   <string name="uses_perm_internet_title">İnternet</string>
   <string name="uses_perm_internet_body">Wi-Fi ya da USB üzerinden bilgisayara giden bağlantıyı taşır. Edgepad’in kendisi interneti yalnızca github.com’a en yeni sürümü sormak ve seçtiğiniz bir güncellemeyi indirmek için kullanır. Android sormaz.</string>
   <string name="uses_perm_install_title">Uygulama yükleme</string>

@@ -354,7 +354,7 @@ final class SessionTests: SessionTestCase {
         XCTAssertFalse(session.isEnded)
     }
 
-    func testATransferSocketAttachesOnlyToTheLiveSessionOfItsAddressAndOnlyOnce() {
+    func testATransferSocketAttachesOnlyToTheLiveSessionOfItsAddressAndReplacesTheOneHeld() {
         let early = makeSession()
         let socket = FakeTransport()
         XCTAssertNil(early.attachBulk(address: phone, version: ProtocolConstants.version, transport: socket))
@@ -371,8 +371,8 @@ final class SessionTests: SessionTestCase {
         XCTAssertNotNil(session.attachBulk(address: phone, version: ProtocolConstants.version, transport: first))
         XCTAssertEqual(first.sent, [FrameCodec.encode(.helloAck(version: ProtocolConstants.version))])
         let second = FakeTransport()
-        XCTAssertNil(session.attachBulk(address: phone, version: ProtocolConstants.version, transport: second))
-        XCTAssertTrue(second.sent.isEmpty)
+        XCTAssertNotNil(session.attachBulk(address: phone, version: ProtocolConstants.version, transport: second))
+        XCTAssertEqual(second.sent, [FrameCodec.encode(.helloAck(version: ProtocolConstants.version))])
         // Nothing here asked the owner, admitted anything or ended anyone.
         XCTAssertEqual(admissions.count, 1)
         XCTAssertFalse(session.isEnded)
@@ -389,6 +389,26 @@ final class SessionTests: SessionTestCase {
         // A closed socket leaves room for the next one.
         XCTAssertNotNil(
             session.attachBulk(address: phone, version: ProtocolConstants.version, transport: FakeTransport()))
+    }
+
+    func testAFrameTheTransferSocketWillNotTakeGoesOnTheControlLink() {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        dispatcher.transfers = TransferReceiver(
+            destination: root.appendingPathComponent("saved").path,
+            partialFolder: root.appendingPathComponent("partial").path,
+            background: { $0() }, foreground: { $0() })
+        let session = connectedSession()
+        let socket = FakeTransport()
+        _ = session.attachBulk(address: phone, version: ProtocolConstants.version, transport: socket)
+        socket.alive = false
+
+        session.receive(FrameCodec.encode(.xferBegin(id: 1, size: 3, name: "a.txt")))
+
+        XCTAssertTrue(socket.closed)
+        XCTAssertFalse(session.isEnded)
+        let ready = FrameCodec.encode(.xferStatus(id: 1, status: XferCode.ready.rawValue, offset: 0))
+        XCTAssertEqual(transport.sent.last, ready)
     }
 
     func testTheSessionEndingClosesItsTransferSocket() {

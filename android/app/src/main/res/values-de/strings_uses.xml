@@ -19,6 +19,8 @@
   <string name="uses_perm_netstate_body">Sagt Edgepad, ob du im WLAN, per USB-Tethering oder über Mobilfunkdaten verbunden bist, um Laptops zu finden. Android fragt nicht.</string>
   <string name="uses_perm_multicast_title">WLAN-Multicast</string>
   <string name="uses_perm_multicast_body">Nötig, um Laptops im WLAN zu finden. Android akzeptiert es außerdem als Grund, den Verbindungsdienst im Hintergrund laufen zu lassen. Android fragt nicht.</string>
+  <string name="uses_perm_direct_title">Direkte WLAN-Verbindung</string>
+  <string name="uses_perm_direct_body">Tritt einem kurzlebigen WLAN bei, das dein Windows-Laptop erstellt, damit eine große Datei direkt dorthin geht. Wird nie genutzt, um deinen Standort zu finden. Edgepad fragt nicht danach; es funktioniert erst, wenn Geräte in der Nähe erlaubt ist.</string>
   <string name="uses_perm_internet_title">Internet</string>
   <string name="uses_perm_internet_body">Trägt die Verbindung zu deinem Laptop über WLAN oder USB. Edgepad nutzt das Internet nur, um github.com nach der neuesten Version zu fragen und ein Update herunterzuladen, das du ausgewählt hast. Android fragt nicht.</string>
   <string name="uses_perm_install_title">Apps installieren</string>

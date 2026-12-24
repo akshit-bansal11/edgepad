@@ -982,6 +982,7 @@ class MainActivity :
         const val REQUEST_FOLDER = 8
         const val REQUEST_HID = 9
         const val REQUEST_DISCOVERABLE = 10
+        const val REQUEST_NEARBY = 11
 
         /** Most files one pick queues. */
         const val MAX_FILES = 100
