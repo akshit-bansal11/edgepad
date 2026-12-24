@@ -35,6 +35,41 @@ object SpeedLab {
 
     private val files = AtomicInteger()
 
+    /**
+     * One file's steps in order, each the time since the one before, so they add up to the total. Set [out] to log it.
+     */
+    object Trace {
+        @Volatile var out: (String) -> Unit = {}
+        private val steps = StringBuilder()
+        private var from = 0L
+        private var last = 0L
+
+        /** Starts a line; nothing while one is open. */
+        @Synchronized
+        fun start() {
+            if (from != 0L) return
+            from = System.nanoTime()
+            last = from
+            steps.setLength(0)
+        }
+
+        @Synchronized
+        fun lap(name: String) {
+            if (from == 0L) return
+            val now = System.nanoTime()
+            val ms = (now - from) / NANOS_PER_MS - (last - from) / NANOS_PER_MS
+            steps.append(' ').append(name).append('=').append(ms)
+            last = now
+        }
+
+        @Synchronized
+        fun end() {
+            if (from == 0L) return
+            out("steps total=${(last - from) / NANOS_PER_MS}$steps")
+            from = 0L
+        }
+    }
+
     /** The file being timed, or null. */
     @Volatile var times: Times? = null
         private set

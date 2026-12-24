@@ -201,7 +201,11 @@ class XferSender(
                 // before a resume offset; a disk outruns the link many times over. Hash only the head blocks if DT3
                 // shows the disk is the bottleneck.
                 if (blocks) digest = BackgroundDigest(open, blockBytes, size)
-                Reader(open, hashing = !blocks).use { run(it, digest, clean, size, id, cancelled, progress) }
+                SpeedLab.Trace.lap("digestStart")
+                Reader(open, hashing = !blocks).use {
+                    SpeedLab.Trace.lap("openStream")
+                    run(it, digest, clean, size, id, cancelled, progress)
+                }
             } finally {
                 digest?.stop()
                 guard.withLock {
@@ -257,6 +261,7 @@ class XferSender(
                 XferCode.READY -> {
                     readyAt = status.offset.toLong()
                     reported = readyAt
+                    SpeedLab.Trace.lap("readyHeard")
                 }
 
                 XferCode.PROGRESS -> {
@@ -277,6 +282,7 @@ class XferSender(
                 }
 
                 else -> {
+                    SpeedLab.Trace.lap("answerHeard")
                     final = code
                 }
             }
@@ -325,9 +331,11 @@ class XferSender(
         val refused =
             SpeedLab.timed({ t, ns -> t.ready += ns }) {
                 write(Frame.XferBegin(id, size.toULong(), name))
+                SpeedLab.Trace.lap("beginSent")
                 await({ readyAt >= 0 }, id, 0, cancelled)
             }
         if (refused != null) return refused
+        SpeedLab.Trace.lap("readyWoke")
         val offset = readyAt
         if (offset > size) {
             write(Frame.XferStatus(id, XferCode.CANCELLED.value, 0uL))
@@ -341,6 +349,7 @@ class XferSender(
         val batch by lazy { ByteArray(factor * BATCH_CHUNKS * FrameCodec.MAX_FRAME_LENGTH) }
         var sent = 0
         var at = offset
+        SpeedLab.Trace.lap("seekAlloc")
         while (true) {
             while (at < size) {
                 // A hold is honoured here, between chunks and never inside one.
@@ -430,6 +439,7 @@ class XferSender(
                 write(Frame.XferChunk(id, ULong.MAX_VALUE, byteArrayOf(0)))
                 flush()
             }
+            SpeedLab.Trace.lap("data")
             val sum =
                 SpeedLab.timed({ t, ns -> t.digest += ns }) {
                     if (digest == null) reader.digest() else digest.await()
@@ -439,17 +449,22 @@ class XferSender(
                 write(Frame.XferStatus(id, XferCode.CANCELLED.value, size.toULong()))
                 return XferCode.WRITE_FAILED
             }
+            SpeedLab.Trace.lap("digestWait")
             offDirectIfNeeded()
             guard.withLock { ending = true }
             var overBulk = onBulkSocket()
             SpeedLab.mine()?.let { it.endAt = System.nanoTime() }
             write(Frame.XferEnd(id, sum))
+            SpeedLab.Trace.lap("endSent")
             // Only the laptop's final answer, a gap it reports, or the timeout ends this wait. A transfer socket, the
             // router's or the direct link's, that breaks under it may have taken the END, the last chunks or the answer
             // along: ask on what is left where the file stands, and say END again. Once for each socket that broke.
             while (true) {
                 val lost = { rewindTo >= 0 || (overBulk && !onBulkSocket()) }
-                await(lost, id, size, cancelled, XferLimits.saveAllowanceMs(size))?.let { return it }
+                await(lost, id, size, cancelled, XferLimits.saveAllowanceMs(size))?.let {
+                    SpeedLab.Trace.lap("answerWoke")
+                    return it
+                }
                 if (guard.withLock { rewindTo >= 0 }) break
                 offDirectIfNeeded()
                 overBulk = onBulkSocket()

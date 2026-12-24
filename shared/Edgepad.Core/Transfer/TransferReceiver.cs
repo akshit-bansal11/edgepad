@@ -355,7 +355,13 @@ internal sealed class TransferReceiver : IDisposable
             {
                 lab.WriteTicks += hashingFrom - writingFrom;
                 lab.HashTicks += Stopwatch.GetTimestamp() - hashingFrom;
+                if (lab.Bytes == 0)
+                {
+                    lab.Lap("firstByte", writingFrom);
+                }
+
                 lab.Bytes += chunk.Data.Length;
+                lab.LastByteAt = Stopwatch.GetTimestamp();
             }
 
             a.Held += (ulong)chunk.Data.Length;
@@ -395,6 +401,12 @@ internal sealed class TransferReceiver : IDisposable
             if (a.Lab is { } timed)
             {
                 timed.EndAt = Stopwatch.GetTimestamp();
+                if (timed.LastByteAt != 0)
+                {
+                    timed.Lap("data", timed.LastByteAt);
+                }
+
+                timed.Lap("endHeard", timed.EndAt);
             }
 
             if (!CryptographicOperations.FixedTimeEquals(a.Blocks?.Final() ?? a.Hash.GetCurrentHash(), end.Sha256))
@@ -404,9 +416,12 @@ internal sealed class TransferReceiver : IDisposable
                 return true;
             }
 
+            a.Lab?.Lap("verify");
+
             // A save can take longer than the phone's silence limit (a destination on another volume is a copy), so a big one
             // leaves the read thread, as a big part's read does. The owner's stall clock stops until the save has ended.
             savingStarted?.Invoke();
+            a.Lab?.Lap("savingStarted");
             if (a.Size > (ulong)inlineHashBytes)
             {
                 a.Saving = true;
@@ -823,8 +838,10 @@ internal sealed class TransferReceiver : IDisposable
             a.File.Flush(flushToDisk: true);
             a.File.Dispose();
             var markingFrom = Stopwatch.GetTimestamp();
+            a.Lab?.Lap("flush", markingFrom);
             beforeSave?.Invoke(a.PartPath);
             var movingFrom = Stopwatch.GetTimestamp();
+            a.Lab?.Lap("markOfWeb", movingFrom);
             a.FlushTicks = markingFrom - flushingFrom;
             a.MarkTicks = movingFrom - markingFrom;
             a.MovingFrom = movingFrom;
@@ -892,6 +909,7 @@ internal sealed class TransferReceiver : IDisposable
             Discard(a.PartPath);
         }
 
+        a.Lab?.Lap("move");
         lock (gate)
         {
             Finish(deletePart: false);
@@ -903,13 +921,15 @@ internal sealed class TransferReceiver : IDisposable
             Reply(id, XferCode.Saved, size);
         }
 
+        a.Lab?.Lap("savedSent");
+        var saved = Stopwatch.GetTimestamp();
+        arrived?.Invoke(finalPath);
         if (a.Lab is { } lab)
         {
-            var now = Stopwatch.GetTimestamp();
-            Log.Write($"{lab.Line()} flush={SpeedLab.Ms(a.FlushTicks)} mark={SpeedLab.Ms(a.MarkTicks)} move={SpeedLab.Ms(now - a.MovingFrom)} endToSaved={SpeedLab.Ms(now - lab.EndAt)}");
+            lab.Lap("arrived");
+            Log.Write($"{lab.Line()} flush={SpeedLab.Ms(a.FlushTicks)} mark={SpeedLab.Ms(a.MarkTicks)} move={SpeedLab.Ms(saved - a.MovingFrom)} endToSaved={SpeedLab.Ms(saved - lab.EndAt)} {lab.Steps()}");
         }
 
-        arrived?.Invoke(finalPath);
         TakeHeldBegin();
     }
 

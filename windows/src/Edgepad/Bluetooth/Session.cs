@@ -93,6 +93,9 @@ internal sealed partial class Session(
     private string lastPlayers = "";
     private int screenPeekBusy;
 
+    // The speed lab: when this socket was accepted.
+    private readonly long acceptedAt = System.Diagnostics.Stopwatch.GetTimestamp();
+
     // Files. The receiver and sender are the control session's; a transfer socket (a Session of its own, see RunBulk) only
     // reads XFER frames into them and carries what they send while it is attached.
     private volatile TransferReceiver? receiver;

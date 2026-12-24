@@ -77,10 +77,12 @@ class BulkSocket(
         if (transport == Transport.BLUETOOTH) return false
         val stored = keys()
         val key = stored.pairingKey(laptopId) ?: return false
+        SpeedLab.Trace.lap("pairingKey")
         val s = Socket()
         try {
             socket = s
             s.connect(InetSocketAddress(host, port), connectTimeoutMs)
+            SpeedLab.Trace.lap("connect")
             s.tcpNoDelay = true
             // As on the control link, so a laptop that sleeps fails a blocked write instead of holding it for minutes.
             s.keepAlive = true
@@ -97,15 +99,18 @@ class BulkSocket(
                 }
             val opened = result.channel
             if (result.status != LinkWire.STATUS_OK || opened == null) return fail()
+            SpeedLab.Trace.lap("handshake")
             opened.output.write(FrameCodec.encode(Frame.BulkHello(ProtocolConstants.VERSION)))
             opened.output.flush()
             val answer = FrameCodec.read(DataInputStream(opened.input), CLOSED)
             if (answer !is Frame.HelloAck) return fail()
+            SpeedLab.Trace.lap("helloAck")
             s.soTimeout = 0
             wroteAt = System.nanoTime()
             buffered = BufferedOutputStream(opened.output, WRITE_BUFFER_BYTES)
             val reader = ChunkReader(opened.input, CLOSED)
             thread(name = "edgepad-bulk", priority = SpeedLab.priority()) { readLoop(reader) }
+            SpeedLab.Trace.lap("readThread")
             return true
         } catch (e: IOException) {
             return fail()

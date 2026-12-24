@@ -17,6 +17,7 @@ internal sealed partial class Session
     private void RunBulk(Session live)
     {
         bulkLive = true;
+        var shaken = System.Diagnostics.Stopwatch.GetTimestamp();
         using var silence = new SilenceWatch(
             Handshake.BulkSilenceLimit,
             () =>
@@ -56,14 +57,20 @@ internal sealed partial class Session
 
                 if (frame is Text { Kind: (byte)TextKind.XferFolder } mark && mark.Value.StartsWith(SpeedLab.Mark, StringComparison.Ordinal))
                 {
-                    LabMark(mark.Value, reader, silence.Touch);
+                    LabMark(mark.Value, reader, silence.Touch, shaken);
                     continue;
                 }
 
                 var began = frame is XferBegin ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
+                if (began != 0)
+                {
+                    SpeedLab.Current?.Lap("beginHeard", began);
+                }
+
                 live.TakeTransfer(frame);
                 if (began != 0 && SpeedLab.Current is { } lab)
                 {
+                    lab.Lap("readySent");
                     lab.ReadyTicks = System.Diagnostics.Stopwatch.GetTimestamp() - began;
                 }
             }
@@ -80,7 +87,7 @@ internal sealed partial class Session
 
     // The speed lab's word before a file, `lab:<variant>:<size>`, from the admitted phone's transfer socket only. From C on
     // the receive buffer is larger. F is that many raw bytes, read, decrypted and dropped.
-    private void LabMark(string value, TransferReader reader, Action alive)
+    private void LabMark(string value, TransferReader reader, Action alive, long shaken)
     {
         var parts = value.Split(':');
         if (parts is not [_, "A" or "B" or "C" or "D" or "E" or "F", var sizeText]
@@ -92,13 +99,16 @@ internal sealed partial class Session
         var variant = parts[1];
         var wanted = string.CompareOrdinal(variant, "C") >= 0 ? SpeedLab.SocketBytes : 0;
         var buffer = link is Edgepad.Network.NetworkLink network ? network.ReceiveBuffer(wanted) : -1;
-        var lab = new SpeedLab(variant, buffer);
+        var lab = new SpeedLab(variant, buffer, acceptedAt);
+        lab.Lap("handshake", shaken);
+        lab.Lap("markHeard");
         SpeedLab.Current = lab;
         if (variant == "F")
         {
             reader.Skip(size, alive);
             lab.Bytes = size;
-            Log.Write(lab.Line());
+            lab.Lap("rawData");
+            Log.Write($"{lab.Line()} {lab.Steps()}");
             SpeedLab.Current = null;
             frames.Send(new Text((byte)TextKind.XferFolder, SpeedLab.Done));
         }
