@@ -140,7 +140,7 @@ internal static class MprisMap
     // HW: verify on device (WM_CLASS against the MPRIS bus name of Firefox, Chromium, Spotify and VLC).
     public static bool SameLinux(string token, string appName)
     {
-        var name = ForegroundApp.Token(appName);
+        var name = ForegroundApp.AsToken(appName);
         return name.Length > 0
             && (string.Equals(token, name, StringComparison.OrdinalIgnoreCase)
                 || token.StartsWith(name + "-", StringComparison.OrdinalIgnoreCase));

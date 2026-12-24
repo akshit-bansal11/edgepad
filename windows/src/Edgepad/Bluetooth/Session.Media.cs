@@ -127,7 +127,7 @@ internal sealed partial class Session
     internal static bool SameWindows(string token, string aumid)
     {
         var name = token.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? token[..^4] : token;
-        return name.Equals(ForegroundApp.Token(MediaSessions.Executable(aumid)), StringComparison.OrdinalIgnoreCase);
+        return name.Equals(ForegroundApp.AsToken(MediaSessions.Executable(aumid)), StringComparison.OrdinalIgnoreCase);
     }
 
     private void SendMedia(MediaState state)
