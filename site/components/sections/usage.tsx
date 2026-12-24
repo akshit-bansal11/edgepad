@@ -223,7 +223,7 @@ export function UsageSections({ lang }: { lang: Lang }) {
         <Sub id="default-three-and-four-finger-gestures">
           {t["docs.using.gesturesHeading"]}
         </Sub>
-        <P>{md(t["docs.using.gesturesIntro"])}</P>
+        <P>{md(t["docs.using.gesturesIntro"], {}, "plain")}</P>
         <Table label={tableLabel}>
           <TableHeader>
             <TableRow>
@@ -249,38 +249,38 @@ export function UsageSections({ lang }: { lang: Lang }) {
 
         <Sub id="the-corner-dials">{t["docs.using.dialsHeading"]}</Sub>
         <P>{t["docs.using.dialsP1"]}</P>
-        <P>{md(t["docs.using.dialsP2"])}</P>
+        <P>{md(t["docs.using.dialsP2"], {}, "plain")}</P>
 
         <Sub id="focusing-and-locking-the-pad">{t["docs.using.focusHeading"]}</Sub>
         <P>{t["docs.using.focusP1"]}</P>
         <P>{t["docs.using.focusP2"]}</P>
 
         <Sub id="shapes">{t["docs.using.shapesHeading"]}</Sub>
-        <P>{md(t["docs.using.shapesP1"])}</P>
+        <P>{md(t["docs.using.shapesP1"], {}, "plain")}</P>
         <P>{t["docs.using.shapesP2"]}</P>
         <P>{t["docs.using.shapesP3"]}</P>
 
         <Sub id="macro-buttons">{t["docs.using.macrosHeading"]}</Sub>
-        <P>{md(t["docs.using.macrosP1"])}</P>
-        <P>{md(t["docs.using.macrosP2"])}</P>
+        <P>{md(t["docs.using.macrosP1"], {}, "plain")}</P>
+        <P>{md(t["docs.using.macrosP2"], {}, "plain")}</P>
         <P>{t["docs.using.macrosP3"]}</P>
         <P>{t["docs.using.macrosP4"]}</P>
 
         <Sub id="share-clipboard">{t["docs.using.clipboardHeading"]}</Sub>
         <P>{t["docs.using.clipboardP1"]}</P>
-        <P>{md(t["docs.using.clipboardP2"])}</P>
+        <P>{md(t["docs.using.clipboardP2"], {}, "plain")}</P>
         <P>{t["docs.using.clipboardP3"]}</P>
 
         <Sub id="security-levels-and-the-pin">{t["docs.using.securityHeading"]}</Sub>
-        <P>{md(t["docs.using.securityP1"])}</P>
+        <P>{md(t["docs.using.securityP1"], {}, "plain")}</P>
         <P>{t["docs.using.securityP2"]}</P>
         <P>{t["docs.using.securityP3"]}</P>
 
         <Sub id="controls-annotate-sign-and-capture">
           {t["docs.using.controlsHeading"]}
         </Sub>
-        <P>{md(t["docs.using.controlsP1"])}</P>
-        <P>{md(t["docs.using.controlsP2"])}</P>
+        <P>{md(t["docs.using.controlsP1"], {}, "plain")}</P>
+        <P>{md(t["docs.using.controlsP2"], {}, "plain")}</P>
         <P>{t["docs.using.controlsP3"]}</P>
         <Table label={tableLabel}>
           <TableHeader>
@@ -306,25 +306,25 @@ export function UsageSections({ lang }: { lang: Lang }) {
         </Table>
 
         <Sub id="send-a-file">{t["docs.using.sendFileHeading"]}</Sub>
-        <P>{md(t["docs.using.sendFileP1"])}</P>
+        <P>{md(t["docs.using.sendFileP1"], {}, "plain")}</P>
 
         <Sub id="presenter-and-laser-pointer">{t["docs.using.presenterHeading"]}</Sub>
-        <P>{md(t["docs.using.presenterP1"])}</P>
+        <P>{md(t["docs.using.presenterP1"], {}, "plain")}</P>
 
         <Sub id="clipboard-history-and-stats">
           {t["docs.using.historyStatsHeading"]}
         </Sub>
-        <P>{md(t["docs.using.historyStatsP1"])}</P>
-        <P>{md(t["docs.using.historyStatsP2"])}</P>
+        <P>{md(t["docs.using.historyStatsP1"], {}, "plain")}</P>
+        <P>{md(t["docs.using.historyStatsP2"], {}, "plain")}</P>
 
         <Sub id="overlays-air-mouse-and-more">{t["docs.using.overlaysHeading"]}</Sub>
-        <P>{md(t["docs.using.overlaysP1"])}</P>
+        <P>{md(t["docs.using.overlaysP1"], {}, "plain")}</P>
 
         <Sub id="for-developers-ai-screen">{t["docs.using.aiHeading"]}</Sub>
-        <P>{md(t["docs.using.aiP1"])}</P>
+        <P>{md(t["docs.using.aiP1"], {}, "plain")}</P>
 
         <Sub id="what-edgepad-uses">{t["docs.using.dataHeading"]}</Sub>
-        <P>{md(t["docs.using.dataP1"])}</P>
+        <P>{md(t["docs.using.dataP1"], {}, "plain")}</P>
       </Section>
 
       <Section
