@@ -109,7 +109,8 @@ public sealed class TransferToastTests
     [Fact]
     public void ReasonsAreDistinct()
     {
-        var all = Enum.GetValues<TransferFailure>().Select(ToastText.Reason).ToArray();
+        // A stop made on the phone reads as any cancel does, on purpose.
+        var all = Enum.GetValues<TransferFailure>().Where(why => why != TransferFailure.Stopped).Select(ToastText.Reason).ToArray();
         Assert.Equal(all.Length, all.Distinct().Count());
     }
 

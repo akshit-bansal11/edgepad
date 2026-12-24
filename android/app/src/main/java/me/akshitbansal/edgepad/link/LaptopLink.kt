@@ -188,7 +188,7 @@ class LaptopLink(
     @Volatile var heard: (() -> Unit)? = null
 
     /** Whether the laptop said it understands TEXT XFER_STOP, by sending an empty one. */
-    @Volatile override var takesStop = false
+    @Volatile var takesStop = false
         private set
 
     /** The laptop's address on a network link, for the transfer's second socket; null on Bluetooth. */

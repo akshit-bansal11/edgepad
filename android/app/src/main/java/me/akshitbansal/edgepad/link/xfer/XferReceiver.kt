@@ -64,7 +64,7 @@ class XferReceiver(
     private val savingStarted: () -> Unit = {},
     private val peer: String = "",
     private val unconfirmed: UnconfirmedSaves? = null,
-    private val tellsStop: () -> Boolean = { false },
+    private val tellStop: (id: Int) -> Unit = {},
 ) {
     private val lock = Any()
     private var active: Active? = null
@@ -158,7 +158,7 @@ class XferReceiver(
         synchronized(lock) {
             val a = active?.takeUnless { it.saving } ?: return false
             finish(deletePart = true)
-            if (tellsStop()) reply(TextKind.XFER_STOP.frame(a.id.toString()))
+            tellStop(a.id)
             say(a.id, XferCode.CANCELLED, 0)
             failed(a.name, XferCode.STOPPED)
             true

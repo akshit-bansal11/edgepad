@@ -106,6 +106,7 @@ private class TransportLink(
     override val id: Any get() = laptopLink.id
     override val connected: Boolean get() = laptopLink.connected
     override val wasConnected: Boolean get() = laptopLink.wasConnected
+    override val takesStop: Boolean get() = laptopLink.takesStop
     override var iconPx: Int
         get() = laptopLink.iconPx
         set(value) {

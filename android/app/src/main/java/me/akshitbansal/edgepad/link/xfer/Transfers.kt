@@ -566,7 +566,9 @@ object Transfers {
                     folders = laptopFolders,
                     places = places,
                     folderAnnounced = { expectReceive(this, it) },
-                    tellsStop = { link.takesStop },
+                    tellStop = { id ->
+                        if (link.takesStop) route.reply(TextKind.XFER_STOP.frame(id.toString()))
+                    },
                 )
             }
         private val receiver by receiverOnce
