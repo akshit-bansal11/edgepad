@@ -63,7 +63,8 @@ internal sealed partial class Session(
     Action<FolderAnnouncement>? onFolder = null,
     Action? onFileSaving = null,
     DirectHost? direct = null,
-    Func<Session, byte, Session?>? liveForMedia = null) : IDisposable
+    Func<Session, byte, Session?>? liveForMedia = null,
+    Func<string>? relayAddress = null) : IDisposable
 {
     private const byte MutedFlag = 1;
     private const byte PlayingFlag = 1;

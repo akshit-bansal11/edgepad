@@ -33,6 +33,7 @@ internal sealed partial class TrayContext
         dropCircleSetting = DropCircleSetting.In(pin.Folder);
         sendMenuSetting = ShellMenu.SettingIn(pin.Folder);
         wakeSetting = WakeSetting.In(pin.Folder);
+        relaySetting = RelaySetting.In(pin.Folder, new DpapiKeyProtector());
         dragWatch = new DragWatch(SendDropped);
         updateSetting = UpdateSetting.ForCurrentUser(pin.Folder);
         updateChoice = new UpdateChoice(Path.Combine(pin.Folder, "update-choice.txt"));
@@ -128,6 +129,7 @@ internal sealed partial class TrayContext
         connectionsMenu.Items.Add(securityRow);
         connectionsMenu.Items.Add(qrPairRow);
         connectionsMenu.Items.Add(wakeRow);
+        connectionsMenu.Items.Add(remoteRow);
         connectionsGroup.DropDown = connectionsMenu;
         connectionsMenu.Opening += (_, _) => connectionsMenu.Restyle();
 
@@ -266,7 +268,8 @@ internal sealed partial class TrayContext
             onTransferPaused: OnTransferPaused,
             notify: new NotifyHooks(() => phoneNotifySetting.Enabled, phoneToast.Show, () => laptopNotifySetting.Enabled && WindowsNotificationMonitor.Offered),
             wakeOn: () => wakeSetting.Enabled,
-            onFolder: folder => PostReceiveEnd(() => OnFolderAnnounced(folder)));
+            onFolder: folder => PostReceiveEnd(() => OnFolderAnnounced(folder)),
+            relayAddress: () => relay.AddressText);
         AskNotificationAccessAtStart();
 
         // A paused batch held between files would wait out its cap when the phone is gone; ending it is what the session ending does.
@@ -321,6 +324,12 @@ internal sealed partial class TrayContext
             host.Accept,
             name => SetStatus(LaptopStatus.Paired(name)),
             () => host.IsRefusing);
+
+        // Off, and connecting nowhere, until the owner has typed a relay address. It hands phones to the same host.
+        relay = new RelayHost(identity, pairedLinks, host.Accept, () => host.IsRefusing, address => trust.Connections.Record(address, DateTimeOffset.UtcNow), Log.Write);
+        pairedLinks.Changed = relay.Reconcile;
+        relay.Use(relaySetting.Load());
+        remoteRow.Click += (_, _) => ChangeRemote();
         pairPhoneRow.Click += (_, _) => PairPhoneWindow.Open(network);
         qrSetting = QrSetting.In(pin.Folder);
         network.Qr.Allowed = qrSetting.Enabled;

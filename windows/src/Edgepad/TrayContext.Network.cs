@@ -221,6 +221,28 @@ internal sealed partial class TrayContext
         });
     }
 
+    /// <summary>
+    /// The Remote access row: one field for the relay's address. Empty turns it off, which ends every wait and every
+    /// connection through the relay at once. The connected phone is told either way, over its own link.
+    /// </summary>
+    private void ChangeRemote()
+    {
+        if (Ask.Address(relaySetting.Load()?.Text ?? "") is not { } typed)
+        {
+            return;
+        }
+
+        var next = RelayAddress.Parse(typed);
+        if (!relaySetting.Save(next))
+        {
+            Balloon(Strings.Error_SettingNotSaved, ToolTipIcon.Warning);
+            return;
+        }
+
+        relay.Use(next);
+        host.AnnounceRelay();
+    }
+
     /// <summary>Listens or stops as network.txt says, and notes why not if it cannot. On the UI thread only.</summary>
     private void ApplyNetwork()
     {
@@ -250,7 +272,13 @@ internal sealed partial class TrayContext
     {
         if (e.Mode == PowerModes.Resume)
         {
-            ui.Post(_ => ApplyNetwork(), null);
+            ui.Post(
+                _ =>
+                {
+                    ApplyNetwork();
+                    relay.Restart();
+                },
+                null);
         }
     }
 }
