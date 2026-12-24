@@ -50,6 +50,23 @@ internal static class AutoLockOverlay
     internal static bool Touched(ulong? idleMs, long countingMs, bool pointerMoved) =>
         idleMs is { } idle ? idle < (ulong)Math.Max(0, countingMs) : pointerMoved;
 
+    /// <summary>Whether a countdown would see input anywhere on this laptop: X11 only.</summary>
+    internal static bool SeesInput()
+    {
+        var display = InputDisplay();
+        if (display == 0)
+        {
+            return false;
+        }
+
+        X11.CloseDisplay(display);
+        return true;
+    }
+
+    // The display input is read from; 0 on Wayland, or with none.
+    private static nint InputDisplay() =>
+        string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY")) ? X11.OpenDisplay() : 0;
+
     private static void Open(AutoLockMachine machine)
     {
         var look = Look.Current;
@@ -65,7 +82,7 @@ internal static class AutoLockOverlay
         window.Topmost = true;
         window.ShowActivated = false;
 
-        var display = string.IsNullOrEmpty(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY")) ? X11.OpenDisplay() : 0;
+        var display = InputDisplay();
         var pointer = display != 0 ? X11.Pointer(display) : default;
         var idleSource = display != 0 && X11.IdleMs(display) is not null;
         var opened = Environment.TickCount64;

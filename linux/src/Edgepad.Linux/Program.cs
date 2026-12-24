@@ -106,7 +106,7 @@ internal static class Program
             using var sendSocket = SendSocket.Listen(file => _ = shell.SendFileAsync(file));
 
             // Disposed before the server, whose HoldOff and Resume it calls.
-            using var away = new SessionWatch(server.HoldOff, server.Resume);
+            using var away = new SessionWatch(server.HoldOff, server.Resume, LinuxAutoLock.Shared.ScreenLocked);
             try
             {
                 // The tray and the dialogs: Avalonia owns this thread until Quit. The Bluetooth service runs on

@@ -48,14 +48,53 @@ final class AutoLockMachineTests: XCTestCase {
         XCTAssertEqual(machine.poll(nowMs: Self.start + Self.countdown), .none)
     }
 
-    func testASuspendWithinTheLastMinuteSkips() {
-        machine.onSuspend(nowMs: Self.start)
-        machine.onSessionEnded(.lost, nowMs: Self.start + AutoLockMachine.suspendWindowMs - 1)
+    func testALinkLostJustAfterAWakeLocksAfterTheWaitAndTheCountdown() {
+        var now = Self.start
+        var timers: [() -> Void] = []
+        let waking = AutoLockMachine(
+            asleep: { 0 },
+            clock: { now },
+            after: { _, work in
+                timers.append(work)
+                return {}
+            })
+        waking.enabled = true
+        waking.onSuspend(nowMs: now)
 
+        XCTAssertTrue(waking.onSessionEnded(.lost, nowMs: now + 1000, address: "a"))
+        XCTAssertEqual(waking.state, .waiting)
+
+        now += 1000 + AutoLockMachine.silentWaitMs
+        timers[0]()
+        XCTAssertEqual(waking.state, .counting)
+        XCTAssertEqual(waking.poll(nowMs: now + Self.countdown), .lock)
+    }
+
+    /// `cancel` is what an unlock, or the system locking the screen, calls.
+    func testAWaitAfterAWakeEndsWithThePhoneBackOrAnUnlock() {
+        for unlock in [false, true] {
+            machine.onSuspend(nowMs: Self.start)
+            machine.onSessionEnded(.lost, nowMs: Self.start + 1000, address: "a")
+            XCTAssertEqual(machine.state, .waiting)
+
+            if unlock {
+                machine.cancel()
+            } else {
+                machine.admitted("a")
+            }
+            XCTAssertEqual(machine.state, .idle)
+            machine.enabled = true
+        }
+    }
+
+    func testWithoutSeeingInputALinkLostJustAfterAWakeStartsNothing() {
+        machine.seesInput = false
+        machine.onSuspend(nowMs: Self.start)
+
+        XCTAssertFalse(machine.onSessionEnded(.lost, nowMs: Self.start + AutoLockMachine.suspendWindowMs - 1))
         XCTAssertEqual(machine.state, .idle)
 
-        machine.onSessionEnded(.lost, nowMs: Self.start + AutoLockMachine.suspendWindowMs)
-
+        XCTAssertTrue(machine.onSessionEnded(.lost, nowMs: Self.start + AutoLockMachine.suspendWindowMs))
         XCTAssertEqual(machine.state, .counting)
     }
 
@@ -81,17 +120,41 @@ final class AutoLockMachineTests: XCTestCase {
         XCTAssertEqual(machine.poll(nowMs: Self.start + Self.countdown + 1), .none)
     }
 
-    func testALockedMacNeverCountsAgainUntilALinkIsAdmitted() {
+    func testALockedMacCountsAgainOnlyWhenAnAdmittedPhoneIsLost() {
+        machine.onSessionEnded(.lost, nowMs: Self.start, address: "a")
+        machine.admitted("b")
+        machine.setEnabled(true)
+        XCTAssertEqual(machine.poll(nowMs: Self.start + Self.countdown), .lock)
+
+        // No phone's link lost: no new count.
+        XCTAssertFalse(machine.onSessionEnded(.goodbye, nowMs: Self.start + Self.countdown, address: "b"))
+        XCTAssertEqual(machine.poll(nowMs: Self.start + 2 * Self.countdown), .none)
+        XCTAssertEqual(machine.state, .locked)
+
+        // Unlocked without "a", and "b" is lost: it counts, and only "b" coming back ends it.
+        XCTAssertTrue(machine.onSessionEnded(.lost, nowMs: Self.start + 2 * Self.countdown, address: "b"))
+        XCTAssertEqual(machine.state, .counting)
+        machine.admitted("b")
+        XCTAssertEqual(machine.state, .idle)
+    }
+
+    func testASilentPhoneOnALockedMacWaits() {
         machine.onSessionEnded(.lost, nowMs: Self.start)
         _ = machine.poll(nowMs: Self.start + Self.countdown)
 
-        machine.onSessionEnded(.lost, nowMs: Self.start + Self.countdown)
-        XCTAssertEqual(machine.state, .locked)
+        XCTAssertTrue(machine.onSessionEnded(.silent, nowMs: Self.start + Self.countdown))
+        XCTAssertEqual(machine.state, .waiting)
+    }
 
-        machine.admitted("")
-        machine.enabled = true
-        machine.onSessionEnded(.lost, nowMs: Self.start + Self.countdown)
-        XCTAssertEqual(machine.state, .counting)
+    func testAPhoneLostBeforeItNamesItselfIsKnownByItsLastNetworkAddress() {
+        machine.admitted("bt")
+        machine.named("net")
+        machine.setEnabled(true)
+        machine.admitted("bt")
+        machine.onSessionEnded(.lost, nowMs: Self.start, address: "bt")
+
+        machine.admitted("net")
+        XCTAssertEqual(machine.state, .idle)
     }
 }
 

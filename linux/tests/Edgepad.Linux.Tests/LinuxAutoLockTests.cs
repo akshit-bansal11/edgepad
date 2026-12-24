@@ -115,12 +115,34 @@ public sealed class LinuxAutoLockTests
     }
 
     [Fact]
-    public void ASuspendJustBeforeSkips()
+    public void ASuspendJustBeforeWaitsAndAnUnlockEndsIt()
     {
         autoLock.Suspending();
         autoLock.Ended(SessionEnd.Lost, Phone);
+        Assert.Equal(AutoLockState.Waiting, machine.State);
+
+        autoLock.ScreenLocked(false);
+        Assert.Equal(AutoLockState.Idle, machine.State);
+    }
+
+    [Fact]
+    public void WithoutSeeingInputASuspendStartsNothing()
+    {
+        var blind = new LinuxAutoLock(machine, () => shown++, () => false);
+        blind.Suspending();
+        blind.Ended(SessionEnd.Lost, Phone);
 
         Assert.Equal(AutoLockState.Idle, machine.State);
+    }
+
+    [Fact]
+    public void ALockedScreenGetsNoCountdown()
+    {
+        autoLock.ScreenLocked(true);
+        autoLock.Ended(SessionEnd.Lost, Phone);
+
+        Assert.Equal(AutoLockState.Idle, machine.State);
+        Assert.Equal(0, shown);
     }
 
     [Fact]

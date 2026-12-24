@@ -57,7 +57,7 @@ internal sealed class AutoLock : IDisposable
         }
         else if (machine.State == AutoLockState.Waiting)
         {
-            Log.Write("Auto-lock: the phone went quiet; the countdown starts in 60 s unless it is heard again");
+            Log.Write("Auto-lock: the phone went quiet, or its link dropped around a sleep; the countdown starts in 60 s unless it is heard again");
         }
     }
 
@@ -161,7 +161,9 @@ internal sealed class AutoLock : IDisposable
         }
         else if (e.Reason == SessionSwitchReason.SessionUnlock)
         {
+            // The owner is here: a wait started while this laptop slept ends.
             screenLocked = false;
+            machine.Cancel();
         }
     }
 }

@@ -384,15 +384,53 @@ public sealed class AutoLockMachineTests
     }
 
     [Fact]
-    public void ASuspendWithinTheLastMinuteSkips()
+    public void ALinkLostJustAfterAWakeLocksAfterTheWaitAndTheCountdown()
     {
-        machine.OnSuspend(Start);
-        machine.OnSessionEnded(SessionEnd.Lost, Start + AutoLockMachine.SuspendWindowMs - 1);
+        var waits = new Waits();
+        waits.Machine.OnSuspend(Start);
 
+        Assert.True(waits.Machine.OnSessionEnded(SessionEnd.Lost, Start + 1000, "a"));
+        Assert.Equal(AutoLockState.Waiting, waits.Machine.State);
+
+        waits.Now = Start + 1000 + AutoLockMachine.SilentWaitMs;
+        waits.Fire(0);
+        Assert.Equal(AutoLockState.Counting, waits.Machine.State);
+        Assert.Equal(AutoLockVerdict.Lock, waits.Machine.Poll(waits.Now + AutoLockMachine.CountdownMs));
+    }
+
+    // Cancel is what an unlock, or the system locking the screen, calls.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AWaitAfterAWakeEndsWithThePhoneBackOrAnUnlock(bool unlock)
+    {
+        var waits = new Waits();
+        waits.Machine.OnSuspend(Start);
+        waits.Machine.OnSessionEnded(SessionEnd.Lost, Start + 1000, "a");
+
+        if (unlock)
+        {
+            waits.Machine.Cancel();
+        }
+        else
+        {
+            waits.Machine.Admitted("a");
+        }
+
+        Assert.Equal(AutoLockState.Idle, waits.Machine.State);
+        Assert.Equal(0, waits.Live);
+    }
+
+    [Fact]
+    public void WithoutSeeingInputALinkLostJustAfterAWakeStartsNothing()
+    {
+        machine.SeesInput = false;
+        machine.OnSuspend(Start);
+
+        Assert.False(machine.OnSessionEnded(SessionEnd.Lost, Start + AutoLockMachine.SuspendWindowMs - 1));
         Assert.Equal(AutoLockState.Idle, machine.State);
 
-        machine.OnSessionEnded(SessionEnd.Lost, Start + AutoLockMachine.SuspendWindowMs);
-
+        Assert.True(machine.OnSessionEnded(SessionEnd.Lost, Start + AutoLockMachine.SuspendWindowMs));
         Assert.Equal(AutoLockState.Counting, machine.State);
     }
 
@@ -425,17 +463,46 @@ public sealed class AutoLockMachineTests
     }
 
     [Fact]
-    public void ALockedLaptopNeverCountsAgainUntilALinkIsAdmitted()
+    public void ALockedLaptopCountsAgainOnlyWhenAnAdmittedPhoneIsLost()
     {
-        machine.OnSessionEnded(SessionEnd.Lost, Start);
-        machine.Poll(Start + AutoLockMachine.CountdownMs);
+        machine.OnSessionEnded(SessionEnd.Lost, Start, "a");
+        machine.Admitted("b");
+        machine.SetEnabled(true);
+        Assert.Equal(AutoLockVerdict.Lock, machine.Poll(Start + AutoLockMachine.CountdownMs));
 
-        machine.OnSessionEnded(SessionEnd.Lost, Start + AutoLockMachine.CountdownMs);
+        // No phone's link lost: no new count.
+        Assert.False(machine.OnSessionEnded(SessionEnd.Goodbye, Start + AutoLockMachine.CountdownMs, "b"));
+        Assert.Equal(AutoLockVerdict.None, machine.Poll(Start + (2 * AutoLockMachine.CountdownMs)));
         Assert.Equal(AutoLockState.Locked, machine.State);
 
-        machine.Admitted("");
-        machine.Enabled = true;
-        machine.OnSessionEnded(SessionEnd.Lost, Start + AutoLockMachine.CountdownMs);
+        // Unlocked without "a", and "b" is lost: it counts, and only "b" coming back ends it.
+        Assert.True(machine.OnSessionEnded(SessionEnd.Lost, Start + (2 * AutoLockMachine.CountdownMs), "b"));
         Assert.Equal(AutoLockState.Counting, machine.State);
+        machine.Admitted("b");
+        Assert.Equal(AutoLockState.Idle, machine.State);
+    }
+
+    [Fact]
+    public void ASilentPhoneOnALockedLaptopWaits()
+    {
+        var waits = new Waits();
+        waits.Machine.OnSessionEnded(SessionEnd.Lost, Start);
+        waits.Machine.Poll(Start + AutoLockMachine.CountdownMs);
+
+        Assert.True(waits.Machine.OnSessionEnded(SessionEnd.Silent, Start + AutoLockMachine.CountdownMs));
+        Assert.Equal(AutoLockState.Waiting, waits.Machine.State);
+    }
+
+    [Fact]
+    public void APhoneLostBeforeItNamesItselfIsKnownByItsLastNetworkAddress()
+    {
+        machine.Admitted("bt");
+        machine.Named("net");
+        machine.SetEnabled(true);
+        machine.Admitted("bt");
+        machine.OnSessionEnded(SessionEnd.Lost, Start, "bt");
+
+        machine.Admitted("net");
+        Assert.Equal(AutoLockState.Idle, machine.State);
     }
 }

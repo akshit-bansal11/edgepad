@@ -17,6 +17,7 @@ final class AutoLockOverlay: NSObject {
     /// Uptime when the countdown began: input older than this was the phone's or the owner's before the loss.
     private var startedAt: TimeInterval = 0
     private var sleepObserver: NSObjectProtocol?
+    private var lockObservers: [NSObjectProtocol] = []
     /// When the phone in use was last used.
     private var phoneUsed: () -> TimeInterval = { 0 }
 
@@ -45,11 +46,23 @@ final class AutoLockOverlay: NSObject {
             self?.watch.machine.onSuspend(nowMs: Self.nowMs())
             self?.update()
         }
+        // The system locking the screen, or the owner unlocking it, ends a wait or a countdown.
+        lockObservers = ["com.apple.screenIsLocked", "com.apple.screenIsUnlocked"].map { name in
+            DistributedNotificationCenter.default().addObserver(
+                forName: Notification.Name(name), object: nil, queue: .main
+            ) { [weak self] _ in
+                self?.watch.machine.cancel()
+                self?.update()
+            }
+        }
     }
 
     deinit {
         if let sleepObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(sleepObserver)
+        }
+        for observer in lockObservers {
+            DistributedNotificationCenter.default().removeObserver(observer)
         }
     }
 

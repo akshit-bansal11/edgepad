@@ -49,7 +49,7 @@ public final class AutoLockMachine {
     /// With the 30 s of silence before it and `countdownMs` after it, 2 minutes from the last word to the lock.
     public static let silentWaitMs: Int64 = 60_000
 
-    /// A suspend this recent means the lock screen is already coming, so a lost link starts nothing.
+    /// A link lost this soon after a sleep or wake is given the wait first: the owner may be waking the Mac.
     public static let suspendWindowMs: Int64 = 60_000
 
     private enum Trigger {
@@ -166,16 +166,22 @@ public final class AutoLockMachine {
         }
     }
 
-    /// Only `.lost` and `.silent`, with `enabled` on and no suspend in the last minute, start anything: the countdown
-    /// for a lost link, the wait before it for a silent one. True when `address` is now one of the lost phones a wait
-    /// or a countdown is running for.
+    /// Whether this Mac's own input can be seen during a countdown, to cancel it. Without that, a link lost just after a
+    /// sleep or wake starts nothing.
+    public var seesInput = true
+
+    /// Only `.lost` and `.silent`, with `enabled` on, start anything: the countdown for a lost link, the wait before it
+    /// for a silent one or for either just after a sleep or wake. True when `address` is now one of the lost phones a
+    /// wait or a countdown is running for.
     @discardableResult
     public func onSessionEnded(_ cause: SessionEnd, nowMs: Int64, address: String = "") -> Bool {
         let suspended = suspendedAt.map { nowMs - $0 < Self.suspendWindowMs } ?? false
-        guard cause == .lost || cause == .silent, enabled, !suspended else { return false }
-        _ = step(cause == .lost ? .lost : .silent, nowMs: nowMs)
+        guard cause == .lost || cause == .silent, enabled, seesInput || !suspended else { return false }
+        _ = step(cause == .lost && !suspended ? .lost : .silent, nowMs: nowMs)
         guard state == .waiting || state == .counting else { return false }
-        lost.append((address: address.lowercased(), named: networkAddress))
+        // Lost before its TEXT LINK_ID: the network address it gave last time.
+        let key = address.lowercased()
+        lost.append((address: key, named: networkAddress ?? alias[key]))
         return true
     }
 
@@ -266,9 +272,10 @@ public final class AutoLockMachine {
     /// Every transition. A trigger not listed for the current state is rejected and changes nothing.
     private func step(_ trigger: Trigger, nowMs: Int64) -> AutoLockVerdict {
         switch (state, trigger) {
-        case (.idle, .silent):
+        // From `locked` too: the owner may have unlocked without the lost phone while another stayed connected.
+        case (.idle, .silent), (.locked, .silent):
             wait(nowMs)
-        case (.idle, .lost), (.waiting, .lost):
+        case (.idle, .lost), (.waiting, .lost), (.locked, .lost):
             disarm()
             deadline = nowMs + Self.countdownMs
             state = .counting

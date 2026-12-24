@@ -42,7 +42,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Windows: after Restart as administrator, Send to says why it cannot send** instead of asking you to start Edgepad. Send files from the tray menu, or restart Edgepad normally. The drop circle is off then, because Windows does not allow the drop.
 - **Windows: files arriving while the transfer card is busy are told in one notice**, failures included.
 - **Auto-lock no longer locks the laptop because the phone lay idle with its screen off.** When the phone only goes quiet, the laptop locks 2 minutes after it was last heard; a broken connection locks after 30 seconds, as before.
-- **Auto-lock no longer leaves the laptop unlocked** after a sleep, a quick reconnect and loss, or a second phone connecting while the first is gone. After a sleep the wait starts again, then the countdown; mouse and keyboard input cancel only the countdown you can see.
+- **Auto-lock no longer leaves the laptop unlocked** when it sleeps during the wait or the countdown, when the phone comes back and drops again, or when a second phone connects during them. A connection lost just after a sleep or wake now waits 60 seconds and then counts down, except on Linux under Wayland, where Edgepad cannot see your input. Unlocking or locking the laptop stops it.
 - **Android: resuming a large half-received file** no longer times out and loses it.
 - **Android: two laptops sending at once** no longer scramble the progress card or blame the wrong file.
 - **A big received file no longer stalls the connection while it is saved.**

@@ -53,7 +53,7 @@ internal sealed class AutoLockMachine
     /// <summary>With the 30 s of silence before it and <see cref="CountdownMs"/> after it, 2 minutes from the last word to the lock.</summary>
     public const long SilentWaitMs = 60_000;
 
-    /// <summary>A suspend this recent means the OS lock screen is already coming, so a lost link starts nothing.</summary>
+    /// <summary>A link lost this soon after a suspend or wake is given the wait first: the owner may be waking the laptop.</summary>
     public const long SuspendWindowMs = 60_000;
 
     private readonly Lock gate = new();
@@ -206,27 +206,33 @@ internal sealed class AutoLockMachine
     }
 
     /// <summary>
-    /// Only <see cref="SessionEnd.Lost"/> and <see cref="SessionEnd.Silent"/>, with <see cref="Enabled"/> on and no suspend in the last
-    /// minute, start anything: the countdown for a lost link, the wait before it for a silent one. True when
-    /// <paramref name="address"/> is now one of the lost phones a wait or a countdown is running for.
+    /// Whether this laptop's own input can be seen during a countdown, to cancel it. Without that, a link lost just after a
+    /// suspend or wake starts nothing.
+    /// </summary>
+    public bool SeesInput { get; set; } = true;
+
+    /// <summary>
+    /// Only <see cref="SessionEnd.Lost"/> and <see cref="SessionEnd.Silent"/>, with <see cref="Enabled"/> on, start anything:
+    /// the countdown for a lost link, the wait before it for a silent one or for either just after a suspend or wake. True
+    /// when <paramref name="address"/> is now one of the lost phones a wait or a countdown is running for.
     /// </summary>
     public bool OnSessionEnded(SessionEnd cause, long nowMs, string address = "")
     {
         lock (gate)
         {
             var suspended = suspendedAt is { } at && nowMs - at < SuspendWindowMs;
-            if (cause is not (SessionEnd.Lost or SessionEnd.Silent) || !Enabled || suspended)
+            if (cause is not (SessionEnd.Lost or SessionEnd.Silent) || !Enabled || (suspended && !SeesInput))
             {
                 return false;
             }
 
-            Step(cause == SessionEnd.Lost ? Trigger.Lost : Trigger.Silent, nowMs);
+            Step(cause == SessionEnd.Lost && !suspended ? Trigger.Lost : Trigger.Silent, nowMs);
             if (State is not (AutoLockState.Waiting or AutoLockState.Counting))
             {
                 return false;
             }
 
-            lost.Add((address, networkAddress));
+            lost.Add((address, networkAddress ?? alias.GetValueOrDefault(address)));
             return true;
         }
     }
@@ -365,10 +371,11 @@ internal sealed class AutoLockMachine
     {
         switch (State, trigger)
         {
-            case (AutoLockState.Idle, Trigger.Silent):
+            // From Locked too: the owner may have unlocked without the lost phone while another stayed connected.
+            case (AutoLockState.Idle or AutoLockState.Locked, Trigger.Silent):
                 Wait(nowMs);
                 return AutoLockVerdict.None;
-            case (AutoLockState.Idle or AutoLockState.Waiting, Trigger.Lost):
+            case (AutoLockState.Idle or AutoLockState.Waiting or AutoLockState.Locked, Trigger.Lost):
                 Disarm();
                 deadline = nowMs + CountdownMs;
                 State = AutoLockState.Counting;

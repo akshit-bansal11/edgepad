@@ -7,10 +7,14 @@ namespace Edgepad.Platform;
 /// <summary>
 /// The laptop's one auto-lock (FEATURE autolock): the core machine, told how each admitted phone's session ended and
 /// when a phone is admitted, with <paramref name="showCountdown"/> called once a lost link starts the countdown. It
-/// outlives every session, since a session ends before its countdown does.
+/// outlives every session, since a session ends before its countdown does. <paramref name="seesInput"/> says whether
+/// this laptop's input can be seen during a countdown.
 /// </summary>
-internal sealed class LinuxAutoLock(AutoLockMachine machine, Action showCountdown)
+internal sealed class LinuxAutoLock(AutoLockMachine machine, Action showCountdown, Func<bool>? seesInput = null)
 {
+    // logind's LockedHint, which the desktop's locker sets: nothing counts on a screen already locked.
+    private volatile bool screenLocked;
+
     private static readonly AutoLockMachine SharedMachine = new(Libc.AsleepMs);
 
     // Locking is logind's: without loginctl nothing can lock, and autolock is not offered.
@@ -20,7 +24,7 @@ internal sealed class LinuxAutoLock(AutoLockMachine machine, Action showCountdow
     private volatile Func<long>? phoneUsed;
 
     /// <summary>The app's own, with <see cref="AutoLockOverlay"/> as the countdown.</summary>
-    public static LinuxAutoLock Shared { get; } = new(SharedMachine, () => AutoLockOverlay.Show(SharedMachine));
+    public static LinuxAutoLock Shared { get; } = new(SharedMachine, () => AutoLockOverlay.Show(SharedMachine), AutoLockOverlay.SeesInput);
 
     /// <summary>Whether this laptop can lock itself, which is when TEXT 9 names autolock.</summary>
     public static bool Available => CanLock.Value;
@@ -54,11 +58,30 @@ internal sealed class LinuxAutoLock(AutoLockMachine machine, Action showCountdow
     public void Ended(SessionEnd cause, string address)
     {
         // The countdown of a silent phone is shown when its wait, which the machine keeps, runs out.
-        machine.WaitOver = showCountdown;
-        if (machine.OnSessionEnded(cause, Environment.TickCount64, address) && machine.State == AutoLockState.Counting)
+        machine.WaitOver = OnWaitOver;
+        machine.SeesInput = seesInput?.Invoke() ?? true;
+        if (!screenLocked && machine.OnSessionEnded(cause, Environment.TickCount64, address) && machine.State == AutoLockState.Counting)
         {
             showCountdown();
         }
+    }
+
+    /// <summary>The screen was locked or unlocked: either ends a wait or a countdown.</summary>
+    public void ScreenLocked(bool locked)
+    {
+        screenLocked = locked;
+        machine.Cancel();
+    }
+
+    private void OnWaitOver()
+    {
+        if (screenLocked)
+        {
+            machine.Cancel();
+            return;
+        }
+
+        showCountdown();
     }
 
     /// <summary>Locks this session's screen through logind; the desktop's own locker answers. Off the UI thread.</summary>

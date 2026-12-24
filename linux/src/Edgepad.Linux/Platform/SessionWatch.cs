@@ -37,10 +37,14 @@ internal sealed class SessionWatch : IDisposable
     private readonly Thread thread;
     private bool holding;
 
-    public SessionWatch(Action hold, Action resume)
+    private readonly Action<bool> screenLocked;
+    private bool locked;
+
+    public SessionWatch(Action hold, Action resume, Action<bool> screenLocked)
     {
         this.hold = hold;
         this.resume = resume;
+        this.screenLocked = screenLocked;
         thread = new Thread(Run) { IsBackground = true, Name = "edgepad-session-watch" };
         thread.Start();
     }
@@ -58,6 +62,12 @@ internal sealed class SessionWatch : IDisposable
     public static bool? ActiveOf(Dictionary<string, VariantValue>? properties) =>
         properties is not null && properties.TryGetValue("State", out var state) && state.Type == VariantValueType.String
             ? state.GetString() == "active"
+            : null;
+
+    /// <summary>Whether this session's screen is locked, from its LockedHint; null without one.</summary>
+    public static bool? LockedOf(Dictionary<string, VariantValue>? properties) =>
+        properties is not null && properties.TryGetValue("LockedHint", out var hint) && hint.Type == VariantValueType.Bool
+            ? hint.GetBool()
             : null;
 
     /// <summary>How long to wait for the next read: the safety net while the change signal is heard, else the old poll.</summary>
@@ -85,7 +95,14 @@ internal sealed class SessionWatch : IDisposable
             WaitHandle[] wake = [stopping.Token.WaitHandle, changed];
             while (!stopping.IsCancellationRequested)
             {
-                var next = Holds(holding, Active());
+                var properties = Read();
+                if (LockedOf(properties) is { } now && now != locked)
+                {
+                    locked = now;
+                    screenLocked(now);
+                }
+
+                var next = Holds(holding, ActiveOf(properties));
                 if (next != holding)
                 {
                     holding = next;
@@ -159,8 +176,8 @@ internal sealed class SessionWatch : IDisposable
         }
     }
 
-    /// <summary>True when this user's session is in front, false when it is not, null when logind did not say.</summary>
-    private bool? Active()
+    /// <summary>This session's properties, null when logind did not say.</summary>
+    private Dictionary<string, VariantValue>? Read()
     {
         var read = bus.Call(
             c =>
@@ -181,6 +198,6 @@ internal sealed class SessionWatch : IDisposable
         // State, a string, rather than the Active boolean: "active" exactly when Active is true, and read the way
         // the rest of this app already reads properties. "online" is a session in the background, "closing" one
         // being logged out of.
-        return read ? ActiveOf(properties) : null;
+        return read ? properties : null;
     }
 }
