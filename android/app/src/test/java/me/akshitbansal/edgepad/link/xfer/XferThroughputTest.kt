@@ -119,6 +119,38 @@ class XferThroughputTest {
         return waits
     }
 
+    @Test
+    fun afterEndAPeriodicReportOfQueuedBytesDoesNotRewind() = assertEquals(1, ends(reported = PERIODIC))
+
+    @Test
+    fun afterEndAShortAnswerNearTheLastReportRewinds() = assertEquals(2, ends(reported = 1000L))
+
+    // The ENDs sent for a file of 300 KiB whose first END is answered with PROGRESS at [reported].
+    private fun ends(reported: Long): Int {
+        var ends = 0
+        var replies: (Frame) -> Unit = {}
+        val sender =
+            XferSender(
+                write = { replies(it) },
+                transport = Transport.WIFI,
+                lastInputMs = { Long.MIN_VALUE / 2 },
+                ended = { false },
+                answerTimeoutMs = 200,
+                onBulkSocket = { true },
+                writeBulk = { _, _ -> },
+            )
+        replies = { frame ->
+            if (frame is Frame.XferBegin) sender.take(Frame.XferStatus(frame.id, XferCode.READY.value, 0uL))
+            if (frame is Frame.XferEnd) {
+                ends++
+                val code = if (ends == 1) XferCode.PROGRESS else XferCode.SAVED
+                sender.take(Frame.XferStatus(frame.id, code.value, reported.toULong()))
+            }
+        }
+        sender.send({ ByteArray(THREE_HUNDRED_KIB).inputStream() }, "p.bin", THREE_HUNDRED_KIB.toLong(), 1)
+        return ends
+    }
+
     private class Store(
         val parts: File,
         val dest: File,
@@ -149,5 +181,7 @@ class XferThroughputTest {
         const val FLOOR_MB_PER_SECOND = 1.0
         const val NOW = 10_000L
         const val TWO_RECORDS = 32_000
+        const val THREE_HUNDRED_KIB = 300 * 1024
+        const val PERIODIC = 256L * 1024
     }
 }
