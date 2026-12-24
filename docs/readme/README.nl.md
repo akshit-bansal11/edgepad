@@ -20,25 +20,6 @@
 
 <p align="center"><a href="https://getedgepad.com/#demo"><img src="../../assets/demo-poster.jpg" width="880" alt="De Edgepad-demo: een telefoon als touchpad, regelaars en bediening voor een laptop. Bekijk hem op de website."></a></p>
 
-## Inhoud
-
-- [Waarom Edgepad](#waarom-edgepad)
-- [Functies](#functies)
-- [Opstelling van de ontwikkelaar](#opstelling-van-de-ontwikkelaar)
-- [Wat gebruikers zeggen](#wat-gebruikers-zeggen)
-- [Installeren](#installeren)
-- [Snel aan de slag](#snel-aan-de-slag)
-- [Hoe het werkt](#hoe-het-werkt)
-- [Optionele extra’s](#optionele-extras)
-- [Talen](#talen)
-- [Beveiliging](#beveiliging)
-- [Ontwikkelen](#ontwikkelen)
-- [Bijdragen](#bijdragen)
-- [Ondersteuning](#ondersteuning)
-- [Licentie](#licentie)
-- [Dankwoord](#dankwoord)
-- [Sterrengeschiedenis](#sterrengeschiedenis)
-
 ## Waarom Edgepad
 
 Edgepad is bedoeld voor de momenten waarop de laptop aan de andere kant van de kamer staat in plaats van onder je handen: aangesloten op een televisie, op een bureau waar je niet zit, of ergens neergezet waar de ontvanger van een muis niet reikt. De alternatieven zijn een afstandsbedieningsapp die alleen mediatoetsen stuurt, of een app voor extern bureaublad die het hele scherm streamt en een account en een omweg over het netwerk vraagt om het volume aan te passen. Edgepad is geen van beide. De telefoon en de laptop koppelen één keer, net als een headset, en praten daarna rechtstreeks met elkaar: geen account, geen dienst ertussen en via Bluetooth zelfs geen Wi-Fi. Het nadeel is dat van Bluetooth zelf: beide kanten hebben het nodig en het reikt niet tot een andere kamer of over internet. Wi-Fi- en USB-verbindingen zijn optioneel, staan uit tot je ze aanzet en gebruiken een eenmalige koppelcode.
@@ -47,6 +28,17 @@ Edgepad is bedoeld voor de momenten waarop de laptop aan de andere kant van de k
 > **Mac en Linux worden nog getest. Gebruik ze op eigen risico.** De Windows-app is op een echte laptop gebruikt; de Mac-app is in CI gecompileerd en met unit-tests getest, en de Linux-app is nog niet werkend op een Linux-laptop gezien. Reken op ruwe randjes en meld wat je tegenkomt.
 
 ## Functies
+
+- **Het bedieningsvlak:** Hoekregelaars · Touchpad en gebaren · Media · Live status
+- **Bediening:** Toetsenbord en Tekst typen · Gamepad · Macro’s · Annoteren en ondertekenen · Vastleggen
+- **Delen:** Gedeeld klembord · Klembordgeschiedenis · Delen > Edgepad · Bestanden verzenden · Bijwerken vanuit de app
+- **Presenteren en bewegen:** Presentatiebediening en laserpen · Luchtmuis · Zwevende regelaars · App-profielen
+- **Op de telefoon:** Statistieken · Touchpad-widgets · Voeding · Tegel in Snelle instellingen · Laptopmeldingen
+- **Voor ontwikkelaars (optioneel, staat uit tot je het koppelt):** AI-scherm
+- **En:** 15 talen · Wat Edgepad gebruikt · Beveiligingsniveaus · Licht of donker, staand of liggend
+
+<details>
+<summary><b>Alle functies</b></summary>
 
 **Het bedieningsvlak**
 
@@ -99,7 +91,10 @@ Edgepad is bedoeld voor de momenten waarop de laptop aan de andere kant van de k
 
 Alle details staan in de [gebruikershandleiding](../USER-GUIDE.md).
 
-## Opstelling van de ontwikkelaar
+</details>
+
+<details>
+<summary><b>Opstelling van de ontwikkelaar</b></summary>
 
 Het bureau waar Edgepad wordt gebouwd. De telefoon staat in de sleuf van het toetsenbord met het volume, het nummer dat speelt, de belasting van de laptop, de netwerksnelheid en de AI-gebruikslimieten op één scherm.
 
@@ -109,11 +104,17 @@ Het bureau waar Edgepad wordt gebouwd. De telefoon staat in de sleuf van het toe
 <img src="../../site/public/setup-screen.jpg" width="59%" alt="Een schermafbeelding van hetzelfde Edgepad-scherm: volume 35, regelaars voor zoom, apps en tabbladen in de hoeken en een nummer dat in het midden speelt.">
 </p>
 
-## Wat gebruikers zeggen
+</details>
+
+## Bewijs
+
+**▶ [WINchester Channel op YouTube: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+**Uitgelicht op:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
 ## Installeren
 
@@ -138,7 +139,8 @@ Releases bevatten ook `SHA256SUMS.txt`, en met `gh attestation verify <file> --r
 
 Meer over verbinden, Wi-Fi en USB en wat je doet als de laptop de telefoon negeert, staat in de [gebruikershandleiding](../USER-GUIDE.md).
 
-## Hoe het werkt
+<details>
+<summary><b>Hoe het werkt</b></summary>
 
 De telefoon herkent gebaren en stuurt kleine, duidelijke pakketten (verplaats de aanwijzer, druk op een knop, voer actie 3 uit, zet regelaar 0 op 55). De laptop beheert de tabel met wat elke actie doet en voert die uit via de eigen API’s van het platform, en geeft daarna de status terug zodat de regelaars de echte waarden tonen. De standaardverbinding is Bluetooth Classic RFCOMM tussen twee al gekoppelde apparaten; de optionele Wi-Fi- of USB-verbinding is versleuteld en begint met een eenmalige koppelcode.
 
@@ -197,7 +199,12 @@ sequenceDiagram
 
 Lees verder: [docs/ARCHITECTURE.md](../ARCHITECTURE.md) voor de apps, hun threads en het vertrouwensmodel, [docs/PROTOCOL.md](../PROTOCOL.md) voor het protocolformaat, en de [online documentatie](https://getedgepad.com/docs).
 
-## Optionele extra’s
+</details>
+
+<a id="optionele-extras"></a>
+
+<details>
+<summary><b>Optionele extra’s</b></summary>
 
 Edgepad doet alles hierboven zonder deze extra’s. Ze zijn er voor wie ze wil, en staan allemaal uit tot je ze aanzet. Open in de laptopapp het menu en kies **Integraties…**. Er wordt niet vanuit gegaan dat er iets geïnstalleerd is.
 
@@ -254,15 +261,10 @@ OpenCode verbinden:
 
 Druk voor elke AI-tool op **Loskoppelen** in het venster Integraties voordat je Edgepad verwijdert. Anders blijft er in elke tool een oude vermelding achter.
 
-## Talen
+</details>
 
-Edgepad spreekt Engels plus Vereenvoudigd Chinees, Spaans, Hindi, Duits, Frans, Portugees (Brazilië), Japans, Arabisch, Russisch, Koreaans, Italiaans, Nederlands, Turks en Pools: 15 in totaal, in de telefoonapp en de Windows-app. De Mac- en Linux-apps volgen de systeemtaal in 14 talen. De telefoon volgt de systeemtaal, en vanaf Android 13 kan Edgepad een eigen taal krijgen in de taalinstellingen per app van Android. Windows volgt zijn weergavetaal. Vertalers: zie [docs/i18n/README.md](../i18n/README.md).
-
-## Beveiliging
-
-Alleen een telefoon die met de laptop is gekoppeld, kan verbinden, en alleen een telefoon waarvoor je **Vertrouwen** kiest, wordt toegelaten. Elke vertrouwde telefoon heeft volledige controle op toetsenbordniveau over de laptop, dus vertrouw alleen je eigen apparaten. Een optionele pincode, die alleen op de laptop wordt ingesteld, voegt een blokkering toe tegen raden. Er is geen server, geen account en geen telemetrie. Elke toestemming, gegevensstroom en internethost staat vermeld in [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md). De grenzen en bekende beperkingen staan in [SECURITY.md](../../SECURITY.md) (meld een beveiligingslek privé, zoals daar beschreven); de niveaus en de pincode worden uitgelegd in de [gebruikershandleiding](../USER-GUIDE.md#security-levels-and-the-pin).
-
-## Ontwikkelen
+<details>
+<summary><b>Ontwikkelen</b></summary>
 
 Je hebt JDK 17 en de Android SDK nodig voor de telefoon, de .NET SDK uit `global.json` voor Windows en Linux, een Mac met Xcode voor de Mac-app, Node 26.15.1 of nieuwer voor de website en PowerShell 7 voor de controle. Installeer alleen wat je nodig hebt voor het onderdeel dat je aanpast. Eén opdracht controleert alles wat uitgevoerd kan worden:
 
@@ -271,16 +273,30 @@ pwsh scripts/check.ps1                  # formats in place, then checks everythi
 pwsh scripts/check.ps1 -Ci              # what CI runs: fails on unformatted code instead of fixing it
 ```
 
-De indeling van de repository, de controles per app, hoe je alles lokaal draait en wat de tests controleren, staan in [docs/DEVELOPING.md](../DEVELOPING.md); hoe je een wijziging terugstuurt, staat in [CONTRIBUTING.md](../../CONTRIBUTING.md).
+Releases worden gebouwd en gepubliceerd door de beheerder; [CHANGELOG.md](../../CHANGELOG.md) somt op wat elke release veranderde.
+
+</details>
+
+## Documentatie
+
+- [docs/USER-GUIDE.md](../USER-GUIDE.md)
+- [docs/ARCHITECTURE.md](../ARCHITECTURE.md)
+- [docs/PROTOCOL.md](../PROTOCOL.md)
+- [docs/DEVELOPING.md](../DEVELOPING.md)
+- [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)
+- [getedgepad.com/docs](https://getedgepad.com/docs)
+
+## Beveiliging
+
+Alleen een telefoon die met de laptop is gekoppeld, kan verbinden, en alleen een telefoon waarvoor je **Vertrouwen** kiest, wordt toegelaten. Elke vertrouwde telefoon heeft volledige controle op toetsenbordniveau over de laptop, dus vertrouw alleen je eigen apparaten. Een optionele pincode, die alleen op de laptop wordt ingesteld, voegt een blokkering toe tegen raden. Er is geen server, geen account en geen telemetrie. Elke toestemming, gegevensstroom en internethost staat vermeld in [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md). De grenzen en bekende beperkingen staan in [SECURITY.md](../../SECURITY.md) (meld een beveiligingslek privé, zoals daar beschreven); de niveaus en de pincode worden uitgelegd in de [gebruikershandleiding](../USER-GUIDE.md#security-levels-and-the-pin).
 
 ## Bijdragen
 
 - **Een bug, of iets wat Edgepad zou moeten kunnen:** [open een issue](https://github.com/akshit-bansal11/edgepad/issues/new/choose). De sjablonen voor bugmeldingen en functieverzoeken vragen precies om de gegevens die nodig zijn om ermee aan de slag te gaan. Open er eerst een voordat je iets groters dan een kleine fix begint, zodat we het ontwerp kunnen bespreken voordat de code er staat.
 - **Een beveiligingslek:** meld het privé, zoals [SECURITY.md](../../SECURITY.md) beschrijft, en niet in een openbaar issue.
 - **Iemand die zich misdraagt:** iedereen hier valt onder de [gedragscode](../../CODE_OF_CONDUCT.md), en daar staat hoe je een overtreding privé meldt.
-- **Een wijziging:** maak die op een branch in je fork, draai de controle tot er geen fouten meer zijn, push de branch naar je fork en open een pull request tegen `main` hier. CI draait de controle op elke app voor elke pull request, en die voor de website zodra de website of de protocolfixtures veranderen. [CONTRIBUTING.md](../../CONTRIBUTING.md) bevat de details: de apps gelijk houden, tests, commitberichten en stijl.
 
-Releases worden gebouwd en gepubliceerd door de beheerder; [CHANGELOG.md](../../CHANGELOG.md) somt op wat elke release veranderde.
+De indeling van de repository, de controles per app, hoe je alles lokaal draait en wat de tests controleren, staan in [docs/DEVELOPING.md](../DEVELOPING.md); hoe je een wijziging terugstuurt, staat in [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 ## Ondersteuning
 
@@ -292,10 +308,6 @@ Edgepad is gratis en blijft gratis. Als je het handig vindt en dat met een bijdr
 
 Een ster, een bugmelding of het doorvertellen aan iemand helpt net zo veel. Vragen, ideeën en opstellingen zijn welkom op de [Discord-server](https://discord.gg/3TmAEYzX5), en al het andere via [support@getedgepad.com](mailto:support@getedgepad.com).
 
-## Uitgelicht op
-
-[Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge) · [WINchester Channel op YouTube: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)
-
 ## Licentie
 
 [MIT](../../LICENSE).
@@ -303,11 +315,20 @@ Een ster, een bugmelding of het doorvertellen aan iemand helpt net zo veel. Vrag
 ## Dankwoord
 
 - Met dank aan [@HaujetZhao](https://github.com/HaujetZhao) voor het vragen om vertalingen ([#63](https://github.com/akshit-bansal11/edgepad/issues/63)) en om Tekst typen op het bedieningsvlak ([#65](https://github.com/akshit-bansal11/edgepad/issues/65)), beide zo duidelijk beschreven dat ze vlot te bouwen waren, en voor de beoordeling hierboven.
+
+<details>
+<summary><b>Licenties van derden en handelsmerken</b></summary>
+
 - De pictogrammen van de telefoonapp zijn van Edgepad zelf, ervoor ontworpen (24 px-raster, lijndikte 1,5, afgeronde uiteinden). De pictogrammen van de desktopapps zijn van [Lucide](https://lucide.dev), ISC licence; de enkele die van Feather komen, vallen onder MIT. De desktopapps tekenen de eigen paden van Lucide en de licentietekst wordt naast de pictogrammen in de exe meegeleverd. De APK bevat deze ook als `assets/licenses/Lucide-LICENSE.txt`, omdat de muzieknoot in het applogo nog van Lucide is.
 - Het lettertype is [Lato](https://www.latofonts.com), door Łukasz Dziedzic, SIL Open Font License 1.1. Beide apps leveren het mee, en de licentie zit in de APK als `assets/licenses/Lato-OFL.txt` en in de exe naast de lettertypen. De website gebruikt voor code ook [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), onder dezelfde licentie.
 - De logo’s van de mediaspelers (Spotify, Netflix, YouTube en de rest, in `android/app/src/main/res/raw`) zijn handelsmerken van hun eigenaren. De telefoon toont er alleen een om aan te geven welke app op de laptop afspeelt; dat houdt geen aanbeveling door of verbondenheid met een van hen in. De SVG-bestanden zijn door de beheerder aangeleverd en worden getekend zoals aangeleverd.
 - De Windows-app gebruikt [NAudio](https://github.com/naudio/NAudio) (MIT), `System.Management` en [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT); de Linux-app gebruikt [Avalonia](https://avaloniaui.net), Avalonia.Desktop en Avalonia.Themes.Fluent (12.2.1, MIT) en Tmds.DBus.Protocol (0.95.2, MIT), waarvan elke licentie uit de nuspec van het pakket is gelezen; Avalonia brengt ook SkiaSharp (3.119.4) en HarfBuzzSharp (8.3.1.3) mee met hun `NativeAssets.Linux`-pakketten (MIT), waarvan de native bibliotheken in de Linux-app worden gebundeld en code bevatten van Skia, HarfBuzz, FreeType, libpng, zlib en andere onder hun eigen licenties, vermeld in de `THIRD-PARTY-NOTICES.txt` van die pakketten; de telefoonapp gebruikt [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0). De licentievermeldingen van elk pakket dat elke desktopapp bundelt en van de .NET-runtime worden tijdens het bouwen geschreven door `scripts/notices.sh`: ingesloten in de exe als `THIRD-PARTY-NOTICES.txt` en in het Linux-archief onder `licenses/`. [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) is een aparte installatie en wordt niet met Edgepad meegeleverd.
 
-## Sterrengeschiedenis
+</details>
+
+<details>
+<summary><b>Sterrengeschiedenis</b></summary>
 
 [![Grafiek met sterrengeschiedenis](https://api.star-history.com/svg?repos=akshit-bansal11/edgepad&type=Date)](https://star-history.com/#akshit-bansal11/edgepad&Date)
+
+</details>

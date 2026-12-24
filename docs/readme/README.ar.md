@@ -22,25 +22,6 @@
 
 <p align="center"><a href="https://getedgepad.com/#demo"><img src="../../assets/demo-poster.jpg" width="880" alt="عرض توضيحي لـ Edgepad: هاتف يعمل لوحة لمس ومقاييس وعناصر تحكم للابتوب. شاهده على الموقع."></a></p>
 
-## المحتويات
-
-- [لماذا Edgepad](#لماذا-edgepad)
-- [المزايا](#المزايا)
-- [إعداد المطور](#إعداد-المطور)
-- [آراء المستخدمين](#آراء-المستخدمين)
-- [التثبيت](#التثبيت)
-- [البدء السريع](#البدء-السريع)
-- [كيف يعمل](#كيف-يعمل)
-- [إضافات اختيارية](#إضافات-اختيارية)
-- [اللغات](#اللغات)
-- [الأمان](#الأمان)
-- [التطوير](#التطوير)
-- [المساهمة](#المساهمة)
-- [الدعم](#الدعم)
-- [الترخيص](#الترخيص)
-- [شكر وتقدير](#شكر-وتقدير)
-- [تاريخ النجوم](#تاريخ-النجوم)
-
 ## لماذا Edgepad
 
 صُمّم Edgepad للأوقات التي يكون فيها اللابتوب في الطرف الآخر من الغرفة لا تحت يديك: موصولًا بتلفاز، أو موضوعًا على مكتب لا تجلس أمامه، أو في مكان لا يصل إليه مستقبل الماوس. البدائل إمّا تطبيق تحكم عن بُعد يرسل مفاتيح الوسائط فقط، أو تطبيق سطح مكتب بعيد يبث الشاشة كاملة ويطلب حسابًا ورحلة عبر الشبكة لمجرد تغيير مستوى الصوت. أما Edgepad فليس هذا ولا ذاك. يقترن الهاتف باللابتوب مرة واحدة كما تفعل سماعة الرأس، وبعد ذلك يتواصلان مباشرة: بلا حساب، وبلا خدمة وسيطة، ومن دون الحاجة إلى Wi-Fi إطلاقًا عند استخدام بلوتوث. والمقابل هو قيود بلوتوث نفسه: إذ يحتاج الطرفان إليه، ولا يصل إلى غرفة أخرى أو إلى الإنترنت. أما اتصالات Wi-Fi وUSB فاختيارية، وتبقى متوقفة حتى تُفعَّل، وتستخدم رمز إقران لمرة واحدة.
@@ -53,6 +34,17 @@
 <div dir="rtl">
 
 ## المزايا
+
+- **سطح التحكم:** مقاييس الزوايا · لوحة اللمس والإيماءات · الوسائط · الحالة المباشرة
+- **عناصر التحكم:** لوحة المفاتيح وكتابة نص · ذراع الألعاب · الماكرو · الرسم والتوقيع · الالتقاط
+- **المشاركة:** مشاركة الحافظة · سجل الحافظة · مشاركة > Edgepad · إرسال الملفات · التحديث المباشر
+- **العرض والتنقل:** وضع العرض ومؤشر الليزر · الماوس الهوائي · مقابض عائمة · ملفات تعريف التطبيقات
+- **على الهاتف:** الإحصائيات · تراكبات لوحة اللمس · الطاقة · مربع الإعدادات السريعة · إشعارات اللابتوب
+- **للمطورين (اختياري، متوقف حتى التوصيل):** شاشة الذكاء الاصطناعي
+- **وأيضًا:** 15 لغة · ما الذي يستخدمه Edgepad · مستويات الأمان · فاتح أو داكن، عمودي أو أفقي
+
+<details>
+<summary><b>كل الميزات</b></summary>
 
 **سطح التحكم**
 
@@ -105,7 +97,10 @@
 
 تتوفر تفاصيل كل ميزة في [دليل المستخدم](../USER-GUIDE.md).
 
-## إعداد المطور
+</details>
+
+<details>
+<summary><b>إعداد المطور</b></summary>
 
 المكتب الذي يُبنى عليه Edgepad. يقف الهاتف في الفتحة أعلى لوحة المفاتيح ويعرض مستوى الصوت، والمقطع قيد التشغيل، وحمل اللابتوب، وسرعة شبكته، وحدود استخدام الذكاء الاصطناعي في شاشة واحدة.
 
@@ -115,11 +110,17 @@
 <img src="../../site/public/setup-screen.jpg" width="59%" alt="لقطة شاشة للشاشة نفسها في Edgepad: مستوى الصوت 35، ومقاييس التكبير والتطبيقات وعلامات التبويب في الزوايا، وأغنية قيد التشغيل في المنتصف.">
 </p>
 
-## آراء المستخدمين
+</details>
+
+## الدليل
+
+**▶ [WINchester Channel على YouTube: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+**ذُكر في:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
 ## التثبيت
 
@@ -144,7 +145,8 @@
 
 تجد المزيد عن الاتصال وWi-Fi وUSB وما تفعله إذا تجاهل اللابتوب الهاتف في [دليل المستخدم](../USER-GUIDE.md).
 
-## كيف يعمل
+<details>
+<summary><b>كيف يعمل</b></summary>
 
 يتعرّف الهاتف على الإيماءات ويرسل إطارات دلالية صغيرة (تحريك المؤشر، ضغط زر، تشغيل الإجراء 3، ضبط العنصر 0 على 55). يحتفظ اللابتوب بجدول ما يفعله كل إجراء وينفّذه بواجهات النظام الخاصة به، ثم يعيد إرسال حالته كي تعرض المقاييس قيمًا حقيقية. الاتصال الافتراضي هو Bluetooth Classic RFCOMM بين جهازين مقترنين مسبقًا؛ أما اتصال Wi-Fi أو USB الاختياري فمشفَّر ويبدأ برمز إقران لمرة واحدة.
 
@@ -211,7 +213,12 @@ sequenceDiagram
 
 للمزيد من القراءة: [docs/ARCHITECTURE.md](../ARCHITECTURE.md) لتفاصيل التطبيقات وخيوطها ونموذج الوثوق، و[docs/PROTOCOL.md](../PROTOCOL.md) لصيغة الاتصال، و[الوثائق على الإنترنت](https://getedgepad.com/docs).
 
-## إضافات اختيارية
+</details>
+
+<a id="إضافات-اختيارية"></a>
+
+<details>
+<summary><b>إضافات اختيارية</b></summary>
 
 يقدّم Edgepad كل ما سبق من دون هذه الإضافات. وهي موجودة إن أردت استخدامها، وتبقى كل واحدة منها متوقفة حتى تشغّلها. في تطبيق اللابتوب افتح القائمة واختر **التكاملات…**. لا يُفترض أن يكون أي شيء مثبَّتًا.
 
@@ -268,15 +275,10 @@ sequenceDiagram
 
 قبل إلغاء تثبيت Edgepad، اضغط **قطع الاتصال** لكل أداة ذكاء اصطناعي في نافذة التكاملات، وإلا سيبقى إدخال متبقٍّ في كل أداة.
 
-## اللغات
+</details>
 
-يدعم Edgepad الإنجليزية بالإضافة إلى الصينية المبسطة، والإسبانية، والهندية، والألمانية، والفرنسية، والبرتغالية (البرازيل)، واليابانية، والعربية، والروسية، والكورية، والإيطالية، والهولندية، والتركية، والبولندية: 15 لغة في المجموع على تطبيق الهاتف وتطبيق Windows. ويتبع تطبيقا Mac وLinux لغة النظام في 14 لغة. يتبع الهاتف لغة النظام، وعلى Android 13 أو أحدث يمكن اختيار لغة خاصة بـ Edgepad من إعدادات لغة التطبيق في Android. ويتبع تطبيق Windows لغة العرض فيه. للمترجمين: راجع [docs/i18n/README.md](../i18n/README.md).
-
-## الأمان
-
-لا يستطيع الاتصال سوى هاتف مقترن باللابتوب، ولا يُسمح بالتحكم إلا لهاتف اخترت له **الوثوق**. يملك كل هاتف موثوق تحكمًا كاملًا بمستوى لوحة المفاتيح في اللابتوب، لذلك لا تثق إلا بهاتفك. ويضيف رقم PIN اختياري، يُضبط على اللابتوب فقط، قفلًا مؤقتًا ضد التخمين. لا يوجد خادم ولا حساب ولا تتبّع (telemetry). كل إذن وتدفق بيانات ومضيف إنترنت مدرج في [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md). وتُوضّح الحدود والقيود المعروفة في [SECURITY.md](../../SECURITY.md) (أبلغ عن أي ثغرة بشكل خاص كما هو موصوف هناك)؛ كما تُشرح المستويات ورقم PIN في [دليل المستخدم](../USER-GUIDE.md#security-levels-and-the-pin).
-
-## التطوير
+<details>
+<summary><b>التطوير</b></summary>
 
 تحتاج إلى JDK 17 وAndroid SDK لتطبيق الهاتف، وإصدار .NET SDK المحدد في `global.json` لتطبيقي Windows وLinux، وجهاز Mac مع Xcode لتطبيق Mac، وNode 26.15.1 أو أحدث للموقع، وPowerShell 7 لفحص الجودة. ثبّت فقط ما يحتاجه الجزء الذي تعدّله. يفحص أمر واحد كل ما يمكن تشغيله:
 
@@ -289,16 +291,30 @@ pwsh scripts/check.ps1 -Ci              # what CI runs: fails on unformatted cod
 
 <div dir="rtl">
 
-تجد بنية المستودع وفحوصات كل تطبيق وكيفية التشغيل محليًا وما تغطيه الاختبارات في [docs/DEVELOPING.md](../DEVELOPING.md)؛ وكيفية إرسال التغييرات في [CONTRIBUTING.md](../../CONTRIBUTING.md).
+يبني المشرف الإصدارات وينشرها؛ ويسرد [CHANGELOG.md](../../CHANGELOG.md) ما تغيّر في كل إصدار.
+
+</details>
+
+## التوثيق
+
+- [docs/USER-GUIDE.md](../USER-GUIDE.md)
+- [docs/ARCHITECTURE.md](../ARCHITECTURE.md)
+- [docs/PROTOCOL.md](../PROTOCOL.md)
+- [docs/DEVELOPING.md](../DEVELOPING.md)
+- [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)
+- [getedgepad.com/docs](https://getedgepad.com/docs)
+
+## الأمان
+
+لا يستطيع الاتصال سوى هاتف مقترن باللابتوب، ولا يُسمح بالتحكم إلا لهاتف اخترت له **الوثوق**. يملك كل هاتف موثوق تحكمًا كاملًا بمستوى لوحة المفاتيح في اللابتوب، لذلك لا تثق إلا بهاتفك. ويضيف رقم PIN اختياري، يُضبط على اللابتوب فقط، قفلًا مؤقتًا ضد التخمين. لا يوجد خادم ولا حساب ولا تتبّع (telemetry). كل إذن وتدفق بيانات ومضيف إنترنت مدرج في [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md). وتُوضّح الحدود والقيود المعروفة في [SECURITY.md](../../SECURITY.md) (أبلغ عن أي ثغرة بشكل خاص كما هو موصوف هناك)؛ كما تُشرح المستويات ورقم PIN في [دليل المستخدم](../USER-GUIDE.md#security-levels-and-the-pin).
 
 ## المساهمة
 
 - **خطأ أو ميزة يجب أن يوفّرها Edgepad:** [افتح بلاغًا (issue)](https://github.com/akshit-bansal11/edgepad/issues/new/choose). تطلب قوالب الإبلاغ عن الأخطاء وطلب المزايا المعلومات اللازمة للتعامل معها. افتح بلاغًا قبل البدء بأي شيء أكبر من إصلاح بسيط لمناقشة التصميم قبل كتابة الشيفرة.
 - **ثغرة أمنية:** أبلغ عنها بشكل خاص كما يوضح [SECURITY.md](../../SECURITY.md)، وليس في بلاغ عام.
 - **سلوك غير لائق:** يلتزم الجميع هنا بـ [مدونة السلوك](../../CODE_OF_CONDUCT.md)، وتوضح كيف تُبلّغ عن أي مخالفة بشكل خاص.
-- **تعديل برمجي:** نفّذه على فرع في نسختك المتفرعة (fork)، وشغّل فحص الجودة حتى ينجح بلا أخطاء، ثم ادفع الفرع إلى نسختك وافتح طلب سحب (pull request) نحو الفرع `main` هنا. يشغّل CI فحص الجودة على كل تطبيق مع كل طلب سحب، وفحص الموقع عند تغيّر ملفات الموقع أو عينات البروتوكول. تجد التفاصيل في [CONTRIBUTING.md](../../CONTRIBUTING.md): مواءمة التطبيقات، والاختبارات، ورسائل الالتزام، والأسلوب.
 
-يبني المشرف الإصدارات وينشرها؛ ويسرد [CHANGELOG.md](../../CHANGELOG.md) ما تغيّر في كل إصدار.
+تجد بنية المستودع وفحوصات كل تطبيق وكيفية التشغيل محليًا وما تغطيه الاختبارات في [docs/DEVELOPING.md](../DEVELOPING.md)؛ وكيفية إرسال التغييرات في [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 ## الدعم
 
@@ -310,10 +326,6 @@ pwsh scripts/check.ps1 -Ci              # what CI runs: fails on unformatted cod
 
 وضع نجمة، أو الإبلاغ عن خطأ، أو مشاركة التطبيق مع غيرك لا يقل فائدة. نرحّب بالأسئلة والأفكار وإعدادات المكاتب في [خادم Discord](https://discord.gg/3TmAEYzX5)، ولأي أمر آخر على [support@getedgepad.com](mailto:support@getedgepad.com).
 
-## ذُكر في
-
-[Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge) · [WINchester Channel على YouTube: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)
-
 ## الترخيص
 
 [MIT](../../LICENSE).
@@ -321,13 +333,22 @@ pwsh scripts/check.ps1 -Ci              # what CI runs: fails on unformatted cod
 ## شكر وتقدير
 
 - شكرًا لـ [@HaujetZhao](https://github.com/HaujetZhao) على طلب الترجمات ([#63](https://github.com/akshit-bansal11/edgepad/issues/63)) وميزة «كتابة نص» على سطح التحكم ([#65](https://github.com/akshit-bansal11/edgepad/issues/65))، وقد شرحهما بوضوح جعل تنفيذهما سهلًا ومباشرًا، وعلى المراجعة المذكورة أعلاه.
+
+<details>
+<summary><b>تراخيص الطرف الثالث والعلامات التجارية</b></summary>
+
 - أيقونات تطبيق الهاتف خاصة بـ Edgepad ومرسومة له (شبكة 24 px، سمك خط 1.5، نهايات مستديرة). أما أيقونات تطبيقات سطح المكتب فمن [Lucide](https://lucide.dev)، بترخيص ISC؛ والقليل منها مأخوذ من Feather بترخيص MIT. ترسم تطبيقات سطح المكتب مسارات Lucide نفسها، ويأتي نص الترخيص داخل ملف exe بجانب الأيقونات. كما يحمله ملف APK في `assets/licenses/Lucide-LICENSE.txt`، لأن النوتة الموسيقية في شعار التطبيق لا تزال من Lucide.
 - الخط المستخدم هو [Lato](https://www.latofonts.com) من تصميم Łukasz Dziedzic بترخيص SIL Open Font License 1.1. يضمّنه التطبيقان معًا، ويُرفق ترخيصه داخل ملف APK في `assets/licenses/Lato-OFL.txt` وداخل ملف exe بجانب الخطوط. ويعرض الموقع الشيفرات البرمجية أيضًا بخط [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) تحت الترخيص نفسه.
 - شعارات مشغّلات الوسائط (Spotify وNetflix وYouTube وغيرها، في `android/app/src/main/res/raw`) هي علامات تجارية لأصحابها. يعرض الهاتف أحدها فقط لتحديد التطبيق الذي يشغّل الوسائط على اللابتوب؛ ولا يعني ذلك أي تأييد أو انتماء لأي منها. وفّر المشرف ملفات SVG وتُعرض كما هي.
 - يستخدم تطبيق Windows مكتبات [NAudio](https://github.com/naudio/NAudio) (MIT) و`System.Management` و[Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT)؛ ويستخدم تطبيق Linux مكتبات [Avalonia](https://avaloniaui.net) وAvalonia.Desktop وAvalonia.Themes.Fluent (12.2.1، MIT) وTmds.DBus.Protocol (0.95.2، MIT)، حيث قُرئ كل ترخيص من ملف nuspec الخاص بالحزمة؛ كما تجلب Avalonia حزمتَي SkiaSharp (3.119.4) وHarfBuzzSharp (8.3.1.3) مع حزم `NativeAssets.Linux` الخاصة بهما (MIT)، والتي تُضمَّن مكتباتها الأصلية داخل تطبيق Linux وتتضمن شيفرات Skia وHarfBuzz وFreeType وlibpng وzlib وغيرها بتراخيصها الخاصة المدرجة في ملف `THIRD-PARTY-NOTICES.txt` لتلك الحزم؛ ويستخدم تطبيق الهاتف [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0). وتُكتب إشعارات كل حزمة يضمّنها كل تطبيق سطح مكتب وإشعارات بيئة تشغيل .NET بواسطة `scripts/notices.sh` وقت البناء: مُضمَّنة داخل ملف exe باسم `THIRD-PARTY-NOTICES.txt`، وفي أرشيف Linux ضمن `licenses/`. أما [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) فمثبَّت بشكل منفصل ولا يُوزَّع مع Edgepad.
 
-## تاريخ النجوم
+</details>
+
+<details>
+<summary><b>تاريخ النجوم</b></summary>
 
 [![مخطط تاريخ النجوم](https://api.star-history.com/svg?repos=akshit-bansal11/edgepad&type=Date)](https://star-history.com/#akshit-bansal11/edgepad&Date)
 
 </div>
+
+</details>

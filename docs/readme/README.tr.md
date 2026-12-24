@@ -20,25 +20,6 @@
 
 <p align="center"><a href="https://getedgepad.com/#demo"><img src="../../assets/demo-poster.jpg" width="880" alt="Edgepad demosu: bilgisayar için dokunmatik yüzey, kadranlar ve kontroller olarak kullanılan bir telefon. Web sitesinde izleyin."></a></p>
 
-## İçindekiler
-
-- [Neden Edgepad](#neden-edgepad)
-- [Özellikler](#özellikler)
-- [Geliştiricinin kurulumu](#geliştiricinin-kurulumu)
-- [Kullanıcıların söyledikleri](#kullanıcıların-söyledikleri)
-- [Kurulum](#kurulum)
-- [Hızlı başlangıç](#hızlı-başlangıç)
-- [Nasıl çalışır](#nasıl-çalışır)
-- [İsteğe bağlı ekler](#i̇steğe-bağlı-ekler)
-- [Diller](#diller)
-- [Güvenlik](#güvenlik)
-- [Geliştirme](#geliştirme)
-- [Katkıda bulunma](#katkıda-bulunma)
-- [Destek](#destek)
-- [Lisans](#lisans)
-- [Emeği geçenler](#emeği-geçenler)
-- [Yıldız geçmişi](#yıldız-geçmişi)
-
 ## Neden Edgepad
 
 Bilgisayarın elinizin altında değil de odanın öbür ucunda olduğu anlar içindir: televizyona bağlıyken, oturmadığınız bir masada dururken veya fare alıcısının çekmediği bir yerdeyken. Alternatifler ya yalnızca medya tuşlarını gönderen bir uzaktan kumanda uygulamasıdır ya da tüm ekranı aktarıp sesi değiştirmek için bile hesap ve ağ gidiş dönüşü isteyen bir uzak masaüstü uygulamasıdır. Edgepad ikisi de değildir. Telefon ile bilgisayar, tıpkı bir kulaklık gibi bir kez eşleşir ve sonrasında doğrudan haberleşir: hesap yok, arada hizmet yok, Bluetooth üzerinden Wi-Fi bile gerekmez. Bunun bedeli Bluetooth’un kendi sınırlarıdır: iki uçta da olması gerekir, başka bir odaya ya da internete ulaşmaz. Wi-Fi ve USB bağlantıları isteğe bağlıdır, siz açana kadar kapalıdır ve tek kullanımlık bir kod kullanır.
@@ -47,6 +28,17 @@ Bilgisayarın elinizin altında değil de odanın öbür ucunda olduğu anlar i�
 > **Mac ve Linux sürümleri hâlâ test aşamasındadır. Lütfen kendi sorumluluğunuzda kullanın.** Gerçek bir bilgisayarda çalıştırılan sürüm Windows uygulamasıdır; Mac uygulaması CI ortamında derlenmiş ve birim testlerinden geçirilmiştir, Linux uygulaması ise henüz gerçek bir Linux bilgisayarda çalışırken görülmemiştir. Pürüzlerle karşılaşmayı bekleyin ve bulduklarınızı bildirin.
 
 ## Özellikler
+
+- **Kumanda alanı:** Köşe kadranları · Dokunmatik yüzey ve hareketler · Medya · Canlı durum
+- **Kontroller:** Klavye ve Metin yaz · Oyun kumandası · Makrolar · Çizim ve imza · Ekran yakalama
+- **Paylaşım:** Paylaşılan pano · Pano geçmişi · Paylaş > Edgepad · Dosya gönderme · Yerinde güncelleme
+- **Sunum ve hareket:** Sunum ve lazer işaretçi · Hava faresi · Yüzen kadranlar · Uygulama profilleri
+- **Telefonda:** İstatistikler · Dokunmatik yüzey katmanları · Güç · Hızlı Ayarlar kutucuğu · Bilgisayar bildirimleri
+- **Geliştiriciler için (isteğe bağlı, bağlanana kadar kapalı):** YZ ekranı
+- **Ve:** Edgepad’in kullandıkları · Güvenlik düzeyleri · Açık veya koyu tema, dikey veya yatay kullanım
+
+<details>
+<summary><b>Tüm özellikler</b></summary>
 
 **Kumanda alanı**
 
@@ -99,7 +91,10 @@ Bilgisayarın elinizin altında değil de odanın öbür ucunda olduğu anlar i�
 
 Her birinin ayrıntıları [kullanıcı kılavuzunda](../USER-GUIDE.md) yer alır.
 
-## Geliştiricinin kurulumu
+</details>
+
+<details>
+<summary><b>Geliştiricinin kurulumu</b></summary>
 
 Edgepad’in geliştirildiği masa. Telefon klavyenin yuvasında duruyor; ses düzeyi, çalan parça, bilgisayar yükü, ağ hızı ve yapay zeka kullanım sınırları tek ekranda görünüyor.
 
@@ -109,11 +104,17 @@ Edgepad’in geliştirildiği masa. Telefon klavyenin yuvasında duruyor; ses d�
 <img src="../../site/public/setup-screen.jpg" width="59%" alt="Aynı Edgepad ekranının ekran görüntüsü: köşelerde ses 35, yakınlaştırma, uygulama değiştirici ve sekmeler kadranları; ortada çalan bir şarkı.">
 </p>
 
-## Kullanıcıların söyledikleri
+</details>
+
+## Kanıtlar
+
+**▶ [YouTube’da WINchester Channel: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+**Öne çıkarıldığı yerler:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
 ## Kurulum
 
@@ -138,7 +139,8 @@ Sürümlerde ayrıca `SHA256SUMS.txt` bulunur ve `gh attestation verify <file> -
 
 Bağlanma, Wi-Fi ve USB ile bilgisayarın telefonu yoksaydığı durumlarda yapılacaklar hakkında daha fazla bilgi [kullanıcı kılavuzundadır](../USER-GUIDE.md).
 
-## Nasıl çalışır
+<details>
+<summary><b>Nasıl çalışır</b></summary>
 
 Telefon hareketleri tanır ve küçük anlamsal çerçeveler gönderir (işaretçiyi taşı, düğmeye bas, 3 numaralı işlemi çalıştır, 0 numaralı denetimi 55 yap). Her işlemin ne yapacağına dair tabloyu bilgisayar tutar, bunu platformun kendi API’leriyle yürütür ve kadranların gerçek değerleri göstermesi için durumunu geri bildirir. Varsayılan bağlantı, zaten eşleşmiş iki cihaz arasındaki Bluetooth Classic RFCOMM’dur; isteğe bağlı Wi-Fi veya USB bağlantısı şifrelidir ve tek kullanımlık bir eşleştirme koduyla başlar.
 
@@ -197,7 +199,12 @@ sequenceDiagram
 
 Devamı: uygulamalar, iş parçacıkları ve güven modeli için [docs/ARCHITECTURE.md](../ARCHITECTURE.md), aktarım biçimi için [docs/PROTOCOL.md](../PROTOCOL.md) ve [çevrimiçi belgeler](https://getedgepad.com/docs).
 
-## İsteğe bağlı ekler
+</details>
+
+<a id="i̇steğe-bağlı-ekler"></a>
+
+<details>
+<summary><b>İsteğe bağlı ekler</b></summary>
 
 Edgepad yukarıdakilerin tamamını bunlar olmadan da yapar. İsterseniz buradadırlar ve her biri siz açana kadar kapalıdır. Bilgisayar uygulamasında menüyü açıp **Entegrasyonlar…** seçeneğini seçin. Hiçbir şeyin kurulu olduğu varsayılmaz.
 
@@ -254,15 +261,10 @@ OpenCode’u bağlama:
 
 Edgepad’i kaldırmadan önce Entegrasyonlar penceresinde her yapay zeka aracı için **Bağlantıyı kes** düğmesine basın. Aksi halde her araçta geriye bir girdi kalır.
 
-## Diller
+</details>
 
-Edgepad, İngilizcenin yanı sıra Basitleştirilmiş Çince, İspanyolca, Hintçe, Almanca, Fransızca, Portekizce (Brezilya), Japonca, Arapça, Rusça, Korece, İtalyanca, Felemenkçe, Türkçe ve Lehçe olmak üzere telefon ve Windows uygulamasında toplam 15 dil destekler. Mac ve Linux uygulamaları sistem dilini 14 dilde izler. Telefon sistem dilini izler ve Android 13 ve üzerinde Edgepad, Android’in uygulama bazlı dil ayarlarından kendi diline ayarlanabilir. Windows kendi görüntüleme dilini izler. Çevirmenler [docs/i18n/README.md](../i18n/README.md) dosyasına bakabilir.
-
-## Güvenlik
-
-Yalnızca bilgisayarla eşleşmiş bir telefon bağlanabilir ve yalnızca **Güven** yanıtını verdiğiniz bir telefon kabul edilir. Güvenilen her telefon bilgisayar üzerinde tam klavye düzeyinde denetime sahiptir, bu nedenle yalnızca kendi telefonunuza güvenin. Yalnızca bilgisayarda ayarlanan isteğe bağlı bir PIN, tahmin denemelerine karşı kilitleme ekler. Sunucu, hesap ve telemetri yoktur. Tüm izinler, veri akışları ve internet sunucuları [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md) dosyasında listelenmiştir. Sınırlar ve bilinen kısıtlamalar [SECURITY.md](../../SECURITY.md) dosyasındadır (açıkları burada açıklandığı gibi gizlice bildirin); düzeyler ve PIN ise [kullanıcı kılavuzunda](../USER-GUIDE.md#security-levels-and-the-pin) anlatılır.
-
-## Geliştirme
+<details>
+<summary><b>Geliştirme</b></summary>
 
 Telefon için JDK 17 ve Android SDK, Windows ve Linux için `global.json` dosyasında sabitlenen .NET SDK, Mac uygulaması için Xcode kurulu bir Mac, web sitesi için Node 26.15.1 veya üzeri ve doğrulama betiği için PowerShell 7 gerekir. Yalnızca değiştirdiğiniz bölümün gerektirdiklerini kurun. Tek bir komut çalıştırabildiği her şeyi denetler:
 
@@ -271,16 +273,30 @@ pwsh scripts/check.ps1                  # formats in place, then checks everythi
 pwsh scripts/check.ps1 -Ci              # what CI runs: fails on unformatted code instead of fixing it
 ```
 
-Depo düzeni, uygulama bazlı denetimler, yerel olarak çalıştırma ve testlerin kapsadığı konular [docs/DEVELOPING.md](../DEVELOPING.md) dosyasında; değişikliklerin nasıl gönderileceği ise [CONTRIBUTING.md](../../CONTRIBUTING.md) dosyasındadır.
+Sürümler bakımcı tarafından derlenir ve yayımlanır; her sürümde nelerin değiştiği [CHANGELOG.md](../../CHANGELOG.md) dosyasında listelenir.
+
+</details>
+
+## Belgeler
+
+- [docs/USER-GUIDE.md](../USER-GUIDE.md)
+- [docs/ARCHITECTURE.md](../ARCHITECTURE.md)
+- [docs/PROTOCOL.md](../PROTOCOL.md)
+- [docs/DEVELOPING.md](../DEVELOPING.md)
+- [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)
+- [getedgepad.com/docs](https://getedgepad.com/docs)
+
+## Güvenlik
+
+Yalnızca bilgisayarla eşleşmiş bir telefon bağlanabilir ve yalnızca **Güven** yanıtını verdiğiniz bir telefon kabul edilir. Güvenilen her telefon bilgisayar üzerinde tam klavye düzeyinde denetime sahiptir, bu nedenle yalnızca kendi telefonunuza güvenin. Yalnızca bilgisayarda ayarlanan isteğe bağlı bir PIN, tahmin denemelerine karşı kilitleme ekler. Sunucu, hesap ve telemetri yoktur. Tüm izinler, veri akışları ve internet sunucuları [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md) dosyasında listelenmiştir. Sınırlar ve bilinen kısıtlamalar [SECURITY.md](../../SECURITY.md) dosyasındadır (açıkları burada açıklandığı gibi gizlice bildirin); düzeyler ve PIN ise [kullanıcı kılavuzunda](../USER-GUIDE.md#security-levels-and-the-pin) anlatılır.
 
 ## Katkıda bulunma
 
 - **Bir hata veya Edgepad’in yapması gereken bir şey:** [bir kayıt açın](https://github.com/akshit-bansal11/edgepad/issues/new/choose). Hata raporu ve özellik isteği şablonları, işlem yapabilmek için gereken bilgileri ister. Bir düzeltmeden daha büyük herhangi bir işe başlamadan önce kayıt açın ki tasarım kod yazılmadan önce konuşulabilsin.
 - **Bir güvenlik açığı:** herkese açık bir kayıtta değil, [SECURITY.md](../../SECURITY.md) dosyasında anlatıldığı gibi gizlice bildirin.
 - **Uygunsuz davranış:** buradaki herkes [davranış kurallarına](../../CODE_OF_CONDUCT.md) tabidir ve bir ihlalin nasıl gizlice bildirileceği orada açıklanır.
-- **Bir değişiklik:** kendi çatalınızda (fork) bir dal açıp değişikliği yapın, doğrulama betiğini temiz geçene kadar çalıştırın, dalı çatalınıza gönderin ve burada `main` dalına karşı bir çekme isteği (pull request) açın. CI her çekme isteğinde tüm uygulamalar için, site veya protokol test verileri değiştiğinde ise site için doğrulamayı çalıştırır. Uygulamaları eşzamanlı tutma, testler, işlem mesajları ve kod stili ayrıntıları [CONTRIBUTING.md](../../CONTRIBUTING.md) dosyasındadır.
 
-Sürümler bakımcı tarafından derlenir ve yayımlanır; her sürümde nelerin değiştiği [CHANGELOG.md](../../CHANGELOG.md) dosyasında listelenir.
+Depo düzeni, uygulama bazlı denetimler, yerel olarak çalıştırma ve testlerin kapsadığı konular [docs/DEVELOPING.md](../DEVELOPING.md) dosyasında; değişikliklerin nasıl gönderileceği ise [CONTRIBUTING.md](../../CONTRIBUTING.md) dosyasındadır.
 
 ## Destek
 
@@ -292,10 +308,6 @@ Edgepad ücretsizdir ve ücretsiz kalacaktır. İşinize yarıyorsa ve bunu madd
 
 Bir yıldız, bir hata raporu ya da projeden birine bahsetmek de aynı ölçüde yardımcı olur. Sorularınız, fikirleriniz ve kurulumlarınız için [Discord sunucumuza](https://discord.gg/3TmAEYzX5), diğer her konu için [support@getedgepad.com](mailto:support@getedgepad.com) adresine yazabilirsiniz.
 
-## Öne çıkarıldığı yerler
-
-[Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge) · [YouTube’da WINchester Channel: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)
-
 ## Lisans
 
 [MIT](../../LICENSE).
@@ -303,11 +315,20 @@ Bir yıldız, bir hata raporu ya da projeden birine bahsetmek de aynı ölçüde
 ## Emeği geçenler
 
 - Çeviri isteği ([#63](https://github.com/akshit-bansal11/edgepad/issues/63)) ve kumanda alanında Metin yaz özelliği ([#65](https://github.com/akshit-bansal11/edgepad/issues/65)) için (ikisi de uygulanması kolay olacak kadar açık anlatılmıştı) ve yukarıdaki değerlendirmesi için [@HaujetZhao](https://github.com/HaujetZhao)’ya teşekkürler.
+
+<details>
+<summary><b>Üçüncü taraf lisansları ve ticari markalar</b></summary>
+
 - Telefon uygulamasının simgeleri Edgepad’in kendisi için çizilmiştir (24 px ızgara, 1,5 çizgi kalınlığı, yuvarlak uçlar). Masaüstü uygulamalarının simgeleri [Lucide](https://lucide.dev) simgeleridir (ISC lisansı); Feather’dan gelen birkaç simge MIT lisanslıdır. Masaüstü uygulamaları Lucide’in kendi yollarını çizer ve lisans metni exe dosyasının içinde simgelerin yanında bulunur. Uygulama logosundaki müzik notası hâlâ Lucide’e ait olduğu için APK dosyası da bunu `assets/licenses/Lucide-LICENSE.txt` olarak taşır.
 - Yazı tipi, Łukasz Dziedzic tarafından hazırlanan [Lato](https://www.latofonts.com) yazı tipidir (SIL Open Font License 1.1). Her iki uygulama da bunu içerir ve lisansı APK içinde `assets/licenses/Lato-OFL.txt`, exe içinde ise yazı tiplerinin yanında yer alır. Web sitesi, kodları aynı lisans altındaki [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) ile de dizer.
 - Medya oynatıcıların logoları (Spotify, Netflix, YouTube ve diğerleri, `android/app/src/main/res/raw` altında) sahiplerinin ticari markalarıdır. Telefon bunları yalnızca bilgisayarda hangi uygulamanın çaldığını göstermek için kullanır; bu, söz konusu markalar tarafından bir onay veya onlarla bir bağlantı anlamına gelmez. SVG dosyaları bakımcı tarafından sağlanmış olup sağlandığı biçimde çizilir.
 - Windows uygulaması [NAudio](https://github.com/naudio/NAudio) (MIT), `System.Management` ve [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT) kullanır; Linux uygulaması ise her birinin lisansı paketin nuspec dosyasından okunan [Avalonia](https://avaloniaui.net), Avalonia.Desktop ve Avalonia.Themes.Fluent (12.2.1, MIT) ile Tmds.DBus.Protocol (0.95.2, MIT) paketlerini kullanır; Avalonia ayrıca `NativeAssets.Linux` paketleriyle birlikte SkiaSharp (3.119.4) ve HarfBuzzSharp (8.3.1.3) (MIT) getirir ve bunların yerel kütüphaneleri Linux uygulamasına dahil edilerek Skia, HarfBuzz, FreeType, libpng, zlib ve kendi lisansları altındaki diğer kodları (bu paketlerin `THIRD-PARTY-NOTICES.txt` dosyalarında listelenir) derler; telefon uygulaması [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0) kullanır. Her masaüstü uygulamasının paketlediği tüm bileşenlerin ve .NET çalışma zamanının bildirimleri derleme sırasında `scripts/notices.sh` tarafından yazılır: exe içine `THIRD-PARTY-NOTICES.txt` olarak gömülür ve Linux arşivinde `licenses/` altında yer alır. [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) ayrı bir kurulumdur ve Edgepad ile dağıtılmaz.
 
-## Yıldız geçmişi
+</details>
+
+<details>
+<summary><b>Yıldız geçmişi</b></summary>
 
 [![Yıldız geçmişi grafiği](https://api.star-history.com/svg?repos=akshit-bansal11/edgepad&type=Date)](https://star-history.com/#akshit-bansal11/edgepad&Date)
+
+</details>

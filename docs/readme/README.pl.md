@@ -20,25 +20,6 @@
 
 <p align="center"><a href="https://getedgepad.com/#demo"><img src="../../assets/demo-poster.jpg" width="880" alt="Demo Edgepad: telefon jako touchpad, suwaki i sterowanie laptopem. Obejrzyj na stronie internetowej."></a></p>
 
-## Spis treści
-
-- [Dlaczego Edgepad](#dlaczego-edgepad)
-- [Funkcje](#funkcje)
-- [Stanowisko autora](#stanowisko-autora)
-- [Opinie użytkowników](#opinie-użytkowników)
-- [Instalacja](#instalacja)
-- [Szybki start](#szybki-start)
-- [Jak to działa](#jak-to-działa)
-- [Opcjonalne dodatki](#opcjonalne-dodatki)
-- [Języki](#języki)
-- [Bezpieczeństwo](#bezpieczeństwo)
-- [Rozwój](#rozwój)
-- [Wkład w projekt](#wkład-w-projekt)
-- [Wsparcie](#wsparcie)
-- [Licencja](#licencja)
-- [Podziękowania](#podziękowania)
-- [Historia gwiazdek](#historia-gwiazdek)
-
 ## Dlaczego Edgepad
 
 To aplikacja na chwile, gdy laptop stoi po drugiej stronie pokoju, a nie pod Twoimi rękami: podłączony do telewizora, w stacji dokującej na biurku, przy którym nie siedzisz, albo w miejscu poza zasięgiem odbiornika myszy. Alternatywy to albo pilot wysyłający tylko klawisze multimedialne, albo aplikacja zdalnego pulpitu, która przesyła cały ekran i wymaga konta oraz połączenia z siecią, żeby zmienić głośność. Edgepad nie jest żadną z nich. Telefon i laptop parują się raz, jak słuchawki, a potem rozmawiają bezpośrednio: bez konta, bez pośrednika i bez Wi-Fi przy połączeniu przez Bluetooth. Ograniczenia wynikają z samego Bluetootha: oba urządzenia muszą go mieć, a zasięg nie obejmuje drugiego pokoju ani internetu. Połączenia Wi-Fi i USB są opcjonalne, domyślnie wyłączone i używają jednorazowego kodu.
@@ -47,6 +28,17 @@ To aplikacja na chwile, gdy laptop stoi po drugiej stronie pokoju, a nie pod Two
 > **Wersje na Mac i Linux są nadal w fazie testów. Korzystasz z nich na własne ryzyko.** Aplikacja na Windows była uruchamiana na prawdziwym laptopie; wersja na Mac została skompilowana i przeszła testy jednostkowe w CI, a wersja na Linux nie była jeszcze uruchamiana na laptopie z Linuxem. Mogą występować niedoróbki; zgłaszaj wszystko, co zauważysz.
 
 ## Funkcje
+
+- **Powierzchnia sterowania:** Suwaki w rogach · Touchpad i gesty · Multimedia · Stan na żywo
+- **Sterowanie:** Klawiatura i Wpisz tekst · Gamepad · Makra · Adnotacje i podpis · Przechwytywanie
+- **Udostępnianie:** Wspólny schowek · Historia schowka · Udostępnij > Edgepad · Wysyłanie plików · Aktualizacje na miejscu
+- **Prezentacje i ruch:** Prezentacje i wskaźnik laserowy · Mysz powietrzna · Pływające pokrętła · Profile aplikacji
+- **Na telefonie:** Statystyki · Widżety touchpada · Zasilanie · Kafelek w Szybkich ustawieniach · Powiadomienia z laptopa
+- **Dla programistów (opcjonalne, wyłączone do połączenia):** Ekran AI
+- **Oraz:** 15 języków · Z czego korzysta Edgepad · Poziomy zabezpieczeń · Jasny lub ciemny motyw, układ pionowy lub poziomy
+
+<details>
+<summary><b>Wszystkie funkcje</b></summary>
 
 **Powierzchnia sterowania**
 
@@ -99,7 +91,10 @@ To aplikacja na chwile, gdy laptop stoi po drugiej stronie pokoju, a nie pod Two
 
 Szczegóły każdej funkcji znajdziesz w [przewodniku użytkownika](../USER-GUIDE.md).
 
-## Stanowisko autora
+</details>
+
+<details>
+<summary><b>Stanowisko autora</b></summary>
 
 Biurko, przy którym powstaje Edgepad. Telefon stoi w szczelinie klawiatury i na jednym ekranie pokazuje głośność, odtwarzany utwór, obciążenie laptopa, prędkość sieci i limity użycia AI.
 
@@ -109,11 +104,17 @@ Biurko, przy którym powstaje Edgepad. Telefon stoi w szczelinie klawiatury i na
 <img src="../../site/public/setup-screen.jpg" width="59%" alt="Zrzut tego samego ekranu Edgepad: głośność 35, suwaki powiększenia, aplikacji i kart w rogach oraz utwór odtwarzany na środku.">
 </p>
 
-## Opinie użytkowników
+</details>
+
+## Dowody
+
+**▶ [WINchester Channel na YouTube: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+**Wzmianki:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
 ## Instalacja
 
@@ -138,7 +139,8 @@ Wydania zawierają też plik `SHA256SUMS.txt`, a polecenie `gh attestation verif
 
 Więcej o łączeniu, Wi-Fi i USB oraz o tym, co zrobić, gdy laptop ignoruje telefon, znajdziesz w [przewodniku użytkownika](../USER-GUIDE.md).
 
-## Jak to działa
+<details>
+<summary><b>Jak to działa</b></summary>
 
 Telefon rozpoznaje gesty i wysyła krótkie ramki semantyczne (przesuń wskaźnik, naciśnij przycisk, uruchom akcję 3, ustaw kontrolkę 0 na 55). Laptop przechowuje tabelę znaczeń poszczególnych akcji, wykonuje je przez własne API systemu i odsyła swój stan, żeby suwaki pokazywały rzeczywiste wartości. Domyślne połączenie to Bluetooth Classic RFCOMM między dwoma wcześniej sparowanymi urządzeniami; opcjonalne połączenie Wi-Fi lub USB jest szyfrowane i zaczyna się od jednorazowego kodu parowania.
 
@@ -197,7 +199,12 @@ sequenceDiagram
 
 Więcej informacji: [docs/ARCHITECTURE.md](../ARCHITECTURE.md) opisuje aplikacje, ich wątki i model zaufania, [docs/PROTOCOL.md](../PROTOCOL.md) format transmisji, a dodatkową pomoc znajdziesz w [dokumentacji online](https://getedgepad.com/docs).
 
-## Opcjonalne dodatki
+</details>
+
+<a id="opcjonalne-dodatki"></a>
+
+<details>
+<summary><b>Opcjonalne dodatki</b></summary>
 
 Edgepad robi wszystko powyższe bez nich. Są tu na wypadek, gdybyś ich potrzebował, i każdy pozostaje wyłączony, dopóki go nie włączysz. W aplikacji na laptopie otwórz menu i wybierz **Integracje…**. Program nie zakłada, że cokolwiek z tej listy jest zainstalowane.
 
@@ -254,15 +261,10 @@ Jak połączyć OpenCode:
 
 Przed odinstalowaniem Edgepad naciśnij **Rozłącz** przy każdym narzędziu AI w oknie Integracje. W przeciwnym razie w każdym z nich pozostanie zbędny wpis.
 
-## Języki
+</details>
 
-Edgepad obsługuje język angielski oraz chiński uproszczony, hiszpański, hindi, niemiecki, francuski, portugalski (Brazylia), japoński, arabski, rosyjski, koreański, włoski, niderlandzki, turecki i polski: łącznie 15 języków na telefonie i w aplikacji Windows. Aplikacje na Mac i Linux podążają za językiem systemu w 14 językach. Telefon używa języka systemu, a od Androida 13 Edgepad może mieć własny język w ustawieniach języka aplikacji. Windows używa swojego języka wyświetlania. Tłumacze: zobacz [docs/i18n/README.md](../i18n/README.md).
-
-## Bezpieczeństwo
-
-Połączyć się może tylko telefon sparowany z laptopem, a dostęp otrzymuje tylko telefon, któremu odpowiesz **Zaufaj**. Każdy zaufany telefon ma pełną kontrolę nad laptopem na poziomie klawiatury, więc ufaj wyłącznie własnym urządzeniom. Opcjonalny PIN, ustawiany wyłącznie na laptopie, dodaje blokadę chroniącą przed zgadywaniem. Nie ma serwera, konta ani telemetrii. Każde uprawnienie, przepływ danych i host internetowy są wymienione w [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md). Granice bezpieczeństwa i znane ograniczenia opisuje [SECURITY.md](../../SECURITY.md) (luki zgłaszaj prywatnie zgodnie z tamtejszą instrukcją); poziomy i PIN wyjaśnia [przewodnik użytkownika](../USER-GUIDE.md#security-levels-and-the-pin).
-
-## Rozwój
+<details>
+<summary><b>Rozwój</b></summary>
 
 Potrzebujesz JDK 17 i Android SDK dla telefonu, .NET SDK wskazanego w `global.json` dla Windows i Linuxa, komputera Mac z Xcode dla aplikacji Mac, Node 26.15.1 lub nowszego dla strony internetowej oraz PowerShell 7 dla bramek sprawdzających. Zainstaluj tylko to, czego wymaga zmieniana przez Ciebie część. Jedno polecenie sprawdza wszystko, co może uruchomić:
 
@@ -271,16 +273,30 @@ pwsh scripts/check.ps1                  # formats in place, then checks everythi
 pwsh scripts/check.ps1 -Ci              # what CI runs: fails on unformatted code instead of fixing it
 ```
 
-Układ repozytorium, bramki dla poszczególnych aplikacji, sposób uruchamiania lokalnego i zakres testów znajdziesz w [docs/DEVELOPING.md](../DEVELOPING.md); jak wysłać poprawkę, opisuje [CONTRIBUTING.md](../../CONTRIBUTING.md).
+Wydania są budowane i publikowane przez opiekuna projektu; [CHANGELOG.md](../../CHANGELOG.md) wymienia zmiany w każdym z nich.
+
+</details>
+
+## Dokumentacja
+
+- [docs/USER-GUIDE.md](../USER-GUIDE.md)
+- [docs/ARCHITECTURE.md](../ARCHITECTURE.md)
+- [docs/PROTOCOL.md](../PROTOCOL.md)
+- [docs/DEVELOPING.md](../DEVELOPING.md)
+- [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)
+- [getedgepad.com/docs](https://getedgepad.com/docs)
+
+## Bezpieczeństwo
+
+Połączyć się może tylko telefon sparowany z laptopem, a dostęp otrzymuje tylko telefon, któremu odpowiesz **Zaufaj**. Każdy zaufany telefon ma pełną kontrolę nad laptopem na poziomie klawiatury, więc ufaj wyłącznie własnym urządzeniom. Opcjonalny PIN, ustawiany wyłącznie na laptopie, dodaje blokadę chroniącą przed zgadywaniem. Nie ma serwera, konta ani telemetrii. Każde uprawnienie, przepływ danych i host internetowy są wymienione w [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md). Granice bezpieczeństwa i znane ograniczenia opisuje [SECURITY.md](../../SECURITY.md) (luki zgłaszaj prywatnie zgodnie z tamtejszą instrukcją); poziomy i PIN wyjaśnia [przewodnik użytkownika](../USER-GUIDE.md#security-levels-and-the-pin).
 
 ## Wkład w projekt
 
 - **Błąd lub funkcja, której brakuje:** [otwórz zgłoszenie](https://github.com/akshit-bansal11/edgepad/issues/new/choose). Szablony zgłoszeń błędów i propozycji funkcji pytają o informacje potrzebne do działania. Otwórz zgłoszenie przed zaczęciem czegoś większego niż drobna poprawka, żeby można było omówić projekt, zanim powstanie kod.
 - **Luka bezpieczeństwa:** zgłoś ją prywatnie zgodnie z [SECURITY.md](../../SECURITY.md), nie w publicznym zgłoszeniu.
 - **Nieodpowiednie zachowanie:** każdego tutaj obowiązuje [kodeks postępowania](../../CODE_OF_CONDUCT.md), który opisuje też, jak prywatnie zgłosić jego naruszenie.
-- **Zmiana:** wprowadź ją na gałęzi swojego forka, uruchamiaj bramkę sprawdzającą aż przejdzie czysto, wypchnij gałąź do swojego forka i otwórz pull request do `main` tutaj. CI uruchamia bramkę dla każdej aplikacji przy każdym pull requeście oraz bramkę strony, gdy zmienia się strona lub dane testowe protokołu. Szczegóły (utrzymywanie spójności między aplikacjami, testy, opisy commitów i styl) zawiera [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
-Wydania są budowane i publikowane przez opiekuna projektu; [CHANGELOG.md](../../CHANGELOG.md) wymienia zmiany w każdym z nich.
+Układ repozytorium, bramki dla poszczególnych aplikacji, sposób uruchamiania lokalnego i zakres testów znajdziesz w [docs/DEVELOPING.md](../DEVELOPING.md); jak wysłać poprawkę, opisuje [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 ## Wsparcie
 
@@ -292,10 +308,6 @@ Edgepad jest darmowy i pozostanie darmowy. Jeśli Ci się przydaje i chcesz się
 
 Gwiazdka, zgłoszenie błędu albo polecenie aplikacji znajomemu pomagają równie mocno. Pytania, pomysły i zdjęcia stanowisk są mile widziane na [serwerze Discord](https://discord.gg/3TmAEYzX5), a wszystko inne pod adresem [support@getedgepad.com](mailto:support@getedgepad.com).
 
-## Wzmianki
-
-[Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge) · [WINchester Channel na YouTube: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)
-
 ## Licencja
 
 [MIT](../../LICENSE).
@@ -303,11 +315,20 @@ Gwiazdka, zgłoszenie błędu albo polecenie aplikacji znajomemu pomagają równ
 ## Podziękowania
 
 - Podziękowania dla [@HaujetZhao](https://github.com/HaujetZhao) za prośbę o tłumaczenia ([#63](https://github.com/akshit-bansal11/edgepad/issues/63)) oraz o funkcję Wpisz tekst na powierzchni sterowania ([#65](https://github.com/akshit-bansal11/edgepad/issues/65)), opisane tak jasno, że łatwo było je wdrożyć, a także za powyższą opinię.
+
+<details>
+<summary><b>Licencje stron trzecich i znaki towarowe</b></summary>
+
 - Ikony aplikacji na telefon są autorskimi ikonami Edgepad (siatka 24 px, grubość kreski 1,5, zaokrąglone końce). Ikony aplikacji desktopowych pochodzą z [Lucide](https://lucide.dev), ISC licence; kilka wziętych z Feather jest na licencji MIT. Aplikacje desktopowe rysują własne ścieżki Lucide, a tekst licencji jest dołączany do pliku exe obok ikon. Plik APK również go zawiera jako `assets/licenses/Lucide-LICENSE.txt`, ponieważ nuta w logo aplikacji wciąż pochodzi z Lucide.
 - Krój pisma to [Lato](https://www.latofonts.com) autorstwa Łukasza Dziedzica, SIL Open Font License 1.1. Obie aplikacje go dołączają, a jego licencja znajduje się w APK jako `assets/licenses/Lato-OFL.txt` oraz w pliku exe obok czcionek. Strona internetowa używa też do kodu czcionki [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) na tej samej licencji.
 - Logo odtwarzaczy multimedialnych (Spotify, Netflix, YouTube i pozostałych w `android/app/src/main/res/raw`) są znakami towarowymi ich właścicieli. Telefon pokazuje je wyłącznie po to, by wskazać, która aplikacja odtwarza dźwięk na laptopie; nie oznacza to poparcia ani powiązania z żadnym z nich. Pliki SVG dostarczył opiekun projektu i są rysowane w oryginalnej postaci.
 - Aplikacja Windows korzysta z [NAudio](https://github.com/naudio/NAudio) (MIT), `System.Management` i [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT); aplikacja Linux korzysta z [Avalonia](https://avaloniaui.net), Avalonia.Desktop i Avalonia.Themes.Fluent (12.2.1, MIT) oraz Tmds.DBus.Protocol (0.95.2, MIT), przy czym każda licencja jest odczytywana z pliku nuspec pakietu; Avalonia wnosi też SkiaSharp (3.119.4) i HarfBuzzSharp (8.3.1.3) wraz z ich pakietami `NativeAssets.Linux` (MIT), których biblioteki natywne są dołączane do aplikacji Linux i kompilują w sobie Skia, HarfBuzz, FreeType, libpng, zlib oraz inny kod na własnych licencjach wymienionych w plikach `THIRD-PARTY-NOTICES.txt` tych pakietów; aplikacja na telefon używa [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0). Informacje prawne każdego pakietu dołączonego do aplikacji desktopowych oraz środowiska uruchomieniowego .NET są generowane podczas kompilacji przez `scripts/notices.sh`: osadzane w pliku exe jako `THIRD-PARTY-NOTICES.txt`, a w archiwum Linuxa w katalogu `licenses/`. [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) instaluje się osobno i nie jest rozpowszechniany razem z Edgepad.
 
-## Historia gwiazdek
+</details>
+
+<details>
+<summary><b>Historia gwiazdek</b></summary>
 
 [![Wykres historii gwiazdek](https://api.star-history.com/svg?repos=akshit-bansal11/edgepad&type=Date)](https://star-history.com/#akshit-bansal11/edgepad&Date)
+
+</details>

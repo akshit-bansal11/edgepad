@@ -20,25 +20,6 @@
 
 <p align="center"><a href="https://getedgepad.com/#demo"><img src="../../assets/demo-poster.jpg" width="880" alt="Edgepadのデモ：ノートPCのトラックパッド、ダイヤル、コントロールとして使うスマホ。Webサイトで動画をご覧いただけます。"></a></p>
 
-## 目次
-
-- [Edgepadを選ぶ理由](#edgepadを選ぶ理由)
-- [主な機能](#主な機能)
-- [開発者のデスク環境](#開発者のデスク環境)
-- [ユーザーの声](#ユーザーの声)
-- [インストール](#インストール)
-- [クイックスタート](#クイックスタート)
-- [仕組み](#仕組み)
-- [オプション機能](#オプション機能)
-- [対応言語](#対応言語)
-- [セキュリティ](#セキュリティ)
-- [開発](#開発)
-- [コントリビュート](#コントリビュート)
-- [サポート](#サポート)
-- [ライセンス](#ライセンス)
-- [クレジット](#クレジット)
-- [スター履歴](#スター履歴)
-
 ## Edgepadを選ぶ理由
 
 Edgepadは、テレビにつないだときやデスクのドックに置いたとき、あるいはマウスのレシーバーが届かない場所に置いたときなど、ノートPCが手元ではなく部屋の離れた場所にある場面を想定しています。よくある選択肢は、メディアキーしか送れないリモコンアプリか、音量を変えるだけでも画面全体をストリーミングしてアカウントやネットワークの往復を必要とするリモートデスクトップアプリです。Edgepadはそのどちらでもありません。ヘッドセットと同じようにスマホとノートPCを一度ペアリングすれば、あとは直接通信します。アカウントも仲介サービスも不要で、Bluetooth接続ならWi-Fiすら要りません。その代わりBluetooth特有の制約として、両方の端末にBluetoothが必要で、別の部屋やインターネット越しには届きません。Wi-FiおよびUSB接続は任意で、オンにするまでオフのままで、ワンタイムコードを使います。
@@ -47,6 +28,17 @@ Edgepadは、テレビにつないだときやデスクのドックに置いた�
 > **Mac版とLinux版はまだテスト中です。ご自身の責任でお使いください。** 実機のノートPCで動作を確認できているのはWindows版です。Mac版はCIでコンパイルとユニットテストを行っていますが、Linux版はLinuxノートPC上での動作をまだ確認できていません。粗い部分が残っている可能性があるため、見つけた不具合はぜひ報告してください。
 
 ## 主な機能
+
+- **操作画面:** コーナーのダイヤル · トラックパッドとジェスチャー · メディア · 状態のリアルタイム反映
+- **コントロール:** キーボードと「テキストを入力」 · ゲームパッド · マクロ · 書き込みと署名 · キャプチャ
+- **共有:** 共有クリップボード · クリップボード履歴 · 共有 > Edgepad · ファイル送信 · アプリ内アップデート
+- **プレゼンテーションと操作:** プレゼンターとレーザーポインター · エアマウス · フローティングダイヤル · アプリ別プロファイル
+- **スマホ側:** 統計 · トラックパッド上のウィジェット · 電源 · クイック設定タイル · ノートPCの通知
+- **開発者向け（任意、接続するまでオフ）:** AI画面
+- **その他:** 15言語に対応 · Edgepadが使うもの · セキュリティレベル · ライト / ダーク、縦向き / 横向きに対応
+
+<details>
+<summary><b>すべての機能</b></summary>
 
 **操作画面**
 
@@ -99,7 +91,10 @@ Edgepadは、テレビにつないだときやデスクのドックに置いた�
 
 それぞれの詳細は[ユーザーガイド](../USER-GUIDE.md)にあります。
 
-## 開発者のデスク環境
+</details>
+
+<details>
+<summary><b>開発者のデスク環境</b></summary>
 
 Edgepadを開発しているデスクです。キーボードの溝に立てたスマホ1画面に、音量、再生中の曲、ノートPCの負荷、ネットワーク速度、AIの利用上限をまとめて表示しています。
 
@@ -109,11 +104,17 @@ Edgepadを開発しているデスクです。キーボードの溝に立てた�
 <img src="../../site/public/setup-screen.jpg" width="59%" alt="同じEdgepad画面のスクリーンショット。コーナーに音量35、ズーム、アプリ切り替え、ブラウザのタブのダイヤルがあり、中央に再生中の曲が表示されています。">
 </p>
 
-## ユーザーの声
+</details>
+
+## 実績
+
+**▶ [YouTubeのWINchester Channel："I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+**掲載実績:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
 ## インストール
 
@@ -138,7 +139,8 @@ Edgepadを開発しているデスクです。キーボードの溝に立てた�
 
 接続方法の詳細、Wi-FiやUSBでの接続、ノートPCがスマホに応答しないときの対処法は[ユーザーガイド](../USER-GUIDE.md)をご覧ください。
 
-## 仕組み
+<details>
+<summary><b>仕組み</b></summary>
 
 スマホはジェスチャーを認識して、小さな意味単位のフレーム（ポインターを移動、ボタンを押す、操作3を実行、操作部0を55に設定など）を送信します。各操作の内容はノートPC側が管理し、そのOS自身のAPIを使って実行したうえで、ダイヤルに実際の値を表示できるよう状態をスマホへ返します。既定の接続方式はペアリング済み端末間のBluetooth Classic RFCOMMです。任意のWi-Fi・USB接続は暗号化されており、ワンタイムのペアリングコードで開始します。
 
@@ -197,7 +199,12 @@ sequenceDiagram
 
 詳しくは、各アプリの構成・スレッド・信頼モデルをまとめた[docs/ARCHITECTURE.md](../ARCHITECTURE.md)、通信フォーマットを解説した[docs/PROTOCOL.md](../PROTOCOL.md)、および[オンラインドキュメント](https://getedgepad.com/docs)をご覧ください。
 
-## オプション機能
+</details>
+
+<a id="オプション機能"></a>
+
+<details>
+<summary><b>オプション機能</b></summary>
 
 以下の機能を使わなくても、前述の動作はすべて利用できます。必要なときだけオンにして使う機能で、既定ではすべてオフです。ノートPCアプリのメニューを開き、**連携…**を選んでください。何かが事前にインストールされている前提はありません。
 
@@ -254,15 +261,10 @@ OpenCodeを接続する手順：
 
 Edgepadをアンインストールする前に、連携ウィンドウで各AIツールの**切断**を押してください。そのままアンインストールすると、各ツール側に設定の残骸が残ります。
 
-## 対応言語
+</details>
 
-Edgepadは、英語に加えて簡体字中国語、スペイン語、ヒンディー語、ドイツ語、フランス語、ポルトガル語（ブラジル）、日本語、アラビア語、ロシア語、韓国語、イタリア語、オランダ語、トルコ語、ポーランド語に対応しています。スマホ版とWindows版は計15言語、Mac版とLinux版はシステム言語に合わせて14言語で表示されます。スマホ版はシステム言語に従い、Android 13以降ではAndroidのアプリ別言語設定でEdgepad専用の言語を指定できます。Windows版はWindowsの表示言語に従います。翻訳に協力したい方は[docs/i18n/README.md](../i18n/README.md)をご覧ください。
-
-## セキュリティ
-
-接続できるのはノートPCとペアリング済みのスマホだけで、さらに**信頼する**と応答したスマホのみが許可されます。信頼済みのスマホはノートPCに対してキーボードと同等の完全な操作権限を持つため、ご自身のスマホだけを信頼してください。ノートPC側だけで設定できる任意のPINを有効にすると、総当たりに対するロックアウトも加わります。サーバーもアカウントもテレメトリもありません。すべての権限、データの流れ、通信先のホストは[docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)にまとめています。境界と既知の制限については[SECURITY.md](../../SECURITY.md)をご覧ください（脆弱性は同ファイルの案内に沿って非公開で報告してください）。セキュリティレベルとPINの仕組みは[ユーザーガイド](../USER-GUIDE.md#security-levels-and-the-pin)で説明しています。
-
-## 開発
+<details>
+<summary><b>開発</b></summary>
 
 スマホ版にはJDK 17とAndroid SDK、Windows版とLinux版には`global.json`で指定された.NET SDK、Mac版にはXcode入りのMac、WebサイトにはNode 26.15.1以降、チェックゲートにはPowerShell 7が必要です。変更する対象に必要なものだけインストールすれば構いません。次のコマンド1つで、実行可能なチェックをすべて確認できます。
 
@@ -271,16 +273,30 @@ pwsh scripts/check.ps1                  # formats in place, then checks everythi
 pwsh scripts/check.ps1 -Ci              # what CI runs: fails on unformatted code instead of fixing it
 ```
 
-リポジトリ構成、アプリごとのチェックゲート、ローカルでの実行方法、テストの対象範囲は[docs/DEVELOPING.md](../DEVELOPING.md)にあります。変更を送る手順は[CONTRIBUTING.md](../../CONTRIBUTING.md)をご覧ください。
+リリースのビルドと公開はメンテナーが行います。各リリースの変更内容は[CHANGELOG.md](../../CHANGELOG.md)にまとめています。
+
+</details>
+
+## ドキュメント
+
+- [docs/USER-GUIDE.md](../USER-GUIDE.md)
+- [docs/ARCHITECTURE.md](../ARCHITECTURE.md)
+- [docs/PROTOCOL.md](../PROTOCOL.md)
+- [docs/DEVELOPING.md](../DEVELOPING.md)
+- [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)
+- [getedgepad.com/docs](https://getedgepad.com/docs)
+
+## セキュリティ
+
+接続できるのはノートPCとペアリング済みのスマホだけで、さらに**信頼する**と応答したスマホのみが許可されます。信頼済みのスマホはノートPCに対してキーボードと同等の完全な操作権限を持つため、ご自身のスマホだけを信頼してください。ノートPC側だけで設定できる任意のPINを有効にすると、総当たりに対するロックアウトも加わります。サーバーもアカウントもテレメトリもありません。すべての権限、データの流れ、通信先のホストは[docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)にまとめています。境界と既知の制限については[SECURITY.md](../../SECURITY.md)をご覧ください（脆弱性は同ファイルの案内に沿って非公開で報告してください）。セキュリティレベルとPINの仕組みは[ユーザーガイド](../USER-GUIDE.md#security-levels-and-the-pin)で説明しています。
 
 ## コントリビュート
 
 - **バグや機能要望：** [Issueを作成](https://github.com/akshit-bansal11/edgepad/issues/new/choose)してください。バグ報告と機能リクエストのテンプレートに、対応に必要な情報が含まれています。単純な修正を超える作業を始める場合は、コードを書く前に設計を相談できるよう、まずIssueを立ててください。
 - **セキュリティの脆弱性：** 公開Issueではなく、[SECURITY.md](../../SECURITY.md)の手順に沿って非公開で報告してください。
 - **不適切な行為：** このプロジェクトの参加者は全員[行動規範](../../CODE_OF_CONDUCT.md)に従います。違反を非公開で報告する方法も同ファイルに記載されています。
-- **変更の提案：** フォークしたリポジトリのブランチで変更を行い、チェックゲートが通るまで確認してからフォークへプッシュし、このリポジトリの`main`に対してプルリクエストを開いてください。CIはすべてのプルリクエストで各アプリのチェックゲートを実行し、Webサイトやプロトコルのフィクスチャに変更があればサイト側のチェックゲートも実行します。アプリ間の整合性の保ち方、テスト、コミットメッセージ、スタイルなどの詳細は[CONTRIBUTING.md](../../CONTRIBUTING.md)にあります。
 
-リリースのビルドと公開はメンテナーが行います。各リリースの変更内容は[CHANGELOG.md](../../CHANGELOG.md)にまとめています。
+リポジトリ構成、アプリごとのチェックゲート、ローカルでの実行方法、テストの対象範囲は[docs/DEVELOPING.md](../DEVELOPING.md)にあります。変更を送る手順は[CONTRIBUTING.md](../../CONTRIBUTING.md)をご覧ください。
 
 ## サポート
 
@@ -292,10 +308,6 @@ Edgepadは無料で、これからも無料のままです。役に立ったと�
 
 スターを付けること、バグを報告すること、誰かに紹介することも同じくらい大きな助けになります。質問やアイデア、デスク環境の共有は[Discordサーバー](https://discord.gg/3TmAEYzX5)へ、そのほかの連絡は[support@getedgepad.com](mailto:support@getedgepad.com)へお寄せください。
 
-## 掲載実績
-
-[Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge) · [YouTubeのWINchester Channel："I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)
-
 ## ライセンス
 
 [MIT](../../LICENSE)
@@ -303,11 +315,20 @@ Edgepadは無料で、これからも無料のままです。役に立ったと�
 ## クレジット
 
 - [@HaujetZhao](https://github.com/HaujetZhao)さんに感謝します。翻訳の要望（[#63](https://github.com/akshit-bansal11/edgepad/issues/63)）と操作画面上の「テキストを入力」の提案（[#65](https://github.com/akshit-bansal11/edgepad/issues/65)）はいずれも非常に明確に整理されており、スムーズに実装できました。上記のレビューも寄せてくださっています。
+
+<details>
+<summary><b>サードパーティのライセンスと商標</b></summary>
+
 - スマホアプリのアイコンはEdgepad用に描いたオリジナルです（24pxグリッド、線幅1.5、丸キャップ）。デスクトップアプリのアイコンには[Lucide](https://lucide.dev)（ISCライセンス）を使用しており、一部Feather由来のものはMITライセンスです。デスクトップアプリはLucideのパスを直接描画し、ライセンス本文はアイコンとあわせてexe内に同梱されます。アプリロゴの音符は現在もLucideのものを使っているため、APKにも`assets/licenses/Lucide-LICENSE.txt`として収録しています。
 - 書体にはŁukasz Dziedzic氏による[Lato](https://www.latofonts.com)（SIL Open Font License 1.1）を使用しています。どちらのアプリにも同梱しており、ライセンス本文はAPK内の`assets/licenses/Lato-OFL.txt`およびexe内のフォントと同じ場所に収録しています。Webサイトのコード表示にも同じライセンスの[JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)を使っています。
 - メディアプレーヤーのロゴ（`android/app/src/main/res/raw`内のSpotify、Netflix、YouTubeなど）は各所有者の商標です。スマホ上での表示はノートPCで再生中のアプリを示すためだけのものであり、いずれの企業・サービスからの推奨や提携も意味しません。SVGファイルはメンテナーから提供されたもので、そのまま描画しています。
 - Windowsアプリは[NAudio](https://github.com/naudio/NAudio)（MIT）、`System.Management`、[Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET)（MIT）を使用しています。Linuxアプリは[Avalonia](https://avaloniaui.net)、Avalonia.Desktop、Avalonia.Themes.Fluent（12.2.1、MIT）、Tmds.DBus.Protocol（0.95.2、MIT）を使用しており、各ライセンスはパッケージのnuspecから確認しています。さらにAvalonia経由でSkiaSharp（3.119.4）とHarfBuzzSharp（8.3.1.3）およびそれぞれの`NativeAssets.Linux`パッケージ（MIT）が取り込まれ、これらのネイティブライブラリがLinuxアプリに同梱されます。そこにはSkia、HarfBuzz、FreeType、libpng、zlibほか各ライセンスに従うコードが含まれ、該当パッケージの`THIRD-PARTY-NOTICES.txt`に記載されています。スマホアプリは[AndroidSVG](https://github.com/BigBadaboom/androidsvg)（Apache 2.0）を使用しています。各デスクトップアプリが同梱する全パッケージおよび.NETランタイムの通知文は、ビルド時に`scripts/notices.sh`によって書き出され、exe内には`THIRD-PARTY-NOTICES.txt`として埋め込まれ、Linuxアーカイブでは`licenses/`配下に配置されます。[ViGEmBus](https://github.com/nefarius/ViGEmBus)（BSD 3-Clause）は別途インストールする必要があり、Edgepadには同梱されません。
 
-## スター履歴
+</details>
+
+<details>
+<summary><b>スター履歴</b></summary>
 
 [![スター履歴グラフ](https://api.star-history.com/svg?repos=akshit-bansal11/edgepad&type=Date)](https://star-history.com/#akshit-bansal11/edgepad&Date)
+
+</details>

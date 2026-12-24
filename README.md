@@ -18,25 +18,6 @@
 
 <p align="center"><a href="https://getedgepad.com/#demo"><img src="assets/demo-poster.jpg" width="880" alt="The Edgepad demo: a phone as a trackpad, dials and controls for a laptop. Watch it on the website."></a></p>
 
-## Contents
-
-- [Why Edgepad](#why-edgepad)
-- [Features](#features)
-- [Developer's setup](#developers-setup)
-- [What people say](#what-people-say)
-- [Install](#install)
-- [Quick start](#quick-start)
-- [How it works](#how-it-works)
-- [Optional extras](#optional-extras)
-- [Languages](#languages)
-- [Security](#security)
-- [Develop](#develop)
-- [Contributing](#contributing)
-- [Support](#support)
-- [License](#license)
-- [Credits](#credits)
-- [Star history](#star-history)
-
 ## Why Edgepad
 
 It is for the times the laptop is across the room rather than under your hands: plugged into a television, docked on a desk you are not sitting at, parked somewhere a mouse dongle will not reach. The alternatives are a remote app that only sends media keys, or a remote-desktop app that streams the whole screen and wants an account and a network round trip to change the volume. Edgepad is neither. The phone and the laptop pair once, the way a headset does, and after that they talk directly: no account, no service in between, and over Bluetooth no Wi-Fi at all. The cost is Bluetooth's own: both ends need it, and it does not reach another room or the internet. Wi-Fi and USB connections are optional, off until you turn them on, and use a one-time code.
@@ -45,6 +26,17 @@ It is for the times the laptop is across the room rather than under your hands: 
 > **Mac and Linux are still in testing. Please use them at your own risk.** The Windows app is the one that has been run on a real laptop; the Mac app has been compiled and unit-tested in CI, and the Linux app has not been seen working on a Linux laptop yet. Expect rough edges, and report what you find.
 
 ## Features
+
+- **The control surface:** Corner rulers · Trackpad and gestures · Media · Live state
+- **Controls:** Keyboard and Type text · Gamepad · Macros · Annotate and sign · Capture
+- **Sharing:** Shared clipboard · Clipboard history · Share > Edgepad · Send files · Update in place
+- **Presenting and moving:** Presenter and laser pointer · Air mouse · Floating dials · App profiles
+- **On the phone:** Stats · Trackpad widgets · Power · Quick Settings tile · Laptop notifications
+- **For developers (optional, off until connected):** AI screen
+- **And:** 15 languages · What Edgepad uses · Security levels · Light or dark, upright or sideways
+
+<details>
+<summary><b>All features</b></summary>
 
 **The control surface**
 
@@ -97,7 +89,10 @@ It is for the times the laptop is across the room rather than under your hands: 
 
 Details of each are in the [user guide](docs/USER-GUIDE.md).
 
-## Developer's setup
+</details>
+
+<details>
+<summary><b>Developer's setup</b></summary>
 
 The desk Edgepad is built at. The phone stands in the keyboard's slot with the volume, the track playing, the laptop's load, its network speed and AI usage limits on one screen.
 
@@ -107,11 +102,17 @@ The desk Edgepad is built at. The phone stands in the keyboard's slot with the v
 <img src="site/public/setup-screen.jpg" width="59%" alt="A screenshot of the same Edgepad screen: volume 35, zoom, apps and tabs dials in the corners, and a song playing in the middle.">
 </p>
 
-## What people say
+</details>
+
+## Proof
+
+**▶ [WINchester Channel on YouTube: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+**Featured on:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
 ## Install
 
@@ -136,7 +137,8 @@ Releases also carry `SHA256SUMS.txt`, and `gh attestation verify <file> --repo a
 
 More on connecting, Wi-Fi and USB, and what to do when the laptop ignores the phone is in the [user guide](docs/USER-GUIDE.md).
 
-## How it works
+<details>
+<summary><b>How it works</b></summary>
 
 The phone recognises gestures and sends small semantic frames (move the pointer, press a button, run action 3, set control 0 to 55). The laptop owns the table of what each action does and carries it out with the platform's own APIs, then reports its state back so the dials show real values. The default link is Bluetooth Classic RFCOMM between two already-paired devices; the optional Wi-Fi or USB link is encrypted and starts with a one-time pairing code.
 
@@ -195,7 +197,12 @@ sequenceDiagram
 
 Read more: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the apps, their threads and the trust model, [docs/PROTOCOL.md](docs/PROTOCOL.md) for the wire format, and the [online documentation](https://getedgepad.com/docs).
 
-## Optional extras
+</details>
+
+<a id="optional-extras"></a>
+
+<details>
+<summary><b>Optional extras</b></summary>
 
 Edgepad does everything above without these. They are here if you want them, and each one is off until you turn it on. In the laptop app, open the menu and choose **Integrations…**. Nothing is assumed to be installed.
 
@@ -252,15 +259,10 @@ Connect OpenCode:
 
 Before you uninstall Edgepad, press **Disconnect** for each AI tool in the Integrations window. Otherwise a leftover entry stays in each tool.
 
-## Languages
+</details>
 
-Edgepad speaks English plus Simplified Chinese, Spanish, Hindi, German, French, Portuguese (Brazil), Japanese, Arabic, Russian, Korean, Italian, Dutch, Turkish and Polish: 15 in all, on the phone app and the Windows app. The Mac and Linux apps follow the system language in 14 languages. The phone follows the system language, and on Android 13 and later Edgepad can have its own language in Android's per-app language settings. Windows follows its display language. Translators: see [docs/i18n/README.md](docs/i18n/README.md).
-
-## Security
-
-Only a phone that is paired with the laptop can connect, and only a phone you answer **Trust** for is admitted. Every trusted phone has full keyboard-level control of the laptop, so trust only your own. An optional PIN, set on the laptop only, adds a lock-out against guessing. There is no server, no account and no telemetry. Every permission, data flow and internet host is listed in [docs/DATA-AND-PERMISSIONS.md](docs/DATA-AND-PERMISSIONS.md). The boundaries and the known limits are in [SECURITY.md](SECURITY.md) (report a hole privately, as it describes); the levels and the PIN are explained in the [user guide](docs/USER-GUIDE.md#security-levels-and-the-pin).
-
-## Develop
+<details>
+<summary><b>Develop</b></summary>
 
 You need JDK 17 and the Android SDK for the phone, the .NET SDK pinned in `global.json` for Windows and Linux, a Mac with Xcode for the Mac app, Node 26.15.1 or later for the site, and PowerShell 7 for the gate. Install only what the part you are changing needs. One command checks everything it can run:
 
@@ -269,16 +271,30 @@ pwsh scripts/check.ps1                  # formats in place, then checks everythi
 pwsh scripts/check.ps1 -Ci              # what CI runs: fails on unformatted code instead of fixing it
 ```
 
-The repository layout, per-app gates, how to run it locally and what the tests cover are in [docs/DEVELOPING.md](docs/DEVELOPING.md); how to send a change back is in [CONTRIBUTING.md](CONTRIBUTING.md).
+Releases are built and published by the maintainer; [CHANGELOG.md](CHANGELOG.md) lists what each one changed.
+
+</details>
+
+## Documentation
+
+- [docs/USER-GUIDE.md](docs/USER-GUIDE.md)
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- [docs/PROTOCOL.md](docs/PROTOCOL.md)
+- [docs/DEVELOPING.md](docs/DEVELOPING.md)
+- [docs/DATA-AND-PERMISSIONS.md](docs/DATA-AND-PERMISSIONS.md)
+- [getedgepad.com/docs](https://getedgepad.com/docs)
+
+## Security
+
+Only a phone that is paired with the laptop can connect, and only a phone you answer **Trust** for is admitted. Every trusted phone has full keyboard-level control of the laptop, so trust only your own. An optional PIN, set on the laptop only, adds a lock-out against guessing. There is no server, no account and no telemetry. Every permission, data flow and internet host is listed in [docs/DATA-AND-PERMISSIONS.md](docs/DATA-AND-PERMISSIONS.md). The boundaries and the known limits are in [SECURITY.md](SECURITY.md) (report a hole privately, as it describes); the levels and the PIN are explained in the [user guide](docs/USER-GUIDE.md#security-levels-and-the-pin).
 
 ## Contributing
 
 - **A bug, or something Edgepad should do:** [open an issue](https://github.com/akshit-bansal11/edgepad/issues/new/choose). The bug report and feature request templates ask for what is needed to act on it. Open one before starting anything bigger than a fix, so the design can be talked through before code exists.
 - **A security hole:** report it privately, as [SECURITY.md](SECURITY.md) describes, not in a public issue.
 - **Someone behaving badly:** everyone here is held to the [code of conduct](CODE_OF_CONDUCT.md), and it says how to report a breach privately.
-- **A change:** make it on a branch of your fork, run the gate until it is clean, push the branch to your fork and open a pull request against `main` here. CI runs the gate on every app for every pull request, and the site's gate when the site or the protocol fixtures change. [CONTRIBUTING.md](CONTRIBUTING.md) has the details: keeping the apps in step, tests, commit messages and style.
 
-Releases are built and published by the maintainer; [CHANGELOG.md](CHANGELOG.md) lists what each one changed.
+The repository layout, per-app gates, how to run it locally and what the tests cover are in [docs/DEVELOPING.md](docs/DEVELOPING.md); how to send a change back is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Support
 
@@ -290,10 +306,6 @@ Edgepad is free and stays free. If it is useful to you and you would like to say
 
 A star, a bug report or telling someone about it helps as much. Questions, ideas and setups are welcome on the [Discord server](https://discord.gg/3TmAEYzX5), and anything else at [support@getedgepad.com](mailto:support@getedgepad.com).
 
-## Featured on
-
-[Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge) · [WINchester Channel on YouTube: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)
-
 ## License
 
 [MIT](LICENSE).
@@ -301,11 +313,20 @@ A star, a bug report or telling someone about it helps as much. Questions, ideas
 ## Credits
 
 - Thanks to [@HaujetZhao](https://github.com/HaujetZhao) for asking for the translations ([#63](https://github.com/akshit-bansal11/edgepad/issues/63)) and for Type text on the control surface ([#65](https://github.com/akshit-bansal11/edgepad/issues/65)), both laid out so clearly they were straightforward to build, and for the review above.
+
+<details>
+<summary><b>Third-party licences and trademarks</b></summary>
+
 - The phone app's icons are Edgepad's own, drawn for it (24 px grid, 1.5 stroke, round caps). The desktop apps' icons are [Lucide](https://lucide.dev), ISC licence; the few that came from Feather are MIT. The desktop apps draw Lucide's own paths, and the licence text ships inside the exe beside the icons. The APK also carries it as `assets/licenses/Lucide-LICENSE.txt`, because the app logo's music note is still Lucide's.
 - The typeface is [Lato](https://www.latofonts.com), by Łukasz Dziedzic, SIL Open Font License 1.1. Both apps bundle it, and its licence ships inside the APK as `assets/licenses/Lato-OFL.txt` and inside the exe beside the fonts. The website also sets code in [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono), under the same licence.
 - The media players' logos (Spotify, Netflix, YouTube and the rest, in `android/app/src/main/res/raw`) are trademarks of their owners. The phone shows one only to say which app is playing on the laptop; that implies no endorsement by, or affiliation with, any of them. The SVG files were supplied by the maintainer and are drawn as supplied.
 - The Windows app uses [NAudio](https://github.com/naudio/NAudio) (MIT), `System.Management` and [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET) (MIT); the Linux app uses [Avalonia](https://avaloniaui.net), Avalonia.Desktop and Avalonia.Themes.Fluent (12.2.1, MIT) and Tmds.DBus.Protocol (0.95.2, MIT), each licence read from the package's nuspec; Avalonia also brings SkiaSharp (3.119.4) and HarfBuzzSharp (8.3.1.3) with their `NativeAssets.Linux` packages (MIT), whose native libraries are bundled into the Linux app and compile in Skia, HarfBuzz, FreeType, libpng, zlib and other code under its own licences, listed in those packages' `THIRD-PARTY-NOTICES.txt`; the phone app uses [AndroidSVG](https://github.com/BigBadaboom/androidsvg) (Apache 2.0). The notices of every package each desktop app bundles, and of the .NET runtime, are written by `scripts/notices.sh` at build time: embedded in the exe as `THIRD-PARTY-NOTICES.txt`, and in the Linux archive under `licenses/`. [ViGEmBus](https://github.com/nefarius/ViGEmBus) (BSD 3-Clause) is a separate install and is not distributed with Edgepad.
 
-## Star history
+</details>
+
+<details>
+<summary><b>Star history</b></summary>
 
 [![Star History Chart](https://api.star-history.com/svg?repos=akshit-bansal11/edgepad&type=Date)](https://star-history.com/#akshit-bansal11/edgepad&Date)
+
+</details>

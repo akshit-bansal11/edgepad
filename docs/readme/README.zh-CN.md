@@ -20,25 +20,6 @@
 
 <p align="center"><a href="https://getedgepad.com/#demo"><img src="../../assets/demo-poster.jpg" width="880" alt="Edgepad 演示：把手机当作电脑的触控板、标尺和控制面板。点击前往网站观看。"></a></p>
 
-## 目录
-
-- [为什么选 Edgepad](#为什么选-edgepad)
-- [功能](#功能)
-- [开发者的桌面配置](#开发者的桌面配置)
-- [用户评价](#用户评价)
-- [安装](#安装)
-- [快速开始](#快速开始)
-- [工作原理](#工作原理)
-- [可选扩展](#可选扩展)
-- [语言](#语言)
-- [安全](#安全)
-- [开发](#开发)
-- [参与贡献](#参与贡献)
-- [支持](#支持)
-- [许可证](#许可证)
-- [致谢](#致谢)
-- [星标历史](#星标历史)
-
 ## 为什么选 Edgepad
 
 Edgepad 适合电脑不在手边、而在房间另一头的场景：连在电视上、插在没坐人的书桌底座上，或者放在鼠标接收器够不到的地方。同类工具往往要么只是发发媒体键的遥控器，要么是把整个屏幕串流过来的远程桌面软件，连调个音量都要登录账号、走一趟网络。Edgepad 两者都不是。手机和电脑像蓝牙耳机一样配对一次，之后就直连通信：无需账号、没有中转服务，走蓝牙时甚至完全不需要 Wi-Fi。蓝牙本身的限制也在所难免：两端都得有蓝牙，也穿不了另一个房间或走互联网。Wi-Fi 和 USB 连接为可选项，默认关闭，开启后通过一次性配对码建立连接。
@@ -47,6 +28,17 @@ Edgepad 适合电脑不在手边、而在房间另一头的场景：连在电视
 > **Mac 和 Linux 版本仍在测试中，请自行评估风险后使用。**目前只有 Windows 应用在真实电脑上实际运行过；Mac 应用在 CI 中完成了编译和单元测试，Linux 应用尚未在真实 Linux 电脑上验证过运行效果。可能会遇到一些不完善的地方，欢迎反馈你发现的问题。
 
 ## 功能
+
+- **操控区:** 边角标尺 · 触控板与手势 · 媒体 · 实时状态
+- **控制:** 键盘与输入文字 · 手柄 · 宏 · 标注与签名 · 截取
+- **共享:** 共享剪贴板 · 剪贴板历史记录 · 分享 > Edgepad · 发送文件 · 就地更新
+- **演示与移动操控:** 演示器与激光笔 · 空中鼠标 · 悬浮转盘 · 应用配置
+- **在手机上:** 统计 · 触控板小组件 · 电源 · 快捷设置磁贴 · 电脑通知
+- **面向开发者（可选，连接后才开启）:** AI 界面
+- **此外还有:** Edgepad 的用途 · 安全级别 · 浅色或深色、竖屏或横屏
+
+<details>
+<summary><b>全部功能</b></summary>
 
 **操控区**
 
@@ -99,7 +91,10 @@ Edgepad 适合电脑不在手边、而在房间另一头的场景：连在电视
 
 各项功能的详细说明见[使用指南](../USER-GUIDE.md)。
 
-## 开发者的桌面配置
+</details>
+
+<details>
+<summary><b>开发者的桌面配置</b></summary>
 
 这就是开发 Edgepad 的书桌。手机立在键盘上方的卡槽里，音量、正在播放的曲目、电脑负载、网速和 AI 用量上限都显示在同一块屏幕上。
 
@@ -109,11 +104,17 @@ Edgepad 适合电脑不在手边、而在房间另一头的场景：连在电视
 <img src="../../site/public/setup-screen.jpg" width="59%" alt="同一个 Edgepad 界面的截图：边角有音量 35、缩放、应用和标签标尺，中间正在播放歌曲。">
 </p>
 
-## 用户评价
+</details>
+
+## 实证
+
+**▶ [WINchester Channel（YouTube）："I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+**媒体与平台收录:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
 ## 安装
 
@@ -138,7 +139,8 @@ Edgepad 适合电脑不在手边、而在房间另一头的场景：连在电视
 
 关于连接、Wi-Fi 和 USB 以及电脑没有响应手机时的排查方法，详见[使用指南](../USER-GUIDE.md)。
 
-## 工作原理
+<details>
+<summary><b>工作原理</b></summary>
 
 手机识别手势后，发送简短的语义帧（移动指针、按下按钮、执行操作 3、把控件 0 设为 55）。电脑维护每项操作对应的动作表，调用系统原生 API 执行，再把状态回报给手机，让标尺显示真实数值。默认连接方式是两台已配对设备间的经典蓝牙 RFCOMM；可选的 Wi-Fi 或 USB 连接经过加密，并从一次性配对码开始建立。
 
@@ -197,7 +199,12 @@ sequenceDiagram
 
 延伸阅读：[docs/ARCHITECTURE.md](../ARCHITECTURE.md) 介绍了各应用架构、线程和信任模型；[docs/PROTOCOL.md](../PROTOCOL.md) 说明了通信格式；此外也可以查阅[在线文档](https://getedgepad.com/docs)。
 
-## 可选扩展
+</details>
+
+<a id="可选扩展"></a>
+
+<details>
+<summary><b>可选扩展</b></summary>
 
 没有这些扩展，Edgepad 也具备上述全部功能。你可以按需开启，每一项默认都是关闭状态。在电脑应用中打开菜单，选择**集成…**即可配置。Edgepad 不会假定你已经安装了任何依赖。
 
@@ -254,15 +261,10 @@ sequenceDiagram
 
 卸载 Edgepad 之前，请先在“集成”窗口中对每个 AI 工具点击**断开连接**，否则各工具的配置中会留下残留条目。
 
-## 语言
+</details>
 
-Edgepad 支持英语以及简体中文、西班牙语、印地语、德语、法语、葡萄牙语（巴西）、日语、阿拉伯语、俄语、韩语、意大利语、荷兰语、土耳其语和波兰语：手机应用和 Windows 应用共 15 种语言。Mac 和 Linux 应用跟随系统语言，支持 14 种语言。手机端默认跟随系统语言，在 Android 13 及更高版本上还可以在 Android 的应用专属语言设置中为 Edgepad 单独指定语言。Windows 端跟随 Windows 显示语言。译者请参阅 [docs/i18n/README.md](../i18n/README.md)。
-
-## 安全
-
-只有与电脑配对过的手机才能发起连接，也只有你点击**信任**的手机才会被允许接入。每部受信任的手机都拥有电脑完整的键盘级控制权限，因此请只信任你自己的手机。可选的 PIN 只能在电脑端设置，输错多次后会锁定以防暴力猜测。没有服务器、没有账号，也没有遥测。所有权限、数据流和互联网主机都列在 [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md) 中。安全边界与已知限制见 [SECURITY.md](../../SECURITY.md)（如发现漏洞，请按其中说明私下报告）；安全级别和 PIN 的说明见[使用指南](../USER-GUIDE.md#security-levels-and-the-pin)。
-
-## 开发
+<details>
+<summary><b>开发</b></summary>
 
 手机端需要 JDK 17 和 Android SDK，Windows 和 Linux 端需要 `global.json` 中指定的 .NET SDK，Mac 端需要装有 Xcode 的 Mac，网站需要 Node 26.15.1 或更高版本，检查脚本需要 PowerShell 7。只需安装你要修改的那部分所需的工具。一条命令即可运行所有可执行的检查：
 
@@ -271,16 +273,30 @@ pwsh scripts/check.ps1                  # formats in place, then checks everythi
 pwsh scripts/check.ps1 -Ci              # what CI runs: fails on unformatted code instead of fixing it
 ```
 
-仓库目录结构、各应用的检查项、本地运行方式和测试覆盖范围见 [docs/DEVELOPING.md](../DEVELOPING.md)；提交改动的方式见 [CONTRIBUTING.md](../../CONTRIBUTING.md)。
+正式版本由维护者构建和发布；各版本的变更内容见 [CHANGELOG.md](../../CHANGELOG.md)。
+
+</details>
+
+## 文档
+
+- [docs/USER-GUIDE.md](../USER-GUIDE.md)
+- [docs/ARCHITECTURE.md](../ARCHITECTURE.md)
+- [docs/PROTOCOL.md](../PROTOCOL.md)
+- [docs/DEVELOPING.md](../DEVELOPING.md)
+- [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)
+- [getedgepad.com/docs](https://getedgepad.com/docs)
+
+## 安全
+
+只有与电脑配对过的手机才能发起连接，也只有你点击**信任**的手机才会被允许接入。每部受信任的手机都拥有电脑完整的键盘级控制权限，因此请只信任你自己的手机。可选的 PIN 只能在电脑端设置，输错多次后会锁定以防暴力猜测。没有服务器、没有账号，也没有遥测。所有权限、数据流和互联网主机都列在 [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md) 中。安全边界与已知限制见 [SECURITY.md](../../SECURITY.md)（如发现漏洞，请按其中说明私下报告）；安全级别和 PIN 的说明见[使用指南](../USER-GUIDE.md#security-levels-and-the-pin)。
 
 ## 参与贡献
 
 - **反馈问题或提出新功能想法：**请[提交 Issue](https://github.com/akshit-bansal11/edgepad/issues/new/choose)。Bug 报告和功能请求模板会引导你补充处理所需的信息。如果改动规模超过小修小补，请先开 Issue 讨论方案再写代码。
 - **报告安全漏洞：**请按 [SECURITY.md](../../SECURITY.md) 的说明私下报告，不要发公开 Issue。
 - **举报不当行为：**所有参与者都需遵守[行为准则](../../CODE_OF_CONDUCT.md)，其中说明了如何私下举报违规行为。
-- **提交改动：**在你 fork 的仓库中新建分支，修改并运行检查脚本直到全部通过，将分支推送到你的 fork，再向本仓库的 `main` 发起 Pull Request。每次 Pull Request 时，CI 都会对所有应用运行检查，并在网站或协议测试夹具发生改动时运行网站的检查。保持各应用同步、测试、提交信息和代码风格等细节见 [CONTRIBUTING.md](../../CONTRIBUTING.md)。
 
-正式版本由维护者构建和发布；各版本的变更内容见 [CHANGELOG.md](../../CHANGELOG.md)。
+仓库目录结构、各应用的检查项、本地运行方式和测试覆盖范围见 [docs/DEVELOPING.md](../DEVELOPING.md)；提交改动的方式见 [CONTRIBUTING.md](../../CONTRIBUTING.md)。
 
 ## 支持
 
@@ -292,10 +308,6 @@ Edgepad 免费且会一直免费。如果它帮到了你，你想用资金表达
 
 点个星标、提交 Bug 报告，或把 Edgepad 推荐给别人，同样很有帮助。有问题、想法或想分享桌面配置，欢迎加入 [Discord 服务器](https://discord.gg/3TmAEYzX5)；其他事宜可发邮件至 [support@getedgepad.com](mailto:support@getedgepad.com)。
 
-## 媒体与平台收录
-
-[Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge) · [WINchester Channel（YouTube）："I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)
-
 ## 许可证
 
 [MIT](../../LICENSE)。
@@ -303,11 +315,20 @@ Edgepad 免费且会一直免费。如果它帮到了你，你想用资金表达
 ## 致谢
 
 - 感谢 [@HaujetZhao](https://github.com/HaujetZhao) 提出多语言翻译需求（[#63](https://github.com/akshit-bansal11/edgepad/issues/63)）以及在操控区加入“输入文字”的建议（[#65](https://github.com/akshit-bansal11/edgepad/issues/65)），两条建议都写得非常清晰，实现起来很顺畅；也感谢上面的用户评价。
+
+<details>
+<summary><b>第三方许可与商标</b></summary>
+
 - 手机应用的图标由 Edgepad 自行绘制（24 px 网格、1.5 描边、圆角端点）。桌面应用的图标来自 [Lucide](https://lucide.dev)（ISC 许可证）；其中少数来自 Feather（MIT）。桌面应用直接绘制 Lucide 的原始路径，许可证文本随图标一同打入 exe；由于应用标志里的音符仍来自 Lucide，APK 中也在 `assets/licenses/Lucide-LICENSE.txt` 附带了该许可证。
 - 字体为 Łukasz Dziedzic 设计的 [Lato](https://www.latofonts.com)（SIL Open Font License 1.1）。两端应用都内置了该字体，许可证分别随 APK 打入 `assets/licenses/Lato-OFL.txt`，并随字体打入 exe。网站上的代码还使用了采用同一许可证的 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono)。
 - 媒体播放器的徽标（Spotify、Netflix、YouTube 等，位于 `android/app/src/main/res/raw`）是其各自所有者的商标。手机显示某个徽标，只是为了说明电脑上正在播放的是哪个应用；这并不表示其中任何一方为本项目背书，也不表示与其有任何关联。这些 SVG 文件由维护者提供，并按原样绘制。
 - Windows 应用使用 [NAudio](https://github.com/naudio/NAudio)（MIT）、`System.Management` 和 [Nefarius.ViGEm.Client](https://github.com/nefarius/ViGEm.NET)（MIT）；Linux 应用使用 [Avalonia](https://avaloniaui.net)、Avalonia.Desktop 和 Avalonia.Themes.Fluent（12.2.1，MIT）以及 Tmds.DBus.Protocol（0.95.2，MIT），各项许可证均从对应包的 nuspec 中读取；Avalonia 还引入了 SkiaSharp（3.119.4）和 HarfBuzzSharp（8.3.1.3）及其 `NativeAssets.Linux` 包（MIT），其原生库打包进 Linux 应用，编译包含了 Skia、HarfBuzz、FreeType、libpng、zlib 及其他按各自许可证授权的代码，详见这些包的 `THIRD-PARTY-NOTICES.txt`；手机应用使用 [AndroidSVG](https://github.com/BigBadaboom/androidsvg)（Apache 2.0）。每个桌面应用所打包的依赖包以及 .NET 运行时的声明文件，会在构建时由 `scripts/notices.sh` 生成：Windows 上作为 `THIRD-PARTY-NOTICES.txt` 嵌入 exe，Linux 上放在压缩包的 `licenses/` 目录下。[ViGEmBus](https://github.com/nefarius/ViGEmBus)（BSD 3-Clause）需单独安装，不随 Edgepad 分发。
 
-## 星标历史
+</details>
+
+<details>
+<summary><b>星标历史</b></summary>
 
 [![星标历史图表](https://api.star-history.com/svg?repos=akshit-bansal11/edgepad&type=Date)](https://star-history.com/#akshit-bansal11/edgepad&Date)
+
+</details>

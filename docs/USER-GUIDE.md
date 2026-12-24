@@ -299,7 +299,7 @@ Settings holds only app-wide settings. Each screen's own settings live on that s
    - **Presenter**: Laser size and Show trail.
    - **Capture & annotate**: To phone, and the pen colour, width and opacity (also on the toolbar).
    - **Controls**: Icon size, Show labels, Controls per page and Rows.
-3. **Appearance**: Theme, Orientation and Language. Language is the app's 15 languages on Android 13 and later; older phones follow the system language.
+3. **Appearance**: Theme, Orientation and Language. Language is the app's 15 languages on Android 13 and later; older phones follow the system language. The Windows app follows the Windows display language, and the Mac and Linux apps follow the system language.
 4. **Feedback & input**: sounds, haptic ticks, gesture hints, Remove animations and Air mouse.
 5. **Guide & help** and **About Edgepad**: Guide, Documentation, Updates, Check for updates daily and What Edgepad uses, with licences and the version. Updates shows what the phone sends (only the update check and an update you choose).
 6. **Advanced**: Developer mode.
