@@ -168,7 +168,8 @@ class ReceiveRouteTest {
     fun theReceiveSideIsFasterReadBig() {
         val each = measure(::byFrame)
         val big = measure(::readBig)
-        val line = String.format(Locale.ROOT, "throughput kotlin receive: %.1f MB/s by frame, %.1f MB/s read big", each, big)
+        val format = "throughput kotlin receive: %.1f MB/s by frame, %.1f MB/s read big"
+        val line = String.format(Locale.ROOT, format, each, big)
         println(line)
         System.getenv("EDGEPAD_THROUGHPUT_LOG")?.let { File(it).appendText(line + "\n") }
         assertTrue(line, big > 1.0)
@@ -223,7 +224,7 @@ class ReceiveRouteTest {
             while (!saved) receiver.take(next())
         } catch (e: EOFException) {
             // The connection ended first; the assert below says whether the file was whole.
-            }
+        }
         val seconds = (System.nanoTime() - began) / 1e9
         writing.join(WAIT_MS)
         near.close()
@@ -240,7 +241,7 @@ class ReceiveRouteTest {
                 off: Int,
                 len: Int,
             ) = super.read(b, off, minOf(len, 7))
-            }
+        }
 
     private fun sha(data: ByteArray) = MessageDigest.getInstance("SHA-256").digest(data)
 
