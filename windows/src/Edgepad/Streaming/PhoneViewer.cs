@@ -18,6 +18,7 @@ internal sealed class PhoneViewer : ISinkPicture
     private const int LoggedPictures = 100;
     private static readonly TimeSpan Silence = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan DecoderWait = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan TellPatience = TimeSpan.FromSeconds(1);
     private static readonly PictureSlot Slot = new();
     private static readonly ShareCooldown Cooldown = new();
 
@@ -29,6 +30,7 @@ internal sealed class PhoneViewer : ISinkPicture
     private readonly FormClosedEventHandler closed;
 
     private volatile DesktopWindow? window;
+    private Task<DesktopWindow>? asked;
     private volatile PictureSlot.Turn? turn;
 
     // The socket was given up on while this thread may still be inside the decoder.
@@ -53,6 +55,9 @@ internal sealed class PhoneViewer : ISinkPicture
 
     /// <summary>The owner asked for the window: a phone it was closed on may share again.</summary>
     public static void Lift() => Cooldown.Lift();
+
+    /// <summary>The owner closed the window this phone's picture was last in, streaming or not.</summary>
+    public static void ClosedByOwner(string phone) => Cooldown.Closed(phone, Environment.TickCount64);
 
     public static void Run(FrameStream frames, SynchronizationContext ui, string phone, Action close, CancellationToken ended)
     {
@@ -85,9 +90,20 @@ internal sealed class PhoneViewer : ISinkPicture
 
     public void Show(byte[] unit)
     {
-        if (dead || turn is not { Replaced: false } mine || !mine.Enter(DecoderWait))
+        if (dead || turn is not { Replaced: false } mine)
         {
             return;
+        }
+
+        if (!mine.Enter(DecoderWait))
+        {
+            if (mine.Replaced)
+            {
+                return;
+            }
+
+            // Dropping the unit would have the sink believe it was shown.
+            throw new InvalidDataException("The decoder is still busy with the stream before");
         }
 
         if (decoder is null)
@@ -117,7 +133,7 @@ internal sealed class PhoneViewer : ISinkPicture
             Refuse();
         }
 
-        window!.Present(bgra, width, height);
+        window!.Present(bgra, width, height, turn);
         decodeMs += decoder!.DecodeMs;
         convertMs += decoder.ConvertMs;
         if (++timed == LoggedPictures)
@@ -146,8 +162,10 @@ internal sealed class PhoneViewer : ISinkPicture
         Say(left);
     }
 
+    // The socket closes after a second whether or not the word got out: a send that stalls holds nothing.
     private static void Tell(FrameStream frames, MediaCode why, Action close)
     {
+        using var limit = new System.Threading.Timer(_ => close(), null, TellPatience, Timeout.InfiniteTimeSpan);
         try
         {
             frames.SendRaw(MediaWire.Encode(MediaType.State, [(byte)why]));
@@ -169,12 +187,21 @@ internal sealed class PhoneViewer : ISinkPicture
         }
 
         var opened = new TaskCompletionSource<DesktopWindow>(TaskCreationOptions.RunContinuationsAsynchronously);
+        asked = opened.Task;
         ui.Post(
             _ =>
             {
                 try
                 {
+                    // The session may have ended while this waited for the UI thread.
+                    if (ended.IsCancellationRequested)
+                    {
+                        opened.SetCanceled();
+                        return;
+                    }
+
                     var shown = DesktopWindow.Open(activate: false);
+                    shown.Attach(phone);
                     shown.FormClosed += closed;
                     opened.SetResult(shown);
                 }
@@ -193,16 +220,14 @@ internal sealed class PhoneViewer : ISinkPicture
         turn = Slot.Take(() => Tell(frames, MediaCode.Busy, close));
 
         // The other stream's last picture goes at once.
-        window.Rest();
+        if (!turn.Replaced)
+        {
+            window.Rest();
+        }
     }
 
     private void OnClosed(object? sender, FormClosedEventArgs e)
     {
-        if (e.CloseReason == CloseReason.UserClosing && turn is { Replaced: false })
-        {
-            Cooldown.Closed(phone, Environment.TickCount64);
-        }
-
         // Off the UI thread: a socket that stalls must not hold the window, and ending a session is not for it.
         _ = Task.Run(() => Tell(frames, MediaCode.Stopped, close));
     }
@@ -227,9 +252,18 @@ internal sealed class PhoneViewer : ISinkPicture
     {
         Forget();
         Say(left);
-        if (window is { } shown)
+        if (asked is { } opening)
         {
-            ui.Post(_ => shown.FormClosed -= closed, null);
+            ui.Post(
+                _ =>
+                {
+                    if (opening.IsCompletedSuccessfully)
+                    {
+                        opening.Result.FormClosed -= closed;
+                        opening.Result.Detach();
+                    }
+                },
+                null);
         }
 
         turn?.Dispose();

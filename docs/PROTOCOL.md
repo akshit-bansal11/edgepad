@@ -451,7 +451,7 @@ After HELLO_ACK the socket carries records, not frames: type u8, length u32 litt
 | 3 | FRAME | seq u32, flags u8 (bit 0 keyframe), delayMs u16 (0xFFFF unknown), Annex B H.264 of at least one byte | source |
 | 4 | ACK | seq u32 | sink, once per FRAME, shown or dropped |
 | 5 | KEYFRAME | none | sink |
-| 6 | STATE | code u8: 1 live, 2 blocked, 3 no encoder, 4 stopped by the owner, 5 busy, 6 failed | source; a sink sends 4 (its window was closed) or 5 (another stream took the window) before it closes |
+| 6 | STATE | code u8: 1 live, 2 blocked, 3 no encoder, 4 stopped by the owner, 5 busy, 6 failed | source, or the sink: 4 (its window was closed) or 5 (another stream took the window), also before REQUEST. Both of a sink's are final: it closes and the source does not try again by itself |
 | 7 | ALIVE | none | source, every second |
 
 A payload is at most 2,097,152 bytes and a fixed record has exactly its length. An unknown type, a record from the wrong end or a longer one closes the socket. The source has at most 3 frames unacknowledged. The sink closes after 5 s with no record, and removes the picture at once on STATE 2. `protocol/media-vectors.txt` holds the golden records.

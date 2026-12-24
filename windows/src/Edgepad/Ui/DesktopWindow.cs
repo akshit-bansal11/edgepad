@@ -4,6 +4,7 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Windows.Forms.Automation;
 using Edgepad.Controls;
+using Edgepad.Streaming;
 
 namespace Edgepad.Ui;
 
@@ -19,6 +20,7 @@ internal sealed class DesktopWindow : Form
     private const int StartWidth = 360;
     private const int StartHeight = 720;
     private const int Least = 240;
+    private const int LingerMs = 10_000;
 
     // UI thread only.
     private static DesktopWindow? current;
@@ -42,6 +44,13 @@ internal sealed class DesktopWindow : Form
     // UI thread only: the picture size the window was last shaped to.
     private Size shaped;
 
+    // UI thread only: who the picture last came from, the streams open now, and whether the owner asked for the window.
+    private readonly System.Windows.Forms.Timer linger = new() { Interval = LingerMs };
+    private string? phone;
+    private int streams;
+    private bool kept;
+    private bool closingItself;
+
     private DesktopWindow()
     {
         ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
@@ -63,6 +72,11 @@ internal sealed class DesktopWindow : Form
         canvas = new Canvas(this) { Dock = DockStyle.Fill, Visible = false };
         Controls.Add(note);
         Controls.Add(canvas);
+        linger.Tick += (_, _) =>
+        {
+            closingItself = true;
+            Close();
+        };
         Settle(Resting);
     }
 
@@ -82,6 +96,8 @@ internal sealed class DesktopWindow : Form
                 current.WindowState = FormWindowState.Normal;
             }
 
+            current.kept = true;
+            current.linger.Stop();
             current.Activate();
         }
 
@@ -96,6 +112,23 @@ internal sealed class DesktopWindow : Form
         return new Subscription(() => ui.Post(_ => Count(-1, -network), null));
     }
 
+    /// <summary>A stream of <paramref name="from"/> shows here. UI thread.</summary>
+    public void Attach(string from)
+    {
+        phone = from;
+        streams++;
+        linger.Stop();
+    }
+
+    /// <summary>That stream ended: a window that opened by itself goes after a while with none. UI thread.</summary>
+    public void Detach()
+    {
+        if (--streams == 0 && !kept && !IsDisposed)
+        {
+            linger.Start();
+        }
+    }
+
     protected override bool ShowWithoutActivation => true;
 
     /// <summary>The note of a window with no sharing going on.</summary>
@@ -104,12 +137,13 @@ internal sealed class DesktopWindow : Form
     /// <summary>Takes the picture away at once and says <paramref name="text"/> instead.</summary>
     public void Note(string text) => Replace(() => text);
 
-    /// <summary>Shows one tightly packed BGRA picture.</summary>
-    public void Present(byte[] bgra, int width, int height)
+    /// <summary>Shows one tightly packed BGRA picture, unless another stream has taken the window.</summary>
+    public void Present(byte[] bgra, int width, int height, PictureSlot.Turn owner)
     {
         lock (gate)
         {
-            if (gone)
+            // Asked under the lock: the newer stream takes the old picture away after it has replaced this one.
+            if (gone || owner.Replaced)
             {
                 return;
             }
@@ -190,6 +224,12 @@ internal sealed class DesktopWindow : Form
             current = null;
         }
 
+        linger.Dispose();
+        if (e.CloseReason == CloseReason.UserClosing && !closingItself && phone is { } from)
+        {
+            PhoneViewer.ClosedByOwner(from);
+        }
+
         base.OnFormClosed(e);
     }
 
@@ -217,7 +257,26 @@ internal sealed class DesktopWindow : Form
             picture = null;
         }
 
-        ui.Post(_ => Settle(text), null);
+        ui.Post(
+            _ =>
+            {
+                bool newer;
+                lock (gate)
+                {
+                    newer = picture is not null;
+                }
+
+                // A note asked for before the picture now waiting must not cover it.
+                if (newer)
+                {
+                    Reveal();
+                }
+                else
+                {
+                    Settle(text);
+                }
+            },
+            null);
     }
 
     private void Settle(Func<string> text)
@@ -229,7 +288,6 @@ internal sealed class DesktopWindow : Form
 
         var said = text();
         var changed = note.Text != said;
-        shaped = default;
         note.Text = said;
         note.Visible = true;
         canvas.Visible = false;
