@@ -412,7 +412,7 @@ internal sealed class TransferCard
     }
 
     // xdg-open cannot pick a file out, so a file's folder is opened.
-    private void OpenFolder()
+    private static void OpenFolder()
     {
         if (LinuxTransfers.Target() is { } target
             && (target.Select ? System.IO.Path.GetDirectoryName(target.Path) : target.Path) is { } folder)
