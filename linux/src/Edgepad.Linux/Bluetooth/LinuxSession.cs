@@ -256,7 +256,9 @@ internal sealed class LinuxSession : IDisposable
                 bigFiles: () => dispatcher.BigFilesOn,
                 bluetooth: link.Kind == LinkKind.Bluetooth,
                 folders: () => dispatcher.FoldersOn,
-                folderAnnounced: LinuxTransfers.OnFolder);
+                folderAnnounced: LinuxTransfers.OnFolder,
+                peer: Address,
+                unconfirmed: UnconfirmedSaves.Shared);
             dispatcher.Transfers = incoming;
             receiver = incoming;
             var outgoing = new TransferSender(SendTransfer, link.Kind, () => dispatcher.LastInputMs, ended.Token, pausedChanged: LinuxTransfers.OnPaused, onBulkSocket: OnBulkSocket, bigFiles: () => dispatcher.BigFilesOn, sendBulk: SendTransferBytes);
@@ -408,6 +410,7 @@ internal sealed class LinuxSession : IDisposable
             {
                 var frame = frames.ReadFrame();
                 silence.Touch();
+                receiver?.Heard();
                 if (frame is Ping ping)
                 {
                     frames.Send(new Pong(ping.Time));

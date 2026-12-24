@@ -184,6 +184,9 @@ class LaptopLink(
      */
     @Volatile var xfer: ((Frame) -> Unit)? = null
 
+    /** Told on the reading thread of every frame that comes, for the transfers to know the laptop still reads. */
+    @Volatile var heard: (() -> Unit)? = null
+
     /** The laptop's address on a network link, for the transfer's second socket; null on Bluetooth. */
     val peer: InetAddress? get() = transport.peer
 
@@ -301,6 +304,7 @@ class LaptopLink(
             while (!closed) {
                 val frame = readFrame(input)
                 heardAt = System.nanoTime()
+                heard?.invoke()
                 if (frame is Frame.Pong) {
                     val ms = (System.nanoTime() - frame.time) / NANOS_PER_MS
                     deliver { it.onRoundTrip(ms) }

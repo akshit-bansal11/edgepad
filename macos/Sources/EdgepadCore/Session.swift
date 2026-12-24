@@ -571,6 +571,7 @@ public final class Session {
     }
 
     private func handleLive(_ frame: Frame) {
+        dispatcher.transfers?.heard()
         switch frame {
         case .ping(let time):
             send(.pong(time: time))
