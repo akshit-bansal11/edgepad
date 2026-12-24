@@ -206,7 +206,7 @@ class AiScreen(
         val lines =
             LinearLayout(ui.context).apply {
                 orientation = LinearLayout.VERTICAL
-                addView(ui.text(name, NAME_SP, ui.palette.ink, face = Type.bold))
+                addView(ui.text(name, NAME_SP, ui.palette.ink, face = Type.bold).onLayoutSide())
                 if (age != null) addView(ui.secondary(ui.string(R.string.ai_updated, age), SUB_SP))
             }
         return LinearLayout(ui.context).apply {
