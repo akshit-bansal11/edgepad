@@ -268,7 +268,7 @@ export function UsageSections({ lang }: { lang: Lang }) {
 
         <Sub id="share-clipboard">{t["docs.using.clipboardHeading"]}</Sub>
         <P>{t["docs.using.clipboardP1"]}</P>
-        <P>{md(t["docs.using.clipboardP2"], {}, "plain")}</P>
+        <P>{md(t["docs.using.clipboardP2"])}</P>
         <P>{t["docs.using.clipboardP3"]}</P>
 
         <Sub id="security-levels-and-the-pin">{t["docs.using.securityHeading"]}</Sub>
@@ -352,10 +352,10 @@ export function UsageSections({ lang }: { lang: Lang }) {
         <P>{t["docs.settings.orientationP"]}</P>
 
         <Sub id="devices-and-connection">{t["docs.settings.devicesHeading"]}</Sub>
-        <P>{md(t["docs.settings.devicesP1"])}</P>
-        <P>{md(t["docs.settings.devicesP2"])}</P>
+        <P>{md(t["docs.settings.devicesP1"], {}, "plain")}</P>
+        <P>{md(t["docs.settings.devicesP2"], {}, "plain")}</P>
         <P>{t["docs.settings.devicesP3"]}</P>
-        <P>{md(t["docs.settings.devicesP4"])}</P>
+        <P>{md(t["docs.settings.devicesP4"], {}, "plain")}</P>
         <P>{t["docs.settings.devicesP5"]}</P>
 
         <Sub id="where-the-laptop-keeps-things">{t["docs.settings.filesHeading"]}</Sub>
@@ -403,7 +403,7 @@ export function UsageSections({ lang }: { lang: Lang }) {
         <Sub id="input-does-nothing-on-a-mac">
           {t["docs.troubleshooting.macInputHeading"]}
         </Sub>
-        <P>{md(t["docs.troubleshooting.macInputP"])}</P>
+        <P>{md(t["docs.troubleshooting.macInputP"], {}, "plain")}</P>
 
         <Sub id="remove-edgepad">{t["docs.troubleshooting.removeHeading"]}</Sub>
         <ul className="text-dim max-w-[68ch] list-disc space-y-2 pl-5 text-[0.9375rem] leading-relaxed">
@@ -416,7 +416,7 @@ export function UsageSections({ lang }: { lang: Lang }) {
         <Sub id="forget-one-laptop-or-phones">
           {t["docs.troubleshooting.forgetHeading"]}
         </Sub>
-        <P>{md(t["docs.troubleshooting.forgetP"])}</P>
+        <P>{md(t["docs.troubleshooting.forgetP"], {}, "plain")}</P>
       </Section>
     </>
   );

@@ -189,10 +189,20 @@ function Heading({
 }
 
 /** An inline "go deeper" link: accent, bold, with an arrow. */
-function MoreLink({ href, children }: { href: string; children: React.ReactNode }) {
+function MoreLink({
+  href,
+  hrefLang,
+  children,
+}: {
+  href: string;
+  /** Set where a translated page leads to an English-only one. */
+  hrefLang?: "en";
+  children: React.ReactNode;
+}) {
   return (
     <Link
       href={href}
+      hrefLang={hrefLang}
       className="text-primary inline-flex min-h-11 items-center gap-1.5 rounded-lg text-[0.9375rem] font-bold hover:underline hover:underline-offset-4"
     >
       {children}
@@ -487,7 +497,10 @@ export function HomePage({ lang }: { lang: Lang }) {
                   {t["how.transport.body"]}
                 </p>
                 <p className="mt-2">
-                  <MoreLink href="/docs/developers#protocol">
+                  <MoreLink
+                    href="/docs/developers#protocol"
+                    hrefLang={lang === "en" ? undefined : "en"}
+                  >
                     {t["how.protocol"]}
                   </MoreLink>
                 </p>
