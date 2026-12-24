@@ -46,7 +46,9 @@ public enum TransferLimits {
     public static let answerTimeout: TimeInterval = 30
     /// How much longer than `answerTimeout` the answer to END may take for a file of `size` bytes: the phone says
     /// nothing while it saves it. Slow storage, 10 MB/s, and never more than 30 minutes.
-    public static func saveAllowance(_ size: UInt64) -> TimeInterval { min(Double(size) / 10_000_000, maxSaveAllowance) }
+    public static func saveAllowance(_ size: UInt64) -> TimeInterval {
+        min(Double(size) / 10_000_000, maxSaveAllowance)
+    }
     /// The most `saveAllowance` gives.
     public static let maxSaveAllowance: TimeInterval = 30 * 60
     /// How long a transfer socket may stay quiet while its file is held or being saved: past the longest answer to END,
