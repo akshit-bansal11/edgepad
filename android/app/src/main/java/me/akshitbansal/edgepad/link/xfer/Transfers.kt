@@ -47,8 +47,11 @@ object Transfers {
     private var receiveName: String? = null
     private var receiveArmedAt = 0L
 
+    // The link whose files the card and the notification show, until its batch ends. Under receiveLock.
+    private val receiveOwner = ReceiveOwner()
+
     // What a TEXT 50 promised before the receiving batch opened, which it then counts to. Under receiveLock.
-    private var receiveExpected: FolderAnnouncement? = null
+    private var receiveExpected: Pair<Any, FolderAnnouncement>? = null
 
     // Under receiveLock, so a receive never opens over a send that has just begun.
     private var sendBatches = 0
@@ -58,7 +61,7 @@ object Transfers {
     @Volatile private var lastBatch: XferBatcher<SendItem>? = null
 
     @Volatile private var lastIdentity = ""
-    private val endReceive = Runnable { closeReceive(XferFailure.TIMED_OUT) }
+    private val endReceive = Runnable { closeReceive(null, XferFailure.TIMED_OUT) }
 
     /** Brings the links in line with the laptops: a link that is gone is let go, a new connected one is taken. */
     fun attach(
@@ -197,6 +200,7 @@ object Transfers {
             receiveOpen = false
             receiveName = null
             receiveExpected = null
+            receiveOwner.release()
             main.removeCallbacks(endReceive)
         }
     }
@@ -205,19 +209,26 @@ object Transfers {
         synchronized(receiveLock) { sendBatches-- }
     }
 
-    // A chunk of [name] arrived. Re-arms the stall check at most once a second, so a chunk costs no post. While a
+    private fun otherReceives(link: Any): Boolean = synchronized(receiveLock) { receiveOwner.heldByAnother(link) }
+
+    // A chunk of [name] arrived on [link]; false when another link's receive is shown. Re-arms the stall check at most once a second, so a chunk costs no post. While a
     // send runs, or its failures and Try again are on the card, the receive is the notification's alone.
     private fun receiving(
+        link: Any,
         name: String,
         held: Long,
         size: Long,
-    ) {
+    ): Boolean {
         synchronized(receiveLock) {
+            if (!receiveOwner.claim(link)) return false
             if (!receiveOpen) {
-                if (!receiveMayOpen(sendBatches, progress)) return
+                if (!receiveMayOpen(sendBatches, progress)) return true
                 receiveOpen = true
                 progress.beginBatch(sending = false, total = 0)
-                receiveExpected?.let { progress.expect(it.files, it.bytes, it.name) }
+                receiveExpected
+                    ?.takeIf { it.first === link }
+                    ?.second
+                    ?.let { progress.expect(it.files, it.bytes, it.name) }
                 receiveExpected = null
             }
             val now = SystemClock.uptimeMillis()
@@ -230,27 +241,38 @@ object Transfers {
             }
         }
         progress.bytes(held)
+        return true
     }
 
     // A folder is coming: the card counts to its totals, in the receiving batch open or in the one its files open.
-    private fun expectReceive(folder: FolderAnnouncement) {
+    private fun expectReceive(
+        link: Any,
+        folder: FolderAnnouncement,
+    ) {
         synchronized(receiveLock) {
+            if (receiveOwner.heldByAnother(link)) return
             if (receiveOpen) {
                 progress.expect(folder.files, folder.bytes, folder.name)
             } else if (receiveMayOpen(sendBatches, progress)) {
-                receiveExpected = folder
+                receiveExpected = link to folder
             }
         }
     }
 
     private fun received(
+        link: Any,
         name: String,
         top: String,
     ) {
         // An empty file has no chunk, so it starts here, or it would count the file before it twice.
-        if (synchronized(receiveLock) { name != receiveName }) receiving(name, 0, 0)
+        if (synchronized(receiveLock) { name != receiveName }) receiving(link, name, 0, 0)
         synchronized(receiveLock) {
-            if (!receiveOpen) return
+            if (receiveOwner.heldByAnother(link)) return
+            // With no card there is no batch to hold on to.
+            if (!receiveOpen) {
+                receiveOwner.release()
+                return
+            }
             receiveName = null
             progress.savedIn(top)
             progress.fileDone(name, null)
@@ -262,15 +284,20 @@ object Transfers {
     }
 
     // The file is all here. The laptop is silent while it is saved, so the stall check stops; the save's end arms it.
-    private fun receiveSaving() {
-        synchronized(receiveLock) { if (receiveOpen) main.removeCallbacks(endReceive) }
+    private fun receiveSaving(link: Any) {
+        synchronized(receiveLock) {
+            if (receiveOpen && !receiveOwner.heldByAnother(link)) main.removeCallbacks(endReceive)
+        }
     }
 
     // The receiver's file started or stopped being held, called in order under the receiver's lock. Held, the stall
     // check stops (the receiver's own cap is the only timer); let go, it starts over. Only a receive on the card shows it.
-    private fun receiveHeld(held: Boolean) {
+    private fun receiveHeld(
+        link: Any,
+        held: Boolean,
+    ) {
         synchronized(receiveLock) {
-            if (!receiveOpen) return
+            if (!receiveOpen || receiveOwner.heldByAnother(link)) return
             if (held) {
                 main.removeCallbacks(endReceive)
             } else {
@@ -290,9 +317,14 @@ object Transfers {
         main.postDelayed(endReceive, delayMs)
     }
 
-    // Ends the receiving batch; a file still arriving is marked [failure].
-    private fun closeReceive(failure: XferFailure) {
+    // Ends [link]'s receiving batch, or with null whoever's it is; a file still arriving is marked [failure].
+    private fun closeReceive(
+        link: Any?,
+        failure: XferFailure,
+    ) {
         synchronized(receiveLock) {
+            if (link != null && receiveOwner.heldByAnother(link)) return
+            receiveOwner.release()
             if (!receiveOpen) return
             receiveName?.let { progress.fileDone(it, failure) }
             receiveOpen = false
@@ -382,20 +414,28 @@ object Transfers {
                     store = AndroidXferStore(app, identity),
                     reply = { link.send(it) },
                     savedIn = { top -> lastTop = top },
-                    savingStarted = ::receiveSaving,
+                    savingStarted = { receiveSaving(this) },
                     arrived = { name ->
-                        notice.finish(name, true, lastTop)
-                        received(name, lastTop)
+                        if (!otherReceives(this)) {
+                            notice.finish(name, true, lastTop)
+                            received(this, name, lastTop)
+                        }
                     },
                     progress = { name, held, size ->
-                        receiving(name, held, size)
-                        // The batch only when the card is this receive's: a send running keeps its own.
-                        val batch = progress.snapshot.takeIf { !it.sending && it.name == name }
-                        notice.progress(name, held, size, false, batch = batch)
+                        if (receiving(this, name, held, size)) {
+                            // The batch only when the card is this receive's: a send running keeps its own.
+                            val batch = progress.snapshot.takeIf { !it.sending && it.name == name }
+                            notice.progress(name, held, size, false, batch = batch)
+                        }
                     },
                     failed = { name, code ->
-                        notice.finish(name, false)
-                        closeReceive(failureOf(code) ?: XferFailure.NOT_SENT)
+                        // Another laptop's receive keeps the card and the notification: this is said beside them.
+                        if (otherReceives(this)) {
+                            notice.missed(1)
+                        } else {
+                            notice.finish(name, false)
+                            closeReceive(this, failureOf(code) ?: XferFailure.NOT_SENT)
+                        }
                     },
                     after = { delayMs, work ->
                         val task = Runnable(work)
@@ -404,15 +444,15 @@ object Transfers {
                         stop
                     },
                     pausedChanged = { held ->
-                        receiveHeld(held)
-                        notice.held(held)
+                        receiveHeld(this, held)
+                        if (!otherReceives(this)) notice.held(held)
                     },
                     sendingId = { sender.sendingId },
                     bigFiles = bigFiles,
                     bluetooth = bluetooth,
                     folders = laptopFolders,
                     places = places,
-                    folderAnnounced = ::expectReceive,
+                    folderAnnounced = { expectReceive(this, it) },
                 )
             }
         private val receiver by receiverOnce
@@ -434,7 +474,10 @@ object Transfers {
             // needs waking.
             bulkSocket?.close()
             // A file already being saved finishes on its own and is reported as arrived: no failure for it.
-            if (receiverOnce.isInitialized() && receiver.busy && receiver.close()) closeReceive(XferFailure.LINK_LOST)
+            // Between files too, the card is let go at once, so this laptop's next link can take it.
+            if (receiverOnce.isInitialized() && (!receiver.busy || receiver.close())) {
+                closeReceive(this, XferFailure.LINK_LOST)
+            }
         }
 
         /** Holds the file moving, or the next of a batch. True when there is a transfer on this link to hold. */
@@ -443,7 +486,8 @@ object Transfers {
                 sender.pause()
                 return true
             }
-            return receiverOnce.isInitialized() && receiver.pause()
+            // Only what the card shows: a hold on another laptop's file would have no Resume to end it.
+            return receiverOnce.isInitialized() && !otherReceives(this) && receiver.pause()
         }
 
         /** Lets go of this end's hold. True when one was let go. */
@@ -460,7 +504,7 @@ object Transfers {
                 bulkSocket?.close()
             }
             if (receiverOnce.isInitialized() && receiver.busy && receiver.cancel()) {
-                closeReceive(XferFailure.CANCELLED)
+                closeReceive(this, XferFailure.CANCELLED)
             }
         }
 
@@ -592,6 +636,23 @@ data class XferBatchResult(
 ) {
     val total: Int get() = sent + failed.size
     val allSent: Boolean get() = failed.isEmpty()
+}
+
+/** Which link's files are shown as arriving: the first to claim it, until released. Not thread-safe. */
+internal class ReceiveOwner {
+    private var owner: Any? = null
+
+    /** True when [link] owns it, having taken it if nobody had. */
+    fun claim(link: Any): Boolean {
+        if (owner == null) owner = link
+        return owner === link
+    }
+
+    fun heldByAnother(link: Any): Boolean = owner != null && owner !== link
+
+    fun release() {
+        owner = null
+    }
 }
 
 /**
