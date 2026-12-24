@@ -9,6 +9,8 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
@@ -103,19 +105,9 @@ class RelayTest {
                     }
                 }
             var tcp: Socket? = null
-            val joined =
-                RelayConnect.open("https://127.0.0.1:${server.localPort}/$secret", pairingKey, "main", {}, {}) { plain, _ ->
-                    tcp = plain
-                    object : Socket() {
-                        override fun getInputStream() = plain.getInputStream()
-
-                        override fun getOutputStream() = plain.getOutputStream()
-
-                        override fun close() {
-                            tlsClosed = true
-                        }
-                    }
-                }
+            val url = "https://127.0.0.1:${server.localPort}/$secret"
+            val secure = { plain: Socket, _: RelayAddress -> FakeTls(plain) { tlsClosed = true }.also { tcp = plain } }
+            val joined = RelayConnect.open(url, pairingKey, "main", {}, {}, secure)
 
             joined.close()
 
@@ -138,4 +130,16 @@ class RelayTest {
             assertNull(failure.cause)
         }
     }
+}
+
+/** Stands for the TLS socket over [plain], telling [onClose] if it is ever closed. */
+private class FakeTls(
+    private val plain: Socket,
+    private val onClose: () -> Unit,
+) : Socket() {
+    override fun getInputStream(): InputStream = plain.getInputStream()
+
+    override fun getOutputStream(): OutputStream = plain.getOutputStream()
+
+    override fun close() = onClose()
 }
