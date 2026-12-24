@@ -487,7 +487,7 @@ enum TransferColors {
 }
 
 /// The card's face: fill, one-point line and a 12 pt radius.
-private final class TransferCard: NSView {
+final class TransferCard: NSView {
     override var wantsUpdateLayer: Bool { true }
 
     override init(frame: NSRect) {

@@ -6,7 +6,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
-- **See the Windows laptop's screen on the phone** over Wi-Fi or USB, with touch. A bar on the laptop says who is watching and has Stop; nothing is sent while the laptop is locked.
+- **See the laptop's screen on the phone** (Windows and Mac) over Wi-Fi or USB, with touch. A bar on the laptop says who is watching and has Stop; nothing is sent while the laptop is locked.
 
 ### Changed
 

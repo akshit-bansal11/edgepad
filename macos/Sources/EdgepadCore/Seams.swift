@@ -47,6 +47,10 @@ public protocol InputSink: AnyObject {
     func isHeld(_ key: MacKey) -> Bool
     func media(_ key: MediaKey)
     func releaseAll()
+    /// Puts the pointer at a place on the desktop, in points: a touch on the viewed screen.
+    func moveTo(x: Double, y: Double)
+    /// Lifts every mouse button held, and no key.
+    func releaseButtons()
 }
 
 /// An audio level as the phone shows it: 0 to 100, and whether it is muted.
