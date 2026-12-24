@@ -32,10 +32,12 @@ internal static class WindowsUpdater
                 return UpdateOutcome.Failed;
             }
 
-            var sums = await UpdateDownload.GetBytesAsync(UpdateCheck.SumsUrl(version), UpdateDownload.MaxSumsBytes, null, ct);
-            var sig = sums is null
-                ? null
-                : await UpdateDownload.GetBytesAsync(UpdateCheck.SigUrl(version), UpdateDownload.MaxSignatureBytes, null, ct);
+            // CODE-D04: two small files with nothing between them, fetched at once. Either one missing still stops here.
+            var sumsFetch = UpdateDownload.GetBytesAsync(UpdateCheck.SumsUrl(version), UpdateDownload.MaxSumsBytes, null, ct);
+            var sigFetch = UpdateDownload.GetBytesAsync(UpdateCheck.SigUrl(version), UpdateDownload.MaxSignatureBytes, null, ct);
+            await Task.WhenAll(sumsFetch, sigFetch);
+            var sums = await sumsFetch;
+            var sig = await sigFetch;
             if (sums is null || sig is null)
             {
                 return UpdateOutcome.Failed;

@@ -84,9 +84,11 @@ final class MacUpdater {
         guard canReplaceSelf() else {
             return tr("Update_FailLocation", "Edgepad cannot replace itself here. Move it to Applications first.")
         }
-        guard let sums = await UpdateDownload.getBytes(sumsUrl, maxBytes: UpdateDownload.maxSumsBytes),
-            let signature = await UpdateDownload.getBytes(sigUrl, maxBytes: UpdateDownload.maxSignatureBytes)
-        else {
+        // CODE-D04: two small files with nothing between them, fetched at once. Both are awaited before either is read.
+        async let sumsFetch = UpdateDownload.getBytes(sumsUrl, maxBytes: UpdateDownload.maxSumsBytes)
+        async let signatureFetch = UpdateDownload.getBytes(sigUrl, maxBytes: UpdateDownload.maxSignatureBytes)
+        let fetched = await (sumsFetch, signatureFetch)
+        guard let sums = fetched.0, let signature = fetched.1 else {
             return tr("Update_FailDownload", "The update could not be downloaded.")
         }
         guard UpdateVerifier.verifySums(sums, derSignature: signature, spki: UpdateKey.spki()),
