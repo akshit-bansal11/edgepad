@@ -1,5 +1,5 @@
 /** Metadata, header, footer and language menu. */
-export default {
+const common = {
   "meta.title": "Edgepad: your laptop, from across the room",
   "meta.description":
     "Edgepad turns an Android phone into a trackpad, a media remote and a control panel for a Windows, Mac or Linux laptop, over a direct Bluetooth link with nothing in between, with Wi-Fi and USB optional. No account, no server, no telemetry. MIT.",
@@ -40,3 +40,5 @@ export default {
   "footer.top": "Back to top",
   "footer.featured": "Featured on",
 };
+
+export default common;

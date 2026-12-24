@@ -47,8 +47,8 @@ async function strings(lang) {
   );
   const all = {};
   for (const file of files) {
-    const module = await import(pathToFileURL(join(ROOT, lang, file)).href);
-    Object.assign(all, module.default);
+    const loaded = await import(pathToFileURL(join(ROOT, lang, file)).href);
+    Object.assign(all, loaded.default);
   }
   return all;
 }

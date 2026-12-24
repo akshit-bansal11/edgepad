@@ -1,5 +1,5 @@
 /** The landing page, its demo video and its two figures. */
-export default {
+const home = {
   "hero.pill": "Phone · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
   "hero.title": "Your laptop, from across the room.",
   "hero.lede":
@@ -240,3 +240,5 @@ export default {
   "get.free":
     "Free and MIT licensed. There is no account to make, no server to reach and nothing reported back: both halves are in the repository, and the release is built from it by GitHub Actions.",
 };
+
+export default home;
