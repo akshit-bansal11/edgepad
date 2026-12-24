@@ -1,0 +1,247 @@
+import type en from "../en/home";
+
+/** The landing page, its demo video and its two figures. */
+const home = {
+  "hero.pill": "Handy · Bluetooth, WLAN, USB · Windows, Mac, Linux",
+  "hero.title": "Dein Laptop, quer durch den Raum.",
+  "hero.lede":
+    "Edgepad macht aus einem Android-Handy ein Touchpad, eine Medienfernbedienung und ein Steuerfeld für einen Windows-, Mac- oder Linux-Laptop – über eine direkte Bluetooth-Verbindung ohne etwas dazwischen; WLAN und USB sind optional. Beide koppeln sich einmal, genau wie ein Headset, und sprechen danach direkt miteinander.",
+  "hero.download": "Download",
+  "hero.docs": "Dokumentation lesen",
+  "hero.source": "Quellcode",
+  "hero.without": "Was es nicht braucht",
+  "hero.noAccount": "Kein Konto",
+  "hero.noServer": "Kein Server",
+  "hero.noTelemetry": "Keine Telemetrie",
+  "hero.mit": "MIT-lizenziert",
+
+  "facts.transport": "Übertragung",
+  "facts.transportValue": "Bluetooth, WLAN und USB",
+  "facts.protocol": "Protokoll",
+  "facts.protocolValue": "Version {protocol}",
+  "facts.phone": "Handy",
+  "facts.phoneValue": "Kotlin, Android 10+",
+  "facts.laptop": "Laptop",
+  "facts.laptopValue": "Windows, Mac und Linux",
+
+  "demo.eyebrow": "Demo, 2:35",
+  "demo.title": "Jede Funktion in unter drei Minuten.",
+  "demo.captions": "Englisch (entspricht den Untertiteln im Bild)",
+  "demo.fallback": "Demo-Video herunterladen",
+  "demo.chaptersNav": "Demo-Kapitel",
+  "demo.chapters": "Kapitel",
+  "demo.download": "Demo herunterladen (MP4, 13 MB)",
+  "demo.chapter.what": "Was es ist",
+  "demo.chapter.surface": "Die Steuerfläche",
+  "demo.chapter.type": "Tippen und spielen",
+  "demo.chapter.present": "Präsentieren und aufnehmen",
+  "demo.chapter.move": "Dinge bewegen",
+  "demo.chapter.developers": "Für Entwickler",
+  "demo.chapter.small": "Kleine Dinge",
+  "demo.chapter.straight": "Klartext",
+  "demo.chapter.next": "Weiter",
+  "demo.chapter.get": "Download",
+
+  "setup.eyebrow": "Setup des Entwicklers",
+  "setup.title": "Der Schreibtisch, an dem Edgepad entsteht.",
+  "setup.lede":
+    "Das Handy steht in der Halterung der Tastatur und zeigt Lautstärke, den laufenden Titel, die Auslastung des Laptops, seine Netzwerkgeschwindigkeit und KI-Nutzungslimits auf einem Bildschirm.",
+  "setup.deskAlt":
+    "Ein dunkler Schreibtisch mit Monitor, Laptop, Tastatur und Maus. Ein Handy mit Edgepad steht in der Halterung über der Tastatur.",
+  "setup.phoneAlt":
+    "Das Handy in Nahaufnahme mit den Eckreglern von Edgepad, Uhr, Nutzungsringen, Netzwerkgeschwindigkeit, CPU- und Speicherringen sowie Medientasten.",
+  "setup.screenAlt":
+    "Ein Screenshot desselben Edgepad-Bildschirms: Lautstärke 35, Zoom-, Apps- und Tabs-Regler in den Ecken und ein laufender Titel in der Mitte.",
+
+  "features.eyebrow": "Funktionen",
+  "features.title": "Der ganze Handy-Bildschirm ist die Steuerfläche.",
+  "features.lede":
+    "Jede Berührung wird dort eingeordnet, wo sie beginnt: innerhalb einer Ecke gehört sie für ihre gesamte Dauer zu diesem Regler, auf einem Medienelement oder einer oberen Taste ist sie ein Tastendruck, überall sonst das Touchpad.",
+  "features.more": "Weitere Funktionen",
+  "feature.dials.title": "Eckregler",
+  "feature.dials.body":
+    "Streiche entlang einer Skala in jeder Ecke, um Lautstärke, Helligkeit, Zoom und mehr zu ändern. Im Uhrzeigersinn erhöht.",
+  "feature.trackpad.title": "Touchpad",
+  "feature.trackpad.body":
+    "Alles zwischen den Ecken bewegt den Mauszeiger. Ein Finger klickt, zwei scrollen und rechtsklicken, drei und vier tun, was du festlegst.",
+  "feature.media.title": "Medien",
+  "feature.media.body":
+    "Sieh, was gerade läuft und wo es läuft. Zurück, Wiedergabe/Pause und Weiter sitzen dort, wo du sie platzierst. Sind mehrere Player offen, wische auf der Karte zum Wechseln.",
+  "feature.keyboard.title": "Tastatur",
+  "feature.keyboard.body":
+    "Eine vollständige Bildschirmtastatur. Halte oder tippe die Modifizierertasten. Sie öffnet sich im Querformat.",
+  "feature.files.title": "Dateien senden",
+  "feature.files.body":
+    "Übertrage eine Datei oder einen Ordner in beide Richtungen – ohne Größenlimit über WLAN und USB und bis zu 2 GB über Bluetooth – über Steuerung › Datei senden, das Teilen-Menü oder auf dem Laptop über den Infobereich und „Senden an“. Mehrere Dateien folgen nacheinander, und eine unterbrochene Übertragung wird fortgesetzt.",
+  "feature.presenter.title": "Präsentation und Laserpointer",
+  "feature.presenter.body":
+    "Nächste und vorherige Folie vom Handy aus, auch über die Lautstärketasten. Das Laserfeld zeichnet einen roten Punkt auf den Laptop und hinterlässt keine Spuren.",
+  "feature.stats.title": "Statistiken",
+  "feature.stats.body":
+    "Steuerung › Statistiken zeigt Prozessor, Speicher, Datenträger und Akku eines Laptops oder dieses Handys, dazu die Netzwerkgeschwindigkeit und einen Geschwindigkeitstest, den du selbst startest. Schalte „System-Statistiken“ im Fenster „Integrationen“ des Laptops ein.",
+  "feature.history.title": "Zwischenablage-Historie",
+  "feature.history.body":
+    "Die letzten Kopien von Laptop und Handy. Tippe eine an, um sie erneut zu senden. Windows hat außerdem ein Zwischenablage-Feld unter Win+Alt+V.",
+  "feature.overlays.title": "Overlays",
+  "feature.overlays.body":
+    "Uhr, Statistiken, Netzwerk und Aktuelle Wiedergabe liegen hinter dem Touchpad und nehmen nie Berührungen an – jeweils in 10 oder mehr Stilen. Einstellungen der Steuerfläche › Anzeige › Overlays.",
+  "feature.profiles.title": "App-Profile",
+  "feature.profiles.body":
+    "Regler und Gesten wechseln mit der App im Vordergrund auf dem Laptop. Standardmäßig aus. Windows, Mac und Linux unter X11.",
+  "feature.airMouse.title": "Luftmaus",
+  "feature.airMouse.body":
+    "Neige das Handy, um den Mauszeiger zu bewegen, solange ein Finger auf dem Touchpad liegt. Sobald der Finger abhebt, stoppt sie.",
+  "feature.floating.title": "Schwebende Regler",
+  "feature.floating.body":
+    "Behalte die Regler über anderen Apps auf dem Handy. Erfordert die Android-Berechtigung zum Zeichnen über anderen Apps und „Verbunden bleiben“.",
+  "feature.power.title": "Ein/Aus",
+  "feature.power.body":
+    "Sperren, Standby, Ruhezustand, Neu starten oder Herunterfahren direkt über das Popup „Steuerung“. Neustart und Herunterfahren warten 60 Sekunden und lassen sich auf Handy oder Laptop abbrechen. Jeder Laptop zeigt nur, was er unterstützt.",
+  "feature.tile.title": "Schnelleinstellungen-Kachel",
+  "feature.tile.body":
+    "Eine Kachel in den Schnelleinstellungen von Android sowie Tasten für Wiedergabe/Pause und Lautstärke in der Benachrichtigung „Verbunden bleiben“.",
+  "feature.update.title": "Direkte Updates",
+  "feature.update.body":
+    "Das Handy bietet „Später“ und „Diese Version überspringen“. Windows, Mac und Linux prüfen eine signierte Liste von Datei-Hashes, bevor sie sich selbst ersetzen.",
+  "feature.notifications.title": "Laptop-Benachrichtigungen",
+  "feature.notifications.body":
+    "Zeige die Benachrichtigungen des Laptops auf dem Handy. Standardmäßig aus und vorerst nur unter Linux.",
+  "feature.ai.title": "Für Entwickler: KI-Bildschirm",
+  "feature.ai.body":
+    "Optional, aus bis zur Verbindung im Fenster „Integrationen“ des Laptops. Sieh Limits und Ausgaben für Claude Code, Codex, Gemini CLI und OpenCode und gib ihre Anfragen vom Handy aus frei.",
+  "feature.uses.title": "Was Edgepad verwendet",
+  "feature.uses.body":
+    "Eine Seite, die jede angeforderte Berechtigung der Apps und jedes Netzwerkziel auflistet – samt Zweck. Einstellungen › Über und Updates.",
+  "feature.gamepad.title": "Gamepad",
+  "feature.gamepad.body":
+    "Spiele quer durch den Raum. Mit ViGEmBus unter Windows ist es ein echter Xbox-Controller; ohne ihn sendet es Tastaturtasten und weist darauf hin.",
+  "feature.bindings.title": "Dein Pad, deine Belegung",
+  "feature.bindings.body":
+    "Platziere, skaliere, beschrifte und belege jedes Steuerelement. Layouts werden pro Spiel gespeichert.",
+  "feature.shapes.title": "Formen",
+  "feature.shapes.body":
+    "Halte gedrückt und zeichne dann eine Form, um eine Aktion oder ein Makro auszulösen. Eine Geste ohne Treffer tut nichts.",
+  "feature.macros.title": "Makros",
+  "feature.macros.body":
+    "Tasten, die eine App, ein Dokument, einen Ordner oder eine Webadresse öffnen, ein Tastenkürzel drücken, Text eingeben oder einen Befehl ausführen. Gruppiere sie in Ordnern oder mache einen Ordner zur Szene, die alle enthaltenen Apps mit einem Tippen öffnet. Du wählst sie auf dem Laptop; das Handy drückt sie nur.",
+  "feature.annotate.title": "Zeichnen und unterschreiben",
+  "feature.annotate.body":
+    "Zeichne mit dem Handy als Stift auf dem Laptop-Bildschirm, radiere oder zeige mit einem verblassenden Laserstift auf einem Bild des Bildschirms. Oder unterschreibe und speichere ein transparentes PNG.",
+  "feature.capture.title": "Aufnahme",
+  "feature.capture.body":
+    "Mache einen Screenshot oder starte eine Aufnahme mit dem eigenen Tastenkürzel des Laptops und ziehe den Bereich vom Handy aus auf.",
+  "feature.clipboard.title": "Zwischenablage teilen",
+  "feature.clipboard.body":
+    "Auf einem kopieren, auf dem anderen einfügen: Text und Bilder. Aus, bis du es beim ersten Start wählst.",
+  "feature.laptops.title": "Mehrere Laptops",
+  "feature.laptops.body":
+    "Bleibe mit mehreren Laptops verbunden und wechsle mit dem Regler „Laptop wechseln“.",
+  "feature.connected.title": "Verbunden bleiben",
+  "feature.connected.body":
+    "Eine Benachrichtigung hält die Verbindung aktiv, während Edgepad minimiert ist. Standardmäßig an; in den Einstellungen abschaltbar.",
+  "feature.security.title": "Sicherheitsstufen und eine PIN",
+  "feature.security.body":
+    "Vertraue einem Handy einmalig oder frage zusätzlich eine PIN ab: einmal pro Handy oder bei jeder Verbindung.",
+  "feature.live.title": "Live-Status",
+  "feature.live.body":
+    "Die Regler zeigen die echte Lautstärke, Stummschaltung und Helligkeit des Laptops und folgen Änderungen auf dem Laptop.",
+
+  "how.eyebrow": "So funktioniert es",
+  "how.title": "Zwei Programme, eine Nahtstelle, nichts dazwischen.",
+  "how.lede":
+    "Die Alternativen sind eine Fernbedienungs-App, die nur Medientasten sendet, oder eine Remote-Desktop-App, die den ganzen Bildschirm streamt und für eine Lautstärkeänderung ein Konto und einen Umweg über das Netz verlangt. Edgepad ist nichts davon.",
+  "how.pair.title": "Einmal koppeln, wie ein Headset",
+  "how.pair.body":
+    "Kopple das Handy in den Bluetooth-Einstellungen des Laptops und bestätige den Code auf beiden Seiten. Es gibt kein Konto. WLAN und USB sind optional, aus bis du sie im Menü des Laptops einschaltest, und nutzen einen einmaligen Kopplungscode. Der Laptop fragt einmalig „NAME vertrauen?“; du kannst ein Handy später unter „Sicherheit…“ vergessen.",
+  "how.send.title": "Das Handy sendet Berührungen, der Laptop handelt",
+  "how.send.body":
+    "Das Handy macht aus einer Berührung eine kleine Nachricht wie Bewegen, Klicken oder Scrollen. Der Laptop entscheidet, was jede Nachricht bewirkt – ein Handy kann also eine Aktion anfordern, aber nie eine erfinden. Ein gekoppeltes Handy ist ein vertrauenswürdiges Eingabegerät: Vertraue nur deinem eigenen.",
+  "how.report.title": "Der Laptop meldet zurück",
+  "how.report.body":
+    "Lautstärke, Helligkeit und laufende Wiedergabe kommen zurück, sodass die Regler mit dem Laptop synchron bleiben. Die Protokolldetails stehen in der Dokumentation.",
+  "how.transport.title": "Die Übertragung",
+  "how.transport.body":
+    "Standardmäßig Bluetooth Classic RFCOMM: ein geordneter, verschlüsselter Bytestrom zwischen zwei bereits gekoppelten Geräten, ohne Server und ohne Suche. Die optionalen WLAN- und USB-Verbindungen lauschen auf Port 47321 und koppeln einmalig mit einem sechsstelligen Code. Frames sind 2 bis 258 Byte groß und gehen gebündelt in einem Schreibvorgang heraus; ein Rückstau von Mauszeiger-Bewegungen wird vor dem Senden zu einer zusammengefasst, sodass eine langsame Verbindung aufholt statt nachzuhinken.",
+  "how.protocol": "Das Übertragungsprotokoll, Byte für Byte",
+
+  "beam.phone": "Handy",
+  "beam.phoneDetail": "Erkennt die Berührung",
+  "beam.link": "Verbindung",
+  "beam.linkDetail": "Bluetooth oder WLAN und USB, wenn aktiv",
+  "beam.laptop": "Laptop",
+  "beam.laptopDetail": "Führt die Aktion aus",
+  "beam.caption":
+    "Frames gehen an den Laptop. Lautstärke, Stummschaltung, Helligkeit und laufende Wiedergabe kommen zurück.",
+
+  "figure.label":
+    "Die Steuerfläche des Handys: ein Regler um jede der vier Ecken, drei Tasten oben, die Medienelemente in der Mitte und das Touchpad auf der gesamten übrigen Fläche.",
+  "figure.title": "Die Steuerfläche des Handys",
+  "figure.volume": "LAUT",
+  "figure.brightness": "HELL",
+  "figure.scrub": "SPUL",
+  "figure.zoom": "ZOOM",
+  "figure.trackpad": "Touchpad",
+
+  "limits.eyebrow": "Der Preis",
+  "limits.title": "Was es nicht tut.",
+  "limits.lede":
+    "Die Grenzen der standardmäßigen Bluetooth-Verbindung sind der Preis dafür, dass kein Server dazwischensteht. Hier wird nichts verschwiegen, nur weil es unbequem ist.",
+  "limits.link":
+    "Die Standardverbindung ist Bluetooth, daher brauchen es beide Seiten, und es reicht nicht ins Nebenzimmer oder ins Internet. WLAN- und USB-Verbindungen sind optional, und der Handy-Teil wurde noch nicht auf echten Geräten getestet.",
+  "limits.testing":
+    "Mac und Linux befinden sich noch in der Testphase. Nutzung auf eigene Gefahr. Version 5.0.0 wurde auf einem Android-Handy und einem Windows-Laptop getestet; die Mac- und Linux-Apps werden in CI durch automatisierte Tests geprüft und sind nicht auf einem Gerät bestätigt, und der Linux-arm64-Build lief noch auf keinem Gerät.",
+  "limits.release":
+    "Handy und Laptop müssen aus demselben Release stammen. Eine 5.x-Seite lehnt eine 4.x-Seite ab und meldet, welche Seite aktualisiert werden muss.",
+  "limits.system":
+    "Manche Funktionen hängen vom System ab: Laptop-Benachrichtigungen funktionieren nur unter Linux, App-Profile unter Windows, Mac und Linux unter X11, und das Zwischenablage-Feld mit Win+Alt+V unter Windows.",
+  "limits.requirements":
+    "Die Laptop-Seite benötigt Windows 10 Version 2004 oder neuer (64-Bit), macOS 13 oder neuer oder einen 64-Bit-Linux-Laptop mit BlueZ. Die Handy-Seite benötigt Android 10 oder neuer.",
+  "limits.unsigned":
+    "Edgepad.exe ist nicht code-signiert, daher warnt SmartScreen beim ersten Start.",
+  "limits.gamepad":
+    "Der virtuelle Controller des Gamepads benötigt ViGEmBus, einen signierten Kernel-Treiber eines Drittanbieters, den du selbst installierst. Er wurde vom Autor im November 2023 archiviert und erhält keine Updates mehr, bleibt aber signiert und funktionsfähig. Ohne ihn sendet das Gamepad stattdessen Tastaturtasten, und der Laptop teilt dem Handy mit, welcher Modus aktiv ist.",
+  "limits.elevated":
+    "Der Task-Manager und alles, was als Administrator läuft, ignoriert das Handy, sofern Edgepad nicht ebenfalls als Administrator läuft. Sperrbildschirm, UAC-Abfragen und Strg+Alt+Entf sind überhaupt nicht erreichbar.",
+  "limits.all": "Jede bekannte Grenze, benannt",
+
+  "review.label": "Von einem Nutzer",
+  "review.stars": "5 von 5",
+  "review.credit": "{author}, auf GitHub, mit Erlaubnis geteilt. {source}",
+  "review.source": "Quelle",
+
+  "get.eyebrow": "Download",
+  "get.title": "Beide Seiten aus Release {version}.",
+  "get.lede":
+    "Installiere immer beide aus demselben Release: Weichen ihre Protokollversionen ab, lehnen sich beide beim Handshake gegenseitig ab und weisen darauf hin. Dieses Release spricht Protokollversion {protocol}.",
+  "get.laptop": "Laptop",
+  "get.laptopRequirement": "Windows 10 2004+",
+  "get.laptopStep1":
+    "Herunterladen. Eine eigenständige 64-Bit-Datei; der Laptop braucht kein .NET.",
+  "get.laptopStep2":
+    "Ausführen. SmartScreen fragt zuerst: „Weitere Informationen“, dann „Trotzdem ausführen“.",
+  "get.laptopStep3":
+    "Sie läuft im Infobereich der Taskleiste. Schalte dort WLAN- und USB-Verbindungen ein, falls gewünscht: Die Schritte für WLAN und USB stehen in der Installationsanleitung.",
+  "get.laptopStep4":
+    "Optional: Installiere ViGEmBus, wenn das Gamepad einen echten Controller steuern soll. Alles andere funktioniert auch ohne.",
+  "get.phone": "Handy",
+  "get.phoneRequirement": "Android 10+",
+  "get.phoneStep1":
+    "Herunterladen und öffnen. Falls der Browser oder Android warnt, zulassen: „Trotzdem herunterladen“, dann „Einstellungen“, um die Installation zu erlauben, und „Trotzdem installieren“, falls Play Protect fragt.",
+  "get.phoneStep2":
+    "Beim ersten Start „Geräte in der Nähe“ erlauben. Es zeigt die bereits per Bluetooth gekoppelten Laptops und findet Laptops in deinem Netzwerk, wenn du WLAN und USB einschaltest.",
+  "get.phoneStep3": "Öffnen, auf den Laptop tippen – und die Steuerfläche ist da.",
+  "get.testingTitle":
+    "Mac und Linux befinden sich noch in der Testphase. Nutzung auf eigene Gefahr.",
+  "get.testingBody":
+    "Die Windows-App wurde auf einem echten Laptop getestet. Die Mac-App wurde in CI kompiliert und mit Unit-Tests geprüft, und die Linux-App wurde noch nicht im Einsatz auf einem Linux-Laptop beobachtet. Rechne mit rauen Kanten und melde, was dir auffällt. Auf dem Mac heißt die Laptop-App {mac}; macOS blockiert sie zunächst, wähle daher „Dennoch öffnen“ unter Systemeinstellungen > Datenschutz & Sicherheit. Unter Linux heißt sie {linux}{arm} und wird mit sudo ./install.sh installiert.",
+  "get.testingArm": "(oder {file} auf einem ARM-Gerät)",
+  "get.testingSteps": "Installationsschritte für Mac und Linux",
+  "get.windows": "Für Windows herunterladen",
+  "get.android": "Für Android herunterladen",
+  "get.all": "Alle Downloads",
+  "get.guide": "Vollständige Installationsanleitung",
+  "get.free":
+    "Kostenlos und MIT-lizenziert. Es gibt kein Konto anzulegen, keinen Server zu erreichen und nichts wird zurückgemeldet: Beide Seiten liegen im Repository, und das Release wird daraus von GitHub Actions gebaut.",
+} satisfies Record<keyof typeof en, string>;
+
+export default home;

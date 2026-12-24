@@ -1,0 +1,247 @@
+import type en from "../en/home";
+
+/** The landing page, its demo video and its two figures. */
+const home = {
+  "hero.pill": "スマホ · Bluetooth、Wi-Fi、USB · Windows、Mac、Linux",
+  "hero.title": "離れた場所から、ノートPCを操作。",
+  "hero.lede":
+    "Edgepadは、AndroidスマホをWindows・Mac・LinuxノートPC向けのトラックパッド、メディアリモコン、操作パネルに変えるアプリです。間に何も挟まない直接のBluetooth接続が基本で、必要に応じてWi-FiやUSBも選べます。ヘッドセットのように一度ペアリングすれば、あとは端末同士で直接通信します。",
+  "hero.download": "ダウンロード",
+  "hero.docs": "ドキュメントを読む",
+  "hero.source": "ソースコード",
+  "hero.without": "不要なもの",
+  "hero.noAccount": "アカウント不要",
+  "hero.noServer": "サーバー不要",
+  "hero.noTelemetry": "テレメトリなし",
+  "hero.mit": "MITライセンス",
+
+  "facts.transport": "通信方式",
+  "facts.transportValue": "Bluetooth、Wi-Fi、USB",
+  "facts.protocol": "プロトコル",
+  "facts.protocolValue": "バージョン{protocol}",
+  "facts.phone": "スマホ",
+  "facts.phoneValue": "Kotlin、Android 10以降",
+  "facts.laptop": "ノートPC",
+  "facts.laptopValue": "Windows、Mac、Linux",
+
+  "demo.eyebrow": "デモ、2:35",
+  "demo.title": "すべての機能を、3分足らずで。",
+  "demo.captions": "英語（画面内の字幕と同じ内容）",
+  "demo.fallback": "デモ動画をダウンロード",
+  "demo.chaptersNav": "デモのチャプター",
+  "demo.chapters": "チャプター",
+  "demo.download": "デモをダウンロード（MP4、13MB）",
+  "demo.chapter.what": "概要",
+  "demo.chapter.surface": "操作画面",
+  "demo.chapter.type": "入力と再生",
+  "demo.chapter.present": "発表とキャプチャ",
+  "demo.chapter.move": "移動と転送",
+  "demo.chapter.developers": "開発者向け",
+  "demo.chapter.small": "細かな工夫",
+  "demo.chapter.straight": "率直な話",
+  "demo.chapter.next": "今後の予定",
+  "demo.chapter.get": "入手する",
+
+  "setup.eyebrow": "開発者のデスク環境",
+  "setup.title": "Edgepadが生まれたデスク。",
+  "setup.lede":
+    "キーボードの溝に立てたスマホ1画面に、音量、再生中の曲、ノートPCの負荷、ネットワーク速度、AIの使用上限をまとめて表示しています。",
+  "setup.deskAlt":
+    "モニター、ノートPC、キーボード、マウスが並ぶ暗いデスク。キーボードの上の溝にEdgepadを起動したスマホが立っています。",
+  "setup.phoneAlt":
+    "スマホのクローズアップ。Edgepadのコーナーダイヤル、時計、使用量リング、ネットワーク速度、CPUとメモリのリング、メディアボタンが表示されています。",
+  "setup.screenAlt":
+    "同じEdgepad画面のスクリーンショット。四隅に音量35、拡大、アプリ、タブのダイヤルがあり、中央に再生中の曲が表示されています。",
+
+  "features.eyebrow": "できること",
+  "features.title": "スマホの画面全体が、操作画面になる。",
+  "features.lede":
+    "タッチは触れ始めた場所で判定されます。コーナーの領域内なら指を離すまでそのダイヤルの操作になり、メディア欄や上部のボタンならボタン操作、それ以外の場所ならすべてトラックパッドとして動作します。",
+  "features.more": "その他の機能",
+  "feature.dials.title": "コーナーダイヤル",
+  "feature.dials.body":
+    "四隅の目盛りに沿ってなぞるだけで、音量や明るさ、拡大などを調整できます。時計回りで値が上がります。",
+  "feature.trackpad.title": "トラックパッド",
+  "feature.trackpad.body":
+    "四隅のあいだの領域がすべてポインター移動になります。1本指でクリック、2本指でスクロールと右クリック、3本指と4本指は割り当てた操作を実行します。",
+  "feature.media.title": "メディア",
+  "feature.media.body":
+    "再生中の曲と再生位置を一目で確認できます。前のトラック、再生 / 一時停止、次のトラックは好きな位置に配置でき、複数のプレーヤーが開いているときはカードをスワイプして切り替えられます。",
+  "feature.keyboard.title": "キーボード",
+  "feature.keyboard.body":
+    "フルサイズのオンスクリーンキーボードを備えています。修飾キーは長押しでもタップでも使え、横向きで開きます。",
+  "feature.files.title": "ファイル送信",
+  "feature.files.body":
+    "「コントロール › ファイルを送信」、共有シート、またはノートPCのタスクトレイや「送る」メニューから、ファイルやフォルダーを双方向に送れます。Wi-FiとUSBならサイズ制限なし、Bluetoothでも最大2GBまで対応。複数ファイルは順番に送信され、途中で切れても再開できます。",
+  "feature.presenter.title": "プレゼンターとレーザーポインター",
+  "feature.presenter.body":
+    "スマホから次のスライド・前のスライドへ移動でき、音量キーでも操作できます。レーザーパッドを使えば、ノートPCの画面に跡を残さず赤い点を映せます。",
+  "feature.stats.title": "統計",
+  "feature.stats.body":
+    "「コントロール › 統計」では、ノートPCやこのスマホのCPU、メモリ、ディスク、バッテリーに加え、ネットワーク速度と手動で開始できる速度テストを確認できます。ノートPCの「連携」ウィンドウで「システム統計」をオンにしてください。",
+  "feature.history.title": "クリップボード履歴",
+  "feature.history.body":
+    "ノートPCとスマホで最近コピーした内容が並びます。タップすれば再送信でき、WindowsではWin+Alt+Vでクリップボードパネルも開けます。",
+  "feature.overlays.title": "オーバーレイ",
+  "feature.overlays.body":
+    "時計、統計、ネットワーク、再生中の情報をトラックパッドの背面に配置でき、タッチを邪魔しません。それぞれ10種類以上のスタイルを用意しています。「操作画面の設定 › 表示 › オーバーレイ」から設定できます。",
+  "feature.profiles.title": "アプリ別プロファイル",
+  "feature.profiles.body":
+    "ノートPCで前面にあるアプリに合わせて、ダイヤルとジェスチャーを自動で切り替えます。既定ではオフです。Windows、Mac、およびX11上のLinuxに対応しています。",
+  "feature.airMouse.title": "エアマウス",
+  "feature.airMouse.body":
+    "トラックパッドに指を置いたままスマホを傾けると、ポインターを動かせます。指を離すと止まります。",
+  "feature.floating.title": "フローティングダイヤル",
+  "feature.floating.body":
+    "スマホのほかのアプリの上にもダイヤルを表示し続けられます。Androidの「他のアプリの上に表示」の許可と「接続を維持」が必要です。",
+  "feature.power.title": "電源",
+  "feature.power.body":
+    "「コントロール」ポップアップからノートPCのロック、スリープ、休止状態、再起動、シャットダウンを実行できます。再起動とシャットダウンには60秒の猶予があり、スマホとノートPCのどちらからでもキャンセル可能です。各ノートPCで対応している操作だけが表示されます。",
+  "feature.tile.title": "クイック設定タイル",
+  "feature.tile.body":
+    "Androidのクイック設定にタイルを追加でき、「接続を維持」の通知には再生 / 一時停止と音量ボタンが表示されます。",
+  "feature.update.title": "アプリ内アップデート",
+  "feature.update.body":
+    "スマホ版では「後で」と「このバージョンをスキップ」を選べます。Windows、Mac、Linux版は署名済みのファイルハッシュ一覧を検証してから本体を置き換えます。",
+  "feature.notifications.title": "ノートPCの通知",
+  "feature.notifications.body":
+    "ノートPCの通知をスマホに表示します。既定ではオフで、現時点ではLinuxのみ対応しています。",
+  "feature.ai.title": "開発者向け：AI画面",
+  "feature.ai.body":
+    "任意機能で、ノートPCの「連携」ウィンドウで接続するまでオフになっています。Claude Code、Codex、Gemini CLI、OpenCodeのセッションにおける使用量や支出を確認し、承認リクエストにスマホから応答できます。",
+  "feature.uses.title": "Edgepadが使うもの",
+  "feature.uses.body":
+    "アプリが求めるすべての権限と、すべての通信先およびその用途を1ページにまとめています。「設定 › 情報とアップデート」から確認できます。",
+  "feature.gamepad.title": "ゲームパッド",
+  "feature.gamepad.body":
+    "離れた場所からゲームをプレイできます。WindowsでViGEmBusを入れれば本物のXboxコントローラーとして動作し、未導入の場合はキーボード入力として送信する旨を案内します。",
+  "feature.bindings.title": "自分だけのパッドと割り当て",
+  "feature.bindings.body":
+    "すべての操作部の配置、サイズ、ラベル、割り当てを自由に設定でき、レイアウトはゲームごとに保存されます。",
+  "feature.shapes.title": "図形",
+  "feature.shapes.body":
+    "長押ししてから図形を描くと、対応する操作やマクロを実行できます。登録されていない筆跡は何も起こしません。",
+  "feature.macros.title": "マクロ",
+  "feature.macros.body":
+    "アプリやドキュメント、フォルダー、Webアドレスを開いたり、ショートカットを押したり、テキスト入力やコマンド実行を行ったりするボタンを作れます。フォルダーにまとめたり、フォルダーを「シーン」にして1タップで中のアプリを一斉に開くことも可能です。設定はノートPC側で行い、スマホは押すだけです。",
+  "feature.annotate.title": "書き込みと署名",
+  "feature.annotate.body":
+    "スマホをペンとしてノートPCの画面に直接描き込んだり消したりでき、画面の画像の上でフェードするレーザーペンを使うこともできます。署名して透過PNGとして保存することも可能です。",
+  "feature.capture.title": "キャプチャ",
+  "feature.capture.body":
+    "ノートPC自身のショートカットを使ってスクリーンショットや録画を開始し、スマホから範囲をドラッグして指定できます。",
+  "feature.clipboard.title": "クリップボードを共有",
+  "feature.clipboard.body":
+    "一方でコピーして、もう一方で貼り付け。テキストにも画像にも対応しています。初回起動時に選択するまではオフになっています。",
+  "feature.laptops.title": "複数のノートPC",
+  "feature.laptops.body":
+    "複数のノートPCと接続したまま、「ノートPCの切り替え」ダイヤルで操作先を切り替えられます。",
+  "feature.connected.title": "接続を維持",
+  "feature.connected.body":
+    "Edgepadを最小化している間も、通知によって接続を維持します。既定でオンになっており、「設定」からオフにできます。",
+  "feature.security.title": "セキュリティレベルとPIN",
+  "feature.security.body":
+    "スマホを一度だけ信頼する方法に加え、スマホごとに初回のみ、または接続のたびにPINを求める設定を選べます。",
+  "feature.live.title": "状態のリアルタイム反映",
+  "feature.live.body":
+    "ダイヤルにはノートPCの実際の音量、ミュート状態、明るさが表示され、ノートPC側で行った変更にも即座に追従します。",
+
+  "how.eyebrow": "仕組み",
+  "how.title": "2つのプログラムが直接つながり、間に何もない。",
+  "how.lede":
+    "よくある選択肢は、メディアキーしか送れないリモコンアプリか、音量を変えるだけでも画面全体をストリーミングしてアカウントやネットワークの往復を必要とするリモートデスクトップアプリです。Edgepadはそのどちらでもありません。",
+  "how.pair.title": "ヘッドセットのように一度だけペアリング",
+  "how.pair.body":
+    "ノートPCのBluetooth設定でスマホをペアリングし、双方に表示されるコードを確認します。アカウントは不要です。Wi-FiとUSBは任意機能で、ノートPC側のメニューでオンにするまで無効になっており、ワンタイムのペアリングコードを使います。ノートPCでは初回のみ「NAMEを信頼しますか？」と尋ねられ、後から「セキュリティ…」で登録解除できます。",
+  "how.send.title": "スマホがタッチを送り、ノートPCが実行する",
+  "how.send.body":
+    "スマホはタッチ操作を移動・クリック・スクロールといった小さなメッセージに変換します。各メッセージで何を実行するかはノートPC側が決めるため、スマホは操作を要求できても新しい操作を勝手に作り出すことはできません。ペアリング済みのスマホは信頼された入力デバイスとなるため、ご自身の端末だけを信頼してください。",
+  "how.report.title": "ノートPCが状態を返す",
+  "how.report.body":
+    "音量、明るさ、再生中の情報がノートPCから返されるため、ダイヤルの表示は常にノートPCと一致します。プロトコルの詳細はドキュメントに記載しています。",
+  "how.transport.title": "通信方式",
+  "how.transport.body":
+    "既定はBluetooth Classic RFCOMMです。ペアリング済みの2台の間で順序保証・暗号化されたバイトストリームを使い、サーバーも探索処理も不要です。任意のWi-FiおよびUSB接続はポート47321で待ち受け、6桁のコードで一度だけペアリングします。フレームは2〜258バイトで1バッチにつき1回の書き込みで送信され、未処理のポインター移動は送信前に1つへまとめられるため、低速な回線でも遅延が溜まらず追いつきます。",
+  "how.protocol": "バイト単位のワイヤプロトコル",
+
+  "beam.phone": "スマホ",
+  "beam.phoneDetail": "タッチを認識",
+  "beam.link": "接続",
+  "beam.linkDetail": "Bluetooth、または有効時はWi-FiとUSB",
+  "beam.laptop": "ノートPC",
+  "beam.laptopDetail": "操作を実行",
+  "beam.caption":
+    "フレームはノートPCへ送られ、音量・ミュート・明るさ・再生中の情報が返ってきます。",
+
+  "figure.label":
+    "スマホの操作画面：四隅を囲む4つのダイヤル、上部の3つのボタン、中央のメディア欄、そして残りの領域すべてを満たすトラックパッド。",
+  "figure.title": "スマホの操作画面",
+  "figure.volume": "音量",
+  "figure.brightness": "明るさ",
+  "figure.scrub": "シーク",
+  "figure.zoom": "拡大",
+  "figure.trackpad": "トラックパッド",
+
+  "limits.eyebrow": "代償と制約",
+  "limits.title": "できないこと。",
+  "limits.lede":
+    "既定のBluetooth接続が持つ制約は、間にサーバーを置かないことによるトレードオフです。都合が悪いからといって隠すことはしません。",
+  "limits.link":
+    "既定の接続はBluetoothのため、双方の端末にBluetoothが必要で、別の部屋やインターネット越しには届きません。Wi-FiおよびUSB接続は任意機能ですが、スマホ側の実装はまだ実機で試せていません。",
+  "limits.testing":
+    "Mac版とLinux版はまだテスト中です。ご自身の責任でお使いください。5.0.0はAndroidスマホとWindowsノートPCで動作確認済みですが、Mac版とLinux版はCIの自動テストで検証しているのみで実機確認はできておらず、Linux arm64ビルドは実機で一度も実行されていません。",
+  "limits.release":
+    "スマホ版とノートPC版は同じリリースから入手する必要があります。5.x系は4.x系との接続を拒否し、どちら側をアップデートすべきかを表示します。",
+  "limits.system":
+    "一部の機能はOSに依存します。ノートPCの通知はLinuxのみ、アプリ別プロファイルはWindows・Mac・X11上のLinux、Win+Alt+VのクリップボードパネルはWindowsのみで利用できます。",
+  "limits.requirements":
+    "ノートPC側にはWindows 10 バージョン2004以降（64ビット）、macOS 13以降、またはBlueZを備えた64ビットLinuxが必要です。スマホ側にはAndroid 10以降が必要です。",
+  "limits.unsigned":
+    "Edgepad.exeにはコード署名がないため、初回起動時にSmartScreenの警告が表示されます。",
+  "limits.gamepad":
+    "ゲームパッドの仮想コントローラーには、ご自身でインストールするサードパーティ製の署名済みカーネルドライバーViGEmBusが必要です。開発者によって2023年11月にアーカイブされ今後の更新はありませんが、署名は有効で現在も動作します。未導入の場合、ゲームパッドは代わりにキーボード入力を送信し、ノートPC側がどちらの状態かをスマホへ伝えます。",
+  "limits.elevated":
+    "タスクマネージャーなど管理者権限で動作するアプリは、Edgepadも管理者として実行しない限りスマホからの操作を受け付けません。ロック画面、UACプロンプト、Ctrl+Alt+Delには一切操作が届きません。",
+  "limits.all": "既知のすべての制限事項",
+
+  "review.label": "ユーザーの声",
+  "review.stars": "5点満点中5点",
+  "review.credit": "{author}（GitHubより、許可を得て掲載）。{source}",
+  "review.source": "出典",
+
+  "get.eyebrow": "入手する",
+  "get.title": "スマホ版とノートPC版、どちらもリリース{version}で。",
+  "get.lede":
+    "必ず両方とも同じリリースからインストールしてください。プロトコルバージョンが異なると、ハンドシェイクで互いに接続を拒否し、その旨を表示します。このリリースのプロトコルバージョンは{protocol}です。",
+  "get.laptop": "ノートPC",
+  "get.laptopRequirement": "Windows 10 2004以降",
+  "get.laptopStep1":
+    "ダウンロードします。自己完結型の単一64ビットファイルで、.NETの事前インストールは不要です。",
+  "get.laptopStep2":
+    "実行します。初回はSmartScreenが表示されるため、「詳細情報」を押してから「実行」を選びます。",
+  "get.laptopStep3":
+    "アプリはシステムトレイに常駐します。使いたい場合はそこで「Wi-FiおよびUSB接続」をオンにしてください。Wi-FiとUSBの手順はインストールガイドにあります。",
+  "get.laptopStep4":
+    "任意：ゲームパッドを本物のコントローラーとして使いたい場合はViGEmBusをインストールします。それ以外の機能はすべて不要で動作します。",
+  "get.phone": "スマホ",
+  "get.phoneRequirement": "Android 10以降",
+  "get.phoneStep1":
+    "ダウンロードして開きます。ブラウザやAndroidが警告を出した場合は許可してください（「このままダウンロード」、インストール許可のための「設定」、Playプロテクトが表示された場合は「このままインストール」）。",
+  "get.phoneStep2":
+    "初回起動時に「付近のデバイスを許可」を許可します。Bluetoothでペアリング済みのノートPCが表示され、Wi-FiとUSBをオンにしている場合はネットワーク上のノートPCも見つかります。",
+  "get.phoneStep3": "開いてノートPCをタップすれば、操作画面が表示されます。",
+  "get.testingTitle":
+    "Mac版とLinux版はまだテスト中です。ご自身の責任でお使いください。",
+  "get.testingBody":
+    "実機のノートPCで動作確認できているのはWindows版です。Mac版はCIでコンパイルとユニットテストを行っており、Linux版はまだLinuxノートPC上での動作を確認できていません。粗い部分が残っている可能性があるため、見つけた不具合はぜひ報告してください。MacのノートPC版は{mac}です。最初はmacOSにブロックされるため、「システム設定」＞「プライバシーとセキュリティ」から「このまま開く」を選んでください。Linux版は{linux}{arm}で、sudo ./install.sh でインストールします。",
+  "get.testingArm": "（ARMマシンでは{file}）",
+  "get.testingSteps": "MacとLinuxのインストール手順",
+  "get.windows": "Windows版をダウンロード",
+  "get.android": "Android版をダウンロード",
+  "get.all": "すべてのダウンロード",
+  "get.guide": "完全なインストールガイド",
+  "get.free":
+    "無料でMITライセンスです。作成するアカウントも、接続するサーバーも、送信されるデータもありません。スマホ版もノートPC版もリポジトリにあり、リリースはGitHub Actionsによってそこからビルドされています。",
+} satisfies Record<keyof typeof en, string>;
+
+export default home;

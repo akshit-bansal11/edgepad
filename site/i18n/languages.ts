@@ -34,8 +34,8 @@ export function isLang(value: string): value is Lang {
 export const TRANSLATED = ["en"] as const satisfies readonly Lang[];
 
 /*
-  CI only, never set for a deploy: EDGEPAD_I18N_TEST="ar,pl" also builds those routes,
-  with English strings, to prove the [lang] tree while no translation exists.
+  CI only, never set for a deploy: EDGEPAD_I18N_TEST="ar,pl,..." also builds those routes,
+  to prove the [lang] tree and the dictionaries of languages that are not live yet.
 */
 const test = process.env.EDGEPAD_I18N_TEST?.split(",").filter(isLang) ?? [];
 
