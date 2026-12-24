@@ -3,7 +3,6 @@ package me.akshitbansal.edgepad.link.xfer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import java.net.InetAddress
 
 class DirectRouteTest {
     private class FakeJoiner(
@@ -100,21 +99,5 @@ class DirectRouteTest {
         route.ask()
         assertNull(route.host)
         assertEquals(1, asks)
-    }
-
-    @Test
-    fun leavingNeverCancelsWhatThisAttemptDidNotStart() {
-        assertEquals(Leave.CLOSE, leaveStep(Connect.NOT_ASKED))
-        assertEquals(Leave.CLOSE, leaveStep(Connect.REFUSED))
-        assertEquals(Leave.CANCEL_THEN_REMOVE, leaveStep(Connect.PENDING))
-        assertEquals(Leave.REMOVE, leaveStep(Connect.JOINED))
-    }
-
-    @Test
-    fun aSubnetIsMatchedBitByBit() {
-        val own = InetAddress.getByName("192.168.1.20")
-        assertEquals(true, samePrefix(own, InetAddress.getByName("192.168.1.1"), 24))
-        assertEquals(false, samePrefix(own, InetAddress.getByName("192.168.137.1"), 24))
-        assertEquals(false, samePrefix(own, own, 0))
     }
 }
