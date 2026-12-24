@@ -314,10 +314,11 @@ public sealed class AdmissionTests
     }
 
     [Fact]
-    public void TheGuestsAddressWithNoFirstPhoneBecomesTheFirstAndEndsTheGuestSession()
+    public void After30SecondsWithNoFirstPhoneTheGuestsAddressBecomesTheFirstAndEndsTheGuestSession()
     {
         var (a, b) = Pair();
         admission.Ended(a);
+        time += Quiet;
         var again = new Session();
         admission.AddCandidate(again, PhoneB);
 
@@ -454,6 +455,133 @@ public sealed class AdmissionTests
         // Not even once the first phone has left and the guest is the only one here.
         admission.Ended(a);
         Assert.Null(admission.Primary(PhoneB));
+    }
+
+    [Fact]
+    public void SwitchingTheGuestOffHoldsItsPhoneOutSoTheFirstOneStays()
+    {
+        var (a, b) = Pair();
+        admission.TakesGuest = () => false;
+        Assert.Same(b, admission.GuestToEnd());
+        admission.Ended(b);
+
+        // Its own retry, about 2 s later, and every one up to 30 s.
+        time += 2_000;
+        Assert.NotNull(admission.Refusal(PhoneB));
+        var retry = new Session();
+        Assert.True(admission.AddCandidate(retry, PhoneB));
+        Assert.False(admission.Admit(retry, out var replaced, out _));
+        Assert.Empty(replaced);
+        Assert.Same(a, admission.Primary(PhoneA));
+
+        // Switched back on, it stays held, although a phone taken over from could now join as player 2.
+        admission.TakesGuest = () => true;
+        time += Quiet - 2_001;
+        Assert.NotNull(admission.Refusal(PhoneB));
+        time += 1;
+        Assert.Null(admission.Refusal(PhoneB));
+        Assert.Null(admission.Refusal(PhoneA));
+    }
+
+    [Fact]
+    public void SwitchingTheGuestOffWithNoFirstPhoneHoldsNobody()
+    {
+        var (a, b) = Pair();
+        admission.Ended(a);
+        admission.TakesGuest = () => false;
+        Assert.Same(b, admission.GuestToEnd());
+        admission.Ended(b);
+
+        Assert.Null(admission.Refusal(PhoneB));
+    }
+
+    [Fact]
+    public void WhenBothDropPlayer2ReturningFirstStaysPlayer2For30Seconds()
+    {
+        var (a, b) = Pair();
+        admission.Ended(a);
+        admission.Ended(b);
+
+        time += Quiet - 1;
+        var back = Connect(PhoneB);
+        Assert.True(admission.IsGuest(back));
+        Assert.Null(admission.CurrentAddress);
+
+        var first = Connect(PhoneA);
+        Assert.False(admission.IsGuest(first));
+        Assert.True(admission.IsGuest(back));
+    }
+
+    [Fact]
+    public void APlayer2ThatDroppedIsAnOrdinaryPhoneAfter30Seconds()
+    {
+        var (a, b) = Pair();
+        admission.Ended(a);
+        admission.Ended(b);
+
+        time += Quiet;
+        Assert.False(admission.IsGuest(Connect(PhoneB)));
+        Assert.Equal(PhoneB, admission.CurrentAddress);
+    }
+
+    [Fact]
+    public void APlayer2ThatSaidGoodbyeIsNotHeldAsPlayer2()
+    {
+        var (a, b) = Pair();
+        admission.Ended(a);
+        admission.Ended(b, saidGoodbye: true);
+
+        Assert.False(admission.IsGuest(Connect(PhoneB)));
+    }
+
+    [Fact]
+    public void APhoneThatChangedTransportLeavesAsPlayer2AndReturnsAsTheFirst()
+    {
+        // One phone: PhoneA is its old Bluetooth address, whose session this laptop has not yet seen die; PhoneB is
+        // the same phone over Wi-Fi.
+        admission.TakesGuest = () => true;
+        var stale = Connect(PhoneA);
+        var wifi = Connect(PhoneB);
+        Assert.True(admission.IsGuest(wifi));
+
+        // Told it is the guest, the phone says goodbye and retries 5 s later: still the guest while the old one lives.
+        admission.Ended(wifi, saidGoodbye: true);
+        time += 5_000;
+        var again = Connect(PhoneB);
+        Assert.True(admission.IsGuest(again));
+        admission.Ended(again, saidGoodbye: true);
+
+        // The silence watch ends the old session, at most 35 s after its last frame; the next retry is the first.
+        time += 30_000;
+        admission.Ended(stale);
+        var back = Connect(PhoneB);
+        Assert.False(admission.IsGuest(back));
+        Assert.Equal(PhoneB, admission.CurrentAddress);
+    }
+
+    [Fact]
+    public void APhoneTakenOverFromMayJoinAsPlayer2AtOnce()
+    {
+        Connect(PhoneA);
+        Connect(PhoneB);
+        Assert.NotNull(admission.Refusal(PhoneA));
+
+        admission.TakesGuest = () => true;
+        Assert.Null(admission.Refusal(PhoneA));
+        Assert.True(admission.IsGuest(Connect(PhoneA)));
+        Assert.Equal(PhoneB, admission.CurrentAddress);
+        Assert.Equal(PhoneA, admission.GuestAddress);
+    }
+
+    [Fact]
+    public void APhoneTakenOverFromIsStillRefusedAsTheFirstPhone()
+    {
+        Connect(PhoneA);
+        var b = Connect(PhoneB);
+        admission.Ended(b);
+        admission.TakesGuest = () => true;
+
+        Assert.NotNull(admission.Refusal(PhoneA));
     }
 
     private (Session First, Session Guest) Pair()

@@ -397,7 +397,7 @@ internal sealed class SessionHost(
             }
         }
 
-        admission.Ended(session);
+        admission.Ended(session, session.SaidGoodbye);
         onEnded();
     }
 

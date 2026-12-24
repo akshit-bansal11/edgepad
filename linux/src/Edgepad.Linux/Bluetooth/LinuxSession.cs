@@ -47,6 +47,9 @@ internal sealed class LinuxSession : IDisposable
     // Frames a guest sent that a guest may not.
     private int guestDropped;
 
+    // The guest's own GOODBYE, apart from endedAs: this laptop ends a session as a goodbye too.
+    private volatile bool saidGoodbye;
+
     // How this session ended as a SessionEnd, or -1 for a lost link: the first of GOODBYE and this laptop's own hang-up wins.
     private int endedAs = -1;
     private Action<bool>? inputState;
@@ -141,6 +144,9 @@ internal sealed class LinuxSession : IDisposable
     /// <summary>Admitted as player 2: set at admission, on this session's thread, before HELLO_ACK.</summary>
     internal bool Guest { get; set; }
 
+    /// <summary>The guest phone sent GOODBYE: it left on purpose.</summary>
+    internal bool SaidGoodbye => saidGoodbye;
+
     /// <summary>The phone's address, as the log and the trust file name it.</summary>
     public string Address { get; }
 
@@ -189,6 +195,11 @@ internal sealed class LinuxSession : IDisposable
     /// </summary>
     private void RunGuest()
     {
+        dispatcher.Goodbye = () =>
+        {
+            saidGoodbye = true;
+            Mark(SessionEnd.Goodbye);
+        };
         frames.Send(new Text((byte)TextKind.Role, "guest"));
         dispatcher.PadStatusReply = status => frames.Send(new Text((byte)TextKind.PadStatus, status));
         frames.Send(new Text((byte)TextKind.PadStatus, probePad()));
