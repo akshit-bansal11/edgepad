@@ -69,7 +69,8 @@ public enum MediaWire {
         case .frame: rule = (false, minFrameLength, maxLength)
         case .ack: rule = (true, 4, 4)
         case .keyframe: rule = (true, 0, 0)
-        case .state: rule = (false, 1, 1)
+        // Either end: a sink says why it is ending the stream.
+        case .state: rule = (fromSink, 1, 1)
         case .alive: rule = (false, 0, 0)
         }
         guard rule.sink == fromSink, length >= rule.min, length <= rule.max else { throw Refused() }

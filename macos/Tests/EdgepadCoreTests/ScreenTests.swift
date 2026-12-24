@@ -39,7 +39,12 @@ final class MediaWireTests: XCTestCase {
                 XCTAssertThrowsError(try MediaWire.next(&bytes, fromSink: fields[1] == "source"), line)
                 continue
             }
-            let expected = try record(fields)
+            // A leading SINK: a record the sink sends that a source also may.
+            let bySink = fields[0] == "SINK"
+            var expected = try record(bySink ? Array(fields.dropFirst()) : fields)
+            if bySink {
+                expected.fromSink = true
+            }
             XCTAssertEqual(MediaWire.encode(expected.type, expected.payload), bytes, line)
             XCTAssertEqual(
                 try MediaWire.next(&bytes, fromSink: expected.fromSink),
