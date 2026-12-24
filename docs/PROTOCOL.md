@@ -440,7 +440,7 @@ A phone on the network may open a second TCP connection to the laptop for file t
 
 ## Media sockets
 
-A screen or a camera crosses on a socket of its own, one per stream per session, over Wi-Fi or USB and never Bluetooth. It runs the same link layer (EDGL1) and its first frame is MEDIA_HELLO, `0x06`: the magic, the protocol version and the stream. Like BULK_HELLO it can only attach: the laptop answers HELLO_ACK only for this version, over the network, when a phone session of the same address is live and the laptop offers that stream, and otherwise closes the socket without a word. It asks no trust question and no PIN. A new socket for a stream replaces the old one, and both end with the session. Opening the socket is the request to view. No laptop offers a stream yet.
+A screen or a camera crosses on a socket of its own, one per stream per session, over Wi-Fi or USB and never Bluetooth. It runs the same link layer (EDGL1) and its first frame is MEDIA_HELLO, `0x06`: the magic, the protocol version and the stream. Like BULK_HELLO it can only attach: the laptop answers HELLO_ACK only for this version, over the network, when a phone session of the same address is live and the laptop offers that stream, and otherwise closes the socket without a word. It asks no trust question and no PIN. A new socket for a stream replaces the old one, and both end with the session. Opening the socket is the request to view. Stream 1 is offered by Windows, and by Linux on X11 with the owner's own `ffmpeg` and a hardware H.264 encoder.
 
 After HELLO_ACK the socket carries records, not frames: type u8, length u32 little-endian, payload. The source makes the video and the sink shows it.
 

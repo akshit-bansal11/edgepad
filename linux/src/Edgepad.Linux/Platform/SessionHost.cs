@@ -12,7 +12,7 @@ namespace Edgepad.Platform;
 /// (<see cref="Admission{T}"/>). <paramref name="onEnded"/> is told after each session has ended, so the caller can
 /// say what is true now.
 /// </summary>
-internal sealed class SessionHost(
+internal sealed partial class SessionHost(
     TrustStore trust,
     PinStore pin,
     Func<string, CancellationToken, bool> askTrust,
@@ -171,6 +171,7 @@ internal sealed class SessionHost(
             return false;
         }
 
+        session.LiveForMedia = LiveForMedia;
         session.Start();
         return true;
     }

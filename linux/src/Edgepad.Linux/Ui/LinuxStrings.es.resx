@@ -765,4 +765,10 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>Enviando {0} a {1}</value>
   </data>
+  <data name="Viewing_Now" xml:space="preserve">
+    <value>{0} está viendo esta pantalla</value>
+  </data>
+  <data name="Viewing_Stop" xml:space="preserve">
+    <value>Detener</value>
+  </data>
 </root>
