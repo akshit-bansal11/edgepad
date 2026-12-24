@@ -322,10 +322,12 @@ class XferSender(
         cancelled: () -> Boolean,
         progress: (Long) -> Unit,
     ): XferCode {
-        SpeedLab.timed({ t, ns -> t.ready += ns }) {
-            write(Frame.XferBegin(id, size.toULong(), name))
-            await({ readyAt >= 0 }, id, 0, cancelled)
-        }?.let { return it }
+        val refused =
+            SpeedLab.timed({ t, ns -> t.ready += ns }) {
+                write(Frame.XferBegin(id, size.toULong(), name))
+                await({ readyAt >= 0 }, id, 0, cancelled)
+            }
+        if (refused != null) return refused
         val offset = readyAt
         if (offset > size) {
             write(Frame.XferStatus(id, XferCode.CANCELLED.value, 0uL))
