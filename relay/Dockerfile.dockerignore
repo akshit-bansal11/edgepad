@@ -1,0 +1,7 @@
+# Only what the Dockerfile copies.
+*
+!Directory.Build.props
+!.editorconfig
+!relay/src
+**/bin
+**/obj

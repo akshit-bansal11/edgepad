@@ -1,0 +1,19 @@
+{
+	# These would write client addresses, and the request headers with the id and token, to the log.
+	log default {
+		exclude http.log.access http.log.error http.handlers.reverse_proxy http.stdlib
+	}
+	servers {
+		# The relay is an HTTP/1.1 upgrade, which HTTP/2 and HTTP/3 do not have.
+		protocols h1
+		max_header_size 8KB
+		timeouts {
+			read_header 10s
+			idle 30s
+		}
+	}
+}
+
+{$RELAY_DOMAIN} {
+	reverse_proxy relay:8080
+}

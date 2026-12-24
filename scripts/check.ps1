@@ -2,7 +2,7 @@
 #
 #   pwsh scripts/check.ps1            writes: formats Kotlin, C# and Swift in place, then checks
 #   pwsh scripts/check.ps1 -Ci        non-mutating twin: fails on unformatted code instead of fixing it
-#   pwsh scripts/check.ps1 -Only android|core|windows|linux|macos
+#   pwsh scripts/check.ps1 -Only android|core|relay|windows|linux|macos
 #
 # The Mac app's gate needs Swift, so it runs on a Mac only: a plain run on Windows or Linux leaves it to CI.
 #
@@ -10,7 +10,7 @@
 
 param(
     [switch]$Ci,
-    [ValidateSet('all', 'android', 'core', 'windows', 'linux', 'macos')]
+    [ValidateSet('all', 'android', 'core', 'relay', 'windows', 'linux', 'macos')]
     [string]$Only = 'all'
 )
 
@@ -47,6 +47,21 @@ if ($Only -in 'all', 'core') {
         }
         Invoke-Step 'core: build' { dotnet build Edgepad.Core.slnx -c Release -warnaserror }
         Invoke-Step 'core: test' { dotnet test --solution Edgepad.Core.slnx -c Release --no-build }
+    }
+    finally { Pop-Location }
+}
+
+if ($Only -in 'all', 'relay') {
+    Push-Location (Join-Path $root 'relay')
+    try {
+        if ($Ci) {
+            Invoke-Step 'relay: format (verify)' { dotnet format Edgepad.Relay.slnx --verify-no-changes }
+        }
+        else {
+            Invoke-Step 'relay: format' { dotnet format Edgepad.Relay.slnx }
+        }
+        Invoke-Step 'relay: build' { dotnet build Edgepad.Relay.slnx -c Release -warnaserror }
+        Invoke-Step 'relay: test' { dotnet test --solution Edgepad.Relay.slnx -c Release --no-build }
     }
     finally { Pop-Location }
 }

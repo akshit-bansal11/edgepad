@@ -1,0 +1,39 @@
+# Run from this folder: docker compose up -d --build (README.md).
+name: edgepad-relay
+
+services:
+  relay:
+    build:
+      context: ..
+      dockerfile: relay/Dockerfile
+    restart: unless-stopped
+    environment:
+      # Caddy is the only other thing on this network, so only its X-Forwarded-For is believed.
+      RELAY_TRUSTED_PROXY: 172.30.57.0/24
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # The only part the internet can reach: it holds the certificate and passes requests to the relay.
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      RELAY_DOMAIN: ${RELAY_DOMAIN:?Put RELAY_DOMAIN=relay.example.com in relay/.env, with your own domain}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [relay]
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.57.0/24
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Edgepad.Relay/Edgepad.Relay.csproj" />
+  <Project Path="tests/Edgepad.Relay.Tests/Edgepad.Relay.Tests.csproj" />
+</Solution>

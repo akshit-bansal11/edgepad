@@ -117,6 +117,41 @@ jobs:
       - name: Link vectors match protocol/link-vectors.txt
         run: diff -u protocol/link-vectors.txt "$RUNNER_TEMP/link-vectors.txt"
 
+  # The self-hosted relay (relay/README.md): its gate, then the README's own `docker compose up` with a smoke test through
+  # Caddy. The images are built on the runner and thrown away; nothing is published.
+  relay:
+    needs: changes
+    if: needs.changes.outputs.apps == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          # NuGet packages from the last run, keyed on the lock files; locked restore still checks every hash.
+          cache: true
+          cache-dependency-path: '**/packages.lock.json'
+      - name: Quality gate
+        run: pwsh scripts/check.ps1 -Ci -Only relay
+      - name: Behind Caddy
+        env:
+          RELAY_DOMAIN: localhost
+        run: |
+          docker compose -f relay/compose.yaml up -d --build
+          python3 relay/tests/smoke.py
+          docker compose -f relay/compose.yaml logs > "$RUNNER_TEMP/relay.log"
+          cat "$RUNNER_TEMP/relay.log"
+          # The smoke test's id and token must not be in them.
+          if grep -qE 'a1{31}|b2{63}' "$RUNNER_TEMP/relay.log"; then echo "::error::An id or token was logged."; exit 1; fi
+      - name: Logs of a failed run
+        if: failure()
+        env:
+          RELAY_DOMAIN: localhost
+        run: docker compose -f relay/compose.yaml logs
+
   # The Linux laptop app, on the OS it runs on. Built and tested only; nothing here can reach BlueZ.
   linux:
     needs: changes
@@ -248,7 +283,8 @@ jobs:
         shell: pwsh
         run: |
           foreach ($project in 'shared/Edgepad.Core', 'shared/Edgepad.Core.Tests', 'windows/src/Edgepad', 'windows/tests/Edgepad.Tests',
-                       'linux/src/Edgepad.Linux', 'linux/tests/Edgepad.Linux.Tests') {
+                       'linux/src/Edgepad.Linux', 'linux/tests/Edgepad.Linux.Tests',
+                       'relay/src/Edgepad.Relay', 'relay/tests/Edgepad.Relay.Tests') {
             dotnet restore $project --force-evaluate -p:RestoreLockedMode=false
             if ($LASTEXITCODE -ne 0) { throw "restore of $project failed" }
           }
@@ -260,6 +296,7 @@ jobs:
             shared/**/packages.lock.json
             windows/**/packages.lock.json
             linux/**/packages.lock.json
+            relay/**/packages.lock.json
           if-no-files-found: warn
 
   macos:
@@ -739,7 +776,7 @@ jobs:
   # It fails if any job failed or was cancelled; a job skipped on purpose passes.
   ci-ok:
     if: always()
-    needs: [android, core, linux, linux-arm64, windows, lockfiles, macos, macos-app, plugin, design-doc, icons, secrets, video-sound, video-render, video, changes, site, dependency-review, pr-title]
+    needs: [android, core, relay, linux, linux-arm64, windows, lockfiles, macos, macos-app, plugin, design-doc, icons, secrets, video-sound, video-render, video, changes, site, dependency-review, pr-title]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
