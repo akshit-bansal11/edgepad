@@ -4,6 +4,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- **See the Windows laptop's screen on the phone** over Wi-Fi or USB, with touch. A bar on the laptop says who is watching and has Stop; nothing is sent while the laptop is locked.
+
 ### Changed
 
 - **The wire protocol is version 7.** The phone and the laptop must both be 6.0.0 or later; an older half is refused and told which side to update.

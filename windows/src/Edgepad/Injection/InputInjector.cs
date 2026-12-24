@@ -41,6 +41,9 @@ internal sealed class InputInjector : IDisposable
 
     public void Move(int dx, int dy) => Send([InputBuilder.Mouse(NativeMethods.MouseMove, dx, dy)]);
 
+    /// <summary>Puts the pointer on this pixel of the desktop, every monitor together.</summary>
+    public void MoveTo(int pixelX, int pixelY) => Send([InputBuilder.MoveTo(pixelX, pixelY, SystemInformation.VirtualScreen)]);
+
     public void Button(byte id, bool down)
     {
         var (downFlag, upFlag) = InputBuilder.ButtonFlags(id);

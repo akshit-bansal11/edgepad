@@ -1,3 +1,4 @@
+using Edgepad.Injection;
 using Edgepad.Streaming;
 using Xunit;
 
@@ -85,5 +86,17 @@ public sealed class StreamingTests
         Assert.All(nv12[..16], sample => Assert.InRange(sample, y - 1, y + 1));
         Assert.InRange(nv12[16], u - 1, u + 1);
         Assert.InRange(nv12[17], v - 1, v + 1);
+    }
+
+    // A second monitor left of the primary one makes the desktop start at a negative x.
+    [Theory]
+    [InlineData(-1920, 0, 0, 0)]
+    [InlineData(1919, 1079, 65535, 65535)]
+    [InlineData(0, 0, 32776, 0)]
+    public void APixelMapsAcrossTheWholeDesktop(int x, int y, int dx, int dy)
+    {
+        var mouse = InputBuilder.MoveTo(x, y, new Rectangle(-1920, 0, 3840, 1080)).Data.Mouse;
+
+        Assert.Equal((dx, dy), (mouse.Dx, mouse.Dy));
     }
 }
