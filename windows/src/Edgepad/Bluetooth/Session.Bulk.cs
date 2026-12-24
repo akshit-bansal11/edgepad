@@ -67,6 +67,44 @@ internal sealed partial class Session
         }
     }
 
+    // TEXT 59, from the admitted phone's own read loop. The radio takes a moment, so not on that thread, which answers
+    // PING. Only a network link is answered: over Bluetooth the offer is never made.
+    private void AnswerDirectAsk()
+    {
+        if (direct is null || !OnNetwork)
+        {
+            return;
+        }
+
+        _ = Task.Run(() =>
+        {
+            var offer = direct.Ask(this, () => !IsDisposed, () => HasTransferSocket);
+            Guarded(() => Send(new Text((byte)TextKind.DirectOffer, offer)));
+        });
+    }
+
+    private bool IsDisposed
+    {
+        get
+        {
+            lock (watchGate)
+            {
+                return disposed;
+            }
+        }
+    }
+
+    private bool HasTransferSocket
+    {
+        get
+        {
+            lock (watchGate)
+            {
+                return bulkOwner is not null;
+            }
+        }
+    }
+
     /// <summary>A file arriving is held, by either end or while its part is read, so its transfer socket is quiet on purpose.</summary>
     private bool ReceiveHeld => receiver?.Held == true;
 

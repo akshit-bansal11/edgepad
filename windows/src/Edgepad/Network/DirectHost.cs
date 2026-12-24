@@ -1,0 +1,213 @@
+using Edgepad.Net;
+using Edgepad.Transfer;
+
+namespace Edgepad.Network;
+
+/// <summary>The radio half of the direct link; a fake in tests.</summary>
+internal interface IDirectRadio
+{
+    /// <summary>Starts a group under these credentials and returns this laptop's address in it; null when it cannot. Blocks.</summary>
+    string? Start(string ssid, string passphrase);
+
+    /// <summary>Takes the group down. Safe when none is up.</summary>
+    void Stop();
+}
+
+/// <summary>
+/// The one direct link of this laptop: at most one group, for the session that asked for it, taken down when that
+/// session ends or when no transfer socket has used it for <see cref="IdleLimit"/>. Idle, it holds no timer and no
+/// radio. A process that dies takes the group with it, as Windows drops a publisher with its process.
+/// </summary>
+internal sealed class DirectHost(IDirectRadio radio, Func<long>? clock = null) : IDisposable
+{
+    /// <summary>How long the group stays up with no transfer socket, so a join or the next batch finds it.</summary>
+    internal static readonly TimeSpan IdleLimit = TimeSpan.FromSeconds(30);
+
+    /// <summary>The least time between two starts, however often a phone asks.</summary>
+    internal static readonly TimeSpan StartSpacing = TimeSpan.FromSeconds(10);
+
+    private readonly Func<long> now = clock ?? (() => Environment.TickCount64);
+    private readonly Lock gate = new();
+
+    // Start and Stop of the radio never overlap. Never taken while holding gate.
+    private readonly Lock radioGate = new();
+
+    private object? owner;
+    private string offer = "";
+    private bool starting;
+    private long? lastStart;
+    private long? idleSince;
+    private Func<bool>? inUse;
+    private Timer? watch;
+
+    /// <summary>
+    /// The TEXT 60 payload for <paramref name="asker"/>, starting the group when none is up; empty when there is none to
+    /// give. Blocks while the radio starts.
+    /// </summary>
+    /// <param name="alive">False once the asker has ended.</param>
+    /// <param name="busy">Whether a transfer socket is attached to the asker now.</param>
+    public string Ask(object asker, Func<bool> alive, Func<bool> busy)
+    {
+        lock (gate)
+        {
+            if (!alive())
+            {
+                return "";
+            }
+
+            if (ReferenceEquals(owner, asker) && offer.Length > 0)
+            {
+                idleSince = null;
+                return offer;
+            }
+
+            if (owner is not null || starting || now() - lastStart < (long)StartSpacing.TotalMilliseconds)
+            {
+                return "";
+            }
+
+            owner = asker;
+            inUse = busy;
+            starting = true;
+            lastStart = now();
+        }
+
+        var (ssid, passphrase) = DirectOffer.NewCredentials();
+        string? ip = null;
+        try
+        {
+            lock (radioGate)
+            {
+                ip = radio.Start(ssid, passphrase);
+            }
+        }
+        finally
+        {
+            lock (gate)
+            {
+                starting = false;
+                if (ip is not null && ReferenceEquals(owner, asker) && alive())
+                {
+                    // Held to the phone's own rule, so a strange adapter address is never offered.
+                    offer = DirectOffer.Parse($"{ssid}\n{passphrase}\n{ip}")?.Format() ?? "";
+                }
+
+                if (offer.Length > 0)
+                {
+                    idleSince = null;
+                    var every = TimeSpan.FromSeconds(5);
+                    watch = new Timer(_ => Tick(), null, every, every);
+                    Log.Write("Direct link started");
+                }
+                else
+                {
+                    owner = null;
+                }
+            }
+
+            if (Offer.Length == 0)
+            {
+                StopRadio();
+            }
+        }
+
+        return Offer;
+    }
+
+    /// <summary>Takes the group down if <paramref name="asker"/> holds it.</summary>
+    public void Stop(object asker)
+    {
+        lock (gate)
+        {
+            if (!ReferenceEquals(owner, asker))
+            {
+                return;
+            }
+
+            // A start still running sees this and stops the radio itself.
+            var running = starting;
+            Clear();
+            if (running)
+            {
+                return;
+            }
+        }
+
+        StopRadio();
+    }
+
+    /// <summary>The watchdog's step: stops a group nothing has used for <see cref="IdleLimit"/>.</summary>
+    internal void Tick()
+    {
+        object idle;
+        lock (gate)
+        {
+            if (owner is null || offer.Length == 0 || inUse is null)
+            {
+                return;
+            }
+
+            if (inUse())
+            {
+                idleSince = null;
+                return;
+            }
+
+            idleSince ??= now();
+            if (now() - idleSince < (long)IdleLimit.TotalMilliseconds)
+            {
+                return;
+            }
+
+            idle = owner;
+        }
+
+        Stop(idle);
+    }
+
+    public void Dispose()
+    {
+        object? held;
+        lock (gate)
+        {
+            held = owner;
+        }
+
+        if (held is not null)
+        {
+            Stop(held);
+        }
+    }
+
+    private string Offer
+    {
+        get
+        {
+            lock (gate)
+            {
+                return offer;
+            }
+        }
+    }
+
+    // Under gate.
+    private void Clear()
+    {
+        owner = null;
+        offer = "";
+        inUse = null;
+        idleSince = null;
+        watch?.Dispose();
+        watch = null;
+    }
+
+    private void StopRadio()
+    {
+        lock (radioGate)
+        {
+            radio.Stop();
+        }
+
+        Log.Write("Direct link stopped");
+    }
+}

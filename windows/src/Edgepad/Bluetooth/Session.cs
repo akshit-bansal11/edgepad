@@ -11,6 +11,7 @@ using Edgepad.Gamepad;
 using Edgepad.Injection;
 using Edgepad.Macros;
 using Edgepad.Net;
+using Edgepad.Network;
 using Edgepad.Notify;
 using Edgepad.Power;
 using Edgepad.Protocol;
@@ -60,7 +61,8 @@ internal sealed partial class Session(
     NotifyHooks? notify = null,
     Func<bool>? wakeOn = null,
     Action<FolderAnnouncement>? onFolder = null,
-    Action? onFileSaving = null) : IDisposable
+    Action? onFileSaving = null,
+    DirectHost? direct = null) : IDisposable
 {
     private const byte MutedFlag = 1;
     private const byte PlayingFlag = 1;
@@ -209,6 +211,10 @@ internal sealed partial class Session(
                     // goes back down this socket, and the dispatcher deliberately holds no reference to it.
                     StartIcons(MacroIconChunks.Snap(want.Value, MacroIcons.MaxSize), null);
                 }
+                else if (frame is Text { Kind: (byte)TextKind.DirectAsk })
+                {
+                    AnswerDirectAsk();
+                }
                 else
                 {
                     dispatcher.Handle(frame);
@@ -307,6 +313,9 @@ internal sealed partial class Session(
         // thread, and with it the new phone's session. Closing the link aborts the write, the Send throws and lets
         // go, and only then are the watches stopped and the streams disposed, never under a writer's feet.
         link.Close();
+
+        // The direct link, if this session asked for one, goes with it.
+        direct?.Stop(this);
 
         // The transfer socket goes with the session it belongs to.
         transferSocket?.Dispose();
