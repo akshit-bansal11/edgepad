@@ -635,6 +635,48 @@ class LaptopConnectionsTest {
     }
 
     @Test
+    fun refusedBesideItsOwnStaleLinkThePhoneRetriesBeforeGivingTheOldLinkBack() {
+        switchTransport()
+        // And back again, now with player 2 seated, so the laptop refuses while it holds the old link.
+        manager.connect(net(1), "Laptop 1", Transport.WIFI, true, false, listOf(id(2)))
+        var link = made.last()
+        repeat(7) {
+            val before = linksTo(2)
+            link.drop(LaptopLink.Cause.REFUSED)
+            scheduler.advance(LaptopConnections.GUEST_RETRY_MS)
+            assertEquals(before, linksTo(2))
+            assertNotSame(link, made.last())
+            link = made.last()
+        }
+        link.accept()
+        assertTrue(laptop(1).connected)
+        assertNull(laptop(2).link)
+    }
+
+    @Test
+    fun stillRefusedPastItsStaleLinkThePhoneGivesUpAndTakesTheOldLinkBack() {
+        up(1)
+        manager.connect(net(2), "Laptop 2", Transport.BLUETOOTH, true, false, listOf(id(1)))
+        scheduler.advance(LaptopConnections.OWN_STALE_MS)
+        made.last().drop(LaptopLink.Cause.REFUSED)
+        scheduler.advance(LaptopConnections.RETRY_DELAY_MS)
+
+        assertEquals(2, linksTo(1))
+        assertEquals(1, linksTo(2))
+    }
+
+    @Test
+    fun aRealPlayer2ChangingTransportDoesNotRetry() {
+        val first = up(1)
+        toldGuest(first)
+        manager.connect(net(2), "Laptop 2", Transport.BLUETOOTH, true, false, listOf(id(1)))
+        val second = made.last().also { it.accept() }
+        toldGuest(second)
+
+        assertNull(second.closedWith)
+    }
+
+    @Test
     fun aPairingCodeWaitsOnItsLaptopWithItsOwnDeadline() {
         up(1)
         val pairing = connect(2)

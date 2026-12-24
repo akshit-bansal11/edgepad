@@ -84,7 +84,9 @@ internal fun MainActivity.goTo(asked: Screen) {
     val wanted = if (asked == Screen.SURFACE && sharingDue && connected) Screen.SHARING else asked
     // Player 2 has the gamepad, its settings and its layout: every other screen that drives the laptop is the gamepad.
     val driving = wanted == Screen.SHARING || (wanted in laptopScreens && wanted != Screen.GAMEPAD)
-    val next = if (driving && connected && state.guest) Screen.GAMEPAD else wanted
+    // The editor draws the saved layout, so one with keys is not opened for player 2.
+    val barred = driving || (wanted == Screen.GAMEPAD_LAYOUT && gamepads.current.hasKeys)
+    val next = if (barred && connected && state.guest) Screen.GAMEPAD else wanted
     // Once: leaving the question unanswered goes on to the controls.
     if (next == Screen.SHARING) sharingDue = false
     // The virtual controller is plugged in for exactly as long as the gamepad is on screen. Asked for
@@ -481,7 +483,7 @@ internal fun MainActivity.goTo(asked: Screen) {
             }
 
             Screen.GAMEPAD_LAYOUT -> {
-                GamepadLayoutScreen.build(ui, gamepads) { navigateBack() }
+                GamepadLayoutScreen.build(ui, gamepads, state.guest) { navigateBack() }
             }
 
             Screen.CAPTURE -> {
@@ -553,7 +555,7 @@ internal fun MainActivity.goTo(asked: Screen) {
                     played,
                     state.padStatus,
                     state.os,
-                    gamepads.all.map { it.name },
+                    GamepadLayout.offered(gamepads.all, state.guest),
                     onPick = { name ->
                         gamepads.choose(name)
                         goTo(Screen.GAMEPAD)
@@ -563,13 +565,14 @@ internal fun MainActivity.goTo(asked: Screen) {
                     onPad = send,
                     onBack = { navigateBack() },
                     onSettings = { goTo(Screen.GAMEPAD_SETTINGS) },
+                    guest = state.guest,
                 ).also { gamepad = it }.view
             }
 
             Screen.GAMEPAD_SETTINGS -> {
                 GamepadSettingsScreen.build(
                     ui,
-                    gamepads.current.name,
+                    GamepadLayout.forStatus(gamepads.current, null, state.guest).name,
                     onEdit = { goTo(Screen.GAMEPAD_LAYOUT) },
                     system = settingsRoute(),
                 ) { navigateBack() }

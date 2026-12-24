@@ -95,6 +95,7 @@ object GamepadLayoutScreen {
     fun build(
         ui: Ui,
         store: GamepadStore,
+        guest: Boolean,
         onBack: () -> Unit,
     ): View {
         val canvas = Editor(ui.context, store)
@@ -124,7 +125,7 @@ object GamepadLayoutScreen {
                     ),
                 )
                 addView(
-                    layouts(ui, store.all.map { it.name }, store.current.name) { name ->
+                    layouts(ui, GamepadLayout.offered(store.all, guest), store.current.name) { name ->
                         store.choose(name)
                         canvas.reload()
                         close()

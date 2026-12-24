@@ -186,6 +186,9 @@ data class GamepadLayout(
     val name: String,
     val controls: List<Control>,
 ) {
+    /** Whether any control presses keys, which the laptop drops from a guest. */
+    val hasKeys: Boolean get() = controls.any { it.binding is Binding.Keys }
+
     /** One line per control, `|`-separated fields, the binding in its own encoded form; the name on the first line. */
     fun encode(): String {
         val lines = mutableListOf(name)
@@ -321,8 +324,8 @@ data class GamepadLayout(
         /**
          * AND-A-1: what to play when the laptop cannot offer a controller. A layout with no key bound to anything
          * sends nothing in keyboard mode, so it gives way to the first key preset for that session; one that has
-         * keys, or a laptop that has not answered yet, is left alone. Nothing is stored. A [guest] (player 2) is never
-         * given keys, which the laptop would drop: it keeps its layout and reads why nothing sends.
+         * keys, or a laptop that has not answered yet, is left alone. Nothing is stored. A [guest] (player 2), whose keys the
+         * laptop would drop, plays a layout without any: its own, or the controller one.
          */
         fun forStatus(
             layout: GamepadLayout,
@@ -330,9 +333,16 @@ data class GamepadLayout(
             guest: Boolean = false,
         ): GamepadLayout {
             val keyboard = status == PadStatus.NO_DRIVER || status == PadStatus.ATTACH_FAILED
-            if (guest || !keyboard || layout.controls.any { it.binding is Binding.Keys }) return layout
-            return presets.first { preset -> preset.controls.any { it.binding is Binding.Keys } }
+            if (guest) return if (layout.hasKeys) presets.first() else layout
+            if (!keyboard || layout.hasKeys) return layout
+            return presets.first { it.hasKeys }
         }
+
+        /** The names a player can switch between: a guest is offered none that presses keys. */
+        fun offered(
+            layouts: List<GamepadLayout>,
+            guest: Boolean,
+        ): List<String> = layouts.filterNot { guest && it.hasKeys }.map { it.name }
 
         /**
          * XInput's whole standard set, laid out the way the controller it copies is: sticks and d-pad on

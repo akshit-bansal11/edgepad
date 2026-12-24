@@ -433,7 +433,8 @@ class LaptopConnections(
         closure: LaptopLink.Closure,
     ) {
         stopPinger(laptop)
-        if (link.wasConnected) laptop.endedAt = scheduler.now()
+        // A real player 2 changing transport left no first-phone session behind, so there is nothing to wait out.
+        if (link.wasConnected) laptop.endedAt = scheduler.now().takeUnless { laptop.state.guest }
         // The laptop may let go of the old link as the new one comes in: that is the switch, not a drop.
         val successor = all.firstOrNull { it !== laptop && laptop.id in it.replacing && it.link != null }
         val quiet =
@@ -452,6 +453,8 @@ class LaptopConnections(
         laptop.state.forgetInputBlocked()
         laptop.state.forgetPower()
         clearAsking(laptop)
+        // With player 2 seated, this phone changing transport is refused while the laptop still holds its old link.
+        val refusedByItself = closure.cause == LaptopLink.Cause.REFUSED && ownLinkMayBeStale(laptop)
         laptop.failed = !quiet
         laptop.lastCause = closure.cause.takeIf { laptop.failed }
         when {
@@ -459,6 +462,14 @@ class LaptopConnections(
             quiet -> {
                 laptop.attempts = 0
                 laptop.reconnecting = false
+            }
+
+            refusedByItself -> {
+                laptop.failed = false
+                laptop.lastCause = null
+                // The switch goes on: the record it replaces is not given back until the trying ends.
+                laptop.replacing = handed
+                retryPastOwnLink(laptop)
             }
 
             // The laptop said no, or cannot be asked: another attempt would only hear the same, so retrying ends.
@@ -485,23 +496,24 @@ class LaptopConnections(
         // A switch that never connected gives back the record it was to replace, if that one dropped meanwhile:
         // however the attempt ended, even cancelled (ENDED), since handedTo is cleared once a successor connects.
         // Disconnect all stops every record's retries after closing them, so it still leaves nothing retrying.
-        for (id in handed) {
+        for (id in handed.takeUnless { refusedByItself }.orEmpty()) {
             val old = find(id)?.takeIf { it.handedTo == laptop.id && it.link == null } ?: continue
             giveBack(old)
             if (laptop === selected) change(old)
         }
         // Before the event, so a laptop that failed for good is reported as one no longer on screen.
         if (laptop.failed && laptop.idle) moveOn(laptop)
-        events.onClosed(laptop, closure)
+        // A retry on its way reads as a lost link, not as the laptop saying no.
+        events.onClosed(laptop, if (refusedByItself) LaptopLink.Closure(LaptopLink.Cause.LOST) else closure)
         resumeSwitch(laptop)
     }
 
     /**
-     * Whether being told "player 2" most likely means the laptop still holds this phone's own link over another
-     * transport: one ended under [OWN_STALE_MS] ago and the laptop may not have noticed yet. Judged only on what this
-     * phone did itself, never on a device id, which anyone can claim.
+     * Whether the laptop most likely still holds this phone's own link over another transport: one ended under
+     * [OWN_STALE_MS] ago and the laptop may not have noticed yet, so it takes this link for player 2 or refuses it.
+     * Judged only on what this phone did itself, never on a device id, which anyone can claim.
      */
-    private fun guestBesideItself(laptop: Laptop): Boolean {
+    private fun ownLinkMayBeStale(laptop: Laptop): Boolean {
         if (laptop.guestRetries >= GUEST_RETRIES) return false
         val now = scheduler.now()
         return laptop.siblings.any { id -> find(id)?.endedAt?.let { now - it < OWN_STALE_MS } == true }
@@ -512,15 +524,20 @@ class LaptopConnections(
      * after the old link has died on the laptop comes back as the first phone; the window and the count end the trying.
      */
     private fun leaveOwnStaleLink(laptop: Laptop) {
-        laptop.guestRetries++
         stopPinger(laptop)
         val link = laptop.link
         // Cleared first, as in [open], so its close is an event for a closed link.
         laptop.link = null
         link?.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
+        retryPastOwnLink(laptop)
+        events.onClosed(laptop, LaptopLink.Closure(LaptopLink.Cause.LOST))
+    }
+
+    /** One more try, counted, for a link the laptop read as a second phone's. */
+    private fun retryPastOwnLink(laptop: Laptop) {
+        laptop.guestRetries++
         laptop.reconnecting = true
         attemptIn(laptop, GUEST_RETRY_MS)
-        events.onClosed(laptop, LaptopLink.Closure(LaptopLink.Cause.LOST))
     }
 
     /** The old record of a switch that did not happen gets itself back, as after any loss. */
@@ -701,7 +718,7 @@ class LaptopConnections(
             }
             val kept = laptop.state.take(frame)
             val told = frame is Frame.Text && frame.kind == TextKind.ROLE.id && laptop.state.guest
-            if (told && guestBesideItself(laptop)) {
+            if (told && ownLinkMayBeStale(laptop)) {
                 leaveOwnStaleLink(laptop)
                 return
             }
