@@ -18,7 +18,8 @@ const buttonVariants = cva(
       size: {
         // 44px and 48px: both clear the 24x24 minimum and the 44px comfortable target.
         // Grows to a second line rather than past a narrow screen, for longer languages.
-        default: "min-h-12 max-w-full px-5 py-2 text-center text-base whitespace-normal",
+        default:
+          "min-h-12 max-w-full px-5 py-2 text-center text-base whitespace-normal",
         sm: "h-11 px-4 text-[0.9375rem]",
         icon: "size-11",
       },
