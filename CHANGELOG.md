@@ -4,7 +4,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
-## [5.5.2] - 2026-12-24
+## [5.6.0] - 2026-12-24
 
 ### Changed
 
@@ -15,6 +15,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 ### Added
 
 - **A note in Settings when Stay connected is off:** file transfers may fail when you leave the app.
+- **Mac: a media card for Instagram reels and Facebook reels and Watch** in the browser in front, with play and pause.
 - **Scene icons.** Hold a scene's chip and choose **Change icon** to tell your scenes apart.
 
 ### Fixed
@@ -1681,8 +1682,8 @@ Superseded by 0.4.0 before it was tagged; its fixes are listed there.
 - The laptop's action layer: a dispatcher for every frame, input injection that releases held keys when a session ends, Core Audio volume and microphone, WMI brightness, trust on first use, start with Windows.
 - CI for both apps and a tag-triggered release with a signed APK and a self-contained exe.
 
-[Unreleased]: https://github.com/akshit-bansal11/edgepad/compare/v5.5.2...HEAD
-[5.5.2]: https://github.com/akshit-bansal11/edgepad/compare/v5.5.1...v5.5.2
+[Unreleased]: https://github.com/akshit-bansal11/edgepad/compare/v5.6.0...HEAD
+[5.6.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.5.1...v5.6.0
 [5.5.1]: https://github.com/akshit-bansal11/edgepad/compare/v5.5.0...v5.5.1
 [5.5.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.4...v5.5.0
 [5.4.4]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.3...v5.4.4

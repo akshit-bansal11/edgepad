@@ -179,7 +179,7 @@ class Settings(
 
     /**
      * Keep the links up while the app is minimized, through a foreground service and its notification. Off, they close
-     * after a short linger once the app leaves the screen, as before the service existed. On by default since 5.5.2;
+     * after a short linger once the app leaves the screen, as before the service existed. On by default since 5.6.0;
      * a choice already made is kept, see [SharingMigration].
      */
     var stayConnected by flag("stayConnected", SharingMigration.STAY_DEFAULT)
