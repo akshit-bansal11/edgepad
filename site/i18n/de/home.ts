@@ -108,7 +108,7 @@ const home = {
     "Zeige die Benachrichtigungen des Laptops auf dem Handy. Standardmäßig aus und vorerst nur unter Linux.",
   "feature.ai.title": "Für Entwickler: KI-Bildschirm",
   "feature.ai.body":
-    "Optional, aus bis zur Verbindung im Fenster „Integrationen“ des Laptops. Sieh Limits und Ausgaben für Claude Code, Codex, Gemini CLI und OpenCode und gib ihre Anfragen vom Handy aus frei.",
+    "Optional, aus bis zur Verbindung im Fenster „Integrationen“ des Laptops. Sieh Limits und Ausgaben für Sitzungen von Claude Code, Codex, Gemini CLI und OpenCode und gib ihre Anfragen vom Handy aus frei.",
   "feature.uses.title": "Was Edgepad verwendet",
   "feature.uses.body":
     "Eine Seite, die jede angeforderte Berechtigung der Apps und jedes Netzwerkziel auflistet – samt Zweck. Einstellungen › Über und Updates.",

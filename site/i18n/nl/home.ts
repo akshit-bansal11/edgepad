@@ -202,7 +202,7 @@ const home = {
     "De virtuele controller van de gamepad vereist ViGEmBus, een door een derde partij ondertekend kernelstuurprogramma dat je zelf installeert. Het is in november 2023 door de maker gearchiveerd en krijgt geen updates meer, al blijft het ondertekend en werkt het nog. Zonder dit stuurprogramma stuurt de gamepad toetsaanslagen in plaats daarvan, en de laptop geeft aan de telefoon door in welke van de twee modi hij staat.",
   "limits.elevated":
     "Taakbeheer en alles wat als administrator wordt uitgevoerd, negeert de telefoon tenzij Edgepad ook als administrator wordt uitgevoerd. Het vergrendelingsscherm, UAC-meldingen en Ctrl+Alt+Del zijn helemaal niet bereikbaar.",
-  "limits.all": "Elke bekende beperking, benoemd",
+  "limits.all": "Elke bekende beperking, met label",
 
   "review.label": "Van een gebruiker",
   "review.stars": "5 van de 5",

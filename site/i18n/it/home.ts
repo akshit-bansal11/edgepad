@@ -162,7 +162,7 @@ const home = {
   "how.transport.title": "Il trasporto",
   "how.transport.body":
     "Bluetooth Classic RFCOMM per impostazione predefinita: un flusso di byte ordinato e cifrato tra due dispositivi già associati, senza server né ricerca. Le connessioni Wi-Fi e USB facoltative ascoltano sulla porta 47321 e si associano una volta sola con un codice a sei cifre. Le cornici vanno da 2 a 258 byte ed escono in una sola scrittura per lotto; una coda di movimenti del puntatore viene accorpata in uno solo prima dell'invio, così un collegamento lento recupera invece di accumulare ritardo.",
-  "how.protocol": "Il protocollo di rete, byte per byte",
+  "how.protocol": "Il protocollo di comunicazione, byte per byte",
 
   "beam.phone": "Telefono",
   "beam.phoneDetail": "Riconosce il tocco",

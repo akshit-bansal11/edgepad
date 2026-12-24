@@ -147,7 +147,7 @@ const home = {
     "As réguas mostram o volume, o mudo e o brilho reais do notebook e acompanham as alterações feitas nele.",
 
   "how.eyebrow": "Como funciona",
-  "how.title": "Dois programas, uma única ponte, nada no meio.",
+  "how.title": "Dois programas, uma única junção, nada no meio.",
   "how.lede":
     "As alternativas são um app de controle remoto que só manda teclas de mídia ou um app de acesso remoto que transmite a tela inteira e exige conta e passagem pela rede só para mudar o volume. O Edgepad não é nenhum dos dois.",
   "how.pair.title": "Pareie uma vez, como um fone de ouvido",
