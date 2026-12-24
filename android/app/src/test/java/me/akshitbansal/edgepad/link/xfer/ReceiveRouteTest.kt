@@ -77,7 +77,8 @@ class ReceiveRouteTest {
         take(route, receiver, Frame.XferChunk(1, 0uL, byteArrayOf(1, 2, 3)))
         take(route, receiver, Frame.XferEnd(1, sha(byteArrayOf(1, 2, 3))))
 
-        val expected = listOf("open", "second READY", "second PAUSED", "second RESUME", "second READY", "second SAVED")
+        // SAVED is on the control link: a second socket that dies with it undelivered loses nothing.
+        val expected = listOf("open", "second READY", "second PAUSED", "second RESUME", "second READY", "control SAVED")
         assertEquals(expected, sent)
         assertEquals(1, opens)
     }
