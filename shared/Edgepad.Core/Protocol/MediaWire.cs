@@ -1,0 +1,99 @@
+using System.Buffers.Binary;
+
+namespace Edgepad.Protocol;
+
+/// <summary>A record on a media socket. The source makes video, the sink shows it.</summary>
+internal enum MediaType : byte
+{
+    /// <summary>Sink, first: maxWidth u16, maxHeight u16.</summary>
+    Request = 1,
+
+    /// <summary>Source, before the first frame and on every size change: width u16, height u16, fps u8.</summary>
+    Config,
+
+    /// <summary>Source: seq u32, flags u8 (bit 0 keyframe), delayMs u16 (0xFFFF unknown), Annex B H.264.</summary>
+    Frame,
+
+    /// <summary>Sink, once per frame, shown or dropped: seq u32.</summary>
+    Ack,
+
+    /// <summary>Sink: asks for a keyframe.</summary>
+    Keyframe,
+
+    /// <summary>Source: one <see cref="MediaCode"/>.</summary>
+    State,
+
+    /// <summary>Source, every second.</summary>
+    Alive,
+}
+
+/// <summary>The code of a <see cref="MediaType.State"/> record.</summary>
+internal enum MediaCode : byte
+{
+    Live = 1,
+    Blocked,
+    NoEncoder,
+    Stopped,
+    Busy,
+    Failed,
+}
+
+/// <summary>
+/// The records of a media socket, after HELLO_ACK: type u8, length u32 little-endian, payload. The twin of the phone's
+/// MediaWire; <c>protocol/media-vectors.txt</c> holds the bytes both are tested against.
+/// </summary>
+internal static class MediaWire
+{
+    public const int MaxLength = 2 * 1024 * 1024;
+
+    private const int HeaderLength = 5;
+
+    /// <summary>A frame's sequence number, flags and delay, and at least one byte of video.</summary>
+    private const int MinFrameLength = 8;
+
+    /// <summary>One whole record.</summary>
+    public static byte[] Encode(MediaType type, ReadOnlySpan<byte> payload)
+    {
+        if (payload.Length > MaxLength)
+        {
+            throw new ArgumentException($"A media record is at most {MaxLength} bytes", nameof(payload));
+        }
+
+        var record = new byte[HeaderLength + payload.Length];
+        record[0] = (byte)type;
+        BinaryPrimitives.WriteUInt32LittleEndian(record.AsSpan(1), (uint)payload.Length);
+        payload.CopyTo(record.AsSpan(HeaderLength));
+        return record;
+    }
+
+    /// <summary>
+    /// Reads one record from the sink or from the source. An unknown type, a type that end does not send or a wrong
+    /// length throws <see cref="InvalidDataException"/> before anything is allocated, and the caller closes the socket.
+    /// </summary>
+    public static (MediaType Type, byte[] Payload) Read(Stream input, bool fromSink)
+    {
+        Span<byte> header = stackalloc byte[HeaderLength];
+        input.ReadExactly(header);
+        var type = (MediaType)header[0];
+        var length = BinaryPrimitives.ReadUInt32LittleEndian(header[1..]);
+        (bool Sink, int Min, int Max) rule = type switch
+        {
+            MediaType.Request => (true, 4, 4),
+            MediaType.Config => (false, 5, 5),
+            MediaType.Frame => (false, MinFrameLength, MaxLength),
+            MediaType.Ack => (true, 4, 4),
+            MediaType.Keyframe => (true, 0, 0),
+            MediaType.State => (false, 1, 1),
+            MediaType.Alive => (false, 0, 0),
+            _ => throw new InvalidDataException($"Unknown media record {header[0]}"),
+        };
+        if (rule.Sink != fromSink || length < rule.Min || length > rule.Max)
+        {
+            throw new InvalidDataException($"Media record {header[0]} of {length} bytes is not allowed here");
+        }
+
+        var payload = new byte[length];
+        input.ReadExactly(payload);
+        return (type, payload);
+    }
+}

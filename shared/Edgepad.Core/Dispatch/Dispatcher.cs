@@ -245,7 +245,7 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
     /// </summary>
     public void Handle(Frame frame)
     {
-        if (frame is Move or PointerButton or Scroll or Zoom or Key or PadState or Pen or Text)
+        if (frame is Move or PointerButton or Scroll or Zoom or Key or PadState or Pen or PointAt or Text)
         {
             var now = Environment.TickCount64;
             Interlocked.Exchange(ref lastInput, now);
@@ -335,6 +335,8 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         PadState p => platform.Pad(p),
         // An absolute point on the laptop screen, which only the annotator reads; outside a session it is dropped.
         Pen p => platform.Pen(p),
+        // A touch on the screen the phone is viewing; a laptop that shows none drops it.
+        PointAt p => platform.PointAt(p.X, p.Y),
         // The phone's answer to a capture this laptop sent it. Only the transfer waiting for one takes it.
         FileResult r => Capture?.Take(r) ?? false,
         BlobBegin b => TakeBlob(b),

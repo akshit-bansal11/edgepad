@@ -125,6 +125,14 @@ public sealed class DispatcherTests : IDisposable
         Assert.Equal(1, dispatcher.Dropped);
     }
 
+    [Fact]
+    public void APointOnALaptopThatShowsNoScreenIsDroppedAndCounted()
+    {
+        dispatcher.Handle(new PointAt(1, 2));
+
+        Assert.Equal(1, dispatcher.Dropped);
+    }
+
     [Theory]
     [InlineData(50, 100, 10, 60)]
     [InlineData(5, 100, -15, 0)]
