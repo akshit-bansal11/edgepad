@@ -49,7 +49,20 @@ function Node({
  * travels along each path is Magic UI's AnimatedBeam; under prefers-reduced-motion
  * only the resting paths are drawn.
  */
-export function LinkBeam() {
+export function LinkBeam({
+  text,
+}: {
+  text: Record<
+    | "phone"
+    | "phoneDetail"
+    | "link"
+    | "linkDetail"
+    | "laptop"
+    | "laptopDetail"
+    | "caption",
+    string
+  >;
+}) {
   const container = useRef<HTMLDivElement>(null);
   const phone = useRef<HTMLDivElement>(null);
   const link = useRef<HTMLDivElement>(null);
@@ -76,21 +89,21 @@ export function LinkBeam() {
         <Node
           ref={phone}
           Icon={Smartphone}
-          title="Phone"
-          detail="Recognises the touch"
+          title={text.phone}
+          detail={text.phoneDetail}
           large
         />
         <Node
           ref={link}
           Icon={Bluetooth}
-          title="Link"
-          detail="Bluetooth, or Wi-Fi and USB when on"
+          title={text.link}
+          detail={text.linkDetail}
         />
         <Node
           ref={laptop}
           Icon={Laptop}
-          title="Laptop"
-          detail="Runs the action"
+          title={text.laptop}
+          detail={text.laptopDetail}
           large
         />
 
@@ -110,7 +123,7 @@ export function LinkBeam() {
         ) : null}
       </div>
       <figcaption className="text-dim px-2 text-center text-sm leading-relaxed">
-        Frames go to the laptop. Volume, mute, brightness and what is playing come back.
+        {text.caption}
       </figcaption>
     </figure>
   );

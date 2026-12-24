@@ -1,4 +1,8 @@
 import Link from "next/link";
+import { LanguageMenu } from "@/components/language-menu";
+import { getDictionary } from "@/i18n/dictionaries";
+import type { Lang } from "@/i18n/languages";
+import { type LocalizedPath, localeHref } from "@/i18n/routing";
 import { DISCORD, REPO, SUPPORT_EMAIL } from "@/lib/nav";
 
 const LINK =
@@ -17,7 +21,15 @@ const FEATURED = [
 ];
 
 /** Shared by the landing page and the documentation page. */
-export function SiteFooter() {
+export function SiteFooter({
+  lang = "en",
+  path,
+}: {
+  lang?: Lang;
+  /** Set on a page that exists in every language, so the language menu can link to it. */
+  path?: LocalizedPath;
+}) {
+  const t = getDictionary(lang);
   return (
     <footer className="border-line mt-16 border-t">
       <div className="mx-auto flex max-w-[90rem] flex-col gap-4 px-4 py-8 text-[0.9375rem] md:flex-row md:items-center md:justify-between md:px-6">
@@ -25,13 +37,11 @@ export function SiteFooter() {
           <p translate="no" className="text-lg font-black">
             Edgepad
           </p>
-          <p className="text-dim mt-1">
-            MIT licensed. This site is generated from the repository it documents.
-          </p>
+          <p className="text-dim mt-1">{t["footer.tagline"]}</p>
         </div>
         <div className="flex flex-wrap gap-x-5">
-          <Link href="/docs" className={LINK}>
-            Documentation
+          <Link href={localeHref(lang, "/docs")} className={LINK}>
+            {t["footer.documentation"]}
           </Link>
           <a href={REPO} target="_blank" rel="noreferrer noopener" className={LINK}>
             GitHub
@@ -48,7 +58,7 @@ export function SiteFooter() {
             rel="noreferrer noopener"
             className={LINK}
           >
-            Changelog
+            {t["footer.changelog"]}
           </a>
           <a
             href={`${REPO}/blob/main/docs/PROTOCOL.md`}
@@ -56,16 +66,17 @@ export function SiteFooter() {
             rel="noreferrer noopener"
             className={LINK}
           >
-            Protocol
+            {t["footer.protocol"]}
           </a>
           <a href="#top" className={LINK}>
-            Back to top
+            {t["footer.top"]}
           </a>
+          {path ? <LanguageMenu lang={lang} path={path} up /> : null}
         </div>
       </div>
       {/* Launch directories look for a link back in this page's HTML. */}
       <div className="text-dim mx-auto flex max-w-[90rem] flex-wrap items-center gap-x-5 px-4 pb-8 text-[0.9375rem] md:px-6">
-        <span>Featured on</span>
+        <span>{t["footer.featured"]}</span>
         {FEATURED.map(({ name, href }) => (
           <a
             key={name}

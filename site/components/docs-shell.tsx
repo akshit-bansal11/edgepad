@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Toc } from "@/components/toc";
+import type { Lang } from "@/i18n/languages";
+import type { LocalizedPath } from "@/i18n/routing";
 import type { NavGroup } from "@/lib/nav";
 
 /** One step of the breadcrumb trail; the last is the page itself. */
@@ -11,6 +13,8 @@ export type Crumb = { name: string; path: string };
 
 /** The frame both documentation routes share: header, title block, sidebar, footer. */
 export function DocsShell({
+  lang = "en",
+  path,
   groups,
   crumbs,
   eyebrow,
@@ -18,6 +22,9 @@ export function DocsShell({
   intro,
   children,
 }: {
+  lang?: Lang;
+  /** Set on a page that exists in every language, so the language menu can link to it. */
+  path?: LocalizedPath;
   groups: NavGroup[];
   crumbs: Crumb[];
   eyebrow: string;
@@ -27,9 +34,14 @@ export function DocsShell({
 }) {
   return (
     <div id="top" className="min-h-dvh">
-      <SiteHeader variant="docs" groups={groups} />
+      <SiteHeader variant="docs" groups={groups} lang={lang} path={path} />
 
-      <main id="main" className="mx-auto scroll-mt-16 max-w-[90rem] px-4 md:px-6">
+      {/* The documentation is written in English, whichever language frames it. */}
+      <main
+        id="main"
+        {...(lang !== "en" && { lang: "en", dir: "ltr" })}
+        className="mx-auto scroll-mt-16 max-w-[90rem] px-4 md:px-6"
+      >
         {/* No entrance on the title block: it is the first paint, and a fade would
             hide it until the JavaScript arrives. */}
         <div className="py-10 md:py-16">
@@ -37,7 +49,9 @@ export function DocsShell({
             <ol className="text-dim flex flex-wrap items-center gap-x-2 text-[0.9375rem]">
               {crumbs.map((crumb, index) => (
                 <li key={crumb.path} className="flex items-center gap-x-2">
-                  {index > 0 && <ChevronRight aria-hidden className="size-4" />}
+                  {index > 0 && (
+                    <ChevronRight aria-hidden className="size-4 rtl:-scale-x-100" />
+                  )}
                   {index === crumbs.length - 1 ? (
                     <span aria-current="page" className="text-foreground font-bold">
                       {crumb.name}
@@ -75,7 +89,7 @@ export function DocsShell({
         </div>
       </main>
 
-      <SiteFooter />
+      <SiteFooter lang={lang} path={path} />
     </div>
   );
 }

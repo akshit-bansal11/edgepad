@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { DocsShell } from "@/components/docs-shell";
+import { socialImage } from "@/components/root-document";
 import { Section } from "@/components/section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { DISCORD, PLANNED_NAV, SOCIAL_IMAGE } from "@/lib/nav";
+import { DISCORD, PLANNED_NAV } from "@/lib/nav";
 
 const TITLE = "Planned features";
 const DESCRIPTION =
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
     type: "website",
     url: "/planned",
     siteName: "Edgepad",
-    images: [SOCIAL_IMAGE],
+    images: [socialImage("en")],
   },
 };
 
