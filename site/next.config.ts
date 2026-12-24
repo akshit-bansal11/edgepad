@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import { PUBLISHED } from "./i18n/languages";
 
 const config: NextConfig = {
   // Every page is prerendered and nothing is read at request time, so the site ships
@@ -9,6 +10,13 @@ const config: NextConfig = {
 
   // Pages are served without a trailing slash (cleanUrls in vercel.json); canonicals and the sitemap match.
   trailingSlash: false,
+
+  // app/[lang] counts as pages only while a language besides English is published: a static export refuses a
+  // dynamic route with no addresses.
+  pageExtensions: PUBLISHED.length > 1 ? ["lang.tsx", "tsx", "ts"] : ["tsx", "ts"],
+
+  // Two root layouts (English, and one per language) leave no layout to hang a 404 on: app/global-not-found.tsx.
+  experimental: { globalNotFound: true },
 
   // A fixed build id, so the inline scripts are the same on every build and their hashes in vercel.json (see
   // scripts/csp-hashes.mjs) stay put until the content they carry changes.

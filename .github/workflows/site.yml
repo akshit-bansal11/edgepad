@@ -56,6 +56,11 @@ jobs:
         working-directory: site
         run: npm run check:ci
 
+      # English strings changed after a translation was stamped, or a missing key or placeholder.
+      - name: Translations are current
+        working-directory: site
+        run: npm run i18n:check
+
       # Must build from inside the repository: lib/protocol.ts reads ../protocol/*.txt.
       - name: Build
         working-directory: site
@@ -83,6 +88,15 @@ jobs:
       - name: Browser check
         working-directory: site
         run: node scripts/browser-check.mjs
+
+      # The other languages' routes, which are not live yet: a second build with all 14,
+      # one of them right to left. Never deployed; it runs after every check
+      # of the real build, because it rewrites out/ and vercel.json.
+      - name: Language routes build (test only)
+        working-directory: site
+        env:
+          EDGEPAD_I18N_TEST: ar,de,es,fr,hi,it,ja,ko,nl,pl,pt-br,ru,tr,zh-hans
+        run: npm run build && node scripts/browser-check.mjs
 
       # site-release.yml deploys with these; a lockfile that no longer installs fails here, not mid-release.
       - name: Deploy tools install from their lockfile

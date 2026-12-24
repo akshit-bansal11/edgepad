@@ -381,3 +381,37 @@ details[data-closing] > .menu-panel {
 ::view-transition-group(root) {
   animation-timing-function: var(--ease-move);
 }
+
+/* The header menu hangs from the inline end, so it grows from that corner. */
+[dir="rtl"] .menu-panel {
+  transform-origin: top left;
+}
+
+/*
+  Scripts Lato has no glyphs for use the reader's own system font, so nothing is
+  downloaded for them. Unlayered, so it wins over the font-sans utility on <body>.
+  English and the other Latin-script languages are untouched.
+*/
+html:lang(ru) body,
+html:lang(ar) body {
+  font-family: system-ui, "Segoe UI", sans-serif;
+}
+
+html:lang(hi) body {
+  font-family: "Nirmala UI", "Noto Sans Devanagari", system-ui, sans-serif;
+}
+
+html:lang(zh-Hans) body {
+  font-family:
+    "PingFang SC", "Microsoft YaHei UI", "Noto Sans CJK SC", system-ui, sans-serif;
+}
+
+html:lang(ja) body {
+  font-family:
+    "Hiragino Sans", "Yu Gothic UI", "Noto Sans CJK JP", system-ui, sans-serif;
+}
+
+html:lang(ko) body {
+  font-family:
+    "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", system-ui, sans-serif;
+}

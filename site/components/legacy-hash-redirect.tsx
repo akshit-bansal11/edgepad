@@ -16,16 +16,23 @@ import { DEV_NAV_IDS, DOCS_NAV_IDS } from "@/lib/nav";
  * `location.replace` rather than the router: it leaves no history entry to bounce
  * back to, and the browser scrolls to the hash itself on the new document.
  */
-export function LegacyHashRedirect({ from }: { from: "landing" | "docs" }) {
+export function LegacyHashRedirect({
+  from,
+  docsPath = "/docs",
+}: {
+  from: "landing" | "docs";
+  /** The user guide in the page's language. The developer guide is English only. */
+  docsPath?: string;
+}) {
   useEffect(() => {
     const id = window.location.hash.slice(1);
     if (!id) return;
     if (DEV_NAV_IDS.includes(id)) {
       window.location.replace(`/docs/developers#${id}`);
     } else if (from === "landing" && DOCS_NAV_IDS.includes(id)) {
-      window.location.replace(`/docs#${id}`);
+      window.location.replace(`${docsPath}#${id}`);
     }
-  }, [from]);
+  }, [from, docsPath]);
 
   return null;
 }

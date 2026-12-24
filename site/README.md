@@ -66,9 +66,10 @@ If the fixtures cannot be parsed at all, `assertParsed` throws and the build fai
 
 ```
 app/
-  layout.tsx          fonts, metadata, theme provider
-  page.tsx            the landing page: hero, features, how it works, limits, install
-  docs/page.tsx       the documentation: sidebar layout, composes the four section files
+  (en)/               the English root layout and pages, at /, /docs, /docs/developers, /planned
+  [lang]/             the same home page and user guide for other languages (*.lang.tsx)
+  global-not-found.tsx  the 404 page
+i18n/                 languages, dictionaries (en/) and address helpers; see docs/i18n/README.md
   globals.css         the palette and the two font variables
   robots.ts, sitemap.ts   written to robots.txt and sitemap.xml at build
 lib/
@@ -78,6 +79,9 @@ lib/
 components/
   sections/           the documentation itself, in four files
   ui/                 shadcn primitives and Magic UI components (see below)
+  home-page.tsx       the landing page: hero, features, how it works, limits, install
+  docs-page.tsx       the user guide, composed from sections/
+  root-document.tsx   fonts, metadata, theme provider
   section.tsx         Section, Sub, P, Note, C
   toc.tsx             sidebar with an IntersectionObserver scroll-spy
   flow-diagram.tsx    the two-column architecture map
