@@ -101,7 +101,7 @@ public sealed class RelayTests : IDisposable
     public async Task FromTheRelayOnlyAResumeIsAnswered(int mode)
     {
         var (phoneEnd, laptopEnd) = Duplex.Create();
-        var answer = Task.Run(() => LinkResponder.AcceptResume(laptopEnd, laptop, paired, logs.Enqueue, laptopEnd.Dispose), TestContext.Current.CancellationToken);
+        var answer = Task.Run(() => LinkResponder.AcceptResume(laptopEnd, laptop, paired, LinkResponder.AddressOf(PhoneId), logs.Enqueue, laptopEnd.Dispose), TestContext.Current.CancellationToken);
 
         // INFO, PAIR and QR PAIR.
         byte[] body = mode switch
@@ -224,10 +224,40 @@ public sealed class RelayTests : IDisposable
 
         // Paired only now, with no one told, so it has no wait of its own.
         Pair(OtherId, OtherKey);
-        _ = await Task.Run(() => LinkInitiator.Resume(main.Relay, OtherId, LaptopId, OtherKey), TestContext.Current.CancellationToken);
+        // Not so much as a reply: the phone reads the end of the connection, not a status.
+        await Assert.ThrowsAnyAsync<IOException>(() => Task.Run(() => LinkInitiator.Resume(main.Relay, OtherId, LaptopId, OtherKey), TestContext.Current.CancellationToken));
 
         await Until(() => main.Aborted);
         Assert.False(accepted.Reader.TryRead(out _));
+    }
+
+    [Fact]
+    public async Task ARelayThatExpiresAWaitAtOnceIsRedialledEverMoreSlowly()
+    {
+        Pair(PhoneId, PhoneKey);
+        using var host = Host();
+        host.Use(RelayAddress.Parse(Url));
+
+        var answered = 0;
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        stop.CancelAfter(TimeSpan.FromMilliseconds(500));
+        try
+        {
+            while (true)
+            {
+                var next = await dials.Reader.ReadAsync(stop.Token);
+                _ = await ReadRequest(next);
+                next.Relay.Write("HTTP/1.1 408 Request Timeout\r\n\r\n"u8);
+                answered++;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Half a second of answers.
+        }
+
+        // 10, 20, 40, 80, 160 and 320 ms apart: no more than a handful, where no back-off would be hundreds.
+        Assert.InRange(answered, 1, 8);
     }
 
     [Fact]

@@ -213,9 +213,10 @@ internal sealed partial class Session
     /// TEXT 62 on this session's network link, never Bluetooth: the relay address, empty when remote access is off. It
     /// is a secret, so never logged.
     /// </summary>
-    internal void AnnounceRelay()
+    /// <param name="next">The address about to take effect; the one in use when null.</param>
+    internal void AnnounceRelay(string? next = null)
     {
-        if (link.Kind == LinkKind.Network && relayAddress?.Invoke() is { } address)
+        if (link.Kind == LinkKind.Network && (next ?? relayAddress?.Invoke()) is { } address)
         {
             Guarded(() => Send(new Text((byte)TextKind.RelayAddress, address)));
         }

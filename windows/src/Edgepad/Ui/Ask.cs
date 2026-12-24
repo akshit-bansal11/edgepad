@@ -106,7 +106,9 @@ internal static class Ask
         private readonly Palette palette = Palette.Current;
         private readonly Label heading = new() { Text = Strings.Remote_Field };
         private readonly Label problem = new() { Visible = false };
-        private readonly TextBox input = new() { BorderStyle = BorderStyle.None, MaxLength = RelayAddress.MaxLength, RightToLeft = RightToLeft.No };
+        // The key in it is a secret: masked, as the PIN is, until the owner asks to see it.
+        private readonly TextBox input = new() { BorderStyle = BorderStyle.None, MaxLength = RelayAddress.MaxLength, RightToLeft = RightToLeft.No, UseSystemPasswordChar = true };
+        private readonly CheckBox show = new() { Text = Strings.Remote_Show, AutoSize = true };
         private readonly Framed frame;
         private readonly FlatButton cancel;
         private readonly FlatButton save;
@@ -139,7 +141,9 @@ internal static class Ask
             AcceptButton = save;
             CancelButton = cancel;
 
-            Controls.AddRange([heading, frame, problem, cancel, save]);
+            show.CheckedChanged += (_, _) => input.UseSystemPasswordChar = !show.Checked;
+
+            Controls.AddRange([heading, frame, show, problem, cancel, save]);
             Relayout();
         }
 
@@ -195,7 +199,10 @@ internal static class Ask
             heading.SetBounds(left, S(24), width, heading.Font.Height);
             input.Font = Theme.Font(Theme.Scale(14f, DeviceDpi), Weight.Regular);
             frame.SetBounds(left, heading.Bottom + S(8), width, S(42));
-            var y = frame.Bottom;
+            show.Font = Theme.Font(Theme.Scale(13f, DeviceDpi), Weight.Regular);
+            show.ForeColor = palette.Ink;
+            show.Location = new Point(left, frame.Bottom + S(8));
+            var y = show.Bottom;
             if (problem.Visible)
             {
                 problem.Font = Theme.Font(Theme.Scale(13f, DeviceDpi), Weight.Regular);

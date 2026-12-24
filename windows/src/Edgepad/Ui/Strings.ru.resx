@@ -66,6 +66,9 @@
   <data name="Remote_Invalid" xml:space="preserve">
     <value>Введите адрес целиком: от https:// до вашего ключа.</value>
   </data>
+  <data name="Remote_Show" xml:space="preserve">
+    <value>Показать адрес</value>
+  </data>
   <data name="Balloon_UpToDate" xml:space="preserve">
     <value>Edgepad {0} — последняя версия.</value>
   </data>

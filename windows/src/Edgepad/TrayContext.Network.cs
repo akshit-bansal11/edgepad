@@ -239,8 +239,10 @@ internal sealed partial class TrayContext
             return;
         }
 
+        // Told while the link it may be on still stands, then hung up from here, then switched.
+        host.AnnounceRelay(next?.Text ?? "");
+        host.HangUpRemote();
         relay.Use(next);
-        host.AnnounceRelay();
     }
 
     /// <summary>Listens or stops as network.txt says, and notes why not if it cannot. On the UI thread only.</summary>

@@ -136,6 +136,9 @@ internal sealed partial class Session(
     /// <summary>Wi-Fi or USB carries the session, not Bluetooth.</summary>
     internal bool OnNetwork => link.Kind == LinkKind.Network;
 
+    /// <summary>The session came through the relay.</summary>
+    internal bool Remote => link is RelayLink;
+
     /// <summary>The laptop address a network link came in on; null on Bluetooth.</summary>
     internal System.Net.IPAddress? LocalAddress => (link as Edgepad.Network.NetworkLink)?.LocalAddress;
 

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Security.Cryptography;
 using Edgepad.Trust;
 
@@ -27,6 +28,8 @@ internal sealed class RelayHost(
     private const string Main = "main";
 
     private static readonly TimeSpan MaxDelay = TimeSpan.FromSeconds(60);
+
+    private static readonly TimeSpan LongWait = TimeSpan.FromMinutes(1);
 
     // Above the relay's own five minutes, so its 408 comes first.
     private static readonly TimeSpan WaitTimeout = TimeSpan.FromMinutes(6);
@@ -136,8 +139,10 @@ internal sealed class RelayHost(
                     using var limit = CancellationTokenSource.CreateLinkedTokenSource(ended);
                     limit.CancelAfter(WaitTimeout);
                     using var abort = limit.Token.Register(pipe.Abort);
+                    var since = Stopwatch.GetTimestamp();
                     var status = await RelayClient.WaitAsync(pipe.Stream, to, id, token, kind, limit.Token).ConfigureAwait(false);
-                    if (status == RelayClient.Expired)
+                    // Only a wait that really was one: a server that answers 408 at once would be redialled without end.
+                    if (status == RelayClient.Expired && Stopwatch.GetElapsedTime(since) > LongWait)
                     {
                         delay = firstDelay;
                         continue;
@@ -203,16 +208,10 @@ internal sealed class RelayHost(
 
     private bool HandOn(RelayAddress to, Phone phone, string kind, RelayPipe pipe, CancellationToken ended)
     {
-        var result = LinkResponder.AcceptResume(pipe.Stream, identity, paired, log, pipe.Abort);
+        // The relay is not trusted to have paired the right two: only the phone waited for is answered at all.
+        var result = LinkResponder.AcceptResume(pipe.Stream, identity, paired, PairedLinks.AddressOf(phone.Id), log, pipe.Abort);
         if (result is null)
         {
-            return false;
-        }
-
-        // The relay is not trusted to have paired the right two: only the phone waited for gets through.
-        if (!string.Equals(result.Address, PairedLinks.AddressOf(phone.Id), StringComparison.Ordinal))
-        {
-            log($"Remote access: dropped {result.Address}, which is not the phone this connection waited for");
             return false;
         }
 
