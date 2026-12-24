@@ -362,6 +362,9 @@ TEXT 61 XFER_STOP
 TEXT 62 RELAY_ADDRESS
 # Laptop to phone: "guest", the first frame after HELLO_ACK to a phone admitted as a guest.
 TEXT 63 ROLE
+# Laptop to phone, sent before every TEXT 9 and also when empty: the FEATURE tokens that do not fit TEXT 9, in its form.
+# The phone's features are both together.
+TEXT 64 FEATURES_MORE
 
 # The bitmask a PAD_STATE frame's "buttons" field carries. These are XInput's own wButtons values, unchanged
 # and in decimal, because the laptop copies the field straight into an XINPUT_GAMEPAD rather than remapping

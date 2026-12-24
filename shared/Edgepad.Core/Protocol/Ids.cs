@@ -399,6 +399,9 @@ internal enum TextKind : byte
 
     /// <summary>Laptop to phone: "guest", the first frame after HELLO_ACK to a phone admitted as a guest.</summary>
     Role = 63,
+
+    /// <summary>Laptop to phone, before every TEXT 9 and also when empty: the features that do not fit it, in its form.</summary>
+    FeaturesMore = 64,
 }
 
 /// <summary>

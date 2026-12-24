@@ -245,6 +245,8 @@ public enum TextKind: UInt8, CaseIterable {
     case relayAddress = 62
     /// Laptop to phone: "guest", the first frame after HELLO_ACK to a guest.
     case role = 63
+    /// Laptop to phone, before every TEXT 9 and also when empty: the features that do not fit it, in its form.
+    case featuresMore = 64
     /// Computer to phone: 12 lowercase hex digits. Never logged. Network links only.
     case macAddress = 51
     /// Computer to phone: "id", a tab, then the reply text, at most 200 code points.

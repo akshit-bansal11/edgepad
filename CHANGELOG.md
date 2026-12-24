@@ -6,7 +6,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
-- **Displays**, a tile on the phone that shows the laptop's screen live over Wi-Fi or USB. Tap to click, hold to right-click, drag to drag, two fingers to scroll.
+- **See the Windows laptop's screen on the phone** over Wi-Fi or USB, on the new Displays tile. Tap to click, hold to right-click, drag to drag, two fingers to scroll. A bar on the laptop says who is watching and has Stop; nothing is sent while the laptop is locked.
 
 ### Changed
 

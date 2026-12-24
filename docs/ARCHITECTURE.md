@@ -124,6 +124,10 @@ The Mac maps keys by position, not by meaning. The wire carries Windows virtual-
 
 Not built: now playing (and so media seeking), the on-screen level readout, and the virtual game controller. The Mac answers every request for the controller with `no-driver`, so the phone's gamepad falls back to keys exactly as it does on a Windows laptop without ViGEmBus. The Mac app was compiled and unit-tested in CI before its first run on a real Mac.
 
+## The screen on the phone (Windows)
+
+A phone on Wi-Fi or USB opens media stream 1 and the laptop sends its primary screen (`windows/src/Edgepad/Streaming`, with the window, size and gating rules shared in `shared/Edgepad.Core/Streaming`). Windows.Graphics.Capture reads the monitor, the pixels are scaled to NV12 on the CPU and a hardware H.264 encoder takes them from system memory; there is no software fallback. Two threads touch the socket, one reading the phone's records and one sending, with at most three frames unacknowledged. A topmost bar names the viewer and has Stop. Nothing is captured or sent while Windows is locked or on the consent desktop, or while the bar is not on the screen being shown.
+
 ## Controls and the annotation overlay
 
 The phone'"'"'s **Controls** screen is a deck of the keyboard, the gamepad, the macros and, when the laptop names the feature in TEXT 9, capture and annotate. A laptop that can do neither says nothing, and the phone shows nothing for it. Capture presses the OS's own screenshot or recording shortcut (see the action tables in [PROTOCOL.md](PROTOCOL.md)); there is no capture code in Edgepad.

@@ -81,6 +81,12 @@
   <data name="Menu_Quit" xml:space="preserve">
     <value>退出 Edgepad(&amp;Q)</value>
   </data>
+  <data name="Viewing_Now" xml:space="preserve">
+    <value>{0} 正在查看此屏幕</value>
+  </data>
+  <data name="Viewing_Stop" xml:space="preserve">
+    <value>停止</value>
+  </data>
   <data name="Menu_MacrosCount" xml:space="preserve">
     <value>{0} / {1}</value>
   </data>
