@@ -196,7 +196,8 @@ internal sealed partial class ScreenStreamer(
                 }
 
                 var monitor = Screen.PrimaryScreen;
-                if (monitor is null || (capture ??= ScreenCapture.TryStart(monitor)) is null)
+                capture ??= monitor is null ? null : ScreenCapture.TryStart(monitor);
+                if (monitor is null || capture is null)
                 {
                     SendState(MediaCode.Failed);
                     return;
