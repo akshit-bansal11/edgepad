@@ -280,10 +280,10 @@ class TcpTransportTest {
             val laptopDone = respond { server.accept().use(::answerResume) }
             var dialled = 0
             // A budget already spent stands in for silent addresses that used it all up.
-            resumeAndExchange(server.localPort, keys, listOf(loopback), { _, _, _, _ ->
+            resumeAndExchange(server.localPort, keys, listOf(loopback), budgetMs = 0) { _, _, _, _ ->
                 dialled++
                 throw IOException("No relay here")
-            }, budgetMs = 0)
+            }
             laptopDone()
             assertEquals(1, dialled)
         }
@@ -404,8 +404,8 @@ class TcpTransportTest {
         port: Int,
         keys: FakeKeys,
         hosts: List<InetAddress>,
-        relay: (String, ByteArray, String, (Socket) -> Unit) -> Socket = noRelay,
         budgetMs: Int = 5_000,
+        relay: (String, ByteArray, String, (Socket) -> Unit) -> Socket = noRelay,
     ) {
         val resumer = LinkInitiator({ phone }, { Vectors.bytes("RESUME_INPUT", "nP") })
         val transport = transport(port, keys, resumer, hosts = hosts, relay = relay, budgetMs = budgetMs)
@@ -454,8 +454,8 @@ class TcpTransportTest {
         expected: ByteArray = laptopId,
         forcePair: Boolean = false,
         hosts: List<InetAddress> = listOf(loopback),
-        relay: (String, ByteArray, String, (Socket) -> Unit) -> Socket = noRelay,
         budgetMs: Int = 5_000,
+        relay: (String, ByteArray, String, (Socket) -> Unit) -> Socket = noRelay,
     ) = TcpTransport(
         hosts,
         port,
