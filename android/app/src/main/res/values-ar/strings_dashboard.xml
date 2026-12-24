@@ -12,9 +12,9 @@
   <string name="widget_ai">استخدام الذكاء الاصطناعي</string>
   <string name="sys_title">الإحصائيات</string>
   <string name="sys_cpu">المعالج</string>
-  <string name="sys_gpu">معالج الرسوميات</string>
+  <string name="sys_gpu">GPU</string>
   <string name="sys_ram">الذاكرة</string>
-  <string name="sys_vram">ذاكرة الفيديو</string>
+  <string name="sys_vram">VRAM</string>
   <string name="sys_disks">الأقراص</string>
   <string name="sys_down">التنزيل</string>
   <string name="sys_up">الرفع</string>
