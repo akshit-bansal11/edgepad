@@ -278,6 +278,16 @@ class XferProgressTest {
     }
 
     @Test
+    fun filesSavedBesideTheOwnerAreCountedUntilItIsReleased() {
+        val owner = ReceiveOwner()
+        owner.claim(Any())
+        assertEquals(1, owner.countBeside())
+        assertEquals(2, owner.countBeside())
+        owner.release()
+        assertEquals(1, owner.countBeside())
+    }
+
+    @Test
     fun theSnapshotCarriesTheLatestBytes() {
         val p = progress()
         p.beginBatch(sending = true, total = 1)

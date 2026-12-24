@@ -146,6 +146,12 @@ class XferNotification(
         post(title, ongoing = false, tag = MISSED_TAG)
     }
 
+    /** Says how many files arrived beside another laptop's batch, in one notification updated in place. */
+    fun gotBeside(count: Int) {
+        val title = context.resources.getQuantityString(R.plurals.xfer_card_received, count, count)
+        post(title, ongoing = false, tag = RECEIVED_TAG)
+    }
+
     /** Replaces the bar with the outcome: saved, or failed. A file received names its [openTop] folder, to open. */
     fun finish(
         name: String,
@@ -221,6 +227,7 @@ class XferNotification(
         const val CHANNEL = "xfer"
         const val TAG = "xfer"
         const val MISSED_TAG = "xfer-missed"
+        const val RECEIVED_TAG = "xfer-received"
 
         /** With a tag of its own, so the same id as another notice cannot collide. */
         const val NOTICE_ID = 5

@@ -211,6 +211,8 @@ object Transfers {
 
     private fun otherReceives(link: Any): Boolean = synchronized(receiveLock) { receiveOwner.heldByAnother(link) }
 
+    private fun besideCount(): Int = synchronized(receiveLock) { receiveOwner.countBeside() }
+
     // A chunk of [name] arrived on [link]; false when another link's receive is shown. Re-arms the stall check at most once a second, so a chunk costs no post. While a
     // send runs, or its failures and Try again are on the card, the receive is the notification's alone.
     private fun receiving(
@@ -419,6 +421,9 @@ object Transfers {
                         if (!otherReceives(this)) {
                             notice.finish(name, true, lastTop)
                             received(this, name, lastTop)
+                        } else {
+                            // Another laptop's receive keeps the card: this one is counted beside it.
+                            notice.gotBeside(besideCount())
                         }
                     },
                     progress = { name, held, size ->
@@ -641,6 +646,7 @@ data class XferBatchResult(
 /** Which link's files are shown as arriving: the first to claim it, until released. Not thread-safe. */
 internal class ReceiveOwner {
     private var owner: Any? = null
+    private var beside = 0
 
     /** True when [link] owns it, having taken it if nobody had. */
     fun claim(link: Any): Boolean {
@@ -650,8 +656,12 @@ internal class ReceiveOwner {
 
     fun heldByAnother(link: Any): Boolean = owner != null && owner !== link
 
+    /** Another file saved beside the owner's batch: how many so far, counted until it is released. */
+    fun countBeside(): Int = ++beside
+
     fun release() {
         owner = null
+        beside = 0
     }
 }
 
