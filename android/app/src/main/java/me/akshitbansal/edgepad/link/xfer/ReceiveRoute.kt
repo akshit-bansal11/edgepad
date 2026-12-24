@@ -1,6 +1,7 @@
 package me.akshitbansal.edgepad.link.xfer
 
 import me.akshitbansal.edgepad.protocol.Frame
+import me.akshitbansal.edgepad.protocol.TextKind
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
@@ -43,7 +44,10 @@ internal class ReceiveRoute(
         }
     }
 
-    private fun endsTheFile(status: Frame): Boolean = status is Frame.XferStatus && status.status !in GOING
+    // TEXT XFER_STOP goes the way of the CANCELLED behind it, or it could arrive after it.
+    private fun endsTheFile(status: Frame): Boolean =
+        (status is Frame.XferStatus && status.status !in GOING) ||
+            (status is Frame.Text && status.kind == TextKind.XFER_STOP.id)
 
     private companion object {
         val GOING =

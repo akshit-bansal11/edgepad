@@ -17,7 +17,9 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
-- **A transfer you stop with the laptop's own Stop button no longer pops up as if it had failed.** A stop made on the phone still shows as cancelled.
+- **A transfer you stop yourself no longer pops up as if it had failed**, on the laptop or on the phone, whichever side you stopped it from. Both need 5.6.2; with an older version on one side, a stop made on the other still shows as cancelled. A real failure still shows, and the phone still offers Try again.
+- **A folder sent with some files left out says so even with transfer notifications off.**
+- **A file is not saved twice** when the link drops just after it arrives.
 
 ## [5.6.1] - 2026-12-24
 

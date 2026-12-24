@@ -239,6 +239,8 @@ public enum TextKind: UInt8, CaseIterable {
     case phoneFeatures = 49
     /// Either way: "files/bytes/name", sent before the first file of a folder.
     case xferFolder = 50
+    /// Both ways: a person stopped the transfer it names; empty from the Mac, it understands that.
+    case xferStop = 61
     /// Computer to phone: 12 lowercase hex digits. Never logged. Network links only.
     case macAddress = 51
     /// Computer to phone: "id", a tab, then the reply text, at most 200 code points.
@@ -295,6 +297,8 @@ public enum Feature: String, CaseIterable {
     case qrPair = "qrpair"
     case bigFiles = "bigfiles"
     case folders = "folders"
+    /// Phone only, in TEXT 49.
+    case xferStop = "xferstop"
     case macroList = "macrolist"
     case autoLock = "autolock"
     case wake = "wake"

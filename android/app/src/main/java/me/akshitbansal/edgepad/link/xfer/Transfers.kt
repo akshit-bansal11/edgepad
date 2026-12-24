@@ -472,6 +472,7 @@ object Transfers {
                 // Not while the laptop sends on the socket there now: it would lose what is in flight.
                 directReady = { !bulkDirect && direct?.host != null && !laptopSending() },
                 moveDirect = ::moveDirect,
+                tellsStop = { link.takesStop },
             )
 
         private fun releaseIfIdle() {
@@ -538,12 +539,15 @@ object Transfers {
                         }
                     },
                     failed = { name, code ->
+                        val stopped = code == XferCode.STOPPED
                         // Another laptop's receive keeps the card and the notification: this is said beside them.
                         if (otherReceives(this)) {
-                            notice.missed(1)
+                            if (!stopped) notice.missed(1)
                         } else {
-                            notice.finish(name, false)
+                            if (!stopped) notice.finish(name, false)
                             closeReceive(this, failureOf(code) ?: XferFailure.NOT_SENT)
+                            // A send going out keeps its own notification.
+                            if (stopped && !batcher.busy) notice.clear()
                         }
                     },
                     after = { delayMs, work ->
@@ -562,6 +566,7 @@ object Transfers {
                     folders = laptopFolders,
                     places = places,
                     folderAnnounced = { expectReceive(this, it) },
+                    tellsStop = { link.takesStop },
                 )
             }
         private val receiver by receiverOnce
@@ -591,6 +596,13 @@ object Transfers {
             if (frame is Frame.XferBegin) laptopSends = true
             if (frame is Frame.XferBegin || frame is Frame.XferChunk || frame is Frame.XferEnd) {
                 laptopSaidAt = SystemClock.uptimeMillis()
+            }
+            // A person on the laptop stopped a transfer: only the one of that id, in whichever direction.
+            if (frame is Frame.Text && frame.kind == TextKind.XFER_STOP.id) {
+                val id = stopId(frame.text) ?: return
+                sender.takeStop(id)
+                if (receiverOnce.isInitialized()) receiver.takeStop(id)
+                return
             }
             routeXfer(frame, sender) { receiver }
         }
@@ -670,7 +682,7 @@ object Transfers {
                 bulkSocket?.close()
             }
             if (receiverOnce.isInitialized() && receiver.busy && receiver.cancel()) {
-                closeReceive(this, XferFailure.CANCELLED)
+                closeReceive(this, XferFailure.STOPPED)
             }
         }
 
@@ -814,9 +826,14 @@ object Transfers {
             if (!batcher.busy && !laptopSends) closeBulk(bulkSocket)
             idle.postDelayed(releaseDirect, DIRECT_IDLE_MS)
             sender.clearPending()
+            val stopped = stoppedByPerson(result.failed, batcher.cancelled())
             // A batch that lost the card leaves the newer notification alone, but still tells its failures.
             if (!batcher.owns) {
-                if (result.failed.isNotEmpty()) notice.missed(result.failed.size)
+                if (result.failed.isNotEmpty() && !stopped) notice.missed(result.failed.size)
+                return
+            }
+            if (stopped) {
+                notice.clear()
                 return
             }
             if (result.total <= 1) {

@@ -45,6 +45,7 @@ internal sealed class TransferReceiver : IDisposable
     private readonly int maxFolderFiles;
     private Active? active;
     private readonly string peer;
+    private readonly Action<byte>? tellStop;
     private readonly UnconfirmedSaves? unconfirmed;
     private bool closed;
 
@@ -95,8 +96,10 @@ internal sealed class TransferReceiver : IDisposable
         Func<string, string, bool>? rename = null,
         Action<string, string>? copy = null,
         string peer = "",
-        UnconfirmedSaves? unconfirmed = null)
+        UnconfirmedSaves? unconfirmed = null,
+        Action<byte>? tellStop = null)
     {
+        this.tellStop = tellStop;
         this.peer = peer;
         this.unconfirmed = unconfirmed;
         this.savingStarted = savingStarted;
@@ -477,7 +480,7 @@ internal sealed class TransferReceiver : IDisposable
             {
                 case (byte)XferCode.Cancelled:
                     Finish(deletePart: true);
-                    failed?.Invoke(a.Name, XferCode.Cancelled);
+                    failed?.Invoke(a.Name, a.StoppedByPeer ? XferCode.Stopped : XferCode.Cancelled);
                     return true;
                 case (byte)XferCode.Paused:
                     SetHold(a, peer: true);
@@ -561,7 +564,23 @@ internal sealed class TransferReceiver : IDisposable
             }
 
             Finish(deletePart: true);
+            tellStop?.Invoke(a.Id);
             Fail(a.Id, a.Name, XferCode.Cancelled);
+            return true;
+        }
+    }
+
+    /// <summary>TEXT XFER_STOP from the sender. False when <paramref name="id"/> is not the file arriving.</summary>
+    public bool TakeStop(byte id)
+    {
+        lock (gate)
+        {
+            if (active is not { Saving: false } a || a.Id != id)
+            {
+                return false;
+            }
+
+            a.StoppedByPeer = true;
             return true;
         }
     }
@@ -1202,6 +1221,8 @@ internal sealed class TransferReceiver : IDisposable
 
         /// <summary>The sender cancelled while it was being saved. Under the receiver's gate.</summary>
         public bool Cancelled;
+
+        public bool StoppedByPeer { get; set; }
 
         private readonly Lock reading = new();
         private readonly byte[] buffer = new byte[64 * 1024];

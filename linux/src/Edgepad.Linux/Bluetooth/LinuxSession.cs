@@ -258,10 +258,12 @@ internal sealed class LinuxSession : IDisposable
                 folders: () => dispatcher.FoldersOn,
                 folderAnnounced: LinuxTransfers.OnFolder,
                 peer: Address,
-                unconfirmed: UnconfirmedSaves.Shared);
+                unconfirmed: UnconfirmedSaves.Shared,
+                tellStop: id => Guarded(() => SendStop(id)));
             dispatcher.Transfers = incoming;
             receiver = incoming;
-            var outgoing = new TransferSender(SendTransfer, link.Kind, () => dispatcher.LastInputMs, ended.Token, pausedChanged: LinuxTransfers.OnPaused, onBulkSocket: OnBulkSocket, bigFiles: () => dispatcher.BigFilesOn, sendBulk: SendTransferBytes);
+            var outgoing = new TransferSender(SendTransfer, link.Kind, () => dispatcher.LastInputMs, ended.Token, pausedChanged: LinuxTransfers.OnPaused, onBulkSocket: OnBulkSocket, bigFiles: () => dispatcher.BigFilesOn, sendBulk: SendTransferBytes, tellsStop: () => PhoneTakesStop);
+            dispatcher.StopKnown = () => Guarded(() => frames.Send(new Text((byte)TextKind.XferStop, "")));
             dispatcher.Sending = outgoing;
             fileSender = outgoing;
 
@@ -628,6 +630,8 @@ internal sealed class LinuxSession : IDisposable
     /// <summary>A file-transfer frame from either socket. Only these four and TEXT 50 reach here, and the receiver and sender hold their own locks.</summary>
     internal void TakeTransfer(Frame frame) => _ = frame switch
     {
+        Text { Kind: (byte)TextKind.XferStop } f => TransferLimits.TryParseStop(f.Value, out var id)
+            && ((fileSender?.TakeStop(id) ?? false) | (receiver?.TakeStop(id) ?? false)),
         Text f => receiver?.TakeFolder(f.Value) ?? false,
         XferBegin f => receiver?.Take(f) ?? false,
         XferChunk f => receiver?.Take(f) ?? false,
@@ -719,11 +723,23 @@ internal sealed class LinuxSession : IDisposable
     {
         if (sending)
         {
+            fileSender?.StopByOwner();
             queue?.Cancel();
         }
         else
         {
             _ = receiver?.Cancel();
+        }
+    }
+
+    private bool PhoneTakesStop => dispatcher.PhoneFeatures.Contains(Feature.XferStop);
+
+    // Ahead of the CANCELLED, on the socket it takes.
+    private void SendStop(byte id)
+    {
+        if (PhoneTakesStop)
+        {
+            SendTransfer(new Text((byte)TextKind.XferStop, id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
         }
     }
 

@@ -196,8 +196,9 @@ public enum TransferNotifySetting {
         defaults.set(on, forKey: Self.key)
     }
 
-    /// Off hides progress and success, never a failure. A transfer `stoppedHere`, by this Mac's own Stop button, is not
-    /// a failure. A stop on the phone is not told apart: the wire's CANCELLED also ends a timeout or a read error.
+    /// Off hides progress and success, never a failure. A transfer `stoppedHere`, by a person on this Mac or on a phone
+    /// that says so, is not a failure. From an older phone only the wire's CANCELLED comes, which also ends a timeout or
+    /// a read error, and stays one.
     public static func shows(failed: Bool, stoppedHere: Bool, on: Bool) -> Bool {
         failed ? !stoppedHere : on
     }
@@ -209,6 +210,8 @@ public enum TransferFailure: Equatable {
     case writeFailed
     case rejected
     case cancelled
+    /// The phone's user stopped it.
+    case stopped
     case timedOut
     case linkLost
 
@@ -219,6 +222,7 @@ public enum TransferFailure: Equatable {
         case .writeFailed: return .writeFailed
         case .rejected: return .rejected
         case .cancelled: return .cancelled
+        case .stopped: return .stopped
         case .timedOut: return .timedOut
         case .sessionEnded: return .linkLost
         case .saved, .ready, .progress, .busy, .paused, .resume: return nil

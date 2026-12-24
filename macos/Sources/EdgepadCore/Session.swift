@@ -361,6 +361,7 @@ public final class Session {
         dispatcher.apps?.end()
         dispatcher.appAddReply = nil
         dispatcher.dashWatch = nil
+        dispatcher.stopKnown = nil
         dispatcher.speedTest = nil
         dispatcher.permAnswer = nil
         // Stops counting this phone before its host goes, so an approval waiting on it goes back to the agent.
@@ -665,6 +666,9 @@ public final class Session {
         dispatcher.sending?.backlog = { [weak self] in self?.bulk?.backlog ?? self?.transport.backlog ?? 0 }
         dispatcher.sending?.onBulkSocket = { [weak self] in self?.bulk != nil }
         dispatcher.sending?.outputBulk = { [weak self] bytes in self?.sendTransfer(bytes: bytes) ?? false }
+        dispatcher.stopKnown = { [weak self] in
+            self?.send(.text(kind: TextKind.xferStop.rawValue, value: ""))
+        }
         dispatcher.padStatusReply = { [weak self] status in
             self?.send(.text(kind: TextKind.padStatus.rawValue, value: status))
         }

@@ -57,6 +57,9 @@ interface ManagedLink {
     /** [LaptopLink.peer]. */
     val peer: InetAddress? get() = null
 
+    /** [LaptopLink.takesStop]. */
+    val takesStop: Boolean get() = false
+
     /** [LaptopLink.queued]. */
     val queued: Int
 

@@ -65,14 +65,14 @@ public final class BulkLink {
     /// What the socket still holds.
     public var backlog: Int { transport.backlog }
 
-    /// The only frames a transfer socket may carry once attached: the XFER frames, and TEXT 50 XFER_FOLDER, so a folder's
-    /// announcement is ordered ahead of its first file by the same stream.
+    /// The only frames a transfer socket may carry once attached: the XFER frames, TEXT 50 XFER_FOLDER, so a folder's
+    /// announcement is ordered ahead of its first file by the same stream, and TEXT 61 XFER_STOP, ahead of its CANCELLED.
     public static func isLegal(_ frame: Frame) -> Bool {
         switch frame {
         case .xferBegin, .xferChunk, .xferEnd, .xferStatus:
             return true
         case .text(let kind, _):
-            return kind == TextKind.xferFolder.rawValue
+            return kind == TextKind.xferFolder.rawValue || kind == TextKind.xferStop.rawValue
         default:
             return false
         }

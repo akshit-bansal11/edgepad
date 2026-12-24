@@ -354,6 +354,9 @@ internal sealed class SessionHost(
     /// <summary>Stops the file arriving and deletes its part; false when none arrives.</summary>
     public bool StopReceive() => Live()?.StopReceive() == true;
 
+    /// <summary>The owner is stopping the send, before the queue cancels it.</summary>
+    public void StopSend() => Live()?.StopSend();
+
     /// <summary>Sends <paramref name="text"/> to the connected phone's clipboard, on a pool thread. Null when no phone is connected; otherwise whether it went.</summary>
     public Task<bool?> SendClipboardText(string text)
     {

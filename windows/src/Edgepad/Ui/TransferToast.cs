@@ -100,7 +100,7 @@ internal static class ToastText
         TransferFailure.TimedOut => Strings.Xfer_WhyTimeout,
         TransferFailure.LinkLost => Strings.Xfer_WhyLost,
         TransferFailure.Unreadable => Strings.Xfer_WhyUnreadable,
-        TransferFailure.Cancelled => Strings.Xfer_WhyCancelled,
+        TransferFailure.Cancelled or TransferFailure.Stopped => Strings.Xfer_WhyCancelled,
         _ => Strings.Xfer_WhySkipped,
     };
 }

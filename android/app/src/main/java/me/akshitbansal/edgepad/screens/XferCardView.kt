@@ -57,7 +57,7 @@ internal fun reasonOf(why: XferFailure): Int =
         XferFailure.LINK_LOST -> R.string.xfer_why_link_lost
         XferFailure.UNREADABLE -> R.string.xfer_why_unreadable
         XferFailure.TOO_BIG -> R.string.xfer_why_too_big
-        XferFailure.CANCELLED -> R.string.xfer_why_cancelled
+        XferFailure.CANCELLED, XferFailure.STOPPED -> R.string.xfer_why_cancelled
         XferFailure.NOT_SENT -> R.string.xfer_why_not_sent
     }
 

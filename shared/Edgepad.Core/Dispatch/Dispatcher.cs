@@ -114,6 +114,9 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
     /// </summary>
     public TransferSender? Sending { get; set; }
 
+    /// <summary>The phone named FEATURE xferstop: the session tells it this laptop understands TEXT XFER_STOP too.</summary>
+    public Action? StopKnown { get; set; }
+
     /// <summary>
     /// Offers this laptop's apps to the phone as macros. Set by the session, like <see cref="Capture"/>; without one,
     /// APPS_LIST, APPS_CANCEL and APP_ADD are dropped and counted.
@@ -296,7 +299,17 @@ internal sealed class Dispatcher(IPlatform platform, IMacroRunner macros)
         Text t when t.Kind == (byte)TextKind.AppAdd => AddApp(t.Value),
         // A scene by its folder number, 1..12, and nothing else: what the scene opens is this laptop's list.
         Text t when t.Kind == (byte)TextKind.SceneRun => MacroWire.TryParseScene(t.Value, out var folder) && macros.LaunchScene(folder),
-        Text t when t.Kind == (byte)TextKind.PhoneFeatures => Do(() => PhoneFeatures = t.Value.Split('/').ToHashSet(StringComparer.Ordinal)),
+        Text t when t.Kind == (byte)TextKind.PhoneFeatures => Do(() =>
+        {
+            PhoneFeatures = t.Value.Split('/').ToHashSet(StringComparer.Ordinal);
+            if (PhoneFeatures.Contains(Feature.XferStop))
+            {
+                StopKnown?.Invoke();
+            }
+        }),
+        // A person on the phone stopped a transfer: only the one of that id, in whichever direction.
+        Text t when t.Kind == (byte)TextKind.XferStop => TransferLimits.TryParseStop(t.Value, out var stopped)
+            && ((Sending?.TakeStop(stopped) ?? false) | (Transfers?.TakeStop(stopped) ?? false)),
         Text t when t.Kind == (byte)TextKind.LinkId =>
             PhoneNamed is { } named && PairedLinks.IsDeviceId(t.Value) && Do(() => named(PairedLinks.AddressOf(t.Value))),
         // What the sender promises about the folder whose files follow; the receiver checks it against its own caps.

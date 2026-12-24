@@ -12,6 +12,9 @@ import Foundation
 public final class TransferReceiver {
     /// Where XFER_STATUS goes. Set by the session once it has a link to write to.
     public var reply: (Frame) -> Void = { _ in }
+
+    /// Whether the phone understands TEXT XFER_STOP.
+    public var tellsStop: () -> Bool = { false }
     /// Told when the file arriving starts or stops being held by either end.
     public var pausedChanged: ((Bool) -> Void)?
     /// Told the name, bytes held and size of the file arriving when it starts and as each chunk lands, and with
@@ -57,6 +60,8 @@ public final class TransferReceiver {
         var unread: UInt64 = 0
         /// The file is whole and on its way to its place off the main thread: nothing else touches it.
         var saving = false
+        /// The phone said a person stopped it; its CANCELLED follows.
+        var stoppedByPeer = false
         /// The sender cancelled while it was being saved.
         var cancelled = false
         /// The saved file this one is answered as holding; nil for a file taken as usual.
@@ -418,7 +423,7 @@ public final class TransferReceiver {
         }
         switch code {
         case XferCode.cancelled.rawValue:
-            finish(deletePart: true, as: .cancelled)
+            finish(deletePart: true, as: a.stoppedByPeer ? .stopped : .cancelled)
             return true
         case XferCode.paused.rawValue:
             setHold(a, peer: true)
@@ -466,8 +471,18 @@ public final class TransferReceiver {
     @discardableResult
     public func cancel() -> Bool {
         guard let a = active, !a.saving else { return false }
+        if tellsStop() {
+            reply(.text(kind: TextKind.xferStop.rawValue, value: String(a.id)))
+        }
         finish(deletePart: true, as: .cancelled)
         status(a.id, .cancelled, 0)
+        return true
+    }
+
+    /// TEXT XFER_STOP from the phone. False when `id` is not the file arriving.
+    public func takeStop(id: UInt8) -> Bool {
+        guard let a = active, a.id == id else { return false }
+        a.stoppedByPeer = true
         return true
     }
 
@@ -657,7 +672,7 @@ public final class TransferReceiver {
         }
         unconfirmed?.forget(copy)
         guard !gone, !a.cancelled else {
-            finish(deletePart: true, as: gone ? .sessionEnded : .cancelled)
+            finish(deletePart: true, as: gone ? .sessionEnded : a.stoppedByPeer ? .stopped : .cancelled)
             return
         }
         a.copy = nil

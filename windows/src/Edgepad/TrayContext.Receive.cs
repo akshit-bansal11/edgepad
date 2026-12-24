@@ -358,9 +358,14 @@ internal sealed partial class TrayContext
         Log.Write($"Receive from phone: {code}");
         if (ReceiveHidden())
         {
-            hiddenFailed++;
-            hiddenFailedName = name;
-            RestartHiddenEnd(HiddenLingerMs);
+            // A file the phone's user stopped is not one to report.
+            if (code != XferCode.Stopped)
+            {
+                hiddenFailed++;
+                hiddenFailedName = name;
+                RestartHiddenEnd(HiddenLingerMs);
+            }
+
             DropHiddenBatch();
             return;
         }

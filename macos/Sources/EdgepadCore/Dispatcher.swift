@@ -177,6 +177,9 @@ public final class Dispatcher {
     /// a larger value, DASH_WATCH is dropped and counted.
     public var dashWatch: ((Int) -> Void)?
 
+    /// The phone named FEATURE xferstop: the session tells it this Mac understands TEXT XFER_STOP too.
+    public var stopKnown: (() -> Void)?
+
     /// Told the phone's DEVELOPER, true for 1 and false for 0. Set by the session; without one, or for a larger value,
     /// DEVELOPER is dropped and counted.
     public var developer: ((Bool) -> Void)?
@@ -267,7 +270,15 @@ public final class Dispatcher {
             }
             if kind == TextKind.phoneFeatures.rawValue {
                 phoneFeatures = Set(value.split(separator: "/").map(String.init))
+                if phoneFeatures.contains(Feature.xferStop.rawValue) { stopKnown?() }
                 return true
+            }
+            if kind == TextKind.xferStop.rawValue {
+                // A person on the phone stopped a transfer: only the one of that id, in whichever direction.
+                guard let id = XferStop.parse(value) else { return false }
+                let sent = sending?.takeStop(id: id) ?? false
+                let received = transfers?.takeStop(id: id) ?? false
+                return sent || received
             }
             if kind == TextKind.linkId.rawValue {
                 guard let phoneNamed, PairedLinks.isDeviceId(value) else { return false }

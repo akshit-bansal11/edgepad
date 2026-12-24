@@ -131,9 +131,14 @@ final class TransferPanel: NSObject {
     }
 
     /// How a file ended, in words, for the few seconds the card stays.
-    func finished(_ line: String, failed: Bool, sending: Bool, cancelled: Bool) {
-        // Ended by this Mac's own Stop: no line, and an open card goes with the batch.
-        let stoppedHere = cancelled && stoppedSending == sending
+    func finished(
+        _ line: String, failed: Bool, sending: Bool, cancelled: Bool, stopped: Bool = false, leftOut: Bool = false
+    ) {
+        // Ended by a person's Stop, here or on the phone: no line, and an open card goes with the batch. A failure
+        // already on it stays.
+        let stoppedHere = stopped || (cancelled && stoppedSending == sending)
+        if stoppedHere && !resultFailed { result = nil }
+        if leftOut && !failed { revealed = true }
         if !failed || TransferNotifySetting.shows(failed: true, stoppedHere: stoppedHere, on: false) {
             result = line
             resultFailed = failed

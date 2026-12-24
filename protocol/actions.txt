@@ -355,6 +355,9 @@ TEXT 59 DIRECT_ASK
 # Laptop to phone: the Wi-Fi Direct group it hosts as its name, passphrase and address on three lines, or empty when it
 # cannot. The passphrase is a secret and never logged. See docs/PROTOCOL.md.
 TEXT 60 DIRECT_OFFER
+# Both ways, "id" from 1 to 255: a person stopped that transfer, sent just before its XFER_STATUS CANCELLED on the same stream.
+# Laptop to phone, empty: it understands the first form. Only between two that named xferstop. See docs/PROTOCOL.md.
+TEXT 61 XFER_STOP
 
 # The bitmask a PAD_STATE frame's "buttons" field carries. These are XInput's own wButtons values, unchanged
 # and in decimal, because the laptop copies the field straight into an XINPUT_GAMEPAD rather than remapping
@@ -440,6 +443,8 @@ FEATURE qrpair QR_PAIR
 FEATURE bigfiles BIG_FILES
 # Both ways, same rule: whole folders, TEXT 50.
 FEATURE folders FOLDERS
+# Phone to laptop only, in TEXT 49: it understands TEXT 61. A laptop answers with an empty TEXT 61 and never names it in TEXT 9.
+FEATURE xferstop XFER_STOP
 # Both ways, same rule: the paged macro list, TEXT 53 to 56. When on, the laptop stops sending the legacy first-15 TEXT 44 to that phone.
 FEATURE macrolist MACRO_LIST
 # The laptop handles CONTROL 15 and ACTION 16. Named on all three laptops.

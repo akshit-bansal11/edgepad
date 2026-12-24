@@ -74,7 +74,7 @@ internal static class TransferCardText
         TransferFailure.TimedOut => LinuxStrings.Xfer_ReasonTimedOut,
         TransferFailure.LinkLost => LinuxStrings.Xfer_ReasonLost,
         TransferFailure.Unreadable => LinuxStrings.Xfer_ReasonUnreadable,
-        TransferFailure.Cancelled => LinuxStrings.Xfer_ReasonCancelled,
+        TransferFailure.Cancelled or TransferFailure.Stopped => LinuxStrings.Xfer_ReasonCancelled,
         _ => LinuxStrings.Xfer_ReasonNotSent,
     };
 

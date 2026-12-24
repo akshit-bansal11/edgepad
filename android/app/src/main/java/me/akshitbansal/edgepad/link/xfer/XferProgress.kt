@@ -14,6 +14,9 @@ enum class XferFailure {
     TOO_BIG,
     CANCELLED,
     NOT_SENT,
+
+    /** A person stopped it. */
+    STOPPED,
 }
 
 /** How a transfer that ended with [code] failed, or null when it was saved. READY and PROGRESS are never final. */
@@ -27,6 +30,7 @@ fun failureOf(code: XferCode): XferFailure? =
         XferCode.BUSY -> XferFailure.BUSY
         XferCode.TIMED_OUT -> XferFailure.TIMED_OUT
         XferCode.SESSION_ENDED -> XferFailure.LINK_LOST
+        XferCode.STOPPED -> XferFailure.STOPPED
         XferCode.READY, XferCode.PROGRESS, XferCode.PAUSED, XferCode.RESUME -> XferFailure.NOT_SENT
     }
 
@@ -45,8 +49,25 @@ fun continuesAfter(failure: XferFailure): Boolean =
         XferFailure.LINK_LOST,
         XferFailure.CANCELLED,
         XferFailure.NOT_SENT,
+        XferFailure.STOPPED,
         -> false
     }
+
+/**
+ * Whether a batch that ended with [failed] ended only because a person stopped it, on this phone ([here]) or on the
+ * laptop: then it says nothing. Any other failure in it keeps the card.
+ */
+fun stoppedByPerson(
+    failed: List<XferFailed>,
+    here: Boolean,
+): Boolean =
+    failed.isNotEmpty() &&
+        (here || failed.any { it.why == XferFailure.STOPPED }) &&
+        failed.all {
+            it.why == XferFailure.STOPPED ||
+                it.why == XferFailure.NOT_SENT ||
+                (here && it.why == XferFailure.CANCELLED)
+        }
 
 /** A file of a batch that did not arrive, and why. */
 data class XferFailed(
@@ -323,7 +344,16 @@ class XferProgress(
     fun setPaused(held: Boolean) = change { if (it.phase == XferPhase.RUNNING) it.copy(paused = held) else it }
 
     fun endBatch() =
-        change { if (it.phase == XferPhase.RUNNING) it.copy(phase = XferPhase.FINISHED, paused = false) else it }
+        change {
+            when {
+                it.phase != XferPhase.RUNNING -> it
+
+                // Stopped by a person: no card to read, so it closes.
+                stoppedByPerson(it.failed, it.cancelling) -> XferSnapshot.IDLE
+
+                else -> it.copy(phase = XferPhase.FINISHED, paused = false)
+            }
+        }
 
     /** Whether the card shows a send batch that ended with failures, which a receive must not replace. */
     fun holdsFailedSend(): Boolean =

@@ -167,7 +167,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         host.onReceiveEnded = { [weak self] _, code in
             guard let failure = TransferFailure.receive(code) else { return }
             self?.transfers.finished(
-                Self.notReceivedLine(failure), failed: true, sending: false, cancelled: failure == .cancelled)
+                Self.notReceivedLine(failure), failed: true, sending: false, cancelled: failure == .cancelled,
+                stopped: failure == .stopped)
         }
         host.onFolderAnnounced = { [weak self] folder in
             self?.transfers.announced(files: folder.files, bytes: folder.bytes, folder: folder.name)
@@ -707,7 +708,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             host?.sendFile(path) { [weak self] code in
                 self?.transfers.answered()
                 self?.transfers.finished(
-                    Self.sentLine(name, code), failed: code != .saved, sending: true, cancelled: code == .cancelled)
+                    Self.sentLine(name, code), failed: code != .saved, sending: true, cancelled: code == .cancelled,
+                    stopped: code == .stopped)
             }
         }
     }
@@ -741,9 +743,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if code != .saved { failure = code }
             guard code != .saved || index == plan.items.count - 1 else { return }
             let outcome = failure ?? code
+            // A success that left files out says so, switch or no switch: they would go missing unnoticed.
+            var line = Self.sentLine(name, outcome)
+            if outcome == .saved, plan.skipped > 0 {
+                line += ". " + tr("Status_FolderSkipped", "Not sent from this folder: %1$@", "\(plan.skipped)")
+            }
             self?.transfers.finished(
-                Self.sentLine(name, outcome), failed: outcome != .saved, sending: true,
-                cancelled: outcome == .cancelled)
+                line, failed: outcome != .saved, sending: true, cancelled: outcome == .cancelled,
+                stopped: outcome == .stopped, leftOut: plan.skipped > 0)
         }
     }
 
@@ -753,7 +760,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         case .damaged: reason = tr("Xfer_ReasonDamaged", "it arrived damaged")
         case .writeFailed: reason = tr("Xfer_ReasonWrite", "it could not be saved")
         case .rejected: reason = tr("Xfer_ReasonRejected", "this Mac could not take it")
-        case .cancelled: reason = tr("Xfer_ReasonCancelled", "it was cancelled")
+        case .cancelled, .stopped: reason = tr("Xfer_ReasonCancelled", "it was cancelled")
         case .timedOut: reason = tr("Xfer_ReasonTimedOut", "the phone stopped answering")
         case .linkLost: reason = tr("Xfer_ReasonLost", "the phone disconnected")
         }
@@ -772,7 +779,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return tr("Xfer_Rejected", "The phone would not take %1$@", name)
         case .writeFailed:
             return tr("Xfer_WriteFailed", "%1$@ could not be read or saved", name)
-        case .cancelled:
+        case .cancelled, .stopped:
             return tr("Xfer_Cancelled", "Cancelled sending %1$@", name)
         case .busy:
             return tr("Xfer_Busy", "The phone is already receiving a file; send %1$@ again after it", name)
