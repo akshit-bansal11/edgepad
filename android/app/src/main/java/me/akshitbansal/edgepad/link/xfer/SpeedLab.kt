@@ -172,8 +172,11 @@ object SpeedLab {
                 return
             }
             val worker =
-                hashing ?: Executors.newSingleThreadExecutor { thread(start = false, name = "edgepad-lab-hash") { it.run() } }
-                    .also { hashing = it }
+                hashing
+                    ?: Executors
+                        .newSingleThreadExecutor { task ->
+                            thread(start = false, name = "edgepad-lab-hash") { task.run() }
+                        }.also { hashing = it }
             val from = System.nanoTime()
             room.acquireUninterruptibly()
             hashWait += System.nanoTime() - from

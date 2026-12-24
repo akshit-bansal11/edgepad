@@ -582,7 +582,7 @@ class XferReceiver(
         id: Int,
         code: XferCode,
         offset: Long,
-) = reply(Frame.XferStatus(id, code.value, offset.toULong()))
+    ) = reply(Frame.XferStatus(id, code.value, offset.toULong()))
 
     // A file's last answer, tied to that file's timing so the speed lab's line is its own.
     private fun last(
