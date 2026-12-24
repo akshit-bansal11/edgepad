@@ -93,6 +93,9 @@ public sealed partial class IdsFixtureTests
             ["AUTO_LOCK"] = Feature.AutoLock,
             ["WAKE"] = Feature.Wake,
             ["PHONE_NOTIFY"] = Feature.PhoneNotify,
+            ["SCREEN"] = Feature.Screen,
+            ["PHONE_SCREEN"] = Feature.PhoneScreen,
+            ["CAMERA"] = Feature.Camera,
         };
 
         Assert.Equal(expected, actual);

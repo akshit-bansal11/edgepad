@@ -46,6 +46,10 @@ public enum Frame: Equatable {
     case blobChunk(seq: UInt8, data: [UInt8])
     /// The end of the blob: the SHA-256 of all of it.
     case blobEnd(sha256: [UInt8])
+    /// The first frame of a media socket: stream 1 the laptop's screen, 2 the phone's screen, 3 the phone's camera.
+    case mediaHello(version: UInt8, kind: UInt8)
+    /// A touch on the viewed screen, 0...65535 across it.
+    case pointAt(x: UInt16, y: UInt16)
     /// The first frame of the second socket a phone opens for transfers, HELLO's shape: the magic and the protocol
     /// version. A computer closes that socket on a version it does not speak.
     case bulkHello(version: UInt8)

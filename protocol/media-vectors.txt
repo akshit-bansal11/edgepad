@@ -1,0 +1,21 @@
+# Records of a media socket: type u8, length u32 little-endian, payload. The Kotlin and C# suites both read this file.
+#
+# NAME field ... = the whole record in hex. FRAME is: seq, flags, delayMs, then the Annex B bytes as one hex run.
+# REJECT lines must be refused. The word after REJECT is the end that is reading, sink or source.
+
+REQUEST 1920 1080 = 01 04 00 00 00 80 07 38 04
+CONFIG 1280 720 30 = 02 05 00 00 00 00 05 d0 02 1e
+FRAME 1 1 65535 0000000165 = 03 0c 00 00 00 01 00 00 00 01 ff ff 00 00 00 01 65
+ACK 1 = 04 04 00 00 00 01 00 00 00
+KEYFRAME = 05 00 00 00 00
+STATE 2 = 06 01 00 00 00 02
+ALIVE = 07 00 00 00 00
+
+# Longer than the limit, an unknown type, a fixed record of the wrong length, a frame with no video, and a record the
+# other end does not send.
+REJECT sink = 03 01 00 20 00
+REJECT sink = 08 00 00 00 00
+REJECT source = 04 03 00 00 00 01 00 00
+REJECT sink = 03 07 00 00 00 01 00 00 00 00 00 00
+REJECT sink = 05 00 00 00 00
+REJECT source = 07 00 00 00 00

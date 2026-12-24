@@ -1,4 +1,4 @@
-# Golden frames for Edgepad protocol v6.
+# Golden frames for Edgepad protocol v7.
 #
 # Both test suites (android/ in Kotlin, windows/ in C#) read this file. For every
 # line they encode the fields and must get exactly these bytes, then decode the
@@ -16,8 +16,10 @@ HELLO 3 = 01 45 44 47 50 03
 HELLO 4 = 01 45 44 47 50 04
 HELLO 5 = 01 45 44 47 50 05
 HELLO 6 = 01 45 44 47 50 06
+HELLO 7 = 01 45 44 47 50 07
 TEXT 3 hi = 41 03 02 68 69
 HELLO_ACK 1 = 02 01
+HELLO_ACK 7 = 02 07
 MOVE 5 -3 = 10 05 00 fd ff
 MOVE -32768 32767 = 10 00 80 ff 7f
 BUTTON 0 1 = 11 00 01
@@ -212,7 +214,7 @@ TEXT 40 browser = 41 28 07 62 72 6f 77 73 65 72
 SET 10 1 = 21 0a 01
 # Protocol 6: the second socket of a transfer, and its frames. All numbers little-endian.
 # BULK_HELLO version, HELLO's shape under type 0x05.
-BULK_HELLO 6 = 05 45 44 47 50 06
+BULK_HELLO 7 = 05 45 44 47 50 07
 BULK_HELLO 255 = 05 45 44 47 50 ff
 # XFER_BEGIN id size name: the id, a length counting the u64 size and the name, then both. 8 + 5 = 13 = 0x0d.
 XFER_BEGIN 1 1234 a.bin = 57 01 0d d2 04 00 00 00 00 00 00 61 2e 62 69 6e
@@ -270,3 +272,9 @@ TEXT 38 github/3/12 = 41 26 0b 67 69 74 68 75 62 2f 33 2f 31 32
 SET 14 1 = 21 0e 01
 SET 14 0 = 21 0e 00
 SET 12 63 = 21 0c 3f
+# Protocol 7: MEDIA_HELLO version stream, the first frame of a media socket (1 laptop screen, 2 phone screen, 3 phone
+# camera), and POINT x y, a touch on the viewed screen.
+MEDIA_HELLO 7 1 = 06 45 44 47 50 07 01
+MEDIA_HELLO 7 3 = 06 45 44 47 50 07 03
+POINT 0 0 = 14 00 00 00 00
+POINT 65535 32768 = 14 ff ff 00 80

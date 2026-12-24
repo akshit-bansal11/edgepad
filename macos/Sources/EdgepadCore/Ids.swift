@@ -241,6 +241,10 @@ public enum TextKind: UInt8, CaseIterable {
     case xferFolder = 50
     /// Both ways: a person stopped the transfer it names; empty from the Mac, it understands that.
     case xferStop = 61
+    /// Laptop to phone, network links only: the relay as "https://host[:port]"; empty means remote is off.
+    case relayAddress = 62
+    /// Laptop to phone: "guest", the first frame after HELLO_ACK to a guest.
+    case role = 63
     /// Computer to phone: 12 lowercase hex digits. Never logged. Network links only.
     case macAddress = 51
     /// Computer to phone: "id", a tab, then the reply text, at most 200 code points.
@@ -303,6 +307,10 @@ public enum Feature: String, CaseIterable {
     case autoLock = "autolock"
     case wake = "wake"
     case phoneNotify = "phonenotify"
+    /// Network links only: this computer can show its screen, the phone's screen, or the phone's camera.
+    case screen = "screen"
+    case phoneScreen = "pscreen"
+    case camera = "cam"
 }
 
 /// The first field of a `TextKind.netInfo`: a token the phone matches on, never prose. The raw value is literally the

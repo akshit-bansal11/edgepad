@@ -23,7 +23,7 @@ public sealed class FeatureListTests
 
         Assert.True(fitted.Length <= FrameCodec.MaxTextBytes);
         Assert.Equal(
-            [Feature.Hibernate, Feature.QrPair, Feature.ScreenPeek],
+            [Feature.Hibernate, Feature.MediaSwitch, Feature.QrPair, Feature.Running, Feature.ScreenPeek],
             All.Except(fitted.Split('/')).Order(StringComparer.Ordinal));
         Assert.All(fitted.Split('/'), token => Assert.Contains(token, All));
     }

@@ -46,6 +46,8 @@ internal static class FrameCodec
     private const byte XferChunkType = 0x58;
     private const byte XferEndType = 0x59;
     private const byte XferStatusType = 0x5A;
+    private const byte MediaHelloType = 0x06;
+    private const byte PointType = 0x14;
 
     /// <summary>XFER_BEGIN's size and XFER_CHUNK's offset: a u64, ahead of the name or the data in the length-prefixed part.</summary>
     private const int XferNumberBytes = 8;
@@ -90,6 +92,8 @@ internal static class FrameCodec
         PingType or PongType => 8,
         PadStateType => 12,
         PenType => 5,
+        MediaHelloType => 6,
+        PointType => 4,
         FileEndType or BlobEndType => Sha256Bytes,
         TextType or FileBeginType or FileChunkType or BlobBeginType or BlobChunkType or XferBeginType or XferChunkType => LengthPrefixed,
         _ => -1,
@@ -285,6 +289,17 @@ internal static class FrameCodec
                 ProtocolConstants.Magic.CopyTo(dest[1..]);
                 dest[5] = f.Version;
                 return 6;
+            case MediaHello f:
+                dest[0] = MediaHelloType;
+                ProtocolConstants.Magic.CopyTo(dest[1..]);
+                dest[5] = f.Version;
+                dest[6] = f.Kind;
+                return 7;
+            case PointAt f:
+                dest[0] = PointType;
+                BinaryPrimitives.WriteUInt16LittleEndian(dest[1..], f.X);
+                BinaryPrimitives.WriteUInt16LittleEndian(dest[3..], f.Y);
+                return 5;
             // TEXT's header again: the id, then one length byte counting the u64 and the name together.
             case XferBegin f:
                 RequireXferId(f.Id);
@@ -368,6 +383,9 @@ internal static class FrameCodec
             PadStateType => DecodePadState(payload),
             PinRequestType => new PinRequest(payload[0], BinaryPrimitives.ReadUInt16LittleEndian(payload[1..])),
             PenType => DecodePen(payload),
+            MediaHelloType => new MediaHello(DecodeMagicAndVersion(payload), payload[5]),
+            PointType => new PointAt(
+                BinaryPrimitives.ReadUInt16LittleEndian(payload), BinaryPrimitives.ReadUInt16LittleEndian(payload[2..])),
             PinAnswerType => DecodePinAnswer(payload),
             FileEndType => new FileEnd(payload.ToArray()),
             BlobEndType => new BlobEnd(payload.ToArray()),
