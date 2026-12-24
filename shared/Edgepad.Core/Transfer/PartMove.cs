@@ -80,6 +80,9 @@ internal static class PartMove
         copy.Flush(flushToDisk: true);
     }
 
+    // A C string: UTF-8 with its terminating zero, so no string is marshalled.
+    private static byte[] Utf8(string path) => Encoding.UTF8.GetBytes(path + '\0');
+
     private static IOException Failed(int error) => new(new Win32Exception(error).Message);
 
     // Past MAX_PATH the raw call needs the prefix that File.Move would have added itself.
