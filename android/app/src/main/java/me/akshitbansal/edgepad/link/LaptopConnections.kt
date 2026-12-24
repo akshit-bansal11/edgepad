@@ -700,7 +700,8 @@ class LaptopConnections(
                 return
             }
             val kept = laptop.state.take(frame)
-            if (frame is Frame.Text && frame.kind == TextKind.ROLE.id && laptop.state.guest && guestBesideItself(laptop)) {
+            val told = frame is Frame.Text && frame.kind == TextKind.ROLE.id && laptop.state.guest
+            if (told && guestBesideItself(laptop)) {
                 leaveOwnStaleLink(laptop)
                 return
             }
