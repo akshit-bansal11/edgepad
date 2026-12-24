@@ -517,6 +517,9 @@ internal fun MainActivity.connectQr(code: QrText) {
     }
 }
 
+/** What "Add by address" last held. Process memory only, like the Type text box's draft. */
+private var lastAddress = ""
+
 /** "Add by address": a host and optional port typed by hand, asked INFO of off the main thread, then connected. */
 internal fun MainActivity.askAddress() {
     val field =
@@ -527,6 +530,9 @@ internal fun MainActivity.askAddress() {
             importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
             val pad = ui.dp(Space.L)
             setPadding(pad, pad, pad, pad)
+            // UX-14: what was typed last is there again, so a laptop that did not answer is not typed twice.
+            setText(lastAddress)
+            setSelection(text.length)
         }
     // UX-17: what is wrong is said under the field, in words, and goes as soon as the text is changed.
     val problem =
@@ -554,7 +560,10 @@ internal fun MainActivity.askAddress() {
         problem.visibility = if (found == null) View.GONE else View.VISIBLE
         return found == null
     }
-    field.onEdited { problem.visibility = View.GONE }
+    field.onEdited { text ->
+        lastAddress = text?.toString().orEmpty()
+        problem.visibility = View.GONE
+    }
     // Leaving the field with something typed in it is the moment to say it is wrong; an empty field is not yet.
     field.setOnFocusChangeListener { _, focused ->
         if (!focused && field.text.isNotBlank()) check()
