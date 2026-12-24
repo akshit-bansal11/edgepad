@@ -101,6 +101,23 @@ public sealed class DashboardWiringTests : IDisposable
         Assert.Contains(Feature.Developer, on.Value.Split('/'));
     }
 
+    // TEXT 24 is one frame. Everything Linux can name at once, the three media entries counted at their longest reason.
+    [Fact]
+    public void TheLongestUnavailableListOnLinuxFitsOneFrame()
+    {
+        string[] unsupported = [Feature.Stats, AgentToken.Claude, AgentToken.Codex, AgentToken.Gemini, AgentToken.OpenCode];
+        string[] media = [Feature.Screen, Feature.PhoneScreen, Feature.Camera];
+
+        var longest = DashboardLink.Join(
+            Annotator.Unavailable(decided: true, annotate: false, blocked: true),
+            [
+                .. unsupported.Select(feature => $"{feature}:{UnavailableReason.Unsupported}"),
+                .. media.Select(feature => $"{feature}:{UnavailableReason.NoPermission}"),
+            ]);
+
+        Assert.InRange(System.Text.Encoding.UTF8.GetByteCount(longest), 1, FrameCodec.MaxTextBytes);
+    }
+
     [Theory]
     [InlineData("", "", "")]
     [InlineData("capture", "", "capture")]
