@@ -29,6 +29,9 @@ import me.akshitbansal.edgepad.gamepad.GamepadLayout
 import me.akshitbansal.edgepad.hid.HidPairing
 import me.akshitbansal.edgepad.link.CaptureInbox
 import me.akshitbansal.edgepad.link.Target
+import me.akshitbansal.edgepad.link.TcpTransport
+import me.akshitbansal.edgepad.link.media.MediaSocket
+import me.akshitbansal.edgepad.link.net.LinkKeys
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.CaptureTarget
 import me.akshitbansal.edgepad.protocol.ControlId
@@ -47,6 +50,7 @@ import me.akshitbansal.edgepad.screens.CornersScreen
 import me.akshitbansal.edgepad.screens.DataUsesScreen
 import me.akshitbansal.edgepad.screens.DeveloperHub
 import me.akshitbansal.edgepad.screens.DialFeelScreen
+import me.akshitbansal.edgepad.screens.DisplayScreen
 import me.akshitbansal.edgepad.screens.GamepadLayoutScreen
 import me.akshitbansal.edgepad.screens.GamepadScreen
 import me.akshitbansal.edgepad.screens.GamepadSettingsScreen
@@ -78,8 +82,41 @@ import me.akshitbansal.edgepad.screens.fillCutout
 import me.akshitbansal.edgepad.screens.hideBars
 import me.akshitbansal.edgepad.surface.ControlSurface
 import me.akshitbansal.edgepad.surface.Perimeter
+import java.net.InetSocketAddress
+import java.net.Socket
 
 // Screen routing: building each screen, the way back, and the window it sits in.
+
+/** MEDIA_HELLO's stream number for the laptop's screen. */
+private const val SCREEN_STREAM = 1
+
+private const val MEDIA_CONNECT_MS = 10_000
+
+/**
+ * Makes the media socket of [kind] beside the selected laptop's link, or null when that link is not a connected
+ * network one. The link's address is read when asked, and nothing is opened here.
+ */
+private fun MainActivity.mediaSocket(kind: Int): () -> MediaSocket? {
+    val laptop = selected
+    val app = applicationContext
+    return {
+        val target = laptop?.target as? Target.Network
+        val host = laptop?.link?.peer
+        if (target == null || host == null) {
+            null
+        } else {
+            MediaSocket(target.laptopId, { LinkKeys.open(app) }, kind, {
+                Socket().apply {
+                    connect(InetSocketAddress(host, target.port), MEDIA_CONNECT_MS)
+                    // As on the control link, so a laptop that sleeps fails a blocked write.
+                    keepAlive = true
+                    TcpTransport.shortenKeepAlive(this)
+                }
+            })
+        }
+    }
+}
+
 internal fun MainActivity.goTo(asked: Screen) {
     val wanted = if (asked == Screen.SURFACE && sharingDue && connected) Screen.SHARING else asked
     // Player 2 has the gamepad, its settings and its layout: every other screen that drives the laptop is the gamepad.
@@ -152,6 +189,9 @@ internal fun MainActivity.goTo(asked: Screen) {
     // The phone stops being a keyboard and mouse the moment its page is left, by any route.
     hidPage?.stop()
     hidPage = null
+    // The view of the laptop's screen lasts exactly as long as its page.
+    displayPage?.stop()
+    displayPage = null
     macros = null
     macroList?.stop()
     macroList = null
@@ -513,6 +553,14 @@ internal fun MainActivity.goTo(asked: Screen) {
                 ) { navigateBack() }
                     .also { annotate = it }
                     .view
+            }
+
+            Screen.DISPLAY -> {
+                val page = DisplayScreen(ui, mediaSocket(SCREEN_STREAM), send) { navigateBack() }
+                displayPage = page
+                // Not while out of sight: onStart opens it then.
+                if (started) page.start()
+                page.view
             }
 
             Screen.PRESENTER -> {
@@ -998,7 +1046,8 @@ internal fun MainActivity.stepBack(): Boolean {
         }
 
         // These are opened from the Controls popup over the surface, so back returns to it.
-        Screen.KEYBOARD, Screen.GAMEPAD, Screen.MACROS, Screen.CAPTURE, Screen.ANNOTATE, Screen.PRESENTER,
+        Screen.KEYBOARD, Screen.GAMEPAD, Screen.MACROS, Screen.CAPTURE, Screen.ANNOTATE, Screen.DISPLAY,
+        Screen.PRESENTER,
         Screen.SYSTEM, Screen.DEVELOPER, Screen.POWER,
         -> {
             // Player 2 has no surface behind the gamepad: back leaves the laptop.

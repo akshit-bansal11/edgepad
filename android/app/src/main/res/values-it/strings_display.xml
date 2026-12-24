@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_displays">Schermi</string>
+  <string name="display_needs_network">Serve Wi-Fi o USB</string>
+  <string name="display_screen">Schermo del portatile</string>
+  <string name="display_connecting">Connessione…</string>
+  <string name="display_locked">Il portatile è bloccato</string>
+  <string name="display_no_encoder">Questo portatile non può codificare video</string>
+  <string name="display_no_decoder">Questo telefono non può riprodurre questo video</string>
+  <string name="display_stopped">Interrotto dal portatile</string>
+  <string name="display_busy">Un altro telefono sta guardando</string>
+  <string name="display_lost">Connessione persa</string>
+</resources>
