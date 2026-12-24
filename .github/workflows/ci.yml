@@ -196,11 +196,12 @@ jobs:
         run: |
           $include = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\Include" -Directory -Filter '10.*' | Sort-Object { [version]$_.Name } | Select-Object -Last 1
           New-Item -ItemType Directory sdk-headers | Out-Null
-          foreach ($name in 'mfobjects.h','mftransform.h','mfapi.h','mfidl.h','mferror.h','codecapi.h','strmif.h','Windows.Graphics.Capture.Interop.h','windows.graphics.directx.direct3d11.interop.h','d3d11.h','d3dcommon.h','dxgi.h','windows.graphics.capture.h') {
+          foreach ($name in 'mfobjects.h','mftransform.h','mfapi.h','mfidl.h','mferror.h','codecapi.h','strmif.h','Windows.Graphics.Capture.Interop.h','windows.graphics.directx.direct3d11.interop.h','d3d11.h','d3dcommon.h','dxgi.h') {
             $found = Get-ChildItem $include.FullName -Recurse -Filter $name | Select-Object -First 1
             if (-not $found) { throw "missing $name" }
             Copy-Item $found.FullName sdk-headers/
           }
+          Copy-Item (Join-Path $include.FullName 'winrt\windows.graphics.capture.h') sdk-headers/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sdk-headers
