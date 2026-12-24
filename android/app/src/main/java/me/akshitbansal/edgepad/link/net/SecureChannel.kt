@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.link.net
 
+import me.akshitbansal.edgepad.link.xfer.SpeedLab
 import java.io.Closeable
 import java.io.DataInputStream
 import java.io.EOFException
@@ -142,9 +143,11 @@ class SecureChannel(
                 // Spent before anything can fail: a nonce is sealed under once, whatever then happens to the record.
                 sent++
                 try {
-                    sealer.init(Cipher.ENCRYPT_MODE, sealKey, GCMParameterSpec(TAG_BITS, nonce))
-                    sealer.updateAAD(outRecord, 0, 2)
-                    sealer.doFinal(buffer, at, chunk, outRecord, 2)
+                    SpeedLab.timed({ t, ns -> t.encrypt += ns }) {
+                        sealer.init(Cipher.ENCRYPT_MODE, sealKey, GCMParameterSpec(TAG_BITS, nonce))
+                        sealer.updateAAD(outRecord, 0, 2)
+                        sealer.doFinal(buffer, at, chunk, outRecord, 2)
+                    }
                 } catch (e: GeneralSecurityException) {
                     // Not an IOException, so it would get past the writer's net and end its thread silently.
                     fail()
@@ -180,6 +183,8 @@ class SecureChannel(
      */
     private fun nextRecord(): Boolean {
         if (failed) throw IOException("The link was closed after a record failed")
+        val lab = SpeedLab.reading()
+        val waitingFrom = System.nanoTime()
         val first = raw.read()
         if (first < 0) return false
         val second = raw.read()
@@ -191,6 +196,8 @@ class SecureChannel(
             throw IOException("A link record of $length bytes")
         }
         raw.readFully(inRecord, 0, length)
+        val openingFrom = System.nanoTime()
+        if (lab != null) lab.socketWait += openingFrom - waitingFrom
         try {
             val nonce = LinkCrypto.nonce(receivePrefix, received)
             opener.init(Cipher.DECRYPT_MODE, openKey, GCMParameterSpec(TAG_BITS, nonce))
@@ -200,6 +207,7 @@ class SecureChannel(
             fail()
             throw IOException("A link record failed its check: forged, replayed, reordered or corrupted", e)
         }
+        if (lab != null) lab.decrypt += System.nanoTime() - openingFrom
         received++
         plainOffset = 0
         plainCount = length - LinkCrypto.AEAD_TAG_LENGTH

@@ -1,5 +1,7 @@
 using System.Buffers.Binary;
+using System.Diagnostics;
 using System.Security.Cryptography;
+using Edgepad.Transfer;
 
 namespace Edgepad.Net;
 
@@ -133,7 +135,13 @@ internal sealed class SecureStream : Stream
                     outRecord.AsSpan(2 + chunk.Length, LinkCrypto.AeadTagLength));
                 try
                 {
+                    var sendLab = SpeedLabSend.Current;
+                    var from = sendLab is null ? 0 : Stopwatch.GetTimestamp();
                     inner.Write(outRecord, 0, 2 + length);
+                    if (sendLab is not null)
+                    {
+                        sendLab.SocketTicks += Stopwatch.GetTimestamp() - from;
+                    }
                 }
                 catch (Exception e)
                 {
@@ -205,6 +213,8 @@ internal sealed class SecureStream : Stream
         }
 
         Span<byte> header = stackalloc byte[2];
+        var lab = SpeedLab.Current;
+        var waitingFrom = Stopwatch.GetTimestamp();
         var first = inner.ReadByte();
         if (first < 0)
         {
@@ -223,6 +233,12 @@ internal sealed class SecureStream : Stream
         }
 
         inner.ReadExactly(inRecord, 0, length);
+        var openingFrom = Stopwatch.GetTimestamp();
+        if (lab is not null)
+        {
+            lab.SocketTicks += openingFrom - waitingFrom;
+        }
+
         var plainLength = length - LinkCrypto.AeadTagLength;
         Span<byte> nonce = stackalloc byte[LinkCrypto.NonceLength];
         LinkCrypto.Nonce(receivePrefix, received, nonce);
@@ -240,6 +256,11 @@ internal sealed class SecureStream : Stream
         {
             Fail();
             throw new InvalidDataException("A link record failed its check: forged, replayed, reordered or corrupted", e);
+        }
+
+        if (lab is not null)
+        {
+            lab.DecryptTicks += Stopwatch.GetTimestamp() - openingFrom;
         }
 
         received++;

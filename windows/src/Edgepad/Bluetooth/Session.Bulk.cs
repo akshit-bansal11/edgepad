@@ -17,6 +17,7 @@ internal sealed partial class Session
     private void RunBulk(Session live)
     {
         bulkLive = true;
+        var shaken = System.Diagnostics.Stopwatch.GetTimestamp();
         using var silence = new SilenceWatch(
             Handshake.BulkSilenceLimit,
             () =>
@@ -54,15 +55,62 @@ internal sealed partial class Session
                     bytes += chunk.Data.Length;
                 }
 
+                if (frame is Text { Kind: (byte)TextKind.XferFolder } mark && mark.Value.StartsWith(SpeedLab.Mark, StringComparison.Ordinal))
+                {
+                    LabMark(mark.Value, reader, silence.Touch, shaken);
+                    continue;
+                }
+
+                var began = frame is XferBegin ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
+                if (began != 0)
+                {
+                    SpeedLab.Current?.Lap("beginHeard", began);
+                }
+
                 live.TakeTransfer(frame);
+                if (began != 0 && SpeedLab.Current is { } lab)
+                {
+                    lab.Lap("readySent");
+                    lab.ReadyTicks = System.Diagnostics.Stopwatch.GetTimestamp() - began;
+                }
             }
         }
         finally
         {
+            SpeedLab.Current = null;
             if (onDirect && last > first)
             {
                 Log.Write($"Direct link: received {bytes / 1e6:F0} MB at {bytes / 1e3 / (last - first):F1} MB/s");
             }
+        }
+    }
+
+    // The speed lab's word before a file, `lab:<variant>:<size>`, from the admitted phone's transfer socket only. From C on
+    // the receive buffer is larger. F is that many raw bytes, read, decrypted and dropped.
+    private void LabMark(string value, TransferReader reader, Action alive, long shaken)
+    {
+        var parts = value.Split(':');
+        if (parts is not [_, "A" or "B" or "C" or "D" or "E" or "F", var sizeText]
+            || !long.TryParse(sizeText, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var size))
+        {
+            return;
+        }
+
+        var variant = parts[1];
+        var wanted = string.CompareOrdinal(variant, "C") >= 0 ? SpeedLab.SocketBytes : 0;
+        var buffer = link is Edgepad.Network.NetworkLink network ? network.ReceiveBuffer(wanted) : -1;
+        var lab = new SpeedLab(variant, buffer, acceptedAt);
+        lab.Lap("handshake", shaken);
+        lab.Lap("markHeard");
+        SpeedLab.Current = lab;
+        if (variant == "F")
+        {
+            reader.Skip(size, alive);
+            lab.Bytes = size;
+            lab.Lap("rawData");
+            Log.Write($"{lab.Line()} {lab.Steps()}");
+            SpeedLab.Current = null;
+            frames.Send(new Text((byte)TextKind.XferFolder, SpeedLab.Done));
         }
     }
 
@@ -192,7 +240,27 @@ internal sealed partial class Session
         }
 
         var id = (byte)((uint)Interlocked.Increment(ref transferId) % 255 + 1);
-        return current.Send(path, id, progress, wireName, cancel);
+        SpeedLabSend.Current = link.Kind == LinkKind.Bluetooth ? null : new SpeedLabSend { SendBuffer = BulkSendBuffer };
+        try
+        {
+            return current.Send(path, id, progress, wireName, cancel);
+        }
+        finally
+        {
+            SpeedLabSend.Current = null;
+        }
+    }
+
+    // The speed lab: the send buffer of the transfer socket attached now; -1 when there is none.
+    private int BulkSendBuffer(int bytes)
+    {
+        Session? bulk;
+        lock (watchGate)
+        {
+            bulk = bulkOwner;
+        }
+
+        return bulk?.link is Edgepad.Network.NetworkLink network ? network.SendBuffer(bytes) : -1;
     }
 
     /// <summary>Whether the phone named FEATURE folders, so a folder may be sent and received.</summary>

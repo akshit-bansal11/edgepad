@@ -275,6 +275,8 @@ class XferReceiver(
                 file.seek(known.size.toLong() * blockBytes)
             }
             val a = Active(id, size, name, part, file, digest, held, hasher, key, folder, top)
+            a.lab = SpeedLab.claim(name)
+            if (a.lab == null) SpeedLab.Trace.out("recv not measured: no new transfer socket; restart both apps")
             a.lastChunkAt = now()
             // What is held is hashed again from disk, as the digest at the far end is of the whole file, not of this
             // run. That can be gigabytes, so it runs off the link's reading thread; READY waits for it.
@@ -355,8 +357,11 @@ class XferReceiver(
                 failed(a.name, XferCode.REJECTED)
                 return true
             }
+            val lab = a.lab
+            lab?.chunk(frame.data.size)
+            val writingFrom = System.nanoTime()
             try {
-                a.file.write(frame.data)
+                if (lab?.discards != true) a.file.write(frame.data)
             } catch (e: IOException) {
                 // A full disk is not a bad file: the part and its sidecar stay, for a resume once there is room. Bytes
                 // this write did land are the file's own next ones, and a resume hashes the part from disk, as long as
@@ -366,18 +371,28 @@ class XferReceiver(
                 failed(a.name, XferCode.WRITE_FAILED)
                 return true
             }
-            val blocks = a.blocks
-            if (blocks != null) {
-                blocks.append(frame.data) { digest -> a.sidecar?.add(digest) }
-            } else {
-                a.digest.update(frame.data)
+            if (lab != null) lab.write += System.nanoTime() - writingFrom
+            val hash = {
+                val blocks = a.blocks
+                if (blocks != null) {
+                    blocks.append(frame.data) { digest -> a.sidecar?.add(digest) }
+                } else {
+                    a.digest.update(frame.data)
+                }
+            }
+            if (lab == null) {
+                hash()
+            } else if (!lab.discards) {
+                lab.hashed(hash)
             }
             a.held += frame.data.size
             if (a.held - a.reported >= XferLimits.PROGRESS_EVERY_BYTES) {
                 a.reported = a.held
                 say(a.id, XferCode.PROGRESS, a.held)
             }
+            val cardFrom = System.nanoTime()
             progress(a.name, a.held, a.size)
+            if (lab != null) lab.card += System.nanoTime() - cardFrom
             true
         }
 
@@ -389,9 +404,19 @@ class XferReceiver(
                 say(a.id, XferCode.PROGRESS, a.held)
                 return true
             }
+            val lab = a.lab
+            lab?.ended()
+            if (lab?.discards == true) {
+                // Nothing was written, so it is never answered as saved.
+                finish(deletePart = true)
+                last(a, XferCode.WRITE_FAILED, 0)
+                failed(a.name, XferCode.WRITE_FAILED)
+                return true
+            }
+            lab?.drain()
             if (!MessageDigest.isEqual(a.blocks?.final() ?: a.digest.digest(), frame.sha256)) {
                 finish(deletePart = true)
-                say(frame.id, XferCode.BAD_HASH, 0)
+                last(a, XferCode.BAD_HASH, 0)
                 failed(a.name, XferCode.BAD_HASH)
                 return true
             }
@@ -465,6 +490,7 @@ class XferReceiver(
                 a.file.close()
                 // The part is published and gone, or kept without its sidecar: a later resume hashes it in full.
                 a.sidecar?.delete()
+                SpeedLab.saving.set(a.lab)
                 store.publish(a.part, a.name, a.folder)
             } catch (e: IOException) {
                 null
@@ -472,17 +498,19 @@ class XferReceiver(
                 // MediaStore throws these (IllegalState, IllegalArgument, Security, UnsupportedOperation) on a bad
                 // volume or a revoked grant; uncaught on this thread one would end the process.
                 null
+            } finally {
+                SpeedLab.saving.remove()
             }
         synchronized(lock) {
             if (active === a) active = null
             a.stopTimer()
             if (published == null) {
-                say(a.id, XferCode.WRITE_FAILED, 0)
+                last(a, XferCode.WRITE_FAILED, 0)
                 failed(a.name, XferCode.WRITE_FAILED)
             } else {
                 val counted = a.top?.let { places.tops[it] }
                 if (counted != null) places.tops[a.top] = FolderPlaces.Top(counted.local, counted.files + 1)
-                say(a.id, XferCode.SAVED, a.size)
+                last(a, XferCode.SAVED, a.size)
             }
         }
         if (published != null) {
@@ -532,6 +560,7 @@ class XferReceiver(
 
     private fun finish(deletePart: Boolean) {
         val a = active ?: return
+        a.lab?.drain()
         active = null
         a.stopTimer()
         if (a.heldSince >= 0) pausedChanged(false)
@@ -553,7 +582,21 @@ class XferReceiver(
         id: Int,
         code: XferCode,
         offset: Long,
-    ) = reply(Frame.XferStatus(id, code.value, offset.toULong()))
+) = reply(Frame.XferStatus(id, code.value, offset.toULong()))
+
+    // A file's last answer, tied to that file's timing so the speed lab's line is its own.
+    private fun last(
+        a: Active,
+        code: XferCode,
+        offset: Long,
+    ) {
+        val status = Frame.XferStatus(a.id, code.value, offset.toULong())
+        a.lab?.let {
+            it.answering()
+            SpeedLab.answers[status] = it
+        }
+        reply(status)
+    }
 
     // A folder file's part name: "folder-" and the first 32 hex digits of the SHA-256 of its path, as the laptops do.
     private fun partKey(relative: String): String {
@@ -577,6 +620,9 @@ class XferReceiver(
         // [blocks] is the per-block digest that replaces [digest] while `bigfiles` is in force, null otherwise;
         // [sidecar] keeps the finished blocks' digests for a resume, null in the plain scheme or when not written.
         var sidecar: PartSidecar? = null
+
+        // The speed lab's state for this file alone, taken when it was accepted.
+        var lab: SpeedLab.Rx? = null
 
         var reported = held
         var saving = false

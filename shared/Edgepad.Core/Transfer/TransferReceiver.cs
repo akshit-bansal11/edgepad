@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using Edgepad.Protocol;
@@ -325,6 +326,8 @@ internal sealed class TransferReceiver : IDisposable
                 return true;
             }
 
+            var lab = SpeedLab.Current;
+            var writingFrom = Stopwatch.GetTimestamp();
             try
             {
                 a.File.Write(chunk.Data);
@@ -338,6 +341,7 @@ internal sealed class TransferReceiver : IDisposable
                 return true;
             }
 
+            var hashingFrom = Stopwatch.GetTimestamp();
             if (a.Blocks is { } blocks)
             {
                 blocks.Append(chunk.Data, a.Sidecar is { } sidecar ? sidecar.Add : null);
@@ -345,6 +349,19 @@ internal sealed class TransferReceiver : IDisposable
             else
             {
                 a.Hash.AppendData(chunk.Data);
+            }
+
+            if (lab is not null)
+            {
+                lab.WriteTicks += hashingFrom - writingFrom;
+                lab.HashTicks += Stopwatch.GetTimestamp() - hashingFrom;
+                if (lab.Bytes == 0)
+                {
+                    lab.Lap("firstByte", writingFrom);
+                }
+
+                lab.Bytes += chunk.Data.Length;
+                lab.LastByteAt = Stopwatch.GetTimestamp();
             }
 
             a.Held += (ulong)chunk.Data.Length;
@@ -380,6 +397,18 @@ internal sealed class TransferReceiver : IDisposable
                 return true;
             }
 
+            a.Lab = SpeedLab.Current;
+            if (a.Lab is { } timed)
+            {
+                timed.EndAt = Stopwatch.GetTimestamp();
+                if (timed.LastByteAt != 0)
+                {
+                    timed.Lap("data", timed.LastByteAt);
+                }
+
+                timed.Lap("endHeard", timed.EndAt);
+            }
+
             if (!CryptographicOperations.FixedTimeEquals(a.Blocks?.Final() ?? a.Hash.GetCurrentHash(), end.Sha256))
             {
                 Finish(deletePart: true);
@@ -387,9 +416,12 @@ internal sealed class TransferReceiver : IDisposable
                 return true;
             }
 
+            a.Lab?.Lap("verify");
+
             // A save can take longer than the phone's silence limit (a destination on another volume is a copy), so a big one
             // leaves the read thread, as a big part's read does. The owner's stall clock stops until the save has ended.
             savingStarted?.Invoke();
+            a.Lab?.Lap("savingStarted");
             if (a.Size > (ulong)inlineHashBytes)
             {
                 a.Saving = true;
@@ -802,9 +834,17 @@ internal sealed class TransferReceiver : IDisposable
         try
         {
             // Without the gate when this runs in the background: a frame or the silence watch must not wait on the disk.
+            var flushingFrom = Stopwatch.GetTimestamp();
             a.File.Flush(flushToDisk: true);
             a.File.Dispose();
+            var markingFrom = Stopwatch.GetTimestamp();
+            a.Lab?.Lap("flush", markingFrom);
             beforeSave?.Invoke(a.PartPath);
+            var movingFrom = Stopwatch.GetTimestamp();
+            a.Lab?.Lap("markOfWeb", movingFrom);
+            a.FlushTicks = markingFrom - flushingFrom;
+            a.MarkTicks = movingFrom - markingFrom;
+            a.MovingFrom = movingFrom;
             var folder = a.Folder is null ? destination : Path.Combine(destination, a.Folder);
             Directory.CreateDirectory(folder);
             while (finalPath is null)
@@ -869,6 +909,7 @@ internal sealed class TransferReceiver : IDisposable
             Discard(a.PartPath);
         }
 
+        a.Lab?.Lap("move");
         lock (gate)
         {
             Finish(deletePart: false);
@@ -880,7 +921,15 @@ internal sealed class TransferReceiver : IDisposable
             Reply(id, XferCode.Saved, size);
         }
 
+        a.Lab?.Lap("savedSent");
+        var saved = Stopwatch.GetTimestamp();
         arrived?.Invoke(finalPath);
+        if (a.Lab is { } lab)
+        {
+            lab.Lap("arrived");
+            Log.Write($"{lab.Line()} flush={SpeedLab.Ms(a.FlushTicks)} mark={SpeedLab.Ms(a.MarkTicks)} move={SpeedLab.Ms(saved - a.MovingFrom)} endToSaved={SpeedLab.Ms(saved - lab.EndAt)} {lab.Steps()}");
+        }
+
         TakeHeldBegin();
     }
 
@@ -1039,6 +1088,15 @@ internal sealed class TransferReceiver : IDisposable
 
     private sealed class Active(byte id, ulong size, string name, string partPath, FileStream file, IncrementalHash hash)
     {
+        /// <summary>The speed lab's times of this file, and its save's.</summary>
+        public SpeedLab? Lab { get; set; }
+
+        public long FlushTicks { get; set; }
+
+        public long MarkTicks { get; set; }
+
+        public long MovingFrom { get; set; }
+
         public byte Id { get; } = id;
 
         public ulong Size { get; } = size;

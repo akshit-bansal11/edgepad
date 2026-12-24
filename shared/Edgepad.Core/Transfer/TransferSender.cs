@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Security.Cryptography;
 using Edgepad.Blob;
 using Edgepad.Net;
@@ -150,6 +151,9 @@ internal sealed class TransferSender(
         lock (lane)
         {
             using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+            var lab = SpeedLabSend.Current;
+            var bytes = (ulong)file.Length;
+            var outcome = "Threw";
             lock (gate)
             {
                 activeId = id;
@@ -173,9 +177,11 @@ internal sealed class TransferSender(
             Notify();
             try
             {
-                return link != LinkKind.Bluetooth && bigFiles?.Invoke() == true
+                var code = link != LinkKind.Bluetooth && bigFiles?.Invoke() == true
                     ? RunBlocks(file, path, wireName ?? Path.GetFileName(path), id, progress, cancel)
                     : Run(file, wireName ?? Path.GetFileName(path), id, progress, null, cancel);
+                outcome = code.ToString();
+                return code;
             }
             finally
             {
@@ -186,6 +192,10 @@ internal sealed class TransferSender(
                 }
 
                 Notify();
+                if (lab is not null)
+                {
+                    Log.Write(lab.Line(bytes, outcome));
+                }
             }
         }
     }
@@ -384,10 +394,18 @@ internal sealed class TransferSender(
             return XferCode.Rejected;
         }
 
+        var lab = SpeedLabSend.Current;
+        var stamp = Stopwatch.GetTimestamp();
         send(new XferBegin(id, size, name));
         if (Await(() => readyAt is not null, id, 0, cancel) is { } early)
         {
             return early;
+        }
+
+        if (lab is not null)
+        {
+            lab.ReadyTicks = Stopwatch.GetTimestamp() - stamp;
+            lab.Ready();
         }
 
         var offset = readyAt!.Value;
@@ -446,7 +464,13 @@ internal sealed class TransferSender(
 
             if (at >= size)
             {
+                stamp = Stopwatch.GetTimestamp();
                 var sum = digest is null ? hash.GetHashAndReset() : AwaitDigest(digest, id);
+                if (lab is not null)
+                {
+                    lab.DigestTicks += Stopwatch.GetTimestamp() - stamp;
+                }
+
                 if (sum is null)
                 {
                     // The background read was stopped by a cancel or the session ending, reported as always; or it failed.
@@ -461,7 +485,14 @@ internal sealed class TransferSender(
 
                 SetEndSent(true);
                 send(new XferEnd(id, sum));
-                if (Await(() => resendAt is not null, id, size, cancel, TransferLimits.SaveAllowance(size)) is { } done)
+                stamp = Stopwatch.GetTimestamp();
+                var answer = Await(() => resendAt is not null, id, size, cancel, TransferLimits.SaveAllowance(size));
+                if (lab is not null)
+                {
+                    lab.AnswerTicks += Stopwatch.GetTimestamp() - stamp;
+                }
+
+                if (answer is { } done)
                 {
                     return done;
                 }
@@ -472,10 +503,11 @@ internal sealed class TransferSender(
 
             if (sendBulk is not null && link != LinkKind.Bluetooth && onBulkSocket?.Invoke() == true)
             {
-                var busy = now() - lastInputMs() < BlobSender.InputQuietMs;
+                var busy = lab?.NoPacing != true && now() - lastInputMs() < BlobSender.InputQuietMs;
                 block ??= new byte[BatchChunks * FrameCodec.MaxXferChunkBytes];
                 batch ??= new byte[BatchChunks * FrameCodec.MaxFrameLength];
                 var want = (int)Math.Min((ulong)((busy ? BusyBatchChunks : BatchChunks) * FrameCodec.MaxXferChunkBytes), size - at);
+                stamp = Stopwatch.GetTimestamp();
                 if (file.ReadAtLeast(block.AsSpan(0, want), want, throwOnEndOfStream: false) < want)
                 {
                     send(new XferStatus(id, (byte)XferCode.Cancelled, at));
@@ -487,6 +519,7 @@ internal sealed class TransferSender(
                     hash.AppendData(block.AsSpan(0, want));
                 }
 
+                var encodingFrom = Stopwatch.GetTimestamp();
                 var length = 0;
                 for (var part = 0; part < want; part += FrameCodec.MaxXferChunkBytes)
                 {
@@ -496,11 +529,24 @@ internal sealed class TransferSender(
 
                 at += (ulong)want;
                 SetSentTo(at);
+                var sendingFrom = Stopwatch.GetTimestamp();
                 sendBulk(batch.AsMemory(0, length));
+                var cardFrom = Stopwatch.GetTimestamp();
                 progress?.Invoke(at);
+                var waitingFrom = Stopwatch.GetTimestamp();
                 if (busy && at < size && !wait(BlobSender.TickMs))
                 {
                     return XferCode.SessionEnded;
+                }
+
+                if (lab is not null)
+                {
+                    lab.ReadTicks += encodingFrom - stamp;
+                    lab.EncodeTicks += sendingFrom - encodingFrom;
+                    lab.SendTicks += cardFrom - sendingFrom;
+                    lab.CardTicks += waitingFrom - cardFrom;
+                    lab.BusyTicks += Stopwatch.GetTimestamp() - waitingFrom;
+                    lab.BusyBatches += busy ? 1 : 0;
                 }
 
                 continue;
@@ -519,6 +565,11 @@ internal sealed class TransferSender(
             }
 
             SetSentTo(at + (ulong)count);
+            if (lab is not null)
+            {
+                lab.ControlChunks++;
+            }
+
             send(new XferChunk(id, at, buffer[..count]));
             at += (ulong)count;
             progress?.Invoke(at);

@@ -16,6 +16,7 @@ import me.akshitbansal.edgepad.link.ManagedLink
 import me.akshitbansal.edgepad.link.PhoneFeatures
 import me.akshitbansal.edgepad.link.Target
 import me.akshitbansal.edgepad.link.Transport
+import me.akshitbansal.edgepad.link.blob.BlobSender
 import me.akshitbansal.edgepad.link.net.LinkKeys
 import me.akshitbansal.edgepad.protocol.DeviceOs
 import me.akshitbansal.edgepad.protocol.Feature
@@ -24,6 +25,7 @@ import me.akshitbansal.edgepad.protocol.TextKind
 import java.io.IOException
 import java.net.InetAddress
 import java.util.IdentityHashMap
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.thread
@@ -448,6 +450,7 @@ object Transfers {
                 control = link::send,
                 second = { bulk?.takeIf { bulkOpen() } },
                 open = ::openForReceive,
+                finished = { idle.postDelayed(::closeMeasured, LAB_CLOSE_MS) },
             )
 
         private val sender =
@@ -579,6 +582,10 @@ object Transfers {
 
         // A frame from either socket.
         private fun deliver(frame: Frame) {
+            if (frame is Frame.Text && frame.text == SpeedLab.DONE) {
+                SpeedLab.done.countDown()
+                return
+            }
             if (frame is Frame.XferBegin) laptopSends = true
             if (frame is Frame.XferBegin || frame is Frame.XferChunk || frame is Frame.XferEnd) {
                 laptopSaidAt = SystemClock.uptimeMillis()
@@ -597,6 +604,11 @@ object Transfers {
 
         private fun laptopOnDirect(): Boolean = bulkDirect && bulkSocket?.isOpen == true && laptopSending()
 
+        // The speed lab: a measured file's socket is let go, so the next file opens one with its own variant.
+        private fun closeMeasured() {
+            if (!batcher.busy && !receiver.busy) closeBulk(bulkSocket)
+        }
+
         // A BEGIN on the control link means the laptop holds no second socket of this phone's, so one still open here
         // is dead unless a send is using it. On the link's reading thread, before the receiver answers.
         private fun openForReceive() {
@@ -604,11 +616,16 @@ object Transfers {
             // Never waited for: the sending thread may be opening one, and this is the thread that reads the link.
             if (!bulkLock.tryLock()) return
             try {
+                SpeedLab.forget()
                 closeBulk(bulkSocket)
                 val began = SystemClock.uptimeMillis()
                 if (began < noBulkUntil) return
+                SpeedLab.Trace.out = { Log.i(SpeedLab.TAG, it) }
+                SpeedLab.beginReceive()
                 // The router's socket only: a file arriving never starts a direct link.
                 val opened = openBulk(via = null, timeoutMs = OPEN_FOR_RECEIVE_MS)
+                // No socket, nothing to time: the file comes on the control link.
+                if (opened == null) SpeedLab.forget()
                 if (opened == null && SystemClock.uptimeMillis() - began >= OPEN_SLOW_MS) {
                     noBulkUntil = SystemClock.uptimeMillis() + OPEN_RETRY_MS
                 }
@@ -670,9 +687,13 @@ object Transfers {
          * second socket carries the chunks when the laptop is on the network and lets it; otherwise, or when it
          * breaks, they go on the control link. Every file BUSY when a batch is already going out.
          */
-        fun sendAll(uris: List<Uri>): XferBatchResult =
-            batcher.run(uris.map { SendItem(it) })
+        fun sendAll(uris: List<Uri>): XferBatchResult {
+            SpeedLab.enqueuedAt = SystemClock.uptimeMillis()
+            SpeedLab.Trace.out = { Log.i(SpeedLab.TAG, it) }
+            SpeedLab.Trace.start()
+            return batcher.run(uris.map { SendItem(it) })
                 ?: XferBatchResult(0, uris.map { XferFailed(labelOf(it), XferFailure.BUSY) })
+        }
 
         private val folderNames = FolderNames()
 
@@ -681,6 +702,9 @@ object Transfers {
 
         /** Sends [items] on a worker of its own, or adds them to the batch already going out. Returns at once. */
         fun enqueue(items: List<SendItem>) {
+            SpeedLab.enqueuedAt = SystemClock.uptimeMillis()
+            SpeedLab.Trace.out = { Log.i(SpeedLab.TAG, it) }
+            SpeedLab.Trace.start()
             batcher.enqueue(items) { work -> thread(name = "edgepad-send-files", block = work) }
         }
 
@@ -728,16 +752,24 @@ object Transfers {
             via: InetAddress?,
         ): XferCode {
             val uri = item.uri
+            SpeedLab.Trace.lap("route")
             // One second socket for a whole batch: its connect and handshake are paid once, not for every file.
             // A link that became ready since takes over here, between files, unless the laptop is sending on the old one.
+            // The speed lab opens a socket of its own for each file, so each variant starts from a new one.
+            val lab =
+                if (network != null && !bluetooth && via == null && !laptopSending()) SpeedLab.begin() else null
+            val since = SystemClock.uptimeMillis() - SpeedLab.enqueuedAt
             val socket =
                 bulkLock.withLock {
                     val kept =
                         bulkSocket?.takeIf {
-                            keepsSocket(it.isOpen, it.isFresh, via == null || bulkHost == via, laptopSending())
+                            lab == null &&
+                                keepsSocket(it.isOpen, it.isFresh, via == null || bulkHost == via, laptopSending())
                         }
-                    kept ?: openBulk(via)
+                    kept ?: SpeedLab.timed({ t, ns -> t.open += ns }) { openBulk(via) }
                 }
+            if (lab != null) socket?.tune(lab)
+            SpeedLab.Trace.lap("tune")
             var code: XferCode? = null
             try {
                 // TEXT 50 goes down the stream the file does (the transfer socket when there is one), so one
@@ -746,17 +778,76 @@ object Transfers {
                     (bulk ?: link::send)(TextKind.XFER_FOLDER.frame(it.text))
                     it.sent = true
                 }
-                val result = socket?.background { sendOn(uri, name, size) } ?: sendOn(uri, name, size)
+                if (lab != null) bulk?.invoke(TextKind.XFER_FOLDER.frame("${SpeedLab.MARK}${lab.variant}:$size"))
+                SpeedLab.Trace.lap("announce")
+                val today = lab == null || lab.variant == SpeedLab.Variant.A
+                val result =
+                    when {
+                        socket == null -> sendOn(uri, name, size)
+                        today -> socket.background { sendOn(uri, name, size) }
+                        lab?.variant == SpeedLab.Variant.F -> normal { raw(socket, size, lab) }
+                        else -> normal { sendOn(uri, name, size) }
+                    }
                 code = result
+                SpeedLab.Trace.lap("cleanup")
                 return result
             } finally {
+                if (lab != null) {
+                    val sent = if (socket == null) 0L else size
+                    Log.i(SpeedLab.TAG, "${lab.line(code, sent)} sinceShare=$since control=${socket == null}")
+                    SpeedLab.end()
+                }
                 // A file that did not arrive may have left bytes queued on the socket: the next one gets a new one.
-                if (code != XferCode.SAVED && !laptopSends) {
+                if ((code != XferCode.SAVED || lab != null) && !laptopSends) {
                     closeBulk(socket)
                     // The router socket that took over from the direct link under this file.
                     if (batcher.owns) closeBulk(bulkSocket)
                 }
+                SpeedLab.Trace.lap("close")
             }
+        }
+
+        // At normal priority on the sending thread, which gets its own back after.
+        private fun <T> normal(block: () -> T): T {
+            val now = Thread.currentThread()
+            val before = now.priority
+            now.priority = Thread.NORM_PRIORITY
+            try {
+                return block()
+            } finally {
+                now.priority = before
+            }
+        }
+
+        // The speed lab's F: the same socket and encryption, bytes from memory, which the laptop reads and drops. The
+        // busy rule is the one a file has. No file arrives.
+        private fun raw(
+            socket: BulkSocket,
+            size: Long,
+            lab: SpeedLab.Times,
+        ): XferCode {
+            val bytes = ByteArray(RAW_BYTES)
+            var at = 0L
+            while (at < size) {
+                if (batcher.cancelled() || !link.connected || !socket.isOpen) return XferCode.CANCELLED
+                val busy = System.nanoTime() / NANOS_PER_MS - link.lastInputMs < BlobSender.INPUT_QUIET_MS
+                val count = minOf(if (busy) RAW_BUSY_BYTES.toLong() else RAW_BYTES.toLong(), size - at).toInt()
+                lab.batches++
+                socket.writeRaw(bytes, count)
+                at += count
+                if (batcher.owns) progress.bytes(at)
+                if (lab.pingDue()) link.send(Frame.Ping(System.nanoTime()))
+                if (busy) {
+                    lab.busy++
+                    lab.busyBy += SpeedLab.lastInput
+                    SpeedLab.timed({ t, ns -> t.pause += ns }) { Thread.sleep(BlobSender.TICK_MS.toLong()) }
+                }
+            }
+            SpeedLab.Trace.lap("rawData")
+            lab.endAt = System.nanoTime()
+            val read = SpeedLab.done.await(XferLimits.ANSWER_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+            SpeedLab.Trace.lap("rawAnswer")
+            return if (read) XferCode.SAVED else XferCode.TIMED_OUT
         }
 
         private fun closeBulk(socket: BulkSocket?): Unit =
@@ -785,28 +876,42 @@ object Transfers {
             nextId = nextId % MAX_ID + 1
             // Not the id of the file arriving the other way: a status names only an id.
             if (receiverOnce.isInitialized() && receiver.arrivingId == nextId) nextId = nextId % MAX_ID + 1
-            return sender.send(
-                open = { app.contentResolver.openInputStream(uri) ?: throw IOException("No stream for $uri") },
-                name = name,
-                size = size,
-                id = nextId,
-                cancelled = batcher::cancelled,
-                progress = { sent ->
-                    if (!batcher.owns) return@send
+            val report: (Long) -> Unit = { sent ->
+                if (batcher.owns) {
                     progress.bytes(sent)
                     val at = progress.snapshot
                     notice.progress(name, sent, size, true, at.index, at.total, at)
-                },
-            )
+                }
+            }
+            val lab = SpeedLab.mine()
+            val off = if (lab != null && lab.variant >= SpeedLab.Variant.E) SpeedLab.Progress(report) else null
+            try {
+                return sender.send(
+                    open = { app.contentResolver.openInputStream(uri) ?: throw IOException("No stream for $uri") },
+                    name = name,
+                    size = size,
+                    id = nextId,
+                    cancelled = batcher::cancelled,
+                    progress = { sent ->
+                        if (lab?.pingDue() == true) link.send(Frame.Ping(System.nanoTime()))
+                        if (off != null) off.post(sent) else report(sent)
+                    },
+                )
+            } finally {
+                off?.stop()
+            }
         }
 
         private fun finished(result: XferBatchResult) {
+            val took = SystemClock.uptimeMillis() - SpeedLab.enqueuedAt
+            Log.i(SpeedLab.TAG, "batch files=${result.total} sent=${result.sent} ms=$took")
             sendEnded()
             if (!batcher.busy && !laptopSends) closeBulk(bulkSocket)
             idle.postDelayed(releaseDirect, DIRECT_IDLE_MS)
             sender.clearPending()
             // A batch that lost the card leaves the newer notification alone, but still tells its failures.
             if (!batcher.owns) {
+                SpeedLab.Trace.end()
                 if (result.failed.isNotEmpty()) notice.missed(result.failed.size)
                 return
             }
@@ -814,6 +919,11 @@ object Transfers {
                 notice.finish(result.failed.firstOrNull()?.name ?: progress.snapshot.name, result.allSent)
             } else {
                 notice.finishBatch(result.sent, result.failed.size)
+            }
+            SpeedLab.Trace.lap("notify")
+            idle.post {
+                SpeedLab.Trace.lap("mainThread")
+                SpeedLab.Trace.end()
             }
         }
 
@@ -847,6 +957,7 @@ object Transfers {
             timeoutMs: Int?,
         ): BulkSocket? {
             val keys = LinkKeys.open(app)
+            SpeedLab.Trace.lap("linkKeys")
             val socket =
                 BulkSocket(
                     host = host,
@@ -880,6 +991,10 @@ object Transfers {
     }
 
     private const val MAX_ID = 255
+    private const val LAB_CLOSE_MS = 2_000L
+    private const val RAW_BYTES = 256 * 1024
+    private const val RAW_BUSY_BYTES = 16 * 1024
+    private const val NANOS_PER_MS = 1_000_000L
     private const val RECEIVE_END_MS = 5_000L
     private const val REARM_MS = 1_000L
 
@@ -1080,11 +1195,19 @@ internal class XferBatcher<T>(
         val failedItems = mutableListOf<T>()
         var stopped = false
         read.clear()
+        SpeedLab.Trace.lap("thread")
+        var files = 0
         try {
             while (true) {
                 val item = next(failedItems) ?: break
+                // Each file after the first has a line of its own; the last one ends on the main thread.
+                if (files++ > 0) {
+                    SpeedLab.Trace.end()
+                    SpeedLab.Trace.start()
+                }
                 if (stop) stopped = true
                 if (!stopped) sizeUp()
+                SpeedLab.Trace.lap("query")
                 val failure: XferFailure?
                 val name: String
                 if (stopped) {
@@ -1094,6 +1217,7 @@ internal class XferBatcher<T>(
                     val info = if (read.containsKey(item as Any)) read[item as Any] else described(item)
                     name = info?.first ?: label(item)
                     if (owns) progress.startFile(name, info?.second ?: 0)
+                    SpeedLab.Trace.lap("startFile")
                     failure =
                         when {
                             info == null -> XferFailure.UNREADABLE
@@ -1102,6 +1226,7 @@ internal class XferBatcher<T>(
                         }
                 }
                 if (owns) progress.fileDone(name, failure)
+                SpeedLab.Trace.lap("cardDone")
                 if (failure == null) {
                     sent++
                 } else {

@@ -23,6 +23,7 @@ internal class ReceiveRoute(
     private val second: () -> ((Frame) -> Unit)?,
     private val open: () -> Unit,
     private val post: (Runnable) -> Unit = statusThread(),
+    private val finished: () -> Unit = {},
 ) {
     /** Call with every frame of the control link, on its reading thread, before the receiver takes it. */
     fun beforeBegin(frame: Frame) {
@@ -33,9 +34,23 @@ internal class ReceiveRoute(
     fun reply(status: Frame) {
         if (second() == null) {
             control(status)
+            answered(status)
         } else {
-            post(Runnable { (second() ?: control)(status) })
+            post(
+                Runnable {
+                    (second() ?: control)(status)
+                    answered(status)
+                },
+            )
         }
+    }
+
+    // The speed lab's one line, once a file's last answer has gone.
+    private fun answered(status: Frame) {
+        if (status !is Frame.XferStatus) return
+        val lab = SpeedLab.answers.remove(status) ?: return
+        SpeedLab.Trace.out(lab.line(status.status))
+        finished()
     }
 
     private companion object {

@@ -50,6 +50,9 @@ class BulkSocket(
 
     @Volatile private var socket: Socket? = null
 
+    // The speed lab's hold on the raw output.
+    private var lab: SpeedLab.Out? = null
+
     @Volatile private var wroteAt = 0L
 
     // What [writer] writes through: chunks gather here and go out in one record of up to [WRITE_BUFFER_BYTES], not one
@@ -74,17 +77,22 @@ class BulkSocket(
         if (transport == Transport.BLUETOOTH) return false
         val stored = keys()
         val key = stored.pairingKey(laptopId) ?: return false
+        SpeedLab.Trace.lap("pairingKey")
         val s = Socket()
         try {
             socket = s
+            val receiving = SpeedLab.opening()
+            receiving?.prepare(s)
             s.connect(InetSocketAddress(host, port), connectTimeoutMs)
+            SpeedLab.Trace.lap("connect")
             s.tcpNoDelay = true
             // As on the control link, so a laptop that sleeps fails a blocked write instead of holding it for minutes.
             s.keepAlive = true
             TcpTransport.shortenKeepAlive(s)
             s.soTimeout = ackTimeoutMs
             val input = s.getInputStream()
-            val output = s.getOutputStream()
+            val output = SpeedLab.Out(s.getOutputStream())
+            lab = output
             val result =
                 try {
                     initiator.resume(input, output, stored.phoneId, laptopId, key)
@@ -93,15 +101,22 @@ class BulkSocket(
                 }
             val opened = result.channel
             if (result.status != LinkWire.STATUS_OK || opened == null) return fail()
+            SpeedLab.Trace.lap("handshake")
             opened.output.write(FrameCodec.encode(Frame.BulkHello(ProtocolConstants.VERSION)))
             opened.output.flush()
             val answer = FrameCodec.read(DataInputStream(opened.input), CLOSED)
             if (answer !is Frame.HelloAck) return fail()
+            SpeedLab.Trace.lap("helloAck")
             s.soTimeout = 0
             wroteAt = System.nanoTime()
             buffered = BufferedOutputStream(opened.output, WRITE_BUFFER_BYTES)
             val reader = ChunkReader(opened.input, CLOSED)
-            thread(name = "edgepad-bulk", priority = Thread.MIN_PRIORITY) { readLoop(reader) }
+            receiving?.connected()
+            thread(name = "edgepad-bulk", priority = receiving?.priority() ?: SpeedLab.priority()) {
+                SpeedLab.readingFor(receiving)
+                readLoop(reader)
+            }
+            SpeedLab.Trace.lap("readThread")
             return true
         } catch (e: IOException) {
             return fail()
@@ -157,6 +172,18 @@ class BulkSocket(
         }
     }
 
+    /** Sets this socket up as the variant of [times] has it, and times its writes. Once, before a file. */
+    fun tune(times: SpeedLab.Times) {
+        val s = socket ?: return
+        try {
+            if (times.variant >= SpeedLab.Variant.C) s.sendBufferSize = SpeedLab.SOCKET_BYTES
+            times.sndbuf = s.sendBufferSize
+        } catch (e: IOException) {
+            close()
+        }
+        lab?.use(times)
+    }
+
     /** Sends what [writer] has gathered. Safe when nothing is open or nothing waits. */
     fun flush() {
         val out = synchronized(lock) { buffered } ?: return
@@ -192,6 +219,9 @@ class BulkSocket(
     // Never under [lock]: a blocked write holds it, and closing the socket is what ends that write.
     override fun close() {
         buffered = null
+        // Ends the lab's writer thread, when it has one.
+        lab?.close()
+        lab = null
         socket?.let {
             try {
                 it.close()
