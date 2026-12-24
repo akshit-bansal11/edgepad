@@ -204,9 +204,13 @@ const home = {
     "El Administrador de tareas y cualquier programa ejecutado como administrador ignoran al teléfono a menos que Edgepad también se ejecute como administrador. La pantalla de bloqueo, los avisos de UAC y Ctrl+Alt+Del son inaccesibles por completo.",
   "limits.all": "Todos los límites conocidos, uno a uno",
 
+  "proof.eyebrow": "Pruebas",
+  "proof.title": "La opinión de un usuario y un vídeo.",
+  "proof.video": "Vídeo en YouTube",
   "review.label": "De un usuario",
   "review.stars": "5 de 5",
-  "review.credit": "{author}, en GitHub, compartido con su permiso. {source}",
+  "review.credit":
+    "{author}, que la usa a diario, en GitHub, compartido con su permiso. {source}",
   "review.source": "Fuente",
 
   "get.eyebrow": "Descárgalo",

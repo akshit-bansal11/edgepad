@@ -199,9 +199,12 @@ const home = {
     "任务管理器以及任何以管理员身份运行的程序都会忽略来自手机的输入，除非 Edgepad 也以管理员身份运行。锁屏界面、UAC 提示和 Ctrl+Alt+Del 则完全无法控制。",
   "limits.all": "查看所有已知限制",
 
+  "proof.eyebrow": "实证",
+  "proof.title": "一条用户评价和一段视频。",
+  "proof.video": "YouTube 视频",
   "review.label": "用户评价",
   "review.stars": "满分 5 星",
-  "review.credit": "{author}，来自 GitHub，已获授权分享。{source}",
+  "review.credit": "{author}，日常用户，来自 GitHub，已获授权分享。{source}",
   "review.source": "来源",
 
   "get.eyebrow": "下载安装",

@@ -204,9 +204,13 @@ const home = {
     "Le Gestionnaire des tâches, et tout programme exécuté en tant qu’administrateur, ignore le téléphone sauf si Edgepad est aussi exécuté en tant qu’administrateur. L’écran de verrouillage, les invites UAC et Ctrl+Alt+Del sont totalement inaccessibles.",
   "limits.all": "Toutes les limites connues, répertoriées",
 
+  "proof.eyebrow": "Preuves",
+  "proof.title": "L’avis d’un utilisateur et une vidéo.",
+  "proof.video": "Vidéo sur YouTube",
   "review.label": "Avis d’un utilisateur",
   "review.stars": "5 sur 5",
-  "review.credit": "{author}, sur GitHub, partagé avec son accord. {source}",
+  "review.credit":
+    "{author}, qui l’utilise tous les jours, sur GitHub, partagé avec son accord. {source}",
   "review.source": "Source",
 
   "get.eyebrow": "Télécharger",

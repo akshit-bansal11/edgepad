@@ -202,9 +202,13 @@ const home = {
     "Task Manager, and anything running as administrator, ignores the phone unless Edgepad runs as administrator too. The lock screen, UAC prompts and Ctrl+Alt+Del cannot be reached at all.",
   "limits.all": "Every known limit, labelled",
 
+  "proof.eyebrow": "Proof",
+  "proof.title": "A user's review and a video.",
+  "proof.video": "Video on YouTube",
   "review.label": "From a user",
   "review.stars": "5 out of 5",
-  "review.credit": "{author}, on GitHub, shared with permission. {source}",
+  "review.credit":
+    "{author}, a daily user, on GitHub, shared with permission. {source}",
   "review.source": "Source",
 
   "get.eyebrow": "Get it",

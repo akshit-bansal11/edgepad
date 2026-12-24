@@ -203,9 +203,13 @@ const home = {
     "Task Manager, और एडमिनिस्ट्रेटर के रूप में चलने वाला कोई भी प्रोग्राम फ़ोन को अनदेखा करता है जब तक कि Edgepad भी एडमिनिस्ट्रेटर के रूप में न चले. लॉक स्क्रीन, UAC प्रॉम्प्ट और Ctrl+Alt+Del तक बिल्कुल नहीं पहुंचा जा सकता.",
   "limits.all": "हर ज्ञात सीमा, लेबल के साथ",
 
+  "proof.eyebrow": "प्रमाण",
+  "proof.title": "एक उपयोगकर्ता की समीक्षा और एक वीडियो.",
+  "proof.video": "YouTube पर वीडियो",
   "review.label": "एक उपयोगकर्ता की ओर से",
   "review.stars": "5 में से 5",
-  "review.credit": "{author}, GitHub पर, अनुमति से साझा किया गया. {source}",
+  "review.credit":
+    "{author}, रोज़ इस्तेमाल करने वाले उपयोगकर्ता, GitHub पर, अनुमति से साझा किया गया. {source}",
   "review.source": "स्रोत",
 
   "get.eyebrow": "डाउनलोड करें",

@@ -203,9 +203,13 @@ const home = {
     "작업 관리자나 관리자 권한으로 실행 중인 프로그램은 Edgepad도 관리자 권한으로 실행하지 않으면 휴대전화 입력을 무시해요. 잠금 화면, UAC 창, Ctrl+Alt+Del 화면은 아예 제어할 수 없어요.",
   "limits.all": "알려진 모든 한계 보기",
 
+  "proof.eyebrow": "증거",
+  "proof.title": "사용자 후기와 영상.",
+  "proof.video": "YouTube 영상",
   "review.label": "사용자 후기",
   "review.stars": "5점 만점에 5점",
-  "review.credit": "GitHub의 {author} 님이 공유를 허락한 후기예요. {source}",
+  "review.credit":
+    "매일 사용하는 {author} 님이 GitHub에서 공유를 허락한 후기예요. {source}",
   "review.source": "출처",
 
   "get.eyebrow": "다운로드",

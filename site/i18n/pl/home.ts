@@ -204,9 +204,13 @@ const home = {
     "Menedżer zadań i wszystko uruchomione jako administrator ignoruje telefon, chyba że Edgepad również działa jako administrator. Ekran blokady, monity UAC i Ctrl+Alt+Del są całkowicie niedostępne.",
   "limits.all": "Wszystkie znane ograniczenia",
 
+  "proof.eyebrow": "Dowody",
+  "proof.title": "Opinia użytkownika i film.",
+  "proof.video": "Film na YouTube",
   "review.label": "Opinia użytkownika",
   "review.stars": "5 na 5",
-  "review.credit": "{author} na GitHubie, udostępnione za zgodą. {source}",
+  "review.credit":
+    "{author}, korzysta codziennie, na GitHubie, udostępnione za zgodą. {source}",
   "review.source": "Źródło",
 
   "get.eyebrow": "Pobierz",

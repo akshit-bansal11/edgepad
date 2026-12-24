@@ -204,9 +204,13 @@ const home = {
     "タスクマネージャーなど管理者権限で動作するアプリは、Edgepadも管理者として実行しない限りスマホからの操作を受け付けません。ロック画面、UACプロンプト、Ctrl+Alt+Delには一切操作が届きません。",
   "limits.all": "既知のすべての制限事項",
 
+  "proof.eyebrow": "実績",
+  "proof.title": "ユーザーのレビューと動画。",
+  "proof.video": "YouTubeの動画",
   "review.label": "ユーザーの声",
   "review.stars": "5点満点中5点",
-  "review.credit": "{author}（GitHubより、許可を得て掲載）。{source}",
+  "review.credit":
+    "{author}（毎日利用しているユーザー。GitHubより、許可を得て掲載）。{source}",
   "review.source": "出典",
 
   "get.eyebrow": "入手する",

@@ -204,9 +204,13 @@ const home = {
     "O Gerenciador de Tarefas e qualquer programa executado como administrador ignoram o celular, a menos que o Edgepad também rode como administrador. A tela de bloqueio, os avisos do UAC e Ctrl+Alt+Del não podem ser controlados.",
   "limits.all": "Todos os limites conhecidos, listados",
 
+  "proof.eyebrow": "Provas",
+  "proof.title": "A avaliação de um usuário e um vídeo.",
+  "proof.video": "Vídeo no YouTube",
   "review.label": "De um usuário",
   "review.stars": "5 de 5",
-  "review.credit": "{author}, no GitHub, compartilhado com permissão. {source}",
+  "review.credit":
+    "{author}, que usa todos os dias, no GitHub, compartilhado com permissão. {source}",
   "review.source": "Fonte",
 
   "get.eyebrow": "Baixar",

@@ -204,9 +204,13 @@ const home = {
     "Görev Yöneticisi ve yönetici olarak çalışan her program, Edgepad de yönetici olarak çalıştırılmadıkça telefonu yoksayar. Kilit ekranına, UAC istemlerine ve Ctrl+Alt+Del ekranına hiç ulaşılamaz.",
   "limits.all": "Bilinen tüm sınırlar, etiketlenmiş olarak",
 
+  "proof.eyebrow": "Kanıt",
+  "proof.title": "Bir kullanıcının yorumu ve bir video.",
+  "proof.video": "YouTube’da video",
   "review.label": "Bir kullanıcıdan",
   "review.stars": "5 üzerinden 5",
-  "review.credit": "{author}, GitHub’da, izniyle paylaşıldı. {source}",
+  "review.credit":
+    "{author}, her gün kullanan bir kullanıcı, GitHub’da, izniyle paylaşıldı. {source}",
   "review.source": "Kaynak",
 
   "get.eyebrow": "Edinin",

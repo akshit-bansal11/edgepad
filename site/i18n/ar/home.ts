@@ -204,9 +204,12 @@ const home = {
     "يتجاهل مدير المهام وأي برنامج يعمل بصلاحيات المسؤول الهاتف ما لم يعمل Edgepad بصلاحيات المسؤول أيضًا. ولا يمكن الوصول إطلاقًا إلى شاشة القفل ومطالبات UAC وCtrl+Alt+Del.",
   "limits.all": "كل قيد معروف، مع تصنيفه",
 
+  "proof.eyebrow": "الدليل",
+  "proof.title": "تقييم من مستخدم، ومقطع فيديو.",
+  "proof.video": "فيديو على YouTube",
   "review.label": "من أحد المستخدمين",
   "review.stars": "5 من 5",
-  "review.credit": "من {author}، على GitHub، منشور بإذن. {source}",
+  "review.credit": "من {author}، وهو مستخدم يومي، على GitHub، منشور بإذن. {source}",
   "review.source": "المصدر",
 
   "get.eyebrow": "الحصول عليه",

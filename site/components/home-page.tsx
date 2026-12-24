@@ -531,56 +531,85 @@ export function HomePage({ lang }: { lang: Lang }) {
           </div>
         </section>
 
-        {/* One real review, quoted verbatim, given with permission (issue 63). The quote
-            stays in the language it was written in. */}
-        <section aria-label={t["review.label"]} className={SECTION}>
-          <Reveal>
-            <Card className="mx-auto max-w-[48rem] gap-0 p-6 md:p-8">
-              <figure className="m-0">
-                <p className="flex items-center gap-2">
-                  <span aria-hidden className="text-primary flex gap-0.5">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <Star key={star} className="size-5 fill-current" />
-                    ))}
-                  </span>
-                  <span className="sr-only">{t["review.stars"]}</span>
-                </p>
-                <blockquote
-                  lang="en"
-                  dir="ltr"
-                  className="mt-4 text-lg leading-relaxed md:text-xl"
-                >
-                  <p>
-                    For years I looked for a way to sync the clipboard between my phone
-                    and my laptop over Bluetooth, and never found one I was happy with,
-                    until Edgepad. It treats the Bluetooth link as a first-class part of
-                    the product, and the features built on top of it are inventive,
-                    genuinely useful, and put together in a way that feels coherent and
-                    looks good. It went far beyond what I expected.
+        {/* Proof: one real review, quoted verbatim, given with permission (issue 63), and
+            another channel's video as a plain link, so the page loads nothing from
+            YouTube. The quote and the video's title stay in English. No review structured
+            data. A table of measured numbers goes after the two cards. */}
+        <section id="proof" className={SECTION}>
+          <Heading eyebrow={t["proof.eyebrow"]} title={t["proof.title"]} />
+
+          <Reveal className="mt-10">
+            <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+              <Card className="gap-0 p-6 md:p-8">
+                <figure className="m-0">
+                  <p className="label">{t["review.label"]}</p>
+                  <p className="mt-4 flex items-center gap-2">
+                    <span aria-hidden className="text-primary flex gap-0.5">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <Star key={star} className="size-5 fill-current" />
+                      ))}
+                    </span>
+                    <span aria-hidden dir="ltr" className="text-[0.9375rem] font-bold">
+                      5/5
+                    </span>
+                    <span className="sr-only">{t["review.stars"]}</span>
                   </p>
-                </blockquote>
-                <figcaption className="text-dim mt-4 text-[0.9375rem]">
-                  {rich(t["review.credit"], {
-                    author: (
-                      <ExternalLink
-                        href="https://github.com/HaujetZhao"
-                        newTab={t["link.newTab"]}
-                      >
-                        @HaujetZhao
-                      </ExternalLink>
-                    ),
-                    source: (
-                      <ExternalLink
-                        href="https://github.com/akshit-bansal11/edgepad/issues/63"
-                        newTab={t["link.newTab"]}
-                      >
-                        {t["review.source"]}
-                      </ExternalLink>
-                    ),
-                  })}
-                </figcaption>
-              </figure>
-            </Card>
+                  <blockquote
+                    lang="en"
+                    dir="ltr"
+                    className="mt-4 text-lg leading-relaxed md:text-xl"
+                  >
+                    <p>
+                      For years I looked for a way to sync the clipboard between my phone
+                      and my laptop over Bluetooth, and never found one I was happy with —
+                      until Edgepad. It treats the Bluetooth link as a first-class part of
+                      the product, and the features built on top of it are inventive,
+                      genuinely useful, and put together in a way that feels coherent and
+                      looks good. It went far beyond what I expected.
+                    </p>
+                  </blockquote>
+                  <figcaption className="text-dim mt-4 text-[0.9375rem]">
+                    {rich(t["review.credit"], {
+                      author: (
+                        <ExternalLink
+                          href="https://github.com/HaujetZhao"
+                          newTab={t["link.newTab"]}
+                        >
+                          @HaujetZhao
+                        </ExternalLink>
+                      ),
+                      source: (
+                        <ExternalLink
+                          href="https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197"
+                          newTab={t["link.newTab"]}
+                        >
+                          {t["review.source"]}
+                        </ExternalLink>
+                      ),
+                    })}
+                  </figcaption>
+                </figure>
+              </Card>
+
+              <Card className="gap-0 p-6 md:p-8">
+                <p className="label">{t["proof.video"]}</p>
+                <p className="mt-4 text-lg leading-relaxed md:text-xl">
+                  <ExternalLink
+                    href="https://www.youtube.com/watch?v=WMgWtFNndXM"
+                    newTab={t["link.newTab"]}
+                  >
+                    <span lang="en" dir="ltr">
+                      I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!
+                    </span>
+                  </ExternalLink>
+                </p>
+                <p className="text-dim mt-4 text-[0.9375rem]">
+                  <span lang="en" dir="ltr">
+                    WINchester Channel
+                  </span>
+                </p>
+              </Card>
+            </div>
           </Reveal>
         </section>
 

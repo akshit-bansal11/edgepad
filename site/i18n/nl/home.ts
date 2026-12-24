@@ -204,9 +204,13 @@ const home = {
     "Taakbeheer en alles wat als administrator wordt uitgevoerd, negeert de telefoon tenzij Edgepad ook als administrator wordt uitgevoerd. Het vergrendelingsscherm, UAC-meldingen en Ctrl+Alt+Del zijn helemaal niet bereikbaar.",
   "limits.all": "Elke bekende beperking, met label",
 
+  "proof.eyebrow": "Bewijs",
+  "proof.title": "De recensie van een gebruiker en een video.",
+  "proof.video": "Video op YouTube",
   "review.label": "Van een gebruiker",
   "review.stars": "5 van de 5",
-  "review.credit": "{author}, op GitHub, gedeeld met toestemming. {source}",
+  "review.credit":
+    "{author}, dagelijkse gebruiker, op GitHub, gedeeld met toestemming. {source}",
   "review.source": "Bron",
 
   "get.eyebrow": "Downloaden",

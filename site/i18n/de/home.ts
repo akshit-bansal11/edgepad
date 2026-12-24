@@ -204,9 +204,13 @@ const home = {
     "Der Task-Manager und alles, was als Administrator läuft, ignoriert das Handy, sofern Edgepad nicht ebenfalls als Administrator läuft. Sperrbildschirm, UAC-Abfragen und Strg+Alt+Entf sind überhaupt nicht erreichbar.",
   "limits.all": "Jede bekannte Grenze, benannt",
 
+  "proof.eyebrow": "Belege",
+  "proof.title": "Die Bewertung eines Nutzers und ein Video.",
+  "proof.video": "Video auf YouTube",
   "review.label": "Von einem Nutzer",
   "review.stars": "5 von 5",
-  "review.credit": "{author}, auf GitHub, mit Erlaubnis geteilt. {source}",
+  "review.credit":
+    "{author}, nutzt die App täglich, auf GitHub, mit Erlaubnis geteilt. {source}",
   "review.source": "Quelle",
 
   "get.eyebrow": "Download",

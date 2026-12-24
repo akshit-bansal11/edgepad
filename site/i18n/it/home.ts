@@ -204,9 +204,13 @@ const home = {
     "Gestione attività, e tutto ciò che viene eseguito come amministratore, ignora il telefono a meno che anche Edgepad non venga eseguito come amministratore. La schermata di blocco, le richieste UAC e Ctrl+Alt+Canc non sono raggiungibili in alcun modo.",
   "limits.all": "Ogni limite noto, elencato",
 
+  "proof.eyebrow": "Prove",
+  "proof.title": "La recensione di un utente e un video.",
+  "proof.video": "Video su YouTube",
   "review.label": "Da un utente",
   "review.stars": "5 su 5",
-  "review.credit": "{author}, su GitHub, condiviso con permesso. {source}",
+  "review.credit":
+    "{author}, che la usa ogni giorno, su GitHub, condiviso con permesso. {source}",
   "review.source": "Fonte",
 
   "get.eyebrow": "Scarica",
