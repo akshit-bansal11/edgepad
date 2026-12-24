@@ -614,6 +614,8 @@ class MainActivity :
             childFrom = retained.childFrom
             // And a rotation on Devices opened from Settings keeps Back going to Settings.
             devicesFromSettings = retained.devicesFromSettings
+            dialsHidden = retained.dialsHidden
+            mediaHidden = retained.mediaHidden
             // Or a rotation on Reconnecting forgets the screen to go back to, and returns to the surface instead.
             resumeScreen = retained.resumeScreen
             // Carried over, or the readout would stand blank after a rotation and then restart from one sample.
