@@ -22,6 +22,20 @@ class XferProgressTest {
     }
 
     @Test
+    fun aReceiveSettlesBetweenFilesAndRunsAgainWhenOneFollows() {
+        val p = progress(listening = false)
+        p.beginBatch(sending = false, total = 0)
+        p.startFile("a", 10)
+        assertFalse(p.snapshot.settled)
+        p.fileDone("a", null)
+        assertTrue(p.snapshot.settled)
+        p.startFile("b", 10)
+        assertFalse(p.snapshot.settled)
+        p.fileDone("b", XferFailure.DAMAGED)
+        assertTrue(p.snapshot.settled)
+    }
+
+    @Test
     fun everyCodeMapsToAFailureOrNone() {
         val expected =
             mapOf(

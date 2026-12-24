@@ -105,7 +105,18 @@ data class XferSnapshot(
     val floor: Int = 0,
     /** Where a receive saved, for "Open folder": its top folder, "" for the save folder itself, null before a save. */
     val savedTop: String? = null,
+    /** A file has ended and the next has not started. */
+    val between: Boolean = false,
 ) {
+    /**
+     * Whether the card says how it ended. A receive is still RUNNING for a few seconds after its last file, so that a
+     * file following closely joins the batch; once everything announced is in, the card does not wait for that.
+     */
+    val settled: Boolean
+        get() =
+            phase == XferPhase.FINISHED ||
+                (phase == XferPhase.RUNNING && !sending && between && total <= done + failed.size)
+
     /** Whether this is shown as one batch of several files, under one title and one bar. */
     val several: Boolean get() = total > 1 || folder.isNotEmpty()
 
@@ -303,7 +314,7 @@ class XferProgress(
             sent = 0
             val done = if (counted) added(it.batchDone, it.size) else it.batchDone
             counted = false
-            it.copy(index = it.index + 1, name = name, size = size, batchDone = done)
+            it.copy(index = it.index + 1, name = name, size = size, batchDone = done, between = false)
         }
     }
 
@@ -331,9 +342,9 @@ class XferProgress(
             counted = failure == null || continuesAfter(failure)
             if (counted && it.several) sent = it.size
             if (failure == null) {
-                it.copy(done = it.done + 1)
+                it.copy(done = it.done + 1, between = true)
             } else {
-                it.copy(failed = it.failed + XferFailed(name, failure))
+                it.copy(failed = it.failed + XferFailed(name, failure), between = true)
             }
         }
     }

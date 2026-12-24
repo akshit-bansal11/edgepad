@@ -27,7 +27,7 @@ enum class CardTitle { RUNNING_SEND, RUNNING_RECEIVE, DONE_ALL, DONE_SOME, FAILE
 /** Which title the transfer card shows for [s]: running one way, or how the batch ended. */
 internal fun titleKind(s: XferSnapshot): CardTitle =
     when {
-        s.phase != XferPhase.FINISHED -> if (s.sending) CardTitle.RUNNING_SEND else CardTitle.RUNNING_RECEIVE
+        !s.settled -> if (s.sending) CardTitle.RUNNING_SEND else CardTitle.RUNNING_RECEIVE
         s.failed.isEmpty() -> CardTitle.DONE_ALL
         s.done > 0 -> CardTitle.DONE_SOME
         s.failed.size == 1 -> CardTitle.FAILED_ONE
@@ -92,7 +92,7 @@ internal fun buttonsOf(
     s: XferSnapshot,
     canRetry: Boolean = true,
 ): CardButtons {
-    val running = s.phase != XferPhase.FINISHED
+    val running = !s.settled
     // A file too big stays too big, so a batch of only those offers nothing.
     val retry = !running && s.sending && canRetry && s.failed.any { it.why != XferFailure.TOO_BIG }
     val open = !running && !s.sending && s.savedTop != null
