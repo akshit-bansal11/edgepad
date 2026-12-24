@@ -230,6 +230,7 @@ class LaptopConnections(
         laptop.replacing = replacing
         laptop.siblings = replacing
         laptop.guestRetries = 0
+        laptop.heldUntil = 0
         laptop.handedTo = null
         if (tapped) laptop.attempts = 0
         if (selected == null || (select && laptop !== selected)) change(laptop)
@@ -396,6 +397,7 @@ class LaptopConnections(
         laptop.quickRetryLeft = false
         laptop.failed = false
         laptop.ending = false
+        if (scheduler.now() >= laptop.heldUntil) laptop.heldUntil = 0
         laptop.lastCause = null
         clearAsking(laptop)
         laptop.pinSentOnLink = false
@@ -516,6 +518,8 @@ class LaptopConnections(
     private fun ownLinkMayBeStale(laptop: Laptop): Boolean {
         if (laptop.guestRetries >= GUEST_RETRIES) return false
         val now = scheduler.now()
+        // A try by hand soon after leaving meets the laptop still holding this phone as player 2.
+        if (laptop.leftGuestAt?.let { now - it < GUEST_HELD_MS } == true) return true
         return laptop.siblings.any { id -> find(id)?.endedAt?.let { now - it < OWN_STALE_MS } == true }
     }
 
@@ -529,6 +533,7 @@ class LaptopConnections(
         // Cleared first, as in [open], so its close is an event for a closed link.
         laptop.link = null
         link?.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
+        laptop.leftGuestAt = scheduler.now()
         retryPastOwnLink(laptop, LEAVE_GUEST_MS)
         events.onClosed(laptop, LaptopLink.Closure(LaptopLink.Cause.LOST))
     }
@@ -539,6 +544,8 @@ class LaptopConnections(
         delayMs: Long,
     ) {
         laptop.guestRetries++
+        laptop.lostAt = scheduler.now()
+        laptop.heldUntil = scheduler.now() + delayMs
         laptop.reconnecting = true
         attemptIn(laptop, delayMs)
     }
@@ -600,14 +607,18 @@ class LaptopConnections(
         delay: Long,
     ) {
         stopRetry(laptop)
-        if (retrying && reconnect && laptop.attempts < MAX_ATTEMPTS) attemptIn(laptop, delay)
+        // A wait this phone chose for itself is finished even with Reconnect automatically off.
+        val wanted = reconnect || laptop.heldUntil != 0L
+        if (retrying && wanted && laptop.attempts < MAX_ATTEMPTS) attemptIn(laptop, delay)
     }
 
     private fun attemptIn(
         laptop: Laptop,
         delay: Long,
     ) {
-        laptop.retryTimer = scheduler.after(delay) { attempt(laptop) }
+        // Whatever asks for a retry, a wait past this phone's own stale link is not cut short.
+        val wait = maxOf(delay, laptop.heldUntil - scheduler.now())
+        laptop.retryTimer = scheduler.after(wait) { attempt(laptop) }
     }
 
     private fun attempt(laptop: Laptop) {
@@ -762,6 +773,9 @@ class LaptopConnections(
 
         /** Past [OWN_STALE_MS], and past the 30 s the laptop keeps a guest that left as player 2. */
         const val LEAVE_GUEST_MS = 36_000L
+
+        /** Told player 2 this soon after leaving, the laptop still holds what was left: the 30 s and a margin. */
+        const val GUEST_HELD_MS = 31_000L
 
         /** More than fit in [OWN_STALE_MS], and an end to the trying whatever the clock says. */
         const val GUEST_RETRIES = 8

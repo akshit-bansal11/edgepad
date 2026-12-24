@@ -624,6 +624,40 @@ class LaptopConnectionsTest {
     }
 
     @Test
+    fun theWaitAfterLeavingIsNotCutShortByTheServiceOrByReturningToTheApp() {
+        val link = switchTransport()
+        toldGuest(link)
+        assertEquals(scheduler.now(), laptop(2).lostAt)
+
+        // What the Stay connected service does on hearing of the drop, then the app left and returned to.
+        manager.keepAlive = true
+        manager.foreground = false
+        manager.keepAlive = true
+        scheduler.advance(1_000L)
+        manager.foreground = true
+        manager.screenOn = false
+        manager.screenOn = true
+        scheduler.advance(LaptopConnections.LEAVE_GUEST_MS - 1_001L)
+        assertSame(link, made.last())
+        scheduler.advance(1L)
+        assertNotSame(link, made.last())
+    }
+
+    @Test
+    fun tryNowPastTheStaleWindowButSoonAfterLeavingLeavesAgain() {
+        val link = switchTransport()
+        scheduler.advance(20_000L)
+        toldGuest(link)
+        scheduler.advance(16_000L)
+        manager.retryNow(id(2))
+        val early = made.last().also { it.accept() }
+        assertNotSame(link, early)
+        toldGuest(early)
+
+        assertEquals(LaptopLink.Cause.ENDED, early.closedWith)
+    }
+
+    @Test
     fun toldPlayer2WithNoLinkOfItsOwnJustEndedThePhoneStaysPlayer2() {
         val alone = up(3)
         toldGuest(alone)
