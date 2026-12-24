@@ -377,7 +377,7 @@ XFER_STATUS CANCELLED alone does not say why a transfer ended: a person's Stop, 
 - Between two that understand it, a person's Stop sends TEXT 61 with the transfer id, in decimal from 1 to 255, immediately before the CANCELLED, on the same stream.
 - The receiver treats the CANCELLED that follows, for exactly that transfer, as a deliberate stop: no failure card, and an open one closes. The mark dies with that transfer and with the session.
 - A timeout, read error, idle drop or pause cap never sends it. An empty value from the phone, a value that is no id, and an id not in transfer are dropped and counted.
-- With an older peer nothing is sent, and everything is as before. It is never sent unasked because a build before 5.6.2 closes the second socket on any frame that is not a transfer's.
+- With an older peer nothing is sent, and everything is as before. It is never sent unasked because a build before 5.6.1 closes the second socket on any frame that is not a transfer's.
 
 TEXT 50 and 61 are accepted on the bulk socket as well as on the control link; TEXT 50 is there so it arrives in order ahead of the first file of its folder.
 
