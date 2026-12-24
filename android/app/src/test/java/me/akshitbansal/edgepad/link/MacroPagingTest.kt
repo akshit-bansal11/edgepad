@@ -222,7 +222,7 @@ class MacroPagingTest {
     @Test
     fun thePhoneNamesBigFilesAndTheMacroList() {
         assertEquals(
-            Frame.Text(TextKind.PHONE_FEATURES.id, "bigfiles/macrolist/folders/autolock/wake"),
+            Frame.Text(TextKind.PHONE_FEATURES.id, "bigfiles/macrolist/folders/autolock/wake/xferstop"),
             PhoneFeatures.frame(),
         )
         assertTrue(PhoneFeatures.on(Feature.MACRO_LIST, setOf(Feature.MACRO_LIST)))
