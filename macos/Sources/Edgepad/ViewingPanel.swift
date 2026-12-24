@@ -83,7 +83,6 @@ final class ViewingPanel: NSObject, ViewerPanel {
         panel.orderFrontRegardless()
     }
 
-
     func dismiss() {
         panel.orderOut(nil)
     }
