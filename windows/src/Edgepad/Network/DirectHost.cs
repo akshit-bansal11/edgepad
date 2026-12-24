@@ -38,7 +38,7 @@ internal sealed class DirectHost(IDirectRadio radio, Func<long>? clock = null) :
     private long? lastStart;
     private long? idleSince;
     private Func<bool>? inUse;
-    private Timer? watch;
+    private System.Threading.Timer? watch;
 
     /// <summary>
     /// The TEXT 60 payload for <paramref name="asker"/>, starting the group when none is up; empty when there is none to
@@ -96,7 +96,7 @@ internal sealed class DirectHost(IDirectRadio radio, Func<long>? clock = null) :
                 {
                     idleSince = null;
                     var every = TimeSpan.FromSeconds(5);
-                    watch = new Timer(_ => Tick(), null, every, every);
+                    watch = new System.Threading.Timer(_ => Tick(), null, every, every);
                     Log.Write("Direct link started");
                 }
                 else

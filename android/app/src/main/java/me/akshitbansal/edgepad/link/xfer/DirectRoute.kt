@@ -98,7 +98,8 @@ class DirectRoute(
             while (!cancelled()) {
                 val waited = clock() - askedAt
                 if (state == State.ASKING && waited >= OFFER_MS) move(State.FAILED)
-                if (state != State.ASKING && state != State.JOINING || waited >= HOLD_MS) return
+                val coming = state == State.ASKING || state == State.JOINING
+                if (!coming || waited >= HOLD_MS) return
                 changed.await(STEP_MS, TimeUnit.MILLISECONDS)
             }
         }

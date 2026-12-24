@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools">
 
   <!-- Not required: a phone without Bluetooth can still reach a laptop over Wi-Fi or USB tethering. -->
   <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
@@ -20,7 +21,8 @@
   <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
   <!-- A direct Wi-Fi link the laptop hosts, for a big transfer (link/xfer/P2pJoiner.kt), Android 13 and later. Used
        only when Nearby devices is already granted; never to find where the phone is. -->
-  <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation" />
+  <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation"
+    tools:targetApi="s" />
   <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
   <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
   <!-- Android 17 blocks an app targeting API 37 from the local network until this runtime permission (Nearby devices group) is granted. -->
