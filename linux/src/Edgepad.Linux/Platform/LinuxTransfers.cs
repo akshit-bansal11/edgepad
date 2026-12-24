@@ -76,7 +76,7 @@ internal static class LinuxTransfers
         // Shown once, as a receive: on the card, or by a notification when a send has it or there is none.
         if (!Receiving.Failed(name, code) || !TransferCard.CanShow)
         {
-            var why = TransferCard.Reason(TransferOutcome.Of(code) ?? TransferFailure.LinkLost, sending: false);
+            var why = TransferCardText.Reason(TransferOutcome.Of(code) ?? TransferFailure.LinkLost, sending: false);
             Notifier.Send(LinuxStrings.App_Name, Say.Format(LinuxStrings.Xfer_NotReceived, why));
         }
     }
