@@ -31,12 +31,22 @@ export function isLang(value: string): value is Lang {
  * hreflang and the sitemap. Add a code here only together with its dictionary
  * (i18n/dictionaries.ts fails the type check without it).
  */
-export const TRANSLATED = ["en"] as const satisfies readonly Lang[];
+export const TRANSLATED = [
+  "en",
+  "ar",
+  "de",
+  "es",
+  "fr",
+  "hi",
+  "it",
+  "ja",
+  "ko",
+  "nl",
+  "pl",
+  "pt-br",
+  "ru",
+  "tr",
+  "zh-hans",
+] as const satisfies readonly Lang[];
 
-/*
-  CI only, never set for a deploy: EDGEPAD_I18N_TEST="ar,pl,..." also builds those routes,
-  to prove the [lang] tree and the dictionaries of languages that are not live yet.
-*/
-const test = process.env.EDGEPAD_I18N_TEST?.split(",").filter(isLang) ?? [];
-
-export const PUBLISHED: readonly Lang[] = [...TRANSLATED, ...test];
+export const PUBLISHED: readonly Lang[] = TRANSLATED;

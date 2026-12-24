@@ -89,14 +89,12 @@ jobs:
         working-directory: site
         run: node scripts/browser-check.mjs
 
-      # The other languages' routes, which are not live yet: a second build with all 14,
-      # one of them right to left. Never deployed; it runs after every check
-      # of the real build, because it rewrites out/ and vercel.json.
-      - name: Language routes build (test only)
-        working-directory: site
-        env:
-          EDGEPAD_I18N_TEST: ar,de,es,fr,hi,it,ja,ko,nl,pl,pt-br,ru,tr,zh-hans
-        run: npm run build && node scripts/browser-check.mjs
+      # Home and docs in six scripts at two widths, to look at. Outside out/, so never deployed.
+      - name: Upload screenshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-screenshots
+          path: screenshots
 
       # site-release.yml deploys with these; a lockfile that no longer installs fails here, not mid-release.
       - name: Deploy tools install from their lockfile
