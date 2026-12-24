@@ -63,7 +63,8 @@ internal sealed partial class Session(
     Action<FolderAnnouncement>? onFolder = null,
     Action? onFileSaving = null,
     DirectHost? direct = null,
-    Func<Session, byte, Session?>? liveForMedia = null) : IDisposable
+    Func<Session, byte, Session?>? liveForMedia = null,
+    Func<string>? relayAddress = null) : IDisposable
 {
     private const byte MutedFlag = 1;
     private const byte PlayingFlag = 1;
@@ -81,6 +82,9 @@ internal sealed partial class Session(
     private bool disposed;
     // Which icon run may still send: each WANT_ICONS and Dispose move it on, and a run that sees it moved stops.
     private int iconRun;
+
+    // Frames a guest sent that a guest may not.
+    private int guestDropped;
     private MediaState lastMedia = MediaSessions.Nothing;
     private string lastTimeline = "";
     // What the phone holds as TEXT 26: the uncleaned title, or empty when the cleaned one is the whole line.
@@ -132,8 +136,14 @@ internal sealed partial class Session(
     /// <summary>This laptop ended the session on purpose (<see cref="HangUp"/>), so its end is never a lost link.</summary>
     internal bool HungUp => hungUp;
 
+    /// <summary>Admitted as player 2: set at admission, on this session's thread, before HELLO_ACK.</summary>
+    internal bool Guest { get; set; }
+
     /// <summary>Wi-Fi or USB carries the session, not Bluetooth.</summary>
     internal bool OnNetwork => link.Kind == LinkKind.Network;
+
+    /// <summary>The session came through the relay.</summary>
+    internal bool Remote => link is RelayLink;
 
     /// <summary>The laptop address a network link came in on; null on Bluetooth.</summary>
     internal System.Net.IPAddress? LocalAddress => (link as Edgepad.Network.NetworkLink)?.LocalAddress;
@@ -150,6 +160,27 @@ internal sealed partial class Session(
     /// tray offers Restart as administrator while it holds.
     /// </summary>
     public static event Action<bool>? InputBlocked;
+
+    /// <summary>
+    /// Player 2's whole session: told it is a guest and whether a pad can be made, then nothing but what
+    /// <see cref="GuestGate"/> lets through. No state, clipboard, watches, macros or files are set up for it.
+    /// </summary>
+    private void RunGuest()
+    {
+        Send(new Text((byte)TextKind.Role, "guest"));
+        dispatcher.PadStatusReply = status => Send(new Text((byte)TextKind.PadStatus, status));
+        Send(new Text((byte)TextKind.PadStatus, pad.Probe()));
+        using var silence = new SilenceWatch(SilenceWatch.PhoneSilence, () => { Log.Write($"Session with {address} ended: no frame for 30 s"); Dispose(); }, every: TimeSpan.FromSeconds(5));
+        while (true)
+        {
+            var frame = frames.ReadFrame();
+            silence.Touch();
+            if (!GuestGate.Handle(frame, dispatcher, Send))
+            {
+                guestDropped++;
+            }
+        }
+    }
 
     public void Run()
     {
@@ -168,7 +199,14 @@ internal sealed partial class Session(
                 pin,
                 askTrust,
                 () => onAdmitted(this),
-                onStatus,
+                // The status line is the connected phone's; a guest never changes it.
+                status =>
+                {
+                    if (!Guest)
+                    {
+                        onStatus(status);
+                    }
+                },
                 Log.Write,
                 Dispose,
                 ended.Token,
@@ -189,6 +227,12 @@ internal sealed partial class Session(
             if (outcome == HandshakeOutcome.Media)
             {
                 RunMedia(live!, stream);
+                return;
+            }
+
+            if (Guest)
+            {
+                RunGuest();
                 return;
             }
 
@@ -284,9 +328,9 @@ internal sealed partial class Session(
                     Log.Write($"Pointer frames from {address} over {link.Kind}: {cadence}");
                 }
 
-                if (dispatcher.Dropped > 0 || injector.RefusedBatches > 0)
+                if (dispatcher.Dropped + guestDropped > 0 || injector.RefusedBatches > 0)
                 {
-                    Log.Write($"Session with {address}: {dispatcher.Dropped} frames dropped, "
+                    Log.Write($"Session with {address}: {dispatcher.Dropped + guestDropped} frames dropped, "
                         + $"{injector.RefusedBatches} input batches refused by Windows (an elevated window had focus?)");
                 }
             }

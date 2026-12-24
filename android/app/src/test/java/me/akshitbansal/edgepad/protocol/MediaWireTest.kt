@@ -16,7 +16,8 @@ class MediaWireTest {
     private val lines =
         fixture()
             .readLines()
-            .filter { it.isNotBlank() && !it.startsWith("#") }
+            // The phone's reader takes a sink's STATE together with the code that handles one.
+            .filter { it.isNotBlank() && !it.startsWith("#") && !it.startsWith("SINK") }
 
     @Test
     fun roundTripsTheGoldenBytes() {

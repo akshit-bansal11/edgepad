@@ -22,6 +22,9 @@ internal sealed class LinuxServer : IDisposable
 
     private readonly Action<LaptopStatus> onStatus;
     private readonly SessionHost host;
+
+    // "Second phone joins as player 2", off by default.
+    private readonly GuestSetting guest = GuestSetting.In(Xdg.ConfigFolder);
     private readonly CancellationTokenSource stopping = new();
 
     // The unique bus name (":1.42") of the bluetoothd the profile is registered with; null while there is none.
@@ -35,7 +38,7 @@ internal sealed class LinuxServer : IDisposable
     public LinuxServer(TrustStore trust, PinStore pin, Func<string, CancellationToken, bool> askTrust, LinkIdentity identity, Action<LaptopStatus> onStatus)
     {
         this.onStatus = onStatus;
-        host = new SessionHost(trust, pin, askTrust, identity, onStatus, OnSessionEnded);
+        host = new SessionHost(trust, pin, askTrust, identity, onStatus, OnSessionEnded, () => guest.Enabled);
     }
 
     public void Start() => serving = Task.Run(() => ServeAsync(stopping.Token));
@@ -293,6 +296,22 @@ internal sealed class LinuxServer : IDisposable
 
     /// <summary>The connected phone's name, or empty.</summary>
     public string ConnectedPhone => host.ConnectedPhone;
+
+    /// <summary>Whether a second phone joins as player 2.</summary>
+    public bool GuestOn => guest.Enabled;
+
+    /// <summary>Turns the second-player switch over; off ends the guest. False means only that it will not survive a restart.</summary>
+    public bool FlipGuest()
+    {
+        // The setting first: an admission that ran before it is found by EndGuest, one after it reads it.
+        var saved = guest.Set(!guest.Enabled);
+        if (!guest.Enabled)
+        {
+            host.EndGuest();
+        }
+
+        return saved;
+    }
 
     /// <summary>Hangs up on every phone and refuses new connections for <paramref name="quiet"/>.</summary>
     public void HangUp(TimeSpan quiet) => host.HangUp(quiet);

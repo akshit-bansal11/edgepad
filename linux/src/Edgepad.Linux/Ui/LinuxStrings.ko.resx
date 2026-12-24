@@ -714,6 +714,9 @@
   <data name="Menu_Wake" xml:space="preserve">
     <value>휴대폰으로 이 노트북을 절전 모드에서 깨우기</value>
   </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>두 번째 휴대폰은 플레이어 2로 참여</value>
+  </data>
   <data name="Wake_Off" xml:space="preserve">
     <value>{0}의 Wake-on-LAN이 꺼져 있습니다. 켜려면 터미널에서 다음을 실행하세요: {1}</value>
   </data>

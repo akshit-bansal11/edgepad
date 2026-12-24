@@ -714,6 +714,9 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Menu_Wake" xml:space="preserve">
     <value>Pozwól telefonowi budzić ten laptop z uśpienia</value>
   </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>Drugi telefon dołącza jako gracz 2</value>
+  </data>
   <data name="Wake_Off" xml:space="preserve">
     <value>Wake-on-LAN jest wyłączone dla {0}. Aby je włączyć, uruchom w terminalu: {1}</value>
   </data>

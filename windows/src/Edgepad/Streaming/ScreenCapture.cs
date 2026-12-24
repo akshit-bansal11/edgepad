@@ -171,7 +171,7 @@ internal sealed class ScreenCapture : IDisposable
 
     [DllImport("d3d11.dll", PreserveSig = false)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern void D3D11CreateDevice(nint adapter, int driverType, nint software, uint flags, nint levels, uint levelCount, uint sdkVersion, out nint device, nint level, nint context);
+    internal static extern void D3D11CreateDevice(nint adapter, int driverType, nint software, uint flags, nint levels, uint levelCount, uint sdkVersion, out nint device, nint level, nint context);
 
     [DllImport("d3d11.dll", PreserveSig = false)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]

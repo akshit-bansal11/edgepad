@@ -79,6 +79,20 @@ internal sealed class PairedLinks
     /// <summary>How long a pairing with no device id may go unused before <see cref="SweepIfDue"/> removes it.</summary>
     public static readonly TimeSpan MaxIdle = TimeSpan.FromDays(30);
 
+    /// <summary>
+    /// Run after anything that may have added or removed a pairing, outside the lock and on the caller's thread, so
+    /// whatever holds something open for a phone can let go at once.
+    /// </summary>
+    public Action? Changed { get; set; }
+
+    // After the method that took the lock has returned, so the listener may ask this class again.
+    private T Told<T>(T result)
+    {
+        Changed?.Invoke();
+        return result;
+    }
+
+
     /// <param name="legacyPath">
     /// Where 5.2.9 kept the pairings (<c>paired-links.txt</c>); <see cref="FileName"/> is kept in the same folder.
     /// </param>
@@ -187,7 +201,9 @@ internal sealed class PairedLinks
     /// forgotten since <paramref name="since"/> was read from <see cref="Generation"/>; the caller tells the last
     /// from the others by <see cref="Generation"/>.
     /// </summary>
-    public bool Add(string idHex, byte[] key, string name, int? since = null)
+    public bool Add(string idHex, byte[] key, string name, int? since = null) => Told(AddPairing(idHex, key, name, since));
+
+    private bool AddPairing(string idHex, byte[] key, string name, int? since)
     {
         if (key.Length != KeyLength)
         {
@@ -238,7 +254,9 @@ internal sealed class PairedLinks
     /// nothing was removed, the id is not well formed, the pairing is gone, or the file cannot be read or written.
     /// Never moves <see cref="Generation"/>: a pairing under way with another phone is not this one's to stop.
     /// </summary>
-    public IReadOnlyList<(string Id, string Name)> SetDeviceId(string idHex, string deviceId)
+    public IReadOnlyList<(string Id, string Name)> SetDeviceId(string idHex, string deviceId) => Told(KeepDeviceId(idHex, deviceId));
+
+    private IReadOnlyList<(string Id, string Name)> KeepDeviceId(string idHex, string deviceId)
     {
         if (!IsDeviceId(deviceId))
         {
@@ -315,7 +333,9 @@ internal sealed class PairedLinks
     /// Runs at most once a day; returns the pairings removed, for the caller to take out of the trust file
     /// too. Each removal is logged by name only. Never moves <see cref="Generation"/>.
     /// </summary>
-    public IReadOnlyList<(string Id, string Name)> SweepIfDue(Func<string, DateTimeOffset?> lastConnected)
+    public IReadOnlyList<(string Id, string Name)> SweepIfDue(Func<string, DateTimeOffset?> lastConnected) => Told(Sweep(lastConnected));
+
+    private IReadOnlyList<(string Id, string Name)> Sweep(Func<string, DateTimeOffset?> lastConnected)
     {
         lock (gate)
         {
@@ -368,7 +388,9 @@ internal sealed class PairedLinks
     /// Forgets one phone's pairing and keeps the others. True when it is gone or was never there; false when the file
     /// could not be read or rewritten. Moves <see cref="Generation"/> on, as <see cref="Forget"/> does.
     /// </summary>
-    public bool ForgetOne(string idHex)
+    public bool ForgetOne(string idHex) => Told(ForgetPairing(idHex));
+
+    private bool ForgetPairing(string idHex)
     {
         lock (gate)
         {
@@ -433,7 +455,9 @@ internal sealed class PairedLinks
     /// True when every pairing is gone: both files (this one and 5.2.9's) deleted or, failing that, emptied. False when
     /// neither worked for one of them; every phone is then refused for this run, as for an unreadable file.
     /// </summary>
-    public bool Forget()
+    public bool Forget() => Told(ForgetPairings());
+
+    private bool ForgetPairings()
     {
         lock (gate)
         {

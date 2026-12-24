@@ -262,9 +262,14 @@ class GamepadLayoutTest {
         assertEquals(xbox, GamepadLayout.forStatus(xbox, null))
         for (status in listOf(PadStatus.NO_DRIVER, PadStatus.ATTACH_FAILED)) {
             assertEquals("Xbox keys", GamepadLayout.forStatus(xbox, status).name)
+            assertEquals(xbox, GamepadLayout.forStatus(xbox, status, guest = true))
         }
         val platformer = GamepadLayout.presets.first { it.name == "Platformer" }
         assertEquals(platformer, GamepadLayout.forStatus(platformer, PadStatus.NO_DRIVER))
+        // Player 2 is never on keys, saved or offered, whatever the driver says.
+        assertEquals(xbox, GamepadLayout.forStatus(platformer, PadStatus.READY, guest = true))
+        assertEquals(listOf(xbox.name), GamepadLayout.offered(GamepadLayout.presets, guest = true))
+        assertEquals(GamepadLayout.presets.size, GamepadLayout.offered(GamepadLayout.presets, guest = false).size)
     }
 
     @Test

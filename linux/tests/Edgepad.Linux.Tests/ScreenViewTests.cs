@@ -109,7 +109,7 @@ public sealed class ScreenViewTests
     public void TheCaptureArgumentsHoldTheCheckedNumbersAndADelimiterPerUnit()
     {
         var args = string.Join(' ', FfmpegTool.CaptureArguments(
-            new FfmpegEncoder("h264_vaapi", "/dev/dri/renderD128"), ":0", new Rectangle(1920, 0, 2560, 1440), (1920, 1080), 6_000_000));
+            new FfmpegEncoder("h264_vaapi", "/dev/dri/renderD128"), ":0", new Rectangle(1920, 0, 2560, 1440), (1920, 1080), 6_000_000, 30));
 
         Assert.Equal(
             "-hide_banner -nostdin -loglevel error -vaapi_device /dev/dri/renderD128 -f x11grab -framerate 30 -video_size 2560x1440 -i :0+1920,0 "
@@ -122,7 +122,7 @@ public sealed class ScreenViewTests
     public void NvencHoldsNoPictureBackAndUploadsNothing()
     {
         var args = string.Join(' ', FfmpegTool.CaptureArguments(
-            new FfmpegEncoder("h264_nvenc", null), ":1", new Rectangle(0, 0, 1280, 700), (1280, 700), 1_500_000));
+            new FfmpegEncoder("h264_nvenc", null), ":1", new Rectangle(0, 0, 1280, 700), (1280, 700), 1_500_000, 30));
 
         Assert.Contains("-rc cbr -delay 0 -zerolatency 1", args, StringComparison.Ordinal);
         Assert.Contains("-profile:v baseline ", args, StringComparison.Ordinal);
@@ -133,22 +133,51 @@ public sealed class ScreenViewTests
     }
 
     [Fact]
-    public void AnyMappedWindowAboveTheBarThatCoversItHidesIt()
+    public void AWindowOverStopOrMostOfTheBarHidesIt()
+    {
+        var box = new Rectangle(800, 36, 300, 50);
+        var stop = new Rectangle(1020, 45, 70, 32);
+        var bar = new StackedWindow(2, true, box);
+
+        bool Hidden(Rectangle above, bool viewable = true) =>
+            X11.Covered([bar, new StackedWindow(3, viewable, above)], 2, box, stop, 0);
+
+        Assert.True(Hidden(new Rectangle(0, 0, 1920, 1080)));
+        Assert.False(Hidden(new Rectangle(0, 0, 1920, 1080), viewable: false));
+        Assert.True(Hidden(new Rectangle(1089, 76, 10, 10)));
+        Assert.False(Hidden(new Rectangle(1090, 77, 100, 100)));
+        Assert.True(Hidden(new Rectangle(800, 36, 151, 50)));
+        Assert.False(Hidden(new Rectangle(800, 36, 150, 50)));
+        Assert.False(Hidden(new Rectangle(0, 0, 900, 400)));
+    }
+
+    [Fact]
+    public void WindowsBelowTheBarAndTheAnnotationLayerHideNothing()
     {
         var screen = new Rectangle(0, 0, 1920, 1080);
         var box = new Rectangle(800, 36, 300, 50);
+        var stop = new Rectangle(1020, 45, 70, 32);
         var bar = new StackedWindow(2, true, box);
-        var below = new StackedWindow(1, true, screen);
-        var menu = new StackedWindow(3, true, new Rectangle(0, 0, 900, 400));
-        var fullScreen = new StackedWindow(4, true, screen);
-        var overlay = new StackedWindow(5, true, screen);
+        var other = new StackedWindow(5, true, screen);
 
-        Assert.False(X11.Covered([below, bar, menu], 2, box, 0));
-        Assert.True(X11.Covered([below, bar, menu, fullScreen], 2, box, 5));
-        Assert.False(X11.Covered([bar, fullScreen with { Viewable = false }], 2, box, 0));
-        Assert.False(X11.Covered([bar, overlay], 2, box, 5));
-        Assert.True(X11.Covered([bar, overlay], 2, box, 0));
-        Assert.True(X11.Covered([below, menu], 2, box, 0));
+        Assert.False(X11.Covered([other, bar], 2, box, stop, 0));
+        Assert.False(X11.Covered([bar, other], 2, box, stop, 5));
+        Assert.True(X11.Covered([bar, other], 2, box, stop, 0));
+        Assert.True(X11.Covered([other], 2, box, stop, 0));
+    }
+
+    [Fact]
+    public void ASecondStartForLagWithinTwentySecondsHalvesTheRate()
+    {
+        var rate = new CaptureRate();
+        rate.RestartedForLag(1_000);
+        Assert.Equal(30, rate.Fps);
+        rate.RestartedForLag(22_000);
+        Assert.Equal(30, rate.Fps);
+        rate.RestartedForLag(42_000);
+        Assert.Equal(15, rate.Fps);
+        rate.RestartedForLag(200_000);
+        Assert.Equal(15, rate.Fps);
     }
 
     [Fact]

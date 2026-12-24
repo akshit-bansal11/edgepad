@@ -21,3 +21,25 @@ internal sealed class CaptureClock(int fps)
         return start + due;
     }
 }
+
+/// <summary>
+/// The rate one view captures at: 30 pictures a second, and 15 for the rest of the view once a second start for lag
+/// follows the first within 20 s, as a laptop that cannot keep up would otherwise start again every few seconds.
+/// </summary>
+internal sealed class CaptureRate
+{
+    private const long Window = 20_000;
+    private long? lastLag;
+
+    public int Fps { get; private set; } = FfmpegTool.Fps;
+
+    public void RestartedForLag(long nowMs)
+    {
+        if (nowMs - lastLag <= Window)
+        {
+            Fps = FfmpegTool.Fps / 2;
+        }
+
+        lastLag = nowMs;
+    }
+}

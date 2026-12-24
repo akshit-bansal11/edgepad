@@ -54,6 +54,24 @@
   <data name="Menu_CheckUpdatesNow" xml:space="preserve">
     <value>अभी अपडेट जाँचें (&amp;U)</value>
   </data>
+  <data name="Menu_Remote" xml:space="preserve">
+    <value>दूर से एक्सेस… (&amp;R)</value>
+  </data>
+  <data name="Remote_Title" xml:space="preserve">
+    <value>दूर से एक्सेस</value>
+  </data>
+  <data name="Remote_Field" xml:space="preserve">
+    <value>रिले का पता</value>
+  </data>
+  <data name="Remote_Invalid" xml:space="preserve">
+    <value>पूरा पता लिखें, https:// से लेकर अपनी कुंजी तक।</value>
+  </data>
+  <data name="Remote_Connected" xml:space="preserve">
+    <value>{0} बाहर से कनेक्ट है</value>
+  </data>
+  <data name="Remote_Show" xml:space="preserve">
+    <value>पता दिखाएँ</value>
+  </data>
   <data name="Balloon_UpToDate" xml:space="preserve">
     <value>Edgepad {0} अप-टू-डेट है।</value>
   </data>
@@ -77,6 +95,30 @@
   </data>
   <data name="Menu_Support" xml:space="preserve">
     <value>सहायता को ईमेल करें (&amp;E)</value>
+  </data>
+  <data name="Menu_Window" xml:space="preserve">
+    <value>विंडो खोलें (&amp;W)</value>
+  </data>
+  <data name="Window_NoPhone" xml:space="preserve">
+    <value>कोई फ़ोन कनेक्ट नहीं है</value>
+  </data>
+  <data name="Window_NeedsNetwork" xml:space="preserve">
+    <value>Wi-Fi या USB चाहिए</value>
+  </data>
+  <data name="Window_Waiting" xml:space="preserve">
+    <value>फ़ोन की स्क्रीन या कैमरे की प्रतीक्षा है</value>
+  </data>
+  <data name="Window_Locked" xml:space="preserve">
+    <value>फ़ोन लॉक है</value>
+  </data>
+  <data name="Window_Lost" xml:space="preserve">
+    <value>कनेक्शन टूट गया</value>
+  </data>
+  <data name="Window_NoDecoder" xml:space="preserve">
+    <value>यह लैपटॉप फ़ोन की तस्वीर नहीं दिखा सकता</value>
+  </data>
+  <data name="Window_Picture" xml:space="preserve">
+    <value>फ़ोन की तस्वीर</value>
   </data>
   <data name="Menu_Quit" xml:space="preserve">
     <value>Edgepad बंद करें (&amp;Q)</value>
@@ -977,6 +1019,9 @@
   </data>
   <data name="Menu_Wake" xml:space="preserve">
     <value>फ़ोन को इस लैपटॉप को स्लीप से जगाने दें (&amp;L)</value>
+  </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>दूसरा फ़ोन खिलाड़ी 2 के रूप में जुड़े (&amp;P)</value>
   </data>
   <data name="Wake_Explain" xml:space="preserve">
     <value>आपका फ़ोन Wi-Fi या Ethernet से इस लैपटॉप को स्लीप से जगा सकेगा। इस लैपटॉप के नेटवर्क एडैप्टर के लिए Wake on Magic Packet चालू करने के लिए Windows व्यवस्थापक अनुमति माँगेगा। इसे बंद करने पर वे पहले जैसे हो जाते हैं।</value>

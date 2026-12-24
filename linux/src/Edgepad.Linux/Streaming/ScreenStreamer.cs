@@ -172,7 +172,9 @@ internal sealed class ScreenStreamer(
         var size = (W: 0, H: 0);
         var bitrate = SendWindow.StartBitrate;
         long nextAlive = 0, lastUnit = 0, lastStart = 0;
-        var clock = new CaptureClock(FfmpegTool.Fps);
+        var rate = new CaptureRate();
+        var clock = new CaptureClock(rate.Fps);
+        var configuredFps = 0;
         var failedStarts = 0;
         bool blocked = false, live = false, delivered = false;
 
@@ -281,18 +283,18 @@ internal sealed class ScreenStreamer(
                     }
 
                     var fit = FrameFit.Fit(bounds.Width, bounds.Height, maxWidth, maxHeight);
-                    if (fit != size)
+                    if (fit != size || rate.Fps != configuredFps)
                     {
-                        size = fit;
+                        (size, configuredFps) = (fit, rate.Fps);
                         var config = new byte[5];
                         BinaryPrimitives.WriteUInt16LittleEndian(config, (ushort)size.W);
                         BinaryPrimitives.WriteUInt16LittleEndian(config.AsSpan(2), (ushort)size.H);
-                        config[4] = FfmpegTool.Fps;
+                        config[4] = (byte)rate.Fps;
                         SendRecord(MediaType.Config, config);
                     }
 
                     bitrate = window.NextBitrate(now);
-                    var arguments = FfmpegTool.CaptureArguments(offer.Encoder!, Environment.GetEnvironmentVariable("DISPLAY")!, bounds, size, bitrate);
+                    var arguments = FfmpegTool.CaptureArguments(offer.Encoder!, Environment.GetEnvironmentVariable("DISPLAY")!, bounds, size, bitrate, rate.Fps);
                     lock (childGate)
                     {
                         if (ending)
@@ -314,7 +316,7 @@ internal sealed class ScreenStreamer(
 
                     units = new AccessUnits(MediaWire.MaxLength - FrameHeader);
                     lastUnit = lastStart = Environment.TickCount64;
-                    clock = new CaptureClock(FfmpegTool.Fps);
+                    clock = new CaptureClock(rate.Fps);
                 }
 
                 // Every time round, so a view that replaced this one and ended it cannot leave touch with nowhere to go.
@@ -336,6 +338,11 @@ internal sealed class ScreenStreamer(
                     // A unit left out breaks every later one up to a key frame: start again once there is room.
                     // Too far behind the screen (acknowledgements slow, ffmpeg held back): only a new start catches up.
                     var behind = arrived - captured > MaxBehindMs && arrived - lastStart >= RestartMs;
+                    if (behind)
+                    {
+                        rate.RestartedForLag(arrived);
+                    }
+
                     if (behind || !window.CanSend || Over || !MayLeave())
                     {
                         Restart();

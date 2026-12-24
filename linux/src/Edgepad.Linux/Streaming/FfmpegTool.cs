@@ -109,12 +109,12 @@ internal static class FfmpegTool
         "-f", "lavfi", "-i", "color=size=320x240:rate=30",
         "-vf", "format=nv12" + Upload(encoder),
         "-frames:v", "3",
-        .. Encode(encoder, 2_000_000),
+        .. Encode(encoder, 2_000_000, Fps),
         "-f", "null", "-",
     ];
 
     /// <summary>The primary screen of <paramref name="display"/>, scaled to <paramref name="size"/>, as Annex B on stdout.</summary>
-    internal static IReadOnlyList<string> CaptureArguments(FfmpegEncoder encoder, string display, Rectangle screen, (int W, int H) size, int bitrate)
+    internal static IReadOnlyList<string> CaptureArguments(FfmpegEncoder encoder, string display, Rectangle screen, (int W, int H) size, int bitrate, int fps)
     {
         var matrix = size.H >= 720 ? "bt709" : "bt601";
         var colorspace = size.H >= 720 ? "bt709" : "smpte170m";
@@ -122,11 +122,11 @@ internal static class FfmpegTool
         [
             .. Common(encoder),
             "-f", "x11grab",
-            "-framerate", Number(Fps),
+            "-framerate", Number(fps),
             "-video_size", string.Create(CultureInfo.InvariantCulture, $"{screen.Width}x{screen.Height}"),
             "-i", string.Create(CultureInfo.InvariantCulture, $"{display}+{screen.X},{screen.Y}"),
             "-vf", string.Create(CultureInfo.InvariantCulture, $"scale=w={size.W}:h={size.H}:out_color_matrix={matrix}:out_range=tv,format=nv12") + Upload(encoder),
-            .. Encode(encoder, bitrate),
+            .. Encode(encoder, bitrate, fps),
             "-colorspace", colorspace, "-color_range", "tv",
             "-flush_packets", "1",
             "-f", "h264", "pipe:1",
@@ -142,12 +142,12 @@ internal static class FfmpegTool
     private static string Upload(FfmpegEncoder encoder) => encoder.Name == Vaapi ? ",hwupload" : "";
 
     // Baseline, no B-frames, a key frame every 10 s.
-    private static string[] Encode(FfmpegEncoder encoder, int bitrate) =>
+    private static string[] Encode(FfmpegEncoder encoder, int bitrate, int fps) =>
     [
         "-c:v", encoder.Name,
         "-profile:v", encoder.Name == Vaapi ? "constrained_baseline" : "baseline",
         "-bf", "0",
-        "-g", Number(Fps * 10),
+        "-g", Number(fps * 10),
         "-b:v", Number(bitrate),
         "-maxrate", Number(bitrate),
         "-bufsize", Number(bitrate / 2),

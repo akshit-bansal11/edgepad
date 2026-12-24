@@ -23,6 +23,9 @@ internal sealed class ViewingBar(string phone, Action onStop)
     private nint display;
     private Rectangle? shownOn;
 
+    // Where Stop is inside the window, in pixels; written by the UI thread, read by the sending one.
+    private volatile object? stopAt;
+
     /// <summary>Puts the bar up; faults or never completes where there is no UI.</summary>
     public Task Show() => Dispatcher.UIThread.InvokeAsync(Open).GetTask();
 
@@ -68,6 +71,16 @@ internal sealed class ViewingBar(string phone, Action onStop)
             }
         };
         made.SizeChanged += (_, _) => Move();
+        made.LayoutUpdated += (_, _) =>
+        {
+            // Both corners: a right-to-left window mirrors them.
+            if (stop.TranslatePoint(default, made) is { } a && stop.TranslatePoint(new Avalonia.Point(stop.Bounds.Width, stop.Bounds.Height), made) is { } b)
+            {
+                var scale = made.RenderScaling;
+                stopAt = Rectangle.FromLTRB(
+                    (int)(Math.Min(a.X, b.X) * scale), (int)(Math.Min(a.Y, b.Y) * scale), (int)(Math.Max(a.X, b.X) * scale), (int)(Math.Max(a.Y, b.Y) * scale));
+            }
+        };
         window = made;
         made.Show();
         if (made.TryGetPlatformHandle() is { HandleDescriptor: "XID" } handle)
@@ -106,7 +119,9 @@ internal sealed class ViewingBar(string phone, Action onStop)
         }
 
         var bar = Volatile.Read(ref id);
-        return display == 0 || bar == 0 ? default : X11.Probe(display, bar, screen, Annotator.OverlayWindow);
+        return display == 0 || bar == 0 || stopAt is not Rectangle stop
+            ? default
+            : X11.Probe(display, bar, screen, stop, Annotator.OverlayWindow);
     }
 
     /// <summary>Takes the bar down because the viewing ended; from the sending thread, after its last probe.</summary>

@@ -14,7 +14,7 @@ internal static partial class X11
     private const int InputOutput = 1;
     private const long AllDesktops = 0xFFFFFFFF;
 
-    public static BarState Probe(nint display, nuint window, Rectangle screen, nuint overlay)
+    public static BarState Probe(nint display, nuint window, Rectangle screen, Rectangle stop, nuint overlay)
     {
         if (XGetWindowAttributes(display, window, out var bar) == 0)
         {
@@ -34,16 +34,22 @@ internal static partial class X11
         _ = XTranslateCoordinates(display, window, root, 0, 0, out var left, out var top, out _);
         var exempt = overlay == 0 ? 0 : TopLevel(display, root, overlay);
         var clear = bar.MapState == Viewable
-            && !Covered(Stack(display, root), TopLevel(display, root, window), new Rectangle(left, top, bar.Width, bar.Height), exempt);
+            && !Covered(
+                Stack(display, root),
+                TopLevel(display, root, window),
+                new Rectangle(left, top, bar.Width, bar.Height),
+                new Rectangle(left + stop.X, top + stop.Y, stop.Width, stop.Height),
+                exempt);
         return new BarState(true, clear, iconic, elsewhere, screen.Contains(x, y));
     }
 
     /// <summary>
-    /// Whether a window above the bar's covers all of it: a screen locker, or a focused full-screen window, which KWin and
-    /// Xfwm stack over a window kept above. Edgepad's own see-through annotation layer does not count. True too when the
-    /// bar is not in the stack at all.
+    /// Whether one window above the bar's hides what the bar is for: any part of <paramref name="stop"/>, or more than half
+    /// of <paramref name="box"/>, as a screen locker or a focused full-screen window does (KWin and Xfwm stack that over a
+    /// window kept above). Edgepad's own see-through annotation layer does not count. True too when the bar is not in the
+    /// stack at all.
     /// </summary>
-    internal static bool Covered(IReadOnlyList<StackedWindow> stack, nuint bar, Rectangle box, nuint exempt)
+    internal static bool Covered(IReadOnlyList<StackedWindow> stack, nuint bar, Rectangle box, Rectangle stop, nuint exempt)
     {
         var at = 0;
         while (at < stack.Count && stack[at].Id != bar)
@@ -51,7 +57,10 @@ internal static partial class X11
             at++;
         }
 
-        return at == stack.Count || stack.Skip(at + 1).Any(w => w.Viewable && w.Id != exempt && w.Box.Contains(box));
+        return at == stack.Count || stack.Skip(at + 1).Any(w => w.Viewable && w.Id != exempt
+            && (w.Box.IntersectsWith(stop) || Area(Rectangle.Intersect(w.Box, box)) * 2 > Area(box)));
+
+        static long Area(Rectangle r) => (long)r.Width * r.Height;
     }
 
     /// <summary>Puts the pointer at this pixel of the whole X screen.</summary>

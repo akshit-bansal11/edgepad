@@ -10,6 +10,7 @@ using Edgepad.Network;
 using Edgepad.Notify;
 using Edgepad.Power;
 using Edgepad.Startup;
+using Edgepad.Streaming;
 using Edgepad.Transfer;
 using Edgepad.Trust;
 using Edgepad.Ui;
@@ -33,6 +34,8 @@ internal sealed partial class TrayContext
         dropCircleSetting = DropCircleSetting.In(pin.Folder);
         sendMenuSetting = ShellMenu.SettingIn(pin.Folder);
         wakeSetting = WakeSetting.In(pin.Folder);
+        relaySetting = RelaySetting.In(pin.Folder, new DpapiKeyProtector());
+        guestSetting = GuestSetting.In(pin.Folder);
         dragWatch = new DragWatch(SendDropped);
         updateSetting = UpdateSetting.ForCurrentUser(pin.Folder);
         updateChoice = new UpdateChoice(Path.Combine(pin.Folder, "update-choice.txt"));
@@ -128,6 +131,8 @@ internal sealed partial class TrayContext
         connectionsMenu.Items.Add(securityRow);
         connectionsMenu.Items.Add(qrPairRow);
         connectionsMenu.Items.Add(wakeRow);
+        connectionsMenu.Items.Add(remoteRow);
+        connectionsMenu.Items.Add(guestRow);
         connectionsGroup.DropDown = connectionsMenu;
         connectionsMenu.Opening += (_, _) => connectionsMenu.Restyle();
 
@@ -160,6 +165,11 @@ internal sealed partial class TrayContext
         menu.Items.Add(connectionsGroup);
         menu.Items.Add(integrationsGroup);
         menu.Items.Add(settingsRow);
+        menu.Items.Add(Row(Strings.Menu_Window, Icons.Smartphone, () =>
+        {
+            PhoneViewer.Lift();
+            DesktopWindow.Open(activate: true);
+        }));
         menu.Items.Add(new MenuSeparator());
         menu.Items.Add(Row(Strings.Menu_Quit, Icons.Close, QuitFromMenu));
 
@@ -170,6 +180,7 @@ internal sealed partial class TrayContext
             dropCircleRow.Checked = dropCircleSetting.Enabled;
             sendMenuRow.Checked = sendMenuSetting.Enabled;
             wakeRow.Checked = wakeSetting.Enabled;
+            guestRow.Checked = guestSetting.Enabled;
             transfersRow.Available = toast?.CanReveal == true;
             developerRow.Checked = integrations.Settings.Flag(IntegrationSettings.Developer);
             securityRow.Hint = SecurityWindow.LevelName(pin.Level);
@@ -266,7 +277,9 @@ internal sealed partial class TrayContext
             onTransferPaused: OnTransferPaused,
             notify: new NotifyHooks(() => phoneNotifySetting.Enabled, phoneToast.Show, () => laptopNotifySetting.Enabled && WindowsNotificationMonitor.Offered),
             wakeOn: () => wakeSetting.Enabled,
-            onFolder: folder => PostReceiveEnd(() => OnFolderAnnounced(folder)));
+            onFolder: folder => PostReceiveEnd(() => OnFolderAnnounced(folder)),
+            relayAddress: () => relay?.AddressText ?? "",
+            takesGuest: () => guestSetting.Enabled);
         AskNotificationAccessAtStart();
 
         // A paused batch held between files would wait out its cap when the phone is gone; ending it is what the session ending does.
@@ -321,11 +334,19 @@ internal sealed partial class TrayContext
             host.Accept,
             name => SetStatus(LaptopStatus.Paired(name)),
             () => host.IsRefusing);
+
+        // Off, and connecting nowhere, until the owner has typed a relay address. It hands phones to the same host.
+        relay = new RelayHost(identity, pairedLinks, host.Accept, () => host.IsRefusing, address => trust.Connections.Record(address, DateTimeOffset.UtcNow), Log.Write);
+        pairedLinks.Changed = relay.Reconcile;
+        relay.Away = ShowAway;
+        relay.Use(relaySetting.Load());
+        remoteRow.Click += (_, _) => ChangeRemote();
         pairPhoneRow.Click += (_, _) => PairPhoneWindow.Open(network);
         qrSetting = QrSetting.In(pin.Folder);
         network.Qr.Allowed = qrSetting.Enabled;
         qrPairRow.Click += (_, _) => SaveQrPairing(qrPairRow.Checked);
         wakeRow.Click += (_, _) => ToggleWake(wakeRow.Checked);
+        guestRow.Click += (_, _) => SaveGuest(guestRow.Checked);
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
 
         // An update is a new exe with no rule. Held before the first listen, or Windows' own alert would come first.

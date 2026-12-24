@@ -714,6 +714,9 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Menu_Wake" xml:space="preserve">
     <value>Permitir que o telefone desperte este notebook</value>
   </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>O segundo telefone entra como jogador 2</value>
+  </data>
   <data name="Wake_Off" xml:space="preserve">
     <value>O Wake-on-LAN está desativado em {0}. Para ativar, execute isto em um terminal: {1}</value>
   </data>

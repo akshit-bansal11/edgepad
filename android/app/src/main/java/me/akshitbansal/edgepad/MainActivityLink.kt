@@ -107,6 +107,12 @@ internal fun MainActivity.linkConnected(laptop: Laptop) {
     }
 }
 
+/** Whether what this link says of the wake address is kept: only Wi-Fi's, and not from a laptop reached from away. */
+internal fun keepsWakeAddress(
+    kind: Transport,
+    relayed: Boolean,
+): Boolean = kind == Transport.WIFI && !relayed
+
 internal fun MainActivity.linkFrame(
     laptop: Laptop,
     frame: Frame,
@@ -129,8 +135,9 @@ internal fun MainActivity.linkFrame(
     }
     // The address to wake a laptop by is kept only from one reached over Wi-Fi that names wake: over USB it is the
     // tether adapter's, which nothing wakes. A TEXT 9 without wake takes it away again.
+    // Through the relay the laptop sends none, so what was saved at home stays.
     val wakeNews = frame is Frame.Text && (frame.kind == TextKind.MAC_ADDRESS.id || frame.kind == TextKind.FEATURES.id)
-    if (wakeNews && laptop.kind == Transport.WIFI) {
+    if (wakeNews && keepsWakeAddress(laptop.kind, relayed = laptop.link?.relayDial != null)) {
         val mac = if (Feature.WAKE in laptop.state.features) laptop.state.mac.orEmpty() else ""
         saved = saved.map { if (it.id == laptop.target.key) it.copy(mac = mac) else it }
     }
@@ -147,6 +154,8 @@ internal fun MainActivity.linkFrame(
     // The widget and the lock screen follow what plays; both skip a redraw that would show the same thing.
     val titled = frame is Frame.Text && (frame.kind == TextKind.NOW_PLAYING.id || frame.kind == TextKind.APP.id)
     if (titled || (frame is Frame.StateReport && frame.control == ControlId.MEDIA_POSITION.id)) nowPlayingChanged()
+    // Admitted as player 2: straight to the gamepad, which goTo keeps it on.
+    if (frame is Frame.Text && frame.kind == TextKind.ROLE.id && state.guest) goTo(Screen.GAMEPAD)
     if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) syncForegroundWatch()
     if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) developerReported()
     if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) syncDashWatch()
@@ -200,7 +209,7 @@ internal fun MainActivity.linkFrame(
     if (frame is Frame.Text && frame.kind == TextKind.PAD_STATUS.id) {
         gamepad?.setStatus(state.padStatus)
         // A laptop with no controller driver gets the keyboard preset; the screen is rebuilt once, not each time.
-        val wanted = GamepadLayout.forStatus(gamepads.current, state.padStatus).name
+        val wanted = GamepadLayout.forStatus(gamepads.current, state.padStatus, state.guest).name
         if (screen == Screen.GAMEPAD && wanted != playedLayout) goTo(Screen.GAMEPAD)
     }
     // The macro grid is handed what changed rather than built again, which would throw away where

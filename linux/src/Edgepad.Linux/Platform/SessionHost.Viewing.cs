@@ -15,9 +15,9 @@ internal sealed partial class SessionHost
         {
             _ = awaiting.Remove(socket);
             live = connected;
-            if (live is null
-                || !string.Equals(admission.CurrentAddress, socket.Address, StringComparison.OrdinalIgnoreCase)
-                || !string.Equals(live.Address, socket.Address, StringComparison.OrdinalIgnoreCase))
+
+            // Primary is never the guest, so a socket from player 2's phone attaches to nothing.
+            if (live is null || !ReferenceEquals(admission.Primary(socket.Address), live))
             {
                 return null;
             }

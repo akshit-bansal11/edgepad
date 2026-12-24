@@ -77,7 +77,7 @@ internal sealed partial class ScreenStreamer(
                 }
                 else
                 {
-                    throw new InvalidDataException("A viewer sent a second REQUEST");
+                    throw new InvalidDataException("A viewer sent a second REQUEST or a STATE");
                 }
             }
         }
