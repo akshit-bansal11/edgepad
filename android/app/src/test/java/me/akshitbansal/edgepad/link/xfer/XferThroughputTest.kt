@@ -151,7 +151,7 @@ class XferThroughputTest {
         return ends
     }
 
-    private class Store(
+    internal class Store(
         val parts: File,
         val dest: File,
     ) : XferStore {

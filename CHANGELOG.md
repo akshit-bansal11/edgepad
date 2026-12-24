@@ -13,6 +13,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 ### Changed
 
 - **File transfers on Wi-Fi and USB no longer wait on a fixed pace**, cost less processor time, and send a batch of files over one connection.
+- **Files from the laptop to the phone on Wi-Fi and USB now use the second connection**, so they arrive much faster, also from a laptop that has not been updated.
 
 ### Fixed
 

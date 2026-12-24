@@ -39,7 +39,8 @@ import kotlin.concurrent.withLock
  * @param bigFiles True while `bigfiles` is in force with the laptop: both ends named it.
  * @param onDirect True while the transfer socket, broken or not, is the direct link's.
  * @param leaveDirect Moves off the direct link, to the router's transfer socket when one opens; `slow` when it is up
- * and under [DIRECT_FLOOR_BYTES_PER_MS], else it broke. [onDirect] is false when it returns. On the sending thread.
+ * and under [DIRECT_FLOOR_BYTES_PER_MS], else it broke. True once it has, and [onDirect] is then false; false when a
+ * slow link is kept because the laptop is sending on it. On the sending thread.
  */
 class XferSender(
     private val write: (Frame) -> Unit,
@@ -58,7 +59,7 @@ class XferSender(
     private val keepAliveMs: Long = XferLimits.KEEP_ALIVE_MS,
     private val writeBulk: ((ByteArray, Int) -> Unit)? = null,
     private val onDirect: () -> Boolean = { false },
-    private val leaveDirect: (slow: Boolean) -> Unit = {},
+    private val leaveDirect: (slow: Boolean) -> Boolean = { true },
 ) {
     // The unpaced batches sent on the direct link: their bytes and the time they took. The sending thread's own.
     private var directBytes = 0L
@@ -430,9 +431,10 @@ class XferSender(
         if (!onDirect()) return
         val slow = directMs >= DIRECT_PROOF_MS && directBytes < directMs * DIRECT_FLOOR_BYTES_PER_MS
         if (!slow && onBulkSocket()) return
-        leaveDirect(slow)
+        val left = leaveDirect(slow)
         directBytes = 0
         directMs = 0
+        if (!left) return
         // What the old socket held is gone: a short answer to END is a gap now, not bytes still queued.
         guard.withLock { reported = sentTo }
     }

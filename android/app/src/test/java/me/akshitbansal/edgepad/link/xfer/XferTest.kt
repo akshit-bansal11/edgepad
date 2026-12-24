@@ -1012,12 +1012,17 @@ class XferTest {
     @Test
     fun aSlowDirectLinkIsLeft() = leavesDirect(batchMs = 6_000, slow = true)
 
+    @Test
+    fun aSlowDirectLinkTheLaptopSendsOnIsKeptAndTheFileArrives() =
+        leavesDirect(batchMs = 6_000, slow = true, keeps = true)
+
     // A file of four batches on a direct link that breaks, drops the END or is slow; after [leaveDirect] it is whole.
     private fun leavesDirect(
         breakAt: Int = -1,
         batchMs: Long = 0,
         loseEnd: Boolean = false,
         slow: Boolean = false,
+        keeps: Boolean = false,
     ) {
         val data = bytes(FrameCodec.MAX_XFER_CHUNK_BYTES * 254 * 4)
         val receiver = receiver(onStatus = ::answer)
@@ -1046,8 +1051,11 @@ class XferTest {
                 onDirect = { direct },
                 leaveDirect = {
                     left += it
-                    direct = false
-                    up = true
+                    if (!keeps) {
+                        direct = false
+                        up = true
+                    }
+                    !keeps
                 },
             )
         replyTo = sender
@@ -1055,7 +1063,8 @@ class XferTest {
         assertEquals(XferCode.SAVED, sender.send({ data.inputStream() }, "d.bin", data.size.toLong(), 1))
 
         assertArrayEquals(data, File(dest, "d.bin").readBytes())
-        assertEquals(listOf(slow), left)
+        // A link that is kept is measured afresh, so it may be offered for leaving again.
+        assertEquals(listOf(slow), if (keeps) left.distinct() else left)
     }
 
     // A file sent by hand, frame by frame, with its true digest.

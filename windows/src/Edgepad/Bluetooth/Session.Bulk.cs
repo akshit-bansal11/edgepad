@@ -246,24 +246,35 @@ internal sealed partial class Session
         clipboardSync?.SendNow(BlobKind.ClipText, System.Text.Encoding.UTF8.GetBytes(text)) == true;
 
     // Everything this laptop says about a file goes down the transfer socket while one is attached, else the control one.
-    private void SendTransfer(Frame frame) => TransferStream().Send(frame);
+    // Locks: watchGate only guards who owns the transfer socket and a FrameStream's SendGate only orders its writes;
+    // neither is held while the other is taken, and watchGate is never held across a write.
+    private void SendTransfer(Frame frame) => OnTransferStream(to => to.Send(frame));
 
     // A batch of chunks, the way SendTransfer goes.
-    private void SendTransferBytes(ReadOnlyMemory<byte> bytes) => TransferStream().SendRaw(bytes.Span);
+    private void SendTransferBytes(ReadOnlyMemory<byte> bytes) => OnTransferStream(to => to.SendRaw(bytes.Span));
 
+    // The socket attached now is looked up for each write, so one that replaced a dead one takes over a running send.
     // The control read thread answers on its own link and never writes to the transfer socket: a write to a dead one blocks,
-    // and that thread is the one that answers PING.
-    private FrameStream TransferStream()
+    // and that thread is the one that answers PING. watchGate is let go before the write.
+    private void OnTransferStream(Action<FrameStream> write)
     {
-        if (Environment.CurrentManagedThreadId == readThread)
+        Session? bulk = null;
+        if (Environment.CurrentManagedThreadId != readThread)
         {
-            return frames;
+            lock (watchGate)
+            {
+                bulk = bulkOwner;
+            }
         }
 
-        lock (watchGate)
-        {
-            return bulkOwner is { bulkLive: true } bulk ? bulk.frames : frames;
-        }
+        BulkFallback.Send(bulk is { bulkLive: true } ? bulk.frames : null, frames, write, () => DropBulk(bulk!));
+    }
+
+    // A transfer socket that would not take a write: no more goes on it, and closing it ends its read loop.
+    private static void DropBulk(Session bulk)
+    {
+        bulk.bulkLive = false;
+        bulk.Dispose();
     }
 
     private bool OnBulkSocket()

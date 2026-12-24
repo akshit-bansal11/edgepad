@@ -391,6 +391,26 @@ final class SessionTests: SessionTestCase {
             session.attachBulk(address: phone, version: ProtocolConstants.version, transport: FakeTransport()))
     }
 
+    func testAFrameTheTransferSocketWillNotTakeGoesOnTheControlLink() {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        dispatcher.transfers = TransferReceiver(
+            destination: root.appendingPathComponent("saved").path,
+            partialFolder: root.appendingPathComponent("partial").path,
+            background: { $0() }, foreground: { $0() })
+        let session = connectedSession()
+        let socket = FakeTransport()
+        _ = session.attachBulk(address: phone, version: ProtocolConstants.version, transport: socket)
+        socket.alive = false
+
+        session.receive(FrameCodec.encode(.xferBegin(id: 1, size: 3, name: "a.txt")))
+
+        XCTAssertTrue(socket.closed)
+        XCTAssertFalse(session.isEnded)
+        let ready = FrameCodec.encode(.xferStatus(id: 1, status: XferCode.ready.rawValue, offset: 0))
+        XCTAssertEqual(transport.sent.last, ready)
+    }
+
     func testTheSessionEndingClosesItsTransferSocket() {
         let session = connectedSession()
         let socket = FakeTransport()
