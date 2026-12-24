@@ -625,6 +625,48 @@ final class TransferTests: XCTestCase {
         XCTAssertEqual(results, [.sessionEnded])
     }
 
+    func testALinkLostAfterEveryByteLeavesOnlyTheAnswerUnknownAndTheNextLinkIsAsked() throws {
+        let old = sender()
+        old.tellsStop = { true }
+        let new = sender()
+        var successor: TransferSender?
+        let again = SendAgain(
+            next: { _, _ in successor }, later: { [unowned self] delay, work in self.timers.append((delay, work)) })
+        let path = try file([1])
+        old.send(
+            path: path,
+            finished: again.finished(path: path, name: nil, address: "a", sender: old) { [unowned self] in
+                self.results.append($0)
+            })
+        _ = old.take(status: XferCode.ready.rawValue, id: 1, offset: 0)
+        while timers.contains(where: { $0.0 == 0 }) {
+            timers.remove(at: timers.firstIndex(where: { $0.0 == 0 })!).1()
+        }
+        old.end()
+        XCTAssertTrue(results.isEmpty)
+
+        successor = new
+        timers.removeLast().1()
+        _ = new.take(status: XferCode.saved.rawValue, id: 1, offset: 1)
+        XCTAssertEqual(results, [.saved])
+    }
+
+    func testAStopEndsTheWaitForTheNextLink() throws {
+        let old = sender()
+        old.tellsStop = { true }
+        let again = SendAgain(next: { _, _ in nil }, later: { _, _ in })
+        let path = try file([], named: "empty")
+        old.send(
+            path: path,
+            finished: again.finished(path: path, name: nil, address: "a", sender: old) { [unowned self] in
+                self.results.append($0)
+            })
+        _ = old.take(status: XferCode.ready.rawValue, id: 1, offset: 0)
+        old.end()
+        again.cancel()
+        XCTAssertEqual(results, [.cancelled])
+    }
+
     func testAFileThatCannotBeReadEndsItWriteFailed() {
         let outgoing = sender()
         outgoing.send(path: root.path + "/missing") { [unowned self] in self.results.append($0) }

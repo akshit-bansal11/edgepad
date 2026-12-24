@@ -183,7 +183,8 @@ public sealed class TransferTests : IDisposable
         var chunks = 0;
         wire = frame => frame is XferChunk && ++chunks == 4 ? throw new IOException("cut") : frame;
 
-        Assert.Throws<IOException>(() => Send(path));
+        Assert.Equal(XferCode.SessionEnded, Send(path));
+        Assert.False(sender.Unanswered);
         receiver.Dispose();
         var held = 3 * FrameCodec.MaxXferChunkBytes;
         Assert.Equal(held, new FileInfo(Path.Combine(Partial, "cut.bin.2000.part")).Length);
@@ -577,6 +578,25 @@ public sealed class TransferTests : IDisposable
 
         Assert.False(File.Exists(old));
         Assert.True(File.Exists(recent));
+    }
+
+    [Fact]
+    public void ALinkLostAfterEveryByteLeavesOnlyTheAnswerUnknownAndTheNextSendFinishesIt()
+    {
+        var data = RandomNumberGenerator.GetBytes(2000);
+        var path = Source("end.bin", data);
+        wire = frame => frame is XferEnd ? throw new IOException("cut") : frame;
+
+        Assert.Equal(XferCode.SessionEnded, Send(path));
+        Assert.True(sender.Unanswered);
+
+        tellsStop = false;
+        Assert.Equal(XferCode.SessionEnded, Send(path));
+        Assert.False(sender.Unanswered);
+
+        wire = frame => frame;
+        Assert.Equal(XferCode.Saved, Send(path));
+        Assert.Equal(data, File.ReadAllBytes(Path.Combine(Destination, "end.bin")));
     }
 
     [Fact]

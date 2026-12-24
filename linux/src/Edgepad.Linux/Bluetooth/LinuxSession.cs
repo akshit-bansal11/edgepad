@@ -67,6 +67,9 @@ internal sealed class LinuxSession : IDisposable
     private volatile TransferReceiver? receiver;
     private volatile TransferSender? fileSender;
     private volatile SendQueue? queue;
+
+    // The batch of an ended session that waits for, or sends on, its successor.
+    private static volatile SendQueue? waiting;
     private int transferId;
 
     // The transfer socket this session holds, or is about to: set when it asks, cleared when it ends. Under bulkGate.
@@ -130,6 +133,9 @@ internal sealed class LinuxSession : IDisposable
 
     /// <summary>The phone's address, as the log and the trust file name it.</summary>
     public string Address { get; }
+
+    /// <summary>The connected phone's session, which may have taken this one's place.</summary>
+    public Func<LinuxSession?>? Current { get; set; }
 
     public void Start() => thread.Start();
 
@@ -649,7 +655,33 @@ internal sealed class LinuxSession : IDisposable
             announce.Sent = true;
         }
 
-        return Task.Run(() => (XferCode?)SendFile(item, LinuxTransfers.Feed.Bytes, cancel), CancellationToken.None);
+        return Task.Run(() => (XferCode?)SendFileAgain(item, cancel), CancellationToken.None);
+    }
+
+    /// <summary><see cref="SendFile"/>, and again on the phone's next link when only its answer was lost.</summary>
+    private XferCode SendFileAgain(SendItem item, CancellationToken cancel)
+    {
+        var mine = queue;
+        try
+        {
+            return SendAgain.Run(
+                this,
+                on => (on.SendFile(item, LinuxTransfers.Feed.Bytes, cancel), on.fileSender?.Unanswered == true),
+                old =>
+                {
+                    // Stop is pressed on the new session, whose own queue does not hold this batch.
+                    waiting = mine;
+                    return Current?.Invoke() is { } now && now != old && now.Address == old.Address && now.PhoneTakesStop ? now : null;
+                },
+                cancel);
+        }
+        finally
+        {
+            if (waiting == mine)
+            {
+                waiting = null;
+            }
+        }
     }
 
     /// <summary>Sends <paramref name="item"/> to the phone and blocks until it ends; never call it on the read thread.</summary>
@@ -724,7 +756,7 @@ internal sealed class LinuxSession : IDisposable
         if (sending)
         {
             fileSender?.StopByOwner();
-            queue?.Cancel();
+            (waiting ?? queue)?.Cancel();
         }
         else
         {

@@ -197,6 +197,9 @@ internal sealed partial class Session
         return current.Send(path, id, progress, wireName, cancel);
     }
 
+    /// <summary><see cref="TransferSender.Unanswered"/> of the file last sent.</summary>
+    internal bool SendUnanswered => sender?.Unanswered == true;
+
     /// <summary>Whether the phone named FEATURE folders, so a folder may be sent and received.</summary>
     internal bool FoldersOn => dispatcher.FoldersOn;
 
@@ -229,7 +232,7 @@ internal sealed partial class Session
     /// <summary>Lets go of this end's hold on the file moving in the given direction.</summary>
     internal bool ResumeTransfer(bool sending) => sending ? sender?.Resume() == true : receiver?.Resume() == true;
 
-    private bool PhoneTakesStop => dispatcher.PhoneFeatures.Contains(Feature.XferStop);
+    internal bool PhoneTakesStop => dispatcher.PhoneFeatures.Contains(Feature.XferStop);
 
     // Ahead of the CANCELLED, on the socket it takes.
     private void SendStop(byte id)

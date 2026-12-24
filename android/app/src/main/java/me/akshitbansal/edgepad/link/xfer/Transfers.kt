@@ -66,6 +66,11 @@ object Transfers {
     @Volatile private var lastBatch: XferBatcher<SendItem>? = null
 
     @Volatile private var lastIdentity = ""
+
+    // The links as [attach] last left them, for a sending thread; and the one whose batch waits for its next link.
+    @Volatile private var linksNow = emptyList<Link>()
+
+    @Volatile private var waiting: Link? = null
     private val endReceive = Runnable { closeReceive(null, XferFailure.TIMED_OUT) }
 
     /** Brings the links in line with the laptops: a link that is gone is let go, a new connected one is taken. */
@@ -106,6 +111,7 @@ object Transfers {
             managed.heard = made::heard
             links[managed] = made
         }
+        linksNow = links.values.toList()
         // A card with failures on it may gain or lose Try again as its laptop comes and goes.
         if (lastBatch != null) progress.republish()
     }
@@ -120,6 +126,7 @@ object Transfers {
     /** The Cancel of the notification: stops whatever is moving, in either direction. */
     fun cancel() {
         for (link in links.values.toList()) link.cancel()
+        waiting?.cancel()
     }
 
     /** Whether either end holds the transfer on the card now. */
@@ -575,6 +582,8 @@ object Transfers {
 
         internal val connected: Boolean get() = link.connected
 
+        private val takesStop: Boolean get() = link.takesStop
+
         /** Any frame from the laptop, on the link's reading thread. A receiver not built yet has saved nothing. */
         internal fun heard() {
             if (receiverOnce.isInitialized()) receiver.heard()
@@ -717,6 +726,30 @@ object Transfers {
             name: String,
             size: Long,
         ): XferCode {
+            val code = sendOnce(item, name, size)
+            // ponytail: a folder's file is not asked again: the laptop names folders per session, so it would be saved
+            // twice. Lift this when its receiver finds a saved copy across sessions.
+            if (code != XferCode.SESSION_ENDED || !sender.unanswered || item.announce != null) return code
+            waiting = this
+            try {
+                return sendAgain(
+                    first = this,
+                    next = { last ->
+                        linksNow.firstOrNull { it !== last && it.identity == identity && it.connected && it.takesStop }
+                    },
+                    send = { to -> to.sendVia(item, name, size, null, batcher::cancelled) },
+                    cancelled = batcher::cancelled,
+                )
+            } finally {
+                waiting = null
+            }
+        }
+
+        private fun sendOnce(
+            item: SendItem,
+            name: String,
+            size: Long,
+        ): XferCode {
             val via = directHost(size)
             movedDirect = false
             val started = System.nanoTime()
@@ -749,6 +782,7 @@ object Transfers {
             name: String,
             size: Long,
             via: InetAddress?,
+            cancelled: () -> Boolean = batcher::cancelled,
         ): XferCode {
             val uri = item.uri
             // One second socket for a whole batch: its connect and handshake are paid once, not for every file.
@@ -769,7 +803,8 @@ object Transfers {
                     (bulk ?: link::send)(TextKind.XFER_FOLDER.frame(it.text))
                     it.sent = true
                 }
-                val result = socket?.background { sendOn(uri, name, size) } ?: sendOn(uri, name, size)
+                val result =
+                    socket?.background { sendOn(uri, name, size, cancelled) } ?: sendOn(uri, name, size, cancelled)
                 code = result
                 return result
             } finally {
@@ -804,6 +839,7 @@ object Transfers {
             uri: Uri,
             name: String,
             size: Long,
+            cancelled: () -> Boolean,
         ): XferCode {
             nextId = nextId % MAX_ID + 1
             // Not the id of the file arriving the other way: a status names only an id.
@@ -813,7 +849,7 @@ object Transfers {
                 name = name,
                 size = size,
                 id = nextId,
-                cancelled = batcher::cancelled,
+                cancelled = cancelled,
                 progress = { sent ->
                     if (!batcher.owns) return@send
                     progress.bytes(sent)

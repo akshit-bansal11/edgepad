@@ -20,8 +20,9 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Fixed
 
-- **A file that arrived is no longer reported as failed** on the laptop or the phone when the connection drops just as it finishes.
+- **A file that arrived is no longer reported as failed** on the laptop or the phone when the connection drops just as it finishes: the sender asks again once the connection is back, within a minute, and then says it was sent. This needs 5.6.1 on both ends, and does not yet cover a file of a folder sent from the phone.
 - **Try again after a lost connection no longer saves a second copy** of a file that had already arrived.
+- **A dropped connection is no longer shown as a file that could not be read** when a send was writing at that moment.
 - **A transfer you stop yourself no longer pops up as if it had failed**, on the laptop or on the phone, whichever side you stopped it from. Both need 5.6.1; with an older version on one side, a stop made on the other still shows as cancelled. A real failure still shows, and the phone still offers Try again.
 - **A folder sent with some files left out says so even with transfer notifications off.**
 - **Windows: the card for a finished transfer now closes by itself** even when the mouse is resting where it appears.

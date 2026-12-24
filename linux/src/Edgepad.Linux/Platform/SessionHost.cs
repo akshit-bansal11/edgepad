@@ -132,6 +132,7 @@ internal sealed class SessionHost(
                 },
                 OnSessionEnded,
                 LiveFor);
+            session.Current = Live;
 
             // CONTROL 15, only where this laptop can lock, and only from the connected phone: never from a candidate or a
             // replaced one still unwinding.
