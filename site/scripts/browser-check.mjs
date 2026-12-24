@@ -260,7 +260,9 @@ async function viewportShots(page, code, width) {
     );
   };
   const show = (element, block = "start") =>
-    page.evaluate(`${element}.scrollIntoView({ behavior: "instant", block: "${block}" })`);
+    page.evaluate(
+      `${element}.scrollIntoView({ behavior: "instant", block: "${block}" })`,
+    );
   if (width === 1280) {
     const desk = `document.querySelector('img[src*="setup-desk"]')`;
     await show(desk, "center");
