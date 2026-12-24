@@ -79,6 +79,12 @@ jobs:
           name: vercel-json
           path: vercel.json
 
+      # TEMPORARY: the built pages, for the before/after comparison. Removed before merge.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-out
+          path: site/out
+
       - name: Search index exists
         working-directory: site
         run: test -s out/search-index.json
