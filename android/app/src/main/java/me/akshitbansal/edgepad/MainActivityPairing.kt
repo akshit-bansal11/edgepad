@@ -199,11 +199,10 @@ internal fun MainActivity.refreshPicker() {
 
 /**
  * Where the last sweep looked and found nothing, in plain words. Shown only when no laptop is listed: a list with
- * laptops in it needs no explanation of the network, and the address stays in the log for a bug report.
+ * laptops in it needs no explanation of the network.
  */
 internal fun MainActivity.sweepStatus(): String {
     val last = sweep ?: return ""
-    Log.d("Edgepad", "Sweep: wifi=${last.wifi} usb=${last.usb}")
     val wifi = if (last.wifi != null) R.string.status_searched_wifi else R.string.status_no_wifi
     val usb = if (last.usb != null) R.string.status_searched_usb else null
     val said = getString(wifi)
