@@ -6,7 +6,7 @@ namespace Edgepad.Injection;
 /// Sends input into the user's desktop and remembers what it is holding down, so a dropped connection
 /// can never leave a key or a mouse button stuck: <see cref="Dispose"/> releases everything, whether it
 /// was pressed as a typed <see cref="Keys"/> or as a raw virtual-key code the phone named.
-/// Used from one session thread only.
+/// Used from one session thread only, but for <see cref="ReleaseButtons"/>.
 /// </summary>
 internal sealed class InputInjector : IDisposable
 {
@@ -14,6 +14,9 @@ internal sealed class InputInjector : IDisposable
 
     private readonly HashSet<Keys> heldKeys = [];
     private readonly HashSet<byte> heldButtons = [];
+
+    // The one set another thread empties (ReleaseButtons).
+    private readonly Lock buttonGate = new();
 
     /// <summary>
     /// Keys the phone is holding by raw virtual-key code, which is every key the on-screen keyboard and
@@ -47,16 +50,34 @@ internal sealed class InputInjector : IDisposable
     public void Button(byte id, bool down)
     {
         var (downFlag, upFlag) = InputBuilder.ButtonFlags(id);
-        if (down)
+        lock (buttonGate)
         {
-            heldButtons.Add(id);
-        }
-        else
-        {
-            heldButtons.Remove(id);
-        }
+            if (down)
+            {
+                heldButtons.Add(id);
+            }
+            else
+            {
+                heldButtons.Remove(id);
+            }
 
-        Send([InputBuilder.Mouse(down ? downFlag : upFlag)]);
+            Send([InputBuilder.Mouse(down ? downFlag : upFlag)]);
+        }
+    }
+
+    /// <summary>Lets go of every mouse button held. Safe from any thread, so it keeps no count of what Windows refused.</summary>
+    public void ReleaseButtons()
+    {
+        lock (buttonGate)
+        {
+            foreach (var id in heldButtons)
+            {
+                NativeInput[] batch = [InputBuilder.Mouse(InputBuilder.ButtonFlags(id).Up)];
+                _ = NativeMethods.SendInput(1, batch, InputSize);
+            }
+
+            heldButtons.Clear();
+        }
     }
 
     public void SideClick(bool back) => Send(InputBuilder.SideClick(back));
@@ -155,14 +176,17 @@ internal sealed class InputInjector : IDisposable
             Send([InputBuilder.VirtualKey(code, up: true)]);
         }
 
-        foreach (var id in heldButtons)
-        {
-            Send([InputBuilder.Mouse(InputBuilder.ButtonFlags(id).Up)]);
-        }
-
         heldKeys.Clear();
         heldCodes.Clear();
-        heldButtons.Clear();
+        lock (buttonGate)
+        {
+            foreach (var id in heldButtons)
+            {
+                Send([InputBuilder.Mouse(InputBuilder.ButtonFlags(id).Up)]);
+            }
+
+            heldButtons.Clear();
+        }
     }
 
     private void Send(NativeInput[] batch)

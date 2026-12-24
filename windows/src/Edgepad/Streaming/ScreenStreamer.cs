@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text;
 using Edgepad.Dispatch;
 using Edgepad.Net;
 using Edgepad.Protocol;
@@ -20,12 +21,13 @@ internal sealed partial class ScreenStreamer(
     SynchronizationContext ui,
     WindowsPlatform? platform,
     Action stoppedByOwner,
+    Func<bool> stopped,
+    Func<bool> replaced,
     Action close,
     CancellationToken ended)
 {
     private const int Fps = 30;
-    private const int FrameGap = 1000 / Fps;
-    private const int LockPollMs = 500;
+    private const int BlockedPollMs = 100;
     private const int AliveMs = 1000;
     private const int BarWaitMs = 5000;
     private const int LoggedFrames = 100;
@@ -34,9 +36,9 @@ internal sealed partial class ScreenStreamer(
     private const int MinAsked = 160;
     private const int MaxAsked = 4096;
     private const uint DesktopSwitchDesktop = 0x0100;
+    private const int UserObjectName = 2; // UOI_NAME
 
     private readonly SendWindow window = new();
-    private volatile bool stopAsked;
     private volatile bool keyAsked;
     private volatile bool sessionLocked;
     private volatile bool readerDone;
@@ -108,9 +110,17 @@ internal sealed partial class ScreenStreamer(
         ui.Post(
             _ =>
             {
-                bar = new ViewingBar(phone, () => stopAsked = true);
-                bar.Show();
-                shown.SetResult();
+                try
+                {
+                    bar = new ViewingBar(phone, stoppedByOwner);
+                    bar.Show();
+                    shown.SetResult();
+                }
+                catch (Exception e)
+                {
+                    // Handed to the sending thread, which ends the view: nothing is shown without the bar.
+                    shown.SetException(e);
+                }
             },
             null);
         SystemEvents.SessionSwitch += OnSwitch;
@@ -118,7 +128,12 @@ internal sealed partial class ScreenStreamer(
         {
             if (shown.Task.Wait(BarWaitMs, ended))
             {
-                Stream();
+                Stream(bar!);
+            }
+            else
+            {
+                Log.Write("The viewing bar did not show; nothing is sent");
+                TrySendState(MediaCode.Failed);
             }
         }
         catch (OperationCanceledException)
@@ -134,7 +149,7 @@ internal sealed partial class ScreenStreamer(
         finally
         {
             SystemEvents.SessionSwitch -= OnSwitch;
-            Watched(null);
+            platform?.EndView();
 
             // Posted after the one that shows it, so the bar exists by the time this runs.
             ui.Post(_ => bar?.Dismiss(), null);
@@ -144,28 +159,71 @@ internal sealed partial class ScreenStreamer(
         }
     }
 
-    private void Stream()
+    private void Stream(ViewingBar bar)
     {
         ScreenCapture? capture = null;
         H264Encoder? encoder = null;
-        var held = Array.Empty<byte>();
+        CapturedScreen? screen = null;
+        var pixels = Array.Empty<byte>();
         var nv12 = Array.Empty<byte>();
         var size = (W: 0, H: 0);
-        var (heldWidth, heldHeight) = (0, 0);
-        long capturedAt = 0, nextLockCheck = 0, nextAlive = 0, lastEncode = 0;
+        var (stride, width, height) = (0, 0, 0);
+        long arrivedAt = 0, fedStamp = 0, nextAlive = 0;
         var bitrate = SendWindow.StartBitrate;
-        bool fresh = false, wantKey = false, blocked = false, live = false;
+        bool waiting = false, again = false, wantKey = false, blocked = false, live = false;
         double copyMs = 0, convertMs = 0, encodeMs = 0;
         var timed = 0;
+        var pacer = new FramePacer(1000.0 / Fps);
+        var clock = Stopwatch.StartNew();
+
+        // The capture, the encoder and every picture go together: nothing of what was on screen is kept.
+        void Drop()
+        {
+            capture?.Dispose();
+            capture = null;
+            encoder?.Dispose();
+            encoder = null;
+            pixels = [];
+            (width, height, waiting, again, live) = (0, 0, false, false, false);
+            platform?.EndView();
+        }
+
+        void Deliver(byte[] unit, long stamp)
+        {
+            if (unit.Length > MediaWire.MaxLength - FrameHeader || !MayLeave(bar, screen))
+            {
+                // The viewer misses this one, so the next it gets must stand alone.
+                wantKey = true;
+                return;
+            }
+
+            if (!live)
+            {
+                SendState(MediaCode.Live);
+                live = true;
+            }
+
+            SendFrame(window.Sent(stamp), unit);
+            if (++timed == LoggedFrames)
+            {
+                Log.Write($"Screen stream {size.W}x{size.H}, {LoggedFrames} frames: copy {copyMs / timed:F1} ms, convert {convertMs / timed:F1} ms, encode {encodeMs / timed:F1} ms on average");
+                (copyMs, convertMs, encodeMs, timed) = (0, 0, 0, 0);
+            }
+        }
+
         try
         {
             while (!Over)
             {
                 var now = Environment.TickCount64;
-                if (stopAsked)
+                if (stopped())
                 {
-                    stoppedByOwner();
                     TrySendState(MediaCode.Stopped);
+                    return;
+                }
+
+                if (replaced())
+                {
                     return;
                 }
 
@@ -175,54 +233,47 @@ internal sealed partial class ScreenStreamer(
                     SendRecord(MediaType.Alive, []);
                 }
 
-                if (now >= nextLockCheck)
+                var monitor = Screen.PrimaryScreen;
+                CapturedScreen? current = monitor is null ? null : new CapturedScreen(monitor.DeviceName, monitor.Bounds);
+                if (current != screen)
                 {
-                    nextLockCheck = now + LockPollMs;
-                    var locked = sessionLocked || !InputDesktopOpens();
-                    if (locked && !blocked)
+                    Drop();
+                    screen = current;
+                    if (current is { } moved)
                     {
-                        // The held picture and the capture go: nothing of the desktop behind the lock is kept or sent.
-                        SendState(MediaCode.Blocked);
-                        Watched(null);
-                        capture?.Dispose();
-                        capture = null;
-                        held = [];
-                        (heldWidth, heldHeight, fresh, live) = (0, 0, false, false);
+                        ui.Post(_ => bar.Place(moved.Bounds), null);
                     }
-                    else if (!locked && blocked)
-                    {
-                        wantKey = true;
-                    }
-
-                    blocked = locked;
                 }
 
-                if (blocked)
+                if (!MayLeave(bar, screen))
                 {
-                    Thread.Sleep(LockPollMs / 5);
+                    if (!blocked)
+                    {
+                        blocked = true;
+                        SendState(MediaCode.Blocked);
+                        Drop();
+                    }
+
+                    Thread.Sleep(BlockedPollMs);
                     continue;
                 }
 
-                var monitor = Screen.PrimaryScreen;
-                capture ??= monitor is null ? null : ScreenCapture.TryStart(monitor);
-                if (monitor is null || capture is null)
+                blocked = false;
+                if ((capture ??= ScreenCapture.TryStart(monitor!)) is not { } source)
                 {
                     SendState(MediaCode.Failed);
                     return;
                 }
 
-                var copy = Stopwatch.StartNew();
-                if (capture.TryLatest(out var bgra, out var width, out var height))
+                if (source.Poll())
                 {
-                    copyMs += copy.Elapsed.TotalMilliseconds;
-                    var bytes = width * height * 4;
-                    if (held.Length != bytes)
-                    {
-                        held = new byte[bytes];
-                    }
+                    (waiting, arrivedAt) = (true, now);
+                }
 
-                    Array.Copy(bgra, held, bytes);
-                    (heldWidth, heldHeight, fresh, capturedAt) = (width, height, true, now);
+                // Every time round, so a view that replaced this one and ended it cannot leave touch with nowhere to go.
+                if (live && platform is not null)
+                {
+                    platform.ViewedScreen = screen?.Bounds;
                 }
 
                 if (keyAsked)
@@ -238,13 +289,39 @@ internal sealed partial class ScreenStreamer(
                     encoder?.SetBitrate(bitrate);
                 }
 
-                if (heldWidth == 0 || !(fresh || wantKey) || !window.CanSend || now - lastEncode < FrameGap)
+                // An output that came after its call returned: the last change of a screen that then stands still.
+                if (window.CanSend && encoder?.Collect() is { } late)
+                {
+                    again = false;
+                    Deliver(late, fedStamp);
+                }
+
+                var at = clock.Elapsed.TotalMilliseconds;
+                if (!(waiting || ((again || wantKey) && width > 0)) || !window.CanSend || !pacer.Due(at))
                 {
                     Thread.Sleep(4);
                     continue;
                 }
 
-                var fit = FrameFit.Fit(heldWidth, heldHeight, maxWidth, maxHeight);
+                // A picture sent again is as old as this sending of it, not as the change that made it.
+                var stamp = now;
+                if (waiting)
+                {
+                    waiting = false;
+                    var copy = Stopwatch.StartNew();
+                    if (source.TryCopy(out var copied, out var copiedStride, out var copiedWidth, out var copiedHeight))
+                    {
+                        (pixels, stride, width, height, stamp) = (copied, copiedStride, copiedWidth, copiedHeight, arrivedAt);
+                        copyMs += copy.Elapsed.TotalMilliseconds;
+                    }
+                }
+
+                if (width == 0)
+                {
+                    continue;
+                }
+
+                var fit = FrameFit.Fit(width, height, maxWidth, maxHeight);
                 if (encoder is null || fit != size)
                 {
                     encoder?.Dispose();
@@ -265,52 +342,36 @@ internal sealed partial class ScreenStreamer(
                     wantKey = true;
                 }
 
-                lastEncode = now;
-                var clock = Stopwatch.StartNew();
-                Nv12.FromBgra(held, heldWidth * 4, heldWidth, heldHeight, nv12, size.W, size.H);
-                convertMs += clock.Elapsed.TotalMilliseconds;
-                clock.Restart();
+                pacer.Took(at);
+                var work = Stopwatch.StartNew();
+                Nv12.FromBgra(pixels, stride, width, height, nv12, size.W, size.H);
+                convertMs += work.Elapsed.TotalMilliseconds;
+                work.Restart();
+                fedStamp = stamp;
                 var unit = encoder.Encode(nv12, now * TimeSpan.TicksPerMillisecond, wantKey);
-                encodeMs += clock.Elapsed.TotalMilliseconds;
+                encodeMs += work.Elapsed.TotalMilliseconds;
 
                 // The encoder remembers an asked key frame; a picture it gave nothing for stays to be fed again.
                 wantKey = false;
-                if (unit is null || unit.Length > MediaWire.MaxLength - FrameHeader)
+                again = unit is null;
+                if (unit is not null)
                 {
-                    continue;
-                }
-
-                fresh = false;
-                if (!live)
-                {
-                    SendState(MediaCode.Live);
-                    live = true;
-                }
-
-                Watched(monitor.Bounds);
-                SendFrame(window.Sent(capturedAt), unit);
-                if (++timed == LoggedFrames)
-                {
-                    Log.Write($"Screen stream {size.W}x{size.H}, {LoggedFrames} frames: copy {copyMs / timed:F1} ms, convert {convertMs / timed:F1} ms, encode {encodeMs / timed:F1} ms on average");
-                    (copyMs, convertMs, encodeMs, timed) = (0, 0, 0, 0);
+                    Deliver(unit, stamp);
                 }
             }
         }
         finally
         {
-            capture?.Dispose();
-            encoder?.Dispose();
+            Drop();
         }
     }
 
-    // Where the phone's POINT lands; nowhere while nothing is shown to it.
-    private void Watched(Rectangle? screen)
-    {
-        if (platform is not null)
-        {
-            platform.ViewedScreen = screen;
-        }
-    }
+    private bool MayLeave(ViewingBar bar, CapturedScreen? screen) => ViewGate.MayLeave(
+        stopped(),
+        replaced(),
+        sessionLocked || !OnDefaultDesktop(),
+        screen,
+        screen is { } shown ? ViewingBar.Probe(bar.Window, shown.Bounds) : default);
 
     private void SendFrame(uint sequence, byte[] unit)
     {
@@ -350,8 +411,8 @@ internal sealed partial class ScreenStreamer(
         }
     }
 
-    // UAC's secure desktop never reaches SessionSwitch; only this poll sees it.
-    private static bool InputDesktopOpens()
+    // UAC's secure desktop never reaches SessionSwitch; only asking sees it. The input desktop must be the user's own.
+    private static bool OnDefaultDesktop()
     {
         var desktop = OpenInputDesktop(0, false, DesktopSwitchDesktop);
         if (desktop == 0)
@@ -359,13 +420,20 @@ internal sealed partial class ScreenStreamer(
             return false;
         }
 
+        var name = new byte[64];
+        var read = GetUserObjectInformationW(desktop, UserObjectName, name, name.Length, out var needed);
         _ = CloseDesktop(desktop);
-        return true;
+        return read && Encoding.Unicode.GetString(name, 0, Math.Clamp(needed, 0, name.Length)).TrimEnd('\0') == "Default";
     }
 
     [LibraryImport("user32.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     private static partial nint OpenInputDesktop(uint flags, [MarshalAs(UnmanagedType.Bool)] bool inherit, uint access);
+
+    [LibraryImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetUserObjectInformationW(nint handle, int index, [Out] byte[] information, int length, out int needed);
 
     [LibraryImport("user32.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]

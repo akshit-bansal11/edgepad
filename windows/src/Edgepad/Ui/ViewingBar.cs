@@ -1,5 +1,7 @@
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Text;
+using Edgepad.Streaming;
 
 namespace Edgepad.Ui;
 
@@ -8,7 +10,7 @@ namespace Edgepad.Ui;
 /// keyboard, and reachable by it from the taskbar. Closing it is Stop: it never goes while the picture is still sent.
 /// Made, used and closed on the UI thread.
 /// </summary>
-internal sealed class ViewingBar : Form
+internal sealed partial class ViewingBar : Form
 {
     private static readonly CompositeFormat Watching = CompositeFormat.Parse(Strings.Viewing_Now);
 
@@ -16,6 +18,8 @@ internal sealed class ViewingBar : Form
     private readonly FlatButton stop;
     private readonly Action onStop;
     private bool dismissed;
+    private volatile nint window;
+    private Rectangle? shownOn;
 
     public ViewingBar(string phone, Action onStop)
     {
@@ -27,6 +31,8 @@ internal sealed class ViewingBar : Form
         RightToLeftLayout = Theme.IsRtl;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         ControlBox = false;
+        MinimizeBox = false;
+        MaximizeBox = false;
         TopMost = true;
         StartPosition = FormStartPosition.Manual;
         Text = watching;
@@ -40,7 +46,38 @@ internal sealed class ViewingBar : Form
         Controls.Add(stop);
     }
 
+    private const int CloakedAttribute = 14; // DWMWA_CLOAKED
+
+    /// <summary>The window, for <see cref="Probe"/> from another thread; 0 until it is made.</summary>
+    public nint Window => window;
+
     protected override bool ShowWithoutActivation => true;
+
+    /// <summary>
+    /// What Windows says of the bar, from any thread: there, not minimised, not cloaked (another virtual desktop) and on
+    /// <paramref name="screen"/>. A question Windows will not answer counts against it.
+    /// </summary>
+    public static BarState Probe(nint window, Rectangle screen)
+    {
+        if (window == 0 || !IsWindow(window) || !GetWindowRect(window, out var box))
+        {
+            return default;
+        }
+
+        var cloaked = DwmGetWindowAttribute(window, CloakedAttribute, out var cloak, sizeof(int)) < 0 || cloak != 0;
+        var middle = new Point((box.Left + box.Right) / 2, (box.Top + box.Bottom) / 2);
+        return new BarState(true, IsWindowVisible(window), IsIconic(window), cloaked, screen.Contains(middle));
+    }
+
+    /// <summary>Moves the bar to the screen now being shown.</summary>
+    public void Place(Rectangle screen)
+    {
+        shownOn = screen;
+        if (!IsDisposed)
+        {
+            Relayout();
+        }
+    }
 
     /// <summary>Takes the bar down because the viewing ended; unlike a close from the owner, it stops nothing.</summary>
     public void Dismiss()
@@ -53,6 +90,7 @@ internal sealed class ViewingBar : Form
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
+        window = Handle;
         Theme.DarkTitleBar(Handle, Palette.Current.IsDark);
     }
 
@@ -91,7 +129,40 @@ internal sealed class ViewingBar : Form
         text.Location = new Point(gap, (height - label.Height) / 2);
         stop.Bounds = new Rectangle(new Point(gap + label.Width + gap, (height - button.Height) / 2), button);
 
-        var work = Screen.PrimaryScreen?.WorkingArea ?? SystemInformation.WorkingArea;
+        var work = shownOn is { } screen ? Screen.FromRectangle(screen).WorkingArea : Screen.PrimaryScreen?.WorkingArea ?? SystemInformation.WorkingArea;
         Location = new Point(work.Left + ((work.Width - Width) / 2), work.Top + edge);
+    }
+
+    [LibraryImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool IsWindow(nint window);
+
+    [LibraryImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool IsWindowVisible(nint window);
+
+    [LibraryImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool IsIconic(nint window);
+
+    [LibraryImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetWindowRect(nint window, out Box box);
+
+    [LibraryImport("dwmapi.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static partial int DwmGetWindowAttribute(nint window, int attribute, out int value, int size);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct Box
+    {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
     }
 }

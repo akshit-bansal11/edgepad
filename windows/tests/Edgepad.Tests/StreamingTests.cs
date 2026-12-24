@@ -114,4 +114,74 @@ public sealed class StreamingTests
 
         Assert.Throws<InvalidDataException>(() => ScreenStreamer.ParseRequest(payload));
     }
+
+    private static readonly CapturedScreen Primary = new(@"\\.\DISPLAY1", new Rectangle(0, 0, 1920, 1080));
+    private static readonly BarState Seen = new(Created: true, Visible: true, Iconic: false, Cloaked: false, OnShownScreen: true);
+
+    [Fact]
+    public void AFrameLeavesOnlyWithTheBarOnTheScreenAndNothingAgainstIt()
+    {
+        Assert.True(ViewGate.MayLeave(stopped: false, replaced: false, locked: false, Primary, Seen));
+        Assert.False(ViewGate.MayLeave(stopped: true, replaced: false, locked: false, Primary, Seen));
+        Assert.False(ViewGate.MayLeave(stopped: false, replaced: true, locked: false, Primary, Seen));
+        Assert.False(ViewGate.MayLeave(stopped: false, replaced: false, locked: true, Primary, Seen));
+        Assert.False(ViewGate.MayLeave(stopped: false, replaced: false, locked: false, null, Seen));
+    }
+
+    [Theory]
+    [InlineData(false, true, false, false, true)]
+    [InlineData(true, false, false, false, true)]
+    [InlineData(true, true, true, false, true)]
+    [InlineData(true, true, false, true, true)]
+    [InlineData(true, true, false, false, false)]
+    public void ABarThatIsNotReallyThereStopsTheFrames(bool created, bool visible, bool iconic, bool cloaked, bool onScreen) =>
+        Assert.False(ViewGate.MayLeave(false, false, false, Primary, new BarState(created, visible, iconic, cloaked, onScreen)));
+
+    [Fact]
+    public void AnotherMonitorOrOtherBoundsIsAnotherScreen()
+    {
+        Assert.Equal(Primary, new CapturedScreen(@"\\.\DISPLAY1", new Rectangle(0, 0, 1920, 1080)));
+        Assert.NotEqual(Primary, Primary with { Device = @"\\.\DISPLAY2" });
+        Assert.NotEqual(Primary, Primary with { Bounds = new Rectangle(0, 0, 1280, 720) });
+    }
+
+    // Windows' default timer wakes every 15.6 ms; waiting a whole period from each picture would give about 21 a second.
+    [Fact]
+    public void CoarseTicksStillGiveThirtyPicturesASecond()
+    {
+        var pacer = new FramePacer(1000.0 / 30);
+        var taken = 0;
+        for (var now = 0.0; now < 3000; now += 15.6)
+        {
+            if (pacer.Due(now))
+            {
+                pacer.Took(now);
+                taken++;
+            }
+        }
+
+        Assert.InRange(taken, 88, 91);
+    }
+
+    [Fact]
+    public void APauseEarnsNoBurst()
+    {
+        var pacer = new FramePacer(33);
+        pacer.Took(0);
+        pacer.Took(1000);
+
+        Assert.False(pacer.Due(1001));
+        Assert.True(pacer.Due(1033));
+    }
+
+    [Fact]
+    public void AnEncoderThatGivesNothingForThreeSecondsIsHung()
+    {
+        var stall = new Stall(TimeSpan.FromSeconds(3));
+        stall.Waited(TimeSpan.FromSeconds(2));
+        stall.Progressed();
+        stall.Waited(TimeSpan.FromSeconds(2));
+
+        Assert.Throws<TimeoutException>(() => stall.Waited(TimeSpan.FromSeconds(1)));
+    }
 }

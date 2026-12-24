@@ -40,6 +40,13 @@ internal sealed class WindowsPlatform(
         set => viewedScreen = value;
     }
 
+    /// <summary>A view ended or was blocked: touch lands nowhere, and no button stays down.</summary>
+    public void EndView()
+    {
+        ViewedScreen = null;
+        input.ReleaseButtons();
+    }
+
     public bool PointAt(ushort x, ushort y)
     {
         if (ViewedScreen is not { } screen)

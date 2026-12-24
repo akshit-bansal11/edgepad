@@ -16,7 +16,7 @@ namespace Edgepad.Streaming;
 internal sealed class ScreenCapture : IDisposable
 {
     private const DirectXPixelFormat Format = DirectXPixelFormat.B8G8R8A8UIntNormalized;
-    private const int Buffers = 2;
+    private const int Buffers = 3; // One held until it is wanted, two to arrive into.
 
     // d3dcommon.h D3D_DRIVER_TYPE_HARDWARE, d3d11.h D3D11_CREATE_DEVICE_BGRA_SUPPORT and D3D11_SDK_VERSION.
     private const int HardwareDriver = 1;
@@ -32,6 +32,7 @@ internal sealed class ScreenCapture : IDisposable
     private readonly GraphicsCaptureSession session;
     private SizeInt32 size;
     private byte[] pixels = [];
+    private Direct3D11CaptureFrame? waiting;
 
     private ScreenCapture(IDirect3DDevice device, GraphicsCaptureItem item)
     {
@@ -71,61 +72,69 @@ internal sealed class ScreenCapture : IDisposable
     }
 
     /// <summary>
-    /// The newest picture since the last call, as tightly packed BGRA; false when nothing changed. The array is reused by
-    /// the next call.
+    /// Keeps the newest picture that arrived, uncopied, so one nobody can take yet costs nothing; true when there is a
+    /// new one.
     /// </summary>
-    public bool TryLatest(out byte[] bgra, out int w, out int h)
+    public bool Poll()
     {
-        (bgra, w, h) = (pixels, 0, 0);
-        Direct3D11CaptureFrame? latest = null;
+        var arrived = false;
         while (pool.TryGetNextFrame() is { } next)
         {
-            latest?.Dispose();
-            latest = next;
+            waiting?.Dispose();
+            waiting = next;
+            arrived = true;
         }
 
-        if (latest is null)
+        if (!arrived)
         {
             return false;
         }
 
-        using (latest)
+        var content = waiting!.ContentSize;
+        if (content.Width != size.Width || content.Height != size.Height)
         {
-            var content = latest.ContentSize;
-            if (content.Width != size.Width || content.Height != size.Height)
-            {
-                // A resolution change or a rotation: this frame is the old shape, the next one is right.
-                size = content;
-                pool.Recreate(device, Format, Buffers, size);
-                return false;
-            }
-
-            using var bitmap = SoftwareBitmap.CreateCopyFromSurfaceAsync(latest.Surface).AsTask().GetAwaiter().GetResult();
-            int stride;
-            using (var locked = bitmap.LockBuffer(BitmapBufferAccessMode.Read))
-            {
-                stride = locked.GetPlaneDescription(0).Stride;
-            }
-
-            (w, h) = (bitmap.PixelWidth, bitmap.PixelHeight);
-            if (pixels.Length < stride * h)
-            {
-                pixels = new byte[stride * h];
-            }
-
-            bitmap.CopyToBuffer(pixels.AsBuffer(0, stride * h));
-            for (var row = 1; stride != w * 4 && row < h; row++)
-            {
-                Array.Copy(pixels, row * stride, pixels, row * w * 4, w * 4);
-            }
-
-            bgra = pixels;
-            return true;
+            // A resolution change or a rotation: this frame is the old shape, the next one is right.
+            size = content;
+            waiting.Dispose();
+            waiting = null;
+            pool.Recreate(device, Format, Buffers, size);
+            return false;
         }
+
+        return true;
+    }
+
+    /// <summary>The waiting picture as BGRA in an array reused by the next call; false when none waits.</summary>
+    public bool TryCopy(out byte[] bgra, out int stride, out int w, out int h)
+    {
+        (bgra, stride, w, h) = (pixels, 0, 0, 0);
+        if (waiting is null)
+        {
+            return false;
+        }
+
+        using var frame = waiting;
+        waiting = null;
+        using var bitmap = SoftwareBitmap.CreateCopyFromSurfaceAsync(frame.Surface).AsTask().GetAwaiter().GetResult();
+        using (var locked = bitmap.LockBuffer(BitmapBufferAccessMode.Read))
+        {
+            stride = locked.GetPlaneDescription(0).Stride;
+        }
+
+        (w, h) = (bitmap.PixelWidth, bitmap.PixelHeight);
+        if (pixels.Length < stride * h)
+        {
+            pixels = new byte[stride * h];
+        }
+
+        bitmap.CopyToBuffer(pixels.AsBuffer(0, stride * h));
+        bgra = pixels;
+        return true;
     }
 
     public void Dispose()
     {
+        waiting?.Dispose();
         session.Dispose();
         pool.Dispose();
         device.Dispose();

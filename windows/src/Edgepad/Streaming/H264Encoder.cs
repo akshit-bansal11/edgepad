@@ -15,7 +15,9 @@ internal sealed class H264Encoder : IDisposable
     private const uint Bt709 = 1;
     private const uint Bt601 = 2;
     private const uint LimitedRange = 2;
-    private static readonly TimeSpan EventWait = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan InputWait = TimeSpan.FromMilliseconds(500);
+    private static readonly TimeSpan OutputWait = TimeSpan.FromMilliseconds(100);
+    private readonly Stall stall = new(TimeSpan.FromSeconds(3));
 
     private readonly IMFTransform transform;
     private readonly IMFActivate? activate;
@@ -27,6 +29,7 @@ internal sealed class H264Encoder : IDisposable
     private readonly long duration;
 
     private byte[] parameterSets = [];
+    private int rate;
     private bool forceNext;
     private int needInput;
     private int haveOutput;
@@ -37,6 +40,7 @@ internal sealed class H264Encoder : IDisposable
         this.activate = activate;
         frameBytes = width * height * 3 / 2;
         duration = TimeSpan.TicksPerSecond / fps;
+        rate = bitrate;
 
         if (transform.GetAttributes(out var attributes) >= 0 && attributes is not null)
         {
@@ -120,8 +124,10 @@ internal sealed class H264Encoder : IDisposable
         if (events is not null)
         {
             // A picture the encoder has no room for is dropped here, before it can be a reference; a forced key frame stays asked for.
-            if (!Pump(() => needInput > 0))
+            var waited = Stopwatch.StartNew();
+            if (!Pump(() => needInput > 0, InputWait))
             {
+                stall.Waited(waited.Elapsed);
                 return null;
             }
 
@@ -146,8 +152,11 @@ internal sealed class H264Encoder : IDisposable
 
         if (events is not null)
         {
-            if (!Pump(() => haveOutput > 0 || needInput > 0) || haveOutput == 0)
+            // NeedInput may come first: only the output itself ends the wait.
+            var waited = Stopwatch.StartNew();
+            if (!Pump(() => haveOutput > 0, OutputWait))
             {
+                stall.Waited(waited.Elapsed);
                 return null;
             }
 
@@ -157,7 +166,23 @@ internal sealed class H264Encoder : IDisposable
         return Take();
     }
 
-    public void SetBitrate(int bitsPerSecond) => Set(MediaFoundation.MeanBitRate, (uint)bitsPerSecond);
+    public void SetBitrate(int bitsPerSecond)
+    {
+        rate = bitsPerSecond;
+        Set(MediaFoundation.MeanBitRate, (uint)bitsPerSecond);
+    }
+
+    /// <summary>An output that came after its picture's <see cref="Encode"/> returned; feeds nothing and does not wait.</summary>
+    public byte[]? Collect()
+    {
+        if (events is null || !Pump(() => haveOutput > 0, TimeSpan.Zero))
+        {
+            return null;
+        }
+
+        haveOutput--;
+        return Take();
+    }
 
     public void Dispose()
     {
@@ -340,7 +365,7 @@ internal sealed class H264Encoder : IDisposable
     private void Set(in Guid property, object value) => _ = codec.SetValue(property, ref value);
 
     // ponytail: polls with a 1 ms sleep (up to a timer tick); a blocking GetEvent could hang on a stuck driver.
-    private bool Pump(Func<bool> done)
+    private bool Pump(Func<bool> done, TimeSpan budget)
     {
         var clock = Stopwatch.StartNew();
         while (!done())
@@ -348,7 +373,7 @@ internal sealed class H264Encoder : IDisposable
             var result = events!.GetEvent(MediaFoundation.EventNoWait, out var next);
             if (result == MediaFoundation.NoEventsAvailable)
             {
-                if (clock.Elapsed > EventWait)
+                if (clock.Elapsed >= budget)
                 {
                     return false;
                 }
@@ -377,6 +402,25 @@ internal sealed class H264Encoder : IDisposable
 
     private byte[]? Take()
     {
+        var unit = TakeOnce(out var changed);
+
+        // An asynchronous encoder asks again with its own event after a change of type; a synchronous one is asked here.
+        return changed && events is null ? TakeOnce(out _) : unit;
+    }
+
+    // MF_E_TRANSFORM_STREAM_CHANGE: the encoder wants its output type set again, from the ones it now offers.
+    private void Renegotiate()
+    {
+        transform.GetOutputAvailableType(outputStream, 0, out var type);
+        type.SetUINT32(MediaFoundation.AverageBitrate, (uint)rate);
+        transform.SetOutputType(outputStream, type, 0);
+        Marshal.ReleaseComObject(type);
+        parameterSets = [];
+    }
+
+    private byte[]? TakeOnce(out bool changed)
+    {
+        changed = false;
         transform.GetOutputStreamInfo(outputStream, out var info);
         var output = new OutputDataBuffer { Stream = outputStream };
         IMFSample? ours = null;
@@ -390,6 +434,13 @@ internal sealed class H264Encoder : IDisposable
         try
         {
             var result = transform.ProcessOutput(0, 1, ref output, out _);
+            if (result == MediaFoundation.StreamChange)
+            {
+                Renegotiate();
+                changed = true;
+                return null;
+            }
+
             if (result == MediaFoundation.NeedMoreInput)
             {
                 return null;
@@ -406,6 +457,7 @@ internal sealed class H264Encoder : IDisposable
             Marshal.ReleaseComObject(buffer);
             Marshal.ReleaseComObject(sample);
 
+            stall.Progressed();
             return bytes.Length == 0 ? null : WithParameterSets(bytes);
         }
         finally

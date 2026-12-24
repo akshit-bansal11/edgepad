@@ -241,7 +241,7 @@ internal interface IMFTransform
     void DeleteInputStream();
     void AddInputStreams();
     void GetInputAvailableType();
-    void GetOutputAvailableType();
+    void GetOutputAvailableType(uint stream, uint index, out IMFMediaType type);
     void SetInputType(uint stream, IMFMediaType type, uint flags);
     void SetOutputType(uint stream, IMFMediaType type, uint flags);
     void GetInputCurrentType();
@@ -311,6 +311,7 @@ internal static class MediaFoundation
     public const uint TransformHaveOutput = 602;
 
     public const int NeedMoreInput = unchecked((int)0xC00D6D72);
+    public const int StreamChange = unchecked((int)0xC00D6D61);
     public const int NoEventsAvailable = unchecked((int)0xC00D3E80);
 
     public static readonly Guid CategoryVideoEncoder = new("f79eac7d-e545-4387-bdee-d647d7bde42a");

@@ -56,6 +56,15 @@ internal sealed partial class Session
 
     private bool Offers(byte kind) => kind == ScreenStream && OnNetwork && ScreenCapture.Supported && !viewBlocked;
 
+    // False once another socket took the stream, or this session ended.
+    private bool Holds(Session socket, byte kind)
+    {
+        lock (watchGate)
+        {
+            return mediaOwners[kind] == socket;
+        }
+    }
+
     // Off the caller's thread, as a transfer socket is dropped.
     private static void DropMedia(Session? socket)
     {
@@ -93,6 +102,15 @@ internal sealed partial class Session
             return;
         }
 
-        new ScreenStreamer(socket.frames, link.Label, ui, dispatcher.Platform as WindowsPlatform, () => viewBlocked = true, socket.Dispose, socket.ended.Token).Run();
+        new ScreenStreamer(
+            socket.frames,
+            link.Label,
+            ui,
+            dispatcher.Platform as WindowsPlatform,
+            () => viewBlocked = true,
+            () => viewBlocked,
+            () => !Holds(socket, kind),
+            socket.Dispose,
+            socket.ended.Token).Run();
     }
 }
