@@ -135,6 +135,13 @@ public struct ScreenDisplay: Equatable {
 }
 
 public enum ViewGate {
+    /// The window server's word on this session. No dictionary, or no word that it is on the console, is locked, and so
+    /// is a display that is asleep. `CGSSessionScreenIsLocked` is not documented by Apple.
+    public static func locked(_ session: [String: Any]?, displayAsleep: Bool) -> Bool {
+        guard let session, session["kCGSSessionOnConsoleKey"] as? Bool == true else { return true }
+        return session["CGSSessionScreenIsLocked"] as? Bool == true || displayAsleep
+    }
+
     /// Whether a picture of the screen may leave this Mac now. Asked before every frame.
     public static func mayLeave(stopped: Bool, locked: Bool, display: ScreenDisplay?, panel: PanelState?) -> Bool {
         !stopped && !locked && display != nil && panel?.shown == true

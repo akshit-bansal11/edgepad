@@ -14,14 +14,11 @@ final class MacScreenShare: ScreenShare {
         _ = CGRequestScreenCaptureAccess()
     }
 
-    /// The session dictionary's two keys are the window server's own; `CGSSessionScreenIsLocked` is not documented by
-    /// Apple and needs confirming on a device (`SessionWatch` also ends every session on a lock). No dictionary, or no
-    /// word that this session is on the console, counts as locked, and so does a display that is asleep.
+    /// Needs confirming on a device (`SessionWatch` also ends every session on a lock).
     var locked: Bool {
-        guard let session = CGSessionCopyCurrentDictionary() as? [String: Any],
-            session["kCGSSessionOnConsoleKey"] as? Bool == true
-        else { return true }
-        return session["CGSSessionScreenIsLocked"] as? Bool == true || CGDisplayIsAsleep(CGMainDisplayID()) != 0
+        ViewGate.locked(
+            CGSessionCopyCurrentDictionary() as? [String: Any],
+            displayAsleep: CGDisplayIsAsleep(CGMainDisplayID()) != 0)
     }
 
     func display() -> ScreenDisplay? {
@@ -63,6 +60,8 @@ private final class ScreenSource: NSObject, ScreenCapturing, SCStreamOutput, SCS
 
     private let events: (CaptureEvent) -> Void
     private let queue = DispatchQueue(label: "edgepad.screen", qos: .userInteractive)
+    /// Waits for the encoder, so neither the main thread nor the stream does.
+    private let finishing = DispatchQueue(label: "edgepad.screen.encode", qos: .userInteractive)
     /// Guards `latest`, `fresh`, `arrivedAt` and `stopped`.
     private let lock = NSLock()
     private var latest: CVPixelBuffer?
@@ -123,7 +122,7 @@ private final class ScreenSource: NSObject, ScreenCapturing, SCStreamOutput, SCS
         guard !isStopped else { return }
         guard let shown = content?.displays.first(where: { $0.displayID == display }) else {
             Log.write("The screen could not be listed: \(error?.localizedDescription ?? "no such display")")
-            report(.failed)
+            report(Self.failure(error))
             return
         }
         let configuration = SCStreamConfiguration()
@@ -136,6 +135,7 @@ private final class ScreenSource: NSObject, ScreenCapturing, SCStreamOutput, SCS
         configuration.minimumFrameInterval = CMTime(value: 1, timescale: Self.fps)
         configuration.queueDepth = 5
         configuration.showsCursor = true
+        configuration.colorSpaceName = CGColorSpace.sRGB
         // The whole display, the panel saying who watches included.
         let made = SCStream(
             filter: SCContentFilter(display: shown, excludingWindows: []), configuration: configuration,
@@ -149,10 +149,21 @@ private final class ScreenSource: NSObject, ScreenCapturing, SCStreamOutput, SCS
         }
         stream = made
         made.startCapture { [weak self] error in
-            guard let error else { return }
-            Log.write("The screen capture would not start: \(error.localizedDescription)")
-            self?.report(.failed)
+            if let error {
+                Log.write("The screen capture would not start: \(error.localizedDescription)")
+                self?.report(Self.failure(error))
+            } else if let self, !self.isStopped {
+                self.report(.started)
+            } else {
+                // Stopped while starting: the first stop may have come too soon to take.
+                made.stopCapture { _ in }
+            }
         }
+    }
+
+    /// A refused or closed permission question is its own answer.
+    private static func failure(_ error: Error?) -> CaptureEvent {
+        (error as? SCStreamError)?.code == .userDeclined || !CGPreflightScreenCaptureAccess() ? .noPermission : .failed
     }
 
     private var isStopped: Bool {
@@ -204,6 +215,11 @@ private final class ScreenSource: NSObject, ScreenCapturing, SCStreamOutput, SCS
         if status != noErr {
             Log.write("The video encoder would not take a picture: status \(status)")
             report(.failed)
+        }
+        // An encoder may keep the newest picture until the next one comes, which a still screen never sends. The view
+        // feeds one picture at a time, so finishing each costs a moving screen nothing.
+        finishing.async {
+            VTCompressionSessionCompleteFrames(encoder, untilPresentationTimeStamp: .invalid)
         }
         return true
     }
@@ -270,13 +286,12 @@ private final class ScreenSource: NSObject, ScreenCapturing, SCStreamOutput, SCS
     }
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sample: CMSampleBuffer, of type: SCStreamOutputType) {
-        // Only a complete frame carries a new picture; the others say nothing changed.
-        guard type == .screen,
-            let attachments = CMSampleBufferGetSampleAttachmentsArray(sample, createIfNecessary: false)
-                as? [[SCStreamFrameInfo: Any]],
-            let status = attachments.first?[.status] as? Int, SCFrameStatus(rawValue: status) == .complete,
-            let picture = CMSampleBufferGetImageBuffer(sample)
-        else { return }
+        // Any picture but a blank or suspended one: the first of a still screen may not be called complete.
+        guard type == .screen, let picture = CMSampleBufferGetImageBuffer(sample) else { return }
+        let attachments =
+            CMSampleBufferGetSampleAttachmentsArray(sample, createIfNecessary: false) as? [[SCStreamFrameInfo: Any]]
+        let status = (attachments?.first?[.status] as? Int).flatMap(SCFrameStatus.init(rawValue:))
+        guard status != .blank, status != .suspended else { return }
         lock.lock()
         defer { lock.unlock() }
         guard !stopped else { return }
@@ -290,7 +305,7 @@ private final class ScreenSource: NSObject, ScreenCapturing, SCStreamOutput, SCS
             report(.stoppedByOwner)
         } else {
             Log.write("The screen capture stopped: \(error.localizedDescription)")
-            report(.failed)
+            report(Self.failure(error))
         }
     }
 }

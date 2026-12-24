@@ -172,9 +172,9 @@ final class FakePanel: ViewerPanel {
         visible: true, miniaturized: false, onActiveSpace: true, unoccluded: true, onShownScreen: true)
     var dismissed = false
     var stop: () -> Void = {}
+    var placed = 0
 
-    func place(on display: ScreenDisplay?) {}
-    func raise() {}
+    func place(on display: ScreenDisplay?) { placed += 1 }
     func dismiss() { dismissed = true }
 }
 
@@ -463,9 +463,58 @@ final class ScreenViewTests: SessionTestCase {
         view.receive(request)
         tick(view)
         share.captures[0].hasPicture = false
+        share.captures[0].events(.started)
         tick(view, after: 3000)
         XCTAssertEqual(try states(), [.failed])
         XCTAssertTrue(view.isOver)
+    }
+
+    func testTheTimeBeforeTheStreamStartsIsNotCounted() throws {
+        let view = try XCTUnwrap(attach(live()))
+        view.receive(request)
+        tick(view)
+        share.captures[0].hasPicture = false
+        tick(view, after: 60_000)
+        XCTAssertFalse(view.isOver)
+    }
+
+    func testARefusedQuestionSaysNoPermission() throws {
+        let view = try XCTUnwrap(attach(live()))
+        view.receive(request)
+        tick(view)
+        share.captures[0].events(.noPermission)
+        XCTAssertEqual(try states(), [.failed])
+        XCTAssertTrue(view.isOver)
+        XCTAssertTrue(
+            transport.frames().contains(.text(kind: TextKind.unavailable.rawValue, value: "screen:no-permission")))
+    }
+
+    func testThePanelIsPlacedAgainEachSecond() throws {
+        let view = try watching(live())
+        let before = share.panels[0].placed
+        tick(view, after: 1000)
+        XCTAssertEqual(share.panels[0].placed, before + 1)
+    }
+
+    func testTheMenusStopIsThePanelsStop() throws {
+        let session = live()
+        XCTAssertFalse(session.isViewed)
+        let view = try watching(session)
+        XCTAssertTrue(session.isViewed)
+        session.stopViewing()
+        XCTAssertTrue(view.isOver)
+        XCTAssertFalse(session.isViewed)
+        XCTAssertEqual(try states().last, .stopped)
+    }
+
+    func testASessionThatCannotBeReadIsLocked() {
+        let console: [String: Any] = ["kCGSSessionOnConsoleKey": true]
+        XCTAssertFalse(ViewGate.locked(console, displayAsleep: false))
+        XCTAssertTrue(ViewGate.locked(console, displayAsleep: true))
+        XCTAssertTrue(ViewGate.locked(nil, displayAsleep: false))
+        XCTAssertTrue(ViewGate.locked([:], displayAsleep: false))
+        XCTAssertTrue(
+            ViewGate.locked(["kCGSSessionOnConsoleKey": true, "CGSSessionScreenIsLocked": true], displayAsleep: false))
     }
 
     func testAnEncoderThatGivesNothingFails() throws {

@@ -6,6 +6,10 @@ public enum CaptureEvent {
     case dropped
     case noEncoder
     case failed
+    /// The stream is running; until then macOS may be asking the owner something.
+    case started
+    /// macOS's question was refused or closed.
+    case noPermission
     /// The owner ended the capture from the system's own screen recording control.
     case stoppedByOwner
 }
@@ -24,8 +28,8 @@ public protocol ScreenCapturing: AnyObject {
 /// The panel saying who is watching, with Stop.
 public protocol ViewerPanel: AnyObject {
     var state: PanelState { get }
+    /// Puts the panel on `display`, above other windows; asked again each second, as AppKit's screens can lag.
     func place(on display: ScreenDisplay?)
-    func raise()
     func dismiss()
 }
 
@@ -90,7 +94,8 @@ public final class ScreenView {
     private var size = (width: 0, height: 0)
     private let openedAt: Int
     private var requestedAt = 0
-    private var captureStarted = 0
+    /// When the stream started; nil until it has.
+    private var captureStarted: Int?
     private var encodingSince: Int?
     private var bitrate = SendWindow.startBitrate
     private var delay = ScreenView.unknownDelay
@@ -170,8 +175,11 @@ public final class ScreenView {
         panel = share.showPanel(phone: phone) { [weak self] in self?.stopPressed() }
     }
 
+    /// Whether the panel is up, so the menu can offer its Stop too.
+    public var isShowing: Bool { panel != nil && !isOver }
+
     /// Stop, in the click itself: the session remembers it whatever becomes of this socket.
-    private func stopPressed() {
+    public func stopPressed() {
         stop()
         finish(.stopped)
     }
@@ -238,7 +246,7 @@ public final class ScreenView {
         }
         if now >= nextAlive {
             nextAlive = now + Self.aliveMs
-            panel?.raise()
+            panel?.place(on: shown)
             send(.alive, [])
             guard !isOver else { return }
         }
@@ -303,7 +311,7 @@ public final class ScreenView {
         generation += 1
         let mine = generation
         wantKey = true
-        captureStarted = now
+        captureStarted = nil
         capture = share.capture(display, width: size.width, height: size.height, bitrate: bitrate) {
             [weak self] event in
             guard let self, !self.isOver, self.generation == mine else { return }
@@ -319,6 +327,11 @@ public final class ScreenView {
         case .dropped:
             encodingSince = nil
             wantKey = true
+        case .started:
+            captureStarted = share.now()
+        case .noPermission:
+            permission(false)
+            finish(.failed)
         case .noEncoder:
             finish(.noEncoder)
         case .failed:

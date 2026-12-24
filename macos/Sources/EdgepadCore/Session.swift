@@ -925,6 +925,14 @@ public final class Session {
         send(.text(kind: TextKind.unavailable.rawValue, value: unavailableTokens().joined(separator: "/")))
     }
 
+    /// Whether this phone's view has its panel up.
+    public var isViewed: Bool { view?.isShowing ?? false }
+
+    /// The menu's Stop: the panel's, for a keyboard, which cannot reach a panel that never takes focus.
+    public func stopViewing() {
+        view?.stopPressed()
+    }
+
     /// Takes the phone's screen media socket, answering HELLO_ACK on it: only for this version, this live session's
     /// address, over the network, and only stream 1. It never asks trust, takes a PIN or admits. A view already open is
     /// ended and replaced. Nil, with the socket left for the caller to close, in every other case.

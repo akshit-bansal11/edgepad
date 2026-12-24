@@ -434,6 +434,16 @@ final class SessionHost {
             address: address, version: version, stream: stream, phone: shown(address), transport: transport)
     }
 
+    /// The phone watching this Mac's screen, as the owner reads it; nil with none.
+    var viewingPhone: String? {
+        guard let current, current.isViewed else { return nil }
+        return shown(current.address)
+    }
+
+    func stopViewing() {
+        current?.stopViewing()
+    }
+
     /// Sends the file at `path` to the phone in use and says how it ended.
     func sendFile(_ path: String, finished: @escaping (XferCode) -> Void) {
         guard let current else {
