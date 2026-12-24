@@ -11,6 +11,7 @@ import java.io.File
 import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
+import java.net.Socket
 import javax.net.ssl.SSLParameters
 import kotlin.concurrent.thread
 
@@ -84,6 +85,43 @@ class RelayTest {
                 val input = ByteArrayInputStream(answer.toByteArray())
                 RelayConnect.join(input, ByteArrayOutputStream(), relay, pairingKey, "main")
             }
+        }
+    }
+
+    @Test
+    fun closingTheJoinedSocketNeverClosesTheTlsOne() {
+        var tlsClosed = false
+        ServerSocket(0, 1, InetAddress.getLoopbackAddress()).use { server ->
+            val relay =
+                thread {
+                    server.accept().use { s ->
+                        val input = s.getInputStream()
+                        val head = StringBuilder()
+                        while (!head.endsWith("\r\n\r\n")) head.append(input.read().toChar())
+                        s.getOutputStream().write("HTTP/1.1 101 OK\r\n\r\n\u0001".toByteArray())
+                        input.read()
+                    }
+                }
+            var tcp: Socket? = null
+            val joined =
+                RelayConnect.open("https://127.0.0.1:${server.localPort}/$secret", pairingKey, "main", {}, {}) { plain, _ ->
+                    tcp = plain
+                    object : Socket() {
+                        override fun getInputStream() = plain.getInputStream()
+
+                        override fun getOutputStream() = plain.getOutputStream()
+
+                        override fun close() {
+                            tlsClosed = true
+                        }
+                    }
+                }
+
+            joined.close()
+
+            assertEquals(true, tcp?.isClosed)
+            assertEquals(false, tlsClosed)
+            relay.join()
         }
     }
 

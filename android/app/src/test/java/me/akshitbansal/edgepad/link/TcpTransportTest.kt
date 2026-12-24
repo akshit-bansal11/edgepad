@@ -11,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 import java.io.DataInputStream
@@ -251,6 +252,24 @@ class TcpTransportTest {
                 Socket(loopback, server.localPort).also(opened)
             }
             laptopDone()
+        }
+    }
+
+    @Test(timeout = TIMEOUT_MS)
+    fun aSilentHomeAddressGivesWayToTheRelayInAboutFiveSeconds() {
+        val keys = relayed()
+        // The kernel takes the connection; nothing ever answers it.
+        ServerSocket(0, 1, loopback).use { server ->
+            var dialled = 0
+            val transport =
+                transport(server.localPort, keys, LinkInitiator()) { _, _, _, _ ->
+                    dialled++
+                    throw IOException("No relay here")
+                }
+            val started = System.nanoTime()
+            assertThrows(IOException::class.java) { transport.open(showCode = {}, confirmed = { true }) }
+            assertEquals(1, dialled)
+            assertTrue((System.nanoTime() - started) / 1_000_000 < 8_000)
         }
     }
 

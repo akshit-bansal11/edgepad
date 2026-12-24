@@ -76,7 +76,7 @@ internal object RelayConnect {
             plain.soTimeout = READ_TIMEOUT_MS
             val socket = secure(plain, relay)
             join(socket.getInputStream(), socket.getOutputStream(), relay, pairingKey, kind)
-            socket
+            Joined(plain, socket)
         } catch (e: IOException) {
             plain.close()
             throw IOException(FAILED)
@@ -124,4 +124,35 @@ internal object RelayConnect {
         socket.startHandshake()
         return socket
     }
+}
+
+/**
+ * The joined connection as one socket whose [close] closes only the TCP socket under the TLS one. Closing a TLS socket
+ * writes a goodbye to the network, which Android refuses on the main thread, where a link can be closed from.
+ */
+private class Joined(
+    private val plain: Socket,
+    private val secured: Socket,
+) : Socket() {
+    override fun getInputStream(): InputStream = secured.getInputStream()
+
+    override fun getOutputStream(): OutputStream = secured.getOutputStream()
+
+    override fun setSoTimeout(timeout: Int) {
+        secured.soTimeout = timeout
+    }
+
+    override fun getSoTimeout(): Int = secured.soTimeout
+
+    override fun setTcpNoDelay(on: Boolean) {
+        plain.tcpNoDelay = on
+    }
+
+    override fun setKeepAlive(on: Boolean) {
+        plain.keepAlive = on
+    }
+
+    override fun isClosed(): Boolean = plain.isClosed
+
+    override fun close() = plain.close()
 }

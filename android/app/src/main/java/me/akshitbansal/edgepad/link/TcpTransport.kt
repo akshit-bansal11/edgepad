@@ -112,10 +112,17 @@ class TcpTransport(
         confirmed: () -> Boolean,
     ): Streams =
         try {
-            openHome(showCode, confirmed)
+            openHome(showCode, confirmed, homeDeadline())
         } catch (e: IOException) {
             openAway() ?: throw e
         }
+
+    // With a relay to fall back to, the whole home attempt is short: the phone that is away must not wait out every
+    // address on every retry. Null without one, where each address keeps its own limits.
+    private fun homeDeadline(): Long? {
+        if (forcePair || qrSecret != null || keys().relayAddress(laptopId) == null) return null
+        return System.nanoTime() + HOME_BUDGET_MS * NANOS_PER_MS
+    }
 
     private fun openAway(): Streams? {
         if (closed || forcePair || qrSecret != null) return null
@@ -173,12 +180,15 @@ class TcpTransport(
     private fun openHome(
         showCode: (Sas) -> Unit,
         confirmed: () -> Boolean,
+        deadline: Long?,
     ): Streams {
         var last = IOException("The laptop has no address to connect to")
         for (host in orderHosts(hosts, ownAddresses())) {
+            val left = deadline?.let { ((it - System.nanoTime()) / NANOS_PER_MS).toInt() }
+            if (left != null && left <= 0) break
             val s =
                 try {
-                    connect(host)
+                    connect(host, left)
                 } catch (e: IOException) {
                     if (closed) throw e
                     last = e
@@ -222,7 +232,10 @@ class TcpTransport(
         }
     }
 
-    private fun connect(host: InetAddress): Socket {
+    private fun connect(
+        host: InetAddress,
+        limitMs: Int?,
+    ): Socket {
         val s = Socket()
         socket = s
         // A close() that ran before the line above found no socket to close.
@@ -231,11 +244,11 @@ class TcpTransport(
             throw IOException("Closed before connecting")
         }
         try {
-            s.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)
+            s.connect(InetSocketAddress(host, port), minOf(CONNECT_TIMEOUT_MS, limitMs ?: CONNECT_TIMEOUT_MS))
             s.tcpNoDelay = true
             s.keepAlive = true
             tuneSocket(s)
-            s.soTimeout = MESSAGE_TIMEOUT_MS
+            s.soTimeout = minOf(MESSAGE_TIMEOUT_MS, limitMs ?: MESSAGE_TIMEOUT_MS)
             return s
         } catch (e: IOException) {
             s.close()
@@ -336,6 +349,10 @@ class TcpTransport(
         const val KEEPALIVE_COUNT = 3
 
         const val CONNECT_TIMEOUT_MS = 3_000
+
+        /** The whole try at the home addresses when the relay can be tried after it. */
+        const val HOME_BUDGET_MS = 5_000
+        const val NANOS_PER_MS = 1_000_000L
 
         /** The longest wait for one handshake message, as the laptop allows. */
         const val MESSAGE_TIMEOUT_MS = 10_000

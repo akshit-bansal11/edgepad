@@ -79,7 +79,6 @@ class BulkSocket(
         val key = stored.pairingKey(laptopId) ?: return false
         try {
             val s = relay?.invoke { socket = it } ?: direct()
-            socket = s
             s.soTimeout = ackTimeoutMs
             val input = s.getInputStream()
             val output = s.getOutputStream()

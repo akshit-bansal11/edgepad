@@ -701,7 +701,9 @@ A phone already paired in person can reach its Windows laptop from another netwo
 - **Request:** TLS with the certificate and host name checked, then `GET /key/v1/wait` (laptop) or `GET /key/v1/join` (phone) with `Connection: Upgrade`, `Upgrade: edgepad-relay`, `Edgepad-Id`, `Edgepad-Token` and `Edgepad-Kind: main|bulk|media`. Status 101, then one byte `0x01`, then the network link's RESUME.
 - **Resume only.** INFO, PAIR and pairing by QR code are answered "unsupported" from the relay. The laptop takes only a RESUME of the pairing it was waiting for. Trust, the PIN, holds and Forget apply as on the home network.
 - **The laptop** keeps one `main` wait per paired phone, and `bulk` and `media` waits while that phone's relayed main link lives.
-- **The phone** tries the laptop's own addresses first, and the relay only when none becomes a link. It starts nothing new in the background.
+- **The phone** tries the laptop's own addresses first (about 5 s in all with a relay address saved), and the relay only when none becomes a link. It starts nothing new in the background.
+- **The Wi-Fi way only.** A chosen connection is kept: a laptop picked over Bluetooth never falls back to the relay; pick its Wi-Fi way to reach it from away.
+- **What the relay sees:** a fixed id and token for each pairing and, in the RESUME, the phone's id in clear, so its operator can link visits.
 
 ## Dashboard widgets and screens
 
