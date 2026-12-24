@@ -444,6 +444,18 @@ public sealed class AdmissionTests
         Assert.Equal(sessions.Length, handedBack.Concat(kept).Distinct().Count());
     }
 
+    [Fact]
+    public void TheGuestGetsNoTransferOrMediaSocket()
+    {
+        var (a, _) = Pair();
+        Assert.Same(a, admission.Primary(PhoneA.ToLowerInvariant()));
+        Assert.Null(admission.Primary(PhoneB));
+
+        // Not even once the first phone has left and the guest is the only one here.
+        admission.Ended(a);
+        Assert.Null(admission.Primary(PhoneB));
+    }
+
     private (Session First, Session Guest) Pair()
     {
         admission.TakesGuest = () => true;

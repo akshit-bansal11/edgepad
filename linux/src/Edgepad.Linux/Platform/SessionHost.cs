@@ -223,9 +223,8 @@ internal sealed class SessionHost(
         {
             _ = awaiting.Remove(bulk);
             live = connected;
-            if (live is null
-                || !string.Equals(admission.CurrentAddress, bulk.Address, StringComparison.OrdinalIgnoreCase)
-                || !string.Equals(live.Address, bulk.Address, StringComparison.OrdinalIgnoreCase))
+            // Primary, so a socket from the guest's phone attaches to nothing.
+            if (live is null || !ReferenceEquals(admission.Primary(bulk.Address), live))
             {
                 return null;
             }

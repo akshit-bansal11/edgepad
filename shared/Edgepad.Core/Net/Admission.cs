@@ -86,6 +86,18 @@ internal sealed class Admission<T>(Func<long>? clock = null)
         }
     }
 
+    /// <summary>
+    /// The connected phone's session if <paramref name="address"/> is its phone, else null: what a transfer or media
+    /// socket may attach to. Never the guest, and never anything while no phone is connected.
+    /// </summary>
+    public T? Primary(string address)
+    {
+        lock (gate)
+        {
+            return current is not null && Same(currentAddress, address) ? current : null;
+        }
+    }
+
     /// <summary>Whether a hold or a quiet period refuses every new connection right now; no pairing may start then.</summary>
     public bool IsRefusing
     {
