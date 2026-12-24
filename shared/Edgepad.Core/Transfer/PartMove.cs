@@ -76,7 +76,8 @@ internal static class PartMove
     internal static void Copy(string from, string to)
     {
         File.Copy(from, to, overwrite: false);
-        using var copy = new FileStream(to, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        // Shared, so a virus scanner or indexer already reading the new file does not fail the save.
+        using var copy = new FileStream(to, FileMode.Open, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
         copy.Flush(flushToDisk: true);
     }
 
