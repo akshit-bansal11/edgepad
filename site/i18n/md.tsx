@@ -38,8 +38,6 @@ export function md(
   bold: Bold = "strong",
 ): ReactNode {
   return Children.toArray(
-    template
-      .split(TOKEN)
-      .map((part, i) => (i % 2 ? element(part, slots, bold) : part)),
+    template.split(TOKEN).map((part, i) => (i % 2 ? element(part, slots, bold) : part)),
   );
 }
