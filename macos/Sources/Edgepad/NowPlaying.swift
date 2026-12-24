@@ -119,7 +119,7 @@ final class NowPlayingHub {
                 guard let self else { return }
                 self.tabAsking = false
                 if read == nil { self.tabNextAsk = ProcessInfo.processInfo.systemUptime + NowPlayingHub.tabBackOff }
-                let service = read.flatMap { MediaServices.streamingName(host: $0.host, title: $0.title) }
+                let service = read.flatMap { MediaServices.streamingName(host: $0.host, path: $0.path, title: $0.title) }
                 let next = service.map { (bundleId: bundleId, service: $0) }
                 let changed = next?.service != self.tab?.service
                 self.tab = next

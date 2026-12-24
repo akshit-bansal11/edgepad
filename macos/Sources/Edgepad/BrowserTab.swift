@@ -18,9 +18,9 @@ enum BrowserTab {
         browsers[bundleId] != nil
     }
 
-    /// The tab's title and host, one script off the main thread's caller. Nil when the browser has no window or macOS
+    /// The tab's title, host and path, one script off the main thread's caller. Nil when the browser has no window or macOS
     /// said no.
-    static func read(_ bundleId: String) -> (title: String, host: String)? {
+    static func read(_ bundleId: String) -> (title: String, host: String, path: String)? {
         guard let words = browsers[bundleId] else { return nil }
         let output = NowPlayingHub.osascript([
             "tell application id \"\(bundleId)\"", "set t to \(words.tab) of front window",
@@ -29,7 +29,7 @@ enum BrowserTab {
         guard let lines = output?.split(separator: "\n", maxSplits: 1, omittingEmptySubsequences: false),
             lines.count == 2
         else { return nil }
-        let host = URL(string: lines[1].trimmingCharacters(in: .whitespacesAndNewlines))?.host ?? ""
-        return (String(lines[0]), host)
+        let url = URL(string: lines[1].trimmingCharacters(in: .whitespacesAndNewlines))
+        return (String(lines[0]), url?.host ?? "", url?.path ?? "")
     }
 }

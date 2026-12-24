@@ -32,8 +32,8 @@ public enum MediaServices {
         ("SonyLIV", ["title:SonyLIV", "host:sonyliv.com"]),
     ]
 
-    /// Rows a Mac cannot tell a playing tab from a tab being read, so a browser tab never names them. By row name:
-    /// the Instagram and Facebook desktop apps are still found by their bundle id.
+    /// Rows a Mac cannot tell a playing tab from a tab being read, so a browser tab names them only on a video page
+    /// (`videoPages`). By row name: the Instagram and Facebook desktop apps are still found by their bundle id.
     static let notStreaming: Set<String> = ["Instagram", "Facebook", "LinkedIn", "X"]
 
     /// The service a tab is, from its page address's host and its title; nil for none. The host is checked against
@@ -54,9 +54,17 @@ public enum MediaServices {
         }?.name
     }
 
-    /// The streaming service a browser tab is, for a media card; nil for none and for a social site.
-    public static func streamingName(host: String, title: String) -> String? {
-        name(host: host, title: title).flatMap { notStreaming.contains($0) ? nil : $0 }
+    /// The first path segments that are a video page, for the social rows that have one.
+    static let videoPages: [String: Set<String>] = ["Instagram": ["reel", "reels"], "Facebook": ["reel", "watch"]]
+
+    /// The streaming service a browser tab is, for a media card; nil for none. A social site counts only on a video
+    /// page, told by its host and whole first path segment, never by the title. The path is used here and goes nowhere.
+    public static func streamingName(host: String, path: String, title: String) -> String? {
+        guard let found = name(host: host, title: title) else { return nil }
+        guard notStreaming.contains(found) else { return found }
+        let first = path.split(separator: "/").first.map { $0.lowercased() } ?? ""
+        guard name(host: host) == found, videoPages[found]?.contains(first) == true else { return nil }
+        return found
     }
 
     /// The service a desktop app is, from its bundle id ("com.apple.Music" is "comapplemusic" here, so a token such as

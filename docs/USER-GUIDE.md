@@ -164,6 +164,8 @@ The phone shows a card with the file name, "2 of 5", a progress bar, how much ha
 
 When more than one player is open on the laptop, swipe the media card on the surface to move between them; each player is a card of its own, and the arrows at its sides show which way there is another. When another player starts playing, its card slides in. On Android 12 and later a home-screen widget shows what plays and the media keys.
 
+On a Mac, an Instagram reel or a Facebook reel or Watch page gets a card with play and pause only while that browser is in front and neither Music nor Spotify is open; not in Firefox, and the Mac cannot tell whether the video is playing.
+
 #### Clipboard history
 
 **Controls › Clipboard** lists the last copies from the laptop and from this phone, each with where it came from and how long ago; tap one to send it again. An empty list says **Nothing copied yet**. It records copies only while **Share clipboard** is on, and keeps text only, in memory only. On Windows, **Win+Alt+V** opens the same history as a panel: click or Enter pastes into the app you were in, Ctrl+Enter sends the item to the phone, and Esc closes it. The panel is also in the tray menu as **Clipboard history**. If another app owns Win+Alt+V, the tray row still opens the panel, and you can record another shortcut for it.
