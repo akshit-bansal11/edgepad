@@ -98,12 +98,20 @@ final class MacroEditorWindow: NSObject, NSSearchFieldDelegate, NSTableViewDataS
         if missing >= 0 {
             select(missing)
             let label = working[missing].name.isEmpty ? tr("Macro_AMacro", "A macro") : "“\(working[missing].name)”"
-            warn(
-                working[missing].kind == .open
-                    ? tr(
+            let gap =
+                switch working[missing].kind {
+                case .open:
+                    tr(
                         "Macro_NothingToOpen",
                         "%1$@ has nothing to open. Browse to an app or file, or type a web address.", label)
-                    : tr("Macro_NothingToDo", "%1$@ has no keys or text.", label))
+                case .shortcut:
+                    tr("Macro_NoKeys", "%1$@ has no key combination. Press the keys for it, or remove it.", label)
+                case .text:
+                    tr("Macro_NoText", "%1$@ has no text. Enter what it types, or remove it.", label)
+                case .command:
+                    tr("Macro_NoCommand", "%1$@ has no command. Enter the command, or remove it.", label)
+                }
+            warn(gap)
             return false
         }
         if let failure = store.save(working, folders: folders) {

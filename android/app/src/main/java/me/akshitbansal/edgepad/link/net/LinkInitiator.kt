@@ -69,17 +69,7 @@ class LinkInitiator(
         }
 
         LinkWire.write(output, LinkWire.reveal(own.publicKey, nonce))
-        val transcript =
-            LinkCrypto.pairTranscript(
-                phoneId,
-                offer.laptopId,
-                LinkWire.nameField(name),
-                offer.nameField,
-                own.publicKey,
-                nonce,
-                offer.publicKey,
-                offer.nonce,
-            )
+        val transcript = pairing(phoneId, name, own, nonce, offer, LinkWire.MODE_PAIR)
         val shared = LinkCrypto.agree(own, offer.publicKey)
         val prk = LinkCrypto.pairPrk(transcript, shared)
         shared.fill(0)
@@ -127,18 +117,7 @@ class LinkInitiator(
         if (!offer.laptopId.contentEquals(laptopId)) return Initiated(LinkWire.STATUS_OK, null, offer.laptopId, NONE)
 
         LinkWire.write(output, LinkWire.reveal(own.publicKey, nonce))
-        val transcript =
-            LinkCrypto.pairTranscript(
-                phoneId,
-                offer.laptopId,
-                LinkWire.nameField(name),
-                offer.nameField,
-                own.publicKey,
-                nonce,
-                offer.publicKey,
-                offer.nonce,
-                LinkWire.MODE_QR_PAIR,
-            )
+        val transcript = pairing(phoneId, name, own, nonce, offer, LinkWire.MODE_QR_PAIR)
         val shared = LinkCrypto.agree(own, offer.publicKey)
         val prk = LinkCrypto.pairPrk(transcript, shared)
         shared.fill(0)
@@ -190,6 +169,27 @@ class LinkInitiator(
             prk.fill(0)
         }
     }
+
+    /** The pairing transcript of this phone's [own] key against the laptop's [offer], for either way of pairing. */
+    private fun pairing(
+        phoneId: ByteArray,
+        name: String,
+        own: Ephemeral,
+        nonce: ByteArray,
+        offer: LinkReply,
+        mode: Byte,
+    ): ByteArray =
+        LinkCrypto.pairTranscript(
+            phoneId,
+            offer.laptopId,
+            LinkWire.nameField(name),
+            offer.nameField,
+            own.publicKey,
+            nonce,
+            offer.publicKey,
+            offer.nonce,
+            mode,
+        )
 
     private companion object {
         val NONE = ByteArray(0)

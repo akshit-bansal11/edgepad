@@ -68,6 +68,14 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Windows: a new switch takes "Send to phone with Edgepad" out of the right-click menu.** Switch it off before deleting Edgepad.
 - **A Text macro box stops at the 1,000 characters that are kept** (Windows and Linux).
 - **If you never chose clipboard sharing, check it:** an earlier version could turn it on during setup. You can switch it off in Settings.
+- **Hide dials and Hide media stay on** after the phone is turned or the theme changes.
+- **Corners and Gestures no longer show an app's profile as the default** when the app in front changes while they are open.
+- **Windows: the clipboard panel keeps your selection in its column** when both columns hold the same text.
+- **Phone notifications no longer stop reaching the laptop** after the phone's clock is set back.
+- **Changing tool in the middle of a laser stroke no longer leaves its glow behind.**
+- **Gamepad: with two fingers on one button or D-pad, lifting one no longer releases it.**
+- **Saving an empty macro now says what is missing** for its kind.
+- **The whole Test speed chip takes taps**, down to its bottom edge.
 
 ## [5.5.1] - 2026-12-22
 

@@ -445,13 +445,21 @@ class Deck(
         holder.postDelayed(
             {
                 closing.remove(tag)
-                val now = tiles.firstOrNull { it.tag == tag } ?: return@postDelayed
-                view?.alpha = if (now.note == null) 1f else DIMMED_ALPHA
-                view?.stateDescriptionCompat = now.note
+                settle(tag, view)
             },
             CLOSE_WAIT_MS,
         )
         onClose(tile)
+    }
+
+    /** The wait after a tap or a Close is over: the tile looks and reads as it now stands, if it is still there. */
+    private fun settle(
+        tag: Int,
+        view: View?,
+    ) {
+        val now = tiles.firstOrNull { it.tag == tag } ?: return
+        view?.alpha = if (now.note == null) 1f else DIMMED_ALPHA
+        view?.stateDescriptionCompat = now.note
     }
 
     /**
@@ -475,9 +483,7 @@ class Deck(
         holder.postDelayed(
             {
                 launching.remove(tile.tag)
-                val now = tiles.firstOrNull { it.tag == tile.tag } ?: return@postDelayed
-                view.alpha = if (now.note == null) 1f else DIMMED_ALPHA
-                view.stateDescriptionCompat = now.note
+                settle(tile.tag, view)
             },
             LAUNCH_WAIT_MS,
         )

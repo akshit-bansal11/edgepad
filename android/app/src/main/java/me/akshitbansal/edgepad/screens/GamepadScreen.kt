@@ -414,8 +414,8 @@ class GamepadScreen(
                     if (pointerId < MAX_POINTERS) {
                         val controlIndex = pointerToControl[pointerId]
                         if (controlIndex != NONE) {
-                            release(controlIndex)
                             pointerToControl[pointerId] = NONE
+                            release(controlIndex)
                         }
                     }
                     performClick()
@@ -473,8 +473,11 @@ class GamepadScreen(
         ) {
             when (controls[i].kind) {
                 ControlKind.BUTTON, ControlKind.SHOULDER -> {
+                    val down = pressed[i]
                     pressed[i] = true
                     pull[i] = PadAxis.trigger(y - centerY[i], halfH[i])
+                    // A second finger on a control already down presses nothing again.
+                    if (down) return
                     keys(i)?.let { onKey(it[0], true) }
                     if (sends(i)) buzz(HapticFeedbackConstants.KEYBOARD_TAP)
                 }
@@ -521,12 +524,14 @@ class GamepadScreen(
             for (pointerId in 0 until MAX_POINTERS) {
                 val controlIndex = pointerToControl[pointerId]
                 if (controlIndex == NONE) continue
-                release(controlIndex)
                 pointerToControl[pointerId] = NONE
+                release(controlIndex)
             }
         }
 
+        /** Lets [i] go, unless another pointer still holds it. */
         private fun release(i: Int) {
+            if (isHeld(i)) return
             when (controls[i].kind) {
                 ControlKind.BUTTON, ControlKind.SHOULDER -> {
                     pressed[i] = false

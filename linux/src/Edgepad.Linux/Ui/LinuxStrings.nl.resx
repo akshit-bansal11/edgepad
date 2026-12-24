@@ -396,6 +396,15 @@
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>“{0}” heeft niets om te openen. Kies wat het opent, of verwijder het.</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>“{0}” heeft geen toetsencombinatie. Druk op de toetsen of verwijder het.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>“{0}” heeft geen tekst. Voer in wat het moet typen, of verwijder het.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>“{0}” heeft geen opdracht. Voer de opdracht in of verwijder het.</value>
+  </data>
   <data name="Macro_SaveFailed" xml:space="preserve">
     <value>De macro’s konden niet worden opgeslagen in {0}: {1}</value>
   </data>

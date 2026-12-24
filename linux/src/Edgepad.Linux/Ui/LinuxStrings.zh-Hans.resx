@@ -404,6 +404,15 @@
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>“{0}”没有可打开的内容。请选择它要打开什么，或将其移除。</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>“{0}”没有按键组合。请按下它的按键，或将其移除。</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>“{0}”没有文本。请输入它要键入的内容，或将其移除。</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>“{0}”没有命令。请输入命令，或将其移除。</value>
+  </data>
   <data name="Macro_SaveFailed" xml:space="preserve">
     <value>无法把宏保存到 {0}：{1}</value>
   </data>

@@ -443,6 +443,15 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>“{0}” não tem nada para abrir. Escolha o que ela abre ou remova-a.</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>“{0}” não tem combinação de teclas. Pressione as teclas ou remova-a.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>“{0}” não tem texto. Digite o que ela escreve ou remova-a.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>“{0}” não tem comando. Digite o comando ou remova-a.</value>
+  </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>Salvar</value>
   </data>

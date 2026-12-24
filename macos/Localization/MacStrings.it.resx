@@ -559,6 +559,15 @@
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>{0} non ha nulla da aprire. Scegli un’app o un file, oppure digita un indirizzo web.</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>{0} non ha una combinazione di tasti. Premi i tasti oppure rimuovila.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>{0} non ha alcun testo. Scrivi cosa deve digitare oppure rimuovila.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>{0} non ha alcun comando. Inserisci il comando oppure rimuovila.</value>
+  </data>
   <data name="Macro_AMacro" xml:space="preserve">
     <value>Una macro</value>
   </data>
@@ -868,9 +877,6 @@
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>Chiudi le app delle altre scene</value>
-  </data>
-  <data name="Macro_NothingToDo" xml:space="preserve">
-    <value>{0} non ha tasti né testo.</value>
   </data>
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>Cerchio di rilascio</value>

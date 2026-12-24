@@ -443,6 +443,15 @@
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>“{0}” में खोलने के लिए कुछ नहीं है। चुनें कि वह क्या खोले, या उसे हटा दें।</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>“{0}” में कोई कुंजी संयोजन नहीं है। उसकी कुंजियाँ दबाएँ, या उसे हटा दें।</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>“{0}” में कोई टेक्स्ट नहीं है। लिखें कि वह क्या टाइप करे, या उसे हटा दें।</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>“{0}” में कोई कमांड नहीं है। कमांड लिखें, या उसे हटा दें।</value>
+  </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>सेव करें</value>
   </data>

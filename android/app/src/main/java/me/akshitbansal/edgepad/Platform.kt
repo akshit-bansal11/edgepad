@@ -1,6 +1,8 @@
 package me.akshitbansal.edgepad
 
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Insets
 import android.graphics.Rect
@@ -245,21 +247,14 @@ internal class NodeFocus(
 
 /** [HapticFeedbackConstants.CONFIRM] is Android 11; a long press is the closest buzz older Androids have. */
 val hapticConfirm: Int
-    get() =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            HapticFeedbackConstants.CONFIRM
-        } else {
-            HapticFeedbackConstants.LONG_PRESS
-        }
+    get() = fromAndroid11 { HapticFeedbackConstants.CONFIRM }
 
 /** As [hapticConfirm], for [HapticFeedbackConstants.REJECT]. */
 val hapticReject: Int
-    get() =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            HapticFeedbackConstants.REJECT
-        } else {
-            HapticFeedbackConstants.LONG_PRESS
-        }
+    get() = fromAndroid11 { HapticFeedbackConstants.REJECT }
+
+private fun fromAndroid11(haptic: () -> Int): Int =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) haptic() else HapticFeedbackConstants.LONG_PRESS
 
 /**
  * The system bars and the display cutout together: by type from Android 11, and on Android 10 from the whole
@@ -393,3 +388,12 @@ fun Context.withNight(dark: Boolean): Context {
     config.uiMode = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or night
     return createConfigurationContext(config)
 }
+
+/** A tap that opens the app: the link's notice and the home-screen widgets share it. */
+fun openAppIntent(context: Context): PendingIntent =
+    PendingIntent.getActivity(
+        context,
+        0,
+        Intent(context, MainActivity::class.java),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )

@@ -83,13 +83,17 @@ object CaptureInbox {
     fun permit(action: ActionId) {
         val link = owner ?: return
         val files = store ?: return
-        if (link in closed) return
-        inboxes
-            .getOrPut(link) {
-                FileInbox(files, report = { step -> post(step) }).apply {
-                    toPhone = target == CaptureTarget.PHONE
+        // Checked and made under one lock with [abort], or a link closing in between leaves an inbox nothing removes.
+        val inbox =
+            synchronized(closed) {
+                if (link in closed) return
+                inboxes.getOrPut(link) {
+                    FileInbox(files, report = { step -> post(step) }).apply {
+                        toPhone = target == CaptureTarget.PHONE
+                    }
                 }
-            }.permit(action)
+            }
+        inbox.permit(action)
     }
 
     /**
@@ -139,9 +143,13 @@ object CaptureInbox {
      * permits and per-connection counts go with it.
      */
     fun abort(link: Any) {
-        closed.add(link)
+        val inbox =
+            synchronized(closed) {
+                closed.add(link)
+                inboxes.remove(link)
+            }
         recording.remove(link)
-        inboxes.remove(link)?.reset()
+        inbox?.reset()
     }
 
     private fun post(step: FileInbox.Progress) {

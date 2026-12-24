@@ -404,6 +404,15 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>« {0} » n’ouvre rien. Choisissez ce qu’elle ouvre, ou supprimez-la.</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>« {0} » n’a aucune combinaison de touches. Appuyez sur ses touches ou supprimez-la.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>« {0} » n’a aucun texte. Saisissez ce qu’elle doit taper ou supprimez-la.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>« {0} » n’a aucune commande. Saisissez la commande ou supprimez-la.</value>
+  </data>
   <data name="Macro_SaveFailed" xml:space="preserve">
     <value>Les macros n’ont pas pu être enregistrées dans {0} : {1}</value>
   </data>

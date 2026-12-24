@@ -443,6 +443,15 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>„{0}” nie ma nic do otwarcia. Wskaż, co ma otwierać, albo usuń to makro.</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>„{0}” nie ma skrótu klawiszowego. Naciśnij jego klawisze albo usuń to makro.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>„{0}” nie ma tekstu. Wpisz, co ma pisać, albo usuń to makro.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>„{0}” nie ma polecenia. Wpisz polecenie albo usuń to makro.</value>
+  </data>
   <data name="Dialog_Save" xml:space="preserve">
     <value>Zapisz</value>
   </data>

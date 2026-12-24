@@ -559,6 +559,15 @@
   <data name="Macro_NothingToOpen" xml:space="preserve">
     <value>{0}에 열 대상이 없습니다. 앱이나 파일을 찾아보거나 웹 주소를 입력하세요.</value>
   </data>
+  <data name="Macro_NoKeys" xml:space="preserve">
+    <value>{0}에 키 조합이 없어요. 키를 누르거나 삭제하세요.</value>
+  </data>
+  <data name="Macro_NoText" xml:space="preserve">
+    <value>{0}에 텍스트가 없어요. 입력할 내용을 적거나 삭제하세요.</value>
+  </data>
+  <data name="Macro_NoCommand" xml:space="preserve">
+    <value>{0}에 명령이 없어요. 명령을 입력하거나 삭제하세요.</value>
+  </data>
   <data name="Macro_AMacro" xml:space="preserve">
     <value>매크로</value>
   </data>
@@ -868,9 +877,6 @@
   </data>
   <data name="Macro_FolderCloseOthers" xml:space="preserve">
     <value>다른 장면의 앱 닫기</value>
-  </data>
-  <data name="Macro_NothingToDo" xml:space="preserve">
-    <value>{0}에 키나 텍스트가 없습니다.</value>
   </data>
   <data name="Menu_DropCircle" xml:space="preserve">
     <value>드롭 원</value>

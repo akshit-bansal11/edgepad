@@ -389,22 +389,5 @@ public sealed class FolderTests : IDisposable
         return root;
     }
 
-    private void Deliver(Frame sent)
-    {
-        switch (sent)
-        {
-            case XferBegin f:
-                receiver.Take(f);
-                break;
-            case XferChunk f:
-                receiver.Take(f);
-                break;
-            case XferEnd f:
-                receiver.Take(f);
-                break;
-            case XferStatus f:
-                receiver.Take(f);
-                break;
-        }
-    }
+    private void Deliver(Frame sent) => receiver.Deliver(sent);
 }

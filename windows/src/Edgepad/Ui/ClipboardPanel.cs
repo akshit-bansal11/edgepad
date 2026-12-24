@@ -267,6 +267,7 @@ internal sealed class ClipboardPanel : Form
         }
 
         var keep = CurrentEntry?.Text;
+        var from = column;
         var known = items.GroupBy(entry => entry.Text).ToDictionary(group => group.Key, group => group.First().At);
         var scrolls = new[] { -bodies[0].AutoScrollPosition.Y, -bodies[1].AutoScrollPosition.Y };
 
@@ -276,12 +277,15 @@ internal sealed class ClipboardPanel : Form
 
         if (keep is not null)
         {
-            for (var side = 0; side < rows.Length; side++)
+            // The column the selection was in first: the same text may stand in both.
+            for (var step = 0; step < rows.Length; step++)
             {
+                var side = (from + step) % rows.Length;
                 var kept = rows[side].FindIndex(candidate => candidate.Entry.Text == keep);
                 if (kept >= 0)
                 {
                     SelectRow(side, kept);
+                    break;
                 }
             }
         }
