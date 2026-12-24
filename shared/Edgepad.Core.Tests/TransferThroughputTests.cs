@@ -28,6 +28,46 @@ public sealed class TransferThroughputTests : IDisposable
         }
     }
 
+    /// <summary>What a file to the phone did before the phone opened the second socket to receive: the control link and its pace.</summary>
+    [Fact]
+    public void OnTheControlLinkTheSameSenderKeepsItsPace()
+    {
+        const int size = 4_000_000;
+        Directory.CreateDirectory(dir);
+        var path = Path.Combine(dir, "small.bin");
+        File.WriteAllBytes(path, new byte[size]);
+        using var ended = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        TransferSender? sender = null;
+        using var receiver = new TransferReceiver(
+            Path.Combine(dir, "saved"),
+            Path.Combine(dir, "partial"),
+            status => sender!.Take(status),
+            freeSpace: _ => long.MaxValue / 2);
+        sender = new TransferSender(
+            frame => _ = frame switch
+            {
+                XferBegin f => receiver.Take(f),
+                XferChunk f => receiver.Take(f),
+                XferEnd f => receiver.Take(f),
+                _ => false,
+            },
+            LinkKind.Network,
+            () => -10_000,
+            ended.Token);
+
+        var watch = Stopwatch.StartNew();
+        var code = sender.Send(path, 1, cancel: ended.Token);
+        watch.Stop();
+
+        Assert.Equal(XferCode.Saved, code);
+        var line = FormattableString.Invariant($"throughput csharp control link: {size / 1e6 / watch.Elapsed.TotalSeconds:F1} MB/s ({Environment.OSVersion.Platform})");
+        Console.WriteLine(line);
+        if (Environment.GetEnvironmentVariable("EDGEPAD_THROUGHPUT_LOG") is { } log)
+        {
+            File.AppendAllText(log, line + "\n");
+        }
+    }
+
     [Fact]
     public void AFileCrossesTheEncryptedChannelAboveTheFloor()
     {

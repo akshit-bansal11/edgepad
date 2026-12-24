@@ -127,6 +127,17 @@ class XferReceiver(
     /** A name a folder was given here and has not made yet: no other folder takes it. Under the lock. */
     private fun reserved(name: String): Boolean = places.tops.values.any { it.local.equals(name, ignoreCase = true) }
 
+    /**
+     * Says again how much is held, for when the socket carrying the file ended: chunks or an END may have been lost in
+     * it, and the sender goes back to this offset. False when no file is taking chunks.
+     */
+    fun report(): Boolean =
+        synchronized(lock) {
+            val a = active?.takeUnless { it.saving || it.hashing } ?: return false
+            say(a.id, XferCode.PROGRESS, a.held)
+            true
+        }
+
     /** Stops the file arriving, deletes its part and tells the laptop. False when none is, or it is being saved. */
     fun cancel(): Boolean =
         synchronized(lock) {

@@ -159,7 +159,14 @@ internal sealed partial class Session
             bulk = bulkOwner;
         }
 
-        (bulk is { bulkLive: true } ? bulk.frames : frames).Send(frame);
+        BulkFallback.Send(bulk is { bulkLive: true } ? bulk.frames : null, frames, to => to.Send(frame), () => DropBulk(bulk!));
+    }
+
+    // A transfer socket that would not take a write: no more goes on it, and closing it ends its read loop.
+    private static void DropBulk(Session bulk)
+    {
+        bulk.bulkLive = false;
+        bulk.Dispose();
     }
 
     // A batch of chunks, the way SendTransfer goes.
@@ -171,7 +178,7 @@ internal sealed partial class Session
             bulk = bulkOwner;
         }
 
-        (bulk is { bulkLive: true } ? bulk.frames : frames).SendRaw(bytes.Span);
+        BulkFallback.Send(bulk is { bulkLive: true } ? bulk.frames : null, frames, to => to.SendRaw(bytes.Span), () => DropBulk(bulk!));
     }
 
     private bool OnBulkSocket()
