@@ -11,7 +11,7 @@ public sealed class LinuxOpenAppsTests
 
     [Fact]
     public void WindowsAreListedNewestFirstByTheirLowerCasedClassThenMacroProgramsNotAlreadyThere() =>
-        Assert.Equal("code\tCode\nfirefox\tFirefox\nspotify\tSpotify", LinuxOpenApps.Body(Windows, Macros));
+        Assert.Equal("my_app\tMy App\ncode\tCode\nfirefox\tFirefox\nspotify\tSpotify", LinuxOpenApps.Body(Windows, Macros));
 
     [Fact]
     public void WithoutAnyWindowsOnlyTheMacroProgramsAreSent() =>
