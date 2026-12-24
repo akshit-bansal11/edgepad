@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_displays">Bildschirme</string>
+  <string name="display_needs_network">WLAN oder USB erforderlich</string>
+  <string name="display_screen">Laptop-Bildschirm</string>
+  <string name="display_connecting">Verbinden…</string>
+  <string name="display_locked">Laptop ist gesperrt</string>
+  <string name="display_no_encoder">Dieser Laptop kann kein Video kodieren</string>
+  <string name="display_no_decoder">Dieses Telefon kann dieses Video nicht abspielen</string>
+  <string name="display_stopped">Am Laptop beendet</string>
+  <string name="display_busy">Ein anderes Telefon sieht gerade zu</string>
+  <string name="display_lost">Verbindung verloren</string>
+</resources>

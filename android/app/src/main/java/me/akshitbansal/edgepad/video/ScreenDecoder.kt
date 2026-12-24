@@ -1,0 +1,219 @@
+package me.akshitbansal.edgepad.video
+
+import android.media.MediaCodec
+import android.media.MediaCodecList
+import android.media.MediaFormat
+import android.os.Build
+import android.os.Handler
+import android.util.Log
+import android.view.Surface
+import java.io.IOException
+
+/**
+ * The phone's hardware H.264 decoder drawing straight onto a surface. There is no software fallback. A codec exists
+ * only while there is a surface, a picture size and nothing blocking the view.
+ *
+ * Every method and every callback runs on [handler]'s thread. [onShown] is said once for each codec, when its first
+ * picture reaches the surface; [onFailed] when the codec keeps breaking.
+ */
+class ScreenDecoder(
+    private val handler: Handler,
+    private val ack: (Int) -> Unit,
+    private val askKeyframe: () -> Unit,
+    private val onShown: () -> Unit,
+    private val onFailed: () -> Unit,
+) {
+    private val latest = LatestFrame(ack, askKeyframe)
+    private val inputs = ArrayDeque<Int>()
+    private val decoding = ArrayDeque<Int>()
+    private var codec: MediaCodec? = null
+    private var surface: Surface? = null
+    private var width = 0
+    private var height = 0
+    private var blocked = false
+    private var shown = false
+    private var errors = 0
+
+    fun surface(next: Surface?) {
+        close()
+        surface = next
+        if (open()) askKeyframe()
+    }
+
+    /** A new size is a new codec; the source sends a keyframe after it, so none is asked for. */
+    fun config(
+        nextWidth: Int,
+        nextHeight: Int,
+    ) {
+        close()
+        width = nextWidth
+        height = nextHeight
+        open()
+    }
+
+    /** While blocked nothing is decoded, so a picture from before cannot appear afterwards. */
+    fun block(on: Boolean) {
+        if (on == blocked) return
+        blocked = on
+        if (on) close() else open()
+    }
+
+    fun offer(picture: LatestFrame.Picture) {
+        if (codec == null) {
+            ack(picture.seq)
+            return
+        }
+        latest.offer(picture)
+        feed()
+    }
+
+    fun release() {
+        surface = null
+        close()
+    }
+
+    private fun open(): Boolean {
+        val target = surface ?: return false
+        val name = hardwareAvc ?: return false
+        if (blocked || width == 0 || !target.isValid) return false
+        val format = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) format.setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
+        return try {
+            val next = MediaCodec.createByCodecName(name)
+            codec = next
+            next.setCallback(callbacks, handler)
+            next.configure(format, target, null, 0)
+            next.start()
+            true
+        } catch (e: IOException) {
+            failed(e)
+        } catch (e: IllegalArgumentException) {
+            failed(e)
+        } catch (e: IllegalStateException) {
+            failed(e)
+        }
+    }
+
+    private fun failed(cause: Exception): Boolean {
+        Log.w(TAG, "The video decoder would not start", cause)
+        close()
+        onFailed()
+        return false
+    }
+
+    private fun close() {
+        val old = codec
+        codec = null
+        shown = false
+        inputs.clear()
+        latest.reset()
+        decoding.forEach(ack)
+        decoding.clear()
+        old?.release()
+    }
+
+    private fun feed() {
+        val current = codec ?: return
+        if (inputs.isEmpty()) return
+        val picture = latest.take() ?: return
+        val length = picture.payload.size - VIDEO_AT
+        try {
+            val index = inputs.first()
+            val buffer = current.getInputBuffer(index)
+            if (buffer == null || buffer.capacity() < length) {
+                ack(picture.seq)
+                latest.reset()
+                askKeyframe()
+                return
+            }
+            inputs.removeFirst()
+            buffer.clear()
+            buffer.put(picture.payload, VIDEO_AT, length)
+            val flags = if (picture.key) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0
+            decoding.addLast(picture.seq)
+            current.queueInputBuffer(index, 0, length, picture.seq.toLong(), flags)
+        } catch (e: IllegalStateException) {
+            ack(picture.seq)
+            broke(e)
+        }
+    }
+
+    /** A new codec on the same surface, a few times; then the view is given up. */
+    private fun broke(cause: Exception) {
+        Log.w(TAG, "The video decoder failed", cause)
+        close()
+        errors++
+        if (errors > MAX_ERRORS) {
+            onFailed()
+        } else if (open()) {
+            askKeyframe()
+        }
+    }
+
+    // Callbacks of a codec already released can still be queued, so each is checked against the one in use.
+    private val callbacks =
+        object : MediaCodec.Callback() {
+            override fun onInputBufferAvailable(
+                from: MediaCodec,
+                index: Int,
+            ) {
+                if (from !== codec) return
+                inputs.addLast(index)
+                feed()
+            }
+
+            override fun onOutputBufferAvailable(
+                from: MediaCodec,
+                index: Int,
+                info: MediaCodec.BufferInfo,
+            ) {
+                if (from !== codec) return
+                try {
+                    from.releaseOutputBuffer(index, true)
+                } catch (e: IllegalStateException) {
+                    broke(e)
+                    return
+                }
+                val seq = info.presentationTimeUs.toInt()
+                if (decoding.remove(seq)) ack(seq)
+                errors = 0
+                if (!shown) {
+                    shown = true
+                    onShown()
+                }
+            }
+
+            override fun onError(
+                from: MediaCodec,
+                e: MediaCodec.CodecException,
+            ) {
+                if (from === codec) broke(e)
+            }
+
+            override fun onOutputFormatChanged(
+                from: MediaCodec,
+                format: MediaFormat,
+            ) = Unit
+        }
+
+    companion object {
+        private const val TAG = "ScreenDecoder"
+
+        /** A FRAME payload's video starts after seq u32, flags u8 and delayMs u16. */
+        const val VIDEO_AT = 7
+
+        private const val MAX_ERRORS = 3
+
+        /** The phone's hardware H.264 decoder, or null when it has none. Looked up once; not for the main thread. */
+        val hardwareAvc: String? by lazy {
+            MediaCodecList(MediaCodecList.REGULAR_CODECS)
+                .codecInfos
+                .firstOrNull { info ->
+                    !info.isEncoder &&
+                        info.isHardwareAccelerated &&
+                        !info.name.endsWith(".secure") &&
+                        info.supportedTypes.any { it.equals(MediaFormat.MIMETYPE_VIDEO_AVC, ignoreCase = true) }
+                }?.name
+        }
+    }
+}
