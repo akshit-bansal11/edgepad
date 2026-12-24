@@ -28,6 +28,7 @@ class StencilIcon(
         MACROS,
         CAPTURE,
         ANNOTATE,
+        DISPLAY,
         CLIPBOARD,
         PRESENTER,
         SYSTEM,
@@ -177,6 +178,17 @@ class StencilIcon(
                 detail.moveTo(19f, 26f)
                 detail.lineTo(24f, 21f)
                 detail.lineTo(29f, 26f)
+            }
+
+            Kind.DISPLAY -> {
+                // A monitor on its stand, with the accent play mark of a live picture.
+                outline.card(4f, 7f, 40f, 28f, 5f)
+                outline.line(17f, 41f, 31f, 41f)
+                outline.line(24f, 35f, 24f, 41f)
+                detail.moveTo(21f, 15f)
+                detail.lineTo(29f, 21f)
+                detail.lineTo(21f, 27f)
+                detail.close()
             }
 
             Kind.SYSTEM -> {

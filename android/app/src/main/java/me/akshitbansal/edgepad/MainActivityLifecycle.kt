@@ -41,6 +41,7 @@ internal fun MainActivity.afterStart() {
     systemHub?.setActive(true)
     // Back on screen with the keyboard and mouse page showing: it registers again, and the last host is asked back.
     hidPage?.start()
+    displayPage?.start()
     syncDashWatch()
     // Its "updated" times and expired windows moved while the app was away, with no frame to redraw them.
     aiScreen?.refresh()
@@ -79,6 +80,8 @@ internal fun MainActivity.afterStop() {
     systemHub?.setActive(false)
     // Out of sight, which includes the screen going off: the host loses its keyboard and mouse until the page is back.
     hidPage?.stop()
+    // Lets go of a button held on the picture and closes its socket.
+    displayPage?.stop()
     syncDashWatch()
     permSheet.dismiss()
     permNotifier.sync(permSheet.waiting, started)

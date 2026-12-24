@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_displays">डिस्प्ले</string>
+  <string name="display_needs_network">Wi-Fi या USB चाहिए</string>
+  <string name="display_screen">लैपटॉप की स्क्रीन</string>
+  <string name="display_connecting">कनेक्ट हो रहा है…</string>
+  <string name="display_locked">लैपटॉप लॉक है</string>
+  <string name="display_no_encoder">यह लैपटॉप वीडियो एन्कोड नहीं कर सकता</string>
+  <string name="display_no_decoder">यह फ़ोन यह वीडियो नहीं चला सकता</string>
+  <string name="display_stopped">लैपटॉप पर रोक दिया गया</string>
+  <string name="display_busy">कोई दूसरा फ़ोन देख रहा है</string>
+  <string name="display_lost">कनेक्शन टूट गया</string>
+</resources>

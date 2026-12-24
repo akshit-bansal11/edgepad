@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_displays">Pantallas</string>
+  <string name="display_needs_network">Requiere Wi-Fi o USB</string>
+  <string name="display_screen">Pantalla del portátil</string>
+  <string name="display_connecting">Conectando…</string>
+  <string name="display_locked">El portátil está bloqueado</string>
+  <string name="display_no_encoder">Este portátil no puede codificar vídeo</string>
+  <string name="display_no_decoder">Este teléfono no puede reproducir este vídeo</string>
+  <string name="display_stopped">Detenido en el portátil</string>
+  <string name="display_busy">Otro teléfono está viendo la pantalla</string>
+  <string name="display_lost">Conexión perdida</string>
+</resources>
