@@ -947,18 +947,7 @@ class XferTest {
         blockBytes: Int,
         wire: (Frame) -> Frame = { it },
     ): Pair<XferSender, XferReceiver> {
-        val receiver =
-            XferReceiver(
-                store,
-                { status ->
-                    replies += status
-                    replyTo?.take(status)
-                },
-                { arrived += it },
-                runner = { it() },
-                bigFiles = { true },
-                blockBytes = blockBytes,
-            )
+        val receiver = receiver(bigFiles = true, blockBytes = blockBytes, onStatus = ::answer)
         val sender =
             XferSender(
                 { frame -> receiver.take(wire(frame)) },
@@ -986,15 +975,26 @@ class XferTest {
     private fun receiver(
         folders: Boolean = false,
         places: FolderPlaces = FolderPlaces(),
+        bigFiles: Boolean = false,
+        blockBytes: Int = BlockDigest.BLOCK_BYTES,
+        onStatus: (Frame.XferStatus) -> Unit = { replies += it },
     ) = XferReceiver(
         store,
-        { replies += it },
+        onStatus,
         { arrived += it },
         runner = { it() },
+        bigFiles = { bigFiles },
+        blockBytes = blockBytes,
         folders = { folders },
         places = places,
         folderAnnounced = { announced += it.files },
     )
+
+    // A status of a looped-back pair: kept, and handed to the sender.
+    private fun answer(status: Frame.XferStatus) {
+        replies += status
+        replyTo?.take(status)
+    }
 
     private fun sender() = XferSender({ wire += it }, Transport.WIFI, { 0L }, { false }, pause = { true })
 
@@ -1015,18 +1015,7 @@ class XferTest {
         folders: Boolean = false,
         pause: (Int) -> Boolean = { true },
     ): Pair<XferSender, XferReceiver> {
-        val receiver =
-            XferReceiver(
-                store,
-                { status ->
-                    replies += status
-                    replyTo?.take(status)
-                },
-                { arrived += it },
-                runner = { it() },
-                folders = { folders },
-                folderAnnounced = { announced += it.files },
-            )
+        val receiver = receiver(folders = folders, onStatus = ::answer)
         val sender =
             XferSender(
                 { frame -> receiver.take(frame) },
