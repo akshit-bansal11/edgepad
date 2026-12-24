@@ -525,16 +525,6 @@ public sealed class AdmissionTests
     }
 
     [Fact]
-    public void APlayer2ThatSaidGoodbyeIsNotHeldAsPlayer2()
-    {
-        var (a, b) = Pair();
-        admission.Ended(a);
-        admission.Ended(b, saidGoodbye: true);
-
-        Assert.False(admission.IsGuest(Connect(PhoneB)));
-    }
-
-    [Fact]
     public void APhoneThatChangedTransportLeavesAsPlayer2AndReturnsAsTheFirst()
     {
         // One phone: PhoneA is its old Bluetooth address, whose session this laptop has not yet seen die; PhoneB is
@@ -544,16 +534,12 @@ public sealed class AdmissionTests
         var wifi = Connect(PhoneB);
         Assert.True(admission.IsGuest(wifi));
 
-        // Told it is the guest, the phone says goodbye and retries 5 s later: still the guest while the old one lives.
-        admission.Ended(wifi, saidGoodbye: true);
-        time += 5_000;
-        var again = Connect(PhoneB);
-        Assert.True(admission.IsGuest(again));
-        admission.Ended(again, saidGoodbye: true);
-
-        // The silence watch ends the old session, at most 35 s after its last frame; the next retry is the first.
-        time += 30_000;
+        // Told it is the guest, the phone says goodbye. The old session ends within 35 s of its last frame, and the
+        // phone comes back once, 36 s after leaving: past that and past the 30 s it is held as player 2.
+        admission.Ended(wifi);
+        time += 35_000;
         admission.Ended(stale);
+        time += 1_000;
         var back = Connect(PhoneB);
         Assert.False(admission.IsGuest(back));
         Assert.Equal(PhoneB, admission.CurrentAddress);
@@ -592,34 +578,22 @@ public sealed class AdmissionTests
         // Player 2 has been playing for minutes. The first phone drops; player 2 presses Back and taps again.
         time += 300_000;
         admission.Ended(a);
-        admission.Ended(b, saidGoodbye: true);
+        admission.Ended(b);
         time += 2_000;
 
         Assert.True(admission.IsGuest(Connect(PhoneB)));
         Assert.Null(admission.CurrentAddress);
     }
 
-    [Theory]
-    [InlineData(4_999, false)]
-    [InlineData(5_000, true)]
-    public void OnlyAGoodbyeRightAfterBeingSeatedFreesAPlayer2(int seated, bool stillPlayer2)
-    {
-        var (a, b) = Pair();
-        time += seated;
-        admission.Ended(b, saidGoodbye: true);
-        admission.Ended(a);
-
-        Assert.Equal(stillPlayer2, admission.IsGuest(Connect(PhoneB)));
-    }
-
     [Fact]
-    public void AGoodbyeFromAPlayer2SeatedWithNoFirstPhoneFreesNothing()
+    public void APlayer2ThatLeavesRightAfterReconnectingIsStillPlayer2()
     {
         var (a, b) = Pair();
-        admission.Ended(a);
+        time += 300_000;
         admission.Ended(b);
-        var back = Connect(PhoneB);
-        admission.Ended(back, saidGoodbye: true);
+        time += 60_000;
+        admission.Ended(Connect(PhoneB));
+        admission.Ended(a);
 
         Assert.True(admission.IsGuest(Connect(PhoneB)));
     }

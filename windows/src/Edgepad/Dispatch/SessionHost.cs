@@ -466,7 +466,7 @@ internal sealed class SessionHost(
         onEnded(() =>
         {
             var bluetoothGuest = admission.IsGuest(session) && !session.OnNetwork;
-            return admission.Ended(session, session.SaidGoodbye) || bluetoothGuest;
+            return admission.Ended(session) || bluetoothGuest;
         });
         if (wasConnected)
         {

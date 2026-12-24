@@ -24,9 +24,6 @@ internal sealed class Admission<T>(Func<long>? clock = null)
     /// </summary>
     private static readonly TimeSpan QuietAfterHandOff = TimeSpan.FromSeconds(30);
 
-    // How soon after being seated a guest's goodbye reads as its phone retrying, not as its owner leaving.
-    private static readonly TimeSpan LeftToRetry = TimeSpan.FromSeconds(5);
-
     private readonly Lock gate = new();
 
     // Milliseconds, from a clock that only moves forward; a test hands in its own.
@@ -51,10 +48,6 @@ internal sealed class Admission<T>(Func<long>? clock = null)
 
     // When the connected phone's session last ended, for a guest session still in its place.
     private long primaryLeftAt;
-
-    // When the guest was last seated, and whether the first phone was there then.
-    private long seatedAt;
-    private bool seatedBeside;
 
     private T? current;
     private string? currentAddress;
@@ -250,8 +243,6 @@ internal sealed class Admission<T>(Func<long>? clock = null)
 
                 guest = session;
                 guestAddress = address;
-                seatedAt = now();
-                seatedBeside = current is not null;
                 refusal = "";
                 return true;
             }
@@ -289,20 +280,18 @@ internal sealed class Admission<T>(Func<long>? clock = null)
     }
 
     /// <summary>
-    /// A session ended, by itself or by the caller. True when it was the connected phone. <paramref name="saidGoodbye"/>
-    /// is the phone's own word that it left on purpose. It frees a guest from being held as player 2 only when that
-    /// guest was seated beside the first phone and left within 5 s, as a phone retrying past its own stale link does:
-    /// any later goodbye would let player 2 reconnect as the first phone while the first is away for a moment.
+    /// A session ended, by itself or by the caller. True when it was the connected phone. A guest stays player 2 for 30 s
+    /// however it left, its own GOODBYE included: that is one tap away, and would make it the first phone while the
+    /// first is gone for a moment.
     /// </summary>
-    public bool Ended(T session, bool saidGoodbye = false)
+    public bool Ended(T session)
     {
         lock (gate)
         {
             candidates.Remove(session);
             if (ReferenceEquals(guest, session))
             {
-                var retrying = saidGoodbye && seatedBeside && now() - seatedAt < (long)LeftToRetry.TotalMilliseconds;
-                lostGuest = retrying ? null : guestAddress;
+                lostGuest = guestAddress;
                 lostGuestUntil = now() + (long)QuietAfterHandOff.TotalMilliseconds;
                 guest = null;
                 guestAddress = null;

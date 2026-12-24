@@ -163,7 +163,6 @@ internal sealed partial class Session(
     /// </summary>
     private void RunGuest()
     {
-        dispatcher.Goodbye = () => saidGoodbye = true;
         Send(new Text((byte)TextKind.Role, "guest"));
         dispatcher.PadStatusReply = status => Send(new Text((byte)TextKind.PadStatus, status));
         Send(new Text((byte)TextKind.PadStatus, pad.Probe()));

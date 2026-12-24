@@ -604,21 +604,22 @@ class LaptopConnectionsTest {
     }
 
     @Test
-    fun toldPlayer2BesideItsOwnStaleLinkThePhoneRetriesUntilTheStaleOneIsGone() {
-        var link = switchTransport()
-        // The laptop holds the old session for up to 35 s: each try before then is told it is the guest.
-        for (second in 0 until 35 step 5) {
-            toldGuest(link)
-            assertEquals(LaptopLink.Cause.ENDED, link.closedWith)
-            scheduler.advance(LaptopConnections.GUEST_RETRY_MS)
-            assertNotSame(link, made.last())
-            link = made.last()
-            link.accept()
-        }
-        // Seven tries, 35 s: this one finds the laptop free, and a guest told now would be a real one.
-        assertNull(link.closedWith)
+    fun toldPlayer2BesideItsOwnStaleLinkThePhoneLeavesAndReturnsOnceTheLaptopHasForgottenBoth() {
+        val link = switchTransport()
         toldGuest(link)
-        assertNull(link.closedWith)
+        assertEquals(LaptopLink.Cause.ENDED, link.closedWith)
+
+        // Not before: the laptop holds the old session for up to 35 s and a guest that left for 30 s.
+        scheduler.advance(LaptopConnections.LEAVE_GUEST_MS - 1)
+        assertSame(link, made.last())
+        scheduler.advance(1)
+        val back = made.last()
+        assertNotSame(link, back)
+
+        // Told it is the guest even now, it is a real one and stays.
+        back.accept()
+        toldGuest(back)
+        assertNull(back.closedWith)
         assertTrue(laptop(2).state.guest)
     }
 

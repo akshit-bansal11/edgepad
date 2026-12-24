@@ -469,7 +469,7 @@ class LaptopConnections(
                 laptop.lastCause = null
                 // The switch goes on: the record it replaces is not given back until the trying ends.
                 laptop.replacing = handed
-                retryPastOwnLink(laptop)
+                retryPastOwnLink(laptop, GUEST_RETRY_MS)
             }
 
             // The laptop said no, or cannot be asked: another attempt would only hear the same, so retrying ends.
@@ -520,8 +520,8 @@ class LaptopConnections(
     }
 
     /**
-     * Drops the link with a GOODBYE, so the laptop does not keep this address as player 2, and tries again. A retry
-     * after the old link has died on the laptop comes back as the first phone; the window and the count end the trying.
+     * Drops the link with a GOODBYE and tries once more after [LEAVE_GUEST_MS], when the old link has died on the
+     * laptop and it no longer holds this address as player 2. The laptop takes no word of the phone's for that.
      */
     private fun leaveOwnStaleLink(laptop: Laptop) {
         stopPinger(laptop)
@@ -529,15 +529,18 @@ class LaptopConnections(
         // Cleared first, as in [open], so its close is an event for a closed link.
         laptop.link = null
         link?.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
-        retryPastOwnLink(laptop)
+        retryPastOwnLink(laptop, LEAVE_GUEST_MS)
         events.onClosed(laptop, LaptopLink.Closure(LaptopLink.Cause.LOST))
     }
 
     /** One more try, counted, for a link the laptop read as a second phone's. */
-    private fun retryPastOwnLink(laptop: Laptop) {
+    private fun retryPastOwnLink(
+        laptop: Laptop,
+        delayMs: Long,
+    ) {
         laptop.guestRetries++
         laptop.reconnecting = true
-        attemptIn(laptop, GUEST_RETRY_MS)
+        attemptIn(laptop, delayMs)
     }
 
     /** The old record of a switch that did not happen gets itself back, as after any loss. */
@@ -756,6 +759,9 @@ class LaptopConnections(
         /** The laptop ends a silent session at most 35 s after its last frame: 30 s of silence, checked every 5 s. */
         const val OWN_STALE_MS = 35_000L
         const val GUEST_RETRY_MS = 5_000L
+
+        /** Past [OWN_STALE_MS], and past the 30 s the laptop keeps a guest that left as player 2. */
+        const val LEAVE_GUEST_MS = 36_000L
 
         /** More than fit in [OWN_STALE_MS], and an end to the trying whatever the clock says. */
         const val GUEST_RETRIES = 8
