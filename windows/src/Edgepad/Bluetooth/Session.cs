@@ -205,6 +205,7 @@ internal sealed partial class Session(
             {
                 var frame = frames.ReadFrame();
                 silence.Touch();
+                receiver?.Heard();
                 if (frame is Ping ping)
                 {
                     Send(new Pong(ping.Time));
