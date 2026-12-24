@@ -1,13 +1,15 @@
 package me.akshitbansal.edgepad.link.notify
 
+import android.os.SystemClock
+
 /**
  * The phone's twin of the laptop's limiter: at most [PER_MINUTE] notifications in any minute, and an identical one
  * within [DUPLICATE_MS] of the last is dropped. It keeps a time per post of the last minute and nothing of their text.
  *
- * @param now The clock in milliseconds, a seam for tests.
+ * @param now A clock in milliseconds that setting the phone's time does not move, a seam for tests.
  */
 class NotifyLimiter(
-    private val now: () -> Long = System::currentTimeMillis,
+    private val now: () -> Long = SystemClock::elapsedRealtime,
 ) {
     private val times = ArrayDeque<Long>()
     private val seen = HashMap<Int, Long>()
