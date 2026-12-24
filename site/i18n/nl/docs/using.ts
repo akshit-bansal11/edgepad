@@ -1,0 +1,148 @@
+import type en from "../../en/docs/using";
+
+/** The "Using it" section on /docs. */
+const using = {
+  "docs.using.eyebrow": "Begin hier",
+  "docs.using.title": "Gebruik",
+  "docs.using.lede":
+    "Het hele telefoonscherm is het bedieningsvlak. Een aanraking wordt ingedeeld waar die begint: binnen de zone van een hoek hoort hij de hele tijd bij die regelaar, op een mediaonderdeel of een knop midden bovenaan is het een knopdruk, en overal elders is het het touchpad.",
+  "docs.using.surfaceHeading": "Het bedieningsvlak",
+  "docs.using.colWhere": "Waar",
+  "docs.using.colTouch": "Aanraking",
+  "docs.using.colLaptopDoes": "De laptop doet",
+  "docs.using.surfaceCornerWhere": "Een hoekschaal",
+  "docs.using.surfaceCornerSlideTouch": "schuiven",
+  "docs.using.surfaceCornerSlideLaptop": "Draait aan die regelaar. Rechtsom verhoogt.",
+  "docs.using.surfaceCornerTapTouch": "tikken",
+  "docs.using.surfaceCornerTapLaptop":
+    "De actie van de regelaar: dempen, afspelen/pauzeren, taakweergave, zoom resetten.",
+  "docs.using.surfaceOneFingerWhere": "Overal elders, één vinger",
+  "docs.using.surfaceOneFingerTouch": "bewegen / tikken / stilhouden, dan bewegen",
+  "docs.using.surfaceOneFingerLaptop": "Aanwijzer / linksklik / slepen.",
+  "docs.using.surfaceTwoWhere": "Twee vingers",
+  "docs.using.surfaceTwoDragTouch": "slepen",
+  "docs.using.surfaceTwoDragLaptop": "Scrollen in beide richtingen.",
+  "docs.using.surfaceTwoPinchTouch": "knijpen",
+  "docs.using.surfaceTwoPinchLaptop": "Zoomen (Ctrl+scrollwiel).",
+  "docs.using.surfaceTwoTapTouch": "tikken",
+  "docs.using.surfaceTwoTapLaptop": "Rechtsklik.",
+  "docs.using.surfaceMultiWhere": "Drie of vier vingers",
+  "docs.using.surfaceMultiTouch": "tikken, vegen omhoog, omlaag, links, rechts",
+  "docs.using.surfaceMultiLaptop": "Wat Instellingen toewijst. Tien plekken in totaal.",
+  "docs.using.surfaceShapeWhere": "Overal elders, twee vingers",
+  "docs.using.surfaceShapeTouch": "stilhouden tot de tik, dan tekenen",
+  "docs.using.surfaceShapeLaptop":
+    "De actie of macro die aan de getekende vorm is gekoppeld. Een niet-herkende lijn doet niets.",
+  "docs.using.surfaceTopWhere": "Midden bovenaan",
+  "docs.using.surfaceTopTouch": "tik op een van de vier knoppen",
+  "docs.using.surfaceTopLaptop":
+    "Instellingen, Tekst typen, het slotje, Bediening (toetsenbord, gamepad, macro’s, annoteren, vastleggen), van links naar rechts. Het slotje blijft op de telefoon.",
+  "docs.using.surfaceBackWhere": "Terug",
+  "docs.using.surfaceBackLaptop":
+    "Verlaat het bedieningsvlak. De verbinding blijft actief.",
+  "docs.using.twoFingerNoteLabel": "Eén en twee vingers staan vast",
+  "docs.using.twoFingerNote":
+    "Eén vinger: bewegen, tikken om te klikken, stilhouden en dan bewegen om te slepen. Twee vingers: slepen om te scrollen, knijpen om te zoomen, tikken voor een rechtsklik. Vanaf 2.0.0 zijn deze niet meer aanpasbaar: ze zijn wat een hand al van een touchpad verwacht, en een telefoon die daar anders op reageert lijkt eerder kapot dan ingesteld. Drie en vier vingers blijven aanpasbaar.",
+  "docs.using.gesturesHeading": "Standaardgebaren met drie en vier vingers",
+  "docs.using.gesturesIntro":
+    "Bewust omgewisseld ten opzichte van de eigen standaarden van Windows. Elk gebaar pas je aan onder **Instellingen voor bedieningsvlak > Gebaren**.",
+  "docs.using.colFingers": "Vingers",
+  "docs.using.colGesture": "Gebaar",
+  "docs.using.fingersThree": "Drie",
+  "docs.using.fingersFour": "Vier",
+  "docs.using.gestureLeftRight": "links / rechts",
+  "docs.using.gestureUp": "omhoog",
+  "docs.using.gestureDown": "omlaag",
+  "docs.using.gestureTap": "tikken",
+  "docs.using.gestureThreeLeftRight": "Vorig / volgend virtueel bureaublad",
+  "docs.using.gestureThreeUp": "Taakweergave",
+  "docs.using.gestureThreeDown": "Bureaublad weergeven",
+  "docs.using.gestureThreeTap": "Zoeken",
+  "docs.using.gestureFourLeftRight":
+    "Door de app-wisselaar bladeren. Alt blijft ingedrukt zolang de vingers op het scherm staan",
+  "docs.using.gestureFourTap": "Meldingen",
+  "docs.using.dialsHeading": "De hoekregelaars",
+  "docs.using.dialsP1":
+    "Een regelaar is een schaal die langs de rand van het scherm ligt en om de hoek meebuigt met de afronding van het scherm zelf. Je vinger schuift de schaal onder een vast merkteken door; rechtsom verhoogt overal de waarde, net als bij het draaien aan een knop. Voorbij een kleine speling schuiven activeert hem; vasthouden is niet nodig. De streepjes worden langer zolang hij actief is, en per voorbijkomend streepje voel je één haptische tik. Tikken zonder schuiven voert in plaats daarvan de actie van de regelaar uit.",
+  "docs.using.dialsP2":
+    "Elf soorten dingen mee om vier plekken: volume, helderheid, spoelen, zoom, app-wisselaar, vernieuwingsfrequentie, verticaal scrollen, horizontaal scrollen, virtuele bureaubladen, browsertabbladen en de regelaar Apparaten. Een hoek kan ook leeg blijven. Met **Hoeken splitsen** aan, in **Instellingen voor bedieningsvlak > Hoeken**, krijgt elke hoek een regelaar aan beide randen die daar samenkomen: acht plekken in totaal. De regelaar die al in de hoek stond blijft op de zijrand, elke plek kan elke regelaar krijgen, en uitzetten brengt de vier losse regelaars terug zoals ze waren. Een regelaar toont de echte waarde van de laptop uit `STATE`-frames, en slepen stuurt absolute `SET`-frames.",
+  "docs.using.focusHeading": "Het vlak focussen en vergrendelen",
+  "docs.using.focusP1":
+    "De derde van de vier knoppen bovenin is het slotje. Eén keer tikken verbergt de regelaars en media en laat alleen het touchpad over. Een tweede tik binnen het dubbeltikvenster vergrendelt juist het touchpad en zet de regelaars en media terug, zodat de telefoon in een zak of onder een handpalm kan liggen en alleen op de schalen reageert. Elke volgende tik brengt het hele bedieningsvlak terug. Bij een vergrendeld touchpad blijft het slotje volledig donker (of licht) getekend, omdat een vlak dat elke aanraking stilzwijgend negeert eerder kapot lijkt dan opzettelijk vergrendeld.",
+  "docs.using.focusP2":
+    "Deze modus leeft alleen in de weergave: hij wordt niet opgeslagen en niet als instelling aangeboden, omdat een telefoon die stilzwijgend vergrendeld weer opstart kapot zou lijken.",
+  "docs.using.shapesHeading": "Vormen",
+  "docs.using.shapesP1":
+    "Houd twee vingers stil op het touchpad totdat de lijn ononderbroken wordt (je voelt ook een tik als haptische feedback aan staat), til daarna één vinger op en teken met de andere. Teken onder Instellingen voor bedieningsvlak > Vormen een vorm en koppel die aan een actie. Bij het optillen wordt de lijn vergeleken met de vormen onder **Instellingen voor bedieningsvlak > Vormen**, en de vorm waarmee die overeenkomt wordt uitgevoerd: een laptopactie, een macroslot, of focus of vergrendeling van het bedieningsvlak zelf. Een lijn die nergens op lijkt doet niets, en dat is precies de bedoeling: het alternatief zou zijn dat bij een krabbel per ongeluk de dichtstbijzijnde toewijzing afgaat.",
+  "docs.using.shapesP2":
+    "De vormmodus wordt niet geactiveerd tijdens het slepen en stopt zodra een tweede vinger het scherm raakt, zodat scrollen, knijpen en de veeggebaren met drie en vier vingers onaangeroerd blijven. Een telefoon zonder getekende vormen gedraagt zich precies zoals voordat vormen bestonden.",
+  "docs.using.shapesP3":
+    "Een nieuwe vorm die te veel lijkt op een bestaande vorm, of te klein is om te onderscheiden, wordt geweigerd: teken een duidelijkere of grotere vorm. Een vorm verwijderen betekent dat tekenen ervan de gekoppelde actie niet meer uitvoert.",
+  "docs.using.macrosHeading": "Macroknoppen",
+  "docs.using.macrosP1":
+    "Maximaal 1000 macro’s, benoemd vanuit het menu in het meldingsgebied of de menubalk op de laptop, of op Linux vanuit een tekstbestand. Een telefoon met 5.5 of nieuwer laadt ze per pagina. Een oudere telefoon krijgt de eerste 15, wat precies in één frame past: vijftien namen van zestien bytes met veertien scheidingstekens is 254 van de 255 bytes die een `TEXT`-frame bevat. Een macro die wordt opgeslagen in de Windows- of Mac-editor terwijl de telefoon verbonden is, verschijnt meteen. Totdat de laptop zijn lijst heeft verzonden is het scherm leeg: voeg macro’s toe via het menu Macro’s… van Edgepad in het meldingsgebied op de laptop (in de menubalk op een Mac), en ze verschijnen zodra de lijst wordt verzonden.",
+  "docs.using.macrosP2":
+    "Het scherm toont 2 tot 10 macro’s tegelijk, in te stellen met **Macro’s op het scherm** in de macro-instellingen (standaard 10). De overige macro’s van de laptop, tot 1000 in totaal, staan op volgende pagina’s die je bereikt door zijwaarts te vegen; elke pagina heeft hetzelfde raster, en puntjes eronder laten zien op welke pagina je bent. Een zoekvak vindt een macro op naam. Macro’s staan onder Bediening. Bij een laptop die niet op 5.5 zit, toont de telefoon de eerste 15.",
+  "docs.using.macrosP3":
+    "Houd een knop ingedrukt om hem op te tillen; de andere knoppen schuiven opzij terwijl je hem naar een nieuwe plek op dezelfde pagina sleept. Laat los en hij valt op zijn plek. Tikken voert de macro nog steeds uit, er is geen aparte bewerkmodus, en TalkBack biedt Eerder zetten en Later zetten op elke knop. De volgorde blijft bewaard op de telefoon, en een knop voert altijd dezelfde macro uit, waar hij ook staat. De knoppen liggen direct op de achtergrond met behoud van druk- en focusfeedback, en een laatste rij met minder knoppen dan de rest staat gecentreerd eronder.",
+  "docs.using.macrosP4":
+    "De macro-instellingen kunnen de apps van de laptop in een lijst tonen, op Windows, Linux en de Mac, zodat je vanaf de telefoon een macro kunt toevoegen. Als je een app kiest, wordt er een macro gemaakt die die app op de laptop opent. Op Windows moet een app die niet in de lijst staat eerst aan het Startmenu op de laptop worden toegevoegd; vernieuw daarna de lijst. Een app die al een macro is, staat als toegevoegd gemarkeerd, en een laptop waarvan de lijst al vol zit vraagt je er eerst een te verwijderen voordat je een nieuwe toevoegt.",
+  "docs.using.clipboardHeading": "Klembord delen",
+  "docs.using.clipboardP1":
+    "Tekst en afbeeldingen die op de laptop worden gekopieerd, komen meteen op de telefoon aan. Android laat Edgepad het klembord alleen lezen terwijl de app op het scherm staat. Wil je iets vanaf de telefoon versturen, ga dan na het kopiëren terug naar Edgepad; dan wordt het meteen verstuurd. Tikken op de melding van Edgepad doet hetzelfde. Kopiëren op de telefoon en plakken op de laptop zonder terug te keren naar Edgepad kan niet werken.",
+  "docs.using.clipboardP2":
+    "Sinds Android 10 kan alleen de app op het scherm het klembord lezen, dus wat je in een andere app kopieert bereikt de laptop zodra je terugschakelt naar Edgepad. Een optie **Delen naar Edgepad** in het deelmenu stuurt tekst of een afbeelding rechtstreeks naar de actieve laptop.",
+  "docs.using.clipboardP3":
+    "Een grote foto wordt kleiner verzonden, en iets wat uit een wachtwoordmanager komt wordt nooit verzonden. Alleen de laptop die je bedient deelt het klembord, en zowel de telefoon als de laptop heeft een eigen schakelaar.",
+  "docs.using.securityHeading": "Beveiligingsniveaus en de pincode",
+  "docs.using.securityP1":
+    "In te stellen vanuit het menu in het meldingsgebied of de menubalk op de laptop onder **Beveiliging…**, nooit vanaf de telefoon. Niveau 1, de standaard, is alleen de vraag “NAME vertrouwen?”. Niveau 2 vraagt elke telefoon daarnaast de eerste keer om een zescijferige pincode, en niveau 3 vraagt die bij elke verbinding.",
+  "docs.using.securityP2":
+    "De telefoon vraagt de pincode op een eigen cijferblok, zodat geen enkele toetsenbord-app de cijfers ziet. De telefoon slaat de pincode nooit op, en van het scherm kan geen schermafbeelding worden gemaakt. Een fout antwoord toont hoeveel pogingen er over zijn; na vijf foute antwoorden weigert de laptop die telefoon 30 seconden, en dat verdubbelt bij elke volgende vijf fouten, tot maximaal een uur. De tellers blijven in het geheugen, dus de laptop-app afsluiten reset ze, en het wijzigen van de pincode of het niveau laat elke telefoon de pincode opnieuw invoeren.",
+  "docs.using.securityP3":
+    "Een vergeten pincode kan alleen op de laptop worden gereset, met Pincode resetten en telefoons vergeten…, dat de pincode verwijdert, teruggaat naar niveau 1 en elke vertrouwde telefoon vergeet, zodat aan elk opnieuw “NAME vertrouwen?” wordt gevraagd. Een zescijferige pincode heeft maar een miljoen mogelijke waarden, dus wat gokken tegenhoudt is de blokkering. Het beschermt niet tegen iemand die het instellingenbestand van de laptop kan kopiëren, en de laptop slaat alleen een gezouten hash van de pincode op.",
+  "docs.using.controlsHeading": "Bediening, annoteren, ondertekenen en vastleggen",
+  "docs.using.controlsP1":
+    "**Bediening** op het bedieningsvlak opent een pop-up met de titel Bediening en een bewerkpotlood ernaast. De bovenste rij bestaat uit Bediening, Tekst typen, Vergrendelen en Instellingen. De tegels vullen de pop-up: Toetsenbord, Gamepad, Macro’s, Annoteren, Vastleggen, Klembord, Presentator, Bestand verzenden en Statistieken, en Ontwikkelaar (de AI-pagina) zodra Ontwikkelaarsmodus aan staat en een tool is gekoppeld. Een laptop toont alleen wat hij kan, dus een telefoon toont geen tegel Annoteren als de laptop dat niet aanbiedt, en geen tegel Vastleggen als vastleggen niet mogelijk is. Onder de tegels staat één rij chips met Regelaars verbergen, Media verbergen, Zwart scherm bij inactiviteit, Luchtmuis en Zwevende draaiknoppen. Een tegel Energie bevat Vergrendelen, Slaapstand, Sluimerstand, Opnieuw opstarten en Afsluiten. De chip Bewerken toont elke tegel; tik erop om die te verbergen of te tonen, en houd vast en sleep om die te verplaatsen. Terug vanaf het toetsenbord, de gamepad en Vastleggen brengt je terug naar Bediening.",
+  "docs.using.controlsP2":
+    "Annoteren tekent op het hoofdscherm van de laptop, met de telefoon als absolute pen: een aanraking landt op dezelfde plek op de laptop, en het werkt alleen met aanraking. Je hebt een pen, een markeerstift, een lijn, een pijl, een rechthoek en een ellips in acht kleuren of een zelfgekozen kleur, met de lijndikte en dekking die je instelt, plus Ongedaan maken en Wissen. De schakelaar Ondertekenen verandert hetzelfde vlak in een handtekeningveld: op de laptop is niets te zien, alleen de pen is beschikbaar, en Handtekening opslaan kopieert een transparante PNG naar het klembord en slaat die op als `signature-yyyyMMdd-HHmmss.png` in een map `Edgepad` in Afbeeldingen, nooit over een eerdere heen. Wissen verwijdert elke lijn van het laptopscherm en kan niet ongedaan worden gemaakt. Overschakelen naar Ondertekenen wist de tekening tot dan toe en de laptop begint met een nieuw vel; terugschakelen wist een handtekening die niet is opgeslagen. Annoteren werkt op Windows, op de Mac en op Linux; op Linux naar beste vermogen.",
+  "docs.using.controlsP3":
+    "Vastleggen drukt de eigen sneltoets voor schermafbeelding of schermopname van de laptop in. Voor een gebied wijs je een hoek aan, tik je op Gebied en sleep je vervolgens op het touchpad onder de knoppen naar de tegenoverliggende hoek; vasthouden is niet nodig. Tot dat slepen doen tikken niets op Windows en Mac, en op Windows start Opnemen op dezelfde manier. Met Opslaan naar: Telefoon stuurt de laptop wat hij zojuist heeft vastgelegd naar de telefoon; dit is niet gecontroleerd op echte laptops.",
+  "docs.using.colLaptop": "Laptop",
+  "docs.using.colRegion": "Gebied",
+  "docs.using.colWholeScreen": "Hele scherm",
+  "docs.using.colRecording": "Opname",
+  "docs.using.captureWindowsRegion": "Win+Shift+S",
+  "docs.using.captureWindowsScreen": "PrtScn",
+  "docs.using.captureWindowsRecord":
+    "Win+Shift+R (vereist een recente versie van Knipprogramma; niet gecontroleerd)",
+  "docs.using.captureMacRegion": "Cmd+Shift+4",
+  "docs.using.captureMacScreen": "Cmd+Shift+3",
+  "docs.using.captureMacRecord": "Cmd+Shift+5",
+  "docs.using.captureLinuxRegion": "Print",
+  "docs.using.captureLinuxScreen": "Print",
+  "docs.using.captureLinuxRecord":
+    "Ctrl+Shift+Alt+R op GNOME, Meta+Alt+R op KDE (niet gecontroleerd)",
+  "docs.using.sendFileHeading": "Bestand verzenden",
+  "docs.using.sendFileP1":
+    "Een bestand gaat beide kanten op, zonder groottelimiet via Wi-Fi en USB en tot 2 GB via Bluetooth. Een map gaat mee met alle submappen. Kies op de telefoon **Bediening > Bestand verzenden** of gebruik de Android-optie Delen. Gebruik op een laptop de regel Bestand verzenden in het meldingsgebied of de menubalk; Windows heeft ook Kopiëren naar in Verkenner, de Mac heeft Open met en slepen op het pictogram, en Linux heeft `edgepad --send` en de optie Naar telefoon sturen. Meerdere bestanden gaan achter elkaar. De telefoon toont de bestandsnaam, “2 van 5”, een balk met percentage en snelheid, en Annuleren, gevolgd door “N bestanden verzonden” of welke bestanden zijn mislukt, met Opnieuw proberen voor die bestanden. Bestandsnamen worden veilig gemaakt, de SHA-256 wordt gecontroleerd, een onderbroken overdracht gaat verder, en er loopt één bestand tegelijk per richting. Via Wi-Fi of USB gebruiken de gegevens een tweede socket die alleen kan aansluiten op een telefoon die al verbonden is.",
+  "docs.using.presenterHeading": "Presentator en laserpointer",
+  "docs.using.presenterP1":
+    "**Bediening > Presentator** heeft Volgende en Vorige dia, en de volumeknoppen bladeren door de dia’s zolang het scherm open is. Het laservlak wordt altijd getoond. De laserpointer tekent een felrode stip met een gloed op de laptop (Windows, Mac, Linux); er blijft niets achter, en de laptop haalt de stip weg als de verbinding wegvalt. **Instellingen > Presentator** bevat Lasergrootte (drie standen) en Spoor tonen, een staart die over 250 ms vervaagt.",
+  "docs.using.historyStatsHeading": "Klembordgeschiedenis en Statistieken",
+  "docs.using.historyStatsP1":
+    "**Bediening > Klembord** toont de laatste gekopieerde items van de laptop en van de telefoon, elk met herkomst en hoe lang geleden. Tik op een item om het opnieuw te versturen; een lege lijst zegt Nog niets gekopieerd. Op Windows opent **Win+Alt+V** (of Klembordgeschiedenis in het meldingsgebied) een paneel met recente kopieën, nieuwste eerst: klikken of Enter plakt in de app waar je bezig was, Ctrl+Enter stuurt het naar de telefoon, Esc sluit het paneel. Het bewaart alleen tekst, 25 items, in het geheugen, en alleen zolang Klembord delen aan staat.",
+  "docs.using.historyStatsP2":
+    "**Bediening > Statistieken** is één pagina, met een keuzelijst voor je laptops en Deze telefoon. Je ziet apparaatgegevens, processor, grafische kaart, geheugen, schijven, de accu en download- en uploadsnelheden. Snelheid testen naast de snelheden voert alleen wanneer je erop tikt een snelheidstest uit, begrensd op 25 MB download en 10 MB upload, en toont het resultaat eronder. Zet Systeemstatistieken aan in het venster Integraties op de laptop. Een waarde die een laptop niet kan geven toont een streepje, en geen enkele pagina toont een Wi-Fi-naam.",
+  "docs.using.overlaysHeading": "Overlays, luchtmuis en meer",
+  "docs.using.overlaysP1":
+    "**Overlays** (klok, statistieken, netwerk, nu aan het spelen, de mediaknoppen en AI-gebruik zodra gekoppeld) liggen achter het touchpad en vangen nooit een aanraking op: Instellingen voor bedieningsvlak > Weergave > Overlays. In de indeling voor Overlays houd je er een ingedrukt en laat je los voor de grootte, de stijl (64 in totaal) en de onderdelen die worden getoond. **Luchtmuis** beweegt de aanwijzer wanneer je de telefoon kantelt terwijl een vinger op het touchpad rust, in elke houding, en stopt zodra je de vinger optilt. **Zwevende draaiknoppen** tekent de regelaars over andere apps en vereist de Android-toestemming om over andere apps weer te geven en Verbonden blijven. **App-profielen** wisselen regelaars en gebaren mee met de app op de voorgrond op de laptop; ze staan standaard aan en werken op Windows, Mac en Linux onder X11. **Automatisch**-profielen volgen het soort app op de voorgrond (media, tijdlijn of browser), en je eigen profielen hebben voorrang. De laptop stuurt alleen het soort, nooit een venstertitel. Bediening heeft eigen instellingen voor pictogramgrootte, labels en aantal knoppen per pagina. De **tegel in Snelle instellingen** en de knoppen voor afspelen/pauzeren en volume in de melding van Verbonden blijven staan op de telefoon. **Laptopmeldingen** staan uit totdat beide kanten ze aanzetten, en werken alleen op Linux.",
+  "docs.using.aiHeading": "Voor ontwikkelaars: AI-scherm",
+  "docs.using.aiP1":
+    "Dit staat uit totdat je een AI-tool koppelt in het venster **Integraties…** op de laptop (in het meldingsgebied, of het item in de menubalk op de Mac), dat genummerde stappen bevat voor Claude Code, Codex, Gemini CLI en OpenCode. Daarna verschijnt de tegel in Bediening. Het AI-scherm toont gebruikslimieten (Claude Code en Codex), uitgaven voor vandaag, 7 dagen en 30 dagen, en het contextgebruik van elke geopende sessie van Claude Code, Codex, Gemini CLI of OpenCode. Goedkeuringsverzoeken kunnen worden beantwoord vanuit een paneel over elk scherm; zonder antwoord binnen 30 seconden, of bij een fout, blijft de vraag in de terminal staan.",
+  "docs.using.dataHeading": "Wat Edgepad gebruikt",
+  "docs.using.dataP1":
+    "Een pagina met alle rechten die de apps vragen en alle netwerkbestemmingen, met daarbij waar elk voor dient. De telefoon linkt ernaar bij de eerste keer openen en vanuit **Instellingen > Over en updates**; dezelfde inhoud staat in `docs/DATA-AND-PERMISSIONS.md`. Nieuw in 5.5.0: telefoonmeldingen bereiken de laptop alleen als aan beide kanten de schakelaar aan staat, worden live getoond, worden nooit opgeslagen of gelogd en gebruiken de Android-toestemming Toegang tot meldingen. Het hardwareadres van de laptop gaat alleen via Wi-Fi of USB naar de telefoon, alleen zolang de ontwaakoptie van de laptop aan staat, en wordt verwijderd wanneer je de laptop vergeet. Automatisch vergrendelen stuurt één waarde: aan of uit. Spraakinvoer gebruikt de eigen spraakherkenner van je telefoon, die audio naar de aanbieder ervan kan sturen; Edgepad heeft geen microfoonrecht. De Bluetooth-toetsenbordmodus vraagt om Apparaten in de buurt (zichtbaar), en wat je typt gaat alleen naar het apparaat waarmee je hebt gekoppeld. De storeversie heeft geen updater en geen van beide installatierechten.",
+} satisfies Record<keyof typeof en, string>;
+
+export default using;
