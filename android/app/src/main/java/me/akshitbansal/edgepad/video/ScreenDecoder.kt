@@ -5,6 +5,7 @@ import android.media.MediaCodecList
 import android.media.MediaFormat
 import android.os.Build
 import android.os.Handler
+import android.os.SystemClock
 import android.util.Log
 import android.view.Surface
 import java.io.IOException
@@ -14,18 +15,19 @@ import java.io.IOException
  * only while there is a surface, a picture size and nothing blocking the view.
  *
  * Every method and every callback runs on [handler]'s thread. [onShown] is said once for each codec, when its first
- * picture reaches the surface; [onFailed] when the codec keeps breaking.
+ * picture reaches the surface; [onFailed] when the codec keeps breaking or gives nothing, with `unplayable` true when
+ * the video does not fit it.
  */
 class ScreenDecoder(
     private val handler: Handler,
     private val ack: (Int) -> Unit,
     private val askKeyframe: () -> Unit,
     private val onShown: () -> Unit,
-    private val onFailed: () -> Unit,
+    private val onFailed: (unplayable: Boolean) -> Unit,
 ) {
-    private val latest = LatestFrame(ack, askKeyframe)
+    private val ledger = AckLedger(ack)
+    private val latest = LatestFrame(ledger::dropped, askKeyframe)
     private val inputs = ArrayDeque<Int>()
-    private val decoding = ArrayDeque<Int>()
     private var codec: MediaCodec? = null
     private var surface: Surface? = null
     private var width = 0
@@ -33,6 +35,8 @@ class ScreenDecoder(
     private var blocked = false
     private var shown = false
     private var errors = 0
+    private var givenUp = false
+    private val stall = Runnable { stalled() }
 
     fun surface(next: Surface?) {
         close()
@@ -63,8 +67,10 @@ class ScreenDecoder(
             ack(picture.seq)
             return
         }
+        ledger.arrived(picture.seq, SystemClock.uptimeMillis())
         latest.offer(picture)
         feed()
+        watch()
     }
 
     fun release() {
@@ -75,7 +81,7 @@ class ScreenDecoder(
     private fun open(): Boolean {
         val target = surface ?: return false
         val name = hardwareAvc ?: return false
-        if (blocked || width == 0 || !target.isValid) return false
+        if (givenUp || blocked || width == 0 || !target.isValid) return false
         val format = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) format.setInteger(MediaFormat.KEY_LOW_LATENCY, 1)
         return try {
@@ -97,8 +103,27 @@ class ScreenDecoder(
     private fun failed(cause: Exception): Boolean {
         Log.w(TAG, "The video decoder would not start", cause)
         close()
-        onFailed()
+        onFailed(false)
         return false
+    }
+
+    private fun giveUp(unplayable: Boolean) {
+        givenUp = true
+        close()
+        onFailed(unplayable)
+    }
+
+    private fun watch() {
+        handler.removeCallbacks(stall)
+        ledger.deadline?.let { handler.postAtTime(stall, it) }
+    }
+
+    private fun stalled() {
+        when (ledger.tick(SystemClock.uptimeMillis())) {
+            AckLedger.Stall.ASK_KEYFRAME -> askKeyframe()
+            AckLedger.Stall.GIVE_UP -> giveUp(unplayable = false)
+            AckLedger.Stall.NONE -> watch()
+        }
     }
 
     private fun close() {
@@ -107,8 +132,8 @@ class ScreenDecoder(
         shown = false
         inputs.clear()
         latest.reset()
-        decoding.forEach(ack)
-        decoding.clear()
+        ledger.flush()
+        handler.removeCallbacks(stall)
         old?.release()
     }
 
@@ -121,19 +146,17 @@ class ScreenDecoder(
             val index = inputs.first()
             val buffer = current.getInputBuffer(index)
             if (buffer == null || buffer.capacity() < length) {
-                ack(picture.seq)
+                ledger.dropped(picture.seq)
                 latest.reset()
-                askKeyframe()
+                if (picture.key && ledger.keyframeTooBig()) giveUp(unplayable = true) else askKeyframe()
                 return
             }
             inputs.removeFirst()
             buffer.clear()
             buffer.put(picture.payload, VIDEO_AT, length)
             val flags = if (picture.key) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0
-            decoding.addLast(picture.seq)
             current.queueInputBuffer(index, 0, length, picture.seq.toLong(), flags)
         } catch (e: IllegalStateException) {
-            ack(picture.seq)
             broke(e)
         }
     }
@@ -144,7 +167,7 @@ class ScreenDecoder(
         close()
         errors++
         if (errors > MAX_ERRORS) {
-            onFailed()
+            giveUp(unplayable = false)
         } else if (open()) {
             askKeyframe()
         }
@@ -174,8 +197,8 @@ class ScreenDecoder(
                     broke(e)
                     return
                 }
-                val seq = info.presentationTimeUs.toInt()
-                if (decoding.remove(seq)) ack(seq)
+                ledger.output(info.presentationTimeUs.toInt(), SystemClock.uptimeMillis())
+                watch()
                 errors = 0
                 if (!shown) {
                     shown = true
