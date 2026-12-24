@@ -20,4 +20,5 @@
   <string name="display_share_notifications">このスマートフォンを共有するには通知を許可してください</string>
   <string name="display_uses_title">このスマートフォンの画面の表示</string>
   <string name="display_uses_body">ボタンをタップして Android の確認を許可した後にのみ、このスマートフォンの画面をノートパソコンに送ります。停止ボタン付きの通知が表示されます。</string>
+  <string name="display_window_busy">ノートパソコンのウィンドウは別の映像を表示しています</string>
 </resources>

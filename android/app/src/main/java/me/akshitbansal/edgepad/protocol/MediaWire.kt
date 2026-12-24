@@ -28,7 +28,7 @@ object MediaWire {
     /** Sink: asks for a keyframe. */
     const val KEYFRAME = 5
 
-    /** Source: one STATE code. */
+    /** A STATE code. From the source; a sink sends one only to say why it is ending the stream. */
     const val STATE = 6
 
     /** Source, every second. */
@@ -79,7 +79,11 @@ object MediaWire {
         val fromThere =
             when (type) {
                 REQUEST, ACK, KEYFRAME -> fromSink
-                CONFIG, FRAME, STATE, ALIVE -> !fromSink
+
+                CONFIG, FRAME, ALIVE -> !fromSink
+
+                // Either end: a sink says why it is ending the stream.
+                STATE -> true
                 else -> throw StreamCorruptedException("Unknown media record $type")
             }
         val lengths =

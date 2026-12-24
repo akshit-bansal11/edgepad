@@ -20,4 +20,5 @@
   <string name="display_share_notifications">Allow notifications to share this phone</string>
   <string name="display_uses_title">Show this phone’s screen</string>
   <string name="display_uses_body">Sends this phone’s screen to your laptop, only after you tap the button and allow Android’s prompt, with a notification that has Stop.</string>
+  <string name="display_window_busy">The laptop’s window is showing something else</string>
 </resources>

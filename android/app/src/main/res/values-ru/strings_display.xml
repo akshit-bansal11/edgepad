@@ -20,4 +20,5 @@
   <string name="display_share_notifications">Разрешите уведомления, чтобы показать этот телефон</string>
   <string name="display_uses_title">Показ экрана этого телефона</string>
   <string name="display_uses_body">Передаёт экран этого телефона на ноутбук только после нажатия кнопки и разрешения в запросе Android; в уведомлении есть кнопка остановки.</string>
+  <string name="display_window_busy">Окно на ноутбуке показывает другое</string>
 </resources>

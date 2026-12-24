@@ -20,4 +20,5 @@
   <string name="display_share_notifications">Permite las notificaciones para compartir este teléfono</string>
   <string name="display_uses_title">Mostrar la pantalla de este teléfono</string>
   <string name="display_uses_body">Envía la pantalla de este teléfono a tu portátil, solo después de que toques el botón y aceptes el aviso de Android, con una notificación para detenerlo.</string>
+  <string name="display_window_busy">La ventana del portátil está mostrando otra cosa</string>
 </resources>

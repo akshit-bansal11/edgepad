@@ -44,6 +44,14 @@ class MediaWireTest {
         }
     }
 
+    @Test
+    fun aSinkMayAlsoSayWhyItEndsTheStream() {
+        for (code in listOf(MediaWire.STATE_STOPPED, MediaWire.STATE_BUSY)) {
+            val bytes = MediaWire.encode(MediaWire.STATE, byteArrayOf(code.toByte()))
+            assertEquals(code, MediaWire.read(stream(bytes), true).payload[0].toInt())
+        }
+    }
+
     @Test(expected = EOFException::class)
     fun aCutRecordEndsTheStream() {
         MediaWire.read(stream(byteArrayOf(4, 4, 0, 0, 0, 1)), true)

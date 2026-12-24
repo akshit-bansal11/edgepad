@@ -20,4 +20,5 @@
   <string name="display_share_notifications">Consenti le notifiche per condividere questo telefono</string>
   <string name="display_uses_title">Mostrare lo schermo di questo telefono</string>
   <string name="display_uses_body">Invia lo schermo di questo telefono al portatile, solo dopo che tocchi il pulsante e accetti la richiesta di Android, con una notifica per interrompere.</string>
+  <string name="display_window_busy">La finestra del portatile sta mostrando altro</string>
 </resources>

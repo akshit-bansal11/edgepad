@@ -20,4 +20,5 @@
   <string name="display_share_notifications">Bu telefonu paylaşmak için bildirimlere izin verin</string>
   <string name="display_uses_title">Bu telefonun ekranını gösterme</string>
   <string name="display_uses_body">Bu telefonun ekranını, yalnızca düğmeye dokunup Android’in sorusuna izin verdikten sonra dizüstünüze gönderir; bildirimde durdurma düğmesi vardır.</string>
+  <string name="display_window_busy">Dizüstündeki pencere başka bir şey gösteriyor</string>
 </resources>

@@ -20,4 +20,5 @@
   <string name="display_share_notifications">请允许通知以共享这部手机</string>
   <string name="display_uses_title">显示这部手机的屏幕</string>
   <string name="display_uses_body">仅在您点按按钮并允许 Android 的提示后，才将这部手机的屏幕发送到笔记本，并显示带停止按钮的通知。</string>
+  <string name="display_window_busy">笔记本上的窗口正在显示其他内容</string>
 </resources>

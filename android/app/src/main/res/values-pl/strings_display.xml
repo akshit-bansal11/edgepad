@@ -20,4 +20,5 @@
   <string name="display_share_notifications">Zezwól na powiadomienia, aby udostępnić ten telefon</string>
   <string name="display_uses_title">Pokazywanie ekranu tego telefonu</string>
   <string name="display_uses_body">Wysyła ekran tego telefonu na laptopa dopiero po dotknięciu przycisku i zgodzie w oknie Androida, z powiadomieniem pozwalającym zakończyć.</string>
+  <string name="display_window_busy">Okno na laptopie pokazuje coś innego</string>
 </resources>

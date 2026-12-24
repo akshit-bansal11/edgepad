@@ -320,19 +320,37 @@ class ShareService : Service() {
                     return
                 }
                 opened = true
+                // The laptop may refuse before asking for anything, with a STATE alone.
                 val first = socket.read(fromSink = true)
+                if (first.type == MediaWire.STATE) return refused(first)
                 if (first.type != MediaWire.REQUEST) throw IOException("No REQUEST")
                 val asked = ByteBuffer.wrap(first.payload).order(ByteOrder.LITTLE_ENDIAN)
                 val width = asked.short.toInt() and U16
                 val height = asked.short.toInt() and U16
                 if (width !in MIN_ASKED..MAX_ASKED || height !in MIN_ASKED..MAX_ASKED) throw IOException("Bad REQUEST")
                 handler.post { capture(width, height) }
-                while (true) take(socket.read(fromSink = true))
+                while (true) {
+                    val next = socket.read(fromSink = true)
+                    if (next.type == MediaWire.STATE) return refused(next)
+                    take(next)
+                }
             } catch (e: IOException) {
                 // The laptop closed it, or another phone took its place, or it was closed here.
                 socket.close()
                 over(null, null)
             }
+        }
+
+        /** The laptop's last word: capture ends now, the person is told, and nothing tries again. */
+        private fun refused(record: MediaWire.Record) {
+            val line =
+                when (record.payload[0].toInt()) {
+                    MediaWire.STATE_STOPPED -> R.string.display_stopped
+                    MediaWire.STATE_BUSY -> R.string.display_window_busy
+                    else -> null
+                }
+            socket.close()
+            over(null, line)
         }
 
         private fun take(record: MediaWire.Record) {

@@ -20,4 +20,5 @@
   <string name="display_share_notifications">Autorisez les notifications pour partager ce téléphone</string>
   <string name="display_uses_title">Afficher l’écran de ce téléphone</string>
   <string name="display_uses_body">Envoie l’écran de ce téléphone à votre ordinateur, seulement après que vous avez touché le bouton et accepté la demande d’Android, avec une notification pour arrêter.</string>
+  <string name="display_window_busy">La fenêtre de l’ordinateur affiche autre chose</string>
 </resources>

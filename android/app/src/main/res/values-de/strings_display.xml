@@ -20,4 +20,5 @@
   <string name="display_share_notifications">Benachrichtigungen erlauben, um dieses Telefon zu teilen</string>
   <string name="display_uses_title">Bildschirm dieses Telefons zeigen</string>
   <string name="display_uses_body">Sendet den Bildschirm dieses Telefons an deinen Laptop, erst nachdem du die Taste antippst und die Android-Abfrage erlaubst, mit einer Benachrichtigung zum Beenden.</string>
+  <string name="display_window_busy">Das Fenster auf dem Laptop zeigt gerade etwas anderes</string>
 </resources>

@@ -20,4 +20,5 @@
   <string name="display_share_notifications">이 휴대전화를 공유하려면 알림을 허용하세요</string>
   <string name="display_uses_title">이 휴대전화 화면 표시</string>
   <string name="display_uses_body">버튼을 누르고 Android 요청을 허용한 뒤에만 이 휴대전화의 화면을 노트북으로 보냅니다. 중지 버튼이 있는 알림이 표시됩니다.</string>
+  <string name="display_window_busy">노트북 창에 다른 화면이 표시되고 있습니다</string>
 </resources>

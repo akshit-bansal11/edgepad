@@ -20,4 +20,5 @@
   <string name="display_share_notifications">Permita as notificações para compartilhar este telefone</string>
   <string name="display_uses_title">Mostrar a tela deste telefone</string>
   <string name="display_uses_body">Envia a tela deste telefone ao notebook, somente depois que você toca no botão e aceita o aviso do Android, com uma notificação para parar.</string>
+  <string name="display_window_busy">A janela do notebook está mostrando outra coisa</string>
 </resources>
