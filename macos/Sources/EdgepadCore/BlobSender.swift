@@ -13,10 +13,6 @@ public final class BlobSender {
     public static let tick = CaptureToPhone.tick
     public static let bluetoothChunksPerTick = CaptureToPhone.chunksPerTick
     public static let networkChunksPerTick = 128
-    // ponytail: about 12 MB/s (1024 chunks of about 250 bytes every 20 ms) is the ceiling without a larger chunk
-    // frame, which would be a new frame type and a protocol bump. DT3 on real devices checks it reaches half the
-    // link's rate.
-    public static let bulkChunksPerTick = 1024
     public static let busyChunksPerTick = CaptureToPhone.busyChunksPerTick
     public static let inputQuiet = CaptureToPhone.inputQuiet
     public static let maxBacklog = CaptureToPhone.maxBacklog
@@ -140,9 +136,9 @@ public final class BlobSender {
     }
 
     /// Chunks one tick may carry. While the phone is sending input it is the busy budget on every link and socket, so
-    /// input never competes with more than it does today. Only the transfer socket of a network link, with no fresh
-    /// input, gets the bulk budget; Bluetooth and the session's own socket keep theirs.
-    static func chunksPerTick(link: LinkKind, bulk: Bool, inputFresh: Bool) -> Int {
+    /// input never competes with more than it does today. A file on the transfer socket of a network link has its own
+    /// pace, in `TransferSender`.
+    static func chunksPerTick(link: LinkKind, inputFresh: Bool) -> Int {
         if inputFresh {
             return Self.busyChunksPerTick
         }
@@ -150,12 +146,12 @@ public final class BlobSender {
         case .bluetooth:
             return Self.bluetoothChunksPerTick
         case .network:
-            return bulk ? Self.bulkChunksPerTick : Self.networkChunksPerTick
+            return Self.networkChunksPerTick
         }
     }
 
     private func budget(urgent: Bool) -> Int {
-        Self.chunksPerTick(link: link, bulk: false, inputFresh: !urgent && clock() - lastInput() < Self.inputQuiet)
+        Self.chunksPerTick(link: link, inputFresh: !urgent && clock() - lastInput() < Self.inputQuiet)
     }
 
     /// False when the link is dead, which ends the transfer.

@@ -116,6 +116,25 @@ class BulkSocket(
             if (!sent) fallback(frame)
         }
 
+    /**
+     * Writes [length] bytes of whole frames, built by the caller, and pushes them out; blocks while the socket is full,
+     * which paces the sender. Nothing is written when the socket is not up, and a failed write closes it.
+     */
+    fun writeRaw(
+        frames: ByteArray,
+        length: Int,
+    ) {
+        val out = synchronized(lock) { buffered } ?: return
+        try {
+            synchronized(lock) {
+                out.write(frames, 0, length)
+                out.flush()
+            }
+        } catch (e: IOException) {
+            close()
+        }
+    }
+
     /** Sends what [writer] has gathered. Safe when nothing is open or nothing waits. */
     fun flush() {
         val out = synchronized(lock) { buffered } ?: return

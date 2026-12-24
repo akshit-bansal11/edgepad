@@ -109,6 +109,19 @@ public enum FrameCodec {
         }
     }
 
+    /// One XFER_CHUNK appended to `frames`, the bytes `encode` gives, with no frame or array of its own.
+    static func appendXferChunk(to frames: inout [UInt8], id: UInt8, offset: UInt64, data: ArraySlice<UInt8>) {
+        precondition(id != 0, "A transfer id is 1 to 255")
+        precondition((1...maxXferChunkBytes).contains(data.count), "A transfer chunk is 1 to 247 bytes")
+        frames.append(xferChunkType)
+        frames.append(id)
+        frames.append(UInt8(truncatingIfNeeded: xferNumberBytes + data.count))
+        for byte in 0..<xferNumberBytes {
+            frames.append(UInt8(truncatingIfNeeded: offset >> UInt64(byte * 8)))
+        }
+        frames.append(contentsOf: data)
+    }
+
     public static func encode(_ frame: Frame) -> [UInt8] {
         switch frame {
         case .hello(let version):
