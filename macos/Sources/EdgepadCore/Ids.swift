@@ -256,6 +256,10 @@ public enum TextKind: UInt8, CaseIterable {
     /// Phone to computer, over Bluetooth only: the phone's link id, which is its address on a network link. Auto-lock's
     /// alone.
     case linkId = 58
+    /// Phone to computer, on Wi-Fi only: asks for a direct link. A Mac does not answer.
+    case directAsk = 59
+    /// Computer to phone: the direct link on offer. Windows alone sends it.
+    case directOffer = 60
 }
 
 /// The whole vocabulary of `TextKind.features`: tokens the phone matches on, never prose. The raw value is

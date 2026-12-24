@@ -381,6 +381,12 @@ internal enum TextKind : byte
 
     /// <summary>Phone to laptop, over Bluetooth only: the phone's link id, which is its address on a network link. Auto-lock's alone.</summary>
     LinkId = 58,
+
+    /// <summary>Phone to laptop, on Wi-Fi only: asks for a direct link for a big transfer. Empty payload.</summary>
+    DirectAsk = 59,
+
+    /// <summary>Laptop to phone: "ssid\npassphrase\nip" of the group it hosts, or empty when it cannot.</summary>
+    DirectOffer = 60,
 }
 
 /// <summary>
