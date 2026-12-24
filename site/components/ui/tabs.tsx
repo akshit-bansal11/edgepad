@@ -24,7 +24,10 @@ export function TabsList({
   return (
     <TabsPrimitive.List
       data-slot="tabs-list"
-      className={cn("bg-faint flex w-fit max-w-full flex-wrap rounded-3xl p-1", className)}
+      className={cn(
+        "bg-faint flex w-fit max-w-full flex-wrap rounded-3xl p-1",
+        className,
+      )}
       {...props}
     />
   );
