@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_webcam">वेबकैम</string>
+  <string name="webcam_preview">इस फ़ोन का कैमरा</string>
+  <string name="webcam_switch">कैमरा बदलें</string>
+  <string name="webcam_no_permission">तस्वीर भेजने के लिए Edgepad को कैमरे की अनुमति चाहिए</string>
+  <string name="webcam_unavailable">कैमरा उपलब्ध नहीं है</string>
+  <string name="webcam_call">कॉल के कारण रोका गया</string>
+  <string name="webcam_no_encoder">यह फ़ोन वीडियो एन्कोड नहीं कर सकता</string>
+  <string name="webcam_uses_body">QR स्कैन के लिए, ताकि पेयर करते समय लैपटॉप पर दिखने वाला कोड पढ़ा जा सके, और वेबकैम के लिए, ताकि वह पेज खुला रहने तक तस्वीर आपके लैपटॉप पर भेजी जा सके। कुछ भी रिकॉर्ड या सहेजा नहीं जाता, और Android पहले पूछता है।</string>
+</resources>

@@ -29,6 +29,7 @@ class StencilIcon(
         CAPTURE,
         ANNOTATE,
         DISPLAY,
+        WEBCAM,
         CLIPBOARD,
         PRESENTER,
         SYSTEM,
@@ -189,6 +190,16 @@ class StencilIcon(
                 detail.lineTo(29f, 21f)
                 detail.lineTo(21f, 27f)
                 detail.close()
+            }
+
+            Kind.WEBCAM -> {
+                // A camera body with its side finder, and the accent lens.
+                outline.card(4f, 12f, 29f, 36f, 5f)
+                outline.moveTo(29f, 21f)
+                outline.lineTo(43f, 14f)
+                outline.lineTo(43f, 34f)
+                outline.lineTo(29f, 27f)
+                detail.addCircle(16.5f, 24f, 5.5f, Path.Direction.CW)
             }
 
             Kind.SYSTEM -> {

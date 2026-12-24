@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_webcam">Веб-камера</string>
+  <string name="webcam_preview">Камера этого телефона</string>
+  <string name="webcam_switch">Сменить камеру</string>
+  <string name="webcam_no_permission">Чтобы передавать изображение, Edgepad нужно разрешение на камеру</string>
+  <string name="webcam_unavailable">Камера недоступна</string>
+  <string name="webcam_call">Остановлено из-за звонка</string>
+  <string name="webcam_no_encoder">Этот телефон не может кодировать видео</string>
+  <string name="webcam_uses_body">Для сканирования QR, чтобы прочитать код, который ноутбук показывает при сопряжении, и для веб-камеры, чтобы передавать изображение на ноутбук, пока открыта эта страница. Ничего не записывается и не сохраняется, и Android сначала спрашивает.</string>
+</resources>

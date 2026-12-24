@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_webcam">网络摄像头</string>
+  <string name="webcam_preview">这部手机的相机</string>
+  <string name="webcam_switch">切换相机</string>
+  <string name="webcam_no_permission">Edgepad 需要相机权限才能发送画面</string>
+  <string name="webcam_unavailable">相机无法使用</string>
+  <string name="webcam_call">因来电已停止</string>
+  <string name="webcam_no_encoder">这部手机无法编码视频</string>
+  <string name="webcam_uses_body">用于扫描二维码（读取笔记本配对时显示的代码）和网络摄像头（在该页面打开时将画面发送到笔记本）。不录制也不保存任何内容，Android 会先征求同意。</string>
+</resources>

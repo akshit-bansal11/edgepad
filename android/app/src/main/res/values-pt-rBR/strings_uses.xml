@@ -36,7 +36,6 @@
   <string name="uses_perm_vibrate_title">Controlar a vibração</string>
   <string name="uses_perm_vibrate_body">Só para a resposta tátil, que você desativa na página Acessibilidade. O Android concede com o app e nunca pergunta.</string>
   <string name="uses_perm_camera_title">Usar a câmera</string>
-  <string name="uses_perm_camera_body">Só para Escanear QR na página Dispositivos, para ler o código que um notebook mostra ao parear. A câmera só funciona enquanto o leitor está aberto, nada é salvo nem enviado, e o Android pergunta antes.</string>
 
   <string-array name="uses_out_keys">
     <item>Sua entrada</item>

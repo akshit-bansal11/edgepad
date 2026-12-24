@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_webcam">كاميرا الويب</string>
+  <string name="webcam_preview">كاميرا هذا الهاتف</string>
+  <string name="webcam_switch">تبديل الكاميرا</string>
+  <string name="webcam_no_permission">يحتاج Edgepad إلى إذن الكاميرا لإرسال الصورة</string>
+  <string name="webcam_unavailable">الكاميرا غير متاحة</string>
+  <string name="webcam_call">توقّف بسبب مكالمة</string>
+  <string name="webcam_no_encoder">لا يستطيع هذا الهاتف ترميز الفيديو</string>
+  <string name="webcam_uses_body">لمسح رمز QR، لقراءة الرمز الذي يعرضه الحاسوب عند الإقران، ولكاميرا الويب، لإرسال الصورة إلى حاسوبك ما دامت تلك الصفحة مفتوحة. لا يُسجَّل أو يُحفظ أي شيء، ويسأل Android أولاً.</string>
+</resources>

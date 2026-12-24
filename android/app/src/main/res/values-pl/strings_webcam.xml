@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_webcam">Kamera internetowa</string>
+  <string name="webcam_preview">Aparat tego telefonu</string>
+  <string name="webcam_switch">Przełącz aparat</string>
+  <string name="webcam_no_permission">Edgepad potrzebuje dostępu do aparatu, aby wysyłać obraz</string>
+  <string name="webcam_unavailable">Aparat jest niedostępny</string>
+  <string name="webcam_call">Zatrzymano z powodu połączenia</string>
+  <string name="webcam_no_encoder">Ten telefon nie może kodować wideo</string>
+  <string name="webcam_uses_body">Do skanowania QR, aby odczytać kod pokazywany przez laptopa przy parowaniu, oraz do kamery internetowej, aby wysyłać obraz na laptopa, dopóki ta strona jest otwarta. Nic nie jest nagrywane ani zapisywane, a Android najpierw pyta.</string>
+</resources>
