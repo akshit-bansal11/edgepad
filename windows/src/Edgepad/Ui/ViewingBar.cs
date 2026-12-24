@@ -47,6 +47,11 @@ internal sealed partial class ViewingBar : Form
     }
 
     private const int CloakedAttribute = 14; // DWMWA_CLOAKED
+    private const nint TopMostWindow = -1; // HWND_TOPMOST
+    private const uint NoSize = 0x0001;
+    private const uint NoMove = 0x0002;
+    private const uint NoActivate = 0x0010;
+    private const uint AsyncPosition = 0x4000;
 
     /// <summary>The window, for <see cref="Probe"/> from another thread; 0 until it is made.</summary>
     public nint Window => window;
@@ -67,6 +72,15 @@ internal sealed partial class ViewingBar : Form
         var cloaked = DwmGetWindowAttribute(window, CloakedAttribute, out var cloak, sizeof(int)) < 0 || cloak != 0;
         var middle = new Point((box.Left + box.Right) / 2, (box.Top + box.Bottom) / 2);
         return new BarState(true, IsWindowVisible(window), IsIconic(window), cloaked, screen.Contains(middle));
+    }
+
+    /// <summary>Puts the bar back above other topmost windows, without taking the keyboard.</summary>
+    public void Raise()
+    {
+        if (!IsDisposed && IsHandleCreated)
+        {
+            _ = SetWindowPos(Handle, TopMostWindow, 0, 0, 0, 0, NoSize | NoMove | NoActivate | AsyncPosition);
+        }
     }
 
     /// <summary>Moves the bar to the screen now being shown.</summary>
@@ -137,6 +151,11 @@ internal sealed partial class ViewingBar : Form
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool IsWindow(nint window);
+
+    [LibraryImport("user32.dll")]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
 
     [LibraryImport("user32.dll")]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]

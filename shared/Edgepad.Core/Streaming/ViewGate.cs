@@ -1,3 +1,5 @@
+using System.Drawing;
+
 namespace Edgepad.Streaming;
 
 /// <summary>Whether the bar saying who is watching is really in front of the owner.</summary>

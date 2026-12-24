@@ -126,7 +126,7 @@ Not built: now playing (and so media seeking), the on-screen level readout, and 
 
 ## The screen on the phone (Windows)
 
-A phone on Wi-Fi or USB opens media stream 1 and the laptop sends its primary screen (`windows/src/Edgepad/Streaming`). Windows.Graphics.Capture reads the monitor, the pixels are scaled to NV12 on the CPU and a hardware H.264 encoder takes them from system memory; there is no software fallback. Two threads touch the socket, one reading the phone's records and one sending, with at most three frames unacknowledged. A topmost bar names the viewer and has Stop. Nothing is captured or sent while Windows is locked or on the consent desktop, or while the bar is not on the screen being shown.
+A phone on Wi-Fi or USB opens media stream 1 and the laptop sends its primary screen (`windows/src/Edgepad/Streaming`, with the window, size and gating rules shared in `shared/Edgepad.Core/Streaming`). Windows.Graphics.Capture reads the monitor, the pixels are scaled to NV12 on the CPU and a hardware H.264 encoder takes them from system memory; there is no software fallback. Two threads touch the socket, one reading the phone's records and one sending, with at most three frames unacknowledged. A topmost bar names the viewer and has Stop. Nothing is captured or sent while Windows is locked or on the consent desktop, or while the bar is not on the screen being shown.
 
 ## Controls and the annotation overlay
 

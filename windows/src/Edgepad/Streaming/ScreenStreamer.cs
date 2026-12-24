@@ -35,7 +35,7 @@ internal sealed partial class ScreenStreamer(
     private const int UnknownDelay = ushort.MaxValue;
     private const int MinAsked = 160;
     private const int MaxAsked = 4096;
-    private const uint DesktopSwitchDesktop = 0x0100;
+    private const uint DesktopReadSwitch = 0x0101; // DESKTOP_READOBJECTS, DESKTOP_SWITCHDESKTOP
     private const int UserObjectName = 2; // UOI_NAME
 
     private readonly SendWindow window = new();
@@ -171,6 +171,7 @@ internal sealed partial class ScreenStreamer(
         long arrivedAt = 0, fedStamp = 0, nextAlive = 0;
         var bitrate = SendWindow.StartBitrate;
         bool waiting = false, again = false, wantKey = false, blocked = false, live = false;
+        var reason = "";
         double copyMs = 0, convertMs = 0, encodeMs = 0;
         var timed = 0;
         var pacer = new FramePacer(1000.0 / Fps);
@@ -230,6 +231,7 @@ internal sealed partial class ScreenStreamer(
                 if (now >= nextAlive)
                 {
                     nextAlive = now + AliveMs;
+                    ui.Post(_ => bar.Raise(), null);
                     SendRecord(MediaType.Alive, []);
                 }
 
@@ -247,6 +249,13 @@ internal sealed partial class ScreenStreamer(
 
                 if (!MayLeave(bar, screen))
                 {
+                    var why = WhyBlocked(bar, screen);
+                    if (why != reason)
+                    {
+                        reason = why;
+                        Log.Write($"The screen view is blocked: {why}");
+                    }
+
                     if (!blocked)
                     {
                         blocked = true;
@@ -259,6 +268,7 @@ internal sealed partial class ScreenStreamer(
                 }
 
                 blocked = false;
+                reason = "";
                 if ((capture ??= ScreenCapture.TryStart(monitor!)) is not { } source)
                 {
                     SendState(MediaCode.Failed);
@@ -366,6 +376,11 @@ internal sealed partial class ScreenStreamer(
         }
     }
 
+    // For the log: the lock and the bar, never what is on the screen or a device name.
+    private string WhyBlocked(ViewingBar bar, CapturedScreen? screen) =>
+        $"session locked {sessionLocked}, input desktop is the user's {OnDefaultDesktop()}, monitor {screen is not null}, "
+        + $"bar {(screen is { } shown ? ViewingBar.Probe(bar.Window, shown.Bounds) : default)}";
+
     private bool MayLeave(ViewingBar bar, CapturedScreen? screen) => ViewGate.MayLeave(
         stopped(),
         replaced(),
@@ -414,7 +429,7 @@ internal sealed partial class ScreenStreamer(
     // UAC's secure desktop never reaches SessionSwitch; only asking sees it. The input desktop must be the user's own.
     private static bool OnDefaultDesktop()
     {
-        var desktop = OpenInputDesktop(0, false, DesktopSwitchDesktop);
+        var desktop = OpenInputDesktop(0, false, DesktopReadSwitch);
         if (desktop == 0)
         {
             return false;
