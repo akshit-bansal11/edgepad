@@ -305,7 +305,9 @@ class DisplayScreen(
         }
 
         private fun acknowledge(seq: Int) {
-            write(MediaWire.ACK, ByteBuffer.allocate(Int.SIZE_BYTES).order(ByteOrder.LITTLE_ENDIAN).putInt(seq).array())
+            val number = ByteBuffer.allocate(Int.SIZE_BYTES).order(ByteOrder.LITTLE_ENDIAN)
+            number.putInt(seq)
+            write(MediaWire.ACK, number.array())
         }
 
         fun surface(next: Surface?) {
