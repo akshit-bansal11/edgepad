@@ -133,10 +133,9 @@ class XferThroughputTest {
             XferSender(
                 write = { replies(it) },
                 transport = Transport.WIFI,
-                lastInputMs = { -10_000L },
+                lastInputMs = { Long.MIN_VALUE / 2 },
                 ended = { false },
                 answerTimeoutMs = 200,
-                clock = { NOW },
                 onBulkSocket = { true },
                 writeBulk = { _, _ -> },
             )
