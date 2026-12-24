@@ -28,7 +28,7 @@ public sealed class H264EncoderTests
         }
 
         Assert.True(units.Count >= 20, $"only {units.Count} access units");
-        Assert.All(units, unit => Assert.Equal([0, 0, 0, 1], unit[..4]));
+        Assert.All(units, unit => Assert.Equal(new byte[] { 0, 0, 0, 1 }, unit[..4]));
         Assert.True(H264Encoder.HasNal(units[0], 7) && H264Encoder.HasNal(units[0], 8) && H264Encoder.HasNal(units[0], 5));
         Assert.True(H264Encoder.HasNal(units[1], 1));
 
@@ -42,6 +42,8 @@ public sealed class H264EncoderTests
     {
         byte[] unit = [0, 0, 0, 1, 0x09, 0x10, 0, 0, 0, 1, 0x67, 0x42, 0, 0, 1, 0x68, 0xCE, 0, 0, 1, 0x65, 0x88];
 
-        Assert.Equal([0, 0, 0, 1, 0x67, 0x42, 0, 0, 0, 1, 0x68, 0xCE], H264Encoder.ParameterSets(unit));
+        var expected = new byte[] { 0, 0, 0, 1, 0x67, 0x42, 0, 0, 0, 1, 0x68, 0xCE };
+
+        Assert.Equal(expected, H264Encoder.ParameterSets(unit));
     }
 }
