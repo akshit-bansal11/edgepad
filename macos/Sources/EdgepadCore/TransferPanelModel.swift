@@ -257,3 +257,25 @@ public struct BatchFailure: Equatable {
         }
     }
 }
+
+/// The direction the owner pressed Stop in, until that direction starts a new file or the batch is over.
+public struct StopPress: Equatable {
+    private var direction: Bool?
+
+    public init() {}
+
+    public mutating func pressed(sending: Bool) {
+        direction = sending
+    }
+
+    /// A batch that ends on a failure card stays on it, so the next file is what forgets the press.
+    public mutating func fileStarted(sending: Bool) {
+        if direction == sending {
+            direction = nil
+        }
+    }
+
+    public func matches(sending: Bool) -> Bool {
+        direction == sending
+    }
+}

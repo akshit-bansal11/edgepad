@@ -49,8 +49,7 @@ final class TransferPanel: NSObject {
     private var dismissed = false
     /// The owner asked for the card from the menu, so it shows with the switch off too.
     private var revealed = false
-    /// Which direction the owner pressed Stop in, until the batch is over.
-    private var stoppedSending: Bool?
+    private var stopPress = StopPress()
     /// Moves on with every tick and every result, so a timer armed for an earlier state cannot act on a later one.
     private var token = 0
     private var lastRender: TimeInterval = 0
@@ -118,6 +117,9 @@ final class TransferPanel: NSObject {
     func progress(sending: Bool, phone: String, name: String, done: UInt64, size: UInt64, active: Bool) {
         let now = ProcessInfo.processInfo.systemUptime
         let fresh = !model.running || model.name != name || model.sending != sending
+        if fresh && active {
+            stopPress.fileStarted(sending: sending)
+        }
         model.update(sending: sending, name: name, done: done, size: size, active: active, now: now)
         self.phone = phone
         token += 1
@@ -144,7 +146,7 @@ final class TransferPanel: NSObject {
     ) {
         // Ended by a person's Stop, here or on the phone: no line, and an open card goes with the batch. A failure
         // already on it stays.
-        let stoppedHere = stopped || (cancelled && stoppedSending == sending)
+        let stoppedHere = stopped || (cancelled && stopPress.matches(sending: sending))
         if stoppedHere && !resultFailed { result = nil }
         if leftOut && !failed { revealed = true }
         if failed && TransferNotifySetting.shows(failed: true, stoppedHere: stoppedHere, on: false) {
@@ -204,7 +206,7 @@ final class TransferPanel: NSObject {
         failure = BatchFailure()
         dismissed = false
         revealed = false
-        stoppedSending = nil
+        stopPress = StopPress()
         hide()
     }
 
@@ -356,7 +358,7 @@ final class TransferPanel: NSObject {
     }
 
     @objc private func stopTapped() {
-        stoppedSending = model.sending
+        stopPress.pressed(sending: model.sending)
         onStop(model.sending)
     }
 

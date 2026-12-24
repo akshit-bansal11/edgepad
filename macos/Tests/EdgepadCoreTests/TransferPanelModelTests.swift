@@ -172,3 +172,16 @@ final class BatchFailureTests: XCTestCase {
         XCTAssertNil(failure.line)
     }
 }
+
+final class StopPressTests: XCTestCase {
+    func testANewFileOfThatDirectionForgetsThePress() {
+        for sending in [true, false] {
+            var press = StopPress()
+            press.pressed(sending: sending)
+            press.fileStarted(sending: !sending)
+            XCTAssertTrue(press.matches(sending: sending))
+            press.fileStarted(sending: sending)
+            XCTAssertFalse(press.matches(sending: sending))
+        }
+    }
+}
