@@ -147,7 +147,11 @@ class P2pJoiner(
     private fun millis(nanos: Long) = TimeUnit.NANOSECONDS.toMillis(nanos)
 
     private fun hasGroupInterface(): Boolean =
-        NetworkInterface.getNetworkInterfaces()?.toList().orEmpty().any { it.name.startsWith("p2p-") }
+        NetworkInterface
+            .getNetworkInterfaces()
+            ?.toList()
+            .orEmpty()
+            .any { it.name.startsWith("p2p-") }
 
     override fun leave() {
         left = true
