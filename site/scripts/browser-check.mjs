@@ -242,6 +242,8 @@ try {
   const SHOTS = ["ar", "de", "hi", "ja", "ru", "zh-hans"];
   mkdirSync("../screenshots", { recursive: true });
   const sitemap = await (await fetch(`${origin}/sitemap.xml`)).text();
+  // Every page that is too wide is reported at once, not one per run.
+  const wide = [];
   for (const code of TRANSLATED) {
     const base = code === "en" ? "" : `/${code}`;
     const { tag, dir } = LANGUAGES[code];
@@ -277,7 +279,7 @@ try {
             .join("\\n");
         })()`);
         if (sideways) {
-          throw new Error(`${path} ${what}: scrolls sideways\n${sideways}`);
+          wide.push(`${path} ${what}: scrolls sideways\n${sideways}`);
         }
         await page.until(
           `the language menu opening inside the window ${what}`,
@@ -341,6 +343,7 @@ try {
       }
     }
   }
+  if (wide.length > 0) throw new Error(wide.join("\n"));
 
   // What a visitor of an English page downloads: the HTML and the scripts and styles it names.
   process.stdout.write(
