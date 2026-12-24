@@ -73,6 +73,8 @@ class AndroidXferStore(
         name: String,
         folder: String?,
     ): String? {
+        val lab = SpeedLab.rx
+        val from = System.nanoTime()
         val resolver = context.contentResolver
         // MediaStore makes the folders of a relative path as it inserts, and only ever under Download.
         val path = if (folder == null) FOLDER else "$FOLDER/$folder"
@@ -86,9 +88,15 @@ class AndroidXferStore(
         val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return null
         return try {
             val out = resolver.openOutputStream(uri) ?: throw IOException("No output stream")
+            val copyFrom = System.nanoTime()
             out.use { sink -> part.inputStream().use { it.copyTo(sink, XferLimits.BUFFER_BYTES) } }
+            val copied = System.nanoTime() - copyFrom
             resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
             part.delete()
+            if (lab != null) {
+                lab.copy = copied
+                lab.publish = System.nanoTime() - from - copied
+            }
             // MediaStore renames a clash `taken` cannot see (a file of an earlier install): report the name it kept.
             displayName(uri) ?: final
         } catch (e: IOException) {

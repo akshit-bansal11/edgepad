@@ -5,6 +5,68 @@ using static System.FormattableString;
 namespace Edgepad.Transfer;
 
 /// <summary>
+/// The speed lab's other direction: one file the laptop sends, timed on the sending thread. Each send takes the next of
+/// R1 to R6, in step with the phone's receiving variants (both count from their app's start). Only R5 and R6 change this
+/// end: a large send buffer and no slowing for the phone's input.
+/// </summary>
+internal sealed class SpeedLabSend
+{
+    private const int SendBytes = 4 * 1024 * 1024;
+    private static int sends;
+
+    /// <summary>The file being sent on this thread, or null.</summary>
+    [ThreadStatic]
+    internal static SpeedLabSend? Current;
+
+    private readonly long started = Stopwatch.GetTimestamp();
+    private readonly int number = Interlocked.Increment(ref sends);
+
+    private int Variant => ((number - 1) % 6) + 1;
+
+    internal bool NoPacing => Variant >= 5;
+
+    /// <summary>Sets the transfer socket's send buffer, when above 0, and answers what it is.</summary>
+    internal Func<int, int>? SendBuffer { get; init; }
+
+    private int sendBuffer = -1;
+
+    internal long ReadyTicks { get; set; }
+
+    internal long ReadTicks { get; set; }
+
+    internal long EncodeTicks { get; set; }
+
+    internal long SendTicks { get; set; }
+
+    internal long SocketTicks { get; set; }
+
+    internal long CardTicks { get; set; }
+
+    internal long BusyTicks { get; set; }
+
+    internal long DigestTicks { get; set; }
+
+    internal long AnswerTicks { get; set; }
+
+    internal int BusyBatches { get; set; }
+
+    internal int ControlChunks { get; set; }
+
+    internal void Ready() => sendBuffer = SendBuffer?.Invoke(NoPacing ? SendBytes : 0) ?? -1;
+
+    internal string Line(ulong bytes, string code)
+    {
+        var total = Stopwatch.GetTimestamp() - started;
+        var kBps = total <= 0 ? 0 : (long)(bytes / 1000d * Stopwatch.Frequency / total);
+        return Invariant($"Speed lab send v=R{Variant} n={number} code={code} bytes={bytes} kBps={kBps} total={SpeedLab.Ms(total)} ") +
+            Invariant($"ready={SpeedLab.Ms(ReadyTicks)} read={SpeedLab.Ms(ReadTicks)} encode={SpeedLab.Ms(EncodeTicks)} ") +
+            Invariant($"encrypt={SpeedLab.Ms(SendTicks - SocketTicks)} socketWait={SpeedLab.Ms(SocketTicks)} card={SpeedLab.Ms(CardTicks)} ") +
+            Invariant($"busyWait={SpeedLab.Ms(BusyTicks)} busy={BusyBatches} digestWait={SpeedLab.Ms(DigestTicks)} ") +
+            Invariant($"phoneAnswer={SpeedLab.Ms(AnswerTicks)} controlChunks={ControlChunks} sndbuf={sendBuffer}");
+    }
+}
+
+/// <summary>
 /// The transfer speed lab: never merged. One file's time on the laptop, counted only on the transfer socket's read thread
 /// (and, for the save, wherever it runs). No names, addresses or contents.
 /// </summary>

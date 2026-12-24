@@ -2,9 +2,12 @@ package me.akshitbansal.edgepad.link.xfer
 
 import java.io.IOException
 import java.io.OutputStream
+import java.net.Socket
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -34,6 +37,167 @@ object SpeedLab {
     private const val NANOS_PER_MS = 1_000_000L
 
     private val files = AtomicInteger()
+
+    /** The phone-to-laptop variants: off, so every file sent stays on A while the other direction is measured. */
+    private const val SEND_VARIANTS = false
+
+    /**
+     * The receiving variants, the next one for each file the laptop sends on a new socket; nobody is told. R1 is today.
+     * R2: the reading thread (and the save thread it starts) at normal priority. R3: also a large receive buffer, set
+     * before connecting. R4: also hashes on a thread of its own. R5: as R4 here; the laptop changes its sender. R6: as
+     * R5, but what is decrypted is dropped and the file is answered as not saved.
+     */
+    enum class Receiving {
+        R1,
+        R2,
+        R3,
+        R4,
+        R5,
+        R6,
+    }
+
+    const val RECEIVE_BYTES = 4 * 1024 * 1024
+    private val received = AtomicInteger()
+
+    /** The file arriving on a new transfer socket, from the socket's opening to its answer; else null. */
+    @Volatile var rx: Rx? = null
+
+    fun beginReceive(): Rx {
+        val n = received.getAndIncrement()
+        return Rx(Receiving.entries[n % Receiving.entries.size], n + 1).also { rx = it }
+    }
+
+    /** [rx] on its socket's reading thread, null on every other, so the control link's records are not counted. */
+    fun reading(): Rx? = rx?.takeIf { it.reader === Thread.currentThread() }
+
+    class Rx(
+        val variant: Receiving,
+        private val n: Int,
+    ) {
+        private val started = System.nanoTime()
+
+        @Volatile var reader: Thread? = null
+
+        @Volatile private var socket: Socket? = null
+        var opened = 0L
+        var socketWait = 0L
+        var decrypt = 0L
+        var write = 0L
+
+        @Volatile var hash = 0L
+        var hashWait = 0L
+        var card = 0L
+        var copy = 0L
+        var publish = 0L
+        var bytes = 0L
+        private var firstAt = 0L
+        private var lastAt = 0L
+        private var endAt = 0L
+        private var answeredAt = 0L
+        private var waited = 0L
+        private var opening = 0L
+        private var hashing: ExecutorService? = null
+        private val room = Semaphore(HASH_QUEUE)
+
+        val discards: Boolean get() = variant == Receiving.R6
+
+        fun priority(): Int = if (variant == Receiving.R1) Thread.MIN_PRIORITY else Thread.NORM_PRIORITY
+
+        /** Before the connect, so the window scale offered fits the buffer. */
+        fun prepare(s: Socket) {
+            socket = s
+            if (variant >= Receiving.R3) s.receiveBufferSize = RECEIVE_BYTES
+        }
+
+        fun connected() {
+            opened = System.nanoTime() - started
+        }
+
+        /** Before each chunk is taken: the first one starts the clock and drops the waits for READY's round trip. */
+        fun chunk(size: Int) {
+            if (bytes == 0L) {
+                firstAt = System.nanoTime()
+                socketWait = 0
+                decrypt = 0
+            }
+            bytes += size
+            lastAt = System.nanoTime()
+        }
+
+        /** The waits up to END; what the socket does after it is not this file's. */
+        fun ended() {
+            endAt = System.nanoTime()
+            waited = socketWait
+            opening = decrypt
+        }
+
+        /** Runs [block] here, or from R4 on the hashing thread, waiting only when it is [HASH_QUEUE] chunks behind. */
+        fun hashed(block: () -> Unit) {
+            val timedBlock = {
+                val from = System.nanoTime()
+                block()
+                hash += System.nanoTime() - from
+            }
+            if (variant < Receiving.R4) {
+                timedBlock()
+                return
+            }
+            val worker =
+                hashing ?: Executors.newSingleThreadExecutor { thread(start = false, name = "edgepad-lab-hash") { it.run() } }
+                    .also { hashing = it }
+            val from = System.nanoTime()
+            room.acquireUninterruptibly()
+            hashWait += System.nanoTime() - from
+            worker.execute {
+                try {
+                    timedBlock()
+                } finally {
+                    room.release()
+                }
+            }
+        }
+
+        /** Waits for the hashing thread, before the digest is read or the part is closed. */
+        fun drain() {
+            val worker = hashing ?: return
+            val from = System.nanoTime()
+            room.acquireUninterruptibly(HASH_QUEUE)
+            room.release(HASH_QUEUE)
+            hashWait += System.nanoTime() - from
+            worker.shutdown()
+            hashing = null
+        }
+
+        /** The answer is about to be handed to whatever sends it. */
+        fun answering() {
+            answeredAt = System.nanoTime()
+        }
+
+        fun line(code: Int): String {
+            val now = System.nanoTime()
+            val data = lastAt - firstAt
+            val kBps = if (data <= 0) 0 else bytes * 1_000_000L / data
+            val rcvbuf =
+                try {
+                    socket?.receiveBufferSize ?: -1
+                } catch (e: IOException) {
+                    -1
+                }
+            return "recv v=$variant n=$n code=$code bytes=$bytes kBps=$kBps total=${ms(now - started)} " +
+                "open=${ms(opened)} data=${ms(data)} socketWait=${ms(waited)} decrypt=${ms(opening)} " +
+                "write=${ms(write)} hash=${ms(hash)} hashWait=${ms(hashWait)} card=${ms(card)} " +
+                "endToAnswer=${if (endAt == 0L) 0 else ms(now - endAt)} copy=${ms(copy)} " +
+                "publish=${ms(publish)} sendAnswer=${if (answeredAt == 0L) 0 else ms(now - answeredAt)} " +
+                "rcvbuf=$rcvbuf"
+        }
+
+        private fun ms(ns: Long) = ns / NANOS_PER_MS
+
+        private companion object {
+            // Chunks of up to 16 KiB: 1 MB in flight at most.
+            const val HASH_QUEUE = 64
+        }
+    }
 
     /**
      * One file's steps in order, each the time since the one before, so they add up to the total. Set [out] to log it.
@@ -84,7 +248,7 @@ object SpeedLab {
         private set
 
     fun begin(): Times {
-        val variant = Variant.entries[files.getAndIncrement() % Variant.entries.size]
+        val variant = if (SEND_VARIANTS) Variant.entries[files.getAndIncrement() % Variant.entries.size] else Variant.A
         done = CountDownLatch(1)
         return Times(variant, Thread.currentThread()).also { times = it }
     }

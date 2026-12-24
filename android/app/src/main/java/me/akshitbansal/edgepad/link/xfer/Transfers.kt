@@ -450,6 +450,7 @@ object Transfers {
                 control = link::send,
                 second = { bulk?.takeIf { bulkOpen() } },
                 open = ::openForReceive,
+                finished = { idle.postDelayed(::closeMeasured, LAB_CLOSE_MS) },
             )
 
         private val sender =
@@ -603,6 +604,11 @@ object Transfers {
 
         private fun laptopOnDirect(): Boolean = bulkDirect && bulkSocket?.isOpen == true && laptopSending()
 
+        // The speed lab: a measured file's socket is let go, so the next file opens one with its own variant.
+        private fun closeMeasured() {
+            if (!batcher.busy && SpeedLab.rx == null && !receiver.busy) closeBulk(bulkSocket)
+        }
+
         // A BEGIN on the control link means the laptop holds no second socket of this phone's, so one still open here
         // is dead unless a send is using it. On the link's reading thread, before the receiver answers.
         private fun openForReceive() {
@@ -613,8 +619,12 @@ object Transfers {
                 closeBulk(bulkSocket)
                 val began = SystemClock.uptimeMillis()
                 if (began < noBulkUntil) return
+                SpeedLab.Trace.out = { Log.i(SpeedLab.TAG, it) }
+                SpeedLab.beginReceive()
                 // The router's socket only: a file arriving never starts a direct link.
                 val opened = openBulk(via = null, timeoutMs = OPEN_FOR_RECEIVE_MS)
+                // No socket, nothing to time: the file comes on the control link.
+                if (opened == null) SpeedLab.rx = null
                 if (opened == null && SystemClock.uptimeMillis() - began >= OPEN_SLOW_MS) {
                     noBulkUntil = SystemClock.uptimeMillis() + OPEN_RETRY_MS
                 }
@@ -980,6 +990,7 @@ object Transfers {
     }
 
     private const val MAX_ID = 255
+    private const val LAB_CLOSE_MS = 2_000L
     private const val RAW_BYTES = 256 * 1024
     private const val RAW_BUSY_BYTES = 16 * 1024
     private const val NANOS_PER_MS = 1_000_000L

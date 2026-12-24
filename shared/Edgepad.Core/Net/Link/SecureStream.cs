@@ -135,7 +135,13 @@ internal sealed class SecureStream : Stream
                     outRecord.AsSpan(2 + chunk.Length, LinkCrypto.AeadTagLength));
                 try
                 {
+                    var sendLab = SpeedLabSend.Current;
+                    var from = sendLab is null ? 0 : Stopwatch.GetTimestamp();
                     inner.Write(outRecord, 0, 2 + length);
+                    if (sendLab is not null)
+                    {
+                        sendLab.SocketTicks += Stopwatch.GetTimestamp() - from;
+                    }
                 }
                 catch (Exception e)
                 {

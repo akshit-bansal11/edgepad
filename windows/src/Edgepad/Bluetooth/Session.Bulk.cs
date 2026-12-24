@@ -240,7 +240,27 @@ internal sealed partial class Session
         }
 
         var id = (byte)((uint)Interlocked.Increment(ref transferId) % 255 + 1);
-        return current.Send(path, id, progress, wireName, cancel);
+        SpeedLabSend.Current = link.Kind == LinkKind.Bluetooth ? null : new SpeedLabSend { SendBuffer = BulkSendBuffer };
+        try
+        {
+            return current.Send(path, id, progress, wireName, cancel);
+        }
+        finally
+        {
+            SpeedLabSend.Current = null;
+        }
+    }
+
+    // The speed lab: the send buffer of the transfer socket attached now; -1 when there is none.
+    private int BulkSendBuffer(int bytes)
+    {
+        Session? bulk;
+        lock (watchGate)
+        {
+            bulk = bulkOwner;
+        }
+
+        return bulk?.link is Edgepad.Network.NetworkLink network ? network.SendBuffer(bytes) : -1;
     }
 
     /// <summary>Whether the phone named FEATURE folders, so a folder may be sent and received.</summary>

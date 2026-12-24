@@ -183,6 +183,8 @@ class SecureChannel(
      */
     private fun nextRecord(): Boolean {
         if (failed) throw IOException("The link was closed after a record failed")
+        val lab = SpeedLab.reading()
+        val waitingFrom = System.nanoTime()
         val first = raw.read()
         if (first < 0) return false
         val second = raw.read()
@@ -194,6 +196,8 @@ class SecureChannel(
             throw IOException("A link record of $length bytes")
         }
         raw.readFully(inRecord, 0, length)
+        val openingFrom = System.nanoTime()
+        if (lab != null) lab.socketWait += openingFrom - waitingFrom
         try {
             val nonce = LinkCrypto.nonce(receivePrefix, received)
             opener.init(Cipher.DECRYPT_MODE, openKey, GCMParameterSpec(TAG_BITS, nonce))
@@ -203,6 +207,7 @@ class SecureChannel(
             fail()
             throw IOException("A link record failed its check: forged, replayed, reordered or corrupted", e)
         }
+        if (lab != null) lab.decrypt += System.nanoTime() - openingFrom
         received++
         plainOffset = 0
         plainCount = length - LinkCrypto.AEAD_TAG_LENGTH

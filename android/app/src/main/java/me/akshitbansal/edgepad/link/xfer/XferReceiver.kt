@@ -196,6 +196,7 @@ class XferReceiver(
             say(frame.id, XferCode.BUSY, 0)
             return true
         }
+        if (SpeedLab.rx == null) SpeedLab.Trace.out("recv not measured: no new transfer socket; restart both apps")
         return beginFile(frame)
     }
 
@@ -355,8 +356,11 @@ class XferReceiver(
                 failed(a.name, XferCode.REJECTED)
                 return true
             }
+            val lab = SpeedLab.rx
+            lab?.chunk(frame.data.size)
+            val writingFrom = System.nanoTime()
             try {
-                a.file.write(frame.data)
+                if (lab?.discards != true) a.file.write(frame.data)
             } catch (e: IOException) {
                 // A full disk is not a bad file: the part and its sidecar stay, for a resume once there is room. Bytes
                 // this write did land are the file's own next ones, and a resume hashes the part from disk, as long as
@@ -366,18 +370,28 @@ class XferReceiver(
                 failed(a.name, XferCode.WRITE_FAILED)
                 return true
             }
-            val blocks = a.blocks
-            if (blocks != null) {
-                blocks.append(frame.data) { digest -> a.sidecar?.add(digest) }
-            } else {
-                a.digest.update(frame.data)
+            if (lab != null) lab.write += System.nanoTime() - writingFrom
+            val hash = {
+                val blocks = a.blocks
+                if (blocks != null) {
+                    blocks.append(frame.data) { digest -> a.sidecar?.add(digest) }
+                } else {
+                    a.digest.update(frame.data)
+                }
+            }
+            if (lab == null) {
+                hash()
+            } else if (!lab.discards) {
+                lab.hashed(hash)
             }
             a.held += frame.data.size
             if (a.held - a.reported >= XferLimits.PROGRESS_EVERY_BYTES) {
                 a.reported = a.held
                 say(a.id, XferCode.PROGRESS, a.held)
             }
+            val cardFrom = System.nanoTime()
             progress(a.name, a.held, a.size)
+            if (lab != null) lab.card += System.nanoTime() - cardFrom
             true
         }
 
@@ -389,6 +403,16 @@ class XferReceiver(
                 say(a.id, XferCode.PROGRESS, a.held)
                 return true
             }
+            val lab = SpeedLab.rx
+            lab?.ended()
+            if (lab?.discards == true) {
+                // Nothing was written, so it is never answered as saved.
+                finish(deletePart = true)
+                say(frame.id, XferCode.WRITE_FAILED, 0)
+                failed(a.name, XferCode.WRITE_FAILED)
+                return true
+            }
+            lab?.drain()
             if (!MessageDigest.isEqual(a.blocks?.final() ?: a.digest.digest(), frame.sha256)) {
                 finish(deletePart = true)
                 say(frame.id, XferCode.BAD_HASH, 0)
@@ -532,6 +556,7 @@ class XferReceiver(
 
     private fun finish(deletePart: Boolean) {
         val a = active ?: return
+        SpeedLab.rx?.drain()
         active = null
         a.stopTimer()
         if (a.heldSince >= 0) pausedChanged(false)
@@ -553,7 +578,10 @@ class XferReceiver(
         id: Int,
         code: XferCode,
         offset: Long,
-    ) = reply(Frame.XferStatus(id, code.value, offset.toULong()))
+) {
+        if (code == XferCode.SAVED) SpeedLab.rx?.answering()
+        reply(Frame.XferStatus(id, code.value, offset.toULong()))
+    }
 
     // A folder file's part name: "folder-" and the first 32 hex digits of the SHA-256 of its path, as the laptops do.
     private fun partKey(relative: String): String {
