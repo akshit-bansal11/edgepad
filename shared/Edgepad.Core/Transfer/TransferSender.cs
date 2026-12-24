@@ -819,7 +819,7 @@ internal sealed class TransferSender(
         return timedOut ? XferCode.TimedOut : XferCode.Cancelled;
     }
 
-// A write that fails is the link gone, never a file that cannot be read.
+    // A write that fails is the link gone, never a file that cannot be read.
     private void Out(Frame frame)
     {
         try
