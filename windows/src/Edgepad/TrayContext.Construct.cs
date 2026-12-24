@@ -1,4 +1,3 @@
-using Edgepad.Streaming;
 using Edgepad.Blob;
 using Edgepad.Bluetooth;
 using Edgepad.Controls;
@@ -11,6 +10,7 @@ using Edgepad.Network;
 using Edgepad.Notify;
 using Edgepad.Power;
 using Edgepad.Startup;
+using Edgepad.Streaming;
 using Edgepad.Transfer;
 using Edgepad.Trust;
 using Edgepad.Ui;

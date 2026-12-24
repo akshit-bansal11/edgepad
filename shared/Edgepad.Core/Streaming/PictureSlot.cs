@@ -4,11 +4,13 @@ namespace Edgepad.Streaming;
 /// The one picture the laptop's window shows. A stream that starts takes it from the one before, which is told to go,
 /// and only one of them holds a decoder at a time.
 /// </summary>
-internal sealed class PictureSlot
+internal sealed class PictureSlot : IDisposable
 {
     private readonly Lock gate = new();
     private readonly SemaphoreSlim decoding = new(1, 1);
     private Turn? holder;
+
+    public void Dispose() => decoding.Dispose();
 
     /// <summary>Gives the picture to a new stream. <paramref name="replaced"/> runs once, off this thread, if another takes it.</summary>
     public Turn Take(Action replaced)

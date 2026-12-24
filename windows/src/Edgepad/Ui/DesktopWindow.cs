@@ -287,7 +287,7 @@ internal sealed class DesktopWindow : Form
         ClientSize = new Size((int)(size.Width * scale), (int)(size.Height * scale));
     }
 
-    private void Paint(Graphics graphics, Size area)
+    private void Draw(Graphics graphics, Size area)
     {
         var clock = Stopwatch.StartNew();
         Interlocked.Exchange(ref pending, 0);
@@ -323,6 +323,6 @@ internal sealed class DesktopWindow : Form
             RightToLeft = RightToLeft.No;
         }
 
-        protected override void OnPaint(PaintEventArgs e) => window.Paint(e.Graphics, ClientSize);
+        protected override void OnPaint(PaintEventArgs e) => window.Draw(e.Graphics, ClientSize);
     }
 }

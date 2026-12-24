@@ -301,7 +301,7 @@ public sealed class StreamingTests
     [Fact]
     public async Task ANewPictureReplacesTheOldAndWaitsForItsDecoder()
     {
-        var slot = new PictureSlot();
+        using var slot = new PictureSlot();
         var told = new TaskCompletionSource();
         var screen = slot.Take(told.SetResult);
         Assert.True(screen.Enter(TimeSpan.Zero));
