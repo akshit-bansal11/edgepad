@@ -4,6 +4,10 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- **Remote access**, off by default: a phone paired in person reaches its Windows laptop from another network through a relay you run yourself. Set the relay's address in the laptop's menu under Connections.
+
 ### Changed
 
 - **The wire protocol is version 7.** The phone and the laptop must both be 6.0.0 or later; an older half is refused and told which side to update.

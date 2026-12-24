@@ -358,7 +358,8 @@ TEXT 60 DIRECT_OFFER
 # Both ways, "id" from 1 to 255: a person stopped that transfer, sent just before its XFER_STATUS CANCELLED on the same stream.
 # Laptop to phone, empty: it understands the first form. Only between two that named xferstop. See docs/PROTOCOL.md.
 TEXT 61 XFER_STOP
-# Laptop to phone, on a network link only: the relay as "https://host[:port]", ASCII, at most 200 bytes; empty means remote is off.
+# Laptop to phone, on a network link only: the relay as "https://host[:port]/key", ASCII, at most 200 bytes; empty means
+# remote access is off. The key makes the address a secret: never logged. See docs/PROTOCOL.md.
 TEXT 62 RELAY_ADDRESS
 # Laptop to phone: "guest", the first frame after HELLO_ACK to a phone admitted as a guest.
 TEXT 63 ROLE

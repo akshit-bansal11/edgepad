@@ -23,6 +23,7 @@ import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.TextKind
 import java.io.IOException
 import java.net.InetAddress
+import java.net.Socket
 import java.util.IdentityHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.locks.ReentrantLock
@@ -866,13 +867,17 @@ object Transfers {
                 Log.i(TAG_DIRECT, "Direct link: fell back to the router, no socket opened on it")
                 direct?.fail()
             }
-            return connectBulk(link.peer ?: return null, target, timeoutMs)
+            link.peer?.let { return connectBulk(it, target, timeoutMs) }
+            // Through the relay there is no address to dial: the second socket goes the way the first one did.
+            val dial = link.relayDial ?: return null
+            return connectBulk(null, target, timeoutMs) { opened -> dial("bulk", opened) }
         }
 
         private fun connectBulk(
-            host: InetAddress,
+            host: InetAddress?,
             target: Target.Network,
             timeoutMs: Int?,
+            relay: ((opened: (Socket) -> Unit) -> Socket)? = null,
         ): BulkSocket? {
             val keys = LinkKeys.open(app)
             val socket =
@@ -885,6 +890,7 @@ object Transfers {
                     connectTimeoutMs = timeoutMs ?: BULK_CONNECT_MS,
                     ackTimeoutMs = timeoutMs ?: BULK_ACK_MS,
                     onClosed = ::socketEnded,
+                    relay = relay,
                 )
             // Known before it connects, so a Stop or a lost link can close it at any point.
             bulkSocket = socket
