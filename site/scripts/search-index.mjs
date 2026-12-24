@@ -1,12 +1,14 @@
-// Builds out/search-index.json after `next build`: one chunk per documented section and
-// per sub-heading, as plain text. Node built-ins only, so the site gains no dependency.
-// The file is fetched by components/docs-search.tsx the first time the dialog opens.
+// Builds out/search-index.json (and search-index.<lang>.json for each other published
+// language) after `next build`: one chunk per documented section and per sub-heading, as
+// plain text. Node built-ins only, so the site gains no dependency. A file is fetched by
+// components/docs-search.tsx the first time the dialog opens.
 import { readFileSync, writeFileSync } from "node:fs";
 import process from "node:process";
 
-const PAGES = [
-  // `output: "export"` without trailingSlash writes each route as <route>.html.
-  { file: "out/docs.html", path: "/docs" },
+import { PUBLISHED } from "../i18n/languages.ts";
+
+// `output: "export"` without trailingSlash writes each route as <route>.html.
+const ENGLISH_ONLY = [
   { file: "out/docs/developers.html", path: "/docs/developers" },
   { file: "out/planned.html", path: "/planned" },
 ];
@@ -36,12 +38,14 @@ export function plain(html) {
   return decode(bare).replace(/\s+/g, " ").trim();
 }
 
-/** The nav lists in lib/nav.ts give each section id its group name. */
-function groupsOf(navSource) {
+/** The contents list built into a page gives each section id its group name. */
+export function groupsOf(html) {
   const out = new Map();
-  const blocks = navSource.matchAll(/label: "([^"]+)",\s*items: \[([\s\S]*?)\]/g);
+  const blocks = html.matchAll(
+    /<p class="label [^"]*">([^<]*)<\/p><ul[^>]*>([\s\S]*?)<\/ul>/g,
+  );
   for (const [, group, items] of blocks) {
-    for (const [, id] of items.matchAll(/id: "([^"]+)"/g)) out.set(id, group);
+    for (const [, id] of items.matchAll(/href="#([^"]+)"/g)) out.set(id, decode(group));
   }
   return out;
 }
@@ -70,13 +74,20 @@ export function chunk(html, path, groups) {
 }
 
 if (process.argv[1]?.endsWith("search-index.mjs")) {
-  const groups = groupsOf(readFileSync("lib/nav.ts", "utf8"));
-  const index = PAGES.flatMap(({ file, path }) =>
-    chunk(readFileSync(file, "utf8"), path, groups),
-  );
-  if (index.length === 0) {
-    console.error("search-index: found no sections; the page markup changed?");
-    process.exit(1);
+  for (const lang of PUBLISHED) {
+    const docs =
+      lang === "en"
+        ? { file: "out/docs.html", path: "/docs" }
+        : { file: `out/${lang}/docs.html`, path: `/${lang}/docs` };
+    const index = [docs, ...ENGLISH_ONLY].flatMap(({ file, path }) => {
+      const html = readFileSync(file, "utf8");
+      return chunk(html, path, groupsOf(html));
+    });
+    if (index.length === 0 || index.some((entry) => !entry.g)) {
+      console.error(`search-index: ${lang}: no sections or no groups; markup changed?`);
+      process.exit(1);
+    }
+    const name = lang === "en" ? "search-index" : `search-index.${lang}`;
+    writeFileSync(`out/${name}.json`, JSON.stringify(index));
   }
-  writeFileSync("out/search-index.json", JSON.stringify(index));
 }

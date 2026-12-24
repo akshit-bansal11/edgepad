@@ -1,3 +1,4 @@
+import { Download } from "lucide-react";
 import Link from "next/link";
 import { DocsSearch } from "@/components/docs-search";
 import { HeaderMenu } from "@/components/header-menu";
@@ -7,7 +8,7 @@ import { GithubMark } from "@/components/icons/github";
 import { LanguageMenu } from "@/components/language-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { getDictionary } from "@/i18n/dictionaries";
+import { getDictionary, getDocs } from "@/i18n/dictionaries";
 import type { Lang } from "@/i18n/languages";
 import { type LocalizedPath, localeHref } from "@/i18n/routing";
 import { DISCORD, type NavGroup, REPO } from "@/lib/nav";
@@ -63,6 +64,8 @@ export function SiteHeader({
 }) {
   const docs = variant === "docs";
   const t = getDictionary(lang);
+  // The search dialog speaks the page's language; an English-only page's is English.
+  const d = getDocs(lang);
   const home = localeHref(lang, "/");
   const get = localeHref(lang, "/#get");
   const other = docs ? home : localeHref(lang, "/docs");
@@ -84,7 +87,7 @@ export function SiteHeader({
         {t["header.skip"]}
       </a>
       <header className="border-line bg-background sticky top-0 z-40 border-b">
-        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-2 px-4 md:gap-3 md:px-6">
+        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-1.5 px-4 sm:gap-2 md:gap-3 md:px-6">
           <Link
             href={home}
             className="flex min-h-11 items-center gap-2 rounded-lg text-xl font-black tracking-[-0.01em]"
@@ -117,7 +120,22 @@ export function SiteHeader({
             </nav>
           )}
 
-          {docs ? <DocsSearch /> : null}
+          {docs ? (
+            <DocsSearch
+              lang={lang}
+              text={{
+                button: d["docs.shell.search"],
+                title: d["docs.shell.searchTitle"],
+                placeholder: d["docs.shell.searchPlaceholder"],
+                idle: d["docs.shell.searchIdle"],
+                loading: d["docs.shell.searchLoading"],
+                unavailable: d["docs.shell.searchUnavailable"],
+                none: d["docs.shell.searchNone"],
+                count: d["docs.shell.searchCount"],
+                close: d["docs.shell.searchClose"],
+              }}
+            />
+          ) : null}
 
           <Button asChild size="sm" variant="ghost" className="hidden sm:inline-flex">
             <Link href={other}>{docs ? t["header.home"] : t["header.docs"]}</Link>
@@ -152,7 +170,17 @@ export function SiteHeader({
           />
 
           <Button asChild size="sm" className="px-3 sm:px-4">
-            <Link href={get}>{t["header.download"]}</Link>
+            <Link href={get}>
+              {lang === "en" ? (
+                t["header.download"]
+              ) : (
+                <>
+                  {/* A longer word than "Download" does not fit a 360px screen. */}
+                  <Download aria-hidden className="size-4 sm:hidden" />
+                  <span className="sr-only sm:not-sr-only">{t["header.download"]}</span>
+                </>
+              )}
+            </Link>
           </Button>
 
           <HeaderMenu label={docs ? t["header.contents"] : t["header.menu"]}>

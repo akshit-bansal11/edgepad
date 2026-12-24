@@ -1,0 +1,246 @@
+import type en from "../en/home";
+
+/** The landing page, its demo video and its two figures. */
+const home = {
+  "hero.pill": "Telefono · Bluetooth, Wi-Fi, USB · Windows, Mac, Linux",
+  "hero.title": "Il tuo portatile, anche da lontano.",
+  "hero.lede":
+    "Edgepad trasforma un telefono Android in un touchpad, un telecomando multimediale e un pannello di controllo per un portatile Windows, Mac o Linux tramite un collegamento Bluetooth diretto senza nulla in mezzo; Wi-Fi e USB sono facoltativi. I due dispositivi si associano una volta sola, come delle cuffie, e da lì comunicano direttamente.",
+  "hero.download": "Download",
+  "hero.docs": "Leggi la documentazione",
+  "hero.source": "Codice sorgente",
+  "hero.without": "Di cosa non ha bisogno",
+  "hero.noAccount": "Nessun account",
+  "hero.noServer": "Nessun server",
+  "hero.noTelemetry": "Nessuna telemetria",
+  "hero.mit": "Licenza MIT",
+
+  "facts.transport": "Trasporto",
+  "facts.transportValue": "Bluetooth, Wi-Fi e USB",
+  "facts.protocol": "Protocollo",
+  "facts.protocolValue": "Versione {protocol}",
+  "facts.phone": "Telefono",
+  "facts.phoneValue": "Kotlin, Android 10+",
+  "facts.laptop": "Portatile",
+  "facts.laptopValue": "Windows, Mac e Linux",
+
+  "demo.eyebrow": "Demo, 2:35",
+  "demo.title": "Ogni funzione, in meno di tre minuti.",
+  "demo.captions": "Inglese (come i sottotitoli nel video)",
+  "demo.fallback": "Scarica il video demo",
+  "demo.chaptersNav": "Capitoli della demo",
+  "demo.chapters": "Capitoli",
+  "demo.download": "Scarica la demo (MP4, 13 MB)",
+  "demo.chapter.what": "Cos'è",
+  "demo.chapter.surface": "L'area di controllo",
+  "demo.chapter.type": "Digita e riproduci",
+  "demo.chapter.present": "Presenta e cattura",
+  "demo.chapter.move": "Sposta di tutto",
+  "demo.chapter.developers": "Per sviluppatori",
+  "demo.chapter.small": "Piccoli dettagli",
+  "demo.chapter.straight": "Senza filtri",
+  "demo.chapter.next": "Prossimi passi",
+  "demo.chapter.get": "Scarica",
+
+  "setup.eyebrow": "La postazione dello sviluppatore",
+  "setup.title": "La scrivania su cui nasce Edgepad.",
+  "setup.lede":
+    "Il telefono appoggia nell'alloggiamento della tastiera e mostra su un'unica schermata volume, brano in riproduzione, carico del portatile, velocità di rete e limiti di utilizzo dell'IA.",
+  "setup.deskAlt":
+    "Una scrivania scura con un monitor, un portatile, una tastiera e un mouse. Un telefono con Edgepad è appoggiato nell'alloggiamento sopra la tastiera.",
+  "setup.phoneAlt":
+    "Il telefono visto da vicino, con i righelli d'angolo di Edgepad, l'orologio, gli anelli di utilizzo, la velocità di rete, gli anelli di CPU e memoria e i pulsanti multimediali.",
+  "setup.screenAlt":
+    "Uno screenshot della stessa schermata di Edgepad: volume a 35, righelli zoom, app e schede negli angoli, e un brano in riproduzione al centro.",
+
+  "features.eyebrow": "Cosa fa",
+  "features.title": "L'intero schermo del telefono è l'area di controllo.",
+  "features.lede":
+    "Un tocco viene classificato nel punto in cui inizia: dentro la zona di un angolo appartiene a quel righello per tutta la sua durata, su un controllo multimediale o un pulsante in alto è una pressione di pulsante, ovunque altrove è il touchpad.",
+  "features.more": "Altre funzioni",
+  "feature.dials.title": "Righelli d'angolo",
+  "feature.dials.body":
+    "Scorri lungo un righello in qualsiasi angolo per cambiare volume, luminosità, zoom e altro. In senso orario aumenta.",
+  "feature.trackpad.title": "Touchpad",
+  "feature.trackpad.body":
+    "Tutto lo spazio tra gli angoli muove il puntatore. Un dito fa clic, due scorrono e fanno clic destro, tre e quattro eseguono le azioni che assegni.",
+  "feature.media.title": "Media",
+  "feature.media.body":
+    "Vedi cosa è in riproduzione e a che punto è. Precedente, riproduci/pausa e successivo restano dove li metti. Con più lettori aperti, scorri la scheda per cambiare.",
+  "feature.keyboard.title": "Tastiera",
+  "feature.keyboard.body":
+    "Una tastiera completa su schermo. Tieni premuti o tocca i tasti modificatori. Si apre in orizzontale.",
+  "feature.files.title": "Invia file",
+  "feature.files.body":
+    "Sposta un file o una cartella in entrambi i sensi, senza limiti di dimensione via Wi-Fi e USB e fino a 2 GB via Bluetooth, da Controlli › Invia un file, dal foglio di condivisione, oppure dall'area di notifica e da Invia a del portatile. Più file partono uno dopo l'altro e un trasferimento interrotto riprende.",
+  "feature.presenter.title": "Presentatore e puntatore laser",
+  "feature.presenter.body":
+    "Diapositiva successiva e precedente dal telefono, anche con i tasti del volume. Il riquadro laser disegna un punto rosso sul portatile senza lasciare traccia.",
+  "feature.stats.title": "Statistiche",
+  "feature.stats.body":
+    "Controlli › Statistiche mostra processore, memoria, dischi e batteria del portatile o di questo telefono, oltre alla velocità di rete e a un test di velocità che avvii tu. Attiva Statistiche di sistema nella finestra Integrazioni del portatile.",
+  "feature.history.title": "Cronologia appunti",
+  "feature.history.body":
+    "Le ultime copie dal portatile e dal telefono. Toccane una per inviarla di nuovo. Windows ha anche un pannello degli appunti con Win+Alt+V.",
+  "feature.overlays.title": "Overlay",
+  "feature.overlays.body":
+    "Orologio, statistiche, rete e In riproduzione stanno dietro il touchpad e non intercettano mai un tocco, ciascuno in almeno 10 stili. Impostazioni dell'area di controllo › Schermo › Overlay.",
+  "feature.profiles.title": "Profili app",
+  "feature.profiles.body":
+    "Righelli e gesti cambiano con l'app in primo piano sul portatile. Disattivato per impostazione predefinita. Windows, Mac e Linux su X11.",
+  "feature.airMouse.title": "Mouse aereo",
+  "feature.airMouse.body":
+    "Inclina il telefono per muovere il puntatore mentre un dito resta appoggiato sul touchpad. Si ferma quando sollevi il dito.",
+  "feature.floating.title": "Dial flottanti",
+  "feature.floating.body":
+    "Tieni i righelli sopra le altre app sul telefono. Richiede il permesso Android Visualizza sopra altre app e Resta connesso.",
+  "feature.power.title": "Alimentazione",
+  "feature.power.body":
+    "Blocca, sospendi, iberna, riavvia o arresta il portatile dal riquadro Controlli. Riavvia e Arresta attendono 60 secondi e puoi annullarli dal telefono o dal portatile. Ogni portatile mostra solo ciò che può fare.",
+  "feature.tile.title": "Riquadro Impostazioni rapide",
+  "feature.tile.body":
+    "Un riquadro nelle Impostazioni rapide di Android e pulsanti riproduci/pausa e volume nella notifica Resta connesso.",
+  "feature.update.title": "Aggiornamento sul posto",
+  "feature.update.body":
+    "Il telefono offre Più tardi e Salta questa versione. Windows, Mac e Linux verificano un elenco firmato di hash dei file prima di sostituirsi.",
+  "feature.notifications.title": "Notifiche del portatile",
+  "feature.notifications.body":
+    "Mostra le notifiche del portatile sul telefono. Disattivato per impostazione predefinita e al momento solo su Linux.",
+  "feature.ai.title": "Per sviluppatori: schermata IA",
+  "feature.ai.body":
+    "Facoltativa, spenta finché non la colleghi nella finestra Integrazioni del portatile. Vedi limiti e spesa per sessioni di Claude Code, Codex, Gemini CLI e OpenCode e approva le loro richieste dal telefono.",
+  "feature.uses.title": "Cosa usa Edgepad",
+  "feature.uses.body":
+    "Una pagina che elenca ogni permesso richiesto dalle app e ogni destinazione di rete, spiegando a cosa serve ciascuno. Impostazioni › Informazioni e aggiornamenti.",
+  "feature.gamepad.title": "Gamepad",
+  "feature.gamepad.body":
+    "Gioca anche da lontano. Con ViGEmBus su Windows è un vero controller Xbox; senza, invia tasti della tastiera e lo segnala.",
+  "feature.bindings.title": "Il tuo pad, le tue assegnazioni",
+  "feature.bindings.body":
+    "Posiziona, ridimensiona, etichetta e assegna ogni controllo. I layout vengono salvati uno per gioco.",
+  "feature.shapes.title": "Forme",
+  "feature.shapes.body":
+    "Tieni premuto, poi disegna una forma per eseguire un'azione o una macro. Un tratto che non corrisponde a nulla non fa nulla.",
+  "feature.macros.title": "Macro",
+  "feature.macros.body":
+    "Pulsanti che aprono un'app, un documento, una cartella o un indirizzo web, premono una scorciatoia, digitano testo o eseguono un comando. Raggruppali in cartelle, oppure trasforma una cartella in una scena che apre tutte le sue app con un tocco. Li scegli sul portatile; il telefono si limita a premerli.",
+  "feature.annotate.title": "Annota e firma",
+  "feature.annotate.body":
+    "Disegna sullo schermo del portatile usando il telefono come penna, cancella o indica con una penna laser a dissolvenza su un'immagine dello schermo. Oppure firma e salva un PNG trasparente.",
+  "feature.capture.title": "Cattura",
+  "feature.capture.body":
+    "Scatta uno screenshot o avvia una registrazione con la scorciatoia del portatile e seleziona l'area dal telefono.",
+  "feature.clipboard.title": "Condividi appunti",
+  "feature.clipboard.body":
+    "Copia su uno, incolla sull'altro: testo e immagini. Disattivato finché non lo scegli al primo avvio.",
+  "feature.laptops.title": "Più portatili",
+  "feature.laptops.body":
+    "Resta connesso a più di un portatile e cambia con il righello Cambia portatile.",
+  "feature.connected.title": "Resta connesso",
+  "feature.connected.body":
+    "Una notifica mantiene attivo il collegamento mentre Edgepad è ridotto a icona. Attiva per impostazione predefinita; disattivala in Impostazioni.",
+  "feature.security.title": "Livelli di sicurezza e PIN",
+  "feature.security.body":
+    "Autorizza un telefono una volta sola, oppure richiedi anche un PIN: una volta per telefono o a ogni connessione.",
+  "feature.live.title": "Stato in tempo reale",
+  "feature.live.body":
+    "I righelli mostrano il volume reale, l'audio disattivato e la luminosità del portatile, e seguono le modifiche fatte sul portatile.",
+
+  "how.eyebrow": "Come funziona",
+  "how.title": "Due programmi, un unico punto d'incontro, nulla in mezzo.",
+  "how.lede":
+    "Le alternative sono un'app telecomando che invia solo i tasti multimediali, oppure un'app di desktop remoto che trasmette l'intero schermo e pretende un account e un viaggio in rete di andata e ritorno per cambiare il volume. Edgepad non è nessuna delle due cose.",
+  "how.pair.title": "Associa una volta, come delle cuffie",
+  "how.pair.body":
+    "Associa il telefono dalle Impostazioni Bluetooth del portatile e conferma il codice su entrambi i lati. Non c'è alcun account. Wi-Fi e USB sono facoltativi, spenti finché non li attivi nel menu del portatile, e usano un codice di associazione monouso. Il portatile chiede Autorizzare NOME? una volta sola; puoi dimenticare un telefono in seguito in Sicurezza….",
+  "how.send.title": "Il telefono invia tocchi, il portatile agisce",
+  "how.send.body":
+    "Il telefono trasforma un tocco in un piccolo messaggio come sposta, fai clic o scorri. Il portatile decide cosa fa ciascun messaggio, quindi un telefono può chiedere un'azione ma mai inventarne una. Un telefono associato è un dispositivo di input autorizzato: autorizza solo il tuo.",
+  "how.report.title": "Il portatile risponde",
+  "how.report.body":
+    "Volume, luminosità e ciò che è in riproduzione tornano indietro, così i righelli restano allineati al portatile. I dettagli del protocollo sono nella documentazione.",
+  "how.transport.title": "Il trasporto",
+  "how.transport.body":
+    "Bluetooth Classic RFCOMM per impostazione predefinita: un flusso di byte ordinato e cifrato tra due dispositivi già associati, senza server né ricerca. Le connessioni Wi-Fi e USB facoltative ascoltano sulla porta 47321 e si associano una volta sola con un codice a sei cifre. Le cornici vanno da 2 a 258 byte ed escono in una sola scrittura per lotto; una coda di movimenti del puntatore viene accorpata in uno solo prima dell'invio, così un collegamento lento recupera invece di accumulare ritardo.",
+  "how.protocol": "Il protocollo di comunicazione, byte per byte",
+
+  "beam.phone": "Telefono",
+  "beam.phoneDetail": "Riconosce il tocco",
+  "beam.link": "Collegamento",
+  "beam.linkDetail": "Bluetooth, oppure Wi-Fi e USB se attivi",
+  "beam.laptop": "Portatile",
+  "beam.laptopDetail": "Esegue l'azione",
+  "beam.caption":
+    "Le cornici vanno al portatile. Volume, audio disattivato, luminosità e ciò che è in riproduzione tornano indietro.",
+
+  "figure.label":
+    "L'area di controllo del telefono: un righello che avvolge ciascuno dei quattro angoli, tre pulsanti lungo la parte superiore, i controlli multimediali al centro e il touchpad a riempire tutto il resto.",
+  "figure.title": "L'area di controllo del telefono",
+  "figure.volume": "VOL",
+  "figure.brightness": "LUM",
+  "figure.scrub": "BRANO",
+  "figure.zoom": "ZOOM",
+  "figure.trackpad": "Touchpad",
+
+  "limits.eyebrow": "Il compromesso",
+  "limits.title": "Cosa non fa.",
+  "limits.lede":
+    "I limiti stessi del collegamento Bluetooth predefinito sono il prezzo da pagare per non avere un server in mezzo. Qui nulla viene nascosto perché scomodo.",
+  "limits.link":
+    "Il collegamento predefinito è il Bluetooth, quindi serve su entrambi i lati e non raggiunge un'altra stanza né internet. Le connessioni Wi-Fi e USB sono facoltative e la parte telefono non è ancora stata provata su dispositivi reali.",
+  "limits.testing":
+    "Mac e Linux sono ancora in fase di test. Usali a tuo rischio. La versione 5.0.0 è stata provata su un telefono Android e un portatile Windows; le app Mac e Linux sono verificate da test automatici in CI e non sono confermate su un dispositivo reale, e la build Linux arm64 non è mai stata eseguita su uno.",
+  "limits.release":
+    "Telefono e portatile devono provenire dalla stessa versione. Una metà 5.x rifiuta una metà 4.x e indica quale lato aggiornare.",
+  "limits.system":
+    "Alcune funzioni dipendono dal sistema: le notifiche del portatile funzionano solo su Linux, i profili app su Windows, Mac e Linux su X11, e il pannello appunti Win+Alt+V su Windows.",
+  "limits.requirements":
+    "La metà portatile richiede Windows 10 versione 2004 o successiva (64 bit), macOS 13 o successivo, oppure un portatile Linux a 64 bit con BlueZ. La metà telefono richiede Android 10 o successivo.",
+  "limits.unsigned":
+    "Edgepad.exe non ha firma digitale, quindi SmartScreen avvisa la prima volta che lo avvii.",
+  "limits.gamepad":
+    "Il controller virtuale del gamepad richiede ViGEmBus, un driver kernel firmato di terze parti che installi tu. È stato archiviato dal suo autore nel novembre 2023 e non riceve aggiornamenti, anche se resta firmato e funzionante. Senza di esso il gamepad invia tasti della tastiera e il portatile comunica al telefono in quale delle due modalità si trova.",
+  "limits.elevated":
+    "Gestione attività, e tutto ciò che viene eseguito come amministratore, ignora il telefono a meno che anche Edgepad non venga eseguito come amministratore. La schermata di blocco, le richieste UAC e Ctrl+Alt+Canc non sono raggiungibili in alcun modo.",
+  "limits.all": "Ogni limite noto, elencato",
+
+  "review.label": "Da un utente",
+  "review.stars": "5 su 5",
+  "review.credit": "{author}, su GitHub, condiviso con permesso. {source}",
+  "review.source": "Fonte",
+
+  "get.eyebrow": "Scarica",
+  "get.title": "Entrambe le metà, dalla versione {version}.",
+  "get.lede":
+    "Installale sempre entrambe dalla stessa versione: le due si rifiutano allo scambio iniziale quando le versioni del protocollo differiscono, e lo segnalano. Questa versione parla il protocollo {protocol}.",
+  "get.laptop": "Portatile",
+  "get.laptopRequirement": "Windows 10 2004+",
+  "get.laptopStep1":
+    "Scaricalo. Un unico file autonomo a 64 bit; il portatile non ha bisogno di .NET.",
+  "get.laptopStep2":
+    "Avvialo. SmartScreen chiede prima conferma: Ulteriori informazioni, poi Esegui comunque.",
+  "get.laptopStep3":
+    "Resta nell'area di notifica. Attiva lì Connessioni Wi-Fi e USB se le vuoi: i passaggi per Wi-Fi e USB sono nella guida all'installazione.",
+  "get.laptopStep4":
+    "Facoltativo: installa ViGEmBus se vuoi che il gamepad piloti un vero controller. Tutto il resto funziona anche senza.",
+  "get.phone": "Telefono",
+  "get.phoneRequirement": "Android 10+",
+  "get.phoneStep1":
+    "Scaricalo e aprilo. Se il browser o Android avvisa, consenti: Scarica comunque, poi Impostazioni per consentire l'installazione, poi Installa comunque se Play Protect lo chiede.",
+  "get.phoneStep2":
+    "Consenti Dispositivi nelle vicinanze al primo avvio. Mostra i portatili già associati via Bluetooth e, se attivi Wi-Fi e USB, trova i portatili sulla tua rete.",
+  "get.phoneStep3": "Aprilo, tocca il portatile e l'area di controllo è lì.",
+  "get.testingTitle": "Mac e Linux sono ancora in fase di test. Usali a tuo rischio.",
+  "get.testingBody":
+    "L'app Windows è quella che è stata eseguita su un portatile reale. L'app Mac è stata compilata e testata con unit test in CI, mentre l'app Linux non è ancora stata vista funzionare su un portatile Linux. Aspettati qualche spigolo e segnala ciò che trovi. Su Mac la metà portatile è {mac}; macOS la blocca al primo avvio, quindi scegli Apri comunque in Impostazioni di Sistema > Privacy e sicurezza. Su Linux è {linux}{arm}, installata con sudo ./install.sh.",
+  "get.testingArm": " (o {file} su una macchina ARM)",
+  "get.testingSteps": "Passaggi di installazione per Mac e Linux",
+  "get.windows": "Scarica per Windows",
+  "get.android": "Scarica per Android",
+  "get.all": "Tutti i download",
+  "get.guide": "Guida completa all'installazione",
+  "get.free":
+    "Gratuito e con licenza MIT. Non c'è nessun account da creare, nessun server da raggiungere e nulla viene inviato: entrambe le metà sono nel repository e la versione viene compilata da GitHub Actions.",
+} satisfies Record<keyof typeof en, string>;
+
+export default home;
