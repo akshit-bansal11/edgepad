@@ -1,4 +1,5 @@
 using Edgepad.Platform;
+using Edgepad.Transfer;
 using Xunit;
 
 namespace Edgepad.Tests;
@@ -43,4 +44,40 @@ public sealed class LinuxTransfersTests
     [Fact]
     public void OnlyAbsolutePathsAreTakenFromTheSendSocket() =>
         Assert.Equal(AbsolutePaths, SendSocket.ParsePaths("/tmp/a b.txt\n\nrelative.txt\n /tmp/c.txt \n"));
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ASaveThatEndsAfterASendCameAndWentIsShownAsAReceive(bool dismissed)
+    {
+        var feed = new TransferFeed();
+        using var batch = new ReceiveBatch(feed);
+        batch.Progress("in.bin", 1, 1);
+        batch.Saving();
+        feed.BeginBatch(sending: true, 1);
+        feed.StartFile("out.bin", 1);
+        feed.FileDone("out.bin", null);
+        feed.EndBatch();
+        if (dismissed)
+        {
+            feed.Dismiss();
+        }
+
+        Assert.True(batch.Failed("in.bin", XferCode.WriteFailed));
+        Assert.False(feed.View.Sending);
+        Assert.Equal("in.bin", feed.View.Name);
+        Assert.Single(feed.View.Failed);
+    }
+
+    [Fact]
+    public void ASaveThatEndsDuringASendIsLeftToANotification()
+    {
+        var feed = new TransferFeed();
+        using var batch = new ReceiveBatch(feed);
+        batch.Progress("in.bin", 1, 1);
+        feed.BeginBatch(sending: true, 1);
+
+        Assert.False(batch.Arrived("in.bin"));
+        Assert.True(feed.View.Sending);
+    }
 }

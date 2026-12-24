@@ -240,13 +240,17 @@ internal sealed partial class TrayContext
         OnReceiveProgress(tick.Name, held, size);
     }
 
+    // A send can start and finish, or be closed, while a file is saved: the batch is then gone from the card.
+    private bool ReceiveOpen() => receiving && feed.View is { Phase: TransferPhase.Running, Sending: false };
+
     // `incoming` is the name the phone sends under, and a new one there is a new file. An arrival's name can differ (a
     // numbered copy), so it only starts a file when none is open.
     private void OpenReceiveBatch(string name, ulong size, bool incoming)
     {
-        if (!receiving)
+        if (!ReceiveOpen())
         {
             receiving = true;
+            receivingName = null;
             receivedAt = null;
             feed.BeginBatch(sending: false, 0);
             if (promised is { } folder)
@@ -282,7 +286,7 @@ internal sealed partial class TrayContext
             return;
         }
 
-        if (receiving)
+        if (ReceiveOpen())
         {
             feed.Expect(folder.Files, folder.Bytes, folder.Name);
         }
@@ -416,7 +420,7 @@ internal sealed partial class TrayContext
         receiving = false;
 
         // A file still open went quiet past the receiver's idle drop with no word from it: it did not arrive.
-        if (receivingName is { } stalled && !ReceiveHidden())
+        if (receivingName is { } stalled && feed.View is { Phase: TransferPhase.Running, Sending: false })
         {
             feed.FileDone(stalled, TransferFailure.TimedOut);
         }

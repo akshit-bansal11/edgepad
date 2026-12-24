@@ -73,7 +73,12 @@ internal static class LinuxTransfers
     internal static void OnFailed(string name, XferCode code)
     {
         Log.Write($"Receive from phone: {code}");
-        Receiving.Failed(name, code);
+        // Shown once, as a receive: on the card, or by a notification when a send has it or there is none.
+        if (!Receiving.Failed(name, code) || !TransferCard.CanShow)
+        {
+            var why = TransferCard.Reason(TransferOutcome.Of(code) ?? TransferFailure.LinkLost, sending: false);
+            Notifier.Send(LinuxStrings.App_Name, Say.Format(LinuxStrings.Xfer_NotReceived, why));
+        }
     }
 
     /// <summary>The phone promised a folder, whose files follow.</summary>
@@ -94,15 +99,13 @@ internal static class LinuxTransfers
 
     /// <summary>
     /// A file has arrived whole and checked. The file name is the phone's, already made safe by the receiver. The card says so;
-    /// a notification does only when the card cannot be shown.
+    /// a notification does only when a send has the card or it cannot be shown.
     /// </summary>
     public static void Arrived(string file)
     {
         Restrict(file);
         received = OpenTarget.Received(Destination(), file);
-        Receiving.Arrived(Path.GetFileName(file));
-
-        if (!TransferCard.CanShow)
+        if (!Receiving.Arrived(Path.GetFileName(file)) || !TransferCard.CanShow)
         {
             Notifier.Send(LinuxStrings.App_Name, Say.Format(LinuxStrings.Balloon_FileReceived, Say.MiddleTruncate(Path.GetFileName(file))));
         }
@@ -143,7 +146,7 @@ internal sealed class ReceiveBatch : IDisposable
                 return;
             }
 
-            if (open)
+            if (ReceiveOpen())
             {
                 feed.Expect(folder.Files, folder.Bytes, folder.Name);
             }
@@ -183,44 +186,48 @@ internal sealed class ReceiveBatch : IDisposable
     {
         lock (gate)
         {
-            if (open && !Sending())
+            if (ReceiveOpen())
             {
                 end.Change(Timeout.Infinite, Timeout.Infinite);
             }
         }
     }
 
-    public void Arrived(string name)
+    /// <summary>False when a send has the card, so the arrival is not on it.</summary>
+    public bool Arrived(string name)
     {
         lock (gate)
         {
             if (Sending())
             {
                 Drop();
-                return;
+                return false;
             }
 
             Begin(name, 0, incoming: false);
             feed.FileDone(current ?? name, null);
             current = null;
             Arm();
+            return true;
         }
     }
 
-    public void Failed(string name, XferCode code)
+    /// <summary>False when a send has the card, so the failure is not on it.</summary>
+    public bool Failed(string name, XferCode code)
     {
         lock (gate)
         {
             if (Sending())
             {
                 Drop();
-                return;
+                return false;
             }
 
             Begin(name, 0, incoming: false);
             feed.FileDone(current ?? name, TransferOutcome.Of(code) ?? TransferFailure.LinkLost);
             current = null;
             Arm();
+            return true;
         }
     }
 
@@ -231,15 +238,20 @@ internal sealed class ReceiveBatch : IDisposable
         current = null;
     }
 
-    private bool Sending() => feed.View is { Phase: not TransferPhase.Idle, Sending: true };
+    // A running send, or a finished one with failures: its Try again stays on the card until it is closed.
+    private bool Sending() => feed.View is { Sending: true, Phase: TransferPhase.Running } or { Sending: true, Phase: TransferPhase.Finished, Failed.Count: > 0 };
+
+    // A send can start and finish, or be closed, while a file is saved: the batch is then gone from the card.
+    private bool ReceiveOpen() => open && feed.View is { Phase: TransferPhase.Running, Sending: false };
 
     // `incoming` is the name the phone sends under, and a new one there is a new file. An arrival's name can differ (a numbered
     // copy), so it only starts a file when none is open.
     private void Begin(string name, ulong size, bool incoming)
     {
-        if (!open)
+        if (!ReceiveOpen())
         {
             open = true;
+            current = null;
             feed.BeginBatch(sending: false, 0);
             if (promised is { } folder)
             {
@@ -293,7 +305,7 @@ internal sealed class ReceiveBatch : IDisposable
             }
 
             // A file still open went quiet past the receiver's idle drop with no word from it: it did not arrive.
-            if (current is { } stalled)
+            if (current is { } stalled && feed.View is { Phase: TransferPhase.Running, Sending: false })
             {
                 feed.FileDone(stalled, TransferFailure.TimedOut);
             }
