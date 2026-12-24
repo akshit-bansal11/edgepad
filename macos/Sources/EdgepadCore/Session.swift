@@ -1047,12 +1047,14 @@ public final class Session {
     }
 
     /// Takes the phone's second socket for file transfers, answering HELLO_ACK on it. It attaches to nothing but this
-    /// live session, for exactly this address, while it holds no transfer socket yet, and never asks trust, takes a
-    /// PIN, admits, replaces or ends anything. Nil, with the socket left for the caller to close, in every other case.
+    /// live session, for exactly this address, and never asks trust, takes a PIN, admits or ends a session. A transfer
+    /// socket already held is closed and replaced: the phone only opens another when that one is dead to it. Nil, with
+    /// the socket left for the caller to close, in every other case.
     public func attachBulk(address from: String, version: UInt8, transport socket: Transport) -> BulkLink? {
-        guard isLive, !isEnded, bulk == nil, version == ProtocolConstants.version,
+        guard isLive, !isEnded, version == ProtocolConstants.version,
             from.caseInsensitiveCompare(address) == .orderedSame
         else { return nil }
+        bulk?.close()
         let link = BulkLink(
             address: address, transport: socket,
             onFrame: { [weak self] frame in self?.dispatcher.handle(frame) },

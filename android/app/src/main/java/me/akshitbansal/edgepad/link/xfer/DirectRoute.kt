@@ -25,6 +25,8 @@ class DirectRoute(
     private val joiner: () -> DirectJoiner,
     private val clock: () -> Long = { System.nanoTime() / NANOS_PER_MS },
     private val start: (() -> Unit) -> Unit = { work -> thread(name = "edgepad-direct", block = work) },
+    // Never given the offer: a network name and passphrase are not for logs.
+    private val log: (String) -> Unit = {},
 ) {
     private enum class State { IDLE, ASKING, JOINING, READY, FAILED }
 
@@ -34,6 +36,7 @@ class DirectRoute(
     private var askedAt = 0L
     private var current: DirectJoiner? = null
     private var ip: String? = null
+    private var banned = false
 
     /** The laptop's address in the joined group, or null while the router path is the only one. */
     val host: String? get() = lock.withLock { ip }
@@ -42,14 +45,23 @@ class DirectRoute(
     fun ask() {
         val first =
             lock.withLock {
-                val idle = state == State.IDLE
+                val idle = state == State.IDLE && !banned
                 if (idle) {
                     askedAt = clock()
                     move(State.ASKING)
                 }
                 idle
             }
-        if (first) send()
+        if (first) {
+            log("asked")
+            send()
+        }
+    }
+
+    /** As [fail], and no link is asked for again on this connection: it was too slow. */
+    fun ban() {
+        lock.withLock { banned = true }
+        fail()
     }
 
     /** The laptop's TEXT 60. Only an answer to an [ask] still waiting is taken. Never blocks. */
@@ -58,9 +70,11 @@ class DirectRoute(
         lock.withLock {
             if (state != State.ASKING) return
             if (offer == null || clock() - askedAt > OFFER_MS) {
+                log("no usable offer, staying on the router")
                 move(State.FAILED)
                 return
             }
+            log("offer received after ${clock() - askedAt} ms")
             val made = joiner()
             current = made
             move(State.JOINING)
@@ -72,7 +86,10 @@ class DirectRoute(
         made: DirectJoiner,
         offer: DirectOffer,
     ) {
+        val started = clock()
         val joined = made.join(offer)
+        val took = clock() - started
+        log(if (joined) "joined after $took ms" else "join failed after $took ms, staying on the router")
         val keep =
             lock.withLock {
                 // Closed or given up while joining: this group is nobody's.

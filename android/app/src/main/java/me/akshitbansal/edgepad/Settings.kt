@@ -406,6 +406,11 @@ class Settings(
         get() = prefs.getString(KEY_THEME, null)?.let { name -> Theme.entries.firstOrNull { it.name == name } }
         set(value) = prefs.edit().putString(KEY_THEME, value?.name).apply()
 
+    /** Whether Nearby devices was asked for once, for the direct link; a refusal is never asked about again. */
+    var askedNearby: Boolean
+        get() = prefs.getBoolean("askedNearby", false)
+        set(value) = prefs.edit().putBoolean("askedNearby", value).apply()
+
     /** Whether the skip buttons jump by seconds, with a laptop that can seek; off, they change track. */
     var seekBySeconds: Boolean
         get() = prefs.getBoolean("seekBySeconds", false)

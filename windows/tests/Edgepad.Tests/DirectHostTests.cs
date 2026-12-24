@@ -24,6 +24,19 @@ public sealed class DirectHostTests
         }
 
         public void Stop() => Stops++;
+
+        public bool Up { get; set; } = true;
+    }
+
+    [Fact]
+    public void AnAbortedGroupIsNeverOfferedAndIsStopped()
+    {
+        using var host = Host();
+        var owner = new object();
+        Assert.NotEqual("", host.Ask(owner, () => true, () => false));
+        radio.Up = false;
+        Assert.Equal("", host.Ask(owner, () => true, () => false));
+        Assert.Equal(1, radio.Stops);
     }
 
     private readonly FakeRadio radio = new();

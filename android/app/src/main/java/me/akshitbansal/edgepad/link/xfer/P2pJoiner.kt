@@ -26,7 +26,8 @@ class P2pJoiner(
     private val lock = Any()
     private var manager: WifiP2pManager? = null
     private var channel: WifiP2pManager.Channel? = null
-    private var accepted = false
+    private var ssid = ""
+    private var connect = Connect.NOT_ASKED
 
     @Volatile private var left = false
 
@@ -51,26 +52,38 @@ class P2pJoiner(
                     .setPassphrase(offer.passphrase)
                     .build()
             val answered = CountDownLatch(1)
+            synchronized(lock) {
+                if (left) return false
+                ssid = offer.ssid
+                connect = Connect.PENDING
+            }
             wifi.connect(
                 opened,
                 config,
                 object : WifiP2pManager.ActionListener {
                     override fun onSuccess() {
-                        synchronized(lock) { accepted = true }
                         answered.countDown()
                     }
 
                     override fun onFailure(reason: Int) {
+                        synchronized(lock) { connect = Connect.REFUSED }
                         Log.i(TAG, "Joining the direct link was refused: $reason")
                         answered.countDown()
                     }
                 },
             )
-            if (!answered.await(JOIN_MS, TimeUnit.MILLISECONDS) || !synchronized(lock) { accepted }) return false
+            val inTime = answered.await(JOIN_MS, TimeUnit.MILLISECONDS)
+            if (!inTime || synchronized(lock) { connect } == Connect.REFUSED) return false
             // Joined once DHCP has given the group's interface an address beside the laptop's.
             val laptop = InetAddress.getByName(offer.ip)
             while (!left && System.nanoTime() < deadline) {
-                if (hasGroupAddress(laptop)) return true
+                if (hasGroupAddress(laptop)) {
+                    synchronized(lock) { connect = Connect.JOINED }
+                    wifi.requestGroupInfo(opened) { group ->
+                        if (group != null) Log.i(TAG, "Direct link on ${group.frequency} MHz")
+                    }
+                    return true
+                }
                 Thread.sleep(POLL_MS)
             }
         } catch (e: SecurityException) {
@@ -85,19 +98,44 @@ class P2pJoiner(
         left = true
         val wifi: WifiP2pManager
         val open: WifiP2pManager.Channel
-        val joined: Boolean
+        val step: Leave
+        val name: String
         synchronized(lock) {
             wifi = manager ?: return
             open = channel ?: return
-            joined = accepted
+            step = leaveStep(connect)
+            name = ssid
             manager = null
             channel = null
         }
-        // Only a group this attempt asked for: removing on a refused one would take another's down.
-        if (!joined) {
-            wifi.cancelConnect(open, closing(open))
-        } else {
-            wifi.removeGroup(open, closing(open))
+        when (step) {
+            Leave.CLOSE -> open.close()
+            Leave.REMOVE -> removeOwn(wifi, open, name)
+            Leave.CANCEL_THEN_REMOVE ->
+                wifi.cancelConnect(
+                    open,
+                    object : WifiP2pManager.ActionListener {
+                        override fun onSuccess() = removeOwn(wifi, open, name)
+
+                        override fun onFailure(reason: Int) = removeOwn(wifi, open, name)
+                    },
+                )
+        }
+    }
+
+    // Only the group this attempt asked for: another app's is left alone.
+    private fun removeOwn(
+        wifi: WifiP2pManager,
+        open: WifiP2pManager.Channel,
+        name: String,
+    ) {
+        try {
+            wifi.requestGroupInfo(open) { group ->
+                if (group?.networkName == name) wifi.removeGroup(open, closing(open)) else open.close()
+            }
+        } catch (e: SecurityException) {
+            Log.i(TAG, "The group could not be read", e)
+            open.close()
         }
     }
 
@@ -140,6 +178,20 @@ class P2pJoiner(
         }
     }
 }
+
+/** How far an attempt's `connect` got. */
+internal enum class Connect { NOT_ASKED, PENDING, REFUSED, JOINED }
+
+/** What leaving an attempt does. */
+internal enum class Leave { CLOSE, CANCEL_THEN_REMOVE, REMOVE }
+
+// Nothing asked for, or refused: nothing of ours to cancel, and another app's connection may be there.
+internal fun leaveStep(connect: Connect): Leave =
+    when (connect) {
+        Connect.NOT_ASKED, Connect.REFUSED -> Leave.CLOSE
+        Connect.PENDING -> Leave.CANCEL_THEN_REMOVE
+        Connect.JOINED -> Leave.REMOVE
+    }
 
 /** Whether [a] and [b] are IPv4 or IPv6 addresses of one subnet of [bits] bits. */
 internal fun samePrefix(

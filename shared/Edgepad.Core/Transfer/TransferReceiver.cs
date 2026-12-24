@@ -154,6 +154,7 @@ internal sealed class TransferReceiver : IDisposable
         lock (gate)
         {
             DropIfIdle();
+            answered = null;
             // A "/" in the name is a file of a folder once FEATURE folders is in force (before that the name is cut to its last
             // segment, as always). The part's key is then a hash of the whole path, so two files of one name never share a part.
             var inFolder = begin.Name.Contains('/') && folders();
@@ -292,6 +293,14 @@ internal sealed class TransferReceiver : IDisposable
         {
             if (active is not { } a || a.Id != chunk.Id)
             {
+                // A sender whose transfer socket broke after END asks with a chunk no part can hold: the last answer is
+                // said again, in case it went down with the socket.
+                if (active is null && chunk.Offset == ulong.MaxValue && answered is { } last && last.Id == chunk.Id)
+                {
+                    reply(last);
+                    return true;
+                }
+
                 return false;
             }
 
@@ -1014,7 +1023,19 @@ internal sealed class TransferReceiver : IDisposable
         failed?.Invoke(name, code);
     }
 
-    private void Reply(byte id, XferCode code, ulong offset) => reply(new XferStatus(id, (byte)code, offset));
+    // The last answer that ended a file, for a sender that asks again. Cleared by the next BEGIN.
+    private XferStatus? answered;
+
+    private void Reply(byte id, XferCode code, ulong offset)
+    {
+        var status = new XferStatus(id, (byte)code, offset);
+        if (code is XferCode.Saved or XferCode.BadHash or XferCode.Rejected or XferCode.WriteFailed or XferCode.Cancelled)
+        {
+            answered = status;
+        }
+
+        reply(status);
+    }
 
     private sealed class Active(byte id, ulong size, string name, string partPath, FileStream file, IncrementalHash hash)
     {

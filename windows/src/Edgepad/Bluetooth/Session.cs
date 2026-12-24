@@ -110,6 +110,9 @@ internal sealed partial class Session(
     // On a transfer socket's own session: HELLO_ACK went out, so the live session may send on it.
     private volatile bool bulkLive;
 
+    // The managed id of the thread reading the control link; 0 until the phone is admitted.
+    private volatile int readThread;
+
     // How the session ended, for auto-lock: the phone said GOODBYE first, or this laptop hung up on purpose.
     private volatile bool saidGoodbye;
     private volatile bool hungUp;
@@ -197,6 +200,7 @@ internal sealed partial class Session(
 
             ReportState();
 
+            readThread = Environment.CurrentManagedThreadId;
             while (true)
             {
                 var frame = frames.ReadFrame();
@@ -214,6 +218,11 @@ internal sealed partial class Session(
                 else if (frame is Text { Kind: (byte)TextKind.DirectAsk })
                 {
                     AnswerDirectAsk();
+                }
+                else if (frame is XferBegin or XferChunk or XferEnd)
+                {
+                    DropTransferSocket();
+                    dispatcher.Handle(frame);
                 }
                 else
                 {

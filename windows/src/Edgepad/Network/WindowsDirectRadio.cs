@@ -93,14 +93,31 @@ internal sealed class WindowsDirectRadio : IDirectRadio
             peers.Clear();
         }
 
+        // Each on its own: a peer that throws must not leave the group up.
+        foreach (var peer in leaving)
+        {
+            Quietly(peer.Dispose);
+        }
+
+        Quietly(() => stopping?.Stop());
+    }
+
+    public bool Up
+    {
+        get
+        {
+            lock (gate)
+            {
+                return publisher?.Status == WiFiDirectAdvertisementPublisherStatus.Started;
+            }
+        }
+    }
+
+    private static void Quietly(Action step)
+    {
         try
         {
-            foreach (var peer in leaving)
-            {
-                peer.Dispose();
-            }
-
-            stopping?.Stop();
+            step();
         }
         catch (Exception e)
         {

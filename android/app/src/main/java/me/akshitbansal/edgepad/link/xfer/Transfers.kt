@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.OpenableColumns
+import android.util.Log
 import me.akshitbansal.edgepad.link.Laptop
 import me.akshitbansal.edgepad.link.LinkHooks
 import me.akshitbansal.edgepad.link.ManagedLink
@@ -358,9 +359,28 @@ object Transfers {
     ) {
         // The laptop's direct link for a big batch, on a network link only; it holds nothing until one asks.
         private val direct =
-            network?.let { DirectRoute({ link.send(TextKind.DIRECT_ASK.frame("")) }, { P2pJoiner(app) }) }
+            network?.let {
+                DirectRoute(
+                    { link.send(TextKind.DIRECT_ASK.frame("")) },
+                    { P2pJoiner(app) },
+                    log = { Log.i(TAG_DIRECT, "Direct link: $it") },
+                )
+            }
 
-        private val releaseDirect = Runnable { direct?.close() }
+        // Not under a batch that began while this waited, or while an older one was finishing.
+        private val releaseDirect = Runnable { releaseIfIdle() }
+
+        // Whether the second socket now set goes over the direct link.
+        @Volatile private var bulkDirect = false
+
+        // A direct link that vanished leaves a write blocked for minutes: closing the socket ends it.
+        private val watchDirect =
+            object : Runnable {
+                override fun run() {
+                    val socket = bulkSocket?.takeIf { bulkDirect } ?: return
+                    if (socket.stalled(STALL_MS)) socket.close() else idle.postDelayed(this, WATCH_MS)
+                }
+            }
 
         @Volatile private var bulk: ((Frame) -> Unit)? = null
 
@@ -423,7 +443,21 @@ object Transfers {
                 onBulkSocket = { bulkOpen() },
                 writeBulk = { frames, length -> writeBulk(frames, length) },
                 bigFiles = bigFiles,
+                onDirect = { bulkDirect },
+                leaveDirect = ::leaveDirect,
             )
+
+        private fun releaseIfIdle() {
+            batcher.ifIdle { direct?.close() }
+        }
+
+        private fun leaveDirect(slow: Boolean) {
+            val why = if (slow) "slower than 3 MB/s" else "its socket broke"
+            Log.i(TAG_DIRECT, "Direct link: fell back to the router, $why")
+            if (slow) direct?.ban() else direct?.fail()
+            closeBulk(bulkSocket)
+            if (!batcher.cancelled()) openBulk(null)
+        }
 
         // Built on the first XFER frame: its start purges old parts, which is file work the main thread must not do.
         // The top folder of the file saved last, for "Open folder"; set just before `arrived`, on the same thread.
@@ -568,7 +602,13 @@ object Transfers {
             size: Long,
         ): XferCode {
             val via = directHost(size)
+            val started = System.nanoTime()
             val code = sendVia(item, name, size, via)
+            if (bulkDirect || via != null) {
+                // Over the whole file, its hashing and saving included: what the user waits for.
+                val tenths = size * 10_000 / (System.nanoTime() - started).coerceAtLeast(1)
+                Log.i(TAG_DIRECT, "Direct link: file ended $code at ${tenths / 10}.${tenths % 10} MB/s")
+            }
             // A direct link that died under the file: the laptop kept what came, so the router path goes on from there.
             val stalled = code == XferCode.TIMED_OUT || code == XferCode.BUSY
             if (via == null || !stalled || batcher.cancelled()) return code
@@ -612,7 +652,11 @@ object Transfers {
                 return result
             } finally {
                 // A file that did not arrive may have left bytes queued on the socket: the next one gets a new one.
-                if (code != XferCode.SAVED) closeBulk(socket)
+                if (code != XferCode.SAVED) {
+                    closeBulk(socket)
+                    // The router socket that took over from the direct link under this file.
+                    if (batcher.owns) closeBulk(bulkSocket)
+                }
             }
         }
 
@@ -623,6 +667,7 @@ object Transfers {
                 flushBulk = {}
                 bulkOpen = { false }
                 writeBulk = { _, _ -> }
+                bulkDirect = false
                 bulkSocket = null
             }
             socket?.close()
@@ -674,9 +719,13 @@ object Transfers {
             bulkSocket?.let { closeBulk(it) }
             if (via != null) {
                 connectBulk(via, target)?.let { return it }
-                // The laptop takes one transfer socket at a time and may still be letting the last one go.
+                if (batcher.cancelled()) return null
+                // The group's address can be there a moment before its route is.
                 Thread.sleep(REOPEN_MS)
+                if (batcher.cancelled()) return null
                 connectBulk(via, target)?.let { return it }
+                if (batcher.cancelled()) return null
+                Log.i(TAG_DIRECT, "Direct link: fell back to the router, no socket opened on it")
                 direct?.fail()
             }
             return connectBulk(link.peer ?: return null, target)
@@ -706,6 +755,11 @@ object Transfers {
             flushBulk = socket::flush
             writeBulk = socket::writeRaw
             bulkOpen = { socket.isOpen }
+            bulkDirect = host != link.peer
+            if (bulkDirect) {
+                Log.i(TAG_DIRECT, "Direct link: socket opened on it")
+                idle.postDelayed(watchDirect, WATCH_MS)
+            }
             return socket
         }
     }
@@ -717,6 +771,9 @@ object Transfers {
     // How long the direct link is kept after a batch, for the next one.
     private const val DIRECT_IDLE_MS = 10_000L
     private const val REOPEN_MS = 300L
+    private const val TAG_DIRECT = "Transfers"
+    private const val STALL_MS = 8_000L
+    private const val WATCH_MS = 1_000L
 }
 
 /** How a batch ended: [sent] files arrived, [failed] did not, in order. */
@@ -800,6 +857,11 @@ internal class XferBatcher<T>(
     fun cancelled(): Boolean = stop
 
     val busy: Boolean get() = synchronized(lock) { running }
+
+    /** Runs [block] only when no batch is running, and lets none begin until it has returned. */
+    fun ifIdle(block: () -> Unit) {
+        synchronized(lock) { if (!running) block() }
+    }
 
     // The card's batch number when this queue's batch began.
     @Volatile private var mine = 0

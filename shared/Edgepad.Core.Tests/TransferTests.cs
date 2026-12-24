@@ -103,6 +103,20 @@ public sealed class TransferTests : IDisposable
     }
 
     [Fact]
+    public void AnAnswerLostWithASocketIsSaidAgainToTheSenderThatAsks()
+    {
+        var data = RandomNumberGenerator.GetBytes(2000);
+        Assert.Equal(XferCode.Saved, Send(Source("lost.bin", data)));
+        var saved = replies[^1];
+        replies.Clear();
+
+        Assert.True(receiver.Take(new XferChunk(saved.Id, ulong.MaxValue, new byte[1])));
+
+        Assert.Equal([saved], replies);
+        Assert.False(receiver.Take(new XferChunk(saved.Id, 0, new byte[1])));
+    }
+
+    [Fact]
     public void ARenameNeverReplacesAFile()
     {
         var from = Source("from.txt", [1]);

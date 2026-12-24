@@ -354,7 +354,7 @@ final class SessionTests: SessionTestCase {
         XCTAssertFalse(session.isEnded)
     }
 
-    func testATransferSocketAttachesOnlyToTheLiveSessionOfItsAddressAndOnlyOnce() {
+    func testATransferSocketAttachesOnlyToTheLiveSessionOfItsAddressAndReplacesTheOneHeld() {
         let early = makeSession()
         let socket = FakeTransport()
         XCTAssertNil(early.attachBulk(address: phone, version: ProtocolConstants.version, transport: socket))
@@ -371,8 +371,8 @@ final class SessionTests: SessionTestCase {
         XCTAssertNotNil(session.attachBulk(address: phone, version: ProtocolConstants.version, transport: first))
         XCTAssertEqual(first.sent, [FrameCodec.encode(.helloAck(version: ProtocolConstants.version))])
         let second = FakeTransport()
-        XCTAssertNil(session.attachBulk(address: phone, version: ProtocolConstants.version, transport: second))
-        XCTAssertTrue(second.sent.isEmpty)
+        XCTAssertNotNil(session.attachBulk(address: phone, version: ProtocolConstants.version, transport: second))
+        XCTAssertEqual(second.sent, [FrameCodec.encode(.helloAck(version: ProtocolConstants.version))])
         // Nothing here asked the owner, admitted anything or ended anyone.
         XCTAssertEqual(admissions.count, 1)
         XCTAssertFalse(session.isEnded)

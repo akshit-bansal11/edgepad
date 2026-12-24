@@ -51,6 +51,12 @@ class BulkSocket(
     // waits, so nothing sits here while the laptop is waiting for it.
     @Volatile private var buffered: BufferedOutputStream? = null
 
+    // When the raw write now running began, by System.nanoTime; 0 between writes.
+    @Volatile private var writingSince = 0L
+
+    /** Whether the running write has been blocked longer than [ms]: a link that vanished fails nothing by itself. */
+    fun stalled(ms: Long): Boolean = writingSince.let { it != 0L && System.nanoTime() - it > ms * NANOS_PER_MS }
+
     /** True between an [open] that worked and the socket closing or breaking: [writer] then sends on this socket. */
     val isOpen: Boolean get() = buffered != null
 
@@ -127,11 +133,14 @@ class BulkSocket(
         val out = synchronized(lock) { buffered } ?: return
         try {
             synchronized(lock) {
+                writingSince = System.nanoTime()
                 out.write(frames, 0, length)
                 out.flush()
             }
         } catch (e: IOException) {
             close()
+        } finally {
+            writingSince = 0
         }
     }
 
@@ -204,5 +213,6 @@ class BulkSocket(
         const val CONNECT_TIMEOUT_MS = 3_000
         const val ACK_TIMEOUT_MS = 10_000
         const val WRITE_BUFFER_BYTES = 16 * 1024
+        const val NANOS_PER_MS = 1_000_000L
     }
 }

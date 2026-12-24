@@ -11,6 +11,9 @@ internal interface IDirectRadio
 
     /// <summary>Takes the group down. Safe when none is up.</summary>
     void Stop();
+
+    /// <summary>Whether a group started here is still up: not stopped, not aborted by Windows.</summary>
+    bool Up { get; }
 }
 
 /// <summary>
@@ -48,6 +51,7 @@ internal sealed class DirectHost(IDirectRadio radio, Func<long>? clock = null) :
     /// <param name="busy">Whether a transfer socket is attached to the asker now.</param>
     public string Ask(object asker, Func<bool> alive, Func<bool> busy)
     {
+        var held = false;
         lock (gate)
         {
             if (!alive())
@@ -58,9 +62,17 @@ internal sealed class DirectHost(IDirectRadio radio, Func<long>? clock = null) :
             if (ReferenceEquals(owner, asker) && offer.Length > 0)
             {
                 idleSince = null;
-                return offer;
+                held = true;
             }
+        }
 
+        if (held)
+        {
+            return OfferFor(asker);
+        }
+
+        lock (gate)
+        {
             if (owner is not null || starting || now() - lastStart < (long)StartSpacing.TotalMilliseconds)
             {
                 return "";
@@ -74,6 +86,7 @@ internal sealed class DirectHost(IDirectRadio radio, Func<long>? clock = null) :
 
         var (ssid, passphrase) = DirectOffer.NewCredentials();
         string? ip = null;
+        var failed = false;
         try
         {
             lock (radioGate)
@@ -102,16 +115,54 @@ internal sealed class DirectHost(IDirectRadio radio, Func<long>? clock = null) :
                 else
                 {
                     owner = null;
+                    failed = true;
                 }
             }
 
-            if (Offer.Length == 0)
+            if (failed)
             {
                 StopRadio();
             }
         }
 
-        return Offer;
+        return OfferFor(asker);
+    }
+
+    /// <summary>Whether <paramref name="local"/> is this laptop's address in the group offered.</summary>
+    public bool Serves(System.Net.IPAddress? local)
+    {
+        if (local is null)
+        {
+            return false;
+        }
+
+        var address = local.IsIPv4MappedToIPv6 ? local.MapToIPv4() : local;
+        lock (gate)
+        {
+            return offer.EndsWith($"\n{address}", StringComparison.Ordinal);
+        }
+    }
+
+    // The offer held for this asker, never one whose group has stopped or been aborted.
+    private string OfferFor(object asker)
+    {
+        lock (gate)
+        {
+            if (!ReferenceEquals(owner, asker))
+            {
+                return "";
+            }
+
+            if (radio.Up)
+            {
+                return offer;
+            }
+
+            Clear();
+        }
+
+        StopRadio();
+        return "";
     }
 
     /// <summary>Takes the group down if <paramref name="asker"/> holds it.</summary>
@@ -176,17 +227,6 @@ internal sealed class DirectHost(IDirectRadio radio, Func<long>? clock = null) :
         if (held is not null)
         {
             Stop(held);
-        }
-    }
-
-    private string Offer
-    {
-        get
-        {
-            lock (gate)
-            {
-                return offer;
-            }
         }
     }
 

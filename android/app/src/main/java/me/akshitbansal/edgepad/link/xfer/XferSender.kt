@@ -37,6 +37,9 @@ import kotlin.concurrent.withLock
  * @param writeBulk Writes that many bytes of whole frames to the transfer socket, blocking while it is full; on a
  * socket that broke it takes nothing and [onBulkSocket] turns false.
  * @param bigFiles True while `bigfiles` is in force with the laptop: both ends named it.
+ * @param onDirect True while the transfer socket, broken or not, is the direct link's.
+ * @param leaveDirect Moves off the direct link, to the router's transfer socket when one opens; `slow` when it is up
+ * and under [DIRECT_FLOOR_BYTES_PER_MS], else it broke. [onDirect] is false when it returns. On the sending thread.
  */
 class XferSender(
     private val write: (Frame) -> Unit,
@@ -54,7 +57,13 @@ class XferSender(
     private val blockBytes: Int = BlockDigest.BLOCK_BYTES,
     private val keepAliveMs: Long = XferLimits.KEEP_ALIVE_MS,
     private val writeBulk: ((ByteArray, Int) -> Unit)? = null,
+    private val onDirect: () -> Boolean = { false },
+    private val leaveDirect: (slow: Boolean) -> Unit = {},
 ) {
+    // The unpaced batches sent on the direct link: their bytes and the time they took. The sending thread's own.
+    private var directBytes = 0L
+    private var directMs = 0L
+
     private val lane = Any()
     private val guard = ReentrantLock()
     private val changed = guard.newCondition()
@@ -325,8 +334,10 @@ class XferSender(
                     at = back
                     continue
                 }
+                offDirectIfNeeded()
                 val fast = writeBulk?.takeIf { onBulkSocket() }
                 if (fast != null) {
+                    val started = clock()
                     val busy = clock() - lastInputMs() < BlobSender.INPUT_QUIET_MS
                     val chunks = if (busy) BUSY_BATCH_CHUNKS else BATCH_CHUNKS
                     val want = minOf(chunks.toLong() * buffer.size, size - at).toInt()
@@ -345,6 +356,11 @@ class XferSender(
                     sentTo = at
                     // A socket that broke takes nothing: the next batch goes the other way and the laptop names the gap.
                     fast(batch, out)
+                    // A batch paced for input says nothing about the link.
+                    if (!busy && onDirect()) {
+                        directBytes += want
+                        directMs += clock() - started
+                    }
                     progress(at)
                     if (busy && at < size && !pause(BlobSender.TICK_MS)) return XferCode.SESSION_ENDED
                     continue
@@ -386,14 +402,39 @@ class XferSender(
                 write(Frame.XferStatus(id, XferCode.CANCELLED.value, size.toULong()))
                 return XferCode.WRITE_FAILED
             }
+            offDirectIfNeeded()
             guard.withLock { ending = true }
             write(Frame.XferEnd(id, sum))
-            // Only the laptop's final answer, a gap it reports, or the timeout ends this wait.
-            await({ rewindTo >= 0 }, id, size, cancelled, XferLimits.saveAllowanceMs(size))?.let { return it }
+            // Only the laptop's final answer, a gap it reports, or the timeout ends this wait. A direct link
+            // that breaks
+            // under it may have taken the END or its answer along: ask where the file stands, and say END again.
+            while (true) {
+                await({ rewindTo >= 0 || directBroke() }, id, size, cancelled, XferLimits.saveAllowanceMs(size))
+                    ?.let { return it }
+                if (guard.withLock { rewindTo >= 0 }) break
+                offDirectIfNeeded()
+                write(Frame.XferChunk(id, ULong.MAX_VALUE, byteArrayOf(0)))
+                write(Frame.XferEnd(id, sum))
+                flush()
+            }
             at = takeRewind()
             guard.withLock { ending = false }
             if (!reader.seek(at)) return XferCode.WRITE_FAILED
         }
+    }
+
+    private fun directBroke(): Boolean = onDirect() && !onBulkSocket()
+
+    // At a safe point, between batches: off a direct link that broke, or that 5 s of sending showed slow.
+    private fun offDirectIfNeeded() {
+        if (!onDirect()) return
+        val slow = directMs >= DIRECT_PROOF_MS && directBytes < directMs * DIRECT_FLOOR_BYTES_PER_MS
+        if (!slow && onBulkSocket()) return
+        leaveDirect(slow)
+        directBytes = 0
+        directMs = 0
+        // What the old socket held is gone: a short answer to END is a gap now, not bytes still queued.
+        guard.withLock { reported = sentTo }
     }
 
     private fun takeRewind(): Long =
@@ -629,21 +670,28 @@ class XferSender(
         }
     }
 
-    private companion object {
+    companion object {
+        /**
+         * The least a direct link must carry, 3 MB/s: under the 4 MB/s of the slowest router Wi-Fi measured, and a
+         * healthy direct link does several times that. Judged once [DIRECT_PROOF_MS] of sending have gone by.
+         */
+        const val DIRECT_FLOOR_BYTES_PER_MS = 3_000L
+        private const val DIRECT_PROOF_MS = 5_000L
+
         // Chunks to a write on the transfer socket: 63 KiB, four records, about 16 ms of a 4 MB/s link.
-        const val BATCH_CHUNKS = 254
+        private const val BATCH_CHUNKS = 254
 
         // A tick while the phone sends input: one record, about 0.8 MB/s. A fifth of the slowest Wi-Fi measured, so
         // pointer frames find the air free four fifths of the time and the file still moves.
-        const val BUSY_BATCH_CHUNKS = 63
+        private const val BUSY_BATCH_CHUNKS = 63
 
-        const val SLICE_MS = 50L
+        private const val SLICE_MS = 50L
 
         // A hold is woken by every change to it; the slice only bounds how late a cancel or a lost link is seen.
-        const val HOLD_SLICE_MS = 250L
-        const val NANOS_PER_MS = 1_000_000L
+        private const val HOLD_SLICE_MS = 250L
+        private const val NANOS_PER_MS = 1_000_000L
 
-        fun sleep(ms: Int): Boolean =
+        private fun sleep(ms: Int): Boolean =
             try {
                 Thread.sleep(ms.toLong())
                 true

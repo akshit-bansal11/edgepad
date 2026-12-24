@@ -13,6 +13,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.ByteArrayInputStream
+import java.io.DataInputStream
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
@@ -997,6 +999,64 @@ class XferTest {
     }
 
     private fun sender() = XferSender({ wire += it }, Transport.WIFI, { 0L }, { false }, pause = { true })
+
+    @Test
+    fun aDirectLinkThatBreaksMidFileIsLeftAndTheFileGoesOn() = leavesDirect(breakAt = 1)
+
+    @Test
+    fun aDirectLinkThatBreaksUnderTheLastBatchIsLeftBeforeTheEnd() = leavesDirect(breakAt = 3)
+
+    @Test
+    fun aDirectLinkThatTakesTheEndWithItIsAskedWhereTheFileStands() = leavesDirect(loseEnd = true)
+
+    @Test
+    fun aSlowDirectLinkIsLeft() = leavesDirect(batchMs = 6_000, slow = true)
+
+    // A file of four batches on a direct link that breaks, drops the END or is slow; after [leaveDirect] it is whole.
+    private fun leavesDirect(
+        breakAt: Int = -1,
+        batchMs: Long = 0,
+        loseEnd: Boolean = false,
+        slow: Boolean = false,
+    ) {
+        val data = bytes(FrameCodec.MAX_XFER_CHUNK_BYTES * 254 * 4)
+        val receiver = receiver(onStatus = ::answer)
+        var direct = true
+        var up = true
+        var batches = 0
+        var extra = 0L
+        val left = ArrayList<Boolean>()
+        val sender =
+            XferSender(
+                { frame ->
+                    if (loseEnd && direct && frame is Frame.XferEnd) up = false else receiver.take(frame)
+                },
+                Transport.WIFI,
+                { -1_000_000L },
+                { false },
+                clock = { System.nanoTime() / 1_000_000 + extra },
+                pause = { true },
+                onBulkSocket = { up },
+                writeBulk = { frames, length ->
+                    if (direct) extra += batchMs
+                    if (batches++ == breakAt) up = false
+                    val input = DataInputStream(ByteArrayInputStream(frames, 0, length))
+                    while (up && input.available() > 0) receiver.take(FrameCodec.read(input, "cut"))
+                },
+                onDirect = { direct },
+                leaveDirect = {
+                    left += it
+                    direct = false
+                    up = true
+                },
+            )
+        replyTo = sender
+
+        assertEquals(XferCode.SAVED, sender.send({ data.inputStream() }, "d.bin", data.size.toLong(), 1))
+
+        assertArrayEquals(data, File(dest, "d.bin").readBytes())
+        assertEquals(listOf(slow), left)
+    }
 
     // A file sent by hand, frame by frame, with its true digest.
     private fun deliver(
