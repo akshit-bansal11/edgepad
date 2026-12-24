@@ -392,8 +392,7 @@ class ShareActivity : Activity() {
     }
 
     // Asks the sharing app's provider: not the main thread for a file.
-    private fun oneItem(uri: Uri): Boolean =
-        isOneItem(uri.authority, uri.lastPathSegment, contentResolver.getType(uri))
+    private fun oneItem(uri: Uri): Boolean = isOneItem(uri.authority, uri.lastPathSegment, contentResolver.getType(uri))
 
     private fun sentStream(intent: Intent): Uri? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
