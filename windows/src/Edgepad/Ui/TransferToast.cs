@@ -12,13 +12,11 @@ namespace Edgepad.Ui;
 /// </summary>
 internal static class ToastText
 {
-    private const int NameMax = 32;
-
     /// <summary>The share moved so far, 0-100: of the batch when it is one, else of the file.</summary>
     public static int Percent(TransferView view) => view.Percent;
 
-    /// <summary>"Sending to Pixel 8" while one file runs, the folder's name or "N files" while several do; what a finished batch came to otherwise.</summary>
-    public static string Title(TransferView view, string phone)
+    /// <summary>"Sending to Pixel 8" while one file runs, the folder's name or "N files" while several do; what a finished batch came to otherwise. Names are whole unless the card asks for <paramref name="nameMax"/>.</summary>
+    public static string Title(TransferView view, string phone, int nameMax = int.MaxValue)
     {
         if (view.Phase == TransferPhase.Running)
         {
@@ -29,7 +27,7 @@ internal static class ToastText
 
             if (view.Folder.Length > 0)
             {
-                return FileNames.Middle(view.Folder, NameMax);
+                return FileNames.Middle(view.Folder, nameMax);
             }
 
             return view.Several
@@ -42,7 +40,7 @@ internal static class ToastText
         {
             if (view.Done == 1)
             {
-                return (view.Sending ? Strings.Xfer_SentOne : Strings.Balloon_FileReceived).Fill(FileNames.Middle(view.Name, NameMax));
+                return (view.Sending ? Strings.Xfer_SentOne : Strings.Balloon_FileReceived).Fill(FileNames.Middle(view.Name, nameMax));
             }
 
             return (view.Sending ? Strings.Xfer_SentMany : Strings.Xfer_ReceivedMany).Fill(view.Done);
@@ -54,7 +52,7 @@ internal static class ToastText
         }
 
         return failed == 1
-            ? Strings.Xfer_FailedOne.Fill(FileNames.Middle(view.Failed[0].Name, NameMax))
+            ? Strings.Xfer_FailedOne.Fill(FileNames.Middle(view.Failed[0].Name, nameMax))
             : Strings.Xfer_FailedMany.Fill(failed);
     }
 
@@ -62,11 +60,11 @@ internal static class ToastText
     /// "file · 2 of 5 · 4.2 MB/s" while it runs: the count only when the batch has more than one file (receiving has no total,
     /// so its running index stands in), the speed only once the meter has one. A hold says so instead. A failure says "Not sent: why".
     /// </summary>
-    public static string Subtitle(TransferView view)
+    public static string Subtitle(TransferView view, int nameMax = int.MaxValue)
     {
         if (view.Phase == TransferPhase.Running)
         {
-            var file = FileNames.Middle(view.Name, NameMax);
+            var file = FileNames.Middle(view.Name, nameMax);
             if (view.Paused)
             {
                 return Strings.Xfer_PanelHeld.Fill(file);
@@ -117,6 +115,109 @@ internal readonly record struct ToastButtons(bool Pause, bool Stop, bool Close)
     }
 }
 
+/// <summary>What keeps a finished card from hiding itself.</summary>
+internal enum ToastHeld { No, Pointer, Focus }
+
+/// <summary>
+/// Whether a finished card stays. A pointer that only rests where the card appeared holds nothing: it has to have moved over
+/// the card since the result appeared, and lets go <see cref="PointerMs"/> after its last movement. The keyboard holds it
+/// while the card is the active window. Pure.
+/// </summary>
+internal static class ToastHold
+{
+    public const int PointerMs = 30_000;
+
+    /// <summary>The time to hide at from now on: <paramref name="hideAt"/>, or <paramref name="linger"/> from now while held.</summary>
+    public static (long HideAt, ToastHeld Held) Step(long now, long hideAt, bool inside, long? movedAt, bool active, int linger)
+    {
+        var held = active ? ToastHeld.Focus
+            : inside && movedAt is { } at && now - at <= PointerMs ? ToastHeld.Pointer
+            : ToastHeld.No;
+        return (held == ToastHeld.No ? hideAt : now + linger, held);
+    }
+}
+
+/// <summary>Where a card's rows go, in pixels at its own DPI. Pure: the widths of text come from the caller's measure.</summary>
+internal readonly record struct ToastLayout(int Height, int TitleTop, int SubtitleTop, int BarTop)
+{
+    private const int Pad = 14;
+    private const int ButtonSize = 32;
+    private const int Rows = 2;
+    private const int ShortestName = 8;
+
+    /// <summary>
+    /// A running card: the title beside the buttons, the file line on its own row below them, then the bar. A result: title and
+    /// line beside Close, and room under them for links when <paramref name="tall"/>. Each row past the first grows the card.
+    /// </summary>
+    public static ToastLayout Of(int dpi, bool running, bool tall, int titleRows, int titleLine, int lineRows, int lineHeight)
+    {
+        int S(int v) => Theme.Scale(v, dpi);
+        var title = titleRows * titleLine;
+        var line = lineRows * lineHeight;
+        if (running)
+        {
+            var below = Math.Max(S(Pad) + title, S(Pad + ButtonSize));
+            var bar = below + line + S(8);
+            return new ToastLayout(bar + S(TransferToast.BarHeight) + S(Pad), S(Pad), below, bar);
+        }
+
+        var height = S(tall ? TransferToast.FailedHeight : TransferToast.DoneHeight)
+            + (title - S(20)) + (lineRows > 0 ? line - S(16) : 0);
+        var top = lineRows == 0 && !tall ? (height - title) / 2 : S(Pad);
+        return new ToastLayout(height, top, top + title, 0);
+    }
+
+    /// <summary><paramref name="text"/> in rows of at most <paramref name="width"/>: broken at a space, else inside the word.</summary>
+    public static List<string> Wrap(string text, int width, Func<string, int> measure)
+    {
+        var rows = new List<string>();
+        var rest = text;
+        while (rest.Length > 1 && measure(rest) > width)
+        {
+            var cut = 1;
+            while (cut < rest.Length - 1 && measure(rest[..(cut + 1)]) <= width)
+            {
+                cut++;
+            }
+
+            var space = rest.LastIndexOf(' ', cut);
+            if (space > cut / 2)
+            {
+                cut = space;
+            }
+            else if (char.IsHighSurrogate(rest[cut - 1]))
+            {
+                cut = cut > 1 ? cut - 1 : 2;
+            }
+
+            rows.Add(rest[..cut].TrimEnd());
+            rest = rest[cut..].TrimStart();
+        }
+
+        if (rest.Length > 0)
+        {
+            rows.Add(rest);
+        }
+
+        return rows;
+    }
+
+    /// <summary>
+    /// <see cref="Wrap"/>, with the name in the text shortened in its middle only when the whole takes more than two rows.
+    /// Words with no name to give up keep every row, so a failure's reason is read in full.
+    /// </summary>
+    public static List<string> Fit(Func<int, string> compose, int nameLength, int width, Func<string, int> measure)
+    {
+        var rows = Wrap(compose(int.MaxValue), width, measure);
+        for (var max = nameLength - 1; rows.Count > Rows && max >= ShortestName; max--)
+        {
+            rows = Wrap(compose(max), width, measure);
+        }
+
+        return rows;
+    }
+}
+
 /// <summary>
 /// The progress and result of a batch of transfers, as a card in the corner of the screen: app mark, "Sending to Pixel 8", the
 /// file line, a 4 px bar, and three icon buttons (Pause or Resume, Stop, Close). It does not take focus from what the owner is
@@ -128,10 +229,10 @@ internal readonly record struct ToastButtons(bool Pause, bool Stop, bool Close)
 internal sealed class TransferToast : IDisposable
 {
     // Measurements at 96 dpi.
-    internal const int CardWidth = 380;
-    internal const int RunningHeight = 76;
+    internal const int CardWidth = 420;
     internal const int DoneHeight = 64;
     internal const int FailedHeight = 84;
+    internal const int BarHeight = 4;
 
     private const int MaxFailures = 3;
 
@@ -264,7 +365,6 @@ internal sealed class TransferToast : IDisposable
         private const int ButtonGap = 2;
         private const int ButtonRight = 10;
         private const int ButtonRadius = 6;
-        private const int BarHeight = 4;
         private const int HideAfterMs = 4000;
 
         // Longer when there is something to press.
@@ -297,7 +397,24 @@ internal sealed class TransferToast : IDisposable
         private bool cancelClicked;
         private bool userHidden;
         private long hideAt;
-        private int textWidth;
+        // The words as laid out, and where: worked out by Relayout, drawn by OnPaint.
+        private List<string> titleRows = [];
+        private List<string> lineRows = [];
+        private ToastLayout layout;
+        private int titleWidth;
+        private int lineWidth;
+        private int titleHeight;
+        private int lineHeight;
+
+        // A running card only grows within its batch, so the speed changing does not move it up and down.
+        private int mostTitleRows;
+        private int mostLineRows;
+
+        // While a result waits to hide: when it appeared, where the pointer last was, and when it last moved over the card.
+        private long shownAt;
+        private Point pointer;
+        private long? movedAt;
+        private bool heldLogged;
         private int hot = -1;
         private int focused = -1;
         private (Mode, int, int, bool, bool, int, int)? announced;
@@ -378,6 +495,11 @@ internal sealed class TransferToast : IDisposable
             view = next;
             mode = next.Phase == TransferPhase.Running ? Mode.Running : next.Failed.Count == 0 ? Mode.Done : Mode.Failed;
 
+            if (was != Mode.Running)
+            {
+                mostTitleRows = mostLineRows = 0;
+            }
+
             // A closed card stays closed until its batch is over (the result shows) or the tray asks for it.
             if (mode != Mode.Running || was != Mode.Running)
             {
@@ -414,7 +536,11 @@ internal sealed class TransferToast : IDisposable
             {
                 if (was != mode)
                 {
-                    hideAt = Environment.TickCount64 + (links.Count > 0 ? HideWithLinkMs : HideAfterMs);
+                    shownAt = Environment.TickCount64;
+                    hideAt = shownAt + (links.Count > 0 ? HideWithLinkMs : HideAfterMs);
+                    pointer = Cursor.Position;
+                    movedAt = null;
+                    heldLogged = false;
                 }
 
                 clock.Start();
@@ -471,15 +597,7 @@ internal sealed class TransferToast : IDisposable
         {
             var dpi = DeviceDpi;
             var target = mode != Mode.Running && view.Done > 0 ? owner.Target(view.Sending) : null;
-            var height = Theme.Scale(mode switch { Mode.Running => RunningHeight, Mode.Done when target is null => DoneHeight, _ => FailedHeight }, dpi);
-            var size = new Size(Theme.Scale(CardWidth, dpi), height);
-
-            // The primary screen's work area: above the taskbar, in the bottom-right corner.
-            var work = Screen.PrimaryScreen?.WorkingArea ?? SystemInformation.WorkingArea;
-            var margin = Theme.Scale(EdgeMargin, dpi);
-            var where = new Rectangle(new Point(work.Right - size.Width - margin, work.Bottom - size.Height - margin), size);
-
-            var all = new Rectangle(Point.Empty, size);
+            var width = Theme.Scale(CardWidth, dpi);
             var box = Theme.Scale(ButtonSize, dpi);
             var gap = Theme.Scale(ButtonGap, dpi);
             var top = Theme.Scale(Pad, dpi);
@@ -502,16 +620,28 @@ internal sealed class TransferToast : IDisposable
                 kinds.Add(Button.Close);
             }
 
+            var x = width - Theme.Scale(ButtonRight, dpi) - (kinds.Count * box) - ((kinds.Count - 1) * gap);
+            titleWidth = Math.Max(0, x - Theme.Scale(8, dpi) - Theme.Scale(TextLeft, dpi));
+            lineWidth = mode == Mode.Running ? width - Theme.Scale(TextLeft, dpi) - Theme.Scale(LogoLeft, dpi) : titleWidth;
+            MeasureRows(dpi);
+
+            var tall = mode == Mode.Failed || target is not null;
+            layout = ToastLayout.Of(dpi, mode == Mode.Running, tall, mostTitleRows, titleHeight, mostLineRows, lineHeight);
+            var height = layout.Height;
+            var size = new Size(width, height);
+
+            // The primary screen's work area: above the taskbar, in the bottom-right corner.
+            var work = Screen.PrimaryScreen?.WorkingArea ?? SystemInformation.WorkingArea;
+            var margin = Theme.Scale(EdgeMargin, dpi);
+            var where = new Rectangle(new Point(work.Right - size.Width - margin, work.Bottom - size.Height - margin), size);
+            var all = new Rectangle(Point.Empty, size);
+
             buttons.Clear();
-            var x = size.Width - Theme.Scale(ButtonRight, dpi) - (kinds.Count * box) - ((kinds.Count - 1) * gap);
-            var first = x;
             foreach (var kind in kinds)
             {
                 buttons.Add((kind, Theme.Flip(new Rectangle(x, top, box, box), all)));
                 x += box + gap;
             }
-
-            textWidth = Math.Max(0, first - Theme.Scale(8, dpi) - Theme.Scale(TextLeft, dpi));
 
             links.Clear();
             var left = Theme.Scale(TextLeft, dpi);
@@ -546,6 +676,34 @@ internal sealed class TransferToast : IDisposable
             }
         }
 
+        private static Font TitleFont(int dpi) => Theme.Font(Theme.Scale(14, dpi), Weight.Bold);
+
+        private static Font LineFont(int dpi) => Theme.Font(Theme.Scale(12, dpi), Weight.Regular);
+
+        // Measured with the flags the rows are drawn with.
+        private void MeasureRows(int dpi)
+        {
+            var phone = owner.PhoneName();
+            var most = Math.Max(view.Name.Length, view.Folder.Length);
+            if (view.Failed.Count > 0)
+            {
+                most = Math.Max(most, view.Failed[0].Name.Length);
+            }
+
+            List<string> Rows(Func<int, string> compose, Font font, int width, int lowest, out int tall)
+            {
+                Size Measure(string text) => TextRenderer.MeasureText(text, font, new Size(int.MaxValue, int.MaxValue), Line | Theme.Start);
+                tall = Math.Max(Theme.Scale(lowest, dpi), Measure("Ag").Height);
+                return ToastLayout.Fit(compose, most, width, text => Measure(text).Width);
+            }
+
+            titleRows = Rows(max => ToastText.Title(view, phone, max), TitleFont(dpi), titleWidth, 20, out titleHeight);
+            lineRows = Rows(max => ToastText.Subtitle(view, max), LineFont(dpi), lineWidth, 16, out lineHeight);
+            var running = mode == Mode.Running;
+            mostTitleRows = running ? Math.Max(mostTitleRows, titleRows.Count) : titleRows.Count;
+            mostLineRows = running ? Math.Max(mostLineRows, lineRows.Count) : lineRows.Count;
+        }
+
         private string NameOf(Button kind) => kind switch
         {
             Button.Pause => view.Paused ? Strings.Xfer_Resume : Strings.Xfer_Pause,
@@ -568,15 +726,29 @@ internal sealed class TransferToast : IDisposable
 
         private void OnTick(object? sender, EventArgs e)
         {
-            // Resting the pointer on the card, or the keyboard's focus in it, holds it open.
-            if (Bounds.Contains(Cursor.Position) || focused >= 0)
+            var now = Environment.TickCount64;
+            var at = Cursor.Position;
+            var inside = Bounds.Contains(at);
+            if (at != pointer)
             {
-                hideAt = Environment.TickCount64 + HideAfterMs;
+                pointer = at;
+                movedAt = inside ? now : movedAt;
+            }
+
+            (hideAt, var held) = ToastHold.Step(now, hideAt, inside, movedAt, ActiveForm == this, HideAfterMs);
+            if (held != ToastHeld.No)
+            {
+                if (!heldLogged && now - shownAt >= ToastHold.PointerMs)
+                {
+                    heldLogged = true;
+                    Log.Write($"Transfer card held open past 30 s: {(held == ToastHeld.Pointer ? "pointer" : "focus")}");
+                }
+
                 Opacity = 1;
                 return;
             }
 
-            var left = hideAt - Environment.TickCount64;
+            var left = hideAt - now;
             if (left <= 0)
             {
                 Dismiss();
@@ -769,8 +941,6 @@ internal sealed class TransferToast : IDisposable
             }
 
             int S(int v) => Theme.Scale(v, dpi);
-            var title = ToastText.Title(view, owner.PhoneName());
-            var subtitle = ToastText.Subtitle(view);
 
             PaintMark(g, Theme.Flip(new Rectangle(S(LogoLeft), S(Pad), S(LogoSize), S(LogoSize)), all), S(8));
             for (var i = 0; i < buttons.Count; i++)
@@ -778,38 +948,25 @@ internal sealed class TransferToast : IDisposable
                 PaintButton(g, i, S(ButtonRadius));
             }
 
-            var titleFont = Theme.Font(S(14), Weight.Bold);
-            var smallFont = Theme.Font(S(12), Weight.Regular);
-
-            void Draw(string text, Font font, Color colour, int top, int lineHeight) =>
-                TextRenderer.DrawText(
-                    g, text, font, Theme.Flip(new Rectangle(S(TextLeft), top, textWidth, lineHeight), all), colour, Line | Theme.Start);
-
-            switch (mode)
+            void Draw(List<string> rows, Font font, Color colour, int top, int width, int tall)
             {
-                case Mode.Running:
-                    Draw(title, titleFont, palette.Ink, S(Pad), S(20));
-                    Draw(subtitle, smallFont, palette.Dim, S(Pad + 20), S(16));
-                    PaintTrack(g, new RectangleF(S(TextLeft), S(58), Width - S(TextLeft) - S(LogoLeft), S(BarHeight)), all);
-                    break;
-                case Mode.Done:
-                    if (subtitle.Length == 0 && links.Count == 0)
-                    {
-                        Draw(title, titleFont, palette.Ink, (Height - S(20)) / 2, S(20));
-                    }
-                    else
-                    {
-                        Draw(title, titleFont, palette.Ink, S(Pad), S(20));
-                        Draw(subtitle, smallFont, palette.Dim, S(Pad + 20), S(16));
-                    }
+                foreach (var row in rows)
+                {
+                    TextRenderer.DrawText(
+                        g, row, font, Theme.Flip(new Rectangle(S(TextLeft), top, width, tall), all), colour, Line | Theme.Start);
+                    top += tall;
+                }
+            }
 
-                    PaintLinks(g, S(2), S(1));
-                    break;
-                default:
-                    Draw(title, titleFont, palette.Ink, S(Pad), S(20));
-                    Draw(subtitle, smallFont, palette.Dim, S(Pad + 20), S(16));
-                    PaintLinks(g, S(2), S(1));
-                    break;
+            Draw(titleRows, TitleFont(dpi), palette.Ink, layout.TitleTop, titleWidth, titleHeight);
+            Draw(lineRows, LineFont(dpi), palette.Dim, layout.SubtitleTop, lineWidth, lineHeight);
+            if (mode == Mode.Running)
+            {
+                PaintTrack(g, new RectangleF(S(TextLeft), layout.BarTop, Width - S(TextLeft) - S(LogoLeft), S(BarHeight)), all);
+            }
+            else
+            {
+                PaintLinks(g, S(2), S(1));
             }
         }
 
