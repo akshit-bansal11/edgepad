@@ -83,6 +83,13 @@ jobs:
         working-directory: site
         run: test -s out/search-index.json
 
+      - name: Built pages, to compare with the live site (temporary)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site-html
+          path: site/out/*.html
+          retention-days: 1
+
       # The built pages under vercel.json's headers, in the runner's Chrome: no CSP violation or console error,
       # hydration works, and a wrong address gets the 404 page.
       - name: Browser check
