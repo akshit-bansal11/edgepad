@@ -125,8 +125,73 @@ public sealed class TransferToastTests
     public void SizingConstantsAreSet()
     {
         Assert.True(TransferToast.CardWidth > 0);
-        Assert.True(TransferToast.RunningHeight > 0);
         Assert.True(TransferToast.DoneHeight > 0);
-        Assert.True(TransferToast.FailedHeight > TransferToast.RunningHeight);
+        Assert.True(TransferToast.FailedHeight > TransferToast.DoneHeight);
+    }
+
+    // A pointer that only rests where the card appeared holds nothing; one that moved there holds for 30 s.
+    [Theory]
+    [InlineData(true, null, false, (int)ToastHeld.No)]
+    [InlineData(true, 100_000L, false, (int)ToastHeld.Pointer)]
+    [InlineData(true, 70_000L, false, (int)ToastHeld.Pointer)]
+    [InlineData(true, 69_999L, false, (int)ToastHeld.No)]
+    [InlineData(false, 100_000L, false, (int)ToastHeld.No)]
+    [InlineData(false, null, true, (int)ToastHeld.Focus)]
+    public void OnlyAPointerThatMovedOrTheActiveWindowHoldsAResult(bool inside, long? movedAt, bool active, int held)
+    {
+        var (hideAt, by) = ToastHold.Step(100_000, 100_500, inside, movedAt, active, 4000);
+
+        Assert.Equal((ToastHeld)held, by);
+        Assert.Equal(by == ToastHeld.No ? 100_500 : 104_000, hideAt);
+    }
+
+    // Seven pixels a character at 96 dpi stands in for the font; 344 px is the running card's file line.
+    [Theory]
+    [InlineData(96)]
+    [InlineData(144)]
+    public void EveryLineIsWholeInTwoRowsOrFewer(int dpi)
+    {
+        int S(int v) => Theme.Scale(v, dpi);
+        int Measure(string text) => text.Length * S(7);
+        foreach (var name in new[] { "a.pdf", "edgepad-test-2mb.bin", new string('a', 56) + ".pdf" })
+        {
+            var view = Running(sending: false, index: 2, total: 5) with { Name = name };
+            var rows = ToastLayout.Fit(max => ToastText.Subtitle(view, max), name.Length, S(344), Measure);
+
+            Assert.InRange(rows.Count, 1, 2);
+            Assert.All(rows, row => Assert.True(Measure(row) <= S(344)));
+            Assert.Equal(ToastText.Subtitle(view).Replace(" ", ""), string.Concat(rows).Replace(" ", ""));
+        }
+
+        var lost = Finished(0, new TransferFailed("b.pdf", TransferFailure.LinkLost));
+        var reason = ToastLayout.Fit(max => ToastText.Subtitle(lost, max), 5, S(120), Measure);
+        Assert.Equal(ToastText.Subtitle(lost).Replace(" ", ""), string.Concat(reason).Replace(" ", ""));
+    }
+
+    [Fact]
+    public void ANameTooLongForTwoRowsIsCutInTheMiddleAndKeepsItsExtension()
+    {
+        var view = Running() with { Name = new string('a', 200) + ".pdf" };
+        var rows = ToastLayout.Fit(max => ToastText.Subtitle(view, max), view.Name.Length, 344, text => text.Length * 7);
+
+        Assert.Equal(2, rows.Count);
+        Assert.Contains("\u2026", string.Concat(rows));
+        Assert.Contains(".pdf", string.Concat(rows));
+    }
+
+    [Theory]
+    [InlineData(96)]
+    [InlineData(144)]
+    public void TheCardGrowsByItsExtraRows(int dpi)
+    {
+        int S(int v) => Theme.Scale(v, dpi);
+        var one = ToastLayout.Of(dpi, running: true, tall: false, 1, S(20), 1, S(16));
+        var two = ToastLayout.Of(dpi, running: true, tall: false, 1, S(20), 2, S(16));
+
+        Assert.Equal(S(46), one.SubtitleTop);
+        Assert.Equal(one.Height + S(16), two.Height);
+        Assert.Equal(S(64), ToastLayout.Of(dpi, running: false, tall: false, 1, S(20), 0, S(16)).Height);
+        Assert.Equal(S(84), ToastLayout.Of(dpi, running: false, tall: true, 1, S(20), 1, S(16)).Height);
+        Assert.Equal(S(84) + S(20), ToastLayout.Of(dpi, running: false, tall: true, 2, S(20), 0, S(16)).Height);
     }
 }

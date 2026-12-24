@@ -4,6 +4,13 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [5.6.1] - 2026-12-24
+
+### Fixed
+
+- **Windows: the card for a finished transfer now closes by itself** even when the mouse is resting where it appears.
+- **Windows: the transfer card no longer cuts file names and reasons short with "…".**
+
 ## [5.6.0] - 2026-12-24
 
 ### Changed
@@ -1683,7 +1690,8 @@ Superseded by 0.4.0 before it was tagged; its fixes are listed there.
 - The laptop's action layer: a dispatcher for every frame, input injection that releases held keys when a session ends, Core Audio volume and microphone, WMI brightness, trust on first use, start with Windows.
 - CI for both apps and a tag-triggered release with a signed APK and a self-contained exe.
 
-[Unreleased]: https://github.com/akshit-bansal11/edgepad/compare/v5.6.0...HEAD
+[Unreleased]: https://github.com/akshit-bansal11/edgepad/compare/v5.6.1...HEAD
+[5.6.1]: https://github.com/akshit-bansal11/edgepad/compare/v5.6.0...v5.6.1
 [5.6.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.5.1...v5.6.0
 [5.5.1]: https://github.com/akshit-bansal11/edgepad/compare/v5.5.0...v5.5.1
 [5.5.0]: https://github.com/akshit-bansal11/edgepad/compare/v5.4.4...v5.5.0
