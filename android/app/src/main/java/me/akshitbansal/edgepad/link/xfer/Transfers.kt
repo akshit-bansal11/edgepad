@@ -542,8 +542,11 @@ object Transfers {
         private fun finished(result: XferBatchResult) {
             sendEnded()
             sender.clearPending()
-            // A batch that outlived its link says nothing over the newer one's notification.
-            if (!batcher.owns) return
+            // A batch that lost the card leaves the newer notification alone, but still tells its failures.
+            if (!batcher.owns) {
+                if (result.failed.isNotEmpty()) notice.missed(result.failed.size)
+                return
+            }
             if (result.total <= 1) {
                 notice.finish(result.failed.firstOrNull()?.name ?: progress.snapshot.name, result.allSent)
             } else {
