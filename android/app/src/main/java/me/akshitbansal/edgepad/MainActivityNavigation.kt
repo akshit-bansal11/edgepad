@@ -17,6 +17,7 @@ import me.akshitbansal.edgepad.MainActivity.Companion.WHATS_NEW_DELAY_MS
 import me.akshitbansal.edgepad.MainActivity.Companion.alwaysSideways
 import me.akshitbansal.edgepad.MainActivity.Companion.followsPhone
 import me.akshitbansal.edgepad.MainActivity.Companion.immersive
+import me.akshitbansal.edgepad.MainActivity.Companion.laptopScreens
 import me.akshitbansal.edgepad.MainActivity.Companion.secure
 import me.akshitbansal.edgepad.MainActivity.Companion.settingsHub
 import me.akshitbansal.edgepad.MainActivity.Companion.settingsOfControls
@@ -80,7 +81,10 @@ import me.akshitbansal.edgepad.surface.Perimeter
 
 // Screen routing: building each screen, the way back, and the window it sits in.
 internal fun MainActivity.goTo(asked: Screen) {
-    val next = if (asked == Screen.SURFACE && sharingDue && connected) Screen.SHARING else asked
+    val wanted = if (asked == Screen.SURFACE && sharingDue && connected) Screen.SHARING else asked
+    // Player 2 has the gamepad, its settings and its layout: every other screen that drives the laptop is the gamepad.
+    val driving = wanted == Screen.SHARING || (wanted in laptopScreens && wanted != Screen.GAMEPAD)
+    val next = if (driving && connected && state.guest) Screen.GAMEPAD else wanted
     // Once: leaving the question unanswered goes on to the controls.
     if (next == Screen.SHARING) sharingDue = false
     // The virtual controller is plugged in for exactly as long as the gamepad is on screen. Asked for
@@ -994,6 +998,12 @@ internal fun MainActivity.stepBack(): Boolean {
         Screen.KEYBOARD, Screen.GAMEPAD, Screen.MACROS, Screen.CAPTURE, Screen.ANNOTATE, Screen.PRESENTER,
         Screen.SYSTEM, Screen.DEVELOPER, Screen.POWER,
         -> {
+            // Player 2 has no surface behind the gamepad: back leaves the laptop.
+            if (screen == Screen.GAMEPAD && state.guest) {
+                selected?.let { manager.disconnect(it.id) }
+                goTo(Screen.PAIRING)
+                return true
+            }
             goTo(if (connected) Screen.SURFACE else Screen.PAIRING)
             // AND-A-32: back lands where the user came from, so the popup opens again over the surface.
             if (connected) surface?.post { openControls() }
