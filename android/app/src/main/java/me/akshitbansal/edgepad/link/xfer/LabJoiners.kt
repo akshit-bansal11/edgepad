@@ -147,7 +147,10 @@ private class PairedJoiner(
 ) : DirectJoiner {
     private val radio = Radio(app, "Way 2")
 
-    override fun prepare(): String? = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) null else radio.ownName()
+    override fun prepare(): String? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
+        return radio.ownName()
+    }
 
     override fun join(offer: DirectOffer): Boolean {
         if (offer.peer.isEmpty()) return false

@@ -160,7 +160,6 @@ internal sealed class WindowsDirectRadio : IDirectRadio
             peers.Add(device);
         }
 
-        var local = device.GetConnectionEndpointPairs().FirstOrDefault()?.LocalHostName.CanonicalName;
         Say(local is null ? "connected with no address" : "connected, address received");
         return local;
     }
