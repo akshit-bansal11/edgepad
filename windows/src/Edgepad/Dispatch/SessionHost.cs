@@ -380,11 +380,11 @@ internal sealed class SessionHost(
     {
         _ = awaiting.TryRemove(session, out _);
         bool admitted;
-        Session? previous;
+        List<Session> replaced;
         string refusal;
         lock (gate)
         {
-            admitted = admission.Admit(session, out previous, out refusal);
+            admitted = admission.Admit(session, out replaced, out refusal);
             if (admitted)
             {
                 connected = session;
@@ -403,7 +403,7 @@ internal sealed class SessionHost(
         }
 
         // Outside the lock, like every other Dispose here: the replaced session's exit calls OnSessionEnded.
-        if (previous is not null)
+        foreach (var previous in replaced)
         {
             Log.Write($"{session.Address} replaced the connection with {previous.Address}");
             previous.Dispose();

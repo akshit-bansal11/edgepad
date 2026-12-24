@@ -266,7 +266,7 @@ internal sealed class SessionHost(
     {
         Forget(session);
         bool admitted;
-        LinuxSession? replaced;
+        List<LinuxSession> replaced;
         string refusal;
         lock (gate)
         {
@@ -287,10 +287,10 @@ internal sealed class SessionHost(
         }
 
         // Outside the admission lock: the replaced session's exit calls OnSessionEnded.
-        if (replaced is not null)
+        foreach (var previous in replaced)
         {
-            Log.Write($"{session.Address} replaced the connection with {replaced.Address}");
-            replaced.Dispose();
+            Log.Write($"{session.Address} replaced the connection with {previous.Address}");
+            previous.Dispose();
         }
 
         return true;

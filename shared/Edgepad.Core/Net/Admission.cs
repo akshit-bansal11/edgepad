@@ -62,15 +62,15 @@ internal sealed class Admission<T>(Func<long>? clock = null)
         }
     }
 
-    /// <summary>Frees the guest's place and hands the guest back for the caller to end: the switch was turned off.</summary>
-    public T? EndGuest()
+    /// <summary>
+    /// The guest, for the caller to end because the switch was turned off; null with none. Its place is freed only
+    /// when it has ended (<see cref="Ended"/>), so a HangUp or a quit in between still reaches it.
+    /// </summary>
+    public T? GuestToEnd()
     {
         lock (gate)
         {
-            var ending = guest;
-            guest = null;
-            guestAddress = null;
-            return ending;
+            return guest;
         }
     }
 
@@ -142,19 +142,19 @@ internal sealed class Admission<T>(Func<long>? clock = null)
 
     /// <summary>
     /// The handshake's word that <paramref name="session"/> passed trust and the PIN. True makes it the connected
-    /// phone; <paramref name="replaced"/> is then the one it took over from, for the caller to end. False when it
+    /// phone; <paramref name="replaced"/> then holds every session it displaced, each for the caller to end. False when it
     /// is no longer a candidate (ended meanwhile, or Edgepad is quitting), or when its phone was itself just taken
     /// over from: checked again here and not only at accept, because a connection the displaced phone opened just
     /// before would otherwise be admitted now and take the laptop back. <paramref name="refusal"/> says which.
     /// <para>
     /// With <see cref="TakesGuest"/> on and another phone connected, true makes it the guest instead
-    /// (<see cref="IsGuest"/>), and <paramref name="replaced"/> is only an older session of that same guest. A second
+    /// (<see cref="IsGuest"/>), and <paramref name="replaced"/> holds only an older session of that same guest. A second
     /// guest is refused. The guest takes over from nobody, so no phone is refused for 30 s on its account.
     /// </para>
     /// </summary>
-    public bool Admit(T session, out T? replaced, out string refusal)
+    public bool Admit(T session, out List<T> replaced, out string refusal)
     {
-        replaced = null;
+        replaced = [];
         lock (gate)
         {
             if (closed || Refusing() || !candidates.Remove(session, out var address))
@@ -179,7 +179,11 @@ internal sealed class Admission<T>(Func<long>? clock = null)
                     return false;
                 }
 
-                replaced = guest;
+                if (guest is not null)
+                {
+                    replaced.Add(guest);
+                }
+
                 guest = session;
                 guestAddress = address;
                 refusal = "";
@@ -191,11 +195,17 @@ internal sealed class Admission<T>(Func<long>? clock = null)
                 handedOff[currentAddress!] = now() + (long)QuietAfterHandOff.TotalMilliseconds;
             }
 
-            replaced = current;
-            // The guest's phone coming back with no first phone connected, or with the switch off, stops being the guest.
-            if (Same(guestAddress, address))
+            if (current is not null)
             {
-                replaced ??= guest;
+                replaced.Add(current);
+            }
+
+            // The guest's phone coming back with no first phone connected, or with the switch off, stops being the
+            // guest. Its old session is handed back too, beside the first phone's: a session dropped from here and not
+            // ended would stay alive where no HangUp, HoldOff or forget could reach it.
+            if (guest is not null && Same(guestAddress, address))
+            {
+                replaced.Add(guest);
                 guest = null;
                 guestAddress = null;
             }

@@ -44,7 +44,7 @@ public sealed class AdmissionTests
         Assert.Equal(PhoneA, admission.CurrentAddress);
 
         Assert.True(admission.Admit(b, out var replaced, out _));
-        Assert.Same(a, replaced);
+        Assert.Equal([a], replaced);
         Assert.Equal(PhoneB, admission.CurrentAddress);
     }
 
@@ -78,7 +78,7 @@ public sealed class AdmissionTests
         admission.AddCandidate(second, PhoneA);
 
         Assert.True(admission.Admit(second, out var replaced, out _));
-        Assert.Same(first, replaced);
+        Assert.Equal([first], replaced);
         Assert.Null(admission.Refusal(PhoneA));
     }
 
@@ -91,7 +91,7 @@ public sealed class AdmissionTests
         Connect(PhoneB);
 
         Assert.False(admission.Admit(late, out var replaced, out var refusal));
-        Assert.Null(replaced);
+        Assert.Empty(replaced);
         Assert.Contains("took over", refusal, StringComparison.Ordinal);
         Assert.Equal(PhoneB, admission.CurrentAddress);
     }
@@ -235,7 +235,7 @@ public sealed class AdmissionTests
         admission.AddCandidate(b, PhoneB);
 
         Assert.True(admission.Admit(b, out var replaced, out _));
-        Assert.Same(a, replaced);
+        Assert.Equal([a], replaced);
         Assert.False(admission.IsGuest(b));
         Assert.NotNull(admission.Refusal(PhoneA));
     }
@@ -249,7 +249,7 @@ public sealed class AdmissionTests
         admission.AddCandidate(b, PhoneB);
 
         Assert.True(admission.Admit(b, out var replaced, out _));
-        Assert.Null(replaced);
+        Assert.Empty(replaced);
         Assert.True(admission.IsGuest(b));
         Assert.False(admission.IsGuest(a));
         Assert.Equal(PhoneA, admission.CurrentAddress);
@@ -265,7 +265,7 @@ public sealed class AdmissionTests
         admission.AddCandidate(again, PhoneA.ToLowerInvariant());
 
         Assert.True(admission.Admit(again, out var replaced, out _));
-        Assert.Same(a, replaced);
+        Assert.Equal([a], replaced);
         Assert.False(admission.IsGuest(again));
         Assert.True(admission.IsGuest(b));
     }
@@ -278,7 +278,7 @@ public sealed class AdmissionTests
         admission.AddCandidate(again, PhoneB);
 
         Assert.True(admission.Admit(again, out var replaced, out _));
-        Assert.Same(b, replaced);
+        Assert.Equal([b], replaced);
         Assert.True(admission.IsGuest(again));
         Assert.False(admission.Ended(b));
         Assert.True(admission.IsGuest(again));
@@ -292,7 +292,7 @@ public sealed class AdmissionTests
         admission.AddCandidate(c, PhoneC);
 
         Assert.False(admission.Admit(c, out var replaced, out var refusal));
-        Assert.Null(replaced);
+        Assert.Empty(replaced);
         Assert.Contains("player 2", refusal, StringComparison.Ordinal);
         Assert.True(admission.IsGuest(b));
         Assert.Equal(PhoneA, admission.CurrentAddress);
@@ -322,7 +322,7 @@ public sealed class AdmissionTests
         admission.AddCandidate(again, PhoneB);
 
         Assert.True(admission.Admit(again, out var replaced, out _));
-        Assert.Same(b, replaced);
+        Assert.Equal([b], replaced);
         Assert.False(admission.IsGuest(again));
         Assert.False(admission.IsGuest(b));
         Assert.Equal(PhoneB, admission.CurrentAddress);
@@ -350,14 +350,98 @@ public sealed class AdmissionTests
     }
 
     [Fact]
-    public void EndGuestFreesThePlaceAndHandsBackTheGuest()
+    public void TurningTheSwitchOffHandsBackTheGuestAndKeepsItUntilItEnded()
     {
         var (_, b) = Pair();
 
-        Assert.Same(b, admission.EndGuest());
-        Assert.False(admission.IsGuest(b));
-        Assert.Null(admission.EndGuest());
+        Assert.Same(b, admission.GuestToEnd());
+        // Still reachable until it has ended.
+        Assert.Equal([b], admission.Sessions(PhoneB));
         Assert.False(admission.Ended(b));
+    }
+
+    [Fact]
+    public void WithTheSwitchOffTheGuestsPhoneReconnectingEndsBothOldSessions()
+    {
+        var (a, b) = Pair();
+        admission.TakesGuest = () => false;
+        var again = new Session();
+        admission.AddCandidate(again, PhoneB);
+
+        Assert.True(admission.Admit(again, out var replaced, out _));
+        Assert.Equal([a, b], replaced);
+        Assert.False(admission.IsGuest(b));
+        Assert.Equal(PhoneB, admission.CurrentAddress);
+    }
+
+    [Fact]
+    public void ADisplacedSessionEndingLateClearsNothingNewer()
+    {
+        var (a, b) = Pair();
+        admission.TakesGuest = () => false;
+        var again = Connect(PhoneB);
+
+        Assert.False(admission.Ended(a));
+        Assert.False(admission.Ended(b));
+        Assert.Equal([again], admission.Sessions(PhoneB));
+        Assert.True(admission.Ended(again));
+    }
+
+    [Fact]
+    public void HangingUpTwiceBeforeAnySessionEndedStillHandsBackBothPhones()
+    {
+        var (a, b) = Pair();
+        admission.HangUp(TimeSpan.Zero);
+
+        Assert.Equal([a, b], admission.HoldOff());
+        Assert.Equal([a, b], admission.Close());
+    }
+
+    [Fact]
+    public void AGuestAdmittedAsTheSwitchGoesOffIsHandedBackByTheSwitch()
+    {
+        // The switch is set before the guest is asked for, so an admission either ran first and is found here, or
+        // reads the switch off and takes over as before.
+        var (_, b) = Pair();
+        admission.TakesGuest = () => false;
+
+        Assert.Same(b, admission.GuestToEnd());
+    }
+
+    [Fact]
+    public void AdmissionsAtOnceLoseNoSession()
+    {
+        var on = 0;
+        admission.TakesGuest = () => Interlocked.Increment(ref on) % 3 != 0;
+        string[] phones = [PhoneA, PhoneB, PhoneC];
+        Session[] sessions = [.. Enumerable.Range(0, 300).Select(_ => new Session())];
+        System.Collections.Concurrent.ConcurrentBag<Session> handedBack = [];
+
+        Parallel.For(0, sessions.Length, i =>
+        {
+            var phone = phones[i % phones.Length];
+            if (!admission.AddCandidate(sessions[i], phone))
+            {
+                handedBack.Add(sessions[i]);
+                return;
+            }
+
+            // A refused session is ended by its own handshake.
+            if (!admission.Admit(sessions[i], out var replaced, out _))
+            {
+                handedBack.Add(sessions[i]);
+            }
+
+            foreach (var old in replaced)
+            {
+                handedBack.Add(old);
+            }
+        });
+
+        var kept = admission.Close();
+        Assert.InRange(kept.Count, 1, 2);
+        Assert.Equal(sessions.Length, handedBack.Count + kept.Count);
+        Assert.Equal(sessions.Length, handedBack.Concat(kept).Distinct().Count());
     }
 
     private (Session First, Session Guest) Pair()
