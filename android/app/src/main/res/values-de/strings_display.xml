@@ -18,4 +18,6 @@
   <string name="display_share_failed">Der Bildschirm dieses Telefons konnte nicht geteilt werden</string>
   <string name="display_share_no_encoder">Dieses Telefon kann seinen Bildschirm nicht kodieren</string>
   <string name="display_share_notifications">Benachrichtigungen erlauben, um dieses Telefon zu teilen</string>
+  <string name="display_uses_title">Bildschirm dieses Telefons zeigen</string>
+  <string name="display_uses_body">Sendet den Bildschirm dieses Telefons an deinen Laptop, erst nachdem du die Taste antippst und die Android-Abfrage erlaubst, mit einer Benachrichtigung zum Beenden.</string>
 </resources>

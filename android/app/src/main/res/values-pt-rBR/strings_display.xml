@@ -18,4 +18,6 @@
   <string name="display_share_failed">Não foi possível compartilhar a tela deste telefone</string>
   <string name="display_share_no_encoder">Este telefone não consegue codificar a própria tela</string>
   <string name="display_share_notifications">Permita as notificações para compartilhar este telefone</string>
+  <string name="display_uses_title">Mostrar a tela deste telefone</string>
+  <string name="display_uses_body">Envia a tela deste telefone ao notebook, somente depois que você toca no botão e aceita o aviso do Android, com uma notificação para parar.</string>
 </resources>

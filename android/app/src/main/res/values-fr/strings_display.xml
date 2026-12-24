@@ -18,4 +18,6 @@
   <string name="display_share_failed">Impossible de partager l’écran de ce téléphone</string>
   <string name="display_share_no_encoder">Ce téléphone ne peut pas encoder son écran</string>
   <string name="display_share_notifications">Autorisez les notifications pour partager ce téléphone</string>
+  <string name="display_uses_title">Afficher l’écran de ce téléphone</string>
+  <string name="display_uses_body">Envoie l’écran de ce téléphone à votre ordinateur, seulement après que vous avez touché le bouton et accepté la demande d’Android, avec une notification pour arrêter.</string>
 </resources>

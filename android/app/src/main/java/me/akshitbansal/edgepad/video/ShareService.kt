@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
+import android.graphics.drawable.Icon
 import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.media.MediaFormat
@@ -157,7 +158,7 @@ class ShareService : Service() {
     private fun foreground(offer: Offer) {
         val name = getString(R.string.display_share_channel)
         val stop = action(STOP_ACTION)
-        val icon = android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_close)
+        val icon = Icon.createWithResource(this, R.drawable.ic_close)
         val builder =
             Notification
                 .Builder(this, CHANNEL)

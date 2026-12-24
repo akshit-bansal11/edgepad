@@ -18,4 +18,6 @@
   <string name="display_share_failed">Could not share this phone’s screen</string>
   <string name="display_share_no_encoder">This phone cannot encode its screen</string>
   <string name="display_share_notifications">Allow notifications to share this phone</string>
+  <string name="display_uses_title">Show this phone’s screen</string>
+  <string name="display_uses_body">Sends this phone’s screen to your laptop, only after you tap the button and allow Android’s prompt, with a notification that has Stop.</string>
 </resources>

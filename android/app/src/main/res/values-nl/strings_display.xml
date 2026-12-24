@@ -18,4 +18,6 @@
   <string name="display_share_failed">Kon het scherm van deze telefoon niet delen</string>
   <string name="display_share_no_encoder">Deze telefoon kan zijn scherm niet coderen</string>
   <string name="display_share_notifications">Sta meldingen toe om deze telefoon te delen</string>
+  <string name="display_uses_title">Het scherm van deze telefoon tonen</string>
+  <string name="display_uses_body">Stuurt het scherm van deze telefoon naar je laptop, alleen nadat je op de knop tikt en de vraag van Android toestaat, met een melding om te stoppen.</string>
 </resources>

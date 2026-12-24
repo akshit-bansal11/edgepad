@@ -18,4 +18,6 @@
   <string name="display_share_failed">تعذّرت مشاركة شاشة هذا الهاتف</string>
   <string name="display_share_no_encoder">لا يستطيع هذا الهاتف ترميز شاشته</string>
   <string name="display_share_notifications">اسمح بالإشعارات لمشاركة هذا الهاتف</string>
+  <string name="display_uses_title">عرض شاشة هذا الهاتف</string>
+  <string name="display_uses_body">يرسل شاشة هذا الهاتف إلى حاسوبك، فقط بعد أن تضغط الزر وتوافق على طلب Android، مع إشعار فيه زر الإيقاف.</string>
 </resources>

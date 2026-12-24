@@ -18,4 +18,6 @@
   <string name="display_share_failed">इस फ़ोन की स्क्रीन शेयर नहीं हो सकी</string>
   <string name="display_share_no_encoder">यह फ़ोन अपनी स्क्रीन एन्कोड नहीं कर सकता</string>
   <string name="display_share_notifications">यह फ़ोन शेयर करने के लिए सूचनाओं की अनुमति दें</string>
+  <string name="display_uses_title">इस फ़ोन की स्क्रीन दिखाना</string>
+  <string name="display_uses_body">इस फ़ोन की स्क्रीन आपके लैपटॉप पर भेजता है, केवल तब जब आप बटन दबाएँ और Android की अनुमति दें; सूचना में रोकने का बटन रहता है।</string>
 </resources>

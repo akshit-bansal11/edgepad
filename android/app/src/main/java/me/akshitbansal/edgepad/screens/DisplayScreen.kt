@@ -127,10 +127,11 @@ class DisplayScreen(
     private val share: TextView? =
         onShare?.let { tap -> ui.button(ui.string(R.string.display_share_phone), Ui.Style.FILLED) { tap() } }
 
-    private val label = Runnable {
-        val line = if (ShareService.running) R.string.display_share_stop else R.string.display_share_phone
-        share?.text = ui.string(line)
-    }
+    private val label =
+        Runnable {
+            val line = if (ShareService.running) R.string.display_share_stop else R.string.display_share_phone
+            share?.text = ui.string(line)
+        }
 
     val view: View =
         FrameLayout(ui.context).apply {

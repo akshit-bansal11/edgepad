@@ -18,4 +18,6 @@
   <string name="display_share_failed">无法共享这部手机的屏幕</string>
   <string name="display_share_no_encoder">这部手机无法编码自己的屏幕</string>
   <string name="display_share_notifications">请允许通知以共享这部手机</string>
+  <string name="display_uses_title">显示这部手机的屏幕</string>
+  <string name="display_uses_body">仅在您点按按钮并允许 Android 的提示后，才将这部手机的屏幕发送到笔记本，并显示带停止按钮的通知。</string>
 </resources>

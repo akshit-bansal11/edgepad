@@ -18,4 +18,6 @@
   <string name="display_share_failed">Не удалось показать экран этого телефона</string>
   <string name="display_share_no_encoder">Этот телефон не может кодировать свой экран</string>
   <string name="display_share_notifications">Разрешите уведомления, чтобы показать этот телефон</string>
+  <string name="display_uses_title">Показ экрана этого телефона</string>
+  <string name="display_uses_body">Передаёт экран этого телефона на ноутбук только после нажатия кнопки и разрешения в запросе Android; в уведомлении есть кнопка остановки.</string>
 </resources>

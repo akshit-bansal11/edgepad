@@ -18,4 +18,6 @@
   <string name="display_share_failed">Nie udało się udostępnić ekranu tego telefonu</string>
   <string name="display_share_no_encoder">Ten telefon nie może kodować swojego ekranu</string>
   <string name="display_share_notifications">Zezwól na powiadomienia, aby udostępnić ten telefon</string>
+  <string name="display_uses_title">Pokazywanie ekranu tego telefonu</string>
+  <string name="display_uses_body">Wysyła ekran tego telefonu na laptopa dopiero po dotknięciu przycisku i zgodzie w oknie Androida, z powiadomieniem pozwalającym zakończyć.</string>
 </resources>
