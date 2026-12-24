@@ -137,7 +137,8 @@ final class TransferPanel: NSObject {
 
     /// How a file ended, in words, for the few seconds the card stays.
     func finished(
-        _ line: String, name: String, failed: Bool, sending: Bool, cancelled: Bool, stopped: Bool = false, leftOut: Bool = false
+        _ line: String, name: String, failed: Bool, sending: Bool, cancelled: Bool, stopped: Bool = false,
+        leftOut: Bool = false
     ) {
         // Ended by a person's Stop, here or on the phone: no line, and an open card goes with the batch. A failure
         // already on it stays.
