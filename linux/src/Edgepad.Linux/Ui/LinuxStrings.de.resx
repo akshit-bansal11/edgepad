@@ -597,24 +597,6 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Menu_Transfers" xml:space="preserve">
     <value>Übertragungen</value>
   </data>
-  <data name="Xfer_PanelSending" xml:space="preserve">
-    <value>Wird an {0} gesendet</value>
-  </data>
-  <data name="Xfer_PanelReceiving" xml:space="preserve">
-    <value>Wird von {0} empfangen</value>
-  </data>
-  <data name="Xfer_PanelDetail" xml:space="preserve">
-    <value>{0} · {1} von {2} · {3}/s</value>
-  </data>
-  <data name="Xfer_PanelCount" xml:space="preserve">
-    <value>{0} · {1} von {2}</value>
-  </data>
-  <data name="Xfer_PanelSpeed" xml:space="preserve">
-    <value>{0} · {1}/s</value>
-  </data>
-  <data name="Xfer_PanelHeld" xml:space="preserve">
-    <value>{0} · Pausiert</value>
-  </data>
   <data name="Xfer_Pause" xml:space="preserve">
     <value>Pausieren</value>
   </data>
@@ -749,5 +731,38 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   </data>
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>Ordner öffnen</value>
+  </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>Empfangen</value>
+  </data>
+  <data name="Xfer_Sent" xml:space="preserve">
+    <value>Gesendet</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} von {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} von {1} · {2}/s</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>Pausiert · {0} von {1}</value>
+  </data>
+  <data name="Xfer_Receiving" xml:space="preserve">
+    <value>Wird empfangen</value>
+  </data>
+  <data name="Xfer_Sending" xml:space="preserve">
+    <value>Wird gesendet</value>
+  </data>
+  <data name="Xfer_ReceivingAt" xml:space="preserve">
+    <value>Empfange {0} von {1}</value>
+  </data>
+  <data name="Xfer_SendingAt" xml:space="preserve">
+    <value>Sende {0} von {1}</value>
+  </data>
+  <data name="Xfer_ReadReceiving" xml:space="preserve">
+    <value>{0} wird von {1} empfangen</value>
+  </data>
+  <data name="Xfer_ReadSending" xml:space="preserve">
+    <value>{0} wird an {1} gesendet</value>
   </data>
 </root>

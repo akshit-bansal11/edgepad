@@ -21,46 +21,75 @@ namespace Edgepad.Ui;
 /// </summary>
 internal static class TransferCardText
 {
-    public static string Title(TransferView view, string phone)
-    {
-        if (view.Folder.Length > 0)
-        {
-            return Say.MiddleTruncate(view.Folder);
-        }
-
-        return view.Several
-            ? Say.Format(LinuxStrings.Xfer_Files, view.Total.ToString("N0", CultureInfo.CurrentCulture))
-            : Say.Format(view.Sending ? LinuxStrings.Xfer_PanelSending : LinuxStrings.Xfer_PanelReceiving, phone);
-    }
-
-    /// <summary>"file · 2 of 5 · 4.2 MB/s"; the count only when the batch has more than one file, the speed only once it is known.</summary>
-    public static string Detail(TransferView view)
-    {
-        var file = Say.MiddleTruncate(view.Name);
-        if (view.Paused)
-        {
-            return Say.Format(LinuxStrings.Xfer_PanelHeld, file);
-        }
-
-        // Receiving has no file count: the running index is all there is to show.
-        var total = Math.Max(view.Total, view.Index);
-        var speed = view.BytesPerSecond > 0 ? ByteSize.Format((ulong)view.BytesPerSecond) : null;
-        var at = view.Index.ToString("N0", CultureInfo.CurrentCulture);
-        var of = total.ToString("N0", CultureInfo.CurrentCulture);
-        return (total > 1, speed) switch
-        {
-            (true, { } rate) => Say.Format(LinuxStrings.Xfer_PanelDetail, file, at, of, rate),
-            (true, null) => Say.Format(LinuxStrings.Xfer_PanelCount, file, at, of),
-            (false, { } rate) => Say.Format(LinuxStrings.Xfer_PanelSpeed, file, rate),
-            _ => file,
-        };
-    }
+    /// <summary>The sentence the screen reader hears while it runs: "Receiving holiday.mp4 from Pixel".</summary>
+    public static string Read(TransferView view, string phone) =>
+        Say.Format(view.Sending ? LinuxStrings.Xfer_ReadSending : LinuxStrings.Xfer_ReadReceiving, Say.MiddleTruncate(view.Name), phone);
 
     /// <summary>The line a finished batch leaves: "Not received: why" for the last failure, else what arrived.</summary>
     public static string Result(TransferView view) =>
         view.Failed.Count > 0
             ? Say.Format(view.Sending ? LinuxStrings.Xfer_NotSent : LinuxStrings.Xfer_NotReceived, Reason(view.Failed[^1].Why, view.Sending))
             : Say.Format(view.Sending ? LinuxStrings.Send_Sent : LinuxStrings.Balloon_FileReceived, Say.MiddleTruncate(view.Name));
+
+    /// <summary>The card's first line: the file in hand, and the same one, or the folder or "N files", once it is over.</summary>
+    public static string Name(TransferView view)
+    {
+        if (view.Phase == TransferPhase.Running)
+        {
+            return Say.MiddleTruncate(view.Name);
+        }
+
+        if (view.Folder.Length > 0)
+        {
+            return Say.MiddleTruncate(view.Folder);
+        }
+
+        var total = view.Done + view.Failed.Count;
+        if (total > 1)
+        {
+            return Say.Format(LinuxStrings.Xfer_Files, total.ToString("N0", CultureInfo.CurrentCulture));
+        }
+
+        return Say.MiddleTruncate(view.Done == 0 && view.Failed.Count == 1 ? view.Failed[0].Name : view.Name);
+    }
+
+    /// <summary>
+    /// The card's other line: the word, "2 of 5" when there are several, the figures once there are any, or "Paused" and
+    /// the figures; or what became of it. <paramref name="speed"/> is dropped first where the line does not fit.
+    /// </summary>
+    public static string Status(TransferView view, bool speed = true)
+    {
+        if (view.Phase != TransferPhase.Running)
+        {
+            return view.Failed.Count > 0 ? Result(view) : view.Sending ? LinuxStrings.Xfer_Sent : LinuxStrings.Xfer_Received;
+        }
+
+        var known = view is { Sent: > 0, Size: > 0 };
+        if (view.Paused && known)
+        {
+            return Say.Format(LinuxStrings.Xfer_BytesPaused, ByteSize.Format((ulong)view.Sent), ByteSize.Format((ulong)view.Size));
+        }
+
+        // Receiving has no total, so its running index stands in.
+        var total = Math.Max(view.Total, view.Index);
+        var word = total > 1
+            ? Say.Format(
+                view.Sending ? LinuxStrings.Xfer_SendingAt : LinuxStrings.Xfer_ReceivingAt,
+                view.Index.ToString("N0", CultureInfo.CurrentCulture),
+                total.ToString("N0", CultureInfo.CurrentCulture))
+            : view.Sending ? LinuxStrings.Xfer_Sending : LinuxStrings.Xfer_Receiving;
+        if (!known)
+        {
+            return word;
+        }
+
+        var sent = ByteSize.Format((ulong)view.Sent);
+        var size = ByteSize.Format((ulong)view.Size);
+        var figures = speed && view.BytesPerSecond > 0
+            ? Say.Format(LinuxStrings.Xfer_BytesSpeed, sent, size, ByteSize.Format((ulong)view.BytesPerSecond))
+            : Say.Format(LinuxStrings.Xfer_Bytes, sent, size);
+        return $"{word} \u00B7 {figures}";
+    }
 
     /// <summary>A card the owner closed comes back when its batch ends with a failure, so the reason is read.</summary>
     public static bool ShowsAfterClose(TransferView view) => view.Phase == TransferPhase.Finished && view.Failed.Count > 0;
@@ -92,7 +121,7 @@ internal static class TransferCardText
 
 /// <summary>
 /// The card for a file moving to or from the phone, as on the Mac: small, borderless, always on top, bottom-right of the
-/// primary screen's work area, never takes focus. Title, file line, a 4 px bar, and Pause or Resume, Stop and Close. Close
+/// primary screen's work area, never takes focus. The name, a 4 px bar, the status with Pause or Resume and Stop or Open folder beside it, and Close. Close
 /// only hides it, the transfer goes on, and the tray's Transfers row brings it back. A failure says why and stays until
 /// Close or the next transfer. UI thread only; the feed's changes are posted here.
 /// </summary>
@@ -242,13 +271,28 @@ internal sealed class TransferCard
 
         var finished = view.Phase == TransferPhase.Finished;
         var failed = finished && view.Failed.Count > 0;
-        title.Text = finished ? TransferCardText.Result(view) : TransferCardText.Title(view, phone);
-        detail.Text = finished ? "" : TransferCardText.Detail(view);
-        detail.IsVisible = !finished;
+        var opens = finished && !view.Sending && view.Done > 0 && LinuxTransfers.Target() is not null;
+        title.Text = TransferCardText.Name(view);
+        detail.Text = TransferCardText.Status(view) + (opens ? " \u00B7" : "");
+        if (!finished)
+        {
+            // The speed goes first where the line would not fit.
+            detail.Measure(Size.Infinity);
+            if (detail.DesiredSize.Width > Width - 56)
+            {
+                detail.Text = TransferCardText.Status(view, speed: false);
+            }
+        }
+
+        // The reader hears the whole sentence, the file and what became of it.
+        AutomationProperties.SetName(
+            title, finished ? TransferCardText.Result(view) : $"{TransferCardText.Read(view, phone)}. {TransferCardText.Status(view)}");
         if (openButton is not null)
         {
-            openButton.IsVisible = finished && !view.Sending && view.Done > 0 && LinuxTransfers.Target() is not null;
+            openButton.IsVisible = opens;
         }
+
+        bar.IsVisible = !finished;
 
         pauseButton.IsVisible = !finished;
         stopButton.IsVisible = !finished;
@@ -320,11 +364,13 @@ internal sealed class TransferCard
     {
         var look = Look.Current;
         title = look.Text("", 13, FontWeight.SemiBold);
-        title.TextWrapping = TextWrapping.NoWrap;
+        title.TextWrapping = TextWrapping.Wrap;
+        title.MaxLines = 2;
         title.TextTrimming = TextTrimming.CharacterEllipsis;
         detail = look.Text("", 11, dim: true);
-        detail.TextWrapping = TextWrapping.NoWrap;
-        detail.TextTrimming = TextTrimming.CharacterEllipsis;
+        detail.TextWrapping = TextWrapping.Wrap;
+        detail.VerticalAlignment = VerticalAlignment.Center;
+        detail.Margin = new Thickness(0, 0, 4, 0);
 
         pauseButton = IconButton(look, LinuxStrings.Xfer_Pause, Glyph(PauseGlyph, look.Ink, stroke: false), () =>
         {
@@ -342,32 +388,28 @@ internal sealed class TransferCard
         bar = new Grid
         {
             Height = 4,
-            Margin = new Thickness(14, 0, 14, 14),
+            Margin = new Thickness(0),
             ColumnDefinitions = [new ColumnDefinition(0, GridUnitType.Star), new ColumnDefinition(1, GridUnitType.Star)],
         };
         bar.Children.Add(new Border { Background = look.Line, CornerRadius = new CornerRadius(2) });
         bar.Children.Add(fill);
         Grid.SetColumnSpan(bar.Children[0], 2);
 
-        openButton = new Button
-        {
-            Content = LinuxStrings.Xfer_OpenFolder,
-            Padding = new Thickness(0),
-            MinHeight = 24,
-            Background = Brushes.Transparent,
-            BorderThickness = new Thickness(0),
-            Foreground = look.Accent,
-            FontSize = 12,
-            FontWeight = FontWeight.SemiBold,
-            IsVisible = false,
-        };
-        openButton.Click += (_, _) => OpenFolder();
-        var lines = new StackPanel { Margin = new Thickness(0, 14, 8, 8), Spacing = 2, VerticalAlignment = VerticalAlignment.Center, Children = { title, detail, openButton } };
+        openButton = Link(look, OpenFolder);
+        openButton.Content = LinuxStrings.Xfer_OpenFolder;
+        openButton.IsVisible = false;
+
+        // A link that does not fit beside the status goes under it.
+        var line = new WrapPanel { Children = { detail, openButton } };
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 2, Margin = new Thickness(0, 8, 8, 0), VerticalAlignment = VerticalAlignment.Top, Children = { pauseButton, stopButton, close } };
+        title.Margin = new Thickness(0, 14, 8, 0);
+
+        // The status and the bar run under the buttons, the bar to the close button's edge.
+        var under = new StackPanel { Margin = new Thickness(0, 2, 8, 14), Spacing = 4, Children = { line, bar } };
         var grid = new Grid
         {
             ColumnDefinitions = [new ColumnDefinition(GridLength.Auto), new ColumnDefinition(1, GridUnitType.Star), new ColumnDefinition(GridLength.Auto)],
-            RowDefinitions = [new RowDefinition(1, GridUnitType.Star), new RowDefinition(GridLength.Auto)],
+            RowDefinitions = [new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Auto)],
         };
         if (Mark() is { } mark)
         {
@@ -375,13 +417,14 @@ internal sealed class TransferCard
             grid.Children.Add(mark);
         }
 
-        Grid.SetColumn(lines, 1);
+        Grid.SetColumn(title, 1);
         Grid.SetColumn(buttons, 2);
-        Grid.SetRow(bar, 1);
-        Grid.SetColumnSpan(bar, 3);
-        grid.Children.Add(lines);
+        Grid.SetRow(under, 1);
+        Grid.SetColumn(under, 1);
+        Grid.SetColumnSpan(under, 2);
+        grid.Children.Add(title);
         grid.Children.Add(buttons);
-        grid.Children.Add(bar);
+        grid.Children.Add(under);
 
         var card = new Window
         {
@@ -459,6 +502,23 @@ internal sealed class TransferCard
         StrokeThickness = 1.6,
         StrokeLineCap = PenLineCap.Round,
     };
+
+    private static Button Link(Look look, Action click)
+    {
+        var button = new Button
+        {
+            Padding = new Thickness(0),
+            MinHeight = 24,
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Foreground = look.Accent,
+            FontSize = 12,
+            FontWeight = FontWeight.SemiBold,
+            VerticalContentAlignment = VerticalAlignment.Center,
+        };
+        button.Click += (_, _) => click();
+        return button;
+    }
 
     private static Button IconButton(Look look, string label, Control glyph, Action click)
     {

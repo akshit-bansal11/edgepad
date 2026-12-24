@@ -258,9 +258,6 @@
   <data name="Note_NotUpdated" xml:space="preserve">
     <value>Edgepad güncellenmedi</value>
   </data>
-  <data name="Status_Received" xml:space="preserve">
-    <value>{0}, Downloads/Edgepad içine alındı</value>
-  </data>
   <data name="Status_FoldersNeedBoth" xml:space="preserve">
     <value>Alt klasörler için iki cihazda da Edgepad 5.5 gerekir.</value>
   </data>
@@ -275,33 +272,6 @@
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Güvenilen telefonlar unutuldu; {0} saniye sonra yenisi için hazır</value>
-  </data>
-  <data name="Xfer_Sent" xml:space="preserve">
-    <value>{0} telefona gönderildi</value>
-  </data>
-  <data name="Xfer_Sending" xml:space="preserve">
-    <value>{0} gönderiliyor</value>
-  </data>
-  <data name="Xfer_BadHash" xml:space="preserve">
-    <value>{0} telefona bozuk ulaştı; yeniden gönderin</value>
-  </data>
-  <data name="Xfer_Rejected" xml:space="preserve">
-    <value>Telefon {0} dosyasını kabul etmedi</value>
-  </data>
-  <data name="Xfer_WriteFailed" xml:space="preserve">
-    <value>{0} okunamadı veya kaydedilemedi</value>
-  </data>
-  <data name="Xfer_Cancelled" xml:space="preserve">
-    <value>{0} gönderimi iptal edildi</value>
-  </data>
-  <data name="Xfer_Busy" xml:space="preserve">
-    <value>Telefon zaten bir dosya alıyor; bittikten sonra {0} dosyasını yeniden gönderin</value>
-  </data>
-  <data name="Xfer_TimedOut" xml:space="preserve">
-    <value>{0} gönderilirken telefon yanıt vermedi</value>
-  </data>
-  <data name="Xfer_SessionEnded" xml:space="preserve">
-    <value>{0} gönderilmeden önce telefonun bağlantısı kesildi</value>
   </data>
   <data name="Alert_MajorTitle" xml:space="preserve">
     <value>Edgepad {0} için telefon uygulamasının da güncellenmesi gerekiyor.</value>
@@ -761,24 +731,6 @@
   <data name="Menu_Transfers" xml:space="preserve">
     <value>Aktarımlar</value>
   </data>
-  <data name="Xfer_PanelSending" xml:space="preserve">
-    <value>{0} telefona gönderiliyor</value>
-  </data>
-  <data name="Xfer_PanelReceiving" xml:space="preserve">
-    <value>{0} telefondan alınıyor</value>
-  </data>
-  <data name="Xfer_PanelDetail" xml:space="preserve">
-    <value>{0} · {2} içinden {1} · {3}/sn</value>
-  </data>
-  <data name="Xfer_PanelCount" xml:space="preserve">
-    <value>{0} · {2} içinden {1}</value>
-  </data>
-  <data name="Xfer_PanelSpeed" xml:space="preserve">
-    <value>{0} · {1}/sn</value>
-  </data>
-  <data name="Xfer_PanelHeld" xml:space="preserve">
-    <value>{0} · Duraklatıldı</value>
-  </data>
   <data name="Xfer_Pause" xml:space="preserve">
     <value>Duraklat</value>
   </data>
@@ -898,5 +850,53 @@
   </data>
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>Klasörü aç</value>
+  </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>Alındı</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{1} içinden {0}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{1} içinden {0} · {2}/sn</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>Duraklatıldı · {1} içinden {0}</value>
+  </data>
+  <data name="Xfer_SentWord" xml:space="preserve">
+    <value>Gönderildi</value>
+  </data>
+  <data name="Xfer_NotSent" xml:space="preserve">
+    <value>Gönderilemedi: {0}</value>
+  </data>
+  <data name="Xfer_ReasonRejectedPhone" xml:space="preserve">
+    <value>telefon kabul edemedi</value>
+  </data>
+  <data name="Xfer_ReasonBusy" xml:space="preserve">
+    <value>telefon başka bir dosyayla meşguldü</value>
+  </data>
+  <data name="Xfer_ReasonUnreadable" xml:space="preserve">
+    <value>bu bilgisayar okuyamadı</value>
+  </data>
+  <data name="Xfer_ReasonNotSent" xml:space="preserve">
+    <value>gönderilmedi</value>
+  </data>
+  <data name="Xfer_Receiving" xml:space="preserve">
+    <value>Alınıyor</value>
+  </data>
+  <data name="Xfer_Sending" xml:space="preserve">
+    <value>Gönderiliyor</value>
+  </data>
+  <data name="Xfer_ReceivingAt" xml:space="preserve">
+    <value>Alınıyor {0} / {1}</value>
+  </data>
+  <data name="Xfer_SendingAt" xml:space="preserve">
+    <value>Gönderiliyor {0} / {1}</value>
+  </data>
+  <data name="Xfer_ReadReceiving" xml:space="preserve">
+    <value>{1} cihazından {0} alınıyor</value>
+  </data>
+  <data name="Xfer_ReadSending" xml:space="preserve">
+    <value>{1} cihazına {0} gönderiliyor</value>
   </data>
 </root>

@@ -258,9 +258,6 @@
   <data name="Note_NotUpdated" xml:space="preserve">
     <value>Edgepad 未更新</value>
   </data>
-  <data name="Status_Received" xml:space="preserve">
-    <value>已在 Downloads/Edgepad 中收到 {0}</value>
-  </data>
   <data name="Status_FoldersNeedBoth" xml:space="preserve">
     <value>子文件夹需要两台设备都使用 Edgepad 5.5。</value>
   </data>
@@ -275,33 +272,6 @@
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>已忘记受信任的手机；{0} 秒后可连接新手机</value>
-  </data>
-  <data name="Xfer_Sent" xml:space="preserve">
-    <value>已将 {0} 发送到手机</value>
-  </data>
-  <data name="Xfer_Sending" xml:space="preserve">
-    <value>正在发送 {0}</value>
-  </data>
-  <data name="Xfer_BadHash" xml:space="preserve">
-    <value>{0} 到达手机时已损坏；请重新发送</value>
-  </data>
-  <data name="Xfer_Rejected" xml:space="preserve">
-    <value>手机未接收 {0}</value>
-  </data>
-  <data name="Xfer_WriteFailed" xml:space="preserve">
-    <value>无法读取或保存 {0}</value>
-  </data>
-  <data name="Xfer_Cancelled" xml:space="preserve">
-    <value>已取消发送 {0}</value>
-  </data>
-  <data name="Xfer_Busy" xml:space="preserve">
-    <value>手机正在接收另一个文件；请在其完成后再次发送 {0}</value>
-  </data>
-  <data name="Xfer_TimedOut" xml:space="preserve">
-    <value>发送 {0} 时手机没有响应</value>
-  </data>
-  <data name="Xfer_SessionEnded" xml:space="preserve">
-    <value>在发送 {0} 之前手机已断开连接</value>
   </data>
   <data name="Alert_MajorTitle" xml:space="preserve">
     <value>Edgepad {0} 还需要同时更新手机应用。</value>
@@ -761,24 +731,6 @@
   <data name="Menu_Transfers" xml:space="preserve">
     <value>传输</value>
   </data>
-  <data name="Xfer_PanelSending" xml:space="preserve">
-    <value>正在发送到 {0}</value>
-  </data>
-  <data name="Xfer_PanelReceiving" xml:space="preserve">
-    <value>正在从 {0} 接收</value>
-  </data>
-  <data name="Xfer_PanelDetail" xml:space="preserve">
-    <value>{0} · {1} / {2} · {3}/秒</value>
-  </data>
-  <data name="Xfer_PanelCount" xml:space="preserve">
-    <value>{0} · {1} / {2}</value>
-  </data>
-  <data name="Xfer_PanelSpeed" xml:space="preserve">
-    <value>{0} · {1}/秒</value>
-  </data>
-  <data name="Xfer_PanelHeld" xml:space="preserve">
-    <value>{0} · 已暂停</value>
-  </data>
   <data name="Xfer_Pause" xml:space="preserve">
     <value>暂停</value>
   </data>
@@ -898,5 +850,53 @@
   </data>
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>打开文件夹</value>
+  </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>已接收</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} / {1} · {2}/秒</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>已暂停 · {0} / {1}</value>
+  </data>
+  <data name="Xfer_SentWord" xml:space="preserve">
+    <value>已发送</value>
+  </data>
+  <data name="Xfer_NotSent" xml:space="preserve">
+    <value>未发送：{0}</value>
+  </data>
+  <data name="Xfer_ReasonRejectedPhone" xml:space="preserve">
+    <value>手机无法接收</value>
+  </data>
+  <data name="Xfer_ReasonBusy" xml:space="preserve">
+    <value>手机正在处理另一个文件</value>
+  </data>
+  <data name="Xfer_ReasonUnreadable" xml:space="preserve">
+    <value>这台电脑无法读取它</value>
+  </data>
+  <data name="Xfer_ReasonNotSent" xml:space="preserve">
+    <value>未发送</value>
+  </data>
+  <data name="Xfer_Receiving" xml:space="preserve">
+    <value>正在接收</value>
+  </data>
+  <data name="Xfer_Sending" xml:space="preserve">
+    <value>正在发送</value>
+  </data>
+  <data name="Xfer_ReceivingAt" xml:space="preserve">
+    <value>正在接收 {0}/{1}</value>
+  </data>
+  <data name="Xfer_SendingAt" xml:space="preserve">
+    <value>正在发送 {0}/{1}</value>
+  </data>
+  <data name="Xfer_ReadReceiving" xml:space="preserve">
+    <value>正在从 {1} 接收 {0}</value>
+  </data>
+  <data name="Xfer_ReadSending" xml:space="preserve">
+    <value>正在向 {1} 发送 {0}</value>
   </data>
 </root>

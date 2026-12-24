@@ -74,7 +74,7 @@ public sealed class DesignGallery
 
     private static void Shoot(string folder)
     {
-        var running = new TransferView(TransferPhase.Running, true, 2, 5, "holiday-photos-final.zip", 37, 100, 4194304, 1, [], 0, false);
+        var running = new TransferView(TransferPhase.Running, false, 2, 5, "holiday-photos-final.zip", 37, 100, 4194304, 1, [], 0, false);
         var sent = new TransferView(TransferPhase.Finished, true, 1, 1, "holiday.mp4", 0, 0, 0, 1, [], 0, false);
         var longName = "edgepad-bench-d0121082-l2p-10mb-3-holiday-photos-from-the-long-weekend-final.bin";
         var failed = new TransferView(
@@ -91,12 +91,33 @@ public sealed class DesignGallery
                 Target = () => new OpenTarget(Path.GetTempPath(), false),
                 Dpi = dpi,
             };
-            Save(folder, $"toast-run-{percent}", toast, running);
-            Save(folder, $"toast-paused-{percent}", toast, running with { Paused = true });
+            foreach (var (mode, colours) in new[] { ("light", Palette.Light), ("dark", Palette.Dark) })
+            {
+                toast.Colours = colours;
+                Save(folder, $"toast-{mode}-run-{percent}", toast, running with { Total = 1, Index = 1 });
+                Save(folder, $"toast-{mode}-paused-{percent}", toast, running with { Total = 1, Index = 1, Paused = true });
+                Save(folder, $"toast-{mode}-starting-{percent}", toast, running with { Total = 1, Index = 1, Sent = 0, BytesPerSecond = 0 });
+                Save(folder, $"toast-{mode}-several-run-{percent}", toast, running);
+                Save(folder, $"toast-{mode}-received-{percent}", toast, sent with { Sending = false });
+            }
+
+            toast.Colours = Palette.Light;
             Save(folder, $"toast-sent-{percent}", toast, sent);
             Save(folder, $"toast-received-{percent}", toast, sent with { Sending = false });
             Save(folder, $"toast-long-{percent}", toast, sent with { Name = longName, Sending = false });
             Save(folder, $"toast-failed-{percent}", toast, failed);
+            Save(folder, $"toast-several-{percent}", toast, sent with { Sending = false, Total = 3, Index = 3, Done = 3 });
+            var culture = System.Globalization.CultureInfo.CurrentUICulture;
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("de");
+            try
+            {
+                Save(folder, $"toast-german-{percent}", toast, failed with { Failed = [new TransferFailed("holiday.mp4", TransferFailure.Refused)] });
+            }
+            finally
+            {
+                System.Globalization.CultureInfo.CurrentUICulture = culture;
+            }
+
         }
     }
 

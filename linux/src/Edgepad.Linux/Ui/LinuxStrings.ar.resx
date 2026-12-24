@@ -597,24 +597,6 @@
   <data name="Menu_Transfers" xml:space="preserve">
     <value>عمليات النقل</value>
   </data>
-  <data name="Xfer_PanelSending" xml:space="preserve">
-    <value>جارٍ الإرسال إلى {0}</value>
-  </data>
-  <data name="Xfer_PanelReceiving" xml:space="preserve">
-    <value>جارٍ الاستلام من {0}</value>
-  </data>
-  <data name="Xfer_PanelDetail" xml:space="preserve">
-    <value>{0} · {1} من {2} · {3}/ث</value>
-  </data>
-  <data name="Xfer_PanelCount" xml:space="preserve">
-    <value>{0} · {1} من {2}</value>
-  </data>
-  <data name="Xfer_PanelSpeed" xml:space="preserve">
-    <value>{0} · {1}/ث</value>
-  </data>
-  <data name="Xfer_PanelHeld" xml:space="preserve">
-    <value>{0} · متوقف مؤقتاً</value>
-  </data>
   <data name="Xfer_Pause" xml:space="preserve">
     <value>إيقاف مؤقت</value>
   </data>
@@ -749,5 +731,38 @@
   </data>
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>فتح المجلد</value>
+  </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>تم الاستلام</value>
+  </data>
+  <data name="Xfer_Sent" xml:space="preserve">
+    <value>تم الإرسال</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} من {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} من {1} · {2}/ث</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>متوقف مؤقتاً · {0} من {1}</value>
+  </data>
+  <data name="Xfer_Receiving" xml:space="preserve">
+    <value>جارٍ الاستلام</value>
+  </data>
+  <data name="Xfer_Sending" xml:space="preserve">
+    <value>جارٍ الإرسال</value>
+  </data>
+  <data name="Xfer_ReceivingAt" xml:space="preserve">
+    <value>جارٍ استلام {0} من {1}</value>
+  </data>
+  <data name="Xfer_SendingAt" xml:space="preserve">
+    <value>جارٍ إرسال {0} من {1}</value>
+  </data>
+  <data name="Xfer_ReadReceiving" xml:space="preserve">
+    <value>جارٍ استلام {0} من {1}</value>
+  </data>
+  <data name="Xfer_ReadSending" xml:space="preserve">
+    <value>جارٍ إرسال {0} إلى {1}</value>
   </data>
 </root>

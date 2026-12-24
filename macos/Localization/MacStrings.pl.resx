@@ -258,9 +258,6 @@
   <data name="Note_NotUpdated" xml:space="preserve">
     <value>Nie zaktualizowano Edgepada</value>
   </data>
-  <data name="Status_Received" xml:space="preserve">
-    <value>Odebrano {0} w Downloads/Edgepad</value>
-  </data>
   <data name="Status_FoldersNeedBoth" xml:space="preserve">
     <value>Podfoldery wymagają Edgepad 5.5 na obu urządzeniach.</value>
   </data>
@@ -275,33 +272,6 @@
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Zapomniano zaufane telefony; gotowe na nowy za {0} s</value>
-  </data>
-  <data name="Xfer_Sent" xml:space="preserve">
-    <value>Wysłano {0} na telefon</value>
-  </data>
-  <data name="Xfer_Sending" xml:space="preserve">
-    <value>Wysyłanie {0}</value>
-  </data>
-  <data name="Xfer_BadHash" xml:space="preserve">
-    <value>{0} dotarł na telefon uszkodzony; wyślij go ponownie</value>
-  </data>
-  <data name="Xfer_Rejected" xml:space="preserve">
-    <value>Telefon nie przyjął {0}</value>
-  </data>
-  <data name="Xfer_WriteFailed" xml:space="preserve">
-    <value>Nie udało się odczytać ani zapisać {0}</value>
-  </data>
-  <data name="Xfer_Cancelled" xml:space="preserve">
-    <value>Anulowano wysyłanie {0}</value>
-  </data>
-  <data name="Xfer_Busy" xml:space="preserve">
-    <value>Telefon już odbiera plik; wyślij {0} ponownie po jego zakończeniu</value>
-  </data>
-  <data name="Xfer_TimedOut" xml:space="preserve">
-    <value>Telefon nie odpowiedział podczas wysyłania {0}</value>
-  </data>
-  <data name="Xfer_SessionEnded" xml:space="preserve">
-    <value>Telefon rozłączył się, zanim wysłano {0}</value>
   </data>
   <data name="Alert_MajorTitle" xml:space="preserve">
     <value>Edgepad {0} wymaga też aktualizacji aplikacji na telefonie.</value>
@@ -761,24 +731,6 @@
   <data name="Menu_Transfers" xml:space="preserve">
     <value>Transfery</value>
   </data>
-  <data name="Xfer_PanelSending" xml:space="preserve">
-    <value>Wysyłanie do {0}</value>
-  </data>
-  <data name="Xfer_PanelReceiving" xml:space="preserve">
-    <value>Odbieranie od {0}</value>
-  </data>
-  <data name="Xfer_PanelDetail" xml:space="preserve">
-    <value>{0} · {1} z {2} · {3}/s</value>
-  </data>
-  <data name="Xfer_PanelCount" xml:space="preserve">
-    <value>{0} · {1} z {2}</value>
-  </data>
-  <data name="Xfer_PanelSpeed" xml:space="preserve">
-    <value>{0} · {1}/s</value>
-  </data>
-  <data name="Xfer_PanelHeld" xml:space="preserve">
-    <value>{0} · Wstrzymano</value>
-  </data>
   <data name="Xfer_Pause" xml:space="preserve">
     <value>Wstrzymaj</value>
   </data>
@@ -898,5 +850,53 @@
   </data>
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>Otwórz folder</value>
+  </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>Odebrano</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} z {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} z {1} · {2}/s</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>Wstrzymano · {0} z {1}</value>
+  </data>
+  <data name="Xfer_SentWord" xml:space="preserve">
+    <value>Wysłano</value>
+  </data>
+  <data name="Xfer_NotSent" xml:space="preserve">
+    <value>Nie wysłano: {0}</value>
+  </data>
+  <data name="Xfer_ReasonRejectedPhone" xml:space="preserve">
+    <value>telefon nie mógł go przyjąć</value>
+  </data>
+  <data name="Xfer_ReasonBusy" xml:space="preserve">
+    <value>telefon był zajęty innym plikiem</value>
+  </data>
+  <data name="Xfer_ReasonUnreadable" xml:space="preserve">
+    <value>ten laptop nie mógł go odczytać</value>
+  </data>
+  <data name="Xfer_ReasonNotSent" xml:space="preserve">
+    <value>nie został wysłany</value>
+  </data>
+  <data name="Xfer_Receiving" xml:space="preserve">
+    <value>Odbieranie</value>
+  </data>
+  <data name="Xfer_Sending" xml:space="preserve">
+    <value>Wysyłanie</value>
+  </data>
+  <data name="Xfer_ReceivingAt" xml:space="preserve">
+    <value>Odbieranie {0} z {1}</value>
+  </data>
+  <data name="Xfer_SendingAt" xml:space="preserve">
+    <value>Wysyłanie {0} z {1}</value>
+  </data>
+  <data name="Xfer_ReadReceiving" xml:space="preserve">
+    <value>Odbieranie {0} z {1}</value>
+  </data>
+  <data name="Xfer_ReadSending" xml:space="preserve">
+    <value>Wysyłanie {0} do {1}</value>
   </data>
 </root>

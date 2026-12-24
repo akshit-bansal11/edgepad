@@ -258,9 +258,6 @@
   <data name="Note_NotUpdated" xml:space="preserve">
     <value>لم يتم تحديث Edgepad</value>
   </data>
-  <data name="Status_Received" xml:space="preserve">
-    <value>تم استلام {0} في Downloads/Edgepad</value>
-  </data>
   <data name="Status_FoldersNeedBoth" xml:space="preserve">
     <value>المجلدات الفرعية تتطلب Edgepad 5.5 على الجهازين.</value>
   </data>
@@ -275,33 +272,6 @@
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>تم نسيان الهواتف الموثوقة؛ جاهز لهاتف جديد خلال {0} ثانية</value>
-  </data>
-  <data name="Xfer_Sent" xml:space="preserve">
-    <value>تم إرسال {0} إلى الهاتف</value>
-  </data>
-  <data name="Xfer_Sending" xml:space="preserve">
-    <value>جارٍ إرسال {0}</value>
-  </data>
-  <data name="Xfer_BadHash" xml:space="preserve">
-    <value>وصل {0} تالفًا إلى الهاتف؛ أرسله مرة أخرى</value>
-  </data>
-  <data name="Xfer_Rejected" xml:space="preserve">
-    <value>لم يقبل الهاتف {0}</value>
-  </data>
-  <data name="Xfer_WriteFailed" xml:space="preserve">
-    <value>تعذّرت قراءة {0} أو حفظه</value>
-  </data>
-  <data name="Xfer_Cancelled" xml:space="preserve">
-    <value>تم إلغاء إرسال {0}</value>
-  </data>
-  <data name="Xfer_Busy" xml:space="preserve">
-    <value>الهاتف يستقبل ملفًا بالفعل؛ أعد إرسال {0} بعد انتهائه</value>
-  </data>
-  <data name="Xfer_TimedOut" xml:space="preserve">
-    <value>لم يستجب الهاتف أثناء إرسال {0}</value>
-  </data>
-  <data name="Xfer_SessionEnded" xml:space="preserve">
-    <value>انقطع اتصال الهاتف قبل إرسال {0}</value>
   </data>
   <data name="Alert_MajorTitle" xml:space="preserve">
     <value>يحتاج Edgepad {0} إلى تحديث تطبيق الهاتف أيضًا.</value>
@@ -761,24 +731,6 @@
   <data name="Menu_Transfers" xml:space="preserve">
     <value>عمليات النقل</value>
   </data>
-  <data name="Xfer_PanelSending" xml:space="preserve">
-    <value>جارٍ الإرسال إلى {0}</value>
-  </data>
-  <data name="Xfer_PanelReceiving" xml:space="preserve">
-    <value>جارٍ الاستلام من {0}</value>
-  </data>
-  <data name="Xfer_PanelDetail" xml:space="preserve">
-    <value>{0} · {1} من {2} · {3}/ث</value>
-  </data>
-  <data name="Xfer_PanelCount" xml:space="preserve">
-    <value>{0} · {1} من {2}</value>
-  </data>
-  <data name="Xfer_PanelSpeed" xml:space="preserve">
-    <value>{0} · {1}/ث</value>
-  </data>
-  <data name="Xfer_PanelHeld" xml:space="preserve">
-    <value>{0} · متوقف مؤقتاً</value>
-  </data>
   <data name="Xfer_Pause" xml:space="preserve">
     <value>إيقاف مؤقت</value>
   </data>
@@ -898,5 +850,53 @@
   </data>
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>فتح المجلد</value>
+  </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>تم الاستلام</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} من {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} من {1} · {2}/ث</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>متوقف مؤقتاً · {0} من {1}</value>
+  </data>
+  <data name="Xfer_SentWord" xml:space="preserve">
+    <value>تم الإرسال</value>
+  </data>
+  <data name="Xfer_NotSent" xml:space="preserve">
+    <value>لم يُرسل: {0}</value>
+  </data>
+  <data name="Xfer_ReasonRejectedPhone" xml:space="preserve">
+    <value>لم يتمكن الهاتف من استقباله</value>
+  </data>
+  <data name="Xfer_ReasonBusy" xml:space="preserve">
+    <value>الهاتف مشغول بملف آخر</value>
+  </data>
+  <data name="Xfer_ReasonUnreadable" xml:space="preserve">
+    <value>لم يتمكن هذا الحاسوب من قراءته</value>
+  </data>
+  <data name="Xfer_ReasonNotSent" xml:space="preserve">
+    <value>لم يُرسل</value>
+  </data>
+  <data name="Xfer_Receiving" xml:space="preserve">
+    <value>جارٍ الاستلام</value>
+  </data>
+  <data name="Xfer_Sending" xml:space="preserve">
+    <value>جارٍ الإرسال</value>
+  </data>
+  <data name="Xfer_ReceivingAt" xml:space="preserve">
+    <value>جارٍ استلام {0} من {1}</value>
+  </data>
+  <data name="Xfer_SendingAt" xml:space="preserve">
+    <value>جارٍ إرسال {0} من {1}</value>
+  </data>
+  <data name="Xfer_ReadReceiving" xml:space="preserve">
+    <value>جارٍ استلام {0} من {1}</value>
+  </data>
+  <data name="Xfer_ReadSending" xml:space="preserve">
+    <value>جارٍ إرسال {0} إلى {1}</value>
   </data>
 </root>
