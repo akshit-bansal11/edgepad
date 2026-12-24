@@ -37,7 +37,9 @@ final class TransferThroughputTests: XCTestCase {
             lastInput: { -.infinity })
         let receiver = TransferReceiver(
             destination: root.appendingPathComponent("saved").path,
-            partialFolder: root.appendingPathComponent("partial").path)
+            partialFolder: root.appendingPathComponent("partial").path,
+            // The save runs in place: this test blocks the main queue.
+            background: { $0() }, foreground: { $0() })
         receiver.reply = { frame in
             if case .xferStatus(let id, let status, let offset) = frame {
                 _ = sender.take(status: status, id: id, offset: offset)
