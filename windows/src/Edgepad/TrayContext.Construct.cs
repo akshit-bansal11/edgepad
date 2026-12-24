@@ -35,6 +35,7 @@ internal sealed partial class TrayContext
         sendMenuSetting = ShellMenu.SettingIn(pin.Folder);
         wakeSetting = WakeSetting.In(pin.Folder);
         relaySetting = RelaySetting.In(pin.Folder, new DpapiKeyProtector());
+        guestSetting = GuestSetting.In(pin.Folder);
         dragWatch = new DragWatch(SendDropped);
         updateSetting = UpdateSetting.ForCurrentUser(pin.Folder);
         updateChoice = new UpdateChoice(Path.Combine(pin.Folder, "update-choice.txt"));
@@ -131,6 +132,7 @@ internal sealed partial class TrayContext
         connectionsMenu.Items.Add(qrPairRow);
         connectionsMenu.Items.Add(wakeRow);
         connectionsMenu.Items.Add(remoteRow);
+        connectionsMenu.Items.Add(guestRow);
         connectionsGroup.DropDown = connectionsMenu;
         connectionsMenu.Opening += (_, _) => connectionsMenu.Restyle();
 
@@ -178,6 +180,7 @@ internal sealed partial class TrayContext
             dropCircleRow.Checked = dropCircleSetting.Enabled;
             sendMenuRow.Checked = sendMenuSetting.Enabled;
             wakeRow.Checked = wakeSetting.Enabled;
+            guestRow.Checked = guestSetting.Enabled;
             transfersRow.Available = toast?.CanReveal == true;
             developerRow.Checked = integrations.Settings.Flag(IntegrationSettings.Developer);
             securityRow.Hint = SecurityWindow.LevelName(pin.Level);
@@ -275,7 +278,8 @@ internal sealed partial class TrayContext
             notify: new NotifyHooks(() => phoneNotifySetting.Enabled, phoneToast.Show, () => laptopNotifySetting.Enabled && WindowsNotificationMonitor.Offered),
             wakeOn: () => wakeSetting.Enabled,
             onFolder: folder => PostReceiveEnd(() => OnFolderAnnounced(folder)),
-            relayAddress: () => relay?.AddressText ?? "");
+            relayAddress: () => relay?.AddressText ?? "",
+            takesGuest: () => guestSetting.Enabled);
         AskNotificationAccessAtStart();
 
         // A paused batch held between files would wait out its cap when the phone is gone; ending it is what the session ending does.
@@ -342,6 +346,7 @@ internal sealed partial class TrayContext
         network.Qr.Allowed = qrSetting.Enabled;
         qrPairRow.Click += (_, _) => SaveQrPairing(qrPairRow.Checked);
         wakeRow.Click += (_, _) => ToggleWake(wakeRow.Checked);
+        guestRow.Click += (_, _) => SaveGuest(guestRow.Checked);
         SystemEvents.PowerModeChanged += OnPowerModeChanged;
 
         // An update is a new exe with no rule. Held before the first listen, or Windows' own alert would come first.

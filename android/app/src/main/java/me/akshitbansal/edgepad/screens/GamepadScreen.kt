@@ -56,9 +56,10 @@ class GamepadScreen(
     onPad: (state: Frame.PadState) -> Unit,
     onBack: () -> Unit,
     onSettings: () -> Unit,
+    guest: Boolean = false,
 ) {
     private var openOptions: () -> Unit = {}
-    private val pad = Surface(ui.context, layout, os, onKey, onPad) { openOptions() }
+    private val pad = Surface(ui.context, layout, os, guest, onKey, onPad) { openOptions() }
 
     // The options sheet: the layouts to switch between in place, the editor, and the gamepad's settings page.
     val view: View =
@@ -125,13 +126,15 @@ class GamepadScreen(
         context: Context,
         private val layout: GamepadLayout,
         private val os: DeviceOs?,
+        private val guest: Boolean,
         private val onKey: (code: Int, down: Boolean) -> Unit,
         private val onPad: (state: Frame.PadState) -> Unit,
         /** AND-A-11: the keyboard-mode pill was tapped; the options sheet lists the layouts. */
         private val onPill: () -> Unit,
     ) : View(context) {
         /** Android lint requires a (Context) constructor on every custom View; nothing inflates this one. */
-        constructor(context: Context) : this(context, GamepadLayout("", emptyList()), null, { _, _ -> }, { }, { })
+        constructor(context: Context) :
+            this(context, GamepadLayout("", emptyList()), null, false, { _, _ -> }, { }, { })
 
         private val density = resources.displayMetrics.density
         private val palette = Palette.of(context)
@@ -231,13 +234,15 @@ class GamepadScreen(
             // AND-A-11: a laptop that predates PAD_ATTACH never answers, so the waiting line gives way to saying so.
             if (status == null && !waitedOut) postDelayed(waited, WAIT_MS)
             val waitingLine = if (waitedOut) R.string.gamepad_mode_unanswered else R.string.gamepad_mode_waiting
-            mode =
+            val line =
                 when (status) {
                     PadStatus.READY -> null
                     PadStatus.NO_DRIVER -> context.getString(noDriverLine())
                     PadStatus.ATTACH_FAILED -> context.getString(R.string.gamepad_mode_attach_failed)
                     null -> context.getString(waitingLine)
                 }
+            // Player 2 has no keyboard, so the line says only what is wrong.
+            mode = if (guest) line?.let(::withoutKeyboardMode) else line
             // The state of the view, not its name: a screen reader announces it with the description
             // already set, which is how the player who cannot see the line still hears it.
             stateDescriptionCompat = mode
@@ -978,3 +983,7 @@ internal fun accepts(
     held: Boolean,
     trigger: Boolean = false,
 ): Boolean = !held || kind == ControlKind.BUTTON || (kind == ControlKind.SHOULDER && !trigger)
+
+/** A mode line without its "Keyboard mode · " opening. Every language has the separator, which a test holds them to. */
+internal fun withoutKeyboardMode(line: String): String =
+    line.substringAfter(" · ").replaceFirstChar(Char::uppercaseChar)

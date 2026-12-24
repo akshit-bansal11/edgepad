@@ -710,6 +710,9 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Menu_Wake" xml:space="preserve">
     <value>Telefonun bu dizüstünü uyandırmasına izin ver</value>
   </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>İkinci telefon 2. oyuncu olarak katılır</value>
+  </data>
   <data name="Wake_Off" xml:space="preserve">
     <value>{0} için Wake-on-LAN kapalı. Açmak için terminalde şunu çalıştırın: {1}</value>
   </data>

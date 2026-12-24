@@ -1020,6 +1020,9 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Menu_Wake" xml:space="preserve">
     <value>Permitir que el teléfono &amp;despierte este portátil</value>
   </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>El segundo teléfono entra como &amp;jugador 2</value>
+  </data>
   <data name="Wake_Explain" xml:space="preserve">
     <value>El teléfono podrá activar este portátil desde la suspensión por Wi-Fi o Ethernet. Windows pedirá permisos de administrador para activar Wake on Magic Packet en los adaptadores de red de este portátil. Al desactivarlo, vuelven a como estaban.</value>
   </data>

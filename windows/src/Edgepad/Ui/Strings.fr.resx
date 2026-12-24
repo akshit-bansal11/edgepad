@@ -1020,6 +1020,9 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Menu_Wake" xml:space="preserve">
     <value>Autoriser le téléphone à &amp;réveiller ce portable</value>
   </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>Le second téléphone devient le &amp;joueur 2</value>
+  </data>
   <data name="Wake_Explain" xml:space="preserve">
     <value>Le téléphone pourra sortir ce portable de la veille par Wi-Fi ou Ethernet. Windows demande les droits d'administrateur pour activer Wake on Magic Packet sur les cartes réseau de ce portable. Désactiver cette option rétablit leur état précédent.</value>
   </data>

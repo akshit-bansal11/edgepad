@@ -553,6 +553,17 @@ class LaptopStateTest {
     }
 
     @Test
+    fun theGuestRoleLastsUntilTheNextConnection() {
+        assertFalse(state.guest)
+        state.take(Frame.Text(TextKind.ROLE.id, "owner"))
+        assertFalse(state.guest)
+        state.take(Frame.Text(TextKind.ROLE.id, "guest"))
+        assertTrue(state.guest)
+        state.forgetFeatures()
+        assertFalse(state.guest)
+    }
+
+    @Test
     fun aNewTitleClearsTheFullTitle() {
         state.take(Frame.Text(TextKind.NOW_PLAYING_FULL.id, "Song (Remastered)"))
         state.take(Frame.Text(TextKind.NOW_PLAYING.id, "Next"))

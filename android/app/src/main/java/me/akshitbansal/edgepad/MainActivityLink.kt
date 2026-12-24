@@ -154,6 +154,8 @@ internal fun MainActivity.linkFrame(
     // The widget and the lock screen follow what plays; both skip a redraw that would show the same thing.
     val titled = frame is Frame.Text && (frame.kind == TextKind.NOW_PLAYING.id || frame.kind == TextKind.APP.id)
     if (titled || (frame is Frame.StateReport && frame.control == ControlId.MEDIA_POSITION.id)) nowPlayingChanged()
+    // Admitted as player 2: straight to the gamepad, which goTo keeps it on.
+    if (frame is Frame.Text && frame.kind == TextKind.ROLE.id && state.guest) goTo(Screen.GAMEPAD)
     if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) syncForegroundWatch()
     if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) developerReported()
     if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) syncDashWatch()
@@ -207,7 +209,7 @@ internal fun MainActivity.linkFrame(
     if (frame is Frame.Text && frame.kind == TextKind.PAD_STATUS.id) {
         gamepad?.setStatus(state.padStatus)
         // A laptop with no controller driver gets the keyboard preset; the screen is rebuilt once, not each time.
-        val wanted = GamepadLayout.forStatus(gamepads.current, state.padStatus).name
+        val wanted = GamepadLayout.forStatus(gamepads.current, state.padStatus, state.guest).name
         if (screen == Screen.GAMEPAD && wanted != playedLayout) goTo(Screen.GAMEPAD)
     }
     // The macro grid is handed what changed rather than built again, which would throw away where

@@ -1020,6 +1020,9 @@
   <data name="Menu_Wake" xml:space="preserve">
     <value>Разрешить телефону &amp;будить этот ноутбук</value>
   </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>Второй телефон подключается как &amp;игрок 2</value>
+  </data>
   <data name="Wake_Explain" xml:space="preserve">
     <value>Телефон сможет выводить этот ноутбук из сна по Wi-Fi или Ethernet. Windows запросит права администратора, чтобы включить Wake on Magic Packet для сетевых адаптеров ноутбука. Если выключить, прежние настройки вернутся.</value>
   </data>

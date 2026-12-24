@@ -67,6 +67,10 @@ class LaptopState(
     var app = ""
         private set
 
+    /** The laptop admitted this phone as player 2 (TEXT ROLE): a gamepad and nothing else. Per connection. */
+    var guest = false
+        private set
+
     // The last player that was named: what the icons held belong to, kept across the empty text of a pause.
     private var player = ""
 
@@ -150,6 +154,7 @@ class LaptopState(
      */
     fun forgetFeatures() {
         features = emptySet()
+        guest = false
         moreFeatures = emptySet()
         padStatus = null
         macroCap = MACRO_SLOTS
@@ -438,6 +443,7 @@ class LaptopState(
                     TextKind.MACRO_FOLDERS -> macroFolders = MacroMeta.folders(frame.text)
                     TextKind.MEDIA_PLAYERS -> if (!heardPlayers(frame.text)) return false
                     TextKind.MACRO_PAGE -> return macroPages.take(frame.text)
+                    TextKind.ROLE -> guest = frame.text == GUEST_ROLE
                     null -> return dropText()
                     else -> return false
                 }
@@ -665,6 +671,7 @@ class LaptopState(
 
         private const val INPUT_BLOCKED = "blocked"
         private const val INPUT_OK = "ok"
+        private const val GUEST_ROLE = "guest"
 
         /** "idhex/os/name". */
         private const val DEVICE_FIELDS = 3

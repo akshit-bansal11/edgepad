@@ -83,6 +83,21 @@ class Laptop(
     var pingTimer: (() -> Unit)? = null
     var retryTimer: (() -> Unit)? = null
 
+    /** The records the last connect of this one was to replace: this phone's other links to the same laptop. */
+    var siblings: List<String> = emptyList()
+
+    /** When a working link of this record last ended; null if none has. */
+    var endedAt: Long? = null
+
+    /** How often this record has dropped a link on which the laptop took it for player 2 beside itself. */
+    var guestRetries = 0
+
+    /** When this record last left a laptop that had taken it for player 2 beside itself; null if it never did. */
+    var leftGuestAt: Long? = null
+
+    /** No automatic retry runs before this; 0 when none is being waited out. */
+    var heldUntil = 0L
+
     val connected: Boolean get() = link?.connected == true
 
     /** Nothing is happening and nothing is coming: no link, no retry on its way. */

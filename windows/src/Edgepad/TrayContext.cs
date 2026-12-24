@@ -137,6 +137,9 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly MenuRow remoteRow = new(Strings.Menu_Remote, Icons.Wifi);
     private readonly RelaySetting relaySetting;
     private readonly RelayHost relay;
+    // "Second phone joins as player 2", off by default.
+    private readonly MenuRow guestRow = new(Strings.Menu_SecondPlayer, Icons.Smartphone) { CheckOnClick = true, Switch = true };
+    private readonly GuestSetting guestSetting;
     private readonly SendPipe? sendPipe;
 
     // Brings the transfer card back after Close; in the menu only while a batch runs.
@@ -306,6 +309,7 @@ internal sealed partial class TrayContext : ApplicationContext
             qrPairRow.Dispose();
             wakeRow.Dispose();
             remoteRow.Dispose();
+            guestRow.Dispose();
             transfersRow.Dispose();
             sendPipe?.Dispose();
             macrosRow.Dispose();
