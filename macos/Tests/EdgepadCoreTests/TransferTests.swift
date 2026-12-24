@@ -571,6 +571,17 @@ final class TransferTests: XCTestCase {
         }
     }
 
+    func testThePhonesStopEndsTheWholeBatch() throws {
+        let outgoing = sender()
+        for name in ["a", "b", "c"] {
+            outgoing.send(path: try file([1], named: name)) { [unowned self] in self.results.append($0) }
+        }
+        XCTAssertTrue(outgoing.takeStop(id: 1))
+        XCTAssertTrue(outgoing.take(status: XferCode.cancelled.rawValue, id: 1, offset: 0))
+        XCTAssertEqual(results, [.stopped, .stopped, .stopped])
+        XCTAssertEqual(sent.count, 1)
+    }
+
     func testThePhonesStopEndsOnlyThatFileAsStopped() throws {
         let outgoing = sender()
         outgoing.send(path: try file([1])) { [unowned self] in self.results.append($0) }

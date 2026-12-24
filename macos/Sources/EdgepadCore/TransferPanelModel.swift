@@ -229,3 +229,31 @@ public enum TransferFailure: Equatable {
         }
     }
 }
+
+/// The first real failure of a batch, kept until the card has said it: a later file's progress or success does not hide
+/// it.
+public struct BatchFailure: Equatable {
+    public private(set) var line: String?
+    public private(set) var name = ""
+    private var said = false
+
+    public init() {}
+
+    public mutating func note(_ text: String, name file: String) {
+        fileStarted()
+        guard line == nil else { return }
+        line = text
+        name = file
+    }
+
+    /// The card shows it and the batch is over: what comes next is another batch.
+    public mutating func shown() {
+        said = true
+    }
+
+    public mutating func fileStarted() {
+        if said {
+            self = BatchFailure()
+        }
+    }
+}

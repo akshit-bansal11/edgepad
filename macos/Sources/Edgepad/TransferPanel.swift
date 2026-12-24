@@ -35,6 +35,7 @@ final class TransferPanel: NSObject {
     private var result: String?
     private var resultFailed = false
     private var resultName = ""
+    private var failure = BatchFailure()
     private let words = NSStackView()
     private let line2 = NSStackView()
     /// What "Open folder" shows for the last receive.
@@ -124,6 +125,7 @@ final class TransferPanel: NSObject {
             settle()
             return
         }
+        failure.fileStarted()
         result = nil
         render(force: fresh)
     }
@@ -145,6 +147,9 @@ final class TransferPanel: NSObject {
         let stoppedHere = stopped || (cancelled && stoppedSending == sending)
         if stoppedHere && !resultFailed { result = nil }
         if leftOut && !failed { revealed = true }
+        if failed && TransferNotifySetting.shows(failed: true, stoppedHere: stoppedHere, on: false) {
+            failure.note(line, name: name)
+        }
         if !failed || TransferNotifySetting.shows(failed: true, stoppedHere: stoppedHere, on: false) {
             result = line
             resultName = name
@@ -171,6 +176,14 @@ final class TransferPanel: NSObject {
         let mine = token
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.settleSeconds) { [weak self] in
             guard let self, self.token == mine, !self.model.running else { return }
+            if let line = self.failure.line {
+                self.result = line
+                self.resultName = self.failure.name
+                self.resultFailed = true
+                if self.unanswered == 0 {
+                    self.failure.shown()
+                }
+            }
             guard self.result != nil else {
                 self.finishBatch()
                 return
@@ -187,6 +200,8 @@ final class TransferPanel: NSObject {
 
     private func finishBatch() {
         result = nil
+        resultFailed = false
+        failure = BatchFailure()
         dismissed = false
         revealed = false
         stoppedSending = nil
@@ -207,7 +222,8 @@ final class TransferPanel: NSObject {
         }
         openButton.isHidden = result == nil || resultFailed || target == nil
         if let result {
-            title.stringValue = batchName() ?? resultName
+            // A failure names its own file, not the batch.
+            title.stringValue = resultFailed ? resultName : batchName() ?? resultName
             detail.stringValue = result
             bar.isHidden = true
             pauseButton.isHidden = true

@@ -159,3 +159,16 @@ final class TransferFailureTests: XCTestCase {
         }
     }
 }
+
+final class BatchFailureTests: XCTestCase {
+    func testTheFirstFailureStaysUntilTheCardHasSaidIt() {
+        var failure = BatchFailure()
+        failure.note("Not sent: it arrived damaged", name: "b")
+        failure.fileStarted()
+        failure.note("Not sent: it was cancelled", name: "d")
+        XCTAssertEqual(failure.name, "b")
+        failure.shown()
+        failure.fileStarted()
+        XCTAssertNil(failure.line)
+    }
+}

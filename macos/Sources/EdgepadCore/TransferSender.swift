@@ -571,7 +571,17 @@ public final class TransferSender {
         }
         changed?(run.name, run.at, run.size, false)
         try? run.file.close()
+        // A person's Stop on the phone ends the batch, as on the other laptops: what waited is stopped too.
+        var waiting = queue
+        if code == .stopped {
+            queue.removeAll()
+        } else {
+            waiting.removeAll()
+        }
         run.finished(code)
+        for job in waiting {
+            job.finished(.stopped)
+        }
         next()
     }
 }
