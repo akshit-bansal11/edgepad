@@ -779,7 +779,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             reason =
                 FileManager.default.isReadableFile(atPath: path)
                 ? tr("Xfer_ReasonWrite", "it could not be saved")
-                : tr("Xfer_ReasonUnreadable", "the file could not be read")
+                : tr("Xfer_ReasonUnreadable", "this laptop could not read it")
         case .cancelled, .stopped: reason = tr("Xfer_ReasonCancelled", "it was cancelled")
         case .busy: reason = tr("Xfer_ReasonBusy", "the phone was busy with another file")
         case .timedOut: reason = tr("Xfer_ReasonTimedOut", "the phone stopped answering")
