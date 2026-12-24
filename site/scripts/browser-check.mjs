@@ -246,6 +246,46 @@ async function check(path, { search = false, copy = false, status = 200 } = {}) 
   await page.close();
 }
 
+// What the full-page shot cannot show: the header, lazy images and anything past 9000 px, as a visitor sees them.
+async function viewportShots(page, code, width) {
+  const save = async (part) => {
+    await sleep(500);
+    const shot = await page.tab("Page.captureScreenshot", {
+      format: "jpeg",
+      quality: 80,
+    });
+    writeFileSync(
+      `../screenshots/${code}-${part}-${width}.jpg`,
+      Buffer.from(shot.data, "base64"),
+    );
+  };
+  const show = (element, block = "start") =>
+    page.evaluate(`${element}.scrollIntoView({ behavior: "instant", block: "${block}" })`);
+  if (width === 1280) {
+    const desk = `document.querySelector('img[src*="setup-desk"]')`;
+    await show(desk, "center");
+    await page.until(
+      "the setup photos loading",
+      `[...document.querySelectorAll('img[src*="setup-"]')].every((each) => each.complete && each.naturalWidth > 0)`,
+    );
+    await save("desk");
+    return;
+  }
+  await page.evaluate(`window.scrollTo({ top: 0, behavior: "instant" })`);
+  await save("top");
+  await show(`document.querySelector("#proof table")`, "center");
+  await save("proof");
+  await show(`document.querySelector("#get")`);
+  await save("get");
+  await show(`document.querySelector("footer")`, "end");
+  await save("footer");
+  const menu = `[...document.querySelectorAll("details")]
+    .find((each) => each.querySelector("a[hreflang]") && each.querySelector("summary").offsetParent)`;
+  await page.evaluate(`${menu}.open = true`);
+  await show(`${menu}.querySelector("a[hreflang]").parentElement`, "nearest");
+  await save("menu");
+}
+
 try {
   await check("/");
   await check("/docs", { search: true, copy: true });
@@ -374,6 +414,7 @@ try {
           });
           const name = `${code}-${path.endsWith("/docs") ? "docs" : "home"}-${width}.jpg`;
           writeFileSync(`../screenshots/${name}`, Buffer.from(shot.data, "base64"));
+          if (!path.endsWith("/docs")) await viewportShots(page, code, width);
         }
         process.stdout.write(`ok ${path} ${what}\n`);
         await page.close();

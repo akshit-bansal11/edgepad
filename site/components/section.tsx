@@ -136,6 +136,7 @@ export function ExternalLink({
 export function C({ children }: { children: ReactNode }) {
   return (
     <code
+      dir="ltr"
       translate="no"
       className="bg-faint text-foreground rounded-md px-1.5 py-0.5 font-mono text-[0.85em] [overflow-wrap:anywhere]"
     >

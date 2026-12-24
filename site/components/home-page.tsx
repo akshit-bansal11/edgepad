@@ -225,8 +225,8 @@ function Reading({ value, range }: { value: string; range?: string }) {
     <TableCell className="font-bold">
       {value}
       {range ? (
-        <span dir="ltr" className="text-dim block text-[0.8125rem] font-normal">
-          {range}
+        <span className="text-dim block text-[0.8125rem] font-normal">
+          <bdi dir="ltr">{range}</bdi>
         </span>
       ) : null}
     </TableCell>

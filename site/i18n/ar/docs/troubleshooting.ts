@@ -47,7 +47,7 @@ const troubleshooting = {
     "اختر **اسمح لـ Edgepad بالتحكم بهذا Mac…** في قائمة شريط القوائم، وشغّل Edgepad في اللوحة التي تُفتح. وبعد كل تحديث يعامل macOS تطبيق Edgepad كتطبيق جديد، فجدّد الإذن له، ثم أنهِ Edgepad وافتحه.",
   "docs.troubleshooting.removeHeading": "إزالة Edgepad",
   "docs.troubleshooting.removeWindows":
-    "على **Windows:** أوقف **التشغيل مع Windows**، واختر **إنهاء Edgepad**، ثم احذف ملف .exe. وتبقى الإعدادات في `%APPDATA%\\Edgepad` حتى تحذف ذلك المجلد.",
+    "على **Windows:** أوقف **التشغيل مع Windows**، واختر **إنهاء Edgepad**، ثم احذف ملف \u2066.exe\u2069. وتبقى الإعدادات في `%APPDATA%\\Edgepad` حتى تحذف ذلك المجلد.",
   "docs.troubleshooting.removeMac":
     "على **Mac:** أوقف **البدء عند تسجيل الدخول**، وأنهِ Edgepad من شريط القوائم، واحذف `Edgepad.app`.",
   "docs.troubleshooting.removeLinux":

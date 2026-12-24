@@ -87,7 +87,7 @@ export function SiteFooter({
             rel="noreferrer noopener"
             className={LINK}
           >
-            {name}
+            <bdi>{name}</bdi>
           </a>
         ))}
       </div>

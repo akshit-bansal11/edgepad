@@ -395,7 +395,11 @@ export function ReferenceSections({ lang }: { lang: Lang }) {
           ),
         })}
       >
-        <div className="grid gap-3" lang={lang === "en" ? undefined : "en"}>
+        <div
+          className="grid gap-3"
+          lang={lang === "en" ? undefined : "en"}
+          dir={lang === "en" ? undefined : "ltr"}
+        >
           {HISTORY.map((entry) => (
             <div
               key={entry.version}

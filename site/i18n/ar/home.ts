@@ -20,7 +20,7 @@ const home = {
   "facts.protocol": "البروتوكول",
   "facts.protocolValue": "الإصدار {protocol}",
   "facts.phone": "الهاتف",
-  "facts.phoneValue": "لغة Kotlin، نظام Android 10+",
+  "facts.phoneValue": "لغة Kotlin، نظام \u2066Android 10+\u2069",
   "facts.laptop": "اللابتوب",
   "facts.laptopValue": "أنظمة Windows وMac وLinux",
 
@@ -30,7 +30,7 @@ const home = {
   "demo.fallback": "تنزيل الفيديو التوضيحي",
   "demo.chaptersNav": "فصول العرض التوضيحي",
   "demo.chapters": "الفصول",
-  "demo.download": "تنزيل العرض التوضيحي (MP4، 13 MB)",
+  "demo.download": "تنزيل العرض التوضيحي (MP4،\u00a013\u00a0MB)",
   "demo.chapter.what": "ما هو",
   "demo.chapter.surface": "سطح التحكم",
   "demo.chapter.type": "الكتابة والتشغيل",
@@ -191,7 +191,7 @@ const home = {
   "limits.testing":
     "تطبيقا Mac وLinux لا يزالان قيد الاختبار. يُرجى استخدامهما على مسؤوليتك الخاصة. جُرِّب الإصدار 5.0.0 على هاتف Android ولابتوب Windows؛ أما تطبيقا Mac وLinux فمفحوصان باختبارات آلية في CI وليسا مؤكَّدَين على جهاز حقيقي، ولم يُشغَّل بناء Linux arm64 على جهاز حقيقي أبدًا.",
   "limits.release":
-    "يجب أن يكون الهاتف واللابتوب من الإصدار نفسه. يرفض نصف 5.x نصف 4.x ويوضح أي طرف يجب تحديثه.",
+    "يجب أن يكون الهاتف واللابتوب من الإصدار نفسه. يرفض نصف \u20665.x\u2069 نصف \u20664.x\u2069 ويوضح أي طرف يجب تحديثه.",
   "limits.system":
     "تعتمد بعض المزايا على النظام: إشعارات اللابتوب تعمل على Linux فقط، وملفات التطبيقات على Windows وMac وLinux على X11، ولوحة الحافظة Win+Alt+V على Windows.",
   "limits.requirements":
@@ -231,8 +231,8 @@ const home = {
   "get.lede":
     "ثبّت دائمًا كلا التطبيقين من الإصدار نفسه: يرفض الطرفان بعضهما عند بدء الاتصال إذا اختلف إصدار البروتوكول بينهما، ويوضّحان ذلك. يتحدث هذا الإصدار البروتوكول رقم {protocol}.",
   "get.laptop": "اللابتوب",
-  "get.laptopRequirement": "Windows 10 2004+",
-  "get.laptopStep1": "نزّله. ملف واحد مستقل 64 بت؛ ولا يحتاج اللابتوب إلى .NET.",
+  "get.laptopRequirement": "\u2066Windows 10 2004+\u2069",
+  "get.laptopStep1": "نزّله. ملف واحد مستقل 64 بت؛ ولا يحتاج اللابتوب إلى \u2066.NET\u2069.",
   "get.laptopStep2":
     "شغّله. يسأل SmartScreen أولًا: اختر «مزيد من المعلومات»، ثم «التشغيل على أي حال».",
   "get.laptopStep3":
@@ -240,7 +240,7 @@ const home = {
   "get.laptopStep4":
     "اختياري: ثبّت ViGEmBus إذا أردت أن تقود ذراع الألعاب وحدة تحكم حقيقية. وكل شيء آخر يعمل من دونه.",
   "get.phone": "الهاتف",
-  "get.phoneRequirement": "Android 10+",
+  "get.phoneRequirement": "\u2066Android 10+\u2069",
   "get.phoneStep1":
     "نزّله وافتحه. إذا حذّر المتصفح أو Android، فاسمح له: «التنزيل على أي حال»، ثم «الإعدادات» للسماح بالتثبيت، ثم «التثبيت على أي حال» إذا سأل Play Protect.",
   "get.phoneStep2":

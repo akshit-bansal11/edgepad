@@ -38,7 +38,7 @@ export function CodeBlock({
         aria-label={fill(t["docs.shell.codeScroll"], { title })}
         className="scroll-fade-x overflow-x-auto"
       >
-        <pre className="p-4 font-mono text-[0.8125rem] leading-relaxed">
+        <pre dir="ltr" className="p-4 font-mono text-[0.8125rem] leading-relaxed">
           <code>{code}</code>
         </pre>
       </section>

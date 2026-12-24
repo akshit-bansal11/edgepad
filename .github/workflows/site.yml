@@ -83,6 +83,10 @@ jobs:
         working-directory: site
         run: test -s out/search-index.json
 
+      # Without these the screenshots show boxes for Chinese, Japanese and Hindi.
+      - name: Fonts for the screenshots
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk fonts-noto-core
+
       # The built pages under vercel.json's headers, in the runner's Chrome: no CSP violation or console error,
       # hydration works, and a wrong address gets the 404 page.
       - name: Browser check
