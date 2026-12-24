@@ -84,6 +84,7 @@ object MediaWire {
 
                 // Either end: a sink says why it is ending the stream.
                 STATE -> true
+
                 else -> throw StreamCorruptedException("Unknown media record $type")
             }
         val lengths =
