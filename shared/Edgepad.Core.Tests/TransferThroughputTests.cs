@@ -48,10 +48,10 @@ public sealed class TransferThroughputTests : IDisposable
         using var from = new SecureStream(near.GetStream(), prk, isPhone: false);
         using var to = new SecureStream(far.GetStream(), prk, isPhone: true);
         var outgoing = new FrameStream(from, from);
-        var incoming = new FrameStream(to, to);
+        var incoming = new TransferReader(to);
 
         using var ended = CancellationTokenSource.CreateLinkedTokenSource(cancel);
-        var sender = new TransferSender(outgoing.Send, LinkKind.Network, () => -10_000, ended.Token, onBulkSocket: () => true);
+        var sender = new TransferSender(outgoing.Send, LinkKind.Network, () => -10_000, ended.Token, onBulkSocket: () => true, sendBulk: bytes => outgoing.SendRaw(bytes.Span));
         using var receiver = new TransferReceiver(
             Path.Combine(dir, "saved"),
             Path.Combine(dir, "partial"),
@@ -63,7 +63,7 @@ public sealed class TransferThroughputTests : IDisposable
             {
                 while (true)
                 {
-                    _ = incoming.ReadFrame() switch
+                    _ = incoming.Read() switch
                     {
                         XferBegin f => receiver.Take(f),
                         XferChunk f => receiver.Take(f),

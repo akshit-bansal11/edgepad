@@ -369,8 +369,13 @@ object Transfers {
 
         @Volatile private var bulkSocket: BulkSocket? = null
 
-        // Whether the second socket is up and carrying the chunks, which earns them the bulk budget.
+        // Where the open second socket goes: the router address or the direct link's.
+        @Volatile private var bulkHost: InetAddress? = null
+
+        // Whether the second socket is up and carrying the chunks, which lifts the fixed pace.
         @Volatile private var bulkOpen: () -> Boolean = { false }
+
+        @Volatile private var writeBulk: (ByteArray, Int) -> Unit = { _, _ -> }
 
         private val bluetooth = transport == Transport.BLUETOOTH
 
@@ -416,6 +421,7 @@ object Transfers {
                 },
                 flush = { flushBulk() },
                 onBulkSocket = { bulkOpen() },
+                writeBulk = { frames, length -> writeBulk(frames, length) },
                 bigFiles = bigFiles,
             )
 
@@ -589,26 +595,37 @@ object Transfers {
             via: InetAddress?,
         ): XferCode {
             val uri = item.uri
-            var socket: BulkSocket? = null
+            // One second socket for a whole batch: its connect and handshake are paid once, not for every file.
+            // A link that became ready since takes over here, between files, with nothing left in flight on the old one.
+            val kept = bulkSocket?.takeIf { it.isOpen && (via == null || bulkHost == via) }
+            val socket = kept ?: openBulk(via)
+            var code: XferCode? = null
             try {
-                socket = openBulk(via)
                 // TEXT 50 goes down the stream the file does (the transfer socket when there is one), so one
                 // stream orders it ahead of the BEGIN.
                 item.announce?.takeUnless { it.sent }?.let {
                     (bulk ?: link::send)(TextKind.XFER_FOLDER.frame(it.text))
                     it.sent = true
                 }
-                return socket?.background { sendOn(uri, name, size) } ?: sendOn(uri, name, size)
+                val result = socket?.background { sendOn(uri, name, size) } ?: sendOn(uri, name, size)
+                code = result
+                return result
             } finally {
-                // Not a newer batch's socket: this thread may be a late one.
-                if (bulkSocket === socket) {
-                    bulk = null
-                    flushBulk = {}
-                    bulkOpen = { false }
-                    bulkSocket = null
-                }
-                socket?.close()
+                // A file that did not arrive may have left bytes queued on the socket: the next one gets a new one.
+                if (code != XferCode.SAVED) closeBulk(socket)
             }
+        }
+
+        private fun closeBulk(socket: BulkSocket?) {
+            // Not a newer batch's socket: this thread may be a late one.
+            if (bulkSocket === socket) {
+                bulk = null
+                flushBulk = {}
+                bulkOpen = { false }
+                writeBulk = { _, _ -> }
+                bulkSocket = null
+            }
+            socket?.close()
         }
 
         private fun sendOn(
@@ -636,6 +653,7 @@ object Transfers {
 
         private fun finished(result: XferBatchResult) {
             sendEnded()
+            if (!batcher.busy) closeBulk(bulkSocket)
             idle.postDelayed(releaseDirect, DIRECT_IDLE_MS)
             sender.clearPending()
             // A batch that lost the card leaves the newer notification alone, but still tells its failures.
@@ -653,7 +671,11 @@ object Transfers {
         // The second socket, when this link is a network one and the laptop accepts it; null means the control link.
         private fun openBulk(via: InetAddress?): BulkSocket? {
             val target = network ?: return null
+            bulkSocket?.let { closeBulk(it) }
             if (via != null) {
+                connectBulk(via, target)?.let { return it }
+                // The laptop takes one transfer socket at a time and may still be letting the last one go.
+                Thread.sleep(REOPEN_MS)
                 connectBulk(via, target)?.let { return it }
                 direct?.fail()
             }
@@ -679,8 +701,10 @@ object Transfers {
                 bulkSocket = null
                 return null
             }
+            bulkHost = host
             bulk = socket.writer(link::send)
             flushBulk = socket::flush
+            writeBulk = socket::writeRaw
             bulkOpen = { socket.isOpen }
             return socket
         }
@@ -692,6 +716,7 @@ object Transfers {
 
     // How long the direct link is kept after a batch, for the next one.
     private const val DIRECT_IDLE_MS = 10_000L
+    private const val REOPEN_MS = 300L
 }
 
 /** How a batch ended: [sent] files arrived, [failed] did not, in order. */

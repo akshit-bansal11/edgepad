@@ -21,8 +21,10 @@ import kotlin.concurrent.withLock
  *
  * It starts where the laptop says (READY's offset), hashing the bytes before that without sending them. A PROGRESS
  * that reports a gap sends it back to that offset: the file is reopened, rehashed up to there and sent on from it.
- * Pacing is [BlobSender.budget]'s: each chunk is its own [write], a tick's budget by transport and socket, the smaller
- * busy budget while the phone is sending input, and no more chunks while [backlog] is full.
+ * On the transfer socket ([writeBulk] with [onBulkSocket]) chunks go [BATCH_CHUNKS] to a write, encoded into one
+ * buffer, and a blocking write is the pace: nothing sleeps. While the phone is sending input it is [BUSY_BATCH_CHUNKS]
+ * a tick. Anywhere else pacing is [BlobSender.budget]'s: each chunk is its own [write], a tick's budget by transport,
+ * the smaller busy budget while the phone is sending input, and no more chunks while [backlog] is full.
  *
  * With `bigfiles` in force ([bigFiles]) END carries the [BlockDigest], taken on a thread of its own from its own read
  * of the file while the chunks go, so a resume sends from READY's offset at once and nothing is hashed on this thread.
@@ -31,7 +33,9 @@ import kotlin.concurrent.withLock
  * @param ended True once the link is gone.
  * @param pause Waits that long, and answers false when the link ended. For tests.
  * @param flush Pushes out chunks the writer has gathered; called before every wait, so none sits unsent.
- * @param onBulkSocket True while the frames go on the transfer socket of a network link, which sets the budget.
+ * @param onBulkSocket True while the frames go on the transfer socket of a network link.
+ * @param writeBulk Writes that many bytes of whole frames to the transfer socket, blocking while it is full; on a
+ * socket that broke it takes nothing and [onBulkSocket] turns false.
  * @param bigFiles True while `bigfiles` is in force with the laptop: both ends named it.
  */
 class XferSender(
@@ -49,6 +53,7 @@ class XferSender(
     private val bigFiles: () -> Boolean = { false },
     private val blockBytes: Int = BlockDigest.BLOCK_BYTES,
     private val keepAliveMs: Long = XferLimits.KEEP_ALIVE_MS,
+    private val writeBulk: ((ByteArray, Int) -> Unit)? = null,
 ) {
     private val lane = Any()
     private val guard = ReentrantLock()
@@ -64,6 +69,9 @@ class XferSender(
     private var rewindTo = -1L
     private var lastProgress = -1L
     private var rewoundAt = -1L
+
+    // The offset the laptop named last (READY's before any PROGRESS), for [behind].
+    private var reported = 0L
     private var ending = false
 
     // Pause, all under [guard]: this end's own hold, whether the laptop has been told of it, a RESUME still owed to it,
@@ -228,6 +236,7 @@ class XferSender(
             when (code) {
                 XferCode.READY -> {
                     readyAt = status.offset.toLong()
+                    reported = readyAt
                 }
 
                 XferCode.PROGRESS -> {
@@ -235,7 +244,9 @@ class XferSender(
                     // Answers to chunks sent before a rewind are still in flight: they must not rewind it again.
                     if (offset <= rewoundAt) return true
                     rewoundAt = -1
-                    if (offset < sentTo && (ending || offset == lastProgress)) {
+                    val gap = offset == lastProgress || (ending && !behind(offset))
+                    reported = offset
+                    if (offset < sentTo && gap) {
                         rewindTo = offset
                         rewoundAt = offset
                         lastProgress = -1
@@ -252,6 +263,13 @@ class XferSender(
             true
         }
     }
+
+    /**
+     * Whether a short PROGRESS after END only trails bytes still queued on the transfer socket. The laptop's periodic
+     * reports are each [XferLimits.PROGRESS_EVERY_BYTES] or more past the one before; its answer to a short END is
+     * nearer. Off that socket every short answer to END is a gap, as it always was.
+     */
+    private fun behind(offset: Long): Boolean = onBulkSocket() && offset - reported >= XferLimits.PROGRESS_EVERY_BYTES
 
     // The laptop's PAUSED or RESUME for the file being sent.
     private fun takePause(
@@ -292,6 +310,9 @@ class XferSender(
         }
         if (!reader.seek(offset)) return XferCode.WRITE_FAILED
         val buffer = ByteArray(FrameCodec.MAX_XFER_CHUNK_BYTES)
+        // Only a send on the transfer socket needs these: one read and one write of a batch, reused for the whole file.
+        val block by lazy { ByteArray(BATCH_CHUNKS * FrameCodec.MAX_XFER_CHUNK_BYTES) }
+        val batch by lazy { ByteArray(BATCH_CHUNKS * FrameCodec.MAX_FRAME_LENGTH) }
         var sent = 0
         var at = offset
         while (true) {
@@ -302,6 +323,30 @@ class XferSender(
                 if (back >= 0) {
                     if (!reader.seek(back)) return XferCode.WRITE_FAILED
                     at = back
+                    continue
+                }
+                val fast = writeBulk?.takeIf { onBulkSocket() }
+                if (fast != null) {
+                    val busy = clock() - lastInputMs() < BlobSender.INPUT_QUIET_MS
+                    val chunks = if (busy) BUSY_BATCH_CHUNKS else BATCH_CHUNKS
+                    val want = minOf(chunks.toLong() * buffer.size, size - at).toInt()
+                    if (!reader.fill(block, want)) {
+                        write(Frame.XferStatus(id, XferCode.CANCELLED.value, at.toULong()))
+                        return XferCode.WRITE_FAILED
+                    }
+                    var out = 0
+                    var from = 0
+                    while (from < want) {
+                        val count = minOf(buffer.size, want - from)
+                        out = FrameCodec.putXferChunk(batch, out, id, at + from, block, from, count)
+                        from += count
+                    }
+                    at += want
+                    sentTo = at
+                    // A socket that broke takes nothing: the next batch goes the other way and the laptop names the gap.
+                    fast(batch, out)
+                    progress(at)
+                    if (busy && at < size && !pause(BlobSender.TICK_MS)) return XferCode.SESSION_ENDED
                     continue
                 }
                 val count = reader.read(buffer, minOf(buffer.size.toLong(), size - at).toInt())
@@ -462,7 +507,7 @@ class XferSender(
         return if (late) XferCode.TIMED_OUT else XferCode.CANCELLED
     }
 
-    private fun budget(): Int = BlobSender.budget(transport, clock() - lastInputMs(), onBulkSocket())
+    private fun budget(): Int = BlobSender.budget(transport, clock() - lastInputMs())
 
     /**
      * The file as the sender reads it. Going back reopens it; with [hashing] (the plain scheme) it rehashes from the
@@ -486,6 +531,22 @@ class XferSender(
                 position += read
             }
             return read
+        }
+
+        /** Reads exactly [count] bytes into the start of [buffer]. False when the file ends first. */
+        fun fill(
+            buffer: ByteArray,
+            count: Int,
+        ): Boolean {
+            var got = 0
+            while (got < count) {
+                val n = input.read(buffer, got, count - got)
+                if (n <= 0) return false
+                got += n
+            }
+            if (hashing) sha.update(buffer, 0, got)
+            position += got
+            return true
         }
 
         /** Positions at [to], hashing what is passed over when [hashing]. False when the file ends first. */
@@ -569,6 +630,13 @@ class XferSender(
     }
 
     private companion object {
+        // Chunks to a write on the transfer socket: 63 KiB, four records, about 16 ms of a 4 MB/s link.
+        const val BATCH_CHUNKS = 254
+
+        // A tick while the phone sends input: one record, about 0.8 MB/s. A fifth of the slowest Wi-Fi measured, so
+        // pointer frames find the air free four fifths of the time and the file still moves.
+        const val BUSY_BATCH_CHUNKS = 63
+
         const val SLICE_MS = 50L
 
         // A hold is woken by every change to it; the slice only bounds how late a cancel or a lost link is seen.
