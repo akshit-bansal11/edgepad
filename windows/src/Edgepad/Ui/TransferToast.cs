@@ -273,6 +273,9 @@ internal sealed class TransferToast : IDisposable
     /// <summary>The owner's Show file transfer notifications switch. UI thread.</summary>
     public Func<bool> Notices { get; set; } = static () => true;
 
+    /// <summary>The DPI to lay out at in place of the screen's, so the design gallery can draw a card at 150%.</summary>
+    internal int? Dpi { get; set; }
+
     /// <summary>True once the toast has given up; the caller then falls back to a balloon.</summary>
     public bool Stopped => stopped;
 
@@ -612,11 +615,13 @@ internal sealed class TransferToast : IDisposable
             }
         }
 
+        private int CardDpi => owner.Dpi ?? DeviceDpi;
+
         private int LinkAt(Point where) => links.FindIndex(link => link.Area.Contains(where));
 
         private void Relayout()
         {
-            var dpi = DeviceDpi;
+            var dpi = CardDpi;
             var target = mode != Mode.Running && view.Done > 0 ? owner.Target(view.Sending) : null;
             var width = Theme.Scale(CardWidth, dpi);
             var box = Theme.Scale(ButtonSize, dpi);
@@ -964,7 +969,7 @@ internal sealed class TransferToast : IDisposable
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
 
-            var dpi = DeviceDpi;
+            var dpi = CardDpi;
             var all = ClientRectangle;
             using (var hairline = new Pen(palette.Hairline))
             using (var outline = Theme.Rounded(new RectangleF(0, 0, Width - 1, Height - 1), Theme.Scale(Corner, dpi)))
@@ -1004,7 +1009,7 @@ internal sealed class TransferToast : IDisposable
 
         private void PaintLinks(Graphics g, int wide, int tall)
         {
-            var bold = Theme.Font(Theme.Scale(12, DeviceDpi), Weight.Bold);
+            var bold = Theme.Font(Theme.Scale(12, CardDpi), Weight.Bold);
             for (var i = 0; i < links.Count; i++)
             {
                 TextRenderer.DrawText(g, links[i].Text, bold, links[i].Area, palette.Accent, Line | TextFormatFlags.NoClipping | Theme.Start);
@@ -1053,7 +1058,7 @@ internal sealed class TransferToast : IDisposable
                 g.DrawPath(ring, shape);
             }
 
-            var dpi = DeviceDpi;
+            var dpi = CardDpi;
             var glyph = Theme.Scale(kind == Button.Stop ? 14 : 16, dpi);
             var box = new RectangleF(area.X + ((area.Width - glyph) / 2f), area.Y + ((area.Height - glyph) / 2f), glyph, glyph);
             switch (kind)
