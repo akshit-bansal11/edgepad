@@ -60,6 +60,19 @@ class ScreenTouchTest {
     }
 
     @Test
+    fun theBarsDoNothingAndADragMayLeaveThePicture() {
+        touch.box = Letterbox.fit(1000f, 1000f, 1000, 500)
+        touch.down(1, 100f, 100f, 0)
+        touch.tick(600)
+        touch.up(1, 100f, 100f)
+        assertEquals(emptyList<Frame>(), sent)
+        touch.down(1, 100f, 300f, 700)
+        touch.move(1, 100f, 900f)
+        touch.up(1, 100f, 900f)
+        assertEquals(listOf(at(100f, 300f), down, at(100f, 900f), at(100f, 900f), up), sent)
+    }
+
+    @Test
     fun cancelLetsAHeldButtonGo() {
         touch.down(1, 100f, 100f, 0)
         touch.move(1, 200f, 100f)
