@@ -421,15 +421,18 @@ class XferSender(
             }
             offDirectIfNeeded()
             guard.withLock { ending = true }
+            var overBulk = onBulkSocket()
             write(Frame.XferEnd(id, sum))
-            // Only the laptop's final answer, a gap it reports, or the timeout ends this wait. A direct link
-            // that breaks
-            // under it may have taken the END or its answer along: ask where the file stands, and say END again.
+            // Only the laptop's final answer, a gap it reports, or the timeout ends this wait. A transfer socket, the
+            // router's or the direct link's, that breaks under it may have taken the END, the last chunks or the answer
+            // along: ask on what is left where the file stands, and say END again. Once for each socket that broke.
             while (true) {
-                await({ rewindTo >= 0 || directBroke() }, id, size, cancelled, XferLimits.saveAllowanceMs(size))
+                val lost = { rewindTo >= 0 || (overBulk && !onBulkSocket()) }
+                await(lost, id, size, cancelled, XferLimits.saveAllowanceMs(size))
                     ?.let { return it }
                 if (guard.withLock { rewindTo >= 0 }) break
                 offDirectIfNeeded()
+                overBulk = onBulkSocket()
                 write(Frame.XferChunk(id, ULong.MAX_VALUE, byteArrayOf(0)))
                 write(Frame.XferEnd(id, sum))
                 flush()
@@ -439,8 +442,6 @@ class XferSender(
             if (!reader.seek(at)) return XferCode.WRITE_FAILED
         }
     }
-
-    private fun directBroke(): Boolean = onDirect() && !onBulkSocket()
 
     // At a safe point, between batches: off a direct link that broke, or that 5 s of sending showed slow.
     private fun offDirectIfNeeded() {
