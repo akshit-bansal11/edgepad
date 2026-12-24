@@ -406,7 +406,6 @@ internal sealed class H264Encoder : IDisposable
             Marshal.ReleaseComObject(buffer);
             Marshal.ReleaseComObject(sample);
 
-
             return bytes.Length == 0 ? null : WithParameterSets(bytes);
         }
         finally
