@@ -8,6 +8,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 - **Remote access**, off by default: a phone paired in person reaches its Windows laptop from another network through a relay you run yourself. Set the relay's address in the laptop's menu under Connections. It is part of the Wi-Fi way of a saved laptop: a laptop picked over Bluetooth stays on Bluetooth.
 - **See the Windows laptop's screen on the phone** over Wi-Fi or USB, with touch. A bar on the laptop says who is watching and has Stop; nothing is sent while the laptop is locked.
+- **See the Windows laptop's screen on the phone** over Wi-Fi or USB, on the new Displays tile. Tap to click, hold to right-click, drag to drag, two fingers to scroll. A bar on the laptop says who is watching and has Stop; nothing is sent while the laptop is locked.
 
 ### Changed
 

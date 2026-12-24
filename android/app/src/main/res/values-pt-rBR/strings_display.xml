@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_displays">Telas</string>
+  <string name="display_needs_network">Requer Wi-Fi ou USB</string>
+  <string name="display_screen">Tela do notebook</string>
+  <string name="display_connecting">Conectando…</string>
+  <string name="display_locked">O notebook está bloqueado</string>
+  <string name="display_no_encoder">Este notebook não consegue codificar vídeo</string>
+  <string name="display_no_decoder">Este telefone não consegue reproduzir este vídeo</string>
+  <string name="display_stopped">Interrompido no notebook</string>
+  <string name="display_busy">Outro telefone está vendo a tela</string>
+  <string name="display_lost">Conexão perdida</string>
+</resources>

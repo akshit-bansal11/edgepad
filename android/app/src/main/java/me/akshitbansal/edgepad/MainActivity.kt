@@ -60,6 +60,7 @@ import me.akshitbansal.edgepad.screens.ClipboardSheet
 import me.akshitbansal.edgepad.screens.ControlsPopup
 import me.akshitbansal.edgepad.screens.DeviceRef
 import me.akshitbansal.edgepad.screens.DeviceSource
+import me.akshitbansal.edgepad.screens.DisplayScreen
 import me.akshitbansal.edgepad.screens.GamepadScreen
 import me.akshitbansal.edgepad.screens.HidScreen
 import me.akshitbansal.edgepad.screens.LiveBatteries
@@ -163,6 +164,7 @@ class MainActivity :
         PRESENTER_SETTINGS,
         CAPTURE,
         ANNOTATE,
+        DISPLAY,
         PRESENTER,
         SYSTEM,
         DEVELOPER,
@@ -271,6 +273,7 @@ class MainActivity :
 
     /** The Bluetooth keyboard and mouse page while it is the screen: registered with the system only then. */
     internal var hidPage: HidScreen? = null
+    internal var displayPage: DisplayScreen? = null
 
     /** The page's permissions were refused once: Allow then opens the app's system settings instead. */
     internal var hidRefused = false
@@ -857,6 +860,7 @@ class MainActivity :
                 Screen.GAMEPAD,
                 Screen.CAPTURE,
                 Screen.ANNOTATE,
+                Screen.DISPLAY,
                 Screen.PRESENTER,
                 Screen.OVERLAY_LAYOUT,
                 Screen.GAMEPAD_LAYOUT,
@@ -871,6 +875,8 @@ class MainActivity :
                 Screen.GAMEPAD_LAYOUT,
                 // The pad is the laptop's screen in its own shape, so it is widest sideways (5.4.0).
                 Screen.ANNOTATE,
+                // The laptop's screen is wider than tall.
+                Screen.DISPLAY,
                 // Their settings pages too: a form reached from a sideways screen stays sideways rather than
                 // turning the phone upright and back. They show the bars, unlike the screens they came from.
                 Screen.KEYBOARD_SETTINGS,
@@ -949,6 +955,7 @@ class MainActivity :
                 Screen.GAMEPAD,
                 Screen.MACROS,
                 Screen.CAPTURE,
+                Screen.DISPLAY,
                 Screen.SYSTEM,
                 Screen.DEVELOPER,
                 Screen.POWER,
@@ -963,6 +970,7 @@ class MainActivity :
                 Screen.MACROS,
                 Screen.CAPTURE,
                 Screen.ANNOTATE,
+                Screen.DISPLAY,
                 Screen.PRESENTER,
                 Screen.SYSTEM,
                 Screen.DEVELOPER,

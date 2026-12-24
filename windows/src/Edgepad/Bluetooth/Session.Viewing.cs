@@ -1,4 +1,5 @@
 using Edgepad.Dispatch;
+using Edgepad.Protocol;
 using Edgepad.Streaming;
 
 namespace Edgepad.Bluetooth;
@@ -50,11 +51,12 @@ internal sealed partial class Session
     }
 
     private const byte ScreenStream = 1;
+    private static readonly TimeSpan RefusalPatience = TimeSpan.FromSeconds(3);
 
-    // The owner pressed Stop: this session is shown the screen no more.
+    // The owner pressed Stop: this session is shown the screen no more. A viewer that asks again is told so.
     private volatile bool viewBlocked;
 
-    private bool Offers(byte kind) => kind == ScreenStream && OnNetwork && ScreenCapture.Supported && !viewBlocked;
+    private bool Offers(byte kind) => kind == ScreenStream && OnNetwork && ScreenCapture.Supported;
 
     // False once another socket took the stream, or this session ended.
     private bool Holds(Session socket, byte kind)
@@ -99,6 +101,12 @@ internal sealed partial class Session
         if (kind != ScreenStream || Ui is not { } ui)
         {
             Log.Write($"Media socket of {socket.address}: stream {kind} has no server for {address}");
+            return;
+        }
+
+        if (viewBlocked)
+        {
+            MediaRefusal.Answer(socket.frames, MediaCode.Stopped, RefusalPatience, socket.Dispose);
             return;
         }
 
