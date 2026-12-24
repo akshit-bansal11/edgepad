@@ -185,6 +185,8 @@ class ReceiveRouteTest {
         val server = ServerSocket(0, 1, InetAddress.getLoopbackAddress())
         val near = Socket(server.inetAddress, server.localPort)
         val far = server.accept()
+        // A writer that died fails the test instead of hanging it.
+        near.soTimeout = WAIT_MS.toInt()
         val prk = ByteArray(32) { it.toByte() }
         val laptop = SecureChannel(far.getInputStream(), far.getOutputStream(), prk, isPhone = false)
         val phone = SecureChannel(near.getInputStream(), near.getOutputStream(), prk, isPhone = true)
@@ -206,7 +208,7 @@ class ReceiveRouteTest {
                     var chunk = 0
                     while (chunk < BATCH && at < SIZE) {
                         val count = minOf(FrameCodec.MAX_XFER_CHUNK_BYTES, SIZE - at)
-                        length += FrameCodec.putXferChunk(batch, length, 1, at.toLong(), data, at, count)
+                        length = FrameCodec.putXferChunk(batch, length, 1, at.toLong(), data, at, count)
                         at += count
                         chunk++
                     }
