@@ -40,6 +40,7 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Auto-lock no longer locks the laptop because the phone lay idle with its screen off.** When the phone only goes quiet, the laptop locks 2 minutes after it was last heard; a broken connection locks after 30 seconds, as before.
 - **A sleep no longer ends the wait for a silent phone.** The wait starts again after the laptop wakes, then the laptop counts down and locks unless the phone is back. Mouse and keyboard input cancel only the countdown you can see.
 - **A big received file no longer stalls the connection while it is saved.**
+- **A file over about 6 GB no longer fails while the phone is still saving it.**
 - **Voice typing adds a full stop only after Latin letters.**
 - **Notification switches say when Android is blocking them**, with a tap to the setting that fixes it.
 - **Windows: the notification switches apply to a connected phone at once**, and say why the laptop one goes away when Windows refuses access.
