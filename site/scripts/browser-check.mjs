@@ -268,10 +268,17 @@ try {
           `document.querySelectorAll('link[rel="alternate"][hreflang]').length === ${TRANSLATED.length + 1}`,
         );
         await sleep(500);
-        await page.until(
-          `the page not scrolling sideways ${what}`,
-          `document.documentElement.scrollWidth <= ${width}`,
-        );
+        const sideways = await page.evaluate(`(() => {
+          if (document.documentElement.scrollWidth <= ${width}) return "";
+          return [...document.querySelectorAll("body *")]
+            .filter((each) => each.getBoundingClientRect().right > ${width} + 1)
+            .slice(0, 12)
+            .map((each) => each.tagName + " " + Math.round(each.getBoundingClientRect().right) + " " + each.getAttribute("class"))
+            .join("\\n");
+        })()`);
+        if (sideways) {
+          throw new Error(`${path} ${what}: scrolls sideways\n${sideways}`);
+        }
         await page.until(
           `the language menu opening inside the window ${what}`,
           `(() => {
