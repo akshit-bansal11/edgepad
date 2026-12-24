@@ -169,8 +169,8 @@ async function check(path, { search = false, copy = false, status = 200 } = {}) 
   await page.until(
     "the theme toggle changing the theme",
     `(() => {
-      const button = document.querySelector('button[aria-label^="Colour theme"]');
-      if (button?.ariaLabel.startsWith("Colour theme: Light")) return true;
+      const button = document.querySelector("button[data-theme-choice]");
+      if (button?.dataset.themeChoice === "light") return true;
       button?.click();
       return false;
     })()`,

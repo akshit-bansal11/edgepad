@@ -46,6 +46,8 @@ export function ThemeToggle({
   return (
     <button
       type="button"
+      // The browser check reads this: the label is in the page's language.
+      data-theme-choice={current.value}
       onClick={() => setTheme(next.value)}
       aria-label={fill(text.label, {
         current: text[current.value],
