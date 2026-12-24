@@ -228,6 +228,8 @@ class LaptopConnections(
         laptop.kind = kind
         laptop.reconnecting = false
         laptop.replacing = replacing
+        laptop.siblings = replacing
+        laptop.guestRetries = 0
         laptop.handedTo = null
         if (tapped) laptop.attempts = 0
         if (selected == null || (select && laptop !== selected)) change(laptop)
@@ -431,6 +433,7 @@ class LaptopConnections(
         closure: LaptopLink.Closure,
     ) {
         stopPinger(laptop)
+        if (link.wasConnected) laptop.endedAt = scheduler.now()
         // The laptop may let go of the old link as the new one comes in: that is the switch, not a drop.
         val successor = all.firstOrNull { it !== laptop && laptop.id in it.replacing && it.link != null }
         val quiet =
@@ -491,6 +494,33 @@ class LaptopConnections(
         if (laptop.failed && laptop.idle) moveOn(laptop)
         events.onClosed(laptop, closure)
         resumeSwitch(laptop)
+    }
+
+    /**
+     * Whether being told "player 2" most likely means the laptop still holds this phone's own link over another
+     * transport: one ended under [OWN_STALE_MS] ago and the laptop may not have noticed yet. Judged only on what this
+     * phone did itself, never on a device id, which anyone can claim.
+     */
+    private fun guestBesideItself(laptop: Laptop): Boolean {
+        if (laptop.guestRetries >= GUEST_RETRIES) return false
+        val now = scheduler.now()
+        return laptop.siblings.any { id -> find(id)?.endedAt?.let { now - it < OWN_STALE_MS } == true }
+    }
+
+    /**
+     * Drops the link with a GOODBYE, so the laptop does not keep this address as player 2, and tries again. A retry
+     * after the old link has died on the laptop comes back as the first phone; the window and the count end the trying.
+     */
+    private fun leaveOwnStaleLink(laptop: Laptop) {
+        laptop.guestRetries++
+        stopPinger(laptop)
+        val link = laptop.link
+        // Cleared first, as in [open], so its close is an event for a closed link.
+        laptop.link = null
+        link?.close(LaptopLink.Closure(LaptopLink.Cause.ENDED))
+        laptop.reconnecting = true
+        attemptIn(laptop, GUEST_RETRY_MS)
+        events.onClosed(laptop, LaptopLink.Closure(LaptopLink.Cause.LOST))
     }
 
     /** The old record of a switch that did not happen gets itself back, as after any loss. */
@@ -670,6 +700,10 @@ class LaptopConnections(
                 return
             }
             val kept = laptop.state.take(frame)
+            if (frame is Frame.Text && frame.kind == TextKind.ROLE.id && laptop.state.guest && guestBesideItself(laptop)) {
+                leaveOwnStaleLink(laptop)
+                return
+            }
             if (frame is Frame.Text && frame.kind == TextKind.FEATURES.id) sendAutoLock(laptop)
             if (kept) events.onFrame(laptop, frame)
         }
@@ -700,6 +734,13 @@ class LaptopConnections(
 
         /** Long enough for the laptop to finish whatever made the first connect miss, short enough to go unnoticed. */
         const val QUICK_RETRY_MS = 1_500L
+
+        /** The laptop ends a silent session at most 35 s after its last frame: 30 s of silence, checked every 5 s. */
+        const val OWN_STALE_MS = 35_000L
+        const val GUEST_RETRY_MS = 5_000L
+
+        /** More than fit in [OWN_STALE_MS], and an end to the trying whatever the clock says. */
+        const val GUEST_RETRIES = 8
 
         /** A link that lasted less than this did not really come back, so it does not earn a fresh set of attempts. */
         const val STABLE_LINK_MS = 5_000L

@@ -202,7 +202,7 @@ internal fun MainActivity.linkFrame(
     if (frame is Frame.Text && frame.kind == TextKind.PAD_STATUS.id) {
         gamepad?.setStatus(state.padStatus)
         // A laptop with no controller driver gets the keyboard preset; the screen is rebuilt once, not each time.
-        val wanted = GamepadLayout.forStatus(gamepads.current, state.padStatus).name
+        val wanted = GamepadLayout.forStatus(gamepads.current, state.padStatus, state.guest).name
         if (screen == Screen.GAMEPAD && wanted != playedLayout) goTo(Screen.GAMEPAD)
     }
     // The macro grid is handed what changed rather than built again, which would throw away where

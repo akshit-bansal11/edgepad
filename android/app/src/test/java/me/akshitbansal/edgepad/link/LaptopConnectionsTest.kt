@@ -594,6 +594,46 @@ class LaptopConnectionsTest {
         assertFalse(laptop(1).pinSentOnLink)
     }
 
+    private fun toldGuest(link: FakeLink) = link.events.onFrame(Frame.Text(TextKind.ROLE.id, "guest"))
+
+    /** Record 1 stands for this phone's link over one transport, record 2 for the other to the same laptop. */
+    private fun switchTransport(): FakeLink {
+        up(1)
+        manager.connect(net(2), "Laptop 2", Transport.BLUETOOTH, true, false, listOf(id(1)))
+        return made.last().also { it.accept() }
+    }
+
+    @Test
+    fun toldPlayer2BesideItsOwnStaleLinkThePhoneRetriesUntilTheStaleOneIsGone() {
+        var link = switchTransport()
+        // The laptop holds the old session for up to 35 s: each try before then is told it is the guest.
+        for (second in 0 until 35 step 5) {
+            toldGuest(link)
+            assertEquals(LaptopLink.Cause.ENDED, link.closedWith)
+            scheduler.advance(LaptopConnections.GUEST_RETRY_MS)
+            assertNotSame(link, made.last())
+            link = made.last()
+            link.accept()
+        }
+        // Seven tries, 35 s: this one finds the laptop free, and a guest told now would be a real one.
+        assertNull(link.closedWith)
+        toldGuest(link)
+        assertNull(link.closedWith)
+        assertTrue(laptop(2).state.guest)
+    }
+
+    @Test
+    fun toldPlayer2WithNoLinkOfItsOwnJustEndedThePhoneStaysPlayer2() {
+        val alone = up(3)
+        toldGuest(alone)
+        assertNull(alone.closedWith)
+
+        val link = switchTransport()
+        scheduler.advance(LaptopConnections.OWN_STALE_MS)
+        toldGuest(link)
+        assertNull(link.closedWith)
+    }
+
     @Test
     fun aPairingCodeWaitsOnItsLaptopWithItsOwnDeadline() {
         up(1)

@@ -546,7 +546,7 @@ internal fun MainActivity.goTo(asked: Screen) {
             }
 
             Screen.GAMEPAD -> {
-                val played = GamepadLayout.forStatus(gamepads.current, state.padStatus)
+                val played = GamepadLayout.forStatus(gamepads.current, state.padStatus, state.guest)
                 playedLayout = played.name
                 GamepadScreen(
                     ui,

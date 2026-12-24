@@ -321,14 +321,16 @@ data class GamepadLayout(
         /**
          * AND-A-1: what to play when the laptop cannot offer a controller. A layout with no key bound to anything
          * sends nothing in keyboard mode, so it gives way to the first key preset for that session; one that has
-         * keys, or a laptop that has not answered yet, is left alone. Nothing is stored.
+         * keys, or a laptop that has not answered yet, is left alone. Nothing is stored. A [guest] (player 2) is never
+         * given keys, which the laptop would drop: it keeps its layout and reads why nothing sends.
          */
         fun forStatus(
             layout: GamepadLayout,
             status: PadStatus?,
+            guest: Boolean = false,
         ): GamepadLayout {
             val keyboard = status == PadStatus.NO_DRIVER || status == PadStatus.ATTACH_FAILED
-            if (!keyboard || layout.controls.any { it.binding is Binding.Keys }) return layout
+            if (guest || !keyboard || layout.controls.any { it.binding is Binding.Keys }) return layout
             return presets.first { preset -> preset.controls.any { it.binding is Binding.Keys } }
         }
 
