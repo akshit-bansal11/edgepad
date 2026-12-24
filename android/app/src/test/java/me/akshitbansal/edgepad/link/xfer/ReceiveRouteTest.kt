@@ -125,9 +125,9 @@ class ReceiveRouteTest {
             )
         val said =
             thread {
-            route.reply(Frame.XferStatus(1, XferCode.READY.value, 0uL))
-            route.reply(Frame.XferStatus(1, XferCode.PROGRESS.value, 1uL))
-        }
+                route.reply(Frame.XferStatus(1, XferCode.READY.value, 0uL))
+                route.reply(Frame.XferStatus(1, XferCode.PROGRESS.value, 1uL))
+            }
         said.join(WAIT_MS)
         assertTrue(!said.isAlive)
         release.countDown()
