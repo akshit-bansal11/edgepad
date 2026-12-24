@@ -248,9 +248,7 @@ try {
     const folder = code === "en" ? "en" : code;
     const { default: words } = await import(`../i18n/${folder}/docs/install.ts`);
     for (const path of [base || "/", `${base}/docs`]) {
-      const loc = new RegExp(
-        `<loc>https://[^/<]+${path === "/" ? "/?" : path}</loc>`,
-      );
+      const loc = new RegExp(`<loc>https://[^/<]+${path === "/" ? "/?" : path}</loc>`);
       if (!loc.test(sitemap)) {
         throw new Error(`sitemap.xml: ${path} is missing`);
       }
@@ -344,8 +342,13 @@ try {
   for (const file of ["index.html", "docs.html"]) {
     const html = readFileSync(join("out", file), "utf8");
     const assets = [...new Set(html.match(/\/_next\/static\/[^"'\\ ]+\.(?:js|css)/g))];
-    const bytes = assets.reduce((sum, each) => sum + statSync(join("out", each)).size, 0);
-    process.stdout.write(`size ${file} html ${Buffer.byteLength(html)} assets ${bytes}\n`);
+    const bytes = assets.reduce(
+      (sum, each) => sum + statSync(join("out", each)).size,
+      0,
+    );
+    process.stdout.write(
+      `size ${file} html ${Buffer.byteLength(html)} assets ${bytes}\n`,
+    );
   }
 
   // The check checks itself: an inline script the policy does not list must be reported.
