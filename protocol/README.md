@@ -5,6 +5,7 @@ The wire format and every shared table as plain-text fixtures. The Kotlin, C# an
 | File | What it pins |
 | --- | --- |
 | `frames.txt` | Every frame type as fields and golden bytes. Each codec must encode the fields to exactly those bytes and decode them back. |
+| `media-vectors.txt` | The records of a media socket, fields and golden bytes, and the records a reader must refuse. |
 | `actions.txt` | The action, control and TEXT kind ids, the handshake version and service id, and the other token tables. Each enum must match it exactly. |
 | `keys.txt` | The Windows virtual-key codes the phone's keyboard sends. Every laptop must map each one. |
 | `app-kinds.txt` | Which app in front is a media player, a timeline editor or a browser, per OS, as `APP_KIND <kind> <os> <token>` rows. The laptop apps read it to fill `TEXT 40`. |

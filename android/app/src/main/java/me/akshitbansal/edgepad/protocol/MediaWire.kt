@@ -1,0 +1,100 @@
+package me.akshitbansal.edgepad.protocol
+
+import java.io.DataInputStream
+import java.io.StreamCorruptedException
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+/**
+ * The records of a media socket, after HELLO_ACK: type u8, length u32 little-endian, payload. The source makes video
+ * and the sink shows it. The twin of the laptop's MediaWire; `protocol/media-vectors.txt` holds the bytes both are
+ * tested against.
+ */
+object MediaWire {
+    const val MAX_LENGTH = 2 * 1024 * 1024
+
+    /** Sink, first: maxWidth u16, maxHeight u16. */
+    const val REQUEST = 1
+
+    /** Source, before the first frame and on every size change: width u16, height u16, fps u8. */
+    const val CONFIG = 2
+
+    /** Source: seq u32, flags u8 (bit 0 keyframe), delayMs u16 (0xFFFF unknown), Annex B H.264. */
+    const val FRAME = 3
+
+    /** Sink, once per frame, shown or dropped: seq u32. */
+    const val ACK = 4
+
+    /** Sink: asks for a keyframe. */
+    const val KEYFRAME = 5
+
+    /** Source: one STATE code. */
+    const val STATE = 6
+
+    /** Source, every second. */
+    const val ALIVE = 7
+
+    const val STATE_LIVE = 1
+    const val STATE_BLOCKED = 2
+    const val STATE_NO_ENCODER = 3
+    const val STATE_STOPPED = 4
+    const val STATE_BUSY = 5
+    const val STATE_FAILED = 6
+
+    private const val HEADER_LENGTH = 5
+
+    /** A frame's sequence number, flags and delay, and at least one byte of video. */
+    private const val MIN_FRAME_LENGTH = 8
+
+    class Record(
+        val type: Int,
+        val payload: ByteArray,
+    )
+
+    /** One whole record. */
+    fun encode(
+        type: Int,
+        payload: ByteArray = ByteArray(0),
+    ): ByteArray {
+        require(payload.size <= MAX_LENGTH) { "A media record is at most $MAX_LENGTH bytes" }
+        return ByteBuffer
+            .allocate(HEADER_LENGTH + payload.size)
+            .order(ByteOrder.LITTLE_ENDIAN)
+            .put(type.toByte())
+            .putInt(payload.size)
+            .put(payload)
+            .array()
+    }
+
+    /**
+     * Reads one record from the sink or from the source. An unknown type, a type that end does not send or a wrong
+     * length throws before anything is allocated, and the caller closes the socket.
+     */
+    fun read(
+        input: DataInputStream,
+        fromSink: Boolean,
+    ): Record {
+        val type = input.readUnsignedByte()
+        val length = Integer.reverseBytes(input.readInt())
+        val fromThere =
+            when (type) {
+                REQUEST, ACK, KEYFRAME -> fromSink
+                CONFIG, FRAME, STATE, ALIVE -> !fromSink
+                else -> throw StreamCorruptedException("Unknown media record $type")
+            }
+        val lengths =
+            when (type) {
+                REQUEST, ACK -> 4..4
+                CONFIG -> 5..5
+                FRAME -> MIN_FRAME_LENGTH..MAX_LENGTH
+                STATE -> 1..1
+                else -> 0..0
+            }
+        if (!fromThere || length !in lengths) {
+            throw StreamCorruptedException("Media record $type of $length bytes is not allowed here")
+        }
+        val payload = ByteArray(length)
+        input.readFully(payload)
+        return Record(type, payload)
+    }
+}
