@@ -750,4 +750,19 @@
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>フォルダーを開く</value>
   </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>受信しました</value>
+  </data>
+  <data name="Xfer_Sent" xml:space="preserve">
+    <value>送信しました</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} / {1} · {2}/秒</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>一時停止中 · {0} / {1}</value>
+  </data>
 </root>

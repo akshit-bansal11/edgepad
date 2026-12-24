@@ -742,4 +742,19 @@
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>Map openen</value>
   </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>Ontvangen</value>
+  </data>
+  <data name="Xfer_Sent" xml:space="preserve">
+    <value>Verzonden</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} van {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} van {1} · {2}/s</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>Gepauzeerd · {0} van {1}</value>
+  </data>
 </root>

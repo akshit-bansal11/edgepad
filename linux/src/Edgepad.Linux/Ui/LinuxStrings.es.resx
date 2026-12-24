@@ -750,4 +750,19 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>Abrir carpeta</value>
   </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>Recibido</value>
+  </data>
+  <data name="Xfer_Sent" xml:space="preserve">
+    <value>Enviado</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} de {1} · {2}/s</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>En pausa · {0} de {1}</value>
+  </data>
 </root>

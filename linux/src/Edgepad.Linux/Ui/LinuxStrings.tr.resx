@@ -746,4 +746,19 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>Klasörü aç</value>
   </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>Alındı</value>
+  </data>
+  <data name="Xfer_Sent" xml:space="preserve">
+    <value>Gönderildi</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{1} içinden {0}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{1} içinden {0} · {2}/sn</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>Duraklatıldı · {1} içinden {0}</value>
+  </data>
 </root>

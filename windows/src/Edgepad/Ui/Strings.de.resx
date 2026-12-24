@@ -1008,4 +1008,19 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Xfer_FolderTooMany" xml:space="preserve">
     <value>Ein Ordner darf höchstens {0} Dateien enthalten.</value>
   </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>Empfangen</value>
+  </data>
+  <data name="Xfer_Sent" xml:space="preserve">
+    <value>Gesendet</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} von {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} von {1} · {2}/s</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>Pausiert · {0} von {1}</value>
+  </data>
 </root>

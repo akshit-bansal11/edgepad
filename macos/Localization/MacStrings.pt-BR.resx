@@ -258,9 +258,6 @@
   <data name="Note_NotUpdated" xml:space="preserve">
     <value>O Edgepad não foi atualizado</value>
   </data>
-  <data name="Status_Received" xml:space="preserve">
-    <value>{0} recebido em Downloads/Edgepad</value>
-  </data>
   <data name="Status_FoldersNeedBoth" xml:space="preserve">
     <value>Subpastas exigem o Edgepad 5.5 nos dois dispositivos.</value>
   </data>
@@ -275,33 +272,6 @@
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Celulares confiáveis esquecidos; pronto para um novo em {0} segundos</value>
-  </data>
-  <data name="Xfer_Sent" xml:space="preserve">
-    <value>{0} enviado ao celular</value>
-  </data>
-  <data name="Xfer_Sending" xml:space="preserve">
-    <value>Enviando {0}</value>
-  </data>
-  <data name="Xfer_BadHash" xml:space="preserve">
-    <value>{0} chegou danificado no celular; envie novamente</value>
-  </data>
-  <data name="Xfer_Rejected" xml:space="preserve">
-    <value>O celular não aceitou {0}</value>
-  </data>
-  <data name="Xfer_WriteFailed" xml:space="preserve">
-    <value>Não foi possível ler ou salvar {0}</value>
-  </data>
-  <data name="Xfer_Cancelled" xml:space="preserve">
-    <value>Envio de {0} cancelado</value>
-  </data>
-  <data name="Xfer_Busy" xml:space="preserve">
-    <value>O celular já está recebendo um arquivo; envie {0} de novo depois dele</value>
-  </data>
-  <data name="Xfer_TimedOut" xml:space="preserve">
-    <value>O celular não respondeu enquanto {0} era enviado</value>
-  </data>
-  <data name="Xfer_SessionEnded" xml:space="preserve">
-    <value>O celular desconectou antes de {0} ser enviado</value>
   </data>
   <data name="Alert_MajorTitle" xml:space="preserve">
     <value>O Edgepad {0} exige atualizar também o app do celular.</value>
@@ -898,5 +868,35 @@
   </data>
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>Abrir pasta</value>
+  </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>Recebido</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} de {1} · {2}/s</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>Pausado · {0} de {1}</value>
+  </data>
+  <data name="Xfer_SentWord" xml:space="preserve">
+    <value>Enviado</value>
+  </data>
+  <data name="Xfer_NotSent" xml:space="preserve">
+    <value>Não enviado: {0}</value>
+  </data>
+  <data name="Xfer_ReasonRejectedPhone" xml:space="preserve">
+    <value>o celular não conseguiu recebê-lo</value>
+  </data>
+  <data name="Xfer_ReasonBusy" xml:space="preserve">
+    <value>o celular estava ocupado com outro arquivo</value>
+  </data>
+  <data name="Xfer_ReasonUnreadable" xml:space="preserve">
+    <value>este notebook não conseguiu lê-lo</value>
+  </data>
+  <data name="Xfer_ReasonNotSent" xml:space="preserve">
+    <value>não foi enviado</value>
   </data>
 </root>

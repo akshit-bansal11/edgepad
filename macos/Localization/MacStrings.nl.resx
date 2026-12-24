@@ -258,9 +258,6 @@
   <data name="Note_NotUpdated" xml:space="preserve">
     <value>Edgepad is niet bijgewerkt</value>
   </data>
-  <data name="Status_Received" xml:space="preserve">
-    <value>{0} ontvangen in Downloads/Edgepad</value>
-  </data>
   <data name="Status_FoldersNeedBoth" xml:space="preserve">
     <value>Submappen vereisen Edgepad 5.5 op beide apparaten.</value>
   </data>
@@ -275,33 +272,6 @@
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Vertrouwde telefoons vergeten; over {0} seconden klaar voor een nieuwe</value>
-  </data>
-  <data name="Xfer_Sent" xml:space="preserve">
-    <value>{0} naar de telefoon verzonden</value>
-  </data>
-  <data name="Xfer_Sending" xml:space="preserve">
-    <value>{0} wordt verzonden</value>
-  </data>
-  <data name="Xfer_BadHash" xml:space="preserve">
-    <value>{0} is beschadigd op de telefoon aangekomen; verstuur het opnieuw</value>
-  </data>
-  <data name="Xfer_Rejected" xml:space="preserve">
-    <value>De telefoon wilde {0} niet aannemen</value>
-  </data>
-  <data name="Xfer_WriteFailed" xml:space="preserve">
-    <value>{0} kon niet worden gelezen of opgeslagen</value>
-  </data>
-  <data name="Xfer_Cancelled" xml:space="preserve">
-    <value>Verzenden van {0} geannuleerd</value>
-  </data>
-  <data name="Xfer_Busy" xml:space="preserve">
-    <value>De telefoon ontvangt al een bestand; verstuur {0} daarna opnieuw</value>
-  </data>
-  <data name="Xfer_TimedOut" xml:space="preserve">
-    <value>De telefoon reageerde niet tijdens het verzenden van {0}</value>
-  </data>
-  <data name="Xfer_SessionEnded" xml:space="preserve">
-    <value>De telefoon is losgekoppeld voordat {0} was verzonden</value>
   </data>
   <data name="Alert_MajorTitle" xml:space="preserve">
     <value>Edgepad {0} vereist dat ook de telefoon-app wordt bijgewerkt.</value>
@@ -898,5 +868,35 @@
   </data>
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>Map openen</value>
+  </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>Ontvangen</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} van {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} van {1} · {2}/s</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>Gepauzeerd · {0} van {1}</value>
+  </data>
+  <data name="Xfer_SentWord" xml:space="preserve">
+    <value>Verzonden</value>
+  </data>
+  <data name="Xfer_NotSent" xml:space="preserve">
+    <value>Niet verzonden: {0}</value>
+  </data>
+  <data name="Xfer_ReasonRejectedPhone" xml:space="preserve">
+    <value>de telefoon kon het niet ontvangen</value>
+  </data>
+  <data name="Xfer_ReasonBusy" xml:space="preserve">
+    <value>de telefoon was bezig met een ander bestand</value>
+  </data>
+  <data name="Xfer_ReasonUnreadable" xml:space="preserve">
+    <value>deze laptop kon het niet lezen</value>
+  </data>
+  <data name="Xfer_ReasonNotSent" xml:space="preserve">
+    <value>het is niet verzonden</value>
   </data>
 </root>

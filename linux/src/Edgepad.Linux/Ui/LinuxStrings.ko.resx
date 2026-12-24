@@ -750,4 +750,19 @@
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>폴더 열기</value>
   </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>받음</value>
+  </data>
+  <data name="Xfer_Sent" xml:space="preserve">
+    <value>보냄</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} / {1} · {2}/초</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>일시 정지됨 · {0} / {1}</value>
+  </data>
 </root>

@@ -750,4 +750,19 @@
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>فتح المجلد</value>
   </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>تم الاستلام</value>
+  </data>
+  <data name="Xfer_Sent" xml:space="preserve">
+    <value>تم الإرسال</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} من {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} من {1} · {2}/ث</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>متوقف مؤقتاً · {0} من {1}</value>
+  </data>
 </root>

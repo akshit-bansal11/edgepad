@@ -1014,4 +1014,19 @@ The trusted phones were forgotten, but the PIN could not be reset: a settings fi
   <data name="Xfer_FolderTooMany" xml:space="preserve">
     <value>A folder can hold at most {0} files.</value>
   </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>Received</value>
+  </data>
+  <data name="Xfer_Sent" xml:space="preserve">
+    <value>Sent</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} of {1} · {2}/s</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>Paused · {0} of {1}</value>
+  </data>
 </root>

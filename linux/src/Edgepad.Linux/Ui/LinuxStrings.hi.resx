@@ -750,4 +750,19 @@
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>फ़ोल्डर खोलें</value>
   </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>प्राप्त हुआ</value>
+  </data>
+  <data name="Xfer_Sent" xml:space="preserve">
+    <value>भेजा गया</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{1} में से {0}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{1} में से {0} · {2}/से</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>रुका हुआ · {1} में से {0}</value>
+  </data>
 </root>

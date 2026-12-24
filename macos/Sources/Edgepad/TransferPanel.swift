@@ -9,10 +9,10 @@ import EdgepadCore
 /// Reduce Motion keeps the fade (nothing here ever slides) and shortens it.
 final class TransferPanel: NSObject {
     private static let width: CGFloat = 380
-    /// Title and detail, then the bar; the title alone; the title and Open folder.
+    /// The panel's size before there is anything to say; `resize` fits it to the text.
     private static let height: CGFloat = 72
-    private static let shortHeight: CGFloat = 58
-    private static let linkHeight: CGFloat = 76
+    /// From the text's leading edge (14 + the 18 pt mark + 10) to the trailing padding.
+    private static let textWidth: CGFloat = width - 42 - 14
     private static let margin: CGFloat = 16
     /// A file that ended is waited on this long before the card says so, so the next file of a batch replaces it
     /// without a flash.
@@ -32,6 +32,9 @@ final class TransferPanel: NSObject {
     private var phone = ""
     private var result: String?
     private var resultFailed = false
+    private var resultName = ""
+    private let words = NSStackView()
+    private let line2 = NSStackView()
     /// What "Open folder" shows for the last receive.
     var received: OpenTarget?
     private let openButton = NSButton()
@@ -132,7 +135,7 @@ final class TransferPanel: NSObject {
 
     /// How a file ended, in words, for the few seconds the card stays.
     func finished(
-        _ line: String, failed: Bool, sending: Bool, cancelled: Bool, stopped: Bool = false, leftOut: Bool = false
+        _ line: String, name: String, failed: Bool, sending: Bool, cancelled: Bool, stopped: Bool = false, leftOut: Bool = false
     ) {
         // Ended by a person's Stop, here or on the phone: no line, and an open card goes with the batch. A failure
         // already on it stays.
@@ -141,6 +144,7 @@ final class TransferPanel: NSObject {
         if leftOut && !failed { revealed = true }
         if !failed || TransferNotifySetting.shows(failed: true, stoppedHere: stoppedHere, on: false) {
             result = line
+            resultName = name
             resultFailed = failed
             // A closed card still tells the owner what went wrong.
             if failed { dismissed = false }
@@ -200,41 +204,55 @@ final class TransferPanel: NSObject {
         }
         openButton.isHidden = result == nil || resultFailed || target == nil
         if let result {
-            title.stringValue = result
-            detail.stringValue = ""
-            detail.isHidden = true
-            bar.fraction = resultFailed ? model.fraction : 1
-            bar.failed = resultFailed
+            title.stringValue = batchName() ?? resultName
+            detail.stringValue = result
+            bar.isHidden = true
             pauseButton.isHidden = true
             stopButton.isHidden = true
         } else {
-            if !model.folder.isEmpty {
-                title.stringValue = StatusText.middleTruncated(model.folder)
-            } else if model.several {
-                title.stringValue = tr("Xfer_Files", "%1$@ files", Self.count(model.total))
-            } else if model.sending {
-                title.stringValue = tr("Xfer_PanelSending", "Sending to %1$@", phone)
-            } else {
-                title.stringValue = tr("Xfer_PanelReceiving", "Receiving from %1$@", phone)
-            }
-            detail.stringValue = detailLine()
-            detail.isHidden = false
+            title.stringValue = batchName() ?? StatusText.middleTruncated(model.name)
+            detail.stringValue = model.several || model.size == 0 ? detailLine() : progressLine()
+            bar.isHidden = false
             bar.fraction = model.fraction
             bar.failed = false
             pauseButton.isHidden = false
             stopButton.isHidden = false
-            let label = model.held ? tr("Xfer_Resume", "Resume") : tr("Xfer_Pause", "Pause")
-            pauseButton.image = Self.symbol(model.held ? "play.fill" : "pause.fill")
-            pauseButton.toolTip = label
-            pauseButton.setAccessibilityLabel(label)
+            pauseButton.title = model.held ? tr("Xfer_Resume", "Resume") : tr("Xfer_Pause", "Pause")
         }
+        // The reader hears the whole sentence, the file and what became of it.
+        title.setAccessibilityLabel("\(title.stringValue) \(detail.stringValue)")
         resize()
         show()
     }
 
-    /// As tall as what it says: an empty line takes no height. It stays anchored at its bottom corner.
+    /// The folder or "N files" of a batch of several; nil for a single file, which goes by its own name.
+    private func batchName() -> String? {
+        if !model.folder.isEmpty { return StatusText.middleTruncated(model.folder) }
+        return model.several ? tr("Xfer_Files", "%1$@ files", Self.count(model.total)) : nil
+    }
+
+    /// "12 MB of 50 MB · 3.1 MB/s" for a single file.
+    private func progressLine() -> String {
+        let done = Self.bytes(Int64(model.done))
+        let size = Self.bytes(Int64(model.size))
+        if model.held {
+            return tr("Xfer_BytesPaused", "Paused · %1$@ of %2$@", done, size)
+        }
+        guard model.bytesPerSecond > 0 else { return tr("Xfer_Bytes", "%1$@ of %2$@", done, size) }
+        return tr("Xfer_BytesSpeed", "%1$@ of %2$@ · %3$@/s", done, size, Self.bytes(Int64(model.bytesPerSecond)))
+    }
+
+    /// As tall as what it says: a hidden line takes no height, and words that do not fit beside the status go under
+    /// it. It stays anchored at its bottom corner.
     private func resize() {
-        let height: CGFloat = !openButton.isHidden ? Self.linkHeight : detail.isHidden ? Self.shortHeight : Self.height
+        let links = [pauseButton, stopButton, openButton].filter { !$0.isHidden }
+        let status = detail.attributedStringValue.size().width
+        let wide = links.reduce(status) { $0 + $1.fittingSize.width + line2.spacing }
+        let under = wide + 4 > Self.textWidth
+        line2.orientation = under ? .vertical : .horizontal
+        line2.alignment = under ? .leading : .firstBaseline
+        words.layoutSubtreeIfNeeded()
+        let height = max(words.fittingSize.height, 28) + 28
         guard panel.frame.height != height else { return }
         panel.setContentSize(NSSize(width: Self.width, height: height))
         place()
@@ -372,57 +390,62 @@ final class TransferPanel: NSObject {
         detail.textColor = .secondaryLabelColor
         detail.lineBreakMode = .byTruncatingMiddle
 
-        style(
-            pauseButton, symbol: "pause.fill", label: tr("Xfer_Pause", "Pause"), tint: .labelColor,
-            action: #selector(pauseTapped))
-        style(
-            stopButton, symbol: "stop.fill", label: tr("Xfer_Stop", "Stop"), tint: .systemRed,
-            action: #selector(stopTapped))
+        word(pauseButton, tr("Xfer_Pause", "Pause"), TransferColors.accent, #selector(pauseTapped))
+        word(stopButton, tr("Xfer_Stop", "Stop"), .systemRed, #selector(stopTapped))
         style(
             closeButton, symbol: "xmark", label: tr("Common_Close", "Close"), tint: .secondaryLabelColor,
             action: #selector(closeTapped))
 
-        openButton.title = tr("Xfer_OpenFolder", "Open folder")
-        openButton.isBordered = false
-        openButton.contentTintColor = TransferColors.accent
-        openButton.font = .systemFont(ofSize: 11, weight: .semibold)
-        openButton.target = self
-        openButton.action = #selector(openTapped)
+        word(openButton, tr("Xfer_OpenFolder", "Open folder"), TransferColors.accent, #selector(openTapped))
         openButton.isHidden = true
 
-        let buttons = NSStackView(views: [pauseButton, stopButton, closeButton])
-        buttons.orientation = .horizontal
-        buttons.spacing = 2
+        title.maximumNumberOfLines = 2
+        title.lineBreakMode = .byWordWrapping
+        title.cell?.truncatesLastVisibleLine = true
+        title.preferredMaxLayoutWidth = Self.textWidth - 34
+        detail.maximumNumberOfLines = 0
+        detail.lineBreakMode = .byWordWrapping
+        detail.preferredMaxLayoutWidth = Self.textWidth
 
-        for view in [mark, title, detail, openButton, buttons, bar] {
+        for view in [detail, pauseButton, stopButton, openButton] {
+            line2.addArrangedSubview(view)
+        }
+        line2.spacing = 12
+        words.orientation = .vertical
+        words.alignment = .leading
+        words.spacing = 2
+        for view in [title, bar, line2] {
+            words.addArrangedSubview(view)
+        }
+        for view in [mark, words, closeButton] {
             view.translatesAutoresizingMaskIntoConstraints = false
             card.addSubview(view)
         }
-        // A title long enough to meet the buttons gives way, not the buttons.
-        title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        detail.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         NSLayoutConstraint.activate([
             mark.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 14),
-            mark.topAnchor.constraint(equalTo: card.topAnchor, constant: 14),
+            mark.centerYAnchor.constraint(equalTo: card.centerYAnchor),
             mark.widthAnchor.constraint(equalToConstant: 18),
             mark.heightAnchor.constraint(equalToConstant: 18),
-            title.leadingAnchor.constraint(equalTo: mark.trailingAnchor, constant: 10),
-            title.topAnchor.constraint(equalTo: card.topAnchor, constant: 14),
-            title.trailingAnchor.constraint(lessThanOrEqualTo: buttons.leadingAnchor, constant: -8),
-            detail.leadingAnchor.constraint(equalTo: title.leadingAnchor),
-            detail.topAnchor.constraint(equalTo: title.bottomAnchor, constant: 2),
-            detail.trailingAnchor.constraint(lessThanOrEqualTo: buttons.leadingAnchor, constant: -8),
-            openButton.leadingAnchor.constraint(equalTo: title.leadingAnchor),
-            openButton.topAnchor.constraint(equalTo: title.bottomAnchor),
-            openButton.heightAnchor.constraint(equalToConstant: 24),
-            buttons.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -8),
-            buttons.topAnchor.constraint(equalTo: card.topAnchor, constant: 8),
-            bar.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 14),
-            bar.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -14),
-            bar.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -14),
+            words.leadingAnchor.constraint(equalTo: mark.trailingAnchor, constant: 10),
+            words.centerYAnchor.constraint(equalTo: card.centerYAnchor),
+            words.widthAnchor.constraint(equalToConstant: Self.textWidth),
+            title.widthAnchor.constraint(lessThanOrEqualToConstant: Self.textWidth - 34),
+            closeButton.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -8),
+            closeButton.centerYAnchor.constraint(equalTo: title.firstBaselineAnchor, constant: -4),
+            bar.widthAnchor.constraint(equalTo: words.widthAnchor),
             bar.heightAnchor.constraint(equalToConstant: 4),
         ])
         return card
+    }
+
+    /// A button that is a word in the status line, in the style of "Open folder".
+    private func word(_ button: NSButton, _ label: String, _ tint: NSColor, _ action: Selector) {
+        button.title = label
+        button.isBordered = false
+        button.contentTintColor = tint
+        button.font = .systemFont(ofSize: 11, weight: .semibold)
+        button.target = self
+        button.action = action
     }
 }
 

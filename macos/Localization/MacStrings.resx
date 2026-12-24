@@ -264,9 +264,6 @@
   <data name="Note_NotUpdated" xml:space="preserve">
     <value>Edgepad was not updated</value>
   </data>
-  <data name="Status_Received" xml:space="preserve">
-    <value>Received {0} in Downloads/Edgepad</value>
-  </data>
   <data name="Status_FoldersNeedBoth" xml:space="preserve">
     <value>Sub-folders need Edgepad 5.5 on both devices.</value>
   </data>
@@ -281,33 +278,6 @@
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Forgot the trusted phones; ready for a new one in {0} seconds</value>
-  </data>
-  <data name="Xfer_Sent" xml:space="preserve">
-    <value>Sent {0} to the phone</value>
-  </data>
-  <data name="Xfer_Sending" xml:space="preserve">
-    <value>Sending {0}</value>
-  </data>
-  <data name="Xfer_BadHash" xml:space="preserve">
-    <value>{0} arrived damaged on the phone; send it again</value>
-  </data>
-  <data name="Xfer_Rejected" xml:space="preserve">
-    <value>The phone would not take {0}</value>
-  </data>
-  <data name="Xfer_WriteFailed" xml:space="preserve">
-    <value>{0} could not be read or saved</value>
-  </data>
-  <data name="Xfer_Cancelled" xml:space="preserve">
-    <value>Cancelled sending {0}</value>
-  </data>
-  <data name="Xfer_Busy" xml:space="preserve">
-    <value>The phone is already receiving a file; send {0} again after it</value>
-  </data>
-  <data name="Xfer_TimedOut" xml:space="preserve">
-    <value>The phone did not answer while {0} was sending</value>
-  </data>
-  <data name="Xfer_SessionEnded" xml:space="preserve">
-    <value>The phone disconnected before {0} was sent</value>
   </data>
   <data name="Alert_MajorTitle" xml:space="preserve">
     <value>Edgepad {0} needs the phone app updated too.</value>
@@ -904,5 +874,35 @@
   </data>
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>Open folder</value>
+  </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>Received</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} of {1} · {2}/s</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>Paused · {0} of {1}</value>
+  </data>
+  <data name="Xfer_SentWord" xml:space="preserve">
+    <value>Sent</value>
+  </data>
+  <data name="Xfer_NotSent" xml:space="preserve">
+    <value>Not sent: {0}</value>
+  </data>
+  <data name="Xfer_ReasonRejectedPhone" xml:space="preserve">
+    <value>the phone could not take it</value>
+  </data>
+  <data name="Xfer_ReasonBusy" xml:space="preserve">
+    <value>the phone was busy with another file</value>
+  </data>
+  <data name="Xfer_ReasonUnreadable" xml:space="preserve">
+    <value>this laptop could not read it</value>
+  </data>
+  <data name="Xfer_ReasonNotSent" xml:space="preserve">
+    <value>it was not sent</value>
   </data>
 </root>

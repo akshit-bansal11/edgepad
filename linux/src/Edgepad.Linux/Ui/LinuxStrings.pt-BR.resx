@@ -750,4 +750,19 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>Abrir pasta</value>
   </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>Recebido</value>
+  </data>
+  <data name="Xfer_Sent" xml:space="preserve">
+    <value>Enviado</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} de {1} · {2}/s</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>Pausado · {0} de {1}</value>
+  </data>
 </root>

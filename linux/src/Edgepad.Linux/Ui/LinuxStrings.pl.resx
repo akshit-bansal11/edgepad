@@ -750,4 +750,19 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>Otwórz folder</value>
   </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>Odebrano</value>
+  </data>
+  <data name="Xfer_Sent" xml:space="preserve">
+    <value>Wysłano</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} z {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} z {1} · {2}/s</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>Wstrzymano · {0} z {1}</value>
+  </data>
 </root>

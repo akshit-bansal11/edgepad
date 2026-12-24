@@ -1008,4 +1008,19 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Xfer_FolderTooMany" xml:space="preserve">
     <value>一个文件夹最多包含 {0} 个文件。</value>
   </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>已接收</value>
+  </data>
+  <data name="Xfer_Sent" xml:space="preserve">
+    <value>已发送</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} / {1} · {2}/秒</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>已暂停 · {0} / {1}</value>
+  </data>
 </root>

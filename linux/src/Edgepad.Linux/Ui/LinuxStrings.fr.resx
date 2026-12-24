@@ -750,4 +750,19 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>Ouvrir le dossier</value>
   </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>Reçu</value>
+  </data>
+  <data name="Xfer_Sent" xml:space="preserve">
+    <value>Envoyé</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} sur {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} sur {1} · {2}/s</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>En pause · {0} sur {1}</value>
+  </data>
 </root>

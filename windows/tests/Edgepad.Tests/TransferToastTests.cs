@@ -80,6 +80,20 @@ public sealed class TransferToastTests
     }
 
     [Fact]
+    public void TheFirstLineIsTheFileAndTheSecondWhatBecameOfIt()
+    {
+        var lost = new TransferFailed("b.pdf", TransferFailure.LinkLost);
+        Assert.Equal("a.pdf", ToastText.Name(Finished(1)));
+        Assert.Equal(Strings.Xfer_Sent, ToastText.Status(Finished(1)));
+        Assert.Equal(Strings.Xfer_Received, ToastText.Status(Finished(1) with { Sending = false }));
+        Assert.Equal("b.pdf", ToastText.Name(Finished(0, lost)));
+        Assert.Equal(Strings.Xfer_NotSent.Fill(Strings.Xfer_WhyLost), ToastText.Status(Finished(0, lost)));
+        Assert.Equal(Strings.Xfer_Files.Fill("3"), ToastText.Name(Finished(3)));
+        Assert.Equal(Strings.Xfer_BytesSpeed.Fill(ByteSize.Format(37), ByteSize.Format(100), ByteSize.Format(4096)), ToastText.Status(Running()));
+        Assert.Equal(Strings.Xfer_BytesPaused.Fill(ByteSize.Format(37), ByteSize.Format(100)), ToastText.Status(Running(paused: true)));
+    }
+
+    [Fact]
     public void APartialReceiveUsesTheReceiveWords()
     {
         var lost = new TransferFailed("b.pdf", TransferFailure.LinkLost);
@@ -185,10 +199,11 @@ public sealed class TransferToastTests
     public void TheCardGrowsByItsExtraRows(int dpi)
     {
         int S(int v) => Theme.Scale(v, dpi);
-        var one = ToastLayout.Of(dpi, running: true, links: false, 1, S(20), 1, S(16));
-        var two = ToastLayout.Of(dpi, running: true, links: false, 1, S(20), 2, S(16));
+        var one = ToastLayout.Of(dpi, running: true, links: false, ownRow: false, 1, S(20), 1, S(16));
+        var two = ToastLayout.Of(dpi, running: true, links: false, ownRow: false, 1, S(20), 2, S(16));
 
-        Assert.Equal(S(14) + ((S(20) + S(32)) / 2), one.SubtitleTop);
+        Assert.Equal(S(14) + ((S(20) + S(32)) / 2) + S(2), one.BarTop);
+        Assert.Equal(one.BarTop + S(TransferToast.BarHeight) + S(6), one.SubtitleTop);
         Assert.Equal(one.Height + S(16), two.Height);
     }
 
@@ -203,12 +218,16 @@ public sealed class TransferToastTests
     public void AResultIsAsTallAsItsRows(int dpi, int titleRows, int lineRows, bool links)
     {
         int S(int v) => Theme.Scale(v, dpi);
-        var card = ToastLayout.Of(dpi, running: false, links, titleRows, S(20), lineRows, S(16));
-        var block = (titleRows * S(20)) + (lineRows * S(16)) + (links ? S(ToastLayout.LinkHeight) : 0);
+        var card = ToastLayout.Of(dpi, running: false, links, ownRow: false, titleRows, S(20), lineRows, S(16));
+        var row = links && lineRows == 1 ? S(ToastLayout.LinkHeight) : S(16);
+        var block = (titleRows * S(20)) + (lineRows * row);
 
         Assert.Equal(Math.Max(block, S(32)) + (2 * S(14)), card.Height);
         Assert.Equal((card.Height - block) / 2, card.TitleTop);
         Assert.Equal(card.TitleTop + (titleRows * S(20)), card.SubtitleTop);
-        Assert.Equal(card.SubtitleTop + (lineRows * S(16)), card.LinkTop);
+        Assert.Equal(card.SubtitleTop, card.LinkTop);
+
+        var under = ToastLayout.Of(dpi, running: false, links: true, ownRow: true, titleRows, S(20), lineRows, S(16));
+        Assert.Equal(under.SubtitleTop + (lineRows * S(16)), under.LinkTop);
     }
 }

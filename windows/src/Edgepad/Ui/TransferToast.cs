@@ -91,6 +91,61 @@ internal static class ToastText
         return view.Skipped > 0 ? Strings.Xfer_SkippedNote.Fill(view.Skipped) : string.Empty;
     }
 
+    /// <summary>The card's first line: the file, or the folder, or "N files". The sentence with the outcome is for the screen reader.</summary>
+    public static string Name(TransferView view, int nameMax = int.MaxValue)
+    {
+        if (view.Folder.Length > 0)
+        {
+            return FileNames.Middle(view.Folder, nameMax);
+        }
+
+        var running = view.Phase == TransferPhase.Running;
+        var total = running ? view.Total : view.Done + view.Failed.Count;
+        if (running ? view.Several : total > 1)
+        {
+            return Strings.Xfer_Files.Fill(total.ToString("N0", CultureInfo.CurrentCulture));
+        }
+
+        return FileNames.Middle(!running && view.Done == 0 && view.Failed.Count == 1 ? view.Failed[0].Name : view.Name, nameMax);
+    }
+
+    /// <summary>The card's other line: how far it is, or what became of it.</summary>
+    public static string Status(TransferView view, int nameMax = int.MaxValue)
+    {
+        if (view.Phase == TransferPhase.Running)
+        {
+            if (view.Cancelling)
+            {
+                return Strings.Xfer_Cancelling;
+            }
+
+            // Several files: the one moving is named here, with its count.
+            if (view.Several || view.Size <= 0)
+            {
+                return Subtitle(view, nameMax);
+            }
+
+            var sent = ByteSize.Format((ulong)view.Sent);
+            var size = ByteSize.Format((ulong)view.Size);
+            if (view.Paused)
+            {
+                return Strings.Xfer_BytesPaused.Fill(sent, size);
+            }
+
+            return view.BytesPerSecond > 0
+                ? Strings.Xfer_BytesSpeed.Fill(sent, size, ByteSize.Format((ulong)view.BytesPerSecond))
+                : Strings.Xfer_Bytes.Fill(sent, size);
+        }
+
+        if (view.Failed.Count > 0)
+        {
+            return view.Done > 0 ? $"{Title(view, string.Empty)}. {Subtitle(view)}" : Subtitle(view);
+        }
+
+        var word = view.Sending ? Strings.Xfer_Sent : Strings.Xfer_Received;
+        return view.Skipped > 0 ? $"{word} · {Subtitle(view)}" : word;
+    }
+
     public static string Reason(TransferFailure why) => why switch
     {
         TransferFailure.Refused => Strings.Xfer_WhyRefused,
@@ -145,7 +200,7 @@ internal static class ToastHold
 }
 
 /// <summary>Where a card's rows go, in pixels at its own DPI. Pure: the widths of text come from the caller's measure.</summary>
-internal readonly record struct ToastLayout(int Height, int TitleTop, int SubtitleTop, int BarTop, int LinkTop)
+internal readonly record struct ToastLayout(int Height, int TitleTop, int SubtitleTop, int BarTop, int LinkTop, int LineHeight)
 {
     private const int Pad = 14;
     private const int ButtonSize = 32;
@@ -157,28 +212,31 @@ internal readonly record struct ToastLayout(int Height, int TitleTop, int Subtit
     public const int LinkReach = 2;
 
     /// <summary>
-    /// A running card: the title level with the buttons, the file line below them, then the bar. A result: title, line and the
-    /// row of links, each directly under the other. A row with nothing in it takes no height, and the padding above and below
-    /// is the same.
+    /// The name, then on a running card the bar, then the status with its links beside it, or on a row of their own where they do
+    /// not fit (<paramref name="ownRow"/>). A row with nothing in it takes no height, and the padding above and below is the same.
     /// </summary>
-    public static ToastLayout Of(int dpi, bool running, bool links, int titleRows, int titleLine, int lineRows, int lineHeight)
+    public static ToastLayout Of(int dpi, bool running, bool links, bool ownRow, int titleRows, int titleLine, int lineRows, int lineHeight)
     {
         int S(int v) => Theme.Scale(v, dpi);
         var title = titleRows * titleLine;
-        var line = lineRows * lineHeight;
+
+        // Beside the status a link makes its row as tall as a link.
+        var row = links && !ownRow && lineRows == 1 ? Math.Max(lineHeight, S(LinkHeight)) : lineHeight;
+        var line = lineRows * row;
+        var extra = links && ownRow ? S(LinkHeight) : 0;
         if (running)
         {
-            // The buttons are centred on the title's first row, so they can end below the title.
-            var below = Math.Max(S(Pad) + title, S(Pad) + ((titleLine + S(ButtonSize)) / 2));
-            var bar = below + line + S(8);
-            return new ToastLayout(bar + S(TransferToast.BarHeight) + S(Pad), S(Pad), below, bar, 0);
+            // Close is centred on the title's first row, so it can end below the title.
+            var bar = Math.Max(S(Pad) + title, S(Pad) + ((titleLine + S(ButtonSize)) / 2)) + S(2);
+            var status = bar + S(TransferToast.BarHeight) + S(6);
+            return new ToastLayout(status + line + extra + S(Pad), S(Pad), status, bar, ownRow ? status + line : status, row);
         }
 
         // The mark and Close are as tall as a button, so a shorter block of text is centred beside them.
-        var block = title + line + (links ? S(LinkHeight) : 0);
+        var block = title + line + extra;
         var height = Math.Max(block, S(ButtonSize)) + (2 * S(Pad));
         var top = (height - block) / 2;
-        return new ToastLayout(height, top, top + title, 0, top + title + line);
+        return new ToastLayout(height, top, top + title, 0, ownRow ? top + title + line : top + title, row);
     }
 
     /// <summary><paramref name="text"/> in rows of at most <paramref name="width"/>: broken at a space, else inside the word.</summary>
@@ -384,15 +442,10 @@ internal sealed class TransferToast : IDisposable
         private const int ButtonRight = 10;
         private const int ButtonRadius = 6;
         private const int HideAfterMs = 4000;
+        private const string Separator = " · ";
 
         // Longer when there is something to press.
         private const int HideWithLinkMs = 8000;
-
-        // 14 x 14 glyphs, filled: the transport icons the Linux card and the Mac panel draw.
-        private const string PauseGlyph = "M3,2 H6 V12 H3 Z M8,2 H11 V12 H8 Z";
-        private const string PlayGlyph = "M3,1.5 L12,7 L3,12.5 Z";
-        private const string StopGlyph = "M3,3 H11 V11 H3 Z";
-        private const float GlyphGrid = 14f;
 
         private const TextFormatFlags Line =
             TextFormatFlags.NoPadding | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.VerticalCenter;
@@ -655,13 +708,45 @@ internal sealed class TransferToast : IDisposable
                 kinds.Add(Button.Close);
             }
 
-            var x = width - Theme.Scale(ButtonRight, dpi) - (kinds.Count * box) - ((kinds.Count - 1) * gap);
+            // Only Close is an icon, beside the name; Pause and Stop are words beside the status.
+            var x = width - Theme.Scale(ButtonRight, dpi) - box;
             titleWidth = Math.Max(0, x - Theme.Scale(8, dpi) - Theme.Scale(TextLeft, dpi));
             lineWidth = mode == Mode.Running ? width - Theme.Scale(TextLeft, dpi) - Theme.Scale(LogoLeft, dpi) : titleWidth;
             MeasureRows(dpi);
 
-            layout = ToastLayout.Of(
-                dpi, mode == Mode.Running, retry is not null || target is not null, mostTitleRows, titleHeight, mostLineRows, lineHeight);
+            var linkFont = Theme.Font(Theme.Scale(12, dpi), Weight.Bold);
+            var between = Theme.Scale(16, dpi);
+            var words = new List<(string Text, Button? Kind, Action? Go)>(2);
+            foreach (var kind in kinds)
+            {
+                if (kind != Button.Close)
+                {
+                    words.Add((NameOf(kind), kind, null));
+                }
+            }
+
+            if (retry is not null)
+            {
+                words.Add((Strings.Xfer_Retry, null, retry));
+            }
+
+            if (target is { } open)
+            {
+                words.Add((Strings.Xfer_OpenFolder, null, () => FolderOpener.Open(open)));
+            }
+
+            var wides = words.ConvertAll(word => LinkWidth(word.Text, linkFont));
+            var wordsWidth = words.Count == 0 ? 0 : wides.Sum() + ((words.Count - 1) * between);
+            var statusWidth = lineRows.Count == 1
+                ? TextRenderer.MeasureText(lineRows[0] + Separator, LineFont(dpi), new Size(int.MaxValue, int.MaxValue), Line | Theme.Start).Width
+                : int.MaxValue;
+            var ownRow = words.Count > 0 && (lineRows.Count > 1 || statusWidth + wordsWidth > lineWidth);
+            if (words.Count > 0 && !ownRow && mode != Mode.Running)
+            {
+                lineRows[0] += Separator;
+            }
+
+            layout = ToastLayout.Of(dpi, mode == Mode.Running, words.Count > 0, ownRow, mostTitleRows, titleHeight, mostLineRows, lineHeight);
             var height = layout.Height;
             var size = new Size(width, height);
 
@@ -674,31 +759,31 @@ internal sealed class TransferToast : IDisposable
             // Centred on the title's first row, which on a one-line card is the card's middle.
             var top = layout.TitleTop + ((titleHeight - box) / 2);
             buttons.Clear();
-            foreach (var kind in kinds)
-            {
-                buttons.Add((kind, Theme.Flip(new Rectangle(x, top, box, box), all)));
-                x += box + gap;
-            }
-
             links.Clear();
             var left = Theme.Scale(TextLeft, dpi);
-            var linkFont = Theme.Font(Theme.Scale(12, dpi), Weight.Bold);
-            void Link(string text, Action go)
+
+            // A running card's words end at the trailing edge of the bar; a result's follow what became of it.
+            var at = ownRow ? left
+                : mode == Mode.Running ? width - Theme.Scale(LogoLeft, dpi) - wordsWidth
+                : left + statusWidth;
+            var tall = ownRow ? Theme.Scale(ToastLayout.LinkHeight, dpi) : layout.LineHeight;
+            for (var i = 0; i < words.Count; i++)
             {
-                var wide = LinkWidth(text, linkFont);
-                links.Add((text, Theme.Flip(new Rectangle(left, layout.LinkTop, wide, Theme.Scale(ToastLayout.LinkHeight, dpi)), all), go));
-                left += wide + Theme.Scale(16, dpi);
+                var area = Theme.Flip(new Rectangle(at, layout.LinkTop, wides[i], tall), all);
+                if (words[i].Kind is { } kind)
+                {
+                    buttons.Add((kind, area));
+                }
+                else
+                {
+                    links.Add((words[i].Text, area, words[i].Go!));
+                }
+
+                at += wides[i] + between;
             }
 
-            if (retry is not null)
-            {
-                Link(Strings.Xfer_Retry, retry);
-            }
-
-            if (target is { } open)
-            {
-                Link(Strings.Xfer_OpenFolder, () => FolderOpener.Open(open));
-            }
+            // Close last, so Tab runs Pause, Stop, Close.
+            buttons.Add((Button.Close, Theme.Flip(new Rectangle(x, top, box, box), all)));
 
             if (focused >= FocusSlots)
             {
@@ -724,7 +809,6 @@ internal sealed class TransferToast : IDisposable
         // Measured with the flags the rows are drawn with.
         private void MeasureRows(int dpi)
         {
-            var phone = owner.PhoneName();
             var most = Math.Max(view.Name.Length, view.Folder.Length);
             if (view.Failed.Count > 0)
             {
@@ -738,8 +822,8 @@ internal sealed class TransferToast : IDisposable
                 return ToastLayout.Fit(compose, most, width, text => Measure(text).Width);
             }
 
-            titleRows = Rows(max => ToastText.Title(view, phone, max), TitleFont(dpi), titleWidth, 20, out titleHeight);
-            lineRows = Rows(max => ToastText.Subtitle(view, max), LineFont(dpi), lineWidth, 16, out lineHeight);
+            titleRows = Rows(max => ToastText.Name(view, max), TitleFont(dpi), titleWidth, 20, out titleHeight);
+            lineRows = Rows(max => ToastText.Status(view, max), LineFont(dpi), lineWidth, 16, out lineHeight);
             var running = mode == Mode.Running;
             mostTitleRows = running ? Math.Max(mostTitleRows, titleRows.Count) : titleRows.Count;
             mostLineRows = running ? Math.Max(mostLineRows, lineRows.Count) : lineRows.Count;
@@ -990,7 +1074,7 @@ internal sealed class TransferToast : IDisposable
 
             int S(int v) => Theme.Scale(v, dpi);
 
-            var markTop = mode != Mode.Running && lineRows.Count == 0 && links.Count == 0 ? (Height - S(LogoSize)) / 2 : S(Pad);
+            var markTop = (Height - S(LogoSize)) / 2;
             PaintMark(g, Theme.Flip(new Rectangle(S(LogoLeft), markTop, S(LogoSize), S(LogoSize)), all), S(8));
             for (var i = 0; i < buttons.Count; i++)
             {
@@ -1008,15 +1092,13 @@ internal sealed class TransferToast : IDisposable
             }
 
             Draw(titleRows, TitleFont(dpi), palette.Ink, layout.TitleTop, titleWidth, titleHeight);
-            Draw(lineRows, LineFont(dpi), palette.Dim, layout.SubtitleTop, lineWidth, lineHeight);
+            Draw(lineRows, LineFont(dpi), palette.Dim, layout.SubtitleTop, lineWidth, layout.LineHeight);
             if (mode == Mode.Running)
             {
                 PaintTrack(g, new RectangleF(S(TextLeft), layout.BarTop, Width - S(TextLeft) - S(LogoLeft), S(BarHeight)), all);
             }
-            else
-            {
-                PaintLinks(g, S(2), S(1));
-            }
+
+            PaintLinks(g, S(2), S(1));
         }
 
         private void PaintLinks(Graphics g, int wide, int tall)
@@ -1056,6 +1138,21 @@ internal sealed class TransferToast : IDisposable
         private void PaintButton(Graphics g, int index, int radius)
         {
             var (kind, area) = buttons[index];
+            var dpi = CardDpi;
+            if (kind != Button.Close)
+            {
+                var colour = kind == Button.Stop ? palette.Danger : palette.Accent;
+                var bold = Theme.Font(Theme.Scale(12, dpi), Weight.Bold);
+                TextRenderer.DrawText(g, NameOf(kind), bold, area, colour, Line | TextFormatFlags.NoClipping | Theme.Start);
+                if (index == focused)
+                {
+                    using var around = new Pen(palette.Accent, Math.Max(1, Theme.Scale(2, dpi)));
+                    g.DrawRectangle(around, Rectangle.Inflate(area, Theme.Scale(2, dpi), Theme.Scale(1, dpi)));
+                }
+
+                return;
+            }
+
             if (index == hot)
             {
                 using var fill = new SolidBrush(palette.Faint);
@@ -1070,21 +1167,9 @@ internal sealed class TransferToast : IDisposable
                 g.DrawPath(ring, shape);
             }
 
-            var dpi = CardDpi;
-            var glyph = Theme.Scale(kind == Button.Stop ? 14 : 16, dpi);
+            var glyph = Theme.Scale(16, dpi);
             var box = new RectangleF(area.X + ((area.Width - glyph) / 2f), area.Y + ((area.Height - glyph) / 2f), glyph, glyph);
-            switch (kind)
-            {
-                case Button.Pause:
-                    Icons.Fill(g, view.Paused ? PlayGlyph : PauseGlyph, box, palette.Ink, GlyphGrid);
-                    break;
-                case Button.Stop:
-                    Icons.Fill(g, StopGlyph, box, palette.Danger, GlyphGrid);
-                    break;
-                default:
-                    Icons.Draw(g, Icons.Close, box, palette.Dim);
-                    break;
-            }
+            Icons.Draw(g, Icons.Close, box, palette.Dim);
         }
 
         /// <summary>The track fills from the leading edge, so in Arabic from the right.</summary>

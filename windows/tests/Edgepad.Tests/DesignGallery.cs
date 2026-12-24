@@ -97,6 +97,18 @@ public sealed class DesignGallery
             Save(folder, $"toast-received-{percent}", toast, sent with { Sending = false });
             Save(folder, $"toast-long-{percent}", toast, sent with { Name = longName, Sending = false });
             Save(folder, $"toast-failed-{percent}", toast, failed);
+            Save(folder, $"toast-several-{percent}", toast, sent with { Sending = false, Total = 3, Index = 3, Done = 3 });
+            var culture = System.Globalization.CultureInfo.CurrentUICulture;
+            System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("de");
+            try
+            {
+                Save(folder, $"toast-german-{percent}", toast, failed with { Failed = [new TransferFailed("holiday.mp4", TransferFailure.Refused)] });
+            }
+            finally
+            {
+                System.Globalization.CultureInfo.CurrentUICulture = culture;
+            }
+
         }
     }
 

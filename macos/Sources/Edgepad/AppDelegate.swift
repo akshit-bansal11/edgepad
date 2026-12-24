@@ -155,20 +155,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         host.onFileArrived = { [weak self] path in
             self?.transfers.received = OpenTarget.received(destination: MacTransfers.destination, saved: path)
             self?.transfers.finished(
-                tr(
-                    "Status_Received", "Received %1$@ in Downloads/Edgepad",
-                    StatusText.middleTruncated((path as NSString).lastPathComponent)),
+                tr("Xfer_Received", "Received"),
+                name: StatusText.middleTruncated((path as NSString).lastPathComponent),
                 failed: false, sending: false, cancelled: false)
         }
         host.onTransfer = { [weak self] sending, phone, name, done, size, active in
             self?.transfers.progress(
                 sending: sending, phone: phone, name: name, done: done, size: size, active: active)
         }
-        host.onReceiveEnded = { [weak self] _, code in
+        host.onReceiveEnded = { [weak self] name, code in
             guard let failure = TransferFailure.receive(code) else { return }
             self?.transfers.finished(
-                Self.notReceivedLine(failure), failed: true, sending: false, cancelled: failure == .cancelled,
-                stopped: failure == .stopped)
+                Self.notReceivedLine(failure), name: StatusText.middleTruncated(name), failed: true, sending: false,
+                cancelled: failure == .cancelled, stopped: failure == .stopped)
         }
         host.onFolderAnnounced = { [weak self] folder in
             self?.transfers.announced(files: folder.files, bytes: folder.bytes, folder: folder.name)
@@ -708,8 +707,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             host?.sendFile(path) { [weak self] code in
                 self?.transfers.answered()
                 self?.transfers.finished(
-                    Self.sentLine(name, code), failed: code != .saved, sending: true, cancelled: code == .cancelled,
-                    stopped: code == .stopped)
+                    Self.sentLine(code), name: name, failed: code != .saved, sending: true,
+                    cancelled: code == .cancelled, stopped: code == .stopped)
             }
         }
     }
@@ -744,12 +743,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard code != .saved || index == plan.items.count - 1 else { return }
             let outcome = failure ?? code
             // A success that left files out says so, switch or no switch: they would go missing unnoticed.
-            var line = Self.sentLine(name, outcome)
+            var line = Self.sentLine(outcome)
             if outcome == .saved, plan.skipped > 0 {
                 line += ". " + tr("Status_FolderSkipped", "Not sent from this folder: %1$@", "\(plan.skipped)")
             }
             self?.transfers.finished(
-                line, failed: outcome != .saved, sending: true, cancelled: outcome == .cancelled,
+                line, name: name, failed: outcome != .saved, sending: true, cancelled: outcome == .cancelled,
                 stopped: outcome == .stopped, leftOut: plan.skipped > 0)
         }
     }
@@ -767,27 +766,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         return tr("Xfer_NotReceived", "Not received: %1$@", reason)
     }
 
-    private static func sentLine(_ name: String, _ code: XferCode) -> String {
+    /// What became of a send, without the name: the card's first line has it.
+    private static func sentLine(_ code: XferCode) -> String {
+        let reason: String
         switch code {
-        case .saved:
-            return tr("Xfer_Sent", "Sent %1$@ to the phone", name)
-        case .ready, .progress, .paused, .resume:
-            return tr("Xfer_Sending", "Sending %1$@", name)
-        case .badHash:
-            return tr("Xfer_BadHash", "%1$@ arrived damaged on the phone; send it again", name)
-        case .rejected:
-            return tr("Xfer_Rejected", "The phone would not take %1$@", name)
-        case .writeFailed:
-            return tr("Xfer_WriteFailed", "%1$@ could not be read or saved", name)
-        case .cancelled, .stopped:
-            return tr("Xfer_Cancelled", "Cancelled sending %1$@", name)
-        case .busy:
-            return tr("Xfer_Busy", "The phone is already receiving a file; send %1$@ again after it", name)
-        case .timedOut:
-            return tr("Xfer_TimedOut", "The phone did not answer while %1$@ was sending", name)
-        case .sessionEnded:
-            return tr("Xfer_SessionEnded", "The phone disconnected before %1$@ was sent", name)
+        case .saved: return tr("Xfer_SentWord", "Sent")
+        case .badHash: reason = tr("Xfer_ReasonDamaged", "it arrived damaged")
+        case .rejected: reason = tr("Xfer_ReasonRejectedPhone", "the phone could not take it")
+        case .writeFailed: reason = tr("Xfer_ReasonWrite", "it could not be saved")
+        case .cancelled, .stopped: reason = tr("Xfer_ReasonCancelled", "it was cancelled")
+        case .busy: reason = tr("Xfer_ReasonBusy", "the phone was busy with another file")
+        case .timedOut: reason = tr("Xfer_ReasonTimedOut", "the phone stopped answering")
+        case .sessionEnded: reason = tr("Xfer_ReasonLost", "the phone disconnected")
+        case .ready, .progress, .paused, .resume: reason = tr("Xfer_ReasonNotSent", "it was not sent")
         }
+        return tr("Xfer_NotSent", "Not sent: %1$@", reason)
     }
 
     @objc private func toggleDeveloper() {
