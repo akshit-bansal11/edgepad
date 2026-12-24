@@ -12,10 +12,10 @@ import android.text.format.DateFormat
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
-import me.akshitbansal.edgepad.MainActivity
 import me.akshitbansal.edgepad.R
 import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.link.LinkHooks
+import me.akshitbansal.edgepad.openAppIntent
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.surface.ClockHours
@@ -132,7 +132,7 @@ abstract class OverlayWidgetProvider(
             linked: Boolean,
         ): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_overlay)
-            val open = open(context)
+            val open = openAppIntent(context)
             views.setOnClickPendingIntent(R.id.overlay_root, open)
             if (picture != null) views.setImageViewBitmap(R.id.overlay_picture, picture)
             if (look.overlay != Overlay.TRANSPORT) return views
@@ -169,7 +169,7 @@ abstract class OverlayWidgetProvider(
             look: OverlayLook,
         ): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_clock)
-            views.setOnClickPendingIntent(R.id.overlay_root, open(context))
+            views.setOnClickPendingIntent(R.id.overlay_root, openAppIntent(context))
             val locale = context.resources.configuration.locales[0]
             val skeleton = if (look.hours == ClockHours.H12) HOURS_12 else HOURS_24
             format(views, R.id.clock_time, DateFormat.getBestDateTimePattern(locale, skeleton))
@@ -193,14 +193,6 @@ abstract class OverlayWidgetProvider(
             views.setCharSequence(id, "setFormat12Hour", pattern)
             views.setCharSequence(id, "setFormat24Hour", pattern)
         }
-
-        private fun open(context: Context): PendingIntent =
-            PendingIntent.getActivity(
-                context,
-                0,
-                Intent(context, MainActivity::class.java),
-                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-            )
 
         private fun send(
             context: Context,
