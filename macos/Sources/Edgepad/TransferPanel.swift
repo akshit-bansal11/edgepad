@@ -12,7 +12,9 @@ final class TransferPanel: NSObject {
     /// The panel's size before there is anything to say; `resize` fits it to the text.
     private static let height: CGFloat = 72
     /// From the text's leading edge (14 + the 18 pt mark + 10) to the trailing padding.
-    private static let textWidth: CGFloat = width - 42 - 14
+    private static let textWidth: CGFloat = width - 42 - 8
+    /// Three 28 pt buttons, their gaps and the space before them.
+    private static let buttonsWidth: CGFloat = 96
     private static let margin: CGFloat = 16
     /// A file that ended is waited on this long before the card says so, so the next file of a batch replaces it
     /// without a flash.
@@ -210,17 +212,29 @@ final class TransferPanel: NSObject {
             pauseButton.isHidden = true
             stopButton.isHidden = true
         } else {
-            title.stringValue = batchName() ?? StatusText.middleTruncated(model.name)
-            detail.stringValue = model.several || model.size == 0 ? detailLine() : progressLine()
+            title.stringValue = StatusText.middleTruncated(model.name)
+            detail.stringValue = runningLine(speed: true)
+            if detail.attributedStringValue.size().width + 4 > Self.textWidth {
+                detail.stringValue = runningLine(speed: false)
+            }
             bar.isHidden = false
             bar.fraction = model.fraction
             bar.failed = false
             pauseButton.isHidden = false
             stopButton.isHidden = false
-            pauseButton.title = model.held ? tr("Xfer_Resume", "Resume") : tr("Xfer_Pause", "Pause")
+            let label = model.held ? tr("Xfer_Resume", "Resume") : tr("Xfer_Pause", "Pause")
+            pauseButton.image = Self.symbol(model.held ? "play.fill" : "pause.fill")
+            pauseButton.toolTip = label
+            pauseButton.setAccessibilityLabel(label)
         }
         // The reader hears the whole sentence, the file and what became of it.
-        title.setAccessibilityLabel("\(title.stringValue) \(detail.stringValue)")
+        let spoken =
+            result != nil
+            ? "\(title.stringValue) \(detail.stringValue)"
+            : model.sending
+                ? tr("Xfer_ReadSending", "Sending %1$@ to %2$@", title.stringValue, phone)
+                : tr("Xfer_ReadReceiving", "Receiving %1$@ from %2$@", title.stringValue, phone)
+        title.setAccessibilityLabel(spoken)
         resize()
         show()
     }
@@ -231,53 +245,48 @@ final class TransferPanel: NSObject {
         return model.several ? tr("Xfer_Files", "%1$@ files", Self.count(model.total)) : nil
     }
 
-    /// "12 MB of 50 MB · 3.1 MB/s" for a single file.
-    private func progressLine() -> String {
+    /// "Receiving 2 of 5 · 12 MB of 50 MB · 3.1 MB/s": "2 of 5" only for several, the word alone until there are
+    /// figures, "Paused" in its place while held.
+    private func runningLine(speed: Bool) -> String {
         let done = Self.bytes(Int64(model.done))
         let size = Self.bytes(Int64(model.size))
-        if model.held {
+        let known = model.done > 0 && model.size > 0
+        if model.held && known {
             return tr("Xfer_BytesPaused", "Paused · %1$@ of %2$@", done, size)
         }
-        guard model.bytesPerSecond > 0 else { return tr("Xfer_Bytes", "%1$@ of %2$@", done, size) }
-        return tr("Xfer_BytesSpeed", "%1$@ of %2$@ · %3$@/s", done, size, Self.bytes(Int64(model.bytesPerSecond)))
+        let word: String
+        if model.total > 1 {
+            let at = Self.count(model.number)
+            let of = Self.count(model.total)
+            word =
+                model.sending
+                ? tr("Xfer_SendingAt", "Sending %1$@ of %2$@", at, of)
+                : tr("Xfer_ReceivingAt", "Receiving %1$@ of %2$@", at, of)
+        } else {
+            word = model.sending ? tr("Xfer_Sending", "Sending") : tr("Xfer_Receiving", "Receiving")
+        }
+        guard known else { return word }
+        let figures =
+            speed && model.bytesPerSecond > 0
+            ? tr("Xfer_BytesSpeed", "%1$@ of %2$@ · %3$@/s", done, size, Self.bytes(Int64(model.bytesPerSecond)))
+            : tr("Xfer_Bytes", "%1$@ of %2$@", done, size)
+        return "\(word) · \(figures)"
     }
 
     /// As tall as what it says: a hidden line takes no height, and words that do not fit beside the status go under
     /// it. It stays anchored at its bottom corner.
     private func resize() {
-        let links = [pauseButton, stopButton, openButton].filter { !$0.isHidden }
+        let links = [openButton].filter { !$0.isHidden }
         let status = detail.attributedStringValue.size().width
         let wide = links.reduce(status) { $0 + $1.fittingSize.width + line2.spacing }
         let under = wide + 4 > Self.textWidth
         line2.orientation = under ? .vertical : .horizontal
         line2.alignment = under ? .leading : .firstBaseline
         words.layoutSubtreeIfNeeded()
-        let height = max(words.fittingSize.height, 28) + 28
+        let height = words.fittingSize.height + 32
         guard panel.frame.height != height else { return }
         panel.setContentSize(NSSize(width: Self.width, height: height))
         place()
-    }
-
-    private func detailLine() -> String {
-        let file = StatusText.middleTruncated(model.name)
-        if model.held {
-            return tr("Xfer_PanelHeld", "%1$@ · Paused", file)
-        }
-        let count = model.total > 1
-        let speed = model.bytesPerSecond > 0 ? Self.bytes(Int64(model.bytesPerSecond)) : nil
-        switch (count, speed) {
-        case (true, let speed?):
-            return tr(
-                "Xfer_PanelDetail", "%1$@ · %2$@ of %3$@ · %4$@/s", file, Self.count(model.number),
-                Self.count(model.total), speed)
-        case (true, nil):
-            return tr(
-                "Xfer_PanelCount", "%1$@ · %2$@ of %3$@", file, Self.count(model.number), Self.count(model.total))
-        case (false, let speed?):
-            return tr("Xfer_PanelSpeed", "%1$@ · %2$@/s", file, speed)
-        case (false, nil):
-            return file
-        }
     }
 
     private static func count(_ value: Int) -> String {
@@ -390,8 +399,12 @@ final class TransferPanel: NSObject {
         detail.textColor = .secondaryLabelColor
         detail.lineBreakMode = .byTruncatingMiddle
 
-        word(pauseButton, tr("Xfer_Pause", "Pause"), TransferColors.accent, #selector(pauseTapped))
-        word(stopButton, tr("Xfer_Stop", "Stop"), .systemRed, #selector(stopTapped))
+        style(
+            pauseButton, symbol: "pause.fill", label: tr("Xfer_Pause", "Pause"), tint: .labelColor,
+            action: #selector(pauseTapped))
+        style(
+            stopButton, symbol: "stop.fill", label: tr("Xfer_Stop", "Stop"), tint: .systemRed,
+            action: #selector(stopTapped))
         style(
             closeButton, symbol: "xmark", label: tr("Common_Close", "Close"), tint: .secondaryLabelColor,
             action: #selector(closeTapped))
@@ -402,12 +415,12 @@ final class TransferPanel: NSObject {
         title.maximumNumberOfLines = 2
         title.lineBreakMode = .byWordWrapping
         title.cell?.truncatesLastVisibleLine = true
-        title.preferredMaxLayoutWidth = Self.textWidth - 34
+        title.preferredMaxLayoutWidth = Self.textWidth - Self.buttonsWidth
         detail.maximumNumberOfLines = 0
         detail.lineBreakMode = .byWordWrapping
         detail.preferredMaxLayoutWidth = Self.textWidth
 
-        for view in [detail, pauseButton, stopButton, openButton] {
+        for view in [detail, openButton] {
             line2.addArrangedSubview(view)
         }
         line2.spacing = 12
@@ -417,28 +430,30 @@ final class TransferPanel: NSObject {
         for view in [title, bar, line2] {
             words.addArrangedSubview(view)
         }
-        for view in [mark, words, closeButton] {
+        let buttons = NSStackView(views: [pauseButton, stopButton, closeButton])
+        buttons.spacing = 2
+        for view in [mark, words, buttons] {
             view.translatesAutoresizingMaskIntoConstraints = false
             card.addSubview(view)
         }
         NSLayoutConstraint.activate([
             mark.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 14),
-            mark.centerYAnchor.constraint(equalTo: card.centerYAnchor),
+            mark.centerYAnchor.constraint(equalTo: title.topAnchor, constant: 15),
             mark.widthAnchor.constraint(equalToConstant: 18),
             mark.heightAnchor.constraint(equalToConstant: 18),
             words.leadingAnchor.constraint(equalTo: mark.trailingAnchor, constant: 10),
-            words.centerYAnchor.constraint(equalTo: card.centerYAnchor),
+            words.topAnchor.constraint(equalTo: card.topAnchor, constant: 16),
             words.widthAnchor.constraint(equalToConstant: Self.textWidth),
-            title.widthAnchor.constraint(lessThanOrEqualToConstant: Self.textWidth - 34),
-            closeButton.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -8),
-            closeButton.centerYAnchor.constraint(equalTo: title.firstBaselineAnchor, constant: -4),
+            title.widthAnchor.constraint(lessThanOrEqualToConstant: Self.textWidth - Self.buttonsWidth),
+            buttons.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -8),
+            buttons.centerYAnchor.constraint(equalTo: title.firstBaselineAnchor, constant: -4),
             bar.widthAnchor.constraint(equalTo: words.widthAnchor),
             bar.heightAnchor.constraint(equalToConstant: 4),
         ])
         return card
     }
 
-    /// A button that is a word in the status line, in the style of "Open folder".
+    /// A link in the status line.
     private func word(_ button: NSButton, _ label: String, _ tint: NSColor, _ action: Selector) {
         button.title = label
         button.isBordered = false

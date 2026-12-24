@@ -737,24 +737,6 @@
   <data name="Menu_Transfers" xml:space="preserve">
     <value>Transfers</value>
   </data>
-  <data name="Xfer_PanelSending" xml:space="preserve">
-    <value>Sending to {0}</value>
-  </data>
-  <data name="Xfer_PanelReceiving" xml:space="preserve">
-    <value>Receiving from {0}</value>
-  </data>
-  <data name="Xfer_PanelDetail" xml:space="preserve">
-    <value>{0} · {1} of {2} · {3}/s</value>
-  </data>
-  <data name="Xfer_PanelCount" xml:space="preserve">
-    <value>{0} · {1} of {2}</value>
-  </data>
-  <data name="Xfer_PanelSpeed" xml:space="preserve">
-    <value>{0} · {1}/s</value>
-  </data>
-  <data name="Xfer_PanelHeld" xml:space="preserve">
-    <value>{0} · Paused</value>
-  </data>
   <data name="Xfer_Pause" xml:space="preserve">
     <value>Pause</value>
   </data>
@@ -904,5 +886,23 @@
   </data>
   <data name="Xfer_ReasonNotSent" xml:space="preserve">
     <value>it was not sent</value>
+  </data>
+  <data name="Xfer_Receiving" xml:space="preserve">
+    <value>Receiving</value>
+  </data>
+  <data name="Xfer_Sending" xml:space="preserve">
+    <value>Sending</value>
+  </data>
+  <data name="Xfer_ReceivingAt" xml:space="preserve">
+    <value>Receiving {0} of {1}</value>
+  </data>
+  <data name="Xfer_SendingAt" xml:space="preserve">
+    <value>Sending {0} of {1}</value>
+  </data>
+  <data name="Xfer_ReadReceiving" xml:space="preserve">
+    <value>Receiving {0} from {1}</value>
+  </data>
+  <data name="Xfer_ReadSending" xml:space="preserve">
+    <value>Sending {0} to {1}</value>
   </data>
 </root>

@@ -870,24 +870,6 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Menu_Transfers" xml:space="preserve">
     <value>T&amp;ransferencias</value>
   </data>
-  <data name="Xfer_PanelSending" xml:space="preserve">
-    <value>Enviando a {0}</value>
-  </data>
-  <data name="Xfer_PanelReceiving" xml:space="preserve">
-    <value>Recibiendo de {0}</value>
-  </data>
-  <data name="Xfer_PanelDetail" xml:space="preserve">
-    <value>{0} · {1} de {2} · {3}/s</value>
-  </data>
-  <data name="Xfer_PanelCount" xml:space="preserve">
-    <value>{0} · {1} de {2}</value>
-  </data>
-  <data name="Xfer_PanelSpeed" xml:space="preserve">
-    <value>{0} · {1}/s</value>
-  </data>
-  <data name="Xfer_PanelHeld" xml:space="preserve">
-    <value>{0} · En pausa</value>
-  </data>
   <data name="Xfer_Pause" xml:space="preserve">
     <value>Pausar</value>
   </data>
@@ -1022,5 +1004,23 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   </data>
   <data name="Xfer_BytesPaused" xml:space="preserve">
     <value>En pausa · {0} de {1}</value>
+  </data>
+  <data name="Xfer_Receiving" xml:space="preserve">
+    <value>Recibiendo</value>
+  </data>
+  <data name="Xfer_Sending" xml:space="preserve">
+    <value>Enviando</value>
+  </data>
+  <data name="Xfer_ReceivingAt" xml:space="preserve">
+    <value>Recibiendo {0} de {1}</value>
+  </data>
+  <data name="Xfer_SendingAt" xml:space="preserve">
+    <value>Enviando {0} de {1}</value>
+  </data>
+  <data name="Xfer_ReadReceiving" xml:space="preserve">
+    <value>Recibiendo {0} de {1}</value>
+  </data>
+  <data name="Xfer_ReadSending" xml:space="preserve">
+    <value>Enviando {0} a {1}</value>
   </data>
 </root>

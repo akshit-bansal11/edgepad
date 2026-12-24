@@ -597,24 +597,6 @@
   <data name="Menu_Transfers" xml:space="preserve">
     <value>传输</value>
   </data>
-  <data name="Xfer_PanelSending" xml:space="preserve">
-    <value>正在发送到 {0}</value>
-  </data>
-  <data name="Xfer_PanelReceiving" xml:space="preserve">
-    <value>正在从 {0} 接收</value>
-  </data>
-  <data name="Xfer_PanelDetail" xml:space="preserve">
-    <value>{0} · {1} / {2} · {3}/秒</value>
-  </data>
-  <data name="Xfer_PanelCount" xml:space="preserve">
-    <value>{0} · {1} / {2}</value>
-  </data>
-  <data name="Xfer_PanelSpeed" xml:space="preserve">
-    <value>{0} · {1}/秒</value>
-  </data>
-  <data name="Xfer_PanelHeld" xml:space="preserve">
-    <value>{0} · 已暂停</value>
-  </data>
   <data name="Xfer_Pause" xml:space="preserve">
     <value>暂停</value>
   </data>
@@ -764,5 +746,23 @@
   </data>
   <data name="Xfer_BytesPaused" xml:space="preserve">
     <value>已暂停 · {0} / {1}</value>
+  </data>
+  <data name="Xfer_Receiving" xml:space="preserve">
+    <value>正在接收</value>
+  </data>
+  <data name="Xfer_Sending" xml:space="preserve">
+    <value>正在发送</value>
+  </data>
+  <data name="Xfer_ReceivingAt" xml:space="preserve">
+    <value>正在接收 {0}/{1}</value>
+  </data>
+  <data name="Xfer_SendingAt" xml:space="preserve">
+    <value>正在发送 {0}/{1}</value>
+  </data>
+  <data name="Xfer_ReadReceiving" xml:space="preserve">
+    <value>正在从 {1} 接收 {0}</value>
+  </data>
+  <data name="Xfer_ReadSending" xml:space="preserve">
+    <value>正在向 {1} 发送 {0}</value>
   </data>
 </root>

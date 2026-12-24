@@ -16,24 +16,21 @@ public sealed class TransferToastTests
     [Fact]
     public void RunningTitleNamesTheDirection()
     {
-        Assert.Equal(Strings.Xfer_PanelSending.Fill("Pixel"), ToastText.Title(Running(), "Pixel"));
-        Assert.Equal(Strings.Xfer_PanelReceiving.Fill("Pixel"), ToastText.Title(Running(sending: false), "Pixel"));
+        Assert.Equal(Strings.Xfer_ReadSending.Fill("a.pdf", "Pixel"), ToastText.Title(Running(), "Pixel"));
+        Assert.Equal(Strings.Xfer_ReadReceiving.Fill("a.pdf", "Pixel"), ToastText.Title(Running(sending: false), "Pixel"));
         Assert.Equal(Strings.Xfer_Cancelling, ToastText.Title(Running(cancelling: true), "Pixel"));
     }
 
     [Fact]
-    public void RunningSubtitleCountsOnlyWhenThereIsMoreThanOneFile()
+    public void TheStatusCountsOnlyWhenThereIsMoreThanOneFile()
     {
-        Assert.StartsWith(Strings.Xfer_PanelDetail.Fill("a.pdf", 2, 5, ByteSize.Format(4096)), ToastText.Subtitle(Running(index: 2, total: 5)));
-        Assert.Equal(Strings.Xfer_PanelSpeed.Fill("a.pdf", ByteSize.Format(4096)), ToastText.Subtitle(Running(total: 1, index: 1)));
-        Assert.Equal(Strings.Xfer_PanelCount.Fill("a.pdf", 2, 5), ToastText.Subtitle(Running(index: 2, total: 5) with { BytesPerSecond = 0 }));
-        Assert.Equal("a.pdf", ToastText.Subtitle(Running(total: 0, index: 1) with { BytesPerSecond = 0 }));
-    }
-
-    [Fact]
-    public void AHeldBatchSaysSoInPlaceOfTheSpeed()
-    {
-        Assert.Equal(Strings.Xfer_PanelHeld.Fill("a.pdf"), ToastText.Subtitle(Running(paused: true)));
+        var figures = Strings.Xfer_BytesSpeed.Fill(ByteSize.Format(37), ByteSize.Format(100), ByteSize.Format(4096));
+        var alone = Strings.Xfer_Bytes.Fill(ByteSize.Format(37), ByteSize.Format(100));
+        Assert.Equal($"{Strings.Xfer_Sending} · {figures}", ToastText.Status(Running()));
+        Assert.Equal($"{Strings.Xfer_ReceivingAt.Fill("2", "5")} · {figures}", ToastText.Status(Running(sending: false, index: 2, total: 5)));
+        Assert.Equal($"{Strings.Xfer_Sending} · {alone}", ToastText.Status(Running(), speed: false));
+        Assert.Equal(Strings.Xfer_Receiving, ToastText.Status(Running(sending: false) with { Sent = 0 }));
+        Assert.Equal(Strings.Xfer_BytesPaused.Fill(ByteSize.Format(37), ByteSize.Format(100)), ToastText.Status(Running(paused: true)));
     }
 
     [Fact]
@@ -83,14 +80,13 @@ public sealed class TransferToastTests
     public void TheFirstLineIsTheFileAndTheSecondWhatBecameOfIt()
     {
         var lost = new TransferFailed("b.pdf", TransferFailure.LinkLost);
+        Assert.Equal("a.pdf", ToastText.Name(Running(index: 2, total: 5)));
         Assert.Equal("a.pdf", ToastText.Name(Finished(1)));
         Assert.Equal(Strings.Xfer_Sent, ToastText.Status(Finished(1)));
         Assert.Equal(Strings.Xfer_Received, ToastText.Status(Finished(1) with { Sending = false }));
         Assert.Equal("b.pdf", ToastText.Name(Finished(0, lost)));
         Assert.Equal(Strings.Xfer_NotSent.Fill(Strings.Xfer_WhyLost), ToastText.Status(Finished(0, lost)));
         Assert.Equal(Strings.Xfer_Files.Fill("3"), ToastText.Name(Finished(3)));
-        Assert.Equal(Strings.Xfer_BytesSpeed.Fill(ByteSize.Format(37), ByteSize.Format(100), ByteSize.Format(4096)), ToastText.Status(Running()));
-        Assert.Equal(Strings.Xfer_BytesPaused.Fill(ByteSize.Format(37), ByteSize.Format(100)), ToastText.Status(Running(paused: true)));
     }
 
     [Fact]
@@ -159,7 +155,7 @@ public sealed class TransferToastTests
         Assert.Equal(by == ToastHeld.No ? 100_500 : 104_000, hideAt);
     }
 
-    // Seven pixels a character at 96 dpi stands in for the font; 344 px is the running card's file line.
+    // Seven pixels a character at 96 dpi stands in for the font; 344 px is the running card's name line.
     [Theory]
     [InlineData(96)]
     [InlineData(144)]
@@ -170,23 +166,22 @@ public sealed class TransferToastTests
         foreach (var name in new[] { "a.pdf", "edgepad-test-2mb.bin", new string('a', 56) + ".pdf" })
         {
             var view = Running(sending: false, index: 2, total: 5) with { Name = name };
-            var rows = ToastLayout.Fit(max => ToastText.Subtitle(view, max), name.Length, S(344), Measure);
+            var rows = ToastLayout.Fit(max => ToastText.Name(view, max), name.Length, S(344), Measure);
 
             Assert.InRange(rows.Count, 1, 2);
             Assert.All(rows, row => Assert.True(Measure(row) <= S(344)));
-            Assert.Equal(ToastText.Subtitle(view).Replace(" ", ""), string.Concat(rows).Replace(" ", ""));
         }
 
         var lost = Finished(0, new TransferFailed("b.pdf", TransferFailure.LinkLost));
-        var reason = ToastLayout.Fit(max => ToastText.Subtitle(lost, max), 5, S(120), Measure);
-        Assert.Equal(ToastText.Subtitle(lost).Replace(" ", ""), string.Concat(reason).Replace(" ", ""));
+        var reason = ToastLayout.Fit(_ => ToastText.Status(lost), 5, S(120), Measure);
+        Assert.Equal(ToastText.Status(lost).Replace(" ", ""), string.Concat(reason).Replace(" ", ""));
     }
 
     [Fact]
     public void ANameTooLongForTwoRowsIsCutInTheMiddleAndKeepsItsExtension()
     {
         var view = Running() with { Name = new string('a', 200) + ".pdf" };
-        var rows = ToastLayout.Fit(max => ToastText.Subtitle(view, max), view.Name.Length, 344, text => text.Length * 7);
+        var rows = ToastLayout.Fit(max => ToastText.Name(view, max), view.Name.Length, 344, text => text.Length * 7);
 
         Assert.Equal(2, rows.Count);
         Assert.Contains("\u2026", string.Concat(rows));
@@ -200,32 +195,27 @@ public sealed class TransferToastTests
     {
         int S(int v) => Theme.Scale(v, dpi);
         var one = ToastLayout.Of(dpi, running: true, links: false, ownRow: false, 1, S(20), 1, S(16));
-        var two = ToastLayout.Of(dpi, running: true, links: false, ownRow: false, 1, S(20), 2, S(16));
+        var two = ToastLayout.Of(dpi, running: true, links: false, ownRow: false, 2, S(20), 1, S(16));
 
-        Assert.Equal(S(14) + ((S(20) + S(32)) / 2) + S(2), one.BarTop);
-        Assert.Equal(one.BarTop + S(TransferToast.BarHeight) + S(6), one.SubtitleTop);
-        Assert.Equal(one.Height + S(16), two.Height);
+        Assert.Equal(one.SubtitleTop + S(16) + S(4), one.BarTop);
+        Assert.Equal(one.Height + S(20), two.Height);
     }
 
-    // One line: the text is in the middle of the card. More: the rows follow each other, with the same padding above and below.
+    // The name starts at the same place running and over, and the padding below matches the padding above it.
     [Theory]
-    [InlineData(96, 1, 0, false)]
-    [InlineData(96, 1, 0, true)]
+    [InlineData(96, 1, 1, false)]
     [InlineData(96, 1, 1, true)]
     [InlineData(96, 2, 1, false)]
-    [InlineData(144, 1, 0, false)]
-    [InlineData(144, 1, 1, true)]
+    [InlineData(144, 1, 2, true)]
     public void AResultIsAsTallAsItsRows(int dpi, int titleRows, int lineRows, bool links)
     {
         int S(int v) => Theme.Scale(v, dpi);
         var card = ToastLayout.Of(dpi, running: false, links, ownRow: false, titleRows, S(20), lineRows, S(16));
         var row = links && lineRows == 1 ? S(ToastLayout.LinkHeight) : S(16);
-        var block = (titleRows * S(20)) + (lineRows * row);
 
-        Assert.Equal(Math.Max(block, S(32)) + (2 * S(14)), card.Height);
-        Assert.Equal((card.Height - block) / 2, card.TitleTop);
+        Assert.Equal(ToastLayout.Of(dpi, running: true, links: false, ownRow: false, titleRows, S(20), 1, S(16)).TitleTop, card.TitleTop);
         Assert.Equal(card.TitleTop + (titleRows * S(20)), card.SubtitleTop);
-        Assert.Equal(card.SubtitleTop, card.LinkTop);
+        Assert.Equal(card.SubtitleTop + (lineRows * row) + card.TitleTop, card.Height);
 
         var under = ToastLayout.Of(dpi, running: false, links: true, ownRow: true, titleRows, S(20), lineRows, S(16));
         Assert.Equal(under.SubtitleTop + (lineRows * S(16)), under.LinkTop);

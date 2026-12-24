@@ -731,24 +731,6 @@
   <data name="Menu_Transfers" xml:space="preserve">
     <value>Overdrachten</value>
   </data>
-  <data name="Xfer_PanelSending" xml:space="preserve">
-    <value>Verzenden naar {0}</value>
-  </data>
-  <data name="Xfer_PanelReceiving" xml:space="preserve">
-    <value>Ontvangen van {0}</value>
-  </data>
-  <data name="Xfer_PanelDetail" xml:space="preserve">
-    <value>{0} · {1} van {2} · {3}/s</value>
-  </data>
-  <data name="Xfer_PanelCount" xml:space="preserve">
-    <value>{0} · {1} van {2}</value>
-  </data>
-  <data name="Xfer_PanelSpeed" xml:space="preserve">
-    <value>{0} · {1}/s</value>
-  </data>
-  <data name="Xfer_PanelHeld" xml:space="preserve">
-    <value>{0} · Gepauzeerd</value>
-  </data>
   <data name="Xfer_Pause" xml:space="preserve">
     <value>Pauzeren</value>
   </data>
@@ -898,5 +880,23 @@
   </data>
   <data name="Xfer_ReasonNotSent" xml:space="preserve">
     <value>het is niet verzonden</value>
+  </data>
+  <data name="Xfer_Receiving" xml:space="preserve">
+    <value>Ontvangen…</value>
+  </data>
+  <data name="Xfer_Sending" xml:space="preserve">
+    <value>Verzenden…</value>
+  </data>
+  <data name="Xfer_ReceivingAt" xml:space="preserve">
+    <value>Ontvangen {0} van {1}</value>
+  </data>
+  <data name="Xfer_SendingAt" xml:space="preserve">
+    <value>Verzenden {0} van {1}</value>
+  </data>
+  <data name="Xfer_ReadReceiving" xml:space="preserve">
+    <value>{0} ontvangen van {1}</value>
+  </data>
+  <data name="Xfer_ReadSending" xml:space="preserve">
+    <value>{0} verzenden naar {1}</value>
   </data>
 </root>

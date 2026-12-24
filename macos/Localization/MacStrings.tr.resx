@@ -731,24 +731,6 @@
   <data name="Menu_Transfers" xml:space="preserve">
     <value>Aktarımlar</value>
   </data>
-  <data name="Xfer_PanelSending" xml:space="preserve">
-    <value>{0} telefona gönderiliyor</value>
-  </data>
-  <data name="Xfer_PanelReceiving" xml:space="preserve">
-    <value>{0} telefondan alınıyor</value>
-  </data>
-  <data name="Xfer_PanelDetail" xml:space="preserve">
-    <value>{0} · {2} içinden {1} · {3}/sn</value>
-  </data>
-  <data name="Xfer_PanelCount" xml:space="preserve">
-    <value>{0} · {2} içinden {1}</value>
-  </data>
-  <data name="Xfer_PanelSpeed" xml:space="preserve">
-    <value>{0} · {1}/sn</value>
-  </data>
-  <data name="Xfer_PanelHeld" xml:space="preserve">
-    <value>{0} · Duraklatıldı</value>
-  </data>
   <data name="Xfer_Pause" xml:space="preserve">
     <value>Duraklat</value>
   </data>
@@ -898,5 +880,23 @@
   </data>
   <data name="Xfer_ReasonNotSent" xml:space="preserve">
     <value>gönderilmedi</value>
+  </data>
+  <data name="Xfer_Receiving" xml:space="preserve">
+    <value>Alınıyor</value>
+  </data>
+  <data name="Xfer_Sending" xml:space="preserve">
+    <value>Gönderiliyor</value>
+  </data>
+  <data name="Xfer_ReceivingAt" xml:space="preserve">
+    <value>Alınıyor {0} / {1}</value>
+  </data>
+  <data name="Xfer_SendingAt" xml:space="preserve">
+    <value>Gönderiliyor {0} / {1}</value>
+  </data>
+  <data name="Xfer_ReadReceiving" xml:space="preserve">
+    <value>{1} cihazından {0} alınıyor</value>
+  </data>
+  <data name="Xfer_ReadSending" xml:space="preserve">
+    <value>{1} cihazına {0} gönderiliyor</value>
   </data>
 </root>

@@ -597,24 +597,6 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Menu_Transfers" xml:space="preserve">
     <value>Transfery</value>
   </data>
-  <data name="Xfer_PanelSending" xml:space="preserve">
-    <value>Wysyłanie do {0}</value>
-  </data>
-  <data name="Xfer_PanelReceiving" xml:space="preserve">
-    <value>Odbieranie od {0}</value>
-  </data>
-  <data name="Xfer_PanelDetail" xml:space="preserve">
-    <value>{0} · {1} z {2} · {3}/s</value>
-  </data>
-  <data name="Xfer_PanelCount" xml:space="preserve">
-    <value>{0} · {1} z {2}</value>
-  </data>
-  <data name="Xfer_PanelSpeed" xml:space="preserve">
-    <value>{0} · {1}/s</value>
-  </data>
-  <data name="Xfer_PanelHeld" xml:space="preserve">
-    <value>{0} · Wstrzymano</value>
-  </data>
   <data name="Xfer_Pause" xml:space="preserve">
     <value>Wstrzymaj</value>
   </data>
@@ -764,5 +746,23 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   </data>
   <data name="Xfer_BytesPaused" xml:space="preserve">
     <value>Wstrzymano · {0} z {1}</value>
+  </data>
+  <data name="Xfer_Receiving" xml:space="preserve">
+    <value>Odbieranie</value>
+  </data>
+  <data name="Xfer_Sending" xml:space="preserve">
+    <value>Wysyłanie</value>
+  </data>
+  <data name="Xfer_ReceivingAt" xml:space="preserve">
+    <value>Odbieranie {0} z {1}</value>
+  </data>
+  <data name="Xfer_SendingAt" xml:space="preserve">
+    <value>Wysyłanie {0} z {1}</value>
+  </data>
+  <data name="Xfer_ReadReceiving" xml:space="preserve">
+    <value>Odbieranie {0} z {1}</value>
+  </data>
+  <data name="Xfer_ReadSending" xml:space="preserve">
+    <value>Wysyłanie {0} do {1}</value>
   </data>
 </root>
