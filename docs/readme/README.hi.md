@@ -108,11 +108,20 @@
 
 ## प्रमाण
 
-**▶ [YouTube पर WINchester Channel: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
+**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, पुर्तगाली में)
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+24 दिसंबर 2026 को एक Samsung Galaxy M42 5G (Android 13) और एक Windows 11 लैपटॉप पर, 5.6.1 के टेस्ट बिल्ड से मापा गया; फ़ोन 2.4 GHz Wi-Fi पर था।
+
+| | USB | Wi-Fi | Bluetooth |
+| --- | --- | --- | --- |
+| आने-जाने का प्रतिक्रिया समय, माध्यिका (सीमा) | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
+| टैप के बाद दोबारा कनेक्ट होना | 0.5 s से कम | 0.5 s से कम | लगभग 0.5 s |
+
+फ़ोन ऐप लगभग 0.22 s में खुलता है और कनेक्ट रहते हुए उसने 51-65 MB मेमोरी ली। एक ही फ़ोन और एक ही लैपटॉप पर मापा गया है, इसलिए आपके आँकड़े अलग होंगे।
 
 **इन पर फ़ीचर्ड:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
@@ -218,6 +227,8 @@ sequenceDiagram
 लैपटॉप से बाहर क्या जाता है:
 
 - स्पीड टेस्ट, वह भी सिर्फ़ तब जब आप फ़ोन के **आँकड़े** पेज पर **स्पीड जाँचें** पर टैप करें.
+- अपडेट जाँच: लैपटॉप ऐप शुरू होते समय और उसके बाद दिन में एक बार github.com से नवीनतम संस्करण पूछता है, जब तक आप **रोज़ अपडेट जांचें** बंद न करें। आपका चुना हुआ अपडेट वहीं से डाउनलोड होता है।
+- वेब पता खोलने वाले मैक्रो के लिए लैपटॉप उस साइट का आइकन इंटरनेट से लाता है।
 - और कुछ नहीं. कोई सर्वर नहीं है और कोई टेलीमेट्री नहीं. हर डेस्टिनेशन [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md) में सूचीबद्ध है.
 
 लैपटॉप लोकल रूप से क्या पढ़ता है:

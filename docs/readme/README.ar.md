@@ -114,11 +114,20 @@
 
 ## الدليل
 
-**▶ [WINchester Channel على YouTube: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
+**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, بالبرتغالية)
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+قيست في 24 ديسمبر 2026 بهاتف Samsung Galaxy M42 5G واحد (Android 13) وحاسوب محمول واحد بنظام Windows 11، بإصدار تجريبي 5.6.1، والهاتف على Wi-Fi بتردد 2.4 GHz.
+
+| | USB | Wi-Fi | Bluetooth |
+| --- | --- | --- | --- |
+| زمن الاستجابة ذهابًا وإيابًا، الوسيط (المدى) | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
+| إعادة الاتصال بعد النقر | أقل من 0.5 s | أقل من 0.5 s | نحو 0.5 s |
+
+يفتح تطبيق الهاتف في نحو 0.22 s واستخدم 51-65 MB من الذاكرة أثناء الاتصال. هاتف واحد وحاسوب واحد، لذا ستختلف أرقامك.
 
 **ذُكر في:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
@@ -232,6 +241,8 @@ sequenceDiagram
 ما يغادر اللابتوب:
 
 - اختبار السرعة، فقط عند النقر على «اختبر السرعة» في صفحة الإحصائيات على الهاتف.
+- فحص التحديثات: يسأل تطبيق الحاسوب github.com عن أحدث إصدار عند بدء تشغيله ثم مرة يوميًا، ما لم توقف **التحقق من التحديثات يوميًا**. ويُنزَّل التحديث الذي تختاره من هناك.
+- في الماكرو الذي يفتح عنوان ويب، يجلب الحاسوب أيقونة ذلك الموقع من الإنترنت.
 - لا شيء غير ذلك. لا يوجد خادم ولا تتبّع (telemetry). كل وجهة مدرجة في [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md).
 
 ما يقرؤه اللابتوب محليًا:

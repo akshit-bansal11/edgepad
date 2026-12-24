@@ -108,11 +108,20 @@ Le bureau où Edgepad est développé. Le téléphone tient dans l'encoche du cl
 
 ## Preuves
 
-**▶ [WINchester Channel sur YouTube : "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
+**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, en portugais)
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+Mesuré le 24 décembre 2026 avec un Samsung Galaxy M42 5G (Android 13) et un ordinateur portable Windows 11, version de test 5.6.1, téléphone en Wi-Fi 2,4 GHz.
+
+| | USB | Wi-Fi | Bluetooth |
+| --- | --- | --- | --- |
+| Temps de réponse aller-retour, médiane (plage) | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
+| Reconnexion après un appui | moins de 0,5 s | moins de 0,5 s | environ 0,5 s |
+
+L’application du téléphone s’ouvre en 0,22 s environ et utilisait 51-65 Mo de mémoire une fois connectée. Un seul téléphone et un seul ordinateur : vos chiffres seront différents.
 
 **Présenté sur:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
@@ -218,6 +227,8 @@ Pour les développeurs, un écran IA est aussi proposé. Il n'apparaît jamais d
 Ce qui quitte l'ordinateur :
 
 - Le test de débit, uniquement quand vous appuyez sur Tester le débit sur la page Statistiques du téléphone.
+- La recherche de mises à jour : l’application de l’ordinateur demande à github.com la dernière version au démarrage puis une fois par jour, sauf si vous désactivez **Rechercher les mises à jour chaque jour**. La mise à jour que vous choisissez y est téléchargée.
+- Pour une macro qui ouvre une adresse web, l’ordinateur récupère sur internet l’icône de ce site.
 - Rien d'autre. Il n'y a ni serveur ni télémétrie. Chaque destination est listée dans [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md).
 
 Ce que l'ordinateur lit localement :

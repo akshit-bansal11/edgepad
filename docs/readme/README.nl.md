@@ -108,11 +108,20 @@ Het bureau waar Edgepad wordt gebouwd. De telefoon staat in de sleuf van het toe
 
 ## Bewijs
 
-**▶ [WINchester Channel op YouTube: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
+**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, in het Portugees)
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+Gemeten op 24 december 2026 met één Samsung Galaxy M42 5G (Android 13) en één Windows 11-laptop, testbuild 5.6.1, telefoon op 2,4 GHz-wifi.
+
+| | USB | Wi-Fi | Bluetooth |
+| --- | --- | --- | --- |
+| Reactietijd heen en terug, mediaan (bereik) | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
+| Opnieuw verbinden na een tik | minder dan 0,5 s | minder dan 0,5 s | ongeveer 0,5 s |
+
+De telefoonapp opent in ongeveer 0,22 s en gebruikte verbonden 51-65 MB geheugen. Eén telefoon en één laptop, dus jouw waarden zullen afwijken.
 
 **Uitgelicht op:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
@@ -218,6 +227,8 @@ Voor ontwikkelaars is er ook een AI-scherm. Dat verschijnt nooit bij Bediening o
 Wat de laptop verlaat:
 
 - De snelheidstest, alleen wanneer je op Snelheid testen tikt op de pagina Statistieken op de telefoon.
+- De updatecontrole: de laptopapp vraagt github.com bij het starten en daarna één keer per dag naar de nieuwste versie, tenzij je **Dagelijks op updates controleren** uitzet. Een update die je kiest, wordt daar gedownload.
+- Voor een macro die een webadres opent, haalt de laptop het pictogram van die site van het web.
 - Verder niets. Er is geen server en geen telemetrie. Elke bestemming staat vermeld in [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md).
 
 Wat de laptop lokaal leest:

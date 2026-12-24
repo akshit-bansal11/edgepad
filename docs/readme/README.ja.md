@@ -108,11 +108,20 @@ Edgepadを開発しているデスクです。キーボードの溝に立てた�
 
 ## 実績
 
-**▶ [YouTubeのWINchester Channel："I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
+**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, ポルトガル語)
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+2026年12月24日に、Samsung Galaxy M42 5G（Android 13）1台とWindows 11のノートPC 1台、5.6.1のテストビルドで測定。スマホは2.4 GHzのWi-Fiに接続。
+
+| | USB | Wi-Fi | Bluetooth |
+| --- | --- | --- | --- |
+| 往復の応答時間、中央値（範囲） | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
+| タップ後の再接続 | 0.5 s未満 | 0.5 s未満 | 約0.5 s |
+
+スマホアプリは約0.22 sで起動し、接続中のメモリ使用量は51-65 MBでした。スマホ1台とノートPC 1台での値のため、お使いの環境では異なります。
 
 **掲載実績:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
@@ -218,6 +227,8 @@ sequenceDiagram
 ノートPCから外部へ送信される通信：
 
 - 速度テスト。スマホの「統計」ページで「速度をテスト」をタップしたときだけです。
+- アップデートの確認：ノートPCアプリは起動時と、その後1日1回、github.comに最新バージョンを問い合わせます。**アップデートを毎日確認**をオフにすれば行いません。選んだアップデートはそこからダウンロードされます。
+- Webアドレスを開くマクロでは、ノートPCがそのサイトのアイコンをインターネットから取得します。
 - それ以外は何も送りません。サーバーもテレメトリもありません。通信先はすべて[docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)に記載しています。
 
 ノートPC上でローカルに読み取るもの：

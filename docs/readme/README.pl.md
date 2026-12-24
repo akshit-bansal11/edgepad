@@ -108,11 +108,20 @@ Biurko, przy którym powstaje Edgepad. Telefon stoi w szczelinie klawiatury i na
 
 ## Dowody
 
-**▶ [WINchester Channel na YouTube: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
+**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, po portugalsku)
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+Zmierzono 24 grudnia 2026 na jednym Samsungu Galaxy M42 5G (Android 13) i jednym laptopie z Windows 11, testowa wersja 5.6.1, telefon w Wi-Fi 2,4 GHz.
+
+| | USB | Wi-Fi | Bluetooth |
+| --- | --- | --- | --- |
+| Czas odpowiedzi w obie strony, mediana (zakres) | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
+| Ponowne połączenie po dotknięciu | poniżej 0,5 s | poniżej 0,5 s | około 0,5 s |
+
+Aplikacja na telefonie otwiera się w około 0,22 s, a po połączeniu używała 51-65 MB pamięci. To jeden telefon i jeden laptop, więc u ciebie wyniki będą inne.
 
 **Wzmianki:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
@@ -218,6 +227,8 @@ Dla programistów dostępny jest także ekran AI. Nie pojawia się on w Sterowan
 Co opuszcza laptop:
 
 - Test prędkości, tylko gdy stukniesz Testuj prędkość na stronie Statystyki w telefonie.
+- Sprawdzanie aktualizacji: aplikacja na laptopie pyta github.com o najnowszą wersję po uruchomieniu, a potem raz dziennie, chyba że wyłączysz **Sprawdzaj aktualizacje codziennie**. Wybrana aktualizacja jest pobierana stamtąd.
+- Dla makra, które otwiera adres internetowy, laptop pobiera z sieci ikonę tej witryny.
 - Nic więcej. Nie ma serwera ani telemetrii. Każdy adres docelowy jest wymieniony w [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md).
 
 Co laptop odczytuje lokalnie:

@@ -108,11 +108,20 @@
 
 ## Подтверждения
 
-**▶ [WINchester Channel на YouTube: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
+**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, на португальском)
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+Измерено 24 декабря 2026 года: один Samsung Galaxy M42 5G (Android 13) и один ноутбук с Windows 11, тестовая сборка 5.6.1, телефон в Wi-Fi 2,4 ГГц.
+
+| | USB | Wi-Fi | Bluetooth |
+| --- | --- | --- | --- |
+| Время отклика туда и обратно, медиана (диапазон) | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
+| Переподключение после нажатия | меньше 0,5 с | меньше 0,5 с | около 0,5 с |
+
+Приложение на телефоне открывается примерно за 0,22 с и при подключении занимало 51-65 МБ памяти. Это один телефон и один ноутбук, так что у вас цифры будут другими.
 
 **Как нас упоминают:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
@@ -218,6 +227,8 @@ Edgepad умеет всё перечисленное выше и без них. 
 Что покидает ноутбук:
 
 - Проверка скорости, только когда вы нажимаете «Проверить скорость» на странице «Статистика» на телефоне.
+- Проверка обновлений: приложение на ноутбуке спрашивает у github.com новую версию при запуске и затем раз в день, если вы не выключили **Проверять обновления ежедневно**. Выбранное обновление скачивается оттуда.
+- Для макроса, открывающего веб-адрес, ноутбук загружает из сети значок этого сайта.
 - Больше ничего. Нет ни сервера, ни телеметрии. Все адреса перечислены в [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md).
 
 Что ноутбук читает локально:

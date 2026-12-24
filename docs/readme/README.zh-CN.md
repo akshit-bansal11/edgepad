@@ -108,11 +108,20 @@ Edgepad 适合电脑不在手边、而在房间另一头的场景：连在电视
 
 ## 实证
 
-**▶ [WINchester Channel（YouTube）："I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
+**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, 葡萄牙语)
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+2026年12月24日使用一部 Samsung Galaxy M42 5G（Android 13）和一台 Windows 11 电脑、5.6.1 测试版测得，手机连接 2.4 GHz Wi-Fi。
+
+| | USB | Wi-Fi | Bluetooth |
+| --- | --- | --- | --- |
+| 往返响应时间，中位数（范围） | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
+| 点按后重新连接 | 不到 0.5 s | 不到 0.5 s | 约 0.5 s |
+
+手机应用约 0.22 s 打开，连接期间占用 51-65 MB 内存。仅为一部手机和一台电脑的结果，你的数值会有所不同。
 
 **媒体与平台收录:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
@@ -218,6 +227,8 @@ sequenceDiagram
 会离开电脑的数据：
 
 - 测速数据，仅在你点击手机“统计”页面上的“测速”时才会发送。
+- 更新检查：电脑应用在启动时以及之后每天一次向 github.com 查询最新版本，关闭**每天检查更新**即可停用。你选择的更新从那里下载。
+- 对于打开网址的宏，电脑会从网络获取该网站的图标。
 - 除此之外，别无其他。没有服务器，也没有遥测。所有网络目标地址都列在 [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md) 中。
 
 电脑端在本地读取的数据：

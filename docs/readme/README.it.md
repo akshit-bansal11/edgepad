@@ -108,11 +108,20 @@ La scrivania su cui nasce Edgepad. Il telefono appoggia nell'alloggiamento della
 
 ## Prove
 
-**▶ [WINchester Channel su YouTube: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
+**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, in portoghese)
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+Misurato il 24 dicembre 2026 con un Samsung Galaxy M42 5G (Android 13) e un portatile Windows 11, build di prova 5.6.1, telefono su Wi-Fi a 2,4 GHz.
+
+| | USB | Wi-Fi | Bluetooth |
+| --- | --- | --- | --- |
+| Tempo di risposta andata e ritorno, mediana (intervallo) | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
+| Riconnessione dopo un tocco | meno di 0,5 s | meno di 0,5 s | circa 0,5 s |
+
+L’app del telefono si apre in circa 0,22 s e da connessa ha usato 51-65 MB di memoria. Un solo telefono e un solo portatile, quindi i tuoi valori saranno diversi.
 
 **In evidenza su:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
@@ -218,6 +227,8 @@ Per gli sviluppatori c'è anche una schermata IA. Non compare mai nei Controlli 
 Cosa esce dal portatile:
 
 - Il test di velocità, solo quando tocchi Prova la velocità nella pagina Statistiche del telefono.
+- Il controllo aggiornamenti: l’app del portatile chiede a github.com l’ultima versione all’avvio e poi una volta al giorno, a meno che tu non disattivi **Controlla gli aggiornamenti ogni giorno**. L’aggiornamento che scegli viene scaricato da lì.
+- Per una macro che apre un indirizzo web, il portatile scarica da internet l’icona di quel sito.
 - Nient'altro. Non ci sono server né telemetria. Ogni destinazione è elencata in [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md).
 
 Cosa legge il portatile in locale:

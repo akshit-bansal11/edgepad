@@ -108,11 +108,20 @@ El escritorio donde se construye Edgepad. El teléfono descansa en la ranura del
 
 ## Pruebas
 
-**▶ [WINchester Channel en YouTube: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
+**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, en portugués)
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+Medido el 24 de diciembre de 2026 con un Samsung Galaxy M42 5G (Android 13) y un portátil con Windows 11, versión de prueba 5.6.1, el teléfono en Wi-Fi de 2,4 GHz.
+
+| | USB | Wi-Fi | Bluetooth |
+| --- | --- | --- | --- |
+| Tiempo de respuesta de ida y vuelta, mediana (rango) | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
+| Reconexión tras un toque | menos de 0,5 s | menos de 0,5 s | unos 0,5 s |
+
+La app del teléfono se abre en unos 0,22 s y usó 51-65 MB de memoria conectada. Un teléfono y un portátil, así que tus cifras serán distintas.
 
 **Destacado en:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
@@ -218,6 +227,8 @@ Para desarrolladores también hay una pantalla de IA. Nunca aparece en los Contr
 Qué sale de la laptop:
 
 - La prueba de velocidad, solo cuando tocas Probar velocidad en la página Estadísticas del teléfono.
+- La búsqueda de actualizaciones: la app del portátil pregunta a github.com por la versión más reciente al arrancar y después una vez al día, salvo que desactives **Buscar actualizaciones a diario**. La actualización que elijas se descarga de allí.
+- En una macro que abre una dirección web, el portátil descarga de internet el icono de ese sitio.
 - Nada más. No hay servidor ni telemetría. Cada destino aparece en [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md).
 
 Qué lee la laptop en local:

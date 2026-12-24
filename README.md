@@ -106,11 +106,20 @@ The desk Edgepad is built at. The phone stands in the keyboard's slot with the v
 
 ## Proof
 
-**▶ [WINchester Channel on YouTube: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
+**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, in Portuguese)
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+Measured on 24 December 2026 with one Samsung Galaxy M42 5G (Android 13) and one Windows 11 laptop, a 5.6.1 test build, phone on 2.4 GHz Wi-Fi.
+
+| | USB | Wi-Fi | Bluetooth |
+| --- | --- | --- | --- |
+| Response time there and back, median (range) | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
+| Reconnecting after a tap | under 0.5 s | under 0.5 s | about 0.5 s |
+
+The phone app opens in about 0.22 s and used 51-65 MB of memory while connected. One phone and one laptop, so yours will differ.
 
 **Featured on:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
@@ -216,6 +225,8 @@ For developers, there is also an AI screen. It never appears in the phone's Cont
 What leaves the laptop:
 
 - The speed test, only when you tap Test speed on the phone's Stats page.
+- The update check: the laptop app asks github.com for the newest version when it starts and once a day after, unless you turn **Check for updates daily** off. An update you choose is downloaded from there.
+- For a macro that opens a web address, the laptop fetches that site's icon from the web.
 - Nothing else. There is no server and no telemetry. Every destination is listed in [docs/DATA-AND-PERMISSIONS.md](docs/DATA-AND-PERMISSIONS.md).
 
 What the laptop reads locally:

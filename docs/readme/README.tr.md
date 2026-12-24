@@ -108,11 +108,20 @@ Edgepad’in geliştirildiği masa. Telefon klavyenin yuvasında duruyor; ses d�
 
 ## Kanıtlar
 
-**▶ [YouTube’da WINchester Channel: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
+**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, Portekizce)
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+24 Aralık 2026 tarihinde bir Samsung Galaxy M42 5G (Android 13) ve bir Windows 11 dizüstü bilgisayarla, 5.6.1 test sürümüyle ölçüldü; telefon 2,4 GHz Wi-Fi üzerindeydi.
+
+| | USB | Wi-Fi | Bluetooth |
+| --- | --- | --- | --- |
+| Gidiş-dönüş yanıt süresi, ortanca (aralık) | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
+| Dokunduktan sonra yeniden bağlanma | 0,5 s'den az | 0,5 s'den az | yaklaşık 0,5 s |
+
+Telefon uygulaması yaklaşık 0,22 s içinde açılır ve bağlıyken 51-65 MB bellek kullandı. Tek bir telefon ve tek bir dizüstü bilgisayar; sizin değerleriniz farklı olacaktır.
 
 **Öne çıkarıldığı yerler:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
@@ -218,6 +227,8 @@ Geliştiriciler için bir YZ ekranı da vardır. Bilgisayarda bir yapay zeka ara
 Bilgisayardan dışarı gönderilenler:
 
 - Hız testi, yalnızca telefonun İstatistikler sayfasında Hızı test et düğmesine dokunduğunuzda.
+- Güncelleme denetimi: dizüstü bilgisayar uygulaması açılışta ve sonrasında günde bir kez github.com'a en yeni sürümü sorar; **Güncellemeleri günlük denetle** seçeneğini kapatırsanız sormaz. Seçtiğiniz güncelleme oradan indirilir.
+- Web adresi açan bir makro için dizüstü bilgisayar o sitenin simgesini internetten alır.
 - Başka hiçbir şey. Sunucu ve telemetri yoktur. Tüm hedefler [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md) dosyasında listelenmiştir.
 
 Bilgisayarın yerel olarak okudukları:

@@ -108,11 +108,20 @@ A mesa onde o Edgepad é desenvolvido. O celular fica apoiado no encaixe do tecl
 
 ## Provas
 
-**▶ [WINchester Channel no YouTube: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
+**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, em português)
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+Medido em 24 de dezembro de 2026 com um Samsung Galaxy M42 5G (Android 13) e um notebook com Windows 11, versão de teste 5.6.1, telefone no Wi-Fi de 2,4 GHz.
+
+| | USB | Wi-Fi | Bluetooth |
+| --- | --- | --- | --- |
+| Tempo de resposta de ida e volta, mediana (faixa) | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
+| Reconexão após um toque | menos de 0,5 s | menos de 0,5 s | cerca de 0,5 s |
+
+O app do telefone abre em cerca de 0,22 s e usou 51-65 MB de memória enquanto conectado. Um telefone e um notebook, então os seus números serão diferentes.
 
 **Em destaque em:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
@@ -218,6 +227,8 @@ Para desenvolvedores, há também uma tela de IA. Ela nunca aparece nos Controle
 O que sai do notebook:
 
 - O teste de velocidade, só quando você toca em Testar velocidade na página Estatísticas do celular.
+- A verificação de atualizações: o app do notebook pergunta ao github.com qual é a versão mais nova ao iniciar e depois uma vez por dia, a menos que você desligue **Verificar atualizações diariamente**. A atualização que você escolher é baixada de lá.
+- Para uma macro que abre um endereço web, o notebook busca na internet o ícone desse site.
 - Nada mais. Não existe servidor nem telemetria. Cada destino está listado em [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md).
 
 O que o notebook lê localmente:

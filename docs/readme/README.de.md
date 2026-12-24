@@ -108,11 +108,20 @@ Der Schreibtisch, an dem Edgepad entsteht. Das Handy steht in der Halterung übe
 
 ## Belege
 
-**▶ [WINchester Channel auf YouTube: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
+**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, auf Portugiesisch)
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+Gemessen am 24. Dezember 2026 mit einem Samsung Galaxy M42 5G (Android 13) und einem Windows-11-Laptop, Testversion 5.6.1, Handy im 2,4-GHz-WLAN.
+
+| | USB | WLAN | Bluetooth |
+| --- | --- | --- | --- |
+| Antwortzeit hin und zurück, Median (Spanne) | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
+| Neu verbinden nach einem Tippen | unter 0,5 s | unter 0,5 s | etwa 0,5 s |
+
+Die Handy-App öffnet sich in etwa 0,22 s und belegte verbunden 51-65 MB Arbeitsspeicher. Ein Handy und ein Laptop, deine Werte werden also abweichen.
 
 **Vorgestellt auf:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
@@ -218,6 +227,8 @@ Für Entwickler gibt es außerdem einen KI-Bildschirm. Er taucht in der Steuerun
 Was den Laptop verlässt:
 
 - Der Geschwindigkeitstest, aber nur, wenn du auf dem Handy unter Statistiken auf „Tempo testen“ tippst.
+- Die Update-Prüfung: Die Laptop-App fragt github.com beim Start und danach einmal täglich nach der neuesten Version, außer du schaltest **Täglich nach Updates suchen** aus. Ein Update, das du wählst, wird von dort geladen.
+- Bei einem Makro, das eine Webadresse öffnet, lädt der Laptop das Symbol dieser Website aus dem Netz.
 - Sonst nichts. Es gibt keinen Server und keine Telemetrie. Jedes Ziel ist in [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md) aufgeführt.
 
 Was der Laptop lokal liest:

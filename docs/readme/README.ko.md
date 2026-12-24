@@ -108,11 +108,20 @@ Edgepad가 만들어지는 책상이에요. 키보드 위 거치대에 세워 �
 
 ## 검증
 
-**▶ [YouTube의 WINchester Channel: "I TURNED MY PHONE INTO A FULL-FUNCTION MOUSE!"](https://www.youtube.com/watch?v=WMgWtFNndXM)**
+**▶ [Canal WINchester: "MEU CELULAR AGORA CONTROLA TUDO NO MEU PC!"](https://www.youtube.com/watch?v=WMgWtFNndXM)** (YouTube, 포르투갈어)
 
 > For years I looked for a way to sync the clipboard between my phone and my laptop over Bluetooth, and never found one I was happy with — until Edgepad. It treats the Bluetooth link as a first-class part of the product, and the features built on top of it are inventive, genuinely useful, and put together in a way that feels coherent and looks good. It went far beyond what I expected.
 >
 > ★★★★★ 5/5 — [@HaujetZhao](https://github.com/HaujetZhao), a daily user ([source](https://github.com/akshit-bansal11/edgepad/issues/63#issuecomment-6854915197))
+
+2026년 12월 24일, Samsung Galaxy M42 5G(Android 13) 1대와 Windows 11 노트북 1대, 5.6.1 테스트 빌드로 측정. 휴대폰은 2.4 GHz Wi-Fi.
+
+| | USB | Wi-Fi | Bluetooth |
+| --- | --- | --- | --- |
+| 왕복 응답 시간, 중앙값(범위) | 7 ms (6-7) | ~11 ms (5-27) | 33 ms (29-44) |
+| 탭한 뒤 다시 연결 | 0.5 s 미만 | 0.5 s 미만 | 약 0.5 s |
+
+휴대폰 앱은 약 0.22 s 만에 열리며 연결 중 메모리를 51-65 MB 사용했습니다. 휴대폰 1대와 노트북 1대에서 잰 값이므로 환경에 따라 다릅니다.
 
 **소개된 곳:** [Aura++](https://auraplusplus.com/projects/edgepad) · [ScrollLaunch](https://www.scrolllaunch.com/products/edgepad?ref=badge)
 
@@ -218,6 +227,8 @@ sequenceDiagram
 노트북 밖으로 나가는 것:
 
 - 휴대전화의 통계 페이지에서 속도 테스트를 탭했을 때 실행되는 속도 테스트뿐이에요.
+- 업데이트 확인: 노트북 앱은 시작할 때와 그 후 하루 한 번 github.com에 최신 버전을 묻습니다. **매일 업데이트 확인**을 끄면 하지 않습니다. 선택한 업데이트는 그곳에서 내려받습니다.
+- 웹 주소를 여는 매크로의 경우 노트북이 해당 사이트의 아이콘을 인터넷에서 가져옵니다.
 - 그 밖에는 아무것도 없어요. 서버도, 텔레메트리도 없어요. 모든 대상 주소는 [docs/DATA-AND-PERMISSIONS.md](../DATA-AND-PERMISSIONS.md)에 적혀 있어요.
 
 노트북 안에서 로컬로 읽는 것:
