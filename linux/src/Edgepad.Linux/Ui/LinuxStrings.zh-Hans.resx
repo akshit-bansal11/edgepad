@@ -714,6 +714,9 @@
   <data name="Menu_Wake" xml:space="preserve">
     <value>允许手机将此笔记本从睡眠中唤醒</value>
   </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>第二部手机作为玩家 2 加入</value>
+  </data>
   <data name="Wake_Off" xml:space="preserve">
     <value>{0} 的 Wake-on-LAN 已关闭。要打开它，请在终端中运行：{1}</value>
   </data>

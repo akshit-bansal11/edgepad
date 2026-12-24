@@ -44,6 +44,9 @@ internal sealed class LinuxSession : IDisposable
     private readonly Func<LinuxSession, LinuxSession?> liveFor;
     private int disposed;
 
+    // Frames a guest sent that a guest may not.
+    private int guestDropped;
+
     // How this session ended as a SessionEnd, or -1 for a lost link: the first of GOODBYE and this laptop's own hang-up wins.
     private int endedAs = -1;
     private Action<bool>? inputState;
@@ -118,7 +121,14 @@ internal sealed class LinuxSession : IDisposable
         this.probePad = probePad;
         this.startReporting = startReporting;
         this.macros = macros;
-        this.onStatus = onStatus;
+        // The status line is the connected phone's; a guest never changes it.
+        this.onStatus = status =>
+        {
+            if (!Guest)
+            {
+                onStatus(status);
+            }
+        };
         this.onAdmitted = onAdmitted;
         this.onEnded = onEnded;
         frames = new FrameStream(link.Input, link.Output);
@@ -127,6 +137,9 @@ internal sealed class LinuxSession : IDisposable
         // input is injected from this thread directly, so nothing queues behind other work.
         thread = new Thread(Run) { IsBackground = true, Name = "edgepad-session", Priority = ThreadPriority.AboveNormal };
     }
+
+    /// <summary>Admitted as player 2: set at admission, on this session's thread, before HELLO_ACK.</summary>
+    internal bool Guest { get; set; }
 
     /// <summary>The phone's address, as the log and the trust file name it.</summary>
     public string Address { get; }
@@ -170,6 +183,27 @@ internal sealed class LinuxSession : IDisposable
         }
     }
 
+    /// <summary>
+    /// Player 2's whole session: told it is a guest and whether a pad can be made, then nothing but what
+    /// <see cref="GuestGate"/> lets through. No state, clipboard, watches, macros or files are set up for it.
+    /// </summary>
+    private void RunGuest()
+    {
+        frames.Send(new Text((byte)TextKind.Role, "guest"));
+        dispatcher.PadStatusReply = status => frames.Send(new Text((byte)TextKind.PadStatus, status));
+        frames.Send(new Text((byte)TextKind.PadStatus, probePad()));
+        using var silence = new SilenceWatch(SilenceWatch.PhoneSilence, () => { Log.Write($"Session with {Address} ended: no frame for 30 s"); Dispose(); }, every: TimeSpan.FromSeconds(5));
+        while (true)
+        {
+            var frame = frames.ReadFrame();
+            silence.Touch();
+            if (!GuestGate.Handle(frame, dispatcher, frames.Send))
+            {
+                guestDropped++;
+            }
+        }
+    }
+
     private void Run()
     {
         LinuxSession? live = null;
@@ -199,6 +233,12 @@ internal sealed class LinuxSession : IDisposable
             if (outcome == HandshakeOutcome.Bulk)
             {
                 RunBulk(live!);
+                return;
+            }
+
+            if (Guest)
+            {
+                RunGuest();
                 return;
             }
 
@@ -513,9 +553,9 @@ internal sealed class LinuxSession : IDisposable
                         Log.Write($"Pointer frames from {Address} over {link.Kind}: {cadence}");
                     }
 
-                    if (dispatcher.Dropped > 0)
+                    if (dispatcher.Dropped + guestDropped > 0)
                     {
-                        Log.Write($"Session with {Address}: {dispatcher.Dropped} frames dropped");
+                        Log.Write($"Session with {Address}: {dispatcher.Dropped + guestDropped} frames dropped");
                     }
                 }
                 finally

@@ -18,12 +18,13 @@ internal sealed class SessionHost(
     Func<string, CancellationToken, bool> askTrust,
     LinkIdentity identity,
     Action<LaptopStatus> onStatus,
-    Action onEnded) : IDisposable
+    Action onEnded,
+    Func<bool> takesGuest) : IDisposable
 {
     // Joined at exit so each session's own cleanup, which releases held keys and buttons, gets to run.
     private static readonly TimeSpan ExitGrace = TimeSpan.FromSeconds(2);
 
-    private readonly Admission<LinuxSession> admission = new();
+    private readonly Admission<LinuxSession> admission = new() { TakesGuest = takesGuest };
 
     private readonly Lock gate = new();
 
@@ -127,7 +128,12 @@ internal sealed class SessionHost(
                         return false;
                     }
 
-                    platform.Open();
+                    // A guest drives its pad only, so it gets no virtual keyboard or mouse.
+                    if (!admitted.Guest)
+                    {
+                        platform.Open();
+                    }
+
                     return true;
                 },
                 OnSessionEnded,
@@ -271,7 +277,9 @@ internal sealed class SessionHost(
         lock (gate)
         {
             admitted = admission.Admit(session, out replaced, out refusal);
-            if (admitted)
+            session.Guest = admitted && admission.IsGuest(session);
+            // A guest is never the connected phone: no transfer socket, no auto-lock, nothing the owner sends.
+            if (admitted && !session.Guest)
             {
                 connected = session;
                 WatchNetwork();
@@ -295,6 +303,9 @@ internal sealed class SessionHost(
 
         return true;
     }
+
+    /// <summary>Ends the guest, if there is one: the second-player switch was turned off.</summary>
+    public void EndGuest() => admission.GuestToEnd()?.End(SessionEnd.Goodbye);
 
     /// <summary>
     /// Hangs up on every phone and refuses new connections until <see cref="Resume"/>. For an owner dialog that
