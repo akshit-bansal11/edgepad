@@ -4,6 +4,16 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [5.6.2] - 2026-12-25
+
+### Added
+
+- **Show file transfer notifications**, a switch in the laptop's menu on Windows, Mac and Linux. On by default. Off hides the card for a transfer in progress or finished; a transfer that fails still shows why.
+
+### Fixed
+
+- **A transfer you stop with the laptop's own Stop button no longer pops up as if it had failed.** A stop made on the phone still shows as cancelled.
+
 ## [5.6.1] - 2026-12-24
 
 ### Changed

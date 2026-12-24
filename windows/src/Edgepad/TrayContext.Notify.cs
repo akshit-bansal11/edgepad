@@ -4,13 +4,14 @@ using Edgepad.Ui;
 
 namespace Edgepad;
 
-/// <summary>The tray's two notification switches: Show phone notifications, and Send laptop notifications to phone.</summary>
+/// <summary>The tray's notification switches: phone notifications, file transfer notifications, and laptop notifications to phone.</summary>
 internal sealed partial class TrayContext
 {
     /// <summary>Read each time the menu opens. The laptop's row goes once Windows has refused this exe (plan D5).</summary>
     private void RefreshNotifyRows()
     {
         phoneNotifyRow.Checked = phoneNotifySetting.Enabled;
+        transferNotifyRow.Checked = transferNotifySetting.Enabled;
         laptopNotifyRow.Available = WindowsNotificationMonitor.Offered;
         laptopNotifyRow.Checked = laptopNotifySetting.Enabled;
     }

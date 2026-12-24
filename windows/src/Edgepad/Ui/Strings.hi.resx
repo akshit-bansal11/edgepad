@@ -963,6 +963,9 @@
   <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
     <value>फ़ोन की सूचनाएँ दिखाएँ (&amp;N)</value>
   </data>
+  <data name="Menu_ShowTransferNotifications" xml:space="preserve">
+    <value>फ़ाइल ट्रांसफ़र की सूचनाएँ दिखाएँ (&amp;F)</value>
+  </data>
   <data name="Menu_SendLaptopNotifications" xml:space="preserve">
     <value>लैपटॉप की सूचनाएँ फ़ोन पर भेजें (&amp;L)</value>
   </data>

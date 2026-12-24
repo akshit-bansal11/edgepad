@@ -78,6 +78,9 @@
   <data name="Menu_PhoneNotifications" xml:space="preserve">
     <value>Telefon bildirimlerini göster</value>
   </data>
+  <data name="Menu_TransferNotifications" xml:space="preserve">
+    <value>Dosya aktarımı bildirimlerini göster</value>
+  </data>
   <data name="Notify_Reply" xml:space="preserve">
     <value>Yanıtla</value>
   </data>

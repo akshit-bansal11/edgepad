@@ -69,6 +69,23 @@ internal sealed record TransferView(
     public static readonly TransferView Idle = new(TransferPhase.Idle, false, 0, 0, "", 0, 0, 0, 0, [], 0, false);
 }
 
+/// <summary>Whether a laptop shows its transfer card for a view. Pure.</summary>
+internal static class TransferNotice
+{
+    /// <summary>
+    /// <paramref name="on"/> is the owner's "Show file transfer notifications" switch, which hides progress and success but never
+    /// a failure. A batch <paramref name="stoppedHere"/>, by this laptop's own Stop button, is not a failure. A stop on the phone
+    /// is not told apart: the wire's CANCELLED also ends a timeout or a read error.
+    /// </summary>
+    public static bool Shows(TransferView view, bool on, bool stoppedHere) => view.Phase switch
+    {
+        TransferPhase.Running => on,
+        TransferPhase.Finished when view.Failed.Count == 0 => on,
+        TransferPhase.Finished => !(stoppedHere && view.Failed.All(f => f.Why is TransferFailure.Cancelled or TransferFailure.NotSent)),
+        _ => false,
+    };
+}
+
 /// <summary>The arithmetic of one bar over a whole batch. Pure. The totals may be a peer's promise, so the answer is clamped.</summary>
 internal static class BatchProgress
 {

@@ -159,6 +159,9 @@
   <data name="Menu_PhoneNotifications" xml:space="preserve">
     <value>Mostrar notificações do celular</value>
   </data>
+  <data name="Menu_TransferNotifications" xml:space="preserve">
+    <value>Mostrar notificações de transferência de arquivos</value>
+  </data>
   <data name="Menu_SendFile" xml:space="preserve">
     <value>Enviar um arquivo…</value>
   </data>

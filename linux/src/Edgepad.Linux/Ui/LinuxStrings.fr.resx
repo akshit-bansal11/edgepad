@@ -78,6 +78,9 @@
   <data name="Menu_PhoneNotifications" xml:space="preserve">
     <value>Afficher les notifications du téléphone</value>
   </data>
+  <data name="Menu_TransferNotifications" xml:space="preserve">
+    <value>Afficher les notifications de transfert de fichiers</value>
+  </data>
   <data name="Notify_Reply" xml:space="preserve">
     <value>Répondre</value>
   </data>

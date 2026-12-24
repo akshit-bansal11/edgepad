@@ -963,6 +963,9 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
     <value>Mostrar &amp;notificaciones del teléfono</value>
   </data>
+  <data name="Menu_ShowTransferNotifications" xml:space="preserve">
+    <value>Mostrar notificaciones de transferencia de &amp;archivos</value>
+  </data>
   <data name="Menu_SendLaptopNotifications" xml:space="preserve">
     <value>Enviar notificaciones del portátil al &amp;teléfono</value>
   </data>

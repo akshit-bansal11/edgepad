@@ -158,7 +158,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 tr(
                     "Status_Received", "Received %1$@ in Downloads/Edgepad",
                     StatusText.middleTruncated((path as NSString).lastPathComponent)),
-                failed: false)
+                failed: false, sending: false, cancelled: false)
         }
         host.onTransfer = { [weak self] sending, phone, name, done, size, active in
             self?.transfers.progress(
@@ -166,7 +166,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         host.onReceiveEnded = { [weak self] _, code in
             guard let failure = TransferFailure.receive(code) else { return }
-            self?.transfers.finished(Self.notReceivedLine(failure), failed: true)
+            self?.transfers.finished(
+                Self.notReceivedLine(failure), failed: true, sending: false, cancelled: failure == .cancelled)
         }
         host.onFolderAnnounced = { [weak self] folder in
             self?.transfers.announced(files: folder.files, bytes: folder.bytes, folder: folder.name)
@@ -500,6 +501,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             tr("Menu_PhoneNotifications", "Show phone notifications"), #selector(togglePhoneNotifications))
         phoneNotify.state = PhoneNotifySetting.isOn() ? .on : .off
         settingsMenu.addItem(phoneNotify)
+        let transferNotify = item(
+            tr("Menu_TransferNotifications", "Show file transfer notifications"),
+            #selector(toggleTransferNotifications))
+        transferNotify.state = TransferNotifySetting.isOn() ? .on : .off
+        settingsMenu.addItem(transferNotify)
         let dropCircle = item(tr("Menu_DropCircle", "Drop circle"), #selector(toggleDropCircle))
         dropCircle.state = DragWatch.enabled ? .on : .off
         settingsMenu.addItem(dropCircle)
@@ -633,6 +639,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         host?.phoneNotifyChanged()
     }
 
+    @objc private func toggleTransferNotifications() {
+        TransferNotifySetting.set(!TransferNotifySetting.isOn())
+    }
+
     @objc private func toggleDropCircle() {
         DragWatch.enabled.toggle()
         dragWatch.arm(phone: host?.phoneShown)
@@ -699,7 +709,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             transfers.queued(1)
             host?.sendFile(path) { [weak self] code in
                 self?.transfers.answered()
-                self?.transfers.finished(Self.sentLine(name, code), failed: code != .saved)
+                self?.transfers.finished(
+                    Self.sentLine(name, code), failed: code != .saved, sending: true, cancelled: code == .cancelled)
             }
         }
     }
@@ -733,7 +744,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             if code != .saved { failure = code }
             guard code != .saved || index == plan.items.count - 1 else { return }
             let outcome = failure ?? code
-            self?.transfers.finished(Self.sentLine(name, outcome), failed: outcome != .saved)
+            self?.transfers.finished(
+                Self.sentLine(name, outcome), failed: outcome != .saved, sending: true,
+                cancelled: outcome == .cancelled)
         }
     }
 

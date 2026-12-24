@@ -18,6 +18,7 @@ internal sealed record TrayHooks(
     Func<bool> ClipboardOn,
     Func<bool> NotifyOn,
     Func<bool> PhoneNotifyOn,
+    Func<bool> TransferNotifyOn,
     Func<bool> DeveloperOn,
     Func<bool> AutostartOn,
     Func<bool> UpdatesOn,
@@ -31,6 +32,7 @@ internal sealed record TrayHooks(
     Action ToggleClipboard,
     Action ToggleNotify,
     Action TogglePhoneNotify,
+    Action ToggleTransferNotify,
     Action ToggleDeveloper,
     Action DeveloperIntegrations,
     Action ToggleAutostart,
@@ -75,6 +77,7 @@ internal sealed class Tray : IDisposable
     private readonly NativeMenuItem clipboardRow = Toggle(LinuxStrings.Menu_ShareClipboard);
     private readonly NativeMenuItem notifyRow = Toggle(LinuxStrings.Menu_Notifications);
     private readonly NativeMenuItem phoneNotifyRow = Toggle(LinuxStrings.Menu_PhoneNotifications);
+    private readonly NativeMenuItem transferNotifyRow = Toggle(LinuxStrings.Menu_TransferNotifications);
     private readonly NativeMenuItem autostartRow = Toggle(LinuxStrings.Menu_StartAtLogin);
     private readonly NativeMenuItem dropCircleRow = Toggle(LinuxStrings.Menu_DropCircle);
     private readonly NativeMenuItem updatesRow = Toggle(LinuxStrings.Menu_CheckUpdates);
@@ -116,6 +119,7 @@ internal sealed class Tray : IDisposable
         clipboardRow.Click += (_, _) => Safe(hooks.ToggleClipboard, "Share clipboard");
         notifyRow.Click += (_, _) => Safe(hooks.ToggleNotify, "Forward notifications to phone");
         phoneNotifyRow.Click += (_, _) => Safe(hooks.TogglePhoneNotify, "Show phone notifications");
+        transferNotifyRow.Click += (_, _) => Safe(hooks.ToggleTransferNotify, "Show file transfer notifications");
         autostartRow.Click += (_, _) => Safe(hooks.ToggleAutostart, "Start at login");
         dropCircleRow.IsVisible = DropCircle.Offered;
         dropCircleRow.Click += (_, _) => Safe(hooks.ToggleDropCircle, "Drop circle");
@@ -162,7 +166,7 @@ internal sealed class Tray : IDisposable
         menu.Add(new NativeMenuItemSeparator());
         menu.Add(Group(LinuxStrings.Menu_Group_Connections, networkRow, securityRow, qrRow, wakeRow));
         menu.Add(integrationsGroup);
-        menu.Add(Group(LinuxStrings.Menu_Group_Settings, notifyRow, phoneNotifyRow, autostartRow, dropCircleRow, updatesRow, docs, support, log));
+        menu.Add(Group(LinuxStrings.Menu_Group_Settings, notifyRow, phoneNotifyRow, transferNotifyRow, autostartRow, dropCircleRow, updatesRow, docs, support, log));
         menu.Add(new NativeMenuItemSeparator());
         menu.Add(exit);
 
@@ -294,6 +298,7 @@ internal sealed class Tray : IDisposable
         clipboardRow.IsChecked = hooks.ClipboardOn();
         notifyRow.IsChecked = hooks.NotifyOn();
         phoneNotifyRow.IsChecked = hooks.PhoneNotifyOn();
+        transferNotifyRow.IsChecked = hooks.TransferNotifyOn();
         developerRow.IsChecked = hooks.DeveloperOn();
         autostartRow.IsChecked = hooks.AutostartOn();
         dropCircleRow.IsChecked = hooks.DropCircleOn();

@@ -963,6 +963,9 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
     <value>スマートフォンの通知を表示(&amp;N)</value>
   </data>
+  <data name="Menu_ShowTransferNotifications" xml:space="preserve">
+    <value>ファイル転送の通知を表示(&amp;F)</value>
+  </data>
   <data name="Menu_SendLaptopNotifications" xml:space="preserve">
     <value>ノートPCの通知をスマートフォンに送信(&amp;L)</value>
   </data>

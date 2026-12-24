@@ -38,6 +38,10 @@ final class TransferPanel: NSObject {
     private var target: OpenTarget? { model.sending ? sentFrom : received }
     /// The owner pressed Close; the card stays away until the batch is over or the menu asks for it.
     private var dismissed = false
+    /// The owner asked for the card from the menu, so it shows with the switch off too.
+    private var revealed = false
+    /// Which direction the owner pressed Stop in, until the batch is over.
+    private var stoppedSending: Bool?
     /// Moves on with every tick and every result, so a timer armed for an earlier state cannot act on a later one.
     private var token = 0
     private var lastRender: TimeInterval = 0
@@ -124,11 +128,15 @@ final class TransferPanel: NSObject {
     }
 
     /// How a file ended, in words, for the few seconds the card stays.
-    func finished(_ line: String, failed: Bool) {
-        result = line
-        resultFailed = failed
-        // A closed card still tells the owner what went wrong.
-        if failed { dismissed = false }
+    func finished(_ line: String, failed: Bool, sending: Bool, cancelled: Bool) {
+        // Ended by this Mac's own Stop: no line, and an open card goes with the batch.
+        let stoppedHere = cancelled && stoppedSending == sending
+        if !failed || TransferNotifySetting.shows(failed: true, stoppedHere: stoppedHere, on: false) {
+            result = line
+            resultFailed = failed
+            // A closed card still tells the owner what went wrong.
+            if failed { dismissed = false }
+        }
         if !model.running {
             token += 1
             settle()
@@ -138,6 +146,7 @@ final class TransferPanel: NSObject {
     /// The menu's Transfers row.
     func showAgain() {
         dismissed = false
+        revealed = true
         render(force: true)
     }
 
@@ -164,6 +173,8 @@ final class TransferPanel: NSObject {
     private func finishBatch() {
         result = nil
         dismissed = false
+        revealed = false
+        stoppedSending = nil
         hide()
     }
 
@@ -173,6 +184,12 @@ final class TransferPanel: NSObject {
         let now = ProcessInfo.processInfo.systemUptime
         guard !dismissed, force || now - lastRender >= Self.renderEvery else { return }
         lastRender = now
+        let failed = result != nil && resultFailed
+        let on = TransferNotifySetting.isOn()
+        guard revealed || TransferNotifySetting.shows(failed: failed, stoppedHere: false, on: on) else {
+            hide()
+            return
+        }
         openButton.isHidden = result == nil || resultFailed || target == nil
         if let result {
             title.stringValue = result
@@ -278,6 +295,7 @@ final class TransferPanel: NSObject {
     }
 
     @objc private func stopTapped() {
+        stoppedSending = model.sending
         onStop(model.sending)
     }
 
@@ -297,6 +315,7 @@ final class TransferPanel: NSObject {
             return
         }
         dismissed = true
+        revealed = false
         hide()
     }
 

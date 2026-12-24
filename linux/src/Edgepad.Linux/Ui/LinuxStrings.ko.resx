@@ -78,6 +78,9 @@
   <data name="Menu_PhoneNotifications" xml:space="preserve">
     <value>휴대폰 알림 표시</value>
   </data>
+  <data name="Menu_TransferNotifications" xml:space="preserve">
+    <value>파일 전송 알림 표시</value>
+  </data>
   <data name="Notify_Reply" xml:space="preserve">
     <value>답장</value>
   </data>

@@ -105,7 +105,9 @@ internal static class LinuxTransfers
     {
         Restrict(file);
         received = OpenTarget.Received(Destination(), file);
-        if (!Receiving.Arrived(Path.GetFileName(file)) || !TransferCard.CanShow)
+        // The batch is fed first, whatever the switch says.
+        var onCard = Receiving.Arrived(Path.GetFileName(file)) && TransferCard.CanShow;
+        if (!onCard && TransferNotifySetting.Shared.Enabled)
         {
             Notifier.Send(LinuxStrings.App_Name, Say.Format(LinuxStrings.Balloon_FileReceived, Say.MiddleTruncate(Path.GetFileName(file))));
         }

@@ -126,6 +126,9 @@ internal sealed class TransferCard
 
     // The owner pressed Close: the card stays away until the batch is over or the tray asks for it.
     private bool dismissed;
+
+    // The owner pressed Stop in this batch.
+    private bool stoppedHere;
     private DispatcherTimer? lingering;
     private Window? window;
     private TextBlock? title;
@@ -155,6 +158,7 @@ internal sealed class TransferCard
 
     private void Apply(TransferView next)
     {
+        var starts = view.Phase != TransferPhase.Running && next.Phase == TransferPhase.Running;
         view = next;
         lingering?.Stop();
         if (next.Phase == TransferPhase.Idle)
@@ -167,6 +171,28 @@ internal sealed class TransferCard
         if (phoneName() is { Length: > 0 } name)
         {
             phone = name;
+        }
+
+        var on = TransferNotifySetting.Shared.Enabled;
+        if (starts)
+        {
+            stoppedHere = false;
+
+            // With the switch off a batch starts closed; the tray's Transfers row still brings it up.
+            dismissed = !TransferNotice.Shows(next, on, stoppedHere);
+        }
+
+        if (next.Phase == TransferPhase.Finished && !TransferNotice.Shows(next, on, stoppedHere))
+        {
+            stoppedHere = false;
+            dismissed = false;
+            Hide();
+            if (feed.View.Phase == TransferPhase.Finished)
+            {
+                feed.Dismiss();
+            }
+
+            return;
         }
 
         if (dismissed && TransferCardText.ShowsAfterClose(next))
@@ -304,7 +330,11 @@ internal sealed class TransferCard
             var sending = view.Sending;
             _ = view.Paused ? resume(sending) : pause(sending);
         });
-        stopButton = IconButton(look, LinuxStrings.Xfer_Stop, Glyph(StopGlyph, look.Danger, stroke: false), () => stop(view.Sending));
+        stopButton = IconButton(look, LinuxStrings.Xfer_Stop, Glyph(StopGlyph, look.Danger, stroke: false), () =>
+        {
+            stoppedHere = true;
+            stop(view.Sending);
+        });
         var close = IconButton(look, LinuxStrings.Common_Close, Glyph(CloseGlyph, look.Dim, stroke: true), CloseTapped);
 
         fill = new Border { Background = look.Accent, CornerRadius = new CornerRadius(2) };

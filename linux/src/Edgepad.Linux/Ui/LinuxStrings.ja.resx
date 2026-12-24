@@ -78,6 +78,9 @@
   <data name="Menu_PhoneNotifications" xml:space="preserve">
     <value>スマートフォンの通知を表示</value>
   </data>
+  <data name="Menu_TransferNotifications" xml:space="preserve">
+    <value>ファイル転送の通知を表示</value>
+  </data>
   <data name="Notify_Reply" xml:space="preserve">
     <value>返信</value>
   </data>

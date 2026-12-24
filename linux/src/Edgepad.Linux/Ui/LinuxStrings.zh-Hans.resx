@@ -78,6 +78,9 @@
   <data name="Menu_PhoneNotifications" xml:space="preserve">
     <value>显示手机通知</value>
   </data>
+  <data name="Menu_TransferNotifications" xml:space="preserve">
+    <value>显示文件传输通知</value>
+  </data>
   <data name="Notify_Reply" xml:space="preserve">
     <value>回复</value>
   </data>

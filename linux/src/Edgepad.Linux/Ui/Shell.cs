@@ -320,6 +320,7 @@ internal sealed partial class Shell : IDisposable
             () => ClipboardSetting.Enabled,
             () => NotifySetting.Enabled,
             () => PhoneNotifySetting.Shared.Enabled,
+            () => TransferNotifySetting.Shared.Enabled,
             () => LinuxDashboard.Shared?.Settings.Flag(IntegrationSettings.Developer) == true,
             () => autostart.Enabled,
             () => updateSetting.Enabled,
@@ -333,6 +334,7 @@ internal sealed partial class Shell : IDisposable
             () => _ = Guard(ToggleClipboardAsync),
             () => _ = Guard(ToggleNotifyAsync),
             () => _ = Guard(TogglePhoneNotifyAsync),
+            () => _ = Guard(ToggleTransferNotifyAsync),
             () => _ = Guard(ToggleDeveloperAsync),
             () => LinuxDashboard.Shared?.ShowWindow(developer: true),
             () => _ = Guard(ToggleAutostartAsync),
@@ -582,6 +584,17 @@ internal sealed partial class Shell : IDisposable
         }
 
         RefreshViews();
+    }
+
+    /// <summary>The Show file transfer notifications switch. Default on.</summary>
+    private async Task ToggleTransferNotifyAsync()
+    {
+        var saved = TransferNotifySetting.Shared.Set(!TransferNotifySetting.Shared.Enabled);
+        RefreshViews();
+        if (!saved)
+        {
+            await Dialogs.Inform(null, LinuxStrings.Error_NotSavedAfterRestart);
+        }
     }
 
     /// <summary>

@@ -270,6 +270,9 @@ internal sealed class TransferToast : IDisposable
     /// <summary>The phone's name as the owner knows it, for the title. UI thread.</summary>
     public Func<string> PhoneName { get; set; } = static () => string.Empty;
 
+    /// <summary>The owner's Show file transfer notifications switch. UI thread.</summary>
+    public Func<bool> Notices { get; set; } = static () => true;
+
     /// <summary>True once the toast has given up; the caller then falls back to a balloon.</summary>
     public bool Stopped => stopped;
 
@@ -489,6 +492,14 @@ internal sealed class TransferToast : IDisposable
                 return;
             }
 
+            var on = owner.Notices();
+            if (next.Phase == TransferPhase.Finished && !TransferNotice.Shows(next, on, cancelClicked))
+            {
+                Dismiss();
+                owner.OnClose?.Invoke();
+                return;
+            }
+
             if (next.Phase != TransferPhase.Running)
             {
                 cancelClicked = false;
@@ -507,10 +518,11 @@ internal sealed class TransferToast : IDisposable
                 mostTitleRows = mostLineRows = 0;
             }
 
-            // A closed card stays closed until its batch is over (the result shows) or the tray asks for it.
+            // A closed card stays closed until its batch is over (the result shows) or the tray asks for it. With the switch
+            // off a batch starts closed.
             if (mode != Mode.Running || was != Mode.Running)
             {
-                userHidden = false;
+                userHidden = mode == Mode.Running && !TransferNotice.Shows(next, on, stoppedHere: false);
             }
 
             var current = Palette.Current;

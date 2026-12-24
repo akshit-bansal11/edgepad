@@ -383,7 +383,7 @@ internal sealed partial class TrayContext
     private void TellHidden()
     {
         hiddenEnd.Stop();
-        if (hiddenReceived > 0)
+        if (hiddenReceived > 0 && transferNotifySetting.Enabled)
         {
             var text = hiddenReceived == 1
                 ? Strings.Balloon_FileReceived.Fill(FileNames.Middle(hiddenName, 32))

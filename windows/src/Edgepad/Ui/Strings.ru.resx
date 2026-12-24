@@ -963,6 +963,9 @@
   <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
     <value>&amp;Показывать уведомления телефона</value>
   </data>
+  <data name="Menu_ShowTransferNotifications" xml:space="preserve">
+    <value>Показывать уведомления о передаче &amp;файлов</value>
+  </data>
   <data name="Menu_SendLaptopNotifications" xml:space="preserve">
     <value>&amp;Отправлять уведомления ноутбука на телефон</value>
   </data>

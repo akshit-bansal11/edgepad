@@ -963,6 +963,9 @@ Zaufane telefony zapomniano, ale nie udało się zresetować PIN: nie można by�
   <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
     <value>Pokaż &amp;powiadomienia z telefonu</value>
   </data>
+  <data name="Menu_ShowTransferNotifications" xml:space="preserve">
+    <value>Pokaż powiadomienia o &amp;transferze plików</value>
+  </data>
   <data name="Menu_SendLaptopNotifications" xml:space="preserve">
     <value>Wysyłaj powiadomienia z &amp;laptopa na telefon</value>
   </data>
