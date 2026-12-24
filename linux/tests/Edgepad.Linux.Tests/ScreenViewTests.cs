@@ -1,12 +1,12 @@
 using System.Diagnostics;
 using System.Drawing;
 using Avalonia.Controls;
-using Edgepad.Ui;
 using Edgepad.Bluetooth;
 using Edgepad.Native;
 using Edgepad.Platform;
 using Edgepad.Protocol;
 using Edgepad.Streaming;
+using Edgepad.Ui;
 using Xunit;
 
 namespace Edgepad.Tests;
