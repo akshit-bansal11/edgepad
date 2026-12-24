@@ -29,9 +29,9 @@ mkdirSync(join(OUT, "_next/static/flight"), { recursive: true });
 for (const file of pages(OUT)) {
   const html = readFileSync(file, "utf8");
   const payload = [];
-  for (const match of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
+  for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)) {
     const [whole, attributes, body] = match;
-    if (/\bsrc=/.test(attributes)) continue;
+    if (/\bsrc=/i.test(attributes)) continue;
     if (body.startsWith(PAYLOAD)) {
       payload.push({ body, start: match.index, end: match.index + whole.length });
     } else if (!KEPT.some((known) => known(body))) {
