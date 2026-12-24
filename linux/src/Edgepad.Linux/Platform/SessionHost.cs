@@ -254,7 +254,7 @@ internal sealed partial class SessionHost(
     public bool ResumeTransfer(bool sending) => Live()?.ResumeTransfer(sending) == true;
 
     /// <summary>Stops what moves in this direction.</summary>
-    public void StopTransfer(bool sending) => Live()?.StopTransfer(sending);
+    public void StopTransfer(bool sending) => LinuxSession.Stop(Live(), sending);
 
     /// <summary>The connected phone's name as the owner knows it, or empty.</summary>
     public string ConnectedPhone => admission.CurrentAddress is { } address ? Connected(address).Detail : "";

@@ -50,4 +50,10 @@ class SendAgainTest {
     fun aStopEndsTheWait() {
         assertEquals(XferCode.CANCELLED, run(next = { null }, cancelled = true))
     }
+
+    @Test
+    fun aStopAsTheLinkComesBackSendsNothingMore() {
+        assertEquals(XferCode.CANCELLED, run(next = { "second" }, cancelled = true))
+        assertEquals(emptyList<String>(), sent)
+    }
 }
