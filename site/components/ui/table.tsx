@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import shell from "@/i18n/en/docs/shell";
 import { cn } from "@/lib/utils";
 
 /**
@@ -7,11 +8,11 @@ import { cn } from "@/lib/utils";
  */
 export function Table({
   className,
-  label,
+  label = shell["docs.shell.tableScroll"],
   ...props
 }: ComponentProps<"table"> & {
-  /** The name of the region that scrolls. */
-  label: string;
+  /** The name of the region that scrolls; English where the page is English only. */
+  label?: string;
 }) {
   return (
     // A named section is a region; focusable so a keyboard can scroll it. biome.json
