@@ -726,7 +726,7 @@ internal sealed class TransferToast : IDisposable
             var ownRow = words.Count > 0 && (lineRows.Count > 1 || statusWidth + wordsWidth > lineWidth);
             if (words.Count > 0 && !ownRow)
             {
-                lineRows[0] += Separator;
+                lineRows[0] = lineRows[0].TrimEnd('.', '\u3002') + Separator;
             }
 
             layout = ToastLayout.Of(dpi, mode == Mode.Running, words.Count > 0, ownRow, mostTitleRows, titleHeight, mostLineRows, lineHeight);
