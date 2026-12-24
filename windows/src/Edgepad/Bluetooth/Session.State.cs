@@ -90,7 +90,7 @@ internal sealed partial class Session
 
         // Files, both ways, one at a time each. A part is kept when the session ends, for the next BEGIN of the same file.
         var incoming = new TransferReceiver(
-            WindowsTransfers.Destination(), WindowsTransfers.PartialFolder(), status => Guarded(() => SendTransfer(status)), onFileArrived, beforeSave: WindowsTransfers.MarkFromWeb, progress: onFileProgress, failed: onFileFailed, pausedChanged: held => onTransferPaused?.Invoke(false, held), bigFiles: () => dispatcher.BigFilesOn, bluetooth: link.Kind == LinkKind.Bluetooth, folders: () => dispatcher.FoldersOn, folderAnnounced: onFolder);
+            WindowsTransfers.Destination(), WindowsTransfers.PartialFolder(), status => Guarded(() => SendTransfer(status)), onFileArrived, savingStarted: onFileSaving, beforeSave: WindowsTransfers.MarkFromWeb, progress: onFileProgress, failed: onFileFailed, pausedChanged: held => onTransferPaused?.Invoke(false, held), bigFiles: () => dispatcher.BigFilesOn, bluetooth: link.Kind == LinkKind.Bluetooth, folders: () => dispatcher.FoldersOn, folderAnnounced: onFolder);
         Keep(incoming);
         dispatcher.Transfers = incoming;
         receiver = incoming;

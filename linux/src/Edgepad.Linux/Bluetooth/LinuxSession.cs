@@ -247,6 +247,7 @@ internal sealed class LinuxSession : IDisposable
                 status => Guarded(() => SendTransfer(status)),
                 LinuxTransfers.Arrived,
                 progress: LinuxTransfers.OnProgress,
+                savingStarted: LinuxTransfers.OnSaving,
                 failed: LinuxTransfers.OnFailed,
                 pausedChanged: LinuxTransfers.OnPaused,
                 bigFiles: () => dispatcher.BigFilesOn,

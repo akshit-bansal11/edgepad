@@ -257,6 +257,7 @@ internal sealed partial class TrayContext
             OnSessionEnded,
             onFileArrived: path => PostReceiveEnd(() => OnReceived(path)),
             onFileProgress: PostReceiveProgress,
+            onFileSaving: () => PostReceiveEnd(OnReceiveSaving),
             onFileFailed: (name, code) => PostReceiveEnd(() => OnReceiveFailed(name, code)),
             integrations: integrations,
             onTransferPaused: OnTransferPaused,

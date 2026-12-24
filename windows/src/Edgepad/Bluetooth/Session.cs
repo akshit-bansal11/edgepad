@@ -59,7 +59,8 @@ internal sealed partial class Session(
     Action<bool, bool>? onTransferPaused = null,
     NotifyHooks? notify = null,
     Func<bool>? wakeOn = null,
-    Action<FolderAnnouncement>? onFolder = null) : IDisposable
+    Action<FolderAnnouncement>? onFolder = null,
+    Action? onFileSaving = null) : IDisposable
 {
     private const byte MutedFlag = 1;
     private const byte PlayingFlag = 1;

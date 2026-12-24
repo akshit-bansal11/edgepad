@@ -309,6 +309,26 @@ internal sealed partial class TrayContext
         feed.Bytes(held);
     }
 
+    // The file is all here. The phone is silent while it is saved, so the stall check stops; the save's end arms it.
+    private void OnReceiveSaving()
+    {
+        if (receiving && !ReceiveHidden())
+        {
+            receiveEnd.Stop();
+        }
+    }
+
+    // A send took the card while a file was saved: the receive batch is gone with it, and its stopped clock with it.
+    private void DropHiddenBatch()
+    {
+        if (receiving)
+        {
+            receiveEnd.Stop();
+            receiving = false;
+            receivingName = null;
+        }
+    }
+
     private void OnReceived(string path)
     {
         var name = Path.GetFileName(path);
@@ -319,6 +339,7 @@ internal sealed partial class TrayContext
             RestartHiddenEnd(HiddenLingerMs);
             if (ReceiveHidden())
             {
+                DropHiddenBatch();
                 return;
             }
         }
@@ -338,6 +359,7 @@ internal sealed partial class TrayContext
             hiddenFailed++;
             hiddenFailedName = name;
             RestartHiddenEnd(HiddenLingerMs);
+            DropHiddenBatch();
             return;
         }
 

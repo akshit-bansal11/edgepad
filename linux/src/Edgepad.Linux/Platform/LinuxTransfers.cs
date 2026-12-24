@@ -66,6 +66,9 @@ internal static class LinuxTransfers
     /// <summary>The receiver's tick: <paramref name="held"/> of <paramref name="size"/> bytes of <paramref name="name"/> are in.</summary>
     internal static void OnProgress(string name, ulong held, ulong size) => Receiving.Progress(name, held, size);
 
+    /// <summary>The file is all here and being saved.</summary>
+    internal static void OnSaving() => Receiving.Saving();
+
     /// <summary>A file from the phone did not arrive.</summary>
     internal static void OnFailed(string name, XferCode code)
     {
@@ -175,12 +178,25 @@ internal sealed class ReceiveBatch : IDisposable
         }
     }
 
+    /// <summary>The phone is silent while the file is saved, so the stall clock stops; the save's end arms it again.</summary>
+    public void Saving()
+    {
+        lock (gate)
+        {
+            if (open && !Sending())
+            {
+                end.Change(Timeout.Infinite, Timeout.Infinite);
+            }
+        }
+    }
+
     public void Arrived(string name)
     {
         lock (gate)
         {
             if (Sending())
             {
+                Drop();
                 return;
             }
 
@@ -197,6 +213,7 @@ internal sealed class ReceiveBatch : IDisposable
         {
             if (Sending())
             {
+                Drop();
                 return;
             }
 
@@ -205,6 +222,13 @@ internal sealed class ReceiveBatch : IDisposable
             current = null;
             Arm();
         }
+    }
+
+    // A send took the card: the receive batch is gone with it, and its clock, which a save had stopped. Under the gate.
+    private void Drop()
+    {
+        open = false;
+        current = null;
     }
 
     private bool Sending() => feed.View is { Phase: not TransferPhase.Idle, Sending: true };
