@@ -131,7 +131,7 @@ final class TransferTests: XCTestCase {
 
         XCTAssertEqual(replies.last, status(1, .saved, 5))
         XCTAssertEqual(FileManager.default.contents(atPath: "\(destination)/a.txt"), Data("mine".utf8))
-        XCTAssertEqual(FileManager.default.contents(atPath: "\(destination)/a (2).txt"), Data(body))
+        XCTAssertEqual(FileManager.default.contents(atPath: "\(destination)/a (1).txt"), Data(body))
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: destination).count, 2)
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: partial), [])
     }

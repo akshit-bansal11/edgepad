@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace Edgepad.Transfer;
 
@@ -35,7 +36,8 @@ internal static class PartMove
         }
 
         // A link never replaces a file, so a name taken meanwhile is never overwritten.
-        if (Link(from, to) == 0)
+        var (source, target) = (Utf8(from), Utf8(to));
+        if (Link(source, target) == 0)
         {
             try
             {
@@ -61,7 +63,7 @@ internal static class PartMove
             throw Failed(linkError);
         }
 
-        if (RenameUnix(from, to) == 0)
+        if (RenameUnix(source, target) == 0)
         {
             return true;
         }
@@ -99,9 +101,9 @@ internal static class PartMove
 
     [DllImport("libc", EntryPoint = "link", SetLastError = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern int Link([MarshalAs(UnmanagedType.LPUTF8Str)] string from, [MarshalAs(UnmanagedType.LPUTF8Str)] string to);
+    private static extern int Link(byte[] from, byte[] to);
 
     [DllImport("libc", EntryPoint = "rename", SetLastError = true)]
     [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
-    private static extern int RenameUnix([MarshalAs(UnmanagedType.LPUTF8Str)] string from, [MarshalAs(UnmanagedType.LPUTF8Str)] string to);
+    private static extern int RenameUnix(byte[] from, byte[] to);
 }
