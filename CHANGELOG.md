@@ -10,6 +10,9 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 - **Windows: the card for a finished transfer now closes by itself** even when the mouse is resting where it appears.
 - **Windows: the transfer card no longer cuts file names and reasons short with "…".**
+- **Windows: the transfer card no longer draws a focus ring on Close when you have not moved to it.**
+- **Windows: "Open folder" is written whole, not "O...".**
+- **Android: the transfer card's title takes a second line instead of cutting off what happened.** A very long file name is shortened in its middle.
 
 ## [5.6.0] - 2026-12-24
 
