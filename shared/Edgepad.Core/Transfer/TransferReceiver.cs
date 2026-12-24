@@ -45,7 +45,7 @@ internal sealed class TransferReceiver : IDisposable
     private readonly int maxFolderFiles;
     private Active? active;
 
-    // The BEGIN that came while a cancelled file was still being saved. Under the gate.
+    // The BEGIN that came while a file whose sender cancelled was still being saved. Under the gate.
     private XferBegin? next;
 
     // For the whole app: the destinations whose left-over copies were cleared, and the copies being written now.
@@ -417,7 +417,8 @@ internal sealed class TransferReceiver : IDisposable
                 return false;
             }
 
-            // The file is all here and on its way to its place: only a cancel still counts, if the rename has not happened.
+            // The file is all here and on its way to its place, so it is kept: a cancel now only says the sender gave up
+            // waiting, and its next BEGIN is held until the save has ended.
             if (a.Saving)
             {
                 a.Cancelled |= status.Status == (byte)XferCode.Cancelled;
@@ -797,7 +798,7 @@ internal sealed class TransferReceiver : IDisposable
             beforeSave?.Invoke(a.PartPath);
             var folder = a.Folder is null ? destination : Path.Combine(destination, a.Folder);
             Directory.CreateDirectory(folder);
-            while (finalPath is null && !a.Cancelled)
+            while (finalPath is null)
             {
                 // A folder of that name is as much in the way as a file: the move would fail, and keep failing.
                 var candidate = Path.Combine(folder, SafeFileName.Unique(a.Name, n => Taken(Path.Combine(folder, n)) || (a.Folder is null && ReservedNow(n))));
@@ -845,17 +846,8 @@ internal sealed class TransferReceiver : IDisposable
 
             lock (gate)
             {
-                var cancelled = a.Cancelled;
-                Finish(deletePart: cancelled);
-                if (cancelled)
-                {
-                    // The sender cancelled it, so it is told nothing.
-                    failed?.Invoke(a.Name, XferCode.Cancelled);
-                }
-                else
-                {
-                    Fail(id, a.Name, XferCode.WriteFailed);
-                }
+                Finish(deletePart: false);
+                Fail(id, a.Name, XferCode.WriteFailed);
             }
 
             TakeHeldBegin();
@@ -1059,8 +1051,8 @@ internal sealed class TransferReceiver : IDisposable
         /// <summary>The file is whole and on its way to its place; nothing else touches it. Under the receiver's gate.</summary>
         public bool Saving { get; set; }
 
-        /// <summary>The sender cancelled while it was being saved. Set under the gate, read by the save.</summary>
-        public volatile bool Cancelled;
+        /// <summary>The sender cancelled while it was being saved. Under the receiver's gate.</summary>
+        public bool Cancelled;
 
         private readonly Lock reading = new();
         private readonly byte[] buffer = new byte[64 * 1024];

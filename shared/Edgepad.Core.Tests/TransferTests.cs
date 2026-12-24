@@ -841,7 +841,7 @@ public sealed class TransferTests : IDisposable
     [InlineData(false, false)]
     [InlineData(true, false)]
     [InlineData(true, true)]
-    public void ACancelDuringTheSaveKeepsNoFileAndTheNextBeginWaitsForItsEnd(bool begin, bool linkEnds)
+    public void ACancelDuringTheSaveKeepsTheFileAndTheNextBeginWaitsForItsEnd(bool begin, bool linkEnds)
     {
         var work = new List<Action>();
         using var slow = SlowReceiver(work);
@@ -867,11 +867,24 @@ public sealed class TransferTests : IDisposable
         replies.Clear();
         work[1]();
 
-        Assert.False(File.Exists(Path.Combine(Destination, "big.bin")));
+        Assert.True(File.Exists(Path.Combine(Destination, "big.bin")));
+        var saved = new XferStatus(1, (byte)XferCode.Saved, 1000);
         XferStatus[] expected = begin && !linkEnds
-            ? [new XferStatus(2, (byte)XferCode.Resume, 0), new XferStatus(2, (byte)XferCode.Ready, 0)]
-            : [];
+            ? [saved, new XferStatus(2, (byte)XferCode.Resume, 0), new XferStatus(2, (byte)XferCode.Ready, 0)]
+            : [saved];
         Assert.Equal(expected, replies);
+        if (begin && !linkEnds)
+        {
+            var next = RandomNumberGenerator.GetBytes(10);
+            slow.Take(new XferChunk(2, 0, next));
+            slow.Take(new XferEnd(2, SHA256.HashData(next)));
+            foreach (var more in work.Skip(2).ToList())
+            {
+                more();
+            }
+
+            Assert.True(File.Exists(Path.Combine(Destination, "next.bin")));
+        }
     }
 
     [Fact]
@@ -891,7 +904,7 @@ public sealed class TransferTests : IDisposable
 
         work[1]();
 
-        Assert.Empty(replies);
+        Assert.Equal([new XferStatus(1, (byte)XferCode.Saved, 1000)], replies);
         Assert.False(slow.Busy);
     }
 

@@ -42,13 +42,13 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 - **Windows: after Restart as administrator, Send to says why it cannot send** instead of asking you to start Edgepad. Send files from the tray menu, or restart Edgepad normally. The drop circle is off then, because Windows does not allow the drop.
 - **Windows: files arriving while the transfer card is busy are told in one notice**, failures included.
 - **Auto-lock no longer locks the laptop because the phone lay idle with its screen off.** When the phone only goes quiet, the laptop locks 2 minutes after it was last heard; a broken connection locks after 30 seconds, as before.
-- **Auto-lock no longer leaves the laptop unlocked** when it sleeps during the wait or the countdown, when the phone comes back and drops again, or when a second phone connects during them. A connection lost just after a sleep or wake now waits 60 seconds and then counts down, except on Linux under Wayland, where Edgepad cannot see your input. Unlocking or locking the laptop stops it.
+- **Auto-lock no longer leaves the laptop unlocked** when it sleeps during the wait or the countdown, when the phone comes back and drops again, or when a second phone connects during them. A connection lost just after a sleep or wake, also when the laptop's own network drops with it, now waits 60 seconds and then counts down, except on Linux under Wayland, where Edgepad cannot see your input. Unlocking or locking the laptop stops it.
 - **Android: resuming a large half-received file** no longer times out and loses it.
 - **Android: two laptops sending at once** no longer scramble the progress card or blame the wrong file.
 - **A big received file no longer stalls the connection while it is saved.**
 - **A file over about 6 GB no longer fails while the phone is still saving it.**
 - **A received file that takes long to save on the laptop no longer shows as failed first** (Windows and Linux).
-- **Cancelling a file while the laptop is saving it now keeps it out**, unless it had already been saved, and the next file waits for the save instead of failing.
+- **A file the laptop is already saving is kept when the phone gives up waiting**, and the next file waits for the save instead of failing.
 - **The result of saving a received file is no longer lost when a file is sent to the phone meanwhile** (Windows and Linux).
 - **Android: a file saved from a second laptop is now counted in a notification** while the first one's transfer is on screen.
 - **Closing or updating the laptop app while it saves a file to another drive no longer leaves a cut-off file under the file's name.**

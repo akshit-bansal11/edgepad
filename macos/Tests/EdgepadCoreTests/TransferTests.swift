@@ -91,7 +91,7 @@ final class TransferTests: XCTestCase {
         XCTAssertFalse(incoming.busy)
     }
 
-    func testACancelDuringTheSaveKeepsNoFileAndTheNextBeginWaitsForItsEnd() throws {
+    func testACancelDuringTheSaveKeepsTheFileAndTheNextBeginWaitsForItsEnd() throws {
         for (begin, linkEnds) in [(false, false), (true, false), (true, true)] {
             var saves: [() -> Void] = []
             let incoming = TransferReceiver(
@@ -116,8 +116,16 @@ final class TransferTests: XCTestCase {
             // The save is the last work handed over: the purge of an existing destination can come first.
             saves.removeLast()()
 
-            XCTAssertFalse(FileManager.default.fileExists(atPath: "\(destination)/c.txt"))
-            XCTAssertEqual(replies, begin && !linkEnds ? [status(2, .resume), status(2, .ready)] : [])
+            XCTAssertTrue(FileManager.default.fileExists(atPath: "\(destination)/c.txt"))
+            let held = begin && !linkEnds ? [status(2, .resume), status(2, .ready)] : []
+            XCTAssertEqual(replies, [status(1, .saved, 5)] + held)
+            if begin && !linkEnds {
+                let next = Array("0123456789".utf8)
+                _ = incoming.take(chunk: 2, offset: 0, data: next)
+                _ = incoming.take(end: 2, sha256: sha(next))
+                saves.removeLast()()
+                XCTAssertTrue(FileManager.default.fileExists(atPath: "\(destination)/next.txt"))
+            }
             incoming.end()
         }
     }
