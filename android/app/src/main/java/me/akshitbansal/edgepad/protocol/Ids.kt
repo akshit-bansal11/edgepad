@@ -433,6 +433,9 @@ enum class TextKind(
 
     /** Laptop to phone: "ssid\npassphrase\nip\nfrequency" of the group it hosts, or empty when it cannot. */
     DIRECT_OFFER(60),
+
+    /** Both ways: a person stopped the transfer it names; empty from the laptop, it understands that. */
+    XFER_STOP(61),
     ;
 
     fun frame(text: String): Frame = Frame.Text(id, text)
@@ -593,6 +596,9 @@ enum class Feature(
 
     /** Both ways: whole folders, [TextKind.XFER_FOLDER]. Same rule. */
     FOLDERS("folders"),
+
+    /** Phone only, in TEXT 49: it understands [TextKind.XFER_STOP]. */
+    XFER_STOP("xferstop"),
 
     /** Both ways: the paged macro list. Same rule. */
     MACRO_LIST("macrolist"),

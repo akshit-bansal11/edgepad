@@ -187,6 +187,10 @@ class LaptopLink(
     /** Told on the reading thread of every frame that comes, for the transfers to know the laptop still reads. */
     @Volatile var heard: (() -> Unit)? = null
 
+    /** Whether the laptop said it understands TEXT XFER_STOP, by sending an empty one. */
+    @Volatile var takesStop = false
+        private set
+
     /** The laptop's address on a network link, for the transfer's second socket; null on Bluetooth. */
     val peer: InetAddress? get() = transport.peer
 
@@ -310,6 +314,9 @@ class LaptopLink(
                     deliver { it.onRoundTrip(ms) }
                 } else if (isBlob(frame)) {
                     blobs?.invoke(frame)
+                } else if (frame is Frame.Text && frame.kind == TextKind.XFER_STOP.id && frame.text.isEmpty()) {
+                    // Kept on the link: it can come before the transfers have taken this link.
+                    takesStop = true
                 } else if (isXfer(frame)) {
                     xfer?.invoke(frame)
                 } else if (!CaptureInbox.take(frame, id, ::send)) {
@@ -590,4 +597,5 @@ private fun isXfer(frame: Frame): Boolean =
         frame is Frame.XferStatus ||
         (frame is Frame.Text && frame.kind in XFER_TEXT)
 
-private val XFER_TEXT = setOf(TextKind.XFER_FOLDER.id, TextKind.DIRECT_ASK.id, TextKind.DIRECT_OFFER.id)
+private val XFER_TEXT =
+    setOf(TextKind.XFER_FOLDER.id, TextKind.XFER_STOP.id, TextKind.DIRECT_ASK.id, TextKind.DIRECT_OFFER.id)

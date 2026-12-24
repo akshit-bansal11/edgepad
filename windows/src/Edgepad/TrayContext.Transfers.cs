@@ -36,6 +36,7 @@ internal sealed partial class TrayContext
     {
         if (sending)
         {
+            host.StopSend();
             queue.Cancel();
             return;
         }

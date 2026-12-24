@@ -85,6 +85,9 @@
   <data name="Menu_PhoneNotifications" xml:space="preserve">
     <value>Show phone notifications</value>
   </data>
+  <data name="Menu_TransferNotifications" xml:space="preserve">
+    <value>Show file transfer notifications</value>
+  </data>
   <data name="Notify_Reply" xml:space="preserve">
     <value>Reply</value>
   </data>

@@ -963,6 +963,9 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
     <value>&amp;Benachrichtigungen vom Handy anzeigen</value>
   </data>
+  <data name="Menu_ShowTransferNotifications" xml:space="preserve">
+    <value>Benachrichtigungen zu &amp;Dateiübertragungen anzeigen</value>
+  </data>
   <data name="Menu_SendLaptopNotifications" xml:space="preserve">
     <value>&amp;Laptop-Benachrichtigungen ans Handy senden</value>
   </data>

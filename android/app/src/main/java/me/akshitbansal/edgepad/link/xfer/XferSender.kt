@@ -4,6 +4,7 @@ import me.akshitbansal.edgepad.link.Transport
 import me.akshitbansal.edgepad.link.blob.BlobSender
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.FrameCodec
+import me.akshitbansal.edgepad.protocol.TextKind
 import java.io.BufferedInputStream
 import java.io.Closeable
 import java.io.IOException
@@ -65,7 +66,11 @@ class XferSender(
     private val leaveDirect: (slow: Boolean) -> Boolean = { true },
     private val directReady: () -> Boolean = { false },
     private val moveDirect: () -> Unit = {},
+    private val tellsStop: () -> Boolean = { false },
 ) {
+    // The laptop said a person stopped the file going out. Under the guard, cleared by the next file.
+    private var stoppedByLaptop = false
+
     // The unpaced batches sent on the direct link: their bytes and the time they took. The sending thread's own.
     private var directBytes = 0L
     private var directMs = 0L
@@ -187,6 +192,7 @@ class XferSender(
                 ending = false
                 staying = false
                 sentTo = 0
+                stoppedByLaptop = false
                 resetPause()
                 if (pausePending) {
                     pausePending = false
@@ -201,7 +207,10 @@ class XferSender(
                 // before a resume offset; a disk outruns the link many times over. Hash only the head blocks if DT3
                 // shows the disk is the bottleneck.
                 if (blocks) digest = BackgroundDigest(open, blockBytes, size)
-                Reader(open, hashing = !blocks).use { run(it, digest, clean, size, id, cancelled, progress) }
+                val code =
+                    Reader(open, hashing = !blocks).use { run(it, digest, clean, size, id, cancelled, progress) }
+                val stopped = guard.withLock { stoppedByLaptop }
+                if (code == XferCode.CANCELLED && stopped) XferCode.STOPPED else code
             } finally {
                 digest?.stop()
                 guard.withLock {
@@ -242,6 +251,14 @@ class XferSender(
         guard.withLock { pausePending = false }
         notifyOwner()
     }
+
+    /** TEXT XFER_STOP from the laptop. False when [id] is not the file being sent. */
+    fun takeStop(id: Int): Boolean =
+        guard.withLock {
+            if (!sending || id != activeId) return false
+            stoppedByLaptop = true
+            true
+        }
 
     /**
      * The laptop's answer to the file being sent. A PROGRESS below what was sent is a gap when it repeats (every chunk
@@ -587,6 +604,8 @@ class XferSender(
                 timedOut
             }
         // Outside the lock: a queued write must not keep the reading thread from delivering statuses.
+        // Only the owner's Stop says so, just ahead of the CANCELLED and on the same stream.
+        if (!late && cancelled() && tellsStop()) write(TextKind.XFER_STOP.frame(id.toString()))
         write(Frame.XferStatus(id, XferCode.CANCELLED.value, at.toULong()))
         return if (late) XferCode.TIMED_OUT else XferCode.CANCELLED
     }

@@ -556,6 +556,48 @@ final class TransferTests: XCTestCase {
         XCTAssertTrue(results.isEmpty)
     }
 
+    func testAStopIsSaidJustBeforeItsCancelledOnlyToAPhoneThatUnderstands() throws {
+        for understands in [true, false] {
+            sent = []
+            let outgoing = sender()
+            outgoing.tellsStop = { understands }
+            outgoing.send(path: try file([1])) { _ in }
+            XCTAssertTrue(outgoing.cancel())
+            let stop = Frame.text(kind: TextKind.xferStop.rawValue, value: "1")
+            XCTAssertEqual(sent.contains(stop), understands)
+            if understands {
+                XCTAssertEqual(Array(sent.suffix(2)), [stop, status(1, .cancelled)])
+            }
+        }
+    }
+
+    func testThePhonesStopEndsOnlyThatFileAsStopped() throws {
+        let outgoing = sender()
+        outgoing.send(path: try file([1])) { [unowned self] in self.results.append($0) }
+        XCTAssertFalse(outgoing.takeStop(id: 2))
+        XCTAssertTrue(outgoing.takeStop(id: 1))
+        XCTAssertTrue(outgoing.take(status: XferCode.cancelled.rawValue, id: 1, offset: 0))
+        XCTAssertEqual(results, [.stopped])
+
+        let incoming = receiver()
+        var ends: [XferCode] = []
+        incoming.ended = { ends.append($1) }
+        for stop in [true, false] {
+            _ = incoming.take(begin: 1, size: 3, name: "a.txt")
+            if stop { XCTAssertTrue(incoming.takeStop(id: 1)) }
+            _ = incoming.take(status: XferCode.cancelled.rawValue, id: 1)
+        }
+        XCTAssertEqual(ends, [.stopped, .cancelled])
+        XCTAssertFalse(incoming.takeStop(id: 1))
+    }
+
+    func testOnlyATransferIdIsReadFromAStop() {
+        XCTAssertEqual(XferStop.parse("255"), 255)
+        for bad in ["", "0", "256", "+1", " 1", "a"] {
+            XCTAssertNil(XferStop.parse(bad), bad)
+        }
+    }
+
     func testCancelTellsThePhoneAndEndsItCancelled() throws {
         let outgoing = sender()
         outgoing.send(path: try file([1])) { [unowned self] in self.results.append($0) }
@@ -992,6 +1034,7 @@ final class TransferTests: XCTestCase {
         XCTAssertTrue(BulkLink.isLegal(.xferEnd(id: 1, sha256: [UInt8](repeating: 0, count: 32))))
         XCTAssertTrue(BulkLink.isLegal(status(1, .ready)))
         XCTAssertTrue(BulkLink.isLegal(.text(kind: TextKind.xferFolder.rawValue, value: "1/1/a")))
+        XCTAssertTrue(BulkLink.isLegal(.text(kind: TextKind.xferStop.rawValue, value: "1")))
         XCTAssertFalse(BulkLink.isLegal(.text(kind: TextKind.penRgb.rawValue, value: "ff0000")))
         XCTAssertFalse(BulkLink.isLegal(.bulkHello(version: ProtocolConstants.version)))
         XCTAssertFalse(BulkLink.isLegal(.hello(version: ProtocolConstants.version)))

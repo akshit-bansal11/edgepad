@@ -37,6 +37,7 @@ class XferProgressTest {
                 XferCode.SESSION_ENDED to XferFailure.LINK_LOST,
                 XferCode.PAUSED to XferFailure.NOT_SENT,
                 XferCode.RESUME to XferFailure.NOT_SENT,
+                XferCode.STOPPED to XferFailure.STOPPED,
             )
         assertEquals(XferCode.entries.size, expected.size)
         for ((code, failure) in expected) assertEquals(code.name, failure, failureOf(code))

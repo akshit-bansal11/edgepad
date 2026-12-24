@@ -74,22 +74,30 @@ public sealed class DesignGallery
 
     private static void Shoot(string folder)
     {
-        using var toast = new TransferToast
-        {
-            OnPause = _ => { },
-            OnResume = _ => { },
-            OnStop = _ => { },
-            OnRetry = () => { },
-            PhoneName = () => "Pixel 8",
-        };
         var running = new TransferView(TransferPhase.Running, true, 2, 5, "holiday-photos-final.zip", 37, 100, 4194304, 1, [], 0, false);
-        var finished = new TransferView(TransferPhase.Finished, true, 5, 5, "a.pdf", 0, 0, 0, 5, [], 0, false);
+        var sent = new TransferView(TransferPhase.Finished, true, 1, 1, "holiday.mp4", 0, 0, 0, 1, [], 0, false);
+        var longName = "edgepad-bench-d0121082-l2p-10mb-3-holiday-photos-from-the-long-weekend-final.bin";
         var failed = new TransferView(
-            TransferPhase.Finished, true, 1, 1, "holiday-photos-final.zip", 0, 0, 0, 0, [new TransferFailed("holiday-photos-final.zip", TransferFailure.LinkLost)], 0, false);
-        Save(folder, "toast-run", toast, running);
-        Save(folder, "toast-paused", toast, running with { Paused = true });
-        Save(folder, "toast-failed", toast, failed);
-        Save(folder, "toast-finished", toast, finished);
+            TransferPhase.Finished, true, 1, 1, "holiday.mp4", 0, 0, 0, 0, [new TransferFailed("holiday.mp4", TransferFailure.LinkLost)], 0, false);
+        foreach (var (percent, dpi) in new[] { (100, 96), (150, 144) })
+        {
+            using var toast = new TransferToast
+            {
+                OnPause = _ => { },
+                OnResume = _ => { },
+                OnStop = _ => { },
+                OnRetry = () => { },
+                PhoneName = () => "Pixel 8",
+                Target = () => new OpenTarget(Path.GetTempPath(), false),
+                Dpi = dpi,
+            };
+            Save(folder, $"toast-run-{percent}", toast, running);
+            Save(folder, $"toast-paused-{percent}", toast, running with { Paused = true });
+            Save(folder, $"toast-sent-{percent}", toast, sent);
+            Save(folder, $"toast-received-{percent}", toast, sent with { Sending = false });
+            Save(folder, $"toast-long-{percent}", toast, sent with { Name = longName, Sending = false });
+            Save(folder, $"toast-failed-{percent}", toast, failed);
+        }
     }
 
     // The For developers window with stub actions: Claude Code and OpenCode connected, the rest not. It is sized to all

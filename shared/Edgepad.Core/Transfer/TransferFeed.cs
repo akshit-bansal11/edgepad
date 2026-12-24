@@ -4,7 +4,7 @@ namespace Edgepad.Transfer;
 internal enum TransferPhase { Idle, Running, Finished }
 
 /// <summary>Why one file of a batch did not arrive. Pure: each platform maps it to its own words.</summary>
-internal enum TransferFailure { Refused, Damaged, WriteFailed, Busy, TimedOut, LinkLost, Unreadable, Cancelled, NotSent }
+internal enum TransferFailure { Refused, Damaged, WriteFailed, Busy, TimedOut, LinkLost, Unreadable, Cancelled, NotSent, Stopped }
 
 /// <summary>Maps the protocol's per-file result codes to <see cref="TransferFailure"/>. Pure.</summary>
 internal static class TransferOutcome
@@ -19,6 +19,7 @@ internal static class TransferOutcome
         XferCode.Busy => TransferFailure.Busy,
         XferCode.TimedOut => TransferFailure.TimedOut,
         XferCode.Cancelled => TransferFailure.Cancelled,
+        XferCode.Stopped => TransferFailure.Stopped,
         // SessionEnded, and Ready/Progress, which are never a final answer: treat the link as gone.
         _ => TransferFailure.LinkLost,
     };
@@ -67,6 +68,29 @@ internal sealed record TransferView(
     public int Percent => Math.Max(Floor, BatchProgress.Percent(BatchSize, BatchDone, Sent, Size, Index, Total));
 
     public static readonly TransferView Idle = new(TransferPhase.Idle, false, 0, 0, "", 0, 0, 0, 0, [], 0, false);
+}
+
+/// <summary>Whether a laptop shows its transfer card for a view. Pure.</summary>
+internal static class TransferNotice
+{
+    /// <summary>
+    /// <paramref name="on"/> is the owner's "Show file transfer notifications" switch, which hides progress and success but never
+    /// a failure, nor a success that left files out. A batch a person stopped, <paramref name="stoppedHere"/> by this laptop's own
+    /// button or <see cref="TransferFailure.Stopped"/> on the phone, is not a failure. A phone too old to say so sends only the
+    /// wire's CANCELLED, which also ends a timeout or a read error, and stays one.
+    /// </summary>
+    public static bool Shows(TransferView view, bool on, bool stoppedHere) => view.Phase switch
+    {
+        TransferPhase.Running => on,
+        TransferPhase.Finished when view.Failed.Count == 0 => on || view.Skipped > 0,
+        TransferPhase.Finished => !Deliberate(view, stoppedHere),
+        _ => false,
+    };
+
+    private static bool Deliberate(TransferView view, bool stoppedHere) =>
+        (stoppedHere || view.Failed.Any(f => f.Why == TransferFailure.Stopped))
+        && view.Failed.All(f => f.Why is TransferFailure.Stopped or TransferFailure.NotSent
+            || (stoppedHere && f.Why == TransferFailure.Cancelled));
 }
 
 /// <summary>The arithmetic of one bar over a whole batch. Pure. The totals may be a peer's promise, so the answer is clamped.</summary>

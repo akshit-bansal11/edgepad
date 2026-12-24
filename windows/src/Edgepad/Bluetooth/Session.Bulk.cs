@@ -172,9 +172,11 @@ internal sealed partial class Session
 
     private bool SendHeld => sender?.Held == true;
 
-    /// <summary>A file-transfer frame from either socket. Only these four and TEXT 50 reach here, and the receiver and sender hold their own locks.</summary>
+    /// <summary>A file-transfer frame from either socket. Only these four and TEXT 50 and 61 reach here, and the receiver and sender hold their own locks.</summary>
     internal void TakeTransfer(Frame frame) => _ = frame switch
     {
+        Text { Kind: (byte)TextKind.XferStop } f => TransferLimits.TryParseStop(f.Value, out var id)
+            && ((sender?.TakeStop(id) ?? false) | (receiver?.TakeStop(id) ?? false)),
         Text f => receiver?.TakeFolder(f.Value) ?? false,
         XferBegin f => receiver?.Take(f) ?? false,
         XferChunk f => receiver?.Take(f) ?? false,
@@ -226,6 +228,20 @@ internal sealed partial class Session
 
     /// <summary>Lets go of this end's hold on the file moving in the given direction.</summary>
     internal bool ResumeTransfer(bool sending) => sending ? sender?.Resume() == true : receiver?.Resume() == true;
+
+    private bool PhoneTakesStop => dispatcher.PhoneFeatures.Contains(Feature.XferStop);
+
+    // Ahead of the CANCELLED, on the socket it takes.
+    private void SendStop(byte id)
+    {
+        if (PhoneTakesStop)
+        {
+            SendTransfer(new Text((byte)TextKind.XferStop, id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        }
+    }
+
+    /// <summary>The owner is stopping the send: said before the queue cancels it.</summary>
+    internal void StopSend() => sender?.StopByOwner();
 
     /// <summary>Stops the file arriving and tells the phone. False when none arrives.</summary>
     internal bool StopReceive() => receiver?.Cancel() == true;

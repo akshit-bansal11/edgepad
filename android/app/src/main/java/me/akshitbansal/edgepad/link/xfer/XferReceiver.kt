@@ -64,6 +64,7 @@ class XferReceiver(
     private val savingStarted: () -> Unit = {},
     private val peer: String = "",
     private val unconfirmed: UnconfirmedSaves? = null,
+    private val tellStop: (id: Int) -> Unit = {},
 ) {
     private val lock = Any()
     private var active: Active? = null
@@ -157,8 +158,17 @@ class XferReceiver(
         synchronized(lock) {
             val a = active?.takeUnless { it.saving } ?: return false
             finish(deletePart = true)
+            tellStop(a.id)
             say(a.id, XferCode.CANCELLED, 0)
-            failed(a.name, XferCode.CANCELLED)
+            failed(a.name, XferCode.STOPPED)
+            true
+        }
+
+    /** TEXT XFER_STOP from the laptop. False when [id] is not the file arriving. */
+    fun takeStop(id: Int): Boolean =
+        synchronized(lock) {
+            val a = active?.takeIf { it.id == id } ?: return false
+            a.stoppedByLaptop = true
             true
         }
 
@@ -466,7 +476,7 @@ class XferReceiver(
             when (frame.status) {
                 XferCode.CANCELLED.value -> {
                     finish(deletePart = true)
-                    failed(a.name, XferCode.CANCELLED)
+                    failed(a.name, if (a.stoppedByLaptop) XferCode.STOPPED else XferCode.CANCELLED)
                     true
                 }
 
@@ -584,7 +594,8 @@ class XferReceiver(
                 unconfirmed?.forget(copy)
                 if (gone || a.cancelled) {
                     finish(deletePart = true)
-                    failed(a.name, if (gone) XferCode.SESSION_ENDED else XferCode.CANCELLED)
+                    val cancelled = if (a.stoppedByLaptop) XferCode.STOPPED else XferCode.CANCELLED
+                    failed(a.name, if (gone) XferCode.SESSION_ENDED else cancelled)
                 } else {
                     a.copy = null
                     a.saving = false
@@ -725,6 +736,7 @@ class XferReceiver(
         // cancelled.
         var copy: UnconfirmedSaves.Save? = null
         var cancelled = false
+        var stoppedByLaptop = false
 
         // The part held is still being read into the digest: no chunk is taken, and READY has not gone.
         var hashing = false

@@ -963,6 +963,9 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
     <value>휴대폰 알림 표시(&amp;N)</value>
   </data>
+  <data name="Menu_ShowTransferNotifications" xml:space="preserve">
+    <value>파일 전송 알림 표시(&amp;F)</value>
+  </data>
   <data name="Menu_SendLaptopNotifications" xml:space="preserve">
     <value>노트북 알림을 휴대폰으로 보내기(&amp;L)</value>
   </data>

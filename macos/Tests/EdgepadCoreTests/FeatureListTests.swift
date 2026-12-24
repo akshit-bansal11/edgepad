@@ -8,7 +8,8 @@ final class FeatureListTests: XCTestCase {
     }
 
     func testEveryFeatureAtOnceIsCutAtWholeTokensLeastNeededFirst() {
-        let all = Feature.allCases.map(\.rawValue)
+        // Every token the Mac may name: xferstop is the phone's alone.
+        let all = Feature.allCases.filter { $0 != .xferStop }.map(\.rawValue)
         XCTAssertGreaterThan(all.joined(separator: "/").utf8.count, FrameCodec.maxTextBytes)
         let kept = FeatureList.fit(all).split(separator: "/").map(String.init)
         XCTAssertLessThanOrEqual(kept.joined(separator: "/").utf8.count, FrameCodec.maxTextBytes)

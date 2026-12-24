@@ -963,6 +963,9 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
     <value>Afficher les &amp;notifications du téléphone</value>
   </data>
+  <data name="Menu_ShowTransferNotifications" xml:space="preserve">
+    <value>Afficher les notifications de transfert de &amp;fichiers</value>
+  </data>
   <data name="Menu_SendLaptopNotifications" xml:space="preserve">
     <value>Envoyer les notifications de l'&amp;ordinateur au téléphone</value>
   </data>

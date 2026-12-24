@@ -47,6 +47,16 @@ class XferFailureTest {
         receiver.take(Frame.XferBegin(1, 8uL, "a.bin"))
         receiver.take(Frame.XferStatus(1, XferCode.CANCELLED.value, 0uL))
         assertEquals(listOf("a.bin" to XferCode.CANCELLED), failures)
+
+        // With the laptop's TEXT XFER_STOP ahead of it, the same CANCELLED is a person's Stop, for that file only.
+        failures.clear()
+        receiver.take(Frame.XferBegin(1, 8uL, "b.bin"))
+        assertFalse(receiver.takeStop(2))
+        assertTrue(receiver.takeStop(1))
+        receiver.take(Frame.XferStatus(1, XferCode.CANCELLED.value, 0uL))
+        receiver.take(Frame.XferBegin(1, 8uL, "c.bin"))
+        receiver.take(Frame.XferStatus(1, XferCode.CANCELLED.value, 0uL))
+        assertEquals(listOf("b.bin" to XferCode.STOPPED, "c.bin" to XferCode.CANCELLED), failures)
         assertFalse(receiver.busy)
     }
 
@@ -64,7 +74,7 @@ class XferFailureTest {
         c.close()
         assertEquals(
             listOf(
-                "stop.bin" to XferCode.CANCELLED,
+                "stop.bin" to XferCode.STOPPED,
                 "bad.bin" to XferCode.BAD_HASH,
                 "gone.bin" to XferCode.SESSION_ENDED,
             ),

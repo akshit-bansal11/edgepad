@@ -963,6 +963,9 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Menu_ShowPhoneNotifications" xml:space="preserve">
     <value>显示手机通知(&amp;N)</value>
   </data>
+  <data name="Menu_ShowTransferNotifications" xml:space="preserve">
+    <value>显示文件传输通知(&amp;F)</value>
+  </data>
   <data name="Menu_SendLaptopNotifications" xml:space="preserve">
     <value>将笔记本通知发送到手机(&amp;L)</value>
   </data>

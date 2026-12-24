@@ -33,8 +33,13 @@ internal sealed class TransferSender(
     Func<bool>? onBulkSocket = null,
     Func<bool>? bigFiles = null,
     int blockBytes = BlockDigest.BlockBytes,
-    Action<ReadOnlyMemory<byte>>? sendBulk = null)
+    Action<ReadOnlyMemory<byte>>? sendBulk = null,
+    Func<bool>? tellsStop = null)
 {
+    // A person stopped the file going out, here or on the peer. Under the gate, cleared by the next file.
+    private bool stoppedByOwner;
+    private bool stoppedByPeer;
+
     // Chunks to a write on the transfer socket: 63 KiB, four records.
     private const int BatchChunks = 254;
 
@@ -161,6 +166,8 @@ internal sealed class TransferSender(
                 rewoundTo = null;
                 resendAt = null;
                 endSent = false;
+                stoppedByOwner = false;
+                stoppedByPeer = false;
                 ResetPause();
                 if (pausePending)
                 {
@@ -173,9 +180,13 @@ internal sealed class TransferSender(
             Notify();
             try
             {
-                return link != LinkKind.Bluetooth && bigFiles?.Invoke() == true
+                var code = link != LinkKind.Bluetooth && bigFiles?.Invoke() == true
                     ? RunBlocks(file, path, wireName ?? Path.GetFileName(path), id, progress, cancel)
                     : Run(file, wireName ?? Path.GetFileName(path), id, progress, null, cancel);
+                lock (gate)
+                {
+                    return code == XferCode.Cancelled && stoppedByPeer ? XferCode.Stopped : code;
+                }
             }
             finally
             {
@@ -187,6 +198,30 @@ internal sealed class TransferSender(
 
                 Notify();
             }
+        }
+    }
+
+    /// <summary>The owner pressed Stop: the CANCELLED that follows says so to a peer that understands. Call before cancelling.</summary>
+    public void StopByOwner()
+    {
+        lock (gate)
+        {
+            stoppedByOwner = sending;
+        }
+    }
+
+    /// <summary>TEXT XFER_STOP from the peer. False when <paramref name="id"/> is not the file being sent.</summary>
+    public bool TakeStop(byte id)
+    {
+        lock (gate)
+        {
+            if (!sending || id != activeId)
+            {
+                return false;
+            }
+
+            stoppedByPeer = true;
+            return true;
         }
     }
 
@@ -747,6 +782,17 @@ internal sealed class TransferSender(
 
         // Outside the lock: a write to a slow socket must not keep the read thread from delivering statuses. A
         // timeout says CANCELLED too, so the receiver does not sit on the file answering BUSY.
+        bool byOwner;
+        lock (gate)
+        {
+            byOwner = stoppedByOwner && !timedOut;
+        }
+
+        if (byOwner && tellsStop?.Invoke() == true)
+        {
+            send(new Text((byte)TextKind.XferStop, id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        }
+
         send(new XferStatus(id, (byte)XferCode.Cancelled, at));
         return timedOut ? XferCode.TimedOut : XferCode.Cancelled;
     }

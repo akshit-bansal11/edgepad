@@ -69,6 +69,8 @@ public final class TransferSender {
         /// hashed here.
         let blocks: Bool
         let stop = Cancellation()
+        /// The phone said a person stopped it; its CANCELLED follows.
+        var stoppedByPeer = false
         var digest: [UInt8]?
         var digestDone = false
         /// Every chunk went and END waits for the background digest.
@@ -100,6 +102,9 @@ public final class TransferSender {
     /// Whether the frames go on the phone's transfer socket. Set by the session along with `output`: a network link's
     /// transfer socket with no fresh input gets the bulk budget.
     public var onBulkSocket: () -> Bool = { false }
+
+    /// Whether the phone understands TEXT XFER_STOP.
+    public var tellsStop: () -> Bool = { false }
 
     /// Takes whole encoded frames for the transfer socket, false when the link is dead. Set by the session along with
     /// `output`: with it, a file on that socket goes a record at a time for as long as the socket takes it.
@@ -197,9 +202,16 @@ public final class TransferSender {
             if run.phase != .awaitingReady, offset < run.at, repeated || short {
                 rewind(run, to: offset)
             }
-        case .saved, .badHash, .rejected, .writeFailed, .cancelled, .busy, .timedOut, .sessionEnded:
-            finish(known)
+        case .saved, .badHash, .rejected, .writeFailed, .cancelled, .busy, .timedOut, .sessionEnded, .stopped:
+            finish(known == .cancelled && run.stoppedByPeer ? .stopped : known)
         }
+        return true
+    }
+
+    /// TEXT XFER_STOP from the phone. False when `id` is not the file being sent.
+    public func takeStop(id: UInt8) -> Bool {
+        guard let run = current, run.id == id else { return false }
+        run.stoppedByPeer = true
         return true
     }
 
@@ -239,6 +251,9 @@ public final class TransferSender {
             job.finished(.cancelled)
         }
         guard let run = current else { return false }
+        if tellsStop() {
+            _ = output?(.text(kind: TextKind.xferStop.rawValue, value: String(run.id)))
+        }
         _ = output?(.xferStatus(id: run.id, status: XferCode.cancelled.rawValue, offset: run.at))
         finish(.cancelled)
         return true
