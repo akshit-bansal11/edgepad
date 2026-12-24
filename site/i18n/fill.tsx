@@ -21,12 +21,10 @@ export function fill(
 /** React nodes into a string's placeholders. toArray gives each part its key. */
 export function rich(template: string, slots: Record<string, ReactNode>) {
   return Children.toArray(
-    template
-      .split(PLACEHOLDER)
-      .map((part, index) => {
-        if (index % 2 === 0) return part;
-        // A slot may be empty on purpose (null), which is not the same as missing.
-        return Object.hasOwn(slots, part) ? slots[part] : `{${part}}`;
-      }),
+    template.split(PLACEHOLDER).map((part, index) => {
+      if (index % 2 === 0) return part;
+      // A slot may be empty on purpose (null), which is not the same as missing.
+      return Object.hasOwn(slots, part) ? slots[part] : `{${part}}`;
+    }),
   );
 }

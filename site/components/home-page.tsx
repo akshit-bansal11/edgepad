@@ -16,7 +16,6 @@ import {
   LayoutGrid,
   Link2,
   ListChecks,
-  type LucideIcon,
   Moon,
   MousePointer2,
   Move,
@@ -45,15 +44,15 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SurfaceFigure } from "@/components/surface-figure";
 import { Badge } from "@/components/ui/badge";
-import { type Dictionary, getDictionary } from "@/i18n/dictionaries";
-import { fill, rich } from "@/i18n/fill";
-import type { Lang } from "@/i18n/languages";
-import { alternates, localeHref } from "@/i18n/routing";
 import { BorderBeam } from "@/components/ui/border-beam";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { GridPattern } from "@/components/ui/grid-pattern";
 import { Reveal } from "@/components/ui/reveal";
+import { type Dictionary, getDictionary } from "@/i18n/dictionaries";
+import { fill, rich } from "@/i18n/fill";
+import type { Lang } from "@/i18n/languages";
+import { alternates, localeHref } from "@/i18n/routing";
 import { DISCORD, LATEST_RELEASE, REPO } from "@/lib/nav";
 import { loadProtocol } from "@/lib/protocol";
 import { DOWNLOADS, RELEASE_VERSION } from "@/lib/release";
@@ -152,12 +151,7 @@ const INSTALL = [
     half: "laptop",
     Icon: Laptop,
     download: DOWNLOADS.windows,
-    steps: [
-      "get.laptopStep1",
-      "get.laptopStep2",
-      "get.laptopStep3",
-      "get.laptopStep4",
-    ],
+    steps: ["get.laptopStep1", "get.laptopStep2", "get.laptopStep3", "get.laptopStep4"],
   },
   {
     half: "phone",
@@ -365,10 +359,7 @@ export function HomePage({ lang }: { lang: Lang }) {
 
         {/* The demo */}
         <section id="demo" className={SECTION}>
-          <Heading
-            eyebrow={t["demo.eyebrow"]}
-            title={t["demo.title"]}
-          />
+          <Heading eyebrow={t["demo.eyebrow"]} title={t["demo.title"]} />
           <Reveal className="mt-10">
             <DemoVideo
               chapters={CHAPTERS.map(({ at, id }) => ({

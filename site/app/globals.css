@@ -407,7 +407,8 @@ html:lang(zh-Hans) body {
 }
 
 html:lang(ja) body {
-  font-family: "Hiragino Sans", "Yu Gothic UI", "Noto Sans CJK JP", system-ui, sans-serif;
+  font-family:
+    "Hiragino Sans", "Yu Gothic UI", "Noto Sans CJK JP", system-ui, sans-serif;
 }
 
 html:lang(ko) body {

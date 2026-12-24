@@ -93,12 +93,7 @@ export function LinkBeam({
           detail={text.phoneDetail}
           large
         />
-        <Node
-          ref={link}
-          Icon={Bluetooth}
-          title={text.link}
-          detail={text.linkDetail}
-        />
+        <Node ref={link} Icon={Bluetooth} title={text.link} detail={text.linkDetail} />
         <Node
           ref={laptop}
           Icon={Laptop}

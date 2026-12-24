@@ -32,7 +32,8 @@ export default {
   "language.label": "Language",
   "link.newTab": "(opens in a new tab)",
 
-  "footer.tagline": "MIT licensed. This site is generated from the repository it documents.",
+  "footer.tagline":
+    "MIT licensed. This site is generated from the repository it documents.",
   "footer.documentation": "Documentation",
   "footer.changelog": "Changelog",
   "footer.protocol": "Protocol",

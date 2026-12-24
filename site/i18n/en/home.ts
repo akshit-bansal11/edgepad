@@ -227,7 +227,8 @@ export default {
   "get.phoneStep2":
     "Allow Nearby devices on first run. It shows the laptops already paired over Bluetooth and, if you turn Wi-Fi and USB on, finds laptops on your network.",
   "get.phoneStep3": "Open it, tap the laptop, and the surface is there.",
-  "get.testingTitle": "Mac and Linux are still in testing. Please use them at your own risk.",
+  "get.testingTitle":
+    "Mac and Linux are still in testing. Please use them at your own risk.",
   "get.testingBody":
     "The Windows app is the one that has been run on a real laptop. The Mac app has been compiled and unit-tested in CI, and the Linux app has not been seen working on a Linux laptop yet. Expect rough edges, and report what you find. On a Mac the laptop half is {mac}; macOS refuses it at first, so choose Open Anyway under System Settings > Privacy & Security. On Linux it is {linux}{arm}, installed with sudo ./install.sh.",
   "get.testingArm": "(or {file} on an ARM machine)",
