@@ -584,6 +584,46 @@ public sealed class AdmissionTests
         Assert.NotNull(admission.Refusal(PhoneA));
     }
 
+    [Fact]
+    public void ASeatedPlayer2CannotBecomeTheFirstByLeavingAndReturning()
+    {
+        var (a, b) = Pair();
+
+        // Player 2 has been playing for minutes. The first phone drops; player 2 presses Back and taps again.
+        time += 300_000;
+        admission.Ended(a);
+        admission.Ended(b, saidGoodbye: true);
+        time += 2_000;
+
+        Assert.True(admission.IsGuest(Connect(PhoneB)));
+        Assert.Null(admission.CurrentAddress);
+    }
+
+    [Theory]
+    [InlineData(4_999, false)]
+    [InlineData(5_000, true)]
+    public void OnlyAGoodbyeRightAfterBeingSeatedFreesAPlayer2(int seated, bool stillPlayer2)
+    {
+        var (a, b) = Pair();
+        time += seated;
+        admission.Ended(b, saidGoodbye: true);
+        admission.Ended(a);
+
+        Assert.Equal(stillPlayer2, admission.IsGuest(Connect(PhoneB)));
+    }
+
+    [Fact]
+    public void AGoodbyeFromAPlayer2SeatedWithNoFirstPhoneFreesNothing()
+    {
+        var (a, b) = Pair();
+        admission.Ended(a);
+        admission.Ended(b);
+        var back = Connect(PhoneB);
+        admission.Ended(back, saidGoodbye: true);
+
+        Assert.True(admission.IsGuest(Connect(PhoneB)));
+    }
+
     private (Session First, Session Guest) Pair()
     {
         admission.TakesGuest = () => true;

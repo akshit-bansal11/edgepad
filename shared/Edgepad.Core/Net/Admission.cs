@@ -24,6 +24,9 @@ internal sealed class Admission<T>(Func<long>? clock = null)
     /// </summary>
     private static readonly TimeSpan QuietAfterHandOff = TimeSpan.FromSeconds(30);
 
+    // How soon after being seated a guest's goodbye reads as its phone retrying, not as its owner leaving.
+    private static readonly TimeSpan LeftToRetry = TimeSpan.FromSeconds(5);
+
     private readonly Lock gate = new();
 
     // Milliseconds, from a clock that only moves forward; a test hands in its own.
@@ -48,6 +51,10 @@ internal sealed class Admission<T>(Func<long>? clock = null)
 
     // When the connected phone's session last ended, for a guest session still in its place.
     private long primaryLeftAt;
+
+    // When the guest was last seated, and whether the first phone was there then.
+    private long seatedAt;
+    private bool seatedBeside;
 
     private T? current;
     private string? currentAddress;
@@ -243,6 +250,8 @@ internal sealed class Admission<T>(Func<long>? clock = null)
 
                 guest = session;
                 guestAddress = address;
+                seatedAt = now();
+                seatedBeside = current is not null;
                 refusal = "";
                 return true;
             }
@@ -281,7 +290,9 @@ internal sealed class Admission<T>(Func<long>? clock = null)
 
     /// <summary>
     /// A session ended, by itself or by the caller. True when it was the connected phone. <paramref name="saidGoodbye"/>
-    /// is the phone's own word that it left on purpose, so a guest that said it is not held as player 2.
+    /// is the phone's own word that it left on purpose. It frees a guest from being held as player 2 only when that
+    /// guest was seated beside the first phone and left within 5 s, as a phone retrying past its own stale link does:
+    /// any later goodbye would let player 2 reconnect as the first phone while the first is away for a moment.
     /// </summary>
     public bool Ended(T session, bool saidGoodbye = false)
     {
@@ -290,7 +301,8 @@ internal sealed class Admission<T>(Func<long>? clock = null)
             candidates.Remove(session);
             if (ReferenceEquals(guest, session))
             {
-                lostGuest = saidGoodbye ? null : guestAddress;
+                var retrying = saidGoodbye && seatedBeside && now() - seatedAt < (long)LeftToRetry.TotalMilliseconds;
+                lostGuest = retrying ? null : guestAddress;
                 lostGuestUntil = now() + (long)QuietAfterHandOff.TotalMilliseconds;
                 guest = null;
                 guestAddress = null;
