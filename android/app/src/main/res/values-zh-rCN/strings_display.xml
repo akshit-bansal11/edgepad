@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_displays">屏幕</string>
+  <string name="display_needs_network">需要 Wi-Fi 或 USB</string>
+  <string name="display_screen">笔记本屏幕</string>
+  <string name="display_connecting">正在连接…</string>
+  <string name="display_locked">笔记本已锁定</string>
+  <string name="display_no_encoder">这台笔记本无法编码视频</string>
+  <string name="display_no_decoder">这部手机无法播放此视频</string>
+  <string name="display_stopped">已在笔记本上停止</string>
+  <string name="display_busy">另一部手机正在查看</string>
+  <string name="display_lost">连接已断开</string>
+</resources>

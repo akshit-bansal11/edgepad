@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_displays">Ekranlar</string>
+  <string name="display_needs_network">Wi-Fi veya USB gerekli</string>
+  <string name="display_screen">Dizüstü ekranı</string>
+  <string name="display_connecting">Bağlanıyor…</string>
+  <string name="display_locked">Dizüstü kilitli</string>
+  <string name="display_no_encoder">Bu dizüstü video kodlayamıyor</string>
+  <string name="display_no_decoder">Bu telefon bu videoyu oynatamıyor</string>
+  <string name="display_stopped">Dizüstünden durduruldu</string>
+  <string name="display_busy">Başka bir telefon izliyor</string>
+  <string name="display_lost">Bağlantı kesildi</string>
+</resources>

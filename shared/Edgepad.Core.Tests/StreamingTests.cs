@@ -205,4 +205,29 @@ public sealed class StreamingTests
             Directory.Delete(dir, recursive: true);
         }
     }
+
+    [Fact]
+    public async Task AStoppedViewerIsToldSoAfterItsRequest()
+    {
+        var (phone, laptop) = Duplex.Create();
+        var refusing = Task.Run(
+            () => MediaRefusal.Answer(new FrameStream(laptop, laptop), MediaCode.Stopped, TimeSpan.FromSeconds(5), laptop.Dispose),
+            TestContext.Current.CancellationToken);
+
+        new FrameStream(phone, phone).SendRaw(MediaWire.Encode(MediaType.Request, [0x80, 7, 0x38, 4]));
+        var (type, payload) = MediaWire.Read(phone, fromSink: false);
+
+        Assert.Equal(MediaType.State, type);
+        Assert.Equal((byte)MediaCode.Stopped, payload[0]);
+        await refusing;
+    }
+
+    [Fact]
+    public void ARefusedViewerThatSaysNothingIsClosed()
+    {
+        var (_, laptop) = Duplex.Create();
+
+        Assert.Throws<EndOfStreamException>(() =>
+            MediaRefusal.Answer(new FrameStream(laptop, laptop), MediaCode.Stopped, TimeSpan.FromMilliseconds(100), laptop.Dispose));
+    }
 }

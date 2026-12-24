@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="controls_displays">Экраны</string>
+  <string name="display_needs_network">Нужен Wi-Fi или USB</string>
+  <string name="display_screen">Экран ноутбука</string>
+  <string name="display_connecting">Подключение…</string>
+  <string name="display_locked">Ноутбук заблокирован</string>
+  <string name="display_no_encoder">Этот ноутбук не может кодировать видео</string>
+  <string name="display_no_decoder">Этот телефон не может воспроизвести это видео</string>
+  <string name="display_stopped">Остановлено на ноутбуке</string>
+  <string name="display_busy">Экран смотрит другой телефон</string>
+  <string name="display_lost">Соединение потеряно</string>
+</resources>
