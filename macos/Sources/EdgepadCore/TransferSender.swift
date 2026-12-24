@@ -189,7 +189,8 @@ public final class TransferSender {
             run.lastProgress = offset
             // After END on the transfer socket, reports of bytes still queued arrive too. The receiver's periodic ones
             // are each `progressEveryBytes` or more past the one before; its answer to a short END is nearer.
-            let behind = onBulkSocket() && offset &- run.reported >= TransferLimits.progressEveryBytes
+            let behind =
+                onBulkSocket() && offset &- run.reported >= TransferLimits.progressEveryBytes
                 && offset >= run.reported
             let short = run.phase == .awaitingFinal && !behind
             run.reported = offset

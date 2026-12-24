@@ -488,10 +488,10 @@ internal sealed class TransferSender(
                 }
 
                 var length = 0;
-                for (var from = 0; from < want; from += FrameCodec.MaxXferChunkBytes)
+                for (var part = 0; part < want; part += FrameCodec.MaxXferChunkBytes)
                 {
-                    var piece = block.AsSpan(from, Math.Min(FrameCodec.MaxXferChunkBytes, want - from));
-                    length += FrameCodec.PutXferChunk(batch.AsSpan(length), id, at + (ulong)from, piece);
+                    var piece = block.AsSpan(part, Math.Min(FrameCodec.MaxXferChunkBytes, want - part));
+                    length += FrameCodec.PutXferChunk(batch.AsSpan(length), id, at + (ulong)part, piece);
                 }
 
                 at += (ulong)want;
