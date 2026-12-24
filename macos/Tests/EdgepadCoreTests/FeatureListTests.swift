@@ -3,16 +3,28 @@ import XCTest
 @testable import EdgepadCore
 
 final class FeatureListTests: XCTestCase {
-    func testAListThatFitsIsLeftAsItIs() {
-        XCTAssertEqual(FeatureList.fit(["qrpair", "capture"]), "qrpair/capture")
+    func testAListThatFitsOneFrameLeavesTheSecondEmpty() {
+        XCTAssertEqual(
+            FeatureList.frames(["qrpair", "capture"]),
+            [
+                .text(kind: TextKind.featuresMore.rawValue, value: ""),
+                .text(kind: TextKind.features.rawValue, value: "qrpair/capture"),
+            ])
     }
 
-    func testEveryFeatureAtOnceIsCutAtWholeTokensLeastNeededFirst() {
-        // Every token the Mac may name: xferstop is the phone's alone.
+    // Fails when the tokens outgrow two frames: then the wire needs a third, never a dropped token.
+    func testEveryFeatureAtOnceArrivesWholeInTheTwoFrames() {
+        // Every token there is, the phone's own xferstop left out.
         let all = Feature.allCases.filter { $0 != .xferStop }.map(\.rawValue)
-        XCTAssertGreaterThan(all.joined(separator: "/").utf8.count, FrameCodec.maxTextBytes)
-        let kept = FeatureList.fit(all).split(separator: "/").map(String.init)
-        XCTAssertLessThanOrEqual(kept.joined(separator: "/").utf8.count, FrameCodec.maxTextBytes)
-        XCTAssertEqual(Set(all).subtracting(kept), ["qrpair", "hibernate", "screenpeek", "running", "mediaswitch"])
+
+        var arrived: [String] = []
+        for frame in FeatureList.frames(all) {
+            guard case .text(_, let value) = frame else { return XCTFail("not a TEXT frame") }
+            XCTAssertLessThanOrEqual(value.utf8.count, FrameCodec.maxTextBytes)
+            XCTAssertFalse(value.isEmpty)
+            arrived += value.split(separator: "/").map(String.init)
+        }
+
+        XCTAssertEqual(arrived.sorted(), all.sorted())
     }
 }

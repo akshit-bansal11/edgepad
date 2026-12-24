@@ -220,7 +220,14 @@ internal sealed partial class Session
                 named.AddRange(dash.Host.Features());
             }
 
-            Send(new Text((byte)TextKind.Features, FeatureList.Fit(string.Join('/', named))));
+            // Held together, so two threads naming features cannot cross their pairs.
+            lock (frames.SendGate)
+            {
+                foreach (var part in FeatureList.Frames(string.Join('/', named)))
+                {
+                    Send(part);
+                }
+            }
         }
 
         SendFeatures();
