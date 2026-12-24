@@ -5,6 +5,7 @@ import android.os.Looper
 import android.util.Log
 import me.akshitbansal.edgepad.link.blob.isBlob
 import me.akshitbansal.edgepad.link.net.Sas
+import me.akshitbansal.edgepad.link.xfer.SpeedLab
 import me.akshitbansal.edgepad.protocol.ActionId
 import me.akshitbansal.edgepad.protocol.Frame
 import me.akshitbansal.edgepad.protocol.FrameCodec
@@ -236,6 +237,7 @@ class LaptopLink(
         if (!connected) return
         if (frame !is Frame.Ping && !isBlob(frame) && !isXfer(frame)) {
             lastInputMs = System.nanoTime() / NANOS_PER_MS_LONG
+            SpeedLab.lastInput = frame::class.simpleName ?: "?"
         }
         if (!outbox.offer(frame)) close(Closure(Cause.LOST))
     }
@@ -303,6 +305,7 @@ class LaptopLink(
                 heardAt = System.nanoTime()
                 if (frame is Frame.Pong) {
                     val ms = (System.nanoTime() - frame.time) / NANOS_PER_MS
+                    SpeedLab.times?.rtt(ms)
                     deliver { it.onRoundTrip(ms) }
                 } else if (isBlob(frame)) {
                     blobs?.invoke(frame)

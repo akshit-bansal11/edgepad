@@ -322,8 +322,10 @@ class XferSender(
         cancelled: () -> Boolean,
         progress: (Long) -> Unit,
     ): XferCode {
-        write(Frame.XferBegin(id, size.toULong(), name))
-        await({ readyAt >= 0 }, id, 0, cancelled)?.let { return it }
+        SpeedLab.timed({ t, ns -> t.ready += ns }) {
+            write(Frame.XferBegin(id, size.toULong(), name))
+            await({ readyAt >= 0 }, id, 0, cancelled)
+        }?.let { return it }
         val offset = readyAt
         if (offset > size) {
             write(Frame.XferStatus(id, XferCode.CANCELLED.value, 0uL))
@@ -332,8 +334,9 @@ class XferSender(
         if (!reader.seek(offset)) return XferCode.WRITE_FAILED
         val buffer = ByteArray(FrameCodec.MAX_XFER_CHUNK_BYTES)
         // Only a send on the transfer socket needs these: one read and one write of a batch, reused for the whole file.
-        val block by lazy { ByteArray(BATCH_CHUNKS * FrameCodec.MAX_XFER_CHUNK_BYTES) }
-        val batch by lazy { ByteArray(BATCH_CHUNKS * FrameCodec.MAX_FRAME_LENGTH) }
+        val factor = SpeedLab.mine()?.batchFactor ?: 1
+        val block by lazy { ByteArray(factor * BATCH_CHUNKS * FrameCodec.MAX_XFER_CHUNK_BYTES) }
+        val batch by lazy { ByteArray(factor * BATCH_CHUNKS * FrameCodec.MAX_FRAME_LENGTH) }
         var sent = 0
         var at = offset
         while (true) {
@@ -356,18 +359,27 @@ class XferSender(
                 if (fast != null) {
                     val started = clock()
                     val busy = clock() - lastInputMs() < BlobSender.INPUT_QUIET_MS
-                    val chunks = if (busy) BUSY_BATCH_CHUNKS else BATCH_CHUNKS
+                    val chunks = if (busy) BUSY_BATCH_CHUNKS else BATCH_CHUNKS * factor
                     val want = minOf(chunks.toLong() * buffer.size, size - at).toInt()
-                    if (!reader.fill(block, want)) {
+                    SpeedLab.mine()?.let {
+                        it.batches++
+                        if (busy) {
+                            it.busy++
+                            it.busyBy += SpeedLab.lastInput
+                        }
+                    }
+                    if (!SpeedLab.timed({ t, ns -> t.read += ns }) { reader.fill(block, want) }) {
                         write(Frame.XferStatus(id, XferCode.CANCELLED.value, at.toULong()))
                         return XferCode.WRITE_FAILED
                     }
                     var out = 0
-                    var from = 0
-                    while (from < want) {
-                        val count = minOf(buffer.size, want - from)
-                        out = FrameCodec.putXferChunk(batch, out, id, at + from, block, from, count)
-                        from += count
+                    SpeedLab.timed({ t, ns -> t.encode += ns }) {
+                        var from = 0
+                        while (from < want) {
+                            val count = minOf(buffer.size, want - from)
+                            out = FrameCodec.putXferChunk(batch, out, id, at + from, block, from, count)
+                            from += count
+                        }
                     }
                     at += want
                     sentTo = at
@@ -378,8 +390,11 @@ class XferSender(
                         directBytes += want
                         directMs += clock() - started
                     }
-                    progress(at)
-                    if (busy && at < size && !pause(BlobSender.TICK_MS)) return XferCode.SESSION_ENDED
+                    SpeedLab.timed({ t, ns -> t.progress += ns }) { progress(at) }
+                    if (busy && at < size) {
+                        val alive = SpeedLab.timed({ t, ns -> t.pause += ns }) { pause(BlobSender.TICK_MS) }
+                        if (!alive) return XferCode.SESSION_ENDED
+                    }
                     continue
                 }
                 val count = reader.read(buffer, minOf(buffer.size.toLong(), size - at).toInt())
@@ -413,7 +428,10 @@ class XferSender(
                 write(Frame.XferChunk(id, ULong.MAX_VALUE, byteArrayOf(0)))
                 flush()
             }
-            val sum = if (digest == null) reader.digest() else digest.await()
+            val sum =
+                SpeedLab.timed({ t, ns -> t.digest += ns }) {
+                    if (digest == null) reader.digest() else digest.await()
+                }
             if (sum == null) {
                 // The background read failed: the file cannot be vouched for.
                 write(Frame.XferStatus(id, XferCode.CANCELLED.value, size.toULong()))
@@ -422,6 +440,7 @@ class XferSender(
             offDirectIfNeeded()
             guard.withLock { ending = true }
             var overBulk = onBulkSocket()
+            SpeedLab.mine()?.let { it.endAt = System.nanoTime() }
             write(Frame.XferEnd(id, sum))
             // Only the laptop's final answer, a gap it reports, or the timeout ends this wait. A transfer socket, the
             // router's or the direct link's, that breaks under it may have taken the END, the last chunks or the answer
@@ -673,7 +692,7 @@ class XferSender(
         @Volatile private var result: ByteArray? = null
 
         private val worker =
-            thread(name = "edgepad-xfer-digest", priority = Thread.MIN_PRIORITY) {
+            thread(name = "edgepad-xfer-digest", priority = SpeedLab.priority()) {
                 result =
                     try {
                         open().use { BlockDigest.of(it, blockBytes, size) { stopped } }

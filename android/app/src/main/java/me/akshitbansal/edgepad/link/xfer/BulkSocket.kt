@@ -50,6 +50,9 @@ class BulkSocket(
 
     @Volatile private var socket: Socket? = null
 
+    // The speed lab's hold on the raw output.
+    private var lab: SpeedLab.Out? = null
+
     @Volatile private var wroteAt = 0L
 
     // What [writer] writes through: chunks gather here and go out in one record of up to [WRITE_BUFFER_BYTES], not one
@@ -84,7 +87,8 @@ class BulkSocket(
             TcpTransport.shortenKeepAlive(s)
             s.soTimeout = ackTimeoutMs
             val input = s.getInputStream()
-            val output = s.getOutputStream()
+            val output = SpeedLab.Out(s.getOutputStream())
+            lab = output
             val result =
                 try {
                     initiator.resume(input, output, stored.phoneId, laptopId, key)
@@ -101,7 +105,7 @@ class BulkSocket(
             wroteAt = System.nanoTime()
             buffered = BufferedOutputStream(opened.output, WRITE_BUFFER_BYTES)
             val reader = ChunkReader(opened.input, CLOSED)
-            thread(name = "edgepad-bulk", priority = Thread.MIN_PRIORITY) { readLoop(reader) }
+            thread(name = "edgepad-bulk", priority = SpeedLab.priority()) { readLoop(reader) }
             return true
         } catch (e: IOException) {
             return fail()
@@ -157,6 +161,18 @@ class BulkSocket(
         }
     }
 
+    /** Sets this socket up as the variant of [times] has it, and times its writes. Once, before a file. */
+    fun tune(times: SpeedLab.Times) {
+        val s = socket ?: return
+        try {
+            if (times.variant >= SpeedLab.Variant.C) s.sendBufferSize = SpeedLab.SOCKET_BYTES
+            times.sndbuf = s.sendBufferSize
+        } catch (e: IOException) {
+            close()
+        }
+        lab?.use(times)
+    }
+
     /** Sends what [writer] has gathered. Safe when nothing is open or nothing waits. */
     fun flush() {
         val out = synchronized(lock) { buffered } ?: return
@@ -192,6 +208,9 @@ class BulkSocket(
     // Never under [lock]: a blocked write holds it, and closing the socket is what ends that write.
     override fun close() {
         buffered = null
+        // Ends the lab's writer thread, when it has one.
+        lab?.close()
+        lab = null
         socket?.let {
             try {
                 it.close()

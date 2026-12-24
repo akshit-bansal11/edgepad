@@ -1,5 +1,6 @@
 package me.akshitbansal.edgepad.link.net
 
+import me.akshitbansal.edgepad.link.xfer.SpeedLab
 import java.io.Closeable
 import java.io.DataInputStream
 import java.io.EOFException
@@ -142,9 +143,11 @@ class SecureChannel(
                 // Spent before anything can fail: a nonce is sealed under once, whatever then happens to the record.
                 sent++
                 try {
-                    sealer.init(Cipher.ENCRYPT_MODE, sealKey, GCMParameterSpec(TAG_BITS, nonce))
-                    sealer.updateAAD(outRecord, 0, 2)
-                    sealer.doFinal(buffer, at, chunk, outRecord, 2)
+                    SpeedLab.timed({ t, ns -> t.encrypt += ns }) {
+                        sealer.init(Cipher.ENCRYPT_MODE, sealKey, GCMParameterSpec(TAG_BITS, nonce))
+                        sealer.updateAAD(outRecord, 0, 2)
+                        sealer.doFinal(buffer, at, chunk, outRecord, 2)
+                    }
                 } catch (e: GeneralSecurityException) {
                     // Not an IOException, so it would get past the writer's net and end its thread silently.
                     fail()
