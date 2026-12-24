@@ -8,6 +8,10 @@ namespace Edgepad.Net;
 /// reconnects before the old socket has noticed it is dead. The phone it took over from is refused for 30 s, so
 /// two trusted phones cannot go on taking the laptop from each other.
 ///
+/// With <see cref="TakesGuest"/> on, a second phone does not take over: it is admitted beside the connected one as
+/// the guest, player 2, which may drive a gamepad and nothing else (see <c>GuestGate</c>). Off, the default,
+/// nothing above changes.
+///
 /// It only decides. Ending a session is the caller's, outside this class's lock, because a session's own exit
 /// comes back here through <see cref="Ended"/>.
 /// </summary>
@@ -35,6 +39,8 @@ internal sealed class Admission<T>(Func<long>? clock = null)
 
     private T? current;
     private string? currentAddress;
+    private T? guest;
+    private string? guestAddress;
     private bool closed;
 
     // Owner dialogs that change security (HoldOff/Resume), and the clock reading before which everything is
@@ -43,6 +49,30 @@ internal sealed class Admission<T>(Func<long>? clock = null)
     // connected phone could answer it.
     private int holds;
     private long refuseUntil;
+
+    /// <summary>Whether a second phone joins as the guest instead of replacing the first: the owner's switch.</summary>
+    public Func<bool> TakesGuest { get; set; } = () => false;
+
+    /// <summary>Whether <paramref name="session"/> was admitted as the guest.</summary>
+    public bool IsGuest(T session)
+    {
+        lock (gate)
+        {
+            return ReferenceEquals(guest, session);
+        }
+    }
+
+    /// <summary>Frees the guest's place and hands the guest back for the caller to end: the switch was turned off.</summary>
+    public T? EndGuest()
+    {
+        lock (gate)
+        {
+            var ending = guest;
+            guest = null;
+            guestAddress = null;
+            return ending;
+        }
+    }
 
     /// <summary>The connected phone's address, or null.</summary>
     public string? CurrentAddress
@@ -116,6 +146,11 @@ internal sealed class Admission<T>(Func<long>? clock = null)
     /// is no longer a candidate (ended meanwhile, or Edgepad is quitting), or when its phone was itself just taken
     /// over from: checked again here and not only at accept, because a connection the displaced phone opened just
     /// before would otherwise be admitted now and take the laptop back. <paramref name="refusal"/> says which.
+    /// <para>
+    /// With <see cref="TakesGuest"/> on and another phone connected, true makes it the guest instead
+    /// (<see cref="IsGuest"/>), and <paramref name="replaced"/> is only an older session of that same guest. A second
+    /// guest is refused. The guest takes over from nobody, so no phone is refused for 30 s on its account.
+    /// </para>
     /// </summary>
     public bool Admit(T session, out T? replaced, out string refusal)
     {
@@ -135,12 +170,36 @@ internal sealed class Admission<T>(Func<long>? clock = null)
             }
 
             // The same address is the phone replacing its own stale link after a drop, not a hand-off.
-            if (current is not null && !string.Equals(currentAddress, address, StringComparison.OrdinalIgnoreCase))
+            var another = current is not null && !Same(currentAddress, address);
+            if (another && TakesGuest())
+            {
+                if (guest is not null && !Same(guestAddress, address))
+                {
+                    refusal = "another phone is already player 2";
+                    return false;
+                }
+
+                replaced = guest;
+                guest = session;
+                guestAddress = address;
+                refusal = "";
+                return true;
+            }
+
+            if (another)
             {
                 handedOff[currentAddress!] = now() + (long)QuietAfterHandOff.TotalMilliseconds;
             }
 
             replaced = current;
+            // The guest's phone coming back with no first phone connected, or with the switch off, stops being the guest.
+            if (Same(guestAddress, address))
+            {
+                replaced ??= guest;
+                guest = null;
+                guestAddress = null;
+            }
+
             current = session;
             currentAddress = address;
             refusal = "";
@@ -154,6 +213,13 @@ internal sealed class Admission<T>(Func<long>? clock = null)
         lock (gate)
         {
             candidates.Remove(session);
+            if (ReferenceEquals(guest, session))
+            {
+                guest = null;
+                guestAddress = null;
+                return false;
+            }
+
             if (!ReferenceEquals(current, session))
             {
                 return false;
@@ -165,15 +231,20 @@ internal sealed class Admission<T>(Func<long>? clock = null)
         }
     }
 
-    /// <summary>Every live session, the connected phone's and each candidate's, whose phone is <paramref name="address"/>.</summary>
+    /// <summary>Every live session, the connected phone's, the guest's and each candidate's, whose phone is <paramref name="address"/>.</summary>
     public List<T> Sessions(string address)
     {
         lock (gate)
         {
-            List<T> found = [.. candidates.Where(c => string.Equals(c.Value, address, StringComparison.OrdinalIgnoreCase)).Select(c => c.Key)];
-            if (current is not null && string.Equals(currentAddress, address, StringComparison.OrdinalIgnoreCase))
+            List<T> found = [.. candidates.Where(c => Same(c.Value, address)).Select(c => c.Key)];
+            if (current is not null && Same(currentAddress, address))
             {
                 found.Add(current);
+            }
+
+            if (guest is not null && Same(guestAddress, address))
+            {
+                found.Add(guest);
             }
 
             return found;
@@ -221,20 +292,13 @@ internal sealed class Admission<T>(Func<long>? clock = null)
         lock (gate)
         {
             closed = true;
-            List<T> all = [.. candidates.Keys];
-            candidates.Clear();
-            if (current is not null)
-            {
-                all.Add(current);
-            }
-
-            return all;
+            return TakeSessions();
         }
     }
 
     /// <summary>
-    /// The connected phone and every candidate, who stop being candidates, so a trust question answered after this
-    /// cannot admit one. Called under the lock.
+    /// The connected phone, the guest and every candidate, who stop being candidates, so a trust question answered
+    /// after this cannot admit one. Called under the lock.
     /// </summary>
     private List<T> TakeSessions()
     {
@@ -245,8 +309,15 @@ internal sealed class Admission<T>(Func<long>? clock = null)
             all.Add(current);
         }
 
+        if (guest is not null)
+        {
+            all.Add(guest);
+        }
+
         return all;
     }
+
+    private static bool Same(string? one, string other) => string.Equals(one, other, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Whether new connections are being refused, by a hold or a quiet period. Called under the lock.</summary>
     private bool Refusing() => holds > 0 || now() < refuseUntil;

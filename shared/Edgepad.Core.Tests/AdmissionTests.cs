@@ -227,6 +227,148 @@ public sealed class AdmissionTests
         Assert.True(admission.AddCandidate(new Session(), PhoneB));
     }
 
+    [Fact]
+    public void WithTheSwitchOffASecondPhoneStillReplacesTheFirst()
+    {
+        var a = Connect(PhoneA);
+        var b = new Session();
+        admission.AddCandidate(b, PhoneB);
+
+        Assert.True(admission.Admit(b, out var replaced, out _));
+        Assert.Same(a, replaced);
+        Assert.False(admission.IsGuest(b));
+        Assert.NotNull(admission.Refusal(PhoneA));
+    }
+
+    [Fact]
+    public void WithTheSwitchOnASecondPhoneIsAGuestAndNothingIsHandedOff()
+    {
+        admission.TakesGuest = () => true;
+        var a = Connect(PhoneA);
+        var b = new Session();
+        admission.AddCandidate(b, PhoneB);
+
+        Assert.True(admission.Admit(b, out var replaced, out _));
+        Assert.Null(replaced);
+        Assert.True(admission.IsGuest(b));
+        Assert.False(admission.IsGuest(a));
+        Assert.Equal(PhoneA, admission.CurrentAddress);
+        Assert.Null(admission.Refusal(PhoneA));
+        Assert.Null(admission.Refusal(PhoneB));
+    }
+
+    [Fact]
+    public void TheFirstPhoneReconnectingReplacesItselfAndLeavesTheGuest()
+    {
+        var (a, b) = Pair();
+        var again = new Session();
+        admission.AddCandidate(again, PhoneA.ToLowerInvariant());
+
+        Assert.True(admission.Admit(again, out var replaced, out _));
+        Assert.Same(a, replaced);
+        Assert.False(admission.IsGuest(again));
+        Assert.True(admission.IsGuest(b));
+    }
+
+    [Fact]
+    public void TheGuestsAddressReplacesTheGuest()
+    {
+        var (_, b) = Pair();
+        var again = new Session();
+        admission.AddCandidate(again, PhoneB);
+
+        Assert.True(admission.Admit(again, out var replaced, out _));
+        Assert.Same(b, replaced);
+        Assert.True(admission.IsGuest(again));
+        Assert.False(admission.Ended(b));
+        Assert.True(admission.IsGuest(again));
+    }
+
+    [Fact]
+    public void AThirdPhoneIsRefused()
+    {
+        var (_, b) = Pair();
+        var c = new Session();
+        admission.AddCandidate(c, PhoneC);
+
+        Assert.False(admission.Admit(c, out var replaced, out var refusal));
+        Assert.Null(replaced);
+        Assert.Contains("player 2", refusal, StringComparison.Ordinal);
+        Assert.True(admission.IsGuest(b));
+        Assert.Equal(PhoneA, admission.CurrentAddress);
+    }
+
+    [Fact]
+    public void WhenTheFirstPhoneLeavesTheGuestStaysAndTheNextPhoneIsTheFirst()
+    {
+        var (a, b) = Pair();
+        Assert.True(admission.Ended(a));
+        Assert.True(admission.IsGuest(b));
+        Assert.Null(admission.CurrentAddress);
+
+        var c = Connect(PhoneC);
+        Assert.False(admission.IsGuest(c));
+        Assert.True(admission.IsGuest(b));
+        Assert.Equal(PhoneC, admission.CurrentAddress);
+        Assert.Null(admission.Refusal(PhoneB));
+    }
+
+    [Fact]
+    public void TheGuestsAddressWithNoFirstPhoneBecomesTheFirstAndEndsTheGuestSession()
+    {
+        var (a, b) = Pair();
+        admission.Ended(a);
+        var again = new Session();
+        admission.AddCandidate(again, PhoneB);
+
+        Assert.True(admission.Admit(again, out var replaced, out _));
+        Assert.Same(b, replaced);
+        Assert.False(admission.IsGuest(again));
+        Assert.False(admission.IsGuest(b));
+        Assert.Equal(PhoneB, admission.CurrentAddress);
+    }
+
+    [Fact]
+    public void TheGuestEndingIsNotTheConnectedPhoneEnding()
+    {
+        var (_, b) = Pair();
+
+        Assert.False(admission.Ended(b));
+        Assert.False(admission.IsGuest(b));
+        Assert.Equal(PhoneA, admission.CurrentAddress);
+    }
+
+    [Fact]
+    public void HoldOffHangUpCloseAndForgetReachBothPhones()
+    {
+        var (a, b) = Pair();
+        Assert.Equal([b], admission.Sessions(PhoneB));
+        Assert.Equal([a, b], admission.HoldOff());
+        admission.Resume();
+        Assert.Equal([a, b], admission.HangUp(TimeSpan.Zero));
+        Assert.Equal([a, b], admission.Close());
+    }
+
+    [Fact]
+    public void EndGuestFreesThePlaceAndHandsBackTheGuest()
+    {
+        var (_, b) = Pair();
+
+        Assert.Same(b, admission.EndGuest());
+        Assert.False(admission.IsGuest(b));
+        Assert.Null(admission.EndGuest());
+        Assert.False(admission.Ended(b));
+    }
+
+    private (Session First, Session Guest) Pair()
+    {
+        admission.TakesGuest = () => true;
+        var a = Connect(PhoneA);
+        var b = Connect(PhoneB);
+        Assert.True(admission.IsGuest(b));
+        return (a, b);
+    }
+
     private Session Connect(string address)
     {
         var session = new Session();
