@@ -241,9 +241,10 @@ final class ScreenViewTests: SessionTestCase {
     private let request = MediaWire.encode(.request, [0x80, 7, 0x38, 4])
     private let key: [UInt8] = [0, 0, 0, 1, 0x65]
 
-    private func live() -> Session {
+    private func live(link: String = "Wi-Fi") -> Session {
         dispatcher.screenShare = share
-        let session = connectedSession()
+        let session = makeSession(link: link)
+        session.receive(FrameCodec.encode(.hello(version: ProtocolConstants.version)))
         heldSession = session
         return session
     }
@@ -289,7 +290,7 @@ final class ScreenViewTests: SessionTestCase {
 
     func testOnlyALiveNetworkSessionOfThisPhoneTakesAScreenSocket() {
         dispatcher.screenShare = share
-        let session = makeSession()
+        let session = makeSession(link: "Wi-Fi")
         XCTAssertNil(attach(session))
         session.receive(FrameCodec.encode(.hello(version: ProtocolConstants.version)))
         XCTAssertNil(attach(session, stream: 2))
@@ -303,6 +304,16 @@ final class ScreenViewTests: SessionTestCase {
         XCTAssertNil(attach(session))
         XCTAssertEqual(socket.sent, [])
         XCTAssertFalse(share.ticking)
+    }
+
+    func testBluetoothIsNeitherOfferedNorServedTheScreen() {
+        XCTAssertNil(attach(live(link: "Bluetooth")))
+        XCTAssertFalse(
+            transport.frames().contains { frame in
+                guard case .text(let kind, let value) = frame, kind == TextKind.features.rawValue else { return false }
+                return value.split(separator: "/").contains("screen")
+            })
+        XCTAssertEqual(socket.sent, [])
     }
 
     func testNothingStartsBeforeAViewIsOpened() {
