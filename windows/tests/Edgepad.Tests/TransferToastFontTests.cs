@@ -16,12 +16,12 @@ public sealed class TransferToastFontTests
         {
             try
             {
-                using var toast = new TransferToast { Target = _ => new OpenTarget(Path.GetTempPath(), false), PhoneName = () => "Pixel" };
+                using var toast = new TransferToast { Target = () => new OpenTarget(Path.GetTempPath(), false), PhoneName = () => "Pixel" };
                 var type = typeof(TransferToast).GetNestedType("ToastWindow", BindingFlags.NonPublic)!;
                 using var window = (Form)Activator.CreateInstance(type, toast)!;
                 var present = type.GetMethod("Present")!;
                 var running = new TransferView(TransferPhase.Running, true, 1, 1, "a.pdf", 37, 100, 4096, 0, [], 0, false);
-                var finished = new TransferView(TransferPhase.Finished, true, 1, 1, "a.pdf", 0, 0, 0, 1, [], 0, false);
+                var finished = new TransferView(TransferPhase.Finished, false, 1, 1, "a.pdf", 0, 0, 0, 1, [], 0, false);
                 foreach (var view in new[] { running, finished, finished })
                 {
                     present.Invoke(window, [view]);

@@ -813,7 +813,7 @@ class Ui(
             LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(0, dp(Space.M), 0, dp(Space.M))
-                addView(text(name, if (large) Type.LABEL else Type.BODY, palette.ink, face = Type.bold))
+                addView(text(name, if (large) Type.LABEL else Type.BODY, palette.ink, face = Type.bold).onLayoutSide())
                 if (sub != null) {
                     addView(
                         sub,
@@ -848,3 +848,15 @@ class Ui(
         const val DISABLED_ALPHA = 0.4f
     }
 }
+
+/**
+ * A device or app name, Latin more often than not, starts on the layout's own side. Without this a right-to-left page
+ * puts it on the left: a text view resolves "start" against the text's direction, not the view's. Left-to-right
+ * pages are not touched, so a name in Arabic there stays where it was.
+ */
+internal fun TextView.onLayoutSide(): TextView =
+    apply {
+        if (resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        }
+    }

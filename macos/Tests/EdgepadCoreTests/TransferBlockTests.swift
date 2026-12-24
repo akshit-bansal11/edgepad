@@ -196,14 +196,14 @@ final class TransferBlockTests: XCTestCase {
 
     // MARK: Pacing
 
-    func testOnlyAQuietNetworkTransferSocketGetsTheBulkBudget() {
-        XCTAssertEqual(BlobSender.chunksPerTick(link: .network, bulk: true, inputFresh: false), 1024)
+    func testInputAndTheLinkSetTheChunkBudget() {
+        XCTAssertEqual(BlobSender.chunksPerTick(link: .network, inputFresh: false), BlobSender.networkChunksPerTick)
         XCTAssertEqual(
-            BlobSender.chunksPerTick(link: .network, bulk: true, inputFresh: true), BlobSender.busyChunksPerTick)
+            BlobSender.chunksPerTick(link: .network, inputFresh: true), BlobSender.busyChunksPerTick)
         XCTAssertEqual(
-            BlobSender.chunksPerTick(link: .network, bulk: false, inputFresh: false), BlobSender.networkChunksPerTick)
+            BlobSender.chunksPerTick(link: .network, inputFresh: false), BlobSender.networkChunksPerTick)
         XCTAssertEqual(
-            BlobSender.chunksPerTick(link: .bluetooth, bulk: true, inputFresh: false),
+            BlobSender.chunksPerTick(link: .bluetooth, inputFresh: false),
             BlobSender.bluetoothChunksPerTick)
         XCTAssertEqual(BlobSender.busyChunksPerTick, 2)
         XCTAssertEqual(BlobSender.bluetoothChunksPerTick, 16)

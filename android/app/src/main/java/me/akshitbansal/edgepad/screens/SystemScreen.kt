@@ -130,7 +130,8 @@ class SystemScreen(
                         percent
                     }
                 val low = battery.level <= LOW && !battery.charging
-                add(ui.row(ui.text(battery.name, Type.BODY, ui.palette.ink), ui.secondary(charge, Type.VALUE)))
+                val label = ui.text(battery.name, Type.BODY, ui.palette.ink).onLayoutSide()
+                add(ui.row(label, ui.secondary(charge, Type.VALUE)))
                 meter(battery.name, battery.level, if (low) ui.palette.danger else ui.palette.accent)
                 if (battery.kind == BatteryKind.LAPTOP) {
                     kv(ui.string(R.string.phone_health), battery.health.orDash(R.string.battery_percent))
@@ -276,7 +277,8 @@ class SystemScreen(
                 DeviceOs.LINUX -> "Linux"
                 null -> none
             }
-        val name = ui.text(s.laptopName?.ifEmpty { none } ?: none, Type.BODY, ui.palette.ink, face = Type.bold)
+        val shown = s.laptopName?.ifEmpty { none } ?: none
+        val name = ui.text(shown, Type.BODY, ui.palette.ink, face = Type.bold).onLayoutSide()
         card { add(ui.row(name, ui.secondary(os, Type.VALUE))) }
     }
 
@@ -293,7 +295,7 @@ class SystemScreen(
 
     /** One disk: its name and what is free, with a thin bar for how full it is under them. */
     private fun Column.disk(index: Int) {
-        val name = ui.text("", Type.BODY, ui.palette.ink)
+        val name = ui.text("", Type.BODY, ui.palette.ink).onLayoutSide()
         val free = ui.secondary("", Type.VALUE)
         val used = View(ui.context)
         val rest = View(ui.context)

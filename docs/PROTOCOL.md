@@ -335,6 +335,7 @@ Protocol version 6, additive: no new frame type, no changed meaning. Every id be
 | ACTION | 16 | GOODBYE | phone to laptop | none; sent on the user's Disconnect and on app exit, before the socket closes; means "do not auto-lock" |
 | CONTROL | 15 | AUTO_LOCK | phone to laptop | 1 or 0; sent after the handshake and on every change, only if the laptop named `autolock` |
 | TEXT | 49 | PHONE_FEATURES | phone to laptop | tokens joined by `/`, the grammar of TEXT 9; sent after the handshake, and again when `phonenotify` changes; tokens `bigfiles`, `folders`, `macrolist`, `autolock`, `wake`, `phonenotify`; a phone that never sends it is an old phone |
+| TEXT | 61 | XFER_STOP | either way | a transfer id, or empty from the laptop; see [A stop a person made](#a-stop-a-person-made) |
 | TEXT | 50 | XFER_FOLDER | either way | `files/bytes/name`, sent before the first file of a folder; `name` is the top folder's name with no `/` in it; the counts are the sender's promise and the receiver still enforces its own caps |
 | TEXT | 51 | MAC_ADDRESS | laptop to phone | 12 lowercase hex digits; never logged; network links only |
 | TEXT | 52 | NOTIFY_REPLY | laptop to phone | `id`, a tab, then the text, at most 200 code points |
@@ -352,6 +353,7 @@ New FEATURE tokens:
 | --- | --- | --- |
 | `bigfiles` | laptop in TEXT 9, phone in TEXT 49 | in force only when both name it |
 | `folders` | both, same rule | whole folders over TEXT 50 |
+| `xferstop` | phone only, TEXT 49 | it understands TEXT 61; see [A stop a person made](#a-stop-a-person-made) |
 | `macrolist` | both, same rule | the paged macro list, TEXT 53 to 56; when on, the laptop stops sending the legacy first-15 TEXT 44 to that phone |
 | `autolock` | laptop, in TEXT 9, on all three laptops | handles CONTROL 15 and ACTION 16 |
 | `wake` | laptop | named only while the laptop's wake option is ticked |
@@ -367,7 +369,17 @@ The digest is known only once the whole file is hashed, and a resume near the en
 
 ### Folders
 
-TEXT 50 is accepted on the bulk socket as well as on the control link, so it arrives in order ahead of the first file of its folder.
+### A stop a person made
+
+XFER_STATUS CANCELLED alone does not say why a transfer ended: a person's Stop, a read error, an answer timeout and an idle drop all send it. TEXT 61 XFER_STOP says a person stopped it. Wire version stays 6.
+
+- A phone that understands it names `xferstop` in TEXT 49. A laptop that reads that token sends an empty TEXT 61 on the control link, which tells the phone the laptop understands it too.
+- Between two that understand it, a person's Stop sends TEXT 61 with the transfer id, in decimal from 1 to 255, immediately before the CANCELLED, on the same stream.
+- The receiver treats the CANCELLED that follows, for exactly that transfer, as a deliberate stop: no failure card, and an open one closes. The mark dies with that transfer and with the session.
+- A timeout, read error, idle drop or pause cap never sends it. An empty value from the phone, a value that is no id, and an id not in transfer are dropped and counted.
+- With an older peer nothing is sent, and everything is as before. It is never sent unasked because a build before 5.6.1 closes the second socket on any frame that is not a transfer's.
+
+TEXT 50 and 61 are accepted on the bulk socket as well as on the control link; TEXT 50 is there so it arrives in order ahead of the first file of its folder.
 
 ### Wake
 
@@ -420,9 +432,30 @@ A transfer held for 10 minutes ends as CANCELLED, the part kept: the receiver se
 
 ## The second socket
 
-A phone on the network may open a second TCP connection to the laptop for file transfers, so a large file does not queue behind input on the first. It runs the same link layer (EDGL1, below) and its first frame is BULK_HELLO, `0x05`, HELLO's shape: the magic `EDGP` and the protocol version.
+A phone on the network may open a second TCP connection to the laptop for file transfers, so a large file does not queue behind input on the first. It opens it to send, and, when an XFER_BEGIN arrives on the first connection, before it answers READY, so that READY and every later status of that file go on the second and the sender sends the chunks there. It runs the same link layer (EDGL1, below) and its first frame is BULK_HELLO, `0x05`, HELLO's shape: the magic `EDGP` and the protocol version.
 
-**The rule: BULK_HELLO can only attach.** It never creates a session, never replaces one and never admits a phone. It asks no trust question and no PIN, and it does not change the connected phone or the laptop's status. The laptop answers HELLO_ACK only when a phone session is live right now, over the same link, and otherwise closes the socket without a word; it also closes on a version it does not speak. Trust and the PIN were passed by the session it attaches to. After the HELLO_ACK the socket carries XFER_BEGIN, XFER_CHUNK, XFER_END and XFER_STATUS and nothing else: any other frame, and a second BULK_HELLO, close it. It ends with the session it belongs to. A phone with no second socket (Bluetooth has none) sends the same four frames on its first stream, where they are paced as the blob frames are so input still goes out between chunks.
+**The rule: BULK_HELLO can only attach.** It never creates a session, never replaces one and never admits a phone. It does replace the session's earlier transfer socket, which is closed: a phone opens another only when that one is dead to it, so what the laptop says goes down the new one and a part being received stays. A laptop also drops a transfer socket when XFER_BEGIN, XFER_CHUNK or XFER_END arrives on the first stream, and the thread reading that stream never writes to a transfer socket. It asks no trust question and no PIN, and it does not change the connected phone or the laptop's status. The laptop answers HELLO_ACK only when a phone session is live right now, over the same link, and otherwise closes the socket without a word; it also closes on a version it does not speak. Trust and the PIN were passed by the session it attaches to. After the HELLO_ACK the socket carries XFER_BEGIN, XFER_CHUNK, XFER_END, XFER_STATUS and TEXT 50 and 61 and nothing else: any other frame, and a second BULK_HELLO, close it. It ends with the session it belongs to. A phone with no second socket (Bluetooth has none) sends the same four frames on its first stream, where they are paced as the blob frames are so input still goes out between chunks.
+
+## The direct link
+
+**Not used yet: the message format only. The Windows app has it switched off and the Android app does not yet include the joining code, so neither kind is sent.**
+
+For a big transfer from phone to laptop, a Windows laptop can host a Wi-Fi Direct group and take the second socket over it. Protocol version 6, additive: two TEXT kinds on the control link, and nothing new on the socket. `protocol/direct-vectors.txt` pins the offer and both apps read it.
+
+| Kind | Id | Name | Direction | Payload |
+| --- | --- | --- | --- | --- |
+| TEXT | 59 | DIRECT_ASK | phone to laptop | empty; sent before a batch over 50 MB, on Android 13 and later, only when the control link is on the Wi-Fi's own subnet (never Bluetooth, USB tethering or a phone hotspot), to a Windows laptop, with Nearby devices already granted (the phone asks for it once, on opening the app, when Bluetooth's permission of the same group is granted) |
+| TEXT | 60 | DIRECT_OFFER | laptop to phone | `ssid`, `passphrase`, `ip` and `frequency` joined by line feeds, or empty when it cannot (radio off, Mobile hotspot on, unsupported, asked again within 10 seconds, any error) |
+
+`ssid` is `DIRECT-`, two letters or digits, `-ep` and up to 20 more; `passphrase` is 8 to 63 letters or digits, from a cryptographic random source and new at every start; `ip` is the laptop's private IPv4 address in the group; `frequency` is the group's, in MHz (2412 to 2484 or 5160 to 5885), or an empty line when the laptop does not know it. A phone refuses anything else and takes only an offer it asked for in the last 3 seconds. The passphrase is never logged or stored.
+
+The phone joins the group beside its router Wi-Fi and opens [the second socket](#the-second-socket) to `ip`, on the same port, with the same handshake and encryption; the control link stays on the router. With a frequency the phone searches that channel alone and, when that join fails, once more on every channel; it gives the whole join 20 seconds. No transfer waits: a batch starts on the router at once, and a later file of it opens on the link once that is up. A file already going out moves to the link part way, when at least 30 MB of it are left and the laptop is not sending: between two batches of chunks the phone sends an XFER_CHUNK at offset 2^64-1, waits up to 5 seconds for a PROGRESS naming all it has sent, and only then opens the new socket, so no byte is lost or sent twice. With no offer or no join the file goes the router way, and nothing is shown.
+
+A direct socket that breaks, or has a write blocked for 8 seconds, is left for a transfer socket on the router, and the same file goes on there from the bytes the laptop holds; the control link carries it only when that socket does not open either. So is one that carries less than 3 MB/s after 5 seconds of sending, between two batches of chunks, and it is not asked for again on that connection. A phone whose direct socket broke after XFER_END sends an XFER_CHUNK at offset 2^64-1, which no part can hold, and the END again: the laptop answers with PROGRESS while the file is short, and a Windows or Linux laptop repeats the final answer of the file it last finished.
+
+The laptop hosts one group at a time, for the session that asked, and takes it down when that session ends, when the app quits, and after 30 seconds with no transfer socket. The phone leaves 10 seconds after its batch, and not while the laptop is sending on the group's socket. A file from the laptop goes over that socket when it is already open and never makes the phone start a direct link; the phone neither replaces nor, for being slow, leaves a socket the laptop is sending on. Mac and Linux laptops do not answer, and an older build drops both kinds.
+
+Each end sends what it says about a file on the second socket while one is attached, else on the first; a file may move from one to the other in the middle. A second socket that will not take a write is closed, and the frame goes on the first. A receiver that loses the socket in the middle of a file sends XFER_STATUS PROGRESS with the bytes it holds on the first, and the sender goes back there. A phone does not close a socket it has received a file on: the laptop does, by the 30 second rule.
 
 ## Update verification
 

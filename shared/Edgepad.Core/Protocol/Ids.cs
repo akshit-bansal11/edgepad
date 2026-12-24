@@ -381,6 +381,18 @@ internal enum TextKind : byte
 
     /// <summary>Phone to laptop, over Bluetooth only: the phone's link id, which is its address on a network link. Auto-lock's alone.</summary>
     LinkId = 58,
+
+    /// <summary>Phone to laptop, on Wi-Fi only: asks for a direct link for a big transfer. Empty payload.</summary>
+    DirectAsk = 59,
+
+    /// <summary>Laptop to phone: "ssid\npassphrase\nip" of the group it hosts, or empty when it cannot.</summary>
+    DirectOffer = 60,
+
+    /// <summary>
+    /// Both ways. From the phone or the laptop, "id" (1..255): a person stopped that transfer, sent just before its CANCELLED on
+    /// the same stream. From the laptop, empty: it understands the first form. Only between two that named <see cref="Feature.XferStop"/>.
+    /// </summary>
+    XferStop = 61,
 }
 
 /// <summary>
@@ -533,6 +545,9 @@ internal static class Feature
 
     /// <summary>Both ways: whole folders, <see cref="TextKind.XferFolder"/>. Same rule.</summary>
     public const string Folders = "folders";
+
+    /// <summary>Phone only, in TEXT 49: it understands <see cref="TextKind.XferStop"/>. A laptop answers with an empty one.</summary>
+    public const string XferStop = "xferstop";
 
     /// <summary>Both ways: the paged macro list. Same rule.</summary>
     public const string MacroList = "macrolist";

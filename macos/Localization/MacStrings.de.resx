@@ -159,6 +159,9 @@
   <data name="Menu_PhoneNotifications" xml:space="preserve">
     <value>Handy-Benachrichtigungen anzeigen</value>
   </data>
+  <data name="Menu_TransferNotifications" xml:space="preserve">
+    <value>Benachrichtigungen zu Dateiübertragungen anzeigen</value>
+  </data>
   <data name="Menu_SendFile" xml:space="preserve">
     <value>Datei senden …</value>
   </data>
@@ -255,9 +258,6 @@
   <data name="Note_NotUpdated" xml:space="preserve">
     <value>Edgepad wurde nicht aktualisiert</value>
   </data>
-  <data name="Status_Received" xml:space="preserve">
-    <value>{0} empfangen in Downloads/Edgepad</value>
-  </data>
   <data name="Status_FoldersNeedBoth" xml:space="preserve">
     <value>Unterordner brauchen Edgepad 5.5 auf beiden Geräten.</value>
   </data>
@@ -272,33 +272,6 @@
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>Vertraute Handys vergessen; bereit für ein neues in {0} Sekunden</value>
-  </data>
-  <data name="Xfer_Sent" xml:space="preserve">
-    <value>{0} an das Handy gesendet</value>
-  </data>
-  <data name="Xfer_Sending" xml:space="preserve">
-    <value>{0} wird gesendet</value>
-  </data>
-  <data name="Xfer_BadHash" xml:space="preserve">
-    <value>{0} ist beschädigt auf dem Handy angekommen; sende es erneut</value>
-  </data>
-  <data name="Xfer_Rejected" xml:space="preserve">
-    <value>Das Handy hat {0} nicht angenommen</value>
-  </data>
-  <data name="Xfer_WriteFailed" xml:space="preserve">
-    <value>{0} konnte nicht gelesen oder gespeichert werden</value>
-  </data>
-  <data name="Xfer_Cancelled" xml:space="preserve">
-    <value>Senden von {0} abgebrochen</value>
-  </data>
-  <data name="Xfer_Busy" xml:space="preserve">
-    <value>Das Handy empfängt bereits eine Datei; sende {0} danach noch einmal</value>
-  </data>
-  <data name="Xfer_TimedOut" xml:space="preserve">
-    <value>Das Handy hat beim Senden von {0} nicht geantwortet</value>
-  </data>
-  <data name="Xfer_SessionEnded" xml:space="preserve">
-    <value>Das Handy wurde getrennt, bevor {0} gesendet war</value>
   </data>
   <data name="Alert_MajorTitle" xml:space="preserve">
     <value>Edgepad {0} braucht auch eine aktualisierte Handy-App.</value>
@@ -758,24 +731,6 @@
   <data name="Menu_Transfers" xml:space="preserve">
     <value>Übertragungen</value>
   </data>
-  <data name="Xfer_PanelSending" xml:space="preserve">
-    <value>Wird an {0} gesendet</value>
-  </data>
-  <data name="Xfer_PanelReceiving" xml:space="preserve">
-    <value>Wird von {0} empfangen</value>
-  </data>
-  <data name="Xfer_PanelDetail" xml:space="preserve">
-    <value>{0} · {1} von {2} · {3}/s</value>
-  </data>
-  <data name="Xfer_PanelCount" xml:space="preserve">
-    <value>{0} · {1} von {2}</value>
-  </data>
-  <data name="Xfer_PanelSpeed" xml:space="preserve">
-    <value>{0} · {1}/s</value>
-  </data>
-  <data name="Xfer_PanelHeld" xml:space="preserve">
-    <value>{0} · Pausiert</value>
-  </data>
   <data name="Xfer_Pause" xml:space="preserve">
     <value>Pausieren</value>
   </data>
@@ -895,5 +850,53 @@
   </data>
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>Ordner öffnen</value>
+  </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>Empfangen</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{0} von {1}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{0} von {1} · {2}/s</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>Pausiert · {0} von {1}</value>
+  </data>
+  <data name="Xfer_SentWord" xml:space="preserve">
+    <value>Gesendet</value>
+  </data>
+  <data name="Xfer_NotSent" xml:space="preserve">
+    <value>Nicht gesendet: {0}</value>
+  </data>
+  <data name="Xfer_ReasonRejectedPhone" xml:space="preserve">
+    <value>das Handy konnte sie nicht annehmen</value>
+  </data>
+  <data name="Xfer_ReasonBusy" xml:space="preserve">
+    <value>das Handy war mit einer anderen Datei beschäftigt</value>
+  </data>
+  <data name="Xfer_ReasonUnreadable" xml:space="preserve">
+    <value>dieser Laptop konnte sie nicht lesen</value>
+  </data>
+  <data name="Xfer_ReasonNotSent" xml:space="preserve">
+    <value>sie wurde nicht gesendet</value>
+  </data>
+  <data name="Xfer_Receiving" xml:space="preserve">
+    <value>Wird empfangen</value>
+  </data>
+  <data name="Xfer_Sending" xml:space="preserve">
+    <value>Wird gesendet</value>
+  </data>
+  <data name="Xfer_ReceivingAt" xml:space="preserve">
+    <value>Empfange {0} von {1}</value>
+  </data>
+  <data name="Xfer_SendingAt" xml:space="preserve">
+    <value>Sende {0} von {1}</value>
+  </data>
+  <data name="Xfer_ReadReceiving" xml:space="preserve">
+    <value>{0} wird von {1} empfangen</value>
+  </data>
+  <data name="Xfer_ReadSending" xml:space="preserve">
+    <value>{0} wird an {1} gesendet</value>
   </data>
 </root>

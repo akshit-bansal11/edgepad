@@ -149,4 +149,13 @@ final class TransferFailureTests: XCTestCase {
         XCTAssertNil(TransferFailure.receive(.progress))
         XCTAssertNil(TransferFailure.receive(.ready))
     }
+
+    func testTheCardHidesProgressAndSuccessWithTheSwitchOffButNeverAFailure() {
+        for on in [true, false] {
+            // Running and success are alike: no failure.
+            XCTAssertEqual(TransferNotifySetting.shows(failed: false, stoppedHere: false, on: on), on)
+            XCTAssertTrue(TransferNotifySetting.shows(failed: true, stoppedHere: false, on: on))
+            XCTAssertFalse(TransferNotifySetting.shows(failed: true, stoppedHere: true, on: on))
+        }
+    }
 }

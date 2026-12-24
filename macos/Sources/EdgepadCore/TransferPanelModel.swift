@@ -184,12 +184,34 @@ public struct TransferPanelModel: Equatable {
     }
 }
 
+/// The "Show file transfer notifications" switch, on until the owner turns it off, and what the card shows under it.
+public enum TransferNotifySetting {
+    static let key = "showTransferNotifications"
+
+    public static func isOn(_ defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: Self.key) as? Bool ?? true
+    }
+
+    public static func set(_ on: Bool, _ defaults: UserDefaults = .standard) {
+        defaults.set(on, forKey: Self.key)
+    }
+
+    /// Off hides progress and success, never a failure. A transfer `stoppedHere`, by a person on this Mac or on a phone
+    /// that says so, is not a failure. From an older phone only the wire's CANCELLED comes, which also ends a timeout or
+    /// a read error, and stays one.
+    public static func shows(failed: Bool, stoppedHere: Bool, on: Bool) -> Bool {
+        failed ? !stoppedHere : on
+    }
+}
+
 /// Why a file from the phone was not kept, in the owner's terms.
 public enum TransferFailure: Equatable {
     case damaged
     case writeFailed
     case rejected
     case cancelled
+    /// The phone's user stopped it.
+    case stopped
     case timedOut
     case linkLost
 
@@ -200,6 +222,7 @@ public enum TransferFailure: Equatable {
         case .writeFailed: return .writeFailed
         case .rejected: return .rejected
         case .cancelled: return .cancelled
+        case .stopped: return .stopped
         case .timedOut: return .timedOut
         case .sessionEnded: return .linkLost
         case .saved, .ready, .progress, .busy, .paused, .resume: return nil

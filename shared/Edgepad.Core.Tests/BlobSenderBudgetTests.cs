@@ -26,10 +26,6 @@ public sealed class BlobSenderBudgetTests : IDisposable
     }
 
     [Fact]
-    public void AnIdleTickOnTheTransferSocketCarriesTheBulkBudget() =>
-        Assert.Equal(BlobSender.BulkChunksPerTick, FirstTick(LinkKind.Network, bulk: true, lastInput: 0));
-
-    [Fact]
     public void FreshInputDropsTheTransferSocketToTheBusyBudget() =>
         Assert.Equal(BlobSender.BusyChunksPerTick, FirstTick(LinkKind.Network, bulk: true, lastInput: Now));
 
@@ -45,7 +41,7 @@ public sealed class BlobSenderBudgetTests : IDisposable
     {
         Directory.CreateDirectory(dir);
         var path = Path.Combine(dir, "big.bin");
-        File.WriteAllBytes(path, new byte[(BlobSender.BulkChunksPerTick + 1) * FrameCodec.MaxXferChunkBytes]);
+        File.WriteAllBytes(path, new byte[(BlobSender.NetworkChunksPerTick + 1) * FrameCodec.MaxXferChunkBytes]);
         var chunks = 0;
         int? atTick = null;
         sender = new TransferSender(

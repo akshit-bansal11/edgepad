@@ -68,7 +68,6 @@ fun askText(
             .setView(row)
             .setPositiveButton(R.string.keyboard_type_send, null)
             .setNegativeButton(android.R.string.cancel) { _, _ -> TextDraft.text = "" }
-            .setOnCancelListener { TextDraft.text = "" }
             .openOver(owner)
     // Set on the button itself: a listener given to the builder always closes the box.
     dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {

@@ -42,6 +42,21 @@ class XferCardTest {
     }
 
     @Test
+    fun aReceiveSaysSavedAsSoonAsEverythingAnnouncedIsIn() {
+        val receiving = base.copy(phase = XferPhase.RUNNING, between = true, done = 1, savedTop = "")
+        assertEquals(CardTitle.DONE_ALL, titleKind(receiving))
+        val saved = CardButtons(hold = false, resume = false, stop = false, retry = false, open = true)
+        assertEquals(saved, buttonsOf(receiving))
+        assertEquals(CardTitle.RUNNING_RECEIVE, titleKind(receiving.copy(total = 3)))
+        assertEquals(CardTitle.DONE_ALL, titleKind(receiving.copy(total = 3, done = 3)))
+        assertEquals(CardTitle.DONE_SOME, titleKind(receiving.copy(total = 3, done = 2, failed = failed(1))))
+        assertEquals(CardTitle.FAILED_ONE, titleKind(receiving.copy(done = 0, failed = failed(1))))
+        // A file following late, and a send, wait for their own end.
+        assertEquals(CardTitle.RUNNING_RECEIVE, titleKind(receiving.copy(between = false)))
+        assertEquals(CardTitle.RUNNING_SEND, titleKind(receiving.copy(sending = true)))
+    }
+
+    @Test
     fun countShowsOnlyForABatchOfSeveral() {
         val running = base.copy(phase = XferPhase.RUNNING, sending = true, index = 2, total = 5)
         assertEquals(true, showsCount(running))
@@ -53,5 +68,17 @@ class XferCardTest {
     fun oneFailureBesideOneArrivedIsPartialNotFailedOne() {
         val finished = base.copy(phase = XferPhase.FINISHED, sending = true, done = 1, failed = failed(1))
         assertEquals(CardTitle.DONE_SOME, titleKind(finished))
+    }
+
+    @Test
+    fun aLongNameIsShortenedAndTheWordsAfterItStay() {
+        val name = "edgepad-test-1100mb.bin"
+        val title = "$name could not be sent"
+        assertEquals(title, fittedTitle(title, name) { true })
+        val cut = fittedTitle(title, name) { it.length <= 36 }
+        assertEquals(36, cut.length)
+        assertEquals(true, cut.endsWith(".bin could not be sent") && '…' in cut)
+        // Nothing to shorten: the words take the lines they need.
+        assertEquals("3 files not sent", fittedTitle("3 files not sent", name) { false })
     }
 }

@@ -75,7 +75,8 @@ class BatterySheet(
     private fun row(r: BatteryRow): View {
         val p = ui.palette
         val color = if (r.low) p.danger else p.accent
-        val name = ui.text(r.name, Type.BODY, p.ink).apply { setSingleLine() }
+        val name = ui.text(r.name, Type.BODY, p.ink).onLayoutSide()
+        name.setSingleLine()
         val tag =
             when {
                 r.charging -> ui.string(R.string.battery_charging)

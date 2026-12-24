@@ -159,6 +159,9 @@
   <data name="Menu_PhoneNotifications" xml:space="preserve">
     <value>फ़ोन की सूचनाएँ दिखाएँ</value>
   </data>
+  <data name="Menu_TransferNotifications" xml:space="preserve">
+    <value>फ़ाइल ट्रांसफ़र की सूचनाएँ दिखाएँ</value>
+  </data>
   <data name="Menu_SendFile" xml:space="preserve">
     <value>फ़ाइल भेजें…</value>
   </data>
@@ -255,9 +258,6 @@
   <data name="Note_NotUpdated" xml:space="preserve">
     <value>Edgepad अपडेट नहीं हुआ</value>
   </data>
-  <data name="Status_Received" xml:space="preserve">
-    <value>{0} Downloads/Edgepad में मिला</value>
-  </data>
   <data name="Status_FoldersNeedBoth" xml:space="preserve">
     <value>सब-फ़ोल्डर के लिए दोनों डिवाइस पर Edgepad 5.5 चाहिए।</value>
   </data>
@@ -272,33 +272,6 @@
   </data>
   <data name="Status_Forgot" xml:space="preserve">
     <value>भरोसेमंद फ़ोन भुला दिए गए; {0} सेकंड में नया फ़ोन जोड़ने के लिए तैयार</value>
-  </data>
-  <data name="Xfer_Sent" xml:space="preserve">
-    <value>{0} फ़ोन पर भेज दिया गया</value>
-  </data>
-  <data name="Xfer_Sending" xml:space="preserve">
-    <value>{0} भेजा जा रहा है</value>
-  </data>
-  <data name="Xfer_BadHash" xml:space="preserve">
-    <value>{0} फ़ोन पर खराब होकर पहुँचा; इसे फिर से भेजें</value>
-  </data>
-  <data name="Xfer_Rejected" xml:space="preserve">
-    <value>फ़ोन ने {0} स्वीकार नहीं किया</value>
-  </data>
-  <data name="Xfer_WriteFailed" xml:space="preserve">
-    <value>{0} पढ़ा या सहेजा नहीं जा सका</value>
-  </data>
-  <data name="Xfer_Cancelled" xml:space="preserve">
-    <value>{0} का भेजना रद्द किया गया</value>
-  </data>
-  <data name="Xfer_Busy" xml:space="preserve">
-    <value>फ़ोन पहले से एक फ़ाइल ले रहा है; उसके बाद {0} फिर भेजें</value>
-  </data>
-  <data name="Xfer_TimedOut" xml:space="preserve">
-    <value>{0} भेजते समय फ़ोन ने जवाब नहीं दिया</value>
-  </data>
-  <data name="Xfer_SessionEnded" xml:space="preserve">
-    <value>{0} भेजे जाने से पहले फ़ोन डिस्कनेक्ट हो गया</value>
   </data>
   <data name="Alert_MajorTitle" xml:space="preserve">
     <value>Edgepad {0} के लिए फ़ोन ऐप भी अपडेट करना होगा।</value>
@@ -758,24 +731,6 @@
   <data name="Menu_Transfers" xml:space="preserve">
     <value>ट्रांसफ़र</value>
   </data>
-  <data name="Xfer_PanelSending" xml:space="preserve">
-    <value>{0} को भेजा जा रहा है</value>
-  </data>
-  <data name="Xfer_PanelReceiving" xml:space="preserve">
-    <value>{0} से प्राप्त हो रहा है</value>
-  </data>
-  <data name="Xfer_PanelDetail" xml:space="preserve">
-    <value>{0} · {2} में से {1} · {3}/से</value>
-  </data>
-  <data name="Xfer_PanelCount" xml:space="preserve">
-    <value>{0} · {2} में से {1}</value>
-  </data>
-  <data name="Xfer_PanelSpeed" xml:space="preserve">
-    <value>{0} · {1}/से</value>
-  </data>
-  <data name="Xfer_PanelHeld" xml:space="preserve">
-    <value>{0} · रुका हुआ</value>
-  </data>
   <data name="Xfer_Pause" xml:space="preserve">
     <value>रोकें</value>
   </data>
@@ -895,5 +850,53 @@
   </data>
   <data name="Xfer_OpenFolder" xml:space="preserve">
     <value>फ़ोल्डर खोलें</value>
+  </data>
+  <data name="Xfer_Received" xml:space="preserve">
+    <value>प्राप्त हुआ</value>
+  </data>
+  <data name="Xfer_Bytes" xml:space="preserve">
+    <value>{1} में से {0}</value>
+  </data>
+  <data name="Xfer_BytesSpeed" xml:space="preserve">
+    <value>{1} में से {0} · {2}/से</value>
+  </data>
+  <data name="Xfer_BytesPaused" xml:space="preserve">
+    <value>रुका हुआ · {1} में से {0}</value>
+  </data>
+  <data name="Xfer_SentWord" xml:space="preserve">
+    <value>भेजा गया</value>
+  </data>
+  <data name="Xfer_NotSent" xml:space="preserve">
+    <value>नहीं भेजा गया: {0}</value>
+  </data>
+  <data name="Xfer_ReasonRejectedPhone" xml:space="preserve">
+    <value>फ़ोन उसे स्वीकार नहीं कर सका</value>
+  </data>
+  <data name="Xfer_ReasonBusy" xml:space="preserve">
+    <value>फ़ोन किसी दूसरी फ़ाइल में व्यस्त था</value>
+  </data>
+  <data name="Xfer_ReasonUnreadable" xml:space="preserve">
+    <value>यह लैपटॉप उसे पढ़ नहीं सका</value>
+  </data>
+  <data name="Xfer_ReasonNotSent" xml:space="preserve">
+    <value>वह भेजा नहीं गया</value>
+  </data>
+  <data name="Xfer_Receiving" xml:space="preserve">
+    <value>प्राप्त हो रहा है</value>
+  </data>
+  <data name="Xfer_Sending" xml:space="preserve">
+    <value>भेजा जा रहा है</value>
+  </data>
+  <data name="Xfer_ReceivingAt" xml:space="preserve">
+    <value>{1} में से {0} प्राप्त हो रही है</value>
+  </data>
+  <data name="Xfer_SendingAt" xml:space="preserve">
+    <value>{1} में से {0} भेजी जा रही है</value>
+  </data>
+  <data name="Xfer_ReadReceiving" xml:space="preserve">
+    <value>{1} से {0} प्राप्त हो रही है</value>
+  </data>
+  <data name="Xfer_ReadSending" xml:space="preserve">
+    <value>{1} पर {0} भेजी जा रही है</value>
   </data>
 </root>

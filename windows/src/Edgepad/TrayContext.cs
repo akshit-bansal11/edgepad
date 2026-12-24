@@ -105,6 +105,8 @@ internal sealed partial class TrayContext : ApplicationContext
     private readonly MenuRow phoneNotifyRow = new(Strings.Menu_ShowPhoneNotifications, Icons.Bell) { CheckOnClick = true, Switch = true };
     private readonly MenuRow laptopNotifyRow = new(Strings.Menu_SendLaptopNotifications, Icons.Bell) { CheckOnClick = true, Switch = true, Available = false };
     private readonly PhoneNotifySetting phoneNotifySetting;
+    private readonly MenuRow transferNotifyRow = new(Strings.Menu_ShowTransferNotifications, Icons.Bell) { CheckOnClick = true, Switch = true };
+    private readonly TransferNotifySetting transferNotifySetting;
     private readonly LaptopNotifySetting laptopNotifySetting;
     private readonly PhoneToast phoneToast;
 
@@ -316,6 +318,7 @@ internal sealed partial class TrayContext : ApplicationContext
             bluetoothRow.Dispose();
             clipboardRow.Dispose();
             phoneNotifyRow.Dispose();
+            transferNotifyRow.Dispose();
             laptopNotifyRow.Dispose();
             checkUpdates.Dispose();
             openLog.Dispose();

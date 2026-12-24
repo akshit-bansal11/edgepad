@@ -70,6 +70,7 @@ class XferNotification(
     private val context: Context = context.applicationContext
     private var gate = PercentGate()
     private var gateIndex = 0
+    private val pace = PaceGate()
     private var paused = false
     private var lastTitle: String? = null
     private var lastText: String? = null
@@ -115,6 +116,8 @@ class XferNotification(
             }
         lastDone = several?.figures?.first ?: done
         lastTotal = several?.figures?.second ?: total
+        // Held back, the values above still reach the next post, a Pause's included; the end posts on its own.
+        if (!pace.pass()) return
         post(title, ongoing = true, percent = lastPercent)
     }
 
@@ -138,6 +141,13 @@ class XferNotification(
                 context.resources.getQuantityString(R.plurals.xfer_card_not_sent, failed, failed)
             }
         post(title, ongoing = false)
+    }
+
+    /** Takes the notification down: a person stopped the transfer, so there is nothing to say. */
+    fun clear() {
+        paused = false
+        pace.open()
+        context.getSystemService(NotificationManager::class.java)?.cancel(TAG, NOTICE_ID)
     }
 
     /** Says [failed] files of an older batch did not go, beside the newer batch's notification and not over it. */
@@ -170,7 +180,10 @@ class XferNotification(
         tag: String = TAG,
     ) {
         // The end of a batch lets go of any hold.
-        if (!ongoing && tag == TAG) paused = false
+        if (!ongoing && tag == TAG) {
+            paused = false
+            pace.open()
+        }
         val notifications = context.getSystemService(NotificationManager::class.java) ?: return
         if (!Notifications.canPost(context, notifications)) return
         notifications.createNotificationChannel(

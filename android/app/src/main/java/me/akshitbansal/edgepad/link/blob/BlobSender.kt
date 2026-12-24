@@ -75,10 +75,6 @@ class BlobSender(
         const val BLUETOOTH_CHUNKS_PER_TICK = 16
         const val NETWORK_CHUNKS_PER_TICK = 128
 
-        // ponytail: about 12 MB/s (1024 chunks of about 250 bytes every 20 ms) is the ceiling without a larger chunk
-        // frame, which would be a new frame type and a protocol bump. DT3 on real devices checks it reaches half the
-        // link's rate.
-        const val BULK_CHUNKS_PER_TICK = 1024
         const val BUSY_CHUNKS_PER_TICK = 2
         const val INPUT_QUIET_MS = 250L
 
@@ -87,18 +83,16 @@ class BlobSender(
 
         /**
          * How many chunks one tick may send: few while the phone is sending input, on every link and socket, so input
-         * never competes with more than it did; then by what carries the link. Only the transfer socket of a network
-         * link ([bulk]) gets [BULK_CHUNKS_PER_TICK]; Bluetooth and the control link keep theirs.
+         * never competes with more than it did; then by what carries the link. A file on the transfer socket of a network
+         * link has its own pace, in XferSender.
          */
         fun budget(
             transport: Transport,
             sinceInputMs: Long,
-            bulk: Boolean = false,
         ): Int =
             when {
                 sinceInputMs < INPUT_QUIET_MS -> BUSY_CHUNKS_PER_TICK
                 transport == Transport.BLUETOOTH -> BLUETOOTH_CHUNKS_PER_TICK
-                bulk -> BULK_CHUNKS_PER_TICK
                 else -> NETWORK_CHUNKS_PER_TICK
             }
 

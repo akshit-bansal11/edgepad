@@ -11,6 +11,7 @@ using Edgepad.Gamepad;
 using Edgepad.Injection;
 using Edgepad.Macros;
 using Edgepad.Net;
+using Edgepad.Network;
 using Edgepad.Notify;
 using Edgepad.Security;
 using Edgepad.Transfer;
@@ -57,6 +58,9 @@ internal sealed class SessionHost(
     private static readonly TimeSpan ExitGrace = TimeSpan.FromSeconds(2);
 
     private readonly Admission<Session> admission = new();
+
+    // The one Wi-Fi Direct group this laptop hosts for a big transfer. Holds nothing until a phone asks.
+    private readonly DirectHost direct = new(new WindowsDirectRadio());
 
     // Taken around an admission and around Close, so the connected phone's thread is never missed by Dispose.
     private readonly Lock gate = new();
@@ -186,7 +190,7 @@ internal sealed class SessionHost(
             var platform = new WindowsPlatform(injector, pad, speakers, microphone, brightness, media, display, overlay, annotator);
             var dispatcher = new Dispatcher(platform, macros);
             session = new Session(
-                link, trust, pin, askTrust, injector, pad, dispatcher, annotator, speakers, microphone, brightness, media, display, macros, foreground, identity, clipboard, shareClipboard, onMacroAdded, StatusFor(link), OnAdmitted, OnSessionEnded, LiveFor, path => onFileArrived?.Invoke(path), onFileProgress, onFileFailed, integrations, onTransferPaused, notify, wakeOn, onFolder, onFileSaving);
+                link, trust, pin, askTrust, injector, pad, dispatcher, annotator, speakers, microphone, brightness, media, display, macros, foreground, identity, clipboard, shareClipboard, onMacroAdded, StatusFor(link), OnAdmitted, OnSessionEnded, LiveFor, path => onFileArrived?.Invoke(path), onFileProgress, onFileFailed, integrations, onTransferPaused, notify, wakeOn, onFolder, onFileSaving, direct);
             platform.NotifyRequested = session.SetNotify;
 
             // CONTROL 15 counts only from the connected phone, never from a candidate or a replaced one still unwinding.
@@ -349,6 +353,9 @@ internal sealed class SessionHost(
 
     /// <summary>Stops the file arriving and deletes its part; false when none arrives.</summary>
     public bool StopReceive() => Live()?.StopReceive() == true;
+
+    /// <summary>The owner is stopping the send, before the queue cancels it.</summary>
+    public void StopSend() => Live()?.StopSend();
 
     /// <summary>Sends <paramref name="text"/> to the connected phone's clipboard, on a pool thread. Null when no phone is connected; otherwise whether it went.</summary>
     public Task<bool?> SendClipboardText(string text)
@@ -545,6 +552,7 @@ internal sealed class SessionHost(
         // released in Session.Run's finally on those background threads, and the process can exit before it runs,
         // leaving Alt or a mouse button held down in Windows. One budget for all of them, not one each.
         End(ending);
+        direct.Dispose();
         autoLock.Dispose();
         var waited = Stopwatch.StartNew();
         foreach (var thread in threads)

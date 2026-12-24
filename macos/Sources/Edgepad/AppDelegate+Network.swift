@@ -26,12 +26,13 @@ extension AppDelegate {
             alert.alertStyle = .warning
             alert.messageText = QrPairing.settingName
             alert.informativeText = QrPairing.risks
-            alert.addButton(withTitle: tr("Alert_TurnOn", "Turn on"))
+            // Cancel is first, so it is the default: a stray Return turns nothing on.
             alert.addButton(withTitle: tr("Common_Cancel", "Cancel"))
+            alert.addButton(withTitle: tr("Alert_TurnOn", "Turn on"))
             NSApp.activate(ignoringOtherApps: true)
             let answer = alert.runModal()
             alert.window.orderOut(nil)
-            guard answer == .alertFirstButtonReturn else { return }
+            guard answer == .alertSecondButtonReturn else { return }
         }
         UserDefaults.standard.set(on, forKey: Self.qrPairingKey)
         network?.qr.allowed = on
