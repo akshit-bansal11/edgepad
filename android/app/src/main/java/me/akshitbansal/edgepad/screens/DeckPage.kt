@@ -190,7 +190,7 @@ class DeckPage(
             return
         }
         holder.gravity = Gravity.NO_GRAVITY
-        val (across, down) = room ?: return
+        val across = room?.first ?: return
         if (lazy) {
             drawLazy(across)
             return
