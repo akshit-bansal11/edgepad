@@ -106,7 +106,7 @@ internal static class Ask
         private readonly Palette palette = Palette.Current;
         private readonly Label heading = new() { Text = Strings.Remote_Field };
         private readonly Label problem = new() { Visible = false };
-        private readonly TextBox field = new() { BorderStyle = BorderStyle.None, MaxLength = RelayAddress.MaxLength, RightToLeft = RightToLeft.No };
+        private readonly TextBox input = new() { BorderStyle = BorderStyle.None, MaxLength = RelayAddress.MaxLength, RightToLeft = RightToLeft.No };
         private readonly Framed frame;
         private readonly FlatButton cancel;
         private readonly FlatButton save;
@@ -125,12 +125,12 @@ internal static class Ask
             AutoScaleMode = AutoScaleMode.None;
             BackColor = palette.Card;
 
-            field.Text = current;
-            field.AccessibleName = Strings.Remote_Field;
-            frame = new Framed(field, palette, radius: 8, inset: 12);
+            input.Text = current;
+            input.AccessibleName = Strings.Remote_Field;
+            frame = new Framed(input, palette, radius: 8, inset: 12);
             cancel = new FlatButton(Strings.Common_Cancel, ButtonKind.Outline, palette) { DialogResult = DialogResult.Cancel };
             save = new FlatButton(Strings.Common_Save, ButtonKind.Primary, palette);
-            field.TextChanged += (_, _) =>
+            input.TextChanged += (_, _) =>
             {
                 problem.Visible = false;
                 Relayout();
@@ -143,13 +143,13 @@ internal static class Ask
             Relayout();
         }
 
-        public string Typed => field.Text.Trim();
+        public string Typed => input.Text.Trim();
 
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
             Reveal.Window(this);
-            field.Focus();
+            input.Focus();
         }
 
         protected override void OnHandleCreated(EventArgs e)
@@ -180,7 +180,7 @@ internal static class Ask
             problem.AccessibleName = problem.Text;
             _ = problem.AccessibilityObject.RaiseAutomationNotification(
                 AutomationNotificationKind.ActionCompleted, AutomationNotificationProcessing.ImportantMostRecent, problem.Text);
-            field.Focus();
+            input.Focus();
         }
 
         private int S(int value) => Theme.Scale(value, DeviceDpi);
@@ -193,7 +193,7 @@ internal static class Ask
             heading.Font = Theme.Font(Theme.Scale(14f, DeviceDpi), Weight.Bold);
             heading.ForeColor = palette.Ink;
             heading.SetBounds(left, S(24), width, heading.Font.Height);
-            field.Font = Theme.Font(Theme.Scale(14f, DeviceDpi), Weight.Regular);
+            input.Font = Theme.Font(Theme.Scale(14f, DeviceDpi), Weight.Regular);
             frame.SetBounds(left, heading.Bottom + S(8), width, S(42));
             var y = frame.Bottom;
             if (problem.Visible)
