@@ -59,6 +59,8 @@ Every core type is `internal`, with `InternalsVisibleTo` naming the two apps and
 
 Bluetooth Classic RFCOMM is the default transport: one service UUID both sides know, with the socket bound at `BluetoothEncryptionWithAuthentication`. That means only a device already paired with the laptop can connect, the stream is encrypted by the link layer, and there is no discovery or server. Wi-Fi and USB connections are an optional second transport on Windows, Linux and the Mac, off until the owner turns it on; see [PROTOCOL.md](PROTOCOL.md). On a Mac the same RFCOMM service is offered through IOBluetooth, which has no equivalent of that protection level; see **The Mac app** below for what stands in for it. On Linux BlueZ's `RegisterProfile` is called with `RequireAuthentication`, the analogue of the Windows protection level; see **The Linux app**.
 
+A paired phone can also reach a Windows laptop from away through a relay the owner runs, off until its address is set; see **Remote access** in [PROTOCOL.md](PROTOCOL.md).
+
 Rejected on the way here: BLE GATT (Windows as a GATT server is unreliable across adapters, and GATT is datagram-shaped where an ordered stream is wanted), Wi-Fi as the default (it needs a shared network and a discovery step, so it is an optional extra instead), and making the phone a Bluetooth HID touchpad (Windows only runs its multi-finger gestures for certified Precision Touchpad hardware, so the gestures would have to be emulated anyway).
 
 ## Frames
@@ -127,6 +129,10 @@ Not built: now playing (and so media seeking), the on-screen level readout, and 
 ## The screen on the phone (Windows)
 
 A phone on Wi-Fi or USB opens media stream 1 and the laptop sends its primary screen (`windows/src/Edgepad/Streaming`, with the window, size and gating rules shared in `shared/Edgepad.Core/Streaming`). Windows.Graphics.Capture reads the monitor, the pixels are scaled to NV12 on the CPU and a hardware H.264 encoder takes them from system memory; there is no software fallback. Two threads touch the socket, one reading the phone's records and one sending, with at most three frames unacknowledged. A topmost bar names the viewer and has Stop. Nothing is captured or sent while Windows is locked or on the consent desktop, or while the bar is not on the screen being shown.
+
+## The phone's screen on the laptop (Windows)
+
+Stream 2 is the other way round: the phone is the source and `Ui/DesktopWindow` shows what `Streaming/H264Decoder` decodes on the video card (no processor fallback). The sink (`shared/Edgepad.Core/Streaming/MediaSink`) checks every record for order, size and rate. No input goes to the phone. Stream 3, the camera, takes the same path; `PictureSlot` keeps one stream and one decoder, and the laptop tells a source it drops with STATE (4 the window was closed, 5 another stream took it).
 
 ## Controls and the annotation overlay
 

@@ -17,6 +17,7 @@ import me.akshitbansal.edgepad.MainActivity.Companion.WHATS_NEW_DELAY_MS
 import me.akshitbansal.edgepad.MainActivity.Companion.alwaysSideways
 import me.akshitbansal.edgepad.MainActivity.Companion.followsPhone
 import me.akshitbansal.edgepad.MainActivity.Companion.immersive
+import me.akshitbansal.edgepad.MainActivity.Companion.laptopScreens
 import me.akshitbansal.edgepad.MainActivity.Companion.secure
 import me.akshitbansal.edgepad.MainActivity.Companion.settingsHub
 import me.akshitbansal.edgepad.MainActivity.Companion.settingsOfControls
@@ -102,12 +103,14 @@ internal fun MainActivity.mediaSocket(kind: Int): () -> MediaSocket? {
     return {
         val target = laptop?.target as? Target.Network
         val host = laptop?.link?.peer
-        if (target == null || host == null) {
+        // Only a relayed link has a dial of its own; it has no address to connect to.
+        val away = laptop?.link?.relayDial
+        if (target == null || (host == null && away == null)) {
             null
         } else {
             MediaSocket(target.laptopId, { LinkKeys.open(app) }, kind, {
-                Socket().apply {
-                    connect(InetSocketAddress(host, target.port), MEDIA_CONNECT_MS)
+                away?.invoke("media") {} ?: Socket().apply {
+                    connect(InetSocketAddress(checkNotNull(host), target.port), MEDIA_CONNECT_MS)
                     // As on the control link, so a laptop that sleeps fails a blocked write.
                     keepAlive = true
                     TcpTransport.shortenKeepAlive(this)
@@ -118,7 +121,12 @@ internal fun MainActivity.mediaSocket(kind: Int): () -> MediaSocket? {
 }
 
 internal fun MainActivity.goTo(asked: Screen) {
-    val next = if (asked == Screen.SURFACE && sharingDue && connected) Screen.SHARING else asked
+    val wanted = if (asked == Screen.SURFACE && sharingDue && connected) Screen.SHARING else asked
+    // Player 2 has the gamepad, its settings and its layout: every other screen that drives the laptop is the gamepad.
+    val driving = wanted == Screen.SHARING || (wanted in laptopScreens && wanted != Screen.GAMEPAD)
+    // The editor draws the saved layout, so one with keys is not opened for player 2.
+    val barred = driving || (wanted == Screen.GAMEPAD_LAYOUT && gamepads.current.hasKeys)
+    val next = if (barred && connected && state.guest) Screen.GAMEPAD else wanted
     // Once: leaving the question unanswered goes on to the controls.
     if (next == Screen.SHARING) sharingDue = false
     // The virtual controller is plugged in for exactly as long as the gamepad is on screen. Asked for
@@ -518,7 +526,7 @@ internal fun MainActivity.goTo(asked: Screen) {
             }
 
             Screen.GAMEPAD_LAYOUT -> {
-                GamepadLayoutScreen.build(ui, gamepads) { navigateBack() }
+                GamepadLayoutScreen.build(ui, gamepads, state.guest) { navigateBack() }
             }
 
             Screen.CAPTURE -> {
@@ -595,14 +603,14 @@ internal fun MainActivity.goTo(asked: Screen) {
             }
 
             Screen.GAMEPAD -> {
-                val played = GamepadLayout.forStatus(gamepads.current, state.padStatus)
+                val played = GamepadLayout.forStatus(gamepads.current, state.padStatus, state.guest)
                 playedLayout = played.name
                 GamepadScreen(
                     ui,
                     played,
                     state.padStatus,
                     state.os,
-                    gamepads.all.map { it.name },
+                    GamepadLayout.offered(gamepads.all, state.guest),
                     onPick = { name ->
                         gamepads.choose(name)
                         goTo(Screen.GAMEPAD)
@@ -612,13 +620,14 @@ internal fun MainActivity.goTo(asked: Screen) {
                     onPad = send,
                     onBack = { navigateBack() },
                     onSettings = { goTo(Screen.GAMEPAD_SETTINGS) },
+                    guest = state.guest,
                 ).also { gamepad = it }.view
             }
 
             Screen.GAMEPAD_SETTINGS -> {
                 GamepadSettingsScreen.build(
                     ui,
-                    gamepads.current.name,
+                    GamepadLayout.forStatus(gamepads.current, null, state.guest).name,
                     onEdit = { goTo(Screen.GAMEPAD_LAYOUT) },
                     system = settingsRoute(),
                 ) { navigateBack() }
@@ -1048,6 +1057,12 @@ internal fun MainActivity.stepBack(): Boolean {
         Screen.PRESENTER,
         Screen.SYSTEM, Screen.DEVELOPER, Screen.POWER,
         -> {
+            // Player 2 has no surface behind the gamepad: back leaves the laptop.
+            if (screen == Screen.GAMEPAD && state.guest) {
+                selected?.let { manager.disconnect(it.id) }
+                goTo(Screen.PAIRING)
+                return true
+            }
             goTo(if (connected) Screen.SURFACE else Screen.PAIRING)
             // AND-A-32: back lands where the user came from, so the popup opens again over the surface.
             if (connected) surface?.post { openControls() }

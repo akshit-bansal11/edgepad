@@ -411,7 +411,8 @@ internal sealed class H264Encoder : IDisposable
     // MF_E_TRANSFORM_STREAM_CHANGE: the encoder wants its output type set again, from the ones it now offers.
     private void Renegotiate()
     {
-        transform.GetOutputAvailableType(outputStream, 0, out var type);
+        Marshal.ThrowExceptionForHR(transform.GetOutputAvailableType(outputStream, 0, out var offered));
+        var type = offered!;
         type.SetUINT32(MediaFoundation.AverageBitrate, (uint)rate);
         transform.SetOutputType(outputStream, type, 0);
         Marshal.ReleaseComObject(type);

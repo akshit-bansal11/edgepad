@@ -209,6 +209,19 @@ internal sealed partial class Session
         }
     }
 
+    /// <summary>
+    /// TEXT 62 on this session's network link, never Bluetooth: the relay address, empty when remote access is off. It
+    /// is a secret, so never logged.
+    /// </summary>
+    /// <param name="next">The address about to take effect; the one in use when null.</param>
+    internal void AnnounceRelay(string? next = null)
+    {
+        if (link.Kind == LinkKind.Network && (next ?? relayAddress?.Invoke()) is { } address)
+        {
+            Guarded(() => Send(new Text((byte)TextKind.RelayAddress, address)));
+        }
+    }
+
     /// <summary>Sends TEXT 50, down the socket the folder's files go on, before the first of them; false when the write failed (the read loop will end the session), so the announcement stays owed.</summary>
     internal bool AnnounceFolder(string announcement)
     {

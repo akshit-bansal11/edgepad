@@ -23,10 +23,12 @@ class MediaWireTest {
         val records = lines.filterNot { it.startsWith("REJECT") }
         assertTrue("expected every record type, found ${records.size}", records.size >= 7)
         for (line in records) {
-            val (fields, bytes) = split(line)
-            val (type, payload) = parse(fields)
+            val (words, bytes) = split(line)
+            // A record both ends may send is marked when the sink is the sender.
+            val marked = words.first() == "SINK"
+            val (type, payload) = parse(if (marked) words.drop(1) else words)
             assertArrayEquals(line, bytes, MediaWire.encode(type, payload))
-            val fromSink = type == MediaWire.REQUEST || type == MediaWire.ACK || type == MediaWire.KEYFRAME
+            val fromSink = marked || type == MediaWire.REQUEST || type == MediaWire.ACK || type == MediaWire.KEYFRAME
             val read = MediaWire.read(stream(bytes), fromSink)
             assertEquals(line, type, read.type)
             assertArrayEquals(line, payload, read.payload)
@@ -41,14 +43,6 @@ class MediaWireTest {
             assertThrows(line, StreamCorruptedException::class.java) {
                 MediaWire.read(stream(bytes), fields[1] == "source")
             }
-        }
-    }
-
-    @Test
-    fun aSinkMayAlsoSayWhyItEndsTheStream() {
-        for (code in listOf(MediaWire.STATE_STOPPED, MediaWire.STATE_BUSY)) {
-            val bytes = MediaWire.encode(MediaWire.STATE, byteArrayOf(code.toByte()))
-            assertEquals(code, MediaWire.read(stream(bytes), true).payload[0].toInt())
         }
     }
 

@@ -714,6 +714,9 @@
   <data name="Menu_Wake" xml:space="preserve">
     <value>फ़ोन को इस लैपटॉप को स्लीप से जगाने दें</value>
   </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>दूसरा फ़ोन खिलाड़ी 2 के रूप में जुड़े</value>
+  </data>
   <data name="Wake_Off" xml:space="preserve">
     <value>{0} के लिए Wake-on-LAN बंद है। इसे चालू करने के लिए टर्मिनल में यह चलाएँ: {1}</value>
   </data>
@@ -764,5 +767,11 @@
   </data>
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{1} पर {0} भेजी जा रही है</value>
+  </data>
+  <data name="Viewing_Now" xml:space="preserve">
+    <value>{0} यह स्क्रीन देख रहा है</value>
+  </data>
+  <data name="Viewing_Stop" xml:space="preserve">
+    <value>रोकें</value>
   </data>
 </root>

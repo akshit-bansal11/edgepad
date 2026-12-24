@@ -714,6 +714,9 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Menu_Wake" xml:space="preserve">
     <value>Laptop vom Handy aus dem Ruhezustand wecken lassen</value>
   </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>Zweites Handy tritt als Spieler 2 bei</value>
+  </data>
   <data name="Wake_Off" xml:space="preserve">
     <value>Wake-on-LAN ist für {0} aus. Zum Einschalten im Terminal ausführen: {1}</value>
   </data>
@@ -764,5 +767,11 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   </data>
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{0} wird an {1} gesendet</value>
+  </data>
+  <data name="Viewing_Now" xml:space="preserve">
+    <value>{0} sieht diesen Bildschirm</value>
+  </data>
+  <data name="Viewing_Stop" xml:space="preserve">
+    <value>Stoppen</value>
   </data>
 </root>

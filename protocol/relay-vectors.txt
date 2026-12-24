@@ -1,0 +1,21 @@
+# The relay (remote access). The Kotlin and C# suites both read this file.
+#
+# KEYS pairingKey id token: HKDF-SHA256 of the pairing key, empty salt, info "edgepad relay id v1" (16 bytes) and
+# "edgepad relay token v1" (32 bytes), in lower-case hex.
+KEYS 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f 42671f53c0c7bbd2dfe6c15984540995 b08be5b586b635fb29defd66e3dc8f576a82e01c854630c8a4bf5faa9c589684
+
+# ADDRESS url host port: accepted. REJECT url: refused.
+ADDRESS https://relay.example.com/abcdefghijklmnopqrstuvwxyz012345 relay.example.com 443
+ADDRESS https://relay.example.com:8443/ABCDEFGHIJKLMNOP_-CDEFGHIJKLMNOP relay.example.com 8443
+ADDRESS https://[2001:db8::1]:8443/abcdefghijklmnopqrstuvwxyz012345 2001:db8::1 8443
+REJECT http://relay.example.com/abcdefghijklmnopqrstuvwxyz012345
+REJECT https://relay.example.com
+REJECT https://relay.example.com/
+REJECT https://relay.example.com/abcdefghijklmnopqrstuvwxyz01234
+REJECT https://relay.example.com/abcdefghijklmnopqrstuvwxyz012345/
+REJECT https://relay.example.com/abcdefghijklmnopqrstuvwxyz012345?a=1
+REJECT https://user@relay.example.com/abcdefghijklmnopqrstuvwxyz012345
+REJECT https://relay.example.com:0/abcdefghijklmnopqrstuvwxyz012345
+REJECT https://relay.example.com:65536/abcdefghijklmnopqrstuvwxyz012345
+REJECT https://relay.example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+REJECT https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.example.com/abcdefghijklmnopqrstuvwxyz012345

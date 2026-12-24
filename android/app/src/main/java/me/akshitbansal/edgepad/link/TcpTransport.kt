@@ -8,7 +8,11 @@ import android.util.Log
 import me.akshitbansal.edgepad.link.net.LinkInitiator
 import me.akshitbansal.edgepad.link.net.LinkWire
 import me.akshitbansal.edgepad.link.net.PairingKeys
+import me.akshitbansal.edgepad.link.net.RelayAddress
+import me.akshitbansal.edgepad.link.net.RelayConnect
+import me.akshitbansal.edgepad.link.net.RelayDial
 import me.akshitbansal.edgepad.link.net.Sas
+import me.akshitbansal.edgepad.link.net.SecureChannel
 import java.io.IOException
 import java.net.Inet4Address
 import java.net.InetAddress
@@ -29,6 +33,9 @@ import java.security.GeneralSecurityException
  * failed confirmation is no proof: a laptop that no longer knows this phone closes as
  * [LaptopLink.Cause.NOT_PAIRED], and the key is replaced only by a new pairing, [forcePair], that the owner
  * confirmed on the phone.
+ *
+ * When no address answers, and the laptop has sent a relay address (TEXT 62) for a pairing made here, the same resume
+ * is tried through the relay. It only ever resumes: nothing pairs from away.
  */
 class TcpTransport(
     private val hosts: List<InetAddress>,
@@ -42,7 +49,11 @@ class TcpTransport(
     private val initiator: LinkInitiator = LinkInitiator(),
     // Injected so the JVM tests, which have no android.os, can skip the keep-alive timers.
     private val tuneSocket: (Socket) -> Unit = ::shortenKeepAlive,
+    private val relayOpen: (String, ByteArray, String, (Socket) -> Unit) -> Socket = { address, key, kind, opened ->
+        RelayConnect.open(address, key, kind, tuneSocket, opened)
+    },
     private val ownAddresses: () -> List<InetAddress> = ::localAddresses,
+    private val homeBudgetMs: Int = HOME_BUDGET_MS,
 ) : LinkTransport {
     @Volatile private var socket: Socket? = null
 
@@ -50,10 +61,41 @@ class TcpTransport(
 
     @Volatile private var connectedHost: InetAddress? = null
 
+    // Set once a laptop has proved it is the one asked for.
+    @Volatile private var proved = false
+
+    // The relay address this link came through, null when it did not.
+    @Volatile private var away: String? = null
+
     override val peer: InetAddress? get() = connectedHost
 
     @Volatile override var deviceId: String? = null
         private set
+
+    override fun relayAddress(address: String) {
+        if (!proved || (address.isNotEmpty() && RelayAddress.parse(address) == null)) return
+        // An address that cannot be kept costs only reaching the laptop from away, never this link.
+        try {
+            keys().saveRelayAddress(laptopId, address)
+        } catch (e: IOException) {
+            return
+        } catch (e: GeneralSecurityException) {
+            return
+        }
+    }
+
+    override val relayDial: RelayDial?
+        get() =
+            away?.let { address ->
+                { kind: String, opened: (Socket) -> Unit ->
+                    val key = keys().pairingKey(laptopId) ?: throw IOException("Not paired with this laptop")
+                    try {
+                        relayOpen(address, key, kind, opened)
+                    } finally {
+                        key.fill(0)
+                    }
+                }
+            }
 
     override fun open(
         showCode: (Sas) -> Unit,
@@ -65,17 +107,102 @@ class TcpTransport(
             qrSecret?.fill(0)
         }
 
+    // The home network first, always; the relay only when nothing there became a link.
     private fun openAny(
         showCode: (Sas) -> Unit,
         confirmed: () -> Boolean,
     ): Streams {
+        val order = orderHosts(hosts, ownAddresses())
+        // The addresses the short home budget skipped or cut off.
+        val cut = mutableListOf<InetAddress>()
+        return try {
+            openHome(showCode, confirmed, homeDeadline(), order, cut)
+        } catch (e: IOException) {
+            // With no relay link after all, they get their full time, or a slow laptop at home is never reached.
+            openAway() ?: if (cut.isEmpty()) throw e else openHome(showCode, confirmed, null, cut, mutableListOf())
+        }
+    }
+
+    // With a relay to fall back to, the whole home attempt is short: the phone that is away must not wait out every
+    // address on every retry. Null without one, where each address keeps its own limits.
+    private fun homeDeadline(): Long? {
+        if (forcePair || qrSecret != null || keys().relayAddress(laptopId) == null) return null
+        return System.nanoTime() + homeBudgetMs * NANOS_PER_MS
+    }
+
+    private fun openAway(): Streams? {
+        if (closed || forcePair || qrSecret != null) return null
+        val stored = keys()
+        val address = stored.relayAddress(laptopId) ?: return null
+        val key = stored.pairingKey(laptopId) ?: return null
+        var joined: Socket? = null
+        try {
+            val s = relayOpen(address, key, "main", ::adopt)
+            joined = s
+            s.soTimeout = MESSAGE_TIMEOUT_MS
+            val result = initiator.resume(s.getInputStream(), s.getOutputStream(), stored.phoneId, laptopId, key)
+            val channel = result.channel
+            if (result.status != LinkWire.STATUS_OK || channel == null) {
+                closeQuietly(s)
+                return null
+            }
+            away = address
+            return ready(s, stored, channel)
+        } catch (e: IOException) {
+            joined?.let(::closeQuietly)
+            return null
+        } catch (e: GeneralSecurityException) {
+            joined?.let(::closeQuietly)
+            return null
+        } finally {
+            key.fill(0)
+        }
+    }
+
+    private fun adopt(s: Socket) {
+        socket = s
+        // A close() that ran before this found no socket to close.
+        if (closed) closeQuietly(s)
+    }
+
+    private fun ready(
+        s: Socket,
+        stored: PairingKeys,
+        channel: SecureChannel,
+    ): Streams {
+        s.soTimeout = 0
+        // Read here, where the keys already are, for LaptopLink to send once the laptop has taken this phone. A device
+        // id that cannot be saved costs only this link's TEXT 43, never the link.
+        deviceId =
+            try {
+                stored.deviceIdFor(laptopId)
+            } catch (e: IOException) {
+                null
+            }
+        proved = true
+        return Streams(channel.input, channel.output)
+    }
+
+    private fun openHome(
+        showCode: (Sas) -> Unit,
+        confirmed: () -> Boolean,
+        deadline: Long?,
+        order: List<InetAddress>,
+        cut: MutableList<InetAddress>,
+    ): Streams {
         var last = IOException("The laptop has no address to connect to")
-        for (host in orderHosts(hosts, ownAddresses())) {
+        for ((index, host) in order.withIndex()) {
+            val left = deadline?.let { ((it - System.nanoTime()) / NANOS_PER_MS).toInt() }
+            if (left != null && left <= 0) {
+                cut += order.drop(index)
+                break
+            }
             val s =
                 try {
-                    connect(host)
+                    connect(host, left)
                 } catch (e: IOException) {
                     if (closed) throw e
+                    if (left != null && left < CONNECT_TIMEOUT_MS) cut += host
                     last = e
                     continue
                 }
@@ -88,17 +215,16 @@ class TcpTransport(
                 // prove it is the laptop ends the try at that address only, never the attempt.
                 closeQuietly(s)
                 if (closed || e.closure.cause != LaptopLink.Cause.NOT_THIS_LAPTOP) {
-                    close()
                     throw e
                 }
                 last = e
             } catch (e: IOException) {
-                close()
+                closeQuietly(s)
                 // A hang-up is the owner's no; a laptop that went quiet past the timeout is a lost link.
                 throw LinkFailure(closureOf(e, connectReturned = true, handshakeDone = false))
             } catch (e: GeneralSecurityException) {
                 // The laptop sent a key that is not a point on the curve: nothing it says can be trusted.
-                close()
+                closeQuietly(s)
                 throw LinkFailure(LaptopLink.Closure(LaptopLink.Cause.PAIRING_FAILED))
             }
         }
@@ -118,7 +244,10 @@ class TcpTransport(
         }
     }
 
-    private fun connect(host: InetAddress): Socket {
+    private fun connect(
+        host: InetAddress,
+        limitMs: Int?,
+    ): Socket {
         val s = Socket()
         socket = s
         // A close() that ran before the line above found no socket to close.
@@ -127,11 +256,11 @@ class TcpTransport(
             throw IOException("Closed before connecting")
         }
         try {
-            s.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT_MS)
+            s.connect(InetSocketAddress(host, port), minOf(CONNECT_TIMEOUT_MS, limitMs ?: CONNECT_TIMEOUT_MS))
             s.tcpNoDelay = true
             s.keepAlive = true
             tuneSocket(s)
-            s.soTimeout = MESSAGE_TIMEOUT_MS
+            s.soTimeout = minOf(MESSAGE_TIMEOUT_MS, limitMs ?: MESSAGE_TIMEOUT_MS)
             return s
         } catch (e: IOException) {
             s.close()
@@ -187,16 +316,7 @@ class TcpTransport(
             stored.save(laptopId, result.pairingKey)
             result.pairingKey.fill(0)
         }
-        s.soTimeout = 0
-        // Read here, where the keys already are, for LaptopLink to send once the laptop has taken this phone. A device
-        // id that cannot be saved costs only this link's TEXT 43, never the link.
-        deviceId =
-            try {
-                stored.deviceIdFor(laptopId)
-            } catch (e: IOException) {
-                null
-            }
-        return Streams(channel.input, channel.output)
+        return ready(s, stored, channel)
     }
 
     /**
@@ -241,6 +361,10 @@ class TcpTransport(
         const val KEEPALIVE_COUNT = 3
 
         const val CONNECT_TIMEOUT_MS = 3_000
+
+        /** The whole try at the home addresses when the relay can be tried after it. */
+        const val HOME_BUDGET_MS = 5_000
+        const val NANOS_PER_MS = 1_000_000L
 
         /** The longest wait for one handshake message, as the laptop allows. */
         const val MESSAGE_TIMEOUT_MS = 10_000

@@ -20,9 +20,12 @@ private const val PHONE_SCREEN_STREAM = 2
 
 // Showing this phone on the laptop: from the tap on the Displays screen to the service, and nothing without it.
 
-/** The selected laptop can show this phone: it said so, over a network link. */
-internal fun MainActivity.canShare(): Boolean =
-    Feature.PHONE_SCREEN in state.features && selected?.kind != Transport.BLUETOOTH && selected?.link?.peer != null
+/** The selected laptop can show this phone: it said so, over a network link, at home or through a relay. */
+internal fun MainActivity.canShare(): Boolean {
+    val link = selected?.link
+    val network = selected?.kind != Transport.BLUETOOTH && (link?.peer != null || link?.relayDial != null)
+    return Feature.PHONE_SCREEN in state.features && network
+}
 
 /** The Displays screen's button. */
 internal fun MainActivity.toggleShare() {

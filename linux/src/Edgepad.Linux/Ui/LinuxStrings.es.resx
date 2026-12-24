@@ -714,6 +714,9 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Menu_Wake" xml:space="preserve">
     <value>Permitir que el teléfono despierte este portátil</value>
   </data>
+  <data name="Menu_SecondPlayer" xml:space="preserve">
+    <value>El segundo teléfono entra como jugador 2</value>
+  </data>
   <data name="Wake_Off" xml:space="preserve">
     <value>Wake-on-LAN está desactivado en {0}. Para activarlo, ejecuta esto en una terminal: {1}</value>
   </data>
@@ -764,5 +767,11 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   </data>
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>Enviando {0} a {1}</value>
+  </data>
+  <data name="Viewing_Now" xml:space="preserve">
+    <value>{0} está viendo esta pantalla</value>
+  </data>
+  <data name="Viewing_Stop" xml:space="preserve">
+    <value>Detener</value>
   </data>
 </root>
