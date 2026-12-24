@@ -54,4 +54,16 @@ class XferCardTest {
         val finished = base.copy(phase = XferPhase.FINISHED, sending = true, done = 1, failed = failed(1))
         assertEquals(CardTitle.DONE_SOME, titleKind(finished))
     }
+
+    @Test
+    fun aLongNameIsShortenedAndTheWordsAfterItStay() {
+        val name = "edgepad-test-1100mb.bin"
+        val title = "$name could not be sent"
+        assertEquals(title, fittedTitle(title, name) { true })
+        val cut = fittedTitle(title, name) { it.length <= 36 }
+        assertEquals(36, cut.length)
+        assertEquals(true, cut.endsWith(".bin could not be sent") && '…' in cut)
+        // Nothing to shorten: the words take the lines they need.
+        assertEquals("3 files not sent", fittedTitle("3 files not sent", name) { false })
+    }
 }
