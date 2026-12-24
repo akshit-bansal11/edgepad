@@ -39,8 +39,7 @@ const settings = {
 
   "docs.settings.filesHeading": "Where the laptop keeps things",
   "docs.settings.filesTitle": "Laptop files",
-  "docs.settings.filesCaption":
-    "The log is also in the tray menu, under Open log.",
+  "docs.settings.filesCaption": "The log is also in the tray menu, under Open log.",
   // Paths stay as they are; only the descriptions beside them are translated.
   "docs.settings.filesCode": `%APPDATA%\\Edgepad\\trusted-phone.txt   the trusted phones' Bluetooth addresses, one per line
 %LOCALAPPDATA%\\Edgepad\\edgepad.log    connections, refusals, dropped frames,

@@ -11,23 +11,25 @@ const TOKEN = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*|\[[^\]]+\]\(\w+\)|\{\w+\})/;
 
 export type Slots = Record<string, ReactNode | ((text: ReactNode) => ReactNode)>;
 
+/** One marked-up piece of a sentence as its element. */
+function element(part: string, slots: Slots): ReactNode {
+  if (part.startsWith("**")) {
+    const inner = md(part.slice(2, -2), slots);
+    return <strong className="text-foreground">{inner}</strong>;
+  }
+  if (part.startsWith("`")) return <C>{part.slice(1, -1)}</C>;
+  if (part.startsWith("*")) return <em>{md(part.slice(1, -1), slots)}</em>;
+  const link = /^\[([^\]]+)\]\((\w+)\)$/.exec(part);
+  const name = link?.[2] ?? part.slice(1, -1);
+  // A slot may be empty on purpose (null), which is not the same as missing.
+  if (!Object.hasOwn(slots, name)) return part;
+  const slot = slots[name];
+  return typeof slot === "function" ? slot(md(link?.[1] ?? "", slots)) : slot;
+}
+
+/** toArray gives each element its key. */
 export function md(template: string, slots: Slots = {}): ReactNode {
   return Children.toArray(
-    template.split(TOKEN).map((part, index) => {
-      if (index % 2 === 0) return part;
-      if (part.startsWith("**")) {
-        return (
-          <strong className="text-foreground">{md(part.slice(2, -2), slots)}</strong>
-        );
-      }
-      if (part.startsWith("`")) return <C>{part.slice(1, -1)}</C>;
-      if (part.startsWith("*")) return <em>{md(part.slice(1, -1), slots)}</em>;
-      const link = /^\[([^\]]+)\]\((\w+)\)$/.exec(part);
-      const name = link?.[2] ?? part.slice(1, -1);
-      // A slot may be empty on purpose (null), which is not the same as missing.
-      if (!Object.hasOwn(slots, name)) return part;
-      const slot = slots[name];
-      return typeof slot === "function" ? slot(md(link?.[1] ?? "", slots)) : slot;
-    }),
+    template.split(TOKEN).map((part, i) => (i % 2 ? element(part, slots) : part)),
   );
 }

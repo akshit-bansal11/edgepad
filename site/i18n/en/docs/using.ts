@@ -28,8 +28,7 @@ const using = {
   "docs.using.surfaceTwoTapLaptop": "Right click.",
   "docs.using.surfaceMultiWhere": "Three or four fingers",
   "docs.using.surfaceMultiTouch": "tap, swipe up, down, left, right",
-  "docs.using.surfaceMultiLaptop":
-    "Whatever Settings assigns. Ten slots in all.",
+  "docs.using.surfaceMultiLaptop": "Whatever Settings assigns. Ten slots in all.",
   "docs.using.surfaceShapeWhere": "Anywhere else, two fingers",
   "docs.using.surfaceShapeTouch": "hold still until it ticks, then draw",
   "docs.using.surfaceShapeLaptop":

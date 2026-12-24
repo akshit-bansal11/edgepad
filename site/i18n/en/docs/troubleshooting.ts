@@ -8,26 +8,22 @@ const troubleshooting = {
   "docs.troubleshooting.colSays": "The phone says",
   "docs.troubleshooting.colFix": "What it means, and what to do",
 
-  "docs.troubleshooting.hungUpSays":
-    "The laptop hung up before the handshake.",
+  "docs.troubleshooting.hungUpSays": "The laptop hung up before the handshake.",
   "docs.troubleshooting.hungUpFix":
     "Look at the laptop: answer Trust if it asks about this phone, and update Edgepad there if it is older than the phone’s app. If another phone just took over the laptop, try again in 30 seconds.",
-  "docs.troubleshooting.refusedSays":
-    "The laptop did not take the connection.",
+  "docs.troubleshooting.refusedSays": "The laptop did not take the connection.",
   "docs.troubleshooting.refusedFix":
     "Check that Edgepad is running on the laptop and that its Bluetooth, or its Wi-Fi and USB connections, are on. If a Bluetooth laptop still fails, remove the pairing on both the phone and the laptop, then pair them again.",
   "docs.troubleshooting.noAnswerSays":
     "The laptop took the connection and never answered.",
   "docs.troubleshooting.noAnswerFix":
     "Check that Edgepad is running there, then try again.",
-  "docs.troubleshooting.unrecognisedSays":
-    "The laptop did not recognise this phone.",
+  "docs.troubleshooting.unrecognisedSays": "The laptop did not recognise this phone.",
   "docs.troubleshooting.unrecognisedFix":
     "Choose Pair again on the phone to pair with a new code.",
   "docs.troubleshooting.unprovenSays":
     "A device answered as this laptop but could not prove it.",
-  "docs.troubleshooting.unprovenFix":
-    "Check that the phone is on the right network.",
+  "docs.troubleshooting.unprovenFix": "Check that the phone is on the right network.",
   "docs.troubleshooting.pairingFailedSays": "Pairing did not finish.",
   "docs.troubleshooting.pairingFailedFix":
     "The code was not typed on the laptop in time, or not correctly. Tap the laptop to try again with a new code.",
@@ -65,8 +61,7 @@ const troubleshooting = {
     "**Mac:** turn off **Start at login**, quit Edgepad from the menu bar and delete `Edgepad.app`.",
   "docs.troubleshooting.removeLinux":
     "**Linux:** `sudo ./install.sh --uninstall`. Settings stay in `~/.config/edgepad`.",
-  "docs.troubleshooting.removePhone":
-    "**Phone:** uninstall Edgepad like any app.",
+  "docs.troubleshooting.removePhone": "**Phone:** uninstall Edgepad like any app.",
 
   "docs.troubleshooting.forgetHeading": "Forget one laptop, or phones",
   "docs.troubleshooting.forgetP":

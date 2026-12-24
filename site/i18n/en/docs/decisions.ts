@@ -21,8 +21,7 @@ const decisions = {
   "docs.decisions.trayA":
     "Services run in session 0 and can neither inject input into the desktop nor reach the user’s audio session. Edgepad is a per-user tray app that starts at login through the HKCU Run key.",
 
-  "docs.decisions.binaryQ":
-    "Why binary fixed-size frames rather than JSON lines?",
+  "docs.decisions.binaryQ": "Why binary fixed-size frames rather than JSON lines?",
   "docs.decisions.binaryA":
     "Latency became the priority, so each frame is a 1-byte type plus a payload whose length is fixed by that type. An unknown type closes the connection.",
 
@@ -39,8 +38,7 @@ const decisions = {
   "docs.decisions.viewsA":
     "AGP 9 compiles Kotlin itself and its migration guide says nothing about the Compose compiler plugin under it. The control surface has to be a custom View either way, for raw MotionEvents and unbuffered dispatch. The result is that JUnit is the app’s only dependency.",
 
-  "docs.decisions.trustQ":
-    "Why trust on first use rather than a pairing code?",
+  "docs.decisions.trustQ": "Why trust on first use rather than a pairing code?",
   "docs.decisions.trustA":
     "Bluetooth pairing already happened in the laptop’s own Bluetooth settings, and re-asking for a code at every connection would be a second, weaker version of a step the OS did properly. Each phone is asked about once and remembered by address when the owner says yes; the Security… window lists them, each with Forget, and has Forget all…. Since 4.0.0 the owner can choose level 2 or 3 to add a six-digit PIN on top. It is only a million values, so what stops guessing is the lock-out, and pairing stays the gate.",
 
@@ -65,20 +63,17 @@ const decisions = {
   "docs.decisions.placementA":
     "Dials were freely placeable along the edge for several releases. They are back in the four corners because eleven kinds competing for four named places is a choice a settings screen can present, where an arbitrary position along an edge is a fiddle. The corner arc follows the display’s own rounding.",
 
-  "docs.decisions.twofingerQ":
-    "Why are two-finger gestures no longer assignable?",
+  "docs.decisions.twofingerQ": "Why are two-finger gestures no longer assignable?",
   "docs.decisions.twofingerA":
     "Drag to scroll, pinch to zoom, tap to right-click are what a hand already expects from a trackpad. A phone that answers them differently reads as broken rather than as configured. Three and four fingers stay assignable.",
 
-  "docs.decisions.vigemQ":
-    "Why does the gamepad need a driver you install yourself?",
+  "docs.decisions.vigemQ": "Why does the gamepad need a driver you install yourself?",
   "docs.decisions.vigemA":
     "Windows has no way for a user-mode program to present a controller. A game that reads XInput reads a device on the bus, so producing one means a kernel driver, and ViGEmBus is the signed one that already exists. Edgepad references its client library, talks to the driver if it is there, and falls back to sending keyboard keys if it is not, which is the state most laptops are in, and the laptop says which state it is in rather than letting the pad fail silently.",
   "docs.decisions.vigemR":
     "Shipping or installing the driver from Edgepad: a self-contained exe that quietly installs a kernel driver is not something to do to somebody’s laptop, and the exe is not code-signed. Writing our own: an unsigned driver needs test-signing mode, which is the same reason a virtual Precision Touchpad was rejected. Staying with keys: a stick quantised to eight compass sectors cannot be analog, and a game that only reads controllers sees nothing at all.",
 
-  "docs.decisions.unistrokeQ":
-    "Why does a shape that matches nothing do nothing?",
+  "docs.decisions.unistrokeQ": "Why does a shape that matches nothing do nothing?",
   "docs.decisions.unistrokeA":
     "The matcher scores a stroke against every shape you drew and needs both a good enough score and a wide enough margin over the runner-up before it fires. Below either, nothing runs. The alternative is the nearest binding firing on a scrawl, which is worse than no answer: a wrong macro has already opened something.",
   "docs.decisions.unistrokeR":
@@ -89,13 +84,11 @@ const decisions = {
   "docs.decisions.layoutnamesA":
     "Saving a second layout as Elden Ring gives you Elden Ring 2. Overwriting would throw away an arrangement that cannot be got back, and refusing needs somewhere to print an error that a popup over a full-screen canvas does not have. Saving under a built-in name shadows that layout rather than adding a second row of the same name, so Edgepad’s own Xbox can always be got back and can never be renamed away.",
 
-  "docs.decisions.monogramQ":
-    "Why is the playing app a monogram rather than its icon?",
+  "docs.decisions.monogramQ": "Why is the playing app a monogram rather than its icon?",
   "docs.decisions.monogramA":
     "The laptop sends the app’s name as TEXT kind 1 and the phone draws its first letter in a ring. Sending the icon bitmap means much larger frames over RFCOMM, and Win32 and packaged apps keep their icons in different places. Player logos supplied as SVGs are drawn exactly as given.",
 
-  "docs.decisions.themeQ":
-    "Why does the theme use the system’s per-app night mode?",
+  "docs.decisions.themeQ": "Why does the theme use the system’s per-app night mode?",
   "docs.decisions.themeA":
     "UiModeManager.setApplicationNightMode is remembered by the system, so Edgepad stores no preference of its own for it. The surface is black on white or white on black; there is no accent colour in the product.",
 

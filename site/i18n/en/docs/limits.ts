@@ -31,8 +31,7 @@ const limits = {
   "docs.limits.vigemReconnectBody":
     "The driver is looked for once per connection and the answer kept, because the phone sends PAD_ATTACH whenever the gamepad screen opens and retrying an absent driver would be a probe and a log line per press. The cost is one reconnect after an install you are already watching.",
 
-  "docs.limits.layout2xTitle":
-    "A gamepad layout saved by 2.x is refused, not migrated",
+  "docs.limits.layout2xTitle": "A gamepad layout saved by 2.x is refused, not migrated",
   "docs.limits.layout2xBody":
     "A 2.x layout has no controller bindings in it to migrate, so migrating would be a lie; the first built-in layout, now a real controller, takes its place. Dragged positions are lost, once. The old single-layout key is still read once on update, so an arrangement already in the 3.0 encoding becomes the first entry in the library rather than being dropped with it.",
 
@@ -52,8 +51,7 @@ const limits = {
   "docs.limits.seekingBody":
     "Media position is read from Windows' system media transport controls and seeking uses TryChangePlaybackPositionAsync, which is dropped where the player does not allow it. Browsers vary by site.",
 
-  "docs.limits.backgroundTabTitle":
-    "A background browser tab keeps the browser’s name",
+  "docs.limits.backgroundTabTitle": "A background browser tab keeps the browser’s name",
   "docs.limits.backgroundTabBody":
     "Only the front tab titles the window, so a stream playing in a background tab is reported as the browser. A packaged app is matched by its own id instead.",
 
