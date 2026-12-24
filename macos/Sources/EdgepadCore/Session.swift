@@ -658,6 +658,7 @@ public final class Session {
         dispatcher.sending?.output = { [weak self] frame in self?.sendTransfer(frame) ?? false }
         dispatcher.sending?.backlog = { [weak self] in self?.bulk?.backlog ?? self?.transport.backlog ?? 0 }
         dispatcher.sending?.onBulkSocket = { [weak self] in self?.bulk != nil }
+        dispatcher.sending?.outputBulk = { [weak self] bytes in self?.bulk?.sendRaw(bytes) ?? false }
         dispatcher.padStatusReply = { [weak self] status in
             self?.send(.text(kind: TextKind.padStatus.rawValue, value: status))
         }

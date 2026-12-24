@@ -43,22 +43,23 @@ final class TransferThroughputTests: XCTestCase {
                 _ = sender.take(status: status, id: id, offset: offset)
             }
         }
-        var reader = FrameReader()
-        out.deliver = { bytes in
-            guard let plain = far.open(bytes), let frames = try? reader.append(plain) else {
-                return XCTFail("a record or a frame did not open")
-            }
-            for frame in frames {
+        let link = BulkLink(
+            address: "test", transport: Wire(),
+            onFrame: { frame in
                 switch frame {
                 case .xferBegin(let id, let size, let name): _ = receiver.take(begin: id, size: size, name: name)
                 case .xferChunk(let id, let offset, let data): _ = receiver.take(chunk: id, offset: offset, data: data)
                 case .xferEnd(let id, let sha256): _ = receiver.take(end: id, sha256: sha256)
                 default: break
                 }
-            }
+            }, onClosed: {})
+        out.deliver = { bytes in
+            guard let plain = far.open(bytes) else { return XCTFail("a record did not open") }
+            link.receive(plain)
         }
         sender.output = { frame in near.send(FrameCodec.encode(frame)) }
         sender.onBulkSocket = { true }
+        sender.outputBulk = { near.send($0) }
 
         var result: XferCode?
         let began = Date()
