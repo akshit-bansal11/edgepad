@@ -195,7 +195,9 @@ async function check(path, { search = false, copy = false, status = 200 } = {}) 
     await page.evaluate(`document.querySelector("dialog[open]").close()`);
   }
   if (copy) {
-    await page.evaluate(`document.querySelector('button[aria-label^="Copy "]').click()`);
+    await page.evaluate(
+      `document.querySelector('button[aria-label^="Copy "]').click()`,
+    );
     await page.until(
       "the copy button reporting a copy",
       `document.querySelector('button[aria-label^="Copy "]').parentElement
@@ -229,7 +231,9 @@ try {
   );
   await sleep(500);
   if (!errors.some((each) => each.text.startsWith("CSP violation: script-src"))) {
-    throw new Error("an unlisted inline script was not reported: the policy is not applied");
+    throw new Error(
+      "an unlisted inline script was not reported: the policy is not applied",
+    );
   }
   process.stdout.write("ok an unlisted inline script is refused\n");
 } finally {
