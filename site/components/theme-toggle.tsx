@@ -3,12 +3,13 @@
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
+import { fill } from "@/i18n/fill";
 
 /** The cycle order: follow the device, then light, then dark, then round again. */
 const CYCLE = [
-  { value: "system", label: "System", Icon: Monitor },
-  { value: "light", label: "Light", Icon: Sun },
-  { value: "dark", label: "Dark", Icon: Moon },
+  { value: "system", Icon: Monitor },
+  { value: "light", Icon: Sun },
+  { value: "dark", Icon: Moon },
 ] as const;
 
 /** Never notifies: the value flips once, when hydration swaps the snapshot. */
@@ -18,7 +19,11 @@ const subscribe = () => () => {};
  * One button that steps through the three themes. Its name states the current theme
  * and what a press does, so a screen reader hears both without a group to explore.
  */
-export function ThemeToggle() {
+export function ThemeToggle({
+  text,
+}: {
+  text: Record<"system" | "light" | "dark" | "title" | "label", string>;
+}) {
   const { theme, setTheme } = useTheme();
 
   // The server cannot know the chosen theme, so the real one is only shown after
@@ -42,8 +47,11 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={() => setTheme(next.value)}
-      aria-label={`Colour theme: ${current.label}. Switch to ${next.label}.`}
-      title={`Colour theme: ${current.label}`}
+      aria-label={fill(text.label, {
+        current: text[current.value],
+        next: text[next.value],
+      })}
+      title={fill(text.title, { current: text[current.value] })}
       className="press bg-faint text-foreground hover:text-primary grid size-11 place-items-center rounded-full transition-colors"
     >
       <Icon aria-hidden className="size-4" />

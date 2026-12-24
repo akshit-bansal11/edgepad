@@ -9,7 +9,7 @@ English is the source. Edgepad ships in 14 more languages on both apps: the Andr
 - Android lint, `MissingTranslation`, with warnings as errors.
 - The Windows satellite-completeness test in `windows/tests/Edgepad.Tests`: each culture's resx has exactly the neutral keys and the same `{n}` placeholders.
 
-Text that stays English: protocol, logs, error codes, registry and file names, the website, guide screenshots. On Android, strings that must not be translated carry `translatable="false"`.
+Text that stays English: protocol, logs, error codes, registry and file names, guide screenshots. On Android, strings that must not be translated carry `translatable="false"`.
 
 ### Where the files live
 
@@ -40,6 +40,15 @@ Text that stays English: protocol, logs, error codes, registry and file names, t
 2. Add the same key, in the same order, to all 14 language files.
 3. If an existing English string changes meaning, re-translate it in all 14, not just the key.
 4. If a new feature name appears, add it to the term list below.
+
+### The website
+
+getedgepad.com is translated too, into the same languages: the home page and the user documentation, at `/de`, `/pt-br`, `/zh-hans` and so on, with English at `/`. Version history, `/docs/developers` and `/planned` stay English. So far only the home page, header and footer have strings to translate; the documentation text is not in the dictionaries yet, and no language besides English is published.
+
+- English is `site/i18n/en/*.ts`; a language is `site/i18n/<url segment>/*.ts` with the same file names, each ending `satisfies Record<keyof typeof the English file, string>` (with `import type`, nothing imported at run time).
+- To publish one: add the files, list the dictionary in `site/i18n/dictionaries.ts`, add the code to `TRANSLATED` in `site/i18n/languages.ts`, then run `node scripts/i18n-check.mjs --stamp <code>` in `site/`.
+- CI runs `npm run i18n:check`: it fails on a missing key, different `{placeholders}`, or English changed since the stamp.
+- Unlike the apps, an English change does not have to ship with translations in the same change for a language that is not published yet; for a published one it does, because the check fails.
 
 ## 2. Fonts
 

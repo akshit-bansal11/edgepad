@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Reveal } from "@/components/ui/reveal";
+import common from "@/i18n/en/common";
 
 /**
  * One documented section. The `id` is the anchor the sidebar and the scroll-spy use,
@@ -88,10 +89,10 @@ export function Note({
   children: ReactNode;
 }) {
   return (
-    <aside className="bg-card shadow-card relative max-w-[72ch] overflow-hidden rounded-[var(--radius-card)] py-4 pr-5 pl-6">
+    <aside className="bg-card shadow-card relative max-w-[72ch] overflow-hidden rounded-[var(--radius-card)] py-4 ps-6 pe-5">
       <span
         aria-hidden
-        className="bg-primary absolute inset-y-3 left-2.5 w-1 rounded-full"
+        className="bg-primary absolute inset-y-3 start-2.5 w-1 rounded-full"
       />
       <p className="mb-1.5 text-[0.9375rem] font-bold">{label}</p>
       <div className="text-dim text-[0.9375rem] leading-relaxed">{children}</div>
@@ -102,9 +103,12 @@ export function Note({
 /** A link out of the site, in running text. Opens a new tab, and tells the new page nothing. */
 export function ExternalLink({
   href,
+  newTab = common["link.newTab"],
   children,
 }: {
   href: string;
+  /** The screen-reader warning, where the page is not in English. */
+  newTab?: string;
   children: ReactNode;
 }) {
   return (
@@ -115,7 +119,7 @@ export function ExternalLink({
       className="text-primary decoration-primary/40 hover:decoration-primary rounded-sm font-bold underline underline-offset-4"
     >
       {children}
-      <span className="sr-only"> (opens in a new tab)</span>
+      <span className="sr-only"> {newTab}</span>
     </a>
   );
 }

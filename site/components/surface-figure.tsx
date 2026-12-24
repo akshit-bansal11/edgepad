@@ -220,13 +220,13 @@ const RULER_LEN = 176;
 /** Corners clockwise from top left: 0 TL, 1 TR, 2 BR, 3 BL. */
 const DIALS: {
   corner: number;
-  label: string;
+  label: "volume" | "brightness" | "scrub" | "zoom";
   value?: string;
   dial: ReturnType<typeof ruler>;
 }[] = [
   {
     corner: 0,
-    label: "VOL",
+    label: "volume",
     value: "23",
     dial: ruler(PER, 0, {
       offset: 0.23 * RULER_LEN,
@@ -237,7 +237,7 @@ const DIALS: {
   },
   {
     corner: 1,
-    label: "BRI",
+    label: "brightness",
     value: "100",
     dial: ruler(PER, 1, {
       offset: RULER_LEN,
@@ -248,13 +248,13 @@ const DIALS: {
   },
   {
     corner: 2,
-    label: "SCRUB",
+    label: "scrub",
     value: "2:04",
     dial: ruler(PER, 2, { offset: 4, before: 150, after: 150 }),
   },
   {
     corner: 3,
-    label: "ZOOM",
+    label: "zoom",
     dial: ruler(PER, 3, {
       offset: 0.5 * RULER_LEN,
       before: 150,
@@ -271,16 +271,25 @@ const TOP_BUTTONS = [
 ];
 const GRID = 35;
 
-export function SurfaceFigure({ className }: { className?: string }) {
+export function SurfaceFigure({
+  className,
+  text,
+}: {
+  className?: string;
+  text: Record<
+    "label" | "title" | "volume" | "brightness" | "scrub" | "zoom" | "trackpad",
+    string
+  >;
+}) {
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
       className={className}
       role="img"
-      aria-label="The phone’s control surface: a dial wrapping each of the four corners, three buttons along the top, the media pieces in the middle, and the trackpad filling everything else."
+      aria-label={text.label}
       fill="none"
     >
-      <title>The phone&apos;s control surface</title>
+      <title>{text.title}</title>
 
       <defs>
         <clipPath id="surface-screen">
@@ -342,7 +351,7 @@ export function SurfaceFigure({ className }: { className?: string }) {
             fontWeight={700}
             letterSpacing="0.06em"
           >
-            {label}
+            {text[label]}
           </text>
           {value ? (
             <text
@@ -442,7 +451,7 @@ export function SurfaceFigure({ className }: { className?: string }) {
         fontSize={15}
         fontWeight={700}
       >
-        Trackpad
+        {text.trackpad}
       </text>
       <path
         d={`M 116 ${H - 190} C 180 ${H - 250}, 240 ${H - 110}, ${W - 150} ${H - 40}`}

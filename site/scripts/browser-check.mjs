@@ -223,6 +223,22 @@ try {
   await check("/planned");
   await check("/no-such-page", { status: 404 });
 
+  // The test-only language build (EDGEPAD_I18N_TEST="ar,pl"): each route serves, under the same policy,
+  // says which language and direction it is, and offers the language menu.
+  for (const code of process.env.EDGEPAD_I18N_TEST?.split(",") ?? []) {
+    for (const path of [`/${code}`, `/${code}/docs`]) {
+      await check(path);
+      const html = await (await fetch(origin + path)).text();
+      const dir = code === "ar" ? "rtl" : "ltr";
+      if (!html.includes(`<html lang="${code}" dir="${dir}"`)) {
+        throw new Error(`${path}: <html> does not say lang="${code}" dir="${dir}"`);
+      }
+      if (!html.includes(`hrefLang="x-default"`) || !html.includes("<details")) {
+        throw new Error(`${path}: no hreflang alternates or no language menu`);
+      }
+    }
+  }
+
   // The check checks itself: an inline script the policy does not list must be reported.
   const page = await open("/");
   await page.until("loading", `document.readyState === "complete"`);
