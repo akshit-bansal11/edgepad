@@ -968,7 +968,6 @@ class MainActivity :
                 Screen.MACROS,
                 Screen.CAPTURE,
                 Screen.DISPLAY,
-                Screen.WEBCAM,
                 Screen.SYSTEM,
                 Screen.DEVELOPER,
                 Screen.POWER,

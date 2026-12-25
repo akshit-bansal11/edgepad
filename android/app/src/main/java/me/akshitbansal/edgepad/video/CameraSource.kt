@@ -2,14 +2,17 @@ package me.akshitbansal.edgepad.video
 
 import android.app.KeyguardManager
 import android.content.Context
+import android.hardware.display.DisplayManager
 import android.media.AudioManager
 import android.opengl.EGLSurface
 import android.util.Log
 import android.util.Size
+import android.view.Display
 import android.view.Surface
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.Preview
 import androidx.camera.core.SurfaceRequest
+import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
 import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
@@ -30,6 +33,7 @@ private const val TICK_MS = 500L
 
 /** This many looks without a new picture, three seconds: the camera has gone to someone else or never came. */
 private const val SILENT_TICKS = 6
+private const val QUARTER = 90
 
 /**
  * This phone's camera, sent to one laptop: the camera, the GPU that turns its picture upright, and [MediaSender]. It
@@ -44,7 +48,6 @@ class CameraSource(
     socket: MediaSocket,
     private val preview: Surface,
     private var front: Boolean,
-    private val previewTurn: Int,
     @Volatile private var turn: Int,
     private val alive: () -> Boolean,
     private val onLive: () -> Unit,
@@ -67,6 +70,9 @@ class CameraSource(
     private var sensor = 90
     private var facingFront = front
 
+    /** How the page is turned, which a flip from one landscape to the other changes without a word. */
+    @Volatile private var previewTurn = pageTurn()
+
     @Volatile private var pictures = 0
 
     // The main thread's.
@@ -82,6 +88,7 @@ class CameraSource(
             override fun run() {
                 val mode = context.getSystemService(AudioManager::class.java)?.mode
                 val now = pictures
+                previewTurn = pageTurn()
                 silent = if (now == seen && owner != null) silent + 1 else 0
                 seen = now
                 when {
@@ -160,7 +167,8 @@ class CameraSource(
         } catch (e: IllegalStateException) {
             Log.w(TAG, "The picture cannot be drawn", e)
         }
-        if (toEncoder == null) {
+        // No preview, nothing sent.
+        if (onScreen == null || toEncoder == null) {
             over(MediaWire.STATE_FAILED, R.string.webcam_unavailable)
             return false
         }
@@ -202,6 +210,11 @@ class CameraSource(
         }
     }
 
+    private fun pageTurn(): Int {
+        val page = context.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
+        return (page?.rotation ?: Surface.ROTATION_0) * QUARTER
+    }
+
     private fun openCamera() {
         val stand = Stand()
         owner = stand
@@ -214,12 +227,17 @@ class CameraSource(
                 try {
                     val cameras = future.get()
                     provider = cameras
+                    val wide = AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY
                     val wanted =
                         ResolutionStrategy(
                             Size(LONG_EDGE, SHORT_EDGE),
                             ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER,
                         )
-                    val chosen = ResolutionSelector.Builder().setResolutionStrategy(wanted).build()
+                    val chosen = ResolutionSelector
+                            .Builder()
+                            .setAspectRatioStrategy(wide)
+                            .setResolutionStrategy(wanted)
+                            .build()
                     val picture = Preview.Builder().setResolutionSelector(chosen).build()
                     use = picture
                     stand.run(Lifecycle.State.STARTED)
@@ -259,8 +277,11 @@ class CameraSource(
                 }
                 width = asked.width
                 height = asked.height
-                val surface = drawing.newInput(width, height, handler, ::picture)
-                request.provideSurface(surface, context.mainExecutor) {}
+                val made = drawing.newInput(width, height, handler, ::picture)
+                // Released only once CameraX has let go of it, even if that is after the drawing ended.
+                request.provideSurface(made.surface, context.mainExecutor) {
+                    if (!handler.post { gl?.forget(made) ?: made.close() }) made.close()
+                }
                 refit()
             }
         if (!posted) request.willNotProvideSurface()
@@ -277,6 +298,11 @@ class CameraSource(
     /** What CameraX binds to: the stand-in lifecycle of one open of the camera. */
     private class Stand : LifecycleOwner {
         private val registry = LifecycleRegistry(this)
+
+        // Closed before CameraX is ready it goes straight to DESTROYED, which only a created one may.
+        init {
+            registry.currentState = Lifecycle.State.CREATED
+        }
 
         override val lifecycle: Lifecycle get() = registry
 

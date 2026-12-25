@@ -29,6 +29,19 @@ private const val FLOAT_BYTES = 4
 /** EGL_RECORDABLE_ANDROID: a surface an encoder reads. */
 private const val RECORDABLE = 0x3142
 
+/** One surface for the camera. CameraX keeps it until it says so, which may be after the drawing has ended. */
+class Input(
+    val texture: Int,
+    val source: SurfaceTexture,
+) {
+    val surface = Surface(source)
+
+    fun close() {
+        surface.release()
+        source.release()
+    }
+}
+
 /**
  * Draws the camera's newest picture, turned upright, onto the preview and onto the encoder, on the GPU: no picture is
  * ever copied into the app. Made, used and released on one thread.
@@ -41,9 +54,7 @@ class CameraGl {
     private val context: android.opengl.EGLContext
     private val idle: EGLSurface
     private val program: Int
-    private var texture = 0
-    private var input: SurfaceTexture? = null
-    private var inputSurface: Surface? = null
+    private var input: Input? = null
     private val camera = FloatArray(MATRIX)
     private val transform = FloatArray(MATRIX)
     private val quad =
@@ -98,24 +109,29 @@ class CameraGl {
         height: Int,
         handler: Handler,
         onPicture: () -> Unit,
-    ): Surface {
-        endInput()
+    ): Input {
         val name = IntArray(1)
         GLES20.glGenTextures(1, name, 0)
-        texture = name[0]
+        val texture = name[0]
         GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, texture)
         GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR)
         GLES20.glTexParameteri(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
         val source = SurfaceTexture(texture)
         source.setDefaultBufferSize(width, height)
         source.setOnFrameAvailableListener({ onPicture() }, handler)
-        input = source
-        return Surface(source).also { inputSurface = it }
+        return Input(texture, source).also { input = it }
+    }
+
+    /** CameraX is done with [old]. */
+    fun forget(old: Input) {
+        if (input === old) input = null
+        GLES20.glDeleteTextures(1, intArrayOf(old.texture), 0)
+        old.close()
     }
 
     /** Takes the newest picture from the camera; false when there is no camera surface to take it from. */
     fun latch(): Boolean {
-        val source = input ?: return false
+        val source = input?.source ?: return false
         source.updateTexImage()
         source.getTransformMatrix(camera)
         return true
@@ -152,21 +168,18 @@ class CameraGl {
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
         GLES20.glViewport((wide - across) / 2, (high - down) / 2, across, down)
 
-        // Applied to a corner from the bottom up: turned back, flipped, then the camera's own transform.
-        camera.copyInto(transform)
-        Matrix.translateM(transform, 0, HALF, HALF, 0f)
-        if (front) Matrix.scaleM(transform, 0, -1f, 1f, 1f)
-        Matrix.rotateM(transform, 0, -turn.toFloat(), 0f, 0f, 1f)
-        Matrix.translateM(transform, 0, -HALF, -HALF, 0f)
+        // A corner goes through the turn first, then through the camera's own transform.
+        Matrix.multiplyMM(transform, 0, camera, 0, turnMatrix(turn, front), 0)
 
+        val picture = input ?: return
         GLES20.glUseProgram(program)
-        GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, texture)
+        GLES20.glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, picture.texture)
         val position = GLES20.glGetAttribLocation(program, "position")
         GLES20.glEnableVertexAttribArray(position)
         GLES20.glVertexAttribPointer(position, 2, GLES20.GL_FLOAT, false, 0, quad)
         GLES20.glUniformMatrix4fv(GLES20.glGetUniformLocation(program, "transform"), 1, false, transform, 0)
         GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, CORNERS)
-        EGLExt.eglPresentationTimeANDROID(display, target, input?.timestamp ?: 0L)
+        EGLExt.eglPresentationTimeANDROID(display, target, picture.source.timestamp)
         EGL14.eglSwapBuffers(display, target)
     }
 
@@ -176,19 +189,9 @@ class CameraGl {
     }
 
     fun release() {
-        endInput()
         EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
         EGL14.eglDestroySurface(display, idle)
         EGL14.eglDestroyContext(display, context)
-    }
-
-    private fun endInput() {
-        inputSurface?.release()
-        inputSurface = null
-        input?.release()
-        input = null
-        if (texture != 0) GLES20.glDeleteTextures(1, intArrayOf(texture), 0)
-        texture = 0
     }
 
     private fun shader(
@@ -199,9 +202,5 @@ class CameraGl {
         GLES20.glShaderSource(made, source)
         GLES20.glCompileShader(made)
         return made
-    }
-
-    private companion object {
-        const val HALF = 0.5f
     }
 }

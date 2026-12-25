@@ -164,8 +164,7 @@ class WebcamScreen(
             return
         }
         val held = picture.display?.rotation ?: Surface.ROTATION_0
-        val shown = held * QUARTER
-        turn = shown
+        turn = held * QUARTER
         turns.enable()
         source =
             CameraSource(
@@ -173,7 +172,6 @@ class WebcamScreen(
                 socket,
                 preview,
                 front,
-                shown,
                 turn,
                 alive,
                 onLive = {
