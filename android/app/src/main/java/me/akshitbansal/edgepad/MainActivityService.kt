@@ -28,6 +28,7 @@ import me.akshitbansal.edgepad.protocol.BlobKind
 import me.akshitbansal.edgepad.protocol.ControlId
 import me.akshitbansal.edgepad.protocol.Feature
 import me.akshitbansal.edgepad.video.CameraConsent
+import me.akshitbansal.edgepad.video.RemoteStreams
 import me.akshitbansal.edgepad.widget.OverlayWidgetHub
 import android.provider.Settings as SystemSettings
 
@@ -86,7 +87,7 @@ private fun MainActivity.cameraWanted(): Boolean =
 
 private fun MainActivity.syncLinkService() {
     val notice =
-        if (settings.stayConnected) linkNotice(manager.laptops, manager.selected, settings.clipboardSync) else null
+        if (settings.stayConnected || RemoteStreams.asks.holdsLink) linkNotice(manager.laptops, manager.selected, settings.clipboardSync) else null
     if (notice == null) {
         if (!serviceUp) return
         serviceUp = false

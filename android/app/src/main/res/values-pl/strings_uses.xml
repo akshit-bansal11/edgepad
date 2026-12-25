@@ -145,4 +145,6 @@
   </string-array>
   <string name="uses_perm_cameraservice_title">Aparat w tle</string>
   <string name="uses_perm_cameraservice_body">Pozwala dozwolonemu przez Ciebie laptopowi używać aparatu, gdy Edgepad jest zminimalizowany. Gdy aparat działa, widać powiadomienie. Android nie pyta.</string>
+  <string name="uses_perm_wake_title">Krótkie wybudzenie</string>
+  <string name="uses_perm_wake_body">Utrzymuje telefon wybudzony do dziesięciu sekund, gdy połączenie zerwie się podczas użycia aparatu przez laptop, aby połączyć się ponownie. Android nie pyta.</string>
 </resources>

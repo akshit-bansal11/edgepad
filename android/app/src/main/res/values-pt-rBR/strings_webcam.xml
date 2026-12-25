@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_webcam">Webcam</string>
   <string name="webcam_preview">Câmera deste telefone</string>
   <string name="webcam_switch">Trocar de câmera</string>
   <string name="webcam_no_permission">O Edgepad precisa da permissão de câmera para enviar a imagem</string>
   <string name="webcam_unavailable">A câmera não está disponível</string>
   <string name="webcam_call">Parado por causa de uma chamada</string>
   <string name="webcam_no_encoder">Este telefone não consegue codificar vídeo</string>
-  <string name="webcam_uses_body">Para Ler QR, para ler o código que o notebook mostra ao parear, e para Webcam, para enviar a imagem ao notebook enquanto essa página está aberta. Nada é gravado nem salvo, e o Android pergunta antes.</string>
+  <string name="webcam_uses_body">Para Ler QR, ler o código que um notebook mostra ao parear, e para um notebook autorizado, enviar a imagem enquanto ele usa a câmera. Nada é gravado ou salvo, e o Android pergunta antes.</string>
     <string name="camera_ask_title">Permitir que %1$s ligue a câmera deste celular?</string>
     <string name="camera_allow">Permitir</string>
     <string name="camera_deny">Não permitir</string>
@@ -21,4 +20,10 @@
     <string name="screen_ask_title">Mostrar a tela deste celular em %1$s?</string>
     <string name="screen_show">Mostrar</string>
     <string name="screen_dont_show">Não mostrar</string>
+    <string name="display_screen_tab">Tela</string>
+    <string name="display_camera_tab">Câmera</string>
+    <string name="camera_remote_off">Desligada no notebook. Ligue no Edgepad do notebook, em Câmera.</string>
+    <string name="camera_remote_busy">A câmera do notebook está em uso</string>
+    <string name="camera_remote_none">O notebook não tem câmera</string>
+    <string name="camera_remote_denied">O Windows bloqueia a câmera. Permita nas configurações de privacidade da câmera do notebook.</string>
 </resources>

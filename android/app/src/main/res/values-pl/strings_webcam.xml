@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_webcam">Kamera internetowa</string>
   <string name="webcam_preview">Aparat tego telefonu</string>
   <string name="webcam_switch">Przełącz aparat</string>
   <string name="webcam_no_permission">Edgepad potrzebuje dostępu do aparatu, aby wysyłać obraz</string>
   <string name="webcam_unavailable">Aparat jest niedostępny</string>
   <string name="webcam_call">Zatrzymano z powodu połączenia</string>
   <string name="webcam_no_encoder">Ten telefon nie może kodować wideo</string>
-  <string name="webcam_uses_body">Do skanowania QR, aby odczytać kod pokazywany przez laptopa przy parowaniu, oraz do kamery internetowej, aby wysyłać obraz na laptopa, dopóki ta strona jest otwarta. Nic nie jest nagrywane ani zapisywane, a Android najpierw pyta.</string>
+  <string name="webcam_uses_body">Do skanowania QR, aby odczytać kod pokazywany przez laptop przy parowaniu, oraz dla dozwolonego laptopa, aby wysyłać mu obraz, gdy używa aparatu. Nic nie jest nagrywane ani zapisywane, a Android najpierw pyta.</string>
     <string name="camera_ask_title">Pozwolić %1$s włączyć aparat w tym telefonie?</string>
     <string name="camera_allow">Zezwól</string>
     <string name="camera_deny">Nie zezwalaj</string>
@@ -21,4 +20,10 @@
     <string name="screen_ask_title">Pokazać ekran tego telefonu na %1$s?</string>
     <string name="screen_show">Pokaż</string>
     <string name="screen_dont_show">Nie pokazuj</string>
+    <string name="display_screen_tab">Ekran</string>
+    <string name="display_camera_tab">Aparat</string>
+    <string name="camera_remote_off">Wyłączony na laptopie. Włącz go w Edgepad na laptopie, Kamera.</string>
+    <string name="camera_remote_busy">Kamera laptopa jest używana</string>
+    <string name="camera_remote_none">Laptop nie ma kamery</string>
+    <string name="camera_remote_denied">Windows blokuje kamerę. Zezwól na nią w ustawieniach prywatności kamery na laptopie.</string>
 </resources>

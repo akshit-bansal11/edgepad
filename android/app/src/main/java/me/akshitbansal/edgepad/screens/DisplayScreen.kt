@@ -49,7 +49,33 @@ internal fun pageIsBehind(
     shares: Boolean,
     canWatch: Boolean,
     canShare: Boolean,
-): Boolean = (canWatch && !watches) || (canShare && !shares)
+    films: Boolean = false,
+    canFilm: Boolean = false,
+): Boolean = (canWatch && !watches) || (canShare && !shares) || (canFilm && !films)
+
+/** The note for a STATE code, or null for live; [camera] is the view of the laptop's camera. */
+internal fun stateLine(
+    code: Int,
+    camera: Boolean,
+): Int? =
+    when {
+        code == MediaWire.STATE_LIVE -> null
+        code == MediaWire.STATE_BLOCKED -> R.string.display_locked
+        code == MediaWire.STATE_NO_ENCODER -> R.string.display_no_encoder
+        code == MediaWire.STATE_STOPPED -> if (camera) R.string.camera_remote_off else R.string.display_stopped
+        code == MediaWire.STATE_BUSY -> if (camera) R.string.camera_remote_busy else R.string.display_busy
+        code == MediaWire.STATE_NO_CAMERA && camera -> R.string.camera_remote_none
+        code == MediaWire.STATE_DENIED && camera -> R.string.camera_remote_denied
+        else -> R.string.display_lost
+    }
+
+/** Whether the laptop closes after [code]. Live and locked pass by themselves. */
+internal fun isLastWord(
+    code: Int,
+    camera: Boolean,
+): Boolean =
+    code in MediaWire.STATE_NO_ENCODER..MediaWire.STATE_FAILED ||
+        (camera && (code == MediaWire.STATE_NO_CAMERA || code == MediaWire.STATE_DENIED))
 
 private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
 private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
@@ -81,6 +107,8 @@ private const val POSTED_WAIT_S = 5L
 class DisplayScreen(
     private val ui: Ui,
     private val connect: (() -> MediaSocket?)?,
+    /** The laptop's own camera, watched in the same view with no touch; null when the laptop does not offer it. */
+    private val camera: (() -> MediaSocket?)?,
     private val onShare: (() -> Unit)?,
     private val reason: () -> UnavailableReason?,
     private val heldBack: KMutableProperty0<Boolean>,
@@ -90,6 +118,10 @@ class DisplayScreen(
     /** Whether this page was built able to watch the laptop, and to show this phone on it. */
     val watches: Boolean get() = connect != null
     val shares: Boolean get() = onShare != null
+    val films: Boolean get() = camera != null
+
+    /** The camera is the one looked at, not the screen. */
+    private var lens = connect == null && camera != null
 
     private val main = Handler(Looper.getMainLooper())
     private var session: Session? = null
@@ -133,8 +165,10 @@ class DisplayScreen(
         }
     private val retry =
         ui.button(ui.string(R.string.retry_now), Ui.Style.FILLED) {
-            mirrored = false
-            heldBack.set(false)
+            if (!lens) {
+                mirrored = false
+                heldBack.set(false)
+            }
             stop()
             start()
         }
@@ -165,8 +199,8 @@ class DisplayScreen(
 
     private val label =
         Runnable {
-            share?.visibility = if (ShareService.running) View.GONE else View.VISIBLE
-            unshare?.visibility = if (ShareService.running) View.VISIBLE else View.GONE
+            share?.visibility = if (lens || ShareService.running) View.GONE else View.VISIBLE
+            unshare?.visibility = if (!lens && ShareService.running) View.VISIBLE else View.GONE
             quiet()
         }
 
@@ -198,6 +232,17 @@ class DisplayScreen(
                     setMargins(corner, corner, corner, corner)
                 },
             )
+            if (connect != null && camera != null) {
+                val names = listOf(ui.string(R.string.display_screen_tab), ui.string(R.string.display_camera_tab))
+                val choice = ui.segmented(names, 0) { look(it == 1) }
+                choice.background = ui.rounded(BACKING, Space.CARD_RADIUS)
+                addView(
+                    choice,
+                    FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
+                        setMargins(corner, corner, corner, corner)
+                    },
+                )
+            }
             addOnAttachStateChangeListener(
                 object : View.OnAttachStateChangeListener {
                     override fun onViewAttachedToWindow(v: View) {
@@ -248,18 +293,27 @@ class DisplayScreen(
         )
     }
 
+    private fun look(atCamera: Boolean) {
+        if (atCamera == lens) return
+        stop()
+        lens = atCamera
+        show(R.string.display_connecting)
+        label.run()
+        start()
+    }
+
     /** Opens the view; nothing to do while one is open. */
     fun start() {
-        val make = connect
+        val make = if (lens) camera else connect
         if (make == null) {
             note.visibility = View.GONE
             return
         }
-        if (heldBack.get()) {
+        if (!lens && heldBack.get()) {
             show(R.string.display_stopped, again = true)
             return
         }
-        if (session != null || mirrored || ShareService.running) {
+        if (session != null || (!lens && (mirrored || ShareService.running))) {
             quiet()
             return
         }
@@ -269,7 +323,7 @@ class DisplayScreen(
             show(R.string.display_lost, again = true)
             return
         }
-        session = Session(socket).also { it.open(surface) }
+        session = Session(socket, lens).also { it.open(surface) }
     }
 
     /** Lets go of a held button, closes the socket and ends both threads. */
@@ -319,8 +373,10 @@ class DisplayScreen(
 
     /** The laptop failed: its own reason for not sending its screen says more than "lost", once it has named one. */
     private fun failed() {
-        if (mirrored) return
+        if (mirrored && !lens) return
         show(R.string.display_lost, again = true)
+        // The laptop's named reason is about its screen.
+        if (lens) return
         reasonTries = REASON_TRIES
         sayWhy()
     }
@@ -336,7 +392,8 @@ class DisplayScreen(
 
     /** While this phone is being sent the laptop is not watched, or each would film the other. */
     private fun quiet() {
-        if (connect == null) return
+        // Only the screen would film itself: the camera is watched whatever the phone shows.
+        if (connect == null || lens) return
         if (ShareService.running) {
             mirrored = true
             stop()
@@ -383,7 +440,8 @@ class DisplayScreen(
             pane.removeCallbacks(longPress)
             touch.cancel()
         }
-        if (!live) return
+        // Nothing to point at in a camera picture.
+        if (!live || lens) return
         val at = event.actionIndex
         when (action) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
@@ -410,6 +468,7 @@ class DisplayScreen(
      */
     private inner class Session(
         private val socket: MediaSocket,
+        private val filming: Boolean,
     ) {
         private val video = HandlerThread("edgepad-video").apply { start() }
         private val handler = Handler(video.looper)
@@ -557,27 +616,16 @@ class DisplayScreen(
 
         private fun state(code: Int) {
             // Live again says nothing: the note from before stays until a new picture is drawn.
-            val line =
-                when (code) {
-                    MediaWire.STATE_LIVE -> null
-                    MediaWire.STATE_BLOCKED -> R.string.display_locked
-                    MediaWire.STATE_NO_ENCODER -> R.string.display_no_encoder
-                    MediaWire.STATE_STOPPED -> R.string.display_stopped
-                    MediaWire.STATE_BUSY -> R.string.display_busy
-                    else -> R.string.display_lost
-                }
+            val line = stateLine(code, filming)
             // Locked passes by itself. The rest are the laptop's last word, a failure among them, which offers Try again.
-            val last =
-                code == MediaWire.STATE_NO_ENCODER || code == MediaWire.STATE_STOPPED ||
-                    code == MediaWire.STATE_BUSY || code == MediaWire.STATE_FAILED
-            if (last) ended = true
+            if (isLastWord(code, filming)) ended = true
             room()
             val newest = states.arrived(always = line != null)
             // Drawing is blocked first and the note said from there, so no "shown" from before can uncover it.
             handler.post {
                 if (newest()) {
                     decoder.block(line != null)
-                    if (code == MediaWire.STATE_STOPPED) {
+                    if (code == MediaWire.STATE_STOPPED && !filming) {
                         tell {
                             heldBack.set(true)
                             show(R.string.display_stopped, again = true)
@@ -587,7 +635,9 @@ class DisplayScreen(
                     } else if (code == MediaWire.STATE_BLOCKED) {
                         tell { showBlocked() }
                     } else if (line != null) {
-                        tell { show(line, again = line == R.string.display_lost) }
+                        // A camera can be switched on, freed or plugged in meanwhile, so it offers Try again too.
+                        val again = line == R.string.display_lost || (filming && code != MediaWire.STATE_NO_ENCODER)
+                        tell { show(line, again = again) }
                     }
                 }
                 posted.release()

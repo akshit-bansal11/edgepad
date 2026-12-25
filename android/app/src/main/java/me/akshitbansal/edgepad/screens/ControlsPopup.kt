@@ -198,7 +198,6 @@ class ControlsPopup(
         CAPTURE(R.string.controls_capture, StencilIcon.Kind.CAPTURE),
         ANNOTATE(R.string.controls_annotate, StencilIcon.Kind.ANNOTATE),
         DISPLAY(R.string.controls_displays, StencilIcon.Kind.DISPLAY),
-        WEBCAM(R.string.controls_webcam, StencilIcon.Kind.WEBCAM),
         CLIPBOARD(R.string.controls_clipboard, StencilIcon.Kind.CLIPBOARD),
 
         /** Stats: the System and Network pages. Its key stays "system", so a stored place is kept. */
@@ -601,9 +600,8 @@ class ControlsPopup(
             Target.ANNOTATE -> annotate
 
             // Either direction; the laptop names them on a network link only.
-            Target.DISPLAY -> Feature.SCREEN in features() || Feature.PHONE_SCREEN in features()
+            Target.DISPLAY -> DISPLAY_FEATURES.any { it in features() }
 
-            Target.WEBCAM -> Feature.CAMERA in features()
 
             // Any of the developer integrations.
             Target.DEVELOPER -> features().any { it in DEVELOPER_PAGES }
@@ -661,7 +659,6 @@ class ControlsPopup(
             Target.CAPTURE -> reasonText(reason[Feature.CAPTURE.token])
             Target.ANNOTATE -> reasonText(reason[Feature.ANNOTATE.token])
             Target.DISPLAY -> displayNote(reason[Feature.SCREEN.token])
-            Target.WEBCAM -> displayNote(reason[Feature.CAMERA.token])
             Target.DEVELOPER -> dashNote(reason[Feature.CLAUDE.token])
             else -> reasonText(null)
         }
@@ -679,6 +676,9 @@ internal fun tileDrawn(
     target: ControlsPopup.Target,
     developerMode: Boolean,
 ): Boolean = target != ControlsPopup.Target.DEVELOPER || developerMode
+
+/** What the Displays tile needs one of, either direction. */
+private val DISPLAY_FEATURES = setOf(Feature.SCREEN, Feature.PHONE_SCREEN, Feature.LAPTOP_CAMERA)
 
 /** What the Developer tile needs one of: a developer integration that is on and usable. */
 private val DEVELOPER_PAGES = setOf(Feature.CLAUDE, Feature.CODEX)

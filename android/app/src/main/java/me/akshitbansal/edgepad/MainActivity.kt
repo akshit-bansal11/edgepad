@@ -79,7 +79,6 @@ import me.akshitbansal.edgepad.screens.SheetRegistry
 import me.akshitbansal.edgepad.screens.SystemHub
 import me.akshitbansal.edgepad.screens.SystemScreen
 import me.akshitbansal.edgepad.screens.Ui
-import me.akshitbansal.edgepad.screens.WebcamScreen
 import me.akshitbansal.edgepad.screens.WhatsNewSheet
 import me.akshitbansal.edgepad.screens.XferCard
 import me.akshitbansal.edgepad.screens.hideBars
@@ -170,7 +169,6 @@ class MainActivity :
         CAPTURE,
         ANNOTATE,
         DISPLAY,
-        WEBCAM,
         PRESENTER,
         SYSTEM,
         DEVELOPER,
@@ -280,7 +278,6 @@ class MainActivity :
     /** The Bluetooth keyboard and mouse page while it is the screen: registered with the system only then. */
     internal var hidPage: HidScreen? = null
     internal var displayPage: DisplayScreen? = null
-    internal var webcamPage: WebcamScreen? = null
 
     /** The "Let this laptop turn on the camera?" question while it is up. */
     internal var consentDialog: AlertDialog? = null
@@ -475,7 +472,9 @@ class MainActivity :
     internal val linger =
         object : Runnable {
             override fun run() {
-                when (lingerAction(LinkHooks.sharing.get())) {
+                // A live camera holds the link as a share does; once it stops, the usual wait ends it.
+                val camera = if (RemoteStreams.asks.holdsLink) 1 else 0
+                when (lingerAction(LinkHooks.sharing.get() + camera)) {
                     LingerAction.WAIT -> handler.postDelayed(this, SHARE_RECHECK_MS)
                     LingerAction.CLOSE -> manager.closeAll(LaptopLink.Cause.ENDED, goodbye = false)
                 }
@@ -889,7 +888,6 @@ class MainActivity :
                 Screen.CAPTURE,
                 Screen.ANNOTATE,
                 Screen.DISPLAY,
-                Screen.WEBCAM,
                 Screen.PRESENTER,
                 Screen.OVERLAY_LAYOUT,
                 Screen.GAMEPAD_LAYOUT,
@@ -1000,7 +998,6 @@ class MainActivity :
                 Screen.CAPTURE,
                 Screen.ANNOTATE,
                 Screen.DISPLAY,
-                Screen.WEBCAM,
                 Screen.PRESENTER,
                 Screen.SYSTEM,
                 Screen.DEVELOPER,
@@ -1020,7 +1017,6 @@ class MainActivity :
         const val REQUEST_FOLDER = 8
         const val REQUEST_HID = 9
         const val REQUEST_DISCOVERABLE = 10
-        const val REQUEST_WEBCAM = 13
         const val REQUEST_REMOTE_CAMERA = 14
 
         /** Most files one pick queues. */

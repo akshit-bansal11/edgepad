@@ -117,6 +117,14 @@ class StreamAsks(
             block: () -> Unit,
         )
 
+        /** Keeps the processor up, display off too, for at most [ms]; [sleep] lets it go sooner. */
+        fun stayAwake(ms: Long)
+
+        fun sleep()
+
+        /** The camera came on or went off: what holds the link in the background follows. */
+        fun cameraChanged()
+
         fun report(
             id: String,
             text: String,
@@ -147,6 +155,16 @@ class StreamAsks(
 
     private val jobs = HashMap<StreamKind, Job>()
 
+    /** The camera is on, or waiting out a lost link: the link is kept off screen however Stay connected is set. */
+    val holdsLink: Boolean get() = camera()?.running == true
+
+    /** The lost link of [id] is being waited for: it is tried even with the display off. */
+    fun waitsFor(id: String): Boolean = camera()?.let { it.lost && it.peer.id == id } == true
+
+    /** The camera is on, or waiting out a lost link: the link is kept off screen however Stay connected is set. */
+    val holdsLink: Boolean get() = camera()?.running == true
+
+    /** [id]s
     // Random, so an answer left over from before the process restarted matches nothing.
     private var serial = Random.nextInt(FIRST_CODE, LAST_CODE)
 
@@ -345,6 +363,7 @@ class StreamAsks(
         if (job.state == state) return
         job.state = state
         if (job.tell) refuse(job.peer.id, job.kind, state)
+        if (job.kind == StreamKind.CAMERA && job.running) host.cameraChanged()
     }
 
     private fun refuse(
@@ -362,7 +381,9 @@ class StreamAsks(
         host.clearNotice(job.kind)
         if (job.kind == StreamKind.CAMERA) {
             if (job.consentUp) host.dismissConsent()
+            if (job.lost) host.sleep()
             host.closeCamera()
+            if (job.running) host.cameraChanged()
         } else {
             if (job.showUp) host.dismissShow()
             if (job.running) host.stopShare()
@@ -543,6 +564,7 @@ class StreamAsks(
         job.lost = true
         val loss = ++job.losses
         host.closeCamera()
+        host.stayAwake(LOST_MS)
         host.after(LOST_MS) {
             if (jobs[job.kind] === job && job.lost && job.losses == loss) end(job, StreamState.OFF, silent = true)
         }
@@ -559,6 +581,7 @@ class StreamAsks(
         }
         job.peer = now
         job.lost = false
+        host.sleep()
         job.state = null
         set(job, StreamState.STARTING)
         host.showCamera(now.name)

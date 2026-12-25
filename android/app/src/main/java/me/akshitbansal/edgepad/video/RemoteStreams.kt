@@ -18,11 +18,13 @@ import android.os.Looper
 import android.os.PowerManager
 import me.akshitbansal.edgepad.MainActivity
 import me.akshitbansal.edgepad.R
+import me.akshitbansal.edgepad.Settings
 import me.akshitbansal.edgepad.askCameraConsent
 import me.akshitbansal.edgepad.askCameraPermission
 import me.akshitbansal.edgepad.askCapture
 import me.akshitbansal.edgepad.askShowScreen
 import me.akshitbansal.edgepad.link.LaptopConnections
+import me.akshitbansal.edgepad.link.LaptopLink
 import me.akshitbansal.edgepad.link.LinkService
 import me.akshitbansal.edgepad.link.StreamAsks
 import me.akshitbansal.edgepad.link.streamPeer
@@ -31,6 +33,7 @@ import me.akshitbansal.edgepad.openAppIntent
 import me.akshitbansal.edgepad.protocol.StreamKind
 import me.akshitbansal.edgepad.protocol.StreamState
 import me.akshitbansal.edgepad.protocol.TextKind
+import me.akshitbansal.edgepad.syncService
 import java.lang.ref.WeakReference
 
 private const val STOP_CAMERA = "me.akshitbansal.edgepad.STOP_CAMERA"
@@ -90,6 +93,10 @@ object RemoteStreams : StreamAsks.Host {
     // Weakly: an object outlives every activity, and must hold none.
     private var held = WeakReference<Context>(null)
     private var front = WeakReference<MainActivity>(null)
+
+    /** The activity last on screen, which may still be there and keeps the service in step while it is away. */
+    private var last = WeakReference<MainActivity>(null)
+    private var awake: PowerManager.WakeLock? = null
     private val app: Context? get() = held.get()
     private val screen: MainActivity? get() = front.get()
     private var manager: LaptopConnections? = null
@@ -104,6 +111,7 @@ object RemoteStreams : StreamAsks.Host {
         held = WeakReference(activity.applicationContext)
         manager = links
         front = WeakReference(activity)
+        last = front
         asks.shown()
     }
 
@@ -180,6 +188,33 @@ object RemoteStreams : StreamAsks.Host {
         block: () -> Unit,
     ) {
         main.postDelayed(block, ms)
+    }
+
+    override fun stayAwake(ms: Long) {
+        val power = app?.getSystemService(PowerManager::class.java) ?: return
+        val lock = awake ?: power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "edgepad:camera")
+        lock.setReferenceCounted(false)
+        lock.acquire(ms)
+        awake = lock
+    }
+
+    override fun sleep() {
+        awake?.takeIf { it.isHeld }?.release()
+    }
+
+    // Posted: the controller is in the middle of its own change.
+    override fun cameraChanged() {
+        Handler(Looper.getMainLooper()).post(::holdLink)
+    }
+
+    private fun holdLink() {
+        val activity = last.get()
+        if (activity != null && !activity.isDestroyed) return activity.syncService()
+        // No activity left to do it: with Stay connected off nothing else would ever end the links kept for the camera.
+        val context = app ?: return
+        if (asks.holdsLink || Settings(context).stayConnected) return
+        manager?.closeAll(LaptopLink.Cause.ENDED, goodbye = false)
+        LinkService.stop(context)
     }
 
     override fun report(

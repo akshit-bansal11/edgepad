@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_webcam">Webcam</string>
   <string name="webcam_preview">Camera van deze telefoon</string>
   <string name="webcam_switch">Van camera wisselen</string>
   <string name="webcam_no_permission">Edgepad heeft toestemming voor de camera nodig om het beeld te sturen</string>
   <string name="webcam_unavailable">De camera is niet beschikbaar</string>
   <string name="webcam_call">Gestopt voor een oproep</string>
   <string name="webcam_no_encoder">Deze telefoon kan geen video coderen</string>
-  <string name="webcam_uses_body">Voor QR scannen, om de code te lezen die een laptop bij het koppelen toont, en voor Webcam, om het beeld naar je laptop te sturen zolang die pagina open is. Er wordt niets opgenomen of bewaard, en Android vraagt het eerst.</string>
+  <string name="webcam_uses_body">Voor QR scannen, om bij het koppelen de code op een laptop te lezen, en voor een laptop die je hebt toegestaan, om hem het beeld te sturen terwijl hij de camera gebruikt. Niets wordt opgenomen of bewaard, en Android vraagt het eerst.</string>
     <string name="camera_ask_title">%1$s de camera van deze telefoon laten aanzetten?</string>
     <string name="camera_allow">Toestaan</string>
     <string name="camera_deny">Niet toestaan</string>
@@ -21,4 +20,10 @@
     <string name="screen_ask_title">Scherm van deze telefoon op %1$s tonen?</string>
     <string name="screen_show">Tonen</string>
     <string name="screen_dont_show">Niet tonen</string>
+    <string name="display_screen_tab">Scherm</string>
+    <string name="display_camera_tab">Camera</string>
+    <string name="camera_remote_off">Uitgeschakeld op de laptop. Zet hem aan in Edgepad op de laptop, Camera.</string>
+    <string name="camera_remote_busy">De camera van de laptop is in gebruik</string>
+    <string name="camera_remote_none">De laptop heeft geen camera</string>
+    <string name="camera_remote_denied">Windows blokkeert de camera. Sta hem toe in de camera-privacy-instellingen van de laptop.</string>
 </resources>

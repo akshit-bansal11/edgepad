@@ -302,7 +302,7 @@ class LaptopConnections(
         stopRetry(laptop)
         if (laptop.link != null) return
         if (laptop.attempts >= MAX_ATTEMPTS) laptop.attempts = 0
-        if (retrying) open(laptop, laptop.target)
+        if (retrying(laptop)) open(laptop, laptop.target)
     }
 
     /** The reconnect screen left: no more attempts, and one in flight ends with no event. */
@@ -645,14 +645,18 @@ class LaptopConnections(
 
     private fun refreshRetries() {
         for (laptop in all) {
-            if (!retrying) stopRetry(laptop)
+            if (!retrying(laptop)) stopRetry(laptop)
             if (laptop.reconnecting) scheduleRetry(laptop, 0L)
         }
         syncWatch()
     }
 
-    /** Retries run on screen, or in the background while [keepAlive] holds the process. */
-    private val retrying: Boolean get() = (foreground || keepAlive) && screenOn
+    /**
+     * Retries run on screen, or in the background while [keepAlive] holds the process; and, display off too, for the
+     * few seconds a camera waits for its own laptop.
+     */
+    private fun retrying(laptop: Laptop): Boolean =
+        (foreground || keepAlive) && screenOn || asks?.waitsFor(laptop.id) == true
 
     private fun scheduleRetry(
         laptop: Laptop,
@@ -660,8 +664,8 @@ class LaptopConnections(
     ) {
         stopRetry(laptop)
         // A wait this phone chose for itself is finished even with Reconnect automatically off.
-        val wanted = reconnect || laptop.heldUntil != 0L
-        if (retrying && wanted && laptop.attempts < MAX_ATTEMPTS) attemptIn(laptop, delay)
+        val wanted = reconnect || laptop.heldUntil != 0L || asks?.waitsFor(laptop.id) == true
+        if (retrying(laptop) && wanted && laptop.attempts < MAX_ATTEMPTS) attemptIn(laptop, delay)
         // Also with the tries used up: a new network earns them again.
         syncWatch()
     }
@@ -678,7 +682,7 @@ class LaptopConnections(
 
     private fun attempt(laptop: Laptop) {
         laptop.retryTimer = null
-        if (!retrying || laptop.link != null) return
+        if (!retrying(laptop) || laptop.link != null) return
         val there = if (laptop.reconnecting) usable(laptop) else null
         if (there != null) {
             laptop.networks = laptop.networks.orEmpty() + there
@@ -705,7 +709,7 @@ class LaptopConnections(
             laptop.kind != Transport.BLUETOOTH &&
             laptop.target is Target.Network &&
             (reconnect || laptop.heldUntil != 0L) &&
-            retrying
+            retrying(laptop)
 
     private fun syncWatch() {
         val watched = networks ?: return

@@ -145,4 +145,6 @@
   </string-array>
   <string name="uses_perm_cameraservice_title">Kamera im Hintergrund</string>
   <string name="uses_perm_cameraservice_body">Ein von dir zugelassener Laptop darf die Kamera nutzen, während Edgepad minimiert ist. Solange sie läuft, steht eine Benachrichtigung da. Android fragt nicht.</string>
+  <string name="uses_perm_wake_title">Kurz wach bleiben</string>
+  <string name="uses_perm_wake_body">Hält das Handy bis zu zehn Sekunden wach, wenn die Verbindung abbricht, während ein Laptop die Kamera nutzt, damit es sich neu verbinden kann. Android fragt nicht.</string>
 </resources>

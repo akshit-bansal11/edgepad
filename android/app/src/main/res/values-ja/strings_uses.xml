@@ -145,4 +145,6 @@
   </string-array>
   <string name="uses_perm_cameraservice_title">バックグラウンドでのカメラ</string>
   <string name="uses_perm_cameraservice_body">許可したパソコンが、Edgepad の最小化中もカメラを使えるようにします。使用中は通知が表示されます。Android の確認はありません。</string>
+  <string name="uses_perm_wake_title">短時間の起動</string>
+  <string name="uses_perm_wake_body">パソコンがカメラを使用中に接続が切れた場合、再接続のために最大10秒間スマートフォンを起こしておきます。Android の確認はありません。</string>
 </resources>

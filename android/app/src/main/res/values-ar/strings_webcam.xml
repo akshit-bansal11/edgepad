@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_webcam">كاميرا الويب</string>
   <string name="webcam_preview">كاميرا هذا الهاتف</string>
   <string name="webcam_switch">تبديل الكاميرا</string>
   <string name="webcam_no_permission">يحتاج Edgepad إلى إذن الكاميرا لإرسال الصورة</string>
   <string name="webcam_unavailable">الكاميرا غير متاحة</string>
   <string name="webcam_call">توقّف بسبب مكالمة</string>
   <string name="webcam_no_encoder">لا يستطيع هذا الهاتف ترميز الفيديو</string>
-  <string name="webcam_uses_body">لمسح رمز QR، لقراءة الرمز الذي يعرضه الحاسوب عند الإقران، ولكاميرا الويب، لإرسال الصورة إلى حاسوبك ما دامت تلك الصفحة مفتوحة. لا يُسجَّل أو يُحفظ أي شيء، ويسأل Android أولاً.</string>
+  <string name="webcam_uses_body">لمسح QR، لقراءة الرمز الذي يعرضه الحاسوب المحمول عند الإقران، ولحاسوب محمول سمحت له، لإرسال الصورة إليه أثناء استخدامه للكاميرا. لا يُسجَّل شيء ولا يُحفظ، ويطلب Android الإذن أولًا.</string>
     <string name="camera_ask_title">السماح لـ %1$s بتشغيل كاميرا هذا الهاتف؟</string>
     <string name="camera_allow">سماح</string>
     <string name="camera_deny">عدم السماح</string>
@@ -21,4 +20,10 @@
     <string name="screen_ask_title">عرض شاشة هذا الهاتف على %1$s؟</string>
     <string name="screen_show">عرض</string>
     <string name="screen_dont_show">عدم العرض</string>
+    <string name="display_screen_tab">الشاشة</string>
+    <string name="display_camera_tab">الكاميرا</string>
+    <string name="camera_remote_off">متوقفة على الحاسوب المحمول. شغّلها من Edgepad على الحاسوب، الكاميرا.</string>
+    <string name="camera_remote_busy">كاميرا الحاسوب المحمول قيد الاستخدام</string>
+    <string name="camera_remote_none">لا توجد كاميرا في الحاسوب المحمول</string>
+    <string name="camera_remote_denied">يحظر Windows الكاميرا. اسمح بها من إعدادات خصوصية الكاميرا على الحاسوب.</string>
 </resources>

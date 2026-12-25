@@ -56,6 +56,7 @@ object DataUses {
                 R.string.uses_perm_cameraservice_title,
                 R.string.uses_perm_cameraservice_body,
             ),
+            Permission("WAKE_LOCK", R.string.uses_perm_wake_title, R.string.uses_perm_wake_body),
             Permission("POST_NOTIFICATIONS", R.string.uses_perm_notify_title, R.string.uses_perm_notify_body),
             Permission("SYSTEM_ALERT_WINDOW", R.string.uses_perm_overlay_title, R.string.uses_perm_overlay_body),
             Permission("VIBRATE", R.string.uses_perm_vibrate_title, R.string.uses_perm_vibrate_body),

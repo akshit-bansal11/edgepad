@@ -183,7 +183,17 @@ internal fun MainActivity.linkFrame(
     // The same for Displays, which a reconnect builds before the laptop has named anything.
     val named = frame is Frame.Text && frame.kind == TextKind.FEATURES.id
     val page = displayPage.takeIf { screen == Screen.DISPLAY && named }
-    if (page != null && pageIsBehind(page.watches, page.shares, Feature.SCREEN in state.features, canShare())) {
+    val behind =
+        page != null &&
+            pageIsBehind(
+                page.watches,
+                page.shares,
+                Feature.SCREEN in state.features,
+                canShare(),
+                page.films,
+                Feature.LAPTOP_CAMERA in state.features,
+            )
+    if (behind) {
         goTo(screen)
     }
     if (frame is Frame.Text && frame.kind == TextKind.UNAVAILABLE.id) displayPage?.reasonChanged()
