@@ -51,8 +51,7 @@ fn a_video_frame_is_taken_apart() {
     let expected = Frame::Video {
         stream: 3,
         key: true,
-        time_us: 7,
-        data: vec![9, 9],
+        payload,
     };
     assert_eq!(read, expected);
 }

@@ -8,6 +8,7 @@ use std::thread;
 use std::time::Duration;
 
 use crate::protocol::{page, read_frame, write_json, Frame, Message, PROTOCOL, TO_APP_CAP};
+use crate::video::{Gate, Verdict, VideoState, VideoUnit};
 use crate::{Command, Engine, EngineError, Snapshot, Update};
 
 const HANDSHAKE: Duration = Duration::from_secs(10);
@@ -23,6 +24,9 @@ pub enum Event {
         rtl: bool,
         table: BTreeMap<String, String>,
     },
+    Video(VideoState),
+    /// Units were dropped: the engine must be asked for a key frame.
+    Keyframe(u8),
     /// Quit, end of input or something that may not be sent: the app exits.
     Closed,
 }
@@ -31,7 +35,13 @@ pub struct PipeEngine {
     output: Mutex<Box<dyn Write + Send>>,
     shared: Mutex<Shared>,
     events: Sender<Event>,
+    /// One for the screen, one for the camera.
+    gates: Mutex<[Gate; 2]>,
+    videos: Sender<VideoUnit>,
 }
+
+/// What the app hears: events, and apart from them the pictures, so that neither waits for the other.
+pub type Started = (Arc<PipeEngine>, Receiver<Event>, Receiver<VideoUnit>);
 
 #[derive(Default)]
 struct Shared {
@@ -56,7 +66,7 @@ impl PipeEngine {
         input: impl Read + Send + 'static,
         output: impl Write + Send + 'static,
         version: &str,
-    ) -> (Arc<Self>, Receiver<Event>) {
+    ) -> Started {
         Self::start_with(input, output, version, HANDSHAKE)
     }
 
@@ -65,12 +75,15 @@ impl PipeEngine {
         output: impl Write + Send + 'static,
         version: &str,
         handshake: Duration,
-    ) -> (Arc<Self>, Receiver<Event>) {
+    ) -> Started {
         let (events, received) = channel();
+        let (videos, pictures) = channel();
         let engine = Arc::new(PipeEngine {
             output: Mutex::new(Box::new(output)),
             shared: Mutex::default(),
             events,
+            gates: Mutex::default(),
+            videos,
         });
         let (greeted, hello) = channel();
         let reader = Arc::clone(&engine);
@@ -85,7 +98,7 @@ impl PipeEngine {
                 watchdog.close();
             }
         });
-        (engine, received)
+        (engine, received, pictures)
     }
 
     fn shared(&self) -> MutexGuard<'_, Shared> {
@@ -98,6 +111,39 @@ impl PipeEngine {
         };
         let mut output = self.output.lock().unwrap_or_else(PoisonError::into_inner);
         write_json(&mut *output, &payload).is_ok()
+    }
+
+    fn gate<T>(&self, stream: u8, f: impl FnOnce(&mut Gate) -> T) -> Option<T> {
+        let mut gates = self.gates.lock().unwrap_or_else(PoisonError::into_inner);
+        match stream {
+            2 => Some(f(&mut gates[0])),
+            3 => Some(f(&mut gates[1])),
+            _ => None,
+        }
+    }
+
+    /// The page has taken a unit of this stream, so there is room for another.
+    pub fn video_taken(&self, stream: u8) {
+        self.gate(stream, Gate::taken);
+    }
+
+    /// A new page holds nothing and can only start at a key frame.
+    pub fn video_reset(&self) {
+        let mut gates = self.gates.lock().unwrap_or_else(PoisonError::into_inner);
+        *gates = Default::default();
+    }
+
+    fn picture(&self, stream: u8, key: bool, payload: Vec<u8>) {
+        match self.gate(stream, |gate| gate.offer(key)) {
+            // The app is gone when nobody receives, and then there is nothing to do.
+            Some(Verdict::Pass) => {
+                let _ = self.videos.send(VideoUnit { stream, payload });
+            }
+            Some(Verdict::Ask) => {
+                let _ = self.events.send(Event::Keyframe(stream));
+            }
+            Some(Verdict::Drop) | None => {}
+        }
     }
 
     fn close(&self) {
@@ -113,8 +159,11 @@ impl PipeEngine {
             loop {
                 match read_frame(&mut input, TO_APP_CAP) {
                     Ok(Frame::Json(payload)) => return serde_json::from_slice(&payload).ok(),
-                    // The pages show no pictures yet.
-                    Ok(Frame::Video { .. }) => {}
+                    Ok(Frame::Video {
+                        stream,
+                        key,
+                        payload,
+                    }) => self.picture(stream, key, payload),
                     Err(_) => return None,
                 }
             }
@@ -162,6 +211,12 @@ impl PipeEngine {
                     let mut shared = self.shared();
                     shared.state.apply(update.clone());
                     shared.publish(&update, &self.events);
+                }
+                Message::Video(video) => {
+                    if !video.valid() {
+                        return;
+                    }
+                    let _ = self.events.send(Event::Video(video));
                 }
                 Message::Strings { rtl, strings } => {
                     let _ = self.events.send(Event::Strings {

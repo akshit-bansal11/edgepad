@@ -2,9 +2,11 @@
 
 use std::sync::{Mutex, PoisonError};
 use std::thread;
+use std::time::Duration;
 
 use edgepad_core::{
-    action, mark_icon, menu, tooltip, Action, Command, Dots, Fault, Item, Snapshot, Switch, Theme,
+    action, mark_icon, menu, tooltip, Action, Command, Dots, Fault, Item, Snapshot, Stage, Switch,
+    Theme,
 };
 use tauri::image::Image;
 use tauri::menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
@@ -13,7 +15,7 @@ use tauri::{
     AppHandle, DragDropEvent, Manager, WebviewUrl, WebviewWindowBuilder, Window, WindowEvent, Wry,
 };
 
-use crate::{taskbar, App};
+use crate::{captures, taskbar, App};
 
 const TRAY: &str = "edgepad";
 const DARK: &[u8] = include_bytes!("../../../windows/src/Edgepad/Assets/tray-dark.ico");
@@ -88,7 +90,33 @@ fn dress(handle: &AppHandle) {
 
 pub fn window_event(window: &Window, event: &WindowEvent) {
     let app = window.state::<App>();
+    if let WindowEvent::CloseRequested { api, .. } = event {
+        if captures::recording(&app) {
+            api.prevent_close();
+            end_recording(window.clone());
+        }
+        return;
+    }
     if matches!(event, WindowEvent::Destroyed) {
+        let shown: Vec<u8> = {
+            let mut view = app.view();
+            view.video_link = None;
+            let shown = view
+                .videos
+                .values()
+                .filter(|v| v.state != Stage::Off)
+                .map(|v| v.stream)
+                .collect();
+            // The next page starts with nothing up, until the engine says otherwise.
+            view.videos.clear();
+            shown
+        };
+        app.video_reset();
+        for stream in shown {
+            app.run(Command::CloseVideo { stream });
+        }
+        // There is no page to tell if it fails.
+        let _ = captures::finish(&app);
         // A page that is gone cannot let go of what it held.
         app.run(Command::CloseSecurity);
         app.run(Command::ClosePairing);
@@ -110,6 +138,27 @@ pub fn window_event(window: &Window, event: &WindowEvent) {
         }
         _ => {}
     }
+}
+
+/// Lets the page write the end of its recording, then closes the window. A page that does not answer
+/// within three seconds is not waited for.
+fn end_recording(window: Window) {
+    window
+        .state::<App>()
+        .view()
+        .tell(serde_json::json!({ "key": "finish", "value": null }));
+    thread::spawn(move || {
+        let app = window.state::<App>();
+        for _ in 0..30 {
+            if !captures::recording(&app) {
+                break;
+            }
+            thread::sleep(Duration::from_millis(100));
+        }
+        let _ = captures::finish(&app);
+        // Unlike close, this asks nobody.
+        let _ = window.destroy();
+    });
 }
 
 pub fn create_tray(handle: &AppHandle) -> tauri::Result<()> {
