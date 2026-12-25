@@ -17,7 +17,7 @@ class ReasonTextTest {
         assertEquals(R.string.unavailable_off, reasonText(UnavailableReason.OFF))
         assertEquals(R.string.unavailable_no_tool, reasonText(UnavailableReason.NO_TOOL))
         assertEquals(R.string.unavailable_no_permission, reasonText(UnavailableReason.NO_PERMISSION))
-        assertEquals(R.string.display_asking, reasonText(UnavailableReason.ASKING))
+        assertEquals(R.string.display_locked, reasonText(UnavailableReason.ASKING))
         assertEquals(
             5,
             UnavailableReason.entries
