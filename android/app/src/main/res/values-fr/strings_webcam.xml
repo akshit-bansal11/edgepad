@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="controls_webcam">Webcam</string>
   <string name="webcam_preview">Caméra de ce téléphone</string>
   <string name="webcam_switch">Changer de caméra</string>
   <string name="webcam_no_permission">Edgepad a besoin de l’autorisation d’accès à la caméra pour envoyer l’image</string>
   <string name="webcam_unavailable">La caméra n’est pas disponible</string>
   <string name="webcam_call">Arrêté pour un appel</string>
   <string name="webcam_no_encoder">Ce téléphone ne peut pas encoder de vidéo</string>
-  <string name="webcam_uses_body">Pour Scanner le QR, afin de lire le code affiché par un ordinateur lors de l’association, et pour Webcam, afin d’envoyer l’image à votre ordinateur tant que cette page est ouverte. Rien n’est enregistré ni conservé, et Android demande d’abord.</string>
+  <string name="webcam_uses_body">Pour Scanner un QR, lire le code qu’un ordinateur affiche à l’association, et pour un ordinateur autorisé, lui envoyer l’image pendant qu’il utilise l’appareil photo. Rien n’est enregistré, et Android demande d’abord.</string>
     <string name="camera_ask_title">Autoriser %1$s à allumer l’appareil photo de ce téléphone ?</string>
     <string name="camera_allow">Autoriser</string>
     <string name="camera_deny">Ne pas autoriser</string>
@@ -21,4 +20,10 @@
     <string name="screen_ask_title">Afficher l’écran de ce téléphone sur %1$s ?</string>
     <string name="screen_show">Afficher</string>
     <string name="screen_dont_show">Ne pas afficher</string>
+    <string name="display_screen_tab">Écran</string>
+    <string name="display_camera_tab">Caméra</string>
+    <string name="camera_remote_off">Arrêtée sur l’ordinateur. Activez-la dans Edgepad sur l’ordinateur, Caméra, puis reconnectez ce téléphone.</string>
+    <string name="camera_remote_busy">La caméra de l’ordinateur est utilisée</string>
+    <string name="camera_remote_none">L’ordinateur n’a pas de caméra</string>
+    <string name="camera_remote_denied">Windows bloque la caméra. Autorisez-la dans la confidentialité de la caméra de l’ordinateur.</string>
 </resources>

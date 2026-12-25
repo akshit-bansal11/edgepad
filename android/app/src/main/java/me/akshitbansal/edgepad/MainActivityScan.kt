@@ -6,7 +6,6 @@ import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_CAMERA
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_HID
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_LOCAL_NETWORK
 import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_REMOTE_CAMERA
-import me.akshitbansal.edgepad.MainActivity.Companion.REQUEST_WEBCAM
 import me.akshitbansal.edgepad.MainActivity.Screen
 import me.akshitbansal.edgepad.link.LocalNetwork
 import me.akshitbansal.edgepad.link.TetherProbe
@@ -23,7 +22,6 @@ internal fun MainActivity.permissionsResult(
     grantResults: IntArray,
 ) {
     // Granted or refused, the page looks for itself; it asks only once.
-    if (requestCode == REQUEST_WEBCAM) webcamPage?.start()
     // Empty when the request was interrupted rather than answered.
     if (requestCode == REQUEST_REMOTE_CAMERA && grantResults.isNotEmpty()) {
         RemoteStreams.asks.permissionAnswered(grantResults.first() == PackageManager.PERMISSION_GRANTED)

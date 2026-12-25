@@ -145,4 +145,6 @@
   </string-array>
   <string name="uses_perm_cameraservice_title">बैकग्राउंड में कैमरा</string>
   <string name="uses_perm_cameraservice_body">आपकी अनुमति वाले लैपटॉप को Edgepad छोटा होने पर भी कैमरा इस्तेमाल करने देता है। कैमरा चालू रहते एक सूचना दिखती है। Android नहीं पूछता।</string>
+  <string name="uses_perm_wake_title">थोड़ी देर जागना</string>
+  <string name="uses_perm_wake_body">लैपटॉप के कैमरा इस्तेमाल करते समय लिंक टूटे तो दोबारा जुड़ने के लिए फ़ोन को दस सेकंड तक जगाए रखता है। Android नहीं पूछता।</string>
 </resources>

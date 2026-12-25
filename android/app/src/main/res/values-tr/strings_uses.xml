@@ -145,4 +145,6 @@
   </string-array>
   <string name="uses_perm_cameraservice_title">Arka planda kamera</string>
   <string name="uses_perm_cameraservice_body">İzin verdiğiniz dizüstü, Edgepad küçültülmüşken kamerayı kullanabilir. Kamera açıkken bir bildirim görünür. Android sormaz.</string>
+  <string name="uses_perm_wake_title">Kısa uyanık kalma</string>
+  <string name="uses_perm_wake_body">Bir dizüstü kamerayı kullanırken bağlantı koparsa, yeniden bağlanmak için telefonu en fazla on saniye uyanık tutar. Android sormaz.</string>
 </resources>
