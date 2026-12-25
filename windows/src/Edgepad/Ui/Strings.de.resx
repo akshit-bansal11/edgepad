@@ -1077,4 +1077,10 @@ Die vertrauten Handys wurden vergessen, aber die PIN konnte nicht zurückgesetzt
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{0} wird an {1} gesendet</value>
   </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} verwendet die Kamera dieses Laptops</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>Telefonen die Kamera dieses Laptops erlauben</value>
+  </data>
 </root>

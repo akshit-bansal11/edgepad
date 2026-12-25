@@ -1077,4 +1077,10 @@
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{1} पर {0} भेजी जा रही है</value>
   </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} इस लैपटॉप का कैमरा इस्तेमाल कर रहा है</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>फ़ोन को इस लैपटॉप का कैमरा इस्तेमाल करने दें</value>
+  </data>
 </root>

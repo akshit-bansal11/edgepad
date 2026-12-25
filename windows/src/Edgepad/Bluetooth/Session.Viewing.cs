@@ -6,12 +6,13 @@ namespace Edgepad.Bluetooth;
 
 /// <summary>
 /// The media sockets of a connected phone: one per stream, held by its session and ended with it. Stream 1, this
-/// screen on the phone, and streams 2 and 3, the phone's screen and camera here, are served.
+/// screen on the phone, streams 2 and 3, the phone's screen and camera here, and stream 4, this camera on the phone, are
+/// served.
 /// </summary>
 internal sealed partial class Session
 {
     // Under watchGate, indexed by stream: the media socket this session holds for it.
-    private readonly Session?[] mediaOwners = new Session?[4];
+    private readonly Session?[] mediaOwners = new Session?[5];
 
     /// <summary>The tray's thread, for what a stream shows on screen.</summary>
     internal SynchronizationContext? Ui { get; set; }
@@ -60,7 +61,7 @@ internal sealed partial class Session
     private volatile bool viewBlocked;
 
     private bool Offers(byte kind) =>
-        OnNetwork && ((kind == ScreenStream && ScreenCapture.Supported) || (kind is PhoneStream or CameraStream && Ui is not null));
+        OnNetwork && ((kind == ScreenStream && ScreenCapture.Supported) || (kind is PhoneStream or CameraStream or LaptopCameraStream && Ui is not null));
 
     // False once another socket took the stream, or this session ended.
     private bool Holds(Session socket, byte kind)
@@ -116,6 +117,12 @@ internal sealed partial class Session
         if (kind is PhoneStream or CameraStream && Ui is { } window)
         {
             PhoneViewer.Run(socket.frames, window, address, socket.Dispose, socket.ended.Token);
+            return;
+        }
+
+        if (kind == LaptopCameraStream && Ui is { } cards)
+        {
+            ServeLaptopCamera(socket, cards);
             return;
         }
 

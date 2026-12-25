@@ -1058,4 +1058,10 @@
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{0} verzenden naar {1}</value>
   </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} gebruikt de camera van deze laptop</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>Telefoons de camera van deze laptop laten gebruiken</value>
+  </data>
 </root>

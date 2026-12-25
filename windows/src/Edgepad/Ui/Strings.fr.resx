@@ -1077,4 +1077,10 @@ Les téléphones approuvés ont été oubliés, mais le code PIN n’a pas pu ê
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>Envoi de {0} vers {1}</value>
   </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} utilise la caméra de cet ordinateur</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>Autoriser les téléphones à utiliser la caméra de cet ordinateur</value>
+  </data>
 </root>

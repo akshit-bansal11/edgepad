@@ -229,6 +229,11 @@ internal sealed partial class Session
                 named.Add(Feature.Notify);
             }
 
+            if (OffersLaptopCamera)
+            {
+                named.Add(Feature.LaptopCamera);
+            }
+
             if (dash is not null)
             {
                 named.AddRange(dash.Host.Features());
@@ -252,6 +257,14 @@ internal sealed partial class Session
         // From here a notification switch moved in the tray, or an agent that starts working with Edgepad (first hook
         // heard, Codex trusted), is named at once.
         resendFeatures = () => Guarded(SendFeatures);
+        if (OnNetwork && Ui is not null)
+        {
+            var lens = Lens;
+            var moved = resendFeatures;
+            lens.Switched += moved;
+            Keep(new Subscription(() => lens.Switched -= moved));
+        }
+
         if (dash is not null)
         {
             dash.FeaturesChanged = resendFeatures;

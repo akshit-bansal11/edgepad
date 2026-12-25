@@ -1077,4 +1077,10 @@ Wi-FiとUSBのペアリングの登録を解除できませんでした。ファ
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{1} へ {0} を送信中</value>
   </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} がこのノートPCのカメラを使用中です</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>スマートフォンにこのノートPCのカメラの使用を許可</value>
+  </data>
 </root>

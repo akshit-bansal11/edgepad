@@ -1077,4 +1077,10 @@ Se olvidaron los teléfonos de confianza, pero no se pudo restablecer el PIN: no
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>Enviando {0} a {1}</value>
   </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} está usando la cámara de este portátil</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>Permitir que los teléfonos usen la cámara de este portátil</value>
+  </data>
 </root>

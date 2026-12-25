@@ -1077,4 +1077,10 @@
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>Отправка {0} на {1}</value>
   </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} использует камеру этого ноутбука</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>Разрешить телефонам использовать камеру этого ноутбука</value>
+  </data>
 </root>

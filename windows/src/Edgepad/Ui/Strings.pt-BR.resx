@@ -1077,4 +1077,10 @@ Os celulares confiáveis foram esquecidos, mas não foi possível redefinir o PI
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>Enviando {0} para {1}</value>
   </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} está usando a câmera deste notebook</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>Permitir que celulares usem a câmera deste notebook</value>
+  </data>
 </root>

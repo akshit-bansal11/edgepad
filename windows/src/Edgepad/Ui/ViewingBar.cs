@@ -17,6 +17,7 @@ internal sealed partial class ViewingBar : Form
     private static readonly CompositeFormat Connected = CompositeFormat.Parse(Strings.Remote_Connected);
 
     private readonly bool away;
+    private readonly int below;
     private readonly Label text = new() { AutoSize = true, UseMnemonic = false };
     private readonly FlatButton stop;
     private readonly FlatButton? close;
@@ -32,12 +33,13 @@ internal sealed partial class ViewingBar : Form
     // Follows the owner to another virtual desktop; the away bar is raised by it too, the viewing bar by its stream.
     private readonly System.Windows.Forms.Timer follow = new() { Interval = 250 };
 
-    public ViewingBar(string phone, Action onStop, bool away = false, bool cross = false)
+    public ViewingBar(string phone, Action onStop, bool away = false, bool cross = false, string? says = null, int below = 0)
     {
         this.onStop = onStop;
         this.away = away;
+        this.below = below;
         var palette = Palette.Current;
-        var watching = string.Format(CultureInfo.CurrentCulture, away ? Connected : Watching, phone);
+        var watching = says ?? string.Format(CultureInfo.CurrentCulture, away ? Connected : Watching, phone);
 
         RightToLeft = Theme.Direction;
         RightToLeftLayout = Theme.IsRtl;
@@ -263,7 +265,7 @@ internal sealed partial class ViewingBar : Form
         }
         else
         {
-            Location = new Point(work.Left + ((work.Width - Width) / 2), work.Top + edge);
+            Location = new Point(work.Left + ((work.Width - Width) / 2), work.Top + edge + (below * (Height + edge)));
             PlaceMark();
         }
     }

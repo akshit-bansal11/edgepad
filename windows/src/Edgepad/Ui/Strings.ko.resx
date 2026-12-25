@@ -1077,4 +1077,10 @@ Wi-Fi 및 USB 페어링을 등록 해제하지 못했어요. 파일을 삭제하
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{1}(으)로 {0} 보내는 중</value>
   </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0}에서 이 노트북의 카메라를 사용 중입니다</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>휴대전화가 이 노트북의 카메라를 사용하도록 허용</value>
+  </data>
 </root>

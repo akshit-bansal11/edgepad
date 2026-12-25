@@ -1067,4 +1067,10 @@ Güvenilen telefonlar unutuldu ama PIN sıfırlanamadı: bir ayar dosyası kald�
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>{1} cihazına {0} gönderiliyor</value>
   </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} bu dizüstü bilgisayarın kamerasını kullanıyor</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>Telefonların bu dizüstü bilgisayarın kamerasını kullanmasına izin ver</value>
+  </data>
 </root>

@@ -1077,4 +1077,10 @@ Wi-Fi 和 USB 配对未能忘记：它们的文件无法删除或清空。Edgepa
   <data name="Xfer_ReadSending" xml:space="preserve">
     <value>正在向 {1} 发送 {0}</value>
   </data>
+  <data name="Viewing_Camera" xml:space="preserve">
+    <value>{0} 正在使用此笔记本电脑的摄像头</value>
+  </data>
+  <data name="Camera_Allow" xml:space="preserve">
+    <value>允许手机使用此笔记本电脑的摄像头</value>
+  </data>
 </root>
