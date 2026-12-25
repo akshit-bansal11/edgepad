@@ -3,7 +3,8 @@
 param([Parameter(Mandatory)][string]$Exe)
 $ErrorActionPreference = 'Stop'
 
-$port = 9333
+# Port 0: the web view picks a free one and writes it into its data folder.
+$port = 0
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=$port"
 # An elevated process, as on the runner, is not given the variable. The same argument as a policy for this exe's name.
 $policy = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments'
@@ -40,7 +41,8 @@ try {
         Start-Sleep -Seconds 1
         if ($app.HasExited) { throw "the app ended with $($app.ExitCode)" }
         try {
-            $page = Invoke-RestMethod "http://127.0.0.1:$port/json" | Where-Object type -EQ 'page' | Select-Object -First 1
+            $open = Get-Content (Join-Path $data 'EBWebView/DevToolsActivePort') -TotalCount 1
+            $page = Invoke-RestMethod "http://localhost:$open/json" | Where-Object type -EQ 'page' | Select-Object -First 1
             if ($page) { $text = Read-Main $page.webSocketDebuggerUrl }
         }
         catch {
@@ -48,6 +50,9 @@ try {
         }
     }
     if (-not $page) {
+        Get-NetTCPConnection -State Listen -ErrorAction Ignore |
+            Where-Object { (Get-Process -Id $_.OwningProcess -ErrorAction Ignore).Name -eq 'msedgewebview2' } |
+            ForEach-Object { Write-Host "listening: $($_.LocalAddress):$($_.LocalPort)" }
         Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" |
             Where-Object CommandLine -Like "*$data*" | ForEach-Object { Write-Host $_.CommandLine }
         throw 'no page answered on the debugging port'
