@@ -46,6 +46,7 @@ impl Write for PipeOut {
 struct Rig {
     engine: Arc<PipeEngine>,
     events: Receiver<Event>,
+    pictures: Receiver<VideoUnit>,
     to_app: Sender<Vec<u8>>,
     from_app: PipeIn,
 }
@@ -53,11 +54,12 @@ struct Rig {
 fn rig() -> Rig {
     let (to_app, app_in) = channel();
     let (app_out, from_app) = channel();
-    let (engine, events) =
+    let (engine, events, pictures) =
         PipeEngine::start_with(PipeIn(app_in, Vec::new()), PipeOut(app_out), "6.0.0", WAIT);
     Rig {
         engine,
         events,
+        pictures,
         to_app,
         from_app: PipeIn(from_app, Vec::new()),
     }
@@ -212,7 +214,7 @@ fn a_silent_engine_is_given_up_on() {
     let (_to_app, app_in) = channel();
     let (app_out, _from_app) = channel();
     let short = Duration::from_millis(50);
-    let (_, events) =
+    let (_, events, _) =
         PipeEngine::start_with(PipeIn(app_in, Vec::new()), PipeOut(app_out), "6.0.0", short);
     assert_eq!(events.recv_timeout(WAIT), Ok(Event::Closed));
 }
@@ -223,4 +225,30 @@ fn the_engines_words_replace_the_english_ones() {
     set_strings(table.into_iter().collect());
     assert_eq!(text("tray.stopViewing", "Pixel"), "Stop Pixel viewing");
     assert_eq!(text("tray.quit", ""), "Quit Edgepad");
+}
+
+#[test]
+fn pictures_go_their_own_way_and_wait_two_at_most() {
+    let mut rig = rig();
+    rig.greet();
+    for flags in [1, 0, 0] {
+        let mut frame = vec![2, 11, 0, 0, 0, 2, flags];
+        frame.extend_from_slice(&[0; 8]);
+        frame.push(9);
+        rig.to_app.send(frame).unwrap();
+    }
+    for _ in 0..2 {
+        let unit = rig.pictures.recv_timeout(WAIT).unwrap();
+        assert_eq!(
+            (unit.stream, unit.payload.len(), unit.payload[10]),
+            (2, 11, 9)
+        );
+    }
+    rig.wait(|e| *e == Event::Keyframe(2));
+    assert!(rig.pictures.try_recv().is_err());
+
+    rig.say(&fixture("video"));
+    rig.wait(|e| matches!(e, Event::Video(v) if v.state == Stage::Live));
+    rig.say(r#"{"m":"video","stream":4,"state":"live","width":1,"height":1,"turn":0}"#);
+    rig.closed();
 }

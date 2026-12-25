@@ -94,11 +94,14 @@ const MEDIA = {
   denied: 'media.denied',
   locked: 'media.locked',
   error: 'media.error',
+  waiting: 'media.waiting',
+  lost: 'media.lost',
+  broken: 'media.broken',
 };
 
 /** Every state of a picture that is neither off nor live, with the way on. */
 export const waiting = (status, start, stop) => {
-  const failed = ['denied', 'locked', 'error'].includes(status);
+  const failed = ['denied', 'locked', 'error', 'lost', 'broken'].includes(status);
   const actions = failed
     ? button({ label: t('common.retry'), glyph: 'refresh-cw', cmd: start, kind: 'primary' })
     : button({ label: t('common.cancel'), cmd: stop });

@@ -8,6 +8,7 @@ namespace Edgepad.DesktopApp;
 [JsonDerivedType(typeof(HelloMessage), "hello")]
 [JsonDerivedType(typeof(StateMessage), "state")]
 [JsonDerivedType(typeof(UpdateMessage), "update")]
+[JsonDerivedType(typeof(VideoMessage), "video")]
 [JsonDerivedType(typeof(StringsMessage), "strings")]
 [JsonDerivedType(typeof(ShowMessage), "show")]
 [JsonDerivedType(typeof(QuitMessage), "quit")]
@@ -34,6 +35,15 @@ internal sealed record StateMessage(DesktopSnapshot State) : DesktopMessage;
 internal sealed record UpdateMessage(string Key, JsonElement Value) : DesktopMessage;
 
 internal sealed record StringsMessage(bool Rtl, IReadOnlyDictionary<string, string> Strings) : DesktopMessage;
+
+[JsonConverter(typeof(CamelEnum<DesktopVideoState>))]
+internal enum DesktopVideoState { Live, Waiting, Locked, Asking, Lost, Off }
+
+/// <summary>
+/// Where one of the phone's pictures stands: stream 2 is its screen, 3 its camera. Sides are at most 8192, 0 while unknown;
+/// <paramref name="Turn"/> is 0, 90, 180 or 270 degrees clockwise.
+/// </summary>
+internal sealed record VideoMessage(int Stream, DesktopVideoState State, int Width, int Height, int Turn) : DesktopMessage;
 
 [JsonConverter(typeof(CamelEnum<DesktopPage>))]
 internal enum DesktopPage { Home, Files, Devices, Settings, Screen, Camera }
