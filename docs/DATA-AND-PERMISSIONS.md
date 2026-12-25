@@ -67,6 +67,7 @@ A search of the phone, Windows, Mac and Linux source for web addresses found the
 | Host | From | When | What |
 |---|---|---|---|
 | `github.com` | phone and laptop apps | The update check (once a day unless you turn it off) and an update you choose to download | One request for the newest version; nothing about your device |
+| The site of a macro that opens a web address | laptop | To show the macro's icon, when the macro has none of its own | A request for the page and its icon |
 | `speed.cloudflare.com` | laptop | Only when you tap Test speed | Test data; nothing about you |
 | `getedgepad.com`, `discord.gg` (the Edgepad Discord invite), and the ViGEmBus page on `github.com` | your browser | Only when you tap a link | Nothing from Edgepad |
 

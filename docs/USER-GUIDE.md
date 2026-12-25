@@ -74,7 +74,7 @@ The store build, `Edgepad-<version>-store.apk` (the one F-Droid and IzzyOnDroid 
 
 ### Wi-Fi and USB connections
 
-Bluetooth stays the default. On Windows and Linux the tray **Wi-Fi and USB connections** switch, and on the Mac the menu-bar **Wi-Fi connections** switch (off until you turn it on; the first run asks "Let phones find this laptop?") makes the laptop listen on port 47321, or a free port the menu shows, and announce itself on the local network. A phone pairs once: it shows a pairing code and you type it into the window the laptop opens, one box per digit (paste fills them all); after that it reconnects without asking. Or choose **Pair a phone** on the laptop, which shows a QR code for two minutes, and on the phone tap **Devices › Scan QR**: the phone pairs without a code. Each QR code works once. On Windows, **Allow through Windows Firewall…** adds the inbound rule; on Linux a firewall may need `ufw allow 47321/tcp` and `ufw allow 5353/udp`. USB tethering is not supported on a Mac. The phone's half of this, finding the laptop from a phone and USB tethering have not been tried on real devices yet.
+Bluetooth stays the default. On Windows and Linux the tray **Wi-Fi and USB connections** switch, and on the Mac the menu-bar **Wi-Fi connections** switch (off until you turn it on; the first run asks "Let phones find this laptop?") makes the laptop listen on port 47321, or a free port the menu shows, and announce itself on the local network. A phone pairs once: it shows a pairing code and you type it into the window the laptop opens, one box per digit (paste fills them all); after that it reconnects without asking. Or choose **Pair a phone** on the laptop, which shows a QR code for two minutes, and on the phone tap **Devices › Scan QR**: the phone pairs without a code. Each QR code works once. On Windows, **Allow through Windows Firewall…** adds the inbound rule; on Linux a firewall may need `ufw allow 47321/tcp` and `ufw allow 5353/udp`. USB tethering is not supported on a Mac. The phone's half of this has been tried with one Android 13 phone and one Windows 11 laptop, not with a Mac or Linux laptop.
 
 ### The control surface
 
@@ -301,7 +301,7 @@ Settings holds only app-wide settings. Each screen's own settings live on that s
    - **Presenter**: Laser size and Show trail.
    - **Capture & annotate**: To phone, and the pen colour, width and opacity (also on the toolbar).
    - **Controls**: Icon size, Show labels, Controls per page and Rows.
-3. **Appearance**: Theme, Orientation and Language. Language is the app's 15 languages on Android 13 and later; older phones follow the system language.
+3. **Appearance**: Theme, Orientation and Language. Language is the app's 15 languages on Android 13 and later; older phones follow the system language. The Windows app follows the Windows display language, and the Mac and Linux apps follow the system language.
 4. **Feedback & input**: sounds, haptic ticks, gesture hints, Remove animations and Air mouse.
 5. **Guide & help** and **About Edgepad**: Guide, Documentation, Updates, Check for updates daily and What Edgepad uses, with licences and the version. Updates shows what the phone sends (only the update check and an update you choose).
 6. **Advanced**: Developer mode.
