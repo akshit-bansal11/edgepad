@@ -75,6 +75,7 @@ pub fn parse_header(bytes: &[u8; HEADER_LEN]) -> Option<(u32, u32, usize, u64)> 
         .map(|(w, h)| (w, h, nv12_len(w, h), pushed))
 }
 
+pub fn pipe_name(key: &[u8; KEY_LEN]) -> String {
     let id: String = key[..16].iter().map(|b| format!("{b:02x}")).collect();
     format!(r"\\.\pipe\edgepad-camera-{id}")
 }
