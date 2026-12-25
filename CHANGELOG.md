@@ -14,9 +14,11 @@ All notable changes to Edgepad. The format follows [Keep a Changelog](https://ke
 
 ### Added
 
-- **The laptop's camera on the phone**: Displays offers Screen and Camera when the laptop allows it.
+- **Edgepad has a window on Windows**: the phone's screen and camera live, with photos and video saved to the laptop, and files, devices, settings, macros and the Claude Code and Codex integrations in one place. It comes in your language, and the tray menu stays for quick things.
+- **The phone as a webcam** (Windows 11): set it up once from the Camera page, then choose Edgepad Camera in Zoom, Meet, Teams or the Camera app. It goes on with the window closed.
+- **The laptop's camera on the phone**: Displays offers Screen and Camera when the laptop allows it. Turn it on from the Camera page; it is off until you do.
 - A phone on a stand lasts a meeting: a live camera keeps its link off screen and finds its way back after a short drop. The Webcam page is gone; the laptop starts the camera.
-- **A laptop can ask for the phone's camera or screen** (protocol 7): the camera is allowed per laptop, asked on the phone the first time, with a notification that has Stop; the screen takes Android's own question every time. The laptop side comes with the desktop app.
+- **A laptop can ask for the phone's camera or screen** (protocol 7): the camera is allowed per laptop, asked on the phone the first time, with a notification that has Stop; the screen takes Android's own question every time.
 - **Remote access**, off by default: a phone paired in person reaches its Windows laptop from another network through a relay you run yourself. Set the relay's address in the laptop's menu under Connections. It is part of the Wi-Fi way of a saved laptop: a laptop picked over Bluetooth stays on Bluetooth.
 - **See the laptop's screen on the phone** (Windows and Mac) over Wi-Fi or USB, on the new Displays tile. Tap to click, hold to right-click, drag to drag, two fingers to scroll. A bar on the laptop says who is watching and has Stop; nothing is sent while the laptop is locked.
 - **The same from a Linux laptop on X11**, with the owner's own `ffmpeg` and a hardware H.264 encoder (VA-API or NVENC). Built, not run on a Linux laptop.
