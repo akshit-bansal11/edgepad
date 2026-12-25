@@ -390,7 +390,7 @@ internal sealed partial class ScreenStreamer(
     }
 
     // For the log: the lock and the bar, never what is on the screen or a device name.
-    private string WhyBlocked(LockState state, ViewingBar bar, CapturedScreen? screen) =>
+    private static string WhyBlocked(LockState state, ViewingBar bar, CapturedScreen? screen) =>
         $"desktop {state}, monitor {screen is not null}, "
         + $"bar {(screen is { } shown ? ViewingBar.Probe(bar.Window, shown.Bounds) : default)}";
 
